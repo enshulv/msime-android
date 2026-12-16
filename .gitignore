@@ -1,0 +1,22 @@
+# Build outputs
+build/
+**/build/
+.gradle/
+local.properties
+*.apk
+*.aab
+*.so
+*.o
+*.obj
+*.exe
+*.lib
+.cxx/
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# Test leftovers
+tests/test_user.dict
+tests/tmp_u.dict

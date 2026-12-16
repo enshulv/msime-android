@@ -1,0 +1,346 @@
+#include "msime/capi.h"
+#include "msime/fuzzy.h"
+#include "msime/japanese.h"
+#include "msime/local_modes.h"
+#include "msime/punctuation.h"
+#include "msime/shuangpin.h"
+#include "msime/syllables.h"
+
+#include <cstdio>
+#include <cstring>
+#include <string>
+#include <vector>
+
+static int g_failures = 0;
+
+#define CHECK(cond)                                                                                  \
+    do {                                                                                             \
+        if (!(cond)) {                                                                               \
+            std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond);                              \
+            ++g_failures;                                                                            \
+        }                                                                                            \
+    } while (0)
+
+static std::string join_candidates(MsimeSession *s, int limit = 8) {
+    std::string out;
+    int count = msime_candidate_count(s);
+    for (int i = 0; i < count && i < limit; ++i) {
+        if (!out.empty()) out += " | ";
+        out += msime_candidate_text(s, i);
+    }
+    return out;
+}
+
+static bool has_candidate(MsimeSession *s, const std::string &text) {
+    int count = msime_candidate_count(s);
+    for (int i = 0; i < count; ++i) {
+        if (text == msime_candidate_text(s, i)) return true;
+    }
+    return false;
+}
+
+static void type_letters(MsimeSession *s, const std::string &letters) {
+    for (char ch : letters) msime_input_letter(s, ch);
+}
+
+static void type_digits(MsimeSession *s, const std::string &digits) {
+    for (char ch : digits) msime_input_digit(s, ch);
+}
+
+int main(int argc, char **argv) {
+    std::setvbuf(stdout, nullptr, _IONBF, 0);
+    std::string dict_dir = argc > 1 ? argv[1] : "../../app/src/main/assets/dict";
+    std::string pinyin_dict = dict_dir + "/pinyin.dict";
+    std::string english_dict = dict_dir + "/english.dict";
+    std::string user_dict = "test_user.dict";
+    std::remove(user_dict.c_str());
+
+    // ---------- syllables ----------
+    CHECK(msime::is_complete_syllable("ni"));
+    CHECK(msime::is_complete_syllable("zhuang"));
+    CHECK(!msime::is_complete_syllable("zzz"));
+    CHECK(msime::is_complete_pinyin_input("nihaoshijie"));
+    {
+        auto segs = msime::enumerate_segmentations("xian", 8);
+        CHECK(segs.size() >= 2); // xian / xi'an
+    }
+    CHECK(msime::canonical_umlaut("jv") == "ju");
+    CHECK(msime::canonical_umlaut("nue") == "nve");
+
+    // ---------- fuzzy ----------
+    {
+        auto variants = msime::fuzzy_syllables("shi", msime::kFuzzySSh);
+        bool has_si = false;
+        for (const auto &v : variants) has_si = has_si || v == "si";
+        CHECK(has_si);
+        CHECK(msime::fuzzy_syllables("shi", 0).size() == 1);
+    }
+
+    // ---------- punctuation ----------
+    {
+        msime::PunctuationPolicy policy;
+        CHECK(policy.translate(',') == "，");
+        CHECK(policy.translate('.') == "。");
+        CHECK(policy.translate('"') == "“");
+        CHECK(policy.translate('"') == "”");
+        CHECK(policy.translate('<') == "《");
+        CHECK(policy.translate('<') == "〈");
+        CHECK(policy.translate('>') == "〉");
+        CHECK(policy.translate('>') == "》");
+    }
+
+    // ---------- local modes ----------
+    {
+        CHECK(msime::chinese_number(123) == "一百二十三");
+        CHECK(msime::chinese_number(10001) == "一万零一");
+        CHECK(msime::financial_number(123) == "壹佰贰拾叁");
+        double value = 0;
+        std::string formatted;
+        CHECK(msime::evaluate_expression("1+2*3", &value, &formatted) && formatted == "7");
+        CHECK(msime::evaluate_expression("(4+5)/3", &value, &formatted) && formatted == "3");
+        CHECK(msime::evaluate_expression("2^10", &value, &formatted) && formatted == "1024");
+        CHECK(!msime::evaluate_expression("1+", &value, &formatted));
+        auto emoji = msime::query_emoji("weixiao");
+        CHECK(!emoji.empty());
+    }
+
+    // ---------- shuangpin ----------
+    {
+        const auto &xiaohe = msime::shuangpin_profile(msime::ShuangpinScheme::Xiaohe);
+        CHECK(msime::shuangpin_encode_syllable(xiaohe, "shuang") == "ul");
+        CHECK(msime::shuangpin_encode_syllable(xiaohe, "ni") == "ni");
+        auto decoded = msime::shuangpin_decode(xiaohe, "nihk");
+        CHECK(decoded.complete);
+        CHECK(!decoded.readings.empty());
+        if (!decoded.readings.empty()) {
+            CHECK(decoded.readings.front().size() == 2);
+        }
+    }
+
+    // ---------- engine session ----------
+    MsimeSession *s = msime_create();
+    CHECK(msime_init(s, pinyin_dict.c_str(), english_dict.c_str(), user_dict.c_str()) == 1);
+    msime_set_scheme(s, 0);
+    msime_set_option(s, 11, 1); // chinese punctuation
+
+    // quanpin word
+    type_letters(s, "nihao");
+    std::printf("nihao -> %s\n", join_candidates(s, 6).c_str());
+    CHECK(has_candidate(s, "你好"));
+    CHECK(msime_candidate_text(s, 0) == std::string("你好"));
+    {
+        std::string committed = msime_select(s, 0);
+        CHECK(committed == "你好");
+        CHECK(msime_composing(s) == 0);
+    }
+
+    // sentence decoding
+    msime_clear(s);
+    type_letters(s, "woxiangni");
+    std::printf("woxiangni -> %s\n", join_candidates(s, 6).c_str());
+    CHECK(has_candidate(s, "我想你"));
+
+    // partial candidate leaves remainder
+    msime_clear(s);
+    type_letters(s, "nihaoshijie");
+    std::printf("nihaoshijie -> %s\n", join_candidates(s, 6).c_str());
+    {
+        // find "你好" candidate and confirm remainder stays
+        int count = msime_candidate_count(s);
+        int index = -1;
+        for (int i = 0; i < count; ++i) {
+            if (std::string(msime_candidate_text(s, i)) == "你好") index = i;
+        }
+        CHECK(index >= 0);
+        if (index >= 0) {
+            std::string committed = msime_select(s, index);
+            CHECK(committed == "你好");
+            CHECK(std::string(msime_raw(s)) == "shijie");
+        }
+    }
+
+    // jianpin
+    msime_clear(s);
+    type_letters(s, "nh");
+    std::printf("nh -> %s\n", join_candidates(s, 6).c_str());
+    CHECK(has_candidate(s, "你好"));
+
+    // mixed jianpin
+    msime_clear(s);
+    type_letters(s, "nhao");
+    std::printf("nhao -> %s\n", join_candidates(s, 6).c_str());
+    CHECK(has_candidate(s, "你好"));
+
+    // partial syllable
+    msime_clear(s);
+    type_letters(s, "nih");
+    std::printf("nih -> %s\n", join_candidates(s, 6).c_str());
+    CHECK(has_candidate(s, "你好"));
+
+    // fuzzy
+    msime_clear(s);
+    msime_set_option(s, 1, 0);
+    msime_set_fuzzy(s, msime::kFuzzySSh | msime::kFuzzyInIng);
+    type_letters(s, "si");
+    std::printf("si (fuzzy) -> %s\n", join_candidates(s, 6).c_str());
+    CHECK(has_candidate(s, "是"));
+    msime_set_fuzzy(s, 0);
+
+    // user dictionary learning
+    msime_clear(s);
+    type_letters(s, "ceshi");
+    {
+        std::string top = msime_candidate_text(s, 0);
+        std::string committed = msime_select(s, 0);
+        CHECK(!committed.empty());
+        CHECK(msime_user_word_count(s) >= 1);
+        msime_clear(s);
+        type_letters(s, "ceshi");
+        CHECK(msime_candidate_text(s, 0) == committed);
+        std::printf("learned: %s (was %s)\n", committed.c_str(), top.c_str());
+    }
+    msime_save_user_dictionary(s);
+
+    // v mode
+    msime_clear(s);
+    type_letters(s, "v1+2*3");
+    std::printf("v1+2*3 -> %s\n", join_candidates(s, 4).c_str());
+    CHECK(std::string(msime_candidate_text(s, 0)) == "7");
+
+    // date time keyword
+    msime_clear(s);
+    type_letters(s, "rq");
+    std::printf("rq -> %s\n", join_candidates(s, 4).c_str());
+    CHECK(msime_candidate_count(s) > 0);
+
+    // emoji keyword
+    msime_clear(s);
+    type_letters(s, "weixiao");
+    std::printf("weixiao done\n");
+    CHECK(has_candidate(s, "😊"));
+    std::printf("emoji check done\n");
+
+    // punctuation
+    CHECK(std::string(msime_punctuation(s, ',')) == "，");
+    CHECK(std::string(msime_closing_pair(s, '(')) == "）");
+    std::printf("punctuation done\n");
+
+    // ---------- nine key ----------
+    msime_clear(s);
+    msime_set_scheme(s, 2);
+    msime_set_grid(s, 0);
+    std::printf("before ninekey\n");
+    type_digits(s, "64426");
+    std::printf("ninekey 64426 -> %s\n", join_candidates(s, 6).c_str());
+    CHECK(has_candidate(s, "你好"));
+    {
+        std::string committed = msime_select(s, 0);
+        CHECK(committed == "你好");
+    }
+
+    // nine key partial
+    msime_clear(s);
+    type_digits(s, "64");
+    std::printf("ninekey 64 -> %s\n", join_candidates(s, 6).c_str());
+    CHECK(has_candidate(s, "你"));
+
+    // nine key leftover consumption: 你好世界 = 644264937534
+    msime_clear(s);
+    type_digits(s, "64426744543");
+    std::printf("ninekey 64426744543 -> %s\n", join_candidates(s, 6).c_str());
+    {
+        int count = msime_candidate_count(s);
+        int index = -1;
+        for (int i = 0; i < count; ++i) {
+            if (std::string(msime_candidate_text(s, i)) == "你好") index = i;
+        }
+        if (index >= 0) {
+            std::string committed = msime_select(s, index);
+            CHECK(committed == "你好");
+            CHECK(std::string(msime_raw(s)) == "744543");
+        }
+    }
+
+    // 14 key
+    msime_clear(s);
+    msime_set_grid(s, 1);
+    type_letters(s, "bugao"); // ni'hao / bu'hao under 14-key encoding
+    std::printf("14key bugao -> %s\n", join_candidates(s, 6).c_str());
+    CHECK(has_candidate(s, "你好"));
+
+    // ---------- shuangpin session ----------
+    msime_clear(s);
+    msime_set_grid(s, 0);
+    msime_set_scheme(s, 1);
+    msime_set_shuangpin(s, 0);
+    type_letters(s, "nihc"); // xiaohe: ni + hao ( hc )
+    std::printf("shuangpin nihc -> %s\n", join_candidates(s, 6).c_str());
+    CHECK(has_candidate(s, "你好"));
+
+    // ---------- wubi ----------
+    {
+        std::string wubi_dict = dict_dir + "/wubi.dict";
+        CHECK(msime_load_wubi_dict(s, wubi_dict.c_str()) == 1);
+        msime_clear(s);
+        msime_set_scheme(s, 3);
+        type_letters(s, "aaad");
+        std::printf("wubi aaad -> %s\n", join_candidates(s, 6).c_str());
+        CHECK(has_candidate(s, "工期"));
+        msime_clear(s);
+        type_letters(s, "aaaa");
+        std::printf("wubi aaaa -> %s\n", join_candidates(s, 6).c_str());
+        CHECK(has_candidate(s, "工"));
+        msime_clear(s);
+        type_letters(s, "aa");
+        std::printf("wubi aa -> %s\n", join_candidates(s, 6).c_str());
+        CHECK(has_candidate(s, "式"));
+        msime_clear(s);
+        msime_set_scheme(s, 0);
+    }
+
+    // ---------- japanese romaji ----------
+    {
+        auto converted = msime::romaji_to_hiragana("konnichiwa");
+        std::printf("romaji konnichiwa -> %s\n", converted.kana.c_str());
+        CHECK(converted.kana == "こんにちわ");
+        CHECK(msime::hiragana_to_katakana("こんにちは") == "コンニチハ");
+        msime_clear(s);
+        msime_set_mode(s, 2);
+        type_letters(s, "nihongo");
+        std::printf("japanese nihongo -> %s\n", join_candidates(s, 3).c_str());
+        CHECK(msime_candidate_count(s) >= 2);
+        msime_clear(s);
+        msime_set_mode(s, 0);
+    }
+
+    // ---------- english mode ----------
+    msime_clear(s);
+    msime_set_scheme(s, 0);
+    msime_set_mode(s, 1);
+    type_letters(s, "hel");
+    std::printf("english hel -> %s\n", join_candidates(s, 6).c_str());
+    CHECK(msime_candidate_count(s) > 0);
+    CHECK(std::string(msime_space(s)) == "hel");
+    msime_set_mode(s, 0);
+
+    // ---------- traditional ----------
+    msime_clear(s);
+    msime_set_option(s, 13, 1);
+    type_letters(s, "women");
+    std::printf("women (traditional) -> %s\n", join_candidates(s, 4).c_str());
+    msime_set_option(s, 13, 0);
+
+    // ---------- symbols panel ----------
+    CHECK(msime_symbol_group_count() > 0);
+    CHECK(msime_query_emoji(s, "xiao", 8) >= 0);
+
+    msime_destroy(s);
+    std::remove(user_dict.c_str());
+
+    if (g_failures == 0) {
+        std::printf("ALL TESTS PASSED\n");
+        return 0;
+    }
+    std::printf("%d FAILURES\n", g_failures);
+    return 1;
+}

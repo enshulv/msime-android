@@ -1,0 +1,86 @@
+#pragma once
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef struct MsimeSession MsimeSession;
+
+MsimeSession *msime_create(void);
+void msime_destroy(MsimeSession *session);
+
+// Loads dictionaries. Returns 1 on success (pinyin dictionary loaded).
+int msime_init(MsimeSession *session, const char *pinyin_dict_path, const char *english_dict_path,
+               const char *user_dict_path);
+
+// Loads the optional wubi86 table. Returns 1 on success.
+int msime_load_wubi_dict(MsimeSession *session, const char *wubi_dict_path);
+
+// scheme: 0 quanpin, 1 shuangpin, 2 nine-key grid, 3 wubi86
+void msime_set_scheme(MsimeSession *session, int scheme);
+// shuangpin scheme index (see ShuangpinScheme, 0 = xiaohe)
+void msime_set_shuangpin(MsimeSession *session, int scheme_index);
+// grid: 0 nine-key, 1 fourteen-key, 2 eighteen-key
+void msime_set_grid(MsimeSession *session, int grid);
+// mode: 0 chinese, 1 english
+void msime_set_mode(MsimeSession *session, int mode);
+void msime_set_fuzzy(MsimeSession *session, unsigned rules);
+// option ids (see engine option table in capi.cpp)
+void msime_set_option(MsimeSession *session, int option, int value);
+int msime_get_option(MsimeSession *session, int option);
+
+int msime_input_letter(MsimeSession *session, char ch);
+int msime_input_digit(MsimeSession *session, char digit);
+void msime_set_raw(MsimeSession *session, const char *raw);
+int msime_backspace(MsimeSession *session);
+void msime_clear(MsimeSession *session);
+
+const char *msime_preedit(MsimeSession *session);
+const char *msime_raw(MsimeSession *session);
+int msime_composing(MsimeSession *session);
+
+int msime_candidate_count(MsimeSession *session);
+const char *msime_candidate_text(MsimeSession *session, int index);
+const char *msime_candidate_annotation(MsimeSession *session, int index);
+const char *msime_candidate_source(MsimeSession *session, int index);
+int msime_candidate_consumed(MsimeSession *session, int index);
+
+const char *msime_select(MsimeSession *session, int index);
+const char *msime_commit_raw(MsimeSession *session);
+const char *msime_space(MsimeSession *session);
+int msime_delete_candidate(MsimeSession *session, const char *text);
+
+const char *msime_punctuation(MsimeSession *session, char ch);
+const char *msime_closing_pair(MsimeSession *session, char ch);
+void msime_reset_punctuation(MsimeSession *session);
+void msime_save_user_dictionary(MsimeSession *session);
+void msime_set_context(MsimeSession *session, const char *context);
+
+// Quick phrases: each entry is "code\ttext".
+void msime_add_quick_phrase(MsimeSession *session, const char *code, const char *text);
+int msime_quick_phrase_count(MsimeSession *session);
+const char *msime_quick_phrase_code(MsimeSession *session, int index);
+const char *msime_quick_phrase_text(MsimeSession *session, int index);
+int msime_remove_quick_phrase(MsimeSession *session, const char *text);
+
+int msime_user_word_count(MsimeSession *session);
+const char *msime_user_word_key(MsimeSession *session, int index);
+const char *msime_user_word_text(MsimeSession *session, int index);
+int msime_user_word_weight(MsimeSession *session, int index);
+int msime_user_remove_word(MsimeSession *session, const char *text);
+
+// Local panels.
+int msime_query_emoji(MsimeSession *session, const char *keyword, int limit);
+int msime_query_kaomoji(MsimeSession *session, const char *keyword, int limit);
+int msime_query_symbols(MsimeSession *session, const char *keyword, int limit);
+int msime_local_result_count(MsimeSession *session);
+const char *msime_local_result_text(MsimeSession *session, int index);
+const char *msime_local_result_annotation(MsimeSession *session, int index);
+int msime_symbol_group_count(void);
+const char *msime_symbol_group_name(int group);
+int msime_symbol_group_size(int group);
+const char *msime_symbol_group_item(int group, int index);
+
+#ifdef __cplusplus
+}
+#endif

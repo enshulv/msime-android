@@ -1,0 +1,659 @@
+package app.msime.android.core;
+
+import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.InputType;
+import android.view.KeyEvent;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputConnection;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.Toast;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+
+import app.msime.android.R;
+import app.msime.android.clipboard.ClipboardHistory;
+import app.msime.android.keyboard.CandidateView;
+import app.msime.android.keyboard.KeyboardLayouts;
+import app.msime.android.keyboard.KeyboardView;
+import app.msime.android.settings.SettingsActivity;
+import app.msime.android.settings.SettingsStore;
+
+/**
+ * Android input method shell. All composition / candidate / learning logic is
+ * delegated to the native C++ engine (MsimeEngine); this class only renders
+ * state, forwards key events and commits text through InputConnection.
+ */
+public class MsimeInputService extends android.inputmethodservice.InputMethodService
+        implements KeyboardView.Listener, CandidateView.Listener, PanelView.Listener {
+
+    private MsimeEngine engine;
+    private SettingsStore settings;
+    private ClipboardHistory clipboard;
+
+    private LinearLayout rootView;
+    private CandidateView candidateView;
+    private KeyboardView keyboardView;
+    private PanelView panelView;
+    private View panelContainer;
+
+    private int inputMode = MsimeEngine.MODE_CHINESE;
+    private int keyboardType = SettingsStore.KEYBOARD_26;
+    private boolean symbolPanelOpen = false;
+    private boolean shiftOnce = false;
+    private boolean passwordField = false;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private ClipboardManager clipboardManager;
+    private ClipboardManager.OnPrimaryClipChangedListener clipListener;
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        settings = new SettingsStore(this);
+        clipboard = new ClipboardHistory(this);
+        AssetInstaller.installIfNeeded(this);
+        engine = new MsimeEngine();
+        File dictDir = AssetInstaller.dictDir(this);
+        engine.init(new File(dictDir, "pinyin.dict").getAbsolutePath(),
+                new File(dictDir, "english.dict").getAbsolutePath(),
+                AssetInstaller.userDictFile(this).getAbsolutePath());
+        engine.loadWubi(new File(dictDir, "wubi.dict").getAbsolutePath());
+        loadQuickPhrases();
+        applySettings();
+        registerClipboardListener();
+    }
+
+    @Override
+    public void onDestroy() {
+        unregisterClipboardListener();
+        if (engine != null) {
+            engine.saveUserDictionary();
+            engine.close();
+            engine = null;
+        }
+        super.onDestroy();
+    }
+
+    private void loadQuickPhrases() {
+        String raw = settings.getString(SettingsStore.K_QUICK_PHRASES, "");
+        if (raw == null || raw.isEmpty()) return;
+        for (String line : raw.split("\n")) {
+            if (line.isEmpty()) continue;
+            String[] parts = line.split("\t", 2);
+            if (parts.length == 2) engine.addQuickPhrase(parts[0], parts[1]);
+        }
+    }
+
+    private void saveQuickPhrases() {
+        String[] entries = engine.quickPhrases();
+        StringBuilder sb = new StringBuilder();
+        for (String entry : entries) {
+            if (sb.length() > 0) sb.append('\n');
+            sb.append(entry);
+        }
+        settings.setString(SettingsStore.K_QUICK_PHRASES, sb.toString());
+    }
+
+    private void registerClipboardListener() {
+        if (!settings.clipboardEnabled()) return;
+        clipboardManager = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboardManager == null) return;
+        clipListener = () -> {
+            try {
+                ClipData clip = clipboardManager.getPrimaryClip();
+                if (clip == null || clip.getItemCount() == 0) return;
+                CharSequence text = clip.getItemAt(0).coerceToText(this);
+                if (text != null && text.length() > 0) clipboard.add(text.toString());
+            } catch (Exception ignored) {
+            }
+        };
+        clipboardManager.addPrimaryClipChangedListener(clipListener);
+    }
+
+    private void unregisterClipboardListener() {
+        if (clipboardManager != null && clipListener != null) {
+            clipboardManager.removePrimaryClipChangedListener(clipListener);
+        }
+    }
+
+    @Override
+    public View onCreateInputView() {
+        rootView = (LinearLayout) LayoutInflater.from(this).inflate(R.layout.ime_input, null);
+        candidateView = rootView.findViewById(R.id.candidate_view);
+        keyboardView = rootView.findViewById(R.id.keyboard_view);
+        panelContainer = rootView.findViewById(R.id.panel_container);
+        panelView = new PanelView(this);
+        panelContainer.addView(panelView, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT));
+        panelContainer.setVisibility(View.GONE);
+        candidateView.setListener(this);
+        keyboardView.setListener(this);
+        panelView.setListener(this);
+        applyKeyboardLayout();
+        updateView();
+        return rootView;
+    }
+
+    @Override
+    public void onStartInputView(EditorInfo info, boolean restarting) {
+        super.onStartInputView(info, restarting);
+        applySettings();
+        if (engine != null) engine.clear();
+        hidePanel();
+        applyKeyboardLayout();
+        updateView();
+    }
+
+    @Override
+    public void onFinishInputView(boolean finishingInput) {
+        if (engine != null) engine.saveUserDictionary();
+        super.onFinishInputView(finishingInput);
+    }
+
+    @Override
+    public void onStartInput(EditorInfo attribute, boolean restarting) {
+        super.onStartInput(attribute, restarting);
+        // Start in the configured mode; keep Chinese for password fields.
+        int inputType = attribute == null ? 0 : attribute.inputType;
+        boolean password = (inputType & InputType.TYPE_TEXT_VARIATION_PASSWORD) != 0
+                || (inputType & InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD) != 0
+                || (inputType & InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD) != 0;
+        passwordField = password;
+        if (password) {
+            engine.setMode(MsimeEngine.MODE_ENGLISH);
+        } else {
+            applyMode();
+        }
+        updateView();
+    }
+
+    private void applySettings() {
+        if (engine == null) return;
+        keyboardType = settings.keyboardType();
+        int scheme;
+        int grid = MsimeEngine.GRID_NINE_KEY;
+        if (keyboardType == SettingsStore.KEYBOARD_26) {
+            int chineseScheme = settings.chineseScheme();
+            if (chineseScheme == SettingsStore.SCHEME_SHUANGPIN) scheme = MsimeEngine.SCHEME_SHUANGPIN;
+            else if (chineseScheme == SettingsStore.SCHEME_WUBI) scheme = MsimeEngine.SCHEME_WUBI;
+            else scheme = MsimeEngine.SCHEME_QUANPIN;
+            engine.setShuangpin(settings.shuangpinScheme());
+        } else {
+            scheme = MsimeEngine.SCHEME_NINE_KEY;
+            if (keyboardType == SettingsStore.KEYBOARD_14) grid = MsimeEngine.GRID_FOURTEEN_KEY;
+            else if (keyboardType == SettingsStore.KEYBOARD_18) grid = MsimeEngine.GRID_EIGHTEEN_KEY;
+        }
+        engine.setScheme(scheme);
+        engine.setGrid(grid);
+        engine.setFuzzy(settings.fuzzyRules());
+        engine.setOption(MsimeEngine.OPT_JIANPIN, settings.getBool("opt_jianpin", true));
+        engine.setOption(MsimeEngine.OPT_SENTENCE, settings.getBool("opt_sentence", true));
+        engine.setOption(MsimeEngine.OPT_PREFIX_COMPLETION, settings.getBool("opt_prefix_completion", true));
+        engine.setOption(MsimeEngine.OPT_ENGLISH_MIX, settings.getBool("opt_english_mix", true));
+        engine.setOption(MsimeEngine.OPT_MIXED_EMOJI, settings.getBool("opt_mixed_emoji", true));
+        engine.setOption(MsimeEngine.OPT_MIXED_KAOMOJI, settings.getBool("opt_mixed_kaomoji", true));
+        engine.setOption(MsimeEngine.OPT_MIXED_DATE_TIME, settings.getBool("opt_mixed_date_time", true));
+        engine.setOption(MsimeEngine.OPT_MIXED_QUICK_PHRASE, settings.quickPhraseEnabled());
+        engine.setOption(MsimeEngine.OPT_V_MODE, settings.getBool("opt_v_mode", true));
+        engine.setOption(MsimeEngine.OPT_LEARNING, settings.getBool("opt_learning", true));
+        engine.setOption(MsimeEngine.OPT_CHINESE_PUNCTUATION, settings.getBool("opt_chinese_punctuation", true));
+        engine.setOption(MsimeEngine.OPT_FULL_WIDTH, settings.getBool("opt_full_width", false));
+        engine.setOption(MsimeEngine.OPT_TRADITIONAL, settings.getBool("opt_traditional", false));
+        engine.setOption(MsimeEngine.OPT_PAIRED_PUNCTUATION, settings.getBool("opt_paired_punctuation", true));
+        engine.setOption(MsimeEngine.OPT_UPPERCASE_LITERAL, settings.getBool("opt_uppercase_literal", true));
+        engine.setOption(MsimeEngine.OPT_NINE_KEY_ENGLISH, settings.getBool("opt_nine_key_english", true));
+        applyMode();
+    }
+
+    private void applyMode() {
+        if (passwordField) {
+            inputMode = MsimeEngine.MODE_ENGLISH;
+            if (engine != null) engine.setMode(inputMode);
+            return;
+        }
+        if (settings.getBool("japanese_mode", false)) {
+            inputMode = MsimeEngine.MODE_JAPANESE;
+        } else {
+            boolean english = settings.getBool(SettingsStore.K_ENGLISH_MODE, false);
+            inputMode = english ? MsimeEngine.MODE_ENGLISH : MsimeEngine.MODE_CHINESE;
+        }
+        if (engine != null) engine.setMode(inputMode);
+    }
+
+    private void applyKeyboardLayout() {
+        if (keyboardView == null) return;
+        symbolPanelOpen = false;
+        if (keyboardType == SettingsStore.KEYBOARD_26) {
+            keyboardView.setLayout(KeyboardView.LAYOUT_QWERTY);
+        } else {
+            keyboardView.setLayout(KeyboardView.LAYOUT_NINE_KEY);
+        }
+        keyboardView.setShiftActive(shiftOnce);
+    }
+
+    // ------------------------------------------------------------------
+    // KeyboardView.Listener
+    // ------------------------------------------------------------------
+
+    @Override
+    public void onKey(KeyboardLayouts.Key key, int action) {
+        if (engine == null || key == null) return;
+        String code = key.code;
+        if (action == KeyboardLayouts.ACTION_LONG_PRESS) {
+            handleLongPress(key);
+            return;
+        }
+        if (code.startsWith("letter:")) {
+            char ch = code.charAt(7);
+            if (shiftOnce) {
+                ch = Character.toUpperCase(ch);
+                shiftOnce = false;
+                keyboardView.setShiftActive(false);
+            }
+            engine.inputLetter(ch);
+            updateView();
+            return;
+        }
+        if (code.startsWith("nine:")) {
+            char digit = code.charAt(5);
+            if (digit == '0') {
+                if (action == KeyboardLayouts.ACTION_SWIPE_UP) commitText("0");
+                else handleSpace();
+                return;
+            }
+            if (action == KeyboardLayouts.ACTION_SWIPE_UP) {
+                // Nine-key swipe up: input the digit literally.
+                commitText(String.valueOf(digit));
+                return;
+            }
+            if (digit == '1') {
+                commitText(engine.punctuation(','));
+                return;
+            }
+            engine.inputDigit(digit);
+            updateView();
+            return;
+        }
+        if (code.startsWith("punct:")) {
+            handlePunctuation(code.charAt(6));
+            return;
+        }
+        if (code.startsWith("raw:")) {
+            commitText(code.substring(4));
+            return;
+        }
+        switch (code) {
+            case "space":
+                handleSpace();
+                break;
+            case "delete":
+                handleDelete(action);
+                break;
+            case "enter":
+                handleEnter();
+                break;
+            case "shift":
+                shiftOnce = !shiftOnce;
+                keyboardView.setShiftActive(shiftOnce);
+                break;
+            case "lang":
+                toggleLanguage();
+                break;
+            case "symbols":
+                openSymbolPanel();
+                break;
+            case "emoji":
+                openEmojiPanel();
+                break;
+            case "clipboard":
+                openClipboardPanel();
+                break;
+            case "settings":
+                openSettings();
+                break;
+            case "letters":
+                closeSymbolPanel();
+                break;
+            case "symbols_prev":
+                // Swipe left on symbol grid: previous page is handled by group.
+                break;
+            default:
+                break;
+        }
+    }
+
+    private void handleLongPress(KeyboardLayouts.Key key) {
+        String code = key.code;
+        if ("delete".equals(code)) {
+            if (engine.composing()) {
+                engine.clear();
+                updateView();
+            } else {
+                InputConnection ic = getCurrentInputConnection();
+                if (ic != null) {
+                    for (int i = 0; i < 8; i++) ic.deleteSurroundingText(1, 0);
+                }
+            }
+        } else if (code.startsWith("nine:1")) {
+            openSymbolPanel();
+        } else if ("space".equals(code)) {
+            // Long press space: commit top candidate literally (raw).
+            if (engine.composing()) {
+                commitText(engine.commitRaw());
+                updateView();
+            }
+        } else if (code.startsWith("letter:")) {
+            // Long press a letter key: commit its uppercase form.
+            commitText(code.substring(7).toUpperCase());
+        }
+    }
+
+    private void handlePunctuation(char ascii) {
+        String text = engine.punctuation(ascii);
+        String closing = engine.closingPair(ascii);
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null) return;
+        if (!closing.isEmpty()) {
+            // Paired punctuation: insert both and move the caret between them.
+            ic.commitText(text + closing, 1);
+            ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT));
+            ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_LEFT));
+        } else {
+            ic.commitText(text, 1);
+        }
+    }
+
+    private void handleSpace() {
+        if (engine.composing()) {
+            String text = engine.space();
+            if (text != null && !text.isEmpty()) {
+                InputConnection ic = getCurrentInputConnection();
+                if (ic != null) ic.commitText(text, 1);
+            }
+            updateView();
+        } else {
+            commitText(engine.space());
+        }
+    }
+
+    private void handleDelete(int action) {
+        if (action == KeyboardLayouts.ACTION_SWIPE_LEFT) {
+            if (engine.composing()) {
+                engine.clear();
+                updateView();
+            }
+            return;
+        }
+        if (engine.composing()) {
+            engine.backspace();
+            updateView();
+        } else {
+            InputConnection ic = getCurrentInputConnection();
+            if (ic != null) {
+                ic.deleteSurroundingText(1, 0);
+            }
+        }
+    }
+
+    private void handleEnter() {
+        if (engine.composing()) {
+            String text = engine.space();
+            InputConnection ic = getCurrentInputConnection();
+            if (ic != null && text != null && !text.isEmpty()) ic.commitText(text, 1);
+            updateView();
+        }
+        InputConnection ic = getCurrentInputConnection();
+        if (ic != null) {
+            EditorInfo info = getCurrentInputEditorInfo();
+            int action = info == null ? EditorInfo.IME_ACTION_NONE : info.imeOptions & EditorInfo.IME_MASK_ACTION;
+            if (action != EditorInfo.IME_ACTION_NONE && action != EditorInfo.IME_ACTION_UNSPECIFIED) {
+                ic.performEditorAction(action);
+            } else {
+                ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER));
+                ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER));
+            }
+        }
+    }
+
+    private void toggleLanguage() {
+        inputMode = inputMode == MsimeEngine.MODE_CHINESE ? MsimeEngine.MODE_ENGLISH : MsimeEngine.MODE_CHINESE;
+        settings.setBool(SettingsStore.K_ENGLISH_MODE, inputMode == MsimeEngine.MODE_ENGLISH);
+        engine.clear();
+        engine.setMode(inputMode);
+        updateView();
+        Toast.makeText(this, inputMode == MsimeEngine.MODE_CHINESE ? "中文输入" : "英文输入",
+                Toast.LENGTH_SHORT).show();
+    }
+
+    private void openSettings() {
+        Intent intent = new Intent(this, SettingsActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(intent);
+    }
+
+    // ------------------------------------------------------------------
+    // CandidateView.Listener
+    // ------------------------------------------------------------------
+
+    @Override
+    public void onCandidateSelected(int index) {
+        String text = engine.select(index);
+        InputConnection ic = getCurrentInputConnection();
+        if (ic != null && text != null && !text.isEmpty()) {
+            ic.commitText(text, 1);
+        }
+        updateView();
+    }
+
+    @Override
+    public void onCandidateLongPress(int index, String text) {
+        new AlertDialog.Builder(this)
+                .setTitle(text)
+                .setItems(new String[]{"从用户词库删除", "取消"}, (dialog, which) -> {
+                    if (which == 0) {
+                        boolean removed = engine.deleteCandidate(text);
+                        if (!removed) {
+                            Toast.makeText(this, "仅能删除用户词库中的词", Toast.LENGTH_SHORT).show();
+                        }
+                        updateView();
+                    }
+                })
+                .show();
+    }
+
+    @Override
+    public void onExpand() {
+        // Tapping the empty candidate area toggles the symbol panel.
+        openSymbolPanel();
+    }
+
+    // ------------------------------------------------------------------
+    // Panels
+    // ------------------------------------------------------------------
+
+    private void showPanel(String title, List<String> entries, List<String> notes) {
+        if (panelContainer == null) return;
+        panelView.setContent(title, entries, notes);
+        panelContainer.setVisibility(View.VISIBLE);
+        keyboardView.setVisibility(View.GONE);
+        candidateView.setVisibility(View.GONE);
+    }
+
+    private void hidePanel() {
+        if (panelContainer == null) return;
+        panelContainer.setVisibility(View.GONE);
+        keyboardView.setVisibility(View.VISIBLE);
+        candidateView.setVisibility(View.VISIBLE);
+        symbolPanelOpen = false;
+    }
+
+    private void openSymbolPanel() {
+        if (keyboardView == null) return;
+        symbolPanelOpen = true;
+        List<String> names = new ArrayList<>();
+        for (int i = 0; i < engine.symbolGroupCount(); i++) names.add(engine.symbolGroupName(i));
+        names.add("返回");
+        List<String> symbols = new ArrayList<>();
+        for (int i = 0; i < engine.symbolGroupCount(); i++) {
+            for (String item : engine.symbolGroupItems(i)) symbols.add(item);
+        }
+        panelContainer.setVisibility(View.GONE);
+        keyboardView.setVisibility(View.VISIBLE);
+        candidateView.setVisibility(View.VISIBLE);
+        List<String> first = new ArrayList<>();
+        for (String item : engine.symbolGroupItems(0)) first.add(item);
+        keyboardView.setSymbolGroups(names, first);
+    }
+
+    private void closeSymbolPanel() {
+        symbolPanelOpen = false;
+        applyKeyboardLayout();
+    }
+
+    private void openEmojiPanel() {
+        List<String> items = new ArrayList<>();
+        List<String> notes = new ArrayList<>();
+        String[] emojis = engine.queryEmoji("", 200);
+        if (emojis.length == 0) {
+            // Engine keyword query needs a keyword; fall back to symbol groups.
+            openSymbolPanel();
+            return;
+        }
+        for (String entry : emojis) {
+            String[] parts = entry.split("\u001f", -1);
+            items.add(parts[0]);
+        }
+        showPanel("表情", items, notes);
+    }
+
+    private void openClipboardPanel() {
+        List<String> entries = clipboard.entries();
+        if (entries.isEmpty()) {
+            Toast.makeText(this, "剪贴板历史为空", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        showPanel("剪贴板", entries, null);
+    }
+
+    @Override
+    public void onItemTap(int index, String text) {
+        commitText(text);
+        if (panelContainer != null && panelContainer.getVisibility() == View.VISIBLE) {
+            // Keep clipboard/emoji panel open for repeated picks.
+        }
+    }
+
+    @Override
+    public void onItemLongPress(int index, String text) {
+        new AlertDialog.Builder(this)
+                .setTitle(text.length() > 20 ? text.substring(0, 20) + "…" : text)
+                .setItems(new String[]{"删除", "取消"}, (dialog, which) -> {
+                    if (which == 0) {
+                        clipboard.remove(text);
+                        if (panelContainer.getVisibility() == View.VISIBLE) openClipboardPanel();
+                    }
+                })
+                .show();
+    }
+
+    @Override
+    public void onClose() {
+        hidePanel();
+        updateView();
+    }
+
+    // ------------------------------------------------------------------
+    // Symbol layout callbacks
+    // ------------------------------------------------------------------
+
+    @Override
+    public void onSymbolTap(String symbol) {
+        commitText(symbol);
+    }
+
+    @Override
+    public void onSymbolGroupSelected(int group) {
+        int realGroups = engine.symbolGroupCount();
+        if (group >= realGroups) {
+            closeSymbolPanel();
+            return;
+        }
+        List<String> names = new ArrayList<>();
+        for (int i = 0; i < realGroups; i++) names.add(engine.symbolGroupName(i));
+        names.add("返回");
+        List<String> symbols = new ArrayList<>();
+        for (String item : engine.symbolGroupItems(group)) symbols.add(item);
+        keyboardView.setSymbolGroups(names, symbols);
+        keyboardView.setSymbolGroup(group);
+    }
+
+    @Override
+    public void onHeightChanged() {
+        // KeyboardView measured itself; nothing extra needed.
+    }
+
+    // ------------------------------------------------------------------
+    // Commit / render
+    // ------------------------------------------------------------------
+
+    private void commitText(String text) {
+        if (text == null || text.isEmpty()) return;
+        InputConnection ic = getCurrentInputConnection();
+        if (ic != null) ic.commitText(text, 1);
+    }
+
+    private void updateView() {
+        if (engine == null || candidateView == null) return;
+        InputConnection ic = getCurrentInputConnection();
+        String preedit = engine.preedit();
+        if (engine.composing()) {
+            if (ic != null) ic.setComposingText(preedit, 1);
+        } else {
+            if (ic != null) ic.finishComposingText();
+        }
+        candidateView.setCandidates(preedit, engine.candidates());
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
+            if (panelContainer != null && panelContainer.getVisibility() == View.VISIBLE) {
+                hidePanel();
+                updateView();
+                return true;
+            }
+            if (symbolPanelOpen) {
+                closeSymbolPanel();
+                updateView();
+                return true;
+            }
+            if (engine != null && engine.composing()) {
+                engine.clear();
+                updateView();
+                return true;
+            }
+        }
+        if (keyCode == KeyEvent.KEYCODE_DEL && engine != null && engine.composing()) {
+            engine.backspace();
+            updateView();
+            return true;
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+
+    @Override
+    public boolean onKeyUp(int keyCode, KeyEvent event) {
+        return super.onKeyUp(keyCode, event);
+    }
+}

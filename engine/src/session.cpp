@@ -1,0 +1,443 @@
+#include "msime/session.h"
+
+#include "msime/fuzzy.h"
+#include "msime/japanese.h"
+#include "msime/syllables.h"
+#include "msime/utf8.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace msime {
+
+namespace {
+const Dictionary &empty_dictionary() {
+    static const Dictionary empty;
+    return empty;
+}
+} // namespace
+
+Session::Session() = default;
+
+void Session::set_options(const SessionOptions &options) {
+    options_ = options;
+    if (!nine_key_ || nine_key_grid_ != options.grid) {
+        nine_key_ = std::make_unique<NineKeyDecoder>(options.grid);
+        nine_key_grid_ = options.grid;
+    }
+}
+
+void Session::set_scheme(InputScheme scheme) {
+    options_.scheme = scheme;
+    clear_composition();
+}
+
+void Session::set_grid(KeyGrid grid) {
+    options_.grid = grid;
+    nine_key_ = std::make_unique<NineKeyDecoder>(grid);
+    nine_key_grid_ = grid;
+    refresh();
+}
+
+DecodeOptions Session::decode_options() const {
+    DecodeOptions opts;
+    opts.fuzzy_rules = options_.fuzzy_rules;
+    opts.jianpin_enabled = options_.jianpin_enabled;
+    opts.sentence_enabled = options_.sentence_enabled;
+    opts.prefix_completion_enabled = options_.prefix_completion_enabled;
+    opts.english_enabled = options_.english_enabled;
+    opts.max_candidates = 96;
+    return opts;
+}
+
+std::string Session::apply_output_conversion(std::string text) const {
+    if (options_.traditional) return to_traditional(text);
+    return text;
+}
+
+std::string Session::preedit() const {
+    if (raw_.empty()) return {};
+    if (options_.mode == InputMode::English) return display_raw_.empty() ? raw_ : display_raw_;
+    if (options_.mode == InputMode::Japanese) {
+        RomajiResult converted = romaji_to_hiragana(raw_);
+        return converted.kana + converted.pending;
+    }
+    switch (options_.scheme) {
+        case InputScheme::NineKey:
+            return raw_;
+        case InputScheme::Shuangpin:
+            return raw_;
+        case InputScheme::Wubi:
+            return raw_;
+        case InputScheme::Quanpin: {
+            // Show syllable boundaries for complete input.
+            auto segs = enumerate_segmentations(raw_, 1);
+            if (!segs.empty()) return join_key(segs.front());
+            return raw_;
+        }
+    }
+    return raw_;
+}
+
+bool Session::input_letter(char letter) {
+    if (letter == '\'' && options_.scheme == InputScheme::Shuangpin) return false;
+    const bool is_letter = is_ascii_letter(letter);
+    // v mode accepts an arithmetic expression after the leading 'v'.
+    const bool v_expression = options_.v_mode_enabled && options_.scheme != InputScheme::NineKey &&
+                              !raw_.empty() && raw_[0] == 'v' && options_.mode == InputMode::Chinese &&
+                              (is_ascii_digit(letter) || std::string("+-*/%^().").find(letter) != std::string::npos);
+    if (!is_letter && !v_expression && !(letter == '\'' && options_.scheme == InputScheme::Quanpin) &&
+        !(letter == ';' && options_.scheme == InputScheme::Shuangpin)) {
+        return false;
+    }
+    if (options_.mode == InputMode::English || options_.mode == InputMode::Japanese) {
+        if (options_.mode == InputMode::Japanese && !(is_letter || letter == '-' || letter == '\'')) return false;
+        display_raw_.push_back(letter);
+        raw_.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(letter))));
+        refresh();
+        return true;
+    }
+    display_raw_.push_back(letter);
+    raw_.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(letter))));
+    refresh();
+    return true;
+}
+
+bool Session::input_digit(char digit) {
+    if (!is_ascii_digit(digit)) return false;
+    if (options_.mode == InputMode::English) return false;
+    if (options_.scheme != InputScheme::NineKey) return false;
+    if (raw_.size() >= 48) return false;
+    raw_.push_back(digit);
+    display_raw_.push_back(digit);
+    refresh();
+    return true;
+}
+
+void Session::set_raw(const std::string &raw) {
+    display_raw_ = raw;
+    raw_ = to_lower_ascii(raw);
+    refresh();
+}
+
+bool Session::backspace() {
+    if (raw_.empty()) return false;
+    raw_.pop_back();
+    if (!display_raw_.empty()) display_raw_.pop_back();
+    refresh();
+    return true;
+}
+
+void Session::clear_composition() {
+    raw_.clear();
+    display_raw_.clear();
+    candidates_.clear();
+}
+
+std::string Session::take_raw() {
+    std::string text = display_raw_.empty() ? raw_ : display_raw_;
+    clear_composition();
+    return text;
+}
+
+void Session::refresh() {
+    candidates_.clear();
+    if (raw_.empty()) return;
+
+    // ----- Japanese romaji mode -----
+    if (options_.mode == InputMode::Japanese) {
+        RomajiResult converted = romaji_to_hiragana(raw_);
+        if (!converted.kana.empty()) {
+            candidates_.push_back(Candidate{converted.kana, raw_, source::kQuanpin, "平假名", 100.0,
+                                            static_cast<int>(raw_.size()), true, 0, false});
+            candidates_.push_back(Candidate{hiragana_to_katakana(converted.kana), raw_, source::kQuanpin, "片假名",
+                                            90.0, static_cast<int>(raw_.size()), true, 0, false});
+        }
+        if (!converted.pending.empty()) {
+            candidates_.push_back(Candidate{converted.kana + converted.pending, raw_, source::kRaw, "罗马音", 50.0,
+                                            static_cast<int>(raw_.size()), true, 0, false});
+        }
+        if (candidates_.empty()) {
+            candidates_.push_back(Candidate{raw_, raw_, source::kRaw, "", 0.0, static_cast<int>(raw_.size()), true, 0,
+                                            false});
+        }
+        return;
+    }
+
+    // ----- English mode -----
+    if (options_.mode == InputMode::English) {
+        if (english_ && english_->loaded()) {
+            auto items = english_->lookup_raw_prefix(raw_, 16);
+            for (const auto *item : items) {
+                double score = std::log10(static_cast<double>(item->weight) + 1.0);
+                candidates_.push_back(Candidate{item->value, item->key, source::kEnglish, "", score,
+                                                static_cast<int>(raw_.size()), true, item->weight, false});
+            }
+        }
+        if (candidates_.empty()) {
+            candidates_.push_back(Candidate{raw_, raw_, source::kRaw, "", 0.0, static_cast<int>(raw_.size()), true, 0,
+                                            false});
+        }
+        return;
+    }
+
+    // ----- v mode -----
+    if (options_.v_mode_enabled && options_.scheme != InputScheme::NineKey && raw_.size() >= 2 && raw_[0] == 'v') {
+        auto v_candidates = query_v_mode(raw_.substr(1));
+        if (!v_candidates.empty()) {
+            int index = 0;
+            for (const auto &item : v_candidates) {
+                candidates_.push_back(Candidate{item.text, raw_, source::kVMode, item.annotation,
+                                                100.0 - index * 0.1, static_cast<int>(raw_.size()), true, 0, false});
+                ++index;
+            }
+            return;
+        }
+    }
+
+    // ----- main decode -----
+    const DecodeOptions opts = decode_options();
+    std::vector<Candidate> main_candidates;
+    if (options_.scheme == InputScheme::Wubi) {
+        bool wubi_letters = !raw_.empty() &&
+                            raw_.find_first_not_of("abcdefghijklmnopqrstuvwxyz") == std::string::npos;
+        if (wubi_ && wubi_->loaded() && wubi_letters) {
+            const int raw_length = static_cast<int>(raw_.size());
+            const auto &exact = wubi_->lookup(raw_);
+            for (const auto *item : exact) {
+                double score = std::log10(static_cast<double>(item->weight) + 1.0) + 25.0;
+                main_candidates.push_back(Candidate{item->value, item->key, source::kQuanpin, "五笔", score, raw_length,
+                                                    true, item->weight, false});
+            }
+            auto prefix = wubi_->lookup_raw_prefix(raw_, 48);
+            for (const auto *item : prefix) {
+                if (item->key == raw_) continue;
+                double score = std::log10(static_cast<double>(item->weight) + 1.0) + 23.0;
+                main_candidates.push_back(Candidate{item->value, item->key, source::kPrefix, "五笔", score, raw_length,
+                                                    true, item->weight, false});
+            }
+            if (main_candidates.empty()) {
+                main_candidates.push_back(Candidate{display_raw_.empty() ? raw_ : display_raw_, raw_, source::kRaw, "",
+                                                    0.0, raw_length, true, 0, false});
+            }
+        }
+    } else if (options_.scheme == InputScheme::Quanpin) {
+        if (dict_) {
+            main_candidates = decode_quanpin(raw_, *dict_, english_ ? *english_ : empty_dictionary(), *user_, opts);
+        }
+    } else if (options_.scheme == InputScheme::Shuangpin) {
+        const ShuangpinProfile &profile = shuangpin_profile(options_.shuangpin);
+        ShuangpinDecode decoded = shuangpin_decode(profile, raw_);
+        if (!decoded.readings.empty() && dict_) {
+            main_candidates = decode_readings(decoded.readings, decoded.partial_key, 2, *dict_,
+                                              english_ ? *english_ : empty_dictionary(), *user_, opts);
+        } else if (!decoded.partial_key.empty() && dict_) {
+            main_candidates = decode_readings({}, decoded.partial_key, 2, *dict_,
+                                              english_ ? *english_ : empty_dictionary(), *user_, opts);
+        }
+    } else { // NineKey
+        if (!nine_key_ || nine_key_grid_ != options_.grid) {
+            nine_key_ = std::make_unique<NineKeyDecoder>(options_.grid);
+            nine_key_grid_ = options_.grid;
+        }
+        if (dict_) {
+            main_candidates = nine_key_->decode(raw_, *dict_, english_ ? *english_ : empty_dictionary(), *user_, opts);
+        }
+    }
+
+    // ----- uppercase literal candidate -----
+    bool has_upper = false;
+    if (options_.uppercase_literal && options_.mode == InputMode::Chinese && options_.scheme != InputScheme::NineKey &&
+        !display_raw_.empty()) {
+        bool all_letters = true;
+        for (char ch : display_raw_) {
+            if (!is_ascii_letter(ch)) {
+                all_letters = false;
+                break;
+            }
+        }
+        if (all_letters && display_raw_[0] >= 'A' && display_raw_[0] <= 'Z') has_upper = true;
+    }
+
+    // ----- local modes mixed into candidates -----
+    std::vector<Candidate> local_candidates;
+    const bool letters_only = raw_.find_first_not_of("abcdefghijklmnopqrstuvwxyz") == std::string::npos;
+    if (letters_only && options_.scheme == InputScheme::Quanpin) {
+        if (options_.mixed_date_time) {
+            for (const auto &item : query_date_time(raw_, local_now())) {
+                local_candidates.push_back(Candidate{item.text, raw_, source::kDateTime, item.annotation, 90.0,
+                                                     static_cast<int>(raw_.size()), true, 0, false});
+            }
+        }
+        if (options_.mixed_emoji) {
+            for (const auto &item : query_emoji(raw_, 8)) {
+                local_candidates.push_back(Candidate{item.text, raw_, source::kEmoji, "", 89.0,
+                                                     static_cast<int>(raw_.size()), true, 0, false});
+            }
+        }
+        if (options_.mixed_kaomoji) {
+            for (const auto &item : query_kaomoji(raw_, 8)) {
+                local_candidates.push_back(Candidate{item.text, raw_, source::kKaomoji, "", 88.0,
+                                                     static_cast<int>(raw_.size()), true, 0, false});
+            }
+        }
+        if (phrases_ && options_.mixed_quick_phrases) {
+            for (const auto &item : phrases_->query(raw_, 8)) {
+                local_candidates.push_back(Candidate{item.text, raw_, source::kQuickPhrase, "", 89.5,
+                                                     static_cast<int>(raw_.size()), true, 0, false});
+            }
+        }
+    }
+
+    // Assemble: local keyword hits, literal uppercase, then main candidates.
+    std::vector<Candidate> merged;
+    for (auto &candidate : local_candidates) merged.push_back(std::move(candidate));
+    if (has_upper) {
+        merged.push_back(Candidate{display_raw_, raw_, source::kRaw, "", 1000.0, static_cast<int>(raw_.size()), true, 0,
+                                   false});
+    }
+    for (auto &candidate : main_candidates) merged.push_back(std::move(candidate));
+    if (merged.empty()) {
+        merged.push_back(Candidate{display_raw_.empty() ? raw_ : display_raw_, raw_, source::kRaw, "",
+                                   0.0, static_cast<int>(raw_.size()), true, 0, false});
+    }
+    rank_candidates(merged, 96);
+    candidates_ = std::move(merged);
+}
+
+std::string Session::select(size_t index) {
+    if (index >= candidates_.size()) return {};
+    Candidate candidate = candidates_[index];
+    const std::string raw_before = raw_;
+
+    // Frequency learning for Chinese candidates.
+    if (options_.learning_enabled && user_) {
+        bool learnable = candidate.source == source::kQuanpin || candidate.source == source::kJianpin ||
+                         candidate.source == source::kFuzzy || candidate.source == source::kSentence ||
+                         candidate.source == source::kPrefix || candidate.source == source::kCompletion ||
+                         candidate.source == source::kUser || candidate.source == source::kNineKey;
+        if (learnable) {
+            std::string key = candidate.key;
+            if (key.empty()) key = raw_before;
+            user_->add(key, candidate.text, 1);
+        }
+    }
+
+    std::string text = apply_output_conversion(candidate.text);
+    int consumed = candidate.consumed_raw;
+    if (consumed <= 0 || consumed >= static_cast<int>(raw_.size())) {
+        raw_.clear();
+        display_raw_.clear();
+        candidates_.clear();
+    } else {
+        raw_ = raw_.substr(static_cast<size_t>(consumed));
+        if (static_cast<size_t>(consumed) <= display_raw_.size()) {
+            display_raw_ = display_raw_.substr(static_cast<size_t>(consumed));
+        } else {
+            display_raw_.clear();
+        }
+        refresh();
+    }
+    context_ += text;
+    if (context_.size() > 256) context_ = context_.substr(context_.size() - 256);
+    return text;
+}
+
+std::string Session::commit_raw() {
+    std::string text = display_raw_.empty() ? raw_ : display_raw_;
+    raw_.clear();
+    display_raw_.clear();
+    candidates_.clear();
+    return text;
+}
+
+std::string Session::space() {
+    if (options_.mode == InputMode::English) {
+        if (composing()) return commit_raw();
+        return options_.full_width ? "　" : " ";
+    }
+    if (options_.mode == InputMode::Japanese) {
+        if (composing()) {
+            if (!candidates_.empty()) return select(0);
+            return commit_raw();
+        }
+        return options_.full_width ? "　" : " ";
+    }
+    if (!composing()) return options_.full_width ? "　" : " ";
+    if (!candidates_.empty() && candidates_.front().source != source::kRaw) {
+        return select(0);
+    }
+    return commit_raw();
+}
+
+bool Session::delete_candidate(const std::string &text) {
+    if (user_ && user_->remove_by_value(text)) {
+        save_user_dictionary();
+        refresh();
+        return true;
+    }
+    return false;
+}
+
+std::string Session::punctuation(char ascii) {
+    std::string base;
+    if (options_.chinese_punctuation) {
+        base = punctuation_.translate(ascii);
+    }
+    if (base.empty()) base = std::string(1, ascii);
+    if (options_.full_width) base = to_fullwidth(base);
+    return base;
+}
+
+std::string Session::process_ascii_symbol(char ch) {
+    return punctuation(ch);
+}
+
+std::string Session::closing_pair_for(char ch) {
+    if (!options_.paired_punctuation) return {};
+    if (ch == '(') return options_.chinese_punctuation ? "）" : ")";
+    if (ch == '[') return options_.chinese_punctuation ? "】" : "]";
+    if (ch == '{') return "}";
+    if (ch == '<') return options_.chinese_punctuation ? "》" : ">";
+    return {};
+}
+
+void Session::toggle_language() {
+    options_.mode = options_.mode == InputMode::Chinese ? InputMode::English : InputMode::Chinese;
+    clear_composition();
+}
+
+void Session::toggle_chinese_punctuation() {
+    options_.chinese_punctuation = !options_.chinese_punctuation;
+}
+
+void Session::toggle_full_width() { options_.full_width = !options_.full_width; }
+
+void Session::toggle_traditional() { options_.traditional = !options_.traditional; }
+
+void Session::set_context(const std::string &text_before_cursor) { context_ = text_before_cursor; }
+
+void Session::save_user_dictionary() {
+    if (user_) user_->save();
+}
+
+bool Session::remove_user_word(const std::string &text) {
+    if (!user_) return false;
+    bool removed = user_->remove_by_value(text);
+    if (removed) save_user_dictionary();
+    return removed;
+}
+
+std::vector<LocalCandidate> Session::query_emoji(const std::string &keyword, size_t limit) const {
+    return msime::query_emoji(keyword, limit);
+}
+
+std::vector<LocalCandidate> Session::query_kaomoji(const std::string &keyword, size_t limit) const {
+    return msime::query_kaomoji(keyword, limit);
+}
+
+std::vector<LocalCandidate> Session::query_symbols(const std::string &keyword, size_t limit) const {
+    return msime::query_symbols(keyword, limit);
+}
+
+} // namespace msime
