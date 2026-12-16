@@ -79,6 +79,7 @@ public class SettingsActivity extends Activity {
         schemes.add("全拼");
         schemes.add("双拼");
         schemes.add("五笔86");
+        schemes.add("注音 (大千)");
         ArrayAdapter<String> schemeAdapter = new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_item, schemes);
         schemeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);

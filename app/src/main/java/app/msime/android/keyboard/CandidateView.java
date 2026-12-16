@@ -1,6 +1,7 @@
 package app.msime.android.keyboard;
 
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
@@ -26,11 +27,12 @@ public class CandidateView extends View {
         void onExpand();
     }
 
-    private static final int COLOR_BG = 0xFFF8FAFC;
-    private static final int COLOR_TEXT = 0xFF111827;
-    private static final int COLOR_SOURCE = 0xFF94A3B8;
-    private static final int COLOR_ARROW = 0xFF64748B;
-    private static final int COLOR_PREEDIT = 0xFF2563EB;
+    private int COLOR_BG = 0xFFF8FAFC;
+    private int COLOR_TEXT = 0xFF111827;
+    private int COLOR_SOURCE = 0xFF94A3B8;
+    private int COLOR_ARROW = 0xFF64748B;
+    private int COLOR_PREEDIT = 0xFF2563EB;
+    private int COLOR_PRESSED = 0xFFE0E7FF;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -63,6 +65,16 @@ public class CandidateView extends View {
 
     public CandidateView(Context context) {
         super(context);
+        boolean night = (context.getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        if (night) {
+            COLOR_BG = 0xFF1F2937;
+            COLOR_TEXT = 0xFFF9FAFB;
+            COLOR_SOURCE = 0xFF9CA3AF;
+            COLOR_ARROW = 0xFF9CA3AF;
+            COLOR_PREEDIT = 0xFF93C5FD;
+            COLOR_PRESSED = 0xFF374151;
+        }
         setBackgroundColor(COLOR_BG);
         textPaint.setTextAlign(Paint.Align.CENTER);
         smallPaint.setTextAlign(Paint.Align.CENTER);
@@ -159,7 +171,7 @@ public class CandidateView extends View {
             slots.add(rect);
             // Selected / pressed background.
             if (i == pressedIndex) {
-                paint.setColor(0xFFE0E7FF);
+                paint.setColor(COLOR_PRESSED);
                 canvas.drawRoundRect(rect, 8 * density, 8 * density, paint);
             }
             // Source badge dot for non-dictionary candidates.

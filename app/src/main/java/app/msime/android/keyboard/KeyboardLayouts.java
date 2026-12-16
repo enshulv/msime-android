@@ -92,6 +92,43 @@ public final class KeyboardLayouts {
         return rows;
     }
 
+    private static final String[][] ZHUYIN_ROWS = {
+            {"1", "ㄅ"}, {"2", "ㄉ"}, {"3", "ˇ"}, {"4", "ˋ"}, {"5", "ㄓ"}, {"6", "ˊ"},
+            {"7", "˙"}, {"8", "ㄚ"}, {"9", "ㄞ"}, {"0", "ㄢ"}, {"-", "ㄦ"}};
+    private static final String[][] ZHUYIN_ROW2 = {
+            {"q", "ㄆ"}, {"w", "ㄊ"}, {"e", "ㄍ"}, {"r", "ㄐ"}, {"t", "ㄔ"}, {"y", "ㄗ"},
+            {"u", "ㄧ"}, {"i", "ㄛ"}, {"o", "ㄟ"}, {"p", "ㄣ"}};
+    private static final String[][] ZHUYIN_ROW3 = {
+            {"a", "ㄇ"}, {"s", "ㄋ"}, {"d", "ㄎ"}, {"f", "ㄑ"}, {"g", "ㄕ"}, {"h", "ㄘ"},
+            {"j", "ㄨ"}, {"k", "ㄜ"}, {"l", "ㄠ"}, {";", "ㄤ"}};
+    private static final String[][] ZHUYIN_ROW4 = {
+            {"z", "ㄈ"}, {"x", "ㄌ"}, {"c", "ㄏ"}, {"v", "ㄒ"}, {"b", "ㄖ"}, {"n", "ㄙ"},
+            {"m", "ㄩ"}, {",", "ㄝ"}, {".", "ㄡ"}, {"/", "ㄥ"}};
+
+    /** Dachen (大千) bopomofo keyboard: four phonetic rows + function row. */
+    public static List<List<Key>> zhuyin() {
+        List<List<Key>> rows = new ArrayList<>();
+        rows.add(row(zhuyinKeys(ZHUYIN_ROWS)));
+        rows.add(row(zhuyinKeys(ZHUYIN_ROW2)));
+        rows.add(row(zhuyinKeys(ZHUYIN_ROW3)));
+        rows.add(row(zhuyinKeys(ZHUYIN_ROW4)));
+        rows.add(row(
+                Key.fn("中/英", "lang", 1.2f),
+                Key.fn("符", "symbols", 1.1f),
+                new Key("空格", "space", 3.4f, true),
+                Key.fn("⏎", "enter", 1.3f),
+                Key.fn("⌫", "delete", 1.4f)));
+        return rows;
+    }
+
+    private static Key[] zhuyinKeys(String[][] pairs) {
+        Key[] keys = new Key[pairs.length];
+        for (int i = 0; i < pairs.length; i++) {
+            keys[i] = new Key(pairs[i][1], pairs[i][0], "zhuyin:" + pairs[i][0], 1f, false);
+        }
+        return keys;
+    }
+
     private static Key letter(String ch) {
         return new Key(ch, "letter:" + ch);
     }

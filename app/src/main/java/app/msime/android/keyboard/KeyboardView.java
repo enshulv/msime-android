@@ -1,12 +1,14 @@
 package app.msime.android.keyboard;
 
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 
@@ -29,14 +31,15 @@ public class KeyboardView extends View {
     public static final int LAYOUT_QWERTY = 0;
     public static final int LAYOUT_NINE_KEY = 1;
     public static final int LAYOUT_SYMBOLS = 2;
+    public static final int LAYOUT_ZHUYIN = 3;
 
-    private static final int COLOR_BG = 0xFFECEFF3;
-    private static final int COLOR_KEY = 0xFFFFFFFF;
-    private static final int COLOR_KEY_PRESSED = 0xFFCBD5E1;
-    private static final int COLOR_FN = 0xFFDCE3EC;
-    private static final int COLOR_TEXT = 0xFF1F2937;
-    private static final int COLOR_SUB = 0xFF6B7280;
-    private static final int COLOR_ACCENT = 0xFF2563EB;
+    private int COLOR_BG = 0xFFECEFF3;
+    private int COLOR_KEY = 0xFFFFFFFF;
+    private int COLOR_KEY_PRESSED = 0xFFCBD5E1;
+    private int COLOR_FN = 0xFFDCE3EC;
+    private int COLOR_TEXT = 0xFF1F2937;
+    private int COLOR_SUB = 0xFF6B7280;
+    private int COLOR_ACCENT = 0xFF2563EB;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -77,7 +80,19 @@ public class KeyboardView extends View {
 
     public KeyboardView(Context context) {
         super(context);
+        boolean night = (context.getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        if (night) {
+            COLOR_BG = 0xFF111827;
+            COLOR_KEY = 0xFF1F2937;
+            COLOR_KEY_PRESSED = 0xFF374151;
+            COLOR_FN = 0xFF273244;
+            COLOR_TEXT = 0xFFF3F4F6;
+            COLOR_SUB = 0xFF9CA3AF;
+            COLOR_ACCENT = 0xFF60A5FA;
+        }
         setBackgroundColor(COLOR_BG);
+        setHapticFeedbackEnabled(true);
         textPaint.setTextAlign(Paint.Align.CENTER);
         subPaint.setTextAlign(Paint.Align.CENTER);
         subPaint.setColor(COLOR_SUB);
@@ -91,6 +106,7 @@ public class KeyboardView extends View {
         this.layout = layout;
         if (layout == LAYOUT_QWERTY) rows = KeyboardLayouts.qwerty();
         else if (layout == LAYOUT_NINE_KEY) rows = KeyboardLayouts.nineKey();
+        else if (layout == LAYOUT_ZHUYIN) rows = KeyboardLayouts.zhuyin();
         keyRects.clear();
         for (List<KeyboardLayouts.Key> row : rows) {
             List<RectF> rects = new ArrayList<>();
@@ -155,6 +171,8 @@ public class KeyboardView extends View {
         int height;
         if (layout == LAYOUT_QWERTY) {
             height = (int) (width * 0.78f);
+        } else if (layout == LAYOUT_ZHUYIN) {
+            height = (int) (width * 0.95f);
         } else if (layout == LAYOUT_NINE_KEY) {
             height = (int) (width * 0.95f);
         } else {
@@ -303,6 +321,7 @@ public class KeyboardView extends View {
             case MotionEvent.ACTION_DOWN: {
                 downX = x;
                 downY = y;
+                performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
                 longPressFired = false;
                 swiped = false;
                 swipeAction = -1;

@@ -2,6 +2,7 @@
 
 #include "msime/fuzzy.h"
 #include "msime/japanese.h"
+#include "msime/zhuyin.h"
 #include "msime/syllables.h"
 #include "msime/utf8.h"
 
@@ -70,6 +71,8 @@ std::string Session::preedit() const {
             return raw_;
         case InputScheme::Wubi:
             return raw_;
+        case InputScheme::Zhuyin:
+            return parse_dachen(raw_).display();
         case InputScheme::Quanpin: {
             // Show syllable boundaries for complete input.
             auto segs = enumerate_segmentations(raw_, 1);
@@ -81,8 +84,18 @@ std::string Session::preedit() const {
 }
 
 bool Session::input_letter(char letter) {
-    if (letter == '\'' && options_.scheme == InputScheme::Shuangpin) return false;
     const bool is_letter = is_ascii_letter(letter);
+    // Zhuyin (Dachen) accepts phonetic keys: letters, digits, , . / ; -
+    if (options_.scheme == InputScheme::Zhuyin && options_.mode == InputMode::Chinese) {
+        const bool dachen_key = is_letter || is_ascii_digit(letter) ||
+                                std::string(",./;-").find(letter) != std::string::npos;
+        if (!dachen_key) return false;
+        display_raw_.push_back(letter);
+        raw_.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(letter))));
+        refresh();
+        return true;
+    }
+    if (letter == '\'' && options_.scheme == InputScheme::Shuangpin) return false;
     // v mode accepts an arithmetic expression after the leading 'v'.
     const bool v_expression = options_.v_mode_enabled && options_.scheme != InputScheme::NineKey &&
                               !raw_.empty() && raw_[0] == 'v' && options_.mode == InputMode::Chinese &&
@@ -107,6 +120,12 @@ bool Session::input_letter(char letter) {
 bool Session::input_digit(char digit) {
     if (!is_ascii_digit(digit)) return false;
     if (options_.mode == InputMode::English) return false;
+    if (options_.scheme == InputScheme::Zhuyin) {
+        display_raw_.push_back(digit);
+        raw_.push_back(digit);
+        refresh();
+        return true;
+    }
     if (options_.scheme != InputScheme::NineKey) return false;
     if (raw_.size() >= 48) return false;
     raw_.push_back(digit);
@@ -236,6 +255,10 @@ void Session::refresh() {
             main_candidates = decode_readings({}, decoded.partial_key, 2, *dict_,
                                               english_ ? *english_ : empty_dictionary(), *user_, opts);
         }
+    } else if (options_.scheme == InputScheme::Zhuyin) {
+        if (zhuyin_ && zhuyin_->loaded()) {
+            main_candidates = decode_zhuyin(raw_, *zhuyin_, *user_, opts);
+        }
     } else { // NineKey
         if (!nine_key_ || nine_key_grid_ != options_.grid) {
             nine_key_ = std::make_unique<NineKeyDecoder>(options_.grid);
@@ -285,7 +308,7 @@ void Session::refresh() {
         if (options_.mixed_emoji) {
             int added = 0;
             for (const auto &item : query_emoji(raw_, 8)) {
-                local_candidates.push_back(Candidate{item.text, raw_, source::kEmoji, "", 11.0 - added * 0.05,
+                local_candidates.push_back(Candidate{item.text, raw_, source::kEmoji, "", 5.0 - added * 0.05,
                                                      static_cast<int>(raw_.size()), true, 0, false});
                 if (++added >= 3) break;
             }
@@ -293,14 +316,14 @@ void Session::refresh() {
         if (options_.mixed_kaomoji) {
             int added = 0;
             for (const auto &item : query_kaomoji(raw_, 8)) {
-                local_candidates.push_back(Candidate{item.text, raw_, source::kKaomoji, "", 10.5 - added * 0.05,
+                local_candidates.push_back(Candidate{item.text, raw_, source::kKaomoji, "", 4.5 - added * 0.05,
                                                      static_cast<int>(raw_.size()), true, 0, false});
                 if (++added >= 3) break;
             }
         }
         if (phrases_ && options_.mixed_quick_phrases) {
             for (const auto &item : phrases_->query(raw_, 8)) {
-                local_candidates.push_back(Candidate{item.text, raw_, source::kQuickPhrase, "", 12.0,
+                local_candidates.push_back(Candidate{item.text, raw_, source::kQuickPhrase, "", 21.0,
                                                      static_cast<int>(raw_.size()), true, 0, false});
             }
         }
@@ -380,6 +403,19 @@ std::string Session::space() {
             return commit_raw();
         }
         return options_.full_width ? "　" : " ";
+    }
+    if (options_.scheme == InputScheme::Zhuyin) {
+        if (!composing()) return options_.full_width ? "　" : " ";
+        // Space is the first-tone key. When the previous key already closed a
+        // syllable with a tone mark, space selects the top candidate instead.
+        if (dachen_is_tone_key(raw_.back())) {
+            if (!candidates_.empty()) return select(0);
+            return commit_raw();
+        }
+        raw_.push_back(' ');
+        display_raw_.push_back(' ');
+        refresh();
+        return {};
     }
     if (!composing()) return options_.full_width ? "　" : " ";
     if (!candidates_.empty() && candidates_.front().source != source::kRaw) {

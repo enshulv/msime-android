@@ -53,6 +53,7 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
     private boolean symbolPanelOpen = false;
     private boolean shiftOnce = false;
     private boolean passwordField = false;
+    private String panelKind = "";
     private final Handler handler = new Handler(Looper.getMainLooper());
     private ClipboardManager clipboardManager;
     private ClipboardManager.OnPrimaryClipChangedListener clipListener;
@@ -69,6 +70,7 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
                 new File(dictDir, "english.dict").getAbsolutePath(),
                 AssetInstaller.userDictFile(this).getAbsolutePath());
         engine.loadWubi(new File(dictDir, "wubi.dict").getAbsolutePath());
+        engine.loadZhuyin(new File(dictDir, "zhuyin.dict").getAbsolutePath());
         loadQuickPhrases();
         applySettings();
         registerClipboardListener();
@@ -188,6 +190,7 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
             int chineseScheme = settings.chineseScheme();
             if (chineseScheme == SettingsStore.SCHEME_SHUANGPIN) scheme = MsimeEngine.SCHEME_SHUANGPIN;
             else if (chineseScheme == SettingsStore.SCHEME_WUBI) scheme = MsimeEngine.SCHEME_WUBI;
+            else if (chineseScheme == SettingsStore.SCHEME_ZHUYIN) scheme = MsimeEngine.SCHEME_ZHUYIN;
             else scheme = MsimeEngine.SCHEME_QUANPIN;
             engine.setShuangpin(settings.shuangpinScheme());
         } else {
@@ -236,7 +239,11 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
         if (keyboardView == null) return;
         symbolPanelOpen = false;
         if (keyboardType == SettingsStore.KEYBOARD_26) {
-            keyboardView.setLayout(KeyboardView.LAYOUT_QWERTY);
+            if (settings.chineseScheme() == SettingsStore.SCHEME_ZHUYIN) {
+                keyboardView.setLayout(KeyboardView.LAYOUT_ZHUYIN);
+            } else {
+                keyboardView.setLayout(KeyboardView.LAYOUT_QWERTY);
+            }
         } else {
             keyboardView.setLayout(KeyboardView.LAYOUT_NINE_KEY);
         }
@@ -288,6 +295,11 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
         }
         if (code.startsWith("punct:")) {
             handlePunctuation(code.charAt(6));
+            return;
+        }
+        if (code.startsWith("zhuyin:")) {
+            engine.inputLetter(code.charAt(7));
+            updateView();
             return;
         }
         if (code.startsWith("raw:")) {
@@ -485,6 +497,7 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
 
     private void showPanel(String title, List<String> entries, List<String> notes) {
         if (panelContainer == null) return;
+        panelKind = title;
         panelView.setContent(title, entries, notes);
         panelContainer.setVisibility(View.VISIBLE);
         keyboardView.setVisibility(View.GONE);
@@ -493,6 +506,7 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
 
     private void hidePanel() {
         if (panelContainer == null) return;
+        panelKind = "";
         panelContainer.setVisibility(View.GONE);
         keyboardView.setVisibility(View.VISIBLE);
         candidateView.setVisibility(View.VISIBLE);
@@ -557,6 +571,7 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
 
     @Override
     public void onItemLongPress(int index, String text) {
+        if (!"剪贴板".equals(panelKind)) return;
         new AlertDialog.Builder(this)
                 .setTitle(text.length() > 20 ? text.substring(0, 20) + "…" : text)
                 .setItems(new String[]{"删除", "取消"}, (dialog, which) -> {

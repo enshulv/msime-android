@@ -16,6 +16,7 @@ add_library(msime_engine STATIC
     src/punctuation.cpp
     src/local_modes.cpp
     src/japanese.cpp
+    src/zhuyin.cpp
     src/session.cpp
     src/capi.cpp
 )

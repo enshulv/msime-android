@@ -20,6 +20,7 @@ enum class InputScheme {
     Shuangpin = 1,
     NineKey = 2, // nine-key / 14-key / 18-key grids (grid selected separately)
     Wubi = 3,    // wubi86 code table
+    Zhuyin = 4,  // Dachen bopomofo keyboard
 };
 
 enum class InputMode {
@@ -62,6 +63,7 @@ class Session {
     void set_dictionary(const Dictionary *dict) { dict_ = dict; }
     void set_english_dictionary(const Dictionary *english) { english_ = english; }
     void set_wubi_dictionary(const Dictionary *wubi) { wubi_ = wubi; }
+    void set_zhuyin_dictionary(const Dictionary *zhuyin) { zhuyin_ = zhuyin; }
     void set_user_dictionary(UserDictionary *user) { user_ = user; }
     void set_quick_phrases(QuickPhrases *phrases) { phrases_ = phrases; }
     void set_options(const SessionOptions &options);
@@ -134,6 +136,7 @@ class Session {
     const Dictionary *dict_ = nullptr;
     const Dictionary *english_ = nullptr;
     const Dictionary *wubi_ = nullptr;
+    const Dictionary *zhuyin_ = nullptr;
     UserDictionary *user_ = nullptr;
     QuickPhrases *phrases_ = nullptr;
     SessionOptions options_;

@@ -17,6 +17,7 @@ public final class SettingsStore {
     public static final int SCHEME_QUANPIN = 0;
     public static final int SCHEME_SHUANGPIN = 1;
     public static final int SCHEME_WUBI = 2;
+    public static final int SCHEME_ZHUYIN = 3;
 
     public static final String K_KEYBOARD_TYPE = "keyboard_type";
     public static final String K_CHINESE_SCHEME = "chinese_scheme";

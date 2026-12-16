@@ -148,6 +148,40 @@ def export_wubi(src_db, dst, per_key=10, total_cap=90000):
     print("wubi.dict: %d entries, %.1f MB" % (len(rows), os.path.getsize(dst) / 1e6))
 
 
+def export_zhuyin(src_dir, dst, per_key=24, total_cap=90000):
+    """Export msime-zhuyin.db (bopomofo keys with tone marks) as a dictionary."""
+    db = os.path.join(src_dir, "msime-zhuyin.db")
+    if not os.path.exists(db):
+        print("msime-zhuyin.db missing; skipping zhuyin.dict")
+        return
+    con = sqlite3.connect(db)
+    rows = []
+    seen = set()
+    per = {}
+    for key, text, weight in con.execute("select key, text, weight from entries order by weight desc"):
+        if not key or not text:
+            continue
+        k = per.get(key, 0)
+        if k >= per_key:
+            continue
+        ident = (key, text)
+        if ident in seen:
+            continue
+        seen.add(ident)
+        per[key] = k + 1
+        rows.append((key, "", text, int(weight or 0)))
+        if len(rows) >= total_cap:
+            break
+    con.close()
+    rows.sort(key=lambda r: (r[0], -r[3], r[2]))
+    with open(dst, "wb") as out:
+        out.write(MAGIC)
+        out.write(struct.pack("<II", 1, len(rows)))
+        for key, jp, value, weight in rows:
+            pack_entry(out, key, jp, value, weight)
+    print("zhuyin.dict: %d entries, %.1f MB" % (len(rows), os.path.getsize(dst) / 1e6))
+
+
 def export_local_tables(src_dir, out_dir):
     """Export emoji / kaomoji / symbol tables from others.db as TSV assets."""
     db = os.path.join(src_dir, "others.db")
@@ -291,6 +325,7 @@ def main():
     if os.path.exists(eng):
         export_english(eng, os.path.join(out_dir, "english.dict"))
     export_wubi(os.path.join(src_dir, "msime.db"), os.path.join(out_dir, "wubi.dict"))
+    export_zhuyin(src_dir, os.path.join(out_dir, "zhuyin.dict"))
     export_local_tables(src_dir, out_dir)
     return 0
 

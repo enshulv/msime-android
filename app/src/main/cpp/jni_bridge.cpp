@@ -51,6 +51,12 @@ JNIEXPORT jboolean JNICALL Java_app_msime_android_core_MsimeEngine_nativeLoadWub
     return msime_load_wubi_dict(session_of(handle), p.c_str()) ? JNI_TRUE : JNI_FALSE;
 }
 
+JNIEXPORT jboolean JNICALL Java_app_msime_android_core_MsimeEngine_nativeLoadZhuyin(JNIEnv *env, jobject, jlong handle,
+                                                                                   jstring path) {
+    std::string p = jstring_to_utf8(env, path);
+    return msime_load_zhuyin_dict(session_of(handle), p.c_str()) ? JNI_TRUE : JNI_FALSE;
+}
+
 JNIEXPORT void JNICALL Java_app_msime_android_core_MsimeEngine_nativeSetScheme(JNIEnv *, jobject, jlong handle,
                                                                                jint scheme) {
     msime_set_scheme(session_of(handle), scheme);

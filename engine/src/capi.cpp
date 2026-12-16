@@ -16,6 +16,7 @@ struct MsimeSession {
     Dictionary pinyin;
     Dictionary english;
     Dictionary wubi;
+    Dictionary zhuyin;
     UserDictionary user;
     QuickPhrases phrases;
     Session session;
@@ -26,6 +27,7 @@ struct MsimeSession {
         session.set_dictionary(&pinyin);
         session.set_english_dictionary(&english);
         session.set_wubi_dictionary(&wubi);
+        session.set_zhuyin_dictionary(&zhuyin);
         session.set_user_dictionary(&user);
         session.set_quick_phrases(&phrases);
     }
@@ -56,6 +58,11 @@ int msime_init(MsimeSession *session, const char *pinyin_dict_path, const char *
 int msime_load_wubi_dict(MsimeSession *session, const char *wubi_dict_path) {
     if (!session || !wubi_dict_path) return 0;
     return session->wubi.load(wubi_dict_path) ? 1 : 0;
+}
+
+int msime_load_zhuyin_dict(MsimeSession *session, const char *zhuyin_dict_path) {
+    if (!session || !zhuyin_dict_path) return 0;
+    return session->zhuyin.load(zhuyin_dict_path) ? 1 : 0;
 }
 
 void msime_set_scheme(MsimeSession *session, int scheme) {
