@@ -19,4 +19,5 @@ local.properties
 
 # Test leftovers
 tests/test_user.dict
+tools/.opencc-cache/
 tests/tmp_u.dict
