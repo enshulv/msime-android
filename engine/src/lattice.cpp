@@ -202,12 +202,24 @@ struct CandidateSink {
     }
 };
 
+std::string annotation_for_key(const std::string &key) {
+    if (key.size() > 12) return {};
+    std::string out;
+    out.reserve(key.size());
+    for (char ch : key) {
+        if (ch != '\'') out.push_back(ch);
+    }
+    return out;
+}
+
 void add_dict_matches(CandidateSink &sink, const std::vector<const WordItem *> &items, const std::string &key,
                       const std::string &source_name, double base_bonus, int consumed, bool whole, size_t limit) {
     size_t count = 0;
+    const std::string annotation = annotation_for_key(key);
     for (const auto *item : items) {
-        sink.add(Candidate{item->value, key, source_name, "", weight_score(item->total_weight()) + base_bonus,
-                           consumed, whole, item->total_weight(), false});
+        sink.add(Candidate{item->value, key, source_name, annotation,
+                           weight_score(item->total_weight()) + base_bonus, consumed, whole,
+                           item->total_weight(), false});
         if (++count >= limit) break;
     }
 }
@@ -261,8 +273,12 @@ void add_sentence_candidates(CandidateSink &sink, const Segmentation &seg, int r
                 // by 1-2 orders of magnitude), so multi-character words get a
                 // strong per-extra-character bonus to make sentence segmentation
                 // prefer real words over strings of frequent single characters.
-                double word_score = weight_score(weight) + 8.0 * std::max(0.0, chars - 1.0) + 0.8 - 5.0;
-                if (chars <= 1.0) word_score -= 2.0; // single chars are noisy guesses
+                // Word weights scale with word length (single chars carry far more
+                // mass than multi-char words), so longer words get a per-character
+                // bonus; a per-word penalty keeps rare long words from beating two
+                // common shorter ones, and single chars pay an extra uncertainty cost.
+                double word_score = weight_score(weight) + 3.0 * std::max(0.0, chars - 1.0) - 3.0;
+                if (chars <= 1.0) word_score -= 2.5;
                 if (is_user) word_score += 1.5;
                 double candidate = dp[i] + word_score;
                 if (candidate > dp[j + 1]) {

@@ -46,6 +46,7 @@ DecodeOptions Session::decode_options() const {
     opts.sentence_enabled = options_.sentence_enabled;
     opts.prefix_completion_enabled = options_.prefix_completion_enabled;
     opts.english_enabled = options_.english_enabled;
+    opts.nine_key_english = options_.nine_key_english;
     opts.max_candidates = 96;
     return opts;
 }
@@ -245,6 +246,18 @@ void Session::refresh() {
         }
     }
 
+    // ----- apply learned frequency boosts from the user dictionary -----
+    if (user_ && !user_->empty()) {
+        for (auto &candidate : main_candidates) {
+            if (candidate.is_user || candidate.key.empty() || candidate.text.empty()) continue;
+            int32_t learned = user_->weight_of(candidate.key, candidate.text);
+            if (learned > 0) {
+                candidate.score += 2.0 + 2.5 * std::log10(static_cast<double>(learned) + 1.0);
+                candidate.is_user = true;
+            }
+        }
+    }
+
     // ----- uppercase literal candidate -----
     bool has_upper = false;
     if (options_.uppercase_literal && options_.mode == InputMode::Chinese && options_.scheme != InputScheme::NineKey &&
@@ -270,20 +283,24 @@ void Session::refresh() {
             }
         }
         if (options_.mixed_emoji) {
+            int added = 0;
             for (const auto &item : query_emoji(raw_, 8)) {
-                local_candidates.push_back(Candidate{item.text, raw_, source::kEmoji, "", 89.0,
+                local_candidates.push_back(Candidate{item.text, raw_, source::kEmoji, "", 11.0 - added * 0.05,
                                                      static_cast<int>(raw_.size()), true, 0, false});
+                if (++added >= 3) break;
             }
         }
         if (options_.mixed_kaomoji) {
+            int added = 0;
             for (const auto &item : query_kaomoji(raw_, 8)) {
-                local_candidates.push_back(Candidate{item.text, raw_, source::kKaomoji, "", 88.0,
+                local_candidates.push_back(Candidate{item.text, raw_, source::kKaomoji, "", 10.5 - added * 0.05,
                                                      static_cast<int>(raw_.size()), true, 0, false});
+                if (++added >= 3) break;
             }
         }
         if (phrases_ && options_.mixed_quick_phrases) {
             for (const auto &item : phrases_->query(raw_, 8)) {
-                local_candidates.push_back(Candidate{item.text, raw_, source::kQuickPhrase, "", 89.5,
+                local_candidates.push_back(Candidate{item.text, raw_, source::kQuickPhrase, "", 12.0,
                                                      static_cast<int>(raw_.size()), true, 0, false});
             }
         }
@@ -320,6 +337,7 @@ std::string Session::select(size_t index) {
             std::string key = candidate.key;
             if (key.empty()) key = raw_before;
             user_->add(key, candidate.text, 1);
+            user_->save();
         }
     }
 

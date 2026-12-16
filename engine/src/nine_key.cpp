@@ -334,7 +334,7 @@ std::vector<Candidate> NineKeyDecoder::decode(const std::string &digits, const D
     }
 
     // English T9 suggestions at the tail.
-    if (options.english_enabled) {
+    if (options.english_enabled && options.nine_key_english) {
         auto english_candidates = decode_english(digits, english, 6);
         for (auto &candidate : english_candidates) collected.push_back(std::move(candidate));
     }

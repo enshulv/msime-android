@@ -7,7 +7,7 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 
-/** Copies bundled dictionary assets from APK assets into app storage once. */
+/** Copies bundled dictionary / local-table assets from APK assets into app storage. */
 public final class AssetInstaller {
 
     private AssetInstaller() {}
@@ -23,9 +23,15 @@ public final class AssetInstaller {
     }
 
     public static void installIfNeeded(Context context) {
-        copyAsset(context, "dict/pinyin.dict", new File(dictDir(context), "pinyin.dict"));
-        copyAsset(context, "dict/english.dict", new File(dictDir(context), "english.dict"));
-        copyAsset(context, "dict/wubi.dict", new File(dictDir(context), "wubi.dict"));
+        File targetDir = dictDir(context);
+        try {
+            String[] names = context.getAssets().list("dict");
+            if (names == null) return;
+            for (String name : names) {
+                copyAsset(context, "dict/" + name, new File(targetDir, name));
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     private static void copyAsset(Context context, String assetPath, File target) {
@@ -45,7 +51,7 @@ public final class AssetInstaller {
                 while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
             }
         } catch (Exception ignored) {
-            // Dictionary missing: engine still runs with the literal candidate path.
+            // Asset missing: engine still runs with the literal candidate path.
         }
     }
 }

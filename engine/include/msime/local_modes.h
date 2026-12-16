@@ -32,6 +32,13 @@ struct KaomojiEntry {
 };
 const std::vector<KaomojiEntry> &kaomoji_table();
 
+// Loads the rich emoji / kaomoji / symbol tables exported from
+// MSIME-Windows others.db (emoji.tsv, kaomoji.tsv, symbols.tsv,
+// emoji_catalog.tsv) from `dir`. Falls back to the built-in tables when the
+// files are absent.
+void load_local_tables(const std::string &dir);
+bool local_tables_loaded();
+
 // Query symbols / emoji / kaomoji by keyword (exact or prefix match on any
 // keyword token).
 std::vector<LocalCandidate> query_symbols(const std::string &keyword, size_t limit = 16);

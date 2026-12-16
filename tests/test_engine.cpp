@@ -186,18 +186,20 @@ int main(int argc, char **argv) {
     CHECK(has_candidate(s, "是"));
     msime_set_fuzzy(s, 0);
 
-    // user dictionary learning
+    // user dictionary learning: selecting a non-top candidate promotes it next time
     msime_clear(s);
-    type_letters(s, "ceshi");
+    type_letters(s, "shijie");
     {
         std::string top = msime_candidate_text(s, 0);
-        std::string committed = msime_select(s, 0);
-        CHECK(!committed.empty());
+        std::string second = msime_candidate_text(s, 1);
+        std::string committed = msime_select(s, 1);
+        CHECK(committed == second);
         CHECK(msime_user_word_count(s) >= 1);
         msime_clear(s);
-        type_letters(s, "ceshi");
+        type_letters(s, "shijie");
+        std::printf("learned: %s -> top now: %s (was %s)\n", committed.c_str(),
+                    msime_candidate_text(s, 0), top.c_str());
         CHECK(msime_candidate_text(s, 0) == committed);
-        std::printf("learned: %s (was %s)\n", committed.c_str(), top.c_str());
     }
     msime_save_user_dictionary(s);
 
@@ -330,9 +332,23 @@ int main(int argc, char **argv) {
     std::printf("women (traditional) -> %s\n", join_candidates(s, 4).c_str());
     msime_set_option(s, 13, 0);
 
-    // ---------- symbols panel ----------
-    CHECK(msime_symbol_group_count() > 0);
-    CHECK(msime_query_emoji(s, "xiao", 8) >= 0);
+    // ---------- symbols / emoji / kaomoji tables ----------
+    CHECK(msime_symbol_group_count() >= 8);
+    std::printf("symbol groups: %d, first=%s\n", msime_symbol_group_count(), msime_symbol_group_name(0));
+    {
+        // Loaded emoji table: pinyin + jianpin + keyword lookups.
+        msime_clear(s);
+        type_letters(s, "weixiao");
+        CHECK(has_candidate(s, "😊"));
+        msime_clear(s);
+        type_letters(s, "aixin");
+        std::printf("aixin -> %s\n", join_candidates(s, 4).c_str());
+        msime_clear(s);
+        int emoji_count = msime_query_emoji(s, "", 100);
+        std::printf("emoji catalog: %d\n", emoji_count);
+        CHECK(emoji_count == 100);
+        CHECK(msime_query_kaomoji(s, "kaixin", 8) > 0);
+    }
 
     msime_destroy(s);
     std::remove(user_dict.c_str());

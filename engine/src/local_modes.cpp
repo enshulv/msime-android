@@ -7,11 +7,39 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
 #include <sstream>
+#include <unordered_map>
+#include <unordered_set>
 
 namespace msime {
 
-const std::vector<SymbolGroup> &symbol_groups() {
+namespace {
+
+struct LocalTables {
+    bool loaded = false;
+    struct EmojiKey {
+        std::string key;
+        std::string emoji;
+        int order = 0;
+    };
+    struct KaomojiKey {
+        std::string key;
+        std::string text;
+        int order = 0;
+    };
+    std::vector<EmojiKey> emoji_keys;
+    std::vector<KaomojiKey> kaomoji_keys;
+    std::vector<std::string> emoji_catalog;
+    std::vector<SymbolGroup> symbol_groups;
+};
+
+LocalTables &tables() {
+    static LocalTables instance;
+    return instance;
+}
+
+const std::vector<SymbolGroup> &builtin_symbol_groups() {
     static const std::vector<SymbolGroup> groups = {
         {"常用", {"，", "。", "？", "！", "、", "；", "：", "“", "”", "‘", "’", "（", "）", "【", "】", "《", "》",
                   "…", "—", "·", "～", "￥", "％", "＋", "－", "×", "÷", "＝", "＃", "＠", "＆", "＊"}},
@@ -35,6 +63,94 @@ const std::vector<SymbolGroup> &symbol_groups() {
                   "モ", "ヤ", "ユ", "ヨ", "ラ", "リ", "ル", "レ", "ロ", "ワ", "ヲ", "ン"}},
     };
     return groups;
+}
+
+} // namespace
+
+void load_local_tables(const std::string &dir) {
+    LocalTables &t = tables();
+    if (t.loaded) return;
+    std::string base = dir;
+    if (!base.empty() && base.back() != '/' && base.back() != '\\') base.push_back('/');
+
+    auto read_tsv = [&](const std::string &name, std::vector<std::vector<std::string>> &rows) {
+        std::ifstream in(base + name);
+        if (!in) return false;
+        std::string line;
+        while (std::getline(in, line)) {
+            if (!line.empty() && line.back() == '\r') line.pop_back();
+            if (line.empty()) continue;
+            rows.push_back(split(line, '\t'));
+        }
+        return !rows.empty();
+    };
+
+    std::vector<std::vector<std::string>> rows;
+    if (read_tsv("emoji.tsv", rows)) {
+        t.emoji_keys.reserve(rows.size());
+        for (const auto &parts : rows) {
+            if (parts.size() < 2) continue;
+            LocalTables::EmojiKey entry;
+            entry.key = parts[0];
+            entry.emoji = parts[1];
+            entry.order = parts.size() >= 3 ? std::atoi(parts[2].c_str()) : 0;
+            t.emoji_keys.push_back(std::move(entry));
+        }
+        std::sort(t.emoji_keys.begin(), t.emoji_keys.end(), [](const auto &a, const auto &b) {
+            if (a.key != b.key) return a.key < b.key;
+            if (a.order != b.order) return a.order < b.order;
+            return a.emoji < b.emoji;
+        });
+    }
+    rows.clear();
+    if (read_tsv("emoji_catalog.tsv", rows)) {
+        for (const auto &parts : rows) {
+            if (!parts.empty() && !parts[0].empty()) t.emoji_catalog.push_back(parts[0]);
+        }
+    }
+    rows.clear();
+    if (read_tsv("kaomoji.tsv", rows)) {
+        t.kaomoji_keys.reserve(rows.size());
+        for (const auto &parts : rows) {
+            if (parts.size() < 2) continue;
+            LocalTables::KaomojiKey entry;
+            entry.key = parts[0];
+            entry.text = parts[1];
+            entry.order = parts.size() >= 3 ? std::atoi(parts[2].c_str()) : 0;
+            t.kaomoji_keys.push_back(std::move(entry));
+        }
+        std::sort(t.kaomoji_keys.begin(), t.kaomoji_keys.end(), [](const auto &a, const auto &b) {
+            if (a.key != b.key) return a.key < b.key;
+            if (a.order != b.order) return a.order < b.order;
+            return a.text < b.text;
+        });
+    }
+    rows.clear();
+    if (read_tsv("symbols.tsv", rows)) {
+        std::vector<std::string> order;
+        std::unordered_map<std::string, std::vector<std::string>> grouped;
+        for (const auto &parts : rows) {
+            if (parts.size() < 2 || parts[0].empty() || parts[1].empty()) continue;
+            auto &bucket = grouped[parts[0]];
+            if (bucket.empty()) order.push_back(parts[0]);
+            bucket.push_back(parts[1]);
+        }
+        for (const auto &name : order) {
+            SymbolGroup group;
+            group.name = name;
+            group.symbols = std::move(grouped[name]);
+            t.symbol_groups.push_back(std::move(group));
+        }
+    }
+    t.loaded = !t.emoji_keys.empty() || !t.kaomoji_keys.empty() || !t.symbol_groups.empty();
+}
+
+bool local_tables_loaded() { return tables().loaded; }
+
+const std::vector<SymbolGroup> &symbol_groups() {
+    const auto &t = tables();
+    if (t.loaded && !t.symbol_groups.empty()) return t.symbol_groups;
+    return builtin_symbol_groups();
 }
 
 const std::vector<EmojiEntry> &emoji_table() {
@@ -128,6 +244,30 @@ std::vector<LocalCandidate> query_symbols(const std::string &keyword, size_t lim
 
 std::vector<LocalCandidate> query_emoji(const std::string &keyword, size_t limit) {
     std::vector<LocalCandidate> out;
+    const auto &t = tables();
+    if (t.loaded && !t.emoji_keys.empty()) {
+        if (keyword.empty()) {
+            for (const auto &emoji : t.emoji_catalog) {
+                out.push_back({emoji, ""});
+                if (out.size() >= limit) return out;
+            }
+            return out;
+        }
+        const std::string query = to_lower_ascii(keyword);
+        std::unordered_set<std::string> seen;
+        // Pass 1: exact keyword (pinyin or hanzi keyword), Pass 2: prefix.
+        for (int pass = 0; pass < 2 && out.size() < limit; ++pass) {
+            for (const auto &entry : t.emoji_keys) {
+                bool match = pass == 0 ? entry.key == query
+                                       : (query.size() >= 2 && starts_with(entry.key, query));
+                if (!match) continue;
+                if (!seen.insert(entry.emoji).second) continue;
+                out.push_back({entry.emoji, ""});
+                if (out.size() >= limit) return out;
+            }
+        }
+        if (!out.empty()) return out;
+    }
     for (const auto &entry : emoji_table()) {
         if (keyword.empty() || keyword_matches(entry.keywords, keyword)) {
             out.push_back({entry.emoji, ""});
@@ -139,6 +279,22 @@ std::vector<LocalCandidate> query_emoji(const std::string &keyword, size_t limit
 
 std::vector<LocalCandidate> query_kaomoji(const std::string &keyword, size_t limit) {
     std::vector<LocalCandidate> out;
+    const auto &t = tables();
+    if (t.loaded && !t.kaomoji_keys.empty() && !keyword.empty()) {
+        const std::string query = to_lower_ascii(keyword);
+        std::unordered_set<std::string> seen;
+        for (int pass = 0; pass < 2 && out.size() < limit; ++pass) {
+            for (const auto &entry : t.kaomoji_keys) {
+                bool match = pass == 0 ? entry.key == query
+                                       : (query.size() >= 2 && starts_with(entry.key, query));
+                if (!match) continue;
+                if (!seen.insert(entry.text).second) continue;
+                out.push_back({entry.text, ""});
+                if (out.size() >= limit) return out;
+            }
+        }
+        if (!out.empty()) return out;
+    }
     for (const auto &entry : kaomoji_table()) {
         if (keyword.empty() || keyword_matches(entry.keywords, keyword)) {
             out.push_back({entry.text, ""});

@@ -47,6 +47,7 @@ struct DecodeOptions {
     bool sentence_enabled = true;
     bool prefix_completion_enabled = true;
     bool english_enabled = true;
+    bool nine_key_english = true;
     bool allow_partial = true;
     size_t max_candidates = 80;
 };

@@ -22,9 +22,9 @@ MAGIC = b"MSIME_D1"
 # Per-key cap and per-table global cap (by weight). Keeps the shipped asset
 # around 350k entries / ~15 MB while preserving every common word.
 CAPS = {1: 80, 2: 24, 3: 10, 4: 6, 5: 4, 6: 3, 7: 2}
-TOTAL_CAPS = {1: 1500, 2: 3600, 3: 3000, 4: 2200, 5: 800, 6: 420, 7: 300}
+TOTAL_CAPS = {1: 1600, 2: 3800, 3: 5200, 4: 3800, 5: 1400, 6: 750, 7: 480}
 OTHERS_CAP = 3
-OTHERS_TOTAL_CAP = 1200
+OTHERS_TOTAL_CAP = 1500
 
 
 def pack_entry(out, key, jp, value, weight):
@@ -148,6 +148,135 @@ def export_wubi(src_db, dst, per_key=10, total_cap=90000):
     print("wubi.dict: %d entries, %.1f MB" % (len(rows), os.path.getsize(dst) / 1e6))
 
 
+def export_local_tables(src_dir, out_dir):
+    """Export emoji / kaomoji / symbol tables from others.db as TSV assets."""
+    db = os.path.join(src_dir, "others.db")
+    if not os.path.exists(db):
+        print("others.db missing; skipping local tables")
+        return
+    con = sqlite3.connect(db)
+
+    # ---- emoji: key -> emoji (order ascending = more common first) ----
+    emoji_keys = {}  # (key, emoji) -> order
+    emoji_order = {}
+    for emoji, category, order, keywords, pinyin in con.execute(
+            "select emoji, category, sort_order, keywords, pinyin from emoji"):
+        emoji_order[emoji] = order
+        keys = set()
+        for token in (pinyin or "").split():
+            t = token.strip().lower()
+            if t:
+                keys.add(t)
+                if t.isalpha():
+                    keys.add("".join(seg[0] for seg in _split_pinyin_hint(t)))
+        for token in (keywords or "").split():
+            if token and not token.startswith("keycap"):
+                keys.add(token.lower())
+        for key in keys:
+            if not key:
+                continue
+            prev = emoji_keys.get((key, emoji))
+            if prev is None or order < prev:
+                emoji_keys[(key, emoji)] = order
+    for key, emoji, order in con.execute("select key, emoji, sort_order from emoji_pinyin"):
+        k = (key or "").strip().lower()
+        if not k:
+            continue
+        prev = emoji_keys.get((k, emoji))
+        if prev is None or order < prev:
+            emoji_keys[(k, emoji)] = order
+    emoji_rows = sorted(((k, e, o) for (k, e), o in emoji_keys.items()), key=lambda r: (r[0], r[2]))
+    with open(os.path.join(out_dir, "emoji.tsv"), "w", encoding="utf-8", newline="\n") as f:
+        for key, emoji, order in emoji_rows:
+            f.write("%s\t%s\t%d\n" % (key, emoji, order))
+    print("emoji.tsv: %d keys, %.1f MB" % (len(emoji_rows), os.path.getsize(os.path.join(out_dir, "emoji.tsv")) / 1e6))
+
+    # ---- emoji catalog (for the emoji picker panel) ----
+    catalog = list(con.execute("select emoji, category, sort_order from emoji order by sort_order asc"))
+    with open(os.path.join(out_dir, "emoji_catalog.tsv"), "w", encoding="utf-8", newline="\n") as f:
+        for emoji, category, order in catalog:
+            f.write("%s\t%s\t%d\n" % (emoji, category, order))
+
+    # ---- kaomoji: key -> kaomoji ----
+    kao_keys = {}
+    for pinyin, jianpin, kaomoji, order in con.execute(
+            "select pinyin, jianpin, kaomoji, sort_order from kaomoji"):
+        for key in ((pinyin or "").strip().lower(), (jianpin or "").strip().lower()):
+            if not key:
+                continue
+            prev = kao_keys.get((key, kaomoji))
+            if prev is None or order < prev:
+                kao_keys[(key, kaomoji)] = order
+    for kaomoji, order, keywords in con.execute(
+            "select kaomoji, sort_order, keywords from kaomoji_catalog"):
+        for token in (keywords or "").split():
+            key = token.strip().lower()
+            if not key:
+                continue
+            prev = kao_keys.get((key, kaomoji))
+            if prev is None or order < prev:
+                kao_keys[(key, kaomoji)] = order
+    kao_rows = sorted(((k, v, o) for (k, v), o in kao_keys.items()), key=lambda r: (r[0], r[2]))
+    with open(os.path.join(out_dir, "kaomoji.tsv"), "w", encoding="utf-8", newline="\n") as f:
+        for key, kaomoji, order in kao_rows:
+            f.write("%s\t%s\t%d\n" % (key, kaomoji, order))
+    print("kaomoji.tsv: %d keys, %.1f MB" % (len(kao_rows), os.path.getsize(os.path.join(out_dir, "kaomoji.tsv")) / 1e6))
+
+    # ---- symbols grouped by parent_category ----
+    short_names = {
+        "标点": "标点", "数学": "数学", "序号": "序号", "单位": "单位",
+        "箭头与图形": "箭头", "字母": "字母", "假名与韩文": "假名",
+        "汉字部件": "部件", "数学字母": "数符", "杂项": "杂项",
+    }
+    order_names = ["标点", "数学", "序号", "单位", "箭头与图形", "字母", "假名与韩文",
+                   "汉字部件", "数学字母", "杂项"]
+    groups = {name: {} for name in order_names}
+    for symbol, category, parent, order, keywords in con.execute(
+            "select symbol, category, parent_category, sort_order, keywords from symbol_catalog"):
+        if parent not in groups:
+            continue
+        prev = groups[parent].get(symbol)
+        if prev is None or order < prev:
+            groups[parent][symbol] = order
+    with open(os.path.join(out_dir, "symbols.tsv"), "w", encoding="utf-8", newline="\n") as f:
+        for parent in order_names:
+            items = sorted(groups[parent].items(), key=lambda kv: kv[1])
+            short = short_names.get(parent, parent)
+            for symbol, order in items:
+                f.write("%s\t%s\t%d\n" % (short, symbol, order))
+    print("symbols.tsv: %.1f MB" % (os.path.getsize(os.path.join(out_dir, "symbols.tsv")) / 1e6))
+    con.close()
+
+
+def _split_pinyin_hint(token):
+    """Best-effort pinyin syllable split for generating jianpin keys."""
+    try:
+        from functools import lru_cache
+        import re
+        # Syllable set is embedded from the engine data file if available.
+        data = os.path.join(os.path.dirname(__file__), "..", "engine", "src", "syllable_data.inc")
+        raw = open(data, encoding="utf-8").read()
+        syllables = set(re.findall(r'"([a-z]+)"', raw))
+        if not syllables:
+            return [token]
+        n = len(token)
+        @lru_cache(maxsize=None)
+        def cut(pos):
+            if pos == n:
+                return ()
+            for end in range(min(n, pos + 6), pos, -1):
+                piece = token[pos:end]
+                if piece in syllables:
+                    rest = cut(end)
+                    if rest is not None:
+                        return (piece,) + rest
+            return None
+        result = cut(0)
+        return list(result) if result else [token]
+    except Exception:
+        return [token]
+
+
 def main():
     if len(sys.argv) < 3:
         print(__doc__)
@@ -162,6 +291,7 @@ def main():
     if os.path.exists(eng):
         export_english(eng, os.path.join(out_dir, "english.dict"))
     export_wubi(os.path.join(src_dir, "msime.db"), os.path.join(out_dir, "wubi.dict"))
+    export_local_tables(src_dir, out_dir)
     return 0
 
 

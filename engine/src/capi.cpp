@@ -41,6 +41,12 @@ int msime_init(MsimeSession *session, const char *pinyin_dict_path, const char *
                const char *user_dict_path) {
     if (!session) return 0;
     bool ok = session->pinyin.load(pinyin_dict_path ? pinyin_dict_path : "");
+    if (pinyin_dict_path && *pinyin_dict_path) {
+        std::string dir(pinyin_dict_path);
+        size_t slash = dir.find_last_of("/\\");
+        if (slash != std::string::npos) dir.resize(slash);
+        load_local_tables(dir);
+    }
     if (english_dict_path && *english_dict_path) session->english.load(english_dict_path);
     if (user_dict_path && *user_dict_path) session->user.load(user_dict_path);
     session->session.refresh();
