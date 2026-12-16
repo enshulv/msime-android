@@ -46,7 +46,7 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
     private CandidateView candidateView;
     private KeyboardView keyboardView;
     private PanelView panelView;
-    private View panelContainer;
+    private android.widget.FrameLayout panelContainer;
 
     private int inputMode = MsimeEngine.MODE_CHINESE;
     private int keyboardType = SettingsStore.KEYBOARD_26;
@@ -134,8 +134,9 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
         keyboardView = rootView.findViewById(R.id.keyboard_view);
         panelContainer = rootView.findViewById(R.id.panel_container);
         panelView = new PanelView(this);
-        panelContainer.addView(panelView, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT));
+        panelContainer.addView(panelView, new android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
         panelContainer.setVisibility(View.GONE);
         candidateView.setListener(this);
         keyboardView.setListener(this);

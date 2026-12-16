@@ -36,6 +36,10 @@ public final class KeyboardLayouts {
             this(label, subLabel, code, 1f, false);
         }
 
+        public Key(String label, String code, float weight, boolean function) {
+            this(label, "", code, weight, function);
+        }
+
         public static Key fn(String label, String code, float weight) {
             return new Key(label, "", code, weight, true);
         }
