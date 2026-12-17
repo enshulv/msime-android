@@ -277,7 +277,7 @@ void add_sentence_candidates(CandidateSink &sink, const Segmentation &seg, int r
                 // mass than multi-char words), so longer words get a per-character
                 // bonus; a per-word penalty keeps rare long words from beating two
                 // common shorter ones, and single chars pay an extra uncertainty cost.
-                double word_score = weight_score(weight) + 3.0 * std::max(0.0, chars - 1.0) - 3.0;
+                double word_score = weight_score(weight) + 3.0 * std::max(0.0, chars - 1.0) - 4.0;
                 if (chars <= 1.0) word_score -= 2.5;
                 if (is_user) word_score += 1.5;
                 double candidate = dp[i] + word_score;
@@ -360,17 +360,28 @@ void add_partial_word_candidates(CandidateSink &sink, const Segmentation &seg, c
 void add_prefix_completion(CandidateSink &sink, const Segmentation &seg, int raw_length, const Dictionary &dict,
                            const DecodeOptions &options) {
     if (!options.prefix_completion_enabled) return;
+    // Long-word prefix completion: for 3+ syllable inputs, offer the most likely
+    // longer words starting with the typed reading (e.g. zhonghuarenmin ->
+    // 中华人民共和国). The session places these right after the top candidate.
+    if (seg.syllables.size() < 3) return;
     std::string key = canonical_join(seg.syllables);
-    const auto &exact = dict.lookup(key);
-    if (exact.empty()) return;
-    const WordItem *top = exact.front();
-    if (utf8_char_count(top->value) < 4) return;
-    auto longer = dict.lookup_prefix(key, 8);
+    const size_t base_syllables = split_key(key).size();
+    auto longer = dict.lookup_prefix(key, 24);
+    // Prefer the shortest continuation (the word just one syllable longer),
+    // then the heaviest.
+    std::sort(longer.begin(), longer.end(), [&](const WordItem *a, const WordItem *b) {
+        size_t sa = split_key(a->key).size();
+        size_t sb = split_key(b->key).size();
+        if (sa != sb) return sa < sb;
+        if (a->weight != b->weight) return a->weight > b->weight;
+        return a->value < b->value;
+    });
     size_t added = 0;
     for (const auto *item : longer) {
         if (item->key == key) continue;
-        sink.add(Candidate{item->value, item->key, source::kCompletion, "", weight_score(item->weight) + 24.5,
-                           raw_length, true, item->weight, false});
+        if (split_key(item->key).size() <= base_syllables) continue;
+        sink.add(Candidate{item->value, item->key, source::kCompletion, annotation_for_key(item->key),
+                           weight_score(item->weight) + 24.5, raw_length, true, item->weight, false});
         if (++added >= 2) break;
     }
 }
@@ -378,9 +389,11 @@ void add_prefix_completion(CandidateSink &sink, const Segmentation &seg, int raw
 } // namespace
 
 void rank_candidates(std::vector<Candidate> &candidates, size_t limit) {
+    // Candidates covering the whole input come first; partial-prefix candidates
+    // (which leave the remainder in the composition) follow.
     std::stable_sort(candidates.begin(), candidates.end(), [](const Candidate &a, const Candidate &b) {
-        if (a.score != b.score) return a.score > b.score;
         if (a.whole != b.whole) return a.whole > b.whole;
+        if (a.score != b.score) return a.score > b.score;
         if (a.weight != b.weight) return a.weight > b.weight;
         return a.text < b.text;
     });

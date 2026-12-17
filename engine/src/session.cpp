@@ -269,6 +269,40 @@ void Session::refresh() {
         }
     }
 
+    // ----- place prefix-completion candidates right after the top candidate -----
+    {
+        std::vector<Candidate> completions;
+        std::vector<Candidate> rest;
+        for (auto &candidate : main_candidates) {
+            if (candidate.source == source::kCompletion) completions.push_back(std::move(candidate));
+            else rest.push_back(std::move(candidate));
+        }
+        if (completions.empty()) {
+            main_candidates = std::move(rest);
+        } else {
+            rank_candidates(rest, 128);
+            // Completions follow the top candidate; scores are nudged just
+            // below it so the later rank_candidates() pass keeps the order.
+            const double top_score = rest.empty() ? 0.0 : rest.front().score;
+            for (size_t i = 0; i < completions.size(); ++i) {
+                completions[i].score = top_score - 0.001 * static_cast<double>(i + 1);
+            }
+            std::vector<Candidate> ordered;
+            ordered.reserve(rest.size() + completions.size());
+            size_t insert_at = rest.empty() ? 0 : 1;
+            for (size_t i = 0; i < rest.size(); ++i) {
+                if (i == insert_at) {
+                    for (auto &c : completions) ordered.push_back(std::move(c));
+                }
+                ordered.push_back(std::move(rest[i]));
+            }
+            if (insert_at >= rest.size()) {
+                for (auto &c : completions) ordered.push_back(std::move(c));
+            }
+            main_candidates = std::move(ordered);
+        }
+    }
+
     // ----- apply learned frequency boosts from the user dictionary -----
     if (user_ && !user_->empty()) {
         for (auto &candidate : main_candidates) {

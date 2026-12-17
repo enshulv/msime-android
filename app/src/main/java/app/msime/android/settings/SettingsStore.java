@@ -22,6 +22,7 @@ public final class SettingsStore {
     public static final String K_KEYBOARD_TYPE = "keyboard_type";
     public static final String K_CHINESE_SCHEME = "chinese_scheme";
     public static final String K_SHUANGPIN = "shuangpin_scheme";
+    public static final String K_WUBI_VERSION = "wubi_version";
     public static final String K_FUZZY = "fuzzy_rules";
     public static final String K_ENGLISH_MODE = "english_mode";
     public static final String K_CLIPBOARD_ENABLED = "clipboard_enabled";

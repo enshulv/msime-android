@@ -109,6 +109,17 @@ public class SettingsActivity extends Activity {
             @Override public void onNothingSelected(android.widget.AdapterView<?> parent) {}
         });
 
+        section("五笔版本");
+        Spinner wubiSpinner = spinner(new String[]{"五笔86", "五笔98", "新世纪五笔"}, settings.getInt(SettingsStore.K_WUBI_VERSION, 0));
+        wubiSpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(android.widget.AdapterView<?> parent, android.view.View view,
+                                       int position, long id) {
+                settings.setInt(SettingsStore.K_WUBI_VERSION, position);
+            }
+            @Override public void onNothingSelected(android.widget.AdapterView<?> parent) {}
+        });
+
         section("模糊音");
         int rules = settings.fuzzyRules();
         for (int i = 0; i < FUZZY_NAMES.length; i++) {

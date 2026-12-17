@@ -54,6 +54,7 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
     private boolean shiftOnce = false;
     private boolean passwordField = false;
     private String panelKind = "";
+    private int loadedWubiVersion = -1;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private ClipboardManager clipboardManager;
     private ClipboardManager.OnPrimaryClipChangedListener clipListener;
@@ -69,7 +70,6 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
         engine.init(new File(dictDir, "pinyin.dict").getAbsolutePath(),
                 new File(dictDir, "english.dict").getAbsolutePath(),
                 AssetInstaller.userDictFile(this).getAbsolutePath());
-        engine.loadWubi(new File(dictDir, "wubi.dict").getAbsolutePath());
         engine.loadZhuyin(new File(dictDir, "zhuyin.dict").getAbsolutePath());
         loadQuickPhrases();
         applySettings();
@@ -193,6 +193,14 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
             else if (chineseScheme == SettingsStore.SCHEME_ZHUYIN) scheme = MsimeEngine.SCHEME_ZHUYIN;
             else scheme = MsimeEngine.SCHEME_QUANPIN;
             engine.setShuangpin(settings.shuangpinScheme());
+            if (scheme == MsimeEngine.SCHEME_WUBI) {
+                int version = settings.getInt(SettingsStore.K_WUBI_VERSION, 0);
+                if (version != loadedWubiVersion) {
+                    String file = version == 1 ? "wubi98.dict" : (version == 2 ? "wubixsj.dict" : "wubi.dict");
+                    engine.loadWubi(new File(AssetInstaller.dictDir(this), file).getAbsolutePath());
+                    loadedWubiVersion = version;
+                }
+            }
         } else {
             scheme = MsimeEngine.SCHEME_NINE_KEY;
             if (keyboardType == SettingsStore.KEYBOARD_14) grid = MsimeEngine.GRID_FOURTEEN_KEY;

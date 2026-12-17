@@ -22,7 +22,7 @@ MAGIC = b"MSIME_D1"
 # Per-key cap and per-table global cap (by weight). Keeps the shipped asset
 # around 350k entries / ~15 MB while preserving every common word.
 CAPS = {1: 80, 2: 24, 3: 10, 4: 6, 5: 4, 6: 3, 7: 2}
-TOTAL_CAPS = {1: 1600, 2: 3800, 3: 5200, 4: 3800, 5: 1400, 6: 750, 7: 480}
+TOTAL_CAPS = {1: 1600, 2: 3800, 3: 5200, 4: 3800, 5: 2600, 6: 1800, 7: 1400}
 OTHERS_CAP = 3
 OTHERS_TOTAL_CAP = 1500
 
@@ -45,6 +45,32 @@ def export_pinyin(src_db, dst):
     con.text_factory = str
     rows = []  # (key, jp, value, weight)
     seen = set()
+    # Substring weights from the 2-4 syllable tables: long-word ties (weight 10
+    # is shared by tens of thousands of entries) are broken by how well their
+    # character substrings match real dictionary words, so common phrases
+    # (中华人民共和国, 马克思主义, 床前明月光) survive the budget cut.
+    import math
+    sub_log = {}
+    for n in (2, 3, 4):
+        for ch in "abcdefghijklmnopqrstuvwxyz":
+            try:
+                for value, weight in con.execute(
+                        "select value, weight from tbl_%d_%s" % (n, ch)):
+                    if value and 2 <= len(value) <= 4:
+                        w = math.log10(float(weight or 0) + 1.0)
+                        if w > sub_log.get(value, 0.0):
+                            sub_log[value] = w
+            except Exception:
+                pass
+
+    def substring_score(text):
+        total = 0.0
+        n = len(text)
+        for i in range(n):
+            for length in range(2, 5):
+                if i + length <= n:
+                    total += sub_log.get(text[i:i + length], 0.0)
+        return total
     tables = [r[0] for r in con.execute(
         "select name from sqlite_master where type='table' order by name")]
     stats = {}
@@ -64,6 +90,7 @@ def export_pinyin(src_db, dst):
         count = 0
         # weight DESC keeps the best rows per key; we then cap per key and per table.
         per_key = {}
+        entries = []
         cur = con.execute(
             "select key, value, weight from %s order by weight desc" % table)
         for key, value, weight in cur:
@@ -78,10 +105,16 @@ def export_pinyin(src_db, dst):
             seen.add(ident)
             per_key[key] = k + 1
             jp = "".join(seg[0] for seg in key.split("'") if seg)
-            rows.append((key, jp, value, int(weight or 0)))
-            count += 1
-            if count >= total_cap:
-                break
+            entries.append((key, jp, value, int(weight or 0)))
+        # Long-word tables (5+ syllables) have tens of thousands of weight-tied
+        # entries; rank ties by how common their characters are so everyday long
+        # phrases (中华人民共和国, 床前明月光) survive the budget cut.
+        if n >= 5 or table.startswith("tbl_others_"):
+            entries.sort(key=lambda r: (-r[3], -substring_score(r[2]), r[2]))
+        entries = entries[:total_cap]
+        for key, jp, value, weight in entries:
+            rows.append((key, jp, value, weight))
+        count = len(entries)
         stats[table] = count
     con.close()
     rows.sort(key=lambda r: (r[0], -r[3], r[2]))
@@ -117,12 +150,12 @@ def export_english(src_db, dst, cap=60000):
     print("english.dict: %d entries, %.1f MB" % (len(items), os.path.getsize(dst) / 1e6))
 
 
-def export_wubi(src_db, dst, per_key=10, total_cap=90000):
-    """Export the wubi86 table as a key=code dictionary (version 1 layout)."""
+def export_wubi(src_db, dst, per_key=10, total_cap=90000, table="wubi86"):
+    """Export a wubi code table as a key=code dictionary (version 1 layout)."""
     con = sqlite3.connect(src_db)
     rows = []
     seen = set()
-    cur = con.execute("select key, value, weight from wubi86 order by weight desc")
+    cur = con.execute("select key, value, weight from %s order by weight desc" % table)
     per = {}
     for key, value, weight in cur:
         if not key or not value:
@@ -145,7 +178,7 @@ def export_wubi(src_db, dst, per_key=10, total_cap=90000):
         out.write(struct.pack("<II", 1, len(rows)))
         for key, jp, value, weight in rows:
             pack_entry(out, key, jp, value, weight)
-    print("wubi.dict: %d entries, %.1f MB" % (len(rows), os.path.getsize(dst) / 1e6))
+    print("%s: %d entries, %.1f MB" % (os.path.basename(dst), len(rows), os.path.getsize(dst) / 1e6))
 
 
 def export_zhuyin(src_dir, dst, per_key=24, total_cap=90000):
@@ -324,7 +357,9 @@ def main():
     eng = os.path.join(src_dir, "english.db")
     if os.path.exists(eng):
         export_english(eng, os.path.join(out_dir, "english.dict"))
-    export_wubi(os.path.join(src_dir, "msime.db"), os.path.join(out_dir, "wubi.dict"))
+    export_wubi(os.path.join(src_dir, "msime.db"), os.path.join(out_dir, "wubi.dict"), table="wubi86")
+    export_wubi(os.path.join(src_dir, "msime.db"), os.path.join(out_dir, "wubi98.dict"), table="wubi98")
+    export_wubi(os.path.join(src_dir, "msime.db"), os.path.join(out_dir, "wubixsj.dict"), table="wubixsj")
     export_zhuyin(src_dir, os.path.join(out_dir, "zhuyin.dict"))
     export_local_tables(src_dir, out_dir)
     return 0

@@ -1,8 +1,12 @@
 package app.msime.android.core;
 
 import android.content.Context;
+import android.content.pm.PackageInfo;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -24,12 +28,41 @@ public final class AssetInstaller {
 
     public static void installIfNeeded(Context context) {
         File targetDir = dictDir(context);
+        File marker = new File(targetDir, ".version");
+        String version = appVersion(context);
+        if (marker.exists() && version.equals(readText(marker))) return;
         try {
             String[] names = context.getAssets().list("dict");
             if (names == null) return;
             for (String name : names) {
                 copyAsset(context, "dict/" + name, new File(targetDir, name));
             }
+            writeText(marker, version);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static String appVersion(Context context) {
+        try {
+            PackageInfo info = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
+            return info.versionName + "/" + info.versionCode;
+        } catch (Exception e) {
+            return "0";
+        }
+    }
+
+    private static String readText(File file) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+            String line = reader.readLine();
+            return line == null ? "" : line.trim();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private static void writeText(File file, String text) {
+        try (FileWriter writer = new FileWriter(file)) {
+            writer.write(text);
         } catch (Exception ignored) {
         }
     }
