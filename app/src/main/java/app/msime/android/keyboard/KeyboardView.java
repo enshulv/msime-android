@@ -121,9 +121,9 @@ public class KeyboardView extends View {
         setBackgroundColor(android.graphics.Color.TRANSPARENT);
         setHapticFeedbackEnabled(true);
         textPaint.setTextAlign(Paint.Align.CENTER);
-        // One typography family for every drawn label: Roboto / sans-serif-medium
-        // for key faces, regular for hints and secondary annotations.
-        textPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        // Roboto Regular for key faces (matches Gboard's keycap weight);
+        // regular for hints and secondary annotations too.
+        textPaint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
         subPaint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
         subPaint.setTextAlign(Paint.Align.CENTER);
         subPaint.setColor(COLOR_SUB);
