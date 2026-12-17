@@ -33,6 +33,13 @@
         <item name="android:windowLightStatusBar">true</item>
     </style>
 
+    <!-- IME service theme: transparent window so the preedit tab row above the
+         panel lets the app show through. -->
+    <style name="Theme.Msime.Ime" parent="Theme.Msime">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackground">@android:color/transparent</item>
+    </style>
+
     <style name="MsimeToolbar" parent="Widget.Material3.Toolbar">
         <item name="android:background">@color/md_surface</item>
         <item name="titleTextColor">@color/md_on_surface</item>

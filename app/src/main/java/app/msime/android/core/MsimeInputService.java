@@ -160,14 +160,11 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
         rootView = (LinearLayout) LayoutInflater.from(uiContext).inflate(R.layout.ime_input, null);
         // Transparent IME window: the panel paints its own background, and the
         // preedit tab row above it must let the app show through (otherwise the
-        // theme's windowBackground shows as a full-width dark strip).
-        try {
-            if (getWindow() != null && getWindow().getWindow() != null) {
-                getWindow().getWindow().setBackgroundDrawable(
-                        new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
-            }
-        } catch (Exception ignored) {
-        }
+        // theme's windowBackground shows as a full-width strip). The decor may
+        // not be attached yet while onCreateInputView runs, so apply it now and
+        // again once the view is attached / the window is shown.
+        makeWindowTransparent();
+        rootView.post(this::makeWindowTransparent);
         preeditChip = rootView.findViewById(R.id.preedit_chip);
         // Gboard docks the panel edge-to-edge; pad the bottom by the navigation
         // bar inset (gesture pill area) like Gboard does.
@@ -194,11 +191,48 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
         return rootView;
     }
 
+    private void makeWindowTransparent() {
+        try {
+            if (getWindow() == null || getWindow().getWindow() == null) return;
+            android.view.Window window = getWindow().getWindow();
+            window.setBackgroundDrawable(
+                    new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+            if (window.getDecorView() != null) {
+                window.getDecorView().setBackgroundColor(android.graphics.Color.TRANSPARENT);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    @Override
+    public void onComputeInsets(Insets outInsets) {
+        super.onComputeInsets(outInsets);
+        // The preedit tab row floats over the app content (like Gboard): report
+        // the content top as the panel top so the app is resized to the panel
+        // and keeps drawing behind the transparent tab row, and exclude that
+        // transparent row from the touchable region (only the tab is tappable).
+        if (preeditChip == null || preeditChip.getVisibility() != View.VISIBLE
+                || preeditChip.getHeight() == 0 || rootView == null) {
+            return;
+        }
+        int chipHeight = preeditChip.getHeight();
+        outInsets.contentTopInsets += chipHeight;
+        outInsets.visibleTopInsets += chipHeight;
+        android.graphics.Region region = new android.graphics.Region();
+        region.set(0, chipHeight, rootView.getWidth(), rootView.getHeight());
+        if (preeditChip.getWidth() > 0) {
+            region.op(0, 0, preeditChip.getWidth(), chipHeight, android.graphics.Region.Op.UNION);
+        }
+        outInsets.touchableInsets = Insets.TOUCHABLE_INSETS_REGION;
+        outInsets.touchableRegion.set(region);
+    }
+
     @Override
     public void onStartInputView(EditorInfo info, boolean restarting) {
         super.onStartInputView(info, restarting);
         inputViewShownAt = System.currentTimeMillis();
         toolbarMode = false;
+        makeWindowTransparent();
         if (engineReady) applySettings();
         if (engine != null) engine.clear();
         hidePanel();
@@ -908,12 +942,14 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
         // icons when idle (or when the chevron switched to the toolbar).
         boolean composing = engine.composing();
         if (preeditChip != null) {
-            if (composing && !toolbarMode) {
-                preeditChip.setText(preedit);
-                preeditChip.setVisibility(View.VISIBLE);
-            } else {
-                preeditChip.setVisibility(View.GONE);
+            int wanted = (composing && !toolbarMode) ? View.VISIBLE : View.GONE;
+            if (preeditChip.getVisibility() != wanted) {
+                preeditChip.setVisibility(wanted);
+                // Recompute IME insets so the app resizes to the panel top and
+                // draws behind the floating preedit tab row.
+                if (rootView != null) rootView.post(this::updateInputViewShown);
             }
+            if (wanted == View.VISIBLE) preeditChip.setText(preedit);
         }
         if (keyboardView != null) {
             keyboardView.setComposingChinese(composing && inputMode == MsimeEngine.MODE_CHINESE);
