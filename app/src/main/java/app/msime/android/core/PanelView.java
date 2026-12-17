@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import app.msime.android.R;
+import app.msime.android.theme.ThemeManager;
 
 /** Material 3 grid panel used for emoji / kaomoji / clipboard / phrase pickers. */
 public class PanelView extends LinearLayout {
@@ -41,25 +42,19 @@ public class PanelView extends LinearLayout {
     private Listener listener;
     private final Adapter adapter = new Adapter();
 
-    private final int colorBg;
-    private final int colorItem;
-    private final int colorTab;
-    private final int colorTabSelected;
-    private final int colorTabText;
-    private final int colorTabTextSelected;
-    private final int colorText;
+    private int colorBg;
+    private int colorItem;
+    private int colorTab;
+    private int colorTabSelected;
+    private int colorTabText;
+    private int colorTabTextSelected;
+    private int colorText;
     private Typeface regularTypeface = Typeface.DEFAULT;
     private Typeface mediumTypeface = Typeface.DEFAULT_BOLD;
 
     public PanelView(Context context) {
         super(context);
-        colorBg = ContextCompat.getColor(context, R.color.panel_bg);
-        colorItem = ContextCompat.getColor(context, R.color.panel_item);
-        colorTab = ContextCompat.getColor(context, R.color.panel_tab);
-        colorTabSelected = ContextCompat.getColor(context, R.color.panel_tab_selected);
-        colorTabText = ContextCompat.getColor(context, R.color.panel_tab_text);
-        colorTabTextSelected = ContextCompat.getColor(context, R.color.panel_tab_text_selected);
-        colorText = ContextCompat.getColor(context, R.color.cv_text);
+        applyPalette(context);
         setOrientation(VERTICAL);
         setBackgroundColor(colorBg);
         setPadding(dp(6), dp(6), dp(6), dp(6));
@@ -116,6 +111,23 @@ public class PanelView extends LinearLayout {
     }
 
     public void setListener(Listener listener) { this.listener = listener; }
+
+    public void refreshColors() {
+        applyPalette(getContext());
+        setBackgroundColor(colorBg);
+        invalidate();
+    }
+
+    private void applyPalette(Context context) {
+        ThemeManager.Palette pal = ThemeManager.palette(context);
+        colorBg = pal.panelBg;
+        colorItem = pal.key;
+        colorTab = pal.fn;
+        colorTabSelected = pal.fnPressed;
+        colorTabText = pal.text;
+        colorTabTextSelected = pal.text;
+        colorText = pal.text;
+    }
 
     public void setTabs(List<String> names, int selected) {
         tabViews.clear();

@@ -282,6 +282,10 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
             loadedHelpcode = helpcode;
         }
         applyMode();
+        if (keyboardView != null) keyboardView.refreshColors();
+        if (candidateView != null) candidateView.refreshColors();
+        if (preeditChip != null) preeditChip.refreshColors();
+        if (panelView != null) panelView.refreshColors();
     }
 
     private void applyMode() {

@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import app.msime.android.R;
+import app.msime.android.theme.ThemeManager;
 
 /**
  * Gboard replica keyboard view, geometry measured from Gboard 18.6 on a
@@ -114,18 +115,7 @@ public class KeyboardView extends View {
     }
 
     private void init(Context context) {
-        COLOR_BG = ContextCompat.getColor(context, R.color.kb_bg);
-        COLOR_KEY = ContextCompat.getColor(context, R.color.kb_key);
-        COLOR_KEY_PRESSED = ContextCompat.getColor(context, R.color.kb_key_pressed);
-        COLOR_FN = ContextCompat.getColor(context, R.color.kb_fn);
-        COLOR_FN_PRESSED = ContextCompat.getColor(context, R.color.kb_fn_pressed);
-        COLOR_ACCENT = ContextCompat.getColor(context, R.color.kb_accent);
-        COLOR_ON_ACCENT = ContextCompat.getColor(context, R.color.kb_on_accent);
-        COLOR_ACCENT_PRESSED = ContextCompat.getColor(context, R.color.kb_accent_pressed);
-        COLOR_TEXT = ContextCompat.getColor(context, R.color.kb_text);
-        COLOR_SUB = ContextCompat.getColor(context, R.color.kb_sub);
-        COLOR_FN_TEXT = ContextCompat.getColor(context, R.color.kb_fn_text);
-        COLOR_ICON = ContextCompat.getColor(context, R.color.kb_icon);
+        applyPalette(context);
         setBackgroundColor(android.graphics.Color.TRANSPARENT);
         setHapticFeedbackEnabled(true);
         textPaint.setTextAlign(Paint.Align.CENTER);
@@ -144,6 +134,29 @@ public class KeyboardView extends View {
         iconEnter = ContextCompat.getDrawable(context, R.drawable.ic_material_keyboard_return);
         iconGlobe = ContextCompat.getDrawable(context, R.drawable.ic_material_language);
         iconMood = ContextCompat.getDrawable(context, R.drawable.ic_material_mood);
+    }
+
+    /** Re-reads the theme palette (called when the user changes the theme colour). */
+    public void refreshColors() {
+        applyPalette(getContext());
+        invalidate();
+    }
+
+    private void applyPalette(Context context) {
+        ThemeManager.Palette pal = ThemeManager.palette(context);
+        COLOR_BG = pal.panelBg;
+        COLOR_KEY = pal.key;
+        COLOR_KEY_PRESSED = pal.keyPressed;
+        COLOR_FN = pal.fn;
+        COLOR_FN_PRESSED = pal.fnPressed;
+        COLOR_ACCENT = pal.fn;
+        COLOR_ON_ACCENT = pal.text;
+        COLOR_ACCENT_PRESSED = pal.fnPressed;
+        COLOR_TEXT = pal.text;
+        COLOR_SUB = pal.hint;
+        COLOR_FN_TEXT = pal.text;
+        COLOR_ICON = pal.icon;
+        subPaint.setColor(COLOR_SUB);
     }
 
     public void setListener(Listener listener) { this.listener = listener; }

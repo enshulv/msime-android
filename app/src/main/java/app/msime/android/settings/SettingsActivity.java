@@ -1,14 +1,16 @@
 package app.msime.android.settings;
 
 import android.content.Intent;
-import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -19,12 +21,13 @@ import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.materialswitch.MaterialSwitch;
 
 import app.msime.android.R;
 import app.msime.android.dictionary.DictionaryActivity;
+import app.msime.android.theme.ThemeManager;
+import app.msime.android.theme.Ui;
 
-/** Material 3 settings screen for the Android IME shell. */
+/** Gboard-style compact Material You settings screen. */
 public class SettingsActivity extends AppCompatActivity {
 
     private SettingsStore settings;
@@ -45,13 +48,11 @@ public class SettingsActivity extends AppCompatActivity {
             "z / zh", "c / ch", "s / sh", "n / l", "f / h", "r / l",
             "an / ang", "en / eng", "in / ing", "ian / iang", "uan / uang"};
 
-    private TextView shuangpinValue;
-    private TextView wubiValue;
-    private TextView helpcodeValue;
     private TextView statsView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        ThemeManager.applyToActivity(this);
         super.onCreate(savedInstanceState);
         settings = new SettingsStore(this);
         setContentView(R.layout.activity_settings);
@@ -63,223 +64,241 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     private void buildUi() {
-        // ----- keyboard layout -----
-        MaterialCardView layoutCard = card("键盘布局");
+        // ----- 键盘布局 -----
+        content.addView(Ui.sectionHeader(this, "键盘布局"));
+        MaterialCardView layoutCard = Ui.card(this);
         MaterialButtonToggleGroup layoutGroup = toggleGroup();
-        for (int i = 0; i < KEYBOARD_NAMES.length; i++) {
-            addToggle(layoutGroup, KEYBOARD_NAMES[i], i);
-        }
+        for (int i = 0; i < KEYBOARD_NAMES.length; i++) addToggle(layoutGroup, KEYBOARD_NAMES[i], i);
         layoutGroup.check(indexOf(KEYBOARD_VALUES, settings.keyboardType()));
         layoutGroup.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
             if (!isChecked) return;
             int index = group.indexOfChild(group.findViewById(checkedId));
             if (index >= 0) settings.setKeyboardType(KEYBOARD_VALUES[index]);
         });
-        cardContent(layoutCard).addView(layoutGroup);
+        ((LinearLayout) layoutCard.getChildAt(0)).addView(layoutGroup);
         content.addView(layoutCard);
 
-        // ----- chinese scheme -----
-        MaterialCardView schemeCard = card("中文输入方案（26 键）");
+        // ----- 输入方案 -----
+        content.addView(Ui.sectionHeader(this, "输入方案（26 键）"));
+        MaterialCardView schemeCard = Ui.card(this);
+        LinearLayout schemeInner = (LinearLayout) schemeCard.getChildAt(0);
         MaterialButtonToggleGroup schemeGroup = toggleGroup();
-        for (int i = 0; i < SCHEME_NAMES.length; i++) {
-            addToggle(schemeGroup, SCHEME_NAMES[i], i);
-        }
+        for (int i = 0; i < SCHEME_NAMES.length; i++) addToggle(schemeGroup, SCHEME_NAMES[i], i);
         schemeGroup.check(Math.min(settings.chineseScheme(), SCHEME_NAMES.length - 1));
         schemeGroup.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
             if (!isChecked) return;
             int index = group.indexOfChild(group.findViewById(checkedId));
             if (index >= 0) settings.setChineseScheme(index);
         });
-        cardContent(schemeCard).addView(schemeGroup);
+        schemeInner.addView(schemeGroup);
+        LinearLayout.LayoutParams groupLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        groupLp.topMargin = Ui.dp(this, 2);
+        groupLp.bottomMargin = Ui.dp(this, 6);
+        schemeGroup.setLayoutParams(groupLp);
 
-        shuangpinValue = addValueRow(schemeCard, "双拼方案", () -> {
-            int current = settings.shuangpinScheme();
-            new MaterialAlertDialogBuilder(this)
-                    .setTitle("双拼方案")
-                    .setSingleChoiceItems(SHUANGPIN_NAMES, current, (d, which) -> {
-                        settings.setShuangpinScheme(which);
-                        shuangpinValue.setText(SHUANGPIN_NAMES[which]);
-                        d.dismiss();
-                    })
-                    .show();
-        });
-        shuangpinValue.setText(SHUANGPIN_NAMES[Math.min(settings.shuangpinScheme(), SHUANGPIN_NAMES.length - 1)]);
+        final TextView[] spValue = new TextView[1];
+        spValue[0] = Ui.valueRow(schemeInner, this, "双拼方案",
+                SHUANGPIN_NAMES[Math.min(settings.shuangpinScheme(), SHUANGPIN_NAMES.length - 1)],
+                () -> pick("双拼方案", SHUANGPIN_NAMES, settings.shuangpinScheme(), which -> {
+                    settings.setShuangpinScheme(which);
+                    spValue[0].setText(SHUANGPIN_NAMES[which]);
+                }));
 
-        wubiValue = addValueRow(schemeCard, "五笔版本", () -> {
-            int current = settings.getInt(SettingsStore.K_WUBI_VERSION, 0);
-            new MaterialAlertDialogBuilder(this)
-                    .setTitle("五笔版本")
-                    .setSingleChoiceItems(WUBI_NAMES, current, (d, which) -> {
-                        settings.setInt(SettingsStore.K_WUBI_VERSION, which);
-                        wubiValue.setText(WUBI_NAMES[which]);
-                        d.dismiss();
-                    })
-                    .show();
-        });
-        wubiValue.setText(WUBI_NAMES[Math.min(settings.getInt(SettingsStore.K_WUBI_VERSION, 0),
-                WUBI_NAMES.length - 1)]);
+        int wubiIndex = Math.min(settings.getInt(SettingsStore.K_WUBI_VERSION, 0), WUBI_NAMES.length - 1);
+        final TextView[] wubiValue = new TextView[1];
+        wubiValue[0] = Ui.valueRow(schemeInner, this, "五笔版本", WUBI_NAMES[wubiIndex],
+                () -> pick("五笔版本", WUBI_NAMES, settings.getInt(SettingsStore.K_WUBI_VERSION, 0), which -> {
+                    settings.setInt(SettingsStore.K_WUBI_VERSION, which);
+                    wubiValue[0].setText(WUBI_NAMES[which]);
+                }));
 
-        helpcodeValue = addValueRow(schemeCard, "辅助码（全拼末尾大写字母）", () -> {
-            int current = settings.getInt(SettingsStore.K_HELPCODE_SCHEME, 0);
-            new MaterialAlertDialogBuilder(this)
-                    .setTitle("辅助码方案")
-                    .setSingleChoiceItems(HELPCODE_NAMES, current, (d, which) -> {
-                        settings.setInt(SettingsStore.K_HELPCODE_SCHEME, which);
-                        helpcodeValue.setText(HELPCODE_NAMES[which]);
-                        d.dismiss();
-                    })
-                    .show();
-        });
-        helpcodeValue.setText(HELPCODE_NAMES[Math.min(settings.getInt(SettingsStore.K_HELPCODE_SCHEME, 0),
-                HELPCODE_NAMES.length - 1)]);
+        int helpIndex = Math.min(settings.getInt(SettingsStore.K_HELPCODE_SCHEME, 0), HELPCODE_NAMES.length - 1);
+        final TextView[] helpcodeValue = new TextView[1];
+        helpcodeValue[0] = Ui.valueRow(schemeInner, this, "辅助码", HELPCODE_NAMES[helpIndex],
+                () -> pick("辅助码方案", HELPCODE_NAMES, settings.getInt(SettingsStore.K_HELPCODE_SCHEME, 0), which -> {
+                    settings.setInt(SettingsStore.K_HELPCODE_SCHEME, which);
+                    helpcodeValue[0].setText(HELPCODE_NAMES[which]);
+                }));
         content.addView(schemeCard);
 
-        // ----- fuzzy pinyin -----
-        MaterialCardView fuzzyCard = card("模糊音");
+        // ----- 主题 -----
+        content.addView(Ui.sectionHeader(this, "主题"));
+        MaterialCardView themeCard = Ui.card(this);
+        LinearLayout themeInner = (LinearLayout) themeCard.getChildAt(0);
+        themeInner.addView(Ui.switchRow(this, "跟随系统取色", "根据系统壁纸动态取色（Material You）",
+                ThemeManager.isAuto(this), checked -> {
+                    ThemeManager.setAuto(this, checked);
+                    recreate();
+                }));
+        LinearLayout swatches = new LinearLayout(this);
+        swatches.setOrientation(LinearLayout.HORIZONTAL);
+        swatches.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 4));
+        int currentSeed = ThemeManager.manualSeed(this);
+        boolean auto = ThemeManager.isAuto(this);
+        for (int i = 0; i < ThemeManager.PRESET_COLORS.length; i++) {
+            final int color = ThemeManager.PRESET_COLORS[i];
+            FrameLayout holder = new FrameLayout(this);
+            View dot = new View(this);
+            GradientDrawable shape = new GradientDrawable();
+            shape.setShape(GradientDrawable.OVAL);
+            shape.setColor(color);
+            if (!auto && color == currentSeed) {
+                shape.setStroke(Ui.dp(this, 2), Ui.attrColor(this,
+                        com.google.android.material.R.attr.colorOnSurface, 0xFF191D18));
+            }
+            dot.setBackground(shape);
+            int size = Ui.dp(this, 26);
+            FrameLayout.LayoutParams dlp = new FrameLayout.LayoutParams(size, size);
+            dlp.gravity = Gravity.CENTER;
+            holder.addView(dot, dlp);
+            int touch = Ui.dp(this, 40);
+            LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(touch, touch);
+            holder.setLayoutParams(hlp);
+            holder.setContentDescription(ThemeManager.PRESET_NAMES[i]);
+            holder.setOnClickListener(v -> {
+                ThemeManager.setManualSeed(this, color);
+                ThemeManager.setAuto(this, false);
+                recreate();
+            });
+            swatches.addView(holder);
+        }
+        themeInner.addView(swatches);
+        content.addView(themeCard);
+
+        // ----- 模糊音 -----
+        content.addView(Ui.sectionHeader(this, "模糊音"));
+        MaterialCardView fuzzyCard = Ui.card(this);
         ChipGroup chipGroup = new ChipGroup(this);
-        chipGroup.setChipSpacingHorizontal(dp(6));
-        chipGroup.setChipSpacingVertical(dp(4));
+        chipGroup.setChipSpacingHorizontal(Ui.dp(this, 6));
+        chipGroup.setChipSpacingVertical(Ui.dp(this, 2));
         int rules = settings.fuzzyRules();
         for (int i = 0; i < FUZZY_NAMES.length; i++) {
             final int bit = 1 << i;
             Chip chip = new Chip(this);
             chip.setText(FUZZY_NAMES[i]);
+            chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            chip.setTypeface(Ui.regular(this));
             chip.setCheckable(true);
             chip.setChecked((rules & bit) != 0);
             chip.setOnCheckedChangeListener((buttonView, isChecked) -> {
                 int current = settings.fuzzyRules();
-                if (isChecked) current |= bit;
-                else current &= ~bit;
+                if (isChecked) current |= bit; else current &= ~bit;
                 settings.setFuzzyRules(current);
             });
             chipGroup.addView(chip);
         }
-        cardContent(fuzzyCard).addView(chipGroup);
+        ((LinearLayout) fuzzyCard.getChildAt(0)).addView(chipGroup);
         content.addView(fuzzyCard);
 
-        // ----- input options -----
-        MaterialCardView inputCard = card("输入选项");
-        addSwitch(inputCard, "简拼 / 混拼（nh → 你好）", "opt_jianpin", true);
-        addSwitch(inputCard, "整句输入", "opt_sentence", true);
-        addSwitch(inputCard, "长词前缀补全", "opt_prefix_completion", true);
-        addSwitch(inputCard, "英文候选混输", "opt_english_mix", true);
-        addSwitch(inputCard, "九键英文", "opt_nine_key_english", true);
-        addSwitch(inputCard, "V 模式计算（v1+2*3）", "opt_v_mode", true);
-        addSwitch(inputCard, "选词调频与用户词库", "opt_learning", true);
-        addSwitch(inputCard, "大写开头原样输入", "opt_uppercase_literal", true);
-        addSwitch(inputCard, "日语罗马音输入", "japanese_mode", false);
+        // ----- 输入选项 -----
+        content.addView(Ui.sectionHeader(this, "输入选项"));
+        MaterialCardView inputCard = Ui.card(this);
+        LinearLayout inputInner = (LinearLayout) inputCard.getChildAt(0);
+        addSwitch(inputInner, "简拼 / 混拼", "nh → 你好", "opt_jianpin", true);
+        addSwitch(inputInner, "整句输入", null, "opt_sentence", true);
+        addSwitch(inputInner, "长词前缀补全", null, "opt_prefix_completion", true);
+        addSwitch(inputInner, "英文候选混输", null, "opt_english_mix", true);
+        addSwitch(inputInner, "九键英文", null, "opt_nine_key_english", true);
+        addSwitch(inputInner, "V 模式计算", "v1+2*3 → 7", "opt_v_mode", true);
+        addSwitch(inputInner, "选词调频与用户词库", null, "opt_learning", true);
+        addSwitch(inputInner, "大写开头原样输入", null, "opt_uppercase_literal", true);
+        addSwitch(inputInner, "日语罗马音输入", null, "japanese_mode", false);
         content.addView(inputCard);
 
-        // ----- punctuation & conversion -----
-        MaterialCardView punctCard = card("标点与转换");
-        addSwitch(punctCard, "中文标点", "opt_chinese_punctuation", true);
-        addSwitch(punctCard, "全角字符", "opt_full_width", false);
-        addSwitch(punctCard, "繁体输出", "opt_traditional", false);
-        addSwitch(punctCard, "成对标点补全", "opt_paired_punctuation", true);
+        // ----- 标点与转换 -----
+        content.addView(Ui.sectionHeader(this, "标点与转换"));
+        MaterialCardView punctCard = Ui.card(this);
+        LinearLayout punctInner = (LinearLayout) punctCard.getChildAt(0);
+        addSwitch(punctInner, "中文标点", null, "opt_chinese_punctuation", true);
+        addSwitch(punctInner, "全角字符", null, "opt_full_width", false);
+        addSwitch(punctInner, "繁体输出", null, "opt_traditional", false);
+        addSwitch(punctInner, "成对标点补全", null, "opt_paired_punctuation", true);
         content.addView(punctCard);
 
-        // ----- mixed candidates -----
-        MaterialCardView mixCard = card("候选混输");
-        addSwitch(mixCard, "Emoji", "opt_mixed_emoji", true);
-        addSwitch(mixCard, "颜文字", "opt_mixed_kaomoji", true);
-        addSwitch(mixCard, "日期时间（rq / sj / xq）", "opt_mixed_date_time", true);
-        addSwitch(mixCard, "快捷短语", SettingsStore.K_QUICK_PHRASE_ENABLED, true);
+        // ----- 候选混输 -----
+        content.addView(Ui.sectionHeader(this, "候选混输"));
+        MaterialCardView mixCard = Ui.card(this);
+        LinearLayout mixInner = (LinearLayout) mixCard.getChildAt(0);
+        addSwitch(mixInner, "Emoji", null, "opt_mixed_emoji", true);
+        addSwitch(mixInner, "颜文字", null, "opt_mixed_kaomoji", true);
+        addSwitch(mixInner, "日期时间", "rq / sj / xq", "opt_mixed_date_time", true);
+        addSwitch(mixInner, "快捷短语", null, SettingsStore.K_QUICK_PHRASE_ENABLED, true);
         content.addView(mixCard);
 
-        // ----- clipboard -----
-        MaterialCardView clipCard = card("剪贴板");
-        MaterialSwitch clipSwitch = switchRow("记录剪贴板历史");
-        clipSwitch.setChecked(settings.clipboardEnabled());
-        clipSwitch.setOnCheckedChangeListener((buttonView, isChecked) ->
-                settings.setBool(SettingsStore.K_CLIPBOARD_ENABLED, isChecked));
-        clipCard.addView(clipSwitch);
+        // ----- 剪贴板 -----
+        content.addView(Ui.sectionHeader(this, "剪贴板"));
+        MaterialCardView clipCard = Ui.card(this);
+        ((LinearLayout) clipCard.getChildAt(0)).addView(Ui.switchRow(this, "记录剪贴板历史", null,
+                settings.clipboardEnabled(), checked -> settings.setBool(SettingsStore.K_CLIPBOARD_ENABLED, checked)));
         content.addView(clipCard);
 
-        // ----- dictionary -----
-        MaterialCardView dictCard = card("词库与快捷短语");
-        MaterialButton dictButton = new MaterialButton(this, null,
-                com.google.android.material.R.attr.materialButtonOutlinedStyle);
-        dictButton.setText("管理用户词库与快捷短语");
-        dictButton.setOnClickListener(v -> startActivity(new Intent(this, DictionaryActivity.class)));
-        cardContent(dictCard).addView(dictButton);
+        // ----- 词库 -----
+        content.addView(Ui.sectionHeader(this, "词库与快捷短语"));
+        MaterialCardView dictCard = Ui.card(this);
+        ((LinearLayout) dictCard.getChildAt(0)).addView(Ui.row(this, R.drawable.ic_clipboard,
+                "管理用户词库与快捷短语", null, Ui.chevron(this),
+                v -> startActivity(new Intent(this, DictionaryActivity.class))));
         content.addView(dictCard);
 
-        // ----- statistics -----
-        MaterialCardView statsCard = card("输入统计（仅本机）");
+        // ----- 统计 -----
+        content.addView(Ui.sectionHeader(this, "输入统计（仅本机）"));
+        MaterialCardView statsCard = Ui.card(this);
+        LinearLayout statsInner = (LinearLayout) statsCard.getChildAt(0);
         statsView = new TextView(this);
-        statsView.setTextSize(14);
-        statsView.setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant));
-        statsView.setPadding(0, dp(4), 0, dp(8));
-        cardContent(statsCard).addView(statsView);
-        MaterialButton clearButton = new MaterialButton(this, null,
-                com.google.android.material.R.attr.materialButtonOutlinedStyle);
-        clearButton.setText("清空统计");
+        statsView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        statsView.setTypeface(Ui.regular(this));
+        statsView.setTextColor(Ui.attrColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF414942));
+        statsView.setLineSpacing(0, 1.25f);
+        statsInner.addView(statsView);
+        MaterialButton clearButton = Ui.button(this, "清空统计", true);
         clearButton.setOnClickListener(v -> {
             settings.clearStats();
             updateStats();
         });
-        cardContent(statsCard).addView(clearButton);
+        statsInner.addView(clearButton);
         updateStats();
         content.addView(statsCard);
 
-        // ----- about -----
-        MaterialCardView aboutCard = card("关于");
+        // ----- 关于 -----
+        content.addView(Ui.sectionHeader(this, "关于"));
+        MaterialCardView aboutCard = Ui.card(this);
         TextView about = new TextView(this);
         about.setText("水杉输入法（msime-android）\nC++ 原生输入引擎 · Android 壳\n"
                 + "全拼 / 双拼 / 九宫格 / 14键 / 18键 / 五笔 / 注音 / 辅助码 / 模糊音 / 整句 / 用户词库 / 剪贴板 / Emoji");
-        about.setTextSize(13);
+        about.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        about.setTypeface(Ui.regular(this));
         about.setLineSpacing(0, 1.25f);
-        about.setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant));
-        cardContent(aboutCard).addView(about);
+        about.setTextColor(Ui.attrColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF414942));
+        ((LinearLayout) aboutCard.getChildAt(0)).addView(about);
         content.addView(aboutCard);
+    }
+
+    private interface PickCallback {
+        void onPick(int which);
+    }
+
+    private void pick(String title, String[] items, int current, PickCallback callback) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(title)
+                .setSingleChoiceItems(items, current, (d, which) -> {
+                    callback.onPick(which);
+                    d.dismiss();
+                })
+                .show();
     }
 
     private void updateStats() {
         long minutes = settings.statMillis() / 60000;
         statsView.setText("输入字符：" + settings.statChars()
-                + "\n按键次数：" + settings.statKeys()
-                + "\n输入时长：" + minutes + " 分钟");
-    }
-
-    // ----- Material helpers -----
-
-    private MaterialCardView card(String title) {
-        MaterialCardView card = new MaterialCardView(this, null,
-                com.google.android.material.R.attr.cardViewStyle);
-        // Use the filled card style with our theme's rounded shape.
-        card.setCardBackgroundColor(themeColor(com.google.android.material.R.attr.colorSurfaceContainerLow));
-        card.setRadius(dp(20));
-        card.setCardElevation(0);
-        card.setContentPadding(dp(16), dp(14), dp(16), dp(14));
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.bottomMargin = dp(12);
-        card.setLayoutParams(params);
-
-        LinearLayout inner = new LinearLayout(this);
-        inner.setOrientation(LinearLayout.VERTICAL);
-        TextView titleView = new TextView(this);
-        titleView.setText(title);
-        titleView.setTextSize(13);
-        titleView.setTextColor(themeColor(com.google.android.material.R.attr.colorPrimary));
-        titleView.setTypeface(null, android.graphics.Typeface.BOLD);
-        titleView.setPadding(0, 0, 0, dp(8));
-        inner.addView(titleView);
-        card.addView(inner);
-        card.setTag(inner);
-        return card;
-    }
-
-    private LinearLayout cardContent(MaterialCardView card) {
-        return (LinearLayout) card.getTag();
+                + "  ·  按键次数：" + settings.statKeys()
+                + "  ·  输入时长：" + minutes + " 分钟");
     }
 
     private MaterialButtonToggleGroup toggleGroup() {
         MaterialButtonToggleGroup group = new MaterialButtonToggleGroup(this);
         group.setSingleSelection(true);
         group.setSelectionRequired(true);
-        group.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         return group;
     }
 
@@ -289,61 +308,21 @@ public class SettingsActivity extends AppCompatActivity {
         button.setId(id);
         button.setText(label);
         button.setAllCaps(false);
-        button.setTextSize(13);
+        button.setTypeface(Ui.regular(this));
+        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         button.setMinWidth(0);
+        button.setMinHeight(Ui.dp(this, 40));
+        button.setInsetTop(Ui.dp(this, 2));
+        button.setInsetBottom(Ui.dp(this, 2));
         button.setPadding(0, 0, 0, 0);
         MaterialButtonToggleGroup.LayoutParams params = new MaterialButtonToggleGroup.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        params.setMargins(0, 0, 0, 0);
         group.addView(button, params);
     }
 
-    private TextView addValueRow(MaterialCardView card, String label, Runnable onClick) {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, dp(12), 0, dp(4));
-        row.setClickable(true);
-        row.setFocusable(true);
-
-        TextView title = new TextView(this);
-        title.setText(label);
-        title.setTextSize(15);
-        title.setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurface));
-        row.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        TextView value = new TextView(this);
-        value.setTextSize(14);
-        value.setTextColor(themeColor(com.google.android.material.R.attr.colorPrimary));
-        row.addView(value);
-
-        row.setOnClickListener(v -> onClick.run());
-        cardContent(card).addView(row);
-        return value;
-    }
-
-    private MaterialSwitch switchRow(String label) {
-        MaterialSwitch sw = new MaterialSwitch(this);
-        sw.setText(label);
-        sw.setTextSize(15);
-        sw.setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurface));
-        sw.setPadding(0, dp(4), 0, dp(4));
-        sw.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        return sw;
-    }
-
-    private void addSwitch(MaterialCardView card, String label, String key, boolean def) {
-        MaterialSwitch sw = switchRow(label);
-        sw.setChecked(settings.getBool(key, def));
-        sw.setOnCheckedChangeListener((buttonView, isChecked) -> settings.setBool(key, isChecked));
-        cardContent(card).addView(sw);
-    }
-
-    private int themeColor(int attr) {
-        android.util.TypedValue value = new android.util.TypedValue();
-        getTheme().resolveAttribute(attr, value, true);
-        return value.data;
+    private void addSwitch(LinearLayout parent, String title, String subtitle, String key, boolean def) {
+        parent.addView(Ui.switchRow(this, title, subtitle, settings.getBool(key, def),
+                checked -> settings.setBool(key, checked)));
     }
 
     private int indexOf(int[] values, int target) {
@@ -351,9 +330,5 @@ public class SettingsActivity extends AppCompatActivity {
             if (values[i] == target) return i;
         }
         return 0;
-    }
-
-    private int dp(int value) {
-        return (int) (value * getResources().getDisplayMetrics().density);
     }
 }

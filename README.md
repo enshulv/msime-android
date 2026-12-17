@@ -111,6 +111,15 @@ msime-android/
   language、expand_more、chevron_left、settings、content_paste、translate、more_horiz、mood、四宫格）；
   文字统一使用 Google **Noto Sans SC**（Regular 400 / Medium 500，各 2.5MB 子集，`tools/subset_font.py` 生成）
 - **调试包**：`applicationIdSuffix ".dev"`（`app.msime.android.dev`），可与正式/上游安装共存；真机安装脚本 `tools/install_real.sh`
+
+**主题配色（Material You）**
+- 设置 → 主题：「跟随系统取色」开关 + 8 个预设色（水杉绿 / 靛蓝 / 紫藤 / 樱花 / 琥珀 / 青碧 / 石墨 / 玫红）
+- 跟随系统：API 31+ 读取系统动态强调色（`system_accent1_500`）作为种子；手动：使用所选种子色
+- 统一用 `SchemeTonalSpot`（Material Color Utilities）生成 M3 色调方案：Activity 通过
+  `DynamicColors.applyToActivityIfAvailable(content-based seed)` 应用，键盘/候选条/面板由同一方案派生
+  （面板 = neutral tone 93/12，字母键 = 100/17，功能键 = primary tone 90/25，文字 = 10/90，提示 = neutralVariant 30/80）
+- 首页、设置、词库页全部改为 Gboard 式紧凑列表：小号分区标题 + 20dp 圆角卡片 + 图标行（图标/标题/副标题/箭头）
+  + MaterialSwitch + 分段按钮 + 紧凑 Chip
 - 输入法在系统「屏幕键盘」中归类为 **中文（简体）**（单一 zh_CN 子类型）
 - 应用图标：水杉树矢量自适应图标
 

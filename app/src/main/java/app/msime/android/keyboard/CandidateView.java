@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import app.msime.android.R;
+import app.msime.android.theme.ThemeManager;
 import app.msime.android.core.MsimeEngine;
 
 /**
@@ -84,11 +85,7 @@ public class CandidateView extends View {
     }
 
     private void init(Context context) {
-        COLOR_BG = ContextCompat.getColor(context, R.color.cv_bg);
-        COLOR_TEXT = ContextCompat.getColor(context, R.color.cv_text);
-        COLOR_SUB = ContextCompat.getColor(context, R.color.cv_sub);
-        COLOR_DIVIDER = ContextCompat.getColor(context, R.color.cv_divider);
-        COLOR_ARROW = ContextCompat.getColor(context, R.color.cv_arrow);
+        applyPalette(context);
         setBackgroundColor(android.graphics.Color.TRANSPARENT);
         textPaint.setTextAlign(Paint.Align.CENTER);
         dividerPaint.setColor(COLOR_DIVIDER);
@@ -101,6 +98,21 @@ public class CandidateView extends View {
         if (notoMedium != null) mediumTypeface = notoMedium;
         iconExpandMore = ContextCompat.getDrawable(context, R.drawable.ic_material_expand_more);
         iconChevronLeft = ContextCompat.getDrawable(context, R.drawable.ic_material_chevron_left);
+    }
+
+    public void refreshColors() {
+        applyPalette(getContext());
+        invalidate();
+    }
+
+    private void applyPalette(Context context) {
+        ThemeManager.Palette pal = ThemeManager.palette(context);
+        COLOR_BG = pal.panelBg;
+        COLOR_TEXT = pal.text;
+        COLOR_SUB = pal.hint;
+        COLOR_DIVIDER = pal.divider;
+        COLOR_ARROW = pal.icon;
+        dividerPaint.setColor(COLOR_DIVIDER);
     }
 
     public void setListener(Listener listener) { this.listener = listener; }

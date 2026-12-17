@@ -12,6 +12,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
 
 import app.msime.android.R;
+import app.msime.android.theme.ThemeManager;
 
 /**
  * Gboard's composing-text tab: sits above the keyboard panel, flush with the
@@ -29,11 +30,19 @@ public class PreeditChip extends View {
 
     public PreeditChip(Context context, AttributeSet attrs) {
         super(context, attrs);
-        bgPaint.setColor(ContextCompat.getColor(context, R.color.kb_bg));
-        textPaint.setColor(ContextCompat.getColor(context, R.color.kb_text));
+        ThemeManager.Palette pal = ThemeManager.palette(context);
+        bgPaint.setColor(pal.panelBg);
+        textPaint.setColor(pal.text);
         textPaint.setTextAlign(Paint.Align.LEFT);
         Typeface noto = ResourcesCompat.getFont(context, R.font.noto_sans_sc_regular);
         if (noto != null) textPaint.setTypeface(noto);
+    }
+
+    public void refreshColors() {
+        ThemeManager.Palette pal = ThemeManager.palette(getContext());
+        bgPaint.setColor(pal.panelBg);
+        textPaint.setColor(pal.text);
+        invalidate();
     }
 
     public void setText(String value) {
