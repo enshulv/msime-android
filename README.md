@@ -1,6 +1,6 @@
-# msime-android
+# msime-android（水杉输入法）
 
-一个**纯 Android 输入法**：Android 壳子（Java，零 AndroidX 依赖）+ 原生 C++17 输入引擎（JNI）。
+一个**纯 Android 输入法**：中文名「水杉输入法」，英文名 msime-android；Material 3 界面（AndroidX + Material Components）+ 原生 C++17 输入引擎（JNI）。
 算法来自两个上游项目的移植与重写：
 
 - `../msime`（Rust 跨平台版）→ 提取 Android 壳子的交互模型与**九宫格 / 14 键 / 18 键**、简拼混输、整句、
@@ -94,6 +94,13 @@ msime-android/
 - 符号面板（7 组：常用/标点/数学/序号/单位/箭头/假名）
 - 剪贴板历史（自动记录 + 面板选择/删除）
 - 输入法设置页、词库管理页、启用引导页
+
+**界面（Material 3）**
+- 应用主题 `Theme.Material3.DayNight.NoActionBar`，以水杉绿（#2E6B4F）为种子的 M3 色板，支持深色模式
+- 首页、设置、词库页使用 MaterialCardView / MaterialButton / MaterialButtonToggleGroup / Chip / MaterialSwitch / MaterialAlertDialog
+- 键盘与候选条为 M3 风格自绘：圆角 tonal 按键、主色回车键、胶囊候选、拼音注音、页码
+- 输入法在系统「屏幕键盘」中归类为 **中文（简体）**（单一 zh_CN 子类型）
+- 应用图标：水杉树矢量自适应图标
 
 **Android 交互**
 - 26 键 / 九宫格键盘、上滑输入数字（九键）、长按删除连删、删除左滑清空组字

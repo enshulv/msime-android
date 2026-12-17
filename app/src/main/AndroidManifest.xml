@@ -3,10 +3,11 @@
 
     <application
         android:allowBackup="true"
-        android:icon="@drawable/ic_launcher"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/AppTheme">
+        android:theme="@style/Theme.Msime">
 
         <activity
             android:name=".home.HomeActivity"
@@ -32,6 +33,7 @@
             android:name=".core.MsimeInputService"
             android:exported="true"
             android:label="@string/ime_name"
+            android:theme="@style/Theme.Msime"
             android:permission="android.permission.BIND_INPUT_METHOD">
             <intent-filter>
                 <action android:name="android.view.InputMethod" />

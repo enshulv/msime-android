@@ -2,6 +2,7 @@ package app.msime.android.core;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -13,10 +14,14 @@ import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.core.content.ContextCompat;
+
 import java.util.ArrayList;
 import java.util.List;
 
-/** Simple grid panel used for emoji / kaomoji / clipboard / phrase pickers. */
+import app.msime.android.R;
+
+/** Material 3 grid panel used for emoji / kaomoji / clipboard / phrase pickers. */
 public class PanelView extends LinearLayout {
 
     public interface Listener {
@@ -35,26 +40,42 @@ public class PanelView extends LinearLayout {
     private Listener listener;
     private final Adapter adapter = new Adapter();
 
+    private final int colorBg;
+    private final int colorItem;
+    private final int colorTab;
+    private final int colorTabSelected;
+    private final int colorTabText;
+    private final int colorTabTextSelected;
+    private final int colorText;
+
     public PanelView(Context context) {
         super(context);
+        colorBg = ContextCompat.getColor(context, R.color.panel_bg);
+        colorItem = ContextCompat.getColor(context, R.color.panel_item);
+        colorTab = ContextCompat.getColor(context, R.color.panel_tab);
+        colorTabSelected = ContextCompat.getColor(context, R.color.panel_tab_selected);
+        colorTabText = ContextCompat.getColor(context, R.color.panel_tab_text);
+        colorTabTextSelected = ContextCompat.getColor(context, R.color.panel_tab_text_selected);
+        colorText = ContextCompat.getColor(context, R.color.cv_text);
         setOrientation(VERTICAL);
-        setBackgroundColor(0xFFF1F5F9);
-        setPadding(dp(4), dp(4), dp(4), dp(4));
+        setBackgroundColor(colorBg);
+        setPadding(dp(6), dp(6), dp(6), dp(6));
 
         LinearLayout header = new LinearLayout(context);
         header.setOrientation(HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
         titleView = new TextView(context);
-        titleView.setTextColor(0xFF1F2937);
-        titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        titleView.setPadding(dp(8), dp(4), dp(8), dp(4));
+        titleView.setTextColor(colorText);
+        titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        titleView.setTypeface(null, android.graphics.Typeface.BOLD);
+        titleView.setPadding(dp(10), dp(4), dp(8), dp(4));
         LayoutParams titleParams = new LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         header.addView(titleView, titleParams);
         TextView close = new TextView(context);
         close.setText("关闭");
-        close.setTextColor(0xFF2563EB);
+        close.setTextColor(ContextCompat.getColor(context, R.color.md_primary));
         close.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        close.setPadding(dp(16), dp(6), dp(16), dp(6));
+        close.setPadding(dp(16), dp(8), dp(16), dp(8));
         close.setOnClickListener(v -> {
             if (listener != null) listener.onClose();
         });
@@ -72,9 +93,11 @@ public class PanelView extends LinearLayout {
         gridView = new GridView(context);
         gridView.setNumColumns(6);
         gridView.setAdapter(adapter);
-        gridView.setVerticalSpacing(dp(3));
-        gridView.setHorizontalSpacing(dp(3));
+        gridView.setVerticalSpacing(dp(4));
+        gridView.setHorizontalSpacing(dp(4));
         gridView.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
+        gridView.setPadding(0, dp(6), 0, 0);
+        gridView.setClipToPadding(false);
         gridView.setOnItemClickListener((AdapterView<?> parent, View view, int position, long id) -> {
             if (listener != null && position < items.size()) listener.onItemTap(position, items.get(position));
         });
@@ -96,9 +119,10 @@ public class PanelView extends LinearLayout {
             TextView tab = new TextView(getContext());
             tab.setText(names.get(i));
             tab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-            tab.setPadding(dp(12), dp(8), dp(12), dp(8));
-            tab.setTextColor(i == selected ? Color.WHITE : Color.rgb(55, 65, 81));
-            tab.setBackgroundColor(i == selected ? Color.rgb(37, 99, 235) : Color.rgb(226, 232, 240));
+            tab.setGravity(Gravity.CENTER);
+            tab.setPadding(dp(14), dp(7), dp(14), dp(7));
+            tab.setBackground(pill(i == selected ? colorTabSelected : colorTab));
+            tab.setTextColor(i == selected ? colorTabTextSelected : colorTabText);
             tab.setOnClickListener(v -> {
                 if (listener != null) listener.onTabSelected(index);
             });
@@ -121,6 +145,13 @@ public class PanelView extends LinearLayout {
 
     public int itemCount() { return items.size(); }
 
+    private GradientDrawable pill(int color) {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(color);
+        drawable.setCornerRadius(dp(18));
+        return drawable;
+    }
+
     private int dp(int value) {
         return (int) (value * getResources().getDisplayMetrics().density);
     }
@@ -134,11 +165,14 @@ public class PanelView extends LinearLayout {
         public View getView(int position, View convertView, ViewGroup parent) {
             TextView view = convertView instanceof TextView ? (TextView) convertView : new TextView(getContext());
             view.setText(items.get(position));
-            view.setTextColor(Color.rgb(31, 41, 55));
+            view.setTextColor(colorText);
             view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
             view.setGravity(Gravity.CENTER);
             view.setPadding(dp(4), dp(10), dp(4), dp(10));
-            view.setBackgroundColor(0xFFFFFFFF);
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(colorItem);
+            bg.setCornerRadius(dp(12));
+            view.setBackground(bg);
             return view;
         }
     }

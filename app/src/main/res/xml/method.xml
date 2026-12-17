@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Single zh_CN subtype so Android files the IME under Chinese input methods. -->
 <input-method xmlns:android="http://schemas.android.com/apk/res/android"
     android:settingsActivity="app.msime.android.settings.SettingsActivity"
     android:supportsSwitchingToNextInputMethod="true">
@@ -7,9 +8,4 @@
         android:imeSubtypeLocale="zh_CN"
         android:imeSubtypeMode="keyboard"
         android:isAsciiCapable="false" />
-    <subtype
-        android:label="@string/subtype_en_label"
-        android:imeSubtypeLocale="en_US"
-        android:imeSubtypeMode="keyboard"
-        android:isAsciiCapable="true" />
 </input-method>

@@ -1,34 +1,38 @@
 package app.msime.android.dictionary;
 
-import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
+
 import java.io.File;
 
+import app.msime.android.R;
 import app.msime.android.core.AssetInstaller;
 import app.msime.android.core.MsimeEngine;
 import app.msime.android.settings.SettingsStore;
 
-/** Manage user dictionary entries and quick phrases. */
-public class DictionaryActivity extends Activity {
+/** Material 3 screen to manage user dictionary entries and quick phrases. */
+public class DictionaryActivity extends AppCompatActivity {
 
     private MsimeEngine engine;
     private SettingsStore settings;
     private LinearLayout wordsList;
     private LinearLayout phrasesList;
-    private EditText codeInput;
-    private EditText textInput;
+    private TextInputEditText codeInput;
+    private TextInputEditText textInput;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,69 +52,113 @@ public class DictionaryActivity extends Activity {
             }
         }
 
-        ScrollView scroll = new ScrollView(this);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(16), dp(16), dp(16), dp(32));
-        root.setBackgroundColor(Color.rgb(246, 247, 249));
-        scroll.addView(root);
-        setContentView(scroll);
-        setTitle("用户词库与快捷短语");
+        setContentView(R.layout.activity_dictionary);
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        toolbar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material);
+        toolbar.setNavigationOnClickListener(v -> finish());
+        LinearLayout content = findViewById(R.id.dictionary_content);
 
-        TextView wordsHeader = new TextView(this);
-        wordsHeader.setText("用户词库（长按删除）");
-        wordsHeader.setTextSize(14);
-        wordsHeader.setTextColor(Color.rgb(37, 99, 235));
-        wordsHeader.setPadding(dp(4), dp(8), dp(4), dp(8));
-        root.addView(wordsHeader);
-
+        // ----- user words -----
+        MaterialCardView wordsCard = card();
+        LinearLayout wordsInner = cardContent(wordsCard, "用户词库（长按删除）");
         LinearLayout importExport = new LinearLayout(this);
         importExport.setOrientation(LinearLayout.HORIZONTAL);
-        Button export = new Button(this);
+        MaterialButton export = new MaterialButton(this, null,
+                com.google.android.material.R.attr.materialButtonOutlinedStyle);
         export.setText("导出到剪贴板");
+        export.setAllCaps(false);
         export.setOnClickListener(v -> exportWords());
         importExport.addView(export, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        Button importBtn = new Button(this);
+        MaterialButton importBtn = new MaterialButton(this, null,
+                com.google.android.material.R.attr.materialButtonOutlinedStyle);
         importBtn.setText("从剪贴板导入");
+        importBtn.setAllCaps(false);
         importBtn.setOnClickListener(v -> importWords());
         importExport.addView(importBtn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        root.addView(importExport);
-
+        wordsInner.addView(importExport);
         wordsList = new LinearLayout(this);
         wordsList.setOrientation(LinearLayout.VERTICAL);
-        root.addView(wordsList);
+        wordsInner.addView(wordsList);
+        content.addView(wordsCard);
 
-        TextView phrasesHeader = new TextView(this);
-        phrasesHeader.setText("快捷短语（编码 + 内容）");
-        phrasesHeader.setTextSize(14);
-        phrasesHeader.setTextColor(Color.rgb(37, 99, 235));
-        phrasesHeader.setPadding(dp(4), dp(20), dp(4), dp(8));
-        root.addView(phrasesHeader);
+        // ----- quick phrases -----
+        MaterialCardView phrasesCard = card();
+        LinearLayout phrasesInner = cardContent(phrasesCard, "快捷短语");
+        TextInputLayout codeLayout = new TextInputLayout(this);
+        codeLayout.setHint("编码，如 nh");
+        codeInput = new TextInputEditText(this);
+        codeInput.setSingleLine(true);
+        codeLayout.addView(codeInput);
+        phrasesInner.addView(codeLayout);
 
-        LinearLayout inputRow = new LinearLayout(this);
-        inputRow.setOrientation(LinearLayout.HORIZONTAL);
-        codeInput = new EditText(this);
-        codeInput.setHint("编码，如 nh");
-        codeInput.setTextSize(14);
-        inputRow.addView(codeInput, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        textInput = new EditText(this);
-        textInput.setHint("短语内容");
-        textInput.setTextSize(14);
-        inputRow.addView(textInput, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 2f));
-        root.addView(inputRow);
+        TextInputLayout textLayout = new TextInputLayout(this);
+        textLayout.setHint("短语内容");
+        textLayout.setLayoutParams(marginsTop(dp(8)));
+        textInput = new TextInputEditText(this);
+        textInput.setSingleLine(true);
+        textLayout.addView(textInput);
+        phrasesInner.addView(textLayout);
 
-        Button add = new Button(this);
+        MaterialButton add = new MaterialButton(this);
         add.setText("添加快捷短语");
+        add.setAllCaps(false);
         add.setOnClickListener(v -> addPhrase());
-        root.addView(add, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT));
+        phrasesInner.addView(add, marginsTop(dp(8)));
 
         phrasesList = new LinearLayout(this);
         phrasesList.setOrientation(LinearLayout.VERTICAL);
-        root.addView(phrasesList);
+        phrasesInner.addView(phrasesList);
+        content.addView(phrasesCard);
 
         refreshWords();
         refreshPhrases();
+    }
+
+    private MaterialCardView card() {
+        MaterialCardView card = new MaterialCardView(this);
+        card.setCardBackgroundColor(themeColor(com.google.android.material.R.attr.colorSurfaceContainerLow));
+        card.setRadius(dp(20));
+        card.setCardElevation(0);
+        card.setContentPadding(dp(16), dp(14), dp(16), dp(14));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.bottomMargin = dp(12);
+        card.setLayoutParams(params);
+        return card;
+    }
+
+    private LinearLayout cardContent(MaterialCardView card, String title) {
+        LinearLayout inner = new LinearLayout(this);
+        inner.setOrientation(LinearLayout.VERTICAL);
+        TextView titleView = new TextView(this);
+        titleView.setText(title);
+        titleView.setTextSize(13);
+        titleView.setTextColor(themeColor(com.google.android.material.R.attr.colorPrimary));
+        titleView.setTypeface(null, android.graphics.Typeface.BOLD);
+        titleView.setPadding(0, 0, 0, dp(8));
+        inner.addView(titleView);
+        card.addView(inner);
+        return inner;
+    }
+
+    private LinearLayout.LayoutParams marginsTop(int top) {
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.topMargin = top;
+        return params;
+    }
+
+    private TextView listRow(String text, Runnable onLongClick) {
+        TextView row = new TextView(this);
+        row.setText(text);
+        row.setTextSize(15);
+        row.setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurface));
+        row.setPadding(0, dp(12), 0, dp(12));
+        row.setOnLongClickListener(v -> {
+            onLongClick.run();
+            return true;
+        });
+        return row;
     }
 
     private void exportWords() {
@@ -153,8 +201,8 @@ public class DictionaryActivity extends Activity {
     }
 
     private void addPhrase() {
-        String code = codeInput.getText().toString().trim();
-        String text = textInput.getText().toString().trim();
+        String code = codeInput.getText() == null ? "" : codeInput.getText().toString().trim();
+        String text = textInput.getText() == null ? "" : textInput.getText().toString().trim();
         if (code.isEmpty() || text.isEmpty()) {
             Toast.makeText(this, "请填写编码和内容", Toast.LENGTH_SHORT).show();
             return;
@@ -182,9 +230,9 @@ public class DictionaryActivity extends Activity {
         if (words.length == 0) {
             TextView empty = new TextView(this);
             empty.setText("暂无用户词（输入并选词后会自动学习）");
-            empty.setTextColor(Color.rgb(107, 114, 128));
+            empty.setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant));
             empty.setTextSize(13);
-            empty.setPadding(dp(4), dp(8), dp(4), dp(8));
+            empty.setPadding(0, dp(8), 0, dp(4));
             wordsList.addView(empty);
             return;
         }
@@ -193,20 +241,12 @@ public class DictionaryActivity extends Activity {
             String text = parts.length > 1 ? parts[1] : entry;
             String key = parts.length > 0 ? parts[0] : "";
             String weight = parts.length > 2 ? parts[2] : "";
-            TextView row = new TextView(this);
-            row.setText(text + "   [" + key + "]   ×" + weight);
-            row.setTextSize(15);
-            row.setTextColor(Color.rgb(31, 41, 55));
-            row.setPadding(dp(8), dp(12), dp(8), dp(12));
-            row.setBackgroundColor(Color.WHITE);
-            row.setOnLongClickListener(v -> {
+            wordsList.addView(listRow(text + "   [" + key + "]   ×" + weight, () -> {
                 if (engine.removeUserWord(text)) {
                     Toast.makeText(this, "已删除 " + text, Toast.LENGTH_SHORT).show();
                     refreshWords();
                 }
-                return true;
-            });
-            wordsList.addView(row);
+            }));
         }
     }
 
@@ -216,9 +256,9 @@ public class DictionaryActivity extends Activity {
         if (phrases.length == 0) {
             TextView empty = new TextView(this);
             empty.setText("暂无快捷短语");
-            empty.setTextColor(Color.rgb(107, 114, 128));
+            empty.setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant));
             empty.setTextSize(13);
-            empty.setPadding(dp(4), dp(8), dp(4), dp(8));
+            empty.setPadding(0, dp(8), 0, dp(4));
             phrasesList.addView(empty);
             return;
         }
@@ -226,19 +266,11 @@ public class DictionaryActivity extends Activity {
             String[] parts = entry.split("\t", 2);
             final String text = parts.length > 1 ? parts[1] : entry;
             String code = parts[0];
-            TextView row = new TextView(this);
-            row.setText("[" + code + "]  " + text);
-            row.setTextSize(15);
-            row.setTextColor(Color.rgb(31, 41, 55));
-            row.setPadding(dp(8), dp(12), dp(8), dp(12));
-            row.setBackgroundColor(Color.WHITE);
-            row.setOnLongClickListener(v -> {
+            phrasesList.addView(listRow("[" + code + "]  " + text, () -> {
                 engine.removeQuickPhrase(text);
                 savePhrases();
                 refreshPhrases();
-                return true;
-            });
-            phrasesList.addView(row);
+            }));
         }
     }
 
@@ -249,6 +281,12 @@ public class DictionaryActivity extends Activity {
             engine.close();
         }
         super.onDestroy();
+    }
+
+    private int themeColor(int attr) {
+        android.util.TypedValue value = new android.util.TypedValue();
+        getTheme().resolveAttribute(attr, value, true);
+        return value.data;
     }
 
     private int dp(int value) {

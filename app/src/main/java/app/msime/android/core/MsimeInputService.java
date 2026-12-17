@@ -54,6 +54,7 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
     private boolean lastWasPunctuation = false;
     private int emojiCategory = 0;
     private long inputViewShownAt = 0L;
+    private android.content.Context uiContext;
 
     private int inputMode = MsimeEngine.MODE_CHINESE;
     private int keyboardType = SettingsStore.KEYBOARD_26;
@@ -151,13 +152,16 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
 
     @Override
     public View onCreateInputView() {
-        rootView = (LinearLayout) LayoutInflater.from(this).inflate(R.layout.ime_input, null);
+        // InputMethodService runs in Theme.DeviceDefault.InputMethod, which does
+        // not know Material 3 attributes; wrap in our Material theme.
+        uiContext = new android.view.ContextThemeWrapper(this, R.style.Theme_Msime);
+        rootView = (LinearLayout) LayoutInflater.from(uiContext).inflate(R.layout.ime_input, null);
         toolbar = rootView.findViewById(R.id.toolbar);
         buildToolbar();
         candidateView = rootView.findViewById(R.id.candidate_view);
         keyboardView = rootView.findViewById(R.id.keyboard_view);
         panelContainer = rootView.findViewById(R.id.panel_container);
-        panelView = new PanelView(this);
+        panelView = new PanelView(uiContext);
         panelContainer.addView(panelView, new android.widget.FrameLayout.LayoutParams(
                 android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
                 android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
@@ -291,11 +295,23 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
         String[] actions = {"lang", "trad", "punct", "width", "settings"};
         for (int i = 0; i < labels.length; i++) {
             final String action = actions[i];
-            TextView button = new TextView(this);
+            com.google.android.material.button.MaterialButton button =
+                    new com.google.android.material.button.MaterialButton(uiContext != null ? uiContext : this, null,
+                            com.google.android.material.R.attr.materialButtonStyle);
             button.setText(labels[i]);
             button.setTextSize(12);
-            button.setTextColor(0xFF1F2937);
-            button.setPadding(dp(10), dp(6), dp(10), dp(6));
+            button.setAllCaps(false);
+            button.setMinWidth(0);
+            button.setMinHeight(0);
+            button.setPadding(0, 0, 0, 0);
+            button.setInsetTop(0);
+            button.setInsetBottom(0);
+            button.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0));
+            android.util.TypedValue tv = new android.util.TypedValue();
+            if ((uiContext != null ? uiContext : this).getTheme()
+                    .resolveAttribute(com.google.android.material.R.attr.colorPrimary, tv, true)) {
+                button.setTextColor(tv.data);
+            }
             button.setOnClickListener(v -> onToolbarAction(action));
             toolbar.addView(button, new LinearLayout.LayoutParams(0,
                     LinearLayout.LayoutParams.WRAP_CONTENT, 1f));

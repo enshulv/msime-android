@@ -1,7 +1,6 @@
 package app.msime.android.keyboard;
 
 import android.content.Context;
-import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
@@ -11,14 +10,17 @@ import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
 
+import androidx.core.content.ContextCompat;
+
 import java.util.ArrayList;
 import java.util.List;
 
+import app.msime.android.R;
 import app.msime.android.core.MsimeEngine;
 
 /**
- * Candidate strip: shows the current page of candidates, page navigation
- * arrows, and supports tap-to-select, long-press-to-delete, swipe paging.
+ * Material 3 candidate strip: tonal pill chips, page arrows, swipe paging,
+ * tap to select and long-press to pin / delete a user word.
  */
 public class CandidateView extends View {
 
@@ -28,17 +30,17 @@ public class CandidateView extends View {
         void onExpand();
     }
 
-    private int COLOR_BG = 0xFFF8FAFC;
-    private int COLOR_TEXT = 0xFF111827;
-    private int COLOR_SOURCE = 0xFF94A3B8;
-    private int COLOR_ARROW = 0xFF64748B;
-    private int COLOR_PREEDIT = 0xFF2563EB;
-    private int COLOR_PRESSED = 0xFFE0E7FF;
+    private int COLOR_BG;
+    private int COLOR_PILL;
+    private int COLOR_PILL_FIRST;
+    private int COLOR_TEXT;
+    private int COLOR_TEXT_FIRST;
+    private int COLOR_SUB;
+    private int COLOR_ARROW;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint smallPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint preeditPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private List<MsimeEngine.Candidate> candidates = new ArrayList<>();
     private String preedit = "";
@@ -75,21 +77,17 @@ public class CandidateView extends View {
     }
 
     private void init(Context context) {
-        boolean night = (context.getResources().getConfiguration().uiMode
-                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        if (night) {
-            COLOR_BG = 0xFF1F2937;
-            COLOR_TEXT = 0xFFF9FAFB;
-            COLOR_SOURCE = 0xFF9CA3AF;
-            COLOR_ARROW = 0xFF9CA3AF;
-            COLOR_PREEDIT = 0xFF93C5FD;
-            COLOR_PRESSED = 0xFF374151;
-        }
+        COLOR_BG = ContextCompat.getColor(context, R.color.cv_bg);
+        COLOR_PILL = ContextCompat.getColor(context, R.color.cv_pill);
+        COLOR_PILL_FIRST = ContextCompat.getColor(context, R.color.cv_pill_first);
+        COLOR_TEXT = ContextCompat.getColor(context, R.color.cv_text);
+        COLOR_TEXT_FIRST = ContextCompat.getColor(context, R.color.cv_text_first);
+        COLOR_SUB = ContextCompat.getColor(context, R.color.cv_sub);
+        COLOR_ARROW = ContextCompat.getColor(context, R.color.cv_arrow);
         setBackgroundColor(COLOR_BG);
         textPaint.setTextAlign(Paint.Align.CENTER);
         smallPaint.setTextAlign(Paint.Align.CENTER);
-        smallPaint.setColor(COLOR_SOURCE);
-        preeditPaint.setColor(COLOR_PREEDIT);
+        smallPaint.setColor(COLOR_SUB);
     }
 
     public void setListener(Listener listener) { this.listener = listener; }
@@ -126,7 +124,7 @@ public class CandidateView extends View {
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         int width = MeasureSpec.getSize(widthMeasureSpec);
-        int height = (int) (54 * getResources().getDisplayMetrics().density);
+        int height = (int) (58 * getResources().getDisplayMetrics().density);
         setMeasuredDimension(width, height);
     }
 
@@ -134,10 +132,9 @@ public class CandidateView extends View {
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
         float density = getResources().getDisplayMetrics().density;
-        // Reserve room for the two page arrows.
-        float arrowWidth = 30 * density;
+        float arrowWidth = 28 * density;
         float usable = w - arrowWidth * 2;
-        pageSize = Math.max(3, Math.min(7, (int) (usable / (64 * density))));
+        pageSize = Math.max(3, Math.min(7, (int) (usable / (68 * density))));
         if (pageSize < 3) pageSize = 3;
     }
 
@@ -147,65 +144,67 @@ public class CandidateView extends View {
         float density = getResources().getDisplayMetrics().density;
         float w = getWidth();
         float h = getHeight();
-        float arrowWidth = 30 * density;
+        float arrowWidth = 28 * density;
+        canvas.drawColor(COLOR_BG);
 
         leftArrow.set(0, 0, arrowWidth, h);
         rightArrow.set(w - arrowWidth, 0, w, h);
         slots.clear();
 
-        // Page arrows.
-        paint.setColor(COLOR_ARROW);
         textPaint.setTextSize(22 * density);
         textPaint.setColor(COLOR_ARROW);
-        Paint.FontMetrics fm = textPaint.getFontMetrics();
-        float mid = h / 2f - (fm.ascent + fm.descent) / 2f;
-        canvas.drawText("‹", leftArrow.centerX(), mid, textPaint);
-        canvas.drawText("›", rightArrow.centerX(), mid, textPaint);
+        Paint.FontMetrics afm = textPaint.getFontMetrics();
+        float arrowBaseline = h / 2f - (afm.ascent + afm.descent) / 2f;
+        canvas.drawText("‹", leftArrow.centerX(), arrowBaseline, textPaint);
+        canvas.drawText("›", rightArrow.centerX(), arrowBaseline, textPaint);
 
         int start = page * pageSize;
         if (candidates.isEmpty()) {
-            // Show only the preedit (composition) when there are no candidates.
             textPaint.setColor(COLOR_TEXT);
-            textPaint.setTextSize(18 * density);
-            canvas.drawText(preedit, w / 2f, mid, textPaint);
+            textPaint.setTextSize(17 * density);
+            Paint.FontMetrics fm = textPaint.getFontMetrics();
+            canvas.drawText(preedit, w / 2f, h / 2f - (fm.ascent + fm.descent) / 2f, textPaint);
             return;
         }
         int end = Math.min(candidates.size(), start + pageSize);
         float usable = w - arrowWidth * 2;
         float slotWidth = usable / Math.max(1, end - start);
+        float pillInset = 3 * density;
+        float radius = 18 * density;
         for (int i = start; i < end; i++) {
             MsimeEngine.Candidate candidate = candidates.get(i);
             int slot = i - start;
-            RectF rect = new RectF(arrowWidth + slot * slotWidth, 0,
+            RectF slotRect = new RectF(arrowWidth + slot * slotWidth, 0,
                     arrowWidth + (slot + 1) * slotWidth, h);
-            slots.add(rect);
-            // Selected / pressed background.
-            if (i == pressedIndex) {
-                paint.setColor(COLOR_PRESSED);
-                canvas.drawRoundRect(rect, 8 * density, 8 * density, paint);
-            }
-            // Source badge dot for non-dictionary candidates.
-            String source = candidate.source;
-            boolean special = !("quanpin".equals(source) || "ninekey".equals(source) || "user".equals(source)
-                    || "jianpin".equals(source) || "sentence".equals(source));
-            textPaint.setColor(special ? 0xFF7C3AED : COLOR_TEXT);
-            float textSize = 19 * density;
+            slots.add(slotRect);
+            RectF pill = new RectF(slotRect.left + pillInset, 5 * density,
+                    slotRect.right - pillInset, h - 5 * density);
+            boolean first = i == 0;
+            boolean pressed = i == pressedIndex;
+            paint.setColor(first ? COLOR_PILL_FIRST : (pressed ? COLOR_PILL_FIRST : COLOR_PILL));
+            canvas.drawRoundRect(pill, radius, radius, paint);
+
+            textPaint.setColor(first ? COLOR_TEXT_FIRST : COLOR_TEXT);
+            float textSize = 18 * density;
             int length = candidate.text.codePointCount(0, candidate.text.length());
-            if (length >= 5) textSize = 14 * density;
-            else if (length >= 4) textSize = 16 * density;
+            if (length >= 5) textSize = 13 * density;
+            else if (length >= 4) textSize = 15 * density;
             textPaint.setTextSize(textSize);
+            textPaint.setFakeBoldText(first);
             Paint.FontMetrics cfm = textPaint.getFontMetrics();
-            float baseline = h / 2f - (cfm.ascent + cfm.descent) / 2f;
-            canvas.drawText(candidate.text, rect.centerX(), baseline, textPaint);
+            float baseline = pill.centerY() - (cfm.ascent + cfm.descent) / 2f - (candidate.annotation.isEmpty() ? 0 : 4 * density);
+            canvas.drawText(candidate.text, pill.centerX(), baseline, textPaint);
+            textPaint.setFakeBoldText(false);
             if (!candidate.annotation.isEmpty()) {
+                smallPaint.setColor(first ? COLOR_TEXT_FIRST : COLOR_SUB);
                 smallPaint.setTextSize(9 * density);
-                canvas.drawText(candidate.annotation, rect.centerX(), h - 4 * density, smallPaint);
+                canvas.drawText(candidate.annotation, pill.centerX(), pill.bottom - 4 * density, smallPaint);
             }
         }
-        // Page indicator.
         if (getPageCount() > 1) {
+            smallPaint.setColor(COLOR_SUB);
             smallPaint.setTextSize(9 * density);
-            canvas.drawText((page + 1) + "/" + getPageCount(), rightArrow.centerX(), h - 4 * density, smallPaint);
+            canvas.drawText((page + 1) + "/" + getPageCount(), rightArrow.centerX(), h - 3 * density, smallPaint);
         }
     }
 

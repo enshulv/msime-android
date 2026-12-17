@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">msime-android</string>
+    <string name="ime_name">msime-android</string>
+    <string name="settings_title">msime-android Settings</string>
+    <string name="dictionary_title">User dictionary &amp; quick phrases</string>
+    <string name="subtype_zh_label">Chinese (Simplified)</string>
+</resources>

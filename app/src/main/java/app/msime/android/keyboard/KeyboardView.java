@@ -34,13 +34,18 @@ public class KeyboardView extends View {
     public static final int LAYOUT_SYMBOLS = 2;
     public static final int LAYOUT_ZHUYIN = 3;
 
-    private int COLOR_BG = 0xFFECEFF3;
-    private int COLOR_KEY = 0xFFFFFFFF;
-    private int COLOR_KEY_PRESSED = 0xFFCBD5E1;
-    private int COLOR_FN = 0xFFDCE3EC;
-    private int COLOR_TEXT = 0xFF1F2937;
-    private int COLOR_SUB = 0xFF6B7280;
-    private int COLOR_ACCENT = 0xFF2563EB;
+    private int COLOR_BG;
+    private int COLOR_KEY;
+    private int COLOR_KEY_PRESSED;
+    private int COLOR_FN;
+    private int COLOR_FN_PRESSED;
+    private int COLOR_ACCENT;
+    private int COLOR_ON_ACCENT;
+    private int COLOR_ACCENT_PRESSED;
+    private int COLOR_TEXT;
+    private int COLOR_SUB;
+    private int COLOR_FN_TEXT;
+    private int COLOR_SHADOW;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -90,24 +95,22 @@ public class KeyboardView extends View {
     }
 
     private void init(Context context) {
-        boolean night = (context.getResources().getConfiguration().uiMode
-                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        if (night) {
-            COLOR_BG = 0xFF111827;
-            COLOR_KEY = 0xFF1F2937;
-            COLOR_KEY_PRESSED = 0xFF374151;
-            COLOR_FN = 0xFF273244;
-            COLOR_TEXT = 0xFFF3F4F6;
-            COLOR_SUB = 0xFF9CA3AF;
-            COLOR_ACCENT = 0xFF60A5FA;
-        }
+        COLOR_BG = androidx.core.content.ContextCompat.getColor(context, app.msime.android.R.color.kb_bg);
+        COLOR_KEY = androidx.core.content.ContextCompat.getColor(context, app.msime.android.R.color.kb_key);
+        COLOR_KEY_PRESSED = androidx.core.content.ContextCompat.getColor(context, app.msime.android.R.color.kb_key_pressed);
+        COLOR_FN = androidx.core.content.ContextCompat.getColor(context, app.msime.android.R.color.kb_fn);
+        COLOR_FN_PRESSED = androidx.core.content.ContextCompat.getColor(context, app.msime.android.R.color.kb_fn_pressed);
+        COLOR_ACCENT = androidx.core.content.ContextCompat.getColor(context, app.msime.android.R.color.kb_accent);
+        COLOR_ON_ACCENT = androidx.core.content.ContextCompat.getColor(context, app.msime.android.R.color.kb_on_accent);
+        COLOR_ACCENT_PRESSED = androidx.core.content.ContextCompat.getColor(context, app.msime.android.R.color.kb_accent_pressed);
+        COLOR_TEXT = androidx.core.content.ContextCompat.getColor(context, app.msime.android.R.color.kb_text);
+        COLOR_SUB = androidx.core.content.ContextCompat.getColor(context, app.msime.android.R.color.kb_sub);
+        COLOR_FN_TEXT = androidx.core.content.ContextCompat.getColor(context, app.msime.android.R.color.kb_fn_text);
+        COLOR_SHADOW = androidx.core.content.ContextCompat.getColor(context, app.msime.android.R.color.kb_shadow);
         setBackgroundColor(COLOR_BG);
         setHapticFeedbackEnabled(true);
-        textPaint.setTextAlign(Paint.Align.CENTER);
-        subPaint.setTextAlign(Paint.Align.CENTER);
         subPaint.setColor(COLOR_SUB);
         paint.setColor(COLOR_KEY);
-        groupNames.add("常用");
     }
 
     public void setListener(Listener listener) { this.listener = listener; }
@@ -248,13 +251,13 @@ public class KeyboardView extends View {
                 symbolRects.get(r).get(c).set(x, y, x + colWidth, y + rowHeight);
             }
         }
-        // Category tab bar at the bottom.
+        // Category tab bar at the bottom (pill-shaped chips).
         groupRects.clear();
         int tabs = Math.min(8, groupNames.size());
         float tabWidth = (w - pad) / Math.max(1, tabs);
         for (int i = 0; i < tabs; i++) {
             float x = pad + i * tabWidth;
-            groupRects.add(new RectF(x, h - tabHeight, x + tabWidth - pad, h - pad));
+            groupRects.add(new RectF(x + pad, h - tabHeight + pad, x + tabWidth - pad * 2, h - pad * 2));
         }
     }
 
@@ -266,39 +269,46 @@ public class KeyboardView extends View {
             return;
         }
         float density = getResources().getDisplayMetrics().density;
-        textPaint.setTextSize(22 * density);
-        subPaint.setTextSize(10 * density);
+        float radius = 10 * density;
         for (int r = 0; r < rows.size(); r++) {
             for (int c = 0; c < rows.get(r).size(); c++) {
                 KeyboardLayouts.Key key = rows.get(r).get(c);
                 RectF rect = keyRects.get(r).get(c);
                 boolean pressed = key == pressedKey;
-                paint.setColor(key.function ? COLOR_FN : COLOR_KEY);
-                if (pressed) paint.setColor(COLOR_KEY_PRESSED);
-                canvas.drawRoundRect(rect, 8 * density, 8 * density, paint);
-                textPaint.setColor(key.function ? COLOR_TEXT : COLOR_TEXT);
-                textPaint.setFakeBoldText(false);
-                if (key.code.startsWith("letter:") && shiftActive) {
-                    textPaint.setFakeBoldText(true);
+                boolean accent = "enter".equals(key.code);
+                // Soft shadow under each key (Material tonal key look).
+                paint.setColor(COLOR_SHADOW);
+                RectF shadow = new RectF(rect.left, rect.top + 2 * density, rect.right, rect.bottom + 2 * density);
+                canvas.drawRoundRect(shadow, radius, radius, paint);
+                if (accent) {
+                    paint.setColor(pressed ? COLOR_ACCENT_PRESSED : COLOR_ACCENT);
+                } else if (key.function) {
+                    paint.setColor(pressed ? COLOR_FN_PRESSED : COLOR_FN);
+                } else {
+                    paint.setColor(pressed ? COLOR_KEY_PRESSED : COLOR_KEY);
                 }
-                String label = key.label;
-                if (key.code.startsWith("letter:") && shiftActive) label = label.toUpperCase();
+                canvas.drawRoundRect(rect, radius, radius, paint);
+
+                int textColor = accent ? COLOR_ON_ACCENT : (key.function ? COLOR_FN_TEXT : COLOR_TEXT);
+                textPaint.setColor(textColor);
                 float cx = rect.centerX();
                 float cy = rect.centerY();
                 if (!key.subLabel.isEmpty()) {
-                    // Nine-key style: big digit / label with smaller letters below.
                     textPaint.setTextSize(24 * density);
-                    canvas.drawText(label, cx, cy - 4 * density, textPaint);
-                    subPaint.setColor(COLOR_SUB);
+                    canvas.drawText(key.label, cx, cy - 5 * density, textPaint);
+                    subPaint.setColor(accent ? COLOR_ON_ACCENT : COLOR_SUB);
                     subPaint.setTextSize(10 * density);
-                    canvas.drawText(key.subLabel, cx, cy + 15 * density, subPaint);
+                    canvas.drawText(key.subLabel, cx, cy + 16 * density, subPaint);
                 } else {
-                    float textSize = key.function ? 15 * density : 22 * density;
+                    String label = key.label;
+                    if (key.code.startsWith("letter:") && shiftActive) label = label.toUpperCase();
+                    float textSize = key.function ? 15 * density : 21 * density;
                     if (label.length() > 2) textSize = 13 * density;
                     textPaint.setTextSize(textSize);
+                    textPaint.setFakeBoldText(shiftActive && key.code.startsWith("letter:"));
                     Paint.FontMetrics fm = textPaint.getFontMetrics();
-                    float baseline = cy - (fm.ascent + fm.descent) / 2f;
-                    canvas.drawText(label, cx, baseline, textPaint);
+                    canvas.drawText(label, cx, cy - (fm.ascent + fm.descent) / 2f, textPaint);
+                    textPaint.setFakeBoldText(false);
                 }
             }
         }
@@ -306,13 +316,20 @@ public class KeyboardView extends View {
 
     private void drawSymbols(Canvas canvas) {
         float density = getResources().getDisplayMetrics().density;
+        int panelBg = androidx.core.content.ContextCompat.getColor(getContext(), app.msime.android.R.color.panel_bg);
+        int panelItem = androidx.core.content.ContextCompat.getColor(getContext(), app.msime.android.R.color.panel_item);
+        int panelTab = androidx.core.content.ContextCompat.getColor(getContext(), app.msime.android.R.color.panel_tab);
+        int panelTabSelected = androidx.core.content.ContextCompat.getColor(getContext(), app.msime.android.R.color.panel_tab_selected);
+        int tabText = androidx.core.content.ContextCompat.getColor(getContext(), app.msime.android.R.color.panel_tab_text);
+        int tabTextSelected = androidx.core.content.ContextCompat.getColor(getContext(), app.msime.android.R.color.panel_tab_text_selected);
+        canvas.drawColor(panelBg);
         textPaint.setTextSize(22 * density);
         for (int r = 0; r < symbolRows.size(); r++) {
             for (int c = 0; c < SYMBOL_COLS; c++) {
                 KeyboardLayouts.Key key = symbolRows.get(r).get(c);
                 RectF rect = symbolRects.get(r).get(c);
-                paint.setColor(key == pressedKey ? COLOR_KEY_PRESSED : COLOR_KEY);
-                canvas.drawRoundRect(rect, 6 * density, 6 * density, paint);
+                paint.setColor(key == pressedKey ? panelTabSelected : panelItem);
+                canvas.drawRoundRect(rect, 12 * density, 12 * density, paint);
                 if (key.label.isEmpty()) continue;
                 textPaint.setColor(COLOR_TEXT);
                 Paint.FontMetrics fm = textPaint.getFontMetrics();
@@ -320,17 +337,16 @@ public class KeyboardView extends View {
                         textPaint);
             }
         }
-        // Category tabs.
-        textPaint.setTextSize(11 * density);
+        textPaint.setTextSize(12 * density);
         int tabs = Math.min(8, groupNames.size());
         for (int i = 0; i < tabs; i++) {
             RectF rect = groupRects.get(i);
-            paint.setColor(i == symbolGroup ? COLOR_ACCENT : COLOR_FN);
-            canvas.drawRoundRect(rect, 6 * density, 6 * density, paint);
-            textPaint.setColor(i == symbolGroup ? Color.WHITE : COLOR_TEXT);
+            paint.setColor(i == symbolGroup ? panelTabSelected : panelTab);
+            canvas.drawRoundRect(rect, 16 * density, 16 * density, paint);
+            textPaint.setColor(i == symbolGroup ? tabTextSelected : tabText);
             Paint.FontMetrics fm = textPaint.getFontMetrics();
-            String name = groupNames.get(i);
-            canvas.drawText(name, rect.centerX(), rect.centerY() - (fm.ascent + fm.descent) / 2f, textPaint);
+            canvas.drawText(groupNames.get(i), rect.centerX(),
+                    rect.centerY() - (fm.ascent + fm.descent) / 2f, textPaint);
         }
     }
 
