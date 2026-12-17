@@ -17,6 +17,8 @@ int msime_init(MsimeSession *session, const char *pinyin_dict_path, const char *
 int msime_load_wubi_dict(MsimeSession *session, const char *wubi_dict_path);
 // Loads the optional zhuyin (bopomofo) table. Returns 1 on success.
 int msime_load_zhuyin_dict(MsimeSession *session, const char *zhuyin_dict_path);
+// Loads a shape-code (辅助码) table for the current session. Returns 1 on success.
+int msime_set_helpcode(MsimeSession *session, const char *helpcode_path);
 
 // scheme: 0 quanpin, 1 shuangpin, 2 nine-key grid, 3 wubi86
 void msime_set_scheme(MsimeSession *session, int scheme);

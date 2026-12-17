@@ -17,6 +17,7 @@ struct MsimeSession {
     Dictionary english;
     Dictionary wubi;
     Dictionary zhuyin;
+    HelpcodeTable helpcode;
     UserDictionary user;
     QuickPhrases phrases;
     Session session;
@@ -28,6 +29,7 @@ struct MsimeSession {
         session.set_english_dictionary(&english);
         session.set_wubi_dictionary(&wubi);
         session.set_zhuyin_dictionary(&zhuyin);
+        session.set_helpcode_table(&helpcode);
         session.set_user_dictionary(&user);
         session.set_quick_phrases(&phrases);
     }
@@ -58,6 +60,17 @@ int msime_init(MsimeSession *session, const char *pinyin_dict_path, const char *
 int msime_load_wubi_dict(MsimeSession *session, const char *wubi_dict_path) {
     if (!session || !wubi_dict_path) return 0;
     return session->wubi.load(wubi_dict_path) ? 1 : 0;
+}
+
+int msime_set_helpcode(MsimeSession *session, const char *helpcode_path) {
+    if (!session) return 0;
+    if (!helpcode_path || !*helpcode_path) {
+        session->helpcode = HelpcodeTable();
+        return 0;
+    }
+    bool ok = session->helpcode.load(helpcode_path);
+    session->session.refresh();
+    return ok ? 1 : 0;
 }
 
 int msime_load_zhuyin_dict(MsimeSession *session, const char *zhuyin_dict_path) {
@@ -112,6 +125,7 @@ enum OptionId {
     kOptPairedPunctuation = 14,
     kOptUppercaseLiteral = 15,
     kOptNineKeyEnglish = 16,
+    kOptHelpcode = 17,
 };
 
 void msime_set_option(MsimeSession *session, int option, int value) {
@@ -135,6 +149,7 @@ void msime_set_option(MsimeSession *session, int option, int value) {
         case kOptPairedPunctuation: options.paired_punctuation = flag; break;
         case kOptUppercaseLiteral: options.uppercase_literal = flag; break;
         case kOptNineKeyEnglish: options.nine_key_english = flag; break;
+        case kOptHelpcode: options.helpcode_enabled = flag; break;
         default: break;
     }
     session->session.set_options(options);
@@ -160,6 +175,7 @@ int msime_get_option(MsimeSession *session, int option) {
         case kOptPairedPunctuation: return o.paired_punctuation;
         case kOptUppercaseLiteral: return o.uppercase_literal;
         case kOptNineKeyEnglish: return o.nine_key_english;
+        case kOptHelpcode: return o.helpcode_enabled;
         default: return 0;
     }
 }

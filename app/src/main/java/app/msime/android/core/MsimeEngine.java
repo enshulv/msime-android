@@ -26,6 +26,7 @@ public final class MsimeEngine implements AutoCloseable {
     public static final int OPT_PAIRED_PUNCTUATION = 14;
     public static final int OPT_UPPERCASE_LITERAL = 15;
     public static final int OPT_NINE_KEY_ENGLISH = 16;
+    public static final int OPT_HELPCODE = 17;
 
     public static final int SCHEME_QUANPIN = 0;
     public static final int SCHEME_SHUANGPIN = 1;
@@ -71,6 +72,7 @@ public final class MsimeEngine implements AutoCloseable {
 
     public boolean loadWubi(String wubiDict) { return nativeLoadWubi(nativeHandle, wubiDict); }
     public boolean loadZhuyin(String zhuyinDict) { return nativeLoadZhuyin(nativeHandle, zhuyinDict); }
+    public boolean setHelpcode(String helpcodePath) { return nativeSetHelpcode(nativeHandle, helpcodePath); }
     public void setScheme(int scheme) { nativeSetScheme(nativeHandle, scheme); }
     public void setShuangpin(int index) { nativeSetShuangpin(nativeHandle, index); }
     public void setGrid(int grid) { nativeSetGrid(nativeHandle, grid); }
@@ -140,6 +142,7 @@ public final class MsimeEngine implements AutoCloseable {
     private static native boolean nativeInit(long handle, String pinyin, String english, String user);
     private static native boolean nativeLoadWubi(long handle, String path);
     private static native boolean nativeLoadZhuyin(long handle, String path);
+    private static native boolean nativeSetHelpcode(long handle, String path);
     private static native void nativeSetScheme(long handle, int scheme);
     private static native void nativeSetShuangpin(long handle, int index);
     private static native void nativeSetGrid(long handle, int grid);

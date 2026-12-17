@@ -68,6 +68,11 @@ std::string Session::preedit() const {
         case InputScheme::NineKey:
             return raw_;
         case InputScheme::Shuangpin:
+            if (helpcode_active_) {
+                std::string base = raw_;
+                if (base.size() >= active_helpcode_.size()) base.resize(base.size() - active_helpcode_.size());
+                return base + to_upper_ascii(active_helpcode_);
+            }
             return raw_;
         case InputScheme::Wubi:
             return raw_;
@@ -75,9 +80,14 @@ std::string Session::preedit() const {
             return parse_dachen(raw_).display();
         case InputScheme::Quanpin: {
             // Show syllable boundaries for complete input.
-            auto segs = enumerate_segmentations(raw_, 1);
-            if (!segs.empty()) return join_key(segs.front());
-            return raw_;
+            std::string base = raw_;
+            if (helpcode_active_ && base.size() >= active_helpcode_.size()) {
+                base = base.substr(0, base.size() - active_helpcode_.size());
+            }
+            auto segs = enumerate_segmentations(base, 1);
+            std::string shown = !segs.empty() ? join_key(segs.front()) : base;
+            if (helpcode_active_) shown += to_upper_ascii(active_helpcode_);
+            return shown;
         }
     }
     return raw_;
@@ -151,6 +161,8 @@ bool Session::backspace() {
 void Session::clear_composition() {
     raw_.clear();
     display_raw_.clear();
+    active_helpcode_.clear();
+    helpcode_active_ = false;
     candidates_.clear();
 }
 
@@ -215,6 +227,38 @@ void Session::refresh() {
         }
     }
 
+    // ----- shape-code (辅助码) detection: trailing uppercase letters after a complete pinyin -----
+    std::string pinyin_raw = raw_;
+    active_helpcode_.clear();
+    helpcode_active_ = false;
+    if (options_.helpcode_enabled && helpcode_ && helpcode_->loaded() && !display_raw_.empty() &&
+        (options_.scheme == InputScheme::Quanpin || options_.scheme == InputScheme::Shuangpin)) {
+        const size_t n = display_raw_.size();
+        size_t upper = 0;
+        while (upper < 2 && upper < n) {
+            const char ch = display_raw_[n - 1 - upper];
+            if (ch >= 'A' && ch <= 'Z') ++upper;
+            else break;
+        }
+        if (upper > 0 && upper < n) {
+            std::string pinyin_part = raw_.substr(0, n - upper);
+            bool complete = false;
+            if (!pinyin_part.empty()) {
+                if (options_.scheme == InputScheme::Quanpin) {
+                    complete = is_complete_pinyin_input(pinyin_part);
+                } else {
+                    auto decoded = shuangpin_decode(shuangpin_profile(options_.shuangpin), pinyin_part);
+                    complete = decoded.complete && !decoded.readings.empty() && !decoded.readings.front().empty();
+                }
+            }
+            if (complete) {
+                pinyin_raw = pinyin_part;
+                active_helpcode_ = to_lower_ascii(display_raw_.substr(n - upper));
+                helpcode_active_ = true;
+            }
+        }
+    }
+
     // ----- main decode -----
     const DecodeOptions opts = decode_options();
     std::vector<Candidate> main_candidates;
@@ -243,11 +287,11 @@ void Session::refresh() {
         }
     } else if (options_.scheme == InputScheme::Quanpin) {
         if (dict_) {
-            main_candidates = decode_quanpin(raw_, *dict_, english_ ? *english_ : empty_dictionary(), *user_, opts);
+            main_candidates = decode_quanpin(pinyin_raw, *dict_, english_ ? *english_ : empty_dictionary(), *user_, opts);
         }
     } else if (options_.scheme == InputScheme::Shuangpin) {
         const ShuangpinProfile &profile = shuangpin_profile(options_.shuangpin);
-        ShuangpinDecode decoded = shuangpin_decode(profile, raw_);
+        ShuangpinDecode decoded = shuangpin_decode(profile, pinyin_raw);
         if (!decoded.readings.empty() && dict_) {
             main_candidates = decode_readings(decoded.readings, decoded.partial_key, 2, *dict_,
                                               english_ ? *english_ : empty_dictionary(), *user_, opts);
@@ -267,6 +311,54 @@ void Session::refresh() {
         if (dict_) {
             main_candidates = nine_key_->decode(raw_, *dict_, english_ ? *english_ : empty_dictionary(), *user_, opts);
         }
+    }
+
+    // ----- apply shape-code (辅助码) boost / strict filter -----
+    if (helpcode_active_ && helpcode_ && !active_helpcode_.empty() && !main_candidates.empty()) {
+        std::vector<Candidate> adjusted;
+        adjusted.reserve(main_candidates.size());
+        for (auto &candidate : main_candidates) {
+            if (candidate.text.empty()) continue;
+            std::u32string cps = utf8_to_utf32(candidate.text);
+            if (cps.empty()) continue;
+            std::string first = utf32_to_utf8(std::u32string(1, cps.front()));
+            std::string last = utf32_to_utf8(std::u32string(1, cps.back()));
+            const std::string &first_code = helpcode_->code_of(first);
+            const std::string &last_code = helpcode_->code_of(last);
+            if (active_helpcode_.size() == 1) {
+                // Single code: boost matches (any position for single chars,
+                // first char's first code or last char's first code for phrases).
+                const char hc = active_helpcode_[0];
+                bool matched = false;
+                if (cps.size() == 1) {
+                    matched = first_code.find(hc) != std::string::npos;
+                } else {
+                    matched = (!first_code.empty() && first_code[0] == hc) ||
+                              (!last_code.empty() && last_code[0] == hc);
+                }
+                if (matched) {
+                    candidate.score += 100.0;
+                    candidate.annotation = candidate.annotation.empty() ? "辅" : candidate.annotation + " 辅";
+                }
+                adjusted.push_back(std::move(candidate));
+            } else {
+                // Double code: strict filter.
+                bool matched = false;
+                if (cps.size() == 1) {
+                    matched = first_code.size() >= 2 && first_code[0] == active_helpcode_[0] &&
+                              first_code[1] == active_helpcode_[1];
+                } else {
+                    matched = !first_code.empty() && !last_code.empty() && first_code[0] == active_helpcode_[0] &&
+                              last_code[0] == active_helpcode_[1];
+                }
+                if (matched) {
+                    candidate.score += 100.0;
+                    candidate.annotation = candidate.annotation.empty() ? "辅" : candidate.annotation + " 辅";
+                    adjusted.push_back(std::move(candidate));
+                }
+            }
+        }
+        if (!adjusted.empty()) main_candidates = std::move(adjusted);
     }
 
     // ----- place prefix-completion candidates right after the top candidate -----
@@ -400,6 +492,7 @@ std::string Session::select(size_t index) {
 
     std::string text = apply_output_conversion(candidate.text);
     int consumed = candidate.consumed_raw;
+    if (helpcode_active_) consumed = static_cast<int>(raw_.size());
     if (consumed <= 0 || consumed >= static_cast<int>(raw_.size())) {
         raw_.clear();
         display_raw_.clear();

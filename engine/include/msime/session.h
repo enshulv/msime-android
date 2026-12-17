@@ -1,6 +1,7 @@
 #pragma once
 
 #include "msime/dictionary.h"
+#include "msime/helpcode.h"
 #include "msime/lattice.h"
 #include "msime/local_modes.h"
 #include "msime/nine_key.h"
@@ -53,6 +54,7 @@ struct SessionOptions {
     bool uppercase_literal = true;
     bool nine_key_english = true;
     bool candidate_auto_learn = true;
+    bool helpcode_enabled = true;
 };
 
 class Session {
@@ -64,6 +66,7 @@ class Session {
     void set_english_dictionary(const Dictionary *english) { english_ = english; }
     void set_wubi_dictionary(const Dictionary *wubi) { wubi_ = wubi; }
     void set_zhuyin_dictionary(const Dictionary *zhuyin) { zhuyin_ = zhuyin; }
+    void set_helpcode_table(const HelpcodeTable *table) { helpcode_ = table; }
     void set_user_dictionary(UserDictionary *user) { user_ = user; }
     void set_quick_phrases(QuickPhrases *phrases) { phrases_ = phrases; }
     void set_options(const SessionOptions &options);
@@ -137,12 +140,15 @@ class Session {
     const Dictionary *english_ = nullptr;
     const Dictionary *wubi_ = nullptr;
     const Dictionary *zhuyin_ = nullptr;
+    const HelpcodeTable *helpcode_ = nullptr;
     UserDictionary *user_ = nullptr;
     QuickPhrases *phrases_ = nullptr;
     SessionOptions options_;
 
     std::string raw_;
     std::string display_raw_; // preserves original case for literal candidates
+    std::string active_helpcode_; // trailing uppercase shape code (e.g. "ek")
+    bool helpcode_active_ = false;
     std::vector<Candidate> candidates_;
     std::string context_;
     PunctuationPolicy punctuation_;

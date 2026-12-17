@@ -20,6 +20,7 @@ add_library(msime SHARED
     ${ENGINE_DIR}/src/local_modes.cpp
     ${ENGINE_DIR}/src/japanese.cpp
     ${ENGINE_DIR}/src/zhuyin.cpp
+    ${ENGINE_DIR}/src/helpcode.cpp
     ${ENGINE_DIR}/src/session.cpp
     ${ENGINE_DIR}/src/capi.cpp
 )

@@ -33,9 +33,18 @@ public final class AssetInstaller {
         if (marker.exists() && version.equals(readText(marker))) return;
         try {
             String[] names = context.getAssets().list("dict");
-            if (names == null) return;
-            for (String name : names) {
-                copyAsset(context, "dict/" + name, new File(targetDir, name));
+            if (names != null) {
+                for (String name : names) {
+                    copyAsset(context, "dict/" + name, new File(targetDir, name));
+                }
+            }
+            File helpcodeDir = new File(context.getFilesDir(), "helpcode");
+            if (!helpcodeDir.exists()) helpcodeDir.mkdirs();
+            String[] helpcodes = context.getAssets().list("helpcode");
+            if (helpcodes != null) {
+                for (String name : helpcodes) {
+                    copyAsset(context, "helpcode/" + name, new File(helpcodeDir, name));
+                }
             }
             writeText(marker, version);
         } catch (Exception ignored) {

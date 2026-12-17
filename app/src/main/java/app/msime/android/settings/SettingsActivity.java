@@ -120,6 +120,19 @@ public class SettingsActivity extends Activity {
             @Override public void onNothingSelected(android.widget.AdapterView<?> parent) {}
         });
 
+        section("辅助码（全拼末尾大写字母，如 aE / aEK）");
+        Spinner helpcodeSpinner = spinner(
+                new String[]{"关闭", "自然码", "小鹤", "蓝天小雨点", "首右 2.0", "首右 Plus", "拼音加加"},
+                settings.getInt(SettingsStore.K_HELPCODE_SCHEME, 0));
+        helpcodeSpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(android.widget.AdapterView<?> parent, android.view.View view,
+                                       int position, long id) {
+                settings.setInt(SettingsStore.K_HELPCODE_SCHEME, position);
+            }
+            @Override public void onNothingSelected(android.widget.AdapterView<?> parent) {}
+        });
+
         section("模糊音");
         int rules = settings.fuzzyRules();
         for (int i = 0; i < FUZZY_NAMES.length; i++) {

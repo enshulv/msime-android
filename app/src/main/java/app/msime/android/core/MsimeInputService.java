@@ -55,6 +55,7 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
     private boolean passwordField = false;
     private String panelKind = "";
     private int loadedWubiVersion = -1;
+    private int loadedHelpcode = -1;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private ClipboardManager clipboardManager;
     private ClipboardManager.OnPrimaryClipChangedListener clipListener;
@@ -225,6 +226,20 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
         engine.setOption(MsimeEngine.OPT_PAIRED_PUNCTUATION, settings.getBool("opt_paired_punctuation", true));
         engine.setOption(MsimeEngine.OPT_UPPERCASE_LITERAL, settings.getBool("opt_uppercase_literal", true));
         engine.setOption(MsimeEngine.OPT_NINE_KEY_ENGLISH, settings.getBool("opt_nine_key_english", true));
+        int helpcode = settings.getInt(SettingsStore.K_HELPCODE_SCHEME, 0);
+        engine.setOption(MsimeEngine.OPT_HELPCODE, helpcode != 0);
+        if (helpcode != loadedHelpcode) {
+            if (helpcode == 0) {
+                engine.setHelpcode("");
+            } else {
+                String[] files = {"", "ziranma.txt", "xiaohe.txt", "lantian.txt",
+                        "shouyou2_0.txt", "shouyouplus.txt", "jiajia.txt"};
+                int index = Math.min(helpcode, files.length - 1);
+                String path = new File(new File(getFilesDir(), "helpcode"), files[index]).getAbsolutePath();
+                engine.setHelpcode(path);
+            }
+            loadedHelpcode = helpcode;
+        }
         applyMode();
     }
 
