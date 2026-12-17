@@ -56,6 +56,7 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
     private long inputViewShownAt = 0L;
     private android.content.Context uiContext;
     private boolean toolbarMode = false;
+    private app.msime.android.keyboard.PreeditChip preeditChip;
 
     private int inputMode = MsimeEngine.MODE_CHINESE;
     private int keyboardType = SettingsStore.KEYBOARD_26;
@@ -157,15 +158,14 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
         // not know Material 3 attributes; wrap in our Material theme.
         uiContext = new android.view.ContextThemeWrapper(this, R.style.Theme_Msime);
         rootView = (LinearLayout) LayoutInflater.from(uiContext).inflate(R.layout.ime_input, null);
-        // Gboard-style rounded top corners: transparent window + rounded root.
-        try {
-            if (getWindow() != null && getWindow().getWindow() != null) {
-                getWindow().getWindow().setBackgroundDrawable(
-                        new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
-            }
-        } catch (Exception ignored) {
-        }
-        rootView.setBackgroundResource(R.drawable.ime_background);
+        preeditChip = rootView.findViewById(R.id.preedit_chip);
+        // Gboard docks the panel edge-to-edge; pad the bottom by the navigation
+        // bar inset (gesture pill area) like Gboard does.
+        rootView.setOnApplyWindowInsetsListener((v, insets) -> {
+            // Gboard adds ~12dp of bottom padding inside the IME window.
+            v.setPadding(0, 0, 0, dp(12));
+            return insets;
+        });
         toolbar = rootView.findViewById(R.id.toolbar);
         buildToolbar();
         candidateView = rootView.findViewById(R.id.candidate_view);
@@ -298,7 +298,7 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
         }
         if (engine != null) engine.setMode(inputMode);
         if (keyboardView != null) {
-            keyboardView.setLanguageLabel(inputMode == MsimeEngine.MODE_CHINESE ? "中文" : "English");
+            keyboardView.setLanguageLabel(inputMode == MsimeEngine.MODE_CHINESE ? "拼音" : "English");
         }
     }
 
@@ -307,21 +307,25 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
         toolbar.removeAllViews();
         android.content.Context ctx = uiContext != null ? uiContext : this;
         int iconColor = androidx.core.content.ContextCompat.getColor(ctx, R.color.kb_icon);
-        int dividerColor = androidx.core.content.ContextCompat.getColor(ctx, R.color.kb_divider);
-        addToolbarIcon(R.drawable.ic_toolbar_brand, iconColor, v -> openHome());
+        int padH = dp(11);
+        toolbar.setPadding(padH, 0, padH, 0);
+        // Gboard toolbar: 5 icons evenly spaced (grid / settings / translate /
+        // clipboard / emoji), 24dp icons, centres 22.7dp from each edge.
+        addToolbarIcon(R.drawable.ic_grid_4, iconColor, v -> showOverflowMenu(v));
+        addToolbarSpace();
         addToolbarIcon(R.drawable.ic_settings, iconColor, v -> openSettings());
-        addToolbarIcon(R.drawable.ic_clipboard, iconColor, v -> openClipboardPanel());
+        addToolbarSpace();
         addToolbarIcon(R.drawable.ic_translate, iconColor, v -> onToolbarAction("trad"));
-        // Vertical divider before the overflow menu, like Gboard.
-        View divider = new View(ctx);
-        divider.setBackgroundColor(dividerColor);
-        LinearLayout.LayoutParams dividerParams = new LinearLayout.LayoutParams(
-                Math.max(1, dp(1)), dp(18));
-        dividerParams.setMargins(dp(6), 0, dp(6), 0);
-        divider.setLayoutParams(dividerParams);
-        toolbar.addView(divider);
-        addToolbarIcon(R.drawable.ic_more_horiz, iconColor, v -> showOverflowMenu(v));
-        addToolbarIcon(R.drawable.ic_emoji, iconColor, v -> openEmojiPanel());
+        addToolbarSpace();
+        addToolbarIcon(R.drawable.ic_clipboard, iconColor, v -> openClipboardPanel());
+        addToolbarSpace();
+        addToolbarIcon(R.drawable.ic_material_mood, iconColor, v -> openEmojiPanel());
+    }
+
+    private void addToolbarSpace() {
+        android.content.Context ctx = uiContext != null ? uiContext : this;
+        View space = new View(ctx);
+        toolbar.addView(space, new LinearLayout.LayoutParams(0, 1, 1f));
     }
 
     private void addToolbarIcon(int drawableRes, int tint, android.view.View.OnClickListener onClick) {
@@ -333,7 +337,7 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
         button.setBackgroundResource(android.R.drawable.list_selector_background);
         button.setPadding(0, 0, 0, 0);
         button.setOnClickListener(onClick);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, dp(42), 1f);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(24), dp(24));
         button.setLayoutParams(params);
         toolbar.addView(button);
     }
@@ -413,6 +417,13 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
     private void applyKeyboardLayout() {
         if (keyboardView == null) return;
         symbolPanelOpen = false;
+        if (keyboardView != null) {
+            EditorInfo info = getCurrentInputEditorInfo();
+            int action = info == null ? 0 : info.imeOptions & EditorInfo.IME_MASK_ACTION;
+            keyboardView.setEnterIsSearch(action == EditorInfo.IME_ACTION_SEARCH
+                    || action == EditorInfo.IME_ACTION_GO
+                    || (info != null && (info.inputType & android.text.InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT) != 0));
+        }
         if (keyboardType == SettingsStore.KEYBOARD_26) {
             if (settings.chineseScheme() == SettingsStore.SCHEME_ZHUYIN) {
                 keyboardView.setLayout(KeyboardView.LAYOUT_ZHUYIN);
@@ -543,6 +554,8 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
             }
         } else if (code.startsWith("nine:1")) {
             openSymbolPanel();
+        } else if ("punct:,".equals(code)) {
+            openEmojiPanel();
         } else if ("space".equals(code)) {
             // Long press space: commit top candidate literally (raw).
             if (engine.composing()) {
@@ -879,7 +892,19 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
         }
         // Gboard-style single top row: candidates while composing, toolbar
         // icons when idle (or when the chevron switched to the toolbar).
-        boolean showToolbar = !engine.composing() || toolbarMode;
+        boolean composing = engine.composing();
+        if (preeditChip != null) {
+            if (composing && !toolbarMode) {
+                preeditChip.setText(preedit);
+                preeditChip.setVisibility(View.VISIBLE);
+            } else {
+                preeditChip.setVisibility(View.GONE);
+            }
+        }
+        if (keyboardView != null) {
+            keyboardView.setComposingChinese(composing && inputMode == MsimeEngine.MODE_CHINESE);
+        }
+        boolean showToolbar = !composing || toolbarMode;
         if (toolbar != null) toolbar.setVisibility(showToolbar ? View.VISIBLE : View.GONE);
         candidateView.setVisibility(showToolbar ? View.GONE : View.VISIBLE);
         if (!showToolbar) {

@@ -32,7 +32,7 @@
         <service
             android:name=".core.MsimeInputService"
             android:exported="true"
-            android:label="@string/ime_name"
+            android:label="${imeLabel}"
             android:theme="@style/Theme.Msime"
             android:permission="android.permission.BIND_INPUT_METHOD">
             <intent-filter>

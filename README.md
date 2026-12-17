@@ -98,18 +98,19 @@ msime-android/
 **界面（Material 3 · Gboard 风格）**
 - 应用主题 `Theme.Material3.DayNight.NoActionBar`，以水杉绿（#2E6B4F）为种子的 M3 色板，支持深色模式
 - 首页、设置、词库页使用 MaterialCardView / MaterialButton / MaterialButtonToggleGroup / Chip / MaterialSwitch / MaterialAlertDialog
-- **键盘 1:1 参考 Gboard（Material You）**：按参考截图实测比例复刻 —— 411dp 面板下键宽 34dp、键高 51dp（2:3）、
-  横缝 5.45dp、竖缝 9.8dp、左右边距 10.9dp、圆角 6dp；首行右上角数字提示（1–0）、第二行居中内缩、
-  灰色 tonal 功能键（Shift / 退格 / ?123 / 逗号 / 句号，宽度 1.564 键）、地球键与空格键（4.513 键宽，显示当前语言）、
-  蓝色主色回车键（1.564 键宽）；深色模式对应 Gboard 深色调色板（浅蓝回车）
-- **顶部单行**（与 Gboard 一致）：组字时显示候选条（首选白底胶囊加粗 + 其余纯文字 + 拼音注音 + `⌄` 展开），
-  空闲或点 `⌄` 时同一行切换为图标工具栏：水杉图标 / 设置 / 剪贴板 / 简繁 / 分隔线 / ⋯ 更多 / 表情
-- **图标与字体统一**：全部图标取自 Google Material Icons（arrow_upward、backspace、arrow_forward、language、
-  expand_more、chevron_left、settings、content_paste、translate、more_horiz、mood）；文字统一使用
-  Google **Noto Sans SC**（Regular 400 用于键帽/提示/正文，Medium 500 用于首选候选/标题），
-  随包字体为 `res/font/noto_sans_sc_regular.ttf` / `noto_sans_sc_medium.ttf`（各 2.5MB，GB2312 子集，
-  由 `tools/subset_font.py` 从 Google Fonts 可变字体实例化生成；生僻字回退系统 CJK 字体）
-- **键盘面板圆角**：窗口背景透明 + 根视图圆角 16dp（上圆下方），与 Gboard 悬浮键盘一致
+- **键盘 1:1 复刻 Gboard 18.6（小米 12S Pro 真机实测，411dp 宽）**：
+  键宽 35dp、键高 50dp、横缝 6dp、竖缝 12dp、左右边距 5dp、圆角 6dp；
+  首行数字提示 1–0、第二行 @ # $ - & - + ( )、第三行 ` " . : ; ! ?、
+  Shift / 退格 / ?123 / 回车 55dp（?123 与回车为胶囊形）、空格 157dp、地球键与空格为白色键；
+  顶部工具栏 5 个 24dp 图标（四宫格菜单 / 设置 / 简繁 / 剪贴板 / 表情）中心距边缘 22.7dp；
+  底部留 12dp（导航栏之上）；深色配色取自真机：面板 #1E1F25、字母键 #38393F、功能键 #404659、文字 #E2E2E9
+- **顶部单行**（与 Gboard 一致）：组字时显示候选条（等宽单元 + 24dp 高 1dp 分隔线 + 首选 Medium 20sp + `⌄` 展开），
+  上方左侧悬浮预编辑标签（「ni hao」，24dp 高、右上圆角）；空闲或点 `⌄` 时同一行切换为图标工具栏
+- **中文组字态细节**：Shift 键变为「词」；回车键在搜索框显示放大镜、其余显示回车箭头；空格显示「拼音 / English」
+- **图标与字体统一**：全部图标取自 Google Material Icons（arrow_upward、backspace、keyboard_return、search、
+  language、expand_more、chevron_left、settings、content_paste、translate、more_horiz、mood、四宫格）；
+  文字统一使用 Google **Noto Sans SC**（Regular 400 / Medium 500，各 2.5MB 子集，`tools/subset_font.py` 生成）
+- **调试包**：`applicationIdSuffix ".dev"`（`app.msime.android.dev`），可与正式/上游安装共存；真机安装脚本 `tools/install_real.sh`
 - 输入法在系统「屏幕键盘」中归类为 **中文（简体）**（单一 zh_CN 子类型）
 - 应用图标：水杉树矢量自适应图标
 

@@ -13,6 +13,7 @@ import android.view.MotionEvent;
 import android.view.View;
 
 import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,8 +22,9 @@ import app.msime.android.R;
 import app.msime.android.core.MsimeEngine;
 
 /**
- * Material 3 candidate strip: tonal pill chips, page arrows, swipe paging,
- * tap to select and long-press to pin / delete a user word.
+ * Gboard Chinese candidate strip (measured from the real-device screenshots):
+ * equal-width cells separated by 24dp-tall 1dp dividers, 20sp text (top
+ * candidate Medium), expand_more chevron centred 22dp from the right edge.
  */
 public class CandidateView extends View {
 
@@ -33,32 +35,30 @@ public class CandidateView extends View {
     }
 
     private int COLOR_BG;
-    private int COLOR_PILL;
-    private int COLOR_PILL_FIRST;
     private int COLOR_TEXT;
-    private int COLOR_TEXT_FIRST;
     private int COLOR_SUB;
+    private int COLOR_DIVIDER;
     private int COLOR_ARROW;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint smallPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private Drawable iconExpandMore;
-    private Drawable iconChevronLeft;
+    private final Paint dividerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
     private Typeface regularTypeface = Typeface.DEFAULT;
     private Typeface mediumTypeface = Typeface.DEFAULT_BOLD;
+    private Drawable iconExpandMore;
+    private Drawable iconChevronLeft;
 
     private List<MsimeEngine.Candidate> candidates = new ArrayList<>();
     private String preedit = "";
     private int page = 0;
-    private int pageSize = 5;
+    private int pageSize = 6;
     private Listener listener;
     private int pressedIndex = -1;
     private float downX;
     private boolean longPressFired;
 
     private final RectF leftArrow = new RectF();
-    private final RectF rightArrow = new RectF();
     private final RectF expandRect = new RectF();
     private final List<RectF> slots = new ArrayList<>();
 
@@ -85,29 +85,20 @@ public class CandidateView extends View {
 
     private void init(Context context) {
         COLOR_BG = ContextCompat.getColor(context, R.color.cv_bg);
-        COLOR_PILL = ContextCompat.getColor(context, R.color.cv_pill);
-        COLOR_PILL_FIRST = ContextCompat.getColor(context, R.color.cv_pill_first);
         COLOR_TEXT = ContextCompat.getColor(context, R.color.cv_text);
-        COLOR_TEXT_FIRST = ContextCompat.getColor(context, R.color.cv_text_first);
         COLOR_SUB = ContextCompat.getColor(context, R.color.cv_sub);
+        COLOR_DIVIDER = ContextCompat.getColor(context, R.color.cv_divider);
         COLOR_ARROW = ContextCompat.getColor(context, R.color.cv_arrow);
-        // Transparent: the IME root draws the rounded keyboard panel background.
         setBackgroundColor(android.graphics.Color.TRANSPARENT);
         textPaint.setTextAlign(Paint.Align.CENTER);
-        smallPaint.setTextAlign(Paint.Align.CENTER);
-        // Google Noto Sans SC: Medium (500) for the top candidate, Regular for
-        // the rest and for pinyin annotations.
-        Typeface noto = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.noto_sans_sc_regular);
-        Typeface notoMedium = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.noto_sans_sc_medium);
+        dividerPaint.setColor(COLOR_DIVIDER);
+        Typeface noto = ResourcesCompat.getFont(context, R.font.noto_sans_sc_regular);
+        Typeface notoMedium = ResourcesCompat.getFont(context, R.font.noto_sans_sc_medium);
         if (noto != null) {
+            regularTypeface = noto;
             textPaint.setTypeface(noto);
-            smallPaint.setTypeface(noto);
         }
-        if (notoMedium != null) {
-            mediumTypeface = notoMedium;
-        }
-        regularTypeface = noto != null ? noto : regularTypeface;
-        smallPaint.setColor(COLOR_SUB);
+        if (notoMedium != null) mediumTypeface = notoMedium;
         iconExpandMore = ContextCompat.getDrawable(context, R.drawable.ic_material_expand_more);
         iconChevronLeft = ContextCompat.getDrawable(context, R.drawable.ic_material_chevron_left);
     }
@@ -122,123 +113,107 @@ public class CandidateView extends View {
     }
 
     public List<MsimeEngine.Candidate> getCandidates() { return candidates; }
-
     public int getPage() { return page; }
-
     public int getPageCount() {
         return Math.max(1, (candidates.size() + pageSize - 1) / pageSize);
     }
-
     public void nextPage() {
-        if (page + 1 < getPageCount()) {
-            page++;
-            invalidate();
-        }
+        if (page + 1 < getPageCount()) { page++; invalidate(); }
     }
-
     public void prevPage() {
-        if (page > 0) {
-            page--;
-            invalidate();
-        }
+        if (page > 0) { page--; invalidate(); }
     }
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         int width = MeasureSpec.getSize(widthMeasureSpec);
-        int height = (int) (48 * getResources().getDisplayMetrics().density);
-        setMeasuredDimension(width, height);
+        setMeasuredDimension(width, Math.round(dp(52f)));
     }
 
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
-        float density = getResources().getDisplayMetrics().density;
-        float arrowWidth = 22 * density;
-        float expandWidth = 32 * density;
-        float usable = w - arrowWidth - expandWidth;
-        pageSize = Math.max(3, Math.min(7, (int) (usable / (68 * density))));
-        if (pageSize < 3) pageSize = 3;
+        // Gboard: 6 cells across the width, 47dp reserved for the chevron.
+        float rightReserve = dp(47f);
+        float leftReserve = 0f;
+        float usable = w - rightReserve - leftReserve;
+        pageSize = Math.max(4, Math.min(8, (int) Math.round(usable / dp(60f))));
     }
 
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        float density = getResources().getDisplayMetrics().density;
         float w = getWidth();
         float h = getHeight();
-        float arrowWidth = 22 * density;
-        float expandWidth = 32 * density;
-        leftArrow.set(0, 0, arrowWidth, h);
-        rightArrow.set(w - expandWidth, 0, w, h);
-        expandRect.set(w - expandWidth, 0, w, h);
+        float rightReserve = dp(47f);
+        float leftReserve = 0f;
+        leftArrow.set(0, 0, dp(20f), h);
+        expandRect.set(w - rightReserve, 0, w, h);
         slots.clear();
 
-        // Left page arrow (Material Icons chevron_left) when there is a previous page.
+        // Left page arrow when a previous page exists.
         if (page > 0 && iconChevronLeft != null) {
-            float half = 12 * density;
+            float half = dp(12f);
             iconChevronLeft.setTint(COLOR_ARROW);
             iconChevronLeft.setBounds(Math.round(leftArrow.centerX() - half), Math.round(h / 2f - half),
                     Math.round(leftArrow.centerX() + half), Math.round(h / 2f + half));
             iconChevronLeft.draw(canvas);
         }
-        // Right chevron (Material Icons expand_more): expands the toolbar row.
+        // Gboard expand_more chevron, centred 22dp from the right edge.
         if (iconExpandMore != null) {
-            float half = 12 * density;
+            float half = dp(12f);
+            float cx = w - dp(22f);
             iconExpandMore.setTint(COLOR_ARROW);
-            iconExpandMore.setBounds(Math.round(expandRect.centerX() - half), Math.round(h / 2f - half),
-                    Math.round(expandRect.centerX() + half), Math.round(h / 2f + half));
+            iconExpandMore.setBounds(Math.round(cx - half), Math.round(h / 2f - half),
+                    Math.round(cx + half), Math.round(h / 2f + half));
             iconExpandMore.draw(canvas);
         }
 
         int start = page * pageSize;
         if (candidates.isEmpty()) {
             textPaint.setColor(COLOR_TEXT);
-            textPaint.setTextSize(17 * density);
+            textPaint.setTypeface(regularTypeface);
+            textPaint.setTextSize(sp(17f));
             Paint.FontMetrics fm = textPaint.getFontMetrics();
-            canvas.drawText(preedit, (arrowWidth + w - expandWidth) / 2f,
+            canvas.drawText(preedit, (leftReserve + w - rightReserve) / 2f,
                     h / 2f - (fm.ascent + fm.descent) / 2f, textPaint);
             return;
         }
         int end = Math.min(candidates.size(), start + pageSize);
-        float usable = w - arrowWidth - expandWidth;
-        float slotWidth = usable / Math.max(1, end - start);
-        float pillInset = 3 * density;
-        float pillHeight = h - 8 * density;
-        float radius = pillHeight / 2f;
-        for (int i = start; i < end; i++) {
-            MsimeEngine.Candidate candidate = candidates.get(i);
-            int slot = i - start;
-            RectF slotRect = new RectF(arrowWidth + slot * slotWidth, 0,
-                    arrowWidth + (slot + 1) * slotWidth, h);
-            slots.add(slotRect);
-            RectF pill = new RectF(slotRect.left + pillInset, 4 * density,
-                    slotRect.right - pillInset, h - 4 * density);
-            boolean first = i == 0;
-            boolean pressed = i == pressedIndex;
-            // Gboard suggestion strip: the top candidate is a white pill,
-            // the rest are plain text on the keyboard background.
-            if (first || pressed) {
-                paint.setColor(COLOR_PILL_FIRST);
-                canvas.drawRoundRect(pill, radius, radius, paint);
+        int count = end - start;
+        float usable = w - rightReserve - leftReserve;
+        float cellWidth = usable / Math.max(1, count);
+        float dividerHeight = dp(24f);
+        float dividerTop = h / 2f - dividerHeight / 2f;
+        float stroke = Math.max(1f, dp(0.7f));
+        for (int i = 0; i < count; i++) {
+            MsimeEngine.Candidate candidate = candidates.get(start + i);
+            float left = leftReserve + i * cellWidth;
+            float right = left + cellWidth;
+            RectF slot = new RectF(left, 0, right, h);
+            slots.add(slot);
+            boolean first = i == 0 && page == 0;
+            boolean pressed = (start + i) == pressedIndex;
+            if (pressed) {
+                paint.setColor(COLOR_DIVIDER);
+                paint.setAlpha(40);
+                canvas.drawRect(slot, paint);
+                paint.setAlpha(255);
             }
-
-            textPaint.setColor(first ? COLOR_TEXT_FIRST : COLOR_TEXT);
-            float textSize = 18 * density;
-            int length = candidate.text.codePointCount(0, candidate.text.length());
-            if (length >= 5) textSize = 13 * density;
-            else if (length >= 4) textSize = 15 * density;
-            textPaint.setTextSize(textSize);
+            if (i > 0) {
+                canvas.drawRect(left - stroke / 2f, dividerTop, left + stroke / 2f,
+                        dividerTop + dividerHeight, dividerPaint);
+            }
+            textPaint.setColor(COLOR_TEXT);
             textPaint.setTypeface(first ? mediumTypeface : regularTypeface);
-            Paint.FontMetrics cfm = textPaint.getFontMetrics();
-            float baseline = pill.centerY() - (cfm.ascent + cfm.descent) / 2f
-                    - (candidate.annotation.isEmpty() ? 0 : 4 * density);
-            canvas.drawText(candidate.text, pill.centerX(), baseline, textPaint);
-            if (!candidate.annotation.isEmpty()) {
-                smallPaint.setColor(COLOR_SUB);
-                smallPaint.setTextSize(9 * density);
-                canvas.drawText(candidate.annotation, pill.centerX(), pill.bottom - 3 * density, smallPaint);
-            }
+            float textSize = 20f;
+            int length = candidate.text.codePointCount(0, candidate.text.length());
+            if (length >= 6) textSize = 12f;
+            else if (length >= 5) textSize = 15f;
+            else if (length >= 4) textSize = 17f;
+            textPaint.setTextSize(sp(textSize));
+            Paint.FontMetrics fm = textPaint.getFontMetrics();
+            canvas.drawText(candidate.text, slot.centerX(), h / 2f - (fm.ascent + fm.descent) / 2f, textPaint);
         }
     }
 
@@ -304,5 +279,13 @@ public class CandidateView extends View {
                 return true;
         }
         return super.onTouchEvent(event);
+    }
+
+    private float dp(float value) {
+        return value * getResources().getDisplayMetrics().density;
+    }
+
+    private float sp(float value) {
+        return value * getResources().getDisplayMetrics().scaledDensity;
     }
 }

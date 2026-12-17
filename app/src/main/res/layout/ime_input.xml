@@ -3,38 +3,53 @@
     android:id="@+id/ime_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/ime_background"
+    android:background="@android:color/transparent"
     android:orientation="vertical">
 
-    <!-- Single Gboard-style top row: candidates while composing, toolbar icons
-         when idle or when the candidate strip's chevron expands the toolbar. -->
-    <FrameLayout
-        android:id="@+id/top_strip"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:paddingTop="8dp">
-
-        <app.msime.android.keyboard.CandidateView
-            android:id="@+id/candidate_view"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
-
-        <LinearLayout
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center_vertical"
-            android:orientation="horizontal" />
-    </FrameLayout>
-
-    <FrameLayout
-        android:id="@+id/panel_container"
-        android:layout_width="match_parent"
-        android:layout_height="320dp"
+    <!-- Gboard composing-text tab: floats above the panel, flush left, while
+         the rest of this row is transparent (shows the app behind it). -->
+    <app.msime.android.keyboard.PreeditChip
+        android:id="@+id/preedit_chip"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:visibility="gone" />
 
-    <app.msime.android.keyboard.KeyboardView
-        android:id="@+id/keyboard_view"
+    <LinearLayout
+        android:id="@+id/panel_root"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:background="@color/kb_bg"
+        android:orientation="vertical">
+
+        <!-- Single Gboard top row: candidates while composing, toolbar icons
+             when idle or when the candidate strip's chevron expands the toolbar. -->
+        <FrameLayout
+            android:id="@+id/top_strip"
+            android:layout_width="match_parent"
+            android:layout_height="52dp">
+
+            <app.msime.android.keyboard.CandidateView
+                android:id="@+id/candidate_view"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <LinearLayout
+                android:id="@+id/toolbar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/panel_container"
+            android:layout_width="match_parent"
+            android:layout_height="320dp"
+            android:visibility="gone" />
+
+        <app.msime.android.keyboard.KeyboardView
+            android:id="@+id/keyboard_view"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
 </LinearLayout>

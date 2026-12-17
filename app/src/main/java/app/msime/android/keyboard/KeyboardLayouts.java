@@ -55,7 +55,8 @@ public final class KeyboardLayouts {
         }
     }
 
-    /** Gboard-style 26-key QWERTY: digit hints on row 1, inset row 2, tonal function keys. */
+    /** Gboard 26-key QWERTY (measured from the real-device screenshots):
+     *  row1 digits 1-0, row2 @ # $ - &amp; - + ( ), row3 ` " . : ; ! ?, Gboard row 4. */
     public static List<List<Key>> qwerty() {
         List<List<Key>> rows = new ArrayList<>();
         String[] digits = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "0"};
@@ -65,24 +66,37 @@ public final class KeyboardLayouts {
             row1.add(new Key(top[i], digits[i], "letter:" + top[i], 1f, false, ""));
         }
         rows.add(row1);
+
+        String[] mid = {"a", "s", "d", "f", "g", "h", "j", "k", "l"};
+        String[] midHints = {"@", "#", "$", "-", "&", "-", "+", "(", ")"};
+        List<Key> row2 = new ArrayList<>();
+        for (int i = 0; i < mid.length; i++) {
+            row2.add(new Key(mid[i], midHints[i], "letter:" + mid[i], 1f, false, ""));
+        }
+        rows.add(row2);
+
+        String[] low = {"z", "x", "c", "v", "b", "n", "m"};
+        String[] lowHints = {"`", "\"", ".", ":", ";", "!", "?"};
+        List<Key> row3 = new ArrayList<>();
+        row3.add(Key.icon("shift", "shift", 55f / 35f, true));
+        for (int i = 0; i < low.length; i++) {
+            row3.add(new Key(low[i], lowHints[i], "letter:" + low[i], 1f, false, ""));
+        }
+        row3.add(Key.icon("delete", "delete", 55f / 35f, true));
+        rows.add(row3);
+
+        // Gboard row 4: ?123 (circle), emoji/comma, globe, space, period, enter (circle).
         rows.add(row(
-                letter("a"), letter("s"), letter("d"), letter("f"), letter("g"),
-                letter("h"), letter("j"), letter("k"), letter("l")));
-        rows.add(row(
-                Key.icon("shift", "shift", 1.564f, true),
-                letter("z"), letter("x"), letter("c"), letter("v"), letter("b"), letter("n"), letter("m"),
-                Key.icon("delete", "delete", 1.564f, true)));
-        rows.add(row(
-                new Key("?123", "", "symbols", 1.564f, true, ""),
-                new Key("，", "", "punct:,", 1.0f, true, ""),
-                Key.icon("globe", "lang", 1.0f, false),
-                new Key("中文", "", "space", 4.513f, false, ""),
-                new Key("。", "", "punct:.", 1.0f, true, ""),
-                Key.icon("enter", "enter", 1.564f, false)));
+                new Key("?123", "", "symbols", 55f / 35f, true, "circle"),
+                new Key("，", "", "punct:,", 1f, true, "emoji_comma"),
+                Key.icon("globe", "lang", 1f, false),
+                new Key("拼音", "", "space", 157f / 35f, false, ""),
+                new Key("。", "", "punct:.", 1f, true, ""),
+                Key.icon("enter", "enter", 55f / 35f, false)));
         return rows;
     }
 
-    /** Gboard-style nine-key phone pad. */
+    /** Gboard-style nine-key phone pad (same colors / icons as the 26-key). */
     public static List<List<Key>> nineKey() {
         List<List<Key>> rows = new ArrayList<>();
         rows.add(row(
@@ -98,15 +112,15 @@ public final class KeyboardLayouts {
                 new Key("8", "tuv", "nine:8", 1f, false),
                 new Key("9", "wxyz", "nine:9", 1f, false)));
         rows.add(row(
-                Key.fn("中/英", "lang", 1.1f),
+                new Key("词", "", "lang", 1.2f, true, ""),
                 new Key("0", "空格", "nine:0", 1f, false),
-                Key.icon("delete", "delete", 1.1f, true)));
+                Key.icon("delete", "delete", 1.2f, true)));
         rows.add(row(
-                Key.fn("符", "symbols", 1f),
-                Key.fn("剪", "clipboard", 1f),
-                Key.fn("😊", "emoji", 1f),
-                Key.fn("空格", "space", 2.2f),
-                Key.icon("enter", "enter", 1.2f, false)));
+                new Key("?123", "", "symbols", 1.4f, true, "circle"),
+                Key.icon("globe", "lang", 1f, false),
+                new Key("空格", "", "space", 3.2f, false, ""),
+                new Key("。", "", "punct:.", 1f, true, ""),
+                Key.icon("enter", "enter", 1.4f, false)));
         return rows;
     }
 

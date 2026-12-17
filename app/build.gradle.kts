@@ -12,6 +12,9 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "0.1.0"
+        // Service label override so a debug build can coexist with another
+        // installation of the release id on a test device.
+        manifestPlaceholders["imeLabel"] = "@string/ime_name"
 
         ndk {
             // arm64-v8a / armeabi-v7a for devices, x86_64 so the APK also runs
@@ -39,6 +42,11 @@ android {
         }
         debug {
             isMinifyEnabled = false
+            // Debug builds install as app.msime.android.dev so they never clash
+            // with an existing app.msime.android (upstream/release) install.
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            manifestPlaceholders["imeLabel"] = "水杉输入法 dev"
         }
     }
 

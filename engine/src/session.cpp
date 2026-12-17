@@ -80,7 +80,7 @@ std::string Session::preedit() const {
                 base = base.substr(0, base.size() - active_helpcode_.size());
             }
             auto segs = enumerate_segmentations(base, 1);
-            std::string shown = !segs.empty() ? join_key(segs.front()) : base;
+            std::string shown = !segs.empty() ? join_key(segs.front(), ' ') : base;
             if (helpcode_active_) shown += to_upper_ascii(active_helpcode_);
             return shown;
         }
