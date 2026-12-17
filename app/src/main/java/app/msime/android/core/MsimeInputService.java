@@ -158,6 +158,16 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
         // not know Material 3 attributes; wrap in our Material theme.
         uiContext = new android.view.ContextThemeWrapper(this, R.style.Theme_Msime);
         rootView = (LinearLayout) LayoutInflater.from(uiContext).inflate(R.layout.ime_input, null);
+        // Transparent IME window: the panel paints its own background, and the
+        // preedit tab row above it must let the app show through (otherwise the
+        // theme's windowBackground shows as a full-width dark strip).
+        try {
+            if (getWindow() != null && getWindow().getWindow() != null) {
+                getWindow().getWindow().setBackgroundDrawable(
+                        new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+            }
+        } catch (Exception ignored) {
+        }
         preeditChip = rootView.findViewById(R.id.preedit_chip);
         // Gboard docks the panel edge-to-edge; pad the bottom by the navigation
         // bar inset (gesture pill area) like Gboard does.
