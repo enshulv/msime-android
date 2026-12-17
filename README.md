@@ -1,3 +1,5 @@
+> **WIP (Work In Progress)** — 本项目仍在开发中，功能与界面持续迭代，暂不保证稳定性。
+
 # msime-android（水杉输入法）
 
 一个**纯 Android 输入法**：中文名「水杉输入法」，英文名 msime-android；Material 3 界面（AndroidX + Material Components）+ 原生 C++17 输入引擎（JNI）。
