@@ -39,6 +39,11 @@ const std::vector<KaomojiEntry> &kaomoji_table();
 void load_local_tables(const std::string &dir);
 bool local_tables_loaded();
 
+// Emoji picker categories (from emoji_catalog.tsv).
+int emoji_category_count();
+std::string emoji_category_name(int index);
+std::vector<std::string> emoji_category_items(int index, size_t limit = 200);
+
 // Query symbols / emoji / kaomoji by keyword (exact or prefix match on any
 // keyword token).
 std::vector<LocalCandidate> query_symbols(const std::string &keyword, size_t limit = 16);

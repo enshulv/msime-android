@@ -6,6 +6,15 @@
     android:background="#ECEFF3"
     android:orientation="vertical">
 
+    <LinearLayout
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#E2E8F0"
+        android:orientation="horizontal"
+        android:paddingLeft="4dp"
+        android:paddingRight="4dp" />
+
     <app.msime.android.keyboard.CandidateView
         android:id="@+id/candidate_view"
         android:layout_width="match_parent"

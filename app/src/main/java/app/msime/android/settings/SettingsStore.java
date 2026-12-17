@@ -64,4 +64,32 @@ public final class SettingsStore {
     public int clipboardLimit() { return getInt(K_CLIPBOARD_LIMIT, 30); }
 
     public boolean quickPhraseEnabled() { return getBool(K_QUICK_PHRASE_ENABLED, true); }
+
+    // ----- input statistics (local only) -----
+    public static final String K_STATS_CHARS = "stats_chars";
+    public static final String K_STATS_KEYS = "stats_keys";
+    public static final String K_STATS_MS = "stats_ms";
+
+    public void recordCommittedText(String text) {
+        if (text == null || text.isEmpty()) return;
+        int chars = text.codePointCount(0, text.length());
+        prefs.edit().putInt(K_STATS_CHARS, getInt(K_STATS_CHARS, 0) + chars).apply();
+    }
+
+    public void recordKey() {
+        prefs.edit().putInt(K_STATS_KEYS, getInt(K_STATS_KEYS, 0) + 1).apply();
+    }
+
+    public void recordTypingTime(long millis) {
+        if (millis <= 0) return;
+        prefs.edit().putLong(K_STATS_MS, prefs.getLong(K_STATS_MS, 0L) + millis).apply();
+    }
+
+    public int statChars() { return getInt(K_STATS_CHARS, 0); }
+    public int statKeys() { return getInt(K_STATS_KEYS, 0); }
+    public long statMillis() { return prefs.getLong(K_STATS_MS, 0L); }
+
+    public void clearStats() {
+        prefs.edit().remove(K_STATS_CHARS).remove(K_STATS_KEYS).remove(K_STATS_MS).apply();
+    }
 }

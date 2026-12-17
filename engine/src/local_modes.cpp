@@ -31,6 +31,8 @@ struct LocalTables {
     std::vector<EmojiKey> emoji_keys;
     std::vector<KaomojiKey> kaomoji_keys;
     std::vector<std::string> emoji_catalog;
+    std::vector<std::string> emoji_category_names;
+    std::vector<std::vector<std::string>> emoji_category_items;
     std::vector<SymbolGroup> symbol_groups;
 };
 
@@ -104,8 +106,19 @@ void load_local_tables(const std::string &dir) {
     }
     rows.clear();
     if (read_tsv("emoji_catalog.tsv", rows)) {
+        std::unordered_map<std::string, size_t> category_index;
         for (const auto &parts : rows) {
-            if (!parts.empty() && !parts[0].empty()) t.emoji_catalog.push_back(parts[0]);
+            if (parts.empty() || parts[0].empty()) continue;
+            t.emoji_catalog.push_back(parts[0]);
+            if (parts.size() >= 2 && !parts[1].empty()) {
+                auto found = category_index.find(parts[1]);
+                if (found == category_index.end()) {
+                    category_index[parts[1]] = t.emoji_category_names.size();
+                    t.emoji_category_names.push_back(parts[1]);
+                    t.emoji_category_items.emplace_back();
+                }
+                t.emoji_category_items[category_index[parts[1]]].push_back(parts[0]);
+            }
         }
     }
     rows.clear();
@@ -146,6 +159,36 @@ void load_local_tables(const std::string &dir) {
 }
 
 bool local_tables_loaded() { return tables().loaded; }
+
+int emoji_category_count() {
+    const auto &t = tables();
+    return static_cast<int>(t.emoji_category_names.size());
+}
+
+std::string emoji_category_name(int index) {
+    const auto &t = tables();
+    if (index < 0 || index >= static_cast<int>(t.emoji_category_names.size())) return {};
+    const std::string &name = t.emoji_category_names[index];
+    if (name == "Smileys and emotion") return "表情";
+    if (name == "People and body") return "人物";
+    if (name == "Animals and nature") return "动物";
+    if (name == "Food and drink") return "食物";
+    if (name == "Activities") return "活动";
+    if (name == "Travel and places") return "旅行";
+    if (name == "Objects") return "物品";
+    if (name == "Symbols") return "符号";
+    if (name == "Flags") return "旗帜";
+    return name;
+}
+
+std::vector<std::string> emoji_category_items(int index, size_t limit) {
+    std::vector<std::string> out;
+    const auto &t = tables();
+    if (index < 0 || index >= static_cast<int>(t.emoji_category_items.size())) return out;
+    const auto &items = t.emoji_category_items[index];
+    for (size_t i = 0; i < items.size() && i < limit; ++i) out.push_back(items[i]);
+    return out;
+}
 
 const std::vector<SymbolGroup> &symbol_groups() {
     const auto &t = tables();

@@ -182,12 +182,31 @@ public class SettingsActivity extends Activity {
             Intent intent = new Intent(this, app.msime.android.home.HomeActivity.class);
             startActivity(intent);
         });
+        section("输入统计（仅本机）");
+        TextView statsView = new TextView(this);
+        statsView.setTextSize(14);
+        statsView.setTextColor(Color.rgb(55, 65, 81));
+        statsView.setPadding(dp(4), dp(6), dp(4), dp(6));
+        statsView.setText(statsSummary());
+        content.addView(statsView);
+        button("清空统计", v -> {
+            settings.clearStats();
+            statsView.setText(statsSummary());
+        });
+
         section("关于");
         TextView about = new TextView(this);
         about.setText("墨石输入法 Android (C++ 引擎版)\n全拼 / 双拼 / 九宫格 / 14键 / 18键 / 简拼 / 整句 / 模糊音 / 用户词库 / 剪贴板 / 符号 / Emoji");
         about.setTextColor(Color.rgb(107, 114, 128));
         about.setTextSize(13);
         content.addView(about);
+    }
+
+    private String statsSummary() {
+        long ms = settings.statMillis();
+        long minutes = ms / 60000;
+        return "输入字符：" + settings.statChars() + "\n按键次数：" + settings.statKeys()
+                + "\n输入时长：" + minutes + " 分钟";
     }
 
     private void rebuildShuangpinVisibility() {

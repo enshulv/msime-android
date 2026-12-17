@@ -390,6 +390,23 @@ const char *msime_local_result_annotation(MsimeSession *session, int index) {
     return session->local_results[index].annotation.c_str();
 }
 
+int msime_emoji_category_count(void) { return emoji_category_count(); }
+
+const char *msime_emoji_category_name(int index) {
+    static std::string buffer;
+    buffer = emoji_category_name(index);
+    return buffer.c_str();
+}
+
+int msime_query_emoji_category(MsimeSession *session, int category, int limit) {
+    if (!session) return 0;
+    session->local_results.clear();
+    for (const auto &emoji : emoji_category_items(category, static_cast<size_t>(limit))) {
+        session->local_results.push_back(LocalCandidate{emoji, ""});
+    }
+    return static_cast<int>(session->local_results.size());
+}
+
 int msime_symbol_group_count(void) { return static_cast<int>(symbol_groups().size()); }
 
 const char *msime_symbol_group_name(int group) {

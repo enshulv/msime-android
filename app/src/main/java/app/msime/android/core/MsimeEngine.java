@@ -125,6 +125,11 @@ public final class MsimeEngine implements AutoCloseable {
     public String[] queryEmoji(String keyword, int limit) { return nativeQueryEmoji(nativeHandle, keyword, limit); }
     public String[] queryKaomoji(String keyword, int limit) { return nativeQueryKaomoji(nativeHandle, keyword, limit); }
     public String[] querySymbols(String keyword, int limit) { return nativeQuerySymbols(nativeHandle, keyword, limit); }
+    public int emojiCategoryCount() { return nativeEmojiCategoryCount(); }
+    public String emojiCategoryName(int index) { return nativeEmojiCategoryName(index); }
+    public String[] queryEmojiCategory(int category, int limit) {
+        return nativeQueryEmojiCategory(nativeHandle, category, limit);
+    }
     public int symbolGroupCount() { return nativeSymbolGroupCount(); }
     public String symbolGroupName(int group) { return nativeSymbolGroupName(group); }
     public String[] symbolGroupItems(int group) { return nativeSymbolGroupItems(group); }
@@ -175,6 +180,9 @@ public final class MsimeEngine implements AutoCloseable {
     private static native String[] nativeQueryEmoji(long handle, String keyword, int limit);
     private static native String[] nativeQueryKaomoji(long handle, String keyword, int limit);
     private static native String[] nativeQuerySymbols(long handle, String keyword, int limit);
+    private static native int nativeEmojiCategoryCount();
+    private static native String nativeEmojiCategoryName(int index);
+    private static native String[] nativeQueryEmojiCategory(long handle, int category, int limit);
     private static native int nativeSymbolGroupCount();
     private static native String nativeSymbolGroupName(int group);
     private static native String[] nativeSymbolGroupItems(int group);

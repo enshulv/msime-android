@@ -16,6 +16,7 @@ import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.File;
@@ -47,6 +48,12 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
     private KeyboardView keyboardView;
     private PanelView panelView;
     private android.widget.FrameLayout panelContainer;
+    private LinearLayout toolbar;
+    private String lastChinesePunctuation;
+    private String lastEnglishPunctuation;
+    private boolean lastWasPunctuation = false;
+    private int emojiCategory = 0;
+    private long inputViewShownAt = 0L;
 
     private int inputMode = MsimeEngine.MODE_CHINESE;
     private int keyboardType = SettingsStore.KEYBOARD_26;
@@ -133,6 +140,8 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
     @Override
     public View onCreateInputView() {
         rootView = (LinearLayout) LayoutInflater.from(this).inflate(R.layout.ime_input, null);
+        toolbar = rootView.findViewById(R.id.toolbar);
+        buildToolbar();
         candidateView = rootView.findViewById(R.id.candidate_view);
         keyboardView = rootView.findViewById(R.id.keyboard_view);
         panelContainer = rootView.findViewById(R.id.panel_container);
@@ -152,6 +161,7 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
     @Override
     public void onStartInputView(EditorInfo info, boolean restarting) {
         super.onStartInputView(info, restarting);
+        inputViewShownAt = System.currentTimeMillis();
         applySettings();
         if (engine != null) engine.clear();
         hidePanel();
@@ -162,6 +172,10 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
     @Override
     public void onFinishInputView(boolean finishingInput) {
         if (engine != null) engine.saveUserDictionary();
+        if (inputViewShownAt > 0) {
+            settings.recordTypingTime(System.currentTimeMillis() - inputViewShownAt);
+            inputViewShownAt = 0;
+        }
         super.onFinishInputView(finishingInput);
     }
 
@@ -258,6 +272,63 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
         if (engine != null) engine.setMode(inputMode);
     }
 
+    private void buildToolbar() {
+        if (toolbar == null) return;
+        toolbar.removeAllViews();
+        String[] labels = {"中/英", "简/繁", "标点", "全/半", "设置"};
+        String[] actions = {"lang", "trad", "punct", "width", "settings"};
+        for (int i = 0; i < labels.length; i++) {
+            final String action = actions[i];
+            TextView button = new TextView(this);
+            button.setText(labels[i]);
+            button.setTextSize(12);
+            button.setTextColor(0xFF1F2937);
+            button.setPadding(dp(10), dp(6), dp(10), dp(6));
+            button.setOnClickListener(v -> onToolbarAction(action));
+            toolbar.addView(button, new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        }
+    }
+
+    private void onToolbarAction(String action) {
+        switch (action) {
+            case "lang":
+                toggleLanguage();
+                break;
+            case "trad": {
+                boolean current = settings.getBool("opt_traditional", false);
+                settings.setBool("opt_traditional", !current);
+                engine.setOption(MsimeEngine.OPT_TRADITIONAL, !current);
+                Toast.makeText(this, !current ? "繁体输出" : "简体输出", Toast.LENGTH_SHORT).show();
+                updateView();
+                break;
+            }
+            case "punct": {
+                boolean current = settings.getBool("opt_chinese_punctuation", true);
+                settings.setBool("opt_chinese_punctuation", !current);
+                engine.setOption(MsimeEngine.OPT_CHINESE_PUNCTUATION, !current);
+                Toast.makeText(this, !current ? "中文标点" : "英文标点", Toast.LENGTH_SHORT).show();
+                break;
+            }
+            case "width": {
+                boolean current = settings.getBool("opt_full_width", false);
+                settings.setBool("opt_full_width", !current);
+                engine.setOption(MsimeEngine.OPT_FULL_WIDTH, !current);
+                Toast.makeText(this, !current ? "全角" : "半角", Toast.LENGTH_SHORT).show();
+                break;
+            }
+            case "settings":
+                openSettings();
+                break;
+            default:
+                break;
+        }
+    }
+
+    private int dp(int value) {
+        return (int) (value * getResources().getDisplayMetrics().density);
+    }
+
     private void applyKeyboardLayout() {
         if (keyboardView == null) return;
         symbolPanelOpen = false;
@@ -286,6 +357,7 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
             return;
         }
         if (code.startsWith("letter:")) {
+            settings.recordKey();
             char ch = code.charAt(7);
             if (shiftOnce) {
                 ch = Character.toUpperCase(ch);
@@ -407,6 +479,13 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
             ic.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_LEFT));
         } else {
             ic.commitText(text, 1);
+            lastChinesePunctuation = null;
+            lastEnglishPunctuation = null;
+            if (text.length() == 1 && ",.?!;:".indexOf(ascii) >= 0) {
+                lastChinesePunctuation = text;
+                lastEnglishPunctuation = String.valueOf(ascii == '.' ? '.' : ascii);
+            }
+            lastWasPunctuation = lastChinesePunctuation != null;
         }
     }
 
@@ -415,12 +494,26 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
             String text = engine.space();
             if (text != null && !text.isEmpty()) {
                 InputConnection ic = getCurrentInputConnection();
-                if (ic != null) ic.commitText(text, 1);
+                if (ic != null) {
+                    ic.commitText(text, 1);
+                    settings.recordCommittedText(text);
+                }
             }
             updateView();
-        } else {
-            commitText(engine.space());
+            return;
         }
+        // Smart punctuation: space after a Chinese punctuation converts it to
+        // the English form (e.g. "，" -> ", ") and consumes the space.
+        if (lastWasPunctuation && lastChinesePunctuation != null && lastEnglishPunctuation != null) {
+            InputConnection ic = getCurrentInputConnection();
+            if (ic != null) {
+                ic.deleteSurroundingText(1, 0);
+                ic.commitText(lastEnglishPunctuation + " ", 1);
+            }
+            lastWasPunctuation = false;
+            return;
+        }
+        commitText(engine.space());
     }
 
     private void handleDelete(int action) {
@@ -488,6 +581,7 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
         InputConnection ic = getCurrentInputConnection();
         if (ic != null && text != null && !text.isEmpty()) {
             ic.commitText(text, 1);
+            settings.recordCommittedText(text);
         }
         updateView();
     }
@@ -560,19 +654,25 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
     }
 
     private void openEmojiPanel() {
-        List<String> items = new ArrayList<>();
-        List<String> notes = new ArrayList<>();
-        String[] emojis = engine.queryEmoji("", 200);
-        if (emojis.length == 0) {
-            // Engine keyword query needs a keyword; fall back to symbol groups.
+        int categories = engine.emojiCategoryCount();
+        if (categories <= 0) {
             openSymbolPanel();
             return;
         }
-        for (String entry : emojis) {
+        List<String> tabs = new ArrayList<>();
+        for (int i = 0; i < categories; i++) tabs.add(engine.emojiCategoryName(i));
+        emojiCategory = Math.min(emojiCategory, categories - 1);
+        showPanel("表情", emojiCategoryItems(emojiCategory), null);
+        panelView.setTabs(tabs, emojiCategory);
+    }
+
+    private List<String> emojiCategoryItems(int category) {
+        List<String> items = new ArrayList<>();
+        for (String entry : engine.queryEmojiCategory(category, 300)) {
             String[] parts = entry.split("\u001f", -1);
             items.add(parts[0]);
         }
-        showPanel("表情", items, notes);
+        return items;
     }
 
     private void openClipboardPanel() {
@@ -610,6 +710,17 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
     public void onClose() {
         hidePanel();
         updateView();
+    }
+
+    @Override
+    public void onTabSelected(int index) {
+        if ("表情".equals(panelKind)) {
+            emojiCategory = index;
+            List<String> tabs = new ArrayList<>();
+            for (int i = 0; i < engine.emojiCategoryCount(); i++) tabs.add(engine.emojiCategoryName(i));
+            panelView.setContent("表情", emojiCategoryItems(index), null);
+            panelView.setTabs(tabs, index);
+        }
     }
 
     // ------------------------------------------------------------------
@@ -650,6 +761,7 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
         if (text == null || text.isEmpty()) return;
         InputConnection ic = getCurrentInputConnection();
         if (ic != null) ic.commitText(text, 1);
+        settings.recordCommittedText(text);
     }
 
     private void updateView() {

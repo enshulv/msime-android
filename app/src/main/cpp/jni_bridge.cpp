@@ -297,6 +297,22 @@ JNIEXPORT jobjectArray JNICALL Java_app_msime_android_core_MsimeEngine_nativeQue
     return local_results_to_array(env, session);
 }
 
+JNIEXPORT jint JNICALL Java_app_msime_android_core_MsimeEngine_nativeEmojiCategoryCount(JNIEnv *, jobject) {
+    return msime_emoji_category_count();
+}
+
+JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativeEmojiCategoryName(JNIEnv *env, jobject,
+                                                                                          jint index) {
+    return utf8_to_jstring(env, msime_emoji_category_name(index));
+}
+
+JNIEXPORT jobjectArray JNICALL Java_app_msime_android_core_MsimeEngine_nativeQueryEmojiCategory(
+        JNIEnv *env, jobject, jlong handle, jint category, jint limit) {
+    MsimeSession *session = session_of(handle);
+    msime_query_emoji_category(session, category, limit);
+    return local_results_to_array(env, session);
+}
+
 JNIEXPORT jint JNICALL Java_app_msime_android_core_MsimeEngine_nativeSymbolGroupCount(JNIEnv *, jobject) {
     return msime_symbol_group_count();
 }
