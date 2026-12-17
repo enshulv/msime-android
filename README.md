@@ -98,11 +98,16 @@ msime-android/
 **界面（Material 3 · Gboard 风格）**
 - 应用主题 `Theme.Material3.DayNight.NoActionBar`，以水杉绿（#2E6B4F）为种子的 M3 色板，支持深色模式
 - 首页、设置、词库页使用 MaterialCardView / MaterialButton / MaterialButtonToggleGroup / Chip / MaterialSwitch / MaterialAlertDialog
-- **键盘 1:1 参考 Gboard（Material You）**：浅灰键盘底、白色圆角字母键（8dp）、首行右上角数字提示（1–0）、
-  第二行居中内缩、灰色 tonal 功能键（Shift / 退格 / ?123 / 逗号 / 句号）、白色地球键与空格键（显示当前语言）、
-  蓝色主色回车箭头键；深色模式对应 Gboard 深色调色板（浅蓝回车）
-- **工具栏**：水杉图标 / 设置 / 剪贴板 / 简繁（translate）/ 分隔线 / ⋯ 更多（标点、全半角、繁体、符号、短语、词库、设置）/ 表情
-- **候选条**：Gboard 中文样式——首选白底圆角胶囊加粗，其余为纯文字，下方拼音注音，左右翻页箭头
+- **键盘 1:1 参考 Gboard（Material You）**：按参考截图实测比例复刻 —— 411dp 面板下键宽 34dp、键高 51dp（2:3）、
+  横缝 5.45dp、竖缝 9.8dp、左右边距 10.9dp、圆角 6dp；首行右上角数字提示（1–0）、第二行居中内缩、
+  灰色 tonal 功能键（Shift / 退格 / ?123 / 逗号 / 句号，宽度 1.564 键）、地球键与空格键（4.513 键宽，显示当前语言）、
+  蓝色主色回车键（1.564 键宽）；深色模式对应 Gboard 深色调色板（浅蓝回车）
+- **顶部单行**（与 Gboard 一致）：组字时显示候选条（首选白底胶囊加粗 + 其余纯文字 + 拼音注音 + `⌄` 展开），
+  空闲或点 `⌄` 时同一行切换为图标工具栏：水杉图标 / 设置 / 剪贴板 / 简繁 / 分隔线 / ⋯ 更多 / 表情
+- **图标与字体统一**：全部图标取自 Google Material Icons（arrow_upward、backspace、arrow_forward、language、
+  expand_more、chevron_left、settings、content_paste、translate、more_horiz、mood）；绘制文字统一 Roboto
+  （sans-serif-medium 用于按键/首选候选/标题，sans-serif 用于提示与注音）
+- **键盘面板圆角**：窗口背景透明 + 根视图圆角 16dp（上圆下方），与 Gboard 悬浮键盘一致
 - 输入法在系统「屏幕键盘」中归类为 **中文（简体）**（单一 zh_CN 子类型）
 - 应用图标：水杉树矢量自适应图标
 

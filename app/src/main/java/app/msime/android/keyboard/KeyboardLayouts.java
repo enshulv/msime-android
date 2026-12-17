@@ -69,16 +69,16 @@ public final class KeyboardLayouts {
                 letter("a"), letter("s"), letter("d"), letter("f"), letter("g"),
                 letter("h"), letter("j"), letter("k"), letter("l")));
         rows.add(row(
-                Key.icon("shift", "shift", 1.5f, true),
+                Key.icon("shift", "shift", 1.564f, true),
                 letter("z"), letter("x"), letter("c"), letter("v"), letter("b"), letter("n"), letter("m"),
-                Key.icon("delete", "delete", 1.5f, true)));
+                Key.icon("delete", "delete", 1.564f, true)));
         rows.add(row(
-                new Key("?123", "", "symbols", 1.5f, true, ""),
+                new Key("?123", "", "symbols", 1.564f, true, ""),
                 new Key("，", "", "punct:,", 1.0f, true, ""),
                 Key.icon("globe", "lang", 1.0f, false),
-                new Key("中文", "", "space", 4.4f, false, ""),
+                new Key("中文", "", "space", 4.513f, false, ""),
                 new Key("。", "", "punct:.", 1.0f, true, ""),
-                Key.icon("enter", "enter", 1.5f, false)));
+                Key.icon("enter", "enter", 1.564f, false)));
         return rows;
     }
 

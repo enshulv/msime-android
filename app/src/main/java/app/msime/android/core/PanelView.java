@@ -2,6 +2,7 @@ package app.msime.android.core;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -67,7 +68,7 @@ public class PanelView extends LinearLayout {
         titleView = new TextView(context);
         titleView.setTextColor(colorText);
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-        titleView.setTypeface(null, android.graphics.Typeface.BOLD);
+        titleView.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         titleView.setPadding(dp(10), dp(4), dp(8), dp(4));
         LayoutParams titleParams = new LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         header.addView(titleView, titleParams);
@@ -118,6 +119,7 @@ public class PanelView extends LinearLayout {
             final int index = i;
             TextView tab = new TextView(getContext());
             tab.setText(names.get(i));
+            tab.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             tab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
             tab.setGravity(Gravity.CENTER);
             tab.setPadding(dp(14), dp(7), dp(14), dp(7));
@@ -166,6 +168,7 @@ public class PanelView extends LinearLayout {
             TextView view = convertView instanceof TextView ? (TextView) convertView : new TextView(getContext());
             view.setText(items.get(position));
             view.setTextColor(colorText);
+            view.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
             view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
             view.setGravity(Gravity.CENTER);
             view.setPadding(dp(4), dp(10), dp(4), dp(10));

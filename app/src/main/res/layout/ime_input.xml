@@ -3,22 +3,29 @@
     android:id="@+id/ime_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/kb_bg"
+    android:background="@drawable/ime_background"
     android:orientation="vertical">
 
-    <LinearLayout
-        android:id="@+id/toolbar"
+    <!-- Single Gboard-style top row: candidates while composing, toolbar icons
+         when idle or when the candidate strip's chevron expands the toolbar. -->
+    <FrameLayout
+        android:id="@+id/top_strip"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingLeft="6dp"
-        android:paddingRight="6dp" />
+        android:layout_height="56dp"
+        android:paddingTop="8dp">
 
-    <app.msime.android.keyboard.CandidateView
-        android:id="@+id/candidate_view"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        <app.msime.android.keyboard.CandidateView
+            android:id="@+id/candidate_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <LinearLayout
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal" />
+    </FrameLayout>
 
     <FrameLayout
         android:id="@+id/panel_container"

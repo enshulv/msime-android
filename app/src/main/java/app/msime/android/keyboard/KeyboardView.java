@@ -3,8 +3,9 @@ package app.msime.android.keyboard;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.Path;
 import android.graphics.RectF;
+import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.AttributeSet;
@@ -54,6 +55,10 @@ public class KeyboardView extends View {
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint subPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private Drawable iconShift;
+    private Drawable iconDelete;
+    private Drawable iconEnter;
+    private Drawable iconGlobe;
 
     private int layout = LAYOUT_QWERTY;
     private List<List<KeyboardLayouts.Key>> rows = new ArrayList<>();
@@ -112,13 +117,23 @@ public class KeyboardView extends View {
         COLOR_SUB = ContextCompat.getColor(context, R.color.kb_sub);
         COLOR_FN_TEXT = ContextCompat.getColor(context, R.color.kb_fn_text);
         COLOR_ICON = ContextCompat.getColor(context, R.color.kb_icon);
-        setBackgroundColor(COLOR_BG);
+        // Transparent: the IME root draws the rounded keyboard panel background.
+        setBackgroundColor(android.graphics.Color.TRANSPARENT);
         setHapticFeedbackEnabled(true);
         textPaint.setTextAlign(Paint.Align.CENTER);
+        // One typography family for every drawn label: Roboto / sans-serif-medium
+        // for key faces, regular for hints and secondary annotations.
+        textPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        subPaint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
         subPaint.setTextAlign(Paint.Align.CENTER);
         subPaint.setColor(COLOR_SUB);
         paint.setColor(COLOR_KEY);
         iconPaint.setStyle(Paint.Style.FILL);
+        // Official Material Icons (24dp) drawn in the keyboard canvas.
+        iconShift = ContextCompat.getDrawable(context, R.drawable.ic_material_arrow_upward);
+        iconDelete = ContextCompat.getDrawable(context, R.drawable.ic_material_backspace);
+        iconEnter = ContextCompat.getDrawable(context, R.drawable.ic_material_arrow_forward);
+        iconGlobe = ContextCompat.getDrawable(context, R.drawable.ic_material_language);
     }
 
     public void setListener(Listener listener) { this.listener = listener; }
@@ -205,7 +220,9 @@ public class KeyboardView extends View {
         int width = MeasureSpec.getSize(widthMeasureSpec);
         int height;
         if (layout == LAYOUT_QWERTY) {
-            height = (int) (width * 0.80f);
+            // Gboard metric: 4 rows of 51dp keys + 3 x 9.8dp gaps + 9dp top
+            // padding + 5dp bottom padding = 251.4dp on a 411dp-wide panel.
+            height = Math.round(width * 0.6115f);
         } else if (layout == LAYOUT_ZHUYIN) {
             height = (int) (width * 0.95f);
         } else if (layout == LAYOUT_NINE_KEY) {
@@ -230,42 +247,47 @@ public class KeyboardView extends View {
             layoutSymbolRects(w, h);
             return;
         }
-        float pad = dp(3);
-        int rowCount = rows.size();
-        float rowHeight = (h - pad * (rowCount + 1)) / Math.max(1, rowCount);
-        float usable = w - pad * 2 - pad * 9;
-        float unit = usable / 10f;
-        for (int r = 0; r < rows.size(); r++) {
-            List<KeyboardLayouts.Key> row = rows.get(r);
-            float y = pad + r * (rowHeight + pad);
-            if (layout == LAYOUT_QWERTY && r == 1) {
-                // Gboard row 2 is inset: 9 keys of the same width as row 1, centred.
-                float rowWidth = row.size() * unit + (row.size() - 1) * pad;
-                float x = (w - rowWidth) / 2f;
-                for (int c = 0; c < row.size(); c++) {
-                    keyRects.get(r).get(c).set(x, y, x + unit, y + rowHeight);
-                    x += unit + pad;
-                }
-                continue;
-            }
-            if (layout == LAYOUT_QWERTY) {
-                // Rows 1/3/4 use unit-based widths (Gboard proportions).
+        if (layout == LAYOUT_QWERTY) {
+            // Exact Gboard geometry measured from the reference screenshot:
+            // panel 411dp wide; key unit 34dp; horizontal gap 5.45dp;
+            // side margin 10.9dp; key height 51dp; vertical gap 9.8dp;
+            // top padding 9dp; bottom padding 5dp.
+            float side = dp(10.9f);
+            float hGap = dp(5.45f);
+            float vGap = dp(9.8f);
+            float topPad = dp(9f);
+            float bottomPad = dp(5f);
+            float unit = (w - side * 2 - hGap * 9) / 10f;
+            float rowHeight = (h - topPad - bottomPad - vGap * 3) / 4f;
+            for (int r = 0; r < rows.size(); r++) {
+                List<KeyboardLayouts.Key> row = rows.get(r);
+                float y = topPad + r * (rowHeight + vGap);
                 float totalWeight = 0;
                 for (KeyboardLayouts.Key key : row) totalWeight += key.weight;
-                float rowWidth = totalWeight * unit + (row.size() - 1) * pad;
+                float rowWidth = unit * totalWeight + hGap * (row.size() - 1);
                 float x = (w - rowWidth) / 2f;
                 for (int c = 0; c < row.size(); c++) {
                     float kw = unit * row.get(c).weight;
                     keyRects.get(r).get(c).set(x, y, x + kw, y + rowHeight);
-                    x += kw + pad;
+                    x += kw + hGap;
                 }
-                continue;
             }
+            return;
+        }
+        // Nine-key / zhuyin: same tonal key styling with Gboard-like gaps.
+        float pad = dp(5.45f);
+        float topPad = dp(9f);
+        float bottomPad = dp(5f);
+        int rowCount = rows.size();
+        float rowHeight = (h - topPad - bottomPad - pad * (rowCount - 1)) / Math.max(1, rowCount);
+        for (int r = 0; r < rows.size(); r++) {
+            List<KeyboardLayouts.Key> row = rows.get(r);
             float totalWeight = 0;
             for (KeyboardLayouts.Key key : row) totalWeight += key.weight;
             float rowWidth = w - pad * 2;
             float inner = rowWidth - pad * (row.size() - 1);
             float x = pad;
+            float y = topPad + r * (rowHeight + pad);
             for (int c = 0; c < row.size(); c++) {
                 float kw = inner * row.get(c).weight / totalWeight;
                 keyRects.get(r).get(c).set(x, y, x + kw, y + rowHeight);
@@ -304,7 +326,7 @@ public class KeyboardView extends View {
             return;
         }
         float density = getResources().getDisplayMetrics().density;
-        float radius = 8 * density;
+        float radius = 6 * density;
         for (int r = 0; r < rows.size(); r++) {
             for (int c = 0; c < rows.get(r).size(); c++) {
                 KeyboardLayouts.Key key = rows.get(r).get(c);
@@ -339,11 +361,11 @@ public class KeyboardView extends View {
                     if (key.code.startsWith("letter:")) {
                         // Gboard digit hint in the top-right corner.
                         subPaint.setColor(COLOR_SUB);
-                        subPaint.setTextSize(10 * density);
-                        canvas.drawText(key.subLabel, rect.right - 11 * density, rect.top + 16 * density, subPaint);
-                        textPaint.setTextSize(21 * density);
+                        subPaint.setTextSize(10.5f * density);
+                        canvas.drawText(key.subLabel, rect.right - 8.5f * density, rect.top + 15 * density, subPaint);
+                        textPaint.setTextSize(22 * density);
                         Paint.FontMetrics fm = textPaint.getFontMetrics();
-                        canvas.drawText(label, cx, cy - (fm.ascent + fm.descent) / 2f + 2 * density, textPaint);
+                        canvas.drawText(label, cx, cy - (fm.ascent + fm.descent) / 2f + 3 * density, textPaint);
                     } else {
                         // Nine-key: big digit / label with letters below.
                         textPaint.setTextSize(24 * density);
@@ -353,89 +375,49 @@ public class KeyboardView extends View {
                         canvas.drawText(key.subLabel, cx, cy + 16 * density, subPaint);
                     }
                 } else {
-                    float textSize = key.function ? 15 * density : 21 * density;
+                    float textSize = key.function ? 15 * density : 22 * density;
                     if (label.length() > 2) textSize = 13 * density;
                     if ("space".equals(key.code)) textSize = 16 * density;
                     textPaint.setTextSize(textSize);
-                    textPaint.setFakeBoldText(shiftActive && key.code.startsWith("letter:"));
                     Paint.FontMetrics fm = textPaint.getFontMetrics();
                     canvas.drawText(label, cx, cy - (fm.ascent + fm.descent) / 2f, textPaint);
-                    textPaint.setFakeBoldText(false);
                 }
             }
         }
     }
 
-    /** Draws Gboard-like keyboard icons with simple vector primitives. */
+    /** Draws official Material Icons centered in the key. */
     private void drawIcon(Canvas canvas, String icon, RectF rect, int color, float density) {
+        Drawable drawable;
+        float sizeDp;
+        switch (icon) {
+            case "shift":
+                drawable = iconShift;
+                sizeDp = 24f;
+                break;
+            case "delete":
+                drawable = iconDelete;
+                sizeDp = 24f;
+                break;
+            case "enter":
+                drawable = iconEnter;
+                sizeDp = 24f;
+                break;
+            case "globe":
+                drawable = iconGlobe;
+                sizeDp = 24f;
+                break;
+            default:
+                return;
+        }
+        if (drawable == null) return;
+        float half = sizeDp * density / 2f;
         float cx = rect.centerX();
         float cy = rect.centerY();
-        iconPaint.setColor(color);
-        iconPaint.setStyle(Paint.Style.FILL);
-        float s = density;
-        switch (icon) {
-            case "shift": {
-                Path path = new Path();
-                path.moveTo(cx, cy - 11 * s);
-                path.lineTo(cx + 9 * s, cy - 1 * s);
-                path.lineTo(cx + 4 * s, cy - 1 * s);
-                path.lineTo(cx + 4 * s, cy + 6 * s);
-                path.lineTo(cx - 4 * s, cy + 6 * s);
-                path.lineTo(cx - 4 * s, cy - 1 * s);
-                path.lineTo(cx - 9 * s, cy - 1 * s);
-                path.close();
-                canvas.drawPath(path, iconPaint);
-                canvas.drawRoundRect(new RectF(cx - 8 * s, cy + 9 * s, cx + 8 * s, cy + 11.5f * s),
-                        1 * s, 1 * s, iconPaint);
-                break;
-            }
-            case "delete": {
-                Path path = new Path();
-                path.moveTo(cx - 12 * s, cy);
-                path.lineTo(cx - 5 * s, cy - 8 * s);
-                path.lineTo(cx + 10 * s, cy - 8 * s);
-                path.quadTo(cx + 12 * s, cy - 8 * s, cx + 12 * s, cy - 6 * s);
-                path.lineTo(cx + 12 * s, cy + 6 * s);
-                path.quadTo(cx + 12 * s, cy + 8 * s, cx + 10 * s, cy + 8 * s);
-                path.lineTo(cx - 5 * s, cy + 8 * s);
-                path.close();
-                canvas.drawPath(path, iconPaint);
-                // White X cut-out drawn in the key background colour.
-                iconPaint.setColor(COLOR_FN);
-                iconPaint.setStyle(Paint.Style.STROKE);
-                iconPaint.setStrokeWidth(2.2f * s);
-                iconPaint.setStrokeCap(Paint.Cap.ROUND);
-                canvas.drawLine(cx + 0.5f * s, cy - 3.5f * s, cx + 7 * s, cy + 3.5f * s, iconPaint);
-                canvas.drawLine(cx + 7 * s, cy - 3.5f * s, cx + 0.5f * s, cy + 3.5f * s, iconPaint);
-                iconPaint.setStyle(Paint.Style.FILL);
-                break;
-            }
-            case "enter": {
-                Path path = new Path();
-                path.moveTo(cx - 9 * s, cy - 2 * s);
-                path.lineTo(cx + 3 * s, cy - 2 * s);
-                path.lineTo(cx + 3 * s, cy - 8 * s);
-                path.lineTo(cx + 12 * s, cy);
-                path.lineTo(cx + 3 * s, cy + 8 * s);
-                path.lineTo(cx + 3 * s, cy + 2 * s);
-                path.lineTo(cx - 9 * s, cy + 2 * s);
-                path.close();
-                canvas.drawPath(path, iconPaint);
-                break;
-            }
-            case "globe": {
-                iconPaint.setStyle(Paint.Style.STROKE);
-                iconPaint.setStrokeWidth(1.7f * s);
-                canvas.drawCircle(cx, cy, 10 * s, iconPaint);
-                canvas.drawLine(cx - 10 * s, cy, cx + 10 * s, cy, iconPaint);
-                RectF oval = new RectF(cx - 5 * s, cy - 10 * s, cx + 5 * s, cy + 10 * s);
-                canvas.drawOval(oval, iconPaint);
-                iconPaint.setStyle(Paint.Style.FILL);
-                break;
-            }
-            default:
-                break;
-        }
+        drawable.setTint(color);
+        drawable.setBounds(Math.round(cx - half), Math.round(cy - half),
+                Math.round(cx + half), Math.round(cy + half));
+        drawable.draw(canvas);
     }
 
     private void drawSymbols(Canvas canvas) {

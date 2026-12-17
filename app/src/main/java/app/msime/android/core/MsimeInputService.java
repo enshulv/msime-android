@@ -55,6 +55,7 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
     private int emojiCategory = 0;
     private long inputViewShownAt = 0L;
     private android.content.Context uiContext;
+    private boolean toolbarMode = false;
 
     private int inputMode = MsimeEngine.MODE_CHINESE;
     private int keyboardType = SettingsStore.KEYBOARD_26;
@@ -156,6 +157,15 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
         // not know Material 3 attributes; wrap in our Material theme.
         uiContext = new android.view.ContextThemeWrapper(this, R.style.Theme_Msime);
         rootView = (LinearLayout) LayoutInflater.from(uiContext).inflate(R.layout.ime_input, null);
+        // Gboard-style rounded top corners: transparent window + rounded root.
+        try {
+            if (getWindow() != null && getWindow().getWindow() != null) {
+                getWindow().getWindow().setBackgroundDrawable(
+                        new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+            }
+        } catch (Exception ignored) {
+        }
+        rootView.setBackgroundResource(R.drawable.ime_background);
         toolbar = rootView.findViewById(R.id.toolbar);
         buildToolbar();
         candidateView = rootView.findViewById(R.id.candidate_view);
@@ -178,6 +188,7 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
     public void onStartInputView(EditorInfo info, boolean restarting) {
         super.onStartInputView(info, restarting);
         inputViewShownAt = System.currentTimeMillis();
+        toolbarMode = false;
         if (engineReady) applySettings();
         if (engine != null) engine.clear();
         hidePanel();
@@ -432,6 +443,7 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
         }
         if (code.startsWith("letter:")) {
             settings.recordKey();
+            toolbarMode = false;
             char ch = code.charAt(7);
             if (shiftOnce) {
                 ch = Character.toUpperCase(ch);
@@ -458,6 +470,7 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
                 commitText(engine.punctuation(','));
                 return;
             }
+            toolbarMode = false;
             engine.inputDigit(digit);
             updateView();
             return;
@@ -467,6 +480,7 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
             return;
         }
         if (code.startsWith("zhuyin:")) {
+            toolbarMode = false;
             engine.inputLetter(code.charAt(7));
             updateView();
             return;
@@ -687,8 +701,9 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
 
     @Override
     public void onExpand() {
-        // Tapping the empty candidate area toggles the symbol panel.
-        openSymbolPanel();
+        // Gboard-style chevron: swap the single top row to the toolbar icons.
+        toolbarMode = true;
+        updateView();
     }
 
     // ------------------------------------------------------------------
@@ -850,6 +865,8 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
     private void updateView() {
         if (engine == null || candidateView == null) return;
         if (!engineReady) {
+            if (toolbar != null) toolbar.setVisibility(View.GONE);
+            candidateView.setVisibility(View.VISIBLE);
             candidateView.setCandidates("词库加载中…", new ArrayList<>());
             return;
         }
@@ -860,7 +877,14 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
         } else {
             if (ic != null) ic.finishComposingText();
         }
-        candidateView.setCandidates(preedit, engine.candidates());
+        // Gboard-style single top row: candidates while composing, toolbar
+        // icons when idle (or when the chevron switched to the toolbar).
+        boolean showToolbar = !engine.composing() || toolbarMode;
+        if (toolbar != null) toolbar.setVisibility(showToolbar ? View.VISIBLE : View.GONE);
+        candidateView.setVisibility(showToolbar ? View.GONE : View.VISIBLE);
+        if (!showToolbar) {
+            candidateView.setCandidates(preedit, engine.candidates());
+        }
     }
 
     @Override
