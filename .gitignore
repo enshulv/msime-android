@@ -21,3 +21,6 @@ local.properties
 tests/test_user.dict
 tools/.opencc-cache/
 tests/tmp_u.dict
+
+# Font build source (download from Google Fonts to rebuild subsets)
+tools/NotoSansSC*.ttf

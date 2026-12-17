@@ -26,6 +26,8 @@
         <item name="colorSurfaceContainerHighest">@color/md_surface_container_highest</item>
         <item name="colorError">@color/md_error</item>
         <item name="colorOnError">@color/md_on_error</item>
+        <item name="fontFamily">@font/noto_sans_sc_regular</item>
+        <item name="android:fontFamily">@font/noto_sans_sc_regular</item>
         <item name="android:statusBarColor">@color/md_surface</item>
         <item name="android:navigationBarColor">@color/md_surface</item>
         <item name="android:windowLightStatusBar">true</item>

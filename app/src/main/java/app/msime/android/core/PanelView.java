@@ -48,6 +48,8 @@ public class PanelView extends LinearLayout {
     private final int colorTabText;
     private final int colorTabTextSelected;
     private final int colorText;
+    private Typeface regularTypeface = Typeface.DEFAULT;
+    private Typeface mediumTypeface = Typeface.DEFAULT_BOLD;
 
     public PanelView(Context context) {
         super(context);
@@ -68,7 +70,11 @@ public class PanelView extends LinearLayout {
         titleView = new TextView(context);
         titleView.setTextColor(colorText);
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-        titleView.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        Typeface notoMedium = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.noto_sans_sc_medium);
+        Typeface noto = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.noto_sans_sc_regular);
+        titleView.setTypeface(notoMedium != null ? notoMedium : Typeface.DEFAULT_BOLD);
+        if (noto != null) regularTypeface = noto;
+        if (notoMedium != null) mediumTypeface = notoMedium;
         titleView.setPadding(dp(10), dp(4), dp(8), dp(4));
         LayoutParams titleParams = new LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         header.addView(titleView, titleParams);
@@ -119,7 +125,7 @@ public class PanelView extends LinearLayout {
             final int index = i;
             TextView tab = new TextView(getContext());
             tab.setText(names.get(i));
-            tab.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            tab.setTypeface(mediumTypeface);
             tab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
             tab.setGravity(Gravity.CENTER);
             tab.setPadding(dp(14), dp(7), dp(14), dp(7));
@@ -168,7 +174,7 @@ public class PanelView extends LinearLayout {
             TextView view = convertView instanceof TextView ? (TextView) convertView : new TextView(getContext());
             view.setText(items.get(position));
             view.setTextColor(colorText);
-            view.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+            view.setTypeface(regularTypeface);
             view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
             view.setGravity(Gravity.CENTER);
             view.setPadding(dp(4), dp(10), dp(4), dp(10));

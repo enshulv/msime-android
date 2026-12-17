@@ -121,9 +121,12 @@ public class KeyboardView extends View {
         setBackgroundColor(android.graphics.Color.TRANSPARENT);
         setHapticFeedbackEnabled(true);
         textPaint.setTextAlign(Paint.Align.CENTER);
-        // Roboto Regular for key faces (matches Gboard's keycap weight);
-        // regular for hints and secondary annotations too.
-        textPaint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        // Google Noto Sans SC (Regular 400) for key faces and hints.
+        Typeface noto = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.noto_sans_sc_regular);
+        if (noto != null) {
+            textPaint.setTypeface(noto);
+            subPaint.setTypeface(noto);
+        }
         subPaint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
         subPaint.setTextAlign(Paint.Align.CENTER);
         subPaint.setColor(COLOR_SUB);

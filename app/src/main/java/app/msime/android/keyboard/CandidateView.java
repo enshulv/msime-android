@@ -45,6 +45,8 @@ public class CandidateView extends View {
     private final Paint smallPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private Drawable iconExpandMore;
     private Drawable iconChevronLeft;
+    private Typeface regularTypeface = Typeface.DEFAULT;
+    private Typeface mediumTypeface = Typeface.DEFAULT_BOLD;
 
     private List<MsimeEngine.Candidate> candidates = new ArrayList<>();
     private String preedit = "";
@@ -93,10 +95,18 @@ public class CandidateView extends View {
         setBackgroundColor(android.graphics.Color.TRANSPARENT);
         textPaint.setTextAlign(Paint.Align.CENTER);
         smallPaint.setTextAlign(Paint.Align.CENTER);
-        // Consistent Roboto family with the keyboard: medium for the top
-        // candidate, regular for the rest and for pinyin annotations.
-        textPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        smallPaint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        // Google Noto Sans SC: Medium (500) for the top candidate, Regular for
+        // the rest and for pinyin annotations.
+        Typeface noto = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.noto_sans_sc_regular);
+        Typeface notoMedium = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.noto_sans_sc_medium);
+        if (noto != null) {
+            textPaint.setTypeface(noto);
+            smallPaint.setTypeface(noto);
+        }
+        if (notoMedium != null) {
+            mediumTypeface = notoMedium;
+        }
+        regularTypeface = noto != null ? noto : regularTypeface;
         smallPaint.setColor(COLOR_SUB);
         iconExpandMore = ContextCompat.getDrawable(context, R.drawable.ic_material_expand_more);
         iconChevronLeft = ContextCompat.getDrawable(context, R.drawable.ic_material_chevron_left);
@@ -219,7 +229,7 @@ public class CandidateView extends View {
             if (length >= 5) textSize = 13 * density;
             else if (length >= 4) textSize = 15 * density;
             textPaint.setTextSize(textSize);
-            textPaint.setTypeface(Typeface.create(first ? "sans-serif-medium" : "sans-serif", Typeface.NORMAL));
+            textPaint.setTypeface(first ? mediumTypeface : regularTypeface);
             Paint.FontMetrics cfm = textPaint.getFontMetrics();
             float baseline = pill.centerY() - (cfm.ascent + cfm.descent) / 2f
                     - (candidate.annotation.isEmpty() ? 0 : 4 * density);

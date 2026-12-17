@@ -105,8 +105,10 @@ msime-android/
 - **顶部单行**（与 Gboard 一致）：组字时显示候选条（首选白底胶囊加粗 + 其余纯文字 + 拼音注音 + `⌄` 展开），
   空闲或点 `⌄` 时同一行切换为图标工具栏：水杉图标 / 设置 / 剪贴板 / 简繁 / 分隔线 / ⋯ 更多 / 表情
 - **图标与字体统一**：全部图标取自 Google Material Icons（arrow_upward、backspace、arrow_forward、language、
-  expand_more、chevron_left、settings、content_paste、translate、more_horiz、mood）；绘制文字统一 Roboto
-  （sans-serif-medium 用于按键/首选候选/标题，sans-serif 用于提示与注音）
+  expand_more、chevron_left、settings、content_paste、translate、more_horiz、mood）；文字统一使用
+  Google **Noto Sans SC**（Regular 400 用于键帽/提示/正文，Medium 500 用于首选候选/标题），
+  随包字体为 `res/font/noto_sans_sc_regular.ttf` / `noto_sans_sc_medium.ttf`（各 2.5MB，GB2312 子集，
+  由 `tools/subset_font.py` 从 Google Fonts 可变字体实例化生成；生僻字回退系统 CJK 字体）
 - **键盘面板圆角**：窗口背景透明 + 根视图圆角 16dp（上圆下方），与 Gboard 悬浮键盘一致
 - 输入法在系统「屏幕键盘」中归类为 **中文（简体）**（单一 zh_CN 子类型）
 - 应用图标：水杉树矢量自适应图标
