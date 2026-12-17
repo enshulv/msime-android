@@ -3,7 +3,7 @@
     android:id="@+id/ime_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/colorSurfaceContainer"
+    android:background="@color/kb_bg"
     android:orientation="vertical">
 
     <LinearLayout

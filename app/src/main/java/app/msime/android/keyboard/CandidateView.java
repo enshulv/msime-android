@@ -124,7 +124,7 @@ public class CandidateView extends View {
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         int width = MeasureSpec.getSize(widthMeasureSpec);
-        int height = (int) (58 * getResources().getDisplayMetrics().density);
+        int height = (int) (52 * getResources().getDisplayMetrics().density);
         setMeasuredDimension(width, height);
     }
 
@@ -170,19 +170,23 @@ public class CandidateView extends View {
         float usable = w - arrowWidth * 2;
         float slotWidth = usable / Math.max(1, end - start);
         float pillInset = 3 * density;
-        float radius = 18 * density;
+        float radius = 8 * density;
         for (int i = start; i < end; i++) {
             MsimeEngine.Candidate candidate = candidates.get(i);
             int slot = i - start;
             RectF slotRect = new RectF(arrowWidth + slot * slotWidth, 0,
                     arrowWidth + (slot + 1) * slotWidth, h);
             slots.add(slotRect);
-            RectF pill = new RectF(slotRect.left + pillInset, 5 * density,
-                    slotRect.right - pillInset, h - 5 * density);
+            RectF pill = new RectF(slotRect.left + pillInset, 4 * density,
+                    slotRect.right - pillInset, h - 4 * density);
             boolean first = i == 0;
             boolean pressed = i == pressedIndex;
-            paint.setColor(first ? COLOR_PILL_FIRST : (pressed ? COLOR_PILL_FIRST : COLOR_PILL));
-            canvas.drawRoundRect(pill, radius, radius, paint);
+            // Gboard Chinese strip: the top candidate sits in a white rounded
+            // pill, the rest are plain text on the keyboard background.
+            if (first || pressed) {
+                paint.setColor(COLOR_PILL_FIRST);
+                canvas.drawRoundRect(pill, radius, radius, paint);
+            }
 
             textPaint.setColor(first ? COLOR_TEXT_FIRST : COLOR_TEXT);
             float textSize = 18 * density;
@@ -196,7 +200,7 @@ public class CandidateView extends View {
             canvas.drawText(candidate.text, pill.centerX(), baseline, textPaint);
             textPaint.setFakeBoldText(false);
             if (!candidate.annotation.isEmpty()) {
-                smallPaint.setColor(first ? COLOR_TEXT_FIRST : COLOR_SUB);
+                smallPaint.setColor(COLOR_SUB);
                 smallPaint.setTextSize(9 * density);
                 canvas.drawText(candidate.annotation, pill.centerX(), pill.bottom - 4 * density, smallPaint);
             }

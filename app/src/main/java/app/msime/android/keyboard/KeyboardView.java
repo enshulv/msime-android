@@ -1,24 +1,27 @@
 package app.msime.android.keyboard;
 
 import android.content.Context;
-import android.content.res.Configuration;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.RectF;
 import android.os.Handler;
 import android.os.Looper;
-import android.view.HapticFeedbackConstants;
 import android.util.AttributeSet;
+import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
+
+import androidx.core.content.ContextCompat;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import app.msime.android.R;
+
 /**
- * Custom keyboard view: renders key rows and handles tap / long-press /
- * swipe gestures (nine-key swipe-up for digits, delete swipe-left to clear).
+ * Gboard-style Material 3 keyboard view: white rounded letter keys with digit
+ * hints, tonal function keys, accent enter key, flat (no shadow) surfaces.
  */
 public class KeyboardView extends View {
 
@@ -45,11 +48,12 @@ public class KeyboardView extends View {
     private int COLOR_TEXT;
     private int COLOR_SUB;
     private int COLOR_FN_TEXT;
-    private int COLOR_SHADOW;
+    private int COLOR_ICON;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint subPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private int layout = LAYOUT_QWERTY;
     private List<List<KeyboardLayouts.Key>> rows = new ArrayList<>();
@@ -63,14 +67,15 @@ public class KeyboardView extends View {
     private int symbolPage = 0;
     private static final int SYMBOL_COLS = 8;
     private static final int SYMBOL_ROWS = 4;
+    private int symbolPageCount = 1;
 
     private KeyboardLayouts.Key pressedKey;
-    private RectF pressedRect;
     private float downX, downY;
     private boolean longPressFired;
     private boolean swiped;
     private int swipeAction = -1;
     private boolean shiftActive;
+    private String languageLabel = "中文";
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable longPressRunnable = new Runnable() {
@@ -95,25 +100,35 @@ public class KeyboardView extends View {
     }
 
     private void init(Context context) {
-        COLOR_BG = androidx.core.content.ContextCompat.getColor(context, app.msime.android.R.color.kb_bg);
-        COLOR_KEY = androidx.core.content.ContextCompat.getColor(context, app.msime.android.R.color.kb_key);
-        COLOR_KEY_PRESSED = androidx.core.content.ContextCompat.getColor(context, app.msime.android.R.color.kb_key_pressed);
-        COLOR_FN = androidx.core.content.ContextCompat.getColor(context, app.msime.android.R.color.kb_fn);
-        COLOR_FN_PRESSED = androidx.core.content.ContextCompat.getColor(context, app.msime.android.R.color.kb_fn_pressed);
-        COLOR_ACCENT = androidx.core.content.ContextCompat.getColor(context, app.msime.android.R.color.kb_accent);
-        COLOR_ON_ACCENT = androidx.core.content.ContextCompat.getColor(context, app.msime.android.R.color.kb_on_accent);
-        COLOR_ACCENT_PRESSED = androidx.core.content.ContextCompat.getColor(context, app.msime.android.R.color.kb_accent_pressed);
-        COLOR_TEXT = androidx.core.content.ContextCompat.getColor(context, app.msime.android.R.color.kb_text);
-        COLOR_SUB = androidx.core.content.ContextCompat.getColor(context, app.msime.android.R.color.kb_sub);
-        COLOR_FN_TEXT = androidx.core.content.ContextCompat.getColor(context, app.msime.android.R.color.kb_fn_text);
-        COLOR_SHADOW = androidx.core.content.ContextCompat.getColor(context, app.msime.android.R.color.kb_shadow);
+        COLOR_BG = ContextCompat.getColor(context, R.color.kb_bg);
+        COLOR_KEY = ContextCompat.getColor(context, R.color.kb_key);
+        COLOR_KEY_PRESSED = ContextCompat.getColor(context, R.color.kb_key_pressed);
+        COLOR_FN = ContextCompat.getColor(context, R.color.kb_fn);
+        COLOR_FN_PRESSED = ContextCompat.getColor(context, R.color.kb_fn_pressed);
+        COLOR_ACCENT = ContextCompat.getColor(context, R.color.kb_accent);
+        COLOR_ON_ACCENT = ContextCompat.getColor(context, R.color.kb_on_accent);
+        COLOR_ACCENT_PRESSED = ContextCompat.getColor(context, R.color.kb_accent_pressed);
+        COLOR_TEXT = ContextCompat.getColor(context, R.color.kb_text);
+        COLOR_SUB = ContextCompat.getColor(context, R.color.kb_sub);
+        COLOR_FN_TEXT = ContextCompat.getColor(context, R.color.kb_fn_text);
+        COLOR_ICON = ContextCompat.getColor(context, R.color.kb_icon);
         setBackgroundColor(COLOR_BG);
         setHapticFeedbackEnabled(true);
+        textPaint.setTextAlign(Paint.Align.CENTER);
+        subPaint.setTextAlign(Paint.Align.CENTER);
         subPaint.setColor(COLOR_SUB);
         paint.setColor(COLOR_KEY);
+        iconPaint.setStyle(Paint.Style.FILL);
     }
 
     public void setListener(Listener listener) { this.listener = listener; }
+
+    public void setLanguageLabel(String label) {
+        if (label != null && !label.equals(languageLabel)) {
+            languageLabel = label;
+            invalidate();
+        }
+    }
 
     public void setLayout(int layout) {
         this.layout = layout;
@@ -131,8 +146,6 @@ public class KeyboardView extends View {
         invalidate();
     }
 
-    /** Recomputes key rectangles when the view already has a size (setLayout /
-     * setSymbolGroups called after the first layout pass). */
     private void relayoutIfSized() {
         if (getWidth() > 0 && getHeight() > 0) {
             layoutRects(getWidth(), getHeight());
@@ -187,14 +200,12 @@ public class KeyboardView extends View {
         symbolPageCount = Math.max(1, (groupSymbols.size() + perPage - 1) / perPage);
     }
 
-    private int symbolPageCount = 1;
-
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         int width = MeasureSpec.getSize(widthMeasureSpec);
         int height;
         if (layout == LAYOUT_QWERTY) {
-            height = (int) (width * 0.78f);
+            height = (int) (width * 0.80f);
         } else if (layout == LAYOUT_ZHUYIN) {
             height = (int) (width * 0.95f);
         } else if (layout == LAYOUT_NINE_KEY) {
@@ -222,15 +233,41 @@ public class KeyboardView extends View {
         float pad = dp(3);
         int rowCount = rows.size();
         float rowHeight = (h - pad * (rowCount + 1)) / Math.max(1, rowCount);
+        float usable = w - pad * 2 - pad * 9;
+        float unit = usable / 10f;
         for (int r = 0; r < rows.size(); r++) {
             List<KeyboardLayouts.Key> row = rows.get(r);
+            float y = pad + r * (rowHeight + pad);
+            if (layout == LAYOUT_QWERTY && r == 1) {
+                // Gboard row 2 is inset: 9 keys of the same width as row 1, centred.
+                float rowWidth = row.size() * unit + (row.size() - 1) * pad;
+                float x = (w - rowWidth) / 2f;
+                for (int c = 0; c < row.size(); c++) {
+                    keyRects.get(r).get(c).set(x, y, x + unit, y + rowHeight);
+                    x += unit + pad;
+                }
+                continue;
+            }
+            if (layout == LAYOUT_QWERTY) {
+                // Rows 1/3/4 use unit-based widths (Gboard proportions).
+                float totalWeight = 0;
+                for (KeyboardLayouts.Key key : row) totalWeight += key.weight;
+                float rowWidth = totalWeight * unit + (row.size() - 1) * pad;
+                float x = (w - rowWidth) / 2f;
+                for (int c = 0; c < row.size(); c++) {
+                    float kw = unit * row.get(c).weight;
+                    keyRects.get(r).get(c).set(x, y, x + kw, y + rowHeight);
+                    x += kw + pad;
+                }
+                continue;
+            }
             float totalWeight = 0;
             for (KeyboardLayouts.Key key : row) totalWeight += key.weight;
+            float rowWidth = w - pad * 2;
+            float inner = rowWidth - pad * (row.size() - 1);
             float x = pad;
-            float usable = w - pad * 2 - pad * (row.size() - 1);
-            float y = pad + r * (rowHeight + pad);
             for (int c = 0; c < row.size(); c++) {
-                float kw = usable * row.get(c).weight / totalWeight;
+                float kw = inner * row.get(c).weight / totalWeight;
                 keyRects.get(r).get(c).set(x, y, x + kw, y + rowHeight);
                 x += kw + pad;
             }
@@ -241,8 +278,7 @@ public class KeyboardView extends View {
         float pad = dp(3);
         float tabHeight = dp(40);
         float gridHeight = h - tabHeight - pad;
-        int rowCount = SYMBOL_ROWS;
-        float rowHeight = (gridHeight - pad * (rowCount + 1)) / rowCount;
+        float rowHeight = (gridHeight - pad * (SYMBOL_ROWS + 1)) / SYMBOL_ROWS;
         float colWidth = (w - pad * (SYMBOL_COLS + 1)) / SYMBOL_COLS;
         for (int r = 0; r < symbolRows.size(); r++) {
             for (int c = 0; c < SYMBOL_COLS; c++) {
@@ -251,7 +287,6 @@ public class KeyboardView extends View {
                 symbolRects.get(r).get(c).set(x, y, x + colWidth, y + rowHeight);
             }
         }
-        // Category tab bar at the bottom (pill-shaped chips).
         groupRects.clear();
         int tabs = Math.min(8, groupNames.size());
         float tabWidth = (w - pad) / Math.max(1, tabs);
@@ -269,17 +304,13 @@ public class KeyboardView extends View {
             return;
         }
         float density = getResources().getDisplayMetrics().density;
-        float radius = 10 * density;
+        float radius = 8 * density;
         for (int r = 0; r < rows.size(); r++) {
             for (int c = 0; c < rows.get(r).size(); c++) {
                 KeyboardLayouts.Key key = rows.get(r).get(c);
                 RectF rect = keyRects.get(r).get(c);
                 boolean pressed = key == pressedKey;
                 boolean accent = "enter".equals(key.code);
-                // Soft shadow under each key (Material tonal key look).
-                paint.setColor(COLOR_SHADOW);
-                RectF shadow = new RectF(rect.left, rect.top + 2 * density, rect.right, rect.bottom + 2 * density);
-                canvas.drawRoundRect(shadow, radius, radius, paint);
                 if (accent) {
                     paint.setColor(pressed ? COLOR_ACCENT_PRESSED : COLOR_ACCENT);
                 } else if (key.function) {
@@ -289,21 +320,42 @@ public class KeyboardView extends View {
                 }
                 canvas.drawRoundRect(rect, radius, radius, paint);
 
+                if (!key.icon.isEmpty()) {
+                    drawIcon(canvas, key.icon, rect, accent ? COLOR_ON_ACCENT : COLOR_ICON, density);
+                    continue;
+                }
                 int textColor = accent ? COLOR_ON_ACCENT : (key.function ? COLOR_FN_TEXT : COLOR_TEXT);
                 textPaint.setColor(textColor);
                 float cx = rect.centerX();
                 float cy = rect.centerY();
+                String label = key.label;
+                if ("space".equals(key.code)) {
+                    label = languageLabel;
+                }
+                if ("letter:".length() == 7 && key.code.startsWith("letter:") && shiftActive) {
+                    label = label.toUpperCase();
+                }
                 if (!key.subLabel.isEmpty()) {
-                    textPaint.setTextSize(24 * density);
-                    canvas.drawText(key.label, cx, cy - 5 * density, textPaint);
-                    subPaint.setColor(accent ? COLOR_ON_ACCENT : COLOR_SUB);
-                    subPaint.setTextSize(10 * density);
-                    canvas.drawText(key.subLabel, cx, cy + 16 * density, subPaint);
+                    if (key.code.startsWith("letter:")) {
+                        // Gboard digit hint in the top-right corner.
+                        subPaint.setColor(COLOR_SUB);
+                        subPaint.setTextSize(10 * density);
+                        canvas.drawText(key.subLabel, rect.right - 11 * density, rect.top + 16 * density, subPaint);
+                        textPaint.setTextSize(21 * density);
+                        Paint.FontMetrics fm = textPaint.getFontMetrics();
+                        canvas.drawText(label, cx, cy - (fm.ascent + fm.descent) / 2f + 2 * density, textPaint);
+                    } else {
+                        // Nine-key: big digit / label with letters below.
+                        textPaint.setTextSize(24 * density);
+                        canvas.drawText(label, cx, cy - 5 * density, textPaint);
+                        subPaint.setColor(COLOR_SUB);
+                        subPaint.setTextSize(10 * density);
+                        canvas.drawText(key.subLabel, cx, cy + 16 * density, subPaint);
+                    }
                 } else {
-                    String label = key.label;
-                    if (key.code.startsWith("letter:") && shiftActive) label = label.toUpperCase();
                     float textSize = key.function ? 15 * density : 21 * density;
                     if (label.length() > 2) textSize = 13 * density;
+                    if ("space".equals(key.code)) textSize = 16 * density;
                     textPaint.setTextSize(textSize);
                     textPaint.setFakeBoldText(shiftActive && key.code.startsWith("letter:"));
                     Paint.FontMetrics fm = textPaint.getFontMetrics();
@@ -314,14 +366,86 @@ public class KeyboardView extends View {
         }
     }
 
+    /** Draws Gboard-like keyboard icons with simple vector primitives. */
+    private void drawIcon(Canvas canvas, String icon, RectF rect, int color, float density) {
+        float cx = rect.centerX();
+        float cy = rect.centerY();
+        iconPaint.setColor(color);
+        iconPaint.setStyle(Paint.Style.FILL);
+        float s = density;
+        switch (icon) {
+            case "shift": {
+                Path path = new Path();
+                path.moveTo(cx, cy - 11 * s);
+                path.lineTo(cx + 9 * s, cy - 1 * s);
+                path.lineTo(cx + 4 * s, cy - 1 * s);
+                path.lineTo(cx + 4 * s, cy + 6 * s);
+                path.lineTo(cx - 4 * s, cy + 6 * s);
+                path.lineTo(cx - 4 * s, cy - 1 * s);
+                path.lineTo(cx - 9 * s, cy - 1 * s);
+                path.close();
+                canvas.drawPath(path, iconPaint);
+                canvas.drawRoundRect(new RectF(cx - 8 * s, cy + 9 * s, cx + 8 * s, cy + 11.5f * s),
+                        1 * s, 1 * s, iconPaint);
+                break;
+            }
+            case "delete": {
+                Path path = new Path();
+                path.moveTo(cx - 12 * s, cy);
+                path.lineTo(cx - 5 * s, cy - 8 * s);
+                path.lineTo(cx + 10 * s, cy - 8 * s);
+                path.quadTo(cx + 12 * s, cy - 8 * s, cx + 12 * s, cy - 6 * s);
+                path.lineTo(cx + 12 * s, cy + 6 * s);
+                path.quadTo(cx + 12 * s, cy + 8 * s, cx + 10 * s, cy + 8 * s);
+                path.lineTo(cx - 5 * s, cy + 8 * s);
+                path.close();
+                canvas.drawPath(path, iconPaint);
+                // White X cut-out drawn in the key background colour.
+                iconPaint.setColor(COLOR_FN);
+                iconPaint.setStyle(Paint.Style.STROKE);
+                iconPaint.setStrokeWidth(2.2f * s);
+                iconPaint.setStrokeCap(Paint.Cap.ROUND);
+                canvas.drawLine(cx + 0.5f * s, cy - 3.5f * s, cx + 7 * s, cy + 3.5f * s, iconPaint);
+                canvas.drawLine(cx + 7 * s, cy - 3.5f * s, cx + 0.5f * s, cy + 3.5f * s, iconPaint);
+                iconPaint.setStyle(Paint.Style.FILL);
+                break;
+            }
+            case "enter": {
+                Path path = new Path();
+                path.moveTo(cx - 9 * s, cy - 2 * s);
+                path.lineTo(cx + 3 * s, cy - 2 * s);
+                path.lineTo(cx + 3 * s, cy - 8 * s);
+                path.lineTo(cx + 12 * s, cy);
+                path.lineTo(cx + 3 * s, cy + 8 * s);
+                path.lineTo(cx + 3 * s, cy + 2 * s);
+                path.lineTo(cx - 9 * s, cy + 2 * s);
+                path.close();
+                canvas.drawPath(path, iconPaint);
+                break;
+            }
+            case "globe": {
+                iconPaint.setStyle(Paint.Style.STROKE);
+                iconPaint.setStrokeWidth(1.7f * s);
+                canvas.drawCircle(cx, cy, 10 * s, iconPaint);
+                canvas.drawLine(cx - 10 * s, cy, cx + 10 * s, cy, iconPaint);
+                RectF oval = new RectF(cx - 5 * s, cy - 10 * s, cx + 5 * s, cy + 10 * s);
+                canvas.drawOval(oval, iconPaint);
+                iconPaint.setStyle(Paint.Style.FILL);
+                break;
+            }
+            default:
+                break;
+        }
+    }
+
     private void drawSymbols(Canvas canvas) {
         float density = getResources().getDisplayMetrics().density;
-        int panelBg = androidx.core.content.ContextCompat.getColor(getContext(), app.msime.android.R.color.panel_bg);
-        int panelItem = androidx.core.content.ContextCompat.getColor(getContext(), app.msime.android.R.color.panel_item);
-        int panelTab = androidx.core.content.ContextCompat.getColor(getContext(), app.msime.android.R.color.panel_tab);
-        int panelTabSelected = androidx.core.content.ContextCompat.getColor(getContext(), app.msime.android.R.color.panel_tab_selected);
-        int tabText = androidx.core.content.ContextCompat.getColor(getContext(), app.msime.android.R.color.panel_tab_text);
-        int tabTextSelected = androidx.core.content.ContextCompat.getColor(getContext(), app.msime.android.R.color.panel_tab_text_selected);
+        int panelBg = ContextCompat.getColor(getContext(), R.color.panel_bg);
+        int panelItem = ContextCompat.getColor(getContext(), R.color.panel_item);
+        int panelTab = ContextCompat.getColor(getContext(), R.color.panel_tab);
+        int panelTabSelected = ContextCompat.getColor(getContext(), R.color.panel_tab_selected);
+        int tabText = ContextCompat.getColor(getContext(), R.color.panel_tab_text);
+        int tabTextSelected = ContextCompat.getColor(getContext(), R.color.panel_tab_text_selected);
         canvas.drawColor(panelBg);
         textPaint.setTextSize(22 * density);
         for (int r = 0; r < symbolRows.size(); r++) {
@@ -329,7 +453,7 @@ public class KeyboardView extends View {
                 KeyboardLayouts.Key key = symbolRows.get(r).get(c);
                 RectF rect = symbolRects.get(r).get(c);
                 paint.setColor(key == pressedKey ? panelTabSelected : panelItem);
-                canvas.drawRoundRect(rect, 12 * density, 12 * density, paint);
+                canvas.drawRoundRect(rect, 10 * density, 10 * density, paint);
                 if (key.label.isEmpty()) continue;
                 textPaint.setColor(COLOR_TEXT);
                 Paint.FontMetrics fm = textPaint.getFontMetrics();
@@ -364,12 +488,10 @@ public class KeyboardView extends View {
                 swipeAction = -1;
                 if (layout == LAYOUT_SYMBOLS) {
                     pressedKey = symbolAt(x, y);
-                    pressedRect = null;
-                    handler.postDelayed(longPressRunnable, 500);
                 } else {
                     pressedKey = keyAt(x, y);
-                    handler.postDelayed(longPressRunnable, 450);
                 }
+                handler.postDelayed(longPressRunnable, 450);
                 invalidate();
                 return true;
             }
@@ -411,7 +533,7 @@ public class KeyboardView extends View {
                     return true;
                 }
                 if (longPress) {
-                    return true; // already dispatched by the long-press runnable
+                    return true;
                 }
                 if (swiped && swipe != -1) {
                     listener.onKey(key, swipe);

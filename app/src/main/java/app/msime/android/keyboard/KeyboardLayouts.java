@@ -3,7 +3,7 @@ package app.msime.android.keyboard;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Keyboard key model and layout definitions (26-key, nine-key, symbols). */
+/** Keyboard key model and layouts (Gboard-style 26-key, nine-key, Dachen zhuyin, symbols). */
 public final class KeyboardLayouts {
 
     public static final int ACTION_TAP = 0;
@@ -19,56 +19,74 @@ public final class KeyboardLayouts {
         public final String code;   // action code understood by the service
         public final float weight;
         public final boolean function;
+        public final String icon;   // "", "shift", "delete", "enter", "globe"
 
-        public Key(String label, String subLabel, String code, float weight, boolean function) {
+        public Key(String label, String subLabel, String code, float weight, boolean function, String icon) {
             this.label = label;
             this.subLabel = subLabel;
             this.code = code;
             this.weight = weight;
             this.function = function;
+            this.icon = icon == null ? "" : icon;
+        }
+
+        public Key(String label, String subLabel, String code, float weight, boolean function) {
+            this(label, subLabel, code, weight, function, "");
         }
 
         public Key(String label, String code) {
-            this(label, "", code, 1f, false);
+            this(label, "", code, 1f, false, "");
         }
 
         public Key(String label, String subLabel, String code) {
-            this(label, subLabel, code, 1f, false);
+            this(label, subLabel, code, 1f, false, "");
         }
 
         public Key(String label, String code, float weight, boolean function) {
-            this(label, "", code, weight, function);
+            this(label, "", code, weight, function, "");
         }
 
         public static Key fn(String label, String code, float weight) {
-            return new Key(label, "", code, weight, true);
+            return new Key(label, "", code, weight, true, "");
+        }
+
+        public static Key icon(String icon, String code, float weight, boolean function) {
+            return new Key("", "", code, weight, function, icon);
         }
     }
 
+    /** Gboard-style 26-key QWERTY: digit hints on row 1, inset row 2, tonal function keys. */
     public static List<List<Key>> qwerty() {
         List<List<Key>> rows = new ArrayList<>();
-        rows.add(row(letter("q"), letter("w"), letter("e"), letter("r"), letter("t"),
-                letter("y"), letter("u"), letter("i"), letter("o"), letter("p")));
-        rows.add(row(letter("a"), letter("s"), letter("d"), letter("f"), letter("g"),
+        String[] digits = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "0"};
+        String[] top = {"q", "w", "e", "r", "t", "y", "u", "i", "o", "p"};
+        List<Key> row1 = new ArrayList<>();
+        for (int i = 0; i < top.length; i++) {
+            row1.add(new Key(top[i], digits[i], "letter:" + top[i], 1f, false, ""));
+        }
+        rows.add(row1);
+        rows.add(row(
+                letter("a"), letter("s"), letter("d"), letter("f"), letter("g"),
                 letter("h"), letter("j"), letter("k"), letter("l")));
         rows.add(row(
-                Key.fn("⇧", "shift", 1.4f),
+                Key.icon("shift", "shift", 1.5f, true),
                 letter("z"), letter("x"), letter("c"), letter("v"), letter("b"), letter("n"), letter("m"),
-                Key.fn("⌫", "delete", 1.6f)));
+                Key.icon("delete", "delete", 1.5f, true)));
         rows.add(row(
-                Key.fn("符", "symbols", 1.2f),
-                Key.fn("中/英", "lang", 1.3f),
-                new Key("，", "punct:,", 1f, false),
-                new Key("空格", "space", 3.6f, true),
-                new Key("。", "punct:.", 1f, false),
-                Key.fn("⏎", "enter", 1.4f)));
+                new Key("?123", "", "symbols", 1.5f, true, ""),
+                new Key("，", "", "punct:,", 1.0f, true, ""),
+                Key.icon("globe", "lang", 1.0f, false),
+                new Key("中文", "", "space", 4.4f, false, ""),
+                new Key("。", "", "punct:.", 1.0f, true, ""),
+                Key.icon("enter", "enter", 1.5f, false)));
         return rows;
     }
 
+    /** Gboard-style nine-key phone pad. */
     public static List<List<Key>> nineKey() {
         List<List<Key>> rows = new ArrayList<>();
         rows.add(row(
-                new Key("1", "，。？！", "nine:1", 1f, false),
+                new Key("1", "，。?!", "nine:1", 1f, false),
                 new Key("2", "abc", "nine:2", 1f, false),
                 new Key("3", "def", "nine:3", 1f, false)));
         rows.add(row(
@@ -82,13 +100,13 @@ public final class KeyboardLayouts {
         rows.add(row(
                 Key.fn("中/英", "lang", 1.1f),
                 new Key("0", "空格", "nine:0", 1f, false),
-                Key.fn("⌫", "delete", 1.1f)));
+                Key.icon("delete", "delete", 1.1f, true)));
         rows.add(row(
                 Key.fn("符", "symbols", 1f),
                 Key.fn("剪", "clipboard", 1f),
                 Key.fn("😊", "emoji", 1f),
                 Key.fn("空格", "space", 2.2f),
-                Key.fn("⏎", "enter", 1.2f)));
+                Key.icon("enter", "enter", 1.2f, false)));
         return rows;
     }
 
@@ -116,8 +134,8 @@ public final class KeyboardLayouts {
                 Key.fn("中/英", "lang", 1.2f),
                 Key.fn("符", "symbols", 1.1f),
                 new Key("空格", "space", 3.4f, true),
-                Key.fn("⏎", "enter", 1.3f),
-                Key.fn("⌫", "delete", 1.4f)));
+                Key.icon("enter", "enter", 1.3f, false),
+                Key.icon("delete", "delete", 1.4f, true)));
         return rows;
     }
 

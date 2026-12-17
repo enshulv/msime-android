@@ -95,10 +95,14 @@ msime-android/
 - 剪贴板历史（自动记录 + 面板选择/删除）
 - 输入法设置页、词库管理页、启用引导页
 
-**界面（Material 3）**
+**界面（Material 3 · Gboard 风格）**
 - 应用主题 `Theme.Material3.DayNight.NoActionBar`，以水杉绿（#2E6B4F）为种子的 M3 色板，支持深色模式
 - 首页、设置、词库页使用 MaterialCardView / MaterialButton / MaterialButtonToggleGroup / Chip / MaterialSwitch / MaterialAlertDialog
-- 键盘与候选条为 M3 风格自绘：圆角 tonal 按键、主色回车键、胶囊候选、拼音注音、页码
+- **键盘 1:1 参考 Gboard（Material You）**：浅灰键盘底、白色圆角字母键（8dp）、首行右上角数字提示（1–0）、
+  第二行居中内缩、灰色 tonal 功能键（Shift / 退格 / ?123 / 逗号 / 句号）、白色地球键与空格键（显示当前语言）、
+  蓝色主色回车箭头键；深色模式对应 Gboard 深色调色板（浅蓝回车）
+- **工具栏**：水杉图标 / 设置 / 剪贴板 / 简繁（translate）/ 分隔线 / ⋯ 更多（标点、全半角、繁体、符号、短语、词库、设置）/ 表情
+- **候选条**：Gboard 中文样式——首选白底圆角胶囊加粗，其余为纯文字，下方拼音注音，左右翻页箭头
 - 输入法在系统「屏幕键盘」中归类为 **中文（简体）**（单一 zh_CN 子类型）
 - 应用图标：水杉树矢量自适应图标
 

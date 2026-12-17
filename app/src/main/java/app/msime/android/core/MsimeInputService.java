@@ -286,36 +286,78 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
             inputMode = english ? MsimeEngine.MODE_ENGLISH : MsimeEngine.MODE_CHINESE;
         }
         if (engine != null) engine.setMode(inputMode);
+        if (keyboardView != null) {
+            keyboardView.setLanguageLabel(inputMode == MsimeEngine.MODE_CHINESE ? "中文" : "English");
+        }
     }
 
     private void buildToolbar() {
         if (toolbar == null) return;
         toolbar.removeAllViews();
-        String[] labels = {"中/英", "简/繁", "标点", "全/半", "设置"};
-        String[] actions = {"lang", "trad", "punct", "width", "settings"};
-        for (int i = 0; i < labels.length; i++) {
-            final String action = actions[i];
-            com.google.android.material.button.MaterialButton button =
-                    new com.google.android.material.button.MaterialButton(uiContext != null ? uiContext : this, null,
-                            com.google.android.material.R.attr.materialButtonStyle);
-            button.setText(labels[i]);
-            button.setTextSize(12);
-            button.setAllCaps(false);
-            button.setMinWidth(0);
-            button.setMinHeight(0);
-            button.setPadding(0, 0, 0, 0);
-            button.setInsetTop(0);
-            button.setInsetBottom(0);
-            button.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0));
-            android.util.TypedValue tv = new android.util.TypedValue();
-            if ((uiContext != null ? uiContext : this).getTheme()
-                    .resolveAttribute(com.google.android.material.R.attr.colorPrimary, tv, true)) {
-                button.setTextColor(tv.data);
+        android.content.Context ctx = uiContext != null ? uiContext : this;
+        int iconColor = androidx.core.content.ContextCompat.getColor(ctx, R.color.kb_icon);
+        int dividerColor = androidx.core.content.ContextCompat.getColor(ctx, R.color.kb_divider);
+        addToolbarIcon(R.drawable.ic_toolbar_brand, iconColor, v -> openHome());
+        addToolbarIcon(R.drawable.ic_settings, iconColor, v -> openSettings());
+        addToolbarIcon(R.drawable.ic_clipboard, iconColor, v -> openClipboardPanel());
+        addToolbarIcon(R.drawable.ic_translate, iconColor, v -> onToolbarAction("trad"));
+        // Vertical divider before the overflow menu, like Gboard.
+        View divider = new View(ctx);
+        divider.setBackgroundColor(dividerColor);
+        LinearLayout.LayoutParams dividerParams = new LinearLayout.LayoutParams(
+                Math.max(1, dp(1)), dp(18));
+        dividerParams.setMargins(dp(6), 0, dp(6), 0);
+        divider.setLayoutParams(dividerParams);
+        toolbar.addView(divider);
+        addToolbarIcon(R.drawable.ic_more_horiz, iconColor, v -> showOverflowMenu(v));
+        addToolbarIcon(R.drawable.ic_emoji, iconColor, v -> openEmojiPanel());
+    }
+
+    private void addToolbarIcon(int drawableRes, int tint, android.view.View.OnClickListener onClick) {
+        android.content.Context ctx = uiContext != null ? uiContext : this;
+        android.widget.ImageButton button = new android.widget.ImageButton(ctx);
+        button.setImageResource(drawableRes);
+        button.setColorFilter(tint);
+        button.setScaleType(android.widget.ImageView.ScaleType.CENTER_INSIDE);
+        button.setBackgroundResource(android.R.drawable.list_selector_background);
+        button.setPadding(0, 0, 0, 0);
+        button.setOnClickListener(onClick);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, dp(42), 1f);
+        button.setLayoutParams(params);
+        toolbar.addView(button);
+    }
+
+    private void showOverflowMenu(android.view.View anchor) {
+        android.widget.PopupMenu popup = new android.widget.PopupMenu(this, anchor);
+        boolean chinesePunct = settings.getBool("opt_chinese_punctuation", true);
+        boolean fullWidth = settings.getBool("opt_full_width", false);
+        boolean traditional = settings.getBool("opt_traditional", false);
+        popup.getMenu().add(0, 1, 0, chinesePunct ? "切换为英文标点" : "切换为中文标点");
+        popup.getMenu().add(0, 2, 1, fullWidth ? "切换为半角" : "切换为全角");
+        popup.getMenu().add(0, 3, 2, traditional ? "切换为简体输出" : "切换为繁体输出");
+        popup.getMenu().add(0, 4, 3, "符号面板");
+        popup.getMenu().add(0, 5, 4, "快捷短语");
+        popup.getMenu().add(0, 6, 5, "用户词库");
+        popup.getMenu().add(0, 7, 6, "设置");
+        popup.setOnMenuItemClickListener(item -> {
+            switch (item.getItemId()) {
+                case 1: onToolbarAction("punct"); return true;
+                case 2: onToolbarAction("width"); return true;
+                case 3: onToolbarAction("trad"); return true;
+                case 4: openSymbolPanel(); return true;
+                case 5: openSettings(); return true;
+                case 6: startActivity(new Intent(this, app.msime.android.dictionary.DictionaryActivity.class)); return true;
+                case 7: openSettings(); return true;
+                default: return false;
             }
-            button.setOnClickListener(v -> onToolbarAction(action));
-            toolbar.addView(button, new LinearLayout.LayoutParams(0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        }
+        });
+        popup.show();
+    }
+
+    private void openHome() {
+        Intent intent = new Intent(this, app.msime.android.home.HomeActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(intent);
     }
 
     private void onToolbarAction(String action) {
