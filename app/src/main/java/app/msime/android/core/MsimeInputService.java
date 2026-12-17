@@ -590,8 +590,16 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
     public void onCandidateLongPress(int index, String text) {
         new AlertDialog.Builder(this)
                 .setTitle(text)
-                .setItems(new String[]{"从用户词库删除", "取消"}, (dialog, which) -> {
+                .setItems(new String[]{"置顶该候选", "从用户词库删除", "取消"}, (dialog, which) -> {
                     if (which == 0) {
+                        boolean pinned = engine.pinCandidate(text);
+                        if (!pinned) {
+                            Toast.makeText(this, "当前候选无法置顶", Toast.LENGTH_SHORT).show();
+                        } else {
+                            Toast.makeText(this, "已置顶：" + text, Toast.LENGTH_SHORT).show();
+                        }
+                        updateView();
+                    } else if (which == 1) {
                         boolean removed = engine.deleteCandidate(text);
                         if (!removed) {
                             Toast.makeText(this, "仅能删除用户词库中的词", Toast.LENGTH_SHORT).show();

@@ -273,6 +273,11 @@ int msime_delete_candidate(MsimeSession *session, const char *text) {
     return session->session.delete_candidate(text) ? 1 : 0;
 }
 
+int msime_pin_candidate(MsimeSession *session, const char *text) {
+    if (!session || !text) return 0;
+    return session->session.pin_candidate(text) ? 1 : 0;
+}
+
 const char *msime_punctuation(MsimeSession *session, char ch) {
     if (!session) return "";
     session->buffer = session->session.punctuation(ch);
@@ -347,6 +352,12 @@ int msime_user_word_weight(MsimeSession *session, int index) {
     const auto &list = session->user.all();
     if (index < 0 || index >= static_cast<int>(list.size())) return 0;
     return list[index].weight;
+}
+
+int msime_user_add_word(MsimeSession *session, const char *key, const char *text) {
+    if (!session || !text) return 0;
+    session->session.add_user_word(key ? key : "", text);
+    return 1;
 }
 
 int msime_user_remove_word(MsimeSession *session, const char *text) {

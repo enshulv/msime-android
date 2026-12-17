@@ -101,6 +101,27 @@ bool UserDictionary::remove_by_value(const std::string &value) {
     return true;
 }
 
+void UserDictionary::pin(const std::string &key, const std::string &value) {
+    if (value.empty()) return;
+    for (auto &word : words_) {
+        if (word.key == key && word.value == value) {
+            word.weight = kPinnedWeight;
+            rebuild_index();
+            return;
+        }
+    }
+    UserWord word;
+    word.key = key;
+    word.value = value;
+    word.weight = kPinnedWeight;
+    Segments segs = split_key(key);
+    for (const auto &seg : segs) {
+        if (!seg.empty()) word.jp.push_back(seg[0]);
+    }
+    words_.push_back(std::move(word));
+    rebuild_index();
+}
+
 void UserDictionary::clear() {
     words_.clear();
     rebuild_index();

@@ -53,6 +53,7 @@ const char *msime_select(MsimeSession *session, int index);
 const char *msime_commit_raw(MsimeSession *session);
 const char *msime_space(MsimeSession *session);
 int msime_delete_candidate(MsimeSession *session, const char *text);
+int msime_pin_candidate(MsimeSession *session, const char *text);
 
 const char *msime_punctuation(MsimeSession *session, char ch);
 const char *msime_closing_pair(MsimeSession *session, char ch);
@@ -72,6 +73,7 @@ const char *msime_user_word_key(MsimeSession *session, int index);
 const char *msime_user_word_text(MsimeSession *session, int index);
 int msime_user_word_weight(MsimeSession *session, int index);
 int msime_user_remove_word(MsimeSession *session, const char *text);
+int msime_user_add_word(MsimeSession *session, const char *key, const char *text);
 
 // Local panels.
 int msime_query_emoji(MsimeSession *session, const char *keyword, int limit);

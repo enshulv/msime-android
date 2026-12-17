@@ -126,6 +126,11 @@ class Session {
     void save_user_dictionary();
     // Deletes a user dictionary word by text (from candidate management UI).
     bool remove_user_word(const std::string &text);
+    // Pins the candidate with `text` (from the current candidate list) to the
+    // top of its reading. Returns true when such a candidate exists.
+    bool pin_candidate(const std::string &text);
+    // Adds a user word explicitly (key may be empty -> literal).
+    void add_user_word(const std::string &key, const std::string &text);
 
     // Emoji/symbol/kaomoji queries exposed for panels.
     std::vector<LocalCandidate> query_emoji(const std::string &keyword, size_t limit = 16) const;

@@ -609,6 +609,26 @@ bool Session::remove_user_word(const std::string &text) {
     return removed;
 }
 
+bool Session::pin_candidate(const std::string &text) {
+    if (!user_ || text.empty()) return false;
+    for (const auto &candidate : candidates_) {
+        if (candidate.text != text) continue;
+        std::string key = candidate.key;
+        if (key.empty()) key = raw_;
+        user_->pin(key, candidate.text);
+        save_user_dictionary();
+        refresh();
+        return true;
+    }
+    return false;
+}
+
+void Session::add_user_word(const std::string &key, const std::string &text) {
+    if (!user_ || text.empty()) return;
+    user_->add(key, text, 10);
+    save_user_dictionary();
+}
+
 std::vector<LocalCandidate> Session::query_emoji(const std::string &keyword, size_t limit) const {
     return msime::query_emoji(keyword, limit);
 }

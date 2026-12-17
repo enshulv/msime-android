@@ -1,6 +1,9 @@
 package app.msime.android.dictionary;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.ViewGroup;
@@ -61,6 +64,18 @@ public class DictionaryActivity extends Activity {
         wordsHeader.setPadding(dp(4), dp(8), dp(4), dp(8));
         root.addView(wordsHeader);
 
+        LinearLayout importExport = new LinearLayout(this);
+        importExport.setOrientation(LinearLayout.HORIZONTAL);
+        Button export = new Button(this);
+        export.setText("导出到剪贴板");
+        export.setOnClickListener(v -> exportWords());
+        importExport.addView(export, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        Button importBtn = new Button(this);
+        importBtn.setText("从剪贴板导入");
+        importBtn.setOnClickListener(v -> importWords());
+        importExport.addView(importBtn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        root.addView(importExport);
+
         wordsList = new LinearLayout(this);
         wordsList.setOrientation(LinearLayout.VERTICAL);
         root.addView(wordsList);
@@ -96,6 +111,45 @@ public class DictionaryActivity extends Activity {
 
         refreshWords();
         refreshPhrases();
+    }
+
+    private void exportWords() {
+        String[] words = engine.userWords();
+        StringBuilder sb = new StringBuilder();
+        for (String entry : words) {
+            if (sb.length() > 0) sb.append('\n');
+            sb.append(entry);
+        }
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard != null) {
+            clipboard.setPrimaryClip(ClipData.newPlainText("msime-user-words", sb.toString()));
+            Toast.makeText(this, "已导出 " + words.length + " 条到剪贴板", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void importWords() {
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard == null || !clipboard.hasPrimaryClip()) {
+            Toast.makeText(this, "剪贴板为空", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        ClipData clip = clipboard.getPrimaryClip();
+        if (clip == null || clip.getItemCount() == 0) return;
+        CharSequence text = clip.getItemAt(0).coerceToText(this);
+        if (text == null) return;
+        int imported = 0;
+        for (String line : text.toString().split("\n")) {
+            line = line.trim();
+            if (line.isEmpty()) continue;
+            String[] parts = line.split("\t");
+            if (parts.length >= 2) {
+                engine.addUserWord(parts[0], parts[1]);
+                imported++;
+            }
+        }
+        engine.saveUserDictionary();
+        refreshWords();
+        Toast.makeText(this, "已导入 " + imported + " 条", Toast.LENGTH_SHORT).show();
     }
 
     private void addPhrase() {

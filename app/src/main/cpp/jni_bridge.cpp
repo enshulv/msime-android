@@ -174,6 +174,20 @@ JNIEXPORT jboolean JNICALL Java_app_msime_android_core_MsimeEngine_nativeDeleteC
     return msime_delete_candidate(session_of(handle), value.c_str()) ? JNI_TRUE : JNI_FALSE;
 }
 
+JNIEXPORT jboolean JNICALL Java_app_msime_android_core_MsimeEngine_nativePinCandidate(JNIEnv *env, jobject,
+                                                                                       jlong handle, jstring text) {
+    std::string value = jstring_to_utf8(env, text);
+    return msime_pin_candidate(session_of(handle), value.c_str()) ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jboolean JNICALL Java_app_msime_android_core_MsimeEngine_nativeAddUserWord(JNIEnv *env, jobject,
+                                                                                     jlong handle, jstring key,
+                                                                                     jstring text) {
+    std::string k = jstring_to_utf8(env, key);
+    std::string t = jstring_to_utf8(env, text);
+    return msime_user_add_word(session_of(handle), k.c_str(), t.c_str()) ? JNI_TRUE : JNI_FALSE;
+}
+
 JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativePunctuation(JNIEnv *env, jobject, jlong handle,
                                                                                     jchar ch) {
     return utf8_to_jstring(env, msime_punctuation(session_of(handle), static_cast<char>(ch)));

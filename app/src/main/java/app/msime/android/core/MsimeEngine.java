@@ -111,6 +111,8 @@ public final class MsimeEngine implements AutoCloseable {
     public String commitRaw() { return nativeCommitRaw(nativeHandle); }
     public String space() { return nativeSpace(nativeHandle); }
     public boolean deleteCandidate(String text) { return nativeDeleteCandidate(nativeHandle, text); }
+    public boolean pinCandidate(String text) { return nativePinCandidate(nativeHandle, text); }
+    public boolean addUserWord(String key, String text) { return nativeAddUserWord(nativeHandle, key, text); }
     public String punctuation(char ch) { return nativePunctuation(nativeHandle, ch); }
     public String closingPair(char ch) { return nativeClosingPair(nativeHandle, ch); }
     public void saveUserDictionary() { nativeSaveUserDictionary(nativeHandle); }
@@ -168,6 +170,8 @@ public final class MsimeEngine implements AutoCloseable {
     private static native String nativeCommitRaw(long handle);
     private static native String nativeSpace(long handle);
     private static native boolean nativeDeleteCandidate(long handle, String text);
+    private static native boolean nativePinCandidate(long handle, String text);
+    private static native boolean nativeAddUserWord(long handle, String key, String text);
     private static native String nativePunctuation(long handle, char ch);
     private static native String nativeClosingPair(long handle, char ch);
     private static native void nativeSaveUserDictionary(long handle);

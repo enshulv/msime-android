@@ -28,6 +28,10 @@ class UserDictionary {
     void add(const std::string &key, const std::string &value, int32_t increment = 1);
     void remove(const std::string &key, const std::string &value);
     bool remove_by_value(const std::string &value);
+    // Pins a word to the top of its reading's candidate list (large weight).
+    void pin(const std::string &key, const std::string &value);
+    // Weight at or above this value is treated as pinned by the UI.
+    static constexpr int32_t kPinnedWeight = 10000000;
     void clear();
     bool empty() const { return words_.empty(); }
     size_t size() const { return words_.size(); }
