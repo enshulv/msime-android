@@ -123,6 +123,20 @@ gradle wrapper            # 首次生成 gradle wrapper（或用 Android Studio 
 NDK 构建由 `app/src/main/cpp/CMakeLists.txt` 驱动：把 `engine/src/*.cpp` 与 `jni_bridge.cpp` 编成 `libmsime.so`
 （`ANDROID_STL=c++_static`，仅依赖 `log`），ABI 默认 `arm64-v8a` / `armeabi-v7a`。
 
+### 2.1 在模拟器上运行（x86_64）
+
+```bash
+# 一次性准备：emulator + system image + AVD
+sdkmanager "emulator" "system-images;android-34;default;x86_64"
+echo no | avdmanager create avd -n msime_test -k "system-images;android-34;default;x86_64" -d pixel_5
+# 构建、启动模拟器、安装并启用输入法
+bash tools/run_emulator.sh
+```
+
+APK 默认包含 `arm64-v8a` / `armeabi-v7a` / `x86_64` 三个 ABI；`HomeActivity` 顶部有一个
+测试输入框，点它即可唤出键盘。已实测：全拼 `nihao` → 你好、九宫格 `64426` → 你好、
+简繁切换、中文标点与空格智能转换、Emoji 分类面板与插入。
+
 ### 3. 主机端引擎测试（无需 Android SDK）
 
 ```bash

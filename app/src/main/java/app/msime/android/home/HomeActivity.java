@@ -10,6 +10,7 @@ import android.view.Gravity;
 import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -29,6 +30,14 @@ public class HomeActivity extends Activity {
         content.setBackgroundColor(Color.rgb(246, 247, 249));
         scroll.addView(content);
         setContentView(scroll);
+
+        EditText testInput = new EditText(this);
+        testInput.setHint("点这里试试输入法（墨石输入法键盘）");
+        testInput.setTextSize(16);
+        testInput.setSingleLine(false);
+        testInput.setMinLines(2);
+        content.addView(testInput, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView title = new TextView(this);
         title.setText("墨石输入法 · Android");

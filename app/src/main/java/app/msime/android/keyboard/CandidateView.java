@@ -7,6 +7,7 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
 
@@ -63,8 +64,17 @@ public class CandidateView extends View {
         }
     };
 
+    public CandidateView(Context context, AttributeSet attrs) {
+        super(context, attrs);
+        init(context);
+    }
+
     public CandidateView(Context context) {
         super(context);
+        init(context);
+    }
+
+    private void init(Context context) {
         boolean night = (context.getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         if (night) {

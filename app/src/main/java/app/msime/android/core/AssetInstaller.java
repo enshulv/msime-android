@@ -77,23 +77,31 @@ public final class AssetInstaller {
     }
 
     private static void copyAsset(Context context, String assetPath, File target) {
-        try {
-            long assetSize = -1;
-            try {
-                assetSize = context.getAssets().openFd(assetPath).getLength();
-            } catch (Exception ignored) {
-                // Compressed assets do not expose a file descriptor; fall back to
-                // "copy if missing".
-            }
-            if (target.exists() && (assetSize < 0 || target.length() == assetSize)) return;
+        // Always copy: installIfNeeded() is gated by the version marker, and a
+        // previous copy may have been interrupted (truncated file). The copy is
+        // written to a temp file and renamed so a partial file never survives.
+        File temp = new File(target.getParentFile(), target.getName() + ".tmp");
+        try (InputStream in = context.getAssets().open(assetPath);
+             OutputStream out = new FileOutputStream(temp)) {
+            byte[] buffer = new byte[64 * 1024];
+            int read;
+            while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
+            out.flush();
+        } catch (Exception ignored) {
+            temp.delete();
+            return;
+        }
+        if (target.exists()) target.delete();
+        if (!temp.renameTo(target)) {
+            // Fallback: copy over the target directly.
             try (InputStream in = context.getAssets().open(assetPath);
                  OutputStream out = new FileOutputStream(target)) {
                 byte[] buffer = new byte[64 * 1024];
                 int read;
                 while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
+            } catch (Exception ignored) {
             }
-        } catch (Exception ignored) {
-            // Asset missing: engine still runs with the literal candidate path.
+            temp.delete();
         }
     }
 }

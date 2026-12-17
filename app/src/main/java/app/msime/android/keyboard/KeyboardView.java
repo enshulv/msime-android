@@ -9,6 +9,7 @@ import android.graphics.RectF;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.HapticFeedbackConstants;
+import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
 
@@ -78,8 +79,17 @@ public class KeyboardView extends View {
 
     private Listener listener;
 
+    public KeyboardView(Context context, AttributeSet attrs) {
+        super(context, attrs);
+        init(context);
+    }
+
     public KeyboardView(Context context) {
         super(context);
+        init(context);
+    }
+
+    private void init(Context context) {
         boolean night = (context.getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         if (night) {
@@ -113,8 +123,17 @@ public class KeyboardView extends View {
             for (int i = 0; i < row.size(); i++) rects.add(new RectF());
             keyRects.add(rects);
         }
+        relayoutIfSized();
         requestLayout();
         invalidate();
+    }
+
+    /** Recomputes key rectangles when the view already has a size (setLayout /
+     * setSymbolGroups called after the first layout pass). */
+    private void relayoutIfSized() {
+        if (getWidth() > 0 && getHeight() > 0) {
+            layoutRects(getWidth(), getHeight());
+        }
     }
 
     public int getLayout() { return layout; }
@@ -132,6 +151,7 @@ public class KeyboardView extends View {
         this.symbolPage = 0;
         layout = LAYOUT_SYMBOLS;
         rebuildSymbols();
+        relayoutIfSized();
         requestLayout();
         invalidate();
     }
@@ -140,6 +160,7 @@ public class KeyboardView extends View {
         this.symbolGroup = Math.max(0, Math.min(group, groupNames.size() - 1));
         this.symbolPage = 0;
         rebuildSymbols();
+        relayoutIfSized();
         invalidate();
     }
 

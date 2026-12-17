@@ -139,7 +139,6 @@ class Session {
 
   private:
     DecodeOptions decode_options() const;
-    std::string apply_output_conversion(std::string text) const;
 
     const Dictionary *dict_ = nullptr;
     const Dictionary *english_ = nullptr;

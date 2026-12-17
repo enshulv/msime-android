@@ -52,11 +52,6 @@ DecodeOptions Session::decode_options() const {
     return opts;
 }
 
-std::string Session::apply_output_conversion(std::string text) const {
-    if (options_.traditional) return to_traditional(text);
-    return text;
-}
-
 std::string Session::preedit() const {
     if (raw_.empty()) return {};
     if (options_.mode == InputMode::English) return display_raw_.empty() ? raw_ : display_raw_;
@@ -468,6 +463,11 @@ void Session::refresh() {
                                    0.0, static_cast<int>(raw_.size()), true, 0, false});
     }
     rank_candidates(merged, 96);
+    // Traditional output: convert the displayed candidates too, so the list
+    // and the committed text agree.
+    if (options_.traditional && options_.mode == InputMode::Chinese) {
+        for (auto &candidate : merged) candidate.text = to_traditional(candidate.text);
+    }
     candidates_ = std::move(merged);
 }
 
@@ -490,7 +490,7 @@ std::string Session::select(size_t index) {
         }
     }
 
-    std::string text = apply_output_conversion(candidate.text);
+    std::string text = candidate.text;
     int consumed = candidate.consumed_raw;
     if (helpcode_active_) consumed = static_cast<int>(raw_.size());
     if (consumed <= 0 || consumed >= static_cast<int>(raw_.size())) {
