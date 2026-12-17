@@ -67,28 +67,39 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
     private ClipboardManager clipboardManager;
     private ClipboardManager.OnPrimaryClipChangedListener clipListener;
 
+    private volatile boolean engineReady = false;
+
     @Override
     public void onCreate() {
         super.onCreate();
         settings = new SettingsStore(this);
         clipboard = new ClipboardHistory(this);
-        AssetInstaller.installIfNeeded(this);
         engine = new MsimeEngine();
-        File dictDir = AssetInstaller.dictDir(this);
-        engine.init(new File(dictDir, "pinyin.dict").getAbsolutePath(),
-                new File(dictDir, "english.dict").getAbsolutePath(),
-                AssetInstaller.userDictFile(this).getAbsolutePath());
-        engine.loadZhuyin(new File(dictDir, "zhuyin.dict").getAbsolutePath());
-        loadQuickPhrases();
-        applySettings();
         registerClipboardListener();
+        // Asset copy + dictionary load happen on a background thread so the
+        // keyboard can appear immediately; key input waits for readiness.
+        new Thread(() -> {
+            AssetInstaller.installIfNeeded(this);
+            File dictDir = AssetInstaller.dictDir(this);
+            engine.init(new File(dictDir, "pinyin.dict").getAbsolutePath(),
+                    new File(dictDir, "english.dict").getAbsolutePath(),
+                    AssetInstaller.userDictFile(this).getAbsolutePath());
+            engine.loadZhuyin(new File(dictDir, "zhuyin.dict").getAbsolutePath());
+            loadQuickPhrases();
+            engineReady = true;
+            handler.post(() -> {
+                applySettings();
+                applyKeyboardLayout();
+                updateView();
+            });
+        }, "msime-init").start();
     }
 
     @Override
     public void onDestroy() {
         unregisterClipboardListener();
         if (engine != null) {
-            engine.saveUserDictionary();
+            if (engineReady) engine.saveUserDictionary();
             engine.close();
             engine = null;
         }
@@ -162,7 +173,7 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
     public void onStartInputView(EditorInfo info, boolean restarting) {
         super.onStartInputView(info, restarting);
         inputViewShownAt = System.currentTimeMillis();
-        applySettings();
+        if (engineReady) applySettings();
         if (engine != null) engine.clear();
         hidePanel();
         applyKeyboardLayout();
@@ -351,6 +362,10 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
     @Override
     public void onKey(KeyboardLayouts.Key key, int action) {
         if (engine == null || key == null) return;
+        if (!engineReady) {
+            // Dictionary still loading: only allow non-composition keys.
+            if (key.code == null || !(key.code.equals("lang") || key.code.equals("settings"))) return;
+        }
         String code = key.code;
         if (action == KeyboardLayouts.ACTION_LONG_PRESS) {
             handleLongPress(key);
@@ -577,6 +592,7 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
 
     @Override
     public void onCandidateSelected(int index) {
+        if (!engineReady) return;
         String text = engine.select(index);
         InputConnection ic = getCurrentInputConnection();
         if (ic != null && text != null && !text.isEmpty()) {
@@ -774,6 +790,10 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
 
     private void updateView() {
         if (engine == null || candidateView == null) return;
+        if (!engineReady) {
+            candidateView.setCandidates("词库加载中…", new ArrayList<>());
+            return;
+        }
         InputConnection ic = getCurrentInputConnection();
         String preedit = engine.preedit();
         if (engine.composing()) {

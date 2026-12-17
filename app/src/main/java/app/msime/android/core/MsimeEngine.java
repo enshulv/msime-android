@@ -66,31 +66,31 @@ public final class MsimeEngine implements AutoCloseable {
         nativeHandle = nativeCreate();
     }
 
-    public boolean init(String pinyinDict, String englishDict, String userDict) {
+    public synchronized boolean init(String pinyinDict, String englishDict, String userDict) {
         return nativeInit(nativeHandle, pinyinDict, englishDict, userDict);
     }
 
-    public boolean loadWubi(String wubiDict) { return nativeLoadWubi(nativeHandle, wubiDict); }
-    public boolean loadZhuyin(String zhuyinDict) { return nativeLoadZhuyin(nativeHandle, zhuyinDict); }
-    public boolean setHelpcode(String helpcodePath) { return nativeSetHelpcode(nativeHandle, helpcodePath); }
-    public void setScheme(int scheme) { nativeSetScheme(nativeHandle, scheme); }
-    public void setShuangpin(int index) { nativeSetShuangpin(nativeHandle, index); }
-    public void setGrid(int grid) { nativeSetGrid(nativeHandle, grid); }
-    public void setMode(int mode) { nativeSetMode(nativeHandle, mode); }
-    public void setFuzzy(int rules) { nativeSetFuzzy(nativeHandle, rules); }
-    public void setOption(int option, boolean value) { nativeSetOption(nativeHandle, option, value); }
-    public boolean getOption(int option) { return nativeGetOption(nativeHandle, option); }
+    public synchronized boolean loadWubi(String wubiDict) { return nativeLoadWubi(nativeHandle, wubiDict); }
+    public synchronized boolean loadZhuyin(String zhuyinDict) { return nativeLoadZhuyin(nativeHandle, zhuyinDict); }
+    public synchronized boolean setHelpcode(String helpcodePath) { return nativeSetHelpcode(nativeHandle, helpcodePath); }
+    public synchronized void setScheme(int scheme) { nativeSetScheme(nativeHandle, scheme); }
+    public synchronized void setShuangpin(int index) { nativeSetShuangpin(nativeHandle, index); }
+    public synchronized void setGrid(int grid) { nativeSetGrid(nativeHandle, grid); }
+    public synchronized void setMode(int mode) { nativeSetMode(nativeHandle, mode); }
+    public synchronized void setFuzzy(int rules) { nativeSetFuzzy(nativeHandle, rules); }
+    public synchronized void setOption(int option, boolean value) { nativeSetOption(nativeHandle, option, value); }
+    public synchronized boolean getOption(int option) { return nativeGetOption(nativeHandle, option); }
 
-    public boolean inputLetter(char ch) { return nativeInputLetter(nativeHandle, ch); }
-    public boolean inputDigit(char ch) { return nativeInputDigit(nativeHandle, ch); }
-    public void setRaw(String raw) { nativeSetRaw(nativeHandle, raw); }
-    public boolean backspace() { return nativeBackspace(nativeHandle); }
-    public void clear() { nativeClear(nativeHandle); }
-    public String preedit() { return nativePreedit(nativeHandle); }
-    public String raw() { return nativeRaw(nativeHandle); }
-    public boolean composing() { return nativeComposing(nativeHandle); }
+    public synchronized boolean inputLetter(char ch) { return nativeInputLetter(nativeHandle, ch); }
+    public synchronized boolean inputDigit(char ch) { return nativeInputDigit(nativeHandle, ch); }
+    public synchronized void setRaw(String raw) { nativeSetRaw(nativeHandle, raw); }
+    public synchronized boolean backspace() { return nativeBackspace(nativeHandle); }
+    public synchronized void clear() { nativeClear(nativeHandle); }
+    public synchronized String preedit() { return nativePreedit(nativeHandle); }
+    public synchronized String raw() { return nativeRaw(nativeHandle); }
+    public synchronized boolean composing() { return nativeComposing(nativeHandle); }
 
-    public List<Candidate> candidates() {
+    public synchronized List<Candidate> candidates() {
         String[] raw = nativeCandidates(nativeHandle);
         List<Candidate> list = new ArrayList<>(raw.length);
         for (String entry : raw) {
@@ -107,37 +107,37 @@ public final class MsimeEngine implements AutoCloseable {
         return list;
     }
 
-    public String select(int index) { return nativeSelect(nativeHandle, index); }
-    public String commitRaw() { return nativeCommitRaw(nativeHandle); }
-    public String space() { return nativeSpace(nativeHandle); }
-    public boolean deleteCandidate(String text) { return nativeDeleteCandidate(nativeHandle, text); }
-    public boolean pinCandidate(String text) { return nativePinCandidate(nativeHandle, text); }
-    public boolean addUserWord(String key, String text) { return nativeAddUserWord(nativeHandle, key, text); }
-    public String punctuation(char ch) { return nativePunctuation(nativeHandle, ch); }
-    public String closingPair(char ch) { return nativeClosingPair(nativeHandle, ch); }
-    public void saveUserDictionary() { nativeSaveUserDictionary(nativeHandle); }
-    public void setContext(String context) { nativeSetContext(nativeHandle, context); }
+    public synchronized String select(int index) { return nativeSelect(nativeHandle, index); }
+    public synchronized String commitRaw() { return nativeCommitRaw(nativeHandle); }
+    public synchronized String space() { return nativeSpace(nativeHandle); }
+    public synchronized boolean deleteCandidate(String text) { return nativeDeleteCandidate(nativeHandle, text); }
+    public synchronized boolean pinCandidate(String text) { return nativePinCandidate(nativeHandle, text); }
+    public synchronized boolean addUserWord(String key, String text) { return nativeAddUserWord(nativeHandle, key, text); }
+    public synchronized String punctuation(char ch) { return nativePunctuation(nativeHandle, ch); }
+    public synchronized String closingPair(char ch) { return nativeClosingPair(nativeHandle, ch); }
+    public synchronized void saveUserDictionary() { nativeSaveUserDictionary(nativeHandle); }
+    public synchronized void setContext(String context) { nativeSetContext(nativeHandle, context); }
 
-    public void addQuickPhrase(String code, String text) { nativeAddQuickPhrase(nativeHandle, code, text); }
-    public String[] quickPhrases() { return nativeQuickPhrases(nativeHandle); }
-    public boolean removeQuickPhrase(String text) { return nativeRemoveQuickPhrase(nativeHandle, text); }
-    public String[] userWords() { return nativeUserWords(nativeHandle); }
-    public boolean removeUserWord(String text) { return nativeRemoveUserWord(nativeHandle, text); }
+    public synchronized void addQuickPhrase(String code, String text) { nativeAddQuickPhrase(nativeHandle, code, text); }
+    public synchronized String[] quickPhrases() { return nativeQuickPhrases(nativeHandle); }
+    public synchronized boolean removeQuickPhrase(String text) { return nativeRemoveQuickPhrase(nativeHandle, text); }
+    public synchronized String[] userWords() { return nativeUserWords(nativeHandle); }
+    public synchronized boolean removeUserWord(String text) { return nativeRemoveUserWord(nativeHandle, text); }
 
-    public String[] queryEmoji(String keyword, int limit) { return nativeQueryEmoji(nativeHandle, keyword, limit); }
-    public String[] queryKaomoji(String keyword, int limit) { return nativeQueryKaomoji(nativeHandle, keyword, limit); }
-    public String[] querySymbols(String keyword, int limit) { return nativeQuerySymbols(nativeHandle, keyword, limit); }
-    public int emojiCategoryCount() { return nativeEmojiCategoryCount(); }
-    public String emojiCategoryName(int index) { return nativeEmojiCategoryName(index); }
-    public String[] queryEmojiCategory(int category, int limit) {
+    public synchronized String[] queryEmoji(String keyword, int limit) { return nativeQueryEmoji(nativeHandle, keyword, limit); }
+    public synchronized String[] queryKaomoji(String keyword, int limit) { return nativeQueryKaomoji(nativeHandle, keyword, limit); }
+    public synchronized String[] querySymbols(String keyword, int limit) { return nativeQuerySymbols(nativeHandle, keyword, limit); }
+    public synchronized int emojiCategoryCount() { return nativeEmojiCategoryCount(); }
+    public synchronized String emojiCategoryName(int index) { return nativeEmojiCategoryName(index); }
+    public synchronized String[] queryEmojiCategory(int category, int limit) {
         return nativeQueryEmojiCategory(nativeHandle, category, limit);
     }
-    public int symbolGroupCount() { return nativeSymbolGroupCount(); }
-    public String symbolGroupName(int group) { return nativeSymbolGroupName(group); }
-    public String[] symbolGroupItems(int group) { return nativeSymbolGroupItems(group); }
+    public synchronized int symbolGroupCount() { return nativeSymbolGroupCount(); }
+    public synchronized String symbolGroupName(int group) { return nativeSymbolGroupName(group); }
+    public synchronized String[] symbolGroupItems(int group) { return nativeSymbolGroupItems(group); }
 
     @Override
-    public void close() {
+    public synchronized void close() {
         if (nativeHandle != 0) {
             nativeDestroy(nativeHandle);
             nativeHandle = 0;

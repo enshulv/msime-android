@@ -73,6 +73,8 @@ class NineKeyDecoder {
 
     KeyGrid grid_;
     SpellingTable table_;
+    std::unordered_map<std::string, std::vector<std::string>> syllables_by_code_;
+    size_t max_code_length_ = 0;
     mutable const Dictionary *english_indexed_ = nullptr;
     mutable std::vector<std::pair<std::string, const WordItem *>> english_by_code_;
 };

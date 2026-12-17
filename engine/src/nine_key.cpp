@@ -123,7 +123,13 @@ std::vector<std::string> SpellingTable::spellings_for(const std::string &code, s
     return result;
 }
 
-NineKeyDecoder::NineKeyDecoder(KeyGrid grid) : grid_(grid), table_(grid) {}
+NineKeyDecoder::NineKeyDecoder(KeyGrid grid) : grid_(grid), table_(grid) {
+    for (const auto &entry : table_.coded_syllables()) {
+        if (entry.second.empty()) continue;
+        syllables_by_code_[entry.second].push_back(entry.first);
+        max_code_length_ = std::max(max_code_length_, entry.second.size());
+    }
+}
 
 void NineKeyDecoder::ensure_english_index(const Dictionary &english) const {
     if (english_indexed_ == &english) return;
@@ -212,17 +218,18 @@ std::vector<Candidate> NineKeyDecoder::decode(const std::string &digits, const D
         std::sort(current.begin(), current.end(),
                   [](const Node &a, const Node &b) { return a.prior > b.prior; });
         if (current.size() > kBeam) current.resize(kBeam);
-        for (const auto &node : current) {
-            for (const auto &entry : coded) {
-                const auto &syllable = entry.first;
-                const auto &code = entry.second;
-                if (code.empty() || pos + code.size() > digits.size()) continue;
-                if (digits.compare(pos, code.size(), code) != 0) continue;
-                double prior = node.prior + std::log10(static_cast<double>(dict.syllable_weight(syllable)) + 1.0) - 6.0;
-                Node next{node.syllables, prior};
-                next.syllables.push_back(syllable);
-                auto &bucket = beam[pos + code.size()];
-                bucket.push_back(std::move(next));
+        const size_t max_len = std::min(max_code_length_, digits.size() - pos);
+        for (size_t len = 1; len <= max_len; ++len) {
+            auto found = syllables_by_code_.find(digits.substr(pos, len));
+            if (found == syllables_by_code_.end()) continue;
+            for (const auto &node : current) {
+                for (const auto &syllable : found->second) {
+                    double prior =
+                        node.prior + std::log10(static_cast<double>(dict.syllable_weight(syllable)) + 1.0) - 6.0;
+                    Node next{node.syllables, prior};
+                    next.syllables.push_back(syllable);
+                    beam[pos + len].push_back(std::move(next));
+                }
             }
         }
     }
@@ -237,7 +244,8 @@ std::vector<Candidate> NineKeyDecoder::decode(const std::string &digits, const D
 
     // Complete paths covering all digits.
     const auto &complete = beam[digits.size()];
-    for (size_t i = 0; i < complete.size() && i < kSpanBeam; ++i) {
+    const size_t complete_limit = std::min<size_t>(complete.size(), 6);
+    for (size_t i = 0; i < complete_limit; ++i) {
         const auto &path = complete[i].syllables;
         if (path.empty()) continue;
         DecodeOptions opts = options;
@@ -251,10 +259,14 @@ std::vector<Candidate> NineKeyDecoder::decode(const std::string &digits, const D
     }
 
     // Partial paths: complete syllables covering a prefix plus an unfinished
-    // trailing syllable prefix (or just a trailing piece).
+    // trailing syllable prefix (or just a trailing piece). Only the last few
+    // digits can form an unfinished syllable, so earlier positions are skipped.
+    std::unordered_set<std::string> seen_prefix_keys;
     for (size_t pos = 0; pos <= digits.size(); ++pos) {
         if (beam[pos].empty()) continue;
         if (pos == digits.size()) continue;
+        const size_t remaining_len = digits.size() - pos;
+        if (remaining_len > max_code_length_ + 1) continue;
         const std::string remaining = digits.substr(pos);
         const auto &pieces = table_.pieces_for(remaining);
         // Pieces whose code covers the whole remaining run (or is a prefix of
@@ -263,18 +275,16 @@ std::vector<Candidate> NineKeyDecoder::decode(const std::string &digits, const D
         for (const auto &piece : pieces) {
             if (piece.complete) continue;
             piece_names.push_back(piece.piece);
-            if (piece_names.size() >= 8) break;
+            if (piece_names.size() >= 4) break;
         }
-        // Also complete syllables whose code extends the remaining digits
-        // (e.g. "6" could still become "ni"=64? no: code of ni is 64 which
-        // starts with "6", so include complete syllables matching as prefix).
+        // Also complete syllables whose code extends the remaining digits.
         for (const auto &entry : coded) {
             if (starts_with(entry.second, remaining) && entry.second.size() > remaining.size()) {
                 piece_names.push_back(entry.first);
-                if (piece_names.size() >= 16) break;
+                if (piece_names.size() >= 8) break;
             }
         }
-        for (size_t i = 0; i < beam[pos].size() && i < 4; ++i) {
+        for (size_t i = 0; i < beam[pos].size() && i < 2; ++i) {
             const auto &prefix = beam[pos][i].syllables;
             std::string head_key;
             for (size_t s = 0; s < prefix.size(); ++s) {
@@ -283,6 +293,7 @@ std::vector<Candidate> NineKeyDecoder::decode(const std::string &digits, const D
             }
             for (const auto &piece : piece_names) {
                 std::string prefix_key = head_key.empty() ? piece : head_key + "'" + piece;
+                if (!seen_prefix_keys.insert(prefix_key).second) continue;
                 auto dict_items = dict.lookup_raw_prefix(prefix_key, 12);
                 for (const auto *item : dict_items) {
                     collected.push_back(Candidate{item->value, prefix_key, source::kNineKey, "",
