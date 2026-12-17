@@ -78,13 +78,14 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
         registerClipboardListener();
         // Asset copy + dictionary load happen on a background thread so the
         // keyboard can appear immediately; key input waits for readiness.
+        final MsimeEngine target = engine;
         new Thread(() -> {
             AssetInstaller.installIfNeeded(this);
             File dictDir = AssetInstaller.dictDir(this);
-            engine.init(new File(dictDir, "pinyin.dict").getAbsolutePath(),
+            target.init(new File(dictDir, "pinyin.dict").getAbsolutePath(),
                     new File(dictDir, "english.dict").getAbsolutePath(),
                     AssetInstaller.userDictFile(this).getAbsolutePath());
-            engine.loadZhuyin(new File(dictDir, "zhuyin.dict").getAbsolutePath());
+            target.loadZhuyin(new File(dictDir, "zhuyin.dict").getAbsolutePath());
             loadQuickPhrases();
             engineReady = true;
             handler.post(() -> {
@@ -108,7 +109,7 @@ public class MsimeInputService extends android.inputmethodservice.InputMethodSer
 
     private void loadQuickPhrases() {
         String raw = settings.getString(SettingsStore.K_QUICK_PHRASES, "");
-        if (raw == null || raw.isEmpty()) return;
+        if (raw == null || raw.isEmpty() || engine == null) return;
         for (String line : raw.split("\n")) {
             if (line.isEmpty()) continue;
             String[] parts = line.split("\t", 2);
