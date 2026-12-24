@@ -36,6 +36,7 @@ import app.msime.android.data.QuickPhraseLoader
 import app.msime.android.dictionary.DictionaryActivity
 import app.msime.android.ime.Composer
 import app.msime.android.ime.EditorTraits
+import app.msime.android.ime.EngineConfigurator
 import app.msime.android.ime.LanguageState
 import app.msime.android.ime.PrivacyGate
 import app.msime.android.ime.SmartPunctuation
@@ -65,6 +66,7 @@ class MsimeInputService :
         get() = engine!!
     private lateinit var settings: SettingsStore
     private lateinit var clipboard: ClipboardHistory
+    private lateinit var configurator: EngineConfigurator
 
     private var rootView: FrameLayout? = null
     private var candidateView: CandidateView? = null
@@ -103,8 +105,6 @@ class MsimeInputService :
     private var shiftOnce = false
     private var panelKind = ""
     private var pickerTab = 0
-    private var loadedWubiVersion = -1
-    private var loadedHelpcode = -1
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var capture: ClipboardCapture
 
@@ -114,6 +114,7 @@ class MsimeInputService :
     override fun onCreate() {
         super.onCreate()
         settings = SettingsStore(this)
+        configurator = EngineConfigurator(this, settings)
         languages = LanguageState(settings)
         clipboard = ClipboardHistory(this)
         clipboard.setLimit(settings.clipboardLimit())
@@ -309,79 +310,8 @@ class MsimeInputService :
     private fun applySettings() {
         val engine = engine ?: return
         keyboardType = settings.keyboardType()
-        val scheme: Int
-        var grid = MsimeEngine.GRID_NINE_KEY
-        if (keyboardType == SettingsStore.KEYBOARD_26) {
-            val chineseScheme = settings.chineseScheme()
-            scheme = when (chineseScheme) {
-                SettingsStore.SCHEME_SHUANGPIN -> MsimeEngine.SCHEME_SHUANGPIN
-                SettingsStore.SCHEME_WUBI -> MsimeEngine.SCHEME_WUBI
-                SettingsStore.SCHEME_ZHUYIN -> MsimeEngine.SCHEME_ZHUYIN
-                else -> MsimeEngine.SCHEME_QUANPIN
-            }
-            engine.setShuangpin(settings.shuangpinScheme())
-            if (scheme == MsimeEngine.SCHEME_WUBI) {
-                val version = settings.getInt(SettingsStore.K_WUBI_VERSION, 0)
-                if (version != loadedWubiVersion) {
-                    val file = if (version == 1) {
-                        "wubi98.dict"
-                    } else if (version == 2) {
-                        "wubixsj.dict"
-                    } else {
-                        "wubi.dict"
-                    }
-                    engine.loadWubi(File(AssetInstaller.dictDir(this), file).absolutePath)
-                    loadedWubiVersion = version
-                }
-            }
-        } else {
-            scheme = MsimeEngine.SCHEME_NINE_KEY
-            if (keyboardType == SettingsStore.KEYBOARD_14) {
-                grid = MsimeEngine.GRID_FOURTEEN_KEY
-            } else if (keyboardType == SettingsStore.KEYBOARD_18) {
-                grid = MsimeEngine.GRID_EIGHTEEN_KEY
-            }
-        }
-        engine.setScheme(scheme)
-        engine.setGrid(grid)
-        engine.setFuzzy(settings.fuzzyRules())
-        engine.setOption(MsimeEngine.OPT_JIANPIN, settings.getBool("opt_jianpin", true))
-        engine.setOption(MsimeEngine.OPT_SENTENCE, settings.getBool("opt_sentence", true))
-        engine.setOption(MsimeEngine.OPT_PREFIX_COMPLETION, settings.getBool("opt_prefix_completion", true))
-        engine.setOption(MsimeEngine.OPT_ENGLISH_MIX, settings.getBool("opt_english_mix", true))
-        engine.setOption(MsimeEngine.OPT_MIXED_EMOJI, settings.getBool("opt_mixed_emoji", true))
-        engine.setOption(MsimeEngine.OPT_MIXED_KAOMOJI, settings.getBool("opt_mixed_kaomoji", true))
-        engine.setOption(MsimeEngine.OPT_MIXED_DATE_TIME, settings.getBool("opt_mixed_date_time", true))
-        engine.setOption(MsimeEngine.OPT_MIXED_QUICK_PHRASE, settings.quickPhraseEnabled())
-        engine.setOption(MsimeEngine.OPT_V_MODE, settings.getBool("opt_v_mode", true))
+        configurator.apply(engine, keyboardType)
         applyLearning()
-        engine.setOption(MsimeEngine.OPT_CHINESE_PUNCTUATION, settings.getBool("opt_chinese_punctuation", true))
-        engine.setOption(MsimeEngine.OPT_FULL_WIDTH, settings.getBool("opt_full_width", false))
-        engine.setOption(MsimeEngine.OPT_TRADITIONAL, settings.getBool("opt_traditional", false))
-        engine.setOption(MsimeEngine.OPT_PAIRED_PUNCTUATION, settings.getBool("opt_paired_punctuation", true))
-        engine.setOption(MsimeEngine.OPT_UPPERCASE_LITERAL, settings.getBool("opt_uppercase_literal", true))
-        engine.setOption(MsimeEngine.OPT_NINE_KEY_ENGLISH, settings.getBool("opt_nine_key_english", true))
-        val helpcode = settings.getInt(SettingsStore.K_HELPCODE_SCHEME, 0)
-        engine.setOption(MsimeEngine.OPT_HELPCODE, helpcode != 0)
-        if (helpcode != loadedHelpcode) {
-            if (helpcode == 0) {
-                engine.setHelpcode("")
-            } else {
-                val files = arrayOf(
-                    "",
-                    "ziranma.txt",
-                    "xiaohe.txt",
-                    "lantian.txt",
-                    "shouyou2_0.txt",
-                    "shouyouplus.txt",
-                    "jiajia.txt"
-                )
-                val index = minOf(helpcode, files.size - 1)
-                val path = File(File(filesDir, "helpcode"), files[index]).absolutePath
-                engine.setHelpcode(path)
-            }
-            loadedHelpcode = helpcode
-        }
         clipboard.setLimit(settings.clipboardLimit())
         applyMode()
         keyboardView?.refreshColors()
