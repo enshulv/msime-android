@@ -82,8 +82,12 @@ class SettingsStoreTest {
             result
         }
         assertEquals(
-            listOf(50, 50, 50, 51, 999, 1000, 1000),
-            clamped("clipboard_limit", { store.clipboardLimit() }, Int.MIN_VALUE, 0, 50, 51, 999, 1000, 1001)
+            listOf(50, 50, 100, 200, 500, 1000),
+            clamped("clipboard_limit", { store.clipboardLimit() }, 0, 50, 100, 200, 500, 1000)
+        )
+        assertEquals(
+            listOf(50, 50, 50, 50, 50),
+            clamped("clipboard_limit", { store.clipboardLimit() }, Int.MIN_VALUE, 51, 999, 1001, Int.MAX_VALUE)
         )
         assertEquals(
             listOf(100, 100, 101, 700, 700),

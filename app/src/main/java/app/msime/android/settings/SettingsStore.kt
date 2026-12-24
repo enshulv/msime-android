@@ -47,7 +47,7 @@ class SettingsStore(context: Context) {
 
     fun clipboardLimit(): Int {
         val limit = getInt(K_CLIPBOARD_LIMIT, DEFAULT_CLIPBOARD_LIMIT)
-        return maxOf(CLIPBOARD_LIMITS[0], minOf(CLIPBOARD_LIMITS[CLIPBOARD_LIMITS.size - 1], limit))
+        return if (limit in SettingKeys.AndroidClipboardLimit.ALLOWED) limit else DEFAULT_CLIPBOARD_LIMIT
     }
 
     fun quickPhraseEnabled(): Boolean = getBool(K_QUICK_PHRASE_ENABLED, true)
