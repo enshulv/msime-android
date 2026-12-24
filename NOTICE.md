@@ -19,16 +19,16 @@
 
 | 本仓库文件 | fcitx5-android 参考源码 |
 |---|---|
-| `app/.../theme/ThemeManager.java` | `data/theme/Theme.kt`、`ThemePreset.kt`、`ThemePrefs.kt` |
-| `app/.../input/InputFeedbacks.java` | `data/InputFeedbacks.kt` |
-| `app/.../keyboard/KeyPopup.java` | `input/popup/PopupComponent.kt`、`PopupEntryUi.kt`、`PopupKeyboardUi.kt`、`PopupMenuUi.kt`、`PopupPreset.kt` |
-| `app/.../keyboard/KeyboardView.java` | `input/keyboard/KeyView.kt`、`CustomGestureView.kt`、`KeyDef.kt`、`KeyDefPreset.kt`、`SwipeSymbolDirection.kt` |
-| `app/.../keyboard/CandidateView.java` | `input/candidates/horizontal/HorizontalCandidateComponent.kt`、`CandidateItemUi.kt` |
-| `app/.../keyboard/ExpandedCandidateView.java` | `input/candidates/expanded/ExpandedCandidateLayout.kt`、`GridPagingCandidateViewAdapter.kt`、`window/GridExpandedCandidateWindow.kt` |
-| `app/.../core/PanelView.java`（选择器） | `input/picker/PickerLayout.kt`、`PickerTabsUi.kt`、`PickerPaginationUi.kt`、`PickerPageUi.kt`、`PickerWindow.kt` |
-| `app/.../clipboard/ClipboardPanel.java` | `input/clipboard/ClipboardUi.kt`、`ClipboardEntryUi.kt`、`ClipboardStateMachine.kt` |
-| `app/.../settings/SettingsActivity.java` | `ui/main/settings/behavior/*.kt`、`theme/ThemeSettingsFragment.kt` |
-| `app/.../home/HomeActivity.java` | `ui/setup/SetupActivity.kt`、`SetupFragment.kt`、`ui/main/MainFragment.kt` |
+| `app/.../theme/ThemeManager.kt` | `data/theme/Theme.kt`、`ThemePreset.kt`、`ThemePrefs.kt` |
+| `app/.../input/InputFeedbacks.kt` | `data/InputFeedbacks.kt` |
+| `app/.../keyboard/KeyPopup.kt` | `input/popup/PopupComponent.kt`、`PopupEntryUi.kt`、`PopupKeyboardUi.kt`、`PopupMenuUi.kt`、`PopupPreset.kt` |
+| `app/.../keyboard/KeyboardView.kt` | `input/keyboard/KeyView.kt`、`CustomGestureView.kt`、`KeyDef.kt`、`KeyDefPreset.kt`、`SwipeSymbolDirection.kt` |
+| `app/.../keyboard/CandidateView.kt` | `input/candidates/horizontal/HorizontalCandidateComponent.kt`、`CandidateItemUi.kt` |
+| `app/.../keyboard/ExpandedCandidateView.kt` | `input/candidates/expanded/ExpandedCandidateLayout.kt`、`GridPagingCandidateViewAdapter.kt`、`window/GridExpandedCandidateWindow.kt` |
+| `app/.../core/PanelView.kt`（选择器） | `input/picker/PickerLayout.kt`、`PickerTabsUi.kt`、`PickerPaginationUi.kt`、`PickerPageUi.kt`、`PickerWindow.kt` |
+| `app/.../clipboard/ClipboardPanel.kt` | `input/clipboard/ClipboardUi.kt`、`ClipboardEntryUi.kt`、`ClipboardStateMachine.kt` |
+| `app/.../settings/SettingsActivity.kt` | `ui/main/settings/behavior/*.kt`、`theme/ThemeSettingsFragment.kt` |
+| `app/.../home/HomeActivity.kt` | `ui/setup/SetupActivity.kt`、`SetupFragment.kt`、`ui/main/MainFragment.kt` |
 
 LGPL-2.1 许可证全文见 `LICENSE-fcitx5-android-LGPL-2.1.txt`（与 `LICENSE` 内容一致）。
 
@@ -36,7 +36,7 @@ LGPL-2.1 许可证全文见 `LICENSE-fcitx5-android-LGPL-2.1.txt`（与 `LICENSE
 
 - 路径：`../msime`（Rust 跨平台版，本项目作者自有）
 - 使用方式：核心算法移植（C++ 重写），以及剪贴板历史规范化 / 固定 / 容量上限策略
-  （`crates/client-core/src/clipboard.rs`）移植到 `ClipboardHistory.java`。
+  （`crates/client-core/src/clipboard.rs`）移植到 `ClipboardHistory.kt`。
 
 ### 字体与图标
 

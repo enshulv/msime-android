@@ -1,0 +1,419 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2021-2026 Fcitx5 for Android Contributors
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ *
+ * Adapted from fcitx5-android input/popup/PopupComponent.kt,
+ * PopupEntryUi.kt, PopupKeyboardUi.kt, PopupMenuUi.kt and PopupPreset.kt.
+ * Rewritten in Java as a lightweight overlay hosted inside the IME window.
+ */
+package app.msime.android.keyboard
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.PopupWindow
+import android.widget.TextView
+import androidx.core.content.res.ResourcesCompat
+import app.msime.android.R
+import app.msime.android.theme.ThemeManager
+
+class KeyPopup(private val overlay: FrameLayout) {
+    class MenuItem(@JvmField val label: String, @JvmField val action: () -> Unit)
+
+    private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val subPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var regular: Typeface? = null
+    private var medium: Typeface? = null
+
+    private var colorPopupBg = 0
+    private var colorPopupText = 0
+    private var colorAltText = 0
+    private var colorActiveBg = 0
+    private var colorActiveFg = 0
+    private var colorDivider = 0
+
+    private var previewView: PreviewView? = null
+    private var altView: AltKeyboardView? = null
+    private var menuWindow: PopupWindow? = null
+
+    private var altItems: Array<String>? = null
+    private var altFocused = -1
+
+    init {
+        overlay.isClickable = false
+        overlay.isFocusable = false
+        refreshColors()
+    }
+
+    fun refreshColors() {
+        val ctx = overlay.context
+        val pal = ThemeManager.keyboardPalette(ctx)
+        colorPopupBg = pal.popupBackground
+        colorPopupText = pal.popupText
+        colorAltText = pal.altKeyText
+        colorActiveBg = pal.activeBackground
+        colorActiveFg = pal.activeForeground
+        colorDivider = pal.divider
+        bgPaint.color = colorPopupBg
+        textPaint.color = colorPopupText
+        subPaint.color = colorAltText
+        val noto = ResourcesCompat.getFont(ctx, R.font.noto_sans_sc_regular)
+        val notoMedium = ResourcesCompat.getFont(ctx, R.font.noto_sans_sc_medium)
+        if (noto != null) regular = noto
+        if (notoMedium != null) medium = notoMedium
+        if (regular != null) {
+            textPaint.typeface = regular
+            subPaint.typeface = regular
+        }
+        dismissPreview()
+        dismissAlt()
+    }
+
+    fun showPreview(keyRectInOverlay: RectF, main: String?, sub: String?) {
+        dismissAlt()
+        val ctx = overlay.context
+        val preview = previewView ?: PreviewView(ctx).also {
+            previewView = it
+            overlay.addView(it)
+        }
+        preview.setContent(main ?: "", sub ?: "")
+        val overlayW = if (overlay.width > 0) overlay.width else 1080
+        val overlayH = if (overlay.height > 0) overlay.height else 1920
+        val width = maxOf(dp(ctx, 38f), Math.round(keyRectInOverlay.width()))
+        val height = dp(ctx, 48f)
+        val cx = keyRectInOverlay.centerX()
+        var left = Math.round(cx - width / 2f)
+        left = maxOf(dp(ctx, 2f), minOf(overlayW - width - dp(ctx, 2f), left))
+        var top = Math.round(keyRectInOverlay.top) - height - dp(ctx, 4f)
+        if (top < 0) top = minOf(overlayH - height, Math.round(keyRectInOverlay.bottom) + dp(ctx, 4f))
+        val lp = FrameLayout.LayoutParams(width, height)
+        lp.leftMargin = left
+        lp.topMargin = maxOf(0, top)
+        preview.layoutParams = lp
+        preview.visibility = View.VISIBLE
+        preview.invalidate()
+    }
+
+    fun dismissPreview() {
+        previewView?.visibility = View.GONE
+    }
+
+    fun showAltKeyboard(keyRectInOverlay: RectF, items: Array<String>?) {
+        dismissPreview()
+        if (items == null || items.isEmpty()) return
+        dismissAlt()
+        val ctx = overlay.context
+        val count = minOf(items.size, 12)
+        val shown = items.copyOfRange(0, count)
+        altItems = shown
+        altFocused = 0
+        val view = altView ?: AltKeyboardView(ctx).also {
+            altView = it
+            overlay.addView(it)
+        }
+        view.setItems(shown, keyRectInOverlay)
+        view.visibility = View.VISIBLE
+        view.invalidate()
+    }
+
+    fun dismissAlt() {
+        altFocused = -1
+        altItems = null
+        altView?.visibility = View.GONE
+    }
+
+    val isAltShowing: Boolean
+        get() = altView?.visibility == View.VISIBLE
+
+    fun onMove(overlayX: Float, overlayY: Float): Boolean {
+        val view = altView
+        if (view == null || !isAltShowing || altItems == null) return true
+        val index = view.hitTest(overlayX, overlayY)
+        if (index == OUTSIDE_CANCEL) {
+            if (altFocused != -1) {
+                altFocused = -1
+                view.setFocused(-1)
+            }
+            return false
+        }
+        if (index >= 0 && index != altFocused) {
+            altFocused = index
+            view.setFocused(index)
+        }
+        return true
+    }
+
+    fun commitAlt(): String? {
+        var result: String? = null
+        val items = altItems
+        if (altFocused >= 0 && items != null && altFocused < items.size) {
+            result = items[altFocused]
+        }
+        dismissAlt()
+        return result
+    }
+
+    fun toOverlayX(rawX: Float): Float {
+        val loc = IntArray(2)
+        overlay.getLocationOnScreen(loc)
+        return rawX - loc[0]
+    }
+
+    fun toOverlayY(rawY: Float): Float {
+        val loc = IntArray(2)
+        overlay.getLocationOnScreen(loc)
+        return rawY - loc[1]
+    }
+
+    fun showMenu(anchor: View, items: List<MenuItem>?) {
+        if (items.isNullOrEmpty()) return
+        val loc = IntArray(2)
+        anchor.getLocationOnScreen(loc)
+        showMenuAt(anchor, loc[0] + anchor.width / 2, loc[1], items)
+    }
+
+    fun showMenuAt(anchor: View, screenX: Int, screenY: Int, items: List<MenuItem>?) {
+        if (items.isNullOrEmpty()) return
+        dismissMenu()
+        val ctx = overlay.context
+        val list = LinearLayout(ctx)
+        list.orientation = LinearLayout.VERTICAL
+        val bg = GradientDrawable()
+        bg.setColor(colorPopupBg)
+        bg.cornerRadius = dp(ctx, 12f).toFloat()
+        list.background = bg
+        val padV = dp(ctx, 4f)
+        list.setPadding(dp(ctx, 4f), padV, dp(ctx, 4f), padV)
+        for (item in items) {
+            val tv = TextView(ctx)
+            tv.text = item.label
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            tv.setTextColor(colorPopupText)
+            tv.typeface = regular ?: Typeface.DEFAULT
+            tv.gravity = Gravity.CENTER_VERTICAL
+            tv.setPadding(dp(ctx, 16f), dp(ctx, 10f), dp(ctx, 16f), dp(ctx, 10f))
+            tv.minWidth = dp(ctx, 132f)
+            val ripple = TypedValue()
+            if (ctx.theme.resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)) {
+                tv.setBackgroundResource(ripple.resourceId)
+            }
+            tv.setOnClickListener {
+                dismissMenu()
+                item.action()
+            }
+            list.addView(tv)
+        }
+        val window = PopupWindow(
+            list,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            true
+        )
+        menuWindow = window
+        window.setBackgroundDrawable(ColorDrawable(0))
+        window.isOutsideTouchable = true
+        window.elevation = dp(ctx, 4f).toFloat()
+        val screen = IntArray(2)
+        anchor.getLocationOnScreen(screen)
+        val screenW = ctx.resources.displayMetrics.widthPixels
+        val screenH = ctx.resources.displayMetrics.heightPixels
+        list.measure(
+            View.MeasureSpec.makeMeasureSpec(screenW, View.MeasureSpec.AT_MOST),
+            View.MeasureSpec.makeMeasureSpec(screenH, View.MeasureSpec.AT_MOST)
+        )
+        val menuW = list.measuredWidth
+        val menuH = list.measuredHeight
+        val x = maxOf(0, minOf(screenW - menuW, screenX - menuW / 2))
+        var y = screenY - menuH - dp(ctx, 8f)
+        if (y < 0) y = minOf(screenH - menuH, screenY + dp(ctx, 8f))
+        window.showAtLocation(anchor, Gravity.TOP or Gravity.START, x, y)
+    }
+
+    fun dismissMenu() {
+        val window = menuWindow ?: return
+        try {
+            window.dismiss()
+        } catch (ignored: Exception) {
+        }
+        menuWindow = null
+    }
+
+    fun dismissAll() {
+        dismissPreview()
+        dismissAlt()
+        dismissMenu()
+    }
+
+    private fun dp(ctx: Context, value: Float): Int = Math.round(value * ctx.resources.displayMetrics.density)
+
+    @Suppress("DEPRECATION")
+    private fun sp(ctx: Context, value: Float): Float = value * ctx.resources.displayMetrics.scaledDensity
+
+    private inner class PreviewView(context: Context) : View(context) {
+        private var main = ""
+        private var sub = ""
+
+        init {
+            setLayerType(LAYER_TYPE_SOFTWARE, null)
+        }
+
+        fun setContent(main: String, sub: String) {
+            this.main = main
+            this.sub = sub
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val w = width.toFloat()
+            val h = height.toFloat()
+            val radius = dp(context, 8f).toFloat()
+            bgPaint.color = colorPopupBg
+            bgPaint.setShadowLayer(dp(context, 2f).toFloat(), 0f, dp(context, 1f).toFloat(), 0x40000000)
+            canvas.drawRoundRect(RectF(0f, 0f, w, h), radius, radius, bgPaint)
+            bgPaint.clearShadowLayer()
+            textPaint.color = colorPopupText
+            textPaint.textAlign = Paint.Align.CENTER
+            textPaint.typeface = medium ?: Typeface.DEFAULT_BOLD
+            textPaint.textSize = sp(context, 23f)
+            val fm = textPaint.fontMetrics
+            var cy = h / 2f - (fm.ascent + fm.descent) / 2f
+            if (sub.isNotEmpty() && main.length == 1) {
+                cy -= dp(context, 4f)
+                canvas.drawText(main, w / 2f, cy, textPaint)
+                subPaint.color = colorAltText
+                subPaint.textAlign = Paint.Align.CENTER
+                subPaint.textSize = sp(context, 10f)
+                canvas.drawText(sub, w / 2f, h - dp(context, 8f), subPaint)
+            } else {
+                canvas.drawText(main, w / 2f, cy, textPaint)
+            }
+        }
+    }
+
+    private inner class AltKeyboardView(context: Context) : View(context) {
+        private var items = emptyArray<String>()
+        private var columns = 1
+        private var rows = 1
+        private var cellW = 0
+        private var cellH = 0
+        private val container = RectF()
+        private val cells = ArrayList<RectF>()
+        private var focused = 0
+        private val triggerRect = RectF()
+
+        init {
+            setLayerType(LAYER_TYPE_SOFTWARE, null)
+        }
+
+        fun setItems(items: Array<String>, trigger: RectF) {
+            this.items = items
+            triggerRect.set(trigger)
+            val count = items.size
+            columns = minOf(count, 6)
+            rows = (count + columns - 1) / columns
+            cellW = dp(context, 42f)
+            cellH = dp(context, 42f)
+            val pad = dp(context, 4f)
+            val popupW = columns * cellW + pad * 2
+            val popupH = rows * cellH + pad * 2
+            val host = this@KeyPopup.overlay
+            val overlayW = if (host.width > 0) host.width else 1080
+            val overlayH = if (host.height > 0) host.height else 1920
+            val cx = trigger.centerX()
+            var left = Math.round(cx - popupW / 2f)
+            left = maxOf(pad, minOf(overlayW - popupW - pad, left))
+            var top = Math.round(trigger.top) - popupH - pad
+            if (top < 0) top = minOf(overlayH - popupH, Math.round(trigger.bottom) + pad)
+            container.set(
+                left.toFloat(),
+                maxOf(0, top).toFloat(),
+                (left + popupW).toFloat(),
+                (maxOf(0, top) + popupH).toFloat()
+            )
+            cells.clear()
+            for (r in 0 until rows) {
+                for (c in 0 until columns) {
+                    val idx = r * columns + c
+                    if (idx >= items.size) continue
+                    val l = container.left + pad + c * cellW
+                    val t = container.top + pad + r * cellH
+                    cells.add(RectF(l, t, l + cellW, t + cellH))
+                }
+            }
+            layoutParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        }
+
+        fun setFocused(index: Int) {
+            focused = index
+            invalidate()
+        }
+
+        fun hitTest(x: Float, y: Float): Int {
+            val margin = dp(context, 24f).toFloat()
+            if (x < container.left - margin || x > container.right + margin ||
+                y < container.top - margin || y > container.bottom + margin
+            ) {
+                return OUTSIDE_CANCEL
+            }
+            for (i in cells.indices) {
+                if (cells[i].contains(x, y)) return i
+            }
+            var col = Math.floor(((x - container.left - dp(context, 4f)) / cellW).toDouble()).toInt()
+            var row = Math.floor(((y - container.top - dp(context, 4f)) / cellH).toDouble()).toInt()
+            col = maxOf(0, minOf(columns - 1, col))
+            row = maxOf(0, minOf(rows - 1, row))
+            val idx = row * columns + col
+            return minOf(idx, items.size - 1)
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            if (items.isEmpty()) return
+            val radius = dp(context, 8f).toFloat()
+            bgPaint.color = colorPopupBg
+            bgPaint.setShadowLayer(dp(context, 2f).toFloat(), 0f, dp(context, 1f).toFloat(), 0x40000000)
+            canvas.drawRoundRect(container, radius, radius, bgPaint)
+            bgPaint.clearShadowLayer()
+            textPaint.textAlign = Paint.Align.CENTER
+            textPaint.typeface = regular ?: Typeface.DEFAULT
+            textPaint.textSize = sp(context, 20f)
+            var i = 0
+            while (i < cells.size && i < items.size) {
+                val cell = cells[i]
+                val active = i == focused
+                if (active) {
+                    bgPaint.color = colorActiveBg
+                    canvas.drawRoundRect(cell, radius, radius, bgPaint)
+                }
+                textPaint.color = if (active) colorActiveFg else colorPopupText
+                val fm = textPaint.fontMetrics
+                canvas.drawText(
+                    items[i],
+                    cell.centerX(),
+                    cell.centerY() - (fm.ascent + fm.descent) / 2f,
+                    textPaint
+                )
+                i++
+            }
+        }
+    }
+
+    private companion object {
+        const val OUTSIDE_CANCEL = -2
+    }
+}

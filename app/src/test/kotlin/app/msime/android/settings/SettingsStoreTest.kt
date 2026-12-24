@@ -35,7 +35,7 @@ class SettingsStoreTest {
             "showCandidateComment" to showCandidateComment(),
             "statChars" to statChars(),
             "statKeys" to statKeys(),
-            "statMillis" to statMillis(),
+            "statMillis" to statMillis()
         ).joinToString("") { "${it.first}=${it.second}\n" }
     }
 
@@ -58,18 +58,18 @@ class SettingsStoreTest {
             SettingsStore.K_SWIPE_SYMBOL_DIRECTION, SettingsStore.K_SPACE_SWIPE_CURSOR,
             SettingsStore.K_KEEP_UPPERCASE, SettingsStore.K_EXPANDED_GRID_COLUMNS,
             SettingsStore.K_SHOW_CANDIDATE_COMMENT, SettingsStore.K_STATS_CHARS, SettingsStore.K_STATS_KEYS,
-            SettingsStore.K_STATS_MS, SettingsStore.PREFS,
+            SettingsStore.K_STATS_MS, SettingsStore.PREFS
         )
         val numbers = listOf(
             SettingsStore.KEYBOARD_26, SettingsStore.KEYBOARD_9, SettingsStore.KEYBOARD_14,
             SettingsStore.KEYBOARD_18, SettingsStore.SCHEME_QUANPIN, SettingsStore.SCHEME_SHUANGPIN,
             SettingsStore.SCHEME_WUBI, SettingsStore.SCHEME_ZHUYIN, SettingsStore.FEEDBACK_FOLLOW_SYSTEM,
             SettingsStore.FEEDBACK_ENABLED, SettingsStore.FEEDBACK_DISABLED, SettingsStore.SWIPE_SYMBOL_NONE,
-            SettingsStore.SWIPE_SYMBOL_DOWN, SettingsStore.SWIPE_SYMBOL_UP, SettingsStore.DEFAULT_CLIPBOARD_LIMIT,
+            SettingsStore.SWIPE_SYMBOL_DOWN, SettingsStore.SWIPE_SYMBOL_UP, SettingsStore.DEFAULT_CLIPBOARD_LIMIT
         )
         assertMatchesGolden(
             "settings-names",
-            (names + numbers + SettingsStore.CLIPBOARD_LIMITS.toList()).joinToString("") { "$it\n" },
+            (names + numbers + SettingsStore.CLIPBOARD_LIMITS.toList()).joinToString("") { "$it\n" }
         )
     }
 
@@ -83,15 +83,15 @@ class SettingsStoreTest {
         }
         assertEquals(
             listOf(50, 50, 50, 51, 999, 1000, 1000),
-            clamped("clipboard_limit", { store.clipboardLimit() }, Int.MIN_VALUE, 0, 50, 51, 999, 1000, 1001),
+            clamped("clipboard_limit", { store.clipboardLimit() }, Int.MIN_VALUE, 0, 50, 51, 999, 1000, 1001)
         )
         assertEquals(
             listOf(100, 100, 101, 700, 700),
-            clamped("long_press_delay", { store.longPressDelay() }, -1, 100, 101, 700, 701),
+            clamped("long_press_delay", { store.longPressDelay() }, -1, 100, 101, 700, 701)
         )
         assertEquals(
             listOf(3, 3, 5, 6, 6),
-            clamped("expanded_grid_columns", { store.expandedGridColumns() }, 0, 3, 5, 6, 7),
+            clamped("expanded_grid_columns", { store.expandedGridColumns() }, 0, 3, 5, 6, 7)
         )
     }
 }

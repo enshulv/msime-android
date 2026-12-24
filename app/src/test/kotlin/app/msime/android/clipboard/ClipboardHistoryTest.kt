@@ -42,7 +42,7 @@ class ClipboardHistoryTest {
             encode("T\tnotanumber\tkept"),
             encode("P\tnotab"),
             encode("T\t7\t   "),
-            encode("T\t9\tnine"),
+            encode("T\t9\tnine")
         ).joinToString("\n")
         val entries = history().entryList()
         assertEquals(listOf("notab", "nine", "bare", "kept"), entries.map { it.text })

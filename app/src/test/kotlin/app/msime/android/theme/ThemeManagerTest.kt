@@ -9,14 +9,13 @@ class ThemeManagerTest {
     private val context = FakeContext()
     private val values get() = context.preferences("msime_settings").values
 
-    private fun describe(palette: ThemeManager.Palette) =
-        ThemeManager.Palette::class.java.declaredFields
-            .filter { it.type == Int::class.javaPrimitiveType && !Modifier.isStatic(it.modifiers) }
-            .sortedBy { it.name }
-            .joinToString("") {
-                it.isAccessible = true
-                "  ${it.name}=${Integer.toHexString(it.getInt(palette))}\n"
-            }
+    private fun describe(palette: ThemeManager.Palette) = ThemeManager.Palette::class.java.declaredFields
+        .filter { it.type == Int::class.javaPrimitiveType && !Modifier.isStatic(it.modifiers) }
+        .sortedBy { it.name }
+        .joinToString("") {
+            it.isAccessible = true
+            "  ${it.name}=${Integer.toHexString(it.getInt(palette))}\n"
+        }
 
     @Test
     fun builtinKeyboardPalettesMatchGolden() {
@@ -41,7 +40,7 @@ class ThemeManagerTest {
                 ThemeManager.PREFS, ThemeManager.K_THEME_AUTO, ThemeManager.K_THEME_SEED,
                 ThemeManager.K_KEYBOARD_THEME, ThemeManager.K_KEY_BORDER, ThemeManager.K_KEY_BORDER_STROKE,
                 ThemeManager.K_KEY_RADIUS, ThemeManager.K_KEY_H_MARGIN, ThemeManager.K_KEY_V_MARGIN,
-                ThemeManager.K_KEYBOARD_HEIGHT_PERCENT, ThemeManager.KB_THEME_AUTO,
+                ThemeManager.K_KEYBOARD_HEIGHT_PERCENT, ThemeManager.KB_THEME_AUTO
             ).forEach { append("$it\n") }
         }
         assertMatchesGolden("theme-presets", dump)

@@ -17,11 +17,11 @@ class FakePreferences : SharedPreferences {
     override fun edit(): SharedPreferences.Editor = Edit()
 
     override fun registerOnSharedPreferenceChangeListener(
-        listener: SharedPreferences.OnSharedPreferenceChangeListener,
+        listener: SharedPreferences.OnSharedPreferenceChangeListener
     ) = Unit
 
     override fun unregisterOnSharedPreferenceChangeListener(
-        listener: SharedPreferences.OnSharedPreferenceChangeListener,
+        listener: SharedPreferences.OnSharedPreferenceChangeListener
     ) = Unit
 
     private inner class Edit : SharedPreferences.Editor {
