@@ -26,6 +26,7 @@ class Dictionary {
   public:
     bool load(const std::string &path);
     bool loaded() const { return loaded_; }
+    uint64_t revision() const { return revision_; }
     size_t size() const { return items_.size(); }
 
     // Exact canonical key lookup ("ni'hao"), ordered by descending weight.
@@ -47,6 +48,7 @@ class Dictionary {
 
   private:
     bool loaded_ = false;
+    uint64_t revision_ = 0;
     std::vector<WordItem> items_;
     std::unordered_map<std::string, std::vector<const WordItem *>> by_key_;
     std::unordered_map<std::string, std::vector<const WordItem *>> by_jp_;

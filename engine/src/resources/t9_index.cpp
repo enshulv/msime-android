@@ -7,8 +7,9 @@
 namespace msime {
 
 const std::vector<T9Index::Entry> &T9Index::entries(const Dictionary &english) {
-    if (indexed_ == &english) return by_code_;
+    if (indexed_ == &english && revision_ == english.revision()) return by_code_;
     indexed_ = &english;
+    revision_ = english.revision();
     by_code_.clear();
     by_code_.reserve(english.entries().size());
     for (const auto &item : english.entries()) {

@@ -22,6 +22,7 @@ int32_t read_i32(const unsigned char *p) {
 } // namespace
 
 bool Dictionary::load(const std::string &path) {
+    ++revision_;
     loaded_ = false;
     items_.clear();
     by_key_.clear();

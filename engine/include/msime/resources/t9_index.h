@@ -17,6 +17,7 @@ class T9Index {
 
   private:
     const Dictionary *indexed_ = nullptr;
+    uint64_t revision_ = 0;
     std::vector<Entry> by_code_;
 };
 
