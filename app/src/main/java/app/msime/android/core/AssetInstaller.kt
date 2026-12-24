@@ -18,40 +18,27 @@ object AssetInstaller {
 
     fun userDataDir(context: Context): File = File(context.filesDir, "userdata")
 
+    @Synchronized
     fun installIfNeeded(context: Context) {
-        val targetDir = dictDir(context)
-        val marker = File(targetDir, ".version")
-        val version = appVersion(context)
-        if (marker.exists() && version == readText(marker)) return
+        val marker = File(dictDir(context), ".version")
+        val installed = installTime(context)
+        if (marker.exists() && installed == readText(marker)) return
         try {
-            val names = context.assets.list("dict")
-            if (names != null) {
-                for (name in names) {
-                    copyAsset(context, "dict/$name", File(targetDir, name))
+            var complete = true
+            for (folder in listOf("dict", "helpcode", "opencc")) {
+                val target = File(context.filesDir, folder)
+                if (!target.exists()) target.mkdirs()
+                for (name in context.assets.list(folder).orEmpty()) {
+                    if (!copyAsset(context, "$folder/$name", File(target, name))) complete = false
                 }
             }
-            val helpcodeDir = File(context.filesDir, "helpcode")
-            if (!helpcodeDir.exists()) helpcodeDir.mkdirs()
-            val helpcodes = context.assets.list("helpcode")
-            if (helpcodes != null) {
-                for (name in helpcodes) {
-                    copyAsset(context, "helpcode/$name", File(helpcodeDir, name))
-                }
-            }
-            val conversion = conversionDir(context)
-            if (!conversion.exists()) conversion.mkdirs()
-            for (name in context.assets.list("opencc").orEmpty()) {
-                copyAsset(context, "opencc/$name", File(conversion, name))
-            }
-            writeText(marker, version)
+            if (complete) writeText(marker, installed)
         } catch (ignored: Exception) {
         }
     }
 
-    @Suppress("DEPRECATION")
-    private fun appVersion(context: Context): String = try {
-        val info = context.packageManager.getPackageInfo(context.packageName, 0)
-        info.versionName + "/" + info.versionCode
+    private fun installTime(context: Context): String = try {
+        context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime.toString()
     } catch (e: Exception) {
         "0"
     }
@@ -71,7 +58,7 @@ object AssetInstaller {
         }
     }
 
-    private fun copyAsset(context: Context, assetPath: String, target: File) {
+    private fun copyAsset(context: Context, assetPath: String, target: File): Boolean {
         val temp = File(target.parentFile, target.name + ".tmp")
         try {
             context.assets.open(assetPath).use { input ->
@@ -82,17 +69,11 @@ object AssetInstaller {
             }
         } catch (ignored: Exception) {
             temp.delete()
-            return
+            return false
         }
         if (target.exists()) target.delete()
-        if (!temp.renameTo(target)) {
-            try {
-                context.assets.open(assetPath).use { input ->
-                    FileOutputStream(target).use { output -> input.copyTo(output, 64 * 1024) }
-                }
-            } catch (ignored: Exception) {
-            }
-            temp.delete()
-        }
+        if (temp.renameTo(target)) return true
+        temp.delete()
+        return false
     }
 }
