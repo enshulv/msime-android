@@ -3,7 +3,4 @@
     <issue id="RestrictedApi">
         <ignore regexp="theme[/\\]ThemeManager\.(java|kt)" />
     </issue>
-    <issue id="MissingPermission">
-        <ignore regexp="input[/\\]InputFeedbacks\.(java|kt)" />
-    </issue>
 </lint>
