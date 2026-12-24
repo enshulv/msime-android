@@ -85,6 +85,11 @@ int main(int argc, char **argv) {
         f.enter("wo");
         CHECK(f.annotation("我") == "trny");
 
+        CHECK(msime_user_add_word(f.s, "chong'dian'bao", "充电宝") == 1);
+        CHECK(f.enter("chon").empty());
+        CHECK(f.raw() == "chon");
+        CHECK(f.find("充电宝") >= 0);
+
         CHECK(msime_load_wubi_dict(f.s, "missing.dict") == 0);
         f.enter("nihao");
         CHECK(f.first() == "你好");
