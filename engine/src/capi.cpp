@@ -103,7 +103,7 @@ void msime_set_grid(MsimeSession *session, int grid) {
 }
 
 void msime_set_mode(MsimeSession *session, int mode) {
-    if (!session) return;
+    if (!session || mode < static_cast<int>(InputMode::Chinese) || mode > static_cast<int>(InputMode::Japanese)) return;
     SessionOptions options = session->session.options();
     options.mode = static_cast<InputMode>(mode);
     session->session.set_options(options);
