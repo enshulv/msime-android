@@ -8,6 +8,10 @@ namespace {
 
 class JapaneseMode : public Mode {
   public:
+    bool extends(const SessionOptions &options, const std::string &, char ch) const override {
+        return options.mode == InputMode::Japanese && ch == '-';
+    }
+
     bool rejects(const SessionOptions &options, char ch) const override {
         return options.mode == InputMode::Japanese && !(is_ascii_letter(ch) || ch == '-' || ch == '\'');
     }

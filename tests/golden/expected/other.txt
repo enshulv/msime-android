@@ -4,7 +4,7 @@ konnichiwa [こんにちわ|konnichiwa] 2 68ff637c48fef34c ~ こんにちわ/qua
 toukyou [とうきょう|toukyou] 2 2ae6ca573cf4ea09 ~ とうきょう/quanpin/平假名/7 ~ トウキョウ/quanpin/片假名/7
 gakkou [がっこう|gakkou] 2 fd0f5d2c2a3dbd5a ~ がっこう/quanpin/平假名/6 ~ ガッコウ/quanpin/片假名/6
 shinbun [しんぶん|shinbun] 2 e379b1fc5b149b38 ~ しんぶん/quanpin/平假名/7 ~ シンブン/quanpin/片假名/7
-ra-men [らめん|ramen] 2 27cb3337bf2ae740 ~ らめん/quanpin/平假名/5 ~ ラメン/quanpin/片假名/5
+ra-men [らーめん|ra-men] 2 ddce4dd35f90536e ~ らーめん/quanpin/平假名/6 ~ ラーメン/quanpin/片假名/6
 kya [きゃ|kya] 2 86c27fec20b5e425 ~ きゃ/quanpin/平假名/3 ~ キャ/quanpin/片假名/3
 n [ん|n] 2 979fe3c9d8918a0a ~ ん/quanpin/平假名/1 ~ ン/quanpin/片假名/1
 nn [んん|nn] 2 ad273a740ada2303 ~ んん/quanpin/平假名/2 ~ ンン/quanpin/片假名/2
