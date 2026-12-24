@@ -1085,7 +1085,7 @@ class MsimeInputService :
             }
             if (wanted == View.VISIBLE) chip.setText(preedit)
         }
-        keyboardView?.setComposing(composing, inputMode == MsimeEngine.MODE_CHINESE)
+        keyboardView?.setComposingChinese(composing && inputMode == MsimeEngine.MODE_CHINESE)
         val showToolbar = !composing
         toolbar?.visibility = if (showToolbar) View.VISIBLE else View.GONE
         candidates.visibility = if (showToolbar) View.GONE else View.VISIBLE

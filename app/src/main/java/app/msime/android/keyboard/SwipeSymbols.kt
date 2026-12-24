@@ -5,9 +5,8 @@
 package app.msime.android.keyboard
 
 object SwipeSymbols {
-    @Suppress("UNUSED_PARAMETER")
-    fun symbolFor(key: KeyboardLayouts.Key, swipe: Int, symbolSwipe: Int?, composing: Boolean): String? {
-        if (!key.code.startsWith("letter:") || swipe != symbolSwipe) return null
+    fun symbolFor(key: KeyboardLayouts.Key, swipe: Int, symbolSwipe: Int?, composingChinese: Boolean): String? {
+        if (composingChinese || swipe != symbolSwipe || !key.code.startsWith("letter:")) return null
         return key.subLabel.ifEmpty { null }
     }
 }

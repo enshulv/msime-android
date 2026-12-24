@@ -86,7 +86,6 @@ class KeyboardView : View {
     private var swipeAction = -1
     private var shiftActive = false
     private var languageLabel = "拼音"
-    private var composing = false
     private var composingChinese = false
 
     private var keyPopup: KeyPopup? = null
@@ -234,10 +233,9 @@ class KeyboardView : View {
         }
     }
 
-    fun setComposing(composing: Boolean, chinese: Boolean) {
-        this.composing = composing
-        if (composingChinese != (composing && chinese)) {
-            composingChinese = composing && chinese
+    fun setComposingChinese(composing: Boolean) {
+        if (composingChinese != composing) {
+            composingChinese = composing
             invalidate()
         }
     }
@@ -638,7 +636,7 @@ class KeyboardView : View {
                 if (longPress) return true
                 if (swiped && "space" == key.code) return true
                 if (swiped && swipe != -1) {
-                    val sym = SwipeSymbols.symbolFor(key, swipe, symbolSwipe(), composing)
+                    val sym = SwipeSymbols.symbolFor(key, swipe, symbolSwipe(), composingChinese)
                     if (sym != null) {
                         listener.onKey(
                             KeyboardLayouts.Key(sym, "", "raw:$sym", 1f, false),

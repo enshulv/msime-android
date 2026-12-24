@@ -5,6 +5,7 @@
 package app.msime.android.keyboard
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class SwipeSymbolsTest {
@@ -14,5 +15,10 @@ class SwipeSymbolsTest {
     @Test
     fun aSwipeInTheChosenDirectionGivesTheCornerSymbol() {
         assertEquals("@", SwipeSymbols.symbolFor(letter, down, down, false))
+    }
+
+    @Test
+    fun aSwipeWhileComposingChineseTypesTheLetterInstead() {
+        assertNull(SwipeSymbols.symbolFor(letter, down, down, true))
     }
 }
