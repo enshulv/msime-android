@@ -1,0 +1,379 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2021-2026 Fcitx5 for Android Contributors
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ *
+ * Emoji / symbol picker adapted from fcitx5-android input/picker/
+ * PickerLayout.kt, PickerTabsUi.kt, PickerPageUi.kt, PickerPaginationUi.kt.
+ * Rewritten in Java as a self-contained panel with tabs, paged grid, swipe
+ * paging and an embedded action row (ABC / delete / space / return).
+ */
+package app.msime.android.core
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.os.Handler
+import android.os.Looper
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.HorizontalScrollView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.content.res.ResourcesCompat
+import app.msime.android.R
+import app.msime.android.theme.ThemeManager
+
+class PanelView(context: Context) : LinearLayout(context) {
+    interface Listener {
+        fun onItemTap(index: Int, text: String)
+        fun onItemLongPress(index: Int, text: String)
+        fun onClose()
+        fun onTabSelected(index: Int)
+        fun onBackspace()
+        fun onSpace()
+        fun onEnter()
+        fun onBackToKeyboard()
+    }
+
+    private var colorBg = 0
+    private var colorText = 0
+    private var colorDivider = 0
+    private var colorTabInactive = 0
+    private var colorKey = 0
+    private var colorKeyText = 0
+    private var regular: Typeface = Typeface.DEFAULT
+    private var medium: Typeface = Typeface.DEFAULT_BOLD
+
+    private val tabScroll: HorizontalScrollView
+    private val tabBar: LinearLayout
+    private val tabViews = ArrayList<TextView>()
+    private val pageView: PickerPageView
+    private val actionBar: LinearLayout
+    private var listener: Listener? = null
+    private var selectedTab = 0
+
+    init {
+        applyPalette(context)
+        orientation = VERTICAL
+        setBackgroundColor(colorBg)
+
+        tabScroll = HorizontalScrollView(context)
+        tabScroll.isHorizontalScrollBarEnabled = false
+        tabBar = LinearLayout(context)
+        tabBar.orientation = HORIZONTAL
+        tabBar.gravity = Gravity.CENTER_VERTICAL
+        tabBar.setPadding(dp(6f), 0, dp(6f), 0)
+        tabScroll.addView(tabBar)
+        addView(tabScroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(42f)))
+
+        pageView = PickerPageView(context)
+        addView(pageView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+
+        actionBar = LinearLayout(context)
+        actionBar.orientation = HORIZONTAL
+        actionBar.setPadding(dp(6f), dp(4f), dp(6f), dp(8f))
+        actionBar.gravity = Gravity.CENTER_VERTICAL
+        addView(actionBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50f)))
+        buildActionBar()
+    }
+
+    private fun buildActionBar() {
+        actionBar.removeAllViews()
+        addActionButton("ABC", 1.1f) { listener?.onBackToKeyboard() }
+        addActionButton("删除", 1.2f) { listener?.onBackspace() }
+        addActionButton("空格", 2.6f) { listener?.onSpace() }
+        addActionButton("回车", 1.2f) { listener?.onEnter() }
+    }
+
+    private fun addActionButton(label: String, weight: Float, action: () -> Unit) {
+        val tv = TextView(context)
+        tv.text = label
+        tv.setTextColor(colorKeyText)
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+        tv.typeface = medium
+        tv.gravity = Gravity.CENTER
+        tv.background = pill(colorKey, dp(8f))
+        tv.setOnClickListener { action() }
+        val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, weight)
+        lp.setMargins(dp(4f), dp(2f), dp(4f), dp(2f))
+        actionBar.addView(tv, lp)
+    }
+
+    fun setListener(listener: Listener?) {
+        this.listener = listener
+    }
+
+    fun refreshColors() {
+        applyPalette(context)
+        setBackgroundColor(colorBg)
+        buildActionBar()
+        updateTabColors()
+        pageView.refreshColors()
+        invalidate()
+    }
+
+    private fun applyPalette(context: Context) {
+        val pal = ThemeManager.keyboardPalette(context)
+        colorBg = pal.keyboardColor
+        colorText = pal.candidateText
+        colorDivider = pal.divider
+        colorTabInactive = (pal.candidateText and 0x00FFFFFF) or 0x80000000.toInt()
+        colorKey = pal.altKeyBackground
+        colorKeyText = pal.altKeyText
+        regular = ResourcesCompat.getFont(context, R.font.noto_sans_sc_regular) ?: Typeface.DEFAULT
+        medium = ResourcesCompat.getFont(context, R.font.noto_sans_sc_medium) ?: Typeface.DEFAULT_BOLD
+    }
+
+    fun setPageColumns(columns: Int) {
+        pageView.setColumns(columns)
+    }
+
+    fun setTabs(names: List<String>?, selected: Int) {
+        tabViews.clear()
+        tabBar.removeAllViews()
+        selectedTab = selected
+        if (names == null) return
+        for (index in names.indices) {
+            val tab = TextView(context)
+            tab.text = names[index]
+            tab.typeface = medium
+            tab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            tab.gravity = Gravity.CENTER
+            tab.setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
+            tab.isSingleLine = true
+            tab.setOnClickListener {
+                selectTab(index)
+                listener?.onTabSelected(index)
+            }
+            tabBar.addView(
+                tab,
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            )
+            tabViews.add(tab)
+        }
+        updateTabColors()
+    }
+
+    fun selectTab(index: Int) {
+        selectedTab = index
+        updateTabColors()
+    }
+
+    private fun updateTabColors() {
+        for (i in tabViews.indices) {
+            val tab = tabViews[i]
+            tab.setTextColor(if (i == selectedTab) colorText else colorTabInactive)
+            tab.typeface = if (i == selectedTab) medium else regular
+        }
+    }
+
+    @Suppress("UNUSED_PARAMETER")
+    fun setContent(title: String, entries: List<String>?, notes: List<String>?) {
+        pageView.setItems(entries, notes)
+    }
+
+    fun itemCount(): Int = pageView.itemCount()
+
+    private fun dp(value: Float): Int = Math.round(value * resources.displayMetrics.density)
+
+    private fun pill(color: Int, radius: Int): GradientDrawable {
+        val d = GradientDrawable()
+        d.setColor(color)
+        d.cornerRadius = radius.toFloat()
+        return d
+    }
+
+    private inner class PickerPageView(context: Context) : View(context) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val indicatorPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val items = ArrayList<String>()
+        private val notes = ArrayList<String>()
+        private val cells = ArrayList<RectF>()
+        private val cellIndices = ArrayList<Int>()
+        private var columns = 6
+        private var rows = 4
+        private var page = 0
+        private var pageSize = 24
+        private var pressedIndex = -1
+        private var downX = 0f
+        private var longPressFired = false
+        private val mainHandler = Handler(Looper.getMainLooper())
+        private val longPressRunnable = Runnable {
+            val listener = listener
+            if (pressedIndex >= 0 && pressedIndex < items.size && listener != null) {
+                longPressFired = true
+                listener.onItemLongPress(pressedIndex, items[pressedIndex])
+            }
+        }
+
+        init {
+            textPaint.textAlign = Paint.Align.CENTER
+            linePaint.color = colorDivider
+            refreshColors()
+        }
+
+        fun refreshColors() {
+            linePaint.color = colorDivider
+            indicatorPaint.color = colorText
+            invalidate()
+        }
+
+        fun setColumns(columns: Int) {
+            this.columns = maxOf(3, minOf(10, columns))
+            recomputePageSize()
+            invalidate()
+        }
+
+        fun setItems(entries: List<String>?, annotations: List<String>?) {
+            items.clear()
+            notes.clear()
+            if (entries != null) items.addAll(entries)
+            if (annotations != null) notes.addAll(annotations)
+            page = 0
+            invalidate()
+        }
+
+        fun itemCount(): Int = items.size
+
+        fun pageCount(): Int = maxOf(1, (items.size + pageSize - 1) / pageSize)
+
+        override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+            super.onSizeChanged(w, h, oldw, oldh)
+            rows = maxOf(1, Math.round((h - dp(6f)) / dp(46f)))
+            recomputePageSize()
+        }
+
+        private fun recomputePageSize() {
+            pageSize = maxOf(1, columns * rows)
+            if (page * pageSize >= items.size) page = 0
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val w = width.toFloat()
+            val h = height.toFloat()
+            val cellW = w / columns
+            val cellH = dp(46f)
+            val gridH = rows * cellH
+            val top = maxOf(0f, (h - gridH - dp(6f)) / 2f)
+            cells.clear()
+            cellIndices.clear()
+            val start = page * pageSize
+            val end = minOf(items.size, start + pageSize)
+            textPaint.typeface = regular
+            for (i in start until end) {
+                val local = i - start
+                val row = local / columns
+                val col = local % columns
+                val cell = RectF(col * cellW, top + row * cellH, (col + 1) * cellW, top + (row + 1) * cellH)
+                cells.add(cell)
+                cellIndices.add(i)
+                if (i == pressedIndex) {
+                    paint.color = colorKey
+                    canvas.drawRoundRect(
+                        cell.left + dp(2f),
+                        cell.top + dp(2f),
+                        cell.right - dp(2f),
+                        cell.bottom - dp(2f),
+                        dp(10f),
+                        dp(10f),
+                        paint
+                    )
+                }
+                val text = items[i]
+                textPaint.color = colorText
+                var size = 24f
+                val len = text.codePointCount(0, text.length)
+                if (len >= 5) {
+                    size = 12f
+                } else if (len >= 3) {
+                    size = 15f
+                } else if (len == 2) {
+                    size = 19f
+                }
+                textPaint.textSize = sp(size)
+                val fm = textPaint.fontMetrics
+                canvas.drawText(text, cell.centerX(), cell.centerY() - (fm.ascent + fm.descent) / 2f, textPaint)
+            }
+            val pages = pageCount()
+            if (pages > 1) {
+                val barY = h - dp(2f)
+                val trackH = maxOf(1f, dp(1.5f))
+                linePaint.color = colorDivider
+                canvas.drawRect(0f, barY, w, barY + trackH, linePaint)
+                val seg = w / pages
+                paint.color = colorText
+                canvas.drawRect(page * seg, barY, (page + 1) * seg, barY + trackH, paint)
+            }
+        }
+
+        override fun onTouchEvent(event: MotionEvent): Boolean {
+            val x = event.x
+            val y = event.y
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = x
+                    longPressFired = false
+                    pressedIndex = -1
+                    for (i in cells.indices) {
+                        if (cells[i].contains(x, y)) {
+                            pressedIndex = cellIndices[i]
+                            mainHandler.postDelayed(longPressRunnable, 450)
+                            break
+                        }
+                    }
+                    invalidate()
+                    return true
+                }
+
+                MotionEvent.ACTION_UP -> {
+                    mainHandler.removeCallbacks(longPressRunnable)
+                    val dx = x - downX
+                    if (Math.abs(dx) > width * 0.15f) {
+                        if (dx < 0 && page + 1 < pageCount()) {
+                            page++
+                        } else if (dx > 0 && page > 0) {
+                            page--
+                        }
+                        pressedIndex = -1
+                        invalidate()
+                        return true
+                    }
+                    val idx = pressedIndex
+                    pressedIndex = -1
+                    invalidate()
+                    if (longPressFired) return true
+                    if (idx >= 0 && idx < items.size) {
+                        listener?.onItemTap(idx, items[idx])
+                    }
+                    return true
+                }
+
+                MotionEvent.ACTION_CANCEL -> {
+                    mainHandler.removeCallbacks(longPressRunnable)
+                    pressedIndex = -1
+                    invalidate()
+                    return true
+                }
+            }
+            return super.onTouchEvent(event)
+        }
+
+        private fun dp(value: Float): Float = value * resources.displayMetrics.density
+
+        @Suppress("DEPRECATION")
+        private fun sp(value: Float): Float = value * resources.displayMetrics.scaledDensity
+    }
+}
