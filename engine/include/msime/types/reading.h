@@ -32,6 +32,9 @@ struct Reading {
     std::vector<std::vector<std::string>> syllables;
     std::string partial;
     int keys_per_syllable = 0;
+    bool wildcard = false;
+    bool with_pinyin = false;
+    bool pinyin_first = false;
     ZhuyinParse zhuyin;
 };
 

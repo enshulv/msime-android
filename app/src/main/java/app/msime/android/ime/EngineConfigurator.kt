@@ -49,6 +49,7 @@ class EngineConfigurator(private val context: Context, private val settings: Set
                 grid = MsimeEngine.GRID_EIGHTEEN_KEY
             }
         }
+        applyWubi(engine)
         engine.setScheme(scheme)
         engine.setGrid(grid)
         engine.setFuzzy(settings.fuzzyRules())
@@ -145,5 +146,42 @@ class EngineConfigurator(private val context: Context, private val settings: Set
             }
             loadedHelpcode = helpcode
         }
+    }
+
+    private fun applyWubi(engine: MsimeEngine) {
+        setFlag(
+            engine,
+            SettingKeys.InputWubiMixedPinyin.KEY,
+            settings.getBool(SettingKeys.InputWubiMixedPinyin.STORAGE, SettingKeys.InputWubiMixedPinyin.DEFAULT)
+        )
+        setFlag(
+            engine,
+            SettingKeys.InputWubiCodeHint.KEY,
+            settings.getBool(SettingKeys.InputWubiCodeHint.STORAGE, SettingKeys.InputWubiCodeHint.DEFAULT)
+        )
+        setFlag(
+            engine,
+            SettingKeys.InputWubiFourCodeAutoCommit.KEY,
+            settings.getBool(
+                SettingKeys.InputWubiFourCodeAutoCommit.STORAGE,
+                SettingKeys.InputWubiFourCodeAutoCommit.DEFAULT
+            )
+        )
+        setFlag(
+            engine,
+            SettingKeys.InputWubiFifthCodeTopCommit.KEY,
+            settings.getBool(
+                SettingKeys.InputWubiFifthCodeTopCommit.STORAGE,
+                SettingKeys.InputWubiFifthCodeTopCommit.DEFAULT
+            )
+        )
+        val zMode = SettingKeys.InputWubiZMode.read(
+            settings.getString(SettingKeys.InputWubiZMode.STORAGE, SettingKeys.InputWubiZMode.DEFAULT)
+        )
+        engine.setOptionByKey(SettingKeys.InputWubiZMode.KEY, SettingKeys.InputWubiZMode.VALUES.indexOf(zMode))
+    }
+
+    private fun setFlag(engine: MsimeEngine, key: String, enabled: Boolean) {
+        engine.setOptionByKey(key, if (enabled) 1 else 0)
     }
 }

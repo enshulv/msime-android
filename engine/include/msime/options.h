@@ -27,6 +27,10 @@ constexpr ShuangpinScheme shuangpin_scheme_from(int stored) {
     return static_cast<ShuangpinScheme>(stored >= 0 && stored < 9 ? stored : 0);
 }
 
+constexpr WubiZMode wubi_z_mode_from(int stored) {
+    return static_cast<WubiZMode>(stored >= 0 && stored < 2 ? stored : 0);
+}
+
 struct SessionOptions {
     bool candidate_auto_learn = true;
     bool chinese_punctuation = true;
@@ -48,6 +52,11 @@ struct SessionOptions {
     bool traditional = false;
     bool paired_punctuation = true;
     ShuangpinScheme shuangpin = static_cast<ShuangpinScheme>(0);
+    bool wubi_code_hint = false;
+    bool wubi_fifth_code_top_commit = true;
+    bool wubi_four_code_auto_commit = true;
+    bool wubi_mixed_pinyin = false;
+    WubiZMode wubi_z_mode = static_cast<WubiZMode>(0);
     bool mixed_date_time = true;
     bool mixed_quick_phrases = true;
     bool v_mode_enabled = true;
@@ -75,6 +84,9 @@ inline OptionEffect effect_of_change(const SessionOptions &before, const Session
     if (before.mode != after.mode) effect = std::max(effect, OptionEffect::Clear);
     if (before.grid != after.grid) effect = std::max(effect, OptionEffect::Requery);
     if (before.shuangpin != after.shuangpin) effect = std::max(effect, OptionEffect::Clear);
+    if (before.wubi_code_hint != after.wubi_code_hint) effect = std::max(effect, OptionEffect::Requery);
+    if (before.wubi_mixed_pinyin != after.wubi_mixed_pinyin) effect = std::max(effect, OptionEffect::Requery);
+    if (before.wubi_z_mode != after.wubi_z_mode) effect = std::max(effect, OptionEffect::Requery);
     return effect;
 }
 

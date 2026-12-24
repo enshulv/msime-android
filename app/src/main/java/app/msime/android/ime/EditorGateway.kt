@@ -19,9 +19,7 @@ class EditorGateway(private val connection: () -> InputConnection?, private val 
         return true
     }
 
-    fun compose(preedit: String) {
-        connection()?.setComposingText(preedit, 1)
-    }
+    fun compose(preedit: String): Boolean = connection()?.setComposingText(preedit, 1) == true
 
     fun finishComposing() {
         connection()?.finishComposingText()

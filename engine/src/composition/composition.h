@@ -10,13 +10,14 @@ struct CompositionView {
     const std::string &keys;
     const std::string &typed;
     int caret;
+    bool segmented = false;
 
     const std::string &literal() const { return typed.empty() ? keys : typed; }
 };
 
 class Composition {
   public:
-    CompositionView view() const { return {raw_, display_raw_, static_cast<int>(raw_.size())}; }
+    CompositionView view() const { return {raw_, display_raw_, static_cast<int>(raw_.size()), segmented_}; }
     const std::string &raw() const { return raw_; }
     const std::string &display_raw() const { return display_raw_; }
     const std::string &literal() const { return display_raw_.empty() ? raw_ : display_raw_; }
@@ -35,6 +36,7 @@ class Composition {
 
     std::string raw_;
     std::string display_raw_;
+    bool segmented_ = false;
     uint64_t version_ = next_version();
 };
 

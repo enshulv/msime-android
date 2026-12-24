@@ -282,18 +282,23 @@ bool enabled(const SessionOptions &options, const SchemeTraits &traits) {
     return options.v_mode_enabled && traits.v_mode && options.mode == InputMode::Chinese;
 }
 
+bool led_by_v(const SchemeTraits &traits, const CompositionView &composition) {
+    const std::string &raw = composition.keys;
+    return !raw.empty() && raw[0] == 'v' && (!traits.v_mode_uppercase || composition.literal()[0] == 'V');
+}
+
 class VMode : public Mode {
   public:
     bool extends(const SessionOptions &options, const SchemeTraits &traits, const CompositionView &composition,
                  char ch) const override {
-        const std::string &raw = composition.keys;
-        return enabled(options, traits) && traits.v_mode_keys && !raw.empty() && raw[0] == 'v' &&
+        return enabled(options, traits) && traits.v_mode_keys && led_by_v(traits, composition) &&
                (is_ascii_digit(ch) || std::string("+-*/%^().").find(ch) != std::string::npos);
     }
 
     bool query(const Query &query, std::vector<Candidate> &out) const override {
         const std::string &raw = query.composition.keys;
-        if (!enabled(query.options, query.traits) || raw.size() < 2 || raw[0] != 'v') return false;
+        if (!enabled(query.options, query.traits) || raw.size() < 2 || !led_by_v(query.traits, query.composition))
+            return false;
         int index = 0;
         for (const auto &item : query_v_mode(raw.substr(1))) {
             out.push_back(Candidate{item.text, raw, source::kVMode, item.annotation, 100.0 - index * 0.1,

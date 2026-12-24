@@ -10,6 +10,7 @@ struct SchemeTraits {
     bool v_mode = false;
     bool v_mode_keys = false;
     bool helpcode = false;
+    bool v_mode_uppercase = false;
 };
 
 } // namespace msime

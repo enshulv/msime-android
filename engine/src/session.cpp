@@ -179,7 +179,7 @@ KeyResult Session::input_digit(char digit) {
 KeyResult Session::press(char key, KeyAction action) {
     if (action == KeyAction::Reject) return {};
     std::string committed;
-    if (action == KeyAction::CommitAndRestart) committed = commit_first();
+    if (arrangement::restarts(action, impl_->shown)) committed = commit_first();
     impl_->composition.append(key);
     requery();
     if (action == KeyAction::AcceptAndCommit) committed = commit_first();

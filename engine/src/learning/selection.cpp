@@ -18,14 +18,15 @@ struct SourceAbility {
 };
 
 constexpr SourceAbility kSources[] = {
-    {source::kQuanpin, true, true, true},        {source::kJianpin, true, true, true},
-    {source::kFuzzy, true, true, true},          {source::kPrefix, true, true, true},
-    {source::kUser, true, true, true},           {source::kNineKey, true, true, true},
-    {source::kEnglish, false, true, true},       {source::kCompletion, true, false, true},
-    {source::kSentence, true, false, false},     {source::kRaw, false, false, false},
-    {source::kSymbol, false, false, false},      {source::kEmoji, false, false, false},
-    {source::kKaomoji, false, false, false},     {source::kDateTime, false, false, false},
-    {source::kQuickPhrase, false, false, false}, {source::kVMode, false, false, false},
+    {source::kQuanpin, true, true, true},     {source::kJianpin, true, true, true},
+    {source::kFuzzy, true, true, true},       {source::kPrefix, true, true, true},
+    {source::kUser, true, true, true},        {source::kNineKey, true, true, true},
+    {source::kWubi, true, true, true},        {source::kEnglish, false, true, true},
+    {source::kCompletion, true, false, true}, {source::kSentence, true, false, false},
+    {source::kRaw, false, false, false},      {source::kSymbol, false, false, false},
+    {source::kEmoji, false, false, false},    {source::kKaomoji, false, false, false},
+    {source::kDateTime, false, false, false}, {source::kQuickPhrase, false, false, false},
+    {source::kVMode, false, false, false},
 };
 
 const SourceAbility *ability_of(const std::string &source) {

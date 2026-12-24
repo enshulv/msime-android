@@ -38,16 +38,22 @@ import app.msime.android.ime.EditorGateway
 import app.msime.android.ime.EditorTraits
 import app.msime.android.ime.EngineConfigurator
 import app.msime.android.ime.InputController
+import app.msime.android.ime.KeyMenus
+import app.msime.android.ime.KeyboardFeatures
 import app.msime.android.ime.LanguageState
+import app.msime.android.ime.PanelHost
 import app.msime.android.ime.PrivacyGate
+import app.msime.android.ime.Surface
 import app.msime.android.input.InputFeedbacks
 import app.msime.android.keyboard.CandidateView
 import app.msime.android.keyboard.ExpandedCandidateView
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyPopup
+import app.msime.android.keyboard.KeyboardLayout
 import app.msime.android.keyboard.KeyboardLayouts
 import app.msime.android.keyboard.KeyboardView
 import app.msime.android.keyboard.PreeditChip
+import app.msime.android.panels.KeyboardPanel
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsActivity
 import app.msime.android.settings.SettingsStore
@@ -95,7 +101,9 @@ class MsimeInputService :
     private val inputMode: Int
         get() = languages.mode
     private var keyboardType = SettingsStore.KEYBOARD_26
-    private var panelKind = ""
+    private val panels = PanelHost(panelActions())
+    private val features = KeyboardFeatures()
+    private val menus = KeyMenus({ keyPopup }, { keyboardView }, menuActions())
     private var pickerTab = 0
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var capture: ClipboardCapture
@@ -148,12 +156,13 @@ class MsimeInputService :
             current.close()
             engine = null
         }
+        features.destroyed()
         super.onDestroy()
     }
 
     private fun refreshClipboardPanel() {
         val panel = clipboardPanel
-        if (panelKind == "clipboard" && panel != null) {
+        if (panels.surface == Surface.Clipboard && panel != null) {
             handler.post { panel.setEntries(clipboard.entryList()) }
         }
     }
@@ -203,12 +212,16 @@ class MsimeInputService :
             updateView()
         }
         expanded.visibility = View.GONE
+        panels.attach(
+            PanelHost.Views(toolbar!!, candidates, preeditChip, keyboard, expanded, container, picker, clips, menu)
+        )
 
         candidates.setListener(this)
         keyboard.setListener(this)
         picker.setListener(this)
         clips.setListener(this)
         expanded.setListener(this)
+        features.attached(root)
         applyKeyboardLayout()
         updateView()
         return root
@@ -267,15 +280,24 @@ class MsimeInputService :
 
     override fun onFinishInputView(finishingInput: Boolean) {
         engine?.saveUserDictionary()
+        if (panels.surface.custom != null) hidePanel()
         if (inputViewShownAt > 0) {
             if (!privacy.sensitive) settings.recordTypingTime(System.currentTimeMillis() - inputViewShownAt)
             inputViewShownAt = 0
         }
+        features.inputViewFinished()
         super.onFinishInputView(finishingInput)
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        features.trimMemory()
+        if (panels.surface.custom != null) hidePanel()
     }
 
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
+        features.inputStarted(attribute, restarting)
         val inputType = attribute?.inputType ?: 0
         privacy.onEditor(inputType, attribute?.imeOptions ?: 0)
         applyLearning()
@@ -299,6 +321,7 @@ class MsimeInputService :
         candidatesEnd: Int
     ) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        features.selectionChanged(newSelStart, newSelEnd)
         input.selectionChanged(newSelStart, newSelEnd)
     }
 
@@ -352,6 +375,7 @@ class MsimeInputService :
         addToolbarIcon(R.drawable.ic_clipboard, iconColor) { openClipboardPanel() }
         addToolbarSpace()
         addToolbarIcon(R.drawable.ic_material_mood, iconColor) { openEmojiPanel() }
+        features.toolbarBuilt(bar)
     }
 
     private fun addToolbarSpace() {
@@ -375,7 +399,7 @@ class MsimeInputService :
 
     private fun openMenuPanel() {
         if (!engineReady) return
-        showPanelContainer("menu")
+        openSurface(Surface.Menu)
         rebuildMenu()
     }
 
@@ -409,6 +433,9 @@ class MsimeInputService :
         items.add(MenuPanel.Item("符号", "标点 / 数学 / 序号 / 箭头…", ::openSymbolPanel))
         items.add(MenuPanel.Item("表情", "Emoji / 最近使用", ::openEmojiPanel))
         items.add(MenuPanel.Item("剪贴板", "历史记录 · 置顶 · 清空", ::openClipboardPanel))
+        for (panel in panels.available) {
+            items.add(MenuPanel.Item(panel.title, panel.description) { openSurface(Surface.Custom(panel)) })
+        }
         items.add(MenuPanel.Item("用户词库与短语", "管理词条与快捷短语", ::openDictionary))
         items.add(MenuPanel.Item("设置", "布局 · 主题 · 键盘交互 · 模糊音", ::openSettings))
         menu.setItems(items)
@@ -470,15 +497,15 @@ class MsimeInputService :
         val info = currentInputEditorInfo
         keyboard.setEnterIcon(info?.let { EditorTraits.enterIcon(it.inputType, it.imeOptions) } ?: "enter")
         if (languages.direct) {
-            keyboard.setLayout(KeyboardView.LAYOUT_QWERTY)
+            keyboard.setLayout(KeyboardLayout.QWERTY)
         } else if (keyboardType == SettingsStore.KEYBOARD_26) {
             if (settings.chineseScheme() == SettingsStore.SCHEME_ZHUYIN) {
-                keyboard.setLayout(KeyboardView.LAYOUT_ZHUYIN)
+                keyboard.setLayout(KeyboardLayout.ZHUYIN)
             } else {
-                keyboard.setLayout(KeyboardView.LAYOUT_QWERTY)
+                keyboard.setLayout(KeyboardLayout.QWERTY)
             }
         } else {
-            keyboard.setLayout(KeyboardView.LAYOUT_NINE_KEY)
+            keyboard.setLayout(KeyboardLayout.NINE_KEY)
         }
         keyboard.setShiftActive(input.shiftOnce)
     }
@@ -541,11 +568,11 @@ class MsimeInputService :
 
     private fun handleLongPress(key: KeyboardLayouts.Key) {
         when (val pressed = key.action) {
-            KeyAction.Space -> showSpaceMenu()
+            KeyAction.Space -> menus.space()
 
-            KeyAction.Punctuation(',') -> showPunctuationMenu()
+            KeyAction.Punctuation(',') -> menus.punctuation()
 
-            KeyAction.Punctuation('.') -> showSymbolMenu()
+            KeyAction.Punctuation('.') -> menus.symbols()
 
             KeyAction.Enter -> openEmojiPanel()
 
@@ -562,47 +589,16 @@ class MsimeInputService :
         }
     }
 
-    private fun showSpaceMenu() {
-        val popup = keyPopup
-        val keyboard = keyboardView
-        if (popup == null || keyboard == null) return
-        val items = ArrayList<KeyPopup.MenuItem>()
-        items.add(
-            KeyPopup.MenuItem(
-                if (inputMode == MsimeEngine.MODE_CHINESE) "切换为英文" else "切换为中文",
-                ::toggleLanguage
-            )
-        )
-        items.add(KeyPopup.MenuItem("剪贴板", ::openClipboardPanel))
-        items.add(KeyPopup.MenuItem("表情", ::openEmojiPanel))
-        items.add(KeyPopup.MenuItem("符号", ::openSymbolPanel))
-        items.add(KeyPopup.MenuItem("收起键盘") { requestHideSelf(0) })
-        items.add(KeyPopup.MenuItem("设置", ::openSettings))
-        popup.showMenu(keyboard, items)
-    }
-
-    private fun showPunctuationMenu() {
-        val popup = keyPopup
-        val keyboard = keyboardView
-        if (popup == null || keyboard == null) return
-        val items = ArrayList<KeyPopup.MenuItem>()
-        items.add(KeyPopup.MenuItem("表情", ::openEmojiPanel))
-        items.add(KeyPopup.MenuItem("符号", ::openSymbolPanel))
-        items.add(KeyPopup.MenuItem("剪贴板", ::openClipboardPanel))
-        items.add(KeyPopup.MenuItem("快捷短语", ::openDictionary))
-        popup.showMenu(keyboard, items)
-    }
-
-    private fun showSymbolMenu() {
-        val popup = keyPopup
-        val keyboard = keyboardView
-        if (popup == null || keyboard == null) return
-        val items = ArrayList<KeyPopup.MenuItem>()
-        items.add(KeyPopup.MenuItem("符号", ::openSymbolPanel))
-        items.add(KeyPopup.MenuItem("表情", ::openEmojiPanel))
-        items.add(KeyPopup.MenuItem("剪贴板", ::openClipboardPanel))
-        popup.showMenu(keyboard, items)
-    }
+    private fun menuActions() = KeyMenus.Actions(
+        { inputMode == MsimeEngine.MODE_CHINESE },
+        ::toggleLanguage,
+        ::openClipboardPanel,
+        ::openEmojiPanel,
+        ::openSymbolPanel,
+        { requestHideSelf(0) },
+        ::openSettings,
+        ::openDictionary
+    )
 
     private fun toggleLanguage() {
         input.disarm()
@@ -621,9 +617,14 @@ class MsimeInputService :
 
     override fun onCandidateSelected(indexInAll: Int) {
         if (!engineReady) return
+        panels.surface.custom?.let {
+            it.picked(indexInAll)
+            updateView()
+            return
+        }
         input.select(indexInAll)
         val expanded = expandedView!!
-        if (expanded.visibility == View.VISIBLE) {
+        if (panels.surface is Surface.Expanded) {
             if (liveEngine.composing()) {
                 expanded.setCandidates(liveEngine.candidates())
             } else {
@@ -661,7 +662,7 @@ class MsimeInputService :
                 toast("已复制")
             }
         )
-        val anchor: View = if (expandedView!!.visibility == View.VISIBLE) expandedView!! else candidateView!!
+        val anchor: View = if (panels.surface is Surface.Expanded) expandedView!! else candidateView!!
         popup.showMenuAt(anchor, Math.round(rawX), Math.round(rawY), items)
     }
 
@@ -671,39 +672,41 @@ class MsimeInputService :
     }
 
     override fun onExpand() {
-        if (!engineReady || !liveEngine.composing()) return
-        openExpanded()
+        val custom = panels.surface.custom
+        if (custom != null) {
+            openExpanded(panelCandidates(custom), custom)
+        } else if (engineReady && liveEngine.composing()) {
+            openExpanded(liveEngine.candidates(), null)
+        }
     }
 
-    private fun openExpanded() {
-        val expanded = expandedView
-        if (expanded == null || !liveEngine.composing()) return
+    private fun openExpanded(listed: List<MsimeEngine.Candidate>, over: KeyboardPanel?) {
+        val expanded = expandedView ?: return
         expanded.setColumns(settings.expandedGridColumns())
-        expanded.setCandidates(liveEngine.candidates())
+        expanded.setCandidates(listed)
         expanded.resetPage()
-        expanded.visibility = View.VISIBLE
-        keyboardView!!.visibility = View.GONE
-        candidateView!!.visibility = View.GONE
-        toolbar!!.visibility = View.VISIBLE
-        preeditChip?.visibility = View.GONE
+        openSurface(Surface.Expanded(over))
     }
 
     private fun closeExpanded() {
-        val expanded = expandedView ?: return
-        expanded.visibility = View.GONE
+        val surface = panels.surface as? Surface.Expanded ?: return
+        panels.show(surface.over?.let { Surface.Custom(it) } ?: Surface.Keyboard)
         updateView()
     }
+
+    private fun panelCandidates(panel: KeyboardPanel) =
+        panel.candidates().mapIndexed { index, text -> MsimeEngine.Candidate(text, "", "panel", index) }
 
     override fun onBackspace() {
         input.delete(KeyboardLayouts.ACTION_TAP)
         val expanded = expandedView!!
-        if (expanded.visibility == View.VISIBLE) {
+        if (panels.surface is Surface.Expanded) {
             if (liveEngine.composing()) expanded.setCandidates(liveEngine.candidates()) else closeExpanded()
         }
     }
 
     override fun onClose() {
-        if (expandedView!!.visibility == View.VISIBLE) {
+        if (panels.surface is Surface.Expanded) {
             closeExpanded()
         } else {
             hidePanel()
@@ -711,27 +714,32 @@ class MsimeInputService :
         }
     }
 
-    private fun showPanelContainer(kind: String) {
-        val container = panelContainer ?: return
-        panelKind = kind
-        container.visibility = View.VISIBLE
-        panelView!!.visibility = if (kind == "emoji" || kind == "symbols") View.VISIBLE else View.GONE
-        clipboardPanel!!.visibility = if (kind == "clipboard") View.VISIBLE else View.GONE
-        menuPanel!!.visibility = if (kind == "menu") View.VISIBLE else View.GONE
-        keyboardView!!.visibility = View.GONE
-        expandedView!!.visibility = View.GONE
-        candidateView!!.visibility = View.GONE
-        toolbar!!.visibility = View.VISIBLE
-        preeditChip?.visibility = View.GONE
+    private fun openSurface(surface: Surface) {
+        panels.show(surface)
+        render()
+    }
+
+    private fun render() {
+        val composing = engine?.composing() == true
+        if (panels.render(composing, engineReady)) rootView?.post { updateInputViewShown() }
+        features.viewUpdated()
     }
 
     private fun hidePanel() {
-        val container = panelContainer ?: return
-        panelKind = ""
-        container.visibility = View.GONE
-        keyboardView!!.visibility = View.VISIBLE
-        expandedView!!.visibility = View.GONE
+        panels.show(Surface.Keyboard)
+        render()
         keyPopup?.dismissAll()
+    }
+
+    private fun panelActions() = object : KeyboardPanel.Actions {
+        override fun refresh() = updateView()
+
+        override fun commit(text: String) = input.commit(text)
+
+        override fun close() {
+            hidePanel()
+            updateView()
+        }
     }
 
     private fun openSymbolPanel() {
@@ -739,7 +747,7 @@ class MsimeInputService :
         if (!engineReady || engine == null) return
         val groups = engine.symbolGroupCount()
         if (groups <= 0) return
-        showPanelContainer("symbols")
+        openSurface(Surface.Symbols)
         val tabs = ArrayList<String>()
         tabs.add("最近")
         for (i in 0 until groups) tabs.add(engine.symbolGroupName(i))
@@ -757,7 +765,7 @@ class MsimeInputService :
             openSymbolPanel()
             return
         }
-        showPanelContainer("emoji")
+        openSurface(Surface.Emoji)
         val tabs = ArrayList<String>()
         tabs.add("最近")
         for (i in 0 until categories) tabs.add(engine.emojiCategoryName(i))
@@ -773,7 +781,7 @@ class MsimeInputService :
         val engine = engine
         if (panel == null || engine == null) return
         val items = ArrayList<String>()
-        if (panelKind == "emoji") {
+        if (panels.surface == Surface.Emoji) {
             if (pickerTab == 0) {
                 items.addAll(getRecent("emoji"))
             } else {
@@ -784,7 +792,7 @@ class MsimeInputService :
                 }
             }
             panel.setContent("表情", items, null)
-        } else if (panelKind == "symbols") {
+        } else if (panels.surface == Surface.Symbols) {
             if (pickerTab == 0) {
                 items.addAll(getRecent("symbol"))
             } else {
@@ -796,7 +804,7 @@ class MsimeInputService :
     }
 
     private fun openClipboardPanel() {
-        showPanelContainer("clipboard")
+        openSurface(Surface.Clipboard)
         clipboard.setLimit(settings.clipboardLimit())
         clipboardPanel!!.setEntries(clipboard.entryList())
     }
@@ -825,9 +833,9 @@ class MsimeInputService :
 
     override fun onItemTap(index: Int, text: String) {
         input.commit(text)
-        if (panelKind == "emoji") {
+        if (panels.surface == Surface.Emoji) {
             recordRecent("emoji", text)
-        } else if (panelKind == "symbols") {
+        } else if (panels.surface == Surface.Symbols) {
             recordRecent("symbol", text)
         }
     }
@@ -890,9 +898,8 @@ class MsimeInputService :
         val candidates = candidateView
         if (engine == null || candidates == null) return
         if (!engineReady) {
-            toolbar?.visibility = View.GONE
-            candidates.visibility = View.VISIBLE
             candidates.setCandidates("词库加载中…", ArrayList())
+            render()
             return
         }
         val preedit = engine.preedit()
@@ -903,59 +910,33 @@ class MsimeInputService :
             editor.finishComposing()
         }
 
-        val panelOpen = panelKind.isNotEmpty()
-        val expandedOpen = expandedView?.visibility == View.VISIBLE
-        if (panelOpen) {
-            preeditChip?.visibility = View.GONE
-            candidates.visibility = View.GONE
-            toolbar!!.visibility = View.VISIBLE
-            panelContainer!!.visibility = View.VISIBLE
-            keyboardView!!.visibility = View.GONE
-            expandedView!!.visibility = View.GONE
-            return
-        }
-        if (expandedOpen) {
+        panels.show(panels.surface.settle(composing))
+        val surface = panels.surface
+        val custom = surface.custom
+        if (custom != null) {
+            if (surface is Surface.Expanded) expandedView!!.setCandidates(panelCandidates(custom))
+            candidates.setCandidates("", panelCandidates(custom))
+        } else if (surface is Surface.Expanded) {
+            expandedView!!.setCandidates(engine.candidates())
+        } else if (surface == Surface.Keyboard) {
             if (composing) {
-                expandedView!!.setCandidates(engine.candidates())
-                preeditChip?.visibility = View.GONE
-                expandedView!!.visibility = View.VISIBLE
-                keyboardView!!.visibility = View.GONE
-                candidates.visibility = View.GONE
-                toolbar!!.visibility = View.VISIBLE
-                return
+                preeditChip?.setText(preedit)
+                candidates.setCandidates(preedit, engine.candidates())
             }
-            expandedView!!.visibility = View.GONE
+            keyboardView?.setComposingChinese(composing && inputMode == MsimeEngine.MODE_CHINESE)
         }
-
-        val chip = preeditChip
-        if (chip != null) {
-            val wanted = if (composing) View.VISIBLE else View.GONE
-            if (chip.visibility != wanted) {
-                chip.visibility = wanted
-                rootView?.post { updateInputViewShown() }
-            }
-            if (wanted == View.VISIBLE) chip.setText(preedit)
-        }
-        keyboardView?.setComposingChinese(composing && inputMode == MsimeEngine.MODE_CHINESE)
-        val showToolbar = !composing
-        toolbar?.visibility = if (showToolbar) View.VISIBLE else View.GONE
-        candidates.visibility = if (showToolbar) View.GONE else View.VISIBLE
-        keyboardView!!.visibility = View.VISIBLE
-        panelContainer!!.visibility = View.GONE
-        expandedView!!.visibility = View.GONE
-        if (!showToolbar) {
-            candidates.setCandidates(preedit, engine.candidates())
-        }
+        render()
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         input.disarm()
+        if (event != null && (panels.key(event) || features.key(event))) return true
         if (keyCode == KeyEvent.KEYCODE_BACK) {
-            if (expandedView?.visibility == View.VISIBLE) {
+            if (panels.surface is Surface.Expanded) {
                 closeExpanded()
                 return true
             }
-            if (panelContainer?.visibility == View.VISIBLE) {
+            if (panels.surface.isPanel) {
                 hidePanel()
                 updateView()
                 return true

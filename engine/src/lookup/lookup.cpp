@@ -48,7 +48,7 @@ std::vector<CandidateGroup> Lookup::find(const Query &query, const Reading &read
         return nine_key_->decode_unranked(reading.input, *resources.dictionary, *resources.user, options);
     case Reading::Kind::Code:
         if (!resources.wubi) break;
-        return single(decode_wubi(reading.input, query.composition.literal(), *resources.wubi));
+        return single(decode_wubi(reading.input, *resources.wubi, reading.wildcard));
     case Reading::Kind::Zhuyin:
         if (!resources.zhuyin || !resources.zhuyin->loaded()) break;
         return single(decode_zhuyin(reading.input, reading.zhuyin, *resources.zhuyin, *resources.user, options));

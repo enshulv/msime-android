@@ -38,6 +38,8 @@ class Dictionary {
     std::vector<const WordItem *> lookup_prefix(const std::string &key, size_t limit = 24) const;
     // Words whose key starts with an arbitrary string prefix (partial syllable).
     std::vector<const WordItem *> lookup_raw_prefix(const std::string &prefix, size_t limit = 24) const;
+    bool has_prefix(const std::string &prefix) const;
+    std::vector<WordItem> lookup_text(const std::string &text) const;
     // Keys whose key is a single syllable equal to `syllable`.
     const std::vector<const WordItem *> &single_chars(const std::string &syllable) const { return lookup(syllable); }
     // Raw entry vector (used for English dictionary access).
@@ -54,6 +56,7 @@ class Dictionary {
     std::unordered_map<std::string, std::vector<const WordItem *>> by_jp_;
     std::vector<std::string> sorted_keys_;
     std::unordered_map<std::string, int64_t> syllable_weight_;
+    mutable std::unordered_multimap<std::string, const WordItem *> by_text_;
 };
 
 } // namespace msime

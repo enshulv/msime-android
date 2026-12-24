@@ -10,6 +10,7 @@ import android.view.KeyEvent
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayouts
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -116,14 +117,15 @@ class ServiceTest {
 
     @Test
     fun eachWubiVersionLoadsItsOwnTable() {
-        val firstCandidates = (0..2).map { version ->
+        val tables = (0..2).map { version ->
             setting("chinese_scheme", 2)
             setting("wubi_version", version)
             val keyboard = ServiceHarness()
             keyboard.type("tt")
-            keyboard.engine.candidates().first().text.also { keyboard.service.onDestroy() }
+            keyboard.engine.candidates().map { it.text }.also { keyboard.service.onDestroy() }
         }
-        assertEquals(listOf("笔", "秩", "笔刷"), firstCandidates)
+        assertEquals(listOf("笔", "秩", "笔"), tables.map { it.first() })
+        assertNotEquals(tables[0], tables[2])
     }
 
     @Test
@@ -160,5 +162,32 @@ class ServiceTest {
         keyboard.press(KeyAction.Shift)
         keyboard.type("ab")
         assertEquals(listOf("A", "b"), keyboard.committed)
+    }
+
+    @Test
+    fun wubiSettingsReachTheEngine() {
+        setting("chinese_scheme", 2)
+        setting("input.wubi_mixed_pinyin", true)
+        setting("input.wubi_code_hint", true)
+        setting("input.wubi_four_code_auto_commit", false)
+        setting("input.wubi_fifth_code_top_commit", false)
+        setting("input.wubi_z_mode", "wildcard")
+        val keyboard = ServiceHarness()
+        val applied = listOf(
+            "input.wubi_mixed_pinyin",
+            "input.wubi_code_hint",
+            "input.wubi_four_code_auto_commit",
+            "input.wubi_fifth_code_top_commit",
+            "input.wubi_z_mode"
+        ).map { keyboard.engine.getOptionByKey(it) }
+        assertEquals(listOf(1, 1, 0, 0, 1), applied)
+    }
+
+    @Test
+    fun aSoleFourLetterWubiCodeReachesTheEditor() {
+        setting("chinese_scheme", 2)
+        val keyboard = ServiceHarness()
+        keyboard.type("eedc")
+        assertEquals(listOf("朋友"), keyboard.committed)
     }
 }

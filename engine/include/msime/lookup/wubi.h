@@ -8,6 +8,7 @@
 
 namespace msime {
 
-std::vector<Candidate> decode_wubi(const std::string &code, const std::string &literal, const Dictionary &wubi);
+std::vector<Candidate> decode_wubi(const std::string &code, const Dictionary &wubi, bool wildcard);
+std::string wubi_full_code(const std::string &text, const Dictionary &wubi);
 
 } // namespace msime

@@ -5,6 +5,11 @@ expanded_grid_columns 4
 fuzzy_rules 0
 haptic_mode 0 follow_system,enabled,disabled
 helpcode_scheme 0 off,ziranma,xiaohe,lantian,shouyou2_0,shouyouplus,jiajia
+input.wubi_code_hint false
+input.wubi_fifth_code_top_commit true
+input.wubi_four_code_auto_commit true
+input.wubi_mixed_pinyin false
+input.wubi_z_mode off off,wildcard
 japanese_mode false chinese,japanese
 keep_uppercase false
 key_border false

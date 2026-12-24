@@ -4,7 +4,7 @@
 
 namespace msime {
 
-enum class KeyAction { Reject, Accept, AcceptAndCommit, AcceptAndCommitIfSole, CommitAndRestart };
+enum class KeyAction { Reject, Accept, AcceptAndCommit, AcceptAndCommitIfSole, CommitAndRestart, CommitCodeAndRestart };
 
 struct KeyResult {
     bool accepted = false;

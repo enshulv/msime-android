@@ -1,6 +1,8 @@
 #include "pipeline/local_candidates.h"
 
 #include "arrangement/arrangement.h"
+#include "arrangement/code_table.h"
+#include "msime/lookup/wubi.h"
 #include "providers/providers.h"
 #include "schemes/helpcode_split.h"
 
@@ -14,6 +16,35 @@ namespace providers {
 
 namespace pipeline {
 
+namespace {
+
+void add_code_hints(std::vector<Candidate> &candidates, const Dictionary &wubi) {
+    for (auto &candidate : candidates) {
+        if (candidate.source == source::kSentence) continue;
+        std::string code = wubi_full_code(candidate.text, wubi);
+        if (!code.empty()) candidate.annotation = std::move(code);
+    }
+}
+
+std::vector<Candidate> find_code_table(const Query &query, const Reading &reading, Lookup &lookup) {
+    std::vector<Candidate> pinyin;
+    if (reading.with_pinyin) {
+        Reading spelled;
+        spelled.kind = Reading::Kind::Pinyin;
+        spelled.input = reading.input;
+        pinyin = arrangement::combine(lookup.find(query, spelled));
+        arrangement::rank(pinyin);
+        arrangement::place_completions(pinyin);
+        arrangement::apply_learned(pinyin, query.resources.user);
+        arrangement::rank(pinyin);
+        if (query.options.wubi_code_hint && query.resources.wubi) add_code_hints(pinyin, *query.resources.wubi);
+    }
+    return arrangement::join_code_and_pinyin(arrangement::combine(lookup.find(query, reading)), std::move(pinyin),
+                                             reading.pinyin_first, query);
+}
+
+} // namespace
+
 LocalCandidates find_local(const Query &query, const ModeSet &modes, const Scheme &scheme, Lookup &lookup,
                            T9Index &t9) {
     LocalCandidates local;
@@ -24,7 +55,12 @@ LocalCandidates find_local(const Query &query, const ModeSet &modes, const Schem
 
     local.helpcode = split_helpcode(query, scheme, local.pinyin);
     const std::string &pinyin = local.pinyin;
-    std::vector<Candidate> found = arrangement::combine(lookup.find(query, scheme.read(query, pinyin)));
+    const Reading reading = scheme.read(query, pinyin);
+    if (reading.kind == Reading::Kind::Code) {
+        local.candidates = find_code_table(query, reading, lookup);
+        return local;
+    }
+    std::vector<Candidate> found = arrangement::combine(lookup.find(query, reading));
     arrangement::blend_pinyin_english(found, providers::pinyin_english(query, pinyin), static_cast<int>(pinyin.size()));
     arrangement::append_t9_english(found, providers::t9_english(query, t9),
                                    static_cast<int>(query.composition.keys.size()));

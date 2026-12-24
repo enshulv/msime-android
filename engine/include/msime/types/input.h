@@ -34,6 +34,11 @@ enum class ShuangpinScheme {
     Jiajia,
 };
 
+enum class WubiZMode {
+    Off = 0,
+    Wildcard = 1,
+};
+
 enum class KeyGrid {
     NineKey = 0,     // 2-9 T9
     FourteenKey = 1, // q e t u o a d g j l z c b m

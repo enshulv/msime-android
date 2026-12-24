@@ -174,7 +174,7 @@ std::string sole_code_word(const std::vector<Candidate> &candidates, const std::
     std::string word;
     size_t found = 0;
     for (const auto &candidate : candidates) {
-        const bool listed = candidate.source == source::kQuanpin || candidate.source == source::kUser;
+        const bool listed = candidate.source == source::kWubi || candidate.source == source::kUser;
         if (!listed || candidate.key != code) continue;
         word = candidate.text;
         ++found;

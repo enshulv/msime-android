@@ -35,7 +35,9 @@ int msime_init(MsimeSession *session, const char *pinyin_dict_path, const char *
 
 int msime_load_wubi_dict(MsimeSession *session, const char *wubi_dict_path) {
     if (!session || !wubi_dict_path) return 0;
-    return session->wubi.load(wubi_dict_path) ? 1 : 0;
+    bool ok = session->wubi.load(wubi_dict_path);
+    session->session.refresh();
+    return ok ? 1 : 0;
 }
 
 int msime_set_helpcode(MsimeSession *session, const char *helpcode_path) {

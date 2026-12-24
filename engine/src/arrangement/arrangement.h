@@ -6,6 +6,7 @@
 #include "msime/types/candidate_group.h"
 #include "msime/types/external_placement.h"
 #include "msime/types/helpcode_split.h"
+#include "msime/types/key_result.h"
 #include "msime/types/offer.h"
 #include "query/query.h"
 
@@ -39,6 +40,7 @@ void apply_learned(std::vector<Candidate> &candidates, const UserDictionary *use
 void place(std::vector<Candidate> &mixed, const Query &query, const std::vector<Offer> &offers, const SourceRule &rule);
 std::vector<Candidate> merge(std::vector<Candidate> mixed, std::vector<Candidate> main, const Query &query);
 std::string sole_code_word(const std::vector<Candidate> &candidates, const std::string &code);
+bool restarts(KeyAction action, const std::vector<Candidate> &candidates);
 void insert_external(std::vector<Candidate> &candidates, std::vector<External> externals, int consumed);
 
 } // namespace arrangement
