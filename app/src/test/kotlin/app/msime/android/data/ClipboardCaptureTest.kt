@@ -34,4 +34,10 @@ class ClipboardCaptureTest {
         assertTrue(capture.offer("重新打开"))
         assertEquals(listOf("重新打开"), history.entries())
     }
+
+    @Test
+    fun contentTheSourceMarkedSensitiveIsNotRecorded() {
+        assertFalse(capture.offer("一次性验证码", markedSensitive = true))
+        assertEquals(emptyList<String>(), history.entries())
+    }
 }

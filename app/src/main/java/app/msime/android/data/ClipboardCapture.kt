@@ -4,6 +4,7 @@
  */
 package app.msime.android.data
 
+import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import app.msime.android.clipboard.ClipboardHistory
@@ -27,7 +28,9 @@ class ClipboardCapture(
                 if (!accepting()) return@OnPrimaryClipChangedListener
                 val clip = manager.primaryClip
                 if (clip != null && clip.itemCount != 0) {
-                    if (offer(clip.getItemAt(0).coerceToText(context))) onAdded()
+                    val extras = clip.description?.extras
+                    val sensitive = extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE) == true
+                    if (offer(clip.getItemAt(0).coerceToText(context), sensitive)) onAdded()
                 }
             } catch (ignored: Exception) {
             }
@@ -36,9 +39,8 @@ class ClipboardCapture(
         manager.addPrimaryClipChangedListener(listener)
     }
 
-    @Suppress("UNUSED_PARAMETER")
     fun offer(text: CharSequence?, markedSensitive: Boolean = false): Boolean {
-        if (text == null || text.isEmpty() || !accepting()) return false
+        if (markedSensitive || text == null || text.isEmpty() || !accepting()) return false
         history.add(text.toString())
         return true
     }
