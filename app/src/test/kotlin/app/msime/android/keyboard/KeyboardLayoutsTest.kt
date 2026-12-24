@@ -1,6 +1,8 @@
 package app.msime.android.keyboard
 
 import app.msime.android.testing.assertMatchesGolden
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class KeyboardLayoutsTest {
@@ -10,6 +12,14 @@ class KeyboardLayoutsTest {
 
     private fun describe(rows: List<List<KeyboardLayouts.Key>>) =
         rows.mapIndexed { r, row -> row.joinToString("") { "$r ${describe(it)}\n" } }.joinToString("")
+
+    @Test
+    fun tappingEitherSpaceKeyCountsAsSpace() {
+        assertTrue(KeyboardLayouts.isSpaceTap("space", KeyboardLayouts.ACTION_TAP))
+        assertTrue(KeyboardLayouts.isSpaceTap("nine:0", KeyboardLayouts.ACTION_TAP))
+        assertFalse(KeyboardLayouts.isSpaceTap("nine:0", KeyboardLayouts.ACTION_SWIPE_UP))
+        assertFalse(KeyboardLayouts.isSpaceTap("nine:2", KeyboardLayouts.ACTION_TAP))
+    }
 
     @Test
     fun qwertyMatchesGolden() = assertMatchesGolden("layout-qwerty", describe(KeyboardLayouts.qwerty()))

@@ -91,25 +91,7 @@ class MsimeEngine : AutoCloseable {
     fun composing(): Boolean = nativeComposing(nativeHandle)
 
     @Synchronized
-    fun candidates(): List<Candidate> {
-        val raw = nativeCandidates(nativeHandle)
-        val list = ArrayList<Candidate>(raw.size)
-        for (entry in raw) {
-            val parts = entry.split('\u001f')
-            val text = if (parts.size > 0) parts[0] else ""
-            val annotation = if (parts.size > 1) parts[1] else ""
-            val source = if (parts.size > 2) parts[2] else ""
-            var consumed = 0
-            if (parts.size > 3) {
-                try {
-                    consumed = parts[3].toInt()
-                } catch (ignored: NumberFormatException) {
-                }
-            }
-            list.add(Candidate(text, annotation, source, consumed))
-        }
-        return list
-    }
+    fun candidates(): List<Candidate> = nativeCandidates(nativeHandle).map(::parseCandidate)
 
     @Synchronized
     fun select(index: Int): String = nativeSelect(nativeHandle, index)
@@ -341,4 +323,14 @@ class MsimeEngine : AutoCloseable {
 
         @JvmStatic private external fun nativeSymbolGroupItems(group: Int): Array<String>
     }
+}
+
+internal fun parseCandidate(entry: String): MsimeEngine.Candidate {
+    val parts = entry.split('\u001f')
+    return MsimeEngine.Candidate(
+        parts[0],
+        parts.getOrElse(1) { "" },
+        parts.getOrElse(2) { "" },
+        parts.getOrNull(3)?.toIntOrNull() ?: 0
+    )
 }

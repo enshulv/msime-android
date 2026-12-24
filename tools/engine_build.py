@@ -5,7 +5,8 @@ import stat
 import subprocess
 import tempfile
 
-COPIED = ("engine", "tests", "tools", "contracts", "app/src/main/assets", "app/src/main/java")
+COPIED = ("engine", "tests", "tools", "contracts", "app/src/main/assets", "app/src/main/java", "app/src/main/cpp",
+          "app/src/test/resources")
 
 
 def copy_tree(root, destination, parts=COPIED):

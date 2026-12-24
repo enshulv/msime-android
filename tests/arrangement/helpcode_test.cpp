@@ -33,7 +33,6 @@ int main(int argc, char **argv) {
             CHECK(msime_set_helpcode(s, "") == 0);
             msime_clear(s);
             type_letters(s, "aE");
-            CHECK(std::string(msime_candidate_text(s, 0)) != "阿" || true);
         }
     }
     return report();

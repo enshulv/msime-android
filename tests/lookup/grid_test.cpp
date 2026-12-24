@@ -33,11 +33,10 @@ int main(int argc, char **argv) {
             for (int i = 0; i < count; ++i) {
                 if (std::string(msime_candidate_text(s, i)) == "你好") index = i;
             }
-            if (index >= 0) {
-                std::string committed = msime_select(s, index);
-                CHECK(committed == "你好");
-                CHECK(std::string(msime_raw(s)) == "744543");
-            }
+            CHECK(index >= 0);
+            std::string committed = msime_select(s, index);
+            CHECK(committed == "你好");
+            CHECK(std::string(msime_raw(s)) == "744543");
         }
 
         // 14 key

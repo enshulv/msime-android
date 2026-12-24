@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "candidate_entry.h"
 #include "msime/capi.h"
 #include "msime/utf8.h"
 
@@ -198,13 +199,9 @@ JNIEXPORT jobjectArray JNICALL Java_app_msime_android_core_MsimeEngine_nativeCan
     jclass string_class = env->FindClass("java/lang/String");
     jobjectArray array = env->NewObjectArray(count, string_class, nullptr);
     for (int i = 0; i < count; ++i) {
-        std::string entry = msime_candidate_text(session, i);
-        entry += '\x1f';
-        entry += msime_candidate_annotation(session, i);
-        entry += '\x1f';
-        entry += msime_candidate_source(session, i);
-        entry += '\x1f';
-        entry += std::to_string(msime_candidate_consumed(session, i));
+        const std::string entry =
+            msime::candidate_entry(msime_candidate_text(session, i), msime_candidate_annotation(session, i),
+                                   msime_candidate_source(session, i), msime_candidate_consumed(session, i));
         jstring value = utf8_to_jstring(env, entry.c_str());
         env->SetObjectArrayElement(array, i, value);
         env->DeleteLocalRef(value);

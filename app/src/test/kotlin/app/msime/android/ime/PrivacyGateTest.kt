@@ -30,6 +30,15 @@ class PrivacyGateTest {
     }
 
     @Test
+    fun learningStopsInASensitiveFieldWhateverTheSettingSays() {
+        gate.onEditor(password, 0)
+        assertFalse(gate.allowsLearning(true))
+        gate.onEditor(InputType.TYPE_CLASS_TEXT, 0)
+        assertTrue(gate.allowsLearning(true))
+        assertFalse(gate.allowsLearning(false))
+    }
+
+    @Test
     fun nothingCopiedInASensitiveFieldReachesTheHistory() {
         val context = FakeContext()
         val history = ClipboardHistory(context)

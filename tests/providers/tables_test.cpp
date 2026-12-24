@@ -5,7 +5,7 @@ int main(int argc, char **argv) {
         Fixture fixture(argc, argv, "tables");
         MsimeSession *s = fixture.s;
         // ---------- symbols / emoji / kaomoji tables ----------
-        CHECK(msime_symbol_group_count() >= 8);
+        CHECK(msime_symbol_group_count() == 10);
         std::printf("symbol groups: %d, first=%s\n", msime_symbol_group_count(), msime_symbol_group_name(0));
         {
             // Loaded emoji table: pinyin + jianpin + keyword lookups.
@@ -19,7 +19,10 @@ int main(int argc, char **argv) {
             int emoji_count = msime_query_emoji(s, "", 100);
             std::printf("emoji catalog: %d\n", emoji_count);
             CHECK(emoji_count == 100);
-            CHECK(msime_query_kaomoji(s, "kaixin", 8) > 0);
+            CHECK(msime_query_kaomoji(s, "kaixin", 8) == 8);
+            CHECK(std::string(msime_local_result_text(s, 0)) == "(　‘◟ ‘)✧");
+            CHECK(std::string(msime_local_result_text(s, 1)) == "\\(≧ω≦)/");
+            CHECK(std::string(msime_local_result_text(s, 5)) == "＜（￣︶￣）＞");
         }
     }
     return report();

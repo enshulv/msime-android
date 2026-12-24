@@ -16,7 +16,8 @@ int main(int argc, char **argv) {
             msime_set_mode(s, 2);
             type_letters(s, "nihongo");
             std::printf("japanese nihongo -> %s\n", join_candidates(s, 3).c_str());
-            CHECK(msime_candidate_count(s) >= 2);
+            CHECK(std::string(msime_candidate_text(s, 0)) == "にほんご");
+            CHECK(std::string(msime_candidate_text(s, 1)) == "ニホンゴ");
             msime_clear(s);
             msime_set_mode(s, 0);
         }
