@@ -42,7 +42,7 @@ description: 在本仓新增、改名、改默认值或删除一个设置项时�
 | 写法 | C++ 成员 | 读写 |
 |---|---|---|
 | `bool`；`stored_as = "bool"` 的 `enum` | `bool` | `msime_set_option_by_key` |
-| `int`，另填 `cpp_type` | `cpp_type` | 同上。越界收到范围内，不在 `allowed` 里的值忽略 |
+| `int`，另填 `cpp_type` | `cpp_type` | 同上。越界收到范围内，不在 `allowed` 里的值忽略；枚举遇到不认识的值回默认值，读偏好用生成的 `read` |
 | `enum`，另填 `cpp_type` | `engine/include/msime/types/input.h` 里先定义的枚举，顺序与 `values` 一致 | 同上 |
 | `string`；带 `prefixes` 的 `enum` | `std::string` | `msime_set_option_text_by_key`。取值不对时返回 0 |
 

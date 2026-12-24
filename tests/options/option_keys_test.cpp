@@ -56,7 +56,7 @@ int main(int argc, char **argv) {
         msime_set_option_by_key(s, "android.fuzzy_rules", -1);
         CHECK(get(s, "android.fuzzy_rules") == 0);
         msime_set_option_by_key(s, "input.shuangpin_schema", 99);
-        CHECK(get(s, "input.shuangpin_schema") == 8);
+        CHECK(get(s, "input.shuangpin_schema") == 0);
         msime_set_option_by_key(s, "android.engine_scheme", -5);
         CHECK(get(s, "android.engine_scheme") == 0);
 

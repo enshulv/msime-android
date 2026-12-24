@@ -10,6 +10,22 @@
 
 namespace msime {
 
+constexpr InputScheme input_scheme_from(int stored) {
+    return static_cast<InputScheme>(stored >= 0 && stored < 5 ? stored : 0);
+}
+
+constexpr InputMode input_mode_from(int stored) {
+    return static_cast<InputMode>(stored >= 0 && stored < 3 ? stored : 0);
+}
+
+constexpr KeyGrid key_grid_from(int stored) {
+    return static_cast<KeyGrid>(stored >= 0 && stored < 3 ? stored : 0);
+}
+
+constexpr ShuangpinScheme shuangpin_scheme_from(int stored) {
+    return static_cast<ShuangpinScheme>(stored >= 0 && stored < 9 ? stored : 0);
+}
+
 struct SessionOptions {
     bool candidate_auto_learn = true;
     bool chinese_punctuation = true;
@@ -41,6 +57,7 @@ struct OptionSpec {
     int id;
     int minimum;
     int maximum;
+    bool enumerated;
     int (*get)(const SessionOptions &);
     void (*set)(SessionOptions &, int);
 };

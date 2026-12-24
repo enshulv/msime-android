@@ -228,7 +228,21 @@ def field_declaration(setting):
     return f"{cpp} {member} = {default};"
 
 
+def reader_name(setting):
+    return re.sub(r"(?<!^)(?=[A-Z])", "_", setting["cpp_type"]).lower() + "_from"
+
+
+def render_reader(setting):
+    cpp, fallback = setting["cpp_type"], setting["values"].index(setting["default"])
+    return (
+        f"constexpr {cpp} {reader_name(setting)}(int stored) {{\n"
+        f"    return static_cast<{cpp}>(stored >= 0 && stored < {len(setting['values'])} ? stored : {fallback});\n"
+        "}\n"
+    )
+
+
 def render_header(settings):
+    readers = "\n".join(render_reader(s) for s in settings if s["scope"] == "engine" and cpp_kind(s) == "enum")
     fields = "".join(f"    {field_declaration(s)}\n" for s in settings if s["scope"] == "engine")
     return f"""{MARKER}
 // clang-format off
@@ -242,6 +256,7 @@ def render_header(settings):
 
 namespace msime {{
 
+{readers}
 struct SessionOptions {{
 {fields}}};
 
@@ -250,6 +265,7 @@ struct OptionSpec {{
     int id;
     int minimum;
     int maximum;
+    bool enumerated;
     int (*get)(const SessionOptions &);
     void (*set)(SessionOptions &, int);
 }};
@@ -283,6 +299,8 @@ def int_assignment(setting):
     member, kind = setting["member"], cpp_kind(setting)
     if kind == "bool":
         return f"o.{member} = value != 0;"
+    if kind == "enum":
+        return f"o.{member} = {reader_name(setting)}(value);"
     assign = f"o.{member} = static_cast<{setting['cpp_type']}>(value);"
     if "allowed" in setting:
         accepted = " || ".join(f"value == {n}" for n in setting["allowed"])
@@ -297,7 +315,8 @@ def int_assignment(setting):
 def table_row(setting):
     low, high = bounds(setting)
     return (
-        f'    {{{cpp_string(setting["key"])}, {setting.get("option_id", 0)}, {low}, {high},\n'
+        f'    {{{cpp_string(setting["key"])}, {setting.get("option_id", 0)}, {low}, {high}, '
+        f'{cpp_bool(cpp_kind(setting) == "enum")},\n'
         f"     [](const SessionOptions &o) {{ return static_cast<int>(o.{setting['member']}); }},\n"
         f"     [](SessionOptions &o, int value) {{ {int_assignment(setting)} }}}},\n"
     )
@@ -368,7 +387,7 @@ namespace {{
 
 {functions}
 void set_option_clamped(SessionOptions &options, const OptionSpec &spec, int value) {{
-    spec.set(options, std::clamp(value, spec.minimum, spec.maximum));
+    spec.set(options, spec.enumerated ? value : std::clamp(value, spec.minimum, spec.maximum));
 }}
 
 }} // namespace msime
@@ -405,6 +424,18 @@ def pascal(key):
     return "".join(part[:1].upper() + part[1:] for part in re.split(r"[._]", key))
 
 
+def kotlin_reader(setting):
+    stored = setting.get("stored_as", "string")
+    if stored == "int":
+        return ["fun read(stored: Int): Int = if (stored in VALUES.indices) stored else DEFAULT"]
+    if stored == "bool":
+        return []
+    known = "stored in VALUES"
+    if "prefixes" in setting:
+        known = f"({known} || PREFIXES.any {{ stored.length > it.length && stored.startsWith(it) }})"
+    return [f"fun read(stored: String?): String = if (stored != null && {known}) stored else DEFAULT"]
+
+
 def kotlin_default(setting):
     kind, default, lines = setting["type"], setting["default"], []
     if kind == "bool":
@@ -426,7 +457,7 @@ def kotlin_default(setting):
         lines += kotlin_list("VALUES", values)
         if "prefixes" in setting:
             lines += kotlin_list("PREFIXES", setting["prefixes"])
-        return lines
+        return lines + kotlin_reader(setting)
     if kind == "string":
         return [f"const val DEFAULT = {kotlin_string(default)}"]
     if kind == "string_list":

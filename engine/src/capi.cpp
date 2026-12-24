@@ -87,19 +87,19 @@ int msime_load_zhuyin_dict(MsimeSession *session, const char *zhuyin_dict_path) 
 
 void msime_set_scheme(MsimeSession *session, int scheme) {
     if (!session) return;
-    session->session.set_scheme(static_cast<InputScheme>(scheme));
+    session->session.set_scheme(input_scheme_from(scheme));
 }
 
 void msime_set_shuangpin(MsimeSession *session, int scheme_index) {
     if (!session) return;
     SessionOptions options = session->session.options();
-    options.shuangpin = static_cast<ShuangpinScheme>(scheme_index);
+    options.shuangpin = shuangpin_scheme_from(scheme_index);
     session->session.set_options(options);
 }
 
 void msime_set_grid(MsimeSession *session, int grid) {
     if (!session) return;
-    session->session.set_grid(static_cast<KeyGrid>(grid));
+    session->session.set_grid(key_grid_from(grid));
 }
 
 void msime_set_mode(MsimeSession *session, int mode) {

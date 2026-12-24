@@ -40,6 +40,7 @@ object SettingKeys {
                 "wubi",
                 "zhuyin"
             )
+        fun read(stored: Int): Int = if (stored in VALUES.indices) stored else DEFAULT
     }
 
     object AndroidExpandedGridColumns {
@@ -74,6 +75,7 @@ object SettingKeys {
                 "enabled",
                 "disabled"
             )
+        fun read(stored: Int): Int = if (stored in VALUES.indices) stored else DEFAULT
     }
 
     object AndroidHelpcodeEnabled {
@@ -96,6 +98,7 @@ object SettingKeys {
                 "shouyouplus",
                 "jiajia"
             )
+        fun read(stored: Int): Int = if (stored in VALUES.indices) stored else DEFAULT
     }
 
     object AndroidInputMode {
@@ -108,6 +111,7 @@ object SettingKeys {
                 "english",
                 "japanese"
             )
+        fun read(stored: Int): Int = if (stored in VALUES.indices) stored else DEFAULT
     }
 
     object AndroidJianpin {
@@ -144,6 +148,7 @@ object SettingKeys {
                 "fourteen",
                 "eighteen"
             )
+        fun read(stored: Int): Int = if (stored in VALUES.indices) stored else DEFAULT
     }
 
     object AndroidKeyHMargin {
@@ -193,6 +198,7 @@ object SettingKeys {
                 "amoled_black",
                 "transparent_dark"
             )
+        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
     }
 
     object AndroidKeyboardType {
@@ -206,6 +212,7 @@ object SettingKeys {
                 "fourteen",
                 "eighteen"
             )
+        fun read(stored: Int): Int = if (stored in VALUES.indices) stored else DEFAULT
     }
 
     object AndroidLearning {
@@ -250,6 +257,7 @@ object SettingKeys {
                 "enabled",
                 "disabled"
             )
+        fun read(stored: Int): Int = if (stored in VALUES.indices) stored else DEFAULT
     }
 
     object AndroidSoundVolume {
@@ -276,6 +284,7 @@ object SettingKeys {
                 "down",
                 "up"
             )
+        fun read(stored: Int): Int = if (stored in VALUES.indices) stored else DEFAULT
     }
 
     object AndroidThemeAuto {
@@ -391,6 +400,7 @@ object SettingKeys {
                 "wubi",
                 "zhuyin"
             )
+        fun read(stored: Int): Int = if (stored in VALUES.indices) stored else DEFAULT
     }
 
     object InputShuangpinSchema {
@@ -409,6 +419,7 @@ object SettingKeys {
                 "guobiao",
                 "pinyinjiajia"
             )
+        fun read(stored: Int): Int = if (stored in VALUES.indices) stored else DEFAULT
     }
 
     object InputWubiSchema {
@@ -421,6 +432,7 @@ object SettingKeys {
                 "wubi98",
                 "wubixsj"
             )
+        fun read(stored: Int): Int = if (stored in VALUES.indices) stored else DEFAULT
     }
 
     object UtilityClipboardHistory {
