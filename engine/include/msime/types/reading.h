@@ -1,0 +1,38 @@
+#pragma once
+
+#include <string>
+#include <vector>
+
+namespace msime {
+
+struct ZhuyinSyllable {
+    std::string text; // bopomofo syllable, tone mark appended when present
+    int raw_len = 0;  // number of ASCII keys consumed (tone key included)
+    bool has_tone = false;
+};
+
+struct ZhuyinParse {
+    std::vector<ZhuyinSyllable> syllables; // completed syllables
+    std::string open;                      // unfinished trailing syllable (bopomofo)
+    int open_raw_len = 0;
+    // Display form: completed syllables + open syllable joined without spaces.
+    std::string display() const {
+        std::string out;
+        for (const auto &syllable : syllables) out += syllable.text;
+        out += open;
+        return out;
+    }
+};
+
+struct Reading {
+    enum class Kind { None, Pinyin, Syllables, Grid, Code, Zhuyin };
+
+    Kind kind = Kind::None;
+    std::string input;
+    std::vector<std::vector<std::string>> syllables;
+    std::string partial;
+    int keys_per_syllable = 0;
+    ZhuyinParse zhuyin;
+};
+
+} // namespace msime

@@ -1,0 +1,20 @@
+[[setting]]
+key = "android.clipboard_limit"
+storage = "clipboard_limit"
+type = "int"
+default = 50
+allowed = [50, 100, 200, 500, 1000]
+scope = "service"
+secret = false
+title = "剪贴板历史容量"
+
+[[setting]]
+key = "utility.clipboard_history"
+storage = "clipboard_enabled"
+type = "bool"
+default = true
+scope = "service"
+secret = false
+windows_default = false
+default_reason = "安卓已发布版本的默认值不改"
+title = "记录剪贴板历史"

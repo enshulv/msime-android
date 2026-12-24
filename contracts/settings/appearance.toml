@@ -1,0 +1,19 @@
+[[setting]]
+key = "android.expanded_grid_columns"
+storage = "expanded_grid_columns"
+type = "int"
+default = 4
+min = 3
+max = 6
+scope = "app"
+secret = false
+title = "展开候选列数"
+
+[[setting]]
+key = "android.show_candidate_comment"
+storage = "show_candidate_comment"
+type = "bool"
+default = true
+scope = "app"
+secret = false
+title = "显示候选注释"

@@ -34,6 +34,14 @@ void msime_set_fixed_time(MsimeSession *session, int year, int month, int day, i
 // option ids (see engine option table in capi.cpp)
 void msime_set_option(MsimeSession *session, int option, int value);
 int msime_get_option(MsimeSession *session, int option);
+int msime_set_option_by_key(MsimeSession *session, const char *key, int value);
+int msime_get_option_by_key(MsimeSession *session, const char *key, int *value);
+int msime_set_option_text_by_key(MsimeSession *session, const char *key, const char *value);
+const char *msime_get_option_text_by_key(MsimeSession *session, const char *key);
+
+unsigned long long msime_composition_version(MsimeSession *session);
+int msime_submit_candidate(MsimeSession *session, unsigned long long version, const char *source, const char *text,
+                           const char *annotation, int priority);
 
 int msime_input_letter(MsimeSession *session, char ch);
 int msime_input_digit(MsimeSession *session, char digit);

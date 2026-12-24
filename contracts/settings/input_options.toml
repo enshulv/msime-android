@@ -1,0 +1,117 @@
+[[setting]]
+key = "android.chinese_punctuation"
+storage = "opt_chinese_punctuation"
+type = "bool"
+default = true
+scope = "engine"
+secret = false
+title = "中文标点"
+member = "chinese_punctuation"
+option_id = 11
+
+[[setting]]
+key = "android.full_width"
+storage = "opt_full_width"
+type = "bool"
+default = false
+scope = "engine"
+secret = false
+title = "全角字符"
+member = "full_width"
+option_id = 12
+
+[[setting]]
+key = "android.fuzzy_rules"
+storage = "fuzzy_rules"
+type = "int"
+default = 0
+min = 0
+max = 2047
+scope = "engine"
+secret = false
+title = "模糊音规则位集"
+member = "fuzzy_rules"
+cpp_type = "uint32_t"
+
+[[setting]]
+key = "android.jianpin"
+storage = "opt_jianpin"
+type = "bool"
+default = true
+scope = "engine"
+secret = false
+title = "简拼与混拼"
+member = "jianpin_enabled"
+option_id = 1
+
+[[setting]]
+key = "android.learning"
+storage = "opt_learning"
+type = "bool"
+default = true
+scope = "engine"
+secret = false
+title = "选词调频与用户词库"
+member = "learning_enabled"
+option_id = 10
+
+[[setting]]
+key = "android.uppercase_literal"
+storage = "opt_uppercase_literal"
+type = "bool"
+default = true
+scope = "engine"
+secret = false
+title = "大写开头原样输入"
+member = "uppercase_literal"
+option_id = 15
+
+[[setting]]
+key = "association.prefix_completion"
+storage = "opt_prefix_completion"
+type = "bool"
+default = true
+scope = "engine"
+secret = false
+windows_default = true
+title = "长词前缀补全"
+member = "prefix_completion_enabled"
+option_id = 3
+
+[[setting]]
+key = "association.sentence_wordlattice"
+storage = "opt_sentence"
+type = "bool"
+default = true
+scope = "engine"
+secret = false
+windows_default = false
+default_reason = "安卓已发布版本的默认值不改"
+title = "整句输入（词格）"
+member = "sentence_enabled"
+option_id = 2
+
+[[setting]]
+key = "input.character_set"
+storage = "opt_traditional"
+type = "enum"
+stored_as = "bool"
+default = "simplified"
+values = ["simplified", "traditional"]
+scope = "engine"
+secret = false
+title = "简繁输出"
+member = "traditional"
+option_id = 13
+
+[[setting]]
+key = "input.paired_punctuation"
+storage = "opt_paired_punctuation"
+type = "bool"
+default = true
+scope = "engine"
+secret = false
+windows_default = true
+title = "成对标点补全"
+member = "paired_punctuation"
+option_id = 14

@@ -33,3 +33,7 @@ target_compile_options(golden_replay PRIVATE -Wall -Wextra -Wpedantic -Werror)
 add_test(NAME golden
     COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/golden/check.sh $<TARGET_FILE:golden_replay>
         ${CMAKE_CURRENT_SOURCE_DIR}/../app/src/main/assets/dict ${CMAKE_CURRENT_BINARY_DIR}/golden-out)
+
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_test(NAME options.generator_test
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/options/generator_test.py)

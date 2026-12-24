@@ -1,6 +1,6 @@
 #include "support.h"
 
-#include "msime/shuangpin.h"
+#include "msime/schemes/shuangpin.h"
 
 int main() {
     std::setvbuf(stdout, nullptr, _IONBF, 0);

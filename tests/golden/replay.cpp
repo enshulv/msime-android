@@ -1,6 +1,6 @@
 #include "msime/capi.h"
-#include "msime/nine_key.h"
-#include "msime/shuangpin.h"
+#include "msime/resources/grid.h"
+#include "msime/schemes/shuangpin.h"
 
 #include <cstdint>
 #include <cstdio>
@@ -206,9 +206,12 @@ class Replay {
     static std::string escape(const char *text) {
         std::string out;
         for (const char *p = text; *p; ++p) {
-            if (*p == ' ') out += "_";
-            else if (*p == '\n') out += "\\n";
-            else out += *p;
+            if (*p == ' ')
+                out += "_";
+            else if (*p == '\n')
+                out += "\\n";
+            else
+                out += *p;
         }
         return out;
     }
@@ -233,34 +236,81 @@ class Replay {
 };
 
 const char *const kPinyin[] = {
-    "nihao",     "zhongguo",  "woxiangni", "xian",        "xi'an",       "nihaoshijie", "nh",        "nhao",
-    "nih",       "zhonghuarenmin", "shijie", "chuangqianmingyue", "makesizhu", "women",  "lvse",      "nve",
-    "jvlv",      "a",         "n",         "zh",          "zz",          "i",           "v",         "zhang'",
-    "'ni",       "qwrty",     "beijingtiananmen", "wobuzhidaonizaishuoshenme", "rq", "riqi", "date", "sj",
-    "shijian",   "time",      "xq",        "xingqi",      "week",        "day",         "rqsj",      "datetime",
-    "riqishijian", "aixin",   "weixiao",   "kaixin",      "haha",        "mao",         "hao",       "xiexie",
-    "hel",       "hello",     "v1+2*3",    "v123",        "v2^10",       "v1+",         "v(4+5)/3",  "v123.45",
-    "vvv",       "aE",        "aEK",       "ayiE",        "Nihao",       "NIHAO",       "Abc",       "iPhone",
+    "nihao",
+    "zhongguo",
+    "woxiangni",
+    "xian",
+    "xi'an",
+    "nihaoshijie",
+    "nh",
+    "nhao",
+    "nih",
+    "zhonghuarenmin",
+    "shijie",
+    "chuangqianmingyue",
+    "makesizhu",
+    "women",
+    "lvse",
+    "nve",
+    "jvlv",
+    "a",
+    "n",
+    "zh",
+    "zz",
+    "i",
+    "v",
+    "zhang'",
+    "'ni",
+    "qwrty",
+    "beijingtiananmen",
+    "wobuzhidaonizaishuoshenme",
+    "rq",
+    "riqi",
+    "date",
+    "sj",
+    "shijian",
+    "time",
+    "xq",
+    "xingqi",
+    "week",
+    "day",
+    "rqsj",
+    "datetime",
+    "riqishijian",
+    "aixin",
+    "weixiao",
+    "kaixin",
+    "haha",
+    "mao",
+    "hao",
+    "xiexie",
+    "hel",
+    "hello",
+    "v1+2*3",
+    "v123",
+    "v2^10",
+    "v1+",
+    "v(4+5)/3",
+    "v123.45",
+    "vvv",
+    "aE",
+    "aEK",
+    "ayiE",
+    "Nihao",
+    "NIHAO",
+    "Abc",
+    "iPhone",
 };
 
 const char *const kOptionInputs[] = {
-    "nihao", "nh", "zhonghuarenmin", "woxiangni", "weixiao", "rq", "aixin", "v1+2*3", "Nihao", "women", "aE", "hel",
-    "bq", "si",
+    "nihao",  "nh",    "zhonghuarenmin", "woxiangni", "weixiao", "rq", "aixin",
+    "v1+2*3", "Nihao", "women",          "aE",        "hel",     "bq", "si",
 };
 
 const char *const kSyllables[][6] = {
-    {"ni", "hao"},
-    {"zhong", "guo"},
-    {"shi", "jie"},
-    {"wo", "xiang", "ni"},
-    {"zhong", "hua", "ren", "min"},
-    {"a", "yi"},
-    {"xian"},
-    {"an", "quan"},
-    {"shuang", "pin"},
-    {"lv", "se"},
-    {"er", "qie"},
-    {"ying", "xiong"},
+    {"ni", "hao"}, {"zhong", "guo"},  {"shi", "jie"}, {"wo", "xiang", "ni"}, {"zhong", "hua", "ren", "min"},
+    {"a", "yi"},   {"xian"},          {"an", "quan"}, {"shuang", "pin"},     {"lv", "se"},
+    {"er", "qie"}, {"ying", "xiong"},
 };
 
 std::vector<std::string> syllables_of(const char *const (&row)[6]) {
@@ -410,9 +460,9 @@ void group_options(Replay &replay) {
 }
 
 void group_fuzzy(Replay &replay) {
-    const char *const inputs[] = {"si",   "shi",  "zi",     "ci",    "lan",   "nan",    "fa",    "hu",   "ran",
-                                  "lin",  "ling", "sheng",  "xian",  "xiang", "guan",   "guang", "zhongguo",
-                                  "sisi", "nih",  "zongguo", "lihao", "woxiangni", "s"};
+    const char *const inputs[] = {"si",       "shi",  "zi",   "ci",      "lan",   "nan",       "fa",   "hu",
+                                  "ran",      "lin",  "ling", "sheng",   "xian",  "xiang",     "guan", "guang",
+                                  "zhongguo", "sisi", "nih",  "zongguo", "lihao", "woxiangni", "s"};
     std::vector<unsigned> rules;
     for (int bit = 0; bit < 11; ++bit) rules.push_back(1u << bit);
     rules.push_back(0x7FFu);
@@ -445,7 +495,8 @@ void group_shuangpin(Replay &replay) {
             replay.enter(keys);
             replay.enter(keys.substr(0, keys.size() - 1));
         }
-        for (const char *input : {"a", "n", "v", "vv", "v1+2", "rq", "weixiao", "Ni", "nihcE", "a;", ";", "'", "qqqq"}) {
+        for (const char *input :
+             {"a", "n", "v", "vv", "v1+2", "rq", "weixiao", "Ni", "nihcE", "a;", ";", "'", "qqqq"}) {
             replay.enter(input);
         }
         const std::string first = shuangpin_keys(scheme, {"shi", "jie"});
@@ -507,8 +558,8 @@ void group_zhuyin(Replay &replay) {
     Options options;
     options.scheme = 4;
     replay.begin("zhuyin", options);
-    for (const char *input : {"s", "su", "su3", "su3cl3", "18", "1", "8", "3", "ji3", "rup", "rup4ji3", "5j/", "5j/ek7",
-                              "su3cl3a87", "vu84", "-", ";", ",", ".", "/", "qqq", "SU3"}) {
+    for (const char *input : {"s",   "su",     "su3",       "su3cl3", "18", "1", "8", "3", "ji3", "rup", "rup4ji3",
+                              "5j/", "5j/ek7", "su3cl3a87", "vu84",   "-",  ";", ",", ".", "/",   "qqq", "SU3"}) {
         replay.enter(input);
     }
     operations(replay, options, "su3cl3", "su3cl3a87");
@@ -577,8 +628,8 @@ void group_helpcode(Replay &replay) {
     for (const char *table : {"ziranma", "xiaohe", "lantian", "shouyou2_0", "shouyouplus", "jiajia"}) {
         replay.helpcode(table);
         replay.begin(std::string("helpcode ") + table, base);
-        for (const char *input : {"aE", "aEK", "ayiE", "nihaoR", "nihaoRN", "shijieS", "niR", "liE", "zhongguoK",
-                                  "aZZ", "EK", "NiHao", "aEKX", "xianR"}) {
+        for (const char *input : {"aE", "aEK", "ayiE", "nihaoR", "nihaoRN", "shijieS", "niR", "liE", "zhongguoK", "aZZ",
+                                  "EK", "NiHao", "aEKX", "xianR"}) {
             replay.enter(input);
         }
     }
@@ -608,9 +659,9 @@ struct Group {
 };
 
 const Group kGroups[] = {
-    {"quanpin", group_quanpin}, {"options", group_options},   {"fuzzy", group_fuzzy},
-    {"shuangpin", group_shuangpin}, {"grid", group_grid},     {"wubi", group_wubi},
-    {"zhuyin", group_zhuyin},   {"other", group_other},       {"helpcode", group_helpcode},
+    {"quanpin", group_quanpin},     {"options", group_options}, {"fuzzy", group_fuzzy},
+    {"shuangpin", group_shuangpin}, {"grid", group_grid},       {"wubi", group_wubi},
+    {"zhuyin", group_zhuyin},       {"other", group_other},     {"helpcode", group_helpcode},
 };
 
 } // namespace

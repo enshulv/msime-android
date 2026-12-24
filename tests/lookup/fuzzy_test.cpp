@@ -1,6 +1,6 @@
 #include "support.h"
 
-#include "msime/fuzzy.h"
+#include "msime/lookup/fuzzy.h"
 
 int main() {
     std::setvbuf(stdout, nullptr, _IONBF, 0);

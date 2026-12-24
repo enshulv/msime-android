@@ -1,0 +1,10 @@
+[[setting]]
+key = "android.helpcode_scheme"
+storage = "helpcode_scheme"
+type = "enum"
+stored_as = "int"
+default = "off"
+values = ["off", "ziranma", "xiaohe", "lantian", "shouyou2_0", "shouyouplus", "jiajia"]
+scope = "service"
+secret = false
+title = "旧辅助码方案（仅供升级迁移）"

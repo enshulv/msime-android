@@ -1,0 +1,45 @@
+[[setting]]
+key = "android.keyboard_type"
+storage = "keyboard_type"
+type = "enum"
+stored_as = "int"
+default = "full"
+values = ["full", "nine", "fourteen", "eighteen"]
+scope = "app"
+secret = false
+title = "键盘布局"
+
+[[setting]]
+key = "input.schema"
+storage = "chinese_scheme"
+type = "enum"
+stored_as = "int"
+default = "quanpin"
+values = ["quanpin", "shuangpin", "wubi", "zhuyin"]
+scope = "app"
+secret = false
+title = "中文输入方案"
+
+[[setting]]
+key = "input.shuangpin_schema"
+storage = "shuangpin_scheme"
+type = "enum"
+stored_as = "int"
+default = "xiaohe"
+values = ["xiaohe", "ziranma", "shoudao", "microsoft", "sogou", "ziguang", "zhinengabc", "guobiao", "pinyinjiajia"]
+scope = "engine"
+secret = false
+title = "双拼方案"
+member = "shuangpin"
+cpp_type = "ShuangpinScheme"
+
+[[setting]]
+key = "input.wubi_schema"
+storage = "wubi_version"
+type = "enum"
+stored_as = "int"
+default = "wubi86"
+values = ["wubi86", "wubi98", "wubixsj"]
+scope = "service"
+secret = false
+title = "五笔版本"

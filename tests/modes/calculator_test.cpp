@@ -1,6 +1,7 @@
 #include "support.h"
 
-#include "msime/local_modes.h"
+#include "msime/modes/v_mode.h"
+#include "msime/resources/local_tables.h"
 
 int main() {
     std::setvbuf(stdout, nullptr, _IONBF, 0);

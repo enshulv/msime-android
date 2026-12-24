@@ -1,0 +1,114 @@
+[[setting]]
+key = "android.haptic_mode"
+storage = "haptic_mode"
+type = "enum"
+stored_as = "int"
+default = "follow_system"
+values = ["follow_system", "enabled", "disabled"]
+scope = "app"
+secret = false
+title = "按键震动"
+
+[[setting]]
+key = "android.keep_uppercase"
+storage = "keep_uppercase"
+type = "bool"
+default = false
+scope = "app"
+secret = false
+title = "大写锁定保持"
+
+[[setting]]
+key = "android.long_press_delay"
+storage = "long_press_delay"
+type = "int"
+default = 300
+min = 100
+max = 700
+scope = "app"
+secret = false
+title = "长按延迟"
+
+[[setting]]
+key = "android.popup_on_key_press"
+storage = "popup_on_key_press"
+type = "bool"
+default = true
+scope = "app"
+secret = false
+title = "按键气泡"
+
+[[setting]]
+key = "android.sound_mode"
+storage = "sound_mode"
+type = "enum"
+stored_as = "int"
+default = "follow_system"
+values = ["follow_system", "enabled", "disabled"]
+scope = "app"
+secret = false
+title = "按键音效"
+
+[[setting]]
+key = "android.sound_volume"
+storage = "sound_volume"
+type = "int"
+default = 0
+min = 0
+max = 100
+scope = "app"
+secret = false
+title = "按键音量"
+
+[[setting]]
+key = "android.space_swipe_cursor"
+storage = "space_swipe_cursor"
+type = "bool"
+default = true
+scope = "app"
+secret = false
+title = "空格滑动移动光标"
+
+[[setting]]
+key = "android.swipe_symbol_direction"
+storage = "swipe_symbol_direction"
+type = "enum"
+stored_as = "int"
+default = "down"
+values = ["off", "down", "up"]
+scope = "app"
+secret = false
+title = "字母键滑动符号"
+
+[[setting]]
+key = "android.vibrate_amplitude"
+storage = "vibrate_amplitude"
+type = "int"
+default = 0
+min = 0
+max = 255
+scope = "app"
+secret = false
+title = "震动强度"
+
+[[setting]]
+key = "android.vibrate_long_ms"
+storage = "vibrate_long_ms"
+type = "int"
+default = 0
+min = 0
+max = 100
+scope = "app"
+secret = false
+title = "长按震动时长"
+
+[[setting]]
+key = "android.vibrate_ms"
+storage = "vibrate_ms"
+type = "int"
+default = 0
+min = 0
+max = 100
+scope = "app"
+secret = false
+title = "按键震动时长"
