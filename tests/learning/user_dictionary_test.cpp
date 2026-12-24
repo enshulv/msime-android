@@ -1,9 +1,13 @@
 #include "msime/learning/user_data.h"
 #include "store_support.h"
 
+#include <chrono>
+#include <condition_variable>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <mutex>
+#include <thread>
 
 using namespace store_test;
 
@@ -41,6 +45,43 @@ void a_published_file_is_imported_and_kept_under_another_name() {
     auto data = UserData::open("u", files);
     CHECK(listed(data->words()) == kLoaded);
     CHECK(data->import_user_dictionary("user_dict.tsv"));
+    CHECK(listed(data->words()) == kLoaded);
+}
+
+struct HeldImport : MemoryFiles {
+    std::mutex mutex;
+    std::condition_variable changed;
+    int readers = 0;
+    bool overlapped = false;
+
+    ReadResult read(const std::string &path, std::string &content) override {
+        if (path != "user_dict.tsv") return MemoryFiles::read(path, content);
+        std::unique_lock<std::mutex> lock(mutex);
+        if (++readers > 1) {
+            overlapped = true;
+            changed.notify_all();
+            return ReadResult::Missing;
+        }
+        changed.notify_all();
+        changed.wait_for(lock, std::chrono::milliseconds(500), [this] { return overlapped; });
+        const ReadResult result = MemoryFiles::read(path, content);
+        --readers;
+        return result;
+    }
+};
+
+void a_second_import_waits_for_the_first() {
+    auto files = std::make_shared<HeldImport>();
+    files->files["user_dict.tsv"] = kPublished;
+    auto data = UserData::open("u", files);
+    std::thread first([&data] { CHECK(data->import_user_dictionary("user_dict.tsv")); });
+    {
+        std::unique_lock<std::mutex> lock(files->mutex);
+        files->changed.wait(lock, [&files] { return files->readers > 0; });
+    }
+    CHECK(data->import_user_dictionary("user_dict.tsv"));
+    first.join();
+    CHECK(!files->overlapped);
     CHECK(listed(data->words()) == kLoaded);
 }
 
@@ -264,6 +305,7 @@ void the_engine_reads_the_published_file_through_the_c_api(const std::string &di
 int main(int argc, char **argv) {
     a_published_file_is_imported_and_kept_under_another_name();
     an_import_stopped_at_any_step_neither_loses_nor_doubles();
+    a_second_import_waits_for_the_first();
     words_learned_after_a_failed_import_win_over_the_old_file();
     an_old_file_reappearing_after_the_import_is_not_read_again();
     unusable_old_lines_are_kept_in_quarantine();

@@ -92,6 +92,7 @@ UserData::UserData(std::unique_ptr<UserJournal> journal, std::shared_ptr<Files> 
 UserData::~UserData() = default;
 
 bool UserData::import_user_dictionary(const std::string &legacy_path) {
+    const std::lock_guard<std::mutex> lock(imports_);
     if (!journal_ || journal_->store().read_only()) return false;
     std::string content;
     const ReadResult read = files_->read(legacy_path, content);
@@ -115,6 +116,7 @@ bool UserData::import_user_dictionary(const std::string &legacy_path) {
 }
 
 bool UserData::import_quick_phrases(std::string_view lines) {
+    const std::lock_guard<std::mutex> lock(imports_);
     if (!journal_ || journal_->store().read_only()) return false;
     if (journal_->state().meta(kPhrasesImported)) return journal_->store().compact();
     std::vector<Record> records = read_legacy_phrases(lines, journal_->state());

@@ -5,6 +5,7 @@
 #include "msime/learning/user_dictionary.h"
 
 #include <memory>
+#include <mutex>
 #include <string>
 #include <string_view>
 
@@ -33,6 +34,7 @@ class UserData {
     std::unique_ptr<UserJournal> journal_;
     UserDictionary words_;
     QuickPhrases phrases_;
+    std::mutex imports_;
 };
 
 } // namespace learning
