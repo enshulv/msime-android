@@ -8,6 +8,7 @@ import app.msime.android.clipboard.ClipboardHistory
 import app.msime.android.settings.SettingsStore
 import app.msime.android.testing.FakeContext
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -22,5 +23,15 @@ class ClipboardCaptureTest {
     fun copiedTextIsRecorded() {
         assertTrue(capture.offer("复制的文字"))
         assertEquals(listOf("复制的文字"), history.entries())
+    }
+
+    @Test
+    fun turningRecordingOffStopsItImmediately() {
+        settings.setBool(SettingsStore.K_CLIPBOARD_ENABLED, false)
+        assertFalse(capture.offer("关掉之后复制的"))
+        assertEquals(emptyList<String>(), history.entries())
+        settings.setBool(SettingsStore.K_CLIPBOARD_ENABLED, true)
+        assertTrue(capture.offer("重新打开"))
+        assertEquals(listOf("重新打开"), history.entries())
     }
 }

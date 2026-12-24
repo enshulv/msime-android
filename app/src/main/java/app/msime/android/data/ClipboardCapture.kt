@@ -19,12 +19,12 @@ class ClipboardCapture(
     private var clipListener: ClipboardManager.OnPrimaryClipChangedListener? = null
 
     fun start(onAdded: () -> Unit) {
-        if (!settings.clipboardEnabled()) return
         val manager = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager?
         clipboardManager = manager
         if (manager == null) return
         val listener = ClipboardManager.OnPrimaryClipChangedListener {
             try {
+                if (!accepting()) return@OnPrimaryClipChangedListener
                 val clip = manager.primaryClip
                 if (clip != null && clip.itemCount != 0) {
                     if (offer(clip.getItemAt(0).coerceToText(context))) onAdded()
@@ -38,10 +38,12 @@ class ClipboardCapture(
 
     @Suppress("UNUSED_PARAMETER")
     fun offer(text: CharSequence?, markedSensitive: Boolean = false): Boolean {
-        if (text == null || text.isEmpty() || !allowed()) return false
+        if (text == null || text.isEmpty() || !accepting()) return false
         history.add(text.toString())
         return true
     }
+
+    private fun accepting(): Boolean = settings.clipboardEnabled() && allowed()
 
     fun stop() {
         val manager = clipboardManager
