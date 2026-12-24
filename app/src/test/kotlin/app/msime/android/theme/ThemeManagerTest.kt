@@ -1,8 +1,10 @@
 package app.msime.android.theme
 
+import app.msime.android.settings.SettingKeys
 import app.msime.android.testing.FakeContext
 import app.msime.android.testing.assertMatchesGolden
 import java.lang.reflect.Modifier
+import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ThemeManagerTest {
@@ -44,5 +46,10 @@ class ThemeManagerTest {
             ).forEach { append("$it\n") }
         }
         assertMatchesGolden("theme-presets", dump)
+    }
+
+    @Test
+    fun theContractSeedIsThePublishedOne() {
+        assertEquals(ThemeManager.DEFAULT_SEED, SettingKeys.AndroidThemeSeed.DEFAULT)
     }
 }

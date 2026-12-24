@@ -296,7 +296,7 @@ object SettingKeys {
     object AndroidThemeSeed {
         const val KEY = "android.theme_seed"
         const val STORAGE = "theme_seed"
-        const val DEFAULT = -13739185
+        const val DEFAULT = -13735089
         const val MIN = Int.MIN_VALUE
         const val MAX = 2147483647
     }
