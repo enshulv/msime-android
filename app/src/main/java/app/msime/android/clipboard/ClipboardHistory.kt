@@ -114,8 +114,8 @@ class ClipboardHistory(context: Context) {
         } else {
             entries.add(Entry(normalized, timestamp, false))
         }
-        trim()
         sort()
+        trim()
         save()
         return true
     }

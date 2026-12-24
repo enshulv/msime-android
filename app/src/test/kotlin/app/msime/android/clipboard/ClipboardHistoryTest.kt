@@ -83,14 +83,16 @@ class ClipboardHistoryTest {
     }
 
     @Test
-    fun aFullHistoryDropsTheNewEntryBecauseItTrimsBeforeSorting() {
+    fun aFullHistoryMakesRoomForTheNewestEntry() {
         val history = history()
         repeat(55) { assertTrue(history.add("item $it")) }
         assertEquals(50, history.entries().size)
-        assertEquals("item 49", history.entries().first())
-        assertTrue(history.setPinned("item 0", true))
-        assertTrue(history.add("item 1"))
-        assertEquals(listOf("item 0", "item 1", "item 49"), history.entries().take(3))
+        assertEquals(listOf("item 54", "item 53"), history.entries().take(2))
+        assertEquals("item 5", history.entries().last())
+        assertTrue(history.setPinned("item 5", true))
+        assertTrue(history.add("after pin"))
+        assertEquals(listOf("item 5", "after pin", "item 54"), history.entries().take(3))
+        assertEquals("item 7", history.entries().last())
     }
 
     @Test
