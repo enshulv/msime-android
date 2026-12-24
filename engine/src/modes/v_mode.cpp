@@ -9,65 +9,62 @@
 
 namespace msime {
 
-std::string chinese_number(int64_t value) {
-    static const char *digits[] = {"零", "一", "二", "三", "四", "五", "六", "七", "八", "九"};
-    static const char *units[] = {"", "十", "百", "千", "万", "十", "百", "千", "亿"};
-    if (value == 0) return "零";
-    bool negative = value < 0;
-    uint64_t v = negative ? static_cast<uint64_t>(-value) : static_cast<uint64_t>(value);
+namespace {
+
+struct NumberStyle {
+    const char *digits[10];
+    const char *units[4];
+};
+
+constexpr NumberStyle kPlain{{"零", "一", "二", "三", "四", "五", "六", "七", "八", "九"}, {"", "十", "百", "千"}};
+constexpr NumberStyle kFinancial{{"零", "壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖"}, {"", "拾", "佰", "仟"}};
+
+std::string read_section(uint64_t value, const NumberStyle &style) {
     std::string out;
-    std::vector<int> parts;
-    while (v > 0) {
-        parts.push_back(static_cast<int>(v % 10));
-        v /= 10;
-    }
     bool need_zero = false;
-    for (int i = static_cast<int>(parts.size()) - 1; i >= 0; --i) {
-        int d = parts[i];
-        if (d == 0) {
-            need_zero = true;
-            // 万/亿 section boundary: keep the unit even after zeros
-            if (i == 4 || i == 8) {
-                if (!out.empty()) {
-                    out += units[i];
-                    need_zero = false;
-                }
-            }
+    uint64_t scale = 1000;
+    for (int position = 3; position >= 0; --position, scale /= 10) {
+        const uint64_t digit = value / scale % 10;
+        if (digit == 0) {
+            need_zero = !out.empty();
             continue;
         }
-        if (need_zero && !out.empty()) out += "零";
+        if (need_zero) out += style.digits[0];
         need_zero = false;
-        out += digits[d];
-        out += units[i];
+        out += style.digits[digit];
+        out += style.units[position];
     }
-    if (negative) out = "负" + out;
+    return out;
+}
+
+std::string read_number(uint64_t value, const NumberStyle &style) {
+    if (value < 10000) return read_section(value, style);
+    const uint64_t unit = value >= 100000000 ? 100000000 : 10000;
+    std::string out = read_number(value / unit, style) + (unit == 10000 ? "万" : "亿");
+    const uint64_t rest = value % unit;
+    if (rest == 0) return out;
+    if (rest < unit / 10) out += style.digits[0];
+    return out + read_number(rest, style);
+}
+
+std::string signed_number(int64_t value, const NumberStyle &style) {
+    if (value == 0) return style.digits[0];
+    const uint64_t magnitude = value < 0 ? 0 - static_cast<uint64_t>(value) : static_cast<uint64_t>(value);
+    return (value < 0 ? "负" : "") + read_number(magnitude, style);
+}
+
+} // namespace
+
+std::string chinese_number(int64_t value) {
+    std::string out = signed_number(value, kPlain);
+    const std::string leading = "一十";
+    const size_t start = value < 0 ? std::string("负").size() : 0;
+    if (out.compare(start, leading.size(), leading) == 0) out.erase(start, std::string("一").size());
     return out;
 }
 
 std::string financial_number(int64_t value) {
-    static const char *digits[] = {"零", "壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖"};
-    static const char *units[] = {"", "拾", "佰", "仟", "万", "拾", "佰", "仟", "亿"};
-    if (value == 0) return "零";
-    uint64_t v = static_cast<uint64_t>(value);
-    std::vector<int> parts;
-    while (v > 0) {
-        parts.push_back(static_cast<int>(v % 10));
-        v /= 10;
-    }
-    std::string out;
-    bool need_zero = false;
-    for (int i = static_cast<int>(parts.size()) - 1; i >= 0; --i) {
-        int d = parts[i];
-        if (d == 0) {
-            need_zero = true;
-            continue;
-        }
-        if (need_zero && !out.empty()) out += "零";
-        need_zero = false;
-        out += digits[d];
-        out += units[i];
-    }
-    return out;
+    return signed_number(value, kFinancial);
 }
 
 namespace {
@@ -212,9 +209,20 @@ bool evaluate_expression(const std::string &expr, double *result, std::string *f
     return true;
 }
 
+namespace {
+
+bool too_long_to_convert(const std::string &input) {
+    constexpr size_t kMaxIntegerDigits = 15;
+    if (input.find_first_not_of("0123456789") != std::string::npos) return false;
+    const size_t first = input.find_first_not_of('0');
+    return first != std::string::npos && input.size() - first > kMaxIntegerDigits;
+}
+
+} // namespace
+
 std::vector<LocalCandidate> query_v_mode(const std::string &input_after_v) {
     std::vector<LocalCandidate> out;
-    if (input_after_v.empty()) return out;
+    if (input_after_v.empty() || too_long_to_convert(input_after_v)) return out;
     std::string expr = input_after_v;
     // Replace common Chinese/full-width operators.
     std::string normalized;
@@ -259,7 +267,7 @@ std::vector<LocalCandidate> query_v_mode(const std::string &input_after_v) {
     }
     if (all_digits) {
         std::string int_part = input_after_v.substr(0, input_after_v.find('.'));
-        if (!int_part.empty() && int_part.size() <= 9) {
+        if (!int_part.empty() && int_part.size() <= 15) {
             int64_t iv = std::atoll(int_part.c_str());
             out.push_back({chinese_number(iv), "中文数字"});
             out.push_back({financial_number(iv), "大写数字"});

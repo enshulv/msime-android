@@ -13,7 +13,7 @@ zzzz [zzzz|zzzz] 1 0aad81a621eeb5f9 ~ zzzz/raw//4
 yyyy [yyyy|yyyy] 3 1c88e9cba336daea ~ 言/quanpin/五笔/4 ~ 方言/quanpin/五笔/4 ~ 文言/quanpin/五笔/4
 trnt [trnt|trnt] 2 56d5696c319812ca ~ 我/quanpin/五笔/4 ~ 特性/quanpin/五笔/4
 Aa [aa|aa] 49 860315f43654ebba ~ Aa/raw//2 ~ 式/quanpin/五笔/2 ~ 戒/quanpin/五笔/2 ~ 工卡/prefix/五笔/2 ~ 工/prefix/五笔/2 ~ 工人/prefix/五笔/2 ~ 工分/prefix/五笔/2 ~ 工匠/prefix/五笔/2
-v12 [v12|v12] 3 c14634df90083514 ~ 12/vmode/计算/3 ~ 一十二/vmode/中文数字/3 ~ 壹拾贰/vmode/大写数字/3
+v12 [v12|v12] 3 805975dcff92feb2 ~ 12/vmode/计算/3 ~ 十二/vmode/中文数字/3 ~ 壹拾贰/vmode/大写数字/3
 rq [rq|rq] 47 cbcbf066bfd1dccb ~ 换/quanpin/五笔/2 ~ 抑制/prefix/五笔/2 ~ 挣扎/prefix/五笔/2 ~ 抅/prefix/五笔/2 ~ 抱抱/prefix/五笔/2 ~ 抵制/prefix/五笔/2 ~ 拘留/prefix/五笔/2 ~ 换气/prefix/五笔/2
 nihao [nihao|nihao] 1 6b4efb65608d0989 ~ nihao/raw//5
 date [date|date] 1 3cfd21860b7df94d ~ date/raw//4
@@ -71,7 +71,7 @@ zzzz [zzzz|zzzz] 1 0aad81a621eeb5f9 ~ zzzz/raw//4
 yyyy [yyyy|yyyy] 3 1c88e9cba336daea ~ 言/quanpin/五笔/4 ~ 方言/quanpin/五笔/4 ~ 文言/quanpin/五笔/4
 trnt [trnt|trnt] 1 31b73e1cd8675d11 ~ 选择性/quanpin/五笔/4
 Aa [aa|aa] 48 fb368864fd173d33 ~ Aa/raw//2 ~ 式/quanpin/五笔/2 ~ 藏/quanpin/五笔/2 ~ 工/prefix/五笔/2 ~ 工人/prefix/五笔/2 ~ 工作/prefix/五笔/2 ~ 工卡/prefix/五笔/2 ~ 藏匿/prefix/五笔/2
-v12 [v12|v12] 3 c14634df90083514 ~ 12/vmode/计算/3 ~ 一十二/vmode/中文数字/3 ~ 壹拾贰/vmode/大写数字/3
+v12 [v12|v12] 3 805975dcff92feb2 ~ 12/vmode/计算/3 ~ 十二/vmode/中文数字/3 ~ 壹拾贰/vmode/大写数字/3
 rq [rq|rq] 49 207cbf5c6c3932f5 ~ 换/quanpin/五笔/2 ~ 抱/quanpin/五笔/2 ~ 欣/prefix/五笔/2 ~ 抱住/prefix/五笔/2 ~ 拘束/prefix/五笔/2 ~ 挣扎/prefix/五笔/2 ~ 捣鬼/prefix/五笔/2 ~ 魃/prefix/五笔/2
 nihao [nihao|nihao] 1 6b4efb65608d0989 ~ nihao/raw//5
 date [date|date] 1 41fd82e1f473949f ~ 春花秋月/quanpin/五笔/4
@@ -129,7 +129,7 @@ zzzz [zzzz|zzzz] 1 0aad81a621eeb5f9 ~ zzzz/raw//4
 yyyy [yyyy|yyyy] 3 0d2dadf54d9a7952 ~ 方言/quanpin/五笔/4 ~ 文言/quanpin/五笔/4 ~ 言/quanpin/五笔/4
 trnt [trnt|trnt] 1 065c9960c15b8df5 ~ trnt/raw//4
 Aa [aa|aa] 47 1efbb4396cf82b9f ~ Aa/raw//2 ~ 葫芦岛/prefix/五笔/2 ~ 芙蓉出水/prefix/五笔/2 ~ 蓬蓬勃勃/prefix/五笔/2 ~ 落落寡合/prefix/五笔/2 ~ 攻其一点/prefix/五笔/2 ~ 茹苦含辛/prefix/五笔/2 ~ 黄花晚节/prefix/五笔/2
-v12 [v12|v12] 3 c14634df90083514 ~ 12/vmode/计算/3 ~ 一十二/vmode/中文数字/3 ~ 壹拾贰/vmode/大写数字/3
+v12 [v12|v12] 3 805975dcff92feb2 ~ 12/vmode/计算/3 ~ 十二/vmode/中文数字/3 ~ 壹拾贰/vmode/大写数字/3
 rq [rq|rq] 49 cd4853e0070aee09 ~ 的话/prefix/五笔/2 ~ 换妻/prefix/五笔/2 ~ 换偶/prefix/五笔/2 ~ 换夫/prefix/五笔/2 ~ 换/quanpin/五笔/2 ~ 魕/prefix/五笔/2 ~ 魋/prefix/五笔/2 ~ 抑制/prefix/五笔/2
 nihao [nihao|nihao] 1 6b4efb65608d0989 ~ nihao/raw//5
 date [date|date] 1 3cfd21860b7df94d ~ date/raw//4
