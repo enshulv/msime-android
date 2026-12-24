@@ -7,28 +7,41 @@ package app.msime.android.ime
 class SmartPunctuation {
     private var chinese: String? = null
     private var english: String? = null
-    private var pending = false
+    private var committedTail: String? = null
+    private var committedCursor: Int? = null
+    private var cursorReported = false
 
-    @Suppress("UNUSED_PARAMETER")
     fun onPunctuation(ascii: Char, text: String, textBefore: CharSequence?, cursor: Int?) {
-        chinese = null
-        english = null
-        if (text.length == 1 && ",.?!;:".indexOf(ascii) >= 0) {
-            chinese = text
-            english = ascii.toString()
-        }
-        pending = chinese != null
+        disarm()
+        if (text.length != 1 || ",.?!;:".indexOf(ascii) < 0) return
+        chinese = text
+        english = ascii.toString()
+        committedTail = textBefore?.toString()
+        committedCursor = cursor
     }
 
-    fun disarm() = Unit
+    fun disarm() {
+        chinese = null
+        cursorReported = false
+    }
 
-    @Suppress("UNUSED_PARAMETER")
-    fun onSelectionChanged(start: Int, end: Int) = Unit
+    fun onSelectionChanged(start: Int, end: Int) {
+        val expected = committedCursor ?: return
+        if (start == expected && end == expected) {
+            cursorReported = true
+        } else if (cursorReported) {
+            disarm()
+        }
+    }
 
-    @Suppress("UNUSED_PARAMETER")
     fun takeRewrite(textBefore: CharSequence?): String? {
-        if (!pending || chinese == null) return null
-        pending = false
+        val mark = chinese ?: return null
+        disarm()
+        if (textBefore != null) {
+            val now = textBefore.toString()
+            val tail = committedTail
+            if (!now.endsWith(mark) || (tail != null && now != tail)) return null
+        }
         return english
     }
 }

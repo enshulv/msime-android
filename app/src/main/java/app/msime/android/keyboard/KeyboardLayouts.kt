@@ -16,6 +16,8 @@ object KeyboardLayouts {
     const val ACTION_SWIPE_RIGHT = 4
     const val ACTION_SWIPE_DOWN = 5
 
+    fun isSpaceTap(code: String, action: Int): Boolean = action == ACTION_TAP && (code == "space" || code == "nine:0")
+
     class Key(
         @JvmField val label: String,
         @JvmField val subLabel: String,

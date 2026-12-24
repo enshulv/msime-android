@@ -541,7 +541,7 @@ class MsimeInputService :
         if (engine == null) return
         val code = key.code
         if (!engineReady && code != "lang" && code != "settings") return
-        if (code != "space") smartPunctuation.disarm()
+        if (!KeyboardLayouts.isSpaceTap(code, action)) smartPunctuation.disarm()
         if (action == KeyboardLayouts.ACTION_LONG_PRESS) {
             handleLongPress(key)
             return
@@ -764,6 +764,7 @@ class MsimeInputService :
     }
 
     private fun handleDelete(action: Int) {
+        smartPunctuation.disarm()
         if (action == KeyboardLayouts.ACTION_SWIPE_LEFT) {
             if (liveEngine.composing()) {
                 liveEngine.clear()
@@ -782,6 +783,7 @@ class MsimeInputService :
     }
 
     private fun handleEnter() {
+        smartPunctuation.disarm()
         if (liveEngine.composing()) {
             val text = liveEngine.space()
             val ic = currentInputConnection
@@ -1164,6 +1166,7 @@ class MsimeInputService :
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        smartPunctuation.disarm()
         if (keyCode == KeyEvent.KEYCODE_BACK) {
             if (expandedView?.visibility == View.VISIBLE) {
                 closeExpanded()

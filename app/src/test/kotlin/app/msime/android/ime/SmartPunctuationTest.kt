@@ -17,4 +17,21 @@ class SmartPunctuationTest {
         assertEquals(",", smart.takeRewrite("好，"))
         assertNull(smart.takeRewrite("好, "))
     }
+
+    @Test
+    fun theTextBeforeTheCursorMustStillBeWhatWasCommitted() {
+        smart.onPunctuation(',', "，", "好，", 2)
+        assertNull(smart.takeRewrite("好的"))
+        smart.onPunctuation(',', "，", "好，", 2)
+        assertNull(smart.takeRewrite("你，"))
+    }
+
+    @Test
+    fun lateReportsFromBeforeTheCommitDoNotCancelTheRewrite() {
+        smart.onPunctuation(',', "，", "好，", 8)
+        smart.onSelectionChanged(5, 5)
+        smart.onSelectionChanged(8, 8)
+        smart.onSelectionChanged(8, 8)
+        assertEquals(",", smart.takeRewrite("好，"))
+    }
 }
