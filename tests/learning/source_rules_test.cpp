@@ -16,13 +16,15 @@ int main(int argc, char **argv) {
         type_letters(s, "nihao");
         CHECK(has_candidate(s, "👋"));
         CHECK(msime_pin_candidate(s, "👋") == 0);
-        CHECK(bytes(fixture.user_dict).empty());
+        CHECK(msime_user_word_count(s) == 0);
+        CHECK(bytes(fixture.user_data + "/journal.tsv").empty());
 
         CHECK(msime_submit_candidate(s, msime_composition_version(s), "cloud", "云端结果", "", 0) == 1);
         CHECK(has_candidate(s, "云端结果"));
         CHECK(msime_pin_candidate(s, "云端结果") == 0);
         CHECK(msime_delete_candidate(s, "云端结果") == 0);
-        CHECK(bytes(fixture.user_dict).empty());
+        CHECK(msime_user_word_count(s) == 0);
+        CHECK(bytes(fixture.user_data + "/journal.tsv").empty());
 
         CHECK(msime_pin_candidate(s, "你好") == 1);
     }

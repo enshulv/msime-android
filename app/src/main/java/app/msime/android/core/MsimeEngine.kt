@@ -11,8 +11,17 @@ class MsimeEngine : AutoCloseable {
     private var nativeHandle: Long = nativeCreate()
 
     @Synchronized
-    fun init(pinyinDict: String, englishDict: String, userDict: String): Boolean =
-        nativeInit(nativeHandle, pinyinDict, englishDict, userDict)
+    internal fun <T> withHandle(block: (Long) -> T): T = block(nativeHandle)
+
+    @Synchronized
+    fun init(pinyinDict: String, englishDict: String, userDataDir: String): Boolean =
+        nativeInit(nativeHandle, pinyinDict, englishDict, userDataDir)
+
+    @Synchronized
+    fun importUserDictionary(legacyPath: String): Boolean = nativeImportUserDictionary(nativeHandle, legacyPath)
+
+    @Synchronized
+    fun importQuickPhrases(lines: String): Boolean = nativeImportQuickPhrases(nativeHandle, lines)
 
     @Synchronized
     fun loadWubi(wubiDict: String): Boolean = nativeLoadWubi(nativeHandle, wubiDict)
@@ -327,6 +336,10 @@ class MsimeEngine : AutoCloseable {
         @JvmStatic private external fun nativePunctuation(handle: Long, ch: Char): String
 
         @JvmStatic private external fun nativeClosingPair(handle: Long, ch: Char): String
+
+        @JvmStatic private external fun nativeImportUserDictionary(handle: Long, legacyPath: String): Boolean
+
+        @JvmStatic private external fun nativeImportQuickPhrases(handle: Long, lines: String): Boolean
 
         @JvmStatic private external fun nativeSaveUserDictionary(handle: Long)
 

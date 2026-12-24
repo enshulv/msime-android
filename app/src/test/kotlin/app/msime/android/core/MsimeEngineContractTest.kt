@@ -10,16 +10,33 @@ import org.junit.Test
 class MsimeEngineContractTest {
     @Test
     fun nativeDeclarationsMatchGolden() {
-        val dump = MsimeEngine::class.java.declaredMethods
-            .filter { Modifier.isNative(it.modifiers) }
-            .map {
-                val descriptor = MethodType.methodType(it.returnType, it.parameterTypes).toMethodDescriptorString()
-                "${it.name} $descriptor static=${Modifier.isStatic(it.modifiers)}\n"
-            }
-            .sorted()
-            .joinToString("")
-        assertMatchesGolden("jni-methods", dump)
+        assertMatchesGolden("jni-methods", nativeMethods(MsimeEngine::class.java))
     }
+
+    @Test
+    fun everyOtherNativeClassHasItsOwnGolden() {
+        val declaring = File("src/main/java").walk()
+            .filter { it.extension == "kt" && it.name != "MsimeEngine.kt" && "external fun" in it.readText() }
+            .map { it.relativeTo(File("src/main/java")).invariantSeparatorsPath.removeSuffix(".kt").replace('/', '.') }
+            .toSet()
+        val listed = File("src/test/resources/golden/jni").listFiles().orEmpty()
+            .map { it.name.removeSuffix(".txt") }
+            .toSet()
+        assertEquals(declaring, listed)
+        listed.forEach { name ->
+            val type = Class.forName(name, false, javaClass.classLoader)
+            assertMatchesGolden("jni/$name", nativeMethods(type))
+        }
+    }
+
+    private fun nativeMethods(type: Class<*>): String = type.declaredMethods
+        .filter { Modifier.isNative(it.modifiers) }
+        .map {
+            val descriptor = MethodType.methodType(it.returnType, it.parameterTypes).toMethodDescriptorString()
+            "${it.name} $descriptor static=${Modifier.isStatic(it.modifiers)}\n"
+        }
+        .sorted()
+        .joinToString("")
 
     @Test
     fun candidateEntriesFromTheBridgeAreReadBackFieldByField() {
@@ -41,7 +58,9 @@ class MsimeEngineContractTest {
 
     @Test
     fun stringsCrossTheBridgeAsUtf16SoSupplementaryCharactersSurvive() {
-        val bridge = File("src/main/cpp/jni_bridge.cpp").readText()
+        val bridge = File("src/main/cpp").walk()
+            .filter { it.extension == "cpp" || it.extension == "h" }
+            .joinToString("") { it.readText() }
         val modifiedUtf8 = listOf("GetStringUTFChars", "GetStringUTFRegion", "NewStringUTF").filter { it in bridge }
         assertEquals(emptyList<String>(), modifiedUtf8)
     }

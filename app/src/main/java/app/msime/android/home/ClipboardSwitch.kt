@@ -6,6 +6,7 @@ package app.msime.android.home
 
 import android.content.Context
 import app.msime.android.clipboard.ClipboardHistory
+import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 
 class ClipboardSwitch(private val context: Context) {
@@ -15,6 +16,6 @@ class ClipboardSwitch(private val context: Context) {
 
     fun set(enabled: Boolean) {
         if (!enabled && settings.clipboardEnabled()) ClipboardHistory(context).clear()
-        settings.setBool(SettingsStore.K_CLIPBOARD_ENABLED, enabled)
+        settings.setBool(SettingKeys.UtilityClipboardHistory.STORAGE, enabled)
     }
 }

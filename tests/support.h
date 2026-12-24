@@ -3,6 +3,7 @@
 #include "msime/capi.h"
 
 #include <cstdio>
+#include <filesystem>
 #include <string>
 
 inline int g_failures = 0;
@@ -43,7 +44,7 @@ inline void type_digits(MsimeSession *s, const std::string &digits) {
 
 struct Fixture {
     std::string dict_dir;
-    std::string user_dict;
+    std::string user_data;
     MsimeSession *s;
 
     Fixture(int argc, char **argv, const std::string &name) {
@@ -51,17 +52,17 @@ struct Fixture {
         dict_dir = argc > 1 ? argv[1] : "../../app/src/main/assets/dict";
         const std::string pinyin_dict = dict_dir + "/pinyin.dict";
         const std::string english_dict = dict_dir + "/english.dict";
-        user_dict = name + "_user.dict";
-        std::remove(user_dict.c_str());
+        user_data = name + "_userdata";
+        std::filesystem::remove_all(user_data);
         s = msime_create();
-        CHECK(msime_init(s, pinyin_dict.c_str(), english_dict.c_str(), user_dict.c_str()) == 1);
+        CHECK(msime_init(s, pinyin_dict.c_str(), english_dict.c_str(), user_data.c_str()) == 1);
         msime_set_scheme(s, 0);
         msime_set_option(s, 11, 1);
     }
 
     ~Fixture() {
         msime_destroy(s);
-        std::remove(user_dict.c_str());
+        std::filesystem::remove_all(user_data);
     }
 };
 

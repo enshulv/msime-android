@@ -27,56 +27,84 @@ class SettingsStore(context: Context) {
         prefs.edit().putString(key, value).apply()
     }
 
-    fun keyboardType(): Int = getInt(K_KEYBOARD_TYPE, KEYBOARD_26)
+    fun keyboardType(): Int = getInt(SettingKeys.AndroidKeyboardType.STORAGE, SettingKeys.AndroidKeyboardType.DEFAULT)
 
-    fun setKeyboardType(value: Int) = setInt(K_KEYBOARD_TYPE, value)
+    fun setKeyboardType(value: Int) = setInt(SettingKeys.AndroidKeyboardType.STORAGE, value)
 
-    fun chineseScheme(): Int = getInt(K_CHINESE_SCHEME, SCHEME_QUANPIN)
+    fun chineseScheme(): Int = getInt(SettingKeys.InputSchema.STORAGE, SettingKeys.InputSchema.DEFAULT)
 
-    fun setChineseScheme(value: Int) = setInt(K_CHINESE_SCHEME, value)
+    fun setChineseScheme(value: Int) = setInt(SettingKeys.InputSchema.STORAGE, value)
 
-    fun shuangpinScheme(): Int = getInt(K_SHUANGPIN, 0)
+    fun shuangpinScheme(): Int =
+        getInt(SettingKeys.InputShuangpinSchema.STORAGE, SettingKeys.InputShuangpinSchema.DEFAULT)
 
-    fun setShuangpinScheme(value: Int) = setInt(K_SHUANGPIN, value)
+    fun setShuangpinScheme(value: Int) = setInt(SettingKeys.InputShuangpinSchema.STORAGE, value)
 
-    fun fuzzyRules(): Int = getInt(K_FUZZY, 0)
+    fun fuzzyRules(): Int = getInt(SettingKeys.AndroidFuzzyRules.STORAGE, SettingKeys.AndroidFuzzyRules.DEFAULT)
 
-    fun setFuzzyRules(value: Int) = setInt(K_FUZZY, value)
+    fun setFuzzyRules(value: Int) = setInt(SettingKeys.AndroidFuzzyRules.STORAGE, value)
 
-    fun clipboardEnabled(): Boolean = getBool(K_CLIPBOARD_ENABLED, true)
+    fun clipboardEnabled(): Boolean =
+        getBool(SettingKeys.UtilityClipboardHistory.STORAGE, SettingKeys.UtilityClipboardHistory.DEFAULT)
 
     fun clipboardLimit(): Int {
-        val limit = getInt(K_CLIPBOARD_LIMIT, DEFAULT_CLIPBOARD_LIMIT)
-        return if (limit in SettingKeys.AndroidClipboardLimit.ALLOWED) limit else DEFAULT_CLIPBOARD_LIMIT
+        val limit = getInt(SettingKeys.AndroidClipboardLimit.STORAGE, SettingKeys.AndroidClipboardLimit.DEFAULT)
+        return if (limit in
+            SettingKeys.AndroidClipboardLimit.ALLOWED
+        ) {
+            limit
+        } else {
+            SettingKeys.AndroidClipboardLimit.DEFAULT
+        }
     }
 
-    fun quickPhraseEnabled(): Boolean = getBool(K_QUICK_PHRASE_ENABLED, true)
+    fun quickPhraseEnabled(): Boolean =
+        getBool(SettingKeys.UtilityQuickPhraseCandidates.STORAGE, SettingKeys.UtilityQuickPhraseCandidates.DEFAULT)
 
-    fun popupOnKeyPress(): Boolean = getBool(K_POPUP_ON_KEY_PRESS, true)
+    fun popupOnKeyPress(): Boolean =
+        getBool(SettingKeys.AndroidPopupOnKeyPress.STORAGE, SettingKeys.AndroidPopupOnKeyPress.DEFAULT)
 
-    fun hapticMode(): Int = getInt(K_HAPTIC_MODE, FEEDBACK_FOLLOW_SYSTEM)
+    fun hapticMode(): Int = getInt(SettingKeys.AndroidHapticMode.STORAGE, SettingKeys.AndroidHapticMode.DEFAULT)
 
-    fun soundMode(): Int = getInt(K_SOUND_MODE, FEEDBACK_FOLLOW_SYSTEM)
+    fun soundMode(): Int = getInt(SettingKeys.AndroidSoundMode.STORAGE, SettingKeys.AndroidSoundMode.DEFAULT)
 
-    fun soundVolume(): Int = getInt(K_SOUND_VOLUME, 0)
+    fun soundVolume(): Int = getInt(SettingKeys.AndroidSoundVolume.STORAGE, SettingKeys.AndroidSoundVolume.DEFAULT)
 
-    fun vibrateMs(): Int = getInt(K_VIBRATE_MS, 0)
+    fun vibrateMs(): Int = getInt(SettingKeys.AndroidVibrateMs.STORAGE, SettingKeys.AndroidVibrateMs.DEFAULT)
 
-    fun vibrateLongMs(): Int = getInt(K_VIBRATE_LONG_MS, 0)
+    fun vibrateLongMs(): Int =
+        getInt(SettingKeys.AndroidVibrateLongMs.STORAGE, SettingKeys.AndroidVibrateLongMs.DEFAULT)
 
-    fun vibrateAmplitude(): Int = getInt(K_VIBRATE_AMPLITUDE, 0)
+    fun vibrateAmplitude(): Int =
+        getInt(SettingKeys.AndroidVibrateAmplitude.STORAGE, SettingKeys.AndroidVibrateAmplitude.DEFAULT)
 
-    fun longPressDelay(): Int = maxOf(100, minOf(700, getInt(K_LONG_PRESS_DELAY, 300)))
+    fun longPressDelay(): Int = maxOf(
+        SettingKeys.AndroidLongPressDelay.MIN,
+        minOf(
+            SettingKeys.AndroidLongPressDelay.MAX,
+            getInt(SettingKeys.AndroidLongPressDelay.STORAGE, SettingKeys.AndroidLongPressDelay.DEFAULT)
+        )
+    )
 
-    fun swipeSymbolDirection(): Int = getInt(K_SWIPE_SYMBOL_DIRECTION, SWIPE_SYMBOL_DOWN)
+    fun swipeSymbolDirection(): Int =
+        getInt(SettingKeys.AndroidSwipeSymbolDirection.STORAGE, SettingKeys.AndroidSwipeSymbolDirection.DEFAULT)
 
-    fun spaceSwipeCursor(): Boolean = getBool(K_SPACE_SWIPE_CURSOR, true)
+    fun spaceSwipeCursor(): Boolean =
+        getBool(SettingKeys.AndroidSpaceSwipeCursor.STORAGE, SettingKeys.AndroidSpaceSwipeCursor.DEFAULT)
 
-    fun keepUppercase(): Boolean = getBool(K_KEEP_UPPERCASE, false)
+    fun keepUppercase(): Boolean =
+        getBool(SettingKeys.AndroidKeepUppercase.STORAGE, SettingKeys.AndroidKeepUppercase.DEFAULT)
 
-    fun expandedGridColumns(): Int = maxOf(3, minOf(6, getInt(K_EXPANDED_GRID_COLUMNS, 4)))
+    fun expandedGridColumns(): Int = maxOf(
+        SettingKeys.AndroidExpandedGridColumns.MIN,
+        minOf(
+            SettingKeys.AndroidExpandedGridColumns.MAX,
+            getInt(SettingKeys.AndroidExpandedGridColumns.STORAGE, SettingKeys.AndroidExpandedGridColumns.DEFAULT)
+        )
+    )
 
-    fun showCandidateComment(): Boolean = getBool(K_SHOW_CANDIDATE_COMMENT, true)
+    fun showCandidateComment(): Boolean =
+        getBool(SettingKeys.AndroidShowCandidateComment.STORAGE, SettingKeys.AndroidShowCandidateComment.DEFAULT)
 
     fun recordCommittedText(text: String?) {
         if (text.isNullOrEmpty()) return
@@ -116,33 +144,10 @@ class SettingsStore(context: Context) {
         const val SCHEME_WUBI = 2
         const val SCHEME_ZHUYIN = 3
 
-        const val K_KEYBOARD_TYPE = "keyboard_type"
-        const val K_CHINESE_SCHEME = "chinese_scheme"
-        const val K_SHUANGPIN = "shuangpin_scheme"
-        const val K_WUBI_VERSION = "wubi_version"
-        const val K_HELPCODE_SCHEME = "helpcode_scheme"
-        const val K_FUZZY = "fuzzy_rules"
         const val K_ENGLISH_MODE = "english_mode"
-        const val K_CLIPBOARD_ENABLED = "clipboard_enabled"
-        const val K_CLIPBOARD_LIMIT = "clipboard_limit"
         const val K_QUICK_PHRASES = "quick_phrases"
-        const val K_QUICK_PHRASE_ENABLED = "quick_phrase_enabled"
         const val K_VIBRATE = "vibrate"
         const val K_SOUND = "sound"
-
-        const val K_POPUP_ON_KEY_PRESS = "popup_on_key_press"
-        const val K_HAPTIC_MODE = "haptic_mode"
-        const val K_SOUND_MODE = "sound_mode"
-        const val K_SOUND_VOLUME = "sound_volume"
-        const val K_VIBRATE_MS = "vibrate_ms"
-        const val K_VIBRATE_LONG_MS = "vibrate_long_ms"
-        const val K_VIBRATE_AMPLITUDE = "vibrate_amplitude"
-        const val K_LONG_PRESS_DELAY = "long_press_delay"
-        const val K_SWIPE_SYMBOL_DIRECTION = "swipe_symbol_direction"
-        const val K_SPACE_SWIPE_CURSOR = "space_swipe_cursor"
-        const val K_KEEP_UPPERCASE = "keep_uppercase"
-        const val K_EXPANDED_GRID_COLUMNS = "expanded_grid_columns"
-        const val K_SHOW_CANDIDATE_COMMENT = "show_candidate_comment"
 
         const val FEEDBACK_FOLLOW_SYSTEM = 0
         const val FEEDBACK_ENABLED = 1
@@ -151,9 +156,6 @@ class SettingsStore(context: Context) {
         const val SWIPE_SYMBOL_NONE = 0
         const val SWIPE_SYMBOL_DOWN = 1
         const val SWIPE_SYMBOL_UP = 2
-
-        @JvmField val CLIPBOARD_LIMITS = intArrayOf(50, 100, 200, 500, 1000)
-        const val DEFAULT_CLIPBOARD_LIMIT = 50
 
         const val K_STATS_CHARS = "stats_chars"
         const val K_STATS_KEYS = "stats_keys"

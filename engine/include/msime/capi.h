@@ -11,7 +11,9 @@ void msime_destroy(MsimeSession *session);
 
 // Loads dictionaries. Returns 1 on success (pinyin dictionary loaded).
 int msime_init(MsimeSession *session, const char *pinyin_dict_path, const char *english_dict_path,
-               const char *user_dict_path);
+               const char *user_data_directory);
+int msime_import_user_dictionary(MsimeSession *session, const char *legacy_path);
+int msime_import_quick_phrases(MsimeSession *session, const char *lines);
 
 // Loads the optional wubi86 table. Returns 1 on success.
 int msime_load_wubi_dict(MsimeSession *session, const char *wubi_dict_path);

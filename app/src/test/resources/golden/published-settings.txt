@@ -1,0 +1,47 @@
+chinese_scheme 0 quanpin,shuangpin,wubi,zhuyin
+clipboard_enabled true
+clipboard_limit 50 50,100,200,500,1000
+expanded_grid_columns 4
+fuzzy_rules 0
+haptic_mode 0 follow_system,enabled,disabled
+helpcode_scheme 0 off,ziranma,xiaohe,lantian,shouyou2_0,shouyouplus,jiajia
+japanese_mode false chinese,japanese
+keep_uppercase false
+key_border false
+key_border_stroke false
+key_h_margin 0
+key_radius 6
+key_v_margin 0
+keyboard_height_percent 0
+keyboard_theme auto auto,material_light,material_dark,pixel_light,pixel_dark,nord_dark,amoled_black,transparent_dark
+keyboard_type 0 full,nine,fourteen,eighteen
+long_press_delay 300
+opt_chinese_punctuation true
+opt_english_mix true
+opt_full_width false
+opt_jianpin true
+opt_learning true
+opt_mixed_date_time true
+opt_mixed_emoji true
+opt_mixed_kaomoji true
+opt_nine_key_english true
+opt_paired_punctuation true
+opt_prefix_completion true
+opt_sentence true
+opt_traditional false simplified,traditional
+opt_uppercase_literal true
+opt_v_mode true
+popup_on_key_press true
+quick_phrase_enabled true
+show_candidate_comment true
+shuangpin_scheme 0 xiaohe,ziranma,shoudao,microsoft,sogou,ziguang,zhinengabc,guobiao,pinyinjiajia
+sound_mode 0 follow_system,enabled,disabled
+sound_volume 0
+space_swipe_cursor true
+swipe_symbol_direction 1 off,down,up
+theme_auto true
+theme_seed -13735089
+vibrate_amplitude 0
+vibrate_long_ms 0
+vibrate_ms 0
+wubi_version 0 wubi86,wubi98,wubixsj

@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -25,7 +26,7 @@ struct Options {
 class Replay {
   public:
     Replay(std::string dict_dir, const std::string &user_path) : dict_dir_(std::move(dict_dir)) {
-        std::remove(user_path.c_str());
+        std::filesystem::remove_all(user_path);
         session_ = msime_create();
         const std::string pinyin = dict_dir_ + "/pinyin.dict";
         const std::string english = dict_dir_ + "/english.dict";

@@ -5,6 +5,7 @@
 package app.msime.android.home
 
 import app.msime.android.clipboard.ClipboardHistory
+import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.testing.FakeContext
 import org.junit.Assert.assertEquals
@@ -39,7 +40,7 @@ class ClipboardSwitchTest {
         record()
         switch.set(true)
         assertEquals(2, entries().size)
-        settings.setBool(SettingsStore.K_CLIPBOARD_ENABLED, false)
+        settings.setBool(SettingKeys.UtilityClipboardHistory.STORAGE, false)
         switch.set(false)
         switch.set(true)
         assertTrue(settings.clipboardEnabled())

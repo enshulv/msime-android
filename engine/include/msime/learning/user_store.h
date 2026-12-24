@@ -1,0 +1,64 @@
+#pragma once
+
+#include "msime/learning/files.h"
+#include "msime/learning/records.h"
+#include "msime/learning/user_state.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace msime {
+namespace learning {
+
+struct LoadReport {
+    size_t skipped_lines = 0;
+    bool newer_format = false;
+    bool read_failed = false;
+};
+
+class UserStore {
+  public:
+    static constexpr int kFormatVersion = 1;
+    static constexpr size_t kCompactionBytes = size_t{1} << 20;
+
+    UserStore(std::string directory, std::shared_ptr<Files> files);
+
+    const UserState &state() const { return state_; }
+    const LoadReport &report() const { return report_; }
+    bool read_only() const { return report_.newer_format || report_.read_failed; }
+
+    bool commit(const std::vector<Record> &records);
+    bool sync();
+    bool compaction_due() const;
+    bool compact();
+    bool adopt(const std::vector<Record> &records);
+    void quarantine(const std::string &name, std::string_view content);
+
+  private:
+    void load();
+    std::string path(const char *name) const;
+
+    std::string directory_;
+    std::shared_ptr<Files> files_;
+    mutable std::mutex mutex_;
+    std::mutex compaction_mutex_;
+    UserState state_;
+    LoadReport report_;
+    std::string pending_;
+    uint64_t next_sequence_ = 1;
+    uint64_t snapshot_sequence_ = 0;
+    uint64_t previous_journal_sequence_ = 0;
+    bool snapshot_intact_ = false;
+    bool previous_journal_exists_ = false;
+    bool journal_needs_newline_ = false;
+    size_t journal_bytes_ = 0;
+    size_t compaction_threshold_ = kCompactionBytes;
+};
+
+} // namespace learning
+} // namespace msime

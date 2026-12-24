@@ -38,7 +38,19 @@
 | `query` | 没有自己的信息，是一次查询的只读快照：组合视图、选项、资源、当前时间、光标前文 | 快照 |
 | `types` | 没有自己的信息，只放跨模块传递的纯数据和枚举，例如候选、输入方案；打分、去重、查表不放这里 | 类型定义 |
 | `pipeline` | 没有自己的信息，是本地候选的查询顺序 | 本地候选、辅助码切分、是否被模式接管 |
-| `session` | 没有自己的规则，只按顺序调用上面的模块、执行按键动作 | C API 用的操作 |
+| `session` | 没有自己的规则，只按顺序调用上面的模块、执行按键动作 | 改组合、重查、版本号，以及各模块挂在会话上的状态 |
+| `capi/` | 没有自己的信息，每个模块一个文件，把对外操作接到会话和模块上 | C API |
+
+## 加一个对外操作
+
+每层都在模块自己的文件里加，不改别的模块会改的文件：
+
+| 层 | 写在哪里 |
+|---|---|
+| C API | `engine/include/msime/capi/<模块>.h` 声明，`engine/src/capi/<模块>.cpp` 实现。用 `session->session` 的 `composition()`、`edit()`、`requery()`、`republish()`、`state<T>()`；`state<T>()` 里放这个模块随会话保存的东西 |
+| JNI | `app/src/main/cpp/jni/<模块>.cpp`，包含 `jni/support.h`；该头文件自动进编译 |
+| Kotlin | `app/src/main/java/app/msime/android/engine/<模块>Native.kt`：一个同名 `object`，只放 `@JvmStatic external fun`；对外写成 `MsimeEngine` 的扩展函数，经 `withHandle` 取句柄并持有引擎的锁 |
+| 名单 | `app/src/test/resources/golden/jni/<类的全名>.txt`。缺这个文件或符号对不上，单元测试或出包会报 |
 
 一次按键的处理顺序：
 

@@ -16,28 +16,29 @@ object KeyboardLayouts {
     const val ACTION_SWIPE_RIGHT = 4
     const val ACTION_SWIPE_DOWN = 5
 
-    fun isSpaceTap(code: String, action: Int): Boolean = action == ACTION_TAP && (code == "space" || code == "nine:0")
+    fun isSpaceTap(action: KeyAction, gesture: Int): Boolean =
+        gesture == ACTION_TAP && (action == KeyAction.Space || action == KeyAction.Digit('0'))
 
     class Key(
         @JvmField val label: String,
         @JvmField val subLabel: String,
-        @JvmField val code: String,
+        @JvmField val action: KeyAction,
         @JvmField val weight: Float,
         @JvmField val function: Boolean,
         @JvmField val icon: String = ""
     ) {
-        constructor(label: String, code: String) : this(label, "", code, 1f, false, "")
+        constructor(label: String, action: KeyAction) : this(label, "", action, 1f, false, "")
 
-        constructor(label: String, subLabel: String, code: String) : this(label, subLabel, code, 1f, false, "")
+        constructor(label: String, subLabel: String, action: KeyAction) : this(label, subLabel, action, 1f, false, "")
 
-        constructor(label: String, code: String, weight: Float, function: Boolean) :
-            this(label, "", code, weight, function, "")
+        constructor(label: String, action: KeyAction, weight: Float, function: Boolean) :
+            this(label, "", action, weight, function, "")
 
         companion object {
-            fun fn(label: String, code: String, weight: Float): Key = Key(label, "", code, weight, true, "")
+            fun fn(label: String, action: KeyAction, weight: Float): Key = Key(label, "", action, weight, true, "")
 
-            fun icon(icon: String, code: String, weight: Float, function: Boolean): Key =
-                Key("", "", code, weight, function, icon)
+            fun icon(icon: String, action: KeyAction, weight: Float, function: Boolean): Key =
+                Key("", "", action, weight, function, icon)
         }
     }
 
@@ -47,7 +48,7 @@ object KeyboardLayouts {
         val top = arrayOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p")
         val row1 = ArrayList<Key>()
         for (i in top.indices) {
-            row1.add(Key(top[i], digits[i], "letter:" + top[i], 1f, false, ""))
+            row1.add(Key(top[i], digits[i], KeyAction.Letter(top[i].single()), 1f, false, ""))
         }
         rows.add(row1)
 
@@ -55,28 +56,28 @@ object KeyboardLayouts {
         val midHints = arrayOf("@", "#", "$", "-", "&", "-", "+", "(", ")")
         val row2 = ArrayList<Key>()
         for (i in mid.indices) {
-            row2.add(Key(mid[i], midHints[i], "letter:" + mid[i], 1f, false, ""))
+            row2.add(Key(mid[i], midHints[i], KeyAction.Letter(mid[i].single()), 1f, false, ""))
         }
         rows.add(row2)
 
         val low = arrayOf("z", "x", "c", "v", "b", "n", "m")
         val lowHints = arrayOf("`", "\"", ".", ":", ";", "!", "?")
         val row3 = ArrayList<Key>()
-        row3.add(Key.icon("shift", "shift", 55f / 35f, true))
+        row3.add(Key.icon("shift", KeyAction.Shift, 55f / 35f, true))
         for (i in low.indices) {
-            row3.add(Key(low[i], lowHints[i], "letter:" + low[i], 1f, false, ""))
+            row3.add(Key(low[i], lowHints[i], KeyAction.Letter(low[i].single()), 1f, false, ""))
         }
-        row3.add(Key.icon("delete", "delete", 55f / 35f, true))
+        row3.add(Key.icon("delete", KeyAction.Delete, 55f / 35f, true))
         rows.add(row3)
 
         rows.add(
             row(
-                Key("?123", "", "symbols", 55f / 35f, true, "circle"),
-                Key("，", "", "punct:,", 1f, true, "emoji_comma"),
-                Key.icon("globe", "lang", 1f, false),
-                Key("拼音", "", "space", 157f / 35f, false, ""),
-                Key("。", "", "punct:.", 1f, true, ""),
-                Key.icon("enter", "enter", 55f / 35f, false)
+                Key("?123", "", KeyAction.Symbols, 55f / 35f, true, "circle"),
+                Key("，", "", KeyAction.Punctuation(','), 1f, true, "emoji_comma"),
+                Key.icon("globe", KeyAction.Language, 1f, false),
+                Key("拼音", "", KeyAction.Space, 157f / 35f, false, ""),
+                Key("。", "", KeyAction.Punctuation('.'), 1f, true, ""),
+                Key.icon("enter", KeyAction.Enter, 55f / 35f, false)
             )
         )
         return rows
@@ -86,39 +87,39 @@ object KeyboardLayouts {
         val rows = ArrayList<List<Key>>()
         rows.add(
             row(
-                Key("1", "，。?!", "nine:1", 1f, false),
-                Key("2", "abc", "nine:2", 1f, false),
-                Key("3", "def", "nine:3", 1f, false)
+                Key("1", "，。?!", KeyAction.Digit('1'), 1f, false),
+                Key("2", "abc", KeyAction.Digit('2'), 1f, false),
+                Key("3", "def", KeyAction.Digit('3'), 1f, false)
             )
         )
         rows.add(
             row(
-                Key("4", "ghi", "nine:4", 1f, false),
-                Key("5", "jkl", "nine:5", 1f, false),
-                Key("6", "mno", "nine:6", 1f, false)
+                Key("4", "ghi", KeyAction.Digit('4'), 1f, false),
+                Key("5", "jkl", KeyAction.Digit('5'), 1f, false),
+                Key("6", "mno", KeyAction.Digit('6'), 1f, false)
             )
         )
         rows.add(
             row(
-                Key("7", "pqrs", "nine:7", 1f, false),
-                Key("8", "tuv", "nine:8", 1f, false),
-                Key("9", "wxyz", "nine:9", 1f, false)
+                Key("7", "pqrs", KeyAction.Digit('7'), 1f, false),
+                Key("8", "tuv", KeyAction.Digit('8'), 1f, false),
+                Key("9", "wxyz", KeyAction.Digit('9'), 1f, false)
             )
         )
         rows.add(
             row(
-                Key("词", "", "lang", 1.2f, true, ""),
-                Key("0", "空格", "nine:0", 1f, false),
-                Key.icon("delete", "delete", 1.2f, true)
+                Key("词", "", KeyAction.Language, 1.2f, true, ""),
+                Key("0", "空格", KeyAction.Digit('0'), 1f, false),
+                Key.icon("delete", KeyAction.Delete, 1.2f, true)
             )
         )
         rows.add(
             row(
-                Key("?123", "", "symbols", 1.4f, true, "circle"),
-                Key.icon("globe", "lang", 1f, false),
-                Key("空格", "", "space", 3.2f, false, ""),
-                Key("。", "", "punct:.", 1f, true, ""),
-                Key.icon("enter", "enter", 1.4f, false)
+                Key("?123", "", KeyAction.Symbols, 1.4f, true, "circle"),
+                Key.icon("globe", KeyAction.Language, 1f, false),
+                Key("空格", "", KeyAction.Space, 3.2f, false, ""),
+                Key("。", "", KeyAction.Punctuation('.'), 1f, true, ""),
+                Key.icon("enter", KeyAction.Enter, 1.4f, false)
             )
         )
         return rows
@@ -149,11 +150,11 @@ object KeyboardLayouts {
         rows.add(row(*zhuyinKeys(ZHUYIN_ROW4)))
         rows.add(
             row(
-                Key.fn("中/英", "lang", 1.2f),
-                Key.fn("符", "symbols", 1.1f),
-                Key("空格", "space", 3.4f, true),
-                Key.icon("enter", "enter", 1.3f, false),
-                Key.icon("delete", "delete", 1.4f, true)
+                Key.fn("中/英", KeyAction.Language, 1.2f),
+                Key.fn("符", KeyAction.Symbols, 1.1f),
+                Key("空格", KeyAction.Space, 3.4f, true),
+                Key.icon("enter", KeyAction.Enter, 1.3f, false),
+                Key.icon("delete", KeyAction.Delete, 1.4f, true)
             )
         )
         return rows
@@ -161,23 +162,15 @@ object KeyboardLayouts {
 
     private fun zhuyinKeys(pairs: Array<Pair<String, String>>): Array<Key> = Array(pairs.size) { i ->
         val (code, symbol) = pairs[i]
-        Key(symbol, code, "zhuyin:$code", 1f, false)
+        Key(symbol, code, KeyAction.Zhuyin(code.single()), 1f, false)
     }
 
-    private fun letter(ch: String): Key = Key(ch, "letter:$ch")
+    private fun letter(ch: String): Key = Key(ch, KeyAction.Letter(ch.single()))
 
     private fun row(vararg keys: Key): List<Key> {
         val list = ArrayList<Key>()
         for (key in keys) list.add(key)
         return list
-    }
-
-    fun codeLabel(code: String?): String {
-        if (code == null) return ""
-        if (code.startsWith("letter:")) return code.substring(7)
-        if (code.startsWith("nine:")) return code.substring(5)
-        if (code.startsWith("punct:")) return code.substring(6)
-        return code
     }
 
     private val POPUP_PRESET: Map<String, Array<String>> = hashMapOf(

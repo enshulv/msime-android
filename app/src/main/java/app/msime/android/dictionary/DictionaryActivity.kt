@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity
 import app.msime.android.R
 import app.msime.android.core.AssetInstaller
 import app.msime.android.core.MsimeEngine
+import app.msime.android.data.QuickPhraseLoader
 import app.msime.android.settings.SettingsStore
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
@@ -41,15 +42,14 @@ class DictionaryActivity : AppCompatActivity() {
         engine.init(
             File(dictDir, "pinyin.dict").absolutePath,
             File(dictDir, "english.dict").absolutePath,
-            AssetInstaller.userDictFile(this).absolutePath
+            AssetInstaller.userDataDir(this).absolutePath
         )
-        val raw = settings.getString(SettingsStore.K_QUICK_PHRASES, "")
-        if (!raw.isNullOrEmpty()) {
-            for (line in raw.split('\n')) {
-                val parts = line.split('\t', limit = 2)
-                if (parts.size == 2) engine.addQuickPhrase(parts[0], parts[1])
-            }
-        }
+        engine.importUserDictionary(AssetInstaller.userDictFile(this).absolutePath)
+        QuickPhraseLoader(
+            { settings.getString(SettingsStore.K_QUICK_PHRASES, "") },
+            engine::importQuickPhrases,
+            { settings.setString(SettingsStore.K_QUICK_PHRASES, null) }
+        ).load()
 
         ThemeManager.applyToActivity(this)
         setContentView(R.layout.activity_dictionary)
@@ -185,14 +185,9 @@ class DictionaryActivity : AppCompatActivity() {
             return
         }
         liveEngine.addQuickPhrase(code, text)
-        savePhrases()
         codeInput.setText("")
         textInput.setText("")
         refreshPhrases()
-    }
-
-    private fun savePhrases() {
-        settings.setString(SettingsStore.K_QUICK_PHRASES, liveEngine.quickPhrases().joinToString("\n"))
     }
 
     private fun refreshWords() {
@@ -232,7 +227,6 @@ class DictionaryActivity : AppCompatActivity() {
             phrasesList.addView(
                 listRow("[$code]  $text") {
                     liveEngine.removeQuickPhrase(text)
-                    savePhrases()
                     refreshPhrases()
                 }
             )

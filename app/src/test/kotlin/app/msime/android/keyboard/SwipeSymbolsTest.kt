@@ -10,7 +10,7 @@ import org.junit.Test
 
 class SwipeSymbolsTest {
     private val down = KeyboardLayouts.ACTION_SWIPE_DOWN
-    private val letter = KeyboardLayouts.Key("a", "@", "letter:a", 1f, false)
+    private val letter = KeyboardLayouts.Key("a", "@", KeyAction.Letter('a'), 1f, false)
 
     @Test
     fun aSwipeInTheChosenDirectionGivesTheCornerSymbol() {

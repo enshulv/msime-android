@@ -14,6 +14,8 @@ object AssetInstaller {
 
     fun userDictFile(context: Context): File = File(context.filesDir, "user_dict.tsv")
 
+    fun userDataDir(context: Context): File = File(context.filesDir, "userdata")
+
     fun installIfNeeded(context: Context) {
         val targetDir = dictDir(context)
         val marker = File(targetDir, ".version")

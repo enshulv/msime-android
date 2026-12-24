@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="file" path="userdata/" />
+    <exclude domain="file" path="user_dict.tsv.migrated" />
+</full-backup-content>

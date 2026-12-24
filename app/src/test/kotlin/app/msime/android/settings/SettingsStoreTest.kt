@@ -48,16 +48,26 @@ class SettingsStoreTest {
     @Test
     fun namesAndNumbersMatchGolden() {
         val names = listOf(
-            SettingsStore.K_KEYBOARD_TYPE, SettingsStore.K_CHINESE_SCHEME, SettingsStore.K_SHUANGPIN,
-            SettingsStore.K_WUBI_VERSION, SettingsStore.K_HELPCODE_SCHEME, SettingsStore.K_FUZZY,
-            SettingsStore.K_ENGLISH_MODE, SettingsStore.K_CLIPBOARD_ENABLED, SettingsStore.K_CLIPBOARD_LIMIT,
-            SettingsStore.K_QUICK_PHRASES, SettingsStore.K_QUICK_PHRASE_ENABLED, SettingsStore.K_VIBRATE,
-            SettingsStore.K_SOUND, SettingsStore.K_POPUP_ON_KEY_PRESS, SettingsStore.K_HAPTIC_MODE,
-            SettingsStore.K_SOUND_MODE, SettingsStore.K_SOUND_VOLUME, SettingsStore.K_VIBRATE_MS,
-            SettingsStore.K_VIBRATE_LONG_MS, SettingsStore.K_VIBRATE_AMPLITUDE, SettingsStore.K_LONG_PRESS_DELAY,
-            SettingsStore.K_SWIPE_SYMBOL_DIRECTION, SettingsStore.K_SPACE_SWIPE_CURSOR,
-            SettingsStore.K_KEEP_UPPERCASE, SettingsStore.K_EXPANDED_GRID_COLUMNS,
-            SettingsStore.K_SHOW_CANDIDATE_COMMENT, SettingsStore.K_STATS_CHARS, SettingsStore.K_STATS_KEYS,
+            SettingKeys.AndroidKeyboardType.STORAGE,
+            SettingKeys.InputSchema.STORAGE,
+            SettingKeys.InputShuangpinSchema.STORAGE,
+            SettingKeys.InputWubiSchema.STORAGE,
+            SettingKeys.AndroidHelpcodeScheme.STORAGE,
+            SettingKeys.AndroidFuzzyRules.STORAGE,
+            SettingsStore.K_ENGLISH_MODE,
+            SettingKeys.UtilityClipboardHistory.STORAGE,
+            SettingKeys.AndroidClipboardLimit.STORAGE,
+            SettingsStore.K_QUICK_PHRASES, SettingKeys.UtilityQuickPhraseCandidates.STORAGE, SettingsStore.K_VIBRATE,
+            SettingsStore.K_SOUND, SettingKeys.AndroidPopupOnKeyPress.STORAGE, SettingKeys.AndroidHapticMode.STORAGE,
+            SettingKeys.AndroidSoundMode.STORAGE,
+            SettingKeys.AndroidSoundVolume.STORAGE,
+            SettingKeys.AndroidVibrateMs.STORAGE,
+            SettingKeys.AndroidVibrateLongMs.STORAGE,
+            SettingKeys.AndroidVibrateAmplitude.STORAGE,
+            SettingKeys.AndroidLongPressDelay.STORAGE,
+            SettingKeys.AndroidSwipeSymbolDirection.STORAGE, SettingKeys.AndroidSpaceSwipeCursor.STORAGE,
+            SettingKeys.AndroidKeepUppercase.STORAGE, SettingKeys.AndroidExpandedGridColumns.STORAGE,
+            SettingKeys.AndroidShowCandidateComment.STORAGE, SettingsStore.K_STATS_CHARS, SettingsStore.K_STATS_KEYS,
             SettingsStore.K_STATS_MS, SettingsStore.PREFS
         )
         val numbers = listOf(
@@ -65,11 +75,11 @@ class SettingsStoreTest {
             SettingsStore.KEYBOARD_18, SettingsStore.SCHEME_QUANPIN, SettingsStore.SCHEME_SHUANGPIN,
             SettingsStore.SCHEME_WUBI, SettingsStore.SCHEME_ZHUYIN, SettingsStore.FEEDBACK_FOLLOW_SYSTEM,
             SettingsStore.FEEDBACK_ENABLED, SettingsStore.FEEDBACK_DISABLED, SettingsStore.SWIPE_SYMBOL_NONE,
-            SettingsStore.SWIPE_SYMBOL_DOWN, SettingsStore.SWIPE_SYMBOL_UP, SettingsStore.DEFAULT_CLIPBOARD_LIMIT
+            SettingsStore.SWIPE_SYMBOL_DOWN, SettingsStore.SWIPE_SYMBOL_UP, SettingKeys.AndroidClipboardLimit.DEFAULT
         )
         assertMatchesGolden(
             "settings-names",
-            (names + numbers + SettingsStore.CLIPBOARD_LIMITS.toList()).joinToString("") { "$it\n" }
+            (names + numbers + SettingKeys.AndroidClipboardLimit.ALLOWED).joinToString("") { "$it\n" }
         )
     }
 

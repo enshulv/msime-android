@@ -44,6 +44,11 @@ LGPL-2.1 许可证全文见 `LICENSE-fcitx5-android-LGPL-2.1.txt`（与 `LICENSE
 - **Material Icons**：Apache License 2.0（Google）。
 - **Material Color Utilities**：Apache License 2.0（Google，通过 Material Components 引入）。
 
+## 测试依赖（不进安装包）
+
+- **JUnit 4.13.2**：Eclipse Public License 1.0。
+- **Robolectric 4.13**：MIT License。
+
 ## 源码获取
 
 本项目为开源软件；若你通过二进制（APK）获得本软件，可向分发者索取对应源码，

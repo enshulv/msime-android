@@ -12,13 +12,16 @@
 #include "msime/types/local.h"
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
 #include <string_view>
+#include <typeinfo>
 #include <vector>
 
 namespace msime {
 
+class Composition;
 class Scheme;
 
 class Session {
@@ -55,17 +58,9 @@ class Session {
 
     void refresh();
     const std::vector<Candidate> &candidates() const;
-    bool submit_external(uint64_t version, const std::string &source, const std::string &text,
-                         const std::string &annotation, ExternalPlacement placement);
-    bool withdraw_external(uint64_t version, const std::string &source);
     std::string select(size_t index);
     std::string commit_raw();
     std::string space();
-    bool delete_candidate(const std::string &text);
-
-    std::string punctuation(char ascii);
-    void reset_punctuation();
-    std::string closing_pair_for(char ch);
 
     void toggle_language();
     void toggle_chinese_punctuation();
@@ -76,15 +71,21 @@ class Session {
     void set_fuzzy_rules(uint32_t rules);
 
     void set_context(const std::string &text_before_cursor);
-    void save_user_dictionary();
-    bool remove_user_word(const std::string &text);
-    bool pin_candidate(const std::string &text);
-    bool add_user_word(const std::string &key, const std::string &text);
+
+    const Composition &composition() const;
+    bool edit(const std::function<bool(Composition &)> &change);
+    void requery();
+    void republish();
+    std::shared_ptr<void> &slot(const std::type_info &type);
+    template <class T> T &state() {
+        std::shared_ptr<void> &held = slot(typeid(T));
+        if (!held) held = std::make_shared<T>();
+        return *static_cast<T *>(held.get());
+    }
 
   private:
     KeyResult press(char key, KeyAction action);
     std::string commit_first();
-    void requery();
 
     struct Impl;
     std::unique_ptr<Impl> impl_;

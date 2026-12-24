@@ -9,7 +9,11 @@ add_compile_options(-O2)
 
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../../../../engine engine)
 
-add_library(msime SHARED jni_bridge.cpp)
+file(GLOB jni_sources CONFIGURE_DEPENDS jni/*.cpp)
+
+add_library(msime SHARED jni_bridge.cpp ${jni_sources})
+
+target_include_directories(msime PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 target_compile_options(msime PRIVATE -Wall -Wextra -Wno-unused-parameter -Werror)
 target_link_libraries(msime msime_engine log)

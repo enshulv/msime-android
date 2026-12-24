@@ -47,7 +47,7 @@ bool is_builtin_source(const std::string &source) {
 void record_selection(UserDictionary &user, const Candidate &candidate, const std::string &raw) {
     const SourceAbility *ability = ability_of(candidate.source);
     if (!ability || !ability->learns) return;
-    if (user.add(key_of(candidate, raw), candidate.text, 1)) user.save_deferred();
+    if (user.add(key_of(candidate, raw), candidate.text, 1)) user.save();
 }
 
 bool pin_listed(UserDictionary &user, const std::vector<Candidate> &candidates, const std::string &text,

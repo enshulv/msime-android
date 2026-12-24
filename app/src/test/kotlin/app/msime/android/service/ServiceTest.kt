@@ -1,0 +1,164 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ */
+package app.msime.android.service
+
+import android.content.Context
+import android.text.InputType
+import android.view.KeyEvent
+import app.msime.android.keyboard.KeyAction
+import app.msime.android.keyboard.KeyboardLayouts
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class ServiceTest {
+    private fun setting(key: String, value: Any) {
+        val editor = settingsPreferences().edit()
+        when (value) {
+            is Boolean -> editor.putBoolean(key, value)
+            is Int -> editor.putInt(key, value)
+            else -> editor.putString(key, value as String)
+        }
+        editor.commit()
+    }
+
+    @Test
+    fun spaceCommitsTheFirstCandidate() {
+        val keyboard = ServiceHarness()
+        keyboard.type("nihao")
+        keyboard.press(KeyAction.Space)
+        assertEquals(listOf("你好"), keyboard.committed)
+    }
+
+    @Test
+    fun tappingACandidateCommitsThatOneAndLearnsIt() {
+        val keyboard = ServiceHarness()
+        keyboard.type("shi")
+        val second = keyboard.engine.candidates()[1].text
+        keyboard.service.onCandidateSelected(1)
+        assertEquals(listOf(second), keyboard.committed)
+        keyboard.service.onFinishInputView(false)
+        keyboard.type("shi")
+        assertEquals(second, keyboard.engine.candidates().first().text)
+    }
+
+    @Test
+    fun pairedPunctuationLeavesTheCursorBetweenThePair() {
+        val keyboard = ServiceHarness()
+        keyboard.press(KeyAction.Punctuation('('))
+        assertEquals(listOf("commitText （）", "key ${KeyEvent.KEYCODE_DPAD_LEFT}"), keyboard.edits)
+    }
+
+    @Test
+    fun traditionalOutputFollowsThePublishedKey() {
+        setting("opt_traditional", true)
+        val keyboard = ServiceHarness()
+        keyboard.type("guojia")
+        keyboard.press(KeyAction.Space)
+        assertEquals(listOf("國家"), keyboard.committed)
+    }
+
+    @Test
+    fun aQuickPhraseKeepsItsWholeText() {
+        setting("quick_phrases", "zz\thello, world")
+        val keyboard = ServiceHarness()
+        keyboard.type("zz")
+        assertTrue(keyboard.engine.candidates().any { it.text == "hello, world" })
+    }
+
+    @Test
+    fun pickedSymbolsAreRememberedInTheRecentStore() {
+        val keyboard = ServiceHarness()
+        keyboard.press(KeyAction.Symbols)
+        keyboard.service.onTabSelected(2)
+        keyboard.service.onItemTap(0, "※")
+        val recent = application.getSharedPreferences("msime_recent", Context.MODE_PRIVATE)
+        assertEquals("※", recent.getString("symbol", null))
+    }
+
+    @Test
+    fun aPasswordFieldTakesLettersDirectly() {
+        val keyboard = ServiceHarness(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        keyboard.type("ni")
+        keyboard.press(KeyAction.Space)
+        assertEquals(listOf("commitText n", "commitText i", "commitText  "), keyboard.edits)
+    }
+
+    @Test
+    fun turningLearningOffKeepsTheDictionaryUntouched() {
+        setting("opt_learning", false)
+        val keyboard = ServiceHarness()
+        keyboard.type("shi")
+        val second = keyboard.engine.candidates()[1].text
+        keyboard.service.onCandidateSelected(1)
+        keyboard.service.onFinishInputView(false)
+        keyboard.type("shi")
+        assertEquals(second, keyboard.engine.candidates()[1].text)
+    }
+
+    @Test
+    fun candidatesArriveWithEveryFieldFromTheEngine() {
+        val keyboard = ServiceHarness()
+        keyboard.type("nihao")
+        val first = keyboard.engine.candidates().first()
+        assertEquals(
+            listOf("你好", "nihao", "quanpin", 5),
+            listOf(first.text, first.annotation, first.source, first.consumed)
+        )
+    }
+
+    @Test
+    fun eachWubiVersionLoadsItsOwnTable() {
+        val firstCandidates = (0..2).map { version ->
+            setting("chinese_scheme", 2)
+            setting("wubi_version", version)
+            val keyboard = ServiceHarness()
+            keyboard.type("tt")
+            keyboard.engine.candidates().first().text.also { keyboard.service.onDestroy() }
+        }
+        assertEquals(listOf("笔", "秩", "笔刷"), firstCandidates)
+    }
+
+    @Test
+    fun swipingTheSpaceBarMovesTheCursor() {
+        val keyboard = ServiceHarness()
+        keyboard.press(KeyAction.Space, KeyboardLayouts.ACTION_SWIPE_LEFT)
+        keyboard.press(KeyAction.Space, KeyboardLayouts.ACTION_SWIPE_RIGHT)
+        assertEquals(listOf("key ${KeyEvent.KEYCODE_DPAD_LEFT}", "key ${KeyEvent.KEYCODE_DPAD_RIGHT}"), keyboard.edits)
+    }
+
+    @Test
+    fun deleteShortensTheCompositionBeforeTouchingTheEditor() {
+        val keyboard = ServiceHarness()
+        keyboard.type("ni")
+        keyboard.press(KeyAction.Delete)
+        assertEquals("setComposingText n", keyboard.edits.last())
+        keyboard.press(KeyAction.Delete)
+        keyboard.press(KeyAction.Delete)
+        assertEquals("delete 1", keyboard.edits.last())
+        assertEquals(emptyList<String>(), keyboard.committed)
+    }
+
+    @Test
+    fun spaceAfterChinesePunctuationTurnsItIntoTheEnglishOne() {
+        val keyboard = ServiceHarness()
+        keyboard.press(KeyAction.Punctuation(','))
+        keyboard.press(KeyAction.Space)
+        assertEquals(listOf("commitText ，", "delete 1", "commitText , "), keyboard.edits)
+    }
+
+    @Test
+    fun shiftCapitalisesOneLetter() {
+        val keyboard = ServiceHarness(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        keyboard.press(KeyAction.Shift)
+        keyboard.type("ab")
+        assertEquals(listOf("A", "b"), keyboard.committed)
+    }
+}

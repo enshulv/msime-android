@@ -1,44 +1,11 @@
 #include "msime/capi.h"
 
-#include "msime/learning/quick_phrases.h"
-#include "msime/learning/user_dictionary.h"
-#include "msime/resources/dictionary.h"
-#include "msime/resources/helpcode.h"
+#include "capi/handle.h"
 #include "msime/resources/local_tables.h"
-#include "msime/session.h"
 
-#include <cstring>
-#include <mutex>
-#include <set>
 #include <string>
-#include <vector>
 
 using namespace msime;
-
-struct MsimeSession {
-    Dictionary pinyin;
-    Dictionary english;
-    Dictionary wubi;
-    Dictionary zhuyin;
-    HelpcodeTable helpcode;
-    UserDictionary user;
-    QuickPhrases phrases;
-    Session session;
-    std::string buffer;
-    std::vector<LocalCandidate> local_results;
-    std::string key_commit;
-    CompositionReading reading;
-
-    MsimeSession() {
-        session.set_dictionary(&pinyin);
-        session.set_english_dictionary(&english);
-        session.set_wubi_dictionary(&wubi);
-        session.set_zhuyin_dictionary(&zhuyin);
-        session.set_helpcode_table(&helpcode);
-        session.set_user_dictionary(&user);
-        session.set_quick_phrases(&phrases);
-    }
-};
 
 extern "C" {
 
@@ -51,7 +18,7 @@ void msime_destroy(MsimeSession *session) {
 }
 
 int msime_init(MsimeSession *session, const char *pinyin_dict_path, const char *english_dict_path,
-               const char *user_dict_path) {
+               const char *user_data_directory) {
     if (!session) return 0;
     bool ok = session->pinyin.load(pinyin_dict_path ? pinyin_dict_path : "");
     if (pinyin_dict_path && *pinyin_dict_path) {
@@ -61,7 +28,7 @@ int msime_init(MsimeSession *session, const char *pinyin_dict_path, const char *
         load_local_tables(dir);
     }
     if (english_dict_path && *english_dict_path) session->english.load(english_dict_path);
-    if (user_dict_path && *user_dict_path) session->user.load(user_dict_path);
+    if (user_data_directory && *user_data_directory) session->attach(learning::UserData::open(user_data_directory));
     session->session.refresh();
     return ok ? 1 : 0;
 }
@@ -168,23 +135,6 @@ unsigned long long msime_composition_version(MsimeSession *session) {
     return session ? session->session.composition_version() : 0;
 }
 
-int msime_submit_candidate(MsimeSession *session, unsigned long long version, const char *source, const char *text,
-                           const char *annotation, int placement) {
-    if (!session || !source || !text) return 0;
-    if (placement < static_cast<int>(ExternalPlacement::Second) ||
-        placement > static_cast<int>(ExternalPlacement::PageEnd))
-        return 0;
-    return session->session.submit_external(version, source, text, annotation ? annotation : "",
-                                            static_cast<ExternalPlacement>(placement))
-               ? 1
-               : 0;
-}
-
-int msime_withdraw_candidate(MsimeSession *session, unsigned long long version, const char *source) {
-    if (!session || !source) return 0;
-    return session->session.withdraw_external(version, source) ? 1 : 0;
-}
-
 int msime_input_letter(MsimeSession *session, char ch) {
     if (!session) return 0;
     KeyResult result = session->session.input_letter(ch);
@@ -201,30 +151,6 @@ int msime_input_digit(MsimeSession *session, char digit) {
 
 const char *msime_key_commit(MsimeSession *session) {
     return session ? session->key_commit.c_str() : "";
-}
-
-int msime_reading_count(MsimeSession *session) {
-    if (!session) return 0;
-    session->reading = session->session.reading();
-    return static_cast<int>(session->reading.syllables.size());
-}
-
-const char *msime_reading_syllable(MsimeSession *session, int index) {
-    if (!session || index < 0 || index >= static_cast<int>(session->reading.syllables.size())) return "";
-    return session->reading.syllables[index].text.c_str();
-}
-
-int msime_reading_syllable_complete(MsimeSession *session, int index) {
-    if (!session || index < 0 || index >= static_cast<int>(session->reading.syllables.size())) return 0;
-    return session->reading.syllables[index].complete ? 1 : 0;
-}
-
-int msime_reading_has_helpcode(MsimeSession *session) {
-    return session && session->reading.helpcode ? 1 : 0;
-}
-
-int msime_reading_taken_by_mode(MsimeSession *session) {
-    return session && session->reading.taken_by_mode ? 1 : 0;
 }
 
 void msime_set_raw(MsimeSession *session, const char *raw) {
@@ -307,179 +233,8 @@ const char *msime_space(MsimeSession *session) {
     return session->buffer.c_str();
 }
 
-int msime_delete_candidate(MsimeSession *session, const char *text) {
-    if (!session || !text) return 0;
-    return session->session.delete_candidate(text) ? 1 : 0;
-}
-
-int msime_pin_candidate(MsimeSession *session, const char *text) {
-    if (!session || !text) return 0;
-    return session->session.pin_candidate(text) ? 1 : 0;
-}
-
-const char *msime_punctuation(MsimeSession *session, char ch) {
-    if (!session) return "";
-    session->buffer = session->session.punctuation(ch);
-    return session->buffer.c_str();
-}
-
-const char *msime_closing_pair(MsimeSession *session, char ch) {
-    if (!session) return "";
-    session->buffer = session->session.closing_pair_for(ch);
-    return session->buffer.c_str();
-}
-
-void msime_reset_punctuation(MsimeSession *session) {
-    if (session) session->session.reset_punctuation();
-}
-
-void msime_save_user_dictionary(MsimeSession *session) {
-    if (session) session->session.save_user_dictionary();
-}
-
 void msime_set_context(MsimeSession *session, const char *context) {
     if (session) session->session.set_context(context ? context : "");
-}
-
-void msime_add_quick_phrase(MsimeSession *session, const char *code, const char *text) {
-    if (session && text) session->phrases.add(code ? code : "", text);
-}
-
-int msime_quick_phrase_count(MsimeSession *session) {
-    return session ? static_cast<int>(session->phrases.phrases().size()) : 0;
-}
-
-const char *msime_quick_phrase_code(MsimeSession *session, int index) {
-    if (!session) return "";
-    const auto &list = session->phrases.phrases();
-    if (index < 0 || index >= static_cast<int>(list.size())) return "";
-    return list[index].code.c_str();
-}
-
-const char *msime_quick_phrase_text(MsimeSession *session, int index) {
-    if (!session) return "";
-    const auto &list = session->phrases.phrases();
-    if (index < 0 || index >= static_cast<int>(list.size())) return "";
-    return list[index].text.c_str();
-}
-
-int msime_remove_quick_phrase(MsimeSession *session, const char *text) {
-    if (!session || !text) return 0;
-    return session->phrases.remove(text) ? 1 : 0;
-}
-
-int msime_user_word_count(MsimeSession *session) {
-    return session ? static_cast<int>(session->user.all().size()) : 0;
-}
-
-const char *msime_user_word_key(MsimeSession *session, int index) {
-    if (!session) return "";
-    const auto &list = session->user.all();
-    if (index < 0 || index >= static_cast<int>(list.size())) return "";
-    return list[index].key.c_str();
-}
-
-const char *msime_user_word_text(MsimeSession *session, int index) {
-    if (!session) return "";
-    const auto &list = session->user.all();
-    if (index < 0 || index >= static_cast<int>(list.size())) return "";
-    return list[index].value.c_str();
-}
-
-int msime_user_word_weight(MsimeSession *session, int index) {
-    if (!session) return 0;
-    const auto &list = session->user.all();
-    if (index < 0 || index >= static_cast<int>(list.size())) return 0;
-    return list[index].weight;
-}
-
-int msime_user_add_word(MsimeSession *session, const char *key, const char *text) {
-    if (!session || !text) return 0;
-    return session->session.add_user_word(key ? key : "", text) ? 1 : 0;
-}
-
-int msime_user_remove_word(MsimeSession *session, const char *text) {
-    if (!session || !text) return 0;
-    bool removed = session->user.remove_by_value(text);
-    if (removed) session->user.save();
-    return removed ? 1 : 0;
-}
-
-int msime_query_emoji(MsimeSession *session, const char *keyword, int limit) {
-    if (!session) return 0;
-    session->local_results = query_emoji(keyword ? keyword : "", static_cast<size_t>(limit));
-    return static_cast<int>(session->local_results.size());
-}
-
-int msime_query_kaomoji(MsimeSession *session, const char *keyword, int limit) {
-    if (!session) return 0;
-    session->local_results = query_kaomoji(keyword ? keyword : "", static_cast<size_t>(limit));
-    return static_cast<int>(session->local_results.size());
-}
-
-int msime_query_symbols(MsimeSession *session, const char *keyword, int limit) {
-    if (!session) return 0;
-    session->local_results = query_symbols(keyword ? keyword : "", static_cast<size_t>(limit));
-    return static_cast<int>(session->local_results.size());
-}
-
-int msime_local_result_count(MsimeSession *session) {
-    return session ? static_cast<int>(session->local_results.size()) : 0;
-}
-
-const char *msime_local_result_text(MsimeSession *session, int index) {
-    if (!session) return "";
-    if (index < 0 || index >= static_cast<int>(session->local_results.size())) return "";
-    return session->local_results[index].text.c_str();
-}
-
-const char *msime_local_result_annotation(MsimeSession *session, int index) {
-    if (!session) return "";
-    if (index < 0 || index >= static_cast<int>(session->local_results.size())) return "";
-    return session->local_results[index].annotation.c_str();
-}
-
-int msime_emoji_category_count(void) {
-    return emoji_category_count();
-}
-
-const char *msime_emoji_category_name(int index) {
-    static std::mutex mutex;
-    static std::set<std::string> names;
-    const std::lock_guard<std::mutex> lock(mutex);
-    return names.insert(emoji_category_name(index)).first->c_str();
-}
-
-int msime_query_emoji_category(MsimeSession *session, int category, int limit) {
-    if (!session) return 0;
-    session->local_results.clear();
-    for (const auto &emoji : emoji_category_items(category, static_cast<size_t>(limit))) {
-        session->local_results.push_back(LocalCandidate{emoji, ""});
-    }
-    return static_cast<int>(session->local_results.size());
-}
-
-int msime_symbol_group_count(void) {
-    return static_cast<int>(symbol_groups().size());
-}
-
-const char *msime_symbol_group_name(int group) {
-    const auto &groups = symbol_groups();
-    if (group < 0 || group >= static_cast<int>(groups.size())) return "";
-    return groups[group].name.c_str();
-}
-
-int msime_symbol_group_size(int group) {
-    const auto &groups = symbol_groups();
-    if (group < 0 || group >= static_cast<int>(groups.size())) return 0;
-    return static_cast<int>(groups[group].symbols.size());
-}
-
-const char *msime_symbol_group_item(int group, int index) {
-    const auto &groups = symbol_groups();
-    if (group < 0 || group >= static_cast<int>(groups.size())) return "";
-    if (index < 0 || index >= static_cast<int>(groups[group].symbols.size())) return "";
-    return groups[group].symbols[index].c_str();
 }
 
 } // extern "C"

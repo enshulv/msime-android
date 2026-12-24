@@ -6,10 +6,11 @@
 #include "modes/mode.h"
 #include "msime/output.h"
 #include "msime/providers/date_time.h"
-#include "msime/punctuation.h"
 #include "pipeline/local_candidates.h"
 
 #include <optional>
+#include <typeindex>
+#include <unordered_map>
 
 namespace msime {
 
@@ -21,10 +22,9 @@ struct Session::Impl {
     Composition composition;
     pipeline::LocalCandidates local;
     std::vector<Candidate> shown;
-    arrangement::ExternalList externals;
+    std::unordered_map<std::type_index, std::shared_ptr<void>> slots;
     TextContext context;
     std::optional<LocalDateTime> fixed_time;
-    PunctuationPolicy punctuation;
     ModeSet modes;
     SchemeSet schemes;
     Lookup lookup;
@@ -35,7 +35,7 @@ struct Session::Impl {
         shown.clear();
     }
 
-    void publish() {
+    void publish(const arrangement::ExternalList &externals) {
         shown = local.candidates;
         if (composition.empty()) return;
         externals.insert_into(shown, composition.version(), static_cast<int>(composition.raw().size()));
@@ -230,23 +230,7 @@ void Session::requery() {
     impl_->forget_candidates();
     if (impl_->composition.empty()) return;
     impl_->find_local();
-    impl_->publish();
-}
-
-bool Session::submit_external(uint64_t version, const std::string &source, const std::string &text,
-                              const std::string &annotation, ExternalPlacement placement) {
-    Impl &state = *impl_;
-    if (state.composition.empty() || version != state.composition.version()) return false;
-    if (!state.externals.submit(version, {source, text, annotation, placement})) return false;
-    state.publish();
-    return true;
-}
-
-bool Session::withdraw_external(uint64_t version, const std::string &source) {
-    Impl &state = *impl_;
-    if (version != state.composition.version() || !state.externals.withdraw(version, source)) return false;
-    state.publish();
-    return true;
+    impl_->publish(state<arrangement::ExternalList>());
 }
 
 std::string Session::select(size_t index) {
@@ -295,28 +279,6 @@ std::string Session::space() {
     return {};
 }
 
-bool Session::delete_candidate(const std::string &text) {
-    if (!learning::may_delete(impl_->shown, text) || !remove_user_word(text)) return false;
-    requery();
-    return true;
-}
-
-std::string Session::punctuation(char ascii) {
-    std::string base;
-    if (impl_->options.chinese_punctuation) base = impl_->punctuation.translate(ascii);
-    if (base.empty()) base = std::string(1, ascii);
-    if (impl_->options.full_width) base = to_fullwidth(base);
-    return base;
-}
-
-void Session::reset_punctuation() {
-    impl_->punctuation.reset();
-}
-
-std::string Session::closing_pair_for(char ch) {
-    return closing_pair_for_key(ch, impl_->options.paired_punctuation, impl_->options.chinese_punctuation);
-}
-
 void Session::toggle_language() {
     impl_->options.mode = impl_->options.mode == InputMode::Chinese ? InputMode::English : InputMode::Chinese;
     clear_composition();
@@ -338,23 +300,22 @@ void Session::set_context(const std::string &text_before_cursor) {
     impl_->context.assign(text_before_cursor);
 }
 
-void Session::save_user_dictionary() {
-    if (impl_->user) impl_->user->sync();
+const Composition &Session::composition() const {
+    return impl_->composition;
 }
 
-bool Session::remove_user_word(const std::string &text) {
-    return impl_->user && learning::remove_word(*impl_->user, text);
-}
-
-bool Session::pin_candidate(const std::string &text) {
-    if (!impl_->user || text.empty()) return false;
-    if (!learning::pin_listed(*impl_->user, impl_->shown, text, impl_->composition.raw())) return false;
+bool Session::edit(const std::function<bool(Composition &)> &change) {
+    if (!change(impl_->composition)) return false;
     requery();
     return true;
 }
 
-bool Session::add_user_word(const std::string &key, const std::string &text) {
-    return impl_->user && learning::add_word(*impl_->user, key, text);
+void Session::republish() {
+    impl_->publish(state<arrangement::ExternalList>());
+}
+
+std::shared_ptr<void> &Session::slot(const std::type_info &type) {
+    return impl_->slots[std::type_index(type)];
 }
 
 } // namespace msime

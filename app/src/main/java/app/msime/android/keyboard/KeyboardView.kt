@@ -108,9 +108,9 @@ class KeyboardView : View {
         val key = pressedKey ?: return@Runnable
         longPressFired = true
         InputFeedbacks.haptic(this@KeyboardView, true, false)
-        val code = key.code
-        if (code.startsWith("letter:")) {
-            val preset = KeyboardLayouts.popupPreset(KeyboardLayouts.codeLabel(code))
+        val action = key.action
+        if (action is KeyAction.Letter) {
+            val preset = KeyboardLayouts.popupPreset(action.char.toString())
             val popup = keyPopup
             val rect = pressedRect
             if (preset != null && preset.isNotEmpty() && popup != null && rect != null) {
@@ -128,7 +128,7 @@ class KeyboardView : View {
     private val repeatRunnable = object : Runnable {
         override fun run() {
             val key = pressedKey
-            if (key == null || key.code != "delete") return
+            if (key == null || key.action != KeyAction.Delete) return
             if (!repeating) {
                 repeating = true
                 InputFeedbacks.haptic(this@KeyboardView, true, false)
@@ -368,8 +368,8 @@ class KeyboardView : View {
                 appearanceRect(cell, drawRect)
                 val pressed = key === pressedKey
                 val circle = "circle" == key.icon
-                val isEnter = "enter" == key.code
-                val isSpace = "space" == key.code
+                val isEnter = key.action == KeyAction.Enter
+                val isSpace = key.action == KeyAction.Space
                 val radius = keyRadiusPx
                 val bgColor = if (circle || isEnter) {
                     if (pressed) colorAccentPressed else colorAccent
@@ -443,8 +443,8 @@ class KeyboardView : View {
                 val cy = drawRect.centerY()
                 var label = key.label
                 if (isSpace) label = languageLabel
-                if (key.code.startsWith("letter:") && shiftActive) label = label.uppercase(Locale.getDefault())
-                if (qwerty && key.subLabel.isNotEmpty() && key.code.startsWith("letter:")) {
+                if (key.action is KeyAction.Letter && shiftActive) label = label.uppercase(Locale.getDefault())
+                if (qwerty && key.subLabel.isNotEmpty() && key.action is KeyAction.Letter) {
                     subPaint.color = colorSub
                     subPaint.typeface = regularTypeface
                     subPaint.textSize = sp(11f)
@@ -547,14 +547,11 @@ class KeyboardView : View {
                 val popup = keyPopup
                 val rect = pressedRect
                 if (popup != null && rect != null && popupOnKeyPress) {
-                    val code = key.code
-                    val symbolKey = code.startsWith("letter:") || code.startsWith("nine:") ||
-                        code.startsWith("punct:") || code.startsWith("zhuyin:")
-                    if (symbolKey) {
+                    if (printsSymbol(key.action)) {
                         popup.showPreview(overlayRect(popup, rect), displayLabel(key), key.subLabel)
                     }
                 }
-                if ("delete" == key.code) {
+                if (key.action == KeyAction.Delete) {
                     mainHandler.postDelayed(repeatRunnable, longPressDelay.toLong())
                 } else {
                     mainHandler.postDelayed(longPressRunnable, longPressDelay.toLong())
@@ -573,7 +570,7 @@ class KeyboardView : View {
                 val dx = x - downX
                 val dy = y - downY
                 val slop = dp(16f)
-                if ("space" == key.code && spaceSwipeCursor) {
+                if (key.action == KeyAction.Space && spaceSwipeCursor) {
                     if (Math.abs(dx) > slop && Math.abs(dx) > Math.abs(dy)) {
                         swiped = true
                         mainHandler.removeCallbacks(longPressRunnable)
@@ -622,7 +619,7 @@ class KeyboardView : View {
                     val alt = popup.commitAlt()
                     if (alt != null) {
                         listener?.onKey(
-                            KeyboardLayouts.Key(alt, "", "raw:$alt", 1f, false),
+                            KeyboardLayouts.Key(alt, "", KeyAction.Literal(alt), 1f, false),
                             KeyboardLayouts.ACTION_TAP
                         )
                     }
@@ -634,12 +631,12 @@ class KeyboardView : View {
                 InputFeedbacks.haptic(this, false, true)
                 if (wasRepeating) return true
                 if (longPress) return true
-                if (swiped && "space" == key.code) return true
+                if (swiped && key.action == KeyAction.Space) return true
                 if (swiped && swipe != -1) {
                     val sym = SwipeSymbols.symbolFor(key, swipe, symbolSwipe(), composingChinese)
                     if (sym != null) {
                         listener.onKey(
-                            KeyboardLayouts.Key(sym, "", "raw:$sym", 1f, false),
+                            KeyboardLayouts.Key(sym, "", KeyAction.Literal(sym), 1f, false),
                             KeyboardLayouts.ACTION_TAP
                         )
                         return true
@@ -673,18 +670,22 @@ class KeyboardView : View {
     }
 
     private fun displayLabel(key: KeyboardLayouts.Key): String {
-        if ("space" == key.code) return languageLabel
+        if (key.action == KeyAction.Space) return languageLabel
         val label = key.label
-        if (key.code.startsWith("letter:") && shiftActive) return label.uppercase(Locale.getDefault())
+        if (key.action is KeyAction.Letter && shiftActive) return label.uppercase(Locale.getDefault())
         return label
     }
 
     private fun soundEffectFor(key: KeyboardLayouts.Key): InputFeedbacks.SoundEffect {
-        if ("space" == key.code) return InputFeedbacks.SoundEffect.SPACE_BAR
-        if ("delete" == key.code) return InputFeedbacks.SoundEffect.DELETE
-        if ("enter" == key.code) return InputFeedbacks.SoundEffect.RETURN
+        if (key.action == KeyAction.Space) return InputFeedbacks.SoundEffect.SPACE_BAR
+        if (key.action == KeyAction.Delete) return InputFeedbacks.SoundEffect.DELETE
+        if (key.action == KeyAction.Enter) return InputFeedbacks.SoundEffect.RETURN
         return InputFeedbacks.SoundEffect.STANDARD
     }
+
+    private fun printsSymbol(action: KeyAction): Boolean =
+        action is KeyAction.Letter || action is KeyAction.Digit || action is KeyAction.Punctuation ||
+            action is KeyAction.Zhuyin
 
     private fun findRect(key: KeyboardLayouts.Key): RectF? {
         for (r in rows.indices) {
