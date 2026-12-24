@@ -4,6 +4,8 @@
 
 一个**纯 Android 输入法**：中文名「水杉输入法」，英文名 msime-android；Material 3 界面（AndroidX + Material Components）+ 原生 C++17 输入引擎（JNI）。
 
+> **界面规范**：UI 风格尽可能参考 **Gboard** 与 **fcitx5-android**，坚持简洁优雅；键盘、候选条、面板与设置页复用统一组件，不堆砌控件和弹窗。
+>
 > **开源协议**：本项目以 **LGPL-2.1-or-later** 发布（见 `LICENSE`）。
 > 界面与交互壳层参考/改编自 [fcitx5-android](https://github.com/fcitx5-android/fcitx5-android)
 > （LGPL-2.1-or-later，Copyright 2021-2026 Fcitx5 for Android Contributors），
