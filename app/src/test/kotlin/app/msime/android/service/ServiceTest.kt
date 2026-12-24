@@ -9,6 +9,7 @@ import android.text.InputType
 import android.view.KeyEvent
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayouts
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -64,6 +65,17 @@ class ServiceTest {
         keyboard.type("guojia")
         keyboard.press(KeyAction.Space)
         assertEquals(listOf("國家"), keyboard.committed)
+    }
+
+    @Test
+    fun wordsFromTheOldDictionaryFileCanBeTypedAfterTheUpgrade() {
+        val old = File(application.filesDir, "user_dict.tsv").apply { writeText("ni'hao\t你好呀鸭\t3\n") }
+
+        val keyboard = ServiceHarness()
+        keyboard.type("nihao")
+
+        assertTrue(keyboard.engine.candidates().any { it.text == "你好呀鸭" })
+        assertTrue(File(old.path + ".migrated").isFile)
     }
 
     @Test
