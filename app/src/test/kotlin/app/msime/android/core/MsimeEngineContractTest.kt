@@ -15,4 +15,11 @@ class MsimeEngineContractTest {
             .filterNot { bridge.contains(it) }
         assertEquals(emptyList<String>(), missing)
     }
+
+    @Test
+    fun stringsCrossTheBridgeAsUtf16SoSupplementaryCharactersSurvive() {
+        val bridge = File("src/main/cpp/jni_bridge.cpp").readText()
+        val modifiedUtf8 = listOf("GetStringUTFChars", "GetStringUTFRegion", "NewStringUTF").filter { it in bridge }
+        assertEquals(emptyList<String>(), modifiedUtf8)
+    }
 }
