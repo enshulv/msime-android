@@ -23,4 +23,4 @@ add_library(msime_engine STATIC
 )
 
 target_include_directories(msime_engine PUBLIC include)
-target_compile_options(msime_engine PRIVATE -Wall -Wextra -Wpedantic)
+target_compile_options(msime_engine PRIVATE -Wall -Wextra -Wpedantic -Werror)

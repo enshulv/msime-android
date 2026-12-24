@@ -207,7 +207,6 @@ std::vector<Candidate> NineKeyDecoder::decode(const std::string &digits, const D
     std::vector<std::vector<Node>> beam(digits.size() + 1);
     beam[0].push_back(Node{});
     const size_t kBeam = 24;
-    const size_t kSpanBeam = 12;
 
     // Pre-group complete syllables by their code length for quick matching.
     std::vector<std::pair<std::string, std::string>> coded = table_.coded_syllables();

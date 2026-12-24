@@ -495,7 +495,7 @@ std::vector<Candidate> decode_quanpin(const std::string &input, const Dictionary
 
 std::vector<Candidate> decode_readings(const std::vector<std::vector<std::string>> &readings,
                                        const std::string &partial_tail, int units_per_syllable,
-                                       const Dictionary &dict, const Dictionary &english, const UserDictionary &user,
+                                       const Dictionary &dict, const Dictionary &, const UserDictionary &user,
                                        const DecodeOptions &options) {
     std::vector<Candidate> out;
     CandidateSink sink{out, {}};
