@@ -20,7 +20,9 @@ struct UserWord {
 class UserDictionary {
   public:
     bool load(const std::string &path);
-    bool save() const;
+    bool save();
+    bool save_deferred();
+    bool sync();
     void set_path(const std::string &path) { path_ = path; }
 
     // Learn a committed word. `key` may be empty (unknown reading -> stored
@@ -45,8 +47,10 @@ class UserDictionary {
 
   private:
     void rebuild_index();
+    std::string serialized() const;
 
     std::string path_;
+    bool unsynced_ = false;
     std::vector<UserWord> words_;
     std::unordered_map<std::string, std::vector<const UserWord *>> by_key_;
     std::unordered_map<std::string, std::vector<const UserWord *>> by_jp_;

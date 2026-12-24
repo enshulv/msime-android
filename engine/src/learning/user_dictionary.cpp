@@ -4,14 +4,50 @@
 #include "msime/utf8.h"
 
 #include <algorithm>
+#include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <sstream>
 
+#if defined(_WIN32)
+#include <io.h>
+#else
+#include <unistd.h>
+#endif
+
 namespace msime {
+
+namespace {
+
+bool write_file(const std::string &path, const std::string &content, bool durable) {
+    std::FILE *file = std::fopen(path.c_str(), "wb");
+    if (!file) return false;
+    bool written = std::fwrite(content.data(), 1, content.size(), file) == content.size() && std::fflush(file) == 0;
+#if defined(_WIN32)
+    written = written && (!durable || _commit(_fileno(file)) == 0);
+#else
+    written = written && (!durable || fsync(fileno(file)) == 0);
+#endif
+    return std::fclose(file) == 0 && written;
+}
+
+bool replace_file(const std::string &path, const std::string &content, bool durable) {
+    const std::string temporary = path + ".tmp";
+    std::error_code error;
+    if (!write_file(temporary, content, durable)) {
+        std::filesystem::remove(temporary, error);
+        return false;
+    }
+    std::filesystem::rename(temporary, path, error);
+    return !error;
+}
+
+} // namespace
 
 bool UserDictionary::load(const std::string &path) {
     path_ = path;
     words_.clear();
+    unsynced_ = false;
     std::ifstream in(path);
     if (!in) {
         rebuild_index();
@@ -38,14 +74,29 @@ bool UserDictionary::load(const std::string &path) {
     return true;
 }
 
-bool UserDictionary::save() const {
-    if (path_.empty()) return false;
-    std::ofstream out(path_, std::ios::trunc);
-    if (!out) return false;
+bool UserDictionary::save() {
+    unsynced_ = true;
+    return sync();
+}
+
+bool UserDictionary::save_deferred() {
+    unsynced_ = true;
+    return !path_.empty() && replace_file(path_, serialized(), false);
+}
+
+bool UserDictionary::sync() {
+    if (!unsynced_) return true;
+    if (path_.empty() || !replace_file(path_, serialized(), true)) return false;
+    unsynced_ = false;
+    return true;
+}
+
+std::string UserDictionary::serialized() const {
+    std::ostringstream out;
     for (const auto &word : words_) {
         out << word.key << '\t' << word.value << '\t' << word.weight << '\n';
     }
-    return out.good();
+    return out.str();
 }
 
 void UserDictionary::rebuild_index() {

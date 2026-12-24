@@ -335,7 +335,7 @@ void Session::set_context(const std::string &text_before_cursor) {
 }
 
 void Session::save_user_dictionary() {
-    if (impl_->resources.user) impl_->resources.user->save();
+    if (impl_->resources.user) impl_->resources.user->sync();
 }
 
 bool Session::remove_user_word(const std::string &text) {

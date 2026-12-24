@@ -33,7 +33,7 @@ bool is_builtin_source(const std::string &source) {
 void record_selection(UserDictionary &user, const Candidate &candidate, const std::string &raw) {
     if (!listed(std::begin(kLearnable), std::end(kLearnable), candidate.source)) return;
     user.add(key_of(candidate, raw), candidate.text, 1);
-    user.save();
+    user.save_deferred();
 }
 
 bool pin_listed(UserDictionary &user, const std::vector<Candidate> &candidates, const std::string &text,
