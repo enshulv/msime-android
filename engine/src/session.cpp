@@ -305,8 +305,8 @@ std::string Session::punctuation(char ascii) {
     return base;
 }
 
-std::string Session::process_ascii_symbol(char ch) {
-    return punctuation(ch);
+void Session::reset_punctuation() {
+    impl_->punctuation.reset();
 }
 
 std::string Session::closing_pair_for(char ch) {

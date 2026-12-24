@@ -283,7 +283,7 @@ const char *msime_closing_pair(MsimeSession *session, char ch) {
 }
 
 void msime_reset_punctuation(MsimeSession *session) {
-    if (session) session->session.clear_composition();
+    if (session) session->session.reset_punctuation();
 }
 
 void msime_save_user_dictionary(MsimeSession *session) {

@@ -56,7 +56,7 @@ class Session {
     bool delete_candidate(const std::string &text);
 
     std::string punctuation(char ascii);
-    std::string process_ascii_symbol(char ch);
+    void reset_punctuation();
     std::string closing_pair_for(char ch);
 
     void toggle_language();
