@@ -4,14 +4,18 @@
  */
 package app.msime.android.ime
 
+import android.view.inputmethod.EditorInfo
+
 class PrivacyGate {
     var sensitive = false
         private set
 
-    @Suppress("UNUSED_PARAMETER")
     fun onEditor(inputType: Int, imeOptions: Int) {
-        sensitive = false
+        sensitive = EditorTraits.isPassword(inputType) ||
+            imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0
     }
+
+    fun allowsLearning(enabled: Boolean): Boolean = enabled && !sensitive
 
     fun onEditorFinished() {
         sensitive = false

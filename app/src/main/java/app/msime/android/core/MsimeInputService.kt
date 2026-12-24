@@ -302,7 +302,7 @@ class MsimeInputService :
     }
 
     private fun applyLearning() {
-        val allowed = settings.getBool("opt_learning", true) && !privacy.sensitive
+        val allowed = privacy.allowsLearning(settings.getBool("opt_learning", true))
         engine?.setOption(MsimeEngine.OPT_LEARNING, allowed)
     }
 
@@ -848,20 +848,22 @@ class MsimeInputService :
     private fun showCandidateMenu(text: String, rawX: Float, rawY: Float) {
         val popup = keyPopup ?: return
         val items = ArrayList<KeyPopup.MenuItem>()
-        items.add(
-            KeyPopup.MenuItem("置顶该候选") {
-                val pinned = liveEngine.pinCandidate(text)
-                toast(if (pinned) "已置顶：$text" else "当前候选无法置顶")
-                updateView()
-            }
-        )
-        items.add(
-            KeyPopup.MenuItem("从用户词库删除") {
-                val removed = liveEngine.deleteCandidate(text)
-                toast(if (removed) "已删除：$text" else "仅能删除用户词库中的词")
-                updateView()
-            }
-        )
+        if (!privacy.sensitive) {
+            items.add(
+                KeyPopup.MenuItem("置顶该候选") {
+                    val pinned = liveEngine.pinCandidate(text)
+                    toast(if (pinned) "已置顶：$text" else "当前候选无法置顶")
+                    updateView()
+                }
+            )
+            items.add(
+                KeyPopup.MenuItem("从用户词库删除") {
+                    val removed = liveEngine.deleteCandidate(text)
+                    toast(if (removed) "已删除：$text" else "仅能删除用户词库中的词")
+                    updateView()
+                }
+            )
+        }
         items.add(
             KeyPopup.MenuItem("复制") {
                 copyToClipboard("candidate", text)
