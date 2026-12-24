@@ -18,6 +18,7 @@ struct ShuangpinProfile {
     std::unordered_map<std::string, std::string> finals;
     // complete zero-initial syllable -> two-key code (e.g. "a" -> "aa")
     std::unordered_map<std::string, std::string> zero_initials;
+    std::string former_ve_key = {};
 };
 
 const ShuangpinProfile &shuangpin_profile(ShuangpinScheme scheme);

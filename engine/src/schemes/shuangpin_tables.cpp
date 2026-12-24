@@ -100,7 +100,7 @@ const ShuangpinProfile &shuangpin_profile(ShuangpinScheme scheme) {
         {{"iu", "q"},  {"ua", "w"},  {"e", "e"},   {"ie", "r"},  {"uan", "t"},  {"ang", "y"},  {"u", "u"},
          {"i", "i"},   {"o", "o"},   {"uo", "o"},  {"iao", "p"}, {"a", "a"},    {"ou", "s"},   {"ao", "d"},
          {"eng", "f"}, {"uai", "g"}, {"ing", "g"}, {"ong", "h"}, {"iong", "h"}, {"an", "j"},   {"en", "k"},
-         {"ia", "k"},  {"ai", "l"},  {"ue", "l"},  {"ve", "l"},  {"un", "z"},   {"iang", "x"}, {"uang", "x"},
+         {"ia", "k"},  {"ai", "l"},  {"ue", "l"},  {"ve", "b"},  {"un", "z"},   {"iang", "x"}, {"uang", "x"},
          {"in", "c"},  {"v", "v"},   {"ui", "v"},  {"ian", "n"}, {"ei", "m"}},
         {{"a", "aa"},
          {"ai", "ai"},
@@ -139,6 +139,8 @@ const ShuangpinProfile &shuangpin_profile(ShuangpinScheme scheme) {
         ShuangpinProfile p = microsoft;
         p.name = "sogou";
         p.display_name = "搜狗双拼";
+        p.finals["ve"] = "t";
+        p.former_ve_key = "v";
         return p;
     }();
     static const ShuangpinProfile ziguang{
@@ -295,6 +297,9 @@ std::vector<std::string> shuangpin_decode_pair(const ShuangpinProfile &profile, 
         }
     }
     if (result.empty() && !fallback.empty()) result.push_back(fallback);
+    if (result.empty() && (initial == "l" || initial == "n") && pair.substr(1, 1) == profile.former_ve_key) {
+        result.push_back(initial + "ve");
+    }
     std::sort(result.begin(), result.end());
     result.erase(std::unique(result.begin(), result.end()), result.end());
     return result;
