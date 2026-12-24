@@ -287,7 +287,9 @@ class MsimeInputService :
         privacy.onEditor(inputType, attribute?.imeOptions ?: 0)
         applyLearning()
         smartPunctuation.disarm()
-        languages.enter(EditorTraits.isPassword(inputType), restarting)
+        val password = EditorTraits.isPassword(inputType)
+        languages.enter(password, restarting)
+        if (password) engine?.clear()
         applyMode()
         updateView()
     }
@@ -462,7 +464,9 @@ class MsimeInputService :
         val keyboard = keyboardView ?: return
         val info = currentInputEditorInfo
         keyboard.setEnterIcon(info?.let { EditorTraits.enterIcon(it.inputType, it.imeOptions) } ?: "enter")
-        if (keyboardType == SettingsStore.KEYBOARD_26) {
+        if (languages.direct) {
+            keyboard.setLayout(KeyboardView.LAYOUT_QWERTY)
+        } else if (keyboardType == SettingsStore.KEYBOARD_26) {
             if (settings.chineseScheme() == SettingsStore.SCHEME_ZHUYIN) {
                 keyboard.setLayout(KeyboardView.LAYOUT_ZHUYIN)
             } else {
@@ -493,8 +497,12 @@ class MsimeInputService :
                     keyboardView!!.setShiftActive(false)
                 }
             }
-            liveEngine.inputLetter(ch)
-            updateView()
+            if (languages.direct) {
+                commitText(ch.toString())
+            } else {
+                liveEngine.inputLetter(ch)
+                updateView()
+            }
             return
         }
         if (code.startsWith("nine:")) {
@@ -629,6 +637,10 @@ class MsimeInputService :
     }
 
     private fun handlePunctuation(ascii: Char) {
+        if (languages.direct) {
+            commitText(ascii.toString())
+            return
+        }
         val ic = currentInputConnection ?: return
         smartPunctuation.disarm()
         val prefix = composer.drain()
@@ -697,7 +709,7 @@ class MsimeInputService :
             }
             return
         }
-        commitText(liveEngine.space())
+        commitText(if (languages.direct) " " else liveEngine.space())
     }
 
     private fun handleDelete(action: Int) {
@@ -748,6 +760,7 @@ class MsimeInputService :
         smartPunctuation.disarm()
         liveEngine.clear()
         liveEngine.setMode(languages.toggle())
+        applyKeyboardLayout()
         updateView()
         toast(if (inputMode == MsimeEngine.MODE_CHINESE) "中文输入" else "英文输入")
     }

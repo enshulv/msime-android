@@ -11,24 +11,29 @@ class LanguageState(private val settings: SettingsStore) {
     var mode = MsimeEngine.MODE_CHINESE
         private set
     private var password = false
+    private var chosenHere: Int? = null
 
     val direct: Boolean
-        get() = false
+        get() = password && mode == MsimeEngine.MODE_ENGLISH
 
-    @Suppress("UNUSED_PARAMETER")
     fun enter(password: Boolean, restarting: Boolean) {
+        if (!(restarting && password && this.password)) chosenHere = null
         this.password = password
         refresh()
     }
 
     fun refresh(): Int {
-        mode = if (password) MsimeEngine.MODE_ENGLISH else saved()
+        mode = if (password) chosenHere ?: MsimeEngine.MODE_ENGLISH else saved()
         return mode
     }
 
     fun toggle(): Int {
         mode = if (mode == MsimeEngine.MODE_CHINESE) MsimeEngine.MODE_ENGLISH else MsimeEngine.MODE_CHINESE
-        settings.setBool(SettingsStore.K_ENGLISH_MODE, mode == MsimeEngine.MODE_ENGLISH)
+        if (password) {
+            chosenHere = mode
+        } else {
+            settings.setBool(SettingsStore.K_ENGLISH_MODE, mode == MsimeEngine.MODE_ENGLISH)
+        }
         return mode
     }
 
