@@ -235,14 +235,14 @@
 | `android.space_swipe_cursor` | 布尔 | 开 | | 组字时左右翻页，空闲时移动光标 |
 | `android.keep_uppercase` | 布尔 | 关 | | 开时 Shift 切到大写后保持 |
 | `android.long_press_delay` | 整数（毫秒） | 300 | 100–700 | 设置页给 150、250、300、450、600 |
-| `android.popup_on_key_press` | 布尔 | 开 | | 按键气泡 |
+| `android.popup_on_key_press` | 布尔 | 开 | | 按键气泡；密码框里同样跟随这个开关 |
 | `android.haptic_mode` | 枚举（存整数 0–2） | `follow_system` | `follow_system`、`enabled`、`disabled` | 按键震动 |
 | `android.sound_mode` | 枚举（存整数 0–2） | `follow_system` | 同上 | 按键音效 |
 | `android.sound_volume` | 整数（百分比） | 0 | 0–100 | 0 用系统默认音量；不进设置页 |
 | `android.vibrate_ms`、`android.vibrate_long_ms` | 整数（毫秒） | 0 | 0–100 | 短按、长按震动时长；0 用系统触感反馈；不进设置页 |
 | `android.vibrate_amplitude` | 整数 | 0 | 0–255 | 0 用系统默认强度；时长为 0 时不起作用；不进设置页 |
-| `utility.clipboard_history` | 布尔 | 安卓开，Windows 关 | | 关时不记录剪贴板历史 |
-| `android.clipboard_limit` | 整数（条） | 50 | 50、100、200、500、1000 | 剪贴板历史容量 |
+| `utility.clipboard_history` | 布尔 | 安卓开，Windows 关 | | 关时不记录剪贴板历史。从开切到关时清空全部历史，含置顶；历史不为空时先弹确认并写明条数，取消则保持开。本来就关着的用户，已有历史不动 |
+| `android.clipboard_limit` | 整数（条） | 50 | 50、100、200、500、1000 | 剪贴板历史容量；置顶条目占满容量时，新内容不记 |
 
 `vibrate`、`sound` 两个旧布尔键在代码里只有声明，没有读取它们的地方。
 

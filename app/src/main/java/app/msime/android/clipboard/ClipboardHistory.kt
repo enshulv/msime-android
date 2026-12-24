@@ -23,12 +23,14 @@ class ClipboardHistory(context: Context) {
     private val entries = ArrayList<Entry>()
     private var limit = DEFAULT_LIMIT
     private var lastTimestamp = 0L
+    private var stored: String? = null
 
     init {
         load()
     }
 
     fun setLimit(limit: Int) {
+        refresh()
         this.limit = if (limit > 0) limit else DEFAULT_LIMIT
         trim()
         save()
@@ -40,6 +42,7 @@ class ClipboardHistory(context: Context) {
         entries.clear()
         lastTimestamp = 0L
         val raw = prefs.getString(KEY, "")
+        stored = raw
         if (raw.isNullOrEmpty()) return
         for (line in raw.split('\n')) {
             if (line.isEmpty()) continue
@@ -80,7 +83,13 @@ class ClipboardHistory(context: Context) {
             val payload = (if (entry.pinned) "P\t" else "T\t") + entry.timestampMs + "\t" + entry.text
             sb.append(Base64.encodeToString(payload.toByteArray(Charsets.UTF_8), Base64.NO_WRAP))
         }
-        prefs.edit().putString(KEY, sb.toString()).apply()
+        val raw = sb.toString()
+        stored = raw
+        prefs.edit().putString(KEY, raw).apply()
+    }
+
+    private fun refresh() {
+        if (prefs.getString(KEY, "") != stored) load()
     }
 
     private fun sort() {
@@ -104,6 +113,7 @@ class ClipboardHistory(context: Context) {
     fun add(text: String?): Boolean {
         val normalized = normalizeText(text)
         if (!isValid(normalized)) return false
+        refresh()
         val timestamp = maxOf(System.currentTimeMillis(), lastTimestamp + 1)
         lastTimestamp = timestamp
         val existing = entries.indexOfFirst { it.text == normalized }
@@ -120,11 +130,18 @@ class ClipboardHistory(context: Context) {
         return true
     }
 
-    fun entries(): List<String> = entries.mapTo(ArrayList(entries.size)) { it.text }
+    fun entries(): List<String> {
+        refresh()
+        return entries.mapTo(ArrayList(entries.size)) { it.text }
+    }
 
-    fun entryList(): List<Entry> = ArrayList(entries)
+    fun entryList(): List<Entry> {
+        refresh()
+        return ArrayList(entries)
+    }
 
     fun remove(text: String): Boolean {
+        refresh()
         val index = entries.indexOfFirst { it.text == text }
         if (index < 0) return false
         entries.removeAt(index)
@@ -133,6 +150,7 @@ class ClipboardHistory(context: Context) {
     }
 
     fun setPinned(text: String, pinned: Boolean): Boolean {
+        refresh()
         val entry = entries.firstOrNull { it.text == text } ?: return false
         if (entry.pinned != pinned) {
             entry.pinned = pinned
@@ -142,7 +160,10 @@ class ClipboardHistory(context: Context) {
         return true
     }
 
-    fun isPinned(text: String): Boolean = entries.firstOrNull { it.text == text }?.pinned ?: false
+    fun isPinned(text: String): Boolean {
+        refresh()
+        return entries.firstOrNull { it.text == text }?.pinned ?: false
+    }
 
     fun clear() {
         entries.clear()

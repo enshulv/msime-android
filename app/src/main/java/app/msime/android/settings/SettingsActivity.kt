@@ -12,12 +12,14 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.CompoundButton
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import app.msime.android.R
 import app.msime.android.dictionary.DictionaryActivity
+import app.msime.android.home.ClipboardSwitch
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 import com.google.android.material.appbar.MaterialToolbar
@@ -375,11 +377,14 @@ class SettingsActivity : AppCompatActivity() {
         content.addView(Ui.sectionHeader(this, "剪贴板"))
         val clipCard = Ui.card(this)
         val clipInner = clipCard.getChildAt(0) as LinearLayout
-        clipInner.addView(
-            Ui.switchRow(this, "记录剪贴板历史", null, settings.clipboardEnabled()) { checked ->
-                settings.setBool(SettingsStore.K_CLIPBOARD_ENABLED, checked)
-            }
-        )
+        val clipSwitch = ClipboardSwitch(this)
+        lateinit var recording: CompoundButton
+        val recordingRow = Ui.switchRow(this, "记录剪贴板历史", null, settings.clipboardEnabled()) { checked ->
+            val lost = if (checked) 0 else clipSwitch.entriesLostByDisabling()
+            if (lost == 0) clipSwitch.set(checked) else confirmClearing(lost, clipSwitch, recording)
+        }
+        recording = switchIn(recordingRow)!!
+        clipInner.addView(recordingRow)
         val clipLabels = arrayOf("50 条", "100 条", "200 条", "500 条", "1000 条")
         val clipValues = SettingsStore.CLIPBOARD_LIMITS
         lateinit var clipValue: TextView
@@ -458,6 +463,22 @@ class SettingsActivity : AppCompatActivity() {
         }
         aboutInner.addView(licenseButton)
         content.addView(aboutCard)
+    }
+
+    private fun confirmClearing(count: Int, clipSwitch: ClipboardSwitch, recording: CompoundButton) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("关闭剪贴板记录")
+            .setMessage("将清空已记录的 $count 条剪贴板历史，含置顶的内容。")
+            .setPositiveButton("清空并关闭") { _, _ -> clipSwitch.set(false) }
+            .setNegativeButton("取消") { dialog, _ -> dialog.cancel() }
+            .setOnCancelListener { recording.isChecked = true }
+            .show()
+    }
+
+    private fun switchIn(view: View): CompoundButton? {
+        if (view is CompoundButton) return view
+        if (view !is ViewGroup) return null
+        return (0 until view.childCount).firstNotNullOfOrNull { switchIn(view.getChildAt(it)) }
     }
 
     private fun pick(title: String, items: Array<String>, current: Int, onPick: (Int) -> Unit) {
