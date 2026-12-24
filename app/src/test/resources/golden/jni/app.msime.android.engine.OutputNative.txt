@@ -1,0 +1,4 @@
+nativeConvertText (JLjava/lang/String;)Ljava/lang/String; static=true
+nativeLoadConverter (Ljava/lang/String;)J static=true
+nativeSetRegion (JLjava/lang/String;)V static=true
+nativeUseConverter (JJ)V static=true

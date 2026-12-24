@@ -1,6 +1,7 @@
 #pragma once
 
 #include "msime/capi.h"
+#include "msime/capi/output.h"
 
 #include <cstdio>
 #include <filesystem>
@@ -58,6 +59,7 @@ struct Fixture {
         CHECK(msime_init(s, pinyin_dict.c_str(), english_dict.c_str(), user_data.c_str()) == 1);
         msime_set_scheme(s, 0);
         msime_set_option(s, 11, 1);
+        msime_use_converter(s, msime_load_converter((dict_dir + "/../opencc").c_str()));
     }
 
     ~Fixture() {

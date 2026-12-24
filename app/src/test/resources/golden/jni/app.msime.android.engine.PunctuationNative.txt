@@ -1,0 +1,5 @@
+nativeForgetPunctuationPairs (J)V static=true
+nativePunctuationInterrupt (J)V static=true
+nativePunctuationPress (JCLjava/lang/String;Ljava/lang/String;ZJ)[Ljava/lang/String; static=true
+nativePunctuationSpace (JLjava/lang/String;ZJ)[Ljava/lang/String; static=true
+nativeResetPunctuation (J)V static=true

@@ -6,6 +6,7 @@
 #include "modes/mode.h"
 #include "msime/output.h"
 #include "msime/providers/date_time.h"
+#include "msime/punctuation.h"
 #include "pipeline/local_candidates.h"
 
 #include <optional>
@@ -39,11 +40,6 @@ struct Session::Impl {
         shown = local.candidates;
         if (composition.empty()) return;
         externals.insert_into(shown, composition.version(), static_cast<int>(composition.raw().size()));
-        if (!options.traditional || options.mode != InputMode::Chinese) return;
-        for (auto &candidate : shown) {
-            if (local.taken_by_mode && learning::is_builtin_source(candidate.source)) continue;
-            candidate.text = to_traditional(candidate.text);
-        }
     }
 
     void find_local() {
@@ -115,6 +111,8 @@ void Session::set_options(const SessionOptions &options) {
     const OptionEffect effect = effect_of_change(impl_->options, options);
     if (effect == OptionEffect::Clear) clear_composition();
     if (impl_->options.grid != options.grid) impl_->reset_grid_caches();
+    if (impl_->options.mode != options.mode || impl_->options.scheme != options.scheme)
+        state<PunctuationPolicy>().forget_records();
     impl_->options = options;
     if (effect == OptionEffect::Requery) refresh();
 }
@@ -129,6 +127,7 @@ bool Session::set_option(std::string_view key, int value) {
 }
 
 void Session::set_scheme(InputScheme scheme) {
+    if (impl_->options.scheme != scheme) state<PunctuationPolicy>().forget_records();
     impl_->options.scheme = scheme;
     clear_composition();
 }
@@ -178,15 +177,17 @@ KeyResult Session::input_digit(char digit) {
 
 KeyResult Session::press(char key, KeyAction action) {
     if (action == KeyAction::Reject) return {};
+    state<PunctuationPolicy>().interrupt();
     std::string committed;
     if (arrangement::restarts(action, impl_->shown)) committed = commit_first();
     impl_->composition.append(key);
     requery();
     if (action == KeyAction::AcceptAndCommit) committed = commit_first();
     if (action == KeyAction::AcceptAndCommitIfSole) {
-        committed = arrangement::sole_code_word(impl_->shown, impl_->composition.raw());
-        if (!committed.empty()) clear_composition();
-        impl_->context.append(committed);
+        const std::string word = arrangement::sole_code_word(impl_->shown, impl_->composition.raw());
+        committed = state<ShownText>().of_word(impl_->shown, impl_->options, word);
+        if (!word.empty()) clear_composition();
+        impl_->context.append(word);
     }
     return {true, committed};
 }
@@ -204,6 +205,8 @@ void Session::set_raw(const std::string &raw) {
 }
 
 bool Session::backspace() {
+    state<PunctuationPolicy>().interrupt();
+    state<PunctuationPolicy>().forget_pairs();
     if (!impl_->composition.remove_last()) return false;
     requery();
     return true;
@@ -213,12 +216,6 @@ void Session::clear_composition() {
     impl_->composition.clear();
     impl_->local = {};
     impl_->shown.clear();
-}
-
-std::string Session::take_raw() {
-    std::string text = impl_->composition.literal();
-    clear_composition();
-    return text;
 }
 
 void Session::refresh() {
@@ -237,6 +234,8 @@ std::string Session::select(size_t index) {
     Impl &state = *impl_;
     if (index >= state.shown.size()) return {};
     const Candidate candidate = state.shown[index];
+    const std::string displayed = this->state<ShownText>().of(candidate, state.options);
+    this->state<PunctuationPolicy>().interrupt();
     const int length = static_cast<int>(state.composition.raw().size());
 
     if (state.options.learning_enabled && state.user) {
@@ -252,11 +251,11 @@ std::string Session::select(size_t index) {
         requery();
     }
     state.context.append(candidate.text);
-    return candidate.text;
+    return displayed;
 }
 
 std::string Session::commit_raw() {
-    std::string text = impl_->composition.literal();
+    std::string text = state<ShownText>().keyed(impl_->composition.literal(), impl_->options);
     impl_->composition.clear();
     impl_->forget_candidates();
     return text;
@@ -268,7 +267,7 @@ std::string Session::space() {
     auto action = impl_->modes.space(options, composition, impl_->shown);
     if (!action) action = impl_->schemes.of(options.scheme).space(composition, impl_->shown);
     switch (*action) {
-    case SpaceAction::Idle: return options.full_width ? "　" : " ";
+    case SpaceAction::Idle: return state<ShownText>().keyed(" ", options);
     case SpaceAction::SelectFirst: return select(0);
     case SpaceAction::CommitRaw: return commit_raw();
     case SpaceAction::Append:
@@ -277,23 +276,6 @@ std::string Session::space() {
         break;
     }
     return {};
-}
-
-void Session::toggle_language() {
-    impl_->options.mode = impl_->options.mode == InputMode::Chinese ? InputMode::English : InputMode::Chinese;
-    clear_composition();
-}
-
-void Session::toggle_chinese_punctuation() {
-    impl_->options.chinese_punctuation = !impl_->options.chinese_punctuation;
-}
-
-void Session::toggle_full_width() {
-    impl_->options.full_width = !impl_->options.full_width;
-}
-
-void Session::toggle_traditional() {
-    impl_->options.traditional = !impl_->options.traditional;
 }
 
 void Session::set_context(const std::string &text_before_cursor) {

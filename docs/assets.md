@@ -24,6 +24,16 @@
 | `assets/helpcode/shouyouplus.txt` | app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权 | unknown |
 | `assets/helpcode/xiaohe.txt` | app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权 | unknown |
 | `assets/helpcode/ziranma.txt` | app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权 | unknown |
+| `assets/opencc/CJK_Compatibility_Ideographs.txt` | https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c937471844d8 的 data/dictionary/CJK_Compatibility_Ideographs.txt，原样收录 | Apache-2.0 |
+| `assets/opencc/HKVariants.txt` | https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c937471844d8 的 data/dictionary/HKVariants.txt，原样收录 | Apache-2.0 |
+| `assets/opencc/HKVariantsPhrases.txt` | https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c937471844d8 的 data/dictionary/HKVariantsPhrases.txt，原样收录 | Apache-2.0 |
+| `assets/opencc/LICENSE` | https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c937471844d8 的 LICENSE，原样收录 | Apache-2.0 |
+| `assets/opencc/STCharacters.txt` | https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c937471844d8 的 data/dictionary/STCharacters.txt，原样收录 | Apache-2.0 |
+| `assets/opencc/STPhrases.txt` | https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c937471844d8 的 data/dictionary/STPhrases.txt，原样收录 | Apache-2.0 |
+| `assets/opencc/STPhrases_GeneratedFromRegionalPhrases.txt` | tools/gen_opencc_tables.py 用 OpenCC 025f371dc76b598d77384fbdab90c937471844d8 的 HKPhrases.txt、TWPhrases.txt、TSPhrases.txt、TSCharacters.txt 生成 | Apache-2.0 |
+| `assets/opencc/TSCharacters.txt` | https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c937471844d8 的 data/dictionary/TSCharacters.txt，原样收录 | Apache-2.0 |
+| `assets/opencc/TWVariants.txt` | https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c937471844d8 的 data/dictionary/TWVariants.txt，原样收录 | Apache-2.0 |
+| `assets/opencc/TWVariantsPhrases.txt` | https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c937471844d8 的 data/dictionary/TWVariantsPhrases.txt，原样收录 | Apache-2.0 |
 | `res/font/noto_sans_sc_medium.ttf` | NOTICE.md 与 tools/subset_font.py：Google Fonts 的 Noto Sans SC 子集 | OFL-1.1 |
 | `res/font/noto_sans_sc_regular.ttf` | NOTICE.md 与 tools/subset_font.py：Google Fonts 的 Noto Sans SC 子集 | OFL-1.1 |
 
@@ -37,7 +47,7 @@
 |---|---|
 | 词库与表情、颜文字、符号表 | `python3 tools/build_dict.py <MSIME-Windows/MetasequoiaImeDict/out> app/src/main/assets/dict`，步骤见根目录 `README.md`〈构建〉 |
 | 字体子集 | `pip install fonttools` 后 `python3 tools/subset_font.py` |
-| 繁简对照表（编进引擎，不是随包文件） | `python3 tools/gen_trad_table.py` |
+| `assets/opencc/` 的简繁词表与许可证 | `python3 tools/gen_opencc_tables.py`：按脚本里固定的提交号下载，逐个核对 SHA256 |
 | 辅助码表 | 仓内没有生成脚本 |
 
 ## 改资源

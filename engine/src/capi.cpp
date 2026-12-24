@@ -1,6 +1,7 @@
 #include "msime/capi.h"
 
 #include "capi/handle.h"
+#include "msime/output.h"
 #include "msime/resources/local_tables.h"
 
 #include <string>
@@ -193,7 +194,9 @@ const char *msime_candidate_text(MsimeSession *session, int index) {
     if (!session) return "";
     const auto &list = session->session.candidates();
     if (index < 0 || index >= static_cast<int>(list.size())) return "";
-    return list[index].text.c_str();
+    Session &owner = session->session;
+    session->buffer = owner.state<ShownText>().of(list[index], owner.options());
+    return session->buffer.c_str();
 }
 
 const char *msime_candidate_annotation(MsimeSession *session, int index) {

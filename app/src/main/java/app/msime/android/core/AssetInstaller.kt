@@ -12,6 +12,8 @@ object AssetInstaller {
         return dir
     }
 
+    fun conversionDir(context: Context): File = File(context.filesDir, "opencc")
+
     fun userDictFile(context: Context): File = File(context.filesDir, "user_dict.tsv")
 
     fun userDataDir(context: Context): File = File(context.filesDir, "userdata")
@@ -35,6 +37,11 @@ object AssetInstaller {
                 for (name in helpcodes) {
                     copyAsset(context, "helpcode/$name", File(helpcodeDir, name))
                 }
+            }
+            val conversion = conversionDir(context)
+            if (!conversion.exists()) conversion.mkdirs()
+            for (name in context.assets.list("opencc").orEmpty()) {
+                copyAsset(context, "opencc/$name", File(conversion, name))
             }
             writeText(marker, version)
         } catch (ignored: Exception) {

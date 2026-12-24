@@ -23,6 +23,7 @@ CI 只在 `main`、`develop` 的推送和 PR 上触发。PR 上另取基线版�
 |---|---|---|
 | 生成文件 | `contracts/settings/` 改了却没重新生成 | `tools/check.py` |
 | 设置契约 | 缺默认值、越界默认值、机密项没标记、与 Windows 默认值不同却没写理由 | `tools/check.py` |
+| 设置键名 | `app/src/main` 的 Kotlin 里手写契约的存储键名或 `opt_` 开头的字面量 | `tools/check.py` |
 | 已发布的设置 | 相对基线，存储键不见了，或类型、`stored_as`、默认值、枚举已有取值变了。新的一项写 `migrated_from` 并带迁移测试时放行 | `tools/check.py --base <基线>` |
 | 代码位置 | 代码文件不在 `contracts/boundaries.toml` 登记的根目录里；`package` 与目录不一致 | `tools/check.py` |
 | 构建依赖 | Gradle 模块、插件、仓库、依赖、下载地址没登记在 `contracts/dependencies.toml`，或在固定的块之外声明 | `tools/check.py` |
@@ -57,7 +58,7 @@ CI 只在 `main`、`develop` 的推送和 PR 上触发。PR 上另取基线版�
 - 联网与写编辑框按名字查，经反射拼出类名、或经第三方库间接调用时看不见。
 - 构建脚本和 CMake 里可以写任意代码，闸门只核对声明和源码根；在里面关掉 lint、去掉 `-Werror`、改坏 `tests/run_tests.sh` 也看不见。
 - 测试的内容有改动、断言数没减少就算带了测试，断言本身是否有用要人看。
-- 手写在 Kotlin 里的设置键名和默认值不受「已发布的设置」检查，只有改了金样时要在 PR 正文写原因。
+- `app/src/main` 的 Kotlin 里写出契约的存储键名或 `opt_` 开头的字面量会被拦下；手写的默认值、拼接出来的键名看不见，契约之外的键（状态与统计数据）不受「已发布的设置」检查。
 - `fix` 提交把类型写成别的，就不会要求它证明测试咬得住。
 - 同一个 PR 同时删掉 CI 里的基线检查步骤并改坏 PR 版本的检查时，只有代码负责人审查能挡。
 

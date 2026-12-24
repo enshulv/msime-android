@@ -1,6 +1,7 @@
 #include "capi/handle.h"
 #include "learning/selection.h"
 #include "msime/learning/user_data.h"
+#include "msime/output.h"
 
 using namespace msime;
 
@@ -9,7 +10,8 @@ extern "C" {
 int msime_delete_candidate(MsimeSession *session, const char *text) {
     if (!session || !text) return 0;
     Session &owner = session->session;
-    if (!learning::may_delete(owner.candidates(), text) || !learning::remove_word(session->data->words(), text))
+    const std::string stored = owner.state<ShownText>().stored(owner.candidates(), owner.options(), text);
+    if (!learning::may_delete(owner.candidates(), stored) || !learning::remove_word(session->data->words(), stored))
         return 0;
     owner.requery();
     return 1;
@@ -18,7 +20,8 @@ int msime_delete_candidate(MsimeSession *session, const char *text) {
 int msime_pin_candidate(MsimeSession *session, const char *text) {
     if (!session || !text) return 0;
     Session &owner = session->session;
-    if (!*text || !learning::pin_listed(session->data->words(), owner.candidates(), text, owner.raw())) return 0;
+    const std::string stored = owner.state<ShownText>().stored(owner.candidates(), owner.options(), text);
+    if (!*text || !learning::pin_listed(session->data->words(), owner.candidates(), stored, owner.raw())) return 0;
     owner.requery();
     return 1;
 }

@@ -1,0 +1,21 @@
+[[setting]]
+key = "input.chinese_ascii_spacing"
+storage = "input.chinese_ascii_spacing"
+type = "bool"
+effect = "none"
+default = false
+scope = "engine"
+secret = false
+title = "中英文间自动加空格"
+member = "chinese_ascii_spacing"
+
+[[setting]]
+key = "input.chinese_ascii_spacing_within_word"
+storage = "input.chinese_ascii_spacing_within_word"
+type = "bool"
+effect = "none"
+default = false
+scope = "engine"
+secret = false
+title = "词条内部也加空格"
+member = "chinese_ascii_spacing_within_word"

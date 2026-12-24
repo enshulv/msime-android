@@ -1,4 +1,5 @@
 #include "msime/capi.h"
+#include "msime/capi/output.h"
 #include "msime/resources/grid.h"
 #include "msime/schemes/shuangpin.h"
 
@@ -34,6 +35,7 @@ class Replay {
             std::fprintf(stderr, "cannot load %s\n", pinyin.c_str());
             std::exit(2);
         }
+        msime_use_converter(session_, msime_load_converter((dict_dir_ + "/../opencc").c_str()));
     }
 
     ~Replay() { msime_destroy(session_); }

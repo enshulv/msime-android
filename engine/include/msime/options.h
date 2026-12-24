@@ -23,6 +23,10 @@ constexpr KeyGrid key_grid_from(int stored) {
     return static_cast<KeyGrid>(stored >= 0 && stored < 3 ? stored : 0);
 }
 
+constexpr PunctuationLock punctuation_lock_from(int stored) {
+    return static_cast<PunctuationLock>(stored >= 0 && stored < 3 ? stored : 0);
+}
+
 constexpr ShuangpinScheme shuangpin_scheme_from(int stored) {
     return static_cast<ShuangpinScheme>(stored >= 0 && stored < 9 ? stored : 0);
 }
@@ -50,8 +54,18 @@ struct SessionOptions {
     bool mixed_emoji = true;
     bool mixed_kaomoji = true;
     bool traditional = false;
+    bool chinese_ascii_spacing = false;
+    bool chinese_ascii_spacing_within_word = false;
+    bool enumeration_comma_backslash = true;
+    bool enumeration_comma_slash = true;
     bool paired_punctuation = true;
+    PunctuationLock punctuation_lock = static_cast<PunctuationLock>(0);
     ShuangpinScheme shuangpin = static_cast<ShuangpinScheme>(0);
+    bool smart_punctuation = true;
+    bool smart_punctuation_direct_digit = false;
+    bool smart_punctuation_direct_letter = false;
+    bool smart_punctuation_repeat_to_chinese = false;
+    bool smart_punctuation_space_convert = true;
     bool wubi_code_hint = false;
     bool wubi_fifth_code_top_commit = true;
     bool wubi_four_code_auto_commit = true;

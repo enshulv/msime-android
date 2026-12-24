@@ -109,6 +109,66 @@ source = "app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明�
 license = "unknown"
 
 [[asset]]
+path = "app/src/main/assets/opencc/CJK_Compatibility_Ideographs.txt"
+sha256 = "663cc10b7de7c7cee3ff9df1ee963977d6c26c00b23f8fe670fab481283ed4f9"
+source = "https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c937471844d8 的 data/dictionary/CJK_Compatibility_Ideographs.txt，原样收录"
+license = "Apache-2.0"
+
+[[asset]]
+path = "app/src/main/assets/opencc/HKVariants.txt"
+sha256 = "e5cd4345303224587102f2c9e4d2b67d2b7e349c6ce9152e4a118f4656cf7302"
+source = "https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c937471844d8 的 data/dictionary/HKVariants.txt，原样收录"
+license = "Apache-2.0"
+
+[[asset]]
+path = "app/src/main/assets/opencc/HKVariantsPhrases.txt"
+sha256 = "e23019c35405065d7ea174fe7487e0bde064b1af56532b3986033c9bb98e555c"
+source = "https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c937471844d8 的 data/dictionary/HKVariantsPhrases.txt，原样收录"
+license = "Apache-2.0"
+
+[[asset]]
+path = "app/src/main/assets/opencc/LICENSE"
+sha256 = "b534e465949558eec2597b04f5092b5e161236a68dfbfd04d547592ac3964308"
+source = "https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c937471844d8 的 LICENSE，原样收录"
+license = "Apache-2.0"
+
+[[asset]]
+path = "app/src/main/assets/opencc/STCharacters.txt"
+sha256 = "a0ca1601c70648cf48b33c3c6210ccbecc5c7eead4b4c3daf76587ba2c03582b"
+source = "https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c937471844d8 的 data/dictionary/STCharacters.txt，原样收录"
+license = "Apache-2.0"
+
+[[asset]]
+path = "app/src/main/assets/opencc/STPhrases.txt"
+sha256 = "f6eab5e5c6dd7640597878d3dfc6599ee1279d2bc91561eadd8e114194e2925a"
+source = "https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c937471844d8 的 data/dictionary/STPhrases.txt，原样收录"
+license = "Apache-2.0"
+
+[[asset]]
+path = "app/src/main/assets/opencc/STPhrases_GeneratedFromRegionalPhrases.txt"
+sha256 = "c0b60571fa233dbc81766edfba7e344564afb7430bf85c1ccae226c6e138f9a1"
+source = "tools/gen_opencc_tables.py 用 OpenCC 025f371dc76b598d77384fbdab90c937471844d8 的 HKPhrases.txt、TWPhrases.txt、TSPhrases.txt、TSCharacters.txt 生成"
+license = "Apache-2.0"
+
+[[asset]]
+path = "app/src/main/assets/opencc/TSCharacters.txt"
+sha256 = "737c21c66f55a419dd6956cb3089476cdefc5a36877452631617696df1e5d925"
+source = "https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c937471844d8 的 data/dictionary/TSCharacters.txt，原样收录"
+license = "Apache-2.0"
+
+[[asset]]
+path = "app/src/main/assets/opencc/TWVariants.txt"
+sha256 = "e187278e119c427ca561180ac5da5b20e9f8681190458f35c327ce499e95a6a5"
+source = "https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c937471844d8 的 data/dictionary/TWVariants.txt，原样收录"
+license = "Apache-2.0"
+
+[[asset]]
+path = "app/src/main/assets/opencc/TWVariantsPhrases.txt"
+sha256 = "36df033675a2e9152927fa8419f0732a061cb4909c5060f25a5cfc9b08ffff06"
+source = "https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c937471844d8 的 data/dictionary/TWVariantsPhrases.txt，原样收录"
+license = "Apache-2.0"
+
+[[asset]]
 path = "app/src/main/res/font/noto_sans_sc_medium.ttf"
 sha256 = "3706a1ebea5b032863c34bbbfefe13350da2fd6158d1e2d2bb115df594703627"
 source = "NOTICE.md 与 tools/subset_font.py：Google Fonts 的 Noto Sans SC 子集"

@@ -5,6 +5,16 @@ expanded_grid_columns 4
 fuzzy_rules 0
 haptic_mode 0 follow_system,enabled,disabled
 helpcode_scheme 0 off,ziranma,xiaohe,lantian,shouyou2_0,shouyouplus,jiajia
+input.chinese_ascii_spacing false
+input.chinese_ascii_spacing_within_word false
+input.enumeration_comma_backslash true
+input.enumeration_comma_slash true
+input.punctuation_lock follow follow,chinese,english
+input.smart_punctuation true
+input.smart_punctuation_direct_digit false
+input.smart_punctuation_direct_letter false
+input.smart_punctuation_repeat_to_chinese false
+input.smart_punctuation_space_convert true
 input.wubi_code_hint false
 input.wubi_fifth_code_top_commit true
 input.wubi_four_code_auto_commit true

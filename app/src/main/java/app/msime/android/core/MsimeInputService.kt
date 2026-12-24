@@ -114,7 +114,7 @@ class MsimeInputService :
     override fun onCreate() {
         super.onCreate()
         settings = SettingsStore(this)
-        configurator = EngineConfigurator(this, settings)
+        configurator = EngineConfigurator(this, settings) { updateView() }
         languages = LanguageState(settings)
         input = InputController({ liveEngine }, editor, languages, privacy, settings, inputHost())
         clipboard = ClipboardHistory(this)

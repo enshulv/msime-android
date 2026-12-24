@@ -38,6 +38,12 @@ LGPL-2.1 许可证全文见 `LICENSE-fcitx5-android-LGPL-2.1.txt`（与 `LICENSE
 - 使用方式：核心算法移植（C++ 重写），以及剪贴板历史规范化 / 固定 / 容量上限策略
   （`crates/client-core/src/clipboard.rs`）移植到 `ClipboardHistory.kt`。
 
+### OpenCC 简繁数据
+
+- 项目：https://github.com/BYVoid/OpenCC
+- 协议：Apache-2.0，全文随包在 `app/src/main/assets/opencc/LICENSE`
+- 使用方式：只带 `data/dictionary/` 的词表，不链接 OpenCC 库；固定的提交号见 `tools/gen_opencc_tables.py`。
+
 ### 字体与图标
 
 - **Noto Sans SC**：SIL Open Font License 1.1（Google / Adobe）。

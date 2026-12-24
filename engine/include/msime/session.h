@@ -54,7 +54,6 @@ class Session {
     void set_raw(const std::string &raw);
     bool backspace();
     void clear_composition();
-    std::string take_raw();
 
     void refresh();
     const std::vector<Candidate> &candidates() const;
@@ -62,10 +61,6 @@ class Session {
     std::string commit_raw();
     std::string space();
 
-    void toggle_language();
-    void toggle_chinese_punctuation();
-    void toggle_full_width();
-    void toggle_traditional();
     void set_scheme(InputScheme scheme);
     void set_grid(KeyGrid grid);
     void set_fuzzy_rules(uint32_t rules);

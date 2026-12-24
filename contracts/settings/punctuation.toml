@@ -1,0 +1,93 @@
+[[setting]]
+key = "input.enumeration_comma_backslash"
+storage = "input.enumeration_comma_backslash"
+type = "bool"
+effect = "none"
+default = true
+scope = "engine"
+secret = false
+title = "反斜杠出顿号"
+member = "enumeration_comma_backslash"
+
+[[setting]]
+key = "input.enumeration_comma_slash"
+storage = "input.enumeration_comma_slash"
+type = "bool"
+effect = "none"
+default = true
+scope = "engine"
+secret = false
+title = "斜杠出顿号"
+member = "enumeration_comma_slash"
+
+[[setting]]
+key = "input.punctuation_lock"
+storage = "input.punctuation_lock"
+type = "enum"
+effect = "none"
+default = "follow"
+values = ["follow", "chinese", "english"]
+scope = "engine"
+secret = false
+title = "标点锁定"
+member = "punctuation_lock"
+cpp_type = "PunctuationLock"
+
+[[setting]]
+key = "input.smart_punctuation"
+storage = "input.smart_punctuation"
+type = "bool"
+effect = "none"
+default = true
+scope = "engine"
+secret = false
+windows_default = false
+default_reason = "安卓已发布版本的默认值不改"
+title = "智能标点"
+member = "smart_punctuation"
+
+[[setting]]
+key = "input.smart_punctuation_direct_digit"
+storage = "input.smart_punctuation_direct_digit"
+type = "bool"
+effect = "none"
+default = false
+scope = "engine"
+secret = false
+title = "数字后直出英文标点"
+member = "smart_punctuation_direct_digit"
+
+[[setting]]
+key = "input.smart_punctuation_direct_letter"
+storage = "input.smart_punctuation_direct_letter"
+type = "bool"
+effect = "none"
+default = false
+scope = "engine"
+secret = false
+title = "字母后直出英文标点"
+member = "smart_punctuation_direct_letter"
+
+[[setting]]
+key = "input.smart_punctuation_repeat_to_chinese"
+storage = "input.smart_punctuation_repeat_to_chinese"
+type = "bool"
+effect = "none"
+default = false
+scope = "engine"
+secret = false
+title = "同键转回中文标点"
+member = "smart_punctuation_repeat_to_chinese"
+
+[[setting]]
+key = "input.smart_punctuation_space_convert"
+storage = "input.smart_punctuation_space_convert"
+type = "bool"
+effect = "none"
+default = true
+scope = "engine"
+secret = false
+windows_default = false
+default_reason = "安卓已发布版本的默认值不改"
+title = "中文标点后按空格转英文"
+member = "smart_punctuation_space_convert"

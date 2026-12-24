@@ -5,17 +5,39 @@
 package app.msime.android.ime
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import app.msime.android.core.AssetInstaller
 import app.msime.android.core.MsimeEngine
+import app.msime.android.engine.loadConversionTables
+import app.msime.android.engine.setRegion
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import java.io.File
+import java.util.Locale
 
-class EngineConfigurator(private val context: Context, private val settings: SettingsStore) {
+class EngineConfigurator(
+    private val context: Context,
+    private val settings: SettingsStore,
+    private val onConversionReady: () -> Unit
+) {
     private var loadedWubiVersion = -1
+    private var conversionRequested = false
     private var loadedHelpcode = -1
 
+    private fun loadConversionTables(engine: MsimeEngine) {
+        if (conversionRequested) return
+        conversionRequested = true
+        val main = Handler(Looper.getMainLooper())
+        Thread({
+            engine.loadConversionTables(AssetInstaller.conversionDir(context).absolutePath)
+            main.post(onConversionReady)
+        }, "msime-conversion").start()
+    }
+
     fun apply(engine: MsimeEngine, keyboardType: Int) {
+        engine.setRegion(Locale.getDefault().country)
+        loadConversionTables(engine)
         val scheme: Int
         var grid = MsimeEngine.GRID_NINE_KEY
         if (keyboardType == SettingsStore.KEYBOARD_26) {

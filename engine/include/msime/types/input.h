@@ -45,4 +45,10 @@ enum class KeyGrid {
     EighteenKey = 2, // q w r y u i p a s f h j l z x v b m
 };
 
+enum class PunctuationLock {
+    Follow = 0,
+    Chinese = 1,
+    English = 2,
+};
+
 } // namespace msime
