@@ -8,6 +8,8 @@
 #include "msime/session.h"
 
 #include <cstring>
+#include <mutex>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -398,9 +400,10 @@ int msime_emoji_category_count(void) {
 }
 
 const char *msime_emoji_category_name(int index) {
-    static std::string buffer;
-    buffer = emoji_category_name(index);
-    return buffer.c_str();
+    static std::mutex mutex;
+    static std::set<std::string> names;
+    const std::lock_guard<std::mutex> lock(mutex);
+    return names.insert(emoji_category_name(index)).first->c_str();
 }
 
 int msime_query_emoji_category(MsimeSession *session, int category, int limit) {
