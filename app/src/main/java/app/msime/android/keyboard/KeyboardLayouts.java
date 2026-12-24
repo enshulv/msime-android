@@ -1,7 +1,15 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2021-2026 Fcitx5 for Android Contributors
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ * Long-press alternate key presets adapted from fcitx5-android PopupPreset.kt.
+ */
 package app.msime.android.keyboard;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /** Keyboard key model and layouts (Gboard-style 26-key, nine-key, Dachen zhuyin, symbols). */
 public final class KeyboardLayouts {
@@ -177,5 +185,75 @@ public final class KeyboardLayouts {
         if (code.startsWith("nine:")) return code.substring(5);
         if (code.startsWith("punct:")) return code.substring(6);
         return code;
+    }
+
+    /*
+     * Long-press alternate keys. Preset derived from fcitx5-android
+     * input/popup/PopupPreset.kt (which itself follows fcitx5
+     * src/im/keyboard/longpress.cpp), trimmed to the Latin keys used by this
+     * keyboard.
+     */
+    private static final Map<String, String[]> POPUP_PRESET = new HashMap<>();
+
+    static {
+        POPUP_PRESET.put("q", new String[]{"Q", "1"});
+        POPUP_PRESET.put("w", new String[]{"W", "2"});
+        POPUP_PRESET.put("e", new String[]{"E", "ê", "ë", "ē", "é", "ě", "è", "ė", "ę", "ə"});
+        POPUP_PRESET.put("r", new String[]{"R", "4"});
+        POPUP_PRESET.put("t", new String[]{"T", "5"});
+        POPUP_PRESET.put("y", new String[]{"Y", "ÿ", "ұ", "ү", "ӯ", "ў"});
+        POPUP_PRESET.put("u", new String[]{"U", "û", "ü", "ū", "ú", "ǔ", "ù"});
+        POPUP_PRESET.put("i", new String[]{"I", "î", "ï", "ī", "í", "ǐ", "ì", "į", "ı"});
+        POPUP_PRESET.put("o", new String[]{"O", "ô", "ö", "ō", "ó", "ǒ", "ò", "œ", "ø", "õ"});
+        POPUP_PRESET.put("p", new String[]{"P", "0"});
+        POPUP_PRESET.put("a", new String[]{"A", "â", "ä", "ā", "á", "ǎ", "à", "æ", "ã", "å", "ą"});
+        POPUP_PRESET.put("s", new String[]{"S", "ß", "ś", "š", "ş"});
+        POPUP_PRESET.put("d", new String[]{"D", "ð"});
+        POPUP_PRESET.put("f", new String[]{"F"});
+        POPUP_PRESET.put("g", new String[]{"G", "ğ"});
+        POPUP_PRESET.put("h", new String[]{"H"});
+        POPUP_PRESET.put("j", new String[]{"J"});
+        POPUP_PRESET.put("k", new String[]{"K", "[", "{"});
+        POPUP_PRESET.put("l", new String[]{"L", "]", "}", "ł"});
+        POPUP_PRESET.put("z", new String[]{"Z", "'", "`", "ž", "ź", "ż"});
+        POPUP_PRESET.put("x", new String[]{"X", "×"});
+        POPUP_PRESET.put("c", new String[]{"C", "ç", "ć", "č"});
+        POPUP_PRESET.put("v", new String[]{"V", "¿", "ǖ", "ǘ", "ǚ", "ǜ"});
+        POPUP_PRESET.put("b", new String[]{"B", "¡"});
+        POPUP_PRESET.put("n", new String[]{"N", "ñ", "ń"});
+        POPUP_PRESET.put("m", new String[]{"M", "\\"});
+        POPUP_PRESET.put("0", new String[]{"∅", "ⁿ", "⁰"});
+        POPUP_PRESET.put("1", new String[]{"¹", "½", "⅓", "¼", "⅕", "⅙", "⅐", "⅛", "⅑", "⅒"});
+        POPUP_PRESET.put("2", new String[]{"²", "⅖", "⅔"});
+        POPUP_PRESET.put("3", new String[]{"³", "⅗", "¾", "⅜"});
+        POPUP_PRESET.put("4", new String[]{"⁴", "⅘"});
+        POPUP_PRESET.put("5", new String[]{"⁵", "⅝", "⅚"});
+        POPUP_PRESET.put("6", new String[]{"⁶"});
+        POPUP_PRESET.put("7", new String[]{"⁷", "⅞"});
+        POPUP_PRESET.put("8", new String[]{"⁸"});
+        POPUP_PRESET.put("9", new String[]{"⁹"});
+        POPUP_PRESET.put(".", new String[]{",", "?", "!", ":", ";", "_", "%", "$", "^", "&"});
+        POPUP_PRESET.put("-", new String[]{"—", "–", "·"});
+        POPUP_PRESET.put("?", new String[]{"¿", "‽"});
+        POPUP_PRESET.put("'", new String[]{"‘", "’", "‚", "›", "‹"});
+        POPUP_PRESET.put("!", new String[]{"¡"});
+        POPUP_PRESET.put("\"", new String[]{"“", "”", "„", "»", "«"});
+        POPUP_PRESET.put("/", new String[]{"÷"});
+        POPUP_PRESET.put("#", new String[]{"№"});
+        POPUP_PRESET.put("%", new String[]{"‰", "℅"});
+        POPUP_PRESET.put("^", new String[]{"↑", "↓", "←", "→"});
+        POPUP_PRESET.put("+", new String[]{"±"});
+        POPUP_PRESET.put("<", new String[]{"≤", "«", "‹", "⟨"});
+        POPUP_PRESET.put("=", new String[]{"∞", "≠", "≈"});
+        POPUP_PRESET.put(">", new String[]{"≥", "»", "›", "⟩"});
+        POPUP_PRESET.put("$", new String[]{"¢", "€", "£", "¥", "₹", "₽", "₺", "₩", "₱", "₿"});
+    }
+
+    /** Alternate keys shown in the long-press popup keyboard, or null if none. */
+    public static String[] popupPreset(String label) {
+        if (label == null) return null;
+        String[] preset = POPUP_PRESET.get(label);
+        if (preset != null) return preset;
+        return POPUP_PRESET.get(label.toUpperCase());
     }
 }

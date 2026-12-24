@@ -114,7 +114,7 @@
                 android:layout_marginTop="4dp"
                 android:lineSpacingExtra="3dp"
                 android:paddingHorizontal="8dp"
-                android:text="全拼 / 双拼 / 九宫格 / 14键 / 18键 / 五笔 / 注音\n简拼混输 · 整句 · 模糊音 · 辅助码 · 用户词库\n剪贴板 · 符号 · Emoji · 快捷短语 · 日期时间 · V 模式\n\n提示：九宫格支持上滑输入数字；长按字母输入大写；长按候选可置顶或删除用户词。"
+                android:text="全拼 / 双拼 / 九宫格 / 14键 / 18键 / 五笔 / 注音\n简拼混输 · 整句 · 模糊音 · 辅助码 · 用户词库\n剪贴板 · 符号 · Emoji · 快捷短语 · 日期时间 · V 模式\n\n提示：长按字母弹出符号面板（fcitx5 风格）；字母键上下滑动输入角标符号；\n长按候选可置顶 / 删除 / 复制；点击候选条 ⌄ 展开候选网格；\n长按逗号 / 空格 / 回车弹出菜单；空格左右滑动翻页或移动光标。"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="12sp" />
         </LinearLayout>

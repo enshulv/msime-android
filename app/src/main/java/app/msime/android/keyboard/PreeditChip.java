@@ -30,18 +30,18 @@ public class PreeditChip extends View {
 
     public PreeditChip(Context context, AttributeSet attrs) {
         super(context, attrs);
-        ThemeManager.Palette pal = ThemeManager.palette(context);
-        bgPaint.setColor(pal.panelBg);
-        textPaint.setColor(pal.text);
+        ThemeManager.Palette pal = ThemeManager.keyboardPalette(context);
+        bgPaint.setColor(pal.barColor);
+        textPaint.setColor(pal.candidateText);
         textPaint.setTextAlign(Paint.Align.LEFT);
         Typeface noto = ResourcesCompat.getFont(context, R.font.noto_sans_sc_regular);
         if (noto != null) textPaint.setTypeface(noto);
     }
 
     public void refreshColors() {
-        ThemeManager.Palette pal = ThemeManager.palette(getContext());
-        bgPaint.setColor(pal.panelBg);
-        textPaint.setColor(pal.text);
+        ThemeManager.Palette pal = ThemeManager.keyboardPalette(getContext());
+        bgPaint.setColor(pal.barColor);
+        textPaint.setColor(pal.candidateText);
         invalidate();
     }
 

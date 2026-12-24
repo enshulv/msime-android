@@ -3,6 +3,12 @@
 # msime-android（水杉输入法）
 
 一个**纯 Android 输入法**：中文名「水杉输入法」，英文名 msime-android；Material 3 界面（AndroidX + Material Components）+ 原生 C++17 输入引擎（JNI）。
+
+> **开源协议**：本项目以 **LGPL-2.1-or-later** 发布（见 `LICENSE`）。
+> 界面与交互壳层参考/改编自 [fcitx5-android](https://github.com/fcitx5-android/fcitx5-android)
+> （LGPL-2.1-or-later，Copyright 2021-2026 Fcitx5 for Android Contributors），
+> 仅使用其 Android 壳层设计，**核心输入算法全部为本项目自有 C++ 引擎**。
+> 详细致谢与文件对应关系见 `NOTICE.md`。
 算法来自两个上游项目的移植与重写：
 
 - `../msime`（Rust 跨平台版）→ 提取 Android 壳子的交互模型与**九宫格 / 14 键 / 18 键**、简拼混输、整句、
@@ -39,12 +45,13 @@ msime-android/
 │       ├── AndroidManifest.xml
 │       ├── cpp/                  # JNI 桥 + NDK CMakeLists（编译 engine 为 libmsime.so）
 │       ├── java/app/msime/android/
-│       │   ├── core/             # MsimeInputService、MsimeEngine(JNI)、AssetInstaller、PanelView
-│       │   ├── keyboard/         # KeyboardLayouts、KeyboardView、CandidateView
+│       │   ├── core/             # MsimeInputService、MsimeEngine(JNI)、AssetInstaller、PanelView（选择器）
+│       │   ├── keyboard/         # KeyboardLayouts、KeyboardView、KeyPopup、CandidateView、ExpandedCandidateView、PreeditChip
+│       │   ├── input/            # InputFeedbacks（按键音效/震动反馈）
 │       │   ├── settings/         # SettingsStore、SettingsActivity
-│       │   ├── clipboard/        # ClipboardHistory
+│       │   ├── clipboard/        # ClipboardHistory、ClipboardPanel（剪贴板窗口）
 │       │   ├── dictionary/       # DictionaryActivity（用户词库/快捷短语管理）
-│       │   └── home/             # HomeActivity（启用引导）
+│       │   └── home/             # HomeActivity（启用引导/状态检查）
 │       ├── res/                  # 布局、字符串、主题、method.xml、图标
 │       └── assets/dict/          # 词库：pinyin.dict / english.dict / wubi.dict
 ├── tools/build_dict.py           # 从 MSIME-Windows 的 SQLite 词库导出紧凑二进制词库
@@ -125,11 +132,23 @@ msime-android/
 - 输入法在系统「屏幕键盘」中归类为 **中文（简体）**（单一 zh_CN 子类型）
 - 应用图标：水杉树矢量自适应图标
 
-**Android 交互**
-- 26 键 / 九宫格键盘、上滑输入数字（九键）、长按删除连删、删除左滑清空组字
-- 候选条：分页、左右滑动翻页、长按删除、空候选点击展开符号
-- 中/英切换、Shift 大写、符号/Emoji/剪贴板面板
-- 密码输入框自动切英文
+**Android 交互（壳层参照 fcitx5-android）**
+- 按键气泡预览（按下时在按键上方浮出放大气泡，可开关）
+- 长按字母弹出 **替代键面板**（重音字母 / 大写 / 数字，fcitx5 PopupPreset，可滑动选择）
+- 字母键上下滑动输入角标符号（方向可设：关闭 / 下滑 / 上滑）
+- 长按退格连删（50ms 重复，fcitx5 重复节奏）；删除左滑清空组字 / 删一字
+- 长按逗号 / 句号 / 空格 / 回车弹出 **fcitx5 风格菜单**（表情、符号、剪贴板、快捷短语、收起键盘等）
+- 空格左右滑动：组字时翻候选页，空闲时移动光标
+- 候选条：fcitx5 候选标签（1–9）/ 文本 / 注释三段式，分页箭头、滑动翻页、按下高亮
+- 点击候选条 `⌄` 展开 **候选网格**（fcitx5 ExpandedCandidateView：翻页、退格、收起、长按操作）
+- 长按候选弹出菜单：置顶 / 从用户词库删除 / 复制
+- **选择器**（fcitx5 Picker）：分类标签 + 网格 + 左右滑动翻页 + 底部页码进度条 + 最近使用分类 + 底部 ABC/删除/空格/回车操作行
+- **剪贴板窗口**（fcitx5 ClipboardUi）：历史列表、置顶/取消置顶、删除、清空、空状态提示；容量 50/100/200/500/1000 可调（策略移植自 `../msime`）
+- 中/英切换、Shift 大写（可设保持大写）、简繁 / 标点 / 全半角快捷切换
+- 密码输入框自动切英文；回车键按 EditorInfo 动作显示搜索 / 发送 / 下一项图标
+- 按键反馈：音效与震动可设为「跟随系统 / 开启 / 关闭」，支持震动时长、振幅、音效音量
+- 键盘外观：8 套键盘主题（跟随 Material You / Material Light·Dark / Pixel Light·Dark / Nord Dark / AMOLED 黑 / 透明深色）、按键边框与描边、圆角、横纵间距、键盘高度百分比
+- 首页为启用 / 选择输入法状态检查清单，设置页含「键盘与交互」「主题」「剪贴板容量」「开源许可与致谢」
 
 ## 构建
 
@@ -209,6 +228,23 @@ JNI 只是薄封装（`jni_bridge.cpp` → `capi.cpp`），因此同一套引擎
 | `local_modes.cpp` 日期时间/V 模式/Emoji/符号 | MSIME-Windows `local_modes/`、msime `local/` |
 | `japanese.cpp` 罗马音表 | MSIME-Windows `japanese/romaji_converter.cpp` |
 | 词库数据（`pinyin.dict`/`english.dict`/`wubi.dict`） | MSIME-Windows `MetasequoiaImeDict/out/msime.db`、`english.db` |
+| `ThemeManager` 键盘主题 / 令牌 | fcitx5-android `data/theme/Theme.kt`、`ThemePreset.kt`、`ThemePrefs.kt` |
+| `InputFeedbacks` 按键反馈 | fcitx5-android `data/InputFeedbacks.kt` |
+| `KeyPopup` / `KeyboardView` 交互 | fcitx5-android `input/popup/*`、`input/keyboard/KeyView.kt`、`CustomGestureView.kt`、`KeyDefPreset.kt` |
+| `CandidateView` / `ExpandedCandidateView` | fcitx5-android `input/candidates/*` |
+| `PanelView` 选择器 / `ClipboardPanel` | fcitx5-android `input/picker/*`、`input/clipboard/*` |
+| `ClipboardHistory` 置顶 / 容量 / 校验 | 自有上游 `../msime` `crates/client-core/src/clipboard.rs` |
 
 > 说明：Rust 引擎中依赖神经重排（ONNX）、云候选、语音、手写、OCR 等重型模块未移植；
 > 本仓库聚焦 Android 本地输入法的完整可用闭环。
+
+
+## 开源协议与致谢
+
+- 本项目：**LGPL-2.1-or-later**（`LICENSE`）。
+- 壳层参考/改编自 **fcitx5-android**（LGPL-2.1-or-later，Copyright 2021-2026 Fcitx5 for Android Contributors），
+  参考源码清单见 `NOTICE.md`；其许可证全文见 `LICENSE-fcitx5-android-LGPL-2.1.txt`。
+- 核心算法来自自有项目 `../msime`（Rust）与 `../MSIME-Windows`（C++），由本仓库 C++ 引擎实现；
+  剪贴板历史的置顶 / 排序 / 容量 / 文本校验策略移植自 `../msime`。
+- 字体 Noto Sans SC（SIL OFL 1.1）、图标 Material Icons（Apache-2.0）。
+- 通过 APK 获取本软件时，可向分发者索取对应源码以遵守 LGPL-2.1 第 6 条要求。

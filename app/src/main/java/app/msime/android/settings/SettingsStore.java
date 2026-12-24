@@ -33,6 +33,35 @@ public final class SettingsStore {
     public static final String K_VIBRATE = "vibrate";
     public static final String K_SOUND = "sound";
 
+    // Interaction / feedback preferences (ported from fcitx5-android AppPrefs).
+    public static final String K_POPUP_ON_KEY_PRESS = "popup_on_key_press";
+    public static final String K_HAPTIC_MODE = "haptic_mode";
+    public static final String K_SOUND_MODE = "sound_mode";
+    public static final String K_SOUND_VOLUME = "sound_volume";
+    public static final String K_VIBRATE_MS = "vibrate_ms";
+    public static final String K_VIBRATE_LONG_MS = "vibrate_long_ms";
+    public static final String K_VIBRATE_AMPLITUDE = "vibrate_amplitude";
+    public static final String K_LONG_PRESS_DELAY = "long_press_delay";
+    public static final String K_SWIPE_SYMBOL_DIRECTION = "swipe_symbol_direction";
+    public static final String K_SPACE_SWIPE_CURSOR = "space_swipe_cursor";
+    public static final String K_KEEP_UPPERCASE = "keep_uppercase";
+    public static final String K_EXPANDED_GRID_COLUMNS = "expanded_grid_columns";
+    public static final String K_SHOW_CANDIDATE_COMMENT = "show_candidate_comment";
+
+    // Input feedback modes: 0 = following system, 1 = enabled, 2 = disabled
+    public static final int FEEDBACK_FOLLOW_SYSTEM = 0;
+    public static final int FEEDBACK_ENABLED = 1;
+    public static final int FEEDBACK_DISABLED = 2;
+
+    // Swipe symbol direction: 0 = off, 1 = down, 2 = up
+    public static final int SWIPE_SYMBOL_NONE = 0;
+    public static final int SWIPE_SYMBOL_DOWN = 1;
+    public static final int SWIPE_SYMBOL_UP = 2;
+
+    // Clipboard history limits from ../msime crates/client-core/src/clipboard.rs
+    public static final int[] CLIPBOARD_LIMITS = {50, 100, 200, 500, 1000};
+    public static final int DEFAULT_CLIPBOARD_LIMIT = 50;
+
     private final SharedPreferences prefs;
 
     public SettingsStore(Context context) {
@@ -61,9 +90,33 @@ public final class SettingsStore {
     public void setFuzzyRules(int value) { setInt(K_FUZZY, value); }
 
     public boolean clipboardEnabled() { return getBool(K_CLIPBOARD_ENABLED, true); }
-    public int clipboardLimit() { return getInt(K_CLIPBOARD_LIMIT, 30); }
+    public int clipboardLimit() {
+        int limit = getInt(K_CLIPBOARD_LIMIT, DEFAULT_CLIPBOARD_LIMIT);
+        return Math.max(CLIPBOARD_LIMITS[0], Math.min(CLIPBOARD_LIMITS[CLIPBOARD_LIMITS.length - 1], limit));
+    }
 
     public boolean quickPhraseEnabled() { return getBool(K_QUICK_PHRASE_ENABLED, true); }
+
+    // ----- interaction / feedback -----
+    public boolean popupOnKeyPress() { return getBool(K_POPUP_ON_KEY_PRESS, true); }
+    public int hapticMode() { return getInt(K_HAPTIC_MODE, FEEDBACK_FOLLOW_SYSTEM); }
+    public int soundMode() { return getInt(K_SOUND_MODE, FEEDBACK_FOLLOW_SYSTEM); }
+    public int soundVolume() { return getInt(K_SOUND_VOLUME, 0); }
+    public int vibrateMs() { return getInt(K_VIBRATE_MS, 0); }
+    public int vibrateLongMs() { return getInt(K_VIBRATE_LONG_MS, 0); }
+    public int vibrateAmplitude() { return getInt(K_VIBRATE_AMPLITUDE, 0); }
+    public int longPressDelay() {
+        int value = getInt(K_LONG_PRESS_DELAY, 300);
+        return Math.max(100, Math.min(700, value));
+    }
+    public int swipeSymbolDirection() { return getInt(K_SWIPE_SYMBOL_DIRECTION, SWIPE_SYMBOL_DOWN); }
+    public boolean spaceSwipeCursor() { return getBool(K_SPACE_SWIPE_CURSOR, true); }
+    public boolean keepUppercase() { return getBool(K_KEEP_UPPERCASE, false); }
+    public int expandedGridColumns() {
+        int value = getInt(K_EXPANDED_GRID_COLUMNS, 4);
+        return Math.max(3, Math.min(6, value));
+    }
+    public boolean showCandidateComment() { return getBool(K_SHOW_CANDIDATE_COMMENT, true); }
 
     // ----- input statistics (local only) -----
     public static final String K_STATS_CHARS = "stats_chars";

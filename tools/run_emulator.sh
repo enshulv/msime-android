@@ -18,8 +18,8 @@ ADB="$SDK/platform-tools/adb.exe"
 until [ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; do sleep 2; done
 
 "$ADB" install -r app/build/outputs/apk/debug/app-debug.apk
-"$ADB" shell ime enable app.msime.android/.core.MsimeInputService
-"$ADB" shell ime set app.msime.android/.core.MsimeInputService
-"$ADB" shell am start -n app.msime.android/.home.HomeActivity
+"$ADB" shell ime enable app.msime.android.dev/app.msime.android.core.MsimeInputService
+"$ADB" shell ime set app.msime.android.dev/app.msime.android.core.MsimeInputService
+"$ADB" shell am start -n app.msime.android.dev/app.msime.android.home.HomeActivity
 echo "Ready. Tap the EditText in the app to bring up the keyboard."
 echo "Screenshot: $ADB exec-out screencap -p > screen.png"

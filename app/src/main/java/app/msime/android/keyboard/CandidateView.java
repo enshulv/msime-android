@@ -1,3 +1,12 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2021-2024 Fcitx5 for Android Contributors
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ *
+ * Candidate strip: label / text / comment layout and press highlight adapted
+ * from fcitx5-android input/candidates/CandidateItemUi.kt and
+ * HorizontalCandidateViewAdapter.kt.
+ */
 package app.msime.android.keyboard;
 
 import android.content.Context;
@@ -14,52 +23,57 @@ import android.view.View;
 
 import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
+import androidx.core.graphics.ColorUtils;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import app.msime.android.R;
-import app.msime.android.theme.ThemeManager;
 import app.msime.android.core.MsimeEngine;
+import app.msime.android.settings.SettingsStore;
+import app.msime.android.theme.ThemeManager;
 
-/**
- * Gboard Chinese candidate strip (measured from the real-device screenshots):
- * equal-width cells separated by 24dp-tall 1dp dividers, 20sp text (top
- * candidate Medium), expand_more chevron centred 22dp from the right edge.
- */
 public class CandidateView extends View {
 
     public interface Listener {
         void onCandidateSelected(int indexInAll);
-        void onCandidateLongPress(int indexInAll, String text);
+        void onCandidateLongPress(int indexInAll, String text, float rawX, float rawY);
         void onExpand();
     }
 
-    private int COLOR_BG;
     private int COLOR_TEXT;
-    private int COLOR_SUB;
+    private int COLOR_LABEL;
+    private int COLOR_COMMENT;
     private int COLOR_DIVIDER;
     private int COLOR_ARROW;
+    private int COLOR_HIGHLIGHT;
+    private int COLOR_BAR;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint commentPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint dividerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private Typeface regularTypeface = Typeface.DEFAULT;
     private Typeface mediumTypeface = Typeface.DEFAULT_BOLD;
     private Drawable iconExpandMore;
     private Drawable iconChevronLeft;
+    private Drawable iconChevronRight;
 
     private List<MsimeEngine.Candidate> candidates = new ArrayList<>();
     private String preedit = "";
     private int page = 0;
     private int pageSize = 6;
+    private boolean showComment = true;
     private Listener listener;
     private int pressedIndex = -1;
     private float downX;
+    private float downRawX, downRawY;
     private boolean longPressFired;
 
     private final RectF leftArrow = new RectF();
+    private final RectF rightArrow = new RectF();
     private final RectF expandRect = new RectF();
     private final List<RectF> slots = new ArrayList<>();
 
@@ -69,7 +83,8 @@ public class CandidateView extends View {
         public void run() {
             if (pressedIndex >= 0 && pressedIndex < candidates.size() && listener != null) {
                 longPressFired = true;
-                listener.onCandidateLongPress(pressedIndex, candidates.get(pressedIndex).text);
+                listener.onCandidateLongPress(pressedIndex, candidates.get(pressedIndex).text,
+                        downRawX, downRawY);
             }
         }
     };
@@ -85,33 +100,42 @@ public class CandidateView extends View {
     }
 
     private void init(Context context) {
+        showComment = new SettingsStore(context).showCandidateComment();
         applyPalette(context);
         setBackgroundColor(android.graphics.Color.TRANSPARENT);
         textPaint.setTextAlign(Paint.Align.CENTER);
+        labelPaint.setTextAlign(Paint.Align.LEFT);
+        commentPaint.setTextAlign(Paint.Align.CENTER);
         dividerPaint.setColor(COLOR_DIVIDER);
         Typeface noto = ResourcesCompat.getFont(context, R.font.noto_sans_sc_regular);
         Typeface notoMedium = ResourcesCompat.getFont(context, R.font.noto_sans_sc_medium);
         if (noto != null) {
             regularTypeface = noto;
             textPaint.setTypeface(noto);
+            labelPaint.setTypeface(noto);
+            commentPaint.setTypeface(noto);
         }
         if (notoMedium != null) mediumTypeface = notoMedium;
         iconExpandMore = ContextCompat.getDrawable(context, R.drawable.ic_material_expand_more);
         iconChevronLeft = ContextCompat.getDrawable(context, R.drawable.ic_material_chevron_left);
+        iconChevronRight = ContextCompat.getDrawable(context, R.drawable.ic_material_chevron_right);
     }
 
     public void refreshColors() {
+        showComment = new SettingsStore(getContext()).showCandidateComment();
         applyPalette(getContext());
         invalidate();
     }
 
     private void applyPalette(Context context) {
-        ThemeManager.Palette pal = ThemeManager.palette(context);
-        COLOR_BG = pal.panelBg;
-        COLOR_TEXT = pal.text;
-        COLOR_SUB = pal.hint;
+        ThemeManager.Palette pal = ThemeManager.keyboardPalette(context);
+        COLOR_TEXT = pal.candidateText;
+        COLOR_LABEL = pal.candidateLabel;
+        COLOR_COMMENT = pal.candidateComment;
         COLOR_DIVIDER = pal.divider;
-        COLOR_ARROW = pal.icon;
+        COLOR_ARROW = pal.candidateText;
+        COLOR_HIGHLIGHT = pal.keyPressHighlight;
+        COLOR_BAR = pal.barColor;
         dividerPaint.setColor(COLOR_DIVIDER);
     }
 
@@ -145,10 +169,9 @@ public class CandidateView extends View {
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
-        // Gboard: 6 cells across the width, 47dp reserved for the chevron.
-        float rightReserve = dp(47f);
-        float leftReserve = 0f;
-        float usable = w - rightReserve - leftReserve;
+        // Reserve room for the expand chevron, plus page arrows when paging.
+        float rightReserve = dp(getPageCount() > 1 ? 68f : 47f);
+        float usable = w - rightReserve;
         pageSize = Math.max(4, Math.min(8, (int) Math.round(usable / dp(60f))));
     }
 
@@ -157,21 +180,22 @@ public class CandidateView extends View {
         super.onDraw(canvas);
         float w = getWidth();
         float h = getHeight();
-        float rightReserve = dp(47f);
-        float leftReserve = 0f;
-        leftArrow.set(0, 0, dp(20f), h);
-        expandRect.set(w - rightReserve, 0, w, h);
+        boolean multiPage = getPageCount() > 1;
+        float rightReserve = dp(multiPage ? 68f : 47f);
+        float leftReserve = page > 0 ? dp(24f) : 0f;
+        leftArrow.set(0, 0, dp(24f), h);
+        rightArrow.set(w - rightReserve, 0, w - dp(44f), h);
+        expandRect.set(w - dp(44f), 0, w, h);
         slots.clear();
 
         // Left page arrow when a previous page exists.
         if (page > 0 && iconChevronLeft != null) {
-            float half = dp(12f);
-            iconChevronLeft.setTint(COLOR_ARROW);
-            iconChevronLeft.setBounds(Math.round(leftArrow.centerX() - half), Math.round(h / 2f - half),
-                    Math.round(leftArrow.centerX() + half), Math.round(h / 2f + half));
-            iconChevronLeft.draw(canvas);
+            drawCentered(canvas, iconChevronLeft, leftArrow, COLOR_ARROW, 12f);
         }
-        // Gboard expand_more chevron, centred 22dp from the right edge.
+        if (multiPage && page + 1 < getPageCount() && iconChevronRight != null) {
+            drawCentered(canvas, iconChevronRight, rightArrow, COLOR_ARROW, 12f);
+        }
+        // Expand chevron (opens the expanded candidate grid).
         if (iconExpandMore != null) {
             float half = dp(12f);
             float cx = w - dp(22f);
@@ -199,22 +223,28 @@ public class CandidateView extends View {
         float dividerTop = h / 2f - dividerHeight / 2f;
         float stroke = Math.max(1f, dp(0.7f));
         for (int i = 0; i < count; i++) {
-            MsimeEngine.Candidate candidate = candidates.get(start + i);
+            int allIndex = start + i;
+            MsimeEngine.Candidate candidate = candidates.get(allIndex);
             float left = leftReserve + i * cellWidth;
             float right = left + cellWidth;
             RectF slot = new RectF(left, 0, right, h);
             slots.add(slot);
-            boolean first = i == 0 && page == 0;
-            boolean pressed = (start + i) == pressedIndex;
+            boolean first = allIndex == 0;
+            boolean pressed = allIndex == pressedIndex;
             if (pressed) {
-                paint.setColor(COLOR_DIVIDER);
-                paint.setAlpha(40);
+                paint.setColor(ColorUtils.compositeColors(COLOR_HIGHLIGHT, COLOR_BAR));
                 canvas.drawRect(slot, paint);
-                paint.setAlpha(255);
             }
             if (i > 0) {
                 canvas.drawRect(left - stroke / 2f, dividerTop, left + stroke / 2f,
                         dividerTop + dividerHeight, dividerPaint);
+            }
+            // Candidate label (1..9) like fcitx5 CandidateWord label.
+            if (allIndex < 9) {
+                labelPaint.setColor(COLOR_LABEL);
+                labelPaint.setTypeface(regularTypeface);
+                labelPaint.setTextSize(sp(9f));
+                canvas.drawText(String.valueOf(allIndex + 1), left + dp(4f), dp(15f), labelPaint);
             }
             textPaint.setColor(COLOR_TEXT);
             textPaint.setTypeface(first ? mediumTypeface : regularTypeface);
@@ -224,9 +254,29 @@ public class CandidateView extends View {
             else if (length >= 5) textSize = 15f;
             else if (length >= 4) textSize = 17f;
             textPaint.setTextSize(sp(textSize));
+            boolean hasComment = showComment && candidate.annotation != null
+                    && !candidate.annotation.isEmpty() && cellWidth > dp(48f);
             Paint.FontMetrics fm = textPaint.getFontMetrics();
-            canvas.drawText(candidate.text, slot.centerX(), h / 2f - (fm.ascent + fm.descent) / 2f, textPaint);
+            float cy = h / 2f - (fm.ascent + fm.descent) / 2f;
+            if (hasComment) cy -= dp(6f);
+            canvas.drawText(candidate.text, slot.centerX(), cy, textPaint);
+            if (hasComment) {
+                commentPaint.setColor(COLOR_COMMENT);
+                commentPaint.setTypeface(regularTypeface);
+                commentPaint.setTextSize(sp(9f));
+                Paint.FontMetrics cfm = commentPaint.getFontMetrics();
+                canvas.drawText(candidate.annotation, slot.centerX(),
+                        h - dp(7f) - cfm.descent, commentPaint);
+            }
         }
+    }
+
+    private void drawCentered(Canvas canvas, Drawable drawable, RectF area, int color, float halfDp) {
+        float half = dp(halfDp);
+        drawable.setTint(color);
+        drawable.setBounds(Math.round(area.centerX() - half), Math.round(area.centerY() - half),
+                Math.round(area.centerX() + half), Math.round(area.centerY() + half));
+        drawable.draw(canvas);
     }
 
     private int slotAt(float x, float y) {
@@ -243,13 +293,15 @@ public class CandidateView extends View {
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 downX = x;
+                downRawX = event.getRawX();
+                downRawY = event.getRawY();
                 longPressFired = false;
-                if (leftArrow.contains(x, y) || expandRect.contains(x, y)) {
+                if (leftArrow.contains(x, y) || expandRect.contains(x, y) || rightArrow.contains(x, y)) {
                     pressedIndex = -1;
                     return true;
                 }
                 pressedIndex = slotAt(x, y);
-                if (pressedIndex >= 0) handler.postDelayed(longPressRunnable, 500);
+                if (pressedIndex >= 0) handler.postDelayed(longPressRunnable, 450);
                 invalidate();
                 return true;
             case MotionEvent.ACTION_UP:
@@ -269,6 +321,12 @@ public class CandidateView extends View {
                 }
                 if (leftArrow.contains(x, y)) {
                     prevPage();
+                    pressedIndex = -1;
+                    invalidate();
+                    return true;
+                }
+                if (rightArrow.contains(x, y)) {
+                    nextPage();
                     pressedIndex = -1;
                     invalidate();
                     return true;

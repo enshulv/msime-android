@@ -1,3 +1,8 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ * Settings sections adapted from fcitx5-android ui/main/settings/behavior/*.
+ */
 package app.msime.android.settings;
 
 import android.content.Intent;
@@ -164,7 +169,111 @@ public class SettingsActivity extends AppCompatActivity {
             swatches.addView(holder);
         }
         themeInner.addView(swatches);
+
+        final TextView[] kbThemeValue = new TextView[1];
+        kbThemeValue[0] = Ui.valueRow(themeInner, this, "键盘主题",
+                ThemeManager.KEYBOARD_THEME_NAMES[ThemeManager.keyboardThemeIndex(this)],
+                () -> pick("键盘主题", ThemeManager.KEYBOARD_THEME_NAMES,
+                        ThemeManager.keyboardThemeIndex(this), which -> {
+                            ThemeManager.setKeyboardTheme(this, ThemeManager.KEYBOARD_THEME_IDS[which]);
+                            kbThemeValue[0].setText(ThemeManager.KEYBOARD_THEME_NAMES[which]);
+                        }));
+        themeInner.addView(Ui.switchRow(this, "按键边框", "为按键绘制边框 / 阴影（fcitx5 风格）",
+                ThemeManager.keyBorder(this), checked -> ThemeManager.setKeyBorder(this, checked)));
+        themeInner.addView(Ui.switchRow(this, "描边样式", "使用描边而非阴影",
+                ThemeManager.keyBorderStroke(this), checked -> ThemeManager.setKeyBorderStroke(this, checked)));
+
+        final String[] radiusLabels = {"0 dp", "2 dp", "4 dp", "6 dp", "8 dp", "12 dp", "16 dp"};
+        final int[] radiusValues = {0, 2, 4, 6, 8, 12, 16};
+        final TextView[] radiusValue = new TextView[1];
+        radiusValue[0] = Ui.valueRow(themeInner, this, "按键圆角",
+                radiusLabels[indexOf(radiusValues, ThemeManager.keyRadiusDp(this))],
+                () -> pick("按键圆角", radiusLabels, indexOf(radiusValues, ThemeManager.keyRadiusDp(this)), which -> {
+                    ThemeManager.setKeyRadiusDp(this, radiusValues[which]);
+                    radiusValue[0].setText(radiusLabels[which]);
+                }));
+
+        final String[] marginLabels = {"0 dp", "2 dp", "4 dp", "6 dp"};
+        final int[] marginValues = {0, 2, 4, 6};
+        final TextView[] hMarginValue = new TextView[1];
+        hMarginValue[0] = Ui.valueRow(themeInner, this, "按键横向间距",
+                marginLabels[indexOf(marginValues, ThemeManager.keyHMarginDp(this))],
+                () -> pick("按键横向间距", marginLabels, indexOf(marginValues, ThemeManager.keyHMarginDp(this)), which -> {
+                    ThemeManager.setKeyHMarginDp(this, marginValues[which]);
+                    hMarginValue[0].setText(marginLabels[which]);
+                }));
+        final TextView[] vMarginValue = new TextView[1];
+        vMarginValue[0] = Ui.valueRow(themeInner, this, "按键纵向间距",
+                marginLabels[indexOf(marginValues, ThemeManager.keyVMarginDp(this))],
+                () -> pick("按键纵向间距", marginLabels, indexOf(marginValues, ThemeManager.keyVMarginDp(this)), which -> {
+                    ThemeManager.setKeyVMarginDp(this, marginValues[which]);
+                    vMarginValue[0].setText(marginLabels[which]);
+                }));
         content.addView(themeCard);
+
+        // ----- 键盘与交互 -----
+        content.addView(Ui.sectionHeader(this, "键盘与交互"));
+        MaterialCardView interactionCard = Ui.card(this);
+        LinearLayout interactionInner = (LinearLayout) interactionCard.getChildAt(0);
+        addSwitch(interactionInner, "按键气泡", "按下时在按键上方显示预览（fcitx5 风格）",
+                SettingsStore.K_POPUP_ON_KEY_PRESS, true);
+        final String[] feedbackNames = {"跟随系统", "开启", "关闭"};
+        final TextView[] hapticValue = new TextView[1];
+        hapticValue[0] = Ui.valueRow(interactionInner, this, "按键震动",
+                feedbackNames[Math.min(settings.hapticMode(), 2)],
+                () -> pick("按键震动", feedbackNames, settings.hapticMode(), which -> {
+                    settings.setInt(SettingsStore.K_HAPTIC_MODE, which);
+                    hapticValue[0].setText(feedbackNames[which]);
+                }));
+        final TextView[] soundValue = new TextView[1];
+        soundValue[0] = Ui.valueRow(interactionInner, this, "按键音效",
+                feedbackNames[Math.min(settings.soundMode(), 2)],
+                () -> pick("按键音效", feedbackNames, settings.soundMode(), which -> {
+                    settings.setInt(SettingsStore.K_SOUND_MODE, which);
+                    soundValue[0].setText(feedbackNames[which]);
+                }));
+        final String[] delayLabels = {"150 ms", "250 ms", "300 ms", "450 ms", "600 ms"};
+        final int[] delayValues = {150, 250, 300, 450, 600};
+        final TextView[] delayValue = new TextView[1];
+        delayValue[0] = Ui.valueRow(interactionInner, this, "长按延迟",
+                delayLabels[indexOf(delayValues, settings.longPressDelay())],
+                () -> pick("长按延迟", delayLabels, indexOf(delayValues, settings.longPressDelay()), which -> {
+                    settings.setInt(SettingsStore.K_LONG_PRESS_DELAY, delayValues[which]);
+                    delayValue[0].setText(delayLabels[which]);
+                }));
+        final String[] swipeNames = {"关闭", "向下滑动", "向上滑动"};
+        final TextView[] swipeValue = new TextView[1];
+        swipeValue[0] = Ui.valueRow(interactionInner, this, "字母键滑动符号",
+                swipeNames[Math.min(settings.swipeSymbolDirection(), 2)],
+                () -> pick("字母键滑动符号", swipeNames, settings.swipeSymbolDirection(), which -> {
+                    settings.setInt(SettingsStore.K_SWIPE_SYMBOL_DIRECTION, which);
+                    swipeValue[0].setText(swipeNames[which]);
+                }));
+        addSwitch(interactionInner, "空格滑动移动光标", "组字时左右翻页，空闲时移动光标",
+                SettingsStore.K_SPACE_SWIPE_CURSOR, true);
+        addSwitch(interactionInner, "大写锁定保持", "Shift 切换大写后保持，不自动复位",
+                SettingsStore.K_KEEP_UPPERCASE, false);
+        final String[] heightLabels = {"自动", "30%", "35%", "40%", "45%", "50%"};
+        final int[] heightValues = {0, 30, 35, 40, 45, 50};
+        final TextView[] heightValue = new TextView[1];
+        heightValue[0] = Ui.valueRow(interactionInner, this, "键盘高度",
+                heightLabels[indexOf(heightValues, ThemeManager.keyboardHeightPercent(this))],
+                () -> pick("键盘高度", heightLabels,
+                        indexOf(heightValues, ThemeManager.keyboardHeightPercent(this)), which -> {
+                            ThemeManager.setKeyboardHeightPercent(this, heightValues[which]);
+                            heightValue[0].setText(heightLabels[which]);
+                        }));
+        final String[] columnLabels = {"3 列", "4 列", "5 列", "6 列"};
+        final int[] columnValues = {3, 4, 5, 6};
+        final TextView[] columnValue = new TextView[1];
+        columnValue[0] = Ui.valueRow(interactionInner, this, "展开候选列数",
+                columnLabels[indexOf(columnValues, settings.expandedGridColumns())],
+                () -> pick("展开候选列数", columnLabels,
+                        indexOf(columnValues, settings.expandedGridColumns()), which -> {
+                            settings.setInt(SettingsStore.K_EXPANDED_GRID_COLUMNS, columnValues[which]);
+                            columnValue[0].setText(columnLabels[which]);
+                        }));
+        content.addView(interactionCard);
 
         // ----- 模糊音 -----
         content.addView(Ui.sectionHeader(this, "模糊音"));
@@ -204,6 +313,8 @@ public class SettingsActivity extends AppCompatActivity {
         addSwitch(inputInner, "选词调频与用户词库", null, "opt_learning", true);
         addSwitch(inputInner, "大写开头原样输入", null, "opt_uppercase_literal", true);
         addSwitch(inputInner, "日语罗马音输入", null, "japanese_mode", false);
+        addSwitch(inputInner, "显示候选注释", "在候选下方显示来源 / 辅助码等注释",
+                SettingsStore.K_SHOW_CANDIDATE_COMMENT, true);
         content.addView(inputCard);
 
         // ----- 标点与转换 -----
@@ -229,8 +340,18 @@ public class SettingsActivity extends AppCompatActivity {
         // ----- 剪贴板 -----
         content.addView(Ui.sectionHeader(this, "剪贴板"));
         MaterialCardView clipCard = Ui.card(this);
-        ((LinearLayout) clipCard.getChildAt(0)).addView(Ui.switchRow(this, "记录剪贴板历史", null,
+        LinearLayout clipInner = (LinearLayout) clipCard.getChildAt(0);
+        clipInner.addView(Ui.switchRow(this, "记录剪贴板历史", null,
                 settings.clipboardEnabled(), checked -> settings.setBool(SettingsStore.K_CLIPBOARD_ENABLED, checked)));
+        final String[] clipLabels = {"50 条", "100 条", "200 条", "500 条", "1000 条"};
+        final int[] clipValues = SettingsStore.CLIPBOARD_LIMITS;
+        final TextView[] clipValue = new TextView[1];
+        clipValue[0] = Ui.valueRow(clipInner, this, "历史容量",
+                clipLabels[indexOf(clipValues, settings.clipboardLimit())],
+                () -> pick("历史容量", clipLabels, indexOf(clipValues, settings.clipboardLimit()), which -> {
+                    settings.setInt(SettingsStore.K_CLIPBOARD_LIMIT, clipValues[which]);
+                    clipValue[0].setText(clipLabels[which]);
+                }));
         content.addView(clipCard);
 
         // ----- 词库 -----
@@ -270,7 +391,23 @@ public class SettingsActivity extends AppCompatActivity {
         about.setTypeface(Ui.regular(this));
         about.setLineSpacing(0, 1.25f);
         about.setTextColor(Ui.attrColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF414942));
-        ((LinearLayout) aboutCard.getChildAt(0)).addView(about);
+        LinearLayout aboutInner = (LinearLayout) aboutCard.getChildAt(0);
+        aboutInner.addView(about);
+        MaterialButton licenseButton = Ui.button(this, "开源许可与致谢", true);
+        licenseButton.setOnClickListener(v -> new MaterialAlertDialogBuilder(this)
+                .setTitle("开源许可与致谢")
+                .setMessage("水杉输入法（msime-android）\n"
+                        + "本软件以 LGPL-2.1-or-later 发布。\n\n"
+                        + "界面与交互参考/改编自 fcitx5-android（LGPL-2.1-or-later，"
+                        + "Copyright 2021-2026 Fcitx5 for Android Contributors），"
+                        + "仅使用其 Android 壳层设计，核心输入算法为本项目自有 C++ 引擎。\n\n"
+                        + "核心算法移植自自有项目 msime 与 MSIME-Windows；"
+                        + "剪贴板历史策略移植自 msime。\n\n"
+                        + "字体：Noto Sans SC（SIL OFL 1.1）；图标：Material Icons（Apache-2.0）。"
+                        + "\n完整许可见仓库 LICENSE / NOTICE.md。")
+                .setPositiveButton("关闭", null)
+                .show());
+        aboutInner.addView(licenseButton);
         content.addView(aboutCard);
     }
 
