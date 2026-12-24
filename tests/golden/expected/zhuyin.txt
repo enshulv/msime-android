@@ -1,0 +1,100 @@
+## zhuyin
+s [ㄋ|s] 30 9abfa2a82164550b ~ 年/prefix/ㄋ/1 ~ 您/prefix/ㄋ/1 ~ 你/prefix/ㄋ/1 ~ 內容/prefix/ㄋ/1 ~ 能/prefix/ㄋ/1 ~ 內/prefix/ㄋ/1 ~ 哪/prefix/ㄋ/1 ~ 那/prefix/ㄋ/1
+su [ㄋㄧ|su] 31 32f7d3a1f003f419 ~ 年/prefix/ㄋㄧ/2 ~ 您/prefix/ㄋㄧ/2 ~ 你/prefix/ㄋㄧ/2 ~ 妳/prefix/ㄋㄧ/2 ~ 你的/prefix/ㄋㄧ/2 ~ 年度/prefix/ㄋㄧ/2 ~ 暱稱/prefix/ㄋㄧ/2 ~ 你們/prefix/ㄋㄧ/2
+su3 [ㄋㄧˇ|su3] 13 2dc2ed94aca8b13e ~ 你/quanpin/ㄋㄧˇ/3 ~ 妳/quanpin/ㄋㄧˇ/3 ~ 擬/quanpin/ㄋㄧˇ/3 ~ 抳/quanpin/ㄋㄧˇ/3 ~ 馜/quanpin/ㄋㄧˇ/3 ~ 鑈/quanpin/ㄋㄧˇ/3 ~ 苨/quanpin/ㄋㄧˇ/3 ~ 隬/quanpin/ㄋㄧˇ/3
+su3cl3 [ㄋㄧˇㄏㄠˇ|su3cl3] 15 07fe01e3fa04f0de ~ 你好/quanpin/ㄋㄧˇㄏㄠˇ/6 ~ 妳好/quanpin/ㄋㄧˇㄏㄠˇ/6 ~ 你/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 妳/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 擬/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 抳/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 馜/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 鑈/quanpin/ㄋㄧˇㄏㄠˇ/3
+18 [ㄅㄚ|18] 29 7b52ef91fa0e1302 ~ 八十/prefix/ㄅㄚ/2 ~ 八/prefix/ㄅㄚ/2 ~ 把/prefix/ㄅㄚ/2 ~ 吧/prefix/ㄅㄚ/2 ~ 八月/prefix/ㄅㄚ/2 ~ 八年/prefix/ㄅㄚ/2 ~ 巴/prefix/ㄅㄚ/2 ~ 八卦/prefix/ㄅㄚ/2
+1 [ㄅ|1] 32 1d8754860b33d8b0 ~ 不/prefix/ㄅ/1 ~ 本/prefix/ㄅ/1 ~ 八十/prefix/ㄅ/1 ~ 版/prefix/ㄅ/1 ~ 被/prefix/ㄅ/1 ~ 八/prefix/ㄅ/1 ~ 把/prefix/ㄅ/1 ~ 報導/prefix/ㄅ/1
+8 [ㄚ|8] 29 6d507dd02221f1ef ~ 啊/prefix/ㄚ/1 ~ 阿/prefix/ㄚ/1 ~ 阿多諾/prefix/ㄚ/1 ~ 阿里山/prefix/ㄚ/1 ~ 阿波羅/prefix/ㄚ/1 ~ 阿什哈巴特/prefix/ㄚ/1 ~ 阿克拉/prefix/ㄚ/1 ~ 阿布加/prefix/ㄚ/1
+3 [|3] 1 7a364874d1163257 ~ 3/raw//1
+ji3 [ㄨㄛˇ|ji3] 3 9f710b8b3620211b ~ 我/quanpin/ㄨㄛˇ/3 ~ 捰/quanpin/ㄨㄛˇ/3 ~ 婐/quanpin/ㄨㄛˇ/3
+rup [ㄐㄧㄣ|rup] 32 483eac7c90b4ad72 ~ 今/prefix/ㄐㄧㄣ/3 ~ 金/prefix/ㄐㄧㄣ/3 ~ 今天/prefix/ㄐㄧㄣ/3 ~ 勁/prefix/ㄐㄧㄣ/3 ~ 浸/prefix/ㄐㄧㄣ/3 ~ 進/prefix/ㄐㄧㄣ/3 ~ 禁/prefix/ㄐㄧㄣ/3 ~ 進行/prefix/ㄐㄧㄣ/3
+rup4ji3 [ㄐㄧㄣˋㄨㄛˇ|rup4ji3] 23 126231344af4ebc1 ~ 勁我/sentence/ㄐㄧㄣˋㄨㄛˇ/7 ~ 勁/quanpin/ㄐㄧㄣˋㄨㄛˇ/4 ~ 浸/quanpin/ㄐㄧㄣˋㄨㄛˇ/4 ~ 進/quanpin/ㄐㄧㄣˋㄨㄛˇ/4 ~ 近/quanpin/ㄐㄧㄣˋㄨㄛˇ/4 ~ 禁/quanpin/ㄐㄧㄣˋㄨㄛˇ/4 ~ 盡/quanpin/ㄐㄧㄣˋㄨㄛˇ/4 ~ 晉/quanpin/ㄐㄧㄣˋㄨㄛˇ/4
+5j/ [ㄓㄨㄥ|5j/] 31 9a4b037329e5725d ~ 中/prefix/ㄓㄨㄥ/3 ~ 中央研究院/prefix/ㄓㄨㄥ/3 ~ 中心/prefix/ㄓㄨㄥ/3 ~ 中國/prefix/ㄓㄨㄥ/3 ~ 中華民國/prefix/ㄓㄨㄥ/3 ~ 中文/prefix/ㄓㄨㄥ/3 ~ 中國地方/prefix/ㄓㄨㄥ/3 ~ 中央社/prefix/ㄓㄨㄥ/3
+5j/ek7 [ㄓㄨㄥㄍㄜ˙|5j/ek7] 17 0721a5965df842d2 ~ 中/quanpin/ㄓㄨㄥㄍㄜ˙/3 ~ 忠/quanpin/ㄓㄨㄥㄍㄜ˙/3 ~ 鍾/quanpin/ㄓㄨㄥㄍㄜ˙/3 ~ 鐘/quanpin/ㄓㄨㄥㄍㄜ˙/3 ~ 終/quanpin/ㄓㄨㄥㄍㄜ˙/3 ~ 伀/quanpin/ㄓㄨㄥㄍㄜ˙/3 ~ 妐/quanpin/ㄓㄨㄥㄍㄜ˙/3 ~ 彸/quanpin/ㄓㄨㄥㄍㄜ˙/3
+su3cl3a87 [ㄋㄧˇㄏㄠˇㄇㄚ˙|su3cl3a87] 16 9a732484761d6ee5 ~ 你好嗎/sentence/ㄋㄧˇㄏㄠˇㄇㄚ˙/9 ~ 你/quanpin/ㄋㄧˇㄏㄠˇㄇㄚ˙/3 ~ 妳/quanpin/ㄋㄧˇㄏㄠˇㄇㄚ˙/3 ~ 擬/quanpin/ㄋㄧˇㄏㄠˇㄇㄚ˙/3 ~ 你好/quanpin/ㄋㄧˇㄏㄠˇㄇㄚ˙/6 ~ 妳好/quanpin/ㄋㄧˇㄏㄠˇㄇㄚ˙/6 ~ 抳/quanpin/ㄋㄧˇㄏㄠˇㄇㄚ˙/3 ~ 馜/quanpin/ㄋㄧˇㄏㄠˇㄇㄚ˙/3
+vu84 [ㄒㄧㄚˋ|vu84] 11 cd42a9f43f984aad ~ 下/quanpin/ㄒㄧㄚˋ/4 ~ 夏/quanpin/ㄒㄧㄚˋ/4 ~ 嚇/quanpin/ㄒㄧㄚˋ/4 ~ 廈/quanpin/ㄒㄧㄚˋ/4 ~ 暇/quanpin/ㄒㄧㄚˋ/4 ~ 鶷/quanpin/ㄒㄧㄚˋ/4 ~ 鏬/quanpin/ㄒㄧㄚˋ/4 ~ 欱/quanpin/ㄒㄧㄚˋ/4
+- [ㄦ|-] 29 aec92f03b8ede99d ~ 而/prefix/ㄦ/1 ~ 二/prefix/ㄦ/1 ~ 二十/prefix/ㄦ/1 ~ 兒童/prefix/ㄦ/1 ~ 而且/prefix/ㄦ/1 ~ 爾/prefix/ㄦ/1 ~ 耳/prefix/ㄦ/1 ~ 兒/prefix/ㄦ/1
+; [ㄤ|;] 17 d623b87d25303c69 ~ 昂貴/prefix/ㄤ/1 ~ 昂/prefix/ㄤ/1 ~ 盎/prefix/ㄤ/1 ~ 盎司/prefix/ㄤ/1 ~ 昂貴的/prefix/ㄤ/1 ~ 盎然/prefix/ㄤ/1 ~ 腌/prefix/ㄤ/1 ~ 骯髒/prefix/ㄤ/1
+, [ㄝ|,] 1 89cf25e1b21f8b14 ~ ㄝ/raw//1
+. [ㄡ|.] 31 3da9ddd82f935243 ~ 偶/prefix/ㄡ/1 ~ 歐/prefix/ㄡ/1 ~ 歐洲/prefix/ㄡ/1 ~ 偶像/prefix/ㄡ/1 ~ 歐美/prefix/ㄡ/1 ~ 偶爾/prefix/ㄡ/1 ~ 嘔/prefix/ㄡ/1 ~ 歐陽/prefix/ㄡ/1
+/ [ㄥ|/] 1 346ae8364d6f30ca ~ 鞥/prefix/ㄥ/1
+qqq [ㄆㄆㄆ|qqq] 1 70760993fcd345a5 ~ ㄆㄆㄆ/raw//3
+SU3 [ㄋㄧˇ|su3] 13 2dc2ed94aca8b13e ~ 你/quanpin/ㄋㄧˇ/3 ~ 妳/quanpin/ㄋㄧˇ/3 ~ 擬/quanpin/ㄋㄧˇ/3 ~ 抳/quanpin/ㄋㄧˇ/3 ~ 馜/quanpin/ㄋㄧˇ/3 ~ 鑈/quanpin/ㄋㄧˇ/3 ~ 苨/quanpin/ㄋㄧˇ/3 ~ 隬/quanpin/ㄋㄧˇ/3
+## type su3cl3
+s [ㄋ|s] 30 9abfa2a82164550b ~ 年/prefix/ㄋ/1 ~ 您/prefix/ㄋ/1 ~ 你/prefix/ㄋ/1 ~ 內容/prefix/ㄋ/1 ~ 能/prefix/ㄋ/1 ~ 內/prefix/ㄋ/1 ~ 哪/prefix/ㄋ/1 ~ 那/prefix/ㄋ/1
+u [ㄋㄧ|su] 31 32f7d3a1f003f419 ~ 年/prefix/ㄋㄧ/2 ~ 您/prefix/ㄋㄧ/2 ~ 你/prefix/ㄋㄧ/2 ~ 妳/prefix/ㄋㄧ/2 ~ 你的/prefix/ㄋㄧ/2 ~ 年度/prefix/ㄋㄧ/2 ~ 暱稱/prefix/ㄋㄧ/2 ~ 你們/prefix/ㄋㄧ/2
+3 [ㄋㄧˇ|su3] 13 2dc2ed94aca8b13e ~ 你/quanpin/ㄋㄧˇ/3 ~ 妳/quanpin/ㄋㄧˇ/3 ~ 擬/quanpin/ㄋㄧˇ/3 ~ 抳/quanpin/ㄋㄧˇ/3 ~ 馜/quanpin/ㄋㄧˇ/3 ~ 鑈/quanpin/ㄋㄧˇ/3 ~ 苨/quanpin/ㄋㄧˇ/3 ~ 隬/quanpin/ㄋㄧˇ/3
+c [ㄋㄧˇㄏ|su3c] 6 deb27d708784f00e ~ 你會/prefix/ㄋㄧˇㄏ/4 ~ 你好/prefix/ㄋㄧˇㄏ/4 ~ 妳好/prefix/ㄋㄧˇㄏ/4 ~ 妳會/prefix/ㄋㄧˇㄏ/4 ~ 你好嗎/prefix/ㄋㄧˇㄏ/4 ~ 妳好嗎/prefix/ㄋㄧˇㄏ/4
+l [ㄋㄧˇㄏㄠ|su3cl] 4 edad9c9b703bbf69 ~ 你好/prefix/ㄋㄧˇㄏㄠ/5 ~ 妳好/prefix/ㄋㄧˇㄏㄠ/5 ~ 你好嗎/prefix/ㄋㄧˇㄏㄠ/5 ~ 妳好嗎/prefix/ㄋㄧˇㄏㄠ/5
+3 [ㄋㄧˇㄏㄠˇ|su3cl3] 15 07fe01e3fa04f0de ~ 你好/quanpin/ㄋㄧˇㄏㄠˇ/6 ~ 妳好/quanpin/ㄋㄧˇㄏㄠˇ/6 ~ 你/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 妳/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 擬/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 抳/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 馜/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 鑈/quanpin/ㄋㄧˇㄏㄠˇ/3
+< [ㄋㄧˇㄏㄠ|su3cl] 4 edad9c9b703bbf69 ~ 你好/prefix/ㄋㄧˇㄏㄠ/5 ~ 妳好/prefix/ㄋㄧˇㄏㄠ/5 ~ 你好嗎/prefix/ㄋㄧˇㄏㄠ/5 ~ 妳好嗎/prefix/ㄋㄧˇㄏㄠ/5
+< [ㄋㄧˇㄏ|su3c] 6 deb27d708784f00e ~ 你會/prefix/ㄋㄧˇㄏ/4 ~ 你好/prefix/ㄋㄧˇㄏ/4 ~ 妳好/prefix/ㄋㄧˇㄏ/4 ~ 妳會/prefix/ㄋㄧˇㄏ/4 ~ 你好嗎/prefix/ㄋㄧˇㄏ/4 ~ 妳好嗎/prefix/ㄋㄧˇㄏ/4
+< [ㄋㄧˇ|su3] 13 2dc2ed94aca8b13e ~ 你/quanpin/ㄋㄧˇ/3 ~ 妳/quanpin/ㄋㄧˇ/3 ~ 擬/quanpin/ㄋㄧˇ/3 ~ 抳/quanpin/ㄋㄧˇ/3 ~ 馜/quanpin/ㄋㄧˇ/3 ~ 鑈/quanpin/ㄋㄧˇ/3 ~ 苨/quanpin/ㄋㄧˇ/3 ~ 隬/quanpin/ㄋㄧˇ/3
+< [ㄋㄧ|su] 31 32f7d3a1f003f419 ~ 年/prefix/ㄋㄧ/2 ~ 您/prefix/ㄋㄧ/2 ~ 你/prefix/ㄋㄧ/2 ~ 妳/prefix/ㄋㄧ/2 ~ 你的/prefix/ㄋㄧ/2 ~ 年度/prefix/ㄋㄧ/2 ~ 暱稱/prefix/ㄋㄧ/2 ~ 你們/prefix/ㄋㄧ/2
+< [ㄋ|s] 30 9abfa2a82164550b ~ 年/prefix/ㄋ/1 ~ 您/prefix/ㄋ/1 ~ 你/prefix/ㄋ/1 ~ 內容/prefix/ㄋ/1 ~ 能/prefix/ㄋ/1 ~ 內/prefix/ㄋ/1 ~ 哪/prefix/ㄋ/1 ~ 那/prefix/ㄋ/1
+< [|] 0 14650fb0739d0383
+<empty 0
+## partial su3cl3a87
+su3cl3a87 [ㄋㄧˇㄏㄠˇㄇㄚ˙|su3cl3a87] 16 9a732484761d6ee5 ~ 你好嗎/sentence/ㄋㄧˇㄏㄠˇㄇㄚ˙/9 ~ 你/quanpin/ㄋㄧˇㄏㄠˇㄇㄚ˙/3 ~ 妳/quanpin/ㄋㄧˇㄏㄠˇㄇㄚ˙/3 ~ 擬/quanpin/ㄋㄧˇㄏㄠˇㄇㄚ˙/3 ~ 你好/quanpin/ㄋㄧˇㄏㄠˇㄇㄚ˙/6 ~ 妳好/quanpin/ㄋㄧˇㄏㄠˇㄇㄚ˙/6 ~ 抳/quanpin/ㄋㄧˇㄏㄠˇㄇㄚ˙/3 ~ 馜/quanpin/ㄋㄧˇㄏㄠˇㄇㄚ˙/3
+select 1 => 你
+  [ㄏㄠˇㄇㄚ˙|cl3a87] 2 bbe96d963c81327a ~ 好嗎/quanpin/ㄏㄠˇㄇㄚ˙/6 ~ 好/quanpin/ㄏㄠˇㄇㄚ˙/3
+select 1 => 好
+  [ㄇㄚ˙|a87] 3 b563a4a93bb97356 ~ 嗎/quanpin/ㄇㄚ˙/3 ~ 嘛/quanpin/ㄇㄚ˙/3 ~ 蟆/quanpin/ㄇㄚ˙/3
+select 0 => 嗎
+  [|] 0 14650fb0739d0383
+user ㄋㄧˇ:你:1 ㄏㄠˇ:好:1 ㄇㄚ˙:嗎:1
+su3cl3a87 [ㄋㄧˇㄏㄠˇㄇㄚ˙|su3cl3a87] 16 9a732484761d6ee5 ~ 你好嗎/sentence/ㄋㄧˇㄏㄠˇㄇㄚ˙/9 ~ 你/quanpin/ㄋㄧˇㄏㄠˇㄇㄚ˙/3 ~ 妳/quanpin/ㄋㄧˇㄏㄠˇㄇㄚ˙/3 ~ 擬/quanpin/ㄋㄧˇㄏㄠˇㄇㄚ˙/3 ~ 你好/quanpin/ㄋㄧˇㄏㄠˇㄇㄚ˙/6 ~ 妳好/quanpin/ㄋㄧˇㄏㄠˇㄇㄚ˙/6 ~ 抳/quanpin/ㄋㄧˇㄏㄠˇㄇㄚ˙/3 ~ 馜/quanpin/ㄋㄧˇㄏㄠˇㄇㄚ˙/3
+## learn su3cl3
+su3cl3 [ㄋㄧˇㄏㄠˇ|su3cl3] 15 07fe01e3fa04f0de ~ 你好/quanpin/ㄋㄧˇㄏㄠˇ/6 ~ 妳好/quanpin/ㄋㄧˇㄏㄠˇ/6 ~ 你/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 妳/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 擬/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 抳/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 馜/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 鑈/quanpin/ㄋㄧˇㄏㄠˇ/3
+select 2 => 你
+  [ㄏㄠˇ|cl3] 1 cefb8630709a2372 ~ 好/quanpin/ㄏㄠˇ/3
+user ㄋㄧˇ:你:1
+su3cl3 [ㄋㄧˇㄏㄠˇ|su3cl3] 15 07fe01e3fa04f0de ~ 你好/quanpin/ㄋㄧˇㄏㄠˇ/6 ~ 妳好/quanpin/ㄋㄧˇㄏㄠˇ/6 ~ 你/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 妳/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 擬/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 抳/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 馜/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 鑈/quanpin/ㄋㄧˇㄏㄠˇ/3
+pin 妳 => 1
+  [ㄋㄧˇㄏㄠˇ|su3cl3] 15 e11e75c3ee8c021c ~ 你好/quanpin/ㄋㄧˇㄏㄠˇ/6 ~ 妳好/quanpin/ㄋㄧˇㄏㄠˇ/6 ~ 妳/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 你/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 擬/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 抳/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 馜/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 鑈/quanpin/ㄋㄧˇㄏㄠˇ/3
+su3cl3 [ㄋㄧˇㄏㄠˇ|su3cl3] 15 e11e75c3ee8c021c ~ 你好/quanpin/ㄋㄧˇㄏㄠˇ/6 ~ 妳好/quanpin/ㄋㄧˇㄏㄠˇ/6 ~ 妳/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 你/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 擬/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 抳/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 馜/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 鑈/quanpin/ㄋㄧˇㄏㄠˇ/3
+delete 你好 => 0
+  [ㄋㄧˇㄏㄠˇ|su3cl3] 15 e11e75c3ee8c021c ~ 你好/quanpin/ㄋㄧˇㄏㄠˇ/6 ~ 妳好/quanpin/ㄋㄧˇㄏㄠˇ/6 ~ 妳/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 你/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 擬/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 抳/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 馜/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 鑈/quanpin/ㄋㄧˇㄏㄠˇ/3
+su3cl3 [ㄋㄧˇㄏㄠˇ|su3cl3] 15 e11e75c3ee8c021c ~ 你好/quanpin/ㄋㄧˇㄏㄠˇ/6 ~ 妳好/quanpin/ㄋㄧˇㄏㄠˇ/6 ~ 妳/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 你/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 擬/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 抳/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 馜/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 鑈/quanpin/ㄋㄧˇㄏㄠˇ/3
+delete 妳好 => 0
+  [ㄋㄧˇㄏㄠˇ|su3cl3] 15 e11e75c3ee8c021c ~ 你好/quanpin/ㄋㄧˇㄏㄠˇ/6 ~ 妳好/quanpin/ㄋㄧˇㄏㄠˇ/6 ~ 妳/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 你/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 擬/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 抳/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 馜/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 鑈/quanpin/ㄋㄧˇㄏㄠˇ/3
+select 99 => 
+  [ㄋㄧˇㄏㄠˇ|su3cl3] 15 e11e75c3ee8c021c ~ 你好/quanpin/ㄋㄧˇㄏㄠˇ/6 ~ 妳好/quanpin/ㄋㄧˇㄏㄠˇ/6 ~ 妳/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 你/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 擬/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 抳/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 馜/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 鑈/quanpin/ㄋㄧˇㄏㄠˇ/3
+## space su3cl3
+space => _
+  [|] 0 14650fb0739d0383
+su3cl3 [ㄋㄧˇㄏㄠˇ|su3cl3] 15 07fe01e3fa04f0de ~ 你好/quanpin/ㄋㄧˇㄏㄠˇ/6 ~ 妳好/quanpin/ㄋㄧˇㄏㄠˇ/6 ~ 你/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 妳/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 擬/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 抳/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 馜/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 鑈/quanpin/ㄋㄧˇㄏㄠˇ/3
+space => 你好
+  [|] 0 14650fb0739d0383
+su3cl3 [ㄋㄧˇㄏㄠˇ|su3cl3] 15 07fe01e3fa04f0de ~ 你好/quanpin/ㄋㄧˇㄏㄠˇ/6 ~ 妳好/quanpin/ㄋㄧˇㄏㄠˇ/6 ~ 你/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 妳/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 擬/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 抳/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 馜/quanpin/ㄋㄧˇㄏㄠˇ/3 ~ 鑈/quanpin/ㄋㄧˇㄏㄠˇ/3
+commit_raw => su3cl3
+  [|] 0 14650fb0739d0383
+commit_raw => 
+  [|] 0 14650fb0739d0383
+## zhuyin tone space
+s [ㄋ|s] 30 9abfa2a82164550b ~ 年/prefix/ㄋ/1 ~ 您/prefix/ㄋ/1 ~ 你/prefix/ㄋ/1 ~ 內容/prefix/ㄋ/1 ~ 能/prefix/ㄋ/1 ~ 內/prefix/ㄋ/1 ~ 哪/prefix/ㄋ/1 ~ 那/prefix/ㄋ/1
+u [ㄋㄧ|su] 31 32f7d3a1f003f419 ~ 年/prefix/ㄋㄧ/2 ~ 您/prefix/ㄋㄧ/2 ~ 你/prefix/ㄋㄧ/2 ~ 妳/prefix/ㄋㄧ/2 ~ 你的/prefix/ㄋㄧ/2 ~ 年度/prefix/ㄋㄧ/2 ~ 暱稱/prefix/ㄋㄧ/2 ~ 你們/prefix/ㄋㄧ/2
+space => 
+  [ㄋㄧ|su_] 1 3f1aa5b04116c216 ~ ㄋㄧ/raw//3
+space => ㄋㄧ
+  [|] 0 14650fb0739d0383
+1 [ㄅ|1] 32 1d8754860b33d8b0 ~ 不/prefix/ㄅ/1 ~ 本/prefix/ㄅ/1 ~ 八十/prefix/ㄅ/1 ~ 版/prefix/ㄅ/1 ~ 被/prefix/ㄅ/1 ~ 八/prefix/ㄅ/1 ~ 把/prefix/ㄅ/1 ~ 報導/prefix/ㄅ/1
+8 [ㄅㄚ|18] 29 7b52ef91fa0e1302 ~ 八十/prefix/ㄅㄚ/2 ~ 八/prefix/ㄅㄚ/2 ~ 把/prefix/ㄅㄚ/2 ~ 吧/prefix/ㄅㄚ/2 ~ 八月/prefix/ㄅㄚ/2 ~ 八年/prefix/ㄅㄚ/2 ~ 巴/prefix/ㄅㄚ/2 ~ 八卦/prefix/ㄅㄚ/2
+space => 
+  [ㄅㄚ|18_] 13 764b93a8c1175a82 ~ 八/quanpin/ㄅㄚ/3 ~ 巴/quanpin/ㄅㄚ/3 ~ 吧/quanpin/ㄅㄚ/3 ~ 捌/quanpin/ㄅㄚ/3 ~ 疤/quanpin/ㄅㄚ/3 ~ 芭/quanpin/ㄅㄚ/3 ~ 扒/quanpin/ㄅㄚ/3 ~ 笆/quanpin/ㄅㄚ/3
+space => 八
+  [|] 0 14650fb0739d0383
+s [ㄋ|s] 30 9abfa2a82164550b ~ 年/prefix/ㄋ/1 ~ 您/prefix/ㄋ/1 ~ 你/prefix/ㄋ/1 ~ 內容/prefix/ㄋ/1 ~ 能/prefix/ㄋ/1 ~ 內/prefix/ㄋ/1 ~ 哪/prefix/ㄋ/1 ~ 那/prefix/ㄋ/1
+u [ㄋㄧ|su] 31 32f7d3a1f003f419 ~ 年/prefix/ㄋㄧ/2 ~ 您/prefix/ㄋㄧ/2 ~ 你/prefix/ㄋㄧ/2 ~ 妳/prefix/ㄋㄧ/2 ~ 你的/prefix/ㄋㄧ/2 ~ 年度/prefix/ㄋㄧ/2 ~ 暱稱/prefix/ㄋㄧ/2 ~ 你們/prefix/ㄋㄧ/2
+3 [ㄋㄧˇ|su3] 13 2dc2ed94aca8b13e ~ 你/quanpin/ㄋㄧˇ/3 ~ 妳/quanpin/ㄋㄧˇ/3 ~ 擬/quanpin/ㄋㄧˇ/3 ~ 抳/quanpin/ㄋㄧˇ/3 ~ 馜/quanpin/ㄋㄧˇ/3 ~ 鑈/quanpin/ㄋㄧˇ/3 ~ 苨/quanpin/ㄋㄧˇ/3 ~ 隬/quanpin/ㄋㄧˇ/3
+space => 你
+  [|] 0 14650fb0739d0383
+space => _
+  [|] 0 14650fb0739d0383
+s [ㄋ|s] 30 9abfa2a82164550b ~ 年/prefix/ㄋ/1 ~ 您/prefix/ㄋ/1 ~ 你/prefix/ㄋ/1 ~ 內容/prefix/ㄋ/1 ~ 能/prefix/ㄋ/1 ~ 內/prefix/ㄋ/1 ~ 哪/prefix/ㄋ/1 ~ 那/prefix/ㄋ/1
+u [ㄋㄧ|su] 31 32f7d3a1f003f419 ~ 年/prefix/ㄋㄧ/2 ~ 您/prefix/ㄋㄧ/2 ~ 你/prefix/ㄋㄧ/2 ~ 妳/prefix/ㄋㄧ/2 ~ 你的/prefix/ㄋㄧ/2 ~ 年度/prefix/ㄋㄧ/2 ~ 暱稱/prefix/ㄋㄧ/2 ~ 你們/prefix/ㄋㄧ/2
+'! [ㄋㄧ|su] 31 32f7d3a1f003f419 ~ 年/prefix/ㄋㄧ/2 ~ 您/prefix/ㄋㄧ/2 ~ 你/prefix/ㄋㄧ/2 ~ 妳/prefix/ㄋㄧ/2 ~ 你的/prefix/ㄋㄧ/2 ~ 年度/prefix/ㄋㄧ/2 ~ 暱稱/prefix/ㄋㄧ/2 ~ 你們/prefix/ㄋㄧ/2
+< [ㄋ|s] 30 9abfa2a82164550b ~ 年/prefix/ㄋ/1 ~ 您/prefix/ㄋ/1 ~ 你/prefix/ㄋ/1 ~ 內容/prefix/ㄋ/1 ~ 能/prefix/ㄋ/1 ~ 內/prefix/ㄋ/1 ~ 哪/prefix/ㄋ/1 ~ 那/prefix/ㄋ/1
+< [|] 0 14650fb0739d0383
+<empty 0

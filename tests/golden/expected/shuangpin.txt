@@ -1,0 +1,846 @@
+## shuangpin 0
+nihc [nihc|nihc] 10 adfdbf49c84ecb1a ~ 你好/quanpin/nihao/4 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2
+nih [nih|nih] 32 f8320fffec082330 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3 ~ 你还要/prefix/nih/3
+vsgo [vsgo|vsgo] 7 3a5f20e49197e714 ~ 中国/quanpin/zhongguo/4 ~ 中/quanpin/zhong/2 ~ 种/quanpin/zhong/2 ~ 重/quanpin/zhong/2 ~ 众/quanpin/zhong/2 ~ 终/quanpin/zhong/2 ~ 钟/quanpin/zhong/2
+vsg [vsg|vsg] 32 da3ca567b6e0ce9d ~ 中国/prefix/zhongg/3 ~ 中国人/prefix/zhongg/3 ~ 中国队/prefix/zhongg/3 ~ 中国市场/prefix/zhongg/3 ~ 中国人的/prefix/zhongg/3 ~ 中国大陆/prefix/zhongg/3 ~ 中国古代/prefix/zhongg/3 ~ 中规中矩/prefix/zhongg/3
+uijp [uijp|uijp] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+uij [uij|uij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+woxlni [woxlni|woxlni] 14 5a45296cce787fcd ~ 我想你/quanpin/woxiangni/6 ~ 我向你保证/completion//6 ~ 我向你道歉/completion//6 ~ 我向你/quanpin/woxiangni/6 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/4 ~ 沃/quanpin/wo/2
+woxln [woxln|woxln] 10 b03998c255b501ed ~ 我想你/prefix/woxiangn/5 ~ 我向你/prefix/woxiangn/5 ~ 我想那/prefix/woxiangn/5 ~ 我想您/prefix/woxiangn/5 ~ 我向你保证/prefix/woxiangn/5 ~ 我向你道歉/prefix/woxiangn/5 ~ 我想/quanpin/woxiang/4 ~ 我乡/quanpin/woxiang/4
+vshxrfmb [vshxrfmb|vshxrfmb] 11 e4769f78537baec4 ~ 中华人民/sentence//8 ~ 中华人民共和国/completion//8 ~ 中华人民共和国保险法/completion//8 ~ 中/quanpin/zhong/2 ~ 种/quanpin/zhong/2 ~ 重/quanpin/zhong/2 ~ 众/quanpin/zhong/2 ~ 中华/quanpin/zhonghua/4
+vshxrfm [vshxrfm|vshxrfm] 24 45d76bbb9b6e17c1 ~ 中华人民共和国/prefix//7 ~ 中华人民共和国与印度共和国联合声明/prefix//7 ~ 中华人民共和国专利局/prefix//7 ~ 中华人民共和国个人所得税法/prefix//7 ~ 中华人民共和国中外合资经营企业所得税法/prefix//7 ~ 中华人民共和国中小企业促进法/prefix//7 ~ 中华人民共和国主席/prefix//7 ~ 中华人民共和国主席令第六十五号/prefix//7
+aayi [aayi|aayi] 11 ae9ae346f9dd73a7 ~ 阿姨/quanpin/ayi/4 ~ 阿依/quanpin/ayi/4 ~ 阿以/quanpin/ayi/4 ~ 阿义/quanpin/ayi/4 ~ 阿忆/quanpin/ayi/4 ~ 啊/quanpin/a/2 ~ 阿/quanpin/a/2 ~ 锕/quanpin/a/2
+aay [aay|aay] 32 e2be346036b1b3dc ~ 阿姨/prefix/ay/3 ~ 阿姨说/prefix/ay/3 ~ 阿姨们/prefix/ay/3 ~ 阿依/prefix/ay/3 ~ 阿玉/prefix/ay/3 ~ 阿云/prefix/ay/3 ~ 阿语/prefix/ay/3 ~ 阿姨家/prefix/ay/3
+xm [xm|xm] 24 73a0a19e891483fc ~ 先/quanpin/xian/2 ~ 现/quanpin/xian/2 ~ 线/quanpin/xian/2 ~ 显/quanpin/xian/2 ~ 险/quanpin/xian/2 ~ 限/quanpin/xian/2 ~ 县/quanpin/xian/2 ~ 鲜/quanpin/xian/2
+x [x|x] 24 ff1a13d3c4b461f7 ~ 下/prefix/x/1 ~ 希望/prefix/x/1 ~ 下面/prefix/x/1 ~ 喜欢/prefix/x/1 ~ 先/prefix/x/1 ~ 系统/prefix/x/1 ~ 系列/prefix/x/1 ~ 细节/prefix/x/1
+anqr [anqr|anqr] 7 404c6e20338b48a0 ~ 安全/quanpin/anquan/4 ~ 按/quanpin/an/2 ~ 安/quanpin/an/2 ~ 案/quanpin/an/2 ~ 暗/quanpin/an/2 ~ 俺/quanpin/an/2 ~ 岸/quanpin/an/2
+anq [anq|anq] 32 4330f2eaca04c3bb ~ 安全/prefix/anq/3 ~ 安全性/prefix/anq/3 ~ 安全的/prefix/anq/3 ~ 安全感/prefix/anq/3 ~ 安全问题/prefix/anq/3 ~ 安崎/prefix/anq/3 ~ 安全带/prefix/anq/3 ~ 安全座椅/prefix/anq/3
+ulpb [ulpb|ulpb] 7 38d1895f827f452f ~ 双品/sentence//4 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
+ulp [ulp|ulp] 10 c5b27172dd3a36f2 ~ 双排/prefix/shuangp/3 ~ 双拼饭/prefix/shuangp/3 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
+lvse [lvse|lvse] 7 c707944c1106dcd5 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
+lvs [lvs|lvs] 32 e4ff3e2d4c06e5d0 ~ 绿色/prefix/lvs/3 ~ 律师/prefix/lvs/3 ~ 绿色的/prefix/lvs/3 ~ 律师事务/prefix/lvs/3 ~ 律所/prefix/lvs/3 ~ 绿树/prefix/lvs/3 ~ 绿色能源/prefix/lvs/3 ~ 旅社/prefix/lvs/3
+erqp [erqp|erqp] 7 f923e9e13a6f3b6b ~ 而且/quanpin/erqie/4 ~ 而/quanpin/er/2 ~ 儿/quanpin/er/2 ~ 二/quanpin/er/2 ~ 贰/quanpin/er/2 ~ 尔/quanpin/er/2 ~ 耳/quanpin/er/2
+erq [erq|erq] 32 53faac6bc3b6e1be ~ 而且/prefix/erq/3 ~ 而且是/prefix/erq/3 ~ 而且还/prefix/erq/3 ~ 而且在/prefix/erq/3 ~ 而去/prefix/erq/3 ~ 而且这个/prefix/erq/3 ~ 而且也/prefix/erq/3 ~ 而且还是/prefix/erq/3
+ykxs [ykxs|ykxs] 7 f8bd99171b2dad6f ~ 英雄/quanpin/yingxiong/4 ~ 应/quanpin/ying/2 ~ 硬/quanpin/ying/2 ~ 影/quanpin/ying/2 ~ 英/quanpin/ying/2 ~ 营/quanpin/ying/2 ~ 迎/quanpin/ying/2
+ykx [ykx|ykx] 32 b4d880bc5104da27 ~ 影响/prefix/yingx/3 ~ 英雄/prefix/yingx/3 ~ 营销/prefix/yingx/3 ~ 影响力/prefix/yingx/3 ~ 影响到/prefix/yingx/3 ~ 影响了/prefix/yingx/3 ~ 影像/prefix/yingx/3 ~ 营销号/prefix/yingx/3
+a [a|a] 24 a73dcd0538ff33cc ~ 啊/prefix/a/1 ~ 哎/prefix/a/1 ~ 唉/prefix/a/1 ~ 爱/prefix/a/1 ~ 阿里/prefix/a/1 ~ 爱好者/prefix/a/1 ~ 爱好/prefix/a/1 ~ 阿姨/prefix/a/1
+n [n|n] 24 8d2524630a5b04a8 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1 ~ 那些/prefix/n/1 ~ 那个/prefix/n/1 ~ 那种/prefix/n/1 ~ 哪/prefix/n/1 ~ 拿/prefix/n/1
+v [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
+vv [vv|vv] 24 09b202a35975775b ~ 追/quanpin/zhui/2 ~ 椎/quanpin/zhui/2 ~ 坠/quanpin/zhui/2 ~ 缀/quanpin/zhui/2 ~ 赘/quanpin/zhui/2 ~ 锥/quanpin/zhui/2 ~ 惴/quanpin/zhui/2 ~ 隹/quanpin/zhui/2
+v1+2 [v1+2|v1+2] 3 da500222f1e1a28a ~ 3/vmode/计算/4 ~ 三/vmode/中文数字/4 ~ 叁/vmode/大写数字/4
+rq [rq|rq] 1 c4ed1b3fd8eaa95a ~ rq/raw//2
+weixiao [weixiao|weixiao] 24 cb397f06735de7ab ~ 哦/prefix/o/1 ~ 欧洲/prefix/o/1 ~ 偶尔/prefix/o/1 ~ 欧美/prefix/o/1 ~ 偶像/prefix/o/1 ~ 欧元/prefix/o/1 ~ 欧冠/prefix/o/1 ~ 偶然/prefix/o/1
+Ni [ni|ni] 25 7151648d3aaf80e2 ~ Ni/raw//2 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2
+nihcE [nihce|nihce] 4 7fd870c9d238acf5 ~ 你好/quanpin/nihao/4 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4
+a; [a;|a;] 1 03cbcbd4b6e18d27 ~ a;/raw//2
+; [;|;] 1 da04cb538da4728f ~ ;/raw//1
+' [|] 0 14650fb0739d0383
+qqqq [qqqq|qqqq] 8 07ef6bf6d7fa8c3f ~ 球球/quanpin/qiuqiu/4 ~ 求求/quanpin/qiuqiu/4 ~ 求/quanpin/qiu/2 ~ 球/quanpin/qiu/2 ~ 秋/quanpin/qiu/2 ~ 丘/quanpin/qiu/2 ~ 邱/quanpin/qiu/2 ~ 囚/quanpin/qiu/2
+## type uijp
+u [u|u] 24 27a960588becc64f ~ U盾/prefix/u/1 ~ U盘/prefix/u/1 ~ U盘存储/prefix/u/1 ~ U形/prefix/u/1 ~ U形管/prefix/u/1 ~ U型锁/prefix/u/1 ~ UC浏览器/prefix/u/1 ~ UC小编/prefix/u/1
+i [ui|ui] 24 4e5e911357d48d38 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2 ~ 式/quanpin/shi/2
+j [uij|uij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+p [uijp|uijp] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+< [uij|uij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+< [ui|ui] 24 4e5e911357d48d38 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2 ~ 式/quanpin/shi/2
+< [u|u] 24 27a960588becc64f ~ U盾/prefix/u/1 ~ U盘/prefix/u/1 ~ U盘存储/prefix/u/1 ~ U形/prefix/u/1 ~ U形管/prefix/u/1 ~ U型锁/prefix/u/1 ~ UC浏览器/prefix/u/1 ~ UC小编/prefix/u/1
+< [|] 0 14650fb0739d0383
+<empty 0
+## partial nihcuijp
+nihcuijp [nihcuijp|nihcuijp] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
+select 1 => 你
+  [hcuijp|hcuijp] 13 6276e415e7e592e1 ~ 好世界/sentence//6 ~ 好世界广场/completion//6 ~ 好世界投资/completion//6 ~ 好/quanpin/hao/2 ~ 号/quanpin/hao/2 ~ 好事/quanpin/haoshi/4 ~ 好使/quanpin/haoshi/4 ~ 豪/quanpin/hao/2
+select 3 => 好
+  [uijp|uijp] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 4 => 是
+  [jp|jp] 24 f6175ce6a828b7e8 ~ 姐/quanpin/jie/2 ~ 借/quanpin/jie/2 ~ 接/quanpin/jie/2 ~ 结/quanpin/jie/2 ~ 解/quanpin/jie/2 ~ 节/quanpin/jie/2 ~ 界/quanpin/jie/2 ~ 届/quanpin/jie/2
+select 0 => 姐
+  [|] 0 14650fb0739d0383
+user ni:你:1 hao:好:1 shi:是:1 jie:姐:1
+nihcuijp [nihcuijp|nihcuijp] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
+## learn uijp
+uijp [uijp|uijp] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 2 => 师姐
+  [|] 0 14650fb0739d0383
+user shi'jie:师姐:1
+uijp [uijp|uijp] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+pin 视界 => 1
+  [uijp|uijp] 10 8c98da1d37852a72 ~ 视界/user//4 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+uijp [uijp|uijp] 10 8c98da1d37852a72 ~ 视界/user//4 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+delete 视界 => 1
+  [uijp|uijp] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+uijp [uijp|uijp] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+delete 世界 => 0
+  [uijp|uijp] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 99 => 
+  [uijp|uijp] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+## space uijp
+space => _
+  [|] 0 14650fb0739d0383
+uijp [uijp|uijp] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+space => 世界
+  [|] 0 14650fb0739d0383
+uijp [uijp|uijp] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+commit_raw => uijp
+  [|] 0 14650fb0739d0383
+commit_raw => 
+  [|] 0 14650fb0739d0383
+## shuangpin helpcode 0
+a [a|a] 24 a73dcd0538ff33cc ~ 啊/prefix/a/1 ~ 哎/prefix/a/1 ~ 唉/prefix/a/1 ~ 爱/prefix/a/1 ~ 阿里/prefix/a/1 ~ 爱好者/prefix/a/1 ~ 爱好/prefix/a/1 ~ 阿姨/prefix/a/1
+a [aa|aa] 11 16ede350e4eaa994 ~ 啊/quanpin/a/2 ~ 阿/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 呵/quanpin/a/2 ~ 錒/quanpin/a/2
+E [aaE|aae] 11 28ac373588b57f49 ~ 阿/quanpin/a 辅/2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 呵/quanpin/a/2 ~ 錒/quanpin/a/2
+K [aaEK|aaek] 1 505084db168a7f79 ~ 阿/quanpin/a 辅/2
+nihcR [nihcR|nihcr] 10 ac4e3ac5989c73ff ~ 你好/quanpin/nihao 辅/4 ~ 你号/quanpin/nihao 辅/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 你/quanpin/ni 辅/2 ~ 拟/quanpin/ni 辅/2 ~ 腻/quanpin/ni 辅/2 ~ 泥/quanpin/ni/2
+niR [niR|nir] 24 417308ddf121ac01 ~ 你/quanpin/ni 辅/2 ~ 拟/quanpin/ni 辅/2 ~ 腻/quanpin/ni 辅/2 ~ 倪/quanpin/ni 辅/2 ~ 伲/quanpin/ni 辅/2 ~ 薿/quanpin/ni 辅/2 ~ 泥/quanpin/ni/2 ~ 逆/quanpin/ni/2
+## shuangpin 1
+nihk [nihk|nihk] 10 adfdbf49c84ecb1a ~ 你好/quanpin/nihao/4 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2
+nih [nih|nih] 32 f8320fffec082330 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3 ~ 你还要/prefix/nih/3
+vsgo [vsgo|vsgo] 7 3a5f20e49197e714 ~ 中国/quanpin/zhongguo/4 ~ 中/quanpin/zhong/2 ~ 种/quanpin/zhong/2 ~ 重/quanpin/zhong/2 ~ 众/quanpin/zhong/2 ~ 终/quanpin/zhong/2 ~ 钟/quanpin/zhong/2
+vsg [vsg|vsg] 32 da3ca567b6e0ce9d ~ 中国/prefix/zhongg/3 ~ 中国人/prefix/zhongg/3 ~ 中国队/prefix/zhongg/3 ~ 中国市场/prefix/zhongg/3 ~ 中国人的/prefix/zhongg/3 ~ 中国大陆/prefix/zhongg/3 ~ 中国古代/prefix/zhongg/3 ~ 中规中矩/prefix/zhongg/3
+uijx [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+uij [uij|uij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+woxdni [woxdni|woxdni] 14 5a45296cce787fcd ~ 我想你/quanpin/woxiangni/6 ~ 我向你保证/completion//6 ~ 我向你道歉/completion//6 ~ 我向你/quanpin/woxiangni/6 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/4 ~ 沃/quanpin/wo/2
+woxdn [woxdn|woxdn] 10 b03998c255b501ed ~ 我想你/prefix/woxiangn/5 ~ 我向你/prefix/woxiangn/5 ~ 我想那/prefix/woxiangn/5 ~ 我想您/prefix/woxiangn/5 ~ 我向你保证/prefix/woxiangn/5 ~ 我向你道歉/prefix/woxiangn/5 ~ 我想/quanpin/woxiang/4 ~ 我乡/quanpin/woxiang/4
+vshwrfmn [vshwrfmn|vshwrfmn] 11 e4769f78537baec4 ~ 中华人民/sentence//8 ~ 中华人民共和国/completion//8 ~ 中华人民共和国保险法/completion//8 ~ 中/quanpin/zhong/2 ~ 种/quanpin/zhong/2 ~ 重/quanpin/zhong/2 ~ 众/quanpin/zhong/2 ~ 中华/quanpin/zhonghua/4
+vshwrfm [vshwrfm|vshwrfm] 24 45d76bbb9b6e17c1 ~ 中华人民共和国/prefix//7 ~ 中华人民共和国与印度共和国联合声明/prefix//7 ~ 中华人民共和国专利局/prefix//7 ~ 中华人民共和国个人所得税法/prefix//7 ~ 中华人民共和国中外合资经营企业所得税法/prefix//7 ~ 中华人民共和国中小企业促进法/prefix//7 ~ 中华人民共和国主席/prefix//7 ~ 中华人民共和国主席令第六十五号/prefix//7
+aayi [aayi|aayi] 11 ae9ae346f9dd73a7 ~ 阿姨/quanpin/ayi/4 ~ 阿依/quanpin/ayi/4 ~ 阿以/quanpin/ayi/4 ~ 阿义/quanpin/ayi/4 ~ 阿忆/quanpin/ayi/4 ~ 啊/quanpin/a/2 ~ 阿/quanpin/a/2 ~ 锕/quanpin/a/2
+aay [aay|aay] 32 e2be346036b1b3dc ~ 阿姨/prefix/ay/3 ~ 阿姨说/prefix/ay/3 ~ 阿姨们/prefix/ay/3 ~ 阿依/prefix/ay/3 ~ 阿玉/prefix/ay/3 ~ 阿云/prefix/ay/3 ~ 阿语/prefix/ay/3 ~ 阿姨家/prefix/ay/3
+xm [xm|xm] 24 73a0a19e891483fc ~ 先/quanpin/xian/2 ~ 现/quanpin/xian/2 ~ 线/quanpin/xian/2 ~ 显/quanpin/xian/2 ~ 险/quanpin/xian/2 ~ 限/quanpin/xian/2 ~ 县/quanpin/xian/2 ~ 鲜/quanpin/xian/2
+x [x|x] 24 ff1a13d3c4b461f7 ~ 下/prefix/x/1 ~ 希望/prefix/x/1 ~ 下面/prefix/x/1 ~ 喜欢/prefix/x/1 ~ 先/prefix/x/1 ~ 系统/prefix/x/1 ~ 系列/prefix/x/1 ~ 细节/prefix/x/1
+anqr [anqr|anqr] 7 404c6e20338b48a0 ~ 安全/quanpin/anquan/4 ~ 按/quanpin/an/2 ~ 安/quanpin/an/2 ~ 案/quanpin/an/2 ~ 暗/quanpin/an/2 ~ 俺/quanpin/an/2 ~ 岸/quanpin/an/2
+anq [anq|anq] 32 4330f2eaca04c3bb ~ 安全/prefix/anq/3 ~ 安全性/prefix/anq/3 ~ 安全的/prefix/anq/3 ~ 安全感/prefix/anq/3 ~ 安全问题/prefix/anq/3 ~ 安崎/prefix/anq/3 ~ 安全带/prefix/anq/3 ~ 安全座椅/prefix/anq/3
+udpn [udpn|udpn] 7 38d1895f827f452f ~ 双品/sentence//4 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
+udp [udp|udp] 10 c5b27172dd3a36f2 ~ 双排/prefix/shuangp/3 ~ 双拼饭/prefix/shuangp/3 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
+lvse [lvse|lvse] 7 c707944c1106dcd5 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
+lvs [lvs|lvs] 32 e4ff3e2d4c06e5d0 ~ 绿色/prefix/lvs/3 ~ 律师/prefix/lvs/3 ~ 绿色的/prefix/lvs/3 ~ 律师事务/prefix/lvs/3 ~ 律所/prefix/lvs/3 ~ 绿树/prefix/lvs/3 ~ 绿色能源/prefix/lvs/3 ~ 旅社/prefix/lvs/3
+erqx [erqx|erqx] 7 f923e9e13a6f3b6b ~ 而且/quanpin/erqie/4 ~ 而/quanpin/er/2 ~ 儿/quanpin/er/2 ~ 二/quanpin/er/2 ~ 贰/quanpin/er/2 ~ 尔/quanpin/er/2 ~ 耳/quanpin/er/2
+erq [erq|erq] 32 53faac6bc3b6e1be ~ 而且/prefix/erq/3 ~ 而且是/prefix/erq/3 ~ 而且还/prefix/erq/3 ~ 而且在/prefix/erq/3 ~ 而去/prefix/erq/3 ~ 而且这个/prefix/erq/3 ~ 而且也/prefix/erq/3 ~ 而且还是/prefix/erq/3
+yyxs [yyxs|yyxs] 7 f8bd99171b2dad6f ~ 英雄/quanpin/yingxiong/4 ~ 应/quanpin/ying/2 ~ 硬/quanpin/ying/2 ~ 影/quanpin/ying/2 ~ 英/quanpin/ying/2 ~ 营/quanpin/ying/2 ~ 迎/quanpin/ying/2
+yyx [yyx|yyx] 32 b4d880bc5104da27 ~ 影响/prefix/yingx/3 ~ 英雄/prefix/yingx/3 ~ 营销/prefix/yingx/3 ~ 影响力/prefix/yingx/3 ~ 影响到/prefix/yingx/3 ~ 影响了/prefix/yingx/3 ~ 影像/prefix/yingx/3 ~ 营销号/prefix/yingx/3
+a [a|a] 24 a73dcd0538ff33cc ~ 啊/prefix/a/1 ~ 哎/prefix/a/1 ~ 唉/prefix/a/1 ~ 爱/prefix/a/1 ~ 阿里/prefix/a/1 ~ 爱好者/prefix/a/1 ~ 爱好/prefix/a/1 ~ 阿姨/prefix/a/1
+n [n|n] 24 8d2524630a5b04a8 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1 ~ 那些/prefix/n/1 ~ 那个/prefix/n/1 ~ 那种/prefix/n/1 ~ 哪/prefix/n/1 ~ 拿/prefix/n/1
+v [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
+vv [vv|vv] 24 09b202a35975775b ~ 追/quanpin/zhui/2 ~ 椎/quanpin/zhui/2 ~ 坠/quanpin/zhui/2 ~ 缀/quanpin/zhui/2 ~ 赘/quanpin/zhui/2 ~ 锥/quanpin/zhui/2 ~ 惴/quanpin/zhui/2 ~ 隹/quanpin/zhui/2
+v1+2 [v1+2|v1+2] 3 da500222f1e1a28a ~ 3/vmode/计算/4 ~ 三/vmode/中文数字/4 ~ 叁/vmode/大写数字/4
+rq [rq|rq] 1 c4ed1b3fd8eaa95a ~ rq/raw//2
+weixiao [weixiao|weixiao] 24 cb397f06735de7ab ~ 哦/prefix/o/1 ~ 欧洲/prefix/o/1 ~ 偶尔/prefix/o/1 ~ 欧美/prefix/o/1 ~ 偶像/prefix/o/1 ~ 欧元/prefix/o/1 ~ 欧冠/prefix/o/1 ~ 偶然/prefix/o/1
+Ni [ni|ni] 25 7151648d3aaf80e2 ~ Ni/raw//2 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2
+nihcE [nihce|nihce] 23 c695e360aa4fb366 ~ 而/prefix/e/1 ~ 嗯/prefix/e/1 ~ 俄罗斯/prefix/e/1 ~ 儿/prefix/e/1 ~ 二/prefix/e/1 ~ 额外/prefix/e/1 ~ 恩/prefix/e/1 ~ 摁/prefix/e/1
+a; [a;|a;] 1 03cbcbd4b6e18d27 ~ a;/raw//2
+; [;|;] 1 da04cb538da4728f ~ ;/raw//1
+' [|] 0 14650fb0739d0383
+qqqq [qqqq|qqqq] 8 07ef6bf6d7fa8c3f ~ 球球/quanpin/qiuqiu/4 ~ 求求/quanpin/qiuqiu/4 ~ 求/quanpin/qiu/2 ~ 球/quanpin/qiu/2 ~ 秋/quanpin/qiu/2 ~ 丘/quanpin/qiu/2 ~ 邱/quanpin/qiu/2 ~ 囚/quanpin/qiu/2
+## type uijx
+u [u|u] 24 27a960588becc64f ~ U盾/prefix/u/1 ~ U盘/prefix/u/1 ~ U盘存储/prefix/u/1 ~ U形/prefix/u/1 ~ U形管/prefix/u/1 ~ U型锁/prefix/u/1 ~ UC浏览器/prefix/u/1 ~ UC小编/prefix/u/1
+i [ui|ui] 24 4e5e911357d48d38 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2 ~ 式/quanpin/shi/2
+j [uij|uij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+x [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+< [uij|uij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+< [ui|ui] 24 4e5e911357d48d38 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2 ~ 式/quanpin/shi/2
+< [u|u] 24 27a960588becc64f ~ U盾/prefix/u/1 ~ U盘/prefix/u/1 ~ U盘存储/prefix/u/1 ~ U形/prefix/u/1 ~ U形管/prefix/u/1 ~ U型锁/prefix/u/1 ~ UC浏览器/prefix/u/1 ~ UC小编/prefix/u/1
+< [|] 0 14650fb0739d0383
+<empty 0
+## partial nihkuijx
+nihkuijx [nihkuijx|nihkuijx] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
+select 1 => 你
+  [hkuijx|hkuijx] 13 6276e415e7e592e1 ~ 好世界/sentence//6 ~ 好世界广场/completion//6 ~ 好世界投资/completion//6 ~ 好/quanpin/hao/2 ~ 号/quanpin/hao/2 ~ 好事/quanpin/haoshi/4 ~ 好使/quanpin/haoshi/4 ~ 豪/quanpin/hao/2
+select 3 => 好
+  [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 4 => 是
+  [jx|jx] 24 f6175ce6a828b7e8 ~ 姐/quanpin/jie/2 ~ 借/quanpin/jie/2 ~ 接/quanpin/jie/2 ~ 结/quanpin/jie/2 ~ 解/quanpin/jie/2 ~ 节/quanpin/jie/2 ~ 界/quanpin/jie/2 ~ 届/quanpin/jie/2
+select 0 => 姐
+  [|] 0 14650fb0739d0383
+user ni:你:1 hao:好:1 shi:是:1 jie:姐:1
+nihkuijx [nihkuijx|nihkuijx] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
+## learn uijx
+uijx [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 2 => 师姐
+  [|] 0 14650fb0739d0383
+user shi'jie:师姐:1
+uijx [uijx|uijx] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+pin 视界 => 1
+  [uijx|uijx] 10 8c98da1d37852a72 ~ 视界/user//4 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+uijx [uijx|uijx] 10 8c98da1d37852a72 ~ 视界/user//4 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+delete 视界 => 1
+  [uijx|uijx] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+uijx [uijx|uijx] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+delete 世界 => 0
+  [uijx|uijx] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 99 => 
+  [uijx|uijx] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+## space uijx
+space => _
+  [|] 0 14650fb0739d0383
+uijx [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+space => 世界
+  [|] 0 14650fb0739d0383
+uijx [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+commit_raw => uijx
+  [|] 0 14650fb0739d0383
+commit_raw => 
+  [|] 0 14650fb0739d0383
+## shuangpin helpcode 1
+a [a|a] 24 a73dcd0538ff33cc ~ 啊/prefix/a/1 ~ 哎/prefix/a/1 ~ 唉/prefix/a/1 ~ 爱/prefix/a/1 ~ 阿里/prefix/a/1 ~ 爱好者/prefix/a/1 ~ 爱好/prefix/a/1 ~ 阿姨/prefix/a/1
+a [aa|aa] 11 16ede350e4eaa994 ~ 啊/quanpin/a/2 ~ 阿/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 呵/quanpin/a/2 ~ 錒/quanpin/a/2
+E [aaE|aae] 11 28ac373588b57f49 ~ 阿/quanpin/a 辅/2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 呵/quanpin/a/2 ~ 錒/quanpin/a/2
+K [aaEK|aaek] 1 505084db168a7f79 ~ 阿/quanpin/a 辅/2
+nihkR [nihkR|nihkr] 10 ac4e3ac5989c73ff ~ 你好/quanpin/nihao 辅/4 ~ 你号/quanpin/nihao 辅/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 你/quanpin/ni 辅/2 ~ 拟/quanpin/ni 辅/2 ~ 腻/quanpin/ni 辅/2 ~ 泥/quanpin/ni/2
+niR [niR|nir] 24 417308ddf121ac01 ~ 你/quanpin/ni 辅/2 ~ 拟/quanpin/ni 辅/2 ~ 腻/quanpin/ni 辅/2 ~ 倪/quanpin/ni 辅/2 ~ 伲/quanpin/ni 辅/2 ~ 薿/quanpin/ni 辅/2 ~ 泥/quanpin/ni/2 ~ 逆/quanpin/ni/2
+## shuangpin 2
+nihd [nihd|nihd] 10 adfdbf49c84ecb1a ~ 你好/quanpin/nihao/4 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2
+nih [nih|nih] 32 f8320fffec082330 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3 ~ 你还要/prefix/nih/3
+vhgo [vhgo|vhgo] 7 3a5f20e49197e714 ~ 中国/quanpin/zhongguo/4 ~ 中/quanpin/zhong/2 ~ 种/quanpin/zhong/2 ~ 重/quanpin/zhong/2 ~ 众/quanpin/zhong/2 ~ 终/quanpin/zhong/2 ~ 钟/quanpin/zhong/2
+vhg [vhg|vhg] 32 da3ca567b6e0ce9d ~ 中国/prefix/zhongg/3 ~ 中国人/prefix/zhongg/3 ~ 中国队/prefix/zhongg/3 ~ 中国市场/prefix/zhongg/3 ~ 中国人的/prefix/zhongg/3 ~ 中国大陆/prefix/zhongg/3 ~ 中国古代/prefix/zhongg/3 ~ 中规中矩/prefix/zhongg/3
+eijr [eijr|eijr] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+eij [eij|eij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+woxxni [woxxni|woxxni] 14 5a45296cce787fcd ~ 我想你/quanpin/woxiangni/6 ~ 我向你保证/completion//6 ~ 我向你道歉/completion//6 ~ 我向你/quanpin/woxiangni/6 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/4 ~ 沃/quanpin/wo/2
+woxxn [woxxn|woxxn] 10 b03998c255b501ed ~ 我想你/prefix/woxiangn/5 ~ 我向你/prefix/woxiangn/5 ~ 我想那/prefix/woxiangn/5 ~ 我想您/prefix/woxiangn/5 ~ 我向你保证/prefix/woxiangn/5 ~ 我向你道歉/prefix/woxiangn/5 ~ 我想/quanpin/woxiang/4 ~ 我乡/quanpin/woxiang/4
+vhhwrkmc [vhhwrkmc|vhhwrkmc] 11 e4769f78537baec4 ~ 中华人民/sentence//8 ~ 中华人民共和国/completion//8 ~ 中华人民共和国保险法/completion//8 ~ 中/quanpin/zhong/2 ~ 种/quanpin/zhong/2 ~ 重/quanpin/zhong/2 ~ 众/quanpin/zhong/2 ~ 中华/quanpin/zhonghua/4
+vhhwrkm [vhhwrkm|vhhwrkm] 24 45d76bbb9b6e17c1 ~ 中华人民共和国/prefix//7 ~ 中华人民共和国与印度共和国联合声明/prefix//7 ~ 中华人民共和国专利局/prefix//7 ~ 中华人民共和国个人所得税法/prefix//7 ~ 中华人民共和国中外合资经营企业所得税法/prefix//7 ~ 中华人民共和国中小企业促进法/prefix//7 ~ 中华人民共和国主席/prefix//7 ~ 中华人民共和国主席令第六十五号/prefix//7
+aayi [aayi|aayi] 11 ae9ae346f9dd73a7 ~ 阿姨/quanpin/ayi/4 ~ 阿依/quanpin/ayi/4 ~ 阿以/quanpin/ayi/4 ~ 阿义/quanpin/ayi/4 ~ 阿忆/quanpin/ayi/4 ~ 啊/quanpin/a/2 ~ 阿/quanpin/a/2 ~ 锕/quanpin/a/2
+aay [aay|aay] 32 e2be346036b1b3dc ~ 阿姨/prefix/ay/3 ~ 阿姨说/prefix/ay/3 ~ 阿姨们/prefix/ay/3 ~ 阿依/prefix/ay/3 ~ 阿玉/prefix/ay/3 ~ 阿云/prefix/ay/3 ~ 阿语/prefix/ay/3 ~ 阿姨家/prefix/ay/3
+xn [xn|xn] 24 73a0a19e891483fc ~ 先/quanpin/xian/2 ~ 现/quanpin/xian/2 ~ 线/quanpin/xian/2 ~ 显/quanpin/xian/2 ~ 险/quanpin/xian/2 ~ 限/quanpin/xian/2 ~ 县/quanpin/xian/2 ~ 鲜/quanpin/xian/2
+x [x|x] 24 ff1a13d3c4b461f7 ~ 下/prefix/x/1 ~ 希望/prefix/x/1 ~ 下面/prefix/x/1 ~ 喜欢/prefix/x/1 ~ 先/prefix/x/1 ~ 系统/prefix/x/1 ~ 系列/prefix/x/1 ~ 细节/prefix/x/1
+anqt [anqt|anqt] 7 404c6e20338b48a0 ~ 安全/quanpin/anquan/4 ~ 按/quanpin/an/2 ~ 安/quanpin/an/2 ~ 案/quanpin/an/2 ~ 暗/quanpin/an/2 ~ 俺/quanpin/an/2 ~ 岸/quanpin/an/2
+anq [anq|anq] 32 4330f2eaca04c3bb ~ 安全/prefix/anq/3 ~ 安全性/prefix/anq/3 ~ 安全的/prefix/anq/3 ~ 安全感/prefix/anq/3 ~ 安全问题/prefix/anq/3 ~ 安崎/prefix/anq/3 ~ 安全带/prefix/anq/3 ~ 安全座椅/prefix/anq/3
+expc [expc|expc] 7 38d1895f827f452f ~ 双品/sentence//4 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
+exp [exp|exp] 10 c5b27172dd3a36f2 ~ 双排/prefix/shuangp/3 ~ 双拼饭/prefix/shuangp/3 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
+lvse [lvse|lvse] 7 c707944c1106dcd5 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
+lvs [lvs|lvs] 32 e4ff3e2d4c06e5d0 ~ 绿色/prefix/lvs/3 ~ 律师/prefix/lvs/3 ~ 绿色的/prefix/lvs/3 ~ 律师事务/prefix/lvs/3 ~ 律所/prefix/lvs/3 ~ 绿树/prefix/lvs/3 ~ 绿色能源/prefix/lvs/3 ~ 旅社/prefix/lvs/3
+erqr [erqr|erqr] 7 f923e9e13a6f3b6b ~ 而且/quanpin/erqie/4 ~ 而/quanpin/er/2 ~ 儿/quanpin/er/2 ~ 二/quanpin/er/2 ~ 贰/quanpin/er/2 ~ 尔/quanpin/er/2 ~ 耳/quanpin/er/2
+erq [erq|erq] 32 53faac6bc3b6e1be ~ 而且/prefix/erq/3 ~ 而且是/prefix/erq/3 ~ 而且还/prefix/erq/3 ~ 而且在/prefix/erq/3 ~ 而去/prefix/erq/3 ~ 而且这个/prefix/erq/3 ~ 而且也/prefix/erq/3 ~ 而且还是/prefix/erq/3
+ygxh [ygxh|ygxh] 7 f8bd99171b2dad6f ~ 英雄/quanpin/yingxiong/4 ~ 应/quanpin/ying/2 ~ 硬/quanpin/ying/2 ~ 影/quanpin/ying/2 ~ 英/quanpin/ying/2 ~ 营/quanpin/ying/2 ~ 迎/quanpin/ying/2
+ygx [ygx|ygx] 32 b4d880bc5104da27 ~ 影响/prefix/yingx/3 ~ 英雄/prefix/yingx/3 ~ 营销/prefix/yingx/3 ~ 影响力/prefix/yingx/3 ~ 影响到/prefix/yingx/3 ~ 影响了/prefix/yingx/3 ~ 影像/prefix/yingx/3 ~ 营销号/prefix/yingx/3
+a [a|a] 24 a73dcd0538ff33cc ~ 啊/prefix/a/1 ~ 哎/prefix/a/1 ~ 唉/prefix/a/1 ~ 爱/prefix/a/1 ~ 阿里/prefix/a/1 ~ 爱好者/prefix/a/1 ~ 爱好/prefix/a/1 ~ 阿姨/prefix/a/1
+n [n|n] 24 8d2524630a5b04a8 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1 ~ 那些/prefix/n/1 ~ 那个/prefix/n/1 ~ 那种/prefix/n/1 ~ 哪/prefix/n/1 ~ 拿/prefix/n/1
+v [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
+vv [vv|vv] 24 09b202a35975775b ~ 追/quanpin/zhui/2 ~ 椎/quanpin/zhui/2 ~ 坠/quanpin/zhui/2 ~ 缀/quanpin/zhui/2 ~ 赘/quanpin/zhui/2 ~ 锥/quanpin/zhui/2 ~ 惴/quanpin/zhui/2 ~ 隹/quanpin/zhui/2
+v1+2 [v1+2|v1+2] 3 da500222f1e1a28a ~ 3/vmode/计算/4 ~ 三/vmode/中文数字/4 ~ 叁/vmode/大写数字/4
+rq [rq|rq] 1 c4ed1b3fd8eaa95a ~ rq/raw//2
+weixiao [weixiao|weixiao] 24 cb397f06735de7ab ~ 哦/prefix/o/1 ~ 欧洲/prefix/o/1 ~ 偶尔/prefix/o/1 ~ 欧美/prefix/o/1 ~ 偶像/prefix/o/1 ~ 欧元/prefix/o/1 ~ 欧冠/prefix/o/1 ~ 偶然/prefix/o/1
+Ni [ni|ni] 25 7151648d3aaf80e2 ~ Ni/raw//2 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2
+nihcE [nihce|nihce] 23 c695e360aa4fb366 ~ 而/prefix/e/1 ~ 嗯/prefix/e/1 ~ 俄罗斯/prefix/e/1 ~ 儿/prefix/e/1 ~ 二/prefix/e/1 ~ 额外/prefix/e/1 ~ 恩/prefix/e/1 ~ 摁/prefix/e/1
+a; [a;|a;] 1 03cbcbd4b6e18d27 ~ a;/raw//2
+; [;|;] 1 da04cb538da4728f ~ ;/raw//1
+' [|] 0 14650fb0739d0383
+qqqq [qqqq|qqqq] 8 07ef6bf6d7fa8c3f ~ 球球/quanpin/qiuqiu/4 ~ 求求/quanpin/qiuqiu/4 ~ 求/quanpin/qiu/2 ~ 球/quanpin/qiu/2 ~ 秋/quanpin/qiu/2 ~ 丘/quanpin/qiu/2 ~ 邱/quanpin/qiu/2 ~ 囚/quanpin/qiu/2
+## type eijr
+e [e|e] 23 c695e360aa4fb366 ~ 而/prefix/e/1 ~ 嗯/prefix/e/1 ~ 俄罗斯/prefix/e/1 ~ 儿/prefix/e/1 ~ 二/prefix/e/1 ~ 额外/prefix/e/1 ~ 恩/prefix/e/1 ~ 摁/prefix/e/1
+i [ei|ei] 24 4e5e911357d48d38 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2 ~ 式/quanpin/shi/2
+j [eij|eij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+r [eijr|eijr] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+< [eij|eij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+< [ei|ei] 24 4e5e911357d48d38 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2 ~ 式/quanpin/shi/2
+< [e|e] 23 c695e360aa4fb366 ~ 而/prefix/e/1 ~ 嗯/prefix/e/1 ~ 俄罗斯/prefix/e/1 ~ 儿/prefix/e/1 ~ 二/prefix/e/1 ~ 额外/prefix/e/1 ~ 恩/prefix/e/1 ~ 摁/prefix/e/1
+< [|] 0 14650fb0739d0383
+<empty 0
+## partial nihdeijr
+nihdeijr [nihdeijr|nihdeijr] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
+select 1 => 你
+  [hdeijr|hdeijr] 13 6276e415e7e592e1 ~ 好世界/sentence//6 ~ 好世界广场/completion//6 ~ 好世界投资/completion//6 ~ 好/quanpin/hao/2 ~ 号/quanpin/hao/2 ~ 好事/quanpin/haoshi/4 ~ 好使/quanpin/haoshi/4 ~ 豪/quanpin/hao/2
+select 3 => 好
+  [eijr|eijr] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 4 => 是
+  [jr|jr] 24 f6175ce6a828b7e8 ~ 姐/quanpin/jie/2 ~ 借/quanpin/jie/2 ~ 接/quanpin/jie/2 ~ 结/quanpin/jie/2 ~ 解/quanpin/jie/2 ~ 节/quanpin/jie/2 ~ 界/quanpin/jie/2 ~ 届/quanpin/jie/2
+select 0 => 姐
+  [|] 0 14650fb0739d0383
+user ni:你:1 hao:好:1 shi:是:1 jie:姐:1
+nihdeijr [nihdeijr|nihdeijr] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
+## learn eijr
+eijr [eijr|eijr] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 2 => 师姐
+  [|] 0 14650fb0739d0383
+user shi'jie:师姐:1
+eijr [eijr|eijr] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+pin 视界 => 1
+  [eijr|eijr] 10 8c98da1d37852a72 ~ 视界/user//4 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+eijr [eijr|eijr] 10 8c98da1d37852a72 ~ 视界/user//4 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+delete 视界 => 1
+  [eijr|eijr] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+eijr [eijr|eijr] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+delete 世界 => 0
+  [eijr|eijr] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 99 => 
+  [eijr|eijr] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+## space eijr
+space => _
+  [|] 0 14650fb0739d0383
+eijr [eijr|eijr] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+space => 世界
+  [|] 0 14650fb0739d0383
+eijr [eijr|eijr] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+commit_raw => eijr
+  [|] 0 14650fb0739d0383
+commit_raw => 
+  [|] 0 14650fb0739d0383
+## shuangpin helpcode 2
+a [a|a] 24 a73dcd0538ff33cc ~ 啊/prefix/a/1 ~ 哎/prefix/a/1 ~ 唉/prefix/a/1 ~ 爱/prefix/a/1 ~ 阿里/prefix/a/1 ~ 爱好者/prefix/a/1 ~ 爱好/prefix/a/1 ~ 阿姨/prefix/a/1
+a [aa|aa] 11 16ede350e4eaa994 ~ 啊/quanpin/a/2 ~ 阿/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 呵/quanpin/a/2 ~ 錒/quanpin/a/2
+E [aaE|aae] 11 28ac373588b57f49 ~ 阿/quanpin/a 辅/2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 呵/quanpin/a/2 ~ 錒/quanpin/a/2
+K [aaEK|aaek] 1 505084db168a7f79 ~ 阿/quanpin/a 辅/2
+nihdR [nihdR|nihdr] 10 ac4e3ac5989c73ff ~ 你好/quanpin/nihao 辅/4 ~ 你号/quanpin/nihao 辅/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 你/quanpin/ni 辅/2 ~ 拟/quanpin/ni 辅/2 ~ 腻/quanpin/ni 辅/2 ~ 泥/quanpin/ni/2
+niR [niR|nir] 24 417308ddf121ac01 ~ 你/quanpin/ni 辅/2 ~ 拟/quanpin/ni 辅/2 ~ 腻/quanpin/ni 辅/2 ~ 倪/quanpin/ni 辅/2 ~ 伲/quanpin/ni 辅/2 ~ 薿/quanpin/ni 辅/2 ~ 泥/quanpin/ni/2 ~ 逆/quanpin/ni/2
+## shuangpin 3
+nihk [nihk|nihk] 10 adfdbf49c84ecb1a ~ 你好/quanpin/nihao/4 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2
+nih [nih|nih] 32 f8320fffec082330 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3 ~ 你还要/prefix/nih/3
+vsgo [vsgo|vsgo] 7 3a5f20e49197e714 ~ 中国/quanpin/zhongguo/4 ~ 中/quanpin/zhong/2 ~ 种/quanpin/zhong/2 ~ 重/quanpin/zhong/2 ~ 众/quanpin/zhong/2 ~ 终/quanpin/zhong/2 ~ 钟/quanpin/zhong/2
+vsg [vsg|vsg] 32 da3ca567b6e0ce9d ~ 中国/prefix/zhongg/3 ~ 中国人/prefix/zhongg/3 ~ 中国队/prefix/zhongg/3 ~ 中国市场/prefix/zhongg/3 ~ 中国人的/prefix/zhongg/3 ~ 中国大陆/prefix/zhongg/3 ~ 中国古代/prefix/zhongg/3 ~ 中规中矩/prefix/zhongg/3
+uijx [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+uij [uij|uij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+woxdni [woxdni|woxdni] 14 5a45296cce787fcd ~ 我想你/quanpin/woxiangni/6 ~ 我向你保证/completion//6 ~ 我向你道歉/completion//6 ~ 我向你/quanpin/woxiangni/6 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/4 ~ 沃/quanpin/wo/2
+woxdn [woxdn|woxdn] 10 b03998c255b501ed ~ 我想你/prefix/woxiangn/5 ~ 我向你/prefix/woxiangn/5 ~ 我想那/prefix/woxiangn/5 ~ 我想您/prefix/woxiangn/5 ~ 我向你保证/prefix/woxiangn/5 ~ 我向你道歉/prefix/woxiangn/5 ~ 我想/quanpin/woxiang/4 ~ 我乡/quanpin/woxiang/4
+vshwrfmn [vshwrfmn|vshwrfmn] 11 e4769f78537baec4 ~ 中华人民/sentence//8 ~ 中华人民共和国/completion//8 ~ 中华人民共和国保险法/completion//8 ~ 中/quanpin/zhong/2 ~ 种/quanpin/zhong/2 ~ 重/quanpin/zhong/2 ~ 众/quanpin/zhong/2 ~ 中华/quanpin/zhonghua/4
+vshwrfm [vshwrfm|vshwrfm] 24 45d76bbb9b6e17c1 ~ 中华人民共和国/prefix//7 ~ 中华人民共和国与印度共和国联合声明/prefix//7 ~ 中华人民共和国专利局/prefix//7 ~ 中华人民共和国个人所得税法/prefix//7 ~ 中华人民共和国中外合资经营企业所得税法/prefix//7 ~ 中华人民共和国中小企业促进法/prefix//7 ~ 中华人民共和国主席/prefix//7 ~ 中华人民共和国主席令第六十五号/prefix//7
+oayi [oayi|oayi] 11 ae9ae346f9dd73a7 ~ 阿姨/quanpin/ayi/4 ~ 阿依/quanpin/ayi/4 ~ 阿以/quanpin/ayi/4 ~ 阿义/quanpin/ayi/4 ~ 阿忆/quanpin/ayi/4 ~ 啊/quanpin/a/2 ~ 阿/quanpin/a/2 ~ 锕/quanpin/a/2
+oay [oay|oay] 32 e2be346036b1b3dc ~ 阿姨/prefix/ay/3 ~ 阿姨说/prefix/ay/3 ~ 阿姨们/prefix/ay/3 ~ 阿依/prefix/ay/3 ~ 阿玉/prefix/ay/3 ~ 阿云/prefix/ay/3 ~ 阿语/prefix/ay/3 ~ 阿姨家/prefix/ay/3
+xm [xm|xm] 24 73a0a19e891483fc ~ 先/quanpin/xian/2 ~ 现/quanpin/xian/2 ~ 线/quanpin/xian/2 ~ 显/quanpin/xian/2 ~ 险/quanpin/xian/2 ~ 限/quanpin/xian/2 ~ 县/quanpin/xian/2 ~ 鲜/quanpin/xian/2
+x [x|x] 24 ff1a13d3c4b461f7 ~ 下/prefix/x/1 ~ 希望/prefix/x/1 ~ 下面/prefix/x/1 ~ 喜欢/prefix/x/1 ~ 先/prefix/x/1 ~ 系统/prefix/x/1 ~ 系列/prefix/x/1 ~ 细节/prefix/x/1
+ojqr [ojqr|ojqr] 7 404c6e20338b48a0 ~ 安全/quanpin/anquan/4 ~ 按/quanpin/an/2 ~ 安/quanpin/an/2 ~ 案/quanpin/an/2 ~ 暗/quanpin/an/2 ~ 俺/quanpin/an/2 ~ 岸/quanpin/an/2
+ojq [ojq|ojq] 32 4330f2eaca04c3bb ~ 安全/prefix/anq/3 ~ 安全性/prefix/anq/3 ~ 安全的/prefix/anq/3 ~ 安全感/prefix/anq/3 ~ 安全问题/prefix/anq/3 ~ 安崎/prefix/anq/3 ~ 安全带/prefix/anq/3 ~ 安全座椅/prefix/anq/3
+udpn [udpn|udpn] 7 38d1895f827f452f ~ 双品/sentence//4 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
+udp [udp|udp] 10 c5b27172dd3a36f2 ~ 双排/prefix/shuangp/3 ~ 双拼饭/prefix/shuangp/3 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
+lyse [lyse|lyse] 7 c707944c1106dcd5 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
+lys [lys|lys] 32 e4ff3e2d4c06e5d0 ~ 绿色/prefix/lvs/3 ~ 律师/prefix/lvs/3 ~ 绿色的/prefix/lvs/3 ~ 律师事务/prefix/lvs/3 ~ 律所/prefix/lvs/3 ~ 绿树/prefix/lvs/3 ~ 绿色能源/prefix/lvs/3 ~ 旅社/prefix/lvs/3
+orqx [orqx|orqx] 7 f923e9e13a6f3b6b ~ 而且/quanpin/erqie/4 ~ 而/quanpin/er/2 ~ 儿/quanpin/er/2 ~ 二/quanpin/er/2 ~ 贰/quanpin/er/2 ~ 尔/quanpin/er/2 ~ 耳/quanpin/er/2
+orq [orq|orq] 32 53faac6bc3b6e1be ~ 而且/prefix/erq/3 ~ 而且是/prefix/erq/3 ~ 而且还/prefix/erq/3 ~ 而且在/prefix/erq/3 ~ 而去/prefix/erq/3 ~ 而且这个/prefix/erq/3 ~ 而且也/prefix/erq/3 ~ 而且还是/prefix/erq/3
+y;xs [y;xs|y;xs] 7 f8bd99171b2dad6f ~ 英雄/quanpin/yingxiong/4 ~ 应/quanpin/ying/2 ~ 硬/quanpin/ying/2 ~ 影/quanpin/ying/2 ~ 英/quanpin/ying/2 ~ 营/quanpin/ying/2 ~ 迎/quanpin/ying/2
+y;x [y;x|y;x] 32 b4d880bc5104da27 ~ 影响/prefix/yingx/3 ~ 英雄/prefix/yingx/3 ~ 营销/prefix/yingx/3 ~ 影响力/prefix/yingx/3 ~ 影响到/prefix/yingx/3 ~ 影响了/prefix/yingx/3 ~ 影像/prefix/yingx/3 ~ 营销号/prefix/yingx/3
+a [a|a] 24 a73dcd0538ff33cc ~ 啊/prefix/a/1 ~ 哎/prefix/a/1 ~ 唉/prefix/a/1 ~ 爱/prefix/a/1 ~ 阿里/prefix/a/1 ~ 爱好者/prefix/a/1 ~ 爱好/prefix/a/1 ~ 阿姨/prefix/a/1
+n [n|n] 24 8d2524630a5b04a8 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1 ~ 那些/prefix/n/1 ~ 那个/prefix/n/1 ~ 那种/prefix/n/1 ~ 哪/prefix/n/1 ~ 拿/prefix/n/1
+v [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
+vv [vv|vv] 24 09b202a35975775b ~ 追/quanpin/zhui/2 ~ 椎/quanpin/zhui/2 ~ 坠/quanpin/zhui/2 ~ 缀/quanpin/zhui/2 ~ 赘/quanpin/zhui/2 ~ 锥/quanpin/zhui/2 ~ 惴/quanpin/zhui/2 ~ 隹/quanpin/zhui/2
+v1+2 [v1+2|v1+2] 3 da500222f1e1a28a ~ 3/vmode/计算/4 ~ 三/vmode/中文数字/4 ~ 叁/vmode/大写数字/4
+rq [rq|rq] 1 c4ed1b3fd8eaa95a ~ rq/raw//2
+weixiao [weixiao|weixiao] 24 cb397f06735de7ab ~ 哦/prefix/o/1 ~ 欧洲/prefix/o/1 ~ 偶尔/prefix/o/1 ~ 欧美/prefix/o/1 ~ 偶像/prefix/o/1 ~ 欧元/prefix/o/1 ~ 欧冠/prefix/o/1 ~ 偶然/prefix/o/1
+Ni [ni|ni] 25 7151648d3aaf80e2 ~ Ni/raw//2 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2
+nihcE [nihce|nihce] 23 c695e360aa4fb366 ~ 而/prefix/e/1 ~ 嗯/prefix/e/1 ~ 俄罗斯/prefix/e/1 ~ 儿/prefix/e/1 ~ 二/prefix/e/1 ~ 额外/prefix/e/1 ~ 恩/prefix/e/1 ~ 摁/prefix/e/1
+a; [a;|a;] 1 03cbcbd4b6e18d27 ~ a;/raw//2
+; [;|;] 1 da04cb538da4728f ~ ;/raw//1
+' [|] 0 14650fb0739d0383
+qqqq [qqqq|qqqq] 8 07ef6bf6d7fa8c3f ~ 球球/quanpin/qiuqiu/4 ~ 求求/quanpin/qiuqiu/4 ~ 求/quanpin/qiu/2 ~ 球/quanpin/qiu/2 ~ 秋/quanpin/qiu/2 ~ 丘/quanpin/qiu/2 ~ 邱/quanpin/qiu/2 ~ 囚/quanpin/qiu/2
+## type uijx
+u [u|u] 24 27a960588becc64f ~ U盾/prefix/u/1 ~ U盘/prefix/u/1 ~ U盘存储/prefix/u/1 ~ U形/prefix/u/1 ~ U形管/prefix/u/1 ~ U型锁/prefix/u/1 ~ UC浏览器/prefix/u/1 ~ UC小编/prefix/u/1
+i [ui|ui] 24 4e5e911357d48d38 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2 ~ 式/quanpin/shi/2
+j [uij|uij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+x [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+< [uij|uij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+< [ui|ui] 24 4e5e911357d48d38 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2 ~ 式/quanpin/shi/2
+< [u|u] 24 27a960588becc64f ~ U盾/prefix/u/1 ~ U盘/prefix/u/1 ~ U盘存储/prefix/u/1 ~ U形/prefix/u/1 ~ U形管/prefix/u/1 ~ U型锁/prefix/u/1 ~ UC浏览器/prefix/u/1 ~ UC小编/prefix/u/1
+< [|] 0 14650fb0739d0383
+<empty 0
+## partial nihkuijx
+nihkuijx [nihkuijx|nihkuijx] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
+select 1 => 你
+  [hkuijx|hkuijx] 13 6276e415e7e592e1 ~ 好世界/sentence//6 ~ 好世界广场/completion//6 ~ 好世界投资/completion//6 ~ 好/quanpin/hao/2 ~ 号/quanpin/hao/2 ~ 好事/quanpin/haoshi/4 ~ 好使/quanpin/haoshi/4 ~ 豪/quanpin/hao/2
+select 3 => 好
+  [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 4 => 是
+  [jx|jx] 24 f6175ce6a828b7e8 ~ 姐/quanpin/jie/2 ~ 借/quanpin/jie/2 ~ 接/quanpin/jie/2 ~ 结/quanpin/jie/2 ~ 解/quanpin/jie/2 ~ 节/quanpin/jie/2 ~ 界/quanpin/jie/2 ~ 届/quanpin/jie/2
+select 0 => 姐
+  [|] 0 14650fb0739d0383
+user ni:你:1 hao:好:1 shi:是:1 jie:姐:1
+nihkuijx [nihkuijx|nihkuijx] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
+## learn uijx
+uijx [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 2 => 师姐
+  [|] 0 14650fb0739d0383
+user shi'jie:师姐:1
+uijx [uijx|uijx] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+pin 视界 => 1
+  [uijx|uijx] 10 8c98da1d37852a72 ~ 视界/user//4 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+uijx [uijx|uijx] 10 8c98da1d37852a72 ~ 视界/user//4 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+delete 视界 => 1
+  [uijx|uijx] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+uijx [uijx|uijx] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+delete 世界 => 0
+  [uijx|uijx] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 99 => 
+  [uijx|uijx] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+## space uijx
+space => _
+  [|] 0 14650fb0739d0383
+uijx [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+space => 世界
+  [|] 0 14650fb0739d0383
+uijx [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+commit_raw => uijx
+  [|] 0 14650fb0739d0383
+commit_raw => 
+  [|] 0 14650fb0739d0383
+## shuangpin helpcode 3
+o [o|o] 24 cb397f06735de7ab ~ 哦/prefix/o/1 ~ 欧洲/prefix/o/1 ~ 偶尔/prefix/o/1 ~ 欧美/prefix/o/1 ~ 偶像/prefix/o/1 ~ 欧元/prefix/o/1 ~ 欧冠/prefix/o/1 ~ 偶然/prefix/o/1
+a [oa|oa] 11 16ede350e4eaa994 ~ 啊/quanpin/a/2 ~ 阿/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 呵/quanpin/a/2 ~ 錒/quanpin/a/2
+E [oaE|oae] 11 28ac373588b57f49 ~ 阿/quanpin/a 辅/2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 呵/quanpin/a/2 ~ 錒/quanpin/a/2
+K [oaEK|oaek] 1 505084db168a7f79 ~ 阿/quanpin/a 辅/2
+nihkR [nihkR|nihkr] 10 ac4e3ac5989c73ff ~ 你好/quanpin/nihao 辅/4 ~ 你号/quanpin/nihao 辅/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 你/quanpin/ni 辅/2 ~ 拟/quanpin/ni 辅/2 ~ 腻/quanpin/ni 辅/2 ~ 泥/quanpin/ni/2
+niR [niR|nir] 24 417308ddf121ac01 ~ 你/quanpin/ni 辅/2 ~ 拟/quanpin/ni 辅/2 ~ 腻/quanpin/ni 辅/2 ~ 倪/quanpin/ni 辅/2 ~ 伲/quanpin/ni 辅/2 ~ 薿/quanpin/ni 辅/2 ~ 泥/quanpin/ni/2 ~ 逆/quanpin/ni/2
+## shuangpin 4
+nihk [nihk|nihk] 10 adfdbf49c84ecb1a ~ 你好/quanpin/nihao/4 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2
+nih [nih|nih] 32 f8320fffec082330 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3 ~ 你还要/prefix/nih/3
+vsgo [vsgo|vsgo] 7 3a5f20e49197e714 ~ 中国/quanpin/zhongguo/4 ~ 中/quanpin/zhong/2 ~ 种/quanpin/zhong/2 ~ 重/quanpin/zhong/2 ~ 众/quanpin/zhong/2 ~ 终/quanpin/zhong/2 ~ 钟/quanpin/zhong/2
+vsg [vsg|vsg] 32 da3ca567b6e0ce9d ~ 中国/prefix/zhongg/3 ~ 中国人/prefix/zhongg/3 ~ 中国队/prefix/zhongg/3 ~ 中国市场/prefix/zhongg/3 ~ 中国人的/prefix/zhongg/3 ~ 中国大陆/prefix/zhongg/3 ~ 中国古代/prefix/zhongg/3 ~ 中规中矩/prefix/zhongg/3
+uijx [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+uij [uij|uij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+woxdni [woxdni|woxdni] 14 5a45296cce787fcd ~ 我想你/quanpin/woxiangni/6 ~ 我向你保证/completion//6 ~ 我向你道歉/completion//6 ~ 我向你/quanpin/woxiangni/6 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/4 ~ 沃/quanpin/wo/2
+woxdn [woxdn|woxdn] 10 b03998c255b501ed ~ 我想你/prefix/woxiangn/5 ~ 我向你/prefix/woxiangn/5 ~ 我想那/prefix/woxiangn/5 ~ 我想您/prefix/woxiangn/5 ~ 我向你保证/prefix/woxiangn/5 ~ 我向你道歉/prefix/woxiangn/5 ~ 我想/quanpin/woxiang/4 ~ 我乡/quanpin/woxiang/4
+vshwrfmn [vshwrfmn|vshwrfmn] 11 e4769f78537baec4 ~ 中华人民/sentence//8 ~ 中华人民共和国/completion//8 ~ 中华人民共和国保险法/completion//8 ~ 中/quanpin/zhong/2 ~ 种/quanpin/zhong/2 ~ 重/quanpin/zhong/2 ~ 众/quanpin/zhong/2 ~ 中华/quanpin/zhonghua/4
+vshwrfm [vshwrfm|vshwrfm] 24 45d76bbb9b6e17c1 ~ 中华人民共和国/prefix//7 ~ 中华人民共和国与印度共和国联合声明/prefix//7 ~ 中华人民共和国专利局/prefix//7 ~ 中华人民共和国个人所得税法/prefix//7 ~ 中华人民共和国中外合资经营企业所得税法/prefix//7 ~ 中华人民共和国中小企业促进法/prefix//7 ~ 中华人民共和国主席/prefix//7 ~ 中华人民共和国主席令第六十五号/prefix//7
+oayi [oayi|oayi] 11 ae9ae346f9dd73a7 ~ 阿姨/quanpin/ayi/4 ~ 阿依/quanpin/ayi/4 ~ 阿以/quanpin/ayi/4 ~ 阿义/quanpin/ayi/4 ~ 阿忆/quanpin/ayi/4 ~ 啊/quanpin/a/2 ~ 阿/quanpin/a/2 ~ 锕/quanpin/a/2
+oay [oay|oay] 32 e2be346036b1b3dc ~ 阿姨/prefix/ay/3 ~ 阿姨说/prefix/ay/3 ~ 阿姨们/prefix/ay/3 ~ 阿依/prefix/ay/3 ~ 阿玉/prefix/ay/3 ~ 阿云/prefix/ay/3 ~ 阿语/prefix/ay/3 ~ 阿姨家/prefix/ay/3
+xm [xm|xm] 24 73a0a19e891483fc ~ 先/quanpin/xian/2 ~ 现/quanpin/xian/2 ~ 线/quanpin/xian/2 ~ 显/quanpin/xian/2 ~ 险/quanpin/xian/2 ~ 限/quanpin/xian/2 ~ 县/quanpin/xian/2 ~ 鲜/quanpin/xian/2
+x [x|x] 24 ff1a13d3c4b461f7 ~ 下/prefix/x/1 ~ 希望/prefix/x/1 ~ 下面/prefix/x/1 ~ 喜欢/prefix/x/1 ~ 先/prefix/x/1 ~ 系统/prefix/x/1 ~ 系列/prefix/x/1 ~ 细节/prefix/x/1
+ojqr [ojqr|ojqr] 7 404c6e20338b48a0 ~ 安全/quanpin/anquan/4 ~ 按/quanpin/an/2 ~ 安/quanpin/an/2 ~ 案/quanpin/an/2 ~ 暗/quanpin/an/2 ~ 俺/quanpin/an/2 ~ 岸/quanpin/an/2
+ojq [ojq|ojq] 32 4330f2eaca04c3bb ~ 安全/prefix/anq/3 ~ 安全性/prefix/anq/3 ~ 安全的/prefix/anq/3 ~ 安全感/prefix/anq/3 ~ 安全问题/prefix/anq/3 ~ 安崎/prefix/anq/3 ~ 安全带/prefix/anq/3 ~ 安全座椅/prefix/anq/3
+udpn [udpn|udpn] 7 38d1895f827f452f ~ 双品/sentence//4 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
+udp [udp|udp] 10 c5b27172dd3a36f2 ~ 双排/prefix/shuangp/3 ~ 双拼饭/prefix/shuangp/3 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
+lyse [lyse|lyse] 7 c707944c1106dcd5 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
+lys [lys|lys] 32 e4ff3e2d4c06e5d0 ~ 绿色/prefix/lvs/3 ~ 律师/prefix/lvs/3 ~ 绿色的/prefix/lvs/3 ~ 律师事务/prefix/lvs/3 ~ 律所/prefix/lvs/3 ~ 绿树/prefix/lvs/3 ~ 绿色能源/prefix/lvs/3 ~ 旅社/prefix/lvs/3
+orqx [orqx|orqx] 7 f923e9e13a6f3b6b ~ 而且/quanpin/erqie/4 ~ 而/quanpin/er/2 ~ 儿/quanpin/er/2 ~ 二/quanpin/er/2 ~ 贰/quanpin/er/2 ~ 尔/quanpin/er/2 ~ 耳/quanpin/er/2
+orq [orq|orq] 32 53faac6bc3b6e1be ~ 而且/prefix/erq/3 ~ 而且是/prefix/erq/3 ~ 而且还/prefix/erq/3 ~ 而且在/prefix/erq/3 ~ 而去/prefix/erq/3 ~ 而且这个/prefix/erq/3 ~ 而且也/prefix/erq/3 ~ 而且还是/prefix/erq/3
+y;xs [y;xs|y;xs] 7 f8bd99171b2dad6f ~ 英雄/quanpin/yingxiong/4 ~ 应/quanpin/ying/2 ~ 硬/quanpin/ying/2 ~ 影/quanpin/ying/2 ~ 英/quanpin/ying/2 ~ 营/quanpin/ying/2 ~ 迎/quanpin/ying/2
+y;x [y;x|y;x] 32 b4d880bc5104da27 ~ 影响/prefix/yingx/3 ~ 英雄/prefix/yingx/3 ~ 营销/prefix/yingx/3 ~ 影响力/prefix/yingx/3 ~ 影响到/prefix/yingx/3 ~ 影响了/prefix/yingx/3 ~ 影像/prefix/yingx/3 ~ 营销号/prefix/yingx/3
+a [a|a] 24 a73dcd0538ff33cc ~ 啊/prefix/a/1 ~ 哎/prefix/a/1 ~ 唉/prefix/a/1 ~ 爱/prefix/a/1 ~ 阿里/prefix/a/1 ~ 爱好者/prefix/a/1 ~ 爱好/prefix/a/1 ~ 阿姨/prefix/a/1
+n [n|n] 24 8d2524630a5b04a8 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1 ~ 那些/prefix/n/1 ~ 那个/prefix/n/1 ~ 那种/prefix/n/1 ~ 哪/prefix/n/1 ~ 拿/prefix/n/1
+v [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
+vv [vv|vv] 24 09b202a35975775b ~ 追/quanpin/zhui/2 ~ 椎/quanpin/zhui/2 ~ 坠/quanpin/zhui/2 ~ 缀/quanpin/zhui/2 ~ 赘/quanpin/zhui/2 ~ 锥/quanpin/zhui/2 ~ 惴/quanpin/zhui/2 ~ 隹/quanpin/zhui/2
+v1+2 [v1+2|v1+2] 3 da500222f1e1a28a ~ 3/vmode/计算/4 ~ 三/vmode/中文数字/4 ~ 叁/vmode/大写数字/4
+rq [rq|rq] 1 c4ed1b3fd8eaa95a ~ rq/raw//2
+weixiao [weixiao|weixiao] 24 cb397f06735de7ab ~ 哦/prefix/o/1 ~ 欧洲/prefix/o/1 ~ 偶尔/prefix/o/1 ~ 欧美/prefix/o/1 ~ 偶像/prefix/o/1 ~ 欧元/prefix/o/1 ~ 欧冠/prefix/o/1 ~ 偶然/prefix/o/1
+Ni [ni|ni] 25 7151648d3aaf80e2 ~ Ni/raw//2 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2
+nihcE [nihce|nihce] 23 c695e360aa4fb366 ~ 而/prefix/e/1 ~ 嗯/prefix/e/1 ~ 俄罗斯/prefix/e/1 ~ 儿/prefix/e/1 ~ 二/prefix/e/1 ~ 额外/prefix/e/1 ~ 恩/prefix/e/1 ~ 摁/prefix/e/1
+a; [a;|a;] 1 03cbcbd4b6e18d27 ~ a;/raw//2
+; [;|;] 1 da04cb538da4728f ~ ;/raw//1
+' [|] 0 14650fb0739d0383
+qqqq [qqqq|qqqq] 8 07ef6bf6d7fa8c3f ~ 球球/quanpin/qiuqiu/4 ~ 求求/quanpin/qiuqiu/4 ~ 求/quanpin/qiu/2 ~ 球/quanpin/qiu/2 ~ 秋/quanpin/qiu/2 ~ 丘/quanpin/qiu/2 ~ 邱/quanpin/qiu/2 ~ 囚/quanpin/qiu/2
+## type uijx
+u [u|u] 24 27a960588becc64f ~ U盾/prefix/u/1 ~ U盘/prefix/u/1 ~ U盘存储/prefix/u/1 ~ U形/prefix/u/1 ~ U形管/prefix/u/1 ~ U型锁/prefix/u/1 ~ UC浏览器/prefix/u/1 ~ UC小编/prefix/u/1
+i [ui|ui] 24 4e5e911357d48d38 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2 ~ 式/quanpin/shi/2
+j [uij|uij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+x [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+< [uij|uij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+< [ui|ui] 24 4e5e911357d48d38 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2 ~ 式/quanpin/shi/2
+< [u|u] 24 27a960588becc64f ~ U盾/prefix/u/1 ~ U盘/prefix/u/1 ~ U盘存储/prefix/u/1 ~ U形/prefix/u/1 ~ U形管/prefix/u/1 ~ U型锁/prefix/u/1 ~ UC浏览器/prefix/u/1 ~ UC小编/prefix/u/1
+< [|] 0 14650fb0739d0383
+<empty 0
+## partial nihkuijx
+nihkuijx [nihkuijx|nihkuijx] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
+select 1 => 你
+  [hkuijx|hkuijx] 13 6276e415e7e592e1 ~ 好世界/sentence//6 ~ 好世界广场/completion//6 ~ 好世界投资/completion//6 ~ 好/quanpin/hao/2 ~ 号/quanpin/hao/2 ~ 好事/quanpin/haoshi/4 ~ 好使/quanpin/haoshi/4 ~ 豪/quanpin/hao/2
+select 3 => 好
+  [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 4 => 是
+  [jx|jx] 24 f6175ce6a828b7e8 ~ 姐/quanpin/jie/2 ~ 借/quanpin/jie/2 ~ 接/quanpin/jie/2 ~ 结/quanpin/jie/2 ~ 解/quanpin/jie/2 ~ 节/quanpin/jie/2 ~ 界/quanpin/jie/2 ~ 届/quanpin/jie/2
+select 0 => 姐
+  [|] 0 14650fb0739d0383
+user ni:你:1 hao:好:1 shi:是:1 jie:姐:1
+nihkuijx [nihkuijx|nihkuijx] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
+## learn uijx
+uijx [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 2 => 师姐
+  [|] 0 14650fb0739d0383
+user shi'jie:师姐:1
+uijx [uijx|uijx] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+pin 视界 => 1
+  [uijx|uijx] 10 8c98da1d37852a72 ~ 视界/user//4 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+uijx [uijx|uijx] 10 8c98da1d37852a72 ~ 视界/user//4 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+delete 视界 => 1
+  [uijx|uijx] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+uijx [uijx|uijx] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+delete 世界 => 0
+  [uijx|uijx] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 99 => 
+  [uijx|uijx] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+## space uijx
+space => _
+  [|] 0 14650fb0739d0383
+uijx [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+space => 世界
+  [|] 0 14650fb0739d0383
+uijx [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+commit_raw => uijx
+  [|] 0 14650fb0739d0383
+commit_raw => 
+  [|] 0 14650fb0739d0383
+## shuangpin helpcode 4
+o [o|o] 24 cb397f06735de7ab ~ 哦/prefix/o/1 ~ 欧洲/prefix/o/1 ~ 偶尔/prefix/o/1 ~ 欧美/prefix/o/1 ~ 偶像/prefix/o/1 ~ 欧元/prefix/o/1 ~ 欧冠/prefix/o/1 ~ 偶然/prefix/o/1
+a [oa|oa] 11 16ede350e4eaa994 ~ 啊/quanpin/a/2 ~ 阿/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 呵/quanpin/a/2 ~ 錒/quanpin/a/2
+E [oaE|oae] 11 28ac373588b57f49 ~ 阿/quanpin/a 辅/2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 呵/quanpin/a/2 ~ 錒/quanpin/a/2
+K [oaEK|oaek] 1 505084db168a7f79 ~ 阿/quanpin/a 辅/2
+nihkR [nihkR|nihkr] 10 ac4e3ac5989c73ff ~ 你好/quanpin/nihao 辅/4 ~ 你号/quanpin/nihao 辅/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 你/quanpin/ni 辅/2 ~ 拟/quanpin/ni 辅/2 ~ 腻/quanpin/ni 辅/2 ~ 泥/quanpin/ni/2
+niR [niR|nir] 24 417308ddf121ac01 ~ 你/quanpin/ni 辅/2 ~ 拟/quanpin/ni 辅/2 ~ 腻/quanpin/ni 辅/2 ~ 倪/quanpin/ni 辅/2 ~ 伲/quanpin/ni 辅/2 ~ 薿/quanpin/ni 辅/2 ~ 泥/quanpin/ni/2 ~ 逆/quanpin/ni/2
+## shuangpin 5
+nihq [nihq|nihq] 10 adfdbf49c84ecb1a ~ 你好/quanpin/nihao/4 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2
+nih [nih|nih] 32 f8320fffec082330 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3 ~ 你还要/prefix/nih/3
+uhgo [uhgo|uhgo] 7 3a5f20e49197e714 ~ 中国/quanpin/zhongguo/4 ~ 中/quanpin/zhong/2 ~ 种/quanpin/zhong/2 ~ 重/quanpin/zhong/2 ~ 众/quanpin/zhong/2 ~ 终/quanpin/zhong/2 ~ 钟/quanpin/zhong/2
+uhg [uhg|uhg] 32 da3ca567b6e0ce9d ~ 中国/prefix/zhongg/3 ~ 中国人/prefix/zhongg/3 ~ 中国队/prefix/zhongg/3 ~ 中国市场/prefix/zhongg/3 ~ 中国人的/prefix/zhongg/3 ~ 中国大陆/prefix/zhongg/3 ~ 中国古代/prefix/zhongg/3 ~ 中规中矩/prefix/zhongg/3
+iijd [iijd|iijd] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+iij [iij|iij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+woxgni [woxgni|woxgni] 14 5a45296cce787fcd ~ 我想你/quanpin/woxiangni/6 ~ 我向你保证/completion//6 ~ 我向你道歉/completion//6 ~ 我向你/quanpin/woxiangni/6 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/4 ~ 沃/quanpin/wo/2
+woxgn [woxgn|woxgn] 10 b03998c255b501ed ~ 我想你/prefix/woxiangn/5 ~ 我向你/prefix/woxiangn/5 ~ 我想那/prefix/woxiangn/5 ~ 我想您/prefix/woxiangn/5 ~ 我向你保证/prefix/woxiangn/5 ~ 我向你道歉/prefix/woxiangn/5 ~ 我想/quanpin/woxiang/4 ~ 我乡/quanpin/woxiang/4
+uhhxrwmy [uhhxrwmy|uhhxrwmy] 11 e4769f78537baec4 ~ 中华人民/sentence//8 ~ 中华人民共和国/completion//8 ~ 中华人民共和国保险法/completion//8 ~ 中/quanpin/zhong/2 ~ 种/quanpin/zhong/2 ~ 重/quanpin/zhong/2 ~ 众/quanpin/zhong/2 ~ 中华/quanpin/zhonghua/4
+uhhxrwm [uhhxrwm|uhhxrwm] 24 45d76bbb9b6e17c1 ~ 中华人民共和国/prefix//7 ~ 中华人民共和国与印度共和国联合声明/prefix//7 ~ 中华人民共和国专利局/prefix//7 ~ 中华人民共和国个人所得税法/prefix//7 ~ 中华人民共和国中外合资经营企业所得税法/prefix//7 ~ 中华人民共和国中小企业促进法/prefix//7 ~ 中华人民共和国主席/prefix//7 ~ 中华人民共和国主席令第六十五号/prefix//7
+oayi [oayi|oayi] 11 ae9ae346f9dd73a7 ~ 阿姨/quanpin/ayi/4 ~ 阿依/quanpin/ayi/4 ~ 阿以/quanpin/ayi/4 ~ 阿义/quanpin/ayi/4 ~ 阿忆/quanpin/ayi/4 ~ 啊/quanpin/a/2 ~ 阿/quanpin/a/2 ~ 锕/quanpin/a/2
+oay [oay|oay] 32 e2be346036b1b3dc ~ 阿姨/prefix/ay/3 ~ 阿姨说/prefix/ay/3 ~ 阿姨们/prefix/ay/3 ~ 阿依/prefix/ay/3 ~ 阿玉/prefix/ay/3 ~ 阿云/prefix/ay/3 ~ 阿语/prefix/ay/3 ~ 阿姨家/prefix/ay/3
+xf [xf|xf] 24 73a0a19e891483fc ~ 先/quanpin/xian/2 ~ 现/quanpin/xian/2 ~ 线/quanpin/xian/2 ~ 显/quanpin/xian/2 ~ 险/quanpin/xian/2 ~ 限/quanpin/xian/2 ~ 县/quanpin/xian/2 ~ 鲜/quanpin/xian/2
+x [x|x] 24 ff1a13d3c4b461f7 ~ 下/prefix/x/1 ~ 希望/prefix/x/1 ~ 下面/prefix/x/1 ~ 喜欢/prefix/x/1 ~ 先/prefix/x/1 ~ 系统/prefix/x/1 ~ 系列/prefix/x/1 ~ 细节/prefix/x/1
+orql [orql|orql] 7 404c6e20338b48a0 ~ 安全/quanpin/anquan/4 ~ 按/quanpin/an/2 ~ 安/quanpin/an/2 ~ 案/quanpin/an/2 ~ 暗/quanpin/an/2 ~ 俺/quanpin/an/2 ~ 岸/quanpin/an/2
+orq [orq|orq] 32 4330f2eaca04c3bb ~ 安全/prefix/anq/3 ~ 安全性/prefix/anq/3 ~ 安全的/prefix/anq/3 ~ 安全感/prefix/anq/3 ~ 安全问题/prefix/anq/3 ~ 安崎/prefix/anq/3 ~ 安全带/prefix/anq/3 ~ 安全座椅/prefix/anq/3
+igpy [igpy|igpy] 7 38d1895f827f452f ~ 双品/sentence//4 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
+igp [igp|igp] 10 c5b27172dd3a36f2 ~ 双排/prefix/shuangp/3 ~ 双拼饭/prefix/shuangp/3 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
+lvse [lvse|lvse] 7 c707944c1106dcd5 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
+lvs [lvs|lvs] 32 e4ff3e2d4c06e5d0 ~ 绿色/prefix/lvs/3 ~ 律师/prefix/lvs/3 ~ 绿色的/prefix/lvs/3 ~ 律师事务/prefix/lvs/3 ~ 律所/prefix/lvs/3 ~ 绿树/prefix/lvs/3 ~ 绿色能源/prefix/lvs/3 ~ 旅社/prefix/lvs/3
+ojqd [ojqd|ojqd] 7 f923e9e13a6f3b6b ~ 而且/quanpin/erqie/4 ~ 而/quanpin/er/2 ~ 儿/quanpin/er/2 ~ 二/quanpin/er/2 ~ 贰/quanpin/er/2 ~ 尔/quanpin/er/2 ~ 耳/quanpin/er/2
+ojq [ojq|ojq] 32 53faac6bc3b6e1be ~ 而且/prefix/erq/3 ~ 而且是/prefix/erq/3 ~ 而且还/prefix/erq/3 ~ 而且在/prefix/erq/3 ~ 而去/prefix/erq/3 ~ 而且这个/prefix/erq/3 ~ 而且也/prefix/erq/3 ~ 而且还是/prefix/erq/3
+y;xh [y;xh|y;xh] 7 f8bd99171b2dad6f ~ 英雄/quanpin/yingxiong/4 ~ 应/quanpin/ying/2 ~ 硬/quanpin/ying/2 ~ 影/quanpin/ying/2 ~ 英/quanpin/ying/2 ~ 营/quanpin/ying/2 ~ 迎/quanpin/ying/2
+y;x [y;x|y;x] 32 b4d880bc5104da27 ~ 影响/prefix/yingx/3 ~ 英雄/prefix/yingx/3 ~ 营销/prefix/yingx/3 ~ 影响力/prefix/yingx/3 ~ 影响到/prefix/yingx/3 ~ 影响了/prefix/yingx/3 ~ 影像/prefix/yingx/3 ~ 营销号/prefix/yingx/3
+a [a|a] 24 a73dcd0538ff33cc ~ 啊/prefix/a/1 ~ 哎/prefix/a/1 ~ 唉/prefix/a/1 ~ 爱/prefix/a/1 ~ 阿里/prefix/a/1 ~ 爱好者/prefix/a/1 ~ 爱好/prefix/a/1 ~ 阿姨/prefix/a/1
+n [n|n] 24 8d2524630a5b04a8 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1 ~ 那些/prefix/n/1 ~ 那个/prefix/n/1 ~ 那种/prefix/n/1 ~ 哪/prefix/n/1 ~ 拿/prefix/n/1
+v [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
+vv [vv|vv] 1 afc17d981ff8eb63 ~ vv/raw//2
+v1+2 [v1+2|v1+2] 3 da500222f1e1a28a ~ 3/vmode/计算/4 ~ 三/vmode/中文数字/4 ~ 叁/vmode/大写数字/4
+rq [rq|rq] 24 340fc262b9d20fee ~ 绕/quanpin/rao/2 ~ 扰/quanpin/rao/2 ~ 饶/quanpin/rao/2 ~ 娆/quanpin/rao/2 ~ 桡/quanpin/rao/2 ~ 荛/quanpin/rao/2 ~ 遶/quanpin/rao/2 ~ 擾/quanpin/rao/2
+weixiao [weixiao|weixiao] 24 cb397f06735de7ab ~ 哦/prefix/o/1 ~ 欧洲/prefix/o/1 ~ 偶尔/prefix/o/1 ~ 欧美/prefix/o/1 ~ 偶像/prefix/o/1 ~ 欧元/prefix/o/1 ~ 欧冠/prefix/o/1 ~ 偶然/prefix/o/1
+Ni [ni|ni] 25 7151648d3aaf80e2 ~ Ni/raw//2 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2
+nihcE [nihce|nihce] 23 c695e360aa4fb366 ~ 而/prefix/e/1 ~ 嗯/prefix/e/1 ~ 俄罗斯/prefix/e/1 ~ 儿/prefix/e/1 ~ 二/prefix/e/1 ~ 额外/prefix/e/1 ~ 恩/prefix/e/1 ~ 摁/prefix/e/1
+a; [a;|a;] 1 03cbcbd4b6e18d27 ~ a;/raw//2
+; [;|;] 1 da04cb538da4728f ~ ;/raw//1
+' [|] 0 14650fb0739d0383
+qqqq [qqqq|qqqq] 1 dd58c1b5afc01a2d ~ qqqq/raw//4
+## type iijd
+i [i|i] 22 ff427c62b720c669 ~ IC卡/prefix/i/1 ~ ICP备案/prefix/i/1 ~ ID卡/prefix/i/1 ~ ID验证/prefix/i/1 ~ IDE环境/prefix/i/1 ~ IE浏览器/prefix/i/1 ~ IELTS口语/prefix/i/1 ~ IP地址/prefix/i/1
+i [ii|ii] 24 4e5e911357d48d38 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2 ~ 式/quanpin/shi/2
+j [iij|iij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+d [iijd|iijd] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+< [iij|iij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+< [ii|ii] 24 4e5e911357d48d38 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2 ~ 式/quanpin/shi/2
+< [i|i] 22 ff427c62b720c669 ~ IC卡/prefix/i/1 ~ ICP备案/prefix/i/1 ~ ID卡/prefix/i/1 ~ ID验证/prefix/i/1 ~ IDE环境/prefix/i/1 ~ IE浏览器/prefix/i/1 ~ IELTS口语/prefix/i/1 ~ IP地址/prefix/i/1
+< [|] 0 14650fb0739d0383
+<empty 0
+## partial nihqiijd
+nihqiijd [nihqiijd|nihqiijd] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
+select 1 => 你
+  [hqiijd|hqiijd] 13 6276e415e7e592e1 ~ 好世界/sentence//6 ~ 好世界广场/completion//6 ~ 好世界投资/completion//6 ~ 好/quanpin/hao/2 ~ 号/quanpin/hao/2 ~ 好事/quanpin/haoshi/4 ~ 好使/quanpin/haoshi/4 ~ 豪/quanpin/hao/2
+select 3 => 好
+  [iijd|iijd] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 4 => 是
+  [jd|jd] 24 f6175ce6a828b7e8 ~ 姐/quanpin/jie/2 ~ 借/quanpin/jie/2 ~ 接/quanpin/jie/2 ~ 结/quanpin/jie/2 ~ 解/quanpin/jie/2 ~ 节/quanpin/jie/2 ~ 界/quanpin/jie/2 ~ 届/quanpin/jie/2
+select 0 => 姐
+  [|] 0 14650fb0739d0383
+user ni:你:1 hao:好:1 shi:是:1 jie:姐:1
+nihqiijd [nihqiijd|nihqiijd] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
+## learn iijd
+iijd [iijd|iijd] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 2 => 师姐
+  [|] 0 14650fb0739d0383
+user shi'jie:师姐:1
+iijd [iijd|iijd] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+pin 视界 => 1
+  [iijd|iijd] 10 8c98da1d37852a72 ~ 视界/user//4 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+iijd [iijd|iijd] 10 8c98da1d37852a72 ~ 视界/user//4 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+delete 视界 => 1
+  [iijd|iijd] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+iijd [iijd|iijd] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+delete 世界 => 0
+  [iijd|iijd] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 99 => 
+  [iijd|iijd] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+## space iijd
+space => _
+  [|] 0 14650fb0739d0383
+iijd [iijd|iijd] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+space => 世界
+  [|] 0 14650fb0739d0383
+iijd [iijd|iijd] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+commit_raw => iijd
+  [|] 0 14650fb0739d0383
+commit_raw => 
+  [|] 0 14650fb0739d0383
+## shuangpin helpcode 5
+o [o|o] 24 cb397f06735de7ab ~ 哦/prefix/o/1 ~ 欧洲/prefix/o/1 ~ 偶尔/prefix/o/1 ~ 欧美/prefix/o/1 ~ 偶像/prefix/o/1 ~ 欧元/prefix/o/1 ~ 欧冠/prefix/o/1 ~ 偶然/prefix/o/1
+a [oa|oa] 11 16ede350e4eaa994 ~ 啊/quanpin/a/2 ~ 阿/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 呵/quanpin/a/2 ~ 錒/quanpin/a/2
+E [oaE|oae] 11 28ac373588b57f49 ~ 阿/quanpin/a 辅/2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 呵/quanpin/a/2 ~ 錒/quanpin/a/2
+K [oaEK|oaek] 1 505084db168a7f79 ~ 阿/quanpin/a 辅/2
+nihqR [nihqR|nihqr] 10 ac4e3ac5989c73ff ~ 你好/quanpin/nihao 辅/4 ~ 你号/quanpin/nihao 辅/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 你/quanpin/ni 辅/2 ~ 拟/quanpin/ni 辅/2 ~ 腻/quanpin/ni 辅/2 ~ 泥/quanpin/ni/2
+niR [niR|nir] 24 417308ddf121ac01 ~ 你/quanpin/ni 辅/2 ~ 拟/quanpin/ni 辅/2 ~ 腻/quanpin/ni 辅/2 ~ 倪/quanpin/ni 辅/2 ~ 伲/quanpin/ni 辅/2 ~ 薿/quanpin/ni 辅/2 ~ 泥/quanpin/ni/2 ~ 逆/quanpin/ni/2
+## shuangpin 6
+nihk [nihk|nihk] 10 adfdbf49c84ecb1a ~ 你好/quanpin/nihao/4 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2
+nih [nih|nih] 32 f8320fffec082330 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3 ~ 你还要/prefix/nih/3
+asgo [asgo|asgo] 7 3a5f20e49197e714 ~ 中国/quanpin/zhongguo/4 ~ 中/quanpin/zhong/2 ~ 种/quanpin/zhong/2 ~ 重/quanpin/zhong/2 ~ 众/quanpin/zhong/2 ~ 终/quanpin/zhong/2 ~ 钟/quanpin/zhong/2
+asg [asg|asg] 32 da3ca567b6e0ce9d ~ 中国/prefix/zhongg/3 ~ 中国人/prefix/zhongg/3 ~ 中国队/prefix/zhongg/3 ~ 中国市场/prefix/zhongg/3 ~ 中国人的/prefix/zhongg/3 ~ 中国大陆/prefix/zhongg/3 ~ 中国古代/prefix/zhongg/3 ~ 中规中矩/prefix/zhongg/3
+vijx [vijx|vijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+vij [vij|vij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+woxtni [woxtni|woxtni] 14 5a45296cce787fcd ~ 我想你/quanpin/woxiangni/6 ~ 我向你保证/completion//6 ~ 我向你道歉/completion//6 ~ 我向你/quanpin/woxiangni/6 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/4 ~ 沃/quanpin/wo/2
+woxtn [woxtn|woxtn] 10 b03998c255b501ed ~ 我想你/prefix/woxiangn/5 ~ 我向你/prefix/woxiangn/5 ~ 我想那/prefix/woxiangn/5 ~ 我想您/prefix/woxiangn/5 ~ 我向你保证/prefix/woxiangn/5 ~ 我向你道歉/prefix/woxiangn/5 ~ 我想/quanpin/woxiang/4 ~ 我乡/quanpin/woxiang/4
+ashdrfmc [ashdrfmc|ashdrfmc] 11 e4769f78537baec4 ~ 中华人民/sentence//8 ~ 中华人民共和国/completion//8 ~ 中华人民共和国保险法/completion//8 ~ 中/quanpin/zhong/2 ~ 种/quanpin/zhong/2 ~ 重/quanpin/zhong/2 ~ 众/quanpin/zhong/2 ~ 中华/quanpin/zhonghua/4
+ashdrfm [ashdrfm|ashdrfm] 24 45d76bbb9b6e17c1 ~ 中华人民共和国/prefix//7 ~ 中华人民共和国与印度共和国联合声明/prefix//7 ~ 中华人民共和国专利局/prefix//7 ~ 中华人民共和国个人所得税法/prefix//7 ~ 中华人民共和国中外合资经营企业所得税法/prefix//7 ~ 中华人民共和国中小企业促进法/prefix//7 ~ 中华人民共和国主席/prefix//7 ~ 中华人民共和国主席令第六十五号/prefix//7
+oayi [oayi|oayi] 11 ae9ae346f9dd73a7 ~ 阿姨/quanpin/ayi/4 ~ 阿依/quanpin/ayi/4 ~ 阿以/quanpin/ayi/4 ~ 阿义/quanpin/ayi/4 ~ 阿忆/quanpin/ayi/4 ~ 啊/quanpin/a/2 ~ 阿/quanpin/a/2 ~ 锕/quanpin/a/2
+oay [oay|oay] 32 e2be346036b1b3dc ~ 阿姨/prefix/ay/3 ~ 阿姨说/prefix/ay/3 ~ 阿姨们/prefix/ay/3 ~ 阿依/prefix/ay/3 ~ 阿玉/prefix/ay/3 ~ 阿云/prefix/ay/3 ~ 阿语/prefix/ay/3 ~ 阿姨家/prefix/ay/3
+xw [xw|xw] 24 73a0a19e891483fc ~ 先/quanpin/xian/2 ~ 现/quanpin/xian/2 ~ 线/quanpin/xian/2 ~ 显/quanpin/xian/2 ~ 险/quanpin/xian/2 ~ 限/quanpin/xian/2 ~ 县/quanpin/xian/2 ~ 鲜/quanpin/xian/2
+x [x|x] 24 ff1a13d3c4b461f7 ~ 下/prefix/x/1 ~ 希望/prefix/x/1 ~ 下面/prefix/x/1 ~ 喜欢/prefix/x/1 ~ 先/prefix/x/1 ~ 系统/prefix/x/1 ~ 系列/prefix/x/1 ~ 细节/prefix/x/1
+ojqp [ojqp|ojqp] 7 404c6e20338b48a0 ~ 安全/quanpin/anquan/4 ~ 按/quanpin/an/2 ~ 安/quanpin/an/2 ~ 案/quanpin/an/2 ~ 暗/quanpin/an/2 ~ 俺/quanpin/an/2 ~ 岸/quanpin/an/2
+ojq [ojq|ojq] 32 4330f2eaca04c3bb ~ 安全/prefix/anq/3 ~ 安全性/prefix/anq/3 ~ 安全的/prefix/anq/3 ~ 安全感/prefix/anq/3 ~ 安全问题/prefix/anq/3 ~ 安崎/prefix/anq/3 ~ 安全带/prefix/anq/3 ~ 安全座椅/prefix/anq/3
+vtpc [vtpc|vtpc] 7 38d1895f827f452f ~ 双品/sentence//4 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
+vtp [vtp|vtp] 10 c5b27172dd3a36f2 ~ 双排/prefix/shuangp/3 ~ 双拼饭/prefix/shuangp/3 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
+lvse [lvse|lvse] 7 c707944c1106dcd5 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
+lvs [lvs|lvs] 32 e4ff3e2d4c06e5d0 ~ 绿色/prefix/lvs/3 ~ 律师/prefix/lvs/3 ~ 绿色的/prefix/lvs/3 ~ 律师事务/prefix/lvs/3 ~ 律所/prefix/lvs/3 ~ 绿树/prefix/lvs/3 ~ 绿色能源/prefix/lvs/3 ~ 旅社/prefix/lvs/3
+orqx [orqx|orqx] 7 f923e9e13a6f3b6b ~ 而且/quanpin/erqie/4 ~ 而/quanpin/er/2 ~ 儿/quanpin/er/2 ~ 二/quanpin/er/2 ~ 贰/quanpin/er/2 ~ 尔/quanpin/er/2 ~ 耳/quanpin/er/2
+orq [orq|orq] 32 53faac6bc3b6e1be ~ 而且/prefix/erq/3 ~ 而且是/prefix/erq/3 ~ 而且还/prefix/erq/3 ~ 而且在/prefix/erq/3 ~ 而去/prefix/erq/3 ~ 而且这个/prefix/erq/3 ~ 而且也/prefix/erq/3 ~ 而且还是/prefix/erq/3
+yyxs [yyxs|yyxs] 7 f8bd99171b2dad6f ~ 英雄/quanpin/yingxiong/4 ~ 应/quanpin/ying/2 ~ 硬/quanpin/ying/2 ~ 影/quanpin/ying/2 ~ 英/quanpin/ying/2 ~ 营/quanpin/ying/2 ~ 迎/quanpin/ying/2
+yyx [yyx|yyx] 32 b4d880bc5104da27 ~ 影响/prefix/yingx/3 ~ 英雄/prefix/yingx/3 ~ 营销/prefix/yingx/3 ~ 影响力/prefix/yingx/3 ~ 影响到/prefix/yingx/3 ~ 影响了/prefix/yingx/3 ~ 影像/prefix/yingx/3 ~ 营销号/prefix/yingx/3
+a [a|a] 24 a73dcd0538ff33cc ~ 啊/prefix/a/1 ~ 哎/prefix/a/1 ~ 唉/prefix/a/1 ~ 爱/prefix/a/1 ~ 阿里/prefix/a/1 ~ 爱好者/prefix/a/1 ~ 爱好/prefix/a/1 ~ 阿姨/prefix/a/1
+n [n|n] 24 8d2524630a5b04a8 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1 ~ 那些/prefix/n/1 ~ 那个/prefix/n/1 ~ 那种/prefix/n/1 ~ 哪/prefix/n/1 ~ 拿/prefix/n/1
+v [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
+vv [vv|vv] 1 afc17d981ff8eb63 ~ vv/raw//2
+v1+2 [v1+2|v1+2] 3 da500222f1e1a28a ~ 3/vmode/计算/4 ~ 三/vmode/中文数字/4 ~ 叁/vmode/大写数字/4
+rq [rq|rq] 1 c4ed1b3fd8eaa95a ~ rq/raw//2
+weixiao [weixiao|weixiao] 24 cb397f06735de7ab ~ 哦/prefix/o/1 ~ 欧洲/prefix/o/1 ~ 偶尔/prefix/o/1 ~ 欧美/prefix/o/1 ~ 偶像/prefix/o/1 ~ 欧元/prefix/o/1 ~ 欧冠/prefix/o/1 ~ 偶然/prefix/o/1
+Ni [ni|ni] 25 7151648d3aaf80e2 ~ Ni/raw//2 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2
+nihcE [nihce|nihce] 1 1e1e998f1bfa89bb ~ nihuaie/raw//7
+a; [a;|a;] 1 03cbcbd4b6e18d27 ~ a;/raw//2
+; [;|;] 1 da04cb538da4728f ~ ;/raw//1
+' [|] 0 14650fb0739d0383
+qqqq [qqqq|qqqq] 1 dd58c1b5afc01a2d ~ qqqq/raw//4
+## type vijx
+v [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
+i [vi|vi] 24 4e5e911357d48d38 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2 ~ 式/quanpin/shi/2
+j [vij|vij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+x [vijx|vijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+< [vij|vij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+< [vi|vi] 24 4e5e911357d48d38 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2 ~ 式/quanpin/shi/2
+< [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
+< [|] 0 14650fb0739d0383
+<empty 0
+## partial nihkvijx
+nihkvijx [nihkvijx|nihkvijx] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
+select 1 => 你
+  [hkvijx|hkvijx] 13 6276e415e7e592e1 ~ 好世界/sentence//6 ~ 好世界广场/completion//6 ~ 好世界投资/completion//6 ~ 好/quanpin/hao/2 ~ 号/quanpin/hao/2 ~ 好事/quanpin/haoshi/4 ~ 好使/quanpin/haoshi/4 ~ 豪/quanpin/hao/2
+select 3 => 好
+  [vijx|vijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 4 => 是
+  [jx|jx] 24 f6175ce6a828b7e8 ~ 姐/quanpin/jie/2 ~ 借/quanpin/jie/2 ~ 接/quanpin/jie/2 ~ 结/quanpin/jie/2 ~ 解/quanpin/jie/2 ~ 节/quanpin/jie/2 ~ 界/quanpin/jie/2 ~ 届/quanpin/jie/2
+select 0 => 姐
+  [|] 0 14650fb0739d0383
+user ni:你:1 hao:好:1 shi:是:1 jie:姐:1
+nihkvijx [nihkvijx|nihkvijx] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
+## learn vijx
+vijx [vijx|vijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 2 => 师姐
+  [|] 0 14650fb0739d0383
+user shi'jie:师姐:1
+vijx [vijx|vijx] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+pin 视界 => 1
+  [vijx|vijx] 10 8c98da1d37852a72 ~ 视界/user//4 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+vijx [vijx|vijx] 10 8c98da1d37852a72 ~ 视界/user//4 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+delete 视界 => 1
+  [vijx|vijx] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+vijx [vijx|vijx] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+delete 世界 => 0
+  [vijx|vijx] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 99 => 
+  [vijx|vijx] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+## space vijx
+space => _
+  [|] 0 14650fb0739d0383
+vijx [vijx|vijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+space => 世界
+  [|] 0 14650fb0739d0383
+vijx [vijx|vijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+commit_raw => vijx
+  [|] 0 14650fb0739d0383
+commit_raw => 
+  [|] 0 14650fb0739d0383
+## shuangpin helpcode 6
+o [o|o] 24 cb397f06735de7ab ~ 哦/prefix/o/1 ~ 欧洲/prefix/o/1 ~ 偶尔/prefix/o/1 ~ 欧美/prefix/o/1 ~ 偶像/prefix/o/1 ~ 欧元/prefix/o/1 ~ 欧冠/prefix/o/1 ~ 偶然/prefix/o/1
+a [oa|oa] 11 16ede350e4eaa994 ~ 啊/quanpin/a/2 ~ 阿/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 呵/quanpin/a/2 ~ 錒/quanpin/a/2
+E [oaE|oae] 11 28ac373588b57f49 ~ 阿/quanpin/a 辅/2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 呵/quanpin/a/2 ~ 錒/quanpin/a/2
+K [oaEK|oaek] 1 505084db168a7f79 ~ 阿/quanpin/a 辅/2
+nihkR [nihkR|nihkr] 10 ac4e3ac5989c73ff ~ 你好/quanpin/nihao 辅/4 ~ 你号/quanpin/nihao 辅/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 你/quanpin/ni 辅/2 ~ 拟/quanpin/ni 辅/2 ~ 腻/quanpin/ni 辅/2 ~ 泥/quanpin/ni/2
+niR [niR|nir] 24 417308ddf121ac01 ~ 你/quanpin/ni 辅/2 ~ 拟/quanpin/ni 辅/2 ~ 腻/quanpin/ni 辅/2 ~ 倪/quanpin/ni 辅/2 ~ 伲/quanpin/ni 辅/2 ~ 薿/quanpin/ni 辅/2 ~ 泥/quanpin/ni/2 ~ 逆/quanpin/ni/2
+## shuangpin 7
+nihc [nihc|nihc] 10 adfdbf49c84ecb1a ~ 你好/quanpin/nihao/4 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2
+nih [nih|nih] 32 f8320fffec082330 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3 ~ 你还要/prefix/nih/3
+vsgo [vsgo|vsgo] 7 3a5f20e49197e714 ~ 中国/quanpin/zhongguo/4 ~ 中/quanpin/zhong/2 ~ 种/quanpin/zhong/2 ~ 重/quanpin/zhong/2 ~ 众/quanpin/zhong/2 ~ 终/quanpin/zhong/2 ~ 钟/quanpin/zhong/2
+vsg [vsg|vsg] 32 da3ca567b6e0ce9d ~ 中国/prefix/zhongg/3 ~ 中国人/prefix/zhongg/3 ~ 中国队/prefix/zhongg/3 ~ 中国市场/prefix/zhongg/3 ~ 中国人的/prefix/zhongg/3 ~ 中国大陆/prefix/zhongg/3 ~ 中国古代/prefix/zhongg/3 ~ 中规中矩/prefix/zhongg/3
+uijt [uijt|uijt] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+uij [uij|uij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+woxnni [woxnni|woxnni] 14 5a45296cce787fcd ~ 我想你/quanpin/woxiangni/6 ~ 我向你保证/completion//6 ~ 我向你道歉/completion//6 ~ 我向你/quanpin/woxiangni/6 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/4 ~ 沃/quanpin/wo/2
+woxnn [woxnn|woxnn] 10 b03998c255b501ed ~ 我想你/prefix/woxiangn/5 ~ 我向你/prefix/woxiangn/5 ~ 我想那/prefix/woxiangn/5 ~ 我想您/prefix/woxiangn/5 ~ 我向你保证/prefix/woxiangn/5 ~ 我向你道歉/prefix/woxiangn/5 ~ 我想/quanpin/woxiang/4 ~ 我乡/quanpin/woxiang/4
+vshqrrml [vshqrrml|vshqrrml] 11 e4769f78537baec4 ~ 中华人民/sentence//8 ~ 中华人民共和国/completion//8 ~ 中华人民共和国保险法/completion//8 ~ 中/quanpin/zhong/2 ~ 种/quanpin/zhong/2 ~ 重/quanpin/zhong/2 ~ 众/quanpin/zhong/2 ~ 中华/quanpin/zhonghua/4
+vshqrrm [vshqrrm|vshqrrm] 24 45d76bbb9b6e17c1 ~ 中华人民共和国/prefix//7 ~ 中华人民共和国与印度共和国联合声明/prefix//7 ~ 中华人民共和国专利局/prefix//7 ~ 中华人民共和国个人所得税法/prefix//7 ~ 中华人民共和国中外合资经营企业所得税法/prefix//7 ~ 中华人民共和国中小企业促进法/prefix//7 ~ 中华人民共和国主席/prefix//7 ~ 中华人民共和国主席令第六十五号/prefix//7
+aayi [aayi|aayi] 11 ae9ae346f9dd73a7 ~ 阿姨/quanpin/ayi/4 ~ 阿依/quanpin/ayi/4 ~ 阿以/quanpin/ayi/4 ~ 阿义/quanpin/ayi/4 ~ 阿忆/quanpin/ayi/4 ~ 啊/quanpin/a/2 ~ 阿/quanpin/a/2 ~ 锕/quanpin/a/2
+aay [aay|aay] 32 e2be346036b1b3dc ~ 阿姨/prefix/ay/3 ~ 阿姨说/prefix/ay/3 ~ 阿姨们/prefix/ay/3 ~ 阿依/prefix/ay/3 ~ 阿玉/prefix/ay/3 ~ 阿云/prefix/ay/3 ~ 阿语/prefix/ay/3 ~ 阿姨家/prefix/ay/3
+xd [xd|xd] 24 73a0a19e891483fc ~ 先/quanpin/xian/2 ~ 现/quanpin/xian/2 ~ 线/quanpin/xian/2 ~ 显/quanpin/xian/2 ~ 险/quanpin/xian/2 ~ 限/quanpin/xian/2 ~ 县/quanpin/xian/2 ~ 鲜/quanpin/xian/2
+x [x|x] 24 ff1a13d3c4b461f7 ~ 下/prefix/x/1 ~ 希望/prefix/x/1 ~ 下面/prefix/x/1 ~ 喜欢/prefix/x/1 ~ 先/prefix/x/1 ~ 系统/prefix/x/1 ~ 系列/prefix/x/1 ~ 细节/prefix/x/1
+afqw [afqw|afqw] 7 404c6e20338b48a0 ~ 安全/quanpin/anquan/4 ~ 按/quanpin/an/2 ~ 安/quanpin/an/2 ~ 案/quanpin/an/2 ~ 暗/quanpin/an/2 ~ 俺/quanpin/an/2 ~ 岸/quanpin/an/2
+afq [afq|afq] 32 4330f2eaca04c3bb ~ 安全/prefix/anq/3 ~ 安全性/prefix/anq/3 ~ 安全的/prefix/anq/3 ~ 安全感/prefix/anq/3 ~ 安全问题/prefix/anq/3 ~ 安崎/prefix/anq/3 ~ 安全带/prefix/anq/3 ~ 安全座椅/prefix/anq/3
+unpl [unpl|unpl] 7 38d1895f827f452f ~ 双品/sentence//4 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
+unp [unp|unp] 10 c5b27172dd3a36f2 ~ 双排/prefix/shuangp/3 ~ 双拼饭/prefix/shuangp/3 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
+lvse [lvse|lvse] 7 c707944c1106dcd5 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
+lvs [lvs|lvs] 32 e4ff3e2d4c06e5d0 ~ 绿色/prefix/lvs/3 ~ 律师/prefix/lvs/3 ~ 绿色的/prefix/lvs/3 ~ 律师事务/prefix/lvs/3 ~ 律所/prefix/lvs/3 ~ 绿树/prefix/lvs/3 ~ 绿色能源/prefix/lvs/3 ~ 旅社/prefix/lvs/3
+alqt [alqt|alqt] 7 f923e9e13a6f3b6b ~ 而且/quanpin/erqie/4 ~ 而/quanpin/er/2 ~ 儿/quanpin/er/2 ~ 二/quanpin/er/2 ~ 贰/quanpin/er/2 ~ 尔/quanpin/er/2 ~ 耳/quanpin/er/2
+alq [alq|alq] 32 53faac6bc3b6e1be ~ 而且/prefix/erq/3 ~ 而且是/prefix/erq/3 ~ 而且还/prefix/erq/3 ~ 而且在/prefix/erq/3 ~ 而去/prefix/erq/3 ~ 而且这个/prefix/erq/3 ~ 而且也/prefix/erq/3 ~ 而且还是/prefix/erq/3
+yjxs [yjxs|yjxs] 7 f8bd99171b2dad6f ~ 英雄/quanpin/yingxiong/4 ~ 应/quanpin/ying/2 ~ 硬/quanpin/ying/2 ~ 影/quanpin/ying/2 ~ 英/quanpin/ying/2 ~ 营/quanpin/ying/2 ~ 迎/quanpin/ying/2
+yjx [yjx|yjx] 32 b4d880bc5104da27 ~ 影响/prefix/yingx/3 ~ 英雄/prefix/yingx/3 ~ 营销/prefix/yingx/3 ~ 影响力/prefix/yingx/3 ~ 影响到/prefix/yingx/3 ~ 影响了/prefix/yingx/3 ~ 影像/prefix/yingx/3 ~ 营销号/prefix/yingx/3
+a [a|a] 24 a73dcd0538ff33cc ~ 啊/prefix/a/1 ~ 哎/prefix/a/1 ~ 唉/prefix/a/1 ~ 爱/prefix/a/1 ~ 阿里/prefix/a/1 ~ 爱好者/prefix/a/1 ~ 爱好/prefix/a/1 ~ 阿姨/prefix/a/1
+n [n|n] 24 8d2524630a5b04a8 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1 ~ 那些/prefix/n/1 ~ 那个/prefix/n/1 ~ 那种/prefix/n/1 ~ 哪/prefix/n/1 ~ 拿/prefix/n/1
+v [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
+vv [vv|vv] 24 09b202a35975775b ~ 追/quanpin/zhui/2 ~ 椎/quanpin/zhui/2 ~ 坠/quanpin/zhui/2 ~ 缀/quanpin/zhui/2 ~ 赘/quanpin/zhui/2 ~ 锥/quanpin/zhui/2 ~ 惴/quanpin/zhui/2 ~ 隹/quanpin/zhui/2
+v1+2 [v1+2|v1+2] 3 da500222f1e1a28a ~ 3/vmode/计算/4 ~ 三/vmode/中文数字/4 ~ 叁/vmode/大写数字/4
+rq [rq|rq] 1 c4ed1b3fd8eaa95a ~ rq/raw//2
+weixiao [weixiao|weixiao] 24 cb397f06735de7ab ~ 哦/prefix/o/1 ~ 欧洲/prefix/o/1 ~ 偶尔/prefix/o/1 ~ 欧美/prefix/o/1 ~ 偶像/prefix/o/1 ~ 欧元/prefix/o/1 ~ 欧冠/prefix/o/1 ~ 偶然/prefix/o/1
+Ni [ni|ni] 25 7151648d3aaf80e2 ~ Ni/raw//2 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2
+nihcE [nihce|nihce] 4 7fd870c9d238acf5 ~ 你好/quanpin/nihao/4 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4
+a; [a;|a;] 1 03cbcbd4b6e18d27 ~ a;/raw//2
+; [;|;] 1 da04cb538da4728f ~ ;/raw//1
+' [|] 0 14650fb0739d0383
+qqqq [qqqq|qqqq] 8 2b1c24ae84d3afcb ~ 恰恰/quanpin/qiaqia/4 ~ 洽洽/quanpin/qiaqia/4 ~ 恰/quanpin/qia/2 ~ 洽/quanpin/qia/2 ~ 卡/quanpin/qia/2 ~ 掐/quanpin/qia/2 ~ 髂/quanpin/qia/2 ~ 葜/quanpin/qia/2
+## type uijt
+u [u|u] 24 27a960588becc64f ~ U盾/prefix/u/1 ~ U盘/prefix/u/1 ~ U盘存储/prefix/u/1 ~ U形/prefix/u/1 ~ U形管/prefix/u/1 ~ U型锁/prefix/u/1 ~ UC浏览器/prefix/u/1 ~ UC小编/prefix/u/1
+i [ui|ui] 24 4e5e911357d48d38 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2 ~ 式/quanpin/shi/2
+j [uij|uij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+t [uijt|uijt] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+< [uij|uij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+< [ui|ui] 24 4e5e911357d48d38 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2 ~ 式/quanpin/shi/2
+< [u|u] 24 27a960588becc64f ~ U盾/prefix/u/1 ~ U盘/prefix/u/1 ~ U盘存储/prefix/u/1 ~ U形/prefix/u/1 ~ U形管/prefix/u/1 ~ U型锁/prefix/u/1 ~ UC浏览器/prefix/u/1 ~ UC小编/prefix/u/1
+< [|] 0 14650fb0739d0383
+<empty 0
+## partial nihcuijt
+nihcuijt [nihcuijt|nihcuijt] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
+select 1 => 你
+  [hcuijt|hcuijt] 13 6276e415e7e592e1 ~ 好世界/sentence//6 ~ 好世界广场/completion//6 ~ 好世界投资/completion//6 ~ 好/quanpin/hao/2 ~ 号/quanpin/hao/2 ~ 好事/quanpin/haoshi/4 ~ 好使/quanpin/haoshi/4 ~ 豪/quanpin/hao/2
+select 3 => 好
+  [uijt|uijt] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 4 => 是
+  [jt|jt] 24 f6175ce6a828b7e8 ~ 姐/quanpin/jie/2 ~ 借/quanpin/jie/2 ~ 接/quanpin/jie/2 ~ 结/quanpin/jie/2 ~ 解/quanpin/jie/2 ~ 节/quanpin/jie/2 ~ 界/quanpin/jie/2 ~ 届/quanpin/jie/2
+select 0 => 姐
+  [|] 0 14650fb0739d0383
+user ni:你:1 hao:好:1 shi:是:1 jie:姐:1
+nihcuijt [nihcuijt|nihcuijt] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
+## learn uijt
+uijt [uijt|uijt] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 2 => 师姐
+  [|] 0 14650fb0739d0383
+user shi'jie:师姐:1
+uijt [uijt|uijt] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+pin 视界 => 1
+  [uijt|uijt] 10 8c98da1d37852a72 ~ 视界/user//4 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+uijt [uijt|uijt] 10 8c98da1d37852a72 ~ 视界/user//4 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+delete 视界 => 1
+  [uijt|uijt] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+uijt [uijt|uijt] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+delete 世界 => 0
+  [uijt|uijt] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 99 => 
+  [uijt|uijt] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+## space uijt
+space => _
+  [|] 0 14650fb0739d0383
+uijt [uijt|uijt] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+space => 世界
+  [|] 0 14650fb0739d0383
+uijt [uijt|uijt] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+commit_raw => uijt
+  [|] 0 14650fb0739d0383
+commit_raw => 
+  [|] 0 14650fb0739d0383
+## shuangpin helpcode 7
+a [a|a] 24 a73dcd0538ff33cc ~ 啊/prefix/a/1 ~ 哎/prefix/a/1 ~ 唉/prefix/a/1 ~ 爱/prefix/a/1 ~ 阿里/prefix/a/1 ~ 爱好者/prefix/a/1 ~ 爱好/prefix/a/1 ~ 阿姨/prefix/a/1
+a [aa|aa] 11 16ede350e4eaa994 ~ 啊/quanpin/a/2 ~ 阿/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 呵/quanpin/a/2 ~ 錒/quanpin/a/2
+E [aaE|aae] 11 28ac373588b57f49 ~ 阿/quanpin/a 辅/2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 呵/quanpin/a/2 ~ 錒/quanpin/a/2
+K [aaEK|aaek] 1 505084db168a7f79 ~ 阿/quanpin/a 辅/2
+nihcR [nihcR|nihcr] 10 ac4e3ac5989c73ff ~ 你好/quanpin/nihao 辅/4 ~ 你号/quanpin/nihao 辅/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 你/quanpin/ni 辅/2 ~ 拟/quanpin/ni 辅/2 ~ 腻/quanpin/ni 辅/2 ~ 泥/quanpin/ni/2
+niR [niR|nir] 24 417308ddf121ac01 ~ 你/quanpin/ni 辅/2 ~ 拟/quanpin/ni 辅/2 ~ 腻/quanpin/ni 辅/2 ~ 倪/quanpin/ni 辅/2 ~ 伲/quanpin/ni 辅/2 ~ 薿/quanpin/ni 辅/2 ~ 泥/quanpin/ni/2 ~ 逆/quanpin/ni/2
+## shuangpin 8
+nihd [nihd|nihd] 10 adfdbf49c84ecb1a ~ 你好/quanpin/nihao/4 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2
+nih [nih|nih] 32 f8320fffec082330 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3 ~ 你还要/prefix/nih/3
+vygo [vygo|vygo] 7 3a5f20e49197e714 ~ 中国/quanpin/zhongguo/4 ~ 中/quanpin/zhong/2 ~ 种/quanpin/zhong/2 ~ 重/quanpin/zhong/2 ~ 众/quanpin/zhong/2 ~ 终/quanpin/zhong/2 ~ 钟/quanpin/zhong/2
+vyg [vyg|vyg] 32 da3ca567b6e0ce9d ~ 中国/prefix/zhongg/3 ~ 中国人/prefix/zhongg/3 ~ 中国队/prefix/zhongg/3 ~ 中国市场/prefix/zhongg/3 ~ 中国人的/prefix/zhongg/3 ~ 中国大陆/prefix/zhongg/3 ~ 中国古代/prefix/zhongg/3 ~ 中规中矩/prefix/zhongg/3
+iijm [iijm|iijm] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+iij [iij|iij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+woxhni [woxhni|woxhni] 14 5a45296cce787fcd ~ 我想你/quanpin/woxiangni/6 ~ 我向你保证/completion//6 ~ 我向你道歉/completion//6 ~ 我向你/quanpin/woxiangni/6 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/4 ~ 沃/quanpin/wo/2
+woxhn [woxhn|woxhn] 10 b03998c255b501ed ~ 我想你/prefix/woxiangn/5 ~ 我向你/prefix/woxiangn/5 ~ 我想那/prefix/woxiangn/5 ~ 我想您/prefix/woxiangn/5 ~ 我向你保证/prefix/woxiangn/5 ~ 我向你道歉/prefix/woxiangn/5 ~ 我想/quanpin/woxiang/4 ~ 我乡/quanpin/woxiang/4
+vyhbrrml [vyhbrrml|vyhbrrml] 11 e4769f78537baec4 ~ 中华人民/sentence//8 ~ 中华人民共和国/completion//8 ~ 中华人民共和国保险法/completion//8 ~ 中/quanpin/zhong/2 ~ 种/quanpin/zhong/2 ~ 重/quanpin/zhong/2 ~ 众/quanpin/zhong/2 ~ 中华/quanpin/zhonghua/4
+vyhbrrm [vyhbrrm|vyhbrrm] 24 45d76bbb9b6e17c1 ~ 中华人民共和国/prefix//7 ~ 中华人民共和国与印度共和国联合声明/prefix//7 ~ 中华人民共和国专利局/prefix//7 ~ 中华人民共和国个人所得税法/prefix//7 ~ 中华人民共和国中外合资经营企业所得税法/prefix//7 ~ 中华人民共和国中小企业促进法/prefix//7 ~ 中华人民共和国主席/prefix//7 ~ 中华人民共和国主席令第六十五号/prefix//7
+aayi [aayi|aayi] 11 ae9ae346f9dd73a7 ~ 阿姨/quanpin/ayi/4 ~ 阿依/quanpin/ayi/4 ~ 阿以/quanpin/ayi/4 ~ 阿义/quanpin/ayi/4 ~ 阿忆/quanpin/ayi/4 ~ 啊/quanpin/a/2 ~ 阿/quanpin/a/2 ~ 锕/quanpin/a/2
+aay [aay|aay] 32 e2be346036b1b3dc ~ 阿姨/prefix/ay/3 ~ 阿姨说/prefix/ay/3 ~ 阿姨们/prefix/ay/3 ~ 阿依/prefix/ay/3 ~ 阿玉/prefix/ay/3 ~ 阿云/prefix/ay/3 ~ 阿语/prefix/ay/3 ~ 阿姨家/prefix/ay/3
+xj [xj|xj] 24 73a0a19e891483fc ~ 先/quanpin/xian/2 ~ 现/quanpin/xian/2 ~ 线/quanpin/xian/2 ~ 显/quanpin/xian/2 ~ 险/quanpin/xian/2 ~ 限/quanpin/xian/2 ~ 县/quanpin/xian/2 ~ 鲜/quanpin/xian/2
+x [x|x] 24 ff1a13d3c4b461f7 ~ 下/prefix/x/1 ~ 希望/prefix/x/1 ~ 下面/prefix/x/1 ~ 喜欢/prefix/x/1 ~ 先/prefix/x/1 ~ 系统/prefix/x/1 ~ 系列/prefix/x/1 ~ 细节/prefix/x/1
+afqc [afqc|afqc] 7 404c6e20338b48a0 ~ 安全/quanpin/anquan/4 ~ 按/quanpin/an/2 ~ 安/quanpin/an/2 ~ 案/quanpin/an/2 ~ 暗/quanpin/an/2 ~ 俺/quanpin/an/2 ~ 岸/quanpin/an/2
+afq [afq|afq] 32 4330f2eaca04c3bb ~ 安全/prefix/anq/3 ~ 安全性/prefix/anq/3 ~ 安全的/prefix/anq/3 ~ 安全感/prefix/anq/3 ~ 安全问题/prefix/anq/3 ~ 安崎/prefix/anq/3 ~ 安全带/prefix/anq/3 ~ 安全座椅/prefix/anq/3
+ihpl [ihpl|ihpl] 7 38d1895f827f452f ~ 双品/sentence//4 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
+ihp [ihp|ihp] 10 c5b27172dd3a36f2 ~ 双排/prefix/shuangp/3 ~ 双拼饭/prefix/shuangp/3 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
+lvse [lvse|lvse] 7 c707944c1106dcd5 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
+lvs [lvs|lvs] 32 e4ff3e2d4c06e5d0 ~ 绿色/prefix/lvs/3 ~ 律师/prefix/lvs/3 ~ 绿色的/prefix/lvs/3 ~ 律师事务/prefix/lvs/3 ~ 律所/prefix/lvs/3 ~ 绿树/prefix/lvs/3 ~ 绿色能源/prefix/lvs/3 ~ 旅社/prefix/lvs/3
+eqqm [eqqm|eqqm] 7 f923e9e13a6f3b6b ~ 而且/quanpin/erqie/4 ~ 而/quanpin/er/2 ~ 儿/quanpin/er/2 ~ 二/quanpin/er/2 ~ 贰/quanpin/er/2 ~ 尔/quanpin/er/2 ~ 耳/quanpin/er/2
+eqq [eqq|eqq] 32 53faac6bc3b6e1be ~ 而且/prefix/erq/3 ~ 而且是/prefix/erq/3 ~ 而且还/prefix/erq/3 ~ 而且在/prefix/erq/3 ~ 而去/prefix/erq/3 ~ 而且这个/prefix/erq/3 ~ 而且也/prefix/erq/3 ~ 而且还是/prefix/erq/3
+yqxy [yqxy|yqxy] 7 f8bd99171b2dad6f ~ 英雄/quanpin/yingxiong/4 ~ 应/quanpin/ying/2 ~ 硬/quanpin/ying/2 ~ 影/quanpin/ying/2 ~ 英/quanpin/ying/2 ~ 营/quanpin/ying/2 ~ 迎/quanpin/ying/2
+yqx [yqx|yqx] 32 b4d880bc5104da27 ~ 影响/prefix/yingx/3 ~ 英雄/prefix/yingx/3 ~ 营销/prefix/yingx/3 ~ 影响力/prefix/yingx/3 ~ 影响到/prefix/yingx/3 ~ 影响了/prefix/yingx/3 ~ 影像/prefix/yingx/3 ~ 营销号/prefix/yingx/3
+a [a|a] 24 a73dcd0538ff33cc ~ 啊/prefix/a/1 ~ 哎/prefix/a/1 ~ 唉/prefix/a/1 ~ 爱/prefix/a/1 ~ 阿里/prefix/a/1 ~ 爱好者/prefix/a/1 ~ 爱好/prefix/a/1 ~ 阿姨/prefix/a/1
+n [n|n] 24 8d2524630a5b04a8 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1 ~ 那些/prefix/n/1 ~ 那个/prefix/n/1 ~ 那种/prefix/n/1 ~ 哪/prefix/n/1 ~ 拿/prefix/n/1
+v [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
+vv [vv|vv] 24 09b202a35975775b ~ 追/quanpin/zhui/2 ~ 椎/quanpin/zhui/2 ~ 坠/quanpin/zhui/2 ~ 缀/quanpin/zhui/2 ~ 赘/quanpin/zhui/2 ~ 锥/quanpin/zhui/2 ~ 惴/quanpin/zhui/2 ~ 隹/quanpin/zhui/2
+v1+2 [v1+2|v1+2] 3 da500222f1e1a28a ~ 3/vmode/计算/4 ~ 三/vmode/中文数字/4 ~ 叁/vmode/大写数字/4
+rq [rq|rq] 1 c4ed1b3fd8eaa95a ~ rq/raw//2
+weixiao [weixiao|weixiao] 24 cb397f06735de7ab ~ 哦/prefix/o/1 ~ 欧洲/prefix/o/1 ~ 偶尔/prefix/o/1 ~ 欧美/prefix/o/1 ~ 偶像/prefix/o/1 ~ 欧元/prefix/o/1 ~ 欧冠/prefix/o/1 ~ 偶然/prefix/o/1
+Ni [ni|ni] 25 7151648d3aaf80e2 ~ Ni/raw//2 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2
+nihcE [nihce|nihce] 1 cf36c5be916180ac ~ nihuane/raw//7
+a; [a;|a;] 1 03cbcbd4b6e18d27 ~ a;/raw//2
+; [;|;] 1 da04cb538da4728f ~ ;/raw//1
+' [|] 0 14650fb0739d0383
+qqqq [qqqq|qqqq] 11 4082a57e30d6da98 ~ 轻轻/quanpin/qingqing/4 ~ 青青/quanpin/qingqing/4 ~ 倾情/quanpin/qingqing/4 ~ 晴晴/quanpin/qingqing/4 ~ 清清/quanpin/qingqing/4 ~ 请/quanpin/qing/2 ~ 情/quanpin/qing/2 ~ 清/quanpin/qing/2
+## type iijm
+i [i|i] 22 ff427c62b720c669 ~ IC卡/prefix/i/1 ~ ICP备案/prefix/i/1 ~ ID卡/prefix/i/1 ~ ID验证/prefix/i/1 ~ IDE环境/prefix/i/1 ~ IE浏览器/prefix/i/1 ~ IELTS口语/prefix/i/1 ~ IP地址/prefix/i/1
+i [ii|ii] 24 4e5e911357d48d38 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2 ~ 式/quanpin/shi/2
+j [iij|iij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+m [iijm|iijm] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+< [iij|iij] 32 76692b2a058ee341 ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
+< [ii|ii] 24 4e5e911357d48d38 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2 ~ 式/quanpin/shi/2
+< [i|i] 22 ff427c62b720c669 ~ IC卡/prefix/i/1 ~ ICP备案/prefix/i/1 ~ ID卡/prefix/i/1 ~ ID验证/prefix/i/1 ~ IDE环境/prefix/i/1 ~ IE浏览器/prefix/i/1 ~ IELTS口语/prefix/i/1 ~ IP地址/prefix/i/1
+< [|] 0 14650fb0739d0383
+<empty 0
+## partial nihdiijm
+nihdiijm [nihdiijm|nihdiijm] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
+select 1 => 你
+  [hdiijm|hdiijm] 13 6276e415e7e592e1 ~ 好世界/sentence//6 ~ 好世界广场/completion//6 ~ 好世界投资/completion//6 ~ 好/quanpin/hao/2 ~ 号/quanpin/hao/2 ~ 好事/quanpin/haoshi/4 ~ 好使/quanpin/haoshi/4 ~ 豪/quanpin/hao/2
+select 3 => 好
+  [iijm|iijm] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 4 => 是
+  [jm|jm] 24 f6175ce6a828b7e8 ~ 姐/quanpin/jie/2 ~ 借/quanpin/jie/2 ~ 接/quanpin/jie/2 ~ 结/quanpin/jie/2 ~ 解/quanpin/jie/2 ~ 节/quanpin/jie/2 ~ 界/quanpin/jie/2 ~ 届/quanpin/jie/2
+select 0 => 姐
+  [|] 0 14650fb0739d0383
+user ni:你:1 hao:好:1 shi:是:1 jie:姐:1
+nihdiijm [nihdiijm|nihdiijm] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
+## learn iijm
+iijm [iijm|iijm] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 2 => 师姐
+  [|] 0 14650fb0739d0383
+user shi'jie:师姐:1
+iijm [iijm|iijm] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+pin 视界 => 1
+  [iijm|iijm] 10 8c98da1d37852a72 ~ 视界/user//4 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+iijm [iijm|iijm] 10 8c98da1d37852a72 ~ 视界/user//4 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+delete 视界 => 1
+  [iijm|iijm] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+iijm [iijm|iijm] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+delete 世界 => 0
+  [iijm|iijm] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+select 99 => 
+  [iijm|iijm] 10 e4c7e9a552ddab69 ~ 师姐/quanpin/shijie/4 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+## space iijm
+space => _
+  [|] 0 14650fb0739d0383
+iijm [iijm|iijm] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+space => 世界
+  [|] 0 14650fb0739d0383
+iijm [iijm|iijm] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
+commit_raw => iijm
+  [|] 0 14650fb0739d0383
+commit_raw => 
+  [|] 0 14650fb0739d0383
+## shuangpin helpcode 8
+a [a|a] 24 a73dcd0538ff33cc ~ 啊/prefix/a/1 ~ 哎/prefix/a/1 ~ 唉/prefix/a/1 ~ 爱/prefix/a/1 ~ 阿里/prefix/a/1 ~ 爱好者/prefix/a/1 ~ 爱好/prefix/a/1 ~ 阿姨/prefix/a/1
+a [aa|aa] 11 16ede350e4eaa994 ~ 啊/quanpin/a/2 ~ 阿/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 呵/quanpin/a/2 ~ 錒/quanpin/a/2
+E [aaE|aae] 11 28ac373588b57f49 ~ 阿/quanpin/a 辅/2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 呵/quanpin/a/2 ~ 錒/quanpin/a/2
+K [aaEK|aaek] 1 505084db168a7f79 ~ 阿/quanpin/a 辅/2
+nihdR [nihdR|nihdr] 10 ac4e3ac5989c73ff ~ 你好/quanpin/nihao 辅/4 ~ 你号/quanpin/nihao 辅/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 你/quanpin/ni 辅/2 ~ 拟/quanpin/ni 辅/2 ~ 腻/quanpin/ni 辅/2 ~ 泥/quanpin/ni/2
+niR [niR|nir] 24 417308ddf121ac01 ~ 你/quanpin/ni 辅/2 ~ 拟/quanpin/ni 辅/2 ~ 腻/quanpin/ni 辅/2 ~ 倪/quanpin/ni 辅/2 ~ 伲/quanpin/ni 辅/2 ~ 薿/quanpin/ni 辅/2 ~ 泥/quanpin/ni/2 ~ 逆/quanpin/ni/2

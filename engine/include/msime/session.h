@@ -11,6 +11,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -71,6 +72,7 @@ class Session {
     void set_quick_phrases(QuickPhrases *phrases) { phrases_ = phrases; }
     void set_options(const SessionOptions &options);
     const SessionOptions &options() const { return options_; }
+    void set_fixed_time(const LocalDateTime &time) { fixed_time_ = time; }
 
     // ----- composition -----
     bool composing() const { return !raw_.empty(); }
@@ -155,6 +157,7 @@ class Session {
     bool helpcode_active_ = false;
     std::vector<Candidate> candidates_;
     std::string context_;
+    std::optional<LocalDateTime> fixed_time_;
     PunctuationPolicy punctuation_;
     std::unique_ptr<NineKeyDecoder> nine_key_;
     KeyGrid nine_key_grid_ = KeyGrid::NineKey;

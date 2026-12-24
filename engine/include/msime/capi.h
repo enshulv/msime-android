@@ -29,6 +29,8 @@ void msime_set_grid(MsimeSession *session, int grid);
 // mode: 0 chinese, 1 english
 void msime_set_mode(MsimeSession *session, int mode);
 void msime_set_fuzzy(MsimeSession *session, unsigned rules);
+void msime_set_fixed_time(MsimeSession *session, int year, int month, int day, int hour, int minute, int second,
+                          int weekday);
 // option ids (see engine option table in capi.cpp)
 void msime_set_option(MsimeSession *session, int option, int value);
 int msime_get_option(MsimeSession *session, int option);

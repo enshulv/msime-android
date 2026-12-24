@@ -107,6 +107,12 @@ void msime_set_fuzzy(MsimeSession *session, unsigned rules) {
     session->session.set_fuzzy_rules(rules);
 }
 
+void msime_set_fixed_time(MsimeSession *session, int year, int month, int day, int hour, int minute, int second,
+                          int weekday) {
+    if (!session) return;
+    session->session.set_fixed_time(LocalDateTime{year, month, day, hour, minute, second, weekday});
+}
+
 // Option ids shared with the Java settings screen.
 enum OptionId {
     kOptJianpin = 1,

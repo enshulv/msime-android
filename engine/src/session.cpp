@@ -421,7 +421,7 @@ void Session::refresh() {
     const bool letters_only = raw_.find_first_not_of("abcdefghijklmnopqrstuvwxyz") == std::string::npos;
     if (letters_only && options_.scheme == InputScheme::Quanpin) {
         if (options_.mixed_date_time) {
-            for (const auto &item : query_date_time(raw_, local_now())) {
+            for (const auto &item : query_date_time(raw_, fixed_time_ ? *fixed_time_ : local_now())) {
                 local_candidates.push_back(Candidate{item.text, raw_, source::kDateTime, item.annotation, 90.0,
                                                      static_cast<int>(raw_.size()), true, 0, false});
             }
