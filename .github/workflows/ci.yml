@@ -1,0 +1,109 @@
+name: ci
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  engine:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - run: bash tests/run_tests.sh
+
+  sanitize:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - run: python3 -B tools/sanitize.py
+
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12 # v4.7.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: pick the comparison base
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base="$PR_BASE"
+          if [ -z "$base" ]; then
+            base=origin/main
+            if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then base="$BEFORE"; fi
+          fi
+          echo "BASE=$base" >> "$GITHUB_ENV"
+      - name: checks from the base branch against this tree
+        run: |
+          if git cat-file -e "$BASE:tools/check.py" 2>/dev/null; then
+            mkdir -p "$RUNNER_TEMP/base-gates"
+            git archive "$BASE" tools | tar -x -C "$RUNNER_TEMP/base-gates"
+            python3 -B "$RUNNER_TEMP/base-gates/tools/check.py" --root "$GITHUB_WORKSPACE" --base "$BASE"
+          else
+            echo "基线还没有闸门脚本，跳过"
+          fi
+      - name: structure and content
+        if: ${{ !cancelled() }}
+        run: python3 -B tools/check.py --base "$BASE"
+      - name: gate script tests
+        if: ${{ !cancelled() }}
+        run: python3 -B tools/tests/run.py
+      - name: format
+        if: ${{ !cancelled() }}
+        run: |
+          command -v clang-format-18 >/dev/null || { sudo apt-get update && sudo apt-get install -y clang-format-18; }
+          bash tools/install-ktlint.sh
+          python3 -B tools/format_check.py --base "$BASE"
+      - name: changed line coverage
+        if: ${{ !cancelled() }}
+        run: python3 -B tools/changed_coverage.py --base "$BASE"
+      - name: pull request text
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python3 -B tools/check_pr.py --base "$BASE"
+      - name: new tests fail on the base code
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: bash tools/prove_red.sh "$BASE"
+
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12 # v4.7.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@94baf225fe0a508e581a564467443d0e2379123b # v4.3.0
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "cmake;3.22.1" >/dev/null
+      - run: bash gradlew testDebugUnitTest assembleDebug lintDebug --continue --console=plain
+
+  gate:
+    if: ${{ always() }}
+    needs: [engine, sanitize, checks, android]
+    runs-on: ubuntu-24.04
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do
+            [ "$result" = success ] || exit 1
+          done

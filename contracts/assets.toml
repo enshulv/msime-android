@@ -1,0 +1,127 @@
+max_unknown = 18
+
+[[asset]]
+path = "app/src/main/assets/dict/emoji.tsv"
+sha256 = "0262eee736ae8e48f09f4671034d9e6b9f0c88ed67c6d0418f95c66679e59204"
+source = "tools/build_dict.py 的 export_local_tables（从 MSIME-Windows 的 others.db 导出）；仓内没有记录该库的上游与许可"
+license = "unknown"
+
+[[asset]]
+path = "app/src/main/assets/dict/emoji_catalog.tsv"
+sha256 = "2d587423f1240706b7ce1a34592f530fb0145aff18bc30c163dac90a7d2b4f03"
+source = "tools/build_dict.py 的 export_local_tables（从 MSIME-Windows 的 others.db 导出）；仓内没有记录该库的上游与许可"
+license = "unknown"
+
+[[asset]]
+path = "app/src/main/assets/dict/english.dict"
+sha256 = "6410175eee36b1a2d44e825476a8aff3b6ad3365acb6fef642562ca138bfbe4a"
+source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成"
+license = "unknown"
+
+[[asset]]
+path = "app/src/main/assets/dict/kaomoji.tsv"
+sha256 = "66941cc024faa3f54e97f88c0549d9e293eefcd06a2af3a4ee25796d17bb1c88"
+source = "tools/build_dict.py 的 export_local_tables（从 MSIME-Windows 的 others.db 导出）；仓内没有记录该库的上游与许可"
+license = "unknown"
+
+[[asset]]
+path = "app/src/main/assets/dict/pinyin.dict"
+sha256 = "78265c0550445b1e37d2b09ec534f36b7c142377d396f9a1334f7d600d2e14b2"
+source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成"
+license = "unknown"
+
+[[asset]]
+path = "app/src/main/assets/dict/symbols.tsv"
+sha256 = "78be67b31e7064f3ac76c378a18c1e929eb8b73f0c5eb8caff348e96b203b2e5"
+source = "tools/build_dict.py 的 export_local_tables（从 MSIME-Windows 的 others.db 导出）；仓内没有记录该库的上游与许可"
+license = "unknown"
+
+[[asset]]
+path = "app/src/main/assets/dict/wubi.dict"
+sha256 = "9d2db1bb1e9f89093f5b7392ec6cf35e20248b4390158ccb1726a564d49ee069"
+source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成"
+license = "unknown"
+
+[[asset]]
+path = "app/src/main/assets/dict/wubi98.dict"
+sha256 = "3472dc7c653cc24ec7bac2c7c24ebae469325148729c22a103308c39bd9ed3f2"
+source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成"
+license = "unknown"
+
+[[asset]]
+path = "app/src/main/assets/dict/wubixsj.dict"
+sha256 = "838277c2462574335d0482e84f266ff3b6d1d74cc6ab0aeb64b3e798c722ae0a"
+source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成"
+license = "unknown"
+
+[[asset]]
+path = "app/src/main/assets/dict/zhuyin.dict"
+sha256 = "100e18fabce3e8f20e1f94ea92872a93368f632565ce9c2bdb2177dba33fb0bb"
+source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成"
+license = "unknown"
+
+[[asset]]
+path = "app/src/main/assets/helpcode/NOTICE-jiajia.md"
+sha256 = "e5ec6e55efc12df78a794d97765a47694937bf5bcc317197a4867e8bcd1b108c"
+source = "随码表一起带入的说明文件；仓内没有记录这份文字本身的许可"
+license = "unknown"
+
+[[asset]]
+path = "app/src/main/assets/helpcode/NOTICE.md"
+sha256 = "a09450c963771747a9078ac193ac485f04b510d6974f60de754367b197bf31d7"
+source = "随码表一起带入的说明文件；仓内没有记录这份文字本身的许可"
+license = "unknown"
+
+[[asset]]
+path = "app/src/main/assets/helpcode/jiajia.txt"
+sha256 = "657cc28534087c3e0efba856a0d02e9f476d59b3213263beff517b5c676aad99"
+source = "app/src/main/assets/helpcode/NOTICE-jiajia.md：部分条目来自商业软件安装包，未获再分发授权"
+license = "unknown"
+
+[[asset]]
+path = "app/src/main/assets/helpcode/lantian.txt"
+sha256 = "f1b9affcd4920ed3af0812bbba0267a429926c79c0a7ae7c59d86a46eeb72296"
+source = "app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权"
+license = "unknown"
+
+[[asset]]
+path = "app/src/main/assets/helpcode/shouyou2_0.txt"
+sha256 = "8683d8374a1d5e5201615de1ca65402fb7f745fa7bbcef98fc01edac9d40375a"
+source = "app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权"
+license = "unknown"
+
+[[asset]]
+path = "app/src/main/assets/helpcode/shouyouplus.txt"
+sha256 = "3b683a4fd2efe18a38f73c4c19a610c33ac39727c4dfa0618f2df567ce7f42ae"
+source = "app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权"
+license = "unknown"
+
+[[asset]]
+path = "app/src/main/assets/helpcode/xiaohe.txt"
+sha256 = "e89d0c07e31cb39f2da9c17529bebf60cff6c5b01d33a2ace2ce916666203173"
+source = "app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权"
+license = "unknown"
+
+[[asset]]
+path = "app/src/main/assets/helpcode/ziranma.txt"
+sha256 = "e93ccc178465cbfdeb1e825eb1502fa779995566e95c6c109f6e81f4d2d98764"
+source = "app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权"
+license = "unknown"
+
+[[asset]]
+path = "app/src/main/res/font/noto_sans_sc_medium.ttf"
+sha256 = "3706a1ebea5b032863c34bbbfefe13350da2fd6158d1e2d2bb115df594703627"
+source = "NOTICE.md 与 tools/subset_font.py：Google Fonts 的 Noto Sans SC 子集"
+license = "OFL-1.1"
+
+[[asset]]
+path = "app/src/main/res/font/noto_sans_sc_regular.ttf"
+sha256 = "5b03bde3119d1d2de8480bb7b8661dbcf8512d4b5351ab93cc56b190c4c0f0e7"
+source = "NOTICE.md 与 tools/subset_font.py：Google Fonts 的 Noto Sans SC 子集"
+license = "OFL-1.1"
+
+[[asset]]
+path = "gradle/wrapper/gradle-wrapper.jar"
+sha256 = "cb0da6751c2b753a16ac168bb354870ebb1e162e9083f116729cec9c781156b8"
+source = "Gradle 8.7 wrapper（gradle/wrapper/gradle-wrapper.properties；gradlew 的许可头）"
+license = "Apache-2.0"

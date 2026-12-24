@@ -1,0 +1,95 @@
+import re
+
+from checks import source
+
+_EDITOR_TYPE = re.compile(r"\b(InputConnection|currentInputConnection|getCurrentInputConnection)\b")
+_WRITES = ("commitText|setComposingText|setComposingRegion|finishComposingText|deleteSurroundingText"
+           "|deleteSurroundingTextInCodePoints|sendKeyEvent|performEditorAction|performContextMenuAction|commitContent"
+           "|commitCompletion|commitCorrection|setSelection|beginBatchEdit|endBatchEdit|replaceText|performPrivateCommand"
+           "|clearMetaKeyStates|sendDownUpKeyEvents|sendKeyChar|sendDefaultEditorAction")
+_GATEWAY_NAME = re.compile(r"\b(\w+)\s*(?::\s*EditorGateway\b|=\s*EditorGateway\s*\()")
+_DECLARED = re.compile(r"\bfun\s+(?:[\w<>?]+\.)?(\w+)\s*\(|\bvoid\s+(\w+)\s*\(")
+_EDITOR_WRITE = re.compile(r"(?:(?P<receiver>\b\w+)?[?!]*\.\s*|(?<![\w.]))\b(?P<name>%s)\s*\(" % _WRITES)
+_PREFERENCES = re.compile(r"\b(getSharedPreferences|getDefaultSharedPreferences|PreferenceManager)\b")
+_NATIVE = re.compile(r"\b(external)\s+fun\b|\b(native)\s+[\w\[\]<>.]+\s+\w+\s*\(")
+_NETWORK = re.compile(
+    r"\b(java\.net\.(?:HttpURLConnection|URL\b|URLConnection|Socket|ServerSocket|DatagramSocket|InetAddress)[\w]*"
+    r"|javax\.net[\w.]*|okhttp3[\w.]*|io\.ktor[\w.]*|retrofit2[\w.]*|android\.net\.(?:http|Socket|LocalSocket)[\w.]*"
+    r"|android\.webkit\.WebView|android\.app\.DownloadManager|HttpURLConnection|HttpsURLConnection|openConnection)\b"
+    r"|\b(java\.net\.\*)|\.\s*(toURL)\s*\(|(?<![\w.])(URL)\s*\(")
+_ENGINE_NETWORK = re.compile(
+    r'^[ \t]*#[ \t]*include[ \t]*[<"]((?:sys/socket|netinet/[\w/]+|netdb|arpa/[\w/]+|curl/[\w/]+|winsock2?)\.h)[>"]', re.M)
+
+
+def _editor_writes(text):
+    if not _EDITOR_TYPE.search(text):
+        return []
+    gateways = set(_GATEWAY_NAME.findall(text))
+    declared = {name for groups in _DECLARED.findall(text) for name in groups if name}
+    found = []
+    for match in _EDITOR_WRITE.finditer(text):
+        name, receiver = match.group("name"), match.group("receiver")
+        dotted = text[:match.start("name")].rstrip().endswith(".")
+        if receiver in gateways or (not dotted and name in declared):
+            continue
+        if not dotted and re.search(r"\b(?:fun|void)\s+(?:[\w<>?]+\.)?$", text[max(0, match.start() - 60):match.start("name")]):
+            continue
+        found.append((match.start("name"), name))
+    return found
+
+
+def _matches(pattern):
+    def find(text):
+        return [(m.start(), next((g for g in m.groups() if g), m.group())) for m in pattern.finditer(text)]
+
+    return find
+
+
+RULES = (
+    ("input-connection", _editor_writes, lambda key, area: key == "ime/EditorGateway",
+     "写编辑框（%s）", "调用 ime.EditorGateway 的方法；只有它能写 InputConnection"),
+    ("shared-preferences", _matches(_PREFERENCES), lambda key, area: area == "settings",
+     "直接读写 SharedPreferences（%s）", "设置经 settings 包读写；别的数据放 data 包的仓库类，文件格式归它"),
+    ("network", _matches(_NETWORK), lambda key, area: area == "net",
+     "在 net 之外联网（%s）", "经 net 包发请求，代理、超时、重试和脱敏只在那里"),
+    ("native", _matches(_NATIVE), lambda key, area: area == "engine",
+     "在 engine 包之外声明 %s 函数", "JNI 入口只放 engine 包，别处调它的 Kotlin 接口"),
+)
+
+
+_JNI_NETWORK = re.compile(r'"(javax?/net/[\w/$]+)')
+_NATIVE_ROOT = "app/src/main/cpp/"
+
+
+def check(repo, layout, files, report):
+    ceilings = {(e["rule"], e["file"]): e["max"] for e in layout.legacy.get("api", [])}
+    for path in files:
+        if layout.engine_file(path) is not None or (path.startswith(_NATIVE_ROOT) and not path.endswith(".txt")):
+            _check_engine(repo, path, report)
+        key = layout.android_file(path)
+        if key is None:
+            continue
+        text = source.code_only(repo.text(path))
+        area = layout.area(key)
+        for rule, find, exempt, problem, fix in RULES:
+            if exempt(key, area):
+                continue
+            hits = find(text)
+            ceiling = ceilings.get((rule, key))
+            if ceiling is None:
+                for offset, name in hits:
+                    report.add("api", path, problem % name, fix, source.line_of(text, offset))
+            elif len(hits) > ceiling:
+                report.add("api", path, "%s 处%s，超过 legacy 登记的上限 %d" % (len(hits), problem % rule, ceiling), fix,
+                           source.line_of(text, hits[-1][0]))
+            elif len(hits) < ceiling:
+                report.note("%s 的 %s 现在是 %d 处，请把 contracts/boundaries.toml 里的 max 从 %d 调到 %d"
+                            % (path, rule, len(hits), ceiling, len(hits)))
+
+
+def _check_engine(repo, path, report):
+    text = source.without_comments(repo.text(path))
+    for match in [*_ENGINE_NETWORK.finditer(text), *_JNI_NETWORK.finditer(text)]:
+        report.add("api", path, "原生代码联网（%s）" % match.group(1),
+                   "引擎不联网；请求在 Android 端的 net 包发，结果按外部候选带版本号送进引擎",
+                   source.line_of(text, match.start()))
