@@ -62,5 +62,6 @@
 - 每个子 issue 必须从 `msime/crates/engine/src/nine_key/*_tests.rs` 或 `tests/ninekey_*.rs`
   抽具体输入/输出用例，固定排序与边界行为。
 - 数据文件（如 `syllable_frequency.tsv`）单独列出来源与许可证，别静默复制。
+- 词库/符号等资源统一取同组织 `metasequoiaime/msime-seed-dicts`（保留 NOTICE 与上游许可，固定 commit）。
 - 先确认许可证结论再决定「移植/改写」；不得把未确认许可的代码或数据直接复制进仓库。
 - 手写识别不属于九宫格拼音范围；Android 手写识别作为独立功能另行实现（ML Kit Digital Ink / 可选离线 Zinnia 评审）。

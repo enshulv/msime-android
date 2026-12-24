@@ -115,7 +115,17 @@ Android 仓当前已经把**输入法可用闭环**做出来了（全拼/双拼 
 | E13 | 多语言（仅繁体显示） | `native_settings_traditional.*` | ❌ | Windows 明确无 i18n；Android 也保持中文即可 |
 | E14 | TSF/托盘/多进程/管道 IPC/Watchdog/Inno 安装器/签名发布 | `windows/`, `server/src/watchdog/`, `installer/` | 🚫 | Android 由 InputMethodService + APK 取代；Watchdog 可换成 Service 生命周期/异常恢复 |
 
-## 3. 移植时必须的 Android 适配决策
+## 3. 词库数据来源（同 org）
+
+- 词库源数据统一来自 [`metasequoiaime/msime-seed-dicts`](https://github.com/metasequoiaime/msime-seed-dicts)：
+  `sources/pinyin-next/base/`、`sources/wubi/`、`sources/english/`、`sources/cn-en/`、`sources/symbols/`、
+  `sources/japanese/`、`sources/zhuyin/` 与 `custom/`。
+- 固定 seed-dicts commit + `upstream.lock.json`；不要把 `MSIME-Windows/MetasequoiaImeDict/out` 当作无来源数据，
+  它是从 seed-dicts 构建的中间产物；`tools/build_dict.py` 负责最后导出 Android 紧凑词库。
+- 保留 `msime-seed-dicts/NOTICE.md` 和上游许可/署名；词库仓本身没有统一许可，不能套用一个 LICENSE。
+- `sources/pinyin-next/packs/` 是按需专业词库，不默认打进基础包。
+
+## 4. 移植时必须的 Android 适配决策
 
 1. **许可证**：MSIME-Windows 是 **GPL-3.0**，msime-android 目前是 **LGPL-2.1-or-later**（含 fcitx5-android 壳层代码）。
    直接移植 Windows 仓代码前必须做决定：

@@ -154,11 +154,24 @@ msime-android/
 
 ### 1. 重新生成词库（可选，已随仓库提供）
 
+词库源数据统一使用同组织仓库 [`metasequoiaime/msime-seed-dicts`](https://github.com/metasequoiaime/msime-seed-dicts)
+（`sources/`、`custom/`），不要使用来源不明的旧词库或本地临时导出。固定 seed-dicts commit 并保留其
+`NOTICE.md` 与 `upstream.lock.json`；各上游词库保留各自许可与署名（rime-ice GPL-3.0、万象 CC BY 4.0、
+SCOWL、ECDICT MIT 等）。
+
+当前流程先由 `MSIME-Windows/scripts/build-dictionary.py` 读取 seed-dicts 生成 SQLite，再导出 Android 资产：
+
 ```bash
+# 1) 克隆词库种子仓（与本仓、MSIME-Windows 同级）
+git clone https://github.com/metasequoiaime/msime-seed-dicts ../msime-seed-dicts
+# 2) 用 seed-dicts 构建 MSIME-Windows 的 SQLite 词库（依赖见 MSIME-Windows 贡献指南）
+python3 ../MSIME-Windows/scripts/build-dictionary.py --dictionary ../msime-seed-dicts
+# 3) 导出 Android 紧凑二进制词库
 python3 tools/build_dict.py ../MSIME-Windows/MetasequoiaImeDict/out app/src/main/assets/dict
 ```
 
 导出策略见 `tools/build_dict.py`：按长度与权重截断，约 26.8 万拼音词条 / 6 万英文词 / 9 万五笔码（合计约 13 MB）。
+如需完全摆脱 Windows 仓构建链路，可另开 issue 直接接入 `msime-seed-dicts` 构建器。
 
 ### 2. 构建 APK
 

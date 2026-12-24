@@ -6,9 +6,11 @@
 > 上游基线：
 > - `MSIME-Windows @ d82203581061`（2026-12-23）
 > - `msime @ 4d61487564`（2026-12-24，仅移植其 `crates/engine` 的**九宫格拼音**算法）
+> - `msime-seed-dicts @ c8fbcc8`（同 org 词库种子仓，`github.com/metasequoiaime/msime-seed-dicts`）
 > 详细对照：`docs/porting-from-windows.md`、`docs/porting-from-msime-engine.md`
 > 配置真源：`MSIME-Windows/installer/default_config/config.default.toml`
 > 功能文档：`MSIME-Windows/docs/features.md`
+> 词库源数据：`metasequoiaime/msime-seed-dicts`（`sources/`、`custom/`；固定 commit 与 `upstream.lock.json`）
 
 ## 背景与目标
 
@@ -251,6 +253,17 @@
 
 ### 6. 词库与数据管理
 
+- [ ] **词库源统一**：使用同组织仓库 `metasequoiaime/msime-seed-dicts` 的 `sources/` + `custom/` 构建词库，
+      不再把旧词库/本地 `MetasequoiaImeDict/out` 当作无来源的生成物；固定 seed-dicts commit 与 `upstream.lock.json`
+- [ ] **词库构建链路**：从 `msime-seed-dicts` 产出 SQLite（`MSIME-Windows/scripts/build-dictionary.py --dictionary ../msime-seed-dicts`
+      或 Android 直接接入同源构建器），再经 `tools/build_dict.py` 生成 `app/src/main/assets/dict/*.dict/tsv`；
+      记录源数据 commit、构建脚本版本与产物 SHA256
+- [ ] **种子词库范围**：拼音基础词库 `sources/pinyin-next/base/`、五笔 86/98/新世纪、英文/短语/音标、中文释义、
+      符号/Emoji 源、日文、注音按需使用；`packs/` 专业词库默认不进基础包，按需下载/导入
+- [ ] **词库许可与署名**：保留 `msime-seed-dicts/NOTICE.md` 与各上游署名/许可（rime-ice GPL-3.0、万象 CC BY 4.0、
+      SCOWL、ECDICT MIT、libchewing LGPL、McBopomofo BSD/MIT 等）；不得给整个词库仓统一挂一份许可；
+      APK 内附词库来源与许可见 `NOTICE`/设置页致谢
+- [ ] **可复现构建**：CI 或脚本可按固定 seed-dicts commit 重建词库资产，并校验产物/体积/条目数
 - [ ] 词库分类页签：全拼 / 五笔（86/98/新世纪）/ 英文 / 字母词 / 日语 / 种子词库 ❌/🟡
 - [ ] 词库查询、分页、新增、编辑、删除 ❌
 - [ ] 批量导入：Tab 三列（词语/编码/权重）、纯汉字自动注音、字母词读音格式、失败逐条原因、多文件 ❌
@@ -372,6 +385,7 @@
 - [ ] 配置项规范：键名/默认值/迁移/重置约定 + 设置页绑定模式
 - [ ] 工程语言基线：接入 Kotlin Android 插件、制定现有 Java 迁移计划/规则（Android 端 Kotlin）
 - [ ] 许可证与第三方依赖清单审计报告（提案，Owner 决策）
+- [ ] 词库基线：锁定 `msime-seed-dicts` commit、接入可复现构建链路与 NOTICE 署名
 - [ ] 项目 `AGENTS.md`（构建、测试、提交、许可证/密钥红线）
 
 ### Phase 1：本地引擎补齐（纯 C++，主机可测）
@@ -421,5 +435,6 @@
 - `MSIME-Windows/docs/features.md`
 - `MSIME-Windows/installer/default_config/config.default.toml`
 - `MSIME-Windows/docs/project-structure.md`
+- `msime-seed-dicts` README / NOTICE / `upstream.lock.json`
 - `docs/porting-from-msime-engine.md`
 - `msime/crates/engine` @ `4d61487564`
