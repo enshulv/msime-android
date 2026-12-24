@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "msime/capi.h"
+#include "msime/utf8.h"
 
 namespace {
 
@@ -15,6 +16,16 @@ std::string jstring_to_utf8(JNIEnv *env, jstring value) {
     if (!chars) return {};
     std::string result(chars);
     env->ReleaseStringUTFChars(value, chars);
+    return result;
+}
+
+std::string jstring_to_standard_utf8(JNIEnv *env, jstring value) {
+    if (!value) return {};
+    const jchar *units = env->GetStringChars(value, nullptr);
+    if (!units) return {};
+    const std::u16string_view view(reinterpret_cast<const char16_t *>(units), env->GetStringLength(value));
+    std::string result = msime::utf16_to_utf8(view);
+    env->ReleaseStringChars(value, units);
     return result;
 }
 
@@ -96,6 +107,56 @@ JNIEXPORT void JNICALL Java_app_msime_android_core_MsimeEngine_nativeSetOption(J
 JNIEXPORT jboolean JNICALL Java_app_msime_android_core_MsimeEngine_nativeGetOption(JNIEnv *, jobject, jlong handle,
                                                                                    jint option) {
     return msime_get_option(session_of(handle), option) ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jboolean JNICALL Java_app_msime_android_core_MsimeEngine_nativeSetOptionByKey(JNIEnv *env, jobject,
+                                                                                        jlong handle, jstring key,
+                                                                                        jint value) {
+    std::string k = jstring_to_standard_utf8(env, key);
+    return msime_set_option_by_key(session_of(handle), k.c_str(), value) ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jboolean JNICALL Java_app_msime_android_core_MsimeEngine_nativeGetOptionByKey(JNIEnv *env, jobject,
+                                                                                        jlong handle, jstring key,
+                                                                                        jintArray out) {
+    std::string k = jstring_to_standard_utf8(env, key);
+    int value = 0;
+    if (!msime_get_option_by_key(session_of(handle), k.c_str(), &value)) return JNI_FALSE;
+    const jint result = value;
+    env->SetIntArrayRegion(out, 0, 1, &result);
+    return JNI_TRUE;
+}
+
+JNIEXPORT jboolean JNICALL Java_app_msime_android_core_MsimeEngine_nativeSetOptionText(JNIEnv *env, jobject,
+                                                                                       jlong handle, jstring key,
+                                                                                       jstring value) {
+    std::string k = jstring_to_standard_utf8(env, key);
+    std::string v = jstring_to_standard_utf8(env, value);
+    return msime_set_option_text_by_key(session_of(handle), k.c_str(), v.c_str()) ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativeGetOptionText(JNIEnv *env, jobject,
+                                                                                      jlong handle, jstring key) {
+    std::string k = jstring_to_standard_utf8(env, key);
+    const char *value = msime_get_option_text_by_key(session_of(handle), k.c_str());
+    return value ? env->NewStringUTF(value) : nullptr;
+}
+
+JNIEXPORT jlong JNICALL Java_app_msime_android_core_MsimeEngine_nativeCompositionVersion(JNIEnv *, jobject,
+                                                                                         jlong handle) {
+    return static_cast<jlong>(msime_composition_version(session_of(handle)));
+}
+
+JNIEXPORT jboolean JNICALL Java_app_msime_android_core_MsimeEngine_nativeSubmitCandidate(
+        JNIEnv *env, jobject, jlong handle, jlong version, jstring source, jstring text, jstring annotation,
+        jint priority) {
+    std::string s = jstring_to_standard_utf8(env, source);
+    std::string t = jstring_to_standard_utf8(env, text);
+    std::string a = jstring_to_standard_utf8(env, annotation);
+    return msime_submit_candidate(session_of(handle), static_cast<unsigned long long>(version), s.c_str(), t.c_str(),
+                                  a.c_str(), priority)
+               ? JNI_TRUE
+               : JNI_FALSE;
 }
 
 JNIEXPORT jboolean JNICALL Java_app_msime_android_core_MsimeEngine_nativeInputLetter(JNIEnv *, jobject, jlong handle,

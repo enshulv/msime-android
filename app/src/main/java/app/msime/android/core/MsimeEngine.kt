@@ -45,6 +45,28 @@ class MsimeEngine : AutoCloseable {
     fun getOption(option: Int): Boolean = nativeGetOption(nativeHandle, option)
 
     @Synchronized
+    fun setOptionByKey(key: String, value: Int): Boolean = nativeSetOptionByKey(nativeHandle, key, value)
+
+    @Synchronized
+    fun getOptionByKey(key: String): Int? {
+        val out = IntArray(1)
+        return if (nativeGetOptionByKey(nativeHandle, key, out)) out[0] else null
+    }
+
+    @Synchronized
+    fun setOptionText(key: String, value: String): Boolean = nativeSetOptionText(nativeHandle, key, value)
+
+    @Synchronized
+    fun getOptionText(key: String): String? = nativeGetOptionText(nativeHandle, key)
+
+    @Synchronized
+    fun compositionVersion(): Long = nativeCompositionVersion(nativeHandle)
+
+    @Synchronized
+    fun submitCandidate(version: Long, source: String, text: String, annotation: String, priority: Int): Boolean =
+        nativeSubmitCandidate(nativeHandle, version, source, text, annotation, priority)
+
+    @Synchronized
     fun inputLetter(ch: Char): Boolean = nativeInputLetter(nativeHandle, ch)
 
     @Synchronized
@@ -232,6 +254,26 @@ class MsimeEngine : AutoCloseable {
         @JvmStatic private external fun nativeSetOption(handle: Long, option: Int, value: Boolean)
 
         @JvmStatic private external fun nativeGetOption(handle: Long, option: Int): Boolean
+
+        @JvmStatic private external fun nativeSetOptionByKey(handle: Long, key: String, value: Int): Boolean
+
+        @JvmStatic private external fun nativeGetOptionByKey(handle: Long, key: String, out: IntArray): Boolean
+
+        @JvmStatic private external fun nativeSetOptionText(handle: Long, key: String, value: String): Boolean
+
+        @JvmStatic private external fun nativeGetOptionText(handle: Long, key: String): String?
+
+        @JvmStatic private external fun nativeCompositionVersion(handle: Long): Long
+
+        @JvmStatic
+        private external fun nativeSubmitCandidate(
+            handle: Long,
+            version: Long,
+            source: String,
+            text: String,
+            annotation: String,
+            priority: Int
+        ): Boolean
 
         @JvmStatic private external fun nativeInputLetter(handle: Long, ch: Char): Boolean
 
