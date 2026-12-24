@@ -56,6 +56,20 @@ commit_raw => wq
   [|] 0 14650fb0739d0383
 commit_raw => 
   [|] 0 14650fb0739d0383
+## wubi learn wubi.dict
+khlg [khlg|khlg] 3 9161c883511ded0a ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4
+pin 跑车 => 1
+  [khlg|khlg] 3 7f125c44258cf952 ~ 跑车/wubi/五笔/4 ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4
+khlg [khlg|khlg] 3 7f125c44258cf952 ~ 跑车/wubi/五笔/4 ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4
+delete 跑车 => 1
+  [khlg|khlg] 3 9161c883511ded0a ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4
+khlg [khlg|khlg] 3 9161c883511ded0a ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4
+commits wqvb => 
+  [wqvb|wqvb] 2 a4da56ba438f9322 ~ 你好/wubi/五笔/4 ~ 您好/wubi/五笔/4
+commits trnt => 
+  [trnt|trnt] 2 3de4ae3986d21ad6 ~ 我/wubi/五笔/4 ~ 特性/wubi/五笔/4
+commits date => 
+  [date|date] 1 3cfd21860b7df94d ~ date/raw//4
 ## wubi wubi98.dict
 a [a|a] 50 0e53e658b869ee9d ~ 工/wubi/五笔/1 ~ 戈/wubi/五笔/1 ~ 式/wubi/五笔/1 ~ 节/wubi/五笔/1 ~ 芭/wubi/五笔/1 ~ 苦/wubi/五笔/1 ~ 功/wubi/五笔/1 ~ 革/wubi/五笔/1
 aa [aa|aa] 50 e17302aa56484889 ~ 式/wubi/五笔/2 ~ 藏/wubi/五笔/2 ~ 工/wubi/五笔/2 ~ 匿/wubi/五笔/2 ~ 蘜/wubi/五笔/2 ~ 芽/wubi/五笔/2 ~ 剗/wubi/五笔/2 ~ 戒/wubi/五笔/2
@@ -113,6 +127,20 @@ wq [wq|wq] 34 5b716897ae0cdfbd ~ 你/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 你老/
 commit_raw => wq
   [|] 0 14650fb0739d0383
 commit_raw => 
+  [|] 0 14650fb0739d0383
+## wubi learn wubi98.dict
+khlg [khlg|khlg] 5 49eda11f06dabae3 ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4 ~ 贵国/wubi/五笔/4 ~ 跳车/wubi/五笔/4
+pin 跑车 => 1
+  [khlg|khlg] 5 0077eaf391b8286b ~ 跑车/wubi/五笔/4 ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 贵国/wubi/五笔/4 ~ 跳车/wubi/五笔/4
+khlg [khlg|khlg] 5 0077eaf391b8286b ~ 跑车/wubi/五笔/4 ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 贵国/wubi/五笔/4 ~ 跳车/wubi/五笔/4
+delete 跑车 => 1
+  [khlg|khlg] 5 49eda11f06dabae3 ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4 ~ 贵国/wubi/五笔/4 ~ 跳车/wubi/五笔/4
+khlg [khlg|khlg] 5 49eda11f06dabae3 ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4 ~ 贵国/wubi/五笔/4 ~ 跳车/wubi/五笔/4
+commits wqvb => 你好
+  [|] 0 14650fb0739d0383
+commits trnt => 选择性
+  [|] 0 14650fb0739d0383
+commits date => 春花秋月
   [|] 0 14650fb0739d0383
 ## wubi wubixsj.dict
 a [a|a] 50 c5bfdf2477409c4d ~ 工/wubi/五笔/1 ~ 戈/wubi/五笔/1 ~ 节/wubi/五笔/1 ~ 芭/wubi/五笔/1 ~ 其/wubi/五笔/1 ~ 功/wubi/五笔/1 ~ 著/wubi/五笔/1 ~ 七/wubi/五笔/1
@@ -172,3 +200,17 @@ commit_raw => wq
   [|] 0 14650fb0739d0383
 commit_raw => 
   [|] 0 14650fb0739d0383
+## wubi learn wubixsj.dict
+khlg [khlg|khlg] 3 9161c883511ded0a ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4
+pin 跑车 => 1
+  [khlg|khlg] 3 7f125c44258cf952 ~ 跑车/wubi/五笔/4 ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4
+khlg [khlg|khlg] 3 7f125c44258cf952 ~ 跑车/wubi/五笔/4 ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4
+delete 跑车 => 1
+  [khlg|khlg] 3 9161c883511ded0a ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4
+khlg [khlg|khlg] 3 9161c883511ded0a ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4
+commits wqvb => 
+  [wqvb|wqvb] 2 a4da56ba438f9322 ~ 你好/wubi/五笔/4 ~ 您好/wubi/五笔/4
+commits trnt => 
+  [trnt|trnt] 1 065c9960c15b8df5 ~ trnt/raw//4
+commits date => 
+  [date|date] 1 3cfd21860b7df94d ~ date/raw//4

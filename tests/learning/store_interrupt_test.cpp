@@ -1,5 +1,7 @@
 #include "store_support.h"
 
+#include <algorithm>
+
 using namespace store_test;
 
 namespace {
@@ -228,6 +230,25 @@ void a_damaged_journal_line_does_not_stop_the_later_ones() {
     CHECK(files->quarantined() == 1);
 }
 
+void sequence_numbers_carry_on_after_a_restart() {
+    auto files = memory();
+    {
+        UserStore store("u", files);
+        store.commit({word("a", "甲"), word("b", "乙")});
+        store.commit({word("c", "丙")});
+        store.commit({word("d", "丁")});
+        store.commit({word("e", "戊")});
+    }
+    {
+        UserStore store("u", files);
+        store.commit({DeleteRecord{{DictionaryKind::Pinyin, "e", "戊"}, 1}});
+        CHECK(store.compact());
+    }
+    UserStore store("u", files);
+    CHECK(store.state().entry({DictionaryKind::Pinyin, "e", "戊"}) == nullptr);
+    CHECK(std::count(files->synced.begin(), files->synced.end(), "u/snapshot.new.tsv") > 0);
+}
+
 void seed_files_without_a_live_source_are_removed() {
     auto files = memory();
     {
@@ -259,5 +280,6 @@ int main() {
     a_snapshot_without_its_end_line_is_read_line_by_line();
     a_damaged_journal_line_does_not_stop_the_later_ones();
     seed_files_without_a_live_source_are_removed();
+    sequence_numbers_carry_on_after_a_restart();
     return report();
 }

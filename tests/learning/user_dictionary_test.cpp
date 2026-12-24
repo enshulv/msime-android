@@ -149,11 +149,11 @@ void an_old_file_reappearing_after_the_import_is_not_read_again() {
 
 void unusable_old_lines_are_kept_in_quarantine() {
     auto files = memory();
-    const std::string content = kPublished + "only-one-column\n";
+    const std::string content = "only-one-column\n" + kPublished + "ding\t顶\t10000000\n";
     files->files["user_dict.tsv"] = content;
     auto data = UserData::open("u", files);
     CHECK(data->import_user_dictionary("user_dict.tsv"));
-    CHECK(listed(data->words()) == kLoaded);
+    CHECK(listed(data->words()) == kLoaded + "ding|顶|10000000;");
     CHECK(files->quarantined() == 1);
     CHECK(files->files["u/quarantine/" + files->list("u/quarantine")[0]] == content);
 }
