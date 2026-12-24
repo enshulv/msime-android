@@ -10,21 +10,21 @@ constexpr size_t kEnglishModeLimit = 16;
 
 class EnglishMode : public Mode {
   public:
-    std::optional<std::string> preedit(const SessionOptions &options, const std::string &raw,
-                                       const std::string &display_raw) const override {
+    std::optional<std::string> preedit(const SessionOptions &options,
+                                       const CompositionView &composition) const override {
         if (options.mode != InputMode::English) return std::nullopt;
-        return display_raw.empty() ? raw : display_raw;
+        return composition.literal();
     }
 
-    std::optional<SpaceAction> space(const SessionOptions &options, const std::string &raw,
+    std::optional<SpaceAction> space(const SessionOptions &options, const CompositionView &composition,
                                      const std::vector<Candidate> &) const override {
         if (options.mode != InputMode::English) return std::nullopt;
-        return raw.empty() ? SpaceAction::Idle : SpaceAction::CommitRaw;
+        return composition.keys.empty() ? SpaceAction::Idle : SpaceAction::CommitRaw;
     }
 
     bool query(const Query &query, std::vector<Candidate> &out) const override {
         if (query.options.mode != InputMode::English) return false;
-        const std::string &raw = query.raw;
+        const std::string &raw = query.composition.keys;
         const int length = static_cast<int>(raw.size());
         const Dictionary *english = query.resources.english;
         if (english && english->loaded()) {

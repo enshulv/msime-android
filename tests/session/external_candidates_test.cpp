@@ -73,35 +73,39 @@ int main(int argc, char **argv) {
         struct Item {
             const char *source;
             const char *text;
-            int priority;
+            int placement;
         };
-        std::vector<Item> items = {
-            {"ai", "甲", 1}, {"cloud", "乙", 0}, {"cloud", "丙", 0}, {"ai", "丁", 0}, {"translate", "乙", 2}};
-        std::vector<int> order = {0, 1, 2, 3, 4};
+        std::vector<Item> items = {{"ai", "甲", 0}, {"cloud", "乙", 0}, {"translate", "丙", 1}, {"other", "乙", 0}};
+        std::vector<int> order = {0, 1, 2, 3};
         std::string expected;
         int permutations = 0;
         do {
             msime_clear(s);
             type_letters(s, "nihao");
-            for (int i : order) submit(s, items[i].source, items[i].text, items[i].priority);
+            for (int i : order) submit(s, items[i].source, items[i].text, items[i].placement);
             if (expected.empty()) expected = listing(s);
             CHECK(listing(s) == expected);
             ++permutations;
         } while (std::next_permutation(order.begin(), order.end()));
-        CHECK(permutations == 120);
-        CHECK(std::string(msime_candidate_text(s, 1)) == "丁");
-        CHECK(find(s, "乙") > 0);
-        CHECK(std::string(msime_candidate_source(s, find(s, "乙"))) == "cloud");
-        CHECK(find(s, "甲") > find(s, "乙"));
+        CHECK(permutations == 24);
+        CHECK(std::string(msime_candidate_text(s, 1)) == "乙");
+        CHECK(std::string(msime_candidate_source(s, 1)) == "cloud");
+        CHECK(std::string(msime_candidate_text(s, 2)) == "甲");
+        CHECK(find(s, "丙") == 5);
 
         msime_clear(s);
         type_letters(s, "nihao");
-        submit(s, "cloud", "先", 5);
-        submit(s, "cloud", "后", 3);
-        CHECK(std::string(msime_candidate_text(s, 1)) == "后");
-        submit(s, "cloud", "先", 1);
-        CHECK(std::string(msime_candidate_text(s, 1)) == "先");
-        CHECK(msime_candidate_count(s) == std::min(96, count + 2));
+        submit(s, "cloud", "先");
+        submit(s, "cloud", "后");
+        CHECK(find(s, "先") == -1);
+        CHECK(find(s, "后") == 1);
+        CHECK(msime_candidate_count(s) == std::min(96, count + 1));
+        CHECK(msime_withdraw_candidate(s, msime_composition_version(s) - 1, "cloud") == 0);
+        CHECK(msime_withdraw_candidate(s, msime_composition_version(s), "ai") == 0);
+        CHECK(msime_withdraw_candidate(s, msime_composition_version(s), "cloud") == 1);
+        CHECK(listing(s) == local);
+        CHECK(submit(s, "cloud", "越界", 2) == 0);
+        submit(s, "cloud", "先");
 
         const unsigned long long before_pin = msime_composition_version(s);
         CHECK(msime_pin_candidate(s, "拟好") == 1);
@@ -118,7 +122,10 @@ int main(int argc, char **argv) {
         CHECK(find(s, "先") == -1);
         CHECK(find(s, "后") == -1);
 
-        for (int i = 0; i < 120; ++i) submit(s, "cloud", ("批量" + std::to_string(i)).c_str(), i);
+        for (int i = 0; i < 120; ++i) {
+            const std::string source = "source" + std::to_string(i);
+            submit(s, source.c_str(), ("批量" + std::to_string(i)).c_str());
+        }
         CHECK(msime_candidate_count(s) == 96);
         CHECK(std::string(msime_candidate_text(s, 0)) == "拟好");
 

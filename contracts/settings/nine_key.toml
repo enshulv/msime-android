@@ -4,6 +4,7 @@ storage = "opt_nine_key_english"
 type = "bool"
 default = true
 scope = "engine"
+effect = "none"
 secret = false
 title = "九键英文"
 member = "nine_key_english"

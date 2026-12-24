@@ -7,10 +7,14 @@ namespace {
 
 class QuanpinScheme : public Scheme {
   public:
-    bool accepts_letter(const SessionOptions &, char ch) const override { return is_ascii_letter(ch) || ch == '\''; }
+    SchemeTraits traits() const override { return {true, true, false, true, true, true, true}; }
 
-    std::string preedit(const std::string &raw, const HelpcodeSplit &helpcode) const override {
-        std::string base = raw;
+    KeyAction letter(const CompositionView &, const SessionOptions &, char ch) const override {
+        return is_ascii_letter(ch) || ch == '\'' ? KeyAction::Accept : KeyAction::Reject;
+    }
+
+    std::string preedit(const CompositionView &composition, const HelpcodeSplit &helpcode) const override {
+        std::string base = composition.keys;
         if (helpcode.active && base.size() >= helpcode.code.size()) {
             base = base.substr(0, base.size() - helpcode.code.size());
         }
@@ -18,6 +22,23 @@ class QuanpinScheme : public Scheme {
         std::string shown = !segments.empty() ? join_key(segments.front(), ' ') : base;
         if (helpcode.active) shown += to_upper_ascii(helpcode.code);
         return shown;
+    }
+
+    bool completes(const std::string &pinyin, const SessionOptions &) const override {
+        return is_complete_pinyin_input(pinyin);
+    }
+
+    std::vector<Syllable> syllables(const std::string &pinyin, const SessionOptions &) const override {
+        std::vector<Syllable> out;
+        for (const auto &part : split(pinyin, '\'')) {
+            if (part.empty()) continue;
+            std::string tail;
+            for (const auto &syllable : split_partial_input(part, &tail)) {
+                out.push_back({syllable, is_complete_syllable(syllable)});
+            }
+            if (!tail.empty()) out.push_back({tail, false});
+        }
+        return out;
     }
 
     Reading read(const Query &, const std::string &pinyin) const override {

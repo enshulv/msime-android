@@ -9,13 +9,38 @@ constexpr int kKeysPerSyllable = 2;
 
 class ShuangpinSchemeInput : public Scheme {
   public:
-    bool accepts_letter(const SessionOptions &, char ch) const override { return is_ascii_letter(ch) || ch == ';'; }
+    SchemeTraits traits() const override { return {false, false, false, true, true, true, true}; }
 
-    std::string preedit(const std::string &raw, const HelpcodeSplit &helpcode) const override {
-        if (!helpcode.active) return raw;
-        std::string base = raw;
+    KeyAction letter(const CompositionView &, const SessionOptions &, char ch) const override {
+        return is_ascii_letter(ch) || ch == ';' ? KeyAction::Accept : KeyAction::Reject;
+    }
+
+    std::string preedit(const CompositionView &composition, const HelpcodeSplit &helpcode) const override {
+        if (!helpcode.active) return composition.keys;
+        std::string base = composition.keys;
         if (base.size() >= helpcode.code.size()) base.resize(base.size() - helpcode.code.size());
         return base + to_upper_ascii(helpcode.code);
+    }
+
+    bool completes(const std::string &pinyin, const SessionOptions &options) const override {
+        const ShuangpinDecode decoded = shuangpin_decode(shuangpin_profile(options.shuangpin), pinyin);
+        return decoded.complete && !decoded.readings.empty() && !decoded.readings.front().empty();
+    }
+
+    std::vector<Syllable> syllables(const std::string &pinyin, const SessionOptions &options) const override {
+        const ShuangpinProfile &profile = shuangpin_profile(options.shuangpin);
+        const ShuangpinDecode decoded = shuangpin_decode(profile, pinyin);
+        std::vector<Syllable> out;
+        if (!decoded.readings.empty()) {
+            for (const auto &syllable : decoded.readings.front()) out.push_back({syllable, true});
+        }
+        if (decoded.partial_key.empty()) return out;
+        std::string initial = decoded.partial_key;
+        for (const auto &[name, key] : profile.initials) {
+            if (key == decoded.partial_key && name.size() > 1) initial = name;
+        }
+        out.push_back({initial, false});
+        return out;
     }
 
     Reading read(const Query &query, const std::string &pinyin) const override {

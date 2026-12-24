@@ -4,6 +4,7 @@
 
 #include "msime/types/input.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <string>
 #include <string_view>
@@ -67,6 +68,15 @@ struct TextOptionSpec {
     const std::string &(*get)(const SessionOptions &);
     bool (*set)(SessionOptions &, std::string_view);
 };
+
+inline OptionEffect effect_of_change(const SessionOptions &before, const SessionOptions &after) {
+    OptionEffect effect = OptionEffect::None;
+    if (before.scheme != after.scheme) effect = std::max(effect, OptionEffect::Clear);
+    if (before.mode != after.mode) effect = std::max(effect, OptionEffect::Clear);
+    if (before.grid != after.grid) effect = std::max(effect, OptionEffect::Requery);
+    if (before.shuangpin != after.shuangpin) effect = std::max(effect, OptionEffect::Clear);
+    return effect;
+}
 
 const OptionSpec *find_option(std::string_view key);
 const OptionSpec *find_option(int id);

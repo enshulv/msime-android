@@ -41,10 +41,17 @@ const char *msime_get_option_text_by_key(MsimeSession *session, const char *key)
 
 unsigned long long msime_composition_version(MsimeSession *session);
 int msime_submit_candidate(MsimeSession *session, unsigned long long version, const char *source, const char *text,
-                           const char *annotation, int priority);
+                           const char *annotation, int placement);
+int msime_withdraw_candidate(MsimeSession *session, unsigned long long version, const char *source);
 
 int msime_input_letter(MsimeSession *session, char ch);
 int msime_input_digit(MsimeSession *session, char digit);
+const char *msime_key_commit(MsimeSession *session);
+int msime_reading_count(MsimeSession *session);
+const char *msime_reading_syllable(MsimeSession *session, int index);
+int msime_reading_syllable_complete(MsimeSession *session, int index);
+int msime_reading_has_helpcode(MsimeSession *session);
+int msime_reading_taken_by_mode(MsimeSession *session);
 void msime_set_raw(MsimeSession *session, const char *raw);
 int msime_backspace(MsimeSession *session);
 void msime_clear(MsimeSession *session);

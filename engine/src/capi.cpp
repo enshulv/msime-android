@@ -26,6 +26,8 @@ struct MsimeSession {
     Session session;
     std::string buffer;
     std::vector<LocalCandidate> local_results;
+    std::string key_commit;
+    CompositionReading reading;
 
     MsimeSession() {
         session.set_dictionary(&pinyin);
@@ -167,19 +169,62 @@ unsigned long long msime_composition_version(MsimeSession *session) {
 }
 
 int msime_submit_candidate(MsimeSession *session, unsigned long long version, const char *source, const char *text,
-                           const char *annotation, int priority) {
+                           const char *annotation, int placement) {
     if (!session || !source || !text) return 0;
-    return session->session.submit_external(version, source, text, annotation ? annotation : "", priority) ? 1 : 0;
+    if (placement < static_cast<int>(ExternalPlacement::Second) ||
+        placement > static_cast<int>(ExternalPlacement::PageEnd))
+        return 0;
+    return session->session.submit_external(version, source, text, annotation ? annotation : "",
+                                            static_cast<ExternalPlacement>(placement))
+               ? 1
+               : 0;
+}
+
+int msime_withdraw_candidate(MsimeSession *session, unsigned long long version, const char *source) {
+    if (!session || !source) return 0;
+    return session->session.withdraw_external(version, source) ? 1 : 0;
 }
 
 int msime_input_letter(MsimeSession *session, char ch) {
     if (!session) return 0;
-    return session->session.input_letter(ch) ? 1 : 0;
+    KeyResult result = session->session.input_letter(ch);
+    session->key_commit = std::move(result.committed);
+    return result.accepted ? 1 : 0;
 }
 
 int msime_input_digit(MsimeSession *session, char digit) {
     if (!session) return 0;
-    return session->session.input_digit(digit) ? 1 : 0;
+    KeyResult result = session->session.input_digit(digit);
+    session->key_commit = std::move(result.committed);
+    return result.accepted ? 1 : 0;
+}
+
+const char *msime_key_commit(MsimeSession *session) {
+    return session ? session->key_commit.c_str() : "";
+}
+
+int msime_reading_count(MsimeSession *session) {
+    if (!session) return 0;
+    session->reading = session->session.reading();
+    return static_cast<int>(session->reading.syllables.size());
+}
+
+const char *msime_reading_syllable(MsimeSession *session, int index) {
+    if (!session || index < 0 || index >= static_cast<int>(session->reading.syllables.size())) return "";
+    return session->reading.syllables[index].text.c_str();
+}
+
+int msime_reading_syllable_complete(MsimeSession *session, int index) {
+    if (!session || index < 0 || index >= static_cast<int>(session->reading.syllables.size())) return 0;
+    return session->reading.syllables[index].complete ? 1 : 0;
+}
+
+int msime_reading_has_helpcode(MsimeSession *session) {
+    return session && session->reading.helpcode ? 1 : 0;
+}
+
+int msime_reading_taken_by_mode(MsimeSession *session) {
+    return session && session->reading.taken_by_mode ? 1 : 0;
 }
 
 void msime_set_raw(MsimeSession *session, const char *raw) {

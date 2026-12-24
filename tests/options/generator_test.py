@@ -25,6 +25,7 @@ secret = false
 title = "sample"
 member = "sample"
 cpp_type = "int"
+effect = "none"
 """
 
 
@@ -39,9 +40,47 @@ def literal(value):
 def entry(**fields):
     setting = {"storage": fields["key"], "scope": "app", "secret": False, "title": "t", **fields}
     return "[[setting]]\n" + "".join(f"{k} = {literal(v)}\n" for k, v in setting.items() if v is not None)
+
+
+INT = {"key": "a.n", "type": "int", "default": 1, "min": 0, "max": 9}
 ENUM = {"key": "a.e", "type": "enum", "default": "x", "values": ["x", "y"]}
 LIST = {"key": "a.l", "type": "string_list", "default": []}
 MAP = {"key": "a.m", "type": "map", "default": {}}
+ENGINE = {"scope": "engine", "member": "probe", "effect": "none"}
+
+INVALID = {
+    "long outside range": {**INT, "type": "long", "max": 2**62, "default": 2**62 + 1},
+    "int beyond 32 bits": {**INT, "max": 2**31},
+    "value not allowed": {"key": "a.n", "type": "int", "default": 2, "allowed": [1, 3]},
+    "allowed with range": {**INT, "allowed": [1]},
+    "below range and not extra": {**INT, "min": 5, "default": 1, "extra": [0]},
+    "stored_as unknown": {**ENUM, "stored_as": "long"},
+    "bool storage with three values": {**ENUM, "values": ["x", "y", "z"], "stored_as": "bool"},
+    "prefix with index storage": {**ENUM, "stored_as": "int", "prefixes": ["c/"]},
+    "bare prefix as default": {**ENUM, "prefixes": ["c/"], "default": "c/"},
+    "repeated enum value": {**ENUM, "values": ["x", "x"]},
+    "list too long": {**LIST, "max_items": 1, "default": ["p", "q"]},
+    "list item not offered": {**LIST, "items": ["p"], "default": ["q"]},
+    "list item with separator": {**LIST, "default": ["p,q"]},
+    "list with repeat": {**LIST, "default": ["p", "p"]},
+    "map key not offered": {**MAP, "keys": ["a"], "default": {"b": "1"}},
+    "map value too long": {**MAP, "max_value_length": 1, "default": {"a": "12"}},
+    "map value not text": {**MAP, "default": {"a": 1}},
+    "map too large": {**MAP, "max_entries": 0, "default": {"a": "1"}},
+    "field of another type": {**INT, "max_items": 1},
+    "secret with storage": {"key": "a.t", "type": "string", "default": "", "secret": True},
+    "secret with value": {"key": "a.t", "type": "string", "default": "k", "secret": True, "storage": None},
+    "effect outside engine": {**INT, "effect": "none"},
+    "unknown effect": {**INT, **ENGINE, "cpp_type": "int", "effect": "redraw"},
+    "secret in engine": {"key": "a.t", "type": "string", "default": "", "secret": True, "storage": None, **ENGINE},
+    "member outside engine": {**INT, "member": "probe"},
+    "list in engine": {**LIST, **ENGINE},
+    "long in engine": {**INT, "type": "long", **ENGINE},
+    "engine enum without C++ type": {**ENUM, **ENGINE},
+    "engine int without C++ type": {**INT, **ENGINE},
+    "C++ type on a string": {"key": "a.s", "type": "string", "default": "", "cpp_type": "int", **ENGINE},
+    "option id on a string": {"key": "a.s", "type": "string", "default": "", "option_id": 1, **ENGINE},
+}
 
 APP_TYPES = (
     {"key": "a.flag", "type": "bool", "default": True},
@@ -81,14 +120,14 @@ KOTLIN_LINES = (
 )
 
 ENGINE_TYPES = (
-    {"key": "test.flag", "type": "bool", "default": True, "scope": "engine", "member": "probe_flag"},
-    {**ENUM, "key": "test.switch", "stored_as": "bool", "default": "y", "scope": "engine", "member": "probe_switch"},
-    {"key": "test.count", "type": "int", "default": 0, "min": 15, "max": 1440, "extra": [0], "scope": "engine",
+    {"key": "test.flag", "type": "bool", "default": True, "scope": "engine", "effect": "none", "member": "probe_flag"},
+    {**ENUM, "key": "test.switch", "stored_as": "bool", "default": "y", "scope": "engine", "effect": "none", "member": "probe_switch"},
+    {"key": "test.count", "type": "int", "default": 0, "min": 15, "max": 1440, "extra": [0], "scope": "engine", "effect": "none",
      "member": "probe_count", "cpp_type": "int"},
-    {"key": "test.size", "type": "int", "default": 50, "allowed": [50, 100], "scope": "engine",
+    {"key": "test.size", "type": "int", "default": 50, "allowed": [50, 100], "scope": "engine", "effect": "none",
      "member": "probe_size", "cpp_type": "uint32_t"},
-    {"key": "test.name", "type": "string", "default": 'a"b', "scope": "engine", "member": "probe_name"},
-    {**ENUM, "key": "test.plan", "values": ["x", "y"], "prefixes": ["custom/"], "scope": "engine",
+    {"key": "test.name", "type": "string", "default": 'a"b', "scope": "engine", "effect": "none", "member": "probe_name"},
+    {**ENUM, "key": "test.plan", "values": ["x", "y"], "prefixes": ["custom/"], "scope": "engine", "effect": "none",
      "member": "probe_plan"},
 )
 
@@ -194,6 +233,14 @@ class GeneratorTest(unittest.TestCase):
                 self.contract(text)
                 result = generate(self.root)
                 self.assertEqual(result.returncode, 1, name)
+                self.assertFalse((self.root / "engine").exists())
+
+    def test_invalid_typed_settings_are_rejected(self):
+        for name, fields in INVALID.items():
+            with self.subTest(name):
+                self.contract(entry(**fields))
+                result = generate(self.root)
+                self.assertEqual(result.returncode, 1, f"{name}: {result.stderr}")
                 self.assertFalse((self.root / "engine").exists())
 
     def test_every_type_reaches_kotlin(self):

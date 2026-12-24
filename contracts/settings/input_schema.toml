@@ -28,6 +28,7 @@ stored_as = "int"
 default = "xiaohe"
 values = ["xiaohe", "ziranma", "shoudao", "microsoft", "sogou", "ziguang", "zhinengabc", "guobiao", "pinyinjiajia"]
 scope = "engine"
+effect = "clear"
 secret = false
 title = "双拼方案"
 member = "shuangpin"

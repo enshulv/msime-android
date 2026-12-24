@@ -55,7 +55,7 @@ namespace providers {
 std::vector<Offer> date_time(const Query &query) {
     std::vector<Offer> out;
     if (!quanpin_letters(query) || !query.options.mixed_date_time) return out;
-    for (const auto &item : query_date_time(query.raw, query.now))
+    for (const auto &item : query_date_time(query.composition.keys, query.now))
         out.push_back(Offer{item.text, item.annotation, 0, "", 0});
     return out;
 }

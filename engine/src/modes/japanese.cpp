@@ -8,7 +8,7 @@ namespace {
 
 class JapaneseMode : public Mode {
   public:
-    bool extends(const SessionOptions &options, const std::string &, char ch) const override {
+    bool extends(const SessionOptions &options, const SchemeTraits &, const CompositionView &, char ch) const override {
         return options.mode == InputMode::Japanese && ch == '-';
     }
 
@@ -16,23 +16,23 @@ class JapaneseMode : public Mode {
         return options.mode == InputMode::Japanese && !(is_ascii_letter(ch) || ch == '-' || ch == '\'');
     }
 
-    std::optional<std::string> preedit(const SessionOptions &options, const std::string &raw,
-                                       const std::string &) const override {
+    std::optional<std::string> preedit(const SessionOptions &options,
+                                       const CompositionView &composition) const override {
         if (options.mode != InputMode::Japanese) return std::nullopt;
-        RomajiResult converted = romaji_to_hiragana(raw);
+        RomajiResult converted = romaji_to_hiragana(composition.keys);
         return converted.kana + converted.pending;
     }
 
-    std::optional<SpaceAction> space(const SessionOptions &options, const std::string &raw,
+    std::optional<SpaceAction> space(const SessionOptions &options, const CompositionView &composition,
                                      const std::vector<Candidate> &candidates) const override {
         if (options.mode != InputMode::Japanese) return std::nullopt;
-        if (raw.empty()) return SpaceAction::Idle;
+        if (composition.keys.empty()) return SpaceAction::Idle;
         return candidates.empty() ? SpaceAction::CommitRaw : SpaceAction::SelectFirst;
     }
 
     bool query(const Query &query, std::vector<Candidate> &out) const override {
         if (query.options.mode != InputMode::Japanese) return false;
-        const std::string &raw = query.raw;
+        const std::string &raw = query.composition.keys;
         const int length = static_cast<int>(raw.size());
         RomajiResult converted = romaji_to_hiragana(raw);
         if (!converted.kana.empty()) {

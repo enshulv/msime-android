@@ -2,6 +2,12 @@
 
 namespace msime {
 
+enum class OptionEffect {
+    None = 0,
+    Requery = 1,
+    Clear = 2,
+};
+
 enum class InputScheme {
     Quanpin = 0,
     Shuangpin = 1,

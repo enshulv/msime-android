@@ -6,8 +6,17 @@
 
 namespace msime {
 
+struct CompositionView {
+    const std::string &keys;
+    const std::string &typed;
+    int caret;
+
+    const std::string &literal() const { return typed.empty() ? keys : typed; }
+};
+
 class Composition {
   public:
+    CompositionView view() const { return {raw_, display_raw_, static_cast<int>(raw_.size())}; }
     const std::string &raw() const { return raw_; }
     const std::string &display_raw() const { return display_raw_; }
     const std::string &literal() const { return display_raw_.empty() ? raw_ : display_raw_; }
@@ -19,12 +28,14 @@ class Composition {
     bool remove_last();
     void consume(size_t units);
     void clear();
-    void touch() { ++version_; }
+    void touch() { version_ = next_version(); }
 
   private:
+    static uint64_t next_version();
+
     std::string raw_;
     std::string display_raw_;
-    uint64_t version_ = 1;
+    uint64_t version_ = next_version();
 };
 
 class TextContext {

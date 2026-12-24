@@ -10,14 +10,16 @@ class NineKeyScheme : public Scheme {
   public:
     explicit NineKeyScheme(bool takes_digits) : takes_digits_(takes_digits) {}
 
-    bool accepts_digit(const std::string &raw, char) const override {
-        return takes_digits_ && raw.size() < kMaxNineKeyInput;
+    SchemeTraits traits() const override { return {false, false, true, false, false, false, false}; }
+
+    KeyAction digit(const CompositionView &composition, char) const override {
+        return takes_digits_ && composition.keys.size() < kMaxNineKeyInput ? KeyAction::Accept : KeyAction::Reject;
     }
 
     Reading read(const Query &query, const std::string &) const override {
         Reading reading;
         reading.kind = Reading::Kind::Grid;
-        reading.input = query.raw;
+        reading.input = query.composition.keys;
         return reading;
     }
 

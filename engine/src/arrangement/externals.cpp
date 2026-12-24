@@ -16,9 +16,7 @@ bool ExternalList::submit(uint64_t version, const External &incoming) {
         items_.clear();
         version_ = version;
     }
-    const auto same = std::find_if(items_.begin(), items_.end(), [&](const External &item) {
-        return item.source == incoming.source && item.text == incoming.text;
-    });
+    const auto same = find_source(incoming.source);
     if (same == items_.end())
         items_.push_back(incoming);
     else
@@ -26,12 +24,21 @@ bool ExternalList::submit(uint64_t version, const External &incoming) {
     return true;
 }
 
-void ExternalList::insert_into(std::vector<Candidate> &candidates, uint64_t version, int consumed,
-                               const std::function<std::string(const std::string &)> &convert) const {
+bool ExternalList::withdraw(uint64_t version, const std::string &source) {
+    if (version_ != version) return false;
+    const auto found = find_source(source);
+    if (found == items_.end()) return false;
+    items_.erase(found);
+    return true;
+}
+
+std::vector<External>::iterator ExternalList::find_source(const std::string &source) {
+    return std::find_if(items_.begin(), items_.end(), [&](const External &item) { return item.source == source; });
+}
+
+void ExternalList::insert_into(std::vector<Candidate> &candidates, uint64_t version, int consumed) const {
     if (items_.empty() || version_ != version) return;
-    std::vector<External> displayed = items_;
-    for (auto &external : displayed) external.text = convert(external.text);
-    insert_external(candidates, std::move(displayed), consumed);
+    insert_external(candidates, items_, consumed);
 }
 
 } // namespace arrangement

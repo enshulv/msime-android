@@ -146,24 +146,63 @@ JNIEXPORT jboolean JNICALL Java_app_msime_android_core_MsimeEngine_nativeSubmitC
                                                                                          jlong handle, jlong version,
                                                                                          jstring source, jstring text,
                                                                                          jstring annotation,
-                                                                                         jint priority) {
+                                                                                         jint placement) {
     std::string s = jstring_to_utf8(env, source);
     std::string t = jstring_to_utf8(env, text);
     std::string a = jstring_to_utf8(env, annotation);
     return msime_submit_candidate(session_of(handle), static_cast<unsigned long long>(version), s.c_str(), t.c_str(),
-                                  a.c_str(), priority)
+                                  a.c_str(), placement)
                ? JNI_TRUE
                : JNI_FALSE;
 }
 
-JNIEXPORT jboolean JNICALL Java_app_msime_android_core_MsimeEngine_nativeInputLetter(JNIEnv *, jobject, jlong handle,
-                                                                                     jchar ch) {
-    return msime_input_letter(session_of(handle), static_cast<char>(ch)) ? JNI_TRUE : JNI_FALSE;
+JNIEXPORT jboolean JNICALL Java_app_msime_android_core_MsimeEngine_nativeWithdrawCandidate(JNIEnv *env, jobject,
+                                                                                           jlong handle, jlong version,
+                                                                                           jstring source) {
+    std::string value = jstring_to_utf8(env, source);
+    return msime_withdraw_candidate(session_of(handle), static_cast<unsigned long long>(version), value.c_str())
+               ? JNI_TRUE
+               : JNI_FALSE;
 }
 
-JNIEXPORT jboolean JNICALL Java_app_msime_android_core_MsimeEngine_nativeInputDigit(JNIEnv *, jobject, jlong handle,
+JNIEXPORT jobjectArray JNICALL Java_app_msime_android_core_MsimeEngine_nativeReadingSyllables(JNIEnv *env, jobject,
+                                                                                              jlong handle) {
+    MsimeSession *session = session_of(handle);
+    int count = msime_reading_count(session);
+    jclass string_class = env->FindClass("java/lang/String");
+    jobjectArray array = env->NewObjectArray(count, string_class, nullptr);
+    for (int i = 0; i < count; ++i) {
+        jstring value = utf8_to_jstring(env, msime_reading_syllable(session, i));
+        env->SetObjectArrayElement(array, i, value);
+        env->DeleteLocalRef(value);
+    }
+    return array;
+}
+
+JNIEXPORT jbooleanArray JNICALL Java_app_msime_android_core_MsimeEngine_nativeReadingFlags(JNIEnv *env, jobject,
+                                                                                           jlong handle) {
+    MsimeSession *session = session_of(handle);
+    int count = msime_reading_count(session);
+    std::vector<jboolean> flags{static_cast<jboolean>(msime_reading_has_helpcode(session)),
+                                static_cast<jboolean>(msime_reading_taken_by_mode(session))};
+    for (int i = 0; i < count; ++i) flags.push_back(static_cast<jboolean>(msime_reading_syllable_complete(session, i)));
+    jbooleanArray array = env->NewBooleanArray(static_cast<jsize>(flags.size()));
+    env->SetBooleanArrayRegion(array, 0, static_cast<jsize>(flags.size()), flags.data());
+    return array;
+}
+
+JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativeInputLetter(JNIEnv *env, jobject, jlong handle,
                                                                                     jchar ch) {
-    return msime_input_digit(session_of(handle), static_cast<char>(ch)) ? JNI_TRUE : JNI_FALSE;
+    MsimeSession *session = session_of(handle);
+    if (!msime_input_letter(session, static_cast<char>(ch))) return nullptr;
+    return utf8_to_jstring(env, msime_key_commit(session));
+}
+
+JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativeInputDigit(JNIEnv *env, jobject, jlong handle,
+                                                                                   jchar ch) {
+    MsimeSession *session = session_of(handle);
+    if (!msime_input_digit(session, static_cast<char>(ch))) return nullptr;
+    return utf8_to_jstring(env, msime_key_commit(session));
 }
 
 JNIEXPORT void JNICALL Java_app_msime_android_core_MsimeEngine_nativeSetRaw(JNIEnv *env, jobject, jlong handle,
@@ -197,13 +236,15 @@ JNIEXPORT jobjectArray JNICALL Java_app_msime_android_core_MsimeEngine_nativeCan
     MsimeSession *session = session_of(handle);
     int count = msime_candidate_count(session);
     jclass string_class = env->FindClass("java/lang/String");
-    jobjectArray array = env->NewObjectArray(count, string_class, nullptr);
+    std::vector<std::string> fields;
     for (int i = 0; i < count; ++i) {
-        const std::string entry =
-            msime::candidate_entry(msime_candidate_text(session, i), msime_candidate_annotation(session, i),
-                                   msime_candidate_source(session, i), msime_candidate_consumed(session, i));
-        jstring value = utf8_to_jstring(env, entry.c_str());
-        env->SetObjectArrayElement(array, i, value);
+        msime::append_candidate_fields(fields, msime_candidate_text(session, i), msime_candidate_annotation(session, i),
+                                       msime_candidate_source(session, i), msime_candidate_consumed(session, i));
+    }
+    jobjectArray array = env->NewObjectArray(static_cast<jsize>(fields.size()), string_class, nullptr);
+    for (size_t i = 0; i < fields.size(); ++i) {
+        jstring value = utf8_to_jstring(env, fields[i].c_str());
+        env->SetObjectArrayElement(array, static_cast<jsize>(i), value);
         env->DeleteLocalRef(value);
     }
     return array;

@@ -6,6 +6,9 @@
 #include "msime/resources/dictionary.h"
 #include "msime/resources/helpcode.h"
 #include "msime/types/candidate.h"
+#include "msime/types/composition_reading.h"
+#include "msime/types/external_placement.h"
+#include "msime/types/key_result.h"
 #include "msime/types/local.h"
 
 #include <cstdint>
@@ -15,6 +18,8 @@
 #include <vector>
 
 namespace msime {
+
+class Scheme;
 
 class Session {
   public:
@@ -39,8 +44,10 @@ class Session {
     std::string preedit() const;
     int caret() const;
 
-    bool input_letter(char letter);
-    bool input_digit(char digit);
+    KeyResult input_letter(char letter);
+    KeyResult input_digit(char digit);
+    CompositionReading reading() const;
+    void use_scheme(InputScheme slot, std::unique_ptr<Scheme> scheme);
     void set_raw(const std::string &raw);
     bool backspace();
     void clear_composition();
@@ -49,7 +56,8 @@ class Session {
     void refresh();
     const std::vector<Candidate> &candidates() const;
     bool submit_external(uint64_t version, const std::string &source, const std::string &text,
-                         const std::string &annotation, int priority);
+                         const std::string &annotation, ExternalPlacement placement);
+    bool withdraw_external(uint64_t version, const std::string &source);
     std::string select(size_t index);
     std::string commit_raw();
     std::string space();
@@ -73,11 +81,11 @@ class Session {
     bool pin_candidate(const std::string &text);
     bool add_user_word(const std::string &key, const std::string &text);
 
-    std::vector<LocalCandidate> query_emoji(const std::string &keyword, size_t limit = 16) const;
-    std::vector<LocalCandidate> query_kaomoji(const std::string &keyword, size_t limit = 16) const;
-    std::vector<LocalCandidate> query_symbols(const std::string &keyword, size_t limit = 16) const;
-
   private:
+    KeyResult press(char key, KeyAction action);
+    std::string commit_first();
+    void requery();
+
     struct Impl;
     std::unique_ptr<Impl> impl_;
 };

@@ -1,11 +1,13 @@
 #pragma once
 
+#include "composition/composition.h"
 #include "msime/learning/quick_phrases.h"
 #include "msime/learning/user_dictionary.h"
 #include "msime/options.h"
 #include "msime/resources/dictionary.h"
 #include "msime/resources/helpcode.h"
 #include "msime/types/local.h"
+#include "msime/types/scheme_traits.h"
 
 #include <string>
 
@@ -17,14 +19,14 @@ struct Resources {
     const Dictionary *wubi = nullptr;
     const Dictionary *zhuyin = nullptr;
     const HelpcodeTable *helpcode = nullptr;
-    UserDictionary *user = nullptr;
-    QuickPhrases *phrases = nullptr;
+    const UserDictionary *user = nullptr;
+    const QuickPhrases *phrases = nullptr;
 };
 
 struct Query {
-    const std::string &raw;
-    const std::string &display_raw;
+    CompositionView composition;
     const SessionOptions &options;
+    SchemeTraits traits;
     const Resources &resources;
     LocalDateTime now;
     const std::string &context;

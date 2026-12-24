@@ -22,8 +22,9 @@ std::vector<std::string> NineKeyDecoder::spellings_for(const std::string &digits
     return table_.spellings_for(digits, limit);
 }
 
-std::vector<CandidateGroup> NineKeyDecoder::decode(const std::string &digits, const Dictionary &dict,
-                                                   const UserDictionary &user, const DecodeOptions &options) const {
+std::vector<CandidateGroup> NineKeyDecoder::decode_unranked(const std::string &digits, const Dictionary &dict,
+                                                            const UserDictionary &user,
+                                                            const DecodeOptions &options) const {
     std::vector<CandidateGroup> groups;
     if (digits.empty()) return groups;
 

@@ -2,8 +2,8 @@
 
 namespace msime {
 
-SpaceAction Scheme::space(const std::string &raw, const std::vector<Candidate> &candidates) const {
-    if (raw.empty()) return SpaceAction::Idle;
+SpaceAction Scheme::space(const CompositionView &composition, const std::vector<Candidate> &candidates) const {
+    if (composition.keys.empty()) return SpaceAction::Idle;
     if (!candidates.empty() && candidates.front().source != source::kRaw) return SpaceAction::SelectFirst;
     return SpaceAction::CommitRaw;
 }
@@ -20,6 +20,10 @@ SchemeSet::SchemeSet() {
 Scheme &SchemeSet::of(InputScheme scheme) const {
     const auto index = static_cast<size_t>(scheme);
     return index < schemes_.size() ? *schemes_[index] : *schemes_.back();
+}
+
+void SchemeSet::replace(InputScheme slot, std::unique_ptr<Scheme> scheme) {
+    schemes_.at(static_cast<size_t>(slot)) = std::move(scheme);
 }
 
 } // namespace msime
