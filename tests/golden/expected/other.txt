@@ -135,9 +135,9 @@ i [ni|ni] 38 d9f196ad7f6f9bd2 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpi
 h [nih|nih] 49 4f3d80c5fd60e30b ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3 ~ 你还要/prefix/nih/3
 a [ni_ha|niha] 14 ee9eeb59ee4c5b6e ~ 你会爱/jianpin//4 ~ 你还爱/jianpin//4 ~ 你很爱/jianpin//4 ~ 👋/emoji//4 ~ (・_・)ノいよぅ/kaomoji//4 ~ (＾o＾)ﾉ/kaomoji//4 ~ (｡･ω･｡)ﾉ/kaomoji//4 ~ 你哈/sentence//4
 o [ni_hao|nihao] 15 9626e4b04291b655 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 👋/emoji//5 ~ (・_・)ノいよぅ/kaomoji//5 ~ (＾o＾)ﾉ/kaomoji//5 ~ (｡･ω･｡)ﾉ/kaomoji//5
-to english [nihao|nihao] 15 9626e4b04291b655 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 👋/emoji//5 ~ (・_・)ノいよぅ/kaomoji//5 ~ (＾o＾)ﾉ/kaomoji//5 ~ (｡･ω･｡)ﾉ/kaomoji//5
-a [nihaoa|nihaoa] 1 34ba564082c0b65d ~ nihaoa/raw//6
-to japanese [にはおあ|nihaoa] 1 34ba564082c0b65d ~ nihaoa/raw//6
-a [にはおああ|nihaoaa] 2 415c83011c3bb2ce ~ にはおああ/quanpin/平假名/7 ~ ニハオアア/quanpin/片假名/7
-to chinese [ni_hao_a_a|nihaoaa] 2 415c83011c3bb2ce ~ にはおああ/quanpin/平假名/7 ~ ニハオアア/quanpin/片假名/7
+to english [|] 0 14650fb0739d0383
+a [a|a] 16 cbe20569395e3b87 ~ and/english//1 ~ are/english//1 ~ as/english//1 ~ at/english//1 ~ all/english//1 ~ about/english//1 ~ any/english//1 ~ also/english//1
+to japanese [|] 0 14650fb0739d0383
+a [あ|a] 2 0cab5d7ec8968958 ~ あ/quanpin/平假名/1 ~ ア/quanpin/片假名/1
+to chinese [|] 0 14650fb0739d0383
 scheme clears [|] 0 14650fb0739d0383
