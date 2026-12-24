@@ -35,6 +35,7 @@ import app.msime.android.data.ClipboardCapture
 import app.msime.android.data.QuickPhraseLoader
 import app.msime.android.dictionary.DictionaryActivity
 import app.msime.android.ime.Composer
+import app.msime.android.ime.EditorEntry
 import app.msime.android.ime.EditorTraits
 import app.msime.android.ime.EngineConfigurator
 import app.msime.android.ime.LanguageState
@@ -94,6 +95,7 @@ class MsimeInputService :
         { code, text -> engine?.addQuickPhrase(code, text) },
         { text -> engine?.removeQuickPhrase(text) }
     )
+    private val editorEntry by lazy { EditorEntry(languages) { engine?.clear() } }
     private var emojiCategory = 0
     private var inputViewShownAt = 0L
     private var uiContext: Context? = null
@@ -287,9 +289,7 @@ class MsimeInputService :
         privacy.onEditor(inputType, attribute?.imeOptions ?: 0)
         applyLearning()
         smartPunctuation.disarm()
-        val password = EditorTraits.isPassword(inputType)
-        languages.enter(password, restarting)
-        if (password) engine?.clear()
+        editorEntry.enter(inputType, restarting)
         applyMode()
         updateView()
     }
