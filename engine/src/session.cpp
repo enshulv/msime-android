@@ -142,7 +142,7 @@ const std::vector<Candidate> &Session::candidates() const {
 
 void Session::set_options(const SessionOptions &options) {
     const bool reinterpreted = changes_reading(impl_->options, options);
-    if (impl_->options.mode != options.mode) clear_composition();
+    if (impl_->options.mode != options.mode || impl_->options.shuangpin != options.shuangpin) clear_composition();
     if (impl_->options.grid != options.grid) impl_->reset_grid_caches();
     impl_->options = options;
     if (reinterpreted) {
