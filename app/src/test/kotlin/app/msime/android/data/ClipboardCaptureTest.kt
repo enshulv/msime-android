@@ -1,0 +1,26 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ */
+package app.msime.android.data
+
+import app.msime.android.clipboard.ClipboardHistory
+import app.msime.android.settings.SettingsStore
+import app.msime.android.testing.FakeContext
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ClipboardCaptureTest {
+    private val context = FakeContext()
+    private val history = ClipboardHistory(context)
+    private val settings = SettingsStore(context)
+    private var allowed = true
+    private val capture = ClipboardCapture(context, history, settings) { allowed }
+
+    @Test
+    fun copiedTextIsRecorded() {
+        assertTrue(capture.offer("复制的文字"))
+        assertEquals(listOf("复制的文字"), history.entries())
+    }
+}

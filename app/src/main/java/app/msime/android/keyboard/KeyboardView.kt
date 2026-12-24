@@ -86,6 +86,7 @@ class KeyboardView : View {
     private var swipeAction = -1
     private var shiftActive = false
     private var languageLabel = "拼音"
+    private var composing = false
     private var composingChinese = false
 
     private var keyPopup: KeyPopup? = null
@@ -233,9 +234,10 @@ class KeyboardView : View {
         }
     }
 
-    fun setComposingChinese(composing: Boolean) {
-        if (composingChinese != composing) {
-            composingChinese = composing
+    fun setComposing(composing: Boolean, chinese: Boolean) {
+        this.composing = composing
+        if (composingChinese != (composing && chinese)) {
+            composingChinese = composing && chinese
             invalidate()
         }
     }
@@ -636,22 +638,13 @@ class KeyboardView : View {
                 if (longPress) return true
                 if (swiped && "space" == key.code) return true
                 if (swiped && swipe != -1) {
-                    if (isLetterKey(key) && swipeSymbolDirection != SettingsStore.SWIPE_SYMBOL_NONE &&
-                        key.subLabel.isNotEmpty()
-                    ) {
-                        val wanted = if (swipeSymbolDirection == SettingsStore.SWIPE_SYMBOL_DOWN) {
-                            KeyboardLayouts.ACTION_SWIPE_DOWN
-                        } else {
-                            KeyboardLayouts.ACTION_SWIPE_UP
-                        }
-                        if (swipe == wanted) {
-                            val sym = key.subLabel
-                            listener.onKey(
-                                KeyboardLayouts.Key(sym, "", "raw:$sym", 1f, false),
-                                KeyboardLayouts.ACTION_TAP
-                            )
-                            return true
-                        }
+                    val sym = SwipeSymbols.symbolFor(key, swipe, symbolSwipe(), composing)
+                    if (sym != null) {
+                        listener.onKey(
+                            KeyboardLayouts.Key(sym, "", "raw:$sym", 1f, false),
+                            KeyboardLayouts.ACTION_TAP
+                        )
+                        return true
                     }
                     listener.onKey(key, swipe)
                 } else {
@@ -675,7 +668,11 @@ class KeyboardView : View {
         return super.onTouchEvent(event)
     }
 
-    private fun isLetterKey(key: KeyboardLayouts.Key): Boolean = key.code.startsWith("letter:")
+    private fun symbolSwipe(): Int? = when (swipeSymbolDirection) {
+        SettingsStore.SWIPE_SYMBOL_DOWN -> KeyboardLayouts.ACTION_SWIPE_DOWN
+        SettingsStore.SWIPE_SYMBOL_NONE -> null
+        else -> KeyboardLayouts.ACTION_SWIPE_UP
+    }
 
     private fun displayLabel(key: KeyboardLayouts.Key): String {
         if ("space" == key.code) return languageLabel

@@ -16,12 +16,12 @@ import android.graphics.drawable.ColorDrawable
 import android.inputmethodservice.InputMethodService
 import android.os.Handler
 import android.os.Looper
-import android.text.InputType
 import android.view.ContextThemeWrapper
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import android.widget.ImageButton
@@ -31,7 +31,14 @@ import android.widget.Toast
 import app.msime.android.R
 import app.msime.android.clipboard.ClipboardHistory
 import app.msime.android.clipboard.ClipboardPanel
+import app.msime.android.data.ClipboardCapture
+import app.msime.android.data.QuickPhraseLoader
 import app.msime.android.dictionary.DictionaryActivity
+import app.msime.android.ime.Composer
+import app.msime.android.ime.EditorTraits
+import app.msime.android.ime.LanguageState
+import app.msime.android.ime.PrivacyGate
+import app.msime.android.ime.SmartPunctuation
 import app.msime.android.input.InputFeedbacks
 import app.msime.android.keyboard.CandidateView
 import app.msime.android.keyboard.ExpandedCandidateView
@@ -72,24 +79,34 @@ class MsimeInputService :
     private var preeditChip: PreeditChip? = null
     private var keyPopup: KeyPopup? = null
 
-    private var lastChinesePunctuation: String? = null
-    private var lastEnglishPunctuation: String? = null
-    private var lastWasPunctuation = false
+    private val smartPunctuation = SmartPunctuation()
+    private val privacy = PrivacyGate()
+    private val composer = Composer(
+        { liveEngine.composing() },
+        { liveEngine.preedit() },
+        { liveEngine.space() },
+        { liveEngine.commitRaw() }
+    )
+    private val quickPhrases = QuickPhraseLoader(
+        { engine?.quickPhrases() ?: emptyArray() },
+        { code, text -> engine?.addQuickPhrase(code, text) },
+        { text -> engine?.removeQuickPhrase(text) }
+    )
     private var emojiCategory = 0
     private var inputViewShownAt = 0L
     private var uiContext: Context? = null
 
-    private var inputMode = MsimeEngine.MODE_CHINESE
+    private lateinit var languages: LanguageState
+    private val inputMode: Int
+        get() = languages.mode
     private var keyboardType = SettingsStore.KEYBOARD_26
     private var shiftOnce = false
-    private var passwordField = false
     private var panelKind = ""
     private var pickerTab = 0
     private var loadedWubiVersion = -1
     private var loadedHelpcode = -1
     private val handler = Handler(Looper.getMainLooper())
-    private var clipboardManager: ClipboardManager? = null
-    private var clipListener: ClipboardManager.OnPrimaryClipChangedListener? = null
+    private lateinit var capture: ClipboardCapture
 
     @Volatile
     private var engineReady = false
@@ -97,12 +114,14 @@ class MsimeInputService :
     override fun onCreate() {
         super.onCreate()
         settings = SettingsStore(this)
+        languages = LanguageState(settings)
         clipboard = ClipboardHistory(this)
         clipboard.setLimit(settings.clipboardLimit())
         InputFeedbacks.init(this)
         val target = MsimeEngine()
         engine = target
-        registerClipboardListener()
+        capture = ClipboardCapture(this, clipboard, settings) { !privacy.sensitive }
+        capture.start(::refreshClipboardPanel)
         Thread({
             AssetInstaller.installIfNeeded(this)
             val dictDir = AssetInstaller.dictDir(this)
@@ -112,7 +131,7 @@ class MsimeInputService :
                 AssetInstaller.userDictFile(this).absolutePath
             )
             target.loadZhuyin(File(dictDir, "zhuyin.dict").absolutePath)
-            loadQuickPhrases()
+            quickPhrases.load(settings.getString(SettingsStore.K_QUICK_PHRASES, ""))
             engineReady = true
             handler.post {
                 applySettings()
@@ -123,7 +142,7 @@ class MsimeInputService :
     }
 
     override fun onDestroy() {
-        unregisterClipboardListener()
+        capture.stop()
         val current = engine
         if (current != null) {
             if (engineReady) current.saveUserDictionary()
@@ -133,50 +152,10 @@ class MsimeInputService :
         super.onDestroy()
     }
 
-    private fun loadQuickPhrases() {
-        val raw = settings.getString(SettingsStore.K_QUICK_PHRASES, "")
-        if (raw.isNullOrEmpty() || engine == null) return
-        for (line in raw.split('\n')) {
-            if (line.isEmpty()) continue
-            val parts = line.split('\t', limit = 2)
-            if (parts.size == 2) liveEngine.addQuickPhrase(parts[0], parts[1])
-        }
-    }
-
-    private fun saveQuickPhrases() {
-        settings.setString(SettingsStore.K_QUICK_PHRASES, liveEngine.quickPhrases().joinToString("\n"))
-    }
-
-    private fun registerClipboardListener() {
-        if (!settings.clipboardEnabled()) return
-        val manager = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager?
-        clipboardManager = manager
-        if (manager == null) return
-        val listener = ClipboardManager.OnPrimaryClipChangedListener {
-            try {
-                val clip = manager.primaryClip
-                if (clip != null && clip.itemCount != 0) {
-                    val text: CharSequence? = clip.getItemAt(0).coerceToText(this)
-                    if (text != null && text.isNotEmpty()) {
-                        clipboard.add(text.toString())
-                        val panel = clipboardPanel
-                        if (panelKind == "clipboard" && panel != null) {
-                            handler.post { panel.setEntries(clipboard.entryList()) }
-                        }
-                    }
-                }
-            } catch (ignored: Exception) {
-            }
-        }
-        clipListener = listener
-        manager.addPrimaryClipChangedListener(listener)
-    }
-
-    private fun unregisterClipboardListener() {
-        val manager = clipboardManager
-        val listener = clipListener
-        if (manager != null && listener != null) {
-            manager.removePrimaryClipChangedListener(listener)
+    private fun refreshClipboardPanel() {
+        val panel = clipboardPanel
+        if (panelKind == "clipboard" && panel != null) {
+            handler.post { panel.setEntries(clipboard.entryList()) }
         }
     }
 
@@ -288,7 +267,7 @@ class MsimeInputService :
     override fun onFinishInputView(finishingInput: Boolean) {
         engine?.saveUserDictionary()
         if (inputViewShownAt > 0) {
-            settings.recordTypingTime(System.currentTimeMillis() - inputViewShownAt)
+            if (!privacy.sensitive) settings.recordTypingTime(System.currentTimeMillis() - inputViewShownAt)
             inputViewShownAt = 0
         }
         super.onFinishInputView(finishingInput)
@@ -297,16 +276,34 @@ class MsimeInputService :
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
         val inputType = attribute?.inputType ?: 0
-        val password = (inputType and InputType.TYPE_TEXT_VARIATION_PASSWORD) != 0 ||
-            (inputType and InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD) != 0 ||
-            (inputType and InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD) != 0
-        passwordField = password
-        if (password) {
-            liveEngine.setMode(MsimeEngine.MODE_ENGLISH)
-        } else {
-            applyMode()
-        }
+        privacy.onEditor(inputType, attribute?.imeOptions ?: 0)
+        applyLearning()
+        smartPunctuation.disarm()
+        languages.enter(EditorTraits.isPassword(inputType), restarting)
+        applyMode()
         updateView()
+    }
+
+    override fun onFinishInput() {
+        privacy.onEditorFinished()
+        super.onFinishInput()
+    }
+
+    override fun onUpdateSelection(
+        oldSelStart: Int,
+        oldSelEnd: Int,
+        newSelStart: Int,
+        newSelEnd: Int,
+        candidatesStart: Int,
+        candidatesEnd: Int
+    ) {
+        super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        smartPunctuation.onSelectionChanged(newSelStart, newSelEnd)
+    }
+
+    private fun applyLearning() {
+        val allowed = settings.getBool("opt_learning", true) && !privacy.sensitive
+        engine?.setOption(MsimeEngine.OPT_LEARNING, allowed)
     }
 
     private fun applySettings() {
@@ -357,7 +354,7 @@ class MsimeInputService :
         engine.setOption(MsimeEngine.OPT_MIXED_DATE_TIME, settings.getBool("opt_mixed_date_time", true))
         engine.setOption(MsimeEngine.OPT_MIXED_QUICK_PHRASE, settings.quickPhraseEnabled())
         engine.setOption(MsimeEngine.OPT_V_MODE, settings.getBool("opt_v_mode", true))
-        engine.setOption(MsimeEngine.OPT_LEARNING, settings.getBool("opt_learning", true))
+        applyLearning()
         engine.setOption(MsimeEngine.OPT_CHINESE_PUNCTUATION, settings.getBool("opt_chinese_punctuation", true))
         engine.setOption(MsimeEngine.OPT_FULL_WIDTH, settings.getBool("opt_full_width", false))
         engine.setOption(MsimeEngine.OPT_TRADITIONAL, settings.getBool("opt_traditional", false))
@@ -403,18 +400,7 @@ class MsimeInputService :
     }
 
     private fun applyMode() {
-        if (passwordField) {
-            inputMode = MsimeEngine.MODE_ENGLISH
-            engine?.setMode(inputMode)
-            return
-        }
-        inputMode = if (settings.getBool("japanese_mode", false)) {
-            MsimeEngine.MODE_JAPANESE
-        } else {
-            val english = settings.getBool(SettingsStore.K_ENGLISH_MODE, false)
-            if (english) MsimeEngine.MODE_ENGLISH else MsimeEngine.MODE_CHINESE
-        }
-        engine?.setMode(inputMode)
+        engine?.setMode(languages.refresh())
         keyboardView?.setLanguageLabel(if (inputMode == MsimeEngine.MODE_CHINESE) "拼音" else "English")
     }
 
@@ -538,22 +524,7 @@ class MsimeInputService :
     private fun applyKeyboardLayout() {
         val keyboard = keyboardView ?: return
         val info = currentInputEditorInfo
-        var enterIcon = "enter"
-        if (info != null) {
-            val action = info.imeOptions and EditorInfo.IME_MASK_ACTION
-            if (action == EditorInfo.IME_ACTION_SEARCH ||
-                (info.inputType and InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT) != 0
-            ) {
-                enterIcon = "search"
-            } else if (action == EditorInfo.IME_ACTION_SEND) {
-                enterIcon = "send"
-            } else if (action == EditorInfo.IME_ACTION_NEXT) {
-                enterIcon = "next"
-            } else if (action == EditorInfo.IME_ACTION_GO) {
-                enterIcon = "go"
-            }
-        }
-        keyboard.setEnterIcon(enterIcon)
+        keyboard.setEnterIcon(info?.let { EditorTraits.enterIcon(it.inputType, it.imeOptions) } ?: "enter")
         if (keyboardType == SettingsStore.KEYBOARD_26) {
             if (settings.chineseScheme() == SettingsStore.SCHEME_ZHUYIN) {
                 keyboard.setLayout(KeyboardView.LAYOUT_ZHUYIN)
@@ -570,12 +541,13 @@ class MsimeInputService :
         if (engine == null) return
         val code = key.code
         if (!engineReady && code != "lang" && code != "settings") return
+        if (code != "space") smartPunctuation.disarm()
         if (action == KeyboardLayouts.ACTION_LONG_PRESS) {
             handleLongPress(key)
             return
         }
         if (code.startsWith("letter:")) {
-            settings.recordKey()
+            if (!privacy.sensitive) settings.recordKey()
             var ch = code[7]
             if (shiftOnce) {
                 ch = ch.uppercaseChar()
@@ -720,23 +692,32 @@ class MsimeInputService :
     }
 
     private fun handlePunctuation(ascii: Char) {
+        val ic = currentInputConnection ?: return
+        smartPunctuation.disarm()
+        val prefix = composer.drain()
         val text = liveEngine.punctuation(ascii)
         val closing = liveEngine.closingPair(ascii)
-        val ic = currentInputConnection ?: return
         if (closing.isNotEmpty()) {
-            ic.commitText(text + closing, 1)
+            ic.commitText(prefix + text + closing, 1)
             ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT))
             ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_LEFT))
         } else {
-            ic.commitText(text, 1)
-            lastChinesePunctuation = null
-            lastEnglishPunctuation = null
-            if (text.length == 1 && ",.?!;:".indexOf(ascii) >= 0) {
-                lastChinesePunctuation = text
-                lastEnglishPunctuation = ascii.toString()
-            }
-            lastWasPunctuation = lastChinesePunctuation != null
+            ic.commitText(prefix + text, 1)
+            val extracted = ic.getExtractedText(ExtractedTextRequest(), 0)
+            val cursor = extracted?.let { it.startOffset + it.selectionStart }
+            smartPunctuation.onPunctuation(ascii, text, ic.getTextBeforeCursor(2, 0), cursor)
         }
+        afterDrain(prefix)
+    }
+
+    private fun afterDrain(prefix: String) {
+        if (prefix.isEmpty()) return
+        recordCommitted(prefix)
+        updateView()
+    }
+
+    private fun recordCommitted(text: String) {
+        if (!privacy.sensitive) settings.recordCommittedText(text)
     }
 
     private fun handleSpaceSwipe(action: Int) {
@@ -764,19 +745,19 @@ class MsimeInputService :
                 val ic = currentInputConnection
                 if (ic != null) {
                     ic.commitText(text, 1)
-                    settings.recordCommittedText(text)
+                    recordCommitted(text)
                 }
             }
             updateView()
             return
         }
-        if (lastWasPunctuation && lastChinesePunctuation != null && lastEnglishPunctuation != null) {
+        val rewrite = smartPunctuation.takeRewrite(currentInputConnection?.getTextBeforeCursor(2, 0))
+        if (rewrite != null) {
             val ic = currentInputConnection
             if (ic != null) {
                 ic.deleteSurroundingText(1, 0)
-                ic.commitText("$lastEnglishPunctuation ", 1)
+                ic.commitText("$rewrite ", 1)
             }
-            lastWasPunctuation = false
             return
         }
         commitText(liveEngine.space())
@@ -825,10 +806,9 @@ class MsimeInputService :
     }
 
     private fun toggleLanguage() {
-        inputMode = if (inputMode == MsimeEngine.MODE_CHINESE) MsimeEngine.MODE_ENGLISH else MsimeEngine.MODE_CHINESE
-        settings.setBool(SettingsStore.K_ENGLISH_MODE, inputMode == MsimeEngine.MODE_ENGLISH)
+        smartPunctuation.disarm()
         liveEngine.clear()
-        liveEngine.setMode(inputMode)
+        liveEngine.setMode(languages.toggle())
         updateView()
         toast(if (inputMode == MsimeEngine.MODE_CHINESE) "中文输入" else "英文输入")
     }
@@ -841,11 +821,12 @@ class MsimeInputService :
 
     override fun onCandidateSelected(indexInAll: Int) {
         if (!engineReady) return
+        smartPunctuation.disarm()
         val text = liveEngine.select(indexInAll)
         val ic = currentInputConnection
         if (ic != null && text.isNotEmpty()) {
             ic.commitText(text, 1)
-            settings.recordCommittedText(text)
+            recordCommitted(text)
         }
         updateView()
         val expanded = expandedView!!
@@ -1037,7 +1018,7 @@ class MsimeInputService :
     }
 
     private fun recordRecent(kind: String, text: String) {
-        if (text.isEmpty()) return
+        if (text.isEmpty() || privacy.sensitive) return
         val list = getRecent(kind)
         list.remove(text)
         list.add(0, text)
@@ -1111,8 +1092,11 @@ class MsimeInputService :
 
     private fun commitText(text: String?) {
         if (text.isNullOrEmpty()) return
-        currentInputConnection?.commitText(text, 1)
-        settings.recordCommittedText(text)
+        smartPunctuation.disarm()
+        val prefix = composer.drain()
+        currentInputConnection?.commitText(prefix + text, 1)
+        afterDrain(prefix)
+        recordCommitted(text)
     }
 
     private fun updateView() {
@@ -1167,7 +1151,7 @@ class MsimeInputService :
             }
             if (wanted == View.VISIBLE) chip.setText(preedit)
         }
-        keyboardView?.setComposingChinese(composing && inputMode == MsimeEngine.MODE_CHINESE)
+        keyboardView?.setComposing(composing, inputMode == MsimeEngine.MODE_CHINESE)
         val showToolbar = !composing
         toolbar?.visibility = if (showToolbar) View.VISIBLE else View.GONE
         candidates.visibility = if (showToolbar) View.GONE else View.VISIBLE
