@@ -10,6 +10,7 @@ class QuickPhraseLoader(
     val remove: (String) -> Unit
 ) {
     fun load(raw: String?) {
+        for (phrase in current()) remove(phrase.substringAfter('\t'))
         if (raw.isNullOrEmpty()) return
         for (line in raw.split('\n')) {
             if (line.isEmpty()) continue

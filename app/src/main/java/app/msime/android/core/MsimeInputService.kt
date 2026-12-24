@@ -132,7 +132,7 @@ class MsimeInputService :
                 AssetInstaller.userDictFile(this).absolutePath
             )
             target.loadZhuyin(File(dictDir, "zhuyin.dict").absolutePath)
-            quickPhrases.load(settings.getString(SettingsStore.K_QUICK_PHRASES, ""))
+            reloadQuickPhrases()
             engineReady = true
             handler.post {
                 applySettings()
@@ -151,6 +151,10 @@ class MsimeInputService :
             engine = null
         }
         super.onDestroy()
+    }
+
+    private fun reloadQuickPhrases() {
+        quickPhrases.load(settings.getString(SettingsStore.K_QUICK_PHRASES, ""))
     }
 
     private fun refreshClipboardPanel() {
@@ -256,7 +260,10 @@ class MsimeInputService :
         inputViewShownAt = System.currentTimeMillis()
         InputFeedbacks.syncSystemPrefs(this)
         makeWindowTransparent()
-        if (engineReady) applySettings()
+        if (engineReady) {
+            applySettings()
+            reloadQuickPhrases()
+        }
         engine?.clear()
         hidePanel()
         closeExpanded()
