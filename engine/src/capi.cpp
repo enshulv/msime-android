@@ -350,8 +350,7 @@ int msime_user_word_weight(MsimeSession *session, int index) {
 
 int msime_user_add_word(MsimeSession *session, const char *key, const char *text) {
     if (!session || !text) return 0;
-    session->session.add_user_word(key ? key : "", text);
-    return 1;
+    return session->session.add_user_word(key ? key : "", text) ? 1 : 0;
 }
 
 int msime_user_remove_word(MsimeSession *session, const char *text) {

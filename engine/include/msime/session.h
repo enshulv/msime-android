@@ -71,7 +71,7 @@ class Session {
     void save_user_dictionary();
     bool remove_user_word(const std::string &text);
     bool pin_candidate(const std::string &text);
-    void add_user_word(const std::string &key, const std::string &text);
+    bool add_user_word(const std::string &key, const std::string &text);
 
     std::vector<LocalCandidate> query_emoji(const std::string &keyword, size_t limit = 16) const;
     std::vector<LocalCandidate> query_kaomoji(const std::string &keyword, size_t limit = 16) const;

@@ -27,11 +27,11 @@ class UserDictionary {
 
     // Learn a committed word. `key` may be empty (unknown reading -> stored
     // under a literal key so it can still be surfaced by the exact input).
-    void add(const std::string &key, const std::string &value, int32_t increment = 1);
+    bool add(const std::string &key, const std::string &value, int32_t increment = 1);
     void remove(const std::string &key, const std::string &value);
     bool remove_by_value(const std::string &value);
     // Pins a word to the top of its reading's candidate list (large weight).
-    void pin(const std::string &key, const std::string &value);
+    bool pin(const std::string &key, const std::string &value);
     // Weight at or above this value is treated as pinned by the UI.
     static constexpr int32_t kPinnedWeight = 10000000;
     void clear();

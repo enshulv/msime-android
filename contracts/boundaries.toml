@@ -51,7 +51,7 @@ e2e = []
 [[limit]]
 name = "Session"
 paths = ["engine/src/session.cpp", "engine/src/session"]
-max_lines = 369
+max_lines = 368
 
 [[limit]]
 name = "MsimeInputService"

@@ -169,8 +169,7 @@ class DictionaryActivity : AppCompatActivity() {
             if (line.isEmpty()) continue
             val parts = line.split('\t').dropLastWhile { it.isEmpty() }
             if (parts.size >= 2) {
-                liveEngine.addUserWord(parts[0], parts[1])
-                imported++
+                if (liveEngine.addUserWord(parts[0], parts[1])) imported++
             }
         }
         liveEngine.saveUserDictionary()

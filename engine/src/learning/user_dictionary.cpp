@@ -114,13 +114,13 @@ void UserDictionary::rebuild_index() {
     for (auto &entry : by_jp_) std::sort(entry.second.begin(), entry.second.end(), by_weight);
 }
 
-void UserDictionary::add(const std::string &key, const std::string &value, int32_t increment) {
-    if (value.empty()) return;
+bool UserDictionary::add(const std::string &key, const std::string &value, int32_t increment) {
+    if (value.empty() || !is_plain_text(key) || !is_plain_text(value)) return false;
     for (auto &word : words_) {
         if (word.key == key && word.value == value) {
             word.weight += increment;
             rebuild_index();
-            return;
+            return true;
         }
     }
     UserWord word;
@@ -133,6 +133,7 @@ void UserDictionary::add(const std::string &key, const std::string &value, int32
     }
     words_.push_back(std::move(word));
     rebuild_index();
+    return true;
 }
 
 void UserDictionary::remove(const std::string &key, const std::string &value) {
@@ -151,13 +152,13 @@ bool UserDictionary::remove_by_value(const std::string &value) {
     return true;
 }
 
-void UserDictionary::pin(const std::string &key, const std::string &value) {
-    if (value.empty()) return;
+bool UserDictionary::pin(const std::string &key, const std::string &value) {
+    if (value.empty() || !is_plain_text(key) || !is_plain_text(value)) return false;
     for (auto &word : words_) {
         if (word.key == key && word.value == value) {
             word.weight = kPinnedWeight;
             rebuild_index();
-            return;
+            return true;
         }
     }
     UserWord word;
@@ -170,6 +171,7 @@ void UserDictionary::pin(const std::string &key, const std::string &value) {
     }
     words_.push_back(std::move(word));
     rebuild_index();
+    return true;
 }
 
 void UserDictionary::clear() {

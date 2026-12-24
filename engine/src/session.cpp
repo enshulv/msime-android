@@ -292,7 +292,7 @@ std::string Session::space() {
 }
 
 bool Session::delete_candidate(const std::string &text) {
-    if (!remove_user_word(text)) return false;
+    if (!learning::may_delete(impl_->shown, text) || !remove_user_word(text)) return false;
     refresh();
     return true;
 }
@@ -349,9 +349,8 @@ bool Session::pin_candidate(const std::string &text) {
     return true;
 }
 
-void Session::add_user_word(const std::string &key, const std::string &text) {
-    if (!impl_->resources.user || text.empty()) return;
-    learning::add_word(*impl_->resources.user, key, text);
+bool Session::add_user_word(const std::string &key, const std::string &text) {
+    return impl_->resources.user && learning::add_word(*impl_->resources.user, key, text);
 }
 
 std::vector<LocalCandidate> Session::query_emoji(const std::string &keyword, size_t limit) const {

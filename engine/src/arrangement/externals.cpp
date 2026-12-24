@@ -1,6 +1,7 @@
 #include "arrangement/externals.h"
 
 #include "learning/selection.h"
+#include "msime/utf8.h"
 
 #include <algorithm>
 
@@ -9,6 +10,8 @@ namespace arrangement {
 
 bool ExternalList::submit(uint64_t version, const External &incoming) {
     if (incoming.text.empty() || incoming.source.empty() || learning::is_builtin_source(incoming.source)) return false;
+    if (!is_plain_text(incoming.source) || !is_plain_text(incoming.text) || !is_plain_text(incoming.annotation))
+        return false;
     if (version_ != version) {
         items_.clear();
         version_ = version;
