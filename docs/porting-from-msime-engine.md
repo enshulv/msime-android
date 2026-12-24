@@ -18,6 +18,7 @@
 `msime/crates/engine/src/nine_key.rs` 约 10k 行，加上 `src/nine_key/*` 6 个模块
 （`grid_direct`、`grid_exact`、`grid_helpcode`、`lenient_reading`、`precise`、`typo_prefix`）
 和音节频度表，才构成完整九宫格拼音算法。
+其中 `grid_direct` 不移植，原因见[九宫格规格](features/nine-key.md)的〈范围〉。
 
 ## 2. 九宫格拼音模块对照
 
@@ -40,7 +41,7 @@
 | 精确拼写模式 | `nine_key/precise.rs`、`precise_nine_key` | 无 | 中 |
 | 网格精确字母手势 | `nine_key/grid_exact.rs` | 无 | 中 |
 | 网格辅助码 | `nine_key/grid_helpcode.rs` | 无 | 高 |
-| 网格直接辅助码/斜杠 | `nine_key/grid_direct.rs` | 无 | 中 |
+| 网格直接辅助码/斜杠 | `nine_key/grid_direct.rs` | 无 | 不做 |
 | 单字/笔画筛选 | `nine_key_single_character`、`nine_key_strokes` | 无 | 中 |
 | 长度上限先选首选 | `grid_limit_pick_ready` | 无 | 中 |
 | 九键学习/调频/置顶/删除 | `user_dictionary/*` 中九键相关部分 | 简单 TSV | 高 |
@@ -51,7 +52,7 @@
 1. **网格基础与排序**：音节拼写表、频度先验、路径束搜索、种子/缓存、简拼/首字母、
    行交错、候选上限 → 先保证 `64426 → 你好`、长句、前缀等基础回归。
 2. **候选行为**：读音选择/锁定、单字/笔画筛选、英文 T9、混入 emoji/颜文字/符号/日期/短语。
-3. **容错与辅助**：`lenient_reading`、`typo_prefix`、`precise`、`grid_exact`、`grid_helpcode`、`grid_direct`。
+3. **容错与辅助**：`lenient_reading`、`typo_prefix`、`precise`、`grid_exact`、`grid_helpcode`。
 4. **九键学习**：选词学习/调频/置顶/删除持久化、整句学习上限。
 5. **整句/重排**：与全拼/双拼共享的 N-gram、神经重排、个人上下文（只做九键所需的接口）。
 

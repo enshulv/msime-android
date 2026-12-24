@@ -14,7 +14,7 @@
 
 
 - 引擎/核心算法：**C++17**（`engine/`，主机可测）
-- Android 端：**Kotlin**（现有 Java 逐步迁移；新增逻辑用 Kotlin）
+- Android 端：**Kotlin**
 - Windows C++ 源码可移植/改写为 C++17；不得把 Win32 依赖带进来
 
 ## 1. 总体结论
@@ -146,7 +146,7 @@ Android 仓当前已经把**输入法可用闭环**做出来了（全拼/双拼 
 5. **权限**：联网 `INTERNET`；语音 `RECORD_AUDIO` + 录音前台服务（Android 14 需 `foregroundServiceType="microphone"`）；
    文件导入导出用 SAF 不需要存储权限；不要引入悬浮窗权限除非明确要做悬浮工具栏。
 6. **构建与验证**：Android 仓目前**没有 CI、没有 `.github`**。需要先补：
-   - 主机端 C++ 测试（已有 `tests/run_tests.sh`，纯 g++，可直接放 CI）；
+   - 主机端 C++ 测试（已有 `tests/run_tests.sh`，用 CMake 与 CTest，需要 Python 3.11 以上）；
    - APK 构建（`./gradlew assembleDebug`，需 Android SDK/NDK，GitHub Actions 或 devcontainer）；
    - Kotlin Android 插件接入与现有 Java 迁移计划（Android 端统一 Kotlin）；
    - 基础 lint/单元测试。否则外部 agent 改完无法自证，PR 质量难控。
@@ -260,7 +260,7 @@ Android 仓当前已经把**输入法可用闭环**做出来了（全拼/双拼 
 - **Agent 不擅长/需人把关**：Android 真机交互（候选条手势、键盘布局、权限弹窗）、性能与包体积、
   网络服务合规与密钥安全、模型选型、许可证判断。这些 issue 要缩到小步并附真机验收清单，必要时由你最终手测。
 - **200 刀订阅的额度**不是瓶颈；瓶颈是**任务规格、依赖顺序、CI 反馈和 review 吞吐**。
-  建议一次并发 2–4 个互不冲突的引擎 issue，避免多个 PR 改同一批文件（`session.cpp`、`capi.cpp`、`SettingsActivity.java`）
+  建议一次并发 2–4 个互不冲突的引擎 issue，避免多个 PR 改同一批文件（`session.cpp`、`capi.cpp`、`SettingsActivity.kt`）
   产生冲突。可把 `session.cpp`/`capi.h` 的扩展先由 #0-3 约定接口，或按功能拆新文件减少热点冲突。
 - **信息安全**：#4-* 涉网功能让 Agent 只在 mock server 下开发/测试，真实 key 由你本地注入、不进仓库、不进 issue。
 
