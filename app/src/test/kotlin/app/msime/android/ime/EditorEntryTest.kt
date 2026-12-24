@@ -15,6 +15,12 @@ class EditorEntryTest {
     private val entry = EditorEntry(LanguageState(SettingsStore(FakeContext()))) { composition = "" }
 
     @Test
+    fun theUnfinishedCompositionDoesNotFollowIntoTheNextEditor() {
+        entry.enter(InputType.TYPE_CLASS_TEXT, false)
+        assertEquals("", composition)
+    }
+
+    @Test
     fun aPasswordFieldNeverReceivesTheUnfinishedComposition() {
         entry.enter(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD, false)
         assertEquals("", composition)
