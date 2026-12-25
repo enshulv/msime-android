@@ -45,11 +45,18 @@ std::vector<Candidate> find_code_table(const Query &query, const Reading &readin
 
 } // namespace
 
-LocalCandidates find_local(const Query &query, const ModeSet &modes, const Scheme &scheme, Lookup &lookup,
-                           T9Index &t9) {
+LocalCandidates find_local(const Query &query, const ModeSet &modes, const Scheme &scheme, Lookup &lookup, T9Index &t9,
+                           const HelpcodeSplit &previous) {
     LocalCandidates local;
     if (modes.query(query, local.candidates)) {
         local.taken_by_mode = true;
+        local.helpcode = previous;
+        return local;
+    }
+    if (scheme.exclusive(query.options)) {
+        Conversion conversion = lookup.convert(query, scheme.read(query, {}));
+        local.candidates = std::move(conversion.candidates);
+        local.segments = std::move(conversion.segments);
         return local;
     }
 
@@ -76,6 +83,14 @@ LocalCandidates find_local(const Query &query, const ModeSet &modes, const Schem
 #undef MSIME_MIXED
     local.candidates = arrangement::merge(std::move(mixed), std::move(found), query);
     return local;
+}
+
+std::vector<Candidate> present(const LocalCandidates &local, const arrangement::ExternalList &externals,
+                               const Composition &composition, const Scheme &scheme, const SessionOptions &options) {
+    std::vector<Candidate> shown = local.candidates;
+    if (composition.empty() || scheme.exclusive(options)) return shown;
+    externals.insert_into(shown, composition.version(), static_cast<int>(composition.raw().size()));
+    return shown;
 }
 
 CompositionReading read_composition(const LocalCandidates &local, const Scheme &scheme, const SessionOptions &options,

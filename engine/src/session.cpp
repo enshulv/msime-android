@@ -35,23 +35,19 @@ struct Session::Impl {
 
     void forget_candidates() {
         local.candidates.clear();
+        local.segments.clear();
         shown.clear();
     }
 
+    Scheme &scheme() const { return schemes.of(options.scheme); }
     void publish(const arrangement::ExternalList &externals) {
-        shown = local.candidates;
-        if (composition.empty()) return;
-        externals.insert_into(shown, composition.version(), static_cast<int>(composition.raw().size()));
+        shown = pipeline::present(local, externals, composition, scheme(), options);
     }
-
     void find_local() {
-        const Scheme &scheme = schemes.of(options.scheme);
         const Query query{
-            composition.view(), options, scheme.traits(), resources, fixed_time ? *fixed_time : local_now(),
+            composition.view(), options, scheme().traits(), resources, fixed_time ? *fixed_time : local_now(),
             context.text()};
-        pipeline::LocalCandidates found = pipeline::find_local(query, modes, scheme, lookup, t9);
-        if (found.taken_by_mode) found.helpcode = local.helpcode;
-        local = std::move(found);
+        local = pipeline::find_local(query, modes, scheme(), lookup, t9, local.helpcode);
     }
 
     void reset_grid_caches() {
@@ -146,13 +142,13 @@ std::string Session::preedit() const {
     if (impl_->composition.empty()) return {};
     const CompositionView composition = impl_->composition.view();
     if (auto shown = impl_->modes.preedit(impl_->mode_context(), composition)) return *shown;
-    return impl_->schemes.of(impl_->options.scheme).preedit(composition, impl_->local.helpcode);
+    return joined(impl_->local.segments) + impl_->scheme().preedit(composition, impl_->local.helpcode);
 }
 
 CompositionReading Session::reading() const {
     const uint64_t version = impl_->composition.version();
     if (impl_->composition.empty()) return {{}, false, false, version};
-    return pipeline::read_composition(impl_->local, impl_->schemes.of(impl_->options.scheme), impl_->options, version);
+    return pipeline::read_composition(impl_->local, impl_->scheme(), impl_->options, version);
 }
 
 void Session::use_scheme(InputScheme slot, std::unique_ptr<Scheme> scheme) {
@@ -160,13 +156,12 @@ void Session::use_scheme(InputScheme slot, std::unique_ptr<Scheme> scheme) {
 }
 
 KeyResult Session::input_letter(char letter) {
-    const Scheme &scheme = impl_->schemes.of(impl_->options.scheme);
-    return press(letter, scheme.letter(impl_->composition.view(), impl_->options, letter));
+    return press(letter, impl_->scheme().letter(impl_->composition.view(), impl_->options, letter));
 }
 
 KeyResult Session::input_digit(char digit) {
     if (!is_ascii_digit(digit) || impl_->options.mode == InputMode::English) return {};
-    return press(digit, impl_->schemes.of(impl_->options.scheme).digit(impl_->composition.view(), digit));
+    return press(digit, impl_->scheme().digit(impl_->composition.view(), digit));
 }
 
 KeyResult Session::press(char key, KeyAction action) {
@@ -177,8 +172,14 @@ KeyResult Session::press(char key, KeyAction action) {
     state<PunctuationPolicy>().interrupt();
     std::string committed;
     if (arrangement::restarts(action, impl_->shown)) committed = commit_first();
-    impl_->composition.append(key);
+    impl_->scheme().type_into(impl_->composition, impl_->options, impl_->resources, key);
     requery();
+    const std::string head = impl_->scheme().take_overflow(impl_->composition, impl_->local.segments);
+    if (!head.empty()) {
+        committed += head;
+        impl_->context.append(head);
+        requery();
+    }
     if (action == KeyAction::AcceptAndCommit) committed = commit_first();
     if (action == KeyAction::AcceptAndCommitIfSole) {
         const std::string word = arrangement::sole_code_word(impl_->shown, impl_->composition.raw());
@@ -204,7 +205,7 @@ void Session::set_raw(const std::string &raw) {
 bool Session::backspace() {
     state<PunctuationPolicy>().interrupt();
     state<PunctuationPolicy>().forget_pairs();
-    if (!impl_->composition.remove_last()) return false;
+    if (!impl_->scheme().erase_from(impl_->composition, impl_->options)) return false;
     requery();
     return true;
 }
@@ -239,6 +240,12 @@ std::string Session::select(size_t index, std::optional<HanEdge> edge) {
         learning::record_selection(*state.user, candidate, state.composition.raw());
     }
 
+    if (auto span = state.scheme().revision(state.composition.view(), candidate)) {
+        state.composition.fix(std::move(*span));
+        requery();
+        return {};
+    }
+
     const int consumed = state.local.helpcode.active ? length : candidate.consumed_raw;
     if (consumed <= 0 || consumed >= length) {
         state.composition.clear();
@@ -252,7 +259,9 @@ std::string Session::select(size_t index, std::optional<HanEdge> edge) {
 }
 
 std::string Session::commit_raw() {
-    std::string text = state<ShownText>().keyed(impl_->composition.literal(), impl_->options);
+    std::string text = impl_->scheme().exclusive(impl_->options)
+                           ? joined(impl_->local.segments)
+                           : state<ShownText>().keyed(impl_->composition.literal(), impl_->options);
     impl_->composition.clear();
     impl_->forget_candidates();
     return text;
@@ -261,7 +270,7 @@ std::string Session::commit_raw() {
 std::string Session::space() {
     const CompositionView composition = impl_->composition.view();
     auto action = impl_->modes.space(impl_->mode_context(), composition, impl_->shown);
-    if (!action) action = impl_->schemes.of(impl_->options.scheme).space(composition, impl_->shown);
+    if (!action) action = impl_->scheme().space(composition, impl_->shown);
     return finish(*action);
 }
 
@@ -275,10 +284,7 @@ std::string Session::finish(SpaceAction action) {
     case SpaceAction::Idle: return state<ShownText>().keyed(" ", impl_->options);
     case SpaceAction::SelectFirst: return select(0);
     case SpaceAction::CommitRaw: return commit_raw();
-    case SpaceAction::Append:
-        impl_->composition.append(' ');
-        requery();
-        break;
+    case SpaceAction::Append: return press(' ', KeyAction::Accept).committed;
     }
     return {};
 }

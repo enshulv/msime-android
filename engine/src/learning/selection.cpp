@@ -28,7 +28,7 @@ constexpr SourceAbility kSources[] = {
     {source::kRaw, false, false, false},      {source::kSymbol, false, false, false},
     {source::kEmoji, false, false, false},    {source::kKaomoji, false, false, false},
     {source::kDateTime, false, false, false}, {source::kQuickPhrase, false, false, false},
-    {source::kVMode, false, false, false},
+    {source::kVMode, false, false, false},    {source::kConversion, false, false, false},
 };
 
 const SourceAbility *ability_of(const std::string &source) {
@@ -70,7 +70,7 @@ void record_selection(UserDictionary &user, const Candidate &candidate, const st
 bool pin_listed(UserDictionary &user, const std::vector<Candidate> &candidates, const std::string &text,
                 const std::string &raw) {
     for (const auto &candidate : candidates) {
-        if (candidate.text != text) continue;
+        if (candidate.text != text || candidate.source == source::kConversion) continue;
         const SourceAbility *ability = ability_of(candidate.source);
         if (!ability || !ability->pins || !user.pin(key_of(candidate, raw), candidate.text)) return false;
         user.save();
@@ -81,7 +81,7 @@ bool pin_listed(UserDictionary &user, const std::vector<Candidate> &candidates, 
 
 bool may_delete(const std::vector<Candidate> &candidates, const std::string &text) {
     for (const auto &candidate : candidates) {
-        if (candidate.text != text) continue;
+        if (candidate.text != text || candidate.source == source::kConversion) continue;
         const SourceAbility *ability = ability_of(candidate.source);
         return ability && (ability->deletes || candidate.is_user);
     }

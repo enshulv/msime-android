@@ -26,6 +26,7 @@ constexpr const char *kQuickPhrase = "phrase";
 constexpr const char *kVMode = "vmode";
 constexpr const char *kRadical = "radical";
 constexpr const char *kSuperJianpin = "superjianpin";
+constexpr const char *kConversion = "conversion";
 } // namespace source
 
 enum class HanEdge { First, Last };

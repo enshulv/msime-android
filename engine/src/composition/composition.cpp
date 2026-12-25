@@ -2,6 +2,7 @@
 
 #include "msime/utf8.h"
 
+#include <algorithm>
 #include <atomic>
 #include <cctype>
 
@@ -30,7 +31,36 @@ void Composition::assign(const std::string &raw) {
     origin_ = CompositionOrigin::Spelled;
     display_raw_ = raw;
     raw_ = to_lower_ascii(raw);
+    fixed_.clear();
     touch();
+}
+
+void Composition::rewrite(const std::string &keys, size_t units) {
+    raw_ = keys;
+    display_raw_ = keys;
+    fixed_.erase(
+        std::remove_if(fixed_.begin(), fixed_.end(),
+                       [&](const FixedSpan &span) { return static_cast<size_t>(span.start + span.length) > units; }),
+        fixed_.end());
+    touch();
+}
+
+void Composition::fix(FixedSpan span) {
+    fixed_.erase(std::remove_if(fixed_.begin(), fixed_.end(),
+                                [&](const FixedSpan &old) {
+                                    return old.start < span.start + span.length && span.start < old.start + old.length;
+                                }),
+                 fixed_.end());
+    fixed_.push_back(std::move(span));
+    touch();
+}
+
+void Composition::drop_head(size_t raw_length, int units) {
+    consume(raw_length);
+    fixed_.erase(
+        std::remove_if(fixed_.begin(), fixed_.end(), [&](const FixedSpan &span) { return span.start < units; }),
+        fixed_.end());
+    for (auto &span : fixed_) span.start -= units;
 }
 
 bool Composition::remove_last() {
@@ -61,6 +91,7 @@ void Composition::clear() {
     origin_ = CompositionOrigin::Spelled;
     raw_.clear();
     display_raw_.clear();
+    fixed_.clear();
     touch();
 }
 

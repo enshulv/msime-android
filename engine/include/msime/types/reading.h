@@ -1,5 +1,7 @@
 #pragma once
 
+#include "msime/types/segment.h"
+
 #include <string>
 #include <vector>
 
@@ -36,6 +38,7 @@ struct Reading {
     bool with_pinyin = false;
     bool pinyin_first = false;
     ZhuyinParse zhuyin;
+    std::vector<FixedSpan> fixed;
 };
 
 } // namespace msime

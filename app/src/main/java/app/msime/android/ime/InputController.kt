@@ -187,6 +187,7 @@ class InputController(
     fun enter() {
         smartPunctuation.disarm()
         if (engine().composing()) {
+            if (spellingZhuyin()) return commitConversion()
             val inMode = engine().activeMode() != null
             val text = if (inMode) engine().enter() else engine().space()
             commitFromEngine(text)
@@ -194,6 +195,17 @@ class InputController(
             if (inMode) return
         }
         editor.enter()
+    }
+
+    private fun spellingZhuyin() = !languages.direct &&
+        languages.mode == MsimeEngine.MODE_CHINESE &&
+        settings.keyboardType() == SettingsStore.KEYBOARD_26 &&
+        settings.chineseScheme() == SettingsStore.SCHEME_ZHUYIN
+
+    private fun commitConversion() {
+        val text = engine().commitRaw()
+        if (text.isEmpty()) editor.discardComposing() else editor.commit(text)
+        host.refresh()
     }
 
     private fun take(result: MsimeEngine.KeyResult) {
