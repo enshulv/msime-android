@@ -88,6 +88,14 @@ jobs:
       - name: gate script tests
         if: ${{ !cancelled() }}
         run: python3 -B tools/tests/run.py
+      - name: tests of the end-to-end tooling, no device needed
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -d tests/e2e ]; then
+            python3 -B -m unittest discover -s tests/e2e
+          else
+            echo "::notice::本仓还没有端到端测试，跳过"
+          fi
       - name: format
         if: ${{ !cancelled() }}
         run: |
