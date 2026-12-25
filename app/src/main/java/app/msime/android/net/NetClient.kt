@@ -1,5 +1,10 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ */
 package app.msime.android.net
 
+import app.msime.android.credentials.CredentialVault
 import app.msime.android.settings.SettingsStore
 import java.security.KeyStore
 import java.util.concurrent.ConcurrentHashMap
@@ -11,8 +16,9 @@ class NetClient(
     settings: SettingsStore,
     private val gate: NetGate,
     private val deliver: Executor,
-    private val log: NetLog = androidNetLog,
-    userCertificates: () -> KeyStore = ::androidTrustStore
+    private val log: NetLog,
+    userCertificates: () -> KeyStore = ::androidTrustStore,
+    private val credentials: CredentialVault?
 ) {
     private val transport = Transport(settings, userCertificates)
     private val running = ConcurrentHashMap<Cancellation, NetFeature>()
@@ -42,6 +48,37 @@ class NetClient(
         }
     }
 
+    fun open(request: NetRequest, listener: NetSocketListener): NetSocket {
+        val cancellation = Cancellation()
+        running[cancellation] = request.feature
+        val started = System.nanoTime()
+        val socket = LiveSocket(
+            cancellation = cancellation,
+            listener = listener,
+            post = { task -> deliver.execute(task) },
+            refusal = { gate.refusal(request.feature, request.connectionTest) },
+            record = { failure ->
+                val millis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started)
+                log.record(logLine(request, failure?.status, failure?.kind, millis))
+            },
+            finished = { running.remove(cancellation) }
+        )
+        val refusal = gate.refusal(request.feature, request.connectionTest)
+        if (refusal != null) {
+            socket.refuse(refusal)
+            return socket
+        }
+        try {
+            when (val clearance = credentials?.transportSecrets.clear(request)) {
+                is Clearance.Withhold -> socket.fail(clearance.kind)
+                is Clearance.Send -> socket.attach(transport.connect(request, clearance.attachment, socket))
+            }
+        } catch (e: Exception) {
+            socket.fail(FailureKind.UNREACHABLE)
+        }
+        return socket
+    }
+
     fun cancelInput() = cancel { it.followsInput }
 
     fun cancelAll() = cancel { true }
@@ -69,12 +106,21 @@ class NetClient(
             gate.refusal(request.feature, request.connectionTest) != null
 
     private fun perform(request: NetRequest, cancellation: Cancellation): NetResult {
+        val clearance = try {
+            credentials?.transportSecrets.clear(request)
+        } catch (e: Exception) {
+            Clearance.Withhold(FailureKind.UNREACHABLE)
+        }
+        val attachment = when (clearance) {
+            is Clearance.Withhold -> return unsent(request, clearance.kind)
+            is Clearance.Send -> clearance.attachment
+        }
         var retries = 0
         var replacedConnection = false
         while (true) {
             if (cancellation.cancelled) return NetResult.Cancelled
             val started = System.nanoTime()
-            val attempt = transport.attempt(request, cancellation)
+            val attempt = transport.attempt(request, attachment, cancellation)
             if (cancellation.cancelled) return NetResult.Cancelled
             record(request, attempt.result, TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started))
             when {
@@ -88,6 +134,12 @@ class NetClient(
                 else -> return attempt.result
             }
         }
+    }
+
+    private fun unsent(request: NetRequest, kind: FailureKind): NetResult {
+        val result = NetResult.Failure(kind)
+        record(request, result, 0)
+        return result
     }
 
     private fun record(request: NetRequest, result: NetResult, millis: Long) {

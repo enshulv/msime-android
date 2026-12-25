@@ -29,9 +29,10 @@ class CredentialEditorTest {
     fun theEditorSavesShowsAndClearsButCannotBeTurnedIntoAReader() {
         val editor: CredentialEditor = store.editor()
         assertFalse((editor as Any) is CredentialStore)
-        assertTrue(editor.save("a", "sk-123456"))
-        assertEquals(CredentialStatus.Filled("3456"), editor.status("a"))
-        assertEquals("sk-123456", store.read("a"))
+        assertFalse((editor as Any) is TransportSecrets)
+        assertTrue(editor.bind("a", "sk-123456", "https://a.example:443"))
+        assertEquals(CredentialStatus.Filled("3456", "https://a.example:443"), editor.status("a"))
+        assertTrue(store.revealForTransport("a", "https://a.example:443") is Revealed.Value)
         editor.clear("a")
         assertEquals(CredentialStatus.Empty, editor.status("a"))
     }

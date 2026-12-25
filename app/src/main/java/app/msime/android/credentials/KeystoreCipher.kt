@@ -1,3 +1,7 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ */
 package app.msime.android.credentials
 
 import android.security.keystore.KeyGenParameterSpec
@@ -12,8 +16,11 @@ class KeystoreCipher : AesGcmCipher() {
 
     override fun openingKey(): SecretKey = existingKey() ?: throw GeneralSecurityException("no credential key")
 
-    private fun existingKey(): SecretKey? =
-        KeyStore.getInstance(PROVIDER).apply { load(null) }.getKey(ALIAS, null) as SecretKey?
+    override fun discardKey() = keyStore().deleteEntry(ALIAS)
+
+    private fun existingKey(): SecretKey? = keyStore().getKey(ALIAS, null) as SecretKey?
+
+    private fun keyStore(): KeyStore = KeyStore.getInstance(PROVIDER).apply { load(null) }
 
     private fun createKey(): SecretKey {
         val purposes = KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
