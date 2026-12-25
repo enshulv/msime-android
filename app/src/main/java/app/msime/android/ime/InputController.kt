@@ -103,6 +103,22 @@ class InputController(
         record(text)
     }
 
+    fun leaveForLanguageSwitch() {
+        val engine = engine()
+        if (!engine.composing()) return
+        val letterKeys = settings.keyboardType() == SettingsStore.KEYBOARD_26
+        val spelled = when (languages.mode) {
+            MsimeEngine.MODE_ENGLISH -> letterKeys
+
+            MsimeEngine.MODE_CHINESE ->
+                letterKeys && settings.chineseScheme() != SettingsStore.SCHEME_ZHUYIN && !engine.reading().takenByMode
+
+            else -> false
+        }
+        if (spelled) editor.commit(engine.commitRaw())
+        engine.clear()
+    }
+
     fun select(index: Int) {
         smartPunctuation.disarm()
         commitFromEngine(engine().select(index))

@@ -602,7 +602,7 @@ class MsimeInputService :
 
     private fun toggleLanguage() {
         input.disarm()
-        liveEngine.clear()
+        input.leaveForLanguageSwitch()
         liveEngine.setMode(languages.toggle())
         applyKeyboardLayout()
         updateView()
