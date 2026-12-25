@@ -1,6 +1,19 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ */
 package app.msime.android.net
 
-enum class FailureKind { UNREACHABLE, TIMEOUT, REJECTED, TOO_LARGE, NOT_JSON, NO_CONTENT }
+enum class FailureKind {
+    UNREACHABLE,
+    TIMEOUT,
+    REJECTED,
+    TOO_LARGE,
+    NOT_JSON,
+    NO_CONTENT,
+    CREDENTIAL_ORIGIN,
+    CREDENTIAL_MISSING
+}
 
 sealed interface NetResult {
     class Success(val status: Int, val headers: Map<String, String>, val body: ByteArray) : NetResult {
@@ -11,14 +24,8 @@ sealed interface NetResult {
         val kind: FailureKind,
         val status: Int? = null,
         val headers: Map<String, String> = emptyMap(),
-        val errorBody: ByteArray = ByteArray(0)
+        val code: String? = null
     ) : NetResult {
-        fun detail(maxBytes: Int = DETAIL_BYTES): String {
-            var end = minOf(maxBytes, errorBody.size)
-            while (end > 0 && end < errorBody.size && errorBody[end].toInt() and 0xC0 == 0x80) end--
-            return String(errorBody, 0, end, Charsets.UTF_8)
-        }
-
         override fun toString() = "Failure($kind, $status)"
     }
 
@@ -28,10 +35,6 @@ sealed interface NetResult {
 
     object Cancelled : NetResult {
         override fun toString() = "Cancelled"
-    }
-
-    companion object {
-        const val DETAIL_BYTES = 200
     }
 }
 

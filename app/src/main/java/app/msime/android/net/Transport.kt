@@ -1,3 +1,7 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ */
 package app.msime.android.net
 
 import app.msime.android.settings.ProxyAddress
@@ -28,6 +32,8 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.Response
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
 import okio.BufferedSink
 
 internal class Attempt(val result: NetResult, val retryable: Boolean = false, val lostReusedConnection: Boolean = false)
@@ -44,12 +50,12 @@ internal class Transport(private val settings: SettingsStore, private val userCe
             .build()
     }
 
-    fun attempt(request: NetRequest, cancellation: Cancellation): Attempt {
+    fun attempt(request: NetRequest, attachment: Attachment, cancellation: Cancellation): Attempt {
         val connection = ConnectionWatch()
         val started = System.nanoTime()
         return try {
-            val upload = request.body?.let { Upload(it, StallMeter(request.timeouts.stall)) }
-            val call = client(request, connection).newCall(build(request, upload))
+            val upload = (attachment.body ?: request.body)?.let { Upload(it, StallMeter(request.timeouts.stall)) }
+            val call = client(request, connection).newCall(build(request, attachment, upload))
             cancellation.onCancel(call::cancel)
             call.execute().use { read(request, it, upload) }
         } catch (e: IOException) {
@@ -58,6 +64,9 @@ internal class Transport(private val settings: SettingsStore, private val userCe
             Attempt(NetResult.Failure(FailureKind.UNREACHABLE))
         }
     }
+
+    fun connect(request: NetRequest, attachment: Attachment, listener: WebSocketListener): WebSocket =
+        client(request, EventListener.NONE).newWebSocket(build(request, attachment, null), listener)
 
     private fun failed(request: NetRequest, error: IOException, started: Long, reused: Boolean): Attempt {
         val elapsed = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started)
@@ -81,18 +90,19 @@ internal class Transport(private val settings: SettingsStore, private val userCe
             .writeTimeout(timeouts.idleMillis ?: 0, TimeUnit.MILLISECONDS)
             .callTimeout(timeouts.totalMillis ?: 0, TimeUnit.MILLISECONDS)
             .eventListener(watch)
-        route(builder, request.endpoint)
+        route(builder, request.endpoint, request.secrets != null)
         if (request.feature == NetFeature.SYNC && request.endpoint.url.isHttps) trustUserCertificates(builder)
         return builder.build()
     }
 
-    private fun route(builder: OkHttpClient.Builder, endpoint: Endpoint) {
+    private fun route(builder: OkHttpClient.Builder, endpoint: Endpoint, carriesSecrets: Boolean) {
         val mode = settings.proxyMode()
         if (endpoint.isLoopback || mode == "none") {
             builder.proxy(Proxy.NO_PROXY)
             return
         }
-        val custom = if (mode == "custom") ProxyAddress.parse(settings.proxyServer()) else null
+        val readable = carriesSecrets && !endpoint.url.isHttps
+        val custom = if (mode == "custom" && !readable) ProxyAddress.parse(settings.proxyServer()) else null
         if (custom == null) {
             ProxySelector.getDefault()?.let(builder::proxySelector)
         } else {
@@ -109,9 +119,9 @@ internal class Transport(private val settings: SettingsStore, private val userCe
         builder.sslSocketFactory(context.socketFactory, manager)
     }
 
-    private fun build(request: NetRequest, upload: Upload?): Request {
+    private fun build(request: NetRequest, attachment: Attachment, upload: Upload?): Request {
         val builder = Request.Builder().url(request.endpoint.url)
-        for ((name, value) in request.headers) builder.addHeader(name, value)
+        for ((name, value) in request.headers + attachment.headers) builder.addHeader(name, value)
         val body = upload ?: if (request.method in NEEDS_BODY) Upload.empty() else null
         return builder.method(request.method, body).build()
     }
@@ -122,7 +132,8 @@ internal class Transport(private val settings: SettingsStore, private val userCe
             .associate { it.lowercase() to response.headers.values(it).joinToString(", ") }
         val source = requireNotNull(response.body).byteStream()
         if (!response.isSuccessful) {
-            val failure = NetResult.Failure(FailureKind.REJECTED, status, headers, head(source, ERROR_BYTES))
+            val code = knownErrorCode(head(source, ERROR_BYTES))
+            val failure = NetResult.Failure(FailureKind.REJECTED, status, headers, code)
             return Attempt(failure, retryable = status >= 500 || status == 429)
         }
         if (upload != null && !upload.complete) {

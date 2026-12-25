@@ -4,8 +4,10 @@ import android.content.Context
 import android.content.ContextWrapper
 import java.io.File
 import java.security.GeneralSecurityException
+import java.security.InvalidKeyException
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
+import javax.crypto.spec.SecretKeySpec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -14,6 +16,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+
+private const val HOME = "https://api.example.com:443"
+
+private fun CredentialStore.value(id: String): String? = (revealForTransport(id, HOME) as? Revealed.Value)?.value
 
 class CredentialStoreTest {
     @get:Rule
@@ -34,37 +40,59 @@ class CredentialStoreTest {
 
     @Test
     fun onlyCiphertextReachesTheDiskAndEveryWriteUsesAFreshVector() {
-        store.save("a", "PLAINMARK")
+        store.bind("a", "PLAINMARK", HOME)
         val first = files().single().readBytes()
         assertFalse(String(first, Charsets.ISO_8859_1).contains("PLAINMARK"))
-        store.save("a", "PLAINMARK")
+        store.bind("a", "PLAINMARK", HOME)
         assertNotEquals(first.toList(), files().single().readBytes().toList())
     }
 
     @Test
     fun statusShowsAtMostTheLastFourCharacters() {
         assertEquals(CredentialStatus.Empty, store.status("a"))
-        store.save("a", "sk-abcdef")
-        assertEquals(CredentialStatus.Filled("cdef"), store.status("a"))
-        store.save("a", "abcd")
-        assertEquals(CredentialStatus.Filled(""), store.status("a"))
-        assertFalse(CredentialStatus.Filled("cdef").toString().contains("sk-"))
+        store.bind("a", "sk-abcdef", HOME)
+        assertEquals(CredentialStatus.Filled("cdef", HOME), store.status("a"))
+        store.bind("a", "abcd", HOME)
+        assertEquals(CredentialStatus.Filled("", HOME), store.status("a"))
+        assertFalse(CredentialStatus.Filled("cdef", HOME).toString().contains("sk-"))
+    }
+
+    @Test
+    fun aKeyIsRevealedOnlyToTheOriginItWasSavedFor() {
+        store.bind("a", "value-123456", HOME)
+
+        assertTrue(store.revealForTransport("a", "http://api.example.com:443") === Revealed.OtherOrigin)
+        assertTrue(store.revealForTransport("a", "https://api.example.com:8443") === Revealed.OtherOrigin)
+        assertTrue(store.revealForTransport("missing", HOME) === Revealed.Absent)
+        assertEquals("value-123456", store.value("a"))
+    }
+
+    @Test
+    fun aKeyStoredWithoutAnOriginIsRevealedNowhereUntilConfirmed() {
+        directory.mkdirs()
+        File(directory, "a").writeBytes(cipher.seal("value-123456".toByteArray(), "a".toByteArray()))
+
+        assertEquals(CredentialStatus.Filled("3456", null), store.status("a"))
+        assertTrue(store.revealForTransport("a", HOME) === Revealed.OtherOrigin)
+
+        assertTrue(store.rebind("a", HOME))
+        assertEquals("value-123456", store.value("a"))
     }
 
     @Test
     fun aLostKeyMeansNotFilledAndAsksToRefill() {
-        store.save("a", "value-123456")
+        store.bind("a", "value-123456", HOME)
         val moved = CredentialStore(directory, SoftwareCipher())
-        assertNull(moved.read("a"))
+        assertNull(moved.value("a"))
         assertEquals(CredentialStatus.Unreadable, moved.status("a"))
-        assertTrue(moved.save("a", "again-123456"))
-        assertEquals("again-123456", moved.read("a"))
+        assertTrue(moved.bind("a", "again-123456", HOME))
+        assertEquals("again-123456", moved.value("a"))
     }
 
     @Test
     fun damagedOrMisplacedCiphertextIsUnreadable() {
-        store.save("a", "value-123456")
-        store.save("b", "other-123456")
+        store.bind("a", "value-123456", HOME)
+        store.bind("b", "other-123456", HOME)
         val (a, b) = files()
         b.writeBytes(a.readBytes())
         assertEquals(CredentialStatus.Unreadable, store.status("b"))
@@ -83,7 +111,7 @@ class CredentialStoreTest {
                 override fun openingKey(): SecretKey = throw GeneralSecurityException("no keystore")
             }
         )
-        assertFalse(broken.save("a", "value"))
+        assertFalse(broken.bind("a", "value", HOME))
         assertTrue(files().isEmpty())
     }
 
@@ -98,6 +126,83 @@ class CredentialStoreTest {
 
     @Test(expected = IllegalArgumentException::class)
     fun identifiersCannotEscapeTheDirectory() {
-        store.save("../x", "value")
+        store.bind("../x", "value", HOME)
+    }
+
+    private class DamagedKeyCipher : AesGcmCipher() {
+        private var key: SecretKey = SecretKeySpec(ByteArray(5), "AES")
+        var discarded = 0
+
+        override fun sealingKey(): SecretKey = key
+
+        override fun openingKey(): SecretKey = key
+
+        override fun isPermanentlyUnusable(failure: Exception) = true
+
+        override fun discardKey() {
+            discarded++
+            key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+        }
+    }
+
+    private inner class FlakyCipher : AesGcmCipher() {
+        private val key = newKey()
+        var failures = 0
+        var discarded = 0
+
+        override fun sealingKey(): SecretKey {
+            if (failures > 0) {
+                failures--
+                throw InvalidKeyException("keystore busy")
+            }
+            return key
+        }
+
+        override fun openingKey(): SecretKey = key
+
+        override fun discardKey() {
+            discarded++
+        }
+    }
+
+    @Test
+    fun aKeystoreThatFailsOnceSavesOnTheSecondTry() {
+        val flaky = FlakyCipher()
+        val store = CredentialStore(directory, flaky)
+        flaky.failures = 1
+
+        assertTrue(store.bind("a", "PLAINMARK", HOME))
+        assertEquals("PLAINMARK", store.value("a"))
+        assertEquals(0, flaky.discarded)
+    }
+
+    @Test
+    fun aKeystoreThatKeepsFailingWithoutAPermanentCauseKeepsTheKeyAndTheOtherSecrets() {
+        val flaky = FlakyCipher()
+        val store = CredentialStore(directory, flaky)
+        assertTrue(store.bind("b", "OTHERMARK", HOME))
+        flaky.failures = 2
+
+        assertFalse(store.bind("a", "PLAINMARK", HOME))
+        assertEquals(0, flaky.discarded)
+        assertEquals("OTHERMARK", store.value("b"))
+        assertEquals(listOf("b"), files().map { it.name })
+    }
+
+    @Test
+    fun fillingInAgainReplacesAKeyThatCanNoLongerEncrypt() {
+        val damaged = DamagedKeyCipher()
+        val store = CredentialStore(directory, damaged)
+
+        assertTrue(store.bind("a", "PLAINMARK", HOME))
+        assertEquals("PLAINMARK", store.value("a"))
+        assertEquals(1, damaged.discarded)
+    }
+
+    @Test
+    fun theAndroidKeystoreCipherDoesNotFallBackToPlaintextWhereThereIsNoKeystore() {
+        val store = CredentialStore(directory, KeystoreCipher())
+        assertFalse(store.bind("a", "value", HOME))
+        assertTrue(files().isEmpty())
     }
 }

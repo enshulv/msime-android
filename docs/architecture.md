@@ -90,7 +90,7 @@ session
 | `settings` | 设置项的存储值 | 键名和默认值由契约生成；不引用页面，也不碰 `credentials`、`services`、`theme` |
 | `settings.ui` | 设置页的页面构件与表单状态 | 含设置页的 Activity；要读写密钥、发起连接测试时只从这里调 |
 | `data` | 剪贴板历史、统计、文件导入导出、备份 | 每类数据一个仓库类 |
-| `credentials` | 密钥 | Keystore 加密；明文只给 `services`、`net` 读，不引用 `settings`。设置页经 `CredentialEditor` 看状态、保存、删除，读不回明文 |
+| `credentials` | 密钥 | Keystore 加密；明文只经 `TransportSecrets` 交给 `net`，且请求来源与绑定的一致，不引用 `settings`。设置页和 `services` 经 `CredentialEditor` 看状态、保存、删除，读不回明文 |
 | `net` | 代理、超时、重试、日志脱敏 | 唯一发网络请求的地方 |
 | `services/` | 每个外部服务的协议 | 云候选、AI、翻译、语音、同步、更新，各自一个子包，互不引用 |
 | `handwriting` | 笔迹与识别器状态 | 识别器是接口，可以替换 |

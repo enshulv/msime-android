@@ -1,7 +1,11 @@
 package app.msime.android.net
 
+import app.msime.android.credentials.CredentialStore
+import app.msime.android.credentials.CredentialVault
+import app.msime.android.credentials.softwareCipher
 import app.msime.android.settings.SettingsStore
 import app.msime.android.testing.FakeContext
+import java.nio.file.Files
 import java.security.KeyStore
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executor
@@ -9,7 +13,11 @@ import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertTrue
 
-class Harness(userCertificates: () -> KeyStore = { error("unused") }) {
+class Harness(
+    userCertificates: () -> KeyStore = { error("unused") },
+    credentials: CredentialStore =
+        CredentialStore(Files.createTempDirectory("credentials").toFile(), softwareCipher())
+) {
     val settings = SettingsStore(FakeContext())
     val log = CopyOnWriteArrayList<String>()
     var refusal: NetRefusal? = null
@@ -20,7 +28,8 @@ class Harness(userCertificates: () -> KeyStore = { error("unused") }) {
         gate = { _, _ -> refusal },
         deliver = Executor { if (direct) it.run() else pending.add(it) },
         log = { log.add(it) },
-        userCertificates = userCertificates
+        userCertificates = userCertificates,
+        credentials = CredentialVault(credentials)
     )
 
     fun awaitPending(): Runnable = requireNotNull(pending.poll(5, TimeUnit.SECONDS))
@@ -46,7 +55,8 @@ fun request(
     responseLimit: Long = NetRequest.DEFAULT_LIMIT,
     retryDelaysMillis: List<Long> = emptyList(),
     saveTo: java.io.File? = null,
-    connectionTest: Boolean = false
+    connectionTest: Boolean = false,
+    secrets: SecretUse? = null
 ) = NetRequest(
     feature = feature,
     provider = "test",
@@ -58,7 +68,8 @@ fun request(
     responseLimit = responseLimit,
     retryDelaysMillis = retryDelaysMillis,
     saveTo = saveTo,
-    connectionTest = connectionTest
+    connectionTest = connectionTest,
+    secrets = secrets
 )
 
 fun NetResult.success(): NetResult.Success = this as? NetResult.Success ?: error("expected success, got $this")

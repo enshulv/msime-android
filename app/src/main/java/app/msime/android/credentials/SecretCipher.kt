@@ -1,3 +1,7 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ */
 package app.msime.android.credentials
 
 import javax.crypto.Cipher
@@ -15,7 +19,25 @@ abstract class AesGcmCipher : SecretCipher {
 
     abstract fun openingKey(): SecretKey
 
-    override fun seal(plain: ByteArray, context: ByteArray): ByteArray {
+    open fun isPermanentlyUnusable(failure: Exception): Boolean = false
+
+    open fun discardKey() {}
+
+    override fun seal(plain: ByteArray, context: ByteArray): ByteArray = try {
+        sealWithCurrentKey(plain, context)
+    } catch (e: Exception) {
+        sealAgain(plain, context)
+    }
+
+    private fun sealAgain(plain: ByteArray, context: ByteArray): ByteArray = try {
+        sealWithCurrentKey(plain, context)
+    } catch (e: Exception) {
+        if (!isPermanentlyUnusable(e)) throw e
+        discardKey()
+        sealWithCurrentKey(plain, context)
+    }
+
+    private fun sealWithCurrentKey(plain: ByteArray, context: ByteArray): ByteArray {
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, sealingKey())
         cipher.updateAAD(context)

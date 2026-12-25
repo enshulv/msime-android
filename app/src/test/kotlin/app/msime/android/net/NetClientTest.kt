@@ -4,7 +4,6 @@ import java.net.ServerSocket
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
-import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -38,14 +37,13 @@ class NetClientTest {
     }
 
     @Test
-    fun nonSuccessStatusIsRejectedWithABoundedDetail() {
+    fun nonSuccessStatusIsRejectedWithoutKeepingTheBody() {
         FakeServer { it.respond(401, "错".repeat(200), listOf("x-amz-bucket-region: eu")) }.use { server ->
             val failure = harness.sendAndWait(request(server.url)).failure()
             assertEquals(FailureKind.REJECTED, failure.kind)
             assertEquals(401, failure.status)
             assertEquals("eu", failure.headers["x-amz-bucket-region"])
-            assertEquals("错".repeat(66), failure.detail())
-            assertEquals("错".repeat(2), failure.detail(7))
+            assertNull(failure.code)
             assertFalse(failure.toString().contains("错"))
         }
     }
@@ -162,7 +160,9 @@ class NetClientTest {
         assertEquals("https://api.example.com/v1", Endpoint.userSupplied(" api.example.com/v1 ")?.address)
         assertEquals("https://host.example:8443/", Endpoint.userSupplied("host.example:8443")?.address)
         assertNull(Endpoint.userSupplied("ftp://example.com/"))
-        assertNull(Endpoint.userSupplied("ws://example.com/"))
+        assertEquals("http://example.com/", Endpoint.userSupplied("ws://example.com/")?.address)
+        assertEquals("https://example.com/", Endpoint.userSupplied("WSS://example.com/")?.address)
+        assertNull(Endpoint.builtIn("ws://example.com/"))
         assertNull(Endpoint.userSupplied("  "))
         assertNull(Endpoint.userSupplied("http://"))
     }
@@ -174,9 +174,23 @@ class NetClientTest {
                 request(server.url, headers = listOf("x-api-key" to "SECRET\nSECRET密"))
             ).failure()
             assertEquals(FailureKind.UNREACHABLE, failure.kind)
-            assertArrayEquals(ByteArray(0), failure.errorBody)
+            assertNull(failure.code)
             assertEquals(0, server.connections.get())
             assertFalse(harness.log.joinToString().contains("SECRET"))
+        }
+    }
+
+    @Test
+    fun cancelAllEndsEverything() {
+        val dropped = CountDownLatch(2)
+        FakeServer { if (it.clientCloses(4_000)) dropped.countDown() }.use { server ->
+            val results = LinkedBlockingQueue<NetResult>()
+            harness.client.send(request(server.url, feature = NetFeature.SYNC)) { results.add(it) }
+            harness.client.send(request(server.url)) { results.add(it) }
+            assertTrue(server.awaitRequests(2))
+            harness.client.cancelAll()
+            assertTrue(dropped.await(2, TimeUnit.SECONDS))
+            assertNull(results.poll(300, TimeUnit.MILLISECONDS))
         }
     }
 }

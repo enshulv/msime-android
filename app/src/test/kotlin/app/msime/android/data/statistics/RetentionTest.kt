@@ -1,5 +1,6 @@
 package app.msime.android.data.statistics
 
+import app.msime.android.settings.SettingKeys
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -21,5 +22,13 @@ class RetentionTest {
         assertNull(Retention.of("forever").firstKept(today))
         assertNull(Retention.of("7d").firstKept(today))
         assertNull(Retention.of(null).firstKept(today))
+    }
+
+    @Test
+    fun everyPublishedChoiceHasItsOwnPolicy() {
+        assertEquals(
+            SettingKeys.StatisticsRetention.VALUES,
+            Retention.entries.map { it.stored }
+        )
     }
 }

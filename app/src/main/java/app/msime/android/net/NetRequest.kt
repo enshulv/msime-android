@@ -42,7 +42,8 @@ class NetRequest(
     val responseLimit: Long = DEFAULT_LIMIT,
     val retryDelaysMillis: List<Long> = emptyList(),
     val saveTo: File? = null,
-    val connectionTest: Boolean = false
+    val connectionTest: Boolean = false,
+    val secrets: SecretUse? = null
 ) {
     val provider: String = if (PROVIDER.matches(provider)) provider else "other"
 

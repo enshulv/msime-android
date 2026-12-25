@@ -57,4 +57,24 @@ class NetProxyTest {
             }
         }
     }
+
+    @Test
+    fun systemModeFollowsTheSystemSelectorAndNoneIgnoresIt() {
+        FakeServer { it.respond(200, "proxied") }.use { proxy ->
+            systemProxy(proxy.port)
+            assertEquals("proxied", body("http://service.invalid/"))
+            harness.settings.setProxyMode("none")
+            assertEquals(FailureKind.UNREACHABLE, fetch("http://service.invalid/").failure().kind)
+            assertEquals(1, proxy.requests.size)
+        }
+    }
+
+    @Test
+    fun customWithoutAnAddressBehavesAsSystem() {
+        FakeServer { it.respond(200, "proxied") }.use { proxy ->
+            systemProxy(proxy.port)
+            harness.settings.setProxyMode("custom")
+            assertEquals("proxied", body("http://service.invalid/"))
+        }
+    }
 }
