@@ -21,6 +21,7 @@ struct Resources {
     const HelpcodeTable *helpcode = nullptr;
     const UserDictionary *user = nullptr;
     const QuickPhrases *phrases = nullptr;
+    const LunarCalendar *lunar = nullptr;
 };
 
 struct Query {

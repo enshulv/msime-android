@@ -10,15 +10,14 @@ constexpr size_t kEnglishModeLimit = 16;
 
 class EnglishMode : public Mode {
   public:
-    std::optional<std::string> preedit(const SessionOptions &options,
-                                       const CompositionView &composition) const override {
-        if (options.mode != InputMode::English) return std::nullopt;
+    std::optional<std::string> preedit(const ModeContext &context, const CompositionView &composition) const override {
+        if (context.options.mode != InputMode::English) return std::nullopt;
         return composition.literal();
     }
 
-    std::optional<SpaceAction> space(const SessionOptions &options, const CompositionView &composition,
+    std::optional<SpaceAction> space(const ModeContext &context, const CompositionView &composition,
                                      const std::vector<Candidate> &) const override {
-        if (options.mode != InputMode::English) return std::nullopt;
+        if (context.options.mode != InputMode::English) return std::nullopt;
         return composition.keys.empty() ? SpaceAction::Idle : SpaceAction::CommitRaw;
     }
 

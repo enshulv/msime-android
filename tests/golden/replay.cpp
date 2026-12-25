@@ -1,7 +1,7 @@
 #include "msime/capi.h"
 #include "msime/capi/output.h"
 #include "msime/resources/grid.h"
-#include "msime/schemes/shuangpin.h"
+#include "msime/shuangpin/tables.h"
 
 #include <cstdint>
 #include <cstdio>

@@ -45,7 +45,7 @@ std::string first_char(const std::string &text) {
 
 class ZhuyinScheme : public Scheme {
   public:
-    SchemeTraits traits() const override { return {false, false, false, true, true, false, false}; }
+    SchemeTraits traits() const override { return {false, false, false, true, false, false, false, false, false}; }
 
     KeyAction letter(const CompositionView &, const SessionOptions &options, char ch) const override {
         const bool symbol = is_ascii_digit(ch) || std::string(",./;-").find(ch) != std::string::npos;

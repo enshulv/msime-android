@@ -1,0 +1,5 @@
+nativeActiveMode (J)I static=true
+nativeAvailableModes (J)Ljava/lang/String; static=true
+nativeBindLunarCalendar (J)V static=true
+nativeEnter (J)Ljava/lang/String; static=true
+nativeEnterMode (JC)Z static=true

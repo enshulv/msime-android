@@ -638,7 +638,7 @@ class KeyboardView : View {
 
     private fun printsSymbol(action: KeyAction): Boolean =
         action is KeyAction.Letter || action is KeyAction.Digit || action is KeyAction.Punctuation ||
-            action is KeyAction.Zhuyin
+            action is KeyAction.Zhuyin || action is KeyAction.Code
 
     private fun findRect(key: KeyboardLayouts.Key): RectF? {
         for (r in rows.indices) {

@@ -13,6 +13,8 @@
 | `assets/dict/english.dict` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成 | unknown |
 | `assets/dict/kaomoji.tsv` | tools/build_dict.py 的 export_local_tables（从 MSIME-Windows 的 others.db 导出）；仓内没有记录该库的上游与许可 | unknown |
 | `assets/dict/pinyin.dict` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成 | unknown |
+| `assets/dict/radical.tsv` | tools/build_mode_tables.py：kfcd/chaizi 的部件表、mozillazg/pinyin-data 的读音，字频取本仓 pinyin.dict | CC-BY-3.0 AND MIT |
+| `assets/dict/symbol_codes.tsv` | tools/build_mode_tables.py：msime-seed-dicts 的 sources/symbols/（万象符号表、typst/codex 符号名、symbol-names.tsv） | CC-BY-4.0 AND LGPL-3.0-only AND Apache-2.0 AND MPL-2.0 |
 | `assets/dict/symbols.tsv` | tools/build_dict.py 的 export_local_tables（从 MSIME-Windows 的 others.db 导出）；仓内没有记录该库的上游与许可 | unknown |
 | `assets/dict/wubi.dict` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成 | unknown |
 | `assets/dict/wubi98.dict` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成 | unknown |
@@ -56,6 +58,7 @@
 | 资源 | 命令 |
 |---|---|
 | 词库与表情、颜文字、符号表 | `python3 tools/build_dict.py <MSIME-Windows/MetasequoiaImeDict/out> app/src/main/assets/dict`，步骤见根目录 `README.md`〈构建〉 |
+| 拆字表、符号编码表 | `python3 tools/build_mode_tables.py --cache <缓存目录>`，上游按固定提交下载并核对 SHA256 |
 | 字体子集 | `pip install fonttools` 后 `python3 tools/subset_font.py` |
 | `assets/opencc/` 的简繁词表与许可证 | `python3 tools/gen_opencc_tables.py`：按脚本里固定的提交号下载，逐个核对 SHA256 |
 | 辅助码表 | 仓内没有生成脚本 |

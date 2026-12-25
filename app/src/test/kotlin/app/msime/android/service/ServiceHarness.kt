@@ -12,6 +12,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import app.msime.android.core.MsimeEngine
 import app.msime.android.core.MsimeInputService
+import app.msime.android.ime.InputController
 import app.msime.android.ime.KeyboardWindow
 import app.msime.android.ime.LanguageState
 import app.msime.android.ime.ServiceHardwareSurface
@@ -76,6 +77,8 @@ class ServiceHarness(inputType: Int = InputType.TYPE_CLASS_TEXT) {
     }
 
     val engine: MsimeEngine get() = field("engine") as MsimeEngine
+
+    val input: InputController get() = field("input") as InputController
 
     val languageMode: Int get() = (field("languages") as LanguageState).mode
 

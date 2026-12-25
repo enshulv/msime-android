@@ -20,6 +20,7 @@ nativeImportUserDictionary (JLjava/lang/String;)Z static=true
 nativeInit (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z static=true
 nativeInputDigit (JC)Ljava/lang/String; static=true
 nativeInputLetter (JC)Ljava/lang/String; static=true
+nativeInputLetterAsTyped (JC)Ljava/lang/String; static=true
 nativeLoadWubi (JLjava/lang/String;)Z static=true
 nativeLoadZhuyin (JLjava/lang/String;)Z static=true
 nativePinCandidate (JLjava/lang/String;)Z static=true

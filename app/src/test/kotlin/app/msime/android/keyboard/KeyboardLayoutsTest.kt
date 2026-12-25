@@ -21,6 +21,8 @@ class KeyboardLayoutsTest {
         is KeyAction.Punctuation -> "punct:${action.ascii}"
         is KeyAction.Zhuyin -> "zhuyin:${action.code}"
         is KeyAction.Literal -> "raw:${action.text}"
+        is KeyAction.Code -> "code:${action.char}"
+        KeyAction.ModeLetters -> "mode-letters"
         KeyAction.Space -> "space"
         KeyAction.Delete -> "delete"
         KeyAction.Enter -> "enter"

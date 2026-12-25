@@ -5,6 +5,8 @@
 package app.msime.android.ime
 
 import app.msime.android.core.MsimeEngine
+import app.msime.android.engine.activeMode
+import app.msime.android.engine.enter
 
 interface HardwareHost {
     val ready: Boolean
@@ -56,7 +58,7 @@ class EngineHardwareTarget(private val engine: MsimeEngine, private val host: Ha
     }
 
     override fun feed(char: Char): Boolean {
-        val result = engine.inputLetter(char)
+        val result = engine.inputLetterAsTyped(char)
         if (result.accepted && char.isLetter()) host.keyed()
         if (result.accepted) deliver(result.commit)
         return result.accepted
@@ -101,7 +103,7 @@ class EngineHardwareTarget(private val engine: MsimeEngine, private val host: Ha
         deliver(engine.selectHan(index, last))
     }
 
-    override fun commitRaw() = deliver(engine.commitRaw())
+    override fun commitRaw() = deliver(if (engine.activeMode() != null) engine.enter() else engine.commitRaw())
 
     override fun commitQuanpin() {
         val pinyin = engine.reading().syllables.joinToString("") { it.text }

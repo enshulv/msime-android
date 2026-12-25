@@ -72,8 +72,15 @@ struct SessionOptions {
     bool wubi_mixed_pinyin = false;
     WubiZMode wubi_z_mode = static_cast<WubiZMode>(0);
     bool mixed_date_time = true;
+    bool date_time_mode = true;
+    bool emoji_mode = false;
+    bool jianpin_mode = true;
+    bool kaomoji_mode = false;
     bool mixed_quick_phrases = true;
+    bool radical_mode = true;
+    bool symbol_mode = true;
     bool v_mode_enabled = true;
+    bool y_mode = true;
 };
 
 struct OptionSpec {

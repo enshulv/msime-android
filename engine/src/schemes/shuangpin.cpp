@@ -1,4 +1,4 @@
-#include "msime/schemes/shuangpin.h"
+#include "msime/shuangpin/tables.h"
 #include "schemes/scheme.h"
 
 namespace msime {
@@ -9,7 +9,7 @@ constexpr int kKeysPerSyllable = 2;
 
 class ShuangpinSchemeInput : public Scheme {
   public:
-    SchemeTraits traits() const override { return {false, false, false, true, true, true, true}; }
+    SchemeTraits traits() const override { return {false, false, false, true, true, true, false, true, true}; }
 
     KeyAction letter(const CompositionView &, const SessionOptions &, char ch) const override {
         return is_ascii_letter(ch) || ch == ';' ? KeyAction::Accept : KeyAction::Reject;

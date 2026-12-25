@@ -27,6 +27,7 @@ void Composition::append(char ch) {
 
 void Composition::assign(const std::string &raw) {
     segmented_ = false;
+    origin_ = CompositionOrigin::Spelled;
     display_raw_ = raw;
     raw_ = to_lower_ascii(raw);
     touch();
@@ -36,7 +37,10 @@ bool Composition::remove_last() {
     if (raw_.empty()) return false;
     raw_.pop_back();
     if (!display_raw_.empty()) display_raw_.pop_back();
-    if (raw_.empty()) segmented_ = false;
+    if (raw_.empty()) {
+        segmented_ = false;
+        origin_ = CompositionOrigin::Spelled;
+    }
     touch();
     return true;
 }
@@ -54,6 +58,7 @@ void Composition::consume(size_t units) {
 
 void Composition::clear() {
     segmented_ = false;
+    origin_ = CompositionOrigin::Spelled;
     raw_.clear();
     display_raw_.clear();
     touch();

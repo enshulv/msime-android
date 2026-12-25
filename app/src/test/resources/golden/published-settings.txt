@@ -97,6 +97,13 @@ statistics.retention forever forever,30d,90d,180d,365d
 swipe_symbol_direction 1 off,down,up
 theme_auto true
 theme_seed -13735089
+utility.date_time_mode true
+utility.emoji_mode false
+utility.jianpin_mode true
+utility.kaomoji_mode false
+utility.radical_mode true
+utility.symbol_mode true
+utility.y_mode true
 vibrate_amplitude 0
 vibrate_long_ms 0
 vibrate_ms 0

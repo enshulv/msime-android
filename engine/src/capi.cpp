@@ -1,6 +1,7 @@
 #include "msime/capi.h"
 
 #include "capi/handle.h"
+#include "composition/composition.h"
 #include "msime/output.h"
 #include "msime/resources/local_tables.h"
 
@@ -83,7 +84,9 @@ void msime_set_mode(MsimeSession *session, int mode) {
 
 void msime_set_fuzzy(MsimeSession *session, unsigned rules) {
     if (!session) return;
-    session->session.set_fuzzy_rules(rules);
+    SessionOptions options = session->session.options();
+    options.fuzzy_rules = rules;
+    session->session.set_options(options);
 }
 
 void msime_set_fixed_time(MsimeSession *session, int year, int month, int day, int hour, int minute, int second,
@@ -143,6 +146,27 @@ int msime_input_letter(MsimeSession *session, char ch) {
     KeyResult result = session->session.input_letter(ch);
     session->key_commit = std::move(result.committed);
     return result.accepted ? 1 : 0;
+}
+
+int msime_input_letter_as_typed(MsimeSession *session, char ch) {
+    if (!session) return 0;
+    Session &owner = session->session;
+    const bool starts = !owner.composing() && ch >= 'A' && ch <= 'Z' && owner.options().mode == InputMode::Chinese &&
+                        owner.options().uppercase_literal;
+    if (starts) {
+        owner.edit([](Composition &held) {
+            held.open_as_typed();
+            return false;
+        });
+    }
+    const int accepted = msime_input_letter(session, ch);
+    if (starts && !owner.composing()) {
+        owner.edit([](Composition &held) {
+            held.clear();
+            return false;
+        });
+    }
+    return accepted;
 }
 
 int msime_input_digit(MsimeSession *session, char digit) {

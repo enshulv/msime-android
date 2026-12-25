@@ -1,6 +1,7 @@
 #pragma once
 
 #include "msime/types/candidate.h"
+#include "msime/types/key_result.h"
 #include "msime/types/space_action.h"
 #include "query/query.h"
 
@@ -11,40 +12,63 @@
 
 namespace msime {
 
+struct ModeContext {
+    const SessionOptions &options;
+    SchemeTraits traits;
+};
+
 class Mode {
   public:
     virtual ~Mode() = default;
 
-    virtual bool extends(const SessionOptions &, const SchemeTraits &, const CompositionView &, char) const {
-        return false;
-    }
-    virtual bool rejects(const SessionOptions &, char) const { return false; }
-    virtual std::optional<std::string> preedit(const SessionOptions &, const CompositionView &) const {
+    virtual std::optional<KeyAction> key(const ModeContext &, const CompositionView &, char) const {
         return std::nullopt;
     }
-    virtual std::optional<SpaceAction> space(const SessionOptions &, const CompositionView &,
+    virtual std::optional<size_t> pick(const ModeContext &, const CompositionView &, const std::vector<Candidate> &,
+                                       char) const {
+        return std::nullopt;
+    }
+    virtual std::optional<std::string> preedit(const ModeContext &, const CompositionView &) const {
+        return std::nullopt;
+    }
+    virtual std::optional<SpaceAction> space(const ModeContext &, const CompositionView &,
                                              const std::vector<Candidate> &) const {
         return std::nullopt;
     }
+    virtual std::optional<SpaceAction> enter(const ModeContext &, const CompositionView &,
+                                             const std::vector<Candidate> &) const {
+        return std::nullopt;
+    }
+    virtual char guide() const { return '\0'; }
+    virtual bool offered(const ModeContext &) const { return false; }
+    virtual bool engaged(const ModeContext &, const CompositionView &) const { return false; }
     virtual bool query(const Query &query, std::vector<Candidate> &out) const = 0;
 };
-
-std::unique_ptr<Mode> make_japanese_mode();
-std::unique_ptr<Mode> make_english_mode();
-std::unique_ptr<Mode> make_v_mode();
 
 class ModeSet {
   public:
     ModeSet();
-    bool extends(const SessionOptions &options, const SchemeTraits &traits, const CompositionView &composition,
-                 char ch) const;
-    bool rejects(const SessionOptions &options, char ch) const;
-    std::optional<std::string> preedit(const SessionOptions &options, const CompositionView &composition) const;
-    std::optional<SpaceAction> space(const SessionOptions &options, const CompositionView &composition,
+    std::optional<KeyAction> key(const ModeContext &context, const CompositionView &composition, char ch) const;
+    std::optional<size_t> pick(const ModeContext &context, const CompositionView &composition,
+                               const std::vector<Candidate> &candidates, char ch) const;
+    std::optional<std::string> preedit(const ModeContext &context, const CompositionView &composition) const;
+    std::optional<SpaceAction> space(const ModeContext &context, const CompositionView &composition,
                                      const std::vector<Candidate> &candidates) const;
+    std::optional<SpaceAction> enter(const ModeContext &context, const CompositionView &composition,
+                                     const std::vector<Candidate> &candidates) const;
+    std::string offered(const ModeContext &context) const;
+    char active(const ModeContext &context, const CompositionView &composition) const;
+    bool drops(const ModeContext &before, const ModeContext &after, const CompositionView &composition) const;
     bool query(const Query &query, std::vector<Candidate> &out) const;
 
   private:
+    template <typename Ask> auto first(Ask ask) const -> decltype(ask(std::declval<const Mode &>())) {
+        for (const auto &mode : modes_) {
+            if (auto answer = ask(*mode)) return answer;
+        }
+        return std::nullopt;
+    }
+
     std::vector<std::unique_ptr<Mode>> modes_;
 };
 

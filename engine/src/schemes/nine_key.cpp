@@ -10,7 +10,7 @@ class NineKeyScheme : public Scheme {
   public:
     explicit NineKeyScheme(bool takes_digits) : takes_digits_(takes_digits) {}
 
-    SchemeTraits traits() const override { return {false, false, true, false, false, false, false}; }
+    SchemeTraits traits() const override { return {false, false, true, false, true, true, false, false, false}; }
 
     KeyAction digit(const CompositionView &composition, char) const override {
         return takes_digits_ && composition.keys.size() < kMaxNineKeyInput ? KeyAction::Accept : KeyAction::Reject;

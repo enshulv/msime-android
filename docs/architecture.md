@@ -30,7 +30,9 @@
 | `options`（生成） | 引擎选项的当前值 | 按键名设置；数值越界夹到边界，枚举遇到不认识的值回默认值 |
 | `resources` | 已加载的词库、码表、模型 | 不可变快照；换词库是换一份快照 |
 | `schemes/` | 每种方案怎样把按键切成读音、按键怎样处置、自己有哪些能力 | 读音列表、读音快照的音节、预编辑文字、按键动作（接受、拒绝、上屏首选后清空、码表里只有一个词时上屏后清空、上屏首选后以此键开始新组合） |
-| `modes/` | 每个本地快捷模式的引导条件与结果 | 是否接管这次查询，以及候选 |
+| `modes/` | 每个本地快捷模式的引导字母、可用条件、收哪些键与结果；引导与通用按键在 `modes/local_mode` | 这个键收不收、是否接管这次查询、候选、空格与回车怎么处置、当前有哪些模式可进 |
+| `date_formats` | 日期时间关键词、每类写法与顺序、ISO 周 | T 模式与混入候选共用的同一份文字；农历由 Android 侧经查询快照里的回调给 |
+| `shuangpin/` | 各双拼方案的键位表与解码 | 方案切读音与本地模式换算拼音共用 |
 | `lookup/` | 词格、简拼、补全、纠错的打分 | 带来源和分数的候选 |
 | `providers/` | 混入候选的查询条件（英文、字母词、emoji、日期、短语等） | 带来源的候选 |
 | `arrangement` | 候选的先后、去重、首页规则、固定位置的落点 | 最终候选列表 |
@@ -74,8 +76,9 @@ session
   → modes、schemes、lookup、providers、arrangement、output、punctuation、handwriting
     → query
       → composition、options、resources、learning 的只读视图
+        → date_formats、shuangpin
         → types
-          → 基础工具（utf8、syllables）
+          → 基础工具（utf8、syllables、numerals）
 ```
 
 同一层互不引用。写 `learning` 只能由 `session` 发起。

@@ -67,6 +67,50 @@ order = 100
 summary = "rq / sj / xq"
 
 [[setting]]
+key = "utility.date_time_mode"
+storage = "utility.date_time_mode"
+type = "bool"
+default = true
+scope = "engine"
+effect = "none"
+secret = false
+title = "日期时间模式 T"
+member = "date_time_mode"
+
+[[setting]]
+key = "utility.emoji_mode"
+storage = "utility.emoji_mode"
+type = "bool"
+default = false
+scope = "engine"
+effect = "none"
+secret = false
+title = "Emoji 模式 E"
+member = "emoji_mode"
+
+[[setting]]
+key = "utility.jianpin_mode"
+storage = "utility.jianpin_mode"
+type = "bool"
+default = true
+scope = "engine"
+effect = "none"
+secret = false
+title = "超级简拼模式 J"
+member = "jianpin_mode"
+
+[[setting]]
+key = "utility.kaomoji_mode"
+storage = "utility.kaomoji_mode"
+type = "bool"
+default = false
+scope = "engine"
+effect = "none"
+secret = false
+title = "颜文字模式 M"
+member = "kaomoji_mode"
+
+[[setting]]
 key = "utility.quick_phrase_candidates"
 storage = "quick_phrase_enabled"
 type = "bool"
@@ -81,6 +125,28 @@ option_id = 8
 page = "candidates"
 section = "候选混输"
 order = 110
+
+[[setting]]
+key = "utility.radical_mode"
+storage = "utility.radical_mode"
+type = "bool"
+default = true
+scope = "engine"
+effect = "none"
+secret = false
+title = "拆字模式 U"
+member = "radical_mode"
+
+[[setting]]
+key = "utility.symbol_mode"
+storage = "utility.symbol_mode"
+type = "bool"
+default = true
+scope = "engine"
+effect = "none"
+secret = false
+title = "符号模式 S"
+member = "symbol_mode"
 
 [[setting]]
 key = "utility.v_mode"
@@ -99,3 +165,14 @@ section = "快捷模式"
 order = 120
 summary = "例 V123"
 synonyms = ["计算器"]
+
+[[setting]]
+key = "utility.y_mode"
+storage = "utility.y_mode"
+type = "bool"
+default = true
+scope = "engine"
+effect = "none"
+secret = false
+title = "临时英文模式 Y"
+member = "y_mode"

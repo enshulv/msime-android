@@ -1,184 +1,130 @@
 #include "msime/modes/v_mode.h"
 
-#include "modes/mode.h"
+#include "modes/local_mode.h"
 #include "msime/utf8.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <optional>
 
 namespace msime {
 
 namespace {
 
-struct NumberStyle {
-    const char *digits[10];
-    const char *units[4];
-};
-
-constexpr NumberStyle kPlain{{"零", "一", "二", "三", "四", "五", "六", "七", "八", "九"}, {"", "十", "百", "千"}};
-constexpr NumberStyle kFinancial{{"零", "壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖"}, {"", "拾", "佰", "仟"}};
-
-std::string read_section(uint64_t value, const NumberStyle &style) {
-    std::string out;
-    bool need_zero = false;
-    uint64_t scale = 1000;
-    for (int position = 3; position >= 0; --position, scale /= 10) {
-        const uint64_t digit = value / scale % 10;
-        if (digit == 0) {
-            need_zero = !out.empty();
-            continue;
-        }
-        if (need_zero) out += style.digits[0];
-        need_zero = false;
-        out += style.digits[digit];
-        out += style.units[position];
-    }
-    return out;
-}
-
-std::string read_number(uint64_t value, const NumberStyle &style) {
-    if (value < 10000) return read_section(value, style);
-    const uint64_t unit = value >= 100000000 ? 100000000 : 10000;
-    std::string out = read_number(value / unit, style) + (unit == 10000 ? "万" : "亿");
-    const uint64_t rest = value % unit;
-    if (rest == 0) return out;
-    if (rest < unit / 10) out += style.digits[0];
-    return out + read_number(rest, style);
-}
-
-std::string signed_number(int64_t value, const NumberStyle &style) {
-    if (value == 0) return style.digits[0];
-    const uint64_t magnitude = value < 0 ? 0 - static_cast<uint64_t>(value) : static_cast<uint64_t>(value);
-    return (value < 0 ? "负" : "") + read_number(magnitude, style);
-}
-
-} // namespace
-
-std::string chinese_number(int64_t value) {
-    std::string out = signed_number(value, kPlain);
-    const std::string leading = "一十";
-    const size_t start = value < 0 ? std::string("负").size() : 0;
-    if (out.compare(start, leading.size(), leading) == 0) out.erase(start, std::string("一").size());
-    return out;
-}
-
-std::string financial_number(int64_t value) {
-    return signed_number(value, kFinancial);
-}
-
-namespace {
+constexpr size_t kMaxExpression = 256;
+constexpr size_t kMaxIntegerDigits = 15;
+constexpr int kFractionDigits = 12;
+constexpr int kSignificantDigits = 15;
+constexpr int kCentDigits = 2;
+constexpr int kSmallestPlainExponent = -6;
+constexpr int kFirstScientificExponent = 16;
+constexpr const char *kOperators = "+-*/%^().";
+constexpr const char *kAmount = "金额";
 
 class ExprParser {
   public:
     explicit ExprParser(const std::string &text) : text_(text) {}
-    bool parse(double *out) {
-        skip();
-        if (pos_ >= text_.size()) return false;
-        double value = expr();
-        skip();
-        if (pos_ != text_.size() || !ok_) return false;
-        *out = value;
-        return true;
+
+    std::optional<double> parse() {
+        const double value = sum();
+        if (!ok_ || peek() != '\0' || pos_ != text_.size() || !std::isfinite(value)) return std::nullopt;
+        return value;
     }
 
   private:
-    void skip() {
-        while (pos_ < text_.size() && text_[pos_] == ' ') ++pos_;
-    }
     char peek() {
-        skip();
+        while (pos_ < text_.size() && text_[pos_] == ' ') ++pos_;
         return pos_ < text_.size() ? text_[pos_] : '\0';
     }
+
     bool eat(char ch) {
-        if (peek() == ch) {
-            ++pos_;
-            return true;
-        }
-        return false;
+        if (peek() != ch) return false;
+        ++pos_;
+        return true;
     }
-    double expr() {
-        double value = term();
+
+    double fail() {
+        ok_ = false;
+        return 0;
+    }
+
+    double sum() {
+        double value = product();
         while (ok_) {
-            char c = peek();
-            if (c == '+') {
-                ++pos_;
-                value += term();
-            } else if (c == '-') {
-                ++pos_;
-                value -= term();
+            if (eat('+')) {
+                value = added(value, product());
+            } else if (eat('-')) {
+                value = added(value, -product());
             } else {
                 break;
             }
         }
         return value;
     }
-    double term() {
-        double value = factor();
+
+    static double added(double left, double right) {
+        const double sum = left + right;
+        const double larger = std::max(std::fabs(left), std::fabs(right));
+        if (larger == 0 || !std::isfinite(sum)) return sum;
+        const int decimals = kSignificantDigits - 1 - static_cast<int>(std::floor(std::log10(larger)));
+        if (decimals <= 0) return sum;
+        const double unit = std::pow(10.0, decimals);
+        return std::isfinite(sum * unit) ? std::round(sum * unit) / unit : sum;
+    }
+
+    double product() {
+        double value = power();
         while (ok_) {
-            char c = peek();
-            if (c == '*') {
-                ++pos_;
-                value *= factor();
-            } else if (c == '/') {
-                ++pos_;
-                double rhs = factor();
-                if (rhs == 0) {
-                    ok_ = false;
-                    return 0;
-                }
-                value /= rhs;
-            } else if (c == '%') {
-                ++pos_;
-                double rhs = factor();
-                if (rhs == 0) {
-                    ok_ = false;
-                    return 0;
-                }
-                value = std::fmod(value, rhs);
-            } else {
-                break;
+            if (eat('*')) {
+                value *= power();
+                continue;
             }
+            const bool divide = eat('/');
+            if (!divide && !eat('%')) break;
+            const double right = power();
+            if (right == 0) return fail();
+            value = divide ? value / right : std::fmod(value, right);
         }
         return value;
     }
-    double factor() {
-        double base = unary();
-        if (eat('^')) {
-            double exponent = factor();
-            return std::pow(base, exponent);
-        }
-        return base;
+
+    double power() {
+        const bool is_signed = peek() == '+' || peek() == '-';
+        const double base = unary();
+        if (!eat('^')) return base;
+        if (is_signed) return fail();
+        const double exponent = unary();
+        if (peek() == '^') return fail();
+        return std::pow(base, exponent);
     }
+
     double unary() {
-        char c = peek();
-        if (c == '-') {
-            ++pos_;
-            return -unary();
-        }
-        if (c == '+') {
-            ++pos_;
-            return unary();
-        }
-        return primary();
+        bool negative = false;
+        while (peek() == '+' || peek() == '-') negative ^= text_[pos_++] == '-';
+        const double value = primary();
+        return negative ? -value : value;
     }
+
+    bool digits() {
+        const size_t start = pos_;
+        while (pos_ < text_.size() && is_ascii_digit(text_[pos_])) ++pos_;
+        return pos_ > start;
+    }
+
     double primary() {
         if (eat('(')) {
-            double value = expr();
-            if (!eat(')')) ok_ = false;
-            return value;
+            const double value = sum();
+            return eat(')') ? value : fail();
         }
-        size_t start = pos_;
-        bool has_digit = false;
-        while (pos_ < text_.size() && (std::isdigit(static_cast<unsigned char>(text_[pos_])) || text_[pos_] == '.')) {
-            if (std::isdigit(static_cast<unsigned char>(text_[pos_]))) has_digit = true;
+        const size_t start = pos_;
+        if (!digits()) return fail();
+        if (pos_ < text_.size() && text_[pos_] == '.') {
             ++pos_;
+            if (!digits()) return fail();
         }
-        if (!has_digit) {
-            ok_ = false;
-            return 0;
-        }
-        return std::atof(text_.substr(start, pos_ - start).c_str());
+        return std::strtod(text_.substr(start, pos_ - start).c_str(), nullptr);
     }
 
     const std::string &text_;
@@ -187,129 +133,173 @@ class ExprParser {
 };
 
 std::string format_number(double value) {
-    if (std::isfinite(value) && std::fabs(value - std::round(value)) < 1e-9 && std::fabs(value) < 1e15) {
-        char buf[64];
-        std::snprintf(buf, sizeof(buf), "%lld", static_cast<long long>(std::llround(value)));
-        return buf;
+    if (value == 0) return "0";
+    char buffer[64];
+    const int integer_digits = static_cast<int>(std::floor(std::log10(std::fabs(value)))) + 1;
+    const int significant = std::clamp(integer_digits + kCentDigits, kFractionDigits, kSignificantDigits);
+    std::snprintf(buffer, sizeof(buffer), "%.*e", significant - 1, std::fabs(value));
+    const std::string scientific = buffer;
+    const size_t mark = scientific.find('e');
+    std::string digits = scientific.substr(0, 1) + scientific.substr(2, mark - 2);
+    const int exponent = std::atoi(scientific.c_str() + mark + 1);
+    digits.erase(digits.find_last_not_of('0') + 1);
+
+    const std::string sign = value < 0 ? "-" : "";
+    if (exponent < kSmallestPlainExponent || exponent >= kFirstScientificExponent) {
+        std::string mantissa = digits.substr(0, 1);
+        if (digits.size() > 1) mantissa += "." + digits.substr(1);
+        return sign + mantissa + "e" + std::to_string(exponent);
     }
-    char buf[64];
-    std::snprintf(buf, sizeof(buf), "%.10g", value);
-    return buf;
+    if (exponent < 0) return sign + "0." + std::string(static_cast<size_t>(-exponent - 1), '0') + digits;
+    const size_t integer = static_cast<size_t>(exponent) + 1;
+    if (digits.size() <= integer) return sign + digits + std::string(integer - digits.size(), '0');
+    return sign + digits.substr(0, integer) + "." + digits.substr(integer);
 }
 
-} // namespace
+struct Decimal {
+    bool negative = false;
+    std::string integer;
+    std::string fraction;
+};
 
-bool evaluate_expression(const std::string &expr, double *result, std::string *formatted) {
-    if (expr.empty()) return false;
-    ExprParser parser(expr);
-    double value = 0;
-    if (!parser.parse(&value)) return false;
-    if (result) *result = value;
-    if (formatted) *formatted = format_number(value);
-    return true;
+std::optional<Decimal> parse_decimal(std::string text) {
+    Decimal out;
+    if (!text.empty() && text.front() == '-') {
+        out.negative = true;
+        text.erase(0, 1);
+    }
+    const size_t dot = text.find('.');
+    out.integer = text.substr(0, dot);
+    if (dot != std::string::npos) out.fraction = text.substr(dot + 1);
+    const auto all_digits = [](const std::string &part) {
+        return !part.empty() && part.find_first_not_of("0123456789") == std::string::npos;
+    };
+    if (!all_digits(out.integer) || (dot != std::string::npos && !all_digits(out.fraction))) return std::nullopt;
+    out.integer.erase(0, std::min(out.integer.find_first_not_of('0'), out.integer.size() - 1));
+    return out;
 }
 
-namespace {
-
-bool too_long_to_convert(const std::string &input) {
-    constexpr size_t kMaxIntegerDigits = 15;
-    if (input.find_first_not_of("0123456789") != std::string::npos) return false;
-    const size_t first = input.find_first_not_of('0');
-    return first != std::string::npos && input.size() - first > kMaxIntegerDigits;
+void add(std::vector<LocalCandidate> &out, std::string text, const char *annotation) {
+    if (text.empty()) return;
+    for (const auto &existing : out) {
+        if (existing.text == text) return;
+    }
+    out.push_back({std::move(text), annotation});
 }
 
-} // namespace
+void add_words(std::vector<LocalCandidate> &out, const Decimal &number) {
+    const int64_t integer = std::strtoll(number.integer.c_str(), nullptr, 10);
+    const std::string sign = number.negative ? "负" : "";
+    std::string financial = sign + financial_number(integer);
+    std::string plain = sign + chinese_number(integer);
+    if (!number.fraction.empty()) {
+        financial += "点" + financial_digits(number.fraction);
+        plain += "点" + chinese_digits(number.fraction);
+    }
+    add(out, financial, "大写数字");
+    add(out, plain, "中文数字");
+    if (!number.negative) add(out, chinese_amount(number.integer, number.fraction), kAmount);
+}
 
-std::vector<LocalCandidate> query_v_mode(const std::string &input_after_v) {
-    std::vector<LocalCandidate> out;
-    if (input_after_v.empty() || too_long_to_convert(input_after_v)) return out;
-    std::string expr = input_after_v;
-    // Replace common Chinese/full-width operators.
-    std::string normalized;
-    for (size_t i = 0; i < expr.size();) {
-        size_t pos = i;
-        uint32_t cp = utf8_next(expr, pos);
+void add_number(std::vector<LocalCandidate> &out, const Decimal &number) {
+    if (number.integer.size() > kMaxIntegerDigits) return;
+    add_words(out, number);
+    if (!number.fraction.empty()) return;
+    const long long value = std::strtoll(number.integer.c_str(), nullptr, 10);
+    if (value <= 3999) add(out, roman_number(static_cast<int>(value)), "罗马数字");
+    if (number.integer.size() >= 4) add(out, grouped_digits(number.integer), "千分位");
+}
+
+std::string normalized(const std::string &input) {
+    std::string out;
+    for (size_t i = 0; i < input.size();) {
+        const uint32_t cp = utf8_next(input, i);
         if (cp == 0xFF0B)
-            normalized += '+';
+            out += '+';
         else if (cp == 0xFF0D || cp == 0x2212)
-            normalized += '-';
-        else if (cp == 0xD7 || cp == '*')
-            normalized += '*';
+            out += '-';
+        else if (cp == 0xD7)
+            out += '*';
         else if (cp == 0xF7)
-            normalized += '/';
+            out += '/';
         else if (cp == 0xFF08)
-            normalized += '(';
+            out += '(';
         else if (cp == 0xFF09)
-            normalized += ')';
+            out += ')';
         else if (cp < 0x80)
-            normalized += static_cast<char>(cp);
-        else {
-            normalized.clear();
-            break;
-        }
-        i = pos;
-    }
-    double value = 0;
-    std::string formatted;
-    if (!normalized.empty() && evaluate_expression(normalized, &value, &formatted)) {
-        out.push_back({formatted, "计算"});
-        if (value == std::floor(value) && std::fabs(value) < 1e15) {
-            int64_t iv = static_cast<int64_t>(value);
-            out.push_back({chinese_number(iv), "中文数字"});
-            out.push_back({financial_number(iv), "大写数字"});
-        }
-        return out;
-    }
-    // Pure digits -> number conversions.
-    bool all_digits = true;
-    for (char ch : input_after_v) {
-        if (!std::isdigit(static_cast<unsigned char>(ch)) && ch != '.') all_digits = false;
-    }
-    if (all_digits) {
-        std::string int_part = input_after_v.substr(0, input_after_v.find('.'));
-        if (!int_part.empty() && int_part.size() <= 15) {
-            int64_t iv = std::atoll(int_part.c_str());
-            out.push_back({chinese_number(iv), "中文数字"});
-            out.push_back({financial_number(iv), "大写数字"});
-        }
+            out += static_cast<char>(cp);
+        else
+            return {};
     }
     return out;
 }
 
-namespace {
-
-bool enabled(const SessionOptions &options, const SchemeTraits &traits) {
-    return options.v_mode_enabled && traits.v_mode && options.mode == InputMode::Chinese;
-}
-
-bool led_by_v(const SchemeTraits &traits, const CompositionView &composition) {
-    const std::string &raw = composition.keys;
-    return !raw.empty() && raw[0] == 'v' && (!traits.v_mode_uppercase || composition.literal()[0] == 'V');
-}
-
-class VMode : public Mode {
+class VMode : public LocalMode {
   public:
-    bool extends(const SessionOptions &options, const SchemeTraits &traits, const CompositionView &composition,
-                 char ch) const override {
-        return enabled(options, traits) && traits.v_mode_keys && led_by_v(traits, composition) &&
-               (is_ascii_digit(ch) || std::string("+-*/%^().").find(ch) != std::string::npos);
+    VMode() : LocalMode('V', &SchemeTraits::number_modes, &SessionOptions::v_mode_enabled) {}
+
+  protected:
+    bool lowercase_guide(const ModeContext &context) const override { return context.traits.lowercase_v; }
+
+    bool owns(std::string_view code) const override {
+        return !code.empty() && (is_ascii_digit(code.front()) || code.front() == '(');
     }
 
-    bool query(const Query &query, std::vector<Candidate> &out) const override {
-        const std::string &raw = query.composition.keys;
-        if (!enabled(query.options, query.traits) || raw.size() < 2 || !led_by_v(query.traits, query.composition))
-            return false;
-        int index = 0;
-        for (const auto &item : query_v_mode(raw.substr(1))) {
-            out.push_back(Candidate{item.text, raw, source::kVMode, item.annotation, 100.0 - index * 0.1,
-                                    static_cast<int>(raw.size()), true, 0, false});
-            ++index;
+    bool takes(const ModeContext &, std::string_view code, char ch) const override {
+        if (code.empty()) return is_ascii_digit(ch) || ch == '(';
+        return owns(code) && (is_ascii_digit(ch) || std::string_view(kOperators).find(ch) != std::string_view::npos);
+    }
+
+    std::optional<size_t> choose(std::string_view code, const std::vector<Candidate> &candidates,
+                                 char ch) const override {
+        if (!owns(code)) return std::nullopt;
+        if (is_ascii_letter(ch)) return static_cast<size_t>((ch | 0x20) - 'a');
+        if (ch != '$') return std::nullopt;
+        for (size_t i = 0; i < candidates.size(); ++i) {
+            if (candidates[i].annotation == kAmount) return i;
         }
-        return !out.empty();
+        return candidates.size();
+    }
+
+    SpaceAction confirm(const std::vector<Candidate> &candidates) const override {
+        return candidates.empty() ? SpaceAction::CommitRaw : SpaceAction::SelectFirst;
+    }
+
+    void find(const Query &query, std::string_view code, std::vector<Candidate> &out) const override {
+        for (auto &item : query_v_mode(std::string(code))) {
+            offer(query, out, std::move(item.text), source::kVMode, std::move(item.annotation));
+        }
     }
 };
 
 } // namespace
+
+bool evaluate_expression(const std::string &expr, double *result, std::string *formatted) {
+    if (expr.empty() || expr.size() > kMaxExpression) return false;
+    const std::optional<double> value = ExprParser(expr).parse();
+    if (!value) return false;
+    if (result) *result = *value;
+    if (formatted) *formatted = format_number(*value);
+    return true;
+}
+
+std::vector<LocalCandidate> query_v_mode(const std::string &input_after_v) {
+    std::vector<LocalCandidate> out;
+    if (input_after_v.empty() || input_after_v.size() > kMaxExpression) return out;
+    if (const std::optional<Decimal> number = parse_decimal(input_after_v); number && !number->negative) {
+        add_number(out, *number);
+        return out;
+    }
+    const std::string expression = normalized(input_after_v);
+    std::string result;
+    if (!evaluate_expression(expression, nullptr, &result)) return out;
+    add(out, result, "计算");
+    add(out, expression + "=" + result, "算式");
+    if (result.find('e') != std::string::npos) return out;
+    const std::optional<Decimal> number = parse_decimal(result);
+    if (number && number->integer.size() <= kMaxIntegerDigits) add_words(out, *number);
+    return out;
+}
 
 std::unique_ptr<Mode> make_v_mode() {
     return std::make_unique<VMode>();

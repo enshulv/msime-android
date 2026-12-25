@@ -50,6 +50,10 @@ class KeyboardLayout(
 
         val ZHUYIN = grid(KeyboardLayouts::zhuyin)
 
+        val DATE_TIME = grid(ModeKeyboardRows::dateTime)
+
+        val NUMBERS = grid(ModeKeyboardRows::numbers)
+
         fun grid(rows: () -> List<List<KeyboardLayouts.Key>>) = KeyboardLayout(rows, 6f, 6f, 10f, 0, 0f, 0.95f, false)
     }
 }

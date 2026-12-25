@@ -1,6 +1,6 @@
 #include "support.h"
 
-#include "msime/schemes/shuangpin.h"
+#include "msime/shuangpin/tables.h"
 
 #include <vector>
 

@@ -2306,6 +2306,97 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
+        ),
+        SettingEntry(
+            key = "utility.date_time_mode",
+            storage = "utility.date_time_mode",
+            title = "日期时间模式 T",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "utility.emoji_mode",
+            storage = "utility.emoji_mode",
+            title = "Emoji 模式 E",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "utility.jianpin_mode",
+            storage = "utility.jianpin_mode",
+            title = "超级简拼模式 J",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "utility.kaomoji_mode",
+            storage = "utility.kaomoji_mode",
+            title = "颜文字模式 M",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "utility.radical_mode",
+            storage = "utility.radical_mode",
+            title = "拆字模式 U",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "utility.symbol_mode",
+            storage = "utility.symbol_mode",
+            title = "符号模式 S",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "utility.y_mode",
+            storage = "utility.y_mode",
+            title = "临时英文模式 Y",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
         )
     )
 }

@@ -872,15 +872,57 @@ object SettingKeys {
         const val DEFAULT = true
     }
 
+    object UtilityDateTimeMode {
+        const val KEY = "utility.date_time_mode"
+        const val STORAGE = "utility.date_time_mode"
+        const val DEFAULT = true
+    }
+
+    object UtilityEmojiMode {
+        const val KEY = "utility.emoji_mode"
+        const val STORAGE = "utility.emoji_mode"
+        const val DEFAULT = false
+    }
+
+    object UtilityJianpinMode {
+        const val KEY = "utility.jianpin_mode"
+        const val STORAGE = "utility.jianpin_mode"
+        const val DEFAULT = true
+    }
+
+    object UtilityKaomojiMode {
+        const val KEY = "utility.kaomoji_mode"
+        const val STORAGE = "utility.kaomoji_mode"
+        const val DEFAULT = false
+    }
+
     object UtilityQuickPhraseCandidates {
         const val KEY = "utility.quick_phrase_candidates"
         const val STORAGE = "quick_phrase_enabled"
         const val DEFAULT = true
     }
 
+    object UtilityRadicalMode {
+        const val KEY = "utility.radical_mode"
+        const val STORAGE = "utility.radical_mode"
+        const val DEFAULT = true
+    }
+
+    object UtilitySymbolMode {
+        const val KEY = "utility.symbol_mode"
+        const val STORAGE = "utility.symbol_mode"
+        const val DEFAULT = true
+    }
+
     object UtilityVMode {
         const val KEY = "utility.v_mode"
         const val STORAGE = "opt_v_mode"
+        const val DEFAULT = true
+    }
+
+    object UtilityYMode {
+        const val KEY = "utility.y_mode"
+        const val STORAGE = "utility.y_mode"
         const val DEFAULT = true
     }
 }

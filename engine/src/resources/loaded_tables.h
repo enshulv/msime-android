@@ -25,8 +25,20 @@ struct LocalTables {
     std::vector<std::string> emoji_category_names;
     std::vector<std::vector<std::string>> emoji_category_items;
     std::vector<SymbolGroup> symbol_groups;
+    struct SymbolCode {
+        std::string code;
+        std::string symbol;
+    };
+    struct Radical {
+        std::string code;
+        std::string character;
+        std::string readings;
+    };
+    std::vector<SymbolCode> symbol_codes;
+    std::string directory;
 };
 
 const LocalTables &loaded_tables();
+const std::vector<LocalTables::Radical> &radical_table();
 
 } // namespace msime

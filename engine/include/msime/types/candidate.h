@@ -24,6 +24,8 @@ constexpr const char *kKaomoji = "kaomoji";
 constexpr const char *kDateTime = "datetime";
 constexpr const char *kQuickPhrase = "phrase";
 constexpr const char *kVMode = "vmode";
+constexpr const char *kRadical = "radical";
+constexpr const char *kSuperJianpin = "superjianpin";
 } // namespace source
 
 enum class HanEdge { First, Last };

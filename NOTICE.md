@@ -50,6 +50,16 @@ LGPL-2.1 许可证全文见 `LICENSE-fcitx5-android-LGPL-2.1.txt`（与 `LICENSE
 - 协议：Apache-2.0，全文随包在 `app/src/main/assets/opencc/LICENSE`
 - 使用方式：只带 `data/dictionary/` 的词表，不链接 OpenCC 库；固定的提交号见 `tools/gen_opencc_tables.py`。
 
+### 快捷模式的数据表
+
+由 `tools/build_mode_tables.py` 生成，固定的上游提交见脚本。生成时改过内容（换成拼音编码、合并、过滤、排序）。
+
+- **拆字部件**：[kfcd/chaizi](https://github.com/kfcd/chaizi) 漢語拆字字典，© [開放詞典](http://www.kaifangcidian.com)，[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。
+- **读音**：[mozillazg/pinyin-data](https://github.com/mozillazg/pinyin-data)，MIT，Copyright (c) 2016 mozillazg。
+- **符号编码**：[amzxyz/rime-wanxiang](https://github.com/amzxyz/rime-wanxiang) 的符号表，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，其中源自 [rime/rime-prelude](https://github.com/rime/rime-prelude) 的部分为 LGPL-3.0；符号名来自 [typst/codex](https://github.com/typst/codex)（Apache-2.0）；中文名称表来自 [msime-seed-dicts](https://github.com/metasequoiaime/msime-seed-dicts)（MPL-2.0）。
+
+LGPL-3.0（连同它补充的 GPL-3.0）、MPL-2.0 与 pinyin-data 的 MIT 许可全文在 `licenses/`，随安装包一起分发；Apache-2.0 全文同样在该目录。
+
 ### Zinnia 手写识别
 
 - 项目：https://github.com/taku910/zinnia

@@ -42,6 +42,18 @@ const std::vector<SymbolGroup> &builtin_symbol_groups() {
     return groups;
 }
 
+bool read_rows(const std::string &path, std::vector<std::vector<std::string>> &rows) {
+    std::ifstream in(path);
+    if (!in) return false;
+    std::string line;
+    while (std::getline(in, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.empty()) continue;
+        rows.push_back(split(line, '\t'));
+    }
+    return !rows.empty();
+}
+
 } // namespace
 
 void load_local_tables(const std::string &dir) {
@@ -50,16 +62,9 @@ void load_local_tables(const std::string &dir) {
     std::string base = dir;
     if (!base.empty() && base.back() != '/' && base.back() != '\\') base.push_back('/');
 
+    t.directory = base;
     auto read_tsv = [&](const std::string &name, std::vector<std::vector<std::string>> &rows) {
-        std::ifstream in(base + name);
-        if (!in) return false;
-        std::string line;
-        while (std::getline(in, line)) {
-            if (!line.empty() && line.back() == '\r') line.pop_back();
-            if (line.empty()) continue;
-            rows.push_back(split(line, '\t'));
-        }
-        return !rows.empty();
+        return read_rows(base + name, rows);
     };
 
     std::vector<std::vector<std::string>> rows;
@@ -130,7 +135,31 @@ void load_local_tables(const std::string &dir) {
             t.symbol_groups.push_back(std::move(group));
         }
     }
+    rows.clear();
+    if (read_tsv("symbol_codes.tsv", rows)) {
+        t.symbol_codes.reserve(rows.size());
+        for (auto &parts : rows) {
+            if (parts.size() < 2 || parts[0].empty() || parts[1].empty()) continue;
+            t.symbol_codes.push_back({std::move(parts[0]), std::move(parts[1])});
+        }
+    }
     t.loaded = !t.emoji_keys.empty() || !t.kaomoji_keys.empty() || !t.symbol_groups.empty();
+}
+
+const std::vector<LocalTables::Radical> &radical_table() {
+    static const std::vector<LocalTables::Radical> radicals = [] {
+        std::vector<LocalTables::Radical> out;
+        std::vector<std::vector<std::string>> rows;
+        if (!read_rows(tables().directory + "radical.tsv", rows)) return out;
+        out.reserve(rows.size());
+        for (auto &parts : rows) {
+            if (parts.size() < 3 || parts[0].empty() || parts[1].empty()) continue;
+            std::string readings = parts.size() > 3 ? std::move(parts[3]) : std::string();
+            out.push_back({std::move(parts[0]), std::move(parts[1]), std::move(readings)});
+        }
+        return out;
+    }();
+    return radicals;
 }
 
 bool local_tables_loaded() {

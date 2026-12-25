@@ -28,7 +28,7 @@ int main(int argc, char **argv) {
     CHECK(msime::financial_number(1234567890) == "壹拾贰亿叁仟肆佰伍拾陆万柒仟捌佰玖拾");
     CHECK(msime::query_v_mode("1000000000000000").empty());
     CHECK(msime::query_v_mode("9999999999999999").empty());
-    CHECK(msime::query_v_mode("999999999*9999999").size() == 1);
+    CHECK(msime::query_v_mode("999999999*9999999").size() == 2);
     {
         Fixture fixture(argc, argv, "v_number");
         MsimeSession *s = fixture.s;

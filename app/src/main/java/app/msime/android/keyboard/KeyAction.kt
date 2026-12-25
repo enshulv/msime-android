@@ -15,6 +15,10 @@ sealed interface KeyAction {
 
     data class Literal(val text: String) : KeyAction
 
+    data class Code(val char: Char) : KeyAction
+
+    data object ModeLetters : KeyAction
+
     data object Space : KeyAction
 
     data object Delete : KeyAction

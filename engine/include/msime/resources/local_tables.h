@@ -46,4 +46,17 @@ std::vector<LocalCandidate> query_symbols(const std::string &keyword, size_t lim
 std::vector<LocalCandidate> query_emoji(const std::string &keyword, size_t limit = 16);
 std::vector<LocalCandidate> query_kaomoji(const std::string &keyword, size_t limit = 16);
 
+struct RadicalMatch {
+    std::string character;
+    std::string readings;
+};
+
+std::vector<std::string> symbols_by_code(const std::vector<std::string> &codes, size_t limit);
+std::vector<std::string> emoji_by_code(const std::vector<std::string> &codes, const std::vector<std::string> &exact,
+                                       size_t limit);
+std::vector<std::string> kaomoji_by_code(const std::vector<std::string> &codes, const std::vector<std::string> &exact,
+                                         size_t limit);
+std::vector<RadicalMatch> radicals_by_code(const std::vector<std::string> &codes,
+                                           const std::vector<std::string> &prefixes, size_t limit);
+
 } // namespace msime

@@ -47,6 +47,7 @@ int msime_submit_candidate(MsimeSession *session, unsigned long long version, co
 int msime_withdraw_candidate(MsimeSession *session, unsigned long long version, const char *source);
 
 int msime_input_letter(MsimeSession *session, char ch);
+int msime_input_letter_as_typed(MsimeSession *session, char ch);
 int msime_input_digit(MsimeSession *session, char digit);
 const char *msime_key_commit(MsimeSession *session);
 int msime_reading_count(MsimeSession *session);

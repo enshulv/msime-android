@@ -111,6 +111,7 @@ class EngineConfigurator(
             MsimeEngine.OPT_V_MODE,
             settings.getBool(SettingKeys.UtilityVMode.STORAGE, SettingKeys.UtilityVMode.DEFAULT)
         )
+        applyModeSwitches(engine)
         engine.setOption(
             MsimeEngine.OPT_CHINESE_PUNCTUATION,
             settings.getBool(
@@ -162,6 +163,44 @@ class EngineConfigurator(
             }
             loadedHelpcode = helpcode
         }
+    }
+
+    private fun applyModeSwitches(engine: MsimeEngine) {
+        setFlag(
+            engine,
+            SettingKeys.UtilityDateTimeMode.KEY,
+            settings.getBool(SettingKeys.UtilityDateTimeMode.STORAGE, SettingKeys.UtilityDateTimeMode.DEFAULT)
+        )
+        setFlag(
+            engine,
+            SettingKeys.UtilityEmojiMode.KEY,
+            settings.getBool(SettingKeys.UtilityEmojiMode.STORAGE, SettingKeys.UtilityEmojiMode.DEFAULT)
+        )
+        setFlag(
+            engine,
+            SettingKeys.UtilityJianpinMode.KEY,
+            settings.getBool(SettingKeys.UtilityJianpinMode.STORAGE, SettingKeys.UtilityJianpinMode.DEFAULT)
+        )
+        setFlag(
+            engine,
+            SettingKeys.UtilityKaomojiMode.KEY,
+            settings.getBool(SettingKeys.UtilityKaomojiMode.STORAGE, SettingKeys.UtilityKaomojiMode.DEFAULT)
+        )
+        setFlag(
+            engine,
+            SettingKeys.UtilityRadicalMode.KEY,
+            settings.getBool(SettingKeys.UtilityRadicalMode.STORAGE, SettingKeys.UtilityRadicalMode.DEFAULT)
+        )
+        setFlag(
+            engine,
+            SettingKeys.UtilitySymbolMode.KEY,
+            settings.getBool(SettingKeys.UtilitySymbolMode.STORAGE, SettingKeys.UtilitySymbolMode.DEFAULT)
+        )
+        setFlag(
+            engine,
+            SettingKeys.UtilityYMode.KEY,
+            settings.getBool(SettingKeys.UtilityYMode.STORAGE, SettingKeys.UtilityYMode.DEFAULT)
+        )
     }
 
     private fun applyWubi(engine: MsimeEngine) {

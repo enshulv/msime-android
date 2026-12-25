@@ -156,6 +156,10 @@ androidComponents.onVariants { variant ->
             rootProject.file("NOTICE.md"),
             rootProject.file("licenses/Apache-2.0.txt"),
             rootProject.file("licenses/OFL-1.1.txt"),
+            rootProject.file("licenses/GPL-3.0.txt"),
+            rootProject.file("licenses/LGPL-3.0.txt"),
+            rootProject.file("licenses/MPL-2.0.txt"),
+            rootProject.file("licenses/MIT-pinyin-data.txt"),
             rootProject.file("contracts/assets.toml")
         )
     }
