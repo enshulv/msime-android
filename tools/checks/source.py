@@ -24,6 +24,12 @@ def without_comments(source):
     return _TOKEN.sub(replace, source)
 
 
+def string_literals(source):
+    for match in _TOKEN.finditer(source):
+        if match.lastgroup == "string":
+            yield source.count("\n", 0, match.start()) + 1, match.group()[1:-1]
+
+
 def code_only(source):
     def replace(match):
         if match.lastgroup in ("line", "block"):

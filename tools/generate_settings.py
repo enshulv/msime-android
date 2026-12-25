@@ -124,7 +124,7 @@ def check_collection(setting):
 def check_engine(setting):
     kind = setting["type"]
     check("member" in setting, setting, "engine setting needs a member")
-    check(setting.get("effect", "none") in EFFECTS, setting, "engine setting effect is none, requery or clear")
+    check(setting.get("effect") in EFFECTS, setting, "engine setting needs effect none, requery or clear")
     check(kind in ENGINE_TYPES, setting, "engine settings are bool, int, enum or string")
     if kind == "int":
         check("cpp_type" in setting, setting, "member needs cpp_type")
@@ -247,7 +247,7 @@ def render_effects(settings):
     checks = "".join(
         f"    if (before.{s['member']} != after.{s['member']}) "
         f"effect = std::max(effect, OptionEffect::{s['effect'].capitalize()});\n"
-        for s in settings if s["scope"] == "engine" and s.get("effect", "none") != "none"
+        for s in settings if s["scope"] == "engine" and s["effect"] != "none"
     )
     if not any("effect" in s for s in settings):
         return ""

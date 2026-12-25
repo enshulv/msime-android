@@ -52,12 +52,12 @@ e2e = []
 [[limit]]
 name = "Session"
 paths = ["engine/src/session.cpp", "engine/src/session"]
-max_lines = 368
+max_lines = 303
 
 [[limit]]
 name = "MsimeInputService"
 paths = ["app/src/main/java/app/msime/android/core/MsimeInputService", "app/src/main/java/app/msime/android/ime/MsimeInputService"]
-max_lines = 1151
+max_lines = 963
 
 [legacy]
 java_max = 0
@@ -70,7 +70,7 @@ engine_files = [
 
 android_files_max = 9
 dependency_max = 7
-api_max = 4
+api_max = 3
 
 [[legacy.android_file]]
 file = "core/AssetInstaller"
@@ -135,11 +135,6 @@ uses = "settings"
 [[legacy.dependency]]
 file = "settings/SettingsActivity"
 uses = "home"
-
-[[legacy.api]]
-rule = "input-connection"
-file = "core/MsimeInputService"
-max = 19
 
 [[legacy.api]]
 rule = "shared-preferences"

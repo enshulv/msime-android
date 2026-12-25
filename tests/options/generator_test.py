@@ -215,6 +215,7 @@ class GeneratorTest(unittest.TestCase):
 
     def test_invalid_contracts_are_rejected(self):
         cases = {
+    "engine setting without effect": VALID.replace('effect = "none"\n', ""),
             "default outside range": VALID.replace("default = 3", "default = 6"),
             "wrong default type": VALID.replace("default = 3", "default = true"),
             "missing field": VALID.replace('title = "sample"\n', ""),
