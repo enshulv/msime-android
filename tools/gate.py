@@ -38,7 +38,7 @@ def android_command():
     if not os.environ.get("ANDROID_HOME") and not os.path.exists(os.path.join(ROOT, "local.properties")):
         missing.append("Android SDK 与 NDK（装 Android Studio 或 cmdline-tools，设 ANDROID_HOME 或写 local.properties）")
     if missing:
-        return "缺少 " + "、".join(missing)
+        return "缺少 " + "、".join(missing) + "（三种系统的装法：tools/gate.sh --doctor）"
     wrapper = [os.path.join(ROOT, "gradlew.bat")] if os.name == "nt" else ["bash", "gradlew"]
     return wrapper + ["testDebugUnitTest", "assembleDebug", "lintDebug", "--continue", "--console=plain"]
 
@@ -76,8 +76,11 @@ def run(name, command):
 def main():
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     arguments = sys.argv[1:]
+    if arguments == ["--doctor"]:
+        import doctor
+        return doctor.main()
     if arguments not in ([], ["--quick"]):
-        print("用法：tools/gate.sh [--quick]")
+        print("用法：tools/gate.sh [--quick | --doctor]")
         return 2
     forget_hook_environment()
     failed, skipped = [], []
