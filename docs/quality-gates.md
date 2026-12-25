@@ -22,13 +22,17 @@ CI 只在 `main`、`develop` 的推送和 PR 上触发。PR 上另取基线版�
 
 | PR 里改到的全部路径 | 跳过 |
 |---|---|
-| 只有 `docs/` 下的 `.md`、`README.md`、各级 `AGENTS.md` | `engine`、`sanitize`、`android` |
+| 只有 `docs/` 下的 `.md`、`README.md`、各级 `AGENTS.md` | `engine`、`sanitize`、`android`、`unit` |
 | 另外只有应用代码：`app/src/main/java`、`kotlin`、`res`、`AndroidManifest.xml`、`app/src/debug`、`app/src/test/java`、`kotlin` | `engine`、`sanitize` |
 | 其他任何路径 | 不跳过 |
 
 应用目录里这几处仍然全跑：`res/font`、`res/raw`（随包资源）、`app/src/test/kotlin/app/msime/android/testing`（测试夹具）、`SettingKeys.kt` 与 `SettingCatalog.kt`（引擎测试会读）。`tools/tests/test_ci_scope.py` 扫描 `tests/`（`tests/e2e/` 除外）里提到的 `app/` 路径，认得写全的路径与目录、相对词库目录的 `/../` 写法、Python 的 `"app" / "src"` 写法；其中有会被跳过的就失败。用变量拼出来的路径它认不出，给引擎测试加读文件时要自己核对这张表。
 
-`checks` 任务从不跳过。应用单元测试整套跑，不按改动挑。`gate` 只接受判定为可跳过的任务以 `skipped` 结束；判定任务没成功、该跑的任务被跳过或取消，都算没过。`gate` 用的是基线的任务名单，所以改名或删除 `engine`、`sanitize`、`checks`、`android` 要分两个 PR：先改脚本，再改工作流。
+`checks` 任务从不跳过。应用单元测试整套跑，不按改动挑。`gate` 只接受判定为可跳过的任务以 `skipped` 结束；判定任务没成功、该跑的任务被跳过或取消，都算没过。`gate` 用的是基线的任务名单，所以改名或删除 `engine`、`sanitize`、`checks`、`android`、`unit` 要分两个 PR：先改脚本，再改工作流。
+
+## 单元测试分两个作业
+
+CI 用两个并行的 `unit` 作业跑应用单元测试，各跑约一半测试类、各一个测试进程；`android` 作业只编包和跑 lint。分组在 `tools/test_shard.py`：按类的全名取 CRC32 分组，每个作业排除另一组的类。名单里认不出的类不会被任何作业排除，两个作业都跑它，不会漏。带 `@Test` 的文件里有名单认不出的顶层类时，分组脚本和自测都失败，多半是声明写法认不出：单独写一行，仍不行就补 `tools/test_shard.py` 的 `_DECLARATION`。两个作业都通过，`gate` 才通过。
 
 ## 分支保护
 

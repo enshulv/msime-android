@@ -18,8 +18,10 @@ APP_ONLY = {"engine": "skip", "android": "run"}
 DOCS_ONLY = {"engine": "skip", "android": "skip"}
 
 
-def needs(engine="success", sanitize="success", android="success", checks="success", scope="success", plan=None):
-    results = {"scope": scope, "engine": engine, "sanitize": sanitize, "android": android, "checks": checks}
+def needs(engine="success", sanitize="success", android="success", checks="success", scope="success", plan=None,
+          unit="success"):
+    results = {"scope": scope, "engine": engine, "sanitize": sanitize, "android": android, "checks": checks,
+               "unit": unit}
     found = {name: {"result": result, "outputs": {}} for name, result in results.items()}
     found["scope"]["outputs"] = FULL if plan is None else plan
     return found
@@ -199,10 +201,10 @@ class GateTest(unittest.TestCase):
     def test_skipped_by_rule_is_accepted(self):
         self.assertEqual([], problems(needs(engine="skipped", sanitize="skipped", plan=APP_ONLY), APP_ONLY))
         self.assertEqual([], problems(
-            needs(engine="skipped", sanitize="skipped", android="skipped", plan=DOCS_ONLY), DOCS_ONLY))
+            needs(engine="skipped", sanitize="skipped", android="skipped", unit="skipped", plan=DOCS_ONLY), DOCS_ONLY))
 
     def test_not_run_although_required_is_red(self):
-        for job in ("engine", "sanitize", "android", "checks"):
+        for job in ("engine", "sanitize", "android", "unit", "checks"):
             for result in ("skipped", "cancelled", "failure"):
                 with self.subTest(job=job, result=result):
                     self.assertTrue(problems(needs(**{job: result})))
@@ -215,6 +217,12 @@ class GateTest(unittest.TestCase):
         self.assertTrue(problems(needs(scope="failure", plan={})))
         self.assertTrue(problems(needs(engine="skipped", plan={})))
         self.assertTrue(problems({}))
+
+    def test_a_change_to_application_code_may_not_skip_the_application_jobs(self):
+        for job in ("android", "unit"):
+            with self.subTest(job):
+                found = needs(engine="skipped", sanitize="skipped", plan=APP_ONLY, **{job: "skipped"})
+                self.assertTrue(problems(found, APP_ONLY))
 
     def test_a_job_the_rules_do_not_name_must_succeed(self):
         self.assertEqual([], problems({**needs(), "new": {"result": "success"}}))
