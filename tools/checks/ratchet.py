@@ -24,7 +24,7 @@ def _added(new, old):
 def loosened(before, after):
     old, new = tomllib.loads(before), tomllib.loads(after)
     found = []
-    found += _limits(old, new) + _layers(old, new) + _android(old, new) + _roots(old, new) + _legacy(old, new)
+    found += _limits(old, new) + _layers(old, new) + _android(old, new) + _roots(old, new) + _legacy(old, new) + _external_names(old, new)
     for section, key in (("engine", "source_roots"), ("android", "source_roots"), ("repo", "test_source_roots")):
         found += ["%s.%s 少了 %s，这些位置不再被检查" % (section, key, item)
                   for item in _added(old.get(section, {}).get(key, []), new.get(section, {}).get(key, []))]
@@ -96,6 +96,13 @@ def _legacy(old, new):
         if entry["max"] > allowed.get((entry["rule"], entry["file"]), 0):
             found.append("legacy.api 放宽了 %s %s 到 %d" % (entry["rule"], entry["file"], entry["max"]))
     return found
+
+
+def _external_names(old, new):
+    def pairs(data):
+        return {(e["path"], name) for e in data.get("external_name", []) for name in e["names"]}
+
+    return ["external_name 新增 %s 的 %s" % pair for pair in sorted(pairs(new) - pairs(old))]
 
 
 def _lint_entries(text):

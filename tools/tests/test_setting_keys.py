@@ -1,3 +1,5 @@
+import subprocess
+import sys
 import unittest
 
 from realrepo import RealRepoTest
@@ -29,6 +31,37 @@ class HandwrittenSettingKeyTest(RealRepoTest):
     def test_name_in_a_comment_or_a_longer_string_passes(self):
         self.write(SOURCE, 'package app.msime.android.ime\n\n// "key_radius"\nconst val KEY = "key_radius_hint"\n')
         self.assertClean(base=None)
+
+    def test_a_registered_external_field_name_passes(self):
+        self.write(SOURCE, 'package app.msime.android.ime\n\nconst val KEY = "key_radius"\n')
+        self.append("contracts/boundaries.toml",
+                    '\n[[external_name]]\npath = "%s"\nnames = ["key_radius"]\n' % SOURCE)
+        self.assertClean(base=None)
+
+    def test_registering_an_external_field_name_is_listed_as_loosening(self):
+        self.append("contracts/boundaries.toml",
+                    '\n[[external_name]]\npath = "%s"\nnames = ["key_radius"]\n' % SOURCE)
+        self.assertIn("external_name 新增 %s 的 key_radius" % SOURCE, "\n".join(self.report().notes))
+
+    def test_only_the_listed_names_pass_in_a_registered_file(self):
+        self.write(SOURCE, 'package app.msime.android.ime\n\nconst val A = "key_radius"\nconst val B = "keyboard_theme"\n')
+        self.append("contracts/boundaries.toml",
+                    '\n[[external_name]]\npath = "%s"\nnames = ["key_radius"]\n' % SOURCE)
+        self.assertBlocked("settings", "keyboard_theme")
+        self.assertNotIn("key_radius", "\n".join(str(f) for f in self.report().findings if "[settings]" in str(f)))
+
+    def test_a_handwritten_secret_name_points_at_the_secret_constants(self):
+        self.write("contracts/settings/secret.toml",
+                   '[[setting]]\nkey = "ai_openai.token"\ntype = "string"\ndefault = ""\n'
+                   'title = "Token"\nscope = "app"\nsecret = true\n')
+        self.generate()
+        self.write(SOURCE, 'package app.msime.android.ime\n\nconst val KEY = "ai_openai.token"\n')
+        self.assertBlocked("settings", "SecretKeys")
+
+    def test_an_unterminated_string_with_many_templates_is_read_quickly(self):
+        source = '"' + "${a}" * 60 + "\n"
+        probe = "import sys; sys.path.insert(0, 'tools'); from checks.source import string_literals; list(string_literals(%r))"
+        subprocess.run([sys.executable, "-B", "-c", probe % source], cwd=self.root, check=True, timeout=30)
 
     def test_a_misnamed_table_is_explained(self):
         path = "contracts/settings/theme.toml"
