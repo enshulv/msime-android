@@ -253,10 +253,9 @@ class Examination:
             self.add(name, OK if path else MISSING, used_for, install='sdkmanager "%s"' % package, required=False)
         image = "system-images/android-" + self.wanted["platform"]
         abi = "arm64-v8a" if self.machine.arch in ("arm64", "aarch64") else "x86_64"
-        present = bool(sdk) and any(
-            self.machine.isdir(os.path.join(sdk, *image.split("/"), tag, abi)) for tag in ("google_apis", "default"))
+        present = bool(sdk) and self.machine.isdir(os.path.join(sdk, *image.split("/"), "default", abi))
         self.add("系统镜像", OK if present else MISSING, used_for,
-                 install='sdkmanager "system-images;android-%s;google_apis;%s"' % (self.wanted["platform"], abi),
+                 install='sdkmanager "system-images;android-%s;default;%s"' % (self.wanted["platform"], abi),
                  required=False)
 
 
