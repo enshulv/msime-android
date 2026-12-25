@@ -15,8 +15,10 @@ haptic_mode 0 follow_system,enabled,disabled
 helpcode_scheme 0 off,ziranma,xiaohe,lantian,shouyou2_0,shouyouplus,jiajia
 input.chinese_ascii_spacing false
 input.chinese_ascii_spacing_within_word false
+input.default_ime_mode chinese chinese,english
 input.enumeration_comma_backslash true
 input.enumeration_comma_slash true
+input.ime_mode_scope global app,global
 input.punctuation_lock follow follow,chinese,english
 input.smart_punctuation true
 input.smart_punctuation_direct_digit false
@@ -35,6 +37,7 @@ key_border_stroke false
 key_h_margin 0
 key_radius 6
 key_v_margin 0
+keybindings.language_switch_target follow follow,chinese_japanese
 keyboard_height_percent 0
 keyboard_theme auto auto,material_light,material_dark,pixel_light,pixel_dark,nord_dark,amoled_black,transparent_dark
 keyboard_type 0 full,nine,fourteen,eighteen

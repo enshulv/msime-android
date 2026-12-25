@@ -61,7 +61,8 @@ object SettingCatalog {
         chunk0() +
             chunk1() +
             chunk2() +
-            chunk3()
+            chunk3() +
+            chunk4()
 
     private fun chunk0(): List<SettingEntry> = listOf(
         SettingEntry(
@@ -1346,6 +1347,62 @@ object SettingCatalog {
             notice = ""
         ),
         SettingEntry(
+            key = "input.default_ime_mode",
+            storage = "input.default_ime_mode",
+            title = "默认中英文",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "chinese",
+                    "english"
+                ),
+                values = listOf(
+                    "chinese",
+                    "english"
+                ),
+                labels = listOf(
+                    "中文",
+                    "英文"
+                ),
+                default = "chinese",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.LANGUAGE,
+            section = "输入方案",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "input.ime_mode_scope",
+            storage = "input.ime_mode_scope",
+            title = "中英文状态范围",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "app",
+                    "global"
+                ),
+                values = listOf(
+                    "app",
+                    "global"
+                ),
+                labels = listOf(
+                    "每个应用分别记",
+                    "全局共用"
+                ),
+                default = "global",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.LANGUAGE,
+            section = "输入方案",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
             key = "appearance.candidate_window_preedit_style",
             storage = "appearance.candidate_window_preedit_style",
             title = "候选条预编辑样式",
@@ -1416,7 +1473,10 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk3(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "android.engine_scheme",
             storage = "",
@@ -1466,10 +1526,7 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        )
-    )
-
-    private fun chunk3(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "android.input_mode",
             storage = "",
@@ -1785,6 +1842,37 @@ object SettingCatalog {
             editor = "",
             notice = ""
         ),
+        SettingEntry(
+            key = "keybindings.language_switch_target",
+            storage = "keybindings.language_switch_target",
+            title = "语言切换目标",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "follow",
+                    "chinese_japanese"
+                ),
+                values = listOf(
+                    "follow",
+                    "chinese_japanese"
+                ),
+                labels = listOf(
+                    "follow",
+                    "chinese_japanese"
+                ),
+                default = "follow",
+                prefixes = emptyList()
+            ),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        )
+    )
+
+    private fun chunk4(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "statistics.enabled",
             storage = "statistics.enabled",

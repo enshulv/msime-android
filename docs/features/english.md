@@ -2,6 +2,7 @@
 
 管辖代码：`engine/src/modes/english.cpp`、`engine/src/providers/english.cpp`
 
+<!-- 不在本仓：keybindings.toggle_english_candidates -->
 <!-- 不在本仓：McD input.english_commit_with_space input.enter_learns_english_word utility.mixed_candidates general.cn_en_mixed_input_min_chars general.cn_en_mixed_input_first_page_count general.english_candidate_phonetics -->
 <!-- 不在本仓：general.english_candidate_translations general.english_candidate_translation_single_sense general.english_candidate_translation_show_pos -->
 

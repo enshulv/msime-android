@@ -12,3 +12,33 @@ page = "language"
 section = "输入方案"
 order = 40
 labels = ["中文", "日语"]
+
+[[setting]]
+key = "input.default_ime_mode"
+storage = "input.default_ime_mode"
+type = "enum"
+default = "chinese"
+values = ["chinese", "english"]
+scope = "service"
+secret = false
+title = "默认中英文"
+page = "language"
+section = "输入方案"
+order = 220
+labels = ["中文", "英文"]
+
+[[setting]]
+key = "input.ime_mode_scope"
+storage = "input.ime_mode_scope"
+type = "enum"
+default = "global"
+values = ["app", "global"]
+scope = "service"
+secret = false
+windows_default = "app"
+default_reason = "已发布版本为全局记忆"
+title = "中英文状态范围"
+page = "language"
+section = "输入方案"
+order = 230
+labels = ["每个应用分别记", "全局共用"]

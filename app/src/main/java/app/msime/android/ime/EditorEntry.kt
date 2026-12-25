@@ -5,8 +5,14 @@
 package app.msime.android.ime
 
 class EditorEntry(private val languages: LanguageState, private val clear: () -> Unit) {
-    fun enter(inputType: Int, restarting: Boolean) {
-        languages.enter(EditorTraits.isPassword(inputType), restarting)
-        clear()
+    fun enter(
+        inputType: Int,
+        restarting: Boolean,
+        app: String? = null,
+        sensitive: Boolean = false,
+        keep: Boolean = false
+    ) {
+        languages.enter(EditorTraits.isPassword(inputType), restarting, app, sensitive)
+        if (!keep) clear()
     }
 }

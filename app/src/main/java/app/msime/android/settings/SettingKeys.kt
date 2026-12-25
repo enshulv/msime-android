@@ -459,6 +459,18 @@ object SettingKeys {
         const val DEFAULT = false
     }
 
+    object InputDefaultImeMode {
+        const val KEY = "input.default_ime_mode"
+        const val STORAGE = "input.default_ime_mode"
+        const val DEFAULT = "chinese"
+        val VALUES =
+            listOf(
+                "chinese",
+                "english"
+            )
+        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
+    }
+
     object InputEnumerationCommaBackslash {
         const val KEY = "input.enumeration_comma_backslash"
         const val STORAGE = "input.enumeration_comma_backslash"
@@ -469,6 +481,18 @@ object SettingKeys {
         const val KEY = "input.enumeration_comma_slash"
         const val STORAGE = "input.enumeration_comma_slash"
         const val DEFAULT = true
+    }
+
+    object InputImeModeScope {
+        const val KEY = "input.ime_mode_scope"
+        const val STORAGE = "input.ime_mode_scope"
+        const val DEFAULT = "global"
+        val VALUES =
+            listOf(
+                "app",
+                "global"
+            )
+        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
     }
 
     object InputMode {
@@ -609,6 +633,18 @@ object SettingKeys {
             listOf(
                 "off",
                 "wildcard"
+            )
+        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
+    }
+
+    object KeybindingsLanguageSwitchTarget {
+        const val KEY = "keybindings.language_switch_target"
+        const val STORAGE = "keybindings.language_switch_target"
+        const val DEFAULT = "follow"
+        val VALUES =
+            listOf(
+                "follow",
+                "chinese_japanese"
             )
         fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
     }

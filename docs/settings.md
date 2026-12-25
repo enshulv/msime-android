@@ -59,8 +59,10 @@
 | `input.character_set` | simplified | simplified, traditional | 繁体输出 | [text-output](features/text-output.md) |
 | `input.chinese_ascii_spacing` | 关 |  | 中英文间自动加空格 | [text-output](features/text-output.md) |
 | `input.chinese_ascii_spacing_within_word` | 关 |  | 词条内部也加空格 | [text-output](features/text-output.md) |
+| `input.default_ime_mode` | chinese | chinese, english | 默认中英文 | [android-shell](features/android-shell.md) |
 | `input.enumeration_comma_backslash` | 开 |  | 反斜杠出顿号 | [punctuation](features/punctuation.md) |
 | `input.enumeration_comma_slash` | 开 |  | 斜杠出顿号 | [punctuation](features/punctuation.md) |
+| `input.ime_mode_scope` | global | app, global | 中英文状态范围 | [android-shell](features/android-shell.md) |
 | `input.mode` | chinese | chinese, japanese | 日语罗马音输入 | [android-shell](features/android-shell.md) |
 | `input.paired_punctuation` | 开 |  | 成对标点补全 | [punctuation](features/punctuation.md) |
 | `input.punctuation_lock` | follow | follow, chinese, english | 标点锁定 | [android-shell](features/android-shell.md) |
@@ -77,6 +79,7 @@
 | `input.wubi_mixed_pinyin` | 关 |  | 五笔拼音混输 | [wubi](features/wubi.md) |
 | `input.wubi_schema` | wubi86 | wubi86, wubi98, wubixsj | 五笔版本 | [wubi](features/wubi.md) |
 | `input.wubi_z_mode` | off | off, wildcard | 五笔 z 键 | [wubi](features/wubi.md) |
+| `keybindings.language_switch_target` | follow | follow, chinese_japanese | 语言切换目标 | [android-shell](features/android-shell.md) |
 | `network.proxy_mode` | system | system, none, custom | 代理方式 | [network](features/network.md) |
 | `network.proxy_server` | 空 |  | HTTP 代理地址（主机:端口） | [network](features/network.md) |
 | `statistics.enabled` | 关 |  | 输入统计 | [statistics](features/statistics.md) |

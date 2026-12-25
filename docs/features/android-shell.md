@@ -2,7 +2,8 @@
 
 管辖代码：`app/src/main/java/app/msime/android/ime/`、`app/src/main/java/app/msime/android/core/MsimeInputService.kt`、`app/src/main/java/app/msime/android/settings/`、`app/src/main/java/app/msime/android/home/`
 
-<!-- 不在本仓：skin.toml chinese_japanese input.ime_mode_scope input.vim_mode_apps android.candidate_swipe_paging input.default_ime_mode general.paging_minus_equal -->
+<!-- 不在本仓：keybindings.switch_language_shift keybindings.switch_language_ctrl keybindings.switch_language_ctrl_alt_space keybindings.toggle_english_candidates keybindings.toggle_full_width keybindings.toggle_punctuation keybindings.toggle_character_set_ctrl_shift_f keybindings.toggle_japanese_ctrl_shift_r keybindings.commit_pinyin_shift_enter -->
+<!-- 不在本仓：skin.toml chinese_japanese input.vim_mode_apps android.candidate_swipe_paging general.paging_minus_equal -->
 <!-- 不在本仓：general.paging_comma_period general.paging_brackets general.paging_tab general.paging_page_up_down general.candidate_arrow_navigation input.shuangpin_preedit_mode -->
 <!-- 不在本仓：appearance.font_size appearance.cand_text_color appearance.first_candidate_text_color appearance.first_candidate_background appearance.candidate_window_preedit_shuangpin_quanpin -->
 

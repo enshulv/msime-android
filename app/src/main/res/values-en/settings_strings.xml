@@ -55,6 +55,6 @@
     <string-array name="privacy_topics">
         <item>Principles|Only the actions listed below use the network. Local input keeps working when the network is down.</item>
         <item>Update check|Contacts GitHub only when you tap the button, sending only the app name and version.</item>
-        <item>Data that stays on this device|User dictionary, quick phrases, clipboard history, typing statistics and diagnostic log.</item>
+        <item>Data that stays on this device|User dictionary, quick phrases, clipboard history, typing statistics, diagnostic log and per-app records.</item>
     </string-array>
 </resources>

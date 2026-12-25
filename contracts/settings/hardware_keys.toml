@@ -1,0 +1,9 @@
+[[setting]]
+key = "keybindings.language_switch_target"
+storage = "keybindings.language_switch_target"
+type = "enum"
+default = "follow"
+values = ["follow", "chinese_japanese"]
+scope = "service"
+secret = false
+title = "语言切换目标"

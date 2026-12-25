@@ -9,7 +9,6 @@ package app.msime.android.core
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.content.Intent
 import android.graphics.Region
 import android.inputmethodservice.InputMethodService
 import android.os.Handler
@@ -28,6 +27,7 @@ import android.widget.Toast
 import app.msime.android.R
 import app.msime.android.clipboard.ClipboardHistory
 import app.msime.android.clipboard.ClipboardPanel
+import app.msime.android.data.AppModeRepository
 import app.msime.android.data.ClipboardCapture
 import app.msime.android.data.QuickPhraseLoader
 import app.msime.android.dictionary.DictionaryActivity
@@ -45,6 +45,9 @@ import app.msime.android.ime.PrivacyGate
 import app.msime.android.ime.ServiceRecords
 import app.msime.android.ime.Surface
 import app.msime.android.ime.WindowInsetsRules
+import app.msime.android.ime.languageLabel
+import app.msime.android.ime.modeName
+import app.msime.android.ime.startScreen
 import app.msime.android.input.InputFeedbacks
 import app.msime.android.keyboard.CandidateView
 import app.msime.android.keyboard.ExpandedCandidateView
@@ -117,7 +120,7 @@ class MsimeInputService :
         super.onCreate()
         settings = SettingsStore(this)
         configurator = EngineConfigurator(this, settings) { updateView() }
-        languages = LanguageState(settings)
+        languages = LanguageState(settings, AppModeRepository.of(this)).apply { adoptLegacyChoice() }
         records = ServiceRecords(this, settings, privacy)
         records.started()
         input = InputController({ liveEngine }, editor, languages, settings, records, inputHost())
@@ -295,7 +298,7 @@ class MsimeInputService :
         applyLearning()
         records.inputStarted(settings.chineseScheme())
         input.disarm()
-        editorEntry.enter(inputType, restarting)
+        editorEntry.enter(inputType, restarting, attribute?.packageName, privacy.sensitive)
         applyMode()
         updateView()
     }
@@ -350,7 +353,7 @@ class MsimeInputService :
 
     private fun applyMode() {
         engine?.setMode(languages.refresh())
-        keyboardView?.setLanguageLabel(if (inputMode == MsimeEngine.MODE_CHINESE) "拼音" else "English")
+        keyboardView?.setLanguageLabel(languageLabel(inputMode))
     }
 
     private fun buildToolbar() {
@@ -362,7 +365,7 @@ class MsimeInputService :
         bar.setPadding(padH, 0, padH, 0)
         addToolbarIcon(R.drawable.ic_grid_4, iconColor) { openMenuPanel() }
         addToolbarSpace()
-        addToolbarIcon(R.drawable.ic_settings, iconColor) { openSettings() }
+        addToolbarIcon(R.drawable.ic_settings, iconColor) { startScreen(SettingsActivity::class.java) }
         addToolbarSpace()
         addToolbarIcon(R.drawable.ic_translate, iconColor) { onToolbarAction("trad") }
         addToolbarSpace()
@@ -430,15 +433,9 @@ class MsimeInputService :
         for (panel in panels.available) {
             items.add(MenuPanel.Item(panel.title, panel.description) { openSurface(Surface.Custom(panel)) })
         }
-        items.add(MenuPanel.Item("用户词库与短语", "管理词条与快捷短语", ::openDictionary))
-        items.add(MenuPanel.Item("设置", "布局 · 主题 · 键盘交互 · 模糊音", ::openSettings))
+        items.add(MenuPanel.Item("用户词库与短语", "管理词条与快捷短语", { startScreen(DictionaryActivity::class.java) }))
+        items.add(MenuPanel.Item("设置", "布局 · 主题 · 键盘交互 · 模糊音", { startScreen(SettingsActivity::class.java) }))
         menu.setItems(items)
-    }
-
-    private fun openDictionary() {
-        val intent = Intent(this, DictionaryActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        startActivity(intent)
     }
 
     private fun onToolbarAction(action: String) {
@@ -476,7 +473,7 @@ class MsimeInputService :
                 toast(if (!current) "全角" else "半角")
             }
 
-            "settings" -> openSettings()
+            "settings" -> startScreen(SettingsActivity::class.java)
         }
     }
 
@@ -590,8 +587,8 @@ class MsimeInputService :
         ::openEmojiPanel,
         ::openSymbolPanel,
         { requestHideSelf(0) },
-        ::openSettings,
-        ::openDictionary
+        { startScreen(SettingsActivity::class.java) },
+        { startScreen(DictionaryActivity::class.java) }
     )
 
     private fun toggleLanguage() {
@@ -600,13 +597,7 @@ class MsimeInputService :
         liveEngine.setMode(languages.toggle())
         applyKeyboardLayout()
         updateView()
-        toast(if (inputMode == MsimeEngine.MODE_CHINESE) "中文输入" else "英文输入")
-    }
-
-    private fun openSettings() {
-        val intent = Intent(this, SettingsActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        startActivity(intent)
+        toast(modeName(inputMode))
     }
 
     override fun onCandidateSelected(indexInAll: Int) {
