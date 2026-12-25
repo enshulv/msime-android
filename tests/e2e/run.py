@@ -49,7 +49,7 @@ ACTIONS = {
     "copy_sensitive": lambda s, text: s.copy([text], sensitive=True),
     "clipboard": lambda s, wanted: s.expect_clipboard(**wanted),
     "pref": lambda s, *args: s.expect_pref(*args),
-    "toggle_setting": lambda s, title: s.toggle_setting(title),
+    "toggle_setting": lambda s, *args: s.toggle_setting(*args),
     "add_phrase": lambda s, code, text: s.add_phrase(code, text),
 }
 
