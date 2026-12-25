@@ -26,6 +26,8 @@ class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSe
         val pal = ThemeManager.keyboardPalette(context)
         bgPaint.color = pal.barColor
         textPaint.color = pal.candidateText
+        textPaint.typeface = Fonts.regular(context)
+        requestLayout()
         invalidate()
     }
 

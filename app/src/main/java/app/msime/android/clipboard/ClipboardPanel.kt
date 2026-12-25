@@ -153,6 +153,8 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
         emptyView.setTextColor(colorHint)
         buildActionBar()
         setEntries(entries)
+        titleView.typeface = medium
+        emptyView.typeface = regular
     }
 
     private fun applyPalette(context: Context) {

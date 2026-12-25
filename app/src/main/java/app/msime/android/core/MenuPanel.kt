@@ -88,6 +88,7 @@ class MenuPanel(context: Context) : LinearLayout(context) {
         titleView.setTextColor(colorText)
         closeView.setTextColor(colorAccent)
         divider.setBackgroundColor(colorDivider)
+        titleView.typeface = medium
     }
 
     private fun applyPalette(context: Context) {
