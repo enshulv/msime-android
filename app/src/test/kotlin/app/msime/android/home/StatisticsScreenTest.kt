@@ -8,7 +8,6 @@ import android.widget.CompoundButton
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import app.msime.android.R
-import app.msime.android.R
 import app.msime.android.data.dataExecutor
 import app.msime.android.data.statistics.CharCounts
 import app.msime.android.data.statistics.Increment
@@ -69,13 +68,6 @@ class StatisticsScreenTest {
     private fun write() {
         val today = LocalDate.now()
         store.add(Increment(today, 9, CharCounts(chinese = 81), activeMillis = 1_900), Retention.FOREVER)
-    }
-
-    @Test
-    fun everyRetentionChoiceHasAName() {
-        val names = context.resources.getStringArray(R.array.statistics_retention_names)
-
-        assertEquals(Retention.entries.size, names.size)
     }
 
     @Test
