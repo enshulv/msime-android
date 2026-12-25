@@ -11,5 +11,11 @@ dependencies = [
   'implementation("com.google.android.material:material:1.12.0")',
   'testImplementation("junit:junit:4.13.2")',
   'testImplementation("org.robolectric:robolectric:4.13")',
+  'robolectricSdk34("org.robolectric:android-all-instrumented:14-robolectric-10818077-i6")',
 ]
 distributions = ['distributionUrl=https\://services.gradle.org/distributions/gradle-8.7-bin.zip']
+
+[[test_runtime]]
+coordinate = "org.robolectric:android-all-instrumented:14-robolectric-10818077-i6"
+source = "Maven Central；Robolectric 用 AOSP 的 Android 14 源码编出并插桩的系统包，只在单元测试进程里加载，不进安装包"
+licence = "Apache-2.0"
