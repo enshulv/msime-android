@@ -1,5 +1,15 @@
 # 辅助码
 
+管辖代码：`engine/src/schemes/helpcode*`、`engine/src/resources/helpcode_table.cpp`
+
+<!-- 不在本仓：quanpin_helpcode shuangpin_helpcode aaeK aaEk shuangpin_mid_sentence_helpcode shuangpin_direct_helpcode aK aKA -->
+<!-- 不在本仓：ayiR ayiN ayiEN ayiEK ayimenER ayimenEN nihaoF nihaoRK -->
+<!-- 不在本仓：nhE aaK aaKe aaKE aayiN aayieN aayiNe aayiNE -->
+<!-- 不在本仓：aayieK shuangpin_helpcode_direct niF niFhc direct_helpcode_slash uiaA direct_helpcode_uppercase shuangpin_direct_helpcode_end_trigger -->
+<!-- 不在本仓：quanpin_helpcode_schema show_qp_helpcode_in_candidate_window shuangpin_helpcode_schema show_sp_helpcode_in_candidate_window shuangpin_helpcode_trigger_backtick shuangpin_helpcode_trigger_semicolon shuangpin_helpcode_trigger_uppercase shuangpin_mid_sentence_helpcode_backtick -->
+<!-- 不在本仓：shuangpin_mid_sentence_helpcode_semicolon shuangpin_mid_sentence_helpcode_uppercase shuangpin_direct_helpcode_slash shuangpin_direct_helpcode_uppercase paging_helpcode_minus_equal paging_helpcode_comma_period paging_helpcode_brackets paging_helpcode_tab -->
+<!-- 不在本仓：paging_helpcode_page_up_down name_en -->
+
 辅助码是在拼音之后追加的形码字母，用来调整或筛选汉字候选。本页规定全拼和双拼的全部辅助码行为，对应 issue #1 的 1.5。九宫格的辅助码归九宫格规格。
 
 ## 范围

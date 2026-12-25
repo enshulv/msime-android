@@ -7,8 +7,10 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from checks import gradle, scope  # noqa: E402
+from checks import docs, gradle, scope  # noqa: E402
 from checks.repo import Comparison, Repo  # noqa: E402
+from context_coupling import coupling_problems  # noqa: E402
+from context_tree import Tree, load_config  # noqa: E402
 
 SECTIONS = ("改了什么", "归属", "验证", "独立审查", "已知限制")
 TYPES = ("feat", "fix", "refactor", "perf", "test", "docs", "build", "ci", "chore", "style", "revert")
@@ -47,7 +49,7 @@ def check_pr(title, body):
     return problems
 
 
-def check_changes(root, base, body):
+def check_changes(root, base, body, title=""):
     repo = Repo(root)
     comparison = Comparison(repo, base)
     body = _COMMENT.sub("", body.replace("\r\n", "\n"))
@@ -62,6 +64,9 @@ def check_changes(root, base, body):
             name = ":".join(name.split(":")[:2])
             if name not in body:
                 problems.append("新增了构建依赖 %s，正文写一行「新增依赖：%s，依据 …」" % (name, name))
+    config = load_config(Tree(root))
+    if config and "coupling" in config:
+        problems += coupling_problems(root, config["coupling"], base, body, title)
     return problems
 
 
@@ -94,7 +99,7 @@ def main():
         body = _read(options.body_file) if options.body_file else os.environ.get("PR_BODY", "")
         problems = check_pr(options.title, body)
         if options.base:
-            problems += check_changes(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), options.base, body)
+            problems += check_changes(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), options.base, body, options.title)
     for problem in problems:
         print(problem, file=sys.stderr)
     return 1 if problems else 0

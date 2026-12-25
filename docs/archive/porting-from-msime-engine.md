@@ -1,5 +1,9 @@
 # 从 msime（Rust）引擎移植九宫格拼音算法
 
+写于立项时，现状以 [architecture.md](../architecture.md) 与各规格为准。
+
+<!-- 仓外快照：msime@4d61487564 本文是移植前的对照记录，不做引用核对，不当现状读 -->
+
 > 基线：`msime @ 4d61487564`（2026-12-24）
 > 范围：**只移植 `msime/crates/engine` 的九宫格拼音算法**（9/14/18 键全拼网格）。
 > 明确不移植：注音、粤语、韩文、越南文、藏文、笔画、日文假名九键、九键双拼/14·18 键双拼、
@@ -18,7 +22,7 @@
 `msime/crates/engine/src/nine_key.rs` 约 10k 行，加上 `src/nine_key/*` 6 个模块
 （`grid_direct`、`grid_exact`、`grid_helpcode`、`lenient_reading`、`precise`、`typo_prefix`）
 和音节频度表，才构成完整九宫格拼音算法。
-其中 `grid_direct` 不移植，原因见[九宫格规格](features/nine-key.md)的〈范围〉。
+其中 `grid_direct` 不移植，原因见[九宫格规格](../features/nine-key.md)的〈范围〉。
 
 ## 2. 九宫格拼音模块对照
 

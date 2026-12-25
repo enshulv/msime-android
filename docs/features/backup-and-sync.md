@@ -1,5 +1,9 @@
 # 备份、恢复与同步
 
+管辖代码：尚无实现
+
+<!-- 不在本仓：device_id uploaded_unix keep_snapshots ListObjectsV2 aws4_request -->
+
 本页给实现与测试的人，规定备份文件、导入与重置、系统备份的范围，以及到 WebDAV、S3 兼容存储的同步。用户数据的落盘格式在 [learning.md](learning.md)，词库页操作与批量导入导出在 [dictionary-management.md](dictionary-management.md)，代理、凭据与联网日志在 [network.md](network.md)。
 
 ## 范围
@@ -21,7 +25,7 @@
 | 路径 | 内容 |
 |---|---|
 | `manifest.json` | `format` 为 `metasequoia-user-data`，`version` 为 1，`items` 每项含 `path`、`size`、`crc32` |
-| `settings.json` | 全部非机密设置项，键名同 `contracts/settings.toml` |
+| `settings.json` | 全部非机密设置项，键名同 `contracts/settings/` |
 | `userdata/snapshot.tsv` | `learning` 给出的一致快照，格式见 [learning.md](learning.md) |
 | `userdata/seeds/<来源 id>.tsv` | 种子词库 |
 | `custom_translations.txt` | 自定义翻译文件 |

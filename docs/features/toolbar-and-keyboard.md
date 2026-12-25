@@ -1,5 +1,9 @@
 # 工具栏与键盘
 
+管辖代码：`app/src/main/java/app/msime/android/keyboard/`、`app/src/main/java/app/msime/android/clipboard/`、`app/src/main/java/app/msime/android/input/InputFeedbacks.kt`、`app/src/main/java/app/msime/android/theme/`、`app/src/main/java/app/msime/android/core/MenuPanel.kt`、`app/src/main/java/app/msime/android/data/ClipboardCapture.kt`
+
+<!-- 不在本仓：one_handed android.candidate_bar_height android.one_handed android.toolbar_items android.pinyin_swipe_symbols -->
+
 本页给实现与测试的人，规定五项功能：候选栏高度、单手模式、工具栏编辑、拼音键盘滑动符号、语音输入跟随繁体输出。
 五项全部出厂不改变现有键盘。〈设置项〉一节另列已发布的键盘、按键反馈与剪贴板设置。
 
@@ -276,7 +280,7 @@
 
 | 步 | 内容 | 落点 | 依赖 |
 |---|---|---|---|
-| 1 | 四个设置项进契约 | `contracts/settings.toml`、`settings` | 无 |
+| 1 | 四个设置项进契约 | `contracts/settings/`、`settings` | 无 |
 | 2 | 候选栏高度 | `candidates`、顶行布局 | 1 |
 | 3 | 工具栏改为按列表生成，点击区扩大 | 工具栏视图、`ime` 的动作分发 | 1 |
 | 4 | 编辑组件：预览行、网格、拖动 | `panels`、`settings.ui` | 3 |

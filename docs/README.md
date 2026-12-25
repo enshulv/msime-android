@@ -3,12 +3,12 @@
 | 文档 | 内容 |
 |---|---|
 | [architecture.md](architecture.md) | 模块归属、依赖方向、数据流、线程 |
+| [settings.md](settings.md) | 全部设置项的键、默认值、范围（由契约生成） |
 | [spec.md](spec.md) | 各项功能都要遵守的行为 |
 | [quality-gates.md](quality-gates.md) | 每道质量闸门查什么、在哪里拦 |
 | [assets.md](assets.md) | 随包资源的来源、许可、重建方法 |
 | [术语表.md](术语表.md) | 本项目用词 |
-| [porting-from-windows.md](porting-from-windows.md) | Windows 端功能对照与里程碑 |
-| [porting-from-msime-engine.md](porting-from-msime-engine.md) | 九宫格拼音的移植范围 |
+| [archive/](archive/) | 立项时的移植对照，不是现状 |
 | [AGENTS.md](AGENTS.md) | 文档放哪、怎么写 |
 | [决策记录](../.agents/notes/README.md) | 为什么这样定 |
 

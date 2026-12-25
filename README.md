@@ -2,6 +2,9 @@
 
 # msime-android（水杉输入法）
 
+<!-- 不在本仓：MSIME-Windows/scripts/build-dictionary.py quanpin/quanpin_utils.cpp quanpin/fuzzy_pinyin.h contracts/punctuation/policy.h core/punctuation_policy.cpp shuangpin/shuangpin_profile.cpp crates/engine/src/nine_key.rs japanese/romaji_converter.cpp -->
+<!-- 不在本仓：data/theme/Theme.kt ThemePreset.kt ThemePrefs.kt data/InputFeedbacks.kt input/keyboard/KeyView.kt CustomGestureView.kt KeyDefPreset.kt crates/client-core/src/clipboard.rs -->
+
 一个**纯 Android 输入法**：中文名「水杉输入法」，英文名 msime-android；Material 3 界面（AndroidX + Material Components）+ 原生 C++17 输入引擎（JNI）。
 
 > **界面规范**：UI 风格尽可能参考 **Gboard** 与 **fcitx5-android**，坚持简洁优雅；键盘、候选条、面板与设置页复用统一组件，不堆砌控件和弹窗。
@@ -253,11 +256,11 @@ JNI 只是薄封装（`jni_bridge.cpp` → `capi.cpp`），因此同一套引擎
 |---|---|
 | `syllables.cpp` 音节表、切分图、ü 归一 | MSIME-Windows `quanpin/quanpin_utils.cpp` |
 | `fuzzy.cpp` 模糊音规则与权重 | MSIME-Windows `quanpin/fuzzy_pinyin.h` |
-| `punctuation.cpp` 中文标点策略 | MSIME-Windows `contracts/punctuation/policy.h` + `core/punctuation_policy.cpp` |
+| `punctuation/policy.cpp` 中文标点策略 | MSIME-Windows `contracts/punctuation/policy.h` + `core/punctuation_policy.cpp` |
 | `shuangpin.cpp` 9 套方案 | MSIME-Windows `shuangpin/shuangpin_profile.cpp` |
 | `nine_key.cpp` 键盘分组、SpellingTable、波束/先验 | msime `crates/engine/src/nine_key.rs` |
 | `lattice.cpp` 简拼混拼、整句、前缀补全、打分 | msime `crates/engine` + MSIME-Windows `quanpin/` |
-| `local_modes.cpp` 日期时间/V 模式/Emoji/符号 | MSIME-Windows `local_modes/`、msime `local/` |
+| `modes/` 日期时间/V 模式/Emoji/符号 | MSIME-Windows `local_modes/`、msime `local/` |
 | `japanese.cpp` 罗马音表 | MSIME-Windows `japanese/romaji_converter.cpp` |
 | 词库数据（`pinyin.dict`/`english.dict`/`wubi.dict`） | MSIME-Windows `MetasequoiaImeDict/out/msime.db`、`english.db` |
 | `ThemeManager` 键盘主题 / 令牌 | fcitx5-android `data/theme/Theme.kt`、`ThemePreset.kt`、`ThemePrefs.kt` |

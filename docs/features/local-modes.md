@@ -1,5 +1,10 @@
 # 本地快捷模式与日期时间
 
+管辖代码：`engine/src/modes/`
+
+<!-- 不在本仓：utility.quick_phrase utility.date_time_mode utility.radical_mode utility.emoji_mode utility.kaomoji_mode utility.symbol_mode utility.jianpin_mode utility.y_mode -->
+<!-- 不在本仓：utility.r_mode emoji_mode utility.date_time_menu -->
+
 用一个字母引导的临时查询，以及日期时间关键词和日期菜单。本页写每个模式怎么进、收什么键、出什么候选、怎么退。
 这些结果和其他来源混在一起时的排位在 [mixed-candidates.md](mixed-candidates.md)。
 
@@ -565,6 +570,6 @@ Windows 用的 rime-radical-pinyin 拆字数据是 GPL-3.0，本仓不用。因�
 | 10 | R 模式 | `modes`、`schemes` | 1、日语输入 |
 | 11 | 触屏入口、模式键盘布局 | `ime`、`keyboard` | 1 |
 | 12 | 日期菜单 | `modes`、`ime`、`candidates` | 3、混输 |
-| 13 | 「快捷模式」设置分组 | `contracts/settings.toml`、`settings` | 1 |
+| 13 | 「快捷模式」设置分组 | `contracts/settings/`、`settings` | 1 |
 
 第 1 步完成后，2、3、5、6、7、8、9 互不依赖。
