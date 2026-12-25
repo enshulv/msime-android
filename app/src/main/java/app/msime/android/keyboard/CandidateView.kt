@@ -21,11 +21,11 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import androidx.core.content.ContextCompat
-import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
 import app.msime.android.R
 import app.msime.android.core.MsimeEngine
 import app.msime.android.settings.SettingsStore
+import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 
 class CandidateView : View {
@@ -99,23 +99,24 @@ class CandidateView : View {
         labelPaint.textAlign = Paint.Align.LEFT
         commentPaint.textAlign = Paint.Align.CENTER
         dividerPaint.color = colorDivider
-        val noto = ResourcesCompat.getFont(context, R.font.noto_sans_sc_regular)
-        val notoMedium = ResourcesCompat.getFont(context, R.font.noto_sans_sc_medium)
-        if (noto != null) {
-            regularTypeface = noto
-            textPaint.typeface = noto
-            labelPaint.typeface = noto
-            commentPaint.typeface = noto
-        }
-        if (notoMedium != null) mediumTypeface = notoMedium
+        loadFonts(context)
         iconExpandMore = ContextCompat.getDrawable(context, R.drawable.ic_material_expand_more)
         iconChevronLeft = ContextCompat.getDrawable(context, R.drawable.ic_material_chevron_left)
         iconChevronRight = ContextCompat.getDrawable(context, R.drawable.ic_material_chevron_right)
     }
 
+    private fun loadFonts(context: Context) {
+        regularTypeface = Fonts.regular(context)
+        mediumTypeface = Fonts.medium(context)
+        textPaint.typeface = regularTypeface
+        labelPaint.typeface = regularTypeface
+        commentPaint.typeface = regularTypeface
+    }
+
     fun refreshColors() {
         showComment = SettingsStore(context).showCandidateComment()
         applyPalette(context)
+        loadFonts(context)
         invalidate()
     }
 

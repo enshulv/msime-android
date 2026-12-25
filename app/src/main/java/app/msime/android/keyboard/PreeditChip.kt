@@ -6,8 +6,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
-import androidx.core.content.res.ResourcesCompat
-import app.msime.android.R
+import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 
 class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
@@ -20,14 +19,15 @@ class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSe
         bgPaint.color = pal.barColor
         textPaint.color = pal.candidateText
         textPaint.textAlign = Paint.Align.LEFT
-        val noto = ResourcesCompat.getFont(context, R.font.noto_sans_sc_regular)
-        if (noto != null) textPaint.typeface = noto
+        textPaint.typeface = Fonts.regular(context)
     }
 
     fun refreshColors() {
         val pal = ThemeManager.keyboardPalette(context)
         bgPaint.color = pal.barColor
         textPaint.color = pal.candidateText
+        textPaint.typeface = Fonts.regular(context)
+        requestLayout()
         invalidate()
     }
 

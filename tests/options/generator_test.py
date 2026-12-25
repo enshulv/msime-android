@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 TOOL = ROOT / "tools" / "generate_settings.py"
 KOTLIN = "app/src/main/java/app/msime/android/settings/SettingKeys.kt"
+CATALOG = "app/src/main/java/app/msime/android/settings/SettingCatalog.kt"
 
 VALID = """
 [[setting]]
@@ -266,6 +267,53 @@ class GeneratorTest(unittest.TestCase):
         self.assertNotIn("a.token", plain)
         self.assertIn('const val KEY = "a.token"', secret)
         self.assertNotIn("STORAGE", secret)
+
+    def shown(self, **fields):
+        return entry(**{"key": "a.shown", "type": "bool", "default": True, "page": "keyboard",
+                        "section": "Keys", **fields})
+
+    def test_catalog_lists_every_setting_and_places_the_shown_ones(self):
+        self.contract(self.shown(summary="hint", synonyms=["buzz"]) + "\n"
+                      + entry(key="b.hidden", type="int", default=3, min=1, max=9, extra=[0]))
+        result = generate(self.root)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        catalog = self.generated(CATALOG)
+        for expected in ('key = "a.shown"', "page = SettingPage.KEYBOARD", 'section = "Keys"', '"buzz"',
+                         'key = "b.hidden"', "page = null", "SettingControl.Range("):
+            self.assertIn(expected, catalog)
+
+    def test_catalog_keeps_the_stored_values_of_an_enum(self):
+        self.contract(self.shown(type="enum", default="two", values=["one", "two"], labels=["1", "2"],
+                                 stored_as="bool"))
+        self.assertEqual(generate(self.root).returncode, 0)
+        catalog = self.generated(CATALOG)
+        self.assertIn("default = true", catalog)
+        self.assertIn('"two"', catalog)
+
+    def test_catalog_is_checked_for_staleness(self):
+        self.contract(self.shown())
+        self.assertEqual(generate(self.root).returncode, 0)
+        (self.root / CATALOG).write_text("stale", encoding="utf-8")
+        self.assertEqual(generate(self.root, "--check").returncode, 1)
+
+    def test_ui_fields_are_rejected_when_they_cannot_be_shown(self):
+        ranged = {"type": "int", "default": 1, "min": 0, "max": 3}
+        for name, text in (
+            ("field without a page", entry(key="a.x", type="bool", default=True, section="S")),
+            ("unknown page", self.shown(page="nowhere")),
+            ("no section", entry(key="a.x", type="bool", default=True, page="keyboard")),
+            ("enum without labels", self.shown(type="enum", default="one", values=["one", "two"])),
+            ("label count", self.shown(type="enum", default="one", values=["one", "two"], labels=["1"])),
+            ("choice outside range", self.shown(**ranged, choices=[1, 9])),
+            ("flag count", self.shown(**ranged, flags=True, labels=["a", "b", "c"])),
+            ("map", self.shown(type="map", default={})),
+            ("editor on a number", self.shown(**ranged, editor="color")),
+            ("notice on a number", self.shown(**ranged, notice="sends text")),
+        ):
+            with self.subTest(name):
+                self.contract(text)
+                result = generate(self.root)
+                self.assertEqual(result.returncode, 1, result.stdout)
 
     def generated(self, path):
         return (self.root / path).read_text(encoding="utf-8")

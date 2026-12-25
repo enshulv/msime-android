@@ -3,6 +3,7 @@
 管辖代码：`engine/src/schemes/shuangpin*`
 
 <!-- 不在本仓：android.shuangpin_custom name_en zero_initial_rule first_letter candidate_window_preedit_shuangpin_quanpin input.shuangpin_preedit_mode shuangpin_preedit_mode -->
+<!-- 不在本仓：appearance.candidate_window_preedit_shuangpin_quanpin -->
 
 本页规定自定义双拼方案和双拼预编辑的行为，对应 issue #1 的 1.2。辅助码见 [helpcode.md](helpcode.md)。
 

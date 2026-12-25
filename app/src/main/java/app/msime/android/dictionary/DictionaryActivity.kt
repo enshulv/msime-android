@@ -15,6 +15,7 @@ import app.msime.android.core.AssetInstaller
 import app.msime.android.core.MsimeEngine
 import app.msime.android.data.QuickPhraseLoader
 import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.ui.TraditionalDisplay
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 import com.google.android.material.appbar.MaterialToolbar
@@ -116,6 +117,7 @@ class DictionaryActivity : AppCompatActivity() {
 
         refreshWords()
         refreshPhrases()
+        TraditionalDisplay(this).apply(findViewById(android.R.id.content))
     }
 
     private fun listRow(text: String, onLongClick: () -> Unit): TextView {
@@ -197,13 +199,14 @@ class DictionaryActivity : AppCompatActivity() {
             wordsList.addView(emptyRow("暂无用户词（输入并选词后会自动学习）"))
             return
         }
+        val display = TraditionalDisplay(this)
         for (entry in words) {
             val parts = entry.split('\t').dropLastWhile { it.isEmpty() }
             val text = if (parts.size > 1) parts[1] else entry
             val key = if (parts.isNotEmpty()) parts[0] else ""
             val weight = if (parts.size > 2) parts[2] else ""
             wordsList.addView(
-                listRow("$text   [$key]   ×$weight") {
+                listRow(display.text("$text   [$key]   ×$weight")) {
                     if (liveEngine.removeUserWord(text)) {
                         toast("已删除 $text")
                         refreshWords()
@@ -220,12 +223,13 @@ class DictionaryActivity : AppCompatActivity() {
             phrasesList.addView(emptyRow("暂无快捷短语"))
             return
         }
+        val display = TraditionalDisplay(this)
         for (entry in phrases) {
             val parts = entry.split('\t', limit = 2)
             val text = if (parts.size > 1) parts[1] else entry
             val code = parts[0]
             phrasesList.addView(
-                listRow("[$code]  $text") {
+                listRow(display.text("[$code]  $text")) {
                     liveEngine.removeQuickPhrase(text)
                     refreshPhrases()
                 }

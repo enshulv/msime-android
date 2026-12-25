@@ -14,7 +14,25 @@ description: 在本仓新增、改名、改默认值或删除一个设置项时�
 3. 默认值与关闭行为和 Windows 一致。要不同，填 `windows_default` 与 `default_reason`。会联网的功能默认关闭。
 4. 运行 `python3 tools/generate_settings.py`，生成文件一起提交。生成文件不手改。
 5. 在使用它的模块里读取。关闭时的行为要有测试。
-6. 需要给用户看的，在设置页对应分区加一行，复用现有的设置行组件。不需要让用户改的高级参数不上设置页。
+6. 需要给用户看的，填下面的界面字段，设置页和设置搜索由它生成，不改界面代码。不需要让用户改的高级参数不填 `page`。
+
+## 界面字段
+
+| 字段 | 含义 |
+|---|---|
+| `page` | 分类：`language`、`candidates`、`keyboard`、`appearance`、`voice`、`online`、`data`、`hardware`、`about`。填了它这一项才显示 |
+| `section` | 页内分区标题，有 `page` 时必填 |
+| `order` | 页内排序，小的在前，默认 1000 |
+| `summary` | 行下的说明 |
+| `synonyms` | 搜索同义词 |
+| `labels` | 各取值的显示名，与 `values`、`allowed`、`choices`、`items` 一一对应；`enum` 和带 `items` 的列表必填 |
+| `choices` | 范围型整数在界面上给出的几个档位 |
+| `step`、`unit` | 范围型整数的步长和单位 |
+| `flags` | 位集：`labels` 第 i 个对应第 i 位 |
+| `editor` | 字符串项的专用编辑器：`chord`、`color`、`font`、`proxy` |
+| `notice` | 联网开关的隐私说明。打开开关时先弹这段文字，确认才算开启 |
+
+生成的清单 `SettingCatalog.entries` 含全部设置项（不显示的 `page` 为 `null`），要遍历设置的代码用它。
 
 ## 类型
 

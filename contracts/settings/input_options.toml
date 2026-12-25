@@ -9,6 +9,10 @@ secret = false
 title = "中文标点"
 member = "chinese_punctuation"
 option_id = 11
+page = "language"
+section = "标点与转换"
+order = 90
+synonyms = ["英文标点"]
 
 [[setting]]
 key = "android.full_width"
@@ -21,6 +25,10 @@ secret = false
 title = "全角字符"
 member = "full_width"
 option_id = 12
+page = "language"
+section = "标点与转换"
+order = 80
+synonyms = ["半角"]
 
 [[setting]]
 key = "android.fuzzy_rules"
@@ -32,9 +40,15 @@ max = 2047
 scope = "engine"
 effect = "none"
 secret = false
-title = "模糊音规则位集"
+title = "模糊音"
 member = "fuzzy_rules"
 cpp_type = "uint32_t"
+page = "language"
+section = "模糊音"
+order = 60
+flags = true
+labels = ["z / zh", "c / ch", "s / sh", "n / l", "f / h", "r / l", "an / ang", "en / eng", "in / ing", "ian / iang", "uan / uang"]
+synonyms = ["模糊拼音"]
 
 [[setting]]
 key = "android.jianpin"
@@ -47,6 +61,11 @@ secret = false
 title = "简拼与混拼"
 member = "jianpin_enabled"
 option_id = 1
+page = "candidates"
+section = "拼音"
+order = 10
+summary = "nh → 你好"
+synonyms = ["首字母"]
 
 [[setting]]
 key = "android.learning"
@@ -59,6 +78,10 @@ secret = false
 title = "选词调频与用户词库"
 member = "learning_enabled"
 option_id = 10
+page = "candidates"
+section = "学习"
+order = 50
+synonyms = ["调频", "记忆"]
 
 [[setting]]
 key = "android.uppercase_literal"
@@ -71,6 +94,9 @@ secret = false
 title = "大写开头原样输入"
 member = "uppercase_literal"
 option_id = 15
+page = "candidates"
+section = "拼音"
+order = 40
 
 [[setting]]
 key = "association.prefix_completion"
@@ -84,6 +110,10 @@ windows_default = true
 title = "长词前缀补全"
 member = "prefix_completion_enabled"
 option_id = 3
+page = "candidates"
+section = "拼音"
+order = 30
+synonyms = ["联想"]
 
 [[setting]]
 key = "association.sentence_wordlattice"
@@ -98,6 +128,10 @@ default_reason = "安卓已发布版本的默认值不改"
 title = "整句输入（词格）"
 member = "sentence_enabled"
 option_id = 2
+page = "candidates"
+section = "拼音"
+order = 20
+synonyms = ["整句"]
 
 [[setting]]
 key = "input.character_set"
@@ -109,9 +143,14 @@ values = ["simplified", "traditional"]
 scope = "engine"
 effect = "none"
 secret = false
-title = "简繁输出"
+title = "繁体输出"
 member = "traditional"
 option_id = 13
+page = "language"
+section = "标点与转换"
+order = 70
+synonyms = ["繁简", "繁體"]
+labels = ["简体", "繁体"]
 
 [[setting]]
 key = "input.paired_punctuation"
@@ -125,3 +164,7 @@ windows_default = true
 title = "成对标点补全"
 member = "paired_punctuation"
 option_id = 14
+page = "language"
+section = "标点与转换"
+order = 100
+synonyms = ["括号", "引号"]

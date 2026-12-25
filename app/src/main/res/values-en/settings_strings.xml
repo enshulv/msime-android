@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="setting_pages">
+        <item>Languages &amp; input</item>
+        <item>Candidates &amp; utilities</item>
+        <item>Keyboard</item>
+        <item>Appearance</item>
+        <item>Voice</item>
+        <item>Sentences &amp; online</item>
+        <item>Dictionaries &amp; data</item>
+        <item>Physical keyboard &amp; shortcuts</item>
+        <item>About &amp; feedback</item>
+    </string-array>
+    <string name="back">Back</string>
+    <string name="search_settings">Search settings</string>
+    <string name="nothing_found">No results</string>
+    <string name="close">Close</string>
+    <string name="agree">Agree</string>
+    <string name="confirm">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="not_set">Not set</string>
+    <string name="invalid_value">Invalid format, not saved</string>
+    <string name="follow_theme">Follow theme</string>
+    <string name="follow_chinese_font">Follow Chinese font</string>
+    <string name="system_font">System font</string>
+    <string name="import_font">Import font file…</string>
+    <string name="font_too_large">The font file is larger than 20 MB, the current font is kept</string>
+    <string name="font_unreadable">Cannot read this file (only TTF and OTF are supported), the current font is kept</string>
+    <string name="clipboard_off_title">Turn off clipboard history</string>
+    <string name="clipboard_off_message">This erases the %1$d entries in clipboard history, including pinned ones.</string>
+    <string name="copied">Copied to clipboard</string>
+    <string name="section_help">Help</string>
+    <string name="section_feedback">Feedback &amp; community</string>
+    <string name="section_about">About</string>
+    <string name="quick_start">Quick start</string>
+    <string name="manual">User guide</string>
+    <string name="issues">Issues &amp; suggestions</string>
+    <string name="qq_group">QQ group</string>
+    <string name="telegram">Telegram group</string>
+    <string name="copy_diagnostics">Copy diagnostics</string>
+    <string name="report_advice">When reporting a problem, please include the version, system and device model, input scheme, steps to reproduce and screenshots. If logs are needed, export the diagnostic log under Dictionaries &amp; data.</string>
+    <string name="diagnostics">Version: %1$s\nSystem: %2$s\nDevice: %3$s\nInput scheme: %4$s</string>
+    <string name="version">Version</string>
+    <string name="website">Website</string>
+    <string name="licenses">Open-source licenses &amp; credits</string>
+    <string name="privacy">Privacy &amp; network</string>
+    <string name="component">License: %1$s\nSource: %2$s</string>
+    <string-array name="help_topics">
+        <item>Enable and switch to this keyboard|Open this app, tap \"启用输入法\" to enable \"水杉输入法\" in system settings, then tap \"选择输入法\" to switch to it.</item>
+        <item>Switch between Chinese and English|Press the language key on the keyboard.</item>
+        <item>Choose a scheme|Settings → Languages &amp; input → Chinese input scheme; pick the Shuangpin or Wubi variant below it.</item>
+        <item>Long-press a candidate|Long-press a candidate in the bar or the expanded grid to pin it, delete it from the user dictionary or copy it.</item>
+        <item>Back up data|Export and import the user dictionary and quick phrases under Dictionaries &amp; data.</item>
+    </string-array>
+    <string-array name="privacy_topics">
+        <item>Principles|Only the actions listed below use the network. Local input keeps working when the network is down.</item>
+        <item>Update check|Contacts GitHub only when you tap the button, sending only the app name and version.</item>
+        <item>Data that stays on this device|User dictionary, quick phrases, clipboard history, typing statistics and diagnostic log.</item>
+    </string-array>
+</resources>

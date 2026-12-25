@@ -62,6 +62,13 @@ LGPL-2.1 许可证全文见 `LICENSE-fcitx5-android-LGPL-2.1.txt`（与 `LICENSE
 - 协议：Apache-2.0
 - 版权：Copyright Square, Inc.
 - 使用方式：`com.squareup.okhttp3:okhttp:4.12.1` 作为依赖打进安装包，Okio 随它引入；联网只经 `net` 包使用。
+- 包内的 `okhttp3/internal/publicsuffix/publicsuffixes.gz` 由 [Public Suffix List](https://publicsuffix.org/list/public_suffix_list.dat) 编成，按 MPL-2.0 提供，许可全文见 <https://mozilla.org/MPL/2.0/>。
+
+### 随包程序库
+
+- **Kotlin 标准库**：Apache License 2.0（JetBrains），<https://github.com/JetBrains/kotlin>。
+- **AndroidX**（AppCompat 等）：Apache License 2.0（Google），<https://developer.android.com/jetpack/androidx>。
+- **Material Components for Android**：Apache License 2.0（Google），<https://github.com/material-components/material-components-android>。
 
 ## 测试依赖（不进安装包）
 

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="check_update">检查更新</string>
+    <string name="check_update_summary">向 GitHub 查询最新发布版本</string>
+    <string name="current_version">当前版本 %1$s</string>
+    <string name="checking">正在检查…</string>
+    <string name="download">前往下载</string>
+    <string name="development_build">开发版本不检查更新</string>
+    <string name="update_available">发现新版本 %1$s</string>
+    <string name="up_to_date">已是最新版本</string>
+    <string name="no_release">还没有发布版本</string>
+    <string name="rate_limited">请求过于频繁，请稍后再试</string>
+    <string name="check_failed">检查更新失败，请稍后重试</string>
+    <string name="link_copied">没有能打开链接的应用，已复制链接</string>
+    <string name="section_about_entry">关于</string>
+    <string name="section_dictionary_entry">用户词库</string>
+    <string name="dictionary_summary">查看、导入导出、管理快捷短语</string>
+</resources>

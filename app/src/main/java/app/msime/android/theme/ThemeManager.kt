@@ -13,6 +13,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.os.Build
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import com.google.android.material.color.DynamicColors
@@ -83,9 +85,26 @@ object ThemeManager {
         prefs(context).edit().putInt(SettingKeys.AndroidThemeSeed.STORAGE, color).apply()
     }
 
-    fun isDark(context: Context): Boolean =
+    fun themeMode(context: Context): String = SettingKeys.AppearanceThemeMode.read(
+        prefs(context).getString(SettingKeys.AppearanceThemeMode.STORAGE, null)
+    )
+
+    fun isDark(context: Context): Boolean = ThemeMode.isDark(
+        themeMode(context),
         (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
+    )
+
+    private fun nightModeOfSettingsPages(context: Context): Int {
+        val settingsTheme = SettingKeys.AppearanceThemeSettings.read(
+            prefs(context).getString(SettingKeys.AppearanceThemeSettings.STORAGE, null)
+        )
+        return when (ThemeMode.ofSettingsPages(settingsTheme, themeMode(context))) {
+            "light" -> AppCompatDelegate.MODE_NIGHT_NO
+            "dark" -> AppCompatDelegate.MODE_NIGHT_YES
+            else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+        }
+    }
 
     fun seed(context: Context): Int {
         if (!isAuto(context)) return manualSeed(context)
@@ -449,7 +468,10 @@ object ThemeManager {
         return p
     }
 
+    fun activityStyle(context: Context): String = "${nightModeOfSettingsPages(context)} ${seed(context)}"
+
     fun applyToActivity(activity: Activity) {
+        (activity as? AppCompatActivity)?.delegate?.localNightMode = nightModeOfSettingsPages(activity)
         if (Build.VERSION.SDK_INT >= 31) {
             try {
                 val options = DynamicColorsOptions.Builder()

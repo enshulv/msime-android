@@ -19,8 +19,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.core.content.res.ResourcesCompat
-import app.msime.android.R
+import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 
 class ClipboardPanel(context: Context) : LinearLayout(context) {
@@ -154,6 +153,8 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
         emptyView.setTextColor(colorHint)
         buildActionBar()
         setEntries(entries)
+        titleView.typeface = medium
+        emptyView.typeface = regular
     }
 
     private fun applyPalette(context: Context) {
@@ -164,8 +165,8 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
         colorHint = pal.candidateComment
         colorAccent = pal.activeBackground
         colorDivider = pal.divider
-        regular = ResourcesCompat.getFont(context, R.font.noto_sans_sc_regular) ?: Typeface.DEFAULT
-        medium = ResourcesCompat.getFont(context, R.font.noto_sans_sc_medium) ?: Typeface.DEFAULT_BOLD
+        regular = Fonts.regular(context)
+        medium = Fonts.medium(context)
     }
 
     fun setEntries(listEntries: List<ClipboardHistory.Entry>?) {

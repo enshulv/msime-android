@@ -347,7 +347,7 @@ class MsimeInputService :
         menuPanel?.refreshColors()
         val expanded = expandedView
         if (expanded != null) {
-            expanded.setColumns(settings.expandedGridColumns())
+            expanded.configure(settings.expandedGridColumns(), settings.showCandidateComment())
             expanded.refreshColors()
         }
         keyPopup?.refreshColors()

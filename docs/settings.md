@@ -12,10 +12,10 @@
 | `android.engine_scheme` | quanpin | quanpin, shuangpin, ninekey, wubi, zhuyin | 引擎输入方案 |  |
 | `android.expanded_grid_columns` | 4 | 3 到 6 | 展开候选列数 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.full_width` | 关 |  | 全角字符 | [text-output](features/text-output.md) |
-| `android.fuzzy_rules` | 0 | 0 到 2047 | 模糊音规则位集 | [japanese](features/japanese.md) |
+| `android.fuzzy_rules` | 0 | 0 到 2047 | 模糊音 | [japanese](features/japanese.md) |
 | `android.haptic_mode` | follow_system | follow_system, enabled, disabled | 按键震动 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.helpcode_enabled` | 开 |  | 引擎辅助码开关 |  |
-| `android.helpcode_scheme` | off | off, ziranma, xiaohe, lantian, shouyou2_0, shouyouplus, jiajia | 旧辅助码方案（仅供升级迁移） | [helpcode](features/helpcode.md) |
+| `android.helpcode_scheme` | off | off, ziranma, xiaohe, lantian, shouyou2_0, shouyouplus, jiajia | 辅助码 | [helpcode](features/helpcode.md) |
 | `android.input_mode` | chinese | chinese, english, japanese | 引擎输入语言 |  |
 | `android.jianpin` | 开 |  | 简拼与混拼 | [japanese](features/japanese.md) |
 | `android.keep_uppercase` | 关 |  | 大写锁定保持 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
@@ -43,18 +43,23 @@
 | `android.vibrate_amplitude` | 0 | 0 到 255 | 震动强度 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.vibrate_long_ms` | 0 | 0 到 100 | 长按震动时长 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.vibrate_ms` | 0 | 0 到 100 | 按键震动时长 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `appearance.english_font` | 空 |  | 英文字体 | [android-shell](features/android-shell.md) |
+| `appearance.font` | Noto Sans SC |  | 中文字体 | [android-shell](features/android-shell.md) |
+| `appearance.settings_traditional` | 关 |  | 设置页繁体显示 | [updates-and-help](features/updates-and-help.md) |
+| `appearance.theme_mode` | system | system, light, dark | 主题模式 | [android-shell](features/android-shell.md) |
+| `appearance.theme_settings` | follow | follow, light, dark | 设置页主题 | [android-shell](features/android-shell.md) |
 | `association.prefix_completion` | 开 |  | 长词前缀补全 | [quanpin](features/quanpin.md) |
 | `association.sentence_wordlattice` | 开 |  | 整句输入（词格） | [japanese](features/japanese.md) |
 | `general.cn_en_mixed_input` | 开 |  | 英文候选混输 | [english](features/english.md) |
 | `general.diagnostic_log` | 关 |  | 诊断日志 | [statistics](features/statistics.md) |
 | `general.emoji_mixed_input` | 开 |  | Emoji 混入候选 | [mixed-candidates](features/mixed-candidates.md) |
 | `general.kaomoji_mixed_input` | 开 |  | 颜文字混入候选 | [mixed-candidates](features/mixed-candidates.md) |
-| `input.character_set` | simplified | simplified, traditional | 简繁输出 | [text-output](features/text-output.md) |
+| `input.character_set` | simplified | simplified, traditional | 繁体输出 | [text-output](features/text-output.md) |
 | `input.chinese_ascii_spacing` | 关 |  | 中英文间自动加空格 | [text-output](features/text-output.md) |
 | `input.chinese_ascii_spacing_within_word` | 关 |  | 词条内部也加空格 | [text-output](features/text-output.md) |
 | `input.enumeration_comma_backslash` | 开 |  | 反斜杠出顿号 | [punctuation](features/punctuation.md) |
 | `input.enumeration_comma_slash` | 开 |  | 斜杠出顿号 | [punctuation](features/punctuation.md) |
-| `input.mode` | chinese | chinese, japanese | 默认语言 | [android-shell](features/android-shell.md) |
+| `input.mode` | chinese | chinese, japanese | 日语罗马音输入 | [android-shell](features/android-shell.md) |
 | `input.paired_punctuation` | 开 |  | 成对标点补全 | [punctuation](features/punctuation.md) |
 | `input.punctuation_lock` | follow | follow, chinese, english | 标点锁定 | [android-shell](features/android-shell.md) |
 | `input.schema` | quanpin | quanpin, shuangpin, wubi, zhuyin | 中文输入方案 | [wubi](features/wubi.md) |
@@ -77,4 +82,4 @@
 | `utility.clipboard_history` | 开 |  | 记录剪贴板历史 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `utility.date_time_candidates` | 开 |  | 日期时间混入候选 | [mixed-candidates](features/mixed-candidates.md) |
 | `utility.quick_phrase_candidates` | 开 |  | 快捷短语混入候选 | [mixed-candidates](features/mixed-candidates.md) |
-| `utility.v_mode` | 开 |  | V 模式 | [local-modes](features/local-modes.md) |
+| `utility.v_mode` | 开 |  | 数字与算式 V | [local-modes](features/local-modes.md) |

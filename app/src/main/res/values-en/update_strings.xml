@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="check_update">Check for updates</string>
+    <string name="check_update_summary">Ask GitHub for the latest release</string>
+    <string name="current_version">Current version %1$s</string>
+    <string name="checking">Checking…</string>
+    <string name="download">Download</string>
+    <string name="development_build">Development builds do not check for updates</string>
+    <string name="update_available">New version %1$s available</string>
+    <string name="up_to_date">You are on the latest version</string>
+    <string name="no_release">No release has been published yet</string>
+    <string name="rate_limited">Too many requests, try again later</string>
+    <string name="check_failed">Update check failed, try again later</string>
+    <string name="link_copied">No app can open the link, it has been copied</string>
+    <string name="section_about_entry">About</string>
+    <string name="section_dictionary_entry">User dictionary</string>
+    <string name="dictionary_summary">View, import and export, manage quick phrases</string>
+</resources>

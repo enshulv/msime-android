@@ -10,6 +10,9 @@ windows_default = true
 title = "英文候选混输"
 member = "english_enabled"
 option_id = 4
+page = "candidates"
+section = "候选混输"
+order = 60
 
 [[setting]]
 key = "general.emoji_mixed_input"
@@ -24,6 +27,10 @@ default_reason = "安卓已发布版本的默认值不改"
 title = "Emoji 混入候选"
 member = "mixed_emoji"
 option_id = 5
+page = "candidates"
+section = "候选混输"
+order = 80
+synonyms = ["表情"]
 
 [[setting]]
 key = "general.kaomoji_mixed_input"
@@ -38,6 +45,9 @@ default_reason = "安卓已发布版本的默认值不改"
 title = "颜文字混入候选"
 member = "mixed_kaomoji"
 option_id = 6
+page = "candidates"
+section = "候选混输"
+order = 90
 
 [[setting]]
 key = "utility.date_time_candidates"
@@ -51,6 +61,10 @@ windows_default = true
 title = "日期时间混入候选"
 member = "mixed_date_time"
 option_id = 7
+page = "candidates"
+section = "候选混输"
+order = 100
+summary = "rq / sj / xq"
 
 [[setting]]
 key = "utility.quick_phrase_candidates"
@@ -64,6 +78,9 @@ windows_default = true
 title = "快捷短语混入候选"
 member = "mixed_quick_phrases"
 option_id = 8
+page = "candidates"
+section = "候选混输"
+order = 110
 
 [[setting]]
 key = "utility.v_mode"
@@ -74,6 +91,11 @@ scope = "engine"
 effect = "none"
 secret = false
 windows_default = true
-title = "V 模式"
+title = "数字与算式 V"
 member = "v_mode_enabled"
 option_id = 9
+page = "candidates"
+section = "快捷模式"
+order = 120
+summary = "例 V123"
+synonyms = ["计算器"]
