@@ -21,10 +21,11 @@ def _added(new, old):
     return [item for item in new if item not in old]
 
 
-def loosened(before, after):
+def loosened(before, after, repo):
     old, new = tomllib.loads(before), tomllib.loads(after)
     found = []
-    found += _limits(old, new) + _layers(old, new) + _android(old, new) + _roots(old, new) + _legacy(old, new)
+    found += _limits(old, new) + _layers(old, new) + _android(old, new) + _roots(old, new) + _legacy(old, new) + _external_names(old, new)
+    found += _removed_registrations(old, new, repo)
     for section, key in (("engine", "source_roots"), ("android", "source_roots"), ("repo", "test_source_roots")):
         found += ["%s.%s 少了 %s，这些位置不再被检查" % (section, key, item)
                   for item in _added(old.get(section, {}).get(key, []), new.get(section, {}).get(key, []))]
@@ -98,6 +99,26 @@ def _legacy(old, new):
     return found
 
 
+def _external_names(old, new):
+    def pairs(data):
+        return {(e["path"], name) for e in data.get("external_name", []) for name in e["names"]}
+
+    return ["external_name 新增 %s 的 %s" % pair for pair in sorted(pairs(new) - pairs(old))]
+
+
+def _removed_registrations(old, new, repo):
+    roots = ["%s/%s" % (root, new["android"]["package"].replace(".", "/")) for root in new["android"]["source_roots"]]
+    found = ["删掉了子包登记 %s" % name for name in old["android"]["packages"]
+             if "/" in name and name not in new["android"]["packages"]
+             and any(repo.under("%s/%s" % (root, name)) for root in roots)]
+    kept = {e["file"] for e in new.get("legacy", {}).get("android_file", [])}
+    found += ["删掉了 legacy.android_file 里还在的 %s" % entry["file"]
+              for entry in old.get("legacy", {}).get("android_file", [])
+              if entry["file"] not in kept
+              and any(repo.exists("%s/%s%s" % (root, entry["file"], end)) for root in roots for end in (".kt", ".java"))]
+    return found
+
+
 def _lint_entries(text):
     found = set()
     for issue in ElementTree.fromstring(text.encode("utf-8")) if text else ():
@@ -114,7 +135,7 @@ def _only_tightens(repo, comparison, path):
     if before is None:
         return False
     if path == BOUNDARIES:
-        return after is not None and not loosened(before, after)
+        return after is not None and not loosened(before, after, repo)
     if path == LINT:
         return _lint_entries(after) <= _lint_entries(before)
     return False
@@ -152,7 +173,7 @@ def _check_boundaries(repo, comparison, changes, report):
     before = comparison.before(BOUNDARIES)
     if before is None or not repo.exists(BOUNDARIES):
         return
-    found = loosened(before, repo.text(BOUNDARIES))
+    found = loosened(before, repo.text(BOUNDARIES), repo)
     if not found:
         return
     if scope.product_changes(changes):

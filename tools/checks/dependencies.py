@@ -56,7 +56,7 @@ def _target(layout, parts):
             return layout.area(key)
     if parts[0] == "services" and len(parts) > 1 and parts[1][:1].islower():
         return "services." + parts[1]
-    return parts[0]
+    return layout.registered_package(parts) or parts[0]
 
 
 def edges(repo, layout, path, key):
