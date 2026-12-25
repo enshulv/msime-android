@@ -23,16 +23,18 @@ def report(lines):
             handle.write(text + "\n")
 
 
-def counted(results):
-    ran, failed = 0, []
+def outcomes(results):
+    found = []
     for path in sorted(results.rglob("TEST-*.xml")):
         for case in ET.parse(path).getroot().iter("testcase"):
+            name = f"{case.get('classname')}#{case.get('name')}"
             if case.find("skipped") is not None:
-                continue
-            ran += 1
-            if case.find("failure") is not None or case.find("error") is not None:
-                failed.append(f"{case.get('classname')}#{case.get('name')}")
-    return ran, failed
+                found.append(("跳过", name))
+            elif case.find("failure") is not None or case.find("error") is not None:
+                found.append(("失败", name))
+            else:
+                found.append(("通过", name))
+    return found
 
 
 def main(argv=None):
@@ -49,10 +51,12 @@ def main(argv=None):
     shutil.rmtree(results, ignore_errors=True)
     built = subprocess.run(["bash", "gradlew", "--no-daemon", "connectedDebugAndroidTest", "--console=plain"],
                            cwd=root).returncode
-    ran, failed = counted(results)
+    cases = outcomes(results)
+    ran = sum(outcome != "跳过" for outcome, _ in cases)
+    failed = sum(outcome == "失败" for outcome, _ in cases)
     if results.is_dir():
         shutil.copytree(results, Path(args.out).resolve(), dirs_exist_ok=True)
-    lines = [f"设备上的单元用例：跑了 {ran} 条，失败 {len(failed)} 条"] + [f"- {name}" for name in failed]
+    lines = [f"设备上的单元用例：跑了 {ran} 条，失败 {failed} 条"] + [f"- {outcome} {name}" for outcome, name in cases]
     if not ran:
         lines.append("一条用例都没跑到，算没过")
     if built:

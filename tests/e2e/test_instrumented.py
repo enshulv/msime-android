@@ -66,6 +66,12 @@ class Instrumented(unittest.TestCase):
         self.assertIn("app.KeyTest#wraps", summary)
         self.assertIn("app.KeyTest#opens", summary)
 
+    def test_every_case_is_named_with_how_it_ended(self):
+        _, out, summary, _, _ = self.run_stage(PASSED, FAILED, SKIPPED, exit_code=1)
+        for line in ("- 通过 app.KeyTest#roundTrip", "- 失败 app.KeyTest#wraps", "- 跳过 app.KeyTest#later"):
+            self.assertIn(line, summary)
+            self.assertIn(line, out)
+
     def test_no_case_at_all_does_not_pass(self):
         for cases in ((), (SKIPPED,)):
             with self.subTest(cases=cases):
