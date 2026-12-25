@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -9,6 +10,7 @@ sys.dont_write_bytecode = True
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TOOLS)
 
+import android_sdk  # noqa: E402
 import format_check  # noqa: E402
 
 OK, MISSING, WRONG, UNSUPPORTED = "通过", "缺失", "版本不对", "不适用"
@@ -34,6 +36,7 @@ class Machine:
         self.system = MAC if sys.platform == "darwin" else WINDOWS if os.name == "nt" else LINUX
         self.python = sys.version_info[:3]
         self.env = os.environ
+        self.arch = platform.machine().lower()
 
     def which(self, name):
         return shutil.which(name)
@@ -48,6 +51,13 @@ class Machine:
 
     def isdir(self, path):
         return os.path.isdir(path)
+
+    def head(self, path):
+        try:
+            with open(path, "rb") as handle:
+                return handle.read(512)
+        except OSError:
+            return None
 
     def read(self, path):
         try:
@@ -182,16 +192,32 @@ class Examination:
 
     def ktlint(self):
         version = format_check.KTLINT_VERSION
+        install = "bash tools/install-ktlint.sh"
         cached = os.path.join(os.path.expanduser("~"), ".cache", "msime-tools", "ktlint-" + version)
-        present = (self.machine.env.get("KTLINT") or self.machine.which("ktlint")
-                   or self.machine.read(cached) is not None)
-        self.add("ktlint", OK if present else MISSING, "格式检查", version if present else "",
-                 "bash tools/install-ktlint.sh")
+        preferred = self.machine.env.get("KTLINT") or self.machine.which("ktlint")
+        chosen = preferred or (cached if self.machine.head(cached) is not None else None)
+        if not chosen:
+            self.add("ktlint", MISSING, "格式检查", install=install)
+            return
+        if preferred:
+            install += "；格式检查先用 KTLINT 和 PATH 里的那一份，要把它换掉或去掉"
+        found = version_in(self.ktlint_banner(chosen))
+        if found == version:
+            self.add("ktlint", OK, "格式检查", found)
+        else:
+            self.add("ktlint", WRONG, "格式检查", "%s（要 %s）" % (found or "跑不起来", version), install)
+
+    def ktlint_banner(self, chosen):
+        head = self.machine.head(chosen)
+        if not head or b"PK\x03\x04" not in head:
+            return self.machine.output([chosen, "--version"])
+        java = self.machine.which("java")
+        return self.machine.output([java, "-jar", chosen, "--version"]) if java else None
 
     def sdk_directory(self):
-        for name in ("ANDROID_HOME", "ANDROID_SDK_ROOT"):
-            if self.machine.env.get(name):
-                return self.machine.env[name]
+        from_environment = android_sdk.from_environment(self.machine.env)
+        if from_environment:
+            return from_environment
         properties = self.machine.read(os.path.join(self.root, "local.properties")) or ""
         match = re.search(r"^sdk\.dir\s*=\s*(.+?)\s*$", properties, re.M)
         return match.group(1).replace("\\:", ":").replace("\\\\", "\\") if match else None
@@ -226,11 +252,12 @@ class Examination:
             path = self.machine.which(name) or (sdk and self.machine.which(os.path.join(sdk, directory, name)))
             self.add(name, OK if path else MISSING, used_for, install='sdkmanager "%s"' % package, required=False)
         image = "system-images/android-" + self.wanted["platform"]
+        abi = "arm64-v8a" if self.machine.arch in ("arm64", "aarch64") else "x86_64"
         present = bool(sdk) and any(
-            self.machine.isdir(os.path.join(sdk, *image.split("/"), tag, "x86_64")) for tag in ("google_apis", "default"))
+            self.machine.isdir(os.path.join(sdk, *image.split("/"), tag, abi)) for tag in ("google_apis", "default"))
         self.add("系统镜像", OK if present else MISSING, used_for,
-                 install='sdkmanager "system-images;android-%s;google_apis;x86_64"（Apple 芯片把 x86_64 换成 arm64-v8a）'
-                 % self.wanted["platform"], required=False)
+                 install='sdkmanager "system-images;android-%s;google_apis;%s"' % (self.wanted["platform"], abi),
+                 required=False)
 
 
 def examine(machine, root):

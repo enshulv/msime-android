@@ -9,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import android_sdk  # noqa: E402
 from checks.repo import GitError, forget_hook_environment, git  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -35,7 +36,7 @@ def android_command():
     missing = []
     if not shutil.which("java") and not os.environ.get("JAVA_HOME"):
         missing.append("JDK 17（sudo apt install openjdk-17-jdk）")
-    if not os.environ.get("ANDROID_HOME") and not os.path.exists(os.path.join(ROOT, "local.properties")):
+    if not android_sdk.from_environment(os.environ) and not os.path.exists(os.path.join(ROOT, "local.properties")):
         missing.append("Android SDK 与 NDK（装 Android Studio 或 cmdline-tools，设 ANDROID_HOME 或写 local.properties）")
     if missing:
         return "缺少 " + "、".join(missing) + "（三种系统的装法：tools/gate.sh --doctor）"

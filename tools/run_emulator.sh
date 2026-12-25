@@ -9,7 +9,7 @@ ADB="$SDK/platform-tools/adb.exe"
 [ -x "$ADB" ] || ADB="$SDK/platform-tools/adb"
 [ -x "$ADB" ] || ADB="$SDK/platform-tools/adb"
 
-./gradlew assembleDebug
+bash gradlew assembleDebug
 "$ADB" start-server
 "$ADB" devices | grep -q "emulator-" || "$SDK/emulator/emulator" -avd msime_test \
     -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -no-snapshot -memory 3072 &

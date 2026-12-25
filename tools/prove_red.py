@@ -14,6 +14,7 @@ from xml.etree import ElementTree
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import android_sdk  # noqa: E402
 import engine_build  # noqa: E402
 from checks.repo import Comparison, GitError, Repo, git  # noqa: E402
 
@@ -84,7 +85,7 @@ def run_unit(root, tree, paths, texts):
     properties = os.path.join(root, "local.properties")
     if os.path.exists(properties):
         shutil.copy(properties, tree)
-    elif not os.environ.get("ANDROID_HOME"):
+    elif not android_sdk.from_environment(os.environ):
         raise SystemExit("缺少 Android SDK：装好后设 ANDROID_HOME，或在仓库根写 local.properties（sdk.dir=...）")
     command = [gradlew] if os.name == "nt" else ["bash", gradlew]
     result = subprocess.run(command + ["testDebugUnitTest", "--console=plain"], cwd=tree, capture_output=True)

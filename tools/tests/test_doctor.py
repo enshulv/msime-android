@@ -1,9 +1,11 @@
 import os
 import unittest
+from unittest import mock
 
 from support import ROOT
 
 import doctor  # noqa: E402
+import gate  # noqa: E402
 
 SDK = "/sdk"
 
@@ -25,8 +27,10 @@ LINUX_OUTPUT = {
 
 
 class FakeMachine:
-    def __init__(self, system="linux", outputs=None, sdk=True, python=(3, 12, 3)):
+    def __init__(self, system="linux", outputs=None, sdk=True, python=(3, 12, 3), arch="x86_64"):
         self.system = system
+        self.arch = arch
+        self.heads = {}
         self.python = python
         self.outputs = dict(LINUX_OUTPUT if outputs is None else outputs)
         self.env = {"ANDROID_HOME": SDK} if sdk else {}
@@ -40,8 +44,11 @@ class FakeMachine:
         return "/bin/" + name if name in self.outputs else None
 
     def output(self, args):
-        name = args[0].rsplit("/", 1)[-1]
-        return self.outputs.get(name)
+        run = args[2] if args[1:2] == ["-jar"] else args[0]
+        return self.outputs.get(run.rsplit("/", 1)[-1])
+
+    def head(self, path):
+        return self.heads.get(path)
 
     def isdir(self, path):
         return path.replace("\\", "/").rstrip("/") in self.dirs
@@ -52,6 +59,27 @@ class FakeMachine:
 
 def examine(machine):
     return {item.name: item for item in doctor.examine(machine, ROOT)}
+
+
+class GateAndDoctorAgreeTest(unittest.TestCase):
+    def test_every_variable_the_check_accepts_is_accepted_by_the_gate(self):
+        for name in ("ANDROID_HOME", "ANDROID_SDK_ROOT"):
+            machine = FakeMachine(sdk=False)
+            machine.env[name] = SDK
+            machine.dirs.add(SDK)
+            self.assertEqual(doctor.OK, examine(machine)["Android SDK"].state, name)
+            environment = {"JAVA_HOME": "/jdk", name: SDK}
+            with mock.patch.dict(os.environ, environment, clear=True), mock.patch.object(gate, "ROOT", "/no/repo"):
+                self.assertIsInstance(gate.android_command(), list, name)
+
+
+class ShellEntryTest(unittest.TestCase):
+    def test_nothing_runs_the_wrapper_as_a_program_because_it_is_not_executable(self):
+        texts = ["README.md"] + ["tools/" + name for name in os.listdir(os.path.join(ROOT, "tools"))
+                                 if name.endswith(".sh")]
+        for relative in texts:
+            with open(os.path.join(ROOT, relative), encoding="utf-8") as handle:
+                self.assertNotIn("./gradlew", handle.read(), relative)
 
 
 class DoctorTest(unittest.TestCase):
@@ -110,6 +138,39 @@ class DoctorTest(unittest.TestCase):
         machine.dirs.discard(image)
         self.assertIn("google_apis", examine(machine)["系统镜像"].install)
         machine.dirs.add(image.replace("/default/", "/google_apis/"))
+        self.assertEqual(doctor.OK, examine(machine)["系统镜像"].state)
+
+    def test_the_ktlint_version_is_read_and_another_one_is_wrong(self):
+        machine = FakeMachine()
+        machine.outputs["ktlint"] = "ktlint version 0.50.0"
+        item = examine(machine)["ktlint"]
+        self.assertEqual(doctor.WRONG, item.state)
+        self.assertIn("0.50.0", item.found)
+        self.assertEqual(1, doctor.exit_code(doctor.examine(machine, ROOT)))
+
+    def test_a_ktlint_variable_pointing_at_nothing_is_not_a_pass(self):
+        machine = FakeMachine()
+        machine.env["KTLINT"] = "/nowhere/ktlint.jar"
+        self.assertNotEqual(doctor.OK, examine(machine)["ktlint"].state)
+
+    def test_a_ktlint_jar_is_asked_through_java(self):
+        machine = FakeMachine()
+        del machine.outputs["ktlint"]
+        machine.env["KTLINT"] = "/opt/ktlint.jar"
+        machine.heads["/opt/ktlint.jar"] = b"PK\x03\x04"
+        machine.outputs["ktlint.jar"] = "ktlint version 1.8.0"
+        self.assertEqual(doctor.OK, examine(machine)["ktlint"].state)
+
+    def test_no_ktlint_at_all_is_missing(self):
+        machine = FakeMachine()
+        del machine.outputs["ktlint"]
+        self.assertEqual(doctor.MISSING, examine(machine)["ktlint"].state)
+
+    def test_an_arm_machine_needs_the_arm_image(self):
+        machine = FakeMachine(system="darwin", arch="arm64")
+        self.assertEqual(doctor.MISSING, examine(machine)["系统镜像"].state)
+        self.assertIn("arm64-v8a", examine(machine)["系统镜像"].install)
+        machine.dirs.add(SDK + "/system-images/android-34/google_apis/arm64-v8a")
         self.assertEqual(doctor.OK, examine(machine)["系统镜像"].state)
 
     def test_missing_device_tools_do_not_fail(self):
