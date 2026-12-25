@@ -78,4 +78,14 @@ class NetPrivacyTest {
             assertNull(delivered.poll())
         }
     }
+
+    @Test
+    fun aProviderNameThatIsNotAnIdentifierIsNotLogged() {
+        FakeServer { it.respond(200) }.use { server ->
+            harness.client.execute(
+                NetRequest(NetFeature.AI, "MARK secret", requireNotNull(Endpoint.userSupplied(server.url)), quick)
+            )
+        }
+        assertFalse(harness.log.single().contains("MARK"))
+    }
 }

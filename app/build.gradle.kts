@@ -13,6 +13,7 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "0.1.0"
+        testInstrumentationRunner = "android.test.InstrumentationTestRunner"
         // Service label override so a debug build can coexist with another
         // installation of the release id on a test device.
         manifestPlaceholders["imeLabel"] = "@string/ime_name"
@@ -55,6 +56,9 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    useLibrary("android.test.base")
+    useLibrary("android.test.runner")
 
     testOptions {
         unitTests.isReturnDefaultValues = true

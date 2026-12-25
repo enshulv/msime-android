@@ -4,13 +4,19 @@ import android.text.InputType
 import android.view.inputmethod.EditorInfo
 import app.msime.android.net.NetFeature
 import app.msime.android.net.NetRefusal
+import app.msime.android.settings.NetworkConsent
+import app.msime.android.testing.FakeContext
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class NetworkGateTest {
     private val privacy = PrivacyGate()
     private val on = mutableSetOf<NetFeature>()
-    private val gate = NetworkGate(privacy) { it in on }
+    private val consent = NetworkConsent(FakeContext()).apply {
+        NetFeature.entries.forEach { accept(it.name, "server") }
+    }
+    private var destination = "server"
+    private val gate = NetworkGate(privacy, consent, { destination }) { it in on }
 
     private fun refusals(test: Boolean = false) = NetFeature.entries.associateWith { gate.refusal(it, test) }
 
@@ -48,6 +54,14 @@ class NetworkGateTest {
         }
         privacy.onEditorFinished()
         assertEquals(NetFeature.entries.associateWith { null }, refusals())
+    }
+
+    @Test
+    fun aSwitchThatIsOnWithoutAConfirmationCountsAsOff() {
+        on += NetFeature.entries
+        destination = "another server"
+
+        assertEquals(NetFeature.entries.associateWith { NetRefusal.SWITCHED_OFF }, refusals())
     }
 
     @Test

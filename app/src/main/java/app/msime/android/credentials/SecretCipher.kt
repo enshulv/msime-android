@@ -1,6 +1,14 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ */
 package app.msime.android.credentials
 
+import java.security.GeneralSecurityException
+import java.security.InvalidKeyException
+import java.security.UnrecoverableKeyException
 import javax.crypto.Cipher
+import javax.crypto.IllegalBlockSizeException
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
@@ -15,7 +23,20 @@ abstract class AesGcmCipher : SecretCipher {
 
     abstract fun openingKey(): SecretKey
 
-    override fun seal(plain: ByteArray, context: ByteArray): ByteArray {
+    open fun discardKey() {}
+
+    override fun seal(plain: ByteArray, context: ByteArray): ByteArray = try {
+        sealWithCurrentKey(plain, context)
+    } catch (e: GeneralSecurityException) {
+        if (!e.meansTheKeyIsBroken()) throw e
+        discardKey()
+        sealWithCurrentKey(plain, context)
+    }
+
+    private fun GeneralSecurityException.meansTheKeyIsBroken() =
+        this is UnrecoverableKeyException || this is InvalidKeyException || this is IllegalBlockSizeException
+
+    private fun sealWithCurrentKey(plain: ByteArray, context: ByteArray): ByteArray {
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, sealingKey())
         cipher.updateAAD(context)

@@ -1,6 +1,7 @@
 package app.msime.android.services
 
 import app.msime.android.net.Endpoint
+import app.msime.android.net.FailureReason
 import app.msime.android.net.FakeServer
 import app.msime.android.net.Harness
 import app.msime.android.net.NetFeature
@@ -9,7 +10,9 @@ import app.msime.android.net.request
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ConnectionTesterTest {
@@ -37,12 +40,32 @@ class ConnectionTesterTest {
 
     @Test
     fun aRefusalByTheServerCarriesStatusAndItsExplanation() {
-        FakeServer { it.respond(401, "bad key") }.use { server ->
+        FakeServer { it.respond(401, """{"error":{"code":"invalid_api_key"}}""") }.use { server ->
             val failed = outcome(server.url) as ConnectionOutcome.Failed
             assertEquals(ConnectionFailure.REJECTED, failed.failure)
             assertEquals(401, failed.status)
-            assertEquals("bad key", failed.detail)
+            assertEquals("invalid_api_key", failed.detail)
+            assertEquals(FailureReason.KEY, failed.reason)
         }
+    }
+
+    @Test
+    fun aKeyEchoedByTheServerReachesNeitherTheOutcomeNorTheLog() {
+        val key = "sk-echo-marker-9Zq"
+        val bodies = listOf(
+            "Incorrect API key provided: $key",
+            """{"error":{"message":"Incorrect API key provided: $key","code":"invalid_api_key"}}""",
+            """{"error":{"code":"$key","type":"$key"},"code":"$key","message":"$key"}""",
+            "<Error><Code>$key</Code><AWSAccessKeyId>$key</AWSAccessKeyId></Error>"
+        )
+        for (body in bodies) {
+            FakeServer { it.respond(401, body, listOf("x-echo: $key")) }.use { server ->
+                val failed = outcome(server.url) as ConnectionOutcome.Failed
+                assertFalse(failed.detail, key in failed.detail)
+            }
+        }
+        assertEquals(bodies.size, harness.log.size)
+        assertTrue(harness.log.none { key in it })
     }
 
     @Test(expected = IllegalArgumentException::class)

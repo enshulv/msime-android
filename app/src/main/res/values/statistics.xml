@@ -2,7 +2,7 @@
 <resources>
     <string name="statistics_title" translatable="false">输入统计</string>
     <string name="statistics_switch" translatable="false">记录输入统计</string>
-    <string name="statistics_explanation" translatable="false">只在本机记录字数与活跃时长，不记录输入内容，不联网。</string>
+    <string name="statistics_explanation" translatable="false">只在本机记录字数、活跃时长、按键次数和选词次数，不记录输入内容，不联网。</string>
     <string name="statistics_off" translatable="false">统计当前已关闭</string>
     <string name="statistics_empty" translatable="false">还没有统计数据</string>
     <string name="statistics_carried_over" translatable="false">升级前累计：字数 %1$d · 按键 %2$d</string>
@@ -26,7 +26,7 @@
         <item>365 天</item>
     </string-array>
     <string name="diagnostic_log_title" translatable="false">诊断日志</string>
-    <string name="diagnostic_log_explanation" translatable="false">只记事件名、耗时、计数和错误码，不记录按键、输入内容和应用名。日志只存在本机，不会自动发送。</string>
+    <string name="diagnostic_log_explanation" translatable="false">记事件名、耗时、计数、错误码、机型、系统版本和联网请求的主机名，不记录按键、输入内容和应用名。日志只存在本机，不会自动发送；导出的文件里带着这些主机名，含自建服务的。</string>
     <string name="diagnostic_log_export" translatable="false">导出日志</string>
     <string name="diagnostic_log_delete" translatable="false">删除日志</string>
     <string name="diagnostic_log_exported" translatable="false">日志已导出</string>

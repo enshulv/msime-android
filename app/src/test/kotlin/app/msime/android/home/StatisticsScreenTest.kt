@@ -4,8 +4,11 @@ import android.content.DialogInterface
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
+import android.widget.CompoundButton
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import app.msime.android.R
+import app.msime.android.R
 import app.msime.android.data.dataExecutor
 import app.msime.android.data.statistics.CharCounts
 import app.msime.android.data.statistics.Increment
@@ -18,6 +21,7 @@ import java.time.LocalDate
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -68,9 +72,23 @@ class StatisticsScreenTest {
     }
 
     @Test
+    fun everyRetentionChoiceHasAName() {
+        val names = context.resources.getStringArray(R.array.statistics_retention_names)
+
+        assertEquals(Retention.entries.size, names.size)
+    }
+
+    @Test
+    fun everyRetentionChoiceHasAName() {
+        val names = context.resources.getStringArray(R.array.statistics_retention_names)
+
+        assertEquals(Retention.entries.size, names.size)
+    }
+
+    @Test
     fun offAndEmptyShowsOnlyTheSwitchAndTheExplanation() {
         val text = open().text()
-        assertTrue(text, "只在本机记录字数与活跃时长，不记录输入内容，不联网。" in text)
+        assertTrue(text, "只在本机记录字数、活跃时长、按键次数和选词次数，不记录输入内容，不联网。" in text)
         assertTrue(text, "累计" !in text)
         assertTrue(text, "清空统计数据" !in text)
     }
@@ -90,6 +108,50 @@ class StatisticsScreenTest {
         settings.raw().edit().putInt("stats_chars", 42).putInt("stats_keys", 77).commit()
         val text = open().text()
         assertTrue(text, "升级前累计：字数 42 · 按键 77" in text)
+    }
+
+    private fun StatisticsActivity.switch() = views().filterIsInstance<CompoundButton>().first()
+
+    private fun countBeforeTheUpgrade() {
+        settings.raw().edit().putInt("stats_chars", 42).putInt("stats_keys", 77).commit()
+    }
+
+    @Test
+    fun someoneWhoWasCountedWithoutASwitchSeesItOnAndCanTurnItOffForGood() {
+        countBeforeTheUpgrade()
+        val screen = open()
+        assertTrue(screen.switch().isChecked)
+
+        screen.switch().toggle()
+        settle()
+
+        assertFalse(open().switch().isChecked)
+        assertEquals(42L, store.read().carriedOver?.chars)
+    }
+
+    @Test
+    fun someoneWhoHadTurnedStatisticsOffStaysOffAndKeepsTheOldCounts() {
+        settings.setBool(SettingKeys.StatisticsEnabled.STORAGE, false)
+        countBeforeTheUpgrade()
+
+        val screen = open()
+
+        assertFalse(screen.switch().isChecked)
+        assertTrue(screen.text(), "升级前累计：字数 42 · 按键 77" in screen.text())
+    }
+
+    @Test
+    fun clearingRemovesTheCountsFromBeforeTheUpgradeForGood() {
+        countBeforeTheUpgrade()
+        val screen = open()
+
+        screen.click("清空统计数据")
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(DialogInterface.BUTTON_POSITIVE).performClick()
+        settle()
+
+        assertEquals(Snapshot(), store.read())
+        assertEquals(0, settings.statChars() + settings.statKeys())
+        assertTrue("升级前累计" !in open().text())
     }
 
     @Test

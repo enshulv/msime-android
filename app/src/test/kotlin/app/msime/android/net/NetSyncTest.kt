@@ -59,10 +59,10 @@ class NetSyncTest {
         }.use { server ->
             harness.client.execute(request(server.url, feature = NetFeature.SYNC, saveTo = target)).failure()
         }
-        FakeServer { it.respond(404, "gone") }.use { server ->
+        FakeServer { it.respond(404, "<Error><Code>NoSuchKey</Code></Error>") }.use { server ->
             val failure = harness.client
                 .execute(request(server.url, feature = NetFeature.SYNC, saveTo = target)).failure()
-            assertEquals("gone", failure.detail())
+            assertEquals("NoSuchKey", failure.code)
         }
         assertEquals("old", target.readText())
         assertEquals(listOf("snapshot.zip"), folder.root.list()?.toList())
