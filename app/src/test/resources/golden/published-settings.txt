@@ -31,6 +31,8 @@ keyboard_height_percent 0
 keyboard_theme auto auto,material_light,material_dark,pixel_light,pixel_dark,nord_dark,amoled_black,transparent_dark
 keyboard_type 0 full,nine,fourteen,eighteen
 long_press_delay 300
+network.proxy_mode system system,none,custom
+network.proxy_server 
 opt_chinese_punctuation true
 opt_english_mix true
 opt_full_width false
