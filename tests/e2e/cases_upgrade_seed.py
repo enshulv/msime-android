@@ -5,5 +5,8 @@ CASES = [
          ("add_phrase", "bvbq", "phrasehello"), ("field", "text"),
          ("type", "shijie"), ("cand", 1), expect("时节", ""),
          ("field", "text"), ("type", "shijie"), ("key", "space"), expect("时节", ""),
-         ("toggle_setting", "记录剪贴板历史"), ("field", "text")),
+         ("toggle_setting", "DATA", "utility.clipboard_history", "clipboard_enabled", "false"),
+         ("toggle_setting", "KEYBOARD", "android.popup_on_key_press", "popup_on_key_press", "false"),
+         ("toggle_setting", "LANGUAGE", "input.wubi_code_hint", "input.wubi_code_hint", "true"),
+         ("field", "text")),
 ]

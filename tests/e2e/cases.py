@@ -27,6 +27,17 @@ WUBI = {"chinese_scheme": 2}
 ZHUYIN = {"chinese_scheme": 3}
 NINE = {"keyboard_type": 1}
 
+CLIPBOARD_HISTORY = ("DATA", "utility.clipboard_history", "clipboard_enabled")
+SETTINGS_PAGES = ("LANGUAGE", "CANDIDATES", "KEYBOARD", "APPEARANCE", "VOICE", "ONLINE", "DATA", "HARDWARE",
+                  "ABOUT")
+
+
+def walk_settings(session):
+    session.walk_screens("settings")
+    for page in SETTINGS_PAGES:
+        session.open_settings(page)
+        session.walk_screens(f"settings-{page.lower()}")
+
 
 
 POPUP_MENU = ("弹出菜单是输入法窗口上一个可获得焦点的 PopupWindow；Android 14 在它拿到焦点时收起键盘，"
@@ -200,9 +211,9 @@ CASES = [
          prefs={"clipboard_limit": 50}),
     case("clipboard-skips-sensitive-clip", ("copy_sensitive", "topsecret"), ("copy", "plainclip"),
          ("clipboard", {"present": ["plainclip"], "absent": ["topsecret"]})),
-    case("clipboard-off-applies-at-once", ("copy", "beforeoff"), ("toggle_setting", "记录剪贴板历史"),
+    case("clipboard-off-applies-at-once", ("copy", "beforeoff"), ("toggle_setting", *CLIPBOARD_HISTORY, "false"),
          ("field", "text"), ("copy", "afteroff"), ("clipboard", {"present": ["beforeoff"], "absent": ["afteroff"]})),
-    case("clipboard-on-applies-at-once", ("toggle_setting", "记录剪贴板历史"), ("field", "text"),
+    case("clipboard-on-applies-at-once", ("toggle_setting", *CLIPBOARD_HISTORY, "true"), ("field", "text"),
          ("copy", "afteron"), ("clipboard", {"present": ["afteron"]}), prefs={"clipboard_enabled": False}),
     *[case(f"private-{field.replace('_', '-')}-records-nothing",
            ("copy", "hiddenclip"), ("toolbar", "emoji"), ("wait_text", "ABC"), ("picker", 0), ("tap_text", "ABC"),
@@ -242,7 +253,7 @@ CASES = [
          ("type", "bvbq"), expect("", "bvbq"), ("shot", "candidates"), ("key", "space"),
          expect("phrasehello", "")),
 
-    case("screens-settings", ("toolbar", "settings"), ("call", lambda s: s.walk_screens("settings"))),
+    case("screens-settings", ("toolbar", "settings"), ("call", walk_settings)),
     case("screens-dictionary", ("toolbar", "menu"), ("tap_text", "用户词库与短语"),
          ("call", lambda s: s.walk_screens("dictionary"))),
     case("screens-home",
