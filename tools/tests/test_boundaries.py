@@ -1,7 +1,7 @@
 import unittest
 
 from project import BOUNDARIES
-from support import JAVA, RepoTest
+from support import JAVA, RepoTest, run_checks
 
 SERVICE = "app/src/main/java/app/msime/android/core/MsimeInputService.kt"
 
@@ -35,6 +35,20 @@ class DependencyTest(RepoTest):
         self.write(JAVA + "settings/Store.kt",
                    "package app.msime.android.settings\n\nimport app.msime.android.settings.Screen\n\nclass Store(val screen: Screen)\n")
         self.assertBlocked("dependency", "settings 引用了 settings/ui", base=None)
+
+    def test_removing_a_registration_whose_files_remain_is_listed_as_loosening(self):
+        split = (BOUNDARIES.replace('\nsettings = ["theme"]\n', '\nsettings = []\n"settings/ui" = ["settings", "theme"]\n')
+                 .replace("android_files_max = 1", "android_files_max = 2")
+                 + '\n[[legacy.android_file]]\nfile = "settings/Screen"\nacts_as = "settings/ui"\n')
+        self.write("contracts/boundaries.toml", split)
+        self.write(JAVA + "settings/Screen.kt", "package app.msime.android.settings\n\nclass Screen\n")
+        self.write(JAVA + "settings/ui/Page.kt", "package app.msime.android.settings.ui\n\nclass Page\n")
+        self.commit_base()
+        self.write("contracts/boundaries.toml", BOUNDARIES)
+        report = run_checks(self.root, base="base")
+        notes = "\n".join([str(f) for f in report.findings] + report.notes)
+        self.assertIn("删掉了子包登记 settings/ui", notes)
+        self.assertIn("删掉了 legacy.android_file 里还在的 settings/Screen", notes)
 
     def test_services_may_not_use_each_other(self):
         self.kotlin("services/cloud/Cloud.kt", imports=["app.msime.android.services.ai.Ai"])

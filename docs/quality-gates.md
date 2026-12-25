@@ -14,7 +14,7 @@
 | 提交前、推送前 | `tools/gate.sh --quick`、`tools/gate.sh` | 装了 git hook 就拦 |
 | PR | CI 跑全部闸门 | 拦，以它为准 |
 
-CI 只在 `main`、`develop` 的推送和 PR 上触发。PR 上另取基线版本的 `tools/`，对 PR 的树再查一遍，同一个 PR 删掉一项检查也躲不过这一遍。
+CI 只在 `main`、`develop` 的推送和 PR 上触发。PR 上另取基线版本的 `tools/`，对 PR 的树再查一遍，同一个 PR 删掉一项检查也躲不过这一遍。`tools/gate.sh` 在本地跑同一条命令，基线取本地找到的那一个。
 
 ## PR 上按改动范围跳过
 

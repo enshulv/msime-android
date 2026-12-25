@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 
+from realrepo import RealRepoTest
 from support import JAVA, TOOLS, RepoTest
 
 import check_pr  # noqa: E402
@@ -105,6 +106,25 @@ class PullRequestTest(unittest.TestCase):
             self.assertEqual([], check_pr.check_commit_message(ok), ok)
         self.assertTrue(check_pr.check_commit_message("update\n"))
         self.assertTrue(check_pr.check_commit_message("feat: x\n\nCo-authored-by: Claude <a@example.invalid>\n"))
+
+
+class GateBaseChecksTest(RealRepoTest):
+    def run_gate(self, expression):
+        probe = "import sys; sys.path.insert(0, 'tools'); import subprocess, gate; " + expression
+        return subprocess.run([sys.executable, "-B", "-c", probe], cwd=self.root, capture_output=True,
+                              env=dict(os.environ, PYTHONUTF8="1", GATE_BASE="base"))
+
+    def test_the_base_version_of_the_checks_judges_this_tree(self):
+        self.replace("tools/checks/dependencies.py", "yield source.line_of(text, offset), target", "continue")
+        self.write(JAVA + "settings/Probe.kt",
+                   "package app.msime.android.settings\n\nimport app.msime.android.ime.Anything\n\nclass Probe(val a: Anything)\n")
+        found = self.run_gate("sys.exit(subprocess.run(gate.base_checks('base')).returncode)")
+        self.assertNotEqual(0, found.returncode)
+        self.assertIn("[dependency]", (found.stdout + found.stderr).decode("utf-8", "replace"))
+
+    def test_both_gate_modes_run_it(self):
+        found = self.run_gate("print(all('基线版本的检查' in [n for n, _ in gate.steps(q)] for q in (True, False)))")
+        self.assertEqual("True", found.stdout.decode().strip(), found.stderr.decode("utf-8", "replace"))
 
 
 if __name__ == "__main__":
