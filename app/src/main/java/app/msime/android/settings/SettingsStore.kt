@@ -123,21 +123,6 @@ class SettingsStore(context: Context) {
         return true
     }
 
-    fun recordCommittedText(text: String?) {
-        if (text.isNullOrEmpty()) return
-        val chars = text.codePointCount(0, text.length)
-        prefs.edit().putInt(K_STATS_CHARS, getInt(K_STATS_CHARS, 0) + chars).apply()
-    }
-
-    fun recordKey() {
-        prefs.edit().putInt(K_STATS_KEYS, getInt(K_STATS_KEYS, 0) + 1).apply()
-    }
-
-    fun recordTypingTime(millis: Long) {
-        if (millis <= 0) return
-        prefs.edit().putLong(K_STATS_MS, prefs.getLong(K_STATS_MS, 0L) + millis).apply()
-    }
-
     fun statChars(): Int = getInt(K_STATS_CHARS, 0)
 
     fun statKeys(): Int = getInt(K_STATS_KEYS, 0)

@@ -1,8 +1,7 @@
 # 输入统计与诊断日志
 
-管辖代码：尚无实现
+管辖代码：`app/src/main/java/app/msime/android/data/statistics/`、`app/src/main/java/app/msime/android/data/diagnostics/`、`app/src/main/java/app/msime/android/home/StatisticsActivity.kt`、`app/src/main/java/app/msime/android/home/DiagnosticLogActivity.kt`
 
-<!-- 不在本仓：general.diagnostic_log -->
 
 本页给实现与测试的人，规定输入统计记什么、怎么算、保留多久、怎么展示，以及本地诊断日志。两者都只存在本机，都不含输入内容。
 
@@ -180,5 +179,5 @@
 | 1 | 分类、活跃时间、聚合指标、保留边界的纯 Kotlin 计算与单元测试 | `data` | 无 |
 | 2 | 设置项进契约 | `contracts/settings/`、`settings` | 无 |
 | 3 | 存储、清理、旧计数迁移；事件从唯一的上屏出口送入；敏感输入框不记 | `data`、`ime` | 1、2 |
-| 4 | 统计页 | `settings.ui` | 3 |
-| 5 | 诊断日志与导出 | `data`、`settings.ui` | 2 |
+| 4 | 统计页 | `home` | 3 |
+| 5 | 诊断日志与导出 | `data`、`home` | 2 |
