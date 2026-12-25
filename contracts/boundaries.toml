@@ -34,18 +34,19 @@ source_roots = ["app/src/main/java", "app/src/main/kotlin", "app/src/debug/kotli
 package = "app.msime.android"
 
 [android.packages]
-ime = ["keyboard", "candidates", "panels", "home", "services", "handwriting", "data", "engine", "settings", "credentials", "net", "theme"]
+ime = ["keyboard", "candidates", "panels", "home", "services", "handwriting", "data", "engine", "settings", "settings/ui", "credentials", "net", "theme"]
 keyboard = ["candidates", "panels", "home", "data", "handwriting", "theme"]
 candidates = ["keyboard", "panels", "home", "data", "handwriting", "theme"]
 panels = ["keyboard", "candidates", "home", "data", "handwriting", "theme"]
-home = ["keyboard", "candidates", "panels", "data", "handwriting", "theme", "settings"]
+home = ["keyboard", "candidates", "panels", "data", "handwriting", "theme", "settings", "settings/ui"]
 services = ["data", "engine", "settings", "credentials", "net", "theme"]
 handwriting = ["engine", "settings", "theme"]
 data = ["engine", "settings"]
 engine = []
 settings = ["theme"]
-credentials = ["settings"]
-net = ["settings"]
+"settings/ui" = ["settings", "theme", "credentials", "services"]
+credentials = []
+net = ["settings", "credentials"]
 theme = ["settings"]
 e2e = []
 
@@ -68,7 +69,7 @@ engine_files = [
   "engine/src/syllable_data.inc",
 ]
 
-android_files_max = 9
+android_files_max = 10
 dependency_max = 7
 api_max = 3
 
@@ -107,6 +108,10 @@ acts_as = "keyboard"
 [[legacy.android_file]]
 file = "dictionary/DictionaryActivity"
 acts_as = "home"
+
+[[legacy.android_file]]
+file = "settings/SettingsActivity"
+acts_as = "settings/ui"
 
 [[legacy.dependency]]
 file = "keyboard/CandidateView"

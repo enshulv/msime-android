@@ -1,5 +1,6 @@
 import unittest
 
+from project import BOUNDARIES
 from support import JAVA, RepoTest
 
 SERVICE = "app/src/main/java/app/msime/android/core/MsimeInputService.kt"
@@ -13,6 +14,27 @@ class DependencyTest(RepoTest):
     def test_qualified_reference_without_import_is_blocked(self):
         self.kotlin("keyboard/Key.kt", "val e: app.msime.android.engine.Engine? = null")
         self.assertBlocked("dependency", "engine")
+
+    def test_a_registered_subpackage_has_its_own_rules_and_its_parent_may_not_use_it(self):
+        self.write("contracts/boundaries.toml",
+                   BOUNDARIES.replace('\nsettings = ["theme"]\n', '\nsettings = []\n"settings/ui" = ["settings", "theme"]\n'))
+        page = "package app.msime.android.settings.ui\n\nimport app.msime.android.theme.Ui\n\nclass Page(val look: Ui)\n"
+        self.write(JAVA + "settings/ui/Page.kt", page)
+        self.assertClean(base=None)
+        self.write(JAVA + "settings/Store.kt",
+                   "package app.msime.android.settings\n\nimport app.msime.android.settings.ui.Page\n\nclass Store(val page: Page)\n")
+        self.assertBlocked("dependency", "settings 引用了 settings/ui", base=None)
+
+    def test_a_legacy_file_acting_as_a_subpackage_follows_its_rules(self):
+        self.write("contracts/boundaries.toml",
+                   BOUNDARIES.replace('\nsettings = ["theme"]\n', '\nsettings = []\n"settings/ui" = ["settings", "theme"]\n').replace("android_files_max = 1", "android_files_max = 2")
+                   + '\n[[legacy.android_file]]\nfile = "settings/Screen"\nacts_as = "settings/ui"\n')
+        self.write(JAVA + "settings/Screen.kt",
+                   "package app.msime.android.settings\n\nimport app.msime.android.theme.Ui\n\nclass Screen(val look: Ui)\n")
+        self.assertClean(base=None)
+        self.write(JAVA + "settings/Store.kt",
+                   "package app.msime.android.settings\n\nimport app.msime.android.settings.Screen\n\nclass Store(val screen: Screen)\n")
+        self.assertBlocked("dependency", "settings 引用了 settings/ui", base=None)
 
     def test_services_may_not_use_each_other(self):
         self.kotlin("services/cloud/Cloud.kt", imports=["app.msime.android.services.ai.Ai"])
