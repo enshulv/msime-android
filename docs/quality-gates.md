@@ -54,6 +54,7 @@ CI 只在 `main`、`develop` 的推送和 PR 上触发。PR 上另取基线版�
 | 新测试咬得住 | 每个改到 `engine/` 或 `app/src/main` 的 `fix` 提交，拿它自己改的测试跑它修复前的代码，要有这些测试里的用例失败。没有这类提交而 PR 标题是 `fix` 时，拿整个 PR 对基线做同样的事。编译不过、环境故障都不算失败 | `tools/prove_red.sh` |
 | 引擎测试 | 行为回归 | `tests/run_tests.sh` |
 | 内存与未定义行为 | 越界、释放后使用、整数溢出 | 同一批测试加 ASan、UBSan |
+| 工作流权限与固定版本 | 工作流声明了只读以外的权限，或 action 没固定到提交号 | `tools/tests/test_workflows.py` |
 | 改动行覆盖 | 引擎里新写的代码没有任何测试执行过 | `tools/changed_coverage.py` |
 | 警告 | 编译警告当错误 | `engine/CMakeLists.txt`、Gradle |
 | 格式与 lint | clang-format、ktlint、Android Lint | `tools/gate.sh` |
