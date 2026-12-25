@@ -13,6 +13,7 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "0.1.0"
+        testInstrumentationRunner = "android.test.InstrumentationTestRunner"
         // Service label override so a debug build can coexist with another
         // installation of the release id on a test device.
         manifestPlaceholders["imeLabel"] = "@string/ime_name"
@@ -55,6 +56,9 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    useLibrary("android.test.base")
+    useLibrary("android.test.runner")
 
     testOptions {
         unitTests.isReturnDefaultValues = true
@@ -99,8 +103,9 @@ val excludedTests = providers.environmentVariable("TEST_SHARD_EXCLUDED")
     .map { path -> File(path).readLines().filter(String::isNotBlank) }
     .orElse(emptyList())
 
+val robolectricSdk29: Configuration by configurations.creating { isTransitive = false }
 val robolectricSdk34: Configuration by configurations.creating { isTransitive = false }
-val robolectricRuntimes = mapOf(34 to robolectricSdk34)
+val robolectricRuntimes = mapOf(29 to robolectricSdk29, 34 to robolectricSdk34)
 val robolectricRuntimeDir = layout.buildDirectory.dir("robolectric-runtimes")
 val fetchRobolectricRuntimes = tasks.register<Sync>("fetchRobolectricRuntimes") {
     robolectricRuntimes.values.forEach { from(it) }
@@ -121,8 +126,10 @@ tasks.withType<Test>().configureEach {
 dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.1")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.13")
+    robolectricSdk29("org.robolectric:android-all-instrumented:10-robolectric-5803371-i6")
     robolectricSdk34("org.robolectric:android-all-instrumented:14-robolectric-10818077-i6")
 }
 
