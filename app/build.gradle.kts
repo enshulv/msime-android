@@ -95,9 +95,14 @@ val buildHostEngine = tasks.register<Exec>("buildHostEngine") {
     }
 }
 
+val excludedTests = providers.environmentVariable("TEST_SHARD_EXCLUDED")
+    .map { path -> File(path).readLines().filter(String::isNotBlank) }
+    .orElse(emptyList())
+
 tasks.withType<Test>().configureEach {
     dependsOn(buildHostEngine)
     systemProperty("java.library.path", hostEngineDir.get().asFile.path)
+    exclude(excludedTests.get())
 }
 
 dependencies {

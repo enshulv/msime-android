@@ -14,6 +14,7 @@ import app.msime.android.core.MsimeEngine
 import app.msime.android.core.MsimeInputService
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayouts
+import app.msime.android.testing.EndOfTest
 import java.lang.reflect.Proxy
 import org.robolectric.Robolectric
 import org.robolectric.RuntimeEnvironment
@@ -29,6 +30,7 @@ class ServiceHarness(inputType: Int = InputType.TYPE_CLASS_TEXT) {
     val service: MsimeInputService = Robolectric.buildService(MsimeInputService::class.java).create().get()
 
     init {
+        EndOfTest.release { if (field("engine") != null) service.onDestroy() }
         var waited = 0
         while (field("engineReady") != true) {
             check(waited++ < 600) { "engine did not load" }
