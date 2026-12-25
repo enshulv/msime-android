@@ -15,7 +15,7 @@ ENGINE_SIDE_INSIDE_APPLICATION = (
     "app/src/main/java/app/msime/android/settings/SettingCatalog.kt",
 )
 APPLICATION_FILES = ("app/src/main/AndroidManifest.xml",)
-CONDITIONAL_JOBS = {"engine": "engine", "sanitize": "engine", "android": "android"}
+CONDITIONAL_JOBS = {"engine": "engine", "sanitize": "engine", "android": "android", "unit": "android"}
 UNCONDITIONAL_JOBS = ("scope", "checks")
 EVERYTHING = {"engine": "run", "android": "run"}
 FULLY_CHECKED_BRANCHES = ("main", "develop")
