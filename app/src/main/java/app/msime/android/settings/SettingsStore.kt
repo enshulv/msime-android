@@ -106,6 +106,23 @@ class SettingsStore(context: Context) {
     fun showCandidateComment(): Boolean =
         getBool(SettingKeys.AndroidShowCandidateComment.STORAGE, SettingKeys.AndroidShowCandidateComment.DEFAULT)
 
+    fun proxyMode(): String = SettingKeys.NetworkProxyMode.read(getString(SettingKeys.NetworkProxyMode.STORAGE, null))
+
+    fun setProxyMode(mode: String): Boolean {
+        if (mode !in SettingKeys.NetworkProxyMode.VALUES) return false
+        setString(SettingKeys.NetworkProxyMode.STORAGE, mode)
+        return true
+    }
+
+    fun proxyServer(): String =
+        getString(SettingKeys.NetworkProxyServer.STORAGE, null) ?: SettingKeys.NetworkProxyServer.DEFAULT
+
+    fun setProxyServer(text: String): Boolean {
+        val stored = if (text.isBlank()) "" else ProxyAddress.parse(text)?.toString() ?: return false
+        setString(SettingKeys.NetworkProxyServer.STORAGE, stored)
+        return true
+    }
+
     fun recordCommittedText(text: String?) {
         if (text.isNullOrEmpty()) return
         val chars = text.codePointCount(0, text.length)

@@ -538,6 +538,25 @@ object SettingKeys {
         fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
     }
 
+    object NetworkProxyMode {
+        const val KEY = "network.proxy_mode"
+        const val STORAGE = "network.proxy_mode"
+        const val DEFAULT = "system"
+        val VALUES =
+            listOf(
+                "system",
+                "none",
+                "custom"
+            )
+        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
+    }
+
+    object NetworkProxyServer {
+        const val KEY = "network.proxy_server"
+        const val STORAGE = "network.proxy_server"
+        const val DEFAULT = ""
+    }
+
     object UtilityClipboardHistory {
         const val KEY = "utility.clipboard_history"
         const val STORAGE = "clipboard_enabled"

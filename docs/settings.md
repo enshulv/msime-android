@@ -69,6 +69,8 @@
 | `input.wubi_mixed_pinyin` | 关 |  | 五笔拼音混输 | [wubi](features/wubi.md) |
 | `input.wubi_schema` | wubi86 | wubi86, wubi98, wubixsj | 五笔版本 | [wubi](features/wubi.md) |
 | `input.wubi_z_mode` | off | off, wildcard | 五笔 z 键 | [wubi](features/wubi.md) |
+| `network.proxy_mode` | system | system, none, custom | 代理方式 | [network](features/network.md) |
+| `network.proxy_server` | 空 |  | HTTP 代理地址（主机:端口） | [network](features/network.md) |
 | `utility.clipboard_history` | 开 |  | 记录剪贴板历史 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `utility.date_time_candidates` | 开 |  | 日期时间混入候选 | [mixed-candidates](features/mixed-candidates.md) |
 | `utility.quick_phrase_candidates` | 开 |  | 快捷短语混入候选 | [mixed-candidates](features/mixed-candidates.md) |

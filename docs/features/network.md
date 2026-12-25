@@ -1,6 +1,6 @@
 # 联网基础
 
-管辖代码：尚无实现
+管辖代码：`app/src/main/java/app/msime/android/net/`、`app/src/main/java/app/msime/android/credentials/`
 
 云候选、AI 联想、在线翻译共用的规则：什么时候能发请求、发什么、多久超时、怎么取消、代理、密钥和日志。
 本页给实现与测试的人。各功能自己的协议见 [cloud-and-ai.md](cloud-and-ai.md) 和 [translation.md](translation.md)。
