@@ -62,6 +62,7 @@ LGPL-2.1 许可证全文见 `LICENSE-fcitx5-android-LGPL-2.1.txt`（与 `LICENSE
 - 协议：Apache-2.0
 - 版权：Copyright Square, Inc.
 - 使用方式：`com.squareup.okhttp3:okhttp:4.12.1` 作为依赖打进安装包，Okio 随它引入；联网只经 `net` 包使用。
+- 包内的 `okhttp3/internal/publicsuffix/publicsuffixes.gz` 由 [Public Suffix List](https://publicsuffix.org/list/public_suffix_list.dat) 编成，按 MPL-2.0 提供，许可全文见 <https://mozilla.org/MPL/2.0/>。
 
 ### 随包程序库
 

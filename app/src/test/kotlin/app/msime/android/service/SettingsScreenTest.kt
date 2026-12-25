@@ -19,6 +19,7 @@ import app.msime.android.settings.ScriptDisplay
 import app.msime.android.settings.SettingCatalog
 import app.msime.android.settings.SettingPage
 import app.msime.android.settings.SettingsActivity
+import app.msime.android.settings.ui.ExternalEntries
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.junit.After
@@ -75,7 +76,11 @@ class SettingsScreenTest {
     }
 
     private fun click(title: String) {
-        generateSequence(label(title)) { it.parent as? View }.first { it.hasOnClickListeners() }.performClick()
+        views().filter { it is TextView && it.text.toString() == title }
+            .firstNotNullOf { label ->
+                generateSequence(label) { it.parent as? View }.firstOrNull { it.hasOnClickListeners() }
+            }
+            .performClick()
         idle()
     }
 
@@ -185,6 +190,20 @@ class SettingsScreenTest {
         controller.recreate()
 
         assertEquals(entry, field.get(controller.get()))
+    }
+
+    @Test
+    fun everyDeclaredSettingsEntryOpensFromItsPage() {
+        val entries = ExternalEntries.load(application)
+        assertEquals(
+            setOf("DictionaryActivity", "UpdateActivity", "StatisticsActivity", "DiagnosticLogActivity"),
+            entries.map { it.component.className.substringAfterLast('.') }.toSet()
+        )
+        for (entry in entries) {
+            open(entry.item.page)
+            click(entry.item.title)
+            assertEquals(entry.component, shadowOf(screen).nextStartedActivity.component)
+        }
     }
 
     @Test

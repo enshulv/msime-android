@@ -32,7 +32,7 @@ class PageHeaderTest {
             .getPackageInfo(context.packageName, PackageManager.GET_ACTIVITIES)
             .activities!!
             .map { it.name }
-            .filter { it.startsWith("app.msime.android.") }
+            .filter { it.startsWith("app.msime.android.") && !it.startsWith("app.msime.android.e2e.") }
     }
 
     private fun open(name: String): Activity {
