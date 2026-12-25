@@ -124,7 +124,7 @@ def check_collection(setting):
 def check_engine(setting):
     kind = setting["type"]
     check("member" in setting, setting, "engine setting needs a member")
-    check(setting.get("effect", "none") in EFFECTS, setting, "engine setting effect is none, requery or clear")
+    check(setting.get("effect") in EFFECTS, setting, "engine setting needs effect none, requery or clear")
     check(kind in ENGINE_TYPES, setting, "engine settings are bool, int, enum or string")
     if kind == "int":
         check("cpp_type" in setting, setting, "member needs cpp_type")
@@ -192,7 +192,10 @@ def load(root):
             raise ContractError(f"{name}: {error}") from error
         if set(data) - {"setting"}:
             raise ContractError(f"{name}: only [[setting]] entries are allowed")
-        settings += [dict(entry, file=name) for entry in data.get("setting", [])]
+        entries = data.get("setting", [])
+        if not isinstance(entries, list) or not all(isinstance(entry, dict) for entry in entries):
+            raise ContractError(f"{name}: write each setting as a [[setting]] table")
+        settings += [dict(entry, file=name) for entry in entries]
     if not settings:
         raise ContractError(f"{CONTRACTS}: no settings found")
     validate(settings)
@@ -247,7 +250,7 @@ def render_effects(settings):
     checks = "".join(
         f"    if (before.{s['member']} != after.{s['member']}) "
         f"effect = std::max(effect, OptionEffect::{s['effect'].capitalize()});\n"
-        for s in settings if s["scope"] == "engine" and s.get("effect", "none") != "none"
+        for s in settings if s["scope"] == "engine" and s["effect"] != "none"
     )
     if not any("effect" in s for s in settings):
         return ""

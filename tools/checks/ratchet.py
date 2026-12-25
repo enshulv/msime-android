@@ -177,9 +177,10 @@ def _check_assets(repo, comparison, report):
 def _settings(texts):
     found = {}
     for text in texts:
-        for setting in tomllib.loads(text).get("setting", []):
+        entries = tomllib.loads(text).get("setting", [])
+        for setting in entries if isinstance(entries, list) else []:
             name = setting.get("key") if setting.get("secret") else setting.get("storage")
-            if name:
+            if name and isinstance(name, str):
                 found[name] = setting
     return found
 

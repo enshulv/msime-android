@@ -235,6 +235,12 @@ class GeneratorTest(unittest.TestCase):
                 self.assertEqual(result.returncode, 1, name)
                 self.assertFalse((self.root / "engine").exists())
 
+    def test_an_engine_setting_without_effect_is_named_with_the_allowed_values(self):
+        self.contract(VALID.replace('effect = "none"\n', ""))
+        result = generate(self.root)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("general.sample: engine setting needs effect none, requery or clear", result.stderr)
+
     def test_invalid_typed_settings_are_rejected(self):
         for name, fields in INVALID.items():
             with self.subTest(name):
