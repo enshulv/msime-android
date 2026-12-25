@@ -10,11 +10,11 @@ int main(int argc, char **argv) {
     std::ifstream in(dict + "/../../../test/resources/golden/candidate-entry.txt", std::ios::binary);
     const std::string expected{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
     std::vector<std::string> fields;
-    msime::append_candidate_fields(fields, "你好", "ni'hao", "quanpin", 5);
+    msime::append_candidate_fields(fields, "你好", "ni'hao", "quanpin", 5, false);
     msime::append_candidate_fields(fields, "𠮷野😀",
                                    "a\x1f"
                                    "b",
-                                   "cloud", 0);
+                                   "cloud", 0, true);
     std::string written;
     for (const auto &field : fields) written += field + "\n";
     CHECK(!expected.empty());

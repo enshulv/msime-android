@@ -1,8 +1,10 @@
 #include "lookup/lookup.h"
 
+#include "lookup/completion.h"
 #include "msime/lookup/lattice.h"
 #include "msime/lookup/wubi.h"
 #include "msime/lookup/zhuyin.h"
+#include "msime/syllables.h"
 #include "msime/utf8.h"
 
 namespace msime {
@@ -16,7 +18,11 @@ DecodeOptions decode_options(const SessionOptions &options) {
     out.fuzzy_rules = options.fuzzy_rules;
     out.jianpin_enabled = options.jianpin_enabled;
     out.sentence_enabled = options.sentence_enabled;
-    out.prefix_completion_enabled = options.prefix_completion_enabled;
+    out.correction.transposition = options.autocorrect_transposition;
+    out.correction.neighbor = options.autocorrect_neighbor;
+    out.correction.deletion = options.autocorrect_deletion;
+    out.correction.insertion = options.autocorrect_insertion;
+    out.correction_marker = options.autocorrect_marker;
     out.max_candidates = kMaxCandidates;
     return out;
 }
@@ -38,6 +44,12 @@ std::vector<EnglishWord> all_words(const Dictionary &english) {
     return words;
 }
 
+bool typed_in_full(const Reading &reading) {
+    if (reading.kind == Reading::Kind::Grid) return true;
+    if (reading.kind == Reading::Kind::Pinyin) return is_complete_pinyin_input(reading.input);
+    return reading.kind == Reading::Kind::Syllables && reading.partial.empty();
+}
+
 } // namespace
 
 std::vector<Candidate> Lookup::correct_english(const Query &query) {
@@ -57,6 +69,15 @@ std::vector<Candidate> Lookup::correct_english(const Query &query) {
         out.push_back(std::move(candidate));
     }
     return out;
+}
+
+void Lookup::complete(const Query &query, const Reading &reading, const Candidate *first,
+                      std::vector<Candidate> &candidates) const {
+    const Resources &resources = query.resources;
+    if (!query.options.prefix_completion_enabled || !first || !resources.dictionary || !typed_in_full(reading)) return;
+    auto longer =
+        complete_long_word(*first, *resources.dictionary, resources.user, query.options.prefix_completion_min_chars);
+    if (longer) candidates.push_back(std::move(*longer));
 }
 
 std::vector<CandidateGroup> Lookup::find(const Query &query, const Reading &reading) {

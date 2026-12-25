@@ -49,6 +49,7 @@ struct SessionOptions {
     bool nine_key_english = true;
     bool uppercase_literal = true;
     bool prefix_completion_enabled = true;
+    int prefix_completion_min_chars = 4;
     bool sentence_enabled = true;
     bool english_enabled = true;
     bool mixed_emoji = true;
@@ -73,6 +74,11 @@ struct SessionOptions {
     bool wubi_four_code_auto_commit = true;
     bool wubi_mixed_pinyin = false;
     WubiZMode wubi_z_mode = static_cast<WubiZMode>(0);
+    bool autocorrect_deletion = false;
+    bool autocorrect_insertion = false;
+    bool autocorrect_marker = true;
+    bool autocorrect_neighbor = false;
+    bool autocorrect_transposition = false;
     bool mixed_date_time = true;
     bool date_time_mode = true;
     bool emoji_mode = false;

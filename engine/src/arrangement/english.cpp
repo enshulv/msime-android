@@ -92,11 +92,11 @@ void arrange_english(std::vector<Candidate> &candidates, const std::string &type
     cast_and_dedupe(candidates, typed);
 }
 
-void arrange_corrections(std::vector<Candidate> &candidates, const std::string &typed) {
+void arrange_corrections(std::vector<Candidate> &candidates, const std::string &typed, bool marked) {
     for (auto &candidate : candidates) {
-        candidate.source = source::kCorrection;
+        candidate.source = source::kEnglishCorrection;
         candidate.consumed_raw = static_cast<int>(typed.size());
-        candidate.marked = true;
+        candidate.marked = marked;
     }
     cast_and_dedupe(candidates, typed);
     candidates.insert(candidates.begin(), as_typed(typed));

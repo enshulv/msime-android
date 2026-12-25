@@ -17,6 +17,8 @@ class Lookup {
     std::vector<CandidateGroup> find(const Query &query, const Reading &reading);
     Conversion convert(const Query &query, const Reading &reading) const;
     std::vector<Candidate> correct_english(const Query &query);
+    void complete(const Query &query, const Reading &reading, const Candidate *first,
+                  std::vector<Candidate> &candidates) const;
     void reset() { nine_key_.reset(); }
 
   private:

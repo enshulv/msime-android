@@ -9,6 +9,7 @@ appearance.settings_traditional false
 appearance.theme_mode system system,light,dark
 appearance.theme_settings follow follow,light,dark
 appearance.tsf_preedit_style pinyin raw,pinyin,empty
+association.prefix_completion_min_chars 4
 chinese_scheme 0 quanpin,shuangpin,wubi,zhuyin
 clipboard_enabled true
 clipboard_limit 50 50,100,200,500,1000
@@ -88,6 +89,11 @@ opt_traditional false simplified,traditional
 opt_uppercase_literal true
 opt_v_mode true
 popup_on_key_press true
+quanpin.autocorrect_deletion false
+quanpin.autocorrect_insertion false
+quanpin.autocorrect_marker true
+quanpin.autocorrect_neighbor false
+quanpin.autocorrect_transposition false
 quick_phrase_enabled true
 show_candidate_comment true
 shuangpin_scheme 0 xiaohe,ziranma,shoudao,microsoft,sogou,ziguang,zhinengabc,guobiao,pinyinjiajia

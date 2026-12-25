@@ -438,6 +438,14 @@ object SettingKeys {
         const val DEFAULT = true
     }
 
+    object AssociationPrefixCompletionMinChars {
+        const val KEY = "association.prefix_completion_min_chars"
+        const val STORAGE = "association.prefix_completion_min_chars"
+        const val DEFAULT = 4
+        const val MIN = 3
+        const val MAX = 8
+    }
+
     object AssociationSentenceWordlattice {
         const val KEY = "association.sentence_wordlattice"
         const val STORAGE = "opt_sentence"
@@ -849,6 +857,36 @@ object SettingKeys {
         const val KEY = "network.proxy_server"
         const val STORAGE = "network.proxy_server"
         const val DEFAULT = ""
+    }
+
+    object QuanpinAutocorrectDeletion {
+        const val KEY = "quanpin.autocorrect_deletion"
+        const val STORAGE = "quanpin.autocorrect_deletion"
+        const val DEFAULT = false
+    }
+
+    object QuanpinAutocorrectInsertion {
+        const val KEY = "quanpin.autocorrect_insertion"
+        const val STORAGE = "quanpin.autocorrect_insertion"
+        const val DEFAULT = false
+    }
+
+    object QuanpinAutocorrectMarker {
+        const val KEY = "quanpin.autocorrect_marker"
+        const val STORAGE = "quanpin.autocorrect_marker"
+        const val DEFAULT = true
+    }
+
+    object QuanpinAutocorrectNeighbor {
+        const val KEY = "quanpin.autocorrect_neighbor"
+        const val STORAGE = "quanpin.autocorrect_neighbor"
+        const val DEFAULT = false
+    }
+
+    object QuanpinAutocorrectTransposition {
+        const val KEY = "quanpin.autocorrect_transposition"
+        const val STORAGE = "quanpin.autocorrect_transposition"
+        const val DEFAULT = false
     }
 
     object StatisticsEnabled {

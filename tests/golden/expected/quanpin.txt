@@ -7,7 +7,7 @@ zhongguo [zhong_guo|zhongguo] 12 d6d9f2efe9bb1546 ~ 中国/quanpin/zhongguo/8 ~ 
 space => 中国
   [|] 0 14650fb0739d0383
 ## each woxiangni
-woxiangni [wo_xiang_ni|woxiangni] 16 1b44ad53648f745b ~ 我想你/quanpin/woxiangni/9 ~ 我向你保证/completion//9 ~ 我向你道歉/completion//9 ~ 我向你/quanpin/woxiangni/9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7
+woxiangni [wo_xiang_ni|woxiangni] 14 b680a86f0c5cb72a ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2
 space => 我想你
   [|] 0 14650fb0739d0383
 ## each xian
@@ -15,7 +15,7 @@ xian [xian|xian] 44 0793e77b042c04c7 ~ 先/quanpin/xian/4 ~ 现/quanpin/xian/4 ~
 space => 先
   [|] 0 14650fb0739d0383
 ## each xi'an
-xi'an [xi'an|xi'an] 9 57ad17a4c80067bb ~ 西安/quanpin/xian/5 ~ 西岸/quanpin/xian/5 ~ 锡安/quanpin/xian/5 ~ 系/quanpin/xi/2 ~ 习/quanpin/xi/2 ~ 喜/quanpin/xi/2 ~ 西/quanpin/xi/2 ~ 息/quanpin/xi/2
+xi'an [xi'an|xi'an] 9 212c8cdf8d0a6df5 ~ 西安/quanpin/xian/5 ~ 西岸/quanpin/xian/5 ~ 锡安/quanpin/xian/5 ~ 系/quanpin/xi/3 ~ 习/quanpin/xi/3 ~ 喜/quanpin/xi/3 ~ 西/quanpin/xi/3 ~ 息/quanpin/xi/3
 space => 西安
   [|] 0 14650fb0739d0383
 ## each nihaoshijie
@@ -35,7 +35,7 @@ nih [nih|nih] 49 4f3d80c5fd60e30b ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 
 space => 你好
   [|] 0 14650fb0739d0383
 ## each zhonghuarenmin
-zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 14 0e1ce0456556632a ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中华人民共和国保险法/completion//14 ~ 中户啊人民/sentence//14 ~ 🇨🇳/emoji//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5
+zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 13 3ad452b5a04d52db ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 🇨🇳/emoji//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5
 space => 中华人民
   [|] 0 14650fb0739d0383
 ## each shijie
@@ -47,7 +47,7 @@ chuangqianmingyue [chuang_qian_ming_yue|chuangqianmingyue] 23 2d8feee2391a7b2f ~
 space => 床前明月
   [|] 0 14650fb0739d0383
 ## each makesizhu
-makesizhu [ma_ke_si_zhu|makesizhu] 12 9fd37aa305558576 ~ 马克思祝/sentence//9 ~ 马克思主义/completion//9 ~ 马克思主义原理/completion//9 ~ 吗/quanpin/ma/2 ~ 马/quanpin/ma/2 ~ 马克/quanpin/make/4 ~ 码/quanpin/ma/2 ~ 妈/quanpin/ma/2
+makesizhu [ma_ke_si_zhu|makesizhu] 11 678c9bcd87d97c6d ~ 马克思祝/sentence//9 ~ 马克思主义/completion//9 ~ 吗/quanpin/ma/2 ~ 马/quanpin/ma/2 ~ 马克/quanpin/make/4 ~ 码/quanpin/ma/2 ~ 妈/quanpin/ma/2 ~ 马克思/quanpin/makesi/6
 space => 马克思祝
   [|] 0 14650fb0739d0383
 ## each women
@@ -95,7 +95,7 @@ zhang' [zhang'|zhang'] 24 8f6eb7908f07ed7a ~ 张/quanpin/zhang/6 ~ 长/quanpin/z
 space => 张
   [|] 0 14650fb0739d0383
 ## each 'ni
-'ni ['ni|'ni] 24 be3fc7aa2c7c3d4b ~ 你/quanpin/ni/3 ~ 泥/quanpin/ni/3 ~ 拟/quanpin/ni/3 ~ 腻/quanpin/ni/3 ~ 逆/quanpin/ni/3 ~ 尼/quanpin/ni/3 ~ 妮/quanpin/ni/3 ~ 匿/quanpin/ni/3
+'ni [ni|ni] 38 d9f196ad7f6f9bd2 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2 ~ 匿/quanpin/ni/2
 space => 你
   [|] 0 14650fb0739d0383
 ## each qwrty
@@ -271,8 +271,8 @@ e [shi_jie|shijie] 19 b38eadf37aa1f5f1 ~ 世界/quanpin/shijie/6 ~ 时节/quanpi
 ## partial nihaoshijie
 nihaoshijie [ni_hao_shi_jie|nihaoshijie] 15 7b52cc136523aaee ~ 你好世界/sentence//11 ~ 你好是饥饿/sentence//11 ~ 你哈哦世界/sentence//11 ~ 你哈哦是饥饿/sentence//11 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/5 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2
 select 4 => 你
-  [hao_shi_jie|haoshijie] 23 f43915f5b2fe6445 ~ 好事饥饿/sentence//9 ~ 好世界广场/completion//9 ~ 好世界投资/completion//9 ~ 好世界/sentence//9 ~ 哈哦世界/sentence//9 ~ 哈哦是饥饿/sentence//9 ~ 好/quanpin/hao/3 ~ 哈/quanpin/ha/2
-select 6 => 好
+  [hao_shi_jie|haoshijie] 21 79f5d3c550a2c84d ~ 好事饥饿/sentence//9 ~ 好世界/sentence//9 ~ 哈哦世界/sentence//9 ~ 哈哦是饥饿/sentence//9 ~ 好/quanpin/hao/3 ~ 哈/quanpin/ha/2 ~ 号/quanpin/hao/3 ~ 好事/quanpin/haoshi/6
+select 4 => 好
   [shi_jie|shijie] 19 b38eadf37aa1f5f1 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 🗺️/emoji//6 ~ ☮️/emoji//6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3
 select 7 => 是
   [jie|jie] 45 20e365ad6e4ac033 ~ 姐/quanpin/jie/3 ~ 借/quanpin/jie/3 ~ 饥饿/quanpin/jie/3 ~ 接/quanpin/jie/3 ~ 结/quanpin/jie/3 ~ 解/quanpin/jie/3 ~ 节/quanpin/jie/3 ~ 界/quanpin/jie/3
@@ -318,13 +318,13 @@ u [zhong_hu|zhonghu] 8 a5661069024d3f67 ~ 中户/quanpin/zhonghu/7 ~ 🇨🇳/em
 a [zhong_hua|zhonghua] 11 99a13921034b17c0 ~ 中华/quanpin/zhonghua/8 ~ 种花/quanpin/zhonghua/8 ~ 🇨🇳/emoji//8 ~ 中户啊/sentence//8 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5
 r [zhonghuar|zhonghuar] 27 5af8fd97535b3764 ~ 中华人民共和国/prefix/zhonghuar/9 ~ 中华人民共和国与印度共和国联合声明/prefix/zhonghuar/9 ~ 中华人民共和国专利局/prefix/zhonghuar/9 ~ 中华人民共和国个人所得税法/prefix/zhonghuar/9 ~ 中华人民共和国中外合资经营企业所得税法/prefix/zhonghuar/9 ~ 中华人民共和国中小企业促进法/prefix/zhonghuar/9 ~ 中华人民共和国主席/prefix/zhonghuar/9 ~ 中华人民共和国主席令第六十五号/prefix/zhonghuar/9
 e [zhong_hua_re|zhonghuare] 12 92b4a9d84afd1699 ~ 🇨🇳/emoji//10 ~ 中华热/sentence//10 ~ 中户啊热/sentence//10 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
-n [zhong_hua_ren|zhonghuaren] 14 20506070aea80613 ~ 中户阿仁/sentence//11 ~ 中华人民共和国/completion//11 ~ 中华人民共和国保险法/completion//11 ~ 🇨🇳/emoji//11 ~ 中华人/sentence//11 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5
+n [zhong_hua_ren|zhonghuaren] 12 78cf222ee285845e ~ 中户阿仁/sentence//11 ~ 🇨🇳/emoji//11 ~ 中华人/sentence//11 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
 m [zhonghuarenm|zhonghuarenm] 25 92fedaee617b9945 ~ 中华人民共和国/prefix//12 ~ 中华人民共和国与印度共和国联合声明/prefix//12 ~ 中华人民共和国专利局/prefix//12 ~ 中华人民共和国个人所得税法/prefix//12 ~ 中华人民共和国中外合资经营企业所得税法/prefix//12 ~ 中华人民共和国中小企业促进法/prefix//12 ~ 中华人民共和国主席/prefix//12 ~ 中华人民共和国主席令第六十五号/prefix//12
 i [zhong_hua_ren_mi|zhonghuarenmi] 12 9a4222f7b9f74a06 ~ 🇨🇳/emoji//13 ~ 中户阿仁米/sentence//13 ~ 中华人米/sentence//13 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
-n [zhong_hua_ren_min|zhonghuarenmin] 14 0e1ce0456556632a ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中华人民共和国保险法/completion//14 ~ 中户啊人民/sentence//14 ~ 🇨🇳/emoji//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5
+n [zhong_hua_ren_min|zhonghuarenmin] 13 3ad452b5a04d52db ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 🇨🇳/emoji//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5
 < [zhong_hua_ren_mi|zhonghuarenmi] 12 9a4222f7b9f74a06 ~ 🇨🇳/emoji//13 ~ 中户阿仁米/sentence//13 ~ 中华人米/sentence//13 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
 < [zhonghuarenm|zhonghuarenm] 25 92fedaee617b9945 ~ 中华人民共和国/prefix//12 ~ 中华人民共和国与印度共和国联合声明/prefix//12 ~ 中华人民共和国专利局/prefix//12 ~ 中华人民共和国个人所得税法/prefix//12 ~ 中华人民共和国中外合资经营企业所得税法/prefix//12 ~ 中华人民共和国中小企业促进法/prefix//12 ~ 中华人民共和国主席/prefix//12 ~ 中华人民共和国主席令第六十五号/prefix//12
-< [zhong_hua_ren|zhonghuaren] 14 20506070aea80613 ~ 中户阿仁/sentence//11 ~ 中华人民共和国/completion//11 ~ 中华人民共和国保险法/completion//11 ~ 🇨🇳/emoji//11 ~ 中华人/sentence//11 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5
+< [zhong_hua_ren|zhonghuaren] 12 78cf222ee285845e ~ 中户阿仁/sentence//11 ~ 🇨🇳/emoji//11 ~ 中华人/sentence//11 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
 < [zhong_hua_re|zhonghuare] 12 92b4a9d84afd1699 ~ 🇨🇳/emoji//10 ~ 中华热/sentence//10 ~ 中户啊热/sentence//10 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
 < [zhonghuar|zhonghuar] 27 5af8fd97535b3764 ~ 中华人民共和国/prefix/zhonghuar/9 ~ 中华人民共和国与印度共和国联合声明/prefix/zhonghuar/9 ~ 中华人民共和国专利局/prefix/zhonghuar/9 ~ 中华人民共和国个人所得税法/prefix/zhonghuar/9 ~ 中华人民共和国中外合资经营企业所得税法/prefix/zhonghuar/9 ~ 中华人民共和国中小企业促进法/prefix/zhonghuar/9 ~ 中华人民共和国主席/prefix/zhonghuar/9 ~ 中华人民共和国主席令第六十五号/prefix/zhonghuar/9
 < [zhong_hua|zhonghua] 11 99a13921034b17c0 ~ 中华/quanpin/zhonghua/8 ~ 种花/quanpin/zhonghua/8 ~ 🇨🇳/emoji//8 ~ 中户啊/sentence//8 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5
@@ -338,38 +338,38 @@ n [zhong_hua_ren_min|zhonghuarenmin] 14 0e1ce0456556632a ~ 中华人民/sentence
 < [|] 0 14650fb0739d0383
 <empty 0
 ## partial woxiangni
-woxiangni [wo_xiang_ni|woxiangni] 16 1b44ad53648f745b ~ 我想你/quanpin/woxiangni/9 ~ 我向你保证/completion//9 ~ 我向你道歉/completion//9 ~ 我向你/quanpin/woxiangni/9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7
-select 5 => 我
+woxiangni [wo_xiang_ni|woxiangni] 14 b680a86f0c5cb72a ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2
+select 3 => 我
   [xiang_ni|xiangni] 18 efdacf90b553ca57 ~ 想你/quanpin/xiangni/7 ~ 香腻/quanpin/xiangni/7 ~ 像你/quanpin/xiangni/7 ~ 向你/quanpin/xiangni/7 ~ 先给你/jianpin//7 ~ 系昂你/sentence//7 ~ 想/quanpin/xiang/5 ~ 系/quanpin/xi/2
 select 6 => 想
   [ni|ni] 38 d9f196ad7f6f9bd2 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2 ~ 匿/quanpin/ni/2
 select 0 => 你
   [|] 0 14650fb0739d0383
 user wo:我:1 xiang:想:1 ni:你:1
-woxiangni [wo_xiang_ni|woxiangni] 16 1b44ad53648f745b ~ 我想你/quanpin/woxiangni/9 ~ 我向你保证/completion//9 ~ 我向你道歉/completion//9 ~ 我向你/quanpin/woxiangni/9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7
+woxiangni [wo_xiang_ni|woxiangni] 14 b680a86f0c5cb72a ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2
 ## learn zhonghuarenmin
-zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 14 0e1ce0456556632a ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中华人民共和国保险法/completion//14 ~ 中户啊人民/sentence//14 ~ 🇨🇳/emoji//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5
-select 2 => 中华人民共和国保险法
+zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 13 3ad452b5a04d52db ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 🇨🇳/emoji//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5
+select 2 => 中户啊人民
   [|] 0 14650fb0739d0383
-user zhong'hua'ren'min'gong'he'guo'bao'xian'fa:中华人民共和国保险法:1
-zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 14 d110581739b82fd4 ~ 中华人民共和国保险法/completion//14 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 🇨🇳/emoji//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5
-pin 中户啊人民 => 0
-  [zhong_hua_ren_min|zhonghuarenmin] 14 d110581739b82fd4 ~ 中华人民共和国保险法/completion//14 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 🇨🇳/emoji//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5
-zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 14 d110581739b82fd4 ~ 中华人民共和国保险法/completion//14 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 🇨🇳/emoji//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5
-delete 中华人民共和国保险法 => 1
-  [zhong_hua_ren_min|zhonghuarenmin] 14 0e1ce0456556632a ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中华人民共和国保险法/completion//14 ~ 中户啊人民/sentence//14 ~ 🇨🇳/emoji//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5
-zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 14 0e1ce0456556632a ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中华人民共和国保险法/completion//14 ~ 中户啊人民/sentence//14 ~ 🇨🇳/emoji//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5
+user zhong'hu'a'ren'min:中户啊人民:1
+zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 12 e23e8b4fb2452783 ~ 中户啊人民/user//14 ~ 中华人民/sentence//14 ~ 🇨🇳/emoji//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
+pin 中 => 1
+  [zhong_hua_ren_min|zhonghuarenmin] 12 9064dd5c5afce144 ~ 中户啊人民/user//14 ~ 中华人民/sentence//14 ~ 🇨🇳/emoji//14 ~ 中/user//5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
+zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 12 9064dd5c5afce144 ~ 中户啊人民/user//14 ~ 中华人民/sentence//14 ~ 🇨🇳/emoji//14 ~ 中/user//5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
+delete 中户啊人民 => 1
+  [zhong_hua_ren_min|zhonghuarenmin] 13 f25a2c404e91502c ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 🇨🇳/emoji//14 ~ 中/user//5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5
+zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 13 f25a2c404e91502c ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 🇨🇳/emoji//14 ~ 中/user//5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5
 delete 中华人民共和国 => 0
-  [zhong_hua_ren_min|zhonghuarenmin] 14 0e1ce0456556632a ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中华人民共和国保险法/completion//14 ~ 中户啊人民/sentence//14 ~ 🇨🇳/emoji//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5
+  [zhong_hua_ren_min|zhonghuarenmin] 13 f25a2c404e91502c ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 🇨🇳/emoji//14 ~ 中/user//5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5
 select 99 => 
-  [zhong_hua_ren_min|zhonghuarenmin] 14 0e1ce0456556632a ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中华人民共和国保险法/completion//14 ~ 中户啊人民/sentence//14 ~ 🇨🇳/emoji//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5
+  [zhong_hua_ren_min|zhonghuarenmin] 13 f25a2c404e91502c ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 🇨🇳/emoji//14 ~ 中/user//5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5
 ## space zhonghuarenmin
 space => _
   [|] 0 14650fb0739d0383
-zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 14 0e1ce0456556632a ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中华人民共和国保险法/completion//14 ~ 中户啊人民/sentence//14 ~ 🇨🇳/emoji//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5
+zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 13 3ad452b5a04d52db ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 🇨🇳/emoji//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5
 space => 中华人民
   [|] 0 14650fb0739d0383
-zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 14 3526f658199cfb3c ~ 中华人民/user//14 ~ 中华人民共和国/completion//14 ~ 中华人民共和国保险法/completion//14 ~ 中户啊人民/sentence//14 ~ 🇨🇳/emoji//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5
+zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 12 eb93a87aa627562f ~ 中华人民/user//14 ~ 中户啊人民/sentence//14 ~ 🇨🇳/emoji//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
 commit_raw => zhonghuarenmin
   [|] 0 14650fb0739d0383
 commit_raw => 
@@ -397,8 +397,8 @@ select 2 => 我
 select 2 => 门
   [shi_zhong_guo_ren|shizhongguoren] 16 f43504ed27bdcf9f ~ 是中国人/quanpin//14 ~ 是中国人就转/completion//14 ~ 是中古哦人/sentence//14 ~ 是/quanpin/shi/3 ~ 时/quanpin/shi/3 ~ 始终/quanpin/shizhong/8 ~ 是中国/quanpin//11 ~ 十/quanpin/shi/3
 select 3 => 是
-  [zhong_guo_ren|zhongguoren] 12 0636bd0f96f82ec6 ~ 中国人/quanpin//11 ~ 中国人的/completion//11 ~ 中国人民/completion//11 ~ 中古哦人/sentence//11 ~ 中/quanpin/zhong/5 ~ 中国/quanpin/zhongguo/8 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5
-select 4 => 中
+  [zhong_guo_ren|zhongguoren] 10 6a87c897ee149cd4 ~ 中国人/quanpin//11 ~ 中古哦人/sentence//11 ~ 中/quanpin/zhong/5 ~ 中国/quanpin/zhongguo/8 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 终/quanpin/zhong/5
+select 2 => 中
   [guo_ren|guoren] 17 7584c8004e7caf7b ~ 国人/quanpin/guoren/6 ~ 过人/quanpin/guoren/6 ~ 果仁/quanpin/guoren/6 ~ 国仁/quanpin/guoren/6 ~ 股哦人/sentence//6 ~ 过/quanpin/guo/3 ~ 股/quanpin/gu/2 ~ 国/quanpin/guo/3
 user wo:我:1 men:门:1 shi:是:1 zhong:中:1
 womenshizhongguoren [wo_men_shi_zhong_guo_ren|womenshizhongguoren] 10 b041e8f3d87bf860 ~ 我们是中国人/sentence//19 ~ 我们是中古哦人/sentence//19 ~ 我/quanpin/wo/2 ~ 我们/quanpin/women/5 ~ 握/quanpin/wo/2 ~ 我们是/quanpin/womenshi/8 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2
@@ -489,9 +489,9 @@ o [ni_hao|nihao] 16 2a179a6917601097 ~ Nihao/raw//5 ~ 你好/quanpin/nihao/5 ~ �
 x [x|x] 51 7530267e4c4ba2b7 ~ 下/prefix/x/1 ~ 希望/prefix/x/1 ~ 下面/prefix/x/1 ~ 喜欢/prefix/x/1 ~ 先/prefix/x/1 ~ 系统/prefix/x/1 ~ 系列/prefix/x/1 ~ 细节/prefix/x/1
 i [xi|xi] 32 1b66edfdb43f1c97 ~ 系/quanpin/xi/2 ~ 习/quanpin/xi/2 ~ 喜/quanpin/xi/2 ~ 西/quanpin/xi/2 ~ 息/quanpin/xi/2 ~ 戏/quanpin/xi/2 ~ 洗/quanpin/xi/2 ~ 席/quanpin/xi/2
 ' [xi'|xi'] 24 7e18ea7012f4d52e ~ 系/quanpin/xi/3 ~ 习/quanpin/xi/3 ~ 喜/quanpin/xi/3 ~ 西/quanpin/xi/3 ~ 息/quanpin/xi/3 ~ 戏/quanpin/xi/3 ~ 洗/quanpin/xi/3 ~ 席/quanpin/xi/3
-a [xi'a|xi'a] 7 8f4a559515f3d9fd ~ 系啊/sentence//4 ~ 系/quanpin/xi/2 ~ 习/quanpin/xi/2 ~ 喜/quanpin/xi/2 ~ 西/quanpin/xi/2 ~ 息/quanpin/xi/2 ~ 戏/quanpin/xi/2
-n [xi'an|xi'an] 9 57ad17a4c80067bb ~ 西安/quanpin/xian/5 ~ 西岸/quanpin/xian/5 ~ 锡安/quanpin/xian/5 ~ 系/quanpin/xi/2 ~ 习/quanpin/xi/2 ~ 喜/quanpin/xi/2 ~ 西/quanpin/xi/2 ~ 息/quanpin/xi/2
-< [xi'a|xi'a] 7 8f4a559515f3d9fd ~ 系啊/sentence//4 ~ 系/quanpin/xi/2 ~ 习/quanpin/xi/2 ~ 喜/quanpin/xi/2 ~ 西/quanpin/xi/2 ~ 息/quanpin/xi/2 ~ 戏/quanpin/xi/2
+a [xi'a|xi'a] 7 fa27936c9a967f77 ~ 系啊/sentence//4 ~ 系/quanpin/xi/3 ~ 习/quanpin/xi/3 ~ 喜/quanpin/xi/3 ~ 西/quanpin/xi/3 ~ 息/quanpin/xi/3 ~ 戏/quanpin/xi/3
+n [xi'an|xi'an] 9 212c8cdf8d0a6df5 ~ 西安/quanpin/xian/5 ~ 西岸/quanpin/xian/5 ~ 锡安/quanpin/xian/5 ~ 系/quanpin/xi/3 ~ 习/quanpin/xi/3 ~ 喜/quanpin/xi/3 ~ 西/quanpin/xi/3 ~ 息/quanpin/xi/3
+< [xi'a|xi'a] 7 fa27936c9a967f77 ~ 系啊/sentence//4 ~ 系/quanpin/xi/3 ~ 习/quanpin/xi/3 ~ 喜/quanpin/xi/3 ~ 西/quanpin/xi/3 ~ 息/quanpin/xi/3 ~ 戏/quanpin/xi/3
 < [xi'|xi'] 24 7e18ea7012f4d52e ~ 系/quanpin/xi/3 ~ 习/quanpin/xi/3 ~ 喜/quanpin/xi/3 ~ 西/quanpin/xi/3 ~ 息/quanpin/xi/3 ~ 戏/quanpin/xi/3 ~ 洗/quanpin/xi/3 ~ 席/quanpin/xi/3
 < [xi|xi] 32 1b66edfdb43f1c97 ~ 系/quanpin/xi/2 ~ 习/quanpin/xi/2 ~ 喜/quanpin/xi/2 ~ 西/quanpin/xi/2 ~ 息/quanpin/xi/2 ~ 戏/quanpin/xi/2 ~ 洗/quanpin/xi/2 ~ 席/quanpin/xi/2
 < [x|x] 51 7530267e4c4ba2b7 ~ 下/prefix/x/1 ~ 希望/prefix/x/1 ~ 下面/prefix/x/1 ~ 喜欢/prefix/x/1 ~ 先/prefix/x/1 ~ 系统/prefix/x/1 ~ 系列/prefix/x/1 ~ 细节/prefix/x/1

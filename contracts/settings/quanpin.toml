@@ -1,0 +1,68 @@
+[[setting]]
+key = "association.prefix_completion_min_chars"
+storage = "association.prefix_completion_min_chars"
+type = "int"
+default = 4
+min = 3
+max = 8
+scope = "engine"
+effect = "none"
+secret = false
+title = "长词补全起始字数"
+member = "prefix_completion_min_chars"
+cpp_type = "int"
+
+[[setting]]
+key = "quanpin.autocorrect_deletion"
+storage = "quanpin.autocorrect_deletion"
+type = "bool"
+default = false
+scope = "engine"
+effect = "none"
+secret = false
+title = "纠错：漏敲字母"
+member = "autocorrect_deletion"
+
+[[setting]]
+key = "quanpin.autocorrect_insertion"
+storage = "quanpin.autocorrect_insertion"
+type = "bool"
+default = false
+scope = "engine"
+effect = "none"
+secret = false
+title = "纠错：多敲字母"
+member = "autocorrect_insertion"
+
+[[setting]]
+key = "quanpin.autocorrect_marker"
+storage = "quanpin.autocorrect_marker"
+type = "bool"
+default = true
+scope = "engine"
+effect = "none"
+secret = false
+title = "纠错候选加 * 标记"
+member = "autocorrect_marker"
+
+[[setting]]
+key = "quanpin.autocorrect_neighbor"
+storage = "quanpin.autocorrect_neighbor"
+type = "bool"
+default = false
+scope = "engine"
+effect = "none"
+secret = false
+title = "纠错：按到相邻键"
+member = "autocorrect_neighbor"
+
+[[setting]]
+key = "quanpin.autocorrect_transposition"
+storage = "quanpin.autocorrect_transposition"
+type = "bool"
+default = false
+scope = "engine"
+effect = "none"
+secret = false
+title = "纠错：字母顺序颠倒"
+member = "autocorrect_transposition"

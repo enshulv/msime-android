@@ -143,7 +143,8 @@ std::string Session::preedit() const {
     if (impl_->composition.empty()) return {};
     const CompositionView composition = impl_->composition.view();
     if (auto shown = impl_->modes.preedit(impl_->mode_context(), composition)) return *shown;
-    return joined(impl_->local.segments) + impl_->scheme().preedit(composition, impl_->local.helpcode);
+    const std::string typed = impl_->scheme().preedit(composition, impl_->local.helpcode);
+    return joined(impl_->local.segments) + pipeline::spelled_preedit(impl_->local.candidates, typed);
 }
 
 CompositionReading Session::reading() const {

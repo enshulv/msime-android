@@ -46,11 +46,11 @@ class MsimeEngineContractTest {
             .trimEnd('\n')
             .split('\n')
         val read = parseCandidates(entries.toTypedArray())
-            .map { listOf(it.text, it.annotation, it.source, it.consumed) }
+            .map { listOf(it.text, it.annotation, it.source, it.consumed, it.label) }
         assertEquals(
             listOf(
-                listOf("你好", "ni'hao", "quanpin", 5),
-                listOf("\uD842\uDFB7野\uD83D\uDE00", "a\u001fb", "cloud", 0)
+                listOf("你好", "ni'hao", "quanpin", 5, "你好"),
+                listOf("\uD842\uDFB7野\uD83D\uDE00", "a\u001fb", "cloud", 0, "\uD842\uDFB7野\uD83D\uDE00*")
             ),
             read
         )

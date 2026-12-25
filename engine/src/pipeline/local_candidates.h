@@ -29,6 +29,7 @@ LocalCandidates find_local(const Query &query, const ModeSet &modes, const Schem
 std::vector<Candidate> present(const LocalCandidates &local, const arrangement::ExternalList &externals,
                                const Composition &composition, const Scheme &scheme, const SessionOptions &options);
 
+std::string spelled_preedit(const std::vector<Candidate> &candidates, std::string preedit);
 CompositionReading read_composition(const LocalCandidates &local, const Scheme &scheme, const SessionOptions &options,
                                     uint64_t version);
 

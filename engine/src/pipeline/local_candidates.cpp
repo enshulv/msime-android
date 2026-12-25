@@ -77,8 +77,9 @@ LocalCandidates find_local(const Query &query, const ModeSet &modes, const Schem
                                    static_cast<int>(query.composition.keys.size()));
     if (scheme.ranks_lookup()) arrangement::rank(found);
     arrangement::apply_helpcode(found, local.helpcode, query.resources.helpcode);
-    arrangement::place_completions(found);
     arrangement::apply_learned(found, query.resources.user);
+    if (!local.helpcode.active) lookup.complete(query, reading, arrangement::leader(found), found);
+    arrangement::place_completions(found);
 
     std::vector<Candidate> mixed;
 #define MSIME_MIXED(name, source_id, base, scale)                                                                      \
@@ -101,6 +102,14 @@ CompositionReading read_composition(const LocalCandidates &local, const Scheme &
                                     uint64_t version) {
     if (local.taken_by_mode) return {{}, false, true, version};
     return {scheme.syllables(local.pinyin, options), local.helpcode.active, false, version};
+}
+
+std::string spelled_preedit(const std::vector<Candidate> &candidates, std::string preedit) {
+    for (const auto &candidate : candidates) {
+        if (candidate.source == source::kRaw) continue;
+        return candidate.spelling.empty() ? preedit : candidate.spelling;
+    }
+    return preedit;
 }
 
 } // namespace pipeline

@@ -1,6 +1,8 @@
 #include "msime/lookup/lattice.h"
 
+#include "lookup/correction.h"
 #include "msime/lookup/fuzzy.h"
+#include "msime/lookup/rare_reading.h"
 #include "msime/syllables.h"
 #include "msime/utf8.h"
 
@@ -282,6 +284,8 @@ void add_sentence_candidates(CandidateSink &sink, const Segmentation &seg, int r
                 double word_score = weight_score(weight) + 3.0 * std::max(0.0, chars - 1.0) - 4.0;
                 if (chars <= 1.0) word_score -= 2.5;
                 if (is_user) word_score += 1.5;
+                if (!is_user)
+                    word_score += rare_reading_penalty(static_cast<size_t>(chars), weight, dict.syllable_weight(key));
                 double candidate = dp[i] + word_score;
                 if (candidate > dp[j + 1]) {
                     dp[j + 1] = candidate;
@@ -344,35 +348,6 @@ void add_partial_word_candidates(CandidateSink &sink, const Segmentation &seg, c
     }
 }
 
-void add_prefix_completion(CandidateSink &sink, const Segmentation &seg, int raw_length, const Dictionary &dict,
-                           const DecodeOptions &options) {
-    if (!options.prefix_completion_enabled) return;
-    // Long-word prefix completion: for 3+ syllable inputs, offer the most likely
-    // longer words starting with the typed reading (e.g. zhonghuarenmin ->
-    // 中华人民共和国). The session places these right after the top candidate.
-    if (seg.syllables.size() < 3) return;
-    std::string key = canonical_join(seg.syllables);
-    const size_t base_syllables = split_key(key).size();
-    auto longer = dict.lookup_prefix(key, 24);
-    // Prefer the shortest continuation (the word just one syllable longer),
-    // then the heaviest.
-    std::sort(longer.begin(), longer.end(), [&](const WordItem *a, const WordItem *b) {
-        size_t sa = split_key(a->key).size();
-        size_t sb = split_key(b->key).size();
-        if (sa != sb) return sa < sb;
-        if (a->weight != b->weight) return a->weight > b->weight;
-        return a->value < b->value;
-    });
-    size_t added = 0;
-    for (const auto *item : longer) {
-        if (item->key == key) continue;
-        if (split_key(item->key).size() <= base_syllables) continue;
-        sink.add(Candidate{item->value, item->key, source::kCompletion, annotation_for_key(item->key),
-                           weight_score(item->weight) + 24.5, raw_length, true, item->weight, false});
-        if (++added >= 2) break;
-    }
-}
-
 } // namespace
 
 std::vector<Candidate> decode_quanpin(const std::string &input, const Dictionary &dict, const UserDictionary &user,
@@ -389,7 +364,6 @@ std::vector<Candidate> decode_quanpin(const std::string &input, const Dictionary
             add_exact_and_fuzzy(sink, seg, raw_length, dict, user, options);
             add_partial_word_candidates(sink, seg, dict, user);
             if (options.sentence_enabled) add_sentence_candidates(sink, seg, raw_length, dict, user, 2.0);
-            add_prefix_completion(sink, seg, raw_length, dict, options);
         }
     }
 
@@ -448,6 +422,9 @@ std::vector<Candidate> decode_quanpin(const std::string &input, const Dictionary
         }
     }
 
+    for (auto &candidate : decode_corrections(input, dict, user, options)) sink.add(std::move(candidate));
+    mark_umlaut_spellings(out, input, options);
+
     // Raw fallback: the literal input can always be committed.
     if (out.empty()) {
         sink.add(Candidate{input, input, source::kRaw, "", 0.0, raw_length, true, 0, false});
@@ -478,7 +455,6 @@ std::vector<Candidate> decode_readings(const std::vector<std::vector<std::string
             add_exact_and_fuzzy(sink, seg, raw_length, dict, user, options);
             add_partial_word_candidates(sink, seg, dict, user);
             if (options.sentence_enabled) add_sentence_candidates(sink, seg, raw_length, dict, user, 2.0);
-            add_prefix_completion(sink, seg, raw_length, dict, options);
         } else {
             // Unfinished last syllable: lookup by raw key prefix.
             std::string head_key = canonical_join(reading);

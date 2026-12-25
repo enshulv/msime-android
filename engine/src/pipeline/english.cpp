@@ -47,7 +47,7 @@ void finish_english(const Query &query, Lookup &lookup, std::vector<Candidate> &
     if (candidates.empty() && typed.size() >= kShortestCorrected && only_letters(typed)) {
         std::vector<Candidate> corrections = lookup.correct_english(query);
         if (!corrections.empty()) {
-            arrangement::arrange_corrections(corrections, typed);
+            arrangement::arrange_corrections(corrections, typed, query.options.autocorrect_marker);
             candidates = std::move(corrections);
             return;
         }

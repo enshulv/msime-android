@@ -72,7 +72,7 @@ int main() {
     msime::arrangement::arrange_corrections(corrections, "Kerrage");
     CHECK(texts(corrections) == "Kerrage|Courage|Carriage");
     CHECK(corrections[0].source == msime::source::kRaw && !corrections[0].marked);
-    CHECK(corrections[1].source == msime::source::kCorrection && corrections[1].marked);
+    CHECK(corrections[1].source == msime::source::kEnglishCorrection && corrections[1].marked);
     CHECK(corrections[1].word == "courage" && corrections[1].consumed_raw == 7);
 
     std::vector<Candidate> many;

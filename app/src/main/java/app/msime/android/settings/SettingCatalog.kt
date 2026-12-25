@@ -63,7 +63,8 @@ object SettingCatalog {
             chunk2() +
             chunk3() +
             chunk4() +
-            chunk5()
+            chunk5() +
+            chunk6()
 
     private fun chunk0(): List<SettingEntry> = listOf(
         SettingEntry(
@@ -1760,6 +1761,29 @@ object SettingCatalog {
             notice = ""
         ),
         SettingEntry(
+            key = "association.prefix_completion_min_chars",
+            storage = "association.prefix_completion_min_chars",
+            title = "长词补全起始字数",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Range(
+                min = 3L,
+                max = 8L,
+                default = 4L,
+                long = false,
+                extra = emptyList(),
+                choices = emptyList(),
+                labels = emptyList(),
+                step = 1,
+                unit = ""
+            ),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
             key = "general.candidate_arrow_navigation",
             storage = "general.candidate_arrow_navigation",
             title = "方向键移动候选",
@@ -1849,7 +1873,10 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk4(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "input.chinese_ascii_spacing",
             storage = "input.chinese_ascii_spacing",
@@ -1862,10 +1889,7 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        )
-    )
-
-    private fun chunk4(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "input.chinese_ascii_spacing_within_word",
             storage = "input.chinese_ascii_spacing_within_word",
@@ -2147,7 +2171,10 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk5(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "keybindings.language_switch_target",
             storage = "keybindings.language_switch_target",
@@ -2175,10 +2202,7 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        )
-    )
-
-    private fun chunk5(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "keybindings.switch_language_ctrl",
             storage = "keybindings.switch_language_ctrl",
@@ -2276,6 +2300,71 @@ object SettingCatalog {
             title = "中英标点快捷键",
             scope = SettingScope.SERVICE,
             control = SettingControl.Text(default = "Ctrl+Period"),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "quanpin.autocorrect_deletion",
+            storage = "quanpin.autocorrect_deletion",
+            title = "纠错：漏敲字母",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "quanpin.autocorrect_insertion",
+            storage = "quanpin.autocorrect_insertion",
+            title = "纠错：多敲字母",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "quanpin.autocorrect_marker",
+            storage = "quanpin.autocorrect_marker",
+            title = "纠错候选加 * 标记",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "quanpin.autocorrect_neighbor",
+            storage = "quanpin.autocorrect_neighbor",
+            title = "纠错：按到相邻键",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "quanpin.autocorrect_transposition",
+            storage = "quanpin.autocorrect_transposition",
+            title = "纠错：字母顺序颠倒",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
             page = null,
             section = "",
             summary = "",
@@ -2384,7 +2473,10 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk6(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "utility.radical_mode",
             storage = "utility.radical_mode",
