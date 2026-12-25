@@ -154,6 +154,26 @@ msime-android/
 
 ## 构建
 
+### 开发环境
+
+先装 Git 和 Python 3.11 以上，再让自检列出还缺什么、每一项怎么装（Windows 上命令是 `python`）：
+
+```bash
+python3 -B tools/gate.py --doctor
+```
+
+需要的工具：CMake 3.18 以上、make、g++、JDK 17（到 21）、Android SDK（platform 34、SDK 里的 CMake 3.22.1、接受许可）、
+clang-format 18、ktlint 1.8.0（`bash tools/install-ktlint.sh`）。只在模拟器或真机上验证时另需 adb、emulator 和系统镜像。
+NDK 由 Gradle 在首次构建时自动下载。
+
+| 系统 | 能做什么 |
+|---|---|
+| Linux | 全部。CI 跑在 Ubuntu 上 |
+| macOS | 系统自带的 gcov 是 LLVM 版本，完整闸门里的覆盖率一步需要 GCC 的 gcov。macOS 没有持续验证 |
+| Windows | 引擎测试要 g++ 和 make，在 WSL2 里做；单元测试和构建 APK 用 `gradlew.bat` |
+
+克隆后运行一次 `tools/setup-hooks.sh`，让提交和推送自动跑闸门。各道闸门查什么见 [docs/quality-gates.md](docs/quality-gates.md)。
+
 ### 1. 重新生成词库（可选，已随仓库提供）
 
 词库源数据统一使用同组织仓库 [`metasequoiaime/msime-seed-dicts`](https://github.com/metasequoiaime/msime-seed-dicts)
@@ -177,15 +197,12 @@ python3 tools/build_dict.py ../MSIME-Windows/MetasequoiaImeDict/out app/src/main
 
 ### 2. 构建 APK
 
-需要 Android SDK（platform 34、build-tools）与 NDK（CMake 3.22+）：
-
 ```bash
-gradle wrapper            # 首次生成 gradle wrapper（或用 Android Studio 打开）
-./gradlew assembleDebug   # 输出 app/build/outputs/apk/debug/app-debug.apk
+bash gradlew assembleDebug   # 输出 app/build/outputs/apk/debug/app-debug.apk
 ```
 
 NDK 构建由 `app/src/main/cpp/CMakeLists.txt` 驱动：把 `engine/src/*.cpp` 与 `jni_bridge.cpp` 编成 `libmsime.so`
-（`ANDROID_STL=c++_static`，仅依赖 `log`），ABI 默认 `arm64-v8a` / `armeabi-v7a`。
+（`ANDROID_STL=c++_static`，仅依赖 `log`），ABI 为 `arm64-v8a`、`armeabi-v7a`、`x86_64`。
 
 ### 2.1 在模拟器上运行（x86_64）
 

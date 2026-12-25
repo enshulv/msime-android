@@ -59,6 +59,8 @@ RULES = (
 
 _JNI_NETWORK = re.compile(r'"(javax?/net/[\w/$]+)')
 _NATIVE_ROOT = "app/src/main/cpp/"
+_TEST_PAGE_ROOT = "app/src/debug/kotlin/app/msime/android/e2e/"
+_TEST_PAGE_HOSTS = ("android.webkit.WebView",)
 
 
 def check(repo, layout, files, report):
@@ -75,6 +77,8 @@ def check(repo, layout, files, report):
             if exempt(key, area):
                 continue
             hits = find(text)
+            if rule == "network" and path.startswith(_TEST_PAGE_ROOT):
+                hits = [(offset, name) for offset, name in hits if name not in _TEST_PAGE_HOSTS]
             ceiling = ceilings.get((rule, key))
             if ceiling is None:
                 for offset, name in hits:

@@ -38,6 +38,17 @@ class ForbiddenApiTest(RepoTest):
         self.kotlin("panels/RecentPanel.kt", "fun f(c: Context) = c.getSharedPreferences(\"x\", 0)")
         self.assertBlocked("api", "getSharedPreferences")
 
+    def test_the_test_editor_page_may_host_a_web_view_and_nothing_else_of_the_network(self):
+        page = "app/src/debug/kotlin/app/msime/android/e2e/Page.kt"
+        self.write(page, "package app.msime.android.e2e\nimport android.webkit.WebView\n")
+        self.assertClean()
+        self.write(page, "package app.msime.android.e2e\nimport java.net.HttpURLConnection\n")
+        self.assertBlocked("api", "HttpURLConnection")
+
+    def test_a_web_view_in_the_product_is_still_networking(self):
+        self.kotlin("e2e/Page.kt", "import android.webkit.WebView")
+        self.assertBlocked("api", "WebView")
+
     def test_engine_networking_is_blocked(self):
         self.write("engine/src/providers/cloud.cpp", "#include <sys/socket.h>\n")
         self.assertBlocked("api", "sys/socket.h")
