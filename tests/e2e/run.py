@@ -43,6 +43,8 @@ ACTIONS = {
     "night": lambda s: s.night(),
     "call": lambda s, function: function(s),
     "layout": lambda s, name: s.use_layout(name),
+    "no_editor": lambda s: s.open_without_editor(),
+    "keyboard": lambda s, shown: s.expect_keyboard(shown),
     "copy": lambda s, *texts: s.copy(list(texts)),
     "copy_sensitive": lambda s, text: s.copy([text], sensitive=True),
     "clipboard": lambda s, wanted: s.expect_clipboard(**wanted),
@@ -135,6 +137,7 @@ def run_case(device, case, out, keep=False):
     shutil.rmtree(shot_dir, ignore_errors=True)
     shot_dir.mkdir(parents=True)
     session = driver.Session(device, shot_dir, case.get("prefs", {}))
+    session.soft_keyboard = case.get("soft_keyboard", True)
     result = {"name": case["name"], "status": "PASS"}
     started = time.monotonic()
     try:
@@ -153,6 +156,9 @@ def run_case(device, case, out, keep=False):
     except Exception as error:
         result.update(status="ERROR", step="driver", expected="no error", actual=repr(error))
         result["screenshot"] = failure_shot(session)
+    finally:
+        if not session.soft_keyboard:
+            session.put_soft_keyboard(True)
     crash = read_crashes(session, result)
     if crash:
         if result["status"] == "PASS":
