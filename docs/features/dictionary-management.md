@@ -1,5 +1,7 @@
 # 词库与数据管理
 
+管辖代码：`app/src/main/java/app/msime/android/dictionary/`、`app/src/main/java/app/msime/android/core/AssetInstaller.kt`
+
 本规格规定词库页的查询、增删改、批量导入导出、种子词库、字母词、快捷短语和自定义翻译文件。
 选词时的学习与落盘格式在 [learning.md](learning.md)，备份、恢复与重置在 [backup-and-sync.md](backup-and-sync.md)。从词库源数据构建随包词库不在本规格内。
 

@@ -1,5 +1,9 @@
 # 注音
 
+管辖代码：`engine/src/schemes/zhuyin.cpp`、`engine/src/lookup/zhuyin.cpp`
+
+<!-- 不在本仓：msime-seed-dicts/NOTICE.md -->
+
 大千标准键盘输入注音，整串音节连续转换成繁体文字，用户可以改选其中的词，确认后一次上屏。
 
 ## 范围

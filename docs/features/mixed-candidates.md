@@ -1,5 +1,10 @@
 # 候选混输与排位
 
+管辖代码：`engine/src/arrangement/mixed*`、`engine/src/arrangement/arrangement.cpp`
+
+<!-- 不在本仓：general.symbol_mixed_input general.cloud_candidates utility.mixed_candidates page_end cn_en_mixed_input_first_page_count trigger_count linear_step utility.quick_phrase_frequency -->
+<!-- 不在本仓：general.cn_en_mixed_input_min_chars general.cn_en_mixed_input_first_page_count utility.date_time_menu -->
+
 普通候选之外还有哪些来源、什么时候给候选、全部同时出现时怎么排、怎么去重。
 本页是 26 键全拼、双拼在排位模块 `arrangement` 里的依据；9 键、14 键、18 键按 [nine-key.md](nine-key.md)〈候选排序〉。
 模式接管组合时（[local-modes.md](local-modes.md)）本页不适用。
@@ -429,8 +434,8 @@ Y 模式和独立英文模式不学。
 |---|---|---|---|
 | 1 | 候选带来源标记；`arrangement` 实现第 5 节，用第 6 节作测试 | `engine/src/arrangement/` | 无 |
 | 2 | 现有 emoji、颜文字、日期、短语查询改成只给候选，按第 3 节匹配 | `providers` | 1 |
-| 3 | 英文混输：最少字符数、首页数量 | `providers`、`contracts/settings.toml` | 1 |
-| 4 | 总开关和分项设置 | `contracts/settings.toml`、`settings` | 2 |
+| 3 | 英文混输：最少字符数、首页数量 | `providers`、`contracts/settings/` | 1 |
+| 4 | 总开关和分项设置 | `contracts/settings/`、`settings` | 2 |
 | 5 | 符号混输 | `providers` | 1、符号编码表 |
 | 6 | 固定位置 | `learning`、`arrangement`、`candidates` | 1 |
 | 7 | 英文位置和短语步数学习 | `learning`、`session` | 2、3 |

@@ -1,5 +1,7 @@
 # 规格
 
+管辖代码：`app/src/main/java/app/msime/android/ime/PrivacyGate.kt`
+
 各项功能都要遵守的行为。单项功能的规格在 `docs/features/`，一个主题一份。
 
 ## 本地优先

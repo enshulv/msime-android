@@ -15,6 +15,7 @@ from checks.repo import Repo  # noqa: E402
 NET = ("package %s\n\nimport java.net.URL\n\nfun send(text: String): String =\n"
        '    URL("https://example.invalid/?q=" + text).openConnection().toString()\n')
 _template = None
+OWN_DOCUMENTS = (".github/context.toml", ".github/ISSUE_TEMPLATE/")
 
 
 def template():
@@ -23,7 +24,7 @@ def template():
         root = tempfile.mkdtemp(prefix="msime-real-")
         atexit.register(shutil.rmtree, root, True)
         for path in Repo(ROOT).files():
-            if path.startswith(("tools/", ".github/")):
+            if path.startswith(("tools/", ".github/")) and not path.startswith(OWN_DOCUMENTS):
                 target = os.path.join(root, path)
                 os.makedirs(os.path.dirname(target), exist_ok=True)
                 shutil.copyfile(os.path.join(ROOT, path), target)

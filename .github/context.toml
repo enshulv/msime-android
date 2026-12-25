@@ -1,0 +1,59 @@
+[links]
+every_document = true
+
+[skills]
+pointers = "required"
+
+[notes]
+states = ["implemented", "superseded", "rejected"]
+
+[references]
+key_files = ["contracts/settings/*.toml"]
+gradle_files = ["app/build.gradle.kts"]
+skip = [".agents/notes/superseded/**", ".agents/notes/rejected/**", "app/src/main/assets/**"]
+
+[coupling]
+required = ["docs/features/*.md", "docs/architecture.md", "docs/assets.md", "docs/spec.md", "docs/quality-gates.md"]
+
+[coupling.behaviour]
+settings = ["contracts/settings/*.toml"]
+internal = ["input.japanese_dictionary_hinted"]
+strings = ["app/src/main/res/values*/*.xml", "app/src/main/java/**/*.kt", "app/src/main/kotlin/**/*.kt"]
+
+[guards]
+sources = ["tools/**/*.py", "tools/*.sh", ".github/workflows/*.yml", "app/build.gradle.kts", "engine/CMakeLists.txt"]
+
+[[guards.documents]]
+path = "AGENTS.md"
+sections = ["硬规则", "测试", "提交与 PR"]
+
+[[guards.documents]]
+path = "app/AGENTS.md"
+sections = ["规矩"]
+
+[[guards.documents]]
+path = "engine/AGENTS.md"
+sections = ["规矩"]
+
+[[mirror]]
+path = "docs/quality-gates.md"
+section = "闸门清单"
+column = 2
+literals = '(?:report\.add\(\s*"|"[a-z-]+": "(?=docs-))([a-z]+(?:-[a-z]+)*)"'
+from = ["tools/checks/*.py"]
+except = []
+
+[[mirror]]
+path = "docs/architecture.md"
+section = "引擎模块"
+column = 0
+directories = "engine/src"
+only = false
+
+[[mirror]]
+path = "docs/architecture.md"
+section = "Android 包"
+column = 0
+directories = "app/src/main/java/app/msime/android"
+except = ["clipboard", "core", "dictionary", "input"]
+only = false

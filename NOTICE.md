@@ -1,5 +1,11 @@
 # 开源协议与致谢 / Licenses & Acknowledgements
 
+<!-- 不在本仓：data/theme/Theme.kt ThemePreset.kt ThemePrefs.kt data/InputFeedbacks.kt input/popup/PopupComponent.kt PopupEntryUi.kt PopupKeyboardUi.kt PopupMenuUi.kt -->
+<!-- 不在本仓：PopupPreset.kt input/keyboard/KeyView.kt CustomGestureView.kt KeyDef.kt KeyDefPreset.kt SwipeSymbolDirection.kt input/candidates/horizontal/HorizontalCandidateComponent.kt CandidateItemUi.kt -->
+<!-- 不在本仓：input/candidates/expanded/ExpandedCandidateLayout.kt GridPagingCandidateViewAdapter.kt window/GridExpandedCandidateWindow.kt input/picker/PickerLayout.kt PickerTabsUi.kt PickerPaginationUi.kt PickerPageUi.kt PickerWindow.kt -->
+<!-- 不在本仓：input/clipboard/ClipboardUi.kt ClipboardEntryUi.kt ClipboardStateMachine.kt ui/main/settings/behavior/*.kt theme/ThemeSettingsFragment.kt ui/setup/SetupActivity.kt SetupFragment.kt ui/main/MainFragment.kt -->
+<!-- 不在本仓：crates/client-core/src/clipboard.rs -->
+
 水杉输入法（msime-android）整体以 **GNU Lesser General Public License v2.1 or later
 （LGPL-2.1-or-later）** 发布，见仓库根目录的 `LICENSE`。
 
