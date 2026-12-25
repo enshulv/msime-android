@@ -192,7 +192,10 @@ def load(root):
             raise ContractError(f"{name}: {error}") from error
         if set(data) - {"setting"}:
             raise ContractError(f"{name}: only [[setting]] entries are allowed")
-        settings += [dict(entry, file=name) for entry in data.get("setting", [])]
+        entries = data.get("setting", [])
+        if not isinstance(entries, list) or not all(isinstance(entry, dict) for entry in entries):
+            raise ContractError(f"{name}: write each setting as a [[setting]] table")
+        settings += [dict(entry, file=name) for entry in entries]
     if not settings:
         raise ContractError(f"{CONTRACTS}: no settings found")
     validate(settings)

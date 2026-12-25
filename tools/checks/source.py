@@ -24,10 +24,26 @@ def without_comments(source):
     return _TOKEN.sub(replace, source)
 
 
-def string_literals(source):
-    for match in _TOKEN.finditer(source):
-        if match.lastgroup == "string":
-            yield source.count("\n", 0, match.start()) + 1, match.group()[1:-1]
+_TEMPLATE = r'\$\{(?:"(?:\\.|[^"\\\n])*"|[^{}"\n])*\}'
+
+_LITERAL = re.compile(
+    _TOKEN.pattern.replace(
+        r'(?P<string>"(?:\\.|[^"\\\n])*")', r'(?P<string>"(?:\\.|' + _TEMPLATE + r'|[^"\\\n])*")'
+    ),
+    re.S,
+)
+
+
+def string_literals(source, first_line=1):
+    for match in _LITERAL.finditer(source):
+        if match.lastgroup not in ("string", "triple"):
+            continue
+        quotes = 3 if match.lastgroup == "triple" else 1
+        line = first_line + source.count("\n", 0, match.start())
+        body = match.group()[quotes:-quotes]
+        yield line, body
+        for inner in re.finditer(_TEMPLATE, body):
+            yield from string_literals(inner.group()[2:-1], line + body.count("\n", 0, inner.start()))
 
 
 def code_only(source):

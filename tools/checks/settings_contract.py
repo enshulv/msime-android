@@ -23,11 +23,12 @@ def check(repo, files, report):
         output = (result.stdout + result.stderr).decode("utf-8", "replace").strip()
         report.add("settings", CONTRACT, "设置契约检查没过：" + output,
                    "运行 python3 %s，把生成文件一起提交；生成文件不手改" % GENERATOR)
+        return
     _handwritten_keys(repo, report)
 
 
 def _handwritten_keys(repo, report):
-    storage = set()
+    names = set()
     for path in repo.under(CONTRACT):
         if not path.endswith(".toml"):
             continue
@@ -35,12 +36,12 @@ def _handwritten_keys(repo, report):
             settings = tomllib.loads(repo.text(path)).get("setting", [])
         except tomllib.TOMLDecodeError:
             continue
-        storage.update(setting["storage"] for setting in settings if setting.get("storage"))
+        names.update(setting[field] for setting in settings for field in ("key", "storage") if setting.get(field))
     for path in repo.under(APP_SOURCES):
         if not path.endswith(".kt") or path in GENERATED:
             continue
         for line, literal in string_literals(repo.text(path)):
-            if literal in storage or literal.startswith(ENGINE_PREFIX):
+            if literal in names or literal.startswith(ENGINE_PREFIX):
                 report.add("settings", "%s:%d" % (path, line), "手写了设置键名 \"%s\"" % literal,
                            "引用生成的 SettingKeys 常量；新键先写进 contracts/settings/ 再生成")
 

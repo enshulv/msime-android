@@ -215,7 +215,6 @@ class GeneratorTest(unittest.TestCase):
 
     def test_invalid_contracts_are_rejected(self):
         cases = {
-    "engine setting without effect": VALID.replace('effect = "none"\n', ""),
             "default outside range": VALID.replace("default = 3", "default = 6"),
             "wrong default type": VALID.replace("default = 3", "default = true"),
             "missing field": VALID.replace('title = "sample"\n', ""),
@@ -235,6 +234,12 @@ class GeneratorTest(unittest.TestCase):
                 result = generate(self.root)
                 self.assertEqual(result.returncode, 1, name)
                 self.assertFalse((self.root / "engine").exists())
+
+    def test_an_engine_setting_without_effect_is_named_with_the_allowed_values(self):
+        self.contract(VALID.replace('effect = "none"\n', ""))
+        result = generate(self.root)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("general.sample: engine setting needs effect none, requery or clear", result.stderr)
 
     def test_invalid_typed_settings_are_rejected(self):
         for name, fields in INVALID.items():
