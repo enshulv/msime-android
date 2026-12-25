@@ -30,6 +30,10 @@ CI 只在 `main`、`develop` 的推送和 PR 上触发。PR 上另取基线版�
 
 `checks` 任务从不跳过。应用单元测试整套跑，不按改动挑。`gate` 只接受判定为可跳过的任务以 `skipped` 结束；判定任务没成功、该跑的任务被跳过或取消，都算没过。`gate` 用的是基线的任务名单，所以改名或删除 `engine`、`sanitize`、`checks`、`android`、`unit` 要分两个 PR：先改脚本，再改工作流。
 
+## 单元测试用的系统包
+
+Robolectric 要的 `android-all-instrumented` 由 Gradle 按依赖解析，复制到应用模块构建目录下的 `robolectric-runtimes`，测试进程以离线方式从那里读，跑测试时不下载。每个 SDK 版本在 `app/build.gradle.kts` 里是一个配置，并在 `contracts/dependencies.toml` 登记。用例写了构建没提供的版本时，`RobolectricRuntimeTest` 失败并说明怎么加。
+
 ## 单元测试分两个作业
 
 CI 用两个并行的 `unit` 作业跑应用单元测试，各跑约一半测试类、各一个测试进程；`android` 作业只编包和跑 lint。分组在 `tools/test_shard.py`：按类的全名取 CRC32 分组，每个作业排除另一组的类。名单里认不出的类不会被任何作业排除，两个作业都跑它，不会漏。带 `@Test` 的文件里有名单认不出的顶层类时，分组脚本和自测都失败，多半是声明写法认不出：单独写一行，仍不行就补 `tools/test_shard.py` 的 `_DECLARATION`。两个作业都通过，`gate` 才通过。
