@@ -164,6 +164,7 @@ class InputController(
             return
         }
         if (action == KeyboardLayouts.ACTION_SWIPE_LEFT) engine().clear() else engine().backspace()
+        if (!engine().composing()) editor.discardComposing()
         host.refresh()
     }
 

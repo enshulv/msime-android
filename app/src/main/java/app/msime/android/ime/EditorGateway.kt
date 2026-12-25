@@ -32,6 +32,10 @@ class EditorGateway(
 
     fun compose(preedit: String): Boolean = connection()?.setComposingText(preedit, 1) == true
 
+    fun discardComposing() {
+        connection()?.setComposingText("", 1)
+    }
+
     fun finishComposing() {
         connection()?.finishComposingText()
     }
