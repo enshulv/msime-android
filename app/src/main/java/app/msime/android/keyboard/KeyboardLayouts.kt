@@ -1,0 +1,241 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2021-2026 Fcitx5 for Android Contributors
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ * Long-press alternate key presets adapted from fcitx5-android PopupPreset.kt.
+ */
+package app.msime.android.keyboard
+
+import java.util.Locale
+
+object KeyboardLayouts {
+    const val ACTION_TAP = 0
+    const val ACTION_LONG_PRESS = 1
+    const val ACTION_SWIPE_UP = 2
+    const val ACTION_SWIPE_LEFT = 3
+    const val ACTION_SWIPE_RIGHT = 4
+    const val ACTION_SWIPE_DOWN = 5
+
+    fun isSpaceTap(code: String, action: Int): Boolean = action == ACTION_TAP && (code == "space" || code == "nine:0")
+
+    class Key(
+        @JvmField val label: String,
+        @JvmField val subLabel: String,
+        @JvmField val code: String,
+        @JvmField val weight: Float,
+        @JvmField val function: Boolean,
+        @JvmField val icon: String = ""
+    ) {
+        constructor(label: String, code: String) : this(label, "", code, 1f, false, "")
+
+        constructor(label: String, subLabel: String, code: String) : this(label, subLabel, code, 1f, false, "")
+
+        constructor(label: String, code: String, weight: Float, function: Boolean) :
+            this(label, "", code, weight, function, "")
+
+        companion object {
+            fun fn(label: String, code: String, weight: Float): Key = Key(label, "", code, weight, true, "")
+
+            fun icon(icon: String, code: String, weight: Float, function: Boolean): Key =
+                Key("", "", code, weight, function, icon)
+        }
+    }
+
+    fun qwerty(): List<List<Key>> {
+        val rows = ArrayList<List<Key>>()
+        val digits = arrayOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0")
+        val top = arrayOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p")
+        val row1 = ArrayList<Key>()
+        for (i in top.indices) {
+            row1.add(Key(top[i], digits[i], "letter:" + top[i], 1f, false, ""))
+        }
+        rows.add(row1)
+
+        val mid = arrayOf("a", "s", "d", "f", "g", "h", "j", "k", "l")
+        val midHints = arrayOf("@", "#", "$", "-", "&", "-", "+", "(", ")")
+        val row2 = ArrayList<Key>()
+        for (i in mid.indices) {
+            row2.add(Key(mid[i], midHints[i], "letter:" + mid[i], 1f, false, ""))
+        }
+        rows.add(row2)
+
+        val low = arrayOf("z", "x", "c", "v", "b", "n", "m")
+        val lowHints = arrayOf("`", "\"", ".", ":", ";", "!", "?")
+        val row3 = ArrayList<Key>()
+        row3.add(Key.icon("shift", "shift", 55f / 35f, true))
+        for (i in low.indices) {
+            row3.add(Key(low[i], lowHints[i], "letter:" + low[i], 1f, false, ""))
+        }
+        row3.add(Key.icon("delete", "delete", 55f / 35f, true))
+        rows.add(row3)
+
+        rows.add(
+            row(
+                Key("?123", "", "symbols", 55f / 35f, true, "circle"),
+                Key("，", "", "punct:,", 1f, true, "emoji_comma"),
+                Key.icon("globe", "lang", 1f, false),
+                Key("拼音", "", "space", 157f / 35f, false, ""),
+                Key("。", "", "punct:.", 1f, true, ""),
+                Key.icon("enter", "enter", 55f / 35f, false)
+            )
+        )
+        return rows
+    }
+
+    fun nineKey(): List<List<Key>> {
+        val rows = ArrayList<List<Key>>()
+        rows.add(
+            row(
+                Key("1", "，。?!", "nine:1", 1f, false),
+                Key("2", "abc", "nine:2", 1f, false),
+                Key("3", "def", "nine:3", 1f, false)
+            )
+        )
+        rows.add(
+            row(
+                Key("4", "ghi", "nine:4", 1f, false),
+                Key("5", "jkl", "nine:5", 1f, false),
+                Key("6", "mno", "nine:6", 1f, false)
+            )
+        )
+        rows.add(
+            row(
+                Key("7", "pqrs", "nine:7", 1f, false),
+                Key("8", "tuv", "nine:8", 1f, false),
+                Key("9", "wxyz", "nine:9", 1f, false)
+            )
+        )
+        rows.add(
+            row(
+                Key("词", "", "lang", 1.2f, true, ""),
+                Key("0", "空格", "nine:0", 1f, false),
+                Key.icon("delete", "delete", 1.2f, true)
+            )
+        )
+        rows.add(
+            row(
+                Key("?123", "", "symbols", 1.4f, true, "circle"),
+                Key.icon("globe", "lang", 1f, false),
+                Key("空格", "", "space", 3.2f, false, ""),
+                Key("。", "", "punct:.", 1f, true, ""),
+                Key.icon("enter", "enter", 1.4f, false)
+            )
+        )
+        return rows
+    }
+
+    private val ZHUYIN_ROWS = arrayOf(
+        "1" to "ㄅ", "2" to "ㄉ", "3" to "ˇ", "4" to "ˋ", "5" to "ㄓ", "6" to "ˊ",
+        "7" to "˙", "8" to "ㄚ", "9" to "ㄞ", "0" to "ㄢ", "-" to "ㄦ"
+    )
+    private val ZHUYIN_ROW2 = arrayOf(
+        "q" to "ㄆ", "w" to "ㄊ", "e" to "ㄍ", "r" to "ㄐ", "t" to "ㄔ", "y" to "ㄗ",
+        "u" to "ㄧ", "i" to "ㄛ", "o" to "ㄟ", "p" to "ㄣ"
+    )
+    private val ZHUYIN_ROW3 = arrayOf(
+        "a" to "ㄇ", "s" to "ㄋ", "d" to "ㄎ", "f" to "ㄑ", "g" to "ㄕ", "h" to "ㄘ",
+        "j" to "ㄨ", "k" to "ㄜ", "l" to "ㄠ", ";" to "ㄤ"
+    )
+    private val ZHUYIN_ROW4 = arrayOf(
+        "z" to "ㄈ", "x" to "ㄌ", "c" to "ㄏ", "v" to "ㄒ", "b" to "ㄖ", "n" to "ㄙ",
+        "m" to "ㄩ", "," to "ㄝ", "." to "ㄡ", "/" to "ㄥ"
+    )
+
+    fun zhuyin(): List<List<Key>> {
+        val rows = ArrayList<List<Key>>()
+        rows.add(row(*zhuyinKeys(ZHUYIN_ROWS)))
+        rows.add(row(*zhuyinKeys(ZHUYIN_ROW2)))
+        rows.add(row(*zhuyinKeys(ZHUYIN_ROW3)))
+        rows.add(row(*zhuyinKeys(ZHUYIN_ROW4)))
+        rows.add(
+            row(
+                Key.fn("中/英", "lang", 1.2f),
+                Key.fn("符", "symbols", 1.1f),
+                Key("空格", "space", 3.4f, true),
+                Key.icon("enter", "enter", 1.3f, false),
+                Key.icon("delete", "delete", 1.4f, true)
+            )
+        )
+        return rows
+    }
+
+    private fun zhuyinKeys(pairs: Array<Pair<String, String>>): Array<Key> = Array(pairs.size) { i ->
+        val (code, symbol) = pairs[i]
+        Key(symbol, code, "zhuyin:$code", 1f, false)
+    }
+
+    private fun letter(ch: String): Key = Key(ch, "letter:$ch")
+
+    private fun row(vararg keys: Key): List<Key> {
+        val list = ArrayList<Key>()
+        for (key in keys) list.add(key)
+        return list
+    }
+
+    fun codeLabel(code: String?): String {
+        if (code == null) return ""
+        if (code.startsWith("letter:")) return code.substring(7)
+        if (code.startsWith("nine:")) return code.substring(5)
+        if (code.startsWith("punct:")) return code.substring(6)
+        return code
+    }
+
+    private val POPUP_PRESET: Map<String, Array<String>> = hashMapOf(
+        "q" to arrayOf("Q", "1"),
+        "w" to arrayOf("W", "2"),
+        "e" to arrayOf("E", "ê", "ë", "ē", "é", "ě", "è", "ė", "ę", "ə"),
+        "r" to arrayOf("R", "4"),
+        "t" to arrayOf("T", "5"),
+        "y" to arrayOf("Y", "ÿ", "ұ", "ү", "ӯ", "ў"),
+        "u" to arrayOf("U", "û", "ü", "ū", "ú", "ǔ", "ù"),
+        "i" to arrayOf("I", "î", "ï", "ī", "í", "ǐ", "ì", "į", "ı"),
+        "o" to arrayOf("O", "ô", "ö", "ō", "ó", "ǒ", "ò", "œ", "ø", "õ"),
+        "p" to arrayOf("P", "0"),
+        "a" to arrayOf("A", "â", "ä", "ā", "á", "ǎ", "à", "æ", "ã", "å", "ą"),
+        "s" to arrayOf("S", "ß", "ś", "š", "ş"),
+        "d" to arrayOf("D", "ð"),
+        "f" to arrayOf("F"),
+        "g" to arrayOf("G", "ğ"),
+        "h" to arrayOf("H"),
+        "j" to arrayOf("J"),
+        "k" to arrayOf("K", "[", "{"),
+        "l" to arrayOf("L", "]", "}", "ł"),
+        "z" to arrayOf("Z", "'", "`", "ž", "ź", "ż"),
+        "x" to arrayOf("X", "×"),
+        "c" to arrayOf("C", "ç", "ć", "č"),
+        "v" to arrayOf("V", "¿", "ǖ", "ǘ", "ǚ", "ǜ"),
+        "b" to arrayOf("B", "¡"),
+        "n" to arrayOf("N", "ñ", "ń"),
+        "m" to arrayOf("M", "\\"),
+        "0" to arrayOf("∅", "ⁿ", "⁰"),
+        "1" to arrayOf("¹", "½", "⅓", "¼", "⅕", "⅙", "⅐", "⅛", "⅑", "⅒"),
+        "2" to arrayOf("²", "⅖", "⅔"),
+        "3" to arrayOf("³", "⅗", "¾", "⅜"),
+        "4" to arrayOf("⁴", "⅘"),
+        "5" to arrayOf("⁵", "⅝", "⅚"),
+        "6" to arrayOf("⁶"),
+        "7" to arrayOf("⁷", "⅞"),
+        "8" to arrayOf("⁸"),
+        "9" to arrayOf("⁹"),
+        "." to arrayOf(",", "?", "!", ":", ";", "_", "%", "$", "^", "&"),
+        "-" to arrayOf("—", "–", "·"),
+        "?" to arrayOf("¿", "‽"),
+        "'" to arrayOf("‘", "’", "‚", "›", "‹"),
+        "!" to arrayOf("¡"),
+        "\"" to arrayOf("“", "”", "„", "»", "«"),
+        "/" to arrayOf("÷"),
+        "#" to arrayOf("№"),
+        "%" to arrayOf("‰", "℅"),
+        "^" to arrayOf("↑", "↓", "←", "→"),
+        "+" to arrayOf("±"),
+        "<" to arrayOf("≤", "«", "‹", "⟨"),
+        "=" to arrayOf("∞", "≠", "≈"),
+        ">" to arrayOf("≥", "»", "›", "⟩"),
+        "$" to arrayOf("¢", "€", "£", "¥", "₹", "₽", "₺", "₩", "₱", "₿")
+    )
+
+    fun popupPreset(label: String?): Array<String>? {
+        if (label == null) return null
+        return POPUP_PRESET[label] ?: POPUP_PRESET[label.uppercase(Locale.getDefault())]
+    }
+}

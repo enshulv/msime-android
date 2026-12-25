@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py=python3; \"$py\" -c \"\" >/dev/null 2>&1 || py=python; \"$py\" \"$(git rev-parse --show-toplevel)/tools/check.py\" --hook",
+            "commandWindows": "python -c \"import runpy,subprocess,sys; r=subprocess.check_output(['git','rev-parse','--show-toplevel'],encoding='utf-8').strip(); sys.argv=[r+'/tools/check.py','--hook']; runpy.run_path(sys.argv[0],run_name='__main__')\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

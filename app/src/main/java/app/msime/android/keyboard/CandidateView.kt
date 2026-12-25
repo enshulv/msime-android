@@ -1,0 +1,377 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2021-2024 Fcitx5 for Android Contributors
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ *
+ * Candidate strip: label / text / comment layout and press highlight adapted
+ * from fcitx5-android input/candidates/CandidateItemUi.kt and
+ * HorizontalCandidateViewAdapter.kt.
+ */
+package app.msime.android.keyboard
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Typeface
+import android.graphics.drawable.Drawable
+import android.os.Handler
+import android.os.Looper
+import android.util.AttributeSet
+import android.view.MotionEvent
+import android.view.View
+import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.ColorUtils
+import app.msime.android.R
+import app.msime.android.core.MsimeEngine
+import app.msime.android.settings.SettingsStore
+import app.msime.android.theme.ThemeManager
+
+class CandidateView : View {
+    interface Listener {
+        fun onCandidateSelected(indexInAll: Int)
+        fun onCandidateLongPress(indexInAll: Int, text: String, rawX: Float, rawY: Float)
+        fun onExpand()
+    }
+
+    private var colorText = 0
+    private var colorLabel = 0
+    private var colorComment = 0
+    private var colorDivider = 0
+    private var colorArrow = 0
+    private var colorHighlight = 0
+    private var colorBar = 0
+
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val commentPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val dividerPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    private var regularTypeface: Typeface = Typeface.DEFAULT
+    private var mediumTypeface: Typeface = Typeface.DEFAULT_BOLD
+    private var iconExpandMore: Drawable? = null
+    private var iconChevronLeft: Drawable? = null
+    private var iconChevronRight: Drawable? = null
+
+    var candidates: List<MsimeEngine.Candidate> = ArrayList()
+        private set
+    private var preedit = ""
+    var page = 0
+        private set
+    private var pageSize = 6
+    private var showComment = true
+    private var listener: Listener? = null
+    private var pressedIndex = -1
+    private var downX = 0f
+    private var downRawX = 0f
+    private var downRawY = 0f
+    private var longPressFired = false
+
+    private val leftArrow = RectF()
+    private val rightArrow = RectF()
+    private val expandRect = RectF()
+    private val slots = ArrayList<RectF>()
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val longPressRunnable = Runnable {
+        val listener = listener
+        if (pressedIndex >= 0 && pressedIndex < candidates.size && listener != null) {
+            longPressFired = true
+            listener.onCandidateLongPress(pressedIndex, candidates[pressedIndex].text, downRawX, downRawY)
+        }
+    }
+
+    constructor(context: Context, attrs: AttributeSet?) : super(context, attrs) {
+        init(context)
+    }
+
+    constructor(context: Context) : super(context) {
+        init(context)
+    }
+
+    private fun init(context: Context) {
+        showComment = SettingsStore(context).showCandidateComment()
+        applyPalette(context)
+        setBackgroundColor(android.graphics.Color.TRANSPARENT)
+        textPaint.textAlign = Paint.Align.CENTER
+        labelPaint.textAlign = Paint.Align.LEFT
+        commentPaint.textAlign = Paint.Align.CENTER
+        dividerPaint.color = colorDivider
+        val noto = ResourcesCompat.getFont(context, R.font.noto_sans_sc_regular)
+        val notoMedium = ResourcesCompat.getFont(context, R.font.noto_sans_sc_medium)
+        if (noto != null) {
+            regularTypeface = noto
+            textPaint.typeface = noto
+            labelPaint.typeface = noto
+            commentPaint.typeface = noto
+        }
+        if (notoMedium != null) mediumTypeface = notoMedium
+        iconExpandMore = ContextCompat.getDrawable(context, R.drawable.ic_material_expand_more)
+        iconChevronLeft = ContextCompat.getDrawable(context, R.drawable.ic_material_chevron_left)
+        iconChevronRight = ContextCompat.getDrawable(context, R.drawable.ic_material_chevron_right)
+    }
+
+    fun refreshColors() {
+        showComment = SettingsStore(context).showCandidateComment()
+        applyPalette(context)
+        invalidate()
+    }
+
+    private fun applyPalette(context: Context) {
+        val pal = ThemeManager.keyboardPalette(context)
+        colorText = pal.candidateText
+        colorLabel = pal.candidateLabel
+        colorComment = pal.candidateComment
+        colorDivider = pal.divider
+        colorArrow = pal.candidateText
+        colorHighlight = pal.keyPressHighlight
+        colorBar = pal.barColor
+        dividerPaint.color = colorDivider
+    }
+
+    fun setListener(listener: Listener?) {
+        this.listener = listener
+    }
+
+    fun setCandidates(preedit: String?, candidates: List<MsimeEngine.Candidate>?) {
+        this.preedit = preedit ?: ""
+        this.candidates = candidates ?: ArrayList()
+        if (page * pageSize >= this.candidates.size) page = 0
+        invalidate()
+    }
+
+    val pageCount: Int
+        get() = maxOf(1, (candidates.size + pageSize - 1) / pageSize)
+
+    fun nextPage() {
+        if (page + 1 < pageCount) {
+            page++
+            invalidate()
+        }
+    }
+
+    fun prevPage() {
+        if (page > 0) {
+            page--
+            invalidate()
+        }
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val width = MeasureSpec.getSize(widthMeasureSpec)
+        setMeasuredDimension(width, Math.round(dp(52f)))
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        val rightReserve = dp(if (pageCount > 1) 68f else 47f)
+        val usable = w - rightReserve
+        pageSize = maxOf(4, minOf(8, Math.round(usable / dp(60f))))
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val w = width.toFloat()
+        val h = height.toFloat()
+        val multiPage = pageCount > 1
+        val rightReserve = dp(if (multiPage) 68f else 47f)
+        val leftReserve = if (page > 0) dp(24f) else 0f
+        leftArrow.set(0f, 0f, dp(24f), h)
+        rightArrow.set(w - rightReserve, 0f, w - dp(44f), h)
+        expandRect.set(w - dp(44f), 0f, w, h)
+        slots.clear()
+
+        val chevronLeft = iconChevronLeft
+        if (page > 0 && chevronLeft != null) {
+            drawCentered(canvas, chevronLeft, leftArrow, colorArrow, 12f)
+        }
+        val chevronRight = iconChevronRight
+        if (multiPage && page + 1 < pageCount && chevronRight != null) {
+            drawCentered(canvas, chevronRight, rightArrow, colorArrow, 12f)
+        }
+        val expandMore = iconExpandMore
+        if (expandMore != null) {
+            val half = dp(12f)
+            val cx = w - dp(22f)
+            expandMore.setTint(colorArrow)
+            expandMore.setBounds(
+                Math.round(cx - half),
+                Math.round(h / 2f - half),
+                Math.round(cx + half),
+                Math.round(h / 2f + half)
+            )
+            expandMore.draw(canvas)
+        }
+
+        val start = page * pageSize
+        if (candidates.isEmpty()) {
+            textPaint.color = colorText
+            textPaint.typeface = regularTypeface
+            textPaint.textSize = sp(17f)
+            val fm = textPaint.fontMetrics
+            canvas.drawText(
+                preedit,
+                (leftReserve + w - rightReserve) / 2f,
+                h / 2f - (fm.ascent + fm.descent) / 2f,
+                textPaint
+            )
+            return
+        }
+        val end = minOf(candidates.size, start + pageSize)
+        val count = end - start
+        val usable = w - rightReserve - leftReserve
+        val cellWidth = usable / maxOf(1, count)
+        val dividerHeight = dp(24f)
+        val dividerTop = h / 2f - dividerHeight / 2f
+        val stroke = maxOf(1f, dp(0.7f))
+        for (i in 0 until count) {
+            val allIndex = start + i
+            val candidate = candidates[allIndex]
+            val left = leftReserve + i * cellWidth
+            val right = left + cellWidth
+            val slot = RectF(left, 0f, right, h)
+            slots.add(slot)
+            val first = allIndex == 0
+            val pressed = allIndex == pressedIndex
+            if (pressed) {
+                paint.color = ColorUtils.compositeColors(colorHighlight, colorBar)
+                canvas.drawRect(slot, paint)
+            }
+            if (i > 0) {
+                canvas.drawRect(
+                    left - stroke / 2f,
+                    dividerTop,
+                    left + stroke / 2f,
+                    dividerTop + dividerHeight,
+                    dividerPaint
+                )
+            }
+            if (allIndex < 9) {
+                labelPaint.color = colorLabel
+                labelPaint.typeface = regularTypeface
+                labelPaint.textSize = sp(9f)
+                canvas.drawText((allIndex + 1).toString(), left + dp(4f), dp(15f), labelPaint)
+            }
+            textPaint.color = colorText
+            textPaint.typeface = if (first) mediumTypeface else regularTypeface
+            var textSize = 20f
+            val length = candidate.text.codePointCount(0, candidate.text.length)
+            if (length >= 6) {
+                textSize = 12f
+            } else if (length >= 5) {
+                textSize = 15f
+            } else if (length >= 4) {
+                textSize = 17f
+            }
+            textPaint.textSize = sp(textSize)
+            val hasComment = showComment && candidate.annotation.isNotEmpty() && cellWidth > dp(48f)
+            val fm = textPaint.fontMetrics
+            var cy = h / 2f - (fm.ascent + fm.descent) / 2f
+            if (hasComment) cy -= dp(6f)
+            canvas.drawText(candidate.text, slot.centerX(), cy, textPaint)
+            if (hasComment) {
+                commentPaint.color = colorComment
+                commentPaint.typeface = regularTypeface
+                commentPaint.textSize = sp(9f)
+                val cfm = commentPaint.fontMetrics
+                canvas.drawText(candidate.annotation, slot.centerX(), h - dp(7f) - cfm.descent, commentPaint)
+            }
+        }
+    }
+
+    private fun drawCentered(canvas: Canvas, drawable: Drawable, area: RectF, color: Int, halfDp: Float) {
+        val half = dp(halfDp)
+        drawable.setTint(color)
+        drawable.setBounds(
+            Math.round(area.centerX() - half),
+            Math.round(area.centerY() - half),
+            Math.round(area.centerX() + half),
+            Math.round(area.centerY() + half)
+        )
+        drawable.draw(canvas)
+    }
+
+    private fun slotAt(x: Float, y: Float): Int {
+        for (i in slots.indices) {
+            if (slots[i].contains(x, y)) return page * pageSize + i
+        }
+        return -1
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        val x = event.x
+        val y = event.y
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                downX = x
+                downRawX = event.rawX
+                downRawY = event.rawY
+                longPressFired = false
+                if (leftArrow.contains(x, y) || expandRect.contains(x, y) || rightArrow.contains(x, y)) {
+                    pressedIndex = -1
+                    return true
+                }
+                pressedIndex = slotAt(x, y)
+                if (pressedIndex >= 0) mainHandler.postDelayed(longPressRunnable, 450)
+                invalidate()
+                return true
+            }
+
+            MotionEvent.ACTION_UP -> {
+                mainHandler.removeCallbacks(longPressRunnable)
+                val dx = x - downX
+                if (Math.abs(dx) > width * 0.12f) {
+                    if (dx < 0) nextPage() else prevPage()
+                    pressedIndex = -1
+                    invalidate()
+                    return true
+                }
+                if (expandRect.contains(x, y)) {
+                    pressedIndex = -1
+                    invalidate()
+                    listener?.onExpand()
+                    return true
+                }
+                if (leftArrow.contains(x, y)) {
+                    prevPage()
+                    pressedIndex = -1
+                    invalidate()
+                    return true
+                }
+                if (rightArrow.contains(x, y)) {
+                    nextPage()
+                    pressedIndex = -1
+                    invalidate()
+                    return true
+                }
+                val index = slotAt(x, y)
+                val pressed = pressedIndex
+                pressedIndex = -1
+                invalidate()
+                if (longPressFired) return true
+                val listener = listener
+                if (index >= 0 && listener != null) {
+                    listener.onCandidateSelected(index)
+                } else if (pressed < 0 && listener != null && candidates.isEmpty() && preedit.isNotEmpty()) {
+                    listener.onExpand()
+                }
+                return true
+            }
+
+            MotionEvent.ACTION_CANCEL -> {
+                mainHandler.removeCallbacks(longPressRunnable)
+                pressedIndex = -1
+                invalidate()
+                return true
+            }
+        }
+        return super.onTouchEvent(event)
+    }
+
+    private fun dp(value: Float): Float = value * resources.displayMetrics.density
+
+    @Suppress("DEPRECATION")
+    private fun sp(value: Float): Float = value * resources.displayMetrics.scaledDensity
+}

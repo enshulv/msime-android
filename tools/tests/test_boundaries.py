@@ -1,0 +1,81 @@
+import unittest
+
+from support import JAVA, RepoTest
+
+SERVICE = "app/src/main/java/app/msime/android/core/MsimeInputService.kt"
+
+
+class DependencyTest(RepoTest):
+    def test_view_importing_engine_is_blocked(self):
+        self.kotlin("panels/EmojiPanel.kt", imports=["app.msime.android.engine.Engine"])
+        self.assertBlocked("dependency", "panels/EmojiPanel.kt")
+
+    def test_qualified_reference_without_import_is_blocked(self):
+        self.kotlin("keyboard/Key.kt", "val e: app.msime.android.engine.Engine? = null")
+        self.assertBlocked("dependency", "engine")
+
+    def test_services_may_not_use_each_other(self):
+        self.kotlin("services/cloud/Cloud.kt", imports=["app.msime.android.services.ai.Ai"])
+        self.assertBlocked("dependency", "services.ai")
+
+    def test_engine_lower_layer_may_not_include_higher(self):
+        self.write("engine/src/providers/emoji.cpp", '#include "msime/session.h"\n')
+        self.assertBlocked("dependency", "session")
+
+    def test_engine_may_not_include_android_headers(self):
+        self.write("engine/src/session.cpp", "#include <android/log.h>\n")
+        self.assertBlocked("dependency", "android/log.h")
+
+
+class ForbiddenApiTest(RepoTest):
+
+    def test_legacy_write_count_may_not_grow(self):
+        body = "val ic: InputConnection? = null\n" + "fun f() { ic?.commitText(\"a\", 1) }\n" * 60
+        self.write(SERVICE, body)
+        self.assertBlocked("api", "上限")
+
+    def test_shared_preferences_outside_settings_is_blocked(self):
+        self.kotlin("panels/RecentPanel.kt", "fun f(c: Context) = c.getSharedPreferences(\"x\", 0)")
+        self.assertBlocked("api", "getSharedPreferences")
+
+    def test_engine_networking_is_blocked(self):
+        self.write("engine/src/providers/cloud.cpp", "#include <sys/socket.h>\n")
+        self.assertBlocked("api", "sys/socket.h")
+
+    def test_external_function_outside_engine_is_blocked(self):
+        self.kotlin("data/Stats.kt", "private external fun nativeCount(): Int")
+        self.assertBlocked("api", "external")
+
+
+class GrowthTest(RepoTest):
+    def test_unregistered_engine_module_is_blocked(self):
+        self.write("engine/src/helpers/a.cpp", "int a;\n")
+        self.assertBlocked("growth", "helpers")
+
+    def test_unregistered_android_package_is_blocked(self):
+        self.kotlin("utils/Helpers.kt")
+        self.assertBlocked("growth", "utils")
+
+    def test_session_over_line_limit_is_blocked(self):
+        self.write("engine/src/session.cpp", "int a;\n" * 3000)
+        self.assertBlocked("growth", "Session")
+
+    def test_session_split_across_directory_counts_together(self):
+        self.write("engine/src/session.cpp", "int a;\n" * 400)
+        self.write("engine/src/session/more.cpp", "int a;\n" * 400)
+        self.assertBlocked("growth", "Session")
+
+
+class LanguageTest(RepoTest):
+    def test_new_java_file_is_blocked(self):
+        self.write(JAVA + "panels/New.java", "class New {}\n")
+        self.assertBlocked("language", "New.java")
+
+    def test_rust_is_blocked(self):
+        self.write("engine/Cargo.toml", "[package]\n")
+        self.write("tools/x.rs", "fn main() {}\n")
+        self.assertEqual(2, len(self.findings("language")))
+
+
+if __name__ == "__main__":
+    unittest.main()

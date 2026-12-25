@@ -1,0 +1,348 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2021-2026 Fcitx5 for Android Contributors
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ *
+ * Expanded candidate grid (paging + tabs/actions) adapted from
+ * fcitx5-android input/candidates/expanded/ExpandedCandidateLayout.kt and
+ * GridPagingCandidateViewAdapter.kt.
+ */
+package app.msime.android.keyboard
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Typeface
+import android.graphics.drawable.Drawable
+import android.os.Handler
+import android.os.Looper
+import android.util.AttributeSet
+import android.view.MotionEvent
+import android.view.View
+import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.ColorUtils
+import app.msime.android.R
+import app.msime.android.core.MsimeEngine
+import app.msime.android.theme.ThemeManager
+
+class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
+    View(context, attrs) {
+
+    interface Listener {
+        fun onCandidateSelected(indexInAll: Int)
+        fun onCandidateLongPress(indexInAll: Int, text: String, rawX: Float, rawY: Float)
+        fun onBackspace()
+        fun onClose()
+    }
+
+    private var colorBg = 0
+    private var colorText = 0
+    private var colorComment = 0
+    private var colorDivider = 0
+    private var colorIcon = 0
+    private var colorHighlight = 0
+    private var colorBar = 0
+
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val subPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val headerPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    private var regular: Typeface = Typeface.DEFAULT
+    private var medium: Typeface = Typeface.DEFAULT_BOLD
+    private var iconPrev: Drawable? = null
+    private var iconNext: Drawable? = null
+    private var iconDelete: Drawable? = null
+    private var iconCollapse: Drawable? = null
+
+    private var candidates: List<MsimeEngine.Candidate> = ArrayList()
+    private var columns = 4
+    private var page = 0
+    private var pageSize = 20
+    private var listener: Listener? = null
+
+    private val prevRect = RectF()
+    private val nextRect = RectF()
+    private val deleteRect = RectF()
+    private val closeRect = RectF()
+    private val cells = ArrayList<RectF>()
+    private val cellIndices = ArrayList<Int>()
+
+    private var pressedIndex = -1
+    private var pressedButton = BUTTON_NONE
+    private var downX = 0f
+    private var downRawX = 0f
+    private var downRawY = 0f
+    private var longPressFired = false
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val longPressRunnable = Runnable {
+        val listener = listener
+        if (pressedIndex >= 0 && pressedIndex < candidates.size && listener != null) {
+            longPressFired = true
+            listener.onCandidateLongPress(pressedIndex, candidates[pressedIndex].text, downRawX, downRawY)
+        }
+    }
+
+    init {
+        applyPalette(context)
+        linePaint.color = colorDivider
+        headerPaint.color = colorBar
+        textPaint.textAlign = Paint.Align.CENTER
+        subPaint.textAlign = Paint.Align.CENTER
+        val noto = ResourcesCompat.getFont(context, R.font.noto_sans_sc_regular)
+        val notoMedium = ResourcesCompat.getFont(context, R.font.noto_sans_sc_medium)
+        if (noto != null) {
+            regular = noto
+            textPaint.typeface = noto
+            subPaint.typeface = noto
+        }
+        if (notoMedium != null) medium = notoMedium
+        iconPrev = ContextCompat.getDrawable(context, R.drawable.ic_material_chevron_left)
+        iconNext = ContextCompat.getDrawable(context, R.drawable.ic_material_chevron_right)
+        iconDelete = ContextCompat.getDrawable(context, R.drawable.ic_material_backspace)
+        iconCollapse = ContextCompat.getDrawable(context, R.drawable.ic_material_expand_more)
+    }
+
+    fun refreshColors() {
+        applyPalette(context)
+        linePaint.color = colorDivider
+        headerPaint.color = colorBar
+        invalidate()
+    }
+
+    private fun applyPalette(context: Context) {
+        val pal = ThemeManager.keyboardPalette(context)
+        colorBg = pal.keyboardColor
+        colorBar = pal.barColor
+        colorText = pal.candidateText
+        colorComment = pal.candidateComment
+        colorDivider = pal.divider
+        colorIcon = pal.candidateText
+        colorHighlight = pal.keyPressHighlight
+    }
+
+    fun setListener(listener: Listener?) {
+        this.listener = listener
+    }
+
+    fun setColumns(columns: Int) {
+        this.columns = maxOf(3, minOf(6, columns))
+        updatePageSize()
+    }
+
+    private fun updatePageSize() {
+        pageSize = columns * ROWS
+    }
+
+    fun setCandidates(list: List<MsimeEngine.Candidate>?) {
+        candidates = list ?: ArrayList()
+        if (page * pageSize >= candidates.size) page = 0
+        invalidate()
+    }
+
+    fun resetPage() {
+        page = 0
+        invalidate()
+    }
+
+    val pageCount: Int
+        get() = maxOf(1, (candidates.size + pageSize - 1) / pageSize)
+
+    fun hasCandidates(): Boolean = candidates.isNotEmpty()
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val width = MeasureSpec.getSize(widthMeasureSpec)
+        val height = Math.round(dp(264f))
+        setMeasuredDimension(width, height)
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val w = width.toFloat()
+        val h = height.toFloat()
+        val headerH = dp(42f)
+        canvas.drawColor(colorBg)
+        canvas.drawRect(0f, 0f, w, headerH, headerPaint)
+        canvas.drawRect(0f, headerH, w, headerH + maxOf(1f, dp(1f)), linePaint)
+
+        val btn = dp(42f)
+        prevRect.set(dp(4f), 0f, dp(4f) + btn, headerH)
+        nextRect.set(dp(4f) + btn * 2, 0f, dp(4f) + btn * 3, headerH)
+        deleteRect.set(w - btn * 2 - dp(4f), 0f, w - btn - dp(4f), headerH)
+        closeRect.set(w - btn - dp(4f), 0f, w - dp(4f), headerH)
+        val dimmedIcon = (colorIcon and 0x00FFFFFF) or 0x55000000
+        drawIcon(canvas, iconPrev, prevRect, if (page > 0) colorIcon else dimmedIcon)
+        drawIcon(canvas, iconNext, nextRect, if (page + 1 < pageCount) colorIcon else dimmedIcon)
+        drawIcon(canvas, iconDelete, deleteRect, colorIcon)
+        drawIcon(canvas, iconCollapse, closeRect, colorIcon)
+
+        textPaint.color = colorText
+        textPaint.typeface = medium
+        textPaint.textSize = sp(13f)
+        val fm = textPaint.fontMetrics
+        val pageY = headerH / 2f - (fm.ascent + fm.descent) / 2f
+        canvas.drawText("${page + 1} / $pageCount", dp(4f) + btn * 1.5f, pageY, textPaint)
+
+        cells.clear()
+        cellIndices.clear()
+        if (candidates.isEmpty()) {
+            textPaint.typeface = regular
+            textPaint.textSize = sp(14f)
+            textPaint.color = colorComment
+            canvas.drawText("暂无候选", w / 2f, headerH + (h - headerH) / 2f, textPaint)
+            return
+        }
+        val gridTop = headerH + maxOf(1f, dp(1f))
+        val gridH = h - gridTop
+        val cellW = w / columns
+        val cellH = gridH / ROWS
+        val start = page * pageSize
+        val end = minOf(candidates.size, start + pageSize)
+        for (i in start until end) {
+            val local = i - start
+            val row = local / columns
+            val col = local % columns
+            val cell = RectF(col * cellW, gridTop + row * cellH, (col + 1) * cellW, gridTop + (row + 1) * cellH)
+            cells.add(cell)
+            cellIndices.add(i)
+            val candidate = candidates[i]
+            if (i == pressedIndex) {
+                paint.color = ColorUtils.compositeColors(colorHighlight, colorBg)
+                canvas.drawRect(cell, paint)
+            }
+            textPaint.color = colorText
+            textPaint.typeface = if (i == 0) medium else regular
+            var textSize = 18f
+            val len = candidate.text.codePointCount(0, candidate.text.length)
+            if (len >= 6) {
+                textSize = 12f
+            } else if (len >= 5) {
+                textSize = 14f
+            } else if (len >= 4) {
+                textSize = 16f
+            }
+            textPaint.textSize = sp(textSize)
+            val tfm = textPaint.fontMetrics
+            var cy = cell.centerY() - (tfm.ascent + tfm.descent) / 2f
+            val hasComment = candidate.annotation.isNotEmpty()
+            if (hasComment) cy -= dp(6f)
+            canvas.drawText(candidate.text, cell.centerX(), cy, textPaint)
+            if (hasComment) {
+                subPaint.color = colorComment
+                subPaint.typeface = regular
+                subPaint.textSize = sp(9f)
+                canvas.drawText(candidate.annotation, cell.centerX(), cell.bottom - dp(5f), subPaint)
+            }
+        }
+    }
+
+    private fun drawIcon(canvas: Canvas, drawable: Drawable?, area: RectF, color: Int) {
+        if (drawable == null) return
+        val half = dp(11f)
+        drawable.setTint(color)
+        drawable.setBounds(
+            Math.round(area.centerX() - half),
+            Math.round(area.centerY() - half),
+            Math.round(area.centerX() + half),
+            Math.round(area.centerY() + half)
+        )
+        drawable.draw(canvas)
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        val x = event.x
+        val y = event.y
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                downX = x
+                downRawX = event.rawX
+                downRawY = event.rawY
+                longPressFired = false
+                pressedIndex = -1
+                pressedButton = BUTTON_NONE
+                if (prevRect.contains(x, y)) {
+                    pressedButton = BUTTON_PREV
+                } else if (nextRect.contains(x, y)) {
+                    pressedButton = BUTTON_NEXT
+                } else if (deleteRect.contains(x, y)) {
+                    pressedButton = BUTTON_DELETE
+                } else if (closeRect.contains(x, y)) {
+                    pressedButton = BUTTON_CLOSE
+                } else {
+                    for (i in cells.indices) {
+                        if (cells[i].contains(x, y)) {
+                            pressedIndex = cellIndices[i]
+                            mainHandler.postDelayed(longPressRunnable, 450)
+                            break
+                        }
+                    }
+                }
+                invalidate()
+                return true
+            }
+
+            MotionEvent.ACTION_UP -> {
+                mainHandler.removeCallbacks(longPressRunnable)
+                val dx = x - downX
+                if (Math.abs(dx) > width * 0.15f) {
+                    if (dx < 0 && page + 1 < pageCount) {
+                        page++
+                    } else if (dx > 0 && page > 0) {
+                        page--
+                    }
+                    pressedIndex = -1
+                    pressedButton = BUTTON_NONE
+                    invalidate()
+                    return true
+                }
+                val button = pressedButton
+                val idx = pressedIndex
+                pressedButton = BUTTON_NONE
+                pressedIndex = -1
+                invalidate()
+                if (longPressFired) return true
+                if (button == BUTTON_PREV) {
+                    if (page > 0) page--
+                    invalidate()
+                } else if (button == BUTTON_NEXT) {
+                    if (page + 1 < pageCount) page++
+                    invalidate()
+                } else if (button == BUTTON_DELETE) {
+                    listener?.onBackspace()
+                } else if (button == BUTTON_CLOSE) {
+                    listener?.onClose()
+                } else if (idx >= 0) {
+                    listener?.onCandidateSelected(idx)
+                }
+                return true
+            }
+
+            MotionEvent.ACTION_CANCEL -> {
+                mainHandler.removeCallbacks(longPressRunnable)
+                pressedIndex = -1
+                pressedButton = BUTTON_NONE
+                invalidate()
+                return true
+            }
+        }
+        return super.onTouchEvent(event)
+    }
+
+    private fun dp(value: Float): Float = value * resources.displayMetrics.density
+
+    @Suppress("DEPRECATION")
+    private fun sp(value: Float): Float = value * resources.displayMetrics.scaledDensity
+
+    private companion object {
+        const val ROWS = 5
+        const val BUTTON_NONE = 0
+        const val BUTTON_PREV = 1
+        const val BUTTON_NEXT = 2
+        const val BUTTON_DELETE = 3
+        const val BUTTON_CLOSE = 4
+    }
+}

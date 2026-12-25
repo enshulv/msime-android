@@ -1,12 +1,15 @@
 #include "msime/capi.h"
 
-#include "msime/dictionary.h"
-#include "msime/local_modes.h"
+#include "msime/learning/quick_phrases.h"
+#include "msime/learning/user_dictionary.h"
+#include "msime/resources/dictionary.h"
+#include "msime/resources/helpcode.h"
+#include "msime/resources/local_tables.h"
 #include "msime/session.h"
-#include "msime/shuangpin.h"
-#include "msime/user_dictionary.h"
 
 #include <cstring>
+#include <mutex>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -37,9 +40,13 @@ struct MsimeSession {
 
 extern "C" {
 
-MsimeSession *msime_create(void) { return new MsimeSession(); }
+MsimeSession *msime_create(void) {
+    return new MsimeSession();
+}
 
-void msime_destroy(MsimeSession *session) { delete session; }
+void msime_destroy(MsimeSession *session) {
+    delete session;
+}
 
 int msime_init(MsimeSession *session, const char *pinyin_dict_path, const char *english_dict_path,
                const char *user_dict_path) {
@@ -80,23 +87,23 @@ int msime_load_zhuyin_dict(MsimeSession *session, const char *zhuyin_dict_path) 
 
 void msime_set_scheme(MsimeSession *session, int scheme) {
     if (!session) return;
-    session->session.set_scheme(static_cast<InputScheme>(scheme));
+    session->session.set_scheme(input_scheme_from(scheme));
 }
 
 void msime_set_shuangpin(MsimeSession *session, int scheme_index) {
     if (!session) return;
     SessionOptions options = session->session.options();
-    options.shuangpin = static_cast<ShuangpinScheme>(scheme_index);
+    options.shuangpin = shuangpin_scheme_from(scheme_index);
     session->session.set_options(options);
 }
 
 void msime_set_grid(MsimeSession *session, int grid) {
     if (!session) return;
-    session->session.set_grid(static_cast<KeyGrid>(grid));
+    session->session.set_grid(key_grid_from(grid));
 }
 
 void msime_set_mode(MsimeSession *session, int mode) {
-    if (!session) return;
+    if (!session || mode < static_cast<int>(InputMode::Chinese) || mode > static_cast<int>(InputMode::Japanese)) return;
     SessionOptions options = session->session.options();
     options.mode = static_cast<InputMode>(mode);
     session->session.set_options(options);
@@ -107,77 +114,62 @@ void msime_set_fuzzy(MsimeSession *session, unsigned rules) {
     session->session.set_fuzzy_rules(rules);
 }
 
-// Option ids shared with the Java settings screen.
-enum OptionId {
-    kOptJianpin = 1,
-    kOptSentence = 2,
-    kOptPrefixCompletion = 3,
-    kOptEnglishMix = 4,
-    kOptMixedEmoji = 5,
-    kOptMixedKaomoji = 6,
-    kOptMixedDateTime = 7,
-    kOptMixedQuickPhrase = 8,
-    kOptVMode = 9,
-    kOptLearning = 10,
-    kOptChinesePunctuation = 11,
-    kOptFullWidth = 12,
-    kOptTraditional = 13,
-    kOptPairedPunctuation = 14,
-    kOptUppercaseLiteral = 15,
-    kOptNineKeyEnglish = 16,
-    kOptHelpcode = 17,
-};
+void msime_set_fixed_time(MsimeSession *session, int year, int month, int day, int hour, int minute, int second,
+                          int weekday) {
+    if (!session) return;
+    session->session.set_fixed_time(LocalDateTime{year, month, day, hour, minute, second, weekday});
+}
 
 void msime_set_option(MsimeSession *session, int option, int value) {
     if (!session) return;
     SessionOptions options = session->session.options();
-    bool flag = value != 0;
-    switch (option) {
-        case kOptJianpin: options.jianpin_enabled = flag; break;
-        case kOptSentence: options.sentence_enabled = flag; break;
-        case kOptPrefixCompletion: options.prefix_completion_enabled = flag; break;
-        case kOptEnglishMix: options.english_enabled = flag; break;
-        case kOptMixedEmoji: options.mixed_emoji = flag; break;
-        case kOptMixedKaomoji: options.mixed_kaomoji = flag; break;
-        case kOptMixedDateTime: options.mixed_date_time = flag; break;
-        case kOptMixedQuickPhrase: options.mixed_quick_phrases = flag; break;
-        case kOptVMode: options.v_mode_enabled = flag; break;
-        case kOptLearning: options.learning_enabled = flag; break;
-        case kOptChinesePunctuation: options.chinese_punctuation = flag; break;
-        case kOptFullWidth: options.full_width = flag; break;
-        case kOptTraditional: options.traditional = flag; break;
-        case kOptPairedPunctuation: options.paired_punctuation = flag; break;
-        case kOptUppercaseLiteral: options.uppercase_literal = flag; break;
-        case kOptNineKeyEnglish: options.nine_key_english = flag; break;
-        case kOptHelpcode: options.helpcode_enabled = flag; break;
-        default: break;
-    }
+    if (const OptionSpec *spec = find_option(option)) spec->set(options, value);
     session->session.set_options(options);
 }
 
 int msime_get_option(MsimeSession *session, int option) {
     if (!session) return 0;
-    const SessionOptions &o = session->session.options();
-    switch (option) {
-        case kOptJianpin: return o.jianpin_enabled;
-        case kOptSentence: return o.sentence_enabled;
-        case kOptPrefixCompletion: return o.prefix_completion_enabled;
-        case kOptEnglishMix: return o.english_enabled;
-        case kOptMixedEmoji: return o.mixed_emoji;
-        case kOptMixedKaomoji: return o.mixed_kaomoji;
-        case kOptMixedDateTime: return o.mixed_date_time;
-        case kOptMixedQuickPhrase: return o.mixed_quick_phrases;
-        case kOptVMode: return o.v_mode_enabled;
-        case kOptLearning: return o.learning_enabled;
-        case kOptChinesePunctuation: return o.chinese_punctuation;
-        case kOptFullWidth: return o.full_width;
-        case kOptTraditional: return o.traditional;
-        case kOptPairedPunctuation: return o.paired_punctuation;
-        case kOptUppercaseLiteral: return o.uppercase_literal;
-        case kOptNineKeyEnglish: return o.nine_key_english;
-        case kOptHelpcode: return o.helpcode_enabled;
-        default: return 0;
-    }
+    const OptionSpec *spec = find_option(option);
+    return spec ? spec->get(session->session.options()) : 0;
+}
+
+int msime_set_option_by_key(MsimeSession *session, const char *key, int value) {
+    if (!session || !key) return 0;
+    return session->session.set_option(key, value) ? 1 : 0;
+}
+
+int msime_get_option_by_key(MsimeSession *session, const char *key, int *value) {
+    if (!session || !key || !value) return 0;
+    const OptionSpec *spec = find_option(key);
+    if (!spec) return 0;
+    *value = spec->get(session->session.options());
+    return 1;
+}
+
+int msime_set_option_text_by_key(MsimeSession *session, const char *key, const char *value) {
+    if (!session || !key || !value) return 0;
+    const TextOptionSpec *spec = find_text_option(key);
+    if (!spec) return 0;
+    SessionOptions options = session->session.options();
+    if (!spec->set(options, value)) return 0;
+    session->session.set_options(options);
+    return 1;
+}
+
+const char *msime_get_option_text_by_key(MsimeSession *session, const char *key) {
+    if (!session || !key) return nullptr;
+    const TextOptionSpec *spec = find_text_option(key);
+    return spec ? spec->get(session->session.options()).c_str() : nullptr;
+}
+
+unsigned long long msime_composition_version(MsimeSession *session) {
+    return session ? session->session.composition_version() : 0;
+}
+
+int msime_submit_candidate(MsimeSession *session, unsigned long long version, const char *source, const char *text,
+                           const char *annotation, int priority) {
+    if (!session || !source || !text) return 0;
+    return session->session.submit_external(version, source, text, annotation ? annotation : "", priority) ? 1 : 0;
 }
 
 int msime_input_letter(MsimeSession *session, char ch) {
@@ -215,7 +207,9 @@ const char *msime_raw(MsimeSession *session) {
     return session->session.raw().c_str();
 }
 
-int msime_composing(MsimeSession *session) { return session && session->session.composing() ? 1 : 0; }
+int msime_composing(MsimeSession *session) {
+    return session && session->session.composing() ? 1 : 0;
+}
 
 int msime_candidate_count(MsimeSession *session) {
     if (!session) return 0;
@@ -291,7 +285,7 @@ const char *msime_closing_pair(MsimeSession *session, char ch) {
 }
 
 void msime_reset_punctuation(MsimeSession *session) {
-    if (session) session->session.clear_composition();
+    if (session) session->session.reset_punctuation();
 }
 
 void msime_save_user_dictionary(MsimeSession *session) {
@@ -356,8 +350,7 @@ int msime_user_word_weight(MsimeSession *session, int index) {
 
 int msime_user_add_word(MsimeSession *session, const char *key, const char *text) {
     if (!session || !text) return 0;
-    session->session.add_user_word(key ? key : "", text);
-    return 1;
+    return session->session.add_user_word(key ? key : "", text) ? 1 : 0;
 }
 
 int msime_user_remove_word(MsimeSession *session, const char *text) {
@@ -401,12 +394,15 @@ const char *msime_local_result_annotation(MsimeSession *session, int index) {
     return session->local_results[index].annotation.c_str();
 }
 
-int msime_emoji_category_count(void) { return emoji_category_count(); }
+int msime_emoji_category_count(void) {
+    return emoji_category_count();
+}
 
 const char *msime_emoji_category_name(int index) {
-    static std::string buffer;
-    buffer = emoji_category_name(index);
-    return buffer.c_str();
+    static std::mutex mutex;
+    static std::set<std::string> names;
+    const std::lock_guard<std::mutex> lock(mutex);
+    return names.insert(emoji_category_name(index)).first->c_str();
 }
 
 int msime_query_emoji_category(MsimeSession *session, int category, int limit) {
@@ -418,7 +414,9 @@ int msime_query_emoji_category(MsimeSession *session, int category, int limit) {
     return static_cast<int>(session->local_results.size());
 }
 
-int msime_symbol_group_count(void) { return static_cast<int>(symbol_groups().size()); }
+int msime_symbol_group_count(void) {
+    return static_cast<int>(symbol_groups().size());
+}
 
 const char *msime_symbol_group_name(int group) {
     const auto &groups = symbol_groups();

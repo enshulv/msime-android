@@ -1,0 +1,10 @@
+[[setting]]
+key = "android.nine_key_english"
+storage = "opt_nine_key_english"
+type = "bool"
+default = true
+scope = "engine"
+secret = false
+title = "九键英文"
+member = "nine_key_english"
+option_id = 16

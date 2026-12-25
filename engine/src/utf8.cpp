@@ -61,6 +61,18 @@ static void append_utf8(std::string &out, uint32_t cp) {
     }
 }
 
+bool is_plain_text(std::string_view text) {
+    size_t pos = 0;
+    while (pos < text.size()) {
+        const size_t start = pos;
+        const uint32_t cp = utf8_next(text, pos);
+        const size_t length = cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
+        if (pos - start != length || cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF)) return false;
+        if (cp < 0x20 || (cp >= 0x7F && cp <= 0x9F)) return false;
+    }
+    return true;
+}
+
 std::u32string utf8_to_utf32(std::string_view text) {
     std::u32string out;
     size_t pos = 0;
@@ -145,16 +157,17 @@ std::string utf8_last_chars(std::string_view text, size_t count) {
 }
 
 bool is_han(uint32_t cp) {
-    return (cp >= 0x4E00 && cp <= 0x9FFF) || (cp >= 0x3400 && cp <= 0x4DBF) ||
-           (cp >= 0x20000 && cp <= 0x2A6DF) || (cp >= 0xF900 && cp <= 0xFAFF) ||
-           (cp >= 0x2F800 && cp <= 0x2FA1F);
+    return (cp >= 0x4E00 && cp <= 0x9FFF) || (cp >= 0x3400 && cp <= 0x4DBF) || (cp >= 0x20000 && cp <= 0x2A6DF) ||
+           (cp >= 0xF900 && cp <= 0xFAFF) || (cp >= 0x2F800 && cp <= 0x2FA1F);
 }
 
 bool is_ascii_letter(char ch) {
     return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z');
 }
 
-bool is_ascii_digit(char ch) { return ch >= '0' && ch <= '9'; }
+bool is_ascii_digit(char ch) {
+    return ch >= '0' && ch <= '9';
+}
 
 std::string to_lower_ascii(std::string_view text) {
     std::string out(text);

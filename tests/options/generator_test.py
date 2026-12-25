@@ -1,0 +1,257 @@
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+TOOL = ROOT / "tools" / "generate_settings.py"
+KOTLIN = "app/src/main/java/app/msime/android/settings/SettingKeys.kt"
+
+VALID = """
+[[setting]]
+key = "general.sample"
+storage = "sample"
+type = "int"
+default = 3
+min = 1
+max = 5
+scope = "engine"
+secret = false
+title = "sample"
+member = "sample"
+cpp_type = "int"
+"""
+
+
+def literal(value):
+    if isinstance(value, dict):
+        return "{ " + ", ".join(f"{k} = {literal(v)}" for k, v in value.items()) + " }" if value else "{}"
+    if isinstance(value, list):
+        return "[" + ", ".join(map(literal, value)) + "]"
+    return json.dumps(value, ensure_ascii=False)
+
+
+def entry(**fields):
+    setting = {"storage": fields["key"], "scope": "app", "secret": False, "title": "t", **fields}
+    return "[[setting]]\n" + "".join(f"{k} = {literal(v)}\n" for k, v in setting.items() if v is not None)
+ENUM = {"key": "a.e", "type": "enum", "default": "x", "values": ["x", "y"]}
+LIST = {"key": "a.l", "type": "string_list", "default": []}
+MAP = {"key": "a.m", "type": "map", "default": {}}
+
+APP_TYPES = (
+    {"key": "a.flag", "type": "bool", "default": True},
+    {"key": "a.big", "type": "long", "default": 5_000_000_000, "min": -(2**63), "max": 2**62},
+    {"key": "a.steps", "type": "int", "default": 50, "allowed": [50, 100]},
+    {"key": "a.wait", "type": "int", "default": 0, "min": 15, "max": 1440, "extra": [0]},
+    {**ENUM, "key": "a.named", "default": "y"},
+    {**ENUM, "key": "a.indexed", "stored_as": "int", "default": "y"},
+    {**ENUM, "key": "a.switch", "stored_as": "bool", "default": "y"},
+    {**ENUM, "key": "a.open", "prefixes": ["custom/"], "default": "custom/$mine"},
+    {"key": "a.text", "type": "string", "default": 'say "$x"\n'},
+    {**LIST, "key": "a.tools", "default": ["p", "q"], "items": ["p", "q"], "max_items": 6},
+    {**LIST, "key": "a.none"},
+    {**MAP, "key": "a.table", "default": {"a": ";"}, "keys": ["a", "b"], "max_value_length": 1},
+    {**MAP, "key": "a.blank", "max_entries": 3},
+)
+
+KOTLIN_LINES = (
+    "const val DEFAULT = 5000000000L",
+    "const val MIN = Long.MIN_VALUE",
+    "val ALLOWED =\n            listOf(\n                50,\n                100\n            )",
+    "val EXTRA =\n            listOf(\n                0\n            )",
+    'const val DEFAULT = "y"',
+    "const val DEFAULT = 1\n",
+    "const val DEFAULT = true",
+    'const val DEFAULT = "custom/\\$mine"',
+    'const val DEFAULT = "say \\"\\$x\\"\\n"',
+    'val PREFIXES =\n            listOf(\n                "custom/"\n            )',
+    'val DEFAULT =\n            listOf(\n                "p",\n                "q"\n            )',
+    "val DEFAULT = emptyList<String>()",
+    "const val MAX_ITEMS = 6",
+    'const val SEPARATOR = ","',
+    'val DEFAULT =\n            mapOf(\n                "a" to ";"\n            )',
+    "val DEFAULT = emptyMap<String, String>()",
+    "const val MAX_ENTRIES = 3",
+    "const val MAX_VALUE_LENGTH = 1",
+)
+
+ENGINE_TYPES = (
+    {"key": "test.flag", "type": "bool", "default": True, "scope": "engine", "member": "probe_flag"},
+    {**ENUM, "key": "test.switch", "stored_as": "bool", "default": "y", "scope": "engine", "member": "probe_switch"},
+    {"key": "test.count", "type": "int", "default": 0, "min": 15, "max": 1440, "extra": [0], "scope": "engine",
+     "member": "probe_count", "cpp_type": "int"},
+    {"key": "test.size", "type": "int", "default": 50, "allowed": [50, 100], "scope": "engine",
+     "member": "probe_size", "cpp_type": "uint32_t"},
+    {"key": "test.name", "type": "string", "default": 'a"b', "scope": "engine", "member": "probe_name"},
+    {**ENUM, "key": "test.plan", "values": ["x", "y"], "prefixes": ["custom/"], "scope": "engine",
+     "member": "probe_plan"},
+)
+
+PROGRAM = r"""
+#include "msime/capi.h"
+#include <cstdio>
+#include <string>
+
+static int failures = 0;
+#define EXPECT(c) do { if (!(c)) { std::printf("line %d: %s\n", __LINE__, #c); ++failures; } } while (0)
+
+static int number(MsimeSession *s, const char *key) {
+    int value = -1;
+    EXPECT(msime_get_option_by_key(s, key, &value) == 1);
+    return value;
+}
+
+static std::string text(MsimeSession *s, const char *key) {
+    const char *value = msime_get_option_text_by_key(s, key);
+    return value ? value : "<unknown>";
+}
+
+static void set(MsimeSession *s, const char *key, int value) {
+    EXPECT(msime_set_option_by_key(s, key, value) == 1);
+}
+
+int main() {
+    MsimeSession *s = msime_create();
+    EXPECT(number(s, "test.flag") == 1);
+    EXPECT(number(s, "test.switch") == 1);
+    set(s, "test.switch", 0);
+    EXPECT(number(s, "test.switch") == 0);
+    set(s, "test.count", 20);
+    EXPECT(number(s, "test.count") == 20);
+    set(s, "test.count", 5);
+    EXPECT(number(s, "test.count") == 20);
+    set(s, "test.count", 0);
+    EXPECT(number(s, "test.count") == 0);
+    set(s, "test.count", 99999);
+    EXPECT(number(s, "test.count") == 1440);
+    set(s, "test.size", 100);
+    set(s, "test.size", 70);
+    EXPECT(number(s, "test.size") == 100);
+    EXPECT(text(s, "test.name") == "a\"b");
+    EXPECT(msime_set_option_text_by_key(s, "test.name", "other") == 1);
+    EXPECT(text(s, "test.name") == "other");
+    EXPECT(text(s, "test.plan") == "x");
+    EXPECT(msime_set_option_text_by_key(s, "test.plan", "custom/mine") == 1);
+    EXPECT(msime_set_option_text_by_key(s, "test.plan", "custom/") == 0);
+    EXPECT(msime_set_option_text_by_key(s, "test.plan", "z") == 0);
+    EXPECT(text(s, "test.plan") == "custom/mine");
+    EXPECT(msime_set_option_text_by_key(s, "test.unknown", "v") == 0);
+    EXPECT(text(s, "test.unknown") == "<unknown>");
+    EXPECT(text(s, "test.flag") == "<unknown>");
+    msime_destroy(s);
+    return failures;
+}
+"""
+
+
+def generate(root, *flags):
+    return subprocess.run(
+        [sys.executable, str(TOOL), "--root", str(root), *flags], capture_output=True, text=True, encoding="utf-8"
+    )
+
+
+class GeneratorTest(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.root = Path(self.directory.name)
+        (self.root / "contracts" / "settings").mkdir(parents=True)
+
+    def tearDown(self):
+        self.directory.cleanup()
+
+    def contract(self, text, name="test"):
+        (self.root / "contracts" / "settings" / f"{name}.toml").write_text(text, encoding="utf-8")
+
+    def test_crlf_checkout_is_not_stale(self):
+        self.contract(VALID)
+        generate(self.root)
+        header = self.root / "engine" / "include" / "msime" / "options.h"
+        header.write_bytes(header.read_bytes().replace(b"\n", b"\r\n"))
+        self.assertEqual(generate(self.root, "--check").returncode, 0)
+
+    def test_invalid_contracts_are_rejected(self):
+        cases = {
+            "default outside range": VALID.replace("default = 3", "default = 6"),
+            "wrong default type": VALID.replace("default = 3", "default = true"),
+            "missing field": VALID.replace('title = "sample"\n', ""),
+            "unknown field": VALID + 'colour = "red"\n',
+            "bad key": VALID.replace("general.sample", "sample"),
+            "duplicate key": VALID + VALID,
+            "windows difference without reason": VALID + "windows_default = 2\n",
+            "engine setting without member": VALID.replace('member = "sample"\n', ""),
+            "int without range": VALID.replace("max = 5\n", ""),
+            "broken toml": "[[setting]\n",
+            "stray table": VALID + "[other]\n",
+            "empty": "",
+        }
+        for name, text in cases.items():
+            with self.subTest(name):
+                self.contract(text)
+                result = generate(self.root)
+                self.assertEqual(result.returncode, 1, name)
+                self.assertFalse((self.root / "engine").exists())
+
+    def test_every_type_reaches_kotlin(self):
+        self.contract("\n".join(entry(**fields) for fields in APP_TYPES))
+        result = generate(self.root)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        kotlin = self.generated(KOTLIN)
+        for expected in KOTLIN_LINES:
+            self.assertIn(expected, kotlin)
+
+    def test_secrets_have_no_storage_key_and_stand_apart(self):
+        self.contract(entry(key="a.plain", type="string", default=""))
+        self.contract(entry(key="a.token", type="string", default="", secret=True, storage=None), "other")
+        self.assertEqual(generate(self.root).returncode, 0)
+        plain, secret = self.generated(KOTLIN).split("object SecretKeys {")
+        self.assertIn('STORAGE = "a.plain"', plain)
+        self.assertNotIn("a.token", plain)
+        self.assertIn('const val KEY = "a.token"', secret)
+        self.assertNotIn("STORAGE", secret)
+
+    def generated(self, path):
+        return (self.root / path).read_text(encoding="utf-8")
+
+
+class EngineSettingTest(unittest.TestCase):
+    """Adds engine settings to a copy of the real contract and runs the engine, without editing engine code."""
+
+    def test_new_engine_settings_work_through_the_c_api(self):
+        compiler = os.environ.get("CXX") or shutil.which("g++") or shutil.which("c++")
+        if not compiler:
+            self.skipTest("no C++ compiler")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for part in ("engine", "contracts"):
+                shutil.copytree(ROOT / part, root / part)
+            (root / "contracts" / "settings" / "zz_test.toml").write_text(
+                "\n".join(entry(**fields) for fields in ENGINE_TYPES), encoding="utf-8"
+            )
+            result = generate(root)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            (root / "main.cpp").write_text(PROGRAM, encoding="utf-8")
+            flags = [compiler, "-std=c++17", "-Wall", "-Wextra", "-Werror", "-I", str(root / "engine" / "include"),
+                     "-I", str(root / "engine" / "src")]
+            sources = [root / "main.cpp", *sorted((root / "engine" / "src").rglob("*.cpp"))]
+            objects = [root / f"{index}.o" for index in range(len(sources))]
+
+            def compile_one(pair):
+                return subprocess.run([*flags, "-c", str(pair[0]), "-o", str(pair[1])], capture_output=True, text=True)
+
+            with ThreadPoolExecutor(4) as pool:
+                for built in pool.map(compile_one, zip(sources, objects)):
+                    self.assertEqual(built.returncode, 0, built.stderr)
+            program = root / "program"
+            linked = subprocess.run([compiler, *map(str, objects), "-o", str(program)], capture_output=True, text=True)
+            self.assertEqual(linked.returncode, 0, linked.stderr)
+            ran = subprocess.run([str(program)], capture_output=True, text=True)
+            self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

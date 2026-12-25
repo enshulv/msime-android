@@ -1,0 +1,14 @@
+modules = ['include(":app")']
+plugins = [
+  'id("com.android.application") version "8.5.2" apply false',
+  'id("org.jetbrains.kotlin.android") version "2.0.21" apply false',
+  'id("com.android.application")',
+  'id("org.jetbrains.kotlin.android")',
+]
+repositories = ["google()", "mavenCentral()", "gradlePluginPortal()"]
+dependencies = [
+  'implementation("androidx.appcompat:appcompat:1.7.0")',
+  'implementation("com.google.android.material:material:1.12.0")',
+  'testImplementation("junit:junit:4.13.2")',
+]
+distributions = ['distributionUrl=https\://services.gradle.org/distributions/gradle-8.7-bin.zip']

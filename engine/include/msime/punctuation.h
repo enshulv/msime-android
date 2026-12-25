@@ -27,18 +27,9 @@ class PunctuationPolicy {
     int book_title_nesting_ = 0;
 };
 
-// Full-width <-> half-width conversion for ASCII letters, digits, and punctuation.
-std::string to_fullwidth(std::string_view text);
-std::string to_halfwidth(std::string_view text);
-
 // Paired punctuation completion: given an opening bracket, return its closing
 // counterpart (empty if not a pair).
 std::string paired_closing(std::string_view opening);
-
-// Simple Simplified <-> Traditional conversion for a handful of very common
-// characters used by the UI toggle. (The full table is a build-time asset in
-// the Windows product; this keeps the toggle functional without a 30k table.)
-std::string to_traditional(std::string_view text);
-std::string to_simplified(std::string_view text);
+std::string closing_pair_for_key(char ch, bool paired, bool chinese);
 
 } // namespace msime

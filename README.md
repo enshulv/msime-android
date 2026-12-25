@@ -213,7 +213,7 @@ bash tests/run_tests.sh
 ## 引擎调用关系
 
 ```
-Java 键盘/候选视图
+Kotlin 键盘/候选视图
    │  Key 事件
    ▼
 MsimeInputService ──► MsimeEngine (JNI) ──► capi.cpp ──► Session

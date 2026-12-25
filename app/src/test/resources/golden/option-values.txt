@@ -1,0 +1,12 @@
+android.engine_scheme 4 4
+android.engine_scheme 9 0
+android.engine_scheme -1 0
+android.input_mode 2 2
+android.input_mode 7 0
+android.key_grid 2 2
+android.key_grid 3 0
+input.shuangpin_schema 8 8
+input.shuangpin_schema 9 0
+input.shuangpin_schema -3 0
+android.fuzzy_rules 4000 2047
+android.fuzzy_rules -1 0

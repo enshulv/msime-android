@@ -1,0 +1,91 @@
+[[setting]]
+key = "android.key_border"
+storage = "key_border"
+type = "bool"
+default = false
+scope = "app"
+secret = false
+title = "按键边框"
+
+[[setting]]
+key = "android.key_border_stroke"
+storage = "key_border_stroke"
+type = "bool"
+default = false
+scope = "app"
+secret = false
+title = "按键描边"
+
+[[setting]]
+key = "android.key_h_margin"
+storage = "key_h_margin"
+type = "int"
+default = 0
+min = 0
+max = 12
+scope = "app"
+secret = false
+title = "按键横向间距（dp）"
+
+[[setting]]
+key = "android.key_radius"
+storage = "key_radius"
+type = "int"
+default = 6
+min = 0
+max = 24
+scope = "app"
+secret = false
+title = "按键圆角（dp）"
+
+[[setting]]
+key = "android.key_v_margin"
+storage = "key_v_margin"
+type = "int"
+default = 0
+min = 0
+max = 12
+scope = "app"
+secret = false
+title = "按键纵向间距（dp）"
+
+[[setting]]
+key = "android.keyboard_height_percent"
+storage = "keyboard_height_percent"
+type = "int"
+default = 0
+min = 0
+max = 60
+scope = "app"
+secret = false
+title = "键盘高度百分比（0 为自动）"
+
+[[setting]]
+key = "android.keyboard_theme"
+storage = "keyboard_theme"
+type = "enum"
+default = "auto"
+values = ["auto", "material_light", "material_dark", "pixel_light", "pixel_dark", "nord_dark", "amoled_black", "transparent_dark"]
+scope = "app"
+secret = false
+title = "键盘主题"
+
+[[setting]]
+key = "android.theme_auto"
+storage = "theme_auto"
+type = "bool"
+default = true
+scope = "app"
+secret = false
+title = "跟随系统取色"
+
+[[setting]]
+key = "android.theme_seed"
+storage = "theme_seed"
+type = "int"
+default = -13735089
+min = -2147483648
+max = 2147483647
+scope = "app"
+secret = false
+title = "手选主题色（ARGB）"

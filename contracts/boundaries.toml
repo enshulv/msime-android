@@ -1,0 +1,156 @@
+[repo]
+code_roots = [
+  "engine/src",
+  "engine/include/msime",
+  "app/src/main/java",
+  "app/src/main/kotlin",
+  "app/src/main/cpp",
+  "app/src/debug/kotlin",
+  "app/src/test/java",
+  "app/src/test/kotlin",
+  "tests",
+  "tools",
+]
+test_source_roots = ["app/src/test/java", "app/src/test/kotlin"]
+build_scripts = ["settings.gradle.kts", "build.gradle.kts", "app/build.gradle.kts"]
+root_files = ["gradlew.bat"]
+
+[engine]
+source_roots = ["engine/src", "engine/include/msime"]
+layers = [
+  ["utf8"],
+  ["syllables"],
+  ["types"],
+  ["composition", "options", "resources", "learning"],
+  ["query"],
+  ["modes", "schemes", "lookup", "providers", "arrangement", "output", "punctuation"],
+  ["session"],
+  ["capi"],
+]
+
+[android]
+source_roots = ["app/src/main/java", "app/src/main/kotlin", "app/src/debug/kotlin"]
+package = "app.msime.android"
+
+[android.packages]
+ime = ["keyboard", "candidates", "panels", "home", "services", "handwriting", "data", "engine", "settings", "credentials", "net", "theme"]
+keyboard = ["candidates", "panels", "home", "data", "handwriting", "theme"]
+candidates = ["keyboard", "panels", "home", "data", "handwriting", "theme"]
+panels = ["keyboard", "candidates", "home", "data", "handwriting", "theme"]
+home = ["keyboard", "candidates", "panels", "data", "handwriting", "theme", "settings"]
+services = ["data", "engine", "settings", "credentials", "net", "theme"]
+handwriting = ["engine", "settings", "theme"]
+data = ["engine", "settings"]
+engine = []
+settings = ["theme"]
+credentials = ["settings"]
+net = ["settings"]
+theme = ["settings"]
+e2e = []
+
+[[limit]]
+name = "Session"
+paths = ["engine/src/session.cpp", "engine/src/session"]
+max_lines = 368
+
+[[limit]]
+name = "MsimeInputService"
+paths = ["app/src/main/java/app/msime/android/core/MsimeInputService", "app/src/main/java/app/msime/android/ime/MsimeInputService"]
+max_lines = 1151
+
+[legacy]
+java_max = 0
+java = []
+
+engine_files_max = 1
+engine_files = [
+  "engine/src/syllable_data.inc",
+]
+
+android_files_max = 9
+dependency_max = 7
+api_max = 4
+
+[[legacy.android_file]]
+file = "core/AssetInstaller"
+acts_as = "data"
+
+[[legacy.android_file]]
+file = "core/MenuPanel"
+acts_as = "panels"
+
+[[legacy.android_file]]
+file = "core/MsimeEngine"
+acts_as = "engine"
+
+[[legacy.android_file]]
+file = "core/MsimeInputService"
+acts_as = "ime"
+
+[[legacy.android_file]]
+file = "core/PanelView"
+acts_as = "panels"
+
+[[legacy.android_file]]
+file = "clipboard/ClipboardHistory"
+acts_as = "data"
+
+[[legacy.android_file]]
+file = "clipboard/ClipboardPanel"
+acts_as = "panels"
+
+[[legacy.android_file]]
+file = "input/InputFeedbacks"
+acts_as = "keyboard"
+
+[[legacy.android_file]]
+file = "dictionary/DictionaryActivity"
+acts_as = "home"
+
+[[legacy.dependency]]
+file = "keyboard/CandidateView"
+uses = "engine"
+
+[[legacy.dependency]]
+file = "keyboard/CandidateView"
+uses = "settings"
+
+[[legacy.dependency]]
+file = "keyboard/ExpandedCandidateView"
+uses = "engine"
+
+[[legacy.dependency]]
+file = "keyboard/KeyboardView"
+uses = "settings"
+
+[[legacy.dependency]]
+file = "dictionary/DictionaryActivity"
+uses = "engine"
+
+[[legacy.dependency]]
+file = "input/InputFeedbacks"
+uses = "settings"
+
+[[legacy.dependency]]
+file = "settings/SettingsActivity"
+uses = "home"
+
+[[legacy.api]]
+rule = "input-connection"
+file = "core/MsimeInputService"
+max = 19
+
+[[legacy.api]]
+rule = "shared-preferences"
+file = "core/MsimeInputService"
+max = 2
+
+[[legacy.api]]
+rule = "shared-preferences"
+file = "clipboard/ClipboardHistory"
+max = 1
+
+[[legacy.api]]
+rule = "shared-preferences"
+file = "theme/ThemeManager"
+max = 1

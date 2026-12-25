@@ -1,0 +1,45 @@
+# 随包资源
+
+登记表是 [contracts/assets.toml](../contracts/assets.toml)：`app/src/main/assets/` 与 `app/src/main/res/font/` 下的每个文件一段，记 SHA256、来源、许可。`tools/check.py` 比对登记表和实际文件。
+
+## 来源与许可
+
+| 文件 | 来源依据 | 许可 |
+|---|---|---|
+| `assets/dict/emoji.tsv` | tools/build_dict.py 的 export_local_tables（从 MSIME-Windows 的 others.db 导出）；仓内没有记录该库的上游与许可 | unknown |
+| `assets/dict/emoji_catalog.tsv` | tools/build_dict.py 的 export_local_tables（从 MSIME-Windows 的 others.db 导出）；仓内没有记录该库的上游与许可 | unknown |
+| `assets/dict/english.dict` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成 | unknown |
+| `assets/dict/kaomoji.tsv` | tools/build_dict.py 的 export_local_tables（从 MSIME-Windows 的 others.db 导出）；仓内没有记录该库的上游与许可 | unknown |
+| `assets/dict/pinyin.dict` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成 | unknown |
+| `assets/dict/symbols.tsv` | tools/build_dict.py 的 export_local_tables（从 MSIME-Windows 的 others.db 导出）；仓内没有记录该库的上游与许可 | unknown |
+| `assets/dict/wubi.dict` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成 | unknown |
+| `assets/dict/wubi98.dict` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成 | unknown |
+| `assets/dict/wubixsj.dict` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成 | unknown |
+| `assets/dict/zhuyin.dict` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成 | unknown |
+| `assets/helpcode/NOTICE-jiajia.md` | 随码表一起带入的说明文件；仓内没有记录这份文字本身的许可 | unknown |
+| `assets/helpcode/NOTICE.md` | 随码表一起带入的说明文件；仓内没有记录这份文字本身的许可 | unknown |
+| `assets/helpcode/jiajia.txt` | app/src/main/assets/helpcode/NOTICE-jiajia.md：部分条目来自商业软件安装包，未获再分发授权 | unknown |
+| `assets/helpcode/lantian.txt` | app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权 | unknown |
+| `assets/helpcode/shouyou2_0.txt` | app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权 | unknown |
+| `assets/helpcode/shouyouplus.txt` | app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权 | unknown |
+| `assets/helpcode/xiaohe.txt` | app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权 | unknown |
+| `assets/helpcode/ziranma.txt` | app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权 | unknown |
+| `res/font/noto_sans_sc_medium.ttf` | NOTICE.md 与 tools/subset_font.py：Google Fonts 的 Noto Sans SC 子集 | OFL-1.1 |
+| `res/font/noto_sans_sc_regular.ttf` | NOTICE.md 与 tools/subset_font.py：Google Fonts 的 Noto Sans SC 子集 | OFL-1.1 |
+
+## 许可不明的资源
+
+`unknown` 表示仓库里查不到能确定许可的依据。`max_unknown` 是这类条目的上限，只许调低：新资源要先查清来源和许可。对外分发前要逐项确认或移除，辅助码表的限制见 [helpcode/NOTICE.md](../app/src/main/assets/helpcode/NOTICE.md)。
+
+## 重建
+
+| 资源 | 命令 |
+|---|---|
+| 词库与表情、颜文字、符号表 | `python3 tools/build_dict.py <MSIME-Windows/MetasequoiaImeDict/out> app/src/main/assets/dict`，步骤见根目录 `README.md`〈构建〉 |
+| 字体子集 | `pip install fonttools` 后 `python3 tools/subset_font.py` |
+| 繁简对照表（编进引擎，不是随包文件） | `python3 tools/gen_trad_table.py` |
+| 辅助码表 | 仓内没有生成脚本 |
+
+## 改资源
+
+换文件后把登记表里的 `sha256` 改成检查给出的值，同时核对来源和许可。新增文件先取得 issue 的批准，再登记。

@@ -19,6 +19,8 @@ std::string utf8_take_first(std::string_view text, size_t count);
 std::string utf8_drop_first(std::string_view text, size_t count);
 std::string utf8_last_chars(std::string_view text, size_t count);
 
+bool is_plain_text(std::string_view text);
+
 bool is_han(uint32_t cp);
 bool is_ascii_letter(char ch);
 bool is_ascii_digit(char ch);

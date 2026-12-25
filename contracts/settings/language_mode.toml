@@ -1,0 +1,10 @@
+[[setting]]
+key = "input.mode"
+storage = "japanese_mode"
+type = "enum"
+stored_as = "bool"
+default = "chinese"
+values = ["chinese", "japanese"]
+scope = "app"
+secret = false
+title = "默认语言"

@@ -1,0 +1,28 @@
+水杉绿=ff2e6b4f
+靛蓝=ff1a73e8
+紫藤=ff6750a4
+樱花=ffc2185b
+琥珀=ffb26a00
+青碧=ff00796b
+石墨=ff5f6368
+玫红=ffad1457
+auto=跟随应用（Material You）
+material_light=Material Light
+material_dark=Material Dark
+pixel_light=Pixel Light
+pixel_dark=Pixel Dark
+nord_dark=Nord Dark
+amoled_black=AMOLED 黑
+transparent_dark=透明深色
+ff2e6b4f
+msime_settings
+theme_auto
+theme_seed
+keyboard_theme
+key_border
+key_border_stroke
+key_radius
+key_h_margin
+key_v_margin
+keyboard_height_percent
+auto

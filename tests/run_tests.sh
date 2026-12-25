@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Builds and runs the host-side engine tests with g++ (no Android SDK needed).
-set -e
+set -eu
 cd "$(dirname "$0")"
-mkdir -p build
-EXTRA=""
-case "$(uname -s)" in
-  MINGW*|MSYS*|CYGWIN*) EXTRA="-static-libstdc++ -static-libgcc" ;;
-esac
-# shellcheck disable=SC2086
-g++ -std=c++17 -O2 $EXTRA -I ../engine/include test_engine.cpp ../engine/src/*.cpp -o build/test_engine
-./build/test_engine ../app/src/main/assets/dict
+jobs=${JOBS:-4}
+build=build/host
+sanitize=OFF
+if [ "${SANITIZE:-0}" = 1 ]; then
+    build=build/sanitize
+    sanitize=ON
+fi
+cmake -S . -B "$build" -DCMAKE_BUILD_TYPE= -DCMAKE_CXX_FLAGS=-O2 -DMSIME_SANITIZE="$sanitize" > /dev/null
+cmake --build "$build" --parallel "$jobs" -- --no-print-directory -s
+ctest --test-dir "$build" --parallel "$jobs" --output-on-failure

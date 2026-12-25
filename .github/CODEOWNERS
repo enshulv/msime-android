@@ -1,0 +1,8 @@
+/tools/ @fanlusky
+/tools/dictionary/
+/.github/ @fanlusky
+/.githooks/ @fanlusky
+/contracts/boundaries.toml @fanlusky
+/app/lint.xml @fanlusky
+/.editorconfig @fanlusky
+/.clang-format @fanlusky

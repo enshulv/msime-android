@@ -1,0 +1,208 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2021-2023 Fcitx5 for Android Contributors
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ *
+ * Clipboard window adapted from fcitx5-android input/clipboard/ClipboardUi.kt,
+ * ClipboardEntryUi.kt and ClipboardStateMachine.kt.
+ */
+package app.msime.android.clipboard
+
+import android.content.Context
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.text.TextUtils
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import androidx.core.content.res.ResourcesCompat
+import app.msime.android.R
+import app.msime.android.theme.ThemeManager
+
+class ClipboardPanel(context: Context) : LinearLayout(context) {
+    interface Listener {
+        fun onEntryTap(text: String)
+        fun onEntryLongPress(text: String)
+        fun onDeleteAll()
+        fun onClose()
+        fun onBackspace()
+        fun onSpace()
+        fun onEnter()
+        fun onBackToKeyboard()
+    }
+
+    private var colorBg = 0
+    private var colorEntry = 0
+    private var colorText = 0
+    private var colorHint = 0
+    private var colorAccent = 0
+    private var colorDivider = 0
+    private var regular: Typeface = Typeface.DEFAULT
+    private var medium: Typeface = Typeface.DEFAULT_BOLD
+
+    private val titleView: TextView
+    private val deleteAllView: TextView
+    private val closeView: TextView
+    private val scroll: ScrollView
+    private val list: LinearLayout
+    private val emptyView: TextView
+    private val actionBar: LinearLayout
+
+    private var listener: Listener? = null
+    private val entries = ArrayList<ClipboardHistory.Entry>()
+
+    init {
+        applyPalette(context)
+        orientation = VERTICAL
+        setBackgroundColor(colorBg)
+
+        val header = LinearLayout(context)
+        header.orientation = HORIZONTAL
+        header.gravity = Gravity.CENTER_VERTICAL
+        header.setPadding(dp(14f), 0, dp(8f), 0)
+        titleView = TextView(context)
+        titleView.text = "剪贴板"
+        titleView.setTextColor(colorText)
+        titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+        titleView.typeface = medium
+        header.addView(titleView, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        deleteAllView = TextView(context)
+        deleteAllView.text = "清空"
+        deleteAllView.setTextColor(colorAccent)
+        deleteAllView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+        deleteAllView.setPadding(dp(10f), dp(8f), dp(10f), dp(8f))
+        deleteAllView.setOnClickListener { listener?.onDeleteAll() }
+        header.addView(deleteAllView)
+        closeView = TextView(context)
+        closeView.text = "收起"
+        closeView.setTextColor(colorAccent)
+        closeView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+        closeView.setPadding(dp(10f), dp(8f), dp(10f), dp(8f))
+        closeView.setOnClickListener { listener?.onClose() }
+        header.addView(closeView)
+        addView(header, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(42f)))
+
+        val divider = View(context)
+        divider.setBackgroundColor(colorDivider)
+        addView(divider, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, maxOf(1, dp(1f))))
+
+        scroll = ScrollView(context)
+        list = LinearLayout(context)
+        list.orientation = VERTICAL
+        list.setPadding(dp(8f), dp(8f), dp(8f), dp(8f))
+        scroll.addView(
+            list,
+            ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        )
+        emptyView = TextView(context)
+        emptyView.text = "剪贴板历史为空\n复制文本后会显示在这里"
+        emptyView.setTextColor(colorHint)
+        emptyView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        emptyView.typeface = regular
+        emptyView.gravity = Gravity.CENTER
+        emptyView.setLineSpacing(0f, 1.3f)
+        addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        addView(emptyView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+
+        actionBar = LinearLayout(context)
+        actionBar.orientation = HORIZONTAL
+        actionBar.setPadding(dp(6f), dp(4f), dp(6f), dp(8f))
+        actionBar.gravity = Gravity.CENTER_VERTICAL
+        addView(actionBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50f)))
+        buildActionBar()
+    }
+
+    private fun buildActionBar() {
+        actionBar.removeAllViews()
+        addActionButton("ABC", 1.1f) { listener?.onBackToKeyboard() }
+        addActionButton("删除", 1.2f) { listener?.onBackspace() }
+        addActionButton("空格", 2.6f) { listener?.onSpace() }
+        addActionButton("回车", 1.2f) { listener?.onEnter() }
+    }
+
+    private fun addActionButton(label: String, weight: Float, action: () -> Unit) {
+        val tv = TextView(context)
+        tv.text = label
+        tv.setTextColor(colorText)
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+        tv.typeface = medium
+        tv.gravity = Gravity.CENTER
+        val bg = GradientDrawable()
+        bg.setColor(colorEntry)
+        bg.cornerRadius = dp(8f).toFloat()
+        tv.background = bg
+        tv.setOnClickListener { action() }
+        val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, weight)
+        lp.setMargins(dp(4f), dp(2f), dp(4f), dp(2f))
+        actionBar.addView(tv, lp)
+    }
+
+    fun setListener(listener: Listener?) {
+        this.listener = listener
+    }
+
+    fun refreshColors() {
+        applyPalette(context)
+        setBackgroundColor(colorBg)
+        titleView.setTextColor(colorText)
+        deleteAllView.setTextColor(colorAccent)
+        closeView.setTextColor(colorAccent)
+        emptyView.setTextColor(colorHint)
+        buildActionBar()
+        setEntries(entries)
+    }
+
+    private fun applyPalette(context: Context) {
+        val pal = ThemeManager.keyboardPalette(context)
+        colorBg = pal.keyboardColor
+        colorEntry = pal.clipboardEntry
+        colorText = pal.keyText
+        colorHint = pal.candidateComment
+        colorAccent = pal.activeBackground
+        colorDivider = pal.divider
+        regular = ResourcesCompat.getFont(context, R.font.noto_sans_sc_regular) ?: Typeface.DEFAULT
+        medium = ResourcesCompat.getFont(context, R.font.noto_sans_sc_medium) ?: Typeface.DEFAULT_BOLD
+    }
+
+    fun setEntries(listEntries: List<ClipboardHistory.Entry>?) {
+        entries.clear()
+        if (listEntries != null) entries.addAll(listEntries)
+        list.removeAllViews()
+        val empty = entries.isEmpty()
+        scroll.visibility = if (empty) View.GONE else View.VISIBLE
+        emptyView.visibility = if (empty) View.VISIBLE else View.GONE
+        deleteAllView.visibility = if (empty) View.GONE else View.VISIBLE
+        for (entry in entries) {
+            val row = TextView(context)
+            val prefix = if (entry.pinned) "置顶 · " else ""
+            row.text = prefix + entry.text
+            row.setTextColor(colorText)
+            row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            row.typeface = regular
+            row.maxLines = 4
+            row.ellipsize = TextUtils.TruncateAt.END
+            row.setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
+            val bg = GradientDrawable()
+            bg.setColor(colorEntry)
+            bg.cornerRadius = dp(10f).toFloat()
+            row.background = bg
+            row.setOnClickListener { listener?.onEntryTap(entry.text) }
+            row.setOnLongClickListener {
+                listener?.onEntryLongPress(entry.text)
+                true
+            }
+            val lp = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            lp.setMargins(0, dp(2f), 0, dp(2f))
+            list.addView(row, lp)
+        }
+    }
+
+    private fun dp(value: Float): Int = Math.round(value * resources.displayMetrics.density)
+}

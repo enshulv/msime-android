@@ -1,0 +1,59 @@
+[[setting]]
+key = "android.candidate_auto_learn"
+storage = ""
+type = "bool"
+default = true
+scope = "engine"
+secret = false
+title = "候选自动学习"
+member = "candidate_auto_learn"
+
+[[setting]]
+key = "android.engine_scheme"
+storage = ""
+type = "enum"
+stored_as = "int"
+default = "quanpin"
+values = ["quanpin", "shuangpin", "ninekey", "wubi", "zhuyin"]
+scope = "engine"
+secret = false
+title = "引擎输入方案"
+member = "scheme"
+cpp_type = "InputScheme"
+
+[[setting]]
+key = "android.helpcode_enabled"
+storage = ""
+type = "bool"
+default = true
+scope = "engine"
+secret = false
+title = "引擎辅助码开关"
+member = "helpcode_enabled"
+option_id = 17
+
+[[setting]]
+key = "android.input_mode"
+storage = ""
+type = "enum"
+stored_as = "int"
+default = "chinese"
+values = ["chinese", "english", "japanese"]
+scope = "engine"
+secret = false
+title = "引擎输入语言"
+member = "mode"
+cpp_type = "InputMode"
+
+[[setting]]
+key = "android.key_grid"
+storage = ""
+type = "enum"
+stored_as = "int"
+default = "nine"
+values = ["nine", "fourteen", "eighteen"]
+scope = "engine"
+secret = false
+title = "格键盘布局"
+member = "grid"
+cpp_type = "KeyGrid"

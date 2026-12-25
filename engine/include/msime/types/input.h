@@ -1,0 +1,37 @@
+#pragma once
+
+namespace msime {
+
+enum class InputScheme {
+    Quanpin = 0,
+    Shuangpin = 1,
+    NineKey = 2,
+    Wubi = 3,
+    Zhuyin = 4,
+};
+
+enum class InputMode {
+    Chinese = 0,
+    English = 1,
+    Japanese = 2,
+};
+
+enum class ShuangpinScheme {
+    Xiaohe = 0,
+    Ziranma,
+    Shoudao,
+    Microsoft,
+    Sogou,
+    Ziguang,
+    ZhinengAbc,
+    Guobiao,
+    Jiajia,
+};
+
+enum class KeyGrid {
+    NineKey = 0,     // 2-9 T9
+    FourteenKey = 1, // q e t u o a d g j l z c b m
+    EighteenKey = 2, // q w r y u i p a s f h j l z x v b m
+};
+
+} // namespace msime
