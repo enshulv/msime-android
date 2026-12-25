@@ -12,12 +12,14 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.CompoundButton
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import app.msime.android.R
 import app.msime.android.dictionary.DictionaryActivity
+import app.msime.android.home.ClipboardSwitch
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 import com.google.android.material.appbar.MaterialToolbar
@@ -93,20 +95,35 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
-        val wubiIndex = minOf(settings.getInt(SettingsStore.K_WUBI_VERSION, 0), WUBI_NAMES.size - 1)
+        val wubiIndex = minOf(
+            settings.getInt(SettingKeys.InputWubiSchema.STORAGE, SettingKeys.InputWubiSchema.DEFAULT),
+            WUBI_NAMES.size - 1
+        )
         lateinit var wubiValue: TextView
         wubiValue = Ui.valueRow(schemeInner, this, "五笔版本", WUBI_NAMES[wubiIndex]) {
-            pick("五笔版本", WUBI_NAMES, settings.getInt(SettingsStore.K_WUBI_VERSION, 0)) { which ->
-                settings.setInt(SettingsStore.K_WUBI_VERSION, which)
+            pick(
+                "五笔版本",
+                WUBI_NAMES,
+                settings.getInt(SettingKeys.InputWubiSchema.STORAGE, SettingKeys.InputWubiSchema.DEFAULT)
+            ) { which ->
+                settings.setInt(SettingKeys.InputWubiSchema.STORAGE, which)
                 wubiValue.text = WUBI_NAMES[which]
             }
         }
 
-        val helpIndex = minOf(settings.getInt(SettingsStore.K_HELPCODE_SCHEME, 0), HELPCODE_NAMES.size - 1)
+        val helpIndex =
+            minOf(
+                settings.getInt(SettingKeys.AndroidHelpcodeScheme.STORAGE, SettingKeys.AndroidHelpcodeScheme.DEFAULT),
+                HELPCODE_NAMES.size - 1
+            )
         lateinit var helpcodeValue: TextView
         helpcodeValue = Ui.valueRow(schemeInner, this, "辅助码", HELPCODE_NAMES[helpIndex]) {
-            pick("辅助码方案", HELPCODE_NAMES, settings.getInt(SettingsStore.K_HELPCODE_SCHEME, 0)) { which ->
-                settings.setInt(SettingsStore.K_HELPCODE_SCHEME, which)
+            pick(
+                "辅助码方案",
+                HELPCODE_NAMES,
+                settings.getInt(SettingKeys.AndroidHelpcodeScheme.STORAGE, SettingKeys.AndroidHelpcodeScheme.DEFAULT)
+            ) { which ->
+                settings.setInt(SettingKeys.AndroidHelpcodeScheme.STORAGE, which)
                 helpcodeValue.text = HELPCODE_NAMES[which]
             }
         }
@@ -229,7 +246,7 @@ class SettingsActivity : AppCompatActivity() {
             interactionInner,
             "按键气泡",
             "按下时在按键上方显示预览（fcitx5 风格）",
-            SettingsStore.K_POPUP_ON_KEY_PRESS,
+            SettingKeys.AndroidPopupOnKeyPress.STORAGE,
             true
         )
         val feedbackNames = arrayOf("跟随系统", "开启", "关闭")
@@ -241,7 +258,7 @@ class SettingsActivity : AppCompatActivity() {
             feedbackNames[minOf(settings.hapticMode(), 2)]
         ) {
             pick("按键震动", feedbackNames, settings.hapticMode()) { which ->
-                settings.setInt(SettingsStore.K_HAPTIC_MODE, which)
+                settings.setInt(SettingKeys.AndroidHapticMode.STORAGE, which)
                 hapticValue.text = feedbackNames[which]
             }
         }
@@ -253,7 +270,7 @@ class SettingsActivity : AppCompatActivity() {
             feedbackNames[minOf(settings.soundMode(), 2)]
         ) {
             pick("按键音效", feedbackNames, settings.soundMode()) { which ->
-                settings.setInt(SettingsStore.K_SOUND_MODE, which)
+                settings.setInt(SettingKeys.AndroidSoundMode.STORAGE, which)
                 soundValue.text = feedbackNames[which]
             }
         }
@@ -267,7 +284,7 @@ class SettingsActivity : AppCompatActivity() {
             delayLabels[indexOf(delayValues, settings.longPressDelay())]
         ) {
             pick("长按延迟", delayLabels, indexOf(delayValues, settings.longPressDelay())) { which ->
-                settings.setInt(SettingsStore.K_LONG_PRESS_DELAY, delayValues[which])
+                settings.setInt(SettingKeys.AndroidLongPressDelay.STORAGE, delayValues[which])
                 delayValue.text = delayLabels[which]
             }
         }
@@ -280,12 +297,24 @@ class SettingsActivity : AppCompatActivity() {
             swipeNames[minOf(settings.swipeSymbolDirection(), 2)]
         ) {
             pick("字母键滑动符号", swipeNames, settings.swipeSymbolDirection()) { which ->
-                settings.setInt(SettingsStore.K_SWIPE_SYMBOL_DIRECTION, which)
+                settings.setInt(SettingKeys.AndroidSwipeSymbolDirection.STORAGE, which)
                 swipeValue.text = swipeNames[which]
             }
         }
-        addSwitch(interactionInner, "空格滑动移动光标", "组字时左右翻页，空闲时移动光标", SettingsStore.K_SPACE_SWIPE_CURSOR, true)
-        addSwitch(interactionInner, "大写锁定保持", "Shift 切换大写后保持，不自动复位", SettingsStore.K_KEEP_UPPERCASE, false)
+        addSwitch(
+            interactionInner,
+            "空格滑动移动光标",
+            "组字时左右翻页，空闲时移动光标",
+            SettingKeys.AndroidSpaceSwipeCursor.STORAGE,
+            SettingKeys.AndroidSpaceSwipeCursor.DEFAULT
+        )
+        addSwitch(
+            interactionInner,
+            "大写锁定保持",
+            "Shift 切换大写后保持，不自动复位",
+            SettingKeys.AndroidKeepUppercase.STORAGE,
+            SettingKeys.AndroidKeepUppercase.DEFAULT
+        )
         val heightLabels = arrayOf("自动", "30%", "35%", "40%", "45%", "50%")
         val heightValues = intArrayOf(0, 30, 35, 40, 45, 50)
         lateinit var heightValue: TextView
@@ -310,7 +339,7 @@ class SettingsActivity : AppCompatActivity() {
             columnLabels[indexOf(columnValues, settings.expandedGridColumns())]
         ) {
             pick("展开候选列数", columnLabels, indexOf(columnValues, settings.expandedGridColumns())) { which ->
-                settings.setInt(SettingsStore.K_EXPANDED_GRID_COLUMNS, columnValues[which])
+                settings.setInt(SettingKeys.AndroidExpandedGridColumns.STORAGE, columnValues[which])
                 columnValue.text = columnLabels[which]
             }
         }
@@ -342,46 +371,145 @@ class SettingsActivity : AppCompatActivity() {
         content.addView(Ui.sectionHeader(this, "输入选项"))
         val inputCard = Ui.card(this)
         val inputInner = inputCard.getChildAt(0) as LinearLayout
-        addSwitch(inputInner, "简拼 / 混拼", "nh → 你好", "opt_jianpin", true)
-        addSwitch(inputInner, "整句输入", null, "opt_sentence", true)
-        addSwitch(inputInner, "长词前缀补全", null, "opt_prefix_completion", true)
-        addSwitch(inputInner, "英文候选混输", null, "opt_english_mix", true)
-        addSwitch(inputInner, "九键英文", null, "opt_nine_key_english", true)
-        addSwitch(inputInner, "V 模式计算", "v1+2*3 → 7", "opt_v_mode", true)
-        addSwitch(inputInner, "选词调频与用户词库", null, "opt_learning", true)
-        addSwitch(inputInner, "大写开头原样输入", null, "opt_uppercase_literal", true)
-        addSwitch(inputInner, "日语罗马音输入", null, "japanese_mode", false)
-        addSwitch(inputInner, "显示候选注释", "在候选下方显示来源 / 辅助码等注释", SettingsStore.K_SHOW_CANDIDATE_COMMENT, true)
+        addSwitch(
+            inputInner,
+            "简拼 / 混拼",
+            "nh → 你好",
+            SettingKeys.AndroidJianpin.STORAGE,
+            SettingKeys.AndroidJianpin.DEFAULT
+        )
+        addSwitch(
+            inputInner,
+            "整句输入",
+            null,
+            SettingKeys.AssociationSentenceWordlattice.STORAGE,
+            SettingKeys.AssociationSentenceWordlattice.DEFAULT
+        )
+        addSwitch(
+            inputInner,
+            "长词前缀补全",
+            null,
+            SettingKeys.AssociationPrefixCompletion.STORAGE,
+            SettingKeys.AssociationPrefixCompletion.DEFAULT
+        )
+        addSwitch(
+            inputInner,
+            "英文候选混输",
+            null,
+            SettingKeys.GeneralCnEnMixedInput.STORAGE,
+            SettingKeys.GeneralCnEnMixedInput.DEFAULT
+        )
+        addSwitch(
+            inputInner,
+            "九键英文",
+            null,
+            SettingKeys.AndroidNineKeyEnglish.STORAGE,
+            SettingKeys.AndroidNineKeyEnglish.DEFAULT
+        )
+        addSwitch(
+            inputInner,
+            "V 模式计算",
+            "v1+2*3 → 7",
+            SettingKeys.UtilityVMode.STORAGE,
+            SettingKeys.UtilityVMode.DEFAULT
+        )
+        addSwitch(
+            inputInner,
+            "选词调频与用户词库",
+            null,
+            SettingKeys.AndroidLearning.STORAGE,
+            SettingKeys.AndroidLearning.DEFAULT
+        )
+        addSwitch(
+            inputInner,
+            "大写开头原样输入",
+            null,
+            SettingKeys.AndroidUppercaseLiteral.STORAGE,
+            SettingKeys.AndroidUppercaseLiteral.DEFAULT
+        )
+        addSwitch(inputInner, "日语罗马音输入", null, SettingKeys.InputMode.STORAGE, SettingKeys.InputMode.DEFAULT)
+        addSwitch(
+            inputInner,
+            "显示候选注释",
+            "在候选下方显示来源 / 辅助码等注释",
+            SettingKeys.AndroidShowCandidateComment.STORAGE,
+            SettingKeys.AndroidShowCandidateComment.DEFAULT
+        )
         content.addView(inputCard)
 
         content.addView(Ui.sectionHeader(this, "标点与转换"))
         val punctCard = Ui.card(this)
         val punctInner = punctCard.getChildAt(0) as LinearLayout
-        addSwitch(punctInner, "中文标点", null, "opt_chinese_punctuation", true)
-        addSwitch(punctInner, "全角字符", null, "opt_full_width", false)
-        addSwitch(punctInner, "繁体输出", null, "opt_traditional", false)
-        addSwitch(punctInner, "成对标点补全", null, "opt_paired_punctuation", true)
+        addSwitch(
+            punctInner,
+            "中文标点",
+            null,
+            SettingKeys.AndroidChinesePunctuation.STORAGE,
+            SettingKeys.AndroidChinesePunctuation.DEFAULT
+        )
+        addSwitch(punctInner, "全角字符", null, SettingKeys.AndroidFullWidth.STORAGE, SettingKeys.AndroidFullWidth.DEFAULT)
+        addSwitch(
+            punctInner,
+            "繁体输出",
+            null,
+            SettingKeys.InputCharacterSet.STORAGE,
+            SettingKeys.InputCharacterSet.DEFAULT
+        )
+        addSwitch(
+            punctInner,
+            "成对标点补全",
+            null,
+            SettingKeys.InputPairedPunctuation.STORAGE,
+            SettingKeys.InputPairedPunctuation.DEFAULT
+        )
         content.addView(punctCard)
 
         content.addView(Ui.sectionHeader(this, "候选混输"))
         val mixCard = Ui.card(this)
         val mixInner = mixCard.getChildAt(0) as LinearLayout
-        addSwitch(mixInner, "Emoji", null, "opt_mixed_emoji", true)
-        addSwitch(mixInner, "颜文字", null, "opt_mixed_kaomoji", true)
-        addSwitch(mixInner, "日期时间", "rq / sj / xq", "opt_mixed_date_time", true)
-        addSwitch(mixInner, "快捷短语", null, SettingsStore.K_QUICK_PHRASE_ENABLED, true)
+        addSwitch(
+            mixInner,
+            "Emoji",
+            null,
+            SettingKeys.GeneralEmojiMixedInput.STORAGE,
+            SettingKeys.GeneralEmojiMixedInput.DEFAULT
+        )
+        addSwitch(
+            mixInner,
+            "颜文字",
+            null,
+            SettingKeys.GeneralKaomojiMixedInput.STORAGE,
+            SettingKeys.GeneralKaomojiMixedInput.DEFAULT
+        )
+        addSwitch(
+            mixInner,
+            "日期时间",
+            "rq / sj / xq",
+            SettingKeys.UtilityDateTimeCandidates.STORAGE,
+            SettingKeys.UtilityDateTimeCandidates.DEFAULT
+        )
+        addSwitch(
+            mixInner,
+            "快捷短语",
+            null,
+            SettingKeys.UtilityQuickPhraseCandidates.STORAGE,
+            SettingKeys.UtilityQuickPhraseCandidates.DEFAULT
+        )
         content.addView(mixCard)
 
         content.addView(Ui.sectionHeader(this, "剪贴板"))
         val clipCard = Ui.card(this)
         val clipInner = clipCard.getChildAt(0) as LinearLayout
-        clipInner.addView(
-            Ui.switchRow(this, "记录剪贴板历史", null, settings.clipboardEnabled()) { checked ->
-                settings.setBool(SettingsStore.K_CLIPBOARD_ENABLED, checked)
-            }
-        )
+        val clipSwitch = ClipboardSwitch(this)
+        lateinit var recording: CompoundButton
+        val recordingRow = Ui.switchRow(this, "记录剪贴板历史", null, settings.clipboardEnabled()) { checked ->
+            val lost = if (checked) 0 else clipSwitch.entriesLostByDisabling()
+            if (lost == 0) clipSwitch.set(checked) else confirmClearing(lost, clipSwitch, recording)
+        }
+        recording = switchIn(recordingRow)!!
+        clipInner.addView(recordingRow)
         val clipLabels = arrayOf("50 条", "100 条", "200 条", "500 条", "1000 条")
-        val clipValues = SettingsStore.CLIPBOARD_LIMITS
+        val clipValues = SettingKeys.AndroidClipboardLimit.ALLOWED.toIntArray()
         lateinit var clipValue: TextView
         clipValue = Ui.valueRow(
             clipInner,
@@ -390,7 +518,7 @@ class SettingsActivity : AppCompatActivity() {
             clipLabels[indexOf(clipValues, settings.clipboardLimit())]
         ) {
             pick("历史容量", clipLabels, indexOf(clipValues, settings.clipboardLimit())) { which ->
-                settings.setInt(SettingsStore.K_CLIPBOARD_LIMIT, clipValues[which])
+                settings.setInt(SettingKeys.AndroidClipboardLimit.STORAGE, clipValues[which])
                 clipValue.text = clipLabels[which]
             }
         }
@@ -458,6 +586,22 @@ class SettingsActivity : AppCompatActivity() {
         }
         aboutInner.addView(licenseButton)
         content.addView(aboutCard)
+    }
+
+    private fun confirmClearing(count: Int, clipSwitch: ClipboardSwitch, recording: CompoundButton) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("关闭剪贴板记录")
+            .setMessage("将清空已记录的 $count 条剪贴板历史，含置顶的内容。")
+            .setPositiveButton("清空并关闭") { _, _ -> clipSwitch.set(false) }
+            .setNegativeButton("取消") { dialog, _ -> dialog.cancel() }
+            .setOnCancelListener { recording.isChecked = true }
+            .show()
+    }
+
+    private fun switchIn(view: View): CompoundButton? {
+        if (view is CompoundButton) return view
+        if (view !is ViewGroup) return null
+        return (0 until view.childCount).firstNotNullOfOrNull { switchIn(view.getChildAt(it)) }
     }
 
     private fun pick(title: String, items: Array<String>, current: Int, onPick: (Int) -> Unit) {

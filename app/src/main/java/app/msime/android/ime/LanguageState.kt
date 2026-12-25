@@ -5,6 +5,7 @@
 package app.msime.android.ime
 
 import app.msime.android.core.MsimeEngine
+import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 
 class LanguageState(private val settings: SettingsStore) {
@@ -38,7 +39,7 @@ class LanguageState(private val settings: SettingsStore) {
     }
 
     private fun saved(): Int = when {
-        settings.getBool("japanese_mode", false) -> MsimeEngine.MODE_JAPANESE
+        settings.getBool(SettingKeys.InputMode.STORAGE, SettingKeys.InputMode.DEFAULT) -> MsimeEngine.MODE_JAPANESE
         settings.getBool(SettingsStore.K_ENGLISH_MODE, false) -> MsimeEngine.MODE_ENGLISH
         else -> MsimeEngine.MODE_CHINESE
     }

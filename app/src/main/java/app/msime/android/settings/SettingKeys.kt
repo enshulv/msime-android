@@ -372,6 +372,30 @@ object SettingKeys {
             )
     }
 
+    object InputChineseAsciiSpacing {
+        const val KEY = "input.chinese_ascii_spacing"
+        const val STORAGE = "input.chinese_ascii_spacing"
+        const val DEFAULT = false
+    }
+
+    object InputChineseAsciiSpacingWithinWord {
+        const val KEY = "input.chinese_ascii_spacing_within_word"
+        const val STORAGE = "input.chinese_ascii_spacing_within_word"
+        const val DEFAULT = false
+    }
+
+    object InputEnumerationCommaBackslash {
+        const val KEY = "input.enumeration_comma_backslash"
+        const val STORAGE = "input.enumeration_comma_backslash"
+        const val DEFAULT = true
+    }
+
+    object InputEnumerationCommaSlash {
+        const val KEY = "input.enumeration_comma_slash"
+        const val STORAGE = "input.enumeration_comma_slash"
+        const val DEFAULT = true
+    }
+
     object InputMode {
         const val KEY = "input.mode"
         const val STORAGE = "japanese_mode"
@@ -387,6 +411,19 @@ object SettingKeys {
         const val KEY = "input.paired_punctuation"
         const val STORAGE = "opt_paired_punctuation"
         const val DEFAULT = true
+    }
+
+    object InputPunctuationLock {
+        const val KEY = "input.punctuation_lock"
+        const val STORAGE = "input.punctuation_lock"
+        const val DEFAULT = "follow"
+        val VALUES =
+            listOf(
+                "follow",
+                "chinese",
+                "english"
+            )
+        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
     }
 
     object InputSchema {
@@ -422,6 +459,60 @@ object SettingKeys {
         fun read(stored: Int): Int = if (stored in VALUES.indices) stored else DEFAULT
     }
 
+    object InputSmartPunctuation {
+        const val KEY = "input.smart_punctuation"
+        const val STORAGE = "input.smart_punctuation"
+        const val DEFAULT = true
+    }
+
+    object InputSmartPunctuationDirectDigit {
+        const val KEY = "input.smart_punctuation_direct_digit"
+        const val STORAGE = "input.smart_punctuation_direct_digit"
+        const val DEFAULT = false
+    }
+
+    object InputSmartPunctuationDirectLetter {
+        const val KEY = "input.smart_punctuation_direct_letter"
+        const val STORAGE = "input.smart_punctuation_direct_letter"
+        const val DEFAULT = false
+    }
+
+    object InputSmartPunctuationRepeatToChinese {
+        const val KEY = "input.smart_punctuation_repeat_to_chinese"
+        const val STORAGE = "input.smart_punctuation_repeat_to_chinese"
+        const val DEFAULT = false
+    }
+
+    object InputSmartPunctuationSpaceConvert {
+        const val KEY = "input.smart_punctuation_space_convert"
+        const val STORAGE = "input.smart_punctuation_space_convert"
+        const val DEFAULT = true
+    }
+
+    object InputWubiCodeHint {
+        const val KEY = "input.wubi_code_hint"
+        const val STORAGE = "input.wubi_code_hint"
+        const val DEFAULT = false
+    }
+
+    object InputWubiFifthCodeTopCommit {
+        const val KEY = "input.wubi_fifth_code_top_commit"
+        const val STORAGE = "input.wubi_fifth_code_top_commit"
+        const val DEFAULT = true
+    }
+
+    object InputWubiFourCodeAutoCommit {
+        const val KEY = "input.wubi_four_code_auto_commit"
+        const val STORAGE = "input.wubi_four_code_auto_commit"
+        const val DEFAULT = true
+    }
+
+    object InputWubiMixedPinyin {
+        const val KEY = "input.wubi_mixed_pinyin"
+        const val STORAGE = "input.wubi_mixed_pinyin"
+        const val DEFAULT = false
+    }
+
     object InputWubiSchema {
         const val KEY = "input.wubi_schema"
         const val STORAGE = "wubi_version"
@@ -433,6 +524,18 @@ object SettingKeys {
                 "wubixsj"
             )
         fun read(stored: Int): Int = if (stored in VALUES.indices) stored else DEFAULT
+    }
+
+    object InputWubiZMode {
+        const val KEY = "input.wubi_z_mode"
+        const val STORAGE = "input.wubi_z_mode"
+        const val DEFAULT = "off"
+        val VALUES =
+            listOf(
+                "off",
+                "wildcard"
+            )
+        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
     }
 
     object UtilityClipboardHistory {

@@ -1,0 +1,29 @@
+#pragma once
+
+#include "lookup/lookup.h"
+#include "modes/mode.h"
+#include "msime/resources/t9_index.h"
+#include "msime/types/composition_reading.h"
+#include "msime/types/helpcode_split.h"
+#include "schemes/scheme.h"
+
+#include <string>
+#include <vector>
+
+namespace msime {
+namespace pipeline {
+
+struct LocalCandidates {
+    std::vector<Candidate> candidates;
+    HelpcodeSplit helpcode;
+    std::string pinyin;
+    bool taken_by_mode = false;
+};
+
+LocalCandidates find_local(const Query &query, const ModeSet &modes, const Scheme &scheme, Lookup &lookup, T9Index &t9);
+
+CompositionReading read_composition(const LocalCandidates &local, const Scheme &scheme, const SessionOptions &options,
+                                    uint64_t version);
+
+} // namespace pipeline
+} // namespace msime

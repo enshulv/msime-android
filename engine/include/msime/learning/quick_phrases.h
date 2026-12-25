@@ -8,6 +8,10 @@
 
 namespace msime {
 
+namespace learning {
+class UserJournal;
+}
+
 struct QuickPhrase {
     std::string code; // pinyin jianpin / trigger code, e.g. "nh"
     std::string text; // phrase text
@@ -15,7 +19,11 @@ struct QuickPhrase {
 
 class QuickPhrases {
   public:
-    void set_phrases(std::vector<QuickPhrase> phrases) { phrases_ = std::move(phrases); }
+    static constexpr int kDefaultWeight = 10;
+
+    explicit QuickPhrases(learning::UserJournal *journal = nullptr) : journal_(journal) {}
+
+    void reload();
     const std::vector<QuickPhrase> &phrases() const { return phrases_; }
     // Match by trigger code prefix (e.g. "nh" -> "你好，很高兴认识你").
     std::vector<LocalCandidate> query(const std::string &code, size_t limit = 8) const;
@@ -23,6 +31,7 @@ class QuickPhrases {
     bool remove(const std::string &text);
 
   private:
+    learning::UserJournal *journal_;
     std::vector<QuickPhrase> phrases_;
 };
 

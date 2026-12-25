@@ -278,20 +278,27 @@ std::vector<LocalCandidate> query_v_mode(const std::string &input_after_v) {
 
 namespace {
 
-bool enabled(const SessionOptions &options) {
-    return options.v_mode_enabled && options.scheme != InputScheme::NineKey && options.mode == InputMode::Chinese;
+bool enabled(const SessionOptions &options, const SchemeTraits &traits) {
+    return options.v_mode_enabled && traits.v_mode && options.mode == InputMode::Chinese;
+}
+
+bool led_by_v(const SchemeTraits &traits, const CompositionView &composition) {
+    const std::string &raw = composition.keys;
+    return !raw.empty() && raw[0] == 'v' && (!traits.v_mode_uppercase || composition.literal()[0] == 'V');
 }
 
 class VMode : public Mode {
   public:
-    bool extends(const SessionOptions &options, const std::string &raw, char ch) const override {
-        return enabled(options) && options.scheme != InputScheme::Zhuyin && !raw.empty() && raw[0] == 'v' &&
+    bool extends(const SessionOptions &options, const SchemeTraits &traits, const CompositionView &composition,
+                 char ch) const override {
+        return enabled(options, traits) && traits.v_mode_keys && led_by_v(traits, composition) &&
                (is_ascii_digit(ch) || std::string("+-*/%^().").find(ch) != std::string::npos);
     }
 
     bool query(const Query &query, std::vector<Candidate> &out) const override {
-        const std::string &raw = query.raw;
-        if (!enabled(query.options) || raw.size() < 2 || raw[0] != 'v') return false;
+        const std::string &raw = query.composition.keys;
+        if (!enabled(query.options, query.traits) || raw.size() < 2 || !led_by_v(query.traits, query.composition))
+            return false;
         int index = 0;
         for (const auto &item : query_v_mode(raw.substr(1))) {
             out.push_back(Candidate{item.text, raw, source::kVMode, item.annotation, 100.0 - index * 0.1,

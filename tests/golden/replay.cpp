@@ -1,10 +1,12 @@
 #include "msime/capi.h"
+#include "msime/capi/output.h"
 #include "msime/resources/grid.h"
 #include "msime/schemes/shuangpin.h"
 
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -25,7 +27,7 @@ struct Options {
 class Replay {
   public:
     Replay(std::string dict_dir, const std::string &user_path) : dict_dir_(std::move(dict_dir)) {
-        std::remove(user_path.c_str());
+        std::filesystem::remove_all(user_path);
         session_ = msime_create();
         const std::string pinyin = dict_dir_ + "/pinyin.dict";
         const std::string english = dict_dir_ + "/english.dict";
@@ -33,6 +35,7 @@ class Replay {
             std::fprintf(stderr, "cannot load %s\n", pinyin.c_str());
             std::exit(2);
         }
+        msime_use_converter(session_, msime_load_converter((dict_dir_ + "/../opencc").c_str()));
     }
 
     ~Replay() { msime_destroy(session_); }
@@ -137,6 +140,15 @@ class Replay {
             snapshot(removed ? "<" : "<!");
         }
         std::printf("<empty %d\n", msime_backspace(session_));
+    }
+
+    void commits(const std::string &keys) {
+        msime_clear(session_);
+        std::string committed;
+        for (char ch : keys) {
+            if (msime_input_letter(session_, ch)) committed += msime_key_commit(session_);
+        }
+        result("commits " + keys, committed);
     }
 
     void select(int index) { result("select " + std::to_string(index), msime_select(session_, index)); }
@@ -550,6 +562,14 @@ void group_wubi(Replay &replay) {
             replay.enter(input);
         }
         operations(replay, options, "wq", "khlg");
+
+        replay.begin(std::string("wubi learn ") + table, options);
+        replay.enter("khlg");
+        replay.pin(2);
+        replay.enter("khlg");
+        replay.delete_candidate(0);
+        replay.enter("khlg");
+        for (const char *input : {"wqvb", "trnt", "date"}) replay.commits(input);
     }
 }
 

@@ -28,10 +28,55 @@ stored_as = "int"
 default = "xiaohe"
 values = ["xiaohe", "ziranma", "shoudao", "microsoft", "sogou", "ziguang", "zhinengabc", "guobiao", "pinyinjiajia"]
 scope = "engine"
+effect = "clear"
 secret = false
 title = "双拼方案"
 member = "shuangpin"
 cpp_type = "ShuangpinScheme"
+
+[[setting]]
+key = "input.wubi_code_hint"
+storage = "input.wubi_code_hint"
+type = "bool"
+default = false
+scope = "engine"
+effect = "requery"
+secret = false
+title = "五笔编码提示"
+member = "wubi_code_hint"
+
+[[setting]]
+key = "input.wubi_fifth_code_top_commit"
+storage = "input.wubi_fifth_code_top_commit"
+type = "bool"
+default = true
+scope = "engine"
+effect = "none"
+secret = false
+title = "第五码顶字上屏"
+member = "wubi_fifth_code_top_commit"
+
+[[setting]]
+key = "input.wubi_four_code_auto_commit"
+storage = "input.wubi_four_code_auto_commit"
+type = "bool"
+default = true
+scope = "engine"
+effect = "none"
+secret = false
+title = "四码唯一自动上屏"
+member = "wubi_four_code_auto_commit"
+
+[[setting]]
+key = "input.wubi_mixed_pinyin"
+storage = "input.wubi_mixed_pinyin"
+type = "bool"
+default = false
+scope = "engine"
+effect = "requery"
+secret = false
+title = "五笔拼音混输"
+member = "wubi_mixed_pinyin"
 
 [[setting]]
 key = "input.wubi_schema"
@@ -43,3 +88,16 @@ values = ["wubi86", "wubi98", "wubixsj"]
 scope = "service"
 secret = false
 title = "五笔版本"
+
+[[setting]]
+key = "input.wubi_z_mode"
+storage = "input.wubi_z_mode"
+type = "enum"
+default = "off"
+values = ["off", "wildcard"]
+scope = "engine"
+effect = "requery"
+secret = false
+title = "五笔 z 键"
+member = "wubi_z_mode"
+cpp_type = "WubiZMode"

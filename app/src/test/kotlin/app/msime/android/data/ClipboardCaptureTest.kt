@@ -5,6 +5,7 @@
 package app.msime.android.data
 
 import app.msime.android.clipboard.ClipboardHistory
+import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.testing.FakeContext
 import org.junit.Assert.assertEquals
@@ -27,10 +28,10 @@ class ClipboardCaptureTest {
 
     @Test
     fun turningRecordingOffStopsItImmediately() {
-        settings.setBool(SettingsStore.K_CLIPBOARD_ENABLED, false)
+        settings.setBool(SettingKeys.UtilityClipboardHistory.STORAGE, false)
         assertFalse(capture.offer("关掉之后复制的"))
         assertEquals(emptyList<String>(), history.entries())
-        settings.setBool(SettingsStore.K_CLIPBOARD_ENABLED, true)
+        settings.setBool(SettingKeys.UtilityClipboardHistory.STORAGE, true)
         assertTrue(capture.offer("重新打开"))
         assertEquals(listOf("重新打开"), history.entries())
     }

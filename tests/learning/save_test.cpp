@@ -1,4 +1,4 @@
-#include "support.h"
+#include "store_support.h"
 
 #include <filesystem>
 #include <fstream>
@@ -14,41 +14,24 @@ int main(int argc, char **argv) {
     {
         Fixture fixture(argc, argv, "save");
         MsimeSession *s = fixture.s;
-        const std::string path = fixture.user_dict;
-        const std::string kept = path + ".kept";
-        const std::string temporary = path + ".tmp";
-        fs::remove(kept);
-        fs::remove_all(temporary);
+        const std::string journal = fixture.user_data + "/journal.tsv";
 
         CHECK(msime_user_add_word(s, "ni", "甲") == 1);
-        const std::string first = slurp(path);
+        const std::string first = slurp(journal);
         CHECK(first.find("甲") != std::string::npos);
 
-        fs::create_hard_link(path, kept);
-        msime_user_add_word(s, "ni", "乙");
-        CHECK(slurp(kept) == first);
-        CHECK(slurp(path).find("乙") != std::string::npos);
-        CHECK(!fs::exists(temporary));
+        type_letters(s, "shijie");
+        const std::string chosen = msime_select(s, 1);
+        const std::string second = slurp(journal);
+        CHECK(second.compare(0, first.size(), first) == 0);
+        CHECK(second.find(chosen) != std::string::npos);
 
-        const std::string second = slurp(path);
-        fs::create_directory(temporary);
-        msime_user_add_word(s, "ni", "丙");
-        CHECK(slurp(path) == second);
-
-        fs::remove_all(temporary);
-        msime_save_user_dictionary(s);
-        CHECK(slurp(path).find("丙") != std::string::npos);
-
-        fs::remove(path);
-        msime_save_user_dictionary(s);
-        CHECK(!fs::exists(path));
-
-        type_letters(s, "ni");
-        msime_select(s, 0);
-        fs::remove(path);
-        msime_save_user_dictionary(s);
-        CHECK(fs::exists(path));
-        fs::remove(kept);
+        const std::string copy = fixture.user_data + "_killed";
+        fs::remove_all(copy);
+        fs::copy(fixture.user_data, copy);
+        store_test::UserStore killed(copy, store_test::system_files());
+        CHECK(killed.state().entries().size() == 2);
+        fs::remove_all(copy);
     }
     return report();
 }

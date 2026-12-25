@@ -10,15 +10,14 @@
 
 namespace msime {
 
-// Decodes a digit/group-code string into unranked candidate groups.
 class NineKeyDecoder {
   public:
     explicit NineKeyDecoder(KeyGrid grid);
 
     // `digits` contains grid codes (digits for NineKey, group letters for
     // 14/18-key). `options.max_candidates` caps the result.
-    std::vector<CandidateGroup> decode(const std::string &digits, const Dictionary &dict, const UserDictionary &user,
-                                       const DecodeOptions &options) const;
+    std::vector<CandidateGroup> decode_unranked(const std::string &digits, const Dictionary &dict,
+                                                const UserDictionary &user, const DecodeOptions &options) const;
 
     // Possible complete-syllable spellings covering the start of `digits`,
     // used for the left column of the nine-key keyboard.

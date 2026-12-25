@@ -1,0 +1,165 @@
+#include "msime/learning/user_state.h"
+
+#include <algorithm>
+#include <initializer_list>
+
+namespace msime {
+namespace learning {
+
+namespace {
+
+std::string table_id(std::initializer_list<std::string_view> parts) {
+    std::string id;
+    for (const std::string_view part : parts) {
+        id += std::to_string(part.size());
+        id.push_back(':');
+        id += part;
+    }
+    return id;
+}
+
+std::string kind_id(DictionaryKind kind) {
+    return std::to_string(static_cast<int>(kind));
+}
+
+std::string id_of(const EntryId &id) {
+    return table_id({kind_id(id.kind), id.key, id.text});
+}
+
+bool same_context(const Context &a, const Context &b) {
+    return a.kind == b.kind && a.input == b.input;
+}
+
+template <class Value> const Value *in_context(const std::vector<Value> *values, const Context &context) {
+    if (!values) return nullptr;
+    for (const Value &value : *values) {
+        if (same_context(value.context, context)) return &value;
+    }
+    return nullptr;
+}
+
+template <class Value> void set_in_context(OrderedTable<std::vector<Value>> &table, const Value &record, bool keep) {
+    const std::string id = table_id({kind_id(record.context.kind), record.key, record.text});
+    std::vector<Value> values;
+    if (const auto *found = table.find(id)) values = *found;
+    const auto same = [&](const Value &value) { return same_context(value.context, record.context); };
+    values.erase(std::remove_if(values.begin(), values.end(), same), values.end());
+    if (keep) values.push_back(record);
+    if (values.empty()) {
+        table.erase(id);
+    } else {
+        table.put(id, std::move(values));
+    }
+}
+
+} // namespace
+
+struct UserState::Applier {
+    UserState &state;
+
+    void forget_usage(const EntryId &id) const {
+        state.counts_.erase(id_of(id));
+        state.fixes_.erase(id_of(id));
+    }
+
+    void operator()(const EntryRecord &r) const {
+        state.deletions_.erase(id_of(r.id));
+        state.entries_.put(id_of(r.id), r);
+    }
+    void operator()(const DeleteRecord &r) const {
+        state.entries_.erase(id_of(r.id));
+        forget_usage(r.id);
+        state.deletions_.put(id_of(r.id), r);
+    }
+    void operator()(const RemoveRecord &r) const {
+        state.entries_.erase(id_of(r.id));
+        forget_usage(r.id);
+        state.deletions_.erase(id_of(r.id));
+    }
+    void operator()(const CountRecord &r) const { set_in_context(state.counts_, r, r.count != 0); }
+    void operator()(const FixRecord &r) const {
+        if (r.position != 0) vacate(r);
+        set_in_context(state.fixes_, r, r.position != 0);
+    }
+    void vacate(const FixRecord &taken) const {
+        std::vector<FixRecord> displaced;
+        for (const auto &item : state.fixes_) {
+            for (const FixRecord &fix : item.second) {
+                if (same_context(fix.context, taken.context) && fix.position == taken.position)
+                    displaced.push_back(fix);
+            }
+        }
+        for (const FixRecord &fix : displaced) set_in_context(state.fixes_, fix, false);
+    }
+    void operator()(const PhraseRecord &r) const {
+        state.removed_phrases_.erase(table_id({r.code, r.text}));
+        state.phrases_.put(table_id({r.code, r.text}), r);
+    }
+    void operator()(const PhraseRemoveRecord &r) const {
+        state.phrases_.erase(table_id({r.code, r.text}));
+        state.removed_phrases_.put(table_id({r.code, r.text}), r);
+    }
+    void operator()(const SourceRecord &r) const { state.sources_.put(r.id, r); }
+    void operator()(const SlotRecord &r) const { state.slots_.put(table_id({r.scope, r.key}), r); }
+    void operator()(const OrderRecord &r) const { state.orders_.put(table_id({r.scope, r.key}), r); }
+    void operator()(const RecentRecord &r) const {
+        state.recents_.put(table_id({kind_id(r.context.kind), r.context.input}), r);
+    }
+    void operator()(const PersonalRecord &r) const { state.personals_.put(table_id({r.key, r.text}), r); }
+    void operator()(const MetaRecord &r) const { state.metas_.put(r.name, r); }
+};
+
+void UserState::apply(const Record &record) {
+    std::visit(Applier{*this}, record);
+}
+
+std::vector<Record> UserState::records() const {
+    std::vector<Record> records;
+    const auto each = [&](const auto &table) {
+        for (const auto &item : table) records.emplace_back(item.second);
+    };
+    const auto each_context = [&](const auto &table) {
+        for (const auto &item : table) {
+            for (const auto &record : item.second) records.emplace_back(record);
+        }
+    };
+    each(deletions_);
+    each(entries_);
+    each_context(counts_);
+    each_context(fixes_);
+    each(removed_phrases_);
+    each(phrases_);
+    each(sources_);
+    each(slots_);
+    each(orders_);
+    each(recents_);
+    each(personals_);
+    each(metas_);
+    return records;
+}
+
+const EntryRecord *UserState::entry(const EntryId &id) const {
+    return entries_.find(id_of(id));
+}
+
+bool UserState::deleted(const EntryId &id) const {
+    return deletions_.find(id_of(id)) != nullptr;
+}
+
+int64_t UserState::count(const Context &context, const std::string &key, const std::string &text) const {
+    const CountRecord *found = in_context(counts_.find(table_id({kind_id(context.kind), key, text})), context);
+    return found ? found->count : 0;
+}
+
+int64_t UserState::fixed_position(const Context &context, const std::string &key, const std::string &text) const {
+    const FixRecord *found = in_context(fixes_.find(table_id({kind_id(context.kind), key, text})), context);
+    return found ? found->position : 0;
+}
+
+const std::string *UserState::meta(const std::string &name) const {
+    const MetaRecord *found = metas_.find(name);
+    return found ? &found->value : nullptr;
+}
+
+} // namespace learning
+} // namespace msime

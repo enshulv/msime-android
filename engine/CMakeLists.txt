@@ -9,4 +9,6 @@ file(GLOB_RECURSE msime_engine_sources CONFIGURE_DEPENDS src/*.cpp)
 add_library(msime_engine STATIC ${msime_engine_sources})
 
 target_include_directories(msime_engine PUBLIC include PRIVATE src)
+find_package(Threads REQUIRED)
+target_link_libraries(msime_engine PUBLIC Threads::Threads)
 target_compile_options(msime_engine PRIVATE -Wall -Wextra -Wpedantic -Werror)

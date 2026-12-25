@@ -70,7 +70,7 @@ class KeyboardView : View {
     private var enterIcon = "enter"
     private var enterIsSearch = false
 
-    private var layout = LAYOUT_QWERTY
+    private var layout = KeyboardLayout.QWERTY
     private var rows: List<List<KeyboardLayouts.Key>> = ArrayList()
     private val keyRects = ArrayList<List<RectF>>()
 
@@ -108,9 +108,9 @@ class KeyboardView : View {
         val key = pressedKey ?: return@Runnable
         longPressFired = true
         InputFeedbacks.haptic(this@KeyboardView, true, false)
-        val code = key.code
-        if (code.startsWith("letter:")) {
-            val preset = KeyboardLayouts.popupPreset(KeyboardLayouts.codeLabel(code))
+        val action = key.action
+        if (action is KeyAction.Letter) {
+            val preset = KeyboardLayouts.popupPreset(action.char.toString())
             val popup = keyPopup
             val rect = pressedRect
             if (preset != null && preset.isNotEmpty() && popup != null && rect != null) {
@@ -128,7 +128,7 @@ class KeyboardView : View {
     private val repeatRunnable = object : Runnable {
         override fun run() {
             val key = pressedKey
-            if (key == null || key.code != "delete") return
+            if (key == null || key.action != KeyAction.Delete) return
             if (!repeating) {
                 repeating = true
                 InputFeedbacks.haptic(this@KeyboardView, true, false)
@@ -254,15 +254,9 @@ class KeyboardView : View {
         }
     }
 
-    fun setLayout(layout: Int) {
+    fun setLayout(layout: KeyboardLayout) {
         this.layout = layout
-        if (layout == LAYOUT_QWERTY) {
-            rows = KeyboardLayouts.qwerty()
-        } else if (layout == LAYOUT_NINE_KEY) {
-            rows = KeyboardLayouts.nineKey()
-        } else if (layout == LAYOUT_ZHUYIN) {
-            rows = KeyboardLayouts.zhuyin()
-        }
+        rows = layout.rows()
         keyRects.clear()
         for (row in rows) {
             keyRects.add(List(row.size) { RectF() })
@@ -278,8 +272,6 @@ class KeyboardView : View {
         }
     }
 
-    fun getLayout(): Int = layout
-
     fun setShiftActive(active: Boolean) {
         shiftActive = active
         invalidate()
@@ -290,10 +282,8 @@ class KeyboardView : View {
         val height = if (keyboardHeightPercent > 0) {
             val screenH = resources.displayMetrics.heightPixels
             Math.round(screenH * keyboardHeightPercent / 100f)
-        } else if (layout == LAYOUT_QWERTY) {
-            Math.round(dp(236f) + dp(BOTTOM_INSET_DP))
         } else {
-            Math.round(width * 0.95f + dp(BOTTOM_INSET_DP))
+            Math.round(dp(layout.heightDp) + width * layout.heightPerWidth + dp(BOTTOM_INSET_DP))
         }
         setMeasuredDimension(width, height)
     }
@@ -306,45 +296,7 @@ class KeyboardView : View {
 
     private fun layoutRects(w: Int, h: Int) {
         val usableH = h - dp(BOTTOM_INSET_DP)
-        if (layout == LAYOUT_QWERTY) {
-            val side = dp(5f)
-            val hGap = dp(6f)
-            val vGap = dp(12f)
-            val unit = (w - side * 2 - hGap * 9) / 10f
-            val rowHeight = (usableH - vGap * 3) / 4f
-            for (r in rows.indices) {
-                val row = rows[r]
-                val y = r * (rowHeight + vGap)
-                var totalWeight = 0f
-                for (key in row) totalWeight += key.weight
-                val rowWidth = unit * totalWeight + hGap * (row.size - 1)
-                var x = (w - rowWidth) / 2f
-                for (c in row.indices) {
-                    val kw = unit * row[c].weight
-                    keyRects[r][c].set(x, y, x + kw, y + rowHeight)
-                    x += kw + hGap
-                }
-            }
-            return
-        }
-        val pad = dp(6f)
-        val vGap = dp(10f)
-        val rowCount = rows.size
-        val rowHeight = (usableH - vGap * (rowCount - 1)) / maxOf(1, rowCount)
-        for (r in rows.indices) {
-            val row = rows[r]
-            var totalWeight = 0f
-            for (key in row) totalWeight += key.weight
-            val rowWidth = w - pad * 2
-            val inner = rowWidth - pad * (row.size - 1)
-            var x = pad
-            val y = r * (rowHeight + vGap)
-            for (c in row.indices) {
-                val kw = inner * row[c].weight / totalWeight
-                keyRects[r][c].set(x, y, x + kw, y + rowHeight)
-                x += kw + pad
-            }
-        }
+        layout.place(rows, keyRects, w.toFloat(), usableH, dp(1f))
     }
 
     private fun appearanceRect(cell: RectF, out: RectF): RectF {
@@ -359,7 +311,7 @@ class KeyboardView : View {
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val qwerty = layout == LAYOUT_QWERTY
+        val cornerHints = layout.cornerHints
         val drawRect = RectF()
         for (r in rows.indices) {
             for (c in rows[r].indices) {
@@ -368,8 +320,8 @@ class KeyboardView : View {
                 appearanceRect(cell, drawRect)
                 val pressed = key === pressedKey
                 val circle = "circle" == key.icon
-                val isEnter = "enter" == key.code
-                val isSpace = "space" == key.code
+                val isEnter = key.action == KeyAction.Enter
+                val isSpace = key.action == KeyAction.Space
                 val radius = keyRadiusPx
                 val bgColor = if (circle || isEnter) {
                     if (pressed) colorAccentPressed else colorAccent
@@ -443,8 +395,8 @@ class KeyboardView : View {
                 val cy = drawRect.centerY()
                 var label = key.label
                 if (isSpace) label = languageLabel
-                if (key.code.startsWith("letter:") && shiftActive) label = label.uppercase(Locale.getDefault())
-                if (qwerty && key.subLabel.isNotEmpty() && key.code.startsWith("letter:")) {
+                if (key.action is KeyAction.Letter && shiftActive) label = label.uppercase(Locale.getDefault())
+                if (cornerHints && key.subLabel.isNotEmpty() && key.action is KeyAction.Letter) {
                     subPaint.color = colorSub
                     subPaint.typeface = regularTypeface
                     subPaint.textSize = sp(11f)
@@ -452,7 +404,7 @@ class KeyboardView : View {
                     textPaint.textSize = sp(26f)
                     val fm = textPaint.fontMetrics
                     canvas.drawText(label, cx, cy - (fm.ascent + fm.descent) / 2f, textPaint)
-                } else if (!qwerty && key.subLabel.isNotEmpty() && !key.function) {
+                } else if (!cornerHints && key.subLabel.isNotEmpty() && !key.function) {
                     textPaint.textSize = sp(24f)
                     val fm = textPaint.fontMetrics
                     canvas.drawText(label, cx, cy - dp(5f) - (fm.ascent + fm.descent) / 2f, textPaint)
@@ -547,14 +499,11 @@ class KeyboardView : View {
                 val popup = keyPopup
                 val rect = pressedRect
                 if (popup != null && rect != null && popupOnKeyPress) {
-                    val code = key.code
-                    val symbolKey = code.startsWith("letter:") || code.startsWith("nine:") ||
-                        code.startsWith("punct:") || code.startsWith("zhuyin:")
-                    if (symbolKey) {
+                    if (printsSymbol(key.action)) {
                         popup.showPreview(overlayRect(popup, rect), displayLabel(key), key.subLabel)
                     }
                 }
-                if ("delete" == key.code) {
+                if (key.action == KeyAction.Delete) {
                     mainHandler.postDelayed(repeatRunnable, longPressDelay.toLong())
                 } else {
                     mainHandler.postDelayed(longPressRunnable, longPressDelay.toLong())
@@ -573,7 +522,7 @@ class KeyboardView : View {
                 val dx = x - downX
                 val dy = y - downY
                 val slop = dp(16f)
-                if ("space" == key.code && spaceSwipeCursor) {
+                if (key.action == KeyAction.Space && spaceSwipeCursor) {
                     if (Math.abs(dx) > slop && Math.abs(dx) > Math.abs(dy)) {
                         swiped = true
                         mainHandler.removeCallbacks(longPressRunnable)
@@ -622,7 +571,7 @@ class KeyboardView : View {
                     val alt = popup.commitAlt()
                     if (alt != null) {
                         listener?.onKey(
-                            KeyboardLayouts.Key(alt, "", "raw:$alt", 1f, false),
+                            KeyboardLayouts.Key(alt, "", KeyAction.Literal(alt), 1f, false),
                             KeyboardLayouts.ACTION_TAP
                         )
                     }
@@ -634,12 +583,12 @@ class KeyboardView : View {
                 InputFeedbacks.haptic(this, false, true)
                 if (wasRepeating) return true
                 if (longPress) return true
-                if (swiped && "space" == key.code) return true
+                if (swiped && key.action == KeyAction.Space) return true
                 if (swiped && swipe != -1) {
                     val sym = SwipeSymbols.symbolFor(key, swipe, symbolSwipe(), composingChinese)
                     if (sym != null) {
                         listener.onKey(
-                            KeyboardLayouts.Key(sym, "", "raw:$sym", 1f, false),
+                            KeyboardLayouts.Key(sym, "", KeyAction.Literal(sym), 1f, false),
                             KeyboardLayouts.ACTION_TAP
                         )
                         return true
@@ -673,18 +622,22 @@ class KeyboardView : View {
     }
 
     private fun displayLabel(key: KeyboardLayouts.Key): String {
-        if ("space" == key.code) return languageLabel
+        if (key.action == KeyAction.Space) return languageLabel
         val label = key.label
-        if (key.code.startsWith("letter:") && shiftActive) return label.uppercase(Locale.getDefault())
+        if (key.action is KeyAction.Letter && shiftActive) return label.uppercase(Locale.getDefault())
         return label
     }
 
     private fun soundEffectFor(key: KeyboardLayouts.Key): InputFeedbacks.SoundEffect {
-        if ("space" == key.code) return InputFeedbacks.SoundEffect.SPACE_BAR
-        if ("delete" == key.code) return InputFeedbacks.SoundEffect.DELETE
-        if ("enter" == key.code) return InputFeedbacks.SoundEffect.RETURN
+        if (key.action == KeyAction.Space) return InputFeedbacks.SoundEffect.SPACE_BAR
+        if (key.action == KeyAction.Delete) return InputFeedbacks.SoundEffect.DELETE
+        if (key.action == KeyAction.Enter) return InputFeedbacks.SoundEffect.RETURN
         return InputFeedbacks.SoundEffect.STANDARD
     }
+
+    private fun printsSymbol(action: KeyAction): Boolean =
+        action is KeyAction.Letter || action is KeyAction.Digit || action is KeyAction.Punctuation ||
+            action is KeyAction.Zhuyin
 
     private fun findRect(key: KeyboardLayouts.Key): RectF? {
         for (r in rows.indices) {
@@ -725,10 +678,6 @@ class KeyboardView : View {
     private fun sp(value: Float): Float = value * resources.displayMetrics.scaledDensity
 
     companion object {
-        const val LAYOUT_QWERTY = 0
-        const val LAYOUT_NINE_KEY = 1
-        const val LAYOUT_ZHUYIN = 3
-
         private const val REPEAT_INTERVAL_MS = 50L
         private const val BOTTOM_INSET_DP = 5f
     }

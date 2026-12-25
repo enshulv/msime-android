@@ -80,7 +80,7 @@ Android 仓当前已经把**输入法可用闭环**做出来了（全拼/双拼 
 
 | 编号 | 功能 | Windows 源码位置 | Android 现状 | 备注 |
 |---|---|---|---|---|
-| C1 | 剪贴板历史（默认关、关闭即清空、文本校验、容量、置顶） | `server/src/clipboard/` | ✅ | Android 已实现面板/容量/置顶/删除 |
+| C1 | 剪贴板历史（默认关、关闭即清空、文本校验、容量、置顶） | `server/src/clipboard/` | ✅ | Android 已实现面板/容量/置顶/删除；默认开（与 Windows 不同）；关掉记录时清空全部历史含置顶，有记录时先确认 |
 | C2 | 输入统计（字符数/按键/时长、聚合、留存策略、查看清空） | `server/src/statistics/` | 🟡 | Android 有 3 个计数；缺聚合视图/保留策略/开关默认关 |
 | C3 | 自定义翻译文件导入 | `custom_translation.cpp` | ❌ | Android 可用 SAF 选择 UTF-8 文件 |
 | C4 | 数据同步（WebDAV/后端、快照保留、包含模型） | `server/src/settings/` `[sync]` | ❌ | 需 Android 存储/网络与冲突策略 |

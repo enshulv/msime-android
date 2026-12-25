@@ -109,4 +109,14 @@ class ClipboardHistoryTest {
         assertEquals("", values[key])
         assertEquals(emptyList<String>(), history().entries())
     }
+
+    @Test
+    fun entriesClearedElsewhereDoNotComeBack() {
+        val keyboard = ClipboardHistory(context)
+        keyboard.add("旧内容")
+        ClipboardHistory(context).clear()
+        keyboard.setLimit(50)
+        assertEquals(emptyList<String>(), keyboard.entries())
+        assertEquals(emptyList<String>(), ClipboardHistory(context).entries())
+    }
 }

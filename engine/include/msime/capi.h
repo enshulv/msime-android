@@ -11,7 +11,9 @@ void msime_destroy(MsimeSession *session);
 
 // Loads dictionaries. Returns 1 on success (pinyin dictionary loaded).
 int msime_init(MsimeSession *session, const char *pinyin_dict_path, const char *english_dict_path,
-               const char *user_dict_path);
+               const char *user_data_directory);
+int msime_import_user_dictionary(MsimeSession *session, const char *legacy_path);
+int msime_import_quick_phrases(MsimeSession *session, const char *lines);
 
 // Loads the optional wubi86 table. Returns 1 on success.
 int msime_load_wubi_dict(MsimeSession *session, const char *wubi_dict_path);
@@ -41,10 +43,17 @@ const char *msime_get_option_text_by_key(MsimeSession *session, const char *key)
 
 unsigned long long msime_composition_version(MsimeSession *session);
 int msime_submit_candidate(MsimeSession *session, unsigned long long version, const char *source, const char *text,
-                           const char *annotation, int priority);
+                           const char *annotation, int placement);
+int msime_withdraw_candidate(MsimeSession *session, unsigned long long version, const char *source);
 
 int msime_input_letter(MsimeSession *session, char ch);
 int msime_input_digit(MsimeSession *session, char digit);
+const char *msime_key_commit(MsimeSession *session);
+int msime_reading_count(MsimeSession *session);
+const char *msime_reading_syllable(MsimeSession *session, int index);
+int msime_reading_syllable_complete(MsimeSession *session, int index);
+int msime_reading_has_helpcode(MsimeSession *session);
+int msime_reading_taken_by_mode(MsimeSession *session);
 void msime_set_raw(MsimeSession *session, const char *raw);
 int msime_backspace(MsimeSession *session);
 void msime_clear(MsimeSession *session);

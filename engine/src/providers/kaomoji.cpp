@@ -14,7 +14,7 @@ constexpr size_t kShown = 3;
 std::vector<Offer> kaomoji(const Query &query) {
     std::vector<Offer> out;
     if (!quanpin_letters(query) || !query.options.mixed_kaomoji) return out;
-    for (const auto &item : query_kaomoji(query.raw, kScanned)) {
+    for (const auto &item : query_kaomoji(query.composition.keys, kScanned)) {
         out.push_back(Offer{item.text, "", static_cast<double>(out.size()), "", 0});
         if (out.size() >= kShown) break;
     }

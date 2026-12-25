@@ -45,26 +45,30 @@ std::string first_char(const std::string &text) {
 
 class ZhuyinScheme : public Scheme {
   public:
-    bool accepts_letter(const SessionOptions &options, char ch) const override {
-        if (options.mode != InputMode::Chinese) return is_ascii_letter(ch);
-        return is_ascii_letter(ch) || is_ascii_digit(ch) || std::string(",./;-").find(ch) != std::string::npos;
+    SchemeTraits traits() const override { return {false, false, false, true, true, false, false}; }
+
+    KeyAction letter(const CompositionView &, const SessionOptions &options, char ch) const override {
+        const bool symbol = is_ascii_digit(ch) || std::string(",./;-").find(ch) != std::string::npos;
+        const bool accepted = is_ascii_letter(ch) || (options.mode == InputMode::Chinese && symbol);
+        return accepted ? KeyAction::Accept : KeyAction::Reject;
     }
 
-    bool accepts_digit(const std::string &, char) const override { return true; }
+    KeyAction digit(const CompositionView &, char) const override { return KeyAction::Accept; }
 
-    std::string preedit(const std::string &raw, const HelpcodeSplit &) const override {
-        return parse_dachen(raw).display();
+    std::string preedit(const CompositionView &composition, const HelpcodeSplit &) const override {
+        return parse_dachen(composition.keys).display();
     }
 
     Reading read(const Query &query, const std::string &) const override {
         Reading reading;
         reading.kind = Reading::Kind::Zhuyin;
-        reading.input = query.raw;
-        reading.zhuyin = parse_dachen(query.raw);
+        reading.input = query.composition.keys;
+        reading.zhuyin = parse_dachen(query.composition.keys);
         return reading;
     }
 
-    SpaceAction space(const std::string &raw, const std::vector<Candidate> &candidates) const override {
+    SpaceAction space(const CompositionView &composition, const std::vector<Candidate> &candidates) const override {
+        const std::string &raw = composition.keys;
         if (raw.empty()) return SpaceAction::Idle;
         if (!dachen_is_tone_key(raw.back())) return SpaceAction::Append;
         return candidates.empty() ? SpaceAction::CommitRaw : SpaceAction::SelectFirst;

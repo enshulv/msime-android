@@ -2,6 +2,12 @@
 
 namespace msime {
 
+enum class OptionEffect {
+    None = 0,
+    Requery = 1,
+    Clear = 2,
+};
+
 enum class InputScheme {
     Quanpin = 0,
     Shuangpin = 1,
@@ -28,10 +34,21 @@ enum class ShuangpinScheme {
     Jiajia,
 };
 
+enum class WubiZMode {
+    Off = 0,
+    Wildcard = 1,
+};
+
 enum class KeyGrid {
     NineKey = 0,     // 2-9 T9
     FourteenKey = 1, // q e t u o a d g j l z c b m
     EighteenKey = 2, // q w r y u i p a s f h j l z x v b m
+};
+
+enum class PunctuationLock {
+    Follow = 0,
+    Chinese = 1,
+    English = 2,
 };
 
 } // namespace msime

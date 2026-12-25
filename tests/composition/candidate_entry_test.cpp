@@ -9,8 +9,14 @@ int main(int argc, char **argv) {
     const std::string dict = argc > 1 ? argv[1] : "../../app/src/main/assets/dict";
     std::ifstream in(dict + "/../../../test/resources/golden/candidate-entry.txt", std::ios::binary);
     const std::string expected{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
-    const std::string written = msime::candidate_entry("你好", "ni'hao", "quanpin", 5) + "\n" +
-                                msime::candidate_entry("𠮷野😀", "", "cloud", 0) + "\n";
+    std::vector<std::string> fields;
+    msime::append_candidate_fields(fields, "你好", "ni'hao", "quanpin", 5);
+    msime::append_candidate_fields(fields, "𠮷野😀",
+                                   "a\x1f"
+                                   "b",
+                                   "cloud", 0);
+    std::string written;
+    for (const auto &field : fields) written += field + "\n";
     CHECK(!expected.empty());
     CHECK(written == expected);
     return report();

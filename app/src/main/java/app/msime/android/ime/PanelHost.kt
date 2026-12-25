@@ -1,0 +1,94 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ */
+package app.msime.android.ime
+
+import android.view.KeyEvent
+import android.view.View
+import android.view.ViewGroup
+import app.msime.android.panels.KeyboardPanel
+
+class PanelHost(private val actions: KeyboardPanel.Actions) {
+    class Views(
+        val toolbar: View,
+        val candidateBar: View,
+        val preedit: View?,
+        val keyboard: View,
+        val expanded: View,
+        val container: ViewGroup,
+        val picker: View,
+        val clipboard: View,
+        val menu: View
+    )
+
+    var surface: Surface = Surface.Keyboard
+        private set
+
+    private val registered = ArrayList<KeyboardPanel>()
+    private var views: Views? = null
+    private var containerHeight = 0
+
+    val available: List<KeyboardPanel>
+        get() = registered.filter { it.available() }
+
+    fun register(panel: KeyboardPanel) {
+        registered.add(panel)
+    }
+
+    fun attach(views: Views) {
+        this.views = views
+        containerHeight = views.container.layoutParams?.height ?: 0
+        for (panel in registered) {
+            (panel.view.parent as ViewGroup?)?.removeView(panel.view)
+            panel.view.visibility = View.GONE
+            views.container.addView(panel.view)
+        }
+    }
+
+    fun show(next: Surface) {
+        val before = surface.custom
+        surface = next
+        val after = next.custom
+        if (before !== after) {
+            before?.closed()
+            after?.opened(actions)
+        }
+    }
+
+    fun key(event: KeyEvent): Boolean = surface.custom?.key(event) == true
+
+    fun render(composing: Boolean, ready: Boolean): Boolean {
+        val views = views ?: return false
+        val shown = surface.shown(composing, ready)
+        val preeditChanged = views.preedit?.let { visible(it, shown.preedit) } == true
+        visible(views.toolbar, shown.toolbar)
+        visible(views.candidateBar, shown.candidateBar)
+        visible(views.keyboard, shown.keyboard)
+        visible(views.expanded, shown.expanded)
+        visible(views.container, shown.panel != null)
+        val panel = shown.panel ?: return preeditChanged
+        visible(views.picker, panel == Surface.Symbols || panel == Surface.Emoji)
+        visible(views.clipboard, panel == Surface.Clipboard)
+        visible(views.menu, panel == Surface.Menu)
+        for (extra in registered) visible(extra.view, extra === panel.custom)
+        resize(views, panel.custom != null)
+        return preeditChanged
+    }
+
+    private fun resize(views: Views, asTallAsKeyboard: Boolean) {
+        val params = views.container.layoutParams ?: return
+        val height = if (asTallAsKeyboard && views.keyboard.height > 0) views.keyboard.height else containerHeight
+        if (params.height != height) {
+            params.height = height
+            views.container.layoutParams = params
+        }
+    }
+
+    private fun visible(view: View, show: Boolean): Boolean {
+        val wanted = if (show) View.VISIBLE else View.GONE
+        if (view.visibility == wanted) return false
+        view.visibility = wanted
+        return true
+    }
+}

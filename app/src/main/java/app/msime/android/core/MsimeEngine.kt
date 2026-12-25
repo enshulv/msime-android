@@ -11,8 +11,17 @@ class MsimeEngine : AutoCloseable {
     private var nativeHandle: Long = nativeCreate()
 
     @Synchronized
-    fun init(pinyinDict: String, englishDict: String, userDict: String): Boolean =
-        nativeInit(nativeHandle, pinyinDict, englishDict, userDict)
+    internal fun <T> withHandle(block: (Long) -> T): T = block(nativeHandle)
+
+    @Synchronized
+    fun init(pinyinDict: String, englishDict: String, userDataDir: String): Boolean =
+        nativeInit(nativeHandle, pinyinDict, englishDict, userDataDir)
+
+    @Synchronized
+    fun importUserDictionary(legacyPath: String): Boolean = nativeImportUserDictionary(nativeHandle, legacyPath)
+
+    @Synchronized
+    fun importQuickPhrases(lines: String): Boolean = nativeImportQuickPhrases(nativeHandle, lines)
 
     @Synchronized
     fun loadWubi(wubiDict: String): Boolean = nativeLoadWubi(nativeHandle, wubiDict)
@@ -63,14 +72,31 @@ class MsimeEngine : AutoCloseable {
     fun compositionVersion(): Long = nativeCompositionVersion(nativeHandle)
 
     @Synchronized
-    fun submitCandidate(version: Long, source: String, text: String, annotation: String, priority: Int): Boolean =
-        nativeSubmitCandidate(nativeHandle, version, source, text, annotation, priority)
+    fun submitCandidate(version: Long, source: String, text: String, annotation: String, placement: Int): Boolean =
+        nativeSubmitCandidate(nativeHandle, version, source, text, annotation, placement)
 
     @Synchronized
-    fun inputLetter(ch: Char): Boolean = nativeInputLetter(nativeHandle, ch)
+    fun withdrawCandidate(version: Long, source: String): Boolean =
+        nativeWithdrawCandidate(nativeHandle, version, source)
 
     @Synchronized
-    fun inputDigit(ch: Char): Boolean = nativeInputDigit(nativeHandle, ch)
+    fun reading(): CompositionReading {
+        val version = nativeCompositionVersion(nativeHandle)
+        val syllables = nativeReadingSyllables(nativeHandle)
+        val flags = nativeReadingFlags(nativeHandle)
+        return CompositionReading(
+            syllables.mapIndexed { index, text -> Syllable(text, flags[index + 2]) },
+            flags[0],
+            flags[1],
+            version
+        )
+    }
+
+    @Synchronized
+    fun inputLetter(ch: Char): KeyResult = keyResult(nativeInputLetter(nativeHandle, ch))
+
+    @Synchronized
+    fun inputDigit(ch: Char): KeyResult = keyResult(nativeInputDigit(nativeHandle, ch))
 
     @Synchronized
     fun setRaw(raw: String) = nativeSetRaw(nativeHandle, raw)
@@ -91,7 +117,7 @@ class MsimeEngine : AutoCloseable {
     fun composing(): Boolean = nativeComposing(nativeHandle)
 
     @Synchronized
-    fun candidates(): List<Candidate> = nativeCandidates(nativeHandle).map(::parseCandidate)
+    fun candidates(): List<Candidate> = parseCandidates(nativeCandidates(nativeHandle))
 
     @Synchronized
     fun select(index: Int): String = nativeSelect(nativeHandle, index)
@@ -174,7 +200,21 @@ class MsimeEngine : AutoCloseable {
         }
     }
 
+    class KeyResult internal constructor(val accepted: Boolean, val commit: String)
+
+    class Syllable internal constructor(val text: String, val complete: Boolean)
+
+    class CompositionReading internal constructor(
+        val syllables: List<Syllable>,
+        val hasHelpcode: Boolean,
+        val takenByMode: Boolean,
+        val version: Long
+    )
+
     companion object {
+        const val PLACEMENT_SECOND = 0
+        const val PLACEMENT_PAGE_END = 1
+
         const val OPT_JIANPIN = 1
         const val OPT_SENTENCE = 2
         const val OPT_PREFIX_COMPLETION = 3
@@ -254,12 +294,18 @@ class MsimeEngine : AutoCloseable {
             source: String,
             text: String,
             annotation: String,
-            priority: Int
+            placement: Int
         ): Boolean
 
-        @JvmStatic private external fun nativeInputLetter(handle: Long, ch: Char): Boolean
+        @JvmStatic private external fun nativeWithdrawCandidate(handle: Long, version: Long, source: String): Boolean
 
-        @JvmStatic private external fun nativeInputDigit(handle: Long, ch: Char): Boolean
+        @JvmStatic private external fun nativeReadingSyllables(handle: Long): Array<String>
+
+        @JvmStatic private external fun nativeReadingFlags(handle: Long): BooleanArray
+
+        @JvmStatic private external fun nativeInputLetter(handle: Long, ch: Char): String?
+
+        @JvmStatic private external fun nativeInputDigit(handle: Long, ch: Char): String?
 
         @JvmStatic private external fun nativeSetRaw(handle: Long, raw: String)
 
@@ -290,6 +336,10 @@ class MsimeEngine : AutoCloseable {
         @JvmStatic private external fun nativePunctuation(handle: Long, ch: Char): String
 
         @JvmStatic private external fun nativeClosingPair(handle: Long, ch: Char): String
+
+        @JvmStatic private external fun nativeImportUserDictionary(handle: Long, legacyPath: String): Boolean
+
+        @JvmStatic private external fun nativeImportQuickPhrases(handle: Long, lines: String): Boolean
 
         @JvmStatic private external fun nativeSaveUserDictionary(handle: Long)
 
@@ -325,12 +375,7 @@ class MsimeEngine : AutoCloseable {
     }
 }
 
-internal fun parseCandidate(entry: String): MsimeEngine.Candidate {
-    val parts = entry.split('\u001f')
-    return MsimeEngine.Candidate(
-        parts[0],
-        parts.getOrElse(1) { "" },
-        parts.getOrElse(2) { "" },
-        parts.getOrNull(3)?.toIntOrNull() ?: 0
-    )
-}
+internal fun parseCandidates(fields: Array<String>): List<MsimeEngine.Candidate> =
+    fields.asList().chunked(4).map { MsimeEngine.Candidate(it[0], it[1], it[2], it[3].toInt()) }
+
+private fun keyResult(commit: String?): MsimeEngine.KeyResult = MsimeEngine.KeyResult(commit != null, commit.orEmpty())

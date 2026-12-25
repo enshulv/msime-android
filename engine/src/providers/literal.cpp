@@ -6,9 +6,9 @@ namespace providers {
 
 std::vector<Offer> literal(const Query &query) {
     std::vector<Offer> out;
-    const std::string &typed = query.display_raw;
+    const std::string &typed = query.composition.typed;
     if (!query.options.uppercase_literal || query.options.mode != InputMode::Chinese ||
-        query.options.scheme == InputScheme::NineKey || typed.empty() || typed[0] < 'A' || typed[0] > 'Z') {
+        !query.traits.uppercase_literal || typed.empty() || typed[0] < 'A' || typed[0] > 'Z') {
         return out;
     }
     for (char ch : typed) {

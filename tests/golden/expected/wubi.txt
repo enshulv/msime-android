@@ -1,174 +1,216 @@
 ## wubi wubi.dict
-a [a|a] 49 f9fa1cf3fa193d4f ~ 工/quanpin/五笔/1 ~ 戈/quanpin/五笔/1 ~ 覧/prefix/五笔/1 ~ 其余/prefix/五笔/1 ~ 剘/prefix/五笔/1 ~ 匨/prefix/五笔/1 ~ 欺/prefix/五笔/1 ~ 欺诈/prefix/五笔/1
-aa [aa|aa] 48 2e749d930459f080 ~ 式/quanpin/五笔/2 ~ 戒/quanpin/五笔/2 ~ 工卡/prefix/五笔/2 ~ 工/prefix/五笔/2 ~ 工人/prefix/五笔/2 ~ 工分/prefix/五笔/2 ~ 工匠/prefix/五笔/2 ~ 工单/prefix/五笔/2
-aaa [aaa|aaa] 37 84d18b36d238f6b8 ~ 工/quanpin/五笔/3 ~ 工匠/prefix/五笔/3 ~ 劳苦功高/prefix/五笔/3 ~ 工区/prefix/五笔/3 ~ 工巧/prefix/五笔/3 ~ 工期/prefix/五笔/3 ~ 工艺/prefix/五笔/3 ~ 工薪/prefix/五笔/3
-aaaa [aaaa|aaaa] 3 e7f305cd0a7f5936 ~ 工/quanpin/五笔/4 ~ 恭恭敬敬/quanpin/五笔/4 ~ 劳斯莱斯/quanpin/五笔/4
-aaad [aaad|aaad] 2 458ec661fe91008d ~ 工期/quanpin/五笔/4 ~ 萌芽期/quanpin/五笔/4
-g [g|g] 49 6066db64d99c7555 ~ 一/quanpin/五笔/1 ~ 王/quanpin/五笔/1 ~ 璻/prefix/五笔/1 ~ 一座/prefix/五笔/1 ~ 武士/prefix/五笔/1 ~ 死亡/prefix/五笔/1 ~ 死敌/prefix/五笔/1 ~ 死生/prefix/五笔/1
-gg [gg|gg] 49 e3e580d23e933f39 ~ 五/quanpin/五笔/2 ~ 一座/prefix/五笔/2 ~ 王/prefix/五笔/2 ~ 一位/prefix/五笔/2 ~ 一场/prefix/五笔/2 ~ 一夜/prefix/五笔/2 ~ 一直/prefix/五笔/2 ~ 一行/prefix/五笔/2
-wq [wq|wq] 48 801e012af1e010fd ~ 你/quanpin/五笔/2 ~ 低价/prefix/五笔/2 ~ 低头/prefix/五笔/2 ~ 父子/prefix/五笔/2 ~ 仰天/prefix/五笔/2 ~ 仰头/prefix/五笔/2 ~ 低下/prefix/五笔/2 ~ 低估/prefix/五笔/2
-wqvb [wqvb|wqvb] 2 f71e2692746139d0 ~ 你好/quanpin/五笔/4 ~ 您好/quanpin/五笔/4
-khlg [khlg|khlg] 3 d5f660a7e4c1116d ~ 中国/quanpin/五笔/4 ~ 跨国/quanpin/五笔/4 ~ 跑车/quanpin/五笔/4
+a [a|a] 50 3059e17d3b5c5819 ~ 工/wubi/五笔/1 ~ 戈/wubi/五笔/1 ~ 式/wubi/五笔/1 ~ 节/wubi/五笔/1 ~ 芭/wubi/五笔/1 ~ 基/wubi/五笔/1 ~ 菜/wubi/五笔/1 ~ 革/wubi/五笔/1
+aa [aa|aa] 50 2616646f61f216de ~ 式/wubi/五笔/2 ~ 戒/wubi/五笔/2 ~ 工/wubi/五笔/2 ~ 葚/wubi/五笔/2 ~ 苷/wubi/五笔/2 ~ 芽/wubi/五笔/2 ~ 苣/wubi/五笔/2 ~ 戔/wubi/五笔/2
+aaa [aaa|aaa] 37 6a2edd6854125309 ~ 工/wubi/五笔/3 ~ 葡萄牙队/wubi/五笔/3 ~ 蓝牙功能/wubi/五笔/3 ~ 工期/wubi/五笔/3 ~ 黄花菜/wubi/五笔/3 ~ 蔬菜基地/wubi/五笔/3 ~ 工巧/wubi/五笔/3 ~ 葡萄牙/wubi/五笔/3
+aaaa [aaaa|aaaa] 3 392ef8c9b3f13933 ~ 工/wubi/五笔/4 ~ 恭恭敬敬/wubi/五笔/4 ~ 劳斯莱斯/wubi/五笔/4
+aaad [aaad|aaad] 2 eb18134da3aeebdb ~ 工期/wubi/五笔/4 ~ 萌芽期/wubi/五笔/4
+g [g|g] 50 fe80c8c8ddc78734 ~ 一/wubi/五笔/1 ~ 王/wubi/五笔/1 ~ 开/wubi/五笔/1 ~ 屯/wubi/五笔/1 ~ 到/wubi/五笔/1 ~ 天/wubi/五笔/1 ~ 表/wubi/五笔/1 ~ 于/wubi/五笔/1
+gg [gg|gg] 50 cfe1cf16004a3bdc ~ 五/wubi/五笔/2 ~ 琶/wubi/五笔/2 ~ 王/wubi/五笔/2 ~ 环/wubi/五笔/2 ~ 一/wubi/五笔/2 ~ 瑟/wubi/五笔/2 ~ 琴/wubi/五笔/2 ~ 琵/wubi/五笔/2
+wq [wq|wq] 50 1af2c67e64ea2399 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 爷/wubi/五笔/2 ~ 爸/wubi/五笔/2 ~ 儋/wubi/五笔/2 ~ 釜/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 佝/wubi/五笔/2
+wqvb [wqvb|wqvb] 2 a4da56ba438f9322 ~ 你好/wubi/五笔/4 ~ 您好/wubi/五笔/4
+khlg [khlg|khlg] 3 9161c883511ded0a ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4
 zzzz [zzzz|zzzz] 1 0aad81a621eeb5f9 ~ zzzz/raw//4
-yyyy [yyyy|yyyy] 3 1c88e9cba336daea ~ 言/quanpin/五笔/4 ~ 方言/quanpin/五笔/4 ~ 文言/quanpin/五笔/4
-trnt [trnt|trnt] 2 56d5696c319812ca ~ 我/quanpin/五笔/4 ~ 特性/quanpin/五笔/4
-Aa [aa|aa] 49 860315f43654ebba ~ Aa/raw//2 ~ 式/quanpin/五笔/2 ~ 戒/quanpin/五笔/2 ~ 工卡/prefix/五笔/2 ~ 工/prefix/五笔/2 ~ 工人/prefix/五笔/2 ~ 工分/prefix/五笔/2 ~ 工匠/prefix/五笔/2
-v12 [v12|v12] 3 805975dcff92feb2 ~ 12/vmode/计算/3 ~ 十二/vmode/中文数字/3 ~ 壹拾贰/vmode/大写数字/3
-rq [rq|rq] 47 cbcbf066bfd1dccb ~ 换/quanpin/五笔/2 ~ 抑制/prefix/五笔/2 ~ 挣扎/prefix/五笔/2 ~ 抅/prefix/五笔/2 ~ 抱抱/prefix/五笔/2 ~ 抵制/prefix/五笔/2 ~ 拘留/prefix/五笔/2 ~ 换气/prefix/五笔/2
+yyyy [yyyy|yyyy] 3 627cd8e4ac00a335 ~ 言/wubi/五笔/4 ~ 方言/wubi/五笔/4 ~ 文言/wubi/五笔/4
+trnt [trnt|trnt] 2 3de4ae3986d21ad6 ~ 我/wubi/五笔/4 ~ 特性/wubi/五笔/4
+Aa [aa|aa] 50 2616646f61f216de ~ 式/wubi/五笔/2 ~ 戒/wubi/五笔/2 ~ 工/wubi/五笔/2 ~ 葚/wubi/五笔/2 ~ 苷/wubi/五笔/2 ~ 芽/wubi/五笔/2 ~ 苣/wubi/五笔/2 ~ 戔/wubi/五笔/2
+v12 [v|v] 50 e99fc75c60accd48 ~ 发/wubi/五笔/1 ~ 女/wubi/五笔/1 ~ 毁/wubi/五笔/1 ~ 好/wubi/五笔/1 ~ 妈/wubi/五笔/1 ~ 姑/wubi/五笔/1 ~ 奶/wubi/五笔/1 ~ 寻/wubi/五笔/1
+rq [rq|rq] 50 caec99e6f24bcbea ~ 换/wubi/五笔/2 ~ 抵/wubi/五笔/2 ~ 抑/wubi/五笔/2 ~ 鬼/wubi/五笔/2 ~ 撸/wubi/五笔/2 ~ 拘/wubi/五笔/2 ~ 抱/wubi/五笔/2 ~ 掬/wubi/五笔/2
 nihao [nihao|nihao] 1 6b4efb65608d0989 ~ nihao/raw//5
 date [date|date] 1 3cfd21860b7df94d ~ date/raw//4
 ## type wq
-w [w|w] 50 03016e0dbe9f8a2c ~ 人/quanpin/五笔/1 ~ 八/quanpin/五笔/1 ~ 凳/prefix/五笔/1 ~ 全员/prefix/五笔/1 ~ 全局/prefix/五笔/1 ~ 凭/prefix/五笔/1 ~ 分布/prefix/五笔/1 ~ 歙/prefix/五笔/1
-q [wq|wq] 48 801e012af1e010fd ~ 你/quanpin/五笔/2 ~ 低价/prefix/五笔/2 ~ 低头/prefix/五笔/2 ~ 父子/prefix/五笔/2 ~ 仰天/prefix/五笔/2 ~ 仰头/prefix/五笔/2 ~ 低下/prefix/五笔/2 ~ 低估/prefix/五笔/2
-< [w|w] 50 03016e0dbe9f8a2c ~ 人/quanpin/五笔/1 ~ 八/quanpin/五笔/1 ~ 凳/prefix/五笔/1 ~ 全员/prefix/五笔/1 ~ 全局/prefix/五笔/1 ~ 凭/prefix/五笔/1 ~ 分布/prefix/五笔/1 ~ 歙/prefix/五笔/1
+w [w|w] 50 4f9f19efd2414ae0 ~ 人/wubi/五笔/1 ~ 八/wubi/五笔/1 ~ 代/wubi/五笔/1 ~ 他/wubi/五笔/1 ~ 公/wubi/五笔/1 ~ 估/wubi/五笔/1 ~ 仍/wubi/五笔/1 ~ 会/wubi/五笔/1
+q [wq|wq] 50 1af2c67e64ea2399 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 爷/wubi/五笔/2 ~ 爸/wubi/五笔/2 ~ 儋/wubi/五笔/2 ~ 釜/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 佝/wubi/五笔/2
+< [w|w] 50 4f9f19efd2414ae0 ~ 人/wubi/五笔/1 ~ 八/wubi/五笔/1 ~ 代/wubi/五笔/1 ~ 他/wubi/五笔/1 ~ 公/wubi/五笔/1 ~ 估/wubi/五笔/1 ~ 仍/wubi/五笔/1 ~ 会/wubi/五笔/1
 < [|] 0 14650fb0739d0383
 <empty 0
 ## partial khlg
-khlg [khlg|khlg] 3 d5f660a7e4c1116d ~ 中国/quanpin/五笔/4 ~ 跨国/quanpin/五笔/4 ~ 跑车/quanpin/五笔/4
+khlg [khlg|khlg] 3 9161c883511ded0a ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4
 select 0 => 中国
   [|] 0 14650fb0739d0383
 user khlg:中国:1
-khlg [khlg|khlg] 3 d5f660a7e4c1116d ~ 中国/quanpin/五笔/4 ~ 跨国/quanpin/五笔/4 ~ 跑车/quanpin/五笔/4
+khlg [khlg|khlg] 3 9161c883511ded0a ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4
 ## learn wq
-wq [wq|wq] 48 801e012af1e010fd ~ 你/quanpin/五笔/2 ~ 低价/prefix/五笔/2 ~ 低头/prefix/五笔/2 ~ 父子/prefix/五笔/2 ~ 仰天/prefix/五笔/2 ~ 仰头/prefix/五笔/2 ~ 低下/prefix/五笔/2 ~ 低估/prefix/五笔/2
-select 2 => 低头
+wq [wq|wq] 50 1af2c67e64ea2399 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 爷/wubi/五笔/2 ~ 爸/wubi/五笔/2 ~ 儋/wubi/五笔/2 ~ 釜/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 佝/wubi/五笔/2
+select 2 => 爷
   [|] 0 14650fb0739d0383
-user wqud:低头:1
-wq [wq|wq] 48 07c1e0a7e5d2608d ~ 低头/prefix/五笔/2 ~ 你/quanpin/五笔/2 ~ 低价/prefix/五笔/2 ~ 父子/prefix/五笔/2 ~ 仰天/prefix/五笔/2 ~ 仰头/prefix/五笔/2 ~ 低下/prefix/五笔/2 ~ 低估/prefix/五笔/2
-pin 父子 => 1
-  [wq|wq] 48 0ffd106b238b3a4b ~ 父子/prefix/五笔/2 ~ 低头/prefix/五笔/2 ~ 你/quanpin/五笔/2 ~ 低价/prefix/五笔/2 ~ 仰天/prefix/五笔/2 ~ 仰头/prefix/五笔/2 ~ 低下/prefix/五笔/2 ~ 低估/prefix/五笔/2
-wq [wq|wq] 48 0ffd106b238b3a4b ~ 父子/prefix/五笔/2 ~ 低头/prefix/五笔/2 ~ 你/quanpin/五笔/2 ~ 低价/prefix/五笔/2 ~ 仰天/prefix/五笔/2 ~ 仰头/prefix/五笔/2 ~ 低下/prefix/五笔/2 ~ 低估/prefix/五笔/2
-delete 父子 => 1
-  [wq|wq] 48 07c1e0a7e5d2608d ~ 低头/prefix/五笔/2 ~ 你/quanpin/五笔/2 ~ 低价/prefix/五笔/2 ~ 父子/prefix/五笔/2 ~ 仰天/prefix/五笔/2 ~ 仰头/prefix/五笔/2 ~ 低下/prefix/五笔/2 ~ 低估/prefix/五笔/2
-wq [wq|wq] 48 07c1e0a7e5d2608d ~ 低头/prefix/五笔/2 ~ 你/quanpin/五笔/2 ~ 低价/prefix/五笔/2 ~ 父子/prefix/五笔/2 ~ 仰天/prefix/五笔/2 ~ 仰头/prefix/五笔/2 ~ 低下/prefix/五笔/2 ~ 低估/prefix/五笔/2
+user wqb:爷:1
+wq [wq|wq] 50 1af2c67e64ea2399 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 爷/wubi/五笔/2 ~ 爸/wubi/五笔/2 ~ 儋/wubi/五笔/2 ~ 釜/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 佝/wubi/五笔/2
+pin 爸 => 1
+  [wq|wq] 50 1af2c67e64ea2399 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 爷/wubi/五笔/2 ~ 爸/wubi/五笔/2 ~ 儋/wubi/五笔/2 ~ 釜/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 佝/wubi/五笔/2
+wq [wq|wq] 50 1af2c67e64ea2399 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 爷/wubi/五笔/2 ~ 爸/wubi/五笔/2 ~ 儋/wubi/五笔/2 ~ 釜/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 佝/wubi/五笔/2
 delete 你 => 0
-  [wq|wq] 48 07c1e0a7e5d2608d ~ 低头/prefix/五笔/2 ~ 你/quanpin/五笔/2 ~ 低价/prefix/五笔/2 ~ 父子/prefix/五笔/2 ~ 仰天/prefix/五笔/2 ~ 仰头/prefix/五笔/2 ~ 低下/prefix/五笔/2 ~ 低估/prefix/五笔/2
+  [wq|wq] 50 1af2c67e64ea2399 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 爷/wubi/五笔/2 ~ 爸/wubi/五笔/2 ~ 儋/wubi/五笔/2 ~ 釜/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 佝/wubi/五笔/2
+wq [wq|wq] 50 1af2c67e64ea2399 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 爷/wubi/五笔/2 ~ 爸/wubi/五笔/2 ~ 儋/wubi/五笔/2 ~ 釜/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 佝/wubi/五笔/2
+delete 低 => 0
+  [wq|wq] 50 1af2c67e64ea2399 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 爷/wubi/五笔/2 ~ 爸/wubi/五笔/2 ~ 儋/wubi/五笔/2 ~ 釜/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 佝/wubi/五笔/2
 select 99 => 
-  [wq|wq] 48 07c1e0a7e5d2608d ~ 低头/prefix/五笔/2 ~ 你/quanpin/五笔/2 ~ 低价/prefix/五笔/2 ~ 父子/prefix/五笔/2 ~ 仰天/prefix/五笔/2 ~ 仰头/prefix/五笔/2 ~ 低下/prefix/五笔/2 ~ 低估/prefix/五笔/2
+  [wq|wq] 50 1af2c67e64ea2399 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 爷/wubi/五笔/2 ~ 爸/wubi/五笔/2 ~ 儋/wubi/五笔/2 ~ 釜/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 佝/wubi/五笔/2
 ## space wq
 space => _
   [|] 0 14650fb0739d0383
-wq [wq|wq] 48 801e012af1e010fd ~ 你/quanpin/五笔/2 ~ 低价/prefix/五笔/2 ~ 低头/prefix/五笔/2 ~ 父子/prefix/五笔/2 ~ 仰天/prefix/五笔/2 ~ 仰头/prefix/五笔/2 ~ 低下/prefix/五笔/2 ~ 低估/prefix/五笔/2
+wq [wq|wq] 50 1af2c67e64ea2399 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 爷/wubi/五笔/2 ~ 爸/wubi/五笔/2 ~ 儋/wubi/五笔/2 ~ 釜/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 佝/wubi/五笔/2
 space => 你
   [|] 0 14650fb0739d0383
-wq [wq|wq] 48 801e012af1e010fd ~ 你/quanpin/五笔/2 ~ 低价/prefix/五笔/2 ~ 低头/prefix/五笔/2 ~ 父子/prefix/五笔/2 ~ 仰天/prefix/五笔/2 ~ 仰头/prefix/五笔/2 ~ 低下/prefix/五笔/2 ~ 低估/prefix/五笔/2
+wq [wq|wq] 50 1af2c67e64ea2399 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 爷/wubi/五笔/2 ~ 爸/wubi/五笔/2 ~ 儋/wubi/五笔/2 ~ 釜/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 佝/wubi/五笔/2
 commit_raw => wq
   [|] 0 14650fb0739d0383
 commit_raw => 
   [|] 0 14650fb0739d0383
+## wubi learn wubi.dict
+khlg [khlg|khlg] 3 9161c883511ded0a ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4
+pin 跑车 => 1
+  [khlg|khlg] 3 7f125c44258cf952 ~ 跑车/wubi/五笔/4 ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4
+khlg [khlg|khlg] 3 7f125c44258cf952 ~ 跑车/wubi/五笔/4 ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4
+delete 跑车 => 1
+  [khlg|khlg] 3 9161c883511ded0a ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4
+khlg [khlg|khlg] 3 9161c883511ded0a ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4
+commits wqvb => 
+  [wqvb|wqvb] 2 a4da56ba438f9322 ~ 你好/wubi/五笔/4 ~ 您好/wubi/五笔/4
+commits trnt => 
+  [trnt|trnt] 2 3de4ae3986d21ad6 ~ 我/wubi/五笔/4 ~ 特性/wubi/五笔/4
+commits date => 
+  [date|date] 1 3cfd21860b7df94d ~ date/raw//4
 ## wubi wubi98.dict
-a [a|a] 48 17cf20d8e742f234 ~ 工/quanpin/五笔/1 ~ 戈/quanpin/五笔/1 ~ 苒/prefix/五笔/1 ~ 划转/prefix/五笔/1 ~ 菊/prefix/五笔/1 ~ 覧/prefix/五笔/1 ~ 鞒/prefix/五笔/1 ~ 鞫/prefix/五笔/1
-aa [aa|aa] 47 7bd92b0f21f6e6e1 ~ 式/quanpin/五笔/2 ~ 藏/quanpin/五笔/2 ~ 工/prefix/五笔/2 ~ 工人/prefix/五笔/2 ~ 工作/prefix/五笔/2 ~ 工卡/prefix/五笔/2 ~ 藏匿/prefix/五笔/2 ~ 七七八八/prefix/五笔/2
-aaa [aaa|aaa] 17 0aeec55a2617a437 ~ 工/quanpin/五笔/3 ~ 藏匿/prefix/五笔/3 ~ 工匠/prefix/五笔/3 ~ 花花草草/prefix/五笔/3 ~ 工区/prefix/五笔/3 ~ 工薪/prefix/五笔/3 ~ 劳苦功高/prefix/五笔/3 ~ 工勤/prefix/五笔/3
-aaaa [aaaa|aaaa] 4 c0c270bdf67774fa ~ 工/quanpin/五笔/4 ~ 藏匿/quanpin/五笔/4 ~ 花花草草/quanpin/五笔/4 ~ 恭恭敬敬/quanpin/五笔/4
+a [a|a] 50 0e53e658b869ee9d ~ 工/wubi/五笔/1 ~ 戈/wubi/五笔/1 ~ 式/wubi/五笔/1 ~ 节/wubi/五笔/1 ~ 芭/wubi/五笔/1 ~ 苦/wubi/五笔/1 ~ 功/wubi/五笔/1 ~ 革/wubi/五笔/1
+aa [aa|aa] 50 e17302aa56484889 ~ 式/wubi/五笔/2 ~ 藏/wubi/五笔/2 ~ 工/wubi/五笔/2 ~ 匿/wubi/五笔/2 ~ 蘜/wubi/五笔/2 ~ 芽/wubi/五笔/2 ~ 剗/wubi/五笔/2 ~ 戒/wubi/五笔/2
+aaa [aaa|aaa] 18 8986660a984846b1 ~ 工/wubi/五笔/3 ~ 黄花菜/wubi/五笔/3 ~ 工巧/wubi/五笔/3 ~ 葡萄牙/wubi/五笔/3 ~ 藏蓝/wubi/五笔/3 ~ 工勤/wubi/五笔/3 ~ 花花世界/wubi/五笔/3 ~ 工艺/wubi/五笔/3
+aaaa [aaaa|aaaa] 4 8df1c5ae4c23d9ba ~ 工/wubi/五笔/4 ~ 藏匿/wubi/五笔/4 ~ 花花草草/wubi/五笔/4 ~ 恭恭敬敬/wubi/五笔/4
 aaad [aaad|aaad] 1 ebfa18895cc7cc5a ~ aaad/raw//4
-g [g|g] 49 dc0826bb4424cfb0 ~ 一/quanpin/五笔/1 ~ 王/quanpin/五笔/1 ~ 一份/prefix/五笔/1 ~ 两年/prefix/五笔/1 ~ 一生/prefix/五笔/1 ~ 下午/prefix/五笔/1 ~ 两重/prefix/五笔/1 ~ 夫人/prefix/五笔/1
-gg [gg|gg] 49 682f535070635832 ~ 五/quanpin/五笔/2 ~ 球/quanpin/五笔/2 ~ 一份/prefix/五笔/2 ~ 一生/prefix/五笔/2 ~ 夫人/prefix/五笔/2 ~ 一会/prefix/五笔/2 ~ 一位/prefix/五笔/2 ~ 一天/prefix/五笔/2
-wq [wq|wq] 34 a8eb8ddb87540e13 ~ 你/quanpin/五笔/2 ~ 低等/prefix/五笔/2 ~ 低垂/prefix/五笔/2 ~ 低谷/prefix/五笔/2 ~ 你们/prefix/五笔/2 ~ 佻/prefix/五笔/2 ~ 像是/prefix/五笔/2 ~ 人多嘴杂/prefix/五笔/2
-wqvb [wqvb|wqvb] 1 c3d0575f45e8235c ~ 你好/quanpin/五笔/4
-khlg [khlg|khlg] 5 de0318f656e02966 ~ 中国/quanpin/五笔/4 ~ 跨国/quanpin/五笔/4 ~ 跑车/quanpin/五笔/4 ~ 贵国/quanpin/五笔/4 ~ 跳车/quanpin/五笔/4
+g [g|g] 50 1eaa28c33ba0cffa ~ 一/wubi/五笔/1 ~ 王/wubi/五笔/1 ~ 开/wubi/五笔/1 ~ 击/wubi/五笔/1 ~ 到/wubi/五笔/1 ~ 天/wubi/五笔/1 ~ 表/wubi/五笔/1 ~ 于/wubi/五笔/1
+gg [gg|gg] 50 54f9badb4fe4e037 ~ 五/wubi/五笔/2 ~ 球/wubi/五笔/2 ~ 珷/wubi/五笔/2 ~ 琶/wubi/五笔/2 ~ 琢/wubi/五笔/2 ~ 玗/wubi/五笔/2 ~ 王/wubi/五笔/2 ~ 替/wubi/五笔/2
+wq [wq|wq] 34 5b716897ae0cdfbd ~ 你/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2 ~ 你来/wubi/五笔/2 ~ 低频/wubi/五笔/2 ~ 低潮/wubi/五笔/2 ~ 佻/wubi/五笔/2
+wqvb [|] 0 14650fb0739d0383
+khlg [khlg|khlg] 5 49eda11f06dabae3 ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4 ~ 贵国/wubi/五笔/4 ~ 跳车/wubi/五笔/4
 zzzz [zzzz|zzzz] 1 0aad81a621eeb5f9 ~ zzzz/raw//4
-yyyy [yyyy|yyyy] 3 1c88e9cba336daea ~ 言/quanpin/五笔/4 ~ 方言/quanpin/五笔/4 ~ 文言/quanpin/五笔/4
-trnt [trnt|trnt] 1 31b73e1cd8675d11 ~ 选择性/quanpin/五笔/4
-Aa [aa|aa] 48 fb368864fd173d33 ~ Aa/raw//2 ~ 式/quanpin/五笔/2 ~ 藏/quanpin/五笔/2 ~ 工/prefix/五笔/2 ~ 工人/prefix/五笔/2 ~ 工作/prefix/五笔/2 ~ 工卡/prefix/五笔/2 ~ 藏匿/prefix/五笔/2
-v12 [v12|v12] 3 805975dcff92feb2 ~ 12/vmode/计算/3 ~ 十二/vmode/中文数字/3 ~ 壹拾贰/vmode/大写数字/3
-rq [rq|rq] 49 207cbf5c6c3932f5 ~ 换/quanpin/五笔/2 ~ 抱/quanpin/五笔/2 ~ 欣/prefix/五笔/2 ~ 抱住/prefix/五笔/2 ~ 拘束/prefix/五笔/2 ~ 挣扎/prefix/五笔/2 ~ 捣鬼/prefix/五笔/2 ~ 魃/prefix/五笔/2
+yyyy [yyyy|yyyy] 3 627cd8e4ac00a335 ~ 言/wubi/五笔/4 ~ 方言/wubi/五笔/4 ~ 文言/wubi/五笔/4
+trnt [|] 0 14650fb0739d0383
+Aa [aa|aa] 50 e17302aa56484889 ~ 式/wubi/五笔/2 ~ 藏/wubi/五笔/2 ~ 工/wubi/五笔/2 ~ 匿/wubi/五笔/2 ~ 蘜/wubi/五笔/2 ~ 芽/wubi/五笔/2 ~ 剗/wubi/五笔/2 ~ 戒/wubi/五笔/2
+v12 [v|v] 50 f35a17493cd80d4b ~ 发/wubi/五笔/1 ~ 既/wubi/五笔/1 ~ 好/wubi/五笔/1 ~ 妈/wubi/五笔/1 ~ 姑/wubi/五笔/1 ~ 姐/wubi/五笔/1 ~ 寻/wubi/五笔/1 ~ 建/wubi/五笔/1
+rq [rq|rq] 50 7c6baafab59d69c7 ~ 换/wubi/五笔/2 ~ 抱/wubi/五笔/2 ~ 抵/wubi/五笔/2 ~ 抑/wubi/五笔/2 ~ 鬼/wubi/五笔/2 ~ 掐/wubi/五笔/2 ~ 撸/wubi/五笔/2 ~ 挑/wubi/五笔/2
 nihao [nihao|nihao] 1 6b4efb65608d0989 ~ nihao/raw//5
-date [date|date] 1 41fd82e1f473949f ~ 春花秋月/quanpin/五笔/4
+date [|] 0 14650fb0739d0383
 ## type wq
-w [w|w] 48 d724cbda642021b8 ~ 人/quanpin/五笔/1 ~ 几日/prefix/五笔/1 ~ 休息日/prefix/五笔/1 ~ 信念/prefix/五笔/1 ~ 偏偏/prefix/五笔/1 ~ 八日/prefix/五笔/1 ~ 凳/prefix/五笔/1 ~ 今年/prefix/五笔/1
-q [wq|wq] 34 a8eb8ddb87540e13 ~ 你/quanpin/五笔/2 ~ 低等/prefix/五笔/2 ~ 低垂/prefix/五笔/2 ~ 低谷/prefix/五笔/2 ~ 你们/prefix/五笔/2 ~ 佻/prefix/五笔/2 ~ 像是/prefix/五笔/2 ~ 人多嘴杂/prefix/五笔/2
-< [w|w] 48 d724cbda642021b8 ~ 人/quanpin/五笔/1 ~ 几日/prefix/五笔/1 ~ 休息日/prefix/五笔/1 ~ 信念/prefix/五笔/1 ~ 偏偏/prefix/五笔/1 ~ 八日/prefix/五笔/1 ~ 凳/prefix/五笔/1 ~ 今年/prefix/五笔/1
+w [w|w] 50 785fff202498df7d ~ 人/wubi/五笔/1 ~ 代/wubi/五笔/1 ~ 他/wubi/五笔/1 ~ 公/wubi/五笔/1 ~ 估/wubi/五笔/1 ~ 佣/wubi/五笔/1 ~ 什/wubi/五笔/1 ~ 全/wubi/五笔/1
+q [wq|wq] 34 5b716897ae0cdfbd ~ 你/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2 ~ 你来/wubi/五笔/2 ~ 低频/wubi/五笔/2 ~ 低潮/wubi/五笔/2 ~ 佻/wubi/五笔/2
+< [w|w] 50 785fff202498df7d ~ 人/wubi/五笔/1 ~ 代/wubi/五笔/1 ~ 他/wubi/五笔/1 ~ 公/wubi/五笔/1 ~ 估/wubi/五笔/1 ~ 佣/wubi/五笔/1 ~ 什/wubi/五笔/1 ~ 全/wubi/五笔/1
 < [|] 0 14650fb0739d0383
 <empty 0
 ## partial khlg
-khlg [khlg|khlg] 5 de0318f656e02966 ~ 中国/quanpin/五笔/4 ~ 跨国/quanpin/五笔/4 ~ 跑车/quanpin/五笔/4 ~ 贵国/quanpin/五笔/4 ~ 跳车/quanpin/五笔/4
+khlg [khlg|khlg] 5 49eda11f06dabae3 ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4 ~ 贵国/wubi/五笔/4 ~ 跳车/wubi/五笔/4
 select 0 => 中国
   [|] 0 14650fb0739d0383
 user khlg:中国:1
-khlg [khlg|khlg] 5 de0318f656e02966 ~ 中国/quanpin/五笔/4 ~ 跨国/quanpin/五笔/4 ~ 跑车/quanpin/五笔/4 ~ 贵国/quanpin/五笔/4 ~ 跳车/quanpin/五笔/4
+khlg [khlg|khlg] 5 49eda11f06dabae3 ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4 ~ 贵国/wubi/五笔/4 ~ 跳车/wubi/五笔/4
 ## learn wq
-wq [wq|wq] 34 a8eb8ddb87540e13 ~ 你/quanpin/五笔/2 ~ 低等/prefix/五笔/2 ~ 低垂/prefix/五笔/2 ~ 低谷/prefix/五笔/2 ~ 你们/prefix/五笔/2 ~ 佻/prefix/五笔/2 ~ 像是/prefix/五笔/2 ~ 人多嘴杂/prefix/五笔/2
-select 2 => 低垂
+wq [wq|wq] 34 5b716897ae0cdfbd ~ 你/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2 ~ 你来/wubi/五笔/2 ~ 低频/wubi/五笔/2 ~ 低潮/wubi/五笔/2 ~ 佻/wubi/五笔/2
+select 2 => 你老
   [|] 0 14650fb0739d0383
-user wqtf:低垂:1
-wq [wq|wq] 34 d5fae5fc65931775 ~ 低垂/prefix/五笔/2 ~ 你/quanpin/五笔/2 ~ 低等/prefix/五笔/2 ~ 低谷/prefix/五笔/2 ~ 你们/prefix/五笔/2 ~ 佻/prefix/五笔/2 ~ 像是/prefix/五笔/2 ~ 人多嘴杂/prefix/五笔/2
-pin 低谷 => 1
-  [wq|wq] 34 ab23aa365d8ce22f ~ 低谷/prefix/五笔/2 ~ 低垂/prefix/五笔/2 ~ 你/quanpin/五笔/2 ~ 低等/prefix/五笔/2 ~ 你们/prefix/五笔/2 ~ 佻/prefix/五笔/2 ~ 像是/prefix/五笔/2 ~ 人多嘴杂/prefix/五笔/2
-wq [wq|wq] 34 ab23aa365d8ce22f ~ 低谷/prefix/五笔/2 ~ 低垂/prefix/五笔/2 ~ 你/quanpin/五笔/2 ~ 低等/prefix/五笔/2 ~ 你们/prefix/五笔/2 ~ 佻/prefix/五笔/2 ~ 像是/prefix/五笔/2 ~ 人多嘴杂/prefix/五笔/2
-delete 低谷 => 1
-  [wq|wq] 34 d5fae5fc65931775 ~ 低垂/prefix/五笔/2 ~ 你/quanpin/五笔/2 ~ 低等/prefix/五笔/2 ~ 低谷/prefix/五笔/2 ~ 你们/prefix/五笔/2 ~ 佻/prefix/五笔/2 ~ 像是/prefix/五笔/2 ~ 人多嘴杂/prefix/五笔/2
-wq [wq|wq] 34 d5fae5fc65931775 ~ 低垂/prefix/五笔/2 ~ 你/quanpin/五笔/2 ~ 低等/prefix/五笔/2 ~ 低谷/prefix/五笔/2 ~ 你们/prefix/五笔/2 ~ 佻/prefix/五笔/2 ~ 像是/prefix/五笔/2 ~ 人多嘴杂/prefix/五笔/2
+user wqft:你老:1
+wq [wq|wq] 34 5b716897ae0cdfbd ~ 你/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2 ~ 你来/wubi/五笔/2 ~ 低频/wubi/五笔/2 ~ 低潮/wubi/五笔/2 ~ 佻/wubi/五笔/2
+pin 仰天 => 1
+  [wq|wq] 34 5b716897ae0cdfbd ~ 你/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2 ~ 你来/wubi/五笔/2 ~ 低频/wubi/五笔/2 ~ 低潮/wubi/五笔/2 ~ 佻/wubi/五笔/2
+wq [wq|wq] 34 5b716897ae0cdfbd ~ 你/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2 ~ 你来/wubi/五笔/2 ~ 低频/wubi/五笔/2 ~ 低潮/wubi/五笔/2 ~ 佻/wubi/五笔/2
 delete 你 => 0
-  [wq|wq] 34 d5fae5fc65931775 ~ 低垂/prefix/五笔/2 ~ 你/quanpin/五笔/2 ~ 低等/prefix/五笔/2 ~ 低谷/prefix/五笔/2 ~ 你们/prefix/五笔/2 ~ 佻/prefix/五笔/2 ~ 像是/prefix/五笔/2 ~ 人多嘴杂/prefix/五笔/2
+  [wq|wq] 34 5b716897ae0cdfbd ~ 你/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2 ~ 你来/wubi/五笔/2 ~ 低频/wubi/五笔/2 ~ 低潮/wubi/五笔/2 ~ 佻/wubi/五笔/2
+wq [wq|wq] 34 5b716897ae0cdfbd ~ 你/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2 ~ 你来/wubi/五笔/2 ~ 低频/wubi/五笔/2 ~ 低潮/wubi/五笔/2 ~ 佻/wubi/五笔/2
+delete 仰 => 0
+  [wq|wq] 34 5b716897ae0cdfbd ~ 你/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2 ~ 你来/wubi/五笔/2 ~ 低频/wubi/五笔/2 ~ 低潮/wubi/五笔/2 ~ 佻/wubi/五笔/2
 select 99 => 
-  [wq|wq] 34 d5fae5fc65931775 ~ 低垂/prefix/五笔/2 ~ 你/quanpin/五笔/2 ~ 低等/prefix/五笔/2 ~ 低谷/prefix/五笔/2 ~ 你们/prefix/五笔/2 ~ 佻/prefix/五笔/2 ~ 像是/prefix/五笔/2 ~ 人多嘴杂/prefix/五笔/2
+  [wq|wq] 34 5b716897ae0cdfbd ~ 你/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2 ~ 你来/wubi/五笔/2 ~ 低频/wubi/五笔/2 ~ 低潮/wubi/五笔/2 ~ 佻/wubi/五笔/2
 ## space wq
 space => _
   [|] 0 14650fb0739d0383
-wq [wq|wq] 34 a8eb8ddb87540e13 ~ 你/quanpin/五笔/2 ~ 低等/prefix/五笔/2 ~ 低垂/prefix/五笔/2 ~ 低谷/prefix/五笔/2 ~ 你们/prefix/五笔/2 ~ 佻/prefix/五笔/2 ~ 像是/prefix/五笔/2 ~ 人多嘴杂/prefix/五笔/2
+wq [wq|wq] 34 5b716897ae0cdfbd ~ 你/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2 ~ 你来/wubi/五笔/2 ~ 低频/wubi/五笔/2 ~ 低潮/wubi/五笔/2 ~ 佻/wubi/五笔/2
 space => 你
   [|] 0 14650fb0739d0383
-wq [wq|wq] 34 a8eb8ddb87540e13 ~ 你/quanpin/五笔/2 ~ 低等/prefix/五笔/2 ~ 低垂/prefix/五笔/2 ~ 低谷/prefix/五笔/2 ~ 你们/prefix/五笔/2 ~ 佻/prefix/五笔/2 ~ 像是/prefix/五笔/2 ~ 人多嘴杂/prefix/五笔/2
+wq [wq|wq] 34 5b716897ae0cdfbd ~ 你/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2 ~ 你来/wubi/五笔/2 ~ 低频/wubi/五笔/2 ~ 低潮/wubi/五笔/2 ~ 佻/wubi/五笔/2
 commit_raw => wq
   [|] 0 14650fb0739d0383
 commit_raw => 
+  [|] 0 14650fb0739d0383
+## wubi learn wubi98.dict
+khlg [khlg|khlg] 5 49eda11f06dabae3 ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4 ~ 贵国/wubi/五笔/4 ~ 跳车/wubi/五笔/4
+pin 跑车 => 1
+  [khlg|khlg] 5 0077eaf391b8286b ~ 跑车/wubi/五笔/4 ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 贵国/wubi/五笔/4 ~ 跳车/wubi/五笔/4
+khlg [khlg|khlg] 5 0077eaf391b8286b ~ 跑车/wubi/五笔/4 ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 贵国/wubi/五笔/4 ~ 跳车/wubi/五笔/4
+delete 跑车 => 1
+  [khlg|khlg] 5 49eda11f06dabae3 ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4 ~ 贵国/wubi/五笔/4 ~ 跳车/wubi/五笔/4
+khlg [khlg|khlg] 5 49eda11f06dabae3 ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4 ~ 贵国/wubi/五笔/4 ~ 跳车/wubi/五笔/4
+commits wqvb => 你好
+  [|] 0 14650fb0739d0383
+commits trnt => 选择性
+  [|] 0 14650fb0739d0383
+commits date => 春花秋月
   [|] 0 14650fb0739d0383
 ## wubi wubixsj.dict
-a [a|a] 50 2e6fe514fcbf9120 ~ 斯基/prefix/五笔/1 ~ 茂名/prefix/五笔/1 ~ 藏在/prefix/五笔/1 ~ 葫芦岛/prefix/五笔/1 ~ 苦了/prefix/五笔/1 ~ 莱芜/prefix/五笔/1 ~ 甘南/prefix/五笔/1 ~ 苦干/prefix/五笔/1
-aa [aa|aa] 46 c422a822cd240e19 ~ 葫芦岛/prefix/五笔/2 ~ 芙蓉出水/prefix/五笔/2 ~ 蓬蓬勃勃/prefix/五笔/2 ~ 落落寡合/prefix/五笔/2 ~ 攻其一点/prefix/五笔/2 ~ 茹苦含辛/prefix/五笔/2 ~ 黄花晚节/prefix/五笔/2 ~ 工/quanpin/五笔/2
-aaa [aaa|aaa] 39 c2032d7ee893e444 ~ 工/quanpin/五笔/3 ~ 工匠/prefix/五笔/3 ~ 劳苦功高/prefix/五笔/3 ~ 工区/prefix/五笔/3 ~ 工巧/prefix/五笔/3 ~ 工期/prefix/五笔/3 ~ 工艺/prefix/五笔/3 ~ 工薪/prefix/五笔/3
-aaaa [aaaa|aaaa] 3 e7f305cd0a7f5936 ~ 工/quanpin/五笔/4 ~ 恭恭敬敬/quanpin/五笔/4 ~ 劳斯莱斯/quanpin/五笔/4
-aaad [aaad|aaad] 2 458ec661fe91008d ~ 工期/quanpin/五笔/4 ~ 萌芽期/quanpin/五笔/4
-g [g|g] 50 358c5a095fa826e4 ~ 王道/prefix/五笔/1 ~ 天井/prefix/五笔/1 ~ 丽江/prefix/五笔/1 ~ 天水/prefix/五笔/1 ~ 丽水/prefix/五笔/1 ~ 邢台/prefix/五笔/1 ~ 融为/prefix/五笔/1 ~ 更进一步/prefix/五笔/1
-gg [gg|gg] 49 da229926e9536432 ~ 王道/prefix/五笔/2 ~ 万事俱备/prefix/五笔/2 ~ 五/quanpin/五笔/2 ~ 一座/prefix/五笔/2 ~ 一位/prefix/五笔/2 ~ 一场/prefix/五笔/2 ~ 一夜/prefix/五笔/2 ~ 一直/prefix/五笔/2
-wq [wq|wq] 47 a544145bc3b81e8d ~ 低腰/prefix/五笔/2 ~ 低效/prefix/五笔/2 ~ 你/quanpin/五笔/2 ~ 低价/prefix/五笔/2 ~ 低头/prefix/五笔/2 ~ 仰/prefix/五笔/2 ~ 仰天/prefix/五笔/2 ~ 仰头/prefix/五笔/2
-wqvb [wqvb|wqvb] 2 f71e2692746139d0 ~ 你好/quanpin/五笔/4 ~ 您好/quanpin/五笔/4
-khlg [khlg|khlg] 3 d5f660a7e4c1116d ~ 中国/quanpin/五笔/4 ~ 跨国/quanpin/五笔/4 ~ 跑车/quanpin/五笔/4
+a [a|a] 50 c5bfdf2477409c4d ~ 工/wubi/五笔/1 ~ 戈/wubi/五笔/1 ~ 节/wubi/五笔/1 ~ 芭/wubi/五笔/1 ~ 其/wubi/五笔/1 ~ 功/wubi/五笔/1 ~ 著/wubi/五笔/1 ~ 七/wubi/五笔/1
+aa [aa|aa] 50 cd2b3a5811783179 ~ 工/wubi/五笔/2 ~ 式/wubi/五笔/2 ~ 匞/wubi/五笔/2 ~ 芽/wubi/五笔/2 ~ 戒/wubi/五笔/2 ~ 戔/wubi/五笔/2 ~ 葡萄牙队/wubi/五笔/2 ~ 苦苣苔/wubi/五笔/2
+aaa [aaa|aaa] 39 7a0fe01308d185e7 ~ 工/wubi/五笔/3 ~ 葡萄牙队/wubi/五笔/3 ~ 苦苣苔/wubi/五笔/3 ~ 工期/wubi/五笔/3 ~ 黄花菜/wubi/五笔/3 ~ 某某某/wubi/五笔/3 ~ 工巧/wubi/五笔/3 ~ 葡萄牙/wubi/五笔/3
+aaaa [aaaa|aaaa] 3 392ef8c9b3f13933 ~ 工/wubi/五笔/4 ~ 恭恭敬敬/wubi/五笔/4 ~ 劳斯莱斯/wubi/五笔/4
+aaad [aaad|aaad] 2 eb18134da3aeebdb ~ 工期/wubi/五笔/4 ~ 萌芽期/wubi/五笔/4
+g [g|g] 50 8151290a94406d83 ~ 一/wubi/五笔/1 ~ 王/wubi/五笔/1 ~ 开/wubi/五笔/1 ~ 击/wubi/五笔/1 ~ 到/wubi/五笔/1 ~ 天/wubi/五笔/1 ~ 表/wubi/五笔/1 ~ 于/wubi/五笔/1
+gg [gg|gg] 50 3109be005a20f80a ~ 五/wubi/五笔/2 ~ 琶/wubi/五笔/2 ~ 琢/wubi/五笔/2 ~ 王/wubi/五笔/2 ~ 球/wubi/五笔/2 ~ 一/wubi/五笔/2 ~ 瑟/wubi/五笔/2 ~ 琴/wubi/五笔/2
+wq [wq|wq] 50 c894bb88c410cf66 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 釡/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 侈/wubi/五笔/2 ~ 仰卧/wubi/五笔/2 ~ 低落/wubi/五笔/2
+wqvb [wqvb|wqvb] 2 a4da56ba438f9322 ~ 你好/wubi/五笔/4 ~ 您好/wubi/五笔/4
+khlg [khlg|khlg] 3 9161c883511ded0a ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4
 zzzz [zzzz|zzzz] 1 0aad81a621eeb5f9 ~ zzzz/raw//4
-yyyy [yyyy|yyyy] 3 0d2dadf54d9a7952 ~ 方言/quanpin/五笔/4 ~ 文言/quanpin/五笔/4 ~ 言/quanpin/五笔/4
+yyyy [yyyy|yyyy] 3 e7f7c395ae36f071 ~ 方言/wubi/五笔/4 ~ 文言/wubi/五笔/4 ~ 言/wubi/五笔/4
 trnt [trnt|trnt] 1 065c9960c15b8df5 ~ trnt/raw//4
-Aa [aa|aa] 47 1efbb4396cf82b9f ~ Aa/raw//2 ~ 葫芦岛/prefix/五笔/2 ~ 芙蓉出水/prefix/五笔/2 ~ 蓬蓬勃勃/prefix/五笔/2 ~ 落落寡合/prefix/五笔/2 ~ 攻其一点/prefix/五笔/2 ~ 茹苦含辛/prefix/五笔/2 ~ 黄花晚节/prefix/五笔/2
-v12 [v12|v12] 3 805975dcff92feb2 ~ 12/vmode/计算/3 ~ 十二/vmode/中文数字/3 ~ 壹拾贰/vmode/大写数字/3
-rq [rq|rq] 49 cd4853e0070aee09 ~ 的话/prefix/五笔/2 ~ 换妻/prefix/五笔/2 ~ 换偶/prefix/五笔/2 ~ 换夫/prefix/五笔/2 ~ 换/quanpin/五笔/2 ~ 魕/prefix/五笔/2 ~ 魋/prefix/五笔/2 ~ 抑制/prefix/五笔/2
+Aa [aa|aa] 50 cd2b3a5811783179 ~ 工/wubi/五笔/2 ~ 式/wubi/五笔/2 ~ 匞/wubi/五笔/2 ~ 芽/wubi/五笔/2 ~ 戒/wubi/五笔/2 ~ 戔/wubi/五笔/2 ~ 葡萄牙队/wubi/五笔/2 ~ 苦苣苔/wubi/五笔/2
+v12 [v|v] 50 a151c818b9997aa2 ~ 发/wubi/五笔/1 ~ 女/wubi/五笔/1 ~ 媒/wubi/五笔/1 ~ 好/wubi/五笔/1 ~ 即/wubi/五笔/1 ~ 姑/wubi/五笔/1 ~ 退/wubi/五笔/1 ~ 寻/wubi/五笔/1
+rq [rq|rq] 50 0f2da3066df4059c ~ 换/wubi/五笔/2 ~ 抵/wubi/五笔/2 ~ 抑/wubi/五笔/2 ~ 鬼/wubi/五笔/2 ~ 掐/wubi/五笔/2 ~ 捦/wubi/五笔/2 ~ 挑/wubi/五笔/2 ~ 挽/wubi/五笔/2
 nihao [nihao|nihao] 1 6b4efb65608d0989 ~ nihao/raw//5
 date [date|date] 1 3cfd21860b7df94d ~ date/raw//4
 ## type wq
-w [w|w] 50 aa6023d76d41f916 ~ 剑桥/prefix/五笔/1 ~ 八荣八耻/prefix/五笔/1 ~ 分社/prefix/五笔/1 ~ 伊犁/prefix/五笔/1 ~ 飓风/prefix/五笔/1 ~ 修道院/prefix/五笔/1 ~ 低腰/prefix/五笔/1 ~ 保山/prefix/五笔/1
-q [wq|wq] 47 a544145bc3b81e8d ~ 低腰/prefix/五笔/2 ~ 低效/prefix/五笔/2 ~ 你/quanpin/五笔/2 ~ 低价/prefix/五笔/2 ~ 低头/prefix/五笔/2 ~ 仰/prefix/五笔/2 ~ 仰天/prefix/五笔/2 ~ 仰头/prefix/五笔/2
-< [w|w] 50 aa6023d76d41f916 ~ 剑桥/prefix/五笔/1 ~ 八荣八耻/prefix/五笔/1 ~ 分社/prefix/五笔/1 ~ 伊犁/prefix/五笔/1 ~ 飓风/prefix/五笔/1 ~ 修道院/prefix/五笔/1 ~ 低腰/prefix/五笔/1 ~ 保山/prefix/五笔/1
+w [w|w] 50 2cb2d4a4dca67a82 ~ 人/wubi/五笔/1 ~ 几/wubi/五笔/1 ~ 代/wubi/五笔/1 ~ 他/wubi/五笔/1 ~ 公/wubi/五笔/1 ~ 做/wubi/五笔/1 ~ 佣/wubi/五笔/1 ~ 会/wubi/五笔/1
+q [wq|wq] 50 c894bb88c410cf66 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 釡/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 侈/wubi/五笔/2 ~ 仰卧/wubi/五笔/2 ~ 低落/wubi/五笔/2
+< [w|w] 50 2cb2d4a4dca67a82 ~ 人/wubi/五笔/1 ~ 几/wubi/五笔/1 ~ 代/wubi/五笔/1 ~ 他/wubi/五笔/1 ~ 公/wubi/五笔/1 ~ 做/wubi/五笔/1 ~ 佣/wubi/五笔/1 ~ 会/wubi/五笔/1
 < [|] 0 14650fb0739d0383
 <empty 0
 ## partial khlg
-khlg [khlg|khlg] 3 d5f660a7e4c1116d ~ 中国/quanpin/五笔/4 ~ 跨国/quanpin/五笔/4 ~ 跑车/quanpin/五笔/4
+khlg [khlg|khlg] 3 9161c883511ded0a ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4
 select 0 => 中国
   [|] 0 14650fb0739d0383
 user khlg:中国:1
-khlg [khlg|khlg] 3 d5f660a7e4c1116d ~ 中国/quanpin/五笔/4 ~ 跨国/quanpin/五笔/4 ~ 跑车/quanpin/五笔/4
+khlg [khlg|khlg] 3 9161c883511ded0a ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4
 ## learn wq
-wq [wq|wq] 47 a544145bc3b81e8d ~ 低腰/prefix/五笔/2 ~ 低效/prefix/五笔/2 ~ 你/quanpin/五笔/2 ~ 低价/prefix/五笔/2 ~ 低头/prefix/五笔/2 ~ 仰/prefix/五笔/2 ~ 仰天/prefix/五笔/2 ~ 仰头/prefix/五笔/2
-select 2 => 你
+wq [wq|wq] 50 c894bb88c410cf66 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 釡/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 侈/wubi/五笔/2 ~ 仰卧/wubi/五笔/2 ~ 低落/wubi/五笔/2
+select 2 => 仰
   [|] 0 14650fb0739d0383
-user wq:你:1
-wq [wq|wq] 47 a544145bc3b81e8d ~ 低腰/prefix/五笔/2 ~ 低效/prefix/五笔/2 ~ 你/quanpin/五笔/2 ~ 低价/prefix/五笔/2 ~ 低头/prefix/五笔/2 ~ 仰/prefix/五笔/2 ~ 仰天/prefix/五笔/2 ~ 仰头/prefix/五笔/2
-pin 低价 => 1
-  [wq|wq] 47 a1579314ce782e01 ~ 低价/prefix/五笔/2 ~ 低腰/prefix/五笔/2 ~ 低效/prefix/五笔/2 ~ 你/quanpin/五笔/2 ~ 低头/prefix/五笔/2 ~ 仰/prefix/五笔/2 ~ 仰天/prefix/五笔/2 ~ 仰头/prefix/五笔/2
-wq [wq|wq] 47 a1579314ce782e01 ~ 低价/prefix/五笔/2 ~ 低腰/prefix/五笔/2 ~ 低效/prefix/五笔/2 ~ 你/quanpin/五笔/2 ~ 低头/prefix/五笔/2 ~ 仰/prefix/五笔/2 ~ 仰天/prefix/五笔/2 ~ 仰头/prefix/五笔/2
-delete 低价 => 1
-  [wq|wq] 47 a544145bc3b81e8d ~ 低腰/prefix/五笔/2 ~ 低效/prefix/五笔/2 ~ 你/quanpin/五笔/2 ~ 低价/prefix/五笔/2 ~ 低头/prefix/五笔/2 ~ 仰/prefix/五笔/2 ~ 仰天/prefix/五笔/2 ~ 仰头/prefix/五笔/2
-wq [wq|wq] 47 a544145bc3b81e8d ~ 低腰/prefix/五笔/2 ~ 低效/prefix/五笔/2 ~ 你/quanpin/五笔/2 ~ 低价/prefix/五笔/2 ~ 低头/prefix/五笔/2 ~ 仰/prefix/五笔/2 ~ 仰天/prefix/五笔/2 ~ 仰头/prefix/五笔/2
-delete 低效 => 0
-  [wq|wq] 47 a544145bc3b81e8d ~ 低腰/prefix/五笔/2 ~ 低效/prefix/五笔/2 ~ 你/quanpin/五笔/2 ~ 低价/prefix/五笔/2 ~ 低头/prefix/五笔/2 ~ 仰/prefix/五笔/2 ~ 仰天/prefix/五笔/2 ~ 仰头/prefix/五笔/2
+user wqb:仰:1
+wq [wq|wq] 50 c894bb88c410cf66 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 釡/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 侈/wubi/五笔/2 ~ 仰卧/wubi/五笔/2 ~ 低落/wubi/五笔/2
+pin 釡 => 1
+  [wq|wq] 50 c894bb88c410cf66 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 釡/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 侈/wubi/五笔/2 ~ 仰卧/wubi/五笔/2 ~ 低落/wubi/五笔/2
+wq [wq|wq] 50 c894bb88c410cf66 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 釡/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 侈/wubi/五笔/2 ~ 仰卧/wubi/五笔/2 ~ 低落/wubi/五笔/2
+delete 你 => 0
+  [wq|wq] 50 c894bb88c410cf66 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 釡/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 侈/wubi/五笔/2 ~ 仰卧/wubi/五笔/2 ~ 低落/wubi/五笔/2
+wq [wq|wq] 50 c894bb88c410cf66 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 釡/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 侈/wubi/五笔/2 ~ 仰卧/wubi/五笔/2 ~ 低落/wubi/五笔/2
+delete 低 => 0
+  [wq|wq] 50 c894bb88c410cf66 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 釡/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 侈/wubi/五笔/2 ~ 仰卧/wubi/五笔/2 ~ 低落/wubi/五笔/2
 select 99 => 
-  [wq|wq] 47 a544145bc3b81e8d ~ 低腰/prefix/五笔/2 ~ 低效/prefix/五笔/2 ~ 你/quanpin/五笔/2 ~ 低价/prefix/五笔/2 ~ 低头/prefix/五笔/2 ~ 仰/prefix/五笔/2 ~ 仰天/prefix/五笔/2 ~ 仰头/prefix/五笔/2
+  [wq|wq] 50 c894bb88c410cf66 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 釡/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 侈/wubi/五笔/2 ~ 仰卧/wubi/五笔/2 ~ 低落/wubi/五笔/2
 ## space wq
 space => _
   [|] 0 14650fb0739d0383
-wq [wq|wq] 47 a544145bc3b81e8d ~ 低腰/prefix/五笔/2 ~ 低效/prefix/五笔/2 ~ 你/quanpin/五笔/2 ~ 低价/prefix/五笔/2 ~ 低头/prefix/五笔/2 ~ 仰/prefix/五笔/2 ~ 仰天/prefix/五笔/2 ~ 仰头/prefix/五笔/2
-space => 低腰
+wq [wq|wq] 50 c894bb88c410cf66 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 釡/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 侈/wubi/五笔/2 ~ 仰卧/wubi/五笔/2 ~ 低落/wubi/五笔/2
+space => 你
   [|] 0 14650fb0739d0383
-wq [wq|wq] 47 a544145bc3b81e8d ~ 低腰/prefix/五笔/2 ~ 低效/prefix/五笔/2 ~ 你/quanpin/五笔/2 ~ 低价/prefix/五笔/2 ~ 低头/prefix/五笔/2 ~ 仰/prefix/五笔/2 ~ 仰天/prefix/五笔/2 ~ 仰头/prefix/五笔/2
+wq [wq|wq] 50 c894bb88c410cf66 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 釡/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 侈/wubi/五笔/2 ~ 仰卧/wubi/五笔/2 ~ 低落/wubi/五笔/2
 commit_raw => wq
   [|] 0 14650fb0739d0383
 commit_raw => 
   [|] 0 14650fb0739d0383
+## wubi learn wubixsj.dict
+khlg [khlg|khlg] 3 9161c883511ded0a ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4
+pin 跑车 => 1
+  [khlg|khlg] 3 7f125c44258cf952 ~ 跑车/wubi/五笔/4 ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4
+khlg [khlg|khlg] 3 7f125c44258cf952 ~ 跑车/wubi/五笔/4 ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4
+delete 跑车 => 1
+  [khlg|khlg] 3 9161c883511ded0a ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4
+khlg [khlg|khlg] 3 9161c883511ded0a ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4
+commits wqvb => 
+  [wqvb|wqvb] 2 a4da56ba438f9322 ~ 你好/wubi/五笔/4 ~ 您好/wubi/五笔/4
+commits trnt => 
+  [trnt|trnt] 1 065c9960c15b8df5 ~ trnt/raw//4
+commits date => 
+  [date|date] 1 3cfd21860b7df94d ~ date/raw//4

@@ -8,6 +8,7 @@ namespace msime {
 // Candidate sources (string ids are used by the Android UI to pick icons/labels).
 namespace source {
 constexpr const char *kQuanpin = "quanpin";
+constexpr const char *kWubi = "wubi";
 constexpr const char *kJianpin = "jianpin";
 constexpr const char *kFuzzy = "fuzzy";
 constexpr const char *kSentence = "sentence";

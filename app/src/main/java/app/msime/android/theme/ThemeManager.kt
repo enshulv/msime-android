@@ -13,6 +13,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.os.Build
+import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.SettingsStore
 import com.google.android.material.color.DynamicColors
 import com.google.android.material.color.DynamicColorsOptions
 import com.google.android.material.color.utilities.DynamicScheme
@@ -21,21 +23,11 @@ import com.google.android.material.color.utilities.MaterialDynamicColors
 import com.google.android.material.color.utilities.SchemeTonalSpot
 
 object ThemeManager {
-    const val PREFS = "msime_settings"
-    const val K_THEME_AUTO = "theme_auto"
-    const val K_THEME_SEED = "theme_seed"
-
-    const val K_KEYBOARD_THEME = "keyboard_theme"
-    const val K_KEY_BORDER = "key_border"
-    const val K_KEY_BORDER_STROKE = "key_border_stroke"
-    const val K_KEY_RADIUS = "key_radius"
-    const val K_KEY_H_MARGIN = "key_h_margin"
-    const val K_KEY_V_MARGIN = "key_v_margin"
-    const val K_KEYBOARD_HEIGHT_PERCENT = "keyboard_height_percent"
+    const val PREFS = SettingsStore.PREFS
 
     const val KB_THEME_AUTO = "auto"
 
-    const val DEFAULT_SEED: Int = 0xFF2E6B4F.toInt()
+    const val DEFAULT_SEED: Int = SettingKeys.AndroidThemeSeed.DEFAULT
 
     @JvmField
     val PRESET_NAMES = arrayOf("水杉绿", "靛蓝", "紫藤", "樱花", "琥珀", "青碧", "石墨", "玫红")
@@ -79,16 +71,17 @@ object ThemeManager {
     fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    fun isAuto(context: Context): Boolean = prefs(context).getBoolean(K_THEME_AUTO, true)
+    fun isAuto(context: Context): Boolean =
+        prefs(context).getBoolean(SettingKeys.AndroidThemeAuto.STORAGE, SettingKeys.AndroidThemeAuto.DEFAULT)
 
     fun setAuto(context: Context, auto: Boolean) {
-        prefs(context).edit().putBoolean(K_THEME_AUTO, auto).apply()
+        prefs(context).edit().putBoolean(SettingKeys.AndroidThemeAuto.STORAGE, auto).apply()
     }
 
-    fun manualSeed(context: Context): Int = prefs(context).getInt(K_THEME_SEED, DEFAULT_SEED)
+    fun manualSeed(context: Context): Int = prefs(context).getInt(SettingKeys.AndroidThemeSeed.STORAGE, DEFAULT_SEED)
 
     fun setManualSeed(context: Context, color: Int) {
-        prefs(context).edit().putInt(K_THEME_SEED, color).apply()
+        prefs(context).edit().putInt(SettingKeys.AndroidThemeSeed.STORAGE, color).apply()
     }
 
     fun isDark(context: Context): Boolean =
@@ -109,10 +102,11 @@ object ThemeManager {
     fun scheme(context: Context): DynamicScheme = SchemeTonalSpot(Hct.fromInt(seed(context)), isDark(context), 0.0)
 
     fun keyboardTheme(context: Context): String =
-        prefs(context).getString(K_KEYBOARD_THEME, KB_THEME_AUTO) ?: KB_THEME_AUTO
+        prefs(context).getString(SettingKeys.AndroidKeyboardTheme.STORAGE, SettingKeys.AndroidKeyboardTheme.DEFAULT)
+            ?: SettingKeys.AndroidKeyboardTheme.DEFAULT
 
     fun setKeyboardTheme(context: Context, id: String) {
-        prefs(context).edit().putString(K_KEYBOARD_THEME, id).apply()
+        prefs(context).edit().putString(SettingKeys.AndroidKeyboardTheme.STORAGE, id).apply()
     }
 
     fun keyboardThemeIndex(context: Context): Int {
@@ -123,40 +117,68 @@ object ThemeManager {
         return 0
     }
 
-    fun keyBorder(context: Context): Boolean = prefs(context).getBoolean(K_KEY_BORDER, false)
+    fun keyBorder(context: Context): Boolean =
+        prefs(context).getBoolean(SettingKeys.AndroidKeyBorder.STORAGE, SettingKeys.AndroidKeyBorder.DEFAULT)
 
     fun setKeyBorder(context: Context, value: Boolean) {
-        prefs(context).edit().putBoolean(K_KEY_BORDER, value).apply()
+        prefs(context).edit().putBoolean(SettingKeys.AndroidKeyBorder.STORAGE, value).apply()
     }
 
-    fun keyBorderStroke(context: Context): Boolean = prefs(context).getBoolean(K_KEY_BORDER_STROKE, false)
+    fun keyBorderStroke(context: Context): Boolean = prefs(
+        context
+    ).getBoolean(SettingKeys.AndroidKeyBorderStroke.STORAGE, SettingKeys.AndroidKeyBorderStroke.DEFAULT)
 
     fun setKeyBorderStroke(context: Context, value: Boolean) {
-        prefs(context).edit().putBoolean(K_KEY_BORDER_STROKE, value).apply()
+        prefs(context).edit().putBoolean(SettingKeys.AndroidKeyBorderStroke.STORAGE, value).apply()
     }
 
-    fun keyRadiusDp(context: Context): Int = prefs(context).getInt(K_KEY_RADIUS, 6)
+    fun keyRadiusDp(context: Context): Int =
+        prefs(context).getInt(SettingKeys.AndroidKeyRadius.STORAGE, SettingKeys.AndroidKeyRadius.DEFAULT)
 
     fun setKeyRadiusDp(context: Context, value: Int) {
-        prefs(context).edit().putInt(K_KEY_RADIUS, maxOf(0, minOf(24, value))).apply()
+        prefs(
+            context
+        ).edit().putInt(
+            SettingKeys.AndroidKeyRadius.STORAGE,
+            value.coerceIn(SettingKeys.AndroidKeyRadius.MIN, SettingKeys.AndroidKeyRadius.MAX)
+        ).apply()
     }
 
-    fun keyHMarginDp(context: Context): Int = prefs(context).getInt(K_KEY_H_MARGIN, 0)
+    fun keyHMarginDp(context: Context): Int =
+        prefs(context).getInt(SettingKeys.AndroidKeyHMargin.STORAGE, SettingKeys.AndroidKeyHMargin.DEFAULT)
 
     fun setKeyHMarginDp(context: Context, value: Int) {
-        prefs(context).edit().putInt(K_KEY_H_MARGIN, maxOf(0, minOf(12, value))).apply()
+        prefs(
+            context
+        ).edit().putInt(
+            SettingKeys.AndroidKeyHMargin.STORAGE,
+            value.coerceIn(SettingKeys.AndroidKeyHMargin.MIN, SettingKeys.AndroidKeyHMargin.MAX)
+        ).apply()
     }
 
-    fun keyVMarginDp(context: Context): Int = prefs(context).getInt(K_KEY_V_MARGIN, 0)
+    fun keyVMarginDp(context: Context): Int =
+        prefs(context).getInt(SettingKeys.AndroidKeyVMargin.STORAGE, SettingKeys.AndroidKeyVMargin.DEFAULT)
 
     fun setKeyVMarginDp(context: Context, value: Int) {
-        prefs(context).edit().putInt(K_KEY_V_MARGIN, maxOf(0, minOf(12, value))).apply()
+        prefs(
+            context
+        ).edit().putInt(
+            SettingKeys.AndroidKeyVMargin.STORAGE,
+            value.coerceIn(SettingKeys.AndroidKeyVMargin.MIN, SettingKeys.AndroidKeyVMargin.MAX)
+        ).apply()
     }
 
-    fun keyboardHeightPercent(context: Context): Int = prefs(context).getInt(K_KEYBOARD_HEIGHT_PERCENT, 0)
+    fun keyboardHeightPercent(context: Context): Int = prefs(
+        context
+    ).getInt(SettingKeys.AndroidKeyboardHeightPercent.STORAGE, SettingKeys.AndroidKeyboardHeightPercent.DEFAULT)
 
     fun setKeyboardHeightPercent(context: Context, value: Int) {
-        prefs(context).edit().putInt(K_KEYBOARD_HEIGHT_PERCENT, maxOf(0, minOf(60, value))).apply()
+        prefs(
+            context
+        ).edit().putInt(
+            SettingKeys.AndroidKeyboardHeightPercent.STORAGE,
+            value.coerceIn(SettingKeys.AndroidKeyboardHeightPercent.MIN, SettingKeys.AndroidKeyboardHeightPercent.MAX)
+        ).apply()
     }
 
     class Palette {

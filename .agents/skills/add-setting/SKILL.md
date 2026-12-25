@@ -37,7 +37,7 @@ description: 在本仓新增、改名、改默认值或删除一个设置项时�
 
 ## 引擎侧的设置
 
-`scope = "engine"` 的项成为 `SessionOptions` 的成员，只加契约一段，不改引擎的接线代码。填 `member`；类型只能是 `bool`、`int`、`enum`、`string`。
+`scope = "engine"` 的项成为 `SessionOptions` 的成员，只加契约一段，不改引擎的接线代码。填 `member` 和 `effect`（组合中改这一项时：`none` 不动，`requery` 重查，`clear` 丢弃组合；不写按 `none` 处理）；类型只能是 `bool`、`int`、`enum`、`string`。
 
 | 写法 | C++ 成员 | 读写 |
 |---|---|---|

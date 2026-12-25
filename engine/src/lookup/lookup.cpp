@@ -45,11 +45,10 @@ std::vector<CandidateGroup> Lookup::find(const Query &query, const Reading &read
                                       *resources.dictionary, *resources.user, options));
     case Reading::Kind::Grid:
         if (!resources.dictionary) break;
-        return nine_key_->decode(reading.input, *resources.dictionary, *resources.user, options);
+        return nine_key_->decode_unranked(reading.input, *resources.dictionary, *resources.user, options);
     case Reading::Kind::Code:
         if (!resources.wubi) break;
-        return single(
-            decode_wubi(reading.input, query.display_raw.empty() ? query.raw : query.display_raw, *resources.wubi));
+        return single(decode_wubi(reading.input, *resources.wubi, reading.wildcard));
     case Reading::Kind::Zhuyin:
         if (!resources.zhuyin || !resources.zhuyin->loaded()) break;
         return single(decode_zhuyin(reading.input, reading.zhuyin, *resources.zhuyin, *resources.user, options));

@@ -58,6 +58,7 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        unitTests.isIncludeAndroidResources = true
     }
 
     packaging {
@@ -73,21 +74,54 @@ kotlin {
     }
 }
 
+val hostEngineDir = layout.buildDirectory.dir("host-engine")
+val buildHostEngine = tasks.register<Exec>("buildHostEngine") {
+    val script = rootProject.file("tools/host_engine.py")
+    val library = hostEngineDir.map { it.file(System.mapLibraryName("msime")) }
+    inputs.dir(rootProject.file("engine"))
+    inputs.dir(file("src/main/cpp"))
+    inputs.file(script)
+    outputs.file(library)
+    val python = if (System.getProperty("os.name").startsWith("Windows")) "python" else "python3"
+    commandLine(python, "-B", script.path, library.get().asFile.path, System.getProperty("java.home"))
+    doFirst {
+        val folders = System.getenv("PATH").orEmpty().split(File.pathSeparator)
+        if (folders.none { File(it, "g++").canExecute() || File(it, "g++.exe").canExecute() }) {
+            throw GradleException(
+                "缺少 C++ 编译器 g++，单元测试要用它编本机引擎库。Linux：sudo apt install g++；" +
+                    "macOS：xcode-select --install；Windows：在 WSL 里跑"
+            )
+        }
+    }
+}
+
+tasks.withType<Test>().configureEach {
+    dependsOn(buildHostEngine)
+    systemProperty("java.library.path", hostEngineDir.get().asFile.path)
+}
+
 dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.13")
 }
 
 val verifyJniSymbols = tasks.register("verifyJniSymbols") {
     dependsOn("mergeDebugNativeLibs")
-    val declared = file("src/test/resources/golden/jni-methods.txt")
+    val engineMethods = file("src/test/resources/golden/jni-methods.txt")
+    val moduleMethods = file("src/test/resources/golden/jni")
     val merged = layout.buildDirectory.dir("intermediates/merged_native_libs/debug")
     val toolchains = File(android.ndkDirectory, "toolchains/llvm/prebuilt")
     doLast {
-        val expected = declared.readLines()
-            .filter { it.isNotBlank() }
-            .map { "Java_app_msime_android_core_MsimeEngine_" + it.substringBefore(' ') }
+        val declared = listOf("app.msime.android.core.MsimeEngine" to engineMethods) +
+            moduleMethods.listFiles().orEmpty().map { it.name.removeSuffix(".txt") to it }
+        val expected = declared
+            .flatMap { (type, methods) ->
+                methods.readLines()
+                    .filter { it.isNotBlank() }
+                    .map { "Java_" + type.replace('.', '_') + "_" + it.substringBefore(' ') }
+            }
             .toSortedSet()
         val nm = toolchains.listFiles().orEmpty()
             .flatMap { listOf(File(it, "bin/llvm-nm"), File(it, "bin/llvm-nm.exe")) }

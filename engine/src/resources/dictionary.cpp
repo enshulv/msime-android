@@ -29,6 +29,7 @@ bool Dictionary::load(const std::string &path) {
     by_jp_.clear();
     sorted_keys_.clear();
     syllable_weight_.clear();
+    by_text_.clear();
 
     std::ifstream in(path, std::ios::binary);
     if (!in) return false;
@@ -171,6 +172,22 @@ std::vector<const WordItem *> Dictionary::lookup_raw_prefix(const std::string &p
         return a->value < b->value;
     });
     if (result.size() > limit) result.resize(limit);
+    return result;
+}
+
+bool Dictionary::has_prefix(const std::string &prefix) const {
+    const auto it = std::lower_bound(sorted_keys_.begin(), sorted_keys_.end(), prefix);
+    return it != sorted_keys_.end() && it->compare(0, prefix.size(), prefix) == 0;
+}
+
+std::vector<WordItem> Dictionary::lookup_text(const std::string &text) const {
+    if (by_text_.empty()) {
+        by_text_.reserve(items_.size());
+        for (const auto &item : items_) by_text_.emplace(item.value, &item);
+    }
+    std::vector<WordItem> result;
+    const auto range = by_text_.equal_range(text);
+    for (auto it = range.first; it != range.second; ++it) result.push_back(*it->second);
     return result;
 }
 

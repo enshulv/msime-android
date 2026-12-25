@@ -1,0 +1,34 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ */
+package app.msime.android.panels
+
+import android.view.KeyEvent
+import android.view.View
+
+interface KeyboardPanel {
+    interface Actions {
+        fun refresh()
+
+        fun commit(text: String)
+
+        fun close()
+    }
+
+    val title: String
+    val description: String
+    val view: View
+
+    fun available(): Boolean = true
+
+    fun opened(actions: Actions) {}
+
+    fun closed() {}
+
+    fun candidates(): List<String> = emptyList()
+
+    fun picked(index: Int) {}
+
+    fun key(event: KeyEvent): Boolean = false
+}

@@ -17,8 +17,8 @@ constexpr size_t kT9EnglishLimit = 6;
 std::vector<Offer> pinyin_english(const Query &query, const std::string &pinyin) {
     std::vector<Offer> out;
     const Dictionary *english = query.resources.english;
-    if (query.options.scheme != InputScheme::Quanpin || !query.resources.dictionary || !query.options.english_enabled ||
-        !english || !english->loaded() || pinyin.empty()) {
+    if (!query.traits.mixes_english || !query.resources.dictionary || !query.options.english_enabled || !english ||
+        !english->loaded() || pinyin.empty()) {
         return out;
     }
     for (char ch : pinyin) {
@@ -34,14 +34,11 @@ std::vector<Offer> pinyin_english(const Query &query, const std::string &pinyin)
 std::vector<Offer> t9_english(const Query &query, T9Index &index) {
     std::vector<Offer> out;
     const Dictionary *english = query.resources.english;
-    const bool grid_scheme = query.options.scheme != InputScheme::Quanpin &&
-                             query.options.scheme != InputScheme::Shuangpin &&
-                             query.options.scheme != InputScheme::Wubi && query.options.scheme != InputScheme::Zhuyin;
-    if (!grid_scheme || !query.resources.dictionary || !query.options.english_enabled ||
-        !query.options.nine_key_english || !english || !english->loaded() || query.raw.empty()) {
+    if (!query.traits.grid_english || !query.resources.dictionary || !query.options.english_enabled ||
+        !query.options.nine_key_english || !english || !english->loaded() || query.composition.keys.empty()) {
         return out;
     }
-    const std::string &digits = query.raw;
+    const std::string &digits = query.composition.keys;
     const auto &entries = index.entries(*english);
     auto it = std::lower_bound(entries.begin(), entries.end(), digits,
                                [](const auto &entry, const std::string &value) { return entry.first < value; });
