@@ -163,6 +163,31 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun theSearchTextSurvivesARebuildOfThePage() {
+        val controller = Robolectric.buildActivity(SettingsActivity::class.java).setup()
+        screen = controller.get()
+        idle()
+        search("双拼")
+        controller.recreate()
+        screen = controller.get()
+        idle()
+
+        assertEquals("双拼", views().filterIsInstance<EditText>().first().text.toString())
+        assertTrue("双拼方案" in texts())
+    }
+
+    @Test
+    fun aPendingFontImportSurvivesARebuildOfThePage() {
+        val controller = Robolectric.buildActivity(SettingsActivity::class.java).setup()
+        val field = SettingsActivity::class.java.getDeclaredField("importing").also { it.isAccessible = true }
+        val entry = SettingCatalog.entries.first { it.page != null }
+        field.set(controller.get(), entry)
+        controller.recreate()
+
+        assertEquals(entry, field.get(controller.get()))
+    }
+
+    @Test
     fun turningRecordingOffAsksBeforeClearing() {
         ClipboardHistory(application).add("记下的内容")
         open(SettingPage.DATA)
