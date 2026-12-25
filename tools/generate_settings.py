@@ -318,7 +318,8 @@ def render_effects(settings):
 
 
 def render_header(settings):
-    readers = "\n".join(render_reader(s) for s in settings if s["scope"] == "engine" and cpp_kind(s) == "enum")
+    readers = "\n".join(dict.fromkeys(
+        render_reader(s) for s in settings if s["scope"] == "engine" and cpp_kind(s) == "enum"))
     fields = "".join(f"    {field_declaration(s)}\n" for s in settings if s["scope"] == "engine")
     body = render_effects(settings)
     includes = "#include <algorithm>\n" if body else ""
