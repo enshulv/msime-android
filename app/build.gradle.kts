@@ -103,7 +103,20 @@ val excludedTests = providers.environmentVariable("TEST_SHARD_EXCLUDED")
     .map { path -> File(path).readLines().filter(String::isNotBlank) }
     .orElse(emptyList())
 
+val robolectricSdk34: Configuration by configurations.creating { isTransitive = false }
+val robolectricRuntimes = mapOf(34 to robolectricSdk34)
+val robolectricRuntimeDir = layout.buildDirectory.dir("robolectric-runtimes")
+val fetchRobolectricRuntimes = tasks.register<Sync>("fetchRobolectricRuntimes") {
+    robolectricRuntimes.values.forEach { from(it) }
+    into(robolectricRuntimeDir)
+}
+
 tasks.withType<Test>().configureEach {
+    dependsOn(fetchRobolectricRuntimes)
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", robolectricRuntimeDir.get().asFile.path)
+    systemProperty("msime.robolectric.sdks", robolectricRuntimes.keys.joinToString(","))
+    systemProperty("msime.targetSdk", checkNotNull(android.defaultConfig.targetSdk))
     dependsOn(buildHostEngine)
     systemProperty("java.library.path", hostEngineDir.get().asFile.path)
     exclude(excludedTests.get())
@@ -115,6 +128,7 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.1")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.13")
+    robolectricSdk34("org.robolectric:android-all-instrumented:14-robolectric-10818077-i6")
 }
 
 val verifyJniSymbols = tasks.register("verifyJniSymbols") {
