@@ -43,11 +43,13 @@
 | `android.vibrate_amplitude` | 0 | 0 到 255 | 震动强度 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.vibrate_long_ms` | 0 | 0 到 100 | 长按震动时长 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.vibrate_ms` | 0 | 0 到 100 | 按键震动时长 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `appearance.candidate_window_preedit_style` | pinyin | pinyin, empty | 候选条预编辑样式 | [android-shell](features/android-shell.md) |
 | `appearance.english_font` | 空 |  | 英文字体 | [android-shell](features/android-shell.md) |
 | `appearance.font` | Noto Sans SC |  | 中文字体 | [android-shell](features/android-shell.md) |
 | `appearance.settings_traditional` | 关 |  | 设置页繁体显示 | [updates-and-help](features/updates-and-help.md) |
 | `appearance.theme_mode` | system | system, light, dark | 主题模式 | [android-shell](features/android-shell.md) |
 | `appearance.theme_settings` | follow | follow, light, dark | 设置页主题 | [android-shell](features/android-shell.md) |
+| `appearance.tsf_preedit_style` | pinyin | raw, pinyin, empty | 行内预编辑样式 | [android-shell](features/android-shell.md) |
 | `association.prefix_completion` | 开 |  | 长词前缀补全 | [quanpin](features/quanpin.md) |
 | `association.sentence_wordlattice` | 开 |  | 整句输入（词格） | [japanese](features/japanese.md) |
 | `general.cn_en_mixed_input` | 开 |  | 英文候选混输 | [english](features/english.md) |

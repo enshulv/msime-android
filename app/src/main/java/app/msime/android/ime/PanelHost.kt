@@ -25,6 +25,8 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
     var surface: Surface = Surface.Keyboard
         private set
 
+    var labelled = true
+
     private val registered = ArrayList<KeyboardPanel>()
     private var views: Views? = null
     private var containerHeight = 0
@@ -61,7 +63,7 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
     fun render(composing: Boolean, ready: Boolean): Boolean {
         val views = views ?: return false
         val shown = surface.shown(composing, ready)
-        val preeditChanged = views.preedit?.let { visible(it, shown.preedit) } == true
+        val preeditChanged = views.preedit?.let { visible(it, shown.preedit && labelled) } == true
         visible(views.toolbar, shown.toolbar)
         visible(views.candidateBar, shown.candidateBar)
         visible(views.keyboard, shown.keyboard)

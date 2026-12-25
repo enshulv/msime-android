@@ -1,8 +1,10 @@
+appearance.candidate_window_preedit_style pinyin pinyin,empty
 appearance.english_font 
 appearance.font Noto Sans SC
 appearance.settings_traditional false
 appearance.theme_mode system system,light,dark
 appearance.theme_settings follow follow,light,dark
+appearance.tsf_preedit_style pinyin raw,pinyin,empty
 chinese_scheme 0 quanpin,shuangpin,wubi,zhuyin
 clipboard_enabled true
 clipboard_limit 50 50,100,200,500,1000

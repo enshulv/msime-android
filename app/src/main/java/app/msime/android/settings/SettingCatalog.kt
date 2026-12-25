@@ -1346,6 +1346,65 @@ object SettingCatalog {
             notice = ""
         ),
         SettingEntry(
+            key = "appearance.candidate_window_preedit_style",
+            storage = "appearance.candidate_window_preedit_style",
+            title = "候选条预编辑样式",
+            scope = SettingScope.APP,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "pinyin",
+                    "empty"
+                ),
+                values = listOf(
+                    "pinyin",
+                    "empty"
+                ),
+                labels = listOf(
+                    "显示拼音",
+                    "不显示"
+                ),
+                default = "pinyin",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.APPEARANCE,
+            section = "候选条",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "appearance.tsf_preedit_style",
+            storage = "appearance.tsf_preedit_style",
+            title = "行内预编辑样式",
+            scope = SettingScope.APP,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "raw",
+                    "pinyin",
+                    "empty"
+                ),
+                values = listOf(
+                    "raw",
+                    "pinyin",
+                    "empty"
+                ),
+                labels = listOf(
+                    "按键原文",
+                    "拼音",
+                    "不显示"
+                ),
+                default = "pinyin",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.APPEARANCE,
+            section = "候选条",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
             key = "android.candidate_auto_learn",
             storage = "",
             title = "候选自动学习",
@@ -1407,7 +1466,10 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk3(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "android.input_mode",
             storage = "",
@@ -1469,10 +1531,7 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        )
-    )
-
-    private fun chunk3(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "android.sound_volume",
             storage = "sound_volume",

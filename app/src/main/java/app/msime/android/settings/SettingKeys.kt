@@ -331,6 +331,18 @@ object SettingKeys {
         const val MAX = 100
     }
 
+    object AppearanceCandidateWindowPreeditStyle {
+        const val KEY = "appearance.candidate_window_preedit_style"
+        const val STORAGE = "appearance.candidate_window_preedit_style"
+        const val DEFAULT = "pinyin"
+        val VALUES =
+            listOf(
+                "pinyin",
+                "empty"
+            )
+        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
+    }
+
     object AppearanceEnglishFont {
         const val KEY = "appearance.english_font"
         const val STORAGE = "appearance.english_font"
@@ -371,6 +383,19 @@ object SettingKeys {
                 "follow",
                 "light",
                 "dark"
+            )
+        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
+    }
+
+    object AppearanceTsfPreeditStyle {
+        const val KEY = "appearance.tsf_preedit_style"
+        const val STORAGE = "appearance.tsf_preedit_style"
+        const val DEFAULT = "pinyin"
+        val VALUES =
+            listOf(
+                "raw",
+                "pinyin",
+                "empty"
             )
         fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
     }

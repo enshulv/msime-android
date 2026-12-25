@@ -10,9 +10,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.graphics.Region
-import android.graphics.drawable.ColorDrawable
 import android.inputmethodservice.InputMethodService
 import android.os.Handler
 import android.os.Looper
@@ -42,9 +40,11 @@ import app.msime.android.ime.KeyMenus
 import app.msime.android.ime.KeyboardFeatures
 import app.msime.android.ime.LanguageState
 import app.msime.android.ime.PanelHost
+import app.msime.android.ime.PreeditStyle
 import app.msime.android.ime.PrivacyGate
 import app.msime.android.ime.ServiceRecords
 import app.msime.android.ime.Surface
+import app.msime.android.ime.WindowInsetsRules
 import app.msime.android.input.InputFeedbacks
 import app.msime.android.keyboard.CandidateView
 import app.msime.android.keyboard.ExpandedCandidateView
@@ -99,6 +99,7 @@ class MsimeInputService :
     private val editor = EditorGateway({ currentInputConnection }, { currentInputEditorInfo }) { records.committed(it) }
     private lateinit var records: ServiceRecords
     private lateinit var input: InputController
+    private lateinit var preeditStyle: PreeditStyle
     private val inputMode: Int
         get() = languages.mode
     private var keyboardType = SettingsStore.KEYBOARD_26
@@ -120,6 +121,7 @@ class MsimeInputService :
         records = ServiceRecords(this, settings, privacy)
         records.started()
         input = InputController({ liveEngine }, editor, languages, settings, records, inputHost())
+        preeditStyle = PreeditStyle.read(settings)
         clipboard = ClipboardHistory(this)
         clipboard.setLimit(settings.clipboardLimit())
         InputFeedbacks.init(this)
@@ -176,8 +178,8 @@ class MsimeInputService :
         uiContext = context
         val root = LayoutInflater.from(context).inflate(R.layout.ime_input, null) as FrameLayout
         rootView = root
-        makeWindowTransparent()
-        root.post(::makeWindowTransparent)
+        WindowInsetsRules.makeTransparent(window?.window)
+        root.post { WindowInsetsRules.makeTransparent(window?.window) }
         preeditChip = root.findViewById(R.id.preedit_chip)
         root.setOnApplyWindowInsetsListener { v, insets ->
             v.setPadding(0, 0, 0, dp(12))
@@ -236,15 +238,6 @@ class MsimeInputService :
         FrameLayout.LayoutParams.MATCH_PARENT
     )
 
-    private fun makeWindowTransparent() {
-        try {
-            val target = window?.window ?: return
-            target.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-            target.decorView?.setBackgroundColor(Color.TRANSPARENT)
-        } catch (ignored: Exception) {
-        }
-    }
-
     override fun onEvaluateFullscreenMode(): Boolean = false
 
     override fun onComputeInsets(outInsets: InputMethodService.Insets) {
@@ -269,7 +262,7 @@ class MsimeInputService :
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         InputFeedbacks.syncSystemPrefs(this)
-        makeWindowTransparent()
+        WindowInsetsRules.makeTransparent(window?.window)
         if (engineReady) {
             applySettings()
         }
@@ -335,6 +328,7 @@ class MsimeInputService :
     private fun applySettings() {
         val engine = engine ?: return
         keyboardType = settings.keyboardType()
+        preeditStyle = PreeditStyle.read(settings)
         configurator.apply(engine, keyboardType)
         applyLearning()
         clipboard.setLimit(settings.clipboardLimit())
@@ -905,11 +899,13 @@ class MsimeInputService :
         val preedit = engine.preedit()
         val composing = engine.composing()
         if (composing) {
-            editor.compose(preedit)
+            editor.compose(preeditStyle.inline(inputMode, engine.raw(), preedit))
         } else {
             editor.finishComposing()
         }
 
+        val label = preeditStyle.label(inputMode, preedit)
+        panels.labelled = label != null
         panels.show(panels.surface.settle(composing))
         val surface = panels.surface
         val custom = surface.custom
@@ -920,7 +916,7 @@ class MsimeInputService :
             expandedView!!.setCandidates(engine.candidates())
         } else if (surface == Surface.Keyboard) {
             if (composing) {
-                preeditChip?.setText(preedit)
+                label?.let { preeditChip?.setText(it) }
                 candidates.setCandidates(preedit, engine.candidates())
             }
             keyboardView?.setComposingChinese(composing && inputMode == MsimeEngine.MODE_CHINESE)
