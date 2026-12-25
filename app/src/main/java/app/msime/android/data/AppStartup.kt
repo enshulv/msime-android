@@ -10,7 +10,7 @@ import app.msime.android.engine.loadTraditionalText
 import app.msime.android.settings.ScriptDisplay
 import java.util.Locale
 
-class AppStartup : Application() {
+open class AppStartup : Application() {
     override fun onCreate() {
         super.onCreate()
         ScriptDisplay.loader = {
