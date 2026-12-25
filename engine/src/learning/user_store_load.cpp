@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <vector>
 
 namespace msime {
 namespace learning {
@@ -62,15 +63,24 @@ Snapshot examine(StoredFile &file) {
     return snapshot;
 }
 
-Snapshot choose(const std::array<Snapshot, 3> &candidates) {
+Snapshot newest_complete(const std::array<Snapshot, 3> &candidates) {
     Snapshot chosen;
     for (const Snapshot &candidate : candidates) {
-        if (!candidate.file) continue;
-        const bool better = !chosen.file || (candidate.complete && !chosen.complete) ||
-                            (candidate.complete == chosen.complete && candidate.sequence > chosen.sequence);
-        if (better) chosen = candidate;
+        if (!candidate.complete) continue;
+        if (!chosen.file || candidate.sequence > chosen.sequence) chosen = candidate;
     }
     return chosen;
+}
+
+std::vector<Snapshot> supplements(const std::array<Snapshot, 2> &formal, const Snapshot &base) {
+    std::vector<Snapshot> partial;
+    for (const Snapshot &candidate : formal) {
+        if (!candidate.file || candidate.complete) continue;
+        if (!base.file || candidate.sequence > base.sequence) partial.push_back(candidate);
+    }
+    std::sort(partial.begin(), partial.end(),
+              [](const Snapshot &a, const Snapshot &b) { return a.sequence < b.sequence; });
+    return partial;
 }
 
 void apply_snapshot(const Snapshot &snapshot, UserState &state) {
@@ -171,15 +181,20 @@ void UserStore::load() {
     if (report_.read_failed) return;
 
     const std::array<Snapshot, 3> candidates{examine(current), examine(fresh), examine(previous)};
-    const Snapshot chosen = choose(candidates);
+    const Snapshot chosen = newest_complete(candidates);
     if (chosen.file) apply_snapshot(chosen, state_);
+    uint64_t salvaged = 0;
+    for (const Snapshot &partial : supplements({candidates[2], candidates[0]}, chosen)) {
+        apply_snapshot(partial, state_);
+        salvaged = partial.sequence;
+    }
     if (!current.lines.empty() && chosen.file != &current && !candidates[0].complete) {
         current.skipped += 1;
     }
     const uint64_t covered = chosen.file ? chosen.sequence : 0;
     const uint64_t previous_highest = apply_journal(previous_journal, covered, state_);
     const uint64_t current_highest = apply_journal(journal, covered, state_);
-    next_sequence_ = std::max({covered, previous_highest, current_highest}) + 1;
+    next_sequence_ = std::max({covered, salvaged, previous_highest, current_highest}) + 1;
 
     for (const StoredFile &file : stored) {
         report_.skipped_lines += file.skipped;
@@ -197,7 +212,7 @@ void UserStore::load() {
     snapshot_sequence_ = snapshot_intact_ ? candidates[0].sequence : 0;
     if (read_only()) return;
 
-    if (chosen.file == &fresh && chosen.complete) {
+    if (chosen.file == &fresh) {
         if (snapshot_intact_) files_->rename(path(current.name), path(previous.name));
         snapshot_intact_ = files_->rename(path(fresh.name), path(current.name)) && fresh.skipped == 0;
         snapshot_sequence_ = snapshot_intact_ ? chosen.sequence : 0;
