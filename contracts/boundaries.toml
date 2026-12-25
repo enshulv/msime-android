@@ -72,7 +72,7 @@ engine_files = [
 
 android_files_max = 10
 dependency_max = 7
-api_max = 3
+api_max = 2
 
 [[legacy.android_file]]
 file = "core/AssetInstaller"
@@ -150,9 +150,4 @@ max = 2
 [[legacy.api]]
 rule = "shared-preferences"
 file = "clipboard/ClipboardHistory"
-max = 1
-
-[[legacy.api]]
-rule = "shared-preferences"
-file = "theme/ThemeManager"
 max = 1

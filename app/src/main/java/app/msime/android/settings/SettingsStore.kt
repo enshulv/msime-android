@@ -5,7 +5,7 @@ import android.content.SharedPreferences
 
 class SettingsStore(context: Context) {
     private val prefs: SharedPreferences =
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        DefaultingPreferences(context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE))
 
     fun raw(): SharedPreferences = prefs
 
