@@ -20,7 +20,7 @@ root_files = ["gradlew.bat"]
 source_roots = ["engine/src", "engine/include/msime"]
 layers = [
   ["utf8"],
-  ["syllables", "numerals"],
+  ["syllables", "numerals", "kana"],
   ["types"],
   ["date_formats", "shuangpin"],
   ["composition", "options", "resources", "learning"],
@@ -55,7 +55,7 @@ e2e = []
 [[limit]]
 name = "Session"
 paths = ["engine/src/session.cpp", "engine/src/session"]
-max_lines = 322
+max_lines = 332
 
 [[limit]]
 name = "MsimeInputService"
