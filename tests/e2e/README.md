@@ -5,6 +5,15 @@
 `system-images;android-34;default;x86_64`，Apple 芯片用 `arm64-v8a`）。SDK 与 NDK 的装法见
 [根目录 README](../../README.md)。Windows 上在 Git Bash 里跑，下面命令里的 `python3` 换成 `python`。
 
+## 系统镜像
+
+用不带谷歌应用的 `default` 镜像。带谷歌应用的镜像（例如 `google_apis`）预装 Gboard 和一批谷歌应用：
+开机后它们在后台做初始化，机器忙到弹出“系统界面没有响应”盖住编辑框；默认输入法还会被改回 Gboard，
+用例报“当前输入法是 ...”。
+
+在自己机器上换别的镜像（`E2E_IMAGE`）可以跑，但要预期上面两种失败。`run.py` 每条用例开始时停用其他输入法，
+挡不住系统在用例中途改回去。`E2E_IMAGE` 只在新建 AVD 时生效：已经有 `msime_e2e` 时先删掉它，或用 `E2E_AVD` 换一个名字。
+
 ## 跑法
 
 ```bash
