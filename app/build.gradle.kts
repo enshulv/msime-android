@@ -103,8 +103,9 @@ val excludedTests = providers.environmentVariable("TEST_SHARD_EXCLUDED")
     .map { path -> File(path).readLines().filter(String::isNotBlank) }
     .orElse(emptyList())
 
+val robolectricSdk29: Configuration by configurations.creating { isTransitive = false }
 val robolectricSdk34: Configuration by configurations.creating { isTransitive = false }
-val robolectricRuntimes = mapOf(34 to robolectricSdk34)
+val robolectricRuntimes = mapOf(29 to robolectricSdk29, 34 to robolectricSdk34)
 val robolectricRuntimeDir = layout.buildDirectory.dir("robolectric-runtimes")
 val fetchRobolectricRuntimes = tasks.register<Sync>("fetchRobolectricRuntimes") {
     robolectricRuntimes.values.forEach { from(it) }
@@ -128,6 +129,7 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.1")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.13")
+    robolectricSdk29("org.robolectric:android-all-instrumented:10-robolectric-5803371-i6")
     robolectricSdk34("org.robolectric:android-all-instrumented:14-robolectric-10818077-i6")
 }
 
