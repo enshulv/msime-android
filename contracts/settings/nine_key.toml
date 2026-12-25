@@ -9,3 +9,6 @@ secret = false
 title = "九键英文"
 member = "nine_key_english"
 option_id = 16
+page = "candidates"
+section = "候选混输"
+order = 70

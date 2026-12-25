@@ -133,6 +133,35 @@ dependencies {
     robolectricSdk34("org.robolectric:android-all-instrumented:14-robolectric-10818077-i6")
 }
 
+abstract class NoticesTask : DefaultTask() {
+    @get:InputFiles
+    abstract val notices: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val output: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val target = output.get().asFile.resolve("notices")
+        target.mkdirs()
+        notices.forEach { it.copyTo(target.resolve(it.name), overwrite = true) }
+    }
+}
+
+androidComponents.onVariants { variant ->
+    val task = tasks.register<NoticesTask>("copy${variant.name.replaceFirstChar(Char::uppercase)}Notices") {
+        notices.from(
+            rootProject.file("LICENSE"),
+            rootProject.file("LICENSE-fcitx5-android-LGPL-2.1.txt"),
+            rootProject.file("NOTICE.md"),
+            rootProject.file("licenses/Apache-2.0.txt"),
+            rootProject.file("licenses/OFL-1.1.txt"),
+            rootProject.file("contracts/assets.toml")
+        )
+    }
+    variant.sources.assets?.addGeneratedSourceDirectory(task, NoticesTask::output)
+}
+
 val verifyJniSymbols = tasks.register("verifyJniSymbols") {
     dependsOn("mergeDebugNativeLibs")
     val engineMethods = file("src/test/resources/golden/jni-methods.txt")

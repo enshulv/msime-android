@@ -8,6 +8,11 @@ max = 6
 scope = "app"
 secret = false
 title = "展开候选列数"
+page = "appearance"
+section = "候选条"
+order = 110
+choices = [3, 4, 5, 6]
+labels = ["3 列", "4 列", "5 列", "6 列"]
 
 [[setting]]
 key = "android.show_candidate_comment"
@@ -17,3 +22,77 @@ default = true
 scope = "app"
 secret = false
 title = "显示候选注释"
+page = "appearance"
+section = "候选条"
+order = 120
+summary = "在候选下方显示来源 / 辅助码等注释"
+
+[[setting]]
+key = "appearance.english_font"
+storage = "appearance.english_font"
+type = "string"
+default = ""
+scope = "app"
+secret = false
+title = "英文字体"
+windows_default = "Segoe UI"
+default_reason = "安卓没有 Segoe UI，空值表示跟随中文字体"
+page = "appearance"
+section = "字体"
+order = 140
+editor = "font"
+
+[[setting]]
+key = "appearance.font"
+storage = "appearance.font"
+type = "string"
+default = "Noto Sans SC"
+scope = "app"
+secret = false
+title = "中文字体"
+page = "appearance"
+section = "字体"
+order = 130
+editor = "font"
+
+[[setting]]
+key = "appearance.settings_traditional"
+storage = "appearance.settings_traditional"
+type = "bool"
+default = false
+scope = "app"
+secret = false
+title = "设置页繁体显示"
+page = "appearance"
+section = "设置页"
+order = 150
+synonyms = ["繁體", "正体"]
+
+[[setting]]
+key = "appearance.theme_mode"
+storage = "appearance.theme_mode"
+type = "enum"
+default = "system"
+values = ["system", "light", "dark"]
+scope = "app"
+secret = false
+title = "主题模式"
+page = "appearance"
+section = "主题"
+order = 10
+labels = ["跟随系统", "浅色", "深色"]
+synonyms = ["深色模式", "夜间"]
+
+[[setting]]
+key = "appearance.theme_settings"
+storage = "appearance.theme_settings"
+type = "enum"
+default = "follow"
+values = ["follow", "light", "dark"]
+scope = "app"
+secret = false
+title = "设置页主题"
+page = "appearance"
+section = "主题"
+order = 20
+labels = ["跟随主题", "浅色", "深色"]

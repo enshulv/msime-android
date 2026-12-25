@@ -1,0 +1,70 @@
+package app.msime.android.theme
+
+import android.content.Context
+import android.graphics.Typeface
+import android.graphics.fonts.Font
+import android.graphics.fonts.FontFamily
+import androidx.core.content.res.ResourcesCompat
+import app.msime.android.R
+import app.msime.android.settings.SettingKeys
+import java.io.File
+import java.io.IOException
+
+object Fonts {
+    const val SYSTEM = "system"
+    private const val SYSTEM_LATIN_FILE = "/system/fonts/Roboto-Regular.ttf"
+    private const val FALLBACK = "sans-serif"
+
+    private val built = mutableMapOf<String, Typeface>()
+
+    fun library(context: Context): FontLibrary =
+        FontLibrary(File(context.applicationContext.filesDir, "fonts"), readable = ::isReadable)
+
+    fun regular(context: Context): Typeface = typeface(context, R.font.noto_sans_sc_regular, Typeface.DEFAULT)
+
+    fun medium(context: Context): Typeface = typeface(context, R.font.noto_sans_sc_medium, Typeface.DEFAULT_BOLD)
+
+    private fun typeface(context: Context, builtInResource: Int, system: Typeface): Typeface {
+        val preferences = ThemeManager.prefs(context)
+        val chinese = preferences.getString(SettingKeys.AppearanceFont.STORAGE, SettingKeys.AppearanceFont.DEFAULT)
+            ?: SettingKeys.AppearanceFont.DEFAULT
+        val latin = preferences.getString(
+            SettingKeys.AppearanceEnglishFont.STORAGE,
+            SettingKeys.AppearanceEnglishFont.DEFAULT
+        ).orEmpty()
+        val library = library(context)
+        val chineseFile = library.file(chinese)
+        val latinFile = library.file(latin) ?: File(SYSTEM_LATIN_FILE).takeIf { latin == SYSTEM && it.isFile }
+        val builtIn = { ResourcesCompat.getFont(context, builtInResource) ?: system }
+        if (chineseFile == null && latinFile == null) return if (chinese == SYSTEM) system else builtIn()
+        val files = listOfNotNull(latinFile, chineseFile)
+        val key = "$builtInResource|$chinese|" + files.joinToString("|") { "$it@${it.lastModified()}" }
+        return built.getOrPut(key) {
+            combined(context, builtInResource, files, chinese == SYSTEM) ?: builtIn()
+        }
+    }
+
+    private fun combined(context: Context, builtInResource: Int, files: List<File>, systemRest: Boolean): Typeface? =
+        try {
+            val families = files.map { FontFamily.Builder(Font.Builder(it).build()).build() }.toMutableList()
+            if (!systemRest) {
+                families += FontFamily.Builder(Font.Builder(context.resources, builtInResource).build()).build()
+            }
+            val builder = Typeface.CustomFallbackBuilder(families.first())
+            for (family in families.drop(1)) builder.addCustomFallback(family)
+            builder.setSystemFallback(FALLBACK).build()
+        } catch (e: IOException) {
+            null
+        } catch (e: IllegalArgumentException) {
+            null
+        }
+
+    private fun isReadable(file: File): Boolean = try {
+        Font.Builder(file).build()
+        true
+    } catch (e: IOException) {
+        false
+    } catch (e: IllegalArgumentException) {
+        false
+    }
+}

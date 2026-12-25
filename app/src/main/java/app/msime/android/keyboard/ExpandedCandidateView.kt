@@ -21,10 +21,10 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import androidx.core.content.ContextCompat
-import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
 import app.msime.android.R
 import app.msime.android.core.MsimeEngine
+import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 
 class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
@@ -53,6 +53,8 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
 
     private var regular: Typeface = Typeface.DEFAULT
     private var medium: Typeface = Typeface.DEFAULT_BOLD
+    var showComment = true
+        private set
     private var iconPrev: Drawable? = null
     private var iconNext: Drawable? = null
     private var iconDelete: Drawable? = null
@@ -93,24 +95,30 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         headerPaint.color = colorBar
         textPaint.textAlign = Paint.Align.CENTER
         subPaint.textAlign = Paint.Align.CENTER
-        val noto = ResourcesCompat.getFont(context, R.font.noto_sans_sc_regular)
-        val notoMedium = ResourcesCompat.getFont(context, R.font.noto_sans_sc_medium)
-        if (noto != null) {
-            regular = noto
-            textPaint.typeface = noto
-            subPaint.typeface = noto
-        }
-        if (notoMedium != null) medium = notoMedium
+        loadFonts(context)
         iconPrev = ContextCompat.getDrawable(context, R.drawable.ic_material_chevron_left)
         iconNext = ContextCompat.getDrawable(context, R.drawable.ic_material_chevron_right)
         iconDelete = ContextCompat.getDrawable(context, R.drawable.ic_material_backspace)
         iconCollapse = ContextCompat.getDrawable(context, R.drawable.ic_material_expand_more)
     }
 
+    private fun loadFonts(context: Context) {
+        regular = Fonts.regular(context)
+        medium = Fonts.medium(context)
+        textPaint.typeface = regular
+        subPaint.typeface = regular
+    }
+
+    fun configure(columns: Int, comments: Boolean) {
+        showComment = comments
+        setColumns(columns)
+    }
+
     fun refreshColors() {
         applyPalette(context)
         linePaint.color = colorDivider
         headerPaint.color = colorBar
+        loadFonts(context)
         invalidate()
     }
 
@@ -228,7 +236,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
             textPaint.textSize = sp(textSize)
             val tfm = textPaint.fontMetrics
             var cy = cell.centerY() - (tfm.ascent + tfm.descent) / 2f
-            val hasComment = candidate.annotation.isNotEmpty()
+            val hasComment = showComment && candidate.annotation.isNotEmpty()
             if (hasComment) cy -= dp(6f)
             canvas.drawText(candidate.text, cell.centerX(), cy, textPaint)
             if (hasComment) {

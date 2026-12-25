@@ -8,6 +8,11 @@ values = ["full", "nine", "fourteen", "eighteen"]
 scope = "app"
 secret = false
 title = "键盘布局"
+page = "keyboard"
+section = "布局"
+order = 10
+labels = ["26键", "九宫格", "14键", "18键"]
+synonyms = ["九键"]
 
 [[setting]]
 key = "input.schema"
@@ -19,6 +24,11 @@ values = ["quanpin", "shuangpin", "wubi", "zhuyin"]
 scope = "app"
 secret = false
 title = "中文输入方案"
+page = "language"
+section = "输入方案"
+order = 10
+labels = ["全拼", "双拼", "五笔", "注音"]
+summary = "26 键布局下的中文方案"
 
 [[setting]]
 key = "input.shuangpin_schema"
@@ -33,6 +43,10 @@ secret = false
 title = "双拼方案"
 member = "shuangpin"
 cpp_type = "ShuangpinScheme"
+page = "language"
+section = "输入方案"
+order = 20
+labels = ["小鹤双拼", "自然码双拼", "首道双拼", "微软双拼", "搜狗双拼", "紫光双拼", "智能ABC双拼", "国标双拼", "拼音加加双拼"]
 
 [[setting]]
 key = "input.wubi_code_hint"
@@ -44,6 +58,9 @@ effect = "requery"
 secret = false
 title = "五笔编码提示"
 member = "wubi_code_hint"
+page = "language"
+section = "输入方案"
+order = 31
 
 [[setting]]
 key = "input.wubi_fifth_code_top_commit"
@@ -55,6 +72,9 @@ effect = "none"
 secret = false
 title = "第五码顶字上屏"
 member = "wubi_fifth_code_top_commit"
+page = "language"
+section = "输入方案"
+order = 32
 
 [[setting]]
 key = "input.wubi_four_code_auto_commit"
@@ -66,6 +86,9 @@ effect = "none"
 secret = false
 title = "四码唯一自动上屏"
 member = "wubi_four_code_auto_commit"
+page = "language"
+section = "输入方案"
+order = 33
 
 [[setting]]
 key = "input.wubi_mixed_pinyin"
@@ -77,6 +100,9 @@ effect = "requery"
 secret = false
 title = "五笔拼音混输"
 member = "wubi_mixed_pinyin"
+page = "language"
+section = "输入方案"
+order = 34
 
 [[setting]]
 key = "input.wubi_schema"
@@ -88,6 +114,10 @@ values = ["wubi86", "wubi98", "wubixsj"]
 scope = "service"
 secret = false
 title = "五笔版本"
+page = "language"
+section = "输入方案"
+order = 30
+labels = ["五笔 86", "五笔 98", "新世纪五笔"]
 
 [[setting]]
 key = "input.wubi_z_mode"
@@ -101,3 +131,7 @@ secret = false
 title = "五笔 z 键"
 member = "wubi_z_mode"
 cpp_type = "WubiZMode"
+page = "language"
+section = "输入方案"
+order = 35
+labels = ["关闭", "通配符"]

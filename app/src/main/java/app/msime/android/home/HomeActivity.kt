@@ -16,6 +16,7 @@ import androidx.appcompat.app.AppCompatActivity
 import app.msime.android.R
 import app.msime.android.dictionary.DictionaryActivity
 import app.msime.android.settings.SettingsActivity
+import app.msime.android.settings.ui.TraditionalDisplay
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 import com.google.android.material.appbar.MaterialToolbar
@@ -23,16 +24,25 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class HomeActivity : AppCompatActivity() {
     private lateinit var rows: LinearLayout
+    private var style = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.applyToActivity(this)
         super.onCreate(savedInstanceState)
+        style = currentStyle()
         setContentView(R.layout.activity_home)
 
         val toolbar: MaterialToolbar = findViewById(R.id.toolbar)
         toolbar.setTitle(R.string.app_name)
         rows = findViewById(R.id.home_rows)
     }
+
+    override fun onRestart() {
+        super.onRestart()
+        if (currentStyle() != style) recreate()
+    }
+
+    private fun currentStyle(): String = "${ThemeManager.activityStyle(this)} ${TraditionalDisplay(this).enabled}"
 
     override fun onResume() {
         super.onResume()
@@ -121,5 +131,6 @@ class HomeActivity : AppCompatActivity() {
                     .show()
             }
         )
+        TraditionalDisplay(this).apply(findViewById(android.R.id.content))
     }
 }

@@ -6,6 +6,7 @@
 
 <!-- 不在本仓：general.cloud_candidates segmented_pinyin candidate_limit reasoning_effort max_completion_tokens preceding_text custom_1 custom_2 -->
 <!-- 不在本仓：custom_3 page_end enable_thinking response_format -->
+<!-- 不在本仓：appearance.candidate_ai_badge_style -->
 
 两个默认关闭的联网候选来源：Google 云候选和大模型 AI 联想。各最多给一个候选。
 超时、取消、代理、凭据、日志、敏感输入框见 [network.md](network.md)。

@@ -5,9 +5,9 @@
 package app.msime.android.testing
 
 import android.app.Activity
-import android.app.Application
 import android.app.Instrumentation
 import android.os.Bundle
+import app.msime.android.data.AppStartup
 
 object EndOfTest {
     private val releases = ArrayList<() -> Unit>()
@@ -23,7 +23,7 @@ object EndOfTest {
     }
 }
 
-class ReleasingApplication : Application() {
+class ReleasingApplication : AppStartup() {
     override fun onCreate() {
         super.onCreate()
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {

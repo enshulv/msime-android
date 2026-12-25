@@ -22,11 +22,11 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import androidx.core.content.ContextCompat
-import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
 import app.msime.android.R
 import app.msime.android.input.InputFeedbacks
 import app.msime.android.settings.SettingsStore
+import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 import java.util.Locale
 
@@ -157,14 +157,7 @@ class KeyboardView : View {
         isSoundEffectsEnabled = false
         textPaint.textAlign = Paint.Align.CENTER
         subPaint.textAlign = Paint.Align.CENTER
-        val noto = ResourcesCompat.getFont(context, R.font.noto_sans_sc_regular)
-        val notoMedium = ResourcesCompat.getFont(context, R.font.noto_sans_sc_medium)
-        if (noto != null) {
-            regularTypeface = noto
-            textPaint.typeface = noto
-            subPaint.typeface = noto
-        }
-        if (notoMedium != null) mediumTypeface = notoMedium
+        loadFonts(context)
         iconShift = ContextCompat.getDrawable(context, R.drawable.ic_material_arrow_upward)
         iconDelete = ContextCompat.getDrawable(context, R.drawable.ic_material_backspace)
         iconEnter = ContextCompat.getDrawable(context, R.drawable.ic_material_keyboard_return)
@@ -172,6 +165,13 @@ class KeyboardView : View {
         iconArrow = ContextCompat.getDrawable(context, R.drawable.ic_material_arrow_forward)
         iconGlobe = ContextCompat.getDrawable(context, R.drawable.ic_material_language)
         iconMood = ContextCompat.getDrawable(context, R.drawable.ic_material_mood)
+    }
+
+    private fun loadFonts(context: Context) {
+        regularTypeface = Fonts.regular(context)
+        mediumTypeface = Fonts.medium(context)
+        textPaint.typeface = regularTypeface
+        subPaint.typeface = regularTypeface
     }
 
     private fun loadPrefs(context: Context) {
@@ -192,6 +192,7 @@ class KeyboardView : View {
         settings = SettingsStore(context)
         loadPrefs(context)
         applyPalette(context)
+        loadFonts(context)
         keyPopup?.refreshColors()
         requestLayout()
         invalidate()

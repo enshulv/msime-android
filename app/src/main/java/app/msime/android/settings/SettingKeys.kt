@@ -331,6 +331,50 @@ object SettingKeys {
         const val MAX = 100
     }
 
+    object AppearanceEnglishFont {
+        const val KEY = "appearance.english_font"
+        const val STORAGE = "appearance.english_font"
+        const val DEFAULT = ""
+    }
+
+    object AppearanceFont {
+        const val KEY = "appearance.font"
+        const val STORAGE = "appearance.font"
+        const val DEFAULT = "Noto Sans SC"
+    }
+
+    object AppearanceSettingsTraditional {
+        const val KEY = "appearance.settings_traditional"
+        const val STORAGE = "appearance.settings_traditional"
+        const val DEFAULT = false
+    }
+
+    object AppearanceThemeMode {
+        const val KEY = "appearance.theme_mode"
+        const val STORAGE = "appearance.theme_mode"
+        const val DEFAULT = "system"
+        val VALUES =
+            listOf(
+                "system",
+                "light",
+                "dark"
+            )
+        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
+    }
+
+    object AppearanceThemeSettings {
+        const val KEY = "appearance.theme_settings"
+        const val STORAGE = "appearance.theme_settings"
+        const val DEFAULT = "follow"
+        val VALUES =
+            listOf(
+                "follow",
+                "light",
+                "dark"
+            )
+        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
+    }
+
     object AssociationPrefixCompletion {
         const val KEY = "association.prefix_completion"
         const val STORAGE = "opt_prefix_completion"

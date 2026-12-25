@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="setting_pages">
+        <item>语言与输入</item>
+        <item>候选与实用功能</item>
+        <item>键盘</item>
+        <item>外观</item>
+        <item>语音</item>
+        <item>整句与联网</item>
+        <item>词库与数据</item>
+        <item>外接键盘与快捷键</item>
+        <item>关于与反馈</item>
+    </string-array>
+    <string name="back">返回</string>
+    <string name="search_settings">搜索设置</string>
+    <string name="nothing_found">没有找到</string>
+    <string name="close">关闭</string>
+    <string name="agree">确认</string>
+    <string name="confirm">确定</string>
+    <string name="cancel">取消</string>
+    <string name="not_set">未填写</string>
+    <string name="invalid_value">格式不对，没有保存</string>
+    <string name="follow_theme">跟随主题</string>
+    <string name="follow_chinese_font">跟随中文字体</string>
+    <string name="system_font">系统字体</string>
+    <string name="import_font">导入字体文件…</string>
+    <string name="font_too_large">字体文件超过 20 MB，保持原字体</string>
+    <string name="font_unreadable">读不了这个文件（只支持 TTF、OTF），保持原字体</string>
+    <string name="clipboard_off_title">关闭剪贴板记录</string>
+    <string name="clipboard_off_message">将清空已记录的 %1$d 条剪贴板历史，含置顶的内容。</string>
+    <string name="copied">已复制到剪贴板</string>
+    <string name="section_help">帮助</string>
+    <string name="section_feedback">反馈与交流</string>
+    <string name="section_about">关于</string>
+    <string name="quick_start">快速上手</string>
+    <string name="manual">使用文档</string>
+    <string name="issues">问题与建议</string>
+    <string name="qq_group">QQ 交流群</string>
+    <string name="telegram">Telegram 群组</string>
+    <string name="copy_diagnostics">复制诊断信息</string>
+    <string name="report_advice">提交问题时建议附上：版本、系统与机型、输入方案、复现步骤、截图。需要日志时用「词库与数据」里的诊断日志导出。</string>
+    <string name="diagnostics">版本：%1$s\n系统：%2$s\n机型：%3$s\n输入方案：%4$s</string>
+    <string name="version">版本</string>
+    <string name="website">官网</string>
+    <string name="licenses">开源许可与致谢</string>
+    <string name="privacy">隐私与联网</string>
+    <string name="component">许可：%1$s\n来源：%2$s</string>
+    <string-array name="help_topics">
+        <item>启用并切换到本输入法|打开本应用首页，按「启用输入法」在系统设置里启用「水杉输入法」，再按「选择输入法」切换过来。</item>
+        <item>切换中英文|按键盘上的语言键。</item>
+        <item>选择方案|设置 → 语言与输入 → 中文输入方案；双拼和五笔在下面另选具体版本。</item>
+        <item>长按候选|长按候选条或展开网格里的候选，可以置顶、从用户词库删除、复制。</item>
+        <item>备份数据|用户词库和快捷短语在「词库与数据」里导出和导入。</item>
+    </string-array>
+    <string-array name="privacy_topics">
+        <item>总原则|只有下面列出的操作会联网。网络不通时本地输入照常。</item>
+        <item>检查更新|只在点按钮时请求 GitHub，只带应用名和版本号。</item>
+        <item>只在本机的数据|用户词库、快捷短语、剪贴板历史、输入统计、诊断日志。</item>
+    </string-array>
+</resources>

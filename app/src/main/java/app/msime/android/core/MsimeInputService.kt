@@ -347,7 +347,7 @@ class MsimeInputService :
         menuPanel?.refreshColors()
         val expanded = expandedView
         if (expanded != null) {
-            expanded.setColumns(settings.expandedGridColumns())
+            expanded.configure(settings.expandedGridColumns(), settings.showCandidateComment())
             expanded.refreshColors()
         }
         keyPopup?.refreshColors()
@@ -948,8 +948,7 @@ class MsimeInputService :
             }
         }
         if (keyCode == KeyEvent.KEYCODE_DEL && engine?.composing() == true) {
-            liveEngine.backspace()
-            updateView()
+            input.delete(KeyboardLayouts.ACTION_TAP)
             return true
         }
         return super.onKeyDown(keyCode, event)

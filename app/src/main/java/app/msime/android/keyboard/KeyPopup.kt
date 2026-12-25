@@ -24,8 +24,8 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.TextView
-import androidx.core.content.res.ResourcesCompat
 import app.msime.android.R
+import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 
 class KeyPopup(private val overlay: FrameLayout) {
@@ -69,10 +69,8 @@ class KeyPopup(private val overlay: FrameLayout) {
         bgPaint.color = colorPopupBg
         textPaint.color = colorPopupText
         subPaint.color = colorAltText
-        val noto = ResourcesCompat.getFont(ctx, R.font.noto_sans_sc_regular)
-        val notoMedium = ResourcesCompat.getFont(ctx, R.font.noto_sans_sc_medium)
-        if (noto != null) regular = noto
-        if (notoMedium != null) medium = notoMedium
+        regular = Fonts.regular(ctx)
+        medium = Fonts.medium(ctx)
         if (regular != null) {
             textPaint.typeface = regular
             subPaint.typeface = regular

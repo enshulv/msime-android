@@ -7,8 +7,11 @@ package app.msime.android.service
 import android.content.Context
 import android.text.InputType
 import android.view.KeyEvent
+import app.msime.android.core.MsimeInputService
+import app.msime.android.keyboard.ExpandedCandidateView
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayouts
+import app.msime.android.settings.SettingKeys
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -201,5 +204,15 @@ class ServiceTest {
         val keyboard = ServiceHarness()
         keyboard.type("eedc")
         assertEquals(listOf("朋友"), keyboard.committed)
+    }
+
+    @Test
+    fun theExpandedGridIsToldWhenCommentsAreTurnedOff() {
+        setting(SettingKeys.AndroidShowCandidateComment.STORAGE, false)
+        val keyboard = ServiceHarness()
+        val grid = MsimeInputService::class.java.getDeclaredField("expandedView")
+            .also { it.isAccessible = true }
+            .get(keyboard.service) as ExpandedCandidateView
+        assertEquals(false, grid.showComment)
     }
 }
