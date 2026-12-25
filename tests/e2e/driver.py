@@ -17,6 +17,7 @@ ID = PACKAGE + ":id/"
 TIMEOUT = 30.0
 OPEN_TIMEOUT = 180.0
 HARDWARE_KEYBOARD_WAIT = 30.0
+ROOT_ATTEMPTS = 5
 LONG_PRESS_SECONDS = 0.7
 
 
@@ -33,6 +34,31 @@ def require_owned(serial, environment):
                          "emulator.sh started: bash tests/e2e/emulator.sh <command>")
 
 
+class Unreachable(RuntimeError):
+    pass
+
+
+def become_root(adb, attempts=ROOT_ATTEMPTS):
+    def ask(*args):
+        try:
+            return adb(*args).strip()
+        except (RuntimeError, OSError, subprocess.SubprocessError):
+            return ""
+
+    uid = ask("shell", "id", "-u")
+    for _ in range(attempts):
+        if uid == "0":
+            return True
+        if "cannot run as root" in ask("root"):
+            return False
+        time.sleep(2)
+        ask("wait-for-device")
+        uid = ask("shell", "id", "-u")
+    if uid:
+        return uid == "0"
+    raise Unreachable(f"设备连不上：adb root 试了 {attempts} 次，读不到 id")
+
+
 class Device:
     def __init__(self, adb, serial):
         self.base = [adb] + (["-s", serial] if serial else [])
@@ -44,6 +70,9 @@ class Device:
         if check and result.returncode != 0:
             raise RuntimeError(f"adb {' '.join(args)}: {result.stderr.decode(errors='replace')}")
         return result.stdout
+
+    def become_root(self):
+        return become_root(lambda *args: self.adb(*args, check=False, timeout=30).decode(errors="replace"))
 
     def shell(self, command, data=None, check=True):
         return self.adb("shell", command, data=data, check=check).decode(errors="replace")
@@ -110,17 +139,13 @@ def prefs_xml(prefs):
 def use_chinese(device):
     if device.shell("getprop persist.sys.locale").strip() == "zh-CN":
         return
-    device.adb("root")
-    device.adb("wait-for-device")
-    if device.shell("id -u").strip() != "0":
+    if not device.become_root():
         print("cannot set the language without root, cases that name Chinese texts will fail", flush=True)
         return
     device.shell("setprop persist.sys.locale zh-CN; setprop sys.boot_completed 0; setprop ctl.restart zygote")
     time.sleep(5)
     wait_for("system restarted in Chinese",
              lambda: device.shell("getprop sys.boot_completed", check=False).strip() == "1", 180)
-    device.adb("unroot")
-    device.adb("wait-for-device")
 
 
 class Session:
@@ -493,11 +518,9 @@ class Session:
     def open_settings(self, page, anchor=None):
         d = self.device
         at = f" --es anchor {anchor}" if anchor else ""
-        d.adb("root")
-        d.adb("wait-for-device")
+        if not d.become_root():
+            raise Failure("adb root", "root", "this device cannot run adbd as root")
         d.shell(f"am start -W -f 0x10008000 -n {SETTINGS} --es page {page}{at}")
-        d.adb("unroot")
-        d.adb("wait-for-device")
         wait_for(f"settings page {page}",
                  lambda: "SettingsActivity" in d.shell("dumpsys activity activities | grep topResumedActivity",
                                                        check=False))

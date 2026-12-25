@@ -57,6 +57,8 @@ class UpgradedDevice:
 
     def __call__(self, command):
         words = " ".join(command[command.index("-s") + 2:])
+        if words == "shell id -u":
+            return b"0\n"
         if words == "shell ime list -a -s":
             return f"{SYSTEM_IME}\n{driver.IME}\n".encode()
         if words.startswith("shell ime enable"):
