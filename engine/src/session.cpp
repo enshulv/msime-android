@@ -7,6 +7,7 @@
 #include "msime/output.h"
 #include "msime/providers/date_time.h"
 #include "msime/punctuation.h"
+#include "output/english_spacing.h"
 #include "pipeline/local_candidates.h"
 
 #include <optional>
@@ -255,7 +256,7 @@ std::string Session::select(size_t index, std::optional<HanEdge> edge) {
         requery();
     }
     state.context.append(candidate.text);
-    return displayed;
+    return after_word(displayed, state.options);
 }
 
 std::string Session::commit_raw() {
@@ -271,7 +272,8 @@ std::string Session::space() {
     const CompositionView composition = impl_->composition.view();
     auto action = impl_->modes.space(impl_->mode_context(), composition, impl_->shown);
     if (!action) action = impl_->scheme().space(composition, impl_->shown);
-    return finish(*action);
+    const std::string text = finish(*action);
+    return *action == SpaceAction::CommitRaw ? after_word(text, impl_->options) : text;
 }
 
 std::string Session::enter() {

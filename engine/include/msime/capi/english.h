@@ -1,0 +1,14 @@
+#pragma once
+
+#include "msime/capi.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+const char *msime_finish(MsimeSession *session);
+const char *msime_enter(MsimeSession *session);
+
+#ifdef __cplusplus
+}
+#endif

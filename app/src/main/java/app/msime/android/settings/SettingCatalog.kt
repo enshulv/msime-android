@@ -1880,6 +1880,32 @@ object SettingCatalog {
             notice = ""
         ),
         SettingEntry(
+            key = "input.english_commit_with_space",
+            storage = "input.english_commit_with_space",
+            title = "英文上屏后补空格",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "input.enter_learns_english_word",
+            storage = "input.enter_learns_english_word",
+            title = "回车记住英文词",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
             key = "input.enumeration_comma_backslash",
             storage = "input.enumeration_comma_backslash",
             title = "反斜杠出顿号",
@@ -2149,7 +2175,10 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk5(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "keybindings.switch_language_ctrl",
             storage = "keybindings.switch_language_ctrl",
@@ -2175,10 +2204,7 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        )
-    )
-
-    private fun chunk5(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "keybindings.switch_language_shift",
             storage = "keybindings.switch_language_shift",

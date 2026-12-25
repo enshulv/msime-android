@@ -7,6 +7,7 @@ package app.msime.android.ime
 import app.msime.android.core.MsimeEngine
 import app.msime.android.engine.activeMode
 import app.msime.android.engine.enter
+import app.msime.android.engine.finishComposition
 import app.msime.android.keyboard.KeyboardLayouts
 import app.msime.android.settings.SettingsStore
 
@@ -18,6 +19,7 @@ class InputController(
     private val languages: LanguageState,
     private val settings: SettingsStore,
     private val records: ServiceRecords,
+    private val privacy: PrivacyGate,
     private val host: Host
 ) {
     interface Host {
@@ -35,7 +37,7 @@ class InputController(
     private val composer = Composer(
         { engine().composing() },
         { engine().preedit() },
-        { engine().space() },
+        { engine().finishComposition() },
         { engine().commitRaw() }
     )
 
@@ -189,7 +191,7 @@ class InputController(
         if (engine().composing()) {
             if (spellingZhuyin()) return commitConversion()
             val inMode = engine().activeMode() != null
-            val text = if (inMode) engine().enter() else engine().space()
+            val text = if (privacy.sensitive) engine().finishComposition() else engine().enter()
             commitFromEngine(text)
             host.refresh()
             if (inMode) return

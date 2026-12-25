@@ -539,6 +539,18 @@ object SettingKeys {
         fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
     }
 
+    object InputEnglishCommitWithSpace {
+        const val KEY = "input.english_commit_with_space"
+        const val STORAGE = "input.english_commit_with_space"
+        const val DEFAULT = true
+    }
+
+    object InputEnterLearnsEnglishWord {
+        const val KEY = "input.enter_learns_english_word"
+        const val STORAGE = "input.enter_learns_english_word"
+        const val DEFAULT = true
+    }
+
     object InputEnumerationCommaBackslash {
         const val KEY = "input.enumeration_comma_backslash"
         const val STORAGE = "input.enumeration_comma_backslash"

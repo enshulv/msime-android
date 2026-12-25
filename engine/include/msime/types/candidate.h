@@ -15,6 +15,7 @@ constexpr const char *kSentence = "sentence";
 constexpr const char *kPrefix = "prefix";
 constexpr const char *kUser = "user";
 constexpr const char *kEnglish = "english";
+constexpr const char *kCorrection = "english_correction";
 constexpr const char *kCompletion = "completion";
 constexpr const char *kRaw = "raw";
 constexpr const char *kNineKey = "ninekey";
@@ -41,6 +42,8 @@ struct Candidate {
     bool whole = true;    // covers the complete raw input
     int32_t weight = 0;
     bool is_user = false;
+    bool marked = false;
+    std::string word{};
 };
 
 } // namespace msime

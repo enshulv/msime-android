@@ -70,6 +70,8 @@
 | `input.chinese_ascii_spacing` | 关 |  | 中英文间自动加空格 | [text-output](features/text-output.md) |
 | `input.chinese_ascii_spacing_within_word` | 关 |  | 词条内部也加空格 | [text-output](features/text-output.md) |
 | `input.default_ime_mode` | chinese | chinese, english | 默认中英文 | [android-shell](features/android-shell.md) |
+| `input.english_commit_with_space` | 开 |  | 英文上屏后补空格 | [english](features/english.md) |
+| `input.enter_learns_english_word` | 开 |  | 回车记住英文词 | [english](features/english.md) |
 | `input.enumeration_comma_backslash` | 开 |  | 反斜杠出顿号 | [punctuation](features/punctuation.md) |
 | `input.enumeration_comma_slash` | 开 |  | 斜杠出顿号 | [punctuation](features/punctuation.md) |
 | `input.ime_mode_scope` | global | app, global | 中英文状态范围 | [android-shell](features/android-shell.md) |

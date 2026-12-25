@@ -10,6 +10,7 @@
 namespace msime {
 namespace learning {
 
+std::string stored_text(const std::vector<Candidate> &candidates, const std::string &text);
 bool is_builtin_source(const std::string &source);
 Candidate picked_candidate(const std::vector<Candidate> &candidates, size_t index, std::optional<HanEdge> edge);
 void record_selection(UserDictionary &user, const Candidate &candidate, const std::string &raw);

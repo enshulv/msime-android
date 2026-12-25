@@ -54,7 +54,7 @@ int main(int argc, char **argv) {
     msime_set_scheme(s, 0);
 
     msime_clear(s);
-    CHECK(std::string(msime_enter(s)) == " ");
+    CHECK(std::string(msime_enter(s)) == "");
     enter_keys(s, "nihao");
     CHECK(std::string(msime_enter(s)) == "你好");
     const auto as_typed = [s](const std::string &word) {

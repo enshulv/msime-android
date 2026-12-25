@@ -9,8 +9,9 @@ class QuanpinScheme : public Scheme {
   public:
     SchemeTraits traits() const override { return {true, true, false, true, true, true, true, false, true}; }
 
-    KeyAction letter(const CompositionView &, const SessionOptions &, char ch) const override {
-        return is_ascii_letter(ch) || ch == '\'' ? KeyAction::Accept : KeyAction::Reject;
+    KeyAction letter(const CompositionView &composition, const SessionOptions &, char ch) const override {
+        const bool boundary = ch == '\'' && !composition.keys.empty();
+        return is_ascii_letter(ch) || boundary ? KeyAction::Accept : KeyAction::Reject;
     }
 
     std::string preedit(const CompositionView &composition, const HelpcodeSplit &helpcode) const override {

@@ -82,6 +82,7 @@ std::vector<Segmentation> segment_input(const std::string &input) {
                         merged.syllables.push_back(syl);
                         merged.offsets.push_back(offset);
                     }
+                    if (ci + 1 < chunks.size() && !merged.offsets.empty()) ++merged.offsets.back();
                     next.push_back(std::move(merged));
                     if (next.size() >= 16) break;
                 }

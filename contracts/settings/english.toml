@@ -1,0 +1,23 @@
+[[setting]]
+key = "input.english_commit_with_space"
+storage = "input.english_commit_with_space"
+type = "bool"
+default = true
+scope = "engine"
+effect = "none"
+secret = false
+windows_default = true
+title = "英文上屏后补空格"
+member = "english_commit_with_space"
+
+[[setting]]
+key = "input.enter_learns_english_word"
+storage = "input.enter_learns_english_word"
+type = "bool"
+default = true
+scope = "engine"
+effect = "none"
+secret = false
+windows_default = true
+title = "回车记住英文词"
+member = "enter_learns_english_word"

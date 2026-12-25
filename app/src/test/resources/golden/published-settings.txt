@@ -26,6 +26,8 @@ helpcode_scheme 0 off,ziranma,xiaohe,lantian,shouyou2_0,shouyouplus,jiajia
 input.chinese_ascii_spacing false
 input.chinese_ascii_spacing_within_word false
 input.default_ime_mode chinese chinese,english
+input.english_commit_with_space true
+input.enter_learns_english_word true
 input.enumeration_comma_backslash true
 input.enumeration_comma_slash true
 input.ime_mode_scope global app,global

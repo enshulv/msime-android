@@ -56,6 +56,8 @@ struct SessionOptions {
     bool traditional = false;
     bool chinese_ascii_spacing = false;
     bool chinese_ascii_spacing_within_word = false;
+    bool english_commit_with_space = true;
+    bool enter_learns_english_word = true;
     bool enumeration_comma_backslash = true;
     bool enumeration_comma_slash = true;
     bool paired_punctuation = true;

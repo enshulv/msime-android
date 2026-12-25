@@ -50,6 +50,7 @@ class Dictionary {
 
   private:
     bool loaded_ = false;
+    bool english_ = false;
     uint64_t revision_ = 0;
     std::vector<WordItem> items_;
     std::unordered_map<std::string, std::vector<const WordItem *>> by_key_;

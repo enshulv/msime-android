@@ -3,6 +3,7 @@
 #include "msime/lookup/lattice.h"
 #include "msime/lookup/wubi.h"
 #include "msime/lookup/zhuyin.h"
+#include "msime/utf8.h"
 
 namespace msime {
 
@@ -26,7 +27,37 @@ std::vector<CandidateGroup> single(std::vector<Candidate> candidates) {
     return groups;
 }
 
+std::vector<EnglishWord> all_words(const Dictionary &english) {
+    std::vector<EnglishWord> words;
+    words.reserve(english.size());
+    for (char initial = 'a'; initial <= 'z'; ++initial) {
+        for (const auto *item : english.lookup_raw_prefix(std::string(1, initial), english.size())) {
+            words.push_back({item->value, item->weight});
+        }
+    }
+    return words;
+}
+
 } // namespace
+
+std::vector<Candidate> Lookup::correct_english(const Query &query) {
+    const Dictionary *english = query.resources.english;
+    if (!english || !english->loaded()) return {};
+    if (!corrector_ || corrected_from_ != english || corrected_size_ != english->size()) {
+        corrector_ = std::make_unique<EnglishCorrector>(all_words(*english));
+        corrected_from_ = english;
+        corrected_size_ = english->size();
+    }
+    std::vector<Candidate> out;
+    for (auto &word : corrector_->correct(query.composition.keys)) {
+        Candidate candidate;
+        candidate.text = std::move(word.text);
+        candidate.key = to_lower_ascii(candidate.text);
+        candidate.weight = word.weight;
+        out.push_back(std::move(candidate));
+    }
+    return out;
+}
 
 std::vector<CandidateGroup> Lookup::find(const Query &query, const Reading &reading) {
     const Resources &resources = query.resources;

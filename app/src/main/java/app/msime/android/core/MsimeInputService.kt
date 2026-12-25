@@ -133,7 +133,7 @@ class MsimeInputService :
         languages = LanguageState(settings, AppModeRepository.of(this)).apply { adoptLegacyChoice() }
         records = ServiceRecords(this, settings, privacy)
         records.started()
-        input = InputController({ liveEngine }, editor, languages, settings, records, inputHost())
+        input = InputController({ liveEngine }, editor, languages, settings, records, privacy, inputHost())
         hardware = HardwareInput({ engine }, editor, languages, settings, records, hardwareSurface)
         preeditStyle = PreeditStyle.read(settings)
         clipboard = ClipboardHistory(this)

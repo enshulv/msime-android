@@ -3,6 +3,7 @@
 #include "arrangement/arrangement.h"
 #include "arrangement/code_table.h"
 #include "msime/lookup/wubi.h"
+#include "pipeline/english.h"
 #include "providers/providers.h"
 #include "schemes/helpcode_split.h"
 
@@ -50,6 +51,9 @@ LocalCandidates find_local(const Query &query, const ModeSet &modes, const Schem
     LocalCandidates local;
     if (modes.query(query, local.candidates)) {
         local.taken_by_mode = true;
+        if (query.options.mode == InputMode::English && !query.traits.grid_english) {
+            finish_english(query, lookup, local.candidates);
+        }
         local.helpcode = previous;
         return local;
     }

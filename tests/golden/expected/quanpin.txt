@@ -255,7 +255,7 @@ iPhone [iphone|iphone] 1 d6f808dbd54d7c6e ~ iphone/raw//6
 space => iPhone
   [|] 0 14650fb0739d0383
 ## type shijie
-s [s|s] 50 85a86f01335604d6 ~ 上/prefix/s/1 ~ 上的/prefix/s/1 ~ 上面/prefix/s/1 ~ 三/prefix/s/1 ~ 三个/prefix/s/1 ~ 少/prefix/s/1 ~ 稍微/prefix/s/1 ~ 设备/prefix/s/1
+s [s|s] 50 6a5fd3d551b44a24 ~ 上/prefix/s/1 ~ 上的/prefix/s/1 ~ 上面/prefix/s/1 ~ 三/prefix/s/1 ~ 三个/prefix/s/1 ~ 少/prefix/s/1 ~ 稍微/prefix/s/1 ~ 设备/prefix/s/1
 h [sh|sh] 62 f8474b31a959d373 ~ 上/prefix/sh/2 ~ 设计/prefix/sh/2 ~ 什么/prefix/sh/2 ~ 甚么/prefix/sh/2 ~ 上的/prefix/sh/2 ~ 上面/prefix/sh/2 ~ 社会/prefix/sh/2 ~ 谁/prefix/sh/2
 i [shi|shi] 38 e0b6e6ffcd137897 ~ 是/quanpin/shi/3 ~ 时/quanpin/shi/3 ~ 十/quanpin/shi/3 ~ 事/quanpin/shi/3 ~ 拾/quanpin/shi/3 ~ 使/quanpin/shi/3 ~ 市/quanpin/shi/3 ~ 式/quanpin/shi/3
 j [shij|shij] 41 76eb6e7cc6b598fa ~ 时间/prefix/shij/4 ~ 世界/prefix/shij/4 ~ 实际上/prefix/shij/4 ~ 实际/prefix/shij/4 ~ 事件/prefix/shij/4 ~ 世纪/prefix/shij/4 ~ 视角/prefix/shij/4 ~ 实践/prefix/shij/4
@@ -265,7 +265,7 @@ e [shi_jie|shijie] 19 b38eadf37aa1f5f1 ~ 世界/quanpin/shijie/6 ~ 时节/quanpi
 < [shij|shij] 41 76eb6e7cc6b598fa ~ 时间/prefix/shij/4 ~ 世界/prefix/shij/4 ~ 实际上/prefix/shij/4 ~ 实际/prefix/shij/4 ~ 事件/prefix/shij/4 ~ 世纪/prefix/shij/4 ~ 视角/prefix/shij/4 ~ 实践/prefix/shij/4
 < [shi|shi] 38 e0b6e6ffcd137897 ~ 是/quanpin/shi/3 ~ 时/quanpin/shi/3 ~ 十/quanpin/shi/3 ~ 事/quanpin/shi/3 ~ 拾/quanpin/shi/3 ~ 使/quanpin/shi/3 ~ 市/quanpin/shi/3 ~ 式/quanpin/shi/3
 < [sh|sh] 62 f8474b31a959d373 ~ 上/prefix/sh/2 ~ 设计/prefix/sh/2 ~ 什么/prefix/sh/2 ~ 甚么/prefix/sh/2 ~ 上的/prefix/sh/2 ~ 上面/prefix/sh/2 ~ 社会/prefix/sh/2 ~ 谁/prefix/sh/2
-< [s|s] 50 85a86f01335604d6 ~ 上/prefix/s/1 ~ 上的/prefix/s/1 ~ 上面/prefix/s/1 ~ 三/prefix/s/1 ~ 三个/prefix/s/1 ~ 少/prefix/s/1 ~ 稍微/prefix/s/1 ~ 设备/prefix/s/1
+< [s|s] 50 6a5fd3d551b44a24 ~ 上/prefix/s/1 ~ 上的/prefix/s/1 ~ 上面/prefix/s/1 ~ 三/prefix/s/1 ~ 三个/prefix/s/1 ~ 少/prefix/s/1 ~ 稍微/prefix/s/1 ~ 设备/prefix/s/1
 < [|] 0 14650fb0739d0383
 <empty 0
 ## partial nihaoshijie
