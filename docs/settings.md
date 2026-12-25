@@ -7,6 +7,7 @@
 | 键 | 默认 | 范围 | 标题 | 规格 |
 |---|---|---|---|---|
 | `android.candidate_auto_learn` | 开 |  | 候选自动学习 |  |
+| `android.candidate_swipe_paging` | 开 |  | 滑动候选条翻页 | [android-shell](features/android-shell.md) |
 | `android.chinese_punctuation` | 开 |  | 中文标点 | [punctuation](features/punctuation.md) |
 | `android.clipboard_limit` | 50 | 50, 100, 200, 500, 1000 | 剪贴板历史容量 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.engine_scheme` | quanpin | quanpin, shuangpin, ninekey, wubi, zhuyin | 引擎输入方案 |  |
@@ -52,10 +53,16 @@
 | `appearance.tsf_preedit_style` | pinyin | raw, pinyin, empty | 行内预编辑样式 | [android-shell](features/android-shell.md) |
 | `association.prefix_completion` | 开 |  | 长词前缀补全 | [quanpin](features/quanpin.md) |
 | `association.sentence_wordlattice` | 开 |  | 整句输入（词格） | [japanese](features/japanese.md) |
+| `general.candidate_arrow_navigation` | 开 |  | 方向键移动候选 | [android-shell](features/android-shell.md) |
 | `general.cn_en_mixed_input` | 开 |  | 英文候选混输 | [english](features/english.md) |
 | `general.diagnostic_log` | 关 |  | 诊断日志 | [statistics](features/statistics.md) |
 | `general.emoji_mixed_input` | 开 |  | Emoji 混入候选 | [mixed-candidates](features/mixed-candidates.md) |
 | `general.kaomoji_mixed_input` | 开 |  | 颜文字混入候选 | [mixed-candidates](features/mixed-candidates.md) |
+| `general.paging_brackets` | 关 |  | 方括号翻页 | [android-shell](features/android-shell.md) |
+| `general.paging_comma_period` | 开 |  | 逗号句号翻页 | [android-shell](features/android-shell.md) |
+| `general.paging_minus_equal` | 开 |  | 减号等号翻页 | [android-shell](features/android-shell.md) |
+| `general.paging_page_up_down` | 开 |  | PageUp/PageDown 翻页 | [android-shell](features/android-shell.md) |
+| `general.paging_tab` | 开 |  | Tab 翻页 | [android-shell](features/android-shell.md) |
 | `input.character_set` | simplified | simplified, traditional | 繁体输出 | [text-output](features/text-output.md) |
 | `input.chinese_ascii_spacing` | 关 |  | 中英文间自动加空格 | [text-output](features/text-output.md) |
 | `input.chinese_ascii_spacing_within_word` | 关 |  | 词条内部也加空格 | [text-output](features/text-output.md) |
@@ -66,20 +73,36 @@
 | `input.mode` | chinese | chinese, japanese | 日语罗马音输入 | [android-shell](features/android-shell.md) |
 | `input.paired_punctuation` | 开 |  | 成对标点补全 | [punctuation](features/punctuation.md) |
 | `input.punctuation_lock` | follow | follow, chinese, english | 标点锁定 | [android-shell](features/android-shell.md) |
+| `input.quanpin_quote_selects_third` | 关 |  | 全拼单引号选第三候选 | [quanpin](features/quanpin.md) |
 | `input.schema` | quanpin | quanpin, shuangpin, wubi, zhuyin | 中文输入方案 | [wubi](features/wubi.md) |
+| `input.second_third_ctrl` | 关 |  | Ctrl 选二三候选 | [quanpin](features/quanpin.md) |
+| `input.second_third_semicolon_quote` | 关 |  | 分号与单引号选二三候选 | [quanpin](features/quanpin.md) |
+| `input.second_third_shift` | 关 |  | Shift 选二三候选 | [quanpin](features/quanpin.md) |
 | `input.shuangpin_schema` | xiaohe | xiaohe, ziranma, shoudao, microsoft, sogou, ziguang, zhinengabc, guobiao, pinyinjiajia | 双拼方案 | [shuangpin](features/shuangpin.md) |
 | `input.smart_punctuation` | 开 |  | 智能标点 | [punctuation](features/punctuation.md) |
 | `input.smart_punctuation_direct_digit` | 关 |  | 数字后直出英文标点 | [punctuation](features/punctuation.md) |
 | `input.smart_punctuation_direct_letter` | 关 |  | 字母后直出英文标点 | [punctuation](features/punctuation.md) |
 | `input.smart_punctuation_repeat_to_chinese` | 关 |  | 同键转回中文标点 | [punctuation](features/punctuation.md) |
 | `input.smart_punctuation_space_convert` | 开 |  | 中文标点后按空格转英文 | [punctuation](features/punctuation.md) |
+| `input.vim_mode_apps` | 空 |  | Vim 模式应用 | [android-shell](features/android-shell.md) |
+| `input.word_to_character` | 开 |  | 以词定字 | [quanpin](features/quanpin.md) |
+| `input.word_to_character_keys` | brackets | brackets, minus_equal | 以词定字按键 | [quanpin](features/quanpin.md) |
 | `input.wubi_code_hint` | 关 |  | 五笔编码提示 | [wubi](features/wubi.md) |
 | `input.wubi_fifth_code_top_commit` | 开 |  | 第五码顶字上屏 | [wubi](features/wubi.md) |
 | `input.wubi_four_code_auto_commit` | 开 |  | 四码唯一自动上屏 | [wubi](features/wubi.md) |
 | `input.wubi_mixed_pinyin` | 关 |  | 五笔拼音混输 | [wubi](features/wubi.md) |
 | `input.wubi_schema` | wubi86 | wubi86, wubi98, wubixsj | 五笔版本 | [wubi](features/wubi.md) |
 | `input.wubi_z_mode` | off | off, wildcard | 五笔 z 键 | [wubi](features/wubi.md) |
+| `keybindings.commit_pinyin_shift_enter` | 开 |  | Shift+回车上屏全拼 | [android-shell](features/android-shell.md) |
 | `keybindings.language_switch_target` | follow | follow, chinese_japanese | 语言切换目标 | [android-shell](features/android-shell.md) |
+| `keybindings.switch_language_ctrl` | 关 |  | Ctrl 切换中英文 | [android-shell](features/android-shell.md) |
+| `keybindings.switch_language_ctrl_alt_space` | 开 |  | Ctrl+Alt+Space 切换中英文 | [android-shell](features/android-shell.md) |
+| `keybindings.switch_language_shift` | 开 |  | Shift 切换中英文 | [android-shell](features/android-shell.md) |
+| `keybindings.toggle_character_set_ctrl_shift_f` | 开 |  | Ctrl+Shift+F 切换简繁 | [android-shell](features/android-shell.md) |
+| `keybindings.toggle_english_candidates` | Ctrl+Shift+KeyE |  | 英文候选模式快捷键 | [android-shell](features/android-shell.md) |
+| `keybindings.toggle_full_width` | Ctrl+Shift+Space |  | 全半角快捷键 | [android-shell](features/android-shell.md) |
+| `keybindings.toggle_japanese_ctrl_shift_r` | 关 |  | Ctrl+Shift+R 切换中日文 | [android-shell](features/android-shell.md) |
+| `keybindings.toggle_punctuation` | Ctrl+Period |  | 中英标点快捷键 | [android-shell](features/android-shell.md) |
 | `network.proxy_mode` | system | system, none, custom | 代理方式 | [network](features/network.md) |
 | `network.proxy_server` | 空 |  | HTTP 代理地址（主机:端口） | [network](features/network.md) |
 | `statistics.enabled` | 关 |  | 输入统计 | [statistics](features/statistics.md) |

@@ -97,6 +97,24 @@
                 android:resource="@string/diagnostic_log_title" />
         </activity>
 
+        <activity
+            android:name=".home.VimAppsActivity"
+            android:exported="false"
+            android:label="@string/vim_apps_title">
+            <intent-filter>
+                <action android:name="app.msime.android.action.SETTINGS_ENTRY" />
+            </intent-filter>
+            <meta-data
+                android:name="app.msime.android.settings.PAGE"
+                android:value="language" />
+            <meta-data
+                android:name="app.msime.android.settings.SECTION"
+                android:value="Vim" />
+            <meta-data
+                android:name="app.msime.android.settings.SYNONYMS"
+                android:value="vim" />
+        </activity>
+
         <service
             android:name=".core.MsimeInputService"
             android:exported="true"

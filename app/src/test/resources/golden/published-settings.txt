@@ -1,3 +1,4 @@
+android.candidate_swipe_paging true
 appearance.candidate_window_preedit_style pinyin pinyin,empty
 appearance.english_font 
 appearance.font Noto Sans SC
@@ -10,7 +11,13 @@ clipboard_enabled true
 clipboard_limit 50 50,100,200,500,1000
 expanded_grid_columns 4
 fuzzy_rules 0
+general.candidate_arrow_navigation true
 general.diagnostic_log false
+general.paging_brackets false
+general.paging_comma_period true
+general.paging_minus_equal true
+general.paging_page_up_down true
+general.paging_tab true
 haptic_mode 0 follow_system,enabled,disabled
 helpcode_scheme 0 off,ziranma,xiaohe,lantian,shouyou2_0,shouyouplus,jiajia
 input.chinese_ascii_spacing false
@@ -20,11 +27,18 @@ input.enumeration_comma_backslash true
 input.enumeration_comma_slash true
 input.ime_mode_scope global app,global
 input.punctuation_lock follow follow,chinese,english
+input.quanpin_quote_selects_third false
+input.second_third_ctrl false
+input.second_third_semicolon_quote false
+input.second_third_shift false
 input.smart_punctuation true
 input.smart_punctuation_direct_digit false
 input.smart_punctuation_direct_letter false
 input.smart_punctuation_repeat_to_chinese false
 input.smart_punctuation_space_convert true
+input.vim_mode_apps []
+input.word_to_character true
+input.word_to_character_keys brackets brackets,minus_equal
 input.wubi_code_hint false
 input.wubi_fifth_code_top_commit true
 input.wubi_four_code_auto_commit true
@@ -37,7 +51,16 @@ key_border_stroke false
 key_h_margin 0
 key_radius 6
 key_v_margin 0
+keybindings.commit_pinyin_shift_enter true
 keybindings.language_switch_target follow follow,chinese_japanese
+keybindings.switch_language_ctrl false
+keybindings.switch_language_ctrl_alt_space true
+keybindings.switch_language_shift true
+keybindings.toggle_character_set_ctrl_shift_f true
+keybindings.toggle_english_candidates Ctrl+Shift+KeyE
+keybindings.toggle_full_width Ctrl+Shift+Space
+keybindings.toggle_japanese_ctrl_shift_r false
+keybindings.toggle_punctuation Ctrl+Period
 keyboard_height_percent 0
 keyboard_theme auto auto,material_light,material_dark,pixel_light,pixel_dark,nord_dark,amoled_black,transparent_dark
 keyboard_type 0 full,nine,fourteen,eighteen

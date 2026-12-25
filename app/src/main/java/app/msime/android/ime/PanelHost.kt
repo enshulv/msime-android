@@ -25,6 +25,7 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
     var surface: Surface = Surface.Keyboard
         private set
 
+    var softKeys = true
     var labelled = true
 
     private val registered = ArrayList<KeyboardPanel>()
@@ -66,7 +67,7 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
         val preeditChanged = views.preedit?.let { visible(it, shown.preedit && labelled) } == true
         visible(views.toolbar, shown.toolbar)
         visible(views.candidateBar, shown.candidateBar)
-        visible(views.keyboard, shown.keyboard)
+        visible(views.keyboard, shown.keyboard && softKeys)
         visible(views.expanded, shown.expanded)
         visible(views.container, shown.panel != null)
         val panel = shown.panel ?: return preeditChanged

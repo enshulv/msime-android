@@ -42,3 +42,12 @@ page = "language"
 section = "输入方案"
 order = 230
 labels = ["每个应用分别记", "全局共用"]
+
+[[setting]]
+key = "input.vim_mode_apps"
+storage = "input.vim_mode_apps"
+type = "string_list"
+default = []
+scope = "service"
+secret = false
+title = "Vim 模式应用"

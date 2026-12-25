@@ -17,6 +17,9 @@ class EditorGateway(
     val connected: Boolean
         get() = connection() != null
 
+    val inputType: Int
+        get() = info()?.inputType ?: 0
+
     fun commit(text: String): Boolean {
         val target = connection() ?: return false
         target.commitText(text, 1)

@@ -8,6 +8,12 @@ object SettingKeys {
         const val DEFAULT = true
     }
 
+    object AndroidCandidateSwipePaging {
+        const val KEY = "android.candidate_swipe_paging"
+        const val STORAGE = "android.candidate_swipe_paging"
+        const val DEFAULT = true
+    }
+
     object AndroidChinesePunctuation {
         const val KEY = "android.chinese_punctuation"
         const val STORAGE = "opt_chinese_punctuation"
@@ -412,6 +418,12 @@ object SettingKeys {
         const val DEFAULT = true
     }
 
+    object GeneralCandidateArrowNavigation {
+        const val KEY = "general.candidate_arrow_navigation"
+        const val STORAGE = "general.candidate_arrow_navigation"
+        const val DEFAULT = true
+    }
+
     object GeneralCnEnMixedInput {
         const val KEY = "general.cn_en_mixed_input"
         const val STORAGE = "opt_english_mix"
@@ -433,6 +445,36 @@ object SettingKeys {
     object GeneralKaomojiMixedInput {
         const val KEY = "general.kaomoji_mixed_input"
         const val STORAGE = "opt_mixed_kaomoji"
+        const val DEFAULT = true
+    }
+
+    object GeneralPagingBrackets {
+        const val KEY = "general.paging_brackets"
+        const val STORAGE = "general.paging_brackets"
+        const val DEFAULT = false
+    }
+
+    object GeneralPagingCommaPeriod {
+        const val KEY = "general.paging_comma_period"
+        const val STORAGE = "general.paging_comma_period"
+        const val DEFAULT = true
+    }
+
+    object GeneralPagingMinusEqual {
+        const val KEY = "general.paging_minus_equal"
+        const val STORAGE = "general.paging_minus_equal"
+        const val DEFAULT = true
+    }
+
+    object GeneralPagingPageUpDown {
+        const val KEY = "general.paging_page_up_down"
+        const val STORAGE = "general.paging_page_up_down"
+        const val DEFAULT = true
+    }
+
+    object GeneralPagingTab {
+        const val KEY = "general.paging_tab"
+        const val STORAGE = "general.paging_tab"
         const val DEFAULT = true
     }
 
@@ -525,6 +567,12 @@ object SettingKeys {
         fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
     }
 
+    object InputQuanpinQuoteSelectsThird {
+        const val KEY = "input.quanpin_quote_selects_third"
+        const val STORAGE = "input.quanpin_quote_selects_third"
+        const val DEFAULT = false
+    }
+
     object InputSchema {
         const val KEY = "input.schema"
         const val STORAGE = "chinese_scheme"
@@ -537,6 +585,24 @@ object SettingKeys {
                 "zhuyin"
             )
         fun read(stored: Int): Int = if (stored in VALUES.indices) stored else DEFAULT
+    }
+
+    object InputSecondThirdCtrl {
+        const val KEY = "input.second_third_ctrl"
+        const val STORAGE = "input.second_third_ctrl"
+        const val DEFAULT = false
+    }
+
+    object InputSecondThirdSemicolonQuote {
+        const val KEY = "input.second_third_semicolon_quote"
+        const val STORAGE = "input.second_third_semicolon_quote"
+        const val DEFAULT = false
+    }
+
+    object InputSecondThirdShift {
+        const val KEY = "input.second_third_shift"
+        const val STORAGE = "input.second_third_shift"
+        const val DEFAULT = false
     }
 
     object InputShuangpinSchema {
@@ -588,6 +654,31 @@ object SettingKeys {
         const val DEFAULT = true
     }
 
+    object InputVimModeApps {
+        const val KEY = "input.vim_mode_apps"
+        const val STORAGE = "input.vim_mode_apps"
+        val DEFAULT = emptyList<String>()
+        const val SEPARATOR = ","
+    }
+
+    object InputWordToCharacter {
+        const val KEY = "input.word_to_character"
+        const val STORAGE = "input.word_to_character"
+        const val DEFAULT = true
+    }
+
+    object InputWordToCharacterKeys {
+        const val KEY = "input.word_to_character_keys"
+        const val STORAGE = "input.word_to_character_keys"
+        const val DEFAULT = "brackets"
+        val VALUES =
+            listOf(
+                "brackets",
+                "minus_equal"
+            )
+        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
+    }
+
     object InputWubiCodeHint {
         const val KEY = "input.wubi_code_hint"
         const val STORAGE = "input.wubi_code_hint"
@@ -637,6 +728,12 @@ object SettingKeys {
         fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
     }
 
+    object KeybindingsCommitPinyinShiftEnter {
+        const val KEY = "keybindings.commit_pinyin_shift_enter"
+        const val STORAGE = "keybindings.commit_pinyin_shift_enter"
+        const val DEFAULT = true
+    }
+
     object KeybindingsLanguageSwitchTarget {
         const val KEY = "keybindings.language_switch_target"
         const val STORAGE = "keybindings.language_switch_target"
@@ -647,6 +744,54 @@ object SettingKeys {
                 "chinese_japanese"
             )
         fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
+    }
+
+    object KeybindingsSwitchLanguageCtrl {
+        const val KEY = "keybindings.switch_language_ctrl"
+        const val STORAGE = "keybindings.switch_language_ctrl"
+        const val DEFAULT = false
+    }
+
+    object KeybindingsSwitchLanguageCtrlAltSpace {
+        const val KEY = "keybindings.switch_language_ctrl_alt_space"
+        const val STORAGE = "keybindings.switch_language_ctrl_alt_space"
+        const val DEFAULT = true
+    }
+
+    object KeybindingsSwitchLanguageShift {
+        const val KEY = "keybindings.switch_language_shift"
+        const val STORAGE = "keybindings.switch_language_shift"
+        const val DEFAULT = true
+    }
+
+    object KeybindingsToggleCharacterSetCtrlShiftF {
+        const val KEY = "keybindings.toggle_character_set_ctrl_shift_f"
+        const val STORAGE = "keybindings.toggle_character_set_ctrl_shift_f"
+        const val DEFAULT = true
+    }
+
+    object KeybindingsToggleEnglishCandidates {
+        const val KEY = "keybindings.toggle_english_candidates"
+        const val STORAGE = "keybindings.toggle_english_candidates"
+        const val DEFAULT = "Ctrl+Shift+KeyE"
+    }
+
+    object KeybindingsToggleFullWidth {
+        const val KEY = "keybindings.toggle_full_width"
+        const val STORAGE = "keybindings.toggle_full_width"
+        const val DEFAULT = "Ctrl+Shift+Space"
+    }
+
+    object KeybindingsToggleJapaneseCtrlShiftR {
+        const val KEY = "keybindings.toggle_japanese_ctrl_shift_r"
+        const val STORAGE = "keybindings.toggle_japanese_ctrl_shift_r"
+        const val DEFAULT = false
+    }
+
+    object KeybindingsTogglePunctuation {
+        const val KEY = "keybindings.toggle_punctuation"
+        const val STORAGE = "keybindings.toggle_punctuation"
+        const val DEFAULT = "Ctrl+Period"
     }
 
     object NetworkProxyMode {

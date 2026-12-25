@@ -5,4 +5,9 @@
     <string name="settings_title">msime-android Settings</string>
     <string name="dictionary_title">User dictionary &amp; quick phrases</string>
     <string name="subtype_zh_label">Chinese (Simplified)</string>
+    <string name="vim_apps_title">Vim apps</string>
+    <string name="vim_apps_summary">Switch to English when Esc on a physical keyboard is pressed in these apps</string>
+    <string name="vim_apps_package_hint">App package name</string>
+    <string name="vim_apps_add">Add</string>
+    <string name="vim_apps_invalid">This is not an app package name</string>
 </resources>

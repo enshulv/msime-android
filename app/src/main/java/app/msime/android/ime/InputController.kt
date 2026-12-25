@@ -110,10 +110,10 @@ class InputController(
         refreshAfterDrain(prefix)
     }
 
-    fun leaveForLanguageSwitch() {
+    fun leaveForLanguageSwitch(fullKeys: Boolean = false) {
         val engine = engine()
         if (!engine.composing()) return
-        val letterKeys = settings.keyboardType() == SettingsStore.KEYBOARD_26
+        val letterKeys = fullKeys || settings.keyboardType() == SettingsStore.KEYBOARD_26
         val spelled = when (languages.mode) {
             MsimeEngine.MODE_ENGLISH -> letterKeys
 

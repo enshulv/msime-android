@@ -22,6 +22,13 @@ object EditorTraits {
         }
     }
 
+    fun isNumeric(inputType: Int): Boolean {
+        val type = inputType and InputType.TYPE_MASK_CLASS
+        return type == InputType.TYPE_CLASS_NUMBER ||
+            type == InputType.TYPE_CLASS_PHONE ||
+            type == InputType.TYPE_CLASS_DATETIME
+    }
+
     private fun isWebEditText(inputType: Int): Boolean =
         inputType and (InputType.TYPE_MASK_CLASS or InputType.TYPE_MASK_VARIATION) ==
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT

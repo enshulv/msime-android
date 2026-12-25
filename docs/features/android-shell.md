@@ -1,10 +1,9 @@
 # 安卓壳层：设置与交互
 
-管辖代码：`app/src/main/java/app/msime/android/ime/`、`app/src/main/java/app/msime/android/core/MsimeInputService.kt`、`app/src/main/java/app/msime/android/settings/`、`app/src/main/java/app/msime/android/home/`
+管辖代码：`app/src/main/java/app/msime/android/ime/`、`app/src/main/java/app/msime/android/core/MsimeInputService.kt`、`app/src/main/java/app/msime/android/settings/`、`app/src/main/java/app/msime/android/home/`、`app/src/main/java/app/msime/android/data/AppModeRepository.kt`
 
-<!-- 不在本仓：keybindings.switch_language_shift keybindings.switch_language_ctrl keybindings.switch_language_ctrl_alt_space keybindings.toggle_english_candidates keybindings.toggle_full_width keybindings.toggle_punctuation keybindings.toggle_character_set_ctrl_shift_f keybindings.toggle_japanese_ctrl_shift_r keybindings.commit_pinyin_shift_enter -->
-<!-- 不在本仓：skin.toml chinese_japanese input.vim_mode_apps android.candidate_swipe_paging general.paging_minus_equal -->
-<!-- 不在本仓：general.paging_comma_period general.paging_brackets general.paging_tab general.paging_page_up_down general.candidate_arrow_navigation input.shuangpin_preedit_mode -->
+<!-- 不在本仓：skin.toml -->
+<!-- 不在本仓：input.shuangpin_preedit_mode -->
 <!-- 不在本仓：appearance.font_size appearance.cand_text_color appearance.first_candidate_text_color appearance.first_candidate_background appearance.candidate_window_preedit_shuangpin_quanpin -->
 
 本页给实现与测试的人，规定设置页结构、语言与模式、按应用记忆、敏感输入、外接键盘、候选条外观、长按菜单、主题、字体，以及改动时不得回归的现有能力。
@@ -125,7 +124,7 @@ Windows 的十五个分区并成九类。辅助码只有几行，放在方案旁
 4. 离开应用或重新进入插入状态时不自动切回中文。
 5. 应用不经输入法、自己生成的 Esc（例如终端的附加按键栏）收不到，不处理。
 
-设置页列出最近用过本输入法的应用供勾选，另可手输包名。不申请查询全部应用的权限；取不到应用名时显示包名。
+设置页列出最近用过本输入法的应用供勾选，另可手输包名。不申请查询全部应用的权限；取不到应用名时显示包名。最近用过的应用只在按应用分别记开着时记录，密码框与无痕输入框永远不记。
 
 | 按键 | 条件 | 结果 |
 |---|---|---|
@@ -170,13 +169,21 @@ Windows 的十五个分区并成九类。辅助码只有几行，放在方案旁
 
 软键盘收起时，输入法在屏幕底部只显示顶行：组字时是候选条和预编辑标签，空闲时是工具栏。不做跟随光标的浮动候选窗。
 
+接着外接键盘时，应用不带显式标记的弹出请求也接受。窗口没显示时敲字母，先请求显示；拿不到窗口时按键交给应用，不吞键。组字中打开着面板时，先收掉面板。
+
+外接键盘在这些情况下不接管按键：
+
+- 当前没有输入框，系统给的只是备用连接。单按 Shift 也不切换。输入类型为空但有真实连接的输入框（终端类）照常使用。
+- 数字、电话、日期时间类输入框的可打印键。
+- 非 ASCII 字符和数字小键盘的 `.`、`/`。组字中先上屏高亮候选，再交给应用。
+
 组字与候选按键：
 
 | 按键 | 组字中 | 没有组字 |
 |---|---|---|
 | 字母 | 进组合 | 中文、日文状态开始组字；英文状态按现有英文规则 |
-| `1`–`9` | 选当前页第 N 个 | 照常输入 |
-| 空格 | 上屏高亮候选 | 照常输入 |
+| `1`–`9` | 选当前页第 N 个，超出本页个数时不选 | 照常输入，全角开启时见 [text-output.md](text-output.md) |
+| 空格 | 上屏高亮候选 | 照常输入，全角开启时见 [text-output.md](text-output.md) |
 | 回车 | 上屏已键入的原始字母 | 交给应用 |
 | Shift+回车 | 双拼时上屏转换后的全拼，其他方案同回车 | 交给应用 |
 | 退格 | 删一步 | 交给应用 |
@@ -184,7 +191,8 @@ Windows 的十五个分区并成九类。辅助码只有几行，放在方案旁
 | 方向键 | 移动高亮，跨页时翻页 | 交给应用 |
 | 标点 | 先上屏高亮候选，再出标点 | 按当前标点设置出标点 |
 
-- 序号按当前页从 1 编号。软键盘的现有序号显示不变。
+- 外接键盘在用时，候选条的序号按当前页从 1 编号，数字超出本页个数时不选。软键盘的现有序号显示不变。
+- 长按 Esc 与回车只处理第一下，重复事件不交给应用。
 - 某个方案把数字或标点当作编码键时（V 模式、注音、双拼的 `;`、隔音符），编码优先。
 - 带 Ctrl、Alt、Meta 且没有绑定的组合原样交给应用。
 - 软键盘的回车行为不变。
@@ -211,7 +219,7 @@ Windows 的十五个分区并成九类。辅助码只有几行，放在方案旁
 3. 首页按上页、末页按下页没有效果，按键不交给应用。
 4. 关闭后该键按原含义处理。
 5. 展开网格打开时，翻页键翻网格的页。
-6. `[` `]` 用作以词定字时，以词定字优先。
+6. `[` `]` 同时设为翻页键与以词定字时，翻页优先，见 [quanpin.md](quanpin.md)〈以词定字〉。
 7. 不支持鼠标滚轮翻页。
 
 触屏沿用现有的箭头、候选条左右滑动和空格滑动。候选条滑动翻页另给一个开关 `android.candidate_swipe_paging`，默认开；关闭后只用箭头和空格滑动。
@@ -228,7 +236,7 @@ Windows 的十五个分区并成九类。辅助码只有几行，放在方案旁
 | 英文候选模式 | Ctrl+Shift+E | 由英文输入规格定 |
 | 全半角 | Ctrl+Shift+Space | 工具栏、菜单 |
 | 中英标点 | Ctrl+句号 | 工具栏、菜单 |
-| 简繁 | Ctrl+Shift+F | 工具栏、菜单 |
+| 简繁 | Ctrl+Shift+F，只在中文模式接管 | 工具栏、菜单 |
 | 中日切换 | Ctrl+Shift+R：关 | 无 |
 
 - 「单按」指按下到松开之间没有按别的键。
@@ -329,7 +337,7 @@ Windows 的悬浮工具栏、屏幕键盘、手写和语音窗口主题不单列
 | 按应用记忆与 Vim 应用 | Esc 造成的英文记进该应用 |
 | `global` 范围与 Vim 应用 | Esc 造成的英文带到其他应用 |
 | 翻页键与标点 | 翻页优先 |
-| 翻页键与以词定字 | 以词定字优先 |
+| 翻页键与以词定字 | 翻页优先 |
 | 空格滑动与候选条滑动开关 | 开关只管候选条本身 |
 | 候选字号与候选栏高度 | 各自独立。字号超出行高时按行高缩小 |
 
@@ -406,6 +414,7 @@ Windows 的悬浮工具栏、屏幕键盘、手写和语音窗口主题不单列
 - 读到范围外的值时夹到范围内；类型不对时用默认值。
 - 拿不到应用包名时按 `global` 处理。
 - 外接键盘中途拔掉时保留组字，软键盘回来后继续。
+- 旧版本里开着日语的使用者，升级后仍是日语。
 - 词库未加载完时外接键盘的字母交给应用，不丢键。
 - 语音合成初始化失败时不显示朗读。
 - 备份与导出不含按应用记录。导入的字体文件不随备份走。

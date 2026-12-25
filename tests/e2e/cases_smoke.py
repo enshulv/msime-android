@@ -67,5 +67,5 @@ CASES = [
     hardware_case("smoke-hardware-without-a-field",
                   ("no_editor",), hardware("text abc"), ("shell", "sleep 2"), expect(text="abc"),
                   ("keyboard", False)),
-    hardware_case("smoke-hardware-shifted-capital", ("call", record_shifted_capital)),
+    hardware_case("smoke-hardware-shifted-capital-record-only", ("call", record_shifted_capital)),
 ]

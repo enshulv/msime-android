@@ -196,7 +196,13 @@ class SettingsScreenTest {
     fun everyDeclaredSettingsEntryOpensFromItsPage() {
         val entries = ExternalEntries.load(application)
         assertEquals(
-            setOf("DictionaryActivity", "UpdateActivity", "StatisticsActivity", "DiagnosticLogActivity"),
+            setOf(
+                "DictionaryActivity",
+                "UpdateActivity",
+                "StatisticsActivity",
+                "DiagnosticLogActivity",
+                "VimAppsActivity"
+            ),
             entries.map { it.component.className.substringAfterLast('.') }.toSet()
         )
         for (entry in entries) {

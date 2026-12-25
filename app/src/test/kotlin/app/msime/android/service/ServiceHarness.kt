@@ -12,6 +12,9 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import app.msime.android.core.MsimeEngine
 import app.msime.android.core.MsimeInputService
+import app.msime.android.ime.KeyboardWindow
+import app.msime.android.ime.LanguageState
+import app.msime.android.ime.ServiceHardwareSurface
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayouts
 import app.msime.android.testing.EndOfTest
@@ -24,8 +27,23 @@ val application: Context get() = RuntimeEnvironment.getApplication()
 
 fun settingsPreferences() = application.getSharedPreferences("msime_settings", Context.MODE_PRIVATE)
 
+class RecordingWindow : KeyboardWindow {
+    var requests = 0
+        private set
+
+    override var shown = false
+        private set
+
+    override fun requestShow() {
+        requests++
+        shown = true
+    }
+}
+
 class ServiceHarness(inputType: Int = InputType.TYPE_CLASS_TEXT) {
     val edits = mutableListOf<String>()
+
+    val window = RecordingWindow()
 
     private var settled = ""
     private var composing = ""
@@ -47,6 +65,7 @@ class ServiceHarness(inputType: Int = InputType.TYPE_CLASS_TEXT) {
             Thread.sleep(50)
         }
         shadowOf(Looper.getMainLooper()).idle()
+        hardwareSurface().window = window
         val info = EditorInfo().also { it.inputType = inputType }
         set("mStartedInputConnection", recorder())
         set("mInputEditorInfo", info)
@@ -58,6 +77,8 @@ class ServiceHarness(inputType: Int = InputType.TYPE_CLASS_TEXT) {
 
     val engine: MsimeEngine get() = field("engine") as MsimeEngine
 
+    val languageMode: Int get() = (field("languages") as LanguageState).mode
+
     val committed: List<String>
         get() = edits.filter { it.startsWith("commitText ") }.map { it.removePrefix("commitText ") }
 
@@ -65,6 +86,8 @@ class ServiceHarness(inputType: Int = InputType.TYPE_CLASS_TEXT) {
         service.onKey(KeyboardLayouts.Key("", action), gesture)
 
     fun type(text: String) = text.forEach { press(KeyAction.Letter(it)) }
+
+    private fun hardwareSurface() = (field("hardwareSurface\$delegate") as Lazy<*>).value as ServiceHardwareSurface
 
     private fun recorder() = Proxy.newProxyInstance(
         InputConnection::class.java.classLoader,
