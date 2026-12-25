@@ -68,8 +68,7 @@ object ThemeManager {
         "透明深色"
     )
 
-    fun prefs(context: Context): SharedPreferences =
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    fun prefs(context: Context): SharedPreferences = SettingsStore(context).raw()
 
     fun isAuto(context: Context): Boolean =
         prefs(context).getBoolean(SettingKeys.AndroidThemeAuto.STORAGE, SettingKeys.AndroidThemeAuto.DEFAULT)
