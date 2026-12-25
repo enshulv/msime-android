@@ -22,13 +22,17 @@ CI 只在 `main`、`develop` 的推送和 PR 上触发。PR 上另取基线版�
 
 | PR 里改到的全部路径 | 跳过 |
 |---|---|
-| 只有 `docs/` 下的 `.md`、`README.md`、各级 `AGENTS.md` | `engine`、`sanitize`、`android` |
+| 只有 `docs/` 下的 `.md`、`README.md`、各级 `AGENTS.md` | `engine`、`sanitize`、`android`、`unit` |
 | 另外只有应用代码：`app/src/main/java`、`kotlin`、`res`、`AndroidManifest.xml`、`app/src/debug`、`app/src/test/java`、`kotlin` | `engine`、`sanitize` |
 | 其他任何路径 | 不跳过 |
 
 应用目录里这几处仍然全跑：`res/font`、`res/raw`（随包资源）、`app/src/test/kotlin/app/msime/android/testing`（测试夹具）、`SettingKeys.kt` 与 `SettingCatalog.kt`（引擎测试会读）。`tools/tests/test_ci_scope.py` 扫描 `tests/`（`tests/e2e/` 除外）里提到的 `app/` 路径，认得写全的路径与目录、相对词库目录的 `/../` 写法、Python 的 `"app" / "src"` 写法；其中有会被跳过的就失败。用变量拼出来的路径它认不出，给引擎测试加读文件时要自己核对这张表。
 
-`checks` 任务从不跳过。应用单元测试整套跑，不按改动挑。`gate` 只接受判定为可跳过的任务以 `skipped` 结束；判定任务没成功、该跑的任务被跳过或取消，都算没过。`gate` 用的是基线的任务名单，所以改名或删除 `engine`、`sanitize`、`checks`、`android` 要分两个 PR：先改脚本，再改工作流。
+`checks` 任务从不跳过。应用单元测试整套跑，不按改动挑。`gate` 只接受判定为可跳过的任务以 `skipped` 结束；判定任务没成功、该跑的任务被跳过或取消，都算没过。`gate` 用的是基线的任务名单，所以改名或删除 `engine`、`sanitize`、`checks`、`android`、`unit` 要分两个 PR：先改脚本，再改工作流。
+
+## 单元测试分两个作业
+
+CI 用两个并行的 `unit` 作业跑应用单元测试，各跑约一半测试类、各一个测试进程；`android` 作业只编包和跑 lint。分组在 `tools/test_shard.py`：按类的全名取 CRC32 分组，每个作业排除另一组的类。名单里认不出的类不会被任何作业排除，两个作业都跑它，不会漏。带 `@Test` 的文件里有名单认不出的顶层类时，分组脚本和自测都失败，多半是声明写法认不出：单独写一行，仍不行就补 `tools/test_shard.py` 的 `_DECLARATION`。两个作业都通过，`gate` 才通过。
 
 ## 分支保护
 
@@ -47,7 +51,8 @@ CI 只在 `main`、`develop` 的推送和 PR 上触发。PR 上另取基线版�
 | 已发布的设置 | 相对基线，存储键不见了，或类型、`stored_as`、默认值、枚举已有取值变了。新的一项写 `migrated_from` 并带迁移测试时放行 | `settings-ratchet` | `tools/check.py --base <基线>` |
 | 代码位置 | 代码文件不在 `contracts/boundaries.toml` 登记的根目录里；`package` 与目录不一致 | `location` | `tools/check.py` |
 | 构建依赖 | Gradle 模块、插件、仓库、依赖、下载地址没登记在 `contracts/dependencies.toml`，或在固定的块之外声明 | `dependency-registry` | `tools/check.py` |
-| 依赖方向 | 视图引用引擎、服务互相引用、在 `net` 之外联网（含 JNI 目录；端到端测试页里的 `WebView` 除外）、在 `ime.EditorGateway` 之外写编辑框 | `dependency`、`api` | `tools/check.py` |
+| 依赖方向 | 视图引用引擎、服务互相引用、在 `net` 之外联网（含 JNI 目录；端到端测试页里的 `WebView` 除外）、在 `ime.EditorGateway` 之外写编辑框、在 `credentials`、`net` 之外引用密钥明文入口 | `dependency`、`api` | `tools/check.py` |
+| 单测图形模式 | `app/src/test` 里用 `GraphicsMode.NATIVE`（注解或 `robolectric.properties`） | `api` | `tools/check.py` |
 | 生长位置 | 出现没登记的引擎模块或 Android 包；`legacy` 例外表变长；超过登记的行数上限；上限的路径匹配不到文件 | `growth` | `tools/check.py` |
 | 只许收紧 | 相对基线放宽了上限、层次、引用权、例外表或源码根，而同一个改动里有产品代码 | `ratchet` | `tools/check.py --base <基线>` |
 | 改闸门单独走 | 同一个改动里既改 `tools/`（词库构建 `tools/dictionary/` 除外，它按产品代码算）、`.github/`、`.githooks/`、`contracts/boundaries.toml`、`app/lint.xml`、`.editorconfig`、`.clang-format`，又改产品代码。只收紧上限、只删豁免的除外；基线还没有闸门文件时跳过 | `gate-scope` | `tools/check.py --base <基线>` |

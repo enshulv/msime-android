@@ -132,12 +132,15 @@ class DoctorTest(unittest.TestCase):
         self.assertEqual(doctor.MISSING, item.state)
         self.assertIn('"platforms;android-34"', item.install)
 
-    def test_either_emulator_image_counts_and_the_end_to_end_one_is_suggested(self):
+    def test_the_image_the_end_to_end_scripts_create_their_device_from_is_the_one_wanted(self):
         machine = FakeMachine()
         image = SDK + "/system-images/android-34/default/x86_64"
         machine.dirs.discard(image)
-        self.assertIn("google_apis", examine(machine)["系统镜像"].install)
         machine.dirs.add(image.replace("/default/", "/google_apis/"))
+        item = examine(machine)["系统镜像"]
+        self.assertEqual(doctor.MISSING, item.state)
+        self.assertIn('"system-images;android-34;default;x86_64"', item.install)
+        machine.dirs.add(image)
         self.assertEqual(doctor.OK, examine(machine)["系统镜像"].state)
 
     def test_the_ktlint_version_is_read_and_another_one_is_wrong(self):
@@ -170,7 +173,7 @@ class DoctorTest(unittest.TestCase):
         machine = FakeMachine(system="darwin", arch="arm64")
         self.assertEqual(doctor.MISSING, examine(machine)["系统镜像"].state)
         self.assertIn("arm64-v8a", examine(machine)["系统镜像"].install)
-        machine.dirs.add(SDK + "/system-images/android-34/google_apis/arm64-v8a")
+        machine.dirs.add(SDK + "/system-images/android-34/default/arm64-v8a")
         self.assertEqual(doctor.OK, examine(machine)["系统镜像"].state)
 
     def test_missing_device_tools_do_not_fail(self):

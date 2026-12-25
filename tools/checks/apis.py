@@ -17,6 +17,12 @@ _NETWORK = re.compile(
     r"|javax\.net[\w.]*|okhttp3[\w.]*|io\.ktor[\w.]*|retrofit2[\w.]*|android\.net\.(?:http|Socket|LocalSocket)[\w.]*"
     r"|android\.webkit\.WebView|android\.app\.DownloadManager|HttpURLConnection|HttpsURLConnection|openConnection)\b"
     r"|\b(java\.net\.\*)|\.\s*(toURL)\s*\(|(?<![\w.])(URL)\s*\(")
+_PLAINTEXT_SECRET = re.compile(
+    r"\b(CredentialStore|TransportSecrets|transportSecrets|revealForTransport|Revealed"
+    r"|SecretCipher|AesGcmCipher|KeystoreCipher)\b")
+_NATIVE_GRAPHICS_PROPERTY = re.compile(r"^[ \t]*graphicsMode[ \t]*[=:][ \t]*NATIVE\b", re.M)
+_NATIVE_CONSTANT = re.compile(r"\bNATIVE\b")
+_UNIT_TEST_ROOT = "app/src/test/"
 _ENGINE_NETWORK = re.compile(
     r'^[ \t]*#[ \t]*include[ \t]*[<"]((?:sys/socket|netinet/[\w/]+|netdb|arpa/[\w/]+|curl/[\w/]+|winsock2?)\.h)[>"]', re.M)
 
@@ -52,11 +58,15 @@ RULES = (
      "直接读写 SharedPreferences（%s）", "设置经 settings 包读写；别的数据放 data 包的仓库类，文件格式归它"),
     ("network", _matches(_NETWORK), lambda key, area: area == "net",
      "在 net 之外联网（%s）", "经 net 包发请求，代理、超时、重试和脱敏只在那里"),
+    ("credential-plaintext", _matches(_PLAINTEXT_SECRET), lambda key, area: area in ("credentials", "net"),
+     "在 credentials、net 之外引用密钥明文入口（%s）",
+     "看状态、保存、删除用 CredentialEditor；发请求把 CredentialVault 交给 NetClient，密钥经 NetRequest.secrets 附加"),
     ("native", _matches(_NATIVE), lambda key, area: area == "engine",
      "在 engine 包之外声明 %s 函数", "JNI 入口只放 engine 包，别处调它的 Kotlin 接口"),
 )
 
 
+_READS_STRING_TEMPLATES = ("credential-plaintext",)
 _JNI_NETWORK = re.compile(r'"(javax?/net/[\w/$]+)')
 _NATIVE_ROOT = "app/src/main/cpp/"
 _TEST_PAGE_ROOT = "app/src/debug/kotlin/app/msime/android/e2e/"
@@ -68,15 +78,18 @@ def check(repo, layout, files, report):
     for path in files:
         if layout.engine_file(path) is not None or (path.startswith(_NATIVE_ROOT) and not path.endswith(".txt")):
             _check_engine(repo, path, report)
+        if path.startswith(_UNIT_TEST_ROOT):
+            _check_unit_test_graphics(repo, path, report)
         key = layout.android_file(path)
         if key is None:
             continue
         text = source.code_only(repo.text(path))
+        with_strings = source.without_comments(repo.text(path))
         area = layout.area(key)
         for rule, find, exempt, problem, fix in RULES:
             if exempt(key, area):
                 continue
-            hits = find(text)
+            hits = find(with_strings if rule in _READS_STRING_TEMPLATES else text)
             if rule == "network" and path.startswith(_TEST_PAGE_ROOT):
                 hits = [(offset, name) for offset, name in hits if name not in _TEST_PAGE_HOSTS]
             ceiling = ceilings.get((rule, key))
@@ -89,6 +102,20 @@ def check(repo, layout, files, report):
             elif len(hits) < ceiling:
                 report.note("%s 的 %s 现在是 %d 处，请把 contracts/boundaries.toml 里的 max 从 %d 调到 %d"
                             % (path, rule, len(hits), ceiling, len(hits)))
+
+
+def _check_unit_test_graphics(repo, path, report):
+    if path.endswith("/robolectric.properties"):
+        match = _NATIVE_GRAPHICS_PROPERTY.search(repo.text(path))
+    elif path.endswith((".kt", ".java")):
+        text = source.code_only(repo.text(path))
+        match = _NATIVE_CONSTANT.search(text) if "GraphicsMode" in text else None
+    else:
+        return
+    if match:
+        report.add("api", path, "单测里用了 GraphicsMode.NATIVE",
+                   "合跑时引擎库会被另一个类加载器重复载入；缺字形这类判断换成可替换的函数",
+                   source.line_of(repo.text(path), match.start()))
 
 
 def _check_engine(repo, path, report):

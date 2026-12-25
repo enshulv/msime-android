@@ -63,6 +63,72 @@ class DependencyTest(RepoTest):
         self.assertBlocked("dependency", "android/log.h")
 
 
+class PlaintextSecretTest(RepoTest):
+    def blocked(self, body, name, imports=()):
+        self.kotlin("services/ai/Providers.kt", body, imports)
+        self.assertBlocked("api", name)
+
+    def test_reading_with_a_provider_id_is_blocked(self):
+        self.blocked("fun f() = credentials.revealForTransport(tokenId(id), o)", "revealForTransport")
+
+    def test_reading_with_a_setting_key_is_blocked(self):
+        self.blocked("fun f() = credentials.revealForTransport(SecretKeys.VoiceInputAsrAppKey.KEY, o)",
+                     "revealForTransport")
+
+    def test_reading_inside_a_lambda_is_blocked(self):
+        self.blocked("val secret = { key: String -> credentials.revealForTransport(key, o) }", "revealForTransport")
+
+    def test_passing_the_entry_as_a_method_reference_is_blocked(self):
+        self.blocked("val secret: (String, String) -> Any = credentials::revealForTransport", "revealForTransport")
+
+    def test_reaching_the_entry_through_the_vault_is_blocked(self):
+        self.blocked("fun f(vault: CredentialVault) = vault.transportSecrets", "transportSecrets")
+
+    def test_importing_the_store_under_another_name_is_blocked(self):
+        self.blocked("fun f() = Shelf.directory(context)", "CredentialStore",
+                     imports=("app.msime.android.credentials.CredentialStore as Shelf",))
+
+    def test_decrypting_the_files_by_hand_is_blocked(self):
+        self.blocked("fun f(bytes: ByteArray) = KeystoreCipher().open(bytes, bytes)", "KeystoreCipher")
+
+    def test_reading_inside_a_string_template_is_blocked(self):
+        self.blocked('fun f() = "${credentials.revealForTransport(id, o)}"', "revealForTransport")
+
+    def test_editor_and_opaque_vault_are_allowed(self):
+        self.kotlin("services/ai/Providers.kt",
+                    "// revealForTransport\n"
+                    "class P(private val editor: CredentialEditor, val vault: CredentialVault) {\n"
+                    "    fun release(id: String) = editor.clear(id)\n}")
+        self.assertClean()
+
+    def test_request_layer_and_store_may_use_the_entry(self):
+        self.kotlin("net/Secrets.kt", "fun f(s: TransportSecrets) = s.revealForTransport(a, b)")
+        self.kotlin("credentials/CredentialStore.kt", "class CredentialStore : TransportSecrets")
+        self.assertClean()
+
+
+class NativeGraphicsTest(RepoTest):
+    TEST = "app/src/test/kotlin/app/msime/android/ProbeTest.kt"
+
+    def test_the_annotation_in_a_unit_test_is_blocked(self):
+        self.write(self.TEST, "@GraphicsMode(GraphicsMode.Mode.NATIVE)\nclass ProbeTest\n")
+        self.assertBlocked("api", "NATIVE")
+
+    def test_an_imported_mode_is_blocked(self):
+        self.write(self.TEST, "import org.robolectric.annotation.GraphicsMode.Mode.NATIVE\n\n"
+                              "@GraphicsMode(NATIVE)\nclass ProbeTest\n")
+        self.assertBlocked("api", "NATIVE")
+
+    def test_the_project_wide_property_is_blocked(self):
+        self.write("app/src/test/resources/robolectric.properties", "graphicsMode=NATIVE\n")
+        self.assertBlocked("api", "NATIVE")
+
+    def test_the_other_mode_and_comments_pass(self):
+        self.write(self.TEST, "package app.msime.android\n\n// GraphicsMode.Mode.NATIVE\n@GraphicsMode(GraphicsMode.Mode.LEGACY)\nclass ProbeTest\n")
+        self.write("app/src/test/resources/robolectric.properties", "# graphicsMode=NATIVE\n")
+        self.assertClean()
+
+
 class ForbiddenApiTest(RepoTest):
 
     def test_legacy_write_count_may_not_grow(self):
