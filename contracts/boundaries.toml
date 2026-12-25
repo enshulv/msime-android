@@ -8,10 +8,11 @@ code_roots = [
   "app/src/debug/kotlin",
   "app/src/test/java",
   "app/src/test/kotlin",
+  "app/src/androidTest/kotlin",
   "tests",
   "tools",
 ]
-test_source_roots = ["app/src/test/java", "app/src/test/kotlin"]
+test_source_roots = ["app/src/test/java", "app/src/test/kotlin", "app/src/androidTest/kotlin"]
 build_scripts = ["settings.gradle.kts", "build.gradle.kts", "app/build.gradle.kts"]
 root_files = ["gradlew.bat"]
 
