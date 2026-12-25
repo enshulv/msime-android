@@ -1,5 +1,7 @@
 #include "learning/selection.h"
 
+#include "msime/utf8.h"
+
 #include <algorithm>
 #include <iterator>
 
@@ -39,7 +41,21 @@ std::string key_of(const Candidate &candidate, const std::string &raw) {
     return candidate.key.empty() ? raw : candidate.key;
 }
 
+std::string han_at_edge(const std::string &text, HanEdge edge) {
+    std::u32string characters = utf8_to_utf32(text);
+    if (edge == HanEdge::Last) std::reverse(characters.begin(), characters.end());
+    const auto found = std::find_if(characters.begin(), characters.end(), [](char32_t cp) { return is_han(cp); });
+    return found == characters.end() ? std::string() : utf32_to_utf8(std::u32string(1, *found));
+}
+
 } // namespace
+
+Candidate picked_candidate(const std::vector<Candidate> &candidates, size_t index, std::optional<HanEdge> edge) {
+    if (index >= candidates.size()) return {};
+    Candidate picked = candidates[index];
+    if (edge) picked.text = han_at_edge(picked.text, *edge);
+    return picked;
+}
 
 bool is_builtin_source(const std::string &source) {
     return ability_of(source) != nullptr;

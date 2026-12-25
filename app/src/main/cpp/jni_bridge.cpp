@@ -184,6 +184,11 @@ JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativeSelect(J
     return utf8_to_jstring(env, msime_select(session_of(handle), index));
 }
 
+JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativeSelectHan(JNIEnv *env, jobject, jlong handle,
+                                                                                  jint index, jboolean last) {
+    return utf8_to_jstring(env, msime_select_han(session_of(handle), index, last == JNI_TRUE ? 1 : 0));
+}
+
 JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativeCommitRaw(JNIEnv *env, jobject, jlong handle) {
     return utf8_to_jstring(env, msime_commit_raw(session_of(handle)));
 }

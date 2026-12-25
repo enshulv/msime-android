@@ -26,6 +26,8 @@ constexpr const char *kQuickPhrase = "phrase";
 constexpr const char *kVMode = "vmode";
 } // namespace source
 
+enum class HanEdge { First, Last };
+
 struct Candidate {
     std::string text;
     std::string key;        // canonical pinyin key used for learning

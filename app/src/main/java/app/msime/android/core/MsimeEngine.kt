@@ -126,6 +126,9 @@ class MsimeEngine : AutoCloseable {
     fun commitRaw(): String = nativeCommitRaw(nativeHandle)
 
     @Synchronized
+    fun selectHan(index: Int, last: Boolean): String = nativeSelectHan(nativeHandle, index, last)
+
+    @Synchronized
     fun space(): String = nativeSpace(nativeHandle)
 
     @Synchronized
@@ -324,6 +327,8 @@ class MsimeEngine : AutoCloseable {
         @JvmStatic private external fun nativeSelect(handle: Long, index: Int): String
 
         @JvmStatic private external fun nativeCommitRaw(handle: Long): String
+
+        @JvmStatic private external fun nativeSelectHan(handle: Long, index: Int, last: Boolean): String
 
         @JvmStatic private external fun nativeSpace(handle: Long): String
 

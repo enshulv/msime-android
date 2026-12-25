@@ -3,6 +3,7 @@
 #include "msime/learning/user_dictionary.h"
 #include "msime/types/candidate.h"
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -10,6 +11,7 @@ namespace msime {
 namespace learning {
 
 bool is_builtin_source(const std::string &source);
+Candidate picked_candidate(const std::vector<Candidate> &candidates, size_t index, std::optional<HanEdge> edge);
 void record_selection(UserDictionary &user, const Candidate &candidate, const std::string &raw);
 bool pin_listed(UserDictionary &user, const std::vector<Candidate> &candidates, const std::string &text,
                 const std::string &raw);
