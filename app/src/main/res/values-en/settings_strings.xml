@@ -53,13 +53,8 @@
         <item>Back up data|Export and import the user dictionary and quick phrases under Dictionaries &amp; data.</item>
     </string-array>
     <string-array name="privacy_topics">
-        <item>Principles|Every online feature ships turned off and is enabled one by one. No request is made from password or incognito fields. Local input keeps working when the network is down.</item>
-        <item>Cloud candidates|When on, sends the pinyin or romaji of the current composition to the Google Input Tools endpoint.</item>
-        <item>AI suggestions|When on, sends the syllable-split pinyin, text recently committed in this field (up to 1024 bytes), the prompt and the number of candidates, plus local candidate words for selector providers, to the endpoint of the chosen provider.</item>
-        <item>Online translation|When on, sends visible candidates that have no local gloss to the chosen translation service.</item>
-        <item>Voice and sync|When on, sends data to the chosen services as described on their settings pages.</item>
+        <item>Principles|Only the actions listed below use the network. Local input keeps working when the network is down.</item>
         <item>Update check|Contacts GitHub only when you tap the button, sending only the app name and version.</item>
-        <item>Connection test|Sends fixed sample text and the credentials you entered to the endpoint you entered.</item>
-        <item>Data that stays on this device|User dictionary, quick phrases, clipboard history, typing statistics, diagnostic log and per-app records. Credentials are stored encrypted on this device and are not included in backups or exports.</item>
+        <item>Data that stays on this device|User dictionary, quick phrases, clipboard history, typing statistics and diagnostic log.</item>
     </string-array>
 </resources>
