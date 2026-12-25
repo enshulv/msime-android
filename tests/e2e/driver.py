@@ -18,6 +18,15 @@ TIMEOUT = 30.0
 OPEN_TIMEOUT = 180.0
 HARDWARE_KEYBOARD_WAIT = 30.0
 ROOT_ATTEMPTS = 5
+PREF_TIMEOUT = 3.0
+NO_FILE = "no such preferences file"
+
+LOST_DEVICE = re.compile(
+    r"^(?:adb(?:\.exe)?: |error: )(?:error: )?"
+    r"(?:device (?:'[^'\n]*' )?not found|device offline|device unauthorized\.?|device still authorizing"
+    r"|no devices/emulators found|closed|connect failed: closed|protocol fault[^\n]*|cannot connect to daemon[^\n]*"
+    r"|unable to connect for \w+: [^\n]*)\r?$",
+    re.M)
 LONG_PRESS_SECONDS = 0.7
 
 
@@ -67,6 +76,10 @@ class Device:
         result = subprocess.run(self.base + list(args), input=data, stdout=subprocess.PIPE,
                                 stderr=subprocess.PIPE, timeout=timeout,
                                 **({} if data is not None else {"stdin": subprocess.DEVNULL}))
+        if result.returncode != 0:
+            lost = LOST_DEVICE.search(result.stderr.decode(errors="replace"))
+            if lost:
+                raise Unreachable(f"设备连不上：adb {' '.join(args)}: {lost.group(0).strip()}")
         if check and result.returncode != 0:
             raise RuntimeError(f"adb {' '.join(args)}: {result.stderr.decode(errors='replace')}")
         return result.stdout
@@ -144,8 +157,13 @@ def use_chinese(device):
         return
     device.shell("setprop persist.sys.locale zh-CN; setprop sys.boot_completed 0; setprop ctl.restart zygote")
     time.sleep(5)
-    wait_for("system restarted in Chinese",
-             lambda: device.shell("getprop sys.boot_completed", check=False).strip() == "1", 180)
+    def restarted():
+        try:
+            return device.shell("getprop sys.boot_completed", check=False).strip() == "1"
+        except Unreachable:
+            return False
+
+    wait_for("system restarted in Chinese", restarted, 180)
 
 
 class Session:
@@ -481,20 +499,29 @@ class Session:
             raise Failure("clipboard history", wanted, actual)
 
     def pref(self, name, file="msime_settings"):
-        raw = self.device.run_as(f"cat shared_prefs/{file}.xml 2>/dev/null", check=False)
+        path = f"shared_prefs/{file}.xml"
+        raw = self.device.run_as(f"ls shared_prefs >/dev/null && if [ -f {path} ]; then cat {path}; "
+                                 f"else echo {NO_FILE}; fi")
+        if raw.strip() == NO_FILE:
+            return None
         try:
             root = ET.fromstring(raw)
         except ET.ParseError:
-            return None
+            raise Failure(f"preferences {path}", "a readable file", raw[:200])
         for node in root:
             if node.get("name") == name:
                 return node.text if node.tag == "string" else node.get("value")
         return None
 
     def expect_pref(self, name, check, description, file="msime_settings"):
-        deadline = time.monotonic() + 3
+        deadline = time.monotonic() + PREF_TIMEOUT
         while True:
-            actual = self.pref(name, file)
+            try:
+                actual = self.pref(name, file)
+            except Failure:
+                if time.monotonic() > deadline:
+                    raise
+                continue
             if check(actual) or time.monotonic() > deadline:
                 break
         self.observed.append({"expect": f"{name} {description}", "actual": actual})
@@ -563,12 +590,14 @@ class Session:
         self.observed.append({"new vibrations": len(new)})
         if not any(wanted in line for line in new):
             raise Failure("vibrator history of the app", f"a new entry with {wanted}", new[-3:])
-        log = self.device.adb("logcat", "-d", check=False).decode(errors="replace")
+        log = self.device.adb("logcat", "-d").decode(errors="replace")
         if "android.permission.VIBRATE" in log:
             raise Failure("logcat", "no permission complaint", "android.permission.VIBRATE mentioned")
 
     def vibrations(self):
-        out = self.device.shell("dumpsys vibrator_manager", check=False)
+        out = self.device.shell("dumpsys vibrator_manager")
+        if not out.strip():
+            raise RuntimeError("dumpsys vibrator_manager printed nothing")
         return {line.split("createTime: ")[1].split(",")[0]: line.strip()
                 for line in out.splitlines() if PACKAGE in line and "createTime: " in line}
 
@@ -578,6 +607,8 @@ class Session:
 
     def kill_ime(self):
         old = self.ime_pid()
+        if not old:
+            raise Failure("input method process before the kill", "a process id", "none found")
         self.device.shell("input keyevent KEYCODE_HOME")
         self.device.run_as(f"kill -9 {old}", check=False)
         wait_for("old process gone", lambda: old not in self.ime_pid().split())
@@ -601,11 +632,13 @@ class Session:
         return path
 
     def crashes(self):
-        log = self.device.adb("logcat", "-b", "crash", "-d", check=False).decode(errors="replace")
+        log = self.device.adb("logcat", "-b", "crash", "-d").decode(errors="replace")
         return log if PACKAGE in log else ""
 
     def anrs(self):
-        log = self.device.adb("logcat", "-b", "events", "-d", check=False).decode(errors="replace")
+        log = self.device.adb("logcat", "-b", "events", "-d").decode(errors="replace")
+        if not log.strip():
+            raise RuntimeError("the events buffer is empty, so it cannot show that nothing stopped responding")
         return [line for line in log.splitlines() if "am_anr" in line]
 
     def full_log(self):

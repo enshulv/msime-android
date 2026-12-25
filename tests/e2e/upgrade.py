@@ -2,7 +2,6 @@
 import argparse
 import json
 import os
-import subprocess
 import sys
 import time
 import xml.etree.ElementTree as ET
@@ -11,10 +10,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import driver  # noqa: E402
-
-
-def run(command):
-    return subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True).stdout
 
 
 def lost(before, after):
@@ -36,12 +31,12 @@ def lost(before, after):
 
 class App:
     def __init__(self, adb, serial, package):
-        self.base = [adb] + (["-s", serial] if serial else [])
+        self.device = driver.Device(adb, serial)
         self.package = package
         self.home = f"/data/data/{package}"
 
     def adb(self, *args):
-        return run(self.base + list(args)).decode(errors="replace")
+        return self.device.adb(*args, timeout=600).decode(errors="replace")
 
     def default_ime(self):
         return self.adb("shell", "settings", "get", "secure", "default_input_method").strip()
@@ -72,6 +67,14 @@ def main(argv=None):
     parser.add_argument("--adb", default="adb")
     parser.add_argument("-s", "--serial", default=os.environ.get("ANDROID_SERIAL"))
     args = parser.parse_args(argv)
+    try:
+        return check(args)
+    except driver.Unreachable as error:
+        print(f"ERROR: {error}")
+        return 1
+
+
+def check(args):
     driver.require_owned(args.serial, os.environ)
     out = Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)

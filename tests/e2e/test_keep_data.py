@@ -1,5 +1,6 @@
 import io
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -49,6 +50,10 @@ class TheKeyboardUnderTestIsTheOnlyOne(unittest.TestCase):
         self.assertIn("当前输入法是 com.example.other/.Keyboard", raised.exception.what)
 
 
+def answering(device):
+    return lambda command, **_: subprocess.CompletedProcess(command, 0, device(command), b"")
+
+
 class UpgradedDevice:
     def __init__(self, can_set=True, drops_on_install=False, drops_late=False):
         self.ime, self.can_set, self.drops = SYSTEM_IME, can_set, drops_on_install
@@ -85,7 +90,7 @@ class UpgradedDevice:
 
 class UpgradeKeepsTheDefaultKeyboard(unittest.TestCase):
     def check(self, device):
-        with tempfile.TemporaryDirectory() as directory, mock.patch.object(upgrade, "run", device), \
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(driver.subprocess, "run", answering(device)), \
                 mock.patch.object(upgrade.time, "sleep", lambda s: None), \
                 mock.patch.dict(os.environ, {"E2E_OWNED_SERIAL": "emulator-5580"}), \
                 redirect_stdout(io.StringIO()) as out:
