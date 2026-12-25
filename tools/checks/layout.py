@@ -47,7 +47,16 @@ class Layout:
         return None
 
     def area(self, key):
+        if self.acts_as.get(key) in self.packages:
+            return self.acts_as[key]
         parts = self.acts_as.get(key, key).split("/")
         if len(parts) > 2 and parts[0] == "services":
             return "services." + parts[1]
-        return parts[0]
+        return self.registered_package(parts[:-1]) or parts[0]
+
+    def registered_package(self, parts):
+        for length in range(len(parts), 0, -1):
+            name = "/".join(parts[:length])
+            if name in self.packages:
+                return name
+        return None

@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
+import atexit
 import os
 import shutil
 import subprocess
 import sys
+import tarfile
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -32,6 +35,20 @@ def script(name, *arguments):
     return [sys.executable, "-B", os.path.join(ROOT, "tools", name)] + list(arguments)
 
 
+def base_checks(base):
+    try:
+        git(ROOT, "cat-file", "-e", base + ":tools/check.py")
+    except GitError:
+        return "跳过：基线还没有闸门脚本"
+    directory = tempfile.mkdtemp(prefix="msime-base-gates-")
+    atexit.register(shutil.rmtree, directory, True)
+    archive = os.path.join(directory, "tools.tar")
+    git(ROOT, "archive", "-o", archive, base, "tools")
+    with tarfile.open(archive) as packed:
+        packed.extractall(directory)
+    return [sys.executable, "-B", os.path.join(directory, "tools", "check.py"), "--root", ROOT, "--base", base]
+
+
 def android_command():
     missing = []
     if not shutil.which("java") and not os.environ.get("JAVA_HOME"):
@@ -50,6 +67,7 @@ def steps(quick):
     found = [("检查脚本自测", script(os.path.join("tests", "run.py"), *(["--quick"] if quick else [])))]
     found.append(("结构与内容检查", script("check.py", *(["--base", base] if base and not quick else []))))
     if base:
+        found.append(("基线版本的检查", base_checks(base)))
         found.append(("格式", script("format_check.py", "--base", base,
                                       *(["--allow-missing-tools"] if quick else []))))
     else:

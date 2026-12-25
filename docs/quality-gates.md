@@ -14,7 +14,7 @@
 | 提交前、推送前 | `tools/gate.sh --quick`、`tools/gate.sh` | 装了 git hook 就拦 |
 | PR | CI 跑全部闸门 | 拦，以它为准 |
 
-CI 只在 `main`、`develop` 的推送和 PR 上触发。PR 上另取基线版本的 `tools/`，对 PR 的树再查一遍，同一个 PR 删掉一项检查也躲不过这一遍。
+CI 只在 `main`、`develop` 的推送和 PR 上触发。PR 上另取基线版本的 `tools/`，对 PR 的树再查一遍，同一个 PR 删掉一项检查也躲不过这一遍。`tools/gate.sh` 在本地跑同一条命令，基线取本地找到的那一个。
 
 ## PR 上按改动范围跳过
 
@@ -43,7 +43,7 @@ CI 只在 `main`、`develop` 的推送和 PR 上触发。PR 上另取基线版�
 | --- | --- | --- | --- |
 | 生成文件 | `contracts/settings/` 改了却没重新生成 | `settings` | `tools/check.py` |
 | 设置契约 | 缺默认值、越界默认值、机密项没标记、与 Windows 默认值不同却没写理由 | `settings` | `tools/check.py` |
-| 设置键名 | `app/src/main` 的 Kotlin 里手写契约的存储键名或 `opt_` 开头的字面量 | `settings` | `tools/check.py` |
+| 设置键名 | `app/src/main` 的 Kotlin 里手写契约键名、存储键名或 `opt_` 开头的字面量；外部格式的字段名在 `contracts/boundaries.toml` 的 `[[external_name]]` 登记 | `settings` | `tools/check.py` |
 | 已发布的设置 | 相对基线，存储键不见了，或类型、`stored_as`、默认值、枚举已有取值变了。新的一项写 `migrated_from` 并带迁移测试时放行 | `settings-ratchet` | `tools/check.py --base <基线>` |
 | 代码位置 | 代码文件不在 `contracts/boundaries.toml` 登记的根目录里；`package` 与目录不一致 | `location` | `tools/check.py` |
 | 构建依赖 | Gradle 模块、插件、仓库、依赖、下载地址没登记在 `contracts/dependencies.toml`，或在固定的块之外声明 | `dependency-registry` | `tools/check.py` |

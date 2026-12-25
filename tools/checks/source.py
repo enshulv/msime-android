@@ -28,7 +28,7 @@ _TEMPLATE = r'\$\{(?:"(?:\\.|[^"\\\n])*"|[^{}"\n])*\}'
 
 _LITERAL = re.compile(
     _TOKEN.pattern.replace(
-        r'(?P<string>"(?:\\.|[^"\\\n])*")', r'(?P<string>"(?:\\.|' + _TEMPLATE + r'|[^"\\\n])*")'
+        r'(?P<string>"(?:\\.|[^"\\\n])*")', r'(?P<string>"(?:\\.|' + _TEMPLATE + r'|(?!' + _TEMPLATE + r')[^"\\\n])*")'
     ),
     re.S,
 )
