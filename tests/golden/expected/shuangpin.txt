@@ -27,7 +27,7 @@ a [a|a] 24 a73dcd0538ff33cc ~ 啊/prefix/a/1 ~ 哎/prefix/a/1 ~ 唉/prefix/a/1 ~
 n [n|n] 24 8d2524630a5b04a8 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1 ~ 那些/prefix/n/1 ~ 那个/prefix/n/1 ~ 那种/prefix/n/1 ~ 哪/prefix/n/1 ~ 拿/prefix/n/1
 v [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
 vv [vv|vv] 24 09b202a35975775b ~ 追/quanpin/zhui/2 ~ 椎/quanpin/zhui/2 ~ 坠/quanpin/zhui/2 ~ 缀/quanpin/zhui/2 ~ 赘/quanpin/zhui/2 ~ 锥/quanpin/zhui/2 ~ 惴/quanpin/zhui/2 ~ 隹/quanpin/zhui/2
-v1+2 [v1+2|v1+2] 3 da500222f1e1a28a ~ 3/vmode/计算/4 ~ 三/vmode/中文数字/4 ~ 叁/vmode/大写数字/4
+v1+2 [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
 rq [rq|rq] 1 c4ed1b3fd8eaa95a ~ rq/raw//2
 weixiao [weixiao|weixiao] 24 cb397f06735de7ab ~ 哦/prefix/o/1 ~ 欧洲/prefix/o/1 ~ 偶尔/prefix/o/1 ~ 欧美/prefix/o/1 ~ 偶像/prefix/o/1 ~ 欧元/prefix/o/1 ~ 欧冠/prefix/o/1 ~ 偶然/prefix/o/1
 Ni [ni|ni] 25 7151648d3aaf80e2 ~ Ni/raw//2 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2
@@ -121,7 +121,7 @@ a [a|a] 24 a73dcd0538ff33cc ~ 啊/prefix/a/1 ~ 哎/prefix/a/1 ~ 唉/prefix/a/1 ~
 n [n|n] 24 8d2524630a5b04a8 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1 ~ 那些/prefix/n/1 ~ 那个/prefix/n/1 ~ 那种/prefix/n/1 ~ 哪/prefix/n/1 ~ 拿/prefix/n/1
 v [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
 vv [vv|vv] 24 09b202a35975775b ~ 追/quanpin/zhui/2 ~ 椎/quanpin/zhui/2 ~ 坠/quanpin/zhui/2 ~ 缀/quanpin/zhui/2 ~ 赘/quanpin/zhui/2 ~ 锥/quanpin/zhui/2 ~ 惴/quanpin/zhui/2 ~ 隹/quanpin/zhui/2
-v1+2 [v1+2|v1+2] 3 da500222f1e1a28a ~ 3/vmode/计算/4 ~ 三/vmode/中文数字/4 ~ 叁/vmode/大写数字/4
+v1+2 [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
 rq [rq|rq] 1 c4ed1b3fd8eaa95a ~ rq/raw//2
 weixiao [weixiao|weixiao] 24 cb397f06735de7ab ~ 哦/prefix/o/1 ~ 欧洲/prefix/o/1 ~ 偶尔/prefix/o/1 ~ 欧美/prefix/o/1 ~ 偶像/prefix/o/1 ~ 欧元/prefix/o/1 ~ 欧冠/prefix/o/1 ~ 偶然/prefix/o/1
 Ni [ni|ni] 25 7151648d3aaf80e2 ~ Ni/raw//2 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2
@@ -215,7 +215,7 @@ a [a|a] 24 a73dcd0538ff33cc ~ 啊/prefix/a/1 ~ 哎/prefix/a/1 ~ 唉/prefix/a/1 ~
 n [n|n] 24 8d2524630a5b04a8 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1 ~ 那些/prefix/n/1 ~ 那个/prefix/n/1 ~ 那种/prefix/n/1 ~ 哪/prefix/n/1 ~ 拿/prefix/n/1
 v [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
 vv [vv|vv] 24 09b202a35975775b ~ 追/quanpin/zhui/2 ~ 椎/quanpin/zhui/2 ~ 坠/quanpin/zhui/2 ~ 缀/quanpin/zhui/2 ~ 赘/quanpin/zhui/2 ~ 锥/quanpin/zhui/2 ~ 惴/quanpin/zhui/2 ~ 隹/quanpin/zhui/2
-v1+2 [v1+2|v1+2] 3 da500222f1e1a28a ~ 3/vmode/计算/4 ~ 三/vmode/中文数字/4 ~ 叁/vmode/大写数字/4
+v1+2 [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
 rq [rq|rq] 1 c4ed1b3fd8eaa95a ~ rq/raw//2
 weixiao [weixiao|weixiao] 24 cb397f06735de7ab ~ 哦/prefix/o/1 ~ 欧洲/prefix/o/1 ~ 偶尔/prefix/o/1 ~ 欧美/prefix/o/1 ~ 偶像/prefix/o/1 ~ 欧元/prefix/o/1 ~ 欧冠/prefix/o/1 ~ 偶然/prefix/o/1
 Ni [ni|ni] 25 7151648d3aaf80e2 ~ Ni/raw//2 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2
@@ -309,7 +309,7 @@ a [a|a] 24 a73dcd0538ff33cc ~ 啊/prefix/a/1 ~ 哎/prefix/a/1 ~ 唉/prefix/a/1 ~
 n [n|n] 24 8d2524630a5b04a8 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1 ~ 那些/prefix/n/1 ~ 那个/prefix/n/1 ~ 那种/prefix/n/1 ~ 哪/prefix/n/1 ~ 拿/prefix/n/1
 v [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
 vv [vv|vv] 24 09b202a35975775b ~ 追/quanpin/zhui/2 ~ 椎/quanpin/zhui/2 ~ 坠/quanpin/zhui/2 ~ 缀/quanpin/zhui/2 ~ 赘/quanpin/zhui/2 ~ 锥/quanpin/zhui/2 ~ 惴/quanpin/zhui/2 ~ 隹/quanpin/zhui/2
-v1+2 [v1+2|v1+2] 3 da500222f1e1a28a ~ 3/vmode/计算/4 ~ 三/vmode/中文数字/4 ~ 叁/vmode/大写数字/4
+v1+2 [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
 rq [rq|rq] 1 c4ed1b3fd8eaa95a ~ rq/raw//2
 weixiao [weixiao|weixiao] 24 cb397f06735de7ab ~ 哦/prefix/o/1 ~ 欧洲/prefix/o/1 ~ 偶尔/prefix/o/1 ~ 欧美/prefix/o/1 ~ 偶像/prefix/o/1 ~ 欧元/prefix/o/1 ~ 欧冠/prefix/o/1 ~ 偶然/prefix/o/1
 Ni [ni|ni] 25 7151648d3aaf80e2 ~ Ni/raw//2 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2
@@ -403,7 +403,7 @@ a [a|a] 24 a73dcd0538ff33cc ~ 啊/prefix/a/1 ~ 哎/prefix/a/1 ~ 唉/prefix/a/1 ~
 n [n|n] 24 8d2524630a5b04a8 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1 ~ 那些/prefix/n/1 ~ 那个/prefix/n/1 ~ 那种/prefix/n/1 ~ 哪/prefix/n/1 ~ 拿/prefix/n/1
 v [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
 vv [vv|vv] 24 09b202a35975775b ~ 追/quanpin/zhui/2 ~ 椎/quanpin/zhui/2 ~ 坠/quanpin/zhui/2 ~ 缀/quanpin/zhui/2 ~ 赘/quanpin/zhui/2 ~ 锥/quanpin/zhui/2 ~ 惴/quanpin/zhui/2 ~ 隹/quanpin/zhui/2
-v1+2 [v1+2|v1+2] 3 da500222f1e1a28a ~ 3/vmode/计算/4 ~ 三/vmode/中文数字/4 ~ 叁/vmode/大写数字/4
+v1+2 [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
 rq [rq|rq] 1 c4ed1b3fd8eaa95a ~ rq/raw//2
 weixiao [weixiao|weixiao] 24 cb397f06735de7ab ~ 哦/prefix/o/1 ~ 欧洲/prefix/o/1 ~ 偶尔/prefix/o/1 ~ 欧美/prefix/o/1 ~ 偶像/prefix/o/1 ~ 欧元/prefix/o/1 ~ 欧冠/prefix/o/1 ~ 偶然/prefix/o/1
 Ni [ni|ni] 25 7151648d3aaf80e2 ~ Ni/raw//2 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2
@@ -497,7 +497,7 @@ a [a|a] 24 a73dcd0538ff33cc ~ 啊/prefix/a/1 ~ 哎/prefix/a/1 ~ 唉/prefix/a/1 ~
 n [n|n] 24 8d2524630a5b04a8 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1 ~ 那些/prefix/n/1 ~ 那个/prefix/n/1 ~ 那种/prefix/n/1 ~ 哪/prefix/n/1 ~ 拿/prefix/n/1
 v [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
 vv [vv|vv] 1 afc17d981ff8eb63 ~ vv/raw//2
-v1+2 [v1+2|v1+2] 3 da500222f1e1a28a ~ 3/vmode/计算/4 ~ 三/vmode/中文数字/4 ~ 叁/vmode/大写数字/4
+v1+2 [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
 rq [rq|rq] 24 340fc262b9d20fee ~ 绕/quanpin/rao/2 ~ 扰/quanpin/rao/2 ~ 饶/quanpin/rao/2 ~ 娆/quanpin/rao/2 ~ 桡/quanpin/rao/2 ~ 荛/quanpin/rao/2 ~ 遶/quanpin/rao/2 ~ 擾/quanpin/rao/2
 weixiao [weixiao|weixiao] 24 cb397f06735de7ab ~ 哦/prefix/o/1 ~ 欧洲/prefix/o/1 ~ 偶尔/prefix/o/1 ~ 欧美/prefix/o/1 ~ 偶像/prefix/o/1 ~ 欧元/prefix/o/1 ~ 欧冠/prefix/o/1 ~ 偶然/prefix/o/1
 Ni [ni|ni] 25 7151648d3aaf80e2 ~ Ni/raw//2 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2
@@ -591,7 +591,7 @@ a [a|a] 24 a73dcd0538ff33cc ~ 啊/prefix/a/1 ~ 哎/prefix/a/1 ~ 唉/prefix/a/1 ~
 n [n|n] 24 8d2524630a5b04a8 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1 ~ 那些/prefix/n/1 ~ 那个/prefix/n/1 ~ 那种/prefix/n/1 ~ 哪/prefix/n/1 ~ 拿/prefix/n/1
 v [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
 vv [vv|vv] 1 afc17d981ff8eb63 ~ vv/raw//2
-v1+2 [v1+2|v1+2] 3 da500222f1e1a28a ~ 3/vmode/计算/4 ~ 三/vmode/中文数字/4 ~ 叁/vmode/大写数字/4
+v1+2 [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
 rq [rq|rq] 1 c4ed1b3fd8eaa95a ~ rq/raw//2
 weixiao [weixiao|weixiao] 24 cb397f06735de7ab ~ 哦/prefix/o/1 ~ 欧洲/prefix/o/1 ~ 偶尔/prefix/o/1 ~ 欧美/prefix/o/1 ~ 偶像/prefix/o/1 ~ 欧元/prefix/o/1 ~ 欧冠/prefix/o/1 ~ 偶然/prefix/o/1
 Ni [ni|ni] 25 7151648d3aaf80e2 ~ Ni/raw//2 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2
@@ -685,7 +685,7 @@ a [a|a] 24 a73dcd0538ff33cc ~ 啊/prefix/a/1 ~ 哎/prefix/a/1 ~ 唉/prefix/a/1 ~
 n [n|n] 24 8d2524630a5b04a8 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1 ~ 那些/prefix/n/1 ~ 那个/prefix/n/1 ~ 那种/prefix/n/1 ~ 哪/prefix/n/1 ~ 拿/prefix/n/1
 v [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
 vv [vv|vv] 24 09b202a35975775b ~ 追/quanpin/zhui/2 ~ 椎/quanpin/zhui/2 ~ 坠/quanpin/zhui/2 ~ 缀/quanpin/zhui/2 ~ 赘/quanpin/zhui/2 ~ 锥/quanpin/zhui/2 ~ 惴/quanpin/zhui/2 ~ 隹/quanpin/zhui/2
-v1+2 [v1+2|v1+2] 3 da500222f1e1a28a ~ 3/vmode/计算/4 ~ 三/vmode/中文数字/4 ~ 叁/vmode/大写数字/4
+v1+2 [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
 rq [rq|rq] 1 c4ed1b3fd8eaa95a ~ rq/raw//2
 weixiao [weixiao|weixiao] 24 cb397f06735de7ab ~ 哦/prefix/o/1 ~ 欧洲/prefix/o/1 ~ 偶尔/prefix/o/1 ~ 欧美/prefix/o/1 ~ 偶像/prefix/o/1 ~ 欧元/prefix/o/1 ~ 欧冠/prefix/o/1 ~ 偶然/prefix/o/1
 Ni [ni|ni] 25 7151648d3aaf80e2 ~ Ni/raw//2 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2
@@ -779,7 +779,7 @@ a [a|a] 24 a73dcd0538ff33cc ~ 啊/prefix/a/1 ~ 哎/prefix/a/1 ~ 唉/prefix/a/1 ~
 n [n|n] 24 8d2524630a5b04a8 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1 ~ 那些/prefix/n/1 ~ 那个/prefix/n/1 ~ 那种/prefix/n/1 ~ 哪/prefix/n/1 ~ 拿/prefix/n/1
 v [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
 vv [vv|vv] 24 09b202a35975775b ~ 追/quanpin/zhui/2 ~ 椎/quanpin/zhui/2 ~ 坠/quanpin/zhui/2 ~ 缀/quanpin/zhui/2 ~ 赘/quanpin/zhui/2 ~ 锥/quanpin/zhui/2 ~ 惴/quanpin/zhui/2 ~ 隹/quanpin/zhui/2
-v1+2 [v1+2|v1+2] 3 da500222f1e1a28a ~ 3/vmode/计算/4 ~ 三/vmode/中文数字/4 ~ 叁/vmode/大写数字/4
+v1+2 [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
 rq [rq|rq] 1 c4ed1b3fd8eaa95a ~ rq/raw//2
 weixiao [weixiao|weixiao] 24 cb397f06735de7ab ~ 哦/prefix/o/1 ~ 欧洲/prefix/o/1 ~ 偶尔/prefix/o/1 ~ 欧美/prefix/o/1 ~ 偶像/prefix/o/1 ~ 欧元/prefix/o/1 ~ 欧冠/prefix/o/1 ~ 偶然/prefix/o/1
 Ni [ni|ni] 25 7151648d3aaf80e2 ~ Ni/raw//2 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2

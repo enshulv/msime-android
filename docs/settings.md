@@ -14,6 +14,9 @@
 | `android.expanded_grid_columns` | 4 | 3 到 6 | 展开候选列数 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.full_width` | 关 |  | 全角字符 | [text-output](features/text-output.md) |
 | `android.fuzzy_rules` | 0 | 0 到 2047 | 模糊音 | [japanese](features/japanese.md) |
+| `android.handwriting_enabled` | 关 |  | 手写输入 | [handwriting](features/handwriting.md) |
+| `android.handwriting_language` | zh-Hans | zh-Hans, en | 手写识别语言 | [handwriting](features/handwriting.md) |
+| `android.handwriting_stroke_width` | 4 | 2 到 12 | 手写笔画宽度（dp） | [handwriting](features/handwriting.md) |
 | `android.haptic_mode` | follow_system | follow_system, enabled, disabled | 按键震动 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.helpcode_enabled` | 开 |  | 引擎辅助码开关 |  |
 | `android.helpcode_scheme` | off | off, ziranma, xiaohe, lantian, shouyou2_0, shouyouplus, jiajia | 辅助码 | [helpcode](features/helpcode.md) |
@@ -40,7 +43,7 @@
 | `android.swipe_symbol_direction` | down | off, down, up | 字母键滑动符号 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.theme_auto` | 开 |  | 跟随系统取色 | [android-shell](features/android-shell.md) |
 | `android.theme_seed` | -13735089 | -2147483648 到 2147483647 | 手选主题色（ARGB） | [android-shell](features/android-shell.md) |
-| `android.uppercase_literal` | 开 |  | 大写开头原样输入 | [quanpin](features/quanpin.md) |
+| `android.uppercase_literal` | 开 |  | 大写开头原样输入 | [local-modes](features/local-modes.md) |
 | `android.vibrate_amplitude` | 0 | 0 到 255 | 震动强度 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.vibrate_long_ms` | 0 | 0 到 100 | 长按震动时长 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.vibrate_ms` | 0 | 0 到 100 | 按键震动时长 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
@@ -109,5 +112,12 @@
 | `statistics.retention` | forever | forever, 30d, 90d, 180d, 365d | 统计保留期限 | [statistics](features/statistics.md) |
 | `utility.clipboard_history` | 开 |  | 记录剪贴板历史 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `utility.date_time_candidates` | 开 |  | 日期时间混入候选 | [mixed-candidates](features/mixed-candidates.md) |
+| `utility.date_time_mode` | 开 |  | 日期时间模式 T | [local-modes](features/local-modes.md) |
+| `utility.emoji_mode` | 关 |  | Emoji 模式 E | [local-modes](features/local-modes.md) |
+| `utility.jianpin_mode` | 开 |  | 超级简拼模式 J | [local-modes](features/local-modes.md) |
+| `utility.kaomoji_mode` | 关 |  | 颜文字模式 M | [local-modes](features/local-modes.md) |
 | `utility.quick_phrase_candidates` | 开 |  | 快捷短语混入候选 | [mixed-candidates](features/mixed-candidates.md) |
+| `utility.radical_mode` | 开 |  | 拆字模式 U | [local-modes](features/local-modes.md) |
+| `utility.symbol_mode` | 开 |  | 符号模式 S | [local-modes](features/local-modes.md) |
 | `utility.v_mode` | 开 |  | 数字与算式 V | [local-modes](features/local-modes.md) |
+| `utility.y_mode` | 开 |  | 临时英文模式 Y | [local-modes](features/local-modes.md) |

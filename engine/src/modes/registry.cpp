@@ -2,40 +2,59 @@
 
 namespace msime {
 
+#define MSIME_MODE(name) std::unique_ptr<Mode> make_##name##_mode();
+#include "modes/mode_order.def"
+#undef MSIME_MODE
+
 ModeSet::ModeSet() {
-    modes_.push_back(make_japanese_mode());
-    modes_.push_back(make_english_mode());
-    modes_.push_back(make_v_mode());
+#define MSIME_MODE(name) modes_.push_back(make_##name##_mode());
+#include "modes/mode_order.def"
+#undef MSIME_MODE
 }
 
-bool ModeSet::extends(const SessionOptions &options, const SchemeTraits &traits, const CompositionView &composition,
-                      char ch) const {
-    for (const auto &mode : modes_) {
-        if (mode->extends(options, traits, composition, ch)) return true;
-    }
-    return false;
+std::optional<KeyAction> ModeSet::key(const ModeContext &context, const CompositionView &composition, char ch) const {
+    return first([&](const Mode &mode) { return mode.key(context, composition, ch); });
 }
 
-bool ModeSet::rejects(const SessionOptions &options, char ch) const {
-    for (const auto &mode : modes_) {
-        if (mode->rejects(options, ch)) return true;
-    }
-    return false;
+std::optional<size_t> ModeSet::pick(const ModeContext &context, const CompositionView &composition,
+                                    const std::vector<Candidate> &candidates, char ch) const {
+    return first([&](const Mode &mode) { return mode.pick(context, composition, candidates, ch); });
 }
 
-std::optional<std::string> ModeSet::preedit(const SessionOptions &options, const CompositionView &composition) const {
-    for (const auto &mode : modes_) {
-        if (auto shown = mode->preedit(options, composition)) return shown;
-    }
-    return std::nullopt;
+std::optional<std::string> ModeSet::preedit(const ModeContext &context, const CompositionView &composition) const {
+    return first([&](const Mode &mode) { return mode.preedit(context, composition); });
 }
 
-std::optional<SpaceAction> ModeSet::space(const SessionOptions &options, const CompositionView &composition,
+std::optional<SpaceAction> ModeSet::space(const ModeContext &context, const CompositionView &composition,
                                           const std::vector<Candidate> &candidates) const {
+    return first([&](const Mode &mode) { return mode.space(context, composition, candidates); });
+}
+
+std::optional<SpaceAction> ModeSet::enter(const ModeContext &context, const CompositionView &composition,
+                                          const std::vector<Candidate> &candidates) const {
+    return first([&](const Mode &mode) { return mode.enter(context, composition, candidates); });
+}
+
+std::string ModeSet::offered(const ModeContext &context) const {
+    std::string letters;
     for (const auto &mode : modes_) {
-        if (auto action = mode->space(options, composition, candidates)) return action;
+        if (mode->offered(context)) letters += mode->guide();
     }
-    return std::nullopt;
+    return letters;
+}
+
+char ModeSet::active(const ModeContext &context, const CompositionView &composition) const {
+    for (const auto &mode : modes_) {
+        if (mode->engaged(context, composition)) return mode->guide();
+    }
+    return '\0';
+}
+
+bool ModeSet::drops(const ModeContext &before, const ModeContext &after, const CompositionView &composition) const {
+    for (const auto &mode : modes_) {
+        if (mode->engaged(before, composition) && !mode->offered(after)) return true;
+    }
+    return false;
 }
 
 bool ModeSet::query(const Query &query, std::vector<Candidate> &out) const {

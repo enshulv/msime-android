@@ -7,10 +7,11 @@ struct SchemeTraits {
     bool mixes_local = false;
     bool grid_english = false;
     bool uppercase_literal = false;
-    bool v_mode = false;
-    bool v_mode_keys = false;
+    bool number_modes = false;
+    bool letter_modes = false;
+    bool lowercase_v = false;
+    bool shuangpin_codes = false;
     bool helpcode = false;
-    bool v_mode_uppercase = false;
 };
 
 } // namespace msime

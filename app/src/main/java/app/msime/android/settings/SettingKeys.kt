@@ -71,6 +71,32 @@ object SettingKeys {
         const val MAX = 2047
     }
 
+    object AndroidHandwritingEnabled {
+        const val KEY = "android.handwriting_enabled"
+        const val STORAGE = "android.handwriting_enabled"
+        const val DEFAULT = false
+    }
+
+    object AndroidHandwritingLanguage {
+        const val KEY = "android.handwriting_language"
+        const val STORAGE = "android.handwriting_language"
+        const val DEFAULT = "zh-Hans"
+        val VALUES =
+            listOf(
+                "zh-Hans",
+                "en"
+            )
+        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
+    }
+
+    object AndroidHandwritingStrokeWidth {
+        const val KEY = "android.handwriting_stroke_width"
+        const val STORAGE = "android.handwriting_stroke_width"
+        const val DEFAULT = 4
+        const val MIN = 2
+        const val MAX = 12
+    }
+
     object AndroidHapticMode {
         const val KEY = "android.haptic_mode"
         const val STORAGE = "haptic_mode"
@@ -846,15 +872,57 @@ object SettingKeys {
         const val DEFAULT = true
     }
 
+    object UtilityDateTimeMode {
+        const val KEY = "utility.date_time_mode"
+        const val STORAGE = "utility.date_time_mode"
+        const val DEFAULT = true
+    }
+
+    object UtilityEmojiMode {
+        const val KEY = "utility.emoji_mode"
+        const val STORAGE = "utility.emoji_mode"
+        const val DEFAULT = false
+    }
+
+    object UtilityJianpinMode {
+        const val KEY = "utility.jianpin_mode"
+        const val STORAGE = "utility.jianpin_mode"
+        const val DEFAULT = true
+    }
+
+    object UtilityKaomojiMode {
+        const val KEY = "utility.kaomoji_mode"
+        const val STORAGE = "utility.kaomoji_mode"
+        const val DEFAULT = false
+    }
+
     object UtilityQuickPhraseCandidates {
         const val KEY = "utility.quick_phrase_candidates"
         const val STORAGE = "quick_phrase_enabled"
         const val DEFAULT = true
     }
 
+    object UtilityRadicalMode {
+        const val KEY = "utility.radical_mode"
+        const val STORAGE = "utility.radical_mode"
+        const val DEFAULT = true
+    }
+
+    object UtilitySymbolMode {
+        const val KEY = "utility.symbol_mode"
+        const val STORAGE = "utility.symbol_mode"
+        const val DEFAULT = true
+    }
+
     object UtilityVMode {
         const val KEY = "utility.v_mode"
         const val STORAGE = "opt_v_mode"
+        const val DEFAULT = true
+    }
+
+    object UtilityYMode {
+        const val KEY = "utility.y_mode"
+        const val STORAGE = "utility.y_mode"
         const val DEFAULT = true
     }
 }

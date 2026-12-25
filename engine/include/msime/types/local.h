@@ -1,8 +1,11 @@
 #pragma once
 
+#include <functional>
 #include <string>
 
 namespace msime {
+
+using LunarCalendar = std::function<std::string(int year, int month, int day)>;
 
 struct LocalCandidate {
     std::string text;

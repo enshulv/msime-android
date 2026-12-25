@@ -5,8 +5,12 @@
 package app.msime.android.ime
 
 import app.msime.android.core.MsimeEngine
+import app.msime.android.engine.activeMode
+import app.msime.android.engine.enter
 import app.msime.android.keyboard.KeyboardLayouts
 import app.msime.android.settings.SettingsStore
+
+private const val AMOUNT_KEY = '$'
 
 class InputController(
     private val engine: () -> MsimeEngine,
@@ -57,11 +61,23 @@ class InputController(
         if (languages.direct) {
             commit(typed.toString())
         } else {
-            take(engine().inputLetter(typed))
+            take(engine().inputLetterAsTyped(typed))
         }
     }
 
     fun zhuyin(code: Char) = take(engine().inputLetter(code))
+
+    fun code(char: Char) {
+        val result = if (char.isDigit()) engine().inputDigit(char) else engine().inputLetter(char)
+        when {
+            result.accepted -> take(result)
+            holdsOnlyAModeGuide() -> Unit
+            char.isDigit() -> commit(char.toString())
+            char != AMOUNT_KEY -> punctuation(char)
+        }
+    }
+
+    private fun holdsOnlyAModeGuide() = engine().activeMode() != null && engine().raw().length == 1
 
     fun digit(digit: Char, action: Int) {
         val swipedUp = action == KeyboardLayouts.ACTION_SWIPE_UP
@@ -171,9 +187,11 @@ class InputController(
     fun enter() {
         smartPunctuation.disarm()
         if (engine().composing()) {
-            val text = engine().space()
-            if (text.isNotEmpty()) editor.commit(text)
+            val inMode = engine().activeMode() != null
+            val text = if (inMode) engine().enter() else engine().space()
+            commitFromEngine(text)
             host.refresh()
+            if (inMode) return
         }
         editor.enter()
     }

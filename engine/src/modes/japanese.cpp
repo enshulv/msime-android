@@ -8,24 +8,22 @@ namespace {
 
 class JapaneseMode : public Mode {
   public:
-    bool extends(const SessionOptions &options, const SchemeTraits &, const CompositionView &, char ch) const override {
-        return options.mode == InputMode::Japanese && ch == '-';
+    std::optional<KeyAction> key(const ModeContext &context, const CompositionView &, char ch) const override {
+        if (context.options.mode != InputMode::Japanese || is_ascii_digit(ch)) return std::nullopt;
+        if (ch == '-') return KeyAction::Accept;
+        if (is_ascii_letter(ch) || ch == '\'') return std::nullopt;
+        return KeyAction::Reject;
     }
 
-    bool rejects(const SessionOptions &options, char ch) const override {
-        return options.mode == InputMode::Japanese && !(is_ascii_letter(ch) || ch == '-' || ch == '\'');
-    }
-
-    std::optional<std::string> preedit(const SessionOptions &options,
-                                       const CompositionView &composition) const override {
-        if (options.mode != InputMode::Japanese) return std::nullopt;
+    std::optional<std::string> preedit(const ModeContext &context, const CompositionView &composition) const override {
+        if (context.options.mode != InputMode::Japanese) return std::nullopt;
         RomajiResult converted = romaji_to_hiragana(composition.keys);
         return converted.kana + converted.pending;
     }
 
-    std::optional<SpaceAction> space(const SessionOptions &options, const CompositionView &composition,
+    std::optional<SpaceAction> space(const ModeContext &context, const CompositionView &composition,
                                      const std::vector<Candidate> &candidates) const override {
-        if (options.mode != InputMode::Japanese) return std::nullopt;
+        if (context.options.mode != InputMode::Japanese) return std::nullopt;
         if (composition.keys.empty()) return SpaceAction::Idle;
         return candidates.empty() ? SpaceAction::CommitRaw : SpaceAction::SelectFirst;
     }

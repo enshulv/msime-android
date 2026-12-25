@@ -34,17 +34,6 @@ def digit_picks_what_the_bar_shows_second(session):
         raise driver.Failure("digit 2", f"{second_on_screen}, which is not the first candidate {first}", by_digit)
 
 
-def record_shifted_capital(session):
-    session.device.shell("input text Yes")
-    session.device.shell("sleep 2")
-    before_space = session.result()
-    session.device.shell("input keyevent KEYCODE_SPACE")
-    session.device.shell("sleep 2")
-    record = {"after Yes": before_space, "after space": session.result()}
-    session.observed.append(record)
-    print(f"      recorded, not checked: {record}", flush=True)
-
-
 CASES = [
     case("smoke-pinyin", ("type", "nihao"), expect("", "ni hao"), ("key", "space"), expect("你好", "")),
     case("smoke-wubi-one-character", ("type", "a"), expect("", "a"), ("key", "space"), expect("工", ""),
@@ -67,5 +56,7 @@ CASES = [
     hardware_case("smoke-hardware-without-a-field",
                   ("no_editor",), hardware("text abc"), ("shell", "sleep 2"), expect(text="abc"),
                   ("keyboard", False)),
-    hardware_case("smoke-hardware-shifted-capital-record-only", ("call", record_shifted_capital)),
+    hardware_case("smoke-hardware-shifted-capital",
+                  hardware("text Yes"), ("shell", "sleep 2"), hardware("keyevent KEYCODE_SPACE"),
+                  expect("Yes", "")),
 ]

@@ -1529,6 +1529,70 @@ object SettingCatalog {
             notice = ""
         ),
         SettingEntry(
+            key = "android.handwriting_enabled",
+            storage = "android.handwriting_enabled",
+            title = "手写输入",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "android.handwriting_language",
+            storage = "android.handwriting_language",
+            title = "手写识别语言",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "zh-Hans",
+                    "en"
+                ),
+                values = listOf(
+                    "zh-Hans",
+                    "en"
+                ),
+                labels = listOf(
+                    "zh-Hans",
+                    "en"
+                ),
+                default = "zh-Hans",
+                prefixes = emptyList()
+            ),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "android.handwriting_stroke_width",
+            storage = "android.handwriting_stroke_width",
+            title = "手写笔画宽度（dp）",
+            scope = SettingScope.APP,
+            control = SettingControl.Range(
+                min = 2L,
+                max = 12L,
+                default = 4L,
+                long = false,
+                extra = emptyList(),
+                choices = emptyList(),
+                labels = emptyList(),
+                step = 1,
+                unit = ""
+            ),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
             key = "android.helpcode_enabled",
             storage = "",
             title = "引擎辅助码开关",
@@ -1798,7 +1862,10 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk4(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "input.chinese_ascii_spacing_within_word",
             storage = "input.chinese_ascii_spacing_within_word",
@@ -1837,10 +1904,7 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        )
-    )
-
-    private fun chunk4(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "input.punctuation_lock",
             storage = "input.punctuation_lock",
@@ -2111,7 +2175,10 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk5(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "keybindings.switch_language_shift",
             storage = "keybindings.switch_language_shift",
@@ -2150,10 +2217,7 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        )
-    )
-
-    private fun chunk5(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "keybindings.toggle_full_width",
             storage = "keybindings.toggle_full_width",
@@ -2236,6 +2300,97 @@ object SettingCatalog {
                 default = "forever",
                 prefixes = emptyList()
             ),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "utility.date_time_mode",
+            storage = "utility.date_time_mode",
+            title = "日期时间模式 T",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "utility.emoji_mode",
+            storage = "utility.emoji_mode",
+            title = "Emoji 模式 E",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "utility.jianpin_mode",
+            storage = "utility.jianpin_mode",
+            title = "超级简拼模式 J",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "utility.kaomoji_mode",
+            storage = "utility.kaomoji_mode",
+            title = "颜文字模式 M",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "utility.radical_mode",
+            storage = "utility.radical_mode",
+            title = "拆字模式 U",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "utility.symbol_mode",
+            storage = "utility.symbol_mode",
+            title = "符号模式 S",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "utility.y_mode",
+            storage = "utility.y_mode",
+            title = "临时英文模式 Y",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
             page = null,
             section = "",
             summary = "",

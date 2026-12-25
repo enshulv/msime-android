@@ -1,4 +1,7 @@
 android.candidate_swipe_paging true
+android.handwriting_enabled false
+android.handwriting_language zh-Hans zh-Hans,en
+android.handwriting_stroke_width 4
 appearance.candidate_window_preedit_style pinyin pinyin,empty
 appearance.english_font 
 appearance.font Noto Sans SC
@@ -94,6 +97,13 @@ statistics.retention forever forever,30d,90d,180d,365d
 swipe_symbol_direction 1 off,down,up
 theme_auto true
 theme_seed -13735089
+utility.date_time_mode true
+utility.emoji_mode false
+utility.jianpin_mode true
+utility.kaomoji_mode false
+utility.radical_mode true
+utility.symbol_mode true
+utility.y_mode true
 vibrate_amplitude 0
 vibrate_long_ms 0
 vibrate_ms 0

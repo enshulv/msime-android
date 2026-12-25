@@ -31,6 +31,8 @@ struct Session::Impl {
     Lookup lookup;
     T9Index t9;
 
+    ModeContext mode_context() const { return {options, schemes.of(options.scheme).traits()}; }
+
     void forget_candidates() {
         local.candidates.clear();
         shown.clear();
@@ -85,6 +87,9 @@ void Session::set_quick_phrases(QuickPhrases *phrases) {
     impl_->resources.phrases = phrases;
     impl_->phrases = phrases;
 }
+void Session::set_lunar_calendar(const LunarCalendar *calendar) {
+    impl_->resources.lunar = calendar;
+}
 const SessionOptions &Session::options() const {
     return impl_->options;
 }
@@ -100,16 +105,15 @@ const std::string &Session::raw() const {
 uint64_t Session::composition_version() const {
     return impl_->composition.version();
 }
-int Session::caret() const {
-    return static_cast<int>(impl_->composition.raw().size());
-}
 const std::vector<Candidate> &Session::candidates() const {
     return impl_->shown;
 }
 
 void Session::set_options(const SessionOptions &options) {
     const OptionEffect effect = effect_of_change(impl_->options, options);
-    if (effect == OptionEffect::Clear) clear_composition();
+    const ModeContext next{options, impl_->schemes.of(options.scheme).traits()};
+    const bool lost = impl_->modes.drops(impl_->mode_context(), next, impl_->composition.view());
+    if (effect == OptionEffect::Clear || lost) clear_composition();
     if (impl_->options.grid != options.grid) impl_->reset_grid_caches();
     if (impl_->options.mode != options.mode || impl_->options.scheme != options.scheme)
         state<PunctuationPolicy>().forget_records();
@@ -138,14 +142,10 @@ void Session::set_grid(KeyGrid grid) {
     refresh();
 }
 
-void Session::set_fuzzy_rules(uint32_t rules) {
-    impl_->options.fuzzy_rules = rules;
-}
-
 std::string Session::preedit() const {
     if (impl_->composition.empty()) return {};
     const CompositionView composition = impl_->composition.view();
-    if (auto shown = impl_->modes.preedit(impl_->options, composition)) return *shown;
+    if (auto shown = impl_->modes.preedit(impl_->mode_context(), composition)) return *shown;
     return impl_->schemes.of(impl_->options.scheme).preedit(composition, impl_->local.helpcode);
 }
 
@@ -160,14 +160,8 @@ void Session::use_scheme(InputScheme slot, std::unique_ptr<Scheme> scheme) {
 }
 
 KeyResult Session::input_letter(char letter) {
-    const SessionOptions &options = impl_->options;
-    const CompositionView composition = impl_->composition.view();
-    const Scheme &scheme = impl_->schemes.of(options.scheme);
-    KeyAction action = scheme.letter(composition, options, letter);
-    if (action == KeyAction::Reject && impl_->modes.extends(options, scheme.traits(), composition, letter)) {
-        action = KeyAction::Accept;
-    }
-    return press(letter, impl_->modes.rejects(options, letter) ? KeyAction::Reject : action);
+    const Scheme &scheme = impl_->schemes.of(impl_->options.scheme);
+    return press(letter, scheme.letter(impl_->composition.view(), impl_->options, letter));
 }
 
 KeyResult Session::input_digit(char digit) {
@@ -176,6 +170,9 @@ KeyResult Session::input_digit(char digit) {
 }
 
 KeyResult Session::press(char key, KeyAction action) {
+    action = impl_->modes.key(impl_->mode_context(), impl_->composition.view(), key).value_or(action);
+    const auto picked = impl_->modes.pick(impl_->mode_context(), impl_->composition.view(), impl_->shown, key);
+    if (picked) return {true, select(*picked)};
     if (action == KeyAction::Reject) return {};
     state<PunctuationPolicy>().interrupt();
     std::string committed;
@@ -262,12 +259,20 @@ std::string Session::commit_raw() {
 }
 
 std::string Session::space() {
-    const SessionOptions &options = impl_->options;
     const CompositionView composition = impl_->composition.view();
-    auto action = impl_->modes.space(options, composition, impl_->shown);
-    if (!action) action = impl_->schemes.of(options.scheme).space(composition, impl_->shown);
-    switch (*action) {
-    case SpaceAction::Idle: return state<ShownText>().keyed(" ", options);
+    auto action = impl_->modes.space(impl_->mode_context(), composition, impl_->shown);
+    if (!action) action = impl_->schemes.of(impl_->options.scheme).space(composition, impl_->shown);
+    return finish(*action);
+}
+
+std::string Session::enter() {
+    const auto action = impl_->modes.enter(impl_->mode_context(), impl_->composition.view(), impl_->shown);
+    return action ? finish(*action) : space();
+}
+
+std::string Session::finish(SpaceAction action) {
+    switch (action) {
+    case SpaceAction::Idle: return state<ShownText>().keyed(" ", impl_->options);
     case SpaceAction::SelectFirst: return select(0);
     case SpaceAction::CommitRaw: return commit_raw();
     case SpaceAction::Append:
@@ -276,6 +281,20 @@ std::string Session::space() {
         break;
     }
     return {};
+}
+
+std::string Session::available_modes() const {
+    return impl_->modes.offered(impl_->mode_context());
+}
+
+char Session::active_mode() const {
+    return impl_->modes.active(impl_->mode_context(), impl_->composition.view());
+}
+
+bool Session::enter_mode(char letter) {
+    if (composing() || letter == '\0' || available_modes().find(letter) == std::string::npos) return false;
+    set_raw(std::string(1, letter));
+    return true;
 }
 
 void Session::set_context(const std::string &text_before_cursor) {

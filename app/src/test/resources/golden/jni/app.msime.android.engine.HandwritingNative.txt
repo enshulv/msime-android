@@ -1,0 +1,3 @@
+nativeClose (J)V static=true
+nativeOpen (Ljava/lang/String;)J static=true
+nativeRecognize (JII[I[II)[Ljava/lang/String; static=true

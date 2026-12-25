@@ -103,9 +103,11 @@ E [aE|ae] 36 6225ff78c852bc7a ~ 阿/quanpin/a 辅/1 ~ 啊/quanpin/a/1 ~ 锕/quan
 space => 阿
   [|] 0 14650fb0739d0383
 v [v|v] 24 80f36524e92b6a68 ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
-1! [v|v] 24 80f36524e92b6a68 ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
-+ [v+|v+] 1 95379b5507eed244 ~ v+/raw//2
-2! [v+|v+] 1 95379b5507eed244 ~ v+/raw//2
+1 [v1|v1] 4 d250041f4dc24a0c ~ 壹/vmode/大写数字/2 ~ 一/vmode/中文数字/2 ~ 壹元整/vmode/金额/2 ~ I/vmode/罗马数字/2
++ [v1+|v1+] 0 14650fb0739d0383
+2 [v1+2|v1+2] 5 08689fcb24f94b46 ~ 3/vmode/计算/4 ~ 1+2=3/vmode/算式/4 ~ 叁/vmode/大写数字/4 ~ 三/vmode/中文数字/4 ~ 叁元整/vmode/金额/4
+< [v1+|v1+] 0 14650fb0739d0383
+< [v1|v1] 4 d250041f4dc24a0c ~ 壹/vmode/大写数字/2 ~ 一/vmode/中文数字/2 ~ 壹元整/vmode/金额/2 ~ I/vmode/罗马数字/2
 < [v|v] 24 80f36524e92b6a68 ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
 < [|] 0 14650fb0739d0383
 <empty 0
@@ -118,8 +120,10 @@ R [ni_haoR|nihaor] 11 5b8e9ac297033f9b ~ 你好/quanpin/nihao 辅/5 ~ 你号/qua
 commit_raw => nihaoR
   [|] 0 14650fb0739d0383
 v [v|v] 24 80f36524e92b6a68 ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
-1! [v|v] 24 80f36524e92b6a68 ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
-2! [v|v] 24 80f36524e92b6a68 ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
+1 [v1|v1] 4 d250041f4dc24a0c ~ 壹/vmode/大写数字/2 ~ 一/vmode/中文数字/2 ~ 壹元整/vmode/金额/2 ~ I/vmode/罗马数字/2
+2 [v12|v12] 4 2a1b0b8b80dc2f12 ~ 壹拾贰/vmode/大写数字/3 ~ 十二/vmode/中文数字/3 ~ 壹拾贰元整/vmode/金额/3 ~ XII/vmode/罗马数字/3
+< [v1|v1] 4 d250041f4dc24a0c ~ 壹/vmode/大写数字/2 ~ 一/vmode/中文数字/2 ~ 壹元整/vmode/金额/2 ~ I/vmode/罗马数字/2
+< [v|v] 24 80f36524e92b6a68 ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
 < [|] 0 14650fb0739d0383
 <empty 0
 n [n|n] 48 65ca0480d24d8f34 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1 ~ 那些/prefix/n/1 ~ 那个/prefix/n/1 ~ 那种/prefix/n/1 ~ 哪/prefix/n/1 ~ 拿/prefix/n/1

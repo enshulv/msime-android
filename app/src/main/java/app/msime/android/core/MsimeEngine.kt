@@ -1,5 +1,7 @@
 package app.msime.android.core
 
+import app.msime.android.engine.ModesNative
+
 class MsimeEngine : AutoCloseable {
     class Candidate internal constructor(
         @JvmField val text: String,
@@ -9,6 +11,10 @@ class MsimeEngine : AutoCloseable {
     )
 
     private var nativeHandle: Long = nativeCreate()
+
+    init {
+        ModesNative.nativeBindLunarCalendar(nativeHandle)
+    }
 
     @Synchronized
     internal fun <T> withHandle(block: (Long) -> T): T = block(nativeHandle)
@@ -94,6 +100,9 @@ class MsimeEngine : AutoCloseable {
 
     @Synchronized
     fun inputLetter(ch: Char): KeyResult = keyResult(nativeInputLetter(nativeHandle, ch))
+
+    @Synchronized
+    fun inputLetterAsTyped(ch: Char): KeyResult = keyResult(nativeInputLetterAsTyped(nativeHandle, ch))
 
     @Synchronized
     fun inputDigit(ch: Char): KeyResult = keyResult(nativeInputDigit(nativeHandle, ch))
@@ -307,6 +316,8 @@ class MsimeEngine : AutoCloseable {
         @JvmStatic private external fun nativeReadingFlags(handle: Long): BooleanArray
 
         @JvmStatic private external fun nativeInputLetter(handle: Long, ch: Char): String?
+
+        @JvmStatic private external fun nativeInputLetterAsTyped(handle: Long, ch: Char): String?
 
         @JvmStatic private external fun nativeInputDigit(handle: Long, ch: Char): String?
 

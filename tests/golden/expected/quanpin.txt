@@ -111,56 +111,56 @@ wobuzhidaonizaishuoshenme [wo_bu_zhi_dao_ni_zai_shuo_shen_me|wobuzhidaonizaishuo
 space => 我不知道你在说什么
   [|] 0 14650fb0739d0383
 ## each rq
-rq [rq|rq] 19 f58d8b0bfbdcd891 ~ 2026-03-07/datetime/日期/2 ~ 2026/3/7/datetime/日期/2 ~ 2026年3月7日/datetime/日期/2 ~ 人群/jianpin//2 ~ 热情/jianpin//2 ~ 人气/jianpin//2 ~ 日期/jianpin//2 ~ 入侵/jianpin//2
-space => 2026-03-07
+rq [rq|rq] 19 491414927b6a534d ~ 2026年3月7日/datetime/日期/2 ~ 2026-03-07/datetime/日期/2 ~ 2026/03/07/datetime/日期/2 ~ 人群/jianpin//2 ~ 热情/jianpin//2 ~ 人气/jianpin//2 ~ 日期/jianpin//2 ~ 入侵/jianpin//2
+space => 2026年3月7日
   [|] 0 14650fb0739d0383
 ## each riqi
-riqi [ri_qi|riqi] 13 ce33f5ff82cd5b6c ~ 2026-03-07/datetime/日期/4 ~ 2026/3/7/datetime/日期/4 ~ 2026年3月7日/datetime/日期/4 ~ 日期/quanpin/riqi/4 ~ 日企/quanpin/riqi/4 ~ 日起/quanpin/riqi/4 ~ 日气/quanpin/riqi/4 ~ 日/quanpin/ri/2
-space => 2026-03-07
+riqi [ri_qi|riqi] 13 bff867229ac95298 ~ 2026年3月7日/datetime/日期/4 ~ 2026-03-07/datetime/日期/4 ~ 2026/03/07/datetime/日期/4 ~ 日期/quanpin/riqi/4 ~ 日企/quanpin/riqi/4 ~ 日起/quanpin/riqi/4 ~ 日气/quanpin/riqi/4 ~ 日/quanpin/ri/2
+space => 2026年3月7日
   [|] 0 14650fb0739d0383
 ## each date
-date [da_te|date] 22 995c61bbffd1b6d5 ~ 2026-03-07/datetime/日期/4 ~ 2026/3/7/datetime/日期/4 ~ 2026年3月7日/datetime/日期/4 ~ 大头儿/jianpin//4 ~ 😗/emoji//4 ~ 😚/emoji//4 ~ 😙/emoji//4 ~ date/english//4
-space => 2026-03-07
+date [da_te|date] 22 2905fca37ae6e181 ~ 2026年3月7日/datetime/日期/4 ~ 2026-03-07/datetime/日期/4 ~ 2026/03/07/datetime/日期/4 ~ 大头儿/jianpin//4 ~ 😗/emoji//4 ~ 😚/emoji//4 ~ 😙/emoji//4 ~ date/english//4
+space => 2026年3月7日
   [|] 0 14650fb0739d0383
 ## each sj
-sj [sj|sj] 25 fb842c0b46b98f45 ~ 09:05/datetime/时间/2 ~ 09:05:04/datetime/时间/2 ~ 9点05分/datetime/时间/2 ~ 时间/jianpin//2 ~ 数据/jianpin//2 ~ 设计/jianpin//2 ~ 世界/jianpin//2 ~ 手机/jianpin//2
+sj [sj|sj] 25 2f40df2b6df26684 ~ 09:05/datetime/时间/2 ~ 09:05:04/datetime/时间/2 ~ 0905/datetime/时间/2 ~ 时间/jianpin//2 ~ 数据/jianpin//2 ~ 设计/jianpin//2 ~ 世界/jianpin//2 ~ 手机/jianpin//2
 space => 09:05
   [|] 0 14650fb0739d0383
 ## each shijian
-shijian [shi_jian|shijian] 25 4bc86e2da1755355 ~ 09:05/datetime/时间/7 ~ 09:05:04/datetime/时间/7 ~ 9点05分/datetime/时间/7 ~ 时间/quanpin/shijian/7 ~ 实际案例/completion/shijianli/7 ~ 事件/quanpin/shijian/7 ~ 实践/quanpin/shijian/7 ~ 是件/quanpin/shijian/7
+shijian [shi_jian|shijian] 25 2ae0e110ef152f26 ~ 09:05/datetime/时间/7 ~ 09:05:04/datetime/时间/7 ~ 0905/datetime/时间/7 ~ 时间/quanpin/shijian/7 ~ 实际案例/completion/shijianli/7 ~ 事件/quanpin/shijian/7 ~ 实践/quanpin/shijian/7 ~ 是件/quanpin/shijian/7
 space => 09:05
   [|] 0 14650fb0739d0383
 ## each time
-time [ti_me|time] 21 dddee16551e39665 ~ 09:05/datetime/时间/4 ~ 09:05:04/datetime/时间/4 ~ 9点05分/datetime/时间/4 ~ 😥/emoji//4 ~ ⌛/emoji//4 ~ ⌚/emoji//4 ~ time/english//4 ~ times/english//4
+time [ti_me|time] 21 5136bd55b17b71ca ~ 09:05/datetime/时间/4 ~ 09:05:04/datetime/时间/4 ~ 0905/datetime/时间/4 ~ 😥/emoji//4 ~ ⌛/emoji//4 ~ ⌚/emoji//4 ~ time/english//4 ~ times/english//4
 space => 09:05
   [|] 0 14650fb0739d0383
 ## each xq
-xq [xq|xq] 23 13770ccb00d6860a ~ Sat/datetime/星期/2 ~ Saturday/datetime/星期/2 ~ 周六/datetime/星期/2 ~ 星期六/datetime/星期/2 ~ 需求/jianpin//2 ~ 下去/jianpin//2 ~ 兴趣/jianpin//2 ~ 心情/jianpin//2
-space => Sat
+xq [xq|xq] 22 0ef2404254724682 ~ 星期六/datetime/星期/2 ~ Saturday/datetime/星期/2 ~ Sat/datetime/星期/2 ~ 需求/jianpin//2 ~ 下去/jianpin//2 ~ 兴趣/jianpin//2 ~ 心情/jianpin//2 ~ 寻求/jianpin//2
+space => 星期六
   [|] 0 14650fb0739d0383
 ## each xingqi
-xingqi [xing_qi|xingqi] 14 ef6cec390d0194ec ~ Sat/datetime/星期/6 ~ Saturday/datetime/星期/6 ~ 周六/datetime/星期/6 ~ 星期六/datetime/星期/6 ~ 星期/quanpin/xingqi/6 ~ 兴起/quanpin/xingqi/6 ~ 刑期/quanpin/xingqi/6 ~ 🪐/emoji//6
-space => Sat
+xingqi [xing_qi|xingqi] 13 de725b126e717e18 ~ 星期六/datetime/星期/6 ~ Saturday/datetime/星期/6 ~ Sat/datetime/星期/6 ~ 星期/quanpin/xingqi/6 ~ 兴起/quanpin/xingqi/6 ~ 刑期/quanpin/xingqi/6 ~ 🪐/emoji//6 ~ 行/quanpin/xing/4
+space => 星期六
   [|] 0 14650fb0739d0383
 ## each week
-week [week|week] 14 9647b56fb4eee62f ~ Sat/datetime/星期/4 ~ Saturday/datetime/星期/4 ~ 周六/datetime/星期/4 ~ 星期六/datetime/星期/4 ~ 👕/emoji//4 ~ 👖/emoji//4 ~ week/english//4 ~ weeks/english//4
-space => Sat
+week [week|week] 13 78399b032a8666b1 ~ 星期六/datetime/星期/4 ~ Saturday/datetime/星期/4 ~ Sat/datetime/星期/4 ~ 👕/emoji//4 ~ 👖/emoji//4 ~ week/english//4 ~ weeks/english//4 ~ weekly/english//4
+space => 星期六
   [|] 0 14650fb0739d0383
 ## each day
-day [day|day] 53 c2d6ce1d39345966 ~ Sat/datetime/星期/3 ~ Saturday/datetime/星期/3 ~ 周六/datetime/星期/3 ~ 星期六/datetime/星期/3 ~ 大约/prefix/day/3 ~ 大于/prefix/day/3 ~ 大一/prefix/day/3 ~ 打游戏/prefix/day/3
-space => Sat
+day [day|day] 52 b906f5c4add7268d ~ 星期六/datetime/星期/3 ~ Saturday/datetime/星期/3 ~ Sat/datetime/星期/3 ~ 大约/prefix/day/3 ~ 大于/prefix/day/3 ~ 大一/prefix/day/3 ~ 打游戏/prefix/day/3 ~ 打印/prefix/day/3
+space => 星期六
   [|] 0 14650fb0739d0383
 ## each rqsj
-rqsj [rqsj|rqsj] 5 b4d6628801947f65 ~ 2026-03-07_09:05/datetime/日期时间/4 ~ 2026-03-07_09:05:04/datetime/日期时间/4 ~ 2026年3月7日_09:05/datetime/日期时间/4 ~ 让全世界/jianpin//4 ~ 入侵事件/jianpin//4
-space => 2026-03-07_09:05
+rqsj [rqsj|rqsj] 5 d6a50bf18fb93455 ~ 2026年3月7日09:05:04/datetime/日期时间/4 ~ 2026-03-07_09:05:04/datetime/日期时间/4 ~ 2026年3月7日09:05/datetime/日期时间/4 ~ 让全世界/jianpin//4 ~ 入侵事件/jianpin//4
+space => 2026年3月7日09:05:04
   [|] 0 14650fb0739d0383
 ## each datetime
-datetime [da_te_ti_me|datetime] 11 5f5d4f83d196d07e ~ 2026-03-07_09:05/datetime/日期时间/8 ~ 2026-03-07_09:05:04/datetime/日期时间/8 ~ 2026年3月7日_09:05/datetime/日期时间/8 ~ datetime/english//8 ~ 打特提么/sentence//8 ~ 打/quanpin/da/2 ~ 大/quanpin/da/2 ~ 达/quanpin/da/2
-space => 2026-03-07_09:05
+datetime [da_te_ti_me|datetime] 11 53b4fca21e0dd74e ~ 2026年3月7日09:05:04/datetime/日期时间/8 ~ 2026-03-07_09:05:04/datetime/日期时间/8 ~ 2026年3月7日09:05/datetime/日期时间/8 ~ datetime/english//8 ~ 打特提么/sentence//8 ~ 打/quanpin/da/2 ~ 大/quanpin/da/2 ~ 达/quanpin/da/2
+space => 2026年3月7日09:05:04
   [|] 0 14650fb0739d0383
 ## each riqishijian
-riqishijian [ri_qi_shi_jian|riqishijian] 15 2679fae9b9205dfd ~ 2026-03-07_09:05/datetime/日期时间/11 ~ 2026-03-07_09:05:04/datetime/日期时间/11 ~ 2026年3月7日_09:05/datetime/日期时间/11 ~ 日期时间/sentence//11 ~ 日期实际按/sentence//11 ~ 日/quanpin/ri/2 ~ 鈤/quanpin/ri/2 ~ 日期/quanpin/riqi/4
-space => 2026-03-07_09:05
+riqishijian [ri_qi_shi_jian|riqishijian] 15 1dd21f7c2863c881 ~ 2026年3月7日09:05:04/datetime/日期时间/11 ~ 2026-03-07_09:05:04/datetime/日期时间/11 ~ 2026年3月7日09:05/datetime/日期时间/11 ~ 日期时间/sentence//11 ~ 日期实际按/sentence//11 ~ 日/quanpin/ri/2 ~ 鈤/quanpin/ri/2 ~ 日期/quanpin/riqi/4
+space => 2026年3月7日09:05:04
   [|] 0 14650fb0739d0383
 ## each aixin
 aixin [ai_xin|aixin] 12 15495e2ee0667546 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 💖/emoji//5 ~ ❤️/emoji//5 ~ 🥰/emoji//5 ~ 哎/quanpin/ai/2 ~ 唉/quanpin/ai/2
@@ -199,28 +199,28 @@ hello [hello|hello] 4 98e50df72946ea7b ~ 👋/emoji//5 ~ 🫂/emoji//5 ~ hello/e
 space => 👋
   [|] 0 14650fb0739d0383
 ## each v1+2*3
-v1+2*3 [v1+2*3|v1+2*3] 3 473cc0567dcfd55e ~ 7/vmode/计算/6 ~ 七/vmode/中文数字/6 ~ 柒/vmode/大写数字/6
+v1+2*3 [v1+2*3|v1+2*3] 5 2575d6fe4304fceb ~ 7/vmode/计算/6 ~ 1+2*3=7/vmode/算式/6 ~ 柒/vmode/大写数字/6 ~ 七/vmode/中文数字/6 ~ 柒元整/vmode/金额/6
 space => 7
   [|] 0 14650fb0739d0383
 ## each v123
-v123 [v123|v123] 3 e0477353670f16af ~ 123/vmode/计算/4 ~ 一百二十三/vmode/中文数字/4 ~ 壹佰贰拾叁/vmode/大写数字/4
-space => 123
+v123 [v123|v123] 4 ea36f0ca45d4eebb ~ 壹佰贰拾叁/vmode/大写数字/4 ~ 一百二十三/vmode/中文数字/4 ~ 壹佰贰拾叁元整/vmode/金额/4 ~ CXXIII/vmode/罗马数字/4
+space => 壹佰贰拾叁
   [|] 0 14650fb0739d0383
 ## each v2^10
-v2^10 [v2^10|v2^10] 3 2aa8f07c8a87263a ~ 1024/vmode/计算/5 ~ 一千零二十四/vmode/中文数字/5 ~ 壹仟零贰拾肆/vmode/大写数字/5
+v2^10 [v2^10|v2^10] 5 6a98629dc372ff54 ~ 1024/vmode/计算/5 ~ 2^10=1024/vmode/算式/5 ~ 壹仟零贰拾肆/vmode/大写数字/5 ~ 一千零二十四/vmode/中文数字/5 ~ 壹仟零贰拾肆元整/vmode/金额/5
 space => 1024
   [|] 0 14650fb0739d0383
 ## each v1+
-v1+ [v1+|v1+] 1 c98be48126815bc2 ~ v1+/raw//3
+v1+ [v1+|v1+] 0 14650fb0739d0383
 space => v1+
   [|] 0 14650fb0739d0383
 ## each v(4+5)/3
-v(4+5)/3 [v(4+5)/3|v(4+5)/3] 3 ec2c5e2b9056be5e ~ 3/vmode/计算/8 ~ 三/vmode/中文数字/8 ~ 叁/vmode/大写数字/8
+v(4+5)/3 [v(4+5)/3|v(4+5)/3] 5 4ef896a5381e01ef ~ 3/vmode/计算/8 ~ (4+5)/3=3/vmode/算式/8 ~ 叁/vmode/大写数字/8 ~ 三/vmode/中文数字/8 ~ 叁元整/vmode/金额/8
 space => 3
   [|] 0 14650fb0739d0383
 ## each v123.45
-v123.45 [v123.45|v123.45] 1 52ddddc151305f43 ~ 123.45/vmode/计算/7
-space => 123.45
+v123.45 [v123.45|v123.45] 3 12db8af432a3b728 ~ 壹佰贰拾叁点肆伍/vmode/大写数字/7 ~ 一百二十三点四五/vmode/中文数字/7 ~ 壹佰贰拾叁元肆角伍分/vmode/金额/7
+space => 壹佰贰拾叁点肆伍
   [|] 0 14650fb0739d0383
 ## each vvv
 vvv [vvv|vvv] 1 28c025f78e72c82e ~ vvv/raw//3
@@ -455,19 +455,21 @@ e [ni_hao_shi_jie|nihaoshijie] 15 7b52cc136523aaee ~ 你好世界/sentence//11 ~
 <empty 0
 ## type v1+2
 v [v|v] 24 80f36524e92b6a68 ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
-1! [v|v] 24 80f36524e92b6a68 ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
-+ [v+|v+] 1 95379b5507eed244 ~ v+/raw//2
-2! [v+|v+] 1 95379b5507eed244 ~ v+/raw//2
+1 [v1|v1] 4 d250041f4dc24a0c ~ 壹/vmode/大写数字/2 ~ 一/vmode/中文数字/2 ~ 壹元整/vmode/金额/2 ~ I/vmode/罗马数字/2
++ [v1+|v1+] 0 14650fb0739d0383
+2 [v1+2|v1+2] 5 08689fcb24f94b46 ~ 3/vmode/计算/4 ~ 1+2=3/vmode/算式/4 ~ 叁/vmode/大写数字/4 ~ 三/vmode/中文数字/4 ~ 叁元整/vmode/金额/4
+< [v1+|v1+] 0 14650fb0739d0383
+< [v1|v1] 4 d250041f4dc24a0c ~ 壹/vmode/大写数字/2 ~ 一/vmode/中文数字/2 ~ 壹元整/vmode/金额/2 ~ I/vmode/罗马数字/2
 < [v|v] 24 80f36524e92b6a68 ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
 < [|] 0 14650fb0739d0383
 <empty 0
 ## type rqsj
 r [r|r] 48 cf3e014d09db6537 ~ 人/prefix/r/1 ~ 然后/prefix/r/1 ~ 让/prefix/r/1 ~ 然而/prefix/r/1 ~ 让我/prefix/r/1 ~ 任/prefix/r/1 ~ 让你/prefix/r/1 ~ 让人/prefix/r/1
-q [rq|rq] 19 f58d8b0bfbdcd891 ~ 2026-03-07/datetime/日期/2 ~ 2026/3/7/datetime/日期/2 ~ 2026年3月7日/datetime/日期/2 ~ 人群/jianpin//2 ~ 热情/jianpin//2 ~ 人气/jianpin//2 ~ 日期/jianpin//2 ~ 入侵/jianpin//2
+q [rq|rq] 19 491414927b6a534d ~ 2026年3月7日/datetime/日期/2 ~ 2026-03-07/datetime/日期/2 ~ 2026/03/07/datetime/日期/2 ~ 人群/jianpin//2 ~ 热情/jianpin//2 ~ 人气/jianpin//2 ~ 日期/jianpin//2 ~ 入侵/jianpin//2
 s [rqs|rqs] 16 7fa6bc6846ef4593 ~ 人其实/jianpin//3 ~ 入侵时/jianpin//3 ~ 人气是/jianpin//3 ~ 入球数/jianpin//3 ~ 如前述/jianpin//3 ~ 人群时/jianpin//3 ~ 人寝室/jianpin//3 ~ 如券商/jianpin//3
-j [rqsj|rqsj] 5 b4d6628801947f65 ~ 2026-03-07_09:05/datetime/日期时间/4 ~ 2026-03-07_09:05:04/datetime/日期时间/4 ~ 2026年3月7日_09:05/datetime/日期时间/4 ~ 让全世界/jianpin//4 ~ 入侵事件/jianpin//4
+j [rqsj|rqsj] 5 d6a50bf18fb93455 ~ 2026年3月7日09:05:04/datetime/日期时间/4 ~ 2026-03-07_09:05:04/datetime/日期时间/4 ~ 2026年3月7日09:05/datetime/日期时间/4 ~ 让全世界/jianpin//4 ~ 入侵事件/jianpin//4
 < [rqs|rqs] 16 7fa6bc6846ef4593 ~ 人其实/jianpin//3 ~ 入侵时/jianpin//3 ~ 人气是/jianpin//3 ~ 入球数/jianpin//3 ~ 如前述/jianpin//3 ~ 人群时/jianpin//3 ~ 人寝室/jianpin//3 ~ 如券商/jianpin//3
-< [rq|rq] 19 f58d8b0bfbdcd891 ~ 2026-03-07/datetime/日期/2 ~ 2026/3/7/datetime/日期/2 ~ 2026年3月7日/datetime/日期/2 ~ 人群/jianpin//2 ~ 热情/jianpin//2 ~ 人气/jianpin//2 ~ 日期/jianpin//2 ~ 入侵/jianpin//2
+< [rq|rq] 19 491414927b6a534d ~ 2026年3月7日/datetime/日期/2 ~ 2026-03-07/datetime/日期/2 ~ 2026/03/07/datetime/日期/2 ~ 人群/jianpin//2 ~ 热情/jianpin//2 ~ 人气/jianpin//2 ~ 日期/jianpin//2 ~ 入侵/jianpin//2
 < [r|r] 48 cf3e014d09db6537 ~ 人/prefix/r/1 ~ 然后/prefix/r/1 ~ 让/prefix/r/1 ~ 然而/prefix/r/1 ~ 让我/prefix/r/1 ~ 任/prefix/r/1 ~ 让你/prefix/r/1 ~ 让人/prefix/r/1
 < [|] 0 14650fb0739d0383
 <empty 0

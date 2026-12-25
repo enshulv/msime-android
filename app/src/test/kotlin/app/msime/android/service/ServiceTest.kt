@@ -8,6 +8,7 @@ import android.content.Context
 import android.text.InputType
 import android.view.KeyEvent
 import app.msime.android.core.MsimeInputService
+import app.msime.android.engine.convertText
 import app.msime.android.keyboard.ExpandedCandidateView
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayouts
@@ -24,6 +25,16 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class ServiceTest {
+    @Test
+    fun recognisedTextConvertsThroughTheSessionLikeOtherCandidates() {
+        settingsPreferences().edit().putBoolean(SettingKeys.InputCharacterSet.STORAGE, true).commit()
+        val engine = ServiceHarness().engine
+        var waited = 0
+        while (engine.convertText("软") == "软" && waited++ < 600) Thread.sleep(50)
+        assertEquals("軟", engine.convertText("软"))
+        assertEquals("a中", engine.convertText("a中"))
+    }
+
     private fun setting(key: String, value: Any) {
         val editor = settingsPreferences().edit()
         when (value) {

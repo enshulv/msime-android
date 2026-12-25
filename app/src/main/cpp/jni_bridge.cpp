@@ -128,6 +128,13 @@ JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativeInputLet
     return utf8_to_jstring(env, msime_key_commit(session));
 }
 
+JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativeInputLetterAsTyped(JNIEnv *env, jobject,
+                                                                                           jlong handle, jchar ch) {
+    MsimeSession *session = session_of(handle);
+    if (!msime_input_letter_as_typed(session, static_cast<char>(ch))) return nullptr;
+    return utf8_to_jstring(env, msime_key_commit(session));
+}
+
 JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativeInputDigit(JNIEnv *env, jobject, jlong handle,
                                                                                    jchar ch) {
     if (ch > 0x7f) return nullptr;

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="handwriting_canvas">Handwriting area</string>
+    <string name="handwriting_backspace">Delete</string>
+    <string name="handwriting_clear">Clear</string>
+    <string name="handwriting_enter">Enter</string>
+    <string name="handwriting_keyboard">Keyboard</string>
+    <string name="handwriting_space">Space</string>
+    <string name="handwriting_no_result">Nothing recognised</string>
+    <string name="handwriting_failed">Recognition failed</string>
+    <string name="handwriting_too_many_strokes">Too many strokes</string>
+    <string name="handwriting_model_broken">The model could not be loaded</string>
+    <string name="handwriting_unavailable">Handwriting is not available on this device</string>
+    <string name="handwriting_downloading">Downloading the handwriting model %1$d%%</string>
+    <string name="handwriting_model_missing">A handwriting model is needed</string>
+    <string name="handwriting_model_terms">%1$d MB from %2$s, %3$s</string>
+    <string name="handwriting_download">Download</string>
+    <string name="handwriting_import">Import</string>
+    <string name="handwriting_redownload">Download again</string>
+    <string name="handwriting_switch_input_method">Switch keyboard</string>
+</resources>

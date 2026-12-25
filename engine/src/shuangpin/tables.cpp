@@ -1,4 +1,4 @@
-#include "msime/schemes/shuangpin.h"
+#include "msime/shuangpin/tables.h"
 
 #include "msime/syllables.h"
 #include "msime/utf8.h"

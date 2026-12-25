@@ -7,7 +7,7 @@ namespace {
 
 class QuanpinScheme : public Scheme {
   public:
-    SchemeTraits traits() const override { return {true, true, false, true, true, true, true}; }
+    SchemeTraits traits() const override { return {true, true, false, true, true, true, true, false, true}; }
 
     KeyAction letter(const CompositionView &, const SessionOptions &, char ch) const override {
         return is_ascii_letter(ch) || ch == '\'' ? KeyAction::Accept : KeyAction::Reject;

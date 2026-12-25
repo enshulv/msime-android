@@ -10,6 +10,7 @@
 #include "msime/types/external_placement.h"
 #include "msime/types/key_result.h"
 #include "msime/types/local.h"
+#include "msime/types/space_action.h"
 
 #include <cstdint>
 #include <functional>
@@ -41,12 +42,12 @@ class Session {
     bool set_option(std::string_view key, int value);
     const SessionOptions &options() const;
     void set_fixed_time(const LocalDateTime &time);
+    void set_lunar_calendar(const LunarCalendar *calendar);
 
     bool composing() const;
     const std::string &raw() const;
     uint64_t composition_version() const;
     std::string preedit() const;
-    int caret() const;
 
     KeyResult input_letter(char letter);
     KeyResult input_digit(char digit);
@@ -61,10 +62,13 @@ class Session {
     std::string select(size_t index, std::optional<HanEdge> edge = {});
     std::string commit_raw();
     std::string space();
+    std::string enter();
+    std::string available_modes() const;
+    char active_mode() const;
+    bool enter_mode(char letter);
 
     void set_scheme(InputScheme scheme);
     void set_grid(KeyGrid grid);
-    void set_fuzzy_rules(uint32_t rules);
 
     void set_context(const std::string &text_before_cursor);
 
@@ -82,6 +86,7 @@ class Session {
   private:
     KeyResult press(char key, KeyAction action);
     std::string commit_first();
+    std::string finish(SpaceAction action);
 
     struct Impl;
     std::unique_ptr<Impl> impl_;

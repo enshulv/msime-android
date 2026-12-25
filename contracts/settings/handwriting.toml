@@ -1,0 +1,30 @@
+[[setting]]
+key = "android.handwriting_enabled"
+storage = "android.handwriting_enabled"
+type = "bool"
+default = false
+scope = "service"
+secret = false
+title = "手写输入"
+
+[[setting]]
+key = "android.handwriting_language"
+storage = "android.handwriting_language"
+type = "enum"
+default = "zh-Hans"
+values = ["zh-Hans", "en"]
+migrated_from = "android.handwriting_language"
+scope = "service"
+secret = false
+title = "手写识别语言"
+
+[[setting]]
+key = "android.handwriting_stroke_width"
+storage = "android.handwriting_stroke_width"
+type = "int"
+default = 4
+min = 2
+max = 12
+scope = "app"
+secret = false
+title = "手写笔画宽度（dp）"

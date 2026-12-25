@@ -32,7 +32,8 @@ data class HardwareScreen(
     val panelOpen: Boolean = false,
     val app: String? = null,
     val numeric: Boolean = false,
-    val fullWidth: Boolean = false
+    val fullWidth: Boolean = false,
+    val inQuickMode: Boolean = false
 ) {
     val widens: Boolean
         get() = fullWidth && mode != MsimeEngine.MODE_ENGLISH

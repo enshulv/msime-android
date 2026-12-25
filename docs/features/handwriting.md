@@ -1,8 +1,8 @@
 # 手写识别
 
-管辖代码：尚无实现
+管辖代码：`engine/src/handwriting/`、`app/src/main/java/app/msime/android/handwriting/`、`app/src/main/java/app/msime/android/panels/HandwritingPanel.kt`、`app/src/main/java/app/msime/android/ime/HandwritingEditor.kt`
 
-<!-- 不在本仓：android.handwriting_enabled android.handwriting_language android.handwriting_stroke_width -->
+<!-- 不在本仓：README.bootstrap.txt -->
 
 ## 范围
 
@@ -136,7 +136,7 @@
 | 模型来源 | Google 服务器，中国大陆能否下载待核 | 自己指定下载源，可随包 |
 | 隐私 | 笔迹和结果不出设备；SDK 向 Google 发送性能与使用指标，含所配置的语言 | 不发任何数据 |
 | 无 Google 服务的设备 | 待核 | 可用 |
-| 许可 | Google ML Kit 服务条款，非开源 | 代码 BSD-3-Clause；模型 LGPL-2.1（待核） |
+| 许可 | Google ML Kit 服务条款，非开源 | 代码 BSD-3-Clause；模型 LGPL-2.1 |
 
 依据：[ML Kit 安卓指南](https://developers.google.com/ml-kit/vision/digital-ink-recognition/android)、[语言模型清单](https://developers.google.com/ml-kit/vision/digital-ink-recognition/base-models)、[数据披露](https://developers.google.com/ml-kit/android-data-disclosure)、[服务条款](https://developers.google.com/ml-kit/terms)、`contracts/assets.toml`。
 
@@ -175,6 +175,12 @@
 
 用上游 [Zinnia](https://github.com/taku910/zinnia) 的 C++ 源码，保留它的版权声明。
 
+## 繁体模型
+
+不提供繁体手写模型，只带简体模型。Tegaki 的 `zh_TW` 模型由简体、日文模型的部件数据和 cjklib 的字形数据自动拼出（包内 `README.bootstrap.txt`），其中 cjklib 数据的许可没有查清，查清之前不列入下载清单，也不作为可选语言。
+
+繁体用户现在这样用：按简体字形书写，打开繁体输出，候选与上屏的字经简繁转换成为繁体。简体模型认不出繁体字形的笔画，这种写法得不到正确候选。
+
 ## 与其他功能同时出现时
 
 - 手写候选不经过引擎的组合与 `arrangement`：不与拼音候选混排，不学习、不调频、不计入固定位置。
@@ -193,7 +199,7 @@ Windows 没有手写的功能设置，只有悬浮工具栏按钮开关（默认
 | 键 | 类型 | 默认 | 范围 | 关闭时 |
 |---|---|---|---|---|
 | `android.handwriting_enabled` | 布尔 | 关 | | 菜单里没有「手写」，不加载模型 |
-| `android.handwriting_language` | 枚举 | `zh-Hans` | `zh-Hans`、`zh-Hant`、`en`；只列当前识别器支持的 | |
+| `android.handwriting_language` | 枚举 | `zh-Hans` | `zh-Hans`、`en`；只列当前识别器支持的 | |
 | `android.handwriting_stroke_width` | 整数（dp） | 4 | 2 到 12 | |
 
 设置页还有模型一行：状态、体积、下载、导入、删除。装了两个以上识别器时才增加引擎选择项。
@@ -227,7 +233,7 @@ Windows 没有手写的功能设置，只有悬浮工具栏按钮开关（默认
 
 | 资源 | 体积 | 来源与许可 | 交付 |
 |---|---|---|---|
-| `handwriting-zh_CN.model`（Tegaki zh_CN 0.3） | 约 27 MB | [Tegaki](https://github.com/tegaki/tegaki) 项目的模型包；LGPL-2.1（待核，取用前读包内许可文件） | 按需下载，支持导入 |
+| `handwriting-zh_CN.model`（Tegaki zh_CN 0.3） | 约 27 MB | [Tegaki](https://github.com/tegaki/tegaki) 项目的模型包；LGPL-2.1（包内 `COPYING`） | 按需下载，支持导入 |
 | Zinnia 代码 | 很小 | BSD-3-Clause | 随包编译 |
 | ML Kit 模型 | 每种语言约 20 MB | Google ML Kit 服务条款 | 按需下载 |
 

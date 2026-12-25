@@ -9,7 +9,7 @@ constexpr size_t kMixedLimit = 32;
 
 class WubiScheme : public Scheme {
   public:
-    SchemeTraits traits() const override { return {false, false, false, false, true, true, false, true}; }
+    SchemeTraits traits() const override { return {false, false, false, false, true, false, false, false, false}; }
 
     KeyAction letter(const CompositionView &composition, const SessionOptions &options, char ch) const override {
         if (!is_ascii_letter(ch)) return KeyAction::Reject;

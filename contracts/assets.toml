@@ -31,6 +31,18 @@ source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；R
 license = "unknown"
 
 [[asset]]
+path = "app/src/main/assets/dict/radical.tsv"
+sha256 = "5a96fbf5e29f9402d80ef2d9a838f35e2de415bdbb29eacd806a34d8f58a15d2"
+source = "tools/build_mode_tables.py：部件取 kfcd/chaizi@e177ab5 的 chaizi-jt.txt（CC BY 3.0，© 开放词典），读音取 mozillazg/pinyin-data@5294a27（MIT），字频取本仓 pinyin.dict"
+license = "CC-BY-3.0 AND MIT"
+
+[[asset]]
+path = "app/src/main/assets/dict/symbol_codes.tsv"
+sha256 = "2b8efa6e28e3479d8dc360c0a4c0b2ef27af263e59f9503ab56a2110b8d6d7a9"
+source = "tools/build_mode_tables.py：msime-seed-dicts@c8fbcc8 的 sources/symbols/：万象符号表 CC BY 4.0（其中源自 rime-prelude 的部分 LGPL-3.0）、typst/codex 符号名 Apache-2.0、symbol-names.tsv MPL-2.0"
+license = "CC-BY-4.0 AND LGPL-3.0-only AND Apache-2.0 AND MPL-2.0"
+
+[[asset]]
 path = "app/src/main/assets/dict/symbols.tsv"
 sha256 = "78be67b31e7064f3ac76c378a18c1e929eb8b73f0c5eb8caff348e96b203b2e5"
 source = "tools/build_dict.py 的 export_local_tables（从 MSIME-Windows 的 others.db 导出）；仓内没有记录该库的上游与许可"

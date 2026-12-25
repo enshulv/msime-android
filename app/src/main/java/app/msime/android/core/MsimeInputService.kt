@@ -6,8 +6,6 @@
  */
 package app.msime.android.core
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Region
@@ -44,19 +42,21 @@ import app.msime.android.ime.LanguageState
 import app.msime.android.ime.PanelHost
 import app.msime.android.ime.PreeditStyle
 import app.msime.android.ime.PrivacyGate
+import app.msime.android.ime.QuickModes
 import app.msime.android.ime.ServiceHardwareSurface
 import app.msime.android.ime.ServiceRecords
 import app.msime.android.ime.Surface
 import app.msime.android.ime.WindowInsetsRules
+import app.msime.android.ime.copyToClipboard
 import app.msime.android.ime.languageLabel
 import app.msime.android.ime.modeName
 import app.msime.android.ime.startScreen
+import app.msime.android.ime.usualLayout
 import app.msime.android.input.InputFeedbacks
 import app.msime.android.keyboard.CandidateView
 import app.msime.android.keyboard.ExpandedCandidateView
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyPopup
-import app.msime.android.keyboard.KeyboardLayout
 import app.msime.android.keyboard.KeyboardLayouts
 import app.msime.android.keyboard.KeyboardView
 import app.msime.android.keyboard.PreeditChip
@@ -114,6 +114,10 @@ class MsimeInputService :
     private var keyboardType = SettingsStore.KEYBOARD_26
     private val panels = PanelHost(panelActions())
     private val features = KeyboardFeatures()
+    private val quickModes = QuickModes({ engine }, { inputMode }, ::applyKeyboardLayout, { hardware.softKey() }) {
+        onClose()
+        updateView()
+    }
     private val menus = KeyMenus({ keyPopup }, { keyboardView }, menuActions())
     private var pickerTab = 0
     private val handler = Handler(Looper.getMainLooper())
@@ -237,6 +241,7 @@ class MsimeInputService :
         picker.setListener(this)
         clips.setListener(this)
         expanded.setListener(this)
+        features.add(quickModes)
         features.attached(root)
         applyKeyboardLayout()
         updateView()
@@ -453,6 +458,7 @@ class MsimeInputService :
         for (panel in panels.available) {
             items.add(MenuPanel.Item(panel.title, panel.description) { openSurface(Surface.Custom(panel)) })
         }
+        quickModes.menuItem(menu)?.let(items::add)
         items.add(MenuPanel.Item("用户词库与短语", "管理词条与快捷短语", { startScreen(DictionaryActivity::class.java) }))
         items.add(MenuPanel.Item("设置", "布局 · 主题 · 键盘交互 · 模糊音", { startScreen(SettingsActivity::class.java) }))
         menu.setItems(items)
@@ -507,17 +513,7 @@ class MsimeInputService :
         val keyboard = keyboardView ?: return
         val info = currentInputEditorInfo
         keyboard.setEnterIcon(info?.let { EditorTraits.enterIcon(it.inputType, it.imeOptions) } ?: "enter")
-        if (languages.direct) {
-            keyboard.setLayout(KeyboardLayout.QWERTY)
-        } else if (keyboardType == SettingsStore.KEYBOARD_26) {
-            if (settings.chineseScheme() == SettingsStore.SCHEME_ZHUYIN) {
-                keyboard.setLayout(KeyboardLayout.ZHUYIN)
-            } else {
-                keyboard.setLayout(KeyboardLayout.QWERTY)
-            }
-        } else {
-            keyboard.setLayout(KeyboardLayout.NINE_KEY)
-        }
+        keyboard.setLayout(quickModes.layout() ?: usualLayout(languages.direct, keyboardType, settings.chineseScheme()))
         keyboard.setShiftActive(input.shiftOnce)
     }
 
@@ -532,7 +528,7 @@ class MsimeInputService :
             return
         }
         when (pressed) {
-            is KeyAction.Letter -> input.letter(pressed.char)
+            is KeyAction.Letter -> quickModes.swipedCode(key, action)?.let(input::code) ?: input.letter(pressed.char)
 
             is KeyAction.Digit -> input.digit(pressed.digit, action)
 
@@ -541,6 +537,10 @@ class MsimeInputService :
             is KeyAction.Zhuyin -> input.zhuyin(pressed.code)
 
             is KeyAction.Literal -> input.commit(pressed.text)
+
+            is KeyAction.Code -> input.code(pressed.char)
+
+            KeyAction.ModeLetters -> quickModes.showLetters()
 
             KeyAction.Space ->
                 if (action == KeyboardLayouts.ACTION_SWIPE_LEFT || action == KeyboardLayouts.ACTION_SWIPE_RIGHT) {
@@ -697,11 +697,6 @@ class MsimeInputService :
         )
         val anchor: View = if (panels.surface is Surface.Expanded) expandedView!! else candidateView!!
         popup.showMenuAt(anchor, Math.round(rawX), Math.round(rawY), items)
-    }
-
-    private fun copyToClipboard(label: String, text: String) {
-        val manager = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager?
-        manager?.setPrimaryClip(ClipData.newPlainText(label, text))
     }
 
     override fun onExpand() {
