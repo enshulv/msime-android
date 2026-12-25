@@ -80,13 +80,20 @@ def failure_shot(session):
         return f"no screenshot: {error!r}"
 
 
-def read_crashes(session, result):
+def lost_device(result, error):
+    result.update(status="ERROR", step="设备连不上", expected="a device that answers", actual=str(error))
+
+
+def read_evidence(read, what, result):
     try:
-        return session.crashes()
+        return read()
     except Exception as error:
         if result["status"] == "PASS":
-            result.update(status="ERROR", step="driver", expected="a readable crash buffer", actual=repr(error))
-        return ""
+            if isinstance(error, driver.Unreachable):
+                lost_device(result, error)
+            else:
+                result.update(status="ERROR", step="driver", expected=f"a readable {what}", actual=repr(error))
+        return None
 
 
 RELEVANT_LOG = re.compile(r"msime|inputmethod|input_method|ImeTracker|AndroidRuntime|FATAL|am_crash|am_anr", re.I)
@@ -100,14 +107,6 @@ def keep_log(session, shot_dir):
         (shot_dir / "logcat.txt").write_text("".join(line + "\n" for line in relevant), encoding="utf-8")
     except Exception as error:
         print(f"      no log: {error!r}", flush=True)
-
-
-def read_anrs(session):
-    try:
-        return session.anrs()
-    except Exception as error:
-        print(f"      could not read the events log: {error!r}", flush=True)
-        return []
 
 
 def warm_up(device, out, keep=False):
@@ -124,7 +123,10 @@ def warm_up(device, out, keep=False):
     except Exception as error:
         report.update(ok=False, error=repr(error))
         keep_log(session, shot_dir)
-    report["not_responding"] = read_anrs(session)
+    try:
+        report["not_responding"] = session.anrs()
+    except Exception as error:
+        report.update(ok=False, not_responding=[], events_error=repr(error))
     return report
 
 
@@ -154,19 +156,22 @@ def run_case(device, case, out, keep=False):
         result.update(status="FAIL", step=failure.what, expected=failure.expected, actual=failure.actual,
                       screenshot=failure_shot(session))
     except driver.Unreachable as error:
-        result.update(status="ERROR", step="设备连不上", expected="a device that answers", actual=str(error))
+        lost_device(result, error)
     except Exception as error:
         result.update(status="ERROR", step="driver", expected="no error", actual=repr(error))
         result["screenshot"] = failure_shot(session)
     finally:
         if not session.soft_keyboard:
-            session.put_soft_keyboard(True)
-    crash = read_crashes(session, result)
+            try:
+                session.put_soft_keyboard(True)
+            except driver.Unreachable as error:
+                lost_device(result, error)
+    crash = read_evidence(session.crashes, "crash buffer", result)
     if crash:
         if result["status"] == "PASS":
             result.update(step="crash buffer", expected="empty", actual=crash[-2000:])
         result.update(status="FAIL", crash=crash[-2000:])
-    unresponsive = read_anrs(session)
+    unresponsive = read_evidence(session.anrs, "events buffer", result) or []
     ours = any(driver.PACKAGE in line for line in unresponsive)
     if unresponsive:
         result["not_responding"] = unresponsive
@@ -260,9 +265,12 @@ def main():
             results.append(result)
             (out / results_name).write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")
     finally:
-        device.shell("cmd uimode night no; settings put system user_rotation 0", check=False)
-        if previous_ime and not previous_ime.startswith(driver.PACKAGE):
-            restore_keyboard(device, previous_ime)
+        try:
+            device.shell("cmd uimode night no; settings put system user_rotation 0", check=False)
+            if previous_ime and not previous_ime.startswith(driver.PACKAGE):
+                restore_keyboard(device, previous_ime)
+        except driver.Unreachable as error:
+            print(error, flush=True)
 
     counts = {}
     for result in results:
