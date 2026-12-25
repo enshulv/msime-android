@@ -150,7 +150,8 @@ case("scheme-wubi-hello", ("type", "wqvb"), expect("", "wqvb"), ("key", "space")
 | `copy`、`copy_sensitive` | 让测试页放进剪贴板的文字 |
 | `clipboard` | 剪贴板面板里应有的条目：`first`、`present`、`absent` |
 | `pref` | 存储名、检查函数、说明、设置文件 |
-| `toggle_setting`、`add_phrase` | 开关名称；编码与短语 |
+| `toggle_setting` | 设置页、锚点（设置项的 `key`）、存储名、点完应为 `"true"` 还是 `"false"`。按页与锚点打开设置页（需要 `adb root`），点屏幕上最靠上的开关 |
+| `add_phrase` | 编码与短语 |
 | `layout` | 屏幕上的布局与设置不同时，例如密码框 |
 | `field`、`rotate`、`night`、`kill_ime`、`shell`、`shot`、`call` | 见 `run.py` |
 

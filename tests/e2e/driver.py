@@ -11,6 +11,7 @@ import keyboard
 PACKAGE = "app.msime.android.dev"
 IME = PACKAGE + "/app.msime.android.core.MsimeInputService"
 PAGE = PACKAGE + "/app.msime.android.e2e.E2eActivity"
+SETTINGS = PACKAGE + "/app.msime.android.settings.SettingsActivity"
 ID = PACKAGE + ":id/"
 
 TIMEOUT = 30.0
@@ -444,12 +445,29 @@ class Session:
             self.device.shell(f"input swipe {x} {y0 + height * 3 // 4} {x} {y0 + height // 4} 400")
         raise Failure(f"text {text}", "on the screen", "not found after scrolling")
 
-    def toggle_setting(self, title):
-        self.toolbar("settings")
-        self.scroll_to(title)
-        time.sleep(1)
-        self._tap_node(wait_for(f"setting {title}", lambda: self.find(text=title)))
-        self.shot("setting-toggled")
+    def open_settings(self, page, anchor=None):
+        d = self.device
+        at = f" --es anchor {anchor}" if anchor else ""
+        d.adb("root")
+        d.adb("wait-for-device")
+        d.shell(f"am start -W -f 0x10008000 -n {SETTINGS} --es page {page}{at}")
+        d.adb("unroot")
+        d.adb("wait-for-device")
+        wait_for(f"settings page {page}",
+                 lambda: "SettingsActivity" in d.shell("dumpsys activity activities | grep topResumedActivity",
+                                                       check=False))
+        self._nodes = {}
+
+    def toggle_setting(self, page, anchor, storage, wanted):
+        self.open_settings(page, anchor)
+        time.sleep(2)
+        def highest_switch():
+            switches = [n for n in self.dump().iter("node")
+                        if n.get("package") == PACKAGE and n.get("class") == "android.widget.Switch"]
+            return min(switches, key=lambda n: _bounds(n)[1]) if switches else None
+        self._tap_node(wait_for(f"switch of {anchor}", highest_switch))
+        self.expect_pref(storage, lambda v: v == wanted, wanted)
+        self.shot(f"setting-{storage}")
 
     def add_phrase(self, code, text):
         self.toolbar("menu")
