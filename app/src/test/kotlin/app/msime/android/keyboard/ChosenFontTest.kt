@@ -8,6 +8,9 @@ import android.content.Context
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.view.View
+import android.widget.TextView
+import app.msime.android.clipboard.ClipboardPanel
+import app.msime.android.core.MenuPanel
 import app.msime.android.settings.SettingsStore
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
@@ -52,5 +55,30 @@ class ChosenFontTest {
     fun theKeyboardTakesANewFontWhenItRefreshes() {
         val view = KeyboardView(context)
         followsTheChoice(view, view::refreshColors)
+    }
+
+    @Test
+    fun thePreeditLabelTakesANewFontWhenItRefreshes() {
+        val view = PreeditChip(context)
+        followsTheChoice(view, view::refreshColors)
+    }
+
+    @Test
+    fun thePanelTitlesTakeANewFontWhenTheyRefresh() {
+        val clips = ClipboardPanel(context)
+        val menu = MenuPanel(context)
+        val labels = listOf(label(clips, "titleView"), label(clips, "emptyView"), label(menu, "titleView"))
+        SettingsStore(context).setString("appearance.font", "system")
+        val before = labels.map { it.typeface }
+        clips.refreshColors()
+        menu.refreshColors()
+        labels.zip(before).forEach { (view, old) -> assertNotSame(old, view.typeface) }
+        SettingsStore(context).raw().edit().remove("appearance.font").commit()
+    }
+
+    private fun label(panel: View, name: String): TextView {
+        val field = panel.javaClass.getDeclaredField(name)
+        field.isAccessible = true
+        return field.get(panel) as TextView
     }
 }

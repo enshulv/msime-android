@@ -4,6 +4,7 @@
  */
 package app.msime.android.service
 
+import android.view.KeyEvent
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayouts
 import org.junit.Assert.assertEquals
@@ -41,5 +42,13 @@ class CompositionLossTest {
         keyboard.type("n")
         keyboard.press(KeyAction.Delete)
         assertEquals("你好", keyboard.screen)
+    }
+
+    @Test
+    fun theHardwareDeleteKeyLeavesNothingInTheEditor() {
+        val keyboard = ServiceHarness()
+        keyboard.type("n")
+        keyboard.service.onKeyDown(KeyEvent.KEYCODE_DEL, KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DEL))
+        assertEquals("", keyboard.screen)
     }
 }

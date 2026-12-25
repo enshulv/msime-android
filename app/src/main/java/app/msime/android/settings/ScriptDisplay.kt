@@ -10,19 +10,26 @@ object ScriptDisplay {
 
     var loader: (() -> (String) -> String)? = null
 
-    @Volatile
+    private val waiting = mutableListOf<() -> Unit>()
     private var loading = false
 
     fun prepare(ready: () -> Unit) {
         val load = loader ?: return
-        if (converter != null || loading) return
-        loading = true
+        synchronized(waiting) {
+            if (converter != null) return
+            waiting += ready
+            if (loading) return
+            loading = true
+        }
         val main = Handler(Looper.getMainLooper())
         thread(name = "traditional-display") {
             val loaded = runCatching { load() }.getOrNull()
-            converter = loaded
-            loading = false
-            if (loaded != null) main.post(ready)
+            val pending = synchronized(waiting) {
+                converter = loaded
+                loading = false
+                waiting.toList().also { waiting.clear() }
+            }
+            if (loaded != null) main.post { pending.forEach { it() } }
         }
     }
 }

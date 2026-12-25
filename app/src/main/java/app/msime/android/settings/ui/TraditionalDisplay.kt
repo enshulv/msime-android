@@ -20,11 +20,16 @@ class TraditionalDisplay(context: Context) {
 
     fun apply(view: View) {
         if (!enabled) return
+        if (ScriptDisplay.converter == null) ScriptDisplay.prepare { convert(view) }
+        convert(view)
+    }
+
+    private fun convert(view: View) {
         if (view is TextView && view !is EditText) {
             val source = view.text.toString()
             val shown = text(source)
             if (shown != source) view.text = shown
         }
-        if (view is ViewGroup) for (index in 0 until view.childCount) apply(view.getChildAt(index))
+        if (view is ViewGroup) for (index in 0 until view.childCount) convert(view.getChildAt(index))
     }
 }

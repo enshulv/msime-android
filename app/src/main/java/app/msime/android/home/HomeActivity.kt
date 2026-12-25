@@ -122,6 +122,6 @@ class HomeActivity : AppCompatActivity() {
                     .show()
             }
         )
-        TraditionalDisplay(this).apply(rows)
+        TraditionalDisplay(this).apply(findViewById(android.R.id.content))
     }
 }
