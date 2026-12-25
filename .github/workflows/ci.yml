@@ -14,13 +14,39 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  scope:
+    runs-on: ubuntu-24.04
+    outputs:
+      engine: ${{ steps.plan.outputs.engine }}
+      android: ${{ steps.plan.outputs.android }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          TARGET: ${{ github.event.pull_request.base.ref }}
+        run: |
+          if [ "$EVENT" = pull_request ] && git cat-file -e "$BASE:tools/ci_scope.py" 2>/dev/null; then
+            git show "$BASE:tools/ci_scope.py" > "$RUNNER_TEMP/ci_scope.py"
+            python3 -B "$RUNNER_TEMP/ci_scope.py" plan | tee -a "$GITHUB_OUTPUT"
+          else
+            printf 'engine=run\nandroid=run\n' | tee -a "$GITHUB_OUTPUT"
+          fi
+
   engine:
+    needs: [scope]
+    if: ${{ !cancelled() && needs.scope.outputs.engine != 'skip' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - run: bash tests/run_tests.sh
 
   sanitize:
+    needs: [scope]
+    if: ${{ !cancelled() && needs.scope.outputs.engine != 'skip' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -84,6 +110,8 @@ jobs:
         run: bash tools/prove_red.sh "$BASE"
 
   android:
+    needs: [scope]
+    if: ${{ !cancelled() && needs.scope.outputs.android != 'skip' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -97,13 +125,21 @@ jobs:
 
   gate:
     if: ${{ always() }}
-    needs: [engine, sanitize, checks, android]
+    needs: [scope, engine, sanitize, checks, android]
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
       - env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          TARGET: ${{ github.event.pull_request.base.ref }}
+          NEEDS: ${{ toJSON(needs) }}
         run: |
-          echo "$RESULTS"
-          for result in $RESULTS; do
-            [ "$result" = success ] || exit 1
-          done
+          script=tools/ci_scope.py
+          if [ -n "$BASE" ] && git cat-file -e "$BASE:$script" 2>/dev/null; then
+            git show "$BASE:$script" > "$RUNNER_TEMP/ci_scope.py"
+            script="$RUNNER_TEMP/ci_scope.py"
+          fi
+          python3 -B "$script" gate
