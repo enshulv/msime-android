@@ -2,7 +2,8 @@ PRODUCT_ROOTS = ("engine/", "app/", "contracts/settings/", "gradle/", "settings.
 TEST_ROOTS = ("tests/", "app/src/test/", "app/src/androidTest/")
 NOT_PRODUCT = ("app/lint.xml", "app/AGENTS.md", "engine/AGENTS.md")
 GENERATED = ("engine/include/msime/options.h", "engine/src/options/options.cpp",
-             "app/src/main/java/app/msime/android/settings/SettingKeys.kt")
+             "app/src/main/java/app/msime/android/settings/SettingKeys.kt",
+             "app/src/main/java/app/msime/android/settings/SettingCatalog.kt")
 
 
 EXPECTED_ROOTS = ("tests/golden/expected/", "app/src/test/resources/golden/")
