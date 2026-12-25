@@ -468,6 +468,8 @@ object ThemeManager {
         return p
     }
 
+    fun activityStyle(context: Context): String = "${nightModeOfSettingsPages(context)} ${seed(context)}"
+
     fun applyToActivity(activity: Activity) {
         (activity as? AppCompatActivity)?.delegate?.localNightMode = nightModeOfSettingsPages(activity)
         if (Build.VERSION.SDK_INT >= 31) {

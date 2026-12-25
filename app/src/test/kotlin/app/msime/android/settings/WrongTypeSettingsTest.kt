@@ -27,5 +27,7 @@ class WrongTypeSettingsTest {
         assertEquals(SettingKeys.AndroidKeyboardType.DEFAULT, SettingsStore(context).keyboardType())
         assertEquals(SettingKeys.AndroidKeyRadius.DEFAULT, ThemeManager.keyRadiusDp(context))
         assertEquals(SettingKeys.AndroidKeyBorder.DEFAULT, ThemeManager.keyBorder(context))
+        val stored = context.getSharedPreferences("msime_settings", Context.MODE_PRIVATE).all
+        assertEquals("round", stored[SettingKeys.AndroidKeyRadius.STORAGE])
     }
 }

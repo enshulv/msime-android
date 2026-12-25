@@ -13,6 +13,7 @@ object DocumentPage {
 
     private const val DIRECTORY = "notices"
     private const val REGISTRY = "assets.toml"
+    private val COMMENT = Regex("""(?s)<!--.*?-->\s*""")
 
     fun title(document: String): Int = when (document) {
         HELP -> R.string.quick_start
@@ -52,6 +53,6 @@ object DocumentPage {
         } else {
             emptyList()
         }
-        return (files - REGISTRY).map { it to read(it) } + components
+        return (files - REGISTRY).map { it to read(it).replace(COMMENT, "") } + components
     }
 }

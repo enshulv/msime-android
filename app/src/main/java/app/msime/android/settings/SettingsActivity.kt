@@ -43,6 +43,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var dialogs: Dialogs
     private lateinit var external: List<ExternalEntry>
     private var importing: SettingEntry? = null
+    private var style = ""
 
     private val fontPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val entry = importing
@@ -70,9 +71,13 @@ class SettingsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.applyToActivity(this)
         super.onCreate(savedInstanceState)
+        savedInstanceState?.getString(STATE_IMPORTING)?.let { key ->
+            importing = SettingCatalog.entries.firstOrNull { it.key == key }
+        }
         setContentView(R.layout.activity_settings)
         content = findViewById(R.id.settings_content)
         display = TraditionalDisplay(this)
+        style = currentStyle()
         dialogs = Dialogs(this, display)
         external = ExternalEntries.load(this)
         val toolbar: MaterialToolbar = findViewById(R.id.toolbar)
@@ -96,6 +101,18 @@ class SettingsActivity : AppCompatActivity() {
         if (display.enabled) ScriptDisplay.prepare { if (!isDestroyed) recreate() }
     }
 
+    override fun onRestart() {
+        super.onRestart()
+        if (currentStyle() != style) recreate()
+    }
+
+    private fun currentStyle(): String = "${ThemeManager.activityStyle(this)} ${TraditionalDisplay(this).enabled}"
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_IMPORTING, importing?.key)
+    }
+
     private fun titleOf(page: SettingPage): String = resources.getStringArray(R.array.setting_pages)[page.ordinal]
 
     private fun openPage(page: SettingPage, anchor: String? = null) {
@@ -112,6 +129,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun buildCategories() {
         val field = EditText(this)
+        field.id = R.id.settings_search
         field.hint = display.text(getString(R.string.search_settings))
         field.isSingleLine = true
         content.addView(field)
@@ -257,6 +275,7 @@ class SettingsActivity : AppCompatActivity() {
         const val EXTRA_ANCHOR = "anchor"
         const val EXTRA_DOCUMENT = "document"
         private const val HIGHLIGHT_MILLIS = 1500L
+        private const val STATE_IMPORTING = "importing"
         private val REDRAWN = setOf(
             SettingKeys.AndroidThemeAuto.KEY,
             SettingKeys.AndroidThemeSeed.KEY,

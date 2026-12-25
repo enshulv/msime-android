@@ -55,6 +55,8 @@ object Fonts {
             builder.setSystemFallback(FALLBACK).build()
         } catch (e: IOException) {
             null
+        } catch (e: IllegalArgumentException) {
+            null
         }
 
     private fun isReadable(file: File): Boolean = try {

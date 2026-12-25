@@ -46,7 +46,7 @@
                 android:value="data" />
             <meta-data
                 android:name="app.msime.android.settings.SECTION"
-                android:value="@string/section_dictionary_entry" />
+                android:resource="@string/section_dictionary_entry" />
         </activity>
 
         <activity
@@ -62,7 +62,7 @@
                 android:value="about" />
             <meta-data
                 android:name="app.msime.android.settings.SECTION"
-                android:value="@string/section_about_entry" />
+                android:resource="@string/section_about_entry" />
         </activity>
 
         <activity
