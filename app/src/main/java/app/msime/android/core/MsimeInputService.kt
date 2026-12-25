@@ -9,10 +9,8 @@ package app.msime.android.core
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.content.Intent
-import android.graphics.Color
+import android.content.res.Configuration
 import android.graphics.Region
-import android.graphics.drawable.ColorDrawable
 import android.inputmethodservice.InputMethodService
 import android.os.Handler
 import android.os.Looper
@@ -30,6 +28,7 @@ import android.widget.Toast
 import app.msime.android.R
 import app.msime.android.clipboard.ClipboardHistory
 import app.msime.android.clipboard.ClipboardPanel
+import app.msime.android.data.AppModeRepository
 import app.msime.android.data.ClipboardCapture
 import app.msime.android.data.QuickPhraseLoader
 import app.msime.android.dictionary.DictionaryActivity
@@ -37,14 +36,21 @@ import app.msime.android.ime.EditorEntry
 import app.msime.android.ime.EditorGateway
 import app.msime.android.ime.EditorTraits
 import app.msime.android.ime.EngineConfigurator
+import app.msime.android.ime.HardwareInput
 import app.msime.android.ime.InputController
 import app.msime.android.ime.KeyMenus
 import app.msime.android.ime.KeyboardFeatures
 import app.msime.android.ime.LanguageState
 import app.msime.android.ime.PanelHost
+import app.msime.android.ime.PreeditStyle
 import app.msime.android.ime.PrivacyGate
+import app.msime.android.ime.ServiceHardwareSurface
 import app.msime.android.ime.ServiceRecords
 import app.msime.android.ime.Surface
+import app.msime.android.ime.WindowInsetsRules
+import app.msime.android.ime.languageLabel
+import app.msime.android.ime.modeName
+import app.msime.android.ime.startScreen
 import app.msime.android.input.InputFeedbacks
 import app.msime.android.keyboard.CandidateView
 import app.msime.android.keyboard.ExpandedCandidateView
@@ -55,6 +61,7 @@ import app.msime.android.keyboard.KeyboardLayouts
 import app.msime.android.keyboard.KeyboardView
 import app.msime.android.keyboard.PreeditChip
 import app.msime.android.panels.KeyboardPanel
+import app.msime.android.settings.RecentItems
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsActivity
 import app.msime.android.settings.SettingsStore
@@ -99,6 +106,9 @@ class MsimeInputService :
     private val editor = EditorGateway({ currentInputConnection }, { currentInputEditorInfo }) { records.committed(it) }
     private lateinit var records: ServiceRecords
     private lateinit var input: InputController
+    private lateinit var hardware: HardwareInput
+    private lateinit var preeditStyle: PreeditStyle
+    private val recents by lazy { RecentItems(this) }
     private val inputMode: Int
         get() = languages.mode
     private var keyboardType = SettingsStore.KEYBOARD_26
@@ -116,10 +126,12 @@ class MsimeInputService :
         super.onCreate()
         settings = SettingsStore(this)
         configurator = EngineConfigurator(this, settings) { updateView() }
-        languages = LanguageState(settings)
+        languages = LanguageState(settings, AppModeRepository.of(this)).apply { adoptLegacyChoice() }
         records = ServiceRecords(this, settings, privacy)
         records.started()
         input = InputController({ liveEngine }, editor, languages, settings, records, inputHost())
+        hardware = HardwareInput({ engine }, editor, languages, settings, records, hardwareSurface)
+        preeditStyle = PreeditStyle.read(settings)
         clipboard = ClipboardHistory(this)
         clipboard.setLimit(settings.clipboardLimit())
         InputFeedbacks.init(this)
@@ -176,8 +188,8 @@ class MsimeInputService :
         uiContext = context
         val root = LayoutInflater.from(context).inflate(R.layout.ime_input, null) as FrameLayout
         rootView = root
-        makeWindowTransparent()
-        root.post(::makeWindowTransparent)
+        WindowInsetsRules.makeTransparent(window?.window)
+        root.post { WindowInsetsRules.makeTransparent(window?.window) }
         preeditChip = root.findViewById(R.id.preedit_chip)
         root.setOnApplyWindowInsetsListener { v, insets ->
             v.setPadding(0, 0, 0, dp(12))
@@ -236,15 +248,6 @@ class MsimeInputService :
         FrameLayout.LayoutParams.MATCH_PARENT
     )
 
-    private fun makeWindowTransparent() {
-        try {
-            val target = window?.window ?: return
-            target.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-            target.decorView?.setBackgroundColor(Color.TRANSPARENT)
-        } catch (ignored: Exception) {
-        }
-    }
-
     override fun onEvaluateFullscreenMode(): Boolean = false
 
     override fun onComputeInsets(outInsets: InputMethodService.Insets) {
@@ -269,11 +272,11 @@ class MsimeInputService :
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         InputFeedbacks.syncSystemPrefs(this)
-        makeWindowTransparent()
-        if (engineReady) {
-            applySettings()
+        WindowInsetsRules.makeTransparent(window?.window)
+        if (!hardwareSurface.keepingComposition) {
+            if (engineReady) applySettings()
+            engine?.clear()
         }
-        engine?.clear()
         hidePanel()
         closeExpanded()
         keyPopup?.dismissAll()
@@ -302,10 +305,23 @@ class MsimeInputService :
         applyLearning()
         records.inputStarted(settings.chineseScheme())
         input.disarm()
-        editorEntry.enter(inputType, restarting)
+        editorEntry.enter(
+            inputType,
+            restarting,
+            attribute?.packageName,
+            privacy.sensitive,
+            hardwareSurface.keepingComposition
+        )
+        if (!hardwareSurface.keepingComposition) hardware.start(attribute?.packageName)
         applyMode()
         updateView()
     }
+
+    override fun onConfigurationChanged(newConfig: Configuration) =
+        hardwareSurface.configurationChanged(newConfig) { super.onConfigurationChanged(newConfig) }
+
+    override fun onShowInputRequested(flags: Int, configChange: Boolean): Boolean =
+        super.onShowInputRequested(flags, configChange) || hardwareSurface.keyboardAttached
 
     override fun onFinishInput() {
         privacy.onEditorFinished()
@@ -335,6 +351,7 @@ class MsimeInputService :
     private fun applySettings() {
         val engine = engine ?: return
         keyboardType = settings.keyboardType()
+        preeditStyle = PreeditStyle.read(settings)
         configurator.apply(engine, keyboardType)
         applyLearning()
         clipboard.setLimit(settings.clipboardLimit())
@@ -356,7 +373,7 @@ class MsimeInputService :
 
     private fun applyMode() {
         engine?.setMode(languages.refresh())
-        keyboardView?.setLanguageLabel(if (inputMode == MsimeEngine.MODE_CHINESE) "拼音" else "English")
+        keyboardView?.setLanguageLabel(languageLabel(inputMode))
     }
 
     private fun buildToolbar() {
@@ -368,7 +385,7 @@ class MsimeInputService :
         bar.setPadding(padH, 0, padH, 0)
         addToolbarIcon(R.drawable.ic_grid_4, iconColor) { openMenuPanel() }
         addToolbarSpace()
-        addToolbarIcon(R.drawable.ic_settings, iconColor) { openSettings() }
+        addToolbarIcon(R.drawable.ic_settings, iconColor) { startScreen(SettingsActivity::class.java) }
         addToolbarSpace()
         addToolbarIcon(R.drawable.ic_translate, iconColor) { onToolbarAction("trad") }
         addToolbarSpace()
@@ -436,15 +453,9 @@ class MsimeInputService :
         for (panel in panels.available) {
             items.add(MenuPanel.Item(panel.title, panel.description) { openSurface(Surface.Custom(panel)) })
         }
-        items.add(MenuPanel.Item("用户词库与短语", "管理词条与快捷短语", ::openDictionary))
-        items.add(MenuPanel.Item("设置", "布局 · 主题 · 键盘交互 · 模糊音", ::openSettings))
+        items.add(MenuPanel.Item("用户词库与短语", "管理词条与快捷短语", { startScreen(DictionaryActivity::class.java) }))
+        items.add(MenuPanel.Item("设置", "布局 · 主题 · 键盘交互 · 模糊音", { startScreen(SettingsActivity::class.java) }))
         menu.setItems(items)
-    }
-
-    private fun openDictionary() {
-        val intent = Intent(this, DictionaryActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        startActivity(intent)
     }
 
     private fun onToolbarAction(action: String) {
@@ -482,7 +493,7 @@ class MsimeInputService :
                 toast(if (!current) "全角" else "半角")
             }
 
-            "settings" -> openSettings()
+            "settings" -> startScreen(SettingsActivity::class.java)
         }
     }
 
@@ -514,6 +525,7 @@ class MsimeInputService :
         if (engine == null) return
         val pressed = key.action
         if (!engineReady && pressed != KeyAction.Language) return
+        hardware.softKey()
         if (!KeyboardLayouts.isSpaceTap(pressed, action)) input.disarm()
         if (action == KeyboardLayouts.ACTION_LONG_PRESS) {
             handleLongPress(key)
@@ -562,6 +574,33 @@ class MsimeInputService :
         }
     }
 
+    private val hardwareSurface by lazy {
+        ServiceHardwareSurface(
+            this,
+            panels,
+            { engineReady },
+            { candidateView },
+            { expandedView },
+            ::updateView,
+            ::onClose,
+            ::onToolbarAction,
+            { input.leaveForLanguageSwitch(hardware.switchedScheme) },
+            ::hardwareLanguageChanged,
+            ::toast
+        )
+    }
+
+    private fun hardwareLanguageChanged() {
+        applyMode()
+        applyKeyboardLayout()
+        updateView()
+    }
+
+    override fun onEvaluateInputViewShown(): Boolean {
+        panels.softKeys = super.onEvaluateInputViewShown()
+        return true
+    }
+
     override fun onHeightChanged() {
         rootView?.post { updateInputViewShown() }
     }
@@ -596,23 +635,17 @@ class MsimeInputService :
         ::openEmojiPanel,
         ::openSymbolPanel,
         { requestHideSelf(0) },
-        ::openSettings,
-        ::openDictionary
+        { startScreen(SettingsActivity::class.java) },
+        { startScreen(DictionaryActivity::class.java) }
     )
 
     private fun toggleLanguage() {
         input.disarm()
-        input.leaveForLanguageSwitch()
+        input.leaveForLanguageSwitch(hardware.switchedScheme)
         liveEngine.setMode(languages.toggle())
         applyKeyboardLayout()
         updateView()
-        toast(if (inputMode == MsimeEngine.MODE_CHINESE) "中文输入" else "英文输入")
-    }
-
-    private fun openSettings() {
-        val intent = Intent(this, SettingsActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        startActivity(intent)
+        toast(modeName(inputMode))
     }
 
     override fun onCandidateSelected(indexInAll: Int) {
@@ -783,7 +816,7 @@ class MsimeInputService :
         val items = ArrayList<String>()
         if (panels.surface == Surface.Emoji) {
             if (pickerTab == 0) {
-                items.addAll(getRecent("emoji"))
+                items.addAll(recents.list("emoji"))
             } else {
                 val cat = minOf(pickerTab - 1, maxOf(0, engine.emojiCategoryCount() - 1))
                 emojiCategory = cat
@@ -794,7 +827,7 @@ class MsimeInputService :
             panel.setContent("表情", items, null)
         } else if (panels.surface == Surface.Symbols) {
             if (pickerTab == 0) {
-                items.addAll(getRecent("symbol"))
+                items.addAll(recents.list("symbol"))
             } else {
                 val group = minOf(pickerTab - 1, maxOf(0, engine.symbolGroupCount() - 1))
                 for (item in engine.symbolGroupItems(group)) items.add(item)
@@ -809,35 +842,11 @@ class MsimeInputService :
         clipboardPanel!!.setEntries(clipboard.entryList())
     }
 
-    private fun getRecent(kind: String): MutableList<String> {
-        val prefs = getSharedPreferences(PREFS_RECENT, Context.MODE_PRIVATE)
-        val raw = prefs.getString(kind, "")
-        val list = ArrayList<String>()
-        if (raw.isNullOrEmpty()) return list
-        for (item in raw.split(SEP)) {
-            if (item.isNotEmpty()) list.add(item)
-        }
-        return list
-    }
-
-    private fun recordRecent(kind: String, text: String) {
-        if (text.isEmpty() || privacy.sensitive) return
-        val list = getRecent(kind)
-        list.remove(text)
-        list.add(0, text)
-        while (list.size > RECENT_LIMIT) list.removeAt(list.size - 1)
-        getSharedPreferences(PREFS_RECENT, Context.MODE_PRIVATE).edit()
-            .putString(kind, list.joinToString(SEP))
-            .apply()
-    }
-
     override fun onItemTap(index: Int, text: String) {
         input.commit(text)
-        if (panels.surface == Surface.Emoji) {
-            recordRecent("emoji", text)
-        } else if (panels.surface == Surface.Symbols) {
-            recordRecent("symbol", text)
-        }
+        if (privacy.sensitive) return
+        if (panels.surface == Surface.Emoji) recents.add("emoji", text)
+        if (panels.surface == Surface.Symbols) recents.add("symbol", text)
     }
 
     override fun onItemLongPress(index: Int, text: String) {
@@ -896,8 +905,9 @@ class MsimeInputService :
     private fun updateView() {
         val engine = engine
         val candidates = candidateView
-        if (engine == null || candidates == null) return
+        if (engine == null) return
         if (!engineReady) {
+            if (candidates == null) return
             candidates.setCandidates("词库加载中…", ArrayList())
             render()
             return
@@ -905,11 +915,14 @@ class MsimeInputService :
         val preedit = engine.preedit()
         val composing = engine.composing()
         if (composing) {
-            editor.compose(preedit)
+            editor.compose(preeditStyle.inline(inputMode, engine.raw(), preedit))
         } else {
             editor.finishComposing()
         }
+        if (candidates == null) return
 
+        val label = preeditStyle.label(inputMode, preedit)
+        panels.labelled = label != null
         panels.show(panels.surface.settle(composing))
         val surface = panels.surface
         val custom = surface.custom
@@ -920,7 +933,7 @@ class MsimeInputService :
             expandedView!!.setCandidates(engine.candidates())
         } else if (surface == Surface.Keyboard) {
             if (composing) {
-                preeditChip?.setText(preedit)
+                label?.let { preeditChip?.setText(it) }
                 candidates.setCandidates(preedit, engine.candidates())
             }
             keyboardView?.setComposingChinese(composing && inputMode == MsimeEngine.MODE_CHINESE)
@@ -931,32 +944,10 @@ class MsimeInputService :
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         input.disarm()
         if (event != null && (panels.key(event) || features.key(event))) return true
-        if (keyCode == KeyEvent.KEYCODE_BACK) {
-            if (panels.surface is Surface.Expanded) {
-                closeExpanded()
-                return true
-            }
-            if (panels.surface.isPanel) {
-                hidePanel()
-                updateView()
-                return true
-            }
-            if (engine?.composing() == true) {
-                liveEngine.clear()
-                updateView()
-                return true
-            }
-        }
-        if (keyCode == KeyEvent.KEYCODE_DEL && engine?.composing() == true) {
-            input.delete(KeyboardLayouts.ACTION_TAP)
-            return true
-        }
-        return super.onKeyDown(keyCode, event)
+        if (keyCode == KeyEvent.KEYCODE_BACK && hardware.dismissLayer()) return true
+        return (event != null && hardware.keyDown(event)) || super.onKeyDown(keyCode, event)
     }
 
-    private companion object {
-        const val PREFS_RECENT = "msime_recent"
-        const val SEP = "\u001f"
-        const val RECENT_LIMIT = 48
-    }
+    override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean =
+        (event != null && hardware.keyUp(event)) || super.onKeyUp(keyCode, event)
 }

@@ -14,6 +14,7 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <typeinfo>
@@ -57,7 +58,7 @@ class Session {
 
     void refresh();
     const std::vector<Candidate> &candidates() const;
-    std::string select(size_t index);
+    std::string select(size_t index, std::optional<HanEdge> edge = {});
     std::string commit_raw();
     std::string space();
 

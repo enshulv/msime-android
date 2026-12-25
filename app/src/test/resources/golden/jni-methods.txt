@@ -37,6 +37,7 @@ nativeRemoveQuickPhrase (JLjava/lang/String;)Z static=true
 nativeRemoveUserWord (JLjava/lang/String;)Z static=true
 nativeSaveUserDictionary (J)V static=true
 nativeSelect (JI)Ljava/lang/String; static=true
+nativeSelectHan (JIZ)Ljava/lang/String; static=true
 nativeSetContext (JLjava/lang/String;)V static=true
 nativeSetFuzzy (JI)V static=true
 nativeSetGrid (JI)V static=true

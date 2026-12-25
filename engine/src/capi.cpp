@@ -226,6 +226,13 @@ const char *msime_select(MsimeSession *session, int index) {
     return session->buffer.c_str();
 }
 
+const char *msime_select_han(MsimeSession *session, int index, int last) {
+    if (!session) return "";
+    const msime::HanEdge edge = last ? msime::HanEdge::Last : msime::HanEdge::First;
+    session->buffer = session->session.select(static_cast<size_t>(index), edge);
+    return session->buffer.c_str();
+}
+
 const char *msime_commit_raw(MsimeSession *session) {
     if (!session) return "";
     session->buffer = session->session.commit_raw();

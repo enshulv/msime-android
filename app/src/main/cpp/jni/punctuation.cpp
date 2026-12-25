@@ -16,16 +16,19 @@ extern "C" {
 
 JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativePunctuation(JNIEnv *env, jobject, jlong handle,
                                                                                     jchar ch) {
+    if (ch > 0x7f) return utf8_to_jstring(env, "");
     return utf8_to_jstring(env, msime_punctuation(session_of(handle), static_cast<char>(ch)));
 }
 
 JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativeClosingPair(JNIEnv *env, jobject, jlong handle,
                                                                                     jchar ch) {
+    if (ch > 0x7f) return utf8_to_jstring(env, "");
     return utf8_to_jstring(env, msime_closing_pair(session_of(handle), static_cast<char>(ch)));
 }
 
 JNIEXPORT jobjectArray JNICALL Java_app_msime_android_engine_PunctuationNative_nativePunctuationPress(
     JNIEnv *env, jclass, jlong handle, jchar ch, jstring before, jstring after, jboolean caps_lock, jlong now_ms) {
+    if (ch > 0x7f) return string_array(env, {"", "", "", ""});
     MsimeSession *session = session_of(handle);
     std::string left = jstring_to_utf8(env, before);
     std::string right = jstring_to_utf8(env, after);

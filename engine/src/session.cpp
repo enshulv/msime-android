@@ -230,15 +230,15 @@ void Session::requery() {
     impl_->publish(state<arrangement::ExternalList>());
 }
 
-std::string Session::select(size_t index) {
+std::string Session::select(size_t index, std::optional<HanEdge> edge) {
     Impl &state = *impl_;
-    if (index >= state.shown.size()) return {};
-    const Candidate candidate = state.shown[index];
+    const Candidate candidate = learning::picked_candidate(state.shown, index, edge);
+    if (candidate.text.empty()) return {};
     const std::string displayed = this->state<ShownText>().of(candidate, state.options);
     this->state<PunctuationPolicy>().interrupt();
     const int length = static_cast<int>(state.composition.raw().size());
 
-    if (state.options.learning_enabled && state.user) {
+    if (!edge && state.options.learning_enabled && state.user) {
         learning::record_selection(*state.user, candidate, state.composition.raw());
     }
 

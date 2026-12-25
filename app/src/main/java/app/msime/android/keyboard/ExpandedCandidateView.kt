@@ -64,6 +64,11 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     private var columns = 4
     private var page = 0
     private var pageSize = 20
+    private var highlighted = -1
+    val pageLength: Int
+        get() = pageSize
+    val currentPage: Int
+        get() = page
     private var listener: Listener? = null
 
     private val prevRect = RectF()
@@ -147,8 +152,15 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     }
 
     fun setCandidates(list: List<MsimeEngine.Candidate>?) {
+        if (list?.map { it.text } != candidates.map { it.text }) highlighted = -1
         candidates = list ?: ArrayList()
         if (page * pageSize >= candidates.size) page = 0
+        invalidate()
+    }
+
+    fun highlight(index: Int) {
+        highlighted = index
+        page = index / pageSize
         invalidate()
     }
 
@@ -218,7 +230,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
             cells.add(cell)
             cellIndices.add(i)
             val candidate = candidates[i]
-            if (i == pressedIndex) {
+            if (i == pressedIndex || i == highlighted) {
                 paint.color = ColorUtils.compositeColors(colorHighlight, colorBg)
                 canvas.drawRect(cell, paint)
             }

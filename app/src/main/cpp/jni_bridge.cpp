@@ -122,6 +122,7 @@ JNIEXPORT jlong JNICALL Java_app_msime_android_core_MsimeEngine_nativeCompositio
 
 JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativeInputLetter(JNIEnv *env, jobject, jlong handle,
                                                                                     jchar ch) {
+    if (ch > 0x7f) return nullptr;
     MsimeSession *session = session_of(handle);
     if (!msime_input_letter(session, static_cast<char>(ch))) return nullptr;
     return utf8_to_jstring(env, msime_key_commit(session));
@@ -129,6 +130,7 @@ JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativeInputLet
 
 JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativeInputDigit(JNIEnv *env, jobject, jlong handle,
                                                                                    jchar ch) {
+    if (ch > 0x7f) return nullptr;
     MsimeSession *session = session_of(handle);
     if (!msime_input_digit(session, static_cast<char>(ch))) return nullptr;
     return utf8_to_jstring(env, msime_key_commit(session));
@@ -182,6 +184,11 @@ JNIEXPORT jobjectArray JNICALL Java_app_msime_android_core_MsimeEngine_nativeCan
 JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativeSelect(JNIEnv *env, jobject, jlong handle,
                                                                                jint index) {
     return utf8_to_jstring(env, msime_select(session_of(handle), index));
+}
+
+JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativeSelectHan(JNIEnv *env, jobject, jlong handle,
+                                                                                  jint index, jboolean last) {
+    return utf8_to_jstring(env, msime_select_han(session_of(handle), index, last == JNI_TRUE ? 1 : 0));
 }
 
 JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativeCommitRaw(JNIEnv *env, jobject, jlong handle) {

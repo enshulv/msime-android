@@ -24,6 +24,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import app.msime.android.R
 import app.msime.android.core.MsimeEngine
+import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
@@ -61,7 +62,17 @@ class CandidateView : View {
     var page = 0
         private set
     private var pageSize = 6
+    private var highlighted = -1
+    private var swipePaging = true
+    val pageLength: Int
+        get() = pageSize
     private var showComment = true
+    var numberByPage = false
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
     private var listener: Listener? = null
     private var pressedIndex = -1
     private var downX = 0f
@@ -92,7 +103,7 @@ class CandidateView : View {
     }
 
     private fun init(context: Context) {
-        showComment = SettingsStore(context).showCandidateComment()
+        readSettings(context)
         applyPalette(context)
         setBackgroundColor(android.graphics.Color.TRANSPARENT)
         textPaint.textAlign = Paint.Align.CENTER
@@ -113,8 +124,28 @@ class CandidateView : View {
         commentPaint.typeface = regularTypeface
     }
 
+    private fun readSettings(context: Context) {
+        val settings = SettingsStore(context)
+        showComment = settings.showCandidateComment()
+        swipePaging = settings.getBool(
+            SettingKeys.AndroidCandidateSwipePaging.STORAGE,
+            SettingKeys.AndroidCandidateSwipePaging.DEFAULT
+        )
+    }
+
+    fun label(slot: Int): String? {
+        val number = if (numberByPage) slot else page * pageSize + slot
+        return if (number < LABELLED) (number + 1).toString() else null
+    }
+
+    fun highlight(index: Int) {
+        highlighted = index
+        page = index / pageSize
+        invalidate()
+    }
+
     fun refreshColors() {
-        showComment = SettingsStore(context).showCandidateComment()
+        readSettings(context)
         applyPalette(context)
         loadFonts(context)
         invalidate()
@@ -138,6 +169,7 @@ class CandidateView : View {
 
     fun setCandidates(preedit: String?, candidates: List<MsimeEngine.Candidate>?) {
         this.preedit = preedit ?: ""
+        if (candidates?.map { it.text } != this.candidates.map { it.text }) highlighted = -1
         this.candidates = candidates ?: ArrayList()
         if (page * pageSize >= this.candidates.size) page = 0
         invalidate()
@@ -235,7 +267,7 @@ class CandidateView : View {
             val slot = RectF(left, 0f, right, h)
             slots.add(slot)
             val first = allIndex == 0
-            val pressed = allIndex == pressedIndex
+            val pressed = allIndex == pressedIndex || allIndex == highlighted
             if (pressed) {
                 paint.color = ColorUtils.compositeColors(colorHighlight, colorBar)
                 canvas.drawRect(slot, paint)
@@ -249,11 +281,12 @@ class CandidateView : View {
                     dividerPaint
                 )
             }
-            if (allIndex < 9) {
+            val number = label(i)
+            if (number != null) {
                 labelPaint.color = colorLabel
                 labelPaint.typeface = regularTypeface
                 labelPaint.textSize = sp(9f)
-                canvas.drawText((allIndex + 1).toString(), left + dp(4f), dp(15f), labelPaint)
+                canvas.drawText(number, left + dp(4f), dp(15f), labelPaint)
             }
             textPaint.color = colorText
             textPaint.typeface = if (first) mediumTypeface else regularTypeface
@@ -323,7 +356,7 @@ class CandidateView : View {
             MotionEvent.ACTION_UP -> {
                 mainHandler.removeCallbacks(longPressRunnable)
                 val dx = x - downX
-                if (Math.abs(dx) > width * 0.12f) {
+                if (swipePaging && Math.abs(dx) > width * 0.12f) {
                     if (dx < 0) nextPage() else prevPage()
                     pressedIndex = -1
                     invalidate()
@@ -375,4 +408,8 @@ class CandidateView : View {
 
     @Suppress("DEPRECATION")
     private fun sp(value: Float): Float = value * resources.displayMetrics.scaledDensity
+
+    private companion object {
+        const val LABELLED = 9
+    }
 }

@@ -10,6 +10,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import cases  # noqa: E402
 import driver  # noqa: E402
 import run  # noqa: E402
 
@@ -81,6 +82,78 @@ class Evidence(unittest.TestCase):
     def test_a_pass_writes_no_log(self):
         result, log = self.run_one()
         self.assertEqual(("PASS", None), (result["status"], log))
+
+
+class Recording:
+    def __init__(self):
+        self.commands = []
+
+    def shell(self, command, data=None, check=True):
+        self.commands.append(command)
+        if command.startswith("ime list"):
+            return driver.IME
+        if "default_input_method" in command:
+            return driver.IME
+        return ""
+
+    def run_as(self, command, data=None, check=True):
+        return ""
+
+    def adb(self, *args, **kwargs):
+        return b""
+
+
+SOFT_KEYBOARD = "settings put secure show_ime_with_hard_keyboard "
+
+
+class SoftKeyboardSetting(unittest.TestCase):
+    def settings_written(self, case):
+        device = Recording()
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.object(driver.Session, "open", lambda self, field: None), \
+                mock.patch.object(driver.Session, "shot", lambda self, name: None), \
+                mock.patch.object(driver.Session, "crashes", lambda self: ""), \
+                mock.patch.object(driver.Session, "anrs", lambda self: []):
+            run.run_case(device, case, Path(directory))
+        return [c[len(SOFT_KEYBOARD):] for c in device.commands if c.startswith(SOFT_KEYBOARD)]
+
+    def test_a_case_that_taps_keys_shows_the_soft_keyboard_whatever_the_device_had(self):
+        self.assertEqual(["1"], self.settings_written(cases.case("tapping")))
+
+    def test_a_hardware_keyboard_case_hides_it_and_puts_it_back(self):
+        self.assertEqual(["0", "1"], self.settings_written(cases.case("typing", soft_keyboard=False)))
+
+    def test_it_is_put_back_when_the_case_fails(self):
+        def fail(session):
+            raise driver.Failure("step", "a", "b")
+        failing = cases.case("typing", ("call", fail), soft_keyboard=False)
+        with mock.patch.object(driver.Session, "full_log", lambda self: ""):
+            self.assertEqual(["0", "1"], self.settings_written(failing))
+
+
+class OpeningWithAHardwareKeyboard(unittest.TestCase):
+    def open(self, soft_keyboard, state):
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.object(driver, "TIMEOUT", 0), \
+                mock.patch.object(driver, "OPEN_TIMEOUT", 0), \
+                mock.patch.object(driver, "HARDWARE_KEYBOARD_WAIT", 0), \
+                mock.patch.object(driver.Session, "state", lambda self: state):
+            session = driver.Session(Recording(), Path(directory), {})
+            session.soft_keyboard = soft_keyboard
+            session.open("text")
+            return session.observed
+
+    def test_a_keyboard_that_never_shows_is_left_to_the_typing_to_judge(self):
+        observed = self.open(False, {"imeVisible": False})
+        self.assertIn("keyboard not shown before typing", observed)
+
+    def test_a_test_page_that_never_comes_up_is_still_a_failure(self):
+        with self.assertRaises(driver.Failure):
+            self.open(False, None)
+
+    def test_a_case_that_taps_keys_still_waits_for_the_keyboard(self):
+        with self.assertRaises(driver.Failure):
+            self.open(True, {"imeVisible": False})
 
 
 class Unresponsive(unittest.TestCase):

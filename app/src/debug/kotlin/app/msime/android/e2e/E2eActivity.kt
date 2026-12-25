@@ -19,6 +19,7 @@ import android.text.InputType
 import android.text.Selection
 import android.text.Spanned
 import android.text.TextWatcher
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowInsets
@@ -44,6 +45,7 @@ class E2eActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var editor: EditText
     private var web: WebView? = null
+    private var keys: StringBuilder? = null
     private var webState: JSONObject? = null
     private val suggestion = Any()
     private lateinit var stateFile: File
@@ -71,6 +73,10 @@ class E2eActivity : Activity() {
         nonce = intent.getStringExtra("nonce") ?: ""
         val field = requireNotNull(FIELDS[fieldName]) { "unknown field $fieldName" }
         stateFile = File(filesDir, "e2e_state.json")
+        if (fieldName == NO_EDITOR) {
+            showNoEditor()
+            return
+        }
         if (fieldName == WEB_PAGE) {
             showWebPage()
             return
@@ -131,6 +137,18 @@ class E2eActivity : Activity() {
                 }
             }
         })
+    }
+
+    private fun showNoEditor() {
+        keyboardShown = true
+        keys = StringBuilder()
+        show()
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val typed = event.unicodeChar
+        if (event.action == KeyEvent.ACTION_DOWN && typed != 0) keys?.appendCodePoint(typed)
+        return super.dispatchKeyEvent(event)
     }
 
     private fun showWebPage() {
@@ -211,6 +229,15 @@ class E2eActivity : Activity() {
     }
 
     private fun editorState(state: JSONObject): JSONObject? {
+        val received = keys
+        if (received != null) {
+            return state
+                .put("text", received.toString())
+                .put("composingStart", -1)
+                .put("composingEnd", -1)
+                .put("selectionStart", received.length)
+                .put("selectionEnd", received.length)
+        }
         val page = web
         if (page == null) {
             val text = editor.text
@@ -257,6 +284,7 @@ class E2eActivity : Activity() {
     private companion object {
         val TEXT = InputType.TYPE_CLASS_TEXT
         const val WEB_PAGE = "web_page"
+        const val NO_EDITOR = "no_editor"
         const val SUGGESTION = "xample.com"
         const val WEB_HTML = """<!doctype html><meta name="viewport" content="width=device-width">
 <textarea id="t" rows="5" style="width:95%"></textarea>
@@ -292,7 +320,9 @@ function state() {
             "password" to Field(TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD),
             "visible_password" to Field(TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD),
             "web_password" to Field(TEXT or InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD),
-            "number_password" to Field(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD)
+            "number_password" to Field(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD),
+            "number_decimal" to Field(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL),
+            NO_EDITOR to Field(InputType.TYPE_NULL)
         )
     }
 }

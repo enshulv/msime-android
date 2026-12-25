@@ -27,6 +27,23 @@ class CompositionLossTest {
     }
 
     @Test
+    fun theHardwareDeleteKeyAlsoLeavesNothingBehind() {
+        val keyboard = ServiceHarness()
+        keyboard.type("n")
+        keyboard.service.onKeyDown(KeyEvent.KEYCODE_DEL, KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DEL))
+        assertEquals("", keyboard.screen)
+    }
+
+    @Test
+    fun theHardwareEscapeKeyRemovesTheComposition() {
+        val keyboard = ServiceHarness()
+        keyboard.type("nihao")
+        val escape = KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ESCAPE)
+        keyboard.service.onKeyDown(KeyEvent.KEYCODE_ESCAPE, escape)
+        assertEquals("", keyboard.screen)
+    }
+
+    @Test
     fun swipingDeleteClearsTheCompositionFromTheEditor() {
         val keyboard = ServiceHarness()
         keyboard.type("nihao")
@@ -42,13 +59,5 @@ class CompositionLossTest {
         keyboard.type("n")
         keyboard.press(KeyAction.Delete)
         assertEquals("你好", keyboard.screen)
-    }
-
-    @Test
-    fun theHardwareDeleteKeyLeavesNothingInTheEditor() {
-        val keyboard = ServiceHarness()
-        keyboard.type("n")
-        keyboard.service.onKeyDown(KeyEvent.KEYCODE_DEL, KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DEL))
-        assertEquals("", keyboard.screen)
     }
 }

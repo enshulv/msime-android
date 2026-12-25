@@ -7,4 +7,9 @@
     <string name="settings_title">水杉输入法 设置</string>
     <string name="dictionary_title">用户词库与快捷短语</string>
     <string name="subtype_zh_label">中文（简体）</string>
+    <string name="vim_apps_title">Vim 应用</string>
+    <string name="vim_apps_summary">在这些应用里按外接键盘的 Esc 时切到英文</string>
+    <string name="vim_apps_package_hint">应用包名</string>
+    <string name="vim_apps_add">添加</string>
+    <string name="vim_apps_invalid">这不是应用包名</string>
 </resources>

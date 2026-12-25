@@ -41,13 +41,7 @@ class EngineConfigurator(
         val scheme: Int
         var grid = MsimeEngine.GRID_NINE_KEY
         if (keyboardType == SettingsStore.KEYBOARD_26) {
-            val chineseScheme = settings.chineseScheme()
-            scheme = when (chineseScheme) {
-                SettingsStore.SCHEME_SHUANGPIN -> MsimeEngine.SCHEME_SHUANGPIN
-                SettingsStore.SCHEME_WUBI -> MsimeEngine.SCHEME_WUBI
-                SettingsStore.SCHEME_ZHUYIN -> MsimeEngine.SCHEME_ZHUYIN
-                else -> MsimeEngine.SCHEME_QUANPIN
-            }
+            scheme = fullKeyboardScheme(settings)
             engine.setShuangpin(settings.shuangpinScheme())
             if (scheme == MsimeEngine.SCHEME_WUBI) {
                 val version = settings.getInt(SettingKeys.InputWubiSchema.STORAGE, SettingKeys.InputWubiSchema.DEFAULT)
@@ -205,5 +199,14 @@ class EngineConfigurator(
 
     private fun setFlag(engine: MsimeEngine, key: String, enabled: Boolean) {
         engine.setOptionByKey(key, if (enabled) 1 else 0)
+    }
+
+    companion object {
+        fun fullKeyboardScheme(settings: SettingsStore): Int = when (settings.chineseScheme()) {
+            SettingsStore.SCHEME_SHUANGPIN -> MsimeEngine.SCHEME_SHUANGPIN
+            SettingsStore.SCHEME_WUBI -> MsimeEngine.SCHEME_WUBI
+            SettingsStore.SCHEME_ZHUYIN -> MsimeEngine.SCHEME_ZHUYIN
+            else -> MsimeEngine.SCHEME_QUANPIN
+        }
     }
 }

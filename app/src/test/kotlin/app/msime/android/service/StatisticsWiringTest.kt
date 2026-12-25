@@ -1,6 +1,7 @@
 package app.msime.android.service
 
 import android.text.InputType
+import android.view.KeyEvent
 import app.msime.android.data.dataExecutor
 import app.msime.android.data.statistics.CharCounts
 import app.msime.android.data.statistics.DayStats
@@ -116,5 +117,46 @@ class StatisticsWiringTest {
         settle()
         assertEquals(9L, StatisticsStore(application).read().carriedOver?.chars)
         assertTrue(settingsPreferences().getBoolean("statistics.enabled", false))
+    }
+
+    private fun ServiceHarness.hardware(vararg codes: Int) = codes.forEach {
+        service.onKeyDown(it, KeyEvent(KeyEvent.ACTION_DOWN, it))
+        service.onKeyUp(it, KeyEvent(KeyEvent.ACTION_UP, it))
+    }
+
+    private fun DayStats.keysAndChoices() = listOf(keyPresses, firstChoices, selections)
+
+    @Test
+    fun aHardwareKeyboardCountsItsLettersAndTheSpaceThatChooses() {
+        switchOn("statistics.enabled")
+        val keyboard = ServiceHarness()
+        keyboard.hardware(
+            KeyEvent.KEYCODE_N,
+            KeyEvent.KEYCODE_I,
+            KeyEvent.KEYCODE_H,
+            KeyEvent.KEYCODE_A,
+            KeyEvent.KEYCODE_O,
+            KeyEvent.KEYCODE_SPACE
+        )
+        val day = recorded()
+        assertEquals(CharCounts(chinese = 2), day.chars)
+        assertEquals(listOf(5L, 1L, 1L), day.keysAndChoices())
+    }
+
+    @Test
+    fun aHardwareDigitChoosesWithoutCountingAsAKey() {
+        switchOn("statistics.enabled")
+        val keyboard = ServiceHarness()
+        keyboard.hardware(KeyEvent.KEYCODE_S, KeyEvent.KEYCODE_H, KeyEvent.KEYCODE_I, KeyEvent.KEYCODE_2)
+        assertEquals(listOf(3L, 0L, 1L), recorded().keysAndChoices())
+    }
+
+    @Test
+    fun hardwareTypingInAPasswordFieldRecordsNothing() {
+        switchOn("statistics.enabled")
+        val keyboard = ServiceHarness(password)
+        keyboard.hardware(KeyEvent.KEYCODE_N, KeyEvent.KEYCODE_I, KeyEvent.KEYCODE_SPACE)
+        keyboard.service.onFinishInputView(false)
+        nothingRecorded()
     }
 }

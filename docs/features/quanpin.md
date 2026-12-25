@@ -3,8 +3,8 @@
 管辖代码：`engine/src/schemes/quanpin.cpp`、`engine/src/lookup/fuzzy.cpp`、`engine/src/lookup/lattice.cpp`
 
 <!-- 不在本仓：sentence_show_next_on_duplicate sentence_source_badge context_candidate_rerank prefix_completion_min_chars autocorrect_transposition autocorrect_neighbor autocorrect_deletion autocorrect_insertion -->
-<!-- 不在本仓：autocorrect_marker NiDa minus_equal quanpin_quote_selects_third quote_selects_third association.sentence_neural_keyboard association.sentence_show_next_on_duplicate association.sentence_source_badge -->
-<!-- 不在本仓：association.context_candidate_rerank association.prefix_completion_min_chars input.word_to_character input.word_to_character_keys input.second_third_semicolon_quote input.second_third_shift input.second_third_ctrl input.quanpin_quote_selects_third -->
+<!-- 不在本仓：autocorrect_marker quote_selects_third association.sentence_neural_keyboard association.sentence_show_next_on_duplicate association.sentence_source_badge -->
+<!-- 不在本仓：association.context_candidate_rerank association.prefix_completion_min_chars -->
 <!-- 不在本仓：sentence_google sentence_neural_desktop input.fuzzy_pinyin input.fuzzy_z_zh input.fuzzy_c_ch input.fuzzy_s_sh input.fuzzy_n_l input.fuzzy_f_h -->
 <!-- 不在本仓：input.fuzzy_r_l input.fuzzy_an_ang input.fuzzy_en_eng input.fuzzy_in_ing input.fuzzy_ian_iang input.fuzzy_uan_uang build_binary docs/format.md -->
 

@@ -69,6 +69,7 @@ const char *msime_candidate_source(MsimeSession *session, int index);
 int msime_candidate_consumed(MsimeSession *session, int index);
 
 const char *msime_select(MsimeSession *session, int index);
+const char *msime_select_han(MsimeSession *session, int index, int last);
 const char *msime_commit_raw(MsimeSession *session);
 const char *msime_space(MsimeSession *session);
 int msime_delete_candidate(MsimeSession *session, const char *text);

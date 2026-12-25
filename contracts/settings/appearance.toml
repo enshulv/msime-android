@@ -96,3 +96,33 @@ page = "appearance"
 section = "主题"
 order = 20
 labels = ["跟随主题", "浅色", "深色"]
+
+[[setting]]
+key = "appearance.candidate_window_preedit_style"
+storage = "appearance.candidate_window_preedit_style"
+type = "enum"
+default = "pinyin"
+values = ["pinyin", "empty"]
+scope = "app"
+secret = false
+title = "候选条预编辑样式"
+page = "appearance"
+section = "候选条"
+order = 250
+labels = ["显示拼音", "不显示"]
+
+[[setting]]
+key = "appearance.tsf_preedit_style"
+storage = "appearance.tsf_preedit_style"
+type = "enum"
+default = "pinyin"
+values = ["raw", "pinyin", "empty"]
+scope = "app"
+secret = false
+windows_default = "raw"
+default_reason = "安卓已发布版本的默认值不改"
+title = "行内预编辑样式"
+page = "appearance"
+section = "候选条"
+order = 270
+labels = ["按键原文", "拼音", "不显示"]

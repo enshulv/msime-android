@@ -61,7 +61,9 @@ object SettingCatalog {
         chunk0() +
             chunk1() +
             chunk2() +
-            chunk3()
+            chunk3() +
+            chunk4() +
+            chunk5()
 
     private fun chunk0(): List<SettingEntry> = listOf(
         SettingEntry(
@@ -1346,10 +1348,141 @@ object SettingCatalog {
             notice = ""
         ),
         SettingEntry(
+            key = "input.default_ime_mode",
+            storage = "input.default_ime_mode",
+            title = "默认中英文",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "chinese",
+                    "english"
+                ),
+                values = listOf(
+                    "chinese",
+                    "english"
+                ),
+                labels = listOf(
+                    "中文",
+                    "英文"
+                ),
+                default = "chinese",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.LANGUAGE,
+            section = "输入方案",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "input.ime_mode_scope",
+            storage = "input.ime_mode_scope",
+            title = "中英文状态范围",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "app",
+                    "global"
+                ),
+                values = listOf(
+                    "app",
+                    "global"
+                ),
+                labels = listOf(
+                    "每个应用分别记",
+                    "全局共用"
+                ),
+                default = "global",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.LANGUAGE,
+            section = "输入方案",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "appearance.candidate_window_preedit_style",
+            storage = "appearance.candidate_window_preedit_style",
+            title = "候选条预编辑样式",
+            scope = SettingScope.APP,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "pinyin",
+                    "empty"
+                ),
+                values = listOf(
+                    "pinyin",
+                    "empty"
+                ),
+                labels = listOf(
+                    "显示拼音",
+                    "不显示"
+                ),
+                default = "pinyin",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.APPEARANCE,
+            section = "候选条",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "appearance.tsf_preedit_style",
+            storage = "appearance.tsf_preedit_style",
+            title = "行内预编辑样式",
+            scope = SettingScope.APP,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "raw",
+                    "pinyin",
+                    "empty"
+                ),
+                values = listOf(
+                    "raw",
+                    "pinyin",
+                    "empty"
+                ),
+                labels = listOf(
+                    "按键原文",
+                    "拼音",
+                    "不显示"
+                ),
+                default = "pinyin",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.APPEARANCE,
+            section = "候选条",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
             key = "android.candidate_auto_learn",
             storage = "",
             title = "候选自动学习",
             scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        )
+    )
+
+    private fun chunk3(): List<SettingEntry> = listOf(
+        SettingEntry(
+            key = "android.candidate_swipe_paging",
+            storage = "android.candidate_swipe_paging",
+            title = "滑动候选条翻页",
+            scope = SettingScope.APP,
             control = SettingControl.Switch(default = true),
             page = null,
             section = "",
@@ -1469,10 +1602,7 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        )
-    )
-
-    private fun chunk3(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "android.sound_volume",
             storage = "sound_volume",
@@ -1566,11 +1696,89 @@ object SettingCatalog {
             notice = ""
         ),
         SettingEntry(
+            key = "general.candidate_arrow_navigation",
+            storage = "general.candidate_arrow_navigation",
+            title = "方向键移动候选",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
             key = "general.diagnostic_log",
             storage = "general.diagnostic_log",
             title = "诊断日志",
             scope = SettingScope.SERVICE,
             control = SettingControl.Switch(default = false),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "general.paging_brackets",
+            storage = "general.paging_brackets",
+            title = "方括号翻页",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "general.paging_comma_period",
+            storage = "general.paging_comma_period",
+            title = "逗号句号翻页",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "general.paging_minus_equal",
+            storage = "general.paging_minus_equal",
+            title = "减号等号翻页",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "general.paging_page_up_down",
+            storage = "general.paging_page_up_down",
+            title = "PageUp/PageDown 翻页",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "general.paging_tab",
+            storage = "general.paging_tab",
+            title = "Tab 翻页",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
             page = null,
             section = "",
             summary = "",
@@ -1629,7 +1837,10 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk4(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "input.punctuation_lock",
             storage = "input.punctuation_lock",
@@ -1654,6 +1865,58 @@ object SettingCatalog {
                 default = "follow",
                 prefixes = emptyList()
             ),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "input.quanpin_quote_selects_third",
+            storage = "input.quanpin_quote_selects_third",
+            title = "全拼单引号选第三候选",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "input.second_third_ctrl",
+            storage = "input.second_third_ctrl",
+            title = "Ctrl 选二三候选",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "input.second_third_semicolon_quote",
+            storage = "input.second_third_semicolon_quote",
+            title = "分号与单引号选二三候选",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "input.second_third_shift",
+            storage = "input.second_third_shift",
+            title = "Shift 选二三候选",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
             page = null,
             section = "",
             summary = "",
@@ -1719,6 +1982,210 @@ object SettingCatalog {
             title = "中文标点后按空格转英文",
             scope = SettingScope.ENGINE,
             control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "input.vim_mode_apps",
+            storage = "input.vim_mode_apps",
+            title = "Vim 模式应用",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.TextList(
+                default = emptyList()
+            ),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "input.word_to_character",
+            storage = "input.word_to_character",
+            title = "以词定字",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "input.word_to_character_keys",
+            storage = "input.word_to_character_keys",
+            title = "以词定字按键",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "brackets",
+                    "minus_equal"
+                ),
+                values = listOf(
+                    "brackets",
+                    "minus_equal"
+                ),
+                labels = listOf(
+                    "brackets",
+                    "minus_equal"
+                ),
+                default = "brackets",
+                prefixes = emptyList()
+            ),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "keybindings.commit_pinyin_shift_enter",
+            storage = "keybindings.commit_pinyin_shift_enter",
+            title = "Shift+回车上屏全拼",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "keybindings.language_switch_target",
+            storage = "keybindings.language_switch_target",
+            title = "语言切换目标",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "follow",
+                    "chinese_japanese"
+                ),
+                values = listOf(
+                    "follow",
+                    "chinese_japanese"
+                ),
+                labels = listOf(
+                    "follow",
+                    "chinese_japanese"
+                ),
+                default = "follow",
+                prefixes = emptyList()
+            ),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "keybindings.switch_language_ctrl",
+            storage = "keybindings.switch_language_ctrl",
+            title = "Ctrl 切换中英文",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "keybindings.switch_language_ctrl_alt_space",
+            storage = "keybindings.switch_language_ctrl_alt_space",
+            title = "Ctrl+Alt+Space 切换中英文",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "keybindings.switch_language_shift",
+            storage = "keybindings.switch_language_shift",
+            title = "Shift 切换中英文",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "keybindings.toggle_character_set_ctrl_shift_f",
+            storage = "keybindings.toggle_character_set_ctrl_shift_f",
+            title = "Ctrl+Shift+F 切换简繁",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "keybindings.toggle_english_candidates",
+            storage = "keybindings.toggle_english_candidates",
+            title = "英文候选模式快捷键",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Text(default = "Ctrl+Shift+KeyE"),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        )
+    )
+
+    private fun chunk5(): List<SettingEntry> = listOf(
+        SettingEntry(
+            key = "keybindings.toggle_full_width",
+            storage = "keybindings.toggle_full_width",
+            title = "全半角快捷键",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Text(default = "Ctrl+Shift+Space"),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "keybindings.toggle_japanese_ctrl_shift_r",
+            storage = "keybindings.toggle_japanese_ctrl_shift_r",
+            title = "Ctrl+Shift+R 切换中日文",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "keybindings.toggle_punctuation",
+            storage = "keybindings.toggle_punctuation",
+            title = "中英标点快捷键",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Text(default = "Ctrl+Period"),
             page = null,
             section = "",
             summary = "",

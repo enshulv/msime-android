@@ -2,8 +2,8 @@
 
 管辖代码：`engine/src/**/japanese*`
 
-<!-- 不在本仓：input.japanese_edit_by_kana japanese_edit_by_kana general.paging_minus_equal utility.r_mode japanese_schema linear_step trigger_count input.japanese_schema -->
-<!-- 不在本仓：jis_kana input.japanese_inline_style input.japanese_candidate_style chinese_japanese language_switch_target id.def -->
+<!-- 不在本仓：input.japanese_edit_by_kana japanese_edit_by_kana utility.r_mode japanese_schema linear_step trigger_count input.japanese_schema -->
+<!-- 不在本仓：jis_kana input.japanese_inline_style input.japanese_candidate_style id.def -->
 
 日文输入把罗马字或 JIS 假名键读成假名，再用日语词典给出汉字、假名混合的候选，支持整句、词尾补全、按假名编辑和日语用户词。全部在本地完成。没有词典数据时，仍能打出平假名和片假名。
 

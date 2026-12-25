@@ -15,6 +15,8 @@ SETTINGS = PACKAGE + "/app.msime.android.settings.SettingsActivity"
 ID = PACKAGE + ":id/"
 
 TIMEOUT = 30.0
+OPEN_TIMEOUT = 180.0
+HARDWARE_KEYBOARD_WAIT = 30.0
 LONG_PRESS_SECONDS = 0.7
 
 
@@ -137,6 +139,7 @@ class Session:
             self.layout = "zhuyin"
         self.shots = []
         self.observed = []
+        self.soft_keyboard = True
 
 
     def reset(self, keep=False):
@@ -148,6 +151,7 @@ class Session:
             d.run_as("rm -rf shared_prefs databases cache code_cache; mkdir -p shared_prefs files; "
                      "for f in files/*; do case $f in files/dict|files/helpcode) ;; *) rm -rf \"$f\" ;; esac; done")
             d.run_as("cat > shared_prefs/msime_settings.xml", data=prefs_xml(self.prefs))
+        self.put_soft_keyboard(self.soft_keyboard)
         d.shell("am wait-for-broadcast-idle", check=False)
         listed = wait_for("input method listed by the system", lambda: self.listed_keyboards())
         for other in listed:
@@ -159,6 +163,9 @@ class Session:
             raise wrong_keyboard(current)
         d.adb("logcat", "-b", "all", "-c", check=False)
 
+    def put_soft_keyboard(self, shown):
+        self.device.shell(f"settings put secure show_ime_with_hard_keyboard {int(shown)}")
+
     def listed_keyboards(self):
         listed = self.device.shell("ime list -a -s").split()
         return listed if IME in listed else None
@@ -168,7 +175,7 @@ class Session:
         if current and current != IME:
             raise wrong_keyboard(current)
 
-    def open(self, field):
+    def start_page(self, field):
         self.nonce = uuid.uuid4().hex[:12]
         self._nodes = {}
         self.page = 0
@@ -178,16 +185,54 @@ class Session:
             if not top or "E2eActivity" in top:
                 break
             self.device.shell("input keyevent KEYCODE_BACK")
+
+    def open_without_editor(self):
+        self.start_page("no_editor")
+        wait_for("test page without an editor", self.state, 180)
+        time.sleep(2)
+
+    def open(self, field):
+        self.start_page(field)
+        if self.soft_keyboard:
+            self.await_keyboard(field, OPEN_TIMEOUT)
+        else:
+            self.await_keyboard_if_it_comes(field)
+
+    def await_keyboard(self, field, timeout):
         wait_for(f"test page '{field}' with keyboard",
-                 lambda: (self.state() or {}).get("imeVisible") or self.require_default(), 180)
+                 lambda: (self.state() or {}).get("imeVisible") or self.require_default(), timeout)
         self.wait_ready()
+
+    def await_keyboard_if_it_comes(self, field):
+        wait_for(f"test page '{field}'", self.state, OPEN_TIMEOUT)
+        try:
+            self.await_keyboard(field, HARDWARE_KEYBOARD_WAIT)
+        except Failure:
+            self.require_default()
+            self.observed.append("keyboard not shown before typing")
 
     def wait_ready(self):
         def ready():
             self._nodes = {}
             toolbar = self.find(ID + "toolbar")
             return toolbar is not None and len(toolbar) > 0 or self.require_default()
-        wait_for("keyboard engine ready (toolbar shown)", ready, 180)
+        wait_for("keyboard engine ready (toolbar shown)", ready, OPEN_TIMEOUT)
+
+    def expect_keyboard(self, shown):
+        def reached():
+            state = self.state()
+            return state is not None and state["imeVisible"] == shown
+        wait_for(f"keyboard {'shown' if shown else 'hidden'}", reached)
+
+    def committed_text(self):
+        previous = []
+        def settled():
+            actual = self.result()
+            if actual and actual["committed"] and not actual["preedit"] and previous == [actual]:
+                return actual["committed"]
+            previous[:] = [actual]
+            return None
+        return wait_for("text committed to the editor", settled)
 
     def use_layout(self, name):
         self.layout = name

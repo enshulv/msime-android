@@ -1,0 +1,153 @@
+[[setting]]
+key = "android.candidate_swipe_paging"
+storage = "android.candidate_swipe_paging"
+type = "bool"
+default = true
+scope = "app"
+secret = false
+title = "滑动候选条翻页"
+
+[[setting]]
+key = "general.candidate_arrow_navigation"
+storage = "general.candidate_arrow_navigation"
+type = "bool"
+default = true
+scope = "service"
+secret = false
+title = "方向键移动候选"
+
+[[setting]]
+key = "general.paging_brackets"
+storage = "general.paging_brackets"
+type = "bool"
+default = false
+scope = "service"
+secret = false
+title = "方括号翻页"
+
+[[setting]]
+key = "general.paging_comma_period"
+storage = "general.paging_comma_period"
+type = "bool"
+default = true
+scope = "service"
+secret = false
+title = "逗号句号翻页"
+
+[[setting]]
+key = "general.paging_minus_equal"
+storage = "general.paging_minus_equal"
+type = "bool"
+default = true
+scope = "service"
+secret = false
+title = "减号等号翻页"
+
+[[setting]]
+key = "general.paging_page_up_down"
+storage = "general.paging_page_up_down"
+type = "bool"
+default = true
+scope = "service"
+secret = false
+title = "PageUp/PageDown 翻页"
+
+[[setting]]
+key = "general.paging_tab"
+storage = "general.paging_tab"
+type = "bool"
+default = true
+scope = "service"
+secret = false
+title = "Tab 翻页"
+
+[[setting]]
+key = "keybindings.commit_pinyin_shift_enter"
+storage = "keybindings.commit_pinyin_shift_enter"
+type = "bool"
+default = true
+scope = "service"
+secret = false
+title = "Shift+回车上屏全拼"
+
+[[setting]]
+key = "keybindings.language_switch_target"
+storage = "keybindings.language_switch_target"
+type = "enum"
+default = "follow"
+values = ["follow", "chinese_japanese"]
+scope = "service"
+secret = false
+title = "语言切换目标"
+
+[[setting]]
+key = "keybindings.switch_language_ctrl"
+storage = "keybindings.switch_language_ctrl"
+type = "bool"
+default = false
+scope = "service"
+secret = false
+title = "Ctrl 切换中英文"
+
+[[setting]]
+key = "keybindings.switch_language_ctrl_alt_space"
+storage = "keybindings.switch_language_ctrl_alt_space"
+type = "bool"
+default = true
+scope = "service"
+secret = false
+title = "Ctrl+Alt+Space 切换中英文"
+
+[[setting]]
+key = "keybindings.switch_language_shift"
+storage = "keybindings.switch_language_shift"
+type = "bool"
+default = true
+scope = "service"
+secret = false
+title = "Shift 切换中英文"
+
+[[setting]]
+key = "keybindings.toggle_character_set_ctrl_shift_f"
+storage = "keybindings.toggle_character_set_ctrl_shift_f"
+type = "bool"
+default = true
+scope = "service"
+secret = false
+title = "Ctrl+Shift+F 切换简繁"
+
+[[setting]]
+key = "keybindings.toggle_english_candidates"
+storage = "keybindings.toggle_english_candidates"
+type = "string"
+default = "Ctrl+Shift+KeyE"
+scope = "service"
+secret = false
+title = "英文候选模式快捷键"
+
+[[setting]]
+key = "keybindings.toggle_full_width"
+storage = "keybindings.toggle_full_width"
+type = "string"
+default = "Ctrl+Shift+Space"
+scope = "service"
+secret = false
+title = "全半角快捷键"
+
+[[setting]]
+key = "keybindings.toggle_japanese_ctrl_shift_r"
+storage = "keybindings.toggle_japanese_ctrl_shift_r"
+type = "bool"
+default = false
+scope = "service"
+secret = false
+title = "Ctrl+Shift+R 切换中日文"
+
+[[setting]]
+key = "keybindings.toggle_punctuation"
+storage = "keybindings.toggle_punctuation"
+type = "string"
+default = "Ctrl+Period"
+scope = "service"
+secret = false
+title = "中英标点快捷键"

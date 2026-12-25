@@ -1,0 +1,54 @@
+[[setting]]
+key = "input.quanpin_quote_selects_third"
+storage = "input.quanpin_quote_selects_third"
+type = "bool"
+default = false
+scope = "service"
+secret = false
+title = "全拼单引号选第三候选"
+
+[[setting]]
+key = "input.second_third_ctrl"
+storage = "input.second_third_ctrl"
+type = "bool"
+default = false
+scope = "service"
+secret = false
+title = "Ctrl 选二三候选"
+
+[[setting]]
+key = "input.second_third_semicolon_quote"
+storage = "input.second_third_semicolon_quote"
+type = "bool"
+default = false
+scope = "service"
+secret = false
+title = "分号与单引号选二三候选"
+
+[[setting]]
+key = "input.second_third_shift"
+storage = "input.second_third_shift"
+type = "bool"
+default = false
+scope = "service"
+secret = false
+title = "Shift 选二三候选"
+
+[[setting]]
+key = "input.word_to_character"
+storage = "input.word_to_character"
+type = "bool"
+default = true
+scope = "service"
+secret = false
+title = "以词定字"
+
+[[setting]]
+key = "input.word_to_character_keys"
+storage = "input.word_to_character_keys"
+type = "enum"
+default = "brackets"
+values = ["brackets", "minus_equal"]
+scope = "service"
+secret = false
+title = "以词定字按键"

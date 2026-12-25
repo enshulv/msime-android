@@ -5,6 +5,7 @@
 package app.msime.android.ime
 
 import app.msime.android.core.MsimeEngine
+import app.msime.android.data.AppModeRepository
 import app.msime.android.settings.SettingsStore
 import app.msime.android.testing.FakeContext
 import org.junit.Assert.assertEquals
@@ -16,6 +17,8 @@ class LanguageStateTest {
     private val context = FakeContext()
     private val settings = SettingsStore(context)
     private val languages = LanguageState(settings)
+
+    private fun savedEnglish() = settings.getBool(SettingsStore.K_ENGLISH_MODE, false)
 
     @Test
     fun aPasswordFieldStartsInDirectEnglish() {
@@ -32,5 +35,124 @@ class LanguageStateTest {
         assertFalse(languages.direct)
         settings.setBool("japanese_mode", true)
         assertEquals(MsimeEngine.MODE_JAPANESE, languages.refresh())
+    }
+
+    private val folder = java.nio.file.Files.createTempDirectory("modes").toFile()
+    private val apps = AppModeRepository(java.io.File(folder, "app-modes"))
+    private val perApp = LanguageState(settings, apps)
+
+    private fun choose(key: String, value: String) = settings.setString(key, value)
+
+    private fun LanguageState.open(app: String?, password: Boolean = false) =
+        enter(password = password, restarting = false, app = app)
+
+    @Test
+    fun eachApplicationKeepsItsOwnLanguage() {
+        choose("input.ime_mode_scope", "app")
+        perApp.open("a")
+        perApp.toggle()
+        perApp.open("b")
+        assertEquals(MsimeEngine.MODE_CHINESE, perApp.mode)
+        perApp.open("a")
+        assertEquals(MsimeEngine.MODE_ENGLISH, perApp.mode)
+        assertFalse(savedEnglish())
+    }
+
+    @Test
+    fun oneLanguageIsSharedUnderTheGlobalScope() {
+        perApp.open("a")
+        perApp.toggle()
+        perApp.open("b")
+        assertEquals(MsimeEngine.MODE_ENGLISH, perApp.mode)
+        assertEquals(emptyList<String>(), apps.recent())
+        assertEquals(null, apps.english("a"))
+    }
+
+    @Test
+    fun anUnknownPackageNameFallsBackToTheGlobalLanguage() {
+        choose("input.ime_mode_scope", "app")
+        perApp.open(null)
+        perApp.toggle()
+        assertTrue(savedEnglish())
+        perApp.open("")
+        assertEquals(MsimeEngine.MODE_ENGLISH, perApp.mode)
+    }
+
+    @Test
+    fun aNewApplicationStartsInTheDefaultLanguage() {
+        choose("input.ime_mode_scope", "app")
+        choose("input.default_ime_mode", "english")
+        perApp.open("a")
+        assertEquals(MsimeEngine.MODE_ENGLISH, perApp.mode)
+        perApp.toggle()
+        perApp.open("a")
+        assertEquals(MsimeEngine.MODE_CHINESE, perApp.mode)
+    }
+
+    @Test
+    fun theDefaultLanguageAppliesOnFirstUseUnderTheGlobalScope() {
+        choose("input.default_ime_mode", "english")
+        perApp.open("a")
+        assertEquals(MsimeEngine.MODE_ENGLISH, perApp.mode)
+        perApp.toggle()
+        perApp.open("b")
+        assertEquals(MsimeEngine.MODE_CHINESE, perApp.mode)
+    }
+
+    @Test
+    fun thePasswordFieldNeverWritesAnApplicationRecord() {
+        choose("input.ime_mode_scope", "app")
+        perApp.open("a", password = true)
+        assertEquals(MsimeEngine.MODE_ENGLISH, perApp.mode)
+        perApp.toggle()
+        perApp.toEnglish()
+        assertEquals(null, apps.english("a"))
+        perApp.open("a")
+        assertEquals(MsimeEngine.MODE_CHINESE, perApp.mode)
+    }
+
+    @Test
+    fun japaneseIsTheNativeLanguageAndSwitchesWithEnglish() {
+        settings.setBool("japanese_mode", true)
+        perApp.open("a")
+        assertEquals(MsimeEngine.MODE_JAPANESE, perApp.mode)
+        assertEquals(MsimeEngine.MODE_ENGLISH, perApp.toggle())
+        assertEquals(MsimeEngine.MODE_ENGLISH, perApp.refresh())
+        assertEquals(MsimeEngine.MODE_JAPANESE, perApp.toggle())
+        assertEquals(MsimeEngine.MODE_JAPANESE, perApp.refresh())
+    }
+
+    @Test
+    fun theChineseJapaneseTargetGoesBackToChineseFromEnglishFirst() {
+        choose("keybindings.language_switch_target", "chinese_japanese")
+        perApp.open("a")
+        assertEquals(MsimeEngine.MODE_JAPANESE, perApp.toggle())
+        assertEquals(MsimeEngine.MODE_CHINESE, perApp.toggle())
+        settings.setBool("japanese_mode", true)
+        perApp.toEnglish()
+        assertEquals(MsimeEngine.MODE_CHINESE, perApp.toggle())
+        assertEquals(MsimeEngine.MODE_CHINESE, perApp.refresh())
+    }
+
+    @Test
+    fun theJapaneseShortcutSwitchesBetweenChineseAndJapanese() {
+        perApp.open("a")
+        perApp.toEnglish()
+        assertEquals(MsimeEngine.MODE_JAPANESE, perApp.toggleJapanese())
+        assertEquals(MsimeEngine.MODE_CHINESE, perApp.toggleJapanese())
+        perApp.open("a", password = true)
+        assertEquals(MsimeEngine.MODE_ENGLISH, perApp.toggleJapanese())
+        assertFalse(settings.getBool("japanese_mode", false))
+    }
+
+    @Test
+    fun englishChosenByEscapeBelongsToTheApplication() {
+        choose("input.ime_mode_scope", "app")
+        perApp.open("vim")
+        assertEquals(MsimeEngine.MODE_ENGLISH, perApp.toEnglish())
+        perApp.open("chat")
+        assertEquals(MsimeEngine.MODE_CHINESE, perApp.mode)
+        perApp.open("vim")
+        assertEquals(MsimeEngine.MODE_ENGLISH, perApp.mode)
     }
 }

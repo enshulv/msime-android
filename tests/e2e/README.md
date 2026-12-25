@@ -72,7 +72,9 @@ bash tests/e2e/emulator.sh \
 ANDROID_HOME=<SDK 目录> bash tests/e2e/smoke.sh --base origin/main
 ```
 
-它构建当前树的调试包，在模拟器上各打一次拼音、五笔和英文，并检查崩溃日志。给了 `--base` 时先装基线的包、
+它构建当前树的调试包，在模拟器上各打一次拼音、五笔和英文，再用实体键事件（`adb shell input`）打几条
+外接键盘用例，并检查崩溃日志。外接键盘用例声明 `soft_keyboard=False`：驱动把系统的“连接实体键盘时显示屏幕键盘”
+关掉，结束时开回；其余用例开始前一律打开它。外接键盘用例打开测试页后最多等键盘 30 秒，等不到也照样敲键，由用例的断言判定。给了 `--base` 时先装基线的包、
 造一条短语、学一个词、改一个设置，把它设为默认输入法，再覆盖安装当前的包，核对数据和默认输入法都还在。
 `--base` 不是一个存在的提交时报错；基线里还没有测试页时跳过升级检查，并打印一行说明。没有旧包可比时，
 改为把当前的包在自己上面再覆盖安装一次，核对设置和默认输入法还在（结果在 `reinstall/`）。
@@ -130,7 +132,8 @@ case("scheme-wubi-hello", ("type", "wqvb"), expect("", "wqvb"), ("key", "space")
 `field` 选测试页的编辑框：`text`、`multiline`、`search`、`nolearn`、`short_message`、`email_subject`、
 `web_multiline`、`uri`、`person_name`、`email`、`long_message`、`web_edit`、`password`、`visible_password`、
 `web_password`、`number_password`、`send_multiline`（带发送动作的多行框）、`bare_multiline`（未指定动作的
-多行框）、`address`（在光标后补全并选中）、`web_page`（WebView 多行框，带一个用脚本清空它的按钮）。
+多行框）、`address`（在光标后补全并选中）、`web_page`（WebView 多行框，带一个用脚本清空它的按钮）、`number_decimal`
+（带小数点的数字框）、`no_editor`（没有编辑框的界面，`text` 是界面收到的按键字符；用 `no_editor` 步骤打开）。
 
 `prefs` 在应用启动前写进它的设置。
 
@@ -154,6 +157,7 @@ case("scheme-wubi-hello", ("type", "wqvb"), expect("", "wqvb"), ("key", "space")
 | `add_phrase` | 编码与短语 |
 | `layout` | 屏幕上的布局与设置不同时，例如密码框 |
 | `field`、`rotate`、`night`、`kill_ime`、`shell`、`shot`、`call` | 见 `run.py` |
+| `no_editor`、`keyboard` | 无；键盘应当是否可见 |
 
 候选文字画在画布上，用例读不到。要证明某个候选是什么，就把它上屏；截图（`shot`）只留外观，不作断言。
 
