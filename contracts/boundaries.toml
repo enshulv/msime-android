@@ -24,6 +24,7 @@ layers = [
   ["composition", "options", "resources", "learning"],
   ["query"],
   ["modes", "schemes", "lookup", "providers", "arrangement", "output", "punctuation"],
+  ["pipeline"],
   ["session"],
   ["capi"],
 ]
