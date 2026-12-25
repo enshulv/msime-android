@@ -5,6 +5,7 @@ on:
     paths:
       - "app/src/main/**"
       - "app/src/debug/**"
+      - "app/src/androidTest/**"
       - "app/build.gradle.kts"
       - "engine/**"
       - "tests/e2e/**"

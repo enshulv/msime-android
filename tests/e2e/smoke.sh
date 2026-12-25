@@ -34,6 +34,7 @@ on_device() {
     "$PYTHON" -u "$here/upgrade.py" --adb "$adb" -s "$ANDROID_SERIAL" --package "$package" \
       --new "$new" --out "$out/reinstall" || status=1
   fi
+  "$PYTHON" -u "$here/instrumented.py" --root "$root" --out "$out/instrumented" || status=1
   "$adb" logcat -b all -d >"$out/logcat-full.txt" 2>&1 || true
   grep -iE "msime|inputmethod|input_method|ImeTracker|AndroidRuntime|FATAL|am_crash|am_anr" \
     "$out/logcat-full.txt" >"$out/logcat.txt" || true
@@ -93,6 +94,10 @@ elif [ -n "$base" ]; then
   fi
 fi
 
+if [ -d "$root/app/src/androidTest" ]; then
+  (cd "$root" && bash gradlew assembleDebug assembleDebugAndroidTest --console=plain)
+  built=1
+fi
 [ -z "$built" ] || (cd "$root" && bash gradlew --stop) || true
 export E2E_EMULATOR_LOG=${E2E_EMULATOR_LOG:-$out/emulator.log}
 bash "$here/emulator.sh" bash "$here/smoke.sh" --on-device "$ANDROID_HOME/platform-tools/adb" \

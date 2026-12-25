@@ -103,6 +103,16 @@ fun aPasswordFieldNeverReceivesTheUnfinishedComposition() {
 python3 -m unittest discover -s tests/e2e
 ```
 
+### 设备上的单元用例
+
+要靠真系统才成立的行为（例如系统密钥库）写成 `androidTest` 源码集里的 JUnit 用例。跑法和冒烟是同一条命令：
+
+```bash
+ANDROID_HOME=<SDK 目录> bash tests/e2e/smoke.sh
+```
+
+仓里还没有这个源码集时这一段打印“跳过”。
+
 ### 加一条
 
 在 `tests/e2e/cases.py` 的 `CASES` 末尾追加，写法照里面现成的这一条：

@@ -74,6 +74,12 @@ ANDROID_HOME=<SDK 目录> bash tests/e2e/smoke.sh --base origin/main
 PR 改了 `app/src/main`、`app/src/debug`、`app/build.gradle.kts`、`engine/` 或 `tests/e2e/` 时（纯文档改动除外），
 `e2e-smoke` 工作流跑同一个脚本。它还不是合并的必需项。
 
+## 设备上的单元用例
+
+`app/src` 下有 `androidTest` 源码集时，`smoke.sh` 先构建它，在同一台模拟器上跑 `connectedDebugAndroidTest`
+（不留常驻的构建进程），把跑了几条、哪几条失败写在输出末尾，XML 结果在 `build/smoke/instrumented`。
+一条都没跑到也算没过。没有这个源码集时打印一行“跳过”。
+
 ## 用例文件
 
 | 文件 | 内容 |

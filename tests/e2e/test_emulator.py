@@ -176,6 +176,7 @@ class DeviceScripts(unittest.TestCase):
         self.assertIn("cases_smoke.py", calls[0])
         self.assertIn("upgrade.py", calls[1])
         self.assertIn("--new new.apk", calls[1])
+        self.assertIn("instrumented.py", calls[2])
 
 
 if __name__ == "__main__":
