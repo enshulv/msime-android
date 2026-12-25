@@ -948,8 +948,7 @@ class MsimeInputService :
             }
         }
         if (keyCode == KeyEvent.KEYCODE_DEL && engine?.composing() == true) {
-            liveEngine.backspace()
-            updateView()
+            input.delete(KeyboardLayouts.ACTION_TAP)
             return true
         }
         return super.onKeyDown(keyCode, event)

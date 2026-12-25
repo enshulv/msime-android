@@ -27,6 +27,16 @@ fun settingsPreferences() = application.getSharedPreferences("msime_settings", C
 class ServiceHarness(inputType: Int = InputType.TYPE_CLASS_TEXT) {
     val edits = mutableListOf<String>()
 
+    private var settled = ""
+    private var composing = ""
+
+    val screen: String get() = settled + composing
+
+    fun editorLetsGoOfComposing() {
+        settled += composing
+        composing = ""
+    }
+
     val service: MsimeInputService = Robolectric.buildService(MsimeInputService::class.java).create().get()
 
     init {
@@ -61,9 +71,23 @@ class ServiceHarness(inputType: Int = InputType.TYPE_CLASS_TEXT) {
         arrayOf(InputConnection::class.java)
     ) { _, method, args ->
         when (method.name) {
-            "commitText", "setComposingText" -> edits.add("${method.name} ${args!![0]}")
+            "commitText" -> {
+                edits.add("commitText ${args!![0]}")
+                settled += args[0]
+                composing = ""
+            }
 
-            "deleteSurroundingText" -> edits.add("delete ${args!![0]}")
+            "setComposingText" -> {
+                edits.add("setComposingText ${args!![0]}")
+                composing = args[0].toString()
+            }
+
+            "finishComposingText" -> editorLetsGoOfComposing()
+
+            "deleteSurroundingText" -> {
+                edits.add("delete ${args!![0]}")
+                settled = settled.dropLast(args[0] as Int)
+            }
 
             "sendKeyEvent" -> (args!![0] as KeyEvent).let {
                 if (it.action == KeyEvent.ACTION_DOWN) edits.add("key ${it.keyCode}")
