@@ -9,6 +9,9 @@ secret = false
 windows_default = true
 title = "英文上屏后补空格"
 member = "english_commit_with_space"
+page = "candidates"
+section = "英文"
+order = 610
 
 [[setting]]
 key = "input.enter_learns_english_word"
@@ -21,3 +24,6 @@ secret = false
 windows_default = true
 title = "回车记住英文词"
 member = "enter_learns_english_word"
+page = "candidates"
+section = "英文"
+order = 620

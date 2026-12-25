@@ -93,6 +93,14 @@ int main(int argc, char **argv) {
     as_typed("Yes");
     msime_enter(s);
     takes_y();
+    msime_set_option_by_key(s, "utility.r_mode", 1);
+    as_typed("Rka");
+    CHECK(msime_active_mode(s) == 0);
+    CHECK(std::string(msime_enter(s)) == "Rka");
+    CHECK(msime_enter_mode(s, 'R') == 1);
+    CHECK(msime_input_letter(s, 'k') == 1);
+    CHECK(msime_active_mode(s) == 'R');
+    msime_clear(s);
     msime_set_option_by_key(s, "android.uppercase_literal", 0);
     CHECK(as_typed("Yes") == 1);
     return report();

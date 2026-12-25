@@ -6,6 +6,7 @@ package app.msime.android.ime
 
 import android.view.KeyEvent
 import app.msime.android.core.MsimeEngine
+import app.msime.android.engine.JapaneseForm
 import app.msime.android.ime.HardwareAction.Backspace
 import app.msime.android.ime.HardwareAction.Cancel
 import app.msime.android.ime.HardwareAction.ClosePanel
@@ -400,10 +401,10 @@ class HardwareDecisionTest {
     @Test
     fun japaneseFunctionKeysAndCaret() = table(
         japanese,
-        key(KeyEvent.KEYCODE_F6) to CommitJapanese(JapaneseForm.HIRAGANA),
-        key(KeyEvent.KEYCODE_F7) to CommitJapanese(JapaneseForm.KATAKANA),
-        key(KeyEvent.KEYCODE_F8) to CommitJapanese(JapaneseForm.HALF_KATAKANA),
-        key(KeyEvent.KEYCODE_F9) to CommitJapanese(JapaneseForm.FULL_LATIN),
+        key(KeyEvent.KEYCODE_F6) to CommitJapanese(JapaneseForm.Hiragana),
+        key(KeyEvent.KEYCODE_F7) to CommitJapanese(JapaneseForm.Katakana),
+        key(KeyEvent.KEYCODE_F8) to CommitJapanese(JapaneseForm.HalfWidthKatakana),
+        key(KeyEvent.KEYCODE_F9) to CommitJapanese(JapaneseForm.FullWidthLetters),
         key(KeyEvent.KEYCODE_DPAD_LEFT) to MoveCaret(-1),
         key(KeyEvent.KEYCODE_DPAD_RIGHT) to MoveCaret(1),
         key(KeyEvent.KEYCODE_DPAD_UP) to MoveHighlight(-1),

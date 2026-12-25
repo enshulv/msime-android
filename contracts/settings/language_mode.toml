@@ -1,4 +1,46 @@
 [[setting]]
+key = "input.japanese_candidate_style"
+storage = "input.japanese_candidate_style"
+type = "enum"
+stored_as = "int"
+default = "kana"
+values = ["raw", "segmented", "kana"]
+scope = "engine"
+effect = "none"
+secret = false
+windows_default = "kana"
+title = "日语候选预编辑样式"
+member = "japanese_candidate_style"
+cpp_type = "JapanesePreeditStyle"
+
+[[setting]]
+key = "input.japanese_edit_by_kana"
+storage = "input.japanese_edit_by_kana"
+type = "bool"
+default = true
+scope = "engine"
+effect = "requery"
+secret = false
+windows_default = true
+title = "日语按假名编辑"
+member = "japanese_edit_by_kana"
+
+[[setting]]
+key = "input.japanese_inline_style"
+storage = "input.japanese_inline_style"
+type = "enum"
+stored_as = "int"
+default = "kana"
+values = ["raw", "segmented", "kana"]
+scope = "engine"
+effect = "none"
+secret = false
+windows_default = "kana"
+title = "日语行内预编辑样式"
+member = "japanese_inline_style"
+cpp_type = "JapanesePreeditStyle"
+
+[[setting]]
 key = "input.mode"
 storage = "japanese_mode"
 type = "enum"
@@ -8,6 +50,7 @@ values = ["chinese", "japanese"]
 scope = "app"
 secret = false
 title = "日语罗马音输入"
+summary = "目前只出平假名、片假名"
 page = "language"
 section = "输入方案"
 order = 40

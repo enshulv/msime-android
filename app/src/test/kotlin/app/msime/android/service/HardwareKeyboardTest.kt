@@ -6,6 +6,8 @@ package app.msime.android.service
 
 import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
+import app.msime.android.ime.HardwareController
+import app.msime.android.ime.Stroke
 import app.msime.android.core.MsimeEngine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -102,5 +104,50 @@ class HardwareKeyboardTest {
         harness.open("com.example.vim")
         assertFalse(harness.key(KeyEvent.KEYCODE_ESCAPE))
         assertEquals(MsimeEngine.MODE_ENGLISH, harness.languageMode)
+    }
+
+    @Test
+    fun aHardwareMarkFollowsAnEnglishWordWithoutASpace() {
+        val harness = ServiceHarness()
+        harness.press(app.msime.android.keyboard.KeyAction.Language)
+        listOf(KeyEvent.KEYCODE_H, KeyEvent.KEYCODE_E, KeyEvent.KEYCODE_L).forEach { assertTrue(harness.key(it)) }
+        assertTrue(harness.key(KeyEvent.KEYCODE_SEMICOLON))
+        assertEquals("hel;", harness.committed.joinToString(""))
+    }
+
+    @Test
+    fun aSpaceAfterAHardwareApostropheReachesTheEditor() {
+        val harness = ServiceHarness()
+        harness.press(app.msime.android.keyboard.KeyAction.Language)
+        listOf(KeyEvent.KEYCODE_D, KeyEvent.KEYCODE_O, KeyEvent.KEYCODE_G, KeyEvent.KEYCODE_S)
+            .forEach { assertTrue(harness.key(it)) }
+        assertTrue(harness.key(KeyEvent.KEYCODE_APOSTROPHE))
+        assertFalse(harness.key(KeyEvent.KEYCODE_SPACE))
+        assertEquals("dogs'", harness.committed.joinToString(""))
+        assertFalse(harness.engine.composing())
+    }
+
+    @Test
+    fun aHardwareMarkTakesTheHighlightedEnglishWordWithoutASpace() {
+        val harness = ServiceHarness()
+        harness.press(app.msime.android.keyboard.KeyAction.Language)
+        listOf(KeyEvent.KEYCODE_H, KeyEvent.KEYCODE_E, KeyEvent.KEYCODE_L).forEach { assertTrue(harness.key(it)) }
+        val second = harness.engine.candidates()[1].text
+        assertTrue(harness.key(KeyEvent.KEYCODE_DPAD_RIGHT))
+        assertTrue(harness.key(KeyEvent.KEYCODE_SEMICOLON))
+        assertEquals("$second;", harness.committed.joinToString(""))
+    }
+
+    private fun Any.privately(name: String): Any? =
+        javaClass.getDeclaredField(name).apply { isAccessible = true }.get(this)
+
+    @Test
+    fun theNumberPadSlashAddsNoSpaceAfterAnEnglishWord() {
+        val harness = ServiceHarness()
+        harness.press(app.msime.android.keyboard.KeyAction.Language)
+        listOf(KeyEvent.KEYCODE_A, KeyEvent.KEYCODE_N, KeyEvent.KEYCODE_D).forEach { assertTrue(harness.key(it)) }
+        val controller = harness.service.privately("hardware")!!.privately("controller") as HardwareController
+        controller.onKeyDown(Stroke(KeyEvent.KEYCODE_NUMPAD_DIVIDE, '/'), 0L)
+        assertEquals("and", harness.committed.joinToString(""))
     }
 }

@@ -1,63 +1,60 @@
 ## japanese
-nihongo [にほんご|nihongo] 2 8de59f409d228063 ~ にほんご/quanpin/平假名/7 ~ ニホンゴ/quanpin/片假名/7
-konnichiwa [こんにちわ|konnichiwa] 2 68ff637c48fef34c ~ こんにちわ/quanpin/平假名/10 ~ コンニチワ/quanpin/片假名/10
-toukyou [とうきょう|toukyou] 2 2ae6ca573cf4ea09 ~ とうきょう/quanpin/平假名/7 ~ トウキョウ/quanpin/片假名/7
-gakkou [がっこう|gakkou] 2 fd0f5d2c2a3dbd5a ~ がっこう/quanpin/平假名/6 ~ ガッコウ/quanpin/片假名/6
-shinbun [しんぶん|shinbun] 2 e379b1fc5b149b38 ~ しんぶん/quanpin/平假名/7 ~ シンブン/quanpin/片假名/7
-ra-men [らーめん|ra-men] 2 ddce4dd35f90536e ~ らーめん/quanpin/平假名/6 ~ ラーメン/quanpin/片假名/6
-kya [きゃ|kya] 2 86c27fec20b5e425 ~ きゃ/quanpin/平假名/3 ~ キャ/quanpin/片假名/3
-n [ん|n] 2 979fe3c9d8918a0a ~ ん/quanpin/平假名/1 ~ ン/quanpin/片假名/1
-nn [んん|nn] 2 ad273a740ada2303 ~ んん/quanpin/平假名/2 ~ ンン/quanpin/片假名/2
-q [q|q] 1 2ad844a493de7703 ~ q/raw/罗马音/1
-kon'ya [こんや|kon'ya] 2 bd86f82be71c031e ~ こんや/quanpin/平假名/6 ~ コンヤ/quanpin/片假名/6
-Sakura [さくら|sakura] 2 dcb28c321511b5b4 ~ さくら/quanpin/平假名/6 ~ サクラ/quanpin/片假名/6
-xyz [xyz|xyz] 1 8f56dd82aa7439b5 ~ xyz/raw/罗马音/3
-a1 [あ|a] 2 0cab5d7ec8968958 ~ あ/quanpin/平假名/1 ~ ア/quanpin/片假名/1
+nihongo [にほんご|nihongo] 2 e22beb45b3239161 ~ にほんご/japanese/平假名/7 ~ ニホンゴ/japanese/片假名/7
+konnichiwa [こんにちわ|konnichiwa] 2 692353abf81776e6 ~ こんにちわ/japanese/平假名/10 ~ コンニチワ/japanese/片假名/10
+toukyou [とうきょう|toukyou] 2 f3eda395811bd58f ~ とうきょう/japanese/平假名/7 ~ トウキョウ/japanese/片假名/7
+gakkou [がっこう|gakkou] 2 6b5e620ab278c5a4 ~ がっこう/japanese/平假名/6 ~ ガッコウ/japanese/片假名/6
+shinbun [しんぶn|shinbun] 2 af95f608704ccbc2 ~ しんぶん/japanese/平假名/7 ~ シンブン/japanese/片假名/7
+ra-men [らーめn|ra-men] 2 168927cbcdd92afc ~ らーめん/japanese/平假名/6 ~ ラーメン/japanese/片假名/6
+kya [きゃ|kya] 2 0ba6e36f4897c841 ~ きゃ/japanese/平假名/3 ~ キャ/japanese/片假名/3
+n [n|n] 2 8a773a6a8c8bccd8 ~ ん/japanese/平假名/1 ~ ン/japanese/片假名/1
+nn [ん|nn] 2 7c7c05c96ff2187a ~ ん/japanese/平假名/2 ~ ン/japanese/片假名/2
+q [q|q] 1 7e036cefc71b57d5 ~ q/raw//1
+kon'ya [こんや|kon'ya] 2 528291f450f4bd9e ~ こんや/japanese/平假名/6 ~ コンヤ/japanese/片假名/6
+Sakura [さくら|sakura] 2 1c1cc4f960c73f1c ~ さくら/japanese/平假名/6 ~ サクラ/japanese/片假名/6
+xyz [xyz|xyz] 1 f20cd96fe4e3fa63 ~ xyz/raw//3
+a1 [あ|a] 2 47d52a1c0253d1fa ~ あ/japanese/平假名/1 ~ ア/japanese/片假名/1
 ## type nihongo
-n [ん|n] 2 979fe3c9d8918a0a ~ ん/quanpin/平假名/1 ~ ン/quanpin/片假名/1
-i [に|ni] 2 cc4860cf582827db ~ に/quanpin/平假名/2 ~ ニ/quanpin/片假名/2
-h [にh|nih] 3 a0bec0fbda2ffd6b ~ に/quanpin/平假名/3 ~ ニ/quanpin/片假名/3 ~ にh/raw/罗马音/3
-o [にほ|niho] 2 cfeb22acadd5c515 ~ にほ/quanpin/平假名/4 ~ ニホ/quanpin/片假名/4
-n [にほん|nihon] 2 dc76d9a28f0cd206 ~ にほん/quanpin/平假名/5 ~ ニホン/quanpin/片假名/5
-g [にほんg|nihong] 3 8595a059b9f54a4f ~ にほん/quanpin/平假名/6 ~ ニホン/quanpin/片假名/6 ~ にほんg/raw/罗马音/6
-o [にほんご|nihongo] 2 8de59f409d228063 ~ にほんご/quanpin/平假名/7 ~ ニホンゴ/quanpin/片假名/7
-< [にほんg|nihong] 3 8595a059b9f54a4f ~ にほん/quanpin/平假名/6 ~ ニホン/quanpin/片假名/6 ~ にほんg/raw/罗马音/6
-< [にほん|nihon] 2 dc76d9a28f0cd206 ~ にほん/quanpin/平假名/5 ~ ニホン/quanpin/片假名/5
-< [にほ|niho] 2 cfeb22acadd5c515 ~ にほ/quanpin/平假名/4 ~ ニホ/quanpin/片假名/4
-< [にh|nih] 3 a0bec0fbda2ffd6b ~ に/quanpin/平假名/3 ~ ニ/quanpin/片假名/3 ~ にh/raw/罗马音/3
-< [に|ni] 2 cc4860cf582827db ~ に/quanpin/平假名/2 ~ ニ/quanpin/片假名/2
-< [ん|n] 2 979fe3c9d8918a0a ~ ん/quanpin/平假名/1 ~ ン/quanpin/片假名/1
+n [n|n] 2 8a773a6a8c8bccd8 ~ ん/japanese/平假名/1 ~ ン/japanese/片假名/1
+i [に|ni] 2 e3f8187f4def8c4b ~ に/japanese/平假名/2 ~ ニ/japanese/片假名/2
+h [にh|nih] 2 e3f8187f4def8c4b ~ に/japanese/平假名/2 ~ ニ/japanese/片假名/2
+o [にほ|niho] 2 de9f0cb596ac8685 ~ にほ/japanese/平假名/4 ~ ニホ/japanese/片假名/4
+n [にほn|nihon] 2 710871f1a227cfdc ~ にほん/japanese/平假名/5 ~ ニホン/japanese/片假名/5
+g [にほんg|nihong] 2 710871f1a227cfdc ~ にほん/japanese/平假名/5 ~ ニホン/japanese/片假名/5
+o [にほんご|nihongo] 2 e22beb45b3239161 ~ にほんご/japanese/平假名/7 ~ ニホンゴ/japanese/片假名/7
+< [にほん|nihonn] 2 f6f97f7e4f6b7c62 ~ にほん/japanese/平假名/6 ~ ニホン/japanese/片假名/6
+< [にほ|niho] 2 de9f0cb596ac8685 ~ にほ/japanese/平假名/4 ~ ニホ/japanese/片假名/4
+< [に|ni] 2 e3f8187f4def8c4b ~ に/japanese/平假名/2 ~ ニ/japanese/片假名/2
 < [|] 0 14650fb0739d0383
 <empty 0
 ## partial konnichiwa
-konnichiwa [こんにちわ|konnichiwa] 2 68ff637c48fef34c ~ こんにちわ/quanpin/平假名/10 ~ コンニチワ/quanpin/片假名/10
+konnichiwa [こんにちわ|konnichiwa] 2 692353abf81776e6 ~ こんにちわ/japanese/平假名/10 ~ コンニチワ/japanese/片假名/10
 select 0 => こんにちわ
   [|] 0 14650fb0739d0383
-user konnichiwa:こんにちわ:1
-konnichiwa [こんにちわ|konnichiwa] 2 68ff637c48fef34c ~ こんにちわ/quanpin/平假名/10 ~ コンニチワ/quanpin/片假名/10
-## learn nihongo
-nihongo [にほんご|nihongo] 2 8de59f409d228063 ~ にほんご/quanpin/平假名/7 ~ ニホンゴ/quanpin/片假名/7
-select 2 => 
-  [にほんご|nihongo] 2 8de59f409d228063 ~ にほんご/quanpin/平假名/7 ~ ニホンゴ/quanpin/片假名/7
 user
-nihongo [にほんご|nihongo] 2 8de59f409d228063 ~ にほんご/quanpin/平假名/7 ~ ニホンゴ/quanpin/片假名/7
-pin ニホンゴ => 1
-  [にほんご|nihongo] 2 8de59f409d228063 ~ にほんご/quanpin/平假名/7 ~ ニホンゴ/quanpin/片假名/7
-nihongo [にほんご|nihongo] 2 8de59f409d228063 ~ にほんご/quanpin/平假名/7 ~ ニホンゴ/quanpin/片假名/7
+konnichiwa [こんにちわ|konnichiwa] 2 692353abf81776e6 ~ こんにちわ/japanese/平假名/10 ~ コンニチワ/japanese/片假名/10
+## learn nihongo
+nihongo [にほんご|nihongo] 2 e22beb45b3239161 ~ にほんご/japanese/平假名/7 ~ ニホンゴ/japanese/片假名/7
+select 2 => 
+  [にほんご|nihongo] 2 e22beb45b3239161 ~ にほんご/japanese/平假名/7 ~ ニホンゴ/japanese/片假名/7
+user
+nihongo [にほんご|nihongo] 2 e22beb45b3239161 ~ にほんご/japanese/平假名/7 ~ ニホンゴ/japanese/片假名/7
+pin ニホンゴ => 0
+  [にほんご|nihongo] 2 e22beb45b3239161 ~ にほんご/japanese/平假名/7 ~ ニホンゴ/japanese/片假名/7
+nihongo [にほんご|nihongo] 2 e22beb45b3239161 ~ にほんご/japanese/平假名/7 ~ ニホンゴ/japanese/片假名/7
 delete にほんご => 0
-  [にほんご|nihongo] 2 8de59f409d228063 ~ にほんご/quanpin/平假名/7 ~ ニホンゴ/quanpin/片假名/7
-nihongo [にほんご|nihongo] 2 8de59f409d228063 ~ にほんご/quanpin/平假名/7 ~ ニホンゴ/quanpin/片假名/7
-delete ニホンゴ => 1
-  [にほんご|nihongo] 2 8de59f409d228063 ~ にほんご/quanpin/平假名/7 ~ ニホンゴ/quanpin/片假名/7
+  [にほんご|nihongo] 2 e22beb45b3239161 ~ にほんご/japanese/平假名/7 ~ ニホンゴ/japanese/片假名/7
+nihongo [にほんご|nihongo] 2 e22beb45b3239161 ~ にほんご/japanese/平假名/7 ~ ニホンゴ/japanese/片假名/7
+delete ニホンゴ => 0
+  [にほんご|nihongo] 2 e22beb45b3239161 ~ にほんご/japanese/平假名/7 ~ ニホンゴ/japanese/片假名/7
 select 99 => 
-  [にほんご|nihongo] 2 8de59f409d228063 ~ にほんご/quanpin/平假名/7 ~ ニホンゴ/quanpin/片假名/7
+  [にほんご|nihongo] 2 e22beb45b3239161 ~ にほんご/japanese/平假名/7 ~ ニホンゴ/japanese/片假名/7
 ## space nihongo
 space => _
   [|] 0 14650fb0739d0383
-nihongo [にほんご|nihongo] 2 8de59f409d228063 ~ にほんご/quanpin/平假名/7 ~ ニホンゴ/quanpin/片假名/7
+nihongo [にほんご|nihongo] 2 e22beb45b3239161 ~ にほんご/japanese/平假名/7 ~ ニホンゴ/japanese/片假名/7
 space => にほんご
   [|] 0 14650fb0739d0383
-nihongo [にほんご|nihongo] 2 8de59f409d228063 ~ にほんご/quanpin/平假名/7 ~ ニホンゴ/quanpin/片假名/7
+nihongo [にほんご|nihongo] 2 e22beb45b3239161 ~ にほんご/japanese/平假名/7 ~ ニホンゴ/japanese/片假名/7
 commit_raw => nihongo
   [|] 0 14650fb0739d0383
 commit_raw => 
@@ -70,7 +67,7 @@ Hel [Hel|hel] 63 fabdf8e7cffdf9f2 ~ Help/english//3 ~ Held/english//3 ~ Helpful/
 HELLO [HELLO|hello] 2 be916f112ea766d0 ~ HELLO/english//5 ~ HELLOS/english//5
 xyzzy [xyzzy|xyzzy] 1 d569865a037ae734 ~ xyzzy/raw//5
 the [the|the] 121 d3d9ad7fb7bec735 ~ the/english//3 ~ they/english//3 ~ their/english//3 ~ there/english//3 ~ these/english//3 ~ them/english//3 ~ then/english//3 ~ therefore/english//3
-can't [can't|can't] 1 c07a9ac24f4ab327 ~ can't/raw//5
+can't [cant|cant] 26 ad9125c97d62a0dd ~ cant/english//4 ~ canterbury/english//4 ~ canton/english//4 ~ Cantonese/english//4 ~ cantor/english//4 ~ Cantor/english//4 ~ canteen/english//4 ~ canto/english//4
 a [a|a] 1000 5d03be9004033efe ~ as/english//1 ~ at/english//1 ~ and/english//1 ~ are/english//1 ~ all/english//1 ~ about/english//1 ~ any/english//1 ~ also/english//1
 v1 [v|v] 944 a681e667d723a8d3 ~ view/english//1 ~ video/english//1 ~ very/english//1 ~ version/english//1 ~ visit/english//1 ~ value/english//1 ~ via/english//1 ~ videos/english//1
 rq [rq|rq] 1 c4ed1b3fd8eaa95a ~ rq/raw//2
@@ -116,11 +113,11 @@ commit_raw => hel
 commit_raw => 
   [|] 0 14650fb0739d0383
 ## japanese over nine key
-n [ん|n] 2 979fe3c9d8918a0a ~ ん/quanpin/平假名/1 ~ ン/quanpin/片假名/1
-i [に|ni] 2 cc4860cf582827db ~ に/quanpin/平假名/2 ~ ニ/quanpin/片假名/2
-h [にh|nih] 3 a0bec0fbda2ffd6b ~ に/quanpin/平假名/3 ~ ニ/quanpin/片假名/3 ~ にh/raw/罗马音/3
-o [にほ|niho] 2 cfeb22acadd5c515 ~ にほ/quanpin/平假名/4 ~ ニホ/quanpin/片假名/4
-n [にほん|nihon] 2 dc76d9a28f0cd206 ~ にほん/quanpin/平假名/5 ~ ニホン/quanpin/片假名/5
+n [n|n] 2 8a773a6a8c8bccd8 ~ ん/japanese/平假名/1 ~ ン/japanese/片假名/1
+i [に|ni] 2 e3f8187f4def8c4b ~ に/japanese/平假名/2 ~ ニ/japanese/片假名/2
+h [にh|nih] 2 e3f8187f4def8c4b ~ に/japanese/平假名/2 ~ ニ/japanese/片假名/2
+o [にほ|niho] 2 de9f0cb596ac8685 ~ にほ/japanese/平假名/4 ~ ニホ/japanese/片假名/4
+n [にほn|nihon] 2 710871f1a227cfdc ~ にほん/japanese/平假名/5 ~ ニホン/japanese/片假名/5
 space => にほん
   [|] 0 14650fb0739d0383
 ## english over zhuyin
@@ -138,6 +135,6 @@ o [ni_hao|nihao] 15 9626e4b04291b655 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/n
 to english [|] 0 14650fb0739d0383
 a [a|a] 1000 5d03be9004033efe ~ as/english//1 ~ at/english//1 ~ and/english//1 ~ are/english//1 ~ all/english//1 ~ about/english//1 ~ any/english//1 ~ also/english//1
 to japanese [|] 0 14650fb0739d0383
-a [あ|a] 2 0cab5d7ec8968958 ~ あ/quanpin/平假名/1 ~ ア/quanpin/片假名/1
+a [あ|a] 2 47d52a1c0253d1fa ~ あ/japanese/平假名/1 ~ ア/japanese/片假名/1
 to chinese [|] 0 14650fb0739d0383
 scheme clears [|] 0 14650fb0739d0383

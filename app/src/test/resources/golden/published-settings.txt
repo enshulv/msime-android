@@ -32,6 +32,9 @@ input.enter_learns_english_word true
 input.enumeration_comma_backslash true
 input.enumeration_comma_slash true
 input.ime_mode_scope global app,global
+input.japanese_candidate_style 2 raw,segmented,kana
+input.japanese_edit_by_kana true
+input.japanese_inline_style 2 raw,segmented,kana
 input.punctuation_lock follow follow,chinese,english
 input.quanpin_quote_selects_third false
 input.second_third_ctrl false
@@ -109,6 +112,7 @@ utility.date_time_mode true
 utility.emoji_mode false
 utility.jianpin_mode true
 utility.kaomoji_mode false
+utility.r_mode false
 utility.radical_mode true
 utility.symbol_mode true
 utility.y_mode true

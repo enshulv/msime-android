@@ -4,6 +4,7 @@
 #include "arrangement/code_table.h"
 #include "msime/lookup/wubi.h"
 #include "pipeline/english.h"
+#include "pipeline/japanese.h"
 #include "providers/providers.h"
 #include "schemes/helpcode_split.h"
 
@@ -35,6 +36,7 @@ std::vector<Candidate> find_code_table(const Query &query, const Reading &readin
         spelled.input = reading.input;
         pinyin = arrangement::combine(lookup.find(query, spelled));
         arrangement::rank(pinyin);
+        lookup.complete(query, spelled, arrangement::leader(pinyin), pinyin);
         arrangement::place_completions(pinyin);
         arrangement::apply_learned(pinyin, query.resources.user);
         arrangement::rank(pinyin);
@@ -48,6 +50,7 @@ std::vector<Candidate> find_code_table(const Query &query, const Reading &readin
 
 LocalCandidates find_local(const Query &query, const ModeSet &modes, const Scheme &scheme, Lookup &lookup, T9Index &t9,
                            const HelpcodeSplit &previous) {
+    if (auto taken = find_japanese(query, modes, lookup, t9)) return std::move(*taken);
     LocalCandidates local;
     if (modes.query(query, local.candidates)) {
         local.taken_by_mode = true;

@@ -96,6 +96,10 @@ TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF TH
 ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
+### 日语词典数据
+
+日语词典不随安装包分发。`tools/build_japanese.py` 从 [Mozc](https://github.com/google/mozc) 提交 `9fbd649bea4c5e99cd8ad5e487213b26a953a376` 的 `src/data/dictionary_oss/` 生成它：Mozc 按三条款 BSD 许可发布，词典数据另含 IPAdic、ICOT 与冲绳辞书的条款（该目录的 `README.txt`）。两份许可文本写进生成的 `japanese.dat`，随数据一起分发。
+
 ### 字体与图标
 
 - **Noto Sans SC**：SIL Open Font License 1.1（Google / Adobe）。

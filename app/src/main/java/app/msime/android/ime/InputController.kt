@@ -12,6 +12,8 @@ import app.msime.android.keyboard.KeyboardLayouts
 import app.msime.android.settings.SettingsStore
 
 private const val AMOUNT_KEY = '$'
+private const val SYLLABLE_BOUNDARY = "'"
+private const val LONG_VOWEL = "-"
 
 class InputController(
     private val engine: () -> MsimeEngine,
@@ -19,7 +21,6 @@ class InputController(
     private val languages: LanguageState,
     private val settings: SettingsStore,
     private val records: ServiceRecords,
-    private val privacy: PrivacyGate,
     private val host: Host
 ) {
     interface Host {
@@ -112,6 +113,17 @@ class InputController(
         refreshAfterDrain(prefix)
     }
 
+    fun literal(text: String) {
+        if (joinsComposition(text) && !languages.direct && engine().composing()) {
+            val result = engine().inputLetter(text.single())
+            if (result.accepted) return take(result)
+        }
+        commit(text)
+    }
+
+    private fun joinsComposition(text: String) =
+        text == SYLLABLE_BOUNDARY || (text == LONG_VOWEL && languages.mode == MsimeEngine.MODE_JAPANESE)
+
     fun commit(text: String?) {
         if (text.isNullOrEmpty()) return
         smartPunctuation.disarm()
@@ -190,11 +202,10 @@ class InputController(
         smartPunctuation.disarm()
         if (engine().composing()) {
             if (spellingZhuyin()) return commitConversion()
-            val inMode = engine().activeMode() != null
-            val text = if (privacy.sensitive) engine().finishComposition() else engine().enter()
-            commitFromEngine(text)
+            val confirmsOnly = languages.mode == MsimeEngine.MODE_JAPANESE || engine().activeMode() != null
+            commitFromEngine(engine().enter())
             host.refresh()
-            if (inMode) return
+            if (confirmsOnly) return
         }
         editor.enter()
     }

@@ -76,6 +76,9 @@
 | `input.enumeration_comma_backslash` | 开 |  | 反斜杠出顿号 | [punctuation](features/punctuation.md) |
 | `input.enumeration_comma_slash` | 开 |  | 斜杠出顿号 | [punctuation](features/punctuation.md) |
 | `input.ime_mode_scope` | global | app, global | 中英文状态范围 | [android-shell](features/android-shell.md) |
+| `input.japanese_candidate_style` | kana | raw, segmented, kana | 日语候选预编辑样式 | [japanese](features/japanese.md) |
+| `input.japanese_edit_by_kana` | 开 |  | 日语按假名编辑 | [japanese](features/japanese.md) |
+| `input.japanese_inline_style` | kana | raw, segmented, kana | 日语行内预编辑样式 | [japanese](features/japanese.md) |
 | `input.mode` | chinese | chinese, japanese | 日语罗马音输入 | [android-shell](features/android-shell.md) |
 | `input.paired_punctuation` | 开 |  | 成对标点补全 | [punctuation](features/punctuation.md) |
 | `input.punctuation_lock` | follow | follow, chinese, english | 标点锁定 | [android-shell](features/android-shell.md) |
@@ -125,6 +128,7 @@
 | `utility.jianpin_mode` | 开 |  | 超级简拼模式 J | [local-modes](features/local-modes.md) |
 | `utility.kaomoji_mode` | 关 |  | 颜文字模式 M | [local-modes](features/local-modes.md) |
 | `utility.quick_phrase_candidates` | 开 |  | 快捷短语混入候选 | [mixed-candidates](features/mixed-candidates.md) |
+| `utility.r_mode` | 关 |  | 临时日语模式 R | [japanese](features/japanese.md) |
 | `utility.radical_mode` | 开 |  | 拆字模式 U | [local-modes](features/local-modes.md) |
 | `utility.symbol_mode` | 开 |  | 符号模式 S | [local-modes](features/local-modes.md) |
 | `utility.v_mode` | 开 |  | 数字与算式 V | [local-modes](features/local-modes.md) |

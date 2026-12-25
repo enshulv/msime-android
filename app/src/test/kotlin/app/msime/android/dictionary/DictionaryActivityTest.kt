@@ -34,4 +34,17 @@ class DictionaryActivityTest {
         assertTrue(File(directory, "user_dict.tsv.migrated").isFile)
         assertTrue(File(directory, "userdata/snapshot.tsv").isFile)
     }
+
+    @Test
+    fun aLearnedEnglishWordIsListedWithoutItsInternalKey() {
+        val directory = RuntimeEnvironment.getApplication().filesDir.apply { mkdirs() }
+        File(directory, "user_dict.tsv").writeText("=msime\tMsime\t3\n")
+
+        val activity = Robolectric.buildActivity(DictionaryActivity::class.java).setup().get()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        val shown = texts(activity.window.decorView).filter { it.contains("Msime") }
+        assertTrue(shown.toString(), shown.isNotEmpty())
+        assertTrue(shown.toString(), shown.none { it.contains("=msime") })
+    }
 }

@@ -1,5 +1,6 @@
 #include "msime/capi/correction.h"
 #include "msime/capi/english.h"
+#include "msime/capi/punctuation.h"
 #include "support.h"
 
 namespace {
@@ -62,6 +63,10 @@ int main(int argc, char **argv) {
     CHECK(std::string(msime_select(s, index_of(s, "help"))) == "help");
     option(s, "input.english_commit_with_space", 1);
 
+    start(s, kEnglish, "dogs");
+    CHECK(msime_input_letter(s, '\'') == 0);
+    CHECK(std::string(msime_space(s)) == "dogs ");
+
     start(s, kEnglish, "hello");
     CHECK(std::string(msime_finish(s)) == "hello");
     CHECK(!msime_composing(s));
@@ -69,6 +74,15 @@ int main(int argc, char **argv) {
 
     start(s, kChinese, "nihao");
     CHECK(std::string(msime_finish(s)) == "你好");
+
+    option(s, "android.chinese_punctuation", 0);
+    for (const char mark : {',', '\'', '-'}) {
+        start(s, kEnglish, "don");
+        CHECK(msime_punctuation_press(s, mark, "", "", 0, 0) == 1);
+        CHECK(std::string(msime_edit_insert(s)) == std::string("don") + mark);
+        CHECK(!msime_composing(s));
+    }
+    option(s, "android.chinese_punctuation", 1);
 
     start(s, kEnglish, "Msime");
     CHECK(std::string(msime_space(s)) == "Msime ");

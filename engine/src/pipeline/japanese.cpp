@@ -1,0 +1,62 @@
+#include "pipeline/japanese.h"
+
+#include "arrangement/japanese.h"
+#include "lookup/japanese.h"
+#include "query/japanese_input.h"
+#include "schemes/scheme.h"
+
+namespace msime {
+namespace pipeline {
+
+namespace {
+
+LocalCandidates japanese(const Query &query, size_t prefix) {
+    const JapaneseReading reading = japanese_reading(query.options, query.composition, prefix);
+    LocalCandidates local;
+    local.taken_by_mode = true;
+    if (reading.keys.empty()) return local;
+    const JapaneseDictionary *dictionary = query.resources.japanese;
+    const JapaneseMatches matches =
+        dictionary && dictionary->loaded() ? match_japanese(*dictionary, reading) : JapaneseMatches{};
+    local.candidates = arrangement::order_japanese(matches, reading);
+    if (local.candidates.empty()) {
+        local.candidates.push_back(
+            Candidate{reading.keys, reading.keys, source::kRaw, "", 0.0, reading.consumed_all, true, 0, false});
+    }
+    return local;
+}
+
+LocalCandidates pinyin_behind_guide(const Query &query, const ModeSet &modes, Lookup &lookup, T9Index &t9) {
+    static const std::unique_ptr<Scheme> quanpin = make_quanpin_scheme();
+    static const std::vector<FixedSpan> nothing_fixed;
+    const std::string keys = query.composition.keys.substr(1);
+    const std::string typed = query.composition.literal().substr(1);
+    SessionOptions options = query.options;
+    options.mode = InputMode::Chinese;
+    options.scheme = InputScheme::Quanpin;
+    LocalCandidates local;
+    if (!keys.empty()) {
+        const Query inner{{keys, typed, kCaretAtEnd, nothing_fixed},
+                          options,
+                          quanpin->traits(),
+                          query.resources,
+                          query.now,
+                          query.context};
+        local = find_local(inner, modes, *quanpin, lookup, t9, {});
+        for (auto &candidate : local.candidates) ++candidate.consumed_raw;
+    }
+    local.taken_by_mode = true;
+    local.helpcode = {};
+    return local;
+}
+
+} // namespace
+
+std::optional<LocalCandidates> find_japanese(const Query &query, const ModeSet &modes, Lookup &lookup, T9Index &t9) {
+    if (const auto prefix = japanese_prefix(query.options, query.composition)) return japanese(query, *prefix);
+    if (temporary_chinese(query.options, query.composition)) return pinyin_behind_guide(query, modes, lookup, t9);
+    return std::nullopt;
+}
+
+} // namespace pipeline
+} // namespace msime

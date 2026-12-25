@@ -6,6 +6,7 @@ package app.msime.android.ime
 
 import android.view.KeyEvent
 import app.msime.android.core.MsimeEngine
+import app.msime.android.engine.JapaneseForm
 import app.msime.android.settings.KeyChord
 
 object HardwareDecision {
@@ -128,13 +129,13 @@ object HardwareDecision {
 
             KeyEvent.KEYCODE_PAGE_DOWN -> page(1, PagingGroup.PAGE, screen, bindings)
 
-            KeyEvent.KEYCODE_F6 -> japaneseForm(JapaneseForm.HIRAGANA, japanese)
+            KeyEvent.KEYCODE_F6 -> japaneseForm(JapaneseForm.Hiragana, japanese)
 
-            KeyEvent.KEYCODE_F7 -> japaneseForm(JapaneseForm.KATAKANA, japanese)
+            KeyEvent.KEYCODE_F7 -> japaneseForm(JapaneseForm.Katakana, japanese)
 
-            KeyEvent.KEYCODE_F8 -> japaneseForm(JapaneseForm.HALF_KATAKANA, japanese)
+            KeyEvent.KEYCODE_F8 -> japaneseForm(JapaneseForm.HalfWidthKatakana, japanese)
 
-            KeyEvent.KEYCODE_F9 -> japaneseForm(JapaneseForm.FULL_LATIN, japanese)
+            KeyEvent.KEYCODE_F9 -> japaneseForm(JapaneseForm.FullWidthLetters, japanese)
 
             else -> null
         }

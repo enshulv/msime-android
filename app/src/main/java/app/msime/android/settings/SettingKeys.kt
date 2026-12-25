@@ -583,6 +583,38 @@ object SettingKeys {
         fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
     }
 
+    object InputJapaneseCandidateStyle {
+        const val KEY = "input.japanese_candidate_style"
+        const val STORAGE = "input.japanese_candidate_style"
+        const val DEFAULT = 2
+        val VALUES =
+            listOf(
+                "raw",
+                "segmented",
+                "kana"
+            )
+        fun read(stored: Int): Int = if (stored in VALUES.indices) stored else DEFAULT
+    }
+
+    object InputJapaneseEditByKana {
+        const val KEY = "input.japanese_edit_by_kana"
+        const val STORAGE = "input.japanese_edit_by_kana"
+        const val DEFAULT = true
+    }
+
+    object InputJapaneseInlineStyle {
+        const val KEY = "input.japanese_inline_style"
+        const val STORAGE = "input.japanese_inline_style"
+        const val DEFAULT = 2
+        val VALUES =
+            listOf(
+                "raw",
+                "segmented",
+                "kana"
+            )
+        fun read(stored: Int): Int = if (stored in VALUES.indices) stored else DEFAULT
+    }
+
     object InputMode {
         const val KEY = "input.mode"
         const val STORAGE = "japanese_mode"
@@ -950,6 +982,12 @@ object SettingKeys {
         const val KEY = "utility.quick_phrase_candidates"
         const val STORAGE = "quick_phrase_enabled"
         const val DEFAULT = true
+    }
+
+    object UtilityRMode {
+        const val KEY = "utility.r_mode"
+        const val STORAGE = "utility.r_mode"
+        const val DEFAULT = false
     }
 
     object UtilityRadicalMode {

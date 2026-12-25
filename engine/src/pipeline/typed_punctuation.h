@@ -2,6 +2,7 @@
 
 #include "msime/output.h"
 #include "msime/punctuation.h"
+#include "pipeline/finish_composition.h"
 
 #include <string>
 #include <utility>
@@ -20,13 +21,11 @@ PunctuationEdit type_punctuation(Typing &typing, PunctuationPolicy &policy, cons
     std::string committed;
     context.composing = typing.composing();
     if (context.composing) {
-        auto taken = typing.input_letter(key);
-        if (taken.accepted) return {{}, std::move(taken.committed), {}, false};
-        while (typing.composing()) {
-            std::string part = typing.select(0);
-            if (part.empty()) part = typing.commit_raw();
-            committed += part;
+        if (typing.options().mode != InputMode::English) {
+            auto taken = typing.input_letter(key);
+            if (taken.accepted) return {{}, std::move(taken.committed), {}, false};
         }
+        committed = finish_composition(typing);
         if (context.before) *context.before += committed;
     }
     return widened(policy.press(key, typing.options(), context), committed, shown, typing.options());

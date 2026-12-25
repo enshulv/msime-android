@@ -7,6 +7,7 @@ extern "C" {
 #endif
 
 const char *msime_finish(MsimeSession *session);
+const char *msime_finish_at(MsimeSession *session, int highlight);
 const char *msime_enter(MsimeSession *session);
 
 #ifdef __cplusplus

@@ -1,6 +1,6 @@
 #include "support.h"
 
-#include "msime/modes/japanese.h"
+#include "msime/kana.h"
 
 int main(int argc, char **argv) {
     {

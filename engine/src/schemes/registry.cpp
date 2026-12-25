@@ -8,17 +8,17 @@ SpaceAction Scheme::space(const CompositionView &composition, const std::vector<
     return SpaceAction::CommitRaw;
 }
 
-void Scheme::type_into(Composition &composition, const SessionOptions &options, const Resources &resources,
-                       char key) const {
+void Scheme::type_into(Composition &composition, const SessionOptions &options, const Resources &resources, char key,
+                       const CompositionEdit &edit) const {
     if (auto next = retype(composition.view(), options, resources, key))
         composition.rewrite(next->keys, next->units);
     else
-        composition.append(key);
+        composition.append(key, edit);
 }
 
-bool Scheme::erase_from(Composition &composition, const SessionOptions &options) const {
+bool Scheme::erase_from(Composition &composition, const SessionOptions &options, const CompositionEdit &edit) const {
     const auto next = erase(composition.view(), options);
-    if (!next) return composition.remove_last();
+    if (!next) return composition.remove_last(edit);
     composition.rewrite(next->keys, next->units);
     return true;
 }

@@ -38,8 +38,9 @@ class Scheme {
     virtual std::vector<Syllable> syllables(const std::string &, const SessionOptions &) const { return {}; }
     virtual bool ranks_lookup() const { return true; }
     virtual SpaceAction space(const CompositionView &composition, const std::vector<Candidate> &candidates) const;
-    void type_into(Composition &composition, const SessionOptions &options, const Resources &resources, char key) const;
-    bool erase_from(Composition &composition, const SessionOptions &options) const;
+    void type_into(Composition &composition, const SessionOptions &options, const Resources &resources, char key,
+                   const CompositionEdit &edit) const;
+    bool erase_from(Composition &composition, const SessionOptions &options, const CompositionEdit &edit) const;
     std::string take_overflow(Composition &composition, const std::vector<Segment> &segments) const;
     virtual bool exclusive(const SessionOptions &) const { return false; }
     virtual std::optional<Rewrite> retype(const CompositionView &, const SessionOptions &, const Resources &,

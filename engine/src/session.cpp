@@ -9,6 +9,7 @@
 #include "msime/punctuation.h"
 #include "output/english_spacing.h"
 #include "pipeline/local_candidates.h"
+#include "query/japanese_input.h"
 
 #include <optional>
 #include <typeindex>
@@ -33,6 +34,7 @@ struct Session::Impl {
     T9Index t9;
 
     ModeContext mode_context() const { return {options, schemes.of(options.scheme).traits()}; }
+    CompositionEdit editing() const { return japanese_edit(options, composition.view()); }
 
     void forget_candidates() {
         local.candidates.clear();
@@ -72,6 +74,9 @@ void Session::set_wubi_dictionary(const Dictionary *wubi) {
 }
 void Session::set_zhuyin_dictionary(const Dictionary *zhuyin) {
     impl_->resources.zhuyin = zhuyin;
+}
+void Session::set_japanese_dictionary(const JapaneseDictionary *japanese) {
+    impl_->resources.japanese = japanese;
 }
 void Session::set_helpcode_table(const HelpcodeTable *table) {
     impl_->resources.helpcode = table;
@@ -174,7 +179,7 @@ KeyResult Session::press(char key, KeyAction action) {
     state<PunctuationPolicy>().interrupt();
     std::string committed;
     if (arrangement::restarts(action, impl_->shown)) committed = commit_first();
-    impl_->scheme().type_into(impl_->composition, impl_->options, impl_->resources, key);
+    impl_->scheme().type_into(impl_->composition, impl_->options, impl_->resources, key, impl_->editing());
     requery();
     const std::string head = impl_->scheme().take_overflow(impl_->composition, impl_->local.segments);
     if (!head.empty()) {
@@ -195,6 +200,7 @@ KeyResult Session::press(char key, KeyAction action) {
 std::string Session::commit_first() {
     if (impl_->shown.empty() || impl_->shown.front().source == source::kRaw) return {};
     std::string text = select(0);
+    if (text.empty()) text = preedit();
     clear_composition();
     return text;
 }
@@ -207,7 +213,7 @@ void Session::set_raw(const std::string &raw) {
 bool Session::backspace() {
     state<PunctuationPolicy>().interrupt();
     state<PunctuationPolicy>().forget_pairs();
-    if (!impl_->scheme().erase_from(impl_->composition, impl_->options)) return false;
+    if (!impl_->scheme().erase_from(impl_->composition, impl_->options, impl_->editing())) return false;
     requery();
     return true;
 }
@@ -236,8 +242,6 @@ std::string Session::select(size_t index, std::optional<HanEdge> edge) {
     if (candidate.text.empty()) return {};
     const std::string displayed = this->state<ShownText>().of(candidate, state.options);
     this->state<PunctuationPolicy>().interrupt();
-    const int length = static_cast<int>(state.composition.raw().size());
-
     if (!edge && state.options.learning_enabled && state.user) {
         learning::record_selection(*state.user, candidate, state.composition.raw());
     }
@@ -248,16 +252,12 @@ std::string Session::select(size_t index, std::optional<HanEdge> edge) {
         return {};
     }
 
-    const int consumed = state.local.helpcode.active ? length : candidate.consumed_raw;
-    if (consumed <= 0 || consumed >= length) {
-        state.composition.clear();
-        state.forget_candidates();
-    } else {
-        state.composition.consume(static_cast<size_t>(consumed));
-        requery();
-    }
-    state.context.append(candidate.text);
-    return after_word(displayed, state.options);
+    const auto held = japanese_hold(state.options, state.composition.view());
+    const std::string committed =
+        state.composition.commit(displayed, state.local.helpcode.active ? 0 : candidate.consumed_raw, held);
+    requery();
+    state.context.append(held ? committed : candidate.text);
+    return after_word(committed, state.options);
 }
 
 std::string Session::commit_raw() {
@@ -265,7 +265,8 @@ std::string Session::commit_raw() {
                            ? joined(impl_->local.segments)
                            : state<ShownText>().keyed(impl_->composition.literal(), impl_->options);
     impl_->composition.clear();
-    impl_->forget_candidates();
+    impl_->local.segments.clear();
+    requery();
     return text;
 }
 

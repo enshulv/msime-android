@@ -6,6 +6,7 @@
 #include "msime/options.h"
 #include "msime/resources/dictionary.h"
 #include "msime/resources/helpcode.h"
+#include "msime/resources/japanese_dictionary.h"
 #include "msime/types/local.h"
 #include "msime/types/scheme_traits.h"
 
@@ -22,6 +23,7 @@ struct Resources {
     const UserDictionary *user = nullptr;
     const QuickPhrases *phrases = nullptr;
     const LunarCalendar *lunar = nullptr;
+    const JapaneseDictionary *japanese = nullptr;
 };
 
 struct Query {

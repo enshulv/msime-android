@@ -127,7 +127,7 @@ sj [sj|sj] 25 2f40df2b6df26684 ~ 09:05/datetime/时间/2 ~ 09:05:04/datetime/时
 space => 09:05
   [|] 0 14650fb0739d0383
 ## each shijian
-shijian [shi_jian|shijian] 25 2ae0e110ef152f26 ~ 09:05/datetime/时间/7 ~ 09:05:04/datetime/时间/7 ~ 0905/datetime/时间/7 ~ 时间/quanpin/shijian/7 ~ 实际案例/completion/shijianli/7 ~ 事件/quanpin/shijian/7 ~ 实践/quanpin/shijian/7 ~ 是件/quanpin/shijian/7
+shijian [shi_jian|shijian] 24 d6b0c1d81adaf9da ~ 09:05/datetime/时间/7 ~ 09:05:04/datetime/时间/7 ~ 0905/datetime/时间/7 ~ 时间/quanpin/shijian/7 ~ 事件/quanpin/shijian/7 ~ 实践/quanpin/shijian/7 ~ 是件/quanpin/shijian/7 ~ 世间/quanpin/shijian/7
 space => 09:05
   [|] 0 14650fb0739d0383
 ## each time

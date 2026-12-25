@@ -2,7 +2,7 @@
 
 管辖代码：`engine/src/learning/`
 
-<!-- 不在本仓：wubi_mode input.enter_learns_english_word -->
+<!-- 不在本仓：wubi_mode -->
 
 本规格规定选词之后候选顺序怎样变化、用户词怎样产生和删除、这些数据怎样落盘。词库管理页的操作在 [dictionary-management.md](dictionary-management.md)。
 

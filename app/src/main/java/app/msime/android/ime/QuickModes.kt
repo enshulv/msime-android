@@ -86,6 +86,7 @@ class QuickModes(
             'S' to ("符号" to "例 Sxl → α"),
             'J' to ("超级简拼" to "例 Jvg → 中国"),
             'Y' to ("临时英文" to "例 Yhello"),
+            'R' to ("临时日语" to "例 Rka → か"),
             'V' to ("数字与算式" to "例 V123")
         )
     }

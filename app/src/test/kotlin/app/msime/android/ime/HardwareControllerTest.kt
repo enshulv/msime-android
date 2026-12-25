@@ -6,6 +6,7 @@ package app.msime.android.ime
 
 import android.view.KeyEvent
 import app.msime.android.core.MsimeEngine
+import app.msime.android.engine.JapaneseForm
 import app.msime.android.settings.SettingsStore
 import app.msime.android.testing.FakeContext
 import org.junit.Assert.assertEquals
@@ -55,7 +56,8 @@ class HardwareControllerTest {
             calls.add(call)
         }
 
-        override fun punctuate(char: Char, literal: Boolean) = record("punctuate $char $literal")
+        override fun punctuate(char: Char, literal: Boolean, highlight: Int) =
+            record("punctuate $char $literal $highlight")
         override fun space() = record("space")
         override fun select(index: Int) = record("select $index")
         override fun selectEdge(index: Int, last: Boolean) = record("edge $index $last")
@@ -100,7 +102,7 @@ class HardwareControllerTest {
     @Test
     fun aRejectedPunctuationMarkIsCommittedThroughThePunctuationTable() {
         assertTrue(type(','))
-        assertEquals(listOf("punctuate , false"), called())
+        assertEquals(listOf("punctuate , false 0"), called())
     }
 
     @Test
@@ -108,7 +110,7 @@ class HardwareControllerTest {
         editor.compose("ni")
         press(KeyEvent.KEYCODE_DPAD_RIGHT)
         type(';')
-        assertEquals(listOf("select 1", "punctuate ; false"), called())
+        assertEquals(listOf("punctuate ; false 1"), called())
     }
 
     @Test

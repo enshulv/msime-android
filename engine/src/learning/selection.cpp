@@ -42,6 +42,7 @@ constexpr SourceAbility kSources[] = {
     {source::kRadical, false, false, false},
     {source::kSuperJianpin, false, false, false},
     {source::kEnglishCorrection, false, false, false},
+    {source::kJapanese, false, false, false},
 };
 
 const SourceAbility *ability_of(const std::string &source) {

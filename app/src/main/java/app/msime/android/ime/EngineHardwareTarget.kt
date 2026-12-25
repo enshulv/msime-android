@@ -5,8 +5,13 @@
 package app.msime.android.ime
 
 import app.msime.android.core.MsimeEngine
+import app.msime.android.engine.JapaneseForm
 import app.msime.android.engine.activeMode
+import app.msime.android.engine.commitJapanese
+import app.msime.android.engine.deleteForward
 import app.msime.android.engine.enter
+import app.msime.android.engine.finishComposition
+import app.msime.android.engine.moveCaret
 
 interface HardwareHost {
     val ready: Boolean
@@ -36,7 +41,7 @@ interface HardwareHost {
 }
 
 class EngineHardwareTarget(private val engine: MsimeEngine, private val host: HardwareHost) : HardwareTarget {
-    private val composer = Composer(engine::composing, engine::preedit, engine::space, engine::commitRaw)
+    private val composer = Composer(engine::composing, engine::preedit, engine::finishComposition, engine::commitRaw)
 
     override fun screen(): HardwareScreen {
         val composing = host.ready && engine.composing()
@@ -68,15 +73,19 @@ class EngineHardwareTarget(private val engine: MsimeEngine, private val host: Ha
     override fun keyedLiteral(char: Char) = deliver(widened(char).toString())
 
     override fun finish(highlight: Int) {
-        if (!engine.composing()) return
-        if (engine.candidates().isNotEmpty()) select(highlight)
-        if (engine.composing()) deliver(composer.drain())
+        if (engine.composing()) deliver(finished(highlight))
+    }
+
+    private fun finished(highlight: Int): String {
+        if (!engine.composing()) return ""
+        if (engine.candidates().isNotEmpty()) host.chose(highlight)
+        return engine.finishComposition(highlight)
     }
 
     private fun widened(char: Char): Char = if (char == ' ') IDEOGRAPHIC_SPACE else char + ASCII_TO_FULL_WIDTH
 
-    override fun punctuate(char: Char, literal: Boolean) {
-        val prefix = composer.drain()
+    override fun punctuate(char: Char, literal: Boolean, highlight: Int) {
+        val prefix = if (highlight > 0) finished(highlight) else composer.drain()
         val mark = if (literal) char.toString() else engine.punctuation(char)
         val closing = if (literal) "" else engine.closingPair(char)
         if (closing.isEmpty()) {
@@ -128,11 +137,18 @@ class EngineHardwareTarget(private val engine: MsimeEngine, private val host: Ha
         host.refresh()
     }
 
-    override fun commitJapanese(form: JapaneseForm) = Unit
+    override fun commitJapanese(form: JapaneseForm) = deliver(engine.commitJapanese(form))
 
-    override fun deleteForward() = Unit
+    override fun deleteForward() {
+        val chosen = engine.deleteForward().orEmpty()
+        if (chosen.isEmpty() && !engine.composing()) host.discardComposition()
+        deliver(chosen)
+    }
 
-    override fun moveCaret(delta: Int) = Unit
+    override fun moveCaret(delta: Int) {
+        engine.moveCaret(delta)
+        host.refresh()
+    }
 
     override fun closePanel() = host.closePanel()
 

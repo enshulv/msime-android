@@ -58,6 +58,7 @@
 | 资源 | 命令 |
 |---|---|
 | 词库与表情、颜文字、符号表 | `python3 tools/build_dict.py <MSIME-Windows/MetasequoiaImeDict/out> app/src/main/assets/dict`，步骤见根目录 `README.md`〈构建〉 |
+| 日语词典（按需下载，不随包） | `python3 tools/build_japanese.py fetch <缓存目录>` 后 `python3 tools/build_japanese.py build <缓存目录> japanese.dat --pinned`，上游固定在 Mozc 提交 `9fbd649`，逐个文件核对 SHA256 |
 | 拆字表、符号编码表 | `python3 tools/build_mode_tables.py --cache <缓存目录>`，上游按固定提交下载并核对 SHA256 |
 | 字体子集 | `pip install fonttools` 后 `python3 tools/subset_font.py` |
 | `assets/opencc/` 的简繁词表与许可证 | `python3 tools/gen_opencc_tables.py`：按脚本里固定的提交号下载，逐个核对 SHA256 |

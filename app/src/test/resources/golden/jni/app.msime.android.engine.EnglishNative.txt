@@ -1,2 +1,2 @@
 enter (J)Ljava/lang/String; static=true
-finishComposition (J)Ljava/lang/String; static=true
+finishComposition (JI)Ljava/lang/String; static=true

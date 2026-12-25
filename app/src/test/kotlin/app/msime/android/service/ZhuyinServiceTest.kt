@@ -54,4 +54,22 @@ class ZhuyinServiceTest {
         keyboard.press(KeyAction.Enter)
         assertEquals(listOf(sentEnter), keyboard.edits.filter { it == sentEnter })
     }
+
+    @Test
+    fun aMarkWhileComposingCommitsTheShownConversionAndThenTheMark() {
+        val keyboard = ServiceHarness()
+        keyboard.zhuyin("su3cl3")
+        val mark = keyboard.engine.punctuation(',')
+        keyboard.press(KeyAction.Punctuation(','))
+        assertEquals("你好$mark", keyboard.committed.joinToString(""))
+    }
+
+    @Test
+    fun aMarkDropsTheUnfinishedSyllable() {
+        val keyboard = ServiceHarness()
+        keyboard.zhuyin("su3cl")
+        val mark = keyboard.engine.punctuation(',')
+        keyboard.press(KeyAction.Punctuation(','))
+        assertEquals("你$mark", keyboard.committed.joinToString(""))
+    }
 }

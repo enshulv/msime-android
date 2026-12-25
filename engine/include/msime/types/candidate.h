@@ -25,6 +25,7 @@ constexpr const char *kKaomoji = "kaomoji";
 constexpr const char *kDateTime = "datetime";
 constexpr const char *kQuickPhrase = "phrase";
 constexpr const char *kVMode = "vmode";
+constexpr const char *kJapanese = "japanese";
 constexpr const char *kRadical = "radical";
 constexpr const char *kSuperJianpin = "superjianpin";
 constexpr const char *kConversion = "conversion";

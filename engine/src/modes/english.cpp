@@ -19,6 +19,11 @@ Candidate word_candidate(const std::string &text, const std::string &key, int32_
 
 class EnglishMode : public Mode {
   public:
+    std::optional<KeyAction> key(const ModeContext &context, const CompositionView &, char ch) const override {
+        if (context.options.mode != InputMode::English || context.traits.grid_english || ch != '\'') return std::nullopt;
+        return KeyAction::Reject;
+    }
+
     std::optional<std::string> preedit(const ModeContext &context, const CompositionView &composition) const override {
         if (context.options.mode != InputMode::English) return std::nullopt;
         return composition.literal();

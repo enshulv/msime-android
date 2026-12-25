@@ -127,6 +127,23 @@ section = "候选混输"
 order = 110
 
 [[setting]]
+key = "utility.r_mode"
+storage = "utility.r_mode"
+type = "bool"
+default = false
+scope = "engine"
+effect = "none"
+secret = false
+windows_default = true
+default_reason = "安装包不带日语词典，开了只出假名；能装载日语词典之后改回默认开"
+title = "临时日语模式 R"
+member = "r_mode"
+page = "candidates"
+section = "快捷模式"
+order = 680
+summary = "从「快捷模式」菜单进临时日语，关掉「大写开头原样输入」后打大写 R 也进（日语状态下打大写 R 直接进临时中文）；目前只出假名"
+
+[[setting]]
 key = "utility.radical_mode"
 storage = "utility.radical_mode"
 type = "bool"

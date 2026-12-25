@@ -14,6 +14,20 @@ add_subdirectory(../engine engine)
 
 enable_testing()
 
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+set(japanese_builder ${CMAKE_CURRENT_SOURCE_DIR}/../tools/build_japanese.py)
+set(japanese_fixtures "")
+foreach(fixture J L A)
+    set(source_dir ${CMAKE_CURRENT_SOURCE_DIR}/japanese/fixtures/${fixture})
+    set(packed ${CMAKE_CURRENT_BINARY_DIR}/japanese_fixtures/${fixture}.dat)
+    file(GLOB fixture_files CONFIGURE_DEPENDS ${source_dir}/*)
+    add_custom_command(OUTPUT ${packed}
+        COMMAND ${Python3_EXECUTABLE} -B ${japanese_builder} build ${source_dir} ${packed}
+        DEPENDS ${japanese_builder} ${fixture_files})
+    list(APPEND japanese_fixtures ${packed})
+endforeach()
+add_custom_target(japanese_fixtures ALL DEPENDS ${japanese_fixtures})
+
 file(GLOB test_sources CONFIGURE_DEPENDS */*_test.cpp)
 foreach(source ${test_sources})
     get_filename_component(name ${source} NAME_WE)
@@ -24,6 +38,11 @@ foreach(source ${test_sources})
     target_include_directories(${target} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/../engine/src)
     target_link_libraries(${target} PRIVATE msime_engine)
     target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    if(module STREQUAL "japanese")
+        add_dependencies(${target} japanese_fixtures)
+        target_compile_definitions(${target} PRIVATE
+            MSIME_JAPANESE_FIXTURES="${CMAKE_CURRENT_BINARY_DIR}/japanese_fixtures")
+    endif()
     add_test(NAME ${target} COMMAND ${target} ${CMAKE_CURRENT_SOURCE_DIR}/../app/src/main/assets/dict)
 endforeach()
 
@@ -34,6 +53,5 @@ add_test(NAME golden
     COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/golden/check.sh $<TARGET_FILE:golden_replay>
         ${CMAKE_CURRENT_SOURCE_DIR}/../app/src/main/assets/dict ${CMAKE_CURRENT_BINARY_DIR}/golden-out)
 
-find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_test(NAME options.generator_test
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/options/generator_test.py)
