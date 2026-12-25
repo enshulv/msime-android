@@ -37,6 +37,38 @@
             android:exported="false"
             android:label="@string/dictionary_title" />
 
+        <activity
+            android:name=".home.StatisticsActivity"
+            android:exported="false"
+            android:label="@string/statistics_title">
+            <intent-filter>
+                <action android:name="app.msime.android.action.SETTINGS_ENTRY" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="app.msime.android.settings.PAGE"
+                android:value="data" />
+            <meta-data
+                android:name="app.msime.android.settings.SECTION"
+                android:resource="@string/statistics_title" />
+        </activity>
+
+        <activity
+            android:name=".home.DiagnosticLogActivity"
+            android:exported="false"
+            android:label="@string/diagnostic_log_title">
+            <intent-filter>
+                <action android:name="app.msime.android.action.SETTINGS_ENTRY" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="app.msime.android.settings.PAGE"
+                android:value="data" />
+            <meta-data
+                android:name="app.msime.android.settings.SECTION"
+                android:resource="@string/diagnostic_log_title" />
+        </activity>
+
         <service
             android:name=".core.MsimeInputService"
             android:exported="true"
