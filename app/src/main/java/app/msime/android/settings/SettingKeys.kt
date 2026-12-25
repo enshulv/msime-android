@@ -71,6 +71,32 @@ object SettingKeys {
         const val MAX = 2047
     }
 
+    object AndroidHandwritingEnabled {
+        const val KEY = "android.handwriting_enabled"
+        const val STORAGE = "android.handwriting_enabled"
+        const val DEFAULT = false
+    }
+
+    object AndroidHandwritingLanguage {
+        const val KEY = "android.handwriting_language"
+        const val STORAGE = "android.handwriting_language"
+        const val DEFAULT = "zh-Hans"
+        val VALUES =
+            listOf(
+                "zh-Hans",
+                "en"
+            )
+        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
+    }
+
+    object AndroidHandwritingStrokeWidth {
+        const val KEY = "android.handwriting_stroke_width"
+        const val STORAGE = "android.handwriting_stroke_width"
+        const val DEFAULT = 4
+        const val MIN = 2
+        const val MAX = 12
+    }
+
     object AndroidHapticMode {
         const val KEY = "android.haptic_mode"
         const val STORAGE = "haptic_mode"

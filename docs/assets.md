@@ -39,6 +39,14 @@
 | `res/font/noto_sans_sc_medium.ttf` | NOTICE.md 与 tools/subset_font.py：Google Fonts 的 Noto Sans SC 子集 | OFL-1.1 |
 | `res/font/noto_sans_sc_regular.ttf` | NOTICE.md 与 tools/subset_font.py：Google Fonts 的 Noto Sans SC 子集 | OFL-1.1 |
 
+## 编进安装包的第三方源码
+
+| 源码 | 来源与版本 | 许可 |
+|---|---|---|
+| `engine/src/handwriting/zinnia/` | https://github.com/taku910/zinnia 提交 `581faa8f6f15e4a7b21964be3a5ec36265c80e5b` 的识别部分，改动见同目录 `UPSTREAM.md` | BSD-3-Clause，全文在同目录 `COPYING` 与根目录 `NOTICE.md` |
+
+手写模型不进安装包，来源与许可见 [手写识别](features/handwriting.md)。
+
 ## 许可不明的资源
 
 `unknown` 表示仓库里查不到能确定许可的依据。`max_unknown` 是这类条目的上限，只许调低：新资源要先查清来源和许可。对外分发前要逐项确认或移除，辅助码表的限制见 [helpcode/NOTICE.md](../app/src/main/assets/helpcode/NOTICE.md)。

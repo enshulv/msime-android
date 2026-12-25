@@ -1529,6 +1529,70 @@ object SettingCatalog {
             notice = ""
         ),
         SettingEntry(
+            key = "android.handwriting_enabled",
+            storage = "android.handwriting_enabled",
+            title = "手写输入",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "android.handwriting_language",
+            storage = "android.handwriting_language",
+            title = "手写识别语言",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "zh-Hans",
+                    "en"
+                ),
+                values = listOf(
+                    "zh-Hans",
+                    "en"
+                ),
+                labels = listOf(
+                    "zh-Hans",
+                    "en"
+                ),
+                default = "zh-Hans",
+                prefixes = emptyList()
+            ),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "android.handwriting_stroke_width",
+            storage = "android.handwriting_stroke_width",
+            title = "手写笔画宽度（dp）",
+            scope = SettingScope.APP,
+            control = SettingControl.Range(
+                min = 2L,
+                max = 12L,
+                default = 4L,
+                long = false,
+                extra = emptyList(),
+                choices = emptyList(),
+                labels = emptyList(),
+                step = 1,
+                unit = ""
+            ),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
             key = "android.helpcode_enabled",
             storage = "",
             title = "引擎辅助码开关",
@@ -1798,7 +1862,10 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk4(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "input.chinese_ascii_spacing_within_word",
             storage = "input.chinese_ascii_spacing_within_word",
@@ -1837,10 +1904,7 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        )
-    )
-
-    private fun chunk4(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "input.punctuation_lock",
             storage = "input.punctuation_lock",
@@ -2111,7 +2175,10 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk5(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "keybindings.switch_language_shift",
             storage = "keybindings.switch_language_shift",
@@ -2150,10 +2217,7 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        )
-    )
-
-    private fun chunk5(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "keybindings.toggle_full_width",
             storage = "keybindings.toggle_full_width",

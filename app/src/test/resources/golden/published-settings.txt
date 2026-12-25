@@ -1,4 +1,7 @@
 android.candidate_swipe_paging true
+android.handwriting_enabled false
+android.handwriting_language zh-Hans zh-Hans,en
+android.handwriting_stroke_width 4
 appearance.candidate_window_preedit_style pinyin pinyin,empty
 appearance.english_font 
 appearance.font Noto Sans SC

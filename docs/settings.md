@@ -14,6 +14,9 @@
 | `android.expanded_grid_columns` | 4 | 3 到 6 | 展开候选列数 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.full_width` | 关 |  | 全角字符 | [text-output](features/text-output.md) |
 | `android.fuzzy_rules` | 0 | 0 到 2047 | 模糊音 | [japanese](features/japanese.md) |
+| `android.handwriting_enabled` | 关 |  | 手写输入 | [handwriting](features/handwriting.md) |
+| `android.handwriting_language` | zh-Hans | zh-Hans, en | 手写识别语言 | [handwriting](features/handwriting.md) |
+| `android.handwriting_stroke_width` | 4 | 2 到 12 | 手写笔画宽度（dp） | [handwriting](features/handwriting.md) |
 | `android.haptic_mode` | follow_system | follow_system, enabled, disabled | 按键震动 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.helpcode_enabled` | 开 |  | 引擎辅助码开关 |  |
 | `android.helpcode_scheme` | off | off, ziranma, xiaohe, lantian, shouyou2_0, shouyouplus, jiajia | 辅助码 | [helpcode](features/helpcode.md) |

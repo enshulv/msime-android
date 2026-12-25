@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="handwriting_canvas">手写区</string>
+    <string name="handwriting_backspace">退格</string>
+    <string name="handwriting_clear">清空</string>
+    <string name="handwriting_enter">回车</string>
+    <string name="handwriting_keyboard">键盘</string>
+    <string name="handwriting_space">空格</string>
+    <string name="handwriting_no_result">未识别到内容</string>
+    <string name="handwriting_failed">识别失败</string>
+    <string name="handwriting_too_many_strokes">笔画过多</string>
+    <string name="handwriting_model_broken">模型无法加载</string>
+    <string name="handwriting_unavailable">此设备无法使用手写</string>
+    <string name="handwriting_downloading">正在下载手写模型 %1$d%%</string>
+    <string name="handwriting_model_missing">需要下载手写模型</string>
+    <string name="handwriting_model_terms">%1$d MB，来源 %2$s，%3$s</string>
+    <string name="handwriting_download">下载</string>
+    <string name="handwriting_import">导入</string>
+    <string name="handwriting_redownload">重新下载</string>
+    <string name="handwriting_switch_input_method">切换输入法</string>
+</resources>

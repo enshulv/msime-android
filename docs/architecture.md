@@ -34,6 +34,7 @@
 | `lookup/` | 词格、简拼、补全、纠错的打分 | 带来源和分数的候选 |
 | `providers/` | 混入候选的查询条件（英文、字母词、emoji、日期、短语等） | 带来源的候选 |
 | `arrangement` | 候选的先后、去重、首页规则、固定位置的落点 | 最终候选列表 |
+| `handwriting` | 手写模型的格式与识别；内含上游 Zinnia 源码 | 按笔画给出按得分排列的单字；不经 `session` |
 | `learning` | 用户词、调频计数、固定位置、删除记录、快捷短语及其落盘格式 | 选词、置顶、删除、导入、导出 |
 | `punctuation` | 引号开合、上一个标点、智能标点的时间窗 | 标点文字 |
 | `output` | 简繁表与地区、全半角、中英文间距 | 显示与上屏用的文字 |
@@ -70,7 +71,7 @@
 ```
 session
   → pipeline
-  → modes、schemes、lookup、providers、arrangement、output、punctuation
+  → modes、schemes、lookup、providers、arrangement、output、punctuation、handwriting
     → query
       → composition、options、resources、learning 的只读视图
         → types

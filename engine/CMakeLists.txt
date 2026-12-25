@@ -12,3 +12,6 @@ target_include_directories(msime_engine PUBLIC include PRIVATE src)
 find_package(Threads REQUIRED)
 target_link_libraries(msime_engine PUBLIC Threads::Threads)
 target_compile_options(msime_engine PRIVATE -Wall -Wextra -Wpedantic -Werror)
+
+file(GLOB zinnia_sources CONFIGURE_DEPENDS src/handwriting/zinnia/*.cpp)
+set_source_files_properties(${zinnia_sources} PROPERTIES COMPILE_OPTIONS "-w")
