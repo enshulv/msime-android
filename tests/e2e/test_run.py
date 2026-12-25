@@ -17,12 +17,15 @@ import run  # noqa: E402
 class FakeSession:
     crash = ""
     broken_step = False
+    unresponsive = ()
+    typed = []
+    resets = []
 
     def __init__(self, device, shot_dir, prefs):
         self.shot_dir, self.observed = shot_dir, []
 
     def reset(self, keep=False):
-        pass
+        self.resets.append(keep)
 
     def open(self, field):
         pass
@@ -39,6 +42,12 @@ class FakeSession:
 
     def full_log(self):
         return "whole log\n" + self.crash
+
+    def anrs(self):
+        return list(self.unresponsive)
+
+    def type_keys(self, keys):
+        self.typed.extend(keys)
 
 
 class Evidence(unittest.TestCase):
@@ -72,6 +81,69 @@ class Evidence(unittest.TestCase):
     def test_a_pass_writes_no_log(self):
         result, log = self.run_one()
         self.assertEqual(("PASS", None), (result["status"], log))
+
+
+class Unresponsive(unittest.TestCase):
+    def run_one(self, *lines, known=None):
+        case = {"name": "one", "steps": [("key", "enter")], "known_fail": known}
+        session = type("Session", (FakeSession,), {"unresponsive": lines})
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(driver, "Session", session):
+            return run.run_case(None, case, Path(directory))
+
+    def test_our_app_not_responding_fails_the_case(self):
+        line = "I am_anr  : [0,812,app.msime.android.dev,0,Input dispatching timed out]"
+        result = self.run_one(line, known="not fixed yet")
+        self.assertEqual("FAIL", result["status"])
+        self.assertEqual([line], result["not_responding"])
+
+    def test_another_app_not_responding_is_noted_only(self):
+        line = "I am_anr  : [0,900,com.android.systemui,0,executing service]"
+        result = self.run_one(line)
+        self.assertEqual(("PASS", [line]), (result["status"], result["not_responding"]))
+
+
+class Preparation(unittest.TestCase):
+    def test_the_warm_up_opens_the_page_types_one_key_and_times_it(self):
+        session = type("Session", (FakeSession,), {"typed": [], "resets": []})
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(driver, "Session", session):
+            report = run.warm_up(None, Path(directory), keep=True)
+        self.assertEqual((["n"], [True]), (session.typed, session.resets))
+        self.assertTrue(report["ok"])
+        self.assertIn("keyboard_ready_seconds", report)
+
+    def test_a_failing_warm_up_is_reported_and_does_not_stop_the_run(self):
+        session = type("Session", (FakeSession,), {"typed": [], "resets": [], "broken_step": True})
+        session.type_keys = lambda self, keys: (_ for _ in ()).throw(driver.Failure("typing", "done", "no"))
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(driver, "Session", session):
+            report = run.warm_up(None, Path(directory))
+        self.assertFalse(report["ok"])
+
+    def settle(self, loads):
+        device = mock.Mock()
+        device.shell.side_effect = lambda command, **_: (
+            f"{loads.pop(0) if len(loads) > 1 else loads[0]} 1.0 1.0 1/1 1\n" if "loadavg" in command else "")
+        clock = iter(range(0, 100000, 10))
+        with mock.patch.object(driver.time, "monotonic", lambda: next(clock)), \
+                mock.patch.object(driver.time, "sleep", lambda s: None):
+            report = driver.settle(device, limit=300)
+        return report, [c.args[0] for c in device.shell.call_args_list]
+
+    def test_it_waits_for_the_load_to_drop_then_drains_the_broadcasts(self):
+        report, commands = self.settle([9.0, 6.0, 1.5])
+        self.assertTrue(report["settled"])
+        self.assertEqual(3, sum("loadavg" in c for c in commands))
+        self.assertIn("am wait-for-broadcast-idle", commands)
+        self.assertIn("settings put global hide_error_dialogs 1", commands)
+
+    def test_the_wait_is_bounded_and_says_so(self):
+        report, _ = self.settle([9.0])
+        self.assertEqual((False, 9.0), (report["settled"], report["load"]))
+
+    def test_the_previous_keyboard_is_enabled_before_it_is_set_again(self):
+        device = mock.Mock()
+        run.restore_keyboard(device, "com.example.other/.Keyboard")
+        command = device.shell.call_args.args[0]
+        self.assertLess(command.index("ime enable com.example.other"), command.index("ime set com.example.other"))
 
 
 class WaitingForTheKeyboard(unittest.TestCase):

@@ -47,6 +47,7 @@ if [ "${1:-}" = --on-device ]; then
 fi
 
 base=""
+built=""
 new=""
 old=""
 out=$root/build/smoke
@@ -72,6 +73,7 @@ if [ -n "$new" ]; then
   new=$(absolute "$new")
 else
   (cd "$root" && bash gradlew assembleDebug --console=plain)
+  built=1
   new=$root/$apk
 fi
 if [ -n "$old" ]; then
@@ -91,6 +93,7 @@ elif [ -n "$base" ]; then
   fi
 fi
 
+[ -z "$built" ] || (cd "$root" && bash gradlew --stop) || true
 export E2E_EMULATOR_LOG=${E2E_EMULATOR_LOG:-$out/emulator.log}
 bash "$here/emulator.sh" bash "$here/smoke.sh" --on-device "$ANDROID_HOME/platform-tools/adb" \
   "$new" "$old" "$out"

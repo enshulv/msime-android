@@ -17,8 +17,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     env:
-      E2E_IMAGE: system-images;android-34;google_apis;x86_64
-      E2E_MEMORY: "2048"
+      E2E_IMAGE: system-images;android-34;default;x86_64
+      E2E_MEMORY: "4096"
+      E2E_CORES: "4"
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -56,6 +57,8 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
             "platform-tools" "emulator" "platforms;android-34" "cmake;3.22.1" "$E2E_IMAGE" >/dev/null
       - run: bash gradlew assembleDebug --console=plain
+        if: ${{ steps.suite.outputs.present == 'true' }}
+      - run: bash gradlew --stop
         if: ${{ steps.suite.outputs.present == 'true' }}
       - name: typing cases
         if: ${{ steps.suite.outputs.present == 'true' }}

@@ -95,6 +95,15 @@ class EmulatorScript(unittest.TestCase):
         self.assertFalse((self.fake / "devices" / "emulator-5640").exists())
         self.assertEqual(0, self.run_script(E2E_PORT="5640").returncode)
 
+    def test_it_boots_cold_with_the_memory_and_cores_asked_for_from_the_plain_image(self):
+        result = self.run_script(E2E_PORT="5640", E2E_MEMORY="4096", E2E_CORES="4")
+        self.assertEqual(0, result.returncode, result.stderr)
+        started = next(line for line in self.log().splitlines() if line.startswith("emulator -avd"))
+        for argument in ("-no-snapshot", "-no-audio", "-no-boot-anim", "-memory 4096", "-cores 4"):
+            self.assertIn(argument, started)
+        self.assertNotIn("snapshot save", self.log())
+        self.assertIn("system-images;android-34;default;", self.log())
+
     def test_the_sdk_tools_are_told_where_the_avd_goes(self):
         home = self.root / "home"
         result = self.run_script(E2E_PORT="5640", ANDROID_AVD_HOME="", ANDROID_USER_HOME="", HOME=home.as_posix())

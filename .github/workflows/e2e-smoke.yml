@@ -24,8 +24,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
-      E2E_IMAGE: system-images;android-34;google_apis;x86_64
-      E2E_MEMORY: "2048"
+      E2E_IMAGE: system-images;android-34;default;x86_64
+      E2E_MEMORY: "4096"
+      E2E_CORES: "4"
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -60,8 +61,8 @@ jobs:
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         if: ${{ steps.suite.outputs.present == 'true' }}
         with:
-          path: /usr/local/lib/android/sdk/system-images/android-34/google_apis/x86_64
-          key: system-image-android-34-google_apis-x86_64
+          path: /usr/local/lib/android/sdk/system-images/android-34/default/x86_64
+          key: system-image-android-34-default-x86_64
       - name: install SDK packages
         if: ${{ steps.suite.outputs.present == 'true' }}
         run: |

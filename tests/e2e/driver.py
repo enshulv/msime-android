@@ -58,6 +58,23 @@ def wrong_keyboard(current):
     return Failure(f"当前输入法是 {current}", IME, current)
 
 
+def load_average(device):
+    fields = device.shell("cat /proc/loadavg", check=False).split()
+    return float(fields[0]) if fields else float("inf")
+
+
+def settle(device, limit=300, calm=4.0):
+    started = time.monotonic()
+    device.shell("settings put global hide_error_dialogs 1", check=False)
+    while True:
+        load = load_average(device)
+        if load < calm or time.monotonic() - started > limit:
+            break
+        time.sleep(5)
+    device.shell("am wait-for-broadcast-idle", check=False)
+    return {"settled": load < calm, "load": load, "seconds": round(time.monotonic() - started, 1)}
+
+
 def wait_for(what, probe, timeout=TIMEOUT):
     deadline = time.monotonic() + timeout
     while True:
@@ -500,6 +517,10 @@ class Session:
     def crashes(self):
         log = self.device.adb("logcat", "-b", "crash", "-d", check=False).decode(errors="replace")
         return log if PACKAGE in log else ""
+
+    def anrs(self):
+        log = self.device.adb("logcat", "-b", "events", "-d", check=False).decode(errors="replace")
+        return [line for line in log.splitlines() if "am_anr" in line]
 
     def full_log(self):
         return self.device.adb("logcat", "-b", "all", "-d", check=False).decode(errors="replace")

@@ -100,6 +100,36 @@ def keep_log(session, shot_dir):
         print(f"      no log: {error!r}", flush=True)
 
 
+def read_anrs(session):
+    try:
+        return session.anrs()
+    except Exception as error:
+        print(f"      could not read the events log: {error!r}", flush=True)
+        return []
+
+
+def warm_up(device, out, keep=False):
+    shot_dir = out / "warmup"
+    shot_dir.mkdir(parents=True, exist_ok=True)
+    session = driver.Session(device, shot_dir, {})
+    started = time.monotonic()
+    report = {"ok": True}
+    try:
+        session.reset(keep)
+        session.open("text")
+        report["keyboard_ready_seconds"] = round(time.monotonic() - started, 1)
+        session.type_keys(["n"])
+    except Exception as error:
+        report.update(ok=False, error=repr(error))
+        keep_log(session, shot_dir)
+    report["not_responding"] = read_anrs(session)
+    return report
+
+
+def restore_keyboard(device, previous):
+    device.shell(f"ime enable {previous}; ime set {previous}", check=False)
+
+
 def run_case(device, case, out, keep=False):
     shot_dir = out / case["name"]
     shutil.rmtree(shot_dir, ignore_errors=True)
@@ -128,8 +158,16 @@ def run_case(device, case, out, keep=False):
         if result["status"] == "PASS":
             result.update(step="crash buffer", expected="empty", actual=crash[-2000:])
         result.update(status="FAIL", crash=crash[-2000:])
+    unresponsive = read_anrs(session)
+    ours = any(driver.PACKAGE in line for line in unresponsive)
+    if unresponsive:
+        result["not_responding"] = unresponsive
+    if ours:
+        if result["status"] == "PASS":
+            result.update(step="application not responding", expected="no am_anr", actual=unresponsive[-1])
+        result["status"] = "FAIL"
     known = case.get("known_fail")
-    if known and not crash:
+    if known and not crash and not ours:
         result["known_fail"] = known
         if result["status"] == "FAIL" and result["step"].startswith("step "):
             result["status"] = "XFAIL"
@@ -200,6 +238,11 @@ def main():
     device.shell("svc power stayon true; settings put global window_animation_scale 0; "
                  "settings put global transition_animation_scale 0; settings put global animator_duration_scale 0")
 
+    preparation = {"settle": driver.settle(device)}
+    preparation["warm_up"] = warm_up(device, out, args.keep_data)
+    print(f"preparation: {json.dumps(preparation, ensure_ascii=False)}", flush=True)
+    (out / "warmup.json").write_text(json.dumps(preparation, ensure_ascii=False, indent=1), encoding="utf-8")
+
     results = []
     try:
         for case in cases:
@@ -210,7 +253,7 @@ def main():
     finally:
         device.shell("cmd uimode night no; settings put system user_rotation 0", check=False)
         if previous_ime and not previous_ime.startswith(driver.PACKAGE):
-            device.shell(f"ime set {previous_ime}", check=False)
+            restore_keyboard(device, previous_ime)
 
     counts = {}
     for result in results:

@@ -2,7 +2,7 @@
 
 `run.py` 用 `adb` 从软键盘操作调试包，再从只存在于调试包的测试页（`app/src/debug`）读回结果。
 需要 Python 3.11 以上和 Android SDK（`platform-tools`、`emulator`、`cmdline-tools`、
-`system-images;android-34;google_apis;x86_64`，Apple 芯片用 `arm64-v8a`）。SDK 与 NDK 的装法见
+`system-images;android-34;default;x86_64`，Apple 芯片用 `arm64-v8a`）。SDK 与 NDK 的装法见
 [根目录 README](../../README.md)。Windows 上在 Git Bash 里跑，下面命令里的 `python3` 换成 `python`。
 
 ## 跑法
@@ -20,7 +20,11 @@ bash tests/e2e/batch.sh app/build/outputs/apk/debug/app-debug.apk build/results/
 
 其他环境变量：`E2E_IMAGE`、`E2E_DEVICE`（新建 AVD 用，默认 `pixel_6`）、`E2E_MEMORY`（默认 1536 MB）、
 `E2E_ACCEL`（`auto`、`on`、`off`）。x86_64 镜像在 Linux 上需要 KVM；没有时设 `E2E_ACCEL=off`，会慢很多倍。
-第一次启动会保存快照。
+每次都冷启动（`-no-snapshot`），`E2E_CORES` 默认 4。
+
+`run.py` 在第一条用例前关掉系统的错误弹窗，等设备负载降下来（最多 300 秒，超时照常开始并记下），
+再做一次不计分的预热：开页面、弹键盘、打一个键。这两步的耗时（含首次解开词库）写在结果目录的 `warmup.json`。
+出现过“应用没有响应”会记在结果里，是被测应用的就判失败。
 
 只跑几个用例时，让 `emulator.sh` 直接带 `run.py`：
 

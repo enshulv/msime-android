@@ -11,7 +11,6 @@ mkdir -p "$avd_home"
 marker="$avd_home/$avd.avd/msime-e2e"
 lock="$avd_home/$avd.avd/msime-e2e.lock"
 log=${E2E_EMULATOR_LOG:-/tmp/e2e-emulator.log}
-snapshot=e2e_boot_${memory}
 case $(uname -m) in arm64 | aarch64) abi=arm64-v8a ;; *) abi=x86_64 ;; esac
 
 refuse() {
@@ -24,7 +23,7 @@ if "$emulator" -list-avds </dev/null | tr -d '\r' | grep -qx "$avd"; then
 else
   avdmanager="$sdk/cmdline-tools/latest/bin/avdmanager"
   [ -f "$avdmanager.bat" ] && avdmanager="$avdmanager.bat"
-  echo no | "$avdmanager" create avd -n "$avd" -k "${E2E_IMAGE:-system-images;android-34;google_apis;$abi}" \
+  echo no | "$avdmanager" create avd -n "$avd" -k "${E2E_IMAGE:-system-images;android-34;default;$abi}" \
     -d "${E2E_DEVICE:-pixel_6}" || exit 2
   [ -d "$avd_home/$avd.avd" ] || refuse "avdmanager did not create $avd_home/$avd.avd"
   : >"$marker"
@@ -64,8 +63,8 @@ fi
 serial="emulator-$port"
 
 "$emulator" -avd "$avd" -port "$port" -memory "$memory" \
-  -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect \
-  -accel "${E2E_ACCEL:-auto}" -snapshot "$snapshot" -no-snapshot-save </dev/null >"$log" 2>&1 &
+  -cores "${E2E_CORES:-4}" -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect \
+  -accel "${E2E_ACCEL:-auto}" </dev/null >"$log" 2>&1 &
 pid=$!
 
 ours() { kill -0 "$pid" 2>/dev/null && [ "$(avd_of "$serial")" = "$avd" ]; }
@@ -97,9 +96,4 @@ ready || {
   echo "emulator $avd did not come up on $serial, see $log" >&2
   exit 1
 }
-if ! "$adb" -s "$serial" emu avd snapshot list </dev/null | grep -q "$snapshot"; then
-  "$adb" -s "$serial" shell input keyevent KEYCODE_WAKEUP </dev/null
-  "$adb" -s "$serial" emu avd snapshot save "$snapshot" </dev/null
-fi
-
 E2E_OWNED_SERIAL="$serial" ANDROID_SERIAL="$serial" "$@"
