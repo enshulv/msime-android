@@ -1,0 +1,84 @@
+name: e2e-smoke
+
+on:
+  pull_request:
+    paths:
+      - "app/src/main/**"
+      - "app/src/debug/**"
+      - "app/src/androidTest/**"
+      - "app/build.gradle.kts"
+      - "engine/**"
+      - "tests/e2e/**"
+      - "!**/*.md"
+      - ".github/workflows/e2e-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-smoke-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      E2E_IMAGE: system-images;android-34;default;x86_64
+      E2E_MEMORY: "4096"
+      E2E_CORES: "4"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: suite
+        run: |
+          if [ -f tests/e2e/smoke.sh ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::本仓还没有冒烟脚本，跳过"
+            echo "本仓还没有冒烟脚本，跳过" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: require hardware virtualization
+        if: ${{ steps.suite.outputs.present == 'true' }}
+        run: |
+          if [ ! -e /dev/kvm ]; then
+            echo "::error::不支持：这台机器没有硬件虚拟化（没有 /dev/kvm），模拟器测试没有运行"
+            exit 1
+          fi
+          sudo chmod a+rw /dev/kvm
+          if [ ! -r /dev/kvm ] || [ ! -w /dev/kvm ]; then
+            echo "::error::不支持：/dev/kvm 不可读写，模拟器测试没有运行"
+            exit 1
+          fi
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12 # v4.7.0
+        if: ${{ steps.suite.outputs.present == 'true' }}
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        if: ${{ steps.suite.outputs.present == 'true' }}
+        with:
+          path: /usr/local/lib/android/sdk/system-images/android-34/default/x86_64
+          key: system-image-android-34-default-x86_64
+      - name: install SDK packages
+        if: ${{ steps.suite.outputs.present == 'true' }}
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platform-tools" "emulator" "platforms;android-34" "cmake;3.22.1" "$E2E_IMAGE" >/dev/null
+      - name: pick the version to upgrade from
+        if: ${{ steps.suite.outputs.present == 'true' }}
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: echo "BASE=${PR_BASE:-origin/main}" >> "$GITHUB_ENV"
+      - run: bash tests/e2e/smoke.sh --base "$BASE" --out build/smoke
+        if: ${{ steps.suite.outputs.present == 'true' }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ steps.suite.outputs.present == 'true' && (failure() || cancelled()) }}
+        with:
+          name: e2e-smoke
+          path: build/smoke
+          if-no-files-found: warn
