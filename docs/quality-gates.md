@@ -12,6 +12,22 @@
 
 CI 只在 `main`、`develop` 的推送和 PR 上触发。PR 上另取基线版本的 `tools/`，对 PR 的树再查一遍，同一个 PR 删掉一项检查也躲不过这一遍。
 
+## PR 上按改动范围跳过
+
+只有目标分支是 `main`、`develop` 的 PR 会跳过检查，因为跳过的前提是基线全跑过；推送和叠在其他分支上的 PR 一律全跑。判定在 `tools/ci_scope.py`，PR 上用基线版本的那一份，基线没有时全跑。`gate` 用同一份脚本自己再算一次，和 `scope` 任务交来的不一致就失败。
+
+| PR 里改到的全部路径 | 跳过 |
+|---|---|
+| 只有 `docs/` 下的 `.md`、`README.md`、各级 `AGENTS.md` | `engine`、`sanitize`、`android` |
+| 另外只有应用代码：`app/src/main/java`、`kotlin`、`res`、`AndroidManifest.xml`、`app/src/debug`、`app/src/test/java`、`kotlin` | `engine`、`sanitize` |
+| 其他任何路径 | 不跳过 |
+
+应用目录里这几处仍然全跑：`res/font`、`res/raw`（随包资源）、`app/src/test/kotlin/app/msime/android/testing`（测试夹具）、`SettingKeys.kt` 与 `SettingCatalog.kt`（引擎测试会读）。`tools/tests/test_ci_scope.py` 扫描 `tests/`（`tests/e2e/` 除外）里提到的 `app/` 路径，认得写全的路径与目录、相对词库目录的 `/../` 写法、Python 的 `"app" / "src"` 写法；其中有会被跳过的就失败。用变量拼出来的路径它认不出，给引擎测试加读文件时要自己核对这张表。
+
+`checks` 任务从不跳过。应用单元测试整套跑，不按改动挑。`gate` 只接受判定为可跳过的任务以 `skipped` 结束；判定任务没成功、该跑的任务被跳过或取消，都算没过。`gate` 用的是基线的任务名单，所以改名或删除 `engine`、`sanitize`、`checks`、`android` 要分两个 PR：先改脚本，再改工作流。
+
+## 分支保护
+
 下面两项只有仓库管理员能在分支保护里打开，仓内做不到：
 
 - 把 CI 的 `gate` 设成必需检查，否则失败的 PR 仍然能合。
