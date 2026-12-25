@@ -10,7 +10,9 @@ import android.view.ViewGroup
 import android.widget.TextView
 import app.msime.android.core.MenuPanel
 import app.msime.android.engine.activeMode
+import app.msime.android.ime.HardwareController
 import app.msime.android.ime.QuickModes
+import app.msime.android.ime.Stroke
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayout
 import org.junit.Assert.assertEquals
@@ -128,5 +130,32 @@ class QuickModeMenuServiceTest {
 
         assertEquals(emptyList<String>(), keyboard.committed)
         assertEquals('V', keyboard.engine.activeMode())
+    }
+
+    private fun ServiceHarness.numberPad(code: Int, char: Char) {
+        val controller = service.privately("hardware")!!.privately("controller") as HardwareController
+        controller.onKeyDown(Stroke(code, char), 0L)
+    }
+
+    private fun committedAfter(before: Int, code: Int, char: Char, after: Int): List<String> {
+        val keyboard = ServiceHarness()
+        keyboard.hardware(KeyEvent.KEYCODE_V)
+        keyboard.hardware(before)
+        keyboard.numberPad(code, char)
+        keyboard.hardware(after)
+        keyboard.hardware(KeyEvent.KEYCODE_SPACE)
+        return keyboard.committed
+    }
+
+    @Test
+    fun theNumberPadDotAndSlashBelongToAnExpression() {
+        assertEquals(
+            listOf("4.5"),
+            committedAfter(KeyEvent.KEYCODE_9, KeyEvent.KEYCODE_NUMPAD_DIVIDE, '/', KeyEvent.KEYCODE_2)
+        )
+        assertEquals(
+            listOf("壹点伍"),
+            committedAfter(KeyEvent.KEYCODE_1, KeyEvent.KEYCODE_NUMPAD_DOT, '.', KeyEvent.KEYCODE_5)
+        )
     }
 }

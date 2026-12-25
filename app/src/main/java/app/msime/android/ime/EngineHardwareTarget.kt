@@ -53,7 +53,8 @@ class EngineHardwareTarget(private val engine: MsimeEngine, private val host: Ha
             panelOpen = host.panelOpen,
             app = host.app,
             numeric = host.numeric,
-            fullWidth = host.fullWidth
+            fullWidth = host.fullWidth,
+            inQuickMode = composing && engine.activeMode() != null
         )
     }
 
