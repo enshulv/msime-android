@@ -1,5 +1,9 @@
 # 手写识别
 
+管辖代码：尚无实现
+
+<!-- 不在本仓：android.handwriting_enabled android.handwriting_language android.handwriting_stroke_width -->
+
 ## 范围
 
 键盘里的手写面板：手指或触控笔写字，点候选上屏。识别在设备上完成。出厂关闭。

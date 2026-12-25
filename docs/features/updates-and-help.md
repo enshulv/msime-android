@@ -1,5 +1,9 @@
 # 检查更新、繁体显示与帮助关于
 
+管辖代码：尚无实现
+
+<!-- 不在本仓：tag_name html_url -->
+
 本页给实现与测试的人，规定三项功能：检查新版本、设置页繁体显示、帮助反馈与关于。设置分类和设置搜索见 [android-shell.md](android-shell.md)，代理与联网日志见 [network.md](network.md)。
 
 ## 范围

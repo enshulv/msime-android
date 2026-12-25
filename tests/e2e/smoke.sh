@@ -30,7 +30,13 @@ on_device() {
     "$adb" uninstall "$package" >/dev/null 2>&1 || true
   fi
   "$PYTHON" -u "$here/run.py" --adb "$adb" --apk "$new" --cases "$here/cases_smoke.py" --out "$out/smoke" || status=1
-  "$adb" logcat -b all -d >"$out/logcat.txt" 2>&1 || true
+  if [ -z "$old" ]; then
+    "$PYTHON" -u "$here/upgrade.py" --adb "$adb" -s "$ANDROID_SERIAL" --package "$package" \
+      --new "$new" --out "$out/reinstall" || status=1
+  fi
+  "$adb" logcat -b all -d >"$out/logcat-full.txt" 2>&1 || true
+  grep -iE "msime|inputmethod|input_method|ImeTracker|AndroidRuntime|FATAL|am_crash|am_anr" \
+    "$out/logcat-full.txt" >"$out/logcat.txt" || true
   return "$status"
 }
 

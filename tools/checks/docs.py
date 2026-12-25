@@ -1,99 +1,77 @@
-import posixpath
-import re
-from urllib.parse import unquote
+import json
+import os
+import sys
+from pathlib import Path
 
-AGENTS_LIMIT = 32 * 1024
-NOTES = ".agents/notes/"
-SKILLS = ".agents/skills/"
-POINTERS = ".claude/skills/"
-STATUS = {"implemented": "现行", "superseded": "已被取代", "rejected": "已否决"}
-_FENCE = re.compile(r"^[ \t]*(```|~~~).*?(^[ \t]*\1[ \t]*$|\Z)", re.M | re.S)
-_CODE_SPAN = re.compile(r"(`+)(?:(?!\1).)+?\1", re.S)
-_COMMENT = re.compile(r"<!--.*?-->", re.S)
-_LINK = re.compile(r"\]\(\s*(?:<([^<>\n]*)>|((?:[^()\s]|\([^()\s]*\))+))(?:\s+(?:\"[^\"\n]*\"|'[^'\n]*'))?\s*\)")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "org_context"))
 
+import context_baseline  # noqa: E402
+from check_repo_context import find_violations, removable  # noqa: E402
+from context_tree import CONFIG_PATH  # noqa: E402
+from checks.repo import Comparison, GitError, git  # noqa: E402
 
-def check(repo, files, report):
-    for path in files:
-        if path.endswith(".md"):
-            _check_links(repo, path, report)
-        if path.startswith(NOTES) and path.count("/") >= 4:
-            _check_note(repo, path, report)
-    if any(posixpath.basename(f) == "AGENTS.md" for f in files):
-        _check_agents(repo, report)
-    if any(f.startswith((SKILLS, POINTERS)) for f in files):
-        _check_skills(repo, report)
+RULES = {"link": "docs-link", "size": "docs-agents", "note-status": "docs-note", "skill-field": "docs-skill",
+         "skill-name": "docs-skill", "skill-copy": "docs-skill", "skill-pointer": "docs-skill",
+         "claude-import": "docs-claude", "fact": "docs-fact"}
+ALWAYS = {"links": {"every_document": True}, "skills": {"pointers": "required"},
+          "notes": {"states": ["implemented", "superseded", "rejected"]}}
 
 
-def _blank(match):
-    return "\n" * match.group().count("\n")
-
-
-def _check_links(repo, path, report):
-    text = repo.text(path)
-    for pattern in (_FENCE, _COMMENT, _CODE_SPAN):
-        text = pattern.sub(_blank, text)
-    for match in _LINK.finditer(text):
-        target = match.group(1) if match.group(1) is not None else match.group(2)
-        if re.match(r"[A-Za-z][A-Za-z0-9+.-]*:", target) or target.startswith(("#", "//", "/")):
-            continue
-        name = unquote(target.split("#")[0].split("?")[0])
-        if not name:
-            continue
-        resolved = posixpath.normpath(posixpath.join(posixpath.dirname(path), name))
-        if resolved == "." or resolved in repo.files() or repo.under(resolved) or resolved.startswith(".."):
-            continue
-        report.add("docs-link", path, "链接指向不存在的 %s" % target, "改成现在的相对路径，或删掉链接",
-                   text.count("\n", 0, match.start()) + 1)
-
-
-def _check_note(repo, path, report):
-    state = path.split("/")[2]
-    if state not in STATUS:
-        report.add("docs-note", path, "决策记录放在未知的状态目录 %s" % state, "用 " + "、".join(STATUS))
+def check(repo, files, report, base=None):
+    if base:
+        _check_ratchet(repo, base, report)
+    relevant = any(f.endswith(".md") or f == CONFIG_PATH for f in files)
+    if not relevant:
         return
-    match = re.search(r"^状态[:：]\s*(\S.*)$", repo.text(path), re.M)
-    if not match or not match.group(1).startswith(STATUS[state]):
-        report.add("docs-note", path, "状态行和所在目录 %s 不一致" % state,
-                   "写成「状态：%s」，或把文件移到对应状态的目录" % STATUS[state])
-
-
-def _check_agents(repo, report):
-    sizes = {posixpath.dirname(f): len(repo.bytes(f)) for f in repo.files() if posixpath.basename(f) == "AGENTS.md"}
-    for directory in sizes:
-        parts = directory.split("/") if directory else []
-        total = sum(sizes.get("/".join(parts[:i]), 0) for i in range(len(parts) + 1))
-        if total > AGENTS_LIMIT:
-            path = posixpath.join(directory, "AGENTS.md")
-            report.add("docs-agents", path, "从根到这一层的 AGENTS.md 合计 %d 字节，超过 %d" % (total, AGENTS_LIMIT),
-                       "把细节移进 docs/ 或 .agents/skills/，这里只留每次改动都要知道的规矩")
-
-
-def _front_matter(text):
-    match = re.match(r"---\n(.*?)\n---\n", text, re.S)
-    if not match:
-        return {}
-    return dict(re.findall(r"^([\w-]+):[ \t]*(.*?)[ \t]*$", match.group(1), re.M))
-
-
-def _skills(repo, prefix):
-    return {f[len(prefix):].split("/")[0]: f for f in repo.under(prefix) if f.endswith("/SKILL.md")}
-
-
-def _check_skills(repo, report):
-    sources, pointers = _skills(repo, SKILLS), _skills(repo, POINTERS)
-    for name, path in sources.items():
-        target = POINTERS + name + "/SKILL.md"
-        if name not in pointers:
-            report.add("docs-skill", target, "技能 %s 没有指针文件" % name,
-                       "新建它：front matter 照抄 %s，正文写「读 `%s` 并照做。」" % (path, path))
+    selected = set(files)
+    whole = len(selected) == len(repo.files())
+    registered = _registered(repo, report)
+    found_keys = set()
+    built = []
+    known = 0
+    for found in find_violations(repo.root, entry_required=False, defaults=ALWAYS, documents=None if whole else selected,
+                                 built=built):
+        if found.shadowed or not (whole or found.file in selected):
             continue
-        here, there = _front_matter(repo.text(pointers[name])), _front_matter(repo.text(path))
-        for field in ("name", "description"):
-            if not there.get(field) or here.get(field) != there.get(field):
-                report.add("docs-skill", target, "%s 和 %s 的不一致或缺失" % (field, path), "front matter 两边逐字相同")
-        if path not in repo.text(pointers[name]):
-            report.add("docs-skill", target, "指针没有指向 " + path, "正文写「读 `%s` 并照做。」" % path)
-    for name, path in pointers.items():
-        if name not in sources:
-            report.add("docs-skill", path, "指针 %s 没有对应的技能" % name, "技能内容写在 %s%s/SKILL.md" % (SKILLS, name))
+        if found.key in registered:
+            found_keys.add(found.key)
+            known += 1
+            continue
+        problem = found.message.partition("：")[2].partition("。改法：")
+        report.add(RULES[found.kind], found.file, problem[0], problem[2], found.line)
+    for line in removable(built) if whole else []:
+        report.note(line.removeprefix("提示："))
+    if known:
+        report.note("文档存量 %d 处，登记在 %s" % (known, context_baseline.DEFAULT_PATH))
+    gone = len(set(registered) - found_keys)
+    if whole and gone:
+        report.note("%s 里有 %d 条已经改好，单独开 PR 删掉" % (context_baseline.DEFAULT_PATH, gone))
+
+
+def _registered(repo, report):
+    if not repo.exists(context_baseline.DEFAULT_PATH):
+        return {}
+    entries, invalid = context_baseline.load(Path(repo.path(context_baseline.DEFAULT_PATH)))
+    for problem in invalid:
+        report.add("docs-fact", context_baseline.DEFAULT_PATH, problem, "照格式改这一条")
+    return entries
+
+
+def _check_ratchet(repo, base, report):
+    if not repo.exists(context_baseline.DEFAULT_PATH):
+        return
+    start = Comparison(repo, base).commit
+    try:
+        git(repo.root, "cat-file", "-e", "%s:%s" % (start, CONFIG_PATH))
+    except GitError:
+        return
+    target = {}
+    try:
+        written = json.loads(git(repo.root, "show", "%s:%s" % (start, context_baseline.DEFAULT_PATH)))
+        target = {(e["kind"], e["file"], e["target"]): e for e in written["violations"]}
+    except GitError:
+        pass
+    entries, _ = context_baseline.load(Path(repo.path(context_baseline.DEFAULT_PATH)))
+    for key in sorted(set(entries) - set(target)):
+        report.add("docs-fact", context_baseline.DEFAULT_PATH, "基线只准变少：相对 %s 多了一条 %s" % (base, " ".join(key)),
+                   "删掉这一条，改文档；仓外或还没实现的名字在那份文档里写 <!-- 不在本仓：名字 -->")

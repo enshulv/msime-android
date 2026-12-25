@@ -50,6 +50,14 @@ class Device:
         return self.shell(f"run-as {PACKAGE} sh -c {quoted}", data=data, check=check)
 
 
+def default_keyboard(device):
+    return device.shell("settings get secure default_input_method", check=False).strip()
+
+
+def wrong_keyboard(current):
+    return Failure(f"当前输入法是 {current}", IME, current)
+
+
 def wait_for(what, probe, timeout=TIMEOUT):
     deadline = time.monotonic() + timeout
     while True:
@@ -122,9 +130,25 @@ class Session:
             d.run_as("rm -rf shared_prefs databases cache code_cache; mkdir -p shared_prefs files; "
                      "for f in files/*; do case $f in files/dict|files/helpcode) ;; *) rm -rf \"$f\" ;; esac; done")
             d.run_as("cat > shared_prefs/msime_settings.xml", data=prefs_xml(self.prefs))
-        wait_for("input method listed by the system", lambda: IME in d.shell("ime list -a -s").split())
+        d.shell("am wait-for-broadcast-idle", check=False)
+        listed = wait_for("input method listed by the system", lambda: self.listed_keyboards())
+        for other in listed:
+            if other != IME:
+                d.shell(f"ime disable {other}", check=False)
         d.shell(f"ime enable {IME}; ime set {IME}")
+        current = default_keyboard(d)
+        if current != IME:
+            raise wrong_keyboard(current)
         d.adb("logcat", "-b", "all", "-c", check=False)
+
+    def listed_keyboards(self):
+        listed = self.device.shell("ime list -a -s").split()
+        return listed if IME in listed else None
+
+    def require_default(self):
+        current = default_keyboard(self.device)
+        if current and current != IME:
+            raise wrong_keyboard(current)
 
     def open(self, field):
         self.nonce = uuid.uuid4().hex[:12]
@@ -136,14 +160,15 @@ class Session:
             if not top or "E2eActivity" in top:
                 break
             self.device.shell("input keyevent KEYCODE_BACK")
-        wait_for(f"test page '{field}' with keyboard", lambda: (self.state() or {}).get("imeVisible"), 180)
+        wait_for(f"test page '{field}' with keyboard",
+                 lambda: (self.state() or {}).get("imeVisible") or self.require_default(), 180)
         self.wait_ready()
 
     def wait_ready(self):
         def ready():
             self._nodes = {}
             toolbar = self.find(ID + "toolbar")
-            return toolbar is not None and len(toolbar) > 0
+            return toolbar is not None and len(toolbar) > 0 or self.require_default()
         wait_for("keyboard engine ready (toolbar shown)", ready, 180)
 
     def use_layout(self, name):
@@ -211,7 +236,10 @@ class Session:
 
     def bounds(self, name, refresh=False):
         if refresh or name not in self._nodes:
-            node = wait_for(f"view {name}", lambda: self.find(ID + name))
+            def shown():
+                node = self.find(ID + name)
+                return node if node is not None else self.require_default()
+            node = wait_for(f"view {name}", shown)
             self._nodes[name] = _bounds(node)
         return self._nodes[name]
 

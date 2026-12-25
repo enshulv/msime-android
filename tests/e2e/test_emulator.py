@@ -151,6 +151,23 @@ class DeviceScripts(unittest.TestCase):
                                     env=env, capture_output=True, encoding="utf-8", timeout=60)
         self.assertEqual(2, result.returncode, result.stderr)
 
+    def test_without_an_old_version_the_apk_is_installed_over_itself_and_checked(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, text in (("python3", '#!/bin/bash\necho "$*" >>"$FAKE/log"\n'), ("adb", "#!/bin/bash\n")):
+                (root / name).write_text(text, encoding="utf-8", newline="\n")
+                (root / name).chmod(0o755)
+            env = dict(os.environ, ANDROID_SERIAL="emulator-5580", E2E_OWNED_SERIAL="emulator-5580",
+                       FAKE=root.as_posix(), PATH=str(root) + os.pathsep + os.environ["PATH"])
+            result = subprocess.run([shutil.which("bash"), (HERE / "smoke.sh").as_posix(), "--on-device",
+                                     (root / "adb").as_posix(), "new.apk", "", root.as_posix()],
+                                    env=env, capture_output=True, encoding="utf-8", timeout=60)
+            calls = [line for line in (root / "log").read_text(encoding="utf-8").splitlines() if " -c " not in f" {line}"]
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("cases_smoke.py", calls[0])
+        self.assertIn("upgrade.py", calls[1])
+        self.assertIn("--new new.apk", calls[1])
+
 
 if __name__ == "__main__":
     unittest.main()

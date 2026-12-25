@@ -1,5 +1,14 @@
 # 语音输入
 
+管辖代码：尚无实现
+
+<!-- 不在本仓：stream_inline_preedit asr_provider asr_resource_id model_name enable_itn enable_punc enable_ddc show_utterances -->
+<!-- 不在本仓：result_type end_window_size force_to_speech_time bigmodel_async polish_text polish_prompt_id custom_1 custom_3 -->
+<!-- 不在本仓：hotkey_ralt hotkey_ctrl_f9 hotkey_ctrl_win hotkey_rctrl_ralt hotkey_hold_space_lock voice_input local_asr_model asr_app_key -->
+<!-- 不在本仓：doubao_auth_mode asr_endpoint asr_model doubao_enable_itn doubao_enable_punc doubao_enable_ddc doubao_enable_nonstream doubao_boosting_table_id -->
+<!-- 不在本仓：polish_provider polish_endpoint polish_model polish_thinking polish_prompt_custom_1 start_sound end_sound mute_system_audio -->
+<!-- 不在本仓：commit_mode -->
+
 ## 范围
 
 键盘上的麦克风键录一段话，经语音识别和可选的文本润色后写进当前输入框。出厂关闭。

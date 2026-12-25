@@ -7,9 +7,11 @@ assignees: []
 ---
 
 ## 来源（固定基线）
+
+<!-- 不在本仓：docs/features.md installer/ -->
 - 上游仓与固定 commit：`MSIME-Windows @ d82203581061` 和/或 `msime @ 4d61487564`
 - 相关源码：`engine/...`、`server/src/...`、`msime/crates/engine/src/nine_key*`（列具体文件）
-- 功能说明：对应 `docs/features.md` / `installer/default_config/config.default.toml` / `docs/porting-from-msime-engine.md`
+- 功能说明：对应 `docs/features.md` / `installer/default_config/config.default.toml` / `docs/features/`
 
 ## Android 落点
 - 引擎：`engine/include/msime/...`、`engine/src/...`

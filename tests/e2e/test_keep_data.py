@@ -25,12 +25,47 @@ class FreshlyInstalled(unittest.TestCase):
         self.assertEqual(4, commands[:enable].count("ime list -a -s"))
 
 
+class TheKeyboardUnderTestIsTheOnlyOne(unittest.TestCase):
+    def reset_commands(self, device):
+        with mock.patch.object(driver.time, "sleep", lambda s: None):
+            driver.Session(device, None, {}).reset()
+        return device.commands
+
+    def test_other_keyboards_are_disabled_and_the_broadcasts_drained_before_ours_is_set(self):
+        commands = self.reset_commands(Recorder())
+        stop = commands.index(f"am force-stop {driver.PACKAGE}")
+        drained = commands.index("am wait-for-broadcast-idle")
+        disabled = commands.index("ime disable com.example.other/.Keyboard")
+        chosen = next(i for i, c in enumerate(commands) if "ime set" in c)
+        self.assertTrue(stop < drained < chosen and disabled < chosen, commands)
+        self.assertNotIn(f"ime disable {driver.IME}", commands)
+        self.assertIn("settings get secure default_input_method", commands[chosen:])
+
+    def test_a_keyboard_that_did_not_become_the_default_fails_at_once_and_is_named(self):
+        device = Recorder()
+        device.current = "com.example.other/.Keyboard"
+        with self.assertRaises(driver.Failure) as raised:
+            self.reset_commands(device)
+        self.assertIn("当前输入法是 com.example.other/.Keyboard", raised.exception.what)
+
+
 class UpgradedDevice:
-    def __init__(self, can_set=True, drops_on_install=False):
+    def __init__(self, can_set=True, drops_on_install=False, drops_late=False):
         self.ime, self.can_set, self.drops = SYSTEM_IME, can_set, drops_on_install
+        self.late, self.pending, self.enabled = drops_late, False, set()
+        self.enabled_at_install = None
 
     def __call__(self, command):
         words = " ".join(command[command.index("-s") + 2:])
+        if words == "shell ime list -a -s":
+            return f"{SYSTEM_IME}\n{driver.IME}\n".encode()
+        if words.startswith("shell ime enable"):
+            self.enabled.add(words.split()[-1])
+        if words == "shell am wait-for-broadcast-idle" and self.pending:
+            self.ime, self.pending = SYSTEM_IME, False
+        if words.startswith("install"):
+            self.enabled_at_install = set(self.enabled)
+            self.pending = self.late
         if words.startswith("shell am force-stop") and self.ime == driver.IME:
             self.ime = SYSTEM_IME
         if words.startswith("shell ime set") and self.can_set:
@@ -64,6 +99,14 @@ class UpgradeKeepsTheDefaultKeyboard(unittest.TestCase):
         self.assertEqual(1, code)
         self.assertIn("默认输入法", out)
 
+    def test_it_fails_when_the_default_is_only_lost_once_the_broadcasts_arrive(self):
+        self.assertEqual(1, self.check(UpgradedDevice(drops_late=True))[0])
+
+    def test_another_keyboard_is_there_to_be_switched_to_during_the_install(self):
+        device = UpgradedDevice()
+        self.check(device)
+        self.assertIn(SYSTEM_IME, device.enabled_at_install)
+
     def test_it_fails_when_the_keyboard_was_never_the_default(self):
         code, out = self.check(UpgradedDevice(can_set=False))
         self.assertEqual(1, code)
@@ -89,7 +132,10 @@ class Recorder:
         self.commands.append(command)
         if command == "ime list -a -s":
             self.listed_after -= 1
-            return "" if self.listed_after >= 0 else driver.IME + "\n"
+            others = "com.example.other/.Keyboard\n"
+            return others if self.listed_after >= 0 else others + driver.IME + "\n"
+        if command.startswith("settings get secure default_input_method"):
+            return getattr(self, "current", driver.IME) + "\n"
         return ""
 
     def run_as(self, command, **_):

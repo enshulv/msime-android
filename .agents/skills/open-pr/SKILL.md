@@ -5,6 +5,8 @@ description: 准备开 PR、更新 PR 正文，或检查一个分支能不能提
 
 # 开 PR
 
+<!-- 不在本仓：tools/dictionary/ -->
+
 ## 开之前
 
 - `tools/gate.sh` 在最终版本上全部通过。审查之后又改过代码，要重新跑。

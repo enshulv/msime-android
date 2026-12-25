@@ -1,5 +1,7 @@
 # 随包资源
 
+管辖代码：`contracts/assets.toml`、`contracts/dependencies.toml`
+
 登记表是 [contracts/assets.toml](../contracts/assets.toml)：`app/src/main/assets/` 与 `app/src/main/res/font/` 下的每个文件一段，记 SHA256、来源、许可。`tools/check.py` 比对登记表和实际文件。
 
 ## 来源与许可

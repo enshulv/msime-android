@@ -1,5 +1,9 @@
 # 调频与用户词学习
 
+管辖代码：`engine/src/learning/`
+
+<!-- 不在本仓：wubi_mode input.enter_learns_english_word -->
+
 本规格规定选词之后候选顺序怎样变化、用户词怎样产生和删除、这些数据怎样落盘。词库管理页的操作在 [dictionary-management.md](dictionary-management.md)。
 
 ## 范围
@@ -424,7 +428,7 @@ UTF-8，`\n` 换行。每行是 `内容<Tab>校验`，校验为内容字节的 C
 | 1 | 记录格式、写入、加载恢复、压缩、中断点测试 | `engine/src/learning/` | 无 |
 | 2 | 迁移旧数据（原样搬进新存储，权重仍是选词次数，种类一律 `pinyin`），现有学习行为改走新存储，行为不变 | `learning`、`session`、`app` 的 `engine` 包 | 1 |
 | 3 | 有效权重与删除记录接入打分；置顶、删除改用新语义；迁移改为从已发布的旧文件直接按下面的归类与换算表得出有效权重 | `learning`、`lookup` | 2 |
-| 4 | 调频模式、触发次数、步长、分方案 | `learning`、`contracts/settings.toml`、设置页 | 3 |
+| 4 | 调频模式、触发次数、步长、分方案 | `learning`、`contracts/settings/`、设置页 | 3 |
 | 5 | 固定位置 | `learning`、`arrangement` | 3 |
 | 6 | 逐段造词、临时词、回车学习英文 | `learning`、`session` | 3 |
 | 7 | 长按菜单 | `candidates`、`ime` | 3、5 |

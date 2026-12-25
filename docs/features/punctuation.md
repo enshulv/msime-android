@@ -1,5 +1,9 @@
 # 标点
 
+管辖代码：`engine/src/punctuation/`
+
+<!-- 不在本仓：input.discard_spelling_on_blur -->
+
 中文标点表、成对补全、智能标点、顿号键位、标点锁定，以及离开输入框时未选词拼音的去留。
 
 ## 范围
@@ -270,7 +274,7 @@
 
 ## 怎么拆着做
 
-1. 标点表、顿号开关、标点锁定：`punctuation`、`contracts/settings.toml`。
+1. 标点表、顿号开关、标点锁定：`punctuation`、`contracts/settings/`。
 2. 组合中按标点先上屏候选：`session`。依赖 1。
 3. 成对补全与跨过右半符号：`punctuation`，Android `ime` 的 `EditorGateway`。依赖 1。
 4. 智能标点四子项：判定在 `punctuation`，改写在 `ime`。依赖 1。

@@ -79,15 +79,19 @@ def main(argv=None):
     app = App(args.adb, args.serial, args.package)
     ime = args.package + "/" + driver.IME.split("/", 1)[1]
     before = app.snapshot()
+    app.adb("shell", "am", "wait-for-broadcast-idle")
+    for other in app.adb("shell", "ime", "list", "-a", "-s").split():
+        app.adb("shell", "ime", "enable", other)
     app.adb("shell", "ime", "enable", ime)
     app.adb("shell", "ime", "set", ime)
     set_before = app.default_ime()
     if set_before != ime:
         print(f"FAIL: 升级前默认输入法没能设成 {ime}，读到 {set_before}")
         return 1
-    app.adb("install", "-r", str(Path(args.new).resolve()))
+    app.adb("install", "-r", "-t", str(Path(args.new).resolve()))
     app.adb("shell", "monkey", "-p", args.package, "-c", "android.intent.category.LAUNCHER", "1")
     time.sleep(20)
+    app.adb("shell", "am", "wait-for-broadcast-idle")
     set_after = app.default_ime()
     after = app.snapshot()
     missing = lost(before, after)

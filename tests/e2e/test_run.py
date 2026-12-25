@@ -47,7 +47,7 @@ class Evidence(unittest.TestCase):
         session = type("Session", (FakeSession,), {"crash": crash, "broken_step": broken})
         with tempfile.TemporaryDirectory() as directory, mock.patch.object(driver, "Session", session):
             result = run.run_case(None, case, Path(directory))
-            path = Path(directory, "one", "logcat.txt")
+            path = Path(directory, "one", "logcat-full.txt")
             return result, path.read_text(encoding="utf-8") if path.exists() else None
 
     def test_a_crash_that_breaks_a_step_is_named_in_the_result_and_the_log_is_kept(self):
@@ -72,6 +72,37 @@ class Evidence(unittest.TestCase):
     def test_a_pass_writes_no_log(self):
         result, log = self.run_one()
         self.assertEqual(("PASS", None), (result["status"], log))
+
+
+class WaitingForTheKeyboard(unittest.TestCase):
+    def test_another_keyboard_coming_up_fails_at_once_and_is_named(self):
+        device = mock.Mock()
+        device.shell.side_effect = lambda command, **_: (
+            "com.example.other/.Keyboard\n" if "default_input_method" in command else "")
+        session = driver.Session(device, None, {})
+        session.state = lambda: {"imeVisible": False}
+        session.dump = lambda: ET.Element("displays")
+        clock = iter(range(0, 100000, 1))
+        for waiting in (lambda: session.open("text"), session.wait_ready, lambda: session.bounds("keyboard_view")):
+            with mock.patch.object(driver.time, "monotonic", lambda: next(clock)), \
+                    mock.patch.object(driver.time, "sleep", lambda s: None), \
+                    self.assertRaises(driver.Failure) as raised:
+                waiting()
+            self.assertIn("当前输入法是 com.example.other/.Keyboard", raised.exception.what)
+
+
+class Logs(unittest.TestCase):
+    def test_the_log_keeps_our_lines_and_the_whole_of_it_goes_beside(self):
+        lines = ["I InputMethodManagerService: switched", "D Gms: noise", "I am_proc: app.msime.android.dev",
+                 "E AndroidRuntime: FATAL EXCEPTION", "W SurfaceFlinger: noise", "I ImeTracker: onShown"]
+        session = mock.Mock()
+        session.full_log.return_value = "\n".join(lines) + "\n"
+        with tempfile.TemporaryDirectory() as directory:
+            run.keep_log(session, Path(directory))
+            kept = Path(directory, "logcat.txt").read_text(encoding="utf-8").splitlines()
+            whole = Path(directory, "logcat-full.txt").read_text(encoding="utf-8").splitlines()
+        self.assertEqual([lines[0], lines[2], lines[3], lines[5]], kept)
+        self.assertEqual(lines, whole)
 
 
 class OwnedDevice(unittest.TestCase):

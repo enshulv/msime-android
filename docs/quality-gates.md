@@ -1,5 +1,9 @@
 # 质量闸门
 
+管辖代码：`tools/checks/`、`tools/gate.py`、`tools/check.py`、`tools/check_pr.py`、`tools/org_context/`、`.github/workflows/ci.yml`、`.github/context.toml`
+
+<!-- 不在本仓：app/src/test/java SettingCatalog.kt tools/dictionary/ -->
+
 规则尽量做成会失败的检查，文字只留给机器判断不了的部分。闸门误报时先修闸门，不在文档里教人绕过。同一道闸门在本地和 CI 里跑的是同一个脚本。
 
 ## 三个时机
@@ -35,32 +39,33 @@ CI 只在 `main`、`develop` 的推送和 PR 上触发。PR 上另取基线版�
 
 ## 闸门清单
 
-| 闸门 | 守住什么 | 实现 |
-|---|---|---|
-| 生成文件 | `contracts/settings/` 改了却没重新生成 | `tools/check.py` |
-| 设置契约 | 缺默认值、越界默认值、机密项没标记、与 Windows 默认值不同却没写理由 | `tools/check.py` |
-| 设置键名 | `app/src/main` 的 Kotlin 里手写契约的存储键名或 `opt_` 开头的字面量 | `tools/check.py` |
-| 已发布的设置 | 相对基线，存储键不见了，或类型、`stored_as`、默认值、枚举已有取值变了。新的一项写 `migrated_from` 并带迁移测试时放行 | `tools/check.py --base <基线>` |
-| 代码位置 | 代码文件不在 `contracts/boundaries.toml` 登记的根目录里；`package` 与目录不一致 | `tools/check.py` |
-| 构建依赖 | Gradle 模块、插件、仓库、依赖、下载地址没登记在 `contracts/dependencies.toml`，或在固定的块之外声明 | `tools/check.py` |
-| 依赖方向 | 视图引用引擎、服务互相引用、在 `net` 之外联网（含 JNI 目录；端到端测试页里的 `WebView` 除外）、在 `ime.EditorGateway` 之外写编辑框 | `tools/check.py` |
-| 生长位置 | 出现没登记的引擎模块或 Android 包；`legacy` 例外表变长；超过登记的行数上限；上限的路径匹配不到文件 | `tools/check.py` |
-| 只许收紧 | 相对基线放宽了上限、层次、引用权、例外表或源码根，而同一个改动里有产品代码 | `tools/check.py --base <基线>` |
-| 改闸门单独走 | 同一个改动里既改 `tools/`（词库构建 `tools/dictionary/` 除外，它按产品代码算）、`.github/`、`.githooks/`、`contracts/boundaries.toml`、`app/lint.xml`、`.editorconfig`、`.clang-format`，又改产品代码。只收紧上限、只删豁免的除外；基线还没有闸门文件时跳过 | `tools/check.py --base <基线>` |
-| 语言 | 新增 Java 文件、引入 Rust | `tools/check.py` |
-| 资源与二进制 | 随包文件、`res/raw`、`.jar`、`.aar` 和任何二进制文件没登记来源、许可，或 SHA256 对不上 | `tools/check.py` |
-| 机密 | 提交了像密钥的字符串 | `tools/check.py` |
-| 文档 | 链接失效、`AGENTS.md` 超长、决策记录状态与目录不符、技能指针不同步 | `tools/check.py` |
-| 改行为要带测试 | 改了 `engine/src` 或 `app/src/main` 的代码，却没有新增或改动任何测试的内容；测试的断言净减少 | `tools/check.py --base <基线>` |
-| 新测试咬得住 | 每个改到 `engine/` 或 `app/src/main` 的 `fix` 提交，拿它自己改的测试跑它修复前的代码，要有这些测试里的用例失败。没有这类提交而 PR 标题是 `fix` 时，拿整个 PR 对基线做同样的事。编译不过、环境故障都不算失败 | `tools/prove_red.sh` |
-| 引擎测试 | 行为回归 | `tests/run_tests.sh` |
-| 内存与未定义行为 | 越界、释放后使用、整数溢出 | 同一批测试加 ASan、UBSan |
-| 工作流权限与固定版本 | 工作流声明了只读以外的权限，或 action 没固定到提交号 | `tools/tests/test_workflows.py` |
-| 改动行覆盖 | 引擎里新写的代码没有任何测试执行过 | `tools/changed_coverage.py` |
-| 警告 | 编译警告当错误 | `engine/CMakeLists.txt`、Gradle |
-| 格式与 lint | clang-format、ktlint、Android Lint | `tools/gate.sh` |
-| 单元测试与 APK | Kotlin 逻辑、能不能编过 | Gradle |
-| PR 正文 | 缺验证记录、缺独立审查结论、带 AI 生成标记；改了重放基准或 JVM 金样没写原因；新增构建依赖没写明 | `tools/check_pr.py` |
+| 闸门 | 守住什么 | 规则 | 实现 |
+| --- | --- | --- | --- |
+| 生成文件 | `contracts/settings/` 改了却没重新生成 | `settings` | `tools/check.py` |
+| 设置契约 | 缺默认值、越界默认值、机密项没标记、与 Windows 默认值不同却没写理由 | `settings` | `tools/check.py` |
+| 设置键名 | `app/src/main` 的 Kotlin 里手写契约的存储键名或 `opt_` 开头的字面量 | `settings` | `tools/check.py` |
+| 已发布的设置 | 相对基线，存储键不见了，或类型、`stored_as`、默认值、枚举已有取值变了。新的一项写 `migrated_from` 并带迁移测试时放行 | `settings-ratchet` | `tools/check.py --base <基线>` |
+| 代码位置 | 代码文件不在 `contracts/boundaries.toml` 登记的根目录里；`package` 与目录不一致 | `location` | `tools/check.py` |
+| 构建依赖 | Gradle 模块、插件、仓库、依赖、下载地址没登记在 `contracts/dependencies.toml`，或在固定的块之外声明 | `dependency-registry` | `tools/check.py` |
+| 依赖方向 | 视图引用引擎、服务互相引用、在 `net` 之外联网（含 JNI 目录；端到端测试页里的 `WebView` 除外）、在 `ime.EditorGateway` 之外写编辑框 | `dependency`、`api` | `tools/check.py` |
+| 生长位置 | 出现没登记的引擎模块或 Android 包；`legacy` 例外表变长；超过登记的行数上限；上限的路径匹配不到文件 | `growth` | `tools/check.py` |
+| 只许收紧 | 相对基线放宽了上限、层次、引用权、例外表或源码根，而同一个改动里有产品代码 | `ratchet` | `tools/check.py --base <基线>` |
+| 改闸门单独走 | 同一个改动里既改 `tools/`（词库构建 `tools/dictionary/` 除外，它按产品代码算）、`.github/`、`.githooks/`、`contracts/boundaries.toml`、`app/lint.xml`、`.editorconfig`、`.clang-format`，又改产品代码。只收紧上限、只删豁免的除外；基线还没有闸门文件时跳过 | `gate-scope` | `tools/check.py --base <基线>` |
+| 语言 | 新增 Java 文件、引入 Rust | `language` | `tools/check.py` |
+| 资源与二进制 | 随包文件、`res/raw`、`.jar`、`.aar` 和任何二进制文件没登记来源、许可，或 SHA256 对不上 | `asset` | `tools/check.py` |
+| 机密 | 提交了像密钥的字符串 | `secret` | `tools/check.py` |
+| 文档 | 链接失效；写到的本仓路径、命令、设置键、名字找不到；`AGENTS.md` 超长；决策记录状态与目录不符；技能指针不同步；规格没登记管哪些代码；硬规则没标明由谁守；清单与来源对不上；相对基线分支，`.github/context-baseline.json` 多了条目 | `docs-link`、`docs-agents`、`docs-note`、`docs-skill`、`docs-claude`、`docs-fact` | `tools/check.py` |
+| 规格会过期或缺一块 | 新增了用户看得到的设置（存进配置或是密钥，`internal` 里单列的除外）而没有任何规格写到它的键；改了设置的默认值、可选项、范围或删了设置，规格里写着旧值的那一行原样还在；规格用引号引用的界面文字代码里已经没有。规格只指向设置总表、没写具体值的不算。改规格，或在 PR 正文单独写一行「文档：不需要，理由」 | — | `tools/check_pr.py --base <基线>` |
+| 改行为要带测试 | 改了 `engine/src` 或 `app/src/main` 的代码，却没有新增或改动任何测试的内容；测试的断言净减少 | `tests` | `tools/check.py --base <基线>` |
+| 新测试咬得住 | 每个改到 `engine/` 或 `app/src/main` 的 `fix` 提交，拿它自己改的测试跑它修复前的代码，要有这些测试里的用例失败。没有这类提交而 PR 标题是 `fix` 时，拿整个 PR 对基线做同样的事。编译不过、环境故障都不算失败 | — | `tools/prove_red.sh` |
+| 引擎测试 | 行为回归 | — | `tests/run_tests.sh` |
+| 内存与未定义行为 | 越界、释放后使用、整数溢出 | — | 同一批测试加 ASan、UBSan |
+| 工作流权限与固定版本 | 工作流声明了只读以外的权限，或 action 没固定到提交号 | — | `tools/tests/test_workflows.py` |
+| 改动行覆盖 | 引擎里新写的代码没有任何测试执行过 | — | `tools/changed_coverage.py` |
+| 警告 | 编译警告当错误 | — | `engine/CMakeLists.txt`、Gradle |
+| 格式与 lint | clang-format、ktlint、Android Lint | — | `tools/gate.sh` |
+| 单元测试与 APK | Kotlin 逻辑、能不能编过 | — | Gradle |
+| PR 正文 | 缺验证记录、缺独立审查结论、带 AI 生成标记；改了重放基准或 JVM 金样没写原因；新增构建依赖没写明 | — | `tools/check_pr.py` |
 
 ## 期望文件
 
@@ -70,6 +75,11 @@ CI 只在 `main`、`develop` 的推送和 PR 上触发。PR 上另取基线版�
 
 下面这些改法闸门拦不住，靠独立审查：
 
+- 规格写错了、或意思和代码对不上，闸门查不出来。它只保证写到的名字存在、行为变了时有人被问到、清单和来源一致。意思这一层靠独立审查。
+- 引用核对只看代码里有没有这个标识符，任何非 Markdown 文件里出现过都算。不看：全小写的单个单词、中文名称、没加反引号的写法、非 shell 代码块、首段写错的目录、前缀写错的设置键。常见平台与库名在内置名单里，不核对。
+- 联动只看三样：设置键、规格里写着的设置取值、规格用引号引用的界面文字。行为变了但规格用自己的话描述、没写这三样时，闸门看不见；期望文件的改动由「期望文件改动」那一行交代。
+- `docs/settings.md` 的「规格」列按文件名取第一份提到该键的规格，可能不是最主要的那份。
+- `docs/archive/` 里带仓外快照标记的文档不核对引用。
 - 密钥拆成几段字符串再拼起来，机密扫描看不见。
 - 改动行覆盖按总行数算 80%，大改动里可以有五分之一没执行过；没被编译到的头文件不计；JNI 桥与 Kotlin 不在范围内。
 - 联网与写编辑框按名字查，经反射拼出类名、或经第三方库间接调用时看不见。

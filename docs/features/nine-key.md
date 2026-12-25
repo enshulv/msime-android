@@ -1,5 +1,10 @@
 # 九宫格拼音
 
+管辖代码：`engine/src/**/nine_key*`、`engine/src/resources/grid.cpp`、`engine/src/resources/t9_index.cpp`
+
+<!-- 不在本仓：general.cn_en_mixed_input_first_page_count android.grid_helpcode android.quanpin_helpcode_strict android.nine_key_precise general.cn_en_mixed_input_min_chars general.symbol_mixed_input utility.mixed_candidates linear_step -->
+<!-- 不在本仓：kHanyuPinlu -->
+
 9 键、14 键、18 键全拼：一个键代表几个字母，引擎从组码里切出所有可能的拼音并排出候选。
 
 ## 1. 范围

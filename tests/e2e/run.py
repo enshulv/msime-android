@@ -4,6 +4,7 @@ import fnmatch
 import importlib.util
 import json
 import os
+import re
 import shutil
 import sys
 import time
@@ -86,9 +87,15 @@ def read_crashes(session, result):
         return ""
 
 
+RELEVANT_LOG = re.compile(r"msime|inputmethod|input_method|ImeTracker|AndroidRuntime|FATAL|am_crash|am_anr", re.I)
+
+
 def keep_log(session, shot_dir):
     try:
-        (shot_dir / "logcat.txt").write_text(session.full_log(), encoding="utf-8")
+        log = session.full_log()
+        (shot_dir / "logcat-full.txt").write_text(log, encoding="utf-8")
+        relevant = [line for line in log.splitlines() if RELEVANT_LOG.search(line)]
+        (shot_dir / "logcat.txt").write_text("".join(line + "\n" for line in relevant), encoding="utf-8")
     except Exception as error:
         print(f"      no log: {error!r}", flush=True)
 

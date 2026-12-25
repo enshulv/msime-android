@@ -25,7 +25,8 @@ bash tests/e2e/batch.sh app/build/outputs/apk/debug/app-debug.apk build/results/
 只跑几个用例时，让 `emulator.sh` 直接带 `run.py`：
 
 ```bash
-bash tests/e2e/emulator.sh python3 tests/e2e/run.py --apk app/build/outputs/apk/debug/app-debug.apk -k 'smoke*'
+bash tests/e2e/emulator.sh \
+  python3 tests/e2e/run.py --apk app/build/outputs/apk/debug/app-debug.apk -k 'smoke*'
 ```
 
 | 参数 | 含义 |
@@ -41,7 +42,11 @@ bash tests/e2e/emulator.sh python3 tests/e2e/run.py --apk app/build/outputs/apk/
 | `--list` | 列出用例 |
 
 有用例失败、出错，或标了已知失败却通过时，退出码非零。失败会打印用例、步骤、期望值、实际值和当时的截图，
-没通过的用例在自己的结果目录里留一份 `logcat.txt`。用例期间应用崩溃一律算失败，标了已知失败的也一样。
+没通过的用例在自己的结果目录里留两份日志：`logcat.txt` 只有与输入法有关的行，
+`logcat-full.txt` 是全的。
+
+每条用例开始时停用模拟器里的其他输入法，把被测应用设为默认并读回确认；等键盘时发现默认输入法换了人，
+当场失败并写出当前是哪一个。用例期间应用崩溃一律算失败，标了已知失败的也一样。
 
 用例按中文文字找按钮和条目，模拟器是英文时 `run.py` 先把系统语言切成中文。
 
@@ -56,7 +61,8 @@ ANDROID_HOME=<SDK 目录> bash tests/e2e/smoke.sh --base origin/main
 
 它构建当前树的调试包，在模拟器上各打一次拼音、五笔和英文，并检查崩溃日志。给了 `--base` 时先装基线的包、
 造一条短语、学一个词、改一个设置，把它设为默认输入法，再覆盖安装当前的包，核对数据和默认输入法都还在。
-`--base` 不是一个存在的提交时报错；基线里还没有测试页时跳过升级检查，并打印一行说明。
+`--base` 不是一个存在的提交时报错；基线里还没有测试页时跳过升级检查，并打印一行说明。没有旧包可比时，
+改为把当前的包在自己上面再覆盖安装一次，核对设置和默认输入法还在（结果在 `reinstall/`）。
 两个包在同一台机器上打，签名相同。结果、截图和 `logcat.txt` 在 `build/smoke`。
 
 调试包已经打好时用 `--apk 当前.apk`，基线的用 `--base-apk 基线.apk`，脚本就不再构建。

@@ -1,5 +1,10 @@
 # 安卓壳层：设置与交互
 
+管辖代码：`app/src/main/java/app/msime/android/ime/`、`app/src/main/java/app/msime/android/core/MsimeInputService.kt`、`app/src/main/java/app/msime/android/settings/`、`app/src/main/java/app/msime/android/home/`
+
+<!-- 不在本仓：skin.toml chinese_japanese input.ime_mode_scope input.vim_mode_apps android.candidate_swipe_paging input.default_ime_mode general.paging_minus_equal -->
+<!-- 不在本仓：general.paging_comma_period general.paging_brackets general.paging_tab general.paging_page_up_down general.candidate_arrow_navigation input.shuangpin_preedit_mode -->
+
 本页给实现与测试的人，规定设置页结构、语言与模式、按应用记忆、敏感输入、外接键盘、候选条外观、长按菜单、主题、字体，以及改动时不得回归的现有能力。
 
 ## 范围
@@ -410,7 +415,7 @@ Windows 的悬浮工具栏、屏幕键盘、手写和语音窗口主题不单列
 
 | 步 | 内容 | 落点 | 依赖 |
 |---|---|---|---|
-| 1 | 设置项进契约，迁移旧键 | `contracts/settings.toml`、`settings` | 无 |
+| 1 | 设置项进契约，迁移旧键 | `contracts/settings/`、`settings` | 无 |
 | 2 | 修敏感输入框判断与记录 | `ime`、`data` | 无，单独提交 |
 | 3 | 设置分类页与搜索 | `settings.ui` | 1 |
 | 4 | 按应用记忆、默认语言、标点锁定 | `ime` | 1 |

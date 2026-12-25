@@ -19,7 +19,7 @@ def run_checks(root, files=None, base=None):
         places.check(repo, layout, selected, report)
     assets.check(repo, selected, report)
     secret_scan.check(repo, selected, report)
-    docs.check(repo, selected, report)
+    docs.check(repo, selected, report, base)
     if not scoped or any(f.endswith((".gradle.kts", ".gradle")) or f == gradle.REGISTRY for f in selected):
         gradle.check(repo, report)
     if not scoped:
