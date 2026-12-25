@@ -46,8 +46,12 @@ class RobolectricRuntimeTest {
 
     @Test
     fun anSdkWithoutARuntimeIsReported() {
-        val asked = listOf("@Config(sdk = [34, 28])", "@Config(sdk = [Build.VERSION_CODES.P])", "sdk=28",
-            "@Config(minSdk = 29)")
+        val asked = listOf(
+            "@Config(sdk = [34, 28])",
+            "@Config(sdk = [Build.VERSION_CODES.P])",
+            "sdk=28",
+            "@Config(minSdk = 29)"
+        )
         for (text in asked) assertEquals(text, 1, runtimeProblems(text, setOf("34")).size)
         assertEquals(emptyList<String>(), runtimeProblems("@Config(sdk = [34], qualifiers = \"zh\")", setOf("34")))
     }
