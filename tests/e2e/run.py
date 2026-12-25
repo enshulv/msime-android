@@ -153,6 +153,8 @@ def run_case(device, case, out, keep=False):
     except driver.Failure as failure:
         result.update(status="FAIL", step=failure.what, expected=failure.expected, actual=failure.actual,
                       screenshot=failure_shot(session))
+    except driver.Unreachable as error:
+        result.update(status="ERROR", step="设备连不上", expected="a device that answers", actual=str(error))
     except Exception as error:
         result.update(status="ERROR", step="driver", expected="no error", actual=repr(error))
         result["screenshot"] = failure_shot(session)
@@ -237,6 +239,7 @@ def main():
     out = Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     device = driver.Device(args.adb, args.serial)
+    device.become_root()
     driver.use_chinese(device)
     if args.apk:
         device.adb("install", "-r", "-t", args.apk, timeout=600)

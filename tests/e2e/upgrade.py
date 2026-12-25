@@ -47,8 +47,7 @@ class App:
         return self.adb("shell", "settings", "get", "secure", "default_input_method").strip()
 
     def snapshot(self):
-        self.adb("root")
-        self.adb("wait-for-device")
+        driver.become_root(self.adb)
         self.adb("shell", "am", "force-stop", self.package)
         files = [line for line in self.adb("shell", f"cd {self.home} && find . -type f ! -path './cache/*' "
                                            "! -path './code_cache/*'").splitlines() if line]
