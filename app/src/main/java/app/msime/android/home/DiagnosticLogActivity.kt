@@ -17,6 +17,7 @@ import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
+import app.msime.android.theme.pageContent
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.IOException
 

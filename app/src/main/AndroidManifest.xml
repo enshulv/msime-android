@@ -6,6 +6,7 @@
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
+        android:name=".data.AppStartup"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         tools:targetApi="s"
@@ -35,7 +36,34 @@
         <activity
             android:name=".dictionary.DictionaryActivity"
             android:exported="false"
-            android:label="@string/dictionary_title" />
+            android:label="@string/dictionary_title"
+            android:description="@string/dictionary_summary">
+            <intent-filter>
+                <action android:name="app.msime.android.action.SETTINGS_ENTRY" />
+            </intent-filter>
+            <meta-data
+                android:name="app.msime.android.settings.PAGE"
+                android:value="data" />
+            <meta-data
+                android:name="app.msime.android.settings.SECTION"
+                android:value="@string/section_dictionary_entry" />
+        </activity>
+
+        <activity
+            android:name=".services.update.UpdateActivity"
+            android:exported="false"
+            android:label="@string/check_update"
+            android:description="@string/check_update_summary">
+            <intent-filter>
+                <action android:name="app.msime.android.action.SETTINGS_ENTRY" />
+            </intent-filter>
+            <meta-data
+                android:name="app.msime.android.settings.PAGE"
+                android:value="about" />
+            <meta-data
+                android:name="app.msime.android.settings.SECTION"
+                android:value="@string/section_about_entry" />
+        </activity>
 
         <activity
             android:name=".home.StatisticsActivity"

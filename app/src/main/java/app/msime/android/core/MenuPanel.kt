@@ -17,8 +17,7 @@ import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.core.content.res.ResourcesCompat
-import app.msime.android.R
+import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 
 class MenuPanel(context: Context) : LinearLayout(context) {
@@ -99,8 +98,8 @@ class MenuPanel(context: Context) : LinearLayout(context) {
         colorAccent = pal.activeBackground
         colorCard = pal.clipboardEntry
         colorDivider = pal.divider
-        regular = ResourcesCompat.getFont(context, R.font.noto_sans_sc_regular) ?: Typeface.DEFAULT
-        medium = ResourcesCompat.getFont(context, R.font.noto_sans_sc_medium) ?: Typeface.DEFAULT_BOLD
+        regular = Fonts.regular(context)
+        medium = Fonts.medium(context)
     }
 
     fun setItems(items: List<Item>?) {

@@ -26,8 +26,7 @@ import android.view.ViewGroup
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.core.content.res.ResourcesCompat
-import app.msime.android.R
+import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 
 class PanelView(context: Context) : LinearLayout(context) {
@@ -127,8 +126,8 @@ class PanelView(context: Context) : LinearLayout(context) {
         colorTabInactive = (pal.candidateText and 0x00FFFFFF) or 0x80000000.toInt()
         colorKey = pal.altKeyBackground
         colorKeyText = pal.altKeyText
-        regular = ResourcesCompat.getFont(context, R.font.noto_sans_sc_regular) ?: Typeface.DEFAULT
-        medium = ResourcesCompat.getFont(context, R.font.noto_sans_sc_medium) ?: Typeface.DEFAULT_BOLD
+        regular = Fonts.regular(context)
+        medium = Fonts.medium(context)
     }
 
     fun setPageColumns(columns: Int) {

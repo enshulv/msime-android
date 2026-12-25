@@ -4,6 +4,8 @@ import app.msime.android.credentials.CredentialStatus
 import app.msime.android.credentials.CredentialStore
 import app.msime.android.credentials.softwareCipher
 import app.msime.android.net.belongsTo
+import app.msime.android.settings.SettingCatalog
+import app.msime.android.settings.SettingControl
 import app.msime.android.settings.SettingsStore
 import app.msime.android.testing.FakeContext
 import org.junit.Assert.assertEquals
@@ -23,6 +25,16 @@ class SecretAddressesTest {
     private val store by lazy { CredentialStore(folder.root, softwareCipher()) }
 
     private fun status(id: String) = store.status(id) as CredentialStatus.Filled
+
+    @Test
+    fun everySecretSettingHasARegisteredAddress() {
+        val unregistered = SettingCatalog.entries
+            .filter { it.control == SettingControl.Secret }
+            .map { it.key }
+            .filterNot { it in SECRET_ADDRESSES }
+
+        assertEquals(emptyList<String>(), unregistered)
+    }
 
     @Test
     fun aKeyWithNoRegisteredAddressIsNotSaved() {

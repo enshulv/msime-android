@@ -16,6 +16,7 @@ import androidx.appcompat.app.AppCompatActivity
 import app.msime.android.R
 import app.msime.android.dictionary.DictionaryActivity
 import app.msime.android.settings.SettingsActivity
+import app.msime.android.settings.ui.TraditionalDisplay
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 import com.google.android.material.appbar.MaterialToolbar
@@ -121,5 +122,6 @@ class HomeActivity : AppCompatActivity() {
                     .show()
             }
         )
+        TraditionalDisplay(this).apply(rows)
     }
 }

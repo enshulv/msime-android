@@ -1,8 +1,9 @@
 # 检查更新、繁体显示与帮助关于
 
-管辖代码：尚无实现
+管辖代码：`app/src/main/java/app/msime/android/services/update/`、`app/src/main/java/app/msime/android/settings/ui/AboutPage.kt`、`app/src/main/java/app/msime/android/settings/ui/TraditionalDisplay.kt`
 
 <!-- 不在本仓：tag_name html_url -->
+<!-- 不在本仓：appearance.auto_download_update -->
 
 本页给实现与测试的人，规定三项功能：检查新版本、设置页繁体显示、帮助反馈与关于。设置分类和设置搜索见 [android-shell.md](android-shell.md)，代理与联网日志见 [network.md](network.md)。
 
@@ -12,11 +13,11 @@
 
 | 清单项 | 安卓现状 |
 |---|---|
-| 应用内检查更新 | 没有 |
+| 应用内检查更新 | 有 |
 | 下载、SHA256 校验、自动下载开关 | 没有。分发渠道未定，本页不做 |
-| 设置页繁体显示 | 没有 |
-| 帮助、FAQ、反馈与交流 | 没有 |
-| 关于、开源许可、致谢 | 部分。一张说明卡片和一个许可对话框，没有版本号和许可证全文 |
+| 设置页繁体显示 | 有 |
+| 帮助、FAQ、反馈与交流 | 有 |
+| 关于、开源许可、致谢 | 有 |
 
 设置搜索的行为在 android-shell.md，本页只补繁体下的匹配。
 
