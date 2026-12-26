@@ -59,6 +59,14 @@ class LanguageState(private val settings: SettingsStore, private val apps: AppMo
 
     fun toEnglish(): Int = chooseEnglish(true)
 
+    val offersEnglishCandidates: Boolean
+        get() = !password && mode != MsimeEngine.MODE_JAPANESE
+
+    fun toggleEnglishCandidates(): Int? {
+        if (!offersEnglishCandidates) return null
+        return chooseEnglish(mode != MsimeEngine.MODE_ENGLISH)
+    }
+
     fun toggleJapanese(): Int {
         if (password) return mode
         return chooseNative(japanese = mode != MsimeEngine.MODE_JAPANESE)

@@ -8,9 +8,11 @@ class Composer(
     val composing: () -> Boolean,
     val preedit: () -> String,
     val space: () -> String,
-    val commitRaw: () -> String
+    val commitRaw: () -> String,
+    val whole: () -> Boolean = { false }
 ) {
     fun drain(): String {
+        if (whole()) return if (composing()) commitRaw() else ""
         val committed = StringBuilder()
         var presses = 0
         while (composing() && presses++ < MAX_PRESSES) {

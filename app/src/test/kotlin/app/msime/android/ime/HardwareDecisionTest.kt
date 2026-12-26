@@ -26,6 +26,7 @@ import app.msime.android.ime.HardwareAction.Page
 import app.msime.android.ime.HardwareAction.PassThrough
 import app.msime.android.ime.HardwareAction.Punctuate
 import app.msime.android.ime.HardwareAction.PunctuationLocked
+import app.msime.android.ime.HardwareAction.SchemeKey
 import app.msime.android.ime.HardwareAction.SelectAt
 import app.msime.android.ime.HardwareAction.SelectEdge
 import app.msime.android.ime.HardwareAction.SelectOnPage
@@ -148,7 +149,7 @@ class HardwareDecisionTest {
             table(
                 screen,
                 key(KeyEvent.KEYCODE_SPACE).copy(ctrl = true, alt = true) to Toggle(Shortcut.LANGUAGE),
-                key(KeyEvent.KEYCODE_E).copy(ctrl = true, shift = true) to PassThrough,
+                key(KeyEvent.KEYCODE_E).copy(ctrl = true, shift = true) to Toggle(Shortcut.ENGLISH_CANDIDATES),
                 key(KeyEvent.KEYCODE_SPACE).copy(ctrl = true, shift = true) to Toggle(Shortcut.FULL_WIDTH),
                 key(KeyEvent.KEYCODE_PERIOD).copy(ctrl = true) to Toggle(Shortcut.PUNCTUATION),
                 key(KeyEvent.KEYCODE_F).copy(ctrl = true, shift = true) to characterSet,
@@ -363,7 +364,7 @@ class HardwareDecisionTest {
     @Test
     fun secondAndThirdKeysStayOrdinaryWhereTheyDoNotApply() {
         on("input.second_third_semicolon_quote")
-        for (screen in listOf(japanese, zhuyin, idle)) table(screen, char(';') to punct(';'))
+        for (screen in listOf(japanese, idle)) table(screen, char(';') to punct(';'))
         table(english, char(';') to Feed(';', Punctuate(';', literal = true)))
         table(typing.copy(candidates = listOf("一")), char(';') to punct(';'))
         table(shuangpin.copy(candidates = listOf("一", "二")), char('\'') to punct('\''))
@@ -453,5 +454,36 @@ class HardwareDecisionTest {
         for (screen in listOf(japanese, zhuyin, english, typing.copy(candidates = listOf("一")))) {
             assertEquals(Toggle(Shortcut.LANGUAGE), release(KeyEvent.KEYCODE_SHIFT_LEFT, screen))
         }
+    }
+
+    @Test
+    fun zhuyinKeysGoToTheSchemeAsAWhole() {
+        for (stroke in listOf(char(';'), char('1'), key(KeyEvent.KEYCODE_SPACE), key(KeyEvent.KEYCODE_ENTER))) {
+            for (screen in listOf(zhuyin, idle.copy(scheme = MsimeEngine.SCHEME_ZHUYIN))) {
+                assertEquals(SchemeKey(stroke, PassThrough), decide(stroke, screen))
+            }
+        }
+        val escape = key(KeyEvent.KEYCODE_ESCAPE)
+        assertEquals(SchemeKey(escape, PassThrough), decide(escape, zhuyin))
+        assertEquals(ClosePanel, decide(escape, zhuyin.copy(panelOpen = true)))
+    }
+
+    @Test
+    fun idleZhuyinKeysTheSchemeDeclinesAreStillWidened() {
+        val wide = idle.copy(scheme = MsimeEngine.SCHEME_ZHUYIN, fullWidth = true)
+        for ((stroke, typed) in listOf(Stroke(KeyEvent.KEYCODE_SPACE, ' ') to ' ', char('!') to '!')) {
+            assertEquals(SchemeKey(stroke, Keyed(typed)), decide(stroke, wide))
+        }
+        val space = Stroke(KeyEvent.KEYCODE_SPACE, ' ')
+        assertEquals(SchemeKey(space, PassThrough), decide(space, zhuyin.copy(fullWidth = true)))
+    }
+
+    @Test
+    fun theZhuyinSchemeOnlyTakesKeysInChineseTyping() {
+        val stroke = char('a')
+        val screen = zhuyin.copy(mode = MsimeEngine.MODE_ENGLISH)
+        assertEquals(decide(stroke, english), decide(stroke, screen))
+        assertEquals(PassThrough, decide(stroke, zhuyin.copy(direct = true)))
+        assertEquals(PassThrough, decide(Stroke(KeyEvent.KEYCODE_A, 'a', ctrl = true), zhuyin))
     }
 }

@@ -16,6 +16,7 @@ import app.msime.android.ime.InputController
 import app.msime.android.ime.KeyboardWindow
 import app.msime.android.ime.LanguageState
 import app.msime.android.ime.ServiceHardwareSurface
+import app.msime.android.keyboard.CandidateView
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayouts
 import app.msime.android.testing.EndOfTest
@@ -144,4 +145,6 @@ class ServiceHarness(inputType: Int = InputType.TYPE_CLASS_TEXT) {
     private fun field(name: String): Any? = declared(name).get(service)
 
     private fun set(name: String, value: Any?) = declared(name).set(service, value)
+
+    val candidateStrip: CandidateView get() = field("candidateView") as CandidateView
 }

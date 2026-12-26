@@ -13,7 +13,8 @@ import org.junit.Test
 class KeyboardLayoutsTest {
     private fun describe(key: KeyboardLayouts.Key) =
         "label=${key.label}|sub=${key.subLabel}|code=${describe(key.action)}|weight=${key.weight.toRawBits()}" +
-            "|function=${key.function}|icon=${key.icon}"
+            "|function=${key.function}|icon=${key.icon}" +
+            key.alternates.joinToString("") { "|alt=$it" }
 
     private fun describe(action: KeyAction) = when (action) {
         is KeyAction.Letter -> "letter:${action.char}"
