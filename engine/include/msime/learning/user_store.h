@@ -6,8 +6,10 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -19,28 +21,41 @@ struct LoadReport {
     size_t skipped_lines = 0;
     bool newer_format = false;
     bool read_failed = false;
+    bool upgrade_pending = false;
 };
 
 class UserStore {
   public:
-    static constexpr int kFormatVersion = 1;
+    static constexpr int kFormatVersion = 2;
     static constexpr size_t kCompactionBytes = size_t{1} << 20;
 
-    UserStore(std::string directory, std::shared_ptr<Files> files);
+    struct Upgraded {
+        std::vector<Record> records;
+        bool pending = false;
+    };
+    using Upgrade = std::function<Upgraded(const UserState &older, std::vector<Record> &since)>;
+
+    UserStore(std::string directory, std::shared_ptr<Files> files, const Upgrade &upgrade = {});
 
     const UserState &state() const { return state_; }
     const LoadReport &report() const { return report_; }
     bool read_only() const { return report_.newer_format || report_.read_failed; }
 
     bool commit(const std::vector<Record> &records);
+    // Between hold() and release() changes apply at once and reach the journal as one line.
+    void hold();
+    bool release();
     bool sync();
     bool compaction_due() const;
     bool compact();
     bool adopt(const std::vector<Record> &records);
+    std::string encode_state() const;
+    bool clear();
     void quarantine(const std::string &name, std::string_view content);
 
   private:
-    void load();
+    void load(const Upgrade &upgrade);
+    bool write_line(const std::vector<Record> &records);
     std::string path(const char *name) const;
 
     std::string directory_;
@@ -50,12 +65,15 @@ class UserStore {
     UserState state_;
     LoadReport report_;
     std::string pending_;
+    std::vector<Record> held_;
+    bool holding_ = false;
     uint64_t next_sequence_ = 1;
     uint64_t snapshot_sequence_ = 0;
     uint64_t previous_journal_sequence_ = 0;
     bool snapshot_intact_ = false;
     bool previous_journal_exists_ = false;
     bool journal_needs_newline_ = false;
+    bool journal_header_outdated_ = false;
     size_t journal_bytes_ = 0;
     size_t compaction_threshold_ = kCompactionBytes;
 };

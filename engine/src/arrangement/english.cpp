@@ -60,7 +60,7 @@ Candidate as_typed(const std::string &typed) {
     Candidate candidate;
     candidate.text = typed;
     candidate.key = to_lower_ascii(typed);
-    candidate.source = source::kRaw;
+    candidate.source = Source::Raw;
     candidate.consumed_raw = static_cast<int>(typed.size());
     return candidate;
 }
@@ -84,8 +84,8 @@ void arrange_english(std::vector<Candidate> &candidates, const std::string &type
         const bool second = b.first != lower;
         const size_t a_size = a.first.size();
         const size_t b_size = b.first.size();
-        return std::tie(first, b.second.weight, a_size, a.first, a.second.text) <
-               std::tie(second, a.second.weight, b_size, b.first, b.second.text);
+        return std::tie(first, b.second.score, b.second.weight, a_size, a.first, a.second.text) <
+               std::tie(second, a.second.score, a.second.weight, b_size, b.first, b.second.text);
     });
     candidates.clear();
     for (auto &entry : keyed) candidates.push_back(std::move(entry.second));
@@ -94,7 +94,7 @@ void arrange_english(std::vector<Candidate> &candidates, const std::string &type
 
 void arrange_corrections(std::vector<Candidate> &candidates, const std::string &typed, bool marked) {
     for (auto &candidate : candidates) {
-        candidate.source = source::kEnglishCorrection;
+        candidate.source = Source::EnglishCorrection;
         candidate.consumed_raw = static_cast<int>(typed.size());
         candidate.marked = marked;
     }

@@ -11,13 +11,22 @@ namespace msime {
 
 namespace providers {
 
-std::vector<Offer> pinyin_english(const Query &query, const std::string &pinyin);
-std::vector<Offer> t9_english(const Query &query, T9Index &index);
+struct Spelling {
+    std::string letters;
+    std::string full;
+};
 
-inline bool quanpin_letters(const Query &query) {
-    return query.traits.mixes_local &&
-           query.composition.keys.find_first_not_of("abcdefghijklmnopqrstuvwxyz") == std::string::npos;
-}
+int32_t common_english_weight(const Query &query, T9Index &index);
+
+std::vector<Offer> english(const Query &query, const Spelling &spelling);
+std::vector<Offer> t9_english(const Query &query, T9Index &index, bool nothing_else);
+std::vector<Offer> date_time(const Query &query, const Spelling &spelling);
+std::vector<Offer> emoji(const Query &query, const Spelling &spelling);
+std::vector<Offer> symbol(const Query &query, const Spelling &spelling);
+std::vector<Offer> kaomoji(const Query &query, const Spelling &spelling);
+std::vector<Offer> quick_phrase(const Query &query, const Spelling &spelling);
+std::vector<Offer> literal(const Query &query);
+std::vector<Offer> grid_quick_phrase(const Query &query, const std::string &codes);
 
 } // namespace providers
 

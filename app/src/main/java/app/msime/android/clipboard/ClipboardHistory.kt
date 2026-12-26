@@ -10,6 +10,7 @@ package app.msime.android.clipboard
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Base64
+import app.msime.android.privacy.RecordPermit
 
 class ClipboardHistory(context: Context) {
     class Entry internal constructor(
@@ -110,9 +111,9 @@ class ClipboardHistory(context: Context) {
         }
     }
 
-    fun add(text: String?): Boolean {
+    fun add(permit: RecordPermit, text: String?): Boolean {
         val normalized = normalizeText(text)
-        if (!isValid(normalized)) return false
+        if (!permit.current || !isValid(normalized)) return false
         refresh()
         val timestamp = maxOf(System.currentTimeMillis(), lastTimestamp + 1)
         lastTimestamp = timestamp

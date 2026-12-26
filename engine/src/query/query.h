@@ -19,11 +19,21 @@ struct Resources {
     const Dictionary *english = nullptr;
     const Dictionary *wubi = nullptr;
     const Dictionary *zhuyin = nullptr;
-    const HelpcodeTable *helpcode = nullptr;
+    HelpcodeTables helpcode;
     const UserDictionary *user = nullptr;
     const QuickPhrases *phrases = nullptr;
-    const LunarCalendar *lunar = nullptr;
+    const PlatformServices *platform = nullptr;
     const JapaneseDictionary *japanese = nullptr;
+
+    void trim_word_caches() const {
+        for (const Dictionary *table : {dictionary, english, wubi, zhuyin}) {
+            if (table) table->trim();
+        }
+    }
+    const LunarCalendar *lunar() const { return platform ? &platform->lunar : nullptr; }
+    bool displayable(const std::string &text) const {
+        return !platform || !platform->displayable || platform->displayable(text);
+    }
 };
 
 struct Query {
@@ -32,7 +42,10 @@ struct Query {
     SchemeTraits traits;
     const Resources &resources;
     LocalDateTime now;
-    const std::string &context;
 };
+
+inline const HelpcodeTable *helpcode_table(const Query &query) {
+    return query.traits.shuangpin_codes ? query.resources.helpcode.shuangpin : query.resources.helpcode.quanpin;
+}
 
 } // namespace msime
