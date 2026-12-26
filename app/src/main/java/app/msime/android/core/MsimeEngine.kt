@@ -7,8 +7,11 @@ class MsimeEngine : AutoCloseable {
         @JvmField val text: String,
         @JvmField val annotation: String,
         @JvmField val source: String,
-        @JvmField val consumed: Int
-    )
+        @JvmField val consumed: Int,
+        @JvmField val marked: Boolean = false
+    ) {
+        val label: String get() = if (marked) "$text*" else text
+    }
 
     private var nativeHandle: Long = nativeCreate()
 
@@ -392,6 +395,6 @@ class MsimeEngine : AutoCloseable {
 }
 
 internal fun parseCandidates(fields: Array<String>): List<MsimeEngine.Candidate> =
-    fields.asList().chunked(4).map { MsimeEngine.Candidate(it[0], it[1], it[2], it[3].toInt()) }
+    fields.asList().chunked(5).map { MsimeEngine.Candidate(it[0], it[1], it[2], it[3].toInt(), it[4] == "1") }
 
 private fun keyResult(commit: String?): MsimeEngine.KeyResult = MsimeEngine.KeyResult(commit != null, commit.orEmpty())

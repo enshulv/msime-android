@@ -1,6 +1,7 @@
 #pragma once
 
 #include "msime/learning/user_dictionary.h"
+#include "msime/lookup/autocorrect.h"
 #include "msime/resources/dictionary.h"
 #include "msime/types/candidate.h"
 
@@ -14,7 +15,8 @@ struct DecodeOptions {
     uint32_t fuzzy_rules = 0;
     bool jianpin_enabled = true;
     bool sentence_enabled = true;
-    bool prefix_completion_enabled = true;
+    CorrectionRules correction;
+    bool correction_marker = true;
     bool allow_partial = true;
     size_t max_candidates = 80;
 };

@@ -39,6 +39,14 @@ enum class WubiZMode {
     Wildcard = 1,
 };
 
+enum class JapanesePreeditStyle {
+    Raw = 0,
+    Segmented = 1,
+    Kana = 2,
+};
+
+enum class EditUnit { Letter, Kana };
+
 enum class KeyGrid {
     NineKey = 0,     // 2-9 T9
     FourteenKey = 1, // q e t u o a d g j l z c b m

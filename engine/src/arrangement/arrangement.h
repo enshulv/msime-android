@@ -32,6 +32,7 @@ struct External {
 void blend_pinyin_english(std::vector<Candidate> &candidates, const std::vector<Offer> &offers, int consumed);
 void append_t9_english(std::vector<Candidate> &candidates, const std::vector<Offer> &offers, int consumed);
 void rank_candidates(std::vector<Candidate> &candidates, size_t limit);
+const Candidate *leader(const std::vector<Candidate> &candidates);
 void rank(std::vector<Candidate> &candidates);
 std::vector<Candidate> combine(std::vector<CandidateGroup> groups);
 void apply_helpcode(std::vector<Candidate> &candidates, const HelpcodeSplit &split, const HelpcodeTable *table);

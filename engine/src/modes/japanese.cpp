@@ -1,50 +1,60 @@
-#include "msime/modes/japanese.h"
 #include "modes/mode.h"
 #include "msime/utf8.h"
+#include "query/japanese_input.h"
 
 namespace msime {
 
 namespace {
 
+constexpr size_t kLongestComposition = 64;
+
 class JapaneseMode : public Mode {
   public:
-    std::optional<KeyAction> key(const ModeContext &context, const CompositionView &, char ch) const override {
-        if (context.options.mode != InputMode::Japanese || is_ascii_digit(ch)) return std::nullopt;
-        if (ch == '-') return KeyAction::Accept;
-        if (is_ascii_letter(ch) || ch == '\'') return std::nullopt;
-        return KeyAction::Reject;
+    std::optional<KeyAction> key(const ModeContext &context, const CompositionView &composition,
+                                 char ch) const override {
+        const bool japanese = japanese_prefix(context.options, composition).has_value();
+        if ((!japanese && !temporary_chinese(context.options, composition)) || is_ascii_digit(ch)) return std::nullopt;
+        const bool spelled = is_ascii_letter(ch) || ch == '\'' || (japanese && ch == '-');
+        if (!spelled) return KeyAction::Reject;
+        if (is_ascii_letter(ch) && composition.keys.size() >= kLongestComposition) return KeyAction::CommitAndRestart;
+        return KeyAction::Accept;
     }
 
     std::optional<std::string> preedit(const ModeContext &context, const CompositionView &composition) const override {
-        if (context.options.mode != InputMode::Japanese) return std::nullopt;
-        RomajiResult converted = romaji_to_hiragana(composition.keys);
-        return converted.kana + converted.pending;
+        if (const auto prefix = japanese_prefix(context.options, composition)) {
+            return japanese_preedit(context.options, composition, *prefix, context.options.japanese_inline_style);
+        }
+        if (!temporary_chinese(context.options, composition)) return std::nullopt;
+        return std::string(composition.chosen) + composition.literal();
     }
 
     std::optional<SpaceAction> space(const ModeContext &context, const CompositionView &composition,
                                      const std::vector<Candidate> &candidates) const override {
-        if (context.options.mode != InputMode::Japanese) return std::nullopt;
+        if (!japanese_hold(context.options, composition)) return std::nullopt;
         if (composition.keys.empty()) return SpaceAction::Idle;
         return candidates.empty() ? SpaceAction::CommitRaw : SpaceAction::SelectFirst;
     }
 
-    bool query(const Query &query, std::vector<Candidate> &out) const override {
-        if (query.options.mode != InputMode::Japanese) return false;
-        const std::string &raw = query.composition.keys;
-        const int length = static_cast<int>(raw.size());
-        RomajiResult converted = romaji_to_hiragana(raw);
-        if (!converted.kana.empty()) {
-            out.push_back(Candidate{converted.kana, raw, source::kQuanpin, "平假名", 100.0, length, true, 0, false});
-            out.push_back(Candidate{hiragana_to_katakana(converted.kana), raw, source::kQuanpin, "片假名", 90.0, length,
-                                    true, 0, false});
-        }
-        if (!converted.pending.empty()) {
-            out.push_back(Candidate{converted.kana + converted.pending, raw, source::kRaw, "罗马音", 50.0, length, true,
-                                    0, false});
-        }
-        if (out.empty()) out.push_back(Candidate{raw, raw, source::kRaw, "", 0.0, length, true, 0, false});
-        return true;
+    std::optional<SpaceAction> enter(const ModeContext &context, const CompositionView &composition,
+                                     const std::vector<Candidate> &) const override {
+        if (!japanese_hold(context.options, composition) || composition.keys.empty()) return std::nullopt;
+        return SpaceAction::CommitRaw;
     }
+
+    char guide() const override { return 'R'; }
+
+    bool offered(const ModeContext &context) const override {
+        if (!context.options.r_mode) return false;
+        if (context.options.mode == InputMode::Japanese) return true;
+        return context.options.mode == InputMode::Chinese && context.traits.letter_modes;
+    }
+
+    bool engaged(const ModeContext &context, const CompositionView &composition) const override {
+        const auto prefix = japanese_prefix(context.options, composition);
+        return (prefix && *prefix > 0) || temporary_chinese(context.options, composition);
+    }
+
+    bool query(const Query &, std::vector<Candidate> &) const override { return false; }
 };
 
 } // namespace

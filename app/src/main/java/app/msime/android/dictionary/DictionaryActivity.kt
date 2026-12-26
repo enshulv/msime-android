@@ -23,6 +23,8 @@ import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import java.io.File
 
+private const val ENGLISH_WORD_KEY = "="
+
 class DictionaryActivity : AppCompatActivity() {
     private var engine: MsimeEngine? = null
     private val liveEngine: MsimeEngine
@@ -205,8 +207,9 @@ class DictionaryActivity : AppCompatActivity() {
             val text = if (parts.size > 1) parts[1] else entry
             val key = if (parts.isNotEmpty()) parts[0] else ""
             val weight = if (parts.size > 2) parts[2] else ""
+            val typed = if (key.startsWith(ENGLISH_WORD_KEY)) "" else "   [$key]"
             wordsList.addView(
-                listRow(display.text("$text   [$key]   ×$weight")) {
+                listRow(display.text("$text$typed   ×$weight")) {
                     if (liveEngine.removeUserWord(text)) {
                         toast("已删除 $text")
                         refreshWords()

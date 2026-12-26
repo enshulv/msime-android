@@ -6,13 +6,14 @@ package app.msime.android.ime
 
 import android.view.KeyEvent
 import app.msime.android.core.MsimeEngine
+import app.msime.android.engine.JapaneseForm
 
 interface HardwareTarget {
     fun screen(): HardwareScreen
     fun feed(char: Char): Boolean
     fun keyedLiteral(char: Char)
     fun finish(highlight: Int)
-    fun punctuate(char: Char, literal: Boolean)
+    fun punctuate(char: Char, literal: Boolean, highlight: Int)
     fun space()
     fun select(index: Int)
     fun selectEdge(index: Int, last: Boolean)
@@ -134,8 +135,7 @@ class HardwareController(private val target: HardwareTarget, private val binding
             }
 
             is HardwareAction.Punctuate -> {
-                if (highlight > 0) target.select(highlight)
-                target.punctuate(action.char, action.literal)
+                target.punctuate(action.char, action.literal, highlight)
             }
 
             is HardwareAction.SelectOnPage -> select(screen.page * screen.pageSize + action.index, count)

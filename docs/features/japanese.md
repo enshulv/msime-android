@@ -2,8 +2,8 @@
 
 管辖代码：`engine/src/**/japanese*`
 
-<!-- 不在本仓：input.japanese_edit_by_kana japanese_edit_by_kana utility.r_mode japanese_schema linear_step trigger_count input.japanese_schema -->
-<!-- 不在本仓：jis_kana input.japanese_inline_style input.japanese_candidate_style id.def -->
+<!-- 不在本仓：japanese_schema linear_step trigger_count input.japanese_schema -->
+<!-- 不在本仓：jis_kana -->
 
 日文输入把罗马字或 JIS 假名键读成假名，再用日语词典给出汉字、假名混合的候选，支持整句、词尾补全、按假名编辑和日语用户词。全部在本地完成。没有词典数据时，仍能打出平假名和片假名。
 
@@ -296,7 +296,9 @@ JIS 方案只显示假名，两个样式设置对它无效。已选部分显示�
 
 ## 临时日语 R 模式
 
-`utility.r_mode` 开启时，在空组合上键入大写 `R`：
+`utility.r_mode` 默认关：安装包不带日语词典，这个模式目前只出假名，开着会把 `React`、`RMB` 这类词读成假名。能装载日语词典之后改回默认开。
+
+`utility.r_mode` 开启时：中文状态从「快捷模式」菜单进，关掉「大写开头原样输入」后在空组合上键入大写 `R` 也进（见 [local-modes.md](local-modes.md) 的进入规则）；日文状态直接键入大写 `R` 进，不受该设置影响。进入后：
 
 - 中文全拼或双拼下，这一段按日语输入。用当前 `japanese_schema`。
 - 日文模式下，反过来，这一段按全拼输入中文。
@@ -386,7 +388,7 @@ JIS 方案只显示假名，两个样式设置对它无效。已选部分显示�
 | `input.japanese_inline_style` | 枚举 | `kana` | `raw`、`segmented`、`kana` | |
 | `input.japanese_candidate_style` | 枚举 | `kana` | 同上 | |
 | `input.japanese_edit_by_kana` | 布尔 | 开 | | 按字母编辑 |
-| `utility.r_mode` | 布尔 | 开 | | 大写 `R` 按普通大写字母处理 |
+| `utility.r_mode` | 布尔 | 关 | | 大写 `R` 按普通大写字母处理 |
 | `frequency_adjustment.japanese_mode` | 枚举 | `promote` | `disabled`、`pin`、`halve`、`linear`、`promote` | 选词不改顺序 |
 | `frequency_adjustment.trigger_count` | 整数 | 1 | 1–10，与中文共用 | |
 | `frequency_adjustment.linear_step` | 整数 | 1 | 1–10，与中文共用 | |
@@ -423,6 +425,8 @@ JIS 方案只显示假名，两个样式设置对它无效。已选部分显示�
 - 读音条画出光标。
 - 删除键删光标前一个单位。向左滑删除键清空组合，与现有手势一致。
 - 外接键盘的左右方向键和 Delete 作用于组合内光标。
+- 分段选过一部分后用 Delete 删空剩余时，已选的文字上屏，组合结束。
+- 标点、插入别的内容结束组合时，不论光标在哪，整段读音都上屏：光标前的部分取首选候选，其余按假名，不丢字。
 - 中文组合的空格滑动保持现状。
 
 ### 其他

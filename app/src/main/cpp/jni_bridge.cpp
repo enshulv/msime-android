@@ -7,6 +7,7 @@
 
 #include "candidate_entry.h"
 #include "jni/support.h"
+#include "msime/capi/correction.h"
 
 using namespace msime_jni;
 
@@ -177,7 +178,8 @@ JNIEXPORT jobjectArray JNICALL Java_app_msime_android_core_MsimeEngine_nativeCan
     std::vector<std::string> fields;
     for (int i = 0; i < count; ++i) {
         msime::append_candidate_fields(fields, msime_candidate_text(session, i), msime_candidate_annotation(session, i),
-                                       msime_candidate_source(session, i), msime_candidate_consumed(session, i));
+                                       msime_candidate_source(session, i), msime_candidate_consumed(session, i),
+                                       msime_candidate_marked(session, i) != 0);
     }
     jobjectArray array = env->NewObjectArray(static_cast<jsize>(fields.size()), string_class, nullptr);
     for (size_t i = 0; i < fields.size(); ++i) {

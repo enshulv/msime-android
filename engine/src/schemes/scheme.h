@@ -10,10 +10,16 @@
 #include "query/query.h"
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
 namespace msime {
+
+struct Rewrite {
+    std::string keys;
+    size_t units = 0;
+};
 
 class Scheme {
   public:
@@ -32,6 +38,18 @@ class Scheme {
     virtual std::vector<Syllable> syllables(const std::string &, const SessionOptions &) const { return {}; }
     virtual bool ranks_lookup() const { return true; }
     virtual SpaceAction space(const CompositionView &composition, const std::vector<Candidate> &candidates) const;
+    void type_into(Composition &composition, const SessionOptions &options, const Resources &resources, char key,
+                   const CompositionEdit &edit) const;
+    bool erase_from(Composition &composition, const SessionOptions &options, const CompositionEdit &edit) const;
+    std::string take_overflow(Composition &composition, const std::vector<Segment> &segments) const;
+    virtual bool exclusive(const SessionOptions &) const { return false; }
+    virtual std::optional<Rewrite> retype(const CompositionView &, const SessionOptions &, const Resources &,
+                                          char) const {
+        return std::nullopt;
+    }
+    virtual std::optional<Rewrite> erase(const CompositionView &, const SessionOptions &) const { return std::nullopt; }
+    virtual std::optional<FixedSpan> revision(const CompositionView &, const Candidate &) const { return std::nullopt; }
+    virtual const Segment *overflow(const std::vector<Segment> &) const { return nullptr; }
 };
 
 std::unique_ptr<Scheme> make_quanpin_scheme();

@@ -107,6 +107,19 @@ class EngineConfigurator(
             )
         )
         engine.setOption(MsimeEngine.OPT_MIXED_QUICK_PHRASE, settings.quickPhraseEnabled())
+        setFlag(
+            engine,
+            SettingKeys.UtilityRMode.KEY,
+            settings.getBool(SettingKeys.UtilityRMode.STORAGE, SettingKeys.UtilityRMode.DEFAULT)
+        )
+        setFlag(
+            engine,
+            SettingKeys.InputEnterLearnsEnglishWord.KEY,
+            settings.getBool(
+                SettingKeys.InputEnterLearnsEnglishWord.STORAGE,
+                SettingKeys.InputEnterLearnsEnglishWord.DEFAULT
+            )
+        )
         engine.setOption(
             MsimeEngine.OPT_V_MODE,
             settings.getBool(SettingKeys.UtilityVMode.STORAGE, SettingKeys.UtilityVMode.DEFAULT)
@@ -200,6 +213,24 @@ class EngineConfigurator(
             engine,
             SettingKeys.UtilityYMode.KEY,
             settings.getBool(SettingKeys.UtilityYMode.STORAGE, SettingKeys.UtilityYMode.DEFAULT)
+        )
+    }
+
+    fun applyEditor(engine: MsimeEngine?, privacy: PrivacyGate, inputType: Int) {
+        if (engine == null) return
+        engine.setOption(
+            MsimeEngine.OPT_LEARNING,
+            privacy.allowsLearning(
+                settings.getBool(SettingKeys.AndroidLearning.STORAGE, SettingKeys.AndroidLearning.DEFAULT)
+            )
+        )
+        setFlag(
+            engine,
+            SettingKeys.InputEnglishCommitWithSpace.KEY,
+            !EditorTraits.isAddress(inputType) && settings.getBool(
+                SettingKeys.InputEnglishCommitWithSpace.STORAGE,
+                SettingKeys.InputEnglishCommitWithSpace.DEFAULT
+            )
         )
     }
 

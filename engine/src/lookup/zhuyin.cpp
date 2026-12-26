@@ -1,138 +1,125 @@
 #include "msime/lookup/zhuyin.h"
 
-#include "msime/utf8.h"
-
 #include <algorithm>
-#include <cmath>
-#include <limits>
-#include <unordered_set>
 
 namespace msime {
 
 namespace {
 
-double weight_score(int32_t weight) {
-    return std::log10(static_cast<double>(std::max(weight, 0)) + 1.0);
+constexpr size_t kRevisionsPerStart = 256;
+
+struct Split {
+    int64_t squares = 0;
+    int64_t weight = 0;
+    size_t end = 0;
+    std::string text;
+};
+
+std::string reading_of(const std::vector<std::string> &syllables, size_t from, size_t to) {
+    std::string out;
+    for (size_t i = from; i < to; ++i) {
+        if (i != from) out.push_back(' ');
+        out += syllables[i];
+    }
+    return out;
+}
+
+bool heavier(const ZhuyinWord &a, const ZhuyinWord &b) {
+    return a.weight != b.weight ? a.weight > b.weight : a.text < b.text;
+}
+
+std::vector<ZhuyinWord> merged_words(const std::string &reading, const Dictionary *dict, const UserDictionary &user) {
+    std::vector<ZhuyinWord> words;
+    if (!dict || !dict->loaded()) return words;
+    for (const auto *item : dict->lookup(reading)) words.push_back({item->value, item->total_weight(), false});
+    const auto &learned = user.lookup(reading);
+    if (learned.empty()) return words;
+    const int64_t top = words.empty() ? 0 : words.front().weight;
+    for (const auto *entry : learned) {
+        const auto found =
+            std::find_if(words.begin(), words.end(), [&](const ZhuyinWord &word) { return word.text == entry->value; });
+        const ZhuyinWord word{entry->value, top + entry->weight, true};
+        if (found == words.end())
+            words.push_back(word);
+        else
+            *found = word;
+    }
+    std::sort(words.begin(), words.end(), heavier);
+    return words;
 }
 
 } // namespace
 
-std::vector<Candidate> decode_zhuyin(const std::string &keys, const ZhuyinParse &parse, const Dictionary &dict,
-                                     const UserDictionary &user, const DecodeOptions &options) {
-    std::vector<Candidate> out;
-    if (keys.empty() || !dict.loaded()) return out;
-    const int raw_length = static_cast<int>(keys.size());
+std::vector<Segment> convert_zhuyin(const std::vector<std::string> &syllables, const std::vector<FixedSpan> &fixed,
+                                    const ZhuyinWords &words) {
+    const size_t count = syllables.size();
+    std::vector<const FixedSpan *> starts(count, nullptr);
+    std::vector<size_t> limit(count, count);
+    for (const auto &span : fixed) {
+        const auto start = static_cast<size_t>(span.start);
+        if (span.start < 0 || span.length < 1 || start + static_cast<size_t>(span.length) > count) continue;
+        starts[start] = &span;
+        for (size_t i = 0; i < start; ++i) limit[i] = std::min(limit[i], start);
+    }
 
-    std::unordered_set<std::string> seen;
-    auto add = [&](const std::string &text, const std::string &key, const char *source, double score, int consumed,
-                   bool whole, int32_t weight, bool is_user) {
-        if (text.empty() || !seen.insert(text).second) return;
-        out.push_back(Candidate{text, key, source, parse.display(), score, consumed, whole, weight, is_user});
-    };
-
-    // Completed syllables joined by a single space form dictionary keys.
-    auto join_syllables = [&](size_t count) {
-        std::string key;
-        for (size_t i = 0; i < count; ++i) {
-            if (i != 0) key.push_back(' ');
-            key += parse.syllables[i].text;
+    std::vector<Split> best(count + 1);
+    for (size_t i = count; i-- > 0;) {
+        bool chosen = false;
+        const auto consider = [&](size_t end, int64_t weight, const std::string &text) {
+            const auto length = static_cast<int64_t>(end - i);
+            const int64_t squares = length * length + best[end].squares;
+            const int64_t total = weight + best[end].weight;
+            if (chosen && (squares < best[i].squares || (squares == best[i].squares && total <= best[i].weight)))
+                return;
+            best[i] = Split{squares, total, end, text};
+            chosen = true;
+        };
+        if (const FixedSpan *span = starts[i]) {
+            consider(i + static_cast<size_t>(span->length), 0, span->text);
+            continue;
         }
-        return key;
-    };
-
-    if (!parse.open.empty()) {
-        // Unfinished last syllable: look up by raw key prefix.
-        std::string completed = join_syllables(parse.syllables.size());
-        std::string prefix = completed.empty() ? parse.open : completed + " " + parse.open;
-        auto items = dict.lookup_raw_prefix(prefix, 32);
-        for (const auto *item : items) {
-            add(item->value, prefix, source::kPrefix, weight_score(item->total_weight()) + 23.2, raw_length, true,
-                item->total_weight(), false);
-        }
-        // The completed syllables themselves can be committed as partial words.
-        int consumed = 0;
-        for (size_t k = 1; k <= parse.syllables.size(); ++k) {
-            consumed += parse.syllables[k - 1].raw_len;
-            if (k == parse.syllables.size()) break;
-            std::string key = join_syllables(k);
-            for (const auto *item : dict.lookup(key)) {
-                add(item->value, key, source::kQuanpin, weight_score(item->total_weight()) + 1.2, consumed, false,
-                    item->total_weight(), false);
-            }
-        }
-    } else if (!parse.syllables.empty()) {
-        const size_t n = parse.syllables.size();
-        std::string full_key = join_syllables(n);
-        for (const auto *item : dict.lookup(full_key)) {
-            add(item->value, full_key, source::kQuanpin, weight_score(item->total_weight()) + 25.0, raw_length, true,
-                item->total_weight(), false);
-        }
-        // User dictionary entries for the same key.
-        for (const auto *item : user.lookup(full_key)) {
-            double score = std::log10(static_cast<double>(item->weight) * 8.0 + 1.0) + 24.5;
-            add(item->value, full_key, source::kUser, score, raw_length, true, item->weight, true);
-        }
-        // Prefix words: commit the first k syllables and keep typing the rest.
-        int consumed = 0;
-        for (size_t k = 1; k < n; ++k) {
-            consumed += parse.syllables[k - 1].raw_len;
-            std::string key = join_syllables(k);
-            for (const auto *item : dict.lookup(key)) {
-                add(item->value, key, source::kQuanpin, weight_score(item->total_weight()) + 1.2, consumed, false,
-                    item->total_weight(), false);
-            }
-        }
-        // Sentence decoding (Viterbi over syllable spans).
-        if (n >= 2 && options.sentence_enabled) {
-            const double neg_inf = -std::numeric_limits<double>::infinity();
-            std::vector<double> dp(n + 1, neg_inf);
-            struct Back {
-                int prev = -1;
-                std::string text;
-            };
-            std::vector<Back> back(n + 1);
-            dp[0] = 0;
-            for (size_t i = 0; i < n; ++i) {
-                if (dp[i] == neg_inf) continue;
-                std::string span_key;
-                for (size_t j = i; j < n && j - i < 6; ++j) {
-                    if (j != i) span_key.push_back(' ');
-                    span_key += parse.syllables[j].text;
-                    const auto &items = dict.lookup(span_key);
-                    for (size_t k = 0; k < items.size() && k < 2; ++k) {
-                        const auto *item = items[k];
-                        double chars = static_cast<double>(utf8_char_count(item->value));
-                        double word_score = weight_score(item->total_weight()) + 3.0 * std::max(0.0, chars - 1.0) - 3.0;
-                        if (chars <= 1.0) word_score -= 2.5;
-                        double candidate = dp[i] + word_score;
-                        if (candidate > dp[j + 1]) {
-                            dp[j + 1] = candidate;
-                            back[j + 1] = Back{static_cast<int>(i), item->value};
-                        }
-                    }
-                }
-            }
-            if (dp[n] != neg_inf) {
-                std::vector<std::string> parts;
-                int pos = static_cast<int>(n);
-                while (pos > 0 && back[pos].prev >= 0) {
-                    parts.push_back(back[pos].text);
-                    pos = back[pos].prev;
-                }
-                if (parts.size() >= 2) {
-                    std::reverse(parts.begin(), parts.end());
-                    std::string text;
-                    for (const auto &part : parts) text += part;
-                    add(text, full_key, source::kSentence, dp[n] + 2.0, raw_length, true,
-                        static_cast<int32_t>(dp[n] * 1000), false);
-                }
-            }
+        for (size_t end = limit[i]; end > i; --end) {
+            const std::vector<ZhuyinWord> found = words(reading_of(syllables, i, end));
+            if (!found.empty())
+                consider(end, found.front().weight, found.front().text);
+            else if (end == i + 1)
+                consider(end, 0, syllables[i]);
         }
     }
 
-    if (out.empty()) {
-        out.push_back(Candidate{parse.display().empty() ? keys : parse.display(), keys, source::kRaw, "", 0.0,
-                                raw_length, true, 0, false});
+    std::vector<Segment> segments;
+    for (size_t i = 0; i < count; i = best[i].end) {
+        segments.push_back(Segment{best[i].text, static_cast<int>(best[i].end - i), 0});
+    }
+    return segments;
+}
+
+Conversion decode_zhuyin(const std::string &keys, const ZhuyinParse &parse, const std::vector<FixedSpan> &fixed,
+                         const Dictionary *dict, const UserDictionary &user) {
+    Conversion out;
+    std::vector<std::string> syllables;
+    for (const auto &syllable : parse.syllables) syllables.push_back(syllable.text);
+    if (syllables.empty()) return out;
+
+    const ZhuyinWords words = [&](const std::string &reading) { return merged_words(reading, dict, user); };
+    out.segments = convert_zhuyin(syllables, fixed, words);
+    size_t at = 0;
+    for (auto &segment : out.segments) {
+        for (int i = 0; i < segment.syllables; ++i) segment.raw += parse.syllables[at++].raw_len;
+    }
+    if (!dict || !dict->loaded()) return out;
+
+    const int length = static_cast<int>(keys.size());
+    out.candidates.push_back(Candidate{joined(out.segments), reading_of(syllables, 0, syllables.size()),
+                                       source::kConversion, "", 0.0, length, true, 0, false});
+    for (size_t start = 0; start < syllables.size(); ++start) {
+        const std::string reading = reading_of(syllables, start, syllables.size());
+        std::vector<ZhuyinWord> found = words(reading);
+        if (found.size() > kRevisionsPerStart) found.resize(kRevisionsPerStart);
+        for (const auto &word : found) {
+            out.candidates.push_back(Candidate{word.text, reading, word.user ? source::kUser : source::kQuanpin, "",
+                                               0.0, length, start == 0, static_cast<int32_t>(word.weight), word.user});
+        }
     }
     return out;
 }

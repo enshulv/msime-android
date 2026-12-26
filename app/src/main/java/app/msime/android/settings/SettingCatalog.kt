@@ -63,7 +63,8 @@ object SettingCatalog {
             chunk2() +
             chunk3() +
             chunk4() +
-            chunk5()
+            chunk5() +
+            chunk6()
 
     private fun chunk0(): List<SettingEntry> = listOf(
         SettingEntry(
@@ -681,7 +682,7 @@ object SettingCatalog {
             ),
             page = SettingPage.LANGUAGE,
             section = "输入方案",
-            summary = "",
+            summary = "目前只出平假名、片假名",
             synonyms = emptyList(),
             editor = "",
             notice = ""
@@ -1463,6 +1464,48 @@ object SettingCatalog {
             notice = ""
         ),
         SettingEntry(
+            key = "input.english_commit_with_space",
+            storage = "input.english_commit_with_space",
+            title = "英文上屏后补空格",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.CANDIDATES,
+            section = "英文",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        )
+    )
+
+    private fun chunk3(): List<SettingEntry> = listOf(
+        SettingEntry(
+            key = "input.enter_learns_english_word",
+            storage = "input.enter_learns_english_word",
+            title = "回车记住英文词",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.CANDIDATES,
+            section = "英文",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "utility.r_mode",
+            storage = "utility.r_mode",
+            title = "临时日语模式 R",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.CANDIDATES,
+            section = "快捷模式",
+            summary = "从「快捷模式」菜单进临时日语，关掉「大写开头原样输入」后打大写 R 也进（日语状态下打大写 R 直接进临时中文）；目前只出假名",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
             key = "android.candidate_auto_learn",
             storage = "",
             title = "候选自动学习",
@@ -1474,10 +1517,7 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        )
-    )
-
-    private fun chunk3(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "android.candidate_swipe_paging",
             storage = "android.candidate_swipe_paging",
@@ -1760,6 +1800,29 @@ object SettingCatalog {
             notice = ""
         ),
         SettingEntry(
+            key = "association.prefix_completion_min_chars",
+            storage = "association.prefix_completion_min_chars",
+            title = "长词补全起始字数",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Range(
+                min = 3L,
+                max = 8L,
+                default = 4L,
+                long = false,
+                extra = emptyList(),
+                choices = emptyList(),
+                labels = emptyList(),
+                step = 1,
+                unit = ""
+            ),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
             key = "general.candidate_arrow_navigation",
             storage = "general.candidate_arrow_navigation",
             title = "方向键移动候选",
@@ -1810,7 +1873,10 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk4(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "general.paging_minus_equal",
             storage = "general.paging_minus_equal",
@@ -1862,10 +1928,7 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        )
-    )
-
-    private fun chunk4(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "input.chinese_ascii_spacing_within_word",
             storage = "input.chinese_ascii_spacing_within_word",
@@ -1898,6 +1961,81 @@ object SettingCatalog {
             title = "斜杠出顿号",
             scope = SettingScope.ENGINE,
             control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "input.japanese_candidate_style",
+            storage = "input.japanese_candidate_style",
+            title = "日语候选预编辑样式",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "raw",
+                    "segmented",
+                    "kana"
+                ),
+                values = listOf(
+                    0,
+                    1,
+                    2
+                ),
+                labels = listOf(
+                    "raw",
+                    "segmented",
+                    "kana"
+                ),
+                default = 2,
+                prefixes = emptyList()
+            ),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "input.japanese_edit_by_kana",
+            storage = "input.japanese_edit_by_kana",
+            title = "日语按假名编辑",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "input.japanese_inline_style",
+            storage = "input.japanese_inline_style",
+            title = "日语行内预编辑样式",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "raw",
+                    "segmented",
+                    "kana"
+                ),
+                values = listOf(
+                    0,
+                    1,
+                    2
+                ),
+                labels = listOf(
+                    "raw",
+                    "segmented",
+                    "kana"
+                ),
+                default = 2,
+                prefixes = emptyList()
+            ),
             page = null,
             section = "",
             summary = "",
@@ -2052,7 +2190,10 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk5(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "input.vim_mode_apps",
             storage = "input.vim_mode_apps",
@@ -2175,10 +2316,7 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        )
-    )
-
-    private fun chunk5(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "keybindings.switch_language_shift",
             storage = "keybindings.switch_language_shift",
@@ -2258,6 +2396,71 @@ object SettingCatalog {
             notice = ""
         ),
         SettingEntry(
+            key = "quanpin.autocorrect_deletion",
+            storage = "quanpin.autocorrect_deletion",
+            title = "纠错：漏敲字母",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "quanpin.autocorrect_insertion",
+            storage = "quanpin.autocorrect_insertion",
+            title = "纠错：多敲字母",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "quanpin.autocorrect_marker",
+            storage = "quanpin.autocorrect_marker",
+            title = "纠错候选加 * 标记",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "quanpin.autocorrect_neighbor",
+            storage = "quanpin.autocorrect_neighbor",
+            title = "纠错：按到相邻键",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "quanpin.autocorrect_transposition",
+            storage = "quanpin.autocorrect_transposition",
+            title = "纠错：字母顺序颠倒",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
             key = "statistics.enabled",
             storage = "statistics.enabled",
             title = "输入统计",
@@ -2306,7 +2509,10 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk6(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "utility.date_time_mode",
             storage = "utility.date_time_mode",

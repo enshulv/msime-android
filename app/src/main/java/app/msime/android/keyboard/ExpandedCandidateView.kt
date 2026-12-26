@@ -237,7 +237,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
             textPaint.color = colorText
             textPaint.typeface = if (i == 0) medium else regular
             var textSize = 18f
-            val len = candidate.text.codePointCount(0, candidate.text.length)
+            val len = candidate.label.codePointCount(0, candidate.label.length)
             if (len >= 6) {
                 textSize = 12f
             } else if (len >= 5) {
@@ -250,7 +250,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
             var cy = cell.centerY() - (tfm.ascent + tfm.descent) / 2f
             val hasComment = showComment && candidate.annotation.isNotEmpty()
             if (hasComment) cy -= dp(6f)
-            canvas.drawText(candidate.text, cell.centerX(), cy, textPaint)
+            canvas.drawText(candidate.label, cell.centerX(), cy, textPaint)
             if (hasComment) {
                 subPaint.color = colorComment
                 subPaint.typeface = regular

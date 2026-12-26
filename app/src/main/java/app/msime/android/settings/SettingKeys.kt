@@ -438,6 +438,14 @@ object SettingKeys {
         const val DEFAULT = true
     }
 
+    object AssociationPrefixCompletionMinChars {
+        const val KEY = "association.prefix_completion_min_chars"
+        const val STORAGE = "association.prefix_completion_min_chars"
+        const val DEFAULT = 4
+        const val MIN = 3
+        const val MAX = 8
+    }
+
     object AssociationSentenceWordlattice {
         const val KEY = "association.sentence_wordlattice"
         const val STORAGE = "opt_sentence"
@@ -539,6 +547,18 @@ object SettingKeys {
         fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
     }
 
+    object InputEnglishCommitWithSpace {
+        const val KEY = "input.english_commit_with_space"
+        const val STORAGE = "input.english_commit_with_space"
+        const val DEFAULT = true
+    }
+
+    object InputEnterLearnsEnglishWord {
+        const val KEY = "input.enter_learns_english_word"
+        const val STORAGE = "input.enter_learns_english_word"
+        const val DEFAULT = true
+    }
+
     object InputEnumerationCommaBackslash {
         const val KEY = "input.enumeration_comma_backslash"
         const val STORAGE = "input.enumeration_comma_backslash"
@@ -561,6 +581,38 @@ object SettingKeys {
                 "global"
             )
         fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
+    }
+
+    object InputJapaneseCandidateStyle {
+        const val KEY = "input.japanese_candidate_style"
+        const val STORAGE = "input.japanese_candidate_style"
+        const val DEFAULT = 2
+        val VALUES =
+            listOf(
+                "raw",
+                "segmented",
+                "kana"
+            )
+        fun read(stored: Int): Int = if (stored in VALUES.indices) stored else DEFAULT
+    }
+
+    object InputJapaneseEditByKana {
+        const val KEY = "input.japanese_edit_by_kana"
+        const val STORAGE = "input.japanese_edit_by_kana"
+        const val DEFAULT = true
+    }
+
+    object InputJapaneseInlineStyle {
+        const val KEY = "input.japanese_inline_style"
+        const val STORAGE = "input.japanese_inline_style"
+        const val DEFAULT = 2
+        val VALUES =
+            listOf(
+                "raw",
+                "segmented",
+                "kana"
+            )
+        fun read(stored: Int): Int = if (stored in VALUES.indices) stored else DEFAULT
     }
 
     object InputMode {
@@ -839,6 +891,36 @@ object SettingKeys {
         const val DEFAULT = ""
     }
 
+    object QuanpinAutocorrectDeletion {
+        const val KEY = "quanpin.autocorrect_deletion"
+        const val STORAGE = "quanpin.autocorrect_deletion"
+        const val DEFAULT = false
+    }
+
+    object QuanpinAutocorrectInsertion {
+        const val KEY = "quanpin.autocorrect_insertion"
+        const val STORAGE = "quanpin.autocorrect_insertion"
+        const val DEFAULT = false
+    }
+
+    object QuanpinAutocorrectMarker {
+        const val KEY = "quanpin.autocorrect_marker"
+        const val STORAGE = "quanpin.autocorrect_marker"
+        const val DEFAULT = true
+    }
+
+    object QuanpinAutocorrectNeighbor {
+        const val KEY = "quanpin.autocorrect_neighbor"
+        const val STORAGE = "quanpin.autocorrect_neighbor"
+        const val DEFAULT = false
+    }
+
+    object QuanpinAutocorrectTransposition {
+        const val KEY = "quanpin.autocorrect_transposition"
+        const val STORAGE = "quanpin.autocorrect_transposition"
+        const val DEFAULT = false
+    }
+
     object StatisticsEnabled {
         const val KEY = "statistics.enabled"
         const val STORAGE = "statistics.enabled"
@@ -900,6 +982,12 @@ object SettingKeys {
         const val KEY = "utility.quick_phrase_candidates"
         const val STORAGE = "quick_phrase_enabled"
         const val DEFAULT = true
+    }
+
+    object UtilityRMode {
+        const val KEY = "utility.r_mode"
+        const val STORAGE = "utility.r_mode"
+        const val DEFAULT = false
     }
 
     object UtilityRadicalMode {

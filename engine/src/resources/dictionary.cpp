@@ -24,6 +24,7 @@ int32_t read_i32(const unsigned char *p) {
 bool Dictionary::load(const std::string &path) {
     ++revision_;
     loaded_ = false;
+    english_ = false;
     items_.clear();
     by_key_.clear();
     by_jp_.clear();
@@ -71,6 +72,7 @@ bool Dictionary::load(const std::string &path) {
     }
 
     if (version == 2) {
+        english_ = true;
         // English dictionary: index by lowercased word (the key itself).
         by_key_.reserve(items_.size());
         sorted_keys_.reserve(items_.size());
@@ -160,12 +162,9 @@ std::vector<const WordItem *> Dictionary::lookup_raw_prefix(const std::string &p
         if (it->compare(0, prefix.size(), prefix) != 0) break;
         auto found = by_key_.find(*it);
         if (found == by_key_.end()) continue;
-        // Each key's list is weight-sorted; taking the first few per key keeps
-        // the scan bounded while still finding the globally heaviest words.
-        for (size_t k = 0; k < found->second.size() && k < 3; ++k) {
-            result.push_back(found->second[k]);
-        }
-        if (result.size() >= 4000) break;
+        const size_t taken = english_ ? found->second.size() : std::min<size_t>(found->second.size(), 3);
+        result.insert(result.end(), found->second.begin(), found->second.begin() + static_cast<std::ptrdiff_t>(taken));
+        if (!english_ && result.size() >= 4000) break;
     }
     std::sort(result.begin(), result.end(), [](const WordItem *a, const WordItem *b) {
         if (a->weight != b->weight) return a->weight > b->weight;

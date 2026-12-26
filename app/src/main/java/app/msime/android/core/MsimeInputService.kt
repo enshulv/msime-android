@@ -307,7 +307,7 @@ class MsimeInputService :
         features.inputStarted(attribute, restarting)
         val inputType = attribute?.inputType ?: 0
         privacy.onEditor(inputType, attribute?.imeOptions ?: 0)
-        applyLearning()
+        configurator.applyEditor(engine, privacy, inputType)
         records.inputStarted(settings.chineseScheme())
         input.disarm()
         editorEntry.enter(
@@ -346,19 +346,12 @@ class MsimeInputService :
         input.selectionChanged(newSelStart, newSelEnd)
     }
 
-    private fun applyLearning() {
-        val allowed = privacy.allowsLearning(
-            settings.getBool(SettingKeys.AndroidLearning.STORAGE, SettingKeys.AndroidLearning.DEFAULT)
-        )
-        engine?.setOption(MsimeEngine.OPT_LEARNING, allowed)
-    }
-
     private fun applySettings() {
         val engine = engine ?: return
         keyboardType = settings.keyboardType()
         preeditStyle = PreeditStyle.read(settings)
         configurator.apply(engine, keyboardType)
-        applyLearning()
+        configurator.applyEditor(engine, privacy, currentInputEditorInfo?.inputType ?: 0)
         clipboard.setLimit(settings.clipboardLimit())
         applyMode()
         keyboardView?.refreshColors()
@@ -536,7 +529,7 @@ class MsimeInputService :
 
             is KeyAction.Zhuyin -> input.zhuyin(pressed.code)
 
-            is KeyAction.Literal -> input.commit(pressed.text)
+            is KeyAction.Literal -> input.literal(pressed.text)
 
             is KeyAction.Code -> input.code(pressed.char)
 

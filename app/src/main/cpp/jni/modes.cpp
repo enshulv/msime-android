@@ -57,10 +57,6 @@ JNIEXPORT void JNICALL Java_app_msime_android_engine_ModesNative_nativeBindLunar
     if (bind_lunar_date(env)) msime_set_lunar_calendar(session_of(handle), lunar_date, nullptr);
 }
 
-JNIEXPORT jstring JNICALL Java_app_msime_android_engine_ModesNative_nativeEnter(JNIEnv *env, jclass, jlong handle) {
-    return utf8_to_jstring(env, msime_enter(session_of(handle)));
-}
-
 JNIEXPORT jstring JNICALL Java_app_msime_android_engine_ModesNative_nativeAvailableModes(JNIEnv *env, jclass,
                                                                                          jlong handle) {
     return utf8_to_jstring(env, msime_available_modes(session_of(handle)));

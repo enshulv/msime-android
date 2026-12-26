@@ -3,7 +3,7 @@
 管辖代码：`engine/src/modes/`、`app/src/main/java/app/msime/android/ime/QuickModes.kt`、`app/src/main/java/app/msime/android/ime/QuickModeState.kt`
 
 <!-- 不在本仓：utility.quick_phrase -->
-<!-- 不在本仓：utility.r_mode utility.date_time_menu -->
+<!-- 不在本仓：utility.date_time_menu -->
 
 用一个字母引导的临时查询，以及日期时间关键词和日期菜单。本页写每个模式怎么进、收什么键、出什么候选、怎么退。
 这些结果和其他来源混在一起时的排位在 [mixed-candidates.md](mixed-candidates.md)。
@@ -44,7 +44,7 @@
 | 符号 | `S` | 全拼、双拼 | 字母；部分双拼还收 `;` | `utility.symbol_mode`（开） |
 | 超级简拼 | `J` | 仅双拼 | 字母 | `utility.jianpin_mode`（开） |
 | 临时英文 | `Y` | 全拼、双拼 | 字母、`'` | `utility.y_mode`（开） |
-| 临时日语 | `R` | 全拼、双拼、日语 | 罗马字 | `utility.r_mode`（开） |
+| 临时日语 | `R` | 全拼、双拼、日语 | 罗马字 | `utility.r_mode`（关） |
 | 数字与算式 | `V` | 全拼、双拼、五笔 | 数字、`.+-*/%^()` | `utility.v_mode`（开） |
 
 注音没有任何本地模式。
@@ -522,7 +522,7 @@
 | `utility.symbol_mode` | 开 | 不进 S 模式；符号混输另有开关 | 无 |
 | `utility.jianpin_mode` | 开 | 不进 J 模式 | 无 |
 | `utility.y_mode` | 开 | 不进 Y 模式 | 无 |
-| `utility.r_mode` | 开 | 不进 R 模式 | 无 |
+| `utility.r_mode` | 关 | 不进 R 模式 | 无 |
 | `utility.v_mode` | 开 | `v1` 按普通输入处理 | `opt_v_mode`，开 |
 
 设置页放在一个「快捷模式」分组，每个模式一行，副标题写引导字母和一个例子。

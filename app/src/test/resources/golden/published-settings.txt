@@ -9,6 +9,7 @@ appearance.settings_traditional false
 appearance.theme_mode system system,light,dark
 appearance.theme_settings follow follow,light,dark
 appearance.tsf_preedit_style pinyin raw,pinyin,empty
+association.prefix_completion_min_chars 4
 chinese_scheme 0 quanpin,shuangpin,wubi,zhuyin
 clipboard_enabled true
 clipboard_limit 50 50,100,200,500,1000
@@ -26,9 +27,14 @@ helpcode_scheme 0 off,ziranma,xiaohe,lantian,shouyou2_0,shouyouplus,jiajia
 input.chinese_ascii_spacing false
 input.chinese_ascii_spacing_within_word false
 input.default_ime_mode chinese chinese,english
+input.english_commit_with_space true
+input.enter_learns_english_word true
 input.enumeration_comma_backslash true
 input.enumeration_comma_slash true
 input.ime_mode_scope global app,global
+input.japanese_candidate_style 2 raw,segmented,kana
+input.japanese_edit_by_kana true
+input.japanese_inline_style 2 raw,segmented,kana
 input.punctuation_lock follow follow,chinese,english
 input.quanpin_quote_selects_third false
 input.second_third_ctrl false
@@ -86,6 +92,11 @@ opt_traditional false simplified,traditional
 opt_uppercase_literal true
 opt_v_mode true
 popup_on_key_press true
+quanpin.autocorrect_deletion false
+quanpin.autocorrect_insertion false
+quanpin.autocorrect_marker true
+quanpin.autocorrect_neighbor false
+quanpin.autocorrect_transposition false
 quick_phrase_enabled true
 show_candidate_comment true
 shuangpin_scheme 0 xiaohe,ziranma,shoudao,microsoft,sogou,ziguang,zhinengabc,guobiao,pinyinjiajia
@@ -101,6 +112,7 @@ utility.date_time_mode true
 utility.emoji_mode false
 utility.jianpin_mode true
 utility.kaomoji_mode false
+utility.r_mode false
 utility.radical_mode true
 utility.symbol_mode true
 utility.y_mode true

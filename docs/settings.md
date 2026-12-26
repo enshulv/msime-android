@@ -55,6 +55,7 @@
 | `appearance.theme_settings` | follow | follow, light, dark | 设置页主题 | [android-shell](features/android-shell.md) |
 | `appearance.tsf_preedit_style` | pinyin | raw, pinyin, empty | 行内预编辑样式 | [android-shell](features/android-shell.md) |
 | `association.prefix_completion` | 开 |  | 长词前缀补全 | [quanpin](features/quanpin.md) |
+| `association.prefix_completion_min_chars` | 4 | 3 到 8 | 长词补全起始字数 | [quanpin](features/quanpin.md) |
 | `association.sentence_wordlattice` | 开 |  | 整句输入（词格） | [japanese](features/japanese.md) |
 | `general.candidate_arrow_navigation` | 开 |  | 方向键移动候选 | [android-shell](features/android-shell.md) |
 | `general.cn_en_mixed_input` | 开 |  | 英文候选混输 | [english](features/english.md) |
@@ -70,9 +71,14 @@
 | `input.chinese_ascii_spacing` | 关 |  | 中英文间自动加空格 | [text-output](features/text-output.md) |
 | `input.chinese_ascii_spacing_within_word` | 关 |  | 词条内部也加空格 | [text-output](features/text-output.md) |
 | `input.default_ime_mode` | chinese | chinese, english | 默认中英文 | [android-shell](features/android-shell.md) |
+| `input.english_commit_with_space` | 开 |  | 英文上屏后补空格 | [english](features/english.md) |
+| `input.enter_learns_english_word` | 开 |  | 回车记住英文词 | [english](features/english.md) |
 | `input.enumeration_comma_backslash` | 开 |  | 反斜杠出顿号 | [punctuation](features/punctuation.md) |
 | `input.enumeration_comma_slash` | 开 |  | 斜杠出顿号 | [punctuation](features/punctuation.md) |
 | `input.ime_mode_scope` | global | app, global | 中英文状态范围 | [android-shell](features/android-shell.md) |
+| `input.japanese_candidate_style` | kana | raw, segmented, kana | 日语候选预编辑样式 | [japanese](features/japanese.md) |
+| `input.japanese_edit_by_kana` | 开 |  | 日语按假名编辑 | [japanese](features/japanese.md) |
+| `input.japanese_inline_style` | kana | raw, segmented, kana | 日语行内预编辑样式 | [japanese](features/japanese.md) |
 | `input.mode` | chinese | chinese, japanese | 日语罗马音输入 | [android-shell](features/android-shell.md) |
 | `input.paired_punctuation` | 开 |  | 成对标点补全 | [punctuation](features/punctuation.md) |
 | `input.punctuation_lock` | follow | follow, chinese, english | 标点锁定 | [android-shell](features/android-shell.md) |
@@ -108,6 +114,11 @@
 | `keybindings.toggle_punctuation` | Ctrl+Period |  | 中英标点快捷键 | [android-shell](features/android-shell.md) |
 | `network.proxy_mode` | system | system, none, custom | 代理方式 | [network](features/network.md) |
 | `network.proxy_server` | 空 |  | HTTP 代理地址（主机:端口） | [network](features/network.md) |
+| `quanpin.autocorrect_deletion` | 关 |  | 纠错：漏敲字母 | [quanpin](features/quanpin.md) |
+| `quanpin.autocorrect_insertion` | 关 |  | 纠错：多敲字母 | [quanpin](features/quanpin.md) |
+| `quanpin.autocorrect_marker` | 开 |  | 纠错候选加 * 标记 | [english](features/english.md) |
+| `quanpin.autocorrect_neighbor` | 关 |  | 纠错：按到相邻键 | [quanpin](features/quanpin.md) |
+| `quanpin.autocorrect_transposition` | 关 |  | 纠错：字母顺序颠倒 | [quanpin](features/quanpin.md) |
 | `statistics.enabled` | 关 |  | 输入统计 | [statistics](features/statistics.md) |
 | `statistics.retention` | forever | forever, 30d, 90d, 180d, 365d | 统计保留期限 | [statistics](features/statistics.md) |
 | `utility.clipboard_history` | 开 |  | 记录剪贴板历史 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
@@ -117,6 +128,7 @@
 | `utility.jianpin_mode` | 开 |  | 超级简拼模式 J | [local-modes](features/local-modes.md) |
 | `utility.kaomoji_mode` | 关 |  | 颜文字模式 M | [local-modes](features/local-modes.md) |
 | `utility.quick_phrase_candidates` | 开 |  | 快捷短语混入候选 | [mixed-candidates](features/mixed-candidates.md) |
+| `utility.r_mode` | 关 |  | 临时日语模式 R | [japanese](features/japanese.md) |
 | `utility.radical_mode` | 开 |  | 拆字模式 U | [local-modes](features/local-modes.md) |
 | `utility.symbol_mode` | 开 |  | 符号模式 S | [local-modes](features/local-modes.md) |
 | `utility.v_mode` | 开 |  | 数字与算式 V | [local-modes](features/local-modes.md) |

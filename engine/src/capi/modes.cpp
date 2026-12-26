@@ -19,12 +19,6 @@ void msime_set_lunar_calendar(MsimeSession *session, msime_lunar_calendar calend
     session->session.refresh();
 }
 
-const char *msime_enter(MsimeSession *session) {
-    if (!session) return "";
-    session->buffer = session->session.enter();
-    return session->buffer.c_str();
-}
-
 const char *msime_available_modes(MsimeSession *session) {
     if (!session) return "";
     session->buffer = session->session.available_modes();

@@ -20,15 +20,29 @@ struct SourceAbility {
 };
 
 constexpr SourceAbility kSources[] = {
-    {source::kQuanpin, true, true, true},     {source::kJianpin, true, true, true},
-    {source::kFuzzy, true, true, true},       {source::kPrefix, true, true, true},
-    {source::kUser, true, true, true},        {source::kNineKey, true, true, true},
-    {source::kWubi, true, true, true},        {source::kEnglish, false, true, true},
-    {source::kCompletion, true, false, true}, {source::kSentence, true, false, false},
-    {source::kRaw, false, false, false},      {source::kSymbol, false, false, false},
-    {source::kEmoji, false, false, false},    {source::kKaomoji, false, false, false},
-    {source::kDateTime, false, false, false}, {source::kQuickPhrase, false, false, false},
+    {source::kQuanpin, true, true, true},
+    {source::kJianpin, true, true, true},
+    {source::kFuzzy, true, true, true},
+    {source::kPrefix, true, true, true},
+    {source::kUser, true, true, true},
+    {source::kNineKey, true, true, true},
+    {source::kWubi, true, true, true},
+    {source::kEnglish, false, true, true},
+    {source::kCompletion, true, false, true},
+    {source::kCorrection, true, true, true},
+    {source::kSentence, true, false, false},
+    {source::kRaw, false, false, false},
+    {source::kSymbol, false, false, false},
+    {source::kEmoji, false, false, false},
+    {source::kKaomoji, false, false, false},
+    {source::kDateTime, false, false, false},
+    {source::kQuickPhrase, false, false, false},
     {source::kVMode, false, false, false},
+    {source::kConversion, false, false, false},
+    {source::kRadical, false, false, false},
+    {source::kSuperJianpin, false, false, false},
+    {source::kEnglishCorrection, false, false, false},
+    {source::kJapanese, false, false, false},
 };
 
 const SourceAbility *ability_of(const std::string &source) {
@@ -48,6 +62,10 @@ std::string han_at_edge(const std::string &text, HanEdge edge) {
     return found == characters.end() ? std::string() : utf32_to_utf8(std::u32string(1, *found));
 }
 
+const std::string &spelling(const Candidate &candidate) {
+    return candidate.word.empty() ? candidate.text : candidate.word;
+}
+
 } // namespace
 
 Candidate picked_candidate(const std::vector<Candidate> &candidates, size_t index, std::optional<HanEdge> edge) {
@@ -55,6 +73,12 @@ Candidate picked_candidate(const std::vector<Candidate> &candidates, size_t inde
     Candidate picked = candidates[index];
     if (edge) picked.text = han_at_edge(picked.text, *edge);
     return picked;
+}
+
+std::string stored_text(const std::vector<Candidate> &candidates, const std::string &text) {
+    const auto found = std::find_if(candidates.begin(), candidates.end(),
+                                    [&](const Candidate &candidate) { return candidate.text == text; });
+    return found == candidates.end() ? text : spelling(*found);
 }
 
 bool is_builtin_source(const std::string &source) {
@@ -70,9 +94,9 @@ void record_selection(UserDictionary &user, const Candidate &candidate, const st
 bool pin_listed(UserDictionary &user, const std::vector<Candidate> &candidates, const std::string &text,
                 const std::string &raw) {
     for (const auto &candidate : candidates) {
-        if (candidate.text != text) continue;
+        if (candidate.text != text || candidate.source == source::kConversion) continue;
         const SourceAbility *ability = ability_of(candidate.source);
-        if (!ability || !ability->pins || !user.pin(key_of(candidate, raw), candidate.text)) return false;
+        if (!ability || !ability->pins || !user.pin(key_of(candidate, raw), spelling(candidate))) return false;
         user.save();
         return true;
     }
@@ -81,7 +105,7 @@ bool pin_listed(UserDictionary &user, const std::vector<Candidate> &candidates, 
 
 bool may_delete(const std::vector<Candidate> &candidates, const std::string &text) {
     for (const auto &candidate : candidates) {
-        if (candidate.text != text) continue;
+        if (candidate.text != text || candidate.source == source::kConversion) continue;
         const SourceAbility *ability = ability_of(candidate.source);
         return ability && (ability->deletes || candidate.is_user);
     }

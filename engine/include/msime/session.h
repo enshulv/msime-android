@@ -24,6 +24,7 @@
 namespace msime {
 
 class Composition;
+class JapaneseDictionary;
 class Scheme;
 
 class Session {
@@ -35,6 +36,7 @@ class Session {
     void set_english_dictionary(const Dictionary *english);
     void set_wubi_dictionary(const Dictionary *wubi);
     void set_zhuyin_dictionary(const Dictionary *zhuyin);
+    void set_japanese_dictionary(const JapaneseDictionary *japanese);
     void set_helpcode_table(const HelpcodeTable *table);
     void set_user_dictionary(UserDictionary *user);
     void set_quick_phrases(QuickPhrases *phrases);
@@ -70,10 +72,10 @@ class Session {
     void set_scheme(InputScheme scheme);
     void set_grid(KeyGrid grid);
 
-    void set_context(const std::string &text_before_cursor);
-
     const Composition &composition() const;
     bool edit(const std::function<bool(Composition &)> &change);
+    void set_context(const std::string &text_before_cursor);
+
     void requery();
     void republish();
     std::shared_ptr<void> &slot(const std::type_info &type);

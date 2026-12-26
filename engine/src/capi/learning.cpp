@@ -11,7 +11,8 @@ int msime_delete_candidate(MsimeSession *session, const char *text) {
     if (!session || !text) return 0;
     Session &owner = session->session;
     const std::string stored = owner.state<ShownText>().stored(owner.candidates(), owner.options(), text);
-    if (!learning::may_delete(owner.candidates(), stored) || !learning::remove_word(session->data->words(), stored))
+    const std::string word = learning::stored_text(owner.candidates(), stored);
+    if (!learning::may_delete(owner.candidates(), stored) || !learning::remove_word(session->data->words(), word))
         return 0;
     owner.requery();
     return 1;

@@ -23,6 +23,10 @@ constexpr KeyGrid key_grid_from(int stored) {
     return static_cast<KeyGrid>(stored >= 0 && stored < 3 ? stored : 0);
 }
 
+constexpr JapanesePreeditStyle japanese_preedit_style_from(int stored) {
+    return static_cast<JapanesePreeditStyle>(stored >= 0 && stored < 3 ? stored : 2);
+}
+
 constexpr PunctuationLock punctuation_lock_from(int stored) {
     return static_cast<PunctuationLock>(stored >= 0 && stored < 3 ? stored : 0);
 }
@@ -49,6 +53,7 @@ struct SessionOptions {
     bool nine_key_english = true;
     bool uppercase_literal = true;
     bool prefix_completion_enabled = true;
+    int prefix_completion_min_chars = 4;
     bool sentence_enabled = true;
     bool english_enabled = true;
     bool mixed_emoji = true;
@@ -56,8 +61,13 @@ struct SessionOptions {
     bool traditional = false;
     bool chinese_ascii_spacing = false;
     bool chinese_ascii_spacing_within_word = false;
+    bool english_commit_with_space = true;
+    bool enter_learns_english_word = true;
     bool enumeration_comma_backslash = true;
     bool enumeration_comma_slash = true;
+    JapanesePreeditStyle japanese_candidate_style = static_cast<JapanesePreeditStyle>(2);
+    bool japanese_edit_by_kana = true;
+    JapanesePreeditStyle japanese_inline_style = static_cast<JapanesePreeditStyle>(2);
     bool paired_punctuation = true;
     PunctuationLock punctuation_lock = static_cast<PunctuationLock>(0);
     ShuangpinScheme shuangpin = static_cast<ShuangpinScheme>(0);
@@ -71,12 +81,18 @@ struct SessionOptions {
     bool wubi_four_code_auto_commit = true;
     bool wubi_mixed_pinyin = false;
     WubiZMode wubi_z_mode = static_cast<WubiZMode>(0);
+    bool autocorrect_deletion = false;
+    bool autocorrect_insertion = false;
+    bool autocorrect_marker = true;
+    bool autocorrect_neighbor = false;
+    bool autocorrect_transposition = false;
     bool mixed_date_time = true;
     bool date_time_mode = true;
     bool emoji_mode = false;
     bool jianpin_mode = true;
     bool kaomoji_mode = false;
     bool mixed_quick_phrases = true;
+    bool r_mode = false;
     bool radical_mode = true;
     bool symbol_mode = true;
     bool v_mode_enabled = true;
@@ -104,6 +120,7 @@ inline OptionEffect effect_of_change(const SessionOptions &before, const Session
     if (before.scheme != after.scheme) effect = std::max(effect, OptionEffect::Clear);
     if (before.mode != after.mode) effect = std::max(effect, OptionEffect::Clear);
     if (before.grid != after.grid) effect = std::max(effect, OptionEffect::Requery);
+    if (before.japanese_edit_by_kana != after.japanese_edit_by_kana) effect = std::max(effect, OptionEffect::Requery);
     if (before.shuangpin != after.shuangpin) effect = std::max(effect, OptionEffect::Clear);
     if (before.wubi_code_hint != after.wubi_code_hint) effect = std::max(effect, OptionEffect::Requery);
     if (before.wubi_mixed_pinyin != after.wubi_mixed_pinyin) effect = std::max(effect, OptionEffect::Requery);

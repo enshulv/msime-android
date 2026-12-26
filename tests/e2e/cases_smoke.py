@@ -39,7 +39,7 @@ CASES = [
     case("smoke-wubi-one-character", ("type", "a"), expect("", "a"), ("key", "space"), expect("工", ""),
          prefs=WUBI),
     case("smoke-english-word", ("key", "lang"), ("type", "hello"), expect("", "hello"), ("key", "space"),
-         expect("hello", "")),
+         expect("hello ", "")),
     hardware_case("smoke-hardware-pinyin",
                   ("wait_gone", "keyboard_view"),
                   hardware("text ni"), expect("", "ni"), ("wait_view", "candidate_view"), ("shot", "half-typed"),

@@ -3,6 +3,8 @@
 #include "arrangement/arrangement.h"
 #include "arrangement/code_table.h"
 #include "msime/lookup/wubi.h"
+#include "pipeline/english.h"
+#include "pipeline/japanese.h"
 #include "providers/providers.h"
 #include "schemes/helpcode_split.h"
 
@@ -34,6 +36,7 @@ std::vector<Candidate> find_code_table(const Query &query, const Reading &readin
         spelled.input = reading.input;
         pinyin = arrangement::combine(lookup.find(query, spelled));
         arrangement::rank(pinyin);
+        lookup.complete(query, spelled, arrangement::leader(pinyin), pinyin);
         arrangement::place_completions(pinyin);
         arrangement::apply_learned(pinyin, query.resources.user);
         arrangement::rank(pinyin);
@@ -45,11 +48,22 @@ std::vector<Candidate> find_code_table(const Query &query, const Reading &readin
 
 } // namespace
 
-LocalCandidates find_local(const Query &query, const ModeSet &modes, const Scheme &scheme, Lookup &lookup,
-                           T9Index &t9) {
+LocalCandidates find_local(const Query &query, const ModeSet &modes, const Scheme &scheme, Lookup &lookup, T9Index &t9,
+                           const HelpcodeSplit &previous) {
+    if (auto taken = find_japanese(query, modes, lookup, t9)) return std::move(*taken);
     LocalCandidates local;
     if (modes.query(query, local.candidates)) {
         local.taken_by_mode = true;
+        if (query.options.mode == InputMode::English && !query.traits.grid_english) {
+            finish_english(query, lookup, local.candidates);
+        }
+        local.helpcode = previous;
+        return local;
+    }
+    if (scheme.exclusive(query.options)) {
+        Conversion conversion = lookup.convert(query, scheme.read(query, {}));
+        local.candidates = std::move(conversion.candidates);
+        local.segments = std::move(conversion.segments);
         return local;
     }
 
@@ -66,8 +80,9 @@ LocalCandidates find_local(const Query &query, const ModeSet &modes, const Schem
                                    static_cast<int>(query.composition.keys.size()));
     if (scheme.ranks_lookup()) arrangement::rank(found);
     arrangement::apply_helpcode(found, local.helpcode, query.resources.helpcode);
-    arrangement::place_completions(found);
     arrangement::apply_learned(found, query.resources.user);
+    if (!local.helpcode.active) lookup.complete(query, reading, arrangement::leader(found), found);
+    arrangement::place_completions(found);
 
     std::vector<Candidate> mixed;
 #define MSIME_MIXED(name, source_id, base, scale)                                                                      \
@@ -78,10 +93,26 @@ LocalCandidates find_local(const Query &query, const ModeSet &modes, const Schem
     return local;
 }
 
+std::vector<Candidate> present(const LocalCandidates &local, const arrangement::ExternalList &externals,
+                               const Composition &composition, const Scheme &scheme, const SessionOptions &options) {
+    std::vector<Candidate> shown = local.candidates;
+    if (composition.empty() || scheme.exclusive(options)) return shown;
+    externals.insert_into(shown, composition.version(), static_cast<int>(composition.raw().size()));
+    return shown;
+}
+
 CompositionReading read_composition(const LocalCandidates &local, const Scheme &scheme, const SessionOptions &options,
                                     uint64_t version) {
     if (local.taken_by_mode) return {{}, false, true, version};
     return {scheme.syllables(local.pinyin, options), local.helpcode.active, false, version};
+}
+
+std::string spelled_preedit(const std::vector<Candidate> &candidates, std::string preedit) {
+    for (const auto &candidate : candidates) {
+        if (candidate.source == source::kRaw) continue;
+        return candidate.spelling.empty() ? preedit : candidate.spelling;
+    }
+    return preedit;
 }
 
 } // namespace pipeline

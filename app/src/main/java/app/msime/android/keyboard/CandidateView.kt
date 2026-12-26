@@ -291,7 +291,7 @@ class CandidateView : View {
             textPaint.color = colorText
             textPaint.typeface = if (first) mediumTypeface else regularTypeface
             var textSize = 20f
-            val length = candidate.text.codePointCount(0, candidate.text.length)
+            val length = candidate.label.codePointCount(0, candidate.label.length)
             if (length >= 6) {
                 textSize = 12f
             } else if (length >= 5) {
@@ -304,7 +304,7 @@ class CandidateView : View {
             val fm = textPaint.fontMetrics
             var cy = h / 2f - (fm.ascent + fm.descent) / 2f
             if (hasComment) cy -= dp(6f)
-            canvas.drawText(candidate.text, slot.centerX(), cy, textPaint)
+            canvas.drawText(candidate.label, slot.centerX(), cy, textPaint)
             if (hasComment) {
                 commentPaint.color = colorComment
                 commentPaint.typeface = regularTypeface

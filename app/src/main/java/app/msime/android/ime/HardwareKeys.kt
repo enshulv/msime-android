@@ -5,6 +5,7 @@
 package app.msime.android.ime
 
 import app.msime.android.core.MsimeEngine
+import app.msime.android.engine.JapaneseForm
 
 data class Stroke(
     val keyCode: Int,
@@ -44,8 +45,6 @@ data class HardwareContext(val screen: HardwareScreen, val highlight: Int = 0, v
 enum class PagingGroup { MINUS_EQUAL, COMMA_PERIOD, BRACKETS, TAB, PAGE }
 
 enum class Shortcut { LANGUAGE, JAPANESE, FULL_WIDTH, PUNCTUATION, CHARACTER_SET, ENGLISH_CANDIDATES }
-
-enum class JapaneseForm { HIRAGANA, KATAKANA, HALF_KATAKANA, FULL_LATIN }
 
 sealed interface HardwareAction {
     data object PassThrough : HardwareAction

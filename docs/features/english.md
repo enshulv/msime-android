@@ -2,7 +2,7 @@
 
 管辖代码：`engine/src/modes/english.cpp`、`engine/src/providers/english.cpp`
 
-<!-- 不在本仓：McD input.english_commit_with_space input.enter_learns_english_word utility.mixed_candidates general.cn_en_mixed_input_min_chars general.cn_en_mixed_input_first_page_count general.english_candidate_phonetics -->
+<!-- 不在本仓：utility.mixed_candidates general.cn_en_mixed_input_min_chars general.cn_en_mixed_input_first_page_count general.english_candidate_phonetics -->
 <!-- 不在本仓：general.english_candidate_translations general.english_candidate_translation_single_sense general.english_candidate_translation_show_pos -->
 
 本规格规定英文状态的候选、短语、大小写、拼写纠错、空格和上屏、回车学词、音标与释义，以及中英混输里英文一侧的取词条件。
@@ -137,11 +137,14 @@ Windows 另外用系统拼写检查把纠错词补到 8 个。安卓不做：系
 | 回车 | 敲的原文，然后照现有安卓行为执行回车动作 | 不补 |
 | 标点、数字、符号、`'`、`-` | 敲的原文，然后这个字符 | 不补 |
 
+外接键盘把高亮移到别的词上再按标点时，上屏高亮的词接标点，不补空格。
+
 补空格还要同时满足：
 
 - `input.english_commit_with_space` 开。
 - 上屏文字不以数字开头。
 - 上屏文字不以撇号或空白结尾。
+- 输入框不是网址框或邮箱框。
 
 补的空格和词在同一次上屏里提交。之后再按空格是普通空格，再敲标点时不挪动已补的空格。
 

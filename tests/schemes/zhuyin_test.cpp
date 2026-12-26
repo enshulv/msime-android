@@ -31,6 +31,7 @@ int main(int argc, char **argv) {
             // First-tone syllable without tone mark: ㄅㄚ -> 八
             msime_clear(s);
             type_letters(s, "18");
+            msime_space(s);
             std::printf("zhuyin 18 -> %s\n", join_candidates(s, 6).c_str());
             CHECK(has_candidate(s, "八"));
             // Multi-syllable word: ㄋㄧˇ ㄏㄠˇ = su3 cl3
@@ -38,11 +39,10 @@ int main(int argc, char **argv) {
             type_letters(s, "su3cl3");
             std::printf("zhuyin su3cl3 -> %s\n", join_candidates(s, 6).c_str());
             CHECK(has_candidate(s, "你好"));
-            // Partial input: ㄋ (s) shows candidates starting with ㄋ
             msime_clear(s);
             type_letters(s, "s");
-            std::printf("zhuyin s -> %s\n", join_candidates(s, 4).c_str());
-            CHECK(msime_candidate_count(s) > 0);
+            CHECK(msime_candidate_count(s) == 0);
+            CHECK(std::string(msime_preedit(s)) == "ㄋ");
             msime_clear(s);
             msime_set_scheme(s, 0);
         }

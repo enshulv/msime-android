@@ -54,6 +54,25 @@ class ServiceTest {
     }
 
     @Test
+    fun theApostropheAlternateDividesSyllablesInsideAComposition() {
+        val keyboard = ServiceHarness()
+        keyboard.type("xi")
+        keyboard.press(KeyAction.Literal("'"))
+        keyboard.type("an")
+        assertEquals(emptyList<String>(), keyboard.committed)
+        assertEquals("xi'an", keyboard.engine.raw())
+        keyboard.press(KeyAction.Space)
+        assertEquals(listOf("西安"), keyboard.committed)
+    }
+
+    @Test
+    fun theApostropheAlternateIsPlainTextWithNothingComposing() {
+        val keyboard = ServiceHarness()
+        keyboard.press(KeyAction.Literal("'"))
+        assertEquals(listOf("'"), keyboard.committed)
+    }
+
+    @Test
     fun tappingACandidateCommitsThatOneAndLearnsIt() {
         val keyboard = ServiceHarness()
         keyboard.type("shi")

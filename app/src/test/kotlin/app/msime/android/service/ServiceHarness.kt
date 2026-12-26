@@ -88,6 +88,16 @@ class ServiceHarness(inputType: Int = InputType.TYPE_CLASS_TEXT) {
     fun press(action: KeyAction, gesture: Int = KeyboardLayouts.ACTION_TAP) =
         service.onKey(KeyboardLayouts.Key("", action), gesture)
 
+    fun enterField(type: Int, options: Int = 0) {
+        val info = EditorInfo().also {
+            it.inputType = type
+            it.imeOptions = options
+        }
+        set("mInputEditorInfo", info)
+        service.onStartInput(info, false)
+        service.onStartInputView(info, false)
+    }
+
     fun type(text: String) = text.forEach { press(KeyAction.Letter(it)) }
 
     private fun hardwareSurface() = (field("hardwareSurface\$delegate") as Lazy<*>).value as ServiceHardwareSurface
