@@ -281,7 +281,7 @@
 
 1. 放宽码表条目上限到不丢词：`tools/` 导出脚本、资源登记；加载内存超预算时连同 `engine` 的 `resources`。
 2. 逐码提示排序、原样候选与小写 `v` 的修正、`z` 的处理：`engine` 的 `schemes/`、`arrangement`。
-3. Z 通配与设置契约：`schemes/`、`contracts/settings/`。依赖 2。
+3. Z 通配与设置契约：`schemes/`、`contracts/settings.toml`。依赖 2。
 4. 四码自动上屏和第五码顶屏：判定在 `schemes/`，`session` 返回上屏文字，Android `ime` 提交。依赖 1、2。
 5. 拼音混输与编码提示：`session` 组合五笔与全拼两路，合并去重在 `arrangement`。依赖 2；顶屏与混输的组合依赖 4。
 6. 按版本分开的用户词、调频、固定位置、删除：`learning`，含旧用户词文件的兼容读取。

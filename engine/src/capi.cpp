@@ -1,7 +1,10 @@
 #include "msime/capi.h"
+#include "msime/capi/helpcode.h"
 
 #include "capi/handle.h"
+#include "capi/legacy_catalog.h"
 #include "composition/composition.h"
+#include "msime/lookup/autocorrect.h"
 #include "msime/output.h"
 #include "msime/resources/local_tables.h"
 
@@ -22,15 +25,20 @@ void msime_destroy(MsimeSession *session) {
 int msime_init(MsimeSession *session, const char *pinyin_dict_path, const char *english_dict_path,
                const char *user_data_directory) {
     if (!session) return 0;
+    prepare_correction_tables();
     bool ok = session->pinyin.load(pinyin_dict_path ? pinyin_dict_path : "");
     if (pinyin_dict_path && *pinyin_dict_path) {
         std::string dir(pinyin_dict_path);
         size_t slash = dir.find_last_of("/\\");
         if (slash != std::string::npos) dir.resize(slash);
         load_local_tables(dir);
+        session->dictionary_directory = dir;
     }
     if (english_dict_path && *english_dict_path) session->english.load(english_dict_path);
-    if (user_data_directory && *user_data_directory) session->attach(learning::UserData::open(user_data_directory));
+    if (user_data_directory && *user_data_directory) {
+        session->attach(learning::UserData::open(user_data_directory,
+                                                 legacy_catalog(session->pinyin, session->dictionary_directory)));
+    }
     session->session.refresh();
     return ok ? 1 : 0;
 }
@@ -44,13 +52,8 @@ int msime_load_wubi_dict(MsimeSession *session, const char *wubi_dict_path) {
 
 int msime_set_helpcode(MsimeSession *session, const char *helpcode_path) {
     if (!session) return 0;
-    if (!helpcode_path || !*helpcode_path) {
-        session->helpcode = HelpcodeTable();
-        return 0;
-    }
-    bool ok = session->helpcode.load(helpcode_path);
-    session->session.refresh();
-    return ok ? 1 : 0;
+    msime_set_helpcode_for(session, 1, helpcode_path);
+    return msime_set_helpcode_for(session, 0, helpcode_path);
 }
 
 int msime_load_zhuyin_dict(MsimeSession *session, const char *zhuyin_dict_path) {
@@ -211,37 +214,36 @@ int msime_composing(MsimeSession *session) {
 
 int msime_candidate_count(MsimeSession *session) {
     if (!session) return 0;
-    return static_cast<int>(session->session.candidates().size());
+    return static_cast<int>(session->session.state<ShownText>().listed(session->session.candidates()).size());
 }
 
 const char *msime_candidate_text(MsimeSession *session, int index) {
     if (!session) return "";
-    const auto &list = session->session.candidates();
+    const auto &list = session->session.state<ShownText>().listed(session->session.candidates());
     if (index < 0 || index >= static_cast<int>(list.size())) return "";
-    Session &owner = session->session;
-    session->buffer = owner.state<ShownText>().of(list[index], owner.options());
+    session->buffer = list[index].text;
     return session->buffer.c_str();
 }
 
 const char *msime_candidate_annotation(MsimeSession *session, int index) {
     if (!session) return "";
-    const auto &list = session->session.candidates();
-    if (index < 0 || index >= static_cast<int>(list.size())) return "";
-    return list[index].annotation.c_str();
+    const Candidate *word =
+        session->session.state<ShownText>().word(session->session.candidates(), static_cast<size_t>(index));
+    return word ? word->annotation.c_str() : "";
 }
 
 const char *msime_candidate_source(MsimeSession *session, int index) {
     if (!session) return "";
-    const auto &list = session->session.candidates();
-    if (index < 0 || index >= static_cast<int>(list.size())) return "";
-    return list[index].source.c_str();
+    const Candidate *word =
+        session->session.state<ShownText>().word(session->session.candidates(), static_cast<size_t>(index));
+    return word ? word->source.name() : "";
 }
 
 int msime_candidate_consumed(MsimeSession *session, int index) {
     if (!session) return 0;
-    const auto &list = session->session.candidates();
-    if (index < 0 || index >= static_cast<int>(list.size())) return 0;
-    return list[index].consumed_raw;
+    const Candidate *word =
+        session->session.state<ShownText>().word(session->session.candidates(), static_cast<size_t>(index));
+    return word ? word->consumed_raw : 0;
 }
 
 const char *msime_select(MsimeSession *session, int index) {
@@ -267,10 +269,6 @@ const char *msime_space(MsimeSession *session) {
     if (!session) return "";
     session->buffer = session->session.space();
     return session->buffer.c_str();
-}
-
-void msime_set_context(MsimeSession *session, const char *context) {
-    if (session) session->session.set_context(context ? context : "");
 }
 
 } // extern "C"

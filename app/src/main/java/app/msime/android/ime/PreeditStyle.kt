@@ -7,6 +7,8 @@ package app.msime.android.ime
 import app.msime.android.core.MsimeEngine
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.choose
+import app.msime.android.settings.read
 
 data class PreeditStyle(private val inlineStyle: String, private val labelStyle: String) {
     fun inline(mode: Int, raw: String, preedit: String): String = when {
@@ -24,18 +26,8 @@ data class PreeditStyle(private val inlineStyle: String, private val labelStyle:
         private const val EMPTY = "empty"
 
         fun read(settings: SettingsStore) = PreeditStyle(
-            SettingKeys.AppearanceTsfPreeditStyle.read(
-                settings.getString(
-                    SettingKeys.AppearanceTsfPreeditStyle.STORAGE,
-                    SettingKeys.AppearanceTsfPreeditStyle.DEFAULT
-                )
-            ),
-            SettingKeys.AppearanceCandidateWindowPreeditStyle.read(
-                settings.getString(
-                    SettingKeys.AppearanceCandidateWindowPreeditStyle.STORAGE,
-                    SettingKeys.AppearanceCandidateWindowPreeditStyle.DEFAULT
-                )
-            )
+            settings.choose(SettingKeys.AppearanceTsfPreeditStyle),
+            settings.choose(SettingKeys.AppearanceCandidateWindowPreeditStyle)
         )
     }
 }

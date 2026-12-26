@@ -1,13 +1,18 @@
 #pragma once
 
+#include "msime/types/dictionary_kind.h"
+
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <variant>
 
 namespace msime {
 namespace learning {
 
-enum class DictionaryKind { Pinyin, Wubi86, Wubi98, WubiNewCentury, English, Latin, Japanese, Zhuyin };
+using msime::DictionaryKind;
+
+inline constexpr int64_t kWeightUnit = 1000000;
 
 struct EntryId {
     DictionaryKind kind = DictionaryKind::Pinyin;
@@ -30,6 +35,7 @@ struct EntryRecord {
     int64_t dictionary_weight = 0;
     Origin origin = Origin::Added;
     int64_t time = 0;
+    std::optional<int64_t> unpinned = {};
 };
 
 struct DeleteRecord {

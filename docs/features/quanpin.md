@@ -2,9 +2,9 @@
 
 管辖代码：`engine/src/schemes/quanpin.cpp`、`engine/src/lookup/fuzzy.cpp`、`engine/src/lookup/lattice.cpp`
 
-<!-- 不在本仓：sentence_show_next_on_duplicate sentence_source_badge context_candidate_rerank -->
-<!-- 不在本仓：quote_selects_third association.sentence_neural_keyboard association.sentence_show_next_on_duplicate association.sentence_source_badge -->
-<!-- 不在本仓：association.context_candidate_rerank -->
+<!-- 不在本仓：sentence_show_next_on_duplicate sentence_source_badge context_candidate_rerank prefix_completion_min_chars autocorrect_transposition autocorrect_neighbor autocorrect_deletion autocorrect_insertion -->
+<!-- 不在本仓：autocorrect_marker quote_selects_third association.sentence_neural_keyboard association.sentence_show_next_on_duplicate association.sentence_source_badge -->
+<!-- 不在本仓：association.context_candidate_rerank association.prefix_completion_min_chars -->
 <!-- 不在本仓：sentence_google sentence_neural_desktop input.fuzzy_pinyin input.fuzzy_z_zh input.fuzzy_c_ch input.fuzzy_s_sh input.fuzzy_n_l input.fuzzy_f_h -->
 <!-- 不在本仓：input.fuzzy_r_l input.fuzzy_an_ang input.fuzzy_en_eng input.fuzzy_in_ing input.fuzzy_ian_iang input.fuzzy_uan_uang build_binary docs/format.md -->
 
@@ -48,6 +48,12 @@
 - 字母词占首页最后一个普通候选的位置，见 [latin-words.md](latin-words.md)。
 - 固定位置的候选停在指定位置。有大写原样候选时，固定在第 N 位的显示在第 N+1 位。
 - 同一文字只出现一次，保留靠前的那条。
+
+用户自己加进词库的拼音词（手动加、导入、旧版搬来），随包词库里没有的：
+
+- 不受各音节的条数上限截断，翻页找得到。
+- 完整音节打全时排在第一页内（首页 6 个，最多占其中 5 个），不顶掉首选，不越过固定了位置的词；之后按学习规则往前。
+- 那个读音没有任何词库整词时，它按原有规则可以是首选。
 
 ## 整句
 
@@ -115,13 +121,20 @@
 
 词库词首选的过滤，一条补全满足任一项才能显示：
 
-- 词库权重高于长词的出厂底值（当前词库是 10），或用户选过它；
+- 词库权重高于长词的出厂底值（当前词库是 10），或用户造过、选过它；
 - 以首选开头的更长词只有这一个；
 - 比首选多 2 个字及以上，且语言模型认可这几个字接在首选后面。
 
 没有语言模型时第三项不成立。
 
-只出 1 条。排序：能显示的里面先看模型分，再看词库权重，再取字数少的。补全的词已经在列表里时，把它移到第 2 位。
+「认可」的判法：整串与首选部分各按模型词表从左往右取最长的词切开，两边的 log10 概率相减，得到首选之后那几个字的条件概率；不低于 -3.5 算认可。首选部分指长词开头与首选同字数的那几个字，整句首选猜错开头时也按长词自己的开头算。
+
+只出 1 条。能显示的里面，没有语言模型时先看权重，再取字数少的。有语言模型时：
+
+1. 用户造过、选过的排在前面，这些之间看权重，再取字数少的；
+2. 其余先看模型分（上面的条件概率，高的在前），再看词库权重，再取字数少的。
+
+补全的词已经在列表里时，把它移到第 2 位。
 
 选中补全词，整串输入一起上屏。补全词按它自己的读音调频，可以删除，不能置顶或固定位置。
 
@@ -167,7 +180,7 @@
 
 ### 排位
 
-1. 能按原样字母拼出的词库整词排在纠错结果前面。
+1. 能按原样字母拼出的词库整词排在纠错结果前面。例外：输入含元音字母时，词频不到纠错首选整词千分之一的简拼词排在纠错结果后面。
 2. 纠错读法之间，纠的处数少的在前。
 3. 处数相同时，代价从低到高：换位、漏键、多键、邻键。
 4. 代价相同的读法按词频混排。
@@ -203,6 +216,12 @@
 - **合法输入上的纠错**：输入本身能切成合法音节，但换位、漏键或多键读法的整句概率明显更高时，它排首位或第 2 位。邻键不参与。
   例：`jiuzheeyang` 把「就这样」给在前两位，待核。
 - **长句容错**：超过 4 个音节、纠错处数超出上限的长句，用模型在纠错读法与简拼展开之间选整句，待核。
+
+实现取值（没有实测依据，可调）：
+
+- 合法输入上的纠错：纠错读法的最佳整句比原样读法的最佳整句高出每处纠错 2.0（log10）才给；原样字母有词库整词时排第 2 位，否则排首位。插入与相邻字母相同的重复字母不算多键（`jiuzheeyang` 不在此列）。
+- 长句容错：超过 4 个音节、按 3 处上限解释不了时，纠错上限放到 8 处，与简拼展开一起按模型分挑一句，每处纠错或缩写扣 1.0；排在其他整串候选之后。
+- 整句与这两项按工作量限时，不按墙钟：同样的输入与词库得到同样的结果。见「耗时预算」。
 
 ## 大写原样候选
 
@@ -350,6 +369,7 @@ Windows 的 `sentence_google`、`sentence_neural_desktop`、`sentence_collocatio
 ### 三元模型
 
 - **读取库**：上游 [kpu/kenlm](https://github.com/kpu/kenlm) 的查询部分，固定提交，登记进 `NOTICE.md`。不从 Windows 仓复制。
+- **构建开关**：引擎的 CMake 选项 `MSIME_KENLM`。`engine/third_party/kenlm` 在时默认开；关掉或目录不在时不链接 KenLM，任何模型都打不开，按没有模型解码。引擎测试里有一条另行以关掉的配置编一遍。
 - **数据源**：libime 发布的 `lm_sc.arpa`（下载包 77.7 MB；一元 27 万、二元 479 万、三元 219 万条）。
 - **生成**：脚本下载固定版本的源文件，校验 SHA256，用 KenLM 的 `build_binary` 转成量化 trie（阶数 3，概率与回退权重量化），产物约 34.7 MB。构建可复现，产物也校验 SHA256。
 - **分发**：不进 APK。随包资源现在约 29 MB，放进去体积超过翻倍。用户在设置页点下载（发布附件，校验 SHA256），或从文件导入。下载只由用户发起。
@@ -377,6 +397,12 @@ Windows 的 `sentence_google`、`sentence_neural_desktop`、`sentence_collocatio
 
 超出单键预算时先减小词格束宽；仍超出时，长于 20 个音节的输入不出整句。
 
+模型搜索的工作量按「一条路径接一个词」计数，每次整句搜索上限 4000。用完后每个位置只沿得分最高的一条路径继续走到句尾，已经算出的部分照用，不退回无模型结果。
+
+墙钟只作极端保护：一次搜索超过 100 毫秒时放弃模型结果，并向应用报告，应用写一条调试日志（标签 `msime`）。正常输入走不到这条路。
+
+实测（8 核 AMD EPYC 7B12，Release，随包 `pinyin.dict` 与 `sc.lm`，开全部纠错）：每单位约 0.4 微秒，按中端手机慢 4 倍折算约 1.6 微秒。41 个字母的整句输入一次解码约 2.9 毫秒（折算 12 毫秒），不装模型约 0.5 毫秒；在单键 16 毫秒内，超过词格整句 8 毫秒的目标。手机上没有实测。
+
 ### 降级
 
 | 情况 | 行为 |
@@ -395,7 +421,8 @@ Windows 的 `sentence_google`、`sentence_neural_desktop`、`sentence_collocatio
 |---|---|
 | 空组合 | 上述按键全部按原样处理 |
 | 输入超长 | 纠错与整句超出上限后不再生效，简拼与前缀候选照常 |
-| 切换方案或中英文 | 清空组合；纠错、隔音符只在全拼恢复生效 |
+| 组字中切换中英文 | 键入的字母原样留在原来的框里，不带自动分隔符，不学习 |
+| 切换方案 | 清空组合；纠错、隔音符只在全拼恢复生效 |
 | 词库缺失 | 只剩原样候选，不崩溃 |
 | 密码框 | 不学习，不给神经模型前文 |
 
