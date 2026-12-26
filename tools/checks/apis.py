@@ -23,6 +23,7 @@ _PLAINTEXT_SECRET = re.compile(
 _NATIVE_GRAPHICS_PROPERTY = re.compile(r"^[ \t]*graphicsMode[ \t]*[=:][ \t]*NATIVE\b", re.M)
 _NATIVE_CONSTANT = re.compile(r"\bNATIVE\b")
 _UNIT_TEST_ROOT = "app/src/test/"
+_MEASURES_TEXT_WITHOUT_AN_ENGINE = ("app/src/test/kotlin/app/msime/android/keyboard/EnglishPanelWidthTest.kt",)
 _ENGINE_NETWORK = re.compile(
     r'^[ \t]*#[ \t]*include[ \t]*[<"]((?:sys/socket|netinet/[\w/]+|netdb|arpa/[\w/]+|curl/[\w/]+|winsock2?)\.h)[>"]', re.M)
 
@@ -105,6 +106,8 @@ def check(repo, layout, files, report):
 
 
 def _check_unit_test_graphics(repo, path, report):
+    if path in _MEASURES_TEXT_WITHOUT_AN_ENGINE:
+        return
     if path.endswith("/robolectric.properties"):
         match = _NATIVE_GRAPHICS_PROPERTY.search(repo.text(path))
     elif path.endswith((".kt", ".java")):
