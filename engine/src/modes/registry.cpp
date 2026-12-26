@@ -1,4 +1,6 @@
 #include "modes/mode.h"
+#include "msime/learning/quick_phrases.h"
+#include "msime/utf8.h"
 
 namespace msime {
 
@@ -12,8 +14,20 @@ ModeSet::ModeSet() {
 #undef MSIME_MODE
 }
 
+namespace {
+
+bool spells_phrase_code(const ModeContext &context, const CompositionView &composition, char ch) {
+    return is_ascii_digit(ch) && context.traits.mixes_english && context.options.mode == InputMode::Chinese &&
+           !composition.segmented && context.options.mixed_candidates && context.options.mixed_quick_phrases &&
+           context.phrases && !composition.keys.empty() && context.phrases->has_code_starting(composition.keys + ch);
+}
+
+} // namespace
+
 std::optional<KeyAction> ModeSet::key(const ModeContext &context, const CompositionView &composition, char ch) const {
-    return first([&](const Mode &mode) { return mode.key(context, composition, ch); });
+    const auto claimed = first([&](const Mode &mode) { return mode.key(context, composition, ch); });
+    if (claimed || !spells_phrase_code(context, composition, ch)) return claimed;
+    return KeyAction::Accept;
 }
 
 std::optional<size_t> ModeSet::pick(const ModeContext &context, const CompositionView &composition,

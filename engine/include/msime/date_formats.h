@@ -12,6 +12,7 @@ namespace msime {
 enum class DateCategory { Date, Time, Weekday, DateTime };
 
 std::optional<DateCategory> date_keyword(std::string_view keyword);
+bool is_english_date_keyword(std::string_view keyword);
 const char *date_category_label(DateCategory category);
 
 std::vector<std::string> date_time_formats(DateCategory category, const LocalDateTime &moment,
