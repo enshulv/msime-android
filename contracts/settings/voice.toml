@@ -1,0 +1,646 @@
+[[setting]]
+key = "voice_input.asr_app_key"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "豆包旧版 App ID"
+title_en = "Doubao legacy App ID"
+page = "voice"
+section = "豆包"
+section_en = "Doubao"
+order = 210
+
+[[setting]]
+key = "voice_input.asr_endpoint"
+storage = "voice_input.asr_endpoint"
+type = "string"
+default = "wss://openspeech.bytedance.com/api/v3/sauc/bigmodel_async"
+scope = "service"
+secret = false
+title = "识别接口地址"
+title_en = "Recognition endpoint"
+page = "voice"
+section = "识别"
+section_en = "Recognition"
+order = 120
+summary = "换了服务商而没有改过时，用该服务商的默认地址"
+summary_en = "The provider default is used if you switch providers without editing this"
+
+[[setting]]
+key = "voice_input.asr_model"
+storage = "voice_input.asr_model"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "识别模型"
+title_en = "Recognition model"
+page = "voice"
+section = "识别"
+section_en = "Recognition"
+order = 130
+summary = "留空用服务商默认"
+summary_en = "Leave empty for the provider default"
+
+[[setting]]
+key = "voice_input.asr_provider"
+storage = "voice_input.asr_provider"
+type = "enum"
+default = "local"
+values = ["doubao", "openai", "siliconflow", "groq", "zhipu", "minimax", "custom", "local"]
+scope = "service"
+secret = false
+offline = "local"
+title = "识别服务商"
+title_en = "Recognition provider"
+page = "voice"
+section = "识别"
+section_en = "Recognition"
+order = 100
+labels = ["豆包", "OpenAI", "SiliconFlow", "Groq", "智谱", "MiniMax", "自定义", "本地离线"]
+labels_en = ["Doubao", "OpenAI", "SiliconFlow", "Groq", "Zhipu", "MiniMax", "Custom", "On device"]
+
+[[setting]]
+key = "voice_input.local_asr_model"
+storage = "voice_input.local_asr_model"
+type = "enum"
+default = "x-asr-zh-en-streaming"
+values = ["x-asr-zh-en-streaming", "x-asr-zh-en-offline", "sense-voice-small"]
+scope = "service"
+secret = false
+title = "本地识别模型"
+title_en = "On-device recognition model"
+page = "voice"
+section = "识别"
+section_en = "Recognition"
+order = 105
+labels = ["中英流式（边说边出字）", "中英整句（说完一句出一句）", "SenseVoice 多语言整句"]
+labels_en = ["Chinese and English streaming (words appear as you speak)", "Chinese and English sentences (one sentence at a time)", "SenseVoice multilingual sentences"]
+
+[[setting]]
+key = "voice_input.asr_resource_id"
+storage = "voice_input.asr_resource_id"
+type = "string"
+default = "volc.seedasr.sauc.duration"
+scope = "service"
+secret = false
+title = "豆包资源 ID"
+title_en = "Doubao resource ID"
+page = "voice"
+section = "豆包"
+section_en = "Doubao"
+order = 220
+
+[[setting]]
+key = "voice_input.asr_token_custom"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "识别密钥（自定义）"
+title_en = "Recognition key (custom)"
+page = "voice"
+section = "识别"
+section_en = "Recognition"
+order = 141
+
+[[setting]]
+key = "voice_input.asr_token_doubao"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "识别密钥（豆包）"
+title_en = "Recognition key (Doubao)"
+page = "voice"
+section = "识别"
+section_en = "Recognition"
+order = 142
+
+[[setting]]
+key = "voice_input.asr_token_groq"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "识别密钥（Groq）"
+title_en = "Recognition key (Groq)"
+page = "voice"
+section = "识别"
+section_en = "Recognition"
+order = 143
+
+[[setting]]
+key = "voice_input.asr_token_minimax"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "识别密钥（MiniMax）"
+title_en = "Recognition key (MiniMax)"
+page = "voice"
+section = "识别"
+section_en = "Recognition"
+order = 144
+
+[[setting]]
+key = "voice_input.asr_token_openai"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "识别密钥（OpenAI）"
+title_en = "Recognition key (OpenAI)"
+page = "voice"
+section = "识别"
+section_en = "Recognition"
+order = 145
+
+[[setting]]
+key = "voice_input.asr_token_siliconflow"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "识别密钥（SiliconFlow）"
+title_en = "Recognition key (SiliconFlow)"
+page = "voice"
+section = "识别"
+section_en = "Recognition"
+order = 146
+
+[[setting]]
+key = "voice_input.asr_token_zhipu"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "识别密钥（智谱）"
+title_en = "Recognition key (Zhipu)"
+page = "voice"
+section = "识别"
+section_en = "Recognition"
+order = 147
+
+[[setting]]
+key = "voice_input.doubao_auth_mode"
+storage = "voice_input.doubao_auth_mode"
+type = "enum"
+default = "api_key"
+values = ["api_key", "legacy"]
+scope = "service"
+secret = false
+title = "豆包鉴权方式"
+title_en = "Doubao authentication"
+page = "voice"
+section = "豆包"
+section_en = "Doubao"
+order = 200
+labels = ["API Key", "旧版 App ID 与 Token"]
+labels_en = ["API Key", "Legacy App ID and token"]
+
+[[setting]]
+key = "voice_input.doubao_boosting_table_id"
+storage = "voice_input.doubao_boosting_table_id"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "热词表 ID"
+title_en = "Hotword table ID"
+page = "voice"
+section = "豆包"
+section_en = "Doubao"
+order = 230
+
+[[setting]]
+key = "voice_input.doubao_enable_ddc"
+storage = "voice_input.doubao_enable_ddc"
+type = "bool"
+default = false
+scope = "service"
+secret = false
+title = "语义顺滑"
+title_en = "Smooth spoken disfluencies"
+page = "voice"
+section = "豆包"
+section_en = "Doubao"
+order = 260
+
+[[setting]]
+key = "voice_input.doubao_enable_itn"
+storage = "voice_input.doubao_enable_itn"
+type = "bool"
+default = true
+scope = "service"
+secret = false
+title = "数字格式化"
+title_en = "Format numbers"
+page = "voice"
+section = "豆包"
+section_en = "Doubao"
+order = 250
+
+[[setting]]
+key = "voice_input.doubao_enable_nonstream"
+storage = "voice_input.doubao_enable_nonstream"
+type = "bool"
+default = false
+scope = "service"
+secret = false
+title = "二遍识别"
+title_en = "Second-pass recognition"
+page = "voice"
+section = "豆包"
+section_en = "Doubao"
+order = 270
+
+[[setting]]
+key = "voice_input.doubao_enable_punc"
+storage = "voice_input.doubao_enable_punc"
+type = "bool"
+default = true
+scope = "service"
+secret = false
+title = "标点预测"
+title_en = "Predict punctuation"
+page = "voice"
+section = "豆包"
+section_en = "Doubao"
+order = 240
+
+[[setting]]
+key = "voice_input.end_sound"
+storage = "voice_input.end_sound"
+type = "bool"
+default = true
+scope = "service"
+secret = false
+title = "结束录音提示音"
+title_en = "Sound when recording ends"
+page = "voice"
+section = "语音"
+section_en = "Voice"
+order = 30
+
+[[setting]]
+key = "voice_input.hotkey_hold_space_lock"
+storage = "voice_input.hotkey_hold_space_lock"
+type = "bool"
+default = true
+scope = "service"
+secret = false
+title = "按空格锁定录音"
+title_en = "Press space to lock recording"
+page = "voice"
+section = "语音"
+section_en = "Voice"
+order = 40
+
+[[setting]]
+key = "voice_input.language"
+storage = "voice_input.language"
+type = "enum"
+default = "zh-cn"
+values = ["zh-cn", "en", "auto"]
+scope = "service"
+secret = false
+title = "识别语言"
+title_en = "Recognition language"
+page = "voice"
+section = "识别"
+section_en = "Recognition"
+order = 110
+labels = ["中文", "英文", "自动"]
+labels_en = ["Chinese", "English", "Automatic"]
+
+[[setting]]
+key = "voice_input.polish_endpoint"
+storage = "voice_input.polish_endpoint"
+type = "string"
+default = "https://api.deepseek.com/chat/completions"
+scope = "service"
+secret = false
+title = "润色接口地址"
+title_en = "Polishing endpoint"
+page = "voice"
+section = "润色"
+section_en = "Text polishing"
+order = 320
+
+[[setting]]
+key = "voice_input.polish_model"
+storage = "voice_input.polish_model"
+type = "string"
+default = "deepseek-v4-flash"
+scope = "service"
+secret = false
+title = "润色模型"
+title_en = "Polishing model"
+page = "voice"
+section = "润色"
+section_en = "Text polishing"
+order = 330
+
+[[setting]]
+key = "voice_input.polish_prompt_custom_1"
+storage = "voice_input.polish_prompt_custom_1"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "润色自定义提示词 1"
+title_en = "Custom polishing prompt 1"
+page = "voice"
+section = "润色"
+section_en = "Text polishing"
+order = 360
+
+[[setting]]
+key = "voice_input.polish_prompt_custom_2"
+storage = "voice_input.polish_prompt_custom_2"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "润色自定义提示词 2"
+title_en = "Custom polishing prompt 2"
+page = "voice"
+section = "润色"
+section_en = "Text polishing"
+order = 370
+
+[[setting]]
+key = "voice_input.polish_prompt_custom_3"
+storage = "voice_input.polish_prompt_custom_3"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "润色自定义提示词 3"
+title_en = "Custom polishing prompt 3"
+page = "voice"
+section = "润色"
+section_en = "Text polishing"
+order = 380
+
+[[setting]]
+key = "voice_input.polish_prompt_id"
+storage = "voice_input.polish_prompt_id"
+type = "enum"
+default = "cleanup"
+values = ["cleanup", "faithful", "zh2en", "casual", "custom_1", "custom_2", "custom_3"]
+scope = "service"
+secret = false
+title = "润色提示词"
+title_en = "Polishing prompt"
+page = "voice"
+section = "润色"
+section_en = "Text polishing"
+order = 350
+labels = ["整理", "忠实", "中译英", "口语", "自定义 1", "自定义 2", "自定义 3"]
+labels_en = ["Tidy up", "Faithful", "Chinese to English", "Conversational", "Custom 1", "Custom 2", "Custom 3"]
+
+[[setting]]
+key = "voice_input.polish_provider"
+storage = "voice_input.polish_provider"
+type = "enum"
+default = "deepseek"
+values = ["deepseek", "siliconflow", "openai", "groq", "minimax", "moonshot", "zhipu", "dashscope", "volcengine", "openrouter", "custom"]
+scope = "service"
+secret = false
+title = "润色服务商"
+title_en = "Polishing provider"
+page = "voice"
+section = "润色"
+section_en = "Text polishing"
+order = 310
+labels = ["DeepSeek", "SiliconFlow", "OpenAI", "Groq", "MiniMax", "Moonshot", "智谱", "阿里云百炼", "火山方舟", "OpenRouter", "自定义"]
+labels_en = ["DeepSeek", "SiliconFlow", "OpenAI", "Groq", "MiniMax", "Moonshot", "Zhipu", "Alibaba Cloud Bailian", "Volcengine Ark", "OpenRouter", "Custom"]
+
+[[setting]]
+key = "voice_input.polish_text"
+storage = "voice_input.polish_text"
+type = "bool"
+default = false
+scope = "service"
+secret = false
+offline = "false"
+windows_default = true
+default_reason = "联网功能默认关闭"
+title = "文本润色"
+title_en = "Text polishing"
+page = "voice"
+section = "润色"
+section_en = "Text polishing"
+order = 300
+notice = "开启后，识别出的文字会发给你选的润色服务商，返回整理后的文字再上屏。密码框里不使用。"
+notice_en = "When on, recognized text is sent to the polishing provider you choose, and the tidied result is committed. Not used in password fields."
+
+[[setting]]
+key = "voice_input.polish_thinking"
+storage = "voice_input.polish_thinking"
+type = "enum"
+default = "disabled"
+values = ["disabled", "low", "high", "max"]
+scope = "service"
+secret = false
+title = "润色思考强度"
+title_en = "Polishing reasoning effort"
+page = "voice"
+section = "润色"
+section_en = "Text polishing"
+order = 340
+labels = ["关闭", "低", "高", "最高"]
+labels_en = ["Off", "Low", "High", "Maximum"]
+
+[[setting]]
+key = "voice_input.polish_token_custom"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "润色密钥（自定义）"
+title_en = "Polishing key (custom)"
+page = "voice"
+section = "润色"
+section_en = "Text polishing"
+order = 322
+
+[[setting]]
+key = "voice_input.polish_token_dashscope"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "润色密钥（阿里云百炼）"
+title_en = "Polishing key (Alibaba Cloud Bailian)"
+page = "voice"
+section = "润色"
+section_en = "Text polishing"
+order = 323
+
+[[setting]]
+key = "voice_input.polish_token_deepseek"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "润色密钥（DeepSeek）"
+title_en = "Polishing key (DeepSeek)"
+page = "voice"
+section = "润色"
+section_en = "Text polishing"
+order = 324
+
+[[setting]]
+key = "voice_input.polish_token_groq"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "润色密钥（Groq）"
+title_en = "Polishing key (Groq)"
+page = "voice"
+section = "润色"
+section_en = "Text polishing"
+order = 325
+
+[[setting]]
+key = "voice_input.polish_token_minimax"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "润色密钥（MiniMax）"
+title_en = "Polishing key (MiniMax)"
+page = "voice"
+section = "润色"
+section_en = "Text polishing"
+order = 326
+
+[[setting]]
+key = "voice_input.polish_token_moonshot"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "润色密钥（Moonshot）"
+title_en = "Polishing key (Moonshot)"
+page = "voice"
+section = "润色"
+section_en = "Text polishing"
+order = 327
+
+[[setting]]
+key = "voice_input.polish_token_openai"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "润色密钥（OpenAI）"
+title_en = "Polishing key (OpenAI)"
+page = "voice"
+section = "润色"
+section_en = "Text polishing"
+order = 328
+
+[[setting]]
+key = "voice_input.polish_token_openrouter"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "润色密钥（OpenRouter）"
+title_en = "Polishing key (OpenRouter)"
+page = "voice"
+section = "润色"
+section_en = "Text polishing"
+order = 329
+
+[[setting]]
+key = "voice_input.polish_token_siliconflow"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "润色密钥（SiliconFlow）"
+title_en = "Polishing key (SiliconFlow)"
+page = "voice"
+section = "润色"
+section_en = "Text polishing"
+order = 329
+
+[[setting]]
+key = "voice_input.polish_token_volcengine"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "润色密钥（火山方舟）"
+title_en = "Polishing key (Volcengine Ark)"
+page = "voice"
+section = "润色"
+section_en = "Text polishing"
+order = 329
+
+[[setting]]
+key = "voice_input.polish_token_zhipu"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "润色密钥（智谱）"
+title_en = "Polishing key (Zhipu)"
+page = "voice"
+section = "润色"
+section_en = "Text polishing"
+order = 329
+
+[[setting]]
+key = "voice_input.start_sound"
+storage = "voice_input.start_sound"
+type = "bool"
+default = true
+scope = "service"
+secret = false
+title = "开始录音提示音"
+title_en = "Sound when recording starts"
+page = "voice"
+section = "语音"
+section_en = "Voice"
+order = 20
+
+[[setting]]
+key = "voice_input.stream_inline_preedit"
+storage = "voice_input.stream_inline_preedit"
+type = "bool"
+default = true
+scope = "service"
+secret = false
+title = "识别中文字写入输入框"
+title_en = "Put recognized text into the field as you speak"
+page = "voice"
+section = "语音"
+section_en = "Voice"
+order = 50
+summary = "只对流式识别有效"
+summary_en = "Streaming recognition only"
+
+[[setting]]
+key = "voice_input.voice_input"
+storage = "voice_input.voice_input"
+type = "bool"
+default = false
+scope = "service"
+secret = false
+offline = "false"
+title = "语音输入"
+title_en = "Voice input"
+page = "voice"
+section = "语音"
+section_en = "Voice"
+order = 10
+notice = "打开后，工具栏右端出现麦克风。只在你按下麦克风时录音。录音发给你选的识别服务商；开启文本润色时，识别出的文字再发给润色服务商。应用不保存录音。密码框里不能录音。"
+notice_en = "When on, a microphone appears at the right end of the toolbar. Audio is recorded only when you tap it. The recording is sent to the recognition provider you choose; with text polishing on, the recognized text is also sent to the polishing provider. The app does not keep recordings. Recording is unavailable in password fields."

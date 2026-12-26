@@ -1,15 +1,4 @@
 [[setting]]
-key = "android.candidate_auto_learn"
-storage = ""
-type = "bool"
-default = true
-scope = "engine"
-effect = "none"
-secret = false
-title = "候选自动学习"
-member = "candidate_auto_learn"
-
-[[setting]]
 key = "android.engine_scheme"
 storage = ""
 type = "enum"
@@ -17,6 +6,7 @@ stored_as = "int"
 default = "quanpin"
 values = ["quanpin", "shuangpin", "ninekey", "wubi", "zhuyin"]
 scope = "engine"
+applied = "app"
 effect = "clear"
 secret = false
 title = "引擎输入方案"
@@ -29,6 +19,7 @@ storage = ""
 type = "bool"
 default = true
 scope = "engine"
+applied = "app"
 effect = "none"
 secret = false
 title = "引擎辅助码开关"
@@ -43,6 +34,7 @@ stored_as = "int"
 default = "chinese"
 values = ["chinese", "english", "japanese"]
 scope = "engine"
+applied = "app"
 effect = "clear"
 secret = false
 title = "引擎输入语言"
@@ -57,6 +49,7 @@ stored_as = "int"
 default = "nine"
 values = ["nine", "fourteen", "eighteen"]
 scope = "engine"
+applied = "app"
 effect = "requery"
 secret = false
 title = "格键盘布局"

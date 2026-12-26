@@ -1,8 +1,11 @@
 #include "arrangement/english.h"
 
 #include "msime/utf8.h"
+#include "query/english_listing.h"
 
 #include <algorithm>
+#include <cstdint>
+#include <numeric>
 #include <tuple>
 #include <unordered_set>
 
@@ -11,47 +14,41 @@ namespace arrangement {
 
 namespace {
 
-constexpr size_t kEnglishLimit = 1000;
-
-bool is_upper(char ch) {
-    return ch >= 'A' && ch <= 'Z';
+bool is_phrase(const Candidate &candidate) {
+    return candidate.source == Source::EnglishPhrase;
 }
 
-bool begins_with_typed(const std::string &word, const std::string &typed) {
-    return starts_with(to_lower_ascii(word), to_lower_ascii(typed));
-}
+struct Place {
+    int segment;
+    double score;
+    int32_t weight;
+    size_t size;
+    std::string folded;
+};
 
-bool overlay_on_letters(std::string &word, const std::string &typed) {
-    size_t next = 0;
-    for (char &ch : word) {
-        if (next == typed.size()) break;
-        if (!is_ascii_letter(ch)) continue;
-        if (to_lower_ascii(std::string(1, ch)) != to_lower_ascii(typed.substr(next, 1))) return false;
-        ch = typed[next++];
-    }
-    return next == typed.size();
-}
-
-std::string follow_case(const std::string &word, const std::string &typed) {
-    if (std::none_of(typed.begin(), typed.end(), is_upper)) return word;
-    if (typed.size() > 1 && std::all_of(typed.begin(), typed.end(), is_upper)) return to_upper_ascii(word);
-    if (begins_with_typed(word, typed)) return typed + word.substr(typed.size());
-    std::string out = word;
-    if (overlay_on_letters(out, typed)) return out;
-    out = word;
-    if (is_upper(typed.front()) && !out.empty()) out.replace(0, 1, to_upper_ascii(out.substr(0, 1)));
-    return out;
+Place place_of(const Candidate &candidate, const std::string &typed) {
+    std::string folded = to_lower_ascii(candidate.text);
+    const int segment = english_segment(candidate, typed);
+    if (is_phrase(candidate)) return {segment, 0.0, 0, 0, std::move(folded)};
+    const size_t size = folded.size();
+    return {segment, candidate.score, candidate.weight, size, std::move(folded)};
 }
 
 void cast_and_dedupe(std::vector<Candidate> &candidates, const std::string &typed) {
     std::vector<Candidate> out;
     std::unordered_set<std::string> seen;
+    out.reserve(std::min(candidates.size(), 2 * kEnglishLimit));
+    seen.reserve(out.capacity());
+    size_t words = 0;
+    size_t phrases = 0;
     for (auto &candidate : candidates) {
+        size_t &listed = is_phrase(candidate) ? phrases : words;
+        if (listed == kEnglishLimit) continue;
         candidate.word = candidate.text;
         candidate.text = follow_case(candidate.word, typed);
         if (!seen.insert(candidate.text).second) continue;
         out.push_back(std::move(candidate));
-        if (out.size() == kEnglishLimit) break;
+        ++listed;
     }
     candidates = std::move(out);
 }
@@ -60,7 +57,7 @@ Candidate as_typed(const std::string &typed) {
     Candidate candidate;
     candidate.text = typed;
     candidate.key = to_lower_ascii(typed);
-    candidate.source = source::kRaw;
+    candidate.source = Source::Raw;
     candidate.consumed_raw = static_cast<int>(typed.size());
     return candidate;
 }
@@ -73,28 +70,27 @@ void arrange_english(std::vector<Candidate> &candidates, const std::string &type
         return;
     }
     const std::string lower = to_lower_ascii(typed);
-    std::vector<std::pair<std::string, Candidate>> keyed;
-    keyed.reserve(candidates.size());
-    for (auto &candidate : candidates) {
-        std::string folded = to_lower_ascii(candidate.text);
-        keyed.emplace_back(std::move(folded), std::move(candidate));
-    }
-    std::sort(keyed.begin(), keyed.end(), [&](const auto &a, const auto &b) {
-        const bool first = a.first != lower;
-        const bool second = b.first != lower;
-        const size_t a_size = a.first.size();
-        const size_t b_size = b.first.size();
-        return std::tie(first, b.second.weight, a_size, a.first, a.second.text) <
-               std::tie(second, a.second.weight, b_size, b.first, b.second.text);
+    std::vector<Place> places;
+    places.reserve(candidates.size());
+    for (const auto &candidate : candidates) places.push_back(place_of(candidate, lower));
+    std::vector<uint32_t> order(candidates.size());
+    std::iota(order.begin(), order.end(), 0u);
+    std::sort(order.begin(), order.end(), [&](uint32_t i, uint32_t j) {
+        const Place &x = places[i];
+        const Place &y = places[j];
+        return std::tie(x.segment, y.score, y.weight, x.size, x.folded, candidates[i].text) <
+               std::tie(y.segment, x.score, x.weight, y.size, y.folded, candidates[j].text);
     });
-    candidates.clear();
-    for (auto &entry : keyed) candidates.push_back(std::move(entry.second));
+    std::vector<Candidate> sorted;
+    sorted.reserve(candidates.size());
+    for (const uint32_t i : order) sorted.push_back(std::move(candidates[i]));
+    candidates = std::move(sorted);
     cast_and_dedupe(candidates, typed);
 }
 
 void arrange_corrections(std::vector<Candidate> &candidates, const std::string &typed, bool marked) {
     for (auto &candidate : candidates) {
-        candidate.source = source::kEnglishCorrection;
+        candidate.source = Source::EnglishCorrection;
         candidate.consumed_raw = static_cast<int>(typed.size());
         candidate.marked = marked;
     }

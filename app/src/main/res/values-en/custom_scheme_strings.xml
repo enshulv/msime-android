@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="custom_translation_title">Custom translation file</string>
+    <string name="custom_translation_summary">Override the built-in Chinese and English translations with your own file</string>
+    <string name="custom_translation_format">One entry per line: word, Tab, translation. UTF-8 text; write English words in lower case</string>
+    <string name="custom_translation_current">Current file</string>
+    <string name="custom_translation_counts">%1$d entries, %2$d bad lines</string>
+    <string name="custom_import">Import file</string>
+    <string name="custom_export">Export</string>
+    <string name="custom_delete">Delete</string>
+    <string name="custom_delete_confirm">Delete %1$s?</string>
+    <string name="custom_exported">Exported</string>
+    <string name="custom_export_failed">Export failed</string>
+    <string name="custom_imported">Imported</string>
+    <string name="custom_import_failed">Not imported</string>
+    <string name="custom_too_large">The file is too large</string>
+    <string name="custom_unreadable">The file cannot be read; UTF-8 text is required</string>
+    <string name="custom_bad_name">A file name cannot start with . or contain / \\ : * ? \" &lt; &gt; |. Choose another name</string>
+    <string name="custom_exists">Content with this name already exists</string>
+    <string name="custom_replace">Replace</string>
+    <string name="custom_rename">Rename</string>
+    <string name="custom_layouts_title">Custom double pinyin layouts</string>
+    <string name="custom_layouts_summary">Choose, create, edit, import and export layouts</string>
+    <string name="custom_tables_title">Helpcode tables</string>
+    <string name="custom_tables_summary">Choose a table; import and export your own</string>
+    <string name="custom_builtin">Built-in</string>
+    <string name="custom_mine">Custom</string>
+    <string name="custom_in_use">In use</string>
+    <string name="custom_use">Use</string>
+    <string name="custom_edit">Edit</string>
+    <string name="custom_save">Save</string>
+    <string name="custom_saved">Saved</string>
+    <string name="custom_not_saved">Not saved</string>
+    <string name="custom_layout_new">New from a built-in layout</string>
+    <string name="custom_layout_from">Start from</string>
+    <string name="custom_layout_name">Layout file name</string>
+    <string name="custom_layout_broken">Has errors and cannot be used</string>
+    <string name="custom_layout_errors">Show errors</string>
+    <string name="custom_layout_failed">%1$s is not in effect, Xiaohe is used instead: %2$s</string>
+    <string name="custom_layout_missing">The chosen custom layout is gone; Xiaohe is used instead</string>
+    <string name="custom_layout_delete_used">%1$s is in use; deleting it goes back to Xiaohe. Delete?</string>
+    <string name="custom_table_quanpin">Full pinyin helpcodes use</string>
+    <string name="custom_table_shuangpin">Double pinyin helpcodes use</string>
+    <string name="custom_table_missing">The file is gone; Lantian is used instead</string>
+    <string name="custom_table_format">txt, yaml or yml, one character=code per line</string>
+    <string name="custom_table_delete_used">%1$s is in use; deleting it goes back to Lantian. Delete?</string>
+    <string-array name="custom_builtin_tables">
+        <item>Ziranma</item>
+        <item>Xiaohe</item>
+        <item>Lantian</item>
+        <item>Shouyou 2.0</item>
+        <item>Shouyou Plus</item>
+        <item>Pinyin Jiajia</item>
+    </string-array>
+    <string name="custom_layout_in_use">Custom: %1$s</string>
+    <string name="custom_table_stored">Characters added: %1$d, lines skipped: %2$d</string>
+    <string name="custom_translations_stored">Entries: %1$d</string>
+    <string name="custom_translations_stored_partly">Entries: %1$d, bad lines: %2$d (%3$s)</string>
+    <string name="custom_write_failed">The file could not be written</string>
+    <string name="custom_layout_too_large">The scheme file is larger than 64 KiB</string>
+    <string name="custom_no_usable_line">No line can be used</string>
+    <string name="custom_no_table_line">No line can be used; not written as character=code: %1$s</string>
+    <string name="custom_no_translation_line">No line can be used; not written as source&lt;Tab&gt;translation: %1$s</string>
+    <string name="custom_lines">line %1$s</string>
+    <string name="custom_lines_and_more">line %1$s and more</string>
+</resources>

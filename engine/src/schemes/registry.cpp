@@ -4,7 +4,7 @@ namespace msime {
 
 SpaceAction Scheme::space(const CompositionView &composition, const std::vector<Candidate> &candidates) const {
     if (composition.keys.empty()) return SpaceAction::Idle;
-    if (!candidates.empty() && candidates.front().source != source::kRaw) return SpaceAction::SelectFirst;
+    if (!candidates.empty() && candidates.front().source != Source::Raw) return SpaceAction::SelectFirst;
     return SpaceAction::CommitRaw;
 }
 
@@ -30,22 +30,43 @@ std::string Scheme::take_overflow(Composition &composition, const std::vector<Se
     return head->text;
 }
 
-SchemeSet::SchemeSet() {
-    schemes_.push_back(make_quanpin_scheme());
-    schemes_.push_back(make_shuangpin_scheme());
-    schemes_.push_back(make_nine_key_scheme(true));
-    schemes_.push_back(make_wubi_scheme());
-    schemes_.push_back(make_zhuyin_scheme());
-    schemes_.push_back(make_nine_key_scheme(false));
+namespace {
+
+std::unique_ptr<Scheme> make_scheme(InputScheme scheme) {
+    switch (scheme) {
+    case InputScheme::Quanpin: return make_quanpin_scheme();
+    case InputScheme::Shuangpin: return make_shuangpin_scheme();
+    case InputScheme::NineKey: return make_nine_key_scheme(true);
+    case InputScheme::Wubi: return make_wubi_scheme();
+    case InputScheme::Zhuyin: return make_zhuyin_scheme();
+    }
+    return make_nine_key_scheme(false);
+}
+
+} // namespace
+
+NamedScheme make_installed_shuangpin(const ShuangpinSources &sources) {
+    return {InputScheme::Shuangpin, make_shuangpin_scheme(sources)};
+}
+
+NamedScheme make_scheme_behind_guide() {
+    return {InputScheme::Quanpin, make_quanpin_scheme()};
 }
 
 Scheme &SchemeSet::of(InputScheme scheme) const {
-    const auto index = static_cast<size_t>(scheme);
-    return index < schemes_.size() ? *schemes_[index] : *schemes_.back();
+    std::unique_ptr<Scheme> &held = schemes_[scheme];
+    if (!held) held = make_scheme(scheme);
+    return *held;
+}
+
+std::string SchemeSet::preedit(const SessionOptions &options, const CompositionView &composition,
+                               const HelpcodeSplit &split, bool full_pinyin) const {
+    const Scheme &scheme = of(options.scheme);
+    return full_pinyin ? scheme.full_preedit(composition, split, options) : scheme.preedit(composition, split);
 }
 
 void SchemeSet::replace(InputScheme slot, std::unique_ptr<Scheme> scheme) {
-    schemes_.at(static_cast<size_t>(slot)) = std::move(scheme);
+    schemes_[slot] = std::move(scheme);
 }
 
 } // namespace msime

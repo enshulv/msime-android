@@ -1,5 +1,8 @@
+#include "msime/resources/grid.h"
 #include "msime/utf8.h"
 #include "providers/providers.h"
+
+#include <algorithm>
 
 namespace msime {
 namespace providers {
@@ -8,27 +11,57 @@ namespace {
 
 constexpr size_t kShown = 20;
 
-size_t first_digit(const std::string &code) {
-    return code.find_first_of("0123456789");
+template <class Whole, class Completion, class Take>
+void list_phrases(const QuickPhrases &phrases, Whole whole, Completion completion, Take take) {
+    std::vector<const QuickPhrase *> heaviest;
+    heaviest.reserve(phrases.phrases().size());
+    for (const auto &phrase : phrases.phrases()) heaviest.push_back(&phrase);
+    std::stable_sort(heaviest.begin(), heaviest.end(),
+                     [](const QuickPhrase *a, const QuickPhrase *b) { return a->weight > b->weight; });
+    size_t taken = 0;
+    for (const bool wanted : {true, false}) {
+        for (const QuickPhrase *phrase : heaviest) {
+            if (taken >= kShown) return;
+            const size_t digit = phrase->code.find_first_of("0123456789");
+            const bool is_whole = whole(phrase->code, digit);
+            if (wanted ? !is_whole : is_whole || digit == std::string::npos || !completion(phrase->code, digit))
+                continue;
+            take(*phrase, is_whole);
+            ++taken;
+        }
+    }
 }
 
 } // namespace
 
-std::vector<Offer> quick_phrase(const Query &query) {
+std::vector<Offer> quick_phrase(const Query &query, const Spelling &) {
     std::vector<Offer> out;
     const QuickPhrases *phrases = query.resources.phrases;
     const std::string &typed = query.composition.keys;
     if (!phrases || !query.options.mixed_quick_phrases || typed.empty() || !is_ascii_letter(typed.front())) return out;
-    for (const auto &phrase : phrases->phrases()) {
-        const bool whole = phrase.code == typed;
-        const bool towards_digit = first_digit(phrase.code) != std::string::npos &&
-                                   typed.size() >= first_digit(phrase.code) &&
-                                   phrase.code.compare(0, typed.size(), typed) == 0;
-        if (!whole && !towards_digit) continue;
-        const bool spelled_out = whole || first_digit(typed) != std::string::npos;
-        out.push_back(Offer{phrase.text, "", spelled_out ? 1.0 : 0.0, "", 0});
-        if (out.size() >= kShown) break;
-    }
+    const bool typed_a_digit = typed.find_first_of("0123456789") != std::string::npos;
+    list_phrases(
+        *phrases, [&](const std::string &code, size_t) { return code == typed; },
+        [&](const std::string &code, size_t digit) {
+            return typed.size() >= digit && code.compare(0, typed.size(), typed) == 0;
+        },
+        [&](const QuickPhrase &phrase, bool whole) {
+            out.push_back(Offer{phrase.text, "", 0, whole || typed_a_digit ? std::string() : phrase.code, 0});
+        });
+    return out;
+}
+
+GridPhrases grid_quick_phrase(const Query &query, const std::string &codes) {
+    GridPhrases out;
+    const QuickPhrases *phrases = query.resources.phrases;
+    if (!phrases || !query.options.mixed_quick_phrases || codes.empty()) return out;
+    const auto spells = [&](const std::string &letters) { return grid_encode(query.options.grid, letters) == codes; };
+    list_phrases(
+        *phrases, [&](const std::string &code, size_t digit) { return digit == std::string::npos && spells(code); },
+        [&](const std::string &code, size_t digit) { return spells(code.substr(0, digit)); },
+        [&](const QuickPhrase &phrase, bool whole) {
+            (whole ? out.whole : out.completions).push_back(Offer{phrase.text, "", 0, phrase.code, 0});
+        });
     return out;
 }
 
