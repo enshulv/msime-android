@@ -47,7 +47,38 @@ class Phone:
         return True
 
 
+class Switching(Phone):
+    def __init__(self, on, key):
+        super().__init__()
+        self.on, self.key, self.stored_once = on, key, False
+
+    def adb(self, *args, **_):
+        if "tap" in args:
+            self.on, self.stored_once = not self.on, True
+        return super().adb(*args)
+
+    def shell(self, command, data=None, check=True):
+        if command.startswith("input tap"):
+            self.on, self.stored_once = not self.on, True
+        return super().shell(command, data, check)
+
+    def run_as(self, command, data=None, check=True):
+        if not self.stored_once:
+            return "<map />"
+        return f"<map><boolean name='{self.key}' value='{str(self.on).lower()}' /></map>"
+
+
 class SettingsPage(unittest.TestCase):
+    def test_a_switch_ends_up_on_whether_the_app_shipped_it_on_or_off(self):
+        for shipped_on, key in ((True, "clipboard_enabled"), (False, "utility.clipboard_history")):
+            phone = Switching(shipped_on, key)
+            with tempfile.TemporaryDirectory() as directory, \
+                    mock.patch.object(driver.time, "sleep", lambda s: None), \
+                    mock.patch.object(driver, "TIMEOUT", 0):
+                driver.Session(phone, Path(directory), {}).choose_switch(
+                    "DATA", "utility.clipboard_history", ("utility.clipboard_history", "clipboard_enabled"), "true")
+            self.assertTrue(phone.on, key)
+
     def toggle(self, phone):
         with tempfile.TemporaryDirectory() as directory, \
                 mock.patch.object(driver.time, "sleep", lambda s: None), \
@@ -163,12 +194,27 @@ class CasesNameDeclaredSettings(unittest.TestCase):
             self.assertEqual((page.lower(), storage, "bool"), (entry["page"], entry["storage"], entry["type"]), key)
 
     def test_the_upgrade_seed_flips_several_settings_away_from_their_default(self):
-        flipped = {step[2]: step[4] for case in cases_upgrade_seed.CASES for step in case["steps"]
-                   if step[0] == "toggle_setting"}
-        self.assertGreaterEqual(len(flipped), 3)
+        chosen = {step[2]: step[-1] for case in cases_upgrade_seed.CASES for step in case["steps"]
+                  if step[0] in ("toggle_setting", "choose_switch", "choose_option")}
+        self.assertGreaterEqual(len(chosen), 4)
         settings = declared()
-        for key, wanted in flipped.items():
+        for key, wanted in chosen.items():
             self.assertNotEqual(str(settings[key]["default"]).lower(), wanted, key)
+
+    def test_the_upgrade_seed_reads_both_the_old_and_the_new_storage_key(self):
+        settings = declared()
+        steps = [step for case in cases_upgrade_seed.CASES for step in case["steps"]
+                 if step[0] in ("choose_switch", "choose_option")]
+        self.assertTrue(steps)
+        for step in steps:
+            entry = settings[step[2]]
+            self.assertEqual({entry["storage"], entry["migrated_from"]}, set(step[3]), step[2])
+            self.assertEqual(step[1].lower(), entry["page"], step[2])
+        for step in steps:
+            if step[0] == "choose_option":
+                entry = settings[step[2]]
+                self.assertEqual(entry["title"], step[4])
+                self.assertEqual(entry["labels"][entry["values"].index(step[6])], step[5][-1])
 
 
 if __name__ == "__main__":

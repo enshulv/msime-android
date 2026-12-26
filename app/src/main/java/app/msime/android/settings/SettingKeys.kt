@@ -532,8 +532,9 @@ object SettingKeys {
 
     object AppearanceTsfPreeditStyle {
         const val KEY = "appearance.tsf_preedit_style"
-        const val STORAGE = "appearance.tsf_preedit_style"
-        const val DEFAULT = "pinyin"
+        const val STORAGE = "appearance.inline_preedit_style"
+        const val MIGRATED_FROM = "appearance.tsf_preedit_style"
+        const val DEFAULT = "raw"
         val VALUES =
             listOf(
                 "raw",
@@ -1055,8 +1056,9 @@ object SettingKeys {
 
     object UtilityClipboardHistory {
         const val KEY = "utility.clipboard_history"
-        const val STORAGE = "clipboard_enabled"
-        const val DEFAULT = true
+        const val STORAGE = "utility.clipboard_history"
+        const val MIGRATED_FROM = "clipboard_enabled"
+        const val DEFAULT = false
     }
 
     object UtilityDateTimeCandidates {

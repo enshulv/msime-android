@@ -50,6 +50,8 @@ ACTIONS = {
     "clipboard": lambda s, wanted: s.expect_clipboard(**wanted),
     "pref": lambda s, *args: s.expect_pref(*args),
     "toggle_setting": lambda s, *args: s.toggle_setting(*args),
+    "choose_switch": lambda s, *args: s.choose_switch(*args),
+    "choose_option": lambda s, *args: s.choose_option(*args),
     "add_phrase": lambda s, code, text: s.add_phrase(code, text),
 }
 

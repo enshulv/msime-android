@@ -19,7 +19,7 @@ def fail(label, expected, actual):
 def still_shown(session):
     time.sleep(2)
     if not (session.state() or {}).get("imeVisible"):
-        fail("keyboard", "still shown", "hidden")
+        fail("keyboard", "stillshown", "hidden")
 
 
 def suggested(session):

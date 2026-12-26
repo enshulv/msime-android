@@ -556,13 +556,51 @@ class Session:
     def toggle_setting(self, page, anchor, storage, wanted):
         self.open_settings(page, anchor)
         time.sleep(2)
+        self._tap_switch(anchor)
+        self.expect_pref(storage, lambda v: v == wanted, wanted)
+        self.shot(f"setting-{storage}")
+
+    def _tap_switch(self, anchor):
         def highest_switch():
             switches = [n for n in self.dump().iter("node")
                         if n.get("package") == PACKAGE and n.get("class") == "android.widget.Switch"]
             return min(switches, key=lambda n: _bounds(n)[1]) if switches else None
         self._tap_node(wait_for(f"switch of {anchor}", highest_switch))
-        self.expect_pref(storage, lambda v: v == wanted, wanted)
-        self.shot(f"setting-{storage}")
+
+    def _stored(self, storages):
+        for storage in storages:
+            value = self.pref(storage)
+            if value is not None:
+                return value
+        return None
+
+    def choose_switch(self, page, anchor, storages, wanted):
+        self.open_settings(page, anchor)
+        time.sleep(2)
+        for _ in range(2):
+            before = self._stored(storages)
+            self._tap_switch(anchor)
+            wait_for(f"a new value of {anchor}", lambda: self._stored(storages) != before)
+            if self._stored(storages) == wanted:
+                break
+        self._expect_stored(anchor, storages, wanted)
+
+    def choose_option(self, page, anchor, storages, title, labels, wanted):
+        self.open_settings(page, anchor)
+        time.sleep(2)
+        for label in labels:
+            self._tap_node(self.scroll_to(title))
+            self._nodes = {}
+            self.tap_text(label)
+        wait_for(f"{wanted} stored for {anchor}", lambda: self._stored(storages) == wanted)
+        self._expect_stored(anchor, storages, wanted)
+
+    def _expect_stored(self, anchor, storages, wanted):
+        actual = self._stored(storages)
+        self.observed.append({"expect": f"{anchor} {wanted}", "actual": actual})
+        if actual != wanted:
+            raise Failure(f"stored {anchor}", wanted, actual)
+        self.shot(f"setting-{anchor}")
 
     def menu_item(self, text):
         self.toolbar("menu")

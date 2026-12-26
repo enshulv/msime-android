@@ -8,10 +8,14 @@ import app.msime.android.core.MsimeEngine
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 
-data class PreeditStyle(private val inlineStyle: String, private val labelStyle: String) {
+class PreeditStyle(
+    private val inlineStyle: String,
+    private val labelStyle: String,
+    private val keys: (String, String) -> String
+) {
     fun inline(mode: Int, raw: String, preedit: String): String = when {
         mode == MsimeEngine.MODE_JAPANESE -> preedit
-        inlineStyle == RAW -> raw
+        inlineStyle == RAW -> keys(raw, preedit)
         inlineStyle == EMPTY -> ""
         else -> preedit
     }
@@ -35,7 +39,18 @@ data class PreeditStyle(private val inlineStyle: String, private val labelStyle:
                     SettingKeys.AppearanceCandidateWindowPreeditStyle.STORAGE,
                     SettingKeys.AppearanceCandidateWindowPreeditStyle.DEFAULT
                 )
-            )
+            ),
+            { raw, preedit ->
+                val zhuyin = settings.chineseScheme() == SettingsStore.SCHEME_ZHUYIN
+                typedKeys(settings, zhuyin, raw, preedit)
+            }
         )
     }
+}
+
+private val GRID_KEYBOARDS = setOf(SettingsStore.KEYBOARD_9, SettingsStore.KEYBOARD_14, SettingsStore.KEYBOARD_18)
+
+fun typedKeys(settings: SettingsStore, zhuyin: Boolean, raw: String, preedit: String): String {
+    val unreadable = zhuyin || settings.keyboardType() in GRID_KEYBOARDS
+    return if (unreadable) preedit.replace(" ", "") else raw
 }

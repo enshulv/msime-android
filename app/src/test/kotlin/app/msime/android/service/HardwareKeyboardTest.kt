@@ -52,7 +52,7 @@ class HardwareKeyboardTest {
 
     @Test
     fun theRawPreeditStyleShowsTheTypedLettersInTheEditor() {
-        settingsPreferences().edit().putString("appearance.tsf_preedit_style", "raw").commit()
+        settingsPreferences().edit().putString("appearance.inline_preedit_style", "raw").commit()
         val harness = ServiceHarness()
         harness.typeNihao()
         assertEquals("nihao", harness.edits.last().removePrefix("setComposingText "))

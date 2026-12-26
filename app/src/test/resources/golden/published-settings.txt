@@ -13,13 +13,12 @@ appearance.first_candidate_background false
 appearance.first_candidate_text_color auto
 appearance.font Noto Sans SC
 appearance.font_size 20
+appearance.inline_preedit_style raw raw,pinyin,empty
 appearance.settings_traditional false
 appearance.theme_mode system system,light,dark
 appearance.theme_settings follow follow,light,dark
-appearance.tsf_preedit_style pinyin raw,pinyin,empty
 association.prefix_completion_min_chars 4
 chinese_scheme 0 quanpin,shuangpin,wubi,zhuyin
-clipboard_enabled true
 clipboard_limit 50 50,100,200,500,1000
 expanded_grid_columns 4
 fuzzy_rules 0
@@ -116,6 +115,7 @@ statistics.retention forever forever,30d,90d,180d,365d
 swipe_symbol_direction 1 off,down,up
 theme_auto true
 theme_seed -13735089
+utility.clipboard_history false
 utility.date_time_mode true
 utility.emoji_mode false
 utility.jianpin_mode true
