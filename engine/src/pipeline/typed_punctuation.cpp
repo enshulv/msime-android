@@ -12,9 +12,10 @@ PunctuationEdit widened(PunctuationEdit edit, const std::string &committed, cons
 
 std::string standalone_mark(PunctuationPolicy &policy, char ascii, const SessionOptions &options) {
     std::string base;
-    if (options.chinese_punctuation) base = policy.translate(ascii);
+    if (chinese_marks(options, false))
+        base = options.mode == InputMode::Japanese ? japanese_mark(ascii) : policy.translate(ascii);
     if (base.empty()) base = std::string(1, ascii);
-    return options.full_width ? to_fullwidth(base) : base;
+    return base;
 }
 
 } // namespace pipeline

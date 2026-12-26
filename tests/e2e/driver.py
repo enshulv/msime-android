@@ -1,4 +1,6 @@
+import contextlib
 import json
+import os
 import re
 import subprocess
 import time
@@ -12,7 +14,6 @@ import keyboard
 
 PACKAGE = "app.msime.android.dev"
 SETTING_CONTRACTS = Path(__file__).resolve().parents[2] / "contracts" / "settings"
-IME = PACKAGE + "/app.msime.android.core.MsimeInputService"
 PAGE = PACKAGE + "/app.msime.android.e2e.E2eActivity"
 SETTINGS = PACKAGE + "/app.msime.android.settings.SettingsActivity"
 ID = PACKAGE + ":id/"
@@ -23,6 +24,7 @@ HARDWARE_KEYBOARD_WAIT = 30.0
 ROOT_ATTEMPTS = 5
 PREF_TIMEOUT = 3.0
 NO_FILE = "no such preferences file"
+BEING_WRITTEN = "preferences are being written"
 
 LOST_DEVICE = re.compile(
     r"^(?:adb(?:\.exe)?: |error: )(?:error: )?"
@@ -95,7 +97,14 @@ class Device:
 
     def run_as(self, command, data=None, check=True):
         quoted = "'" + command.replace("'", "'\\''") + "'"
+        if os.environ.get("E2E_ROOT_DATA"):
+            home = f"/data/data/{PACKAGE}"
+            return self.shell(f"cd {home} && su $(stat -c %u {home}) sh -c {quoted}", data=data, check=check)
         return self.shell(f"run-as {PACKAGE} sh -c {quoted}", data=data, check=check)
+
+
+def keyboard_of(listed, package=PACKAGE):
+    return next((name for name in listed.split() if name.startswith(package + "/")), None)
 
 
 def default_keyboard(device):
@@ -103,7 +112,7 @@ def default_keyboard(device):
 
 
 def wrong_keyboard(current):
-    return Failure(f"当前输入法是 {current}", IME, current)
+    return Failure(f"当前输入法是 {current}", f"{PACKAGE} 的输入法", current)
 
 
 def load_average(device):
@@ -144,6 +153,37 @@ def setting_title(key):
             if setting["key"] == key:
                 return setting["title"]
     raise Failure(f"setting {key}", "declared in contracts/settings", "not declared")
+
+
+def read_settled(read, parse, what, listing):
+    deadline = time.monotonic() + PREF_TIMEOUT
+    while True:
+        raw = ""
+        try:
+            raw = read()
+            return parse(raw)
+        except Unreachable:
+            raise
+        except (RuntimeError, ValueError, ET.ParseError) as error:
+            if time.monotonic() > deadline:
+                raise Failure(what, "a readable file", f"{str(raw)[:200]!r} {error}; files: {listing()}")
+        time.sleep(0.1)
+
+
+def parse_prefs(raw):
+    if raw.strip() == NO_FILE:
+        return []
+    if raw.strip() == BEING_WRITTEN:
+        raise ValueError(BEING_WRITTEN)
+    return ET.fromstring(raw)
+
+
+def read_prefs(run, path):
+    backup = f"{path}.bak"
+    command = (f"ls shared_prefs >/dev/null && if [ -f {backup} ]; then echo {BEING_WRITTEN}; "
+               f"elif [ -f {path} ]; then cat {path}; elif [ -f {backup} ]; then echo {BEING_WRITTEN}; "
+               f"else echo {NO_FILE}; fi")
+    return read_settled(lambda: run(command), parse_prefs, f"preferences {path}", lambda: run("ls -a shared_prefs"))
 
 
 def prefs_xml(prefs):
@@ -210,12 +250,13 @@ class Session:
         self.put_soft_keyboard(self.soft_keyboard)
         d.shell("am wait-for-broadcast-idle", check=False)
         listed = wait_for("input method listed by the system", lambda: self.listed_keyboards())
+        self.ime = keyboard_of(" ".join(listed))
         for other in listed:
-            if other != IME:
+            if other != self.ime:
                 d.shell(f"ime disable {other}", check=False)
-        d.shell(f"ime enable {IME}; ime set {IME}")
+        d.shell(f"ime enable {self.ime}; ime set {self.ime}")
         current = default_keyboard(d)
-        if current != IME:
+        if current != self.ime:
             raise wrong_keyboard(current)
         d.adb("logcat", "-b", "all", "-c", check=False)
 
@@ -224,11 +265,11 @@ class Session:
 
     def listed_keyboards(self):
         listed = self.device.shell("ime list -a -s").split()
-        return listed if IME in listed else None
+        return listed if keyboard_of(" ".join(listed)) else None
 
     def require_default(self):
         current = default_keyboard(self.device)
-        if current and current != IME:
+        if current and not current.startswith(PACKAGE + "/"):
             raise wrong_keyboard(current)
 
     def start_page(self, field):
@@ -512,15 +553,7 @@ class Session:
             raise Failure("clipboard history", wanted, actual)
 
     def stored_prefs(self, file="msime_settings"):
-        path = f"shared_prefs/{file}.xml"
-        raw = self.device.run_as(f"ls shared_prefs >/dev/null && if [ -f {path} ]; then cat {path}; "
-                                 f"else echo {NO_FILE}; fi")
-        if raw.strip() == NO_FILE:
-            return {}
-        try:
-            root = ET.fromstring(raw)
-        except ET.ParseError:
-            raise Failure(f"preferences {path}", "a readable file", raw[:200])
+        root = read_prefs(self.device.run_as, f"shared_prefs/{file}.xml")
         return {node.get("name"): node.text if node.tag == "string" else node.get("value") for node in root}
 
     def pref(self, name, file="msime_settings"):
@@ -529,12 +562,7 @@ class Session:
     def expect_pref(self, name, check, description, file="msime_settings"):
         deadline = time.monotonic() + PREF_TIMEOUT
         while True:
-            try:
-                actual = self.pref(name, file)
-            except Failure:
-                if time.monotonic() > deadline:
-                    raise
-                continue
+            actual = self.pref(name, file)
             if check(actual) or time.monotonic() > deadline:
                 break
         self.observed.append({"expect": f"{name} {description}", "actual": actual})
@@ -640,19 +668,64 @@ class Session:
 
     def add_phrase(self, code, text):
         self.menu_item("用户词库与短语")
-        self.wait_text("用户词库")
-        self.scroll_to("添加快捷短语")
-        def fields():
-            found = [n for n in self.dump().iter("node")
-                     if n.get("package") == PACKAGE and n.get("class") == "android.widget.EditText"]
-            return found if len(found) == 2 else None
-        for index, value in enumerate((code, text)):
-            self._tap_node(wait_for("phrase fields", fields)[index])
-            self.device.shell(f"input text {value}")
-        self.device.shell("input keyevent KEYCODE_BACK")
-        self._tap_node(self.scroll_to("添加快捷短语"))
-        self.scroll_to(f"[{code}]  {text}")
+        self.wait_text("用户词库与快捷短语")
+        self.dictionary_tab("快捷短语")
+        def add():
+            return next((n for n in self.dump().iter("node")
+                         if n.get("package") == PACKAGE and n.get("content-desc") == "新增词条"), None)
+        self._tap_node(wait_for("add entry button", add))
+        with self.plain_keyboard():
+            for index, value in ((1, code), (0, text)):
+                self._tap_node(wait_for("phrase fields", self.entry_fields)[index])
+                self.device.shell(f"input text {value}")
+                wait_for(f"{value} in its field", lambda: self.entry_fields()[index].get("text") == value)
+            if "mInputShown=true" in self.device.shell("dumpsys input_method | grep mInputShown", check=False):
+                self.device.shell("input keyevent KEYCODE_BACK")
+            self.tap_text("保存")
+        def listed():
+            return any(n.get("text", "").startswith(text) and f"[{code}]" in n.get("text", "")
+                       for n in self.dump().iter("node"))
+        wait_for(f"phrase {code} listed", listed)
         self.shot("phrase-added")
+
+    def dictionary_tab(self, label):
+        for _ in range(4):
+            tree = self.dump()
+            tab = self.find(text=label, tree=tree)
+            if tab is not None:
+                self._tap_node(tab)
+                return
+            first = self.find(text="全拼", tree=tree)
+            if first is not None:
+                x0, y0, _, y1 = _bounds(first)
+                y = (y0 + y1) // 2
+                self.device.shell(f"input swipe {x0 + 800} {y} {x0} {y} 300")
+        raise Failure(f"tab {label}", "on the dictionary page", self.screen())
+
+    def entry_fields(self):
+        for window in self.dump().iter("window"):
+            nodes = list(window.iter("node"))
+            if any(n.get("text") == "新增词条" for n in nodes):
+                fields = [n for n in nodes if n.get("class") == "android.widget.EditText"]
+                if len(fields) == 3:
+                    return fields
+        return None
+
+    @contextlib.contextmanager
+    def plain_keyboard(self):
+        others = [k for k in self.device.shell("ime list -a -s").split() if k != self.ime]
+        if not others:
+            raise Failure("a second keyboard", "listed by the system", "only the keyboard under test")
+        self.device.shell(f"ime enable {others[0]}; ime set {others[0]}")
+        try:
+            yield
+        finally:
+            self.device.shell(f"ime set {self.ime}; ime disable {others[0]}")
+
+    def screen(self):
+        top = self.device.shell("dumpsys activity activities | grep topResumedActivity", check=False).strip()
+        texts = [n.get("text") or n.get("content-desc") for n in self.dump().iter("node")]
+        return {"top": top, "texts": [t for t in texts if t][:60]}
 
     def note_vibrations(self):
         self.vibrations_before = set(self.vibrations())
@@ -685,7 +758,7 @@ class Session:
         self.device.shell("input keyevent KEYCODE_HOME")
         self.device.run_as(f"kill -9 {old}", check=False)
         wait_for("old process gone", lambda: old not in self.ime_pid().split())
-        self.device.shell(f"ime set {IME}")
+        self.device.shell(f"ime set {self.ime}")
 
     def rotate(self, landscape):
         self.device.shell(f"settings put system user_rotation {1 if landscape else 0}")

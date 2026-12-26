@@ -1,179 +1,337 @@
 #include "msime/lookup/nine_key.h"
 
 #include "msime/lookup/fuzzy.h"
+#include "msime/lookup/lattice.h"
+#include "msime/lookup/sentence.h"
+#include "msime/resources/grid.h"
+#include "msime/resources/language_model.h"
 #include "msime/syllables.h"
 #include "msime/utf8.h"
 
 #include <algorithm>
 #include <cmath>
-#include <unordered_set>
+#include <optional>
+#include <set>
+#include <string>
+#include <unordered_map>
+#include <utility>
 
 namespace msime {
 
-NineKeyDecoder::NineKeyDecoder(KeyGrid grid) : grid_(grid), table_(grid) {
-    for (const auto &entry : table_.coded_syllables()) {
-        if (entry.second.empty()) continue;
-        syllables_by_code_[entry.second].push_back(entry.first);
-        max_code_length_ = std::max(max_code_length_, entry.second.size());
+namespace {
+
+constexpr size_t kWordsPerReading = 24;
+constexpr size_t kWordsPerHead = 128;
+constexpr size_t kWordsPerShorterReading = 8;
+constexpr size_t kFuzzyPaths = 6;
+constexpr size_t kFuzzyVariants = 8;
+constexpr size_t kWordsPerFuzzyReading = 4;
+constexpr size_t kInitialsLimit = 64;
+constexpr size_t kInitialsReachWithCounts = 512;
+constexpr size_t kInitialCombinations = 1024;
+constexpr double kUserMass = 8.0 / 3.0;
+constexpr double kSentenceSyllableCost = 3.0;
+constexpr size_t kAnnotationLimit = 12;
+constexpr const char *kBadge = "〔Trigram〕";
+
+const std::vector<std::string> &syllables_starting(const std::string &prefix) {
+    static const auto table = [] {
+        std::unordered_map<std::string, std::vector<std::string>> built;
+        for (const auto &syllable : intact_syllables()) {
+            const std::string canonical = canonical_umlaut(syllable);
+            for (size_t size = 1; size <= syllable.size(); ++size) {
+                auto &listed = built[syllable.substr(0, size)];
+                if (std::find(listed.begin(), listed.end(), canonical) == listed.end()) listed.push_back(canonical);
+            }
+        }
+        return built;
+    }();
+    static const std::vector<std::string> none;
+    const auto found = table.find(prefix);
+    return found == table.end() ? none : found->second;
+}
+
+std::string canonical_head(const std::vector<std::string> &syllables, size_t count) {
+    Segments head;
+    head.reserve(count);
+    for (size_t i = 0; i < count; ++i) head.push_back(canonical_umlaut(syllables[i]));
+    return join_key(head);
+}
+
+constexpr size_t kHeadReadings = 64;
+constexpr size_t kShortWordSyllables = 3;
+
+std::vector<std::string> head_readings(const std::vector<std::string> &syllables, size_t count) {
+    std::vector<std::string> readings{""};
+    for (size_t i = 0; i < count; ++i) {
+        const std::vector<std::string> only{canonical_umlaut(syllables[i])};
+        const auto &spelled = is_complete_syllable(syllables[i]) ? only : syllables_starting(syllables[i]);
+        std::vector<std::string> next;
+        for (const auto &reading : readings) {
+            for (const auto &syllable : spelled) {
+                if (next.size() >= kHeadReadings) break;
+                next.push_back(reading.empty() ? syllable : reading + "'" + syllable);
+            }
+        }
+        readings = std::move(next);
+    }
+    return readings;
+}
+
+std::string annotation_of(const std::string &key) {
+    if (key.size() > kAnnotationLimit) return {};
+    std::string out;
+    for (const char ch : key) {
+        if (ch != '\'') out.push_back(ch);
+    }
+    return out;
+}
+
+struct Shape {
+    size_t covered = 0;
+    size_t syllables = 1;
+    bool complete = true;
+    bool fuzzy = false;
+    GridRowKind kind = GridRowKind::Word;
+};
+
+class Rows {
+  public:
+    Rows(const GridReading &reading, const Dictionary &dictionary, const UserDictionary &user)
+        : reading_(reading), dictionary_(dictionary), user_(user) {}
+
+    std::vector<GridRow> take() { return std::move(rows_); }
+
+    std::vector<GridRow> &listed() { return rows_; }
+
+    void words(const std::string &key, const Shape &shape, size_t limit) {
+        if (!seen_.emplace(key, shape.covered).second) return;
+        const Source listed = shape.kind == GridRowKind::Initials ? Source::Jianpin
+                              : shape.fuzzy                       ? Source::Fuzzy
+                                                                  : Source::NineKey;
+        size_t taken = 0;
+        for (const auto *item : dictionary_.lookup(key)) {
+            if (taken >= limit && !item->added) continue;
+            add(item->value, key, listed, shape, item->total_weight(), item->score_weight(), false);
+            if (item->added) keep_added(shape);
+            ++taken;
+        }
+        taken = 0;
+        for (const auto *item : user_.lookup(key)) {
+            add(item->value, key, Source::User, shape, item->weight, item->weight * kUserMass, true);
+            if (++taken >= limit) break;
+        }
+    }
+
+    void add(const std::string &text, const std::string &key, Source listed, const Shape &shape, int32_t weight,
+             double mass, bool is_user) {
+        const size_t raw = reading_.consumed_raw[shape.covered];
+        const bool whole = raw >= reading_.consumed_raw.back();
+        GridRow row;
+        row.candidate.text = text;
+        row.candidate.key = key;
+        row.candidate.source = listed;
+        row.candidate.annotation = annotation_of(key);
+        row.candidate.score = std::log10(std::max(mass, 0.0) + 1.0);
+        row.candidate.consumed_raw = static_cast<int>(raw);
+        row.candidate.whole = whole;
+        row.candidate.weight = weight;
+        row.candidate.is_user = is_user;
+        row.kind = shape.kind;
+        row.covered = shape.covered;
+        row.syllables = shape.syllables - std::min(shape.syllables, reading_.locked.size());
+        row.complete = shape.complete;
+        row.fuzzy = shape.fuzzy;
+        row.mass = mass;
+        rows_.push_back(std::move(row));
+    }
+
+  private:
+    void keep_added(const Shape &shape) {
+        Candidate &candidate = rows_.back().candidate;
+        candidate.added = true;
+        candidate.spelled_out = candidate.whole && shape.complete && !shape.fuzzy && shape.kind == GridRowKind::Word;
+    }
+
+    const GridReading &reading_;
+    const Dictionary &dictionary_;
+    const UserDictionary &user_;
+    std::set<std::pair<std::string, size_t>> seen_;
+    std::vector<GridRow> rows_;
+};
+
+void add_path(Rows &rows, const GridPath &path, size_t locked_codes, bool spelled_only, bool whole_only) {
+    const size_t count = path.syllables.size();
+    const std::string &last = path.syllables.back();
+    const std::string typed = canonical_umlaut(last);
+    const size_t covered = path.covered();
+    const bool whole_syllable = is_complete_syllable(last);
+    const bool as_typed = whole_syllable && (covered <= locked_codes || (spelled_only && count <= kShortWordSyllables));
+    const std::vector<std::string> only{typed};
+    for (const auto &head : head_readings(path.syllables, count - 1)) {
+        for (const auto &tail : as_typed ? only : syllables_starting(last)) {
+            const std::string key = head.empty() ? tail : head + "'" + tail;
+            const bool complete = path.tail_complete && tail == typed;
+            rows.words(key, Shape{covered, count, complete, false, GridRowKind::Word}, kWordsPerReading);
+        }
+    }
+    size_t shorter = 0;
+    for (size_t size = 1; !whole_only && size < count; ++size) {
+        shorter += path.syllables[size - 1].size();
+        for (const auto &reading : head_readings(path.syllables, size)) {
+            rows.words(reading, Shape{shorter, size, true, false, GridRowKind::Word}, kWordsPerShorterReading);
+        }
     }
 }
 
-std::vector<std::string> NineKeyDecoder::spellings_for(const std::string &digits, size_t limit) const {
-    return table_.spellings_for(digits, limit);
+void add_sentence(Rows &rows, const GridPath &path, const Dictionary &dictionary, const UserDictionary &user) {
+    if (!path.tail_complete) return;
+    const auto sentence = decode_sentence(path.syllables, dictionary, user);
+    if (!sentence) return;
+    const size_t count = path.syllables.size();
+    const Shape shape{path.covered(), count, true, false, GridRowKind::Sentence};
+    rows.add(sentence->text, sentence->key, Source::Sentence, shape, sentence->weight,
+             sentence->score - kSentenceSyllableCost * static_cast<double>(count), false);
 }
 
-std::vector<CandidateGroup> NineKeyDecoder::decode_unranked(const std::string &digits, const Dictionary &dict,
-                                                            const UserDictionary &user,
-                                                            const DecodeOptions &options) const {
-    std::vector<CandidateGroup> groups;
-    if (digits.empty()) return groups;
+void add_fuzzy(Rows &rows, const GridPath &path, const std::vector<std::string> &locked, uint32_t rules) {
+    if (!path.tail_complete) return;
+    const std::string typed = canonical_head(path.syllables, path.syllables.size());
+    for (const auto &variant : fuzzy_segment_variants(path.syllables, rules, kFuzzyVariants)) {
+        const std::string key = canonical_head(variant, variant.size());
+        if (key == typed || !std::equal(locked.begin(), locked.end(), variant.begin())) continue;
+        rows.words(key, Shape{path.covered(), variant.size(), true, true, GridRowKind::Word}, kWordsPerFuzzyReading);
+    }
+}
 
-    struct Path {
-        Segments syllables;
-        double prior = 0;
+void choose_with_model(Rows &rows, const GridReading &reading, const SessionOptions &options,
+                       const Dictionary &dictionary, const UserDictionary &user, const LanguageModel &model) {
+    DecodeOptions decode;
+    decode.model = &model;
+    decode.sentence_show_next = options.sentence_show_next_on_duplicate;
+    decode.sentence_bonus = 0.0;
+    SentenceSearch search(dictionary, user, decode);
+    for (const auto &path : reading.paths) {
+        if (path.tail_complete) search.add(path.syllables, 0);
+    }
+    auto &listed = rows.listed();
+    const auto chosen = search.settle([&](const std::string &text) {
+        return std::any_of(listed.begin(), listed.end(), [&](const GridRow &row) {
+            return row.kind != GridRowKind::Sentence && row.candidate.whole && row.candidate.text == text;
+        });
+    });
+    if (search.timed_out()) return;
+
+    std::optional<double> leading;
+    for (const auto &row : listed) {
+        if (row.kind == GridRowKind::Sentence) leading = leading ? std::max(*leading, row.mass) : row.mass;
+    }
+    listed.erase(std::remove_if(listed.begin(), listed.end(),
+                                [](const GridRow &row) { return row.kind == GridRowKind::Sentence; }),
+                 listed.end());
+    if (chosen.empty()) return;
+    const Candidate &sentence = chosen.front();
+    for (const auto &path : reading.paths) {
+        const size_t count = path.syllables.size();
+        if (!path.tail_complete || canonical_head(path.syllables, count) != sentence.key) continue;
+        const Shape shape{path.covered(), count, true, false, GridRowKind::Sentence};
+        const double own = sentence.weight / 1000.0 - kSentenceSyllableCost * static_cast<double>(count);
+        rows.add(sentence.text, sentence.key, Source::Sentence, shape, sentence.weight, leading.value_or(own), false);
+        return;
+    }
+}
+
+std::vector<std::string> initial_combinations(const GridReading &reading, KeyGrid grid) {
+    std::vector<std::string> combinations{""};
+    for (size_t i = 0; i < reading.codes.size(); ++i) {
+        std::string letters;
+        for (const char letter : grid_letters(grid, reading.codes[i])) {
+            const bool allowed = !reading.precise[i] || reading.precise[i] == letter;
+            if (allowed && letter != 'i' && letter != 'u' && letter != 'v') letters.push_back(letter);
+        }
+        if (letters.empty() || combinations.size() * letters.size() > kInitialCombinations) return {};
+        std::vector<std::string> next;
+        next.reserve(combinations.size() * letters.size());
+        for (const auto &combination : combinations) {
+            for (const char letter : letters) next.push_back(combination + letter);
+        }
+        combinations = std::move(next);
+    }
+    return combinations;
+}
+
+bool allows_initials(const GridReading &reading) {
+    const size_t keys = reading.codes.size();
+    if (keys < 2 || !reading.locked.empty() || reading.initial) return false;
+    if (reading.cuts.empty()) return true;
+    for (size_t at = 1; at < keys; ++at) {
+        if (std::find(reading.cuts.begin(), reading.cuts.end(), at) == reading.cuts.end()) return false;
+    }
+    return true;
+}
+
+void keep_heaviest(std::vector<const WordItem *> &words, const UserDictionary *personal) {
+    const auto heavier = [](const WordItem *a, const WordItem *b) {
+        if (a->score_weight() != b->score_weight()) return a->score_weight() > b->score_weight();
+        return a->value < b->value;
     };
-    // Beam search over digit positions. Each complete syllable consumes its
-    // letter count worth of grid codes (every letter maps to one grid code).
-    struct Node {
-        Segments syllables;
-        double prior = 0;
-    };
-    std::vector<std::vector<Node>> beam(digits.size() + 1);
-    beam[0].push_back(Node{});
-    const size_t kBeam = 24;
+    const bool counted = personal && personal->has_personal_counts();
+    const size_t reach = std::min(counted ? kInitialsReachWithCounts : kInitialsLimit, words.size());
+    std::partial_sort(words.begin(), words.begin() + static_cast<std::ptrdiff_t>(reach), words.end(), heavier);
+    words.resize(reach);
+    if (counted) {
+        std::stable_partition(words.begin(), words.end(),
+                              [&](const WordItem *item) { return personal->personal_count(item->value) > 0; });
+    }
+    words.resize(std::min(kInitialsLimit, words.size()));
+}
 
-    // Pre-group complete syllables by their code length for quick matching.
-    std::vector<std::pair<std::string, std::string>> coded = table_.coded_syllables();
-
-    for (size_t pos = 0; pos < digits.size(); ++pos) {
-        if (beam[pos].empty()) continue;
-        auto &current = beam[pos];
-        std::sort(current.begin(), current.end(), [](const Node &a, const Node &b) { return a.prior > b.prior; });
-        if (current.size() > kBeam) current.resize(kBeam);
-        const size_t max_len = std::min(max_code_length_, digits.size() - pos);
-        for (size_t len = 1; len <= max_len; ++len) {
-            auto found = syllables_by_code_.find(digits.substr(pos, len));
-            if (found == syllables_by_code_.end()) continue;
-            for (const auto &node : current) {
-                for (const auto &syllable : found->second) {
-                    double prior =
-                        node.prior + std::log10(static_cast<double>(dict.syllable_weight(syllable)) + 1.0) - 6.0;
-                    Node next{node.syllables, prior};
-                    next.syllables.push_back(syllable);
-                    beam[pos + len].push_back(std::move(next));
-                }
-            }
+void add_initials(Rows &rows, const GridReading &reading, KeyGrid grid, const Dictionary &dictionary,
+                  const UserDictionary &user, const UserDictionary *personal) {
+    if (!allows_initials(reading)) return;
+    const size_t keys = reading.codes.size();
+    const Shape shape{keys, keys, true, false, GridRowKind::Initials};
+    std::vector<const WordItem *> words;
+    for (const auto &initials : initial_combinations(reading, grid)) {
+        for (const auto *item : dictionary.lookup_jp(initials)) {
+            if (split_key(item->key).size() == keys) words.push_back(item);
+        }
+        for (const auto *item : user.lookup_jp(initials)) {
+            if (split_key(item->key).size() != keys) continue;
+            rows.add(item->value, item->key, Source::User, shape, item->weight, item->weight * kUserMass, true);
         }
     }
-    // Sort every bucket and keep the top paths.
-    for (auto &bucket : beam) {
-        std::sort(bucket.begin(), bucket.end(), [](const Node &a, const Node &b) { return a.prior > b.prior; });
-        if (bucket.size() > kBeam) bucket.resize(kBeam);
+    keep_heaviest(words, personal);
+    for (const auto *item : words) {
+        rows.add(item->value, item->key, Source::Jianpin, shape, item->total_weight(), item->score_weight(), false);
     }
+}
 
-    std::vector<Candidate> collected;
+} // namespace
 
-    // Complete paths covering all digits.
-    const auto &complete = beam[digits.size()];
-    const size_t complete_limit = std::min<size_t>(complete.size(), 6);
-    for (size_t i = 0; i < complete_limit; ++i) {
-        const auto &path = complete[i].syllables;
-        if (path.empty()) continue;
-        DecodeOptions opts = options;
-        opts.allow_partial = false;
-        auto list = decode_readings({path}, "", 0, dict, user, opts);
-        double bonus = std::max(0.0, std::min(1.5, complete[i].prior * 0.01));
-        groups.push_back(CandidateGroup{std::move(list), bonus, true});
+std::vector<GridRow> grid_rows(const GridReading &reading, const SessionOptions &options, const Dictionary &dictionary,
+                               const UserDictionary &user, const LanguageModel *model, const UserDictionary *personal) {
+    Rows rows(reading, dictionary, user);
+    size_t locked_codes = 0;
+    for (const auto &syllable : reading.locked) locked_codes += syllable.size();
+    for (size_t i = 0; i < reading.paths.size(); ++i) {
+        const GridPath &path = reading.paths[i];
+        add_path(rows, path, locked_codes, options.nine_key_precise, reading.whole_only);
+        if (options.sentence_enabled) add_sentence(rows, path, dictionary, user);
+        if (options.fuzzy_rules != 0 && i < kFuzzyPaths) add_fuzzy(rows, path, reading.locked, options.fuzzy_rules);
     }
-
-    // Partial paths: complete syllables covering a prefix plus an unfinished
-    // trailing syllable prefix (or just a trailing piece). Only the last few
-    // digits can form an unfinished syllable, so earlier positions are skipped.
-    std::unordered_set<std::string> seen_prefix_keys;
-    for (size_t pos = 0; pos <= digits.size(); ++pos) {
-        if (beam[pos].empty()) continue;
-        if (pos == digits.size()) continue;
-        const size_t remaining_len = digits.size() - pos;
-        if (remaining_len > max_code_length_ + 1) continue;
-        const std::string remaining = digits.substr(pos);
-        const auto &pieces = table_.pieces_for(remaining);
-        // Pieces whose code covers the whole remaining run (or is a prefix of
-        // a longer code that the user has not finished typing).
-        std::vector<std::string> piece_names;
-        for (const auto &piece : pieces) {
-            if (piece.complete) continue;
-            piece_names.push_back(piece.piece);
-            if (piece_names.size() >= 4) break;
-        }
-        // Also complete syllables whose code extends the remaining digits.
-        for (const auto &entry : coded) {
-            if (starts_with(entry.second, remaining) && entry.second.size() > remaining.size()) {
-                piece_names.push_back(entry.first);
-                if (piece_names.size() >= 8) break;
-            }
-        }
-        for (size_t i = 0; i < beam[pos].size() && i < 2; ++i) {
-            const auto &prefix = beam[pos][i].syllables;
-            std::string head_key;
-            for (size_t s = 0; s < prefix.size(); ++s) {
-                if (s != 0) head_key.push_back('\'');
-                head_key += canonical_umlaut(prefix[s]);
-            }
-            for (const auto &piece : piece_names) {
-                std::string prefix_key = head_key.empty() ? piece : head_key + "'" + piece;
-                if (!seen_prefix_keys.insert(prefix_key).second) continue;
-                auto dict_items = dict.lookup_raw_prefix(prefix_key, 12);
-                for (const auto *item : dict_items) {
-                    collected.push_back(Candidate{item->value, prefix_key, source::kNineKey, "",
-                                                  std::log10(static_cast<double>(item->total_weight()) + 1.0) + 23.2,
-                                                  static_cast<int>(digits.size()), true, item->total_weight(), false});
-                }
-                auto user_items = user.lookup_prefix(prefix_key, 6);
-                for (const auto *item : user_items) {
-                    collected.push_back(Candidate{item->value, prefix_key, source::kUser, "",
-                                                  std::log10(static_cast<double>(item->weight) * 8.0 + 1.0) + 24.0,
-                                                  static_cast<int>(digits.size()), true, item->weight, true});
-                }
-            }
-            // Words that exactly match the complete prefix syllables (so the
-            // user can commit them and keep typing the rest).
-            if (!head_key.empty() && pos < digits.size()) {
-                auto exact = dict.lookup(head_key);
-                size_t taken = 0;
-                for (const auto *item : exact) {
-                    collected.push_back(Candidate{item->value, head_key, source::kNineKey, "",
-                                                  std::log10(static_cast<double>(item->total_weight()) + 1.0) + 4.0,
-                                                  static_cast<int>(pos), false, item->total_weight(), false});
-                    if (++taken >= 4) break;
-                }
-            }
+    if (options.sentence_enabled && model && model->loaded())
+        choose_with_model(rows, reading, options, dictionary, user, *model);
+    for (const auto &head : reading.heads) {
+        rows.words(canonical_umlaut(head), Shape{head.size(), 1, true, false, GridRowKind::Word}, kWordsPerHead);
+    }
+    if (options.jianpin_enabled) add_initials(rows, reading, options.grid, dictionary, user, personal);
+    if (options.sentence_source_badge) {
+        for (auto &row : rows.listed()) {
+            if (row.kind == GridRowKind::Sentence) row.candidate.annotation = kBadge;
         }
     }
-
-    // Fuzzy variants on complete paths.
-    if (options.fuzzy_rules != 0) {
-        for (size_t i = 0; i < complete.size() && i < 6; ++i) {
-            auto variants = fuzzy_segment_variants(complete[i].syllables, options.fuzzy_rules, 8);
-            for (const auto &variant : variants) {
-                std::string key;
-                for (size_t s = 0; s < variant.size(); ++s) {
-                    if (s != 0) key.push_back('\'');
-                    key += canonical_umlaut(variant[s]);
-                }
-                auto exact = dict.lookup(key);
-                size_t taken = 0;
-                for (const auto *item : exact) {
-                    collected.push_back(Candidate{item->value, key, source::kFuzzy, "",
-                                                  std::log10(static_cast<double>(item->total_weight()) + 1.0) + 23.0,
-                                                  static_cast<int>(digits.size()), true, item->total_weight(), false});
-                    if (++taken >= 4) break;
-                }
-            }
-        }
-    }
-
-    groups.push_back(CandidateGroup{std::move(collected), 0.0, false});
-    return groups;
+    return rows.take();
 }
 
 } // namespace msime

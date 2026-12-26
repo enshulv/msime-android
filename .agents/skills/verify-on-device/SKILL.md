@@ -33,8 +33,8 @@ bash tests/e2e/batch.sh app/build/outputs/apk/debug/app-debug.apk build/results/
 
 ```bash
 adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb shell ime enable app.msime.android.dev/app.msime.android.core.MsimeInputService
-adb shell ime set app.msime.android.dev/app.msime.android.core.MsimeInputService
+adb shell ime enable app.msime.android.dev/app.msime.android.MSIMEInputService
+adb shell ime set app.msime.android.dev/app.msime.android.MSIMEInputService
 ```
 
 把系统版本、机型或模拟器镜像、跑过的用例文件与结果、手工看过的项写进 PR。没做的照实写没做。

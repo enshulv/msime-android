@@ -7,6 +7,16 @@ namespace msime {
 
 using LunarCalendar = std::function<std::string(int year, int month, int day)>;
 
+struct PlatformServices {
+    LunarCalendar lunar;
+    std::function<bool(const std::string &text)> displayable;
+};
+
+struct DateFormat {
+    int id = 0;
+    std::string text;
+};
+
 struct LocalCandidate {
     std::string text;
     std::string annotation;

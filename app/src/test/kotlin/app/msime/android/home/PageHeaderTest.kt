@@ -5,6 +5,7 @@
 package app.msime.android.home
 
 import android.app.Activity
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.view.View
 import android.view.ViewGroup
@@ -25,19 +26,29 @@ class PageHeaderTest {
     private val withoutBack = mapOf(
         HomeActivity::class.java.name to "桌面图标打开的首页，没有上一页可回"
     )
+    private val withoutPage = mapOf(
+        MicPermissionActivity::class.java.name to "透明页，只弹系统的麦克风授权框",
+        "app.msime.android.asrcheck.AsrCheckActivity" to "只在调试包里的命令行验证工具，没有界面",
+        "app.msime.android.e2e.E2eActivity" to "只在调试包里的端到端测试页"
+    )
+    private val opening = mapOf(
+        ShuangpinLayoutEditorActivity::class.java.name to
+            Intent().putExtra(ShuangpinLayoutEditorActivity.EXTRA_NAME, "测试方案")
+    )
 
     private fun declared(): List<String> {
         val context = RuntimeEnvironment.getApplication()
         return context.packageManager
             .getPackageInfo(context.packageName, PackageManager.GET_ACTIVITIES)
             .activities!!
+            .filter { it.targetActivity == null }
             .map { it.name }
-            .filter { it.startsWith("app.msime.android.") && !it.startsWith("app.msime.android.e2e.") }
+            .filter { it.startsWith("app.msime.android.") }
     }
 
     private fun open(name: String): Activity {
         val type = Class.forName(name).asSubclass(Activity::class.java)
-        return Robolectric.buildActivity(type).setup().get()
+        return Robolectric.buildActivity(type, opening[name]).setup().get()
     }
 
     private fun views(root: View): Sequence<View> = sequence {
@@ -63,11 +74,12 @@ class PageHeaderTest {
     fun everyDeclaredPageHasATitleBarWithAWayBack() {
         val pages = declared()
         assertTrue("manifest lists no activities", pages.size > withoutBack.size)
-        assertEquals(emptyList<String>(), pages.flatMap(::faults))
+        assertEquals(emptyList<String>(), (pages - withoutPage.keys).flatMap(::faults))
     }
 
     @Test
     fun everyExceptionStillNamesADeclaredPage() {
-        assertEquals(emptyList<String>(), (withoutBack.keys - declared().toSet()).toList())
+        val named = withoutBack.keys + withoutPage.keys + opening.keys
+        assertEquals(emptyList<String>(), (named - declared().toSet()).toList())
     }
 }
