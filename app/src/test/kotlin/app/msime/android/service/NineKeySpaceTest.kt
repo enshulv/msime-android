@@ -1,0 +1,24 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ */
+package app.msime.android.service
+
+import app.msime.android.keyboard.KeyAction
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class NineKeySpaceTest {
+    @Test
+    fun theNineKeySpaceTurnsChinesePunctuationIntoTheEnglishOne() {
+        val keyboard = ServiceHarness()
+        keyboard.press(KeyAction.Punctuation(','))
+        keyboard.press(KeyAction.Digit('0'))
+        assertEquals(listOf("commitText ，", "delete 1", "commitText , "), keyboard.edits)
+    }
+}

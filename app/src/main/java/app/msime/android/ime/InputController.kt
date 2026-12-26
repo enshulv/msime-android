@@ -92,7 +92,7 @@ class InputController(
         }
     }
 
-    fun punctuation(ascii: Char) {
+    fun punctuation(ascii: Char, pair: Boolean = true) {
         if (languages.direct) {
             commit(ascii.toString())
             return
@@ -102,7 +102,7 @@ class InputController(
         val composing = engine().composing()
         val prefix = composer.drain()
         val text = engine().punctuation(ascii)
-        val closing = engine().closingPair(ascii)
+        val closing = if (pair) engine().closingPair(ascii) else ""
         if (closing.isNotEmpty()) {
             editor.commit(prefix + text + closing)
             editor.moveLeft()
@@ -141,6 +141,12 @@ class InputController(
         val prefix = composer.drain()
         editor.paste(prefix, text)
         if (composing) host.refresh()
+    }
+
+    fun selectHan(index: Int, last: Boolean) {
+        smartPunctuation.disarm()
+        commitFromEngine(engine().selectHan(index, last))
+        host.refresh()
     }
 
     fun leaveForLanguageSwitch(fullKeys: Boolean = false) {

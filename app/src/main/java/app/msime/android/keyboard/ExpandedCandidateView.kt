@@ -64,12 +64,22 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     private var columns = 4
     private var page = 0
     private var pageSize = 20
-    private var highlighted = -1
+    var highlighted = -1
+        private set
+    val pages: CandidatePages
+        get() = pagesNumberedFrom(0)
+
+    fun pagesNumberedFrom(unnumbered: Int) = CandidatePages.uniform(candidates.size, pageSize, unnumbered)
     val pageLength: Int
         get() = pageSize
     val currentPage: Int
         get() = page
     private var listener: Listener? = null
+    var style = CandidateStyle()
+        set(value) {
+            field = value
+            invalidate()
+        }
 
     private val prevRect = RectF()
     private val nextRect = RectF()
@@ -152,15 +162,23 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     }
 
     fun setCandidates(list: List<MsimeEngine.Candidate>?) {
-        if (list?.map { it.text } != candidates.map { it.text }) highlighted = -1
+        if (list?.map { it.text } != candidates.map { it.text }) {
+            highlighted = -1
+            page = 0
+        }
         candidates = list ?: ArrayList()
-        if (page * pageSize >= candidates.size) page = 0
+        if (pages.start(page) == null) page = 0
         invalidate()
     }
 
     fun highlight(index: Int) {
         highlighted = index
-        page = index / pageSize
+        page = pages.pageOf(index)
+        invalidate()
+    }
+
+    private fun turnTo(target: Int) {
+        page = target
         invalidate()
     }
 
@@ -170,7 +188,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     }
 
     val pageCount: Int
-        get() = maxOf(1, (candidates.size + pageSize - 1) / pageSize)
+        get() = maxOf(1, pages.count)
 
     fun hasCandidates(): Boolean = candidates.isNotEmpty()
 
@@ -220,8 +238,8 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         val gridH = h - gridTop
         val cellW = w / columns
         val cellH = gridH / ROWS
-        val start = page * pageSize
-        val end = minOf(candidates.size, start + pageSize)
+        val start = pages.startOf(page)
+        val end = pages.end(page)
         for (i in start until end) {
             val local = i - start
             val row = local / columns
@@ -230,11 +248,12 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
             cells.add(cell)
             cellIndices.add(i)
             val candidate = candidates[i]
-            if (i == pressedIndex || i == highlighted) {
+            val chosen = i == pages.selected(highlighted)
+            if (i == pressedIndex || i == highlighted || (chosen && style.firstBackground)) {
                 paint.color = ColorUtils.compositeColors(colorHighlight, colorBg)
                 canvas.drawRect(cell, paint)
             }
-            textPaint.color = colorText
+            textPaint.color = style.textColor(chosen, colorText)
             textPaint.typeface = if (i == 0) medium else regular
             var textSize = 18f
             val len = candidate.label.codePointCount(0, candidate.label.length)
@@ -245,17 +264,19 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
             } else if (len >= 4) {
                 textSize = 16f
             }
-            textPaint.textSize = sp(textSize)
+            textPaint.textSize = minOf(sp(style.scaledSp(textSize)), cellH * MAX_TEXT_CELL_SHARE)
             val tfm = textPaint.fontMetrics
             var cy = cell.centerY() - (tfm.ascent + tfm.descent) / 2f
             val hasComment = showComment && candidate.annotation.isNotEmpty()
             if (hasComment) cy -= dp(6f)
-            canvas.drawText(candidate.label, cell.centerX(), cy, textPaint)
+            val room = cellW - dp(8f)
+            canvas.drawText(textPaint.fit(candidate.label, room, sp(12f)), cell.centerX(), cy, textPaint)
             if (hasComment) {
                 subPaint.color = colorComment
                 subPaint.typeface = regular
                 subPaint.textSize = sp(9f)
-                canvas.drawText(candidate.annotation, cell.centerX(), cell.bottom - dp(5f), subPaint)
+                val comment = subPaint.fit(candidate.annotation, room, subPaint.textSize)
+                canvas.drawText(comment, cell.centerX(), cell.bottom - dp(5f), subPaint)
             }
         }
     }
@@ -310,9 +331,9 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
                 val dx = x - downX
                 if (Math.abs(dx) > width * 0.15f) {
                     if (dx < 0 && page + 1 < pageCount) {
-                        page++
+                        turnTo(page + 1)
                     } else if (dx > 0 && page > 0) {
-                        page--
+                        turnTo(page - 1)
                     }
                     pressedIndex = -1
                     pressedButton = BUTTON_NONE
@@ -326,10 +347,10 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
                 invalidate()
                 if (longPressFired) return true
                 if (button == BUTTON_PREV) {
-                    if (page > 0) page--
+                    if (page > 0) turnTo(page - 1)
                     invalidate()
                 } else if (button == BUTTON_NEXT) {
-                    if (page + 1 < pageCount) page++
+                    if (page + 1 < pageCount) turnTo(page + 1)
                     invalidate()
                 } else if (button == BUTTON_DELETE) {
                     listener?.onBackspace()
@@ -359,6 +380,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
 
     private companion object {
         const val ROWS = 5
+        const val MAX_TEXT_CELL_SHARE = 0.65f
         const val BUTTON_NONE = 0
         const val BUTTON_PREV = 1
         const val BUTTON_NEXT = 2

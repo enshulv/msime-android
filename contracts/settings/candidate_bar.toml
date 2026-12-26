@@ -1,0 +1,70 @@
+[[setting]]
+key = "android.candidate_swipe_paging"
+storage = "android.candidate_swipe_paging"
+type = "bool"
+default = true
+scope = "app"
+secret = false
+title = "滑动候选条翻页"
+page = "appearance"
+section = "候选条"
+order = 250
+
+[[setting]]
+key = "appearance.cand_text_color"
+storage = "appearance.cand_text_color"
+type = "string"
+default = "auto"
+scope = "app"
+secret = false
+title = "候选文字颜色"
+page = "appearance"
+section = "候选条"
+order = 230
+summary = "auto 跟随主题"
+editor = "color"
+
+[[setting]]
+key = "appearance.first_candidate_background"
+storage = "appearance.first_candidate_background"
+type = "bool"
+default = false
+scope = "app"
+secret = false
+windows_default = true
+default_reason = "安卓已发布版本的默认值不改"
+title = "选中候选底色"
+page = "appearance"
+section = "候选条"
+order = 220
+
+[[setting]]
+key = "appearance.first_candidate_text_color"
+storage = "appearance.first_candidate_text_color"
+type = "string"
+default = "auto"
+scope = "app"
+secret = false
+title = "选中候选文字颜色"
+page = "appearance"
+section = "候选条"
+order = 240
+summary = "auto 跟随候选文字颜色"
+editor = "color"
+
+[[setting]]
+key = "appearance.font_size"
+storage = "appearance.font_size"
+type = "int"
+default = 20
+min = 14
+max = 28
+scope = "app"
+secret = false
+windows_default = 18
+default_reason = "单位是 sp，手机屏幕上 18 偏小"
+title = "候选字号（sp）"
+page = "appearance"
+section = "候选条"
+order = 210
+unit = "sp"

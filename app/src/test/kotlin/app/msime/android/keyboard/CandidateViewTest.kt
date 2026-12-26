@@ -23,6 +23,7 @@ import org.robolectric.annotation.Config
 class CandidateViewTest {
     private val context: Context get() = RuntimeEnvironment.getApplication()
     private val selected = mutableListOf<Int>()
+    private var expanded = 0
 
     private fun strip(height: Int?): CandidateView {
         val view = CandidateView(context)
@@ -33,7 +34,9 @@ class CandidateViewTest {
 
             override fun onCandidateLongPress(indexInAll: Int, text: String, rawX: Float, rawY: Float) = Unit
 
-            override fun onExpand() = Unit
+            override fun onExpand() {
+                expanded++
+            }
         })
         view.setCandidates("ni", candidates(20))
         val spec = height?.let { View.MeasureSpec.makeMeasureSpec(it, View.MeasureSpec.EXACTLY) }
@@ -45,7 +48,7 @@ class CandidateViewTest {
     }
 
     private fun candidates(count: Int): List<MsimeEngine.Candidate> =
-        parseCandidates((0 until count).flatMap { listOf("词$it", "ci", "quanpin", "2") }.toTypedArray())
+        parseCandidates((0 until count).flatMap { listOf("词$it", "ci", "quanpin", "2", "0") }.toTypedArray())
 
     private fun CandidateView.stroke(fromX: Float, toX: Float, y: Float) {
         listOf(MotionEvent.ACTION_DOWN to fromX, MotionEvent.ACTION_UP to toX).forEach { (action, x) ->
@@ -56,9 +59,30 @@ class CandidateViewTest {
     }
 
     @Test
-    fun theLeftEdgeOfTheFirstCandidateSelectsItWhenThereIsNoPreviousPage() {
-        val view = strip(null)
-        view.stroke(10f, 10f, 26f)
-        assertEquals(listOf(0), selected)
+    fun theStripIsAsTallAsItsRow() {
+        assertEquals(52, strip(null).measuredHeight)
+        assertEquals(78, strip(78).measuredHeight)
+    }
+
+    @Test
+    fun theWholeTallCellAndExpandColumnAreTappable() {
+        val view = strip(104)
+        view.stroke(10f, 10f, 2f)
+        view.stroke(10f, 10f, 102f)
+        view.stroke(400f, 400f, 2f)
+        assertEquals(listOf(0, 0), selected)
+        assertEquals(1, expanded)
+    }
+
+    @Test
+    fun swipePagingCanBeTurnedOff() {
+        val view = strip(52)
+        view.stroke(300f, 100f, 20f)
+        assertEquals(1, view.page)
+        view.stroke(100f, 300f, 20f)
+        view.style = CandidateStyle(swipePaging = false)
+        view.stroke(300f, 100f, 20f)
+        assertEquals(0, view.page)
+        assertEquals(emptyList<Int>(), selected)
     }
 }

@@ -25,7 +25,8 @@ object KeyboardLayouts {
         @JvmField val action: KeyAction,
         @JvmField val weight: Float,
         @JvmField val function: Boolean,
-        @JvmField val icon: String = ""
+        @JvmField val icon: String = "",
+        @JvmField val alternates: List<String> = emptyList()
     ) {
         constructor(label: String, action: KeyAction) : this(label, "", action, 1f, false, "")
 

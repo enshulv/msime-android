@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tool_menu">功能菜单</string>
+    <string name="tool_settings">设置</string>
+    <string name="tool_traditional">简繁</string>
+    <string name="tool_clipboard">剪贴板</string>
+    <string name="tool_emoji">表情</string>
+    <string name="tool_symbols">符号</string>
+    <string name="tool_punctuation">中英标点</string>
+    <string name="tool_width">全半角</string>
+    <string name="tool_one_handed">单手模式</string>
+    <string name="tool_dictionary">词库与短语</string>
+    <string name="tool_hide">收起键盘</string>
+    <string name="toolbar_editor_title">编辑工具栏</string>
+    <string name="toolbar_restore">恢复默认</string>
+    <string name="toolbar_done">完成</string>
+    <string name="toolbar_full">工具栏已满</string>
+    <string name="toolbar_edit_composing">先上屏或清掉正在输入的内容，再编辑工具栏</string>
+    <string name="toolbar_item_on_bar">工具栏上的%1$s</string>
+    <string name="toolbar_move_left">左移</string>
+    <string name="toolbar_move_right">右移</string>
+    <string name="toolbar_remove">移除</string>
+    <string name="one_handed_switch_side">换到另一侧</string>
+    <string name="one_handed_exit">退出单手模式</string>
+    <string name="swipe_symbols_restore_all">全部恢复默认</string>
+    <string name="swipe_symbols_key">%1$s\n%2$s</string>
+    <string name="swipe_symbols_edit">%1$s 键的滑动符号</string>
+    <string name="swipe_symbols_empty">设为空</string>
+    <string name="swipe_symbols_default">恢复默认</string>
+    <string name="toolbar_page_title">工具栏</string>
+    <string name="toolbar_page_summary">选择并排列工具栏按钮，单手模式按钮也在这里</string>
+    <string name="swipe_symbols_title">拼音键盘滑动符号</string>
+    <string name="swipe_symbols_summary">逐键设置全拼与双拼字母键滑出的符号</string>
+    <string name="one_handed_entry_note">单手模式有两个开关入口：功能菜单里的「单手模式」，或把「单手模式」按钮加到工具栏。</string>
+</resources>

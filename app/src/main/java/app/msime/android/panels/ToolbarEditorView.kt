@@ -1,0 +1,141 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ */
+package app.msime.android.panels
+
+import android.content.Context
+import android.util.AttributeSet
+import android.view.Gravity
+import android.view.View
+import android.widget.GridLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import app.msime.android.R
+import app.msime.android.theme.ThemeManager
+import app.msime.android.theme.Ui
+
+private const val ROW_DP = 52f
+private const val ACTION_DP = 40f
+private const val GRID_CELL_DP = 68f
+private const val GRID_COLUMNS = 4
+private const val DIMMED = 0.38f
+
+class ToolbarEditorView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
+    LinearLayout(context, attrs) {
+
+    interface Listener {
+        fun onChanged(ids: List<String>)
+        fun onFull()
+        fun onDone()
+    }
+
+    var listener: Listener? = null
+    private var order: ToolbarOrder? = null
+
+    var rowHeight = Ui.dp(context, ROW_DP)
+        set(value) {
+            field = value
+            preview.layoutParams = preview.layoutParams.apply { height = value }
+        }
+
+    private val preview = ToolbarPreviewRow(
+        context,
+        null,
+        onReorder = { tool, index -> order?.let { commit(it.move(tool, index)) } },
+        onRemove = { tool -> order?.let { current -> current.toggle(tool)?.let(::commit) } }
+    )
+    private val grid = GridLayout(context).apply { columnCount = GRID_COLUMNS }
+    private val done = action(R.string.toolbar_done) { listener?.onDone() }
+    private val restore = action(R.string.toolbar_restore) { order?.let { commit(it.restored()) } }
+    private val heading = TextView(context).apply {
+        setText(R.string.toolbar_editor_title)
+        textSize = 14f
+    }
+
+    init {
+        orientation = VERTICAL
+        addView(preview, LayoutParams(LayoutParams.MATCH_PARENT, Ui.dp(context, ROW_DP)))
+        val titleRow = LinearLayout(context).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(Ui.dp(context, 16f), 0, Ui.dp(context, 8f), 0)
+            addView(heading, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+            addView(restore)
+            addView(done)
+        }
+        addView(titleRow, LayoutParams(LayoutParams.MATCH_PARENT, Ui.dp(context, ACTION_DP)))
+        addView(ScrollView(context).apply { addView(grid) }, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
+    }
+
+    fun show(shown: ToolbarOrder) {
+        order = shown
+        val palette = ThemeManager.keyboardPalette(context)
+        setBackgroundColor(palette.keyboardColor)
+        val tint = palette.candidateText
+        listOf(heading, restore, done).forEach { it.setTextColor(tint) }
+        preview.show(shown.tools)
+        grid.removeAllViews()
+        ToolbarTool.entries.forEach { grid.addView(gridCell(it, shown, tint)) }
+    }
+
+    private fun commit(changed: ToolbarOrder) {
+        if (changed.ids == order?.ids) {
+            order?.let(::show)
+            return
+        }
+        show(changed)
+        listener?.onChanged(changed.ids)
+    }
+
+    private fun action(label: Int, onClick: () -> Unit): TextView {
+        val padding = Ui.dp(context, 12f)
+        return TextView(context).apply {
+            setText(label)
+            textSize = 14f
+            typeface = Ui.medium(context)
+            gravity = Gravity.CENTER
+            setPadding(padding, 0, padding, 0)
+            setBackgroundResource(android.R.drawable.list_selector_background)
+            setOnClickListener { onClick() }
+            layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT)
+        }
+    }
+
+    private fun gridCell(tool: ToolbarTool, shown: ToolbarOrder, tint: Int): View {
+        val onBar = tool in shown.tools
+        val name = context.getString(tool.title)
+        val icon = ImageView(context).apply {
+            setImageResource(tool.icon)
+            setColorFilter(tint)
+        }
+        val label = TextView(context).apply {
+            text = name
+            textSize = 12f
+            gravity = Gravity.CENTER
+            setTextColor(tint)
+        }
+        return LinearLayout(context).apply {
+            orientation = VERTICAL
+            gravity = Gravity.CENTER
+            contentDescription = name
+            isSelected = onBar
+            alpha = if (!onBar && shown.full) DIMMED else 1f
+            if (onBar) setBackgroundColor(ThemeManager.keyboardPalette(context).keyPressHighlight)
+            addView(icon)
+            addView(label)
+            setOnClickListener {
+                val current = order ?: return@setOnClickListener
+                current.toggle(tool)?.let(::commit) ?: listener?.onFull()
+            }
+            layoutParams = GridLayout.LayoutParams(
+                GridLayout.spec(GridLayout.UNDEFINED),
+                GridLayout.spec(GridLayout.UNDEFINED, 1f)
+            ).apply {
+                width = 0
+                height = Ui.dp(context, GRID_CELL_DP)
+            }
+        }
+    }
+}

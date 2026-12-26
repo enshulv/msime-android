@@ -70,6 +70,11 @@ class HardwareInput(
         return controllerFor(engine).onKeyUp(event.keyCode, event.eventTime)
     }
 
+    fun claimedElsewhere(): Boolean {
+        controller?.interrupt()
+        return true
+    }
+
     fun dismissLayer(): Boolean {
         if (panelOpen) {
             surface.closePanel()
