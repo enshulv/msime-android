@@ -1,9 +1,11 @@
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -207,6 +209,50 @@ class GeneratorTest(unittest.TestCase):
     def contract(self, text, name="test"):
         (self.root / "contracts" / "settings" / f"{name}.toml").write_text(text, encoding="utf-8")
 
+    def test_every_stored_engine_setting_is_in_the_table_unless_the_app_computes_it(self):
+        keys = generate(ROOT, "--check")
+        self.assertEqual(keys.returncode, 0, keys.stderr)
+        generated = (ROOT / KOTLIN).read_text(encoding="utf-8")
+        table = generated[generated.index("object EngineSettings") :]
+        listed = set(re.findall(r'EngineSetting\(\s*"([^"]+)"', table))
+        expected, by_app = set(), set()
+        for path in (ROOT / "contracts" / "settings").glob("*.toml"):
+            for setting in tomllib.loads(path.read_text(encoding="utf-8"))["setting"]:
+                if setting["scope"] == "engine":
+                    (by_app if setting.get("applied") == "app" else expected).add(setting["key"])
+        self.assertEqual(expected, listed)
+        self.assertEqual(
+            {"android.engine_scheme", "android.helpcode_enabled", "android.input_mode",
+             "android.key_grid", "android.learning", "android.shuangpin_custom", "input.paired_punctuation",
+             "input.smart_punctuation"},
+            by_app,
+        )
+
+    def test_an_engine_setting_without_a_storage_key_must_say_the_app_computes_it(self):
+        self.contract(VALID.replace('storage = "sample"', 'storage = ""'))
+        result = generate(self.root)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("general.sample", result.stderr)
+        self.contract(VALID.replace('storage = "sample"', 'storage = ""') + 'applied = "app"\n')
+        self.assertEqual(generate(self.root).returncode, 0)
+        self.assertNotIn('"general.sample"', (self.root / KOTLIN).read_text(encoding="utf-8").split("object EngineSettings", 1)[-1]
+                         if "object EngineSettings" in (self.root / KOTLIN).read_text(encoding="utf-8") else "")
+
+    def test_committed_files_match_contract(self):
+        result = generate(ROOT, "--check")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_check_reports_missing_and_stale_files_without_writing(self):
+        self.contract(VALID)
+        self.assertEqual(generate(self.root, "--check").returncode, 1)
+        self.assertFalse((self.root / "engine").exists())
+        self.assertEqual(generate(self.root).returncode, 0)
+        self.assertEqual(generate(self.root, "--check").returncode, 0)
+        self.contract(VALID.replace("default = 3", "default = 4"))
+        stale = generate(self.root, "--check")
+        self.assertEqual(stale.returncode, 1)
+        self.assertIn("options.h", stale.stderr)
+
     def test_crlf_checkout_is_not_stale(self):
         self.contract(VALID)
         generate(self.root)
@@ -224,6 +270,7 @@ class GeneratorTest(unittest.TestCase):
             "duplicate key": VALID + VALID,
             "windows difference without reason": VALID + "windows_default = 2\n",
             "engine setting without member": VALID.replace('member = "sample"\n', ""),
+            "engine setting without effect": VALID.replace('effect = "none"\n', ""),
             "int without range": VALID.replace("max = 5\n", ""),
             "broken toml": "[[setting]\n",
             "stray table": VALID + "[other]\n",
@@ -236,11 +283,9 @@ class GeneratorTest(unittest.TestCase):
                 self.assertEqual(result.returncode, 1, name)
                 self.assertFalse((self.root / "engine").exists())
 
-    def test_an_engine_setting_without_effect_is_named_with_the_allowed_values(self):
-        self.contract(VALID.replace('effect = "none"\n', ""))
-        result = generate(self.root)
-        self.assertEqual(result.returncode, 1, result.stderr)
-        self.assertIn("general.sample: engine setting needs effect none, requery or clear", result.stderr)
+    def test_windows_difference_with_reason_is_accepted(self):
+        self.contract(VALID + 'windows_default = 2\ndefault_reason = "published"\n')
+        self.assertEqual(generate(self.root).returncode, 0)
 
     def test_invalid_typed_settings_are_rejected(self):
         for name, fields in INVALID.items():
@@ -268,9 +313,31 @@ class GeneratorTest(unittest.TestCase):
         self.assertIn('const val KEY = "a.token"', secret)
         self.assertNotIn("STORAGE", secret)
 
+    def test_output_is_ordered_by_key_whatever_the_file_layout(self):
+        first, second = entry(key="a.first", type="bool", default=True), entry(key="b.second", type="bool", default=True)
+        self.contract(second + "\n" + first)
+        self.assertEqual(generate(self.root).returncode, 0)
+        together = self.generated(KOTLIN)
+        self.contract(second, "test")
+        self.contract(first, "zz")
+        self.assertEqual(generate(self.root, "--check").returncode, 0)
+        self.assertLess(together.index("a.first"), together.index("b.second"))
+
+    def test_duplicate_key_across_files_names_the_file(self):
+        self.contract(VALID)
+        self.contract(VALID, "zz")
+        result = generate(self.root)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("contracts/settings/zz.toml", result.stderr)
+
     def shown(self, **fields):
         return entry(**{"key": "a.shown", "type": "bool", "default": True, "page": "keyboard",
-                        "section": "Keys", **fields})
+                        "title_en": "T", "section": "Keys", **fields})
+
+    def test_english_names_are_not_required_before_any_setting_has_one(self):
+        self.contract(self.shown(title_en=None, section="按键"))
+        result = generate(self.root)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_catalog_lists_every_setting_and_places_the_shown_ones(self):
         self.contract(self.shown(summary="hint", synonyms=["buzz"]) + "\n"
@@ -309,11 +376,50 @@ class GeneratorTest(unittest.TestCase):
             ("map", self.shown(type="map", default={})),
             ("editor on a number", self.shown(**ranged, editor="color")),
             ("notice on a number", self.shown(**ranged, notice="sends text")),
+            ("no English title beside a named setting",
+             self.shown(title_en=None) + "\n" + self.shown(key="a.named")),
+            ("Chinese summary without English", self.shown(summary="说明")),
+            ("Chinese section without English", self.shown(section="按键")),
+            ("Chinese labels without English",
+             self.shown(type="enum", default="one", values=["one", "two"], labels=["一", "二"])),
+            ("Chinese in an English name", self.shown(title_en="标题")),
+            ("two sections with one English name",
+             self.shown(section="甲", section_en="Same") + "\n"
+             + self.shown(key="a.other", section="乙", section_en="Same")),
         ):
             with self.subTest(name):
                 self.contract(text)
                 result = generate(self.root)
                 self.assertEqual(result.returncode, 1, result.stdout)
+
+    def hidden(self, keys, reason="set elsewhere"):
+        rows = f"[[hidden]]\nreason = {literal(reason)}\nkeys = {literal(keys)}\n"
+        (self.root / "contracts" / "settings_hidden.toml").write_text(rows, encoding="utf-8")
+
+    def test_a_setting_without_a_page_must_be_listed_as_hidden(self):
+        unplaced = entry(key="a.unplaced", type="bool", default=True)
+        self.contract(self.shown() + "\n" + unplaced)
+        self.hidden([])
+        result = generate(self.root)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("a.unplaced", result.stderr)
+        self.hidden(["a.unplaced"])
+        self.assertEqual(generate(self.root).returncode, 0)
+
+    def test_the_hidden_table_cannot_go_stale(self):
+        self.contract(self.shown())
+        for name, keys, reason in (
+            ("shown and hidden", ["a.shown"], "set elsewhere"),
+            ("unknown key", ["a.gone"], "set elsewhere"),
+            ("no reason", [], ""),
+        ):
+            with self.subTest(name):
+                self.hidden(keys, reason)
+                result = generate(self.root)
+                self.assertEqual(result.returncode, 1, result.stdout)
+
+    def test_the_repository_keeps_a_hidden_table(self):
+        self.assertTrue((ROOT / "contracts" / "settings_hidden.toml").is_file())
 
     def generated(self, path):
         return (self.root / path).read_text(encoding="utf-8")
@@ -333,16 +439,25 @@ class EngineSettingTest(unittest.TestCase):
             (root / "contracts" / "settings" / "zz_test.toml").write_text(
                 "\n".join(entry(**fields) for fields in ENGINE_TYPES), encoding="utf-8"
             )
+            with (root / "contracts" / "settings_hidden.toml").open("a", encoding="utf-8") as table:
+                keys = literal([fields["key"] for fields in ENGINE_TYPES])
+                table.write(f'\n[[hidden]]\nreason = "probe"\nkeys = {keys}\n')
             result = generate(root)
             self.assertEqual(result.returncode, 0, result.stderr)
             (root / "main.cpp").write_text(PROGRAM, encoding="utf-8")
             flags = [compiler, "-std=c++17", "-Wall", "-Wextra", "-Werror", "-I", str(root / "engine" / "include"),
-                     "-I", str(root / "engine" / "src")]
-            sources = [root / "main.cpp", *sorted((root / "engine" / "src").rglob("*.cpp"))]
+                     "-I", str(root / "engine" / "src"), "-isystem", str(root / "engine" / "third_party" / "kenlm"),
+                     "-DKENLM_MAX_ORDER=6", "-DNDEBUG"]
+            kenlm = root / "engine" / "third_party" / "kenlm"
+            vendored = [path for folder in ("lm", "util", "util/double-conversion")
+                        for path in (kenlm / folder).glob("*.cc") if not path.name.endswith("_main.cc")]
+            sources = [root / "main.cpp", *sorted((root / "engine" / "src").rglob("*.cpp")), *sorted(vendored)]
             objects = [root / f"{index}.o" for index in range(len(sources))]
 
             def compile_one(pair):
-                return subprocess.run([*flags, "-c", str(pair[0]), "-o", str(pair[1])], capture_output=True, text=True)
+                quiet = ["-w"] if pair[0].suffix == ".cc" else []
+                command = [*flags, *quiet, "-c", str(pair[0]), "-o", str(pair[1])]
+                return subprocess.run(command, capture_output=True, text=True)
 
             with ThreadPoolExecutor(4) as pool:
                 for built in pool.map(compile_one, zip(sources, objects)):
