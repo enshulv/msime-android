@@ -109,7 +109,7 @@
 | `aK` | 单码 | 第一组 啊、嗄、吖、呵；第二组 阿；然后其余 |
 | `aA` | 单码 | 第一组为空；啊、锕（第二码是 `a`）排在前 |
 | `aEK` | 双码 | 只出 阿 |
-| `aKA` | 双码 | 只出 啊 |
+| `aKA` | 双码 | 中文候选只出 啊 |
 | `aZZ` | 双码无匹配 | 无汉字候选，回车上屏 `aZZ` |
 | `ae` | 小写 | 不是辅助码，按拼音 `a'e` |
 | `ayiE` | 单码 | 第一组：阿姨、阿依 等「阿」开头的词和单字 阿 |
@@ -380,7 +380,27 @@ S1 单码比全拼多一组。末尾那个字母也可能是下一个音节的�
 - 直接辅助码的两种结束方式至少留一个。两个都是 `false` 时按 `/`。
 - S2 的引导键至少留一个。
 
-安卓已发布的设置 `helpcode_scheme`（契约键 `android.helpcode_scheme`，只用于升级迁移）是一个整数：0 关闭，1–6 依次为自然码、小鹤、蓝天小雨点、首右 2.0、首右 Plus、拼音加加。升级时，非 0 值同时开启全拼和双拼辅助码，两个方案键都设成对应值；同时把 `shuangpin_helpcode_direct` 设为 `false`、`shuangpin_helpcode_trigger_uppercase` 设为 `true`，双拼仍然只认大写辅码，和升级前一样。0 值按上表默认。
+安卓已发布的设置 `helpcode_scheme`（契约键 `android.helpcode_scheme`，只用于升级迁移）是一个整数：0 关闭，1–6 依次为自然码、小鹤、蓝天小雨点、首右 2.0、首右 Plus、拼音加加。升级时，非 0 值同时开启全拼和双拼辅助码，两个方案键都设成对应值；同时把 `shuangpin_helpcode_direct` 和 `shuangpin_helpcode_trigger_semicolon` 设为 `false`、`shuangpin_helpcode_trigger_uppercase` 设为 `true`，双拼仍然只认大写辅码，音节后的 `;` 仍然是分号，和升级前一样。0 值按上表默认。只有这些辅助码键一个都不存在时才按旧值写：任何一个已经存在（用户改过、备份恢复或同步带来），旧值不再覆盖它们。同步不写入等于出厂默认的值，所以同步从不带来旧键 `android.helpcode_scheme`。按旧值写只在应用进程启动时做一次，早于任何页面读写设置，键盘与设置页共用这一次；已经选过旧方案的手机每次启动多读一次旧键和一个新键。
+
+### 升级迁移写的键与新默认值
+
+逐个对过升级时会被写一组键的地方：新默认值会不会改变旧用户看到的行为，会的要写死。
+
+| 键 | 新默认 | 升级前的行为 | 处理 |
+|---|---|---|---|
+| `quanpin_helpcode`、`shuangpin_helpcode`、两个 `_schema` | 关、`ziranma`、`lantian` | 由 `helpcode_scheme` 决定 | 写 |
+| `shuangpin_helpcode_direct` | `true` | 只认大写 | 写 `false` |
+| `shuangpin_helpcode_trigger_semicolon` | `true` | `;` 是分号或次选 | 写 `false` |
+| `shuangpin_helpcode_trigger_uppercase` | `false` | 认大写 | 写 `true` |
+| `shuangpin_helpcode_trigger_backtick` | `false` | 不认 | 默认即旧行为 |
+| `shuangpin_mid_sentence_helpcode` 及其三个子键 | 关 | 没有句中辅码 | 总开关默认关，子键不起作用 |
+| `shuangpin_direct_helpcode` 及其三个子键 | 关 | 没有直接辅助码 | 同上 |
+| 五个 `paging_helpcode_*` | `false` | 没有翻页辅码 | 默认即旧行为 |
+| `quanpin_helpcode_strict` | `false` | 一码只提前、两码过滤 | 默认即旧行为 |
+| `show_qp_helpcode_in_candidate_window`、`show_sp_helpcode_in_candidate_window` | 关、开 | 只给匹配上的候选标“辅” | 只影响显示，不写 |
+| `opt_grid_helpcode` | `false` | 九宫格打不出大写辅码 | 默认即旧行为 |
+| `statistics.enabled`（旧计数搬进统计库时） | 见设置表 | 计过数 | 有旧计数且没存过时写 `true` |
+| `english_mode`（日语用户） | 按 `default_ime_mode` | 日语开着就停在日语 | 只在存过 `english_mode` 时改为 `false`，记 `language_choice_adopted` |
 
 ## 安卓形态
 
@@ -414,7 +434,7 @@ S1 单码比全拼多一组。末尾那个字母也可能是下一个音节的�
 | 底串不完整 | 辅码字母按拼音读，引导键按标点 |
 | 码表缺失或加载失败 | 当作辅助码关闭，拼音输入不受影响 |
 | 码表里没有某个字 | 该字不匹配，也不显示辅码 |
-| 打字中途切换全拼、双拼或方案 | 清空组合 |
+| 打字中途切换全拼、双拼或方案 | 按离开输入框处理：[punctuation.md](punctuation.md)〈离开输入框时的拼写〉 |
 | 改辅助码设置 | 下一次按键生效 |
 | 超长输入 | 与不带辅码时的长度上限相同 |
 

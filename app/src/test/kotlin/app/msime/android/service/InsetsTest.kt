@@ -14,7 +14,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w411dp-h891dp-420dpi")
+@Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h891dp-420dpi")
 class InsetsTest {
     private fun paddingFor(navigationBar: Int): Int {
         val root: View = ServiceHarness().service.onCreateInputView()

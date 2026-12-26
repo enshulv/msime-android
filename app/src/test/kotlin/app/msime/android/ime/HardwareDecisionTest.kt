@@ -7,18 +7,20 @@ package app.msime.android.ime
 import android.view.KeyEvent
 import app.msime.android.core.MsimeEngine
 import app.msime.android.engine.JapaneseForm
+import app.msime.android.engine.PagingGroup
 import app.msime.android.ime.HardwareAction.Backspace
 import app.msime.android.ime.HardwareAction.Cancel
 import app.msime.android.ime.HardwareAction.ClosePanel
 import app.msime.android.ime.HardwareAction.CommitHighlighted
 import app.msime.android.ime.HardwareAction.CommitJapanese
 import app.msime.android.ime.HardwareAction.CommitQuanpin
-import app.msime.android.ime.HardwareAction.CommitRaw
 import app.msime.android.ime.HardwareAction.CommitThenPass
 import app.msime.android.ime.HardwareAction.Consume
 import app.msime.android.ime.HardwareAction.DeleteForward
+import app.msime.android.ime.HardwareAction.Enter
 import app.msime.android.ime.HardwareAction.EscapeToEnglish
 import app.msime.android.ime.HardwareAction.Feed
+import app.msime.android.ime.HardwareAction.FeedPaged
 import app.msime.android.ime.HardwareAction.Keyed
 import app.msime.android.ime.HardwareAction.MoveCaret
 import app.msime.android.ime.HardwareAction.MoveHighlight
@@ -34,28 +36,35 @@ import app.msime.android.ime.HardwareAction.Toggle
 import app.msime.android.settings.SettingsStore
 import app.msime.android.testing.FakeContext
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
 class HardwareDecisionTest {
     private val settings = SettingsStore(FakeContext())
 
-    private val idle = HardwareScreen()
-    private val typing = HardwareScreen(composing = true, raw = "nihao", candidates = List(12) { "你好" }, pageSize = 5)
+    private val idle = HardwareScreen(shuangpinCodes = false, fullPinyin = true)
+    private val typing =
+        idle.copy(composing = true, raw = "nihao", candidates = List(12) { "你好" }, pageSize = 5)
     private val japanese = typing.copy(mode = MsimeEngine.MODE_JAPANESE)
     private val english = typing.copy(mode = MsimeEngine.MODE_ENGLISH)
-    private val zhuyin = typing.copy(scheme = MsimeEngine.SCHEME_ZHUYIN)
-    private val shuangpin = typing.copy(scheme = MsimeEngine.SCHEME_SHUANGPIN)
+    private val zhuyin = typing.copy(fullPinyin = false, zhuyin = true)
+    private val shuangpin = typing.copy(shuangpinCodes = true, fullPinyin = false)
 
     private fun key(code: Int) = Stroke(code)
 
     private fun char(value: Char) = Stroke(KeyEvent.KEYCODE_UNKNOWN, value)
 
-    private fun decide(stroke: Stroke, screen: HardwareScreen, highlight: Int = 0, minusHeld: Boolean = false) =
-        HardwareDecision.press(
-            stroke,
-            HardwareContext(screen, highlight, minusHeld),
-            HardwareBindings.read(settings)
-        )
+    private fun decide(
+        stroke: Stroke,
+        screen: HardwareScreen,
+        highlight: Int = 0,
+        pagedBy: PagingGroup? = null,
+        minusHeld: Boolean = false
+    ) = HardwareDecision.press(
+        stroke,
+        HardwareContext(screen, highlight, pagedBy, minusHeld),
+        HardwareBindings.read(settings)
+    )
 
     private fun release(code: Int, screen: HardwareScreen, held: Long = 100) =
         HardwareDecision.release(code, held, HardwareContext(screen), HardwareBindings.read(settings))
@@ -74,9 +83,9 @@ class HardwareDecisionTest {
     fun compositionKeys() = table(
         typing,
         key(KeyEvent.KEYCODE_SPACE) to CommitHighlighted,
-        key(KeyEvent.KEYCODE_ENTER) to CommitRaw,
-        key(KeyEvent.KEYCODE_NUMPAD_ENTER) to CommitRaw,
-        key(KeyEvent.KEYCODE_ENTER).copy(shift = true) to CommitRaw,
+        key(KeyEvent.KEYCODE_ENTER) to Enter,
+        key(KeyEvent.KEYCODE_NUMPAD_ENTER) to Enter,
+        key(KeyEvent.KEYCODE_ENTER).copy(shift = true) to Enter,
         key(KeyEvent.KEYCODE_DEL) to Backspace,
         key(KeyEvent.KEYCODE_ESCAPE) to Cancel,
         key(KeyEvent.KEYCODE_DPAD_LEFT) to MoveHighlight(-1),
@@ -194,10 +203,10 @@ class HardwareDecisionTest {
             Stroke(KeyEvent.KEYCODE_NUMPAD_DIVIDE, '/')
         )
         for (stroke in pad + listOf(char('\u00A3'), char('\u0441'), char('\u00E9'))) {
-            for (screen in listOf(idle, idle.copy(fullWidth = true))) {
+            for (screen in listOf(idle, idle.copy(fullWidth = true), zhuyin.copy(composing = false, raw = ""))) {
                 assertEquals("$stroke", PassThrough, decide(stroke, screen))
             }
-            for (screen in listOf(typing, japanese)) {
+            for (screen in listOf(typing, japanese, zhuyin)) {
                 assertEquals("$stroke", CommitThenPass, decide(stroke, screen))
             }
         }
@@ -374,7 +383,7 @@ class HardwareDecisionTest {
     fun shiftEnterCommitsQuanpinUnderShuangpin() {
         assertEquals(CommitQuanpin, decide(key(KeyEvent.KEYCODE_ENTER).copy(shift = true), shuangpin))
         off("keybindings.commit_pinyin_shift_enter")
-        assertEquals(CommitRaw, decide(key(KeyEvent.KEYCODE_ENTER).copy(shift = true), shuangpin))
+        assertEquals(Enter, decide(key(KeyEvent.KEYCODE_ENTER).copy(shift = true), shuangpin))
     }
 
     @Test
@@ -411,7 +420,7 @@ class HardwareDecisionTest {
         key(KeyEvent.KEYCODE_DPAD_UP) to MoveHighlight(-1),
         key(KeyEvent.KEYCODE_DPAD_DOWN) to MoveHighlight(1),
         key(KeyEvent.KEYCODE_FORWARD_DEL) to DeleteForward,
-        key(KeyEvent.KEYCODE_ENTER).copy(shift = true) to CommitRaw,
+        key(KeyEvent.KEYCODE_ENTER).copy(shift = true) to Enter,
         char(',') to punct(','),
         char('.') to punct('.'),
         char('=') to Feed('=', Page(1, PagingGroup.MINUS_EQUAL)),
@@ -426,6 +435,18 @@ class HardwareDecisionTest {
         assertEquals(Consume, decide(minus, japanese, minusHeld = true))
         off("general.paging_minus_equal")
         assertEquals(punct('-'), decide(minus, japanese.copy(page = 1), highlight = 5))
+    }
+
+    @Test
+    fun aLetterAfterPagingIsOfferedAsAHelperCode() {
+        val second = typing.copy(page = 1)
+        assertEquals(
+            FeedPaged('e', PagingGroup.TAB, punct('e')),
+            decide(char('e'), second, highlight = 5, pagedBy = PagingGroup.TAB)
+        )
+        assertEquals(punct('e'), decide(char('e'), typing, pagedBy = PagingGroup.TAB))
+        assertEquals(punct('e'), decide(char('e'), second, highlight = 5))
+        assertEquals(punct(';'), decide(char(';'), second, highlight = 5, pagedBy = PagingGroup.TAB))
     }
 
     @Test
@@ -459,7 +480,7 @@ class HardwareDecisionTest {
     @Test
     fun zhuyinKeysGoToTheSchemeAsAWhole() {
         for (stroke in listOf(char(';'), char('1'), key(KeyEvent.KEYCODE_SPACE), key(KeyEvent.KEYCODE_ENTER))) {
-            for (screen in listOf(zhuyin, idle.copy(scheme = MsimeEngine.SCHEME_ZHUYIN))) {
+            for (screen in listOf(zhuyin, idle.copy(fullPinyin = false, zhuyin = true))) {
                 assertEquals(SchemeKey(stroke, PassThrough), decide(stroke, screen))
             }
         }
@@ -469,21 +490,71 @@ class HardwareDecisionTest {
     }
 
     @Test
-    fun idleZhuyinKeysTheSchemeDeclinesAreStillWidened() {
-        val wide = idle.copy(scheme = MsimeEngine.SCHEME_ZHUYIN, fullWidth = true)
-        for ((stroke, typed) in listOf(Stroke(KeyEvent.KEYCODE_SPACE, ' ') to ' ', char('!') to '!')) {
-            assertEquals(SchemeKey(stroke, Keyed(typed)), decide(stroke, wide))
-        }
-        val space = Stroke(KeyEvent.KEYCODE_SPACE, ' ')
-        assertEquals(SchemeKey(space, PassThrough), decide(space, zhuyin.copy(fullWidth = true)))
-    }
-
-    @Test
     fun theZhuyinSchemeOnlyTakesKeysInChineseTyping() {
         val stroke = char('a')
         val screen = zhuyin.copy(mode = MsimeEngine.MODE_ENGLISH)
         assertEquals(decide(stroke, english), decide(stroke, screen))
         assertEquals(PassThrough, decide(stroke, zhuyin.copy(direct = true)))
         assertEquals(PassThrough, decide(Stroke(KeyEvent.KEYCODE_A, 'a', ctrl = true), zhuyin))
+    }
+
+    private val jis = japanese.copy(jis = true)
+
+    private fun physical(scanCode: Int, shift: Boolean = false, ctrl: Boolean = false) =
+        Stroke(KeyEvent.KEYCODE_UNKNOWN, 'x', shift = shift, ctrl = ctrl, scanCode = scanCode)
+
+    @Test
+    fun aJisKeyIsReadByWhereItIsNotByWhatItPrints() {
+        for (screen in listOf(jis, jis.copy(composing = false, raw = "", candidates = emptyList()))) {
+            table(
+                screen,
+                physical(30) to HardwareAction.Kana('ち'),
+                physical(2) to HardwareAction.Kana('ぬ'),
+                physical(4, shift = true) to HardwareAction.Kana('ぁ'),
+                physical(12) to HardwareAction.Kana('ほ'),
+                physical(26) to HardwareAction.Kana('゛'),
+                physical(19, shift = true) to HardwareAction.Kana('す'),
+                physical(89) to HardwareAction.Kana('ろ'),
+                physical(124) to HardwareAction.Kana('ー')
+            )
+        }
+    }
+
+    @Test
+    fun theShiftedJisMarksArePunctuation() {
+        table(
+            jis,
+            physical(51, shift = true) to Punctuate(',', literal = false),
+            physical(52, shift = true) to Punctuate('.', literal = false),
+            physical(53, shift = true) to Punctuate('/', literal = false),
+            physical(27, shift = true) to Punctuate('[', literal = false),
+            physical(43, shift = true) to Punctuate(']', literal = false)
+        )
+    }
+
+    @Test
+    fun jisPositionsApplyOnlyToJapaneseKanaInputWithoutModifiers() {
+        val kana = HardwareAction.Kana('ち')
+        assertNotEquals(kana, decide(physical(30), japanese))
+        assertNotEquals(kana, decide(physical(30), typing.copy(jis = true)))
+        assertEquals(HardwareAction.PassThrough, decide(physical(30), jis.copy(direct = true)))
+        assertNotEquals(kana, decide(physical(30, ctrl = true), jis))
+        assertEquals(HardwareAction.CommitHighlighted, decide(Stroke(KeyEvent.KEYCODE_SPACE, ' ', scanCode = 57), jis))
+    }
+
+    @Test
+    fun theNumberPadOffersItsDotAndSlashToAQuickModeFirst() {
+        val screen = idle.copy(composing = true, raw = "v10", inQuickMode = true)
+        val strokes = listOf(
+            Stroke(KeyEvent.KEYCODE_NUMPAD_DOT, '.'),
+            Stroke(KeyEvent.KEYCODE_NUMPAD_DIVIDE, '/')
+        )
+
+        for (stroke in strokes) {
+            assertEquals(
+                HardwareAction.Feed(stroke.char!!, HardwareAction.CommitThenPass),
+                decide(stroke, screen)
+            )
+        }
     }
 }
