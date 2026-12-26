@@ -512,13 +512,7 @@ def kotlin_reader(setting):
         return []
     known = "stored in VALUES"
     if "prefixes" in setting:
-        return [
-            "fun read(stored: String?): String {",
-            "    if (stored == null) return DEFAULT",
-            "    val prefixed = PREFIXES.any { stored.length > it.length && stored.startsWith(it) }",
-            f"    return if ({known} || prefixed) stored else DEFAULT",
-            "}",
-        ]
+        known = f"({known} || PREFIXES.any {{ stored.length > it.length && stored.startsWith(it) }})"
     return [f"fun read(stored: String?): String = if (stored != null && {known}) stored else DEFAULT"]
 
 

@@ -8,8 +8,6 @@ import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import android.view.View
 import app.msime.android.core.MsimeEngine
-import app.msime.android.engine.zhuyinActive
-import app.msime.android.keyboard.CandidatePages
 import app.msime.android.keyboard.CandidateView
 import app.msime.android.keyboard.ExpandedCandidateView
 import app.msime.android.settings.SettingKeys
@@ -72,11 +70,6 @@ class HardwareInput(
         return controllerFor(engine).onKeyUp(event.keyCode, event.eventTime)
     }
 
-    fun claimedElsewhere(): Boolean {
-        controller?.interrupt()
-        return true
-    }
-
     fun dismissLayer(): Boolean {
         if (panelOpen) {
             surface.closePanel()
@@ -107,8 +100,7 @@ class HardwareInput(
 
     private fun startsComposition(engine: MsimeEngine, stroke: Stroke): Boolean {
         if (!ready || direct || numeric || stroke.ctrl || stroke.alt || stroke.meta || engine.composing()) return false
-        val zhuyin = engine.zhuyinActive()
-        return stroke.char?.let { it <= '~' && (it.isLetter() || (zhuyin && it > ' ')) } == true
+        return stroke.char?.let { it <= '~' && it.isLetter() } == true
     }
 
     private fun useFullKeyboard(engine: MsimeEngine, stroke: Stroke) {
@@ -152,21 +144,14 @@ class HardwareInput(
         get() = EngineConfigurator.fullKeyboardScheme(settings)
     override val panelOpen: Boolean
         get() = surface.panelOpen || openGrid() != null
-    override val listOpen: Boolean
-        get() = openGrid() != null
     override val pageSize: Int
         get() = openGrid()?.pageLength ?: surface.strip()?.pageLength ?: DEFAULT_PAGE
     override val page: Int
         get() = openGrid()?.currentPage ?: surface.strip()?.page ?: 0
-    override val split: CandidatePages?
-        get() {
-            val zhuyin = engine()?.zhuyinActive() == true
-            return openGrid()?.pagesNumberedFrom(if (zhuyin) 1 else 0) ?: surface.strip()?.pages
-        }
 
     override fun show(highlight: Int) {
-        surface.strip()?.highlight(highlight)
-        openGrid()?.highlight(highlight)
+        val grid = openGrid()
+        if (grid != null) grid.highlight(highlight) else surface.strip()?.highlight(highlight)
     }
 
     override fun commit(text: String) {
@@ -197,7 +182,7 @@ class HardwareInput(
         surface.notify(modeName(languages.mode))
     }
 
-    override fun toggle(shortcut: Shortcut): Boolean {
+    override fun toggle(shortcut: Shortcut) {
         when (shortcut) {
             Shortcut.LANGUAGE -> surface.toolbarAction("lang")
 
@@ -214,15 +199,8 @@ class HardwareInput(
                 surface.notify(modeName(languages.mode))
             }
 
-            Shortcut.ENGLISH_CANDIDATES -> {
-                if (!languages.offersEnglishCandidates) return false
-                surface.leaveComposition()
-                val mode = languages.toggleEnglishCandidates() ?: return false
-                surface.languageChanged()
-                surface.notify(modeName(mode))
-            }
+            Shortcut.ENGLISH_CANDIDATES -> Unit
         }
-        return true
     }
 
     override fun punctuationLocked() = surface.notify("标点已锁定")

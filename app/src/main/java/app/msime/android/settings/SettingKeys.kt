@@ -8,14 +8,6 @@ object SettingKeys {
         const val DEFAULT = true
     }
 
-    object AndroidCandidateBarHeight {
-        const val KEY = "android.candidate_bar_height"
-        const val STORAGE = "android.candidate_bar_height"
-        const val DEFAULT = 100
-        const val MIN = 100
-        const val MAX = 200
-    }
-
     object AndroidCandidateSwipePaging {
         const val KEY = "android.candidate_swipe_paging"
         const val STORAGE = "android.candidate_swipe_paging"
@@ -275,55 +267,6 @@ object SettingKeys {
         const val DEFAULT = true
     }
 
-    object AndroidOneHanded {
-        const val KEY = "android.one_handed"
-        const val STORAGE = "android.one_handed"
-        const val DEFAULT = "off"
-        val VALUES =
-            listOf(
-                "off",
-                "left",
-                "right"
-            )
-        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
-    }
-
-    object AndroidPinyinSwipeSymbols {
-        const val KEY = "android.pinyin_swipe_symbols"
-        const val STORAGE = "android.pinyin_swipe_symbols"
-        val DEFAULT = emptyMap<String, String>()
-        val KEYS =
-            listOf(
-                "a",
-                "b",
-                "c",
-                "d",
-                "e",
-                "f",
-                "g",
-                "h",
-                "i",
-                "j",
-                "k",
-                "l",
-                "m",
-                "n",
-                "o",
-                "p",
-                "q",
-                "r",
-                "s",
-                "t",
-                "u",
-                "v",
-                "w",
-                "x",
-                "y",
-                "z"
-            )
-        const val MAX_VALUE_LENGTH = 1
-    }
-
     object AndroidPopupOnKeyPress {
         const val KEY = "android.popup_on_key_press"
         const val STORAGE = "popup_on_key_press"
@@ -390,33 +333,6 @@ object SettingKeys {
         const val MAX = 2147483647
     }
 
-    object AndroidToolbarItems {
-        const val KEY = "android.toolbar_items"
-        const val STORAGE = "android.toolbar_items"
-        val DEFAULT =
-            listOf(
-                "settings",
-                "trad",
-                "clipboard",
-                "emoji"
-            )
-        const val SEPARATOR = ","
-        val ITEMS =
-            listOf(
-                "settings",
-                "trad",
-                "clipboard",
-                "emoji",
-                "symbols",
-                "punct",
-                "width",
-                "one_handed",
-                "dictionary",
-                "hide"
-            )
-        const val MAX_ITEMS = 6
-    }
-
     object AndroidUppercaseLiteral {
         const val KEY = "android.uppercase_literal"
         const val STORAGE = "opt_uppercase_literal"
@@ -447,12 +363,6 @@ object SettingKeys {
         const val MAX = 100
     }
 
-    object AppearanceCandTextColor {
-        const val KEY = "appearance.cand_text_color"
-        const val STORAGE = "appearance.cand_text_color"
-        const val DEFAULT = "auto"
-    }
-
     object AppearanceCandidateWindowPreeditStyle {
         const val KEY = "appearance.candidate_window_preedit_style"
         const val STORAGE = "appearance.candidate_window_preedit_style"
@@ -471,30 +381,10 @@ object SettingKeys {
         const val DEFAULT = ""
     }
 
-    object AppearanceFirstCandidateBackground {
-        const val KEY = "appearance.first_candidate_background"
-        const val STORAGE = "appearance.first_candidate_background"
-        const val DEFAULT = false
-    }
-
-    object AppearanceFirstCandidateTextColor {
-        const val KEY = "appearance.first_candidate_text_color"
-        const val STORAGE = "appearance.first_candidate_text_color"
-        const val DEFAULT = "auto"
-    }
-
     object AppearanceFont {
         const val KEY = "appearance.font"
         const val STORAGE = "appearance.font"
         const val DEFAULT = "Noto Sans SC"
-    }
-
-    object AppearanceFontSize {
-        const val KEY = "appearance.font_size"
-        const val STORAGE = "appearance.font_size"
-        const val DEFAULT = 20
-        const val MIN = 14
-        const val MAX = 28
     }
 
     object AppearanceSettingsTraditional {

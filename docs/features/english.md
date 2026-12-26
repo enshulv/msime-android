@@ -325,7 +325,7 @@ Windows 的空格键选高亮候选。安卓的空格键上屏敲的原文：手
 
 | 资源 | 现状 | 来源与许可 | 体积 | 分发 |
 |---|---|---|---|---|
-| 单词表 | 随包 `english.dict`，6 万行，约 1.5 MB | msime-seed-dicts 的 SCOWL 表（保留版权声明）和 rime-ice 英文表（GPL-3.0）；词频来自 Google 词频表（许可以来源页为准） | 不截断约 7.5 万行，约 2.0 MB，压缩后约 0.6 MB | 随包 |
+| 单词表 | 随包 `english.msd`，6 万行，约 1.5 MB | msime-seed-dicts 的 SCOWL 表（保留版权声明）和 rime-ice 英文表（GPL-3.0）；词频来自 Google 词频表（许可以来源页为准） | 不截断约 7.5 万行，约 2.0 MB，压缩后约 0.6 MB | 随包 |
 | 单词释义 | 没有 | [ECDICT](https://github.com/skywind3000/ECDICT)，MIT | 只收单词表里的词，估计 2 MB 左右 | 随包 |
 | 音标 | 没有 | [CMUdict](https://github.com/cmusphinx/cmudict)（BSD-2-Clause），自己转成 IPA | 只收单词表里的词约 4.5 万条，约 1.3 MB | 随包 |
 | 短语和短语释义 | 没有 | ECDICT，MIT | 约 40 万条。词条约 17 MB，释义约 7 MB，压缩后合计约 8 MB | 按需下载 |

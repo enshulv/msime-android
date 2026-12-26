@@ -1,18 +1,10 @@
-android.candidate_bar_height 100
 android.candidate_swipe_paging true
 android.handwriting_enabled false
 android.handwriting_language zh-Hans zh-Hans,en
 android.handwriting_stroke_width 4
-android.one_handed off off,left,right
-android.pinyin_swipe_symbols {}
-android.toolbar_items [settings, trad, clipboard, emoji]
-appearance.cand_text_color auto
 appearance.candidate_window_preedit_style pinyin pinyin,empty
 appearance.english_font 
-appearance.first_candidate_background false
-appearance.first_candidate_text_color auto
 appearance.font Noto Sans SC
-appearance.font_size 20
 appearance.settings_traditional false
 appearance.theme_mode system system,light,dark
 appearance.theme_settings follow follow,light,dark

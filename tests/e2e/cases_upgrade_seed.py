@@ -1,6 +1,7 @@
-from cases import case, expect
+from cases import WUBI, case, expect
 
 CASES = [
+    case("upgrade-seed-wubi", ("type", "wq"), ("cand", 1), expect("低", ""), prefs=WUBI),
     case("upgrade-seed",
          ("add_phrase", "bvbq", "phrasehello"), ("field", "text"),
          ("type", "shijie"), ("cand", 1), expect("时节", ""),
@@ -8,5 +9,5 @@ CASES = [
          ("toggle_setting", "DATA", "utility.clipboard_history", "clipboard_enabled", "false"),
          ("toggle_setting", "KEYBOARD", "android.popup_on_key_press", "popup_on_key_press", "false"),
          ("toggle_setting", "LANGUAGE", "input.wubi_code_hint", "input.wubi_code_hint", "true"),
-         ("field", "text")),
+         ("field", "text"), keep_files=True),
 ]

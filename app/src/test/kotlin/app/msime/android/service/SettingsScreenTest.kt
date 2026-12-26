@@ -201,9 +201,7 @@ class SettingsScreenTest {
                 "UpdateActivity",
                 "StatisticsActivity",
                 "DiagnosticLogActivity",
-                "VimAppsActivity",
-                "ToolbarSettingsActivity",
-                "SwipeSymbolsActivity"
+                "VimAppsActivity"
             ),
             entries.map { it.component.className.substringAfterLast('.') }.toSet()
         )

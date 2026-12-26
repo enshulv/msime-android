@@ -1349,71 +1349,6 @@ object SettingCatalog {
             notice = ""
         ),
         SettingEntry(
-            key = "android.candidate_bar_height",
-            storage = "android.candidate_bar_height",
-            title = "候选栏高度百分比",
-            scope = SettingScope.APP,
-            control = SettingControl.Range(
-                min = 100L,
-                max = 200L,
-                default = 100L,
-                long = false,
-                extra = emptyList(),
-                choices = listOf(
-                    100L,
-                    125L,
-                    150L,
-                    175L,
-                    200L
-                ),
-                labels = emptyList(),
-                step = 1,
-                unit = "%"
-            ),
-            page = SettingPage.APPEARANCE,
-            section = "候选条",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = ""
-        ),
-        SettingEntry(
-            key = "appearance.font_size",
-            storage = "appearance.font_size",
-            title = "候选字号（sp）",
-            scope = SettingScope.APP,
-            control = SettingControl.Range(
-                min = 14L,
-                max = 28L,
-                default = 20L,
-                long = false,
-                extra = emptyList(),
-                choices = emptyList(),
-                labels = emptyList(),
-                step = 1,
-                unit = "sp"
-            ),
-            page = SettingPage.APPEARANCE,
-            section = "候选条",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = ""
-        ),
-        SettingEntry(
-            key = "appearance.first_candidate_background",
-            storage = "appearance.first_candidate_background",
-            title = "选中候选底色",
-            scope = SettingScope.APP,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.APPEARANCE,
-            section = "候选条",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = ""
-        ),
-        SettingEntry(
             key = "input.default_ime_mode",
             storage = "input.default_ime_mode",
             title = "默认中英文",
@@ -1442,22 +1377,6 @@ object SettingCatalog {
             notice = ""
         ),
         SettingEntry(
-            key = "appearance.cand_text_color",
-            storage = "appearance.cand_text_color",
-            title = "候选文字颜色",
-            scope = SettingScope.APP,
-            control = SettingControl.Text(default = "auto"),
-            page = SettingPage.APPEARANCE,
-            section = "候选条",
-            summary = "auto 跟随主题",
-            synonyms = emptyList(),
-            editor = "color",
-            notice = ""
-        )
-    )
-
-    private fun chunk3(): List<SettingEntry> = listOf(
-        SettingEntry(
             key = "input.ime_mode_scope",
             storage = "input.ime_mode_scope",
             title = "中英文状态范围",
@@ -1480,32 +1399,6 @@ object SettingCatalog {
             ),
             page = SettingPage.LANGUAGE,
             section = "输入方案",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = ""
-        ),
-        SettingEntry(
-            key = "appearance.first_candidate_text_color",
-            storage = "appearance.first_candidate_text_color",
-            title = "选中候选文字颜色",
-            scope = SettingScope.APP,
-            control = SettingControl.Text(default = "auto"),
-            page = SettingPage.APPEARANCE,
-            section = "候选条",
-            summary = "auto 跟随候选文字颜色",
-            synonyms = emptyList(),
-            editor = "color",
-            notice = ""
-        ),
-        SettingEntry(
-            key = "android.candidate_swipe_paging",
-            storage = "android.candidate_swipe_paging",
-            title = "滑动候选条翻页",
-            scope = SettingScope.APP,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.APPEARANCE,
-            section = "候选条",
             summary = "",
             synonyms = emptyList(),
             editor = "",
@@ -1582,7 +1475,10 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk3(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "input.enter_learns_english_word",
             storage = "input.enter_learns_english_word",
@@ -1614,6 +1510,19 @@ object SettingCatalog {
             storage = "",
             title = "候选自动学习",
             scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "android.candidate_swipe_paging",
+            storage = "android.candidate_swipe_paging",
+            title = "滑动候选条翻页",
+            scope = SettingScope.APP,
             control = SettingControl.Switch(default = true),
             page = null,
             section = "",
@@ -1799,52 +1708,6 @@ object SettingCatalog {
             notice = ""
         ),
         SettingEntry(
-            key = "android.one_handed",
-            storage = "android.one_handed",
-            title = "单手模式",
-            scope = SettingScope.APP,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "off",
-                    "left",
-                    "right"
-                ),
-                values = listOf(
-                    "off",
-                    "left",
-                    "right"
-                ),
-                labels = listOf(
-                    "off",
-                    "left",
-                    "right"
-                ),
-                default = "off",
-                prefixes = emptyList()
-            ),
-            page = null,
-            section = "",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = ""
-        ),
-        SettingEntry(
-            key = "android.pinyin_swipe_symbols",
-            storage = "android.pinyin_swipe_symbols",
-            title = "拼音键盘自定义滑动符号",
-            scope = SettingScope.APP,
-            control = SettingControl.Table(
-                default = emptyMap()
-            ),
-            page = null,
-            section = "",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = ""
-        ),
-        SettingEntry(
             key = "android.sound_volume",
             storage = "sound_volume",
             title = "按键音量",
@@ -1867,54 +1730,6 @@ object SettingCatalog {
             editor = "",
             notice = ""
         ),
-        SettingEntry(
-            key = "android.toolbar_items",
-            storage = "android.toolbar_items",
-            title = "工具栏项",
-            scope = SettingScope.APP,
-            control = SettingControl.Selection(
-                values = listOf(
-                    "settings",
-                    "trad",
-                    "clipboard",
-                    "emoji",
-                    "symbols",
-                    "punct",
-                    "width",
-                    "one_handed",
-                    "dictionary",
-                    "hide"
-                ),
-                labels = listOf(
-                    "settings",
-                    "trad",
-                    "clipboard",
-                    "emoji",
-                    "symbols",
-                    "punct",
-                    "width",
-                    "one_handed",
-                    "dictionary",
-                    "hide"
-                ),
-                default = listOf(
-                    "settings",
-                    "trad",
-                    "clipboard",
-                    "emoji"
-                ),
-                max = 6
-            ),
-            page = null,
-            section = "",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = ""
-        )
-    )
-
-    private fun chunk4(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "android.vibrate_amplitude",
             storage = "vibrate_amplitude",
@@ -2058,7 +1873,10 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk4(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "general.paging_minus_equal",
             storage = "general.paging_minus_equal",
@@ -2268,10 +2086,7 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        )
-    )
-
-    private fun chunk5(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "input.second_third_ctrl",
             storage = "input.second_third_ctrl",
@@ -2375,7 +2190,10 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk5(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "input.vim_mode_apps",
             storage = "input.vim_mode_apps",
@@ -2563,10 +2381,7 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        )
-    )
-
-    private fun chunk6(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "keybindings.toggle_punctuation",
             storage = "keybindings.toggle_punctuation",
@@ -2694,7 +2509,10 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk6(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "utility.date_time_mode",
             storage = "utility.date_time_mode",

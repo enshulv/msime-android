@@ -1,4 +1,13 @@
 [[setting]]
+key = "android.candidate_swipe_paging"
+storage = "android.candidate_swipe_paging"
+type = "bool"
+default = true
+scope = "app"
+secret = false
+title = "滑动候选条翻页"
+
+[[setting]]
 key = "general.candidate_arrow_navigation"
 storage = "general.candidate_arrow_navigation"
 type = "bool"

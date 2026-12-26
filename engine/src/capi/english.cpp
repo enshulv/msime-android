@@ -12,9 +12,7 @@ using namespace msime;
 namespace {
 
 std::string entered(Session &session) {
-    const auto &options = session.options();
-    const bool zhuyin = options.mode == InputMode::Chinese && options.scheme == InputScheme::Zhuyin;
-    if (zhuyin || options.mode == InputMode::English) return pipeline::finish_composition(session);
+    if (session.options().mode == InputMode::English) return pipeline::finish_composition(session);
     const auto before = session.composition_version();
     std::string committed = session.enter();
     if (session.composition_version() != before) committed += pipeline::finish_composition(session);

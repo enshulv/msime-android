@@ -47,7 +47,7 @@ class EngineHardwareTargetTest {
         override fun discardComposition() = Unit
         override fun closePanel() = Unit
         override fun switchToEnglish() = Unit
-        override fun toggle(shortcut: Shortcut) = false
+        override fun toggle(shortcut: Shortcut) = Unit
         override fun punctuationLocked() = Unit
     }
 
@@ -107,35 +107,6 @@ class EngineHardwareTargetTest {
         type("zhongguo")
         press(KeyEvent.KEYCODE_UNKNOWN, ']')
         assertEquals(listOf("国"), host.committed)
-    }
-
-    private fun japanese() {
-        engine.setMode(MsimeEngine.MODE_JAPANESE)
-        host.mode = MsimeEngine.MODE_JAPANESE
-    }
-
-    @Test
-    fun functionKeysCommitTheReadingInTheChosenJapaneseForm() {
-        japanese()
-        type("kana")
-        press(KeyEvent.KEYCODE_F7)
-        type("kana")
-        press(KeyEvent.KEYCODE_F6)
-        assertEquals(listOf("カナ", "かな"), host.committed)
-        assertFalse(engine.composing())
-    }
-
-    @Test
-    fun caretKeysEditInsideAJapaneseCompositionAndNeverReachTheApplication() {
-        japanese()
-        type("kana")
-        assertTrue(press(KeyEvent.KEYCODE_DPAD_LEFT))
-        assertTrue(press(KeyEvent.KEYCODE_FORWARD_DEL))
-        assertTrue(press(KeyEvent.KEYCODE_FORWARD_DEL))
-        assertTrue(press(KeyEvent.KEYCODE_DPAD_RIGHT))
-        press(KeyEvent.KEYCODE_F6)
-        assertEquals(listOf("か"), host.committed)
-        assertFalse(press(KeyEvent.KEYCODE_DPAD_LEFT))
     }
 
     @Test

@@ -24,6 +24,12 @@ struct Resources {
     const QuickPhrases *phrases = nullptr;
     const LunarCalendar *lunar = nullptr;
     const JapaneseDictionary *japanese = nullptr;
+
+    void trim_word_caches() const {
+        for (const Dictionary *table : {dictionary, english, wubi, zhuyin}) {
+            if (table) table->trim();
+        }
+    }
 };
 
 struct Query {

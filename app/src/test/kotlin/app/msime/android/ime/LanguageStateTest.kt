@@ -6,12 +6,10 @@ package app.msime.android.ime
 
 import app.msime.android.core.MsimeEngine
 import app.msime.android.data.AppModeRepository
-import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.testing.FakeContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -156,30 +154,5 @@ class LanguageStateTest {
         assertEquals(MsimeEngine.MODE_CHINESE, perApp.mode)
         perApp.open("vim")
         assertEquals(MsimeEngine.MODE_ENGLISH, perApp.mode)
-    }
-
-    @Test
-    fun theEnglishCandidateShortcutSwitchesBetweenChineseAndEnglishOnly() {
-        settings.setString(SettingKeys.KeybindingsLanguageSwitchTarget.STORAGE, "chinese_japanese")
-        languages.enter(password = false, restarting = false)
-
-        assertEquals(MsimeEngine.MODE_ENGLISH, languages.toggleEnglishCandidates())
-        assertTrue(savedEnglish())
-        assertEquals(MsimeEngine.MODE_CHINESE, languages.toggleEnglishCandidates())
-        assertFalse(savedEnglish())
-    }
-
-    @Test
-    fun theEnglishCandidateShortcutLeavesJapaneseAndPasswordFieldsAlone() {
-        languages.enter(password = false, restarting = false)
-        languages.toggleJapanese()
-
-        assertNull(languages.toggleEnglishCandidates())
-        assertEquals(MsimeEngine.MODE_JAPANESE, languages.mode)
-
-        languages.enter(password = true, restarting = false)
-
-        assertNull(languages.toggleEnglishCandidates())
-        assertEquals(MsimeEngine.MODE_ENGLISH, languages.mode)
     }
 }

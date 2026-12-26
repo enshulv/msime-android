@@ -41,8 +41,6 @@
 3 label=ㄥ|sub=/|code=zhuyin:/|weight=1065353216|function=false|icon=
 4 label=中/英|sub=|code=lang|weight=1067030938|function=true|icon=
 4 label=符|sub=|code=symbols|weight=1066192077|function=true|icon=
-4 label=，|sub=|code=punct:,|weight=1065353216|function=true|icon=|alt=？|alt=！|alt=：
-4 label=空格|sub=|code=space|weight=1076258406|function=true|icon=
-4 label=。|sub=|code=punct:.|weight=1065353216|function=true|icon=|alt=「|alt=」|alt=『|alt=』
+4 label=空格|sub=|code=space|weight=1079613850|function=true|icon=
 4 label=|sub=|code=enter|weight=1067869798|function=false|icon=enter
 4 label=|sub=|code=delete|weight=1068708659|function=true|icon=delete

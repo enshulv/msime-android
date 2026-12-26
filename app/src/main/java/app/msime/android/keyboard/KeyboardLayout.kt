@@ -34,10 +34,9 @@ class KeyboardLayout(
             var totalWeight = 0f
             for (key in row) totalWeight += key.weight
             val inner = width - side * 2 - columnGap * (row.size - 1)
-            val rowUnit = minOf(unit, inner / totalWeight)
-            var x = if (columns > 0) (width - (rowUnit * totalWeight + columnGap * (row.size - 1))) / 2f else side
+            var x = if (columns > 0) (width - (unit * totalWeight + columnGap * (row.size - 1))) / 2f else side
             for (c in row.indices) {
-                val keyWidth = if (columns > 0) rowUnit * row[c].weight else inner * row[c].weight / totalWeight
+                val keyWidth = if (columns > 0) unit * row[c].weight else inner * row[c].weight / totalWeight
                 cells[r][c].set(x, y, x + keyWidth, y + rowHeight)
                 x += keyWidth + columnGap
             }

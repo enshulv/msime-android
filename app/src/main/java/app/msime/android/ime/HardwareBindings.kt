@@ -116,11 +116,6 @@ data class HardwareBindings(
                 KeyChord.parse(settings.getString(key, def).orEmpty())?.let { chords[it] = shortcut }
             }
             bind(
-                SettingKeys.KeybindingsToggleEnglishCandidates.STORAGE,
-                SettingKeys.KeybindingsToggleEnglishCandidates.DEFAULT,
-                Shortcut.ENGLISH_CANDIDATES
-            )
-            bind(
                 SettingKeys.KeybindingsToggleFullWidth.STORAGE,
                 SettingKeys.KeybindingsToggleFullWidth.DEFAULT,
                 Shortcut.FULL_WIDTH

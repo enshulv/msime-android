@@ -1,2 +1,0 @@
-nativeZhuyinActive (J)Z static=true
-nativeZhuyinKey (JICIZ)[Ljava/lang/String; static=true

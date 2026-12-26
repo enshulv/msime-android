@@ -520,7 +520,7 @@ class LeavingContrastTest {
             "hardware enter: 你好 -> 你好",
             "hardware shift enter: 你好 -> 你好",
             "space: 你好 -> 你好",
-            "hardware space: 你好 -> 你好 +su3cl3",
+            "hardware space: 你好 -> 你好",
             "symbol: 你好 -> 你好★",
             "paste: 你好 -> 你好P",
             "language key: 你好 -> 你好",

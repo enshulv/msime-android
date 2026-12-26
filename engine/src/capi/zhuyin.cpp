@@ -29,11 +29,6 @@ ZhuyinKeyState state_of(const Session &session, bool list_open) {
             list_open};
 }
 
-bool takes_zhuyin(const Session &session) {
-    const SessionOptions &options = session.options();
-    return options.scheme == InputScheme::Zhuyin && options.mode == InputMode::Chinese;
-}
-
 std::string run(Session &session, const KeyPlan &plan) {
     std::string committed;
     if (plan.commit) committed = session.commit_raw();
@@ -54,15 +49,13 @@ int msime_zhuyin_key(MsimeSession *session, int kind, char ch, unsigned modifier
     if (!session) return static_cast<int>(KeyOutcome::Pass);
     Session &owner = session->session;
     session->key_commit.clear();
-    if (!takes_zhuyin(owner)) return static_cast<int>(KeyOutcome::Pass);
+    const SessionOptions &options = owner.options();
+    if (options.scheme != InputScheme::Zhuyin || options.mode != InputMode::Chinese)
+        return static_cast<int>(KeyOutcome::Pass);
     const KeyPlan plan = plan_zhuyin_key(stroke_of(kind, ch, modifiers), state_of(owner, list_open != 0));
     owner.state<LastKey>().ordinal = plan.ordinal;
     session->key_commit = run(owner, plan);
     return static_cast<int>(plan.outcome);
-}
-
-int msime_zhuyin_active(MsimeSession *session) {
-    return session && takes_zhuyin(session->session) ? 1 : 0;
 }
 
 int msime_zhuyin_key_ordinal(MsimeSession *session) {

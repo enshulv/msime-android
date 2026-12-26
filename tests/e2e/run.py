@@ -140,6 +140,7 @@ def run_case(device, case, out, keep=False):
     shot_dir.mkdir(parents=True)
     session = driver.Session(device, shot_dir, case.get("prefs", {}))
     session.soft_keyboard = case.get("soft_keyboard", True)
+    session.keep_files = case.get("keep_files", False)
     result = {"name": case["name"], "status": "PASS"}
     started = time.monotonic()
     try:

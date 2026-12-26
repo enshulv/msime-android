@@ -6,36 +6,53 @@
 
 namespace msime {
 
-const std::vector<T9Index::Entry> &T9Index::entries(const Dictionary &english) {
-    if (indexed_ == &english && revision_ == english.revision()) return by_code_;
-    indexed_ = &english;
-    revision_ = english.revision();
-    by_code_.clear();
-    by_code_.reserve(english.entries().size());
-    for (const auto &item : english.entries()) {
-        std::string code;
-        code.reserve(item.key.size());
-        bool valid = true;
-        for (char ch : item.key) {
-            if (ch >= 'a' && ch <= 'z') {
-                char digit = grid_code_of(KeyGrid::NineKey, ch);
-                if (!digit) {
-                    valid = false;
-                    break;
-                }
-                code.push_back(digit);
-            } else {
-                valid = false;
-                break;
-            }
+namespace {
+
+struct Search {
+    const Dictionary &english;
+    const std::string &digits;
+    size_t limit;
+    std::string letters;
+    std::vector<const WordItem *> found;
+
+    void collect() {
+        if (letters.size() == digits.size()) {
+            for (const auto *item : english.lookup_letters(letters, limit)) found.push_back(item);
+            return;
         }
-        if (valid && !code.empty()) by_code_.emplace_back(code, &item);
+        for (char letter = 'a'; letter <= 'z'; ++letter) {
+            if (grid_code_of(KeyGrid::NineKey, letter) != digits[letters.size()]) continue;
+            letters.push_back(letter);
+            if (english.has_prefix(letters)) collect();
+            letters.pop_back();
+        }
     }
-    std::sort(by_code_.begin(), by_code_.end(), [](const auto &a, const auto &b) {
-        if (a.first != b.first) return a.first < b.first;
-        return a.second->weight > b.second->weight;
+};
+
+std::string digits_of(const std::string &word) {
+    std::string code;
+    code.reserve(word.size());
+    for (char letter : word) code.push_back(grid_code_of(KeyGrid::NineKey, letter));
+    return code;
+}
+
+} // namespace
+
+std::vector<const WordItem *> T9Index::matches(const Dictionary &english, const std::string &digits,
+                                               size_t limit) const {
+    if (digits.empty()) return {};
+    Search search{english, digits, limit, {}, {}};
+    search.collect();
+    std::vector<const WordItem *> &found = search.found;
+    std::sort(found.begin(), found.end(), [](const WordItem *a, const WordItem *b) {
+        if (a->weight != b->weight) return a->weight > b->weight;
+        const std::string left = digits_of(a->key);
+        const std::string right = digits_of(b->key);
+        if (left != right) return left < right;
+        return a->value < b->value;
     });
-    return by_code_;
+    if (found.size() > limit) found.resize(limit);
+    return found;
 }
 
 } // namespace msime

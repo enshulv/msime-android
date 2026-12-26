@@ -8,6 +8,7 @@ package app.msime.android.core
 
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Region
 import android.inputmethodservice.InputMethodService
 import android.os.Handler
 import android.os.Looper
@@ -18,6 +19,9 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
+import android.widget.ImageButton
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.Toast
 import app.msime.android.R
 import app.msime.android.clipboard.ClipboardHistory
@@ -26,9 +30,6 @@ import app.msime.android.data.AppModeRepository
 import app.msime.android.data.ClipboardCapture
 import app.msime.android.data.QuickPhraseLoader
 import app.msime.android.dictionary.DictionaryActivity
-import app.msime.android.engine.zhuyinActive
-import app.msime.android.home.ToolbarSettingsActivity
-import app.msime.android.ime.CandidateMenu
 import app.msime.android.ime.EditorEntry
 import app.msime.android.ime.EditorGateway
 import app.msime.android.ime.EditorTraits
@@ -36,7 +37,6 @@ import app.msime.android.ime.EngineConfigurator
 import app.msime.android.ime.HardwareInput
 import app.msime.android.ime.InputController
 import app.msime.android.ime.KeyMenus
-import app.msime.android.ime.KeyboardChrome
 import app.msime.android.ime.KeyboardFeatures
 import app.msime.android.ime.LanguageState
 import app.msime.android.ime.PanelHost
@@ -61,12 +61,11 @@ import app.msime.android.keyboard.KeyboardLayouts
 import app.msime.android.keyboard.KeyboardView
 import app.msime.android.keyboard.PreeditChip
 import app.msime.android.panels.KeyboardPanel
-import app.msime.android.panels.PopupLayer
-import app.msime.android.panels.ToolbarView
 import app.msime.android.settings.RecentItems
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsActivity
 import app.msime.android.settings.SettingsStore
+import app.msime.android.theme.ThemeManager
 import java.io.File
 import java.util.Locale
 
@@ -93,14 +92,15 @@ class MsimeInputService :
     private var menuPanel: MenuPanel? = null
     private var expandedView: ExpandedCandidateView? = null
     private var panelContainer: FrameLayout? = null
-    private var popupOverlay: PopupLayer? = null
-    private var toolbar: ToolbarView? = null
+    private var popupOverlay: FrameLayout? = null
+    private var toolbar: LinearLayout? = null
     private var preeditChip: PreeditChip? = null
     private var keyPopup: KeyPopup? = null
 
     private val privacy = PrivacyGate()
     private val editorEntry by lazy { EditorEntry(languages) { engine?.clear() } }
     private var emojiCategory = 0
+    private var uiContext: Context? = null
 
     private lateinit var languages: LanguageState
     private val editor = EditorGateway({ currentInputConnection }, { currentInputEditorInfo }) { records.committed(it) }
@@ -109,7 +109,6 @@ class MsimeInputService :
     private lateinit var hardware: HardwareInput
     private lateinit var preeditStyle: PreeditStyle
     private val recents by lazy { RecentItems(this) }
-    private lateinit var chrome: KeyboardChrome
     private val inputMode: Int
         get() = languages.mode
     private var keyboardType = SettingsStore.KEYBOARD_26
@@ -120,7 +119,6 @@ class MsimeInputService :
         updateView()
     }
     private val menus = KeyMenus({ keyPopup }, { keyboardView }, menuActions())
-    private lateinit var candidateMenu: CandidateMenu
     private var pickerTab = 0
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var capture: ClipboardCapture
@@ -136,10 +134,8 @@ class MsimeInputService :
         records = ServiceRecords(this, settings, privacy)
         records.started()
         input = InputController({ liveEngine }, editor, languages, settings, records, inputHost())
-        candidateMenu = CandidateMenu(candidateMenuActions(), settings)
         hardware = HardwareInput({ engine }, editor, languages, settings, records, hardwareSurface)
         preeditStyle = PreeditStyle.read(settings)
-        chrome = KeyboardChrome(settings, { liveEngine }, chromeHost())
         clipboard = ClipboardHistory(this)
         clipboard.setLimit(settings.clipboardLimit())
         InputFeedbacks.init(this)
@@ -151,12 +147,12 @@ class MsimeInputService :
             AssetInstaller.installIfNeeded(this)
             val dictDir = AssetInstaller.dictDir(this)
             target.init(
-                File(dictDir, "pinyin.dict").absolutePath,
-                File(dictDir, "english.dict").absolutePath,
+                File(dictDir, "pinyin.msd").absolutePath,
+                File(dictDir, "english.msd").absolutePath,
                 AssetInstaller.userDataDir(this).absolutePath
             )
             target.importUserDictionary(AssetInstaller.userDictFile(this).absolutePath)
-            target.loadZhuyin(File(dictDir, "zhuyin.dict").absolutePath)
+            target.loadZhuyin(File(dictDir, "zhuyin.msd").absolutePath)
             QuickPhraseLoader(
                 { settings.getString(SettingsStore.K_QUICK_PHRASES, "") },
                 target::importQuickPhrases,
@@ -193,20 +189,23 @@ class MsimeInputService :
 
     override fun onCreateInputView(): View {
         val context = ContextThemeWrapper(this, R.style.Theme_Msime)
+        uiContext = context
         val root = LayoutInflater.from(context).inflate(R.layout.ime_input, null) as FrameLayout
         rootView = root
         WindowInsetsRules.makeTransparent(window?.window)
         root.post { WindowInsetsRules.makeTransparent(window?.window) }
         preeditChip = root.findViewById(R.id.preedit_chip)
-        WindowInsetsRules.keepClearOfNavigationBar(root, dp(12))
+        root.setOnApplyWindowInsetsListener { v, insets ->
+            v.setPadding(0, 0, 0, dp(12))
+            insets
+        }
         toolbar = root.findViewById(R.id.toolbar)
-        chrome.attach(root)
-        features.toolbarBuilt(toolbar!!)
+        buildToolbar()
         val candidates: CandidateView = root.findViewById(R.id.candidate_view)
         val keyboard: KeyboardView = root.findViewById(R.id.keyboard_view)
         val container: FrameLayout = root.findViewById(R.id.panel_container)
         val expanded: ExpandedCandidateView = root.findViewById(R.id.expanded_container)
-        val overlay: PopupLayer = root.findViewById(R.id.popup_overlay)
+        val overlay: FrameLayout = root.findViewById(R.id.popup_overlay)
         candidateView = candidates
         keyboardView = keyboard
         panelContainer = container
@@ -258,8 +257,21 @@ class MsimeInputService :
 
     override fun onComputeInsets(outInsets: InputMethodService.Insets) {
         super.onComputeInsets(outInsets)
-        val menuOpen = keyPopup?.isMenuShowing == true
-        WindowInsetsRules.leaveChipRowToApp(outInsets, preeditChip, rootView, menuOpen)
+        val chip = preeditChip
+        val root = rootView
+        if (chip == null || chip.visibility != View.VISIBLE || chip.height == 0 || root == null) {
+            return
+        }
+        val chipHeight = chip.height
+        outInsets.contentTopInsets += chipHeight
+        outInsets.visibleTopInsets += chipHeight
+        val region = Region()
+        region.set(0, chipHeight, root.width, root.height)
+        if (chip.width > 0) {
+            region.op(0, 0, chip.width, chipHeight, Region.Op.UNION)
+        }
+        outInsets.touchableInsets = InputMethodService.Insets.TOUCHABLE_INSETS_REGION
+        outInsets.touchableRegion.set(region)
     }
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
@@ -281,7 +293,6 @@ class MsimeInputService :
         engine?.saveUserDictionary()
         if (panels.surface.custom != null) hidePanel()
         features.inputViewFinished()
-        keyPopup?.dismissAll()
         super.onFinishInputView(finishingInput)
     }
 
@@ -355,13 +366,50 @@ class MsimeInputService :
             expanded.refreshColors()
         }
         keyPopup?.refreshColors()
-        chrome.apply()
-        toolbar?.let(features::toolbarBuilt)
+        buildToolbar()
     }
 
     private fun applyMode() {
         engine?.setMode(languages.refresh())
         keyboardView?.setLanguageLabel(languageLabel(inputMode))
+    }
+
+    private fun buildToolbar() {
+        val bar = toolbar ?: return
+        bar.removeAllViews()
+        val ctx = uiContext ?: this
+        val iconColor = ThemeManager.keyboardPalette(ctx).candidateText
+        val padH = dp(11)
+        bar.setPadding(padH, 0, padH, 0)
+        addToolbarIcon(R.drawable.ic_grid_4, iconColor) { openMenuPanel() }
+        addToolbarSpace()
+        addToolbarIcon(R.drawable.ic_settings, iconColor) { startScreen(SettingsActivity::class.java) }
+        addToolbarSpace()
+        addToolbarIcon(R.drawable.ic_translate, iconColor) { onToolbarAction("trad") }
+        addToolbarSpace()
+        addToolbarIcon(R.drawable.ic_clipboard, iconColor) { openClipboardPanel() }
+        addToolbarSpace()
+        addToolbarIcon(R.drawable.ic_material_mood, iconColor) { openEmojiPanel() }
+        features.toolbarBuilt(bar)
+    }
+
+    private fun addToolbarSpace() {
+        val ctx = uiContext ?: this
+        val space = View(ctx)
+        toolbar!!.addView(space, LinearLayout.LayoutParams(0, 1, 1f))
+    }
+
+    private fun addToolbarIcon(drawableRes: Int, tint: Int, onClick: View.OnClickListener) {
+        val ctx = uiContext ?: this
+        val button = ImageButton(ctx)
+        button.setImageResource(drawableRes)
+        button.setColorFilter(tint)
+        button.scaleType = ImageView.ScaleType.CENTER_INSIDE
+        button.setBackgroundResource(android.R.drawable.list_selector_background)
+        button.setPadding(0, 0, 0, 0)
+        button.setOnClickListener(onClick)
+        button.layoutParams = LinearLayout.LayoutParams(dp(24), dp(24))
+        toolbar!!.addView(button)
     }
 
     private fun openMenuPanel() {
@@ -372,44 +420,80 @@ class MsimeInputService :
 
     private fun rebuildMenu() {
         val menu = menuPanel ?: return
-        menu.setItems(chrome.menuItems(::rebuildMenu, panelItems() + listOfNotNull(quickModes.menuItem(menu))))
-    }
-
-    private fun panelItems() = panels.available.map { panel ->
-        MenuPanel.Item(panel.title, panel.description) { openSurface(Surface.Custom(panel)) }
-    }
-
-    private fun chromeHost() = object : KeyboardChrome.Host {
-        override fun ready() = engineReady
-
-        override fun refresh() = updateView()
-
-        override fun openMenu() = openMenuPanel()
-
-        override fun softKeysShown() = panels.softKeys
-
-        override fun openToolbarSettings() = startScreen(ToolbarSettingsActivity::class.java)
-
-        override fun openSettings() = startScreen(SettingsActivity::class.java)
-
-        override fun openDictionary() = startScreen(DictionaryActivity::class.java)
-
-        override fun openClipboard() = openClipboardPanel()
-
-        override fun openEmoji() = openEmojiPanel()
-
-        override fun openSymbols() = openSymbolPanel()
-
-        override fun closePanels() {
-            hidePanel()
-            updateView()
+        val chinesePunct = settings.getBool(
+            SettingKeys.AndroidChinesePunctuation.STORAGE,
+            SettingKeys.AndroidChinesePunctuation.DEFAULT
+        )
+        val fullWidth = settings.getBool(SettingKeys.AndroidFullWidth.STORAGE, SettingKeys.AndroidFullWidth.DEFAULT)
+        val traditional = settings.getBool(SettingKeys.InputCharacterSet.STORAGE, SettingKeys.InputCharacterSet.DEFAULT)
+        val items = ArrayList<MenuPanel.Item>()
+        items.add(
+            MenuPanel.Item(if (chinesePunct) "中文标点" else "英文标点", "点击切换中 / 英文标点") {
+                onToolbarAction("punct")
+                rebuildMenu()
+            }
+        )
+        items.add(
+            MenuPanel.Item(if (fullWidth) "全角字符" else "半角字符", "点击切换全角 / 半角") {
+                onToolbarAction("width")
+                rebuildMenu()
+            }
+        )
+        items.add(
+            MenuPanel.Item(if (traditional) "繁体输出" else "简体输出", "点击切换简 / 繁体") {
+                onToolbarAction("trad")
+                rebuildMenu()
+            }
+        )
+        items.add(MenuPanel.Item("符号", "标点 / 数学 / 序号 / 箭头…", ::openSymbolPanel))
+        items.add(MenuPanel.Item("表情", "Emoji / 最近使用", ::openEmojiPanel))
+        items.add(MenuPanel.Item("剪贴板", "历史记录 · 置顶 · 清空", ::openClipboardPanel))
+        for (panel in panels.available) {
+            items.add(MenuPanel.Item(panel.title, panel.description) { openSurface(Surface.Custom(panel)) })
         }
-
-        override fun hideKeyboard() = requestHideSelf(0)
+        quickModes.menuItem(menu)?.let(items::add)
+        items.add(MenuPanel.Item("用户词库与短语", "管理词条与快捷短语", { startScreen(DictionaryActivity::class.java) }))
+        items.add(MenuPanel.Item("设置", "布局 · 主题 · 键盘交互 · 模糊音", { startScreen(SettingsActivity::class.java) }))
+        menu.setItems(items)
     }
 
     private fun onToolbarAction(action: String) {
-        if (action == "lang") toggleLanguage() else chrome.shortcut(action)
+        when (action) {
+            "lang" -> toggleLanguage()
+
+            "trad" -> {
+                val current = settings.getBool(
+                    SettingKeys.InputCharacterSet.STORAGE,
+                    SettingKeys.InputCharacterSet.DEFAULT
+                )
+                settings.setBool(SettingKeys.InputCharacterSet.STORAGE, !current)
+                liveEngine.setOption(MsimeEngine.OPT_TRADITIONAL, !current)
+                toast(if (!current) "繁体输出" else "简体输出")
+                updateView()
+            }
+
+            "punct" -> {
+                val current = settings.getBool(
+                    SettingKeys.AndroidChinesePunctuation.STORAGE,
+                    SettingKeys.AndroidChinesePunctuation.DEFAULT
+                )
+                settings.setBool(SettingKeys.AndroidChinesePunctuation.STORAGE, !current)
+                liveEngine.setOption(MsimeEngine.OPT_CHINESE_PUNCTUATION, !current)
+                toast(if (!current) "中文标点" else "英文标点")
+            }
+
+            "width" -> {
+                val current = settings.getBool(
+                    SettingKeys.AndroidFullWidth.STORAGE,
+                    SettingKeys.AndroidFullWidth.DEFAULT
+                )
+                settings.setBool(SettingKeys.AndroidFullWidth.STORAGE, !current)
+                liveEngine.setOption(MsimeEngine.OPT_FULL_WIDTH, !current)
+                toast(if (!current) "全角" else "半角")
+            }
+
+            "settings" -> startScreen(SettingsActivity::class.java)
+        }
     }
 
     private fun toast(text: String) {
@@ -424,11 +508,6 @@ class MsimeInputService :
         keyboard.setEnterIcon(info?.let { EditorTraits.enterIcon(it.inputType, it.imeOptions) } ?: "enter")
         keyboard.setLayout(quickModes.layout() ?: usualLayout(languages.direct, keyboardType, settings.chineseScheme()))
         keyboard.setShiftActive(input.shiftOnce)
-        val pinyinScheme = settings.chineseScheme() == SettingsStore.SCHEME_QUANPIN ||
-            settings.chineseScheme() == SettingsStore.SCHEME_SHUANGPIN
-        chrome.applySwipeSymbols(
-            keyboardType == SettingsStore.KEYBOARD_26 && inputMode == MsimeEngine.MODE_CHINESE && pinyinScheme
-        )
     }
 
     override fun onKey(key: KeyboardLayouts.Key, action: Int) {
@@ -446,7 +525,7 @@ class MsimeInputService :
 
             is KeyAction.Digit -> input.digit(pressed.digit, action)
 
-            is KeyAction.Punctuation -> input.punctuation(pressed.ascii, pressed.pair)
+            is KeyAction.Punctuation -> input.punctuation(pressed.ascii)
 
             is KeyAction.Zhuyin -> input.zhuyin(pressed.code)
 
@@ -581,27 +660,37 @@ class MsimeInputService :
     }
 
     override fun onCandidateLongPress(indexInAll: Int, text: String, rawX: Float, rawY: Float) {
-        val popup = keyPopup ?: return
-        if (panels.surface.custom != null) return
-        popup.showMenuAt(Math.round(rawX), Math.round(rawY), candidateMenu.items(indexInAll, text, privacy.sensitive))
+        showCandidateMenu(text, rawX, rawY)
     }
 
-    private fun candidateMenuActions() = CandidateMenu.Actions(
-        chinese = { inputMode == MsimeEngine.MODE_CHINESE && !liveEngine.zhuyinActive() },
-        pin = {
-            toast(if (liveEngine.pinCandidate(it)) "已置顶：$it" else "当前候选无法置顶")
-            updateView()
-        },
-        delete = {
-            toast(if (liveEngine.deleteCandidate(it)) "已删除：$it" else "仅能删除用户词库中的词")
-            updateView()
-        },
-        copy = {
-            copyToClipboard("candidate", it)
-            toast("已复制")
-        },
-        selectHan = { index, last -> input.selectHan(index, last) }
-    )
+    private fun showCandidateMenu(text: String, rawX: Float, rawY: Float) {
+        val popup = keyPopup ?: return
+        val items = ArrayList<KeyPopup.MenuItem>()
+        if (!privacy.sensitive) {
+            items.add(
+                KeyPopup.MenuItem("置顶该候选") {
+                    val pinned = liveEngine.pinCandidate(text)
+                    toast(if (pinned) "已置顶：$text" else "当前候选无法置顶")
+                    updateView()
+                }
+            )
+            items.add(
+                KeyPopup.MenuItem("从用户词库删除") {
+                    val removed = liveEngine.deleteCandidate(text)
+                    toast(if (removed) "已删除：$text" else "仅能删除用户词库中的词")
+                    updateView()
+                }
+            )
+        }
+        items.add(
+            KeyPopup.MenuItem("复制") {
+                copyToClipboard("candidate", text)
+                toast("已复制")
+            }
+        )
+        val anchor: View = if (panels.surface is Surface.Expanded) expandedView!! else candidateView!!
+        popup.showMenuAt(anchor, Math.round(rawX), Math.round(rawY), items)
+    }
 
     override fun onExpand() {
         val custom = panels.surface.custom
@@ -658,7 +747,6 @@ class MsimeInputService :
     }
 
     private fun hidePanel() {
-        chrome.closeEditor()
         panels.show(Surface.Keyboard)
         render()
         keyPopup?.dismissAll()
@@ -820,7 +908,6 @@ class MsimeInputService :
             editor.finishComposing()
         }
         if (candidates == null) return
-        if (!composing) candidates.resetPage()
 
         val label = preeditStyle.label(inputMode, preedit)
         panels.labelled = label != null
@@ -835,7 +922,7 @@ class MsimeInputService :
         } else if (surface == Surface.Keyboard) {
             if (composing) {
                 label?.let { preeditChip?.setText(it) }
-                candidates.setCandidates(preedit, engine.candidates(), engine.zhuyinActive())
+                candidates.setCandidates(preedit, engine.candidates())
             }
             keyboardView?.setComposingChinese(composing && inputMode == MsimeEngine.MODE_CHINESE)
         }
@@ -844,10 +931,8 @@ class MsimeInputService :
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         input.disarm()
-        if (event != null && (panels.key(event) || features.key(event))) return hardware.claimedElsewhere()
-        val back = keyCode == KeyEvent.KEYCODE_BACK
-        if (keyPopup?.dismissMenu() == true && back) return true
-        if (back && (chrome.closeEditor() || hardware.dismissLayer())) return true
+        if (event != null && (panels.key(event) || features.key(event))) return true
+        if (keyCode == KeyEvent.KEYCODE_BACK && hardware.dismissLayer()) return true
         return (event != null && hardware.keyDown(event)) || super.onKeyDown(keyCode, event)
     }
 

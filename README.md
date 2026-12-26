@@ -58,8 +58,9 @@ msime-android/
 │       │   ├── dictionary/       # DictionaryActivity（用户词库/快捷短语管理）
 │       │   └── home/             # HomeActivity（启用引导/状态检查）
 │       ├── res/                  # 布局、字符串、主题、method.xml、图标
-│       └── assets/dict/          # 词库：pinyin.dict / english.dict / wubi.dict
-├── tools/build_dict.py           # 从 MSIME-Windows 的 SQLite 词库导出紧凑二进制词库
+│       └── assets/dict/          # 词库：pinyin.msd / english.msd / wubi86.msd
+├── tools/build_dict.py           # 从 MSIME-Windows 的 SQLite 词库导出 .dict
+├── tools/dictionary/             # 打包格式 .msd；convert.py 把 build_dict.py 的产物换成随包的格式
 └── tests/                        # 主机端 C++ 测试（无需 Android SDK）
 ```
 
@@ -69,7 +70,7 @@ msime-android/
 - 全拼（26 键）、双拼（9 套方案可切换）
 - 九宫格（9 键）、14 键、18 键（按字母归组的组码键盘，与 msime 的 `KeyGrid` 一致）
 - 五笔 86 / 98 / 新世纪（码表来自 MSIME-Windows `msime.db` 的 `wubi86` / `wubi98` / `wubixsj` 表，设置中切换）
-- 注音（大千 bopomofo 键盘，声母/介音/韵母/声调键，`zhuyin.dict` 9 万条）
+- 注音（大千 bopomofo 键盘，声母/介音/韵母/声调键，`zhuyin.msd` 9 万条）
 - 辅助码（形码筛选）：自然码 / 小鹤 / 蓝天小雨点 / 首右 2.0 / 首右 Plus / 拼音加加
   （全拼末尾大写字母：单码 `aE` 优先匹配、双码 `aEK` 严格筛选；词表来自 MSIME-Windows `helpcodes/`）
 - 简拼与全拼混拼（`nh`、`nhao`、`zhly` 等，基于词库 `jp` 索引 + token 过滤）
@@ -262,7 +263,7 @@ JNI 只是薄封装（`jni_bridge.cpp` → `capi.cpp`），因此同一套引擎
 | `lattice.cpp` 简拼混拼、整句、前缀补全、打分 | msime `crates/engine` + MSIME-Windows `quanpin/` |
 | `modes/` 日期时间/V 模式/Emoji/符号 | MSIME-Windows `local_modes/`、msime `local/` |
 | `japanese.cpp` 罗马音表 | MSIME-Windows `japanese/romaji_converter.cpp` |
-| 词库数据（`pinyin.dict`/`english.dict`/`wubi.dict`） | MSIME-Windows `MetasequoiaImeDict/out/msime.db`、`english.db` |
+| 词库数据（`pinyin.msd`/`english.msd`/`wubi86.msd`） | MSIME-Windows `MetasequoiaImeDict/out/msime.db`、`english.db` |
 | `ThemeManager` 键盘主题 / 令牌 | fcitx5-android `data/theme/Theme.kt`、`ThemePreset.kt`、`ThemePrefs.kt` |
 | `InputFeedbacks` 按键反馈 | fcitx5-android `data/InputFeedbacks.kt` |
 | `KeyPopup` / `KeyboardView` 交互 | fcitx5-android `input/popup/*`、`input/keyboard/KeyView.kt`、`CustomGestureView.kt`、`KeyDefPreset.kt` |

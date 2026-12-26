@@ -122,41 +122,6 @@
                 android:value="vim" />
         </activity>
 
-        <activity
-            android:name=".home.ToolbarSettingsActivity"
-            android:exported="false"
-            android:label="@string/toolbar_page_title"
-            android:description="@string/toolbar_page_summary">
-            <intent-filter>
-                <action android:name="app.msime.android.action.SETTINGS_ENTRY" />
-            </intent-filter>
-            <meta-data
-                android:name="app.msime.android.settings.PAGE"
-                android:value="keyboard" />
-            <meta-data
-                android:name="app.msime.android.settings.SECTION"
-                android:value="工具栏" />
-            <meta-data
-                android:name="app.msime.android.settings.SYNONYMS"
-                android:value="单手" />
-        </activity>
-
-        <activity
-            android:name=".home.SwipeSymbolsActivity"
-            android:exported="false"
-            android:label="@string/swipe_symbols_title"
-            android:description="@string/swipe_symbols_summary">
-            <intent-filter>
-                <action android:name="app.msime.android.action.SETTINGS_ENTRY" />
-            </intent-filter>
-            <meta-data
-                android:name="app.msime.android.settings.PAGE"
-                android:value="keyboard" />
-            <meta-data
-                android:name="app.msime.android.settings.SECTION"
-                android:value="手势" />
-        </activity>
-
         <service
             android:name=".core.MsimeInputService"
             android:exported="true"

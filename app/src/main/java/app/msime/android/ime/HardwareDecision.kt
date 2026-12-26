@@ -18,7 +18,6 @@ object HardwareDecision {
         if (stroke.ctrl || stroke.alt) return shortcut(stroke, screen, bindings)
         if (screen.numeric && stroke.typed() != null) return commitFirst(screen)
         if (keptHalfWidth(stroke)) return halfWidth(stroke, screen)
-        if (takenByScheme(stroke, screen)) return schemeKey(stroke, screen, bindings)
         if (stroke.keyCode == KeyEvent.KEYCODE_ESCAPE) return escape(stroke, screen, bindings)
         if (screen.direct) return HardwareAction.PassThrough
         return if (screen.composing) composing(stroke, context, bindings) else idle(stroke, screen, bindings)
@@ -81,22 +80,6 @@ object HardwareDecision {
         screen.composing -> HardwareAction.Cancel
         !stroke.shift && stroke.repeat == 0 && screen.app in bindings.vimApps -> HardwareAction.EscapeToEnglish
         else -> HardwareAction.PassThrough
-    }
-
-    private fun takenByScheme(stroke: Stroke, screen: HardwareScreen) = !screen.direct &&
-        screen.mode == MsimeEngine.MODE_CHINESE &&
-        screen.scheme == MsimeEngine.SCHEME_ZHUYIN &&
-        !(stroke.keyCode == KeyEvent.KEYCODE_ESCAPE && screen.panelOpen)
-
-    private fun schemeKey(stroke: Stroke, screen: HardwareScreen, bindings: HardwareBindings): HardwareAction {
-        val idleEscape = stroke.keyCode == KeyEvent.KEYCODE_ESCAPE && !screen.composing
-        val typed = stroke.typed()
-        val otherwise = when {
-            idleEscape -> escape(stroke, screen, bindings)
-            typed != null && !screen.composing && screen.widens -> HardwareAction.Keyed(typed)
-            else -> HardwareAction.PassThrough
-        }
-        return HardwareAction.SchemeKey(stroke, otherwise)
     }
 
     private fun literalPunctuation(stroke: Stroke, screen: HardwareScreen, bindings: HardwareBindings) =
@@ -195,8 +178,8 @@ object HardwareDecision {
     }
 
     private fun numbered(index: Int, screen: HardwareScreen): HardwareAction {
-        val offered = screen.pages.indexOnPage(screen.page, index + 1) != null
-        return if (offered) HardwareAction.SelectOnPage(index) else HardwareAction.Consume
+        val onPage = minOf(screen.pageSize, screen.candidates.size - screen.page * screen.pageSize)
+        return if (index < onPage) HardwareAction.SelectOnPage(index) else HardwareAction.Consume
     }
 
     private fun pagingCharacter(char: Char, context: HardwareContext, bindings: HardwareBindings): HardwareAction? {

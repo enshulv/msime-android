@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import fnmatch
 import json
 import os
 import sys
@@ -10,6 +11,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import driver  # noqa: E402
+
+RETIRED = "./files/dict/*.dict"
+JOURNAL = "./files/userdata/journal.tsv"
+
+
+def records(journal):
+    return ["\t".join(line.split("\t")[1:-1]) for line in journal if not line.startswith("H\t")]
 
 
 def lost(before, after):
@@ -24,8 +32,11 @@ def lost(before, after):
             have = set(after["databases"].get(database, {}).get(table, []))
             out += [{"where": f"{database}:{table}", "item": row, "old": row, "new": None}
                     for row in rows if row not in have]
+    have = set(records(after.get("journal", [])))
+    out += [{"where": "用户词记录", "item": row, "old": row, "new": None}
+            for row in records(before.get("journal", [])) if row not in have]
     out += [{"where": "files", "item": name, "old": "present", "new": None}
-            for name in before["files"] if name not in after["files"]]
+            for name in before["files"] if name not in after["files"] and not fnmatch.fnmatch(name, RETIRED)]
     return out
 
 
@@ -56,7 +67,8 @@ class App:
                 tables = self.adb("shell", f"sqlite3 '{self.home}/{path}' .tables").split()
                 databases[path] = {t: self.adb("shell", f"sqlite3 '{self.home}/{path}' 'select * from \"{t}\"'")
                                    .splitlines() for t in tables}
-        return {"files": files, "prefs": prefs, "databases": databases}
+        journal = self.adb("shell", f"cat '{self.home}/{JOURNAL}'").splitlines() if JOURNAL in files else []
+        return {"files": files, "prefs": prefs, "databases": databases, "journal": journal}
 
 
 def main(argv=None):
@@ -97,6 +109,8 @@ def check(args):
     set_after = app.default_ime()
     after = app.snapshot()
     missing = lost(before, after)
+    missing += [{"where": "旧词库没清掉", "item": name, "old": None, "new": "present"}
+                for name in after["files"] if fnmatch.fnmatch(name, RETIRED)]
     if set_after != ime:
         missing.append({"where": "默认输入法", "item": "default_input_method", "old": ime, "new": set_after})
     for name, value in (("before", before), ("after", after), ("lost", missing)):

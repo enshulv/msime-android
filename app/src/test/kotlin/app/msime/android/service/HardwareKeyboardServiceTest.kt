@@ -85,23 +85,6 @@ class HardwareKeyboardServiceTest {
     }
 
     @Test
-    fun aCancelledCompositionStartsOverOnTheFirstPage() {
-        for (cancel in listOf(KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_DEL)) {
-            val harness = ServiceHarness()
-            harness.keys("s")
-            val first = harness.engine.candidates().first().text
-            harness.key(KeyEvent.KEYCODE_PAGE_DOWN)
-            assertEquals(1, harness.strip.page)
-            harness.key(cancel)
-            assertFalse(harness.engine.composing())
-            harness.keys("s")
-            assertEquals(0, harness.strip.page)
-            harness.key(KeyEvent.KEYCODE_SPACE)
-            assertEquals(first, harness.screen)
-        }
-    }
-
-    @Test
     fun aHardwareLetterBringsUpTheWindowItNeedsToBeSeen() {
         attachedKeyboard()
         val harness = ServiceHarness()
@@ -446,16 +429,5 @@ class HardwareKeyboardServiceTest {
     fun nothingIsRecordedWhileOneLanguageIsSharedByAll() {
         ServiceHarness().service.onStartInput(editor(), false)
         assertEquals("", modeFile())
-    }
-
-    @Test
-    fun aKeyClaimedElsewhereCancelsALoneShift() {
-        val harness = ServiceHarness()
-        val input = get(harness.service, "hardware") as HardwareInput
-        val shift = KeyEvent.KEYCODE_SHIFT_LEFT
-        input.keyDown(KeyEvent(0, 0, KeyEvent.ACTION_DOWN, shift, 0))
-        input.claimedElsewhere()
-        input.keyUp(KeyEvent(0, 0, KeyEvent.ACTION_UP, shift, 0))
-        assertEquals(MsimeEngine.MODE_CHINESE, harness.languageMode)
     }
 }

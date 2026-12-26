@@ -4,20 +4,14 @@
  */
 package app.msime.android.ime
 
-import android.view.KeyEvent
 import app.msime.android.core.MsimeEngine
 import app.msime.android.engine.JapaneseForm
-import app.msime.android.engine.ZhuyinKeyKind
-import app.msime.android.engine.ZhuyinOutcome
 import app.msime.android.engine.activeMode
 import app.msime.android.engine.commitJapanese
 import app.msime.android.engine.deleteForward
 import app.msime.android.engine.enter
 import app.msime.android.engine.finishComposition
 import app.msime.android.engine.moveCaret
-import app.msime.android.engine.zhuyinActive
-import app.msime.android.engine.zhuyinKey
-import app.msime.android.keyboard.CandidatePages
 
 interface HardwareHost {
     val ready: Boolean
@@ -28,15 +22,10 @@ interface HardwareHost {
     val app: String?
     val pageSize: Int
     val page: Int
-    val listOpen: Boolean
-        get() = false
     val numeric: Boolean
         get() = false
     val fullWidth: Boolean
         get() = false
-
-    val split: CandidatePages?
-        get() = null
 
     fun commit(text: String)
     fun commitPair(opening: String, closing: String)
@@ -47,13 +36,12 @@ interface HardwareHost {
     fun show(highlight: Int)
     fun closePanel()
     fun switchToEnglish()
-    fun toggle(shortcut: Shortcut): Boolean
+    fun toggle(shortcut: Shortcut)
     fun punctuationLocked()
 }
 
 class EngineHardwareTarget(private val engine: MsimeEngine, private val host: HardwareHost) : HardwareTarget {
-    private val composer =
-        Composer(engine::composing, engine::preedit, engine::finishComposition, engine::commitRaw, engine::zhuyinActive)
+    private val composer = Composer(engine::composing, engine::preedit, engine::finishComposition, engine::commitRaw)
 
     override fun screen(): HardwareScreen {
         val composing = host.ready && engine.composing()
@@ -67,10 +55,8 @@ class EngineHardwareTarget(private val engine: MsimeEngine, private val host: Ha
             candidates = if (composing) engine.candidates().map { it.text } else emptyList(),
             pageSize = host.pageSize,
             page = host.page,
-            split = host.split,
             panelOpen = host.panelOpen,
             app = host.app,
-            listOpen = host.listOpen,
             numeric = host.numeric,
             fullWidth = host.fullWidth,
             inQuickMode = composing && engine.activeMode() != null
@@ -98,29 +84,6 @@ class EngineHardwareTarget(private val engine: MsimeEngine, private val host: Ha
     }
 
     private fun widened(char: Char): Char = if (char == ' ') IDEOGRAPHIC_SPACE else char + ASCII_TO_FULL_WIDTH
-
-    override fun schemeKey(stroke: Stroke, highlight: Int, listOpen: Boolean): HardwareAction {
-        val composing = engine.composing()
-        val key = engine.zhuyinKey(kindOf(stroke), stroke.char ?: NO_CHAR, modifiersOf(stroke), listOpen)
-        if (key.commit.isNotEmpty()) {
-            deliver(key.commit)
-        } else {
-            if (composing && !engine.composing()) host.discardComposition()
-            host.refresh()
-        }
-        return when (key.outcome) {
-            ZhuyinOutcome.PASS -> HardwareAction.PassThrough
-            ZhuyinOutcome.HANDLED -> HardwareAction.Consume
-            ZhuyinOutcome.OPEN_LIST -> HardwareAction.OpenList
-            ZhuyinOutcome.CLOSE_LIST -> HardwareAction.CloseList
-            ZhuyinOutcome.SELECT_HIGHLIGHTED -> HardwareAction.SelectListed(highlight)
-            ZhuyinOutcome.SELECT_ON_PAGE -> HardwareAction.SelectNumbered(key.ordinal)
-            ZhuyinOutcome.HIGHLIGHT_PREVIOUS -> HardwareAction.MoveHighlight(-1)
-            ZhuyinOutcome.HIGHLIGHT_NEXT -> HardwareAction.MoveHighlight(1)
-            ZhuyinOutcome.PREVIOUS_PAGE -> HardwareAction.Page(-1, PagingGroup.PAGE)
-            ZhuyinOutcome.NEXT_PAGE -> HardwareAction.Page(1, PagingGroup.PAGE)
-        }
-    }
 
     override fun punctuate(char: Char, literal: Boolean, highlight: Int) {
         if (highlight > 0) finish(highlight)
@@ -213,38 +176,8 @@ class EngineHardwareTarget(private val engine: MsimeEngine, private val host: Ha
         host.refresh()
     }
 
-    private fun kindOf(stroke: Stroke): ZhuyinKeyKind = when (stroke.keyCode) {
-        KeyEvent.KEYCODE_SPACE -> ZhuyinKeyKind.SPACE
-        KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> ZhuyinKeyKind.ENTER
-        KeyEvent.KEYCODE_DEL -> ZhuyinKeyKind.BACKSPACE
-        KeyEvent.KEYCODE_ESCAPE -> ZhuyinKeyKind.ESCAPE
-        KeyEvent.KEYCODE_TAB -> ZhuyinKeyKind.TAB
-        KeyEvent.KEYCODE_DPAD_UP -> ZhuyinKeyKind.UP
-        KeyEvent.KEYCODE_DPAD_DOWN -> ZhuyinKeyKind.DOWN
-        KeyEvent.KEYCODE_DPAD_LEFT -> ZhuyinKeyKind.LEFT
-        KeyEvent.KEYCODE_DPAD_RIGHT -> ZhuyinKeyKind.RIGHT
-        KeyEvent.KEYCODE_MOVE_HOME -> ZhuyinKeyKind.HOME
-        KeyEvent.KEYCODE_MOVE_END -> ZhuyinKeyKind.END
-        KeyEvent.KEYCODE_FORWARD_DEL -> ZhuyinKeyKind.DELETE
-        KeyEvent.KEYCODE_INSERT -> ZhuyinKeyKind.INSERT
-        KeyEvent.KEYCODE_PAGE_UP -> ZhuyinKeyKind.PAGE_UP
-        KeyEvent.KEYCODE_PAGE_DOWN -> ZhuyinKeyKind.PAGE_DOWN
-        in KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_RIGHT_PAREN -> ZhuyinKeyKind.NUMPAD
-        else -> if (stroke.char != null) ZhuyinKeyKind.CHAR else ZhuyinKeyKind.OTHER
-    }
-
-    private fun modifiersOf(stroke: Stroke): Int {
-        var modifiers = 0
-        if (stroke.shift) modifiers = modifiers or SHIFT
-        if (stroke.capsLock) modifiers = modifiers or CAPS_LOCK
-        return modifiers
-    }
-
     private companion object {
         const val IDEOGRAPHIC_SPACE = '\u3000'
         const val ASCII_TO_FULL_WIDTH = 0xFEE0
-        const val NO_CHAR = '\u0000'
-        const val SHIFT = 1
-        const val CAPS_LOCK = 8
     }
 }

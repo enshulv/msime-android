@@ -6,7 +6,6 @@ package app.msime.android.ime
 
 import app.msime.android.core.MsimeEngine
 import app.msime.android.engine.JapaneseForm
-import app.msime.android.keyboard.CandidatePages
 
 data class Stroke(
     val keyCode: Int,
@@ -33,18 +32,10 @@ data class HardwareScreen(
     val page: Int = 0,
     val panelOpen: Boolean = false,
     val app: String? = null,
-    val listOpen: Boolean = false,
     val numeric: Boolean = false,
     val fullWidth: Boolean = false,
-    val inQuickMode: Boolean = false,
-    val split: CandidatePages? = null
+    val inQuickMode: Boolean = false
 ) {
-    val pages: CandidatePages
-        get() = split ?: CandidatePages.uniform(candidates.size, pageSize, if (spellsZhuyin) 1 else 0)
-
-    val spellsZhuyin: Boolean
-        get() = scheme == MsimeEngine.SCHEME_ZHUYIN && mode == MsimeEngine.MODE_CHINESE
-
     val widens: Boolean
         get() = fullWidth && mode != MsimeEngine.MODE_ENGLISH
 }
@@ -57,16 +48,6 @@ enum class Shortcut { LANGUAGE, JAPANESE, FULL_WIDTH, PUNCTUATION, CHARACTER_SET
 
 sealed interface HardwareAction {
     data object PassThrough : HardwareAction
-
-    data class SchemeKey(val stroke: Stroke, val otherwise: HardwareAction) : HardwareAction
-
-    data object OpenList : HardwareAction
-
-    data object CloseList : HardwareAction
-
-    data class SelectListed(val index: Int) : HardwareAction
-
-    data class SelectNumbered(val ordinal: Int) : HardwareAction
 
     data object Consume : HardwareAction
 

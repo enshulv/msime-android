@@ -268,7 +268,7 @@
 
 ## 数据
 
-`zhuyin.dict` 随包，内容是注音读音（音节以空格分隔，一声不带调号）、词、权重。来源是 `msime-seed-dicts`，固定提交 `c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e`。
+`zhuyin.msd` 随包，内容是注音读音（音节以空格分隔，一声不带调号）、词、权重。来源是 `msime-seed-dicts`，固定提交 `c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e`。
 
 | 源文件（`sources/zhuyin/`） | 用途 | 许可 |
 |---|---|---|

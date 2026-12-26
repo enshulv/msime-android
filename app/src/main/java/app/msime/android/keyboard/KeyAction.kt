@@ -9,7 +9,7 @@ sealed interface KeyAction {
 
     data class Digit(val digit: Char) : KeyAction
 
-    data class Punctuation(val ascii: Char, val pair: Boolean = true) : KeyAction
+    data class Punctuation(val ascii: Char) : KeyAction
 
     data class Zhuyin(val code: Char) : KeyAction
 
