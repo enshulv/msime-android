@@ -7,6 +7,8 @@ package app.msime.android.ime
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
+import app.msime.android.keyboard.CandidateView
+import app.msime.android.keyboard.ExpandedCandidateView
 import app.msime.android.panels.KeyboardPanel
 
 class PanelHost(private val actions: KeyboardPanel.Actions) {
@@ -17,8 +19,6 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
         val keyboard: View,
         val expanded: View,
         val container: ViewGroup,
-        val picker: View,
-        val clipboard: View,
         val menu: View
     )
 
@@ -31,9 +31,10 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
     private val registered = ArrayList<KeyboardPanel>()
     private var views: Views? = null
     private var containerHeight = 0
+    private var spelling = ""
 
     val available: List<KeyboardPanel>
-        get() = registered.filter { it.available() }
+        get() = registered.filter { it.listedInMenu && it.available() }
 
     fun register(panel: KeyboardPanel) {
         registered.add(panel)
@@ -49,6 +50,13 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
         }
     }
 
+    fun spelled(raw: String) {
+        if (raw == spelling) return
+        spelling = raw
+        (views?.candidateBar as? CandidateView)?.resetPage()
+        (views?.expanded as? ExpandedCandidateView)?.resetPage()
+    }
+
     fun show(next: Surface) {
         val before = surface.custom
         surface = next
@@ -61,6 +69,8 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
 
     fun key(event: KeyEvent): Boolean = surface.custom?.key(event) == true
 
+    fun backspace(): Boolean = surface.custom?.backspace() == true
+
     fun render(composing: Boolean, ready: Boolean): Boolean {
         val views = views ?: return false
         val shown = surface.shown(composing, ready)
@@ -71,11 +81,9 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
         visible(views.expanded, shown.expanded)
         visible(views.container, shown.panel != null)
         val panel = shown.panel ?: return preeditChanged
-        visible(views.picker, panel == Surface.Symbols || panel == Surface.Emoji)
-        visible(views.clipboard, panel == Surface.Clipboard)
         visible(views.menu, panel == Surface.Menu)
         for (extra in registered) visible(extra.view, extra === panel.custom)
-        resize(views, panel.custom != null)
+        resize(views, panel.custom?.asTallAsKeyboard == true)
         return preeditChanged
     }
 

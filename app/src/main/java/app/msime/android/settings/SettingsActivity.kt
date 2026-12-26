@@ -20,6 +20,8 @@ import androidx.appcompat.app.AppCompatActivity
 import app.msime.android.R
 import app.msime.android.home.ClipboardSwitch
 import app.msime.android.settings.ui.AboutPage
+import app.msime.android.settings.ui.ChordRules
+import app.msime.android.settings.ui.ConsentPrompts
 import app.msime.android.settings.ui.Dialogs
 import app.msime.android.settings.ui.DocumentPage
 import app.msime.android.settings.ui.ExternalEntries
@@ -43,6 +45,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var dialogs: Dialogs
     private lateinit var external: List<ExternalEntry>
     private var importing: SettingEntry? = null
+    private val prompts by lazy { ConsentPrompts(this, decorate = display::apply) }
     private var style = ""
 
     private val fontPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -71,9 +74,6 @@ class SettingsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.applyToActivity(this)
         super.onCreate(savedInstanceState)
-        savedInstanceState?.getString(STATE_IMPORTING)?.let { key ->
-            importing = SettingCatalog.entries.firstOrNull { it.key == key }
-        }
         setContentView(R.layout.activity_settings)
         content = findViewById(R.id.settings_content)
         display = TraditionalDisplay(this)
@@ -108,9 +108,9 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun currentStyle(): String = "${ThemeManager.activityStyle(this)} ${TraditionalDisplay(this).enabled}"
 
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        outState.putString(STATE_IMPORTING, importing?.key)
+    override fun onResume() {
+        super.onResume()
+        prompts.refresh()
     }
 
     private fun titleOf(page: SettingPage): String = resources.getStringArray(R.array.setting_pages)[page.ordinal]
@@ -128,6 +128,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun buildCategories() {
+        prompts.addRows(content)
         val field = EditText(this)
         field.id = R.id.settings_search
         field.hint = display.text(getString(R.string.search_settings))
@@ -161,7 +162,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun showResults(list: LinearLayout, query: String) {
-        val items = SettingsSearch.settings() + external.map { it.item }
+        val items = SettingsSearch.settings(LocalizedCatalog.entries(this)) + external.map { it.item }
         val found = SettingsSearch.search(query, items, display::text)
         val card = Ui.card(this)
         val inner = card.getChildAt(0) as LinearLayout
@@ -179,10 +180,19 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun buildPage(page: SettingPage) {
-        val rows = SettingRows(this, display, rules(), ::importFont, ::changed)
+        val rows = SettingRows(
+            this,
+            display,
+            rules(),
+            ::importFont,
+            ::changed,
+            replacements = replacements(),
+            prompts = prompts
+        )
         val anchor = intent.getStringExtra(EXTRA_ANCHOR)
         val about = AboutPage(this) { startActivity(documentIntent(it)) }
-        val sections = SettingsPageModel.sections(page, external)
+        val sections = SettingsPageModel.sections(page, external, LocalizedCatalog.entries(this))
+        prompts.addRows(content)
         var target: View? = null
         fun add(title: String, extra: (LinearLayout) -> Unit = {}) {
             content.addView(Ui.sectionHeader(this, title))
@@ -236,7 +246,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun documentIntent(document: String): Intent =
         Intent(this, SettingsActivity::class.java).putExtra(EXTRA_DOCUMENT, document)
 
-    private fun rules(): Map<String, WriteRule> = mapOf(
+    private fun rules(): Map<String, WriteRule> = ChordRules.rules(this, dialogs) + mapOf(
         SettingKeys.UtilityClipboardHistory.KEY to WriteRule { value, revert, apply ->
             val clipboard = ClipboardSwitch(this)
             val lost = if (value == true) 0 else clipboard.entriesLostByDisabling()
@@ -255,11 +265,23 @@ class SettingsActivity : AppCompatActivity() {
                 )
             }
         },
+        SettingKeys.InputShuangpinSchema.KEY to WriteRule { _, _, apply ->
+            CustomSchemeChoice(SettingsStore(this)).clearCustomLayout()
+            apply()
+        },
         SettingKeys.AndroidThemeSeed.KEY to WriteRule { _, _, apply ->
             ThemeManager.setAuto(this, false)
             apply()
         }
     )
+
+    private fun replacements(): Map<String, () -> String?> =
+        mapOf(SettingKeys.InputShuangpinSchema.KEY to ::customLayoutName)
+
+    private fun customLayoutName(): String? {
+        val name = CustomSchemeChoice(SettingsStore(this)).customLayout() ?: return null
+        return getString(R.string.custom_layout_in_use, name)
+    }
 
     private fun importFont(entry: SettingEntry) {
         importing = entry
@@ -275,7 +297,6 @@ class SettingsActivity : AppCompatActivity() {
         const val EXTRA_ANCHOR = "anchor"
         const val EXTRA_DOCUMENT = "document"
         private const val HIGHLIGHT_MILLIS = 1500L
-        private const val STATE_IMPORTING = "importing"
         private val REDRAWN = setOf(
             SettingKeys.AndroidThemeAuto.KEY,
             SettingKeys.AndroidThemeSeed.KEY,

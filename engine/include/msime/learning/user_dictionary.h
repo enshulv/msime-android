@@ -1,10 +1,15 @@
 #pragma once
 
 #include "msime/learning/records.h"
+#include "msime/learning/user_state.h"
+#include "msime/types/candidate.h"
+#include "msime/types/input.h"
 
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -16,51 +21,92 @@ class UserJournal;
 }
 
 struct UserWord {
-    std::string key;   // canonical pinyin key, e.g. "ni'hao"
-    std::string jp;    // initials
-    std::string value; // UTF-8 text
-    int32_t weight = 1;
+    DictionaryKind kind = DictionaryKind::Pinyin;
+    std::string key;
+    std::string jp;
+    std::string value;
+    int64_t weight = 0;
+    int64_t dictionary_weight = 0;
+    learning::Origin origin = learning::Origin::Added;
+    int64_t time = 0;
+    bool deleted = false;
+    std::optional<int64_t> unpinned = {};
 };
 
+int64_t effective_weight(const UserWord &word, int32_t dictionary_weight);
+
+DictionaryKind dictionary_kind_of(const Candidate &candidate);
+
+size_t adjusted_position(FrequencyMode mode, int step, size_t position);
+
+// The user data every query reads. All changes go through commit().
 class UserDictionary {
   public:
+    static constexpr int32_t kAddedWeight = 10;
+    static constexpr int64_t kTemporaryLifetime = int64_t{30} * 86400;
+
     explicit UserDictionary(learning::UserJournal *journal = nullptr) : journal_(journal) {}
 
     void reload();
     bool save() const;
+    bool commit(const std::vector<learning::Record> &records);
+    // Commits made between the two are stored together.
+    void hold();
+    void release();
+    void expire(int64_t now);
+    uint64_t revision() const { return revision_; }
 
-    // Learn a committed word. `key` may be empty (unknown reading -> stored
-    // under a literal key so it can still be surfaced by the exact input).
-    bool add(const std::string &key, const std::string &value, int32_t increment = 1);
-    bool remove_by_value(const std::string &value);
-    // Pins a word to the top of its reading's candidate list (large weight).
-    bool pin(const std::string &key, const std::string &value);
-    // Weight at or above this value is treated as pinned by the UI.
-    static constexpr int32_t kPinnedWeight = 10000000;
-    bool empty() const { return words_.empty(); }
-    size_t size() const { return words_.size(); }
-    const UserWord &at(size_t index) const { return *words_[index]; }
+    const UserWord *find(DictionaryKind kind, const std::string &key, const std::string &value) const;
+    int64_t effective(DictionaryKind kind, const std::string &key, const std::string &value,
+                      int32_t dictionary_weight) const;
+    bool deleted(DictionaryKind kind, const std::string &key, const std::string &value) const;
+    std::vector<const UserWord *> at_key(DictionaryKind kind, const std::string &key) const;
+    std::vector<const UserWord *> at_jp(DictionaryKind kind, const std::string &jp) const;
+    std::vector<const UserWord *> with_prefix(DictionaryKind kind, const std::string &prefix) const;
 
-    const std::vector<const UserWord *> &lookup(const std::string &key) const;
-    const std::vector<const UserWord *> &lookup_jp(const std::string &jp) const;
-    // All words whose key starts with `prefix` (partial syllable included).
+    int64_t count(const learning::Context &context, const std::string &key, const std::string &value) const;
+    int64_t fixed_position(const learning::Context &context, const std::string &key, const std::string &value) const;
+    std::vector<learning::FixRecord> fixed(const learning::Context &context) const;
+    const learning::RecentRecord *recent(const learning::Context &context) const;
+    const std::string *slot(const std::string &scope, const std::string &key) const;
+    const std::string *order(const std::string &scope, const std::string &key) const;
+
+    // How often a word was picked by hand, summed over its readings.
+    bool has_personal_counts() const { return state().personals().size() != 0; }
+    int64_t personal_count(const std::string &text) const { return state().personal_total(text); }
+    int64_t personal_count(const std::string &key, const std::string &text) const {
+        return state().personal(key, text);
+    }
+    size_t personal_size() const { return state().personals().size(); }
+    std::vector<learning::PersonalRecord> personal_records() const;
+
+    // Words the user added or edited, oldest first.
+    size_t size() const { return listed().size(); }
+    bool empty() const { return listed().empty(); }
+    const UserWord &at(size_t index) const { return *listed()[index]; }
+
+    // Pinyin records at an exact key, initials or key prefix.
+    std::vector<const UserWord *> lookup(const std::string &key) const { return at_key(DictionaryKind::Pinyin, key); }
+    std::vector<const UserWord *> lookup_jp(const std::string &jp) const { return at_jp(DictionaryKind::Pinyin, jp); }
     std::vector<const UserWord *> lookup_prefix(const std::string &prefix, size_t limit = 24) const;
-    int32_t weight_of(const std::string &key, const std::string &value) const;
 
   private:
-    using Index = std::unordered_map<std::string, std::vector<const UserWord *>>;
+    using Buckets = std::map<std::string, std::vector<const UserWord *>>;
 
-    UserWord *find(const std::string &key, const std::string &value) const;
-    UserWord *insert(const std::string &key, const std::string &value, int32_t weight);
-    void assign(const std::string &key, const std::string &value, int32_t weight);
-    void forget(const UserWord *word);
-    learning::Record entry_of(const UserWord &word) const;
+    const learning::UserState &state() const;
+    void refresh(const learning::EntryId &id);
+    void index(std::unique_ptr<UserWord> word);
+    const std::vector<const UserWord *> &listed() const;
 
     learning::UserJournal *journal_;
-    std::vector<std::unique_ptr<UserWord>> words_;
-    std::unordered_map<std::string, UserWord *> by_id_;
-    Index by_key_;
-    Index by_jp_;
+    learning::UserState local_;
+    std::unordered_map<std::string, std::unique_ptr<UserWord>> words_;
+    Buckets by_key_;
+    Buckets by_jp_;
+    int64_t oldest_temporary_ = 0;
+    uint64_t revision_ = 1;
+    mutable std::vector<const UserWord *> listed_;
+    mutable uint64_t listed_revision_ = 0;
 };
 
 } // namespace msime

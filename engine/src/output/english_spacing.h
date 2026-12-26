@@ -6,6 +6,6 @@
 
 namespace msime {
 
-std::string after_word(const std::string &text, const SessionOptions &options);
+std::string after_word(const std::string &text, const SessionOptions &options, bool spaced = false);
 
 } // namespace msime

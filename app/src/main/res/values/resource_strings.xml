@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="resources_title">词典与模型</string>
+    <string name="resources_summary">按需下载或从文件导入，查看体积与许可</string>
+    <string name="resources_facts">体积 %1$s\n许可 %2$s\n署名 %3$s\n来源 %4$s</string>
+    <string name="resources_import_only">没有托管地址，只能从文件导入</string>
+    <string name="resources_absent">未安装</string>
+    <string name="resources_downloading">正在接收 %1$s / %2$s</string>
+    <string name="resources_unpacking">正在解包 %1$d%%</string>
+    <string name="resources_installed">已安装（版本 %1$s，占用 %2$s）</string>
+    <string name="resources_download">下载</string>
+    <string name="resources_cancel">取消</string>
+    <string name="resources_import">从文件导入</string>
+    <string name="resources_delete">删除</string>
+    <string name="resources_licence">查看许可</string>
+    <string name="resources_metered">当前网络按流量计费，仍要下载 %1$s 吗？</string>
+    <string name="resources_result_installed">已装好</string>
+    <string name="resources_result_cancelled">已取消</string>
+    <string name="resources_result_network">下载失败，请检查网络</string>
+    <string name="resources_result_digest">文件校验不通过，未安装</string>
+    <string name="resources_result_space">存储空间不足</string>
+    <string name="resources_result_invalid">文件内容无法使用，未安装</string>
+    <string name="resources_result_too_large">文件超出大小上限</string>
+    <string name="resources_result_download_too_large">文件比预期大，已停止下载</string>
+    <string name="resources_result_busy">正在处理上一次下载或导入</string>
+    <string name="resources_result_storage">读写文件失败</string>
+</resources>

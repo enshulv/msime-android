@@ -2,12 +2,12 @@
 
 #include "arrangement/externals.h"
 #include "composition/composition.h"
-#include "learning/selection.h"
 #include "modes/mode.h"
 #include "msime/output.h"
 #include "msime/providers/date_time.h"
 #include "msime/punctuation.h"
 #include "output/english_spacing.h"
+#include "pipeline/learning_ops.h"
 #include "pipeline/local_candidates.h"
 #include "query/japanese_input.h"
 
@@ -19,27 +19,28 @@ namespace msime {
 
 struct Session::Impl {
     Resources resources;
-    UserDictionary *user = nullptr;
+    pipeline::Learner learner;
     QuickPhrases *phrases = nullptr;
     SessionOptions options;
     Composition composition;
     pipeline::LocalCandidates local;
     std::vector<Candidate> shown;
     std::unordered_map<std::type_index, std::shared_ptr<void>> slots;
-    TextContext context;
     std::optional<LocalDateTime> fixed_time;
     ModeSet modes;
     SchemeSet schemes;
     Lookup lookup;
     T9Index t9;
 
-    ModeContext mode_context() const { return {options, schemes.of(options.scheme).traits()}; }
+    LocalDateTime clock() const { return fixed_time ? *fixed_time : local_now(); }
+    learning::Shown offered() const { return pipeline::offered(shown, composition, local, clock()); }
+    ModeContext mode_context() const { return {options, traits_of(options.scheme)}; }
     CompositionEdit editing() const { return japanese_edit(options, composition.view()); }
 
     void forget_candidates() {
-        local.candidates.clear();
-        local.segments.clear();
+        local.forget();
         shown.clear();
+        if (composition.empty()) learner.pieces.reset();
     }
 
     Scheme &scheme() const { return schemes.of(options.scheme); }
@@ -47,15 +48,10 @@ struct Session::Impl {
         shown = pipeline::present(local, externals, composition, scheme(), options);
     }
     void find_local() {
-        const Query query{
-            composition.view(), options, scheme().traits(), resources, fixed_time ? *fixed_time : local_now(),
-            context.text()};
+        learner.expire(offered().now);
+        resources.trim_word_caches();
+        const Query query{composition.view(), options, traits_of(options.scheme), resources, clock()};
         local = pipeline::find_local(query, modes, scheme(), lookup, t9, local.helpcode);
-    }
-
-    void reset_grid_caches() {
-        lookup.reset();
-        t9.reset();
     }
 };
 
@@ -78,25 +74,28 @@ void Session::set_zhuyin_dictionary(const Dictionary *zhuyin) {
 void Session::set_japanese_dictionary(const JapaneseDictionary *japanese) {
     impl_->resources.japanese = japanese;
 }
-void Session::set_helpcode_table(const HelpcodeTable *table) {
-    impl_->resources.helpcode = table;
+void Session::set_helpcode_tables(const HelpcodeTables &tables) {
+    impl_->resources.helpcode = tables;
 }
 void Session::set_user_dictionary(UserDictionary *user) {
     impl_->resources.user = user;
-    impl_->user = user;
+    impl_->learner.user = user;
 }
 void Session::set_quick_phrases(QuickPhrases *phrases) {
     impl_->resources.phrases = phrases;
     impl_->phrases = phrases;
 }
-void Session::set_lunar_calendar(const LunarCalendar *calendar) {
-    impl_->resources.lunar = calendar;
+void Session::set_platform(const PlatformServices *platform) {
+    impl_->resources.platform = platform;
 }
 const SessionOptions &Session::options() const {
     return impl_->options;
 }
 void Session::set_fixed_time(const LocalDateTime &time) {
     impl_->fixed_time = time;
+}
+LocalDateTime Session::now() const {
+    return impl_->clock();
 }
 bool Session::composing() const {
     return !impl_->composition.empty();
@@ -113,14 +112,14 @@ const std::vector<Candidate> &Session::candidates() const {
 
 void Session::set_options(const SessionOptions &options) {
     const OptionEffect effect = effect_of_change(impl_->options, options);
-    const ModeContext next{options, impl_->schemes.of(options.scheme).traits()};
+    const ModeContext next{options, traits_of(options.scheme)};
     const bool lost = impl_->modes.drops(impl_->mode_context(), next, impl_->composition.view());
     if (effect == OptionEffect::Clear || lost) clear_composition();
-    if (impl_->options.grid != options.grid) impl_->reset_grid_caches();
     if (impl_->options.mode != options.mode || impl_->options.scheme != options.scheme)
         state<PunctuationPolicy>().forget_records();
     impl_->options = options;
     if (effect == OptionEffect::Requery) refresh();
+    state<ShownText>().relist(impl_->shown, impl_->options, impl_->resources.user);
 }
 
 bool Session::set_option(std::string_view key, int value) {
@@ -140,16 +139,13 @@ void Session::set_scheme(InputScheme scheme) {
 
 void Session::set_grid(KeyGrid grid) {
     impl_->options.grid = grid;
-    impl_->reset_grid_caches();
     refresh();
 }
 
-std::string Session::preedit() const {
+std::string Session::preedit(bool full_pinyin) const {
     if (impl_->composition.empty()) return {};
-    const CompositionView composition = impl_->composition.view();
-    if (auto shown = impl_->modes.preedit(impl_->mode_context(), composition)) return *shown;
-    const std::string typed = impl_->scheme().preedit(composition, impl_->local.helpcode);
-    return joined(impl_->local.segments) + pipeline::spelled_preedit(impl_->local.candidates, typed);
+    return pipeline::preedit(impl_->local, impl_->shown, impl_->modes, impl_->schemes, impl_->options,
+                             impl_->composition.view(), full_pinyin);
 }
 
 CompositionReading Session::reading() const {
@@ -167,7 +163,8 @@ KeyResult Session::input_letter(char letter) {
 }
 
 KeyResult Session::input_digit(char digit) {
-    if (!is_ascii_digit(digit) || impl_->options.mode == InputMode::English) return {};
+    const bool words_only = impl_->options.mode == InputMode::English && !traits_of(impl_->options.scheme).grid_keys;
+    if (!is_ascii_digit(digit) || words_only) return {};
     return press(digit, impl_->scheme().digit(impl_->composition.view(), digit));
 }
 
@@ -179,26 +176,28 @@ KeyResult Session::press(char key, KeyAction action) {
     state<PunctuationPolicy>().interrupt();
     std::string committed;
     if (arrangement::restarts(action, impl_->shown)) committed = commit_first();
+    if (action == KeyAction::CommitFirstAndAppend) committed = select(0);
+    if (action == KeyAction::AcceptAfterCommit &&
+        (!arrangement::leads_with_word(impl_->shown) || (committed = select(0)).empty()))
+        return {};
     impl_->scheme().type_into(impl_->composition, impl_->options, impl_->resources, key, impl_->editing());
     requery();
     const std::string head = impl_->scheme().take_overflow(impl_->composition, impl_->local.segments);
     if (!head.empty()) {
         committed += head;
-        impl_->context.append(head);
         requery();
     }
     if (action == KeyAction::AcceptAndCommit) committed = commit_first();
     if (action == KeyAction::AcceptAndCommitIfSole) {
         const std::string word = arrangement::sole_code_word(impl_->shown, impl_->composition.raw());
-        committed = state<ShownText>().of_word(impl_->shown, impl_->options, word);
+        committed = state<ShownText>().of_word(impl_->shown, word);
         if (!word.empty()) clear_composition();
-        impl_->context.append(word);
     }
     return {true, committed};
 }
 
 std::string Session::commit_first() {
-    if (impl_->shown.empty() || impl_->shown.front().source == source::kRaw) return {};
+    if (!arrangement::leads_with_word(impl_->shown)) return {};
     std::string text = select(0);
     if (text.empty()) text = preedit();
     clear_composition();
@@ -221,7 +220,7 @@ bool Session::backspace() {
 void Session::clear_composition() {
     impl_->composition.clear();
     impl_->local = {};
-    impl_->shown.clear();
+    impl_->forget_candidates();
 }
 
 void Session::refresh() {
@@ -233,40 +232,32 @@ void Session::requery() {
     impl_->forget_candidates();
     if (impl_->composition.empty()) return;
     impl_->find_local();
-    impl_->publish(state<arrangement::ExternalList>());
+    republish();
 }
 
 std::string Session::select(size_t index, std::optional<HanEdge> edge) {
     Impl &state = *impl_;
-    const Candidate candidate = learning::picked_candidate(state.shown, index, edge);
-    if (candidate.text.empty()) return {};
-    const std::string displayed = this->state<ShownText>().of(candidate, state.options);
+    const auto choice = this->state<ShownText>().choose(state.shown, index, edge, state.options, state.learner.user);
+    if (choice.picked.text.empty() || edit([&](Composition &c) { return c.open_listing(choice.picked); })) return {};
     this->state<PunctuationPolicy>().interrupt();
-    if (!edge && state.options.learning_enabled && state.user) {
-        learning::record_selection(*state.user, candidate, state.composition.raw());
-    }
-
-    if (auto span = state.scheme().revision(state.composition.view(), candidate)) {
+    state.learner.learn(state.options, state.resources, state.offered(), choice.word, edge.has_value());
+    if (auto span = state.scheme().revision(state.composition.view(), choice.written)) {
         state.composition.fix(std::move(*span));
         requery();
         return {};
     }
-
     const auto held = japanese_hold(state.options, state.composition.view());
-    const std::string committed =
-        state.composition.commit(displayed, state.local.helpcode.active ? 0 : candidate.consumed_raw, held);
+    const std::string committed = state.composition.commit(choice.displayed, choice.picked.consumed_raw, held,
+                                                           static_cast<size_t>(choice.picked.dropped_tail));
     requery();
-    state.context.append(held ? committed : candidate.text);
-    return after_word(committed, state.options);
+    return after_word(committed, state.options, choice.picked.spaced);
 }
 
 std::string Session::commit_raw() {
     std::string text = impl_->scheme().exclusive(impl_->options)
                            ? joined(impl_->local.segments)
-                           : state<ShownText>().keyed(impl_->composition.literal(), impl_->options);
-    impl_->composition.clear();
-    impl_->local.segments.clear();
-    requery();
+                           : state<ShownText>().keyed(literal_of(impl_->options, impl_->composition), impl_->options);
+    clear_composition();
     return text;
 }
 
@@ -288,6 +279,7 @@ std::string Session::finish(SpaceAction action) {
     case SpaceAction::Idle: return state<ShownText>().keyed(" ", impl_->options);
     case SpaceAction::SelectFirst: return select(0);
     case SpaceAction::CommitRaw: return commit_raw();
+    case SpaceAction::Ignore: break;
     case SpaceAction::Append: return press(' ', KeyAction::Accept).committed;
     }
     return {};
@@ -297,18 +289,13 @@ std::string Session::available_modes() const {
     return impl_->modes.offered(impl_->mode_context());
 }
 
-char Session::active_mode() const {
-    return impl_->modes.active(impl_->mode_context(), impl_->composition.view());
-}
-
 bool Session::enter_mode(char letter) {
     if (composing() || letter == '\0' || available_modes().find(letter) == std::string::npos) return false;
-    set_raw(std::string(1, letter));
-    return true;
+    return edit([&](Composition &held) { return held.open_mode(letter); });
 }
 
-void Session::set_context(const std::string &text_before_cursor) {
-    impl_->context.assign(text_before_cursor);
+const std::vector<GridChoice> &Session::grid_choices() const {
+    return impl_->local.choices;
 }
 
 const Composition &Session::composition() const {
@@ -323,6 +310,7 @@ bool Session::edit(const std::function<bool(Composition &)> &change) {
 
 void Session::republish() {
     impl_->publish(state<arrangement::ExternalList>());
+    state<ShownText>().relist(impl_->shown, impl_->options, impl_->resources.user);
 }
 
 std::shared_ptr<void> &Session::slot(const std::type_info &type) {

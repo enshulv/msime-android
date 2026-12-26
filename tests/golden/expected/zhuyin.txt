@@ -1,65 +1,65 @@
 ## zhuyin
 s [ㄋ|s] 0 14650fb0739d0383
 su [ㄋㄧ|su] 0 14650fb0739d0383
-su3 [你|su3] 14 f709e9a307f70b0a ~ 你/conversion//3 ~ 你/quanpin//3 ~ 妳/quanpin//3 ~ 擬/quanpin//3 ~ 抳/quanpin//3 ~ 馜/quanpin//3 ~ 鑈/quanpin//3 ~ 苨/quanpin//3
-su3cl3 [你好|su3cl3] 4 68a6322ea17f9863 ~ 你好/conversion//6 ~ 你好/quanpin//6 ~ 妳好/quanpin//6 ~ 好/quanpin//6
+su3 [你|su3] 33 0320b76246a2180e ~ 你/conversion//3 ~ 你/quanpin//3 ~ 妳/quanpin//3 ~ 擬/quanpin//3 ~ 抳/quanpin//3 ~ 馜/quanpin//3 ~ 鑈/quanpin//3 ~ 苨/quanpin//3
+su3cl3 [你好|su3cl3] 7 445c5336869fe5ef ~ 你好/conversion//6 ~ 你好/quanpin//6 ~ 妳好/quanpin//6 ~ 好/quanpin//6 ~ 㚼/quanpin//6 ~ 㝀/quanpin//6 ~ 郝/quanpin//6
 18 [ㄅㄚ|18] 0 14650fb0739d0383
 1 [ㄅ|1] 0 14650fb0739d0383
 8 [ㄚ|8] 0 14650fb0739d0383
 3 [|] 0 14650fb0739d0383
-ji3 [我|ji3] 4 10c33f920f1a0330 ~ 我/conversion//3 ~ 我/quanpin//3 ~ 捰/quanpin//3 ~ 婐/quanpin//3
+ji3 [我|ji3] 5 3b153d41b2ed6312 ~ 我/conversion//3 ~ 我/quanpin//3 ~ 捰/quanpin//3 ~ 婐/quanpin//3 ~ 婑/quanpin//3
 rup [ㄐㄧㄣ|rup] 0 14650fb0739d0383
-rup4ji3 [勁我|rup4ji3] 4 a29d7b64e7ab6b93 ~ 勁我/conversion//7 ~ 我/quanpin//7 ~ 捰/quanpin//7 ~ 婐/quanpin//7
+rup4ji3 [勁我|rup4ji3] 5 13c2dc90a1a21a7b ~ 勁我/conversion//7 ~ 我/quanpin//7 ~ 捰/quanpin//7 ~ 婐/quanpin//7 ~ 婑/quanpin//7
 5j/ [ㄓㄨㄥ|5j/] 0 14650fb0739d0383
 5j/ek7 [ㄍㄨㄜ|ejk] 0 14650fb0739d0383
-su3cl3a87 [你好嗎|su3cl3a87] 5 9c3c49fe82cf9e7a ~ 你好嗎/conversion//9 ~ 好嗎/quanpin//9 ~ 嗎/quanpin//9 ~ 嘛/quanpin//9 ~ 蟆/quanpin//9
-vu84 [下|vu84] 12 c6f28a33578a27bc ~ 下/conversion//4 ~ 下/quanpin//4 ~ 夏/quanpin//4 ~ 嚇/quanpin//4 ~ 廈/quanpin//4 ~ 暇/quanpin//4 ~ 鶷/quanpin//4 ~ 鏬/quanpin//4
+su3cl3a87 [你好嗎|su3cl3a87] 11 b88f8343e5226724 ~ 你好嗎/conversion//9 ~ 好嗎/quanpin//9 ~ 嗎/quanpin//9 ~ 嘛/quanpin//9 ~ 蟆/quanpin//9 ~ 媽/quanpin//9 ~ 嬤/quanpin//9 ~ 尛/quanpin//9
+vu84 [下|vu84] 24 4a8e9c9ec9918123 ~ 下/conversion//4 ~ 下/quanpin//4 ~ 夏/quanpin//4 ~ 嚇/quanpin//4 ~ 廈/quanpin//4 ~ 暇/quanpin//4 ~ 鶷/quanpin//4 ~ 鏬/quanpin//4
 - [ㄦ|-] 0 14650fb0739d0383
 ; [ㄤ|;] 0 14650fb0739d0383
 , [ㄝ|,] 0 14650fb0739d0383
 . [ㄡ|.] 0 14650fb0739d0383
 / [ㄥ|/] 0 14650fb0739d0383
 qqq [ㄆ|q] 0 14650fb0739d0383
-SU3 [你|su3] 14 f709e9a307f70b0a ~ 你/conversion//3 ~ 你/quanpin//3 ~ 妳/quanpin//3 ~ 擬/quanpin//3 ~ 抳/quanpin//3 ~ 馜/quanpin//3 ~ 鑈/quanpin//3 ~ 苨/quanpin//3
+SU3 [你|su3] 33 0320b76246a2180e ~ 你/conversion//3 ~ 你/quanpin//3 ~ 妳/quanpin//3 ~ 擬/quanpin//3 ~ 抳/quanpin//3 ~ 馜/quanpin//3 ~ 鑈/quanpin//3 ~ 苨/quanpin//3
 ## type su3cl3
 s [ㄋ|s] 0 14650fb0739d0383
 u [ㄋㄧ|su] 0 14650fb0739d0383
-3 [你|su3] 14 f709e9a307f70b0a ~ 你/conversion//3 ~ 你/quanpin//3 ~ 妳/quanpin//3 ~ 擬/quanpin//3 ~ 抳/quanpin//3 ~ 馜/quanpin//3 ~ 鑈/quanpin//3 ~ 苨/quanpin//3
-c [你ㄏ|su3c] 14 d9891910bff95434 ~ 你/conversion//4 ~ 你/quanpin//4 ~ 妳/quanpin//4 ~ 擬/quanpin//4 ~ 抳/quanpin//4 ~ 馜/quanpin//4 ~ 鑈/quanpin//4 ~ 苨/quanpin//4
-l [你ㄏㄠ|su3cl] 14 9e7d602167da4622 ~ 你/conversion//5 ~ 你/quanpin//5 ~ 妳/quanpin//5 ~ 擬/quanpin//5 ~ 抳/quanpin//5 ~ 馜/quanpin//5 ~ 鑈/quanpin//5 ~ 苨/quanpin//5
-3 [你好|su3cl3] 4 68a6322ea17f9863 ~ 你好/conversion//6 ~ 你好/quanpin//6 ~ 妳好/quanpin//6 ~ 好/quanpin//6
-< [你|su3] 14 f709e9a307f70b0a ~ 你/conversion//3 ~ 你/quanpin//3 ~ 妳/quanpin//3 ~ 擬/quanpin//3 ~ 抳/quanpin//3 ~ 馜/quanpin//3 ~ 鑈/quanpin//3 ~ 苨/quanpin//3
+3 [你|su3] 33 0320b76246a2180e ~ 你/conversion//3 ~ 你/quanpin//3 ~ 妳/quanpin//3 ~ 擬/quanpin//3 ~ 抳/quanpin//3 ~ 馜/quanpin//3 ~ 鑈/quanpin//3 ~ 苨/quanpin//3
+c [你ㄏ|su3c] 33 eb92fc1204c9c7c9 ~ 你/conversion//4 ~ 你/quanpin//4 ~ 妳/quanpin//4 ~ 擬/quanpin//4 ~ 抳/quanpin//4 ~ 馜/quanpin//4 ~ 鑈/quanpin//4 ~ 苨/quanpin//4
+l [你ㄏㄠ|su3cl] 33 c4b8cfc0474a01c4 ~ 你/conversion//5 ~ 你/quanpin//5 ~ 妳/quanpin//5 ~ 擬/quanpin//5 ~ 抳/quanpin//5 ~ 馜/quanpin//5 ~ 鑈/quanpin//5 ~ 苨/quanpin//5
+3 [你好|su3cl3] 7 445c5336869fe5ef ~ 你好/conversion//6 ~ 你好/quanpin//6 ~ 妳好/quanpin//6 ~ 好/quanpin//6 ~ 㚼/quanpin//6 ~ 㝀/quanpin//6 ~ 郝/quanpin//6
+< [你|su3] 33 0320b76246a2180e ~ 你/conversion//3 ~ 你/quanpin//3 ~ 妳/quanpin//3 ~ 擬/quanpin//3 ~ 抳/quanpin//3 ~ 馜/quanpin//3 ~ 鑈/quanpin//3 ~ 苨/quanpin//3
 < [|] 0 14650fb0739d0383
 <empty 0
 ## partial su3cl3a87
-su3cl3a87 [你好嗎|su3cl3a87] 5 9c3c49fe82cf9e7a ~ 你好嗎/conversion//9 ~ 好嗎/quanpin//9 ~ 嗎/quanpin//9 ~ 嘛/quanpin//9 ~ 蟆/quanpin//9
+su3cl3a87 [你好嗎|su3cl3a87] 11 b88f8343e5226724 ~ 你好嗎/conversion//9 ~ 好嗎/quanpin//9 ~ 嗎/quanpin//9 ~ 嘛/quanpin//9 ~ 蟆/quanpin//9 ~ 媽/quanpin//9 ~ 嬤/quanpin//9 ~ 尛/quanpin//9
 select 0 => 你好嗎
   [|] 0 14650fb0739d0383
 user
-su3cl3a87 [你好嗎|su3cl3a87] 5 9c3c49fe82cf9e7a ~ 你好嗎/conversion//9 ~ 好嗎/quanpin//9 ~ 嗎/quanpin//9 ~ 嘛/quanpin//9 ~ 蟆/quanpin//9
+su3cl3a87 [你好嗎|su3cl3a87] 11 b88f8343e5226724 ~ 你好嗎/conversion//9 ~ 好嗎/quanpin//9 ~ 嗎/quanpin//9 ~ 嘛/quanpin//9 ~ 蟆/quanpin//9 ~ 媽/quanpin//9 ~ 嬤/quanpin//9 ~ 尛/quanpin//9
 ## learn su3cl3
-su3cl3 [你好|su3cl3] 4 68a6322ea17f9863 ~ 你好/conversion//6 ~ 你好/quanpin//6 ~ 妳好/quanpin//6 ~ 好/quanpin//6
+su3cl3 [你好|su3cl3] 7 445c5336869fe5ef ~ 你好/conversion//6 ~ 你好/quanpin//6 ~ 妳好/quanpin//6 ~ 好/quanpin//6 ~ 㚼/quanpin//6 ~ 㝀/quanpin//6 ~ 郝/quanpin//6
 select 2 => 
-  [妳好|su3cl3] 4 300eefa9de933701 ~ 妳好/conversion//6 ~ 妳好/user//6 ~ 你好/quanpin//6 ~ 好/quanpin//6
-user ㄋㄧˇ_ㄏㄠˇ:妳好:1
-su3cl3 [妳好|su3cl3] 4 300eefa9de933701 ~ 妳好/conversion//6 ~ 妳好/user//6 ~ 你好/quanpin//6 ~ 好/quanpin//6
+  [妳好|su3cl3] 7 547f2fcdbed24072 ~ 妳好/conversion//6 ~ 妳好/quanpin//6 ~ 你好/quanpin//6 ~ 好/quanpin//6 ~ 㚼/quanpin//6 ~ 㝀/quanpin//6 ~ 郝/quanpin//6
+user
+su3cl3 [妳好|su3cl3] 7 547f2fcdbed24072 ~ 妳好/conversion//6 ~ 妳好/quanpin//6 ~ 你好/quanpin//6 ~ 好/quanpin//6 ~ 㚼/quanpin//6 ~ 㝀/quanpin//6 ~ 郝/quanpin//6
 pin 好 => 1
-  [妳好|su3cl3] 4 2e0b475ec3dd504e ~ 妳好/conversion//6 ~ 妳好/user//6 ~ 你好/quanpin//6 ~ 好/user//6
-su3cl3 [妳好|su3cl3] 4 2e0b475ec3dd504e ~ 妳好/conversion//6 ~ 妳好/user//6 ~ 你好/quanpin//6 ~ 好/user//6
+  [妳好|su3cl3] 7 547f2fcdbed24072 ~ 妳好/conversion//6 ~ 妳好/quanpin//6 ~ 你好/quanpin//6 ~ 好/quanpin//6 ~ 㚼/quanpin//6 ~ 㝀/quanpin//6 ~ 郝/quanpin//6
+su3cl3 [妳好|su3cl3] 7 547f2fcdbed24072 ~ 妳好/conversion//6 ~ 妳好/quanpin//6 ~ 你好/quanpin//6 ~ 好/quanpin//6 ~ 㚼/quanpin//6 ~ 㝀/quanpin//6 ~ 郝/quanpin//6
 delete 妳好 => 1
-  [你好|su3cl3] 4 4da2c4cdbc0c5d6c ~ 你好/conversion//6 ~ 你好/quanpin//6 ~ 妳好/quanpin//6 ~ 好/user//6
-su3cl3 [你好|su3cl3] 4 4da2c4cdbc0c5d6c ~ 你好/conversion//6 ~ 你好/quanpin//6 ~ 妳好/quanpin//6 ~ 好/user//6
-delete 你好 => 0
-  [你好|su3cl3] 4 4da2c4cdbc0c5d6c ~ 你好/conversion//6 ~ 你好/quanpin//6 ~ 妳好/quanpin//6 ~ 好/user//6
+  [你好|su3cl3] 6 f2f8c37887a4f414 ~ 你好/conversion//6 ~ 你好/quanpin//6 ~ 好/quanpin//6 ~ 㚼/quanpin//6 ~ 㝀/quanpin//6 ~ 郝/quanpin//6
+su3cl3 [你好|su3cl3] 6 f2f8c37887a4f414 ~ 你好/conversion//6 ~ 你好/quanpin//6 ~ 好/quanpin//6 ~ 㚼/quanpin//6 ~ 㝀/quanpin//6 ~ 郝/quanpin//6
+delete 你好 => 1
+  [你好|su3cl3] 5 bc206f211e328cb0 ~ 你好/conversion//6 ~ 好/quanpin//6 ~ 㚼/quanpin//6 ~ 㝀/quanpin//6 ~ 郝/quanpin//6
 select 99 => 
-  [你好|su3cl3] 4 4da2c4cdbc0c5d6c ~ 你好/conversion//6 ~ 你好/quanpin//6 ~ 妳好/quanpin//6 ~ 好/user//6
+  [你好|su3cl3] 5 bc206f211e328cb0 ~ 你好/conversion//6 ~ 好/quanpin//6 ~ 㚼/quanpin//6 ~ 㝀/quanpin//6 ~ 郝/quanpin//6
 ## space su3cl3
 space => _
   [|] 0 14650fb0739d0383
-su3cl3 [你好|su3cl3] 4 68a6322ea17f9863 ~ 你好/conversion//6 ~ 你好/quanpin//6 ~ 妳好/quanpin//6 ~ 好/quanpin//6
+su3cl3 [你好|su3cl3] 7 445c5336869fe5ef ~ 你好/conversion//6 ~ 你好/quanpin//6 ~ 妳好/quanpin//6 ~ 好/quanpin//6 ~ 㚼/quanpin//6 ~ 㝀/quanpin//6 ~ 郝/quanpin//6
 space => 你好
   [|] 0 14650fb0739d0383
-su3cl3 [你好|su3cl3] 4 68a6322ea17f9863 ~ 你好/conversion//6 ~ 你好/quanpin//6 ~ 妳好/quanpin//6 ~ 好/quanpin//6
+su3cl3 [你好|su3cl3] 7 445c5336869fe5ef ~ 你好/conversion//6 ~ 你好/quanpin//6 ~ 妳好/quanpin//6 ~ 好/quanpin//6 ~ 㚼/quanpin//6 ~ 㝀/quanpin//6 ~ 郝/quanpin//6
 commit_raw => 你好
   [|] 0 14650fb0739d0383
 commit_raw => 
