@@ -32,17 +32,17 @@ class Exchange(val request: Seen, private val socket: Socket) {
         respond(status, body.toByteArray(), headers, keepAlive)
 
     fun respond(status: Int, body: ByteArray, headers: List<String> = emptyList(), keepAlive: Boolean = false) {
-        head(status, listOf("Content-Length: ${body.size}") + headers, keepAlive)
-        write(body)
+        write(statusAndHeaders(status, listOf("Content-Length: ${body.size}") + headers, keepAlive) + body)
     }
 
-    fun head(status: Int, headers: List<String>, keepAlive: Boolean = false) {
+    fun head(status: Int, headers: List<String>, keepAlive: Boolean = false) =
+        write(statusAndHeaders(status, headers, keepAlive))
+
+    private fun statusAndHeaders(status: Int, headers: List<String>, keepAlive: Boolean): ByteArray {
         keepOpen = keepAlive
         val connection = if (keepAlive) "keep-alive" else "close"
-        write(
-            "HTTP/1.1 $status X\r\n" +
-                (headers + "Connection: $connection").joinToString("") { "$it\r\n" } + "\r\n"
-        )
+        val lines = (headers + "Connection: $connection").joinToString("") { "$it\r\n" }
+        return "HTTP/1.1 $status X\r\n$lines\r\n".toByteArray()
     }
 
     fun clientCloses(millis: Int): Boolean {

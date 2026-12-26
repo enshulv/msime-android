@@ -5,11 +5,16 @@
 package app.msime.android.service
 
 import android.view.KeyEvent
+import app.msime.android.data.GlyphFilter
+import app.msime.android.engine.Departure
 import app.msime.android.engine.activeMode
 import app.msime.android.engine.enterMode
+import app.msime.android.engine.leave
 import app.msime.android.keyboard.KeyAction
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -28,6 +33,16 @@ class UppercaseWordsServiceTest {
         "Vim", "Video", "Very", "View", "Voice", "Value",
         "Just", "Jack", "Job", "June", "Join", "Jenny"
     )
+
+    @Before
+    fun drawEveryGlyph() {
+        GlyphFilter.glyphs = { true }
+    }
+
+    @After
+    fun askTheDeviceAgain() {
+        GlyphFilter.glyphs = GlyphFilter.deviceGlyphs
+    }
 
     private fun ServiceHarness.typeShifted(word: String) {
         edits.clear()
@@ -68,6 +83,17 @@ class UppercaseWordsServiceTest {
     fun xiaoheTouchKeyboardWritesUppercaseWordsAsTyped() {
         settingsPreferences().edit().putInt("chinese_scheme", 1).putInt("shuangpin_scheme", 0).commit()
         everyWordStaysAsTyped()
+    }
+
+    @Test
+    fun nineKeyNeverEntersAModeFromAnUppercaseLetter() {
+        settingsPreferences().edit().putInt("keyboard_type", 1).commit()
+        val keyboard = ServiceHarness()
+        for (letter in "KTUSYRVJ") {
+            keyboard.engine.leave(Departure.CANCELLED)
+            keyboard.engine.inputLetter(letter)
+            assertNull(letter.toString(), keyboard.engine.activeMode())
+        }
     }
 
     private fun modeAfterShift(letter: Char, setting: String, on: Boolean, shuangpin: Boolean): Char? {
@@ -160,6 +186,16 @@ class UppercaseWordsServiceTest {
     }
 
     @Test
+    fun anUppercaseLetterInsideACompositionIsUnchanged() {
+        val keyboard = ServiceHarness()
+
+        keyboard.hardwareWord("niH")
+
+        assertNull(keyboard.engine.activeMode())
+        assertEquals("nih", keyboard.engine.raw())
+    }
+
+    @Test
     fun aModeFromTheMenuStillTakesItsFirstCandidateOnSpace() {
         val keyboard = ServiceHarness()
         keyboard.engine.enterMode('Y')
@@ -168,5 +204,18 @@ class UppercaseWordsServiceTest {
         keyboard.press(KeyAction.Space)
 
         assertEquals("hel", keyboard.written())
+    }
+
+    @Test
+    fun anOperatorTheNumberModeCannotStartWithDoesNothing() {
+        val keyboard = ServiceHarness()
+        keyboard.engine.enterMode('V')
+
+        "-+.".forEach { keyboard.input.code(it) }
+        assertEquals(emptyList<String>(), keyboard.committed)
+
+        "5-1".forEach { keyboard.input.code(it) }
+        keyboard.press(KeyAction.Space)
+        assertEquals("4", keyboard.written())
     }
 }

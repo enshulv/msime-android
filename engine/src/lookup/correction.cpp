@@ -16,13 +16,16 @@ constexpr double kFrequencyScale = 0.01;
 constexpr double kLearnedFloor = 0.1;
 constexpr size_t kWordsPerReading = 8;
 constexpr size_t kPrefixWords = 6;
+constexpr int64_t kAbbreviationRarity = 1000;
+constexpr double kYieldStep = 0.1;
+constexpr double kYieldedOrder = 0.001;
 
 double tier(const CorrectedReading &reading) {
     return kBase - kPerError * reading.errors - kPerCost * reading.cost;
 }
 
-double frequency(int32_t weight) {
-    return std::min(kLearnedFloor, kFrequencyScale * std::log10(static_cast<double>(std::max(weight, 0)) + 1.0));
+double frequency(double weight) {
+    return std::min(kLearnedFloor, kFrequencyScale * std::log10(std::max(weight, 0.0) + 1.0));
 }
 
 [[maybe_unused]] const WordItem &word(const WordItem &item) {
@@ -57,16 +60,14 @@ struct Builder {
     std::vector<Candidate> out;
 
     void add_whole(const CorrectedReading &reading, const std::string &text, const std::string &key, double score,
-                   int32_t weight) {
-        Candidate candidate{text,   key,  source::kCorrection, "", score, static_cast<int>(input.size()), true,
-                            weight, false};
-        const int32_t learned = user.weight_of(key, text);
+                   int32_t weight, double learned = 0) {
+        Candidate candidate = corrected_candidate(input, reading, text, key, options);
+        candidate.score = score;
+        candidate.weight = weight;
         if (learned > 0) {
             candidate.score += kLearnedFloor + frequency(learned) / 2;
             candidate.is_user = true;
         }
-        candidate.marked = options.correction_marker;
-        candidate.spelling = spelled_as_typed(input, reading.offsets);
         out.push_back(std::move(candidate));
     }
 
@@ -76,11 +77,9 @@ struct Builder {
         size_t taken = 0;
         for (const auto &entry : dict.lookup(key)) {
             const WordItem &item = word(entry);
-            add_whole(reading, item.value, key, tier(reading) + frequency(item.weight), item.weight);
+            add_whole(reading, item.value, key, tier(reading) + frequency(item.score_weight()),
+                      static_cast<int32_t>(item.score_weight()), item.effective < 0 ? 0 : item.score_weight());
             if (++taken >= kWordsPerReading) break;
-        }
-        for (const auto *item : user.lookup(key)) {
-            add_whole(reading, item->value, key, tier(reading) + frequency(item->weight), item->weight);
         }
         return out.size() > before;
     }
@@ -89,8 +88,8 @@ struct Builder {
         if (!options.sentence_enabled || reading.syllables.size() < 2) return;
         DecodeOptions plain = options;
         plain.fuzzy_rules = 0;
-        for (const auto &candidate : decode_readings({reading.syllables}, "", 0, dict, user, plain)) {
-            if (candidate.source != source::kSentence) continue;
+        for (const auto &candidate : decode_readings({reading.syllables}, {}, 0, dict, user, plain)) {
+            if (candidate.source != Source::Sentence) continue;
             add_whole(reading, candidate.text, candidate.key, tier(reading) - kSentenceStep, candidate.weight);
         }
     }
@@ -101,9 +100,16 @@ struct Builder {
             size_t taken = 0;
             for (const auto &entry : dict.lookup(key)) {
                 const WordItem &item = word(entry);
-                const double score = kPartialBase + tier(reading) / kBase + frequency(item.weight);
-                out.push_back(Candidate{item.value, key, source::kCorrection, "", score, reading.offsets[count - 1],
-                                        false, item.weight, false});
+                const double score = kPartialBase + tier(reading) / kBase + frequency(item.score_weight());
+                Candidate row;
+                row.text = item.value;
+                row.key = key;
+                row.source = Source::Correction;
+                row.score = score;
+                row.consumed_raw = reading.offsets[count - 1];
+                row.whole = false;
+                row.weight = item.weight;
+                out.push_back(std::move(row));
                 if (++taken >= kPrefixWords) break;
             }
         }
@@ -111,6 +117,18 @@ struct Builder {
 };
 
 } // namespace
+
+Candidate corrected_candidate(const std::string &input, const CorrectedReading &reading, const std::string &text,
+                              const std::string &key, const DecodeOptions &options) {
+    Candidate candidate;
+    candidate.text = text;
+    candidate.key = key;
+    candidate.source = Source::Correction;
+    candidate.consumed_raw = static_cast<int>(input.size());
+    candidate.marked = options.correction_marker;
+    candidate.spelling = spelled_as_typed(input, reading.offsets);
+    return candidate;
+}
 
 std::vector<Candidate> decode_corrections(const std::string &input, const Dictionary &dict, const UserDictionary &user,
                                           const DecodeOptions &options) {
@@ -124,6 +142,23 @@ std::vector<Candidate> decode_corrections(const std::string &input, const Dictio
     }
     if (!found_word && !readings.empty()) builder.add_sentence(readings.front());
     return std::move(builder.out);
+}
+
+void yield_rare_abbreviations(std::vector<Candidate> &candidates, const std::string &input) {
+    if (input.find_first_of("aeiouv") == std::string::npos) return;
+    const Candidate *best = nullptr;
+    for (const auto &candidate : candidates) {
+        if (candidate.source != Source::Correction || !candidate.whole) continue;
+        if (!best || candidate.score > best->score) best = &candidate;
+    }
+    if (!best) return;
+    const double ceiling = best->score - kYieldStep;
+    const int64_t common = best->weight;
+    for (auto &candidate : candidates) {
+        if (candidate.source != Source::Jianpin || candidate.score <= ceiling) continue;
+        if (candidate.weight * kAbbreviationRarity >= common) continue;
+        candidate.score = ceiling + kYieldedOrder * candidate.score;
+    }
 }
 
 void mark_umlaut_spellings(std::vector<Candidate> &candidates, const std::string &input, const DecodeOptions &options) {

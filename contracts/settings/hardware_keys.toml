@@ -6,6 +6,11 @@ default = true
 scope = "service"
 secret = false
 title = "方向键移动候选"
+title_en = "Arrow keys move between candidates"
+page = "hardware"
+section = "候选选择与翻页"
+section_en = "Candidate selection and paging"
+order = 100
 
 [[setting]]
 key = "general.paging_brackets"
@@ -15,6 +20,11 @@ default = false
 scope = "service"
 secret = false
 title = "方括号翻页"
+title_en = "Page with [ and ]"
+page = "hardware"
+section = "候选选择与翻页"
+section_en = "Candidate selection and paging"
+order = 130
 
 [[setting]]
 key = "general.paging_comma_period"
@@ -24,6 +34,11 @@ default = true
 scope = "service"
 secret = false
 title = "逗号句号翻页"
+title_en = "Page with comma and period"
+page = "hardware"
+section = "候选选择与翻页"
+section_en = "Candidate selection and paging"
+order = 110
 
 [[setting]]
 key = "general.paging_minus_equal"
@@ -33,6 +48,11 @@ default = true
 scope = "service"
 secret = false
 title = "减号等号翻页"
+title_en = "Page with minus and equals"
+page = "hardware"
+section = "候选选择与翻页"
+section_en = "Candidate selection and paging"
+order = 120
 
 [[setting]]
 key = "general.paging_page_up_down"
@@ -42,6 +62,11 @@ default = true
 scope = "service"
 secret = false
 title = "PageUp/PageDown 翻页"
+title_en = "Page with PageUp and PageDown"
+page = "hardware"
+section = "候选选择与翻页"
+section_en = "Candidate selection and paging"
+order = 150
 
 [[setting]]
 key = "general.paging_tab"
@@ -51,6 +76,11 @@ default = true
 scope = "service"
 secret = false
 title = "Tab 翻页"
+title_en = "Page with Tab"
+page = "hardware"
+section = "候选选择与翻页"
+section_en = "Candidate selection and paging"
+order = 140
 
 [[setting]]
 key = "keybindings.commit_pinyin_shift_enter"
@@ -60,6 +90,11 @@ default = true
 scope = "service"
 secret = false
 title = "Shift+回车上屏全拼"
+title_en = "Shift+Enter commits full pinyin"
+page = "hardware"
+section = "快捷键"
+section_en = "Keyboard shortcuts"
+order = 390
 
 [[setting]]
 key = "keybindings.language_switch_target"
@@ -70,6 +105,13 @@ values = ["follow", "chinese_japanese"]
 scope = "service"
 secret = false
 title = "语言切换目标"
+title_en = "Languages the switch key cycles"
+page = "hardware"
+section = "快捷键"
+section_en = "Keyboard shortcuts"
+order = 330
+labels = ["跟随当前语言", "中文与日语之间"]
+labels_en = ["From the current language", "Between Chinese and Japanese"]
 
 [[setting]]
 key = "keybindings.switch_language_ctrl"
@@ -79,6 +121,11 @@ default = false
 scope = "service"
 secret = false
 title = "Ctrl 切换中英文"
+title_en = "Ctrl switches Chinese and English"
+page = "hardware"
+section = "快捷键"
+section_en = "Keyboard shortcuts"
+order = 310
 
 [[setting]]
 key = "keybindings.switch_language_ctrl_alt_space"
@@ -88,6 +135,11 @@ default = true
 scope = "service"
 secret = false
 title = "Ctrl+Alt+Space 切换中英文"
+title_en = "Ctrl+Alt+Space switches Chinese and English"
+page = "hardware"
+section = "快捷键"
+section_en = "Keyboard shortcuts"
+order = 320
 
 [[setting]]
 key = "keybindings.switch_language_shift"
@@ -97,6 +149,11 @@ default = true
 scope = "service"
 secret = false
 title = "Shift 切换中英文"
+title_en = "Shift switches Chinese and English"
+page = "hardware"
+section = "快捷键"
+section_en = "Keyboard shortcuts"
+order = 300
 
 [[setting]]
 key = "keybindings.toggle_character_set_ctrl_shift_f"
@@ -106,6 +163,11 @@ default = true
 scope = "service"
 secret = false
 title = "Ctrl+Shift+F 切换简繁"
+title_en = "Ctrl+Shift+F switches Simplified and Traditional"
+page = "hardware"
+section = "快捷键"
+section_en = "Keyboard shortcuts"
+order = 350
 
 [[setting]]
 key = "keybindings.toggle_english_candidates"
@@ -115,6 +177,12 @@ default = "Ctrl+Shift+KeyE"
 scope = "service"
 secret = false
 title = "英文候选模式快捷键"
+title_en = "Shortcut for English candidates"
+page = "hardware"
+section = "快捷键"
+section_en = "Keyboard shortcuts"
+order = 360
+editor = "chord"
 
 [[setting]]
 key = "keybindings.toggle_full_width"
@@ -124,6 +192,12 @@ default = "Ctrl+Shift+Space"
 scope = "service"
 secret = false
 title = "全半角快捷键"
+title_en = "Shortcut for full and half width"
+page = "hardware"
+section = "快捷键"
+section_en = "Keyboard shortcuts"
+order = 370
+editor = "chord"
 
 [[setting]]
 key = "keybindings.toggle_japanese_ctrl_shift_r"
@@ -133,6 +207,11 @@ default = false
 scope = "service"
 secret = false
 title = "Ctrl+Shift+R 切换中日文"
+title_en = "Ctrl+Shift+R switches Chinese and Japanese"
+page = "hardware"
+section = "快捷键"
+section_en = "Keyboard shortcuts"
+order = 340
 
 [[setting]]
 key = "keybindings.toggle_punctuation"
@@ -142,3 +221,9 @@ default = "Ctrl+Period"
 scope = "service"
 secret = false
 title = "中英标点快捷键"
+title_en = "Shortcut for Chinese and English punctuation"
+page = "hardware"
+section = "快捷键"
+section_en = "Keyboard shortcuts"
+order = 380
+editor = "chord"
