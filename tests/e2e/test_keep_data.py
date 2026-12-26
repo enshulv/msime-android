@@ -192,6 +192,14 @@ class EveryWayOfLosingData(unittest.TestCase):
         self.assertEqual(["opt_mixed_emoji"], [i["item"] for i in upgrade.lost(before, changed, renamed)])
         left = {"files": [], "databases": {}, "prefs": {"s.xml": {"opt_mixed_emoji": "true"}}}
         self.assertEqual(["opt_mixed_emoji"], [i["item"] for i in upgrade.lost(before, left, renamed)])
+        self.assertEqual("utility.clipboard_history", renamed["clipboard_enabled"])
+        before = {"files": [], "databases": {}, "prefs": {"s.xml": {"clipboard_enabled": "true"}}}
+        kept = {"files": [], "databases": {}, "prefs": {"s.xml": {"utility.clipboard_history": "true"}}}
+        self.assertEqual([], upgrade.lost(before, kept, renamed))
+        left = {"files": [], "databases": {}, "prefs": {"s.xml": {"clipboard_enabled": "true"}}}
+        self.assertEqual(["clipboard_enabled"], [i["item"] for i in upgrade.lost(before, left, renamed)])
+        changed = {"files": [], "databases": {}, "prefs": {"s.xml": {"utility.clipboard_history": "false"}}}
+        self.assertEqual(["clipboard_enabled"], [i["item"] for i in upgrade.lost(before, changed, renamed)])
 
 
 class Recorder:

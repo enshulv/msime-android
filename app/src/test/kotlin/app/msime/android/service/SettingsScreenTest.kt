@@ -17,8 +17,10 @@ import app.msime.android.clipboard.ClipboardHistory
 import app.msime.android.home.StatisticsActivity
 import app.msime.android.settings.ScriptDisplay
 import app.msime.android.settings.SettingCatalog
+import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingPage
 import app.msime.android.settings.SettingsActivity
+import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.ui.ExternalEntries
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -216,17 +218,18 @@ class SettingsScreenTest {
 
     @Test
     fun turningRecordingOffAsksBeforeClearing() {
+        SettingsStore(application).setBool(SettingKeys.UtilityClipboardHistory.STORAGE, true)
         ClipboardHistory(application).add("记下的内容")
         open(SettingPage.DATA)
         flip("记录剪贴板历史")
         answer(DialogInterface.BUTTON_NEGATIVE)
         assertTrue(switchBeside("记录剪贴板历史").isChecked)
-        assertTrue(settingsPreferences().getBoolean("clipboard_enabled", true))
+        assertTrue(settingsPreferences().getBoolean("utility.clipboard_history", true))
         assertEquals(listOf("记下的内容"), history())
 
         flip("记录剪贴板历史")
         answer(DialogInterface.BUTTON_POSITIVE)
-        assertFalse(settingsPreferences().getBoolean("clipboard_enabled", true))
+        assertFalse(settingsPreferences().getBoolean("utility.clipboard_history", true))
         assertEquals(emptyList<String>(), history())
     }
 
