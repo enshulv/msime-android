@@ -88,6 +88,7 @@ object SettingKeys {
     object AndroidHandwritingLanguage {
         const val KEY = "android.handwriting_language"
         const val STORAGE = "android.handwriting_language"
+        const val MIGRATED_FROM = "android.handwriting_language"
         const val DEFAULT = "zh-Hans"
         val VALUES =
             listOf(

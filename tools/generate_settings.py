@@ -567,6 +567,8 @@ def kotlin_object(setting):
     lines = [f"const val KEY = {kotlin_string(setting['key'])}"]
     if not setting["secret"]:
         lines.append(f"const val STORAGE = {kotlin_string(setting['storage'])}")
+        if "migrated_from" in setting:
+            lines.append(f"const val MIGRATED_FROM = {kotlin_string(setting['migrated_from'])}")
         lines += kotlin_default(setting)
     body = "".join(f"        {line}\n" for line in lines)
     return f"    object {pascal(setting['key'])} {{\n{body}    }}\n"
