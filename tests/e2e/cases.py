@@ -255,7 +255,7 @@ CASES = [
          expect("phrasehello", "")),
 
     case("screens-settings", ("toolbar", "settings"), ("call", walk_settings)),
-    case("screens-dictionary", ("toolbar", "menu"), ("tap_text", "用户词库与短语"),
+    case("screens-dictionary", ("call", lambda s: s.menu_item("用户词库与短语")),
          ("call", lambda s: s.walk_screens("dictionary"))),
     case("screens-home",
          ("shell", "am start -W -n app.msime.android.dev/app.msime.android.home.HomeActivity"),
