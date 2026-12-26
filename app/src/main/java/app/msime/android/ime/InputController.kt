@@ -99,6 +99,7 @@ class InputController(
         }
         if (!editor.connected) return
         smartPunctuation.disarm()
+        val composing = engine().composing()
         val prefix = composer.drain()
         val text = engine().punctuation(ascii)
         val closing = engine().closingPair(ascii)
@@ -110,7 +111,7 @@ class InputController(
             val cursor = editor.cursor()
             smartPunctuation.onPunctuation(ascii, text, editor.textBefore(), cursor)
         }
-        refreshAfterDrain(prefix)
+        if (composing) host.refresh()
     }
 
     fun literal(text: String) {
@@ -127,17 +128,19 @@ class InputController(
     fun commit(text: String?) {
         if (text.isNullOrEmpty()) return
         smartPunctuation.disarm()
+        val composing = engine().composing()
         val prefix = composer.drain()
         editor.commit(prefix + text)
-        refreshAfterDrain(prefix)
+        if (composing) host.refresh()
     }
 
     fun paste(text: String) {
         if (text.isEmpty()) return
         smartPunctuation.disarm()
+        val composing = engine().composing()
         val prefix = composer.drain()
         editor.paste(prefix, text)
-        refreshAfterDrain(prefix)
+        if (composing) host.refresh()
     }
 
     fun leaveForLanguageSwitch(fullKeys: Boolean = false) {
@@ -228,10 +231,6 @@ class InputController(
 
     private fun commitFromEngine(text: String) {
         if (text.isNotEmpty()) editor.commit(text)
-    }
-
-    private fun refreshAfterDrain(prefix: String) {
-        if (prefix.isNotEmpty()) host.refresh()
     }
 
     private fun recordSelection(index: Int) {

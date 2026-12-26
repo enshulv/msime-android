@@ -5,6 +5,8 @@
 package app.msime.android.service
 
 import android.view.KeyEvent
+import android.view.View
+import app.msime.android.core.MsimeInputService
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.settings.SettingsStore
 import org.junit.Assert.assertEquals
@@ -71,5 +73,39 @@ class ZhuyinServiceTest {
         val mark = keyboard.engine.punctuation(',')
         keyboard.press(KeyAction.Punctuation(','))
         assertEquals("你$mark", keyboard.committed.joinToString(""))
+    }
+
+    @Test
+    fun aHardwareEnterThatDropsALoneInitialTakesItOutOfTheEditor() {
+        val keyboard = ServiceHarness()
+        keyboard.zhuyin("s")
+        keyboard.service.onKeyDown(KeyEvent.KEYCODE_ENTER, KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER))
+
+        assertFalse(keyboard.engine.composing())
+        assertEquals("", keyboard.screen)
+    }
+
+    @Test
+    fun aPasteThatDropsALoneInitialAlsoClearsTheCandidateBar() {
+        val keyboard = ServiceHarness()
+        keyboard.zhuyin("s")
+        val chip = MsimeInputService::class.java.getDeclaredField("preeditChip").apply { isAccessible = true }
+            .get(keyboard.service) as View
+        assertEquals(View.VISIBLE, chip.visibility)
+
+        keyboard.input.paste("P")
+
+        assertEquals(View.GONE, chip.visibility)
+    }
+
+    @Test
+    fun theNumberPadDotDropsALoneInitialLikeTheMainKeyboard() {
+        val keyboard = ServiceHarness()
+        keyboard.zhuyin("s")
+        val dot = KeyEvent.KEYCODE_NUMPAD_DOT
+        keyboard.service.onKeyDown(dot, KeyEvent(0, 0, KeyEvent.ACTION_DOWN, dot, 0, KeyEvent.META_NUM_LOCK_ON))
+
+        assertFalse(keyboard.engine.composing())
+        assertFalse(keyboard.screen.contains('ㄋ'))
     }
 }

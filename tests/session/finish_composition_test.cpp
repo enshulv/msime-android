@@ -41,21 +41,42 @@ int main(int argc, char **argv) {
 
     for (const auto end : {msime_finish, msime_enter}) {
         start(s, kChinese, "nihaov");
-        CHECK(ended(s, end) == "你好v");
+        CHECK(ended(s, end) == "nihaov");
 
         start(s, kChinese, "nihao");
-        CHECK(std::string(msime_select(s, index_of(s, "你"))).empty());
+        CHECK(std::string(msime_select(s, index_of(s, "你"))) == "你");
         const std::string rest = msime_candidate_text(s, 0);
-        CHECK(ended(s, end) == "你" + rest);
+        CHECK(ended(s, end) == rest);
     }
 
+    start(s, kChinese, "Yhello");
+    CHECK(ended(s, msime_finish) == "hello");
+
+    start(s, kChinese, "Yhello");
+    CHECK(ended(s, msime_enter) == "Yhello");
+
     start(s, kChinese, "nihaov");
-    CHECK(punctuated(s, ',') == "你好v,");
+    CHECK(punctuated(s, ',') == "nihaov,");
+
+    for (const std::string typed : {"iPhone", "iPad"}) {
+        start(s, kChinese, typed);
+        CHECK(punctuated(s, ',') == typed + ",");
+        for (const auto end : {msime_finish, msime_enter, msime_space}) {
+            start(s, kChinese, typed);
+            CHECK(ended(s, end) == typed);
+        }
+    }
+
+    start(s, kChinese, "nihaoV");
+    CHECK(punctuated(s, ',') == "nihaoV,");
+
+    start(s, kChinese, "Yhello");
+    CHECK(punctuated(s, ',') == "hello,");
 
     start(s, kEnglish, "hel");
-    const int help = index_of(s, "help");
-    CHECK(help > 0);
-    CHECK(std::string(msime_finish_at(s, help)) == "help");
+    const int held = index_of(s, "held");
+    CHECK(held > 0);
+    CHECK(std::string(msime_finish_at(s, held)) == "held");
     CHECK(msime_composing(s) == 0);
 
     start(s, kEnglish, "hel");

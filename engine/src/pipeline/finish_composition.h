@@ -3,6 +3,7 @@
 #include "composition/composition.h"
 #include "msime/kana.h"
 #include "msime/options.h"
+#include "msime/types/candidate.h"
 #include "query/japanese_input.h"
 
 #include <algorithm>
@@ -55,6 +56,13 @@ template <class Typing> std::string finish_japanese_composition(Typing &typing, 
 template <class Typing> std::string finish_word_by_word(Typing &typing, size_t highlight) {
     std::string committed;
     while (typing.composing()) {
+        const auto &offered = typing.candidates();
+        if (!highlight && !offered.empty() && offered.front().source == source::kRaw) {
+            std::string typed = typing.space();
+            drop_added_space(typed, {});
+            committed += typed;
+            break;
+        }
         const auto part = take_candidate(typing, highlight);
         if (!part) break;
         committed += *part;

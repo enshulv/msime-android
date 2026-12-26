@@ -6,9 +6,9 @@ package app.msime.android.service
 
 import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
+import app.msime.android.core.MsimeEngine
 import app.msime.android.ime.HardwareController
 import app.msime.android.ime.Stroke
-import app.msime.android.core.MsimeEngine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

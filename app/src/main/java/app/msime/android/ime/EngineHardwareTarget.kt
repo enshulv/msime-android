@@ -73,7 +73,8 @@ class EngineHardwareTarget(private val engine: MsimeEngine, private val host: Ha
     override fun keyedLiteral(char: Char) = deliver(widened(char).toString())
 
     override fun finish(highlight: Int) {
-        if (engine.composing()) deliver(finished(highlight))
+        if (!engine.composing()) return
+        settle(finished(highlight))
     }
 
     private fun finished(highlight: Int): String {
@@ -85,7 +86,8 @@ class EngineHardwareTarget(private val engine: MsimeEngine, private val host: Ha
     private fun widened(char: Char): Char = if (char == ' ') IDEOGRAPHIC_SPACE else char + ASCII_TO_FULL_WIDTH
 
     override fun punctuate(char: Char, literal: Boolean, highlight: Int) {
-        val prefix = if (highlight > 0) finished(highlight) else composer.drain()
+        if (highlight > 0) finish(highlight)
+        val prefix = composer.drain()
         val mark = if (literal) char.toString() else engine.punctuation(char)
         val closing = if (literal) "" else engine.closingPair(char)
         if (closing.isEmpty()) {
@@ -113,7 +115,11 @@ class EngineHardwareTarget(private val engine: MsimeEngine, private val host: Ha
         deliver(engine.selectHan(index, last))
     }
 
-    override fun commitRaw() = deliver(if (engine.activeMode() != null) engine.enter() else engine.commitRaw())
+    override fun commitRaw() {
+        val composing = engine.composing()
+        val text = if (engine.activeMode() != null) engine.enter() else engine.commitRaw()
+        if (composing) settle(text) else deliver(text)
+    }
 
     override fun commitQuanpin() {
         val pinyin = engine.reading().syllables.joinToString("") { it.text }
@@ -159,6 +165,11 @@ class EngineHardwareTarget(private val engine: MsimeEngine, private val host: Ha
     override fun punctuationLocked() = host.punctuationLocked()
 
     override fun show(highlight: Int) = host.show(highlight)
+
+    private fun settle(text: String) {
+        if (text.isEmpty() && !engine.composing()) host.discardComposition()
+        deliver(text)
+    }
 
     private fun deliver(text: String) {
         if (text.isNotEmpty()) host.commit(text)

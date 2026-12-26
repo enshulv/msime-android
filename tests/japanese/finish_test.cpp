@@ -34,8 +34,8 @@ int main() {
     CHECK(msime_composing(s) == 0);
 
     type_letters(s, "kaw");
-    const std::string finished = msime_finish(s);
-    CHECK(finished.size() > 1 && finished.back() == 'w');
+    const std::string first = msime_candidate_text(s, 0);
+    CHECK(std::string(msime_finish(s)) == first);
     CHECK(msime_composing(s) == 0);
 
     choose_first_part(s);
@@ -62,6 +62,8 @@ int main() {
         CHECK(std::string(msime_finish(plain)) == "さかな");
         CHECK(msime_composing(plain) == 0);
     }
+    type_letters(plain, "kaw");
+    CHECK(std::string(msime_finish(plain)) == "かw");
     msime_destroy(plain);
 
     msime_destroy(s);
