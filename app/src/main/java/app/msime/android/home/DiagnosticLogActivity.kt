@@ -15,6 +15,7 @@ import app.msime.android.data.diagnostics.DiagnosticLog
 import app.msime.android.data.diagnostics.diagnosticLog
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.read
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 import app.msime.android.theme.pageContent
@@ -37,7 +38,7 @@ class DiagnosticLogActivity : AppCompatActivity() {
         val content = pageContent(getString(R.string.diagnostic_log_title))
         val card = Ui.card(this)
         val checked =
-            settings.getBool(SettingKeys.GeneralDiagnosticLog.STORAGE, SettingKeys.GeneralDiagnosticLog.DEFAULT)
+            settings.read(SettingKeys.GeneralDiagnosticLog)
         inner(card).addView(
             Ui.switchRow(
                 this,

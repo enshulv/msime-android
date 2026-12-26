@@ -5,12 +5,15 @@
 package app.msime.android.ime
 
 import android.content.Context
+import android.content.Intent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import app.msime.android.R
 import app.msime.android.core.MenuPanel
 import app.msime.android.core.MsimeEngine
+import app.msime.android.engine.typesPinyinLetters
+import app.msime.android.home.ToolbarSettingsActivity
 import app.msime.android.keyboard.CandidateStyle
 import app.msime.android.keyboard.CandidateView
 import app.msime.android.keyboard.ExpandedCandidateView
@@ -24,17 +27,20 @@ import app.msime.android.panels.ToolbarOrder
 import app.msime.android.panels.ToolbarRules
 import app.msime.android.panels.ToolbarTool
 import app.msime.android.panels.ToolbarView
+import app.msime.android.settings.BooleanSetting
 import app.msime.android.settings.CandidateStyleSettings
 import app.msime.android.settings.PunctuationLock
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.ToolbarSettings
+import app.msime.android.settings.read
 import app.msime.android.theme.ThemeManager
 
 class KeyboardChrome(
     private val settings: SettingsStore,
     private val engine: () -> MsimeEngine,
-    private val host: Host
+    private val host: Host,
+    private val softKeys: () -> Boolean
 ) {
     interface Host {
         fun ready(): Boolean
@@ -44,10 +50,6 @@ class KeyboardChrome(
         fun openMenu()
 
         fun openSettings()
-
-        fun softKeysShown(): Boolean
-
-        fun openToolbarSettings()
 
         fun openDictionary()
 
@@ -81,6 +83,7 @@ class KeyboardChrome(
         ToolbarRules(SettingKeys.AndroidToolbarItems.DEFAULT, SettingKeys.AndroidToolbarItems.MAX_ITEMS)
     private var views: Views? = null
     private var swipeApplies = false
+    private var chineseKeys = false
 
     private val oneHanded: OneHanded
         get() = OneHanded.of(toolbarSettings.oneHanded())
@@ -134,13 +137,19 @@ class KeyboardChrome(
         showToolbar()
     }
 
-    fun applySwipeSymbols(pinyinLetters: Boolean) {
+    fun applySwipeSymbolsFor(keyboardType: Int, mode: Int) {
+        val pinyin = settings.chosenScheme()?.engine?.typesPinyinLetters == true
+        chineseKeys = mode == MsimeEngine.MODE_CHINESE
+        applySwipeSymbols(keyboardType == SettingsStore.KEYBOARD_26 && chineseKeys && pinyin)
+    }
+
+    private fun applySwipeSymbols(pinyinLetters: Boolean) {
         swipeApplies = pinyinLetters
         val table = if (pinyinLetters) toolbarSettings.pinyinSwipeSymbols() else emptyMap()
         views?.keyboard?.setSwipeSymbols(
             SwipeTable(table),
-            flag(SettingKeys.AndroidChinesePunctuation.STORAGE, SettingKeys.AndroidChinesePunctuation.DEFAULT),
-            flag(SettingKeys.AndroidFullWidth.STORAGE, SettingKeys.AndroidFullWidth.DEFAULT)
+            chineseKeys && chinesePunctuation(),
+            chineseKeys && flag(SettingKeys.AndroidFullWidth)
         )
     }
 
@@ -153,36 +162,64 @@ class KeyboardChrome(
     }
 
     fun menuItems(rebuild: () -> Unit, panels: List<MenuPanel.Item>): List<MenuPanel.Item> {
-        val chinesePunctuation =
-            flag(SettingKeys.AndroidChinesePunctuation.STORAGE, SettingKeys.AndroidChinesePunctuation.DEFAULT)
-        val fullWidth = flag(SettingKeys.AndroidFullWidth.STORAGE, SettingKeys.AndroidFullWidth.DEFAULT)
-        val traditional = flag(SettingKeys.InputCharacterSet.STORAGE, SettingKeys.InputCharacterSet.DEFAULT)
+        val chinesePunctuation = chinesePunctuation()
+        val fullWidth = flag(SettingKeys.AndroidFullWidth)
+        val traditional = flag(SettingKeys.InputCharacterSet)
         fun toggle(title: String, summary: String, tool: ToolbarTool) = MenuPanel.Item(title, summary) {
             use(tool)
             rebuild()
         }
         val before = listOf(
-            toggle(if (chinesePunctuation) "中文标点" else "英文标点", "点击切换中 / 英文标点", ToolbarTool.PUNCT),
-            toggle(if (fullWidth) "全角字符" else "半角字符", "点击切换全角 / 半角", ToolbarTool.WIDTH),
-            toggle(if (traditional) "繁体输出" else "简体输出", "点击切换简 / 繁体", ToolbarTool.TRAD),
-            MenuPanel.Item("符号", "标点 / 数学 / 序号 / 箭头…", host::openSymbols),
-            MenuPanel.Item("表情", "Emoji / 最近使用", host::openEmoji),
-            MenuPanel.Item("剪贴板", "历史记录 · 置顶 · 清空", host::openClipboard)
+            toggle(
+                text(
+                    if (chinesePunctuation) R.string.chrome_chinese_punctuation else R.string.chrome_english_punctuation
+                ),
+                text(R.string.chrome_punctuation_hint),
+                ToolbarTool.PUNCT
+            ),
+            toggle(
+                text(if (fullWidth) R.string.chrome_full_width else R.string.chrome_half_width),
+                text(R.string.chrome_width_hint),
+                ToolbarTool.WIDTH
+            ),
+            toggle(
+                text(if (traditional) R.string.chrome_traditional else R.string.chrome_simplified),
+                text(R.string.chrome_script_hint),
+                ToolbarTool.TRAD
+            ),
+            MenuPanel.Item(text(R.string.chrome_symbols), text(R.string.chrome_symbols_hint), host::openSymbols),
+            MenuPanel.Item(text(R.string.chrome_emoji), text(R.string.chrome_emoji_hint), host::openEmoji),
+            MenuPanel.Item(text(R.string.chrome_clipboard), text(R.string.chrome_clipboard_hint), host::openClipboard)
         )
         val after = listOf(
-            MenuPanel.Item("单手模式", "键盘收窄靠向一侧") {
+            MenuPanel.Item(text(R.string.chrome_one_handed), text(R.string.chrome_one_handed_hint)) {
                 host.closePanels()
                 use(ToolbarTool.ONE_HANDED)
             },
-            MenuPanel.Item("编辑工具栏", "选择并排列工具栏按钮", ::openEditor),
-            MenuPanel.Item("用户词库与短语", "管理词条与快捷短语", host::openDictionary),
-            MenuPanel.Item("设置", "布局 · 主题 · 键盘交互 · 模糊音", host::openSettings)
+            MenuPanel.Item(text(R.string.chrome_edit_toolbar), text(R.string.chrome_edit_toolbar_hint), ::openEditor),
+            MenuPanel.Item(
+                text(R.string.chrome_dictionary),
+                text(R.string.chrome_dictionary_hint),
+                host::openDictionary
+            ),
+            MenuPanel.Item(text(R.string.chrome_settings), text(R.string.chrome_settings_hint), host::openSettings)
         )
         return before + panels + after
     }
 
+    private fun openAiAccount() {
+        val context = views?.context ?: return
+        context.startActivity(
+            Intent(ACTION_AI_ACCOUNT).setPackage(context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    }
+
     fun shortcut(action: String) {
-        ToolbarTool.of(action)?.let(::use)
+        when (action) {
+            "trad" -> use(ToolbarTool.TRAD)
+            "punct" -> use(ToolbarTool.PUNCT)
+            "width" -> use(ToolbarTool.WIDTH)
+        }
     }
 
     private fun use(tool: ToolbarTool) {
@@ -190,6 +227,8 @@ class KeyboardChrome(
             ToolbarTool.SETTINGS -> host.openSettings()
 
             ToolbarTool.DICTIONARY -> host.openDictionary()
+
+            ToolbarTool.AI -> openAiAccount()
 
             ToolbarTool.CLIPBOARD -> host.openClipboard()
 
@@ -202,37 +241,42 @@ class KeyboardChrome(
             ToolbarTool.ONE_HANDED -> setOneHanded(oneHanded.toggled())
 
             ToolbarTool.TRAD -> {
-                val on = flip(SettingKeys.InputCharacterSet.STORAGE, SettingKeys.InputCharacterSet.DEFAULT)
-                engine().setOption(MsimeEngine.OPT_TRADITIONAL, on)
-                toast(if (on) "繁体输出" else "简体输出")
+                val on = flip(SettingKeys.InputCharacterSet)
+                engine().writeTraditional(on)
+                notice(if (on) R.string.chrome_traditional else R.string.chrome_simplified)
                 host.refresh()
             }
 
-            ToolbarTool.PUNCT -> {
-                if (PunctuationLock.of(settings) != PunctuationLock.FOLLOW) return toast("标点已锁定")
-                val on = flip(
-                    SettingKeys.AndroidChinesePunctuation.STORAGE,
-                    SettingKeys.AndroidChinesePunctuation.DEFAULT
-                )
-                engine().setOption(MsimeEngine.OPT_CHINESE_PUNCTUATION, on)
-                toast(if (on) "中文标点" else "英文标点")
-                applySwipeSymbols(swipeApplies)
-            }
+            ToolbarTool.PUNCT -> togglePunctuation()
 
             ToolbarTool.WIDTH -> {
-                val on = flip(SettingKeys.AndroidFullWidth.STORAGE, SettingKeys.AndroidFullWidth.DEFAULT)
-                engine().setOption(MsimeEngine.OPT_FULL_WIDTH, on)
-                toast(if (on) "全角" else "半角")
+                val on = flip(SettingKeys.AndroidFullWidth)
+                engine().writeFullWidth(on)
+                notice(if (on) R.string.chrome_full_width_on else R.string.chrome_half_width_on)
                 applySwipeSymbols(swipeApplies)
             }
         }
     }
 
+    private fun chinesePunctuation(): Boolean = PunctuationLock.of(settings).chinese(
+        flag(SettingKeys.AndroidChinesePunctuation)
+    )
+
+    private fun togglePunctuation() {
+        if (PunctuationLock.of(settings) != PunctuationLock.FOLLOW) {
+            notice(R.string.punctuation_locked)
+            return
+        }
+        val on = flip(SettingKeys.AndroidChinesePunctuation)
+        engine().writeChinesePunctuation(on)
+        notice(if (on) R.string.chrome_chinese_punctuation else R.string.chrome_english_punctuation)
+        applySwipeSymbols(swipeApplies)
+    }
+
     private fun openEditor() {
         val current = views ?: return
-        if (!host.softKeysShown()) return host.openToolbarSettings()
-        if (!host.ready()) return
-        if (engine().composing()) return toast(current.context.getString(R.string.toolbar_edit_composing))
+        if (!softKeys()) return current.context.startScreen(ToolbarSettingsActivity::class.java)
+        if (!host.ready() || engine().composing()) return
         host.closePanels()
         current.editor.show(order())
         current.panelRoot.visibility = View.INVISIBLE
@@ -266,16 +310,27 @@ class KeyboardChrome(
         )
     }
 
-    private fun flag(key: String, default: Boolean): Boolean = settings.getBool(key, default)
+    private fun flag(setting: BooleanSetting): Boolean = settings.read(setting)
 
-    private fun flip(key: String, default: Boolean): Boolean {
-        val on = !flag(key, default)
-        settings.setBool(key, on)
+    private fun flip(setting: BooleanSetting): Boolean {
+        val on = !flag(setting)
+        settings.setBool(setting.storage, on)
         return on
+    }
+
+    private fun text(id: Int): String = checkNotNull(views).context.getString(id)
+
+    private fun notice(id: Int) {
+        val context = views?.context ?: return
+        toast(context.getString(id))
     }
 
     private fun toast(text: String) {
         val context = views?.context ?: return
         Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+    }
+
+    private companion object {
+        const val ACTION_AI_ACCOUNT = "app.msime.android.action.AI_ACCOUNT"
     }
 }

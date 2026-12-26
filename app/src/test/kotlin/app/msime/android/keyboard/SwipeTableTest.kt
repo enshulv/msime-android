@@ -41,8 +41,13 @@ class SwipeTableTest {
     }
 
     @Test
-    fun untouchedKeysKeepTheirFactorySymbolVerbatim() {
-        assertEquals(SwipeOutput.Literal("#"), swipe("s", "#", fullWidth = true))
+    fun untouchedKeysFollowTheSameRulesAsCustomOnes() {
+        assertEquals(SwipeOutput.Punctuation('?'), swipe("m", "?"))
+        assertEquals("？", table.face("m", "?", true))
+        assertEquals(SwipeOutput.Literal("?"), swipe("m", "?", chinese = false))
+        assertEquals(SwipeOutput.Literal("？"), swipe("m", "?", chinese = false, fullWidth = true))
+        assertEquals("?", table.face("m", "?", false))
+        assertEquals(SwipeOutput.Literal("＃"), swipe("s", "#", fullWidth = true))
         assertEquals("#", table.face("s", "#", true))
     }
 

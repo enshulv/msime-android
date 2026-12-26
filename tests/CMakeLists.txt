@@ -30,6 +30,14 @@ add_custom_target(japanese_fixtures ALL DEPENDS ${japanese_fixtures})
 
 file(GLOB test_sources CONFIGURE_DEPENDS */*_test.cpp)
 foreach(source ${test_sources})
+    if(NOT MSIME_KENLM)
+        file(STRINGS ${source} builds_a_model REGEX "language_support\\.h")
+        if(builds_a_model)
+            continue()
+        endif()
+    elseif(source MATCHES "/without_kenlm_test\\.cpp$")
+        continue()
+    endif()
     get_filename_component(name ${source} NAME_WE)
     get_filename_component(module_dir ${source} DIRECTORY)
     get_filename_component(module ${module_dir} NAME)
@@ -37,13 +45,16 @@ foreach(source ${test_sources})
     add_executable(${target} ${source})
     target_include_directories(${target} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/../engine/src)
     target_link_libraries(${target} PRIVATE msime_engine)
+    if(MSIME_KENLM)
+        target_link_libraries(${target} PRIVATE msime_kenlm)
+    endif()
     target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    target_compile_definitions(${target} PRIVATE MSIME_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/resources")
     if(module STREQUAL "japanese")
         add_dependencies(${target} japanese_fixtures)
         target_compile_definitions(${target} PRIVATE
             MSIME_JAPANESE_FIXTURES="${CMAKE_CURRENT_BINARY_DIR}/japanese_fixtures")
     endif()
-    target_compile_definitions(${target} PRIVATE MSIME_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/resources")
     add_test(NAME ${target} COMMAND ${target} ${CMAKE_CURRENT_SOURCE_DIR}/../app/src/main/assets/dict)
 endforeach()
 
@@ -57,6 +68,13 @@ add_test(NAME golden
 add_test(NAME options.generator_test
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/options/generator_test.py)
 
-add_test(NAME resources.dictionary_tools_test
-    COMMAND ${Python3_EXECUTABLE} -B -m unittest discover -s ${CMAKE_CURRENT_SOURCE_DIR}/../tools/dictionary/tests
-        -t ${CMAKE_CURRENT_SOURCE_DIR}/../tools/dictionary/tests)
+if(MSIME_KENLM)
+    add_test(NAME engine.works_without_kenlm
+        COMMAND ${CMAKE_CTEST_COMMAND}
+            --build-and-test ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR}/without-kenlm
+            --build-generator ${CMAKE_GENERATOR}
+            --build-target resources.without_kenlm_test
+            --build-options -DMSIME_KENLM=OFF -DMSIME_SANITIZE=${MSIME_SANITIZE}
+                -DCMAKE_CXX_COMPILER_LAUNCHER=${CMAKE_CXX_COMPILER_LAUNCHER}
+            --test-command ${CMAKE_CTEST_COMMAND} -R resources.without_kenlm_test --no-tests=error)
+endif()

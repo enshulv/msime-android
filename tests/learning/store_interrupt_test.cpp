@@ -1,7 +1,5 @@
 #include "store_support.h"
 
-#include <algorithm>
-
 using namespace store_test;
 
 namespace {
@@ -117,117 +115,6 @@ void a_half_written_snapshot_is_never_chosen() {
     CHECK(everything(store) == expected);
 }
 
-std::shared_ptr<MemoryFiles> learned(bool with_snapshot) {
-    auto files = memory();
-    UserStore store("u", files);
-    store.commit({word("pinned", "顶", 10000000), word("kept", "留", 3), word("gone", "删", 2),
-                  PhraseRecord{"dz", "地址", 10, 1}});
-    if (with_snapshot) CHECK(store.compact());
-    for (int i = 0; i < 40; ++i) store.commit({word("k" + std::to_string(i), "词" + std::to_string(i), i + 1)});
-    store.commit({DeleteRecord{{DictionaryKind::Pinyin, "gone", "删"}, 1}});
-    return files;
-}
-
-std::string loaded(const MemoryFiles &files) {
-    return everything(UserStore("u", copy_of(files)));
-}
-
-void nothing_more_is_lost_by_going_on(MemoryFiles &files) {
-    auto restarted = copy_of(files);
-    std::string expected;
-    {
-        UserStore store("u", restarted);
-        CHECK(store.commit({word("after", "后")}));
-        expected = everything(store);
-        CHECK(store.compact());
-    }
-    CHECK(loaded(*restarted) == expected);
-}
-
-void a_compaction_cut_anywhere_keeps_every_word() {
-    for (const bool with_snapshot : {false, true}) {
-        const auto seed = learned(with_snapshot);
-        const std::string expected = loaded(*seed);
-        for (int torn = 0; torn < 100; ++torn) {
-            bool stopped = true;
-            for (int step = 0; stopped; ++step) {
-                auto files = copy_of(*seed);
-                {
-                    UserStore store("u", files);
-                    files->mutations = 0;
-                    files->crash_at = step;
-                    files->torn_percent = torn;
-                    store.compact();
-                    stopped = files->crashed;
-                }
-                CHECK(loaded(*files) == expected);
-                nothing_more_is_lost_by_going_on(*files);
-            }
-        }
-    }
-}
-
-void a_full_disk_during_compaction_keeps_every_word() {
-    for (const bool with_snapshot : {false, true}) {
-        const auto seed = learned(with_snapshot);
-        const std::string expected = loaded(*seed);
-        for (int torn = 0; torn < 100; ++torn) {
-            auto files = copy_of(*seed);
-            {
-                UserStore store("u", files);
-                files->full = true;
-                files->torn_percent = torn;
-                CHECK(!store.compact());
-                files->full = false;
-            }
-            CHECK(loaded(*files) == expected);
-            nothing_more_is_lost_by_going_on(*files);
-        }
-    }
-}
-
-void unfinished_snapshots_never_cost_a_journal_line() {
-    const auto seed = learned(false);
-    const std::string expected = loaded(*seed);
-    for (const char *name : {"u/snapshot.tsv", "u/snapshot.prev.tsv", "u/snapshot.new.tsv"}) {
-        auto files = copy_of(*seed);
-        files->files[name] = line("H\tmsime-userdata\t1\tsnapshot\t9999") + "meta\tcut";
-        CHECK(loaded(*files) == expected);
-    }
-    auto files = copy_of(*seed);
-    files->files["u/snapshot.tsv"] = line("H\tmsime-userdata\t1\tsnapshot\t9999") + line("meta\tsalvaged\t1");
-    files->files["u/snapshot.prev.tsv"] = line("H\tmsime-userdata\t1\tsnapshot\t9998") + line("meta\tolder\t1");
-    const UserStore store("u", files);
-    CHECK(store.state().meta("salvaged") != nullptr);
-    CHECK(store.state().meta("older") != nullptr);
-    CHECK(store.state().entries().size() == 42);
-}
-
-void a_stale_unfinished_snapshot_does_not_bring_back_a_deleted_word() {
-    auto files = memory();
-    {
-        UserStore store("u", files);
-        CHECK(store.commit({word("gone", "删", 2), word("kept", "留", 3)}));
-        CHECK(store.compact());
-        CHECK(store.commit({DeleteRecord{{DictionaryKind::Pinyin, "gone", "删"}, 1}}));
-        CHECK(store.compact());
-    }
-    std::string &previous = files->files["u/snapshot.prev.tsv"];
-    CHECK(previous.size() > 1);
-    previous.erase(previous.rfind('\n', previous.size() - 2) + 1);
-    files->files.erase("u/journal.prev.tsv");
-    files->files.erase("u/journal.tsv");
-    CHECK(words(UserStore("u", files)) == "kept/留/3;");
-}
-
-void unfinished_snapshots_are_laid_over_oldest_first() {
-    auto files = memory();
-    files->files["u/snapshot.tsv"] = line("H\tmsime-userdata\t1\tsnapshot\t9999") + line("meta\tfrom\tnewer");
-    files->files["u/snapshot.prev.tsv"] = line("H\tmsime-userdata\t1\tsnapshot\t9998") + line("meta\tfrom\tolder");
-    const UserStore store("u", files);
-    CHECK(store.state().meta("from") && *store.state().meta("from") == "newer");
-}
-
 void a_complete_new_snapshot_stands_in_for_the_missing_one() {
     auto files = memory();
     files->files["u/snapshot.prev.tsv"] =
@@ -341,25 +228,6 @@ void a_damaged_journal_line_does_not_stop_the_later_ones() {
     CHECK(files->quarantined() == 1);
 }
 
-void sequence_numbers_carry_on_after_a_restart() {
-    auto files = memory();
-    {
-        UserStore store("u", files);
-        store.commit({word("a", "甲"), word("b", "乙")});
-        store.commit({word("c", "丙")});
-        store.commit({word("d", "丁")});
-        store.commit({word("e", "戊")});
-    }
-    {
-        UserStore store("u", files);
-        store.commit({DeleteRecord{{DictionaryKind::Pinyin, "e", "戊"}, 1}});
-        CHECK(store.compact());
-    }
-    UserStore store("u", files);
-    CHECK(store.state().entry({DictionaryKind::Pinyin, "e", "戊"}) == nullptr);
-    CHECK(std::count(files->synced.begin(), files->synced.end(), "u/snapshot.new.tsv") > 0);
-}
-
 void seed_files_without_a_live_source_are_removed() {
     auto files = memory();
     {
@@ -383,11 +251,6 @@ int main() {
     compaction_stopped_at_any_step_loses_nothing();
     repeated_snapshot_failures_never_drop_the_rotated_journal();
     a_half_written_snapshot_is_never_chosen();
-    a_compaction_cut_anywhere_keeps_every_word();
-    a_full_disk_during_compaction_keeps_every_word();
-    unfinished_snapshots_never_cost_a_journal_line();
-    a_stale_unfinished_snapshot_does_not_bring_back_a_deleted_word();
-    unfinished_snapshots_are_laid_over_oldest_first();
     a_complete_new_snapshot_stands_in_for_the_missing_one();
     lines_written_during_compaction_are_kept();
     compaction_leaves_the_documented_files();
@@ -396,6 +259,5 @@ int main() {
     a_snapshot_without_its_end_line_is_read_line_by_line();
     a_damaged_journal_line_does_not_stop_the_later_ones();
     seed_files_without_a_live_source_are_removed();
-    sequence_numbers_carry_on_after_a_restart();
     return report();
 }

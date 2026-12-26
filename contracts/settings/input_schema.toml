@@ -8,11 +8,15 @@ values = ["full", "nine", "fourteen", "eighteen"]
 scope = "app"
 secret = false
 title = "键盘布局"
+title_en = "Keyboard layout"
 page = "keyboard"
 section = "布局"
+section_en = "Layout"
 order = 10
 labels = ["26键", "九宫格", "14键", "18键"]
+labels_en = ["26-key", "9-key", "14-key", "18-key"]
 synonyms = ["九键"]
+synonyms_en = ["9-key", "T9"]
 
 [[setting]]
 key = "input.schema"
@@ -24,11 +28,15 @@ values = ["quanpin", "shuangpin", "wubi", "zhuyin"]
 scope = "app"
 secret = false
 title = "中文输入方案"
+title_en = "Chinese input scheme"
 page = "language"
 section = "输入方案"
+section_en = "Input scheme"
 order = 10
 labels = ["全拼", "双拼", "五笔", "注音"]
+labels_en = ["Full pinyin", "Double pinyin", "Wubi", "Zhuyin"]
 summary = "26 键布局下的中文方案"
+summary_en = "The Chinese scheme on the 26-key layout"
 
 [[setting]]
 key = "input.shuangpin_schema"
@@ -41,12 +49,15 @@ scope = "engine"
 effect = "clear"
 secret = false
 title = "双拼方案"
+title_en = "Double pinyin scheme"
 member = "shuangpin"
 cpp_type = "ShuangpinScheme"
 page = "language"
 section = "输入方案"
+section_en = "Input scheme"
 order = 20
 labels = ["小鹤双拼", "自然码双拼", "首道双拼", "微软双拼", "搜狗双拼", "紫光双拼", "智能ABC双拼", "国标双拼", "拼音加加双拼"]
+labels_en = ["Xiaohe", "Ziranma", "Shoudao", "Microsoft", "Sogou", "Ziguang", "Zhineng ABC", "Guobiao", "Pinyin Jiajia"]
 
 [[setting]]
 key = "input.wubi_code_hint"
@@ -57,9 +68,11 @@ scope = "engine"
 effect = "requery"
 secret = false
 title = "五笔编码提示"
+title_en = "Wubi code hints"
 member = "wubi_code_hint"
 page = "language"
 section = "输入方案"
+section_en = "Input scheme"
 order = 31
 
 [[setting]]
@@ -71,9 +84,11 @@ scope = "engine"
 effect = "none"
 secret = false
 title = "第五码顶字上屏"
+title_en = "Fifth key commits the first candidate"
 member = "wubi_fifth_code_top_commit"
 page = "language"
 section = "输入方案"
+section_en = "Input scheme"
 order = 32
 
 [[setting]]
@@ -85,9 +100,11 @@ scope = "engine"
 effect = "none"
 secret = false
 title = "四码唯一自动上屏"
+title_en = "Commit a unique four-key code"
 member = "wubi_four_code_auto_commit"
 page = "language"
 section = "输入方案"
+section_en = "Input scheme"
 order = 33
 
 [[setting]]
@@ -99,9 +116,11 @@ scope = "engine"
 effect = "requery"
 secret = false
 title = "五笔拼音混输"
+title_en = "Mix pinyin into Wubi"
 member = "wubi_mixed_pinyin"
 page = "language"
 section = "输入方案"
+section_en = "Input scheme"
 order = 34
 
 [[setting]]
@@ -114,10 +133,13 @@ values = ["wubi86", "wubi98", "wubixsj"]
 scope = "service"
 secret = false
 title = "五笔版本"
+title_en = "Wubi version"
 page = "language"
 section = "输入方案"
+section_en = "Input scheme"
 order = 30
 labels = ["五笔 86", "五笔 98", "新世纪五笔"]
+labels_en = ["Wubi 86", "Wubi 98", "New Century Wubi"]
 
 [[setting]]
 key = "input.wubi_z_mode"
@@ -129,9 +151,12 @@ scope = "engine"
 effect = "requery"
 secret = false
 title = "五笔 z 键"
+title_en = "Wubi z key"
 member = "wubi_z_mode"
 cpp_type = "WubiZMode"
 page = "language"
 section = "输入方案"
+section_en = "Input scheme"
 order = 35
 labels = ["关闭", "通配符"]
+labels_en = ["Off", "Wildcard"]

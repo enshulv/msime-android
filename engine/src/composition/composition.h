@@ -1,5 +1,7 @@
 #pragma once
 
+#include "msime/types/candidate.h"
+#include "msime/types/grid_reading.h"
 #include "msime/types/input.h"
 #include "msime/types/segment.h"
 
@@ -12,14 +14,19 @@
 
 namespace msime {
 
-enum class CompositionOrigin { Spelled, AsTyped };
-
 constexpr int kCaretAtEnd = -1;
+
+inline const GridState &no_grid_state() {
+    static const GridState state;
+    return state;
+}
 
 struct CompositionEdit {
     EditUnit unit = EditUnit::Letter;
     size_t prefix = 0;
 };
+
+enum class CompositionOrigin { Spelled, Grid, Menu, AsTyped };
 
 struct CompositionView {
     const std::string &keys;
@@ -27,8 +34,11 @@ struct CompositionView {
     int caret;
     const std::vector<FixedSpan> &fixed;
     bool segmented = false;
-    CompositionOrigin origin = CompositionOrigin::Spelled;
     std::string_view chosen = {};
+    std::string_view listing = {};
+    int paged = 0;
+    const GridState &grid = no_grid_state();
+    CompositionOrigin origin = CompositionOrigin::Spelled;
 
     const std::string &literal() const { return typed.empty() ? keys : typed; }
 };
@@ -37,7 +47,7 @@ class Composition {
   public:
     CompositionView view() const {
         const int caret = caret_ ? static_cast<int>(*caret_) : kCaretAtEnd;
-        return {raw_, display_raw_, caret, fixed_, segmented_, origin_, chosen_text_};
+        return {raw_, display_raw_, caret, fixed_, segmented_, chosen_text_, listing_, paged_, grid_, origin_};
     }
     const std::string &raw() const { return raw_; }
     const std::string &display_raw() const { return display_raw_; }
@@ -46,19 +56,62 @@ class Composition {
     uint64_t version() const { return version_; }
 
     void append(char ch, const CompositionEdit &edit = {});
+    void insert_kana(std::string_view spelling, const CompositionEdit &edit);
+    void append_paged(char ch);
     void assign(const std::string &raw);
+    bool open_mode(char letter) {
+        assign(std::string(1, letter));
+        origin_ = CompositionOrigin::Menu;
+        return true;
+    }
     void open_as_typed() { origin_ = CompositionOrigin::AsTyped; }
     bool remove_last(const CompositionEdit &edit = {});
     bool remove_next(const CompositionEdit &edit);
     bool move_caret(int delta, const CompositionEdit &edit);
-    std::string commit(const std::string &text, int consumed, std::optional<size_t> held);
+    std::string commit(const std::string &text, int consumed, std::optional<size_t> held, size_t dropped_tail = 0);
     void clear();
-    void touch() { version_ = next_version(); }
+    void touch() {
+        listing_.clear();
+        version_ = next_version();
+    }
+    bool open_listing(const Candidate &entry) {
+        if (entry.source != Source::DateMenu) return false;
+        touch();
+        listing_ = entry.annotation;
+        return true;
+    }
+    bool close_listing() {
+        if (listing_.empty()) return false;
+        touch();
+        return true;
+    }
     void rewrite(const std::string &keys, size_t units);
     void fix(FixedSpan span);
     void drop_head(size_t raw_length, int units);
+    void grid_append(char ch);
+    bool grid_remove_last();
+    bool grid_remove_next();
+    bool grid_move_caret(size_t position);
+    size_t grid_caret() const { return caret_ ? *caret_ : raw_.size(); }
+    bool type_helpcode(char ch);
+    bool pick_helpcode(const GridChoice &choice);
+    bool show_single_characters(bool only);
+    bool filter_strokes(const std::string &prefix);
+    bool lock_reading(const GridChoice &choice);
+    bool narrow_initial(const GridChoice &choice);
+    std::string take_key(const GridChoice &choice);
+    std::string spelled() const;
 
   private:
+    void place_caret(size_t position);
+    void erase(size_t position);
+    void unlock_past(size_t position);
+    bool undo_step();
+    void release_last_lock();
+    void end_grid_if_no_codes();
+
+    GridState grid_;
+
     struct Chosen {
         std::string text;
         std::string keys;
@@ -67,7 +120,7 @@ class Composition {
     static uint64_t next_version();
     const std::string &typed() const { return display_raw_.empty() ? raw_ : display_raw_; }
     void replace_keys(const std::string &typed);
-    void consume(size_t units);
+    void consume(size_t units, size_t dropped_tail = 0);
     void undo_choice(size_t prefix);
     size_t unit_count(const CompositionEdit &edit) const;
     size_t caret_offset(const CompositionEdit &edit);
@@ -76,18 +129,19 @@ class Composition {
     std::string raw_;
     std::string display_raw_;
     bool segmented_ = false;
-    CompositionOrigin origin_ = CompositionOrigin::Spelled;
     std::vector<FixedSpan> fixed_;
     std::optional<size_t> caret_;
     std::vector<Chosen> chosen_;
     std::string chosen_text_;
+    std::string listing_;
     uint64_t version_ = next_version();
+    int paged_ = 0;
+    CompositionOrigin origin_ = CompositionOrigin::Spelled;
 };
 
 class TextContext {
   public:
     const std::string &text() const { return text_; }
-    void assign(const std::string &text) { text_ = text; }
     void append(const std::string &committed);
 
   private:

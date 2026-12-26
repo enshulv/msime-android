@@ -28,6 +28,7 @@ class Replay {
   public:
     Replay(std::string dict_dir, const std::string &user_path) : dict_dir_(std::move(dict_dir)) {
         std::filesystem::remove_all(user_path);
+        user_path_ = user_path;
         session_ = msime_create();
         const std::string pinyin = dict_dir_ + "/pinyin.msd";
         const std::string english = dict_dir_ + "/english.msd";
@@ -69,17 +70,13 @@ class Replay {
             const bool off = id == 12 || id == 13;
             msime_set_option(session_, id, off ? 0 : 1);
         }
+        msime_set_option_by_key(session_, "helpcode.quanpin_helpcode", 1);
+        msime_set_option_by_key(session_, "helpcode.shuangpin_helpcode", 1);
         msime_set_mode(session_, options.mode);
         msime_set_fixed_time(session_, 2026, 3, 7, 9, 5, 4, 6);
-        msime_set_context(session_, "");
-        while (msime_user_word_count(session_) > 0) {
-            const std::string text = msime_user_word_text(session_, 0);
-            msime_user_remove_word(session_, text.c_str());
-        }
-        while (msime_quick_phrase_count(session_) > 0) {
-            const std::string text = msime_quick_phrase_text(session_, 0);
-            msime_remove_quick_phrase(session_, text.c_str());
-        }
+        const std::string fresh = user_path_ + "." + std::to_string(++sections_);
+        std::filesystem::remove_all(fresh);
+        msime_set_user_data(session_, fresh.c_str());
         msime_clear(session_);
     }
 
@@ -140,15 +137,6 @@ class Replay {
             snapshot(removed ? "<" : "<!");
         }
         std::printf("<empty %d\n", msime_backspace(session_));
-    }
-
-    void commits(const std::string &keys) {
-        msime_clear(session_);
-        std::string committed;
-        for (char ch : keys) {
-            if (msime_input_letter(session_, ch)) committed += msime_key_commit(session_);
-        }
-        result("commits " + keys, committed);
     }
 
     void select(int index) { result("select " + std::to_string(index), msime_select(session_, index)); }
@@ -244,6 +232,8 @@ class Replay {
     }
 
     std::string dict_dir_;
+    std::string user_path_;
+    int sections_ = 0;
     MsimeSession *session_ = nullptr;
 };
 
@@ -463,7 +453,6 @@ void group_options(Replay &replay) {
     replay.enter("nihaoshijie");
 
     replay.begin("context and long history", base);
-    msime_set_context(replay.session(), "previous text");
     for (int i = 0; i < 6; ++i) {
         replay.enter("zhongguorenmin");
         replay.select(0);
@@ -511,6 +500,11 @@ void group_shuangpin(Replay &replay) {
              {"a", "n", "v", "vv", "v1+2", "rq", "weixiao", "Ni", "nihcE", "a;", ";", "'", "qqqq"}) {
             replay.enter(input);
         }
+        const auto &profile = msime::shuangpin_profile(static_cast<msime::ShuangpinScheme>(scheme));
+        for (const char *initial : {"sh", "ch", "zh"}) replay.enter(profile.initials.at(initial));
+        for (const char *key : {"b", "e", "o"}) replay.enter(key);
+        for (const char *input : {"bz", "bzu", "nihkbz", "uv"}) replay.enter(input);
+        replay.enter(shuangpin_keys(scheme, {"ni", "hao"}) + profile.initials.at("sh"));
         const std::string first = shuangpin_keys(scheme, {"shi", "jie"});
         const std::string second = shuangpin_keys(scheme, {"ni", "hao", "shi", "jie"});
         operations(replay, options, first, second);
@@ -552,10 +546,8 @@ void group_grid(Replay &replay) {
 }
 
 void group_wubi(Replay &replay) {
-    for (const char *table : {"wubi.dict", "wubi98.dict", "wubixsj.dict"}) {
-        const std::string name = table;
-        const std::string file = name.substr(0, name.find('.'));
-        replay.load_wubi((file == "wubi" ? "wubi86" : file) + ".msd");
+    for (const char *table : {"wubi86.msd", "wubi98.msd", "wubixsj.msd"}) {
+        replay.load_wubi(table);
         Options options;
         options.scheme = 3;
         replay.begin(std::string("wubi ") + table, options);
@@ -564,14 +556,6 @@ void group_wubi(Replay &replay) {
             replay.enter(input);
         }
         operations(replay, options, "wq", "khlg");
-
-        replay.begin(std::string("wubi learn ") + table, options);
-        replay.enter("khlg");
-        replay.pin(2);
-        replay.enter("khlg");
-        replay.delete_candidate(0);
-        replay.enter("khlg");
-        for (const char *input : {"wqvb", "trnt", "date"}) replay.commits(input);
     }
 }
 

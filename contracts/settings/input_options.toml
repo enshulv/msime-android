@@ -7,12 +7,15 @@ scope = "engine"
 effect = "none"
 secret = false
 title = "中文标点"
+title_en = "Chinese punctuation"
 member = "chinese_punctuation"
 option_id = 11
 page = "language"
 section = "标点与转换"
+section_en = "Punctuation and conversion"
 order = 90
 synonyms = ["英文标点"]
+synonyms_en = ["English punctuation"]
 
 [[setting]]
 key = "android.full_width"
@@ -23,12 +26,15 @@ scope = "engine"
 effect = "none"
 secret = false
 title = "全角字符"
+title_en = "Full-width characters"
 member = "full_width"
 option_id = 12
 page = "language"
 section = "标点与转换"
+section_en = "Punctuation and conversion"
 order = 80
 synonyms = ["半角"]
+synonyms_en = ["half width"]
 
 [[setting]]
 key = "android.fuzzy_rules"
@@ -41,14 +47,17 @@ scope = "engine"
 effect = "none"
 secret = false
 title = "模糊音"
+title_en = "Fuzzy pinyin"
 member = "fuzzy_rules"
 cpp_type = "uint32_t"
 page = "language"
 section = "模糊音"
+section_en = "Fuzzy pinyin"
 order = 60
 flags = true
 labels = ["z / zh", "c / ch", "s / sh", "n / l", "f / h", "r / l", "an / ang", "en / eng", "in / ing", "ian / iang", "uan / uang"]
 synonyms = ["模糊拼音"]
+synonyms_en = ["fuzzy matching"]
 
 [[setting]]
 key = "android.jianpin"
@@ -59,13 +68,17 @@ scope = "engine"
 effect = "none"
 secret = false
 title = "简拼与混拼"
+title_en = "Abbreviated and mixed pinyin"
 member = "jianpin_enabled"
 option_id = 1
 page = "candidates"
 section = "拼音"
+section_en = "Pinyin"
 order = 10
 summary = "nh → 你好"
+summary_en = "nh → ni hao"
 synonyms = ["首字母"]
+synonyms_en = ["initials"]
 
 [[setting]]
 key = "android.learning"
@@ -73,15 +86,19 @@ storage = "opt_learning"
 type = "bool"
 default = true
 scope = "engine"
+applied = "app"
 effect = "none"
 secret = false
 title = "选词调频与用户词库"
+title_en = "Learn from choices and save to the user dictionary"
 member = "learning_enabled"
 option_id = 10
 page = "candidates"
 section = "学习"
+section_en = "Learning"
 order = 50
 synonyms = ["调频", "记忆"]
+synonyms_en = ["ranking", "memory"]
 
 [[setting]]
 key = "android.uppercase_literal"
@@ -92,10 +109,12 @@ scope = "engine"
 effect = "none"
 secret = false
 title = "大写开头原样输入"
+title_en = "Keep input that starts with a capital"
 member = "uppercase_literal"
 option_id = 15
 page = "candidates"
 section = "拼音"
+section_en = "Pinyin"
 order = 40
 
 [[setting]]
@@ -108,12 +127,15 @@ effect = "none"
 secret = false
 windows_default = true
 title = "长词前缀补全"
+title_en = "Complete long words"
 member = "prefix_completion_enabled"
 option_id = 3
 page = "candidates"
 section = "拼音"
+section_en = "Pinyin"
 order = 30
 synonyms = ["联想"]
+synonyms_en = ["predictions"]
 
 [[setting]]
 key = "association.sentence_wordlattice"
@@ -126,12 +148,15 @@ secret = false
 windows_default = false
 default_reason = "安卓已发布版本的默认值不改"
 title = "整句输入（词格）"
+title_en = "Sentence input (word lattice)"
 member = "sentence_enabled"
 option_id = 2
 page = "candidates"
 section = "拼音"
+section_en = "Pinyin"
 order = 20
 synonyms = ["整句"]
+synonyms_en = ["sentence"]
 
 [[setting]]
 key = "input.character_set"
@@ -144,13 +169,17 @@ scope = "engine"
 effect = "none"
 secret = false
 title = "繁体输出"
+title_en = "Traditional Chinese output"
 member = "traditional"
 option_id = 13
 page = "language"
 section = "标点与转换"
+section_en = "Punctuation and conversion"
 order = 70
 synonyms = ["繁简", "繁體"]
+synonyms_en = ["simplified", "traditional"]
 labels = ["简体", "繁体"]
+labels_en = ["Simplified", "Traditional"]
 
 [[setting]]
 key = "input.paired_punctuation"
@@ -158,13 +187,17 @@ storage = "opt_paired_punctuation"
 type = "bool"
 default = true
 scope = "engine"
+applied = "app"
 effect = "none"
 secret = false
 windows_default = true
 title = "成对标点补全"
+title_en = "Complete paired punctuation"
 member = "paired_punctuation"
 option_id = 14
 page = "language"
 section = "标点与转换"
+section_en = "Punctuation and conversion"
 order = 100
 synonyms = ["括号", "引号"]
+synonyms_en = ["brackets", "quotes"]

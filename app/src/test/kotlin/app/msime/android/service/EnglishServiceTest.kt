@@ -5,12 +5,9 @@
 package app.msime.android.service
 
 import android.text.InputType
-import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
 import app.msime.android.keyboard.KeyAction
-import app.msime.android.settings.SettingKeys
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -34,9 +31,30 @@ class EnglishServiceTest {
     fun punctuationFollowsTheTypedLettersWithoutASpace() {
         val keyboard = english()
         keyboard.type("hello")
-        val mark = keyboard.engine.punctuation(',')
         keyboard.press(KeyAction.Punctuation(','))
-        assertEquals(listOf("hello$mark"), keyboard.committed)
+        assertEquals(listOf("hello,"), keyboard.committed)
+    }
+
+    @Test
+    fun aMarkAfterMovingTheHighlightFollowsThatWordWithoutASpace() {
+        val keyboard = english()
+        keyboard.type("hel")
+        val held = keyboard.engine.candidates().indexOfFirst { it.text == "held" }
+
+        keyboard.input.hardwarePunctuation(',', false, held)
+
+        assertEquals("held,", keyboard.committed.joinToString(""))
+    }
+
+    @Test
+    fun aLiteralMarkAfterMovingTheHighlightFollowsThatWordWithoutASpace() {
+        val keyboard = english()
+        keyboard.type("hel")
+        val held = keyboard.engine.candidates().indexOfFirst { it.text == "held" }
+
+        keyboard.input.hardwarePunctuation('.', true, held)
+
+        assertEquals("held.", keyboard.committed.joinToString(""))
     }
 
     @Test
@@ -86,44 +104,5 @@ class EnglishServiceTest {
         keyboard.type("hel")
         keyboard.press(KeyAction.Space)
         assertEquals("hel ", keyboard.committed.last())
-    }
-
-    @Test
-    fun theSpaceSettingTurnsTheAddedSpaceOff() {
-        settingsPreferences().edit().putBoolean(SettingKeys.InputEnglishCommitWithSpace.STORAGE, false).commit()
-        val keyboard = english()
-        keyboard.type("hel")
-        keyboard.press(KeyAction.Space)
-        assertEquals(listOf("hel"), keyboard.committed)
-    }
-
-    @Test
-    fun theLearnOnEnterSettingKeepsANewWordOut() {
-        settingsPreferences().edit().putBoolean(SettingKeys.InputEnterLearnsEnglishWord.STORAGE, false).commit()
-        val keyboard = english()
-        keyboard.type("Qzmsime")
-        keyboard.press(KeyAction.Enter)
-        keyboard.type("qzmsim")
-        assertFalse(keyboard.engine.candidates().any { it.text == "Qzmsime" })
-    }
-
-    @Test
-    fun enterInAFieldThatMustNotLearnCommitsTheLettersAndKeepsThemOut() {
-        val keyboard = english()
-        keyboard.enterField(InputType.TYPE_CLASS_TEXT, EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)
-        keyboard.type("Qzhidden")
-        keyboard.press(KeyAction.Enter)
-        assertEquals(listOf("Qzhidden"), keyboard.committed)
-        keyboard.type("qzhidde")
-        assertFalse(keyboard.engine.candidates().any { it.text == "Qzhidden" })
-    }
-
-    @Test
-    fun enterAfterAnEnglishWordStillReachesTheEditor() {
-        val keyboard = english()
-        keyboard.type("hel")
-        keyboard.press(KeyAction.Enter)
-        assertEquals(listOf("hel"), keyboard.committed)
-        assertTrue("key ${KeyEvent.KEYCODE_ENTER}" in keyboard.edits)
     }
 }

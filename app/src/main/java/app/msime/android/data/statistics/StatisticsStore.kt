@@ -16,10 +16,16 @@ private const val DATABASE = "statistics.db"
 class StatisticsStore(context: Context) {
     private val context = context.applicationContext
 
-    fun add(increment: Increment, retention: Retention): Boolean {
-        val written = transaction { write(it, increment) }
-        if (written) transaction { purgeOncePerDay(it, increment.date, retention) }
-        return written
+    fun add(increments: List<Increment>, retention: Retention): Boolean {
+        if (increments.isEmpty()) return true
+        return open { database ->
+            inTransaction(database) { increments.forEach { increment -> write(database, increment) } }
+            try {
+                inTransaction(database) { purgeOncePerDay(database, increments.last().date, retention) }
+            } catch (ignored: SQLiteException) {
+            }
+            true
+        } ?: false
     }
 
     fun carryOver(chars: Long, keyPresses: Long): Boolean = transaction { insertCarriedOver(it, chars, keyPresses) }
@@ -53,6 +59,41 @@ class StatisticsStore(context: Context) {
         snapshot.carriedOver?.let { insertCarriedOver(database, it.chars, it.keyPresses) }
     }
 
+    fun mergeImported(snapshot: Snapshot): Boolean = transaction { database ->
+        if (rows(database, "SELECT date FROM cleanup WHERE id = 2") { true }.isNotEmpty()) return@transaction
+        for (day in snapshot.days) {
+            database.execSQL("INSERT OR IGNORE INTO day (date) VALUES (?)", arrayOf<Any>(day.date.toString()))
+            database.execSQL(
+                "UPDATE day SET chinese = chinese + ?, latin = latin + ?, digit = digit + ?, " +
+                    "punctuation = punctuation + ?, other = other + ?, active_ms = active_ms + ?, " +
+                    "key_presses = key_presses + ? WHERE date = ?",
+                arrayOf<Any>(
+                    day.chars.chinese,
+                    day.chars.latin,
+                    day.chars.digit,
+                    day.chars.punctuation,
+                    day.chars.other,
+                    day.activeMillis,
+                    day.keyPresses,
+                    day.date.toString()
+                )
+            )
+        }
+        for (hour in snapshot.hours) {
+            val slot = arrayOf<Any>(hour.date.toString(), hour.hour)
+            database.execSQL("INSERT OR IGNORE INTO hour (date, hour) VALUES (?, ?)", slot)
+            database.execSQL(
+                "UPDATE hour SET chars = chars + ?, active_ms = active_ms + ? WHERE date = ? AND hour = ?",
+                arrayOf<Any>(hour.chars, hour.activeMillis, hour.date.toString(), hour.hour)
+            )
+        }
+        snapshot.carriedOver?.let { added ->
+            val held = carriedOver(database) ?: CarriedOver(0, 0)
+            insertCarriedOver(database, held.chars + added.chars, held.keyPresses + added.keyPresses)
+        }
+        database.execSQL("INSERT OR REPLACE INTO cleanup (id, date) VALUES (2, 'imported')")
+    }
+
     fun clear(): Boolean {
         if (!exists()) return true
         return transaction { database ->
@@ -74,15 +115,19 @@ class StatisticsStore(context: Context) {
     }
 
     private fun transaction(change: (SQLiteDatabase) -> Unit): Boolean = open { database ->
+        inTransaction(database) { change(database) }
+        true
+    } ?: false
+
+    private fun inTransaction(database: SQLiteDatabase, change: () -> Unit) {
         database.beginTransaction()
         try {
-            change(database)
+            change()
             database.setTransactionSuccessful()
         } finally {
             database.endTransaction()
         }
-        true
-    } ?: false
+    }
 
     private fun write(database: SQLiteDatabase, increment: Increment) {
         val date = increment.date.toString()
@@ -125,7 +170,7 @@ class StatisticsStore(context: Context) {
     }
 
     private fun purgeOncePerDay(database: SQLiteDatabase, today: LocalDate, retention: Retention) {
-        val last = rows(database, "SELECT date FROM cleanup") { it.getString(0) }.firstOrNull()
+        val last = rows(database, "SELECT date FROM cleanup WHERE id = 1") { it.getString(0) }.firstOrNull()
         if (last == today.toString()) return
         retention.firstKept(today)?.let {
             database.delete("hour", "date < ?", arrayOf(it.toString()))

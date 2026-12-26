@@ -27,6 +27,15 @@ class ClipboardCaptureTest {
     }
 
     @Test
+    fun emptyOrDisallowedTextIsNotRecorded() {
+        assertFalse(capture.offer(""))
+        assertFalse(capture.offer(null))
+        allowed = false
+        assertFalse(capture.offer("密码"))
+        assertEquals(emptyList<String>(), history.entries())
+    }
+
+    @Test
     fun turningRecordingOffStopsItImmediately() {
         settings.setBool(SettingKeys.UtilityClipboardHistory.STORAGE, false)
         assertFalse(capture.offer("关掉之后复制的"))

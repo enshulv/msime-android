@@ -50,7 +50,6 @@ ACTIONS = {
     "clipboard": lambda s, wanted: s.expect_clipboard(**wanted),
     "pref": lambda s, *args: s.expect_pref(*args),
     "toggle_setting": lambda s, *args: s.toggle_setting(*args),
-    "choose_switch": lambda s, *args: s.choose_switch(*args),
     "add_phrase": lambda s, code, text: s.add_phrase(code, text),
 }
 
@@ -141,7 +140,6 @@ def run_case(device, case, out, keep=False):
     shot_dir.mkdir(parents=True)
     session = driver.Session(device, shot_dir, case.get("prefs", {}))
     session.soft_keyboard = case.get("soft_keyboard", True)
-    session.keep_files = case.get("keep_files", False)
     result = {"name": case["name"], "status": "PASS"}
     started = time.monotonic()
     try:

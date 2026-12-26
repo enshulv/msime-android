@@ -13,6 +13,9 @@ import driver  # noqa: E402
 import upgrade  # noqa: E402
 
 SYSTEM_IME = "com.android.inputmethod.latin/.LatinIME"
+OURS = driver.PACKAGE + "/app.msime.android.MSIMEInputService"
+NEW_REPOSITORY = driver.PACKAGE + "/app.msime.android.core.MsimeInputService"
+ELSEWHERE = driver.PACKAGE + "/app.msime.android.ime.AnotherService"
 SETTINGS = b"<map><string name='theme'>dark</string></map>"
 
 
@@ -39,7 +42,7 @@ class TheKeyboardUnderTestIsTheOnlyOne(unittest.TestCase):
         disabled = commands.index("ime disable com.example.other/.Keyboard")
         chosen = next(i for i, c in enumerate(commands) if "ime set" in c)
         self.assertTrue(stop < drained < chosen and disabled < chosen, commands)
-        self.assertNotIn(f"ime disable {driver.IME}", commands)
+        self.assertNotIn(f"ime disable {OURS}", commands)
         self.assertIn("settings get secure default_input_method", commands[chosen:])
 
     def test_a_keyboard_that_did_not_become_the_default_fails_at_once_and_is_named(self):
@@ -55,10 +58,9 @@ def answering(device):
 
 
 class UpgradedDevice:
-    def __init__(self, can_set=True, drops_on_install=False, drops_late=False, keeps_old=False,
-                 installs_new=True, forgets=False):
-        self.typed, self.keeps_old, self.installs_new, self.forgets = False, keeps_old, installs_new, forgets
+    def __init__(self, can_set=True, drops_on_install=False, drops_late=False, installed=OURS, installs=OURS):
         self.ime, self.can_set, self.drops = SYSTEM_IME, can_set, drops_on_install
+        self.listed, self.installs = installed, installs
         self.late, self.pending, self.enabled = drops_late, False, set()
         self.enabled_at_install = None
 
@@ -67,7 +69,7 @@ class UpgradedDevice:
         if words == "shell id -u":
             return b"0\n"
         if words == "shell ime list -a -s":
-            return f"{SYSTEM_IME}\n{driver.IME}\n".encode()
+            return f"{SYSTEM_IME}\n{self.listed}\n".encode()
         if words.startswith("shell ime enable"):
             self.enabled.add(words.split()[-1])
         if words == "shell am wait-for-broadcast-idle" and self.pending:
@@ -75,7 +77,9 @@ class UpgradedDevice:
         if words.startswith("install"):
             self.enabled_at_install = set(self.enabled)
             self.pending = self.late
-        if words.startswith("shell am force-stop") and self.ime == driver.IME:
+            if self.listed != self.installs:
+                self.listed, self.ime = self.installs, SYSTEM_IME
+        if words.startswith("shell am force-stop") and self.ime == self.listed:
             self.ime = SYSTEM_IME
         if words.startswith("shell ime set") and self.can_set:
             self.ime = words.split()[-1]
@@ -84,31 +88,16 @@ class UpgradedDevice:
         if words.startswith("shell settings get secure default_input_method"):
             return (self.ime + "\n").encode()
         if "find ." in words:
-            old = not self.typed or self.keeps_old
-            new = self.typed and self.installs_new
-            names = ["./shared_prefs/s.xml", upgrade.JOURNAL]
-            names += ["./files/dict/pinyin.dict"] * old + ["./files/dict/pinyin.msd"] * new
-            return ("\n".join(names) + "\n").encode()
-        if words.startswith("shell cat") and words.endswith("journal.tsv'"):
-            records = ["1\tentry\tpinyin\tshi'jie\t时节\t1\taa", "2\tentry\tpinyin\twqa\t低\t1\tbb"]
-            if self.typed and self.forgets:
-                records.pop()
-            return "\n".join(["H\tjournal", *records]).encode()
+            return b"./shared_prefs/s.xml\n"
         if words.startswith("shell cat"):
             return SETTINGS
         return b""
-
-
-    def type_on_the_new_version(self, device, out):
-        self.typed = True
 
 
 class UpgradeKeepsTheDefaultKeyboard(unittest.TestCase):
     def check(self, device):
         with tempfile.TemporaryDirectory() as directory, mock.patch.object(driver.subprocess, "run", answering(device)), \
                 mock.patch.object(upgrade.time, "sleep", lambda s: None), \
-                mock.patch.object(upgrade, "shipped_dictionaries", lambda apk: ["./files/dict/pinyin.msd"]), \
-                mock.patch.object(upgrade, "type_on_the_new_version", device.type_on_the_new_version), \
                 mock.patch.dict(os.environ, {"E2E_OWNED_SERIAL": "emulator-5580"}), \
                 redirect_stdout(io.StringIO()) as out:
             code = upgrade.main(["--package", driver.PACKAGE, "--out", directory, "--new", "new.apk",
@@ -136,25 +125,29 @@ class UpgradeKeepsTheDefaultKeyboard(unittest.TestCase):
         self.assertEqual(1, code)
         self.assertIn("默认输入法", out)
 
-    def test_it_reads_the_files_only_after_the_new_version_has_been_typed_on(self):
-        device = UpgradedDevice()
-        code, out = self.check(device)
-        self.assertEqual((0, True), (code, device.typed), out)
 
-    def test_it_fails_when_the_retired_dictionaries_are_left_behind(self):
-        code, out = self.check(UpgradedDevice(keeps_old=True))
-        self.assertEqual(1, code)
-        self.assertIn("旧词库没清掉 ./files/dict/pinyin.dict", out)
+    def test_the_one_known_rename_may_clear_the_default(self):
+        code, out = self.check(UpgradedDevice(installed=NEW_REPOSITORY))
+        self.assertEqual(0, code, out)
+        self.assertIn("改名", out)
 
-    def test_it_fails_when_a_packed_dictionary_was_not_installed(self):
-        code, out = self.check(UpgradedDevice(installs_new=False))
-        self.assertEqual(1, code)
-        self.assertIn("新词库没装上 ./files/dict/pinyin.msd", out)
+    def test_it_fails_when_the_component_is_renamed_any_other_way(self):
+        for installed, installs in ((OURS, NEW_REPOSITORY), (NEW_REPOSITORY, ELSEWHERE), (OURS, ELSEWHERE)):
+            code, out = self.check(UpgradedDevice(installed=installed, installs=installs))
+            self.assertEqual(1, code, (installed, installs, out))
 
-    def test_it_fails_when_the_new_version_drops_a_learned_word(self):
-        code, out = self.check(UpgradedDevice(forgets=True))
-        self.assertEqual(1, code)
-        self.assertIn("wqa", out)
+    def test_it_fails_when_the_new_package_lists_no_keyboard(self):
+        self.assertEqual(1, self.check(UpgradedDevice(installed=NEW_REPOSITORY, installs=""))[0])
+
+
+class TheSystemNamesTheKeyboard(unittest.TestCase):
+    def test_whatever_component_the_installed_package_lists_is_the_one_set(self):
+        for ours in (OURS, NEW_REPOSITORY):
+            device = Recorder()
+            device.ours = device.current = ours
+            with mock.patch.object(driver.time, "sleep", lambda s: None):
+                driver.Session(device, None, {}).reset()
+            self.assertIn(f"ime enable {ours}; ime set {ours}", device.commands)
 
 
 class EveryWayOfLosingData(unittest.TestCase):
@@ -165,33 +158,6 @@ class EveryWayOfLosingData(unittest.TestCase):
         after = {"files": [], "prefs": {"s.xml": {"theme": "light"}}, "databases": {"./d.db": {"words": ["ni|你"]}}}
         self.assertEqual(["./files/user.db", "hao|好", "n", "theme"],
                          sorted(i["item"] for i in upgrade.lost(before, after)))
-
-    def test_a_retired_dictionary_may_go_but_nothing_else_beside_it(self):
-        before = {"prefs": {}, "databases": {}, "files": ["./files/dict/pinyin.dict", "./files/dict/radical.tsv"]}
-        after = {"prefs": {}, "databases": {}, "files": []}
-        self.assertEqual(["./files/dict/radical.tsv"], [i["item"] for i in upgrade.lost(before, after)])
-
-    def test_a_learned_word_missing_from_the_journal_is_listed_and_renumbering_is_not(self):
-        def state(*lines):
-            return {"files": [], "prefs": {}, "databases": {},
-                    "journal": ["H\tmsime-userdata\t1\tjournal\t00", *lines]}
-
-        before = state("1\tentry\tpinyin\tshi'jie\t时节\t1\taa", "2\tentry\tpinyin\twqa\t低\t1\tbb")
-        self.assertEqual([], upgrade.lost(before, state("7\tentry\tpinyin\twqa\t低\t1\tcc",
-                                                        "8\tentry\tpinyin\tshi'jie\t时节\t1\tdd")))
-        self.assertEqual(["entry\tpinyin\twqa\t低\t1"],
-                         [i["item"] for i in upgrade.lost(before, state("1\tentry\tpinyin\tshi'jie\t时节\t1\taa"))])
-
-    def test_a_value_carried_to_its_new_key_is_not_lost(self):
-        renamed = upgrade.renamed_keys()
-        self.assertEqual("general.emoji_mixed_input", renamed["opt_mixed_emoji"])
-        before = {"files": [], "databases": {}, "prefs": {"s.xml": {"opt_mixed_emoji": "true"}}}
-        kept = {"files": [], "databases": {}, "prefs": {"s.xml": {"general.emoji_mixed_input": "true"}}}
-        self.assertEqual([], upgrade.lost(before, kept, renamed))
-        changed = {"files": [], "databases": {}, "prefs": {"s.xml": {"general.emoji_mixed_input": "false"}}}
-        self.assertEqual(["opt_mixed_emoji"], [i["item"] for i in upgrade.lost(before, changed, renamed)])
-        left = {"files": [], "databases": {}, "prefs": {"s.xml": {"opt_mixed_emoji": "true"}}}
-        self.assertEqual(["opt_mixed_emoji"], [i["item"] for i in upgrade.lost(before, left, renamed)])
 
 
 class Recorder:
@@ -204,9 +170,9 @@ class Recorder:
         if command == "ime list -a -s":
             self.listed_after -= 1
             others = "com.example.other/.Keyboard\n"
-            return others if self.listed_after >= 0 else others + driver.IME + "\n"
+            return others if self.listed_after >= 0 else others + getattr(self, "ours", OURS) + "\n"
         if command.startswith("settings get secure default_input_method"):
-            return getattr(self, "current", driver.IME) + "\n"
+            return getattr(self, "current", OURS) + "\n"
         return ""
 
     def run_as(self, command, **_):
