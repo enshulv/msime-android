@@ -239,7 +239,7 @@
 
 ### 已发布的键盘、按键反馈与剪贴板设置
 
-下表的键沿用已发布的存储键、存储类型和默认值。除 `utility.clipboard_history` 存 `clipboard_enabled` 外，存储键是键名去掉 `android.`。
+下表的键沿用已发布的存储键、存储类型和默认值，存储键是键名去掉 `android.`。`utility.clipboard_history` 是例外：默认值从开改为关，换了存储键，旧键 `clipboard_enabled` 里存过的值照搬过来。
 
 | 键 | 类型 | 默认 | 范围 | 说明 |
 |---|---|---|---|---|
@@ -257,7 +257,7 @@
 | `android.sound_volume` | 整数（百分比） | 0 | 0–100 | 0 用系统默认音量；不进设置页 |
 | `android.vibrate_ms`、`android.vibrate_long_ms` | 整数（毫秒） | 0 | 0–100 | 短按、长按震动时长；0 用系统触感反馈；不进设置页 |
 | `android.vibrate_amplitude` | 整数 | 0 | 0–255 | 0 用系统默认强度；时长为 0 时不起作用；不进设置页 |
-| `utility.clipboard_history` | 布尔 | 安卓开，Windows 关 | | 关时不记录剪贴板历史。从开切到关时清空全部历史，含置顶；历史不为空时先弹确认并写明条数，取消则保持开。本来就关着的用户，已有历史不动 |
+| `utility.clipboard_history` | 布尔 | 关 | | 关时不记录剪贴板历史。从开切到关时清空全部历史，含置顶；历史不为空时先弹确认并写明条数，取消则保持开。本来就关着的用户，已有历史不动 |
 | `android.clipboard_limit` | 整数（条） | 50 | 50、100、200、500、1000 | 剪贴板历史容量；置顶条目占满容量时，新内容不记 |
 
 `vibrate`、`sound` 两个旧布尔键在代码里只有声明，没有读取它们的地方。

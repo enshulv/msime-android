@@ -219,10 +219,10 @@ object SettingCatalog {
         ),
         SettingEntry(
             key = "utility.clipboard_history",
-            storage = "clipboard_enabled",
+            storage = "utility.clipboard_history",
             title = "记录剪贴板历史",
             scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = true),
+            control = SettingControl.Switch(default = false),
             page = SettingPage.DATA,
             section = "剪贴板",
             summary = "",
@@ -1541,7 +1541,7 @@ object SettingCatalog {
         ),
         SettingEntry(
             key = "appearance.tsf_preedit_style",
-            storage = "appearance.tsf_preedit_style",
+            storage = "appearance.inline_preedit_style",
             title = "行内预编辑样式",
             scope = SettingScope.APP,
             control = SettingControl.Choice(
@@ -1560,7 +1560,7 @@ object SettingCatalog {
                     "拼音",
                     "不显示"
                 ),
-                default = "pinyin",
+                default = "raw",
                 prefixes = emptyList()
             ),
             page = SettingPage.APPEARANCE,

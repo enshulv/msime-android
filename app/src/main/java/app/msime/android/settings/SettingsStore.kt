@@ -7,6 +7,23 @@ class SettingsStore(context: Context) {
     private val prefs: SharedPreferences =
         DefaultingPreferences(context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE))
 
+    init {
+        val clipboard = SettingKeys.UtilityClipboardHistory
+        carryOver(clipboard.MIGRATED_FROM, clipboard.STORAGE)
+        val inline = SettingKeys.AppearanceTsfPreeditStyle
+        carryOver(inline.MIGRATED_FROM, inline.STORAGE)
+    }
+
+    private fun carryOver(published: String, storage: String) {
+        if (!prefs.contains(published)) return
+        val edit = prefs.edit().remove(published)
+        when (val saved = prefs.all[published]) {
+            is Boolean -> edit.putBoolean(storage, saved)
+            is String -> edit.putString(storage, saved)
+        }
+        edit.apply()
+    }
+
     fun raw(): SharedPreferences = prefs
 
     fun getInt(key: String, def: Int): Int = prefs.getInt(key, def)
