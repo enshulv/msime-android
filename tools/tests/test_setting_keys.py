@@ -69,6 +69,17 @@ class HandwrittenSettingKeyTest(RealRepoTest):
         self.assertBlocked("settings", "%s: write each setting as a [[setting]] table" % path)
         self.assertNotIn("Traceback", "\n".join(str(f) for f in self.report().findings))
 
+    def test_the_reader_of_a_long_prefixed_choice_stays_within_the_line_limit(self):
+        self.write("contracts/settings/prefixed.toml",
+                   '[[setting]]\nkey = "helpcode.shuangpin_helpcode_schema"\n'
+                   'storage = "helpcode.shuangpin_helpcode_schema"\ntype = "enum"\nvalues = ["lantian"]\n'
+                   'prefixes = ["custom/"]\ndefault = "lantian"\nscope = "service"\nsecret = false\n'
+                   'title = "Schema"\n')
+        self.generate()
+        keys = self.read("app/src/main/java/app/msime/android/settings/SettingKeys.kt")
+        self.assertIn('startsWith', keys)
+        self.assertEqual([], [line for line in keys.splitlines() if len(line) > 120])
+
 
 if __name__ == "__main__":
     unittest.main()
