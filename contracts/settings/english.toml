@@ -8,10 +8,12 @@ effect = "none"
 secret = false
 windows_default = true
 title = "英文上屏后补空格"
+title_en = "Add a space after an English word"
 member = "english_commit_with_space"
 page = "candidates"
 section = "英文"
-order = 610
+section_en = "English"
+order = 700
 
 [[setting]]
 key = "input.enter_learns_english_word"
@@ -23,7 +25,9 @@ effect = "none"
 secret = false
 windows_default = true
 title = "回车记住英文词"
+title_en = "Learn English words committed with Enter"
 member = "enter_learns_english_word"
 page = "candidates"
 section = "英文"
-order = 620
+section_en = "English"
+order = 710

@@ -1,6 +1,5 @@
 #pragma once
 
-#include "msime/learning/user_dictionary.h"
 #include "msime/resources/dictionary.h"
 #include "msime/types/conversion.h"
 #include "msime/types/reading.h"
@@ -16,7 +15,7 @@ namespace msime {
 struct ZhuyinWord {
     std::string text;
     int64_t weight = 0;
-    bool user = false;
+    int32_t dictionary_weight = 0;
 };
 
 // Words read exactly as the given space-separated syllables, best first.
@@ -28,6 +27,6 @@ std::vector<Segment> convert_zhuyin(const std::vector<std::string> &syllables, c
 
 // The whole conversion followed by the words that can replace each tail, with the conversion's segments.
 Conversion decode_zhuyin(const std::string &keys, const ZhuyinParse &parse, const std::vector<FixedSpan> &fixed,
-                         const Dictionary *dict, const UserDictionary &user);
+                         const Dictionary *dict);
 
 } // namespace msime
