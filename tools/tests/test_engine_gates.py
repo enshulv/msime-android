@@ -141,6 +141,154 @@ class EngineGateTest(RepoTest):
     def test_failing_test_case_from_elsewhere_is_not_proof(self):
         self.assertEqual(1, self.unit_fix(self.report("pkg.OtherTest")).returncode)
 
+    def cases_fix(self, before, after, red=(), message="", extra=None, title="", others=()):
+        report = "".join('<testcase classname="pkg.ATest" name="%s">%s</testcase>'
+                         % (name, '<failure message="x"/>' if name in red else "")
+                         for name in ("kept", "first", "second", "has a space"))
+        report += "".join('<testcase classname="%s" name="%s"><failure message="x"/></testcase>' % other
+                          for other in others)
+        script = ("mkdir -p app/build/test-results/testDebugUnitTest\n"
+                  "echo '<testsuite>%s</testsuite>' > app/build/test-results/testDebugUnitTest/r.xml\n"
+                  "exit 1\n" % report)
+        self.commit("chore: wrapper", {"gradlew": "#!/bin/sh\n" + script, "app/src/main/kotlin/A.kt": "val a = 1\n",
+                                       "app/src/test/kotlin/ATest.kt": before})
+        self.git("branch", "-f", "base")
+        files = {"app/src/main/kotlin/A.kt": "val a = 2\n", "app/src/test/kotlin/ATest.kt": after}
+        self.commit("fix(app): a" + ("\n\n" + message if message else ""), dict(files, **(extra or {})))
+        os.environ["ANDROID_HOME"] = self.root
+        result = self.prove_red(title=title)
+        return result.returncode, result.stdout.decode("utf-8")
+
+    def suite(self, **cases):
+        return "class ATest {\n%s}\n" % "".join(
+            "    @Test\n    fun %s() {\n        check(%s)\n    }\n\n" % (name, body) for name, body in cases.items())
+
+    def test_every_new_case_has_to_be_red(self):
+        code, output = self.cases_fix(self.suite(kept="a"), self.suite(kept="a", first="b", second="c"), red=("first",))
+        self.assertEqual(1, code, output)
+        self.assertIn("ATest.second", output)
+        self.assertNotIn("ATest.first", output)
+        self.assertNotIn("ATest.kept", output)
+
+    def test_every_changed_case_has_to_be_red(self):
+        code, output = self.cases_fix(self.suite(kept="a", second="c"), self.suite(kept="a", first="b", second="d"),
+                                      red=("first",))
+        self.assertEqual(1, code, output)
+        self.assertIn("ATest.second", output)
+
+    def test_green_case_declared_as_unchanged_behavior_passes(self):
+        code, output = self.cases_fix(self.suite(), self.suite(first="b", second="c"), red=("first",),
+                                      message="Unchanged-behavior: ATest.second: the other direction stays as it was")
+        self.assertEqual(0, code, output)
+
+    def test_declaration_without_a_reason_is_not_enough(self):
+        code, output = self.cases_fix(self.suite(), self.suite(first="b", second="c"), red=("first",),
+                                      message="Unchanged-behavior: ATest.second:")
+        self.assertEqual(1, code, output)
+
+    def test_declaring_every_case_does_not_replace_the_proof(self):
+        code, output = self.cases_fix(self.suite(), self.suite(second="c"), red=("kept",),
+                                      message="Unchanged-behavior: ATest.second: stays")
+        self.assertEqual(1, code, output)
+
+    def test_case_that_only_moved_is_not_a_new_case(self):
+        before = self.suite(kept="a", second="c")
+        code, output = self.cases_fix(before, self.suite(second="c", kept="a", first="b"), red=("first",))
+        self.assertEqual(0, code, output)
+
+    def test_backquoted_case_names_are_read(self):
+        after = "class ATest {\n    @Test\n    fun `has a space`() = check(\"\"\"\nraw\n\"\"\" == a)\n}\n"
+        code, output = self.cases_fix(self.suite(), after, red=("kept",))
+        self.assertEqual(1, code, output)
+        self.assertIn("ATest.has a space", output)
+
+    def test_case_right_under_an_annotated_class_keeps_its_class_and_extent(self):
+        def annotated(**cases):
+            return "@RunWith(Runner::class)\n" + self.suite(**cases)
+
+        code, output = self.cases_fix(annotated(kept="a", second="c"), annotated(kept="a", second="d"), red=("kept",))
+        self.assertEqual(1, code, output)
+        self.assertIn("ATest.second", output)
+        self.assertNotIn("ATest.kept", output)
+
+    def test_fully_qualified_annotation_is_still_a_case(self):
+        after = self.suite(first="b", second="c").replace("@Test", "@org.junit.Test")
+        code, output = self.cases_fix(self.suite(), after, red=("first",))
+        self.assertEqual(1, code, output)
+        self.assertIn("ATest.second", output)
+
+    def test_class_on_the_same_line_as_its_annotation_keeps_its_cases_apart(self):
+        after = "@RunWith(Runner::class) " + self.suite(first="b", second="c")
+        code, output = self.cases_fix(self.suite(), after, red=("first",))
+        self.assertEqual(1, code, output)
+        self.assertIn("ATest.second", output)
+        self.assertNotIn("ATest.first", output)
+
+    def test_annotation_that_is_not_read_as_a_case_stops_the_gate(self):
+        after = self.suite(first="b").replace("\n}\n", "\n    @Test\n    fun <T> generic() = Unit\n}\n")
+        code, output = self.cases_fix(self.suite(), after, red=("first",))
+        self.assertEqual(1, code, output)
+        self.assertIn("认出 1 条用例，`@Test` 有 2 个", output)
+
+    def test_missing_declarations_are_printed_ready_to_paste(self):
+        code, output = self.cases_fix(self.suite(), self.suite(first="b", second="c", kept="d"), red=("first",))
+        self.assertEqual(1, code, output)
+        self.assertIn("\nUnchanged-behavior: ATest.kept: <理由>\n", output.replace("\r", ""))
+        self.assertIn("\nUnchanged-behavior: ATest.second: <理由>\n", output.replace("\r", ""))
+
+    def test_reason_of_punctuation_or_a_few_characters_is_not_accepted(self):
+        for reason in (".", "……。", "ok", "<理由>", "- - - -"):
+            with self.subTest(reason=reason):
+                self.setUp()
+                code, output = self.cases_fix(self.suite(), self.suite(first="b", second="c"), red=("first",),
+                                              message="Unchanged-behavior: ATest.second: " + reason)
+                self.assertEqual(1, code, output)
+
+    def test_same_name_red_in_another_class_does_not_count(self):
+        code, output = self.cases_fix(self.suite(), self.suite(first="b", second="c"), red=("first",),
+                                      others=(("pkg.BTest", "second"),))
+        self.assertEqual(1, code, output)
+        self.assertIn("ATest.second", output)
+
+    def test_same_class_name_in_another_package_does_not_count(self):
+        after = "package pkg\n" + self.suite(first="b", second="c")
+        code, output = self.cases_fix(self.suite(), after, red=("first",), others=(("q.ATest", "second"),))
+        self.assertEqual(1, code, output)
+        self.assertIn("ATest.second", output)
+
+    def test_inherited_case_counts_only_through_a_subclass(self):
+        base = "abstract class Base {\n    @Test\n    fun second() = check(c)\n}\n"
+        files = {"app/src/test/kotlin/Base.kt": base}
+        code, output = self.cases_fix(self.suite(), self.suite(first="b"), red=("first",), extra=files,
+                                      others=(("pkg.Unrelated", "second"),))
+        self.assertEqual(1, code, output)
+        self.assertIn("Base.second", output)
+        self.setUp()
+        files["app/src/test/kotlin/Sub.kt"] = "class Sub : Base()\n"
+        code, output = self.cases_fix(self.suite(), self.suite(first="b"), red=("first",), extra=files,
+                                      others=(("pkg.Sub", "second"),))
+        self.assertEqual(0, code, output)
+
+    def test_every_changed_engine_test_program_has_to_be_red(self):
+        runner = ("#!/bin/sh\necho '1/2 Test #1: a.one ....***Failed'\necho '2/2 Test #2: a.two ....   Passed'\n"
+                  "echo '  1 - a.one (Failed)'\nexit 8\n")
+        self.commit("chore: runner", {"tests/run_tests.sh": runner})
+        self.git("branch", "-f", "base")
+        files = {"engine/src/session.cpp": FIXED, "tests/a/one.cpp": "1\n", "tests/a/two.cpp": "2\n"}
+        self.commit("fix: double", files)
+        result = self.prove_red(title="")
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertIn("a.two", result.stdout.decode("utf-8"))
+        self.git("commit", "-q", "--amend", "-m", "fix: double\n\nUnchanged-behavior: a.two: stays")
+        result = self.prove_red(title="")
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+    def test_fix_title_without_product_changes_asks_for_test(self):
+        self.commit("fix(e2e): wait", {"tools/e2e.py": "x = 1\n", "tests/test.cpp": "// changed\n" + HOLLOW})
+        result = self.prove_red(title="fix(e2e): wait")
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertIn("没有产品代码改动，标题请用 `test`", result.stdout.decode("utf-8"))
+
     def coverage(self):
         return subprocess.run([sys.executable, "-B", os.path.join(TOOLS, "changed_coverage.py"), "--base", "base",
                                "--root", self.root], capture_output=True)
