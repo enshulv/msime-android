@@ -1,9 +1,5 @@
 # [EPIC] Windows 功能 + msime 九宫格拼音算法对齐与移植总纲（→ msime-android）
 
-写于立项时，现状以 [architecture.md](../architecture.md) 与各规格为准。
-
-<!-- 仓外快照：MSIME-Windows@d82203581061 本文是移植前的对照记录，不做引用核对，不当现状读 -->
-
 > 这是**总纲 / 跟踪 issue**，不是单个 PR 的任务。
 > 实现者请按「交付方式」拆分并逐项提交小 PR，**不要**在一个 PR 里完成全部内容。
 >

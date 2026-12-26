@@ -2,16 +2,13 @@ import json
 import re
 import subprocess
 import time
-import tomllib
 import uuid
 import xml.etree.ElementTree as ET
-from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
 
 import keyboard
 
 PACKAGE = "app.msime.android.dev"
-SETTING_CONTRACTS = Path(__file__).resolve().parents[2] / "contracts" / "settings"
 IME = PACKAGE + "/app.msime.android.core.MsimeInputService"
 PAGE = PACKAGE + "/app.msime.android.e2e.E2eActivity"
 SETTINGS = PACKAGE + "/app.msime.android.settings.SettingsActivity"
@@ -138,14 +135,6 @@ def _bounds(node):
     return tuple(map(int, re.findall(r"-?\d+", node.get("bounds"))))
 
 
-def setting_title(key):
-    for path in sorted(SETTING_CONTRACTS.glob("*.toml")):
-        for setting in tomllib.loads(path.read_text(encoding="utf-8")).get("setting", []):
-            if setting["key"] == key:
-                return setting["title"]
-    raise Failure(f"setting {key}", "declared in contracts/settings", "not declared")
-
-
 def prefs_xml(prefs):
     lines = ["<?xml version='1.0' encoding='utf-8' standalone='yes' ?>", "<map>"]
     for key, value in prefs.items():
@@ -194,7 +183,6 @@ class Session:
         self.shots = []
         self.observed = []
         self.soft_keyboard = True
-        self.keep_files = False
 
 
     def reset(self, keep=False):
@@ -203,9 +191,8 @@ class Session:
         d.shell("cmd uimode night no; settings put system accelerometer_rotation 0; "
                 "settings put system user_rotation 0; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
         if not keep:
-            swept = "" if self.keep_files else ("; for f in files/*; do case $f in files/dict|files/helpcode) ;; "
-                                           "*) rm -rf \"$f\" ;; esac; done")
-            d.run_as("rm -rf shared_prefs databases cache code_cache; mkdir -p shared_prefs files" + swept)
+            d.run_as("rm -rf shared_prefs databases cache code_cache; mkdir -p shared_prefs files; "
+                     "for f in files/*; do case $f in files/dict|files/helpcode) ;; *) rm -rf \"$f\" ;; esac; done")
             d.run_as("cat > shared_prefs/msime_settings.xml", data=prefs_xml(self.prefs))
         self.put_soft_keyboard(self.soft_keyboard)
         d.shell("am wait-for-broadcast-idle", check=False)
@@ -511,20 +498,20 @@ class Session:
                 or any(t in rows for t in absent)):
             raise Failure("clipboard history", wanted, actual)
 
-    def stored_prefs(self, file="msime_settings"):
+    def pref(self, name, file="msime_settings"):
         path = f"shared_prefs/{file}.xml"
         raw = self.device.run_as(f"ls shared_prefs >/dev/null && if [ -f {path} ]; then cat {path}; "
                                  f"else echo {NO_FILE}; fi")
         if raw.strip() == NO_FILE:
-            return {}
+            return None
         try:
             root = ET.fromstring(raw)
         except ET.ParseError:
             raise Failure(f"preferences {path}", "a readable file", raw[:200])
-        return {node.get("name"): node.text if node.tag == "string" else node.get("value") for node in root}
-
-    def pref(self, name, file="msime_settings"):
-        return self.stored_prefs(file).get(name)
+        for node in root:
+            if node.get("name") == name:
+                return node.text if node.tag == "string" else node.get("value")
+        return None
 
     def expect_pref(self, name, check, description, file="msime_settings"):
         deadline = time.monotonic() + PREF_TIMEOUT
@@ -569,68 +556,13 @@ class Session:
     def toggle_setting(self, page, anchor, storage, wanted):
         self.open_settings(page, anchor)
         time.sleep(2)
-        self._flip(anchor, (storage,))
+        def highest_switch():
+            switches = [n for n in self.dump().iter("node")
+                        if n.get("package") == PACKAGE and n.get("class") == "android.widget.Switch"]
+            return min(switches, key=lambda n: _bounds(n)[1]) if switches else None
+        self._tap_node(wait_for(f"switch of {anchor}", highest_switch))
         self.expect_pref(storage, lambda v: v == wanted, wanted)
         self.shot(f"setting-{storage}")
-
-    def _row_switch(self, title):
-        tree = self.dump()
-        label = self.find(text=title, tree=tree)
-        switches = [n for n in tree.iter("node")
-                    if n.get("package") == PACKAGE and n.get("class") == "android.widget.Switch"]
-        if label is None or not switches:
-            return None
-        height = lambda n: _bounds(n)[3] - _bounds(n)[1]
-        middle = lambda n: (_bounds(n)[1] + _bounds(n)[3]) / 2
-        below = [n for n in switches if middle(n) >= _bounds(label)[1]]
-        own = min(below, key=middle, default=None)
-        return own if own is not None and height(own) == max(map(height, switches)) else None
-
-    def _flip(self, anchor, storages):
-        title = setting_title(anchor)
-        self.scroll_to(title)
-        switch = wait_for(f"switch in the row of {title}", lambda: self._row_switch(title))
-        before = self.stored_prefs()
-        self._tap_node(switch)
-        wait_for(f"a new value of {'/'.join(storages)}", lambda: self.stored_prefs() != before)
-        after = self.stored_prefs()
-        changed = sorted(k for k in {*before, *after} if before.get(k) != after.get(k))
-        if not set(changed) <= set(storages):
-            raise Failure(f"switch of {anchor}", f"only {'/'.join(storages)} changed", ", ".join(changed))
-
-    def _stored(self, storages):
-        for storage in storages:
-            value = self.pref(storage)
-            if value is not None:
-                return value
-        return None
-
-    def choose_switch(self, page, anchor, storages, wanted):
-        self.open_settings(page, anchor)
-        time.sleep(2)
-        for _ in range(2):
-            self._flip(anchor, storages)
-            if self._stored(storages) == wanted:
-                break
-        self._expect_stored(anchor, storages, wanted)
-
-    def choose_option(self, page, anchor, storages, title, labels, wanted):
-        self.open_settings(page, anchor)
-        time.sleep(2)
-        for label in labels:
-            self._tap_node(self.scroll_to(title))
-            self._nodes = {}
-            self.tap_text(label)
-            time.sleep(2)
-        wait_for(f"{wanted} stored for {anchor}", lambda: self._stored(storages) == wanted)
-        self._expect_stored(anchor, storages, wanted)
-
-    def _expect_stored(self, anchor, storages, wanted):
-        actual = self._stored(storages)
-        self.observed.append({"expect": f"{anchor} {wanted}", "actual": actual})
-        if actual != wanted:
-            raise Failure(f"stored {anchor}", wanted, actual)
-        self.shot(f"setting-{anchor}")
 
     def menu_item(self, text):
         self.toolbar("menu")

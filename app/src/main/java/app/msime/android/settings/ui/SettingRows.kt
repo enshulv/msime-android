@@ -7,7 +7,15 @@ import android.widget.CompoundButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import app.msime.android.R
-import app.msime.android.settings.NetworkConsent
+import app.msime.android.credentials.CredentialEditor
+import app.msime.android.credentials.CredentialStatus
+import app.msime.android.services.SecretSave
+import app.msime.android.services.boundHost
+import app.msime.android.services.confirmSecret
+import app.msime.android.services.heldForAnotherAddress
+import app.msime.android.services.saveSecret
+import app.msime.android.services.targetHost
+import app.msime.android.settings.KeyChord
 import app.msime.android.settings.ProxyAddress
 import app.msime.android.settings.SettingControl
 import app.msime.android.settings.SettingEntry
@@ -28,7 +36,10 @@ class SettingRows(
     private val display: TraditionalDisplay,
     private val rules: Map<String, WriteRule>,
     private val importFont: (SettingEntry) -> Unit,
-    private val changed: (SettingEntry) -> Unit
+    private val changed: (SettingEntry) -> Unit,
+    private val replacements: Map<String, () -> String?> = emptyMap(),
+    private val prompts: ConsentPrompts = ConsentPrompts(context),
+    private val openCredentials: (Context) -> CredentialEditor = { CredentialEditor.open(it) }
 ) {
     private val preferences = SettingsStore(context).raw()
     private val dialogs = Dialogs(context, display)
@@ -43,7 +54,7 @@ class SettingRows(
             is SettingControl.Selection -> selection(entry, control)
             is SettingControl.TextList -> textList(entry)
             is SettingControl.Table -> text(entry)
-            SettingControl.Secret -> error("no secret setting is placed on a settings page")
+            SettingControl.Secret -> secret(entry)
         }
         parent.addView(row)
         return row
@@ -51,9 +62,14 @@ class SettingRows(
 
     private fun write(entry: SettingEntry, value: Any, revert: () -> Unit = {}, after: () -> Unit = {}) {
         val apply = {
+            val before = prompts.notices.pending()
             StoredSettings.write(preferences, entry, value)
             after()
             changed(entry)
+            prompts.refresh()
+            for (feature in prompts.notices.pending() - before.toSet()) {
+                prompts.ask(feature, display.text(entry.notice), declined = revert)
+            }
         }
         val rule = rules[entry.key]
         if (rule == null) apply() else rule.write(value, revert, apply)
@@ -65,22 +81,11 @@ class SettingRows(
         val row = Ui.switchRow(context, entry.title, entry.summary, current) { checked ->
             val button = toggle ?: return@switchRow
             val revert = { button.isChecked = !checked }
-            val store = { write(entry, checked, revert) }
-            if (checked && entry.notice.isNotEmpty()) afterNotice(entry, revert, store) else store()
+            write(entry, checked, revert)
         }
         toggle = descendant(row)
         toggle?.contentDescription = display.text(entry.title)
         return row
-    }
-
-    private fun afterNotice(entry: SettingEntry, revert: () -> Unit, store: () -> Unit) {
-        val consent = NetworkConsent(context)
-        if (!consent.needsNotice(entry.key, entry.notice)) return store()
-        val accept = {
-            consent.accept(entry.key, entry.notice)
-            store()
-        }
-        dialogs.confirm(entry.title, entry.notice, accept, revert)
     }
 
     private fun descendant(view: View): CompoundButton? {
@@ -110,9 +115,13 @@ class SettingRows(
     private fun choice(entry: SettingEntry, control: SettingControl.Choice): View {
         if (control.values.all { it is Boolean }) return switch(entry)
         fun index() = control.values.indexOf(StoredSettings.read(preferences, entry))
-        val shown = { control.labels.getOrElse(index()) { StoredSettings.read(preferences, entry).toString() } }
+        fun replacement() = replacements[entry.key]?.invoke()
+        val shown = {
+            replacement() ?: control.labels.getOrElse(index()) { StoredSettings.read(preferences, entry).toString() }
+        }
         return value(entry, shown) { refresh ->
-            dialogs.pick(entry.title, control.labels, index()) { which ->
+            val checked = if (replacement() == null) index() else -1
+            dialogs.pick(entry.title, control.labels, checked) { which ->
                 write(entry, control.values[which], after = refresh)
             }
         }
@@ -166,6 +175,10 @@ class SettingRows(
 
         "color" -> color(entry)
 
+        "chord" -> freeText(entry) {
+            if (it.isBlank()) "" else KeyChord.parse(it.trim())?.text()
+        }
+
         "proxy" -> freeText(entry) {
             if (it.isBlank()) "" else ProxyAddress.parse(it)?.toString()
         }
@@ -189,7 +202,9 @@ class SettingRows(
 
     private fun color(entry: SettingEntry): View {
         val values = listOf(AUTO_COLOR) + ThemeManager.PRESET_COLORS.map { "#%06X".format(it and 0xFFFFFF) }
-        val labels = listOf(context.getString(R.string.follow_theme)) + ThemeManager.PRESET_NAMES
+        val labels =
+            listOf(context.getString(R.string.follow_theme)) +
+                context.resources.getStringArray(R.array.theme_preset_names)
         fun current() = StoredSettings.read(preferences, entry) as String
         val shown = { labels.getOrElse(values.indexOf(current())) { current() } }
         return value(entry, shown) { refresh ->
@@ -218,9 +233,11 @@ class SettingRows(
         }
     }
 
+    private fun separator(): String = context.getString(R.string.list_separator)
+
     private fun selection(entry: SettingEntry, control: SettingControl.Selection): View {
         fun current() = (StoredSettings.read(preferences, entry) as List<*>).map { it.toString() }
-        val shown = { current().joinToString("、") { control.labels[control.values.indexOf(it)] } }
+        val shown = { current().joinToString(separator()) { control.labels[control.values.indexOf(it)] } }
         return value(entry, shown) { refresh ->
             val chosen = BooleanArray(control.values.size) { control.values[it] in current() }
             dialogs.pickMany(entry.title, control.labels, chosen) { picked ->
@@ -232,11 +249,69 @@ class SettingRows(
 
     private fun textList(entry: SettingEntry): View {
         fun current() = (StoredSettings.read(preferences, entry) as List<*>).map { it.toString() }
-        val shown = { current().joinToString("、").ifEmpty { context.getString(R.string.not_set) } }
+        val shown = { current().joinToString(separator()).ifEmpty { context.getString(R.string.not_set) } }
         return value(entry, shown) { refresh ->
             dialogs.text(entry.title, current().joinToString("\n"), lines = 4) { typed ->
                 val values = typed.split('\n', ',').map { it.trim() }.filter { it.isNotEmpty() }.distinct()
                 write(entry, values, after = refresh)
+            }
+        }
+    }
+
+    private fun secret(entry: SettingEntry): View {
+        val credentials = openCredentials(context)
+        val settings = SettingsStore(context)
+        fun moved() = credentials.heldForAnotherAddress(entry.key, settings)
+        val shown = {
+            val status = credentials.status(entry.key)
+            when {
+                status == CredentialStatus.Unreadable -> context.getString(R.string.secret_unreadable)
+
+                status !is CredentialStatus.Filled -> context.getString(R.string.not_set)
+
+                moved() -> context.getString(
+                    R.string.secret_moved,
+                    credentials.boundHost(entry.key) ?: context.getString(R.string.not_set),
+                    targetHost(entry.key, settings)
+                )
+
+                else -> context.getString(R.string.secret_filled, status.lastFour)
+            }
+        }
+        return value(entry, shown) { refresh ->
+            fun settle(result: SecretSave) {
+                val problem = when (result) {
+                    SecretSave.SAVED -> null
+
+                    SecretSave.NOT_SAVED -> context.getString(R.string.secret_not_saved)
+
+                    SecretSave.ADDRESS_CHANGED -> context.getString(
+                        R.string.secret_address_changed,
+                        targetHost(entry.key, settings) ?: context.getString(R.string.not_set)
+                    )
+                }
+                problem?.let { dialogs.message(entry.title, it) }
+                refresh()
+            }
+            val retype = {
+                val shownHost = targetHost(entry.key, settings)
+                val note = shownHost?.let { context.getString(R.string.secret_goes_to, it) }
+                dialogs.text(entry.title, "", secret = true, note = note) { typed ->
+                    settle(credentials.saveSecret(entry.key, typed, shownHost, settings))
+                }
+            }
+            if (!moved()) {
+                retype()
+            } else {
+                val shownHost = targetHost(entry.key, settings)
+                val reuse = context.getString(R.string.secret_reuse, shownHost)
+                dialogs.pick(entry.title, listOf(context.getString(R.string.secret_retype), reuse), -1) {
+                    if (it == 0) {
+                        retype()
+                    } else {
+                        settle(credentials.confirmSecret(entry.key, shownHost, settings))
+                    }
+                }
             }
         }
     }
