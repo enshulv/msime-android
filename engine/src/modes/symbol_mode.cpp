@@ -11,7 +11,7 @@ constexpr size_t kLimit = 200;
 
 class SymbolMode : public LocalMode {
   public:
-    SymbolMode() : LocalMode('S', &SchemeTraits::letter_modes, &SessionOptions::symbol_mode) {}
+    SymbolMode() : LocalMode(Guide::Symbol, &SchemeTraits::letter_modes, &SessionOptions::symbol_mode) {}
 
   protected:
     bool takes(const ModeContext &context, std::string_view, char ch) const override {
@@ -22,7 +22,7 @@ class SymbolMode : public LocalMode {
         std::vector<std::string> codes{std::string(code)};
         for (auto &pinyin : full_pinyin(query, code)) codes.push_back(std::move(pinyin));
         for (auto &symbol : symbols_by_code(codes, kLimit)) {
-            offer(query, out, std::move(symbol), source::kSymbol);
+            offer(query, out, std::move(symbol), Source::Symbol);
         }
     }
 };

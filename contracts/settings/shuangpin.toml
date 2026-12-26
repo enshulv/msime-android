@@ -1,0 +1,42 @@
+[[setting]]
+key = "android.shuangpin_custom"
+storage = "android.shuangpin_custom"
+type = "string"
+default = ""
+scope = "engine"
+applied = "app"
+secret = false
+title = "自定义双拼方案"
+member = "shuangpin_custom"
+effect = "clear"
+
+[[setting]]
+key = "appearance.candidate_window_preedit_shuangpin_quanpin"
+storage = "appearance.candidate_window_preedit_shuangpin_quanpin"
+type = "bool"
+default = false
+scope = "app"
+secret = false
+title = "预编辑条显示全拼"
+title_en = "Show full pinyin in the preedit bar"
+page = "appearance"
+section = "候选条"
+section_en = "Candidate bar"
+order = 260
+
+[[setting]]
+key = "input.shuangpin_preedit_mode"
+storage = "input.shuangpin_preedit_mode"
+type = "enum"
+values = ["shuangpin", "quanpin"]
+default = "shuangpin"
+scope = "app"
+secret = false
+title = "双拼预编辑"
+title_en = "Double pinyin preedit"
+page = "language"
+section = "输入方案"
+section_en = "Input scheme"
+order = 210
+labels = ["双拼键位", "全拼"]
+labels_en = ["Keys typed", "Full pinyin"]
