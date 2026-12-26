@@ -6,13 +6,15 @@ package app.msime.android.ime
 
 import android.content.Context
 import android.os.SystemClock
+import android.view.inputmethod.EditorInfo
 import app.msime.android.data.diagnostics.DiagnosticEvent
 import app.msime.android.data.diagnostics.DiagnosticLog
 import app.msime.android.data.diagnostics.diagnosticLog
 import app.msime.android.data.statistics.StatisticsRecorder
 import app.msime.android.settings.SettingsStore
 
-class ServiceRecords(private val statistics: StatisticsRecorder, private val diagnostics: DiagnosticLog) {
+class ServiceRecords(private val statistics: StatisticsRecorder, private val diagnostics: DiagnosticLog) :
+    KeyboardFeature {
     constructor(context: Context, settings: SettingsStore, privacy: PrivacyGate) : this(
         StatisticsRecorder(context, settings) { !privacy.sensitive },
         diagnosticLog(context) { privacy.sensitive }
@@ -23,11 +25,22 @@ class ServiceRecords(private val statistics: StatisticsRecorder, private val dia
         diagnostics.record(DiagnosticEvent.SERVICE_STARTED)
     }
 
-    fun stopped() = diagnostics.record(DiagnosticEvent.SERVICE_STOPPED)
+    fun stopped() {
+        statistics.flush()
+        diagnostics.record(DiagnosticEvent.SERVICE_STOPPED)
+    }
+
+    fun flush() = statistics.flush()
+
+    override fun inputStarted(info: EditorInfo?, restarting: Boolean) = statistics.flush()
+
+    override fun inputViewFinished() = statistics.flush()
+
+    override fun trimMemory() = statistics.flush()
 
     fun inputStarted(scheme: Int) = diagnostics.record(DiagnosticEvent.INPUT_STARTED, scheme = scheme)
 
-    fun committed(text: String) = statistics.committed(text)
+    override fun wrote(text: String) = statistics.committed(text)
 
     fun letterKey() = statistics.letterKey()
 

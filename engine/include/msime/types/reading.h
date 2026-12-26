@@ -1,5 +1,6 @@
 #pragma once
 
+#include "msime/types/grid_reading.h"
 #include "msime/types/segment.h"
 
 #include <string>
@@ -26,6 +27,11 @@ struct ZhuyinParse {
     }
 };
 
+struct SpelledKeys {
+    std::string spelling;
+    int keys = 0;
+};
+
 struct Reading {
     enum class Kind { None, Pinyin, Syllables, Grid, Code, Zhuyin };
 
@@ -33,12 +39,16 @@ struct Reading {
     std::string input;
     std::vector<std::vector<std::string>> syllables;
     std::string partial;
+    std::string partial_spelling;
+    std::vector<SpelledKeys> spelled;
+    std::vector<std::string> zero_initials;
     int keys_per_syllable = 0;
     bool wildcard = false;
     bool with_pinyin = false;
     bool pinyin_first = false;
     ZhuyinParse zhuyin;
     std::vector<FixedSpan> fixed;
+    GridReading grid;
 };
 
 } // namespace msime

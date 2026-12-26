@@ -8,7 +8,6 @@
 
 namespace msime {
 
-std::optional<Candidate> complete_long_word(const Candidate &first, const Dictionary &dict, const UserDictionary *user,
-                                            int min_chars);
+std::optional<Candidate> complete_long_word(const Candidate &first, const Dictionary &dict, int min_chars);
 
 } // namespace msime

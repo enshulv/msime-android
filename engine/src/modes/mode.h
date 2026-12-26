@@ -2,6 +2,7 @@
 
 #include "msime/types/candidate.h"
 #include "msime/types/key_result.h"
+#include "msime/types/mode_guide.h"
 #include "msime/types/space_action.h"
 #include "query/query.h"
 
@@ -39,9 +40,10 @@ class Mode {
                                              const std::vector<Candidate> &) const {
         return std::nullopt;
     }
-    virtual char guide() const { return '\0'; }
+    virtual Guide guide() const { return Guide::None; }
     virtual bool offered(const ModeContext &) const { return false; }
     virtual bool engaged(const ModeContext &, const CompositionView &) const { return false; }
+    virtual std::optional<std::string> spells_english(const Query &) const { return std::nullopt; }
     virtual bool query(const Query &query, std::vector<Candidate> &out) const = 0;
 };
 
@@ -60,6 +62,7 @@ class ModeSet {
     char active(const ModeContext &context, const CompositionView &composition) const;
     bool drops(const ModeContext &before, const ModeContext &after, const CompositionView &composition) const;
     bool query(const Query &query, std::vector<Candidate> &out) const;
+    std::optional<std::string> spells_english(const Query &query) const;
 
   private:
     template <typename Ask> auto first(Ask ask) const -> decltype(ask(std::declval<const Mode &>())) {

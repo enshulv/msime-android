@@ -33,14 +33,20 @@ class UserStore {
     bool read_only() const { return report_.newer_format || report_.read_failed; }
 
     bool commit(const std::vector<Record> &records);
+    // Between hold() and release() changes apply at once and reach the journal as one line.
+    void hold();
+    bool release();
     bool sync();
     bool compaction_due() const;
     bool compact();
     bool adopt(const std::vector<Record> &records);
+    std::string encode_state() const;
+    bool clear();
     void quarantine(const std::string &name, std::string_view content);
 
   private:
     void load();
+    bool write_line(const std::vector<Record> &records);
     std::string path(const char *name) const;
 
     std::string directory_;
@@ -50,6 +56,8 @@ class UserStore {
     UserState state_;
     LoadReport report_;
     std::string pending_;
+    std::vector<Record> held_;
+    bool holding_ = false;
     uint64_t next_sequence_ = 1;
     uint64_t snapshot_sequence_ = 0;
     uint64_t previous_journal_sequence_ = 0;

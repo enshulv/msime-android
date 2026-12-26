@@ -51,8 +51,8 @@ struct Fixture {
     Fixture(int argc, char **argv, const std::string &name) {
         std::setvbuf(stdout, nullptr, _IONBF, 0);
         dict_dir = argc > 1 ? argv[1] : "../../app/src/main/assets/dict";
-        const std::string pinyin_dict = dict_dir + "/pinyin.dict";
-        const std::string english_dict = dict_dir + "/english.dict";
+        const std::string pinyin_dict = dict_dir + "/pinyin.msd";
+        const std::string english_dict = dict_dir + "/english.msd";
         user_data = name + "_userdata";
         std::filesystem::remove_all(user_data);
         s = msime_create();

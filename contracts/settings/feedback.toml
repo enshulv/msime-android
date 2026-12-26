@@ -8,11 +8,15 @@ values = ["follow_system", "enabled", "disabled"]
 scope = "app"
 secret = false
 title = "按键震动"
+title_en = "Vibrate on key press"
 page = "keyboard"
 section = "按键与手势"
+section_en = "Keys and gestures"
 order = 40
 labels = ["跟随系统", "开启", "关闭"]
+labels_en = ["Follow system", "On", "Off"]
 synonyms = ["振动"]
+synonyms_en = ["vibration", "haptics"]
 
 [[setting]]
 key = "android.keep_uppercase"
@@ -22,10 +26,13 @@ default = false
 scope = "app"
 secret = false
 title = "大写锁定保持"
+title_en = "Keep caps lock"
 page = "keyboard"
 section = "按键与手势"
+section_en = "Keys and gestures"
 order = 90
 summary = "Shift 切换大写后保持，不自动复位"
+summary_en = "Stay in capitals after Shift switches case"
 
 [[setting]]
 key = "android.long_press_delay"
@@ -37,8 +44,10 @@ max = 700
 scope = "app"
 secret = false
 title = "长按延迟"
+title_en = "Long press delay"
 page = "keyboard"
 section = "按键与手势"
+section_en = "Keys and gestures"
 order = 60
 choices = [150, 250, 300, 450, 600]
 labels = ["150 ms", "250 ms", "300 ms", "450 ms", "600 ms"]
@@ -51,10 +60,13 @@ default = true
 scope = "app"
 secret = false
 title = "按键气泡"
+title_en = "Popup on key press"
 page = "keyboard"
 section = "按键与手势"
+section_en = "Keys and gestures"
 order = 30
 summary = "按下时在按键上方显示预览"
+summary_en = "Show a preview above the key while it is pressed"
 
 [[setting]]
 key = "android.sound_mode"
@@ -66,11 +78,15 @@ values = ["follow_system", "enabled", "disabled"]
 scope = "app"
 secret = false
 title = "按键音效"
+title_en = "Sound on key press"
 page = "keyboard"
 section = "按键与手势"
+section_en = "Keys and gestures"
 order = 50
 labels = ["跟随系统", "开启", "关闭"]
+labels_en = ["Follow system", "On", "Off"]
 synonyms = ["声音"]
+synonyms_en = ["sound"]
 
 [[setting]]
 key = "android.sound_volume"
@@ -82,6 +98,11 @@ max = 100
 scope = "app"
 secret = false
 title = "按键音量"
+title_en = "Key sound volume"
+page = "keyboard"
+section = "按键与手势"
+section_en = "Keys and gestures"
+order = 200
 
 [[setting]]
 key = "android.space_swipe_cursor"
@@ -91,10 +112,13 @@ default = true
 scope = "app"
 secret = false
 title = "空格滑动移动光标"
+title_en = "Slide on the space bar to move the cursor"
 page = "keyboard"
 section = "按键与手势"
+section_en = "Keys and gestures"
 order = 80
 summary = "组字时左右翻页，空闲时移动光标"
+summary_en = "Pages candidates while composing, moves the cursor otherwise"
 
 [[setting]]
 key = "android.swipe_symbol_direction"
@@ -106,11 +130,15 @@ values = ["off", "down", "up"]
 scope = "app"
 secret = false
 title = "字母键滑动符号"
+title_en = "Swipe on letter keys for symbols"
 page = "keyboard"
 section = "按键与手势"
+section_en = "Keys and gestures"
 order = 70
 labels = ["关闭", "向下滑动", "向上滑动"]
+labels_en = ["Off", "Swipe down", "Swipe up"]
 synonyms = ["角标"]
+synonyms_en = ["corner symbols"]
 
 [[setting]]
 key = "android.vibrate_amplitude"
@@ -122,6 +150,11 @@ max = 255
 scope = "app"
 secret = false
 title = "震动强度"
+title_en = "Vibration strength"
+page = "keyboard"
+section = "按键与手势"
+section_en = "Keys and gestures"
+order = 230
 
 [[setting]]
 key = "android.vibrate_long_ms"
@@ -133,6 +166,13 @@ max = 100
 scope = "app"
 secret = false
 title = "长按震动时长"
+title_en = "Long press vibration length"
+page = "keyboard"
+section = "按键与手势"
+section_en = "Keys and gestures"
+order = 220
+unit = "毫秒"
+unit_en = " ms"
 
 [[setting]]
 key = "android.vibrate_ms"
@@ -144,3 +184,10 @@ max = 100
 scope = "app"
 secret = false
 title = "按键震动时长"
+title_en = "Key press vibration length"
+page = "keyboard"
+section = "按键与手势"
+section_en = "Keys and gestures"
+order = 210
+unit = "毫秒"
+unit_en = " ms"

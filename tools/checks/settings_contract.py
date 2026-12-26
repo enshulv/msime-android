@@ -1,3 +1,4 @@
+import re
 import subprocess
 import sys
 import tomllib
@@ -10,6 +11,8 @@ GENERATOR = "tools/generate_settings.py"
 APP_SOURCES = "app/src/main"
 ENGINE_PREFIX = "opt_"
 BOUNDARIES = "contracts/boundaries.toml"
+SPLIT_KEY = re.compile(r"SettingKeys\.\w+\.STORAGE\s*,\s*(?:\w+\s*=\s*)?SettingKeys\.\w+\.(?:DEFAULT\b|VALUES\b(?!\[))"
+                       r"|\bval\s+\w+\s*=\s*SettingKeys\.\w+\.(?:STORAGE|DEFAULT)\b")
 
 
 def check(repo, files, report):
@@ -26,6 +29,17 @@ def check(repo, files, report):
                    "运行 python3 %s，把生成文件一起提交；生成文件不手改" % GENERATOR)
         return
     _handwritten_keys(repo, report)
+    _split_keys(repo, report)
+
+
+def _split_keys(repo, report):
+    for path in repo.under(APP_SOURCES):
+        if not path.endswith(".kt") or path in GENERATED:
+            continue
+        text = repo.text(path)
+        for match in SPLIT_KEY.finditer(text):
+            report.add("settings", path, "设置的键名和默认值分开手传，两处可能写成不同的设置",
+                       "传整个键：settings.read(SettingKeys.名字) 或 choose(SettingKeys.名字)", text.count("\n", 0, match.start()) + 1)
 
 
 def _external_names(repo):

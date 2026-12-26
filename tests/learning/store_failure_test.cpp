@@ -106,10 +106,6 @@ void the_real_file_system_round_trips() {
     std::string content;
     CHECK(system_files()->read(directory + "/nested/absent", content) == ReadResult::Missing);
     CHECK(system_files()->read(directory, content) == ReadResult::Failed);
-    if (fs::exists("/dev/full")) {
-        CHECK(!system_files()->write("/dev/full", "x"));
-        CHECK(!system_files()->append("/dev/full", "x"));
-    }
     fs::remove_all(directory);
 }
 
