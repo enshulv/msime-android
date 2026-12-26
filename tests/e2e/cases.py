@@ -8,9 +8,9 @@ def expect(committed=None, preedit=None, **more):
     return ("expect", wanted)
 
 
-def case(name, *steps, field="text", prefs=None, known_fail=None, soft_keyboard=True):
+def case(name, *steps, field="text", prefs=None, known_fail=None, soft_keyboard=True, keep_files=False):
     return {"name": name, "steps": list(steps), "field": field, "prefs": prefs or {}, "known_fail": known_fail,
-            "soft_keyboard": soft_keyboard}
+            "soft_keyboard": soft_keyboard, "keep_files": keep_files}
 
 
 def words(name, first, second, prefs=None):
