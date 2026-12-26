@@ -32,6 +32,11 @@ DEFAULT_SOURCE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "NotoS
 
 def read_dict_values(path):
     data = open(path, "rb").read()
+    if data[:8] == b"MSDICT\0\0":
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "dictionary"))
+        import packed
+
+        return "".join(entry.text for entry in packed.read(path))
     if data[:8] != b"MSIME_D1":
         return ""
     count = struct.unpack_from("<I", data, 12)[0]
@@ -68,7 +73,8 @@ def collect():
             chars.add(ch)
         except UnicodeEncodeError:
             pass
-    for path in glob.glob(os.path.join(ASSETS, "dict", "*.dict")):
+    dictionaries = os.path.join(ASSETS, "dict")
+    for path in glob.glob(os.path.join(dictionaries, "*.dict")) + glob.glob(os.path.join(dictionaries, "*.msd")):
         for ch in read_dict_values(path):
             try:
                 ch.encode("gb2312")

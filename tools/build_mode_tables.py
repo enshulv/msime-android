@@ -149,11 +149,23 @@ def readings_by_character(text):
     return table
 
 
+def packed_entries(path):
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "dictionary"))
+    import packed
+
+    return packed.read(str(path))
+
+
 def character_weights(path):
     data = path.read_bytes()
-    if data[:8] != b"MSIME_D1":
-        sys.exit(f"{path}: not an MSIME_D1 dictionary")
     weights = {}
+    if data[:8] == b"MSDICT\0\0":
+        for entry in packed_entries(path):
+            if len(entry.text) == 1:
+                weights[entry.text] = max(entry.weight, weights.get(entry.text, 0))
+        return weights
+    if data[:8] != b"MSIME_D1":
+        sys.exit(f"{path}: neither an MSIME_D1 nor a packed dictionary")
     count = struct.unpack_from("<I", data, 12)[0]
     position = 16
     for _ in range(count):
@@ -197,7 +209,9 @@ def main():
     parser = argparse.ArgumentParser(description="生成符号编码表与拆字表")
     parser.add_argument("--cache", type=Path, required=True, help="上游原文件的缓存目录，缺的会下载")
     parser.add_argument("--out", type=Path, default=root / "app/src/main/assets/dict")
-    parser.add_argument("--dictionary", type=Path, default=root / "app/src/main/assets/dict/pinyin.dict")
+    shipped = root / "app/src/main/assets/dict"
+    default = shipped / ("pinyin.msd" if (shipped / "pinyin.msd").is_file() else "pinyin.dict")
+    parser.add_argument("--dictionary", type=Path, default=default)
     arguments = parser.parse_args()
     arguments.cache.mkdir(parents=True, exist_ok=True)
 
