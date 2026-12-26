@@ -211,7 +211,7 @@ class CandidateView : View {
         val multiPage = pageCount > 1
         val rightReserve = dp(if (multiPage) 68f else 47f)
         val leftReserve = if (page > 0) dp(24f) else 0f
-        leftArrow.set(0f, 0f, dp(24f), h)
+        leftArrow.set(0f, 0f, leftReserve, h)
         rightArrow.set(w - rightReserve, 0f, w - dp(44f), h)
         expandRect.set(w - dp(44f), 0f, w, h)
         slots.clear()
