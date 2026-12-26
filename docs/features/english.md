@@ -214,11 +214,11 @@ Windows 的空格键选高亮候选。安卓的空格键上屏敲的原文：手
 全拼、双拼的中文状态。取词条件全部满足：
 
 - `utility.mixed_candidates` 和 `general.cn_en_mixed_input` 开。
-- 输入全是字母，长度达到 `general.cn_en_mixed_input_min_chars`。
+- 输入全是字母。和输入完全相同的词从 2 个字母起就取；前缀补全要长度达到 `general.cn_en_mixed_input_min_chars`。
 
 规则：
 
-- 按前缀取单词，和输入相同的在前，其余按词频。
+- 和输入相同的在前，补全的词按词频。
 - 用词库写法，不跟随输入的大小写。
 - 没有短语，没有纠错。
 - `general.cn_en_mixed_input_first_page_count` 规定首页最多几个不同的英文词。同一个词的几种大小写算一个。
@@ -228,7 +228,7 @@ Windows 的空格键选高亮候选。安卓的空格键上屏敲的原文：手
 
 | 输入 | 条件 | 结果 |
 |---|---|---|
-| `hell` | 最少 5 | 没有英文 |
+| `hell` | 最少 5 | 有 hell，没有补全 |
 | `hello` | 最少 5 | 有 hello、hellos |
 | `hell` | 最少 4 | 有 hell、hello |
 | `githu` | 最少 1 | 没有英文（现行词库没有 github） |
