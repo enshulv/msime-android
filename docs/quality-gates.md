@@ -63,6 +63,7 @@ CI 用两个并行的 `unit` 作业跑应用单元测试，各跑约一半测试
 | 语言 | 新增 Java 文件、引入 Rust | `language` | `tools/check.py` |
 | 资源与二进制 | 随包文件、`res/raw`、`.jar`、`.aar` 和任何二进制文件没登记来源、许可，或 SHA256 对不上 | `asset` | `tools/check.py` |
 | 机密 | 提交了像密钥的字符串 | `secret` | `tools/check.py` |
+| 界面文字双语 | 有译文的语言缺一条、多一条，或字符串数组两边条目数不同；本来不翻译的写 `translatable="false"` | `translation` | `tools/check.py` |
 | 文档 | 链接失效；写到的本仓路径、命令、设置键、名字找不到；`AGENTS.md` 超长；决策记录状态与目录不符；技能指针不同步；规格没登记管哪些代码；硬规则没标明由谁守；清单与来源对不上；相对基线分支，`.github/context-baseline.json` 多了条目 | `docs-link`、`docs-agents`、`docs-note`、`docs-skill`、`docs-claude`、`docs-fact` | `tools/check.py` |
 | 规格会过期或缺一块 | 新增了用户看得到的设置（存进配置或是密钥，`internal` 里单列的除外）而没有任何规格写到它的键；改了设置的默认值、可选项、范围或删了设置，规格里写着旧值的那一行原样还在；规格用引号引用的界面文字代码里已经没有。规格只指向设置总表、没写具体值的不算。改规格，或在 PR 正文单独写一行「文档：不需要，理由」 | — | `tools/check_pr.py --base <基线>` |
 | 改行为要带测试 | 改了 `engine/src` 或 `app/src/main` 的代码，却没有新增或改动任何测试的内容；测试的断言净减少 | `tests` | `tools/check.py --base <基线>` |
