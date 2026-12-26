@@ -47,6 +47,12 @@ class KeyboardLayout(
     companion object {
         val QWERTY = KeyboardLayout(KeyboardLayouts::qwerty, 5f, 6f, 12f, 10, 236f, 0f, true)
 
+        val QWERTY_SEMICOLON = KeyboardLayout(KeyboardLayouts::qwertySemicolon, 5f, 6f, 12f, 10, 236f, 0f, true)
+
+        val ROMAJI = KeyboardLayout(KeyboardLayouts::romaji, 5f, 6f, 12f, 10, 236f, 0f, true)
+
+        val JIS = KeyboardLayout(KeyboardLayouts::jis, 4f, 3f, 8f, 12, 270f, 0f, false)
+
         val NINE_KEY = grid(KeyboardLayouts::nineKey)
 
         val ZHUYIN = grid(KeyboardLayouts::zhuyin)
@@ -54,6 +60,13 @@ class KeyboardLayout(
         val DATE_TIME = grid(ModeKeyboardRows::dateTime)
 
         val NUMBERS = grid(ModeKeyboardRows::numbers)
+
+        val FOURTEEN_KEY = letterGroups(KeyboardLayouts::fourteenKey)
+
+        val EIGHTEEN_KEY = letterGroups(KeyboardLayouts::eighteenKey)
+
+        private fun letterGroups(rows: () -> List<List<KeyboardLayouts.Key>>) =
+            KeyboardLayout(rows, 5f, 6f, 12f, 0, 236f, 0f, false)
 
         fun grid(rows: () -> List<List<KeyboardLayouts.Key>>) = KeyboardLayout(rows, 6f, 6f, 10f, 0, 0f, 0.95f, false)
     }

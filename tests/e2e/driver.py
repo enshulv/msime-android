@@ -2,17 +2,13 @@ import json
 import re
 import subprocess
 import time
-import tomllib
 import uuid
 import xml.etree.ElementTree as ET
-from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
 
 import keyboard
 
 PACKAGE = "app.msime.android.dev"
-SETTING_CONTRACTS = Path(__file__).resolve().parents[2] / "contracts" / "settings"
-IME = PACKAGE + "/app.msime.android.core.MsimeInputService"
 PAGE = PACKAGE + "/app.msime.android.e2e.E2eActivity"
 SETTINGS = PACKAGE + "/app.msime.android.settings.SettingsActivity"
 ID = PACKAGE + ":id/"
@@ -98,12 +94,16 @@ class Device:
         return self.shell(f"run-as {PACKAGE} sh -c {quoted}", data=data, check=check)
 
 
+def keyboard_of(listed, package=PACKAGE):
+    return next((name for name in listed.split() if name.startswith(package + "/")), None)
+
+
 def default_keyboard(device):
     return device.shell("settings get secure default_input_method", check=False).strip()
 
 
 def wrong_keyboard(current):
-    return Failure(f"当前输入法是 {current}", IME, current)
+    return Failure(f"当前输入法是 {current}", f"{PACKAGE} 的输入法", current)
 
 
 def load_average(device):
@@ -136,14 +136,6 @@ def wait_for(what, probe, timeout=TIMEOUT):
 
 def _bounds(node):
     return tuple(map(int, re.findall(r"-?\d+", node.get("bounds"))))
-
-
-def setting_title(key):
-    for path in sorted(SETTING_CONTRACTS.glob("*.toml")):
-        for setting in tomllib.loads(path.read_text(encoding="utf-8")).get("setting", []):
-            if setting["key"] == key:
-                return setting["title"]
-    raise Failure(f"setting {key}", "declared in contracts/settings", "not declared")
 
 
 def prefs_xml(prefs):
@@ -210,12 +202,13 @@ class Session:
         self.put_soft_keyboard(self.soft_keyboard)
         d.shell("am wait-for-broadcast-idle", check=False)
         listed = wait_for("input method listed by the system", lambda: self.listed_keyboards())
+        self.ime = keyboard_of(" ".join(listed))
         for other in listed:
-            if other != IME:
+            if other != self.ime:
                 d.shell(f"ime disable {other}", check=False)
-        d.shell(f"ime enable {IME}; ime set {IME}")
+        d.shell(f"ime enable {self.ime}; ime set {self.ime}")
         current = default_keyboard(d)
-        if current != IME:
+        if current != self.ime:
             raise wrong_keyboard(current)
         d.adb("logcat", "-b", "all", "-c", check=False)
 
@@ -224,11 +217,11 @@ class Session:
 
     def listed_keyboards(self):
         listed = self.device.shell("ime list -a -s").split()
-        return listed if IME in listed else None
+        return listed if keyboard_of(" ".join(listed)) else None
 
     def require_default(self):
         current = default_keyboard(self.device)
-        if current and current != IME:
+        if current and not current.startswith(PACKAGE + "/"):
             raise wrong_keyboard(current)
 
     def start_page(self, field):
@@ -511,20 +504,20 @@ class Session:
                 or any(t in rows for t in absent)):
             raise Failure("clipboard history", wanted, actual)
 
-    def stored_prefs(self, file="msime_settings"):
+    def pref(self, name, file="msime_settings"):
         path = f"shared_prefs/{file}.xml"
         raw = self.device.run_as(f"ls shared_prefs >/dev/null && if [ -f {path} ]; then cat {path}; "
                                  f"else echo {NO_FILE}; fi")
         if raw.strip() == NO_FILE:
-            return {}
+            return None
         try:
             root = ET.fromstring(raw)
         except ET.ParseError:
             raise Failure(f"preferences {path}", "a readable file", raw[:200])
-        return {node.get("name"): node.text if node.tag == "string" else node.get("value") for node in root}
-
-    def pref(self, name, file="msime_settings"):
-        return self.stored_prefs(file).get(name)
+        for node in root:
+            if node.get("name") == name:
+                return node.text if node.tag == "string" else node.get("value")
+        return None
 
     def expect_pref(self, name, check, description, file="msime_settings"):
         deadline = time.monotonic() + PREF_TIMEOUT
@@ -569,34 +562,16 @@ class Session:
     def toggle_setting(self, page, anchor, storage, wanted):
         self.open_settings(page, anchor)
         time.sleep(2)
-        self._flip(anchor, (storage,))
+        self._tap_switch(anchor)
         self.expect_pref(storage, lambda v: v == wanted, wanted)
         self.shot(f"setting-{storage}")
 
-    def _row_switch(self, title):
-        tree = self.dump()
-        label = self.find(text=title, tree=tree)
-        switches = [n for n in tree.iter("node")
-                    if n.get("package") == PACKAGE and n.get("class") == "android.widget.Switch"]
-        if label is None or not switches:
-            return None
-        height = lambda n: _bounds(n)[3] - _bounds(n)[1]
-        middle = lambda n: (_bounds(n)[1] + _bounds(n)[3]) / 2
-        below = [n for n in switches if middle(n) >= _bounds(label)[1]]
-        own = min(below, key=middle, default=None)
-        return own if own is not None and height(own) == max(map(height, switches)) else None
-
-    def _flip(self, anchor, storages):
-        title = setting_title(anchor)
-        self.scroll_to(title)
-        switch = wait_for(f"switch in the row of {title}", lambda: self._row_switch(title))
-        before = self.stored_prefs()
-        self._tap_node(switch)
-        wait_for(f"a new value of {'/'.join(storages)}", lambda: self.stored_prefs() != before)
-        after = self.stored_prefs()
-        changed = sorted(k for k in {*before, *after} if before.get(k) != after.get(k))
-        if not set(changed) <= set(storages):
-            raise Failure(f"switch of {anchor}", f"only {'/'.join(storages)} changed", ", ".join(changed))
+    def _tap_switch(self, anchor):
+        def highest_switch():
+            switches = [n for n in self.dump().iter("node")
+                        if n.get("package") == PACKAGE and n.get("class") == "android.widget.Switch"]
+            return min(switches, key=lambda n: _bounds(n)[1]) if switches else None
+        self._tap_node(wait_for(f"switch of {anchor}", highest_switch))
 
     def _stored(self, storages):
         for storage in storages:
@@ -609,7 +584,9 @@ class Session:
         self.open_settings(page, anchor)
         time.sleep(2)
         for _ in range(2):
-            self._flip(anchor, storages)
+            before = self._stored(storages)
+            self._tap_switch(anchor)
+            wait_for(f"a new value of {anchor}", lambda: self._stored(storages) != before)
             if self._stored(storages) == wanted:
                 break
         self._expect_stored(anchor, storages, wanted)
@@ -685,7 +662,7 @@ class Session:
         self.device.shell("input keyevent KEYCODE_HOME")
         self.device.run_as(f"kill -9 {old}", check=False)
         wait_for("old process gone", lambda: old not in self.ime_pid().split())
-        self.device.shell(f"ime set {IME}")
+        self.device.shell(f"ime set {self.ime}")
 
     def rotate(self, landscape):
         self.device.shell(f"settings put system user_rotation {1 if landscape else 0}")

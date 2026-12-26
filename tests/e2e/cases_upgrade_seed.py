@@ -11,9 +11,11 @@ CASES = [
          ("choose_option", "APPEARANCE", "appearance.tsf_preedit_style",
           ("appearance.inline_preedit_style", "appearance.tsf_preedit_style"),
           "行内预编辑样式", ("不显示", "拼音"), "pinyin"),
-         ("toggle_setting", "KEYBOARD", "android.popup_on_key_press", "popup_on_key_press", "false"),
-         ("toggle_setting", "LANGUAGE", "input.wubi_code_hint", "input.wubi_code_hint", "true"),
          ("choose_switch", "CANDIDATES", "general.emoji_mixed_input",
           ("general.emoji_mixed_input", "opt_mixed_emoji"), "true"),
+         ("choose_switch", "CANDIDATES", "general.kaomoji_mixed_input",
+          ("general.kaomoji_mixed_input", "opt_mixed_kaomoji"), "true"),
+         ("toggle_setting", "KEYBOARD", "android.popup_on_key_press", "popup_on_key_press", "false"),
+         ("toggle_setting", "LANGUAGE", "input.wubi_code_hint", "input.wubi_code_hint", "true"),
          ("field", "text"), keep_files=True),
 ]

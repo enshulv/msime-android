@@ -1,19 +1,26 @@
 #include "resources/loaded_tables.h"
 
+#include "msime/resources/latin_words.h"
 #include "msime/utf8.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cstdlib>
 #include <fstream>
+#include <memory>
+#include <mutex>
 #include <unordered_map>
 
 namespace msime {
 
 namespace {
 
-LocalTables &tables() {
-    static LocalTables instance;
-    return instance;
+std::atomic<const LocalTables *> g_published{nullptr};
+
+const LocalTables &tables() {
+    static const LocalTables empty;
+    const LocalTables *published = g_published.load();
+    return published ? *published : empty;
 }
 
 const std::vector<SymbolGroup> &builtin_symbol_groups() {
@@ -54,15 +61,52 @@ bool read_rows(const std::string &path, std::vector<std::vector<std::string>> &r
     return !rows.empty();
 }
 
+void read_word_list(const std::string &path, std::unordered_set<std::string> &words) {
+    std::ifstream in(path);
+    std::string line;
+    while (std::getline(in, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.empty() || line.front() == '#') continue;
+        words.insert(to_lower_ascii(line));
+    }
+}
+
+void read_frequencies(const std::string &path, std::unordered_map<std::string, int64_t> &frequencies) {
+    std::vector<std::vector<std::string>> rows;
+    if (!read_rows(path, rows)) return;
+    for (const auto &parts : rows) {
+        if (parts.size() < 2 || parts[0].front() == '#') continue;
+        frequencies.emplace(parts[0], std::atoll(parts[1].c_str()));
+    }
+}
+
 } // namespace
 
+std::optional<int64_t> syllable_frequency(const std::string &syllable) {
+    const auto &frequencies = tables().syllable_frequencies;
+    if (frequencies.empty()) return std::nullopt;
+    const auto found = frequencies.find(syllable);
+    return found == frequencies.end() ? 1 : found->second;
+}
+
+bool is_sensitive_word(const std::string &text) {
+    return tables().sensitive_words.count(to_lower_ascii(text)) != 0;
+}
+
 void load_local_tables(const std::string &dir) {
-    LocalTables &t = tables();
-    if (t.loaded) return;
+    static std::mutex loading;
+    const std::lock_guard<std::mutex> lock(loading);
+    static std::vector<std::unique_ptr<const LocalTables>> kept_for_readers;
+    if (tables().loaded) return;
+    auto fresh = std::make_unique<LocalTables>();
+    LocalTables &t = *fresh;
     std::string base = dir;
     if (!base.empty() && base.back() != '/' && base.back() != '\\') base.push_back('/');
 
     t.directory = base;
+    load_latin_words(base + "letters.msd");
+    read_word_list(base + "sensitive_words.txt", t.sensitive_words);
+    read_frequencies(base + "syllable_frequency.tsv", t.syllable_frequencies);
     auto read_tsv = [&](const std::string &name, std::vector<std::vector<std::string>> &rows) {
         return read_rows(base + name, rows);
     };
@@ -140,10 +184,14 @@ void load_local_tables(const std::string &dir) {
         t.symbol_codes.reserve(rows.size());
         for (auto &parts : rows) {
             if (parts.size() < 2 || parts[0].empty() || parts[1].empty()) continue;
-            t.symbol_codes.push_back({std::move(parts[0]), std::move(parts[1])});
+            const bool mixable = parts.size() > 2 && parts[2] == "1";
+            t.symbol_codes.push_back({std::move(parts[0]), std::move(parts[1]), mixable});
         }
     }
     t.loaded = !t.emoji_keys.empty() || !t.kaomoji_keys.empty() || !t.symbol_groups.empty();
+    if (!t.loaded && !kept_for_readers.empty()) return;
+    kept_for_readers.push_back(std::move(fresh));
+    g_published.store(kept_for_readers.back().get());
 }
 
 const std::vector<LocalTables::Radical> &radical_table() {

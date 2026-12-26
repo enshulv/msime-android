@@ -13,5 +13,6 @@ sleep 2.5
 "$ADB" shell input tap 416 2971 || true
 wait $INSTALL_PID || true
 tail -2 /tmp/msime_install.log
-"$ADB" shell ime enable app.msime.android.dev/app.msime.android.core.MsimeInputService || true
-"$ADB" shell ime set app.msime.android.dev/app.msime.android.core.MsimeInputService || true
+KEYBOARD=$("$ADB" shell ime list -a -s | tr -d '\r' | grep '^app\.msime\.android\.dev/' | head -n 1)
+"$ADB" shell ime enable "$KEYBOARD" || true
+"$ADB" shell ime set "$KEYBOARD" || true
