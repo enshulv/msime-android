@@ -26,6 +26,7 @@ import android.view.ViewGroup
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
+import app.msime.android.R
 import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 
@@ -70,14 +71,14 @@ class PanelView(context: Context) : LinearLayout(context) {
         tabBar.gravity = Gravity.CENTER_VERTICAL
         tabBar.setPadding(dp(6f), 0, dp(6f), 0)
         tabScroll.addView(tabBar)
-        addView(tabScroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(42f)))
+        addView(tabScroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44f)))
 
         pageView = PickerPageView(context)
         addView(pageView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
         actionBar = LinearLayout(context)
         actionBar.orientation = HORIZONTAL
-        actionBar.setPadding(dp(6f), dp(4f), dp(6f), dp(8f))
+        actionBar.setPadding(dp(6f), dp(2f), dp(6f), dp(4f))
         actionBar.gravity = Gravity.CENTER_VERTICAL
         addView(actionBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50f)))
         buildActionBar()
@@ -86,9 +87,9 @@ class PanelView(context: Context) : LinearLayout(context) {
     private fun buildActionBar() {
         actionBar.removeAllViews()
         addActionButton("ABC", 1.1f) { listener?.onBackToKeyboard() }
-        addActionButton("删除", 1.2f) { listener?.onBackspace() }
-        addActionButton("空格", 2.6f) { listener?.onSpace() }
-        addActionButton("回车", 1.2f) { listener?.onEnter() }
+        addActionButton(context.getString(R.string.panel_delete), 1.2f) { listener?.onBackspace() }
+        addActionButton(context.getString(R.string.panel_space), 2.6f) { listener?.onSpace() }
+        addActionButton(context.getString(R.string.panel_enter), 1.2f) { listener?.onEnter() }
     }
 
     private fun addActionButton(label: String, weight: Float, action: () -> Unit) {
@@ -101,7 +102,7 @@ class PanelView(context: Context) : LinearLayout(context) {
         tv.background = pill(colorKey, dp(8f))
         tv.setOnClickListener { action() }
         val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, weight)
-        lp.setMargins(dp(4f), dp(2f), dp(4f), dp(2f))
+        lp.setMargins(dp(4f), 0, dp(4f), 0)
         actionBar.addView(tv, lp)
     }
 
@@ -123,7 +124,7 @@ class PanelView(context: Context) : LinearLayout(context) {
         colorBg = pal.keyboardColor
         colorText = pal.candidateText
         colorDivider = pal.divider
-        colorTabInactive = (pal.candidateText and 0x00FFFFFF) or 0x80000000.toInt()
+        colorTabInactive = (pal.candidateText and 0x00FFFFFF) or 0xB3000000.toInt()
         colorKey = pal.altKeyBackground
         colorKeyText = pal.altKeyText
         regular = Fonts.regular(context)
@@ -138,6 +139,7 @@ class PanelView(context: Context) : LinearLayout(context) {
         tabViews.clear()
         tabBar.removeAllViews()
         selectedTab = selected
+        tabScroll.visibility = if (names == null) View.GONE else View.VISIBLE
         if (names == null) return
         for (index in names.indices) {
             val tab = TextView(context)
@@ -147,6 +149,8 @@ class PanelView(context: Context) : LinearLayout(context) {
             tab.gravity = Gravity.CENTER
             tab.setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
             tab.isSingleLine = true
+            tab.minHeight = dp(44f)
+            tab.minWidth = dp(44f)
             tab.setOnClickListener {
                 selectTab(index)
                 listener?.onTabSelected(index)

@@ -7,10 +7,13 @@ values = ["system", "none", "custom"]
 scope = "service"
 secret = false
 title = "代理方式"
+title_en = "Proxy"
 page = "online"
 section = "代理"
+section_en = "Proxy"
 order = 10
 labels = ["跟随系统", "直连", "自定义"]
+labels_en = ["Follow system", "Direct", "Custom"]
 
 [[setting]]
 key = "network.proxy_server"
@@ -20,8 +23,11 @@ default = ""
 scope = "service"
 secret = false
 title = "HTTP 代理地址（主机:端口）"
+title_en = "HTTP proxy address (host:port)"
 page = "online"
 section = "代理"
+section_en = "Proxy"
 order = 20
 editor = "proxy"
 summary = "仅在代理方式为自定义时使用"
+summary_en = "Used only when the proxy is custom"

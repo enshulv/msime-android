@@ -1,4 +1,7 @@
 nativeActiveMode (J)I static=true
 nativeAvailableModes (J)Ljava/lang/String; static=true
+nativeBindGlyphFilter (J)V static=true
 nativeBindLunarCalendar (J)V static=true
+nativeCloseListing (J)Z static=true
 nativeEnterMode (JC)Z static=true
+nativeListingOpen (J)Z static=true

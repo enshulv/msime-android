@@ -11,12 +11,21 @@ namespace msime {
 
 enum class DateCategory { Date, Time, Weekday, DateTime };
 
-std::optional<DateCategory> date_keyword(std::string_view keyword);
-bool is_english_date_keyword(std::string_view keyword);
-const char *date_category_label(DateCategory category);
+struct DateWord {
+    const char *typed;
+    const char *word;
+};
 
-std::vector<std::string> date_time_formats(DateCategory category, const LocalDateTime &moment,
-                                           const LunarCalendar *lunar);
+bool is_english_date_keyword(std::string_view keyword);
+std::optional<DateCategory> date_keyword(std::string_view keyword);
+std::optional<DateCategory> date_pinyin_keyword(std::string_view pinyin);
+const std::vector<DateWord> &date_words();
+const char *date_category_label(DateCategory category);
+const char *date_category_key(DateCategory category);
+std::optional<DateCategory> date_category_labelled(std::string_view label);
+
+std::vector<DateFormat> date_time_formats(DateCategory category, const LocalDateTime &moment,
+                                          const LunarCalendar *lunar);
 std::vector<std::string> day_formats(const LocalDateTime &day, const LunarCalendar *lunar);
 std::vector<std::string> month_formats(int year, int month);
 std::vector<std::string> clock_formats(const LocalDateTime &moment, bool seconds);

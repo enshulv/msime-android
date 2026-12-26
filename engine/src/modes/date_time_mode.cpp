@@ -1,3 +1,4 @@
+#include "learning/local_order.h"
 #include "modes/local_mode.h"
 
 #include "msime/date_formats.h"
@@ -116,19 +117,14 @@ std::optional<DateCategory> keyword_of(const Query &query, std::string_view code
     const ShuangpinDecode decoded = shuangpin_decode(shuangpin_profile(query.options.shuangpin), std::string(code));
     if (!decoded.complete) return std::nullopt;
     for (const auto &reading : decoded.readings) {
-        const std::string pinyin = join(reading, "");
-        if (pinyin != "riqi" && pinyin != "shijian" && pinyin != "xingqi" && pinyin != "riqishijian" &&
-            pinyin != "shijianriqi") {
-            continue;
-        }
-        return date_keyword(pinyin);
+        if (const auto category = date_pinyin_keyword(join(reading, ""))) return category;
     }
     return std::nullopt;
 }
 
 class DateTimeMode : public LocalMode {
   public:
-    DateTimeMode() : LocalMode('T', &SchemeTraits::number_modes, &SessionOptions::date_time_mode) {}
+    DateTimeMode() : LocalMode(Guide::DateTime, &SchemeTraits::number_modes, &SessionOptions::date_time_mode) {}
 
   protected:
     bool takes(const ModeContext &, std::string_view code, char ch) const override {
@@ -140,7 +136,7 @@ class DateTimeMode : public LocalMode {
         if (is_letters(code)) {
             const auto category = keyword_of(query, code);
             if (!category) return;
-            add(query, out, date_time_formats(*category, query.now, query.resources.lunar), *category);
+            add_ordered(query, out, *category);
             return;
         }
         const auto written = parse_written(std::string(code), query.now);
@@ -150,7 +146,7 @@ class DateTimeMode : public LocalMode {
             add(query, out, month_formats(written->moment.year, written->moment.month), DateCategory::Date);
             break;
         case Written::Shape::Day:
-            add(query, out, day_formats(written->moment, query.resources.lunar), DateCategory::Date);
+            add(query, out, day_formats(written->moment, query.resources.lunar()), DateCategory::Date);
             break;
         case Written::Shape::Clock:
             add(query, out, clock_formats(written->moment, written->seconds), DateCategory::Time);
@@ -162,10 +158,22 @@ class DateTimeMode : public LocalMode {
     }
 
   private:
+    static void add_ordered(const Query &query, std::vector<Candidate> &out, DateCategory category) {
+        std::vector<DateFormat> formats = date_time_formats(category, query.now, query.resources.lunar());
+        const char *name = date_category_key(category);
+        learning::arrange_dates(query.resources.user, name, formats);
+        learning::fix_dates(query.resources.user, name, formats);
+        for (auto &format : formats) {
+            Candidate *added =
+                offer(query, out, std::move(format.text), Source::DateTime, date_category_label(category));
+            if (added) added->key = learning::date_key(name, format.id);
+        }
+    }
+
     static void add(const Query &query, std::vector<Candidate> &out, std::vector<std::string> texts,
                     DateCategory category) {
         for (auto &text : texts) {
-            offer(query, out, std::move(text), source::kDateTime, date_category_label(category));
+            offer(query, out, std::move(text), Source::DateTime, date_category_label(category));
         }
     }
 };

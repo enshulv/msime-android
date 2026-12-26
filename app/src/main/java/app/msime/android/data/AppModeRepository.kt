@@ -5,7 +5,9 @@
 package app.msime.android.data
 
 import android.content.Context
+import app.msime.android.privacy.RecordPermit
 import java.io.File
+import java.io.FileInputStream
 import java.io.IOException
 
 class AppModeRepository(private val file: File, private val capacity: Int = CAPACITY) {
@@ -14,7 +16,22 @@ class AppModeRepository(private val file: File, private val capacity: Int = CAPA
 
     fun english(app: String): Boolean? = entries.firstOrNull { it.app == app }?.english
 
-    fun remember(app: String, english: Boolean) = place(Entry(app, english))
+    fun remember(permit: RecordPermit, app: String, english: Boolean) {
+        if (permit.current) place(Entry(app, english))
+    }
+
+    fun adopt(older: Map<String, Boolean>): Boolean {
+        val known = entries.mapTo(HashSet()) { it.app }
+        val added = older.filterKeys { isStorable(it) && it !in known }.toSortedMap()
+        entries.addAll(added.map { Entry(it.key, it.value) }.take(capacity - entries.size))
+        save(entries)
+        return try {
+            FileInputStream(file).use { it.fd.sync() }
+            file.readText() == text(entries)
+        } catch (ignored: IOException) {
+            false
+        }
+    }
 
     private fun place(entry: Entry) {
         if (!isStorable(entry.app) || entries.firstOrNull() == entry) return
@@ -53,13 +70,15 @@ class AppModeRepository(private val file: File, private val capacity: Int = CAPA
     }
 
     private fun save(entries: List<Entry>) {
-        val text = entries.joinToString("") { "${it.app}\t${code(it.english)}\n" }
+        val text = text(entries)
         try {
             pending.writeText(text)
             if (!pending.renameTo(file)) pending.delete()
         } catch (ignored: IOException) {
         }
     }
+
+    private fun text(entries: List<Entry>) = entries.joinToString("") { "${it.app}\t${code(it.english)}\n" }
 
     private fun code(english: Boolean) = if (english) ENGLISH else NATIVE
 
