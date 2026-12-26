@@ -7,8 +7,10 @@ package app.msime.android.data.diagnostics
 import android.content.Context
 import android.os.Build
 import app.msime.android.data.dataExecutor
+import app.msime.android.privacy.RecordPermit
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.read
 import java.io.File
 import java.io.IOException
 import java.io.OutputStream
@@ -25,7 +27,6 @@ private const val FAILURE_WAIT_SECONDS = 1L
 class DiagnosticLog(
     private val directory: File,
     private val enabled: () -> Boolean,
-    private val sensitive: () -> Boolean,
     private val environment: String,
     private val background: Executor,
     private val clock: () -> ZonedDateTime,
@@ -40,16 +41,17 @@ class DiagnosticLog(
         durationMillis: Long? = null,
         count: Long? = null,
         errorCode: Int? = null,
-        scheme: Int? = null
+        scheme: Int? = null,
+        permit: RecordPermit? = null
     ) {
-        if (!accepts(event)) return
+        if (!accepts(event, permit)) return
         val fields = listOf("duration_ms" to durationMillis, "count" to count, "error" to errorCode, "scheme" to scheme)
             .mapNotNull { (name, value) -> value?.let { " $name=$it" } }
         append(event.title() + fields.joinToString(""))
     }
 
     fun failure(event: DiagnosticEvent, error: Throwable) {
-        if (!accepts(event)) return
+        if (!accepts(event, null)) return
         append(event.title() + "\n" + trace(error))
         awaitWrites()
     }
@@ -77,7 +79,8 @@ class DiagnosticLog(
         written.await(FAILURE_WAIT_SECONDS, TimeUnit.SECONDS)
     }
 
-    private fun accepts(event: DiagnosticEvent): Boolean = enabled() && !(event.followsInput && sensitive())
+    private fun accepts(event: DiagnosticEvent, permit: RecordPermit?): Boolean =
+        enabled() && (!event.followsInput || permit?.current == true)
 
     private fun DiagnosticEvent.title() = "${module.name.lowercase()} ${name.lowercase()}"
 
@@ -122,16 +125,15 @@ class DiagnosticLog(
 }
 
 @Suppress("DEPRECATION")
-fun diagnosticLog(context: Context, sensitive: () -> Boolean): DiagnosticLog {
+fun diagnosticLog(context: Context): DiagnosticLog {
     val application = context.applicationContext
     val settings = SettingsStore(application)
     val version = application.packageManager.getPackageInfo(application.packageName, 0).versionName
     return DiagnosticLog(
         File(application.noBackupFilesDir, "diagnostics"),
         {
-            settings.getBool(SettingKeys.GeneralDiagnosticLog.STORAGE, SettingKeys.GeneralDiagnosticLog.DEFAULT)
+            settings.read(SettingKeys.GeneralDiagnosticLog)
         },
-        sensitive,
         "app=$version sdk=${Build.VERSION.SDK_INT} android=${Build.VERSION.RELEASE} model=${Build.MODEL}",
         dataExecutor,
         { ZonedDateTime.now() }

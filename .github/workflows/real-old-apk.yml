@@ -1,0 +1,118 @@
+name: real-old-apk
+on:
+  push:
+    branches: ["check/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-page:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@94baf225fe0a508e581a564467443d0e2379123b
+      - run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "cmake;3.22.1" >/dev/null
+      - run: |
+          bash gradlew assembleDebug --console=plain
+          mkdir apks
+          cp app/build/outputs/apk/debug/app-debug.apk apks/testpage.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: page
+          path: apks
+          retention-days: 3
+
+  build-new:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@94baf225fe0a508e581a564467443d0e2379123b
+      - run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "cmake;3.22.1" >/dev/null
+      - run: |
+          bash gradlew assembleRelease --console=plain
+          mkdir apks
+          cp app/build/outputs/apk/release/app-release-unsigned.apk apks/new.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: new
+          path: apks
+          retention-days: 3
+
+  device:
+    needs: [build-page, build-new]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: api34-0.11.0, api: 34, version: 0.11.0, asset: msime-android.apk, extra: ""}
+          - {name: api34-0.11.0-incognito, api: 34, version: 0.11.0, asset: msime-android.apk, extra: "--incognito"}
+          - {name: api30-0.11.0, api: 30, version: 0.11.0, asset: msime-android.apk, extra: "--crawl"}
+          - {name: api34-0.9.0, api: 34, version: 0.9.0, asset: msime-android.apk, extra: ""}
+          - {name: api34-0.8.3, api: 34, version: 0.8.3, asset: msime-android.apk, extra: ""}
+          - {name: api34-0.6.0, api: 34, version: 0.6.0, asset: msime-android.apk, extra: ""}
+          - {name: api34-zhuyin-0.11.0, api: 34, version: 0.11.0, asset: msime-android-zhuyin.apk, extra: ""}
+    name: ${{ matrix.name }}
+    env:
+      E2E_IMAGE: system-images;android-${{ matrix.api }};google_apis;x86_64
+      E2E_MEMORY: "4096"
+      E2E_CORES: "4"
+      E2E_BOOT_POLLS: "300"
+      PYTHONDONTWRITEBYTECODE: "1"
+      ASSET: ${{ matrix.asset }}
+      RELEASE: https://github.com/metasequoiaime/msime/releases/download/android-v${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: page
+          path: apks
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: new
+          path: apks
+      - name: fetch the released package and check its sha256
+        run: |
+          mkdir old
+          curl -fsSL --retry 3 -o "old/$ASSET" "$RELEASE/$ASSET"
+          curl -fsSL --retry 3 -o "old/$ASSET.sha256" "$RELEASE/$ASSET.sha256"
+          (cd old && sha256sum -c "$ASSET.sha256")
+      - run: |
+          test -e /dev/kvm && sudo chmod a+rw /dev/kvm
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "emulator" "$E2E_IMAGE" >/dev/null
+      - name: probe on the emulator
+        run: |
+          mkdir -p results
+          E2E_EMULATOR_LOG="$PWD/results/emulator.log" bash tests/e2e/emulator.sh \
+            python3 -u tests/e2e/real_old/probe.py --adb "$ANDROID_HOME/platform-tools/adb" \
+            --label "${{ matrix.name }}" --old "old/$ASSET" \
+            --new apks/new.apk --page apks/testpage.apk --out results ${{ matrix.extra }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ always() }}
+        with:
+          name: ${{ matrix.name }}
+          path: results
+          retention-days: 7

@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 from realrepo import RealRepoTest
-from support import JAVA, TOOLS, RepoTest
+from support import JAVA, TOOLS, RepoTest, run_checks
 
 import check_pr  # noqa: E402
 import format_check  # noqa: E402
@@ -27,8 +27,27 @@ class BaseComparisonTest(RepoTest):
         self.write("engine/src/session.cpp", "int a = 2;\n")
         self.assertBlocked("tests", "session.cpp", base="base")
 
+    def test_new_untracked_code_without_tests_is_blocked(self):
+        self.write("engine/src/providers/x.cpp", "int x;\n")
+        self.assertBlocked("tests", "providers/x.cpp", base="base")
+
+    def test_code_change_with_tests_passes(self):
+        self.write("engine/src/session.cpp", "int a = 2;\n")
+        self.write("tests/t.cpp", "int t = 2;\n")
+        self.assertClean(base="base")
+
     def test_comment_and_layout_only_change_passes(self):
         self.write("engine/src/session.cpp", "// note\nint  a =\n    1;\n")
+        self.assertClean(base="base")
+
+    def test_pure_move_passes(self):
+        os.makedirs(os.path.join(self.root, "engine/src/session"))
+        os.replace(os.path.join(self.root, "engine/src/session.cpp"),
+                   os.path.join(self.root, "engine/src/session/session.cpp"))
+        self.assertClean(base="base")
+
+    def test_docs_only_change_passes(self):
+        self.write("docs/a.md", "x\n")
         self.assertClean(base="base")
 
     def rewrite_contract(self, old, new):
@@ -37,6 +56,16 @@ class BaseComparisonTest(RepoTest):
             text = handle.read()
         self.assertIn(old, text)
         self.write("contracts/boundaries.toml", text.replace(old, new, 1))
+
+    def test_raising_a_ceiling_is_blocked(self):
+        self.write("engine/src/session.cpp", "int a = 2;\n")
+        self.write("tests/t.cpp", "int t = 2;\n")
+        self.rewrite_contract("max_lines = 500", "max_lines = 900")
+        self.assertBlocked("ratchet", "Session", base="base")
+
+    def test_lowering_a_ceiling_passes(self):
+        self.rewrite_contract("max_lines = 500", "max_lines = 400")
+        self.assertClean(base="base")
 
     def test_raising_unknown_license_ceiling_is_blocked(self):
         self.write("contracts/assets.toml", "max_unknown = 3\n")
@@ -64,6 +93,27 @@ class HookTest(RepoTest):
         self.assertEqual(2, result.returncode, result.stderr)
         self.assertIn("中文.java", result.stderr.decode("utf-8"))
 
+    def test_other_files_are_not_reported(self):
+        self.write(JAVA + "panels/Bad.java", "class A {}\n")
+        self.write("docs/a.md", "ok\n")
+        result = self.hook({"tool_input": {"file_path": os.path.join(self.root, "docs/a.md")}})
+        self.assertEqual(0, result.returncode, result.stderr)
+
+    def test_apply_patch_paths_are_read(self):
+        self.write("docs/a.md", "[x](gone.md)\n")
+        patch = "*** Begin Patch\n*** Update File: docs/a.md\n@@\n+[x](gone.md)\n*** End Patch\n"
+        for tool_input in ({"command": patch}, {"input": patch}, {"command": ["apply_patch", patch]}):
+            result = self.hook({"tool_name": "apply_patch", "cwd": self.root, "tool_input": tool_input})
+            self.assertEqual(2, result.returncode, (tool_input, result.stderr))
+
+    def test_unreadable_input_is_let_through(self):
+        for payload in ("not json", "", "[1]", {"tool_input": None}, {"tool_input": {"file_path": 3}}):
+            self.assertEqual(0, self.hook(payload).returncode, payload)
+
+    def test_file_outside_the_repository_is_ignored(self):
+        result = self.hook({"tool_input": {"file_path": os.path.abspath(__file__)}})
+        self.assertEqual(0, result.returncode, result.stderr)
+
 
 BODY = """## 改了什么
 简繁切换后候选立即更新。
@@ -87,6 +137,9 @@ class PullRequestTest(unittest.TestCase):
     def test_complete_pull_request_passes(self):
         self.assertEqual([], check_pr.check_pr("fix(engine): 候选立即更新", BODY))
 
+    def test_title_without_scope_passes(self):
+        self.assertEqual([], check_pr.check_pr("docs: 说明词库来源", BODY))
+
     def test_bad_title_is_blocked(self):
         self.assertIn("标题", "".join(check_pr.check_pr("更新代码", BODY)))
 
@@ -95,10 +148,25 @@ class PullRequestTest(unittest.TestCase):
         for name in ("改了什么", "归属", "验证", "独立审查", "已知限制"):
             self.assertIn(name, text)
 
+    def test_untouched_template_is_blocked(self):
+        with open(os.path.join(TOOLS, "..", ".github", "pull_request_template.md"), encoding="utf-8") as handle:
+            template = handle.read()
+        text = "".join(check_pr.check_pr("fix(engine): x", template))
+        for name in check_pr.SECTIONS:
+            self.assertIn(name, text)
+
+    def test_section_with_only_a_comment_is_empty(self):
+        body = BODY.replace("## 归属\n无", "## 归属\n<!-- 新增了哪些状态 -->")
+        self.assertIn("归属", "".join(check_pr.check_pr("fix: x", body)))
+
     def test_ai_markers_are_blocked(self):
         for marker in ("Co-Authored-By: A <a@example.invalid>", "🤖 Generated with [Claude Code](https://x)",
                        "Generated with Codex", "https://claude.ai/code/session_01abc", "Claude-Session: x"):
             self.assertIn("AI", "".join(check_pr.check_pr("fix: x", BODY + marker + "\n")), marker)
+
+    def test_prose_about_generation_passes(self):
+        body = BODY + "键名文件由脚本 generated with `tools/generate_settings.py`，Claude 与 Codex 的配置都指过去。\n"
+        self.assertEqual([], check_pr.check_pr("fix: x", body))
 
     def test_commit_messages(self):
         self.assertEqual([], check_pr.check_commit_message("feat(app): 加入面板\n\n正文\n# Co-Authored-By: x\n"))

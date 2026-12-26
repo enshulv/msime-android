@@ -11,7 +11,7 @@ constexpr size_t kLimit = 50;
 
 class RadicalMode : public LocalMode {
   public:
-    RadicalMode() : LocalMode('U', &SchemeTraits::letter_modes, &SessionOptions::radical_mode) {}
+    RadicalMode() : LocalMode(Guide::Radical, &SchemeTraits::letter_modes, &SessionOptions::radical_mode) {}
 
   protected:
     bool takes(const ModeContext &context, std::string_view, char ch) const override {
@@ -36,7 +36,7 @@ class RadicalMode : public LocalMode {
             bool listed = false;
             for (const auto &candidate : out) listed = listed || candidate.text == match.character;
             if (listed || out.size() >= kLimit) continue;
-            offer(query, out, match.character, source::kRadical, match.readings);
+            offer(query, out, match.character, Source::Radical, match.readings);
         }
     }
 };

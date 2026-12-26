@@ -4,7 +4,6 @@ int main(int argc, char **argv) {
     {
         Fixture fixture(argc, argv, "mixed");
         MsimeSession *s = fixture.s;
-        msime_set_option_by_key(s, "general.emoji_mixed_input", 1);
         // date time keyword
         msime_clear(s);
         type_letters(s, "rq");

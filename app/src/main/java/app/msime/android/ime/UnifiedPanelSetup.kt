@@ -1,0 +1,45 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ */
+package app.msime.android.ime
+
+import android.content.Context
+import app.msime.android.clipboard.ClipboardHistory
+import app.msime.android.core.MsimeEngine
+import app.msime.android.data.GlyphFilter
+import app.msime.android.data.RecentItems
+import app.msime.android.keyboard.KeyPopup
+import app.msime.android.privacy.PrivacyGate
+import app.msime.android.settings.SettingsStore
+
+fun rememberRecent(context: Context, privacy: PrivacyGate, text: String) =
+    privacy.permit()?.let { RecentItems(context).record(it, text) }
+
+fun unifiedPanel(
+    service: Context,
+    themed: () -> Context,
+    popup: () -> KeyPopup?,
+    settings: SettingsStore,
+    privacy: PrivacyGate,
+    languages: LanguageState,
+    clipboard: ClipboardHistory,
+    engine: () -> MsimeEngine
+): UnifiedPanelController {
+    val recents = RecentItems(service)
+    val contents = PanelContents(japaneseTables(service, languages, engine), recents, GlyphFilter::displayable)
+    val environment = object : UnifiedPanelController.Environment {
+        override val context: Context get() = themed()
+
+        override fun popup() = popup.invoke()
+
+        override fun copy(text: String) = service.copyToClipboard("item", text)
+
+        override fun notify(text: String) {
+            service.toast(text)
+        }
+
+        override fun clipboardLimit() = settings.clipboardLimit()
+    }
+    return UnifiedPanelController(environment, contents, clipboard, recents, privacy::permit)
+}
