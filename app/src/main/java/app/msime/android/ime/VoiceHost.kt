@@ -1,0 +1,336 @@
+package app.msime.android.ime
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.hardware.input.InputManager
+import android.inputmethodservice.InputMethodService
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewConfiguration
+import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.widget.FrameLayout
+import android.widget.ImageButton
+import android.widget.ImageView
+import android.widget.LinearLayout
+import app.msime.android.R
+import app.msime.android.core.MsimeEngine
+import app.msime.android.credentials.CredentialEditor
+import app.msime.android.credentials.CredentialVault
+import app.msime.android.engine.convertText
+import app.msime.android.home.MicPermissionActivity
+import app.msime.android.net.DiagnosticNetLog
+import app.msime.android.net.NetClient
+import app.msime.android.net.NetFeature
+import app.msime.android.panels.MicPress
+import app.msime.android.panels.MicZone
+import app.msime.android.panels.ToolbarView
+import app.msime.android.panels.VoiceCardView
+import app.msime.android.panels.VoicePanelView
+import app.msime.android.services.NetworkNotices
+import app.msime.android.services.voice.CuePlayer
+import app.msime.android.services.voice.MicrophoneRecorder
+import app.msime.android.services.voice.Recorder
+import app.msime.android.services.voice.Scheduler
+import app.msime.android.services.voice.TextConverter
+import app.msime.android.services.voice.VoicePhase
+import app.msime.android.services.voice.VoiceServices
+import app.msime.android.services.voice.VoiceSession
+import app.msime.android.services.voice.local.LocalVoice
+import app.msime.android.services.voice.localVoice
+import app.msime.android.services.voice.mainLoopExecutor
+import app.msime.android.services.voice.mainLoopScheduler
+import app.msime.android.services.voice.voiceWorkers
+import app.msime.android.settings.NetworkConsent
+import app.msime.android.settings.SettingsActivity
+import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.VoiceSettings
+import app.msime.android.theme.ThemeManager
+import app.msime.android.theme.Ui
+import java.util.concurrent.Executor
+
+class VoiceHost(
+    private val context: Context,
+    editor: EditorGateway,
+    private val info: () -> EditorInfo?,
+    private val composing: () -> Boolean,
+    private val closePanels: () -> Unit,
+    recorder: Recorder = MicrophoneRecorder(),
+    private val scheduler: Scheduler = mainLoopScheduler(),
+    background: Executor = voiceWorkers(),
+    credentials: CredentialEditor = CredentialEditor.open(context),
+    vault: CredentialVault = CredentialVault.open(context),
+    converter: TextConverter = TextConverter { it },
+    private val local: LocalVoice = localVoice(context, scheduler)
+) : KeyboardFeature {
+    constructor(
+        service: InputMethodService,
+        editor: EditorGateway,
+        engine: () -> MsimeEngine?,
+        closePanels: () -> Unit
+    ) : this(
+        context = service,
+        editor = editor,
+        info = { service.currentInputEditorInfo },
+        composing = { engine()?.composing() == true },
+        closePanels = closePanels,
+        converter = TextConverter { engine()?.convertText(it) ?: it }
+    )
+
+    private val store = SettingsStore(context)
+    private val settings = VoiceSettings(store)
+    private val privacy = PrivacyGate()
+    private val notices = NetworkNotices(store, NetworkConsent(context))
+    private val main = mainLoopExecutor()
+    private val client = NetClient(
+        store,
+        NetworkNotices.gate(context, store) { privacy.sensitive },
+        main,
+        DiagnosticNetLog.of(context),
+        credentials = vault
+    )
+    private val target = VoiceEditorTarget(editor)
+    private val session =
+        VoiceSession(recorder, target, main, scheduler, converter, CuePlayer(scheduler)) { render() }
+    private val voice = VoiceInput(
+        settings,
+        VoiceServices(settings, credentials, client, background, scheduler, local),
+        session,
+        ::facts,
+        { context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED },
+        { context.startActivity(MicPermissionActivity.intent(context)) },
+        { !notices.pending(NetFeature.VOICE) }
+    )
+
+    private val memoryWatch = MemoryPressure(local::memoryTight)
+
+    init {
+        context.registerComponentCallbacks(memoryWatch)
+    }
+
+    private val hotkeys = VoiceHotkeys(Shortcuts(), store)
+    private var holdingDevice: Int? = null
+    private val inputDevices = context.getSystemService(Context.INPUT_SERVICE) as InputManager
+    private val deviceWatch = object : InputManager.InputDeviceListener {
+        override fun onInputDeviceAdded(deviceId: Int) = Unit
+
+        override fun onInputDeviceChanged(deviceId: Int) = Unit
+
+        override fun onInputDeviceRemoved(deviceId: Int) = deviceRemoved(deviceId)
+    }
+
+    init {
+        inputDevices.registerInputDeviceListener(deviceWatch, null)
+    }
+
+    private var panel: VoicePanelView? = null
+    private var card: VoiceCardView? = null
+    private var toolbarView: ToolbarView? = null
+    private var button: ImageButton? = null
+    private var holding = false
+    private var panelShown = false
+
+    override fun attached(root: View) {
+        val keys: FrameLayout = root.findViewById(R.id.content_area)
+        val column: LinearLayout = root.findViewById(R.id.panel_root)
+        val panelView = VoicePanelView(root.context)
+        panelView.isClickable = true
+        panelView.visibility = View.GONE
+        panelView.listener = object : VoicePanelView.Listener {
+            override fun onCancel() = session.cancel()
+
+            override fun onDone() = session.finish()
+
+            override fun onOpenSettings() {
+                context.startActivity(
+                    Intent(context, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            }
+        }
+        keys.addView(
+            panelView,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
+        val cardView = VoiceCardView(root.context)
+        cardView.onCopy = ::copy
+        cardView.onClose = session::dismissCard
+        column.addView(cardView, 0)
+        panel = panelView
+        card = cardView
+        panelShown = false
+        render()
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    override fun toolbarBuilt(toolbar: ViewGroup) {
+        val themed = toolbar.context
+        val mic = ImageButton(themed)
+        mic.setImageResource(R.drawable.ic_mic)
+        mic.setColorFilter(ThemeManager.keyboardPalette(themed).candidateText)
+        mic.setBackgroundResource(android.R.drawable.list_selector_background)
+        mic.contentDescription = themed.getString(R.string.voice_mic)
+        mic.setOnClickListener { voice.micTapped() }
+        val press = micPress(mic)
+        mic.setOnTouchListener { _, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> press.down(event.rawX, event.rawY)
+                MotionEvent.ACTION_MOVE -> press.move(event.rawX, event.rawY)
+                MotionEvent.ACTION_UP -> press.up(event.rawX, event.rawY)
+                MotionEvent.ACTION_CANCEL -> press.cancel()
+            }
+            true
+        }
+        toolbarView = toolbar as ToolbarView
+        button = mic
+        refresh()
+    }
+
+    override fun inputStarted(info: EditorInfo?, restarting: Boolean) {
+        if (!restarting) dropShortcuts()
+        privacy.onEditor(info?.inputType ?: 0, info?.imeOptions ?: 0)
+        target.editorStarted(restarting)
+        refresh()
+    }
+
+    override fun viewUpdated() {
+        target.shown()
+        refresh()
+    }
+
+    override fun inputViewFinished() {
+        hotkeys.reset()
+        target.hidden()
+        session.keyboardHidden()
+    }
+
+    override fun selectionChanged(start: Int, end: Int, composingStart: Int, composingEnd: Int) {
+        if (target.cursorLeft(start, end, composingStart, composingEnd)) session.cursorLeftPreedit()
+    }
+
+    override fun key(event: KeyEvent): Boolean {
+        if (event.keyCode == KeyEvent.KEYCODE_BACK) return voice.backPressed()
+        if (shortcut(event)) return true
+        if (event.unicodeChar != 0) session.keyTyped()
+        return false
+    }
+
+    override fun keyUp(event: KeyEvent): Boolean = hotkeys.up(event.keyCode)
+
+    fun deviceRemoved(id: Int) {
+        if (id != holdingDevice) return
+        hotkeys.letGo()
+        hotkeys.reset()
+    }
+
+    private fun shortcut(event: KeyEvent): Boolean {
+        val idle = session.state.phase != VoicePhase.RECORDING
+        val handled = hotkeys.down(
+            Stroke(event.keyCode, ctrl = event.isCtrlPressed, meta = event.isMetaPressed, repeat = event.repeatCount)
+        )
+        if (idle && session.state.phase == VoicePhase.RECORDING) holdingDevice = event.deviceId
+        return handled
+    }
+
+    private fun dropShortcuts() {
+        hotkeys.reset()
+        session.keyboardHidden()
+    }
+
+    override fun destroyed() {
+        inputDevices.unregisterInputDeviceListener(deviceWatch)
+        session.destroy()
+        client.cancelAll()
+        context.unregisterComponentCallbacks(memoryWatch)
+        local.close()
+    }
+
+    private fun refresh() {
+        toolbarView?.pin(button.takeIf { voice.micVisible })
+        voice.settingsChanged()
+    }
+
+    private fun micPress(anchor: View) = MicPress(
+        ViewConfiguration.getLongPressTimeout(),
+        Ui.dp(anchor.context, TRAVEL_DP).toFloat(),
+        { millis, action -> scheduler.after(millis.toLong(), action) },
+        object : MicPress.Listener {
+            override fun tapped() {
+                anchor.performClick()
+            }
+
+            override fun holdStarted() {
+                holding = true
+                voice.micHeld()
+                render()
+            }
+
+            override fun moved(zone: MicZone) = Unit
+
+            override fun released(zone: MicZone) {
+                holding = false
+                voice.micReleased(zone)
+                render()
+            }
+        }
+    )
+
+    private fun facts(): EditorFacts {
+        val current = info()
+        return EditorFacts(
+            password = EditorTraits.isPassword(current?.inputType ?: 0),
+            noLearning = (current?.imeOptions ?: 0) and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0,
+            composing = composing()
+        )
+    }
+
+    private fun render() {
+        val state = session.state
+        card?.render(state.card)
+        val view = panel ?: return
+        val model = voicePanelModel(state, holding, settings.holdLock) { context.getString(it) }
+        if (model == null) {
+            view.visibility = View.GONE
+            panelShown = false
+            return
+        }
+        val opening = !panelShown && state.phase == VoicePhase.RECORDING
+        panelShown = true
+        if (opening) closePanels()
+        view.render(model)
+        view.visibility = View.VISIBLE
+    }
+
+    private fun copy(text: String) {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("voice", text))
+    }
+
+    private inner class Shortcuts : VoiceHotkeys.Target {
+        override val available: Boolean
+            get() = settings.enabled && !facts().password && target.current() != null
+        override val recording: Boolean
+            get() = session.state.phase == VoicePhase.RECORDING
+        override val spaceLocks: Boolean
+            get() = settings.holdLock
+
+        override fun hold() = voice.micHeld()
+
+        override fun release() = voice.micReleased(MicZone.NONE)
+
+        override fun toggle() = voice.micTapped()
+
+        override fun lock() = session.lock()
+
+        override fun cancel() = session.cancel()
+    }
+
+    private companion object {
+        const val TRAVEL_DP = 48f
+    }
+}

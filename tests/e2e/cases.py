@@ -8,9 +8,9 @@ def expect(committed=None, preedit=None, **more):
     return ("expect", wanted)
 
 
-def case(name, *steps, field="text", prefs=None, known_fail=None, soft_keyboard=True, keep_files=False):
+def case(name, *steps, field="text", prefs=None, known_fail=None, soft_keyboard=True):
     return {"name": name, "steps": list(steps), "field": field, "prefs": prefs or {}, "known_fail": known_fail,
-            "soft_keyboard": soft_keyboard, "keep_files": keep_files}
+            "soft_keyboard": soft_keyboard}
 
 
 def words(name, first, second, prefs=None):
@@ -166,10 +166,10 @@ CASES = [
          ("shot", "composing"), ("key", "space"), expect("中國", ""),
          ("toolbar", "trad"), ("type", "zhongguo"), ("key", "space"), expect("中國中国", "")),
     case("english-mode", ("key", "lang"), ("type", "hello"), expect("", "hello"), ("shot", "composing"),
-         ("key", "space"), expect("hello ", ""), ("key", "space"), expect("hello  ", ""),
-         ("key", "lang"), ("type", "nihao"), expect("hello  ", "ni hao")),
+         ("key", "space"), expect("hello", ""), ("key", "space"), expect("hello ", ""),
+         ("key", "lang"), ("type", "nihao"), expect("hello ", "ni hao")),
     case("english-shift", ("key", "lang"), ("key", "shift"), ("type", "ok"), expect("", "Ok"),
-         ("key", "space"), expect("Ok ", "")),
+         ("key", "space"), expect("Ok", "")),
     case("punctuation-chinese", ("key", ","), expect("，", ""), ("key", "."), expect("，。", ""),
          ("shot", "typed")),
     case("punctuation-space-turns-ascii", ("key", ","), expect("，", ""), ("key", "space"), expect(", ", "")),
@@ -255,7 +255,7 @@ CASES = [
          expect("phrasehello", "")),
 
     case("screens-settings", ("toolbar", "settings"), ("call", walk_settings)),
-    case("screens-dictionary", ("call", lambda s: s.menu_item("用户词库与短语")),
+    case("screens-dictionary", ("toolbar", "menu"), ("tap_text", "用户词库与短语"),
          ("call", lambda s: s.walk_screens("dictionary"))),
     case("screens-home",
          ("shell", "am start -W -n app.msime.android.dev/app.msime.android.home.HomeActivity"),

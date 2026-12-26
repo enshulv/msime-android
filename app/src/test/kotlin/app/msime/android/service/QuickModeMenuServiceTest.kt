@@ -9,22 +9,34 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import app.msime.android.core.MenuPanel
+import app.msime.android.data.GlyphFilter
 import app.msime.android.engine.activeMode
-import app.msime.android.ime.HardwareController
 import app.msime.android.ime.QuickModes
-import app.msime.android.ime.Stroke
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayout
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34], qualifiers = "zh-rCN")
 class QuickModeMenuServiceTest {
+    @Before
+    fun drawEveryGlyph() {
+        GlyphFilter.glyphs = { true }
+    }
+
+    @After
+    fun askTheDeviceAgain() {
+        GlyphFilter.glyphs = GlyphFilter.deviceGlyphs
+    }
+
     private fun ServiceHarness.modes(): QuickModes {
         val field = service.javaClass.getDeclaredField("quickModes").also { it.isAccessible = true }
         return field.get(service) as QuickModes
@@ -132,30 +144,16 @@ class QuickModeMenuServiceTest {
         assertEquals('V', keyboard.engine.activeMode())
     }
 
-    private fun ServiceHarness.numberPad(code: Int, char: Char) {
-        val controller = service.privately("hardware")!!.privately("controller") as HardwareController
-        controller.onKeyDown(Stroke(code, char), 0L)
-    }
-
-    private fun committedAfter(before: Int, code: Int, char: Char, after: Int): List<String> {
-        val keyboard = ServiceHarness()
-        keyboard.hardware(KeyEvent.KEYCODE_V)
-        keyboard.hardware(before)
-        keyboard.numberPad(code, char)
-        keyboard.hardware(after)
-        keyboard.hardware(KeyEvent.KEYCODE_SPACE)
-        return keyboard.committed
-    }
-
     @Test
-    fun theNumberPadDotAndSlashBelongToAnExpression() {
-        assertEquals(
-            listOf("4.5"),
-            committedAfter(KeyEvent.KEYCODE_9, KeyEvent.KEYCODE_NUMPAD_DIVIDE, '/', KeyEvent.KEYCODE_2)
-        )
-        assertEquals(
-            listOf("壹点伍"),
-            committedAfter(KeyEvent.KEYCODE_1, KeyEvent.KEYCODE_NUMPAD_DOT, '.', KeyEvent.KEYCODE_5)
-        )
+    fun theFunctionMenuLeavesOutTheQuickModesWhileSomethingIsBeingComposed() {
+        val keyboard = ServiceHarness()
+        keyboard.type("ni")
+        keyboard.service.onExpand()
+
+        val open = keyboard.service.javaClass.getDeclaredMethod("openMenuPanel").also { it.isAccessible = true }
+        open.invoke(keyboard.service)
+
+        val menu = keyboard.service.privately("menuPanel") as View
+        assertNull(menu.card("快捷模式"))
     }
 }

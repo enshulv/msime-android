@@ -28,4 +28,16 @@ JNIEXPORT jstring JNICALL Java_app_msime_android_engine_OutputNative_nativeConve
     return utf8_to_jstring(env, msime_convert_text(session_of(handle), value.c_str()));
 }
 
+JNIEXPORT jstring JNICALL Java_app_msime_android_engine_OutputNative_nativeKeyedText(JNIEnv *env, jclass, jlong handle,
+                                                                                     jstring text) {
+    std::string value = jstring_to_utf8(env, text);
+    return utf8_to_jstring(env, msime_keyed_text(session_of(handle), value.c_str()));
+}
+
+JNIEXPORT jstring JNICALL Java_app_msime_android_engine_OutputNative_nativeSimplifiedText(JNIEnv *env, jclass,
+                                                                                          jlong handle, jstring text) {
+    std::string value = jstring_to_utf8(env, text);
+    return utf8_to_jstring(env, msime_simplified_text(session_of(handle), value.c_str()));
+}
+
 } // extern "C"

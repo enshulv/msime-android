@@ -22,10 +22,50 @@ class StatisticsStoreTest {
     private fun increment(date: LocalDate, chinese: Int = 1, hour: Int = 9) =
         Increment(date, hour, CharCounts(chinese = chinese))
 
+    private fun StatisticsStore.add(increment: Increment, retention: Retention) = add(listOf(increment), retention)
+
     private fun dates() = store.read().days.map { it.date }
 
     private fun sql(statement: String) {
         SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READWRITE).use { it.execSQL(statement) }
+    }
+
+    @Test
+    fun readingBeforeAnythingWasWrittenCreatesNoDatabase() {
+        assertEquals(Snapshot(), store.read())
+        assertTrue(store.clear())
+        assertFalse(file.exists())
+    }
+
+    @Test
+    fun incrementsAccumulatePerDayAndPerHour() {
+        store.add(Increment(today, 9, CharCounts(chinese = 2, latin = 1), activeMillis = 500), Retention.FOREVER)
+        store.add(Increment(today, 9, CharCounts(digit = 3, punctuation = 4, other = 5), keys = 2), Retention.FOREVER)
+        store.add(Increment(today, 23, activeMillis = 100, firstChoices = 1, selections = 2), Retention.FOREVER)
+        val snapshot = store.read()
+        assertEquals(listOf(DayStats(today, CharCounts(2, 1, 3, 4, 5), 600, 2, 1, 2)), snapshot.days)
+        assertEquals(listOf(HourStats(today, 9, 15, 500), HourStats(today, 23, 0, 100)), snapshot.hours)
+    }
+
+    @Test
+    fun oldDaysAndTheirHoursGoWithTheFirstWriteOfADay() {
+        for (date in listOf(LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 2))) {
+            store.add(increment(date), Retention.FOREVER)
+        }
+        store.add(increment(today), Retention.DAYS_30)
+        assertEquals(listOf(LocalDate.of(2026, 3, 2), today), dates())
+        assertEquals(listOf(LocalDate.of(2026, 3, 2), today), store.read().hours.map { it.date })
+    }
+
+    @Test
+    fun aPolicyChangedAfterTodaysCleanupWaitsForTomorrow() {
+        val old = LocalDate.of(2025, 1, 1)
+        store.add(increment(old), Retention.FOREVER)
+        store.add(increment(today), Retention.FOREVER)
+        store.add(increment(today), Retention.DAYS_30)
+        assertEquals(listOf(old, today), dates())
+        store.add(increment(today.plusDays(1)), Retention.DAYS_30)
+        assertEquals(listOf(today, today.plusDays(1)), dates())
     }
 
     @Test

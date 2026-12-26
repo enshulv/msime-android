@@ -13,5 +13,5 @@ sleep 2.5
 "$ADB" shell input tap 416 2971 || true
 wait $INSTALL_PID || true
 tail -2 /tmp/msime_install.log
-"$ADB" shell ime enable app.msime.android.dev/app.msime.android.core.MsimeInputService || true
-"$ADB" shell ime set app.msime.android.dev/app.msime.android.core.MsimeInputService || true
+"$ADB" shell ime enable app.msime.android.dev/app.msime.android.MSIMEInputService || true
+"$ADB" shell ime set app.msime.android.dev/app.msime.android.MSIMEInputService || true

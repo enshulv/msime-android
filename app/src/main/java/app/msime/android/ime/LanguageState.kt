@@ -8,18 +8,7 @@ import app.msime.android.core.MsimeEngine
 import app.msime.android.data.AppModeRepository
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
-
-fun modeName(mode: Int): String = when (mode) {
-    MsimeEngine.MODE_CHINESE -> "中文输入"
-    MsimeEngine.MODE_JAPANESE -> "日语输入"
-    else -> "英文输入"
-}
-
-fun languageLabel(mode: Int): String = when (mode) {
-    MsimeEngine.MODE_CHINESE -> "拼音"
-    MsimeEngine.MODE_JAPANESE -> "日语"
-    else -> "English"
-}
+import app.msime.android.settings.read
 
 class LanguageState(private val settings: SettingsStore, private val apps: AppModeRepository? = null) {
     var mode = MsimeEngine.MODE_CHINESE
@@ -34,7 +23,8 @@ class LanguageState(private val settings: SettingsStore, private val apps: AppMo
 
     fun adoptLegacyChoice() {
         if (settings.getBool(K_LEGACY_ADOPTED, false)) return
-        if (native() == MsimeEngine.MODE_JAPANESE) settings.setBool(SettingsStore.K_ENGLISH_MODE, false)
+        val overridden = settings.raw().contains(SettingsStore.K_ENGLISH_MODE)
+        if (overridden && native() == MsimeEngine.MODE_JAPANESE) settings.setBool(SettingsStore.K_ENGLISH_MODE, false)
         settings.setBool(K_LEGACY_ADOPTED, true)
     }
 
@@ -59,11 +49,15 @@ class LanguageState(private val settings: SettingsStore, private val apps: AppMo
 
     fun toEnglish(): Int = chooseEnglish(true)
 
-    val offersEnglishCandidates: Boolean
-        get() = !password && mode != MsimeEngine.MODE_JAPANESE
+    fun choose(language: Int): Int = when {
+        language == MsimeEngine.MODE_ENGLISH -> chooseEnglish(true)
+        !password -> chooseNative(japanese = language == MsimeEngine.MODE_JAPANESE)
+        language == MsimeEngine.MODE_CHINESE -> chooseEnglish(false)
+        else -> mode
+    }
 
     fun toggleEnglishCandidates(): Int? {
-        if (!offersEnglishCandidates) return null
+        if (password || mode == MsimeEngine.MODE_JAPANESE) return null
         return chooseEnglish(mode != MsimeEngine.MODE_ENGLISH)
     }
 
@@ -95,24 +89,21 @@ class LanguageState(private val settings: SettingsStore, private val apps: AppMo
     }
 
     private fun switchesToJapanese(): Boolean = SettingKeys.KeybindingsLanguageSwitchTarget.read(
-        settings.getString(
-            SettingKeys.KeybindingsLanguageSwitchTarget.STORAGE,
-            SettingKeys.KeybindingsLanguageSwitchTarget.DEFAULT
-        )
+        settings.read(SettingKeys.KeybindingsLanguageSwitchTarget)
     ) == TARGET_CHINESE_JAPANESE
 
     private fun recordedApp(): String? {
         val scope = SettingKeys.InputImeModeScope.read(
-            settings.getString(SettingKeys.InputImeModeScope.STORAGE, SettingKeys.InputImeModeScope.DEFAULT)
+            settings.read(SettingKeys.InputImeModeScope)
         )
         return app.takeIf { scope == SCOPE_APP && apps != null }
     }
 
     private fun defaultEnglish(): Boolean = SettingKeys.InputDefaultImeMode.read(
-        settings.getString(SettingKeys.InputDefaultImeMode.STORAGE, SettingKeys.InputDefaultImeMode.DEFAULT)
+        settings.read(SettingKeys.InputDefaultImeMode)
     ) == DEFAULT_ENGLISH
 
-    private fun native(): Int = if (settings.getBool(SettingKeys.InputMode.STORAGE, SettingKeys.InputMode.DEFAULT)) {
+    private fun native(): Int = if (settings.read(SettingKeys.InputMode)) {
         MsimeEngine.MODE_JAPANESE
     } else {
         MsimeEngine.MODE_CHINESE

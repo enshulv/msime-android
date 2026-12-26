@@ -1,5 +1,7 @@
 #pragma once
 
+#include "msime/types/dictionary_kind.h"
+
 #include <cstdint>
 #include <string>
 #include <variant>
@@ -7,7 +9,9 @@
 namespace msime {
 namespace learning {
 
-enum class DictionaryKind { Pinyin, Wubi86, Wubi98, WubiNewCentury, English, Latin, Japanese, Zhuyin };
+using msime::DictionaryKind;
+
+inline constexpr int64_t kWeightUnit = 1000000;
 
 struct EntryId {
     DictionaryKind kind = DictionaryKind::Pinyin;

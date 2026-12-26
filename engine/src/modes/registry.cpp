@@ -38,14 +38,14 @@ std::optional<SpaceAction> ModeSet::enter(const ModeContext &context, const Comp
 std::string ModeSet::offered(const ModeContext &context) const {
     std::string letters;
     for (const auto &mode : modes_) {
-        if (mode->offered(context)) letters += mode->guide();
+        if (mode->offered(context)) letters += letter_of(mode->guide());
     }
     return letters;
 }
 
 char ModeSet::active(const ModeContext &context, const CompositionView &composition) const {
     for (const auto &mode : modes_) {
-        if (mode->engaged(context, composition)) return mode->guide();
+        if (mode->engaged(context, composition)) return letter_of(mode->guide());
     }
     return '\0';
 }
@@ -55,6 +55,10 @@ bool ModeSet::drops(const ModeContext &before, const ModeContext &after, const C
         if (mode->engaged(before, composition) && !mode->offered(after)) return true;
     }
     return false;
+}
+
+std::optional<std::string> ModeSet::spells_english(const Query &query) const {
+    return first([&](const Mode &mode) { return mode.spells_english(query); });
 }
 
 bool ModeSet::query(const Query &query, std::vector<Candidate> &out) const {
