@@ -2,6 +2,8 @@
 
 #include "arrangement/english.h"
 #include "learning/english_words.h"
+#include "msime/resources/word_of.h"
+#include "msime/types/scheme_traits.h"
 #include "msime/utf8.h"
 
 #include <algorithm>
@@ -27,16 +29,16 @@ bool already_listed(const Dictionary *english, const std::string &typed) {
     if (!english || !english->loaded()) return false;
     const auto &same_letters = english->lookup(to_lower_ascii(typed));
     return std::any_of(same_letters.begin(), same_letters.end(),
-                       [&](const auto *item) { return item->value == typed; });
+                       [&](const auto &found) { return word_of(found).value == typed; });
 }
 
 bool learns_on_enter(const SessionOptions &options, const Dictionary *english, const CompositionReading &reading,
                      const std::string &typed, const std::string &committed) {
-    if (!options.enter_learns_english_word || !options.learning_enabled) return false;
+    if (!options.enter_learns_english_word) return false;
     if (typed.empty() || typed.size() > kLongestLearned || !only_letters(typed) || committed != typed) return false;
     if (already_listed(english, typed)) return false;
     if (options.mode == InputMode::English) return true;
-    const bool pinyin = options.scheme == InputScheme::Quanpin || options.scheme == InputScheme::Shuangpin;
+    const bool pinyin = types_pinyin_letters(traits_of(options.scheme));
     return options.mode == InputMode::Chinese && pinyin && !cuts_into_pinyin(reading);
 }
 
@@ -55,9 +57,23 @@ void finish_english(const Query &query, Lookup &lookup, std::vector<Candidate> &
     arrangement::arrange_english(candidates, typed);
 }
 
+void finish_temporary_english(const std::string &typed, std::vector<Candidate> &candidates) {
+    if (typed.empty()) return;
+    if (!candidates.empty()) arrangement::arrange_english(candidates, typed);
+    Candidate as_typed{typed, to_lower_ascii(typed), Source::Raw, "", 0.0, static_cast<int>(typed.size() + 1)};
+    candidates.insert(candidates.begin(), std::move(as_typed));
+    for (auto &candidate : candidates) {
+        candidate.consumed_raw = static_cast<int>(typed.size() + 1);
+        candidate.spaced = true;
+    }
+}
+
 void learn_entered(UserDictionary *user, const SessionOptions &options, const Dictionary *english,
-                   const CompositionReading &reading, const std::string &typed, const std::string &committed) {
-    if (user && learns_on_enter(options, english, reading, typed, committed)) learning::add_english_word(*user, typed);
+                   const CompositionReading &reading, const std::string &typed, const std::string &committed,
+                   int64_t now) {
+    const auto permit = LearningPermit::when(options.learning_enabled);
+    if (permit && user && learns_on_enter(options, english, reading, typed, committed))
+        learning::add_english_word(*permit, *user, typed, now);
 }
 
 } // namespace pipeline

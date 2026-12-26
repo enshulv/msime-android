@@ -136,7 +136,7 @@ int main(int argc, char **argv) {
     CHECK(index_of(s, "Zzqword") >= 0);
 
     start(s, kChinese, "msime");
-    CHECK(!has_candidate(s, "Msime"));
+    CHECK(has_candidate(s, "Msime"));
 
     start(s, kEnglish, "MSIM");
     CHECK(index_of(s, "MSIME") >= 0);
@@ -154,6 +154,25 @@ int main(int argc, char **argv) {
     option(s, "quanpin.autocorrect_marker", 0);
     start(s, kEnglish, "kerrage");
     CHECK(msime_candidate_marked(s, index_of(s, "courage")) == 0);
+    option(s, "quanpin.autocorrect_marker", 1);
+
+    msime_set_scheme(s, 2);
+    option(s, "android.chinese_punctuation", 0);
+    start(s, kEnglish, "hel");
+    const std::string first = msime_candidate_text(s, 0);
+    CHECK(first != "hel");
+    CHECK(std::string(msime_space(s)) == first + " ");
+    start(s, kEnglish, "hel");
+    CHECK(msime_punctuation_press(s, ',', "", "", 0, 0) == 1);
+    CHECK(std::string(msime_edit_insert(s)) == first + ",");
+    CHECK(!msime_composing(s));
+    start(s, kEnglish, "hel");
+    CHECK(std::string(msime_enter(s)) == first);
+    CHECK(!msime_composing(s));
+    CHECK(!user_has(s, first));
+    start(s, kEnglish, "hel");
+    CHECK(std::string(msime_finish(s)) == first);
+    CHECK(!msime_composing(s));
 
     return report();
 }

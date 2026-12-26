@@ -4,6 +4,7 @@
  */
 package app.msime.android.ime
 
+import android.icu.text.BreakIterator
 import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.ExtractedTextRequest
@@ -14,40 +15,130 @@ class EditorGateway(
     private val info: () -> EditorInfo?,
     private val onCommitted: (String) -> Unit = {}
 ) {
+    private var composingLength = 0
+    private var composed = ""
+    private var composedInto: InputConnection? = null
+    private var written: String? = null
+
     val connected: Boolean
         get() = connection() != null
 
     val inputType: Int
         get() = info()?.inputType ?: 0
 
+    val policy: TextPolicy
+        get() = EditorTraits.textPolicy(inputType)
+
     fun commit(text: String): Boolean {
         val target = connection() ?: return false
         target.commitText(text, 1)
+        composingLength = 0
+        written = text
         onCommitted(text)
         return true
+    }
+
+    fun commitPair(opening: String, closing: String): Boolean {
+        val target = connection() ?: return false
+        target.beginBatchEdit()
+        target.commitText(opening, 1)
+        target.commitText(closing, 0)
+        target.endBatchEdit()
+        composingLength = 0
+        written = opening
+        onCommitted(opening + closing)
+        return true
+    }
+
+    fun stepOver() {
+        val target = connection() ?: return
+        val closing = textAfter(1)
+        if (closing.isNullOrEmpty()) return
+        target.beginBatchEdit()
+        target.deleteSurroundingText(0, closing.length)
+        target.commitText(closing, 1)
+        target.endBatchEdit()
+        written = closing
     }
 
     fun paste(typedBefore: String, pasted: String) {
         val target = connection() ?: return
         target.commitText(typedBefore + pasted, 1)
+        composingLength = 0
+        written = pasted
         if (typedBefore.isNotEmpty()) onCommitted(typedBefore)
     }
 
-    fun compose(preedit: String): Boolean = connection()?.setComposingText(preedit, 1) == true
+    fun compose(preedit: String): Boolean {
+        composingLength = preedit.length
+        composed = preedit
+        composedInto = connection()
+        return composedInto?.setComposingText(preedit, 1) == true
+    }
 
     fun discardComposing() {
+        composingLength = 0
         connection()?.setComposingText("", 1)
     }
 
+    fun preeditGone(): Boolean {
+        val target = connection()?.takeIf { composingLength > 0 && it === composedInto } ?: return false
+        val before = target.getTextBeforeCursor(composed.length, 0) ?: return false
+        return !before.toString().equals(composed, ignoreCase = true)
+    }
+
+    fun settleComposing() {
+        if (composingLength > 0 && connection() === composedInto) discardComposing()
+        composingLength = 0
+    }
+
     fun finishComposing() {
+        composingLength = 0
         connection()?.finishComposingText()
     }
 
-    fun deleteBefore() {
-        connection()?.deleteSurroundingText(1, 0)
+    fun deleteBefore(count: Int = 1) {
+        written = null
+        connection()?.deleteSurroundingText(count, 0)
     }
 
-    fun textBefore(): CharSequence? = connection()?.getTextBeforeCursor(2, 0)
+    fun deleteCharacter(): Boolean {
+        written = null
+        val target = connection() ?: return false
+        if (!target.getSelectedText(0).isNullOrEmpty()) return target.commitText("", 1)
+        val length = lastCharacterLength(textBefore(CHARACTER_WINDOW).orEmpty())
+        if (length > 0 && target.deleteSurroundingText(length, 0)) return true
+        if (composingLength == 0) tap(KeyEvent.KEYCODE_DEL)
+        return false
+    }
+
+    private fun lastCharacterLength(text: String): Int {
+        if (text.isEmpty()) return 0
+        val characters = BreakIterator.getCharacterInstance()
+        characters.setText(text)
+        characters.last()
+        return text.length - characters.previous()
+    }
+
+    fun textBefore(count: Int): String? {
+        val composing = composingLength
+        return connection()?.getTextBeforeCursor(count + composing, 0)?.toString()?.dropLast(composing)
+    }
+
+    fun textAfter(count: Int): String? = connection()?.getTextAfterCursor(count, 0)?.toString()
+
+    fun spaced(text: String): String = CjkSpacing.pad(text, textBefore(2) ?: written.orEmpty(), textAfter(2).orEmpty())
+
+    fun forgetWritten() {
+        written = null
+    }
+
+    fun committedBefore(characters: Int): String {
+        val before = connection()?.getTextBeforeCursor(characters * 2 + composingLength, 0)?.toString().orEmpty()
+        val committed = before.dropLast(composingLength)
+        val kept = minOf(characters, committed.codePointCount(0, committed.length))
+        return committed.substring(committed.offsetByCodePoints(committed.length, -kept))
+    }
 
     fun cursor(): Int? = connection()?.getExtractedText(ExtractedTextRequest(), 0)
         ?.let { it.startOffset + it.selectionStart }
@@ -57,10 +148,10 @@ class EditorGateway(
     fun moveRight() = tap(KeyEvent.KEYCODE_DPAD_RIGHT)
 
     fun enter() {
+        written = null
         val target = connection() ?: return
-        val options = info()?.imeOptions ?: EditorInfo.IME_ACTION_NONE
-        val action = options and EditorInfo.IME_MASK_ACTION
-        if (action != EditorInfo.IME_ACTION_NONE && action != EditorInfo.IME_ACTION_UNSPECIFIED) {
+        val action = EditorTraits.enterAction(info()?.imeOptions ?: EditorInfo.IME_ACTION_NONE)
+        if (action != null) {
             target.performEditorAction(action)
         } else {
             tap(KeyEvent.KEYCODE_ENTER)
@@ -68,8 +159,13 @@ class EditorGateway(
     }
 
     private fun tap(code: Int) {
+        written = null
         val target = connection() ?: return
         target.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
         target.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
+    }
+
+    private companion object {
+        const val CHARACTER_WINDOW = 64
     }
 }

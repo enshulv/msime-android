@@ -1,3 +1,4 @@
+#include "learning/local_order.h"
 #include "modes/local_mode.h"
 
 #include "msime/shuangpin/tables.h"
@@ -34,9 +35,22 @@ bool has_initials(const std::string &key, const std::vector<std::string> &initia
     return true;
 }
 
+void place_learned(const Query &query, const UserDictionary &user, std::vector<Candidate> &out) {
+    std::vector<std::pair<int, size_t>> places;
+    for (const auto &fix : user.fixed({DictionaryKind::Pinyin, query.composition.keys})) {
+        for (size_t i = 0; i < out.size(); ++i) {
+            if (fix.position > 0 && out[i].key == fix.key && out[i].text == fix.text) {
+                places.emplace_back(static_cast<int>(fix.position), i);
+            }
+        }
+    }
+    learning::place_fixed(out, std::move(places));
+}
+
 class SuperJianpinMode : public LocalMode {
   public:
-    SuperJianpinMode() : LocalMode('J', &SchemeTraits::shuangpin_codes, &SessionOptions::jianpin_mode) {}
+    SuperJianpinMode()
+        : LocalMode(Guide::SuperJianpin, &SchemeTraits::shuangpin_codes, &SessionOptions::jianpin_mode) {}
 
   protected:
     void find(const Query &query, std::string_view code, std::vector<Candidate> &out) const override {
@@ -50,12 +64,24 @@ class SuperJianpinMode : public LocalMode {
             letters += initials.back().front();
         }
         const size_t limit = code.size() == 1 ? kOneLetterLimit : kLimit;
+        const UserDictionary *user = query.resources.user;
+        std::vector<std::pair<int64_t, const WordItem *>> ranked;
         for (const WordItem *item : dictionary->lookup_jp(letters)) {
-            if (out.size() >= limit) break;
             if (!has_initials(item->key, initials)) continue;
-            offer(query, out, item->value, source::kSuperJianpin);
-            out.back().key = item->key;
+            if (user && user->deleted(DictionaryKind::Pinyin, item->key, item->value)) continue;
+            const int64_t weight = user ? user->effective(DictionaryKind::Pinyin, item->key, item->value, item->weight)
+                                        : int64_t{item->weight} * learning::kWeightUnit;
+            ranked.emplace_back(weight, item);
         }
+        std::stable_sort(ranked.begin(), ranked.end(), [](const auto &a, const auto &b) { return a.first > b.first; });
+        for (const auto &entry : ranked) {
+            if (out.size() >= limit) break;
+            Candidate *added = offer(query, out, entry.second->value, Source::SuperJianpin);
+            if (!added) continue;
+            added->key = entry.second->key;
+            added->weight = entry.second->weight;
+        }
+        if (user) place_learned(query, *user, out);
     }
 };
 

@@ -35,6 +35,11 @@ JNIEXPORT jboolean JNICALL Java_app_msime_android_core_MsimeEngine_nativeImportU
     return msime_import_user_dictionary(session_of(handle), value.c_str()) ? JNI_TRUE : JNI_FALSE;
 }
 
+JNIEXPORT jboolean JNICALL Java_app_msime_android_core_MsimeEngine_nativeUserDataReadable(JNIEnv *, jobject,
+                                                                                          jlong handle) {
+    return msime_user_data_readable(session_of(handle)) ? JNI_TRUE : JNI_FALSE;
+}
+
 JNIEXPORT jboolean JNICALL Java_app_msime_android_core_MsimeEngine_nativeImportQuickPhrases(JNIEnv *env, jobject,
                                                                                             jlong handle,
                                                                                             jstring lines) {
@@ -95,6 +100,50 @@ JNIEXPORT jboolean JNICALL Java_app_msime_android_core_MsimeEngine_nativeRemoveU
                                                                                         jlong handle, jstring text) {
     std::string value = jstring_to_utf8(env, text);
     return msime_user_remove_word(session_of(handle), value.c_str()) ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jint JNICALL Java_app_msime_android_engine_LearningNative_nativeCandidateActions(JNIEnv *, jclass,
+                                                                                           jlong handle, jint index) {
+    return msime_candidate_actions(session_of(handle), index);
+}
+
+JNIEXPORT jint JNICALL Java_app_msime_android_engine_LearningNative_nativeFixedPosition(JNIEnv *, jclass, jlong handle,
+                                                                                        jint index) {
+    return msime_fixed_position(session_of(handle), index);
+}
+
+JNIEXPORT jboolean JNICALL Java_app_msime_android_engine_LearningNative_nativeFixCandidate(JNIEnv *env, jclass,
+                                                                                           jlong handle, jstring text,
+                                                                                           jint position) {
+    std::string value = jstring_to_utf8(env, text);
+    return msime_fix_candidate(session_of(handle), value.c_str(), position) ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jboolean JNICALL Java_app_msime_android_engine_LearningNative_nativeExportUserData(JNIEnv *env, jclass,
+                                                                                             jlong handle,
+                                                                                             jstring path) {
+    std::string value = jstring_to_utf8(env, path);
+    return msime_export_user_data(session_of(handle), value.c_str()) ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jint JNICALL Java_app_msime_android_engine_LearningNative_nativeMergeUserData(JNIEnv *env, jclass,
+                                                                                        jlong handle, jstring snapshot,
+                                                                                        jstring seeds) {
+    std::string from = jstring_to_utf8(env, snapshot);
+    std::string directory = jstring_to_utf8(env, seeds);
+    return msime_merge_user_data(session_of(handle), from.c_str(), directory.c_str());
+}
+
+JNIEXPORT jboolean JNICALL Java_app_msime_android_engine_LearningNative_nativeClearUserData(JNIEnv *, jclass,
+                                                                                            jlong handle) {
+    return msime_clear_user_data(session_of(handle)) ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jboolean JNICALL Java_app_msime_android_engine_LearningNative_nativeUseUserData(JNIEnv *env, jclass,
+                                                                                          jlong handle,
+                                                                                          jstring directory) {
+    std::string value = jstring_to_utf8(env, directory);
+    return msime_set_user_data(session_of(handle), value.c_str()) ? JNI_TRUE : JNI_FALSE;
 }
 
 } // extern "C"
