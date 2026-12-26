@@ -219,10 +219,10 @@ object SettingCatalog {
         ),
         SettingEntry(
             key = "utility.clipboard_history",
-            storage = "clipboard_enabled",
+            storage = "utility.clipboard_history",
             title = "记录剪贴板历史",
             scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = true),
+            control = SettingControl.Switch(default = false),
             page = SettingPage.DATA,
             section = "剪贴板",
             summary = "",

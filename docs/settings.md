@@ -131,7 +131,7 @@
 | `quanpin.autocorrect_transposition` | 关 |  | 纠错：字母顺序颠倒 | [quanpin](features/quanpin.md) |
 | `statistics.enabled` | 关 |  | 输入统计 | [statistics](features/statistics.md) |
 | `statistics.retention` | forever | forever, 30d, 90d, 180d, 365d | 统计保留期限 | [statistics](features/statistics.md) |
-| `utility.clipboard_history` | 开 |  | 记录剪贴板历史 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `utility.clipboard_history` | 关 |  | 记录剪贴板历史 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `utility.date_time_candidates` | 开 |  | 日期时间混入候选 | [mixed-candidates](features/mixed-candidates.md) |
 | `utility.date_time_menu` | 关 |  | 日期菜单入口 | [local-modes](features/local-modes.md) |
 | `utility.date_time_mode` | 开 |  | 日期时间模式 T | [local-modes](features/local-modes.md) |

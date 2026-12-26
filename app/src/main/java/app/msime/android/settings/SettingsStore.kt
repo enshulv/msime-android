@@ -8,6 +8,8 @@ class SettingsStore(context: Context) {
         DefaultingPreferences(context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE))
 
     init {
+        val clipboard = SettingKeys.UtilityClipboardHistory
+        carryOver(clipboard.MIGRATED_FROM, clipboard.STORAGE)
         val emoji = SettingKeys.GeneralEmojiMixedInput
         carryOver(emoji.MIGRATED_FROM, emoji.STORAGE)
         val kaomoji = SettingKeys.GeneralKaomojiMixedInput
@@ -16,7 +18,12 @@ class SettingsStore(context: Context) {
 
     private fun carryOver(published: String, storage: String) {
         if (!prefs.contains(published)) return
-        prefs.edit().putBoolean(storage, prefs.getBoolean(published, false)).remove(published).apply()
+        val edit = prefs.edit().remove(published)
+        when (val saved = prefs.all[published]) {
+            is Boolean -> edit.putBoolean(storage, saved)
+            is String -> edit.putString(storage, saved)
+        }
+        edit.apply()
     }
 
     fun raw(): SharedPreferences = prefs

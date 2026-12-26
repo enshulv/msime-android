@@ -50,6 +50,7 @@ import app.msime.android.ime.WindowInsetsRules
 import app.msime.android.ime.copyToClipboard
 import app.msime.android.ime.languageLabel
 import app.msime.android.ime.modeName
+import app.msime.android.ime.show
 import app.msime.android.ime.startScreen
 import app.msime.android.ime.usualLayout
 import app.msime.android.input.InputFeedbacks
@@ -187,7 +188,7 @@ class MsimeInputService :
     private fun refreshClipboardPanel() {
         val panel = clipboardPanel
         if (panels.surface == Surface.Clipboard && panel != null) {
-            handler.post { panel.setEntries(clipboard.entryList()) }
+            handler.post { panel.show(clipboard, settings) }
         }
     }
 
@@ -738,8 +739,7 @@ class MsimeInputService :
 
     private fun openClipboardPanel() {
         openSurface(Surface.Clipboard)
-        clipboard.setLimit(settings.clipboardLimit())
-        clipboardPanel!!.setEntries(clipboard.entryList())
+        clipboardPanel!!.show(clipboard, settings)
     }
 
     override fun onItemTap(index: Int, text: String) {
@@ -785,13 +785,13 @@ class MsimeInputService :
         items.add(
             KeyPopup.MenuItem(if (pinned) "取消置顶" else "置顶") {
                 clipboard.setPinned(text, !pinned)
-                clipboardPanel!!.setEntries(clipboard.entryList())
+                clipboardPanel!!.show(clipboard, settings)
             }
         )
         items.add(
             KeyPopup.MenuItem("删除") {
                 clipboard.remove(text)
-                clipboardPanel!!.setEntries(clipboard.entryList())
+                clipboardPanel!!.show(clipboard, settings)
             }
         )
         popup.showMenu(clipboardPanel!!, items)
@@ -799,7 +799,7 @@ class MsimeInputService :
 
     override fun onDeleteAll() {
         clipboard.clear()
-        clipboardPanel!!.setEntries(clipboard.entryList())
+        clipboardPanel!!.show(clipboard, settings)
     }
 
     private fun updateView() {

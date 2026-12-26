@@ -1073,8 +1073,9 @@ object SettingKeys {
 
     object UtilityClipboardHistory {
         const val KEY = "utility.clipboard_history"
-        const val STORAGE = "clipboard_enabled"
-        const val DEFAULT = true
+        const val STORAGE = "utility.clipboard_history"
+        const val MIGRATED_FROM = "clipboard_enabled"
+        const val DEFAULT = false
     }
 
     object UtilityDateTimeCandidates {

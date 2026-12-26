@@ -28,7 +28,8 @@ WUBI = {"chinese_scheme": 2}
 ZHUYIN = {"chinese_scheme": 3}
 NINE = {"keyboard_type": 1}
 
-CLIPBOARD_HISTORY = ("DATA", "utility.clipboard_history", "clipboard_enabled")
+CLIPBOARD_HISTORY = ("DATA", "utility.clipboard_history", "utility.clipboard_history")
+RECORDING = {"utility.clipboard_history": True}
 SETTINGS_PAGES = ("LANGUAGE", "CANDIDATES", "KEYBOARD", "APPEARANCE", "VOICE", "ONLINE", "DATA", "HARDWARE",
                   "ABOUT")
 
@@ -209,13 +210,13 @@ CASES = [
          ("key", "space"), expect("你好, ", "")),
     case("clipboard-full-history-keeps-newest",
          ("copy", *[f"clip{i:02d}" for i in range(1, 53)]), ("clipboard", {"first": "clip52"}),
-         prefs={"clipboard_limit": 50}),
+         prefs={**RECORDING, "clipboard_limit": 50}),
     case("clipboard-skips-sensitive-clip", ("copy_sensitive", "topsecret"), ("copy", "plainclip"),
-         ("clipboard", {"present": ["plainclip"], "absent": ["topsecret"]})),
-    case("clipboard-off-applies-at-once", ("copy", "beforeoff"), ("toggle_setting", *CLIPBOARD_HISTORY, "false"),
-         ("field", "text"), ("copy", "afteroff"), ("clipboard", {"present": ["beforeoff"], "absent": ["afteroff"]})),
+         ("clipboard", {"present": ["plainclip"], "absent": ["topsecret"]}), prefs=RECORDING),
+    case("clipboard-off-applies-at-once", ("toggle_setting", *CLIPBOARD_HISTORY, "false"), ("field", "text"),
+         ("copy", "afteroff"), ("toolbar", "clipboard"), ("wait_text", "剪贴板历史没有打开"), prefs=RECORDING),
     case("clipboard-on-applies-at-once", ("toggle_setting", *CLIPBOARD_HISTORY, "true"), ("field", "text"),
-         ("copy", "afteron"), ("clipboard", {"present": ["afteron"]}), prefs={"clipboard_enabled": False}),
+         ("copy", "afteron"), ("clipboard", {"present": ["afteron"]}), prefs={"utility.clipboard_history": False}),
     *[case(f"private-{field.replace('_', '-')}-records-nothing",
            ("copy", "hiddenclip"), ("toolbar", "emoji"), ("wait_text", "ABC"), ("picker", 0), ("tap_text", "ABC"),
            ("wait_gone", "panel_container"), ("type", keys), ("key", "space"), expect(typed, ""),
@@ -225,7 +226,7 @@ CASES = [
            ("pref", "emoji", lambda v: not v, "stays empty", "msime_recent"),
            ("type", "nihao"), ("key", "space"),
            ("pref", "stats_chars", lambda v: v not in (None, "0"), "counts again after leaving"),
-           field=field)
+           field=field, prefs=RECORDING)
       for field, keys, typed in (("password", "ab", "😀ab "), ("nolearn", "nihao", "😀你好"))],
     *[case(f"password-direct-with-{name}-settings", ("layout", "qwerty"),
            ("type", "ab"), ("swipe_key", "q", "down"), ("key", ","), ("key", "space"),
