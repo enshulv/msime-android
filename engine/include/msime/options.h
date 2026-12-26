@@ -56,8 +56,10 @@ struct SessionOptions {
     int prefix_completion_min_chars = 4;
     bool sentence_enabled = true;
     bool english_enabled = true;
-    bool mixed_emoji = true;
-    bool mixed_kaomoji = true;
+    int cn_en_mixed_input_first_page_count = 1;
+    int cn_en_mixed_input_min_chars = 5;
+    bool mixed_emoji = false;
+    bool mixed_kaomoji = false;
     bool traditional = false;
     bool chinese_ascii_spacing = false;
     bool chinese_ascii_spacing_within_word = false;
@@ -87,10 +89,12 @@ struct SessionOptions {
     bool autocorrect_neighbor = false;
     bool autocorrect_transposition = false;
     bool mixed_date_time = true;
+    bool date_time_menu = false;
     bool date_time_mode = true;
     bool emoji_mode = false;
     bool jianpin_mode = true;
     bool kaomoji_mode = false;
+    bool mixed_candidates = true;
     bool mixed_quick_phrases = true;
     bool r_mode = false;
     bool radical_mode = true;

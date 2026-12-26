@@ -7,6 +7,18 @@ class SettingsStore(context: Context) {
     private val prefs: SharedPreferences =
         DefaultingPreferences(context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE))
 
+    init {
+        val emoji = SettingKeys.GeneralEmojiMixedInput
+        carryOver(emoji.MIGRATED_FROM, emoji.STORAGE)
+        val kaomoji = SettingKeys.GeneralKaomojiMixedInput
+        carryOver(kaomoji.MIGRATED_FROM, kaomoji.STORAGE)
+    }
+
+    private fun carryOver(published: String, storage: String) {
+        if (!prefs.contains(published)) return
+        prefs.edit().putBoolean(storage, prefs.getBoolean(published, false)).remove(published).apply()
+    }
+
     fun raw(): SharedPreferences = prefs
 
     fun getInt(key: String, def: Int): Int = prefs.getInt(key, def)

@@ -1,7 +1,6 @@
 #include "msime/learning/quick_phrases.h"
 
 #include "learning/user_journal.h"
-#include "msime/utf8.h"
 
 #include <algorithm>
 
@@ -39,18 +38,6 @@ bool QuickPhrases::remove(const std::string &text) {
         phrases_.end());
     if (journal_) journal_->commit(records);
     return true;
-}
-
-std::vector<LocalCandidate> QuickPhrases::query(const std::string &code, size_t limit) const {
-    std::vector<LocalCandidate> out;
-    if (code.empty()) return out;
-    for (const auto &phrase : phrases_) {
-        if (starts_with(phrase.code, code) || starts_with(phrase.text, code)) {
-            out.push_back({phrase.text, "快捷短语"});
-            if (out.size() >= limit) break;
-        }
-    }
-    return out;
 }
 
 } // namespace msime
