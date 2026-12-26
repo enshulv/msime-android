@@ -9,13 +9,33 @@ sealed interface KeyAction {
 
     data class Digit(val digit: Char) : KeyAction
 
-    data class Punctuation(val ascii: Char, val pair: Boolean = true) : KeyAction
+    sealed interface Grid : KeyAction
+
+    data class Group(val letters: String) : Grid {
+        val code: Char get() = letters.first()
+
+        fun typed(gesture: Int): Char = when (gesture) {
+            KeyboardLayouts.ACTION_SWIPE_LEFT -> letters.first().uppercaseChar()
+            KeyboardLayouts.ACTION_SWIPE_RIGHT -> letters.last().uppercaseChar()
+            else -> code
+        }
+    }
+
+    data object Separator : Grid
+
+    data class Punctuation(val ascii: Char) : KeyAction
 
     data class Zhuyin(val code: Char) : KeyAction
+
+    data class Kana(val tap: Char, val held: Char) : KeyAction {
+        fun typed(action: Int): Char = if (action == KeyboardLayouts.ACTION_LONG_PRESS) held else tap
+    }
 
     data class Literal(val text: String) : KeyAction
 
     data class Code(val char: Char) : KeyAction
+
+    data class Swiped(val key: KeyboardLayouts.Key, val gesture: Int, val symbol: String) : KeyAction
 
     data object ModeLetters : KeyAction
 

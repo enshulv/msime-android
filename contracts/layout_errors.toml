@@ -1,0 +1,97 @@
+# 双拼方案校验的错误码。引擎给编号与位置参数，文字由应用按语言出。
+# 一条错误在接口上是一行：编号与各参数以制表符分隔。编号只增不改。
+
+[[error]]
+id = 1
+name = "file_too_large"
+args = []
+
+[[error]]
+id = 2
+name = "syntax"
+args = ["line"]
+
+[[error]]
+id = 3
+name = "zero_initial_clash"
+args = ["first", "second", "code"]
+
+[[error]]
+id = 4
+name = "syllable_unreadable"
+args = ["syllable", "code"]
+
+[[error]]
+id = 5
+name = "syllable_misread"
+args = ["syllable", "code", "read"]
+
+[[error]]
+id = 6
+name = "more_syllables_wrong"
+args = ["count"]
+
+[[error]]
+id = 7
+name = "unknown_table"
+args = ["table"]
+
+[[error]]
+id = 8
+name = "unknown_field"
+args = ["field"]
+
+[[error]]
+id = 9
+name = "unknown_initial"
+args = ["initial"]
+
+[[error]]
+id = 10
+name = "unknown_final"
+args = ["final"]
+
+[[error]]
+id = 11
+name = "unknown_zero_initial"
+args = ["syllable"]
+
+[[error]]
+id = 12
+name = "initial_missing"
+args = ["initial"]
+
+[[error]]
+id = 13
+name = "initial_not_a_letter"
+args = ["initial"]
+
+[[error]]
+id = 14
+name = "initial_clash"
+args = ["initial", "other", "key"]
+
+[[error]]
+id = 15
+name = "finals_missing"
+args = ["finals"]
+
+[[error]]
+id = 16
+name = "final_bad_key"
+args = ["final"]
+
+[[error]]
+id = 17
+name = "zero_rule_missing"
+args = []
+
+[[error]]
+id = 18
+name = "zero_rule_bad"
+args = ["value"]
+
+[[error]]
+id = 19
+name = "zero_code_length"
+args = ["syllable"]

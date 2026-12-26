@@ -1,659 +1,659 @@
 ## option 1
 get 0
 nihao [ni_hao|nihao] 15 bf88855a0dab59f1 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 你哈哦/sentence//5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
-nh [nh|nh] 7 9943eefb2daae879 ~ quick_phrase_one/phrase//2 ~ 🤌/emoji//2 ~ 🧠/emoji//2 ~ (・_・)ノいよぅ/kaomoji//2 ~ (＾o＾)ﾉ/kaomoji//2 ~ 👋/emoji//2 ~ (｡･ω･｡)ﾉ/kaomoji//2
-zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 12 6a441bebe8fd6357 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
-woxiangni [wo_xiang_ni|woxiangni] 14 b680a86f0c5cb72a ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2
-weixiao [wei_xiao|weixiao] 20 b8a72d8e46f9acc2 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 为西澳/sentence//7 ~ 维系啊哦/sentence//7 ~ 😊/emoji//7 ~ 微瑕哦/sentence//7 ~ 为/quanpin/wei/3
-rq [rq|rq] 3 4146a1c0c460ec89 ~ 2026年3月7日/datetime/日期/2 ~ 2026-03-07/datetime/日期/2 ~ 2026/03/07/datetime/日期/2
-aixin [ai_xin|aixin] 10 68afcdf8aedbf43d ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 哎/quanpin/ai/2 ~ 唉/quanpin/ai/2 ~ 爱/quanpin/ai/2 ~ 💖/emoji//5 ~ 癌/quanpin/ai/2 ~ 挨/quanpin/ai/2
+nh [nh|nh] 8 8c84efc03b907967 ~ quick_phrase_one/phrase//2 ~ 🤌/emoji//2 ~ 🧠/emoji//2 ~ (・_・)ノいよぅ/kaomoji//2 ~ (＾o＾)ﾉ/kaomoji//2 ~ 👋/emoji//2 ~ (｡･ω･｡)ﾉ/kaomoji//2 ~ nh/raw//2
+zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 17 5cee44eb2579b633 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
+woxiangni [wo_xiang_ni|woxiangni] 17 9618e5f11364aa82 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2
+weixiao [wei_xiao|weixiao] 26 eea9658338df2dd5 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 卫校/quanpin/weixiao/7 ~ 未消/quanpin/weixiao/7 ~ 😊/emoji//7 ~ 为西澳/sentence//7 ~ 微瑕哦/sentence//7
+rq [rq|rq] 4 67714f9bce2956c0 ~ 2026年3月7日/datetime/日期/2 ~ 2026-03-07/datetime/日期/2 ~ 2026/03/07/datetime/日期/2 ~ rq/raw//2
+aixin [ai_xin|aixin] 12 e489929f447f9185 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 哎/quanpin/ai/2 ~ 唉/quanpin/ai/2 ~ ♥/symbol//5 ~ 💖/emoji//5 ~ 爱/quanpin/ai/2 ~ 癌/quanpin/ai/2
 v1+2*3 [v1+2*3|v1+2*3] 5 2575d6fe4304fceb ~ 7/vmode/计算/6 ~ 1+2*3=7/vmode/算式/6 ~ 柒/vmode/大写数字/6 ~ 七/vmode/中文数字/6 ~ 柒元整/vmode/金额/6
 Nihao [ni_hao|nihao] 16 4d60479b97d9f447 ~ Nihao/raw//5 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 👋/emoji//5 ~ 你哈哦/sentence//5 ~ 你/quanpin/ni/2
-women [wo_men|women] 12 8b9230525511d6d9 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
-aE [aE|ae] 11 1320f0c7d53bddf4 ~ 阿/quanpin/a 辅/1 ~ 啊/quanpin/a/1 ~ 锕/quanpin/a/1 ~ 嗄/quanpin/a/1 ~ 腌/quanpin/a/1 ~ 吖/quanpin/a/1 ~ 呵/quanpin/a/1 ~ 錒/quanpin/a/1
+women [wo_men|women] 13 9ac4d7a8d302ea50 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
+aE [a_E|ae] 11 53e7671070289bb8 ~ 阿/quanpin/a/2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 呵/quanpin/a/2 ~ 錒/quanpin/a/2
 hel [hel|hel] 32 28f6d78f94f57639 ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
-bq [bq|bq] 6 6c50ae409c804efc ~ ⚾/emoji//2 ~ 🏏/emoji//2 ~ ヾ(_┬o┬)┌θθθθ(;;＿_＿).o○[555~他不起来……]/kaomoji//2 ~ 超远程BB枪！(＃￣□￣)ｏ―∈‥oo━━━━━━━☆/kaomoji//2 ~ (◎_x)/kaomoji//2 ~ 👎/emoji//2
-si [si|si] 28 266f7756a8e8b575 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 4️⃣/emoji//2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2
-shijie [shi_jie|shijie] 17 086070a2db242809 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
+bq [bq|bq] 7 4f1d98c3953604d5 ~ ⚾/emoji//2 ~ 🏏/emoji//2 ~ ヾ(_┬o┬)┌θθθθ(;;＿_＿).o○[555~他不起来……]/kaomoji//2 ~ 超远程BB枪！(＃￣□￣)ｏ―∈‥oo━━━━━━━☆/kaomoji//2 ~ (◎_x)/kaomoji//2 ~ 👎/emoji//2 ~ bq/raw//2
+si [si|si] 31 544d31288f1917e2 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ ④/symbol//2 ~ 4️⃣/emoji//2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2
+shijie [shi_jie|shijie] 23 56589ad53e0635b3 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
 select 1 => 时节
   [|] 0 14650fb0739d0383
-user shi'jie:时节:1
-shijie [shi_jie|shijie] 17 d29b061fd41f824d ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
-punct ( => （ ）
-punct " => “ 
+user
+shijie [shi_jie|shijie] 23 1a42f0bed16c71e7 ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
+punct ( => （
+punct " => “
 space => 时节
   [|] 0 14650fb0739d0383
 ## nine option 1
-64426 [64426|64426] 37 3eb92fc650f2e82e ~ 你好/quanpin/nihao/5 ~ 你敢/quanpin/nigan/5 ~ 米糕/quanpin/migao/5 ~ 你搞/quanpin/nigao/5 ~ 你干/quanpin/nigan/5 ~ 拟稿/quanpin/nigao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5
-4663 [4663|4663] 6 a47fcf022b068283 ~ home/english//4 ~ good/english//4 ~ homepage/english//4 ~ homes/english//4 ~ goods/english//4 ~ immediately/english//4
-9664486 [9664486|9664486] 24 d452ccea4f17f2c1 ~ 用过/quanpin/yongguo/7 ~ 用锅/quanpin/yongguo/7 ~ 用火/quanpin/yonghuo/7 ~ 用活/quanpin/yonghuo/7 ~ 我迷惑/sentence//7 ~ 我你过/sentence//7 ~ 我逆火/sentence//7 ~ 我你婚/sentence//7
+64426 [ni'hao|64426] 49 4085a5d466e4a8ed ~ 你好/ninekey/nihao/5 ~ 你敢/ninekey/nigan/5 ~ 米糕/ninekey/migao/5 ~ 你搞/ninekey/nigao/5 ~ 你刚/ninekey/nigang/5 ~ 👋/emoji//5 ~ 泥岗/ninekey/nigang/5 ~ 你干/ninekey/nigan/5
+4663 [home|4663] 10 75822f5877cadf30 ~ home/english//4 ~ good/english//4 ~ gone/english//4 ~ hood/english//4 ~ hone/english//4 ~ 🪹/emoji//4 ~ 🛖/emoji//4 ~ 🏚️/emoji//4
+9664486 [yong'guo|9664486] 60 1ae89ef5dcf42b48 ~ 用过/ninekey/yongguo/7 ~ 用锅/ninekey/yongguo/7 ~ 用火/ninekey/yonghuo/7 ~ 用活/ninekey/yonghuo/7 ~ 纵火/ninekey/zonghuo/7 ~ 我迷惑/ninekey/womihuo/7 ~ 用婚/sentence/yonghun/7 ~ 总过/sentence/zongguo/7
 ## option 2
 get 0
 nihao [ni_hao|nihao] 14 c6c8d5a3eade86a6 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 你/quanpin/ni/2 ~ 👋/emoji//5 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2
 nh [nh|nh] 23 89007d260d7a9dbe ~ quick_phrase_one/phrase//2 ~ 你好/jianpin//2 ~ 你会/jianpin//2 ~ 年后/jianpin//2 ~ 男孩/jianpin//2 ~ 👋/emoji//2 ~ 内核/jianpin//2 ~ 你还/jianpin//2
-zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 9 6ed8ed104ec3ea16 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8 ~ 终/quanpin/zhong/5 ~ 钟/quanpin/zhong/5 ~ 种花/quanpin/zhonghua/8
-woxiangni [wo_xiang_ni|woxiangni] 13 bd5e5e8731e10c41 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
-weixiao [wei_xiao|weixiao] 17 a7db81bfada06dc8 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 为/quanpin/wei/3 ~ 未/quanpin/wei/3 ~ 😊/emoji//7 ~ 位/quanpin/wei/3 ~ 味/quanpin/wei/3
+zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 14 d9ea8f1b03bc5bb8 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8 ~ 终/quanpin/zhong/5 ~ 钟/quanpin/zhong/5 ~ 种花/quanpin/zhonghua/8
+woxiangni [wo_xiang_ni|woxiangni] 17 faf76fb851e24772 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我先给你/jianpin//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2
+weixiao [wei_xiao|weixiao] 23 22768748af6d51cb ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 卫校/quanpin/weixiao/7 ~ 未消/quanpin/weixiao/7 ~ 😊/emoji//7 ~ 为/quanpin/wei/3 ~ 未/quanpin/wei/3
 rq [rq|rq] 19 5acf281551c77cf5 ~ 人群/jianpin//2 ~ 2026年3月7日/datetime/日期/2 ~ 热情/jianpin//2 ~ 人气/jianpin//2 ~ 日期/jianpin//2 ~ 入侵/jianpin//2 ~ 容器/jianpin//2 ~ 让其/jianpin//2
-aixin [ai_xin|aixin] 11 7b8ef73200dc8aa9 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ 唉/quanpin/ai/2 ~ 💖/emoji//5 ~ 爱/quanpin/ai/2 ~ 癌/quanpin/ai/2
+aixin [ai_xin|aixin] 13 01b4439d56f300a7 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ ♥/symbol//5 ~ 💖/emoji//5 ~ 唉/quanpin/ai/2 ~ 爱/quanpin/ai/2
 v1+2*3 [v1+2*3|v1+2*3] 5 2575d6fe4304fceb ~ 7/vmode/计算/6 ~ 1+2*3=7/vmode/算式/6 ~ 柒/vmode/大写数字/6 ~ 七/vmode/中文数字/6 ~ 柒元整/vmode/金额/6
 Nihao [ni_hao|nihao] 15 ebe3b7e111aaab20 ~ Nihao/raw//5 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
-women [wo_men|women] 12 8b9230525511d6d9 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
-aE [aE|ae] 25 3e526d1e34a064b4 ~ 阿/quanpin/a 辅/1 ~ 啊/quanpin/a/1 ~ 锕/quanpin/a/1 ~ 嗄/quanpin/a/1 ~ 腌/quanpin/a/1 ~ 吖/quanpin/a/1 ~ 按/jianpin//1 ~ 安/jianpin//1
-hel [hel|hel] 40 de23ee05316f92a5 ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
+women [wo_men|women] 13 9ac4d7a8d302ea50 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
+aE [a_E|ae] 25 5430f350c6ac1372 ~ 阿/quanpin/a/2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 按/jianpin//2 ~ 安/jianpin//2
+hel [hel|hel] 53 93402d69137c55be ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
 bq [bq|bq] 22 cd4c27119e1ef05a ~ 并且/jianpin//2 ~ 比起/jianpin//2 ~ 标签/jianpin//2 ~ 表情/jianpin//2 ~ 版权/jianpin//2 ~ 👎/emoji//2 ~ 不去/jianpin//2 ~ 编曲/jianpin//2
-si [si|si] 28 266f7756a8e8b575 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 4️⃣/emoji//2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2
-shijie [shi_jie|shijie] 16 7bb6aa184edb4fa5 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3 ~ 世纪/quanpin/shiji/5
+si [si|si] 31 544d31288f1917e2 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ ④/symbol//2 ~ 4️⃣/emoji//2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2
+shijie [shi_jie|shijie] 22 4ae2ad6cbb717cd7 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
 select 1 => 时节
   [|] 0 14650fb0739d0383
-user shi'jie:时节:1
-shijie [shi_jie|shijie] 16 20ee016d7b2122d1 ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3 ~ 世纪/quanpin/shiji/5
-punct ( => （ ）
-punct " => ” 
+user
+shijie [shi_jie|shijie] 22 1035f224fad15b03 ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
+punct ( => （
+punct " => ”
 space => 时节
   [|] 0 14650fb0739d0383
 ## nine option 2
-64426 [64426|64426] 35 3a8b1ab31b210777 ~ 你好/quanpin/nihao/5 ~ 你敢/quanpin/nigan/5 ~ 米糕/quanpin/migao/5 ~ 你搞/quanpin/nigao/5 ~ 你干/quanpin/nigan/5 ~ 拟稿/quanpin/nigao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5
-4663 [4663|4663] 6 a47fcf022b068283 ~ home/english//4 ~ good/english//4 ~ homepage/english//4 ~ homes/english//4 ~ goods/english//4 ~ immediately/english//4
-9664486 [9664486|9664486] 20 86af35fc37aff741 ~ 用过/quanpin/yongguo/7 ~ 用锅/quanpin/yongguo/7 ~ 用火/quanpin/yonghuo/7 ~ 用活/quanpin/yonghuo/7 ~ 我/ninekey//2 ~ 用/ninekey//4 ~ 握/ninekey//2 ~ 拥/ninekey//4
+64426 [ni'hao|64426] 42 554ec0d52c1b424c ~ 你好/ninekey/nihao/5 ~ 你敢/ninekey/nigan/5 ~ 米糕/ninekey/migao/5 ~ 你搞/ninekey/nigao/5 ~ 你刚/ninekey/nigang/5 ~ 👋/emoji//5 ~ 泥岗/ninekey/nigang/5 ~ 你干/ninekey/nigan/5
+4663 [h'n'm'd|4663] 16 7e161b76421246b3 ~ 花那么多/jianpin//4 ~ 灰蒙蒙的/jianpin//4 ~ 很难买到/jianpin//4 ~ 还没拿到/jianpin//4 ~ 很难拿到/jianpin//4 ~ 搞那么大/jianpin/gaonameda/4 ~ 画那么多/jianpin//4 ~ 管那么多/jianpin//4
+9664486 [yong'guo|9664486] 40 b5e630a9121a4738 ~ 用过/ninekey/yongguo/7 ~ 用锅/ninekey/yongguo/7 ~ 用火/ninekey/yonghuo/7 ~ 用活/ninekey/yonghuo/7 ~ 纵火/ninekey/zonghuo/7 ~ 我迷惑/ninekey/womihuo/7 ~ 用户/ninekey/yonghu/6 ~ 拥护/ninekey/yonghu/6
 ## option 3
 get 0
 nihao [ni_hao|nihao] 15 bf88855a0dab59f1 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 你哈哦/sentence//5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
 nh [nh|nh] 23 89007d260d7a9dbe ~ quick_phrase_one/phrase//2 ~ 你好/jianpin//2 ~ 你会/jianpin//2 ~ 年后/jianpin//2 ~ 男孩/jianpin//2 ~ 👋/emoji//2 ~ 内核/jianpin//2 ~ 你还/jianpin//2
-zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 11 d3b5214a3c952669 ~ 中华人民/sentence//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8 ~ 终/quanpin/zhong/5
-woxiangni [wo_xiang_ni|woxiangni] 14 b680a86f0c5cb72a ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2
-weixiao [wei_xiao|weixiao] 20 b8a72d8e46f9acc2 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 为西澳/sentence//7 ~ 维系啊哦/sentence//7 ~ 😊/emoji//7 ~ 微瑕哦/sentence//7 ~ 为/quanpin/wei/3
+zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 16 00399c4701561931 ~ 中华人民/sentence//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8 ~ 终/quanpin/zhong/5
+woxiangni [wo_xiang_ni|woxiangni] 18 82d08adf4c80dd57 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我先给你/jianpin//9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7
+weixiao [wei_xiao|weixiao] 26 eea9658338df2dd5 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 卫校/quanpin/weixiao/7 ~ 未消/quanpin/weixiao/7 ~ 😊/emoji//7 ~ 为西澳/sentence//7 ~ 微瑕哦/sentence//7
 rq [rq|rq] 19 5acf281551c77cf5 ~ 人群/jianpin//2 ~ 2026年3月7日/datetime/日期/2 ~ 热情/jianpin//2 ~ 人气/jianpin//2 ~ 日期/jianpin//2 ~ 入侵/jianpin//2 ~ 容器/jianpin//2 ~ 让其/jianpin//2
-aixin [ai_xin|aixin] 11 7b8ef73200dc8aa9 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ 唉/quanpin/ai/2 ~ 💖/emoji//5 ~ 爱/quanpin/ai/2 ~ 癌/quanpin/ai/2
+aixin [ai_xin|aixin] 13 01b4439d56f300a7 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ ♥/symbol//5 ~ 💖/emoji//5 ~ 唉/quanpin/ai/2 ~ 爱/quanpin/ai/2
 v1+2*3 [v1+2*3|v1+2*3] 5 2575d6fe4304fceb ~ 7/vmode/计算/6 ~ 1+2*3=7/vmode/算式/6 ~ 柒/vmode/大写数字/6 ~ 七/vmode/中文数字/6 ~ 柒元整/vmode/金额/6
 Nihao [ni_hao|nihao] 16 4d60479b97d9f447 ~ Nihao/raw//5 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 👋/emoji//5 ~ 你哈哦/sentence//5 ~ 你/quanpin/ni/2
-women [wo_men|women] 12 8b9230525511d6d9 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
-aE [aE|ae] 25 3e526d1e34a064b4 ~ 阿/quanpin/a 辅/1 ~ 啊/quanpin/a/1 ~ 锕/quanpin/a/1 ~ 嗄/quanpin/a/1 ~ 腌/quanpin/a/1 ~ 吖/quanpin/a/1 ~ 按/jianpin//1 ~ 安/jianpin//1
-hel [hel|hel] 40 de23ee05316f92a5 ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
+women [wo_men|women] 13 9ac4d7a8d302ea50 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
+aE [a_E|ae] 25 5430f350c6ac1372 ~ 阿/quanpin/a/2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 按/jianpin//2 ~ 安/jianpin//2
+hel [hel|hel] 53 93402d69137c55be ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
 bq [bq|bq] 22 cd4c27119e1ef05a ~ 并且/jianpin//2 ~ 比起/jianpin//2 ~ 标签/jianpin//2 ~ 表情/jianpin//2 ~ 版权/jianpin//2 ~ 👎/emoji//2 ~ 不去/jianpin//2 ~ 编曲/jianpin//2
-si [si|si] 28 266f7756a8e8b575 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 4️⃣/emoji//2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2
-shijie [shi_jie|shijie] 17 086070a2db242809 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
+si [si|si] 31 544d31288f1917e2 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ ④/symbol//2 ~ 4️⃣/emoji//2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2
+shijie [shi_jie|shijie] 23 56589ad53e0635b3 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
 select 1 => 时节
   [|] 0 14650fb0739d0383
-user shi'jie:时节:1
-shijie [shi_jie|shijie] 17 d29b061fd41f824d ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
-punct ( => （ ）
-punct " => “ 
+user
+shijie [shi_jie|shijie] 23 1a42f0bed16c71e7 ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
+punct ( => （
+punct " => “
 space => 时节
   [|] 0 14650fb0739d0383
 ## nine option 3
-64426 [64426|64426] 37 3eb92fc650f2e82e ~ 你好/quanpin/nihao/5 ~ 你敢/quanpin/nigan/5 ~ 米糕/quanpin/migao/5 ~ 你搞/quanpin/nigao/5 ~ 你干/quanpin/nigan/5 ~ 拟稿/quanpin/nigao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5
-4663 [4663|4663] 6 a47fcf022b068283 ~ home/english//4 ~ good/english//4 ~ homepage/english//4 ~ homes/english//4 ~ goods/english//4 ~ immediately/english//4
-9664486 [9664486|9664486] 24 d452ccea4f17f2c1 ~ 用过/quanpin/yongguo/7 ~ 用锅/quanpin/yongguo/7 ~ 用火/quanpin/yonghuo/7 ~ 用活/quanpin/yonghuo/7 ~ 我迷惑/sentence//7 ~ 我你过/sentence//7 ~ 我逆火/sentence//7 ~ 我你婚/sentence//7
+64426 [ni'hao|64426] 49 4085a5d466e4a8ed ~ 你好/ninekey/nihao/5 ~ 你敢/ninekey/nigan/5 ~ 米糕/ninekey/migao/5 ~ 你搞/ninekey/nigao/5 ~ 你刚/ninekey/nigang/5 ~ 👋/emoji//5 ~ 泥岗/ninekey/nigang/5 ~ 你干/ninekey/nigan/5
+4663 [h'n'm'd|4663] 16 7e161b76421246b3 ~ 花那么多/jianpin//4 ~ 灰蒙蒙的/jianpin//4 ~ 很难买到/jianpin//4 ~ 还没拿到/jianpin//4 ~ 很难拿到/jianpin//4 ~ 搞那么大/jianpin/gaonameda/4 ~ 画那么多/jianpin//4 ~ 管那么多/jianpin//4
+9664486 [yong'guo|9664486] 60 1ae89ef5dcf42b48 ~ 用过/ninekey/yongguo/7 ~ 用锅/ninekey/yongguo/7 ~ 用火/ninekey/yonghuo/7 ~ 用活/ninekey/yonghuo/7 ~ 纵火/ninekey/zonghuo/7 ~ 我迷惑/ninekey/womihuo/7 ~ 用婚/sentence/yonghun/7 ~ 总过/sentence/zongguo/7
 ## option 4
 get 0
 nihao [ni_hao|nihao] 15 bf88855a0dab59f1 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 你哈哦/sentence//5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
 nh [nh|nh] 23 89007d260d7a9dbe ~ quick_phrase_one/phrase//2 ~ 你好/jianpin//2 ~ 你会/jianpin//2 ~ 年后/jianpin//2 ~ 男孩/jianpin//2 ~ 👋/emoji//2 ~ 内核/jianpin//2 ~ 你还/jianpin//2
-zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 12 6a441bebe8fd6357 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
-woxiangni [wo_xiang_ni|woxiangni] 14 b680a86f0c5cb72a ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2
-weixiao [wei_xiao|weixiao] 20 b8a72d8e46f9acc2 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 为西澳/sentence//7 ~ 维系啊哦/sentence//7 ~ 😊/emoji//7 ~ 微瑕哦/sentence//7 ~ 为/quanpin/wei/3
+zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 17 5cee44eb2579b633 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
+woxiangni [wo_xiang_ni|woxiangni] 18 82d08adf4c80dd57 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我先给你/jianpin//9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7
+weixiao [wei_xiao|weixiao] 26 eea9658338df2dd5 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 卫校/quanpin/weixiao/7 ~ 未消/quanpin/weixiao/7 ~ 😊/emoji//7 ~ 为西澳/sentence//7 ~ 微瑕哦/sentence//7
 rq [rq|rq] 19 5acf281551c77cf5 ~ 人群/jianpin//2 ~ 2026年3月7日/datetime/日期/2 ~ 热情/jianpin//2 ~ 人气/jianpin//2 ~ 日期/jianpin//2 ~ 入侵/jianpin//2 ~ 容器/jianpin//2 ~ 让其/jianpin//2
-aixin [ai_xin|aixin] 11 7b8ef73200dc8aa9 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ 唉/quanpin/ai/2 ~ 💖/emoji//5 ~ 爱/quanpin/ai/2 ~ 癌/quanpin/ai/2
+aixin [ai_xin|aixin] 13 01b4439d56f300a7 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ ♥/symbol//5 ~ 💖/emoji//5 ~ 唉/quanpin/ai/2 ~ 爱/quanpin/ai/2
 v1+2*3 [v1+2*3|v1+2*3] 5 2575d6fe4304fceb ~ 7/vmode/计算/6 ~ 1+2*3=7/vmode/算式/6 ~ 柒/vmode/大写数字/6 ~ 七/vmode/中文数字/6 ~ 柒元整/vmode/金额/6
 Nihao [ni_hao|nihao] 16 4d60479b97d9f447 ~ Nihao/raw//5 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 👋/emoji//5 ~ 你哈哦/sentence//5 ~ 你/quanpin/ni/2
 women [wo_men|women] 10 1670b2fc0af6aa76 ~ 我们/quanpin/women/5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 窝/quanpin/wo/2 ~ 涡/quanpin/wo/2
-aE [aE|ae] 25 3e526d1e34a064b4 ~ 阿/quanpin/a 辅/1 ~ 啊/quanpin/a/1 ~ 锕/quanpin/a/1 ~ 嗄/quanpin/a/1 ~ 腌/quanpin/a/1 ~ 吖/quanpin/a/1 ~ 按/jianpin//1 ~ 安/jianpin//1
-hel [hel|hel] 40 de23ee05316f92a5 ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
+aE [a_E|ae] 25 5430f350c6ac1372 ~ 阿/quanpin/a/2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 按/jianpin//2 ~ 安/jianpin//2
+hel [hel|hel] 53 93402d69137c55be ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
 bq [bq|bq] 22 cd4c27119e1ef05a ~ 并且/jianpin//2 ~ 比起/jianpin//2 ~ 标签/jianpin//2 ~ 表情/jianpin//2 ~ 版权/jianpin//2 ~ 👎/emoji//2 ~ 不去/jianpin//2 ~ 编曲/jianpin//2
-si [si|si] 28 266f7756a8e8b575 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 4️⃣/emoji//2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2
-shijie [shi_jie|shijie] 17 086070a2db242809 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
+si [si|si] 31 544d31288f1917e2 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ ④/symbol//2 ~ 4️⃣/emoji//2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2
+shijie [shi_jie|shijie] 23 56589ad53e0635b3 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
 select 1 => 时节
   [|] 0 14650fb0739d0383
-user shi'jie:时节:1
-shijie [shi_jie|shijie] 17 d29b061fd41f824d ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
-punct ( => （ ）
-punct " => ” 
+user
+shijie [shi_jie|shijie] 23 1a42f0bed16c71e7 ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
+punct ( => （
+punct " => ”
 space => 时节
   [|] 0 14650fb0739d0383
 ## nine option 4
-64426 [64426|64426] 37 3eb92fc650f2e82e ~ 你好/quanpin/nihao/5 ~ 你敢/quanpin/nigan/5 ~ 米糕/quanpin/migao/5 ~ 你搞/quanpin/nigao/5 ~ 你干/quanpin/nigan/5 ~ 拟稿/quanpin/nigao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5
-4663 [4663|4663] 1 913b208e2538700c ~ 4663/raw//4
-9664486 [9664486|9664486] 24 d452ccea4f17f2c1 ~ 用过/quanpin/yongguo/7 ~ 用锅/quanpin/yongguo/7 ~ 用火/quanpin/yonghuo/7 ~ 用活/quanpin/yonghuo/7 ~ 我迷惑/sentence//7 ~ 我你过/sentence//7 ~ 我逆火/sentence//7 ~ 我你婚/sentence//7
+64426 [ni'hao|64426] 49 4085a5d466e4a8ed ~ 你好/ninekey/nihao/5 ~ 你敢/ninekey/nigan/5 ~ 米糕/ninekey/migao/5 ~ 你搞/ninekey/nigao/5 ~ 你刚/ninekey/nigang/5 ~ 👋/emoji//5 ~ 泥岗/ninekey/nigang/5 ~ 你干/ninekey/nigan/5
+4663 [h'n'm'd|4663] 16 7e161b76421246b3 ~ 花那么多/jianpin//4 ~ 灰蒙蒙的/jianpin//4 ~ 很难买到/jianpin//4 ~ 还没拿到/jianpin//4 ~ 很难拿到/jianpin//4 ~ 搞那么大/jianpin/gaonameda/4 ~ 画那么多/jianpin//4 ~ 管那么多/jianpin//4
+9664486 [yong'guo|9664486] 60 1ae89ef5dcf42b48 ~ 用过/ninekey/yongguo/7 ~ 用锅/ninekey/yongguo/7 ~ 用火/ninekey/yonghuo/7 ~ 用活/ninekey/yonghuo/7 ~ 纵火/ninekey/zonghuo/7 ~ 我迷惑/ninekey/womihuo/7 ~ 用婚/sentence/yonghun/7 ~ 总过/sentence/zongguo/7
 ## option 5
 get 0
 nihao [ni_hao|nihao] 14 9954828ed383722b ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 你哈哦/sentence//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2
 nh [nh|nh] 20 7e7f9a538e17e164 ~ quick_phrase_one/phrase//2 ~ 你好/jianpin//2 ~ 你会/jianpin//2 ~ 年后/jianpin//2 ~ 男孩/jianpin//2 ~ 内核/jianpin//2 ~ 你还/jianpin//2 ~ 内涵/jianpin//2
-zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 12 6a441bebe8fd6357 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
-woxiangni [wo_xiang_ni|woxiangni] 14 b680a86f0c5cb72a ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2
-weixiao [wei_xiao|weixiao] 19 63a64e52c3561e78 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 为西澳/sentence//7 ~ 维系啊哦/sentence//7 ~ 微瑕哦/sentence//7 ~ 为/quanpin/wei/3 ~ 未/quanpin/wei/3
+zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 17 5cee44eb2579b633 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
+woxiangni [wo_xiang_ni|woxiangni] 18 82d08adf4c80dd57 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我先给你/jianpin//9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7
+weixiao [wei_xiao|weixiao] 25 db2818695bf4e4f3 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 卫校/quanpin/weixiao/7 ~ 未消/quanpin/weixiao/7 ~ 为西澳/sentence//7 ~ 微瑕哦/sentence//7 ~ 维系啊哦/sentence//7
 rq [rq|rq] 19 5acf281551c77cf5 ~ 人群/jianpin//2 ~ 2026年3月7日/datetime/日期/2 ~ 热情/jianpin//2 ~ 人气/jianpin//2 ~ 日期/jianpin//2 ~ 入侵/jianpin//2 ~ 容器/jianpin//2 ~ 让其/jianpin//2
-aixin [ai_xin|aixin] 9 83b2e6d4304a4625 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ 唉/quanpin/ai/2 ~ 爱/quanpin/ai/2 ~ 癌/quanpin/ai/2 ~ 挨/quanpin/ai/2
+aixin [ai_xin|aixin] 11 6cb2246d4ff0969d ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ 唉/quanpin/ai/2 ~ ♥/symbol//5 ~ 爱/quanpin/ai/2 ~ 癌/quanpin/ai/2
 v1+2*3 [v1+2*3|v1+2*3] 5 2575d6fe4304fceb ~ 7/vmode/计算/6 ~ 1+2*3=7/vmode/算式/6 ~ 柒/vmode/大写数字/6 ~ 七/vmode/中文数字/6 ~ 柒元整/vmode/金额/6
 Nihao [ni_hao|nihao] 15 0636222e588992bd ~ Nihao/raw//5 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 你哈哦/sentence//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
-women [wo_men|women] 9 d23e9dee884618cd ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2 ~ 涡/quanpin/wo/2
-aE [aE|ae] 25 3e526d1e34a064b4 ~ 阿/quanpin/a 辅/1 ~ 啊/quanpin/a/1 ~ 锕/quanpin/a/1 ~ 嗄/quanpin/a/1 ~ 腌/quanpin/a/1 ~ 吖/quanpin/a/1 ~ 按/jianpin//1 ~ 安/jianpin//1
-hel [hel|hel] 40 de23ee05316f92a5 ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
+women [wo_men|women] 10 d639f882fbd01d22 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2 ~ 涡/quanpin/wo/2
+aE [a_E|ae] 25 5430f350c6ac1372 ~ 阿/quanpin/a/2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 按/jianpin//2 ~ 安/jianpin//2
+hel [hel|hel] 53 93402d69137c55be ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
 bq [bq|bq] 19 013a25732b248b0f ~ 并且/jianpin//2 ~ 比起/jianpin//2 ~ 标签/jianpin//2 ~ 表情/jianpin//2 ~ 版权/jianpin//2 ~ 不去/jianpin//2 ~ 编曲/jianpin//2 ~ 抱歉/jianpin//2
-si [si|si] 27 79ee02c56f54978d ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2 ~ 似/quanpin/si/2
-shijie [shi_jie|shijie] 17 086070a2db242809 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
+si [si|si] 30 bbfcaeaa04c54098 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ ④/symbol//2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2
+shijie [shi_jie|shijie] 23 56589ad53e0635b3 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
 select 1 => 时节
   [|] 0 14650fb0739d0383
-user shi'jie:时节:1
-shijie [shi_jie|shijie] 17 d29b061fd41f824d ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
-punct ( => （ ）
-punct " => “ 
+user
+shijie [shi_jie|shijie] 23 1a42f0bed16c71e7 ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
+punct ( => （
+punct " => “
 space => 时节
   [|] 0 14650fb0739d0383
 ## nine option 5
-64426 [64426|64426] 37 3eb92fc650f2e82e ~ 你好/quanpin/nihao/5 ~ 你敢/quanpin/nigan/5 ~ 米糕/quanpin/migao/5 ~ 你搞/quanpin/nigao/5 ~ 你干/quanpin/nigan/5 ~ 拟稿/quanpin/nigao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5
-4663 [4663|4663] 6 a47fcf022b068283 ~ home/english//4 ~ good/english//4 ~ homepage/english//4 ~ homes/english//4 ~ goods/english//4 ~ immediately/english//4
-9664486 [9664486|9664486] 24 d452ccea4f17f2c1 ~ 用过/quanpin/yongguo/7 ~ 用锅/quanpin/yongguo/7 ~ 用火/quanpin/yonghuo/7 ~ 用活/quanpin/yonghuo/7 ~ 我迷惑/sentence//7 ~ 我你过/sentence//7 ~ 我逆火/sentence//7 ~ 我你婚/sentence//7
+64426 [ni'hao|64426] 48 d50351a96bfd18a7 ~ 你好/ninekey/nihao/5 ~ 你敢/ninekey/nigan/5 ~ 米糕/ninekey/migao/5 ~ 你搞/ninekey/nigao/5 ~ 你刚/ninekey/nigang/5 ~ 泥岗/ninekey/nigang/5 ~ 你干/ninekey/nigan/5 ~ 拟稿/ninekey/nigao/5
+4663 [h'n'm'd|4663] 16 7e161b76421246b3 ~ 花那么多/jianpin//4 ~ 灰蒙蒙的/jianpin//4 ~ 很难买到/jianpin//4 ~ 还没拿到/jianpin//4 ~ 很难拿到/jianpin//4 ~ 搞那么大/jianpin/gaonameda/4 ~ 画那么多/jianpin//4 ~ 管那么多/jianpin//4
+9664486 [yong'guo|9664486] 60 1ae89ef5dcf42b48 ~ 用过/ninekey/yongguo/7 ~ 用锅/ninekey/yongguo/7 ~ 用火/ninekey/yonghuo/7 ~ 用活/ninekey/yonghuo/7 ~ 纵火/ninekey/zonghuo/7 ~ 我迷惑/ninekey/womihuo/7 ~ 用婚/sentence/yonghun/7 ~ 总过/sentence/zongguo/7
 ## option 6
 get 0
 nihao [ni_hao|nihao] 12 a779cc0c030a3f07 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 你哈哦/sentence//5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
 nh [nh|nh] 20 b7171c047e0e454b ~ quick_phrase_one/phrase//2 ~ 你好/jianpin//2 ~ 你会/jianpin//2 ~ 年后/jianpin//2 ~ 男孩/jianpin//2 ~ 👋/emoji//2 ~ 内核/jianpin//2 ~ 你还/jianpin//2
-zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 12 6a441bebe8fd6357 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
-woxiangni [wo_xiang_ni|woxiangni] 14 b680a86f0c5cb72a ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2
-weixiao [wei_xiao|weixiao] 17 de7894ac76ed40a7 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 为西澳/sentence//7 ~ 维系啊哦/sentence//7 ~ 😊/emoji//7 ~ 微瑕哦/sentence//7 ~ 为/quanpin/wei/3
+zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 17 5cee44eb2579b633 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
+woxiangni [wo_xiang_ni|woxiangni] 18 82d08adf4c80dd57 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我先给你/jianpin//9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7
+weixiao [wei_xiao|weixiao] 23 2d0988980c14fde4 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 卫校/quanpin/weixiao/7 ~ 未消/quanpin/weixiao/7 ~ 😊/emoji//7 ~ 为西澳/sentence//7 ~ 微瑕哦/sentence//7
 rq [rq|rq] 19 5acf281551c77cf5 ~ 人群/jianpin//2 ~ 2026年3月7日/datetime/日期/2 ~ 热情/jianpin//2 ~ 人气/jianpin//2 ~ 日期/jianpin//2 ~ 入侵/jianpin//2 ~ 容器/jianpin//2 ~ 让其/jianpin//2
-aixin [ai_xin|aixin] 11 7b8ef73200dc8aa9 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ 唉/quanpin/ai/2 ~ 💖/emoji//5 ~ 爱/quanpin/ai/2 ~ 癌/quanpin/ai/2
+aixin [ai_xin|aixin] 13 01b4439d56f300a7 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ ♥/symbol//5 ~ 💖/emoji//5 ~ 唉/quanpin/ai/2 ~ 爱/quanpin/ai/2
 v1+2*3 [v1+2*3|v1+2*3] 5 2575d6fe4304fceb ~ 7/vmode/计算/6 ~ 1+2*3=7/vmode/算式/6 ~ 柒/vmode/大写数字/6 ~ 七/vmode/中文数字/6 ~ 柒元整/vmode/金额/6
 Nihao [ni_hao|nihao] 13 e6a5b9b409d93edd ~ Nihao/raw//5 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 👋/emoji//5 ~ 你哈哦/sentence//5 ~ 你/quanpin/ni/2
-women [wo_men|women] 12 8b9230525511d6d9 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
-aE [aE|ae] 25 3e526d1e34a064b4 ~ 阿/quanpin/a 辅/1 ~ 啊/quanpin/a/1 ~ 锕/quanpin/a/1 ~ 嗄/quanpin/a/1 ~ 腌/quanpin/a/1 ~ 吖/quanpin/a/1 ~ 按/jianpin//1 ~ 安/jianpin//1
-hel [hel|hel] 40 de23ee05316f92a5 ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
+women [wo_men|women] 13 9ac4d7a8d302ea50 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
+aE [a_E|ae] 25 5430f350c6ac1372 ~ 阿/quanpin/a/2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 按/jianpin//2 ~ 安/jianpin//2
+hel [hel|hel] 53 93402d69137c55be ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
 bq [bq|bq] 19 0e5153c8d7953580 ~ 并且/jianpin//2 ~ 比起/jianpin//2 ~ 标签/jianpin//2 ~ 表情/jianpin//2 ~ 版权/jianpin//2 ~ 👎/emoji//2 ~ 不去/jianpin//2 ~ 编曲/jianpin//2
-si [si|si] 25 a02fd36add1edcdc ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 4️⃣/emoji//2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2
-shijie [shi_jie|shijie] 17 086070a2db242809 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
+si [si|si] 28 43c3bba8f9b01847 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ ④/symbol//2 ~ 4️⃣/emoji//2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2
+shijie [shi_jie|shijie] 23 56589ad53e0635b3 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
 select 1 => 时节
   [|] 0 14650fb0739d0383
-user shi'jie:时节:1
-shijie [shi_jie|shijie] 17 d29b061fd41f824d ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
-punct ( => （ ）
-punct " => ” 
+user
+shijie [shi_jie|shijie] 23 1a42f0bed16c71e7 ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
+punct ( => （
+punct " => ”
 space => 时节
   [|] 0 14650fb0739d0383
 ## nine option 6
-64426 [64426|64426] 37 3eb92fc650f2e82e ~ 你好/quanpin/nihao/5 ~ 你敢/quanpin/nigan/5 ~ 米糕/quanpin/migao/5 ~ 你搞/quanpin/nigao/5 ~ 你干/quanpin/nigan/5 ~ 拟稿/quanpin/nigao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5
-4663 [4663|4663] 6 a47fcf022b068283 ~ home/english//4 ~ good/english//4 ~ homepage/english//4 ~ homes/english//4 ~ goods/english//4 ~ immediately/english//4
-9664486 [9664486|9664486] 24 d452ccea4f17f2c1 ~ 用过/quanpin/yongguo/7 ~ 用锅/quanpin/yongguo/7 ~ 用火/quanpin/yonghuo/7 ~ 用活/quanpin/yonghuo/7 ~ 我迷惑/sentence//7 ~ 我你过/sentence//7 ~ 我逆火/sentence//7 ~ 我你婚/sentence//7
+64426 [ni'hao|64426] 46 edc180c68fc9d8e3 ~ 你好/ninekey/nihao/5 ~ 你敢/ninekey/nigan/5 ~ 米糕/ninekey/migao/5 ~ 你搞/ninekey/nigao/5 ~ 你刚/ninekey/nigang/5 ~ 👋/emoji//5 ~ 泥岗/ninekey/nigang/5 ~ 你干/ninekey/nigan/5
+4663 [h'n'm'd|4663] 16 7e161b76421246b3 ~ 花那么多/jianpin//4 ~ 灰蒙蒙的/jianpin//4 ~ 很难买到/jianpin//4 ~ 还没拿到/jianpin//4 ~ 很难拿到/jianpin//4 ~ 搞那么大/jianpin/gaonameda/4 ~ 画那么多/jianpin//4 ~ 管那么多/jianpin//4
+9664486 [yong'guo|9664486] 60 1ae89ef5dcf42b48 ~ 用过/ninekey/yongguo/7 ~ 用锅/ninekey/yongguo/7 ~ 用火/ninekey/yonghuo/7 ~ 用活/ninekey/yonghuo/7 ~ 纵火/ninekey/zonghuo/7 ~ 我迷惑/ninekey/womihuo/7 ~ 用婚/sentence/yonghun/7 ~ 总过/sentence/zongguo/7
 ## option 7
 get 0
 nihao [ni_hao|nihao] 15 bf88855a0dab59f1 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 你哈哦/sentence//5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
 nh [nh|nh] 23 89007d260d7a9dbe ~ quick_phrase_one/phrase//2 ~ 你好/jianpin//2 ~ 你会/jianpin//2 ~ 年后/jianpin//2 ~ 男孩/jianpin//2 ~ 👋/emoji//2 ~ 内核/jianpin//2 ~ 你还/jianpin//2
-zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 12 6a441bebe8fd6357 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
-woxiangni [wo_xiang_ni|woxiangni] 14 b680a86f0c5cb72a ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2
-weixiao [wei_xiao|weixiao] 20 b8a72d8e46f9acc2 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 为西澳/sentence//7 ~ 维系啊哦/sentence//7 ~ 😊/emoji//7 ~ 微瑕哦/sentence//7 ~ 为/quanpin/wei/3
+zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 17 5cee44eb2579b633 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
+woxiangni [wo_xiang_ni|woxiangni] 18 82d08adf4c80dd57 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我先给你/jianpin//9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7
+weixiao [wei_xiao|weixiao] 26 eea9658338df2dd5 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 卫校/quanpin/weixiao/7 ~ 未消/quanpin/weixiao/7 ~ 😊/emoji//7 ~ 为西澳/sentence//7 ~ 微瑕哦/sentence//7
 rq [rq|rq] 16 7d4804bae3a72eff ~ 人群/jianpin//2 ~ 热情/jianpin//2 ~ 人气/jianpin//2 ~ 日期/jianpin//2 ~ 入侵/jianpin//2 ~ 容器/jianpin//2 ~ 让其/jianpin//2 ~ 人情/jianpin//2
-aixin [ai_xin|aixin] 11 7b8ef73200dc8aa9 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ 唉/quanpin/ai/2 ~ 💖/emoji//5 ~ 爱/quanpin/ai/2 ~ 癌/quanpin/ai/2
+aixin [ai_xin|aixin] 13 01b4439d56f300a7 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ ♥/symbol//5 ~ 💖/emoji//5 ~ 唉/quanpin/ai/2 ~ 爱/quanpin/ai/2
 v1+2*3 [v1+2*3|v1+2*3] 5 2575d6fe4304fceb ~ 7/vmode/计算/6 ~ 1+2*3=7/vmode/算式/6 ~ 柒/vmode/大写数字/6 ~ 七/vmode/中文数字/6 ~ 柒元整/vmode/金额/6
 Nihao [ni_hao|nihao] 16 4d60479b97d9f447 ~ Nihao/raw//5 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 👋/emoji//5 ~ 你哈哦/sentence//5 ~ 你/quanpin/ni/2
-women [wo_men|women] 12 8b9230525511d6d9 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
-aE [aE|ae] 25 3e526d1e34a064b4 ~ 阿/quanpin/a 辅/1 ~ 啊/quanpin/a/1 ~ 锕/quanpin/a/1 ~ 嗄/quanpin/a/1 ~ 腌/quanpin/a/1 ~ 吖/quanpin/a/1 ~ 按/jianpin//1 ~ 安/jianpin//1
-hel [hel|hel] 40 de23ee05316f92a5 ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
+women [wo_men|women] 13 9ac4d7a8d302ea50 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
+aE [a_E|ae] 25 5430f350c6ac1372 ~ 阿/quanpin/a/2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 按/jianpin//2 ~ 安/jianpin//2
+hel [hel|hel] 53 93402d69137c55be ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
 bq [bq|bq] 22 cd4c27119e1ef05a ~ 并且/jianpin//2 ~ 比起/jianpin//2 ~ 标签/jianpin//2 ~ 表情/jianpin//2 ~ 版权/jianpin//2 ~ 👎/emoji//2 ~ 不去/jianpin//2 ~ 编曲/jianpin//2
-si [si|si] 28 266f7756a8e8b575 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 4️⃣/emoji//2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2
-shijie [shi_jie|shijie] 17 086070a2db242809 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
+si [si|si] 31 544d31288f1917e2 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ ④/symbol//2 ~ 4️⃣/emoji//2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2
+shijie [shi_jie|shijie] 23 56589ad53e0635b3 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
 select 1 => 时节
   [|] 0 14650fb0739d0383
-user shi'jie:时节:1
-shijie [shi_jie|shijie] 17 d29b061fd41f824d ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
-punct ( => （ ）
-punct " => “ 
+user
+shijie [shi_jie|shijie] 23 1a42f0bed16c71e7 ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
+punct ( => （
+punct " => “
 space => 时节
   [|] 0 14650fb0739d0383
 ## nine option 7
-64426 [64426|64426] 37 3eb92fc650f2e82e ~ 你好/quanpin/nihao/5 ~ 你敢/quanpin/nigan/5 ~ 米糕/quanpin/migao/5 ~ 你搞/quanpin/nigao/5 ~ 你干/quanpin/nigan/5 ~ 拟稿/quanpin/nigao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5
-4663 [4663|4663] 6 a47fcf022b068283 ~ home/english//4 ~ good/english//4 ~ homepage/english//4 ~ homes/english//4 ~ goods/english//4 ~ immediately/english//4
-9664486 [9664486|9664486] 24 d452ccea4f17f2c1 ~ 用过/quanpin/yongguo/7 ~ 用锅/quanpin/yongguo/7 ~ 用火/quanpin/yonghuo/7 ~ 用活/quanpin/yonghuo/7 ~ 我迷惑/sentence//7 ~ 我你过/sentence//7 ~ 我逆火/sentence//7 ~ 我你婚/sentence//7
+64426 [ni'hao|64426] 49 4085a5d466e4a8ed ~ 你好/ninekey/nihao/5 ~ 你敢/ninekey/nigan/5 ~ 米糕/ninekey/migao/5 ~ 你搞/ninekey/nigao/5 ~ 你刚/ninekey/nigang/5 ~ 👋/emoji//5 ~ 泥岗/ninekey/nigang/5 ~ 你干/ninekey/nigan/5
+4663 [h'n'm'd|4663] 16 7e161b76421246b3 ~ 花那么多/jianpin//4 ~ 灰蒙蒙的/jianpin//4 ~ 很难买到/jianpin//4 ~ 还没拿到/jianpin//4 ~ 很难拿到/jianpin//4 ~ 搞那么大/jianpin/gaonameda/4 ~ 画那么多/jianpin//4 ~ 管那么多/jianpin//4
+9664486 [yong'guo|9664486] 60 1ae89ef5dcf42b48 ~ 用过/ninekey/yongguo/7 ~ 用锅/ninekey/yongguo/7 ~ 用火/ninekey/yonghuo/7 ~ 用活/ninekey/yonghuo/7 ~ 纵火/ninekey/zonghuo/7 ~ 我迷惑/ninekey/womihuo/7 ~ 用婚/sentence/yonghun/7 ~ 总过/sentence/zongguo/7
 ## option 8
 get 0
 nihao [ni_hao|nihao] 15 bf88855a0dab59f1 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 你哈哦/sentence//5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
 nh [nh|nh] 22 ab353fa9fede3375 ~ 你好/jianpin//2 ~ 你会/jianpin//2 ~ 年后/jianpin//2 ~ 男孩/jianpin//2 ~ 内核/jianpin//2 ~ 👋/emoji//2 ~ 你还/jianpin//2 ~ 内涵/jianpin//2
-zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 12 6a441bebe8fd6357 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
-woxiangni [wo_xiang_ni|woxiangni] 14 b680a86f0c5cb72a ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2
-weixiao [wei_xiao|weixiao] 20 b8a72d8e46f9acc2 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 为西澳/sentence//7 ~ 维系啊哦/sentence//7 ~ 😊/emoji//7 ~ 微瑕哦/sentence//7 ~ 为/quanpin/wei/3
+zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 17 5cee44eb2579b633 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
+woxiangni [wo_xiang_ni|woxiangni] 18 82d08adf4c80dd57 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我先给你/jianpin//9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7
+weixiao [wei_xiao|weixiao] 26 eea9658338df2dd5 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 卫校/quanpin/weixiao/7 ~ 未消/quanpin/weixiao/7 ~ 😊/emoji//7 ~ 为西澳/sentence//7 ~ 微瑕哦/sentence//7
 rq [rq|rq] 19 5acf281551c77cf5 ~ 人群/jianpin//2 ~ 2026年3月7日/datetime/日期/2 ~ 热情/jianpin//2 ~ 人气/jianpin//2 ~ 日期/jianpin//2 ~ 入侵/jianpin//2 ~ 容器/jianpin//2 ~ 让其/jianpin//2
-aixin [ai_xin|aixin] 11 7b8ef73200dc8aa9 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ 唉/quanpin/ai/2 ~ 💖/emoji//5 ~ 爱/quanpin/ai/2 ~ 癌/quanpin/ai/2
+aixin [ai_xin|aixin] 13 01b4439d56f300a7 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ ♥/symbol//5 ~ 💖/emoji//5 ~ 唉/quanpin/ai/2 ~ 爱/quanpin/ai/2
 v1+2*3 [v1+2*3|v1+2*3] 5 2575d6fe4304fceb ~ 7/vmode/计算/6 ~ 1+2*3=7/vmode/算式/6 ~ 柒/vmode/大写数字/6 ~ 七/vmode/中文数字/6 ~ 柒元整/vmode/金额/6
 Nihao [ni_hao|nihao] 16 4d60479b97d9f447 ~ Nihao/raw//5 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 👋/emoji//5 ~ 你哈哦/sentence//5 ~ 你/quanpin/ni/2
-women [wo_men|women] 12 8b9230525511d6d9 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
-aE [aE|ae] 25 3e526d1e34a064b4 ~ 阿/quanpin/a 辅/1 ~ 啊/quanpin/a/1 ~ 锕/quanpin/a/1 ~ 嗄/quanpin/a/1 ~ 腌/quanpin/a/1 ~ 吖/quanpin/a/1 ~ 按/jianpin//1 ~ 安/jianpin//1
-hel [hel|hel] 40 de23ee05316f92a5 ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
+women [wo_men|women] 13 9ac4d7a8d302ea50 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
+aE [a_E|ae] 25 5430f350c6ac1372 ~ 阿/quanpin/a/2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 按/jianpin//2 ~ 安/jianpin//2
+hel [hel|hel] 53 93402d69137c55be ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
 bq [bq|bq] 22 cd4c27119e1ef05a ~ 并且/jianpin//2 ~ 比起/jianpin//2 ~ 标签/jianpin//2 ~ 表情/jianpin//2 ~ 版权/jianpin//2 ~ 👎/emoji//2 ~ 不去/jianpin//2 ~ 编曲/jianpin//2
-si [si|si] 28 266f7756a8e8b575 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 4️⃣/emoji//2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2
-shijie [shi_jie|shijie] 17 086070a2db242809 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
+si [si|si] 31 544d31288f1917e2 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ ④/symbol//2 ~ 4️⃣/emoji//2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2
+shijie [shi_jie|shijie] 23 56589ad53e0635b3 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
 select 1 => 时节
   [|] 0 14650fb0739d0383
-user shi'jie:时节:1
-shijie [shi_jie|shijie] 17 d29b061fd41f824d ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
-punct ( => （ ）
-punct " => ” 
+user
+shijie [shi_jie|shijie] 23 1a42f0bed16c71e7 ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
+punct ( => （
+punct " => ”
 space => 时节
   [|] 0 14650fb0739d0383
 ## nine option 8
-64426 [64426|64426] 37 3eb92fc650f2e82e ~ 你好/quanpin/nihao/5 ~ 你敢/quanpin/nigan/5 ~ 米糕/quanpin/migao/5 ~ 你搞/quanpin/nigao/5 ~ 你干/quanpin/nigan/5 ~ 拟稿/quanpin/nigao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5
-4663 [4663|4663] 6 a47fcf022b068283 ~ home/english//4 ~ good/english//4 ~ homepage/english//4 ~ homes/english//4 ~ goods/english//4 ~ immediately/english//4
-9664486 [9664486|9664486] 24 d452ccea4f17f2c1 ~ 用过/quanpin/yongguo/7 ~ 用锅/quanpin/yongguo/7 ~ 用火/quanpin/yonghuo/7 ~ 用活/quanpin/yonghuo/7 ~ 我迷惑/sentence//7 ~ 我你过/sentence//7 ~ 我逆火/sentence//7 ~ 我你婚/sentence//7
+64426 [ni'hao|64426] 49 4085a5d466e4a8ed ~ 你好/ninekey/nihao/5 ~ 你敢/ninekey/nigan/5 ~ 米糕/ninekey/migao/5 ~ 你搞/ninekey/nigao/5 ~ 你刚/ninekey/nigang/5 ~ 👋/emoji//5 ~ 泥岗/ninekey/nigang/5 ~ 你干/ninekey/nigan/5
+4663 [h'n'm'd|4663] 16 7e161b76421246b3 ~ 花那么多/jianpin//4 ~ 灰蒙蒙的/jianpin//4 ~ 很难买到/jianpin//4 ~ 还没拿到/jianpin//4 ~ 很难拿到/jianpin//4 ~ 搞那么大/jianpin/gaonameda/4 ~ 画那么多/jianpin//4 ~ 管那么多/jianpin//4
+9664486 [yong'guo|9664486] 60 1ae89ef5dcf42b48 ~ 用过/ninekey/yongguo/7 ~ 用锅/ninekey/yongguo/7 ~ 用火/ninekey/yonghuo/7 ~ 用活/ninekey/yonghuo/7 ~ 纵火/ninekey/zonghuo/7 ~ 我迷惑/ninekey/womihuo/7 ~ 用婚/sentence/yonghun/7 ~ 总过/sentence/zongguo/7
 ## option 9
 get 0
 nihao [ni_hao|nihao] 15 bf88855a0dab59f1 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 你哈哦/sentence//5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
 nh [nh|nh] 23 89007d260d7a9dbe ~ quick_phrase_one/phrase//2 ~ 你好/jianpin//2 ~ 你会/jianpin//2 ~ 年后/jianpin//2 ~ 男孩/jianpin//2 ~ 👋/emoji//2 ~ 内核/jianpin//2 ~ 你还/jianpin//2
-zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 12 6a441bebe8fd6357 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
-woxiangni [wo_xiang_ni|woxiangni] 14 b680a86f0c5cb72a ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2
-weixiao [wei_xiao|weixiao] 20 b8a72d8e46f9acc2 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 为西澳/sentence//7 ~ 维系啊哦/sentence//7 ~ 😊/emoji//7 ~ 微瑕哦/sentence//7 ~ 为/quanpin/wei/3
+zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 17 5cee44eb2579b633 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
+woxiangni [wo_xiang_ni|woxiangni] 18 82d08adf4c80dd57 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我先给你/jianpin//9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7
+weixiao [wei_xiao|weixiao] 26 eea9658338df2dd5 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 卫校/quanpin/weixiao/7 ~ 未消/quanpin/weixiao/7 ~ 😊/emoji//7 ~ 为西澳/sentence//7 ~ 微瑕哦/sentence//7
 rq [rq|rq] 19 5acf281551c77cf5 ~ 人群/jianpin//2 ~ 2026年3月7日/datetime/日期/2 ~ 热情/jianpin//2 ~ 人气/jianpin//2 ~ 日期/jianpin//2 ~ 入侵/jianpin//2 ~ 容器/jianpin//2 ~ 让其/jianpin//2
-aixin [ai_xin|aixin] 11 7b8ef73200dc8aa9 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ 唉/quanpin/ai/2 ~ 💖/emoji//5 ~ 爱/quanpin/ai/2 ~ 癌/quanpin/ai/2
-v1+2*3 [v|v] 15 0f56052ee38bff1f ~ V怪客/prefix/v/1 ~ V领/prefix/v/1 ~ V煞/prefix/v/1 ~ V社/prefix/v/1 ~ V站/prefix/v/1 ~ V字仇杀队/prefix/v/1 ~ V字领/prefix/v/1 ~ V字形/prefix/v/1
+aixin [ai_xin|aixin] 13 01b4439d56f300a7 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ ♥/symbol//5 ~ 💖/emoji//5 ~ 唉/quanpin/ai/2 ~ 爱/quanpin/ai/2
+v1+2*3 [v|v] 1 8b3114d869fc5a18 ~ v/raw//1
 Nihao [ni_hao|nihao] 16 4d60479b97d9f447 ~ Nihao/raw//5 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 👋/emoji//5 ~ 你哈哦/sentence//5 ~ 你/quanpin/ni/2
-women [wo_men|women] 12 8b9230525511d6d9 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
-aE [aE|ae] 25 3e526d1e34a064b4 ~ 阿/quanpin/a 辅/1 ~ 啊/quanpin/a/1 ~ 锕/quanpin/a/1 ~ 嗄/quanpin/a/1 ~ 腌/quanpin/a/1 ~ 吖/quanpin/a/1 ~ 按/jianpin//1 ~ 安/jianpin//1
-hel [hel|hel] 40 de23ee05316f92a5 ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
+women [wo_men|women] 13 9ac4d7a8d302ea50 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
+aE [a_E|ae] 25 5430f350c6ac1372 ~ 阿/quanpin/a/2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 按/jianpin//2 ~ 安/jianpin//2
+hel [hel|hel] 53 93402d69137c55be ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
 bq [bq|bq] 22 cd4c27119e1ef05a ~ 并且/jianpin//2 ~ 比起/jianpin//2 ~ 标签/jianpin//2 ~ 表情/jianpin//2 ~ 版权/jianpin//2 ~ 👎/emoji//2 ~ 不去/jianpin//2 ~ 编曲/jianpin//2
-si [si|si] 28 266f7756a8e8b575 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 4️⃣/emoji//2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2
-shijie [shi_jie|shijie] 17 086070a2db242809 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
+si [si|si] 31 544d31288f1917e2 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ ④/symbol//2 ~ 4️⃣/emoji//2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2
+shijie [shi_jie|shijie] 23 56589ad53e0635b3 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
 select 1 => 时节
   [|] 0 14650fb0739d0383
-user shi'jie:时节:1
-shijie [shi_jie|shijie] 17 d29b061fd41f824d ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
-punct ( => （ ）
-punct " => “ 
+user
+shijie [shi_jie|shijie] 23 1a42f0bed16c71e7 ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
+punct ( => （
+punct " => “
 space => 时节
   [|] 0 14650fb0739d0383
 ## nine option 9
-64426 [64426|64426] 37 3eb92fc650f2e82e ~ 你好/quanpin/nihao/5 ~ 你敢/quanpin/nigan/5 ~ 米糕/quanpin/migao/5 ~ 你搞/quanpin/nigao/5 ~ 你干/quanpin/nigan/5 ~ 拟稿/quanpin/nigao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5
-4663 [4663|4663] 6 a47fcf022b068283 ~ home/english//4 ~ good/english//4 ~ homepage/english//4 ~ homes/english//4 ~ goods/english//4 ~ immediately/english//4
-9664486 [9664486|9664486] 24 d452ccea4f17f2c1 ~ 用过/quanpin/yongguo/7 ~ 用锅/quanpin/yongguo/7 ~ 用火/quanpin/yonghuo/7 ~ 用活/quanpin/yonghuo/7 ~ 我迷惑/sentence//7 ~ 我你过/sentence//7 ~ 我逆火/sentence//7 ~ 我你婚/sentence//7
+64426 [ni'hao|64426] 49 4085a5d466e4a8ed ~ 你好/ninekey/nihao/5 ~ 你敢/ninekey/nigan/5 ~ 米糕/ninekey/migao/5 ~ 你搞/ninekey/nigao/5 ~ 你刚/ninekey/nigang/5 ~ 👋/emoji//5 ~ 泥岗/ninekey/nigang/5 ~ 你干/ninekey/nigan/5
+4663 [h'n'm'd|4663] 16 7e161b76421246b3 ~ 花那么多/jianpin//4 ~ 灰蒙蒙的/jianpin//4 ~ 很难买到/jianpin//4 ~ 还没拿到/jianpin//4 ~ 很难拿到/jianpin//4 ~ 搞那么大/jianpin/gaonameda/4 ~ 画那么多/jianpin//4 ~ 管那么多/jianpin//4
+9664486 [yong'guo|9664486] 60 1ae89ef5dcf42b48 ~ 用过/ninekey/yongguo/7 ~ 用锅/ninekey/yongguo/7 ~ 用火/ninekey/yonghuo/7 ~ 用活/ninekey/yonghuo/7 ~ 纵火/ninekey/zonghuo/7 ~ 我迷惑/ninekey/womihuo/7 ~ 用婚/sentence/yonghun/7 ~ 总过/sentence/zongguo/7
 ## option 10
 get 0
 nihao [ni_hao|nihao] 15 bf88855a0dab59f1 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 你哈哦/sentence//5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
 nh [nh|nh] 23 89007d260d7a9dbe ~ quick_phrase_one/phrase//2 ~ 你好/jianpin//2 ~ 你会/jianpin//2 ~ 年后/jianpin//2 ~ 男孩/jianpin//2 ~ 👋/emoji//2 ~ 内核/jianpin//2 ~ 你还/jianpin//2
-zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 12 6a441bebe8fd6357 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
-woxiangni [wo_xiang_ni|woxiangni] 14 b680a86f0c5cb72a ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2
-weixiao [wei_xiao|weixiao] 20 b8a72d8e46f9acc2 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 为西澳/sentence//7 ~ 维系啊哦/sentence//7 ~ 😊/emoji//7 ~ 微瑕哦/sentence//7 ~ 为/quanpin/wei/3
+zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 17 5cee44eb2579b633 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
+woxiangni [wo_xiang_ni|woxiangni] 18 82d08adf4c80dd57 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我先给你/jianpin//9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7
+weixiao [wei_xiao|weixiao] 26 eea9658338df2dd5 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 卫校/quanpin/weixiao/7 ~ 未消/quanpin/weixiao/7 ~ 😊/emoji//7 ~ 为西澳/sentence//7 ~ 微瑕哦/sentence//7
 rq [rq|rq] 19 5acf281551c77cf5 ~ 人群/jianpin//2 ~ 2026年3月7日/datetime/日期/2 ~ 热情/jianpin//2 ~ 人气/jianpin//2 ~ 日期/jianpin//2 ~ 入侵/jianpin//2 ~ 容器/jianpin//2 ~ 让其/jianpin//2
-aixin [ai_xin|aixin] 11 7b8ef73200dc8aa9 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ 唉/quanpin/ai/2 ~ 💖/emoji//5 ~ 爱/quanpin/ai/2 ~ 癌/quanpin/ai/2
+aixin [ai_xin|aixin] 13 01b4439d56f300a7 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ ♥/symbol//5 ~ 💖/emoji//5 ~ 唉/quanpin/ai/2 ~ 爱/quanpin/ai/2
 v1+2*3 [v1+2*3|v1+2*3] 5 2575d6fe4304fceb ~ 7/vmode/计算/6 ~ 1+2*3=7/vmode/算式/6 ~ 柒/vmode/大写数字/6 ~ 七/vmode/中文数字/6 ~ 柒元整/vmode/金额/6
 Nihao [ni_hao|nihao] 16 4d60479b97d9f447 ~ Nihao/raw//5 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 👋/emoji//5 ~ 你哈哦/sentence//5 ~ 你/quanpin/ni/2
-women [wo_men|women] 12 8b9230525511d6d9 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
-aE [aE|ae] 25 3e526d1e34a064b4 ~ 阿/quanpin/a 辅/1 ~ 啊/quanpin/a/1 ~ 锕/quanpin/a/1 ~ 嗄/quanpin/a/1 ~ 腌/quanpin/a/1 ~ 吖/quanpin/a/1 ~ 按/jianpin//1 ~ 安/jianpin//1
-hel [hel|hel] 40 de23ee05316f92a5 ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
+women [wo_men|women] 13 9ac4d7a8d302ea50 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
+aE [a_E|ae] 25 5430f350c6ac1372 ~ 阿/quanpin/a/2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 按/jianpin//2 ~ 安/jianpin//2
+hel [hel|hel] 53 93402d69137c55be ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
 bq [bq|bq] 22 cd4c27119e1ef05a ~ 并且/jianpin//2 ~ 比起/jianpin//2 ~ 标签/jianpin//2 ~ 表情/jianpin//2 ~ 版权/jianpin//2 ~ 👎/emoji//2 ~ 不去/jianpin//2 ~ 编曲/jianpin//2
-si [si|si] 28 266f7756a8e8b575 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 4️⃣/emoji//2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2
-shijie [shi_jie|shijie] 17 086070a2db242809 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
+si [si|si] 31 544d31288f1917e2 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ ④/symbol//2 ~ 4️⃣/emoji//2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2
+shijie [shi_jie|shijie] 23 56589ad53e0635b3 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
 select 1 => 时节
   [|] 0 14650fb0739d0383
 user
-shijie [shi_jie|shijie] 17 086070a2db242809 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
-punct ( => （ ）
-punct " => ” 
+shijie [shi_jie|shijie] 23 56589ad53e0635b3 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
+punct ( => （
+punct " => ”
 space => 世界
   [|] 0 14650fb0739d0383
 ## nine option 10
-64426 [64426|64426] 37 3eb92fc650f2e82e ~ 你好/quanpin/nihao/5 ~ 你敢/quanpin/nigan/5 ~ 米糕/quanpin/migao/5 ~ 你搞/quanpin/nigao/5 ~ 你干/quanpin/nigan/5 ~ 拟稿/quanpin/nigao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5
-4663 [4663|4663] 6 a47fcf022b068283 ~ home/english//4 ~ good/english//4 ~ homepage/english//4 ~ homes/english//4 ~ goods/english//4 ~ immediately/english//4
-9664486 [9664486|9664486] 24 d452ccea4f17f2c1 ~ 用过/quanpin/yongguo/7 ~ 用锅/quanpin/yongguo/7 ~ 用火/quanpin/yonghuo/7 ~ 用活/quanpin/yonghuo/7 ~ 我迷惑/sentence//7 ~ 我你过/sentence//7 ~ 我逆火/sentence//7 ~ 我你婚/sentence//7
+64426 [ni'hao|64426] 49 4085a5d466e4a8ed ~ 你好/ninekey/nihao/5 ~ 你敢/ninekey/nigan/5 ~ 米糕/ninekey/migao/5 ~ 你搞/ninekey/nigao/5 ~ 你刚/ninekey/nigang/5 ~ 👋/emoji//5 ~ 泥岗/ninekey/nigang/5 ~ 你干/ninekey/nigan/5
+4663 [h'n'm'd|4663] 16 7e161b76421246b3 ~ 花那么多/jianpin//4 ~ 灰蒙蒙的/jianpin//4 ~ 很难买到/jianpin//4 ~ 还没拿到/jianpin//4 ~ 很难拿到/jianpin//4 ~ 搞那么大/jianpin/gaonameda/4 ~ 画那么多/jianpin//4 ~ 管那么多/jianpin//4
+9664486 [yong'guo|9664486] 60 1ae89ef5dcf42b48 ~ 用过/ninekey/yongguo/7 ~ 用锅/ninekey/yongguo/7 ~ 用火/ninekey/yonghuo/7 ~ 用活/ninekey/yonghuo/7 ~ 纵火/ninekey/zonghuo/7 ~ 我迷惑/ninekey/womihuo/7 ~ 用婚/sentence/yonghun/7 ~ 总过/sentence/zongguo/7
 ## option 11
 get 0
 nihao [ni_hao|nihao] 15 bf88855a0dab59f1 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 你哈哦/sentence//5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
 nh [nh|nh] 23 89007d260d7a9dbe ~ quick_phrase_one/phrase//2 ~ 你好/jianpin//2 ~ 你会/jianpin//2 ~ 年后/jianpin//2 ~ 男孩/jianpin//2 ~ 👋/emoji//2 ~ 内核/jianpin//2 ~ 你还/jianpin//2
-zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 12 6a441bebe8fd6357 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
-woxiangni [wo_xiang_ni|woxiangni] 14 b680a86f0c5cb72a ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2
-weixiao [wei_xiao|weixiao] 20 b8a72d8e46f9acc2 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 为西澳/sentence//7 ~ 维系啊哦/sentence//7 ~ 😊/emoji//7 ~ 微瑕哦/sentence//7 ~ 为/quanpin/wei/3
+zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 17 5cee44eb2579b633 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
+woxiangni [wo_xiang_ni|woxiangni] 18 82d08adf4c80dd57 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我先给你/jianpin//9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7
+weixiao [wei_xiao|weixiao] 26 eea9658338df2dd5 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 卫校/quanpin/weixiao/7 ~ 未消/quanpin/weixiao/7 ~ 😊/emoji//7 ~ 为西澳/sentence//7 ~ 微瑕哦/sentence//7
 rq [rq|rq] 19 5acf281551c77cf5 ~ 人群/jianpin//2 ~ 2026年3月7日/datetime/日期/2 ~ 热情/jianpin//2 ~ 人气/jianpin//2 ~ 日期/jianpin//2 ~ 入侵/jianpin//2 ~ 容器/jianpin//2 ~ 让其/jianpin//2
-aixin [ai_xin|aixin] 11 7b8ef73200dc8aa9 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ 唉/quanpin/ai/2 ~ 💖/emoji//5 ~ 爱/quanpin/ai/2 ~ 癌/quanpin/ai/2
+aixin [ai_xin|aixin] 13 01b4439d56f300a7 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ ♥/symbol//5 ~ 💖/emoji//5 ~ 唉/quanpin/ai/2 ~ 爱/quanpin/ai/2
 v1+2*3 [v1+2*3|v1+2*3] 5 2575d6fe4304fceb ~ 7/vmode/计算/6 ~ 1+2*3=7/vmode/算式/6 ~ 柒/vmode/大写数字/6 ~ 七/vmode/中文数字/6 ~ 柒元整/vmode/金额/6
 Nihao [ni_hao|nihao] 16 4d60479b97d9f447 ~ Nihao/raw//5 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 👋/emoji//5 ~ 你哈哦/sentence//5 ~ 你/quanpin/ni/2
-women [wo_men|women] 12 8b9230525511d6d9 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
-aE [aE|ae] 25 3e526d1e34a064b4 ~ 阿/quanpin/a 辅/1 ~ 啊/quanpin/a/1 ~ 锕/quanpin/a/1 ~ 嗄/quanpin/a/1 ~ 腌/quanpin/a/1 ~ 吖/quanpin/a/1 ~ 按/jianpin//1 ~ 安/jianpin//1
-hel [hel|hel] 40 de23ee05316f92a5 ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
+women [wo_men|women] 13 9ac4d7a8d302ea50 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
+aE [a_E|ae] 25 5430f350c6ac1372 ~ 阿/quanpin/a/2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 按/jianpin//2 ~ 安/jianpin//2
+hel [hel|hel] 53 93402d69137c55be ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
 bq [bq|bq] 22 cd4c27119e1ef05a ~ 并且/jianpin//2 ~ 比起/jianpin//2 ~ 标签/jianpin//2 ~ 表情/jianpin//2 ~ 版权/jianpin//2 ~ 👎/emoji//2 ~ 不去/jianpin//2 ~ 编曲/jianpin//2
-si [si|si] 28 266f7756a8e8b575 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 4️⃣/emoji//2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2
-shijie [shi_jie|shijie] 17 086070a2db242809 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
+si [si|si] 31 544d31288f1917e2 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ ④/symbol//2 ~ 4️⃣/emoji//2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2
+shijie [shi_jie|shijie] 23 56589ad53e0635b3 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
 select 1 => 时节
   [|] 0 14650fb0739d0383
-user shi'jie:时节:1
-shijie [shi_jie|shijie] 17 d29b061fd41f824d ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
-punct ( => ( )
-punct " => " 
+user
+shijie [shi_jie|shijie] 23 1a42f0bed16c71e7 ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
+punct ( => (
+punct " => "
 space => 时节
   [|] 0 14650fb0739d0383
 ## nine option 11
-64426 [64426|64426] 37 3eb92fc650f2e82e ~ 你好/quanpin/nihao/5 ~ 你敢/quanpin/nigan/5 ~ 米糕/quanpin/migao/5 ~ 你搞/quanpin/nigao/5 ~ 你干/quanpin/nigan/5 ~ 拟稿/quanpin/nigao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5
-4663 [4663|4663] 6 a47fcf022b068283 ~ home/english//4 ~ good/english//4 ~ homepage/english//4 ~ homes/english//4 ~ goods/english//4 ~ immediately/english//4
-9664486 [9664486|9664486] 24 d452ccea4f17f2c1 ~ 用过/quanpin/yongguo/7 ~ 用锅/quanpin/yongguo/7 ~ 用火/quanpin/yonghuo/7 ~ 用活/quanpin/yonghuo/7 ~ 我迷惑/sentence//7 ~ 我你过/sentence//7 ~ 我逆火/sentence//7 ~ 我你婚/sentence//7
+64426 [ni'hao|64426] 49 4085a5d466e4a8ed ~ 你好/ninekey/nihao/5 ~ 你敢/ninekey/nigan/5 ~ 米糕/ninekey/migao/5 ~ 你搞/ninekey/nigao/5 ~ 你刚/ninekey/nigang/5 ~ 👋/emoji//5 ~ 泥岗/ninekey/nigang/5 ~ 你干/ninekey/nigan/5
+4663 [h'n'm'd|4663] 16 7e161b76421246b3 ~ 花那么多/jianpin//4 ~ 灰蒙蒙的/jianpin//4 ~ 很难买到/jianpin//4 ~ 还没拿到/jianpin//4 ~ 很难拿到/jianpin//4 ~ 搞那么大/jianpin/gaonameda/4 ~ 画那么多/jianpin//4 ~ 管那么多/jianpin//4
+9664486 [yong'guo|9664486] 60 1ae89ef5dcf42b48 ~ 用过/ninekey/yongguo/7 ~ 用锅/ninekey/yongguo/7 ~ 用火/ninekey/yonghuo/7 ~ 用活/ninekey/yonghuo/7 ~ 纵火/ninekey/zonghuo/7 ~ 我迷惑/ninekey/womihuo/7 ~ 用婚/sentence/yonghun/7 ~ 总过/sentence/zongguo/7
 ## option 12
 get 1
 nihao [ni_hao|nihao] 15 bf88855a0dab59f1 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 你哈哦/sentence//5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
 nh [nh|nh] 23 89007d260d7a9dbe ~ quick_phrase_one/phrase//2 ~ 你好/jianpin//2 ~ 你会/jianpin//2 ~ 年后/jianpin//2 ~ 男孩/jianpin//2 ~ 👋/emoji//2 ~ 内核/jianpin//2 ~ 你还/jianpin//2
-zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 12 6a441bebe8fd6357 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
-woxiangni [wo_xiang_ni|woxiangni] 14 b680a86f0c5cb72a ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2
-weixiao [wei_xiao|weixiao] 20 b8a72d8e46f9acc2 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 为西澳/sentence//7 ~ 维系啊哦/sentence//7 ~ 😊/emoji//7 ~ 微瑕哦/sentence//7 ~ 为/quanpin/wei/3
+zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 17 5cee44eb2579b633 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
+woxiangni [wo_xiang_ni|woxiangni] 18 82d08adf4c80dd57 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我先给你/jianpin//9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7
+weixiao [wei_xiao|weixiao] 26 eea9658338df2dd5 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 卫校/quanpin/weixiao/7 ~ 未消/quanpin/weixiao/7 ~ 😊/emoji//7 ~ 为西澳/sentence//7 ~ 微瑕哦/sentence//7
 rq [rq|rq] 19 ef0b1ef566486f51 ~ 人群/jianpin//2 ~ ２０２６年３月７日/datetime/日期/2 ~ 热情/jianpin//2 ~ 人气/jianpin//2 ~ 日期/jianpin//2 ~ 入侵/jianpin//2 ~ 容器/jianpin//2 ~ 让其/jianpin//2
-aixin [ai_xin|aixin] 11 7b8ef73200dc8aa9 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ 唉/quanpin/ai/2 ~ 💖/emoji//5 ~ 爱/quanpin/ai/2 ~ 癌/quanpin/ai/2
+aixin [ai_xin|aixin] 13 01b4439d56f300a7 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ ♥/symbol//5 ~ 💖/emoji//5 ~ 唉/quanpin/ai/2 ~ 爱/quanpin/ai/2
 v1+2*3 [v1+2*3|v1+2*3] 5 028185067ef0e2db ~ ７/vmode/计算/6 ~ １＋２＊３＝７/vmode/算式/6 ~ 柒/vmode/大写数字/6 ~ 七/vmode/中文数字/6 ~ 柒元整/vmode/金额/6
 Nihao [ni_hao|nihao] 16 592d414dc4df0cd2 ~ Ｎｉｈａｏ/raw//5 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 👋/emoji//5 ~ 你哈哦/sentence//5 ~ 你/quanpin/ni/2
-women [wo_men|women] 12 84ee3c4123e9d105 ~ 我们/quanpin/women/5 ~ ｗｏｍｅｎ/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
-aE [aE|ae] 25 3e526d1e34a064b4 ~ 阿/quanpin/a 辅/1 ~ 啊/quanpin/a/1 ~ 锕/quanpin/a/1 ~ 嗄/quanpin/a/1 ~ 腌/quanpin/a/1 ~ 吖/quanpin/a/1 ~ 按/jianpin//1 ~ 安/jianpin//1
-hel [hel|hel] 40 de23ee05316f92a5 ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
+women [wo_men|women] 13 6636070cac903898 ~ 我们/quanpin/women/5 ~ ｗｏｍｅｎ/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
+aE [a_E|ae] 25 5430f350c6ac1372 ~ 阿/quanpin/a/2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 按/jianpin//2 ~ 安/jianpin//2
+hel [hel|hel] 53 93402d69137c55be ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
 bq [bq|bq] 22 cd4c27119e1ef05a ~ 并且/jianpin//2 ~ 比起/jianpin//2 ~ 标签/jianpin//2 ~ 表情/jianpin//2 ~ 版权/jianpin//2 ~ 👎/emoji//2 ~ 不去/jianpin//2 ~ 编曲/jianpin//2
-si [si|si] 28 f80f0bae434ea81c ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ ４️⃣/emoji//2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2
-shijie [shi_jie|shijie] 17 086070a2db242809 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
+si [si|si] 31 69122047670afaa5 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ ④/symbol//2 ~ ４️⃣/emoji//2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2
+shijie [shi_jie|shijie] 23 56589ad53e0635b3 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
 select 1 => 时节
   [|] 0 14650fb0739d0383
-user shi'jie:时节:1
-shijie [shi_jie|shijie] 17 d29b061fd41f824d ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
-punct ( => （ ）
-punct " => “ 
+user
+shijie [shi_jie|shijie] 23 1a42f0bed16c71e7 ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
+punct ( => （
+punct " => “
 space => 时节
   [|] 0 14650fb0739d0383
 ## nine option 12
-64426 [64426|64426] 37 3eb92fc650f2e82e ~ 你好/quanpin/nihao/5 ~ 你敢/quanpin/nigan/5 ~ 米糕/quanpin/migao/5 ~ 你搞/quanpin/nigao/5 ~ 你干/quanpin/nigan/5 ~ 拟稿/quanpin/nigao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5
-4663 [4663|4663] 6 bc9237e06878ef6f ~ ｈｏｍｅ/english//4 ~ ｇｏｏｄ/english//4 ~ ｈｏｍｅｐａｇｅ/english//4 ~ ｈｏｍｅｓ/english//4 ~ ｇｏｏｄｓ/english//4 ~ ｉｍｍｅｄｉａｔｅｌｙ/english//4
-9664486 [9664486|9664486] 24 d452ccea4f17f2c1 ~ 用过/quanpin/yongguo/7 ~ 用锅/quanpin/yongguo/7 ~ 用火/quanpin/yonghuo/7 ~ 用活/quanpin/yonghuo/7 ~ 我迷惑/sentence//7 ~ 我你过/sentence//7 ~ 我逆火/sentence//7 ~ 我你婚/sentence//7
+64426 [ni'hao|64426] 49 4085a5d466e4a8ed ~ 你好/ninekey/nihao/5 ~ 你敢/ninekey/nigan/5 ~ 米糕/ninekey/migao/5 ~ 你搞/ninekey/nigao/5 ~ 你刚/ninekey/nigang/5 ~ 👋/emoji//5 ~ 泥岗/ninekey/nigang/5 ~ 你干/ninekey/nigan/5
+4663 [h'n'm'd|4663] 16 7e161b76421246b3 ~ 花那么多/jianpin//4 ~ 灰蒙蒙的/jianpin//4 ~ 很难买到/jianpin//4 ~ 还没拿到/jianpin//4 ~ 很难拿到/jianpin//4 ~ 搞那么大/jianpin/gaonameda/4 ~ 画那么多/jianpin//4 ~ 管那么多/jianpin//4
+9664486 [yong'guo|9664486] 60 1ae89ef5dcf42b48 ~ 用过/ninekey/yongguo/7 ~ 用锅/ninekey/yongguo/7 ~ 用火/ninekey/yonghuo/7 ~ 用活/ninekey/yonghuo/7 ~ 纵火/ninekey/zonghuo/7 ~ 我迷惑/ninekey/womihuo/7 ~ 用婚/sentence/yonghun/7 ~ 总过/sentence/zongguo/7
 ## option 13
 get 1
 nihao [ni_hao|nihao] 15 f9e1c1572fc49bb3 ~ 你好/quanpin/nihao/5 ~ 你號/quanpin/nihao/5 ~ 擬好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 你哈哦/sentence//5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
 nh [nh|nh] 23 504f2c0e2d8dc8c3 ~ quick_phrase_one/phrase//2 ~ 你好/jianpin//2 ~ 你會/jianpin//2 ~ 年後/jianpin//2 ~ 男孩/jianpin//2 ~ 👋/emoji//2 ~ 內核/jianpin//2 ~ 你還/jianpin//2
-zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 12 7898722842b7205c ~ 中華人民/sentence//14 ~ 中華人民共和國/completion//14 ~ 中戶啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 種/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 眾/quanpin/zhong/5 ~ 中華/quanpin/zhonghua/8
-woxiangni [wo_xiang_ni|woxiangni] 14 2c893ccc0a7d579c ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2 ~ 臥/quanpin/wo/2
-weixiao [wei_xiao|weixiao] 20 2d9a45be7e814051 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 圍笑/quanpin/weixiao/7 ~ 為西澳/sentence//7 ~ 維繫啊哦/sentence//7 ~ 😊/emoji//7 ~ 微瑕哦/sentence//7 ~ 為/quanpin/wei/3
-rq [rq|rq] 19 04251ff4bee2db1a ~ 人群/jianpin//2 ~ 2026年3月7日/datetime/日期/2 ~ 熱情/jianpin//2 ~ 人氣/jianpin//2 ~ 日期/jianpin//2 ~ 入侵/jianpin//2 ~ 容器/jianpin//2 ~ 讓其/jianpin//2
-aixin [ai_xin|aixin] 11 72c77f83432c1131 ~ 愛心/quanpin/aixin/5 ~ 愛信/quanpin/aixin/5 ~ 愛惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ 唉/quanpin/ai/2 ~ 💖/emoji//5 ~ 愛/quanpin/ai/2 ~ 癌/quanpin/ai/2
+zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 22 bc52a966905a4703 ~ 中華人民/sentence//14 ~ 中華人民共和國/completion//14 ~ 中戶啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 種/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 眾/quanpin/zhong/5
+woxiangni [wo_xiang_ni|woxiangni] 19 a2604dd92c77371f ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我先給你/jianpin//9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7
+weixiao [wei_xiao|weixiao] 29 1ae834918f6cb7ff ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 圍笑/quanpin/weixiao/7 ~ 衛校/quanpin/weixiao/7 ~ 衞校/quanpin/weixiao/7 ~ 未消/quanpin/weixiao/7 ~ 😊/emoji//7 ~ 為西澳/sentence//7
+rq [rq|rq] 20 3a8945205e2cddbf ~ 人群/jianpin//2 ~ 人羣/jianpin//2 ~ 2026年3月7日/datetime/日期/2 ~ 熱情/jianpin//2 ~ 人氣/jianpin//2 ~ 日期/jianpin//2 ~ 入侵/jianpin//2 ~ 容器/jianpin//2
+aixin [ai_xin|aixin] 14 39f3785030f193e9 ~ 愛心/quanpin/aixin/5 ~ 愛信/quanpin/aixin/5 ~ 愛惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ ♥/symbol//5 ~ 💖/emoji//5 ~ 唉/quanpin/ai/2 ~ 愛/quanpin/ai/2
 v1+2*3 [v1+2*3|v1+2*3] 5 2575d6fe4304fceb ~ 7/vmode/计算/6 ~ 1+2*3=7/vmode/算式/6 ~ 柒/vmode/大写数字/6 ~ 七/vmode/中文数字/6 ~ 柒元整/vmode/金额/6
 Nihao [ni_hao|nihao] 16 7cd6746569b8ce3d ~ Nihao/raw//5 ~ 你好/quanpin/nihao/5 ~ 你號/quanpin/nihao/5 ~ 擬好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 👋/emoji//5 ~ 你哈哦/sentence//5 ~ 你/quanpin/ni/2
-women [wo_men|women] 12 b8de4639325edc02 ~ 我們/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 臥/quanpin/wo/2 ~ 窩/quanpin/wo/2
-aE [aE|ae] 25 cbd64b2cc85fb925 ~ 阿/quanpin/a 辅/1 ~ 啊/quanpin/a/1 ~ 錒/quanpin/a/1 ~ 嗄/quanpin/a/1 ~ 醃/quanpin/a/1 ~ 吖/quanpin/a/1 ~ 按/jianpin//1 ~ 安/jianpin//1
-hel [hel|hel] 40 39c77eb02a4ee6f0 ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷蘭/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
+women [wo_men|women] 14 afe1356c7b5614d6 ~ 我們/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 臥/quanpin/wo/2 ~ 卧/quanpin/wo/2
+aE [a_E|ae] 27 692c6a024ff3f72e ~ 阿/quanpin/a/2 ~ 啊/quanpin/a/2 ~ 錒/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 醃/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 按/jianpin//2
+hel [hel|hel] 56 ba0ecb3e0cb0df84 ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷蘭/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
 bq [bq|bq] 22 1767c692643b031e ~ 並且/jianpin//2 ~ 比起/jianpin//2 ~ 標籤/jianpin//2 ~ 表情/jianpin//2 ~ 版權/jianpin//2 ~ 👎/emoji//2 ~ 不去/jianpin//2 ~ 編曲/jianpin//2
-si [si|si] 28 ebd2bf5e58bc9fa7 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 絲/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 4️⃣/emoji//2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2
-shijie [shi_jie|shijie] 17 935a8454bfd9b912 ~ 世界/quanpin/shijie/6 ~ 時節/quanpin/shijie/6 ~ 師姐/quanpin/shijie/6 ~ 視界/quanpin/shijie/6 ~ 是飢餓/sentence//6 ~ 是/quanpin/shi/3 ~ 實際/quanpin/shiji/5 ~ 時/quanpin/shi/3
+si [si|si] 32 8532b3dc1dc7408f ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 絲/quanpin/si/2 ~ ④/symbol//2 ~ 4️⃣/emoji//2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2
+shijie [shi_jie|shijie] 23 8ee58f10367d6aa1 ~ 世界/quanpin/shijie/6 ~ 時節/quanpin/shijie/6 ~ 師姐/quanpin/shijie/6 ~ 視界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石階/quanpin/shijie/6 ~ 使節/quanpin/shijie/6 ~ 十屆/quanpin/shijie/6
 select 1 => 時節
   [|] 0 14650fb0739d0383
-user shi'jie:时节:1
-shijie [shi_jie|shijie] 17 2b70c715b26f822a ~ 時節/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 師姐/quanpin/shijie/6 ~ 視界/quanpin/shijie/6 ~ 是飢餓/sentence//6 ~ 是/quanpin/shi/3 ~ 實際/quanpin/shiji/5 ~ 時/quanpin/shi/3
-punct ( => （ ）
-punct " => ” 
+user
+shijie [shi_jie|shijie] 23 737b44392f527d89 ~ 時節/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 師姐/quanpin/shijie/6 ~ 視界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石階/quanpin/shijie/6 ~ 使節/quanpin/shijie/6 ~ 十屆/quanpin/shijie/6
+punct ( => （
+punct " => ”
 space => 時節
   [|] 0 14650fb0739d0383
 ## nine option 13
-64426 [64426|64426] 37 a10335aeaa0b9fbb ~ 你好/quanpin/nihao/5 ~ 你敢/quanpin/nigan/5 ~ 米糕/quanpin/migao/5 ~ 你搞/quanpin/nigao/5 ~ 你幹/quanpin/nigan/5 ~ 擬稿/quanpin/nigao/5 ~ 你號/quanpin/nihao/5 ~ 擬好/quanpin/nihao/5
-4663 [4663|4663] 6 a47fcf022b068283 ~ home/english//4 ~ good/english//4 ~ homepage/english//4 ~ homes/english//4 ~ goods/english//4 ~ immediately/english//4
-9664486 [9664486|9664486] 24 62c71082e6e9bb0b ~ 用過/quanpin/yongguo/7 ~ 用鍋/quanpin/yongguo/7 ~ 用火/quanpin/yonghuo/7 ~ 用活/quanpin/yonghuo/7 ~ 我迷惑/sentence//7 ~ 我你過/sentence//7 ~ 我逆火/sentence//7 ~ 我你婚/sentence//7
+64426 [ni'hao|64426] 51 f0da6a6a215d4ad3 ~ 你好/ninekey/nihao/5 ~ 你敢/ninekey/nigan/5 ~ 米糕/ninekey/migao/5 ~ 你搞/ninekey/nigao/5 ~ 你剛/ninekey/nigang/5 ~ 👋/emoji//5 ~ 泥崗/ninekey/nigang/5 ~ 你幹/ninekey/nigan/5
+4663 [h'n'm'd|4663] 16 442a89f63b78eb6b ~ 花那麼多/jianpin//4 ~ 灰濛濛的/jianpin//4 ~ 很難買到/jianpin//4 ~ 還沒拿到/jianpin//4 ~ 很難拿到/jianpin//4 ~ 搞那麼大/jianpin/gaonameda/4 ~ 畫那麼多/jianpin//4 ~ 管那麼多/jianpin//4
+9664486 [yong'guo|9664486] 61 b839189b50a4708a ~ 用過/ninekey/yongguo/7 ~ 用鍋/ninekey/yongguo/7 ~ 用火/ninekey/yonghuo/7 ~ 用活/ninekey/yonghuo/7 ~ 縱火/ninekey/zonghuo/7 ~ 我迷惑/ninekey/womihuo/7 ~ 用婚/sentence/yonghun/7 ~ 總過/sentence/zongguo/7
 ## option 14
 get 0
 nihao [ni_hao|nihao] 15 bf88855a0dab59f1 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 你哈哦/sentence//5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
 nh [nh|nh] 23 89007d260d7a9dbe ~ quick_phrase_one/phrase//2 ~ 你好/jianpin//2 ~ 你会/jianpin//2 ~ 年后/jianpin//2 ~ 男孩/jianpin//2 ~ 👋/emoji//2 ~ 内核/jianpin//2 ~ 你还/jianpin//2
-zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 12 6a441bebe8fd6357 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
-woxiangni [wo_xiang_ni|woxiangni] 14 b680a86f0c5cb72a ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2
-weixiao [wei_xiao|weixiao] 20 b8a72d8e46f9acc2 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 为西澳/sentence//7 ~ 维系啊哦/sentence//7 ~ 😊/emoji//7 ~ 微瑕哦/sentence//7 ~ 为/quanpin/wei/3
+zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 17 5cee44eb2579b633 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
+woxiangni [wo_xiang_ni|woxiangni] 18 82d08adf4c80dd57 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我先给你/jianpin//9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7
+weixiao [wei_xiao|weixiao] 26 eea9658338df2dd5 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 卫校/quanpin/weixiao/7 ~ 未消/quanpin/weixiao/7 ~ 😊/emoji//7 ~ 为西澳/sentence//7 ~ 微瑕哦/sentence//7
 rq [rq|rq] 19 5acf281551c77cf5 ~ 人群/jianpin//2 ~ 2026年3月7日/datetime/日期/2 ~ 热情/jianpin//2 ~ 人气/jianpin//2 ~ 日期/jianpin//2 ~ 入侵/jianpin//2 ~ 容器/jianpin//2 ~ 让其/jianpin//2
-aixin [ai_xin|aixin] 11 7b8ef73200dc8aa9 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ 唉/quanpin/ai/2 ~ 💖/emoji//5 ~ 爱/quanpin/ai/2 ~ 癌/quanpin/ai/2
+aixin [ai_xin|aixin] 13 01b4439d56f300a7 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ ♥/symbol//5 ~ 💖/emoji//5 ~ 唉/quanpin/ai/2 ~ 爱/quanpin/ai/2
 v1+2*3 [v1+2*3|v1+2*3] 5 2575d6fe4304fceb ~ 7/vmode/计算/6 ~ 1+2*3=7/vmode/算式/6 ~ 柒/vmode/大写数字/6 ~ 七/vmode/中文数字/6 ~ 柒元整/vmode/金额/6
 Nihao [ni_hao|nihao] 16 4d60479b97d9f447 ~ Nihao/raw//5 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 👋/emoji//5 ~ 你哈哦/sentence//5 ~ 你/quanpin/ni/2
-women [wo_men|women] 12 8b9230525511d6d9 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
-aE [aE|ae] 25 3e526d1e34a064b4 ~ 阿/quanpin/a 辅/1 ~ 啊/quanpin/a/1 ~ 锕/quanpin/a/1 ~ 嗄/quanpin/a/1 ~ 腌/quanpin/a/1 ~ 吖/quanpin/a/1 ~ 按/jianpin//1 ~ 安/jianpin//1
-hel [hel|hel] 40 de23ee05316f92a5 ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
+women [wo_men|women] 13 9ac4d7a8d302ea50 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
+aE [a_E|ae] 25 5430f350c6ac1372 ~ 阿/quanpin/a/2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 按/jianpin//2 ~ 安/jianpin//2
+hel [hel|hel] 53 93402d69137c55be ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
 bq [bq|bq] 22 cd4c27119e1ef05a ~ 并且/jianpin//2 ~ 比起/jianpin//2 ~ 标签/jianpin//2 ~ 表情/jianpin//2 ~ 版权/jianpin//2 ~ 👎/emoji//2 ~ 不去/jianpin//2 ~ 编曲/jianpin//2
-si [si|si] 28 266f7756a8e8b575 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 4️⃣/emoji//2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2
-shijie [shi_jie|shijie] 17 086070a2db242809 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
+si [si|si] 31 544d31288f1917e2 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ ④/symbol//2 ~ 4️⃣/emoji//2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2
+shijie [shi_jie|shijie] 23 56589ad53e0635b3 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
 select 1 => 时节
   [|] 0 14650fb0739d0383
-user shi'jie:时节:1
-shijie [shi_jie|shijie] 17 d29b061fd41f824d ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
-punct ( => （ 
-punct " => “ 
+user
+shijie [shi_jie|shijie] 23 1a42f0bed16c71e7 ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
+punct ( => （
+punct " => “
 space => 时节
   [|] 0 14650fb0739d0383
 ## nine option 14
-64426 [64426|64426] 37 3eb92fc650f2e82e ~ 你好/quanpin/nihao/5 ~ 你敢/quanpin/nigan/5 ~ 米糕/quanpin/migao/5 ~ 你搞/quanpin/nigao/5 ~ 你干/quanpin/nigan/5 ~ 拟稿/quanpin/nigao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5
-4663 [4663|4663] 6 a47fcf022b068283 ~ home/english//4 ~ good/english//4 ~ homepage/english//4 ~ homes/english//4 ~ goods/english//4 ~ immediately/english//4
-9664486 [9664486|9664486] 24 d452ccea4f17f2c1 ~ 用过/quanpin/yongguo/7 ~ 用锅/quanpin/yongguo/7 ~ 用火/quanpin/yonghuo/7 ~ 用活/quanpin/yonghuo/7 ~ 我迷惑/sentence//7 ~ 我你过/sentence//7 ~ 我逆火/sentence//7 ~ 我你婚/sentence//7
+64426 [ni'hao|64426] 49 4085a5d466e4a8ed ~ 你好/ninekey/nihao/5 ~ 你敢/ninekey/nigan/5 ~ 米糕/ninekey/migao/5 ~ 你搞/ninekey/nigao/5 ~ 你刚/ninekey/nigang/5 ~ 👋/emoji//5 ~ 泥岗/ninekey/nigang/5 ~ 你干/ninekey/nigan/5
+4663 [h'n'm'd|4663] 16 7e161b76421246b3 ~ 花那么多/jianpin//4 ~ 灰蒙蒙的/jianpin//4 ~ 很难买到/jianpin//4 ~ 还没拿到/jianpin//4 ~ 很难拿到/jianpin//4 ~ 搞那么大/jianpin/gaonameda/4 ~ 画那么多/jianpin//4 ~ 管那么多/jianpin//4
+9664486 [yong'guo|9664486] 60 1ae89ef5dcf42b48 ~ 用过/ninekey/yongguo/7 ~ 用锅/ninekey/yongguo/7 ~ 用火/ninekey/yonghuo/7 ~ 用活/ninekey/yonghuo/7 ~ 纵火/ninekey/zonghuo/7 ~ 我迷惑/ninekey/womihuo/7 ~ 用婚/sentence/yonghun/7 ~ 总过/sentence/zongguo/7
 ## option 15
 get 0
 nihao [ni_hao|nihao] 15 bf88855a0dab59f1 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 你哈哦/sentence//5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
 nh [nh|nh] 23 89007d260d7a9dbe ~ quick_phrase_one/phrase//2 ~ 你好/jianpin//2 ~ 你会/jianpin//2 ~ 年后/jianpin//2 ~ 男孩/jianpin//2 ~ 👋/emoji//2 ~ 内核/jianpin//2 ~ 你还/jianpin//2
-zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 12 6a441bebe8fd6357 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
-woxiangni [wo_xiang_ni|woxiangni] 14 b680a86f0c5cb72a ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2
-weixiao [wei_xiao|weixiao] 20 b8a72d8e46f9acc2 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 为西澳/sentence//7 ~ 维系啊哦/sentence//7 ~ 😊/emoji//7 ~ 微瑕哦/sentence//7 ~ 为/quanpin/wei/3
+zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 17 5cee44eb2579b633 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
+woxiangni [wo_xiang_ni|woxiangni] 18 82d08adf4c80dd57 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我先给你/jianpin//9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7
+weixiao [wei_xiao|weixiao] 26 eea9658338df2dd5 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 卫校/quanpin/weixiao/7 ~ 未消/quanpin/weixiao/7 ~ 😊/emoji//7 ~ 为西澳/sentence//7 ~ 微瑕哦/sentence//7
 rq [rq|rq] 19 5acf281551c77cf5 ~ 人群/jianpin//2 ~ 2026年3月7日/datetime/日期/2 ~ 热情/jianpin//2 ~ 人气/jianpin//2 ~ 日期/jianpin//2 ~ 入侵/jianpin//2 ~ 容器/jianpin//2 ~ 让其/jianpin//2
-aixin [ai_xin|aixin] 11 7b8ef73200dc8aa9 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ 唉/quanpin/ai/2 ~ 💖/emoji//5 ~ 爱/quanpin/ai/2 ~ 癌/quanpin/ai/2
+aixin [ai_xin|aixin] 13 01b4439d56f300a7 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ ♥/symbol//5 ~ 💖/emoji//5 ~ 唉/quanpin/ai/2 ~ 爱/quanpin/ai/2
 v1+2*3 [v1+2*3|v1+2*3] 5 2575d6fe4304fceb ~ 7/vmode/计算/6 ~ 1+2*3=7/vmode/算式/6 ~ 柒/vmode/大写数字/6 ~ 七/vmode/中文数字/6 ~ 柒元整/vmode/金额/6
 Nihao [ni_hao|nihao] 15 bf88855a0dab59f1 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 你哈哦/sentence//5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
-women [wo_men|women] 12 8b9230525511d6d9 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
-aE [aE|ae] 25 3e526d1e34a064b4 ~ 阿/quanpin/a 辅/1 ~ 啊/quanpin/a/1 ~ 锕/quanpin/a/1 ~ 嗄/quanpin/a/1 ~ 腌/quanpin/a/1 ~ 吖/quanpin/a/1 ~ 按/jianpin//1 ~ 安/jianpin//1
-hel [hel|hel] 40 de23ee05316f92a5 ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
+women [wo_men|women] 13 9ac4d7a8d302ea50 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
+aE [a_E|ae] 25 5430f350c6ac1372 ~ 阿/quanpin/a/2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 按/jianpin//2 ~ 安/jianpin//2
+hel [hel|hel] 53 93402d69137c55be ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
 bq [bq|bq] 22 cd4c27119e1ef05a ~ 并且/jianpin//2 ~ 比起/jianpin//2 ~ 标签/jianpin//2 ~ 表情/jianpin//2 ~ 版权/jianpin//2 ~ 👎/emoji//2 ~ 不去/jianpin//2 ~ 编曲/jianpin//2
-si [si|si] 28 266f7756a8e8b575 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 4️⃣/emoji//2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2
-shijie [shi_jie|shijie] 17 086070a2db242809 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
+si [si|si] 31 544d31288f1917e2 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ ④/symbol//2 ~ 4️⃣/emoji//2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2
+shijie [shi_jie|shijie] 23 56589ad53e0635b3 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
 select 1 => 时节
   [|] 0 14650fb0739d0383
-user shi'jie:时节:1
-shijie [shi_jie|shijie] 17 d29b061fd41f824d ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
-punct ( => （ ）
-punct " => ” 
+user
+shijie [shi_jie|shijie] 23 1a42f0bed16c71e7 ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
+punct ( => （
+punct " => ”
 space => 时节
   [|] 0 14650fb0739d0383
 ## nine option 15
-64426 [64426|64426] 37 3eb92fc650f2e82e ~ 你好/quanpin/nihao/5 ~ 你敢/quanpin/nigan/5 ~ 米糕/quanpin/migao/5 ~ 你搞/quanpin/nigao/5 ~ 你干/quanpin/nigan/5 ~ 拟稿/quanpin/nigao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5
-4663 [4663|4663] 6 a47fcf022b068283 ~ home/english//4 ~ good/english//4 ~ homepage/english//4 ~ homes/english//4 ~ goods/english//4 ~ immediately/english//4
-9664486 [9664486|9664486] 24 d452ccea4f17f2c1 ~ 用过/quanpin/yongguo/7 ~ 用锅/quanpin/yongguo/7 ~ 用火/quanpin/yonghuo/7 ~ 用活/quanpin/yonghuo/7 ~ 我迷惑/sentence//7 ~ 我你过/sentence//7 ~ 我逆火/sentence//7 ~ 我你婚/sentence//7
+64426 [ni'hao|64426] 49 4085a5d466e4a8ed ~ 你好/ninekey/nihao/5 ~ 你敢/ninekey/nigan/5 ~ 米糕/ninekey/migao/5 ~ 你搞/ninekey/nigao/5 ~ 你刚/ninekey/nigang/5 ~ 👋/emoji//5 ~ 泥岗/ninekey/nigang/5 ~ 你干/ninekey/nigan/5
+4663 [h'n'm'd|4663] 16 7e161b76421246b3 ~ 花那么多/jianpin//4 ~ 灰蒙蒙的/jianpin//4 ~ 很难买到/jianpin//4 ~ 还没拿到/jianpin//4 ~ 很难拿到/jianpin//4 ~ 搞那么大/jianpin/gaonameda/4 ~ 画那么多/jianpin//4 ~ 管那么多/jianpin//4
+9664486 [yong'guo|9664486] 60 1ae89ef5dcf42b48 ~ 用过/ninekey/yongguo/7 ~ 用锅/ninekey/yongguo/7 ~ 用火/ninekey/yonghuo/7 ~ 用活/ninekey/yonghuo/7 ~ 纵火/ninekey/zonghuo/7 ~ 我迷惑/ninekey/womihuo/7 ~ 用婚/sentence/yonghun/7 ~ 总过/sentence/zongguo/7
 ## option 16
 get 0
 nihao [ni_hao|nihao] 15 bf88855a0dab59f1 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 你哈哦/sentence//5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
 nh [nh|nh] 23 89007d260d7a9dbe ~ quick_phrase_one/phrase//2 ~ 你好/jianpin//2 ~ 你会/jianpin//2 ~ 年后/jianpin//2 ~ 男孩/jianpin//2 ~ 👋/emoji//2 ~ 内核/jianpin//2 ~ 你还/jianpin//2
-zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 12 6a441bebe8fd6357 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
-woxiangni [wo_xiang_ni|woxiangni] 14 b680a86f0c5cb72a ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2
-weixiao [wei_xiao|weixiao] 20 b8a72d8e46f9acc2 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 为西澳/sentence//7 ~ 维系啊哦/sentence//7 ~ 😊/emoji//7 ~ 微瑕哦/sentence//7 ~ 为/quanpin/wei/3
+zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 17 5cee44eb2579b633 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
+woxiangni [wo_xiang_ni|woxiangni] 18 82d08adf4c80dd57 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我先给你/jianpin//9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7
+weixiao [wei_xiao|weixiao] 26 eea9658338df2dd5 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 卫校/quanpin/weixiao/7 ~ 未消/quanpin/weixiao/7 ~ 😊/emoji//7 ~ 为西澳/sentence//7 ~ 微瑕哦/sentence//7
 rq [rq|rq] 19 5acf281551c77cf5 ~ 人群/jianpin//2 ~ 2026年3月7日/datetime/日期/2 ~ 热情/jianpin//2 ~ 人气/jianpin//2 ~ 日期/jianpin//2 ~ 入侵/jianpin//2 ~ 容器/jianpin//2 ~ 让其/jianpin//2
-aixin [ai_xin|aixin] 11 7b8ef73200dc8aa9 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ 唉/quanpin/ai/2 ~ 💖/emoji//5 ~ 爱/quanpin/ai/2 ~ 癌/quanpin/ai/2
+aixin [ai_xin|aixin] 13 01b4439d56f300a7 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ ♥/symbol//5 ~ 💖/emoji//5 ~ 唉/quanpin/ai/2 ~ 爱/quanpin/ai/2
 v1+2*3 [v1+2*3|v1+2*3] 5 2575d6fe4304fceb ~ 7/vmode/计算/6 ~ 1+2*3=7/vmode/算式/6 ~ 柒/vmode/大写数字/6 ~ 七/vmode/中文数字/6 ~ 柒元整/vmode/金额/6
 Nihao [ni_hao|nihao] 16 4d60479b97d9f447 ~ Nihao/raw//5 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 👋/emoji//5 ~ 你哈哦/sentence//5 ~ 你/quanpin/ni/2
-women [wo_men|women] 12 8b9230525511d6d9 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
-aE [aE|ae] 25 3e526d1e34a064b4 ~ 阿/quanpin/a 辅/1 ~ 啊/quanpin/a/1 ~ 锕/quanpin/a/1 ~ 嗄/quanpin/a/1 ~ 腌/quanpin/a/1 ~ 吖/quanpin/a/1 ~ 按/jianpin//1 ~ 安/jianpin//1
-hel [hel|hel] 40 de23ee05316f92a5 ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
+women [wo_men|women] 13 9ac4d7a8d302ea50 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
+aE [a_E|ae] 25 5430f350c6ac1372 ~ 阿/quanpin/a/2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 按/jianpin//2 ~ 安/jianpin//2
+hel [hel|hel] 53 93402d69137c55be ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
 bq [bq|bq] 22 cd4c27119e1ef05a ~ 并且/jianpin//2 ~ 比起/jianpin//2 ~ 标签/jianpin//2 ~ 表情/jianpin//2 ~ 版权/jianpin//2 ~ 👎/emoji//2 ~ 不去/jianpin//2 ~ 编曲/jianpin//2
-si [si|si] 28 266f7756a8e8b575 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 4️⃣/emoji//2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2
-shijie [shi_jie|shijie] 17 086070a2db242809 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
+si [si|si] 31 544d31288f1917e2 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ ④/symbol//2 ~ 4️⃣/emoji//2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2
+shijie [shi_jie|shijie] 23 56589ad53e0635b3 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
 select 1 => 时节
   [|] 0 14650fb0739d0383
-user shi'jie:时节:1
-shijie [shi_jie|shijie] 17 d29b061fd41f824d ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
-punct ( => （ ）
-punct " => “ 
+user
+shijie [shi_jie|shijie] 23 1a42f0bed16c71e7 ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
+punct ( => （
+punct " => “
 space => 时节
   [|] 0 14650fb0739d0383
 ## nine option 16
-64426 [64426|64426] 37 3eb92fc650f2e82e ~ 你好/quanpin/nihao/5 ~ 你敢/quanpin/nigan/5 ~ 米糕/quanpin/migao/5 ~ 你搞/quanpin/nigao/5 ~ 你干/quanpin/nigan/5 ~ 拟稿/quanpin/nigao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5
-4663 [4663|4663] 1 913b208e2538700c ~ 4663/raw//4
-9664486 [9664486|9664486] 24 d452ccea4f17f2c1 ~ 用过/quanpin/yongguo/7 ~ 用锅/quanpin/yongguo/7 ~ 用火/quanpin/yonghuo/7 ~ 用活/quanpin/yonghuo/7 ~ 我迷惑/sentence//7 ~ 我你过/sentence//7 ~ 我逆火/sentence//7 ~ 我你婚/sentence//7
+64426 [ni'hao|64426] 49 4085a5d466e4a8ed ~ 你好/ninekey/nihao/5 ~ 你敢/ninekey/nigan/5 ~ 米糕/ninekey/migao/5 ~ 你搞/ninekey/nigao/5 ~ 你刚/ninekey/nigang/5 ~ 👋/emoji//5 ~ 泥岗/ninekey/nigang/5 ~ 你干/ninekey/nigan/5
+4663 [h'n'm'd|4663] 16 7e161b76421246b3 ~ 花那么多/jianpin//4 ~ 灰蒙蒙的/jianpin//4 ~ 很难买到/jianpin//4 ~ 还没拿到/jianpin//4 ~ 很难拿到/jianpin//4 ~ 搞那么大/jianpin/gaonameda/4 ~ 画那么多/jianpin//4 ~ 管那么多/jianpin//4
+9664486 [yong'guo|9664486] 60 1ae89ef5dcf42b48 ~ 用过/ninekey/yongguo/7 ~ 用锅/ninekey/yongguo/7 ~ 用火/ninekey/yonghuo/7 ~ 用活/ninekey/yonghuo/7 ~ 纵火/ninekey/zonghuo/7 ~ 我迷惑/ninekey/womihuo/7 ~ 用婚/sentence/yonghun/7 ~ 总过/sentence/zongguo/7
 ## option 17
 get 0
 nihao [ni_hao|nihao] 15 bf88855a0dab59f1 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 你哈哦/sentence//5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
 nh [nh|nh] 23 89007d260d7a9dbe ~ quick_phrase_one/phrase//2 ~ 你好/jianpin//2 ~ 你会/jianpin//2 ~ 年后/jianpin//2 ~ 男孩/jianpin//2 ~ 👋/emoji//2 ~ 内核/jianpin//2 ~ 你还/jianpin//2
-zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 12 6a441bebe8fd6357 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
-woxiangni [wo_xiang_ni|woxiangni] 14 b680a86f0c5cb72a ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2
-weixiao [wei_xiao|weixiao] 20 b8a72d8e46f9acc2 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 为西澳/sentence//7 ~ 维系啊哦/sentence//7 ~ 😊/emoji//7 ~ 微瑕哦/sentence//7 ~ 为/quanpin/wei/3
+zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 17 5cee44eb2579b633 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
+woxiangni [wo_xiang_ni|woxiangni] 18 82d08adf4c80dd57 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我先给你/jianpin//9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7
+weixiao [wei_xiao|weixiao] 26 eea9658338df2dd5 ~ 微笑/quanpin/weixiao/7 ~ 微小/quanpin/weixiao/7 ~ 围笑/quanpin/weixiao/7 ~ 卫校/quanpin/weixiao/7 ~ 未消/quanpin/weixiao/7 ~ 😊/emoji//7 ~ 为西澳/sentence//7 ~ 微瑕哦/sentence//7
 rq [rq|rq] 19 5acf281551c77cf5 ~ 人群/jianpin//2 ~ 2026年3月7日/datetime/日期/2 ~ 热情/jianpin//2 ~ 人气/jianpin//2 ~ 日期/jianpin//2 ~ 入侵/jianpin//2 ~ 容器/jianpin//2 ~ 让其/jianpin//2
-aixin [ai_xin|aixin] 11 7b8ef73200dc8aa9 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ 唉/quanpin/ai/2 ~ 💖/emoji//5 ~ 爱/quanpin/ai/2 ~ 癌/quanpin/ai/2
+aixin [ai_xin|aixin] 13 01b4439d56f300a7 ~ 爱心/quanpin/aixin/5 ~ 爱信/quanpin/aixin/5 ~ 爱惜你/jianpin//5 ~ 哎/quanpin/ai/2 ~ ♥/symbol//5 ~ 💖/emoji//5 ~ 唉/quanpin/ai/2 ~ 爱/quanpin/ai/2
 v1+2*3 [v1+2*3|v1+2*3] 5 2575d6fe4304fceb ~ 7/vmode/计算/6 ~ 1+2*3=7/vmode/算式/6 ~ 柒/vmode/大写数字/6 ~ 七/vmode/中文数字/6 ~ 柒元整/vmode/金额/6
 Nihao [ni_hao|nihao] 16 4d60479b97d9f447 ~ Nihao/raw//5 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 👋/emoji//5 ~ 你哈哦/sentence//5 ~ 你/quanpin/ni/2
-women [wo_men|women] 12 8b9230525511d6d9 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
+women [wo_men|women] 13 9ac4d7a8d302ea50 ~ 我们/quanpin/women/5 ~ women/english//5 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 沃/quanpin/wo/2 ~ 👯‍♀️/emoji//5 ~ 卧/quanpin/wo/2 ~ 窝/quanpin/wo/2
 aE [a_e|ae] 16 672bcd3b1d28f3e0 ~ 艾尔/jianpin//2 ~ 阿尔/jianpin//2 ~ 埃尔/jianpin//2 ~ 挨饿/jianpin//2 ~ 爱儿/jianpin//2 ~ 阿二/jianpin//2 ~ 艾蛾/jianpin//2 ~ 啊嗯/jianpin//2
-hel [hel|hel] 40 de23ee05316f92a5 ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
+hel [hel|hel] 53 93402d69137c55be ~ 合理/prefix/hel/3 ~ 合理的/prefix/hel/3 ~ 荷兰/prefix/hel/3 ~ 喝了/prefix/hel/3 ~ 河流/prefix/hel/3 ~ 合理性/prefix/hel/3 ~ 赫雷/prefix/hel/3 ~ 合力/prefix/hel/3
 bq [bq|bq] 22 cd4c27119e1ef05a ~ 并且/jianpin//2 ~ 比起/jianpin//2 ~ 标签/jianpin//2 ~ 表情/jianpin//2 ~ 版权/jianpin//2 ~ 👎/emoji//2 ~ 不去/jianpin//2 ~ 编曲/jianpin//2
-si [si|si] 28 266f7756a8e8b575 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 4️⃣/emoji//2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2
-shijie [shi_jie|shijie] 17 086070a2db242809 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
+si [si|si] 31 544d31288f1917e2 ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ ④/symbol//2 ~ 4️⃣/emoji//2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2
+shijie [shi_jie|shijie] 23 56589ad53e0635b3 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
 select 1 => 时节
   [|] 0 14650fb0739d0383
-user shi'jie:时节:1
-shijie [shi_jie|shijie] 17 d29b061fd41f824d ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
-punct ( => （ ）
-punct " => ” 
+user
+shijie [shi_jie|shijie] 23 1a42f0bed16c71e7 ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 食街/quanpin/shijie/6 ~ 石阶/quanpin/shijie/6 ~ 使节/quanpin/shijie/6 ~ 十届/quanpin/shijie/6
+punct ( => （
+punct " => ”
 space => 时节
   [|] 0 14650fb0739d0383
 ## nine option 17
-64426 [64426|64426] 37 3eb92fc650f2e82e ~ 你好/quanpin/nihao/5 ~ 你敢/quanpin/nigan/5 ~ 米糕/quanpin/migao/5 ~ 你搞/quanpin/nigao/5 ~ 你干/quanpin/nigan/5 ~ 拟稿/quanpin/nigao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5
-4663 [4663|4663] 6 a47fcf022b068283 ~ home/english//4 ~ good/english//4 ~ homepage/english//4 ~ homes/english//4 ~ goods/english//4 ~ immediately/english//4
-9664486 [9664486|9664486] 24 d452ccea4f17f2c1 ~ 用过/quanpin/yongguo/7 ~ 用锅/quanpin/yongguo/7 ~ 用火/quanpin/yonghuo/7 ~ 用活/quanpin/yonghuo/7 ~ 我迷惑/sentence//7 ~ 我你过/sentence//7 ~ 我逆火/sentence//7 ~ 我你婚/sentence//7
+64426 [ni'hao|64426] 49 4085a5d466e4a8ed ~ 你好/ninekey/nihao/5 ~ 你敢/ninekey/nigan/5 ~ 米糕/ninekey/migao/5 ~ 你搞/ninekey/nigao/5 ~ 你刚/ninekey/nigang/5 ~ 👋/emoji//5 ~ 泥岗/ninekey/nigang/5 ~ 你干/ninekey/nigan/5
+4663 [h'n'm'd|4663] 16 7e161b76421246b3 ~ 花那么多/jianpin//4 ~ 灰蒙蒙的/jianpin//4 ~ 很难买到/jianpin//4 ~ 还没拿到/jianpin//4 ~ 很难拿到/jianpin//4 ~ 搞那么大/jianpin/gaonameda/4 ~ 画那么多/jianpin//4 ~ 管那么多/jianpin//4
+9664486 [yong'guo|9664486] 60 1ae89ef5dcf42b48 ~ 用过/ninekey/yongguo/7 ~ 用锅/ninekey/yongguo/7 ~ 用火/ninekey/yonghuo/7 ~ 用活/ninekey/yonghuo/7 ~ 纵火/ninekey/zonghuo/7 ~ 我迷惑/ninekey/womihuo/7 ~ 用婚/sentence/yonghun/7 ~ 总过/sentence/zongguo/7
 ## punctuation
-punct , => ， 
-punct . => 。 
-punct ? => ？ 
-punct ! => ！ 
-punct ; => ； 
-punct : => ： 
-punct ( => （ ）
-punct ) => ） 
-punct [ => 【 】
-punct ] => 】 
-punct \ => 、 
-punct ` => · 
-punct $ => ￥ 
-punct ^ => …… 
-punct _ => —— 
-punct " => “ 
-punct ' => ‘ 
-punct < => 《 》
-punct > => 》 
-punct { => { }
-punct } => } 
-punct - => - 
-punct = => = 
-punct + => + 
-punct * => * 
-punct / => 、 
-punct @ => @ 
-punct # => # 
-punct % => % 
-punct & => & 
-punct | => | 
-punct ~ => ~ 
-punct a => a 
-punct 1 => 1 
-punct   =>   
-punct " => ” 
-punct " => “ 
-punct ' => ’ 
-punct ' => ‘ 
-punct < => 《 》
-punct < => 〈 》
-punct < => 〈 》
-punct > => 〉 
-punct > => 〉 
-punct > => 》 
-punct > => 》 
-punct , => ， 
-punct . => 。 
-punct ? => ？ 
-punct ! => ！ 
-punct ; => ； 
-punct : => ： 
-punct ( => （ ）
-punct ) => ） 
-punct [ => 【 】
-punct ] => 】 
-punct \ => 、 
-punct ` => · 
-punct $ => ￥ 
-punct ^ => …… 
-punct _ => —— 
-punct " => ” 
-punct ' => ’ 
-punct < => 《 》
-punct > => 》 
-punct { => ｛ }
-punct } => ｝ 
-punct - => － 
-punct = => ＝ 
-punct + => ＋ 
-punct * => ＊ 
-punct / => 、 
-punct @ => ＠ 
-punct # => ＃ 
-punct % => ％ 
-punct & => ＆ 
-punct | => ｜ 
-punct ~ => ～ 
-punct a => ａ 
-punct 1 => １ 
-punct   => 　 
+punct , => ，
+punct . => 。
+punct ? => ？
+punct ! => ！
+punct ; => ；
+punct : => ：
+punct ( => （
+punct ) => ）
+punct [ => 【
+punct ] => 】
+punct \ => 、
+punct ` => ·
+punct $ => ￥
+punct ^ => ……
+punct _ => ——
+punct " => “
+punct ' => ‘
+punct < => 《
+punct > => 》
+punct { => {
+punct } => }
+punct - => -
+punct = => =
+punct + => +
+punct * => *
+punct / => 、
+punct @ => @
+punct # => #
+punct % => %
+punct & => &
+punct | => |
+punct ~ => ~
+punct a => a
+punct 1 => 1
+punct   =>  
+punct " => ”
+punct " => “
+punct ' => ’
+punct ' => ‘
+punct < => 《
+punct < => 〈
+punct < => 〈
+punct > => 〉
+punct > => 〉
+punct > => 》
+punct > => 》
+punct , => ，
+punct . => 。
+punct ? => ？
+punct ! => ！
+punct ; => ；
+punct : => ：
+punct ( => （
+punct ) => ）
+punct [ => 【
+punct ] => 】
+punct \ => 、
+punct ` => ·
+punct $ => ￥
+punct ^ => ……
+punct _ => ——
+punct " => ”
+punct ' => ’
+punct < => 《
+punct > => 》
+punct { => ｛
+punct } => ｝
+punct - => －
+punct = => ＝
+punct + => ＋
+punct * => ＊
+punct / => 、
+punct @ => ＠
+punct # => ＃
+punct % => ％
+punct & => ＆
+punct | => ｜
+punct ~ => ～
+punct a => ａ
+punct 1 => １
+punct   => 　
 space => 　
   [|] 0 14650fb0739d0383
-punct , => ， 
-punct . => ． 
-punct ? => ？ 
-punct ! => ！ 
-punct ; => ； 
-punct : => ： 
-punct ( => （ )
-punct ) => ） 
-punct [ => ［ ]
-punct ] => ］ 
-punct \ => ＼ 
-punct ` => ｀ 
-punct $ => ＄ 
-punct ^ => ＾ 
-punct _ => ＿ 
-punct " => ＂ 
-punct ' => ＇ 
-punct < => ＜ >
-punct > => ＞ 
-punct { => ｛ }
-punct } => ｝ 
-punct - => － 
-punct = => ＝ 
-punct + => ＋ 
-punct * => ＊ 
-punct / => ／ 
-punct @ => ＠ 
-punct # => ＃ 
-punct % => ％ 
-punct & => ＆ 
-punct | => ｜ 
-punct ~ => ～ 
-punct a => ａ 
-punct 1 => １ 
-punct   => 　 
-punct , => , 
-punct . => . 
-punct ? => ? 
-punct ! => ! 
-punct ; => ; 
-punct : => : 
-punct ( => ( )
-punct ) => ) 
-punct [ => [ ]
-punct ] => ] 
-punct \ => \ 
-punct ` => ` 
-punct $ => $ 
-punct ^ => ^ 
-punct _ => _ 
-punct " => " 
-punct ' => ' 
-punct < => < >
-punct > => > 
-punct { => { }
-punct } => } 
-punct - => - 
-punct = => = 
-punct + => + 
-punct * => * 
-punct / => / 
-punct @ => @ 
-punct # => # 
-punct % => % 
-punct & => & 
-punct | => | 
-punct ~ => ~ 
-punct a => a 
-punct 1 => 1 
-punct   =>   
-punct ( => ( 
-punct [ => [ 
-punct { => { 
-punct < => < 
+punct , => ，
+punct . => ．
+punct ? => ？
+punct ! => ！
+punct ; => ；
+punct : => ：
+punct ( => （
+punct ) => ）
+punct [ => ［
+punct ] => ］
+punct \ => ＼
+punct ` => ｀
+punct $ => ＄
+punct ^ => ＾
+punct _ => ＿
+punct " => ＂
+punct ' => ＇
+punct < => ＜
+punct > => ＞
+punct { => ｛
+punct } => ｝
+punct - => －
+punct = => ＝
+punct + => ＋
+punct * => ＊
+punct / => ／
+punct @ => ＠
+punct # => ＃
+punct % => ％
+punct & => ＆
+punct | => ｜
+punct ~ => ～
+punct a => ａ
+punct 1 => １
+punct   => 　
+punct , => ,
+punct . => .
+punct ? => ?
+punct ! => !
+punct ; => ;
+punct : => :
+punct ( => (
+punct ) => )
+punct [ => [
+punct ] => ]
+punct \ => \
+punct ` => `
+punct $ => $
+punct ^ => ^
+punct _ => _
+punct " => "
+punct ' => '
+punct < => <
+punct > => >
+punct { => {
+punct } => }
+punct - => -
+punct = => =
+punct + => +
+punct * => *
+punct / => /
+punct @ => @
+punct # => #
+punct % => %
+punct & => &
+punct | => |
+punct ~ => ~
+punct a => a
+punct 1 => 1
+punct   =>  
+punct ( => (
+punct [ => [
+punct { => {
+punct < => <
 ## quick phrases
-n [n|n] 24 8d2524630a5b04a8 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1 ~ 那些/prefix/n/1 ~ 那个/prefix/n/1 ~ 那种/prefix/n/1 ~ 哪/prefix/n/1 ~ 拿/prefix/n/1
+n [n|n] 24 901de7907daeddc0 ~ 你/prefix/n/1 ~ 年/prefix/n/1 ~ 呢/prefix/n/1 ~ 能/prefix/n/1 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1 ~ 你的/prefix/n/1
 i [ni|ni] 27 cf68e5f612407231 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2 ~ 匿/quanpin/ni/2
 h [nih|nih] 45 847a1b11186088d5 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3 ~ 你还要/prefix/nih/3
-a [ni_ha|niha] 13 43a1a1ea8c61b555 ~ 你会爱/jianpin//4 ~ 你还爱/jianpin//4 ~ 你很爱/jianpin//4 ~ 你哈/sentence//4 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2
+a [ni_ha|niha] 17 7a6047eebec7a7b9 ~ 你会爱/jianpin//4 ~ 你还爱/jianpin//4 ~ 你很爱/jianpin//4 ~ 你会按/jianpin//4 ~ 你好爱/jianpin//4 ~ 腻害啊/jianpin//4 ~ 你好啊/jianpin//4 ~ 你哈/sentence//4
 o [ni_hao|nihao] 15 bf88855a0dab59f1 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 你哈哦/sentence//5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
 nh [nh|nh] 23 89007d260d7a9dbe ~ quick_phrase_one/phrase//2 ~ 你好/jianpin//2 ~ 你会/jianpin//2 ~ 年后/jianpin//2 ~ 男孩/jianpin//2 ~ 👋/emoji//2 ~ 内核/jianpin//2 ~ 你还/jianpin//2
 select 0 => quick_phrase_one
@@ -661,30 +661,30 @@ select 0 => quick_phrase_one
 user
 ## user words
 user ni'hao:custom hello:10 zhong'guo'ren'min:custom long:10 abc:custom literal:10 :custom empty key:10
-nihao [ni_hao|nihao] 16 d49327df89a972f6 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ custom_hello/user//5 ~ 👋/emoji//5 ~ 你哈哦/sentence//5 ~ 你/quanpin/ni/2
-nh [nh|nh] 23 8b911845ea9a27bd ~ custom_hello/user//2 ~ 你好/jianpin//2 ~ 你会/jianpin//2 ~ 年后/jianpin//2 ~ 男孩/jianpin//2 ~ 👋/emoji//2 ~ 内核/jianpin//2 ~ 你还/jianpin//2
-niha [ni_ha|niha] 13 43a1a1ea8c61b555 ~ 你会爱/jianpin//4 ~ 你还爱/jianpin//4 ~ 你很爱/jianpin//4 ~ 你哈/sentence//4 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2
-zhongguoren [zhong_guo_ren|zhongguoren] 10 6a87c897ee149cd4 ~ 中国人/quanpin//11 ~ 中古哦人/sentence//11 ~ 中/quanpin/zhong/5 ~ 中国/quanpin/zhongguo/8 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 终/quanpin/zhong/5
-zhongguorenmin [zhong_guo_ren_min|zhongguorenmin] 12 72544d5f6c9b2dcd ~ 中国人民/quanpin//14 ~ custom_long/user//14 ~ 中古哦人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 中国/quanpin/zhongguo/8 ~ 种/quanpin/zhong/5 ~ 中国人/quanpin//11 ~ 重/quanpin/zhong/5
-abc [abc|abc] 11 6b302036fdc73633 ~ custom_literal/user//3 ~ ABC/english//3 ~ 爱彼此/jianpin//3 ~ 按保存/jianpin//3 ~ 按不出/jianpin//3 ~ 🔤/emoji//3 ~ 按本次/jianpin//3 ~ 熬白菜/jianpin//3
-nihaoshijie [ni_hao_shi_jie|nihaoshijie] 16 8780326539c8e291 ~ custom_hello世界/sentence//11 ~ custom_hello是饥饿/sentence//11 ~ 你哈哦世界/sentence//11 ~ 你哈哦是饥饿/sentence//11 ~ 你/quanpin/ni/2 ~ custom_hello/user//5 ~ 你好/quanpin/nihao/5 ~ 泥/quanpin/ni/2
+nihao [ni_hao|nihao] 16 e444cc462bce4f6d ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ custom_hello/user/nihao/5 ~ 👋/emoji//5 ~ 你哈哦/sentence//5 ~ 你/quanpin/ni/2
+nh [nh|nh] 22 ab353fa9fede3375 ~ 你好/jianpin//2 ~ 你会/jianpin//2 ~ 年后/jianpin//2 ~ 男孩/jianpin//2 ~ 内核/jianpin//2 ~ 👋/emoji//2 ~ 你还/jianpin//2 ~ 内涵/jianpin//2
+niha [ni_ha|niha] 17 7a6047eebec7a7b9 ~ 你会爱/jianpin//4 ~ 你还爱/jianpin//4 ~ 你很爱/jianpin//4 ~ 你会按/jianpin//4 ~ 你好爱/jianpin//4 ~ 腻害啊/jianpin//4 ~ 你好啊/jianpin//4 ~ 你哈/sentence//4
+zhongguoren [zhong_guo_ren|zhongguoren] 16 61bc4a130850e9c6 ~ 中国人/quanpin//11 ~ 中古哦人/sentence//11 ~ 中/quanpin/zhong/5 ~ 中国/quanpin/zhongguo/8 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 终/quanpin/zhong/5
+zhongguorenmin [zhong_guo_ren_min|zhongguorenmin] 18 516abe82f52751c9 ~ 中国人民/quanpin//14 ~ custom_long/user//14 ~ 中古哦人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 中国/quanpin/zhongguo/8 ~ 种/quanpin/zhong/5 ~ 中国人/quanpin//11 ~ 重/quanpin/zhong/5
+abc [abc|abc] 9 18a1e518afaed25b ~ custom_literal/user/abc/3 ~ 爱彼此/jianpin//3 ~ 按保存/jianpin//3 ~ 按不出/jianpin//3 ~ 按本次/jianpin//3 ~ 🔤/emoji//3 ~ 熬白菜/jianpin//3 ~ 安保处/jianpin//3
+nihaoshijie [ni_hao_shi_jie|nihaoshijie] 18 911cba65a23499ea ~ 你好世界/sentence//11 ~ 你好是饥饿/sentence//11 ~ 你哈哦世界/sentence//11 ~ 你哈哦是饥饿/sentence//11 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/5 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2
 ## context and long history
-zhongguorenmin [zhong_guo_ren_min|zhongguorenmin] 11 955fb5342160b7ca ~ 中国人民/quanpin//14 ~ 中古哦人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 中国/quanpin/zhongguo/8 ~ 种/quanpin/zhong/5 ~ 中国人/quanpin//11 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5
+zhongguorenmin [zhong_guo_ren_min|zhongguorenmin] 17 65f23276ff31b7c4 ~ 中国人民/quanpin//14 ~ 中古哦人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 中国/quanpin/zhongguo/8 ~ 种/quanpin/zhong/5 ~ 中国人/quanpin//11 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5
 select 0 => 中国人民
   [|] 0 14650fb0739d0383
-zhongguorenmin [zhong_guo_ren_min|zhongguorenmin] 11 955fb5342160b7ca ~ 中国人民/quanpin//14 ~ 中古哦人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 中国/quanpin/zhongguo/8 ~ 种/quanpin/zhong/5 ~ 中国人/quanpin//11 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5
+zhongguorenmin [zhong_guo_ren_min|zhongguorenmin] 17 65f23276ff31b7c4 ~ 中国人民/quanpin//14 ~ 中古哦人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 中国/quanpin/zhongguo/8 ~ 种/quanpin/zhong/5 ~ 中国人/quanpin//11 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5
 select 0 => 中国人民
   [|] 0 14650fb0739d0383
-zhongguorenmin [zhong_guo_ren_min|zhongguorenmin] 11 955fb5342160b7ca ~ 中国人民/quanpin//14 ~ 中古哦人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 中国/quanpin/zhongguo/8 ~ 种/quanpin/zhong/5 ~ 中国人/quanpin//11 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5
+zhongguorenmin [zhong_guo_ren_min|zhongguorenmin] 17 65f23276ff31b7c4 ~ 中国人民/quanpin//14 ~ 中古哦人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 中国/quanpin/zhongguo/8 ~ 种/quanpin/zhong/5 ~ 中国人/quanpin//11 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5
 select 0 => 中国人民
   [|] 0 14650fb0739d0383
-zhongguorenmin [zhong_guo_ren_min|zhongguorenmin] 11 955fb5342160b7ca ~ 中国人民/quanpin//14 ~ 中古哦人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 中国/quanpin/zhongguo/8 ~ 种/quanpin/zhong/5 ~ 中国人/quanpin//11 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5
+zhongguorenmin [zhong_guo_ren_min|zhongguorenmin] 17 65f23276ff31b7c4 ~ 中国人民/quanpin//14 ~ 中古哦人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 中国/quanpin/zhongguo/8 ~ 种/quanpin/zhong/5 ~ 中国人/quanpin//11 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5
 select 0 => 中国人民
   [|] 0 14650fb0739d0383
-zhongguorenmin [zhong_guo_ren_min|zhongguorenmin] 11 955fb5342160b7ca ~ 中国人民/quanpin//14 ~ 中古哦人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 中国/quanpin/zhongguo/8 ~ 种/quanpin/zhong/5 ~ 中国人/quanpin//11 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5
+zhongguorenmin [zhong_guo_ren_min|zhongguorenmin] 17 65f23276ff31b7c4 ~ 中国人民/quanpin//14 ~ 中古哦人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 中国/quanpin/zhongguo/8 ~ 种/quanpin/zhong/5 ~ 中国人/quanpin//11 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5
 select 0 => 中国人民
   [|] 0 14650fb0739d0383
-zhongguorenmin [zhong_guo_ren_min|zhongguorenmin] 11 955fb5342160b7ca ~ 中国人民/quanpin//14 ~ 中古哦人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 中国/quanpin/zhongguo/8 ~ 种/quanpin/zhong/5 ~ 中国人/quanpin//11 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5
+zhongguorenmin [zhong_guo_ren_min|zhongguorenmin] 17 65f23276ff31b7c4 ~ 中国人民/quanpin//14 ~ 中古哦人民/sentence//14 ~ 中/quanpin/zhong/5 ~ 中国/quanpin/zhongguo/8 ~ 种/quanpin/zhong/5 ~ 中国人/quanpin//11 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5
 select 0 => 中国人民
   [|] 0 14650fb0739d0383
-user zhong'guo'ren'min:中国人民:6
+user

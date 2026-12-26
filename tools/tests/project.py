@@ -202,6 +202,7 @@ distributions = ['distributionUrl=https\\://services.gradle.org/distributions/gr
     "app/src/main/AndroidManifest.xml": '<manifest xmlns:android="http://schemas.android.com/apk/res/android" />\n',
     "app/src/main/cpp/jni_bridge.cpp": "#include <string>\n",
     JAVA + "core/MsimeInputService.kt": SERVICE,
+    JAVA + "ime/KeyDispatch.kt": "package app.msime.android.ime\n\nclass KeyDispatch\n",
     JAVA + "theme/ThemeManager.kt":
         'package app.msime.android.theme\n\nfun read(context: Any) = context.getSharedPreferences("theme", 0)\n',
     JAVA + "keyboard/KeyboardView.kt": "package app.msime.android.keyboard\n\nclass KeyboardView\n",
