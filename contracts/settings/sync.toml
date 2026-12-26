@@ -1,0 +1,139 @@
+[[setting]]
+key = "sync.auto_upload_minutes"
+storage = "sync.auto_upload_minutes"
+type = "int"
+default = 0
+min = 15
+max = 1440
+extra = [0]
+scope = "service"
+secret = false
+title = "自动上传间隔（分钟，0 为手动）"
+
+[[setting]]
+key = "sync.backend"
+storage = "sync.backend"
+type = "enum"
+default = "off"
+values = ["off", "webdav", "s3"]
+scope = "service"
+secret = false
+offline = "off"
+title = "同步后端"
+
+[[setting]]
+key = "sync.enabled"
+storage = "sync.enabled"
+type = "bool"
+default = false
+scope = "service"
+secret = false
+offline = "false"
+title = "同步"
+
+[[setting]]
+key = "sync.include_models"
+storage = "sync.include_models"
+type = "bool"
+default = false
+scope = "service"
+secret = false
+title = "快照包含模型"
+
+[[setting]]
+key = "sync.keep_snapshots"
+storage = "sync.keep_snapshots"
+type = "int"
+default = 5
+min = 1
+max = 20
+scope = "service"
+secret = false
+title = "保留快照份数"
+
+[[setting]]
+key = "sync.s3_access_key"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "S3 AccessKey"
+
+[[setting]]
+key = "sync.s3_bucket"
+storage = "sync.s3_bucket"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "S3 桶"
+
+[[setting]]
+key = "sync.s3_endpoint"
+storage = "sync.s3_endpoint"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "S3 端点"
+
+[[setting]]
+key = "sync.s3_path_style"
+storage = "sync.s3_path_style"
+type = "bool"
+default = true
+scope = "service"
+secret = false
+title = "S3 路径风格"
+
+[[setting]]
+key = "sync.s3_prefix"
+storage = "sync.s3_prefix"
+type = "string"
+default = "msime"
+scope = "service"
+secret = false
+title = "S3 对象前缀"
+
+[[setting]]
+key = "sync.s3_region"
+storage = "sync.s3_region"
+type = "string"
+default = "us-east-1"
+scope = "service"
+secret = false
+title = "S3 地域"
+
+[[setting]]
+key = "sync.s3_secret_key"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "S3 SecretKey"
+
+[[setting]]
+key = "sync.webdav_password"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "WebDAV 密码"
+
+[[setting]]
+key = "sync.webdav_url"
+storage = "sync.webdav_url"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "WebDAV 地址"
+
+[[setting]]
+key = "sync.webdav_username"
+storage = "sync.webdav_username"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "WebDAV 用户名"

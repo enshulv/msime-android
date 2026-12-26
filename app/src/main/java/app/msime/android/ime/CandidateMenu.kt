@@ -4,13 +4,23 @@
  */
 package app.msime.android.ime
 
+import app.msime.android.R
+import app.msime.android.engine.CandidateActions
 import app.msime.android.keyboard.KeyPopup
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.read
 
-class CandidateMenu(private val actions: Actions, private val settings: SettingsStore) {
+class CandidateMenu(
+    private val actions: Actions,
+    private val settings: SettingsStore,
+    private val label: (Int) -> String
+) {
     class Actions(
         val chinese: () -> Boolean,
+        val capabilities: (Int) -> CandidateActions,
+        val fixedPosition: (Int) -> Int,
+        val fix: (String, Int) -> Unit,
         val pin: (String) -> Unit,
         val delete: (String) -> Unit,
         val copy: (String) -> Unit,
@@ -19,19 +29,40 @@ class CandidateMenu(private val actions: Actions, private val settings: Settings
 
     fun items(index: Int, text: String, sensitive: Boolean): ArrayList<KeyPopup.MenuItem> {
         val items = ArrayList<KeyPopup.MenuItem>()
-        if (!sensitive) {
-            items.add(KeyPopup.MenuItem("置顶该候选") { actions.pin(text) })
-            items.add(KeyPopup.MenuItem("从用户词库删除") { actions.delete(text) })
-        }
+        if (!sensitive) addAdjustments(items, index, text)
         if (offersCharacters(text)) {
-            items.add(KeyPopup.MenuItem("上屏首字") { actions.selectHan(index, false) })
-            items.add(KeyPopup.MenuItem("上屏末字") { actions.selectHan(index, true) })
+            items.add(entry(R.string.candidate_first_character) { actions.selectHan(index, false) })
+            items.add(entry(R.string.candidate_last_character) { actions.selectHan(index, true) })
         }
-        items.add(KeyPopup.MenuItem("复制") { actions.copy(text) })
+        items.add(copy(text))
         return items
     }
 
+    private fun addAdjustments(items: MutableList<KeyPopup.MenuItem>, index: Int, text: String) {
+        val offered = actions.capabilities(index)
+        if (offered.pin) items.add(entry(R.string.candidate_pin) { actions.pin(text) })
+        if (offered.fix) items.add(places(index, text))
+        if (offered.delete) items.add(entry(R.string.candidate_delete) { actions.delete(text) })
+        if (offered.forget) items.add(entry(R.string.candidate_forget) { actions.delete(text) })
+    }
+
+    private fun places(index: Int, text: String): KeyPopup.MenuItem {
+        val current = actions.fixedPosition(index)
+        val choices = PLACES.map { place -> KeyPopup.MenuItem(place.toString()) { actions.fix(text, place) } }
+        if (current == 0) return KeyPopup.MenuItem(label(R.string.candidate_fix), choices) {}
+        val release = entry(R.string.candidate_unfix) { actions.fix(text, 0) }
+        return KeyPopup.MenuItem(label(R.string.candidate_fixed_at).format(current), choices + release) {}
+    }
+
+    fun copy(text: String): KeyPopup.MenuItem = entry(R.string.candidate_copy) { actions.copy(text) }
+
+    private fun entry(name: Int, action: () -> Unit) = KeyPopup.MenuItem(label(name), action)
+
     private fun offersCharacters(text: String) = actions.chinese() &&
-        settings.getBool(SettingKeys.InputWordToCharacter.STORAGE, SettingKeys.InputWordToCharacter.DEFAULT) &&
+        settings.read(SettingKeys.InputWordToCharacter) &&
         text.codePoints().filter(Character::isIdeographic).count() >= 2
+
+    private companion object {
+        val PLACES = 1..5
+    }
 }

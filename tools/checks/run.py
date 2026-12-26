@@ -1,4 +1,4 @@
-from checks import apis, assets, changes, dependencies, docs, gradle, growth, places, secret_scan, settings_contract, translations
+from checks import apis, assets, changes, dependencies, docs, engine_access, gradle, growth, han_literals, mode_list, notices, places, secret_scan, settings_contract, source_lists, translations
 from checks.layout import CONTRACT, Layout
 from checks.repo import Repo
 from checks.report import Report
@@ -15,16 +15,23 @@ def run_checks(root, files=None, base=None):
         layout = Layout(repo.text(CONTRACT))
         dependencies.check(repo, layout, selected, report)
         apis.check(repo, layout, selected, report)
+        engine_access.check(repo, layout, selected, report)
         growth.check(repo, layout, selected, report)
         places.check(repo, layout, selected, report)
+        gradle.check_min_sdk(repo, layout.min_sdk_max, report)
     assets.check(repo, selected, report)
+    source_lists.check(repo, selected, report)
+    mode_list.check(repo, report)
     secret_scan.check(repo, selected, report)
+    notices.check(repo, report)
     docs.check(repo, selected, report, base)
     translations.check(repo, report)
+    han_literals.check(repo, selected, report)
     if not scoped or any(f.endswith((".gradle.kts", ".gradle")) or f == gradle.REGISTRY for f in selected):
         gradle.check(repo, report)
     if not scoped:
         settings_contract.check(repo, selected, report)
+        source_lists.check_generated(repo, report)
     if base:
         changes.check(repo, base, report)
     return report

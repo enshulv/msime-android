@@ -69,16 +69,18 @@ class HandwrittenSettingKeyTest(RealRepoTest):
         self.assertBlocked("settings", "%s: write each setting as a [[setting]] table" % path)
         self.assertNotIn("Traceback", "\n".join(str(f) for f in self.report().findings))
 
-    def test_the_reader_of_a_long_prefixed_choice_stays_within_the_line_limit(self):
-        self.write("contracts/settings/prefixed.toml",
-                   '[[setting]]\nkey = "helpcode.shuangpin_helpcode_schema"\n'
-                   'storage = "helpcode.shuangpin_helpcode_schema"\ntype = "enum"\nvalues = ["lantian"]\n'
-                   'prefixes = ["custom/"]\ndefault = "lantian"\nscope = "service"\nsecret = false\n'
-                   'title = "Schema"\n')
-        self.generate()
-        keys = self.read("app/src/main/java/app/msime/android/settings/SettingKeys.kt")
-        self.assertIn('startsWith', keys)
-        self.assertEqual([], [line for line in keys.splitlines() if len(line) > 120])
+    def test_passing_a_storage_name_next_to_a_default_is_blocked(self):
+        self.write(SOURCE, 'package app.msime.android.ime\n\nfun read(s: SettingsStore) = s.getBool(\n'
+                   '    SettingKeys.InputSmartPunctuation.STORAGE,\n    SettingKeys.InputPairedPunctuation.DEFAULT\n)\n')
+        self.assertBlocked("settings", "分开手传")
+
+    def test_renaming_half_of_a_key_is_blocked(self):
+        self.write(SOURCE, 'package app.msime.android.ime\n\nval F9 = SettingKeys.InputSmartPunctuation.STORAGE\n')
+        self.assertBlocked("settings", "分开手传")
+
+    def test_passing_the_whole_key_passes(self):
+        self.write(SOURCE, 'package app.msime.android.ime\n\nfun read(s: SettingsStore) = s.read(SettingKeys.InputSmartPunctuation)\n')
+        self.assertClean(base=None)
 
 
 if __name__ == "__main__":

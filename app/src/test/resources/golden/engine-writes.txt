@@ -1,0 +1,2543 @@
+## apply keyboard=0
+region US
+scheme 0
+grid 0
+key android.chinese_punctuation 1
+key android.full_width 0
+key android.fuzzy_rules 0
+key android.grid_helpcode 0
+key android.jianpin 1
+key android.nine_key_english 1
+key android.nine_key_precise 0
+key android.quanpin_helpcode_strict 0
+key android.uppercase_literal 1
+key association.prefix_completion 1
+key association.prefix_completion_min_chars 4
+key association.sentence_show_next_on_duplicate 0
+key association.sentence_source_badge 0
+key association.sentence_wordlattice 1
+key frequency_adjustment.japanese_mode 4
+key frequency_adjustment.linear_step 1
+key frequency_adjustment.mode 4
+key frequency_adjustment.trigger_count 1
+key frequency_adjustment.wubi_mode 0
+key general.cn_en_mixed_input 1
+key general.cn_en_mixed_input_first_page_count 1
+key general.cn_en_mixed_input_min_chars 5
+key general.emoji_mixed_input 1
+key general.kaomoji_mixed_input 1
+key general.symbol_mixed_input 1
+key helpcode.paging_helpcode_brackets 0
+key helpcode.paging_helpcode_comma_period 0
+key helpcode.paging_helpcode_minus_equal 0
+key helpcode.paging_helpcode_page_up_down 0
+key helpcode.paging_helpcode_tab 0
+key helpcode.quanpin_helpcode 0
+key helpcode.show_qp_helpcode_in_candidate_window 0
+key helpcode.show_sp_helpcode_in_candidate_window 1
+key helpcode.shuangpin_direct_helpcode 0
+key helpcode.shuangpin_direct_helpcode_end_trigger 0
+key helpcode.shuangpin_direct_helpcode_slash 1
+key helpcode.shuangpin_direct_helpcode_uppercase 0
+key helpcode.shuangpin_helpcode 0
+key helpcode.shuangpin_helpcode_direct 1
+key helpcode.shuangpin_helpcode_trigger_backtick 0
+key helpcode.shuangpin_helpcode_trigger_semicolon 1
+key helpcode.shuangpin_helpcode_trigger_uppercase 0
+key helpcode.shuangpin_mid_sentence_helpcode 0
+key helpcode.shuangpin_mid_sentence_helpcode_backtick 1
+key helpcode.shuangpin_mid_sentence_helpcode_semicolon 0
+key helpcode.shuangpin_mid_sentence_helpcode_uppercase 0
+key input.character_set 0
+key input.chinese_ascii_spacing 0
+key input.chinese_ascii_spacing_within_word 0
+key input.english_commit_with_space 1
+key input.enter_learns_english_word 1
+key input.enumeration_comma_backslash 1
+key input.enumeration_comma_slash 1
+key input.japanese_candidate_style 2
+key input.japanese_edit_by_kana 1
+key input.japanese_inline_style 2
+key input.japanese_schema 0
+key input.punctuation_lock 0
+key input.quanpin_quote_selects_third 0
+key input.shuangpin_schema 0
+key input.smart_punctuation_direct_digit 0
+key input.smart_punctuation_direct_letter 0
+key input.smart_punctuation_repeat_to_chinese 0
+key input.smart_punctuation_space_convert 1
+key input.wubi_code_hint 0
+key input.wubi_fifth_code_top_commit 1
+key input.wubi_four_code_auto_commit 1
+key input.wubi_mixed_pinyin 0
+key input.wubi_z_mode 0
+key quanpin.autocorrect_deletion 0
+key quanpin.autocorrect_insertion 0
+key quanpin.autocorrect_marker 1
+key quanpin.autocorrect_neighbor 0
+key quanpin.autocorrect_transposition 0
+key utility.date_time_candidates 1
+key utility.date_time_menu 0
+key utility.date_time_mode 1
+key utility.emoji_mode 0
+key utility.jianpin_mode 1
+key utility.kaomoji_mode 0
+key utility.mixed_candidates 1
+key utility.quick_phrase 1
+key utility.quick_phrase_candidates 1
+key utility.quick_phrase_frequency 1
+key utility.r_mode 0
+key utility.radical_mode 1
+key utility.symbol_mode 1
+key utility.v_mode 1
+key utility.y_mode 1
+quanpinTable 
+shuangpinTable 
+text android.shuangpin_custom 
+## apply keyboard=1
+region US
+scheme 2
+grid 0
+key android.chinese_punctuation 1
+key android.full_width 0
+key android.fuzzy_rules 0
+key android.grid_helpcode 0
+key android.jianpin 1
+key android.nine_key_english 1
+key android.nine_key_precise 0
+key android.quanpin_helpcode_strict 0
+key android.uppercase_literal 1
+key association.prefix_completion 1
+key association.prefix_completion_min_chars 4
+key association.sentence_show_next_on_duplicate 0
+key association.sentence_source_badge 0
+key association.sentence_wordlattice 1
+key frequency_adjustment.japanese_mode 4
+key frequency_adjustment.linear_step 1
+key frequency_adjustment.mode 4
+key frequency_adjustment.trigger_count 1
+key frequency_adjustment.wubi_mode 0
+key general.cn_en_mixed_input 1
+key general.cn_en_mixed_input_first_page_count 1
+key general.cn_en_mixed_input_min_chars 5
+key general.emoji_mixed_input 1
+key general.kaomoji_mixed_input 1
+key general.symbol_mixed_input 1
+key helpcode.paging_helpcode_brackets 0
+key helpcode.paging_helpcode_comma_period 0
+key helpcode.paging_helpcode_minus_equal 0
+key helpcode.paging_helpcode_page_up_down 0
+key helpcode.paging_helpcode_tab 0
+key helpcode.quanpin_helpcode 0
+key helpcode.show_qp_helpcode_in_candidate_window 0
+key helpcode.show_sp_helpcode_in_candidate_window 1
+key helpcode.shuangpin_direct_helpcode 0
+key helpcode.shuangpin_direct_helpcode_end_trigger 0
+key helpcode.shuangpin_direct_helpcode_slash 1
+key helpcode.shuangpin_direct_helpcode_uppercase 0
+key helpcode.shuangpin_helpcode 0
+key helpcode.shuangpin_helpcode_direct 1
+key helpcode.shuangpin_helpcode_trigger_backtick 0
+key helpcode.shuangpin_helpcode_trigger_semicolon 1
+key helpcode.shuangpin_helpcode_trigger_uppercase 0
+key helpcode.shuangpin_mid_sentence_helpcode 0
+key helpcode.shuangpin_mid_sentence_helpcode_backtick 1
+key helpcode.shuangpin_mid_sentence_helpcode_semicolon 0
+key helpcode.shuangpin_mid_sentence_helpcode_uppercase 0
+key input.character_set 0
+key input.chinese_ascii_spacing 0
+key input.chinese_ascii_spacing_within_word 0
+key input.english_commit_with_space 1
+key input.enter_learns_english_word 1
+key input.enumeration_comma_backslash 1
+key input.enumeration_comma_slash 1
+key input.japanese_candidate_style 2
+key input.japanese_edit_by_kana 1
+key input.japanese_inline_style 2
+key input.japanese_schema 0
+key input.punctuation_lock 0
+key input.quanpin_quote_selects_third 0
+key input.shuangpin_schema 0
+key input.smart_punctuation_direct_digit 0
+key input.smart_punctuation_direct_letter 0
+key input.smart_punctuation_repeat_to_chinese 0
+key input.smart_punctuation_space_convert 1
+key input.wubi_code_hint 0
+key input.wubi_fifth_code_top_commit 1
+key input.wubi_four_code_auto_commit 1
+key input.wubi_mixed_pinyin 0
+key input.wubi_z_mode 0
+key quanpin.autocorrect_deletion 0
+key quanpin.autocorrect_insertion 0
+key quanpin.autocorrect_marker 1
+key quanpin.autocorrect_neighbor 0
+key quanpin.autocorrect_transposition 0
+key utility.date_time_candidates 1
+key utility.date_time_menu 0
+key utility.date_time_mode 1
+key utility.emoji_mode 0
+key utility.jianpin_mode 1
+key utility.kaomoji_mode 0
+key utility.mixed_candidates 1
+key utility.quick_phrase 1
+key utility.quick_phrase_candidates 1
+key utility.quick_phrase_frequency 1
+key utility.r_mode 0
+key utility.radical_mode 1
+key utility.symbol_mode 1
+key utility.v_mode 1
+key utility.y_mode 1
+quanpinTable 
+shuangpinTable 
+text android.shuangpin_custom 
+## apply keyboard=2
+region US
+scheme 2
+grid 1
+key android.chinese_punctuation 1
+key android.full_width 0
+key android.fuzzy_rules 0
+key android.grid_helpcode 0
+key android.jianpin 1
+key android.nine_key_english 1
+key android.nine_key_precise 0
+key android.quanpin_helpcode_strict 0
+key android.uppercase_literal 1
+key association.prefix_completion 1
+key association.prefix_completion_min_chars 4
+key association.sentence_show_next_on_duplicate 0
+key association.sentence_source_badge 0
+key association.sentence_wordlattice 1
+key frequency_adjustment.japanese_mode 4
+key frequency_adjustment.linear_step 1
+key frequency_adjustment.mode 4
+key frequency_adjustment.trigger_count 1
+key frequency_adjustment.wubi_mode 0
+key general.cn_en_mixed_input 1
+key general.cn_en_mixed_input_first_page_count 1
+key general.cn_en_mixed_input_min_chars 5
+key general.emoji_mixed_input 1
+key general.kaomoji_mixed_input 1
+key general.symbol_mixed_input 1
+key helpcode.paging_helpcode_brackets 0
+key helpcode.paging_helpcode_comma_period 0
+key helpcode.paging_helpcode_minus_equal 0
+key helpcode.paging_helpcode_page_up_down 0
+key helpcode.paging_helpcode_tab 0
+key helpcode.quanpin_helpcode 0
+key helpcode.show_qp_helpcode_in_candidate_window 0
+key helpcode.show_sp_helpcode_in_candidate_window 1
+key helpcode.shuangpin_direct_helpcode 0
+key helpcode.shuangpin_direct_helpcode_end_trigger 0
+key helpcode.shuangpin_direct_helpcode_slash 1
+key helpcode.shuangpin_direct_helpcode_uppercase 0
+key helpcode.shuangpin_helpcode 0
+key helpcode.shuangpin_helpcode_direct 1
+key helpcode.shuangpin_helpcode_trigger_backtick 0
+key helpcode.shuangpin_helpcode_trigger_semicolon 1
+key helpcode.shuangpin_helpcode_trigger_uppercase 0
+key helpcode.shuangpin_mid_sentence_helpcode 0
+key helpcode.shuangpin_mid_sentence_helpcode_backtick 1
+key helpcode.shuangpin_mid_sentence_helpcode_semicolon 0
+key helpcode.shuangpin_mid_sentence_helpcode_uppercase 0
+key input.character_set 0
+key input.chinese_ascii_spacing 0
+key input.chinese_ascii_spacing_within_word 0
+key input.english_commit_with_space 1
+key input.enter_learns_english_word 1
+key input.enumeration_comma_backslash 1
+key input.enumeration_comma_slash 1
+key input.japanese_candidate_style 2
+key input.japanese_edit_by_kana 1
+key input.japanese_inline_style 2
+key input.japanese_schema 0
+key input.punctuation_lock 0
+key input.quanpin_quote_selects_third 0
+key input.shuangpin_schema 0
+key input.smart_punctuation_direct_digit 0
+key input.smart_punctuation_direct_letter 0
+key input.smart_punctuation_repeat_to_chinese 0
+key input.smart_punctuation_space_convert 1
+key input.wubi_code_hint 0
+key input.wubi_fifth_code_top_commit 1
+key input.wubi_four_code_auto_commit 1
+key input.wubi_mixed_pinyin 0
+key input.wubi_z_mode 0
+key quanpin.autocorrect_deletion 0
+key quanpin.autocorrect_insertion 0
+key quanpin.autocorrect_marker 1
+key quanpin.autocorrect_neighbor 0
+key quanpin.autocorrect_transposition 0
+key utility.date_time_candidates 1
+key utility.date_time_menu 0
+key utility.date_time_mode 1
+key utility.emoji_mode 0
+key utility.jianpin_mode 1
+key utility.kaomoji_mode 0
+key utility.mixed_candidates 1
+key utility.quick_phrase 1
+key utility.quick_phrase_candidates 1
+key utility.quick_phrase_frequency 1
+key utility.r_mode 0
+key utility.radical_mode 1
+key utility.symbol_mode 1
+key utility.v_mode 1
+key utility.y_mode 1
+quanpinTable 
+shuangpinTable 
+text android.shuangpin_custom 
+## apply keyboard=3
+region US
+scheme 2
+grid 2
+key android.chinese_punctuation 1
+key android.full_width 0
+key android.fuzzy_rules 0
+key android.grid_helpcode 0
+key android.jianpin 1
+key android.nine_key_english 1
+key android.nine_key_precise 0
+key android.quanpin_helpcode_strict 0
+key android.uppercase_literal 1
+key association.prefix_completion 1
+key association.prefix_completion_min_chars 4
+key association.sentence_show_next_on_duplicate 0
+key association.sentence_source_badge 0
+key association.sentence_wordlattice 1
+key frequency_adjustment.japanese_mode 4
+key frequency_adjustment.linear_step 1
+key frequency_adjustment.mode 4
+key frequency_adjustment.trigger_count 1
+key frequency_adjustment.wubi_mode 0
+key general.cn_en_mixed_input 1
+key general.cn_en_mixed_input_first_page_count 1
+key general.cn_en_mixed_input_min_chars 5
+key general.emoji_mixed_input 1
+key general.kaomoji_mixed_input 1
+key general.symbol_mixed_input 1
+key helpcode.paging_helpcode_brackets 0
+key helpcode.paging_helpcode_comma_period 0
+key helpcode.paging_helpcode_minus_equal 0
+key helpcode.paging_helpcode_page_up_down 0
+key helpcode.paging_helpcode_tab 0
+key helpcode.quanpin_helpcode 0
+key helpcode.show_qp_helpcode_in_candidate_window 0
+key helpcode.show_sp_helpcode_in_candidate_window 1
+key helpcode.shuangpin_direct_helpcode 0
+key helpcode.shuangpin_direct_helpcode_end_trigger 0
+key helpcode.shuangpin_direct_helpcode_slash 1
+key helpcode.shuangpin_direct_helpcode_uppercase 0
+key helpcode.shuangpin_helpcode 0
+key helpcode.shuangpin_helpcode_direct 1
+key helpcode.shuangpin_helpcode_trigger_backtick 0
+key helpcode.shuangpin_helpcode_trigger_semicolon 1
+key helpcode.shuangpin_helpcode_trigger_uppercase 0
+key helpcode.shuangpin_mid_sentence_helpcode 0
+key helpcode.shuangpin_mid_sentence_helpcode_backtick 1
+key helpcode.shuangpin_mid_sentence_helpcode_semicolon 0
+key helpcode.shuangpin_mid_sentence_helpcode_uppercase 0
+key input.character_set 0
+key input.chinese_ascii_spacing 0
+key input.chinese_ascii_spacing_within_word 0
+key input.english_commit_with_space 1
+key input.enter_learns_english_word 1
+key input.enumeration_comma_backslash 1
+key input.enumeration_comma_slash 1
+key input.japanese_candidate_style 2
+key input.japanese_edit_by_kana 1
+key input.japanese_inline_style 2
+key input.japanese_schema 0
+key input.punctuation_lock 0
+key input.quanpin_quote_selects_third 0
+key input.shuangpin_schema 0
+key input.smart_punctuation_direct_digit 0
+key input.smart_punctuation_direct_letter 0
+key input.smart_punctuation_repeat_to_chinese 0
+key input.smart_punctuation_space_convert 1
+key input.wubi_code_hint 0
+key input.wubi_fifth_code_top_commit 1
+key input.wubi_four_code_auto_commit 1
+key input.wubi_mixed_pinyin 0
+key input.wubi_z_mode 0
+key quanpin.autocorrect_deletion 0
+key quanpin.autocorrect_insertion 0
+key quanpin.autocorrect_marker 1
+key quanpin.autocorrect_neighbor 0
+key quanpin.autocorrect_transposition 0
+key utility.date_time_candidates 1
+key utility.date_time_menu 0
+key utility.date_time_mode 1
+key utility.emoji_mode 0
+key utility.jianpin_mode 1
+key utility.kaomoji_mode 0
+key utility.mixed_candidates 1
+key utility.quick_phrase 1
+key utility.quick_phrase_candidates 1
+key utility.quick_phrase_frequency 1
+key utility.r_mode 0
+key utility.radical_mode 1
+key utility.symbol_mode 1
+key utility.v_mode 1
+key utility.y_mode 1
+quanpinTable 
+shuangpinTable 
+text android.shuangpin_custom 
+## apply opt_chinese_punctuation=true
+## apply opt_chinese_punctuation=false
+-3 key android.chinese_punctuation 1
++3 key android.chinese_punctuation 0
+## apply opt_full_width=true
+-4 key android.full_width 0
++4 key android.full_width 1
+## apply opt_full_width=false
+## apply fuzzy_rules=0
+## apply fuzzy_rules=-1
+-5 key android.fuzzy_rules 0
++5 key android.fuzzy_rules -1
+## apply fuzzy_rules=1
+-5 key android.fuzzy_rules 0
++5 key android.fuzzy_rules 1
+## apply opt_grid_helpcode=true
+-6 key android.grid_helpcode 0
++6 key android.grid_helpcode 1
+## apply opt_grid_helpcode=false
+## apply opt_jianpin=true
+## apply opt_jianpin=false
+-7 key android.jianpin 1
++7 key android.jianpin 0
+## apply opt_nine_key_english=true
+## apply opt_nine_key_english=false
+-8 key android.nine_key_english 1
++8 key android.nine_key_english 0
+## apply opt_nine_key_precise=true
+-9 key android.nine_key_precise 0
++9 key android.nine_key_precise 1
+## apply opt_nine_key_precise=false
+## apply opt_quanpin_helpcode_strict=true
+-10 key android.quanpin_helpcode_strict 0
++10 key android.quanpin_helpcode_strict 1
+## apply opt_quanpin_helpcode_strict=false
+## apply opt_uppercase_literal=true
+## apply opt_uppercase_literal=false
+-11 key android.uppercase_literal 1
++11 key android.uppercase_literal 0
+## apply opt_prefix_completion=true
+## apply opt_prefix_completion=false
+-12 key association.prefix_completion 1
++12 key association.prefix_completion 0
+## apply association.prefix_completion_min_chars=0
+-13 key association.prefix_completion_min_chars 4
++13 key association.prefix_completion_min_chars 0
+## apply association.prefix_completion_min_chars=3
+-13 key association.prefix_completion_min_chars 4
++13 key association.prefix_completion_min_chars 3
+## apply association.prefix_completion_min_chars=5
+-13 key association.prefix_completion_min_chars 4
++13 key association.prefix_completion_min_chars 5
+## apply association.sentence_show_next_on_duplicate=true
+-14 key association.sentence_show_next_on_duplicate 0
++14 key association.sentence_show_next_on_duplicate 1
+## apply association.sentence_show_next_on_duplicate=false
+## apply association.sentence_source_badge=true
+-15 key association.sentence_source_badge 0
++15 key association.sentence_source_badge 1
+## apply association.sentence_source_badge=false
+## apply opt_sentence=true
+## apply opt_sentence=false
+-16 key association.sentence_wordlattice 1
++16 key association.sentence_wordlattice 0
+## apply frequency_japanese_mode=0
+-17 key frequency_adjustment.japanese_mode 4
++17 key frequency_adjustment.japanese_mode 0
+## apply frequency_japanese_mode=3
+-17 key frequency_adjustment.japanese_mode 4
++17 key frequency_adjustment.japanese_mode 3
+## apply frequency_japanese_mode=5
+-17 key frequency_adjustment.japanese_mode 4
++17 key frequency_adjustment.japanese_mode 5
+## apply frequency_linear_step=0
+-18 key frequency_adjustment.linear_step 1
++18 key frequency_adjustment.linear_step 0
+## apply frequency_linear_step=2
+-18 key frequency_adjustment.linear_step 1
++18 key frequency_adjustment.linear_step 2
+## apply frequency_mode=0
+-19 key frequency_adjustment.mode 4
++19 key frequency_adjustment.mode 0
+## apply frequency_mode=3
+-19 key frequency_adjustment.mode 4
++19 key frequency_adjustment.mode 3
+## apply frequency_mode=5
+-19 key frequency_adjustment.mode 4
++19 key frequency_adjustment.mode 5
+## apply frequency_trigger_count=0
+-20 key frequency_adjustment.trigger_count 1
++20 key frequency_adjustment.trigger_count 0
+## apply frequency_trigger_count=2
+-20 key frequency_adjustment.trigger_count 1
++20 key frequency_adjustment.trigger_count 2
+## apply frequency_wubi_mode=0
+## apply frequency_wubi_mode=-1
+-21 key frequency_adjustment.wubi_mode 0
++21 key frequency_adjustment.wubi_mode -1
+## apply frequency_wubi_mode=1
+-21 key frequency_adjustment.wubi_mode 0
++21 key frequency_adjustment.wubi_mode 1
+## apply opt_english_mix=true
+## apply opt_english_mix=false
+-22 key general.cn_en_mixed_input 1
++22 key general.cn_en_mixed_input 0
+## apply general.cn_en_mixed_input_first_page_count=0
+-23 key general.cn_en_mixed_input_first_page_count 1
++23 key general.cn_en_mixed_input_first_page_count 0
+## apply general.cn_en_mixed_input_first_page_count=2
+-23 key general.cn_en_mixed_input_first_page_count 1
++23 key general.cn_en_mixed_input_first_page_count 2
+## apply general.cn_en_mixed_input_min_chars=0
+-24 key general.cn_en_mixed_input_min_chars 5
++24 key general.cn_en_mixed_input_min_chars 0
+## apply general.cn_en_mixed_input_min_chars=4
+-24 key general.cn_en_mixed_input_min_chars 5
++24 key general.cn_en_mixed_input_min_chars 4
+## apply general.cn_en_mixed_input_min_chars=6
+-24 key general.cn_en_mixed_input_min_chars 5
++24 key general.cn_en_mixed_input_min_chars 6
+## apply opt_mixed_emoji=true
+## apply opt_mixed_emoji=false
+-25 key general.emoji_mixed_input 1
++25 key general.emoji_mixed_input 0
+## apply opt_mixed_kaomoji=true
+## apply opt_mixed_kaomoji=false
+-26 key general.kaomoji_mixed_input 1
++26 key general.kaomoji_mixed_input 0
+## apply general.symbol_mixed_input=true
+## apply general.symbol_mixed_input=false
+-27 key general.symbol_mixed_input 1
++27 key general.symbol_mixed_input 0
+## apply helpcode.paging_helpcode_brackets=true
+-28 key helpcode.paging_helpcode_brackets 0
++28 key helpcode.paging_helpcode_brackets 1
+## apply helpcode.paging_helpcode_brackets=false
+## apply helpcode.paging_helpcode_comma_period=true
+-29 key helpcode.paging_helpcode_comma_period 0
++29 key helpcode.paging_helpcode_comma_period 1
+## apply helpcode.paging_helpcode_comma_period=false
+## apply helpcode.paging_helpcode_minus_equal=true
+-30 key helpcode.paging_helpcode_minus_equal 0
++30 key helpcode.paging_helpcode_minus_equal 1
+## apply helpcode.paging_helpcode_minus_equal=false
+## apply helpcode.paging_helpcode_page_up_down=true
+-31 key helpcode.paging_helpcode_page_up_down 0
++31 key helpcode.paging_helpcode_page_up_down 1
+## apply helpcode.paging_helpcode_page_up_down=false
+## apply helpcode.paging_helpcode_tab=true
+-32 key helpcode.paging_helpcode_tab 0
++32 key helpcode.paging_helpcode_tab 1
+## apply helpcode.paging_helpcode_tab=false
+## apply helpcode.quanpin_helpcode=true
+-33 key helpcode.quanpin_helpcode 0
++33 key helpcode.quanpin_helpcode 1
+-92 quanpinTable 
++92 quanpinTable <files>/helpcode/ziranma.txt
+## apply helpcode.quanpin_helpcode=false
+## apply helpcode.show_qp_helpcode_in_candidate_window=true
+-34 key helpcode.show_qp_helpcode_in_candidate_window 0
++34 key helpcode.show_qp_helpcode_in_candidate_window 1
+## apply helpcode.show_qp_helpcode_in_candidate_window=false
+## apply helpcode.show_sp_helpcode_in_candidate_window=true
+## apply helpcode.show_sp_helpcode_in_candidate_window=false
+-35 key helpcode.show_sp_helpcode_in_candidate_window 1
++35 key helpcode.show_sp_helpcode_in_candidate_window 0
+## apply helpcode.shuangpin_direct_helpcode=true
+-36 key helpcode.shuangpin_direct_helpcode 0
++36 key helpcode.shuangpin_direct_helpcode 1
+-93 shuangpinTable 
++93 shuangpinTable <files>/helpcode/lantian.txt
+## apply helpcode.shuangpin_direct_helpcode=false
+## apply helpcode.shuangpin_direct_helpcode_end_trigger=true
+-37 key helpcode.shuangpin_direct_helpcode_end_trigger 0
++37 key helpcode.shuangpin_direct_helpcode_end_trigger 1
+## apply helpcode.shuangpin_direct_helpcode_end_trigger=false
+## apply helpcode.shuangpin_direct_helpcode_slash=true
+## apply helpcode.shuangpin_direct_helpcode_slash=false
+-38 key helpcode.shuangpin_direct_helpcode_slash 1
++38 key helpcode.shuangpin_direct_helpcode_slash 0
+## apply helpcode.shuangpin_direct_helpcode_uppercase=true
+-39 key helpcode.shuangpin_direct_helpcode_uppercase 0
++39 key helpcode.shuangpin_direct_helpcode_uppercase 1
+## apply helpcode.shuangpin_direct_helpcode_uppercase=false
+## apply helpcode.shuangpin_helpcode=true
+-40 key helpcode.shuangpin_helpcode 0
++40 key helpcode.shuangpin_helpcode 1
+-93 shuangpinTable 
++93 shuangpinTable <files>/helpcode/lantian.txt
+## apply helpcode.shuangpin_helpcode=false
+## apply helpcode.shuangpin_helpcode_direct=true
+## apply helpcode.shuangpin_helpcode_direct=false
+-41 key helpcode.shuangpin_helpcode_direct 1
++41 key helpcode.shuangpin_helpcode_direct 0
+## apply helpcode.shuangpin_helpcode_trigger_backtick=true
+-42 key helpcode.shuangpin_helpcode_trigger_backtick 0
++42 key helpcode.shuangpin_helpcode_trigger_backtick 1
+## apply helpcode.shuangpin_helpcode_trigger_backtick=false
+## apply helpcode.shuangpin_helpcode_trigger_semicolon=true
+## apply helpcode.shuangpin_helpcode_trigger_semicolon=false
+-43 key helpcode.shuangpin_helpcode_trigger_semicolon 1
++43 key helpcode.shuangpin_helpcode_trigger_semicolon 0
+## apply helpcode.shuangpin_helpcode_trigger_uppercase=true
+-44 key helpcode.shuangpin_helpcode_trigger_uppercase 0
++44 key helpcode.shuangpin_helpcode_trigger_uppercase 1
+## apply helpcode.shuangpin_helpcode_trigger_uppercase=false
+## apply helpcode.shuangpin_mid_sentence_helpcode=true
+-45 key helpcode.shuangpin_mid_sentence_helpcode 0
++45 key helpcode.shuangpin_mid_sentence_helpcode 1
+-93 shuangpinTable 
++93 shuangpinTable <files>/helpcode/lantian.txt
+## apply helpcode.shuangpin_mid_sentence_helpcode=false
+## apply helpcode.shuangpin_mid_sentence_helpcode_backtick=true
+## apply helpcode.shuangpin_mid_sentence_helpcode_backtick=false
+-46 key helpcode.shuangpin_mid_sentence_helpcode_backtick 1
++46 key helpcode.shuangpin_mid_sentence_helpcode_backtick 0
+## apply helpcode.shuangpin_mid_sentence_helpcode_semicolon=true
+-47 key helpcode.shuangpin_mid_sentence_helpcode_semicolon 0
++47 key helpcode.shuangpin_mid_sentence_helpcode_semicolon 1
+## apply helpcode.shuangpin_mid_sentence_helpcode_semicolon=false
+## apply helpcode.shuangpin_mid_sentence_helpcode_uppercase=true
+-48 key helpcode.shuangpin_mid_sentence_helpcode_uppercase 0
++48 key helpcode.shuangpin_mid_sentence_helpcode_uppercase 1
+## apply helpcode.shuangpin_mid_sentence_helpcode_uppercase=false
+## apply opt_traditional=true
+-49 key input.character_set 0
++49 key input.character_set 1
+## apply opt_traditional=false
+## apply input.chinese_ascii_spacing=true
+-50 key input.chinese_ascii_spacing 0
++50 key input.chinese_ascii_spacing 1
+## apply input.chinese_ascii_spacing=false
+## apply input.chinese_ascii_spacing_within_word=true
+-51 key input.chinese_ascii_spacing_within_word 0
++51 key input.chinese_ascii_spacing_within_word 1
+## apply input.chinese_ascii_spacing_within_word=false
+## apply input.english_commit_with_space=true
+## apply input.english_commit_with_space=false
+-52 key input.english_commit_with_space 1
++52 key input.english_commit_with_space 0
+## apply input.enter_learns_english_word=true
+## apply input.enter_learns_english_word=false
+-53 key input.enter_learns_english_word 1
++53 key input.enter_learns_english_word 0
+## apply input.enumeration_comma_backslash=true
+## apply input.enumeration_comma_backslash=false
+-54 key input.enumeration_comma_backslash 1
++54 key input.enumeration_comma_backslash 0
+## apply input.enumeration_comma_slash=true
+## apply input.enumeration_comma_slash=false
+-55 key input.enumeration_comma_slash 1
++55 key input.enumeration_comma_slash 0
+## apply input.japanese_candidate_style=0
+-56 key input.japanese_candidate_style 2
++56 key input.japanese_candidate_style 0
+## apply input.japanese_candidate_style=1
+-56 key input.japanese_candidate_style 2
++56 key input.japanese_candidate_style 1
+## apply input.japanese_candidate_style=3
+-56 key input.japanese_candidate_style 2
++56 key input.japanese_candidate_style 3
+## apply input.japanese_edit_by_kana=true
+## apply input.japanese_edit_by_kana=false
+-57 key input.japanese_edit_by_kana 1
++57 key input.japanese_edit_by_kana 0
+## apply input.japanese_inline_style=0
+-58 key input.japanese_inline_style 2
++58 key input.japanese_inline_style 0
+## apply input.japanese_inline_style=1
+-58 key input.japanese_inline_style 2
++58 key input.japanese_inline_style 1
+## apply input.japanese_inline_style=3
+-58 key input.japanese_inline_style 2
++58 key input.japanese_inline_style 3
+## apply input.japanese_schema=0
+## apply input.japanese_schema=-1
+-59 key input.japanese_schema 0
++59 key input.japanese_schema -1
+## apply input.japanese_schema=1
+-59 key input.japanese_schema 0
++59 key input.japanese_schema 1
+## apply input.punctuation_lock=follow
+## apply input.punctuation_lock=chinese
+-60 key input.punctuation_lock 0
++60 key input.punctuation_lock 1
+## apply input.punctuation_lock=english
+-60 key input.punctuation_lock 0
++60 key input.punctuation_lock 2
+## apply input.quanpin_quote_selects_third=true
+-61 key input.quanpin_quote_selects_third 0
++61 key input.quanpin_quote_selects_third 1
+## apply input.quanpin_quote_selects_third=false
+## apply shuangpin_scheme=0
+## apply shuangpin_scheme=-1
+-62 key input.shuangpin_schema 0
++62 key input.shuangpin_schema -1
+## apply shuangpin_scheme=1
+-62 key input.shuangpin_schema 0
++62 key input.shuangpin_schema 1
+## apply input.smart_punctuation_direct_digit=true
+-63 key input.smart_punctuation_direct_digit 0
++63 key input.smart_punctuation_direct_digit 1
+## apply input.smart_punctuation_direct_digit=false
+## apply input.smart_punctuation_direct_letter=true
+-64 key input.smart_punctuation_direct_letter 0
++64 key input.smart_punctuation_direct_letter 1
+## apply input.smart_punctuation_direct_letter=false
+## apply input.smart_punctuation_repeat_to_chinese=true
+-65 key input.smart_punctuation_repeat_to_chinese 0
++65 key input.smart_punctuation_repeat_to_chinese 1
+## apply input.smart_punctuation_repeat_to_chinese=false
+## apply input.smart_punctuation_space_convert=true
+## apply input.smart_punctuation_space_convert=false
+-66 key input.smart_punctuation_space_convert 1
++66 key input.smart_punctuation_space_convert 0
+## apply input.wubi_code_hint=true
+-67 key input.wubi_code_hint 0
++67 key input.wubi_code_hint 1
+## apply input.wubi_code_hint=false
+## apply input.wubi_fifth_code_top_commit=true
+## apply input.wubi_fifth_code_top_commit=false
+-68 key input.wubi_fifth_code_top_commit 1
++68 key input.wubi_fifth_code_top_commit 0
+## apply input.wubi_four_code_auto_commit=true
+## apply input.wubi_four_code_auto_commit=false
+-69 key input.wubi_four_code_auto_commit 1
++69 key input.wubi_four_code_auto_commit 0
+## apply input.wubi_mixed_pinyin=true
+-70 key input.wubi_mixed_pinyin 0
++70 key input.wubi_mixed_pinyin 1
+## apply input.wubi_mixed_pinyin=false
+## apply input.wubi_z_mode=off
+## apply input.wubi_z_mode=wildcard
+-71 key input.wubi_z_mode 0
++71 key input.wubi_z_mode 1
+## apply quanpin.autocorrect_deletion=true
+-72 key quanpin.autocorrect_deletion 0
++72 key quanpin.autocorrect_deletion 1
+## apply quanpin.autocorrect_deletion=false
+## apply quanpin.autocorrect_insertion=true
+-73 key quanpin.autocorrect_insertion 0
++73 key quanpin.autocorrect_insertion 1
+## apply quanpin.autocorrect_insertion=false
+## apply quanpin.autocorrect_marker=true
+## apply quanpin.autocorrect_marker=false
+-74 key quanpin.autocorrect_marker 1
++74 key quanpin.autocorrect_marker 0
+## apply quanpin.autocorrect_neighbor=true
+-75 key quanpin.autocorrect_neighbor 0
++75 key quanpin.autocorrect_neighbor 1
+## apply quanpin.autocorrect_neighbor=false
+## apply quanpin.autocorrect_transposition=true
+-76 key quanpin.autocorrect_transposition 0
++76 key quanpin.autocorrect_transposition 1
+## apply quanpin.autocorrect_transposition=false
+## apply opt_mixed_date_time=true
+## apply opt_mixed_date_time=false
+-77 key utility.date_time_candidates 1
++77 key utility.date_time_candidates 0
+## apply utility.date_time_menu=true
+-78 key utility.date_time_menu 0
++78 key utility.date_time_menu 1
+## apply utility.date_time_menu=false
+## apply utility.date_time_mode=true
+## apply utility.date_time_mode=false
+-79 key utility.date_time_mode 1
++79 key utility.date_time_mode 0
+## apply utility.emoji_mode=true
+-80 key utility.emoji_mode 0
++80 key utility.emoji_mode 1
+## apply utility.emoji_mode=false
+## apply utility.jianpin_mode=true
+## apply utility.jianpin_mode=false
+-81 key utility.jianpin_mode 1
++81 key utility.jianpin_mode 0
+## apply utility.kaomoji_mode=true
+-82 key utility.kaomoji_mode 0
++82 key utility.kaomoji_mode 1
+## apply utility.kaomoji_mode=false
+## apply utility.mixed_candidates=true
+## apply utility.mixed_candidates=false
+-83 key utility.mixed_candidates 1
++83 key utility.mixed_candidates 0
+## apply utility.quick_phrase=true
+## apply utility.quick_phrase=false
+-84 key utility.quick_phrase 1
++84 key utility.quick_phrase 0
+## apply quick_phrase_enabled=true
+## apply quick_phrase_enabled=false
+-85 key utility.quick_phrase_candidates 1
++85 key utility.quick_phrase_candidates 0
+## apply utility.quick_phrase_frequency=true
+## apply utility.quick_phrase_frequency=false
+-86 key utility.quick_phrase_frequency 1
++86 key utility.quick_phrase_frequency 0
+## apply utility.r_mode=true
+-87 key utility.r_mode 0
++87 key utility.r_mode 1
+## apply utility.r_mode=false
+## apply utility.radical_mode=true
+## apply utility.radical_mode=false
+-88 key utility.radical_mode 1
++88 key utility.radical_mode 0
+## apply utility.symbol_mode=true
+## apply utility.symbol_mode=false
+-89 key utility.symbol_mode 1
++89 key utility.symbol_mode 0
+## apply opt_v_mode=true
+## apply opt_v_mode=false
+-90 key utility.v_mode 1
++90 key utility.v_mode 0
+## apply utility.y_mode=true
+## apply utility.y_mode=false
+-91 key utility.y_mode 1
++91 key utility.y_mode 0
+## apply keyboard=0 scheme=0
+## apply keyboard=0 scheme=1
+-1 scheme 0
++1 scheme 1
+## apply keyboard=0 scheme=2
+-1 scheme 0
++1 scheme 3
+## apply keyboard=0 scheme=3
+-1 scheme 0
++1 scheme 4
+## apply keyboard=1 scheme=0
+## apply keyboard=1 scheme=1
+## apply keyboard=1 scheme=2
+## apply keyboard=1 scheme=3
+## apply keyboard=2 scheme=0
+## apply keyboard=2 scheme=1
+## apply keyboard=2 scheme=2
+## apply keyboard=2 scheme=3
+## apply keyboard=3 scheme=0
+## apply keyboard=3 scheme=1
+## apply keyboard=3 scheme=2
+## apply keyboard=3 scheme=3
+## tables helpcode.quanpin_helpcode=true
+-33 key helpcode.quanpin_helpcode 0
++33 key helpcode.quanpin_helpcode 1
+-92 quanpinTable 
++92 quanpinTable <files>/helpcode/ziranma.txt
+## tables helpcode.quanpin_helpcode=false
+## tables helpcode.shuangpin_helpcode=true
+-40 key helpcode.shuangpin_helpcode 0
++40 key helpcode.shuangpin_helpcode 1
+-93 shuangpinTable 
++93 shuangpinTable <files>/helpcode/lantian.txt
+## tables helpcode.shuangpin_helpcode=false
+## tables helpcode.shuangpin_mid_sentence_helpcode=true
+-45 key helpcode.shuangpin_mid_sentence_helpcode 0
++45 key helpcode.shuangpin_mid_sentence_helpcode 1
+-93 shuangpinTable 
++93 shuangpinTable <files>/helpcode/lantian.txt
+## tables helpcode.shuangpin_mid_sentence_helpcode=false
+## tables helpcode.shuangpin_direct_helpcode=true
+-36 key helpcode.shuangpin_direct_helpcode 0
++36 key helpcode.shuangpin_direct_helpcode 1
+-93 shuangpinTable 
++93 shuangpinTable <files>/helpcode/lantian.txt
+## tables helpcode.shuangpin_direct_helpcode=false
+## layout custom/mine
+-94 text android.shuangpin_custom 
++94 layout custom/mine not a layout
++95 text android.shuangpin_custom custom/mine
+## layout custom/absent
+-94 text android.shuangpin_custom 
++94 text android.shuangpin_custom custom/absent
+## layout 
+## apply twice
+-92 quanpinTable <files>/helpcode/ziranma.txt
+-93 shuangpinTable 
+-94 layout custom/mine not a layout
+## start text
+region US
+scheme 0
+grid 0
+key android.chinese_punctuation 1
+key android.full_width 0
+key android.fuzzy_rules 0
+key android.grid_helpcode 0
+key android.jianpin 1
+key android.nine_key_english 1
+key android.nine_key_precise 0
+key android.quanpin_helpcode_strict 0
+key android.uppercase_literal 1
+key association.prefix_completion 1
+key association.prefix_completion_min_chars 4
+key association.sentence_show_next_on_duplicate 0
+key association.sentence_source_badge 0
+key association.sentence_wordlattice 1
+key frequency_adjustment.japanese_mode 4
+key frequency_adjustment.linear_step 1
+key frequency_adjustment.mode 4
+key frequency_adjustment.trigger_count 1
+key frequency_adjustment.wubi_mode 0
+key general.cn_en_mixed_input 1
+key general.cn_en_mixed_input_first_page_count 1
+key general.cn_en_mixed_input_min_chars 5
+key general.emoji_mixed_input 1
+key general.kaomoji_mixed_input 1
+key general.symbol_mixed_input 1
+key helpcode.paging_helpcode_brackets 0
+key helpcode.paging_helpcode_comma_period 0
+key helpcode.paging_helpcode_minus_equal 0
+key helpcode.paging_helpcode_page_up_down 0
+key helpcode.paging_helpcode_tab 0
+key helpcode.quanpin_helpcode 0
+key helpcode.show_qp_helpcode_in_candidate_window 0
+key helpcode.show_sp_helpcode_in_candidate_window 1
+key helpcode.shuangpin_direct_helpcode 0
+key helpcode.shuangpin_direct_helpcode_end_trigger 0
+key helpcode.shuangpin_direct_helpcode_slash 1
+key helpcode.shuangpin_direct_helpcode_uppercase 0
+key helpcode.shuangpin_helpcode 0
+key helpcode.shuangpin_helpcode_direct 1
+key helpcode.shuangpin_helpcode_trigger_backtick 0
+key helpcode.shuangpin_helpcode_trigger_semicolon 1
+key helpcode.shuangpin_helpcode_trigger_uppercase 0
+key helpcode.shuangpin_mid_sentence_helpcode 0
+key helpcode.shuangpin_mid_sentence_helpcode_backtick 1
+key helpcode.shuangpin_mid_sentence_helpcode_semicolon 0
+key helpcode.shuangpin_mid_sentence_helpcode_uppercase 0
+key input.character_set 0
+key input.chinese_ascii_spacing 0
+key input.chinese_ascii_spacing_within_word 0
+key input.english_commit_with_space 1
+key input.enter_learns_english_word 1
+key input.enumeration_comma_backslash 1
+key input.enumeration_comma_slash 1
+key input.japanese_candidate_style 2
+key input.japanese_edit_by_kana 1
+key input.japanese_inline_style 2
+key input.japanese_schema 0
+key input.punctuation_lock 0
+key input.quanpin_quote_selects_third 0
+key input.shuangpin_schema 0
+key input.smart_punctuation_direct_digit 0
+key input.smart_punctuation_direct_letter 0
+key input.smart_punctuation_repeat_to_chinese 0
+key input.smart_punctuation_space_convert 1
+key input.wubi_code_hint 0
+key input.wubi_fifth_code_top_commit 1
+key input.wubi_four_code_auto_commit 1
+key input.wubi_mixed_pinyin 0
+key input.wubi_z_mode 0
+key quanpin.autocorrect_deletion 0
+key quanpin.autocorrect_insertion 0
+key quanpin.autocorrect_marker 1
+key quanpin.autocorrect_neighbor 0
+key quanpin.autocorrect_transposition 0
+key utility.date_time_candidates 1
+key utility.date_time_menu 0
+key utility.date_time_mode 1
+key utility.emoji_mode 0
+key utility.jianpin_mode 1
+key utility.kaomoji_mode 0
+key utility.mixed_candidates 1
+key utility.quick_phrase 1
+key utility.quick_phrase_candidates 1
+key utility.quick_phrase_frequency 1
+key utility.r_mode 0
+key utility.radical_mode 1
+key utility.symbol_mode 1
+key utility.v_mode 1
+key utility.y_mode 1
+quanpinTable 
+shuangpinTable 
+text android.shuangpin_custom 
+option 10 true
+key input.english_commit_with_space 1
+mode 0
+option 10 true
+key input.english_commit_with_space 1
+mode 0
+region US
+scheme 0
+grid 0
+key android.chinese_punctuation 1
+key android.full_width 0
+key android.fuzzy_rules 0
+key android.grid_helpcode 0
+key android.jianpin 1
+key android.nine_key_english 1
+key android.nine_key_precise 0
+key android.quanpin_helpcode_strict 0
+key android.uppercase_literal 1
+key association.prefix_completion 1
+key association.prefix_completion_min_chars 4
+key association.sentence_show_next_on_duplicate 0
+key association.sentence_source_badge 0
+key association.sentence_wordlattice 1
+key frequency_adjustment.japanese_mode 4
+key frequency_adjustment.linear_step 1
+key frequency_adjustment.mode 4
+key frequency_adjustment.trigger_count 1
+key frequency_adjustment.wubi_mode 0
+key general.cn_en_mixed_input 1
+key general.cn_en_mixed_input_first_page_count 1
+key general.cn_en_mixed_input_min_chars 5
+key general.emoji_mixed_input 1
+key general.kaomoji_mixed_input 1
+key general.symbol_mixed_input 1
+key helpcode.paging_helpcode_brackets 0
+key helpcode.paging_helpcode_comma_period 0
+key helpcode.paging_helpcode_minus_equal 0
+key helpcode.paging_helpcode_page_up_down 0
+key helpcode.paging_helpcode_tab 0
+key helpcode.quanpin_helpcode 0
+key helpcode.show_qp_helpcode_in_candidate_window 0
+key helpcode.show_sp_helpcode_in_candidate_window 1
+key helpcode.shuangpin_direct_helpcode 0
+key helpcode.shuangpin_direct_helpcode_end_trigger 0
+key helpcode.shuangpin_direct_helpcode_slash 1
+key helpcode.shuangpin_direct_helpcode_uppercase 0
+key helpcode.shuangpin_helpcode 0
+key helpcode.shuangpin_helpcode_direct 1
+key helpcode.shuangpin_helpcode_trigger_backtick 0
+key helpcode.shuangpin_helpcode_trigger_semicolon 1
+key helpcode.shuangpin_helpcode_trigger_uppercase 0
+key helpcode.shuangpin_mid_sentence_helpcode 0
+key helpcode.shuangpin_mid_sentence_helpcode_backtick 1
+key helpcode.shuangpin_mid_sentence_helpcode_semicolon 0
+key helpcode.shuangpin_mid_sentence_helpcode_uppercase 0
+key input.character_set 0
+key input.chinese_ascii_spacing 0
+key input.chinese_ascii_spacing_within_word 0
+key input.english_commit_with_space 1
+key input.enter_learns_english_word 1
+key input.enumeration_comma_backslash 1
+key input.enumeration_comma_slash 1
+key input.japanese_candidate_style 2
+key input.japanese_edit_by_kana 1
+key input.japanese_inline_style 2
+key input.japanese_schema 0
+key input.punctuation_lock 0
+key input.quanpin_quote_selects_third 0
+key input.shuangpin_schema 0
+key input.smart_punctuation_direct_digit 0
+key input.smart_punctuation_direct_letter 0
+key input.smart_punctuation_repeat_to_chinese 0
+key input.smart_punctuation_space_convert 1
+key input.wubi_code_hint 0
+key input.wubi_fifth_code_top_commit 1
+key input.wubi_four_code_auto_commit 1
+key input.wubi_mixed_pinyin 0
+key input.wubi_z_mode 0
+key quanpin.autocorrect_deletion 0
+key quanpin.autocorrect_insertion 0
+key quanpin.autocorrect_marker 1
+key quanpin.autocorrect_neighbor 0
+key quanpin.autocorrect_transposition 0
+key utility.date_time_candidates 1
+key utility.date_time_menu 0
+key utility.date_time_mode 1
+key utility.emoji_mode 0
+key utility.jianpin_mode 1
+key utility.kaomoji_mode 0
+key utility.mixed_candidates 1
+key utility.quick_phrase 1
+key utility.quick_phrase_candidates 1
+key utility.quick_phrase_frequency 1
+key utility.r_mode 0
+key utility.radical_mode 1
+key utility.symbol_mode 1
+key utility.v_mode 1
+key utility.y_mode 1
+text android.shuangpin_custom 
+option 10 true
+key input.english_commit_with_space 1
+mode 0
+## punctuation text smart=true paired=true
+key input.smart_punctuation 1
+key input.paired_punctuation 0
+## punctuation text smart=true paired=false
+key input.smart_punctuation 1
+key input.paired_punctuation 0
+## punctuation text smart=false paired=true
+key input.smart_punctuation 0
+key input.paired_punctuation 0
+## punctuation text smart=false paired=false
+key input.smart_punctuation 0
+key input.paired_punctuation 0
+## composing punctuation text
+key input.smart_punctuation 0
+key input.paired_punctuation 0
+## incognito text
+option 10 false
+key input.english_commit_with_space 1
+mode 0
+## learning off text
+option 10 false
+key input.english_commit_with_space 1
+mode 0
+## view restarted text
+region US
+scheme 0
+grid 0
+key android.chinese_punctuation 1
+key android.full_width 0
+key android.fuzzy_rules 0
+key android.grid_helpcode 0
+key android.jianpin 1
+key android.nine_key_english 1
+key android.nine_key_precise 0
+key android.quanpin_helpcode_strict 0
+key android.uppercase_literal 1
+key association.prefix_completion 1
+key association.prefix_completion_min_chars 4
+key association.sentence_show_next_on_duplicate 0
+key association.sentence_source_badge 0
+key association.sentence_wordlattice 1
+key frequency_adjustment.japanese_mode 4
+key frequency_adjustment.linear_step 1
+key frequency_adjustment.mode 4
+key frequency_adjustment.trigger_count 1
+key frequency_adjustment.wubi_mode 0
+key general.cn_en_mixed_input 1
+key general.cn_en_mixed_input_first_page_count 1
+key general.cn_en_mixed_input_min_chars 5
+key general.emoji_mixed_input 1
+key general.kaomoji_mixed_input 1
+key general.symbol_mixed_input 1
+key helpcode.paging_helpcode_brackets 0
+key helpcode.paging_helpcode_comma_period 0
+key helpcode.paging_helpcode_minus_equal 0
+key helpcode.paging_helpcode_page_up_down 0
+key helpcode.paging_helpcode_tab 0
+key helpcode.quanpin_helpcode 0
+key helpcode.show_qp_helpcode_in_candidate_window 0
+key helpcode.show_sp_helpcode_in_candidate_window 1
+key helpcode.shuangpin_direct_helpcode 0
+key helpcode.shuangpin_direct_helpcode_end_trigger 0
+key helpcode.shuangpin_direct_helpcode_slash 1
+key helpcode.shuangpin_direct_helpcode_uppercase 0
+key helpcode.shuangpin_helpcode 0
+key helpcode.shuangpin_helpcode_direct 1
+key helpcode.shuangpin_helpcode_trigger_backtick 0
+key helpcode.shuangpin_helpcode_trigger_semicolon 1
+key helpcode.shuangpin_helpcode_trigger_uppercase 0
+key helpcode.shuangpin_mid_sentence_helpcode 0
+key helpcode.shuangpin_mid_sentence_helpcode_backtick 1
+key helpcode.shuangpin_mid_sentence_helpcode_semicolon 0
+key helpcode.shuangpin_mid_sentence_helpcode_uppercase 0
+key input.character_set 0
+key input.chinese_ascii_spacing 0
+key input.chinese_ascii_spacing_within_word 0
+key input.english_commit_with_space 1
+key input.enter_learns_english_word 1
+key input.enumeration_comma_backslash 1
+key input.enumeration_comma_slash 1
+key input.japanese_candidate_style 2
+key input.japanese_edit_by_kana 1
+key input.japanese_inline_style 2
+key input.japanese_schema 0
+key input.punctuation_lock 0
+key input.quanpin_quote_selects_third 0
+key input.shuangpin_schema 0
+key input.smart_punctuation_direct_digit 0
+key input.smart_punctuation_direct_letter 0
+key input.smart_punctuation_repeat_to_chinese 0
+key input.smart_punctuation_space_convert 1
+key input.wubi_code_hint 0
+key input.wubi_fifth_code_top_commit 1
+key input.wubi_four_code_auto_commit 1
+key input.wubi_mixed_pinyin 0
+key input.wubi_z_mode 0
+key quanpin.autocorrect_deletion 0
+key quanpin.autocorrect_insertion 0
+key quanpin.autocorrect_marker 1
+key quanpin.autocorrect_neighbor 0
+key quanpin.autocorrect_transposition 0
+key utility.date_time_candidates 1
+key utility.date_time_menu 0
+key utility.date_time_mode 1
+key utility.emoji_mode 0
+key utility.jianpin_mode 1
+key utility.kaomoji_mode 0
+key utility.mixed_candidates 1
+key utility.quick_phrase 1
+key utility.quick_phrase_candidates 1
+key utility.quick_phrase_frequency 1
+key utility.r_mode 0
+key utility.radical_mode 1
+key utility.symbol_mode 1
+key utility.v_mode 1
+key utility.y_mode 1
+text android.shuangpin_custom 
+option 10 false
+key input.english_commit_with_space 1
+mode 0
+## start password
+region US
+scheme 0
+grid 0
+key android.chinese_punctuation 1
+key android.full_width 0
+key android.fuzzy_rules 0
+key android.grid_helpcode 0
+key android.jianpin 1
+key android.nine_key_english 1
+key android.nine_key_precise 0
+key android.quanpin_helpcode_strict 0
+key android.uppercase_literal 1
+key association.prefix_completion 1
+key association.prefix_completion_min_chars 4
+key association.sentence_show_next_on_duplicate 0
+key association.sentence_source_badge 0
+key association.sentence_wordlattice 1
+key frequency_adjustment.japanese_mode 4
+key frequency_adjustment.linear_step 1
+key frequency_adjustment.mode 4
+key frequency_adjustment.trigger_count 1
+key frequency_adjustment.wubi_mode 0
+key general.cn_en_mixed_input 1
+key general.cn_en_mixed_input_first_page_count 1
+key general.cn_en_mixed_input_min_chars 5
+key general.emoji_mixed_input 1
+key general.kaomoji_mixed_input 1
+key general.symbol_mixed_input 1
+key helpcode.paging_helpcode_brackets 0
+key helpcode.paging_helpcode_comma_period 0
+key helpcode.paging_helpcode_minus_equal 0
+key helpcode.paging_helpcode_page_up_down 0
+key helpcode.paging_helpcode_tab 0
+key helpcode.quanpin_helpcode 0
+key helpcode.show_qp_helpcode_in_candidate_window 0
+key helpcode.show_sp_helpcode_in_candidate_window 1
+key helpcode.shuangpin_direct_helpcode 0
+key helpcode.shuangpin_direct_helpcode_end_trigger 0
+key helpcode.shuangpin_direct_helpcode_slash 1
+key helpcode.shuangpin_direct_helpcode_uppercase 0
+key helpcode.shuangpin_helpcode 0
+key helpcode.shuangpin_helpcode_direct 1
+key helpcode.shuangpin_helpcode_trigger_backtick 0
+key helpcode.shuangpin_helpcode_trigger_semicolon 1
+key helpcode.shuangpin_helpcode_trigger_uppercase 0
+key helpcode.shuangpin_mid_sentence_helpcode 0
+key helpcode.shuangpin_mid_sentence_helpcode_backtick 1
+key helpcode.shuangpin_mid_sentence_helpcode_semicolon 0
+key helpcode.shuangpin_mid_sentence_helpcode_uppercase 0
+key input.character_set 0
+key input.chinese_ascii_spacing 0
+key input.chinese_ascii_spacing_within_word 0
+key input.english_commit_with_space 1
+key input.enter_learns_english_word 1
+key input.enumeration_comma_backslash 1
+key input.enumeration_comma_slash 1
+key input.japanese_candidate_style 2
+key input.japanese_edit_by_kana 1
+key input.japanese_inline_style 2
+key input.japanese_schema 0
+key input.punctuation_lock 0
+key input.quanpin_quote_selects_third 0
+key input.shuangpin_schema 0
+key input.smart_punctuation_direct_digit 0
+key input.smart_punctuation_direct_letter 0
+key input.smart_punctuation_repeat_to_chinese 0
+key input.smart_punctuation_space_convert 1
+key input.wubi_code_hint 0
+key input.wubi_fifth_code_top_commit 1
+key input.wubi_four_code_auto_commit 1
+key input.wubi_mixed_pinyin 0
+key input.wubi_z_mode 0
+key quanpin.autocorrect_deletion 0
+key quanpin.autocorrect_insertion 0
+key quanpin.autocorrect_marker 1
+key quanpin.autocorrect_neighbor 0
+key quanpin.autocorrect_transposition 0
+key utility.date_time_candidates 1
+key utility.date_time_menu 0
+key utility.date_time_mode 1
+key utility.emoji_mode 0
+key utility.jianpin_mode 1
+key utility.kaomoji_mode 0
+key utility.mixed_candidates 1
+key utility.quick_phrase 1
+key utility.quick_phrase_candidates 1
+key utility.quick_phrase_frequency 1
+key utility.r_mode 0
+key utility.radical_mode 1
+key utility.symbol_mode 1
+key utility.v_mode 1
+key utility.y_mode 1
+quanpinTable 
+shuangpinTable 
+text android.shuangpin_custom 
+option 10 true
+key input.english_commit_with_space 1
+mode 0
+option 10 false
+key input.english_commit_with_space 1
+mode 1
+region US
+scheme 0
+grid 0
+key android.chinese_punctuation 1
+key android.full_width 0
+key android.fuzzy_rules 0
+key android.grid_helpcode 0
+key android.jianpin 1
+key android.nine_key_english 1
+key android.nine_key_precise 0
+key android.quanpin_helpcode_strict 0
+key android.uppercase_literal 1
+key association.prefix_completion 1
+key association.prefix_completion_min_chars 4
+key association.sentence_show_next_on_duplicate 0
+key association.sentence_source_badge 0
+key association.sentence_wordlattice 1
+key frequency_adjustment.japanese_mode 4
+key frequency_adjustment.linear_step 1
+key frequency_adjustment.mode 4
+key frequency_adjustment.trigger_count 1
+key frequency_adjustment.wubi_mode 0
+key general.cn_en_mixed_input 1
+key general.cn_en_mixed_input_first_page_count 1
+key general.cn_en_mixed_input_min_chars 5
+key general.emoji_mixed_input 1
+key general.kaomoji_mixed_input 1
+key general.symbol_mixed_input 1
+key helpcode.paging_helpcode_brackets 0
+key helpcode.paging_helpcode_comma_period 0
+key helpcode.paging_helpcode_minus_equal 0
+key helpcode.paging_helpcode_page_up_down 0
+key helpcode.paging_helpcode_tab 0
+key helpcode.quanpin_helpcode 0
+key helpcode.show_qp_helpcode_in_candidate_window 0
+key helpcode.show_sp_helpcode_in_candidate_window 1
+key helpcode.shuangpin_direct_helpcode 0
+key helpcode.shuangpin_direct_helpcode_end_trigger 0
+key helpcode.shuangpin_direct_helpcode_slash 1
+key helpcode.shuangpin_direct_helpcode_uppercase 0
+key helpcode.shuangpin_helpcode 0
+key helpcode.shuangpin_helpcode_direct 1
+key helpcode.shuangpin_helpcode_trigger_backtick 0
+key helpcode.shuangpin_helpcode_trigger_semicolon 1
+key helpcode.shuangpin_helpcode_trigger_uppercase 0
+key helpcode.shuangpin_mid_sentence_helpcode 0
+key helpcode.shuangpin_mid_sentence_helpcode_backtick 1
+key helpcode.shuangpin_mid_sentence_helpcode_semicolon 0
+key helpcode.shuangpin_mid_sentence_helpcode_uppercase 0
+key input.character_set 0
+key input.chinese_ascii_spacing 0
+key input.chinese_ascii_spacing_within_word 0
+key input.english_commit_with_space 1
+key input.enter_learns_english_word 1
+key input.enumeration_comma_backslash 1
+key input.enumeration_comma_slash 1
+key input.japanese_candidate_style 2
+key input.japanese_edit_by_kana 1
+key input.japanese_inline_style 2
+key input.japanese_schema 0
+key input.punctuation_lock 0
+key input.quanpin_quote_selects_third 0
+key input.shuangpin_schema 0
+key input.smart_punctuation_direct_digit 0
+key input.smart_punctuation_direct_letter 0
+key input.smart_punctuation_repeat_to_chinese 0
+key input.smart_punctuation_space_convert 1
+key input.wubi_code_hint 0
+key input.wubi_fifth_code_top_commit 1
+key input.wubi_four_code_auto_commit 1
+key input.wubi_mixed_pinyin 0
+key input.wubi_z_mode 0
+key quanpin.autocorrect_deletion 0
+key quanpin.autocorrect_insertion 0
+key quanpin.autocorrect_marker 1
+key quanpin.autocorrect_neighbor 0
+key quanpin.autocorrect_transposition 0
+key utility.date_time_candidates 1
+key utility.date_time_menu 0
+key utility.date_time_mode 1
+key utility.emoji_mode 0
+key utility.jianpin_mode 1
+key utility.kaomoji_mode 0
+key utility.mixed_candidates 1
+key utility.quick_phrase 1
+key utility.quick_phrase_candidates 1
+key utility.quick_phrase_frequency 1
+key utility.r_mode 0
+key utility.radical_mode 1
+key utility.symbol_mode 1
+key utility.v_mode 1
+key utility.y_mode 1
+text android.shuangpin_custom 
+option 10 false
+key input.english_commit_with_space 1
+mode 1
+## punctuation password smart=true paired=true
+## punctuation password smart=true paired=false
+## punctuation password smart=false paired=true
+## punctuation password smart=false paired=false
+## composing punctuation password
+## incognito password
+option 10 false
+key input.english_commit_with_space 1
+mode 1
+## learning off password
+option 10 false
+key input.english_commit_with_space 1
+mode 1
+## view restarted password
+region US
+scheme 0
+grid 0
+key android.chinese_punctuation 1
+key android.full_width 0
+key android.fuzzy_rules 0
+key android.grid_helpcode 0
+key android.jianpin 1
+key android.nine_key_english 1
+key android.nine_key_precise 0
+key android.quanpin_helpcode_strict 0
+key android.uppercase_literal 1
+key association.prefix_completion 1
+key association.prefix_completion_min_chars 4
+key association.sentence_show_next_on_duplicate 0
+key association.sentence_source_badge 0
+key association.sentence_wordlattice 1
+key frequency_adjustment.japanese_mode 4
+key frequency_adjustment.linear_step 1
+key frequency_adjustment.mode 4
+key frequency_adjustment.trigger_count 1
+key frequency_adjustment.wubi_mode 0
+key general.cn_en_mixed_input 1
+key general.cn_en_mixed_input_first_page_count 1
+key general.cn_en_mixed_input_min_chars 5
+key general.emoji_mixed_input 1
+key general.kaomoji_mixed_input 1
+key general.symbol_mixed_input 1
+key helpcode.paging_helpcode_brackets 0
+key helpcode.paging_helpcode_comma_period 0
+key helpcode.paging_helpcode_minus_equal 0
+key helpcode.paging_helpcode_page_up_down 0
+key helpcode.paging_helpcode_tab 0
+key helpcode.quanpin_helpcode 0
+key helpcode.show_qp_helpcode_in_candidate_window 0
+key helpcode.show_sp_helpcode_in_candidate_window 1
+key helpcode.shuangpin_direct_helpcode 0
+key helpcode.shuangpin_direct_helpcode_end_trigger 0
+key helpcode.shuangpin_direct_helpcode_slash 1
+key helpcode.shuangpin_direct_helpcode_uppercase 0
+key helpcode.shuangpin_helpcode 0
+key helpcode.shuangpin_helpcode_direct 1
+key helpcode.shuangpin_helpcode_trigger_backtick 0
+key helpcode.shuangpin_helpcode_trigger_semicolon 1
+key helpcode.shuangpin_helpcode_trigger_uppercase 0
+key helpcode.shuangpin_mid_sentence_helpcode 0
+key helpcode.shuangpin_mid_sentence_helpcode_backtick 1
+key helpcode.shuangpin_mid_sentence_helpcode_semicolon 0
+key helpcode.shuangpin_mid_sentence_helpcode_uppercase 0
+key input.character_set 0
+key input.chinese_ascii_spacing 0
+key input.chinese_ascii_spacing_within_word 0
+key input.english_commit_with_space 1
+key input.enter_learns_english_word 1
+key input.enumeration_comma_backslash 1
+key input.enumeration_comma_slash 1
+key input.japanese_candidate_style 2
+key input.japanese_edit_by_kana 1
+key input.japanese_inline_style 2
+key input.japanese_schema 0
+key input.punctuation_lock 0
+key input.quanpin_quote_selects_third 0
+key input.shuangpin_schema 0
+key input.smart_punctuation_direct_digit 0
+key input.smart_punctuation_direct_letter 0
+key input.smart_punctuation_repeat_to_chinese 0
+key input.smart_punctuation_space_convert 1
+key input.wubi_code_hint 0
+key input.wubi_fifth_code_top_commit 1
+key input.wubi_four_code_auto_commit 1
+key input.wubi_mixed_pinyin 0
+key input.wubi_z_mode 0
+key quanpin.autocorrect_deletion 0
+key quanpin.autocorrect_insertion 0
+key quanpin.autocorrect_marker 1
+key quanpin.autocorrect_neighbor 0
+key quanpin.autocorrect_transposition 0
+key utility.date_time_candidates 1
+key utility.date_time_menu 0
+key utility.date_time_mode 1
+key utility.emoji_mode 0
+key utility.jianpin_mode 1
+key utility.kaomoji_mode 0
+key utility.mixed_candidates 1
+key utility.quick_phrase 1
+key utility.quick_phrase_candidates 1
+key utility.quick_phrase_frequency 1
+key utility.r_mode 0
+key utility.radical_mode 1
+key utility.symbol_mode 1
+key utility.v_mode 1
+key utility.y_mode 1
+text android.shuangpin_custom 
+option 10 false
+key input.english_commit_with_space 1
+mode 1
+## start uri
+region US
+scheme 0
+grid 0
+key android.chinese_punctuation 1
+key android.full_width 0
+key android.fuzzy_rules 0
+key android.grid_helpcode 0
+key android.jianpin 1
+key android.nine_key_english 1
+key android.nine_key_precise 0
+key android.quanpin_helpcode_strict 0
+key android.uppercase_literal 1
+key association.prefix_completion 1
+key association.prefix_completion_min_chars 4
+key association.sentence_show_next_on_duplicate 0
+key association.sentence_source_badge 0
+key association.sentence_wordlattice 1
+key frequency_adjustment.japanese_mode 4
+key frequency_adjustment.linear_step 1
+key frequency_adjustment.mode 4
+key frequency_adjustment.trigger_count 1
+key frequency_adjustment.wubi_mode 0
+key general.cn_en_mixed_input 1
+key general.cn_en_mixed_input_first_page_count 1
+key general.cn_en_mixed_input_min_chars 5
+key general.emoji_mixed_input 1
+key general.kaomoji_mixed_input 1
+key general.symbol_mixed_input 1
+key helpcode.paging_helpcode_brackets 0
+key helpcode.paging_helpcode_comma_period 0
+key helpcode.paging_helpcode_minus_equal 0
+key helpcode.paging_helpcode_page_up_down 0
+key helpcode.paging_helpcode_tab 0
+key helpcode.quanpin_helpcode 0
+key helpcode.show_qp_helpcode_in_candidate_window 0
+key helpcode.show_sp_helpcode_in_candidate_window 1
+key helpcode.shuangpin_direct_helpcode 0
+key helpcode.shuangpin_direct_helpcode_end_trigger 0
+key helpcode.shuangpin_direct_helpcode_slash 1
+key helpcode.shuangpin_direct_helpcode_uppercase 0
+key helpcode.shuangpin_helpcode 0
+key helpcode.shuangpin_helpcode_direct 1
+key helpcode.shuangpin_helpcode_trigger_backtick 0
+key helpcode.shuangpin_helpcode_trigger_semicolon 1
+key helpcode.shuangpin_helpcode_trigger_uppercase 0
+key helpcode.shuangpin_mid_sentence_helpcode 0
+key helpcode.shuangpin_mid_sentence_helpcode_backtick 1
+key helpcode.shuangpin_mid_sentence_helpcode_semicolon 0
+key helpcode.shuangpin_mid_sentence_helpcode_uppercase 0
+key input.character_set 0
+key input.chinese_ascii_spacing 0
+key input.chinese_ascii_spacing_within_word 0
+key input.english_commit_with_space 1
+key input.enter_learns_english_word 1
+key input.enumeration_comma_backslash 1
+key input.enumeration_comma_slash 1
+key input.japanese_candidate_style 2
+key input.japanese_edit_by_kana 1
+key input.japanese_inline_style 2
+key input.japanese_schema 0
+key input.punctuation_lock 0
+key input.quanpin_quote_selects_third 0
+key input.shuangpin_schema 0
+key input.smart_punctuation_direct_digit 0
+key input.smart_punctuation_direct_letter 0
+key input.smart_punctuation_repeat_to_chinese 0
+key input.smart_punctuation_space_convert 1
+key input.wubi_code_hint 0
+key input.wubi_fifth_code_top_commit 1
+key input.wubi_four_code_auto_commit 1
+key input.wubi_mixed_pinyin 0
+key input.wubi_z_mode 0
+key quanpin.autocorrect_deletion 0
+key quanpin.autocorrect_insertion 0
+key quanpin.autocorrect_marker 1
+key quanpin.autocorrect_neighbor 0
+key quanpin.autocorrect_transposition 0
+key utility.date_time_candidates 1
+key utility.date_time_menu 0
+key utility.date_time_mode 1
+key utility.emoji_mode 0
+key utility.jianpin_mode 1
+key utility.kaomoji_mode 0
+key utility.mixed_candidates 1
+key utility.quick_phrase 1
+key utility.quick_phrase_candidates 1
+key utility.quick_phrase_frequency 1
+key utility.r_mode 0
+key utility.radical_mode 1
+key utility.symbol_mode 1
+key utility.v_mode 1
+key utility.y_mode 1
+quanpinTable 
+shuangpinTable 
+text android.shuangpin_custom 
+option 10 true
+key input.english_commit_with_space 1
+mode 0
+option 10 true
+key input.english_commit_with_space 0
+mode 0
+region US
+scheme 0
+grid 0
+key android.chinese_punctuation 1
+key android.full_width 0
+key android.fuzzy_rules 0
+key android.grid_helpcode 0
+key android.jianpin 1
+key android.nine_key_english 1
+key android.nine_key_precise 0
+key android.quanpin_helpcode_strict 0
+key android.uppercase_literal 1
+key association.prefix_completion 1
+key association.prefix_completion_min_chars 4
+key association.sentence_show_next_on_duplicate 0
+key association.sentence_source_badge 0
+key association.sentence_wordlattice 1
+key frequency_adjustment.japanese_mode 4
+key frequency_adjustment.linear_step 1
+key frequency_adjustment.mode 4
+key frequency_adjustment.trigger_count 1
+key frequency_adjustment.wubi_mode 0
+key general.cn_en_mixed_input 1
+key general.cn_en_mixed_input_first_page_count 1
+key general.cn_en_mixed_input_min_chars 5
+key general.emoji_mixed_input 1
+key general.kaomoji_mixed_input 1
+key general.symbol_mixed_input 1
+key helpcode.paging_helpcode_brackets 0
+key helpcode.paging_helpcode_comma_period 0
+key helpcode.paging_helpcode_minus_equal 0
+key helpcode.paging_helpcode_page_up_down 0
+key helpcode.paging_helpcode_tab 0
+key helpcode.quanpin_helpcode 0
+key helpcode.show_qp_helpcode_in_candidate_window 0
+key helpcode.show_sp_helpcode_in_candidate_window 1
+key helpcode.shuangpin_direct_helpcode 0
+key helpcode.shuangpin_direct_helpcode_end_trigger 0
+key helpcode.shuangpin_direct_helpcode_slash 1
+key helpcode.shuangpin_direct_helpcode_uppercase 0
+key helpcode.shuangpin_helpcode 0
+key helpcode.shuangpin_helpcode_direct 1
+key helpcode.shuangpin_helpcode_trigger_backtick 0
+key helpcode.shuangpin_helpcode_trigger_semicolon 1
+key helpcode.shuangpin_helpcode_trigger_uppercase 0
+key helpcode.shuangpin_mid_sentence_helpcode 0
+key helpcode.shuangpin_mid_sentence_helpcode_backtick 1
+key helpcode.shuangpin_mid_sentence_helpcode_semicolon 0
+key helpcode.shuangpin_mid_sentence_helpcode_uppercase 0
+key input.character_set 0
+key input.chinese_ascii_spacing 0
+key input.chinese_ascii_spacing_within_word 0
+key input.english_commit_with_space 1
+key input.enter_learns_english_word 1
+key input.enumeration_comma_backslash 1
+key input.enumeration_comma_slash 1
+key input.japanese_candidate_style 2
+key input.japanese_edit_by_kana 1
+key input.japanese_inline_style 2
+key input.japanese_schema 0
+key input.punctuation_lock 0
+key input.quanpin_quote_selects_third 0
+key input.shuangpin_schema 0
+key input.smart_punctuation_direct_digit 0
+key input.smart_punctuation_direct_letter 0
+key input.smart_punctuation_repeat_to_chinese 0
+key input.smart_punctuation_space_convert 1
+key input.wubi_code_hint 0
+key input.wubi_fifth_code_top_commit 1
+key input.wubi_four_code_auto_commit 1
+key input.wubi_mixed_pinyin 0
+key input.wubi_z_mode 0
+key quanpin.autocorrect_deletion 0
+key quanpin.autocorrect_insertion 0
+key quanpin.autocorrect_marker 1
+key quanpin.autocorrect_neighbor 0
+key quanpin.autocorrect_transposition 0
+key utility.date_time_candidates 1
+key utility.date_time_menu 0
+key utility.date_time_mode 1
+key utility.emoji_mode 0
+key utility.jianpin_mode 1
+key utility.kaomoji_mode 0
+key utility.mixed_candidates 1
+key utility.quick_phrase 1
+key utility.quick_phrase_candidates 1
+key utility.quick_phrase_frequency 1
+key utility.r_mode 0
+key utility.radical_mode 1
+key utility.symbol_mode 1
+key utility.v_mode 1
+key utility.y_mode 1
+text android.shuangpin_custom 
+option 10 true
+key input.english_commit_with_space 0
+mode 0
+## punctuation uri smart=true paired=true
+## punctuation uri smart=true paired=false
+## punctuation uri smart=false paired=true
+## punctuation uri smart=false paired=false
+## composing punctuation uri
+## incognito uri
+option 10 false
+key input.english_commit_with_space 0
+mode 0
+## learning off uri
+option 10 false
+key input.english_commit_with_space 0
+mode 0
+## view restarted uri
+region US
+scheme 0
+grid 0
+key android.chinese_punctuation 1
+key android.full_width 0
+key android.fuzzy_rules 0
+key android.grid_helpcode 0
+key android.jianpin 1
+key android.nine_key_english 1
+key android.nine_key_precise 0
+key android.quanpin_helpcode_strict 0
+key android.uppercase_literal 1
+key association.prefix_completion 1
+key association.prefix_completion_min_chars 4
+key association.sentence_show_next_on_duplicate 0
+key association.sentence_source_badge 0
+key association.sentence_wordlattice 1
+key frequency_adjustment.japanese_mode 4
+key frequency_adjustment.linear_step 1
+key frequency_adjustment.mode 4
+key frequency_adjustment.trigger_count 1
+key frequency_adjustment.wubi_mode 0
+key general.cn_en_mixed_input 1
+key general.cn_en_mixed_input_first_page_count 1
+key general.cn_en_mixed_input_min_chars 5
+key general.emoji_mixed_input 1
+key general.kaomoji_mixed_input 1
+key general.symbol_mixed_input 1
+key helpcode.paging_helpcode_brackets 0
+key helpcode.paging_helpcode_comma_period 0
+key helpcode.paging_helpcode_minus_equal 0
+key helpcode.paging_helpcode_page_up_down 0
+key helpcode.paging_helpcode_tab 0
+key helpcode.quanpin_helpcode 0
+key helpcode.show_qp_helpcode_in_candidate_window 0
+key helpcode.show_sp_helpcode_in_candidate_window 1
+key helpcode.shuangpin_direct_helpcode 0
+key helpcode.shuangpin_direct_helpcode_end_trigger 0
+key helpcode.shuangpin_direct_helpcode_slash 1
+key helpcode.shuangpin_direct_helpcode_uppercase 0
+key helpcode.shuangpin_helpcode 0
+key helpcode.shuangpin_helpcode_direct 1
+key helpcode.shuangpin_helpcode_trigger_backtick 0
+key helpcode.shuangpin_helpcode_trigger_semicolon 1
+key helpcode.shuangpin_helpcode_trigger_uppercase 0
+key helpcode.shuangpin_mid_sentence_helpcode 0
+key helpcode.shuangpin_mid_sentence_helpcode_backtick 1
+key helpcode.shuangpin_mid_sentence_helpcode_semicolon 0
+key helpcode.shuangpin_mid_sentence_helpcode_uppercase 0
+key input.character_set 0
+key input.chinese_ascii_spacing 0
+key input.chinese_ascii_spacing_within_word 0
+key input.english_commit_with_space 1
+key input.enter_learns_english_word 1
+key input.enumeration_comma_backslash 1
+key input.enumeration_comma_slash 1
+key input.japanese_candidate_style 2
+key input.japanese_edit_by_kana 1
+key input.japanese_inline_style 2
+key input.japanese_schema 0
+key input.punctuation_lock 0
+key input.quanpin_quote_selects_third 0
+key input.shuangpin_schema 0
+key input.smart_punctuation_direct_digit 0
+key input.smart_punctuation_direct_letter 0
+key input.smart_punctuation_repeat_to_chinese 0
+key input.smart_punctuation_space_convert 1
+key input.wubi_code_hint 0
+key input.wubi_fifth_code_top_commit 1
+key input.wubi_four_code_auto_commit 1
+key input.wubi_mixed_pinyin 0
+key input.wubi_z_mode 0
+key quanpin.autocorrect_deletion 0
+key quanpin.autocorrect_insertion 0
+key quanpin.autocorrect_marker 1
+key quanpin.autocorrect_neighbor 0
+key quanpin.autocorrect_transposition 0
+key utility.date_time_candidates 1
+key utility.date_time_menu 0
+key utility.date_time_mode 1
+key utility.emoji_mode 0
+key utility.jianpin_mode 1
+key utility.kaomoji_mode 0
+key utility.mixed_candidates 1
+key utility.quick_phrase 1
+key utility.quick_phrase_candidates 1
+key utility.quick_phrase_frequency 1
+key utility.r_mode 0
+key utility.radical_mode 1
+key utility.symbol_mode 1
+key utility.v_mode 1
+key utility.y_mode 1
+text android.shuangpin_custom 
+option 10 false
+key input.english_commit_with_space 0
+mode 0
+## start number
+region US
+scheme 0
+grid 0
+key android.chinese_punctuation 1
+key android.full_width 0
+key android.fuzzy_rules 0
+key android.grid_helpcode 0
+key android.jianpin 1
+key android.nine_key_english 1
+key android.nine_key_precise 0
+key android.quanpin_helpcode_strict 0
+key android.uppercase_literal 1
+key association.prefix_completion 1
+key association.prefix_completion_min_chars 4
+key association.sentence_show_next_on_duplicate 0
+key association.sentence_source_badge 0
+key association.sentence_wordlattice 1
+key frequency_adjustment.japanese_mode 4
+key frequency_adjustment.linear_step 1
+key frequency_adjustment.mode 4
+key frequency_adjustment.trigger_count 1
+key frequency_adjustment.wubi_mode 0
+key general.cn_en_mixed_input 1
+key general.cn_en_mixed_input_first_page_count 1
+key general.cn_en_mixed_input_min_chars 5
+key general.emoji_mixed_input 1
+key general.kaomoji_mixed_input 1
+key general.symbol_mixed_input 1
+key helpcode.paging_helpcode_brackets 0
+key helpcode.paging_helpcode_comma_period 0
+key helpcode.paging_helpcode_minus_equal 0
+key helpcode.paging_helpcode_page_up_down 0
+key helpcode.paging_helpcode_tab 0
+key helpcode.quanpin_helpcode 0
+key helpcode.show_qp_helpcode_in_candidate_window 0
+key helpcode.show_sp_helpcode_in_candidate_window 1
+key helpcode.shuangpin_direct_helpcode 0
+key helpcode.shuangpin_direct_helpcode_end_trigger 0
+key helpcode.shuangpin_direct_helpcode_slash 1
+key helpcode.shuangpin_direct_helpcode_uppercase 0
+key helpcode.shuangpin_helpcode 0
+key helpcode.shuangpin_helpcode_direct 1
+key helpcode.shuangpin_helpcode_trigger_backtick 0
+key helpcode.shuangpin_helpcode_trigger_semicolon 1
+key helpcode.shuangpin_helpcode_trigger_uppercase 0
+key helpcode.shuangpin_mid_sentence_helpcode 0
+key helpcode.shuangpin_mid_sentence_helpcode_backtick 1
+key helpcode.shuangpin_mid_sentence_helpcode_semicolon 0
+key helpcode.shuangpin_mid_sentence_helpcode_uppercase 0
+key input.character_set 0
+key input.chinese_ascii_spacing 0
+key input.chinese_ascii_spacing_within_word 0
+key input.english_commit_with_space 1
+key input.enter_learns_english_word 1
+key input.enumeration_comma_backslash 1
+key input.enumeration_comma_slash 1
+key input.japanese_candidate_style 2
+key input.japanese_edit_by_kana 1
+key input.japanese_inline_style 2
+key input.japanese_schema 0
+key input.punctuation_lock 0
+key input.quanpin_quote_selects_third 0
+key input.shuangpin_schema 0
+key input.smart_punctuation_direct_digit 0
+key input.smart_punctuation_direct_letter 0
+key input.smart_punctuation_repeat_to_chinese 0
+key input.smart_punctuation_space_convert 1
+key input.wubi_code_hint 0
+key input.wubi_fifth_code_top_commit 1
+key input.wubi_four_code_auto_commit 1
+key input.wubi_mixed_pinyin 0
+key input.wubi_z_mode 0
+key quanpin.autocorrect_deletion 0
+key quanpin.autocorrect_insertion 0
+key quanpin.autocorrect_marker 1
+key quanpin.autocorrect_neighbor 0
+key quanpin.autocorrect_transposition 0
+key utility.date_time_candidates 1
+key utility.date_time_menu 0
+key utility.date_time_mode 1
+key utility.emoji_mode 0
+key utility.jianpin_mode 1
+key utility.kaomoji_mode 0
+key utility.mixed_candidates 1
+key utility.quick_phrase 1
+key utility.quick_phrase_candidates 1
+key utility.quick_phrase_frequency 1
+key utility.r_mode 0
+key utility.radical_mode 1
+key utility.symbol_mode 1
+key utility.v_mode 1
+key utility.y_mode 1
+quanpinTable 
+shuangpinTable 
+text android.shuangpin_custom 
+option 10 true
+key input.english_commit_with_space 1
+mode 0
+option 10 true
+key input.english_commit_with_space 1
+mode 0
+region US
+scheme 0
+grid 0
+key android.chinese_punctuation 1
+key android.full_width 0
+key android.fuzzy_rules 0
+key android.grid_helpcode 0
+key android.jianpin 1
+key android.nine_key_english 1
+key android.nine_key_precise 0
+key android.quanpin_helpcode_strict 0
+key android.uppercase_literal 1
+key association.prefix_completion 1
+key association.prefix_completion_min_chars 4
+key association.sentence_show_next_on_duplicate 0
+key association.sentence_source_badge 0
+key association.sentence_wordlattice 1
+key frequency_adjustment.japanese_mode 4
+key frequency_adjustment.linear_step 1
+key frequency_adjustment.mode 4
+key frequency_adjustment.trigger_count 1
+key frequency_adjustment.wubi_mode 0
+key general.cn_en_mixed_input 1
+key general.cn_en_mixed_input_first_page_count 1
+key general.cn_en_mixed_input_min_chars 5
+key general.emoji_mixed_input 1
+key general.kaomoji_mixed_input 1
+key general.symbol_mixed_input 1
+key helpcode.paging_helpcode_brackets 0
+key helpcode.paging_helpcode_comma_period 0
+key helpcode.paging_helpcode_minus_equal 0
+key helpcode.paging_helpcode_page_up_down 0
+key helpcode.paging_helpcode_tab 0
+key helpcode.quanpin_helpcode 0
+key helpcode.show_qp_helpcode_in_candidate_window 0
+key helpcode.show_sp_helpcode_in_candidate_window 1
+key helpcode.shuangpin_direct_helpcode 0
+key helpcode.shuangpin_direct_helpcode_end_trigger 0
+key helpcode.shuangpin_direct_helpcode_slash 1
+key helpcode.shuangpin_direct_helpcode_uppercase 0
+key helpcode.shuangpin_helpcode 0
+key helpcode.shuangpin_helpcode_direct 1
+key helpcode.shuangpin_helpcode_trigger_backtick 0
+key helpcode.shuangpin_helpcode_trigger_semicolon 1
+key helpcode.shuangpin_helpcode_trigger_uppercase 0
+key helpcode.shuangpin_mid_sentence_helpcode 0
+key helpcode.shuangpin_mid_sentence_helpcode_backtick 1
+key helpcode.shuangpin_mid_sentence_helpcode_semicolon 0
+key helpcode.shuangpin_mid_sentence_helpcode_uppercase 0
+key input.character_set 0
+key input.chinese_ascii_spacing 0
+key input.chinese_ascii_spacing_within_word 0
+key input.english_commit_with_space 1
+key input.enter_learns_english_word 1
+key input.enumeration_comma_backslash 1
+key input.enumeration_comma_slash 1
+key input.japanese_candidate_style 2
+key input.japanese_edit_by_kana 1
+key input.japanese_inline_style 2
+key input.japanese_schema 0
+key input.punctuation_lock 0
+key input.quanpin_quote_selects_third 0
+key input.shuangpin_schema 0
+key input.smart_punctuation_direct_digit 0
+key input.smart_punctuation_direct_letter 0
+key input.smart_punctuation_repeat_to_chinese 0
+key input.smart_punctuation_space_convert 1
+key input.wubi_code_hint 0
+key input.wubi_fifth_code_top_commit 1
+key input.wubi_four_code_auto_commit 1
+key input.wubi_mixed_pinyin 0
+key input.wubi_z_mode 0
+key quanpin.autocorrect_deletion 0
+key quanpin.autocorrect_insertion 0
+key quanpin.autocorrect_marker 1
+key quanpin.autocorrect_neighbor 0
+key quanpin.autocorrect_transposition 0
+key utility.date_time_candidates 1
+key utility.date_time_menu 0
+key utility.date_time_mode 1
+key utility.emoji_mode 0
+key utility.jianpin_mode 1
+key utility.kaomoji_mode 0
+key utility.mixed_candidates 1
+key utility.quick_phrase 1
+key utility.quick_phrase_candidates 1
+key utility.quick_phrase_frequency 1
+key utility.r_mode 0
+key utility.radical_mode 1
+key utility.symbol_mode 1
+key utility.v_mode 1
+key utility.y_mode 1
+text android.shuangpin_custom 
+option 10 true
+key input.english_commit_with_space 1
+mode 0
+## punctuation number smart=true paired=true
+## punctuation number smart=true paired=false
+## punctuation number smart=false paired=true
+## punctuation number smart=false paired=false
+## composing punctuation number
+## incognito number
+option 10 false
+key input.english_commit_with_space 1
+mode 0
+## learning off number
+option 10 false
+key input.english_commit_with_space 1
+mode 0
+## view restarted number
+region US
+scheme 0
+grid 0
+key android.chinese_punctuation 1
+key android.full_width 0
+key android.fuzzy_rules 0
+key android.grid_helpcode 0
+key android.jianpin 1
+key android.nine_key_english 1
+key android.nine_key_precise 0
+key android.quanpin_helpcode_strict 0
+key android.uppercase_literal 1
+key association.prefix_completion 1
+key association.prefix_completion_min_chars 4
+key association.sentence_show_next_on_duplicate 0
+key association.sentence_source_badge 0
+key association.sentence_wordlattice 1
+key frequency_adjustment.japanese_mode 4
+key frequency_adjustment.linear_step 1
+key frequency_adjustment.mode 4
+key frequency_adjustment.trigger_count 1
+key frequency_adjustment.wubi_mode 0
+key general.cn_en_mixed_input 1
+key general.cn_en_mixed_input_first_page_count 1
+key general.cn_en_mixed_input_min_chars 5
+key general.emoji_mixed_input 1
+key general.kaomoji_mixed_input 1
+key general.symbol_mixed_input 1
+key helpcode.paging_helpcode_brackets 0
+key helpcode.paging_helpcode_comma_period 0
+key helpcode.paging_helpcode_minus_equal 0
+key helpcode.paging_helpcode_page_up_down 0
+key helpcode.paging_helpcode_tab 0
+key helpcode.quanpin_helpcode 0
+key helpcode.show_qp_helpcode_in_candidate_window 0
+key helpcode.show_sp_helpcode_in_candidate_window 1
+key helpcode.shuangpin_direct_helpcode 0
+key helpcode.shuangpin_direct_helpcode_end_trigger 0
+key helpcode.shuangpin_direct_helpcode_slash 1
+key helpcode.shuangpin_direct_helpcode_uppercase 0
+key helpcode.shuangpin_helpcode 0
+key helpcode.shuangpin_helpcode_direct 1
+key helpcode.shuangpin_helpcode_trigger_backtick 0
+key helpcode.shuangpin_helpcode_trigger_semicolon 1
+key helpcode.shuangpin_helpcode_trigger_uppercase 0
+key helpcode.shuangpin_mid_sentence_helpcode 0
+key helpcode.shuangpin_mid_sentence_helpcode_backtick 1
+key helpcode.shuangpin_mid_sentence_helpcode_semicolon 0
+key helpcode.shuangpin_mid_sentence_helpcode_uppercase 0
+key input.character_set 0
+key input.chinese_ascii_spacing 0
+key input.chinese_ascii_spacing_within_word 0
+key input.english_commit_with_space 1
+key input.enter_learns_english_word 1
+key input.enumeration_comma_backslash 1
+key input.enumeration_comma_slash 1
+key input.japanese_candidate_style 2
+key input.japanese_edit_by_kana 1
+key input.japanese_inline_style 2
+key input.japanese_schema 0
+key input.punctuation_lock 0
+key input.quanpin_quote_selects_third 0
+key input.shuangpin_schema 0
+key input.smart_punctuation_direct_digit 0
+key input.smart_punctuation_direct_letter 0
+key input.smart_punctuation_repeat_to_chinese 0
+key input.smart_punctuation_space_convert 1
+key input.wubi_code_hint 0
+key input.wubi_fifth_code_top_commit 1
+key input.wubi_four_code_auto_commit 1
+key input.wubi_mixed_pinyin 0
+key input.wubi_z_mode 0
+key quanpin.autocorrect_deletion 0
+key quanpin.autocorrect_insertion 0
+key quanpin.autocorrect_marker 1
+key quanpin.autocorrect_neighbor 0
+key quanpin.autocorrect_transposition 0
+key utility.date_time_candidates 1
+key utility.date_time_menu 0
+key utility.date_time_mode 1
+key utility.emoji_mode 0
+key utility.jianpin_mode 1
+key utility.kaomoji_mode 0
+key utility.mixed_candidates 1
+key utility.quick_phrase 1
+key utility.quick_phrase_candidates 1
+key utility.quick_phrase_frequency 1
+key utility.r_mode 0
+key utility.radical_mode 1
+key utility.symbol_mode 1
+key utility.v_mode 1
+key utility.y_mode 1
+text android.shuangpin_custom 
+option 10 false
+key input.english_commit_with_space 1
+mode 0
+## toolbar trad lock=follow
+option 13 true
+## toolbar trad lock=follow
+option 13 false
+## toolbar width lock=follow
+option 12 true
+## toolbar width lock=follow
+option 12 false
+## toolbar punct lock=follow
+option 11 false
+## toolbar punct lock=follow
+option 11 true
+## toolbar trad lock=chinese
+option 13 true
+## toolbar trad lock=chinese
+option 13 false
+## toolbar width lock=chinese
+option 12 true
+## toolbar width lock=chinese
+option 12 false
+## toolbar punct lock=chinese
+## toolbar punct lock=chinese
+## toolbar trad lock=english
+option 13 true
+## toolbar trad lock=english
+option 13 false
+## toolbar width lock=english
+option 12 true
+## toolbar width lock=english
+option 12 false
+## toolbar punct lock=english
+## toolbar punct lock=english
+## language key
+mode 1
+## language key
+mode 0
+## language key
+mode 1
+## language key
+mode 0
+## nine-key restart scheme=0
+region US
+scheme 2
+grid 0
+key android.chinese_punctuation 1
+key android.full_width 0
+key android.fuzzy_rules 0
+key android.grid_helpcode 0
+key android.jianpin 1
+key android.nine_key_english 1
+key android.nine_key_precise 0
+key android.quanpin_helpcode_strict 0
+key android.uppercase_literal 1
+key association.prefix_completion 1
+key association.prefix_completion_min_chars 4
+key association.sentence_show_next_on_duplicate 0
+key association.sentence_source_badge 0
+key association.sentence_wordlattice 1
+key frequency_adjustment.japanese_mode 4
+key frequency_adjustment.linear_step 1
+key frequency_adjustment.mode 4
+key frequency_adjustment.trigger_count 1
+key frequency_adjustment.wubi_mode 0
+key general.cn_en_mixed_input 1
+key general.cn_en_mixed_input_first_page_count 1
+key general.cn_en_mixed_input_min_chars 5
+key general.emoji_mixed_input 1
+key general.kaomoji_mixed_input 1
+key general.symbol_mixed_input 1
+key helpcode.paging_helpcode_brackets 0
+key helpcode.paging_helpcode_comma_period 0
+key helpcode.paging_helpcode_minus_equal 0
+key helpcode.paging_helpcode_page_up_down 0
+key helpcode.paging_helpcode_tab 0
+key helpcode.quanpin_helpcode 0
+key helpcode.show_qp_helpcode_in_candidate_window 0
+key helpcode.show_sp_helpcode_in_candidate_window 1
+key helpcode.shuangpin_direct_helpcode 0
+key helpcode.shuangpin_direct_helpcode_end_trigger 0
+key helpcode.shuangpin_direct_helpcode_slash 1
+key helpcode.shuangpin_direct_helpcode_uppercase 0
+key helpcode.shuangpin_helpcode 0
+key helpcode.shuangpin_helpcode_direct 1
+key helpcode.shuangpin_helpcode_trigger_backtick 0
+key helpcode.shuangpin_helpcode_trigger_semicolon 1
+key helpcode.shuangpin_helpcode_trigger_uppercase 0
+key helpcode.shuangpin_mid_sentence_helpcode 0
+key helpcode.shuangpin_mid_sentence_helpcode_backtick 1
+key helpcode.shuangpin_mid_sentence_helpcode_semicolon 0
+key helpcode.shuangpin_mid_sentence_helpcode_uppercase 0
+key input.character_set 0
+key input.chinese_ascii_spacing 0
+key input.chinese_ascii_spacing_within_word 0
+key input.english_commit_with_space 1
+key input.enter_learns_english_word 1
+key input.enumeration_comma_backslash 1
+key input.enumeration_comma_slash 1
+key input.japanese_candidate_style 2
+key input.japanese_edit_by_kana 1
+key input.japanese_inline_style 2
+key input.japanese_schema 0
+key input.punctuation_lock 0
+key input.quanpin_quote_selects_third 0
+key input.shuangpin_schema 0
+key input.smart_punctuation_direct_digit 0
+key input.smart_punctuation_direct_letter 0
+key input.smart_punctuation_repeat_to_chinese 0
+key input.smart_punctuation_space_convert 1
+key input.wubi_code_hint 0
+key input.wubi_fifth_code_top_commit 1
+key input.wubi_four_code_auto_commit 1
+key input.wubi_mixed_pinyin 0
+key input.wubi_z_mode 0
+key quanpin.autocorrect_deletion 0
+key quanpin.autocorrect_insertion 0
+key quanpin.autocorrect_marker 1
+key quanpin.autocorrect_neighbor 0
+key quanpin.autocorrect_transposition 0
+key utility.date_time_candidates 1
+key utility.date_time_menu 0
+key utility.date_time_mode 1
+key utility.emoji_mode 0
+key utility.jianpin_mode 1
+key utility.kaomoji_mode 0
+key utility.mixed_candidates 1
+key utility.quick_phrase 1
+key utility.quick_phrase_candidates 1
+key utility.quick_phrase_frequency 1
+key utility.r_mode 0
+key utility.radical_mode 1
+key utility.symbol_mode 1
+key utility.v_mode 1
+key utility.y_mode 1
+text android.shuangpin_custom 
+option 10 true
+key input.english_commit_with_space 1
+mode 0
+## hardware letter scheme=0
+scheme 0
+## soft key after hardware scheme=0
+scheme 2
+## nine-key restart scheme=1
+region US
+scheme 2
+grid 0
+key android.chinese_punctuation 1
+key android.full_width 0
+key android.fuzzy_rules 0
+key android.grid_helpcode 0
+key android.jianpin 1
+key android.nine_key_english 1
+key android.nine_key_precise 0
+key android.quanpin_helpcode_strict 0
+key android.uppercase_literal 1
+key association.prefix_completion 1
+key association.prefix_completion_min_chars 4
+key association.sentence_show_next_on_duplicate 0
+key association.sentence_source_badge 0
+key association.sentence_wordlattice 1
+key frequency_adjustment.japanese_mode 4
+key frequency_adjustment.linear_step 1
+key frequency_adjustment.mode 4
+key frequency_adjustment.trigger_count 1
+key frequency_adjustment.wubi_mode 0
+key general.cn_en_mixed_input 1
+key general.cn_en_mixed_input_first_page_count 1
+key general.cn_en_mixed_input_min_chars 5
+key general.emoji_mixed_input 1
+key general.kaomoji_mixed_input 1
+key general.symbol_mixed_input 1
+key helpcode.paging_helpcode_brackets 0
+key helpcode.paging_helpcode_comma_period 0
+key helpcode.paging_helpcode_minus_equal 0
+key helpcode.paging_helpcode_page_up_down 0
+key helpcode.paging_helpcode_tab 0
+key helpcode.quanpin_helpcode 0
+key helpcode.show_qp_helpcode_in_candidate_window 0
+key helpcode.show_sp_helpcode_in_candidate_window 1
+key helpcode.shuangpin_direct_helpcode 0
+key helpcode.shuangpin_direct_helpcode_end_trigger 0
+key helpcode.shuangpin_direct_helpcode_slash 1
+key helpcode.shuangpin_direct_helpcode_uppercase 0
+key helpcode.shuangpin_helpcode 0
+key helpcode.shuangpin_helpcode_direct 1
+key helpcode.shuangpin_helpcode_trigger_backtick 0
+key helpcode.shuangpin_helpcode_trigger_semicolon 1
+key helpcode.shuangpin_helpcode_trigger_uppercase 0
+key helpcode.shuangpin_mid_sentence_helpcode 0
+key helpcode.shuangpin_mid_sentence_helpcode_backtick 1
+key helpcode.shuangpin_mid_sentence_helpcode_semicolon 0
+key helpcode.shuangpin_mid_sentence_helpcode_uppercase 0
+key input.character_set 0
+key input.chinese_ascii_spacing 0
+key input.chinese_ascii_spacing_within_word 0
+key input.english_commit_with_space 1
+key input.enter_learns_english_word 1
+key input.enumeration_comma_backslash 1
+key input.enumeration_comma_slash 1
+key input.japanese_candidate_style 2
+key input.japanese_edit_by_kana 1
+key input.japanese_inline_style 2
+key input.japanese_schema 0
+key input.punctuation_lock 0
+key input.quanpin_quote_selects_third 0
+key input.shuangpin_schema 0
+key input.smart_punctuation_direct_digit 0
+key input.smart_punctuation_direct_letter 0
+key input.smart_punctuation_repeat_to_chinese 0
+key input.smart_punctuation_space_convert 1
+key input.wubi_code_hint 0
+key input.wubi_fifth_code_top_commit 1
+key input.wubi_four_code_auto_commit 1
+key input.wubi_mixed_pinyin 0
+key input.wubi_z_mode 0
+key quanpin.autocorrect_deletion 0
+key quanpin.autocorrect_insertion 0
+key quanpin.autocorrect_marker 1
+key quanpin.autocorrect_neighbor 0
+key quanpin.autocorrect_transposition 0
+key utility.date_time_candidates 1
+key utility.date_time_menu 0
+key utility.date_time_mode 1
+key utility.emoji_mode 0
+key utility.jianpin_mode 1
+key utility.kaomoji_mode 0
+key utility.mixed_candidates 1
+key utility.quick_phrase 1
+key utility.quick_phrase_candidates 1
+key utility.quick_phrase_frequency 1
+key utility.r_mode 0
+key utility.radical_mode 1
+key utility.symbol_mode 1
+key utility.v_mode 1
+key utility.y_mode 1
+text android.shuangpin_custom 
+option 10 true
+key input.english_commit_with_space 1
+mode 0
+## hardware letter scheme=1
+scheme 1
+## soft key after hardware scheme=1
+scheme 2
+## nine-key restart scheme=2
+region US
+scheme 2
+grid 0
+key android.chinese_punctuation 1
+key android.full_width 0
+key android.fuzzy_rules 0
+key android.grid_helpcode 0
+key android.jianpin 1
+key android.nine_key_english 1
+key android.nine_key_precise 0
+key android.quanpin_helpcode_strict 0
+key android.uppercase_literal 1
+key association.prefix_completion 1
+key association.prefix_completion_min_chars 4
+key association.sentence_show_next_on_duplicate 0
+key association.sentence_source_badge 0
+key association.sentence_wordlattice 1
+key frequency_adjustment.japanese_mode 4
+key frequency_adjustment.linear_step 1
+key frequency_adjustment.mode 4
+key frequency_adjustment.trigger_count 1
+key frequency_adjustment.wubi_mode 0
+key general.cn_en_mixed_input 1
+key general.cn_en_mixed_input_first_page_count 1
+key general.cn_en_mixed_input_min_chars 5
+key general.emoji_mixed_input 1
+key general.kaomoji_mixed_input 1
+key general.symbol_mixed_input 1
+key helpcode.paging_helpcode_brackets 0
+key helpcode.paging_helpcode_comma_period 0
+key helpcode.paging_helpcode_minus_equal 0
+key helpcode.paging_helpcode_page_up_down 0
+key helpcode.paging_helpcode_tab 0
+key helpcode.quanpin_helpcode 0
+key helpcode.show_qp_helpcode_in_candidate_window 0
+key helpcode.show_sp_helpcode_in_candidate_window 1
+key helpcode.shuangpin_direct_helpcode 0
+key helpcode.shuangpin_direct_helpcode_end_trigger 0
+key helpcode.shuangpin_direct_helpcode_slash 1
+key helpcode.shuangpin_direct_helpcode_uppercase 0
+key helpcode.shuangpin_helpcode 0
+key helpcode.shuangpin_helpcode_direct 1
+key helpcode.shuangpin_helpcode_trigger_backtick 0
+key helpcode.shuangpin_helpcode_trigger_semicolon 1
+key helpcode.shuangpin_helpcode_trigger_uppercase 0
+key helpcode.shuangpin_mid_sentence_helpcode 0
+key helpcode.shuangpin_mid_sentence_helpcode_backtick 1
+key helpcode.shuangpin_mid_sentence_helpcode_semicolon 0
+key helpcode.shuangpin_mid_sentence_helpcode_uppercase 0
+key input.character_set 0
+key input.chinese_ascii_spacing 0
+key input.chinese_ascii_spacing_within_word 0
+key input.english_commit_with_space 1
+key input.enter_learns_english_word 1
+key input.enumeration_comma_backslash 1
+key input.enumeration_comma_slash 1
+key input.japanese_candidate_style 2
+key input.japanese_edit_by_kana 1
+key input.japanese_inline_style 2
+key input.japanese_schema 0
+key input.punctuation_lock 0
+key input.quanpin_quote_selects_third 0
+key input.shuangpin_schema 0
+key input.smart_punctuation_direct_digit 0
+key input.smart_punctuation_direct_letter 0
+key input.smart_punctuation_repeat_to_chinese 0
+key input.smart_punctuation_space_convert 1
+key input.wubi_code_hint 0
+key input.wubi_fifth_code_top_commit 1
+key input.wubi_four_code_auto_commit 1
+key input.wubi_mixed_pinyin 0
+key input.wubi_z_mode 0
+key quanpin.autocorrect_deletion 0
+key quanpin.autocorrect_insertion 0
+key quanpin.autocorrect_marker 1
+key quanpin.autocorrect_neighbor 0
+key quanpin.autocorrect_transposition 0
+key utility.date_time_candidates 1
+key utility.date_time_menu 0
+key utility.date_time_mode 1
+key utility.emoji_mode 0
+key utility.jianpin_mode 1
+key utility.kaomoji_mode 0
+key utility.mixed_candidates 1
+key utility.quick_phrase 1
+key utility.quick_phrase_candidates 1
+key utility.quick_phrase_frequency 1
+key utility.r_mode 0
+key utility.radical_mode 1
+key utility.symbol_mode 1
+key utility.v_mode 1
+key utility.y_mode 1
+text android.shuangpin_custom 
+option 10 true
+key input.english_commit_with_space 1
+mode 0
+## hardware letter scheme=2
+scheme 3
+## soft key after hardware scheme=2
+scheme 2
+## nine-key restart scheme=3
+region US
+scheme 2
+grid 0
+key android.chinese_punctuation 1
+key android.full_width 0
+key android.fuzzy_rules 0
+key android.grid_helpcode 0
+key android.jianpin 1
+key android.nine_key_english 1
+key android.nine_key_precise 0
+key android.quanpin_helpcode_strict 0
+key android.uppercase_literal 1
+key association.prefix_completion 1
+key association.prefix_completion_min_chars 4
+key association.sentence_show_next_on_duplicate 0
+key association.sentence_source_badge 0
+key association.sentence_wordlattice 1
+key frequency_adjustment.japanese_mode 4
+key frequency_adjustment.linear_step 1
+key frequency_adjustment.mode 4
+key frequency_adjustment.trigger_count 1
+key frequency_adjustment.wubi_mode 0
+key general.cn_en_mixed_input 1
+key general.cn_en_mixed_input_first_page_count 1
+key general.cn_en_mixed_input_min_chars 5
+key general.emoji_mixed_input 1
+key general.kaomoji_mixed_input 1
+key general.symbol_mixed_input 1
+key helpcode.paging_helpcode_brackets 0
+key helpcode.paging_helpcode_comma_period 0
+key helpcode.paging_helpcode_minus_equal 0
+key helpcode.paging_helpcode_page_up_down 0
+key helpcode.paging_helpcode_tab 0
+key helpcode.quanpin_helpcode 0
+key helpcode.show_qp_helpcode_in_candidate_window 0
+key helpcode.show_sp_helpcode_in_candidate_window 1
+key helpcode.shuangpin_direct_helpcode 0
+key helpcode.shuangpin_direct_helpcode_end_trigger 0
+key helpcode.shuangpin_direct_helpcode_slash 1
+key helpcode.shuangpin_direct_helpcode_uppercase 0
+key helpcode.shuangpin_helpcode 0
+key helpcode.shuangpin_helpcode_direct 1
+key helpcode.shuangpin_helpcode_trigger_backtick 0
+key helpcode.shuangpin_helpcode_trigger_semicolon 1
+key helpcode.shuangpin_helpcode_trigger_uppercase 0
+key helpcode.shuangpin_mid_sentence_helpcode 0
+key helpcode.shuangpin_mid_sentence_helpcode_backtick 1
+key helpcode.shuangpin_mid_sentence_helpcode_semicolon 0
+key helpcode.shuangpin_mid_sentence_helpcode_uppercase 0
+key input.character_set 0
+key input.chinese_ascii_spacing 0
+key input.chinese_ascii_spacing_within_word 0
+key input.english_commit_with_space 1
+key input.enter_learns_english_word 1
+key input.enumeration_comma_backslash 1
+key input.enumeration_comma_slash 1
+key input.japanese_candidate_style 2
+key input.japanese_edit_by_kana 1
+key input.japanese_inline_style 2
+key input.japanese_schema 0
+key input.punctuation_lock 0
+key input.quanpin_quote_selects_third 0
+key input.shuangpin_schema 0
+key input.smart_punctuation_direct_digit 0
+key input.smart_punctuation_direct_letter 0
+key input.smart_punctuation_repeat_to_chinese 0
+key input.smart_punctuation_space_convert 1
+key input.wubi_code_hint 0
+key input.wubi_fifth_code_top_commit 1
+key input.wubi_four_code_auto_commit 1
+key input.wubi_mixed_pinyin 0
+key input.wubi_z_mode 0
+key quanpin.autocorrect_deletion 0
+key quanpin.autocorrect_insertion 0
+key quanpin.autocorrect_marker 1
+key quanpin.autocorrect_neighbor 0
+key quanpin.autocorrect_transposition 0
+key utility.date_time_candidates 1
+key utility.date_time_menu 0
+key utility.date_time_mode 1
+key utility.emoji_mode 0
+key utility.jianpin_mode 1
+key utility.kaomoji_mode 0
+key utility.mixed_candidates 1
+key utility.quick_phrase 1
+key utility.quick_phrase_candidates 1
+key utility.quick_phrase_frequency 1
+key utility.r_mode 0
+key utility.radical_mode 1
+key utility.symbol_mode 1
+key utility.v_mode 1
+key utility.y_mode 1
+text android.shuangpin_custom 
+option 10 true
+key input.english_commit_with_space 1
+mode 0
+## hardware letter scheme=3
+scheme 0
+## soft key after hardware scheme=3
+scheme 2

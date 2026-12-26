@@ -7,22 +7,42 @@ package app.msime.android.ime
 import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import android.view.View
+import app.msime.android.R
 import app.msime.android.core.MsimeEngine
+import app.msime.android.engine.Departure
+import app.msime.android.engine.EngineScheme
+import app.msime.android.engine.closeListing
+import app.msime.android.engine.leave
+import app.msime.android.engine.spellsZhuyin
 import app.msime.android.engine.zhuyinActive
-import app.msime.android.keyboard.CandidatePages
 import app.msime.android.keyboard.CandidateView
 import app.msime.android.keyboard.ExpandedCandidateView
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.read
 
 class HardwareInput(
     private val engine: () -> MsimeEngine?,
     private val editor: EditorGateway,
     private val languages: LanguageState,
     private val settings: SettingsStore,
-    private val records: ServiceRecords,
+    private val writer: Writer,
     private val surface: Surface
 ) : HardwareHost {
+    interface Writer {
+        fun composed(text: String)
+
+        fun hardwarePunctuation(ascii: Char, literal: Boolean, highlight: Int)
+
+        fun literal(text: String)
+
+        fun finish(highlight: Int)
+
+        fun keyed()
+
+        fun chose(index: Int)
+    }
+
     interface Surface {
         val engineReady: Boolean
         val panelOpen: Boolean
@@ -34,17 +54,18 @@ class HardwareInput(
         fun refresh()
         fun closePanel()
         fun toolbarAction(action: String)
-        fun leaveComposition()
         fun languageChanged()
-        fun notify(text: String)
+        fun notify(message: Int)
     }
 
     private var controller: HardwareController? = null
     private var owner: MsimeEngine? = null
-    var switchedScheme = false
-        private set
+    private var switchedScheme = false
     override var app: String? = null
         private set
+
+    val browsing: Boolean
+        get() = controller?.browsing == true
 
     fun start(app: String?) {
         this.app = app
@@ -78,12 +99,17 @@ class HardwareInput(
     }
 
     fun dismissLayer(): Boolean {
+        if (engine()?.closeListing() == true) {
+            if (panelOpen) surface.closePanel()
+            surface.refresh()
+            return true
+        }
         if (panelOpen) {
             surface.closePanel()
             return true
         }
         val composing = engine()?.takeIf { it.composing() } ?: return false
-        composing.clear()
+        composing.leave(Departure.CANCELLED)
         surface.refresh()
         return true
     }
@@ -92,10 +118,11 @@ class HardwareInput(
         surface.strip()?.numberByPage = false
         val engine = engine() ?: return
         if (!switchedScheme) return
-        if (engine.composing()) editor.commit(engine.raw())
-        engine.clear()
-        engine.setScheme(MsimeEngine.SCHEME_NINE_KEY)
+        val typed = engine.leave(Departure.SOFT_KEYBOARD_TOOK_OVER).text
+        if (typed.isNotEmpty()) editor.commit(typed)
+        engine.writeScheme(EngineScheme.NINE_KEY)
         switchedScheme = false
+        surface.refresh()
     }
 
     private fun controllerFor(engine: MsimeEngine): HardwareController {
@@ -107,8 +134,8 @@ class HardwareInput(
 
     private fun startsComposition(engine: MsimeEngine, stroke: Stroke): Boolean {
         if (!ready || direct || numeric || stroke.ctrl || stroke.alt || stroke.meta || engine.composing()) return false
-        val zhuyin = engine.zhuyinActive()
-        return stroke.char?.let { it <= '~' && (it.isLetter() || (zhuyin && it > ' ')) } == true
+        val char = stroke.char?.takeIf { it in '!'..'~' } ?: return false
+        return char.isLetter() || engine.zhuyinActive()
     }
 
     private fun useFullKeyboard(engine: MsimeEngine, stroke: Stroke) {
@@ -116,7 +143,7 @@ class HardwareInput(
         if (!ready || numeric || stroke.ctrl || stroke.alt || stroke.meta) return
         val letter = stroke.char?.takeIf { it <= '~' && it.isLetter() }
         if (letter == null || engine.composing()) return
-        engine.setScheme(scheme)
+        engine.writeScheme(scheme)
         switchedScheme = true
     }
 
@@ -132,7 +159,8 @@ class HardwareInput(
             alt = event.isAltPressed,
             meta = event.isMetaPressed,
             capsLock = event.isCapsLockOn,
-            repeat = event.repeatCount
+            repeat = event.repeatCount,
+            scanCode = event.scanCode
         )
     }
 
@@ -143,13 +171,19 @@ class HardwareInput(
     override val numeric: Boolean
         get() = EditorTraits.isNumeric(editor.inputType)
     override val fullWidth: Boolean
-        get() = settings.getBool(SettingKeys.AndroidFullWidth.STORAGE, SettingKeys.AndroidFullWidth.DEFAULT)
+        get() = settings.read(SettingKeys.AndroidFullWidth)
     override val direct: Boolean
         get() = languages.direct
     override val mode: Int
         get() = languages.mode
-    override val scheme: Int
-        get() = EngineConfigurator.fullKeyboardScheme(settings)
+    override val scheme: EngineScheme
+        get() {
+            val full = EngineConfigurator.fullKeyboardScheme(settings)
+            val gridZhuyin = full.spellsZhuyin && settings.keyboardType() != SettingsStore.KEYBOARD_26
+            return if (gridZhuyin) EngineScheme.QUANPIN else full
+        }
+    override val jis: Boolean
+        get() = jisKana(settings)
     override val panelOpen: Boolean
         get() = surface.panelOpen || openGrid() != null
     override val listOpen: Boolean
@@ -158,40 +192,26 @@ class HardwareInput(
         get() = openGrid()?.pageLength ?: surface.strip()?.pageLength ?: DEFAULT_PAGE
     override val page: Int
         get() = openGrid()?.currentPage ?: surface.strip()?.page ?: 0
-    override val split: CandidatePages?
-        get() {
-            val zhuyin = engine()?.zhuyinActive() == true
-            return openGrid()?.pagesNumberedFrom(if (zhuyin) 1 else 0) ?: surface.strip()?.pages
-        }
 
     override fun show(highlight: Int) {
-        surface.strip()?.highlight(highlight)
-        openGrid()?.highlight(highlight)
+        val grid = openGrid()
+        if (grid != null) grid.highlight(highlight) else surface.strip()?.highlight(highlight)
     }
 
-    override fun commit(text: String) {
-        editor.commit(text)
-    }
+    override fun commit(text: String) = writer.composed(text)
+    override fun literal(text: String) = writer.literal(text)
+    override fun finish(highlight: Int) = writer.finish(highlight)
+    override fun keyed() = writer.keyed()
+    override fun chose(index: Int) = writer.chose(index)
 
-    override fun commitPair(opening: String, closing: String) {
-        commit(opening + closing)
-        editor.moveLeft()
-    }
+    override fun punctuate(char: Char, literal: Boolean, highlight: Int) =
+        writer.hardwarePunctuation(char, literal, highlight)
 
     override fun refresh() = surface.refresh()
-
-    override fun keyed() = records.letterKey()
-
-    override fun chose(index: Int) {
-        if (languages.mode == MsimeEngine.MODE_CHINESE) records.selected(index)
-    }
-
-    override fun discardComposition() = editor.discardComposing()
 
     override fun closePanel() = surface.closePanel()
 
     override fun switchToEnglish() {
-        surface.leaveComposition()
         languages.toEnglish()
         surface.languageChanged()
         surface.notify(modeName(languages.mode))
@@ -208,15 +228,12 @@ class HardwareInput(
             Shortcut.CHARACTER_SET -> surface.toolbarAction("trad")
 
             Shortcut.JAPANESE -> {
-                surface.leaveComposition()
                 languages.toggleJapanese()
                 surface.languageChanged()
                 surface.notify(modeName(languages.mode))
             }
 
             Shortcut.ENGLISH_CANDIDATES -> {
-                if (!languages.offersEnglishCandidates) return false
-                surface.leaveComposition()
                 val mode = languages.toggleEnglishCandidates() ?: return false
                 surface.languageChanged()
                 surface.notify(modeName(mode))
@@ -225,7 +242,7 @@ class HardwareInput(
         return true
     }
 
-    override fun punctuationLocked() = surface.notify("标点已锁定")
+    override fun punctuationLocked() = surface.notify(R.string.punctuation_locked)
 
     private companion object {
         const val DEFAULT_PAGE = 6

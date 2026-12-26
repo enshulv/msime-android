@@ -28,7 +28,6 @@ class ClipboardSwitchTest {
 
     @Test
     fun switchingOffClearsEverythingIncludingPinnedEntries() {
-        switch.set(true)
         record()
         assertEquals(2, switch.entriesLostByDisabling())
         switch.set(false)
