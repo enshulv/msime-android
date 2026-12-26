@@ -138,6 +138,7 @@ er = "er"
 
 规则：
 
+- 行内的取舍由预编辑样式在先决定：`appearance.tsf_preedit_style` 为默认的 `raw` 时，行内是原始按键，`shuangpin_preedit_mode = "quanpin"` 只改预编辑条；要在行内看到全拼，样式要选 `pinyin`。上表 `quanpin` 一行的行内值以样式选了 `pinyin` 为前提。
 - 全拼显示按音节用 `'` 分开。单独的尾键显示它代表的声母。
 - 辅助码字母不参与转换，原样跟在所属音节后面，见 [helpcode.md](helpcode.md)〈预编辑与上屏〉。
 - 转换只改显示。回车上屏原文时，上屏的是原始按键。

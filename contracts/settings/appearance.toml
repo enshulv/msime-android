@@ -113,14 +113,13 @@ labels = ["显示拼音", "不显示"]
 
 [[setting]]
 key = "appearance.tsf_preedit_style"
-storage = "appearance.tsf_preedit_style"
+storage = "appearance.inline_preedit_style"
+migrated_from = "appearance.tsf_preedit_style"
 type = "enum"
-default = "pinyin"
+default = "raw"
 values = ["raw", "pinyin", "empty"]
 scope = "app"
 secret = false
-windows_default = "raw"
-default_reason = "安卓已发布版本的默认值不改"
 title = "行内预编辑样式"
 page = "appearance"
 section = "候选条"
