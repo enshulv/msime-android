@@ -16,14 +16,14 @@ order = 60
 
 [[setting]]
 key = "general.emoji_mixed_input"
-storage = "opt_mixed_emoji"
+storage = "general.emoji_mixed_input"
+migrated_from = "opt_mixed_emoji"
 type = "bool"
-default = true
+default = false
 scope = "engine"
 effect = "none"
 secret = false
 windows_default = false
-default_reason = "安卓已发布版本的默认值不改"
 title = "Emoji 混入候选"
 member = "mixed_emoji"
 option_id = 5
@@ -34,14 +34,14 @@ synonyms = ["表情"]
 
 [[setting]]
 key = "general.kaomoji_mixed_input"
-storage = "opt_mixed_kaomoji"
+storage = "general.kaomoji_mixed_input"
+migrated_from = "opt_mixed_kaomoji"
 type = "bool"
-default = true
+default = false
 scope = "engine"
 effect = "none"
 secret = false
 windows_default = false
-default_reason = "安卓已发布版本的默认值不改"
 title = "颜文字混入候选"
 member = "mixed_kaomoji"
 option_id = 6
@@ -193,3 +193,63 @@ effect = "none"
 secret = false
 title = "临时英文模式 Y"
 member = "y_mode"
+
+[[setting]]
+key = "utility.mixed_candidates"
+storage = "utility.mixed_candidates"
+type = "bool"
+default = true
+scope = "engine"
+effect = "none"
+secret = false
+title = "候选混输总开关"
+member = "mixed_candidates"
+page = "candidates"
+section = "候选混输"
+order = 50
+
+[[setting]]
+key = "general.cn_en_mixed_input_min_chars"
+storage = "general.cn_en_mixed_input_min_chars"
+type = "int"
+default = 5
+min = 1
+max = 8
+cpp_type = "int"
+scope = "engine"
+effect = "none"
+secret = false
+title = "混输英文最少字母数"
+summary = "几个字母起补全英文词"
+member = "cn_en_mixed_input_min_chars"
+page = "candidates"
+section = "候选混输"
+order = 61
+
+[[setting]]
+key = "general.cn_en_mixed_input_first_page_count"
+storage = "general.cn_en_mixed_input_first_page_count"
+type = "int"
+default = 1
+min = 1
+max = 3
+cpp_type = "int"
+scope = "engine"
+effect = "none"
+secret = false
+title = "首页英文候选数"
+member = "cn_en_mixed_input_first_page_count"
+page = "candidates"
+section = "候选混输"
+order = 62
+
+[[setting]]
+key = "utility.date_time_menu"
+storage = "utility.date_time_menu"
+type = "bool"
+default = false
+scope = "engine"
+effect = "none"
+secret = false
+title = "日期菜单入口"
+member = "date_time_menu"

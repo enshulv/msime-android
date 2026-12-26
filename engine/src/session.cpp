@@ -33,12 +33,11 @@ struct Session::Impl {
     Lookup lookup;
     T9Index t9;
 
-    ModeContext mode_context() const { return {options, schemes.of(options.scheme).traits()}; }
+    ModeContext mode_context() const { return {options, schemes.of(options.scheme).traits(), resources.phrases}; }
     CompositionEdit editing() const { return japanese_edit(options, composition.view()); }
 
     void forget_candidates() {
-        local.candidates.clear();
-        local.segments.clear();
+        local.forget();
         shown.clear();
     }
 
@@ -149,7 +148,7 @@ std::string Session::preedit() const {
     const CompositionView composition = impl_->composition.view();
     if (auto shown = impl_->modes.preedit(impl_->mode_context(), composition)) return *shown;
     const std::string typed = impl_->scheme().preedit(composition, impl_->local.helpcode);
-    return joined(impl_->local.segments) + pipeline::spelled_preedit(impl_->local.candidates, typed);
+    return joined(impl_->local.segments) + pipeline::spelled_preedit(impl_->shown, typed);
 }
 
 CompositionReading Session::reading() const {

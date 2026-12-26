@@ -31,6 +31,7 @@ int main(int argc, char **argv) {
     {
         Fixture fixture(argc, argv, "external");
         MsimeSession *s = fixture.s;
+        msime_set_option_by_key(s, "general.emoji_mixed_input", 1);
 
         CHECK(msime_submit_candidate(s, msime_composition_version(s), "cloud", "云端", "", 0) == 0);
         CHECK(msime_candidate_count(s) == 0);
@@ -91,7 +92,7 @@ int main(int argc, char **argv) {
         CHECK(std::string(msime_candidate_text(s, 1)) == "乙");
         CHECK(std::string(msime_candidate_source(s, 1)) == "cloud");
         CHECK(std::string(msime_candidate_text(s, 2)) == "甲");
-        CHECK(find(s, "丙") == 5);
+        CHECK(find(s, "丙") == 4);
 
         msime_clear(s);
         type_letters(s, "nihao");

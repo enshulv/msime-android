@@ -15,6 +15,7 @@ namespace msime {
 struct ModeContext {
     const SessionOptions &options;
     SchemeTraits traits;
+    const QuickPhrases *phrases = nullptr;
 };
 
 class Mode {

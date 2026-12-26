@@ -30,6 +30,7 @@ constexpr const char *kRadical = "radical";
 constexpr const char *kSuperJianpin = "superjianpin";
 constexpr const char *kConversion = "conversion";
 constexpr const char *kCorrection = "correction";
+constexpr const char *kLatin = "latin";
 } // namespace source
 
 enum class HanEdge { First, Last };
@@ -47,6 +48,7 @@ struct Candidate {
     bool marked = false;
     std::string word{};
     std::string spelling{};
+    int fixed_position = 0;
 };
 
 } // namespace msime
