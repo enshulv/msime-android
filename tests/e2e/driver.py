@@ -12,7 +12,6 @@ import keyboard
 
 PACKAGE = "app.msime.android.dev"
 SETTING_CONTRACTS = Path(__file__).resolve().parents[2] / "contracts" / "settings"
-IME = PACKAGE + "/app.msime.android.core.MsimeInputService"
 PAGE = PACKAGE + "/app.msime.android.e2e.E2eActivity"
 SETTINGS = PACKAGE + "/app.msime.android.settings.SettingsActivity"
 ID = PACKAGE + ":id/"
@@ -23,6 +22,7 @@ HARDWARE_KEYBOARD_WAIT = 30.0
 ROOT_ATTEMPTS = 5
 PREF_TIMEOUT = 3.0
 NO_FILE = "no such preferences file"
+BEING_WRITTEN = "preferences are being written"
 
 LOST_DEVICE = re.compile(
     r"^(?:adb(?:\.exe)?: |error: )(?:error: )?"
@@ -98,12 +98,16 @@ class Device:
         return self.shell(f"run-as {PACKAGE} sh -c {quoted}", data=data, check=check)
 
 
+def keyboard_of(listed, package=PACKAGE):
+    return next((name for name in listed.split() if name.startswith(package + "/")), None)
+
+
 def default_keyboard(device):
     return device.shell("settings get secure default_input_method", check=False).strip()
 
 
 def wrong_keyboard(current):
-    return Failure(f"当前输入法是 {current}", IME, current)
+    return Failure(f"当前输入法是 {current}", f"{PACKAGE} 的输入法", current)
 
 
 def load_average(device):
@@ -144,6 +148,37 @@ def setting_title(key):
             if setting["key"] == key:
                 return setting["title"]
     raise Failure(f"setting {key}", "declared in contracts/settings", "not declared")
+
+
+def read_settled(read, parse, what, listing):
+    deadline = time.monotonic() + PREF_TIMEOUT
+    while True:
+        raw = ""
+        try:
+            raw = read()
+            return parse(raw)
+        except Unreachable:
+            raise
+        except (RuntimeError, ValueError, ET.ParseError) as error:
+            if time.monotonic() > deadline:
+                raise Failure(what, "a readable file", f"{str(raw)[:200]!r} {error}; files: {listing()}")
+        time.sleep(0.1)
+
+
+def parse_prefs(raw):
+    if raw.strip() == NO_FILE:
+        return []
+    if raw.strip() == BEING_WRITTEN:
+        raise ValueError(BEING_WRITTEN)
+    return ET.fromstring(raw)
+
+
+def read_prefs(run, path):
+    backup = f"{path}.bak"
+    command = (f"ls shared_prefs >/dev/null && if [ -f {backup} ]; then echo {BEING_WRITTEN}; "
+               f"elif [ -f {path} ]; then cat {path}; elif [ -f {backup} ]; then echo {BEING_WRITTEN}; "
+               f"else echo {NO_FILE}; fi")
+    return read_settled(lambda: run(command), parse_prefs, f"preferences {path}", lambda: run("ls -a shared_prefs"))
 
 
 def prefs_xml(prefs):
@@ -210,12 +245,13 @@ class Session:
         self.put_soft_keyboard(self.soft_keyboard)
         d.shell("am wait-for-broadcast-idle", check=False)
         listed = wait_for("input method listed by the system", lambda: self.listed_keyboards())
+        self.ime = keyboard_of(" ".join(listed))
         for other in listed:
-            if other != IME:
+            if other != self.ime:
                 d.shell(f"ime disable {other}", check=False)
-        d.shell(f"ime enable {IME}; ime set {IME}")
+        d.shell(f"ime enable {self.ime}; ime set {self.ime}")
         current = default_keyboard(d)
-        if current != IME:
+        if current != self.ime:
             raise wrong_keyboard(current)
         d.adb("logcat", "-b", "all", "-c", check=False)
 
@@ -224,11 +260,11 @@ class Session:
 
     def listed_keyboards(self):
         listed = self.device.shell("ime list -a -s").split()
-        return listed if IME in listed else None
+        return listed if keyboard_of(" ".join(listed)) else None
 
     def require_default(self):
         current = default_keyboard(self.device)
-        if current and current != IME:
+        if current and not current.startswith(PACKAGE + "/"):
             raise wrong_keyboard(current)
 
     def start_page(self, field):
@@ -512,15 +548,7 @@ class Session:
             raise Failure("clipboard history", wanted, actual)
 
     def stored_prefs(self, file="msime_settings"):
-        path = f"shared_prefs/{file}.xml"
-        raw = self.device.run_as(f"ls shared_prefs >/dev/null && if [ -f {path} ]; then cat {path}; "
-                                 f"else echo {NO_FILE}; fi")
-        if raw.strip() == NO_FILE:
-            return {}
-        try:
-            root = ET.fromstring(raw)
-        except ET.ParseError:
-            raise Failure(f"preferences {path}", "a readable file", raw[:200])
+        root = read_prefs(self.device.run_as, f"shared_prefs/{file}.xml")
         return {node.get("name"): node.text if node.tag == "string" else node.get("value") for node in root}
 
     def pref(self, name, file="msime_settings"):
@@ -529,12 +557,7 @@ class Session:
     def expect_pref(self, name, check, description, file="msime_settings"):
         deadline = time.monotonic() + PREF_TIMEOUT
         while True:
-            try:
-                actual = self.pref(name, file)
-            except Failure:
-                if time.monotonic() > deadline:
-                    raise
-                continue
+            actual = self.pref(name, file)
             if check(actual) or time.monotonic() > deadline:
                 break
         self.observed.append({"expect": f"{name} {description}", "actual": actual})
@@ -685,7 +708,7 @@ class Session:
         self.device.shell("input keyevent KEYCODE_HOME")
         self.device.run_as(f"kill -9 {old}", check=False)
         wait_for("old process gone", lambda: old not in self.ime_pid().split())
-        self.device.shell(f"ime set {IME}")
+        self.device.shell(f"ime set {self.ime}")
 
     def rotate(self, landscape):
         self.device.shell(f"settings put system user_rotation {1 if landscape else 0}")

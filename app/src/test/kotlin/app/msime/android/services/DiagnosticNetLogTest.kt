@@ -5,11 +5,13 @@ import app.msime.android.credentials.CredentialStore
 import app.msime.android.credentials.CredentialVault
 import app.msime.android.credentials.softwareCipher
 import app.msime.android.data.dataExecutor
+import app.msime.android.net.DiagnosticNetLog
 import app.msime.android.net.FakeServer
 import app.msime.android.net.NetBody
 import app.msime.android.net.NetClient
 import app.msime.android.net.NetFeature
 import app.msime.android.net.NetRequest
+import app.msime.android.net.NetworkGate
 import app.msime.android.net.request
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
@@ -37,7 +39,7 @@ class DiagnosticNetLogTest {
     private val client by lazy {
         NetClient(
             settings,
-            { _, _ -> null },
+            NetworkGate({ _, _ -> true }, { true }, { false }),
             { it.run() },
             DiagnosticNetLog.of(context),
             credentials = CredentialVault(
@@ -83,6 +85,20 @@ class DiagnosticNetLogTest {
     }
 
     @Test
+    fun pathsAndParametersNeverReachTheLog() {
+        val text = logOfRequests { request("$it/MARKPATH/more?q=MARKQUERY&num=5#MARKFRAGMENT") }
+        assertAbsent(text, "MARKPATH", "MARKQUERY", "num=5", "MARKFRAGMENT", "http")
+    }
+
+    @Test
+    fun requestAndResponseBodiesNeverReachTheLog() {
+        val text = logOfRequests {
+            request(it, method = "POST", body = NetBody.Bytes("MARKBODY".toByteArray(), "text/plain"))
+        }
+        assertAbsent(text, "MARKBODY", "MARKREPLY", "MARKHEADERREPLY", "MARKERROR")
+    }
+
+    @Test
     fun whatTheUserTypedNeverReachesTheLog() {
         val pinyin = "nihaomarker"
         val words = "用户打的字"
@@ -95,6 +111,13 @@ class DiagnosticNetLogTest {
             )
         }
         assertAbsent(text, pinyin, words, encoded)
+    }
+
+    @Test
+    fun switchedOffNothingIsWritten() {
+        settings.setBool(SettingKeys.GeneralDiagnosticLog.STORAGE, false)
+        FakeServer { it.respond(200) }.use { client.execute(request(it.url)) }
+        assertEquals("", log())
     }
 
     @Test

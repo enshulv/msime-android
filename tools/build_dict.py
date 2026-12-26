@@ -305,6 +305,8 @@ def export_local_tables(src_dir, out_dir):
         prev = groups[parent].get(symbol)
         if prev is None or order < prev:
             groups[parent][symbol] = order
+    punctuation = groups["标点"]
+    punctuation.setdefault("￥", punctuation.get("·", 0))
     with open(os.path.join(out_dir, "symbols.tsv"), "w", encoding="utf-8", newline="\n") as f:
         for parent in order_names:
             items = sorted(groups[parent].items(), key=lambda kv: kv[1])

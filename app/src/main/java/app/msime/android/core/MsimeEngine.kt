@@ -1,6 +1,14 @@
 package app.msime.android.core
 
-import app.msime.android.engine.ModesNative
+import app.msime.android.engine.Departure
+import app.msime.android.engine.EngineScheme
+import app.msime.android.engine.EngineWrites
+import app.msime.android.engine.NativeHandle
+import app.msime.android.engine.bindHostServices
+import app.msime.android.engine.leave
+import app.msime.android.engine.phraseLabel
+import app.msime.android.engine.shownShortened
+import app.msime.android.privacy.RecordPermit
 
 class MsimeEngine : AutoCloseable {
     class Candidate internal constructor(
@@ -10,90 +18,118 @@ class MsimeEngine : AutoCloseable {
         @JvmField val consumed: Int,
         @JvmField val marked: Boolean = false
     ) {
-        val label: String get() = if (marked) "$text*" else text
+        val label: String
+            get() = when {
+                shownShortened(source) -> phraseLabel(text)
+                marked -> "$text*"
+                else -> text
+            }
     }
 
-    private var nativeHandle: Long = nativeCreate()
+    private val owned = NativeHandle(nativeCreate())
+
+    var mode = MODE_CHINESE
+        private set
+    var scheme = EngineScheme.QUANPIN
+        private set
+
+    @Volatile
+    var listChanged: () -> Unit = {}
 
     init {
-        ModesNative.nativeBindLunarCalendar(nativeHandle)
+        bindHostServices()
     }
 
-    @Synchronized
-    internal fun <T> withHandle(block: (Long) -> T): T = block(nativeHandle)
+    internal fun <T> withHandle(block: (Long) -> T): T = owned.use(block)
 
-    @Synchronized
     fun init(pinyinDict: String, englishDict: String, userDataDir: String): Boolean =
-        nativeInit(nativeHandle, pinyinDict, englishDict, userDataDir)
+        withHandle { nativeInit(it, pinyinDict, englishDict, userDataDir) }
 
-    @Synchronized
-    fun importUserDictionary(legacyPath: String): Boolean = nativeImportUserDictionary(nativeHandle, legacyPath)
+    fun importUserDictionary(legacyPath: String): Boolean = withHandle { nativeImportUserDictionary(it, legacyPath) }
+    fun unimportedUserLines(): Int = withHandle { nativeUnimportedUserLines(it) }
 
-    @Synchronized
-    fun importQuickPhrases(lines: String): Boolean = nativeImportQuickPhrases(nativeHandle, lines)
+    fun importQuickPhrases(lines: String): Boolean = withHandle { nativeImportQuickPhrases(it, lines) }
 
-    @Synchronized
-    fun loadWubi(wubiDict: String): Boolean = nativeLoadWubi(nativeHandle, wubiDict)
+    fun loadWubi(wubiDict: String): Boolean = withHandle { nativeLoadWubi(it, wubiDict) }
 
-    @Synchronized
-    fun loadZhuyin(zhuyinDict: String): Boolean = nativeLoadZhuyin(nativeHandle, zhuyinDict)
+    fun loadZhuyin(zhuyinDict: String): Boolean = withHandle { nativeLoadZhuyin(it, zhuyinDict) }
 
-    @Synchronized
-    fun setHelpcode(helpcodePath: String): Boolean = nativeSetHelpcode(nativeHandle, helpcodePath)
-
-    @Synchronized
-    fun setScheme(scheme: Int) = nativeSetScheme(nativeHandle, scheme)
-
-    @Synchronized
-    fun setShuangpin(index: Int) = nativeSetShuangpin(nativeHandle, index)
-
-    @Synchronized
-    fun setGrid(grid: Int) = nativeSetGrid(nativeHandle, grid)
-
-    @Synchronized
-    fun setMode(mode: Int) = nativeSetMode(nativeHandle, mode)
-
-    @Synchronized
-    fun setFuzzy(rules: Int) = nativeSetFuzzy(nativeHandle, rules)
-
-    @Synchronized
-    fun setOption(option: Int, value: Boolean) = nativeSetOption(nativeHandle, option, value)
-
-    @Synchronized
-    fun getOption(option: Int): Boolean = nativeGetOption(nativeHandle, option)
-
-    @Synchronized
-    fun setOptionByKey(key: String, value: Int): Boolean = nativeSetOptionByKey(nativeHandle, key, value)
-
-    @Synchronized
-    fun getOptionByKey(key: String): Int? {
-        val out = IntArray(1)
-        return if (nativeGetOptionByKey(nativeHandle, key, out)) out[0] else null
+    fun setHelpcode(helpcodePath: String): Boolean = withHandle {
+        EngineWrites.record { "helpcode $helpcodePath" }
+        nativeSetHelpcode(it, helpcodePath)
     }
 
-    @Synchronized
-    fun setOptionText(key: String, value: String): Boolean = nativeSetOptionText(nativeHandle, key, value)
+    fun setScheme(value: EngineScheme) = withHandle {
+        EngineWrites.record { "scheme ${value.id}" }
+        scheme = value
+        nativeSetScheme(it, value.id)
+    }
 
-    @Synchronized
-    fun getOptionText(key: String): String? = nativeGetOptionText(nativeHandle, key)
+    fun setShuangpin(index: Int) = withHandle {
+        EngineWrites.record { "shuangpin $index" }
+        nativeSetShuangpin(it, index)
+    }
 
-    @Synchronized
-    fun compositionVersion(): Long = nativeCompositionVersion(nativeHandle)
+    fun setGrid(grid: Int) = withHandle {
+        EngineWrites.record { "grid $grid" }
+        nativeSetGrid(it, grid)
+    }
 
-    @Synchronized
+    fun setMode(value: Int) = withHandle {
+        EngineWrites.record { "mode $value" }
+        mode = value
+        nativeSetMode(it, value)
+    }
+
+    fun setFuzzy(rules: Int) = withHandle {
+        EngineWrites.record { "fuzzy $rules" }
+        nativeSetFuzzy(it, rules)
+    }
+
+    fun setOption(option: Int, value: Boolean) = withHandle {
+        EngineWrites.record { "option $option $value" }
+        nativeSetOption(it, option, value)
+    }
+
+    fun getOption(option: Int): Boolean = withHandle { nativeGetOption(it, option) }
+
+    fun setOptionByKey(key: String, value: Int): Boolean = withHandle {
+        EngineWrites.record { "key $key $value" }
+        nativeSetOptionByKey(it, key, value)
+    }
+
+    fun getOptionByKey(key: String): Int? = withHandle {
+        val out = IntArray(1)
+        if (nativeGetOptionByKey(it, key, out)) out[0] else null
+    }
+
+    fun setOptionText(key: String, value: String): Boolean = withHandle {
+        EngineWrites.record { "text $key $value" }
+        nativeSetOptionText(it, key, value)
+    }
+
+    fun getOptionText(key: String): String? = withHandle { nativeGetOptionText(it, key) }
+
+    fun compositionVersion(): Long = withHandle { nativeCompositionVersion(it) }
+
     fun submitCandidate(version: Long, source: String, text: String, annotation: String, placement: Int): Boolean =
-        nativeSubmitCandidate(nativeHandle, version, source, text, annotation, placement)
+        withHandle { nativeSubmitCandidate(it, version, source, text, annotation, placement) }
 
-    @Synchronized
     fun withdrawCandidate(version: Long, source: String): Boolean =
-        nativeWithdrawCandidate(nativeHandle, version, source)
+        withHandle { nativeWithdrawCandidate(it, version, source) }
 
-    @Synchronized
-    fun reading(): CompositionReading {
-        val version = nativeCompositionVersion(nativeHandle)
-        val syllables = nativeReadingSyllables(nativeHandle)
-        val flags = nativeReadingFlags(nativeHandle)
-        return CompositionReading(
+    fun promoteCandidate(version: Long, chosen: String, pool: List<String>): Boolean =
+        submitCandidate(version, "jev", chosen, pool.joinToString(" "), PLACEMENT_PROMOTE)
+
+    fun newInput() {
+        leave(Departure.NEW_INPUT)
+    }
+
+    fun reading(): CompositionReading = withHandle {
+        val version = nativeCompositionVersion(it)
+        val syllables = nativeReadingSyllables(it)
+        val flags = nativeReadingFlags(it)
+        CompositionReading(
             syllables.mapIndexed { index, text -> Syllable(text, flags[index + 2]) },
             flags[0],
             flags[1],
@@ -101,119 +137,77 @@ class MsimeEngine : AutoCloseable {
         )
     }
 
-    @Synchronized
-    fun inputLetter(ch: Char): KeyResult = keyResult(nativeInputLetter(nativeHandle, ch))
+    fun inputLetter(ch: Char): KeyResult = withHandle { keyResult(nativeInputLetter(it, ch)) }
 
-    @Synchronized
-    fun inputLetterAsTyped(ch: Char): KeyResult = keyResult(nativeInputLetterAsTyped(nativeHandle, ch))
+    fun inputLetterAsTyped(ch: Char): KeyResult = withHandle { keyResult(nativeInputLetterAsTyped(it, ch)) }
 
-    @Synchronized
-    fun inputDigit(ch: Char): KeyResult = keyResult(nativeInputDigit(nativeHandle, ch))
+    fun inputDigit(ch: Char): KeyResult = withHandle { keyResult(nativeInputDigit(it, ch)) }
 
-    @Synchronized
-    fun setRaw(raw: String) = nativeSetRaw(nativeHandle, raw)
+    fun setRaw(raw: String) = withHandle { nativeSetRaw(it, raw) }
 
-    @Synchronized
-    fun backspace(): Boolean = nativeBackspace(nativeHandle)
+    fun backspace(): Boolean = withHandle { nativeBackspace(it) }
 
-    @Synchronized
-    fun clear() = nativeClear(nativeHandle)
+    fun preedit(): String = withHandle { nativePreedit(it) }
 
-    @Synchronized
-    fun preedit(): String = nativePreedit(nativeHandle)
+    fun raw(): String = withHandle { nativeRaw(it) }
 
-    @Synchronized
-    fun raw(): String = nativeRaw(nativeHandle)
+    fun composing(): Boolean = withHandle { nativeComposing(it) }
 
-    @Synchronized
-    fun composing(): Boolean = nativeComposing(nativeHandle)
+    fun candidates(): List<Candidate> = withHandle { parseCandidates(nativeCandidates(it)) }
 
-    @Synchronized
-    fun candidates(): List<Candidate> = parseCandidates(nativeCandidates(nativeHandle))
+    fun select(index: Int): String = withHandle { nativeSelect(it, index) }
 
-    @Synchronized
-    fun select(index: Int): String = nativeSelect(nativeHandle, index)
+    fun selectHan(index: Int, last: Boolean): String = withHandle { nativeSelectHan(it, index, last) }
 
-    @Synchronized
-    fun commitRaw(): String = nativeCommitRaw(nativeHandle)
+    fun space(): String = withHandle { nativeSpace(it) }
 
-    @Synchronized
-    fun selectHan(index: Int, last: Boolean): String = nativeSelectHan(nativeHandle, index, last)
+    fun deleteCandidate(permit: RecordPermit, text: String): Boolean =
+        permit.current && withHandle { nativeDeleteCandidate(it, text) }
 
-    @Synchronized
-    fun space(): String = nativeSpace(nativeHandle)
+    fun pinCandidate(permit: RecordPermit, text: String): Boolean =
+        permit.current && withHandle { nativePinCandidate(it, text) }
 
-    @Synchronized
-    fun deleteCandidate(text: String): Boolean = nativeDeleteCandidate(nativeHandle, text)
+    fun addUserWord(permit: RecordPermit, key: String, text: String): Boolean =
+        permit.current && withHandle { nativeAddUserWord(it, key, text) }
 
-    @Synchronized
-    fun pinCandidate(text: String): Boolean = nativePinCandidate(nativeHandle, text)
+    fun punctuation(ch: Char): String = withHandle { nativePunctuation(it, ch) }
 
-    @Synchronized
-    fun addUserWord(key: String, text: String): Boolean = nativeAddUserWord(nativeHandle, key, text)
+    fun saveUserDictionary() = withHandle { nativeSaveUserDictionary(it) }
 
-    @Synchronized
-    fun punctuation(ch: Char): String = nativePunctuation(nativeHandle, ch)
+    fun addQuickPhrase(code: String, text: String) = withHandle { nativeAddQuickPhrase(it, code, text) }
 
-    @Synchronized
-    fun closingPair(ch: Char): String = nativeClosingPair(nativeHandle, ch)
+    fun quickPhrases(): Array<String> = withHandle { nativeQuickPhrases(it) }
 
-    @Synchronized
-    fun saveUserDictionary() = nativeSaveUserDictionary(nativeHandle)
+    fun removeQuickPhrase(text: String): Boolean = withHandle { nativeRemoveQuickPhrase(it, text) }
 
-    @Synchronized
-    fun setContext(context: String) = nativeSetContext(nativeHandle, context)
+    fun userWords(): Array<String> = withHandle { nativeUserWords(it) }
 
-    @Synchronized
-    fun addQuickPhrase(code: String, text: String) = nativeAddQuickPhrase(nativeHandle, code, text)
+    fun removeUserWord(text: String): Boolean = withHandle { nativeRemoveUserWord(it, text) }
 
-    @Synchronized
-    fun quickPhrases(): Array<String> = nativeQuickPhrases(nativeHandle)
+    fun queryEmoji(keyword: String, limit: Int): Array<String> = withHandle { nativeQueryEmoji(it, keyword, limit) }
 
-    @Synchronized
-    fun removeQuickPhrase(text: String): Boolean = nativeRemoveQuickPhrase(nativeHandle, text)
+    fun queryKaomoji(keyword: String, limit: Int): Array<String> = withHandle { nativeQueryKaomoji(it, keyword, limit) }
 
-    @Synchronized
-    fun userWords(): Array<String> = nativeUserWords(nativeHandle)
+    fun querySymbols(keyword: String, limit: Int): Array<String> = withHandle { nativeQuerySymbols(it, keyword, limit) }
 
-    @Synchronized
-    fun removeUserWord(text: String): Boolean = nativeRemoveUserWord(nativeHandle, text)
+    fun emojiCategoryCount(): Int = withHandle { nativeEmojiCategoryCount() }
 
-    @Synchronized
-    fun queryEmoji(keyword: String, limit: Int): Array<String> = nativeQueryEmoji(nativeHandle, keyword, limit)
+    fun emojiCategoryName(index: Int): String = withHandle { nativeEmojiCategoryName(index) }
 
-    @Synchronized
-    fun queryKaomoji(keyword: String, limit: Int): Array<String> = nativeQueryKaomoji(nativeHandle, keyword, limit)
-
-    @Synchronized
-    fun querySymbols(keyword: String, limit: Int): Array<String> = nativeQuerySymbols(nativeHandle, keyword, limit)
-
-    @Synchronized
-    fun emojiCategoryCount(): Int = nativeEmojiCategoryCount()
-
-    @Synchronized
-    fun emojiCategoryName(index: Int): String = nativeEmojiCategoryName(index)
-
-    @Synchronized
     fun queryEmojiCategory(category: Int, limit: Int): Array<String> =
-        nativeQueryEmojiCategory(nativeHandle, category, limit)
+        withHandle { nativeQueryEmojiCategory(it, category, limit) }
 
-    @Synchronized
-    fun symbolGroupCount(): Int = nativeSymbolGroupCount()
+    fun symbolGroupCount(): Int = withHandle { nativeSymbolGroupCount() }
 
-    @Synchronized
-    fun symbolGroupName(group: Int): String = nativeSymbolGroupName(group)
+    fun symbolGroupName(group: Int): String = withHandle { nativeSymbolGroupName(group) }
 
-    @Synchronized
-    fun symbolGroupItems(group: Int): Array<String> = nativeSymbolGroupItems(group)
+    fun symbolGroupItems(group: Int): Array<String> = withHandle { nativeSymbolGroupItems(group) }
 
-    @Synchronized
-    override fun close() {
-        if (nativeHandle != 0L) {
-            nativeDestroy(nativeHandle)
-            nativeHandle = 0
-        }
-    }
+    fun userDataReadable(): Boolean = withHandle { nativeUserDataReadable(it) }
+
+    val closed: Boolean get() = withHandle { it == 0L }
+
+    override fun close() = owned.release(::nativeDestroy)
 
     class KeyResult internal constructor(val accepted: Boolean, val commit: String)
 
@@ -222,13 +216,14 @@ class MsimeEngine : AutoCloseable {
     class CompositionReading internal constructor(
         val syllables: List<Syllable>,
         val hasHelpcode: Boolean,
-        val takenByMode: Boolean,
+        val takenByQuickMode: Boolean,
         val version: Long
     )
 
     companion object {
         const val PLACEMENT_SECOND = 0
         const val PLACEMENT_PAGE_END = 1
+        const val PLACEMENT_PROMOTE = 2
 
         const val OPT_JIANPIN = 1
         const val OPT_SENTENCE = 2
@@ -247,12 +242,6 @@ class MsimeEngine : AutoCloseable {
         const val OPT_UPPERCASE_LITERAL = 15
         const val OPT_NINE_KEY_ENGLISH = 16
         const val OPT_HELPCODE = 17
-
-        const val SCHEME_QUANPIN = 0
-        const val SCHEME_SHUANGPIN = 1
-        const val SCHEME_NINE_KEY = 2
-        const val SCHEME_WUBI = 3
-        const val SCHEME_ZHUYIN = 4
 
         const val MODE_CHINESE = 0
         const val MODE_ENGLISH = 1
@@ -328,8 +317,6 @@ class MsimeEngine : AutoCloseable {
 
         @JvmStatic private external fun nativeBackspace(handle: Long): Boolean
 
-        @JvmStatic private external fun nativeClear(handle: Long)
-
         @JvmStatic private external fun nativePreedit(handle: Long): String
 
         @JvmStatic private external fun nativeRaw(handle: Long): String
@@ -339,8 +326,6 @@ class MsimeEngine : AutoCloseable {
         @JvmStatic private external fun nativeCandidates(handle: Long): Array<String>
 
         @JvmStatic private external fun nativeSelect(handle: Long, index: Int): String
-
-        @JvmStatic private external fun nativeCommitRaw(handle: Long): String
 
         @JvmStatic private external fun nativeSelectHan(handle: Long, index: Int, last: Boolean): String
 
@@ -354,15 +339,15 @@ class MsimeEngine : AutoCloseable {
 
         @JvmStatic private external fun nativePunctuation(handle: Long, ch: Char): String
 
-        @JvmStatic private external fun nativeClosingPair(handle: Long, ch: Char): String
+        @JvmStatic private external fun nativeUserDataReadable(handle: Long): Boolean
 
         @JvmStatic private external fun nativeImportUserDictionary(handle: Long, legacyPath: String): Boolean
+
+        @JvmStatic private external fun nativeUnimportedUserLines(handle: Long): Int
 
         @JvmStatic private external fun nativeImportQuickPhrases(handle: Long, lines: String): Boolean
 
         @JvmStatic private external fun nativeSaveUserDictionary(handle: Long)
-
-        @JvmStatic private external fun nativeSetContext(handle: Long, context: String)
 
         @JvmStatic private external fun nativeAddQuickPhrase(handle: Long, code: String, text: String)
 

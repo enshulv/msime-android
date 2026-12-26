@@ -2,25 +2,20 @@ package app.msime.android.handwriting
 
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.choose
+import app.msime.android.settings.read
 
 class HandwritingPreferences(private val store: SettingsStore) {
     val enabled: Boolean
-        get() = store.getBool(
-            SettingKeys.AndroidHandwritingEnabled.STORAGE,
-            SettingKeys.AndroidHandwritingEnabled.DEFAULT
-        )
+        get() = store.read(SettingKeys.AndroidHandwritingEnabled)
 
     val language: HandwritingLanguage
         get() = HandwritingLanguage.of(
-            store.getString(
-                SettingKeys.AndroidHandwritingLanguage.STORAGE,
-                SettingKeys.AndroidHandwritingLanguage.DEFAULT
-            ) ?: SettingKeys.AndroidHandwritingLanguage.DEFAULT
+            store.choose(SettingKeys.AndroidHandwritingLanguage)
         )
 
     val strokeWidthDp: Int
-        get() = store.getInt(
-            SettingKeys.AndroidHandwritingStrokeWidth.STORAGE,
-            SettingKeys.AndroidHandwritingStrokeWidth.DEFAULT
+        get() = store.read(
+            SettingKeys.AndroidHandwritingStrokeWidth
         ).coerceIn(SettingKeys.AndroidHandwritingStrokeWidth.MIN, SettingKeys.AndroidHandwritingStrokeWidth.MAX)
 }

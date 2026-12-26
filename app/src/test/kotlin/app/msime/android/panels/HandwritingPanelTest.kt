@@ -6,11 +6,12 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import app.msime.android.R
 import app.msime.android.handwriting.HandwritingNotice
 import app.msime.android.handwriting.HandwritingState
+import app.msime.android.handwriting.ModelDownload
 import app.msime.android.handwriting.NoticeAction
 import app.msime.android.handwriting.Stroke
-import app.msime.android.handwriting.publishedModels
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -147,7 +148,7 @@ class HandwritingPanelTest {
     @Test
     fun eachProblemShowsItsMessageAndWayOut() {
         actions.clear()
-        show(HandwritingNotice.ModelMissing(publishedModels.values.first()))
+        show(HandwritingNotice.ModelMissing(ModelDownload(18_680_168, R.string.credit_tegaki, R.string.licence_lgpl)))
         assertTrue(visibleText().any { "需要下载手写模型" in it && "19 MB" in it && "LGPL-2.1" in it && "Tegaki" in it })
         key("下载").performClick()
         key("导入").performClick()
