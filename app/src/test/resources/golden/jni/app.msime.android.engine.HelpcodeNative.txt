@@ -1,0 +1,6 @@
+inputPagedHelpcode (JCI)Z static=true
+layoutTemplate (JI)Ljava/lang/String; static=true
+loadLayout (JLjava/lang/String;Ljava/lang/String;)[Ljava/lang/String; static=true
+preeditFull (J)Ljava/lang/String; static=true
+setTable (JILjava/lang/String;)Z static=true
+takesSemicolon (J)Z static=true

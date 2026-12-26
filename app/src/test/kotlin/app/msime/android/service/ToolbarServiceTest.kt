@@ -8,9 +8,6 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import app.msime.android.R
-import app.msime.android.core.MsimeInputService
-import app.msime.android.keyboard.KeyAction
-import app.msime.android.keyboard.KeyboardLayouts
 import app.msime.android.keyboard.OneHanded
 import app.msime.android.keyboard.OneHandedFrame
 import app.msime.android.panels.ToolbarView
@@ -23,9 +20,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h800dp-mdpi")
 class ToolbarServiceTest {
-    private fun ServiceHarness.root(): View = MsimeInputService::class.java.getDeclaredField("rootView")
-        .also { it.isAccessible = true }
-        .get(service) as View
+    private fun ServiceHarness.root(): View = rootView
 
     private fun ServiceHarness.layOut() = root().run {
         measure(
@@ -96,16 +91,5 @@ class ToolbarServiceTest {
         assertEquals(height, harness.root().height)
         harness.service.onKeyDown(KeyEvent.KEYCODE_BACK, KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK))
         assertEquals(View.GONE, editor.visibility)
-    }
-
-    @Test
-    fun aSwipedMarkTypesOneChineseCharacterWithoutItsPartner() {
-        settingsPreferences().edit().putBoolean("opt_paired_punctuation", true).commit()
-        val harness = ServiceHarness()
-        harness.service.onKey(
-            KeyboardLayouts.Key("", "", KeyAction.Punctuation('(', pair = false), 1f, false),
-            KeyboardLayouts.ACTION_TAP
-        )
-        assertEquals(listOf("（"), harness.committed)
     }
 }

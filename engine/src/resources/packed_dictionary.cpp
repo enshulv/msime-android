@@ -252,32 +252,22 @@ bool PackedDictionary::block_start(const KeyIndex &index, size_t block, std::str
     return read_block_head(index.keys.data, index.keys.size, offset, key);
 }
 
-template <class Visit>
-void PackedDictionary::walk_block(const KeyIndex &index, size_t block, std::string &code, Visit visit) const {
+std::vector<PackedDictionary::Key> PackedDictionary::block_keys(const KeyIndex &index, size_t block) const {
+    std::vector<Key> keys;
     const size_t count = std::min(kBlockKeys, index.key_count - block * kBlockKeys);
     size_t offset = read_u32(index.blocks.data + block * 8);
     size_t first = read_u32(index.blocks.data + block * 8 + 4);
-    code.clear();
+    std::string current;
     for (size_t i = 0; i < count; ++i) {
         size_t members = 0;
-        if (!read_front_coded(index.keys.data, index.keys.size, offset, code) ||
+        if (!read_front_coded(index.keys.data, index.keys.size, offset, current) ||
             !read_varint(index.keys.data, index.keys.size, offset, members)) {
-            return;
+            break;
         }
-        if (first > index.posting_count || members > index.posting_count - first) return;
-        if (!visit(first, members)) return;
+        if (first > index.posting_count || members > index.posting_count - first) break;
+        keys.push_back({current, first, members});
         first += members;
     }
-}
-
-std::vector<PackedDictionary::Key> PackedDictionary::block_keys(const KeyIndex &index, size_t block) const {
-    std::vector<Key> keys;
-    keys.reserve(kBlockKeys);
-    std::string code;
-    walk_block(index, block, code, [&](size_t first, size_t count) {
-        keys.push_back({code, first, count});
-        return true;
-    });
     return keys;
 }
 
@@ -299,15 +289,13 @@ size_t PackedDictionary::block_at_or_before(const KeyIndex &index, std::string_v
 bool PackedDictionary::find(const KeyIndex &index, std::string_view code, Key &out) const {
     const size_t block = block_at_or_before(index, code);
     if (block >= index.block_count()) return false;
-    std::string current;
-    bool found = false;
-    walk_block(index, block, current, [&](size_t first, size_t count) {
-        if (current < code) return true;
-        found = current == code;
-        if (found) out = {current, first, count};
-        return false;
-    });
-    return found;
+    for (auto &key : block_keys(index, block)) {
+        if (key.code == code) {
+            out = std::move(key);
+            return true;
+        }
+    }
+    return false;
 }
 
 bool PackedDictionary::text_at(uint32_t id, std::string &out) const {
@@ -328,50 +316,11 @@ uint32_t PackedDictionary::weight_id_of(size_t index) const {
     return read_le(entries_.data + index * stride_ + kIdWidth, weight_width_);
 }
 
-const std::string *PackedDictionary::cached_text(uint32_t id, TextCache &cache) const {
-    if (id >= text_count_) return nullptr;
-    const size_t block = id / kBlockTexts;
-    if (cache.block_ != block) {
-        cache.block_ = block;
-        cache.offset_ = read_u32(text_blocks_.data + block * 4);
-        cache.texts_.clear();
-    }
-    while (cache.texts_.size() <= id % kBlockTexts) {
-        std::string next = cache.texts_.empty() ? std::string() : cache.texts_.back();
-        if (!read_front_coded(text_data_.data, text_data_.size, cache.offset_, next)) {
-            cache.block_ = static_cast<size_t>(-1);
-            return nullptr;
-        }
-        cache.texts_.push_back(std::move(next));
-    }
-    return &cache.texts_[id % kBlockTexts];
-}
-
-int64_t PackedDictionary::weight_of(size_t index) const {
-    if (index >= entry_count_) return 0;
-    const uint32_t weight_id = weight_id_of(index);
-    return weight_id < weight_count_ ? static_cast<int64_t>(read_u64(weights_.data + size_t{weight_id} * 8)) : 0;
-}
-
-bool PackedDictionary::entry_at(size_t index, std::string_view code, TextCache &cache, PackedEntry &out) const {
-    if (index >= entry_count_ || weight_id_of(index) >= weight_count_) return false;
-    const std::string *text = cached_text(text_id_of(index), cache);
-    if (!text) return false;
-    out.code = code;
-    out.text = *text;
-    out.weight = weight_of(index);
-    return read_details(index, out);
-}
-
 bool PackedDictionary::read_entry(size_t index, PackedEntry &out) const {
     if (index >= entry_count_) return false;
     const uint32_t weight_id = weight_id_of(index);
     if (weight_id >= weight_count_ || !text_at(text_id_of(index), out.text)) return false;
     out.weight = static_cast<int64_t>(read_u64(weights_.data + size_t{weight_id} * 8));
-    return read_details(index, out);
-}
-
-bool PackedDictionary::read_details(size_t index, PackedEntry &out) const {
     const unsigned char *cursor = entries_.data + index * stride_ + kIdWidth + weight_width_;
     if (flags_ & kHasFlags) out.flags = *cursor++;
     if (flags_ & kHasNotes) {
@@ -412,17 +361,24 @@ bool PackedDictionary::has_prefix(std::string_view prefix) const {
     if (!is_open() || codes_.block_count() == 0) return false;
     size_t block = block_at_or_before(codes_, prefix);
     if (block >= codes_.block_count()) block = 0;
-    std::string code;
-    bool reached = false;
-    bool starts = false;
-    for (size_t i = block; !reached && i < codes_.block_count() && i < block + 2; ++i) {
-        walk_block(codes_, i, code, [&](size_t, size_t) {
-            reached = code >= prefix;
-            if (reached) starts = starts_with(code, prefix);
-            return !reached;
-        });
+    for (size_t i = block; i < codes_.block_count() && i < block + 2; ++i) {
+        for (const auto &key : block_keys(codes_, i)) {
+            if (key.code >= prefix) return starts_with(key.code, prefix);
+        }
     }
-    return starts;
+    return false;
+}
+
+int64_t PackedDictionary::weight_at_rank(size_t rank) const {
+    if (!is_open() || rank >= entry_count_) return 0;
+    std::vector<int64_t> weights;
+    weights.reserve(entry_count_);
+    for (size_t i = 0; i < entry_count_; ++i) {
+        weights.push_back(static_cast<int64_t>(read_u64(weights_.data + size_t{weight_id_of(i)} * 8)));
+    }
+    const auto found = weights.begin() + static_cast<std::ptrdiff_t>(rank);
+    std::nth_element(weights.begin(), found, weights.end(), std::greater<int64_t>());
+    return *found;
 }
 
 std::vector<PackedEntry> PackedDictionary::lookup(std::string_view code, size_t limit) const {
@@ -435,24 +391,6 @@ std::vector<PackedEntry> PackedDictionary::lookup(std::string_view code, size_t 
         if (read_entry(key.first + i, entry)) result.push_back(std::move(entry));
     }
     return result;
-}
-
-void PackedDictionary::visit_codes(std::string_view prefix, const CodeVisitor &visit) const {
-    if (!is_open() || codes_.block_count() == 0) return;
-    size_t block = block_at_or_before(codes_, prefix);
-    if (block >= codes_.block_count()) block = 0;
-    std::string code;
-    bool past = false;
-    for (; !past && block < codes_.block_count(); ++block) {
-        walk_block(codes_, block, code, [&](size_t first, size_t count) {
-            if (starts_with(code, prefix)) {
-                visit({code, first, count});
-            } else {
-                past = std::string_view(code) > prefix;
-            }
-            return !past;
-        });
-    }
 }
 
 std::vector<PackedEntry> PackedDictionary::lookup_alias(std::string_view alias, size_t limit,

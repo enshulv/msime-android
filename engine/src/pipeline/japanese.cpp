@@ -1,6 +1,8 @@
 #include "pipeline/japanese.h"
+#include "msime/types/scheme_traits.h"
 
 #include "arrangement/japanese.h"
+#include "learning/japanese_order.h"
 #include "lookup/japanese.h"
 #include "query/japanese_input.h"
 #include "schemes/scheme.h"
@@ -19,30 +21,29 @@ LocalCandidates japanese(const Query &query, size_t prefix) {
     const JapaneseMatches matches =
         dictionary && dictionary->loaded() ? match_japanese(*dictionary, reading) : JapaneseMatches{};
     local.candidates = arrangement::order_japanese(matches, reading);
+    for (const auto &part : reading.kana) local.kana += part;
+    if (query.resources.user) learning::arrange_japanese(local.candidates, *query.resources.user, reading);
     if (local.candidates.empty()) {
         local.candidates.push_back(
-            Candidate{reading.keys, reading.keys, source::kRaw, "", 0.0, reading.consumed_all, true, 0, false});
+            Candidate{reading.keys, reading.keys, Source::Raw, "", 0.0, reading.consumed_all, true, 0, false});
     }
     return local;
 }
 
 LocalCandidates pinyin_behind_guide(const Query &query, const ModeSet &modes, Lookup &lookup, T9Index &t9) {
-    static const std::unique_ptr<Scheme> quanpin = make_quanpin_scheme();
+    static const NamedScheme stand_in = make_scheme_behind_guide();
     static const std::vector<FixedSpan> nothing_fixed;
     const std::string keys = query.composition.keys.substr(1);
     const std::string typed = query.composition.literal().substr(1);
     SessionOptions options = query.options;
     options.mode = InputMode::Chinese;
-    options.scheme = InputScheme::Quanpin;
+    options.scheme = stand_in.name;
     LocalCandidates local;
     if (!keys.empty()) {
-        const Query inner{{keys, typed, kCaretAtEnd, nothing_fixed},
-                          options,
-                          quanpin->traits(),
-                          query.resources,
-                          query.now,
-                          query.context};
-        local = find_local(inner, modes, *quanpin, lookup, t9, {});
+        CompositionView behind{keys, typed, kCaretAtEnd, nothing_fixed};
+        behind.listing = query.composition.listing;
+        const Query inner{behind, options, traits_of(stand_in.name), query.resources, query.now};
+        local = find_local(inner, modes, *stand_in.scheme, lookup, t9, {});
         if (local.mixed) local.candidates = arranged(*local.mixed, local.mixed->sources);
         local.mixed.reset();
         for (auto &candidate : local.candidates) ++candidate.consumed_raw;
