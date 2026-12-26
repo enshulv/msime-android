@@ -29,8 +29,8 @@ class Replay {
     Replay(std::string dict_dir, const std::string &user_path) : dict_dir_(std::move(dict_dir)) {
         std::filesystem::remove_all(user_path);
         session_ = msime_create();
-        const std::string pinyin = dict_dir_ + "/pinyin.dict";
-        const std::string english = dict_dir_ + "/english.dict";
+        const std::string pinyin = dict_dir_ + "/pinyin.msd";
+        const std::string english = dict_dir_ + "/english.msd";
         if (!msime_init(session_, pinyin.c_str(), english.c_str(), user_path.c_str())) {
             std::fprintf(stderr, "cannot load %s\n", pinyin.c_str());
             std::exit(2);
@@ -48,7 +48,7 @@ class Replay {
         require(msime_load_wubi_dict(session_, (dict_dir_ + "/" + name).c_str()), name);
     }
 
-    void load_zhuyin() { require(msime_load_zhuyin_dict(session_, (dict_dir_ + "/zhuyin.dict").c_str()), "zhuyin"); }
+    void load_zhuyin() { require(msime_load_zhuyin_dict(session_, (dict_dir_ + "/zhuyin.msd").c_str()), "zhuyin"); }
 
     void helpcode(const std::string &name) {
         if (name.empty()) {
@@ -553,7 +553,9 @@ void group_grid(Replay &replay) {
 
 void group_wubi(Replay &replay) {
     for (const char *table : {"wubi.dict", "wubi98.dict", "wubixsj.dict"}) {
-        replay.load_wubi(table);
+        const std::string name = table;
+        const std::string file = name.substr(0, name.find('.'));
+        replay.load_wubi((file == "wubi" ? "wubi86" : file) + ".msd");
         Options options;
         options.scheme = 3;
         replay.begin(std::string("wubi ") + table, options);

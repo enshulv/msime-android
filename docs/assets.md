@@ -10,16 +10,16 @@
 |---|---|---|
 | `assets/dict/emoji.tsv` | tools/build_dict.py 的 export_local_tables（从 MSIME-Windows 的 others.db 导出）；仓内没有记录该库的上游与许可 | unknown |
 | `assets/dict/emoji_catalog.tsv` | tools/build_dict.py 的 export_local_tables（从 MSIME-Windows 的 others.db 导出）；仓内没有记录该库的上游与许可 | unknown |
-| `assets/dict/english.dict` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成 | unknown |
+| `assets/dict/english.msd` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变 | unknown |
 | `assets/dict/kaomoji.tsv` | tools/build_dict.py 的 export_local_tables（从 MSIME-Windows 的 others.db 导出）；仓内没有记录该库的上游与许可 | unknown |
-| `assets/dict/pinyin.dict` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成 | unknown |
-| `assets/dict/radical.tsv` | tools/build_mode_tables.py：kfcd/chaizi 的部件表、mozillazg/pinyin-data 的读音，字频取本仓 pinyin.dict | CC-BY-3.0 AND MIT |
+| `assets/dict/pinyin.msd` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变 | unknown |
+| `assets/dict/radical.tsv` | tools/build_mode_tables.py：kfcd/chaizi 的部件表、mozillazg/pinyin-data 的读音，字频取本仓 pinyin.msd | CC-BY-3.0 AND MIT |
 | `assets/dict/symbol_codes.tsv` | tools/build_mode_tables.py：msime-seed-dicts 的 sources/symbols/（万象符号表、typst/codex 符号名、symbol-names.tsv） | CC-BY-4.0 AND LGPL-3.0-only AND Apache-2.0 AND MPL-2.0 |
 | `assets/dict/symbols.tsv` | tools/build_dict.py 的 export_local_tables（从 MSIME-Windows 的 others.db 导出）；仓内没有记录该库的上游与许可 | unknown |
-| `assets/dict/wubi.dict` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成 | unknown |
-| `assets/dict/wubi98.dict` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成 | unknown |
-| `assets/dict/wubixsj.dict` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成 | unknown |
-| `assets/dict/zhuyin.dict` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成 | unknown |
+| `assets/dict/wubi86.msd` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变 | unknown |
+| `assets/dict/wubi98.msd` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变 | unknown |
+| `assets/dict/wubixsj.msd` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变 | unknown |
+| `assets/dict/zhuyin.msd` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变 | unknown |
 | `assets/helpcode/NOTICE-jiajia.md` | 随码表一起带入的说明文件；仓内没有记录这份文字本身的许可 | unknown |
 | `assets/helpcode/NOTICE.md` | 随码表一起带入的说明文件；仓内没有记录这份文字本身的许可 | unknown |
 | `assets/helpcode/jiajia.txt` | app/src/main/assets/helpcode/NOTICE-jiajia.md：部分条目来自商业软件安装包，未获再分发授权 | unknown |

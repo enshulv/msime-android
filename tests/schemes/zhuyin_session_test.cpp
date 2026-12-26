@@ -345,7 +345,7 @@ int main(int argc, char **argv) {
     {
         Fixture fixture(argc, argv, "zhuyin_session");
         MsimeSession *s = fixture.s;
-        const std::string zhuyin = fixture.dict_dir + "/zhuyin.dict";
+        const std::string zhuyin = fixture.dict_dir + "/zhuyin.msd";
         CHECK(msime_load_zhuyin_dict(s, zhuyin.c_str()) == 1);
         msime_set_scheme(s, 4);
         for (auto *test : {composes_one_syllable,

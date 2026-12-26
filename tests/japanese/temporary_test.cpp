@@ -4,7 +4,7 @@ int main(int argc, char **argv) {
     const std::string dict_dir = argc > 1 ? argv[1] : "../../app/src/main/assets/dict";
     {
         Japanese jp(nullptr, msime::InputMode::Chinese);
-        CHECK(jp.pinyin.load(dict_dir + "/pinyin.dict"));
+        CHECK(jp.pinyin.load(dict_dir + "/pinyin.msd"));
         jp.type("Rka");
         CHECK(jp.index_of("か") < 0);
         CHECK(jp.session.preedit().find('R') == std::string::npos);
@@ -13,7 +13,7 @@ int main(int argc, char **argv) {
     {
         Japanese jp("J", msime::InputMode::Chinese);
         jp.switch_temporary_japanese_on();
-        CHECK(jp.pinyin.load(dict_dir + "/pinyin.dict"));
+        CHECK(jp.pinyin.load(dict_dir + "/pinyin.msd"));
         jp.type("Rhashi");
         CHECK_TEXTS(jp, 2, "橋", "箸");
         CHECK_TEXT(jp.session.space(), "橋");
@@ -45,7 +45,7 @@ int main(int argc, char **argv) {
     {
         Japanese jp("J");
         jp.switch_temporary_japanese_on();
-        CHECK(jp.pinyin.load(dict_dir + "/pinyin.dict"));
+        CHECK(jp.pinyin.load(dict_dir + "/pinyin.msd"));
         jp.type("Rni");
         CHECK_TEXT(jp.pick("你"), "你");
         CHECK(!jp.session.composing());

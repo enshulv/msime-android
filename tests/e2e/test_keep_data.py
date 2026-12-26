@@ -129,6 +129,22 @@ class EveryWayOfLosingData(unittest.TestCase):
         self.assertEqual(["./files/user.db", "hao|好", "n", "theme"],
                          sorted(i["item"] for i in upgrade.lost(before, after)))
 
+    def test_a_retired_dictionary_may_go_but_nothing_else_beside_it(self):
+        before = {"prefs": {}, "databases": {}, "files": ["./files/dict/pinyin.dict", "./files/dict/radical.tsv"]}
+        after = {"prefs": {}, "databases": {}, "files": []}
+        self.assertEqual(["./files/dict/radical.tsv"], [i["item"] for i in upgrade.lost(before, after)])
+
+    def test_a_learned_word_missing_from_the_journal_is_listed_and_renumbering_is_not(self):
+        def state(*lines):
+            return {"files": [], "prefs": {}, "databases": {},
+                    "journal": ["H\tmsime-userdata\t1\tjournal\t00", *lines]}
+
+        before = state("1\tentry\tpinyin\tshi'jie\t时节\t1\taa", "2\tentry\tpinyin\twqa\t低\t1\tbb")
+        self.assertEqual([], upgrade.lost(before, state("7\tentry\tpinyin\twqa\t低\t1\tcc",
+                                                        "8\tentry\tpinyin\tshi'jie\t时节\t1\tdd")))
+        self.assertEqual(["entry\tpinyin\twqa\t低\t1"],
+                         [i["item"] for i in upgrade.lost(before, state("1\tentry\tpinyin\tshi'jie\t时节\t1\taa"))])
+
 
 class Recorder:
     def __init__(self, listed_after=0):
