@@ -1,0 +1,57 @@
+H	msime-userdata	1	journal	96c73a7e
+1	entry	pinyin	shi'jie	视界	1	0	added	0	4637cf70
+2	entry	pinyin	shi'jie	视界	2	0	added	0	3c9c1ed3
+3	entry	pinyin	shi'jie	视界	3	0	added	0	150551b2
+4	entry	pinyin	ni'hao	泥蒿	1	0	added	0	72318bc5
+5	entry	pinyin	ni'hao	泥蒿	2	0	added	0	44977f83
+6	entry	pinyin	ni'hao	泥蒿	3	0	added	0	afa510cb
+7	entry	pinyin	shi'jie	师姐	1	0	added	0	95ac1b34
+8	entry	pinyin	shi'jie	师姐	2	0	added	0	d4c3189d
+9	entry	pinyin	shi'jie	师姐	3	0	added	0	fd5a57fc
+10	entry	pinyin	zhong'wen	中温	1	0	added	0	97ad4c96
+11	entry	pinyin	zhong'wen	中温	2	0	added	0	495cdc6c
+12	entry	pinyin	zhong'wen	中温	3	0	added	0	41e618a1
+13	entry	pinyin	ggi	环	1	0	added	0	9de14cab
+14	entry	pinyin	ggi	环	2	0	added	0	fb8c9d28
+15	entry	pinyin	ggi	环	3	0	added	0	1e8013de
+16	entry	pinyin	ggn	瑟	10000000	0	added	0	35acb18d
+17	entry	pinyin	ggx	琵	1	0	added	0	bc6ef35d
+18	remove	pinyin	ggx	琵	75d6da73
+19	entry	pinyin	yyi	谅	1	0	added	0	26d3fd41
+20	entry	pinyin	yyi	谅	2	0	added	0	ef037b9e
+21	entry	pinyin	yyi	谅	3	0	added	0	0a0ff568
+22	entry	pinyin	yyn	访	10000000	0	added	0	9216f7a3
+23	entry	pinyin	yyv	廊	1	0	added	0	5ef2d8b9
+24	remove	pinyin	yyv	廊	5fb2afcd
+25	entry	pinyin	wqc	爸	1	0	added	0	fd387bfc
+26	entry	pinyin	wqc	爸	2	0	added	0	095ceea7
+27	entry	pinyin	wqc	爸	3	0	added	0	ec506051
+28	entry	pinyin	wqf	釜	10000000	0	added	0	af5cc599
+29	entry	pinyin	wqk	佝	1	0	added	0	e61b470d
+30	remove	pinyin	wqk	佝	2e9c890c
+31	entry	pinyin	ㄋㄧˇ	抳	1	0	added	0	dc1a5e01
+32	entry	pinyin	ㄋㄧˇ	抳	2	0	added	0	966324fb
+33	entry	pinyin	ㄋㄧˇ	抳	3	0	added	0	1964f092
+34	entry	pinyin	ㄋㄧˇ	鑈	10000000	0	added	0	ec195de4
+35	entry	pinyin	ㄋㄧˇ	隬	1	0	added	0	9c02fafa
+36	remove	pinyin	ㄋㄧˇ	隬	23271cb7
+37	entry	pinyin	ㄅㄚ	吧	1	0	added	0	434ef8c6
+38	entry	pinyin	ㄅㄚ	吧	2	0	added	0	32385a66
+39	entry	pinyin	ㄅㄚ	吧	3	0	added	0	734692b9
+40	entry	pinyin	ㄅㄚ	八年	10000000	0	added	0	da04ea90
+41	entry	pinyin	ㄅㄚ	八卦	1	0	added	0	d0f95022
+42	remove	pinyin	ㄅㄚ	八卦	9ee49978
+43	entry	pinyin	ㄧˋ	亦	1	0	added	0	f1fc67a2
+44	entry	pinyin	ㄧˋ	亦	2	0	added	0	34ae22ca
+45	entry	pinyin	ㄧˋ	亦	3	0	added	0	6050299f
+46	entry	pinyin	ㄧˋ	易	10000000	0	added	0	1a66785d
+47	entry	pinyin	ㄧˋ	益	1	0	added	0	a17e3eec
+48	remove	pinyin	ㄧˋ	益	b5630e1e
+49	entry	pinyin	head	head	10000000	0	added	0	b7eb4c46
+50	entry	pinyin	words	words	10000000	0	added	0	a834b6f7
+51	entry	pinyin	nihon	ニホン	1	0	added	0	94603589
+52	entry	pinyin	nihon	ニホン	2	0	added	0	35b9d8fb
+53	entry	pinyin	nihon	ニホン	3	0	added	0	550e83d5
+54	entry	pinyin	sakura	サクラ	1	0	added	0	caf45e8e
+55	entry	pinyin	sakura	サクラ	2	0	added	0	1405ce74
+56	entry	pinyin	sakura	サクラ	3	0	added	0	1cbf0ab9

@@ -4,6 +4,8 @@
  */
 package app.msime.android.home
 
+import android.content.res.Resources
+import app.msime.android.R
 import app.msime.android.data.statistics.DayStats
 import app.msime.android.data.statistics.HourStats
 import java.time.LocalDate
@@ -40,13 +42,20 @@ fun recentDays(days: List<DayStats>, today: LocalDate): List<DayStats> {
     return days.filter { it.recorded && it.date in first..today }.sortedByDescending { it.date }
 }
 
-fun formatDuration(millis: Long): String = when {
-    millis < MINUTE -> "不足 1 分钟"
-    millis < 10 * MINUTE -> String.format(Locale.ROOT, "%.1f 分钟", millis.toDouble() / MINUTE)
-    millis < HOUR -> "${millis / MINUTE} 分钟"
-    else -> "${millis / HOUR} 小时 ${millis % HOUR / MINUTE} 分"
+fun formatDuration(resources: Resources, millis: Long): String = when {
+    millis < MINUTE -> resources.getString(R.string.duration_under_minute)
+
+    millis < 10 * MINUTE -> resources.getString(
+        R.string.duration_minutes_tenths,
+        String.format(Locale.ROOT, "%.1f", millis.toDouble() / MINUTE)
+    )
+
+    millis < HOUR -> resources.getString(R.string.duration_minutes_tenths, (millis / MINUTE).toString())
+
+    else -> resources.getString(R.string.duration_hours, millis / HOUR, millis % HOUR / MINUTE)
 }
 
-fun formatSpeed(speed: Double): String = "${speed.roundToInt()} 字/分"
+fun formatSpeed(resources: Resources, speed: Double): String =
+    resources.getString(R.string.speed_value, speed.roundToInt())
 
 fun formatRate(rate: Double?): String = if (rate == null) "–" else "${(rate * 100).roundToInt()}%"

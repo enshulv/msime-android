@@ -8,6 +8,7 @@ import app.msime.android.clipboard.ClipboardHistory
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.testing.FakeContext
+import app.msime.android.testing.permit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -21,14 +22,13 @@ class ClipboardSwitchTest {
     private fun entries() = ClipboardHistory(context).entries()
 
     private fun record() = with(ClipboardHistory(context)) {
-        add("置顶的内容")
+        add(permit, "置顶的内容")
         setPinned("置顶的内容", true)
-        add("普通内容")
+        add(permit, "普通内容")
     }
 
     @Test
     fun switchingOffClearsEverythingIncludingPinnedEntries() {
-        switch.set(true)
         record()
         assertEquals(2, switch.entriesLostByDisabling())
         switch.set(false)

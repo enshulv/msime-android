@@ -5,7 +5,7 @@ wubi_version
 helpcode_scheme
 fuzzy_rules
 english_mode
-utility.clipboard_history
+clipboard_enabled
 clipboard_limit
 quick_phrases
 quick_phrase_enabled

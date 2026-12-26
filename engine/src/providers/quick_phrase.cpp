@@ -1,4 +1,4 @@
-#include "msime/utf8.h"
+#include "msime/resources/grid.h"
 #include "providers/providers.h"
 
 namespace msime {
@@ -8,26 +8,27 @@ namespace {
 
 constexpr size_t kShown = 20;
 
-size_t first_digit(const std::string &code) {
-    return code.find_first_of("0123456789");
-}
-
 } // namespace
 
-std::vector<Offer> quick_phrase(const Query &query) {
+std::vector<Offer> quick_phrase(const Query &query, const Spelling &spelling) {
     std::vector<Offer> out;
     const QuickPhrases *phrases = query.resources.phrases;
-    const std::string &typed = query.composition.keys;
-    if (!phrases || !query.options.mixed_quick_phrases || typed.empty() || !is_ascii_letter(typed.front())) return out;
+    if (!phrases || !query.options.mixed_quick_phrases || spelling.letters.empty()) return out;
     for (const auto &phrase : phrases->phrases()) {
-        const bool whole = phrase.code == typed;
-        const bool towards_digit = first_digit(phrase.code) != std::string::npos &&
-                                   typed.size() >= first_digit(phrase.code) &&
-                                   phrase.code.compare(0, typed.size(), typed) == 0;
-        if (!whole && !towards_digit) continue;
-        const bool spelled_out = whole || first_digit(typed) != std::string::npos;
-        out.push_back(Offer{phrase.text, "", spelled_out ? 1.0 : 0.0, "", 0});
+        if (phrase.code != spelling.letters) continue;
+        out.push_back(Offer{phrase.text, "", 0, "", 0});
         if (out.size() >= kShown) break;
+    }
+    return out;
+}
+
+std::vector<Offer> grid_quick_phrase(const Query &query, const std::string &codes) {
+    std::vector<Offer> out;
+    const QuickPhrases *phrases = query.resources.phrases;
+    if (!phrases || !query.options.mixed_quick_phrases || codes.empty()) return out;
+    for (const auto &item : phrases->phrases()) {
+        if (out.size() >= kShown) break;
+        if (grid_encode(query.options.grid, item.code) == codes) out.push_back(Offer{item.text, "", 0, item.code, 0});
     }
     return out;
 }

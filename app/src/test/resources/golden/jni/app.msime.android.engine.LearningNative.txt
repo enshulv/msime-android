@@ -1,0 +1,7 @@
+nativeCandidateActions (JI)I static=true
+nativeClearUserData (J)Z static=true
+nativeExportUserData (JLjava/lang/String;)Z static=true
+nativeFixCandidate (JLjava/lang/String;I)Z static=true
+nativeFixedPosition (JI)I static=true
+nativeMergeUserData (JLjava/lang/String;Ljava/lang/String;)I static=true
+nativeUseUserData (JLjava/lang/String;)Z static=true

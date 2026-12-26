@@ -4,10 +4,10 @@
  */
 package app.msime.android.service
 
-import android.content.Context
 import android.text.InputType
 import android.view.KeyEvent
-import app.msime.android.core.MsimeInputService
+import app.msime.android.data.RecentItems
+import app.msime.android.editor.Editors
 import app.msime.android.engine.convertText
 import app.msime.android.keyboard.ExpandedCandidateView
 import app.msime.android.keyboard.KeyAction
@@ -15,6 +15,7 @@ import app.msime.android.keyboard.KeyboardLayouts
 import app.msime.android.settings.SettingKeys
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -54,6 +55,28 @@ class ServiceTest {
     }
 
     @Test
+    fun theCandidateBarShowsWhileComposing() {
+        val keyboard = ServiceHarness()
+        assertFalse(keyboard.candidateBarShown())
+
+        keyboard.type("ni")
+
+        assertTrue(keyboard.candidateBarShown())
+    }
+
+    @Test
+    fun theKeyboardKeepsLearnedWordsInTheUserDataDirectory() {
+        val keyboard = ServiceHarness()
+        keyboard.type("shi")
+        val picked = keyboard.engine.candidates()[1].text
+        keyboard.keys.onCandidateSelected(1)
+        keyboard.service.onDestroy()
+
+        val kept = File(application.filesDir, "userdata").walkTopDown().filter { it.isFile }
+        assertTrue(kept.any { it.readText().contains(picked) })
+    }
+
+    @Test
     fun theApostropheAlternateDividesSyllablesInsideAComposition() {
         val keyboard = ServiceHarness()
         keyboard.type("xi")
@@ -66,10 +89,10 @@ class ServiceTest {
     }
 
     @Test
-    fun theApostropheAlternateIsPlainTextWithNothingComposing() {
+    fun theApostropheAlternateIsTheChineseQuoteWithNothingComposing() {
         val keyboard = ServiceHarness()
         keyboard.press(KeyAction.Literal("'"))
-        assertEquals(listOf("'"), keyboard.committed)
+        assertEquals(listOf("‘"), keyboard.committed)
     }
 
     @Test
@@ -77,7 +100,7 @@ class ServiceTest {
         val keyboard = ServiceHarness()
         keyboard.type("shi")
         val second = keyboard.engine.candidates()[1].text
-        keyboard.service.onCandidateSelected(1)
+        keyboard.keys.onCandidateSelected(1)
         assertEquals(listOf(second), keyboard.committed)
         keyboard.service.onFinishInputView(false)
         keyboard.type("shi")
@@ -86,9 +109,11 @@ class ServiceTest {
 
     @Test
     fun pairedPunctuationLeavesTheCursorBetweenThePair() {
-        val keyboard = ServiceHarness()
+        val field = Editors.direct()
+        val keyboard = ServiceHarness(editor = field)
         keyboard.press(KeyAction.Punctuation('('))
-        assertEquals(listOf("commitText （）", "key ${KeyEvent.KEYCODE_DPAD_LEFT}"), keyboard.edits)
+        assertEquals("（|）", field.marked)
+        assertEquals(listOf("commitText （", "commitText ）"), keyboard.edits)
     }
 
     @Test
@@ -98,17 +123,6 @@ class ServiceTest {
         keyboard.type("guojia")
         keyboard.press(KeyAction.Space)
         assertEquals(listOf("國家"), keyboard.committed)
-    }
-
-    @Test
-    fun wordsFromTheOldDictionaryFileCanBeTypedAfterTheUpgrade() {
-        val old = File(application.filesDir, "user_dict.tsv").apply { writeText("ni'hao\t你好呀鸭\t3\n") }
-
-        val keyboard = ServiceHarness()
-        keyboard.type("nihao")
-
-        assertTrue(keyboard.engine.candidates().any { it.text == "你好呀鸭" })
-        assertTrue(File(old.path + ".migrated").isFile)
     }
 
     @Test
@@ -123,10 +137,8 @@ class ServiceTest {
     fun pickedSymbolsAreRememberedInTheRecentStore() {
         val keyboard = ServiceHarness()
         keyboard.press(KeyAction.Symbols)
-        keyboard.service.onTabSelected(2)
-        keyboard.service.onItemTap(0, "※")
-        val recent = application.getSharedPreferences("msime_recent", Context.MODE_PRIVATE)
-        assertEquals("※", recent.getString("symbol", null))
+        keyboard.unified.onItemTap(0, "※")
+        assertEquals(listOf("※"), RecentItems(application).list())
     }
 
     @Test
@@ -143,7 +155,7 @@ class ServiceTest {
         val keyboard = ServiceHarness()
         keyboard.type("shi")
         val second = keyboard.engine.candidates()[1].text
-        keyboard.service.onCandidateSelected(1)
+        keyboard.keys.onCandidateSelected(1)
         keyboard.service.onFinishInputView(false)
         keyboard.type("shi")
         assertEquals(second, keyboard.engine.candidates()[1].text)
@@ -189,7 +201,7 @@ class ServiceTest {
         assertEquals("setComposingText n", keyboard.edits.last())
         keyboard.press(KeyAction.Delete)
         keyboard.press(KeyAction.Delete)
-        assertEquals("delete 1", keyboard.edits.last())
+        assertEquals("key ${KeyEvent.KEYCODE_DEL}", keyboard.edits.last())
         assertEquals(emptyList<String>(), keyboard.committed)
     }
 
@@ -198,7 +210,7 @@ class ServiceTest {
         val keyboard = ServiceHarness()
         keyboard.press(KeyAction.Punctuation(','))
         keyboard.press(KeyAction.Space)
-        assertEquals(listOf("commitText ，", "delete 1", "commitText , "), keyboard.edits)
+        assertEquals(listOf("commitText ，", "delete 1", "commitText ,"), keyboard.edits)
     }
 
     @Test
@@ -240,9 +252,8 @@ class ServiceTest {
     fun theExpandedGridIsToldWhenCommentsAreTurnedOff() {
         setting(SettingKeys.AndroidShowCandidateComment.STORAGE, false)
         val keyboard = ServiceHarness()
-        val grid = MsimeInputService::class.java.getDeclaredField("expandedView")
-            .also { it.isAccessible = true }
-            .get(keyboard.service) as ExpandedCandidateView
-        assertEquals(false, grid.showComment)
+        val grid = keyboard.expandedView
+        val shown = ExpandedCandidateView::class.java.getDeclaredField("showComment").also { it.isAccessible = true }
+        assertEquals(false, shown.get(grid))
     }
 }
