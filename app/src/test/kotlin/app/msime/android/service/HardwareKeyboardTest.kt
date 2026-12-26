@@ -7,7 +7,6 @@ package app.msime.android.service
 import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
 import app.msime.android.core.MsimeEngine
-import app.msime.android.ime.HardwareController
 import app.msime.android.ime.Stroke
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -38,6 +37,30 @@ class HardwareKeyboardTest {
             it.inputType = android.text.InputType.TYPE_CLASS_TEXT
         }
         service.onStartInput(info, false)
+    }
+
+    private fun typeAfterPagingWithTab(tabTakesHelpcodes: Boolean): ServiceHarness {
+        settingsPreferences().edit()
+            .putBoolean("helpcode.quanpin_helpcode", true)
+            .putBoolean("helpcode.paging_helpcode_tab", tabTakesHelpcodes)
+            .commit()
+        val harness = ServiceHarness()
+        listOf(KeyEvent.KEYCODE_A, KeyEvent.KEYCODE_Y, KeyEvent.KEYCODE_I, KeyEvent.KEYCODE_TAB, KeyEvent.KEYCODE_N)
+            .forEach { assertTrue(harness.key(it)) }
+        return harness
+    }
+
+    @Test
+    fun aLetterAfterPagingIsAHelpcodeOnceItsKeyGroupIsSwitchedOn() {
+        val engine = typeAfterPagingWithTab(true).engine
+        assertEquals("ayin", engine.raw())
+        assertEquals("阿姨", engine.candidates().first().text)
+    }
+
+    @Test
+    fun aLetterAfterPagingIsOrdinaryInputWhileTheSwitchIsOff() {
+        val engine = typeAfterPagingWithTab(false).engine
+        assertFalse(engine.candidates().first().text == "阿姨")
     }
 
     @Test
@@ -138,15 +161,12 @@ class HardwareKeyboardTest {
         assertEquals("$second;", harness.committed.joinToString(""))
     }
 
-    private fun Any.privately(name: String): Any? =
-        javaClass.getDeclaredField(name).apply { isAccessible = true }.get(this)
-
     @Test
     fun theNumberPadSlashAddsNoSpaceAfterAnEnglishWord() {
         val harness = ServiceHarness()
         harness.press(app.msime.android.keyboard.KeyAction.Language)
         listOf(KeyEvent.KEYCODE_A, KeyEvent.KEYCODE_N, KeyEvent.KEYCODE_D).forEach { assertTrue(harness.key(it)) }
-        val controller = harness.service.privately("hardware")!!.privately("controller") as HardwareController
+        val controller = harness.service.hardwareController
         controller.onKeyDown(Stroke(KeyEvent.KEYCODE_NUMPAD_DIVIDE, '/'), 0L)
         assertEquals("and", harness.committed.joinToString(""))
     }

@@ -11,6 +11,7 @@ import app.msime.android.panels.SwipeSymbolEditorView
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.ToolbarSettings
+import app.msime.android.settings.read
 
 class SwipeSymbolsActivity : SubPageActivity() {
     override fun content(): View {
@@ -20,10 +21,7 @@ class SwipeSymbolsActivity : SubPageActivity() {
         editor.onChanged = settings::setPinyinSwipeSymbols
         editor.show(
             SwipeTable(settings.pinyinSwipeSymbols()),
-            store.getBool(
-                SettingKeys.AndroidChinesePunctuation.STORAGE,
-                SettingKeys.AndroidChinesePunctuation.DEFAULT
-            )
+            store.read(SettingKeys.AndroidChinesePunctuation)
         )
         return ScrollView(this).apply { addView(editor) }
     }

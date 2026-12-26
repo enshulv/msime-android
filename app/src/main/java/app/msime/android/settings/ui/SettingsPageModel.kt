@@ -21,8 +21,12 @@ object SettingsPageModel {
             external.any { it.item.page == page }
     }
 
-    fun sections(page: SettingPage, external: List<ExternalEntry>): List<Section> {
-        val settings = SettingCatalog.entries.filter { it.page == page }
+    fun sections(
+        page: SettingPage,
+        external: List<ExternalEntry>,
+        entries: List<SettingEntry> = SettingCatalog.entries
+    ): List<Section> {
+        val settings = entries.filter { it.page == page }
         val rows = settings.map { it.section to PageRow.Setting(it) } +
             external.filter { it.item.page == page }.sortedBy { it.order.takeIf { order -> order != DEFAULT_ORDER } }
                 .map { it.section to PageRow.External(it) }

@@ -18,7 +18,7 @@ import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 
 private const val ROW_DP = 52f
-private const val ACTION_DP = 40f
+private const val ACTION_DP = 48f
 private const val GRID_CELL_DP = 68f
 private const val GRID_COLUMNS = 4
 private const val DIMMED = 0.38f

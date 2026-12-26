@@ -3,8 +3,8 @@
 namespace msime {
 namespace learning {
 
-UserJournal::UserJournal(const std::string &directory, std::shared_ptr<Files> files)
-    : store_(directory, std::move(files)) {}
+UserJournal::UserJournal(const std::string &directory, std::shared_ptr<Files> files, const UserStore::Upgrade &upgrade)
+    : store_(directory, std::move(files), upgrade) {}
 
 UserJournal::~UserJournal() {
     {
@@ -15,13 +15,24 @@ UserJournal::~UserJournal() {
     if (worker_.joinable()) worker_.join();
 }
 
-void UserJournal::commit(const std::vector<Record> &records) {
-    store_.commit(records);
+bool UserJournal::commit(const std::vector<Record> &records) {
+    const bool stored = store_.commit(records);
+    mark(false);
+    return stored;
+}
+
+void UserJournal::release() {
+    store_.release();
     mark(false);
 }
 
 void UserJournal::flush_soon() {
     mark(true);
+}
+
+std::thread::id UserJournal::worker_id() {
+    const std::lock_guard<std::mutex> lock(mutex_);
+    return worker_.get_id();
 }
 
 void UserJournal::mark(bool urgent) {

@@ -129,8 +129,8 @@ class HandwritingPanel(context: Context, strokeWidthDp: Int = 4) : LinearLayout(
         return needed + "\n" + context.getString(
             R.string.handwriting_model_terms,
             megabytes,
-            download.source,
-            download.license
+            context.getString(download.source),
+            context.getString(download.license)
         )
     }
 

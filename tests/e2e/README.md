@@ -76,6 +76,8 @@ ANDROID_HOME=<SDK 目录> bash tests/e2e/smoke.sh --base origin/main
 外接键盘用例，并检查崩溃日志。外接键盘用例声明 `soft_keyboard=False`：驱动把系统的“连接实体键盘时显示屏幕键盘”
 关掉，结束时开回；其余用例开始前一律打开它。外接键盘用例打开测试页后最多等键盘 30 秒，等不到也照样敲键，由用例的断言判定。给了 `--base` 时先装基线的包、
 造一条短语、学一个词、改一个设置，把它设为默认输入法，再覆盖安装当前的包，核对数据和默认输入法都还在。
+输入法组件名不写在脚本里，装哪个包就向系统问哪个。组件名变了按默认输入法丢失算失败，只有一个例外：
+`app.msime.android.core.MsimeInputService` 改为 `app.msime.android.MSIMEInputService`（原因见 `docs/features/upgrade.md`）。
 `--base` 不是一个存在的提交时报错；基线里还没有测试页时跳过升级检查，并打印一行说明。没有旧包可比时，
 改为把当前的包在自己上面再覆盖安装一次，核对设置和默认输入法还在（结果在 `reinstall/`）。
 两个包在同一台机器上打，签名相同。结果、截图和 `logcat.txt` 在 `build/smoke`。
