@@ -116,6 +116,15 @@ std::vector<std::string> symbols_by_code(const std::vector<std::string> &codes, 
     return out;
 }
 
+std::vector<std::string> mixable_symbols(const std::string &code, size_t limit) {
+    std::vector<std::string> out;
+    for (const auto &entry : loaded_tables().symbol_codes) {
+        if (out.size() >= limit) break;
+        if (entry.mixable && entry.code == code) out.push_back(entry.symbol);
+    }
+    return out;
+}
+
 std::vector<RadicalMatch> radicals_by_code(const std::vector<std::string> &codes,
                                            const std::vector<std::string> &prefixes, size_t limit) {
     const auto &table = radical_table();

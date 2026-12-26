@@ -53,8 +53,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
 
     private var regular: Typeface = Typeface.DEFAULT
     private var medium: Typeface = Typeface.DEFAULT_BOLD
-    var showComment = true
-        private set
+    private var showComment = true
     private var iconPrev: Drawable? = null
     private var iconNext: Drawable? = null
     private var iconDelete: Drawable? = null
@@ -63,6 +62,13 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     private var candidates: List<MsimeEngine.Candidate> = ArrayList()
     private var columns = 4
     private var page = 0
+        set(value) {
+            if (field == value) return
+            field = value
+            onPageChanged()
+        }
+    var comment: (MsimeEngine.Candidate) -> String = { it.annotation }
+    var onPageChanged: () -> Unit = {}
     private var pageSize = 20
     var highlighted = -1
         private set
@@ -75,6 +81,14 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     val currentPage: Int
         get() = page
     private var listener: Listener? = null
+
+    var singleCharacters: Boolean? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+    var onSingleCharacters: (Boolean) -> Unit = {}
     var style = CandidateStyle()
         set(value) {
             field = value
@@ -85,6 +99,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     private val nextRect = RectF()
     private val deleteRect = RectF()
     private val closeRect = RectF()
+    private val singleRect = RectF()
     private val cells = ArrayList<RectF>()
     private val cellIndices = ArrayList<Int>()
 
@@ -124,12 +139,8 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         subPaint.typeface = regular
     }
 
-    fun configure(columns: Int, comments: Boolean) {
-        showComment = comments
-        setColumns(columns)
-    }
-
-    fun refreshColors() {
+    fun refreshColors(commentShown: Boolean = showComment) {
+        showComment = commentShown
         applyPalette(context)
         linePaint.color = colorDivider
         headerPaint.color = colorBar
@@ -184,6 +195,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
 
     fun resetPage() {
         page = 0
+        highlighted = -1
         invalidate()
     }
 
@@ -191,6 +203,8 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         get() = maxOf(1, pages.count)
 
     fun hasCandidates(): Boolean = candidates.isNotEmpty()
+
+    fun visibleCandidates(): List<MsimeEngine.Candidate> = candidates.drop(page * pageSize).take(pageSize)
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
@@ -217,6 +231,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         drawIcon(canvas, iconNext, nextRect, if (page + 1 < pageCount) colorIcon else dimmedIcon)
         drawIcon(canvas, iconDelete, deleteRect, colorIcon)
         drawIcon(canvas, iconCollapse, closeRect, colorIcon)
+        drawSingleToggle(canvas, btn, headerH)
 
         textPaint.color = colorText
         textPaint.typeface = medium
@@ -231,7 +246,12 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
             textPaint.typeface = regular
             textPaint.textSize = sp(14f)
             textPaint.color = colorComment
-            canvas.drawText("暂无候选", w / 2f, headerH + (h - headerH) / 2f, textPaint)
+            canvas.drawText(
+                context.getString(R.string.candidates_none),
+                w / 2f,
+                headerH + (h - headerH) / 2f,
+                textPaint
+            )
             return
         }
         val gridTop = headerH + maxOf(1f, dp(1f))
@@ -267,7 +287,8 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
             textPaint.textSize = minOf(sp(style.scaledSp(textSize)), cellH * MAX_TEXT_CELL_SHARE)
             val tfm = textPaint.fontMetrics
             var cy = cell.centerY() - (tfm.ascent + tfm.descent) / 2f
-            val hasComment = showComment && candidate.annotation.isNotEmpty()
+            val note = if (showComment) comment(candidate) else ""
+            val hasComment = note.isNotEmpty()
             if (hasComment) cy -= dp(6f)
             val room = cellW - dp(8f)
             canvas.drawText(textPaint.fit(candidate.label, room, sp(12f)), cell.centerX(), cy, textPaint)
@@ -275,10 +296,30 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
                 subPaint.color = colorComment
                 subPaint.typeface = regular
                 subPaint.textSize = sp(9f)
-                val comment = subPaint.fit(candidate.annotation, room, subPaint.textSize)
+                val comment = subPaint.fit(note, room, subPaint.textSize)
                 canvas.drawText(comment, cell.centerX(), cell.bottom - dp(5f), subPaint)
             }
         }
+    }
+
+    private fun drawSingleToggle(canvas: Canvas, btn: Float, headerH: Float) {
+        val active = singleCharacters
+        if (active == null) {
+            singleRect.setEmpty()
+            return
+        }
+        val right = deleteRect.left - dp(4f)
+        singleRect.set(right - btn * 1.4f, 0f, right, headerH)
+        if (active) {
+            paint.color = ColorUtils.compositeColors(colorHighlight, colorBar)
+            canvas.drawRoundRect(singleRect, dp(8f), dp(8f), paint)
+        }
+        textPaint.color = colorText
+        textPaint.typeface = if (active) medium else regular
+        textPaint.textSize = sp(14f)
+        val label = textPaint.fit(context.getString(R.string.candidates_single), singleRect.width(), sp(10f))
+        val fm = textPaint.fontMetrics
+        canvas.drawText(label, singleRect.centerX(), headerH / 2f - (fm.ascent + fm.descent) / 2f, textPaint)
     }
 
     private fun drawIcon(canvas: Canvas, drawable: Drawable?, area: RectF, color: Int) {
@@ -313,6 +354,8 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
                     pressedButton = BUTTON_DELETE
                 } else if (closeRect.contains(x, y)) {
                     pressedButton = BUTTON_CLOSE
+                } else if (singleRect.contains(x, y)) {
+                    pressedButton = BUTTON_SINGLE
                 } else {
                     for (i in cells.indices) {
                         if (cells[i].contains(x, y)) {
@@ -356,6 +399,8 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
                     listener?.onBackspace()
                 } else if (button == BUTTON_CLOSE) {
                     listener?.onClose()
+                } else if (button == BUTTON_SINGLE) {
+                    onSingleCharacters(singleCharacters != true)
                 } else if (idx >= 0) {
                     listener?.onCandidateSelected(idx)
                 }
@@ -386,5 +431,6 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         const val BUTTON_NEXT = 2
         const val BUTTON_DELETE = 3
         const val BUTTON_CLOSE = 4
+        const val BUTTON_SINGLE = 5
     }
 }

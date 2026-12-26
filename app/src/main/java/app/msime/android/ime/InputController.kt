@@ -4,17 +4,41 @@
  */
 package app.msime.android.ime
 
+import android.os.SystemClock
+import android.view.KeyEvent
+import android.view.inputmethod.EditorInfo
 import app.msime.android.core.MsimeEngine
+import app.msime.android.engine.Departure
+import app.msime.android.engine.PunctuationEdit
 import app.msime.android.engine.activeMode
-import app.msime.android.engine.enter
-import app.msime.android.engine.finishComposition
+import app.msime.android.engine.chooseGridReading
+import app.msime.android.engine.forgetPunctuationPairs
+import app.msime.android.engine.gridSpelling
+import app.msime.android.engine.inputKana
+import app.msime.android.engine.interruptPunctuation
+import app.msime.android.engine.keyedText
+import app.msime.android.engine.leave
+import app.msime.android.engine.moveCaret
+import app.msime.android.engine.moveGridCaret
+import app.msime.android.engine.pressPunctuation
+import app.msime.android.engine.punctuationDeleted
+import app.msime.android.engine.punctuationSpace
+import app.msime.android.engine.showSingleCharacters
 import app.msime.android.engine.zhuyinActive
+import app.msime.android.keyboard.ChineseMarks
+import app.msime.android.keyboard.JisKana
+import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayouts
+import app.msime.android.privacy.PrivacyGate
+import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.read
 
 private const val AMOUNT_KEY = '$'
-private const val SYLLABLE_BOUNDARY = "'"
-private const val LONG_VOWEL = "-"
+private const val ASCII_END = 128
+private const val FULL_WIDTH_OFFSET = 0xFEE0
+private val FULL_WIDTH_FORMS = '！'..'～'
+private val VISIBLE_ASCII = '!'..'~'
 
 class InputController(
     private val engine: () -> MsimeEngine,
@@ -22,31 +46,83 @@ class InputController(
     private val languages: LanguageState,
     private val settings: SettingsStore,
     private val records: ServiceRecords,
+    private val privacy: PrivacyGate,
     private val host: Host
-) {
+) : KeyboardFeature,
+    HardwareInput.Writer {
     interface Host {
         fun refresh()
 
         fun showShift(active: Boolean)
 
+        val pinyinMissing: Boolean
+
         fun turnCandidatePage(right: Boolean)
+
+        fun committed(text: String)
     }
 
     var shiftOnce = false
         private set
 
-    private val smartPunctuation = SmartPunctuation()
-    private val composer = Composer(
-        { engine().composing() },
-        { engine().preedit() },
-        { engine().finishComposition() },
-        { engine().commitRaw() },
-        { engine().zhuyinActive() }
-    )
+    var onKeyLimit: () -> Unit = {}
 
-    fun disarm() = smartPunctuation.disarm()
+    val gridKeyboard: KeyboardFeature by lazy {
+        GridKeyboard(engine, this) { languages.mode == MsimeEngine.MODE_CHINESE }
+    }
 
-    fun selectionChanged(start: Int, end: Int) = smartPunctuation.onSelectionChanged(start, end)
+    private val watch = CursorWatch()
+    private var recording = false
+    private var closed = false
+
+    private val composer = Composer({ engine().composing() }) { engine().leave(Departure.TEXT_INSERTED).text }
+
+    override fun inputStarted(info: EditorInfo?, restarting: Boolean) {
+        if (!closed && !restarting) forgetRecords()
+    }
+
+    override fun inputViewFinished() {
+        if (closed) return
+        leaveSpelling()
+        forgetRecords()
+        records.flush()
+    }
+
+    override fun selectionChanged(start: Int, end: Int, composingStart: Int, composingEnd: Int) {
+        if (closed) return
+        if (!engine().composing()) {
+            when {
+                watch.selects(start, end) -> forgetTyping()
+                watch.moved(start, end) -> forgetRecords()
+            }
+            return
+        }
+        when {
+            composingStart >= 0 && start != composingEnd -> leaveSpelling(
+                selection = start..end,
+                composingStart = composingStart
+            )
+
+            composingStart < 0 && editor.preeditGone() -> abandonSpelling()
+
+            else -> return
+        }
+        forgetRecords()
+        host.refresh()
+    }
+
+    override fun destroyed() {
+        closed = true
+    }
+
+    fun keyDown(key: KeyAction, gesture: Int) {
+        val continues = KeyboardLayouts.isSpaceTap(key, gesture) || KeyboardLayouts.isMarkTap(key, gesture)
+        if (!continues) disarm()
+    }
+
+    fun disarm() {
+        if (!closed) engine().interruptPunctuation()
+    }
 
     fun toggleShift() {
         shiftOnce = !shiftOnce
@@ -63,14 +139,33 @@ class InputController(
                 host.showShift(false)
             }
         }
-        if (languages.direct) {
+        if (languages.direct || (languages.mode == MsimeEngine.MODE_CHINESE && host.pinyinMissing)) {
             commit(typed.toString())
         } else {
             take(engine().inputLetterAsTyped(typed))
         }
     }
 
-    fun zhuyin(code: Char) = take(engine().inputLetter(code))
+    fun kana(key: KeyAction.Kana, action: Int) {
+        if (key.tap.code < ASCII_END) return letter(key.typed(action))
+        var typed = key.typed(action)
+        if (shiftOnce) {
+            typed = key.held
+            shiftOnce = false
+            host.showShift(false)
+        }
+        val mark = JisKana.asciiMark(typed)
+        when {
+            mark != null -> punctuation(mark)
+            languages.direct -> commit(typed.toString())
+            else -> take(engine().inputKana(typed))
+        }
+    }
+
+    fun zhuyin(code: Char) {
+        records.letterKey()
+        take(engine().inputLetter(code))
+    }
 
     fun code(char: Char) {
         val result = if (char.isDigit()) engine().inputDigit(char) else engine().inputLetter(char)
@@ -84,144 +179,350 @@ class InputController(
 
     private fun holdsOnlyAModeGuide() = engine().activeMode() != null && engine().raw().length == 1
 
+    fun grid(key: KeyAction.Grid, gesture: Int) {
+        when (key) {
+            is KeyAction.Group -> group(key, gesture)
+            KeyAction.Separator -> separator()
+        }
+    }
+
+    private fun group(key: KeyAction.Group, gesture: Int) {
+        records.letterKey()
+        if (gesture == KeyboardLayouts.ACTION_SWIPE_UP) take(engine().inputLetter(HELPCODE_SEPARATOR))
+        takeGridKey(engine().inputLetter(key.typed(gesture)))
+    }
+
+    fun chooseReading(index: Int) {
+        commitFromEngine(engine().chooseGridReading(index))
+        host.refresh()
+    }
+
+    fun moveCaret(position: Int) {
+        engine().moveGridCaret(position)
+        host.refresh()
+    }
+
+    fun showSingleCharacters(only: Boolean) {
+        engine().showSingleCharacters(only)
+        host.refresh()
+    }
+
+    private fun takeGridKey(result: MsimeEngine.KeyResult) {
+        take(result)
+        if (result.accepted || !engine().composing()) return
+        if (engine().gridSpelling().count { it != '\'' } >= MAX_GRID_KEYS) onKeyLimit()
+    }
+
+    private fun separator() {
+        if (engine().composing()) take(engine().inputLetter('\'')) else punctuation('\'')
+    }
+
     fun digit(digit: Char, action: Int) {
         val swipedUp = action == KeyboardLayouts.ACTION_SWIPE_UP
         when {
-            digit == '0' -> if (swipedUp) commit("0") else space()
-            swipedUp -> commit(digit.toString())
-            digit == '1' -> commit(engine().punctuation(','))
-            else -> take(engine().inputDigit(digit))
+            digit == '0' -> if (swipedUp) literal("0") else space()
+
+            swipedUp -> literal(digit.toString())
+
+            digit == '1' && engine().composing() && languages.mode == MsimeEngine.MODE_CHINESE -> separator()
+
+            digit == '1' -> punctuation(',')
+
+            else -> {
+                records.letterKey()
+                takeGridKey(engine().inputDigit(digit))
+            }
         }
     }
 
-    fun punctuation(ascii: Char, pair: Boolean = true) {
-        if (languages.direct) {
-            commit(ascii.toString())
+    fun punctuation(ascii: Char, highlight: Int = 0) {
+        if (!editor.connected) return
+        val whole = engine().zhuyinActive() && engine().composing()
+        val policy = editor.policy
+        if (policy == TextPolicy.LITERAL) {
+            if (whole) commit(ascii.toString()) else plain(ascii)
             return
         }
-        if (!editor.connected) return
-        smartPunctuation.disarm()
+        val drained = if (whole) composer.drain() else ""
+        engine().writePunctuationAssist(
+            smart = policy == TextPolicy.FULL && smartPunctuationWanted(),
+            paired = pairingWanted() && editor.textAfter(1) != null
+        )
         val composing = engine().composing()
-        val prefix = composer.drain()
-        val text = engine().punctuation(ascii)
-        val closing = if (pair) engine().closingPair(ascii) else ""
-        if (closing.isNotEmpty()) {
-            editor.commit(prefix + text + closing)
-            editor.moveLeft()
-        } else {
-            editor.commit(prefix + text)
-            val cursor = editor.cursor()
-            smartPunctuation.onPunctuation(ascii, text, editor.textBefore(), cursor)
-        }
-        if (composing) host.refresh()
+        val leading = if (composing) engine().candidates().getOrNull(highlight)?.text else null
+        val edit = engine().pressPunctuation(
+            ascii,
+            if (composing) "" else editor.textBefore(CONTEXT)?.plus(drained),
+            editor.textAfter(CONTEXT),
+            false,
+            SystemClock.elapsedRealtime(),
+            highlight
+        )
+        apply(edit, composing, drained)
+        if (leading != null && edit.insert.startsWith(leading)) host.committed(leading)
+        if (drained.isNotEmpty()) host.committed(drained)
+        if (whole) host.refresh()
     }
 
-    fun literal(text: String) {
-        if (joinsComposition(text) && !languages.direct && engine().composing()) {
-            val result = engine().inputLetter(text.single())
-            if (result.accepted) return take(result)
-        }
-        commit(text)
+    override fun literal(text: String) {
+        if (offered(text)) return
+        val mark = chineseKeyboardMark(text)
+        if (mark != null) return punctuation(mark)
+        commit(if (editor.policy == TextPolicy.LITERAL) text else engine().keyedText(text))
     }
 
-    private fun joinsComposition(text: String) =
-        text == SYLLABLE_BOUNDARY || (text == LONG_VOWEL && languages.mode == MsimeEngine.MODE_JAPANESE)
+    private fun chineseKeyboardMark(text: String): Char? {
+        if (languages.direct || languages.mode != MsimeEngine.MODE_CHINESE) return null
+        return ChineseMarks.ascii(text)
+    }
+
+    fun picked(text: String) {
+        if (!offered(text)) commit(text)
+    }
+
+    fun swiped(swipe: KeyAction.Swiped, modeCode: Char?) {
+        val letter = swipe.key.action as? KeyAction.Letter ?: return
+        when {
+            modeCode != null -> code(modeCode)
+            !offered(swipe.symbol) -> letter(letter.char)
+        }
+    }
+
+    private fun offered(text: String): Boolean {
+        val typed = text.singleOrNull()?.let(::asciiSymbol) ?: return false
+        if (languages.direct || !engine().composing() || engine().zhuyinActive()) return false
+        val result = engine().inputLetter(typed)
+        if (result.accepted) take(result)
+        return result.accepted
+    }
+
+    private fun asciiSymbol(char: Char): Char? {
+        val ascii = if (char in FULL_WIDTH_FORMS) char - FULL_WIDTH_OFFSET else char
+        return ascii.takeIf { it in VISIBLE_ASCII && !it.isLetterOrDigit() }
+    }
 
     fun commit(text: String?) {
         if (text.isNullOrEmpty()) return
-        smartPunctuation.disarm()
+        disarm()
         val composing = engine().composing()
         val prefix = composer.drain()
-        editor.commit(prefix + text)
-        if (composing) host.refresh()
+        editor.commit(spaced(prefix) + text)
+        written()
+        refreshAfterDrain(composing, prefix)
     }
 
     fun paste(text: String) {
         if (text.isEmpty()) return
-        smartPunctuation.disarm()
+        disarm()
         val composing = engine().composing()
         val prefix = composer.drain()
-        editor.paste(prefix, text)
-        if (composing) host.refresh()
+        editor.paste(spaced(prefix), text)
+        refreshAfterDrain(composing, prefix)
+    }
+
+    fun leaveForSwitch() = leaveSpelling(Departure.INPUT_SWITCHED)
+
+    fun startOver() {
+        if (editor.composingHere) leaveForSwitch()
+        engine().newInput()
     }
 
     fun selectHan(index: Int, last: Boolean) {
-        smartPunctuation.disarm()
+        disarm()
+        recordSelection(index)
         commitFromEngine(engine().selectHan(index, last))
         host.refresh()
     }
 
-    fun leaveForLanguageSwitch(fullKeys: Boolean = false) {
-        val engine = engine()
-        if (!engine.composing()) return
-        val letterKeys = fullKeys || settings.keyboardType() == SettingsStore.KEYBOARD_26
-        val spelled = when (languages.mode) {
-            MsimeEngine.MODE_ENGLISH -> letterKeys
-
-            MsimeEngine.MODE_CHINESE ->
-                letterKeys && settings.chineseScheme() != SettingsStore.SCHEME_ZHUYIN && !engine.reading().takenByMode
-
-            else -> false
-        }
-        if (spelled) editor.commit(engine.commitRaw())
-        engine.clear()
-    }
-
     fun select(index: Int) {
-        smartPunctuation.disarm()
         recordSelection(index)
         commitFromEngine(engine().select(index))
         host.refresh()
     }
 
+    fun replaceComposition(text: String) {
+        disarm()
+        engine().leave(Departure.REPLACED)
+        commitFromEngine(text)
+        host.refresh()
+    }
+
     fun space() {
         if (engine().composing()) {
-            val offered = engine().candidates().isNotEmpty()
-            val text = engine().space()
-            if (offered && (text.isNotEmpty() || !engine().zhuyinActive())) recordSelection(0)
-            commitFromEngine(text)
+            commitFromEngine(engine().spaceChoosing { recordSelection(0) })
             host.refresh()
             return
         }
-        val rewrite = smartPunctuation.takeRewrite(editor.textBefore())
-        if (rewrite != null) {
-            editor.deleteBefore()
-            editor.commit("$rewrite ")
+        val policy = editor.policy
+        if (policy == TextPolicy.LITERAL) {
+            commit(" ")
             return
         }
-        commit(if (languages.direct) " " else engine().space())
+        if (policy == TextPolicy.FULL) {
+            val edit = engine().punctuationSpace(editor.textBefore(CONTEXT), false, SystemClock.elapsedRealtime())
+            if (edit != null) {
+                apply(edit, false)
+                return
+            }
+        }
+        commit(engine().space())
     }
 
     fun swipeSpace(right: Boolean) {
         when {
+            engine().composing() && languages.mode == MsimeEngine.MODE_JAPANESE -> {
+                engine().moveCaret(if (right) 1 else -1)
+                host.refresh()
+            }
+
             engine().composing() -> host.turnCandidatePage(right)
+
             right -> editor.moveRight()
+
             else -> editor.moveLeft()
         }
     }
 
     fun delete(action: Int) {
-        smartPunctuation.disarm()
+        if (closed) return
         if (!engine().composing()) {
-            editor.deleteBefore()
+            erase()
             return
         }
-        if (action == KeyboardLayouts.ACTION_SWIPE_LEFT) engine().clear() else engine().backspace()
-        if (!engine().composing()) editor.discardComposing()
+        if (action == KeyboardLayouts.ACTION_SWIPE_LEFT) {
+            engine().leave(Departure.CANCELLED)
+        } else {
+            engine().backspace()
+        }
         host.refresh()
     }
 
+    private fun erase() {
+        forgetTyping()
+        val before = if (editor.deleteCharacter()) editor.textBefore(PAIR_CONTEXT) else null
+        if (before == null) return forgetRecords()
+        engine().punctuationDeleted(before)
+        written()
+    }
+
     fun enter() {
-        smartPunctuation.disarm()
         if (engine().composing()) {
-            val whole = engine().zhuyinActive()
-            val confirmsOnly = whole || languages.mode == MsimeEngine.MODE_JAPANESE || engine().activeMode() != null
-            val text = engine().enter()
-            if (whole && text.isEmpty()) editor.discardComposing() else commitFromEngine(text)
+            val left = engine().leave(Departure.CONFIRMED)
+            if (left.dropsShown) editor.discardComposing() else commitFromEngine(left.text)
             host.refresh()
-            if (confirmsOnly) return
+            if (!left.passesKey) return
         }
+        forgetRecords()
         editor.enter()
+    }
+
+    private fun plain(ascii: Char) {
+        if (engine().composing()) {
+            val result = engine().inputLetter(ascii)
+            if (result.accepted) {
+                take(result)
+                return
+            }
+        }
+        commit(ascii.toString())
+    }
+
+    private fun apply(edit: PunctuationEdit, composing: Boolean, drained: String = "") {
+        if (edit.movesRight) {
+            if (drained.isNotEmpty()) editor.commit(spaced(drained))
+            editor.stepOver()
+        } else {
+            if (edit.replaces.isNotEmpty()) editor.deleteBefore(edit.replaces.length)
+            val insert = drained + edit.insert
+            val text = if (composing || drained.isNotEmpty()) spaced(insert) else insert
+            if (edit.closing.isNotEmpty()) {
+                editor.commitPair(text, edit.closing)
+            } else if (text.isNotEmpty()) {
+                editor.commit(text)
+            }
+        }
+        recording = true
+        written()
+        if (composing) host.refresh()
+    }
+
+    private fun smartPunctuationWanted(): Boolean = settings.read(SettingKeys.InputSmartPunctuation)
+
+    private fun pairingWanted(): Boolean = settings.read(SettingKeys.InputPairedPunctuation)
+
+    private fun spaced(text: String): String {
+        val wanted = text.isNotEmpty() &&
+            settings.read(SettingKeys.InputChineseAsciiSpacing) &&
+            editor.policy == TextPolicy.FULL &&
+            languages.mode != MsimeEngine.MODE_JAPANESE &&
+            !engine().zhuyinActive()
+        return if (wanted) editor.spaced(text) else text
+    }
+
+    private fun leaveSpelling(
+        departure: Departure = Departure.FIELD_LEFT,
+        selection: IntRange? = null,
+        composingStart: Int = 0
+    ) {
+        if (!engine().composing()) return
+        val discard = settings.read(SettingKeys.InputDiscardSpellingOnBlur)
+        val left = engine().leave(departure)
+        when {
+            discard || left.dropsShown -> editor.discardComposing()
+            editor.showsSpelling(left.spelled) -> editor.respell(left.spelled, selection, composingStart)
+            editor.composingHere -> editor.respell(left.text, selection, composingStart)
+            departure == Departure.INPUT_SWITCHED && left.text.isNotEmpty() -> editor.commit(left.text)
+        }
+        editor.finishComposing()
+    }
+
+    private fun abandonSpelling() {
+        editor.finishComposing()
+        engine().leave(Departure.FIELD_LEFT)
+    }
+
+    private fun written() {
+        if (recording) watch.wrote(editor.cursor())
+    }
+
+    private fun forgetRecords() {
+        recording = false
+        watch.clear()
+        forgetTyping()
+        engine().forgetPunctuationPairs()
+    }
+
+    private fun forgetTyping() {
+        editor.forgetWritten()
+        engine().interruptPunctuation()
+    }
+
+    override fun composed(text: String) = commitFromEngine(text)
+
+    override fun keyed() = records.letterKey()
+
+    override fun chose(index: Int) = recordSelection(index)
+
+    fun hardwareKey(event: KeyEvent) {
+        val typed = event.unicodeChar.toChar()
+        val continues = KeyEvent.isModifierKey(event.keyCode) || (typed > ' ' && !typed.isLetterOrDigit())
+        if (!continues) disarm()
+    }
+
+    override fun hardwarePunctuation(ascii: Char, literal: Boolean, highlight: Int) {
+        if (!literal) return punctuation(ascii, highlight = highlight)
+        if (highlight > 0 &&
+            engine().composing()
+        ) {
+            commitFromEngine(engine().leave(Departure.TEXT_INSERTED, highlight).text)
+        }
+        plain(ascii)
+    }
+
+    override fun finish(highlight: Int) {
+        if (!engine().composing()) return
+        recordSelection(highlight)
+        commitFromEngine(engine().leave(Departure.TEXT_INSERTED, highlight).text)
     }
 
     private fun take(result: MsimeEngine.KeyResult) {
@@ -230,10 +531,31 @@ class InputController(
     }
 
     private fun commitFromEngine(text: String) {
-        if (text.isNotEmpty()) editor.commit(text)
+        if (text.isEmpty() || !editor.commit(spaced(text))) return
+        written()
+        host.committed(text)
+    }
+
+    private fun refreshAfterDrain(composing: Boolean, prefix: String) {
+        if (prefix.isNotEmpty()) host.committed(prefix)
+        if (composing) host.refresh()
     }
 
     private fun recordSelection(index: Int) {
         if (languages.mode == MsimeEngine.MODE_CHINESE) records.selected(index)
     }
+
+    private companion object {
+        const val CONTEXT = 8
+        const val PAIR_CONTEXT = 4096
+        const val HELPCODE_SEPARATOR = '|'
+        const val MAX_GRID_KEYS = 48
+    }
+}
+
+internal fun MsimeEngine.spaceChoosing(chose: () -> Unit): String {
+    val offered = candidates().isNotEmpty()
+    val text = space()
+    if (offered && (text.isNotEmpty() || !zhuyinActive())) chose()
+    return text
 }

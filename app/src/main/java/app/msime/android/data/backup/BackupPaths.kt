@@ -1,0 +1,31 @@
+package app.msime.android.data.backup
+
+internal object BackupPaths {
+    const val MANIFEST = "manifest.json"
+    const val SETTINGS = "settings.json"
+    const val USER_DATA = "userdata/"
+    const val SNAPSHOT = "userdata/snapshot.tsv"
+    const val SEEDS = "userdata/seeds/"
+    const val TRANSLATIONS = "custom_translations.txt"
+    const val SHUANGPIN = "shuangpin/custom/"
+    const val HELPCODE = "helpcode/custom/"
+    const val STATISTICS = "stats.json"
+    const val DICTIONARY = "dictionary/"
+    const val MODELS = "models/"
+
+    private val dictionaries = listOf("quanpin", "wubi", "english", "quick").map { "$DICTIONARY$it.txt" }
+
+    fun isSafe(path: String): Boolean = !path.startsWith("/") && '\\' !in path && ':' !in path &&
+        path.removeSuffix("/").split('/').none { it == "" || it == "." || it == ".." }
+
+    fun isListed(path: String): Boolean = when {
+        path == SETTINGS || path == SNAPSHOT || path == TRANSLATIONS || path == STATISTICS -> true
+        path in dictionaries -> true
+        path.startsWith(SEEDS) -> path.removePrefix(SEEDS).let { '/' !in it && it.endsWith(".tsv") }
+        else -> listOf(SHUANGPIN, HELPCODE, MODELS).any { path.startsWith(it) && path.length > it.length }
+    }
+
+    fun isModel(path: String): Boolean = path.startsWith(MODELS)
+
+    fun isDictionary(path: String): Boolean = path.startsWith(DICTIONARY) && path.endsWith(".txt")
+}

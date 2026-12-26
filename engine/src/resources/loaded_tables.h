@@ -2,7 +2,10 @@
 
 #include "msime/resources/local_tables.h"
 
+#include <cstdint>
 #include <string>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace msime {
@@ -28,6 +31,7 @@ struct LocalTables {
     struct SymbolCode {
         std::string code;
         std::string symbol;
+        bool mixable = false;
     };
     struct Radical {
         std::string code;
@@ -36,6 +40,8 @@ struct LocalTables {
     };
     std::vector<SymbolCode> symbol_codes;
     std::string directory;
+    std::unordered_set<std::string> sensitive_words;
+    std::unordered_map<std::string, int64_t> syllable_frequencies;
 };
 
 const LocalTables &loaded_tables();

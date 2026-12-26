@@ -26,6 +26,11 @@ object AssetInstaller {
         sync.install(context.filesDir, installStamp(context))
     }
 
+    @Synchronized
+    fun forgetInstall(context: Context) {
+        File(dictDir(context), ".version").delete()
+    }
+
     @Suppress("DEPRECATION")
     private fun installStamp(context: Context): String = try {
         val info = context.packageManager.getPackageInfo(context.packageName, 0)

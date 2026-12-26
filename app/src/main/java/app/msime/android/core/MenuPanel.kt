@@ -17,6 +17,7 @@ import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import app.msime.android.R
 import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 
@@ -49,13 +50,13 @@ class MenuPanel(context: Context) : LinearLayout(context) {
         header.gravity = Gravity.CENTER_VERTICAL
         header.setPadding(dp(14f), 0, dp(8f), 0)
         titleView = TextView(context)
-        titleView.text = "菜单"
+        titleView.text = context.getString(R.string.menu_panel_title)
         titleView.setTextColor(colorText)
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
         titleView.typeface = medium
         header.addView(titleView, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         closeView = TextView(context)
-        closeView.text = "收起"
+        closeView.text = context.getString(R.string.panel_collapse)
         closeView.setTextColor(colorAccent)
         closeView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
         closeView.setPadding(dp(10f), dp(8f), dp(10f), dp(8f))
