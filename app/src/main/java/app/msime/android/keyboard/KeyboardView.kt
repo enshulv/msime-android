@@ -75,7 +75,20 @@ class KeyboardView : View {
     private var rows: List<List<KeyboardLayouts.Key>> = ArrayList()
     private val keyRects = ArrayList<List<RectF>>()
 
+    private var pointer = NO_POINTER
     private var pressedKey: KeyboardLayouts.Key? = null
+
+    var leadingFraction = 0f
+        set(value) {
+            if (field == value) return
+            field = value
+            relayoutIfSized()
+            invalidate()
+        }
+
+    val shownLayout: KeyboardLayout
+        get() = layout
+    private var alternatives: KeyAlternatives? = null
     private var pressedRect: RectF? = null
     private var downX = 0f
     private var downY = 0f
@@ -87,6 +100,8 @@ class KeyboardView : View {
     private var swipeAction = -1
     private var shiftActive = false
     private var languageLabel = "拼音"
+    var languageBadge = "中"
+        private set
     private var composingChinese = false
     private var swipeTable = SwipeTable(emptyMap())
     private var chinesePunctuation = true
@@ -112,23 +127,20 @@ class KeyboardView : View {
         val key = pressedKey ?: return@Runnable
         longPressFired = true
         InputFeedbacks.haptic(this@KeyboardView, true, false)
-        val action = key.action
-        if (action is KeyAction.Letter || key.alternates.isNotEmpty()) {
-            val preset = if (action is KeyAction.Letter) {
-                KeyboardLayouts.popupPreset(action.char.toString())
-            } else {
-                key.alternates.toTypedArray()
-            }
-            val popup = keyPopup
-            val rect = pressedRect
-            if (preset != null && preset.isNotEmpty() && popup != null && rect != null) {
-                popup.dismissPreview()
-                popup.showAltKeyboard(overlayRect(popup, rect), preset)
-            } else {
-                listener?.onKey(key, KeyboardLayouts.ACTION_LONG_PRESS)
-            }
+        val offered = KeyAlternatives.of(
+            key.action,
+            key.alternates,
+            key.subLabel,
+            chinesePunctuation
+        )?.shownAs(::typedForm)
+        val popup = keyPopup
+        val rect = pressedRect
+        if (offered != null && popup != null && rect != null) {
+            alternatives = offered
+            popup.dismissPreview()
+            popup.showAltKeyboard(overlayRect(popup, rect), offered.labels)
         } else {
-            keyPopup?.dismissPreview()
+            if (key.action !is KeyAction.Letter) popup?.dismissPreview()
             listener?.onKey(key, KeyboardLayouts.ACTION_LONG_PRESS)
         }
     }
@@ -242,9 +254,10 @@ class KeyboardView : View {
         popup?.refreshColors()
     }
 
-    fun setLanguageLabel(label: String?) {
-        if (label != null && label != languageLabel) {
-            languageLabel = label
+    fun setLanguage(space: String, badge: String) {
+        if (space != languageLabel || badge != languageBadge) {
+            languageLabel = space
+            languageBadge = badge
             invalidate()
         }
     }
@@ -318,7 +331,11 @@ class KeyboardView : View {
 
     private fun layoutRects(w: Int, h: Int) {
         val usableH = h - dp(BOTTOM_INSET_DP)
-        layout.place(rows, keyRects, w.toFloat(), usableH, dp(1f))
+        val leading = w * leadingFraction
+        layout.place(rows, keyRects, w - leading, usableH, dp(1f))
+        for (row in keyRects) {
+            for (cell in row) cell.offset(leading, 0f)
+        }
     }
 
     private fun appearanceRect(cell: RectF, out: RectF): RectF {
@@ -392,7 +409,7 @@ class KeyboardView : View {
                     )
                     continue
                 }
-                if (key.icon.isNotEmpty() && !circle) {
+                if (key.icon.isNotEmpty() && !circle && !namesLanguage(key)) {
                     val icon = if (isEnter) enterIcon else key.icon
                     val iconColor = if (circle || isEnter) {
                         colorOnAccent
@@ -417,7 +434,8 @@ class KeyboardView : View {
                 val cy = drawRect.centerY()
                 var label = key.label
                 if (isSpace) label = languageLabel
-                if (key.action is KeyAction.Letter && shiftActive) label = label.uppercase(Locale.getDefault())
+                if (namesLanguage(key)) label = languageBadge
+                if (shiftActive) label = shifted(key.action, label)
                 if (cornerHints && key.subLabel.isNotEmpty() && key.action is KeyAction.Letter) {
                     subPaint.color = colorSub
                     subPaint.typeface = regularTypeface
@@ -440,7 +458,7 @@ class KeyboardView : View {
                         textSize = 18f
                     } else if (isSpace) {
                         textSize = 13f
-                    } else if (key.function) {
+                    } else if (key.function || namesLanguage(key)) {
                         textSize = 18f
                     } else if (label.length > 2) {
                         textSize = 14f
@@ -499,150 +517,178 @@ class KeyboardView : View {
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        val x = event.x
-        val y = event.y
+        val index = event.actionIndex
         when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                downX = x
-                downY = y
-                spaceLastX = x
-                spaceAccum = 0f
-                longPressFired = false
-                repeating = false
-                swiped = false
-                swipeAction = -1
-                pressedRect = null
-                val key = keyAt(x, y)
-                pressedKey = key
-                if (key == null) return true
-                pressedRect = findRect(key)
-                InputFeedbacks.haptic(this, false, false)
-                InputFeedbacks.sound(context, soundEffectFor(key))
-                val popup = keyPopup
-                val rect = pressedRect
-                if (popup != null && rect != null && popupOnKeyPress) {
-                    if (printsSymbol(key.action)) {
-                        popup.showPreview(overlayRect(popup, rect), displayLabel(key), cornerSymbol(key))
-                    }
-                }
-                if (key.action == KeyAction.Delete) {
-                    mainHandler.postDelayed(repeatRunnable, longPressDelay.toLong())
-                } else {
-                    mainHandler.postDelayed(longPressRunnable, longPressDelay.toLong())
-                }
-                invalidate()
-                return true
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
+                release()
+                pointer = event.getPointerId(index)
+                press(event.getX(index), event.getY(index))
             }
 
             MotionEvent.ACTION_MOVE -> {
-                val key = pressedKey ?: return true
-                val popup = keyPopup
-                if (popup != null && popup.isAltShowing) {
-                    popup.onMove(popup.toOverlayX(event.rawX), popup.toOverlayY(event.rawY))
-                    return true
+                val moved = event.findPointerIndex(pointer)
+                if (moved >= 0) {
+                    drag(event.getX(moved), event.getY(moved), event.getRawX(moved), event.getRawY(moved))
                 }
-                val dx = x - downX
-                val dy = y - downY
-                val slop = dp(16f)
-                if (key.action == KeyAction.Space && spaceSwipeCursor) {
-                    if (Math.abs(dx) > slop && Math.abs(dx) > Math.abs(dy)) {
-                        swiped = true
-                        mainHandler.removeCallbacks(longPressRunnable)
-                        popup?.dismissPreview()
-                        val delta = x - spaceLastX
-                        spaceLastX = x
-                        spaceAccum += delta
-                        val step = dp(22f)
-                        while (spaceAccum > step) {
-                            spaceAccum -= step
-                            listener?.onKey(key, KeyboardLayouts.ACTION_SWIPE_RIGHT)
-                        }
-                        while (spaceAccum < -step) {
-                            spaceAccum += step
-                            listener?.onKey(key, KeyboardLayouts.ACTION_SWIPE_LEFT)
-                        }
-                    }
-                    return true
-                }
-                if (!swiped && (Math.abs(dx) > slop || Math.abs(dy) > slop)) {
-                    swiped = true
-                    mainHandler.removeCallbacks(longPressRunnable)
-                    popup?.dismissPreview()
-                    swipeAction = if (Math.abs(dx) > Math.abs(dy)) {
-                        if (dx > 0) KeyboardLayouts.ACTION_SWIPE_RIGHT else KeyboardLayouts.ACTION_SWIPE_LEFT
-                    } else {
-                        if (dy > 0) KeyboardLayouts.ACTION_SWIPE_DOWN else KeyboardLayouts.ACTION_SWIPE_UP
-                    }
-                }
-                return true
             }
 
-            MotionEvent.ACTION_UP -> {
-                mainHandler.removeCallbacks(longPressRunnable)
-                mainHandler.removeCallbacks(repeatRunnable)
-                val key = pressedKey
-                val swipe = swipeAction
-                val longPress = longPressFired
-                val wasRepeating = repeating
-                pressedKey = null
-                pressedRect = null
-                repeating = false
-                invalidate()
-                val popup = keyPopup
-                if (popup != null && popup.isAltShowing) {
-                    val alt = popup.commitAlt()
-                    if (alt != null) {
-                        listener?.onKey(
-                            KeyboardLayouts.Key(alt, "", KeyAction.Literal(alt), 1f, false),
-                            KeyboardLayouts.ACTION_TAP
-                        )
-                    }
-                    return true
-                }
-                popup?.dismissPreview()
-                val listener = listener
-                if (key == null || listener == null) return true
-                InputFeedbacks.haptic(this, false, true)
-                if (wasRepeating) return true
-                if (longPress) return true
-                if (swiped && key.action == KeyAction.Space) return true
-                if (swiped && swipe != -1) {
-                    val factory = SwipeSymbols.symbolFor(key, swipe, symbolSwipe(), composingChinese)
-                    val action = key.action
-                    if (factory != null && action is KeyAction.Letter) {
-                        typeSwipeSymbol(listener, action.char.toString(), factory)
-                        return true
-                    }
-                    listener.onKey(key, swipe)
-                } else {
-                    listener.onKey(key, KeyboardLayouts.ACTION_TAP)
-                }
-                return true
-            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP ->
+                if (event.getPointerId(index) == pointer) release()
 
-            MotionEvent.ACTION_CANCEL -> {
-                mainHandler.removeCallbacks(longPressRunnable)
-                mainHandler.removeCallbacks(repeatRunnable)
-                pressedKey = null
-                pressedRect = null
-                repeating = false
-                keyPopup?.dismissAlt()
-                keyPopup?.dismissPreview()
-                invalidate()
-                return true
-            }
+            MotionEvent.ACTION_CANCEL -> cancelPress()
+
+            else -> return super.onTouchEvent(event)
         }
-        return super.onTouchEvent(event)
+        return true
     }
 
-    private fun typeSwipeSymbol(listener: Listener, letter: String, factory: String) {
-        val typed = when (val output = swipeTable.output(letter, factory, chinesePunctuation, fullWidth)) {
-            SwipeOutput.Nothing -> return
-            is SwipeOutput.Punctuation -> KeyAction.Punctuation(output.ascii, pair = false)
+    private fun press(x: Float, y: Float) {
+        downX = x
+        downY = y
+        spaceLastX = x
+        spaceAccum = 0f
+        longPressFired = false
+        repeating = false
+        swiped = false
+        swipeAction = -1
+        pressedRect = null
+        val key = keyAt(x, y)
+        pressedKey = key
+        if (key == null) return
+        pressedRect = findRect(key)
+        InputFeedbacks.haptic(this, false, false)
+        InputFeedbacks.sound(context, soundEffectFor(key))
+        val popup = keyPopup
+        val rect = pressedRect
+        if (popup != null && rect != null && popupOnKeyPress) {
+            if (printsSymbol(key.action)) {
+                popup.showPreview(overlayRect(popup, rect), displayLabel(key), cornerSymbol(key))
+            }
+        }
+        if (key.action == KeyAction.Delete) {
+            mainHandler.postDelayed(repeatRunnable, longPressDelay.toLong())
+        } else {
+            mainHandler.postDelayed(longPressRunnable, longPressDelay.toLong())
+        }
+        invalidate()
+    }
+
+    private fun drag(x: Float, y: Float, rawX: Float, rawY: Float) {
+        val key = pressedKey ?: return
+        val popup = keyPopup
+        if (popup != null && popup.isAltShowing) {
+            popup.onMove(popup.toOverlayX(rawX), popup.toOverlayY(rawY))
+            return
+        }
+        val dx = x - downX
+        val dy = y - downY
+        val slop = dp(16f)
+        if (key.action == KeyAction.Space && spaceSwipeCursor) {
+            if (Math.abs(dx) > slop && Math.abs(dx) > Math.abs(dy)) {
+                swiped = true
+                mainHandler.removeCallbacks(longPressRunnable)
+                popup?.dismissPreview()
+                val delta = x - spaceLastX
+                spaceLastX = x
+                spaceAccum += delta
+                val step = dp(22f)
+                while (spaceAccum > step) {
+                    spaceAccum -= step
+                    listener?.onKey(key, KeyboardLayouts.ACTION_SWIPE_RIGHT)
+                }
+                while (spaceAccum < -step) {
+                    spaceAccum += step
+                    listener?.onKey(key, KeyboardLayouts.ACTION_SWIPE_LEFT)
+                }
+            }
+            return
+        }
+        if (!swiped && (Math.abs(dx) > slop || Math.abs(dy) > slop)) {
+            swiped = true
+            mainHandler.removeCallbacks(longPressRunnable)
+            popup?.dismissPreview()
+            swipeAction = if (Math.abs(dx) > Math.abs(dy)) {
+                if (dx > 0) KeyboardLayouts.ACTION_SWIPE_RIGHT else KeyboardLayouts.ACTION_SWIPE_LEFT
+            } else {
+                if (dy > 0) KeyboardLayouts.ACTION_SWIPE_DOWN else KeyboardLayouts.ACTION_SWIPE_UP
+            }
+        }
+    }
+
+    private fun release() {
+        if (pointer == NO_POINTER) return
+        pointer = NO_POINTER
+        mainHandler.removeCallbacks(longPressRunnable)
+        mainHandler.removeCallbacks(repeatRunnable)
+        val key = pressedKey
+        val swipe = swipeAction
+        val longPress = longPressFired
+        val wasRepeating = repeating
+        pressedKey = null
+        pressedRect = null
+        repeating = false
+        invalidate()
+        val popup = keyPopup
+        if (popup != null && popup.isAltShowing) {
+            val alt = popup.commitAlt()
+            val chosen = alternatives
+            if (alt != null && chosen != null) {
+                listener?.onKey(
+                    KeyboardLayouts.Key(alt, "", chosen.action(alt), 1f, false),
+                    KeyboardLayouts.ACTION_TAP
+                )
+            }
+            return
+        }
+        popup?.dismissPreview()
+        val listener = listener
+        if (key == null || listener == null) return
+        InputFeedbacks.haptic(this, false, true)
+        if (wasRepeating) return
+        if (longPress) return
+        if (swiped && key.action == KeyAction.Space) return
+        if (swiped && swipe != -1) {
+            val factory = SwipeSymbols.symbolFor(key, swipe, symbolSwipe())
+            if (factory == null || !typeSwipeSymbol(listener, key, swipe, factory)) listener.onKey(key, swipe)
+        } else {
+            listener.onKey(key, KeyboardLayouts.ACTION_TAP)
+        }
+    }
+
+    private fun cancelPress() {
+        pointer = NO_POINTER
+        mainHandler.removeCallbacks(longPressRunnable)
+        mainHandler.removeCallbacks(repeatRunnable)
+        pressedKey = null
+        pressedRect = null
+        repeating = false
+        keyPopup?.dismissAlt()
+        keyPopup?.dismissPreview()
+        invalidate()
+    }
+
+    private fun typeSwipeSymbol(listener: Listener, key: KeyboardLayouts.Key, swipe: Int, factory: String): Boolean {
+        val letter = (key.action as? KeyAction.Letter ?: return false).char.toString()
+        val output = swipeTable.output(letter, factory, chinesePunctuation, fullWidth)
+        val typed = when (output) {
+            SwipeOutput.Nothing -> return !composingChinese
+            is SwipeOutput.Punctuation -> KeyAction.Punctuation(output.ascii)
             is SwipeOutput.Literal -> KeyAction.Literal(output.text)
         }
-        listener.onKey(KeyboardLayouts.Key("", "", typed, 1f, false), KeyboardLayouts.ACTION_TAP)
+        val sent = if (composingChinese) KeyAction.Swiped(key, swipe, symbolOf(output)) else typed
+        listener.onKey(KeyboardLayouts.Key("", "", sent, 1f, false), KeyboardLayouts.ACTION_TAP)
+        return true
     }
+
+    private fun symbolOf(output: SwipeOutput): String = when (output) {
+        SwipeOutput.Nothing -> ""
+        is SwipeOutput.Punctuation -> output.ascii.toString()
+        is SwipeOutput.Literal -> output.text
+    }
+
+    val showsChineseMarks: Boolean get() = chinesePunctuation
+
+    private fun typedForm(symbol: String): String = if (chinesePunctuation) ChineseMarks.face(symbol) else symbol
 
     private fun cornerSymbol(key: KeyboardLayouts.Key): String {
         val action = key.action as? KeyAction.Letter ?: return key.subLabel
@@ -657,10 +703,18 @@ class KeyboardView : View {
 
     private fun displayLabel(key: KeyboardLayouts.Key): String {
         if (key.action == KeyAction.Space) return languageLabel
-        val label = key.label
-        if (key.action is KeyAction.Letter && shiftActive) return label.uppercase(Locale.getDefault())
-        return label
+        if (namesLanguage(key)) return languageBadge
+        return if (shiftActive) shifted(key.action, key.label) else key.label
     }
+
+    private fun shifted(action: KeyAction, label: String): String = when {
+        action is KeyAction.Letter -> label.uppercase(Locale.getDefault())
+        action is KeyAction.Kana && action.tap.code >= ASCII_END -> action.held.toString()
+        else -> label
+    }
+
+    private fun namesLanguage(key: KeyboardLayouts.Key): Boolean =
+        key.action == KeyAction.Language && (key.icon == "globe" || key.label == "中/英")
 
     private fun soundEffectFor(key: KeyboardLayouts.Key): InputFeedbacks.SoundEffect {
         if (key.action == KeyAction.Space) return InputFeedbacks.SoundEffect.SPACE_BAR
@@ -671,7 +725,8 @@ class KeyboardView : View {
 
     private fun printsSymbol(action: KeyAction): Boolean =
         action is KeyAction.Letter || action is KeyAction.Digit || action is KeyAction.Punctuation ||
-            action is KeyAction.Zhuyin || action is KeyAction.Code
+            action is KeyAction.Zhuyin || action is KeyAction.Kana || action is KeyAction.Code ||
+            action is KeyAction.Group
 
     private fun findRect(key: KeyboardLayouts.Key): RectF? {
         for (r in rows.indices) {
@@ -712,7 +767,9 @@ class KeyboardView : View {
     private fun sp(value: Float): Float = value * resources.displayMetrics.scaledDensity
 
     companion object {
-        private const val REPEAT_INTERVAL_MS = 50L
+        private const val ASCII_END = 128
+        const val REPEAT_INTERVAL_MS = 50L
+        private const val NO_POINTER = -1
         private const val BOTTOM_INSET_DP = 5f
         private const val TALL_LAYOUT_ROWS = 5
         private const val LANDSCAPE_SHARE = 0.45f

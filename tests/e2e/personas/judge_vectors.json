@@ -1,0 +1,199 @@
+[
+ {
+  "expected": "今天吃什么",
+  "actual": "今天吃么",
+  "issues": [
+   {
+    "kind": "missing",
+    "at": 3,
+    "expected": "什",
+    "got": ""
+   }
+  ]
+ },
+ {
+  "expected": "今天吃什么",
+  "actual": "今天吃什什么",
+  "issues": [
+   {
+    "kind": "extra",
+    "at": 3,
+    "expected": "",
+    "got": "什"
+   }
+  ]
+ },
+ {
+  "expected": "今天吃什么",
+  "actual": "今天什吃么",
+  "issues": [
+   {
+    "kind": "swapped",
+    "at": 2,
+    "expected": "吃什",
+    "got": "什吃"
+   }
+  ]
+ },
+ {
+  "expected": "今天吃什么",
+  "actual": "今天喝什么",
+  "issues": [
+   {
+    "kind": "wrong",
+    "at": 2,
+    "expected": "吃",
+    "got": "喝"
+   }
+  ]
+ },
+ {
+  "expected": "今天吃什么",
+  "actual": "今天吃什么",
+  "issues": []
+ },
+ {
+  "expected": "（你好）",
+  "actual": "（你好",
+  "issues": [
+   {
+    "kind": "missing",
+    "at": 3,
+    "expected": "）",
+    "got": ""
+   }
+  ]
+ },
+ {
+  "expected": "（你好）",
+  "actual": "（ihao）",
+  "issues": [
+   {
+    "kind": "extra",
+    "at": 1,
+    "expected": "",
+    "got": "i"
+   },
+   {
+    "kind": "extra",
+    "at": 1,
+    "expected": "",
+    "got": "h"
+   },
+   {
+    "kind": "wrong",
+    "at": 1,
+    "expected": "你",
+    "got": "a"
+   },
+   {
+    "kind": "wrong",
+    "at": 2,
+    "expected": "好",
+    "got": "o"
+   }
+  ]
+ },
+ {
+  "expected": "h",
+  "actual": "nih",
+  "issues": [
+   {
+    "kind": "extra",
+    "at": 0,
+    "expected": "",
+    "got": "n"
+   },
+   {
+    "kind": "extra",
+    "at": 0,
+    "expected": "",
+    "got": "i"
+   }
+  ]
+ },
+ {
+  "expected": "在的，怎么了",
+  "actual": "在的,怎么了",
+  "issues": [
+   {
+    "kind": "wrong",
+    "at": 2,
+    "expected": "，",
+    "got": ","
+   }
+  ]
+ },
+ {
+  "expected": "好的",
+  "actual": "好的好的",
+  "issues": [
+   {
+    "kind": "extra",
+    "at": 0,
+    "expected": "",
+    "got": "好"
+   },
+   {
+    "kind": "extra",
+    "at": 0,
+    "expected": "",
+    "got": "的"
+   }
+  ]
+ },
+ {
+  "expected": "你好😀",
+  "actual": "你好",
+  "issues": [
+   {
+    "kind": "missing",
+    "at": 2,
+    "expected": "😀",
+    "got": ""
+   }
+  ]
+ },
+ {
+  "expected": "一二三四",
+  "actual": "二一四三",
+  "issues": [
+   {
+    "kind": "swapped",
+    "at": 0,
+    "expected": "一二",
+    "got": "二一"
+   },
+   {
+    "kind": "swapped",
+    "at": 2,
+    "expected": "三四",
+    "got": "四三"
+   }
+  ]
+ },
+ {
+  "expected": "abc",
+  "actual": "",
+  "issues": [
+   {
+    "kind": "missing",
+    "at": 0,
+    "expected": "a",
+    "got": ""
+   },
+   {
+    "kind": "missing",
+    "at": 1,
+    "expected": "b",
+    "got": ""
+   },
+   {
+    "kind": "missing",
+    "at": 2,
+    "expected": "c",
+    "got": ""
+   }
+  ]
+ }
+]

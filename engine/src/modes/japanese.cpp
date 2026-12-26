@@ -41,7 +41,7 @@ class JapaneseMode : public Mode {
         return SpaceAction::CommitRaw;
     }
 
-    char guide() const override { return 'R'; }
+    Guide guide() const override { return Guide::Japanese; }
 
     bool offered(const ModeContext &context) const override {
         if (!context.options.r_mode) return false;

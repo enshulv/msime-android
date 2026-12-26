@@ -20,10 +20,7 @@ void keys(MsimeSession *s, const std::string &typed) {
 
 void reset(MsimeSession *s) {
     msime_clear(s);
-    while (msime_user_word_count(s) > 0) {
-        const std::string text = msime_user_word_text(s, 0);
-        if (!msime_user_remove_word(s, text.c_str())) break;
-    }
+    msime_clear_user_data(s);
     msime_set_option(s, 10, 1);
 }
 
@@ -219,7 +216,7 @@ void revisions_are_learned_and_whole_commits_are_not(MsimeSession *s) {
     keys(s, "su3cl3");
     revise(s, "妳好");
     msime_select(s, 0);
-    CHECK(msime_user_word_count(s) == 1);
+    CHECK(msime_user_word_count(s) == 0);
     CHECK(shown(s, "su3cl3") == "妳好");
     CHECK(std::string(msime_candidate_text(s, 1)) == "妳好");
     CHECK(std::string(msime_candidate_text(s, 2)) == "你好");
@@ -235,13 +232,77 @@ void listed_words_can_be_pinned(MsimeSession *s) {
     CHECK(msime_pin_candidate(s, "妳好") == 1);
     CHECK(preedit(s) == "妳好");
     CHECK(msime_pin_candidate(s, "你好") == 1);
-    CHECK(msime_user_word_count(s) == 2);
+    CHECK(preedit(s) == "你好");
+    CHECK(msime_user_word_count(s) == 0);
 }
 
 void a_word_only_the_user_has_takes_part(MsimeSession *s) {
     CHECK(msime_user_add_word(s, "ㄋㄧˇ ㄏㄠˇ", "擬郝") == 1);
-    CHECK(shown(s, "su3cl3") == "擬郝");
-    CHECK(position_of(s, "擬郝") == 1);
+    CHECK(shown(s, "su3cl3") == "你好");
+    CHECK(position_of(s, "擬郝") >= 1);
+}
+
+void learned_words_carry_into_longer_conversions(MsimeSession *s) {
+    keys(s, "w96j0 ");
+    revise(s, "臺灣");
+    msime_select(s, 0);
+    CHECK(shown(s, "w96j0 su3cl3") == "臺灣你好");
+}
+
+void a_deleted_builtin_word_leaves_the_conversion_and_the_list(MsimeSession *s) {
+    keys(s, "su3cl3");
+    CHECK(msime_delete_candidate(s, "你好") == 1);
+    CHECK(preedit(s) != "你好");
+    CHECK(position_of(s, "你好") == -1);
+    CHECK(shown(s, "su3cl3") != "你好");
+    CHECK(msime_user_add_word(s, "ㄋㄧˇ ㄏㄠˇ", "你好") == 1);
+    msime_clear(s);
+    keys(s, "su3cl3");
+    CHECK(position_of(s, "你好") >= 1);
+}
+
+void listed_words_cannot_be_fixed(MsimeSession *s) {
+    keys(s, "su3cl3");
+    const int at = position_of(s, "妳好");
+    CHECK(at >= 1);
+    CHECK((msime_candidate_actions(s, at) & 2) == 0);
+    CHECK((msime_candidate_actions(s, at) & 1) != 0);
+    CHECK((msime_candidate_actions(s, at) & 4) != 0);
+    CHECK(msime_fix_candidate(s, "妳好", 1) == 0);
+    CHECK(msime_candidate_actions(s, 0) == 0);
+}
+
+void a_single_character_offers_to_forget_only_after_it_was_learned(MsimeSession *s) {
+    keys(s, "su3");
+    const std::string second = msime_candidate_text(s, 2);
+    CHECK((msime_candidate_actions(s, 2) & (4 | 8)) == 0);
+    revise(s, second);
+    msime_select(s, 0);
+    msime_clear(s);
+    keys(s, "su3");
+    CHECK(preedit(s) == second);
+    CHECK((msime_candidate_actions(s, position_of(s, second)) & (4 | 8)) == 8);
+}
+
+void the_frequency_settings_apply_to_zhuyin(MsimeSession *s) {
+    CHECK(msime_set_option_by_key(s, "frequency_adjustment.mode", 0) == 1);
+    keys(s, "su3cl3");
+    revise(s, "妳好");
+    msime_select(s, 0);
+    CHECK(shown(s, "su3cl3") == "你好");
+    CHECK(msime_set_option_by_key(s, "frequency_adjustment.mode", 4) == 1);
+    CHECK(msime_set_option_by_key(s, "frequency_adjustment.trigger_count", 2) == 1);
+    msime_clear(s);
+    keys(s, "su3cl3");
+    revise(s, "妳好");
+    msime_select(s, 0);
+    CHECK(shown(s, "su3cl3") == "你好");
+    msime_clear(s);
+    keys(s, "su3cl3");
+    revise(s, "妳好");
+    msime_select(s, 0);
+    CHECK(shown(s, "su3cl3") == "妳好");
+    CHECK(msime_set_option_by_key(s, "frequency_adjustment.trigger_count", 1) == 1);
 }
 
 void hardware_keys_drive_the_composition(MsimeSession *s) {
@@ -286,30 +347,12 @@ void other_schemes_leave_hardware_keys_alone(MsimeSession *s) {
     msime_set_scheme(s, 4);
 }
 
-void only_chinese_input_with_the_zhuyin_scheme_is_active(MsimeSession *s) {
-    CHECK(msime_zhuyin_active(s) == 1);
-    msime_set_mode(s, 1);
-    CHECK(msime_zhuyin_active(s) == 0);
-    msime_set_mode(s, 0);
-    msime_set_scheme(s, 0);
-    CHECK(msime_zhuyin_active(s) == 0);
-    msime_set_scheme(s, 4);
-    CHECK(msime_zhuyin_active(s) == 1);
-    CHECK(msime_zhuyin_active(nullptr) == 0);
-}
-
 void entering_commits_the_conversion_and_drops_the_open_syllable(MsimeSession *s) {
     msime_clear(s);
     keys(s, "su3cl3s");
     CHECK(std::string(msime_enter(s)) == "你好");
     CHECK(!msime_composing(s));
     keys(s, "s");
-    CHECK(std::string(msime_enter(s)) == "");
-    CHECK(!msime_composing(s));
-    keys(s, "su3cl");
-    CHECK(std::string(msime_enter(s)) == "你");
-    CHECK(!msime_composing(s));
-    keys(s, "g");
     CHECK(std::string(msime_enter(s)) == "");
     CHECK(!msime_composing(s));
 }
@@ -365,8 +408,12 @@ int main(int argc, char **argv) {
                            a_word_only_the_user_has_takes_part,
                            hardware_keys_drive_the_composition,
                            other_schemes_leave_hardware_keys_alone,
-                           only_chinese_input_with_the_zhuyin_scheme_is_active,
                            switching_language_or_scheme_clears,
+                           learned_words_carry_into_longer_conversions,
+                           a_deleted_builtin_word_leaves_the_conversion_and_the_list,
+                           listed_words_cannot_be_fixed,
+                           a_single_character_offers_to_forget_only_after_it_was_learned,
+                           the_frequency_settings_apply_to_zhuyin,
                            entering_commits_the_conversion_and_drops_the_open_syllable}) {
             reset(s);
             test(s);

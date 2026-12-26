@@ -13,7 +13,6 @@ int main(int argc, char **argv) {
         Fixture fixture(argc, argv, "source_rules");
         MsimeSession *s = fixture.s;
 
-        msime_set_option_by_key(s, "general.emoji_mixed_input", 1);
         type_letters(s, "nihao");
         CHECK(has_candidate(s, "👋"));
         CHECK(msime_pin_candidate(s, "👋") == 0);

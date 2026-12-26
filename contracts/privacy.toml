@@ -1,0 +1,270 @@
+spreading = [
+  "setString",
+  "network",
+  "addQuickPhrase",
+  "importQuickPhrases",
+  "importUserDictionary",
+  "saveWord",
+  "savePhrase",
+  "importWords",
+  "importPhrases",
+  "mergeUserData",
+]
+gates = ["core/MsimeInputService", "ime/VoiceHost"]
+holders = ["data/statistics/StatisticsRecorder", "ime/LanguageState"]
+deferred = ["data/statistics/StatisticsStore#add"]
+
+[[exempt]]
+file = "asrcheck/AsrCheckActivity"
+functions = ["onCreate"]
+why = "调试构建的识别评测页，写评测结果"
+
+[[exempt]]
+file = "clipboard/ClipboardHistory"
+functions = ["setLimit", "remove", "setPinned", "clear"]
+why = "改条数、删除、置顶、清空已有条目；新增条目只走要许可的 add"
+
+[[exempt]]
+file = "core/MsimeEngine"
+functions = ["importUserDictionary", "importQuickPhrases", "saveUserDictionary", "addQuickPhrase", "removeQuickPhrase", "removeUserWord"]
+why = "启动时导入旧词库与快捷短语、落盘已学到的内容、词库管理页的增删"
+
+[[exempt]]
+file = "ime/EngineStartup"
+functions = ["load"]
+why = "启动时装载词库、导入旧快捷短语"
+
+[[exempt]]
+file = "credentials/CredentialStore"
+functions = ["bind", "rebind"]
+why = "设置页填的密钥"
+
+[[exempt]]
+file = "data/AssetSync"
+functions = ["install"]
+why = "安装包自带的资源"
+
+[[exempt]]
+file = "data/DictionaryRepository"
+functions = ["save", "import"]
+why = "词库管理页的保存与导入"
+
+[[exempt]]
+file = "data/backup/BackupArchive"
+functions = ["write", "extract"]
+why = "备份与恢复：使用者在备份页发起"
+
+[[exempt]]
+file = "data/backup/BackupRepository"
+functions = ["write", "export", "restore", "contents"]
+why = "备份与恢复：使用者在备份页发起"
+
+[[exempt]]
+file = "data/backup/DictionaryBackup"
+functions = ["export"]
+why = "备份词库"
+
+[[exempt]]
+file = "data/backup/UserDataBackup"
+functions = ["merge"]
+why = "备份恢复时合并用户数据"
+
+[[exempt]]
+file = "data/custom/CustomFiles"
+functions = ["replaceContent", "write"]
+why = "使用者从文件导入的方案与码表"
+
+[[exempt]]
+file = "data/diagnostics/DiagnosticLog"
+functions = ["record", "failure", "network", "export"]
+why = "生命周期事件、异常类型与调用栈、请求的功能名与主机名；跟着输入发生的事件（followsInput 为真）没有当前输入框的许可就丢掉"
+
+[[exempt]]
+file = "data/statistics/StatisticsStore"
+functions = ["carryOver", "replace", "onCreate"]
+why = "建表、迁移旧计数、从备份恢复；新计数只走要许可的 add"
+
+[[exempt]]
+file = "dictionary/DictionaryActivity"
+functions = ["onCreate"]
+why = "词库管理页打开时导入旧词库"
+
+[[exempt]]
+file = "engine/DictionaryNative"
+functions = ["saveWord", "deleteWord", "exportWords", "importWords", "savePhrase", "deletePhrase", "exportPhrases", "importPhrases"]
+why = "词库管理页的增删与导入导出"
+
+[[exempt]]
+file = "engine/LearningNative"
+functions = ["useUserData", "exportUserData", "mergeUserData", "clearUserData"]
+why = "备份页的导出、合并、清空用户数据"
+
+[[exempt]]
+file = "home/StatisticsActivity"
+functions = ["onCreate", "onStart"]
+why = "统计页的开关与清除"
+
+[[exempt]]
+file = "home/SyncActivity"
+functions = ["build"]
+why = "同步页的设置"
+
+[[exempt]]
+file = "home/VimAppList"
+functions = ["set", "add"]
+why = "设置页里勾选的 Vim 应用"
+
+[[exempt]]
+file = "net/DiagnosticNetLog"
+functions = ["of"]
+why = "把请求行接到诊断日志；行里只有功能名、服务商、主机名与结果"
+
+[[exempt]]
+file = "net/Transport"
+functions = ["attempt", "writeTo"]
+why = "下载到文件与发送请求体"
+
+[[exempt]]
+file = "resources/OptionalResources"
+functions = ["download", "import"]
+why = "按需下载与导入的资源"
+
+[[exempt]]
+file = "resources/TarBz2"
+functions = ["extractTarBz2"]
+why = "解开下载的资源包"
+
+[[exempt]]
+file = "services/ai/AiProviders"
+functions = ["addCustom", "renameCustom", "removeCustom", "select", "setEndpoint", "setModel"]
+why = "账号页填的服务商、地址与模型"
+
+[[exempt]]
+file = "services/sync/DeviceDirectory"
+functions = ["upload"]
+why = "同步的设备记录"
+
+[[exempt]]
+file = "services/sync/DeviceIdentity"
+functions = ["id"]
+why = "本机的设备编号"
+
+[[exempt]]
+file = "services/sync/SyncJournal"
+functions = ["record"]
+why = "同步失败的原因"
+
+[[exempt]]
+file = "services/translation/TranslationCache"
+functions = ["put"]
+why = "翻译服务返回的结果；请求在敏感输入框里被联网闸门拒绝，发不出去"
+
+[[exempt]]
+file = "settings/CustomSchemeChoice"
+functions = ["useLayout", "useBuiltinLayout", "clearCustomLayout", "forgetLayout", "useTable", "forgetTable"]
+why = "设置页选的自定义方案与码表"
+
+[[exempt]]
+file = "settings/HelpcodeMigration"
+functions = ["migrateHelpcodeSettings"]
+why = "旧设置换算"
+
+[[exempt]]
+file = "settings/NetworkConsent"
+functions = ["accept", "forget"]
+why = "使用者同意过的联网去向"
+
+[[exempt]]
+file = "settings/SettingsActivity"
+functions = ["<顶层>"]
+why = "设置页写设置项"
+
+[[exempt]]
+file = "settings/SettingsStore"
+functions = ["setInt", "setBool", "setString", "setKeyboardType", "setChineseScheme", "setShuangpinScheme", "setFuzzyRules", "setProxyMode", "setProxyServer", "clearStats"]
+why = "设置项；能存文字的 setString 另列在 spreading"
+
+[[exempt]]
+file = "settings/SettingsTransfer"
+functions = ["restore", "adopt", "reset"]
+why = "设置的导入与重置"
+
+[[exempt]]
+file = "settings/ToolbarSettings"
+functions = ["setOneHanded", "setToolbarItems", "setPinyinSwipeSymbols"]
+why = "工具栏、单手模式与下滑符号的设置"
+
+[[exempt]]
+file = "settings/VoiceSettings"
+functions = ["setAsrProvider", "setPolishProvider", "setAsrEndpoint", "setAsrModel", "setPolishModel"]
+why = "语音设置页"
+
+[[exempt]]
+file = "settings/ui/StoredSettings"
+functions = ["write"]
+why = "设置页写设置项"
+
+[[exempt]]
+file = "theme/FontLibrary"
+functions = ["import"]
+why = "使用者导入的字体"
+
+[[exempt]]
+file = "theme/ThemeManager"
+functions = ["setAuto", "setManualSeed", "setKeyboardTheme", "setKeyBorder", "setKeyBorderStroke", "setKeyRadiusDp", "setKeyHMarginDp", "setKeyVMarginDp", "setKeyboardHeightPercent"]
+why = "外观设置"
+
+[[exempt]]
+file = "engine/src/learning/selection"
+functions = ["pin_listed", "delete_listed", "fix_listed", "remove_word", "add_word"]
+why = "使用者在候选菜单或词库页点名做的置顶、删除、固定与加词"
+
+[[exempt]]
+file = "engine/src/learning/writing_memory"
+functions = ["forget_writing"]
+why = "删词时连同记下的写法一起清掉"
+
+[[exempt]]
+file = "engine/src/learning/local_order"
+functions = ["fix_date"]
+why = "使用者点名固定日期写法的位置"
+
+[[exempt]]
+file = "engine/src/learning/manage"
+functions = ["save_phrase", "delete_phrase", "import_phrases", "add_entry", "edit_entry", "delete_entry", "import_entries"]
+why = "词库管理页的增删改与导入"
+
+[[exempt]]
+file = "engine/src/learning/quick_phrases"
+functions = ["QuickPhrases::add", "QuickPhrases::commit", "QuickPhrases::remove"]
+why = "快捷短语由使用者在词库页增删"
+
+[[exempt]]
+file = "engine/src/learning/user_data"
+functions = ["UserData::merge_snapshot"]
+why = "备份页恢复"
+
+[[exempt]]
+file = "engine/src/learning/user_dictionary"
+functions = ["UserDictionary::commit", "UserDictionary::expire"]
+why = "写日志的那一层本身，和只删过期临时词的清理；调 commit 的地方按本表逐个查"
+
+[[exempt]]
+file = "engine/src/pipeline/code_words"
+functions = ["add_code_word"]
+why = "使用者点名造的五笔词"
+
+[[exempt]]
+file = "data/AppModeRepository"
+functions = ["<顶层>"]
+why = "构造时读回自己的文件，顺手清掉上次没写完的那份"
+
+[[exempt]]
+file = "home/BackupActivity"
+functions = ["<顶层>"]
+why = "文件选择器的回调：使用者点名选的备份文件"
+
+[[exempt]]
+file = "e2e/E2eActivity"
+functions = ["run"]
+why = "调试包里的端到端测试页写自己的状态档"
