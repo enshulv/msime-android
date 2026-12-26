@@ -7,10 +7,13 @@ allowed = [50, 100, 200, 500, 1000]
 scope = "service"
 secret = false
 title = "剪贴板历史容量"
+title_en = "Clipboard history size"
 page = "data"
 section = "剪贴板"
+section_en = "Clipboard"
 order = 20
 labels = ["50 条", "100 条", "200 条", "500 条", "1000 条"]
+labels_en = ["50 items", "100 items", "200 items", "500 items", "1000 items"]
 
 [[setting]]
 key = "utility.clipboard_history"
@@ -21,7 +24,10 @@ default = false
 scope = "service"
 secret = false
 title = "记录剪贴板历史"
+title_en = "Save clipboard history"
 page = "data"
 section = "剪贴板"
+section_en = "Clipboard"
 order = 10
 synonyms = ["复制"]
+synonyms_en = ["copy"]

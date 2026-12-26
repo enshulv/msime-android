@@ -1,3 +1,4 @@
+import re
 import unittest
 
 from realrepo import RealRepoTest
@@ -8,7 +9,7 @@ KOTLIN = "app/src/main/java/app/msime/android/settings/SettingKeys.kt"
 
 class MigratedConstantTest(RealRepoTest):
     def declaration(self, name):
-        return self.read(KOTLIN).split("object %s {" % name)[1].split("}")[0]
+        return re.split(r"object %s\b" % name, self.read(KOTLIN))[1].split("}")[0]
 
     def test_a_migrated_setting_gets_its_old_storage_key_as_a_constant(self):
         self.replace(THEME, 'storage = "keyboard_theme"', 'storage = "keyboard_skin"\nmigrated_from = "keyboard_theme"')

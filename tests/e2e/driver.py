@@ -12,7 +12,6 @@ import keyboard
 
 PACKAGE = "app.msime.android.dev"
 SETTING_CONTRACTS = Path(__file__).resolve().parents[2] / "contracts" / "settings"
-IME = PACKAGE + "/app.msime.android.core.MsimeInputService"
 PAGE = PACKAGE + "/app.msime.android.e2e.E2eActivity"
 SETTINGS = PACKAGE + "/app.msime.android.settings.SettingsActivity"
 ID = PACKAGE + ":id/"
@@ -98,12 +97,16 @@ class Device:
         return self.shell(f"run-as {PACKAGE} sh -c {quoted}", data=data, check=check)
 
 
+def keyboard_of(listed, package=PACKAGE):
+    return next((name for name in listed.split() if name.startswith(package + "/")), None)
+
+
 def default_keyboard(device):
     return device.shell("settings get secure default_input_method", check=False).strip()
 
 
 def wrong_keyboard(current):
-    return Failure(f"当前输入法是 {current}", IME, current)
+    return Failure(f"当前输入法是 {current}", f"{PACKAGE} 的输入法", current)
 
 
 def load_average(device):
@@ -210,12 +213,13 @@ class Session:
         self.put_soft_keyboard(self.soft_keyboard)
         d.shell("am wait-for-broadcast-idle", check=False)
         listed = wait_for("input method listed by the system", lambda: self.listed_keyboards())
+        self.ime = keyboard_of(" ".join(listed))
         for other in listed:
-            if other != IME:
+            if other != self.ime:
                 d.shell(f"ime disable {other}", check=False)
-        d.shell(f"ime enable {IME}; ime set {IME}")
+        d.shell(f"ime enable {self.ime}; ime set {self.ime}")
         current = default_keyboard(d)
-        if current != IME:
+        if current != self.ime:
             raise wrong_keyboard(current)
         d.adb("logcat", "-b", "all", "-c", check=False)
 
@@ -224,11 +228,11 @@ class Session:
 
     def listed_keyboards(self):
         listed = self.device.shell("ime list -a -s").split()
-        return listed if IME in listed else None
+        return listed if keyboard_of(" ".join(listed)) else None
 
     def require_default(self):
         current = default_keyboard(self.device)
-        if current and current != IME:
+        if current and not current.startswith(PACKAGE + "/"):
             raise wrong_keyboard(current)
 
     def start_page(self, field):
@@ -685,7 +689,7 @@ class Session:
         self.device.shell("input keyevent KEYCODE_HOME")
         self.device.run_as(f"kill -9 {old}", check=False)
         wait_for("old process gone", lambda: old not in self.ime_pid().split())
-        self.device.shell(f"ime set {IME}")
+        self.device.shell(f"ime set {self.ime}")
 
     def rotate(self, landscape):
         self.device.shell(f"settings put system user_rotation {1 if landscape else 0}")

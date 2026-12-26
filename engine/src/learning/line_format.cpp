@@ -75,14 +75,23 @@ std::string name_of(DictionaryKind kind) {
     return kKinds[static_cast<size_t>(kind)];
 }
 
+constexpr int64_t kDictionaryWeightField = 0;
+
 std::string digits(int64_t value) {
     return std::to_string(value);
 }
 
 struct Encoder {
     std::string operator()(const EntryRecord &r) const {
-        return joined({"entry", name_of(r.id.kind), r.id.key, r.id.text, digits(r.weight), digits(r.dictionary_weight),
-                       kOrigins[static_cast<size_t>(r.origin)], digits(r.time)});
+        std::string out =
+            joined({"entry", name_of(r.id.kind), r.id.key, r.id.text, digits(r.weight), digits(r.dictionary_weight),
+                    kOrigins[static_cast<size_t>(r.origin)], digits(r.time)});
+        switch (r.sentence.basis()) {
+        case SentenceWeight::Basis::DictionaryWeight: out += '\t' + digits(kDictionaryWeightField); break;
+        case SentenceWeight::Basis::BeforePin: out += '\t' + digits(r.sentence.weight_before_pin()); break;
+        case SentenceWeight::Basis::OwnWeight: break;
+        }
+        return out;
     }
     std::string operator()(const DeleteRecord &r) const {
         return joined({"delete", name_of(r.id.kind), r.id.key, r.id.text, digits(r.time)});
@@ -137,6 +146,12 @@ class Fields {
         return static_cast<Enum>(0);
     }
 
+    SentenceWeight sentence_weight() {
+        const int64_t value = number();
+        if (value < 0) ok_ = false;
+        return value == kDictionaryWeightField ? SentenceWeight::from_dictionary() : SentenceWeight::before_pin(value);
+    }
+
     EntryId id() {
         EntryId id;
         id.kind = named<DictionaryKind>(kKinds);
@@ -153,6 +168,8 @@ class Fields {
     }
 
     bool consumed_exactly() const { return ok_ && next_ == values_.size(); }
+
+    bool more() const { return next_ < values_.size(); }
 
   private:
     std::string missing() {
@@ -173,6 +190,7 @@ std::optional<Record> read_record(const std::string &type, Fields &fields) {
         r.dictionary_weight = fields.number();
         r.origin = fields.named<Origin>(kOrigins);
         r.time = fields.number();
+        if (fields.more()) r.sentence = fields.sentence_weight();
         return r;
     }
     if (type == "delete") {
