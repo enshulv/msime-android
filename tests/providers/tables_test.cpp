@@ -4,6 +4,7 @@ int main(int argc, char **argv) {
     {
         Fixture fixture(argc, argv, "tables");
         MsimeSession *s = fixture.s;
+        msime_set_option_by_key(s, "general.emoji_mixed_input", 1);
         // ---------- symbols / emoji / kaomoji tables ----------
         CHECK(msime_symbol_group_count() == 10);
         std::printf("symbol groups: %d, first=%s\n", msime_symbol_group_count(), msime_symbol_group_name(0));

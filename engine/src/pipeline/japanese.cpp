@@ -43,6 +43,8 @@ LocalCandidates pinyin_behind_guide(const Query &query, const ModeSet &modes, Lo
                           query.now,
                           query.context};
         local = find_local(inner, modes, *quanpin, lookup, t9, {});
+        if (local.mixed) local.candidates = arranged(*local.mixed, local.mixed->sources);
+        local.mixed.reset();
         for (auto &candidate : local.candidates) ++candidate.consumed_raw;
     }
     local.taken_by_mode = true;

@@ -22,16 +22,18 @@ namespace providers {
 
 namespace {
 
-constexpr size_t kShown = 3;
+constexpr size_t kMixedDateFormats = 3;
 
 } // namespace
 
-std::vector<Offer> date_time(const Query &query) {
+std::vector<Offer> date_time(const Query &query, const Spelling &spelling) {
     std::vector<Offer> out;
-    if (!quanpin_letters(query) || !query.options.mixed_date_time) return out;
-    for (const auto &item : query_date_time(query.composition.keys, query.now, query.resources.lunar)) {
-        out.push_back(Offer{item.text, item.annotation, static_cast<double>(out.size()), "", 0});
-        if (out.size() >= kShown) break;
+    if (!query.options.mixed_date_time) return out;
+    std::vector<LocalCandidate> formats = query_date_time(spelling.letters, query.now, query.resources.lunar);
+    if (formats.empty()) formats = query_date_time(spelling.full, query.now, query.resources.lunar);
+    for (const auto &item : formats) {
+        if (out.size() >= kMixedDateFormats) break;
+        out.push_back(Offer{item.text, item.annotation, 0, "", 0});
     }
     return out;
 }

@@ -5,6 +5,21 @@ namespace msime {
 
 namespace {
 
+constexpr size_t kLongestSyllable = 6;
+
+bool cuts_into_prefixes(const std::string &part) {
+    std::vector<bool> reached(part.size() + 1, false);
+    reached[0] = true;
+    for (size_t start = 0; start < part.size(); ++start) {
+        if (!reached[start]) continue;
+        for (size_t length = 1; length <= kLongestSyllable && start + length <= part.size(); ++length) {
+            const std::string piece = part.substr(start, length);
+            if (is_complete_syllable(piece) || is_pinyin_prefix(piece)) reached[start + length] = true;
+        }
+    }
+    return reached.back();
+}
+
 class QuanpinScheme : public Scheme {
   public:
     SchemeTraits traits() const override { return {true, true, false, true, true, true, true, false, true}; }
@@ -28,6 +43,15 @@ class QuanpinScheme : public Scheme {
     bool completes(const std::string &pinyin, const SessionOptions &) const override {
         return is_complete_pinyin_input(pinyin);
     }
+
+    bool readable(const std::string &pinyin, const SessionOptions &) const override {
+        for (const auto &part : split(pinyin, '\'')) {
+            if (!cuts_into_prefixes(part)) return false;
+        }
+        return true;
+    }
+
+    std::string full_spelling(const std::string &pinyin, const SessionOptions &) const override { return pinyin; }
 
     std::vector<Syllable> syllables(const std::string &pinyin, const SessionOptions &) const override {
         std::vector<Syllable> out;

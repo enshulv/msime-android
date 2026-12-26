@@ -831,6 +831,19 @@ object SettingCatalog {
             notice = ""
         ),
         SettingEntry(
+            key = "utility.mixed_candidates",
+            storage = "utility.mixed_candidates",
+            title = "候选混输总开关",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.CANDIDATES,
+            section = "候选混输",
+            summary = "关掉后英文、表情、日期和快捷短语都不混进候选",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
             key = "android.fuzzy_rules",
             storage = "fuzzy_rules",
             title = "模糊音",
@@ -914,6 +927,52 @@ object SettingCatalog {
             title = "英文候选混输",
             scope = SettingScope.ENGINE,
             control = SettingControl.Switch(default = true),
+            page = SettingPage.CANDIDATES,
+            section = "候选混输",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "general.cn_en_mixed_input_min_chars",
+            storage = "general.cn_en_mixed_input_min_chars",
+            title = "混输英文最少字母数",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Range(
+                min = 1L,
+                max = 8L,
+                default = 5L,
+                long = false,
+                extra = emptyList(),
+                choices = emptyList(),
+                labels = emptyList(),
+                step = 1,
+                unit = ""
+            ),
+            page = SettingPage.CANDIDATES,
+            section = "候选混输",
+            summary = "几个字母起补全英文词",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "general.cn_en_mixed_input_first_page_count",
+            storage = "general.cn_en_mixed_input_first_page_count",
+            title = "第一页英文候选数",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Range(
+                min = 1L,
+                max = 3L,
+                default = 1L,
+                long = false,
+                extra = emptyList(),
+                choices = emptyList(),
+                labels = emptyList(),
+                step = 1,
+                unit = ""
+            ),
             page = SettingPage.CANDIDATES,
             section = "候选混输",
             summary = "",
@@ -1010,7 +1069,10 @@ object SettingCatalog {
             ),
             editor = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk2(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "android.full_width",
             storage = "opt_full_width",
@@ -1077,16 +1139,13 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        )
-    )
-
-    private fun chunk2(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "general.emoji_mixed_input",
-            storage = "opt_mixed_emoji",
+            storage = "general.emoji_mixed_input",
             title = "Emoji 混入候选",
             scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
+            control = SettingControl.Switch(default = false),
             page = SettingPage.CANDIDATES,
             section = "候选混输",
             summary = "",
@@ -1159,10 +1218,10 @@ object SettingCatalog {
         ),
         SettingEntry(
             key = "general.kaomoji_mixed_input",
-            storage = "opt_mixed_kaomoji",
+            storage = "general.kaomoji_mixed_input",
             title = "颜文字混入候选",
             scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
+            control = SettingControl.Switch(default = false),
             page = SettingPage.CANDIDATES,
             section = "候选混输",
             summary = "",
@@ -1399,7 +1458,10 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk3(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "appearance.first_candidate_background",
             storage = "appearance.first_candidate_background",
@@ -1453,10 +1515,7 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "color",
             notice = ""
-        )
-    )
-
-    private fun chunk3(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "input.ime_mode_scope",
             storage = "input.ime_mode_scope",
@@ -1828,7 +1887,10 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk4(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "android.pinyin_swipe_symbols",
             storage = "android.pinyin_swipe_symbols",
@@ -1911,10 +1973,7 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        )
-    )
-
-    private fun chunk4(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "android.vibrate_amplitude",
             storage = "vibrate_amplitude",
@@ -2193,7 +2252,10 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk5(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "input.japanese_inline_style",
             storage = "input.japanese_inline_style",
@@ -2268,10 +2330,7 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        )
-    )
-
-    private fun chunk5(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "input.second_third_ctrl",
             storage = "input.second_third_ctrl",
@@ -2524,7 +2583,10 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk6(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "keybindings.toggle_english_candidates",
             storage = "keybindings.toggle_english_candidates",
@@ -2563,10 +2625,7 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = ""
-        )
-    )
-
-    private fun chunk6(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "keybindings.toggle_punctuation",
             storage = "keybindings.toggle_punctuation",
@@ -2688,6 +2747,19 @@ object SettingCatalog {
                 default = "forever",
                 prefixes = emptyList()
             ),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = ""
+        ),
+        SettingEntry(
+            key = "utility.date_time_menu",
+            storage = "utility.date_time_menu",
+            title = "日期菜单入口",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
             page = null,
             section = "",
             summary = "",
