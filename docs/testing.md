@@ -75,18 +75,19 @@ git diff tests/golden/expected
 只跑一个类：
 
 ```bash
-bash gradlew testDebugUnitTest --tests 'app.msime.android.ime.EditorEntryTest'
+bash gradlew testDebugUnitTest --tests 'app.msime.android.ime.EditorGatewayTest'
 ```
 
 ### 加一条
 
-`ime/EditorEntryTest.kt` 里的一条用例：
+`ime/EditorGatewayTest.kt` 里的一条用例：
 
 ```kotlin
 @Test
-fun aPasswordFieldNeverReceivesTheUnfinishedComposition() {
-    entry.enter(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD, false)
-    assertEquals("", composition)
+fun enterRunsTheActionTheFieldAskedFor() {
+    info.imeOptions = EditorInfo.IME_ACTION_SEARCH
+    editor.enter()
+    assertEquals(listOf("performEditorAction ${EditorInfo.IME_ACTION_SEARCH}"), calls)
 }
 ```
 

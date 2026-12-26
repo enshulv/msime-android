@@ -9,6 +9,7 @@ import app.msime.android.data.AppModeRepository
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.testing.FakeContext
+import app.msime.android.testing.permit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -24,19 +25,49 @@ class LanguageStateTest {
 
     @Test
     fun aPasswordFieldStartsInDirectEnglish() {
-        languages.enter(password = true, restarting = false)
+        languages.enter(password = true, restarting = false, permit = null)
         assertEquals(MsimeEngine.MODE_ENGLISH, languages.mode)
         assertTrue(languages.direct)
     }
 
     @Test
+    fun switchingInsideAPasswordFieldLeavesTheSavedLanguageAlone() {
+        languages.enter(password = true, restarting = false, permit = null)
+        assertEquals(MsimeEngine.MODE_CHINESE, languages.toggle())
+        assertFalse(languages.direct)
+        assertFalse(savedEnglish())
+        assertEquals(MsimeEngine.MODE_ENGLISH, languages.toggle())
+        assertTrue(languages.direct)
+        assertFalse(savedEnglish())
+    }
+
+    @Test
+    fun theChoiceLastsAsLongAsTheSamePasswordField() {
+        languages.enter(password = true, restarting = false, permit = null)
+        languages.toggle()
+        languages.enter(password = true, restarting = true, permit = null)
+        assertEquals(MsimeEngine.MODE_CHINESE, languages.refresh())
+        languages.enter(password = true, restarting = false, permit = null)
+        assertEquals(MsimeEngine.MODE_ENGLISH, languages.mode)
+    }
+
+    @Test
     fun leavingAPasswordFieldRestoresTheSavedLanguage() {
-        languages.enter(password = true, restarting = false)
-        languages.enter(password = false, restarting = false)
+        languages.enter(password = true, restarting = false, permit = null)
+        languages.enter(password = false, restarting = false, permit = permit)
         assertEquals(MsimeEngine.MODE_CHINESE, languages.mode)
         assertFalse(languages.direct)
         settings.setBool("japanese_mode", true)
         assertEquals(MsimeEngine.MODE_JAPANESE, languages.refresh())
+    }
+
+    @Test
+    fun switchingInAnOrdinaryFieldIsRemembered() {
+        languages.enter(password = false, restarting = false, permit = permit)
+        assertEquals(MsimeEngine.MODE_ENGLISH, languages.toggle())
+        assertTrue(savedEnglish())
+        assertFalse(languages.direct)
+        assertEquals(MsimeEngine.MODE_ENGLISH, languages.refresh())
     }
 
     private val folder = java.nio.file.Files.createTempDirectory("modes").toFile()
@@ -46,7 +77,7 @@ class LanguageStateTest {
     private fun choose(key: String, value: String) = settings.setString(key, value)
 
     private fun LanguageState.open(app: String?, password: Boolean = false) =
-        enter(password = password, restarting = false, app = app)
+        enter(password = password, restarting = false, permit.takeUnless { password }, app)
 
     @Test
     fun eachApplicationKeepsItsOwnLanguage() {
@@ -159,9 +190,31 @@ class LanguageStateTest {
     }
 
     @Test
+    fun choosingALanguageRemembersItAndKeepsTheDefaultOne() {
+        languages.enter(password = false, restarting = false, permit = permit)
+
+        assertEquals(MsimeEngine.MODE_JAPANESE, languages.choose(MsimeEngine.MODE_JAPANESE))
+        assertEquals(MsimeEngine.MODE_ENGLISH, languages.choose(MsimeEngine.MODE_ENGLISH))
+        assertTrue(savedEnglish())
+        assertEquals(MsimeEngine.MODE_JAPANESE, languages.toggle())
+        assertEquals(MsimeEngine.MODE_CHINESE, languages.choose(MsimeEngine.MODE_CHINESE))
+        assertFalse(savedEnglish())
+        assertFalse(settings.getBool("japanese_mode", false))
+    }
+
+    @Test
+    fun aPasswordFieldNeverTurnsJapanese() {
+        languages.enter(password = true, restarting = false, permit = null)
+
+        assertEquals(MsimeEngine.MODE_ENGLISH, languages.choose(MsimeEngine.MODE_JAPANESE))
+        assertEquals(MsimeEngine.MODE_CHINESE, languages.choose(MsimeEngine.MODE_CHINESE))
+        assertFalse(settings.getBool("japanese_mode", false))
+    }
+
+    @Test
     fun theEnglishCandidateShortcutSwitchesBetweenChineseAndEnglishOnly() {
         settings.setString(SettingKeys.KeybindingsLanguageSwitchTarget.STORAGE, "chinese_japanese")
-        languages.enter(password = false, restarting = false)
+        languages.enter(password = false, restarting = false, permit = permit)
 
         assertEquals(MsimeEngine.MODE_ENGLISH, languages.toggleEnglishCandidates())
         assertTrue(savedEnglish())
@@ -171,13 +224,13 @@ class LanguageStateTest {
 
     @Test
     fun theEnglishCandidateShortcutLeavesJapaneseAndPasswordFieldsAlone() {
-        languages.enter(password = false, restarting = false)
+        languages.enter(password = false, restarting = false, permit = permit)
         languages.toggleJapanese()
 
         assertNull(languages.toggleEnglishCandidates())
         assertEquals(MsimeEngine.MODE_JAPANESE, languages.mode)
 
-        languages.enter(password = true, restarting = false)
+        languages.enter(password = true, restarting = false, permit = null)
 
         assertNull(languages.toggleEnglishCandidates())
         assertEquals(MsimeEngine.MODE_ENGLISH, languages.mode)

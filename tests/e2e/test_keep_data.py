@@ -13,6 +13,9 @@ import driver  # noqa: E402
 import upgrade  # noqa: E402
 
 SYSTEM_IME = "com.android.inputmethod.latin/.LatinIME"
+OURS = driver.PACKAGE + "/app.msime.android.MSIMEInputService"
+NEW_REPOSITORY = driver.PACKAGE + "/app.msime.android.core.MsimeInputService"
+ELSEWHERE = driver.PACKAGE + "/app.msime.android.ime.AnotherService"
 SETTINGS = b"<map><string name='theme'>dark</string></map>"
 
 
@@ -39,7 +42,7 @@ class TheKeyboardUnderTestIsTheOnlyOne(unittest.TestCase):
         disabled = commands.index("ime disable com.example.other/.Keyboard")
         chosen = next(i for i, c in enumerate(commands) if "ime set" in c)
         self.assertTrue(stop < drained < chosen and disabled < chosen, commands)
-        self.assertNotIn(f"ime disable {driver.IME}", commands)
+        self.assertNotIn(f"ime disable {OURS}", commands)
         self.assertIn("settings get secure default_input_method", commands[chosen:])
 
     def test_a_keyboard_that_did_not_become_the_default_fails_at_once_and_is_named(self):
@@ -56,9 +59,10 @@ def answering(device):
 
 class UpgradedDevice:
     def __init__(self, can_set=True, drops_on_install=False, drops_late=False, keeps_old=False,
-                 installs_new=True, forgets=False):
+                 installs_new=True, forgets=False, installed=OURS, installs=OURS):
         self.typed, self.keeps_old, self.installs_new, self.forgets = False, keeps_old, installs_new, forgets
         self.ime, self.can_set, self.drops = SYSTEM_IME, can_set, drops_on_install
+        self.listed, self.installs = installed, installs
         self.late, self.pending, self.enabled = drops_late, False, set()
         self.enabled_at_install = None
 
@@ -67,7 +71,7 @@ class UpgradedDevice:
         if words == "shell id -u":
             return b"0\n"
         if words == "shell ime list -a -s":
-            return f"{SYSTEM_IME}\n{driver.IME}\n".encode()
+            return f"{SYSTEM_IME}\n{self.listed}\n".encode()
         if words.startswith("shell ime enable"):
             self.enabled.add(words.split()[-1])
         if words == "shell am wait-for-broadcast-idle" and self.pending:
@@ -75,7 +79,9 @@ class UpgradedDevice:
         if words.startswith("install"):
             self.enabled_at_install = set(self.enabled)
             self.pending = self.late
-        if words.startswith("shell am force-stop") and self.ime == driver.IME:
+            if self.listed != self.installs:
+                self.listed, self.ime = self.installs, SYSTEM_IME
+        if words.startswith("shell am force-stop") and self.ime == self.listed:
             self.ime = SYSTEM_IME
         if words.startswith("shell ime set") and self.can_set:
             self.ime = words.split()[-1]
@@ -157,6 +163,30 @@ class UpgradeKeepsTheDefaultKeyboard(unittest.TestCase):
         self.assertIn("wqa", out)
 
 
+    def test_the_one_known_rename_may_clear_the_default(self):
+        code, out = self.check(UpgradedDevice(installed=NEW_REPOSITORY))
+        self.assertEqual(0, code, out)
+        self.assertIn("改名", out)
+
+    def test_it_fails_when_the_component_is_renamed_any_other_way(self):
+        for installed, installs in ((OURS, NEW_REPOSITORY), (NEW_REPOSITORY, ELSEWHERE), (OURS, ELSEWHERE)):
+            code, out = self.check(UpgradedDevice(installed=installed, installs=installs))
+            self.assertEqual(1, code, (installed, installs, out))
+
+    def test_it_fails_when_the_new_package_lists_no_keyboard(self):
+        self.assertEqual(1, self.check(UpgradedDevice(installed=NEW_REPOSITORY, installs=""))[0])
+
+
+class TheSystemNamesTheKeyboard(unittest.TestCase):
+    def test_whatever_component_the_installed_package_lists_is_the_one_set(self):
+        for ours in (OURS, NEW_REPOSITORY):
+            device = Recorder()
+            device.ours = device.current = ours
+            with mock.patch.object(driver.time, "sleep", lambda s: None):
+                driver.Session(device, None, {}).reset()
+            self.assertIn(f"ime enable {ours}; ime set {ours}", device.commands)
+
+
 class EveryWayOfLosingData(unittest.TestCase):
     def test_each_is_listed(self):
         before = {"files": ["./files/user.db"], "prefs": {"s.xml": {"theme": "dark", "n": "1"}},
@@ -212,9 +242,9 @@ class Recorder:
         if command == "ime list -a -s":
             self.listed_after -= 1
             others = "com.example.other/.Keyboard\n"
-            return others if self.listed_after >= 0 else others + driver.IME + "\n"
+            return others if self.listed_after >= 0 else others + getattr(self, "ours", OURS) + "\n"
         if command.startswith("settings get secure default_input_method"):
-            return getattr(self, "current", driver.IME) + "\n"
+            return getattr(self, "current", OURS) + "\n"
         return ""
 
     def run_as(self, command, **_):

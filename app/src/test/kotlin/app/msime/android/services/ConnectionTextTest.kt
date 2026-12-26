@@ -3,6 +3,7 @@ package app.msime.android.services
 import app.msime.android.net.FailureKind
 import app.msime.android.net.FailureReason
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -26,5 +27,10 @@ class ConnectionTextTest {
         )
         assertEquals("超时", text(null, "", FailureReason.TIMEOUT))
         assertEquals("回应看不懂", text(200, "", FailureReason.RESPONSE))
+    }
+
+    @Test
+    fun everyReasonHasAText() {
+        for (reason in FailureReason.entries) assertTrue(reason.name, text(null, "", reason).isNotEmpty())
     }
 }

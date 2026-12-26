@@ -1,0 +1,44 @@
+package app.msime.android.upgrade
+
+import org.json.JSONObject
+
+private const val PENDING = "pending"
+private const val PHRASE = "quickPhrase"
+private const val ADDED_UNITS = 10_000_000_000L
+private const val PHRASE_WEIGHT = 10
+private val WORDS = setOf("pinyin", "wubi", "wubi98", "wubixsj", "english")
+
+internal fun planPending(requests: String?, operations: String?, time: Long): List<String> {
+    val records = LinkedHashMap<Triple<String, String, String>, String>()
+
+    fun add(word: JSONObject?, removed: Boolean) {
+        if (word == null) return
+        val kind = word.getString("kind")
+        val key = word.getString("key")
+        val value = word.getString("value")
+        val record = when {
+            kind == PHRASE && removed -> record("phrase-remove", key, value, time)
+            kind == PHRASE -> record("phrase", key, value, word.optInt("weight", PHRASE_WEIGHT), time)
+            kind !in WORDS -> return
+            removed -> record("delete", kind, key, value, time)
+            else -> record("entry", kind, key, value, ADDED_UNITS, 0, "added", time)
+        }
+        records[Triple(kind, key, value)] = record
+    }
+
+    for (request in entries(requests, "requests")) {
+        if (request.optString("status") != PENDING) continue
+        add(request.optJSONObject("previous"), removed = true)
+        add(request.optJSONObject("replacement"), removed = false)
+    }
+    for (operation in entries(operations, "operations")) {
+        add(operation.optJSONObject("word"), removed = operation.getString("op") == "remove")
+    }
+    return records.values.toList()
+}
+
+private fun entries(file: String?, name: String): List<JSONObject> {
+    if (file == null) return emptyList()
+    val items = JSONObject(file).getJSONArray(name)
+    return (0 until items.length()).map { items.getJSONObject(it) }
+}

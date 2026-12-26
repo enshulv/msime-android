@@ -1,2 +1,1 @@
-enter (J)Ljava/lang/String; static=true
-finishComposition (JI)Ljava/lang/String; static=true
+loadPhrases (JLjava/lang/String;)Z static=true
