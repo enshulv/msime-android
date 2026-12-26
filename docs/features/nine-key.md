@@ -465,8 +465,8 @@ Windows 没有九宫格，`android.nine_key_*`、`android.grid_helpcode`、`andr
 | `general.cn_en_mixed_input` | 布尔 | 开 | | 不混英文 |
 | `general.cn_en_mixed_input_min_chars` | 整数 | 5 | 1–8 | |
 | `general.cn_en_mixed_input_first_page_count` | 整数 | 1 | 1–3 | |
-| `general.emoji_mixed_input` | 布尔 | 开（沿用已发布的默认值） | | 不混 emoji |
-| `general.kaomoji_mixed_input` | 布尔 | 开（沿用已发布的默认值） | | 不混颜文字 |
+| `general.emoji_mixed_input` | 布尔 | 关 | | 不混 emoji |
+| `general.kaomoji_mixed_input` | 布尔 | 关 | | 不混颜文字 |
 | `general.symbol_mixed_input` | 布尔 | 开 | | 不混符号 |
 | `utility.mixed_candidates` | 布尔 | 开 | | 英文、emoji、颜文字、符号、日期时间、快捷短语都不混；各开关值保留 |
 | `frequency_adjustment.mode` | 枚举 | `promote` | `disabled` `pin` `halve` `linear` `promote` | `disabled`：不调频、简拼行不前移 |

@@ -5,16 +5,19 @@ namespace providers {
 
 namespace {
 
-constexpr size_t kShown = 8;
+constexpr size_t kShown = 20;
 
 } // namespace
 
-std::vector<Offer> quick_phrase(const Query &query) {
+std::vector<Offer> quick_phrase(const Query &query, const Spelling &spelling) {
     std::vector<Offer> out;
     const QuickPhrases *phrases = query.resources.phrases;
-    if (!quanpin_letters(query) || !phrases || !query.options.mixed_quick_phrases) return out;
-    for (const auto &item : phrases->query(query.composition.keys, kShown))
-        out.push_back(Offer{item.text, "", 0, "", 0});
+    if (!phrases || !query.options.mixed_quick_phrases || spelling.letters.empty()) return out;
+    for (const auto &phrase : phrases->phrases()) {
+        if (phrase.code != spelling.letters) continue;
+        out.push_back(Offer{phrase.text, "", 0, "", 0});
+        if (out.size() >= kShown) break;
+    }
     return out;
 }
 
