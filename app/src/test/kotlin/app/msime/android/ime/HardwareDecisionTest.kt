@@ -182,6 +182,7 @@ class HardwareDecisionTest {
             assertEquals("$value", PassThrough, decide(char(value), numeric))
         }
         assertEquals(PassThrough, decide(char('1'), numeric.copy(fullWidth = true)))
+        assertEquals(CommitThenPass, decide(char('1'), numeric.copy(composing = true, raw = "ni")))
     }
 
     @Test

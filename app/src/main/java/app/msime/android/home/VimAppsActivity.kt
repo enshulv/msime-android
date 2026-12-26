@@ -4,7 +4,6 @@
  */
 package app.msime.android.home
 
-import android.content.pm.PackageManager
 import android.os.Bundle
 import android.text.InputType
 import android.widget.EditText
@@ -12,15 +11,17 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import app.msime.android.R
-import app.msime.android.data.AppModeRepository
 import app.msime.android.settings.SettingsStore
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 import app.msime.android.theme.pageContent
+import java.util.concurrent.Executors
 
 class VimAppsActivity : AppCompatActivity() {
     private lateinit var list: VimAppList
     private lateinit var rows: LinearLayout
+    private var names = emptyMap<String, String>()
+    private val loading = Executors.newSingleThreadExecutor()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.applyToActivity(this)
@@ -47,21 +48,29 @@ class VimAppsActivity : AppCompatActivity() {
             addView(rows)
         }
         refresh()
+        loading.submit {
+            val found = launchableApps(packageManager)
+            runOnUiThread {
+                if (!isDestroyed) {
+                    names = found
+                    refresh()
+                }
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        loading.shutdownNow()
+        super.onDestroy()
     }
 
     private fun refresh() {
         rows.removeAllViews()
-        for ((app, checked) in list.rows(AppModeRepository.of(this).recent())) {
-            val label = label(app)
+        for ((app, checked) in list.rows(names.keys.toList())) {
+            val label = names[app] ?: app
             rows.addView(
                 Ui.switchRow(this, label, app.takeIf { it != label }, checked) { list.set(app, it) }
             )
         }
-    }
-
-    private fun label(app: String): String = try {
-        packageManager.getApplicationLabel(packageManager.getApplicationInfo(app, 0)).toString()
-    } catch (ignored: PackageManager.NameNotFoundException) {
-        app
     }
 }

@@ -15,8 +15,8 @@ object HardwareDecision {
         val screen = context.screen
         if (!screen.ready || stroke.meta) return HardwareAction.PassThrough
         if (stroke.ctrl || stroke.alt) return shortcut(stroke, screen, bindings)
+        if (screen.numeric && stroke.typed() != null) return commitFirst(screen)
         if (keptHalfWidth(stroke)) return halfWidth(stroke, screen)
-        if (screen.numeric && stroke.typed() != null) return HardwareAction.PassThrough
         if (stroke.keyCode == KeyEvent.KEYCODE_ESCAPE) return escape(stroke, screen, bindings)
         if (screen.direct) return HardwareAction.PassThrough
         return if (screen.composing) composing(stroke, context, bindings) else idle(stroke, screen, bindings)
@@ -47,6 +47,9 @@ object HardwareDecision {
             stroke.keyCode == KeyEvent.KEYCODE_NUMPAD_DOT ||
             stroke.keyCode == KeyEvent.KEYCODE_NUMPAD_DIVIDE
     }
+
+    private fun commitFirst(screen: HardwareScreen): HardwareAction =
+        if (screen.composing) HardwareAction.CommitThenPass else HardwareAction.PassThrough
 
     private fun halfWidth(stroke: Stroke, screen: HardwareScreen): HardwareAction {
         if (!screen.composing) return HardwareAction.PassThrough

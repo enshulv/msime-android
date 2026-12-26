@@ -44,7 +44,6 @@ class LanguageState(private val settings: SettingsStore, private val apps: AppMo
         this.password = password
         this.unrecorded = unrecorded
         this.app = app?.takeIf { it.isNotEmpty() }
-        if (!unrecorded) recordedApp()?.let { apps?.touch(it) }
         refresh()
     }
 

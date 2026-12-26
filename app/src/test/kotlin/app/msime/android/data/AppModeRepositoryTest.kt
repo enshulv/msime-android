@@ -6,6 +6,7 @@ package app.msime.android.data
 
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
@@ -23,7 +24,7 @@ class AppModeRepositoryTest {
     @Test
     fun anUnknownApplicationHasNoRecordedMode() {
         assertNull(repository().english("com.example.a"))
-        assertEquals(emptyList<String>(), repository().recent())
+        assertFalse(file.exists())
     }
 
     @Test
@@ -34,30 +35,29 @@ class AppModeRepositoryTest {
         val second = repository()
         assertEquals(true, second.english("com.example.a"))
         assertEquals(false, second.english("com.example.b"))
-        assertEquals(listOf("com.example.b", "com.example.a"), second.recent())
     }
 
     @Test
-    fun touchingAnApplicationListsItWithoutRecordingAMode() {
-        val modes = repository()
-        modes.remember("com.example.a", true)
-        modes.touch("com.example.b")
-        modes.touch("com.example.a")
-        assertNull(modes.english("com.example.b"))
-        assertEquals(true, modes.english("com.example.a"))
-        assertEquals(listOf("com.example.a", "com.example.b"), repository().recent())
-    }
-
-    @Test
-    fun theLeastRecentlyUsedApplicationIsDroppedBeyondTheCapacity() {
+    fun theLeastRecentlyChosenApplicationIsDroppedBeyondTheCapacity() {
         val modes = repository(capacity = 2)
         modes.remember("com.example.a", true)
         modes.remember("com.example.b", true)
-        modes.touch("com.example.a")
+        modes.remember("com.example.a", true)
         modes.remember("com.example.c", true)
-        assertEquals(listOf("com.example.c", "com.example.a"), modes.recent())
         assertNull(modes.english("com.example.b"))
-        assertEquals(listOf("com.example.c", "com.example.a"), repository(capacity = 2).recent())
+        val reread = repository(capacity = 2)
+        assertEquals(true, reread.english("com.example.a"))
+        assertEquals(true, reread.english("com.example.c"))
+        assertNull(reread.english("com.example.b"))
+    }
+
+    @Test
+    fun theDefaultCapacityIsTwoHundred() {
+        val modes = repository()
+        for (index in 0..200) modes.remember("com.example.app$index", true)
+        assertNull(modes.english("com.example.app0"))
+        assertEquals(true, modes.english("com.example.app1"))
+        assertEquals(true, modes.english("com.example.app200"))
     }
 
     @Test
@@ -65,16 +65,39 @@ class AppModeRepositoryTest {
         val modes = repository()
         modes.remember("", true)
         modes.remember("a\tb", true)
-        modes.touch("a\nb")
-        assertEquals(emptyList<String>(), repository().recent())
+        modes.remember("a\nb", true)
+        assertFalse(file.exists())
     }
 
     @Test
     fun aDamagedFileKeepsTheLinesThatStillParse() {
         file.writeText("garbage\ncom.example.a\te\n\ncom.example.b\tz\ncom.example.c\tn\ncom.example.a\tn\n")
         val modes = repository()
-        assertEquals(listOf("com.example.a", "com.example.c"), modes.recent())
         assertEquals(true, modes.english("com.example.a"))
+        assertEquals(false, modes.english("com.example.c"))
+        assertNull(modes.english("com.example.b"))
+    }
+
+    @Test
+    fun applicationsThatWereOnlyVisitedAreErasedFromDiskWhenTheStoreOpens() {
+        file.writeText("com.example.seen\t-\ncom.example.a\te\ncom.example.also\t-\n")
+        repository()
+        assertEquals("com.example.a\te\n", file.readText())
+    }
+
+    @Test
+    fun anUnfinishedWriteLeftBehindIsErasedWhenTheStoreOpens() {
+        val unfinished = File(folder.root, "app-modes.tmp")
+        unfinished.writeText("com.example.seen\t-\n")
+        repository()
+        assertFalse(unfinished.exists())
+    }
+
+    @Test
+    fun aStoreWithoutVisitsIsLeftAsItIs() {
+        file.writeText("com.example.a\te\ngarbage\n")
+        repository()
+        assertEquals("com.example.a\te\ngarbage\n", file.readText())
     }
 
     @Test
