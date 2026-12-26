@@ -1,0 +1,180 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ */
+package app.msime.android.ime
+
+import android.inputmethodservice.InputMethodService
+import android.view.KeyEvent
+import android.view.View
+import app.msime.android.core.MsimeEngine
+import app.msime.android.keyboard.CandidateView
+import app.msime.android.keyboard.ExpandedCandidateView
+import app.msime.android.keyboard.KeyAction
+import app.msime.android.keyboard.KeyboardLayouts
+import app.msime.android.keyboard.KeyboardView
+import app.msime.android.panels.PanelTab
+import java.util.Locale
+
+class KeyDispatch(
+    private val service: InputMethodService,
+    private val engine: () -> MsimeEngine?,
+    private val ready: () -> Boolean,
+    private val input: InputController,
+    private val hardware: HardwareInput,
+    private val languages: LanguageState,
+    private val features: KeyboardFeatures,
+    private val panels: PanelHost,
+    private val quickModes: QuickModes,
+    private val chrome: KeyboardChrome,
+    private val longPress: CandidateLongPress,
+    private val preferences: SettingsApplication,
+    private val screen: KeyboardScreen
+) : KeyboardView.Listener,
+    CandidateView.Listener,
+    ExpandedCandidateView.Listener {
+    private val menus = KeyMenus({ screen.popup }, { screen.keyboard }, menuActions(), service::getString)
+
+    override fun onKey(key: KeyboardLayouts.Key, action: Int) {
+        if (engine() == null) return
+        val pressed = key.action
+        if (!ready() && pressed != KeyAction.Language) return
+        hardware.softKey()
+        input.keyDown(pressed, action)
+        features.softKey()
+        if (action == KeyboardLayouts.ACTION_LONG_PRESS && pressed !is KeyAction.Kana) {
+            longPressed(key)
+            return
+        }
+        when (pressed) {
+            is KeyAction.Letter -> quickModes.swipedCode(key, action)?.let(input::code) ?: input.letter(pressed.char)
+
+            is KeyAction.Digit -> input.digit(pressed.digit, action)
+
+            is KeyAction.Punctuation -> input.punctuation(pressed.ascii)
+
+            is KeyAction.Grid -> input.grid(pressed, action)
+
+            is KeyAction.Zhuyin -> input.zhuyin(pressed.code)
+
+            is KeyAction.Kana -> input.kana(pressed, action)
+
+            is KeyAction.Literal -> input.literal(pressed.text)
+
+            is KeyAction.Swiped -> input.swiped(pressed, quickModes.swipedCode(pressed.key, pressed.gesture))
+
+            is KeyAction.Code -> input.code(pressed.char)
+
+            KeyAction.ModeLetters -> quickModes.showLetters()
+
+            KeyAction.Space ->
+                if (action == KeyboardLayouts.ACTION_SWIPE_LEFT || action == KeyboardLayouts.ACTION_SWIPE_RIGHT) {
+                    input.swipeSpace(action == KeyboardLayouts.ACTION_SWIPE_RIGHT)
+                } else {
+                    input.space()
+                }
+
+            KeyAction.Delete -> input.delete(action)
+
+            KeyAction.Enter -> input.enter()
+
+            KeyAction.Shift -> input.toggleShift()
+
+            KeyAction.Language -> toggleLanguage()
+
+            KeyAction.Symbols -> screen.openPanel(PanelTab.SYMBOL)
+        }
+    }
+
+    override fun onHeightChanged() {
+        screen.root?.post { service.updateInputViewShown() }
+    }
+
+    override fun onCandidateSelected(indexInAll: Int) {
+        if (!ready()) return
+        panels.surface.custom?.let {
+            it.picked(indexInAll)
+            screen.update()
+            return
+        }
+        if (features.picked(indexInAll)) return
+        input.select(indexInAll)
+        screen.followExpanded()
+    }
+
+    override fun onCandidateLongPress(indexInAll: Int, text: String, rawX: Float, rawY: Float) {
+        if (panels.surface.custom != null) return
+        val anchor: View = if (panels.surface is Surface.Expanded) screen.expanded!! else screen.candidates!!
+        longPress.show(indexInAll, text, anchor, Math.round(rawX), Math.round(rawY))
+    }
+
+    override fun onExpand() = screen.expand()
+
+    override fun onBackspace() {
+        features.softKey()
+        if (panels.backspace()) return
+        input.delete(KeyboardLayouts.ACTION_TAP)
+        screen.followExpanded()
+    }
+
+    override fun onClose() = screen.close()
+
+    fun keyDown(keyCode: Int, event: KeyEvent?): Boolean? {
+        event?.let(input::hardwareKey)
+        if (event != null && (panels.key(event) || features.key(event))) return hardware.claimedElsewhere()
+        val back = keyCode == KeyEvent.KEYCODE_BACK
+        if (back && (screen.popup?.dismissMenu() == true || chrome.toolbar.closeEditor() || hardware.dismissLayer())) {
+            return true
+        }
+        return if (event != null && hardware.keyDown(event)) true else null
+    }
+
+    fun keyUp(event: KeyEvent?): Boolean = event != null && (features.keyUp(event) || hardware.keyUp(event))
+
+    fun toolbarShortcut(action: String) {
+        if (action == "lang") toggleLanguage() else chrome.tools.shortcut(action)
+    }
+
+    fun hardwareLanguageChanged() {
+        input.leaveForLanguageSwitch()
+        preferences.applyMode()
+        screen.applyKeyboardLayout()
+        screen.update()
+    }
+
+    private fun longPressed(key: KeyboardLayouts.Key) {
+        when (val pressed = key.action) {
+            KeyAction.Space -> menus.space()
+            KeyAction.Punctuation(',') -> menus.punctuation()
+            KeyAction.Punctuation('.') -> menus.symbols()
+            KeyAction.Enter -> screen.openPanel(PanelTab.EMOJI)
+            KeyAction.Language -> menus.languages(languageMenu(service) { toggleLanguage { languages.choose(it) } })
+            KeyAction.Digit('1') -> screen.openPanel(PanelTab.SYMBOL)
+            is KeyAction.Letter -> input.literal(pressed.char.toString().uppercase(Locale.getDefault()))
+            else -> Unit
+        }
+    }
+
+    private fun menuActions() = KeyMenus.Actions(
+        { languages.mode == MsimeEngine.MODE_CHINESE },
+        ::toggleLanguage,
+        screen::openClipboard,
+        screen::openEmoji,
+        screen::openSymbols,
+        screen::hideKeyboard,
+        screen::openSettings,
+        screen::openDictionary,
+        { input.punctuation(it) },
+        { languages.mode == MsimeEngine.MODE_JAPANESE }
+    )
+
+    private fun toggleLanguage(change: () -> Int = languages::toggle) {
+        input.disarm()
+        input.leaveForLanguageSwitch()
+        change()
+        preferences.applyMode()
+        screen.applyKeyboardLayout()
+        screen.update()
+        service.toast(service.getString(modeName(languages.mode)))
+    }
+}

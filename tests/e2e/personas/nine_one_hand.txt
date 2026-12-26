@@ -1,0 +1,21 @@
+# 自编内容，不含真实个人信息。格式见 material.py。
+n001 | 在:zai 吗:ma
+n002 | 我:wo 到了:daole 。
+n003 | 今天晚上:jintianwanshang 吃什么:chishenme
+n004 | 随便:suibian ， 都行:douxing 。
+n005 | 路上:lushang 堵车:duche 了:le
+n006 | 大概:dagai 还要:haiyao num:20 分钟:fenzhong 。
+n007 | 好的:haode
+n008 | 不用:buyong 等我:dengwo 。
+n009 | 明天上午:mingtianshangwu 开会:kaihui
+n010 | 会议室:huiyishi 在:zai num:3 楼:lou 。
+n011 | 收到:shoudao emoji:👌
+n012 | 帮我:bangwo 带:dai 一杯:yibei 咖啡:kafei
+n013 | 周末:zhoumo 一起:yiqi 去爬山:qupashan 吧:ba
+n014 | 天气:tianqi 预报:yubao 说:shuo 有雨:youyu 。
+n015 | 那就:najiu 改天:gaitian 吧:ba
+n016 | 快递:kuaidi 放在:fangzai 门口:menkou 了:le
+n017 | 谢谢:xiexie 你:ni emoji:😀
+n018 | 我现在:woxianzai 有点忙:youdianmang ， 等一下:dengyixia 回你:huini 。
+n019 | 电话:dianhua 是:shi num:10086 。
+n020 | 晚安:wanan

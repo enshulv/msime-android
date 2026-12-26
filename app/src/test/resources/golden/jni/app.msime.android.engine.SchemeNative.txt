@@ -1,0 +1,6 @@
+fullPinyin (I)Z static=true
+loadsCodeTable (I)Z static=true
+shuangpinCodes (I)Z static=true
+spellsPinyin (I)Z static=true
+spellsZhuyin (I)Z static=true
+typesPinyinLetters (I)Z static=true

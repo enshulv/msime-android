@@ -2,6 +2,7 @@
 
 #include "capi/handle.h"
 #include "msime/schemes/zhuyin.h"
+#include "msime/types/scheme_traits.h"
 
 using namespace msime;
 
@@ -13,8 +14,7 @@ struct LastKey {
 
 KeyStroke stroke_of(int kind, char ch, unsigned modifiers) {
     KeyStroke stroke;
-    const bool known = kind >= 0 && kind <= static_cast<int>(KeyKind::Other);
-    stroke.kind = known ? static_cast<KeyKind>(kind) : KeyKind::Other;
+    stroke.kind = key_kind_from(kind).value_or(KeyKind::Other);
     stroke.ch = ch;
     stroke.shift = modifiers & 1u;
     stroke.ctrl = modifiers & 2u;
@@ -31,7 +31,7 @@ ZhuyinKeyState state_of(const Session &session, bool list_open) {
 
 bool takes_zhuyin(const Session &session) {
     const SessionOptions &options = session.options();
-    return options.scheme == InputScheme::Zhuyin && options.mode == InputMode::Chinese;
+    return traits_of(options.scheme).spells_zhuyin && options.mode == InputMode::Chinese;
 }
 
 std::string run(Session &session, const KeyPlan &plan) {

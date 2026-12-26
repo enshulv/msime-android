@@ -1,0 +1,21 @@
+# 自编内容，不含真实个人信息。中文状态下直接打英文词的混打。
+m001 | 下午:xiawu 开:kai mix:meeting
+m002 | 帮我:bangwo mix:review 一下:yixia
+m003 | 这个:zhege mix:project 很:hen 急:ji
+m004 | 发:fa mix:email 给:gei 我:wo
+m005 | 我的:wode mix:iphone 没电:meidian 了:le
+m006 | 明天:mingtian 有个:youge mix:interview
+m007 | mix:report 写完:xiewan 了:le 吗:ma ？
+m008 | 周末:zhoumo 去:qu mix:shopping
+m009 | 这家:zhejia mix:coffee 不错:bucuo
+m010 | 把:ba mix:password 改:gai 一下:yixia
+m011 | 你的:nide mix:offer 到了:daole 吗:ma ？
+m012 | 晚上:wanshang 一起:yiqi 打:da mix:game 吧:ba
+m013 | mix:wifi 密码:mima 是:shi 多少:duoshao ？
+m014 | 我:wo 在:zai 用:yong mix:android 手机:shouji
+m015 | 记得:jide mix:update 一下:yixia 版本:banben 。
+m016 | 这个:zhege mix:bug 修好:xiuhao 了:le
+m017 | 发个:fage mix:link 给:gei 我:wo
+m018 | 下周:xiazhou 要:yao 交:jiao mix:paper
+m019 | 先:xian mix:download 下来:xialai
+m020 | 我们:women 开个:kaige mix:party 吧:ba
