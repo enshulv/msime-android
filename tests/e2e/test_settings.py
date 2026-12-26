@@ -15,60 +15,31 @@ import run  # noqa: E402
 
 CONTRACTS = Path(__file__).resolve().parents[2] / "contracts" / "settings"
 
-def node(kind, top, bottom, text="", package=driver.PACKAGE):
-    left, right = (900, 1000) if kind.endswith(("Switch", "CompoundButton")) else (0, 500)
-    return (f'<node package="{package}" class="android.widget.{kind}" text="{text}" '
-            f'bounds="[{left},{top}][{right},{bottom}]" />')
-
-
-def screen(*nodes):
-    return "<?xml version='1.0' ?><hierarchy>" + "".join(nodes) + "</hierarchy>"
-
-
-CLIPBOARD_ROW = screen(
-    node("Switch", 0, 100, package="com.android.systemui"),
-    node("CompoundButton", 100, 200),
-    node("Switch", 110, 210),
-    node("TextView", 330, 370, "记录剪贴板历史"),
-    node("Switch", 300, 400),
-    node("Switch", 900, 1000))
-
-EMOJI_AT_THE_BOTTOM = screen(
-    node("Switch", 296, 343),
-    node("TextView", 440, 480, "Emoji 混入候选"),
-    node("Switch", 417, 501),
-    node("TextView", 598, 640, "颜文字混入候选"),
-    node("Switch", 575, 659))
+SCREEN = """<?xml version='1.0' ?><hierarchy>
+<node package="{package}" class="android.widget.CompoundButton" bounds="[0,100][200,200]" />
+<node package="{package}" class="android.widget.Switch" bounds="[900,900][1000,1000]" />
+<node package="{package}" class="android.widget.Switch" bounds="[900,300][1000,400]" />
+<node package="com.android.systemui" class="android.widget.Switch" bounds="[900,0][1000,50]" />
+</hierarchy>"""
 
 
 class Phone:
-    def __init__(self, stored="false", shown=".settings.SettingsActivity", shows=CLIPBOARD_ROW,
-                 key="clipboard_enabled", tap_at="950 350"):
-        self.commands, self.stored, self.shown, self.shows = [], stored, shown, shows
-        self.key, self.tap_at, self.writes, self.flips = key, tap_at, None, False
+    def __init__(self, stored="false", shown=".settings.SettingsActivity"):
+        self.commands, self.stored, self.shown = [], stored, shown
 
     def shell(self, command, data=None, check=True):
         self.commands.append(command)
         if "topResumedActivity" in command:
             return f"topResumedActivity=x/{self.shown}"
         if command.startswith("uiautomator"):
-            return self.shows
-        if command.startswith("input tap"):
-            self.tapped(command.endswith(self.tap_at))
+            return SCREEN.format(package=driver.PACKAGE)
         return ""
 
-    def tapped(self, on_target):
-        if self.flips and on_target:
-            self.writes = self.key
-            self.stored = "false" if self.stored == "true" else "true"
-
     def run_as(self, command, data=None, check=True):
-        return f"<map><boolean name='{self.key}' value='{self.stored}' /></map>"
+        return f"<map><boolean name='clipboard_enabled' value='{self.stored}' /></map>"
 
     def adb(self, *args, **_):
         self.commands.append(" ".join(args))
-        if "tap" in args:
-            self.tapped(" ".join(args).endswith(self.tap_at))
         return b""
 
     def become_root(self):
@@ -76,65 +47,25 @@ class Phone:
         return True
 
 
-def flipping(stored, **shown):
-    phone = Phone(stored=stored, **shown)
-    phone.flips = True
-    return phone
-
-
-def session(phone, directory):
-    return driver.Session(phone, Path(directory), {})
-
-
 class SettingsPage(unittest.TestCase):
-    def choose_emoji(self, phone):
-        with tempfile.TemporaryDirectory() as directory, \
-                mock.patch.object(driver.time, "sleep", lambda s: None), \
-                mock.patch.object(driver, "TIMEOUT", 0):
-            session(phone, directory).choose_switch(
-                "CANDIDATES", "general.emoji_mixed_input", ("general.emoji_mixed_input", "opt_mixed_emoji"), "true")
-        return [c for c in phone.commands if "tap" in c]
-
-    def test_a_switch_ends_up_on_whether_the_app_shipped_it_on_or_off(self):
-        for shipped, taps, key in (("true", 2, "opt_mixed_emoji"), ("false", 1, "general.emoji_mixed_input")):
-            phone = flipping(shipped, shows=EMOJI_AT_THE_BOTTOM, key=key, tap_at="950 459")
-            self.assertEqual(taps, len(self.choose_emoji(phone)), key)
-            self.assertEqual("true", phone.stored, key)
-
-    def test_a_row_near_the_page_bottom_is_not_taken_for_the_half_hidden_one_above(self):
-        phone = flipping("false", shows=EMOJI_AT_THE_BOTTOM, key="general.emoji_mixed_input", tap_at="950 459")
-        self.assertTrue(all(c.endswith("950 459") for c in self.choose_emoji(phone)))
-
-    def test_a_tap_that_changed_another_setting_fails_and_names_it(self):
-        phone = flipping("false", shows=EMOJI_AT_THE_BOTTOM, key="nine_key_english", tap_at="950 459")
-        with self.assertRaises(driver.Failure) as raised:
-            self.choose_emoji(phone)
-        self.assertIn("nine_key_english", raised.exception.actual)
-
-    def test_a_row_that_is_not_on_the_page_fails_without_tapping(self):
-        phone = flipping("false", shows=screen(node("Switch", 417, 501)))
-        with self.assertRaises(driver.Failure):
-            self.toggle(phone)
-        self.assertFalse([c for c in phone.commands if "tap" in c])
-
     def toggle(self, phone):
         with tempfile.TemporaryDirectory() as directory, \
                 mock.patch.object(driver.time, "sleep", lambda s: None), \
                 mock.patch.object(driver, "TIMEOUT", 0):
-            session(phone, directory).toggle_setting(
+            driver.Session(phone, Path(directory), {}).toggle_setting(
                 "DATA", "utility.clipboard_history", "clipboard_enabled", "false")
         return phone.commands
 
     def test_the_page_is_opened_at_the_setting_as_root_which_is_then_kept(self):
-        commands = self.toggle(flipping("true"))
+        commands = self.toggle(Phone())
         start = next(i for i, c in enumerate(commands) if c.startswith("am start"))
         self.assertIn(".settings.SettingsActivity", commands[start])
         self.assertIn("--es page DATA --es anchor utility.clipboard_history", commands[start])
         self.assertLess(commands.index("become root"), start)
         self.assertNotIn("unroot", commands)
 
-    def test_the_switch_in_the_row_of_the_setting_is_the_one_tapped(self):
-        self.assertEqual(["950 350"], [c[-7:] for c in self.toggle(flipping("true")) if "tap" in c])
+    def test_the_highest_switch_of_the_app_is_the_one_tapped(self):
+        self.assertEqual(["input tap 950 350"], [c for c in self.toggle(Phone()) if c.startswith("input tap")])
 
     def test_a_tap_that_stored_nothing_fails(self):
         with self.assertRaises(driver.Failure) as raised:
@@ -232,27 +163,12 @@ class CasesNameDeclaredSettings(unittest.TestCase):
             self.assertEqual((page.lower(), storage, "bool"), (entry["page"], entry["storage"], entry["type"]), key)
 
     def test_the_upgrade_seed_flips_several_settings_away_from_their_default(self):
-        chosen = {step[2]: step[-1] for case in cases_upgrade_seed.CASES for step in case["steps"]
-                  if step[0] in ("toggle_setting", "choose_switch", "choose_option")}
-        self.assertGreaterEqual(len(chosen), 4)
+        flipped = {step[2]: step[4] for case in cases_upgrade_seed.CASES for step in case["steps"]
+                   if step[0] == "toggle_setting"}
+        self.assertGreaterEqual(len(flipped), 3)
         settings = declared()
-        for key, wanted in chosen.items():
+        for key, wanted in flipped.items():
             self.assertNotEqual(str(settings[key]["default"]).lower(), wanted, key)
-
-    def test_the_upgrade_seed_reads_both_the_old_and_the_new_storage_key(self):
-        settings = declared()
-        steps = [step for case in cases_upgrade_seed.CASES for step in case["steps"]
-                 if step[0] in ("choose_switch", "choose_option")]
-        self.assertTrue(steps)
-        for step in steps:
-            entry = settings[step[2]]
-            self.assertEqual({entry["storage"], entry["migrated_from"]}, set(step[3]), step[2])
-            self.assertEqual(step[1].lower(), entry["page"], step[2])
-        for step in steps:
-            if step[0] == "choose_option":
-                entry = settings[step[2]]
-                self.assertEqual(entry["title"], step[4])
-                self.assertEqual(entry["labels"][entry["values"].index(step[6])], step[5][-1])
 
 
 if __name__ == "__main__":

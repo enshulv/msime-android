@@ -19,6 +19,13 @@ class RecentItems(private val context: Context) {
         prefs.edit().putString(kind, items.joinToString(SEPARATOR)).apply()
     }
 
+    fun adopt(kind: String, older: List<String>) {
+        val items = (list(kind) + older).filter { it.isNotEmpty() }.distinct().take(LIMIT)
+        prefs.edit().putString(kind, items.joinToString(SEPARATOR)).apply()
+    }
+
+    fun persist(): Boolean = prefs.edit().commit()
+
     private companion object {
         const val PREFS = "msime_recent"
         const val SEPARATOR = "\u001f"

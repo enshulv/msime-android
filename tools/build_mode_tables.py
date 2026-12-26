@@ -2,13 +2,15 @@
 import argparse
 import hashlib
 import re
-import struct
 import sys
 import unicodedata
 import urllib.request
 from pathlib import Path
 
 sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent / "dictionary"))
+
+import packed
 
 SEED = "https://raw.githubusercontent.com/metasequoiaime/msime-seed-dicts/c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e/sources/symbols/"
 CHAIZI = "https://raw.githubusercontent.com/kfcd/chaizi/e177ab54ce4edf255315a60593ffecbd8167e96b/"
@@ -149,36 +151,11 @@ def readings_by_character(text):
     return table
 
 
-def packed_entries(path):
-    sys.path.insert(0, str(Path(__file__).resolve().parent / "dictionary"))
-    import packed
-
-    return packed.read(str(path))
-
-
 def character_weights(path):
-    data = path.read_bytes()
     weights = {}
-    if data[:8] == b"MSDICT\0\0":
-        for entry in packed_entries(path):
-            if len(entry.text) == 1:
-                weights[entry.text] = max(entry.weight, weights.get(entry.text, 0))
-        return weights
-    if data[:8] != b"MSIME_D1":
-        sys.exit(f"{path}: neither an MSIME_D1 nor a packed dictionary")
-    count = struct.unpack_from("<I", data, 12)[0]
-    position = 16
-    for _ in range(count):
-        fields = []
-        for _ in range(3):
-            length = struct.unpack_from("<H", data, position)[0]
-            fields.append(data[position + 2:position + 2 + length])
-            position += 2 + length
-        weight = struct.unpack_from("<i", data, position)[0]
-        position += 4
-        value = fields[2].decode("utf-8")
-        if len(value) == 1:
-            weights[value] = max(weight, weights.get(value, 0))
+    for entry in packed.read(path):
+        if len(entry.text) == 1:
+            weights[entry.text] = max(entry.weight, weights.get(entry.text, 0))
     return weights
 
 
@@ -209,9 +186,7 @@ def main():
     parser = argparse.ArgumentParser(description="生成符号编码表与拆字表")
     parser.add_argument("--cache", type=Path, required=True, help="上游原文件的缓存目录，缺的会下载")
     parser.add_argument("--out", type=Path, default=root / "app/src/main/assets/dict")
-    shipped = root / "app/src/main/assets/dict"
-    default = shipped / ("pinyin.msd" if (shipped / "pinyin.msd").is_file() else "pinyin.dict")
-    parser.add_argument("--dictionary", type=Path, default=default)
+    parser.add_argument("--dictionary", type=Path, default=root / "app/src/main/assets/dict/pinyin.msd")
     arguments = parser.parse_args()
     arguments.cache.mkdir(parents=True, exist_ok=True)
 

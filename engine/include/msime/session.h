@@ -8,6 +8,7 @@
 #include "msime/types/candidate.h"
 #include "msime/types/composition_reading.h"
 #include "msime/types/external_placement.h"
+#include "msime/types/grid_reading.h"
 #include "msime/types/key_result.h"
 #include "msime/types/local.h"
 #include "msime/types/space_action.h"
@@ -37,23 +38,25 @@ class Session {
     void set_wubi_dictionary(const Dictionary *wubi);
     void set_zhuyin_dictionary(const Dictionary *zhuyin);
     void set_japanese_dictionary(const JapaneseDictionary *japanese);
-    void set_helpcode_table(const HelpcodeTable *table);
+    void set_helpcode_tables(const HelpcodeTables &tables);
     void set_user_dictionary(UserDictionary *user);
     void set_quick_phrases(QuickPhrases *phrases);
     void set_options(const SessionOptions &options);
     bool set_option(std::string_view key, int value);
     const SessionOptions &options() const;
     void set_fixed_time(const LocalDateTime &time);
-    void set_lunar_calendar(const LunarCalendar *calendar);
+    LocalDateTime now() const;
+    void set_platform(const PlatformServices *platform);
 
     bool composing() const;
     const std::string &raw() const;
     uint64_t composition_version() const;
-    std::string preedit() const;
+    std::string preedit(bool full_pinyin = false) const;
 
     KeyResult input_letter(char letter);
     KeyResult input_digit(char digit);
     CompositionReading reading() const;
+    const std::vector<GridChoice> &grid_choices() const;
     void use_scheme(InputScheme slot, std::unique_ptr<Scheme> scheme);
     void set_raw(const std::string &raw);
     bool backspace();
@@ -66,7 +69,6 @@ class Session {
     std::string space();
     std::string enter();
     std::string available_modes() const;
-    char active_mode() const;
     bool enter_mode(char letter);
 
     void set_scheme(InputScheme scheme);
@@ -74,7 +76,6 @@ class Session {
 
     const Composition &composition() const;
     bool edit(const std::function<bool(Composition &)> &change);
-    void set_context(const std::string &text_before_cursor);
 
     void requery();
     void republish();

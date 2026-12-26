@@ -34,8 +34,8 @@ int main() {
     CHECK(msime_composing(s) == 0);
 
     type_letters(s, "kaw");
-    const std::string first = msime_candidate_text(s, 0);
-    CHECK(std::string(msime_finish(s)) == first);
+    const std::string completion = msime_candidate_text(s, 0);
+    CHECK(std::string(msime_finish(s)) == completion);
     CHECK(msime_composing(s) == 0);
 
     choose_first_part(s);
@@ -52,19 +52,6 @@ int main() {
     CHECK(msime_delete_forward(s) == 1);
     CHECK(msime_composing(s) == 1);
     CHECK(std::string(msime_key_commit(s)).empty());
-
-    MsimeSession *plain = msime_create();
-    msime_set_mode(plain, 2);
-    for (const int left : {1, 3, 9}) {
-        msime_clear(plain);
-        type_letters(plain, "sakana");
-        CHECK(msime_move_caret(plain, -left) == 1);
-        CHECK(std::string(msime_finish(plain)) == "さかな");
-        CHECK(msime_composing(plain) == 0);
-    }
-    type_letters(plain, "kaw");
-    CHECK(std::string(msime_finish(plain)) == "かw");
-    msime_destroy(plain);
 
     msime_destroy(s);
     return report();

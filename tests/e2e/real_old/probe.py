@@ -1,0 +1,876 @@
+#!/usr/bin/env python3
+"""用真的已发布安装包做覆盖升级测试：装旧包、在旧版界面里造数据、导出备份、覆盖装本仓的包、逐项核对。
+
+只在 emulator.sh 启动的模拟器上运行。旧包由调用方事先从公开发布页取好并核对过 sha256。这里用本机临时生成的
+调试钥匙把旧包和新包重签，重签结果只放在临时目录，不进结果目录。应用编号和本仓不同的旧包（单独版）只造数据
+和导出备份，不做覆盖安装。
+"""
+import argparse
+import base64
+import json
+import os
+import re
+import sqlite3
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+import traceback
+import uuid
+import xml.etree.ElementTree as ET
+import zipfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import driver  # noqa: E402
+
+NEW_APP = "app.msime.android"
+NAMESPACE = "app.msime.android"
+PAGE_PACKAGE = driver.PACKAGE
+CRASH = re.compile(r"FATAL|AndroidRuntime|SIGSEGV|SIGILL|SIGABRT|ndk_translation|berberis|am_crash|am_anr|am_proc_died"
+                   r"|UnsatisfiedLink|INSTALL_FAILED")
+CJK = re.compile(r"^[\u3400-\u9fff]+$")
+NOT_CANDIDATES = {"展开", "编辑拼写", "收起"}
+PIN = "1234"
+NAVIGATION = ("首页", "社区", "统计", "我的")
+CLIPS = ("e2eclipone", "e2ecliptwo")
+STATE = "files/bootstrap/state"
+SETTING_FILES = (f"{STATE}/preferences.json", f"{STATE}/android-settings.json", f"{STATE}/keyboard-feedback.json")
+
+
+def flatten(value, prefix=""):
+    if isinstance(value, dict):
+        out = {}
+        for key, item in value.items():
+            out.update(flatten(item, f"{prefix}{key}."))
+        return out
+    return {prefix[:-1]: value}
+
+
+class Probe:
+    def __init__(self, args):
+        self.args = args
+        self.out = Path(args.out).resolve()
+        self.out.mkdir(parents=True, exist_ok=True)
+        self.private = Path(tempfile.mkdtemp())
+        self.device = driver.Device(args.adb, args.serial)
+        self.summary = {"old": args.label, "steps": {}}
+        self.nonce = ""
+        self.app = NEW_APP
+        self.old_ime = ""
+        self.before = {}
+        self.made = {}
+        self.shots = 0
+        self.top_of_keys = 0
+        self.zhuyin = "zhuyin" in args.label
+
+    def note(self, key, value):
+        self.summary[key] = value
+        print(f"NOTE {key}: {json.dumps(value, ensure_ascii=False)}", flush=True)
+        (self.out / "summary.json").write_text(json.dumps(self.summary, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    def step(self, name, action):
+        started = time.monotonic()
+        print(f"STEP {name}", flush=True)
+        try:
+            result = {"ok": True, "result": action()}
+        except Exception as error:
+            traceback.print_exc()
+            result = {"ok": False, "error": repr(error)[:1500]}
+            self.shot(f"failed-{name}")
+            self.dump(f"failed-{name}")
+        result["seconds"] = round(time.monotonic() - started, 1)
+        self.summary["steps"][name] = result
+        self.note("last_step", {name: result})
+        return result["ok"]
+
+    def adb(self, *args, **kw):
+        return self.device.adb(*args, timeout=kw.pop("timeout", 600), **kw).decode(errors="replace")
+
+    def sh(self, command, check=False):
+        return self.adb("shell", command, check=check).strip()
+
+    def shot(self, name):
+        try:
+            png = self.device.adb("exec-out", "screencap", "-p", check=False)
+            (self.out / f"{name}.png").write_bytes(png)
+        except Exception as error:
+            print(f"no screenshot {name}: {error!r}", flush=True)
+
+    def tree(self):
+        out = self.sh("uiautomator dump --windows /sdcard/e2e.xml >/dev/null 2>&1; cat /sdcard/e2e.xml; rm /sdcard/e2e.xml")
+        try:
+            return ET.fromstring(out[out.index("<?xml"):])
+        except (ValueError, ET.ParseError):
+            return ET.Element("displays")
+
+    def dump(self, name, tree=None):
+        try:
+            tree = self.tree() if tree is None else tree
+            (self.out / f"{name}.xml").write_bytes(ET.tostring(tree, encoding="utf-8"))
+        except Exception as error:
+            print(f"no dump {name}: {error!r}", flush=True)
+
+    def read(self, path):
+        return self.sh(f"cat /data/data/{self.app}/{path} 2>/dev/null")
+
+    # 安装包
+
+    def build_tools(self):
+        return sorted((Path(os.environ["ANDROID_HOME"]) / "build-tools").iterdir(),
+                      key=lambda p: [int(n) for n in re.findall(r"\d+", p.name)])[-1]
+
+    def sign_both(self):
+        self.app = subprocess.run([str(self.build_tools() / "aapt2"), "dump", "packagename", self.args.old],
+                                  check=True, capture_output=True, encoding="utf-8").stdout.strip()
+        self.old = self.sign(Path(self.args.old).resolve(), "old.apk")
+        self.new = self.sign(Path(self.args.new).resolve(), "new.apk")
+        return self.app
+
+    def sign(self, source, name):
+        keystore = self.private / "debug.keystore"
+        if not keystore.exists():
+            subprocess.run(["keytool", "-genkeypair", "-keystore", str(keystore), "-alias", "androiddebugkey",
+                            "-storepass", "android", "-keypass", "android", "-keyalg", "RSA", "-keysize", "2048",
+                            "-validity", "30", "-dname", "CN=Android Debug"], check=True)
+        signed = self.private / name
+        subprocess.run([str(self.build_tools() / "apksigner"), "sign", "--ks", str(keystore), "--ks-pass",
+                        "pass:android", "--v4-signing-enabled", "false", "--out", str(signed), str(source)], check=True)
+        return signed
+
+    def install(self, path, *flags):
+        started = time.monotonic()
+        out = self.adb("install", "--no-incremental", *flags, str(path), check=False)
+        package = self.sh(f"dumpsys package {self.app}")
+        facts = {key: re.findall(key + r"=(\S+)", package)[:2]
+                 for key in ("primaryCpuAbi", "versionCode", "versionName", "targetSdk")}
+        facts.update(output=out.strip()[-300:], seconds=round(time.monotonic() - started, 1))
+        if "Success" not in out:
+            raise RuntimeError(f"install failed: {facts}")
+        return facts
+
+    # 设备与输入法
+
+    def prepare(self):
+        properties = ("ro.product.cpu.abilist", "ro.build.fingerprint", "ro.build.version.sdk",
+                      "ro.dalvik.vm.native.bridge")
+        self.note("device", {name: self.sh(f"getprop {name}") for name in properties})
+        if not self.device.become_root():
+            raise RuntimeError("adb root not available")
+        driver.use_chinese(self.device)
+        self.sh("svc power stayon true; settings put global window_animation_scale 0; "
+                "settings put global transition_animation_scale 0; settings put global animator_duration_scale 0; "
+                "settings put secure show_ime_with_hard_keyboard 1")
+        self.sh(f"locksettings set-pin {PIN}; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
+        return driver.settle(self.device)
+
+    def default_ime(self):
+        return self.sh("settings get secure default_input_method")
+
+    def listed(self):
+        return self.sh("ime list -a -s").split()
+
+    def select_ime(self):
+        ime = driver.wait_for("old keyboard listed", lambda: driver.keyboard_of(" ".join(self.listed()), self.app), 60)
+        self.sh(f"ime enable {ime}; ime set {ime}")
+        current = self.default_ime()
+        if current != ime:
+            raise RuntimeError(f"default is {current}, not {ime}")
+        self.old_ime = ime
+        return ime
+
+    def other_ime(self):
+        """填表时换成系统自带的键盘，adb 送的字符才原样进输入框。"""
+        other = next(i for i in self.listed() if not i.startswith((self.app + "/", PAGE_PACKAGE + "/"))
+                     and "voice" not in i.lower())
+        self.sh(f"ime enable {other}; ime set {other}")
+        return other
+
+    # 测试页
+
+    def open_page(self, field="text"):
+        self.nonce = uuid.uuid4().hex[:12]
+        self.sh(f"am start -W -f 0x10008000 -n {driver.PAGE} --es field {field} --es nonce {self.nonce}")
+        return driver.wait_for("test page with keyboard", lambda: (self.state() or {}).get("imeVisible"), 90)
+
+    def state(self):
+        raw = self.sh(f"cat /data/data/{PAGE_PACKAGE}/files/e2e_state.json 2>/dev/null")
+        try:
+            state = json.loads(raw)
+        except ValueError:
+            return None
+        return state if state.get("nonce") == self.nonce else None
+
+    def text(self):
+        state = self.state() or {}
+        return {"text": state.get("text"), "composing": state.get("composingStart", -1) >= 0}
+
+    # 旧界面：只按无障碍树里看得到的文字点
+
+    def labels(self, tree=None, package=None):
+        found = []
+        for node in (self.tree() if tree is None else tree).iter("node"):
+            if package != "*" and node.get("package") != (package or self.app):
+                continue
+            label = node.get("text") or node.get("content-desc")
+            if label:
+                found.append((label, driver._bounds(node)))
+        return found
+
+    def tap_bounds(self, bounds):
+        x0, y0, x1, y1 = bounds
+        self.sh(f"input tap {(x0 + x1) // 2} {(y0 + y1) // 2}")
+
+    def seek(self, wanted, scrolls=6, contains=False, last=False):
+        found = []
+        for attempt in range(scrolls + 1):
+            found = self.labels()
+            # 底部导航栏盖住页面最下面一截；被盖住的按钮要先滚上来，否则点到的是导航栏
+            hits = [b for label, b in found if (wanted in label if contains else label == wanted)
+                    and (wanted in NAVIGATION or b[3] <= 2120 or not self.navigation_shown(found))]
+            if hits:
+                return hits[-1] if last else hits[0]
+            if attempt < scrolls:
+                self.sh("input swipe 540 1600 540 800 300")
+                time.sleep(1)
+        raise RuntimeError(f"cannot find {wanted!r}; on screen: {[label for label, _ in found][:40]}")
+
+    def navigation_shown(self, found):
+        return any(label == "社区" and b[1] > 2100 for label, b in found)
+
+    def press(self, wanted, **kw):
+        self.tap_bounds(self.seek(wanted, **kw))
+        time.sleep(1.5)
+
+    def home(self, *path):
+        self.sh(f"am start -W -f 0x10008000 -n {self.app}/{NAMESPACE}.home.HomeActivity")
+        time.sleep(2)
+        for label in path:
+            self.press(label)
+        self.shots += 1
+        self.shot(f"ui-{self.shots:02}")
+        self.dump(f"ui-{self.shots:02}")
+
+    def onboarding(self):
+        self.home()
+        seen = []
+        for label in ("跳过", "知道了", "跳过", "知道了"):
+            if any(text == label for text, _ in self.labels()):
+                self.press(label, scrolls=0)
+                seen.append(label)
+        return seen
+
+    def authenticate(self):
+        time.sleep(3)
+        self.shot("authenticate")
+        labels = [label for label, _ in self.labels(package="*")]
+        self.sh(f"input text {PIN}; input keyevent KEYCODE_ENTER")
+        time.sleep(3)
+        return labels[:30]
+
+    # 旧键盘
+
+    def key_table(self, wanted):
+        def find():
+            table = {}
+            for label, bounds in self.labels():
+                table.setdefault(label.lower(), bounds)
+            return table if all(key in table for key in wanted) else None
+        return driver.wait_for(f"keys {wanted} on the old keyboard", find, 60)
+
+    def compose(self, keys):
+        self.open_page()
+        table = self.key_table(sorted(set(keys)))
+        for key in keys:
+            self.tap_bounds(table[key])
+        time.sleep(2)
+        self.top_of_keys = min(table[key][1] for key in keys)
+
+    def candidates(self):
+        """按键上方那一排汉字按钮，从左到右；“展开”和“编辑拼写”是按钮不是候选。"""
+        found = [(b[1], b[0], label, b) for label, b in self.labels()
+                 if b[3] <= self.top_of_keys and CJK.match(label) and label not in NOT_CANDIDATES]
+        row = max((c[0] for c in found), default=0)
+        return [(label, b) for top, _, label, b in sorted(found) if abs(top - row) < 40]
+
+    def words(self):
+        return [label for label, _ in self.candidates()]
+
+    def committed(self, expected):
+        def done():
+            value = self.text()
+            return value if not value["composing"] and value["text"] else None
+        value = driver.wait_for("committed text", done, 10)
+        if value["text"] != expected:
+            raise RuntimeError(f"committed {value['text']!r}, wanted {expected!r}")
+        return value["text"]
+
+    def pick_word(self, keys, word, times):
+        seen = []
+        for attempt in range(8):
+            self.compose(keys)
+            found = self.candidates()
+            if attempt >= times and found and found[0][0] == word:
+                break
+            seen.append([c[0] for c in found][:5])
+            bounds = next((b for label, b in found if label == word), None)
+            if not bounds:
+                raise RuntimeError(f"{word} is not among {seen[-1]}")
+            self.tap_bounds(bounds)
+            self.committed(word)
+        self.compose(keys)
+        order = self.words()[:5]
+        self.shot(f"old-{keys}")
+        self.made[keys] = order[0]
+        return {"before_each_pick": seen, "order_after": order}
+
+    def coin_word(self, keys):
+        """词库里没有整词时，旧版给出逐字拼成的候选；上屏一个非首选的，它就成了用户造的词。"""
+        self.compose(keys)
+        original = self.words()[:5]
+        label, bounds = self.candidates()[1]
+        self.tap_bounds(bounds)
+        self.committed(label)
+        self.compose(keys)
+        after = self.words()[:5]
+        self.made[keys] = label
+        if after[:1] != [label]:
+            raise RuntimeError(f"coined {label}, but the old keyboard now lists {after}")
+        return {"word": label, "originally": original, "after": after}
+
+    def candidate_menu(self, keys, index, *items):
+        self.compose(keys)
+        found = self.candidates()
+        before = [c[0] for c in found]
+        word, (x0, y0, x1, y1) = found[index]
+        x, y = (x0 + x1) // 2, (y0 + y1) // 2
+        self.sh(f"input swipe {x} {y} {x} {y} 1000")
+        time.sleep(1.5)
+        self.shot(f"menu-{keys}")
+        self.dump(f"menu-{keys}")
+        menu = [label for label, _ in self.labels()]
+        for item in items:
+            self.press(item, scrolls=0, contains=True)
+        self.compose(keys)
+        after = self.words()
+        return word, {"word": word, "menu": menu[:12], "before": before[:6], "after": after[:6]}, after
+
+    def pin(self, keys, item):
+        word, facts, after = self.candidate_menu(keys, 2, item)
+        self.made[keys] = word
+        if after[:1] != [word]:
+            raise RuntimeError(f"not first after {item}: {facts}")
+        return facts
+
+    def delete_word(self, keys):
+        word, facts, after = self.candidate_menu(keys, 1, "删除词条", "确认删除")
+        self.made["deleted-" + keys] = word
+        if word in after:
+            raise RuntimeError(f"still listed: {facts}")
+        return facts
+
+    def zhuyin_word(self, keys, pick):
+        """注音版点“選”才列出候选，选完按“确认”上屏。记下前后用户库的行数。"""
+        self.compose(keys)
+        composed = self.text()["text"]
+        self.press("選", scrolls=0)
+        self.shot(f"old-{keys}-choose")
+        self.dump(f"old-{keys}-choose")
+        found = self.candidates()
+        if found:
+            label, bounds = found[min(pick, len(found) - 1)]
+            self.tap_bounds(bounds)
+            time.sleep(1.5)
+        else:
+            label = None
+        self.press("确认", scrolls=0)
+        time.sleep(3)
+        rows = self.sh(f"find /data/data/{self.app}/files -name 'msime_user.db*'").split()
+        return {"composed": composed, "candidates": [c[0] for c in found][:10], "picked": label,
+                "committed": self.text(), "user_db": rows}
+
+    # 旧版界面里造数据
+
+    def settings_now(self):
+        out = {}
+        for path in SETTING_FILES:
+            try:
+                out.update(flatten(json.loads(self.read(path)), path.rsplit("/", 1)[1] + ":"))
+            except ValueError:
+                pass
+        return out
+
+    def tap_switch(self, label):
+        """开关和它的标题是两个节点：点同一行的开关，找不到就点这一行的右端。"""
+        _, top, _, bottom = self.seek(label)
+        middle = (top + bottom) // 2
+        for node in self.tree().iter("node"):
+            if node.get("package") == self.app and node.get("checkable") == "true":
+                x0, y0, x1, y1 = driver._bounds(node)
+                if y0 - 40 <= middle <= y1 + 40 and node.get("class") != "android.widget.RadioButton":
+                    self.tap_bounds((x0, y0, x1, y1))
+                    break
+        else:
+            self.tap_bounds((900, top, 1000, bottom))
+        time.sleep(1.5)
+
+    def toggle(self, name, *path, authenticate=False):
+        before = self.settings_now()
+        self.home(*path[:-1])
+        self.tap_switch(path[-1])
+        if authenticate:
+            self.authenticate()
+        time.sleep(3)
+        self.shot(f"toggle-{name}")
+        after = self.settings_now()
+        changed = {k: [before.get(k), v] for k, v in after.items()
+                   if before.get(k) != v and not k.endswith(":revision")}
+        if not changed:
+            raise RuntimeError("nothing changed in the settings files")
+        self.made["setting-" + name] = changed
+        return changed
+
+    def copy_clips(self):
+        self.sh(f"ime set {self.old_ime}")
+        self.open_page()
+        for text in CLIPS:
+            data = json.dumps([{"text": text}]).encode()
+            self.adb("shell", f"run-as {PAGE_PACKAGE} sh -c 'cat > files/e2e_clips.tmp && "
+                     "mv files/e2e_clips.tmp files/e2e_clips.json'", data=data)
+            driver.wait_for("clip copied", lambda: (self.state() or {}).get("pendingClips") == 0, 30)
+            time.sleep(3)
+            self.open_page()
+            time.sleep(2)
+        history = self.read("files/MSIME/clipboard_history.json")
+        if not all(text in history for text in CLIPS):
+            raise RuntimeError(f"old clipboard history is {history[:500]!r}")
+        self.made["clips"] = True
+        return history[:600]
+
+    def common_phrase(self):
+        self.other_ime()
+        try:
+            self.home("我的", "常用语")
+            self.press("添加")
+            self.sh("input text e2ecommonphrase")
+            time.sleep(1)
+            self.press("添加", scrolls=0, last=True)
+            stored = self.read(f"{STATE}/CommonPhrases.json")
+            if "e2ecommonphrase" not in stored:
+                raise RuntimeError(f"CommonPhrases.json is {stored[:500]!r}")
+            self.made["common"] = "e2ecommonphrase"
+            return stored[:500]
+        finally:
+            self.sh(f"ime set {self.old_ime}")
+
+    def edit_fields(self):
+        out = []
+        for node in self.tree().iter("node"):
+            if node.get("package") == self.app and node.get("class") == "android.widget.EditText":
+                hint = " ".join(filter(None, (node.get("hint"), node.get("text"), node.get("content-desc"))))
+                out.append((hint, driver._bounds(node)))
+        return out
+
+    def plugin_phrase(self):
+        self.other_ime()
+        try:
+            self.home("首页", "插件")
+            self.press("新建插件", scrolls=10)
+            self.press("短语表")
+            wanted = [(("名字", "名称"), "e2eplug"), (("版本",), "1.0.0"), (("许可",), "MIT"),
+                      (("编码",), "cjdz"), (("正文", "内容"), "e2epluginphrase")]
+            filled, seen = [], []
+            for screen in range(8):
+                seen.append([hint for hint, _ in self.edit_fields()])
+                self.shot(f"plugin-form-{screen}")
+                self.dump(f"plugin-form-{screen}")
+                for hints, value in list(wanted):
+                    bounds = next((b for hint, b in self.edit_fields() if any(h in hint for h in hints)), None)
+                    if bounds:
+                        self.tap_bounds(bounds)
+                        time.sleep(1)
+                        self.sh("input keyevent KEYCODE_MOVE_END; input keyevent "
+                                + " ".join(["KEYCODE_DEL"] * 12) + f"; input text {value}; input keyevent KEYCODE_BACK")
+                        time.sleep(1)
+                        wanted.remove((hints, value))
+                        filled.append(value)
+                if not wanted:
+                    break
+                self.sh("input swipe 540 1500 540 900 300")
+                time.sleep(1)
+            self.note("plugin_form", {"filled": filled, "hints": seen})
+            self.press("添加一条", scrolls=8)
+            self.press("保存并安装", scrolls=8)
+            time.sleep(3)
+
+            def plugins():
+                return json.loads(self.read(f"{STATE}/preferences.json"))["preferences"].get("plugins")
+            if "e2eplug" not in json.dumps(plugins()):
+                self.home("首页", "插件")
+                self.press("e2eplug", scrolls=10)
+                self.press("启用")
+            if "e2eplug" not in json.dumps(plugins()):
+                raise RuntimeError(f"not enabled: {plugins()}")
+            self.made["plugin"] = "e2epluginphrase"
+            return {"plugins": plugins(), "left": [h for h, _ in wanted]}
+        finally:
+            self.sh(f"ime set {self.old_ime}")
+
+    def inject_quick_phrase(self):
+        """旧版界面上没有找到往日志库写快捷短语的入口，这一行由脚本直接写进旧库，是人造行。"""
+        self.sh(f"am force-stop {self.app}")
+        remote = f"/data/data/{self.app}/{STATE}/user/msime_user.db"
+        with tempfile.TemporaryDirectory() as folder:
+            local = Path(folder) / "msime_user.db"
+            self.adb("pull", remote, str(local))
+            self.adb("pull", remote + "-wal", str(local) + "-wal", check=False)
+            database = sqlite3.connect(local)
+            columns = [c[1] for c in database.execute("pragma table_info(user_dictionary_operations)")]
+            row = {"dictionary": "quick", "key": "dz", "value": "e2ejournalphrase", "operation": "upsert",
+                   "weight": 10, "display": "", "user_inserted": 1, "updated_at": int(time.time())}
+            used = [c for c in columns if c in row]
+            database.execute(f"insert or replace into user_dictionary_operations({','.join(used)}) "
+                             f"values({','.join('?' * len(used))})", [row[c] for c in used])
+            database.commit()
+            database.execute("pragma wal_checkpoint(truncate)")
+            database.close()
+            self.adb("push", str(local), remote)
+        owner = self.sh(f"stat -c %u:%g /data/data/{self.app}")
+        self.sh(f"rm -f {remote}-wal {remote}-shm; chown {owner} {remote}; chmod 600 {remote}; restorecon {remote}")
+        self.select_ime()
+        self.made["quick"] = "e2ejournalphrase"
+        return columns
+
+    def incognito(self):
+        self.open_page()
+        self.press("更多", scrolls=0)
+        self.shot("panel")
+        self.dump("panel")
+        self.press("无痕", scrolls=4, contains=True)
+        time.sleep(2)
+        self.shot("panel-incognito")
+        value = {k: v for k, v in self.settings_now().items() if "incognito" in k}
+        if True not in value.values():
+            raise RuntimeError(f"incognito not stored: {value}")
+        self.made["incognito"] = True
+        return value
+
+    def export_backup(self):
+        self.sh(f"ime set {self.old_ime}")
+        self.sh("touch /data/local/tmp/export-started")
+        self.home("我的", "备份与恢复")
+        self.press("导出")
+        prompt = self.authenticate()
+        time.sleep(3)
+        self.shot("export-picker")
+        self.dump("export-picker")
+        for label in ("保存", "SAVE", "Save"):
+            hit = next((b for text, b in self.labels(package="*") if text == label), None)
+            if hit:
+                self.tap_bounds(hit)
+                break
+        time.sleep(15)
+        self.shot("export-done")
+        found = [p for p in self.sh("find /sdcard/ -type f -newer /data/local/tmp/export-started").split("\n")
+                 if p.endswith(".zip")]
+        if not found:
+            raise RuntimeError(f"no zip was written; prompt {prompt}")
+        target = self.out / "export"
+        target.mkdir(exist_ok=True)
+        listing = {}
+        for path in found:
+            local = target / Path(path).name
+            self.adb("pull", path, str(local))
+            with zipfile.ZipFile(local) as archive:
+                listing[local.name] = [(i.filename, i.file_size) for i in archive.infolist()]
+        return listing
+
+    # 私有目录
+
+    def snapshot(self, label):
+        self.sh(f"am force-stop {self.app}")
+        home = f"/data/data/{self.app}"
+        kept = "! -path './cache/*' ! -path './code_cache/*'"
+        hashes = self.sh(f"cd {home} && find . -type f {kept} -exec sha256sum {{}} +")
+        (self.out / f"{label}-files.txt").write_text(hashes + "\n", encoding="utf-8")
+        self.sh(f"cd {home} && find . -type f {kept} ! -path './files/bootstrap/resources/*' "
+                "! -path './files/sound-packs/*' ! -path './files/bootstrap/wordbooks/*' ! -path './files/dict/*' "
+                "\\( -size -2000k -o -name 'msime_user.db*' \\) -print0 | xargs -0 tar -cf /data/local/tmp/snap.tar",
+                check=True)
+        archive = self.out / f"{label}-private.tar"
+        self.adb("pull", "/data/local/tmp/snap.tar", str(archive))
+        self.sh("rm /data/local/tmp/snap.tar")
+        self.read_databases(label, archive)
+        rows = (line.split(None, 1) for line in hashes.splitlines())
+        return {row[1]: row[0] for row in rows if len(row) == 2}
+
+    def read_databases(self, label, archive):
+        with tempfile.TemporaryDirectory() as folder, tarfile.open(archive) as tar:
+            tar.extractall(folder, filter="data")
+            for path in Path(folder).rglob("msime_user.db"):
+                database = sqlite3.connect(path)
+                tables = [row[0] for row in database.execute("select name from sqlite_master where type='table'")]
+                content = {"user_version": database.execute("pragma user_version").fetchone()[0]}
+                for table in tables:
+                    count = database.execute(f'select count(*) from "{table}"').fetchone()[0]
+                    if count:
+                        rows = database.execute(f'select * from "{table}" limit 60').fetchall()
+                        content[table] = {"columns": [c[1] for c in database.execute(f'pragma table_info("{table}")')],
+                                          "count": count, "rows": [[repr(v) if isinstance(v, bytes) else v
+                                                                    for v in row] for row in rows]}
+                database.close()
+                self.note(f"userdb-{label}", content)
+            for path in Path(folder).rglob("*"):
+                if path.name in ("preferences.json", "android-settings.json", "keyboard-feedback.json",
+                                 "CommonPhrases.json", "journal.tsv", "clipboard_history.json") or (
+                        path.parent.name == "shared_prefs" and path.suffix == ".xml"):
+                    text = path.read_text(errors="replace")[:8000]
+                    print(f"FILE {label} {path.relative_to(folder)}: {text}", flush=True)
+
+    # 覆盖升级与核对
+
+    def upgrade(self):
+        for other in self.listed():
+            self.sh(f"ime enable {other}")
+        self.before = self.snapshot("before")
+        # 停掉应用会让系统清掉默认输入法，所以停完重新选一次再装
+        self.select_ime()
+        self.note("ime_before", self.default_ime())
+        facts = self.install(self.new, "-r", "--abi", "arm64-v8a")
+        self.sh("am wait-for-broadcast-idle")
+        time.sleep(5)
+        self.note("ime_after_install", {"default": self.default_ime(), "old": self.old_ime,
+                                        "listed": driver.keyboard_of(" ".join(self.listed()), self.app)})
+        return facts
+
+    def new_setting(self, name):
+        for node in ET.fromstring(self.read("shared_prefs/msime_settings.xml")):
+            if node.get("name") == name:
+                return node.text if node.tag == "string" else node.get("value")
+        return None
+
+    def expect_setting(self, name, wanted):
+        actual = self.new_setting(name)
+        if actual != wanted:
+            raise RuntimeError(f"{name} is {actual!r}, wanted {wanted!r}")
+        return actual
+
+    def expect_clips(self):
+        stored = []
+        for node in ET.fromstring(self.read("shared_prefs/msime_clipboard.xml")):
+            for line in (node.text or "").split():
+                try:
+                    stored.append(base64.b64decode(line).decode("utf-8", errors="replace"))
+                except ValueError:
+                    pass
+        missing = [text for text in CLIPS if not any(text in entry for entry in stored)]
+        if missing:
+            raise RuntimeError(f"missing {missing}; history {stored}")
+        return stored
+
+    def expect_phrase(self, code, text):
+        journal = self.read("files/userdata/journal.tsv")
+        wanted = f"phrase\t{code}\t{text}\t"
+        if wanted not in journal:
+            raise RuntimeError(f"no {wanted!r} in the journal")
+        return wanted
+
+    def expect_deleted(self, session, keys, word):
+        journal = self.read("files/userdata/journal.tsv")
+        if not re.search(rf"delete\tpinyin\t\S+\t{word}\t", journal):
+            raise RuntimeError(f"no delete record for {word} in the journal")
+        session.use_layout("qwerty")
+        session.open("text")
+        session.type_keys(list(keys))
+        time.sleep(2)
+        self.shot(f"after-{keys}")
+        session.candidate(1)
+        time.sleep(3)
+        second = self.text()["text"]
+        if second == word:
+            raise RuntimeError(f"{word} is still the second candidate of {keys}")
+        return {"second_candidate": second}
+
+    def expect_typed(self, session, keys, wanted):
+        session.use_layout("qwerty")
+        session.open("text")
+        session.type_keys(list(keys))
+        time.sleep(2)
+        self.shot(f"after-{keys}")
+        session.tap_key("space")
+        time.sleep(3)
+        actual = self.text()["text"]
+        if actual != wanted:
+            raise RuntimeError(f"typed {keys!r}, got {actual!r}, wanted {wanted!r}")
+        return actual
+
+    def verify(self):
+        session = NewSession(self)
+        self.step("new-keyboard-shows", lambda: session.open("text"))
+        time.sleep(45)
+        self.shot("new-keyboard")
+        self.note("ime_after_upgrade", self.default_ime())
+        made = self.made
+        for keys, value in list(made.items()):
+            if keys in ("shijie", "longmiaoshan", "gongshi", "yiyi"):
+                self.step(f"new-{keys}", lambda: self.expect_typed(session, keys, value))
+            if keys.startswith("deleted-"):
+                self.step(f"new-{keys}", lambda: self.expect_deleted(session, keys.split("-")[1], value))
+        for name, code in (("common", "cy"), ("quick", "dz"), ("plugin", "cjdz")):
+            if name in made:
+                self.step(f"new-{name}-phrase", lambda: self.expect_phrase(code, made[name]))
+        if "clips" in made and "incognito" not in made:
+            self.step("new-clipboard", self.expect_clips)
+            self.step("new-clipboard-enabled", lambda: self.expect_setting("clipboard_enabled", "true"))
+        for name, key, wanted in (("vibration", "haptic_mode", "1"), ("popup", "popup_on_key_press", "false"),
+                                  ("code-hint", "input.wubi_code_hint", "false")):
+            if "setting-" + name in made:
+                self.step(f"new-{name}", lambda: self.expect_setting(key, wanted))
+        if "incognito" in made:
+            self.step("new-incognito-clipboard", lambda: self.expect_setting("clipboard_enabled", "false"))
+            self.step("new-incognito-learning", lambda: self.expect_setting("opt_learning", "false"))
+        self.note("ime_final", self.default_ime())
+        after = self.snapshot("after")
+        changed = sorted(p for p, h in self.before.items() if p in after and after[p] != h)
+        gone = sorted(p for p in self.before if p not in after)
+        self.note("old_files", {"before": len(self.before), "changed": changed[:80], "gone": gone[:80]})
+
+    def logs(self, name):
+        log = self.adb("logcat", "-b", "all", "-d", check=False)
+        (self.out / f"{name}.logcat.txt").write_text(log, encoding="utf-8")
+        lines = [line for line in log.splitlines() if CRASH.search(line) and "msime" in line.lower()]
+        self.note(f"crash-lines-{name}", {"count": len(lines), "first": lines[:30]})
+
+    # 旧版界面走查
+
+    def crawl(self, budget=300):
+        (self.out / "ui").mkdir(exist_ok=True)
+        queue, seen, pages = [["首页"], ["社区"], ["统计"], ["我的"]], set(), 0
+        deadline = time.monotonic() + budget
+        while queue and time.monotonic() < deadline:
+            path = queue.pop(0)
+            try:
+                self.sh(f"am force-stop {self.app}; am start -W -f 0x10008000 -n "
+                        f"{self.app}/{NAMESPACE}.home.HomeActivity")
+                time.sleep(2)
+                for label in path:
+                    self.press(label)
+                texts = [label for label, _ in self.labels()]
+                signature = tuple(sorted(texts))
+                if signature in seen:
+                    continue
+                seen.add(signature)
+                self.shot(f"ui/{pages:03}")
+                self.dump(f"ui/{pages:03}")
+                print(f"UI {pages:03} {' > '.join(path)}: {json.dumps(texts, ensure_ascii=False)}", flush=True)
+                pages += 1
+                if len(path) < 2:
+                    queue += [path + [t] for t in texts if t not in path and len(t) < 12][:20]
+            except Exception as error:
+                print(f"UI {path}: {error!r}", flush=True)
+        return {"pages": pages, "left": len(queue)}
+
+    # 流程
+
+    def make_data(self):
+        if self.zhuyin:
+            for name, keys, pick in (("nihao", "ㄋㄧˇㄏㄠˇ", 0), ("shijie", "ㄕˋㄐㄧㄝˋ", 1),
+                                     ("shijie-again", "ㄕˋㄐㄧㄝˋ", 1)):
+                self.step(f"old-{name}", lambda: self.zhuyin_word(keys, pick))
+            return
+
+        def clipboard_on():
+            return self.toggle("clipboard", "我的", "隐私", "本机", "剪贴板历史", authenticate=True)
+        if self.args.incognito:
+            self.step("old-shijie", lambda: self.pick_word("shijie", "时节", 3))
+            self.made.pop("shijie", None)
+            self.step("old-clipboard-on", clipboard_on)
+            self.step("old-clips", self.copy_clips)
+            self.step("old-incognito", self.incognito)
+            return
+        self.step("old-shijie", lambda: self.pick_word("shijie", "时节", 3))
+        self.step("old-coined", lambda: self.coin_word("longmiaoshan"))
+        self.step("old-pin", lambda: self.pin("gongshi", "固定到首位"))
+        self.step("old-promote", lambda: self.pin("yiyi", "优先显示"))
+        self.step("old-delete", lambda: self.delete_word("mali"))
+        self.step("old-clipboard-on", clipboard_on)
+        self.step("old-clips", self.copy_clips)
+        self.step("old-vibration", lambda: self.toggle("vibration", "首页", "键盘", "反馈", "按键振动"))
+        self.step("old-popup", lambda: self.toggle("popup", "首页", "键盘", "反馈", "按键弹出预览"))
+        self.step("old-code-hint", lambda: self.toggle("code-hint", "首页", "输入", "中文", "候选显示剩余编码"))
+        self.step("old-common-phrase", self.common_phrase)
+        self.step("old-plugin-phrase", self.plugin_phrase)
+        self.step("old-quick-phrase", self.inject_quick_phrase)
+
+    def run(self):
+        if not self.step("prepare", self.prepare) or not self.step("sign", self.sign_both):
+            return
+        self.sh("logcat -b all -c; logcat -G 16M")
+        self.step("install-test-page",
+                  lambda: self.adb("install", "--no-incremental", "-r", "-t", str(Path(self.args.page).resolve())))
+        if not self.step("install-old", lambda: self.install(self.old)):
+            self.logs("install")
+            return
+        if not self.step("select-old-ime", self.select_ime):
+            return
+        self.step("onboarding", self.onboarding)
+        self.step("old-keyboard-shows", self.open_page)
+        self.shot("old-keyboard")
+        self.dump("old-keyboard")
+        self.make_data()
+        self.step("export-backup", self.export_backup)
+        self.note("made", self.made)
+        self.logs("old")
+        if self.app != NEW_APP:
+            self.step("old-private", lambda: len(self.snapshot("before")))
+            return
+        if self.step("upgrade", self.upgrade):
+            self.step("verify", self.verify)
+        self.logs("upgrade")
+
+        def again():
+            self.adb("uninstall", self.app, check=False)
+            return self.install(self.old)
+        if self.args.crawl and self.step("reinstall-old", again) and self.step("reselect", self.select_ime):
+            self.step("onboarding-again", self.onboarding)
+            self.step("crawl", self.crawl)
+
+
+class NewSession(driver.Session):
+    """覆盖安装后的键盘沿用端到端测试的几何与取景，只是应用编号不带 .dev，测试页仍在调试包里。"""
+
+    def __init__(self, probe):
+        driver.PACKAGE = NEW_APP
+        driver.ID = NEW_APP + ":id/"
+        super().__init__(probe.device, probe.out, {})
+        self.probe = probe
+
+    def state(self):
+        self.probe.nonce = self.nonce
+        return self.probe.state()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--label", required=True, help="旧包的版本与版式，写进结果")
+    parser.add_argument("--old", required=True, help="已核对过 sha256 的旧包")
+    parser.add_argument("--new", required=True, help="本仓的 release 包（未签名）")
+    parser.add_argument("--page", required=True, help="本仓的调试包，只用它的测试页")
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--incognito", action="store_true", help="旧版里开着无痕的那一组")
+    parser.add_argument("--crawl", action="store_true")
+    parser.add_argument("--adb", default="adb")
+    parser.add_argument("-s", "--serial", default=os.environ.get("ANDROID_SERIAL"))
+    args = parser.parse_args()
+    driver.require_owned(args.serial, os.environ)
+    probe = Probe(args)
+    probe.run()
+    failed = [name for name, step in probe.summary["steps"].items() if not step["ok"]]
+    print(f"SUMMARY failed steps: {failed}", flush=True)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
