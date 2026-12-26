@@ -71,5 +71,46 @@ class SettingsHookupTest(RepoTest):
         self.assertBlocked("settings", "过期了")
 
 
+class TranslationsTest(RepoTest):
+    BASE = "app/src/main/res/values/strings.xml"
+    ENGLISH = "app/src/main/res/values-en/strings.xml"
+
+    def resources(self, *entries):
+        return "<resources>\n" + "\n".join(entries) + "\n</resources>\n"
+
+    def string(self, name, extra=""):
+        return '    <string name="%s"%s>x</string>' % (name, extra)
+
+    def test_a_text_written_in_one_language_is_blocked(self):
+        self.write(self.BASE, self.resources(self.string("greeting"), self.string("alone")))
+        self.write(self.ENGLISH, self.resources(self.string("greeting")))
+        self.assertBlocked("translation", "alone")
+
+    def test_a_translation_without_a_default_text_is_blocked(self):
+        self.write(self.BASE, self.resources(self.string("greeting")))
+        self.write(self.ENGLISH, self.resources(self.string("greeting"), self.string("orphan")))
+        self.assertBlocked("translation", "orphan")
+
+    def test_arrays_and_plurals_need_the_same_number_of_items_or_a_translation(self):
+        array = '    <string-array name="pages"><item>a</item><item>b</item></string-array>'
+        self.write(self.BASE, self.resources(array))
+        self.write(self.ENGLISH, self.resources())
+        self.assertBlocked("translation", "pages")
+        self.write(self.ENGLISH, self.resources('    <string-array name="pages"><item>a</item></string-array>'))
+        self.assertBlocked("translation", "pages")
+
+    def test_untranslatable_texts_other_qualifiers_and_complete_sets_pass(self):
+        self.write(self.BASE, self.resources(self.string("greeting"), self.string("brand", ' translatable="false"')))
+        self.write(self.ENGLISH, self.resources(self.string("greeting")))
+        self.write("app/src/main/res/values-night/colors.xml", self.resources('    <color name="c">#000000</color>'))
+        self.assertClean()
+
+    def test_every_language_directory_is_compared(self):
+        self.write(self.BASE, self.resources(self.string("greeting")))
+        self.write(self.ENGLISH, self.resources(self.string("greeting")))
+        self.write("app/src/main/res/values-zh-rTW/strings.xml", self.resources())
+        self.assertBlocked("translation", "values-zh-rTW")
+
+
 if __name__ == "__main__":
     unittest.main()
