@@ -387,21 +387,30 @@ class HardwareKeyboardServiceTest {
         assertEquals(View.VISIBLE, harness.strip.visibility)
     }
 
-    private fun openInApp(info: EditorInfo): String {
+    private fun switchInApp(info: EditorInfo): String {
         string("input.ime_mode_scope", "app")
-        ServiceHarness().service.onStartInput(info, false)
+        val harness = ServiceHarness()
+        harness.service.onStartInput(info, false)
+        harness.key(KeyEvent.KEYCODE_SHIFT_LEFT)
         return modeFile()
     }
 
     @Test
-    fun anOrdinaryFieldIsRecordedWhileLanguagesAreKeptPerApplication() {
-        assertTrue("com.example.one" in openInApp(editor()))
+    fun aSwitchInAnOrdinaryFieldIsRecordedWhileLanguagesAreKeptPerApplication() {
+        assertTrue("com.example.one" in switchInApp(editor()))
+    }
+
+    @Test
+    fun merelyTypingInAnApplicationLeavesNoTrace() {
+        string("input.ime_mode_scope", "app")
+        ServiceHarness().service.onStartInput(editor(), false)
+        assertEquals("", modeFile())
     }
 
     @Test
     fun passwordFieldsLeaveNoTrace() {
         val type = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-        assertFalse("com.example.one" in openInApp(editor(type)))
+        assertFalse("com.example.one" in switchInApp(editor(type)))
     }
 
     @Test

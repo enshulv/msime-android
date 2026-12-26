@@ -64,7 +64,7 @@ class LanguageStateTest {
         perApp.toggle()
         perApp.open("b")
         assertEquals(MsimeEngine.MODE_ENGLISH, perApp.mode)
-        assertEquals(emptyList<String>(), apps.recent())
+        assertFalse(java.io.File(folder, "app-modes").exists())
         assertEquals(null, apps.english("a"))
     }
 
