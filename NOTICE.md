@@ -100,6 +100,35 @@ ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 日语词典不随安装包分发。`tools/build_japanese.py` 从 [Mozc](https://github.com/google/mozc) 提交 `9fbd649bea4c5e99cd8ad5e487213b26a953a376` 的 `src/data/dictionary_oss/` 生成它：Mozc 按三条款 BSD 许可发布，词典数据另含 IPAdic、ICOT 与冲绳辞书的条款（该目录的 `README.txt`）。两份许可文本写进生成的 `japanese.dat`，随数据一起分发。
 
+### Phonex（英文纠错的读音编码）
+
+- 项目：https://github.com/Yomguithereal/talisman 的 `phonetics/phonex`，协议 MIT。
+- 使用方式：改写成 C++，放在 `engine/src/lookup/phonex.cpp`，编进安装包。
+
+```
+The MIT License (MIT)
+
+Copyright (c) 2016-2020 Guillaume Plique (Yomguithereal)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
+
 ### 字体与图标
 
 - **Noto Sans SC**：SIL Open Font License 1.1（Google / Adobe）。
