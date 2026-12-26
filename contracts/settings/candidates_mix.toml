@@ -8,10 +8,12 @@ effect = "none"
 secret = false
 windows_default = true
 title = "英文候选混输"
+title_en = "English in Chinese candidates"
 member = "english_enabled"
 option_id = 4
 page = "candidates"
 section = "候选混输"
+section_en = "Mixed candidates"
 order = 60
 
 [[setting]]
@@ -25,12 +27,15 @@ secret = false
 windows_default = false
 default_reason = "安卓已发布版本的默认值不改"
 title = "Emoji 混入候选"
+title_en = "Emoji in candidates"
 member = "mixed_emoji"
 option_id = 5
 page = "candidates"
 section = "候选混输"
+section_en = "Mixed candidates"
 order = 80
 synonyms = ["表情"]
+synonyms_en = ["smiley"]
 
 [[setting]]
 key = "general.kaomoji_mixed_input"
@@ -43,10 +48,12 @@ secret = false
 windows_default = false
 default_reason = "安卓已发布版本的默认值不改"
 title = "颜文字混入候选"
+title_en = "Kaomoji in candidates"
 member = "mixed_kaomoji"
 option_id = 6
 page = "candidates"
 section = "候选混输"
+section_en = "Mixed candidates"
 order = 90
 
 [[setting]]
@@ -59,10 +66,12 @@ effect = "none"
 secret = false
 windows_default = true
 title = "日期时间混入候选"
+title_en = "Date and time in candidates"
 member = "mixed_date_time"
 option_id = 7
 page = "candidates"
 section = "候选混输"
+section_en = "Mixed candidates"
 order = 100
 summary = "rq / sj / xq"
 
@@ -75,7 +84,12 @@ scope = "engine"
 effect = "none"
 secret = false
 title = "日期时间模式 T"
+title_en = "Date and time mode T"
 member = "date_time_mode"
+page = "candidates"
+section = "快捷模式"
+section_en = "Shortcut modes"
+order = 600
 
 [[setting]]
 key = "utility.emoji_mode"
@@ -86,7 +100,12 @@ scope = "engine"
 effect = "none"
 secret = false
 title = "Emoji 模式 E"
+title_en = "Emoji mode E"
 member = "emoji_mode"
+page = "candidates"
+section = "快捷模式"
+section_en = "Shortcut modes"
+order = 620
 
 [[setting]]
 key = "utility.jianpin_mode"
@@ -97,7 +116,12 @@ scope = "engine"
 effect = "none"
 secret = false
 title = "超级简拼模式 J"
+title_en = "Super abbreviation mode J"
 member = "jianpin_mode"
+page = "candidates"
+section = "快捷模式"
+section_en = "Shortcut modes"
+order = 640
 
 [[setting]]
 key = "utility.kaomoji_mode"
@@ -108,7 +132,30 @@ scope = "engine"
 effect = "none"
 secret = false
 title = "颜文字模式 M"
+title_en = "Kaomoji mode M"
 member = "kaomoji_mode"
+page = "candidates"
+section = "快捷模式"
+section_en = "Shortcut modes"
+order = 630
+
+[[setting]]
+key = "utility.quick_phrase"
+storage = "utility.quick_phrase"
+type = "bool"
+default = true
+scope = "engine"
+effect = "none"
+secret = false
+title = "快捷短语模式 K"
+title_en = "Quick phrase mode K"
+member = "quick_phrase"
+page = "candidates"
+section = "快捷模式"
+section_en = "Shortcut modes"
+order = 121
+summary = "例 Kdz"
+summary_en = "For example Kdz"
 
 [[setting]]
 key = "utility.quick_phrase_candidates"
@@ -120,28 +167,51 @@ effect = "none"
 secret = false
 windows_default = true
 title = "快捷短语混入候选"
+title_en = "Quick phrases in candidates"
 member = "mixed_quick_phrases"
 option_id = 8
 page = "candidates"
 section = "候选混输"
+section_en = "Mixed candidates"
 order = 110
+
+[[setting]]
+key = "utility.quick_phrase_frequency"
+storage = "utility.quick_phrase_frequency"
+type = "bool"
+default = true
+scope = "engine"
+effect = "none"
+secret = false
+windows_default = true
+title = "快捷短语参与调频"
+title_en = "Rank quick phrases by use"
+member = "quick_phrase_frequency"
+page = "candidates"
+section = "候选混输"
+section_en = "Mixed candidates"
+order = 111
 
 [[setting]]
 key = "utility.r_mode"
 storage = "utility.r_mode"
+migrated_from = "utility.r_mode"
 type = "bool"
 default = false
 scope = "engine"
 effect = "none"
 secret = false
 windows_default = true
-default_reason = "安装包不带日语词典，开了只出假名；能装载日语词典之后改回默认开"
+default_reason = "安装包不带日语词典，开了只出假名；日语词典随包后改回默认开。上游主干还没有这项设置，改默认值不影响已发布版本的用户，存过的值照读"
 title = "临时日语模式 R"
+title_en = "Temporary Japanese mode R"
 member = "r_mode"
 page = "candidates"
 section = "快捷模式"
+section_en = "Shortcut modes"
 order = 680
-summary = "从「快捷模式」菜单进临时日语，关掉「大写开头原样输入」后打大写 R 也进（日语状态下打大写 R 直接进临时中文）；目前只出假名"
+summary = "中文下打大写 R 进临时日语，目前只出假名"
+summary_en = "Uppercase R in Chinese starts temporary Japanese; only kana for now"
 
 [[setting]]
 key = "utility.radical_mode"
@@ -152,7 +222,12 @@ scope = "engine"
 effect = "none"
 secret = false
 title = "拆字模式 U"
+title_en = "Character components mode U"
 member = "radical_mode"
+page = "candidates"
+section = "快捷模式"
+section_en = "Shortcut modes"
+order = 660
 
 [[setting]]
 key = "utility.symbol_mode"
@@ -163,7 +238,12 @@ scope = "engine"
 effect = "none"
 secret = false
 title = "符号模式 S"
+title_en = "Symbol mode S"
 member = "symbol_mode"
+page = "candidates"
+section = "快捷模式"
+section_en = "Shortcut modes"
+order = 610
 
 [[setting]]
 key = "utility.v_mode"
@@ -175,13 +255,17 @@ effect = "none"
 secret = false
 windows_default = true
 title = "数字与算式 V"
+title_en = "Numbers and calculation mode V"
 member = "v_mode_enabled"
 option_id = 9
 page = "candidates"
 section = "快捷模式"
+section_en = "Shortcut modes"
 order = 120
 summary = "例 V123"
+summary_en = "For example V123"
 synonyms = ["计算器"]
+synonyms_en = ["calculator"]
 
 [[setting]]
 key = "utility.y_mode"
@@ -192,4 +276,95 @@ scope = "engine"
 effect = "none"
 secret = false
 title = "临时英文模式 Y"
+title_en = "Temporary English mode Y"
 member = "y_mode"
+page = "candidates"
+section = "快捷模式"
+section_en = "Shortcut modes"
+order = 670
+
+[[setting]]
+key = "utility.mixed_candidates"
+storage = "utility.mixed_candidates"
+type = "bool"
+default = true
+scope = "engine"
+effect = "none"
+secret = false
+title = "候选混输总开关"
+title_en = "All mixed candidates"
+member = "mixed_candidates"
+page = "candidates"
+section = "候选混输"
+section_en = "Mixed candidates"
+order = 50
+
+[[setting]]
+key = "general.cn_en_mixed_input_min_chars"
+storage = "general.cn_en_mixed_input_min_chars"
+type = "int"
+default = 5
+min = 1
+max = 8
+cpp_type = "int"
+scope = "engine"
+effect = "none"
+secret = false
+title = "混输英文最少字母数"
+title_en = "Minimum letters for English candidates"
+member = "cn_en_mixed_input_min_chars"
+page = "candidates"
+section = "候选混输"
+section_en = "Mixed candidates"
+order = 61
+
+[[setting]]
+key = "general.cn_en_mixed_input_first_page_count"
+storage = "general.cn_en_mixed_input_first_page_count"
+type = "int"
+default = 1
+min = 1
+max = 3
+cpp_type = "int"
+scope = "engine"
+effect = "none"
+secret = false
+title = "首页英文候选数"
+title_en = "English candidates on the first page"
+member = "cn_en_mixed_input_first_page_count"
+page = "candidates"
+section = "候选混输"
+section_en = "Mixed candidates"
+order = 62
+
+[[setting]]
+key = "utility.date_time_menu"
+storage = "utility.date_time_menu"
+type = "bool"
+default = false
+scope = "engine"
+effect = "none"
+secret = false
+title = "日期菜单入口"
+title_en = "Date menu"
+member = "date_time_menu"
+page = "candidates"
+section = "候选混输"
+section_en = "Mixed candidates"
+order = 105
+
+[[setting]]
+key = "general.symbol_mixed_input"
+storage = "general.symbol_mixed_input"
+type = "bool"
+default = true
+scope = "engine"
+effect = "none"
+secret = false
+title = "符号混入候选"
+title_en = "Symbols in candidates"
+member = "symbol_mixed_input"
+page = "candidates"
+section = "混输"
+section_en = "Mixing"
+order = 95

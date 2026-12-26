@@ -302,28 +302,11 @@ class BelowTheFold(unittest.TestCase):
 
 
 class OpeningTheDictionary(unittest.TestCase):
-    def test_a_menu_entry_below_the_fold_is_scrolled_to(self):
-        session = driver.Session(mock.Mock(), None, {})
-        pages = [["菜单", "收起", "中文标点"], ["菜单", "收起", "用户词库与短语"]]
-
-        def dump():
-            tree = ET.Element("displays")
-            for text in pages[0]:
-                ET.SubElement(tree, "node", package=driver.PACKAGE, text=text, bounds="[0,0][1000,2000]")
-            return tree
-
-        session.toolbar = lambda name: None
-        session.dump = dump
-        session.device.shell.side_effect = lambda command, **_: pages.pop(0) if command.startswith("input swipe") else ""
-        tapped = []
-        session._tap_node = lambda node: tapped.append(node.get("text"))
-        session.menu_item("用户词库与短语")
-        self.assertEqual(["用户词库与短语"], tapped)
-
     def test_nothing_is_scrolled_before_the_dictionary_page_is_up(self):
         session = driver.Session(mock.Mock(), None, {})
         done = []
-        session.menu_item = lambda text: None
+        session.toolbar = lambda name: None
+        session.tap_text = lambda text: None
         session.wait_text = lambda text: done.append(("wait", text))
 
         def scroll_to(text):

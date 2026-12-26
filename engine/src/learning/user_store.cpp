@@ -47,6 +47,28 @@ bool UserStore::commit(const std::vector<Record> &records) {
     const std::lock_guard<std::mutex> lock(mutex_);
     for (const Record &record : records) state_.apply(record);
     if (read_only()) return false;
+    if (holding_) {
+        held_.insert(held_.end(), records.begin(), records.end());
+        return true;
+    }
+    return write_line(records);
+}
+
+void UserStore::hold() {
+    const std::lock_guard<std::mutex> lock(mutex_);
+    holding_ = true;
+}
+
+bool UserStore::release() {
+    const std::lock_guard<std::mutex> lock(mutex_);
+    holding_ = false;
+    if (held_.empty()) return true;
+    const std::vector<Record> records = std::move(held_);
+    held_.clear();
+    return write_line(records);
+}
+
+bool UserStore::write_line(const std::vector<Record> &records) {
     pending_ += journal_line(next_sequence_++, records);
     std::string bytes;
     if (journal_needs_newline_) bytes.push_back('\n');
@@ -69,6 +91,39 @@ bool UserStore::adopt(const std::vector<Record> &records) {
         ++next_sequence_;
     }
     return compact();
+}
+
+std::string UserStore::encode_state() const {
+    const std::lock_guard<std::mutex> lock(mutex_);
+    return snapshot_of(state_, next_sequence_ - 1);
+}
+
+bool UserStore::clear() {
+    const std::lock_guard<std::mutex> only_one(compaction_mutex_);
+    const std::lock_guard<std::mutex> lock(mutex_);
+    bool removed = true;
+    for (const char *folder : {store_file::kQuarantine, store_file::kSeeds}) {
+        const std::string directory = path(folder);
+        for (const std::string &name : files_->list(directory))
+            removed = files_->remove(directory + '/' + name) && removed;
+    }
+    for (const char *name : {store_file::kSnapshot, store_file::kNewSnapshot, store_file::kPreviousSnapshot,
+                             store_file::kJournal, store_file::kPreviousJournal}) {
+        std::string content;
+        if (files_->read(path(name), content) != ReadResult::Missing) removed = files_->remove(path(name)) && removed;
+    }
+    state_ = {};
+    report_ = {};
+    pending_.clear();
+    next_sequence_ = 1;
+    snapshot_sequence_ = 0;
+    previous_journal_sequence_ = 0;
+    snapshot_intact_ = false;
+    previous_journal_exists_ = false;
+    journal_needs_newline_ = false;
+    journal_bytes_ = 0;
+    compaction_threshold_ = kCompactionBytes;
+    return removed;
 }
 
 bool UserStore::sync() {

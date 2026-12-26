@@ -16,6 +16,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PrivacyGateTest {
+    @Test
+    fun learningStopsInASensitiveFieldWhateverTheSettingSays() {
+        val gate = PrivacyGate()
+        gate.onEditor(InputType.TYPE_CLASS_TEXT, EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)
+        assertFalse(gate.allowsLearning(true))
+        gate.onEditor(InputType.TYPE_CLASS_TEXT, 0)
+        assertTrue(gate.allowsLearning(true))
+        assertFalse(gate.allowsLearning(false))
+    }
+
     private val gate = PrivacyGate()
     private val password = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
 
@@ -30,12 +40,10 @@ class PrivacyGateTest {
     }
 
     @Test
-    fun learningStopsInASensitiveFieldWhateverTheSettingSays() {
+    fun leavingTheFieldEndsTheSensitiveState() {
         gate.onEditor(password, 0)
-        assertFalse(gate.allowsLearning(true))
-        gate.onEditor(InputType.TYPE_CLASS_TEXT, 0)
-        assertTrue(gate.allowsLearning(true))
-        assertFalse(gate.allowsLearning(false))
+        gate.onEditorFinished()
+        assertFalse(gate.sensitive)
     }
 
     @Test

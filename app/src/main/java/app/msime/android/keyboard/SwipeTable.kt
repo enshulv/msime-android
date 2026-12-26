@@ -6,12 +6,6 @@ package app.msime.android.keyboard
 
 private const val ASCII_TO_FULL_WIDTH = 0xFEE0
 
-private val CHINESE_FACES = mapOf(
-    ',' to "，", '.' to "。", '?' to "？", '!' to "！", ';' to "；", ':' to "：",
-    '"' to "“", '\'' to "‘", '\\' to "、",
-    '(' to "（", ')' to "）", '[' to "【", ']' to "】", '<' to "《", '>' to "》"
-)
-
 sealed interface SwipeOutput {
     data object Nothing : SwipeOutput
     data class Punctuation(val ascii: Char) : SwipeOutput
@@ -27,27 +21,20 @@ class SwipeTable(symbols: Map<String, String>) {
         SwipeTable(if (symbol == null) entries - letter else entries + (letter to symbol))
 
     fun face(letter: String, factory: String, chinesePunctuation: Boolean): String {
-        val symbol = entries[letter] ?: return factory
-        return chineseMark(symbol, chinesePunctuation)?.let(CHINESE_FACES::get) ?: symbol
+        val symbol = entries[letter] ?: factory
+        return if (chinesePunctuation) ChineseMarks.face(symbol) else symbol
     }
 
     fun output(letter: String, factory: String, chinesePunctuation: Boolean, fullWidth: Boolean): SwipeOutput {
-        val symbol = entries[letter]
-        val mark = symbol?.let { chineseMark(it, chinesePunctuation) }
-        val text = when {
-            symbol == null -> factory
-            fullWidth -> fullWidth(symbol)
-            else -> symbol
-        }
+        val symbol = entries[letter] ?: factory
+        val mark = if (chinesePunctuation) ChineseMarks.ascii(symbol) else null
+        val text = if (fullWidth) fullWidth(symbol) else symbol
         return when {
             mark != null -> SwipeOutput.Punctuation(mark)
             text.isEmpty() -> SwipeOutput.Nothing
             else -> SwipeOutput.Literal(text)
         }
     }
-
-    private fun chineseMark(symbol: String, chinesePunctuation: Boolean): Char? =
-        symbol.singleOrNull()?.takeIf { chinesePunctuation && it in CHINESE_FACES }
 
     private fun fullWidth(symbol: String): String {
         val ascii = symbol.singleOrNull()?.takeIf { it in '!'..'~' } ?: return symbol

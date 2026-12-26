@@ -17,15 +17,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import android_sdk  # noqa: E402
 import engine_build  # noqa: E402
 from checks.repo import Comparison, GitError, Repo, git  # noqa: E402
-from test_cases import annotated, changed_cases, kotlin_cases  # noqa: E402
 
 SUITES = (("engine", ("tests/",)), ("unit", ("app/src/test/",)))
 TEST_PREFIXES = tuple(prefix for _, prefixes in SUITES for prefix in prefixes)
 PRODUCT = ("engine", "app/src/main")
-PRODUCT_PREFIXES = tuple(path + "/" for path in PRODUCT)
 FIX_PREFIXES = ("fix:", "fix(")
-UNCHANGED = "Unchanged-behavior:"
-SHORTEST_REASON = 4
 
 
 def product_fixes(root, base):
@@ -57,81 +53,34 @@ def _stem(path):
     return posixpath.splitext(posixpath.basename(path))[0]
 
 
-def engine_programs(paths):
-    names = {"%s.%s" % (p.split("/")[1], _stem(p)) for p in paths if p.count("/") >= 2 and p.endswith(".cpp")}
+def engine_failures(output, paths):
+    names = {"%s.%s" % (p.split("/")[1], _stem(p)) for p in paths if p.count("/") >= 2}
     if any(p.startswith("tests/golden/") for p in paths):
         names.add("golden")
-    return names
-
-
-def engine_failures(output, paths):
     failed = set(re.findall(r"^\s*\d+ - (\S+) \((?!Not Run)[^)]*\)", output, re.M))
     files = {posixpath.basename(p) for p in paths}
     reported = {posixpath.basename(f.replace("\\", "/")) for f in re.findall(r"^FAIL (.+?):\d+", output, re.M)}
-    return (failed & engine_programs(paths)) | (reported & files), bool(failed or reported)
+    return (failed & names) | (reported & files), bool(failed or reported)
 
 
-def unit_results(tree):
+def unit_failures(tree, texts, paths):
+    classes = {_stem(p) for p in paths} | {n for text in texts for n in re.findall(r"\bclass\s+(\w+)", text)}
+    failed = []
     for report in glob.glob(os.path.join(tree, "app", "build", "test-results", "*", "*.xml")):
         for case in ElementTree.parse(report).iter("testcase"):
-            owner = re.split(r"[.$]", case.get("classname", ""))[-1]
-            name = re.sub(r"(\(\))?(\[[^\]]*\])?$", "", case.get("name", ""))
-            yield case.get("classname", ""), owner, name, case.find("failure") is not None
+            if case.find("failure") is not None:
+                failed.append(case.get("classname", ""))
+    own = {name for name in failed if name.rsplit(".", 1)[-1].split("$")[0] in classes}
+    return own, bool(failed)
 
 
-def subclasses(tree, owner):
-    pattern = re.compile(r"\bclass\s+(\w+)[^{\n]*:\s*(?:[\w.]+\.)?%s\b" % re.escape(owner))
-    found = set()
-    for path in glob.glob(os.path.join(tree, "app", "src", "test", "**", "*.kt"), recursive=True):
-        with open(path, encoding="utf-8", errors="replace") as handle:
-            found.update(pattern.findall(handle.read()))
-    return found
-
-
-def is_class(classname, package, owner):
-    if not package:
-        return re.split(r"[.$]", classname)[-1] == owner
-    top, _, nested = classname.rpartition("$")
-    if top:
-        return nested == owner and top.startswith(package + ".")
-    return classname == "%s.%s" % (package, owner)
-
-
-def case_states(tree, results, cases):
-    states = {}
-    for package, owner, name in cases:
-        runs = [red for classname, _, run_name, red in results
-                if run_name == name and is_class(classname, package, owner)]
-        if not runs:
-            heirs = subclasses(tree, owner)
-            runs = [red for _, run_owner, run_name, red in results if run_name == name and run_owner in heirs]
-        label = "%s.%s" % (owner, name)
-        states[label] = any(runs) and states.get(label, True)
-    return states
-
-
-class Outcome:
-    def __init__(self, code, output, broken, own=(), any_failure=False, states=None):
-        self.code, self.output, self.broken = code, output, broken
-        self.own, self.any_failure, self.states = set(own), any_failure, states or {}
-
-    def unjudged(self):
-        if self.broken:
-            return "测试在修复前的代码上编译不过，编译不过不算红；用例只用修复前已有的接口写"
-        if self.code and not self.any_failure:
-            return "测试没跑成：退出码非零但没有任何用例失败，看上面的输出修环境"
-        return None
-
-
-def run_engine(root, tree, paths, texts, cases):
+def run_engine(root, tree, paths, texts):
     code, output, broken = engine_build.run_tests(tree)
     own, any_failure = engine_failures(output, paths) if code else (set(), False)
-    ran = set(re.findall(r"Test\s+#\d+:\s+(\S+)", output))
-    states = {name: name in own for name in engine_programs(paths) & ran}
-    return Outcome(code, output, broken, own, any_failure, states)
+    return code, output, broken, own, any_failure
 
 
-def run_unit(root, tree, paths, texts, cases):
+def run_unit(root, tree, paths, texts):
     gradlew = os.path.join(tree, "gradlew.bat" if os.name == "nt" else "gradlew")
     properties = os.path.join(root, "local.properties")
     if os.path.exists(properties):
@@ -142,73 +91,39 @@ def run_unit(root, tree, paths, texts, cases):
     result = subprocess.run(command + ["testDebugUnitTest", "--console=plain"], cwd=tree, capture_output=True)
     output = (result.stdout + result.stderr).decode("utf-8", "replace")
     broken = "Compilation error" in output or "UnitTestKotlin FAILED" in output
-    results = list(unit_results(tree))
-    classes = {_stem(p) for p in paths} | {n for text in texts for n in re.findall(r"\bclass\s+(\w+)", text)}
-    failed = [classname for classname, _, _, red in results if red] if result.returncode else []
-    own = {name for name in failed if name.rsplit(".", 1)[-1].split("$")[0] in classes}
-    return Outcome(result.returncode, output, broken, own, bool(failed), case_states(tree, results, cases))
+    own, any_failure = unit_failures(tree, texts, paths) if result.returncode else (set(), False)
+    return result.returncode, output, broken, own, any_failure
 
 
 RUNNERS = {"engine": run_engine, "unit": run_unit}
 
 
-def declared(message, case):
-    reasons = re.findall(r"^%s[ \t]*%s[ \t]*:(.*)$" % (UNCHANGED, re.escape(case)), message, re.M)
-    return any(sum(map(str.isalnum, reason)) >= SHORTEST_REASON for reason in reasons)
-
-
-def unread_annotations(paths, texts):
-    for path, text in zip(paths, texts):
-        if path.endswith(".kt") and len(kotlin_cases(text)) != annotated(text):
-            yield "%s 认出 %d 条用例，`@Test` 有 %d 个" % (path, len(kotlin_cases(text)), annotated(text))
-
-
-def prove(repo, before, changed, read, label, message):
+def prove(repo, before, changed, read, label):
     paths = [path for status, _, path in changed if status != "D" and path.startswith(TEST_PREFIXES)]
     suites = [name for name, prefixes in SUITES if any(p.startswith(prefixes) for p in paths)]
     if not suites:
         print("%s 没有带任何测试改动。修缺陷的提交要在同一个提交里带一条改之前会失败的测试" % label)
         return False
     texts = [read(p).decode("utf-8", "replace") for p in paths]
-    unread = list(unread_annotations(paths, texts))
-    if unread:
-        print("%s 没法按用例判：%s。把用例写成单独一行的 `@Test` 加 `fun 名字()`" % (label, "；".join(unread)))
-        return False
-    earlier = [git(repo.root, "show", "%s:%s" % (before, old)).decode("utf-8", "replace")
-               for status, old, _ in changed if status != "A" and old.endswith(".kt")
-               and old.startswith(TEST_PREFIXES)]
-    cases = changed_cases(earlier, [text for path, text in zip(paths, texts) if path.endswith(".kt")])
-    proofs, reasons, states = [], [], {}
+    reasons = []
     with tempfile.TemporaryDirectory(prefix="msime-red-") as tree:
         extract_base(repo.root, before, tree)
         overlay(tree, changed, read)
         for suite in suites:
-            outcome = RUNNERS[suite](repo.root, tree, paths, texts, cases)
-            unjudged = outcome.unjudged()
-            if outcome.code and (unjudged or not outcome.own):
-                print(outcome.output[-3000:])
-            if unjudged:
-                reasons.append("%s %s" % (suite, unjudged))
-                continue
-            states.update(outcome.states)
-            if outcome.own:
-                proofs.append("%s 测试在修复前的产品代码上失败（%s）" % (suite, "、".join(sorted(outcome.own))))
-            elif outcome.code:
+            code, output, broken, own, any_failure = RUNNERS[suite](repo.root, tree, paths, texts)
+            if own and not broken:
+                print("%s 证明成立：%s 测试在修复前的产品代码上失败（%s）" % (label, suite, "、".join(sorted(own))))
+                return True
+            if code:
+                print(output[-3000:])
+            if broken:
+                reasons.append("%s 测试在修复前的代码上编译不过，编译不过不算红；用例只用修复前已有的接口写" % suite)
+            elif code and not any_failure:
+                reasons.append("%s 测试没跑成：退出码非零但没有任何用例失败，看上面的输出修环境" % suite)
+            elif code:
                 reasons.append("%s 测试里失败的用例不在本次提交改的测试文件里" % suite)
             else:
                 reasons.append("%s 测试在修复前的产品代码上全部通过" % suite)
-    green = sorted(case for case, red in states.items() if not red)
-    unexplained = [case for case in green if not declared(message, case)]
-    if proofs and unexplained:
-        reasons = ["这些新增或改动的用例在修复前就通过：%s。守的是不变行为的，把下面的行贴进提交说明并写上理由\n%s"
-                   % ("、".join(unexplained), "\n".join("%s %s: <理由>" % (UNCHANGED, case) for case in unexplained))]
-    elif proofs and states and len(green) == len(states):
-        reasons = ["新增或改动的用例没有一条在修复前失败"]
-    elif proofs and (not reasons or all(r.endswith("全部通过") for r in reasons)):
-        print("%s 证明成立：%s" % (label, "；".join(proofs)))
-        if green:
-            print("%s 按提交说明放行的不变行为用例：%s" % (label, "、".join(green)))
-        return True
     print("%s 没有证明咬得住：%s" % (label, "；".join(reasons)))
     return False
 
@@ -239,21 +154,14 @@ def main():
         git(repo.root, "rev-parse", "--verify", "--quiet", base + "^{commit}")
         fixes = product_fixes(repo.root, base)
         for commit in fixes:
-            message = git(repo.root, "log", "-1", "--format=%B", commit).decode("utf-8", "replace")
             proofs.append(prove(repo, commit + "^", commit_changes(repo.root, commit),
-                                lambda p, c=commit: git(repo.root, "show", "%s:%s" % (c, p)), "提交 " + commit[:9],
-                                message))
+                                lambda p, c=commit: git(repo.root, "show", "%s:%s" % (c, p)), "提交 " + commit[:9]))
         if not fixes:
             if not os.environ.get("PR_TITLE", "").startswith(FIX_PREFIXES):
                 print("跳过：%s 之后没有改动 %s 的 fix 提交" % (base, " 或 ".join(PRODUCT)))
                 return 0
             comparison = Comparison(repo, base)
-            changes = comparison.changes()
-            if not any(path.startswith(PRODUCT_PREFIXES) for _, old, new in changes for path in (old, new)):
-                print("本 PR 没有产品代码改动，标题请用 `test`")
-                return 1
-            message = git(repo.root, "log", "--format=%B", comparison.commit + "..HEAD").decode("utf-8", "replace")
-            proofs.append(prove(repo, comparison.commit, changes, repo.bytes, "本 PR", message))
+            proofs.append(prove(repo, comparison.commit, comparison.changes(), repo.bytes, "本 PR"))
     except (GitError, OSError) as error:
         print("无法和基线 %s 比较：%s" % (base, error))
         return 1

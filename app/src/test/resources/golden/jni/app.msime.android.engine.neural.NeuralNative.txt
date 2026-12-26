@@ -1,0 +1,7 @@
+nativeApply (JJ)Z static=true
+nativeFree (J)V static=true
+nativeJobCancel (J)V static=true
+nativeJobFree (J)V static=true
+nativeOpen (Ljava/lang/String;)J static=true
+nativePrepare (JZZ)J static=true
+nativeRun (JJLjava/lang/String;)V static=true

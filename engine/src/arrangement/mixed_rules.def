@@ -1,5 +1,0 @@
-MSIME_MIXED(date_time, source::kDateTime, 90.0, -0.05)
-MSIME_MIXED(emoji, source::kEmoji, 5.0, -0.05)
-MSIME_MIXED(kaomoji, source::kKaomoji, 4.5, -0.05)
-MSIME_MIXED(quick_phrase, source::kQuickPhrase, 21.0, 0.0)
-MSIME_MIXED(literal, source::kRaw, 1000.0, 0.0)
