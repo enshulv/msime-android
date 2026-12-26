@@ -8,9 +8,11 @@ import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 
 class VimAppList(private val settings: SettingsStore) {
-    fun rows(recent: List<String>): List<Pair<String, Boolean>> {
+    fun rows(installed: List<String>): List<Pair<String, Boolean>> {
         val chosen = chosen()
-        return (recent + (chosen - recent.toSet())).map { it to (it in chosen) }
+        val checked = installed.filter { it in chosen }
+        return (checked + (chosen - checked.toSet())).map { it to true } +
+            (installed - chosen).map { it to false }
     }
 
     fun set(app: String, on: Boolean) {

@@ -18,19 +18,19 @@ class VimAppListTest {
     private fun stored() = settings.getString("input.vim_mode_apps", "")
 
     @Test
-    fun theListStartsEmptyAndShowsRecentApplicationsUnchecked() {
+    fun theInstalledApplicationsStartUnchecked() {
         assertEquals(listOf("a.one" to false, "b.two" to false), list.rows(listOf("a.one", "b.two")))
     }
 
     @Test
-    fun checkedApplicationsAreStoredAndListedEvenWhenNotRecent() {
+    fun checkedApplicationsComeFirstAndAreListedEvenWhenNotInstalled() {
         list.set("com.termux", true)
         list.set("org.vim", true)
         list.set("org.vim", true)
         assertEquals("com.termux,org.vim", stored())
         assertEquals(
-            listOf("org.vim" to true, "a.one" to false, "com.termux" to true),
-            list.rows(listOf("org.vim", "a.one"))
+            listOf("org.vim" to true, "com.termux" to true, "a.one" to false),
+            list.rows(listOf("a.one", "org.vim"))
         )
         list.set("com.termux", false)
         assertEquals("org.vim", stored())
