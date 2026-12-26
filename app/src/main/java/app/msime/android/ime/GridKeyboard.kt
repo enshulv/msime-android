@@ -1,0 +1,115 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ */
+package app.msime.android.ime
+
+import android.view.View
+import android.widget.Toast
+import app.msime.android.R
+import app.msime.android.core.MsimeEngine
+import app.msime.android.engine.gridCaret
+import app.msime.android.engine.gridChoices
+import app.msime.android.engine.gridSpelling
+import app.msime.android.keyboard.ColumnFrame
+import app.msime.android.keyboard.ExpandedCandidateView
+import app.msime.android.keyboard.KeyboardLayout
+import app.msime.android.keyboard.KeyboardView
+import app.msime.android.keyboard.PreeditChip
+import app.msime.android.keyboard.ReadingColumn
+
+private val IDLE_MARKS = listOf("，", "。", "？", "！", "：", "、")
+
+class GridColumn(val shown: Boolean, val items: List<String>) {
+    companion object {
+        private val HIDDEN = GridColumn(false, emptyList())
+
+        fun of(nine: Boolean, chinese: Boolean, composing: Boolean, helpcode: Boolean, choices: () -> List<String>) =
+            when {
+                !chinese -> HIDDEN
+                nine -> GridColumn(true, if (composing) choices() else IDLE_MARKS)
+                composing && helpcode -> choices().let { GridColumn(it.isNotEmpty(), it) }
+                else -> HIDDEN
+            }
+    }
+}
+
+class GridKeyboard(
+    private val engine: () -> MsimeEngine,
+    private val input: InputController,
+    private val chinese: () -> Boolean
+) : KeyboardFeature {
+    private class Views(root: View) {
+        val frame: ColumnFrame = root.findViewById(R.id.keyboard_column)
+        val column: ReadingColumn = root.findViewById(R.id.reading_column)
+        val keyboard: KeyboardView = root.findViewById(R.id.keyboard_view)
+        val chip: PreeditChip = root.findViewById(R.id.preedit_chip)
+        val expanded: ExpandedCandidateView = root.findViewById(R.id.expanded_container)
+        var tapsHooked = false
+    }
+
+    private var views: Views? = null
+    private var idle = true
+    private var singleCharacters = false
+
+    override fun attached(root: View) {
+        val attached = Views(root)
+        views = attached
+        attached.column.onPick = ::pick
+        attached.expanded.onSingleCharacters = { only ->
+            singleCharacters = only
+            input.showSingleCharacters(only)
+        }
+        input.onKeyLimit = { Toast.makeText(root.context, R.string.grid_key_limit, Toast.LENGTH_SHORT).show() }
+    }
+
+    override fun viewUpdated() {
+        val current = views ?: return
+        hookTaps(current)
+        val layout = current.keyboard.shownLayout
+        val grid = isGrid(layout)
+        val composing = grid && engine().composing()
+        idle = !composing
+        val content = GridColumn.of(
+            nine = layout === KeyboardLayout.NINE_KEY,
+            chinese = grid && chinese(),
+            composing = composing,
+            helpcode = composing && '|' in engine().preedit(),
+            choices = { engine().gridChoices() }
+        )
+        if (!composing) singleCharacters = false
+        current.expanded.singleCharacters = if (composing && chinese()) singleCharacters else null
+        current.frame.showsColumn = content.shown
+        current.column.show(content.items.map { ReadingColumn.Item(it, it) })
+        if (composing) showCaret(current.chip)
+    }
+
+    private fun pick(index: Int) {
+        if (idle) input.commit(IDLE_MARKS.getOrNull(index)) else input.chooseReading(index)
+    }
+
+    private fun hookTaps(current: Views) {
+        if (current.tapsHooked) return
+        current.tapsHooked = true
+        val otherwise = current.chip.onTap
+        current.chip.onTap = { offset -> if (composingGrid()) tapReading(offset) else otherwise?.invoke(offset) }
+    }
+
+    private fun showCaret(chip: PreeditChip) {
+        val reading = chip.getText()
+        chip.setText(reading, readingOffsetForCaret(reading, engine().gridSpelling(), engine().gridCaret()))
+    }
+
+    private fun tapReading(offset: Int) {
+        val reading = views?.chip?.getText() ?: return
+        input.moveCaret(caretForReadingTap(reading, offset, engine().gridSpelling()))
+    }
+
+    private fun composingGrid(): Boolean {
+        val layout = views?.keyboard?.shownLayout ?: return false
+        return isGrid(layout) && engine().composing()
+    }
+
+    private fun isGrid(layout: KeyboardLayout) = layout === KeyboardLayout.NINE_KEY ||
+        layout === KeyboardLayout.FOURTEEN_KEY || layout === KeyboardLayout.EIGHTEEN_KEY
+}

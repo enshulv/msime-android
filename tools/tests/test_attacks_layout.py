@@ -5,6 +5,11 @@ from realrepo import JAVA, NET, RealRepoTest
 NOOP = "app/src/test/kotlin/NoopTest.kt"
 
 
+class CurrentTreeTest(RealRepoTest):
+    def test_untouched_tree_passes(self):
+        self.assertClean()
+
+
 class OutsideRegisteredPlacesTest(RealRepoTest):
     def blocked(self, path, text, rule="location", needle=""):
         self.write(path, text)
@@ -13,6 +18,9 @@ class OutsideRegisteredPlacesTest(RealRepoTest):
 
     def test_debug_source_set_java(self):
         self.blocked("app/src/debug/java/app/msime/android/panels/Uploader.kt", NET % "app.msime.android.panels")
+
+    def test_release_source_set(self):
+        self.blocked("app/src/release/kotlin/app/msime/android/panels/Uploader.kt", NET % "app.msime.android.panels")
 
     def test_registered_debug_root_is_still_checked_for_network(self):
         self.blocked("app/src/debug/kotlin/app/msime/android/e2e/Uploader.kt", NET % "app.msime.android.e2e", "api")
@@ -71,11 +79,19 @@ class DependencyRegistryTest(RealRepoTest):
         self.declare('implementation("com.squareup.okhttp3:okhttp:4.12.0")')
         self.assertBlocked("dependency-registry", "okhttp")
 
+    def test_unregistered_test_dependency(self):
+        self.declare('testImplementation("org.example:mock:1.0")')
+        self.assertBlocked("dependency-registry", "org.example:mock")
+
     def test_file_dependency_and_outside_declaration(self):
         self.declare('implementation(fileTree("libs"))')
         self.assertBlocked("dependency-registry", "fileTree")
         self.append("app/build.gradle.kts", '\ndependencies.add("implementation", "a:b:1")\n')
         self.assertBlocked("dependency-registry", "dependencies.add")
+
+    def test_apply_script(self):
+        self.append("build.gradle.kts", '\napply(from = "x.gradle")\n')
+        self.assertBlocked("dependency-registry", "apply")
 
     def test_new_repository_and_wrapper_url(self):
         self.replace("settings.gradle.kts", "        mavenCentral()\n    }\n}\n\nrootProject",
@@ -83,6 +99,10 @@ class DependencyRegistryTest(RealRepoTest):
         self.assertBlocked("dependency-registry", "example.invalid")
         self.replace("gradle/wrapper/gradle-wrapper.properties", "services.gradle.org", "example.invalid")
         self.assertBlocked("dependency-registry", "distributionUrl")
+
+    def test_registered_but_unused_entry(self):
+        self.replace("app/build.gradle.kts", 'implementation("androidx.appcompat:appcompat:1.7.0")', "")
+        self.assertBlocked("dependency-registry", "appcompat")
 
     def test_registering_the_dependency_passes_and_is_listed(self):
         line = 'testImplementation("org.example:mock:1.0")'
@@ -101,6 +121,9 @@ class BinaryFileTest(RealRepoTest):
     def test_jar_and_aar(self):
         self.blocked("app/libs/blob.jar")
         self.blocked("app/libs/blob.aar")
+
+    def test_raw_resource(self):
+        self.blocked("app/src/main/res/raw/model.bin")
 
     def test_text_in_raw_resources_is_registered_too(self):
         self.write("app/src/main/res/raw/model.txt", "weights\n")

@@ -4,15 +4,20 @@ import android.content.SharedPreferences
 import app.msime.android.settings.DefaultingPreferences
 import app.msime.android.settings.SettingControl
 import app.msime.android.settings.SettingEntry
+import app.msime.android.settings.SettingKeys
 
 object StoredSettings {
     private const val SEPARATOR = ","
+
+    private val followed: Map<String, String> = mapOf(
+        SettingKeys.AssociationSentenceNeuralKeyboard.STORAGE to SettingKeys.AssociationSentenceWordlattice.STORAGE
+    )
 
     fun read(stored: SharedPreferences, entry: SettingEntry): Any {
         val preferences = DefaultingPreferences(stored)
         val key = entry.storage
         return when (val control = entry.control) {
-            is SettingControl.Switch -> preferences.getBoolean(key, control.default)
+            is SettingControl.Switch -> preferences.getBoolean(key, followedSwitch(preferences, key, control.default))
 
             is SettingControl.Choice -> choice(control, preferences.all[key])
 
@@ -56,6 +61,9 @@ object StoredSettings {
         }
         editor.apply()
     }
+
+    private fun followedSwitch(preferences: SharedPreferences, key: String, default: Boolean): Boolean =
+        followed[key]?.let { preferences.getBoolean(it, default) } ?: default
 
     private fun choice(control: SettingControl.Choice, stored: Any?): Any {
         val prefixed = stored is String && control.prefixes.any { stored.length > it.length && stored.startsWith(it) }

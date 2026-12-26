@@ -60,6 +60,9 @@ def _layers(old, new):
 def _android(old, new):
     old, new = old["android"], new["android"]
     found = []
+    ceiling = old.get("min_sdk_max")
+    if ceiling is not None and new.get("min_sdk_max", ceiling + 1) > ceiling:
+        found.append("最低系统版本的上限 android.min_sdk_max 从 %d 放宽了" % ceiling)
     if old["package"] != new["package"]:
         found.append("Android 根包从 %s 改成 %s" % (old["package"], new["package"]))
     found += ["Android 源码根新增 %s" % r for r in _added(new["source_roots"], old["source_roots"])]
