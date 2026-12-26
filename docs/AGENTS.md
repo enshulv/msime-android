@@ -1,6 +1,7 @@
 # docs/AGENTS.md — 文档放哪
 
 <!-- 不在本仓：CLAUDE.md -->
+    <!-- 不在本仓：PickerWindow.kt shuangpin_direct_helpcode -->
 
 每个事实只写在一处，别处用链接指过去。
 
@@ -10,12 +11,10 @@
 | `engine/AGENTS.md`、`app/AGENTS.md` | 改这个组件时要知道的规矩和坑 | 根目录已经写过的规矩 |
 | `docs/README.md` | 文档索引，每份一行 | 正文 |
 | `docs/architecture.md` | 模块归属、依赖方向、数据流 | 理由（写进决策记录） |
-| `docs/testing.md` | 测试分层、命令、每层加一条的例子 | 闸门清单（在 `docs/quality-gates.md`） |
 | `docs/spec.md` | 各项功能都要遵守的现行规则 | 单项功能的规格、理由 |
 | `docs/features/<主题>.md` | 一类功能的行为规格：输入、期望输出、边界、设置项 | 实现细节、进度 |
 | `docs/assets.md` | 资源文件的来源、许可、重建方法 | 资源本身 |
 | `docs/术语表.md` | 本项目自定的词和领域词 | 通用技术词 |
-| `docs/archive/` | 写完就不再维护的对照记录 | 现行规则 |
 | `.agents/notes/` | 决策记录：定了什么、为什么、排除了什么 | 现行规则的复述、待办 |
 | `.agents/skills/` | 一类任务的做法，一个任务一个技能 | 规则的理由 |
 
@@ -38,11 +37,3 @@
 | 编辑后检查 | `tools/check.py --hook` | `.codex/hooks.json` 与 `.claude/settings.json` 调同一条命令 |
 
 Codex 的项目 hook 要使用者审查并信任后才运行，所以 hook 只负责早点提醒，拦截以 CI 为准。
-
-## 写到仓外或还没实现的名字
-
-反引号里的路径、命令、设置键和代码名字要在仓里找得到，`tools/check.py` 会核对。写别的仓、外部接口、示例值或规格里先定下、代码还没有的名字时，在那份文档里声明一次，多个用空格分开：
-
-    <!-- 不在本仓：PickerWindow.kt shuangpin_direct_helpcode -->
-
-本文不再用到的声明会要求删掉；声明过的目录或通配名字在仓里出现了也要删。单个名字做出来之后留着声明不报错，整仓检查会提示删掉。常见的安卓、Java、C++ 名字和已登记的依赖不用声明。每份规格在标题下用「管辖代码：」一行写它管哪些目录，还没有代码写「尚无实现」。

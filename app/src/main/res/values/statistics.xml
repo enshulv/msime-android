@@ -1,34 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="statistics_title" translatable="false">输入统计</string>
-    <string name="statistics_switch" translatable="false">记录输入统计</string>
-    <string name="statistics_explanation" translatable="false">只在本机记录字数、活跃时长、按键次数和选词次数，不记录输入内容，不联网。</string>
-    <string name="statistics_off" translatable="false">统计当前已关闭</string>
-    <string name="statistics_empty" translatable="false">还没有统计数据</string>
-    <string name="statistics_carried_over" translatable="false">升级前累计：字数 %1$d · 按键 %2$d</string>
-    <string name="statistics_overview" translatable="false">概览</string>
-    <string name="statistics_speed" translatable="false">速度</string>
-    <string name="statistics_calendar" translatable="false">近 12 个月</string>
-    <string name="statistics_picked" translatable="false">%1$s：%2$d 字</string>
-    <string name="statistics_hours" translatable="false">今天的时段分布</string>
-    <string name="statistics_shares" translatable="false">字数占比</string>
-    <string name="statistics_recent" translatable="false">最近 30 天</string>
-    <string name="statistics_cleanup" translatable="false">数据清理</string>
-    <string name="statistics_retention" translatable="false">统计保留期限</string>
-    <string name="statistics_retention_note" translatable="false">过期数据在每天第一次记录后清理。改了策略，当天已经清理过时，下一天才生效。</string>
-    <string name="statistics_clear" translatable="false">清空统计数据</string>
-    <string name="statistics_clear_warning" translatable="false">删除全部记录，含今天，不可恢复。</string>
-    <string-array name="statistics_retention_names" translatable="false">
+    <string name="statistics_title">输入统计</string>
+    <string name="statistics_switch">记录输入统计</string>
+    <string name="statistics_explanation">只在本机记录字数、活跃时长、按键次数和选词次数，不记录输入内容，不联网。</string>
+    <string name="statistics_off">统计当前已关闭</string>
+    <string name="statistics_empty">还没有统计数据</string>
+    <string name="statistics_carried_over">升级前累计：字数 %1$d · 按键 %2$d</string>
+    <string name="statistics_overview">概览</string>
+    <string name="statistics_speed">速度</string>
+    <string name="statistics_calendar">近 12 个月</string>
+    <string name="statistics_picked">%1$s：%2$d 字</string>
+    <string name="statistics_hours">今天的时段分布</string>
+    <string name="statistics_shares">字数占比</string>
+    <string name="statistics_recent">最近 30 天</string>
+    <string name="statistics_cleanup">数据清理</string>
+    <string name="statistics_retention">统计保留期限</string>
+    <string name="statistics_retention_note">过期数据在每天第一次记录后清理。改了策略，当天已经清理过时，下一天才生效。</string>
+    <string name="statistics_clear">清空统计数据</string>
+    <string name="statistics_clear_warning">删除全部记录，含今天，不可恢复。</string>
+    <string-array name="statistics_retention_names">
         <item>永久保留</item>
         <item>30 天</item>
         <item>90 天</item>
         <item>180 天</item>
         <item>365 天</item>
     </string-array>
-    <string name="diagnostic_log_title" translatable="false">诊断日志</string>
-    <string name="diagnostic_log_explanation" translatable="false">记事件名、耗时、计数、错误码、机型、系统版本和联网请求的主机名，不记录按键、输入内容和应用名。日志只存在本机，不会自动发送；导出的文件里带着这些主机名，含自建服务的。</string>
-    <string name="diagnostic_log_export" translatable="false">导出日志</string>
-    <string name="diagnostic_log_delete" translatable="false">删除日志</string>
-    <string name="diagnostic_log_exported" translatable="false">日志已导出</string>
-    <string name="diagnostic_log_export_failed" translatable="false">日志导出失败</string>
+    <string name="diagnostic_log_title">诊断日志</string>
+    <string name="diagnostic_log_explanation">记事件名、耗时、计数、错误码、机型、系统版本和联网请求的主机名，不记录按键、输入内容和应用名。日志只存在本机，不会自动发送；导出的文件里带着这些主机名，含自建服务的。</string>
+    <string name="diagnostic_log_export">导出日志</string>
+    <string name="diagnostic_log_delete">删除日志</string>
+    <string name="diagnostic_log_exported">日志已导出</string>
+    <string name="diagnostic_log_export_failed">日志导出失败</string>
+    <string name="statistics_today">今日输入</string>
+    <string name="statistics_total">累计输入</string>
+    <string name="statistics_days">记录天数</string>
+    <string name="statistics_daily_average">日均</string>
+    <string name="statistics_streak">连续输入</string>
+    <string name="statistics_longest">历史最长</string>
+    <string name="statistics_first_choice">首选命中率</string>
+    <string name="statistics_today_speed">今日速度</string>
+    <string name="statistics_average_speed">平均速度</string>
+    <string name="statistics_fastest">最快一天</string>
+    <string name="statistics_peak">最高日</string>
+    <string name="statistics_chars">%1$d 字</string>
+    <string name="statistics_day_count">%1$d 天</string>
+    <string name="statistics_on_date">%1$s（%2$s）</string>
+    <string name="statistics_chinese">中文</string>
+    <string name="statistics_latin">英文</string>
+    <string name="statistics_digit">数字</string>
+    <string name="statistics_punctuation">标点</string>
+    <string name="statistics_other">其他</string>
+    <string name="statistics_hour_chars">%1$d 时 %2$d 字</string>
+    <string name="statistics_hour_separator">，</string>
+    <string name="duration_under_minute">不足 1 分钟</string>
+    <string name="duration_minutes_tenths">%1$s 分钟</string>
+    <string name="duration_hours">%1$d 小时 %2$d 分</string>
+    <string name="speed_value">%1$d 字/分</string>
+    <string name="statistics_kept_from_before">旧版一直在记字数，升级后沿用，可在这里关闭或清空。</string>
+    <string name="statistics_total_time">累计时长</string>
+    <string name="statistics_key_presses">按键次数</string>
+    <string name="statistics_selections">选词次数</string>
+    <string name="statistics_times">%1$d 次</string>
+    <string name="statistics_totals_since">按键次数、选词次数和累计时长从开始记录统计起算，不含升级前。</string>
 </resources>

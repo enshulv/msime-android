@@ -7,7 +7,12 @@ default = true
 scope = "engine"
 secret = false
 title = "反斜杠出顿号"
+title_en = "Backslash types an enumeration comma"
 member = "enumeration_comma_backslash"
+page = "language"
+section = "标点与转换"
+section_en = "Punctuation and conversion"
+order = 370
 
 [[setting]]
 key = "input.enumeration_comma_slash"
@@ -18,7 +23,12 @@ default = true
 scope = "engine"
 secret = false
 title = "斜杠出顿号"
+title_en = "Slash types an enumeration comma"
 member = "enumeration_comma_slash"
+page = "language"
+section = "标点与转换"
+section_en = "Punctuation and conversion"
+order = 360
 
 [[setting]]
 key = "input.punctuation_lock"
@@ -30,8 +40,15 @@ values = ["follow", "chinese", "english"]
 scope = "engine"
 secret = false
 title = "标点锁定"
+title_en = "Punctuation lock"
 member = "punctuation_lock"
 cpp_type = "PunctuationLock"
+page = "language"
+section = "标点与转换"
+section_en = "Punctuation and conversion"
+order = 300
+labels = ["跟随中英文", "固定中文", "固定英文"]
+labels_en = ["Follow language", "Always Chinese", "Always English"]
 
 [[setting]]
 key = "input.smart_punctuation"
@@ -40,11 +57,19 @@ type = "bool"
 effect = "none"
 default = true
 scope = "engine"
+applied = "app"
 secret = false
 windows_default = false
-default_reason = "安卓已发布版本的默认值不改"
+default_reason = "0.11.0 安卓端出厂就是开"
 title = "智能标点"
+title_en = "Smart punctuation"
 member = "smart_punctuation"
+page = "language"
+section = "标点与转换"
+section_en = "Punctuation and conversion"
+order = 310
+summary = "按上下文决定中英文标点"
+summary_en = "Choose Chinese or English punctuation from the context"
 
 [[setting]]
 key = "input.smart_punctuation_direct_digit"
@@ -55,7 +80,14 @@ default = false
 scope = "engine"
 secret = false
 title = "数字后直出英文标点"
+title_en = "English punctuation after digits"
 member = "smart_punctuation_direct_digit"
+page = "language"
+section = "标点与转换"
+section_en = "Punctuation and conversion"
+order = 320
+summary = "紧跟数字时输出英文标点"
+summary_en = "Type English punctuation right after a digit"
 
 [[setting]]
 key = "input.smart_punctuation_direct_letter"
@@ -66,7 +98,14 @@ default = false
 scope = "engine"
 secret = false
 title = "字母后直出英文标点"
+title_en = "English punctuation after letters"
 member = "smart_punctuation_direct_letter"
+page = "language"
+section = "标点与转换"
+section_en = "Punctuation and conversion"
+order = 330
+summary = "紧跟字母时输出英文标点"
+summary_en = "Type English punctuation right after a letter"
 
 [[setting]]
 key = "input.smart_punctuation_repeat_to_chinese"
@@ -77,7 +116,14 @@ default = false
 scope = "engine"
 secret = false
 title = "同键转回中文标点"
+title_en = "Repeat a key for Chinese punctuation"
 member = "smart_punctuation_repeat_to_chinese"
+page = "language"
+section = "标点与转换"
+section_en = "Punctuation and conversion"
+order = 340
+summary = "连按同一个标点键换回中文标点"
+summary_en = "Press the same punctuation key again to get the Chinese mark"
 
 [[setting]]
 key = "input.smart_punctuation_space_convert"
@@ -88,6 +134,27 @@ default = true
 scope = "engine"
 secret = false
 windows_default = false
-default_reason = "安卓已发布版本的默认值不改"
+default_reason = "本仓早先的默认值不改（0.11.0 出厂是关）"
 title = "中文标点后按空格转英文"
+title_en = "Space turns Chinese punctuation into English"
 member = "smart_punctuation_space_convert"
+page = "language"
+section = "标点与转换"
+section_en = "Punctuation and conversion"
+order = 350
+summary = "中文标点后按空格换成英文标点"
+summary_en = "Pressing space after a Chinese mark changes it to the English one"
+
+[[setting]]
+key = "input.discard_spelling_on_blur"
+storage = "input.discard_spelling_on_blur"
+type = "bool"
+default = false
+scope = "app"
+secret = false
+title = "离开输入框时删掉未选词的拼音"
+title_en = "Discard unfinished pinyin when leaving a text field"
+page = "language"
+section = "输入方案"
+section_en = "Input scheme"
+order = 260

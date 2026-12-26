@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="list_separator">、</string>
+    <string name="home_done_mark">✓ </string>
+    <string name="home_enable">启用输入法</string>
+    <string name="home_enabled">已启用「水杉输入法」</string>
+    <string name="home_enable_summary">在系统设置中启用「水杉输入法」</string>
+    <string name="home_select">选择输入法</string>
+    <string name="home_selected">当前输入法：水杉输入法</string>
+    <string name="home_select_summary">切换到水杉输入法</string>
+    <string name="home_settings">设置</string>
+    <string name="home_settings_summary">布局、主题、键盘交互、模糊音、辅助码、混输</string>
+    <string name="home_dictionary">用户词库与快捷短语</string>
+    <string name="home_dictionary_summary">查看、导入导出、管理短语</string>
+    <string name="home_licenses">开源许可与致谢</string>
+    <string name="home_licenses_summary">LGPL-2.1-or-later · fcitx5-android 壳层改编说明</string>
+    <string name="home_licenses_message">水杉输入法（msime-android）以 LGPL-2.1-or-later 发布。\n\n界面与交互参考/改编自 fcitx5-android（LGPL-2.1-or-later，Copyright 2021-2026 Fcitx5 for Android Contributors），仅使用其 Android 壳层设计；核心输入算法为本项目自有 C++ 引擎。\n\n详见仓库 LICENSE 与 NOTICE.md。</string>
+    <string name="home_close">关闭</string>
+    <string name="home_subtitle">msime-android · C++ 原生引擎</string>
+    <string name="home_try_hint">点这里试试水杉输入法键盘</string>
+    <string name="home_start">开始使用</string>
+    <string name="home_overview">全拼 / 双拼 / 九宫格 / 14键 / 18键 / 五笔 / 注音\n简拼混输 · 整句 · 模糊音 · 辅助码 · 用户词库\n剪贴板 · 符号 · Emoji · 快捷短语 · 日期时间 · V 模式\n\n提示：长按字母弹出符号面板（fcitx5 风格）；字母键上下滑动输入角标符号；\n长按候选可置顶 / 删除 / 复制；点击候选条 ⌄ 展开候选网格；\n长按逗号 / 空格 / 回车弹出菜单；空格左右滑动翻页或移动光标。</string>
+    <string name="section_toolbar_entry">工具栏</string>
+    <string name="section_gestures_entry">手势</string>
+    <string name="section_schema_entry">输入方案</string>
+    <string name="section_helpcode_entry">辅助码</string>
+    <string name="synonyms_one_handed">单手</string>
+    <string name="synonyms_layouts">双拼键位</string>
+    <string name="synonyms_tables">全拼辅助码方案,双拼辅助码方案,自定义辅助码,码表,辅码</string>
+    <string-array name="theme_preset_names">
+        <item>水杉绿</item>
+        <item>靛蓝</item>
+        <item>紫藤</item>
+        <item>樱花</item>
+        <item>琥珀</item>
+        <item>青碧</item>
+        <item>石墨</item>
+        <item>玫红</item>
+    </string-array>
+    <bool name="english_settings">false</bool>
+</resources>

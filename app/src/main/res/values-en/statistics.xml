@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="statistics_title">Typing statistics</string>
+    <string name="statistics_switch">Record typing statistics</string>
+    <string name="statistics_explanation">Counts characters, active time, key presses and candidate picks on this device only. What you type is not recorded and nothing is sent.</string>
+    <string name="statistics_off">Statistics are turned off</string>
+    <string name="statistics_empty">No statistics yet</string>
+    <string name="statistics_carried_over">Before the upgrade: %1$d characters · %2$d key presses</string>
+    <string name="statistics_overview">Overview</string>
+    <string name="statistics_speed">Speed</string>
+    <string name="statistics_calendar">Last 12 months</string>
+    <string name="statistics_picked">%1$s: %2$d chars</string>
+    <string name="statistics_hours">Today by hour</string>
+    <string name="statistics_shares">Share of characters</string>
+    <string name="statistics_recent">Last 30 days</string>
+    <string name="statistics_cleanup">Data cleanup</string>
+    <string name="statistics_retention">Keep statistics for</string>
+    <string name="statistics_retention_note">Expired data is removed after the first record of each day. A new policy takes effect the next day if today was already cleaned.</string>
+    <string name="statistics_clear">Clear statistics</string>
+    <string name="statistics_clear_warning">Deletes every record, including today. This cannot be undone.</string>
+    <string name="diagnostic_log_title">Diagnostic log</string>
+    <string name="diagnostic_log_explanation">Records event names, durations, counts, error codes, device model, system version and the host names of network requests, never keys, text or app names. The log stays on this device and is not sent on its own; an exported file contains those host names, including those of your own servers.</string>
+    <string name="diagnostic_log_export">Export log</string>
+    <string name="diagnostic_log_delete">Delete log</string>
+    <string name="diagnostic_log_exported">Log exported</string>
+    <string name="diagnostic_log_export_failed">Could not export the log</string>
+    <string-array name="statistics_retention_names">
+        <item>Forever</item>
+        <item>30 days</item>
+        <item>90 days</item>
+        <item>180 days</item>
+        <item>365 days</item>
+    </string-array>
+    <string name="statistics_today">Typed today</string>
+    <string name="statistics_total">Typed in total</string>
+    <string name="statistics_days">Days recorded</string>
+    <string name="statistics_daily_average">Daily average</string>
+    <string name="statistics_streak">Current streak</string>
+    <string name="statistics_longest">Longest streak</string>
+    <string name="statistics_first_choice">First-choice rate</string>
+    <string name="statistics_today_speed">Speed today</string>
+    <string name="statistics_average_speed">Average speed</string>
+    <string name="statistics_fastest">Fastest day</string>
+    <string name="statistics_peak">Busiest day</string>
+    <string name="statistics_chars">%1$d chars</string>
+    <string name="statistics_day_count">%1$d days</string>
+    <string name="statistics_on_date">%1$s (%2$s)</string>
+    <string name="statistics_chinese">Chinese</string>
+    <string name="statistics_latin">English</string>
+    <string name="statistics_digit">Digits</string>
+    <string name="statistics_punctuation">Punctuation</string>
+    <string name="statistics_other">Other</string>
+    <string name="statistics_hour_chars">%1$d h: %2$d chars</string>
+    <string name="statistics_hour_separator">, </string>
+    <string name="duration_under_minute">under 1 min</string>
+    <string name="duration_minutes_tenths">%1$s min</string>
+    <string name="duration_hours">%1$d h %2$d min</string>
+    <string name="speed_value">%1$d chars/min</string>
+    <string name="statistics_kept_from_before">The previous version always counted. That carries on after the upgrade; you can turn it off or clear it here.</string>
+    <string name="statistics_total_time">Total typing time</string>
+    <string name="statistics_key_presses">Key presses</string>
+    <string name="statistics_selections">Candidate picks</string>
+    <string name="statistics_times">%1$d</string>
+    <string name="statistics_totals_since">Key presses, candidate picks and typing time count from when statistics recording began, not from before the upgrade.</string>
+</resources>
