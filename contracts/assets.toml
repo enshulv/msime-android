@@ -1,4 +1,4 @@
-max_unknown = 18
+max_unknown = 17
 
 [[asset]]
 path = "app/src/main/assets/dict/emoji.tsv"
@@ -13,28 +13,22 @@ source = "tools/build_dict.py 的 export_local_tables（从 MSIME-Windows 的 ot
 license = "unknown"
 
 [[asset]]
-path = "app/src/main/assets/dict/english.msd"
-sha256 = "293dce67cbf7db4d52c4302529bae49959095aa43e5ee075d1a6678663425a59"
-source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变"
-license = "unknown"
-
-[[asset]]
 path = "app/src/main/assets/dict/kaomoji.tsv"
 sha256 = "66941cc024faa3f54e97f88c0549d9e293eefcd06a2af3a4ee25796d17bb1c88"
 source = "tools/build_dict.py 的 export_local_tables（从 MSIME-Windows 的 others.db 导出）；仓内没有记录该库的上游与许可"
 license = "unknown"
 
 [[asset]]
-path = "app/src/main/assets/dict/pinyin.msd"
-sha256 = "a72b31f094567a6f36b591e103ce277ba471205ff160f292a14f06c8fbed7132"
-source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变"
-license = "unknown"
-
-[[asset]]
 path = "app/src/main/assets/dict/radical.tsv"
 sha256 = "5a96fbf5e29f9402d80ef2d9a838f35e2de415bdbb29eacd806a34d8f58a15d2"
-source = "tools/build_mode_tables.py：部件取 kfcd/chaizi@e177ab5 的 chaizi-jt.txt（CC BY 3.0，© 开放词典），读音取 mozillazg/pinyin-data@5294a27（MIT），字频取本仓 pinyin.msd"
+source = "tools/build_mode_tables.py：部件取 kfcd/chaizi@e177ab5 的 chaizi-jt.txt（CC BY 3.0，© 开放词典），读音取 mozillazg/pinyin-data@5294a27（MIT），字频取本仓拼音词库"
 license = "CC-BY-3.0 AND MIT"
+
+[[asset]]
+path = "app/src/main/assets/dict/sensitive_words.txt"
+sha256 = "fb025a8c68549732b4413c82c4d9711b6590cde7e7daf9596e00c31fcd5ac9f1"
+source = "本项目自写：九宫格首页排位用的词表"
+license = "LGPL-2.1-or-later"
 
 [[asset]]
 path = "app/src/main/assets/dict/symbol_codes.tsv"
@@ -46,30 +40,6 @@ license = "CC-BY-4.0 AND LGPL-3.0-only AND Apache-2.0 AND MPL-2.0"
 path = "app/src/main/assets/dict/symbols.tsv"
 sha256 = "78be67b31e7064f3ac76c378a18c1e929eb8b73f0c5eb8caff348e96b203b2e5"
 source = "tools/build_dict.py 的 export_local_tables（从 MSIME-Windows 的 others.db 导出）；仓内没有记录该库的上游与许可"
-license = "unknown"
-
-[[asset]]
-path = "app/src/main/assets/dict/wubi86.msd"
-sha256 = "2e9f5e2a98895f7751d1d94c31a68336d2ec88d10ec9a27826b2570a4e627940"
-source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变"
-license = "unknown"
-
-[[asset]]
-path = "app/src/main/assets/dict/wubi98.msd"
-sha256 = "64718104a69e74dde77c846f20d107ad81260469dea471b632ab798ac091c00e"
-source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变"
-license = "unknown"
-
-[[asset]]
-path = "app/src/main/assets/dict/wubixsj.msd"
-sha256 = "8e87d6b1e4a16a03994ff6bfea6b52823c351f142f02a272fba21a39984df811"
-source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变"
-license = "unknown"
-
-[[asset]]
-path = "app/src/main/assets/dict/zhuyin.msd"
-sha256 = "1c0d3718e826f5036a1ded8cd369887993fa1073b7bd42414d09ce6bfc5d06b5"
-source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变"
 license = "unknown"
 
 [[asset]]
@@ -193,6 +163,45 @@ source = "NOTICE.md 与 tools/subset_font.py：Google Fonts 的 Noto Sans SC 子
 license = "OFL-1.1"
 
 [[asset]]
+path = "app/src/main/assets/dict/pinyin.msd"
+sha256 = "a72b31f094567a6f36b591e103ce277ba471205ff160f292a14f06c8fbed7132"
+source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变"
+license = "unknown"
+
+[[asset]]
+path = "app/src/main/assets/dict/wubi86.msd"
+sha256 = "2e9f5e2a98895f7751d1d94c31a68336d2ec88d10ec9a27826b2570a4e627940"
+source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变"
+license = "unknown"
+
+[[asset]]
+path = "app/src/main/assets/dict/wubi98.msd"
+sha256 = "64718104a69e74dde77c846f20d107ad81260469dea471b632ab798ac091c00e"
+source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变"
+license = "unknown"
+
+[[asset]]
+path = "app/src/main/assets/dict/wubixsj.msd"
+sha256 = "8e87d6b1e4a16a03994ff6bfea6b52823c351f142f02a272fba21a39984df811"
+source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变"
+license = "unknown"
+
+[[asset]]
+path = "app/src/main/assets/dict/zhuyin.msd"
+sha256 = "cc0d75e12db7579e5ca5eb419cef3140d37a72bba46e3884254bca952fcd2678"
+source = "tools/dictionary; msime-seed-dicts c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e; sources/zhuyin/mcbopomofo-supplement.txt@6f299a0bb4e5, sources/zhuyin/phrase.occ@dcd11597090b, sources/zhuyin/tsi.csv@c889a1ac3ae1, sources/zhuyin/word.csv@da55b8e599c1"
+license = "BSD AND LGPL-2.1-or-later AND MIT"
+entries = 188183
+bytes = 4417061
+credits = ["libchewing-data @c44e81a，Copyright (c) 2025 libchewing Core Team，LGPL-2.1-or-later", "openvanilla/McBopomofo @be6564a phrase.occ，MIT", "openvanilla/McBopomofo @be6564a（多字词表源自 BSD 授权的 libtabe，含修改）"]
+
+[[asset]]
+path = "app/src/main/assets/dict/english.msd"
+sha256 = "293dce67cbf7db4d52c4302529bae49959095aa43e5ee075d1a6678663425a59"
+source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变"
+license = "unknown"
+
+[[asset]]
 path = "gradle/wrapper/gradle-wrapper.jar"
 sha256 = "cb0da6751c2b753a16ac168bb354870ebb1e162e9083f116729cec9c781156b8"
 source = "Gradle 8.7 wrapper（gradle/wrapper/gradle-wrapper.properties；gradlew 的许可头）"
@@ -217,13 +226,70 @@ source = "tools/dictionary/fixture.py 生成的测试数据"
 license = "LGPL-2.1-or-later"
 
 [[asset]]
+path = "tests/resources/phrases_fixture.msd"
+sha256 = "44afbfafa99c943ec8a89e9c210a20f002378746b13acc38fc8564d78018fddb"
+source = "tools/dictionary/fixture.py 生成的测试数据"
+license = "LGPL-2.1-or-later"
+
+[[asset]]
 path = "tests/resources/wubi86_fixture.msd"
-sha256 = "38ffb2bfa823f547579c766ce6238f50a0c30914e3411c252cf8d2d90eaf8f72"
+sha256 = "bb344c3bae621cfc571d525c2329c934a42753e0d6cf8b34ab994d784fc99c36"
 source = "tools/dictionary/fixture.py 生成的测试数据"
 license = "LGPL-2.1-or-later"
 
 [[asset]]
 path = "tests/resources/wubi98_fixture.msd"
-sha256 = "326f56b51b88384e64b1a5a97b47dcf29d78c80c2a315ff760b6dbc28393ab26"
+sha256 = "744efe9ec43bbf9b1c71de4ebdc6c0c637ccd0c6fada659701a5f4d85aebaf2f"
 source = "tools/dictionary/fixture.py 生成的测试数据"
 license = "LGPL-2.1-or-later"
+
+[[asset]]
+path = "tests/resources/wubi_many_fixture.msd"
+sha256 = "6a066da187225dbc9bd55bdf2610757787e597501a8772f09531188aeb35283e"
+source = "tools/dictionary/fixture.py 生成的测试数据"
+license = "LGPL-2.1-or-later"
+
+[[asset]]
+path = "app/src/main/assets/dict/english_phonetics.msd"
+sha256 = "1fc387a9c0a98109ab604f1be6b69ae38b18b471c225fb997e7ebf2878d2da90"
+source = "tools/dictionary; msime-seed-dicts c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e; https://raw.githubusercontent.com/cmusphinx/cmudict/74790861f652b15e4ac49015a90074ad62a27690/cmudict.dict@81917843c7f4, https://raw.githubusercontent.com/cmusphinx/cmudict/74790861f652b15e4ac49015a90074ad62a27690/LICENSE@bd4ce8e44170, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/ecdict.csv@1a6947e04785, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/LICENSE@f8552dd246f6, sources/english/scowl-words.txt@14abbd44db14, https://downloads.sourceforge.net/wordlist/scowl-2020.12.07.tar.gz@5587667caa20"
+license = "BSD-2-Clause AND MIT AND SCOWL"
+entries = 65319
+bytes = 1343085
+credits = ["CMUdict：cmusphinx/cmudict @7479086，BSD-2-Clause，Copyright (C) 1993-2015 Carnegie Mellon University", "ECDICT：skywind3000/ECDICT @bc015ed，MIT，Copyright (c) 2025 Linwei", "SCOWL，Copyright 2000-2018 Kevin Atkinson。Permission to use, copy, modify, distribute, and sell any part of SCOWL, or word lists created from it, is hereby granted without fee, provided that the above copyright notice appears in all copies and that both the above copyright notice and this notice appear in supporting documentation. Kevin Atkinson makes no representations about the suitability of this database for any purpose. It is provided \"as is\" without express or implied warranty.", "SCOWL，Copyright 2000-2026 Kevin Atkinson。Permission to use, copy, modify, distribute, and sell any part of SCOWL, or word lists created from it, is hereby granted without fee, provided that the above copyright notice appears in all copies and that both the above copyright notice and this notice appear in supporting documentation. Kevin Atkinson makes no representations about the suitability of this database for any purpose. It is provided \"as is\" without express or implied warranty."]
+
+[[asset]]
+path = "app/src/main/assets/dict/english_gloss.msd"
+sha256 = "09c10c9a1e48cba239f1f84a09e9f759c1fd69a01c08b9ce8a3a4d23386acde9"
+source = "tools/dictionary; msime-seed-dicts c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e; tools/dictionary/english_gloss_words.tsv@60e7491af16c, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/ecdict.csv@1a6947e04785, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/LICENSE@f8552dd246f6, sources/english/scowl-words.txt@14abbd44db14, https://downloads.sourceforge.net/wordlist/scowl-2020.12.07.tar.gz@5587667caa20"
+license = "LGPL-2.1-or-later AND MIT AND SCOWL"
+entries = 127149
+bytes = 3474455
+credits = ["ECDICT：skywind3000/ECDICT @bc015ed，MIT，Copyright (c) 2025 Linwei", "SCOWL，Copyright 2000-2018 Kevin Atkinson。Permission to use, copy, modify, distribute, and sell any part of SCOWL, or word lists created from it, is hereby granted without fee, provided that the above copyright notice appears in all copies and that both the above copyright notice and this notice appear in supporting documentation. Kevin Atkinson makes no representations about the suitability of this database for any purpose. It is provided \"as is\" without express or implied warranty.", "SCOWL，Copyright 2000-2026 Kevin Atkinson。Permission to use, copy, modify, distribute, and sell any part of SCOWL, or word lists created from it, is hereby granted without fee, provided that the above copyright notice appears in all copies and that both the above copyright notice and this notice appear in supporting documentation. Kevin Atkinson makes no representations about the suitability of this database for any purpose. It is provided \"as is\" without express or implied warranty.", "英文常用词的中文释义：本项目编写"]
+
+[[asset]]
+path = "app/src/main/assets/dict/chinese_gloss.msd"
+sha256 = "5589d7593d74d518fbab3e31eb70776771bf7de5750ed4b8cadd7991339897c8"
+source = "tools/dictionary; msime-seed-dicts c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e; tools/dictionary/chinese_gloss_words.tsv@a70b35334928, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/ecdict.csv@1a6947e04785, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/LICENSE@f8552dd246f6"
+license = "LGPL-2.1-or-later AND MIT"
+entries = 29410
+bytes = 587742
+credits = ["ECDICT：skywind3000/ECDICT @bc015ed，MIT，Copyright (c) 2025 Linwei", "中文常用词的英文释义：本项目编写"]
+
+[[asset]]
+path = "app/src/main/assets/dict/letters.msd"
+sha256 = "d3575fdc4cdefd3119d911f44c48db7a87e71055d2fa3a99290f21daa152eb4b"
+source = "tools/dictionary; msime-seed-dicts c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e; https://raw.githubusercontent.com/amzxyz/rime_wanxiang/0ea19e29e4d6db65727bb934376adb6ca90e7246/LICENSE@9e5f1b3c610b, https://raw.githubusercontent.com/amzxyz/rime_wanxiang/0ea19e29e4d6db65727bb934376adb6ca90e7246/dicts/mixed.dict.yaml@7ec2f90c4ee9"
+license = "CC-BY-4.0"
+entries = 1235
+bytes = 52361
+credits = ["万象拼音混合词库：amzxyz/rime_wanxiang @0ea19e2 dicts/mixed.dict.yaml，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；改动：只取含字母与汉字的词，读音去声调并把字母拆开"]
+
+[[asset]]
+path = "app/src/main/assets/dict/syllable_frequency.tsv"
+sha256 = "0d158723938fbba0d1e2cd3e2db104f30fac7cc7f14afddc5f1f3b913c43133a"
+source = "tools/dictionary; msime-seed-dicts c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e; https://www.unicode.org/Public/16.0.0/ucd/Unihan.zip@b8f000df69de"
+license = "Unicode-3.0"
+entries = 421
+bytes = 3836
+credits = ["Unicode Unihan 16.0.0，Unicode License V3"]

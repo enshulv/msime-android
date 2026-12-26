@@ -5,19 +5,15 @@
 package app.msime.android.ime
 
 import app.msime.android.core.MsimeEngine
-import app.msime.android.engine.activeMode
-import app.msime.android.engine.zhuyinActive
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.choose
+import app.msime.android.settings.read
 
-class PreeditStyle(
-    private val inlineStyle: String,
-    private val labelStyle: String,
-    private val keys: (String, String) -> String
-) {
+data class PreeditStyle(private val inlineStyle: String, private val labelStyle: String) {
     fun inline(mode: Int, raw: String, preedit: String): String = when {
         mode == MsimeEngine.MODE_JAPANESE -> preedit
-        inlineStyle == RAW && mode == MsimeEngine.MODE_CHINESE -> keys(raw, preedit)
+        inlineStyle == RAW && mode == MsimeEngine.MODE_CHINESE -> raw
         inlineStyle == EMPTY -> ""
         else -> preedit
     }
@@ -29,24 +25,9 @@ class PreeditStyle(
         private const val RAW = "raw"
         private const val EMPTY = "empty"
 
-        fun read(settings: SettingsStore, engine: () -> MsimeEngine? = { null }) = PreeditStyle(
-            SettingKeys.AppearanceTsfPreeditStyle.read(
-                settings.getString(
-                    SettingKeys.AppearanceTsfPreeditStyle.STORAGE,
-                    SettingKeys.AppearanceTsfPreeditStyle.DEFAULT
-                )
-            ),
-            SettingKeys.AppearanceCandidateWindowPreeditStyle.read(
-                settings.getString(
-                    SettingKeys.AppearanceCandidateWindowPreeditStyle.STORAGE,
-                    SettingKeys.AppearanceCandidateWindowPreeditStyle.DEFAULT
-                )
-            ),
-            { raw, preedit ->
-                val current = engine()
-                val ownDisplay = current != null && (current.activeMode() != null || current.zhuyinActive())
-                typedKeys(settings, ownDisplay, raw, preedit)
-            }
+        fun read(settings: SettingsStore) = PreeditStyle(
+            settings.choose(SettingKeys.AppearanceTsfPreeditStyle),
+            settings.choose(SettingKeys.AppearanceCandidateWindowPreeditStyle)
         )
     }
 }

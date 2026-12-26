@@ -55,13 +55,13 @@ void the_bytes_follow_the_documented_lines() {
     UserStore store("u", files);
     CHECK(store.commit({word("ni'hao", "a\tb\\c\nd\re\x1e", 3)}));
     CHECK(store.commit({CountRecord{kContext, "k", "t", 1}, MetaRecord{"n", "v"}}));
-    const std::string header = line("H\tmsime-userdata\t1\tjournal");
+    const std::string header = line("H\tmsime-userdata\t2\tjournal");
     const std::string first = line("1\tentry\tpinyin\tni'hao\ta\\tb\\\\c\\nd\\re\\s\t3\t0\tadded\t100");
     const std::string second = line("2\tcount\tpinyin\tgongshi\tk\tt\t1\x1emeta\tn\tv");
     CHECK(files->files["u/journal.tsv"] == header + first + second);
 
     CHECK(store.compact());
-    CHECK(files->files["u/snapshot.tsv"] == line("H\tmsime-userdata\t1\tsnapshot\t2") +
+    CHECK(files->files["u/snapshot.tsv"] == line("H\tmsime-userdata\t2\tsnapshot\t2") +
                                                 line("entry\tpinyin\tni'hao\ta\\tb\\\\c\\nd\\re\\s\t3\t0\tadded\t100") +
                                                 line("count\tpinyin\tgongshi\tk\tt\t1") + line("meta\tn\tv") +
                                                 line("E\t3"));
@@ -69,7 +69,7 @@ void the_bytes_follow_the_documented_lines() {
 
 void unknown_and_malformed_records_are_skipped() {
     auto files = memory();
-    files->files["u/journal.tsv"] = line("H\tmsime-userdata\t1\tjournal") + line("1\thologram\tx") +
+    files->files["u/journal.tsv"] = line("H\tmsime-userdata\t2\tjournal") + line("1\thologram\tx") +
                                     line("2\tentry\tklingon\tk\tt\t1\t0\tadded\t1") +
                                     line("3\tentry\tpinyin\tk\tt\tmany\t0\tadded\t1") + line("4\tmeta\tonly-name") +
                                     line("x\tmeta\ta\tb") + line("5\tmeta\tbad\\qescape\tb") +

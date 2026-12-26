@@ -2,13 +2,23 @@
 
 #include "arrangement/arrangement.h"
 #include "arrangement/code_table.h"
+#include "arrangement/fixed_positions.h"
+#include "arrangement/helpcode.h"
+#include "learning/mix_memory.h"
 #include "msime/date_formats.h"
+#include "msime/lookup/latin_path.h"
 #include "msime/lookup/wubi.h"
+#include "msime/syllables.h"
+#include "msime/types/scheme_traits.h"
 #include "msime/utf8.h"
 #include "pipeline/english.h"
+#include "pipeline/grid_candidates.h"
+#include "pipeline/helpcode_candidates.h"
 #include "pipeline/japanese.h"
+#include "providers/latin.h"
 #include "providers/providers.h"
-#include "schemes/helpcode_split.h"
+
+#include <limits>
 
 #include <algorithm>
 
@@ -19,7 +29,7 @@ namespace {
 
 void add_code_hints(std::vector<Candidate> &candidates, const Dictionary &wubi) {
     for (auto &candidate : candidates) {
-        if (candidate.source == source::kSentence) continue;
+        if (candidate.source == Source::Sentence) continue;
         std::string code = wubi_full_code(candidate.text, wubi);
         if (!code.empty()) candidate.annotation = std::move(code);
     }
@@ -39,72 +49,154 @@ std::vector<Candidate> find_code_table(const Query &query, const Reading &readin
         arrangement::rank(pinyin);
         if (query.options.wubi_code_hint && query.resources.wubi) add_code_hints(pinyin, *query.resources.wubi);
     }
+    const DictionaryKind own = query.resources.wubi ? wubi_kind(*query.resources.wubi) : DictionaryKind::Wubi86;
     return arrangement::join_code_and_pinyin(arrangement::combine(lookup.find(query, reading)), std::move(pinyin),
-                                             reading.pinyin_first, query);
+                                             reading.pinyin_first, own, query);
 }
 
-constexpr const char *kDateMenuSource = "datemenu";
+std::string english_grid_reading(const Query &query, const std::vector<Candidate> &words) {
+    if (query.options.mode != InputMode::English || words.empty() || words.front().source == Source::Raw) return {};
+    return words.front().text.substr(0, query.composition.keys.size());
+}
 
-Candidate date_menu_entry(const Candidate &format) {
-    const std::string category = format.annotation;
-    const std::string icon = category == "时间" ? "🕒" : "📅";
-    Candidate entry = format;
-    entry.text = icon + category;
-    entry.source = kDateMenuSource;
-    return entry;
+std::string spelled_preedit(const std::vector<Candidate> &candidates, std::string preedit) {
+    for (const auto &candidate : candidates) {
+        if (candidate.source == Source::Raw) continue;
+        return candidate.spelling.empty() ? preedit : candidate.spelling;
+    }
+    return preedit;
 }
 
 bool is_lowercase_letters(const std::string &text) {
     return std::all_of(text.begin(), text.end(), [](char ch) { return ch >= 'a' && ch <= 'z'; });
 }
 
-MixedInput gather_mixed(const Query &query, const Scheme &scheme, const std::string &pinyin, bool helpcode,
-                        std::vector<Candidate> words) {
+bool is_bare_letter(const Query &query) {
+    const std::string &typed = query.composition.literal();
+    return query.traits.full_pinyin && (typed == "i" || typed == "u" || typed == "v");
+}
+
+bool typed_behind_a_guide(const HelpcodeSplit &helpcode) {
+    const auto &marks = helpcode.readings.front().marks;
+    return std::any_of(marks.begin(), marks.end(), [](const HelpcodeMark &mark) { return !mark.separated; });
+}
+
+const std::string &letter_word_keys(const Query &query, const std::string &pinyin, const HelpcodeSplit &helpcode) {
+    if (!helpcode.active()) return query.composition.keys;
+    const bool direct =
+        query.traits.shuangpin_codes && (query.options.direct_helpcode || !typed_behind_a_guide(helpcode));
+    return direct ? query.composition.keys : pinyin;
+}
+
+void add_latin_sentence(const Query &query, Lookup &lookup, const TypedCodes &codes_of,
+                        const std::vector<LatinWord> &mine, arrangement::MixedSources &sources) {
+    std::vector<LatinWord> words = latin_words();
+    words.insert(words.end(), mine.begin(), mine.end());
+    const auto path = latin_path(query.composition.keys, words, codes_of);
+    if (!path) return;
+    auto sentence = lookup.latin_sentence(query, *path);
+    if (!sentence) return;
+    const bool offered = std::any_of(sources.latin.begin(), sources.latin.end(),
+                                     [&](const Candidate &c) { return c.text == sentence->text; });
+    if (offered) return;
+    const auto after = std::find_if(sources.ordinary.begin(), sources.ordinary.end(), [&](const Candidate &c) {
+        return !c.whole || c.consumed_raw != sentence->consumed_raw ||
+               c.source.traits().certainty == Certainty::Guessed;
+    });
+    sources.ordinary.insert(after, std::move(*sentence));
+}
+
+struct Blending {
+    const Query &query;
+    const std::string &pinyin;
+    const HelpcodeSplit &helpcode;
+    const std::vector<LatinWord> &mine;
+    const TypedCodes &codes_of;
+    providers::Spelling spelling;
+    int consumed;
+};
+
+std::vector<Candidate> blended(Blend blend, const Blending &typed, const arrangement::MixedSources &sources) {
+    const Query &query = typed.query;
+    const bool mixing = !query.composition.segmented && query.options.mixed_candidates;
+    const auto offered = [&](const auto &provider) {
+        std::vector<Candidate> out;
+        if (!mixing) return out;
+        out = arrangement::to_candidates(provider(query, typed.spelling), source_of(blend), typed.consumed);
+        for (auto &candidate : out) {
+            if (candidate.key.empty()) candidate.key = query.composition.keys;
+        }
+        return out;
+    };
+    switch (blend) {
+    case Blend::None: return {};
+    case Blend::Literal:
+        if (query.composition.segmented) return {};
+        if (is_bare_letter(query)) return {arrangement::raw_candidate(query)};
+        return arrangement::to_candidates(providers::literal(query), source_of(blend), typed.consumed);
+    case Blend::Latin:
+        return arrangement::to_candidates(providers::latin(latin_words(),
+                                                           letter_word_keys(query, typed.pinyin, typed.helpcode),
+                                                           typed.codes_of, typed.mine),
+                                          source_of(blend), typed.consumed);
+    case Blend::Phrase: return offered(providers::quick_phrase);
+    case Blend::Date: return offered(providers::date_time);
+    case Blend::DateMenu:
+        if (!mixing || !query.options.date_time_menu || sources.dates.empty()) return {};
+        return {arrangement::date_menu_entry(sources.dates.front())};
+    case Blend::English: {
+        std::vector<Candidate> words = offered(providers::english);
+        if (mixing)
+            arrangement::mark_fixed(words, query.resources.user, query.composition.keys, DictionaryKind::English);
+        return words;
+    }
+    case Blend::Emoji: return offered(providers::emoji);
+    case Blend::Kaomoji: return offered(providers::kaomoji);
+    case Blend::Symbol: return offered(providers::symbol);
+    }
+    return {};
+}
+
+MixedInput gather_mixed(const Query &query, const Scheme &scheme, Lookup &lookup, const std::string &pinyin,
+                        const HelpcodeSplit &helpcode, bool initials, std::vector<Candidate> words) {
     const std::string &keys = query.composition.keys;
     const int consumed = static_cast<int>(keys.size());
     MixedInput mixed;
     mixed.fallback = arrangement::raw_candidate(query);
     arrangement::MixedContext &context = mixed.context;
     context.input = to_lower_ascii(keys);
-    context.readable = helpcode || scheme.readable(pinyin, query.options);
+    context.readable = helpcode.active() || scheme.readable(pinyin, query.options);
     context.complete_pinyin = scheme.completes(pinyin, query.options);
     context.english_first_page_count = query.options.cn_en_mixed_input_first_page_count;
     context.shortest_completion = static_cast<size_t>(query.options.cn_en_mixed_input_min_chars);
     context.date_leads = is_english_date_keyword(context.input);
+    if (query.resources.user && query.options.frequency_mode != FrequencyMode::Disabled) {
+        context.learned_english_position = learning::english_position_of(*query.resources.user, context.input);
+        if (query.options.quick_phrase_frequency)
+            context.phrase_step = learning::phrase_step_of(*query.resources.user, context.input);
+    }
 
-    words.erase(std::remove_if(words.begin(), words.end(), [](const Candidate &c) { return c.source == source::kRaw; }),
+    words.erase(std::remove_if(words.begin(), words.end(), [](const Candidate &c) { return c.source == Source::Raw; }),
                 words.end());
     arrangement::MixedSources &sources = mixed.sources;
     sources.ordinary = std::move(words);
-    if (query.composition.segmented) return mixed;
-
-    const auto literal = arrangement::to_candidates(providers::literal(query), source::kRaw, consumed);
-    if (!literal.empty()) sources.literal = literal.front();
-    if (!query.options.mixed_candidates) return mixed;
-
+    arrangement::mark_fixed(sources.ordinary, query.resources.user, keys, DictionaryKind::Pinyin);
+    const auto codes_of = [&](const std::string &syllable) { return scheme.codes_of(syllable, query.options); };
+    const std::vector<LatinWord> mine =
+        query.resources.user ? providers::user_latin_words(*query.resources.user) : std::vector<LatinWord>{};
     providers::Spelling spelling;
     if (is_lowercase_letters(keys)) {
         spelling.letters = keys;
         spelling.full = scheme.full_spelling(keys, query.options);
     }
-    const auto candidates = [&](const std::vector<Offer> &offers, const char *source) {
-        std::vector<Candidate> out = arrangement::to_candidates(offers, source, consumed);
-        for (auto &candidate : out) {
-            if (candidate.key.empty()) candidate.key = keys;
-        }
-        return out;
-    };
-    for (const auto &offer : providers::quick_phrase(query)) {
-        auto &target = offer.affinity > 0 ? sources.phrases : sources.phrase_hints;
-        target.push_back(candidates({offer}, source::kQuickPhrase).front());
-    }
-    sources.dates = candidates(providers::date_time(query, spelling), source::kDateTime);
-    if (query.options.date_time_menu && !sources.dates.empty())
-        sources.date_menu = date_menu_entry(sources.dates.front());
-    sources.english = candidates(providers::english(query, spelling), source::kEnglish);
-    arrangement::apply_learned(sources.english, query.resources.user);
-    sources.emoji = candidates(providers::emoji(query, spelling), source::kEmoji);
-    sources.kaomoji = candidates(providers::kaomoji(query, spelling), source::kKaomoji);
+    const Blending typed{query, pinyin, helpcode, mine, codes_of, std::move(spelling), consumed};
+    for (const Blend blend : kBlends) arrangement::put(sources, blend, blended(blend, typed, sources));
+    const auto hinted = std::stable_partition(sources.phrases.begin(), sources.phrases.end(),
+                                              [&](const Candidate &c) { return c.key == keys; });
+    sources.phrase_hints.assign(std::make_move_iterator(hinted), std::make_move_iterator(sources.phrases.end()));
+    sources.phrases.erase(hinted, sources.phrases.end());
+    if (!helpcode.active()) add_latin_sentence(query, lookup, codes_of, mine, sources);
+    if (initials || sources.ordinary.empty()) sources.trailing_literal = arrangement::raw_candidate(query);
     return mixed;
 }
 
@@ -112,13 +204,22 @@ MixedInput gather_mixed(const Query &query, const Scheme &scheme, const std::str
 
 LocalCandidates find_local(const Query &query, const ModeSet &modes, const Scheme &scheme, Lookup &lookup, T9Index &t9,
                            const HelpcodeSplit &previous) {
-    if (auto taken = find_japanese(query, modes, lookup, t9)) return std::move(*taken);
+    const ModeContext context{query.options, query.traits, query.resources.phrases};
+    if (auto taken = find_japanese(query, modes, lookup, t9)) {
+        taken->mode = modes.active(context, query.composition);
+        return std::move(*taken);
+    }
     LocalCandidates local;
     if (modes.query(query, local.candidates)) {
         local.taken_by_mode = true;
-        if (query.options.mode == InputMode::English && !query.traits.grid_english) {
+        arrangement::apply_learned(local.candidates, query.resources.user);
+        local.mode = modes.active(context, query.composition);
+        if (const auto typed = modes.spells_english(query)) {
+            finish_temporary_english(*typed, local.candidates);
+        } else if (query.options.mode == InputMode::English && !query.traits.grid_keys) {
             finish_english(query, lookup, local.candidates);
         }
+        if (query.traits.grid_keys) local.reading_line = english_grid_reading(query, local.candidates);
         local.helpcode = previous;
         return local;
     }
@@ -129,28 +230,49 @@ LocalCandidates find_local(const Query &query, const ModeSet &modes, const Schem
         return local;
     }
 
-    local.helpcode = split_helpcode(query, scheme, local.pinyin);
+    local.helpcode = split_helpcode(query, scheme);
+    local.syllable_table = query.resources.helpcode.shuangpin;
+    const bool coded = local.helpcode.active();
+    local.pinyin = coded ? local.helpcode.readings.front().pinyin : query.composition.keys;
     const std::string &pinyin = local.pinyin;
-    const Reading reading = scheme.read(query, pinyin);
-    if (reading.kind == Reading::Kind::Code) {
-        local.candidates = find_code_table(query, reading, lookup);
-        return local;
+    HelpcodeCandidates helpcoded;
+    Reading reading;
+    std::vector<Candidate> found;
+    if (coded) {
+        helpcoded = find_with_helpcode(query, scheme, local.helpcode, lookup);
+        found = std::move(helpcoded.matched);
+    } else {
+        reading = scheme.read(query, pinyin);
+        if (reading.kind == Reading::Kind::Grid) {
+            find_grid(query, scheme, reading, lookup, t9, local);
+            return local;
+        }
+        if (reading.kind == Reading::Kind::Code) {
+            local.candidates = find_code_table(query, reading, lookup);
+            return local;
+        }
+        found = arrangement::combine(lookup.find(query, reading));
+        local.sentences = lookup.sentence_choices(query, reading);
     }
-    std::vector<Candidate> found = arrangement::combine(lookup.find(query, reading));
-    arrangement::append_t9_english(found, providers::t9_english(query, t9),
-                                   static_cast<int>(query.composition.keys.size()));
-    if (scheme.ranks_lookup()) arrangement::rank(found);
-    arrangement::apply_helpcode(found, local.helpcode, query.resources.helpcode);
+    const size_t limit = coded ? std::numeric_limits<size_t>::max() : arrangement::kListLimit;
+    if (scheme.ranks_lookup()) arrangement::rank_candidates(found, limit);
     arrangement::apply_learned(found, query.resources.user);
-    if (!local.helpcode.active) lookup.complete(query, reading, arrangement::leader(found), found);
+    if (!coded) lookup.complete(query, reading, arrangement::leader(found), found);
     arrangement::place_completions(found);
-    arrangement::rank(found);
+    arrangement::rank_candidates(found, limit);
+    if (coded) {
+        arrangement::apply_learned(helpcoded.literal, query.resources.user);
+        arrangement::order_by_helpcode(found, local.helpcode, *helpcode_table(query), std::move(helpcoded.literal));
+        if (found.size() > arrangement::kListLimit) found.resize(arrangement::kListLimit);
+    }
+    show_helpcodes(query, found);
 
     if (query.traits.mixes_local && query.options.mode == InputMode::Chinese) {
-        local.mixed = gather_mixed(query, scheme, pinyin, local.helpcode.active, std::move(found));
+        local.mixed =
+            gather_mixed(query, scheme, lookup, pinyin, local.helpcode, !reading.spelled.empty(), std::move(found));
         return local;
     }
-    std::vector<Candidate> literal = arrangement::to_candidates(providers::literal(query), source::kRaw,
+    std::vector<Candidate> literal = arrangement::to_candidates(providers::literal(query), Source::Raw,
                                                                 static_cast<int>(query.composition.keys.size()));
     local.candidates = std::move(literal);
     local.candidates.insert(local.candidates.end(), found.begin(), found.end());
@@ -162,14 +284,18 @@ std::vector<Candidate> present(const LocalCandidates &local, const arrangement::
                                const Composition &composition, const Scheme &scheme, const SessionOptions &options) {
     if (composition.empty() || scheme.exclusive(options)) return local.candidates;
     const int consumed = static_cast<int>(composition.raw().size());
-    if (!local.mixed) {
-        std::vector<Candidate> shown = local.candidates;
+    std::vector<Candidate> shown = local.candidates;
+    if (local.mixed) {
+        arrangement::MixedSources sources = local.mixed->sources;
+        externals.add_to(sources, composition.version(), consumed);
+        shown = arranged(*local.mixed, std::move(sources));
+    } else {
         externals.insert_into(shown, composition.version(), consumed);
-        return shown;
     }
-    arrangement::MixedSources sources = local.mixed->sources;
-    externals.add_to(sources, composition.version(), consumed);
-    return arranged(*local.mixed, std::move(sources));
+    arrangement::drop_unfit_externals(shown, local.helpcode, local.syllable_table);
+    arrangement::raise_added(shown);
+    externals.promote_in(shown, composition.version());
+    return shown;
 }
 
 std::vector<Candidate> arranged(const MixedInput &mixed, arrangement::MixedSources sources) {
@@ -180,16 +306,36 @@ std::vector<Candidate> arranged(const MixedInput &mixed, arrangement::MixedSourc
 
 CompositionReading read_composition(const LocalCandidates &local, const Scheme &scheme, const SessionOptions &options,
                                     uint64_t version) {
-    if (local.taken_by_mode) return {{}, false, true, version};
-    return {scheme.syllables(local.pinyin, options), local.helpcode.active, false, version};
+    if (local.taken_by_mode) return {{}, false, true, version, local.kana, {}, local.mode};
+    return {scheme.syllables(local.pinyin, options),
+            local.helpcode.has_code(),
+            false,
+            version,
+            {},
+            local.grid_slot,
+            '\0',
+            local.sentences};
 }
 
-std::string spelled_preedit(const std::vector<Candidate> &candidates, std::string preedit) {
-    for (const auto &candidate : candidates) {
-        if (candidate.source == source::kRaw) continue;
-        return candidate.spelling.empty() ? preedit : candidate.spelling;
+std::string preedit(const LocalCandidates &local, const std::vector<Candidate> &shown, const ModeSet &modes,
+                    const SchemeSet &schemes, const SessionOptions &options, const CompositionView &composition,
+                    bool full_pinyin) {
+    if (!local.reading_line.empty()) return local.reading_line;
+    const ModeContext context{options, traits_of(options.scheme), nullptr};
+    if (auto taken = modes.preedit(context, composition)) return *taken;
+    const std::string typed = schemes.preedit(options, composition, local.helpcode, full_pinyin);
+    return joined(local.segments) + spelled_preedit(shown, typed);
+}
+
+std::string reading_key(const CompositionReading &reading, const std::string &raw) {
+    if (reading.taken_by_mode) return raw;
+    std::string key;
+    for (const auto &syllable : reading.syllables) {
+        if (!syllable.complete) return {};
+        if (!key.empty()) key += '\'';
+        key += canonical_umlaut(syllable.text);
     }
-    return preedit;
+    return key;
 }
 
 } // namespace pipeline
