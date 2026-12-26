@@ -275,8 +275,17 @@ Windows 的十五个分区并成九类。辅助码只有几行，放在方案旁
 非拼音方案（九键、五笔、注音、日文）在 `pinyin` 下保持各自现有的显示；日文样式由日文规格定。
 样式只改显示，不改候选和上屏。
 
+`raw` 只作用于中文状态下按键即字母的方案（全拼、简拼、双拼、五笔）的组合；英文、日语、临时英文、临时日语和其他快捷模式、注音照各自原来的显示，与选 `pinyin` 时相同。组合里打过大写字母时，大小写与 `pinyin` 样式相同。
+
+默认是 `raw`：系统先断开旧输入框才通知输入法，组字中直接点到别的输入框时，行内的文字原样留在旧框里，事后改不了。行内不带空格，怎么离开都干净。这项换了存储键，原来 `appearance.tsf_preedit_style` 名下存过的值照搬过来，所以选过 `pinyin` 的保持。
+
+九宫格、14 键、18 键的按键是一组字母的代号，中文状态下 `raw` 用引擎给的预编辑、去掉空格。引擎在这些键盘上现在给的是数字，注音与其他快捷模式走自己的显示，这些键盘和方案看到的与改默认之前相同。
+
+已知限制：选 `pinyin` 时，直接点到别的输入框会把分词空格留在原处。
+
 | 输入 | 条件 | 行内显示 |
 |---|---|---|
+| `nihao` | 全拼，默认（`raw`） | `nihao` |
 | `nihao` | 全拼，`pinyin` | `ni hao` |
 | `nihao` | 全拼，`raw` | `nihao` |
 | `nihao` | 全拼，`empty` | 空，候选照常 |
@@ -373,7 +382,7 @@ Windows 的悬浮工具栏、屏幕键盘、手写和语音窗口主题不单列
 | `appearance.cand_text_color` | 颜色 | `auto` | `auto` / `#RRGGBB` | |
 | `appearance.first_candidate_text_color` | 颜色 | `auto` | 同上 | |
 | `appearance.first_candidate_background` | 布尔 | 安卓关，Windows 开 | | 不画底色 |
-| `appearance.tsf_preedit_style` | 枚举 | 安卓 `pinyin`，Windows `raw` | `raw` / `pinyin` / `empty` | |
+| `appearance.tsf_preedit_style` | 枚举 | `raw` | `raw` / `pinyin` / `empty` | |
 | `appearance.candidate_window_preedit_style` | 枚举 | `pinyin` | `pinyin` / `empty` | |
 | `input.shuangpin_preedit_mode` | 枚举 | `shuangpin` | `shuangpin` / `quanpin` | 见 [shuangpin.md](shuangpin.md)〈预编辑〉 |
 | `appearance.candidate_window_preedit_shuangpin_quanpin` | 布尔 | 关 | | 显示原串 |

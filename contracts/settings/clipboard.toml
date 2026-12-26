@@ -14,13 +14,12 @@ labels = ["50 条", "100 条", "200 条", "500 条", "1000 条"]
 
 [[setting]]
 key = "utility.clipboard_history"
-storage = "clipboard_enabled"
+storage = "utility.clipboard_history"
+migrated_from = "clipboard_enabled"
 type = "bool"
-default = true
+default = false
 scope = "service"
 secret = false
-windows_default = false
-default_reason = "安卓已发布版本的默认值不改"
 title = "记录剪贴板历史"
 page = "data"
 section = "剪贴板"

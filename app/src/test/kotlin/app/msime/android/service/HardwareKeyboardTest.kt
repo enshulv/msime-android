@@ -44,18 +44,18 @@ class HardwareKeyboardTest {
     fun hardwareLettersComposeAndSpaceCommits() {
         val harness = ServiceHarness()
         harness.typeNihao()
-        assertEquals("ni hao", harness.edits.last().removePrefix("setComposingText "))
+        assertEquals("nihao", harness.edits.last().removePrefix("setComposingText "))
         assertTrue(harness.key(KeyEvent.KEYCODE_SPACE))
         assertEquals(listOf("你好"), harness.committed)
         assertFalse(harness.key(KeyEvent.KEYCODE_ENTER))
     }
 
     @Test
-    fun theRawPreeditStyleShowsTheTypedLettersInTheEditor() {
-        settingsPreferences().edit().putString("appearance.tsf_preedit_style", "raw").commit()
+    fun thePinyinPreeditStyleShowsSyllablesInTheEditor() {
+        settingsPreferences().edit().putString("appearance.inline_preedit_style", "pinyin").commit()
         val harness = ServiceHarness()
         harness.typeNihao()
-        assertEquals("nihao", harness.edits.last().removePrefix("setComposingText "))
+        assertEquals("ni hao", harness.edits.last().removePrefix("setComposingText "))
     }
 
     @Test
