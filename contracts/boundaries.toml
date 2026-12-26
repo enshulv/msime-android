@@ -38,7 +38,7 @@ source_roots = ["app/src/main/java", "app/src/main/kotlin", "app/src/debug/kotli
 package = "app.msime.android"
 
 [android.packages]
-ime = ["keyboard", "candidates", "panels", "home", "services", "handwriting", "data", "engine", "settings", "settings/ui", "credentials", "net", "theme", "resources", "privacy"]
+ime = ["keyboard", "candidates", "panels", "home", "services", "handwriting", "data", "engine", "settings", "settings/ui", "credentials", "net", "theme", "resources", "upgrade", "privacy"]
 keyboard = ["candidates", "panels", "home", "data", "handwriting", "theme"]
 candidates = ["keyboard", "panels", "home", "data", "handwriting", "theme"]
 panels = ["keyboard", "candidates", "home", "data", "handwriting", "theme"]
@@ -58,6 +58,7 @@ privacy = []
 online = ["services", "settings", "credentials", "net", "theme"]
 asrcheck = ["services", "resources"]
 neural = ["ime", "engine", "resources", "settings"]
+upgrade = ["home", "data", "settings", "engine"]
 
 [[limit]]
 name = "Session"
@@ -78,9 +79,13 @@ engine_files = [
   "engine/src/syllable_data.inc",
 ]
 
-android_files_max = 10
+android_files_max = 11
 dependency_max = 7
 api_max = 1
+
+[[legacy.android_file]]
+file = "MSIMEInputService"
+acts_as = "ime"
 
 [[legacy.android_file]]
 file = "core/AssetInstaller"
