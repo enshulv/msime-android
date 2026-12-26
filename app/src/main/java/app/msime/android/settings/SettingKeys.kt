@@ -532,8 +532,9 @@ object SettingKeys {
 
     object AppearanceTsfPreeditStyle {
         const val KEY = "appearance.tsf_preedit_style"
-        const val STORAGE = "appearance.tsf_preedit_style"
-        const val DEFAULT = "pinyin"
+        const val STORAGE = "appearance.inline_preedit_style"
+        const val MIGRATED_FROM = "appearance.tsf_preedit_style"
+        const val DEFAULT = "raw"
         val VALUES =
             listOf(
                 "raw",

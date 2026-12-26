@@ -13,10 +13,10 @@ appearance.first_candidate_background false
 appearance.first_candidate_text_color auto
 appearance.font Noto Sans SC
 appearance.font_size 20
+appearance.inline_preedit_style raw raw,pinyin,empty
 appearance.settings_traditional false
 appearance.theme_mode system system,light,dark
 appearance.theme_settings follow follow,light,dark
-appearance.tsf_preedit_style pinyin raw,pinyin,empty
 association.prefix_completion_min_chars 4
 chinese_scheme 0 quanpin,shuangpin,wubi,zhuyin
 clipboard_limit 50 50,100,200,500,1000

@@ -61,7 +61,7 @@
 | `appearance.settings_traditional` | 关 |  | 设置页繁体显示 | [updates-and-help](features/updates-and-help.md) |
 | `appearance.theme_mode` | system | system, light, dark | 主题模式 | [android-shell](features/android-shell.md) |
 | `appearance.theme_settings` | follow | follow, light, dark | 设置页主题 | [android-shell](features/android-shell.md) |
-| `appearance.tsf_preedit_style` | pinyin | raw, pinyin, empty | 行内预编辑样式 | [android-shell](features/android-shell.md) |
+| `appearance.tsf_preedit_style` | raw | raw, pinyin, empty | 行内预编辑样式 | [android-shell](features/android-shell.md) |
 | `association.prefix_completion` | 开 |  | 长词前缀补全 | [quanpin](features/quanpin.md) |
 | `association.prefix_completion_min_chars` | 4 | 3 到 8 | 长词补全起始字数 | [quanpin](features/quanpin.md) |
 | `association.sentence_wordlattice` | 开 |  | 整句输入（词格） | [japanese](features/japanese.md) |

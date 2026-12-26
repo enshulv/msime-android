@@ -10,6 +10,8 @@ class SettingsStore(context: Context) {
     init {
         val clipboard = SettingKeys.UtilityClipboardHistory
         carryOver(clipboard.MIGRATED_FROM, clipboard.STORAGE)
+        val inline = SettingKeys.AppearanceTsfPreeditStyle
+        carryOver(inline.MIGRATED_FROM, inline.STORAGE)
         val emoji = SettingKeys.GeneralEmojiMixedInput
         carryOver(emoji.MIGRATED_FROM, emoji.STORAGE)
         val kaomoji = SettingKeys.GeneralKaomojiMixedInput

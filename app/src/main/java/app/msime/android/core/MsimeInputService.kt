@@ -139,7 +139,7 @@ class MsimeInputService :
         input = InputController({ liveEngine }, editor, languages, settings, records, inputHost())
         candidateMenu = CandidateMenu(candidateMenuActions(), settings)
         hardware = HardwareInput({ engine }, editor, languages, settings, records, hardwareSurface)
-        preeditStyle = PreeditStyle.read(settings)
+        preeditStyle = PreeditStyle.read(settings) { engine }
         chrome = KeyboardChrome(settings, { liveEngine }, chromeHost())
         clipboard = ClipboardHistory(this)
         clipboard.setLimit(settings.clipboardLimit())
@@ -339,7 +339,7 @@ class MsimeInputService :
     private fun applySettings() {
         val engine = engine ?: return
         keyboardType = settings.keyboardType()
-        preeditStyle = PreeditStyle.read(settings)
+        preeditStyle = PreeditStyle.read(settings) { engine }
         configurator.apply(engine, keyboardType)
         configurator.applyEditor(engine, privacy, currentInputEditorInfo?.inputType ?: 0)
         clipboard.setLimit(settings.clipboardLimit())
