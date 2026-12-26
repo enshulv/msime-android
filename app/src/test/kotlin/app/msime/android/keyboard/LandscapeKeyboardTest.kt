@@ -15,7 +15,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w891dp-h411dp-land-420dpi")
+@Config(sdk = [34], qualifiers = "zh-rCN-w891dp-h411dp-land-420dpi")
 class LandscapeKeyboardTest {
     private val context = RuntimeEnvironment.getApplication().also { it.setTheme(R.style.Theme_Msime) }
     private val screen = context.resources.displayMetrics.heightPixels

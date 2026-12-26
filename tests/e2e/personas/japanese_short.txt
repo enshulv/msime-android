@@ -1,0 +1,7 @@
+# 自编内容，不含真实个人信息。文字:罗马音。
+j001 | 今日:kyou 、 天気:tenki 。
+j002 | 明日:ashita 、 日本:nihon 。
+j003 | 私:watashi 。
+j004 | ありがとう:arigatou 。
+j005 | 元気:genki 。
+j006 | 大丈夫:daijoubu 。

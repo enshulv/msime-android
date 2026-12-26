@@ -12,21 +12,21 @@ import android.view.View
 import android.view.Window
 
 object WindowInsetsRules {
-    fun makeTransparent(window: Window?) {
-        try {
-            val target = window ?: return
-            target.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-            target.decorView?.setBackgroundColor(Color.TRANSPARENT)
-        } catch (ignored: Exception) {
-        }
-    }
-
     fun keepClearOfNavigationBar(root: View, minimumBottom: Int) {
         root.setOnApplyWindowInsetsListener { view, insets ->
             @Suppress("DEPRECATION")
             val navigationBar = insets.systemWindowInsetBottom
             view.setPadding(0, 0, 0, maxOf(minimumBottom, navigationBar))
             insets
+        }
+    }
+
+    fun clearBackground(window: Window?) {
+        try {
+            val target = window ?: return
+            target.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            target.decorView?.setBackgroundColor(Color.TRANSPARENT)
+        } catch (ignored: Exception) {
         }
     }
 

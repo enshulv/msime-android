@@ -1,0 +1,135 @@
+[[hidden]]
+reason = "在输入统计页设置"
+keys = [
+    "statistics.enabled",
+    "statistics.retention",
+]
+
+[[hidden]]
+reason = "在诊断日志页设置"
+keys = [
+    "general.diagnostic_log",
+]
+
+[[hidden]]
+reason = "在工具栏设置页设置"
+keys = [
+    "android.toolbar_items",
+]
+
+[[hidden]]
+reason = "在滑动符号页设置"
+keys = [
+    "android.pinyin_swipe_symbols",
+]
+
+[[hidden]]
+reason = "由工具栏和功能菜单的单手按钮切换"
+keys = [
+    "android.one_handed",
+]
+
+[[hidden]]
+reason = "在 Vim 模式应用页设置"
+keys = [
+    "input.vim_mode_apps",
+]
+
+[[hidden]]
+reason = "旧的辅助码单选项，已由 helpcode.* 取代，只供迁移读旧值"
+keys = [
+    "android.helpcode_scheme",
+]
+
+[[hidden]]
+reason = "引擎内部选项，不存偏好"
+keys = [
+    "android.engine_scheme",
+    "android.helpcode_enabled",
+    "android.input_mode",
+    "android.key_grid",
+]
+
+[[hidden]]
+reason = "应用自己记的提示状态，不给用户改"
+keys = [
+    "input.japanese_dictionary_hinted",
+]
+
+[[hidden]]
+reason = "在辅助码方案页选内置或自定义码表"
+keys = [
+    "helpcode.quanpin_helpcode_schema",
+    "helpcode.shuangpin_helpcode_schema",
+]
+
+[[hidden]]
+reason = "在自定义双拼方案页选择和管理"
+keys = [
+    "android.shuangpin_custom",
+]
+
+[[hidden]]
+reason = "在数据同步页设置"
+keys = [
+    "sync.auto_upload_minutes",
+    "sync.backend",
+    "sync.enabled",
+    "sync.include_models",
+    "sync.keep_snapshots",
+    "sync.s3_access_key",
+    "sync.s3_secret_key",
+    "sync.webdav_password",
+    "sync.s3_bucket",
+    "sync.s3_endpoint",
+    "sync.s3_path_style",
+    "sync.s3_prefix",
+    "sync.s3_region",
+    "sync.webdav_url",
+    "sync.webdav_username",
+]
+
+[[hidden]]
+reason = "在 AI 服务商与密钥页设置"
+keys = [
+    "ai_assistant.endpoint_custom",
+    "ai_assistant.endpoint_dashscope",
+    "ai_assistant.endpoint_deepseek",
+    "ai_assistant.endpoint_groq",
+    "ai_assistant.endpoint_jev",
+    "ai_assistant.endpoint_minimax",
+    "ai_assistant.endpoint_moonshot",
+    "ai_assistant.endpoint_ollama",
+    "ai_assistant.endpoint_openai",
+    "ai_assistant.endpoint_openrouter",
+    "ai_assistant.endpoint_siliconflow",
+    "ai_assistant.endpoint_volcengine",
+    "ai_assistant.endpoint_zhipu",
+    "ai_assistant.generate_provider",
+    "ai_assistant.model_custom",
+    "ai_assistant.model_dashscope",
+    "ai_assistant.model_deepseek",
+    "ai_assistant.model_groq",
+    "ai_assistant.model_jev",
+    "ai_assistant.model_minimax",
+    "ai_assistant.model_moonshot",
+    "ai_assistant.model_ollama",
+    "ai_assistant.model_openai",
+    "ai_assistant.model_openrouter",
+    "ai_assistant.model_siliconflow",
+    "ai_assistant.model_volcengine",
+    "ai_assistant.model_zhipu",
+    "ai_assistant.provider",
+    "ai_assistant.token_custom",
+    "ai_assistant.token_dashscope",
+    "ai_assistant.token_deepseek",
+    "ai_assistant.token_groq",
+    "ai_assistant.token_jev",
+    "ai_assistant.token_minimax",
+    "ai_assistant.token_moonshot",
+    "ai_assistant.token_openai",
+    "ai_assistant.token_openrouter",
+    "ai_assistant.token_siliconflow",
+    "ai_assistant.token_volcengine",
+    "ai_assistant.token_zhipu",
+]

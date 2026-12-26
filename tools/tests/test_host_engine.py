@@ -30,6 +30,11 @@ class HostEngineTest(unittest.TestCase):
         self.assertEqual(sorted(os.path.relpath(path, self.root).replace(os.sep, "/") for path in expected),
                          sorted(found))
 
+    def test_vendored_libraries_are_compiled_without_their_programs(self):
+        expected = self.touch("engine", "third_party", "kenlm", "lm", "model.cc")
+        self.touch("engine", "third_party", "kenlm", "lm", "build_binary_main.cc")
+        self.assertEqual([os.path.normpath(expected)], [os.path.normpath(path) for path in host_engine.sources(self.root)])
+
     def test_the_library_is_built_against_the_jdk_and_its_platform_headers(self):
         platform = os.path.dirname(self.touch("jdk", "include", "linux", "jni_md.h"))
         line = host_engine.command(self.root, "out/libmsime.so", os.path.join(self.root, "jdk"))
