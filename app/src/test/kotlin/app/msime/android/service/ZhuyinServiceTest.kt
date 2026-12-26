@@ -7,6 +7,8 @@ package app.msime.android.service
 import android.view.KeyEvent
 import android.view.View
 import app.msime.android.core.MsimeInputService
+import app.msime.android.ime.HardwareController
+import app.msime.android.ime.Stroke
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.settings.SettingsStore
 import org.junit.Assert.assertEquals
@@ -102,10 +104,15 @@ class ZhuyinServiceTest {
     fun theNumberPadDotDropsALoneInitialLikeTheMainKeyboard() {
         val keyboard = ServiceHarness()
         keyboard.zhuyin("s")
-        val dot = KeyEvent.KEYCODE_NUMPAD_DOT
-        keyboard.service.onKeyDown(dot, KeyEvent(0, 0, KeyEvent.ACTION_DOWN, dot, 0, KeyEvent.META_NUM_LOCK_ON))
+        val shift = KeyEvent.KEYCODE_SHIFT_LEFT
+        keyboard.service.onKeyDown(shift, KeyEvent(KeyEvent.ACTION_DOWN, shift))
+        val input = keyboard.service.privately("hardware")!!.privately("controller") as HardwareController
+        input.onKeyDown(Stroke(KeyEvent.KEYCODE_NUMPAD_DOT, '.'), 0L)
 
         assertFalse(keyboard.engine.composing())
         assertFalse(keyboard.screen.contains('ㄋ'))
     }
+
+    private fun Any.privately(name: String): Any? =
+        javaClass.getDeclaredField(name).apply { isAccessible = true }.get(this)
 }

@@ -376,6 +376,7 @@ class LeavingContrastTest {
             "quick mode menu: nihaov -> nihaov +nihaov"
         )
         val LEADING_CAPITAL = listOf(
+            "mark: yes -> Yes，",
             "hardware mark: yes -> yes +yes",
             "enter: yes -> Yes",
             "hardware enter: yes -> Yes",
