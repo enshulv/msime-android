@@ -38,18 +38,9 @@ std::vector<Offer> t9_english(const Query &query, T9Index &index) {
         !query.options.nine_key_english || !english || !english->loaded() || query.composition.keys.empty()) {
         return out;
     }
-    const std::string &digits = query.composition.keys;
-    const auto &entries = index.entries(*english);
-    auto it = std::lower_bound(entries.begin(), entries.end(), digits,
-                               [](const auto &entry, const std::string &value) { return entry.first < value; });
-    std::vector<const T9Index::Entry *> matches;
-    for (; it != entries.end() && starts_with(it->first, digits); ++it) matches.push_back(&*it);
-    std::sort(matches.begin(), matches.end(),
-              [](const auto *a, const auto *b) { return a->second->weight > b->second->weight; });
-    for (const auto *entry : matches) {
-        double affinity = std::log10(static_cast<double>(entry->second->weight) + 1.0);
-        out.push_back(Offer{entry->second->value, "", affinity, entry->second->key, entry->second->weight});
-        if (out.size() >= kT9EnglishLimit) break;
+    for (const auto *item : index.matches(*english, query.composition.keys, kT9EnglishLimit)) {
+        double affinity = std::log10(static_cast<double>(item->weight) + 1.0);
+        out.push_back(Offer{item->value, "", affinity, item->key, item->weight});
     }
     return out;
 }

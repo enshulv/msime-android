@@ -42,7 +42,10 @@ class AssetSync(private val list: (folder: String) -> List<String>, private val 
         target.parentFile?.mkdirs()
         val temporary = File(target.parentFile, "${target.name}.tmp")
         try {
-            temporary.outputStream().use(write)
+            temporary.outputStream().use {
+                write(it)
+                it.fd.sync()
+            }
             if (!temporary.renameTo(target)) throw IOException("cannot replace ${target.name}")
         } finally {
             temporary.delete()
