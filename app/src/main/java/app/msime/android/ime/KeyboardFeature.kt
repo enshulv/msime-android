@@ -8,6 +8,7 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import app.msime.android.core.MsimeEngine
 
 interface KeyboardFeature {
     fun attached(root: View) {}
@@ -18,11 +19,21 @@ interface KeyboardFeature {
 
     fun inputViewFinished() {}
 
-    fun selectionChanged(start: Int, end: Int) {}
+    fun selectionChanged(start: Int, end: Int, composingStart: Int, composingEnd: Int) {}
 
     fun viewUpdated() {}
 
+    fun wrote(text: String) {}
+
     fun key(event: KeyEvent): Boolean = false
+
+    fun keyUp(event: KeyEvent): Boolean = false
+
+    fun softKey() {}
+
+    fun listed(candidates: List<MsimeEngine.Candidate>): List<MsimeEngine.Candidate> = candidates
+
+    fun picked(index: Int): Boolean = false
 
     fun trimMemory() {}
 
@@ -36,6 +47,11 @@ class KeyboardFeatures {
         features.add(feature)
     }
 
+    fun add(first: KeyboardFeature, second: KeyboardFeature) {
+        add(first)
+        add(second)
+    }
+
     fun attached(root: View) = features.forEach { it.attached(root) }
 
     fun toolbarBuilt(toolbar: ViewGroup) = features.forEach { it.toolbarBuilt(toolbar) }
@@ -44,11 +60,23 @@ class KeyboardFeatures {
 
     fun inputViewFinished() = features.forEach { it.inputViewFinished() }
 
-    fun selectionChanged(start: Int, end: Int) = features.forEach { it.selectionChanged(start, end) }
+    fun selectionChanged(start: Int, end: Int, composingStart: Int, composingEnd: Int) =
+        features.forEach { it.selectionChanged(start, end, composingStart, composingEnd) }
 
     fun viewUpdated() = features.forEach { it.viewUpdated() }
 
+    fun wrote(text: String) = features.forEach { it.wrote(text) }
+
     fun key(event: KeyEvent): Boolean = features.any { it.key(event) }
+
+    fun keyUp(event: KeyEvent): Boolean = features.any { it.keyUp(event) }
+
+    fun softKey() = features.forEach { it.softKey() }
+
+    fun listed(candidates: List<MsimeEngine.Candidate>): List<MsimeEngine.Candidate> =
+        features.fold(candidates) { list, feature -> feature.listed(list) }
+
+    fun picked(index: Int): Boolean = features.any { it.picked(index) }
 
     fun trimMemory() = features.forEach { it.trimMemory() }
 

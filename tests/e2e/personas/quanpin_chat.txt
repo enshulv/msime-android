@@ -1,0 +1,193 @@
+# 自编的日常聊天内容，不含真实个人信息。格式见 material.py。
+s001 | 在:zai 吗:ma ？
+s002 | 在:zai 的:de ， 怎么:zenme 了:le
+s003 | 今天:jintian 晚上:wanshang 吃:chi 什么:shenme ？
+s004 | 随便:suibian ， 你:ni 定:ding 吧:ba
+s005 | 那:na 就:jiu 吃:chi 火锅:huoguo ！
+s006 | 我:wo 可能:keneng 要:yao 晚:wan 一点:yidian
+s007 | 没事:meishi ， 我:wo 等:deng 你:ni
+s008 | 路上:lushang 有点:youdian 堵车:duche
+s009 | 大概:dagai num:20 分钟:fenzhong 到:dao
+s010 | 到:dao 了:le 给:gei 我:wo 发:fa 个:ge 消息:xiaoxi
+s011 | 好:hao 的:de 没问题:meiwenti
+s012 | 你:ni 明天:mingtian 有空:youkong 吗:ma ？
+s013 | 上午:shangwu 要:yao 开会:kaihui ， 下午:xiawu 可以:keyi
+s014 | 那:na 我们:women num:3 点:dian 见:jian
+s015 | 在:zai 哪里:nali 见:jian ？
+s016 | 老:lao 地方:difang 就行:jiuxing
+s017 | 记得:jide 带:dai 上:shang 那:na 本:ben 书:shu
+s018 | 哪:na 本:ben ？
+s019 | 上次:shangci 你:ni 说:shuo 想:xiang 看:kan 的:de 那:na 本:ben
+s020 | 啊:a ， 想:xiang 起来:qilai 了:le
+s021 | 我:wo 刚:gang 下班:xiaban
+s022 | 辛苦:xinku 了:le emoji:😀
+s023 | 周末:zhoumo 打算:dasuan 干嘛:ganma ？
+s024 | 还:hai 没:mei 想好:xianghao ， 你:ni 呢:ne
+s025 | 我:wo 想:xiang 去:qu 爬山:pashan
+s026 | 天气:tianqi 预报:yubao 说:shuo 有:you 雨:yu
+s027 | 那:na 改:gai 成:cheng 看:kan 电影:dianying 吧:ba
+s028 | 最近:zuijin 有:you 什么:shenme 好看:haokan 的:de ？
+s029 | 我:wo 查:cha 一下:yixia 再:zai 告诉:gaosu 你:ni
+s030 | 行:xing ， 不:bu 着急:zhaoji
+s031 | 妈:ma ， 我:wo 到家:daojia 了:le
+s032 | 吃饭:chifan 了:le 没:mei ？
+s033 | 刚:gang 吃:chi 完:wan
+s034 | 天:tian 冷:leng 了:le ， 多:duo 穿:chuan 点:dian
+s035 | 知道:zhidao 了:le ， 你:ni 也:ye 是:shi
+s036 | 周六:zhouliu 回来:huilai 吃饭:chifan 吗:ma ？
+s037 | 回:hui ， 想:xiang 吃:chi 你:ni 做:zuo 的:de 红烧肉:hongshaorou
+s038 | 好:hao ， 我:wo 提前:tiqian 去:qu 买菜:maicai
+s039 | 需要:xuyao 我:wo 带:dai 点:dian 什么:shenme 吗:ma ？
+s040 | 不用:buyong ， 人:ren 回来:huilai 就行:jiuxing
+s041 | 快递:kuaidi 帮:bang 我:wo 拿:na 一下:yixia 好:hao 吗:ma ？
+s042 | 取件码:qujianma 是:shi num:5826
+s043 | 收到:shoudao ， 晚上:wanshang 给:gei 你:ni
+s044 | 钱:qian 我:wo 转:zhuan 给:gei 你:ni 了:le
+s045 | 多少:duoshao 钱:qian ？
+s046 | 一共:yigong num:86 块:kuai
+s047 | 你:ni 查收:chashou 一下:yixia
+s048 | 这个:zhege 周末:zhoumo 要:yao 加班:jiaban
+s049 | 又:you 加班:jiaban 啊:a
+s050 | 没办法:meibanfa ， 项目:xiangmu 赶:gan 进度:jindu
+s051 | 注意:zhuyi 身体:shenti ， 别:bie 熬夜:aoye
+s052 | 会议:huiyi 改到:gaidao 几点:jidian 了:le ？
+s053 | 改到:gaidao 下午:xiawu num:4 点:dian 半:ban
+s054 | 会议室:huiyishi 还是:haishi 原来:yuanlai 那个:nage
+s055 | 材料:cailiao 我:wo 已经:yijing 发:fa 到:dao 群里:qunli 了:le
+s056 | 麻烦:mafan 你:ni 帮:bang 我:wo 看看:kankan
+s057 | 第:di num:2 页:ye 的:de 数据:shuju 好像:haoxiang 不对:budui
+s058 | 我:wo 再:zai 核对:hedui 一下:yixia
+s059 | 改好:gaihao 了:le ， 重新:chongxin 发:fa 你:ni 了:le
+s060 | 可以:keyi ， 就:jiu 这样:zheyang
+s061 | en:ok
+s062 | en:ok ， 那:na 明天:mingtian 见:jian
+s063 | 发:fa 我:wo 一个:yige en:link 吧:ba
+s064 | 这个:zhege en:bug 修好:xiuhao 了:le 吗:ma ？
+s065 | 我:wo 在:zai 写:xie en:ppt
+s066 | 帮:bang 我:wo 订:ding 个:ge 外卖:waimai
+s067 | 要:yao 不:bu 要:yao 加:jia 辣:la ？
+s068 | 微辣:weila 就好:jiuhao ， 谢谢:xiexie
+s069 | 电梯:dianti 坏:huai 了:le ， 走:zou 楼梯:louti 上来:shanglai
+s070 | 门:men 没:mei 锁:suo ， 直接:zhijie 进来:jinlai
+s071 | 你:ni 到:dao 哪:na 了:le ？
+s072 | 刚:gang 过:guo 了:le 两:liang 个:ge 站:zhan
+s073 | 下:xia 雨:yu 了:le ， 带:dai 伞:san 了:le 吗:ma ？
+s074 | 没:mei 带:dai ， 在:zai 地铁口:ditiekou 等:deng 你:ni
+s075 | 生日:shengri 快乐:kuaile ！ emoji:😀
+s076 | 谢谢:xiexie 大家:dajia
+s077 | 礼物:liwu 很:hen 喜欢:xihuan
+s078 | 下次:xiaci 一起:yiqi 出去:chuqu 玩:wan
+s079 | 清单:qingdan ： nl 牛奶:niunai nl 鸡蛋:jidan nl 面包:mianbao
+s080 | 第一:diyi ， 先:xian 把:ba 文件:wenjian 备份:beifen nl 第二:dier ， 再:zai 升级:shengji
+s081 | 地址:dizhi 发:fa 你:ni ： nl num:3 号楼:haolou num:502
+s082 | 我:wo 先:xian 睡:shui 了:le ， 晚安:wanan
+s083 | 晚安:wanan ， 早点:zaodian 休息:xiuxi
+s084 | 早上:zaoshang 好:hao
+s085 | 起床:qichuang 了:le 没:mei ？
+s086 | 马上:mashang 出门:chumen
+s087 | 别:bie 忘:wang 了:le 带:dai 钥匙:yaoshi
+s088 | 身份证:shenfenzheng 也:ye 带:dai 上:shang
+s089 | 票:piao 买:mai 好:hao 了:le
+s090 | 几点:jidian 的:de 车:che ？
+s091 | num:10 点:dian num:45 ， 别:bie 迟到:chidao
+s092 | 我:wo 看:kan 了:le 一下:yixia ， 没有:meiyou 问题:wenti
+s093 | 你:ni 觉得:juede 怎么样:zenmeyang ？
+s094 | 我:wo 觉得:juede 挺:ting 好:hao 的:de
+s095 | 再:zai 考虑:kaolv 考虑:kaolv
+s096 | 过:guo 两天:liangtian 给:gei 你:ni 答复:dafu
+s097 | 手机:shouji 快:kuai 没电:meidian 了:le
+s098 | 充电器:chongdianqi 在:zai 桌子:zhuozi 上:shang
+s099 | 帮:bang 我:wo 拍:pai 张:zhang 照片:zhaopian
+s100 | 发过来:faguolai 看看:kankan
+s101 | 拍得:paide 不错:bucuo ！
+s102 | 今天:jintian 忙:mang 不:bu 忙:mang ？
+s103 | 还:hai 行:xing ， 就是:jiushi 事:shi 有点:youdian 多:duo
+s104 | 中午:zhongwu 一起:yiqi 吃饭:chifan 吗:ma ？
+s105 | 食堂:shitang 还是:haishi 外面:waimian ？
+s106 | 外面:waimian 吧:ba ， 换换:huanhuan 口味:kouwei
+s107 | 楼下:louxia 新:xin 开:kai 了:le 家:jia 面馆:mianguan
+s108 | 那:na 就:jiu 去:qu 试试:shishi
+s109 | 排队:paidui 的:de 人:ren 好多:haoduo
+s110 | 要:yao 不:bu 换:huan 一家:yijia ？
+s111 | 没事:meishi ， 等:deng 一会儿:yihuier
+s112 | 我:wo 占:zhan 到:dao 位置:weizhi 了:le
+s113 | 靠窗:kaochuang 那:na 桌:zhuo
+s114 | 你:ni 的:de 钥匙:yaoshi 落:luo 在:zai 我:wo 这儿:zheer 了:le
+s115 | 晚上:wanshang 给:gei 你:ni 送:song 过去:guoqu
+s116 | 不用:buyong 急:ji ， 明天:mingtian 拿:na 也:ye 行:xing
+s117 | 医院:yiyuan 挂号:guahao 挂:gua 上:shang 了:le 吗:ma ？
+s118 | 挂:gua 的:de 是:shi 周三:zhousan 上午:shangwu
+s119 | 到时候:daoshihou 我:wo 陪:pei 你:ni 去:qu
+s120 | 孩子:haizi 放学:fangxue 谁:shui 接:jie ？
+s121 | 我:wo 去:qu 接:jie 吧:ba
+s122 | 老师:laoshi 说:shuo 要:yao 带:dai 彩笔:caibi
+s123 | 家里:jiali 还:hai 有:you 吗:ma ？
+s124 | 没有:meiyou 了:le ， 路上:lushang 买:mai 一盒:yihe
+s125 | 水费:shuifei 交:jiao 了:le 没:mei ？
+s126 | 昨天:zuotian 就:jiu 交:jiao 了:le
+s127 | 空调:kongtiao 好像:haoxiang 不:bu 太:tai 制冷:zhileng
+s128 | 叫:jiao 师傅:shifu 来:lai 看看:kankan
+s129 | 约:yue 的:de 明天:mingtian num:2 点:dian
+s130 | 你:ni 在:zai 家:jia 吗:ma ？
+s131 | 在:zai 的:de ， 放心:fangxin
+s132 | 刚才:gangcai 电话:dianhua 没:mei 听到:tingdao
+s133 | 怎么:zenme 了:le ？
+s134 | 想:xiang 问问:wenwen 那个:nage 事:shi 办:ban 得:de 怎么样:zenmeyang
+s135 | 差不多:chabuduo 了:le ， 就:jiu 差:cha 签字:qianzi
+s136 | 太:tai 好:hao 了:le ！
+s137 | 改天:gaitian 请:qing 你:ni 喝:he 咖啡:kafei
+s138 | 说话:shuohua 算数:suanshu
+s139 | 当然:dangran
+s140 | 最近:zuijin 睡眠:shuimian 不:bu 太:tai 好:hao
+s141 | 少:shao 看:kan 点:dian 手机:shouji
+s142 | 你:ni 说:shuo 得:de 对:dui
+s143 | 周末:zhoumo 去:qu 公园:gongyuan 走走:zouzou 吧:ba
+s144 | 带:dai 上:shang 相机:xiangji
+s145 | 樱花:yinghua 应该:yinggai 开:kai 了:le
+s146 | 人:ren 肯定:kending 很多:henduo
+s147 | 那:na 就:jiu 早点:zaodian 去:qu
+s148 | 早上:zaoshang num:8 点:dian 门口:menkou 见:jian
+s149 | 好:hao ， 不见不散:bujianbusan
+s150 | 我:wo 把:ba 链接:lianjie 发:fa 你:ni
+s151 | 打:da 不:bu 开:kai 啊:a
+s152 | 你:ni 复制:fuzhi 到:dao 浏览器:liulanqi 试试:shishi
+s153 | 可以:keyi 了:le ， 谢啦:xiela
+s154 | 密码:mima 改:gai 过:guo 了:le
+s155 | 一会儿:yihuier 当面:dangmian 告诉:gaosu 你:ni
+s156 | 别:bie 在:zai 群里:qunli 发:fa
+s157 | 明白:mingbai
+s158 | 方案:fangan 我:wo 看:kan 过:guo 了:le
+s159 | 整体:zhengti 没:mei 问题:wenti ， 细节:xijie 再:zai 调调:tiaotiao
+s160 | 哪些:naxie 地方:difang ？
+s161 | 预算:yusuan 那:na 一块:yikuai
+s162 | 我:wo 晚上:wanshang 改:gai
+s163 | 不用:buyong 太:tai 晚:wan
+s164 | 收到:shoudao ， 辛苦:xinku 了:le
+s165 | 快递:kuaidi 显示:xianshi 已:yi 签收:qianshou
+s166 | 可是:keshi 我:wo 没:mei 收到:shoudao
+s167 | 问问:wenwen 门卫:menwei
+s168 | 找到:zhaodao 了:le ， 在:zai 架子:jiazi 上:shang
+s169 | 吓:xia 我:wo 一跳:yitiao
+s170 | 健身房:jianshenfang 今天:jintian 去:qu 不:bu 去:qu ？
+s171 | 腿:tui 还:hai 酸:suan 着:zhe 呢:ne
+s172 | 那:na 就:jiu 休息:xiuxi 一天:yitian
+s173 | 猫:mao 粮:liang 快:kuai 吃:chi 完:wan 了:le
+s174 | 网上:wangshang 下单:xiadan 了:le
+s175 | 大概:dagai 后天:houtian 到:dao
+s176 | 它:ta 又:you 把:ba 杯子:beizi 打翻:dafan 了:le
+s177 | 拿:na 它:ta 没办法:meibanfa
+s178 | 发:fa 张:zhang 照片:zhaopian 看看:kankan
+s179 | 太:tai 可爱:keai 了:le ！
+s180 | 车子:chezi 该:gai 保养:baoyang 了:le
+s181 | 周五:zhouwu 开:kai 过去:guoqu
+s182 | 油费:youfei 又:you 涨:zhang 了:le
+s183 | 坐:zuo 地铁:ditie 算了:suanle
+s184 | 演唱会:yanchanghui 的:de 票:piao 抢:qiang 到:dao 了:le ！
+s185 | 几:ji 号:hao 的:de ？
+s186 | 下:xia 个:ge 月:yue num:16 号:hao
+s187 | 我:wo 先:xian 记:ji 一下:yixia
+s188 | 房租:fangzu 该:gai 交:jiao 了:le
+s189 | 知道:zhidao ， 月底:yuedi 前:qian 转:zhuan
+s190 | 帮:bang 我:wo 带:dai 杯:bei 豆浆:doujiang
+s191 | 要:yao 甜:tian 的:de 还是:haishi 原味:yuanwei ？
+s192 | 原味:yuanwei 就行:jiuxing

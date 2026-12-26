@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="list_separator">, </string>
+    <string name="home_done_mark">✓ </string>
+    <string name="home_enable">Enable keyboard</string>
+    <string name="home_enabled">msime-android is enabled</string>
+    <string name="home_enable_summary">Enable msime-android in system settings</string>
+    <string name="home_select">Choose keyboard</string>
+    <string name="home_selected">Current keyboard: msime-android</string>
+    <string name="home_select_summary">Switch to msime-android</string>
+    <string name="home_settings">Settings</string>
+    <string name="home_settings_summary">Layout, theme, gestures, fuzzy pinyin, helpcode, mixed input</string>
+    <string name="home_dictionary">User dictionary and quick phrases</string>
+    <string name="home_dictionary_summary">Browse, import, export and manage phrases</string>
+    <string name="home_licenses">Open-source licenses and credits</string>
+    <string name="home_licenses_summary">LGPL-2.1-or-later · Shell adapted from fcitx5-android</string>
+    <string name="home_licenses_message">msime-android is released under LGPL-2.1-or-later.\n\nThe interface and interaction are adapted from fcitx5-android (LGPL-2.1-or-later, Copyright 2021-2026 Fcitx5 for Android Contributors). Only its Android shell design is used; the input engine is this project\'s own C++ code.\n\nSee LICENSE and NOTICE.md in the repository.</string>
+    <string name="home_close">Close</string>
+    <string name="home_subtitle">msime-android · Native C++ engine</string>
+    <string name="home_try_hint">Tap here to try the keyboard</string>
+    <string name="home_start">Get started</string>
+    <string name="home_overview">Full pinyin / Double pinyin / 9-key / 14-key / 18-key / Wubi / Zhuyin\nAbbreviated pinyin · Sentences · Fuzzy pinyin · Helpcode · User dictionary\nClipboard · Symbols · Emoji · Quick phrases · Date and time · V mode\n\nTips: long-press a letter for symbols (fcitx5 style); swipe a letter up or down for its corner symbol;\nlong-press a candidate to pin, delete or copy it; tap ⌄ on the candidate bar to expand the grid;\nlong-press comma, space or enter for a menu; swipe space left or right to page or move the cursor.</string>
+    <string name="section_toolbar_entry">Toolbar</string>
+    <string name="section_gestures_entry">Gestures</string>
+    <string name="section_schema_entry">Input scheme</string>
+    <string name="section_helpcode_entry">Helpcode</string>
+    <string name="synonyms_one_handed">one-handed</string>
+    <string name="synonyms_layouts">double pinyin layout</string>
+    <string name="synonyms_tables">full pinyin helpcode,double pinyin helpcode,custom helpcode,code table</string>
+    <string-array name="theme_preset_names">
+        <item>Metasequoia green</item>
+        <item>Indigo</item>
+        <item>Wisteria</item>
+        <item>Sakura</item>
+        <item>Amber</item>
+        <item>Teal</item>
+        <item>Graphite</item>
+        <item>Rose</item>
+    </string-array>
+    <bool name="english_settings">true</bool>
+</resources>

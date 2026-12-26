@@ -22,10 +22,11 @@ PunctuationEdit type_punctuation(Typing &typing, PunctuationPolicy &policy, cons
     context.composing = typing.composing();
     if (context.composing) {
         if (typing.options().mode != InputMode::English) {
+            context.japanese = japanese_prefix(typing.options(), typing.composition().view()).has_value();
             auto taken = typing.input_letter(key);
             if (taken.accepted) return {{}, std::move(taken.committed), {}, false};
         }
-        committed = finish_composition(typing);
+        committed = finish_composition(typing, context.highlight);
         if (context.before) *context.before += committed;
     }
     return widened(policy.press(key, typing.options(), context), committed, shown, typing.options());
