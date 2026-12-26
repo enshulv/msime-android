@@ -11,8 +11,8 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.LinearLayout
-import androidx.core.content.ContextCompat
 import app.msime.android.R
+import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 
 private const val BUTTON_DP = 48f
@@ -44,6 +44,8 @@ class OneHandedFrame @JvmOverloads constructor(context: Context, attrs: Attribut
         addView(sideBar, LayoutParams(0, 0))
     }
 
+    fun refreshColors() = showSideBar()
+
     private fun button(description: Int, onClick: () -> Unit): ImageButton {
         val size = Ui.dp(context, BUTTON_DP)
         return ImageButton(context).apply {
@@ -56,7 +58,7 @@ class OneHandedFrame @JvmOverloads constructor(context: Context, attrs: Attribut
 
     private fun showSideBar() {
         sideBar.visibility = if (mode == OneHanded.OFF) View.GONE else View.VISIBLE
-        val tint = ContextCompat.getColor(context, R.color.kb_sub)
+        val tint = ThemeManager.keyboardPalette(context).candidateText
         switchSide.setImageResource(
             if (mode == OneHanded.RIGHT) R.drawable.ic_material_chevron_left else R.drawable.ic_material_chevron_right
         )

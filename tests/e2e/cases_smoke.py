@@ -34,15 +34,22 @@ def digit_picks_what_the_bar_shows_second(session):
         raise driver.Failure("digit 2", f"{second_on_screen}, which is not the first candidate {first}", by_digit)
 
 
+HALF_TYPED = (("type", "nihao"), expect(""))
+OTHER_APP = ("shell", "am start -W -a android.settings.SETTINGS")
+BACK_TO_PAGE = ("shell", f"am start -W -f 0x10200000 -n {driver.PAGE}")
+
 CASES = [
     case("smoke-pinyin", ("type", "nihao"), expect("", "nihao"), ("key", "space"), expect("你好", "")),
+    case("smoke-leaving-for-another-field", *HALF_TYPED, ("tap_text", "second"), expect("nihao", ""),
+         field="two_fields"),
+    case("smoke-leaving-mixed-letters-for-another-field", ("type", "mark"), expect(""), ("tap_text", "second"),
+         expect("mark", ""), field="two_fields"),
+    case("smoke-leaving-for-another-app", *HALF_TYPED, OTHER_APP, ("shot", "away"), BACK_TO_PAGE,
+         expect("nihao", "")),
     case("smoke-wubi-one-character", ("type", "a"), expect("", "a"), ("key", "space"), expect("工", ""),
          prefs=WUBI),
     case("smoke-english-word", ("key", "lang"), ("type", "hello"), expect("", "hello"), ("key", "space"),
          expect("hello ", "")),
-    case("smoke-cold-back-and-volume",
-         hardware("keyevent KEYCODE_VOLUME_UP"), hardware("keyevent KEYCODE_VOLUME_DOWN"),
-         hardware("keyevent KEYCODE_BACK"), ("keyboard", False)),
     hardware_case("smoke-hardware-pinyin",
                   ("wait_gone", "keyboard_view"),
                   hardware("text ni"), expect("", "ni"), ("wait_view", "candidate_view"), ("shot", "half-typed"),

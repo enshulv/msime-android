@@ -1,5 +1,6 @@
 package app.msime.android.settings
 
+import app.msime.android.settings.ChineseScheme
 import app.msime.android.testing.FakeContext
 import app.msime.android.testing.assertMatchesGolden
 import org.junit.Assert.assertEquals
@@ -72,8 +73,8 @@ class SettingsStoreTest {
         )
         val numbers = listOf(
             SettingsStore.KEYBOARD_26, SettingsStore.KEYBOARD_9, SettingsStore.KEYBOARD_14,
-            SettingsStore.KEYBOARD_18, SettingsStore.SCHEME_QUANPIN, SettingsStore.SCHEME_SHUANGPIN,
-            SettingsStore.SCHEME_WUBI, SettingsStore.SCHEME_ZHUYIN, SettingsStore.FEEDBACK_FOLLOW_SYSTEM,
+            SettingsStore.KEYBOARD_18, ChineseScheme.QUANPIN.stored, ChineseScheme.SHUANGPIN.stored,
+            ChineseScheme.WUBI.stored, ChineseScheme.ZHUYIN.stored, SettingsStore.FEEDBACK_FOLLOW_SYSTEM,
             SettingsStore.FEEDBACK_ENABLED, SettingsStore.FEEDBACK_DISABLED, SettingsStore.SWIPE_SYMBOL_NONE,
             SettingsStore.SWIPE_SYMBOL_DOWN, SettingsStore.SWIPE_SYMBOL_UP, SettingKeys.AndroidClipboardLimit.DEFAULT
         )
@@ -81,6 +82,33 @@ class SettingsStoreTest {
             "settings-names",
             (names + numbers + SettingKeys.AndroidClipboardLimit.ALLOWED).joinToString("") { "$it\n" }
         )
+    }
+
+    @Test
+    fun settersWriteTheirKeys() {
+        store.setKeyboardType(2)
+        store.setChineseScheme(3)
+        store.setShuangpinScheme(4)
+        store.setFuzzyRules(5)
+        store.setInt("i", 6)
+        store.setBool("b", true)
+        store.setString("s", "v")
+        assertEquals(
+            mapOf<String, Any>(
+                "keyboard_type" to 2,
+                "chinese_scheme" to 3,
+                "shuangpin_scheme" to 4,
+                "fuzzy_rules" to 5,
+                "i" to 6,
+                "b" to true,
+                "s" to "v"
+            ),
+            values
+        )
+        assertEquals(6, store.getInt("i", 0))
+        assertEquals("v", store.getString("s", ""))
+        assertEquals(true, store.getBool("b", false))
+        assertEquals(2, store.raw().getInt("keyboard_type", 0))
     }
 
     @Test

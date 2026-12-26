@@ -1,0 +1,3 @@
+nativeAttach (JJ)V static=true
+nativeFree (J)V static=true
+nativeOpen (Ljava/lang/String;)J static=true

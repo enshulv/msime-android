@@ -1,0 +1,4 @@
+nativeClose (J)V static=true
+nativeLookup (JLjava/lang/String;I)Ljava/lang/String; static=true
+nativeOpen (Ljava/lang/String;)J static=true
+nativePhrase (JLjava/lang/String;)Ljava/lang/String; static=true

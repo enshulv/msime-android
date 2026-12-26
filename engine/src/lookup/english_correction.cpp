@@ -52,13 +52,15 @@ std::vector<EnglishWord> EnglishCorrector::correct(std::string_view typed) const
         const size_t distance = edit_distance(lower, to_lower_ascii(word.text));
         if (distance <= kFurthest) near.emplace_back(distance, &word);
     }
-    const auto wanted = near.begin() + static_cast<std::ptrdiff_t>(std::min<size_t>(near.size(), kMostCorrections));
-    std::partial_sort(near.begin(), wanted, near.end(), [](const auto &a, const auto &b) {
-        return std::tie(a.first, b.second->weight, a.second->text) <
-               std::tie(b.first, a.second->weight, b.second->text);
-    });
+    const size_t kept = std::min(near.size(), kMostCorrections);
+    std::partial_sort(near.begin(), near.begin() + static_cast<std::ptrdiff_t>(kept), near.end(),
+                      [](const auto &a, const auto &b) {
+                          return std::tie(a.first, b.second->weight, a.second->text) <
+                                 std::tie(b.first, a.second->weight, b.second->text);
+                      });
     std::vector<EnglishWord> out;
-    for (auto it = near.begin(); it != wanted; ++it) out.push_back(*it->second);
+    out.reserve(kept);
+    for (size_t i = 0; i < kept; ++i) out.push_back(*near[i].second);
     return out;
 }
 

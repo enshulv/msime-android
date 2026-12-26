@@ -24,17 +24,28 @@ struct MixedInput {
 };
 
 struct LocalCandidates {
+    std::string reading_line;
+    std::vector<GridChoice> choices;
     std::vector<Candidate> candidates;
     std::vector<Segment> segments;
     std::optional<MixedInput> mixed;
     HelpcodeSplit helpcode;
+    const HelpcodeTable *syllable_table = nullptr;
     std::string pinyin;
+    std::string kana;
+    std::string grid_slot;
     bool taken_by_mode = false;
+    SentenceChoices sentences;
+    char mode = '\0';
 
     void forget() {
         candidates.clear();
         segments.clear();
         mixed.reset();
+        reading_line.clear();
+        choices.clear();
+        sentences = {};
+        grid_slot.clear();
     }
 };
 
@@ -46,9 +57,13 @@ std::vector<Candidate> present(const LocalCandidates &local, const arrangement::
 
 std::vector<Candidate> arranged(const MixedInput &mixed, arrangement::MixedSources sources);
 
-std::string spelled_preedit(const std::vector<Candidate> &candidates, std::string preedit);
+std::string preedit(const LocalCandidates &local, const std::vector<Candidate> &shown, const ModeSet &modes,
+                    const SchemeSet &schemes, const SessionOptions &options, const CompositionView &composition,
+                    bool full_pinyin);
 CompositionReading read_composition(const LocalCandidates &local, const Scheme &scheme, const SessionOptions &options,
                                     uint64_t version);
+
+std::string reading_key(const CompositionReading &reading, const std::string &raw);
 
 } // namespace pipeline
 } // namespace msime

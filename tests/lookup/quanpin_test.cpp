@@ -2,6 +2,8 @@
 
 #include "msime/lookup/fuzzy.h"
 
+#include <utility>
+
 int main(int argc, char **argv) {
     {
         Fixture fixture(argc, argv, "quanpin");
@@ -40,6 +42,19 @@ int main(int argc, char **argv) {
                 CHECK(committed == "你好");
                 CHECK(std::string(msime_raw(s)) == "shijie");
             }
+        }
+
+        for (const auto &[keys, first] : {std::pair<const char *, const char *>{"chuangqianmingyue", "床前明月"},
+                                          {"makesi", "马克思"},
+                                          {"makesizhu", "马克思祝"},
+                                          {"zhonghuaren", "中华人"},
+                                          {"zhonghuarenmingongheguo", "中华人民共和国"},
+                                          {"shuangpin", "双拼"},
+                                          {"menshizhongguoren", "门是中国人"}}) {
+            msime_clear(s);
+            type_letters(s, keys);
+            std::printf("%s -> %s\n", keys, join_candidates(s, 3).c_str());
+            CHECK(msime_candidate_count(s) > 0 && msime_candidate_text(s, 0) == std::string(first));
         }
 
         // jianpin
