@@ -29,7 +29,8 @@ int msime_init(MsimeSession *session, const char *pinyin_dict_path, const char *
         if (slash != std::string::npos) dir.resize(slash);
         load_local_tables(dir);
     }
-    if (english_dict_path && *english_dict_path) session->english.load(english_dict_path);
+    if (english_dict_path && *english_dict_path)
+        session->english.load(english_dict_path, msime::Dictionary::Contents::English);
     if (user_data_directory && *user_data_directory) session->attach(learning::UserData::open(user_data_directory));
     session->session.refresh();
     return ok ? 1 : 0;

@@ -37,9 +37,8 @@ std::vector<EnglishWord> all_words(const Dictionary &english) {
     std::vector<EnglishWord> words;
     words.reserve(english.size());
     for (char initial = 'a'; initial <= 'z'; ++initial) {
-        for (const auto *item : english.lookup_raw_prefix(std::string(1, initial), english.size())) {
-            words.push_back({item->value, item->weight});
-        }
+        english.each_word(std::string(1, initial),
+                          [&](const std::string &text, int32_t weight) { words.push_back({text, weight}); });
     }
     return words;
 }

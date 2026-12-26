@@ -17,7 +17,7 @@ int main(int argc, char **argv) {
             CHECK(parsed.syllables.size() == 1);
             CHECK(parsed.syllables.size() == 1 && parsed.syllables[0].text == "ㄋㄧˇ");
             CHECK(parsed.display() == "ㄋㄧˇ");
-            std::string zhuyin_dict = dict_dir + "/zhuyin.dict";
+            std::string zhuyin_dict = dict_dir + "/zhuyin.msd";
             CHECK(msime_load_zhuyin_dict(s, zhuyin_dict.c_str()) == 1);
             msime_clear(s);
             msime_set_scheme(s, 4);

@@ -47,16 +47,14 @@ struct Session::Impl {
         shown = pipeline::present(local, externals, composition, scheme(), options);
     }
     void find_local() {
+        resources.trim_word_caches();
         const Query query{
             composition.view(), options, scheme().traits(), resources, fixed_time ? *fixed_time : local_now(),
             context.text()};
         local = pipeline::find_local(query, modes, scheme(), lookup, t9, local.helpcode);
     }
 
-    void reset_grid_caches() {
-        lookup.reset();
-        t9.reset();
-    }
+    void reset_grid_caches() { lookup.reset(); }
 };
 
 Session::Session() : impl_(std::make_unique<Impl>()) {}

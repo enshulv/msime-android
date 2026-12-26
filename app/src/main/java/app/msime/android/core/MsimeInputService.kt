@@ -151,12 +151,12 @@ class MsimeInputService :
             AssetInstaller.installIfNeeded(this)
             val dictDir = AssetInstaller.dictDir(this)
             target.init(
-                File(dictDir, "pinyin.dict").absolutePath,
-                File(dictDir, "english.dict").absolutePath,
+                File(dictDir, "pinyin.msd").absolutePath,
+                File(dictDir, "english.msd").absolutePath,
                 AssetInstaller.userDataDir(this).absolutePath
             )
             target.importUserDictionary(AssetInstaller.userDictFile(this).absolutePath)
-            target.loadZhuyin(File(dictDir, "zhuyin.dict").absolutePath)
+            target.loadZhuyin(File(dictDir, "zhuyin.msd").absolutePath)
             QuickPhraseLoader(
                 { settings.getString(SettingsStore.K_QUICK_PHRASES, "") },
                 target::importQuickPhrases,

@@ -7,7 +7,7 @@ int main(int argc, char **argv) {
         const std::string dict_dir = fixture.dict_dir;
         // ---------- wubi ----------
         {
-            std::string wubi_dict = dict_dir + "/wubi.dict";
+            std::string wubi_dict = dict_dir + "/wubi86.msd";
             CHECK(msime_load_wubi_dict(s, wubi_dict.c_str()) == 1);
             msime_clear(s);
             msime_set_scheme(s, 3);
