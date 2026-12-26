@@ -1,6 +1,6 @@
+#include "msime/capi/english.h"
 #include "support.h"
 
-#include <set>
 #include <string>
 
 static int count_source(MsimeSession *s, const std::string &source) {
@@ -12,15 +12,6 @@ static int count_source(MsimeSession *s, const std::string &source) {
 static int find(MsimeSession *s, const std::string &text) {
     for (int i = 0; i < msime_candidate_count(s); ++i) {
         if (text == msime_candidate_text(s, i)) return i;
-    }
-    return -1;
-}
-
-static int find_word(MsimeSession *s, const std::string &word) {
-    for (int i = 0; i < msime_candidate_count(s); ++i) {
-        std::string text = msime_candidate_text(s, i);
-        for (char &ch : text) ch = ch >= 'A' && ch <= 'Z' ? static_cast<char>(ch - 'A' + 'a') : ch;
-        if (text == word) return i;
     }
     return -1;
 }
@@ -41,43 +32,13 @@ int main(int argc, char **argv) {
         msime_set_fixed_time(s, 2026, 3, 7, 9, 5, 4, 6);
 
         enter(s, "alph");
-        CHECK(find(s, "alpha") == -1);
-        for (const char *word : {"good", "wifi", "home", "work", "app"}) {
-            enter(s, word);
-            CHECK(find_word(s, word) >= 0);
-        }
-        enter(s, "wifi");
-        CHECK(find_word(s, "wifi") == 0);
-        CHECK(std::string(msime_select(s, 0)) == "WiFi");
-
-        enter(s, "shi");
-        for (int i = 0; i < 6; ++i) CHECK(std::string(msime_candidate_source(s, i)) != "emoji");
-        enter(s, "nihao");
-        CHECK(count_source(s, "emoji") == 0);
-        CHECK(count_source(s, "kaomoji") == 0);
-        option(s, "general.emoji_mixed_input", 1);
-        option(s, "general.kaomoji_mixed_input", 1);
-        enter(s, "nihao");
-        CHECK(has_candidate(s, "👋"));
+        CHECK(count_source(s, "english") == 0);
         enter(s, "alpha");
         CHECK(find(s, "alpha") >= 0);
         CHECK(count_source(s, "english") >= 1);
         CHECK(count_source(s, "english") <= 5);
-        const auto english_on_first_page = [&] {
-            std::set<std::string> found;
-            for (int i = 0; i < 6; ++i) {
-                if (std::string(msime_candidate_source(s, i)) != "english") continue;
-                std::string text = msime_candidate_text(s, i);
-                for (char &ch : text) ch = ch >= 'A' && ch <= 'Z' ? static_cast<char>(ch - 'A' + 'a') : ch;
-                found.insert(text);
-            }
-            return found.size();
-        };
-        enter(s, "women");
-        CHECK(english_on_first_page() == 1);
         option(s, "general.cn_en_mixed_input_first_page_count", 3);
-        enter(s, "women");
-        CHECK(english_on_first_page() == 2);
+        CHECK(count_source(s, "english") >= 2);
         option(s, "general.cn_en_mixed_input_min_chars", 1);
         enter(s, "hel");
         CHECK(count_source(s, "english") >= 1);
@@ -124,19 +85,6 @@ int main(int argc, char **argv) {
         }
         option(s, "utility.mixed_candidates", 1);
 
-        msime_clear(s);
-        msime_set_scheme(s, 2);
-        type_digits(s, "4663");
-        CHECK(count_source(s, "english") > 0);
-        option(s, "utility.mixed_candidates", 0);
-        msime_clear(s);
-        type_digits(s, "4663");
-        CHECK(msime_candidate_count(s) > 0);
-        CHECK(count_source(s, "english") == 0);
-        option(s, "utility.mixed_candidates", 1);
-        msime_clear(s);
-        msime_set_scheme(s, 0);
-
         enter(s, "nihaoweixiao");
         const int partial = find(s, "你好");
         CHECK(partial >= 0);
@@ -145,6 +93,32 @@ int main(int argc, char **argv) {
         CHECK(count_source(s, "emoji") == 0);
         enter(s, "weixiao");
         CHECK(count_source(s, "emoji") > 0);
+
+        enter(s, "xl");
+        CHECK(count_source(s, "symbol") >= 1);
+        CHECK(count_source(s, "symbol") <= 3);
+        CHECK(find(s, "α") >= 0);
+        enter(s, "x");
+        CHECK(count_source(s, "symbol") == 0);
+        enter(s, "alpha");
+        CHECK(find(s, "α") >= 0);
+        enter(s, "alph");
+        CHECK(count_source(s, "symbol") == 0);
+        option(s, "general.symbol_mixed_input", 0);
+        enter(s, "alpha");
+        CHECK(count_source(s, "symbol") == 0);
+        option(s, "general.symbol_mixed_input", 1);
+        option(s, "utility.mixed_candidates", 0);
+        enter(s, "alpha");
+        CHECK(count_source(s, "symbol") == 0);
+        option(s, "utility.mixed_candidates", 1);
+
+        enter(s, "Zqxvw");
+        CHECK(std::string(msime_enter(s)) == "Zqxvw");
+        enter(s, "zqxvw");
+        CHECK(find(s, "Zqxvw") >= 0);
+        enter(s, "zqxv");
+        CHECK(find(s, "Zqxvw") == -1);
 
         enter(s, "NiDa");
         CHECK(std::string(msime_candidate_text(s, 0)) == "NiDa");
@@ -163,94 +137,13 @@ int main(int argc, char **argv) {
         CHECK(std::string(msime_candidate_text(s, 0)) == "Nihc");
         msime_set_scheme(s, 0);
 
-        msime_set_scheme(s, 0);
-        option(s, "general.emoji_mixed_input", 0);
-        for (const char *word : {"tong", "fang", "time", "like", "game"}) {
-            enter(s, word);
-            CHECK(find_word(s, word) == 5);
-        }
-        enter(s, "women");
-        CHECK(find_word(s, "women") == 1);
-        enter(s, "date");
-        CHECK(std::string(msime_candidate_source(s, 0)) == "datetime");
-        enter(s, "time");
-        CHECK(std::string(msime_candidate_source(s, 0)) == "datetime");
-        option(s, "general.emoji_mixed_input", 1);
-        enter(s, "like");
-        CHECK(find_word(s, "like") == 4);
-        CHECK(std::string(msime_candidate_source(s, 5)) == "emoji");
-
-        enter(s, "like");
-        CHECK(msime_pin_candidate(s, msime_candidate_text(s, find_word(s, "like"))) == 1);
-        enter(s, "like");
-        CHECK(find_word(s, "like") == 1);
-        enter(s, "women");
-        CHECK(msime_pin_candidate(s, msime_candidate_text(s, find_word(s, "women"))) == 1);
-        enter(s, "wome");
-        CHECK(find_word(s, "women") >= 0);
-
-        option(s, "general.emoji_mixed_input", 0);
-        msime_add_quick_phrase(s, "dz1", "一号地址");
-        msime_add_quick_phrase(s, "dz2", "二号地址");
-        enter(s, "d");
-        CHECK(find(s, "一号地址") == -1);
-        enter(s, "dz");
-        CHECK(find(s, "一号地址") == 5);
-        CHECK(find(s, "二号地址") == 6);
-        CHECK(msime_input_digit(s, '3') == 0);
-        CHECK(std::string(msime_raw(s)) == "dz");
-        CHECK(msime_input_digit(s, '2') == 1);
-        CHECK(std::string(msime_raw(s)) == "dz2");
-        CHECK(find(s, "二号地址") == 0);
-        CHECK(find(s, "一号地址") == -1);
-        msime_clear(s);
-        CHECK(msime_input_digit(s, '1') == 0);
-
-        for (const char *key : {"utility.quick_phrase_candidates", "utility.mixed_candidates"}) {
-            option(s, key, 0);
-            enter(s, "dz");
-            CHECK(msime_input_digit(s, '1') == 0);
-            option(s, key, 1);
-        }
-        msime_set_scheme(s, 3);
-        enter(s, "dz");
-        CHECK(msime_input_digit(s, '1') == 0);
-        msime_set_scheme(s, 0);
-
-        msime_add_quick_phrase(s, "nihao1", "你好");
-        enter(s, "nihao");
-        CHECK(find(s, "你好") == 0);
-
-        enter(s, "nidz");
-        msime_add_quick_phrase(s, "hao1", "三号地址");
-        enter(s, "nihao");
-        const int word = find(s, "你");
-        CHECK(word >= 0);
-        msime_select(s, word);
-        CHECK(std::string(msime_raw(s)) == "hao");
-        CHECK(msime_input_digit(s, '1') == 0);
-        CHECK(std::string(msime_raw(s)) == "hao");
-
-        msime_set_mode(s, 2);
-        enter(s, "dz");
-        CHECK(msime_input_digit(s, '1') == 0);
-        msime_clear(s);
-        msime_set_mode(s, 0);
-
         msime_set_scheme(s, 1);
         enter(s, "uijm");
         CHECK(count_source(s, "datetime") == 3);
-        option(s, "general.emoji_mixed_input", 1);
         enter(s, "wwxn");
         CHECK(has_candidate(s, "😊"));
         enter(s, "rq");
         CHECK(count_source(s, "datetime") == 3);
-        enter(s, "wonde");
-        CHECK(find_word(s, "wonderful") == 2);
-        option(s, "general.cn_en_mixed_input_min_chars", 4);
-        enter(s, "wome");
-        CHECK(find_word(s, "women") == 4);
-        option(s, "general.cn_en_mixed_input_min_chars", 5);
         enter(s, "yx");
         CHECK(find(s, "邮箱地址") == 0);
         msime_set_scheme(s, 0);

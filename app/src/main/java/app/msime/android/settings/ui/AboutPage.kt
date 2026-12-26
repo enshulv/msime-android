@@ -4,7 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.widget.LinearLayout
 import app.msime.android.R
-import app.msime.android.settings.SettingCatalog
+import app.msime.android.settings.LocalizedCatalog
 import app.msime.android.settings.SettingControl
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
@@ -46,7 +46,7 @@ class AboutPage(private val context: Context, private val openDocument: (String)
     }
 
     private fun diagnostics(): String {
-        val schema = SettingCatalog.entries.first { it.key == SettingKeys.InputSchema.KEY }
+        val schema = LocalizedCatalog.entries(context).first { it.key == SettingKeys.InputSchema.KEY }
         val control = schema.control as SettingControl.Choice
         val stored = StoredSettings.read(SettingsStore(context).raw(), schema)
         return context.getString(

@@ -8,19 +8,44 @@ import android.content.Context
 import android.os.Looper
 import android.text.InputType
 import android.view.KeyEvent
+import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
+import android.view.inputmethod.InputConnectionWrapper
+import android.widget.TextView
+import app.msime.android.R
 import app.msime.android.core.MsimeEngine
 import app.msime.android.core.MsimeInputService
+import app.msime.android.editor.EditorModel
+import app.msime.android.editor.Editors
+import app.msime.android.editor.InputClient
+import app.msime.android.editor.TextEditorModel
+import app.msime.android.ime.CandidateLongPress
+import app.msime.android.ime.HardwareController
+import app.msime.android.ime.HardwareInput
 import app.msime.android.ime.InputController
+import app.msime.android.ime.InputPanelActions
+import app.msime.android.ime.KeyDispatch
+import app.msime.android.ime.KeyboardChrome
+import app.msime.android.ime.KeyboardFeatures
+import app.msime.android.ime.KeyboardScreen
 import app.msime.android.ime.KeyboardWindow
 import app.msime.android.ime.LanguageState
+import app.msime.android.ime.PanelHost
+import app.msime.android.ime.QuickModes
 import app.msime.android.ime.ServiceHardwareSurface
+import app.msime.android.ime.Surface
+import app.msime.android.ime.UnifiedPanelController
 import app.msime.android.keyboard.CandidateView
+import app.msime.android.keyboard.ExpandedCandidateView
 import app.msime.android.keyboard.KeyAction
+import app.msime.android.keyboard.KeyPopup
 import app.msime.android.keyboard.KeyboardLayouts
+import app.msime.android.keyboard.KeyboardView
+import app.msime.android.panels.KeyboardPanel
 import app.msime.android.testing.EndOfTest
-import java.lang.reflect.Proxy
+import java.util.concurrent.ConcurrentLinkedQueue
 import org.robolectric.Robolectric
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
@@ -42,20 +67,43 @@ class RecordingWindow : KeyboardWindow {
     }
 }
 
-class ServiceHarness(inputType: Int = InputType.TYPE_CLASS_TEXT) {
+private object LoadFailures {
+    private val uncaught = ConcurrentLinkedQueue<String>()
+
+    init {
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            uncaught.add("${thread.name}: ${error.stackTraceToString()}")
+            previous?.uncaughtException(thread, error)
+        }
+    }
+
+    fun watch() = Unit
+
+    fun report(): String = (
+        uncaught + Thread.getAllStackTraces()
+            .filterKeys { it.name == "msime-init" || it == Thread.currentThread() }
+            .map { (thread, stack) -> "${thread.name} ${thread.state}\n" + stack.joinToString("\n") { "  at $it" } }
+        ).joinToString("\n")
+}
+
+class ServiceHarness(
+    inputType: Int = InputType.TYPE_CLASS_TEXT,
+    private val editor: EditorModel = Editors.unreadable()
+) {
+    constructor(editor: EditorModel) : this(editor.info.inputType, editor)
+
     val edits = mutableListOf<String>()
 
     val window = RecordingWindow()
 
-    private var settled = ""
-    private var composing = ""
-
-    val screen: String get() = settled + composing
+    val screen: String get() = editor.text
 
     fun editorLetsGoOfComposing() {
-        settled += composing
-        composing = ""
+        editor.connection.finishComposingText()
     }
+
+    private val watching = LoadFailures.watch()
 
     val service: MsimeInputService = Robolectric.buildService(MsimeInputService::class.java).create().get()
 
@@ -63,31 +111,106 @@ class ServiceHarness(inputType: Int = InputType.TYPE_CLASS_TEXT) {
         EndOfTest.release { if (field("engine") != null) service.onDestroy() }
         var waited = 0
         while (field("engineReady") != true) {
-            check(waited++ < 600) { "engine did not load" }
+            check(waited++ < 600) { "engine did not load\n" + LoadFailures.report() }
             Thread.sleep(50)
         }
         shadowOf(Looper.getMainLooper()).idle()
         hardwareSurface().window = window
-        val info = EditorInfo().also { it.inputType = inputType }
-        set("mStartedInputConnection", recorder())
+        val told = editor.framework.immediate
+        val info = if (told) EditorInfo().also { it.inputType = inputType } else editor.info
+        set("mStartedInputConnection", logged(editor.connection))
         set("mInputEditorInfo", info)
         service.onCreateInputView()
         service.onStartInput(info, false)
         service.onStartInputView(info, false)
         edits.clear()
+        if (!told) editor.attach(client())
+    }
+
+    private fun client() = object : InputClient {
+        override fun selectionChanged(
+            oldStart: Int,
+            oldEnd: Int,
+            start: Int,
+            end: Int,
+            composingStart: Int,
+            composingEnd: Int
+        ) = service.onUpdateSelection(oldStart, oldEnd, start, end, composingStart, composingEnd)
+
+        override fun restarted(info: EditorInfo) {
+            service.onStartInput(info, true)
+            service.onStartInputView(info, true)
+        }
+
+        override fun keyDown(code: Int, event: KeyEvent) = service.onKeyDown(code, event)
+
+        override fun keyUp(code: Int, event: KeyEvent) = service.onKeyUp(code, event)
     }
 
     val engine: MsimeEngine get() = field("engine") as MsimeEngine
 
+    val keys: KeyDispatch get() = field("keys") as KeyDispatch
+
+    private val ui: KeyboardScreen get() = field("screen") as KeyboardScreen
+
+    fun refreshView() = ui.update()
+
+    fun openSurface(surface: Surface) = ui.openSurface(surface)
+
+    fun openMenuPanel() = ui.openMenu()
+
+    fun panelActions(): KeyboardPanel.Actions = InputPanelActions({ input }, {}, {})
+
+    val rootView: View get() = ui.root!!
+
+    val menuPanel: View get() = ui.privately("menuPanel") as View
+
+    val keyPopup: KeyPopup get() = ui.popup!!
+
+    val expandedView: ExpandedCandidateView get() = ui.expanded!!
+
+    val preeditChip: View get() = ui.root!!.findViewById(R.id.preedit_chip)
+
+    val longPress: CandidateLongPress get() = keys.privately("longPress") as CandidateLongPress
+
+    fun dropCandidateView() {
+        dropped(ui, "candidates")
+    }
+
+    private fun Any.privately(name: String): Any? =
+        javaClass.getDeclaredField(name).also { it.isAccessible = true }.get(this)
+
+    private fun dropped(owner: Any, name: String) =
+        owner.javaClass.getDeclaredField(name).also { it.isAccessible = true }.set(owner, null)
+
+    val unified: UnifiedPanelController get() = field("unified") as UnifiedPanelController
     val input: InputController get() = field("input") as InputController
 
     val languageMode: Int get() = (field("languages") as LanguageState).mode
+
+    val overlay: View get() = ui.popupOverlay!!
+
+    fun candidateBarShown(): Boolean =
+        generateSequence(ui.root!!.findViewById<View>(R.id.candidate_view)) { it.parent as? View }
+            .all { it.visibility == View.VISIBLE }
+
+    val keyboardView: KeyboardView get() = ui.keyboard!!
+
+    val candidateStrip: CandidateView get() = ui.candidates!!
+
+    private fun views(view: View): List<View> = listOf(view) +
+        if (view is ViewGroup) (0 until view.childCount).flatMap { views(view.getChildAt(it)) } else emptyList()
+
+    fun menu(): List<String> = views(overlay).filterIsInstance<TextView>().map { it.text.toString() }
+
+    fun choose(label: String) =
+        views(overlay).filterIsInstance<TextView>().first { it.text.toString() == label }.performClick()
 
     val committed: List<String>
         get() = edits.filter { it.startsWith("commitText ") }.map { it.removePrefix("commitText ") }
 
     fun press(action: KeyAction, gesture: Int = KeyboardLayouts.ACTION_TAP) =
-        service.onKey(KeyboardLayouts.Key("", action), gesture)
+        keys.onKey(KeyboardLayouts.Key("", action), gesture)
 
     fun enterField(type: Int, options: Int = 0) {
         val info = EditorInfo().also {
@@ -103,39 +226,47 @@ class ServiceHarness(inputType: Int = InputType.TYPE_CLASS_TEXT) {
 
     private fun hardwareSurface() = (field("hardwareSurface\$delegate") as Lazy<*>).value as ServiceHardwareSurface
 
-    private fun recorder() = Proxy.newProxyInstance(
-        InputConnection::class.java.classLoader,
-        arrayOf(InputConnection::class.java)
-    ) { _, method, args ->
-        when (method.name) {
-            "commitText" -> {
-                edits.add("commitText ${args!![0]}")
-                settled += args[0]
-                composing = ""
-            }
-
-            "setComposingText" -> {
-                edits.add("setComposingText ${args!![0]}")
-                composing = args[0].toString()
-            }
-
-            "finishComposingText" -> editorLetsGoOfComposing()
-
-            "deleteSurroundingText" -> {
-                edits.add("delete ${args!![0]}")
-                settled = settled.dropLast(args[0] as Int)
-            }
-
-            "sendKeyEvent" -> (args!![0] as KeyEvent).let {
-                if (it.action == KeyEvent.ACTION_DOWN) edits.add("key ${it.keyCode}")
-            }
+    private fun logged(target: InputConnection): InputConnection = object : InputConnectionWrapper(target, false) {
+        override fun commitText(text: CharSequence, newCursorPosition: Int): Boolean {
+            edits.add("commitText $text")
+            return super.commitText(text, newCursorPosition)
         }
-        when (method.returnType) {
-            Boolean::class.javaPrimitiveType -> true
-            Int::class.javaPrimitiveType -> 0
-            else -> null
+
+        override fun setComposingText(text: CharSequence, newCursorPosition: Int): Boolean {
+            edits.add("setComposingText $text")
+            return super.setComposingText(text, newCursorPosition)
         }
-    } as InputConnection
+
+        override fun deleteSurroundingText(beforeLength: Int, afterLength: Int): Boolean {
+            edits.add("delete $beforeLength")
+            return super.deleteSurroundingText(beforeLength, afterLength)
+        }
+
+        override fun sendKeyEvent(event: KeyEvent): Boolean {
+            if (event.action == KeyEvent.ACTION_DOWN) edits.add("key ${event.keyCode}")
+            return super.sendKeyEvent(event)
+        }
+    }
+
+    fun tapAt(cursor: Int) {
+        val field = editor as TextEditorModel
+        val old = field.selectionEnd
+        field.tap(cursor)
+        service.onUpdateSelection(old, old, cursor, cursor, field.composingStart, field.composingEnd)
+    }
+
+    fun selectText(from: Int, to: Int) {
+        val field = editor as TextEditorModel
+        val old = field.selectionEnd
+        field.select(from, to)
+        service.onUpdateSelection(old, old, from, to, field.composingStart, field.composingEnd)
+    }
+
+    fun reportCursor() {
+        val field = editor as TextEditorModel
+        val at = field.selectionEnd
+        service.onUpdateSelection(-1, -1, at, at, field.composingStart, field.composingEnd)
+    }
 
     private fun declared(name: String) = generateSequence<Class<*>>(service.javaClass) { it.superclass }
         .flatMap { it.declaredFields.asSequence() }
@@ -145,6 +276,23 @@ class ServiceHarness(inputType: Int = InputType.TYPE_CLASS_TEXT) {
     private fun field(name: String): Any? = declared(name).get(service)
 
     private fun set(name: String, value: Any?) = declared(name).set(service, value)
-
-    val candidateStrip: CandidateView get() = field("candidateView") as CandidateView
 }
+
+private fun MsimeInputService.wired(name: String): Any? =
+    MsimeInputService::class.java.getDeclaredField(name).also { it.isAccessible = true }.get(this)
+
+val MsimeInputService.engineOrNull: MsimeEngine? get() = wired("engine") as MsimeEngine?
+
+val MsimeInputService.featureRegistry: KeyboardFeatures get() = wired("features") as KeyboardFeatures
+
+val MsimeInputService.panelHost: PanelHost get() = wired("panels") as PanelHost
+
+val MsimeInputService.chrome: KeyboardChrome get() = wired("chrome") as KeyboardChrome
+
+val MsimeInputService.hardwareInput: HardwareInput get() = wired("hardware") as HardwareInput
+
+val MsimeInputService.hardwareController: HardwareController
+    get() = hardwareInput.javaClass.getDeclaredField("controller").also { it.isAccessible = true }
+        .get(hardwareInput) as HardwareController
+
+val MsimeInputService.quickModes: QuickModes get() = wired("quickModes") as QuickModes

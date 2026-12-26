@@ -60,6 +60,19 @@ struct UserState::Applier {
     void forget_usage(const EntryId &id) const {
         state.counts_.erase(id_of(id));
         state.fixes_.erase(id_of(id));
+        if (id.kind == DictionaryKind::Pinyin) set_personal({id.key, id.text, 0});
+    }
+
+    void set_personal(const PersonalRecord &r) const {
+        const std::string id = table_id({r.key, r.text});
+        const PersonalRecord *old = state.personals_.find(id);
+        const int64_t change = std::max<int64_t>(r.count, 0) - (old ? old->count : 0);
+        if (change != 0 && (state.personal_totals_[r.text] += change) == 0) state.personal_totals_.erase(r.text);
+        if (r.count > 0) {
+            state.personals_.put(id, r);
+        } else {
+            state.personals_.erase(id);
+        }
     }
 
     void operator()(const EntryRecord &r) const {
@@ -105,12 +118,30 @@ struct UserState::Applier {
     void operator()(const RecentRecord &r) const {
         state.recents_.put(table_id({kind_id(r.context.kind), r.context.input}), r);
     }
-    void operator()(const PersonalRecord &r) const { state.personals_.put(table_id({r.key, r.text}), r); }
+    void operator()(const PersonalRecord &r) const { set_personal(r); }
     void operator()(const MetaRecord &r) const { state.metas_.put(r.name, r); }
 };
 
+int64_t UserState::personal(const std::string &key, const std::string &text) const {
+    const PersonalRecord *found = personals_.find(table_id({key, text}));
+    return found ? found->count : 0;
+}
+
+int64_t UserState::personal_total(const std::string &text) const {
+    const auto found = personal_totals_.find(text);
+    return found == personal_totals_.end() ? 0 : found->second;
+}
+
 void UserState::apply(const Record &record) {
     std::visit(Applier{*this}, record);
+}
+
+void UserState::drop_entry(const EntryId &id) {
+    entries_.erase(id_of(id));
+}
+
+bool UserState::holds_counted_entries() const {
+    return std::any_of(entries_.begin(), entries_.end(), [](const auto &item) { return item.second.counted; });
 }
 
 std::vector<Record> UserState::records() const {
@@ -154,6 +185,28 @@ int64_t UserState::count(const Context &context, const std::string &key, const s
 int64_t UserState::fixed_position(const Context &context, const std::string &key, const std::string &text) const {
     const FixRecord *found = in_context(fixes_.find(table_id({kind_id(context.kind), key, text})), context);
     return found ? found->position : 0;
+}
+
+std::vector<FixRecord> UserState::fixed(const Context &context) const {
+    std::vector<FixRecord> out;
+    for (const auto &item : fixes_) {
+        if (const FixRecord *found = in_context(&item.second, context)) out.push_back(*found);
+    }
+    return out;
+}
+
+const RecentRecord *UserState::recent(const Context &context) const {
+    return recents_.find(table_id({kind_id(context.kind), context.input}));
+}
+
+const std::string *UserState::slot(const std::string &scope, const std::string &key) const {
+    const SlotRecord *found = slots_.find(table_id({scope, key}));
+    return found ? &found->value : nullptr;
+}
+
+const std::string *UserState::order(const std::string &scope, const std::string &key) const {
+    const OrderRecord *found = orders_.find(table_id({scope, key}));
+    return found ? &found->value : nullptr;
 }
 
 const std::string *UserState::meta(const std::string &name) const {
