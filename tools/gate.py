@@ -58,7 +58,7 @@ def android_command():
     if missing:
         return "缺少 " + "、".join(missing) + "（三种系统的装法：tools/gate.sh --doctor）"
     wrapper = [os.path.join(ROOT, "gradlew.bat")] if os.name == "nt" else ["bash", "gradlew"]
-    return wrapper + ["testDebugUnitTest", "assembleDebug", "lintDebug", "--continue", "--console=plain"]
+    return wrapper + ["testDebugUnitTest", "assembleDebug", "assembleDebugAndroidTest", "lintDebug", "--continue", "--console=plain"]
 
 
 def steps(quick):
