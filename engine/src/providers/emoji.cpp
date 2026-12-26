@@ -1,23 +1,26 @@
-#include "msime/resources/local_tables.h"
 #include "providers/providers.h"
+#include "resources/loaded_tables.h"
+
+#include <algorithm>
 
 namespace msime {
 namespace providers {
 
 namespace {
 
-constexpr size_t kScanned = 8;
 constexpr size_t kShown = 3;
+constexpr size_t kShortestKeyword = 2;
 
 } // namespace
 
-std::vector<Offer> emoji(const Query &query) {
+std::vector<Offer> emoji(const Query &query, const Spelling &spelling) {
     std::vector<Offer> out;
-    if (!quanpin_letters(query) || !query.options.mixed_emoji) return out;
-    for (const auto &item : query_emoji(query.composition.keys, kScanned)) {
-        out.push_back(Offer{item.text, "", static_cast<double>(out.size()), "", 0});
-        if (out.size() >= kShown) break;
-    }
+    if (!query.options.mixed_emoji || spelling.full.size() < kShortestKeyword) return out;
+    const auto &keys = loaded_tables().emoji_keys;
+    auto it = std::lower_bound(keys.begin(), keys.end(), spelling.full,
+                               [](const auto &entry, const std::string &value) { return entry.key < value; });
+    for (; it != keys.end() && it->key == spelling.full && out.size() < kShown; ++it)
+        out.push_back(Offer{it->emoji, "", 0, "", 0});
     return out;
 }
 

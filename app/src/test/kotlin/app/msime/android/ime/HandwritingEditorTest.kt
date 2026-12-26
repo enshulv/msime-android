@@ -53,4 +53,13 @@ class HandwritingEditorTest {
         host.deleteBeforeCursor()
         assertEquals("ni", text())
     }
+
+    @Test
+    fun deleteTakesAWholeEmojiBeforeTheComposition() {
+        host.commit("\uD83D\uDE00")
+        preedit = "ni"
+        gateway.compose("ni")
+        host.deleteBeforeCursor()
+        assertEquals("ni", text())
+    }
 }

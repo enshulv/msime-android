@@ -7,6 +7,13 @@ int main(int argc, char **argv) {
         // punctuation
         CHECK(std::string(msime_punctuation(s, ',')) == "，");
         CHECK(std::string(msime_closing_pair(s, '(')) == "）");
+        msime_set_option_by_key(s, "input.punctuation_lock", 2);
+        CHECK(std::string(msime_punctuation(s, ',')) == ",");
+        msime_set_option_by_key(s, "input.punctuation_lock", 0);
+        msime_set_mode(s, 1);
+        CHECK(std::string(msime_punctuation(s, ',')) == ",");
+        msime_set_option_by_key(s, "input.punctuation_lock", 1);
+        CHECK(std::string(msime_punctuation(s, ',')) == "，");
         std::printf("punctuation done\n");
     }
     return report();

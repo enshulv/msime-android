@@ -28,10 +28,17 @@ extern "C" {
 
 int msime_punctuation_press(MsimeSession *session, char ch, const char *before, const char *after, int caps_lock,
                             unsigned long long now_ms) {
+    return msime_punctuation_press_at(session, ch, before, after, caps_lock, now_ms, 0);
+}
+
+int msime_punctuation_press_at(MsimeSession *session, char ch, const char *before, const char *after, int caps_lock,
+                               unsigned long long now_ms, int highlight) {
     if (!session) return 0;
     Session &owner = session->session;
+    PunctuationContext context = context_of(before, after, caps_lock, now_ms);
+    context.highlight = static_cast<size_t>(std::max(highlight, 0));
     PunctuationEdit edit = pipeline::type_punctuation(owner, owner.state<PunctuationPolicy>(), owner.state<ShownText>(),
-                                                      ch, context_of(before, after, caps_lock, now_ms));
+                                                      ch, std::move(context));
     owner.state<PunctuationEdit>() = std::move(edit);
     return 1;
 }
@@ -70,6 +77,10 @@ void msime_punctuation_forget_pairs(MsimeSession *session) {
     if (session) session->session.state<PunctuationPolicy>().forget_pairs();
 }
 
+void msime_punctuation_deleted(MsimeSession *session, const char *before) {
+    if (session) session->session.state<PunctuationPolicy>().deleted(before ? before : "");
+}
+
 const char *msime_punctuation(MsimeSession *session, char ch) {
     if (!session) return "";
     Session &owner = session->session;
@@ -80,7 +91,7 @@ const char *msime_punctuation(MsimeSession *session, char ch) {
 const char *msime_closing_pair(MsimeSession *session, char ch) {
     if (!session) return "";
     const SessionOptions &options = session->session.options();
-    session->buffer = closing_pair_for_key(ch, options.paired_punctuation, options.chinese_punctuation);
+    session->buffer = closing_pair_for_key(ch, options);
     return session->buffer.c_str();
 }
 

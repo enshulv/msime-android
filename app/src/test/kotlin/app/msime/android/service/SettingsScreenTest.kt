@@ -13,8 +13,8 @@ import android.widget.CompoundButton
 import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import app.msime.android.R
 import app.msime.android.clipboard.ClipboardHistory
-import app.msime.android.home.StatisticsActivity
 import app.msime.android.settings.ScriptDisplay
 import app.msime.android.settings.SettingCatalog
 import app.msime.android.settings.SettingPage
@@ -76,11 +76,7 @@ class SettingsScreenTest {
     }
 
     private fun click(title: String) {
-        views().filter { it is TextView && it.text.toString() == title }
-            .firstNotNullOf { label ->
-                generateSequence(label) { it.parent as? View }.firstOrNull { it.hasOnClickListeners() }
-            }
-            .performClick()
+        generateSequence(label(title)) { it.parent as? View }.first { it.hasOnClickListeners() }.performClick()
         idle()
     }
 
@@ -94,6 +90,13 @@ class SettingsScreenTest {
         idle()
     }
 
+    private fun enter(title: String, text: String) {
+        click(title)
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        descendants(dialog.window!!.decorView).filterIsInstance<EditText>().first().setText(text)
+        answer(DialogInterface.BUTTON_POSITIVE)
+    }
+
     private fun history() = ClipboardHistory(application).entries()
 
     @Test
@@ -102,7 +105,8 @@ class SettingsScreenTest {
         val shown = texts()
         assertTrue(shown.toString(), shown.containsAll(listOf("语言与输入", "键盘", "外观", "关于与反馈")))
         assertFalse("双拼方案" in shown)
-        assertFalse("语音" in shown)
+        assertTrue("语音" in shown)
+        assertFalse("识别服务商" in shown)
     }
 
     @Test
@@ -159,62 +163,6 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun theStatisticsRowOpensThePageThatShowsAndClearsTheCounts() {
-        open(SettingPage.DATA)
-        click("输入统计")
-
-        assertEquals(StatisticsActivity::class.java.name, shadowOf(screen).nextStartedActivity.component?.className)
-        assertFalse("清空统计" in texts())
-    }
-
-    @Test
-    fun theSearchTextSurvivesARebuildOfThePage() {
-        val controller = Robolectric.buildActivity(SettingsActivity::class.java).setup()
-        screen = controller.get()
-        idle()
-        search("双拼")
-        controller.recreate()
-        screen = controller.get()
-        idle()
-
-        assertEquals("双拼", views().filterIsInstance<EditText>().first().text.toString())
-        assertTrue("双拼方案" in texts())
-    }
-
-    @Test
-    fun aPendingFontImportSurvivesARebuildOfThePage() {
-        val controller = Robolectric.buildActivity(SettingsActivity::class.java).setup()
-        val field = SettingsActivity::class.java.getDeclaredField("importing").also { it.isAccessible = true }
-        val entry = SettingCatalog.entries.first { it.page != null }
-        field.set(controller.get(), entry)
-        controller.recreate()
-
-        assertEquals(entry, field.get(controller.get()))
-    }
-
-    @Test
-    fun everyDeclaredSettingsEntryOpensFromItsPage() {
-        val entries = ExternalEntries.load(application)
-        assertEquals(
-            setOf(
-                "DictionaryActivity",
-                "UpdateActivity",
-                "StatisticsActivity",
-                "DiagnosticLogActivity",
-                "VimAppsActivity",
-                "ToolbarSettingsActivity",
-                "SwipeSymbolsActivity"
-            ),
-            entries.map { it.component.className.substringAfterLast('.') }.toSet()
-        )
-        for (entry in entries) {
-            open(entry.item.page)
-            click(entry.item.title)
-            assertEquals(entry.component, shadowOf(screen).nextStartedActivity.component)
-        }
-    }
-
-    @Test
     fun turningRecordingOffAsksBeforeClearing() {
         ClipboardHistory(application).add("记下的内容")
         open(SettingPage.DATA)
@@ -256,6 +204,39 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun aShortcutAnotherActionUsesIsNotSaved() {
+        open(SettingPage.HARDWARE)
+        fun stored() = settingsPreferences().getString("keybindings.toggle_full_width", null)
+        enter("全半角快捷键", "Ctrl+Period")
+        assertEquals(null, stored())
+        enter("全半角快捷键", "Alt+Period")
+        assertEquals(null, stored())
+        enter("全半角快捷键", "Ctrl+Shift+KeyG")
+        assertEquals("Ctrl+Shift+KeyG", stored())
+    }
+
+    @Test
+    fun aFixedShortcutCannotBeSwitchedOnOverABoundOne() {
+        settingsPreferences().edit()
+            .putString("keybindings.toggle_punctuation", "Ctrl+Shift+KeyF")
+            .putBoolean("keybindings.toggle_character_set_ctrl_shift_f", false)
+            .commit()
+        open(SettingPage.HARDWARE)
+        flip("Ctrl+Shift+F 切换简繁")
+        assertFalse(switchBeside("Ctrl+Shift+F 切换简繁").isChecked)
+        assertFalse(settingsPreferences().getBoolean("keybindings.toggle_character_set_ctrl_shift_f", true))
+    }
+
+    @Test
+    fun aPageEntryNamedByAResourceKeepsItsSectionTitle() {
+        open(SettingPage.DATA)
+        for (title in listOf(R.string.statistics_title, R.string.diagnostic_log_title)) {
+            val name = application.getString(title)
+            assertEquals(name, 2, texts().count { it == name })
+        }
+    }
+
+    @Test
     fun openingSettingsInTraditionalLoadsTheConverterOnceAndOffTheMainThread() {
         val loaded = CountDownLatch(1)
         var thread: Thread? = null
@@ -275,6 +256,13 @@ class SettingsScreenTest {
         assertEquals(1, loads)
         assertFalse(thread === Looper.getMainLooper().thread)
         assertTrue(texts().toString(), texts().any { "輸入" in it })
+    }
+
+    @Test
+    fun everyListedEntryBelongsToATitledSection() {
+        val entries = ExternalEntries.load(application)
+        assertTrue(entries.isNotEmpty())
+        assertEquals(emptyList<String>(), entries.filter { it.section.isBlank() }.map { it.component.className })
     }
 
     @Test

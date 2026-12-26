@@ -12,7 +12,9 @@ class HandwritingEditor(
         if (editor.commit(text) && !composing.isNullOrEmpty()) editor.compose(composing)
     }
 
-    override fun deleteBeforeCursor() = editor.deleteBefore()
+    override fun deleteBeforeCursor() {
+        editor.deleteCharacter()
+    }
 
     override fun space() = commit(" ")
 

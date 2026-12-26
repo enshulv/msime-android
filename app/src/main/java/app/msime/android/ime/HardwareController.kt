@@ -7,18 +7,21 @@ package app.msime.android.ime
 import android.view.KeyEvent
 import app.msime.android.core.MsimeEngine
 import app.msime.android.engine.JapaneseForm
+import app.msime.android.engine.PagingGroup
 
 interface HardwareTarget {
     fun screen(): HardwareScreen
+    fun kana(char: Char)
     fun feed(char: Char): Boolean
-    fun schemeKey(stroke: Stroke, highlight: Int, listOpen: Boolean): HardwareAction
+    fun feedPaged(char: Char, group: PagingGroup): Boolean
     fun keyedLiteral(char: Char)
     fun finish(highlight: Int)
+    fun schemeKey(stroke: Stroke, highlight: Int, listOpen: Boolean): HardwareAction
     fun punctuate(char: Char, literal: Boolean, highlight: Int)
     fun space()
     fun select(index: Int)
     fun selectEdge(index: Int, last: Boolean)
-    fun commitRaw()
+    fun enter()
     fun commitQuanpin()
     fun commitJapanese(form: JapaneseForm)
     fun backspace()
@@ -37,15 +40,22 @@ class HardwareController(private val target: HardwareTarget, private val binding
     private var lone: LonePress? = null
     private var highlight = 0
     private var composition: Composition = Composition("", emptyList())
+    private var pagedBy: PagingGroup? = null
     private var minusHeld = false
     private var listing = false
+    private val helperCodes = mutableListOf<HelperCode>()
+
+    val browsing: Boolean
+        get() = highlight != 0
 
     fun reset() {
         lone = null
         highlight = 0
         composition = Composition("", emptyList())
+        pagedBy = null
         minusHeld = false
         listing = false
+        helperCodes.clear()
     }
 
     fun interrupt() {
@@ -60,7 +70,7 @@ class HardwareController(private val target: HardwareTarget, private val binding
         lone = null
         if (stroke.repeat > 0 && stroke.keyCode in ONCE_PER_PRESS && stroke.keyCode in consumed) return true
         val screen = observe()
-        val context = HardwareContext(screen, highlight, minusHeld)
+        val context = HardwareContext(screen, highlight, pagedBy, minusHeld)
         minusHeld = false
         val handled = perform(HardwareDecision.press(stroke, context, bindings()), screen)
         settle()
@@ -73,7 +83,7 @@ class HardwareController(private val target: HardwareTarget, private val binding
         if (press != null) {
             lone = null
             val screen = observe()
-            val context = HardwareContext(screen, highlight, minusHeld)
+            val context = HardwareContext(screen, highlight, pagedBy, minusHeld)
             perform(HardwareDecision.release(keyCode, time - press.time, context, bindings()), screen)
             settle()
         }
@@ -90,12 +100,10 @@ class HardwareController(private val target: HardwareTarget, private val binding
         val screen = target.screen()
         if (Composition(screen.raw, screen.candidates) != composition) {
             restart(screen)
-        } else if (screen.page != screen.pages.pageOf(highlight)) {
-            highlight = maxOf(screen.pages.startOf(screen.page), firstListed(screen))
+        } else if (screen.page != highlight / screen.pageSize) {
+            highlight = maxOf(screen.page * screen.pageSize, firstListed(screen))
+            pagedBy = null
             minusHeld = false
-            target.show(highlight)
-        } else if (highlight > 0) {
-            target.show(highlight)
         }
         return screen
     }
@@ -108,12 +116,13 @@ class HardwareController(private val target: HardwareTarget, private val binding
 
     private fun restart(screen: HardwareScreen) {
         composition = Composition(screen.raw, screen.candidates)
+        pagedBy = null
         minusHeld = false
         listing = false
-        val start = screen.pages.startOf(screen.page)
-        val moved = highlight != start
-        highlight = start
-        if (moved) target.show(start)
+        if (!screen.composing) helperCodes.clear()
+        val moved = highlight != 0 || screen.page != 0
+        highlight = 0
+        if (moved) target.show(0)
     }
 
     private fun moveTo(index: Int) {
@@ -135,6 +144,10 @@ class HardwareController(private val target: HardwareTarget, private val binding
 
             is HardwareAction.Feed -> return target.feed(action.char) || perform(action.otherwise, screen)
 
+            is HardwareAction.Kana -> target.kana(action.char)
+
+            is HardwareAction.FeedPaged -> return feedPaged(action, screen)
+
             is HardwareAction.Keyed -> target.keyedLiteral(action.char)
 
             HardwareAction.CommitThenPass -> {
@@ -146,10 +159,7 @@ class HardwareController(private val target: HardwareTarget, private val binding
                 target.punctuate(action.char, action.literal, highlight)
             }
 
-            is HardwareAction.SelectOnPage -> screen.pages.indexOnPage(
-                screen.page,
-                action.index + 1
-            )?.let(target::select)
+            is HardwareAction.SelectOnPage -> select(screen.page * screen.pageSize + action.index, count)
 
             is HardwareAction.SelectAt -> select(action.index, count)
 
@@ -164,18 +174,19 @@ class HardwareController(private val target: HardwareTarget, private val binding
             is HardwareAction.SelectListed -> selectListed(action.index, screen)
 
             is HardwareAction.SelectNumbered -> {
-                screen.pages.indexOnPage(screen.page, action.ordinal)?.let { selectListed(it, screen) }
+                val start = maxOf(screen.page * screen.pageSize, FIRST_REVISION)
+                selectListed(start + action.ordinal - 1, screen)
             }
 
             HardwareAction.CommitHighlighted -> if (highlight == 0) target.space() else target.select(highlight)
 
-            HardwareAction.CommitRaw -> target.commitRaw()
+            HardwareAction.Enter -> target.enter()
 
             HardwareAction.CommitQuanpin -> target.commitQuanpin()
 
             is HardwareAction.CommitJapanese -> target.commitJapanese(action.form)
 
-            HardwareAction.Backspace -> target.backspace()
+            HardwareAction.Backspace -> backspace(screen)
 
             HardwareAction.DeleteForward -> target.deleteForward()
 
@@ -188,6 +199,7 @@ class HardwareController(private val target: HardwareTarget, private val binding
             is HardwareAction.MoveHighlight -> {
                 val first = firstListed(screen)
                 val next = (highlight + action.delta).coerceIn(first, maxOf(first, count - 1))
+                pagedBy = null
                 if (next != highlight) moveTo(next)
             }
 
@@ -222,28 +234,46 @@ class HardwareController(private val target: HardwareTarget, private val binding
         target.select(index)
     }
 
-    private fun firstListed(screen: HardwareScreen): Int =
-        if (listing || (screen.listOpen && screen.spellsZhuyin)) FIRST_REVISION else 0
+    private fun firstListed(screen: HardwareScreen) = if (listing || screen.listOpen) FIRST_REVISION else 0
 
     private fun select(index: Int, count: Int) {
         if (index < count) target.select(index)
     }
 
     private fun page(action: HardwareAction.Page, screen: HardwareScreen) {
-        val pages = screen.pages
-        val current = pages.pageOf(highlight)
-        var next = (current + action.delta).coerceAtLeast(0)
-        while (next > 0 && pages.start(next) == null) next--
+        val last = maxOf(0, screen.candidates.size - 1) / screen.pageSize
+        val current = highlight / screen.pageSize
+        val next = (current + action.delta).coerceIn(0, last)
+        pagedBy = action.group.takeIf { next > 0 }
         if (next == current) return
-        moveTo(maxOf(pages.startOf(next), firstListed(screen)))
+        moveTo(maxOf(next * screen.pageSize, firstListed(screen)))
         minusHeld = screen.mode == MsimeEngine.MODE_JAPANESE &&
             action.group == PagingGroup.MINUS_EQUAL &&
             next == 0
     }
 
+    private fun feedPaged(action: HardwareAction.FeedPaged, screen: HardwareScreen): Boolean {
+        val paged = highlight
+        if (!target.feedPaged(action.char, action.group)) return perform(action.otherwise, screen)
+        helperCodes.add(HelperCode(target.screen().raw, paged, action.group))
+        return true
+    }
+
+    private fun backspace(screen: HardwareScreen) {
+        val code = helperCodes.lastOrNull()?.takeIf { it.raw == screen.raw }
+        target.backspace()
+        if (code == null) return
+        helperCodes.removeAt(helperCodes.lastIndex)
+        settle()
+        moveTo(code.highlight)
+        pagedBy = code.group
+    }
+
     private data class Composition(val raw: String, val candidates: List<String>)
 
     private data class LonePress(val keyCode: Int, val time: Long)
+
+    private data class HelperCode(val raw: String, val highlight: Int, val group: PagingGroup)
 
     private companion object {
         const val FIRST_REVISION = 1

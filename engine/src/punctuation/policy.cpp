@@ -2,6 +2,8 @@
 
 #include "msime/utf8.h"
 
+#include <algorithm>
+#include <iterator>
 #include <utility>
 
 namespace msime {
@@ -26,12 +28,19 @@ constexpr Pair kPairs[] = {
     {'"', "“", "”"}, {'\'', "‘", "’"}, {'(', "（", "）"}, {'[', "【", "】"}, {'<', "《", "》"}, {'{', "{", "}"},
 };
 
+constexpr SimpleMapping kJapanese[] = {
+    {',', "、"}, {'.', "。"}, {'!', "！"}, {'?', "？"}, {'[', "「"}, {']', "」"}, {'{', "『"},
+    {'}', "』"}, {'(', "（"}, {')', "）"}, {';', "；"}, {':', "："}, {'/', "・"}, {'~', "〜"},
+};
+constexpr Pair kJapanesePairs[] = {{'[', "「", "」"}, {'{', "『", "』"}, {'(', "（", "）"}};
+
 struct Closer {
     char key;
     const char *closing;
 };
 constexpr Closer kClosers[] = {
-    {'"', "”"}, {'\'', "’"}, {')', "）"}, {']', "】"}, {'>', "》"}, {'>', "〉"}, {'}', "}"}, {'}', "｝"},
+    {'"', "”"},  {'\'', "’"}, {')', "）"}, {']', "】"}, {'>', "》"},
+    {'>', "〉"}, {'}', "}"},  {'}', "｝"}, {']', "」"}, {'}', "』"},
 };
 
 struct EnglishForm {
@@ -53,6 +62,47 @@ bool closes(char key, const std::string &closing) {
         if (closer.key == key && closing == closer.closing) return true;
     }
     return false;
+}
+
+std::string_view opening_of(std::string_view closing) {
+    for (const auto &pair : kPairs) {
+        if (closing == pair.closing) return pair.opening;
+    }
+    for (const auto &pair : kJapanesePairs) {
+        if (closing == pair.closing) return pair.opening;
+    }
+    return closing == "〉" ? "〈" : "｛";
+}
+
+std::vector<std::string_view> unclosed_openings(std::string_view text) {
+    std::vector<std::string_view> open;
+    std::size_t at = 0;
+    const auto take = [&](std::string_view mark) {
+        if (text.compare(at, mark.size(), mark) != 0) return false;
+        at += mark.size();
+        return true;
+    };
+    const auto step = [&] {
+        for (const auto &closer : kClosers) {
+            if (!take(closer.closing)) continue;
+            const std::string_view opening = opening_of(closer.closing);
+            for (auto found = open.rbegin(); found != open.rend(); ++found) {
+                if (*found != opening) continue;
+                open.erase(std::next(found).base());
+                break;
+            }
+            return;
+        }
+        for (const auto &closer : kClosers) {
+            const std::string_view opening = opening_of(closer.closing);
+            if (!take(opening)) continue;
+            open.push_back(opening);
+            return;
+        }
+        ++at;
+    };
+    while (at < text.size()) step();
+    return open;
 }
 
 std::string english_form(const std::string &mark, const SessionOptions &options) {
@@ -126,7 +176,15 @@ std::string PunctuationPolicy::translate(char ch) {
     return {};
 }
 
-std::string PunctuationPolicy::mark_for(char key, const SessionOptions &options) {
+std::string japanese_mark(char key) {
+    for (const auto &m : kJapanese) {
+        if (m.input == key) return m.output;
+    }
+    return std::string(1, key);
+}
+
+std::string PunctuationPolicy::mark_for(char key, const SessionOptions &options, bool japanese) {
+    if (japanese) return japanese_mark(key);
     const bool slash = options.enumeration_comma_slash;
     const bool backslash = options.enumeration_comma_backslash || !slash;
     if ((key == '/' && !slash) || (key == '\\' && !backslash)) return std::string(1, key);
@@ -139,6 +197,7 @@ PunctuationEdit PunctuationPolicy::press(char key, const SessionOptions &options
     fresh_.reset();
     if (!chinese_marks(options, context.caps_lock)) return {{}, std::string(1, key), {}, false};
 
+    const bool japanese = context.japanese || options.mode == InputMode::Japanese;
     const bool paired = options.paired_punctuation;
     if (paired && !context.composing && !pairs_.empty() && closes(key, pairs_.back()) &&
         (!context.after || starts_with(*context.after, pairs_.back()))) {
@@ -146,7 +205,7 @@ PunctuationEdit PunctuationPolicy::press(char key, const SessionOptions &options
         return {{}, {}, {}, true};
     }
 
-    const bool smart = options.smart_punctuation && options.mode != InputMode::Japanese;
+    const bool smart = options.smart_punctuation && !japanese;
     if (smart && options.smart_punctuation_repeat_to_chinese && !options.full_width && converted &&
         converted->key == key && context.now_ms - converted->at_ms <= kRepeatWindowMs &&
         still_before_cursor(context.before, converted->preceding, converted->english)) {
@@ -154,22 +213,25 @@ PunctuationEdit PunctuationPolicy::press(char key, const SessionOptions &options
     }
     if (smart && kDirectKeys.find(key) != std::string_view::npos && takes_english_after(options, context.before)) {
         const std::string english(1, key);
-        converted_ = Converted{mark_for(key, options), english, last_char(context.before), key, context.now_ms};
+        converted_ =
+            Converted{mark_for(key, options, japanese), english, last_char(context.before), key, context.now_ms};
         return {{}, english, {}, false};
     }
     if (paired) {
-        for (const auto &pair : kPairs) {
-            if (pair.key != key) continue;
-            const bool wide = key == '{' && options.full_width;
-            const std::string opening = wide ? "｛" : pair.opening;
-            const std::string closing = wide ? "｝" : pair.closing;
+        const Pair *first = japanese ? std::begin(kJapanesePairs) : std::begin(kPairs);
+        const Pair *last = japanese ? std::end(kJapanesePairs) : std::end(kPairs);
+        for (const Pair *pair = first; pair != last; ++pair) {
+            if (pair->key != key) continue;
+            const bool wide = key == '{' && options.full_width && !japanese;
+            const std::string opening = wide ? "｛" : pair->opening;
+            const std::string closing = wide ? "｝" : pair->closing;
             pairs_.emplace_back(closing);
             if (pairs_.size() > kMaxPairs) pairs_.erase(pairs_.begin());
             return {{}, opening, closing, false};
         }
     }
 
-    const std::string mark = mark_for(key, options);
+    const std::string mark = mark_for(key, options, japanese);
     if (smart && options.smart_punctuation_space_convert && !options.full_width) {
         const std::string english = english_form(mark, options);
         if (!english.empty()) fresh_ = Fresh{mark, english, last_char(context.before), key};
@@ -197,6 +259,16 @@ void PunctuationPolicy::forget_pairs() {
     pairs_.clear();
 }
 
+void PunctuationPolicy::deleted(std::string_view before) {
+    const std::vector<std::string_view> open = unclosed_openings(before);
+    auto from = open.begin();
+    for (const std::string &closing : pairs_) {
+        from = std::find(from, open.end(), opening_of(closing));
+        if (from == open.end()) return forget_pairs();
+        ++from;
+    }
+}
+
 void PunctuationPolicy::forget_records() {
     interrupt();
     forget_pairs();
@@ -222,8 +294,10 @@ std::string paired_closing(std::string_view opening) {
     return {};
 }
 
-std::string closing_pair_for_key(char ch, bool paired, bool chinese) {
-    if (!paired) return {};
+std::string closing_pair_for_key(char ch, const SessionOptions &options) {
+    if (!options.paired_punctuation) return {};
+    const bool chinese = options.chinese_punctuation;
+    if (chinese && options.mode == InputMode::Japanese) return paired_closing(japanese_mark(ch));
     if (ch == '(') return chinese ? "）" : ")";
     if (ch == '[') return chinese ? "】" : "]";
     if (ch == '{') return "}";

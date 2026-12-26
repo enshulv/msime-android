@@ -10,24 +10,6 @@ namespace msime {
 
 namespace {
 
-// Syllables the shuangpin decoder accepts (mirrors MSIME-Windows
-// shuangpin_pinyin_set: intact list minus a few rare ones, plus "eng").
-const std::set<std::string> &shuangpin_syllable_set() {
-    static const std::set<std::string> set = [] {
-        std::set<std::string> result;
-        for (const auto &syllable : intact_syllables()) {
-            if (is_jqxy_v_alias(syllable)) continue;
-            result.insert(syllable);
-        }
-        result.insert("eng");
-        for (const char *drop : {"chua", "den", "fiao", "lo", "lue", "nou", "nue", "nun", "zhei"}) {
-            result.erase(drop);
-        }
-        return result;
-    }();
-    return set;
-}
-
 const std::string &find_initial_by_code(const ShuangpinProfile &profile, std::string_view code) {
     static const std::string empty;
     for (const auto &pair : profile.initials) {
@@ -49,6 +31,24 @@ bool is_initial_letter(char ch) {
 }
 
 } // namespace
+
+// Syllables the shuangpin decoder accepts (mirrors MSIME-Windows
+// shuangpin_pinyin_set: intact list minus a few rare ones, plus "eng").
+const std::set<std::string> &shuangpin_syllable_set() {
+    static const std::set<std::string> set = [] {
+        std::set<std::string> result;
+        for (const auto &syllable : intact_syllables()) {
+            if (is_jqxy_v_alias(syllable)) continue;
+            result.insert(syllable);
+        }
+        result.insert("eng");
+        for (const char *drop : {"chua", "den", "fiao", "lo", "lue", "nou", "nue", "nun", "zhei"}) {
+            result.erase(drop);
+        }
+        return result;
+    }();
+    return set;
+}
 
 const ShuangpinProfile &shuangpin_profile(ShuangpinScheme scheme) {
     static const ShuangpinProfile xiaohe{
@@ -254,10 +254,26 @@ ShuangpinScheme shuangpin_scheme_from_name(std::string_view name) {
 }
 
 const char *shuangpin_scheme_name(ShuangpinScheme scheme) {
-    return shuangpin_profile(scheme).name;
+    return shuangpin_profile(scheme).name.c_str();
 }
 int shuangpin_scheme_count() {
     return 9;
+}
+
+std::string shuangpin_initial_of(const ShuangpinProfile &profile, char key) {
+    const std::string code(1, key);
+    const std::string &mapped = find_initial_by_code(profile, code);
+    if (!mapped.empty()) return mapped;
+    return is_initial_letter(key) && !profile.initials.count(code) ? code : std::string();
+}
+
+std::vector<std::string> shuangpin_zero_initials_on(const ShuangpinProfile &profile, char key) {
+    std::vector<std::string> out;
+    for (const auto &[syllable, code] : profile.zero_initials) {
+        if (!code.empty() && code.front() == key) out.push_back(syllable);
+    }
+    std::sort(out.begin(), out.end());
+    return out;
 }
 
 std::vector<std::string> shuangpin_decode_pair(const ShuangpinProfile &profile, std::string_view pair) {
@@ -271,11 +287,8 @@ std::vector<std::string> shuangpin_decode_pair(const ShuangpinProfile &profile, 
         return result;
     }
 
-    std::string initial = find_initial_by_code(profile, pair.substr(0, 1));
-    if (initial.empty()) {
-        if (!is_initial_letter(pair[0])) return result;
-        initial = std::string(1, pair[0]);
-    }
+    const std::string initial = shuangpin_initial_of(profile, pair[0]);
+    if (initial.empty()) return result;
     std::vector<std::string> finals;
     for (const auto &entry : profile.finals) {
         if (entry.second == pair.substr(1, 1)) finals.push_back(entry.first);

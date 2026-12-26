@@ -28,7 +28,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34], qualifiers = "zh-rCN")
 class DiagnosticLogScreenTest {
     private val context get() = RuntimeEnvironment.getApplication()
     private val settings by lazy { SettingsStore(context) }

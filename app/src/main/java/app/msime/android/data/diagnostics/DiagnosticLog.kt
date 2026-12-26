@@ -9,6 +9,7 @@ import android.os.Build
 import app.msime.android.data.dataExecutor
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.read
 import java.io.File
 import java.io.IOException
 import java.io.OutputStream
@@ -129,7 +130,7 @@ fun diagnosticLog(context: Context, sensitive: () -> Boolean): DiagnosticLog {
     return DiagnosticLog(
         File(application.noBackupFilesDir, "diagnostics"),
         {
-            settings.getBool(SettingKeys.GeneralDiagnosticLog.STORAGE, SettingKeys.GeneralDiagnosticLog.DEFAULT)
+            settings.read(SettingKeys.GeneralDiagnosticLog)
         },
         sensitive,
         "app=$version sdk=${Build.VERSION.SDK_INT} android=${Build.VERSION.RELEASE} model=${Build.MODEL}",

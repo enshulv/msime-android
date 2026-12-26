@@ -47,6 +47,18 @@ class DiagnosticLogTest {
     }
 
     @Test
+    fun linesCarryTimeModuleNameAndNumbers() {
+        log.record(DiagnosticEvent.DICTIONARY_LOADED, durationMillis = 120, count = 7, errorCode = -3, scheme = 1)
+        assertEquals(
+            listOf(
+                "2026-03-31T09:00+08:00 app=0.1.0 sdk=34 model=Test",
+                "2026-03-31T09:00+08:00 engine dictionary_loaded duration_ms=120 count=7 error=-3 scheme=1"
+            ),
+            exported().lines().filter { it.isNotEmpty() }
+        )
+    }
+
+    @Test
     fun failuresKeepTypesAndStacksButNoMessages() {
         val secret = "nihao-marker"
         val cause = IllegalArgumentException(secret)
@@ -59,6 +71,15 @@ class DiagnosticLogTest {
     }
 
     @Test
+    fun aCauseThatLoopsBackEnds() {
+        val first = RuntimeException()
+        val second = RuntimeException(first)
+        first.initCause(second)
+        log.failure(DiagnosticEvent.DICTIONARY_FAILED, first)
+        assertEquals(1, exported().lines().count { it.startsWith("caused by") })
+    }
+
+    @Test
     fun sensitiveFieldsDropEventsThatFollowInput() {
         sensitive = true
         log.record(DiagnosticEvent.INPUT_STARTED)
@@ -66,6 +87,15 @@ class DiagnosticLogTest {
         assertFalse(directory.exists())
         log.record(DiagnosticEvent.SERVICE_STARTED)
         assertTrue("service_started" in exported())
+    }
+
+    @Test
+    fun aNetworkLineStaysOneBoundedLine() {
+        log.network("feature=cloud status=500\nsecond " + "x".repeat(600))
+        val lines = exported().lines().filter { it.isNotEmpty() }
+        assertEquals(2, lines.size)
+        assertTrue(lines[1], " net request feature=cloud status=500 second " in lines[1])
+        assertTrue(lines[1].length < 400)
     }
 
     @Test
@@ -81,6 +111,20 @@ class DiagnosticLogTest {
         val counts = Regex("count=(\\d+)").findAll(text).map { it.groupValues[1].toInt() }.toList()
         assertEquals(counts.sorted(), counts)
         assertTrue(files.all { "model=Test" in it.readText() })
+    }
+
+    @Test
+    fun switchingOffKeepsTheFilesUntilTheyAreDeleted() {
+        log.record(DiagnosticEvent.SERVICE_STARTED)
+        enabled = false
+        log.record(DiagnosticEvent.SERVICE_STOPPED)
+        assertTrue("service_started" in exported())
+        assertFalse("service_stopped" in exported())
+        log.delete()
+        assertEquals("", exported())
+        enabled = true
+        log.record(DiagnosticEvent.SERVICE_STARTED)
+        assertTrue("model=Test" in exported())
     }
 
     @Test
@@ -100,5 +144,10 @@ class DiagnosticLogTest {
         slow.failure(DiagnosticEvent.DICTIONARY_FAILED, IllegalStateException())
         assertTrue("dictionary_failed" in exported(slow))
         background.shutdown()
+    }
+
+    @Test
+    fun theLimitIsOneMebibyte() {
+        assertEquals(1L shl 20, DiagnosticLog.MAX_BYTES)
     }
 }
