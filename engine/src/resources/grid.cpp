@@ -71,6 +71,16 @@ std::string grid_encode(KeyGrid grid, const std::string &pinyin) {
     return out;
 }
 
+GridInput grid_input(KeyGrid grid, const std::string &keys, const std::string &typed) {
+    GridInput input{keys, std::string(keys.size(), '\0')};
+    for (size_t i = 0; i < keys.size() && i < typed.size(); ++i) {
+        if (typed[i] < 'A' || typed[i] > 'Z') continue;
+        input.codes[i] = grid_code_of(grid, keys[i]);
+        input.precise[i] = keys[i];
+    }
+    return input;
+}
+
 SpellingTable::SpellingTable(KeyGrid grid) : grid_(grid) {
     std::unordered_set<std::string> seen;
     for (const auto &syllable : intact_syllables()) {

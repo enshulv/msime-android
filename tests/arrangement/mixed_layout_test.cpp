@@ -253,6 +253,10 @@ void single_letter_keeps_twenty_four_words() {
     for (int i = 0; i < 40; ++i) in.ordinary.push_back(ordinary("W" + std::to_string(i)).front());
     CHECK(arrange(in, typed("w")).size() == 24);
     CHECK(arrange(in, typed("wo")).size() == 40);
+    in.ordinary.back().fixed_position = 2;
+    const auto kept = arrange(in, typed("w"));
+    CHECK(kept.size() == 24);
+    CHECK(kept[1].text == "W39");
 }
 
 void fixed_positions() {
@@ -305,6 +309,20 @@ void learned_positions() {
     EXPECT(phrases, stepped, "甲 乙 丙 短");
 }
 
+void removing_a_source_keeps_the_order_of_the_rest() {
+    MixedSources in = full("e0 E2");
+    const auto with = arrange(in, typed("e0"));
+    std::string expected;
+    for (const auto &candidate : with) {
+        if (candidate.source == source::kKaomoji) continue;
+        expected += (expected.empty() ? "" : " ") + candidate.text;
+    }
+    in.kaomoji.clear();
+    EXPECT(in, typed("e0"), expected);
+}
+
+} // namespace
+
 void short_exact_words_make_way_for_chinese() {
     MixedContext whole = typed("tong", true, true);
     whole.shortest_completion = 5;
@@ -339,21 +357,8 @@ void short_exact_words_make_way_for_chinese() {
     EXPECT(dated, trigger, "2026-03-07 大头儿 大");
 }
 
-void removing_a_source_keeps_the_order_of_the_rest() {
-    MixedSources in = full("e0 E2");
-    const auto with = arrange(in, typed("e0"));
-    std::string expected;
-    for (const auto &candidate : with) {
-        if (candidate.source == source::kKaomoji) continue;
-        expected += (expected.empty() ? "" : " ") + candidate.text;
-    }
-    in.kaomoji.clear();
-    EXPECT(in, typed("e0"), expected);
-}
-
-} // namespace
-
 int main() {
+    short_exact_words_make_way_for_chinese();
     all_sources();
     one_source_removed();
     keyword_examples();
@@ -365,6 +370,5 @@ int main() {
     fixed_positions();
     learned_positions();
     removing_a_source_keeps_the_order_of_the_rest();
-    short_exact_words_make_way_for_chinese();
     return report();
 }

@@ -15,7 +15,6 @@
     <string name="toolbar_restore">Reset</string>
     <string name="toolbar_done">Done</string>
     <string name="toolbar_full">The toolbar is full</string>
-    <string name="toolbar_edit_composing">Finish or clear what you are typing before editing the toolbar</string>
     <string name="toolbar_item_on_bar">%1$s on the toolbar</string>
     <string name="toolbar_move_left">Move left</string>
     <string name="toolbar_move_right">Move right</string>

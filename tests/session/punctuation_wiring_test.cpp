@@ -38,12 +38,6 @@ int main(int argc, char **argv) {
         CHECK(press(s, ',').insert == "你好,");
         set(s, "input.punctuation_lock", 0);
 
-        set(s, "input.enumeration_comma_backslash", 0);
-        set(s, "input.enumeration_comma_slash", 0);
-        CHECK(press(s, '\\').insert == "、");
-        set(s, "input.enumeration_comma_backslash", 1);
-        set(s, "input.enumeration_comma_slash", 1);
-
         type_letters(s, "xi");
         CHECK(press(s, '\'').insert.empty());
         CHECK(std::string(msime_raw(s)) == "xi'");

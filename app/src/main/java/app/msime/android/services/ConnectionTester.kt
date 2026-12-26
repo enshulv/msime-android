@@ -1,22 +1,18 @@
-/*
- * SPDX-License-Identifier: LGPL-2.1-or-later
- * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
- */
 package app.msime.android.services
 
 import android.content.Context
 import app.msime.android.credentials.CredentialVault
+import app.msime.android.net.DiagnosticNetLog
 import app.msime.android.net.Endpoint
 import app.msime.android.net.FailureKind
 import app.msime.android.net.FailureReason
 import app.msime.android.net.NetBody
 import app.msime.android.net.NetClient
 import app.msime.android.net.NetFeature
-import app.msime.android.net.NetGate
-import app.msime.android.net.NetRefusal
 import app.msime.android.net.NetRequest
 import app.msime.android.net.NetResult
 import app.msime.android.net.NetTimeouts
+import app.msime.android.net.NetworkGate
 import app.msime.android.net.SecretUse
 import app.msime.android.net.reason
 import app.msime.android.settings.SettingsStore
@@ -32,10 +28,6 @@ sealed interface ConnectionOutcome {
 
 fun interface PendingConnectionTest {
     fun cancel()
-}
-
-internal val connectionTestsOnly = NetGate { _, connectionTest ->
-    if (connectionTest) null else NetRefusal.SWITCHED_OFF
 }
 
 fun connectionTestRequest(
@@ -63,7 +55,7 @@ class ConnectionTester(private val client: NetClient) {
     constructor(context: Context) : this(
         NetClient(
             SettingsStore(context),
-            connectionTestsOnly,
+            NetworkGate.TESTS_ONLY,
             context.applicationContext.mainExecutor,
             DiagnosticNetLog.of(context),
             credentials = CredentialVault.open(context)

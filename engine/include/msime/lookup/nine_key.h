@@ -1,35 +1,19 @@
 #pragma once
 
-#include "msime/lookup/lattice.h"
-#include "msime/resources/grid.h"
-#include "msime/types/candidate_group.h"
+#include "msime/learning/user_dictionary.h"
+#include "msime/options.h"
+#include "msime/resources/dictionary.h"
+#include "msime/types/grid_reading.h"
+#include "msime/types/grid_row.h"
 
-#include <string>
-#include <unordered_map>
 #include <vector>
 
 namespace msime {
 
-class NineKeyDecoder {
-  public:
-    explicit NineKeyDecoder(KeyGrid grid);
+class LanguageModel;
 
-    // `digits` contains grid codes (digits for NineKey, group letters for
-    // 14/18-key). `options.max_candidates` caps the result.
-    std::vector<CandidateGroup> decode_unranked(const std::string &digits, const Dictionary &dict,
-                                                const UserDictionary &user, const DecodeOptions &options) const;
-
-    // Possible complete-syllable spellings covering the start of `digits`,
-    // used for the left column of the nine-key keyboard.
-    std::vector<std::string> spellings_for(const std::string &digits, size_t limit = 16) const;
-
-    KeyGrid grid() const { return grid_; }
-
-  private:
-    KeyGrid grid_;
-    SpellingTable table_;
-    std::unordered_map<std::string, std::vector<std::string>> syllables_by_code_;
-    size_t max_code_length_ = 0;
-};
+std::vector<GridRow> grid_rows(const GridReading &reading, const SessionOptions &options, const Dictionary &dictionary,
+                               const UserDictionary &user, const LanguageModel *model = nullptr,
+                               const UserDictionary *personal = nullptr);
 
 } // namespace msime

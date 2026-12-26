@@ -92,8 +92,14 @@ class E2eActivity : Activity() {
             }
         }
         if (fieldName == "address") completeInline()
-        show(editor)
+        if (fieldName == TWO_FIELDS) show(editor, secondEditor(field)) else show(editor)
         editor.requestFocus()
+    }
+
+    private fun secondEditor(field: Field) = EditText(this).apply {
+        inputType = field.inputType
+        imeOptions = EditorInfo.IME_FLAG_NO_EXTRACT_UI
+        setText(SECOND_EDITOR_TEXT)
     }
 
     private fun show(vararg views: View) {
@@ -285,6 +291,8 @@ class E2eActivity : Activity() {
         val TEXT = InputType.TYPE_CLASS_TEXT
         const val WEB_PAGE = "web_page"
         const val NO_EDITOR = "no_editor"
+        const val TWO_FIELDS = "two_fields"
+        const val SECOND_EDITOR_TEXT = "second"
         const val SUGGESTION = "xample.com"
         const val WEB_HTML = """<!doctype html><meta name="viewport" content="width=device-width">
 <textarea id="t" rows="5" style="width:95%"></textarea>
@@ -304,6 +312,7 @@ function state() {
             "bare_multiline" to Field(TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, EditorInfo.IME_ACTION_UNSPECIFIED),
             "address" to Field(TEXT or InputType.TYPE_TEXT_VARIATION_URI, EditorInfo.IME_ACTION_GO),
             WEB_PAGE to Field(TEXT),
+            TWO_FIELDS to Field(TEXT),
             "search" to Field(TEXT, EditorInfo.IME_ACTION_SEARCH),
             "nolearn" to Field(TEXT, EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING),
             "short_message" to Field(TEXT or InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE),

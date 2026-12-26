@@ -7,6 +7,11 @@ package app.msime.android.settings
 import android.view.KeyEvent
 
 data class KeyChord(val shift: Boolean, val keyCode: Int) {
+    fun text(): String {
+        val name = names.entries.first { it.value == keyCode }.key
+        return if (shift) "$CTRL+$SHIFT+$name" else "$CTRL+$name"
+    }
+
     companion object {
         private const val CTRL = "Ctrl"
         private const val SHIFT = "Shift"
@@ -41,5 +46,36 @@ data class KeyChord(val shift: Boolean, val keyCode: Int) {
         fun characterSet() = KeyChord(true, KeyEvent.KEYCODE_F)
 
         fun japanese() = KeyChord(true, KeyEvent.KEYCODE_R)
+
+        fun conflicts(settings: SettingsStore, proposed: Pair<String, Any>? = null): List<Pair<String, String>> {
+            fun text(setting: StringSetting) =
+                if (proposed?.first == setting.storage) proposed.second as String else settings.read(setting).orEmpty()
+
+            fun on(setting: BooleanSetting) =
+                if (proposed?.first == setting.storage) proposed.second as Boolean else settings.read(setting)
+
+            fun configured(setting: StringSetting) = parse(text(setting))?.let { setting.storage to it }
+
+            fun fixed(setting: BooleanSetting, chord: KeyChord) = if (on(setting)) setting.storage to chord else null
+
+            val bound = listOfNotNull(
+                configured(SettingKeys.KeybindingsToggleEnglishCandidates),
+                configured(SettingKeys.KeybindingsToggleFullWidth),
+                configured(SettingKeys.KeybindingsTogglePunctuation),
+                fixed(
+                    SettingKeys.KeybindingsToggleCharacterSetCtrlShiftF,
+                    characterSet()
+                ),
+                fixed(
+                    SettingKeys.KeybindingsToggleJapaneseCtrlShiftR,
+                    japanese()
+                )
+            )
+            return bound.indices.flatMap { first ->
+                (first + 1 until bound.size)
+                    .filter { bound[it].second == bound[first].second }
+                    .map { bound[first].first to bound[it].first }
+            }
+        }
     }
 }

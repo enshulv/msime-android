@@ -1,0 +1,55 @@
+[[setting]]
+key = "voice_input.hotkey_ctrl_f9"
+storage = "voice_input.hotkey_ctrl_f9"
+type = "bool"
+default = true
+scope = "service"
+secret = false
+title = "快捷键：Ctrl+F9"
+title_en = "Shortcut: Ctrl+F9"
+page = "hardware"
+section = "快捷键"
+section_en = "Keyboard shortcuts"
+order = 530
+
+[[setting]]
+key = "voice_input.hotkey_ctrl_win"
+storage = "voice_input.hotkey_ctrl_win"
+type = "bool"
+default = false
+scope = "service"
+secret = false
+title = "快捷键：Ctrl+Meta"
+title_en = "Shortcut: Ctrl+Meta"
+page = "hardware"
+section = "快捷键"
+section_en = "Keyboard shortcuts"
+order = 500
+
+[[setting]]
+key = "voice_input.hotkey_ralt"
+storage = "voice_input.hotkey_ralt"
+type = "bool"
+default = true
+scope = "service"
+secret = false
+title = "快捷键：右 Alt"
+title_en = "Shortcut: Right Alt"
+page = "hardware"
+section = "快捷键"
+section_en = "Keyboard shortcuts"
+order = 510
+
+[[setting]]
+key = "voice_input.hotkey_rctrl_ralt"
+storage = "voice_input.hotkey_rctrl_ralt"
+type = "bool"
+default = false
+scope = "service"
+secret = false
+title = "快捷键：右 Ctrl+右 Alt"
+title_en = "Shortcut: Right Ctrl+Right Alt"
+page = "hardware"
+section = "快捷键"
+section_en = "Keyboard shortcuts"
+order = 520

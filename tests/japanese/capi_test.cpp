@@ -1,6 +1,7 @@
 #include "support.h"
 
 #include "msime/capi/japanese.h"
+#include "msime/capi/punctuation.h"
 
 #include <string>
 
@@ -8,8 +9,19 @@ int main() {
     MsimeSession *s = msime_create();
     CHECK(msime_load_japanese_dict(s, "/nonexistent") == 0);
     CHECK(msime_load_japanese_dict(s, (std::string(MSIME_JAPANESE_FIXTURES) + "/J.dat").c_str()) == 1);
+    msime_set_mode(s, 2);
+    type_letters(s, "hashi");
+    CHECK(has_candidate(s, "橋"));
+    CHECK(msime_load_japanese_dict(s, "") == 0);
+    CHECK(!has_candidate(s, "橋"));
+    CHECK(has_candidate(s, "はし"));
+    msime_clear(s);
+    msime_set_mode(s, 0);
+    CHECK(msime_load_japanese_dict(s, (std::string(MSIME_JAPANESE_FIXTURES) + "/J.dat").c_str()) == 1);
     CHECK(msime_move_caret(s, -1) == 0);
     msime_set_mode(s, 2);
+    CHECK(std::string(msime_punctuation(s, ',')) == "、");
+    CHECK(msime_set_option_by_key(s, "input.paired_punctuation", 1) == 1);
     CHECK(std::string(msime_commit_japanese(s, 0)).empty());
 
     type_letters(s, "hashi");
@@ -17,6 +29,7 @@ int main() {
     CHECK(msime_caret(s) == static_cast<int>(std::string("はし").size()));
     CHECK(msime_move_caret(s, -1) == 1);
     CHECK(msime_caret(s) == static_cast<int>(std::string("は").size()));
+    CHECK(msime_candidate_caret(s) == msime_caret(s));
     CHECK(msime_delete_forward(s) == 1);
     CHECK(std::string(msime_preedit(s)) == "は");
 

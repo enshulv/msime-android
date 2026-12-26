@@ -15,7 +15,6 @@
     <string name="toolbar_restore">恢复默认</string>
     <string name="toolbar_done">完成</string>
     <string name="toolbar_full">工具栏已满</string>
-    <string name="toolbar_edit_composing">先上屏或清掉正在输入的内容，再编辑工具栏</string>
     <string name="toolbar_item_on_bar">工具栏上的%1$s</string>
     <string name="toolbar_move_left">左移</string>
     <string name="toolbar_move_right">右移</string>
