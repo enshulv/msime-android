@@ -21,4 +21,9 @@ class HelpcodeTable {
     std::unordered_map<std::string, std::string> codes_;
 };
 
+struct HelpcodeTables {
+    const HelpcodeTable *quanpin = nullptr;
+    const HelpcodeTable *shuangpin = nullptr;
+};
+
 } // namespace msime

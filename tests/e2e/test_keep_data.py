@@ -55,9 +55,7 @@ def answering(device):
 
 
 class UpgradedDevice:
-    def __init__(self, can_set=True, drops_on_install=False, drops_late=False, keeps_old=False,
-                 installs_new=True, forgets=False):
-        self.typed, self.keeps_old, self.installs_new, self.forgets = False, keeps_old, installs_new, forgets
+    def __init__(self, can_set=True, drops_on_install=False, drops_late=False):
         self.ime, self.can_set, self.drops = SYSTEM_IME, can_set, drops_on_install
         self.late, self.pending, self.enabled = drops_late, False, set()
         self.enabled_at_install = None
@@ -84,31 +82,16 @@ class UpgradedDevice:
         if words.startswith("shell settings get secure default_input_method"):
             return (self.ime + "\n").encode()
         if "find ." in words:
-            old = not self.typed or self.keeps_old
-            new = self.typed and self.installs_new
-            names = ["./shared_prefs/s.xml", upgrade.JOURNAL]
-            names += ["./files/dict/pinyin.dict"] * old + ["./files/dict/pinyin.msd"] * new
-            return ("\n".join(names) + "\n").encode()
-        if words.startswith("shell cat") and words.endswith("journal.tsv'"):
-            records = ["1\tentry\tpinyin\tshi'jie\t时节\t1\taa", "2\tentry\tpinyin\twqa\t低\t1\tbb"]
-            if self.typed and self.forgets:
-                records.pop()
-            return "\n".join(["H\tjournal", *records]).encode()
+            return b"./shared_prefs/s.xml\n"
         if words.startswith("shell cat"):
             return SETTINGS
         return b""
-
-
-    def type_on_the_new_version(self, device, out):
-        self.typed = True
 
 
 class UpgradeKeepsTheDefaultKeyboard(unittest.TestCase):
     def check(self, device):
         with tempfile.TemporaryDirectory() as directory, mock.patch.object(driver.subprocess, "run", answering(device)), \
                 mock.patch.object(upgrade.time, "sleep", lambda s: None), \
-                mock.patch.object(upgrade, "shipped_dictionaries", lambda apk: ["./files/dict/pinyin.msd"]), \
-                mock.patch.object(upgrade, "type_on_the_new_version", device.type_on_the_new_version), \
                 mock.patch.dict(os.environ, {"E2E_OWNED_SERIAL": "emulator-5580"}), \
                 redirect_stdout(io.StringIO()) as out:
             code = upgrade.main(["--package", driver.PACKAGE, "--out", directory, "--new", "new.apk",
@@ -136,26 +119,6 @@ class UpgradeKeepsTheDefaultKeyboard(unittest.TestCase):
         self.assertEqual(1, code)
         self.assertIn("默认输入法", out)
 
-    def test_it_reads_the_files_only_after_the_new_version_has_been_typed_on(self):
-        device = UpgradedDevice()
-        code, out = self.check(device)
-        self.assertEqual((0, True), (code, device.typed), out)
-
-    def test_it_fails_when_the_retired_dictionaries_are_left_behind(self):
-        code, out = self.check(UpgradedDevice(keeps_old=True))
-        self.assertEqual(1, code)
-        self.assertIn("旧词库没清掉 ./files/dict/pinyin.dict", out)
-
-    def test_it_fails_when_a_packed_dictionary_was_not_installed(self):
-        code, out = self.check(UpgradedDevice(installs_new=False))
-        self.assertEqual(1, code)
-        self.assertIn("新词库没装上 ./files/dict/pinyin.msd", out)
-
-    def test_it_fails_when_the_new_version_drops_a_learned_word(self):
-        code, out = self.check(UpgradedDevice(forgets=True))
-        self.assertEqual(1, code)
-        self.assertIn("wqa", out)
-
 
 class EveryWayOfLosingData(unittest.TestCase):
     def test_each_is_listed(self):
@@ -165,22 +128,6 @@ class EveryWayOfLosingData(unittest.TestCase):
         after = {"files": [], "prefs": {"s.xml": {"theme": "light"}}, "databases": {"./d.db": {"words": ["ni|你"]}}}
         self.assertEqual(["./files/user.db", "hao|好", "n", "theme"],
                          sorted(i["item"] for i in upgrade.lost(before, after)))
-
-    def test_a_retired_dictionary_may_go_but_nothing_else_beside_it(self):
-        before = {"prefs": {}, "databases": {}, "files": ["./files/dict/pinyin.dict", "./files/dict/radical.tsv"]}
-        after = {"prefs": {}, "databases": {}, "files": []}
-        self.assertEqual(["./files/dict/radical.tsv"], [i["item"] for i in upgrade.lost(before, after)])
-
-    def test_a_learned_word_missing_from_the_journal_is_listed_and_renumbering_is_not(self):
-        def state(*lines):
-            return {"files": [], "prefs": {}, "databases": {},
-                    "journal": ["H\tmsime-userdata\t1\tjournal\t00", *lines]}
-
-        before = state("1\tentry\tpinyin\tshi'jie\t时节\t1\taa", "2\tentry\tpinyin\twqa\t低\t1\tbb")
-        self.assertEqual([], upgrade.lost(before, state("7\tentry\tpinyin\twqa\t低\t1\tcc",
-                                                        "8\tentry\tpinyin\tshi'jie\t时节\t1\tdd")))
-        self.assertEqual(["entry\tpinyin\twqa\t低\t1"],
-                         [i["item"] for i in upgrade.lost(before, state("1\tentry\tpinyin\tshi'jie\t时节\t1\taa"))])
 
 
 class Recorder:

@@ -9,22 +9,36 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import app.msime.android.core.MenuPanel
+import app.msime.android.data.GlyphFilter
 import app.msime.android.engine.activeMode
 import app.msime.android.ime.HardwareController
 import app.msime.android.ime.QuickModes
 import app.msime.android.ime.Stroke
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayout
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34], qualifiers = "zh-rCN")
 class QuickModeMenuServiceTest {
+    @Before
+    fun drawEveryGlyph() {
+        GlyphFilter.glyphs = { true }
+    }
+
+    @After
+    fun askTheDeviceAgain() {
+        GlyphFilter.glyphs = GlyphFilter.deviceGlyphs
+    }
+
     private fun ServiceHarness.modes(): QuickModes {
         val field = service.javaClass.getDeclaredField("quickModes").also { it.isAccessible = true }
         return field.get(service) as QuickModes
@@ -33,7 +47,7 @@ class QuickModeMenuServiceTest {
     private fun Any.privately(name: String): Any? =
         javaClass.getDeclaredField(name).also { it.isAccessible = true }.get(this)
 
-    private fun ServiceHarness.shownLayout(): Any? = service.privately("keyboardView")!!.privately("layout")
+    private fun ServiceHarness.shownLayout(): Any? = keyboardView.privately("layout")
 
     private fun View.card(title: String): View? {
         if (this !is ViewGroup) return null
@@ -106,10 +120,9 @@ class QuickModeMenuServiceTest {
     fun theFunctionMenuOffersTheQuickModes() {
         val keyboard = ServiceHarness()
 
-        val open = keyboard.service.javaClass.getDeclaredMethod("openMenuPanel").also { it.isAccessible = true }
-        open.invoke(keyboard.service)
+        keyboard.openMenuPanel()
 
-        val menu = keyboard.service.privately("menuPanel") as View
+        val menu = keyboard.menuPanel
         assertNotNull(menu.card("快捷模式"))
     }
 
@@ -130,6 +143,18 @@ class QuickModeMenuServiceTest {
 
         assertEquals(emptyList<String>(), keyboard.committed)
         assertEquals('V', keyboard.engine.activeMode())
+    }
+
+    @Test
+    fun theFunctionMenuLeavesOutTheQuickModesWhileSomethingIsBeingComposed() {
+        val keyboard = ServiceHarness()
+        keyboard.type("ni")
+        keyboard.keys.onExpand()
+
+        keyboard.openMenuPanel()
+
+        val menu = keyboard.menuPanel
+        assertNull(menu.card("快捷模式"))
     }
 
     private fun ServiceHarness.numberPad(code: Int, char: Char) {

@@ -40,6 +40,30 @@ class HardwareKeyboardTest {
         service.onStartInput(info, false)
     }
 
+    private fun typeAfterPagingWithTab(tabTakesHelpcodes: Boolean): ServiceHarness {
+        settingsPreferences().edit()
+            .putBoolean("helpcode.quanpin_helpcode", true)
+            .putBoolean("helpcode.paging_helpcode_tab", tabTakesHelpcodes)
+            .commit()
+        val harness = ServiceHarness()
+        listOf(KeyEvent.KEYCODE_A, KeyEvent.KEYCODE_Y, KeyEvent.KEYCODE_I, KeyEvent.KEYCODE_TAB, KeyEvent.KEYCODE_N)
+            .forEach { assertTrue(harness.key(it)) }
+        return harness
+    }
+
+    @Test
+    fun aLetterAfterPagingIsAHelpcodeOnceItsKeyGroupIsSwitchedOn() {
+        val engine = typeAfterPagingWithTab(true).engine
+        assertEquals("ayin", engine.raw())
+        assertEquals("阿姨", engine.candidates().first().text)
+    }
+
+    @Test
+    fun aLetterAfterPagingIsOrdinaryInputWhileTheSwitchIsOff() {
+        val engine = typeAfterPagingWithTab(false).engine
+        assertFalse(engine.candidates().first().text == "阿姨")
+    }
+
     @Test
     fun hardwareLettersComposeAndSpaceCommits() {
         val harness = ServiceHarness()
@@ -127,6 +151,9 @@ class HardwareKeyboardTest {
         assertFalse(harness.engine.composing())
     }
 
+    private fun Any.privately(name: String): Any? =
+        javaClass.getDeclaredField(name).apply { isAccessible = true }.get(this)
+
     @Test
     fun aHardwareMarkTakesTheHighlightedEnglishWordWithoutASpace() {
         val harness = ServiceHarness()
@@ -137,9 +164,6 @@ class HardwareKeyboardTest {
         assertTrue(harness.key(KeyEvent.KEYCODE_SEMICOLON))
         assertEquals("$second;", harness.committed.joinToString(""))
     }
-
-    private fun Any.privately(name: String): Any? =
-        javaClass.getDeclaredField(name).apply { isAccessible = true }.get(this)
 
     @Test
     fun theNumberPadSlashAddsNoSpaceAfterAnEnglishWord() {

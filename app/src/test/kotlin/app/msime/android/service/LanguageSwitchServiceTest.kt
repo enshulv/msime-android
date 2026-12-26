@@ -4,7 +4,9 @@
  */
 package app.msime.android.service
 
+import app.msime.android.engine.activeMode
 import app.msime.android.keyboard.KeyAction
+import app.msime.android.settings.ChineseScheme
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import org.junit.Assert.assertEquals
@@ -56,7 +58,7 @@ class LanguageSwitchServiceTest {
 
     @Test
     fun switchingLanguageInZhuyinCommitsNothing() {
-        choose("chinese_scheme", SettingsStore.SCHEME_ZHUYIN)
+        choose("chinese_scheme", ChineseScheme.ZHUYIN.stored)
         val keyboard = ServiceHarness()
         "su3".forEach { keyboard.press(KeyAction.Zhuyin(it)) }
         keyboard.switchWhileComposing()
@@ -76,7 +78,7 @@ class LanguageSwitchServiceTest {
     fun switchingLanguageInAQuickModeCommitsNothing() {
         val keyboard = ServiceHarness()
         keyboard.type("v1")
-        assertTrue(keyboard.engine.reading().takenByMode)
+        assertEquals('V', keyboard.engine.activeMode())
         keyboard.switchWhileComposing()
         assertEquals(emptyList<String>(), keyboard.committed)
     }

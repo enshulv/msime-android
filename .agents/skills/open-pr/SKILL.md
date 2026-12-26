@@ -5,6 +5,7 @@ description: 准备开 PR、更新 PR 正文，或检查一个分支能不能提
 
 # 开 PR
 
+<!-- 不在本仓：tools/dictionary/ -->
 
 ## 开之前
 
