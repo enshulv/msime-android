@@ -7,6 +7,7 @@
 | 键 | 默认 | 范围 | 标题 | 规格 |
 |---|---|---|---|---|
 | `android.candidate_auto_learn` | 开 |  | 候选自动学习 |  |
+| `android.candidate_bar_height` | 100 | 100 到 200 | 候选栏高度百分比 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.candidate_swipe_paging` | 开 |  | 滑动候选条翻页 | [android-shell](features/android-shell.md) |
 | `android.chinese_punctuation` | 开 |  | 中文标点 | [punctuation](features/punctuation.md) |
 | `android.clipboard_limit` | 50 | 50, 100, 200, 500, 1000 | 剪贴板历史容量 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
@@ -35,6 +36,8 @@
 | `android.learning` | 开 |  | 选词调频与用户词库 | [learning](features/learning.md) |
 | `android.long_press_delay` | 300 | 100 到 700 | 长按延迟 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.nine_key_english` | 开 |  | 九键英文 | [english](features/english.md) |
+| `android.one_handed` | off | off, left, right | 单手模式 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `android.pinyin_swipe_symbols` | 空 |  | 拼音键盘自定义滑动符号 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.popup_on_key_press` | 开 |  | 按键气泡 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.show_candidate_comment` | 开 |  | 显示候选注释 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.sound_mode` | follow_system | follow_system, enabled, disabled | 按键音效 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
@@ -43,13 +46,18 @@
 | `android.swipe_symbol_direction` | down | off, down, up | 字母键滑动符号 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.theme_auto` | 开 |  | 跟随系统取色 | [android-shell](features/android-shell.md) |
 | `android.theme_seed` | -13735089 | -2147483648 到 2147483647 | 手选主题色（ARGB） | [android-shell](features/android-shell.md) |
+| `android.toolbar_items` | settings, trad, clipboard, emoji | settings, trad, clipboard, emoji, symbols, punct, width, one_handed, dictionary, hide | 工具栏项 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.uppercase_literal` | 开 |  | 大写开头原样输入 | [local-modes](features/local-modes.md) |
 | `android.vibrate_amplitude` | 0 | 0 到 255 | 震动强度 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.vibrate_long_ms` | 0 | 0 到 100 | 长按震动时长 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.vibrate_ms` | 0 | 0 到 100 | 按键震动时长 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `appearance.cand_text_color` | auto |  | 候选文字颜色 | [android-shell](features/android-shell.md) |
 | `appearance.candidate_window_preedit_style` | pinyin | pinyin, empty | 候选条预编辑样式 | [android-shell](features/android-shell.md) |
 | `appearance.english_font` | 空 |  | 英文字体 | [android-shell](features/android-shell.md) |
+| `appearance.first_candidate_background` | 关 |  | 选中候选底色 | [android-shell](features/android-shell.md) |
+| `appearance.first_candidate_text_color` | auto |  | 选中候选文字颜色 | [android-shell](features/android-shell.md) |
 | `appearance.font` | Noto Sans SC |  | 中文字体 | [android-shell](features/android-shell.md) |
+| `appearance.font_size` | 20 | 14 到 28 | 候选字号（sp） | [android-shell](features/android-shell.md) |
 | `appearance.settings_traditional` | 关 |  | 设置页繁体显示 | [updates-and-help](features/updates-and-help.md) |
 | `appearance.theme_mode` | system | system, light, dark | 主题模式 | [android-shell](features/android-shell.md) |
 | `appearance.theme_settings` | follow | follow, light, dark | 设置页主题 | [android-shell](features/android-shell.md) |

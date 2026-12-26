@@ -1,5 +1,6 @@
 #include "support.h"
 
+#include "msime/capi/english.h"
 #include "msime/capi/zhuyin.h"
 
 namespace {
@@ -285,6 +286,34 @@ void other_schemes_leave_hardware_keys_alone(MsimeSession *s) {
     msime_set_scheme(s, 4);
 }
 
+void only_chinese_input_with_the_zhuyin_scheme_is_active(MsimeSession *s) {
+    CHECK(msime_zhuyin_active(s) == 1);
+    msime_set_mode(s, 1);
+    CHECK(msime_zhuyin_active(s) == 0);
+    msime_set_mode(s, 0);
+    msime_set_scheme(s, 0);
+    CHECK(msime_zhuyin_active(s) == 0);
+    msime_set_scheme(s, 4);
+    CHECK(msime_zhuyin_active(s) == 1);
+    CHECK(msime_zhuyin_active(nullptr) == 0);
+}
+
+void entering_commits_the_conversion_and_drops_the_open_syllable(MsimeSession *s) {
+    msime_clear(s);
+    keys(s, "su3cl3s");
+    CHECK(std::string(msime_enter(s)) == "你好");
+    CHECK(!msime_composing(s));
+    keys(s, "s");
+    CHECK(std::string(msime_enter(s)) == "");
+    CHECK(!msime_composing(s));
+    keys(s, "su3cl");
+    CHECK(std::string(msime_enter(s)) == "你");
+    CHECK(!msime_composing(s));
+    keys(s, "g");
+    CHECK(std::string(msime_enter(s)) == "");
+    CHECK(!msime_composing(s));
+}
+
 void switching_language_or_scheme_clears(MsimeSession *s) {
     keys(s, "su3");
     msime_set_scheme(s, 0);
@@ -319,15 +348,26 @@ int main(int argc, char **argv) {
         const std::string zhuyin = fixture.dict_dir + "/zhuyin.dict";
         CHECK(msime_load_zhuyin_dict(s, zhuyin.c_str()) == 1);
         msime_set_scheme(s, 4);
-        for (auto *test :
-             {composes_one_syllable, erases_one_thing_at_a_time, converts_the_whole_string,
-              first_candidate_commits_the_conversion, soft_space_commits,
-              tone_keys_belong_to_the_application_without_a_syllable, revision_keeps_composing,
-              a_later_revision_replaces_the_overlapping_one, the_twenty_first_syllable_commits_the_leftmost_word,
-              the_twenty_first_first_tone_syllable_also_commits, external_candidates_stay_out,
-              output_is_never_converted, revisions_are_learned_and_whole_commits_are_not, listed_words_can_be_pinned,
-              a_word_only_the_user_has_takes_part, hardware_keys_drive_the_composition,
-              other_schemes_leave_hardware_keys_alone, switching_language_or_scheme_clears}) {
+        for (auto *test : {composes_one_syllable,
+                           erases_one_thing_at_a_time,
+                           converts_the_whole_string,
+                           first_candidate_commits_the_conversion,
+                           soft_space_commits,
+                           tone_keys_belong_to_the_application_without_a_syllable,
+                           revision_keeps_composing,
+                           a_later_revision_replaces_the_overlapping_one,
+                           the_twenty_first_syllable_commits_the_leftmost_word,
+                           the_twenty_first_first_tone_syllable_also_commits,
+                           external_candidates_stay_out,
+                           output_is_never_converted,
+                           revisions_are_learned_and_whole_commits_are_not,
+                           listed_words_can_be_pinned,
+                           a_word_only_the_user_has_takes_part,
+                           hardware_keys_drive_the_composition,
+                           other_schemes_leave_hardware_keys_alone,
+                           only_chinese_input_with_the_zhuyin_scheme_is_active,
+                           switching_language_or_scheme_clears,
+                           entering_commits_the_conversion_and_drops_the_open_syllable}) {
             reset(s);
             test(s);
         }

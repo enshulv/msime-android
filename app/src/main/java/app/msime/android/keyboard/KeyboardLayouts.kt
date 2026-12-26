@@ -25,7 +25,8 @@ object KeyboardLayouts {
         @JvmField val action: KeyAction,
         @JvmField val weight: Float,
         @JvmField val function: Boolean,
-        @JvmField val icon: String = ""
+        @JvmField val icon: String = "",
+        @JvmField val alternates: List<String> = emptyList()
     ) {
         constructor(label: String, action: KeyAction) : this(label, "", action, 1f, false, "")
 
@@ -142,6 +143,9 @@ object KeyboardLayouts {
         "m" to "ㄩ", "," to "ㄝ", "." to "ㄡ", "/" to "ㄥ"
     )
 
+    private val ZHUYIN_COMMA_ALTERNATES = listOf("？", "！", "：")
+    private val ZHUYIN_PERIOD_ALTERNATES = listOf("「", "」", "『", "』")
+
     fun zhuyin(): List<List<Key>> {
         val rows = ArrayList<List<Key>>()
         rows.add(row(*zhuyinKeys(ZHUYIN_ROWS)))
@@ -152,7 +156,9 @@ object KeyboardLayouts {
             row(
                 Key.fn("中/英", KeyAction.Language, 1.2f),
                 Key.fn("符", KeyAction.Symbols, 1.1f),
-                Key("空格", KeyAction.Space, 3.4f, true),
+                Key("，", "", KeyAction.Punctuation(','), 1f, true, "", ZHUYIN_COMMA_ALTERNATES),
+                Key("空格", KeyAction.Space, 2.6f, true),
+                Key("。", "", KeyAction.Punctuation('.'), 1f, true, "", ZHUYIN_PERIOD_ALTERNATES),
                 Key.icon("enter", KeyAction.Enter, 1.3f, false),
                 Key.icon("delete", KeyAction.Delete, 1.4f, true)
             )

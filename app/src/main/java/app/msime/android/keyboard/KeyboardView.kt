@@ -11,6 +11,7 @@
 package app.msime.android.keyboard
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
@@ -87,6 +88,9 @@ class KeyboardView : View {
     private var shiftActive = false
     private var languageLabel = "拼音"
     private var composingChinese = false
+    private var swipeTable = SwipeTable(emptyMap())
+    private var chinesePunctuation = true
+    private var fullWidth = false
 
     private var keyPopup: KeyPopup? = null
     private lateinit var settings: SettingsStore
@@ -109,8 +113,12 @@ class KeyboardView : View {
         longPressFired = true
         InputFeedbacks.haptic(this@KeyboardView, true, false)
         val action = key.action
-        if (action is KeyAction.Letter) {
-            val preset = KeyboardLayouts.popupPreset(action.char.toString())
+        if (action is KeyAction.Letter || key.alternates.isNotEmpty()) {
+            val preset = if (action is KeyAction.Letter) {
+                KeyboardLayouts.popupPreset(action.char.toString())
+            } else {
+                key.alternates.toTypedArray()
+            }
             val popup = keyPopup
             val rect = pressedRect
             if (preset != null && preset.isNotEmpty() && popup != null && rect != null) {
@@ -185,6 +193,13 @@ class KeyboardView : View {
         spaceSwipeCursor = settings.spaceSwipeCursor()
         longPressDelay = settings.longPressDelay()
         keyboardHeightPercent = ThemeManager.keyboardHeightPercent(context)
+    }
+
+    fun setSwipeSymbols(table: SwipeTable, chinesePunctuation: Boolean, fullWidth: Boolean) {
+        swipeTable = table
+        this.chinesePunctuation = chinesePunctuation
+        this.fullWidth = fullWidth
+        invalidate()
     }
 
     fun refreshColors() {
@@ -284,9 +299,15 @@ class KeyboardView : View {
             val screenH = resources.displayMetrics.heightPixels
             Math.round(screenH * keyboardHeightPercent / 100f)
         } else {
-            Math.round(dp(layout.heightDp) + width * layout.heightPerWidth + dp(BOTTOM_INSET_DP))
+            fitToScreen(Math.round(dp(layout.heightDp) + width * layout.heightPerWidth + dp(BOTTOM_INSET_DP)))
         }
         setMeasuredDimension(width, height)
+    }
+
+    private fun fitToScreen(natural: Int): Int {
+        if (resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE) return natural
+        val share = if (rows.size >= TALL_LAYOUT_ROWS) LANDSCAPE_SHARE_TALL else LANDSCAPE_SHARE
+        return minOf(natural, Math.round(resources.displayMetrics.heightPixels * share))
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -401,7 +422,7 @@ class KeyboardView : View {
                     subPaint.color = colorSub
                     subPaint.typeface = regularTypeface
                     subPaint.textSize = sp(11f)
-                    canvas.drawText(key.subLabel, drawRect.right - dp(6f), drawRect.top + dp(14f), subPaint)
+                    canvas.drawText(cornerSymbol(key), drawRect.right - dp(6f), drawRect.top + dp(14f), subPaint)
                     textPaint.textSize = sp(26f)
                     val fm = textPaint.fontMetrics
                     canvas.drawText(label, cx, cy - (fm.ascent + fm.descent) / 2f, textPaint)
@@ -501,7 +522,7 @@ class KeyboardView : View {
                 val rect = pressedRect
                 if (popup != null && rect != null && popupOnKeyPress) {
                     if (printsSymbol(key.action)) {
-                        popup.showPreview(overlayRect(popup, rect), displayLabel(key), key.subLabel)
+                        popup.showPreview(overlayRect(popup, rect), displayLabel(key), cornerSymbol(key))
                     }
                 }
                 if (key.action == KeyAction.Delete) {
@@ -586,12 +607,10 @@ class KeyboardView : View {
                 if (longPress) return true
                 if (swiped && key.action == KeyAction.Space) return true
                 if (swiped && swipe != -1) {
-                    val sym = SwipeSymbols.symbolFor(key, swipe, symbolSwipe(), composingChinese)
-                    if (sym != null) {
-                        listener.onKey(
-                            KeyboardLayouts.Key(sym, "", KeyAction.Literal(sym), 1f, false),
-                            KeyboardLayouts.ACTION_TAP
-                        )
+                    val factory = SwipeSymbols.symbolFor(key, swipe, symbolSwipe(), composingChinese)
+                    val action = key.action
+                    if (factory != null && action is KeyAction.Letter) {
+                        typeSwipeSymbol(listener, action.char.toString(), factory)
                         return true
                     }
                     listener.onKey(key, swipe)
@@ -614,6 +633,20 @@ class KeyboardView : View {
             }
         }
         return super.onTouchEvent(event)
+    }
+
+    private fun typeSwipeSymbol(listener: Listener, letter: String, factory: String) {
+        val typed = when (val output = swipeTable.output(letter, factory, chinesePunctuation, fullWidth)) {
+            SwipeOutput.Nothing -> return
+            is SwipeOutput.Punctuation -> KeyAction.Punctuation(output.ascii, pair = false)
+            is SwipeOutput.Literal -> KeyAction.Literal(output.text)
+        }
+        listener.onKey(KeyboardLayouts.Key("", "", typed, 1f, false), KeyboardLayouts.ACTION_TAP)
+    }
+
+    private fun cornerSymbol(key: KeyboardLayouts.Key): String {
+        val action = key.action as? KeyAction.Letter ?: return key.subLabel
+        return swipeTable.face(action.char.toString(), key.subLabel, chinesePunctuation)
     }
 
     private fun symbolSwipe(): Int? = when (swipeSymbolDirection) {
@@ -681,5 +714,8 @@ class KeyboardView : View {
     companion object {
         private const val REPEAT_INTERVAL_MS = 50L
         private const val BOTTOM_INSET_DP = 5f
+        private const val TALL_LAYOUT_ROWS = 5
+        private const val LANDSCAPE_SHARE = 0.45f
+        private const val LANDSCAPE_SHARE_TALL = 0.55f
     }
 }

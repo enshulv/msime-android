@@ -24,7 +24,6 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import app.msime.android.R
 import app.msime.android.core.MsimeEngine
-import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
@@ -58,15 +57,31 @@ class CandidateView : View {
 
     var candidates: List<MsimeEngine.Candidate> = ArrayList()
         private set
+    var style = CandidateStyle()
+        set(value) {
+            field = value
+            split = null
+            invalidate()
+        }
     private var preedit = ""
     var page = 0
         private set
     private var pageSize = 6
-    private var highlighted = -1
-    private var swipePaging = true
+    var highlighted = -1
+        private set
+    private var split: CandidatePages? = null
+    val pages: CandidatePages
+        get() = split
+            ?: CandidatePages(candidates.size, if (unnumberedFirst) 1 else 0, ::lengthOfPage).also { split = it }
     val pageLength: Int
         get() = pageSize
     private var showComment = true
+    var unnumberedFirst = false
+        set(value) {
+            if (field == value) return
+            field = value
+            split = null
+        }
     var numberByPage = false
         set(value) {
             if (field == value) return
@@ -127,20 +142,17 @@ class CandidateView : View {
     private fun readSettings(context: Context) {
         val settings = SettingsStore(context)
         showComment = settings.showCandidateComment()
-        swipePaging = settings.getBool(
-            SettingKeys.AndroidCandidateSwipePaging.STORAGE,
-            SettingKeys.AndroidCandidateSwipePaging.DEFAULT
-        )
     }
 
     fun label(slot: Int): String? {
-        val number = if (numberByPage) slot else page * pageSize + slot
-        return if (number < LABELLED) (number + 1).toString() else null
+        val index = pages.startOf(page) + slot
+        val number = if (numberByPage) pages.numberOnPage(page, index) else pages.numberInList(index)
+        return number?.toString()
     }
 
     fun highlight(index: Int) {
         highlighted = index
-        page = index / pageSize
+        page = pages.pageOf(index)
         invalidate()
     }
 
@@ -148,6 +160,7 @@ class CandidateView : View {
         readSettings(context)
         applyPalette(context)
         loadFonts(context)
+        split = null
         invalidate()
     }
 
@@ -167,51 +180,119 @@ class CandidateView : View {
         this.listener = listener
     }
 
-    fun setCandidates(preedit: String?, candidates: List<MsimeEngine.Candidate>?) {
+    fun setCandidates(preedit: String?, candidates: List<MsimeEngine.Candidate>?, unnumbered: Boolean = false) {
+        unnumberedFirst = unnumbered
         this.preedit = preedit ?: ""
-        if (candidates?.map { it.text } != this.candidates.map { it.text }) highlighted = -1
+        if (candidates?.map { it.text } != this.candidates.map { it.text }) {
+            highlighted = -1
+            page = 0
+        }
         this.candidates = candidates ?: ArrayList()
-        if (page * pageSize >= this.candidates.size) page = 0
+        split = null
+        keepPageInRange()
+        invalidate()
+    }
+
+    fun resetPage() {
+        page = 0
+        highlighted = -1
         invalidate()
     }
 
     val pageCount: Int
-        get() = maxOf(1, (candidates.size + pageSize - 1) / pageSize)
+        get() = maxOf(1, pages.count)
+
+    private fun keepPageInRange() {
+        if (pages.start(page) == null) page = 0
+    }
+
+    private fun rightReserve(multiPage: Boolean) = dp(if (multiPage) 68f else 47f)
+
+    private fun leftReserve(page: Int) = if (page > 0) dp(24f) else 0f
+
+    private fun fitsOnOnePage(): Boolean {
+        if (candidates.size > pageSize) return false
+        var room = width - rightReserve(false)
+        return candidates.indices.all {
+            room -= need(it)
+            room >= 0f
+        }
+    }
+
+    private fun lengthOfPage(start: Int, page: Int): Int {
+        if (width == 0) return pageSize
+        val count = minOf(pageSize, candidates.size - start)
+        val usable = width - rightReserve(!fitsOnOnePage()) - leftReserve(page)
+        var used = need(start)
+        if ((start until start + count).all { need(it) <= usable / count }) return count
+        var length = 1
+        while (length < count && used + need(start + length) <= usable) used += need(start + length++)
+        return length
+    }
+
+    private fun need(index: Int): Float {
+        prepareText(index)
+        return maxOf(textPaint.measureText(candidates[index].label) + dp(CELL_PADDING_DP), dp(MIN_CELL_DP))
+    }
+
+    private fun prepareText(index: Int) {
+        val label = candidates[index].label
+        textPaint.typeface = if (index == 0) mediumTypeface else regularTypeface
+        val length = label.codePointCount(0, label.length)
+        textPaint.textSize = minOf(sp(style.textSizeSp(length)), height * MAX_TEXT_ROW_SHARE)
+    }
+
+    private fun cellWidths(start: Int, count: Int, usable: Float): FloatArray {
+        val equal = usable / count
+        val needs = FloatArray(count) { need(start + it) }
+        if (needs.all { it <= equal }) return FloatArray(count) { equal }
+        if (count == 1) return floatArrayOf(usable)
+        val spare = maxOf(0f, usable - needs.sum()) / count
+        return FloatArray(count) { needs[it] + spare }
+    }
 
     fun nextPage() {
-        if (page + 1 < pageCount) {
-            page++
-            invalidate()
+        if (pages.start(page + 1) != null) {
+            turnTo(page + 1)
         }
     }
 
     fun prevPage() {
-        if (page > 0) {
-            page--
-            invalidate()
-        }
+        if (page > 0) turnTo(page - 1)
+    }
+
+    private fun turnTo(target: Int) {
+        page = target
+        invalidate()
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
-        setMeasuredDimension(width, Math.round(dp(52f)))
+        val height = if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) {
+            MeasureSpec.getSize(heightMeasureSpec)
+        } else {
+            Math.round(dp(ROW_DP))
+        }
+        setMeasuredDimension(width, height)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        val rightReserve = dp(if (pageCount > 1) 68f else 47f)
-        val usable = w - rightReserve
+        val usable = w - rightReserve(candidates.size > pageSize)
         pageSize = maxOf(4, minOf(8, Math.round(usable / dp(60f))))
+        split = null
+        if (highlighted >= 0) page = pages.pageOf(highlighted)
+        keepPageInRange()
     }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val w = width.toFloat()
         val h = height.toFloat()
-        val multiPage = pageCount > 1
-        val rightReserve = dp(if (multiPage) 68f else 47f)
-        val leftReserve = if (page > 0) dp(24f) else 0f
-        leftArrow.set(0f, 0f, dp(24f), h)
+        val multiPage = !fitsOnOnePage()
+        val rightReserve = rightReserve(multiPage)
+        val leftReserve = leftReserve(page)
+        leftArrow.set(0f, 0f, leftReserve, h)
         rightArrow.set(w - rightReserve, 0f, w - dp(44f), h)
         expandRect.set(w - dp(44f), 0f, w, h)
         slots.clear()
@@ -221,7 +302,7 @@ class CandidateView : View {
             drawCentered(canvas, chevronLeft, leftArrow, colorArrow, 12f)
         }
         val chevronRight = iconChevronRight
-        if (multiPage && page + 1 < pageCount && chevronRight != null) {
+        if (multiPage && pages.start(page + 1) != null && chevronRight != null) {
             drawCentered(canvas, chevronRight, rightArrow, colorArrow, 12f)
         }
         val expandMore = iconExpandMore
@@ -238,7 +319,6 @@ class CandidateView : View {
             expandMore.draw(canvas)
         }
 
-        val start = page * pageSize
         if (candidates.isEmpty()) {
             textPaint.color = colorText
             textPaint.typeface = regularTypeface
@@ -252,23 +332,25 @@ class CandidateView : View {
             )
             return
         }
-        val end = minOf(candidates.size, start + pageSize)
-        val count = end - start
-        val usable = w - rightReserve - leftReserve
-        val cellWidth = usable / maxOf(1, count)
+        val start = pages.startOf(page)
+        val count = pages.end(page) - start
+        val widths = cellWidths(start, count, w - rightReserve - leftReserve)
         val dividerHeight = dp(24f)
         val dividerTop = h / 2f - dividerHeight / 2f
+        val inset = (h - dp(ROW_DP)) / 2f
         val stroke = maxOf(1f, dp(0.7f))
+        var right = leftReserve
         for (i in 0 until count) {
             val allIndex = start + i
             val candidate = candidates[allIndex]
-            val left = leftReserve + i * cellWidth
-            val right = left + cellWidth
+            val cellWidth = widths[i]
+            val left = right
+            right = left + cellWidth
             val slot = RectF(left, 0f, right, h)
             slots.add(slot)
-            val first = allIndex == 0
-            val pressed = allIndex == pressedIndex || allIndex == highlighted
-            if (pressed) {
+            val chosen = allIndex == pages.selected(highlighted)
+            val marked = allIndex == highlighted || (chosen && style.firstBackground)
+            if (marked || allIndex == pressedIndex) {
                 paint.color = ColorUtils.compositeColors(colorHighlight, colorBar)
                 canvas.drawRect(slot, paint)
             }
@@ -286,31 +368,23 @@ class CandidateView : View {
                 labelPaint.color = colorLabel
                 labelPaint.typeface = regularTypeface
                 labelPaint.textSize = sp(9f)
-                canvas.drawText(number, left + dp(4f), dp(15f), labelPaint)
+                canvas.drawText(number, left + dp(4f), inset + dp(15f), labelPaint)
             }
-            textPaint.color = colorText
-            textPaint.typeface = if (first) mediumTypeface else regularTypeface
-            var textSize = 20f
-            val length = candidate.label.codePointCount(0, candidate.label.length)
-            if (length >= 6) {
-                textSize = 12f
-            } else if (length >= 5) {
-                textSize = 15f
-            } else if (length >= 4) {
-                textSize = 17f
-            }
-            textPaint.textSize = sp(textSize)
+            textPaint.color = style.textColor(chosen, colorText)
+            prepareText(allIndex)
             val hasComment = showComment && candidate.annotation.isNotEmpty() && cellWidth > dp(48f)
             val fm = textPaint.fontMetrics
             var cy = h / 2f - (fm.ascent + fm.descent) / 2f
             if (hasComment) cy -= dp(6f)
-            canvas.drawText(candidate.label, slot.centerX(), cy, textPaint)
+            val room = cellWidth - dp(CELL_PADDING_DP)
+            canvas.drawText(textPaint.fit(candidate.label, room, sp(12f)), slot.centerX(), cy, textPaint)
             if (hasComment) {
                 commentPaint.color = colorComment
                 commentPaint.typeface = regularTypeface
                 commentPaint.textSize = sp(9f)
                 val cfm = commentPaint.fontMetrics
-                canvas.drawText(candidate.annotation, slot.centerX(), h - dp(7f) - cfm.descent, commentPaint)
+                val comment = commentPaint.fit(candidate.annotation, room, commentPaint.textSize)
+                canvas.drawText(comment, slot.centerX(), h - inset - dp(7f) - cfm.descent, commentPaint)
             }
         }
     }
@@ -329,7 +403,7 @@ class CandidateView : View {
 
     private fun slotAt(x: Float, y: Float): Int {
         for (i in slots.indices) {
-            if (slots[i].contains(x, y)) return page * pageSize + i
+            if (slots[i].contains(x, y)) return pages.startOf(page) + i
         }
         return -1
     }
@@ -356,8 +430,10 @@ class CandidateView : View {
             MotionEvent.ACTION_UP -> {
                 mainHandler.removeCallbacks(longPressRunnable)
                 val dx = x - downX
-                if (swipePaging && Math.abs(dx) > width * 0.12f) {
-                    if (dx < 0) nextPage() else prevPage()
+                if (Math.abs(dx) > width * 0.12f) {
+                    if (style.swipePaging) {
+                        if (dx < 0) nextPage() else prevPage()
+                    }
                     pressedIndex = -1
                     invalidate()
                     return true
@@ -410,6 +486,9 @@ class CandidateView : View {
     private fun sp(value: Float): Float = value * resources.displayMetrics.scaledDensity
 
     private companion object {
-        const val LABELLED = 9
+        const val ROW_DP = 52f
+        const val MAX_TEXT_ROW_SHARE = 0.65f
+        const val CELL_PADDING_DP = 8f
+        const val MIN_CELL_DP = 49f
     }
 }

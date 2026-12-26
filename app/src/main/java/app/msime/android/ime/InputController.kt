@@ -8,6 +8,7 @@ import app.msime.android.core.MsimeEngine
 import app.msime.android.engine.activeMode
 import app.msime.android.engine.enter
 import app.msime.android.engine.finishComposition
+import app.msime.android.engine.zhuyinActive
 import app.msime.android.keyboard.KeyboardLayouts
 import app.msime.android.settings.SettingsStore
 
@@ -39,7 +40,8 @@ class InputController(
         { engine().composing() },
         { engine().preedit() },
         { engine().finishComposition() },
-        { engine().commitRaw() }
+        { engine().commitRaw() },
+        { engine().zhuyinActive() }
     )
 
     fun disarm() = smartPunctuation.disarm()
@@ -92,7 +94,7 @@ class InputController(
         }
     }
 
-    fun punctuation(ascii: Char) {
+    fun punctuation(ascii: Char, pair: Boolean = true) {
         if (languages.direct) {
             commit(ascii.toString())
             return
@@ -102,7 +104,7 @@ class InputController(
         val composing = engine().composing()
         val prefix = composer.drain()
         val text = engine().punctuation(ascii)
-        val closing = engine().closingPair(ascii)
+        val closing = if (pair) engine().closingPair(ascii) else ""
         if (closing.isNotEmpty()) {
             editor.commit(prefix + text + closing)
             editor.moveLeft()
@@ -143,6 +145,12 @@ class InputController(
         if (composing) host.refresh()
     }
 
+    fun selectHan(index: Int, last: Boolean) {
+        smartPunctuation.disarm()
+        commitFromEngine(engine().selectHan(index, last))
+        host.refresh()
+    }
+
     fun leaveForLanguageSwitch(fullKeys: Boolean = false) {
         val engine = engine()
         if (!engine.composing()) return
@@ -168,8 +176,10 @@ class InputController(
 
     fun space() {
         if (engine().composing()) {
-            if (engine().candidates().isNotEmpty()) recordSelection(0)
-            commitFromEngine(engine().space())
+            val offered = engine().candidates().isNotEmpty()
+            val text = engine().space()
+            if (offered && (text.isNotEmpty() || !engine().zhuyinActive())) recordSelection(0)
+            commitFromEngine(text)
             host.refresh()
             return
         }
@@ -204,24 +214,14 @@ class InputController(
     fun enter() {
         smartPunctuation.disarm()
         if (engine().composing()) {
-            if (spellingZhuyin()) return commitConversion()
-            val confirmsOnly = languages.mode == MsimeEngine.MODE_JAPANESE || engine().activeMode() != null
-            commitFromEngine(engine().enter())
+            val whole = engine().zhuyinActive()
+            val confirmsOnly = whole || languages.mode == MsimeEngine.MODE_JAPANESE || engine().activeMode() != null
+            val text = engine().enter()
+            if (whole && text.isEmpty()) editor.discardComposing() else commitFromEngine(text)
             host.refresh()
             if (confirmsOnly) return
         }
         editor.enter()
-    }
-
-    private fun spellingZhuyin() = !languages.direct &&
-        languages.mode == MsimeEngine.MODE_CHINESE &&
-        settings.keyboardType() == SettingsStore.KEYBOARD_26 &&
-        settings.chineseScheme() == SettingsStore.SCHEME_ZHUYIN
-
-    private fun commitConversion() {
-        val text = engine().commitRaw()
-        if (text.isEmpty()) editor.discardComposing() else editor.commit(text)
-        host.refresh()
     }
 
     private fun take(result: MsimeEngine.KeyResult) {

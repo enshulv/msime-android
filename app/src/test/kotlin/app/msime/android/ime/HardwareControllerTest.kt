@@ -17,6 +17,7 @@ import org.junit.Test
 class HardwareControllerTest {
     private class Editor : HardwareTarget {
         var screen = HardwareScreen(pageSize = 5)
+        var scheme: HardwareAction = HardwareAction.PassThrough
         var accepts: (Char) -> Boolean = { it.isLetter() }
         val calls = mutableListOf<String>()
         var shown = 0
@@ -69,8 +70,10 @@ class HardwareControllerTest {
         override fun cancel() = record("cancel")
         override fun closePanel() = record("closePanel")
         override fun switchToEnglish() = record("english")
-        override fun toggle(shortcut: Shortcut) = record("toggle $shortcut")
+        var toggles = true
+        override fun toggle(shortcut: Shortcut) = toggles.also { if (it) record("toggle $shortcut") }
         override fun punctuationLocked() = record("locked")
+        override fun schemeKey(stroke: Stroke, highlight: Int, listOpen: Boolean): HardwareAction = scheme
     }
 
     private val settings = SettingsStore(FakeContext())
@@ -111,6 +114,25 @@ class HardwareControllerTest {
         press(KeyEvent.KEYCODE_DPAD_RIGHT)
         type(';')
         assertEquals(listOf("punctuate ; false 1"), called())
+    }
+
+    @Test
+    fun aShortcutThatCannotActIsLeftToTheApplication() {
+        val stroke = Stroke(KeyEvent.KEYCODE_E, ctrl = true, shift = true)
+        assertTrue(down(stroke))
+        assertTrue(up(KeyEvent.KEYCODE_E))
+        editor.toggles = false
+        assertFalse(down(stroke))
+        assertFalse(up(KeyEvent.KEYCODE_E))
+        assertEquals(listOf("toggle ENGLISH_CANDIDATES"), called())
+    }
+
+    @Test
+    fun aModifierUsedByAnotherShortcutDoesNotSwitchLanguageOnRelease() {
+        down(Stroke(KeyEvent.KEYCODE_CTRL_LEFT, ctrl = true))
+        controller.interrupt()
+        up(KeyEvent.KEYCODE_CTRL_LEFT)
+        assertEquals(emptyList<String>(), called())
     }
 
     @Test
@@ -275,5 +297,24 @@ class HardwareControllerTest {
         controller.reset()
         up(KeyEvent.KEYCODE_SHIFT_LEFT)
         assertEquals(emptyList<String>(), called())
+    }
+
+    @Test
+    fun anOpenGridOutsideZhuyinKeepsTheFirstCandidateInReach() {
+        editor.compose("shi")
+        editor.screen = editor.screen.copy(listOpen = true)
+        press(KeyEvent.KEYCODE_PAGE_DOWN)
+        press(KeyEvent.KEYCODE_PAGE_UP)
+        assertEquals(0, editor.shown)
+    }
+
+    @Test
+    fun aZhuyinGridOpenedByTouchKeepsTheWholeStringOutOfTheHighlight() {
+        editor.screen = editor.screen.copy(scheme = MsimeEngine.SCHEME_ZHUYIN)
+        editor.compose("su3")
+        editor.screen = editor.screen.copy(listOpen = true)
+        editor.scheme = HardwareAction.MoveHighlight(-1)
+        press(KeyEvent.KEYCODE_DPAD_UP)
+        assertEquals(1, editor.shown)
     }
 }

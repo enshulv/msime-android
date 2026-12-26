@@ -14,7 +14,6 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
-import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.Gravity
@@ -22,13 +21,14 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.PopupWindow
+import android.widget.ScrollView
 import android.widget.TextView
 import app.msime.android.R
+import app.msime.android.panels.PopupLayer
 import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 
-class KeyPopup(private val overlay: FrameLayout) {
+class KeyPopup(private val overlay: PopupLayer) {
     class MenuItem(@JvmField val label: String, @JvmField val action: () -> Unit)
 
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -46,7 +46,6 @@ class KeyPopup(private val overlay: FrameLayout) {
 
     private var previewView: PreviewView? = null
     private var altView: AltKeyboardView? = null
-    private var menuWindow: PopupWindow? = null
 
     private var altItems: Array<String>? = null
     private var altFocused = -1
@@ -179,10 +178,10 @@ class KeyPopup(private val overlay: FrameLayout) {
         if (items.isNullOrEmpty()) return
         val loc = IntArray(2)
         anchor.getLocationOnScreen(loc)
-        showMenuAt(anchor, loc[0] + anchor.width / 2, loc[1], items)
+        showMenuAt(loc[0] + anchor.width / 2, loc[1], items)
     }
 
-    fun showMenuAt(anchor: View, screenX: Int, screenY: Int, items: List<MenuItem>?) {
+    fun showMenuAt(screenX: Int, screenY: Int, items: List<MenuItem>?) {
         if (items.isNullOrEmpty()) return
         dismissMenu()
         val ctx = overlay.context
@@ -191,7 +190,6 @@ class KeyPopup(private val overlay: FrameLayout) {
         val bg = GradientDrawable()
         bg.setColor(colorPopupBg)
         bg.cornerRadius = dp(ctx, 12f).toFloat()
-        list.background = bg
         val padV = dp(ctx, 4f)
         list.setPadding(dp(ctx, 4f), padV, dp(ctx, 4f), padV)
         for (item in items) {
@@ -213,40 +211,30 @@ class KeyPopup(private val overlay: FrameLayout) {
             }
             list.addView(tv)
         }
-        val window = PopupWindow(
-            list,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            true
+        val scroll = ScrollView(ctx)
+        scroll.elevation = dp(ctx, 4f).toFloat()
+        scroll.background = bg
+        scroll.addView(list)
+        val width = if (overlay.width > 0) overlay.width else ctx.resources.displayMetrics.widthPixels
+        val height = if (overlay.height > 0) overlay.height else ctx.resources.displayMetrics.heightPixels
+        scroll.measure(
+            View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.AT_MOST),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         )
-        menuWindow = window
-        window.setBackgroundDrawable(ColorDrawable(0))
-        window.isOutsideTouchable = true
-        window.elevation = dp(ctx, 4f).toFloat()
-        val screen = IntArray(2)
-        anchor.getLocationOnScreen(screen)
-        val screenW = ctx.resources.displayMetrics.widthPixels
-        val screenH = ctx.resources.displayMetrics.heightPixels
-        list.measure(
-            View.MeasureSpec.makeMeasureSpec(screenW, View.MeasureSpec.AT_MOST),
-            View.MeasureSpec.makeMeasureSpec(screenH, View.MeasureSpec.AT_MOST)
-        )
-        val menuW = list.measuredWidth
-        val menuH = list.measuredHeight
-        val x = maxOf(0, minOf(screenW - menuW, screenX - menuW / 2))
-        var y = screenY - menuH - dp(ctx, 8f)
-        if (y < 0) y = minOf(screenH - menuH, screenY + dp(ctx, 8f))
-        window.showAtLocation(anchor, Gravity.TOP or Gravity.START, x, y)
+        val menuW = scroll.measuredWidth
+        val menuH = minOf(scroll.measuredHeight, height)
+        val anchorX = Math.round(toOverlayX(screenX.toFloat()))
+        val anchorY = Math.round(toOverlayY(screenY.toFloat()))
+        val x = maxOf(0, minOf(width - menuW, anchorX - menuW / 2))
+        var y = anchorY - menuH - dp(ctx, 8f)
+        if (y < 0) y = maxOf(0, minOf(height - menuH, anchorY + dp(ctx, 8f)))
+        overlay.openMenu(scroll, x, y, menuH)
     }
 
-    fun dismissMenu() {
-        val window = menuWindow ?: return
-        try {
-            window.dismiss()
-        } catch (ignored: Exception) {
-        }
-        menuWindow = null
-    }
+    val isMenuShowing: Boolean
+        get() = overlay.isMenuOpen
+
+    fun dismissMenu(): Boolean = overlay.closeMenu()
 
     fun dismissAll() {
         dismissPreview()
