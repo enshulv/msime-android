@@ -61,7 +61,7 @@
 | `appearance.settings_traditional` | 关 |  | 设置页繁体显示 | [updates-and-help](features/updates-and-help.md) |
 | `appearance.theme_mode` | system | system, light, dark | 主题模式 | [android-shell](features/android-shell.md) |
 | `appearance.theme_settings` | follow | follow, light, dark | 设置页主题 | [android-shell](features/android-shell.md) |
-| `appearance.tsf_preedit_style` | pinyin | raw, pinyin, empty | 行内预编辑样式 | [android-shell](features/android-shell.md) |
+| `appearance.tsf_preedit_style` | raw | raw, pinyin, empty | 行内预编辑样式 | [android-shell](features/android-shell.md) |
 | `association.prefix_completion` | 开 |  | 长词前缀补全 | [quanpin](features/quanpin.md) |
 | `association.prefix_completion_min_chars` | 4 | 3 到 8 | 长词补全起始字数 | [quanpin](features/quanpin.md) |
 | `association.sentence_wordlattice` | 开 |  | 整句输入（词格） | [japanese](features/japanese.md) |
@@ -131,7 +131,7 @@
 | `quanpin.autocorrect_transposition` | 关 |  | 纠错：字母顺序颠倒 | [quanpin](features/quanpin.md) |
 | `statistics.enabled` | 关 |  | 输入统计 | [statistics](features/statistics.md) |
 | `statistics.retention` | forever | forever, 30d, 90d, 180d, 365d | 统计保留期限 | [statistics](features/statistics.md) |
-| `utility.clipboard_history` | 开 |  | 记录剪贴板历史 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `utility.clipboard_history` | 关 |  | 记录剪贴板历史 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `utility.date_time_candidates` | 开 |  | 日期时间混入候选 | [mixed-candidates](features/mixed-candidates.md) |
 | `utility.date_time_menu` | 关 |  | 日期菜单入口 | [local-modes](features/local-modes.md) |
 | `utility.date_time_mode` | 开 |  | 日期时间模式 T | [local-modes](features/local-modes.md) |

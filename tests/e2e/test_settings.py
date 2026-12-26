@@ -233,7 +233,7 @@ class CasesNameDeclaredSettings(unittest.TestCase):
 
     def test_the_upgrade_seed_flips_several_settings_away_from_their_default(self):
         chosen = {step[2]: step[-1] for case in cases_upgrade_seed.CASES for step in case["steps"]
-                  if step[0] in ("toggle_setting", "choose_switch")}
+                  if step[0] in ("toggle_setting", "choose_switch", "choose_option")}
         self.assertGreaterEqual(len(chosen), 4)
         settings = declared()
         for key, wanted in chosen.items():
@@ -241,12 +241,18 @@ class CasesNameDeclaredSettings(unittest.TestCase):
 
     def test_the_upgrade_seed_reads_both_the_old_and_the_new_storage_key(self):
         settings = declared()
-        steps = [step for case in cases_upgrade_seed.CASES for step in case["steps"] if step[0] == "choose_switch"]
+        steps = [step for case in cases_upgrade_seed.CASES for step in case["steps"]
+                 if step[0] in ("choose_switch", "choose_option")]
         self.assertTrue(steps)
         for step in steps:
             entry = settings[step[2]]
             self.assertEqual({entry["storage"], entry["migrated_from"]}, set(step[3]), step[2])
             self.assertEqual(step[1].lower(), entry["page"], step[2])
+        for step in steps:
+            if step[0] == "choose_option":
+                entry = settings[step[2]]
+                self.assertEqual(entry["title"], step[4])
+                self.assertEqual(entry["labels"][entry["values"].index(step[6])], step[5][-1])
 
 
 if __name__ == "__main__":

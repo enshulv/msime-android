@@ -614,6 +614,17 @@ class Session:
                 break
         self._expect_stored(anchor, storages, wanted)
 
+    def choose_option(self, page, anchor, storages, title, labels, wanted):
+        self.open_settings(page, anchor)
+        time.sleep(2)
+        for label in labels:
+            self._tap_node(self.scroll_to(title))
+            self._nodes = {}
+            self.tap_text(label)
+            time.sleep(2)
+        wait_for(f"{wanted} stored for {anchor}", lambda: self._stored(storages) == wanted)
+        self._expect_stored(anchor, storages, wanted)
+
     def _expect_stored(self, anchor, storages, wanted):
         actual = self._stored(storages)
         self.observed.append({"expect": f"{anchor} {wanted}", "actual": actual})

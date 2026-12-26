@@ -50,6 +50,7 @@ import app.msime.android.ime.WindowInsetsRules
 import app.msime.android.ime.copyToClipboard
 import app.msime.android.ime.languageLabel
 import app.msime.android.ime.modeName
+import app.msime.android.ime.show
 import app.msime.android.ime.startScreen
 import app.msime.android.ime.usualLayout
 import app.msime.android.input.InputFeedbacks
@@ -138,7 +139,7 @@ class MsimeInputService :
         input = InputController({ liveEngine }, editor, languages, settings, records, inputHost())
         candidateMenu = CandidateMenu(candidateMenuActions(), settings)
         hardware = HardwareInput({ engine }, editor, languages, settings, records, hardwareSurface)
-        preeditStyle = PreeditStyle.read(settings)
+        preeditStyle = PreeditStyle.read(settings) { engine }
         chrome = KeyboardChrome(settings, { liveEngine }, chromeHost())
         clipboard = ClipboardHistory(this)
         clipboard.setLimit(settings.clipboardLimit())
@@ -187,7 +188,7 @@ class MsimeInputService :
     private fun refreshClipboardPanel() {
         val panel = clipboardPanel
         if (panels.surface == Surface.Clipboard && panel != null) {
-            handler.post { panel.setEntries(clipboard.entryList()) }
+            handler.post { panel.show(clipboard, settings) }
         }
     }
 
@@ -338,7 +339,7 @@ class MsimeInputService :
     private fun applySettings() {
         val engine = engine ?: return
         keyboardType = settings.keyboardType()
-        preeditStyle = PreeditStyle.read(settings)
+        preeditStyle = PreeditStyle.read(settings) { engine }
         configurator.apply(engine, keyboardType)
         configurator.applyEditor(engine, privacy, currentInputEditorInfo?.inputType ?: 0)
         clipboard.setLimit(settings.clipboardLimit())
@@ -738,8 +739,7 @@ class MsimeInputService :
 
     private fun openClipboardPanel() {
         openSurface(Surface.Clipboard)
-        clipboard.setLimit(settings.clipboardLimit())
-        clipboardPanel!!.setEntries(clipboard.entryList())
+        clipboardPanel!!.show(clipboard, settings)
     }
 
     override fun onItemTap(index: Int, text: String) {
@@ -785,13 +785,13 @@ class MsimeInputService :
         items.add(
             KeyPopup.MenuItem(if (pinned) "取消置顶" else "置顶") {
                 clipboard.setPinned(text, !pinned)
-                clipboardPanel!!.setEntries(clipboard.entryList())
+                clipboardPanel!!.show(clipboard, settings)
             }
         )
         items.add(
             KeyPopup.MenuItem("删除") {
                 clipboard.remove(text)
-                clipboardPanel!!.setEntries(clipboard.entryList())
+                clipboardPanel!!.show(clipboard, settings)
             }
         )
         popup.showMenu(clipboardPanel!!, items)
@@ -799,7 +799,7 @@ class MsimeInputService :
 
     override fun onDeleteAll() {
         clipboard.clear()
-        clipboardPanel!!.setEntries(clipboard.entryList())
+        clipboardPanel!!.show(clipboard, settings)
     }
 
     private fun updateView() {
