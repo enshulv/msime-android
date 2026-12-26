@@ -92,6 +92,7 @@ class HandwritingSession(
     }
 
     fun punctuation(key: Char) {
+        if (state.strokes.isNotEmpty() && state.candidates.isEmpty()) return
         select(0)
         host.punctuation(key)
     }
@@ -103,7 +104,7 @@ class HandwritingSession(
 
     private fun statusNotice(): HandwritingNotice? = when (val status = recognizer.status(language)) {
         RecognizerStatus.Ready -> null
-        RecognizerStatus.ModelMissing -> HandwritingNotice.ModelMissing(recognizer.models.offer(language))
+        RecognizerStatus.ModelMissing -> HandwritingNotice.ModelMissing(recognizer.offer(language))
         RecognizerStatus.ModelBroken -> HandwritingNotice.ModelBroken
         RecognizerStatus.Unavailable -> HandwritingNotice.Unavailable
         is RecognizerStatus.Downloading -> HandwritingNotice.Downloading(status.fraction)

@@ -7,6 +7,7 @@ import android.graphics.fonts.FontFamily
 import androidx.core.content.res.ResourcesCompat
 import app.msime.android.R
 import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.read
 import java.io.File
 import java.io.IOException
 
@@ -26,12 +27,9 @@ object Fonts {
 
     private fun typeface(context: Context, builtInResource: Int, system: Typeface): Typeface {
         val preferences = ThemeManager.prefs(context)
-        val chinese = preferences.getString(SettingKeys.AppearanceFont.STORAGE, SettingKeys.AppearanceFont.DEFAULT)
+        val chinese = preferences.read(SettingKeys.AppearanceFont)
             ?: SettingKeys.AppearanceFont.DEFAULT
-        val latin = preferences.getString(
-            SettingKeys.AppearanceEnglishFont.STORAGE,
-            SettingKeys.AppearanceEnglishFont.DEFAULT
-        ).orEmpty()
+        val latin = preferences.read(SettingKeys.AppearanceEnglishFont).orEmpty()
         val library = library(context)
         val chineseFile = library.file(chinese)
         val latinFile = library.file(latin) ?: File(SYSTEM_LATIN_FILE).takeIf { latin == SYSTEM && it.isFile }
@@ -57,6 +55,8 @@ object Fonts {
             null
         } catch (e: IllegalArgumentException) {
             null
+        } catch (e: IndexOutOfBoundsException) {
+            null
         }
 
     private fun isReadable(file: File): Boolean = try {
@@ -65,6 +65,8 @@ object Fonts {
     } catch (e: IOException) {
         false
     } catch (e: IllegalArgumentException) {
+        false
+    } catch (e: IndexOutOfBoundsException) {
         false
     }
 }

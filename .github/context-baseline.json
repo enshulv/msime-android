@@ -1,3 +1,1300 @@
 {
-  "violations": []
+  "violations": [
+    {
+      "kind": "fact",
+      "file": ".agents/skills/open-pr/SKILL.md",
+      "target": "tools/dictionary/",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "README.md",
+      "target": "local_modes.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "README.md",
+      "target": "MSIME-Windows/scripts/build-dictionary.py",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "docs/porting-from-windows.md",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "docs/porting-from-msime-engine.md",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "MSIME-Windows/installer/default_config/config.default.toml",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "MSIME-Windows/docs/features.md",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "sentence_google",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "sentence_neural_desktop",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "shuangpin_custom_profile",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "engine/zhuyin/zhuyin_conversion.*",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "*.txt/*.yaml/*.yml",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "msime/crates/engine/src/nine_key.rs",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "DIGIT_LETTERS",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "FOURTEEN_KEY_GROUPS",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "EIGHTEEN_KEY_GROUPS",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "SENTENCE_SEED_LIMIT",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "SEED_RETAIN_LIMIT",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "SEED_TAIL_LIMIT",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "SEEDED_TRUNCATE_DIGITS",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "SEEDED_PATH_LIMIT",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "RERANK_CACHE_ENTRIES",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "ENGLISH_CACHED_PREFIX_ROWS",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "grid_limit_pick_ready",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "query_jianpin_codes_per_table",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "SYLLABLE_ROWS_BEFORE_INITIALS",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "discount_completions_on_first_page",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "append_keypad_ranked",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "seat_nine_key_english",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "ENGLISH_LIMIT",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "ENGLISH_PREFIX_BUDGET",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "nine_key_single_character",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "nine_key_strokes",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "set_nine_key_filter",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "nine_key_spellings",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "choose_nine_key_spelling",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "nine_key/lenient_reading.rs",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "nine_key/typo_prefix.rs",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "nine_key/precise.rs",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "precise_nine_key",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "nine_key/grid_exact.rs",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "nine_key/grid_helpcode.rs",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "nine_key/grid_direct.rs",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "grid_direct_slash",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "grid_helpcode.rs",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "msime/crates/engine/src/nine_key/*_tests.rs",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "personal_dictionary",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "user_dictionary_journal",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "app/src/main/assets/dict/*.dict/tsv",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "msime-seed-dicts/NOTICE.md",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "auto_download_update",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "server/src/settings/native/native_page_*.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "skin.toml",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "order_handwriting_candidates",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "SYSTEM_ALERT_WINDOW",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/0001-epic-windows-parity.md",
+      "target": "MSIME-Windows/docs/project-structure.md",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "msime/crates/engine/README.md",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "engine/src/nine_key.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "msime/crates/engine/src/nine_key.rs",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "grid_direct",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "lenient_reading",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "typo_prefix",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "nine_key.rs",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "DIGIT_LETTERS",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "FOURTEEN_KEY_GROUPS",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "EIGHTEEN_KEY_GROUPS",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "query_jianpin_codes_per_table",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "SYLLABLE_ROWS_BEFORE_INITIALS",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "append_keypad_ranked",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "seat_nine_key_english",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "RERANK_CACHE_ENTRIES",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "nine_key_spellings",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "choose_nine_key_spelling",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "nine_key/lenient_reading.rs",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "nine_key/typo_prefix.rs",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "nine_key/precise.rs",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "precise_nine_key",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "nine_key/grid_exact.rs",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "nine_key/grid_helpcode.rs",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "nine_key/grid_direct.rs",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "nine_key_single_character",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "nine_key_strokes",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "grid_limit_pick_ready",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "nine_key/*_tests.rs",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "msime/crates/engine/src/nine_key/*_tests.rs",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-msime-engine.md",
+      "target": "tests/ninekey_*.rs",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "engine/quanpin/",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "engine/core/",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "engine/quanpin/autocorrect_table.h",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "engine/shuangpin/shuangpin_profile.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "shuangpin_custom_profile.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "engine/shuangpin",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "providers/wubi_candidate_provider.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "engine/zhuyin/",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "zhuyin_conversion.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "engine/helpcode/",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "engine/direct_helpcode/",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "engine/quanpin/latin_words.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "shuangpin/shuangpin_latin_words.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "engine/japanese/",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "engine/schemes/japanese_romaji_scheme.*",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "engine/english/",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "engine/ngram/",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "engine/quanpin/collocation_scoring.h",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "lattice_rerank.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "engine/user_dictionary/",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "include/metasequoia/personal_dictionary.h",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "engine/local_modes/{emoji,kaomoji,symbol}_query.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "engine/local_modes/quick_phrase_query.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "engine/local_modes/date_time_query.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "engine/radical/",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "local_modes/radical_query.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "local_modes/symbol_query.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "local_modes/{emoji,kaomoji}_query.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "local_modes/jianpin_query.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "engine/core/ime_session.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "local_modes/v_mode_query.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "engine/core/input_session*",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "engine/core/punctuation_policy.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "contracts/punctuation/",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "punctuation_policy.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "server/src/cloud/*_translation.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "custom_translation.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "server/src/cloud/cloud_ime.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "engine/voice/",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "local_asr_catalog.h",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "server/src/settings/native/native_page_*.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "skin.toml",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "SYSTEM_ALERT_WINDOW",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "msime-seed-dicts/NOTICE.md",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "config.default.toml",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "symbol_query.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "date_time_query.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "mixed_candidates.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "docs/features.md",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/archive/porting-from-windows.md",
+      "target": "docs/porting-from-windows.md",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/assets.md",
+      "target": "stroke.dict.yaml",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/features/android-shell.md",
+      "target": "contracts/settings.toml",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/features/backup-and-sync.md",
+      "target": "contracts/settings.toml",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/features/learning.md",
+      "target": "contracts/settings.toml",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/features/local-modes.md",
+      "target": "contracts/settings.toml",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/features/mixed-candidates.md",
+      "target": "contracts/settings.toml",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/features/punctuation.md",
+      "target": "windows/src/Composition/Composition.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/features/punctuation.md",
+      "target": "contracts/settings.toml",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/features/statistics.md",
+      "target": "contracts/settings.toml",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/features/toolbar-and-keyboard.md",
+      "target": "contracts/settings.toml",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/features/wubi.md",
+      "target": "contracts/settings.toml",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "tools/dictionary/",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/testing.md",
+      "target": "EditorEntryTest",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/testing.md",
+      "target": "ime/EditorEntryTest.kt",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "tools/dictionary/handwriting_latin/upstream/UPSTREAM.md",
+      "target": "zinnia/trainer.cpp",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "tools/dictionary/handwriting_latin/upstream/UPSTREAM.md",
+      "target": "tools/handwriting_latin/build.py",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/features/unified-panel.md",
+      "target": "管辖代码",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "AGENTS.md",
+      "target": "- 引擎用 C++17，Android 端用 Kotlin。不新增 Java 文",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "AGENTS.md",
+      "target": "- 不复制其他仓库的源码。移植照 `docs/features/` 的行为规格重",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "AGENTS.md",
+      "target": "- 每份信息只有一个模块能改，归属表在 [docs/architecture.m",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "AGENTS.md",
+      "target": "- 设置项只在 `contracts/settings/` 定义，两边的键名、默",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "AGENTS.md",
+      "target": "- 会联网的功能默认关闭，失败时本地输入不受影响。密钥只经凭据模块存取。",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "AGENTS.md",
+      "target": "- 日志、测试数据、提交里不含用户的按键、候选、上屏文本和任何密钥。",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "AGENTS.md",
+      "target": "- 不引入 issue 没有批准的第三方依赖、模型或资源包；批准后登记来源与许可",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "AGENTS.md",
+      "target": "- 代码不写解释性注释：先改名字和结构；平台限制这类理由写进决策记录，再用测试守",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "AGENTS.md",
+      "target": "- 改变行为的代码带测试。测试先写，并确认它在实现之前是红的。",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "AGENTS.md",
+      "target": "- 测试调用真实代码，不截取源码文本来断言。",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "AGENTS.md",
+      "target": "- 重构和修缺陷分开做。重构途中发现的问题照旧保留并记下来，另外安排修。",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "AGENTS.md",
+      "target": "- 重构不改变行为：先用 `tests/golden/` 固定现状，改完前后输出",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "AGENTS.md",
+      "target": "- 从 `develop` 切分支并合回；仓库还没有 `develop` 时用 ",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "AGENTS.md",
+      "target": "- 提交信息和 PR 标题用 `type(scope): 摘要`，不带 `Co-",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "AGENTS.md",
+      "target": "- 一个 PR 一个主题，包内一项改动一个提交。只暂存本次任务的显式路径。",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "AGENTS.md",
+      "target": "- 开 PR 之前，改动要由没参与实现的一方审过。流程在 [develop-ch",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "app/AGENTS.md",
+      "target": "- `MsimeInputService` 只接系统回调并转交，不放业务逻辑。",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "app/AGENTS.md",
+      "target": "- 只有 `ime.EditorGateway` 调用 `InputConnec",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "app/AGENTS.md",
+      "target": "- 引擎在主线程上调用。词库加载、文件、网络在后台，结果带着发起时的组合版本号回",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "app/AGENTS.md",
+      "target": "- 视图只渲染状态、发出动作，不查引擎，不读设置。",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "app/AGENTS.md",
+      "target": "- 凭据用 Android Keystore 加密，不进备份、不进导出文件、不进",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "app/AGENTS.md",
+      "target": "- 密码框和带 `IME_FLAG_NO_PERSONALIZED_LEARNI",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "app/AGENTS.md",
+      "target": "- 界面文字用简体中文，写在 `res/values/strings.xml`。",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "app/AGENTS.md",
+      "target": "- 新增界面先看有没有能复用的键盘、候选条、面板或设置行组件，交互参照 Gboa",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "engine/AGENTS.md",
+      "target": "- 源文件清单只在 `engine/CMakeLists.txt` 一处，主机测",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "engine/AGENTS.md",
+      "target": "- 查询是纯函数：输入是一份不可变的查询快照，输出是候选。时钟、随机数、文件都从",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "engine/AGENTS.md",
+      "target": "- 候选来源（provider）只说「这是什么、有多可能」，不决定排在第几位。排",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "engine/AGENTS.md",
+      "target": "- 用户数据只经 `learning` 模块写入。落盘先写日志再合并，中途被杀不",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "engine/AGENTS.md",
+      "target": "- `Session` 只做编排：改组合、发起查询、应用选择。新功能放进自己的模",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "engine/AGENTS.md",
+      "target": "- C API 只做类型转换和生命周期，不放业务判断。返回的字符串在下一次调用同",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "engine/AGENTS.md",
+      "target": "- 单键处理在主线程上执行。做不到几毫秒内返回的计算（模型、大范围扫描）走外部候",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "api",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "asset",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "dependency",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "dependency-registry",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "docs-agents",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "docs-claude",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "docs-fact",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "docs-link",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "docs-note",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "docs-skill",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "gate-scope",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "growth",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "han-literal",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "language",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "location",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "notice",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "ratchet",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "secret",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "settings",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "settings-ratchet",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "source-list",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "tests",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "translation",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "engine/CMakeLists.txt",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "tests/run_tests.sh",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "tools/changed_coverage.py",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "tools/check.py",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "tools/check.py --base <基线>",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "tools/check_pr.py",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "tools/gate.sh",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/quality-gates.md",
+      "target": "tools/prove_red.sh",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    },
+    {
+      "kind": "fact",
+      "file": "docs/architecture.md",
+      "target": "neural",
+      "reason": "主干文档在接入本检查之前就有的不一致，另行清理"
+    }
+  ]
 }

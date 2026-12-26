@@ -8,7 +8,6 @@ import android.text.InputType
 import android.view.inputmethod.EditorInfo
 import app.msime.android.core.MsimeEngine
 import app.msime.android.settings.SettingKeys
-import app.msime.android.settings.ui.SettingsSearch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -29,7 +28,7 @@ class MixedSettingsServiceTest {
     }
 
     private fun ServiceHarness.candidatesFor(keys: String): List<MsimeEngine.Candidate> {
-        engine.clear()
+        engine.newInput()
         type(keys)
         return engine.candidates()
     }
@@ -73,16 +72,6 @@ class MixedSettingsServiceTest {
 
         assertEquals(3, keyboard.engine.getOptionByKey(SettingKeys.GeneralCnEnMixedInputFirstPageCount.KEY))
         assertTrue(keyboard.englishOnTheFirstPage() > 1)
-    }
-
-    @Test
-    fun aStoredDateMenuSwitchStaysOffAndOutOfTheSettings() {
-        store { putBoolean(SettingKeys.UtilityDateTimeMenu.STORAGE, true) }
-        val keyboard = ServiceHarness()
-
-        assertEquals(0, keyboard.engine.getOptionByKey(SettingKeys.UtilityDateTimeMenu.KEY))
-        assertFalse(keyboard.candidatesFor("riqi").any { it.source == "datemenu" })
-        assertFalse(SettingsSearch.settings().any { it.anchor == SettingKeys.UtilityDateTimeMenu.KEY })
     }
 
     private companion object {

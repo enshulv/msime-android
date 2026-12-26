@@ -1,0 +1,160 @@
+[writes_options]
+MsimeEngine = [
+    "nativeSetHelpcode",
+    "nativeSetScheme",
+    "nativeSetShuangpin",
+    "nativeSetGrid",
+    "nativeSetMode",
+    "nativeSetFuzzy",
+    "nativeSetOption",
+    "nativeSetOptionByKey",
+    "nativeSetOptionText",
+]
+HelpcodeNative = [
+    "setTable",
+    "loadLayout",
+]
+OutputNative = [
+    "nativeSetRegion",
+]
+
+[leaves_options]
+MsimeEngine = [
+    "nativeDestroy",
+    "nativeInit",
+    "nativeLoadWubi",
+    "nativeLoadZhuyin",
+    "nativeGetOption",
+    "nativeGetOptionByKey",
+    "nativeGetOptionText",
+    "nativeCompositionVersion",
+    "nativeSubmitCandidate",
+    "nativeWithdrawCandidate",
+    "nativeReadingSyllables",
+    "nativeReadingFlags",
+    "nativeInputLetter",
+    "nativeInputLetterAsTyped",
+    "nativeInputDigit",
+    "nativeSetRaw",
+    "nativeBackspace",
+    "nativePreedit",
+    "nativeRaw",
+    "nativeComposing",
+    "nativeCandidates",
+    "nativeSelect",
+    "nativeSelectHan",
+    "nativeSpace",
+    "nativeDeleteCandidate",
+    "nativePinCandidate",
+    "nativeAddUserWord",
+    "nativePunctuation",
+    "nativeImportUserDictionary",
+    "nativeImportQuickPhrases",
+    "nativeSaveUserDictionary",
+    "nativeAddQuickPhrase",
+    "nativeQuickPhrases",
+    "nativeRemoveQuickPhrase",
+    "nativeUserWords",
+    "nativeRemoveUserWord",
+    "nativeQueryEmoji",
+    "nativeQueryKaomoji",
+    "nativeQuerySymbols",
+    "nativeQueryEmojiCategory",
+]
+DictionaryNative = [
+    "nativeBrowse",
+    "nativeSave",
+    "nativeDelete",
+    "nativeExport",
+    "nativeImport",
+    "nativeBrowsePhrases",
+    "nativeSavePhrase",
+    "nativeDeletePhrase",
+    "nativeExportPhrases",
+    "nativeImportPhrases",
+]
+HandwritingNative = [
+    "nativeClose",
+    "nativeRecognize",
+]
+HelpcodeNative = [
+    "layoutTemplate",
+    "preeditFull",
+    "inputPagedHelpcode",
+    "takesSemicolon",
+]
+JapaneseNative = [
+    "nativeLoadDictionary",
+    "nativeNotice",
+    "nativeCandidatePreedit",
+    "nativeCaret",
+    "nativeCandidateCaret",
+    "nativeMoveCaret",
+    "nativeDeleteForward",
+    "nativeInputKana",
+    "nativeCommit",
+]
+LanguageModelNative = [
+    "nativeFree",
+    "nativeAttach",
+]
+LeaveNative = [
+    "leave",
+]
+LearningNative = [
+    "nativeCandidateActions",
+    "nativeFixedPosition",
+    "nativeFixCandidate",
+    "nativeUseUserData",
+    "nativeExportUserData",
+    "nativeMergeUserData",
+    "nativeClearUserData",
+]
+ModesNative = [
+    "nativeBindGlyphFilter",
+    "nativeBindLunarCalendar",
+    "nativeAvailableModes",
+    "nativeEnterMode",
+    "nativeActiveMode",
+    "nativeListingOpen",
+    "nativeCloseListing",
+]
+NineKeyNative = [
+    "choices",
+    "choose",
+    "spelled",
+    "caret",
+    "moveCaret",
+    "deleteNext",
+    "singleCharacters",
+    "commitAll",
+    "loadStrokes",
+    "strokesAvailable",
+    "filterStrokes",
+]
+OutputNative = [
+    "nativeUseConverter",
+    "nativeConvertText",
+    "nativeKeyedText",
+    "nativeSimplifiedText",
+]
+PunctuationNative = [
+    "nativePunctuationPress",
+    "nativePunctuationSpace",
+    "nativePunctuationInterrupt",
+    "nativeForgetPunctuationPairs",
+    "nativePunctuationDeleted",
+    "nativeResetPunctuation",
+]
+ZhuyinNative = [
+    "nativeZhuyinActive",
+    "nativeZhuyinKey",
+]
+NeuralNative = [
+    "nativeFree",
+    "nativePrepare",
+    "nativeRun",
+    "nativeApply",
+    "nativeJobCancel",
+    "nativeJobFree",
+]

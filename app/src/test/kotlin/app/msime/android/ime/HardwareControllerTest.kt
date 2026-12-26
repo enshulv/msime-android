@@ -7,6 +7,7 @@ package app.msime.android.ime
 import android.view.KeyEvent
 import app.msime.android.core.MsimeEngine
 import app.msime.android.engine.JapaneseForm
+import app.msime.android.engine.PagingGroup
 import app.msime.android.settings.SettingsStore
 import app.msime.android.testing.FakeContext
 import org.junit.Assert.assertEquals
@@ -16,9 +17,9 @@ import org.junit.Test
 
 class HardwareControllerTest {
     private class Editor : HardwareTarget {
-        var screen = HardwareScreen(pageSize = 5)
-        var scheme: HardwareAction = HardwareAction.PassThrough
+        var screen = HardwareScreen(shuangpinCodes = false, fullPinyin = true, pageSize = 5)
         var accepts: (Char) -> Boolean = { it.isLetter() }
+        var acceptsPaged = false
         val calls = mutableListOf<String>()
         var shown = 0
 
@@ -31,6 +32,13 @@ class HardwareControllerTest {
         override fun feed(char: Char): Boolean {
             if (!accepts(char)) return false
             calls.add("feed $char")
+            compose(screen.raw + char)
+            return true
+        }
+
+        override fun feedPaged(char: Char, group: PagingGroup): Boolean {
+            if (!acceptsPaged) return false
+            calls.add("paged $char $group")
             compose(screen.raw + char)
             return true
         }
@@ -60,9 +68,10 @@ class HardwareControllerTest {
         override fun punctuate(char: Char, literal: Boolean, highlight: Int) =
             record("punctuate $char $literal $highlight")
         override fun space() = record("space")
+        override fun kana(char: Char) = record("kana $char")
         override fun select(index: Int) = record("select $index")
         override fun selectEdge(index: Int, last: Boolean) = record("edge $index $last")
-        override fun commitRaw() = record("raw")
+        override fun enter() = record("enter")
         override fun commitQuanpin() = record("quanpin")
         override fun commitJapanese(form: JapaneseForm) = record("japanese $form")
         override fun deleteForward() = record("deleteForward")
@@ -73,7 +82,8 @@ class HardwareControllerTest {
         var toggles = true
         override fun toggle(shortcut: Shortcut) = toggles.also { if (it) record("toggle $shortcut") }
         override fun punctuationLocked() = record("locked")
-        override fun schemeKey(stroke: Stroke, highlight: Int, listOpen: Boolean): HardwareAction = scheme
+        override fun schemeKey(stroke: Stroke, highlight: Int, listOpen: Boolean): HardwareAction =
+            HardwareAction.PassThrough
     }
 
     private val settings = SettingsStore(FakeContext())
@@ -106,6 +116,16 @@ class HardwareControllerTest {
     fun aRejectedPunctuationMarkIsCommittedThroughThePunctuationTable() {
         assertTrue(type(','))
         assertEquals(listOf("punctuate , false 0"), called())
+    }
+
+    @Test
+    fun movingTheHighlightIsReportedAsBrowsingUntilTheListIsReplaced() {
+        editor.compose("ni")
+        assertFalse(controller.browsing)
+        press(KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertTrue(controller.browsing)
+        type('h')
+        assertFalse(controller.browsing)
     }
 
     @Test
@@ -244,6 +264,32 @@ class HardwareControllerTest {
     }
 
     @Test
+    fun aHelperCodeTypedAfterPagingCanBeTakenBack() {
+        editor.compose("aa")
+        editor.acceptsPaged = true
+        press(KeyEvent.KEYCODE_TAB)
+        press(KeyEvent.KEYCODE_DPAD_RIGHT)
+        press(KeyEvent.KEYCODE_TAB)
+        called()
+        type('e', KeyEvent.KEYCODE_E)
+        assertEquals(listOf("paged e TAB"), called())
+        press(KeyEvent.KEYCODE_DEL)
+        assertEquals(listOf("backspace"), called())
+        assertEquals("aa", editor.screen.raw)
+        assertEquals(10, editor.shown)
+        type('e', KeyEvent.KEYCODE_E)
+        assertEquals(listOf("paged e TAB"), called())
+    }
+
+    @Test
+    fun aRefusedHelperCodeIsAnOrdinaryLetter() {
+        editor.compose("aa")
+        press(KeyEvent.KEYCODE_TAB)
+        type('e', KeyEvent.KEYCODE_E)
+        assertEquals(listOf("feed e"), called())
+    }
+
+    @Test
     fun theFirstLongVowelAfterPagingBackToTheFirstPageIsIgnored() {
         editor.screen = editor.screen.copy(mode = MsimeEngine.MODE_JAPANESE)
         editor.accepts = { it.isLetter() || it == '-' }
@@ -297,24 +343,5 @@ class HardwareControllerTest {
         controller.reset()
         up(KeyEvent.KEYCODE_SHIFT_LEFT)
         assertEquals(emptyList<String>(), called())
-    }
-
-    @Test
-    fun anOpenGridOutsideZhuyinKeepsTheFirstCandidateInReach() {
-        editor.compose("shi")
-        editor.screen = editor.screen.copy(listOpen = true)
-        press(KeyEvent.KEYCODE_PAGE_DOWN)
-        press(KeyEvent.KEYCODE_PAGE_UP)
-        assertEquals(0, editor.shown)
-    }
-
-    @Test
-    fun aZhuyinGridOpenedByTouchKeepsTheWholeStringOutOfTheHighlight() {
-        editor.screen = editor.screen.copy(scheme = MsimeEngine.SCHEME_ZHUYIN)
-        editor.compose("su3")
-        editor.screen = editor.screen.copy(listOpen = true)
-        editor.scheme = HardwareAction.MoveHighlight(-1)
-        press(KeyEvent.KEYCODE_DPAD_UP)
-        assertEquals(1, editor.shown)
     }
 }

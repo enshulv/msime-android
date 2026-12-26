@@ -2,88 +2,95 @@
 
 #include "msime/resources/packed_dictionary.h"
 
+#include "msime/types/sentence_weight.h"
+
 #include <cstddef>
 #include <cstdint>
-#include <functional>
+#include <deque>
+#include <memory>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
 namespace msime {
 
+class LanguageModel;
+
 struct WordItem {
     std::string key;   // canonical pinyin key, syllables joined by '\''
+    std::string jp;    // jianpin initials, e.g. "nh"
     std::string value; // UTF-8 candidate text
     int32_t weight = 0;
     int32_t learned = 0; // runtime frequency adjustment (never serialized)
     int32_t total_weight() const { return weight + learned; }
+    int64_t effective = -1; // millionths of a weight unit, set only by the learned view
+    double score_weight() const { return effective < 0 ? total_weight() : static_cast<double>(effective) / 1e6; }
+    SentenceWeight sentence = {};
+    double sentence_weight() const {
+        switch (sentence.basis()) {
+        case SentenceWeight::Basis::DictionaryWeight: return total_weight();
+        case SentenceWeight::Basis::BeforePin: return static_cast<double>(sentence.weight_before_pin()) / 1e6;
+        case SentenceWeight::Basis::OwnWeight: break;
+        }
+        return score_weight();
+    }
+    bool added = false;
 };
 
 class Dictionary {
   public:
-    enum class Contents { Chinese, English };
-    using WordVisitor = std::function<void(const std::string &text, int32_t weight)>;
+    virtual ~Dictionary() = default;
 
     static constexpr size_t kRememberedWords = 10000;
 
-    bool load(const std::string &path, Contents contents = Contents::Chinese);
-    bool loaded() const { return packed_.is_open(); }
-    uint64_t revision() const { return revision_; }
+    bool load(const std::string &path);
+    const std::string &name() const { return name_; }
+    virtual bool loaded() const { return packed_.is_open(); }
+    virtual uint64_t revision() const { return revision_; }
+    void use_language_model(std::shared_ptr<const LanguageModel> model) { language_model_ = std::move(model); }
+    const LanguageModel *language_model() const { return language_model_.get(); }
     size_t size() const { return packed_.size(); }
-    size_t remembered() const { return remembered_; }
+    size_t remembered() const;
     void trim() const;
+    size_t kept_under_initials() const { return initial_items_.size(); }
 
     // Exact canonical key lookup ("ni'hao"), ordered by descending weight.
-    const std::vector<const WordItem *> &lookup(const std::string &key) const;
+    virtual const std::vector<const WordItem *> &lookup(const std::string &key) const;
     // Jianpin lookup ("nh"), ordered by descending weight.
-    const std::vector<const WordItem *> &lookup_jp(const std::string &jp) const;
+    virtual const std::vector<const WordItem *> &lookup_jp(const std::string &jp) const;
     // All words whose key starts with `key` plus a syllable boundary, i.e.
     // longer words beginning with the given complete key. Ordered by weight.
-    std::vector<const WordItem *> lookup_prefix(const std::string &key, size_t limit = 24) const;
+    virtual std::vector<const WordItem *> lookup_prefix(const std::string &key, size_t limit = 24) const;
     // Words whose key starts with an arbitrary string prefix (partial syllable).
-    std::vector<const WordItem *> lookup_raw_prefix(const std::string &prefix, size_t limit = 24) const;
-    bool has_prefix(const std::string &prefix) const { return packed_.has_prefix(prefix); }
-    // The heaviest words whose key starts with `prefix` and is all lower-case letters.
+    virtual std::vector<const WordItem *> lookup_raw_prefix(const std::string &prefix, size_t limit = 24) const;
+    virtual bool has_prefix(const std::string &prefix) const { return !prefix.empty() && packed_.has_prefix(prefix); }
     std::vector<const WordItem *> lookup_letters(const std::string &prefix, size_t limit) const;
-    void each_word(const std::string &prefix, const WordVisitor &visit) const;
     std::vector<WordItem> lookup_text(const std::string &text) const;
+    std::vector<WordItem> words_with_prefix(const std::string &prefix) const;
     // Keys whose key is a single syllable equal to `syllable`.
     const std::vector<const WordItem *> &single_chars(const std::string &syllable) const { return lookup(syllable); }
-    // Raw entry vector (used for English dictionary access).
-    const std::vector<WordItem> &entries() const;
+    int32_t weight_at_rank(size_t rank) const { return static_cast<int32_t>(packed_.weight_at_rank(rank)); }
 
     // Sum of weights for a single-character syllable, used by nine-key priors.
-    int64_t syllable_weight(const std::string &syllable) const;
+    virtual int64_t syllable_weight(const std::string &syllable) const;
 
   private:
-    struct Words {
-        std::vector<WordItem> items;
-        std::vector<const WordItem *> view;
-    };
+    using Cache = std::unordered_map<std::string, std::vector<const WordItem *>>;
 
-    using Cache = std::unordered_map<std::string, Words>;
+    static std::vector<const WordItem *> keep(std::vector<resources::PackedEntry> entries, std::deque<WordItem> &items);
 
-    struct Scan {
-        size_t per_code = static_cast<size_t>(-1);
-        size_t last_code_from = static_cast<size_t>(-1);
-        size_t at_most = static_cast<size_t>(-1);
-        bool letters_only = false;
-    };
-
-    std::vector<resources::PackedEntry> heaviest_under(const std::string &prefix, const Scan &scan, size_t limit) const;
-    template <class Read>
-    const std::vector<const WordItem *> &remember(Cache &cache, const std::string &key, Read read) const;
-
-    resources::PackedDictionary packed_;
-    Contents contents_ = Contents::Chinese;
+    std::string name_;
+    std::shared_ptr<const LanguageModel> language_model_;
     mutable uint64_t revision_ = 0;
-    mutable size_t remembered_ = 0;
+    resources::PackedDictionary packed_;
+    mutable std::deque<WordItem> items_;
+    mutable std::deque<WordItem> initial_items_;
     mutable Cache by_key_;
     mutable Cache by_jp_;
     mutable Cache by_prefix_;
+    mutable Cache by_letters_;
     mutable Cache by_initial_;
-    mutable std::vector<WordItem> entries_;
-    mutable std::unordered_map<std::string, int64_t> syllable_weight_;
+    mutable std::unordered_map<std::string, int64_t> syllable_weights_;
 };
 
 } // namespace msime

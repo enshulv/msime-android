@@ -3,9 +3,16 @@ key = "input.quanpin_quote_selects_third"
 storage = "input.quanpin_quote_selects_third"
 type = "bool"
 default = false
-scope = "service"
+scope = "engine"
 secret = false
 title = "全拼单引号选第三候选"
+title_en = "Apostrophe picks the third candidate in full pinyin"
+member = "quanpin_quote_selects_third"
+effect = "none"
+page = "hardware"
+section = "候选选择与翻页"
+section_en = "Candidate selection and paging"
+order = 190
 
 [[setting]]
 key = "input.second_third_ctrl"
@@ -15,6 +22,11 @@ default = false
 scope = "service"
 secret = false
 title = "Ctrl 选二三候选"
+title_en = "Ctrl picks the second and third candidates"
+page = "hardware"
+section = "候选选择与翻页"
+section_en = "Candidate selection and paging"
+order = 170
 
 [[setting]]
 key = "input.second_third_semicolon_quote"
@@ -24,6 +36,11 @@ default = false
 scope = "service"
 secret = false
 title = "分号与单引号选二三候选"
+title_en = "Semicolon and apostrophe pick the second and third candidates"
+page = "hardware"
+section = "候选选择与翻页"
+section_en = "Candidate selection and paging"
+order = 180
 
 [[setting]]
 key = "input.second_third_shift"
@@ -33,6 +50,11 @@ default = false
 scope = "service"
 secret = false
 title = "Shift 选二三候选"
+title_en = "Shift picks the second and third candidates"
+page = "hardware"
+section = "候选选择与翻页"
+section_en = "Candidate selection and paging"
+order = 160
 
 [[setting]]
 key = "input.word_to_character"
@@ -42,6 +64,11 @@ default = true
 scope = "service"
 secret = false
 title = "以词定字"
+title_en = "Pick a character from a word"
+page = "hardware"
+section = "候选选择与翻页"
+section_en = "Candidate selection and paging"
+order = 200
 
 [[setting]]
 key = "input.word_to_character_keys"
@@ -52,3 +79,10 @@ values = ["brackets", "minus_equal"]
 scope = "service"
 secret = false
 title = "以词定字按键"
+title_en = "Keys for picking a character"
+page = "hardware"
+section = "候选选择与翻页"
+section_en = "Candidate selection and paging"
+order = 210
+labels = ["[ 和 ]", "- 和 ="]
+labels_en = ["[ and ]", "- and ="]
