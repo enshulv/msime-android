@@ -8,7 +8,7 @@ import android.util.Log
 import app.msime.android.core.MsimeEngine
 import java.io.File
 
-object OutputNative {
+private object OutputNative {
     @JvmStatic external fun nativeLoadConverter(directory: String): Long
 
     @JvmStatic external fun nativeUseConverter(handle: Long, converter: Long)
@@ -16,6 +16,10 @@ object OutputNative {
     @JvmStatic external fun nativeSetRegion(handle: Long, country: String)
 
     @JvmStatic external fun nativeConvertText(handle: Long, text: String): String
+
+    @JvmStatic external fun nativeKeyedText(handle: Long, text: String): String
+
+    @JvmStatic external fun nativeSimplifiedText(handle: Long, text: String): String
 }
 
 fun MsimeEngine.loadConversionTables(directory: String) {
@@ -26,6 +30,13 @@ fun MsimeEngine.loadConversionTables(directory: String) {
     withHandle { OutputNative.nativeUseConverter(it, converter) }
 }
 
-fun MsimeEngine.setRegion(country: String) = withHandle { OutputNative.nativeSetRegion(it, country) }
+fun MsimeEngine.setRegion(country: String) = withHandle {
+    EngineWrites.record { "region $country" }
+    OutputNative.nativeSetRegion(it, country)
+}
 
 fun MsimeEngine.convertText(text: String): String = withHandle { OutputNative.nativeConvertText(it, text) }
+
+fun MsimeEngine.keyedText(text: String): String = withHandle { OutputNative.nativeKeyedText(it, text) }
+
+fun MsimeEngine.simplifiedText(text: String): String = withHandle { OutputNative.nativeSimplifiedText(it, text) }

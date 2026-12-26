@@ -26,6 +26,7 @@ import android.view.ViewGroup
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
+import app.msime.android.R
 import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 
@@ -86,9 +87,9 @@ class PanelView(context: Context) : LinearLayout(context) {
     private fun buildActionBar() {
         actionBar.removeAllViews()
         addActionButton("ABC", 1.1f) { listener?.onBackToKeyboard() }
-        addActionButton("删除", 1.2f) { listener?.onBackspace() }
-        addActionButton("空格", 2.6f) { listener?.onSpace() }
-        addActionButton("回车", 1.2f) { listener?.onEnter() }
+        addActionButton(context.getString(R.string.panel_delete), 1.2f) { listener?.onBackspace() }
+        addActionButton(context.getString(R.string.panel_space), 2.6f) { listener?.onSpace() }
+        addActionButton(context.getString(R.string.panel_enter), 1.2f) { listener?.onEnter() }
     }
 
     private fun addActionButton(label: String, weight: Float, action: () -> Unit) {
@@ -138,6 +139,7 @@ class PanelView(context: Context) : LinearLayout(context) {
         tabViews.clear()
         tabBar.removeAllViews()
         selectedTab = selected
+        tabScroll.visibility = if (names == null) View.GONE else View.VISIBLE
         if (names == null) return
         for (index in names.indices) {
             val tab = TextView(context)

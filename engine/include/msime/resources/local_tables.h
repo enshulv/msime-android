@@ -3,6 +3,8 @@
 #include "msime/types/local.h"
 
 #include <cstddef>
+#include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -33,6 +35,8 @@ const std::vector<KaomojiEntry> &kaomoji_table();
 // emoji_catalog.tsv) from `dir`. Falls back to the built-in tables when the
 // files are absent.
 void load_local_tables(const std::string &dir);
+bool is_sensitive_word(const std::string &text);
+std::optional<int64_t> syllable_frequency(const std::string &syllable);
 bool local_tables_loaded();
 
 // Emoji picker categories (from emoji_catalog.tsv).
@@ -52,6 +56,7 @@ struct RadicalMatch {
 };
 
 std::vector<std::string> symbols_by_code(const std::vector<std::string> &codes, size_t limit);
+std::vector<std::string> mixable_symbols(const std::string &code, size_t limit);
 std::vector<std::string> emoji_by_code(const std::vector<std::string> &codes, const std::vector<std::string> &exact,
                                        size_t limit);
 std::vector<std::string> kaomoji_by_code(const std::vector<std::string> &codes, const std::vector<std::string> &exact,

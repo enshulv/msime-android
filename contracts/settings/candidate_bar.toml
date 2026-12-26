@@ -6,9 +6,11 @@ default = true
 scope = "app"
 secret = false
 title = "滑动候选条翻页"
-page = "appearance"
-section = "候选条"
-order = 250
+title_en = "Swipe the candidate bar to page"
+page = "keyboard"
+section = "手势"
+section_en = "Gestures"
+order = 300
 
 [[setting]]
 key = "appearance.cand_text_color"
@@ -18,10 +20,13 @@ default = "auto"
 scope = "app"
 secret = false
 title = "候选文字颜色"
+title_en = "Candidate text color"
 page = "appearance"
 section = "候选条"
+section_en = "Candidate bar"
 order = 230
 summary = "auto 跟随主题"
+summary_en = "auto follows the theme"
 editor = "color"
 
 [[setting]]
@@ -32,10 +37,12 @@ default = false
 scope = "app"
 secret = false
 windows_default = true
-default_reason = "安卓已发布版本的默认值不改"
+default_reason = "本仓早先的默认值不改"
 title = "选中候选底色"
+title_en = "Highlight behind the selected candidate"
 page = "appearance"
 section = "候选条"
+section_en = "Candidate bar"
 order = 220
 
 [[setting]]
@@ -46,10 +53,13 @@ default = "auto"
 scope = "app"
 secret = false
 title = "选中候选文字颜色"
+title_en = "Selected candidate text color"
 page = "appearance"
 section = "候选条"
+section_en = "Candidate bar"
 order = 240
 summary = "auto 跟随候选文字颜色"
+summary_en = "auto follows the candidate text color"
 editor = "color"
 
 [[setting]]
@@ -64,7 +74,9 @@ secret = false
 windows_default = 18
 default_reason = "单位是 sp，手机屏幕上 18 偏小"
 title = "候选字号（sp）"
+title_en = "Candidate font size (sp)"
 page = "appearance"
 section = "候选条"
+section_en = "Candidate bar"
 order = 210
 unit = "sp"

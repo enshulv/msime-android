@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_check_title">测试配置与查询模型</string>
+    <string name="voice_check_summary">发一秒静音检查识别服务；向润色服务商取模型列表</string>
+    <string name="voice_test">测试配置</string>
+    <string name="voice_test_summary">用当前识别服务商发 1 秒静音走一遍完整流程</string>
+    <string name="voice_testing">测试中…</string>
+    <string name="voice_test_passed">通过</string>
+    <string name="voice_models">查询模型</string>
+    <string name="voice_models_summary">向润色服务商取模型列表，点一个即选用</string>
+    <string name="voice_querying">查询中…</string>
+    <string name="voice_models_found">取到 %1$d 个模型</string>
+    <string name="voice_model_chosen">已选用 %1$s</string>
+    <string name="section_voice">语音</string>
+</resources>

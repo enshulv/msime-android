@@ -12,11 +12,14 @@ class HandwritingEditor(
         if (editor.commit(text) && !composing.isNullOrEmpty()) editor.compose(composing)
     }
 
-    override fun deleteBeforeCursor() = editor.deleteBefore()
+    override fun deleteBeforeCursor() {
+        editor.deleteCharacter()
+    }
 
     override fun space() = commit(" ")
 
     override fun enter() = editor.enter()
 
-    override fun punctuation(key: Char) = commit(punctuationText(key))
+    override fun punctuation(key: Char) =
+        commit(if (editor.policy == TextPolicy.LITERAL) key.toString() else punctuationText(key))
 }

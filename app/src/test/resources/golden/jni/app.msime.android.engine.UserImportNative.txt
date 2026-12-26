@@ -1,0 +1,5 @@
+close (J)V static=true
+commit (JLjava/lang/String;)I static=true
+open (Ljava/lang/String;Ljava/lang/String;)J static=true
+persist (J)Z static=true
+stage (JLjava/lang/String;)I static=true

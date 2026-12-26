@@ -32,7 +32,15 @@ ZHUYIN = [
     _row(("lang", 1.2), ("symbols", 1.1), (",", 1.0), ("space", 2.6), (".", 1.0), ("enter", 1.3), ("delete", 1.4)),
 ]
 
-LAYOUTS = {"qwerty": QWERTY, "nine": NINE, "zhuyin": ZHUYIN}
+def _grouped(top, middle, low):
+    groups = lambda names: [(name, 1.0) for name in names.split()]
+    return [groups(top), groups(middle), [("sep", WIDE)] + groups(low) + [("delete", WIDE)], QWERTY[3]]
+
+
+K14 = _grouped("qw er ty ui op", "as df gh jk l", "zx cv bn m")
+K18 = _grouped("q we rt y u io p", "a sd fg h jk l", "z xc v bn m")
+
+LAYOUTS = {"qwerty": QWERTY, "nine": NINE, "zhuyin": ZHUYIN, "k14": K14, "k18": K18}
 
 
 def key_rects(layout, bounds, density):
