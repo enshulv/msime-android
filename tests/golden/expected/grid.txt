@@ -1,282 +1,275 @@
 ## grid 0
-64426 [64426|64426] 37 3eb92fc650f2e82e ~ 你好/quanpin/nihao/5 ~ 你敢/quanpin/nigan/5 ~ 米糕/quanpin/migao/5 ~ 你搞/quanpin/nigao/5 ~ 你干/quanpin/nigan/5 ~ 拟稿/quanpin/nigao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5
-6442 [6442|6442] 82 b24f3e297f9bfef1 ~ 你好/ninekey//4 ~ 你还/ninekey//4 ~ 你还是/ninekey//4 ~ 你还可以/ninekey//4 ~ 你还要/ninekey//4 ~ 你还能/ninekey//4 ~ 你敢/ninekey//4 ~ 你告诉我/ninekey//4
-94664486 [94664486|94664486] 42 9689533ee319443c ~ 中国/quanpin/zhongguo/8 ~ 重活/quanpin/zhonghuo/8 ~ 中火/quanpin/zhonghuo/8 ~ 因你或/sentence//8 ~ 新逆火/sentence//8 ~ 以哦你过/sentence//8 ~ 以哦逆火/sentence//8 ~ 中/ninekey//5
-9466448 [9466448|9466448] 65 d98d05a53e41b96f ~ 中国/ninekey//7 ~ 中古/quanpin/zhonggu/7 ~ 中国人/ninekey//7 ~ 中户/quanpin/zhonghu/7 ~ 中国队/ninekey//7 ~ 中国市场/ninekey//7 ~ 中国人的/ninekey//7 ~ 中国大陆/ninekey//7
-744543 [744543|744543] 44 2587673f8db1366a ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 十几分钟/ninekey//6 ~ 实际的/ninekey//6 ~ 势力范围/ninekey//6 ~ 十几分/ninekey//6
-74454 [74454|74454] 96 2d8ffa9bbc452170 ~ 实际/quanpin/shiji/5 ~ 实力/quanpin/shili/5 ~ 世纪/quanpin/shiji/5 ~ 视力/quanpin/shili/5 ~ 时机/quanpin/shiji/5 ~ 识记/quanpin/shiji/5 ~ 史记/quanpin/shiji/5 ~ 示例/quanpin/shili/5
-969426464 [969426464|969426464] 32 407587fe0cf28abf ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我一啊迷你/sentence//9 ~ 我一啊你你/sentence//9 ~ 我自啊你你/sentence//9 ~ 我一啊你米/sentence//9 ~ 我下妮妮/sentence//9 ~ 我/ninekey//2
-96942646 [96942646|96942646] 31 fa4979601ca58637 ~ 我一啊你哦/sentence//8 ~ 我自啊你哦/sentence//8 ~ 我想哦/sentence//8 ~ 我下你哦/sentence//8 ~ 我一啊您/sentence//8 ~ 我下您/sentence//8 ~ 我/ninekey//2 ~ 握/ninekey//2
-94664482736646 [94664482736646|94664482736646] 22 e8a664cc6e4680b6 ~ 中古阿仁你哦/sentence//14 ~ 中户阿仁你哦/sentence//14 ~ 中华人你哦/sentence//14 ~ 中华任您/sentence//14 ~ 中挂人你哦/sentence//14 ~ 以哦你华人你哦/sentence//14 ~ 中华/ninekey//8 ~ 中古/ninekey//7
-9466448273664 [9466448273664|9466448273664] 40 3f71eccfc38cc99e ~ 中华人民共和国/ninekey//13 ~ 中华人民共和国与印度共和国联合声明/ninekey//13 ~ 中华人民共和国专利局/ninekey//13 ~ 中华人民共和国个人所得税法/ninekey//13 ~ 中华人民共和国中外合资经营企业所得税法/ninekey//13 ~ 中华人民共和国中小企业促进法/ninekey//13 ~ 中华人民共和国主席/ninekey//13 ~ 中华人民共和国主席令第六十五号/ninekey//13
-294 [294|294] 56 f50b0250246c8141 ~ 阿姨/quanpin/ayi/3 ~ 阿依/quanpin/ayi/3 ~ 阿以/quanpin/ayi/3 ~ 阿紫/quanpin/azi/3 ~ 阿义/quanpin/ayi/3 ~ 阿姊/quanpin/azi/3 ~ 阿忆/quanpin/ayi/3 ~ 阿西/quanpin/axi/3
-29 [29|29] 68 7f00d302e1463b2e ~ 阿姨/ninekey//2 ~ 阿信/ninekey//2 ~ 阿伟/ninekey//2 ~ 阿扎尔/ninekey//2 ~ A型/ninekey//2 ~ A型号/ninekey//2 ~ A型血/ninekey//2 ~ A血型/ninekey//2
-9426 [9426|9426] 96 636b894e7f9f4653 ~ 小/quanpin/xiao/4 ~ 先/quanpin/xian/4 ~ 找/quanpin/zhao/4 ~ 展/quanpin/zhan/4 ~ 笑/quanpin/xiao/4 ~ 现/quanpin/xian/4 ~ 线/quanpin/xian/4 ~ 战/quanpin/zhan/4
-942 [942|942] 96 c387abfb667ef8d9 ~ 下/quanpin/xia/3 ~ 夏/quanpin/xia/3 ~ 虾/quanpin/xia/3 ~ 瞎/quanpin/xia/3 ~ 现在/ninekey//3 ~ 炸/quanpin/zha/3 ~ 一般/ninekey//3 ~ 想/ninekey//3
-267826 [267826|267826] 25 738fe07a2cc0fac2 ~ 安全/quanpin/anquan/6 ~ 暗算/quanpin/ansuan/6 ~ 氨酸/quanpin/ansuan/6 ~ 俺去按/sentence//6 ~ Costco/english//6 ~ 按去啊哦/sentence//6 ~ 按乳胺/sentence//6 ~ 啊哦去按/sentence//6
-26782 [26782|26782] 58 0a0477d8d4d58b64 ~ 安全/ninekey//5 ~ 安全性/ninekey//5 ~ 安全的/ninekey//5 ~ 安全感/ninekey//5 ~ 安全问题/ninekey//5 ~ 安全带/ninekey//5 ~ 安全座椅/ninekey//5 ~ 安全隐患/ninekey//5
-748264746 [748264746|748264746] 31 1711b332a9721a32 ~ 其他你品/sentence//9 ~ 其他尼日哦/sentence//9 ~ 其他你其哦/sentence//9 ~ 其他你亲/sentence//9 ~ 日他尼日哦/sentence//9 ~ 日他你其哦/sentence//9 ~ 其/ninekey//2 ~ 其他/ninekey//4
-74826474 [74826474|74826474] 37 56e707a7b21b5bec ~ 其他你司/sentence//8 ~ 其他尼日/sentence//8 ~ 其他你其/sentence//8 ~ 日他尼日/sentence//8 ~ 日他你其/sentence//8 ~ 四他你其/sentence//8 ~ 其/ninekey//2 ~ 其他/ninekey//4
-5873 [5873|5873] 63 0e0a3417a6370657 ~ 苦涩/quanpin/kuse/4 ~ 卢瑟/quanpin/luse/4 ~ 橘色/quanpin/juse/4 ~ 惧色/quanpin/juse/4 ~ 枯涩/quanpin/kuse/4 ~ 路人/ninekey//4 ~ 酷热/quanpin/kure/4 ~ 苦热/quanpin/kure/4
-587 [587|587] 96 b03a8e3c2aaf124a ~ 剧情/ninekey//3 ~ 居然/ninekey//3 ~ 据说/ninekey//3 ~ 路上/ninekey//3 ~ 录取/ninekey//3 ~ 路人/ninekey//3 ~ 巨人/ninekey//3 ~ 局势/ninekey//3
-37743 [37743|37743] 59 8103418103bc774b ~ 而且/quanpin/erqie/5 ~ 二设/quanpin/ershe/5 ~ 而设/quanpin/ershe/5 ~ 二声/ninekey//5 ~ 二婶/ninekey//5 ~ 二奢/quanpin/ershe/5 ~ 而起的/ninekey//5 ~ 二审/ninekey//5
-3774 [3774|3774] 75 f2fb8c24b8d8e059 ~ 二四/quanpin/ersi/4 ~ 而是/ninekey//4 ~ 二期/quanpin/erqi/4 ~ 而其/quanpin/erqi/4 ~ 而起/quanpin/erqi/4 ~ 二十/ninekey//4 ~ 二批/quanpin/erpi/4 ~ 二日/quanpin/erri/4
-946494664 [946494664|946494664] 29 bb43ca0a36a5c150 ~ 以你因你/sentence//9 ~ 以你中/sentence//9 ~ 以你信你/sentence//9 ~ 以你已哦你/sentence//9 ~ 字泥中/sentence//9 ~ 行中/sentence//9 ~ 以/ninekey//2 ~ 一/ninekey//2
-94649466 [94649466|94649466] 23 e90fc28d60a7c0a5 ~ 以你一抹/sentence//8 ~ 以你已哦哦/sentence//8 ~ 字你一抹/sentence//8 ~ 以你信哦/sentence//8 ~ 以拟音哦/sentence//8 ~ 以腻子模/sentence//8 ~ 以/ninekey//2 ~ 一/ninekey//2
-43556 [43556|43556] 11 11330a11cb2f3e6f ~ hello/english//5 ~ Hellman/english//5 ~ hellos/english//5 ~ 和/ninekey//2 ~ 个/ninekey//2 ~ 哥/ninekey//2 ~ 合/ninekey//2 ~ 何/ninekey//2
-9694482694664486 [9694482694664486|9694482694664486] 20 8924fca24e57c69c ~ 我一贯中国/sentence//16 ~ 我一环中国/sentence//16 ~ 我一贯重活/sentence//16 ~ 我只他哦中国/sentence//16 ~ 我一环重活/sentence//16 ~ 我只他哦重活/sentence//16 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2
+64426 [ni'hao|64426] 49 4085a5d466e4a8ed ~ 你好/ninekey/nihao/5 ~ 你敢/ninekey/nigan/5 ~ 米糕/ninekey/migao/5 ~ 你搞/ninekey/nigao/5 ~ 你刚/ninekey/nigang/5 ~ 👋/emoji//5 ~ 泥岗/ninekey/nigang/5 ~ 你干/ninekey/nigan/5
+6442 [ni'ha|6442] 73 cd87688067a03572 ~ 你好/ninekey/nihao/4 ~ 你还/ninekey/nihai/4 ~ 你敢/ninekey/nigan/4 ~ 你该/ninekey/nigai/4 ~ 米糕/ninekey/migao/4 ~ 你刚/ninekey/nigang/4 ~ 泥岗/ninekey/nigang/4 ~ 腻害/ninekey/nihai/4
+94664486 [zhong'guo|94664486] 96 60d13755fb1702e8 ~ 中国/ninekey/zhongguo/8 ~ 重活/ninekey/zhonghuo/8 ~ 中火/ninekey/zhonghuo/8 ~ 熊果/ninekey/xiongguo/8 ~ 雄浑/ninekey/xionghun/8 ~ 🇨🇳/emoji//8 ~ 终获/ninekey/zhonghuo/8 ~ 种过/ninekey/zhongguo/8
+9466448 [zhong'gu|9466448] 128 f58649a87ed50f01 ~ 中国/ninekey/zhongguo/7 ~ 中古/ninekey/zhonggu/7 ~ 中华/ninekey/zhonghua/7 ~ 终归/ninekey/zhonggui/7 ~ 终会/ninekey/zhonghui/7 ~ 胸怀/ninekey/xionghuai/7 ~ 钟会/ninekey/zhonghui/7 ~ 中汇/ninekey/zhonghui/7
+744543 [shi'jie|744543] 128 a6cb50a592704129 ~ 世界/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 师姐/ninekey/shijie/6 ~ 视界/ninekey/shijie/6 ~ 实际的/ninekey/shijide/6 ~ 十几分/ninekey/shijifen/6 ~ 是几点/ninekey/shijidian/6 ~ 市里的/ninekey/shilide/6
+74454 [shi'ji|74454] 96 20985a8a0296ef31 ~ 实际/ninekey/shiji/5 ~ Philippines/english//5 ~ 实力/ninekey/shili/5 ~ 时间/ninekey/shijian/5 ~ 世纪/ninekey/shiji/5 ~ 世界/ninekey/shijie/5 ~ 事件/ninekey/shijian/5 ~ 视角/ninekey/shijiao/5
+969426464 [wo'xiang'ni|969426464] 60 4acb0bd18a0015f4 ~ 我想你/ninekey/woxiangni/9 ~ 我向你/ninekey/woxiangni/9 ~ 我像你/ninekey/woxiangni/9 ~ 我想您/ninekey/woxiangnin/9 ~ 我向您/ninekey/woxiangnin/9 ~ 我想念/ninekey//9 ~ 我想米/sentence/woxiangmi/9 ~ 我张你/sentence/wozhangni/9
+96942646 [wo'xiang'n|96942646] 59 f9f8d57ce4e9fccd ~ 我想你/ninekey/woxiangni/8 ~ 我向你/ninekey/woxiangni/8 ~ 我想那/ninekey/woxiangna/8 ~ 我想没/ninekey/woxiangmei/8 ~ 我想您/ninekey/woxiangnin/8 ~ 我想每/ninekey/woxiangmei/8 ~ 我想能/ninekey//8 ~ 我先后/ninekey/woxianhou/8
+94664482736646 [zhong'hua'ren'min|94664482736646] 129 cce32d7b19d010c7 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 种瓜人民/sentence//14 ~ 中华人您/sentence//14 ~ 中花盆您/sentence//14 ~ 中挂人您/sentence//14 ~ 熊花人民/sentence//14 ~ 中花盆民/sentence//14
+9466448273664 [zhong'hua'ren'ni|9466448273664] 128 a53016830cb16b0f ~ 中华人你/sentence//13 ~ 中华喷你/sentence//13 ~ 中挂人你/sentence//13 ~ 中华人米/sentence//13 ~ 中花盆米/sentence//13 ~ 熊华人你/sentence//13 ~ 中挂人米/sentence//13 ~ 种瓜喷你/sentence//13
+294 [a'yi|294] 96 a27ed6455d942e88 ~ 阿姨/ninekey/ayi/3 ~ 阿信/ninekey/axin/3 ~ 阿依/ninekey/ayi/3 ~ 不喜欢/jianpin/buxihuan/3 ~ 不应该/jianpin/buyinggai/3 ~ 毕业后/jianpin/biyehou/3 ~ 把这个/jianpin/bazhege/3 ~ 博物馆/jianpin/bowuguan/3
+29 [a'y|29] 128 4a406f79f38a2966 ~ 阿姨/ninekey/ayi/2 ~ 阿信/ninekey/axin/2 ~ 阿伟/ninekey/awei/2 ~ 存在/jianpin/cunzai/2 ~ 成为/jianpin/chengwei/2 ~ 出现/jianpin/chuxian/2 ~ 不要/jianpin/buyao/2 ~ 按照/jianpin/anzhao/2
+9426 [xiao|9426] 96 c136bdffeddb7e98 ~ 小/ninekey/xiao/4 ~ 先/ninekey/xian/4 ~ 找/ninekey/zhao/4 ~ 展/ninekey/zhan/4 ~ 下面/ninekey/xiamian/4 ~ 😄/emoji//4 ~ 一波/ninekey/yibo/4 ~ 笑/ninekey/xiao/4
+942 [xia|942] 96 d917be876199197d ~ 下/ninekey/xia/3 ~ 夏/ninekey/xia/3 ~ 虾/ninekey/xia/3 ~ 炸/ninekey/zha/3 ~ ↓/symbol//3 ~ 🦐/emoji//3 ~ 一般/ninekey/yiban/3 ~ 一次/ninekey/yici/3
+267826 [an'quan|267826] 64 83b60df8906788d6 ~ 安全/ninekey/anquan/6 ~ 暗算/ninekey/ansuan/6 ~ 剥蒜/ninekey/bosuan/6 ~ 脖圈/ninekey/boquan/6 ~ 氨酸/ninekey/ansuan/6 ~ 獒犬/ninekey/aoquan/6 ~ 傲软/ninekey/aoruan/6 ~ 按软/sentence/anruan/6
+26782 [an'qua|26782] 69 bf5a22cc4f545955 ~ 安全/ninekey/anquan/5 ~ costa/english//5 ~ 暗算/ninekey/ansuan/5 ~ 剥蒜/ninekey/bosuan/5 ~ 脖圈/ninekey/boquan/5 ~ 🇨🇷/emoji//5 ~ 氨酸/ninekey/ansuan/5 ~ 獒犬/ninekey/aoquan/5
+748264746 [shuang'sho|748264746] 115 1eb8c72b9a2d4914 ~ 双手/ninekey/shuangshou/9 ~ 双亲/ninekey/shuangqin/9 ~ 双拼/ninekey/shuangpin/9 ~ 双擎/ninekey/shuangqing/9 ~ 双清/ninekey/shuangqing/9 ~ 双氢/ninekey/shuangqing/9 ~ 双庆/ninekey/shuangqing/9 ~ 双屏/ninekey/shuangping/9
+74826474 [shuang'sh|74826474] 128 e6ff4dde20689e1b ~ 双手/ninekey/shuangshou/8 ~ 双双/ninekey//8 ~ 双亲/ninekey/shuangqin/8 ~ 双杀/ninekey/shuangsha/8 ~ 双煞/ninekey/shuangsha/8 ~ 爽身/ninekey/shuangshen/8 ~ 双身/ninekey/shuangshen/8 ~ 双钱/ninekey/shuangqian/8
+5873 [ku'se|5873] 96 0a1d439c227f888f ~ 苦涩/ninekey/kuse/4 ~ 路人/ninekey/luren/4 ~ 巨人/ninekey/juren/4 ~ 脚踏实地/jianpin//4 ~ 绿色/ninekey/lvse/4 ~ 🟢/emoji//4 ~ 拒赔/ninekey/jupei/4 ~ 举人/ninekey/juren/4
+587 [ju'q|587] 128 40ee33088e1d1e03 ~ 剧情/ninekey/juqing/3 ~ 居然/ninekey/juran/3 ~ 据说/ninekey/jushuo/3 ~ 路上/ninekey/lushang/3 ~ 录取/ninekey/luqu/3 ~ 路人/ninekey/luren/3 ~ 巨人/ninekey/juren/3 ~ 局势/ninekey/jushi/3
+37743 [er'qie|37743] 127 6606ab7f166b5ed1 ~ 而且/ninekey/erqie/5 ~ 二声/ninekey/ersheng/5 ~ 二婶/ninekey/ershen/5 ~ 而起的/ninekey/erqide/5 ~ 二审/ninekey/ershen/5 ~ 二神/ninekey/ershen/5 ~ 二设/ninekey/ershe/5 ~ 而设/ninekey/ershe/5
+3774 [er'qi|3774] 128 2e84c7a3c393b502 ~ 而且/ninekey/erqie/4 ~ 而是/ninekey/ershi/4 ~ 二十/ninekey/ershi/4 ~ 二四/ninekey/ersi/4 ~ 二手/ninekey/ershou/4 ~ 二是/ninekey/ershi/4 ~ 二声/ninekey/ersheng/4 ~ 二期/ninekey/erqi/4
+946494664 [ying'xiong|946494664] 128 717ee0dc6ae5579f ~ 英雄/ninekey/yingxiong/9 ~ 行凶/ninekey/xingxiong/9 ~ 姓熊/ninekey/xingxiong/9 ~ 营中/ninekey/yingzhong/9 ~ 映众/ninekey/yingzhong/9 ~ 英中/ninekey/yingzhong/9 ~ 行中/sentence/xingzhong/9 ~ 细腻中/sentence/xinizhong/9
+94649466 [ying'xion|94649466] 128 74a67b2c47ed1a86 ~ 英雄/ninekey/yingxiong/8 ~ 行凶/ninekey/xingxiong/8 ~ 姓熊/ninekey/xingxiong/8 ~ 营中/ninekey/yingzhong/8 ~ 映众/ninekey/yingzhong/8 ~ 英中/ninekey/yingzhong/8 ~ 形音码/ninekey/xingyinma/8 ~ 影音哦/sentence/yingyino/8
+43556 [he'l'ko|43556] 96 afdb3d14df54c27e ~ 和/ninekey/he/2 ~ hello/english//5 ~ 个/ninekey/ge/2 ~ 哥/ninekey/ge/2 ~ 合/ninekey/he/2 ~ 🈴/emoji//5 ~ 很多/jianpin/henduo/2 ~ 回答/jianpin/huida/2
+9694482694664486 [wo'xi'huan'zhong'guo|9694482694664486] 70 5706919a20ab86c9 ~ 我喜欢中国/sentence//16 ~ 我习惯中国/sentence//16 ~ 我一贯中国/sentence//16 ~ 我只谈中国/sentence//16 ~ 我喜欢重活/sentence//16 ~ 我喜欢熊果/sentence//16 ~ 我喜欢雄浑/sentence//16 ~ 我一环中国/sentence//16
 ## type 744543
-7 [7|7] 76 8111fc30c993fb36 ~ 人/ninekey//1 ~ 上/ninekey//1 ~ 然后/ninekey//1 ~ 其实/ninekey//1 ~ 让/ninekey//1 ~ 其/ninekey//1 ~ 其他/ninekey//1 ~ 其它/ninekey//1
-4 [74|74] 96 26a1e2dbb0c1ff65 ~ 其/quanpin/qi/2 ~ 日/quanpin/ri/2 ~ 四/quanpin/si/2 ~ 鈤/quanpin/ri/2 ~ 七/quanpin/qi/2 ~ 柒/quanpin/qi/2 ~ 妻/quanpin/qi/2 ~ 气/quanpin/qi/2
-4 [744|744] 96 7ce6b567f6da8d04 ~ 是/quanpin/shi/3 ~ 时/quanpin/shi/3 ~ 十/quanpin/shi/3 ~ 事/quanpin/shi/3 ~ 拾/quanpin/shi/3 ~ 使/quanpin/shi/3 ~ 市/quanpin/shi/3 ~ 式/quanpin/shi/3
-5 [7445|7445] 80 ddcc5769173b00a1 ~ 时间/ninekey//4 ~ 世界/ninekey//4 ~ 实际上/ninekey//4 ~ 实际/ninekey//4 ~ 事件/ninekey//4 ~ 实力/ninekey//4 ~ 世纪/ninekey//4 ~ 是可以/ninekey//4
-4 [74454|74454] 96 2d8ffa9bbc452170 ~ 实际/quanpin/shiji/5 ~ 实力/quanpin/shili/5 ~ 世纪/quanpin/shiji/5 ~ 视力/quanpin/shili/5 ~ 时机/quanpin/shiji/5 ~ 识记/quanpin/shiji/5 ~ 史记/quanpin/shiji/5 ~ 示例/quanpin/shili/5
-3 [744543|744543] 44 2587673f8db1366a ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 十几分钟/ninekey//6 ~ 实际的/ninekey//6 ~ 势力范围/ninekey//6 ~ 十几分/ninekey//6
-< [74454|74454] 96 2d8ffa9bbc452170 ~ 实际/quanpin/shiji/5 ~ 实力/quanpin/shili/5 ~ 世纪/quanpin/shiji/5 ~ 视力/quanpin/shili/5 ~ 时机/quanpin/shiji/5 ~ 识记/quanpin/shiji/5 ~ 史记/quanpin/shiji/5 ~ 示例/quanpin/shili/5
-< [7445|7445] 80 ddcc5769173b00a1 ~ 时间/ninekey//4 ~ 世界/ninekey//4 ~ 实际上/ninekey//4 ~ 实际/ninekey//4 ~ 事件/ninekey//4 ~ 实力/ninekey//4 ~ 世纪/ninekey//4 ~ 是可以/ninekey//4
-< [744|744] 96 7ce6b567f6da8d04 ~ 是/quanpin/shi/3 ~ 时/quanpin/shi/3 ~ 十/quanpin/shi/3 ~ 事/quanpin/shi/3 ~ 拾/quanpin/shi/3 ~ 使/quanpin/shi/3 ~ 市/quanpin/shi/3 ~ 式/quanpin/shi/3
-< [74|74] 96 26a1e2dbb0c1ff65 ~ 其/quanpin/qi/2 ~ 日/quanpin/ri/2 ~ 四/quanpin/si/2 ~ 鈤/quanpin/ri/2 ~ 七/quanpin/qi/2 ~ 柒/quanpin/qi/2 ~ 妻/quanpin/qi/2 ~ 气/quanpin/qi/2
-< [7|7] 76 8111fc30c993fb36 ~ 人/ninekey//1 ~ 上/ninekey//1 ~ 然后/ninekey//1 ~ 其实/ninekey//1 ~ 让/ninekey//1 ~ 其/ninekey//1 ~ 其他/ninekey//1 ~ 其它/ninekey//1
+7 [s|7] 128 561743320edba358 ~ 是/ninekey/shi/1 ~ 人/ninekey/ren/1 ~ 上/ninekey/shang/1 ~ 去/ninekey/qu/1 ~ 说/ninekey/shuo/1 ~ 让/ninekey/rang/1 ~ 其/ninekey/qi/1 ~ 却/ninekey/que/1
+4 [qi|74] 96 42d51601faa6d4c4 ~ 其/ninekey/qi/2 ~ 日/ninekey/ri/2 ~ 四/ninekey/si/2 ~ 妻/ninekey/qi/2 ~ ⑦/symbol//2 ~ 7️⃣/emoji//2 ~ 如果/jianpin/ruguo/2 ~ 然后/jianpin/ranhou/2
+4 [shi|744] 96 af25ee356bcff386 ~ 是/ninekey/shi/3 ~ 时/ninekey/shi/3 ~ 十/ninekey/shi/3 ~ 事/ninekey/shi/3 ~ ⑩/symbol//3 ~ 💩/emoji//3 ~ 似乎/ninekey/sihu/3 ~ 四个/ninekey/sige/3
+5 [shi'j|7445] 128 199d2d1b2d95e4ff ~ 时间/ninekey/shijian/4 ~ 世界/ninekey/shijie/4 ~ 实际/ninekey/shiji/4 ~ 事件/ninekey/shijian/4 ~ 实力/ninekey/shili/4 ~ 世纪/ninekey/shiji/4 ~ 视角/ninekey/shijiao/4 ~ 实践/ninekey/shijian/4
+4 [shi'ji|74454] 96 20985a8a0296ef31 ~ 实际/ninekey/shiji/5 ~ Philippines/english//5 ~ 实力/ninekey/shili/5 ~ 时间/ninekey/shijian/5 ~ 世纪/ninekey/shiji/5 ~ 世界/ninekey/shijie/5 ~ 事件/ninekey/shijian/5 ~ 视角/ninekey/shijiao/5
+3 [shi'jie|744543] 128 a6cb50a592704129 ~ 世界/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 师姐/ninekey/shijie/6 ~ 视界/ninekey/shijie/6 ~ 实际的/ninekey/shijide/6 ~ 十几分/ninekey/shijifen/6 ~ 是几点/ninekey/shijidian/6 ~ 市里的/ninekey/shilide/6
+< [shi'ji|74454] 96 20985a8a0296ef31 ~ 实际/ninekey/shiji/5 ~ Philippines/english//5 ~ 实力/ninekey/shili/5 ~ 时间/ninekey/shijian/5 ~ 世纪/ninekey/shiji/5 ~ 世界/ninekey/shijie/5 ~ 事件/ninekey/shijian/5 ~ 视角/ninekey/shijiao/5
+< [shi'j|7445] 128 199d2d1b2d95e4ff ~ 时间/ninekey/shijian/4 ~ 世界/ninekey/shijie/4 ~ 实际/ninekey/shiji/4 ~ 事件/ninekey/shijian/4 ~ 实力/ninekey/shili/4 ~ 世纪/ninekey/shiji/4 ~ 视角/ninekey/shijiao/4 ~ 实践/ninekey/shijian/4
+< [shi|744] 96 af25ee356bcff386 ~ 是/ninekey/shi/3 ~ 时/ninekey/shi/3 ~ 十/ninekey/shi/3 ~ 事/ninekey/shi/3 ~ ⑩/symbol//3 ~ 💩/emoji//3 ~ 似乎/ninekey/sihu/3 ~ 四个/ninekey/sige/3
+< [qi|74] 96 42d51601faa6d4c4 ~ 其/ninekey/qi/2 ~ 日/ninekey/ri/2 ~ 四/ninekey/si/2 ~ 妻/ninekey/qi/2 ~ ⑦/symbol//2 ~ 7️⃣/emoji//2 ~ 如果/jianpin/ruguo/2 ~ 然后/jianpin/ranhou/2
+< [s|7] 128 561743320edba358 ~ 是/ninekey/shi/1 ~ 人/ninekey/ren/1 ~ 上/ninekey/shang/1 ~ 去/ninekey/qu/1 ~ 说/ninekey/shuo/1 ~ 让/ninekey/rang/1 ~ 其/ninekey/qi/1 ~ 却/ninekey/que/1
 < [|] 0 14650fb0739d0383
 <empty 0
 ## partial 64426744543
-64426744543 [64426744543|64426744543] 25 9eb234339a710d5e ~ 你好世界/sentence//11 ~ 你好是饥饿/sentence//11 ~ 你搞世界/sentence//11 ~ 你好实力额/sentence//11 ~ 米好世界/sentence//11 ~ 你好是列/sentence//11 ~ 你好/ninekey//5 ~ 你/quanpin/ni/2
-select 6 => 你好
-  [744543|744543] 44 2587673f8db1366a ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 十几分钟/ninekey//6 ~ 实际的/ninekey//6 ~ 势力范围/ninekey//6 ~ 十几分/ninekey//6
-select 18 => 是
-  [543|543] 96 9fa40315d9695a66 ~ 姐/quanpin/jie/3 ~ 列/quanpin/lie/3 ~ 借/quanpin/jie/3 ~ 饥饿/quanpin/jie/3 ~ 接/quanpin/jie/3 ~ 结/quanpin/jie/3 ~ 烈/quanpin/lie/3 ~ 解/quanpin/jie/3
+64426744543 [ni'hao'shi'jie|64426744543] 62 2fe3fec430fa602a ~ 你好世界/sentence//11 ~ 你高世界/sentence//11 ~ 你敢世界/sentence//11 ~ 米糕世界/sentence//11 ~ 米好世界/sentence//11 ~ 蜜柑世界/sentence//11 ~ 你好是列/sentence//11 ~ 你含世界/sentence//11
+select 26 => 你好是
+  [jie|543] 96 172886d9268a8eb3 ~ 姐/ninekey/jie/3 ~ 列/ninekey/lie/3 ~ 借/ninekey/jie/3 ~ 接/ninekey/jie/3 ~ 里的/ninekey/lide/3 ~ 🤥/emoji//3 ~ 记得/ninekey/jide/3 ~ 结/ninekey/jie/3
 select 0 => 姐
   [|] 0 14650fb0739d0383
-user ni'hao:你好:1 shi:是:1 jie:姐:1
-64426744543 [64426744543|64426744543] 25 9eb234339a710d5e ~ 你好世界/sentence//11 ~ 你好是饥饿/sentence//11 ~ 你搞世界/sentence//11 ~ 你好实力额/sentence//11 ~ 米好世界/sentence//11 ~ 你好是列/sentence//11 ~ 你好/ninekey//5 ~ 你/quanpin/ni/2
+user ni'hao'shi'jie:你好是姐:10000
+64426744543 [ni'hao'shi'jie|64426744543] 62 612ff7f46e1af74b ~ 你好是姐/user//11 ~ 你高世界/sentence//11 ~ 你敢世界/sentence//11 ~ 米糕世界/sentence//11 ~ 米好世界/sentence//11 ~ 蜜柑世界/sentence//11 ~ 你好是列/sentence//11 ~ 你含世界/sentence//11
 ## learn 744543
-744543 [744543|744543] 44 2587673f8db1366a ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 十几分钟/ninekey//6 ~ 实际的/ninekey//6 ~ 势力范围/ninekey//6 ~ 十几分/ninekey//6
+744543 [shi'jie|744543] 128 a6cb50a592704129 ~ 世界/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 师姐/ninekey/shijie/6 ~ 视界/ninekey/shijie/6 ~ 实际的/ninekey/shijide/6 ~ 十几分/ninekey/shijifen/6 ~ 是几点/ninekey/shijidian/6 ~ 市里的/ninekey/shilide/6
 select 2 => 师姐
   [|] 0 14650fb0739d0383
-user shi'jie:师姐:1
-744543 [744543|744543] 44 082cb166aeef7f66 ~ 师姐/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 十几分钟/ninekey//6 ~ 实际的/ninekey//6 ~ 势力范围/ninekey//6 ~ 十几分/ninekey//6
+user
+744543 [shi'jie|744543] 128 07f4adcd2c59b841 ~ 师姐/ninekey/shijie/6 ~ 世界/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 视界/ninekey/shijie/6 ~ 实际的/ninekey/shijide/6 ~ 十几分/ninekey/shijifen/6 ~ 是几点/ninekey/shijidian/6 ~ 市里的/ninekey/shilide/6
 pin 视界 => 1
-  [744543|744543] 44 9e8f0c8e7b993ab5 ~ 视界/user//6 ~ 师姐/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 十几分钟/ninekey//6 ~ 实际的/ninekey//6 ~ 势力范围/ninekey//6 ~ 十几分/ninekey//6
-744543 [744543|744543] 44 9e8f0c8e7b993ab5 ~ 视界/user//6 ~ 师姐/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 十几分钟/ninekey//6 ~ 实际的/ninekey//6 ~ 势力范围/ninekey//6 ~ 十几分/ninekey//6
+  [shi'jie|744543] 128 c3828687ad541f6d ~ 视界/ninekey/shijie/6 ~ 师姐/ninekey/shijie/6 ~ 世界/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 实际的/ninekey/shijide/6 ~ 十几分/ninekey/shijifen/6 ~ 是几点/ninekey/shijidian/6 ~ 市里的/ninekey/shilide/6
+744543 [shi'jie|744543] 128 c3828687ad541f6d ~ 视界/ninekey/shijie/6 ~ 师姐/ninekey/shijie/6 ~ 世界/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 实际的/ninekey/shijide/6 ~ 十几分/ninekey/shijifen/6 ~ 是几点/ninekey/shijidian/6 ~ 市里的/ninekey/shilide/6
 delete 视界 => 1
-  [744543|744543] 44 082cb166aeef7f66 ~ 师姐/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 十几分钟/ninekey//6 ~ 实际的/ninekey//6 ~ 势力范围/ninekey//6 ~ 十几分/ninekey//6
-744543 [744543|744543] 44 082cb166aeef7f66 ~ 师姐/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 十几分钟/ninekey//6 ~ 实际的/ninekey//6 ~ 势力范围/ninekey//6 ~ 十几分/ninekey//6
-delete 世界 => 0
-  [744543|744543] 44 082cb166aeef7f66 ~ 师姐/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 十几分钟/ninekey//6 ~ 实际的/ninekey//6 ~ 势力范围/ninekey//6 ~ 十几分/ninekey//6
-select 99 => 
-  [744543|744543] 44 082cb166aeef7f66 ~ 师姐/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 十几分钟/ninekey//6 ~ 实际的/ninekey//6 ~ 势力范围/ninekey//6 ~ 十几分/ninekey//6
+  [shi'jie|744543] 128 c82f8d62f9538da3 ~ 师姐/ninekey/shijie/6 ~ 世界/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 实际的/ninekey/shijide/6 ~ 十几分/ninekey/shijifen/6 ~ 是几点/ninekey/shijidian/6 ~ 市里的/ninekey/shilide/6 ~ 势力大/ninekey/shilida/6
+744543 [shi'jie|744543] 128 c82f8d62f9538da3 ~ 师姐/ninekey/shijie/6 ~ 世界/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 实际的/ninekey/shijide/6 ~ 十几分/ninekey/shijifen/6 ~ 是几点/ninekey/shijidian/6 ~ 市里的/ninekey/shilide/6 ~ 势力大/ninekey/shilida/6
+delete 世界 => 1
+  [shi'jie|744543] 128 1c27122b1b0da582 ~ 师姐/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 实际的/ninekey/shijide/6 ~ 十几分/ninekey/shijifen/6 ~ 是几点/ninekey/shijidian/6 ~ 市里的/ninekey/shilide/6 ~ 势力大/ninekey/shilida/6 ~ 式礼服/ninekey/shilifu/6
+select 99 => 期
+  [h'l'h'd|4543] 64 3d626428a988ecf8 ~ 很厉害的/jianpin//4 ~ 国家规定/jianpin//4 ~ 更加广泛/jianpin//4 ~ 管理规定/jianpin//4 ~ 皇家宫殿/jianpin//4 ~ 管理活动/jianpin//4 ~ 合理合法/jianpin/helihefa/4 ~ 环境好的/jianpin//4
 ## space 744543
 space => _
   [|] 0 14650fb0739d0383
-744543 [744543|744543] 44 2587673f8db1366a ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 十几分钟/ninekey//6 ~ 实际的/ninekey//6 ~ 势力范围/ninekey//6 ~ 十几分/ninekey//6
+744543 [shi'jie|744543] 128 a6cb50a592704129 ~ 世界/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 师姐/ninekey/shijie/6 ~ 视界/ninekey/shijie/6 ~ 实际的/ninekey/shijide/6 ~ 十几分/ninekey/shijifen/6 ~ 是几点/ninekey/shijidian/6 ~ 市里的/ninekey/shilide/6
 space => 世界
   [|] 0 14650fb0739d0383
-744543 [744543|744543] 44 2587673f8db1366a ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 十几分钟/ninekey//6 ~ 实际的/ninekey//6 ~ 势力范围/ninekey//6 ~ 十几分/ninekey//6
+744543 [shi'jie|744543] 128 a6cb50a592704129 ~ 世界/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 师姐/ninekey/shijie/6 ~ 视界/ninekey/shijie/6 ~ 实际的/ninekey/shijide/6 ~ 十几分/ninekey/shijifen/6 ~ 是几点/ninekey/shijidian/6 ~ 市里的/ninekey/shilide/6
 commit_raw => 744543
   [|] 0 14650fb0739d0383
 commit_raw => 
   [|] 0 14650fb0739d0383
 ## grid keys 0
-1 [1|1] 1 2c515422ca3dc795 ~ 1/raw//1
-a [1a|1a] 1 fa0ae9bd761ebd91 ~ 1a/raw//2
-'! [1a|1a] 1 fa0ae9bd761ebd91 ~ 1a/raw//2
-0 [1a0|1a0] 1 5e5c23acaffe0236 ~ 1a0/raw//3
-2 [1a02|1a02] 1 6876fbceb4fb2c8d ~ 1a02/raw//4
-3 [1a023|1a023] 1 489d55d7d3e5fc57 ~ 1a023/raw//5
-4 [1a0234|1a0234] 1 f80c7d3b62550a1c ~ 1a0234/raw//6
-< [1a023|1a023] 1 489d55d7d3e5fc57 ~ 1a023/raw//5
-< [1a02|1a02] 1 6876fbceb4fb2c8d ~ 1a02/raw//4
-< [1a0|1a0] 1 5e5c23acaffe0236 ~ 1a0/raw//3
-< [1a|1a] 1 fa0ae9bd761ebd91 ~ 1a/raw//2
-< [1|1] 1 2c515422ca3dc795 ~ 1/raw//1
+1! [|] 0 14650fb0739d0383
+a! [|] 0 14650fb0739d0383
+'! [|] 0 14650fb0739d0383
+0! [|] 0 14650fb0739d0383
+2 [c|2] 128 f12388064918f50e ~ 从/ninekey/cong/1 ~ 把/ninekey/ba/1 ~ 吧/ninekey/ba/1 ~ 被/ninekey/bei/1 ~ 啊/ninekey/a/1 ~ 爸/ninekey/ba/1 ~ 比/ninekey/bi/1 ~ 八/ninekey/ba/1
+3 [ce|23] 96 e6955b4a2179d47f ~ 测/ninekey/ce/2 ~ 策/ninekey/ce/2 ~ 侧/ninekey/ce/2 ~ 厕/ninekey/ce/2 ~ 部分/jianpin/bufen/2 ~ 不断/jianpin/buduan/2 ~ 被/ninekey/bei/2 ~ 本/ninekey/ben/2
+4 [bei|234] 96 7bb64c2693813fce ~ 被/ninekey/bei/3 ~ 北/ninekey/bei/3 ~ 备/ninekey/bei/3 ~ 背/ninekey/bei/3 ~ 策划/ninekey/cehua/3 ~ 不符合/jianpin/bufuhe/3 ~ 杯/ninekey/bei/3 ~ 贝/ninekey/bei/3
+< [ce|23] 96 e6955b4a2179d47f ~ 测/ninekey/ce/2 ~ 策/ninekey/ce/2 ~ 侧/ninekey/ce/2 ~ 厕/ninekey/ce/2 ~ 部分/jianpin/bufen/2 ~ 不断/jianpin/buduan/2 ~ 被/ninekey/bei/2 ~ 本/ninekey/ben/2
+< [c|2] 128 f12388064918f50e ~ 从/ninekey/cong/1 ~ 把/ninekey/ba/1 ~ 吧/ninekey/ba/1 ~ 被/ninekey/bei/1 ~ 啊/ninekey/a/1 ~ 爸/ninekey/ba/1 ~ 比/ninekey/bi/1 ~ 八/ninekey/ba/1
 < [|] 0 14650fb0739d0383
 <empty 0
 ## grid 1
-bugao [bugao|bugao] 34 28ba55ebac8414d6 ~ 不好/quanpin/buhao/5 ~ 你好/quanpin/nihao/5 ~ 不高/quanpin/bugao/5 ~ 不搞/quanpin/bugao/5 ~ 比稿/quanpin/bigao/5 ~ 比高/quanpin/bigao/5 ~ 补好/quanpin/buhao/5 ~ 你搞/quanpin/nigao/5
-buga [buga|buga] 90 0bebc431d93175b2 ~ 你好/ninekey//4 ~ 你还/ninekey//4 ~ 你还是/ninekey//4 ~ 你还可以/ninekey//4 ~ 你还要/ninekey//4 ~ 你还能/ninekey//4 ~ 你敢/ninekey//4 ~ 你告诉我/ninekey//4
-zgobgguo [zgobgguo|zgobgguo] 14 329402e9782b1eeb ~ 中国/quanpin/zhongguo/8 ~ 重活/quanpin/zhonghuo/8 ~ 中火/quanpin/zhonghuo/8 ~ 种股票/ninekey//8 ~ 中古哦/sentence//8 ~ 中户哦/sentence//8 ~ 中/ninekey//5 ~ 种/ninekey//5
-zgobggu [zgobggu|zgobggu] 43 8e5458a431e80e8e ~ 中国/ninekey//7 ~ 中古/quanpin/zhonggu/7 ~ 中国人/ninekey//7 ~ 中户/quanpin/zhonghu/7 ~ 中国队/ninekey//7 ~ 中国市场/ninekey//7 ~ 中国人的/ninekey//7 ~ 中国大陆/ninekey//7
-agujue [agujue|agujue] 44 61865e399c3e13de ~ 世界/quanpin/shijie/6 ~ 视觉/quanpin/shijue/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 始觉/quanpin/shijue/6 ~ 十几二十/ninekey//6 ~ 世纪人类学家/ninekey//6
-aguju [aguju|aguju] 96 9ac083760a951bf6 ~ 数据/quanpin/shuju/5 ~ 实际/quanpin/shiji/5 ~ 书籍/quanpin/shuji/5 ~ 世纪/quanpin/shiji/5 ~ 时机/quanpin/shiji/5 ~ 识记/quanpin/shiji/5 ~ 史记/quanpin/shiji/5 ~ 时间/ninekey//5
-qozuabgbu [qozuabgbu|qozuabgbu] 25 57422e3463c9839f ~ 我想你/quanpin/woxiangni/9 ~ 我想不/quanpin/woxiangbu/9 ~ 我向你/quanpin/woxiangni/9 ~ 我相比/sentence//9 ~ 我想努/sentence//9 ~ 我自昂你/sentence//9 ~ 我自昂比/sentence//9 ~ 我/ninekey//2
-qozuabgb [qozuabgb|qozuabgb] 30 2933d9461a21e332 ~ 我想你/ninekey//8 ~ 我想把/ninekey//8 ~ 我想不/ninekey//8 ~ 我向你/ninekey//8 ~ 我想那/ninekey//8 ~ 我想办/ninekey//8 ~ 我想办法/ninekey//8 ~ 我想抱/ninekey//8
-zgobgguaeebmub [zgobgguaeebmub|zgobgguaeebmub] 17 f7f25c4359dc48d8 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中古啊人民/sentence//14 ~ 中户啊人民/sentence//14 ~ 中挂人民/sentence//14 ~ 中华额嗯民/sentence//14 ~ 中挂额嗯民/sentence//14 ~ 中华/ninekey//8
-zgobgguaeebmu [zgobgguaeebmu|zgobgguaeebmu] 28 b66e1393791232ea ~ 中华人民共和国/ninekey//13 ~ 中华人民共和国与印度共和国联合声明/ninekey//13 ~ 中华人民共和国专利局/ninekey//13 ~ 中华人民共和国个人所得税法/ninekey//13 ~ 中华人民共和国中外合资经营企业所得税法/ninekey//13 ~ 中华人民共和国中小企业促进法/ninekey//13 ~ 中华人民共和国主席/ninekey//13 ~ 中华人民共和国主席令第六十五号/ninekey//13
-atu [atu|atu] 34 29956e2923e8796b ~ 阿姨/quanpin/ayi/3 ~ 阿依/quanpin/ayi/3 ~ 阿玉/quanpin/ayu/3 ~ 阿语/quanpin/ayu/3 ~ 阿兔/quanpin/atu/3 ~ 阿土/quanpin/atu/3 ~ 阿以/quanpin/ayi/3 ~ 阿义/quanpin/ayi/3
-at [at|at] 57 467120ea582c1612 ~ 阿姨/ninekey//2 ~ 阿汤哥/ninekey//2 ~ A塔/ninekey//2 ~ ATM机/ninekey//2 ~ ATM取款/ninekey//2 ~ 阿姨说/ninekey//2 ~ 阿汤/ninekey//2 ~ 阿姨们/ninekey//2
-zuab [zuab|zuab] 96 1c27b08a083b2046 ~ 先/quanpin/xian/4 ~ 选/quanpin/xuan/4 ~ 现/quanpin/xian/4 ~ 线/quanpin/xian/4 ~ 显/quanpin/xian/4 ~ 西安/quanpin/xian/4 ~ 险/quanpin/xian/4 ~ 限/quanpin/xian/4
-zua [zua|zua] 96 f29c1bb69b32285d ~ 下/quanpin/xia/3 ~ 夏/quanpin/xia/3 ~ 虾/quanpin/xia/3 ~ 瞎/quanpin/xia/3 ~ 现在/ninekey//3 ~ 选择/ninekey//3 ~ 想/ninekey//3 ~ 项目/ninekey//3
-abquab [abquab|abquab] 29 b20276633db07ffc ~ 安全/quanpin/anquan/6 ~ 案前/quanpin/anqian/6 ~ 岸潜/quanpin/anqian/6 ~ 安羌镇/ninekey//6 ~ 氨羟苯甲酸甲酯/ninekey//6 ~ 暗枪/ninekey//6 ~ 安崎按/sentence//6 ~ 按午安/sentence//6
-abqua [abqua|abqua] 59 6f557e13c384a9b0 ~ 安全/ninekey//5 ~ 安全性/ninekey//5 ~ 安全的/ninekey//5 ~ 安全感/ninekey//5 ~ 安全问题/ninekey//5 ~ 安全带/ninekey//5 ~ 安全座椅/ninekey//5 ~ 安全隐患/ninekey//5
-aguabgoub [aguabgoub|aguabgoub] 41 94fd9d4f81d369b0 ~ 阿黄品/sentence//9 ~ 阿光品/sentence//9 ~ A股昂品/sentence//9 ~ 双品/sentence//9 ~ 是昂品/sentence//9 ~ 数昂品/sentence//9 ~ 是/ninekey//3 ~ 数/ninekey//3
-aguabgou [aguabgou|aguabgou] 38 fc8c122fa2d3212b ~ 双拼饭/ninekey//8 ~ 是按后/sentence//8 ~ 啊换后/sentence//8 ~ A股案后/sentence//8 ~ 是按够/sentence//8 ~ 数案后/sentence//8 ~ 啊关后/sentence//8 ~ 是/ninekey//3
-lcae [lcae|lcae] 8 6828b22a0c7e4b86 ~ 绿色/quanpin/lvse/4 ~ 率啊额/sentence//4 ~ 率/ninekey//2 ~ 旅/ninekey//2 ~ 律/ninekey//2 ~ 虑/ninekey//2 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
-lca [lca|lca] 29 16df8a9e485d2e34 ~ 绿色/ninekey//3 ~ 律师/ninekey//3 ~ 绿色的/ninekey//3 ~ 律师事务/ninekey//3 ~ 律所/ninekey//3 ~ 绿树/ninekey//3 ~ 绿色能源/ninekey//3 ~ 旅社/ninekey//3
-eeque [eeque|eeque] 41 eaea23f52b1fb441 ~ 而且/quanpin/erqie/5 ~ 二缺/quanpin/erque/5 ~ 二炔/quanpin/erque/5 ~ 耳缺/quanpin/erque/5 ~ 二七日/ninekey//5 ~ 二七二/ninekey//5 ~ 而企鹅/sentence//5 ~ 而无恶/sentence//5
-eequ [eequ|eequ] 96 9da93bee62c3e2d7 ~ 而且/ninekey//4 ~ 而去/quanpin/erqu/4 ~ 二期/quanpin/erqi/4 ~ 而其/quanpin/erqi/4 ~ 二五/quanpin/erwu/4 ~ 而起/quanpin/erqi/4 ~ 热气/quanpin/reqi/4 ~ 二区/quanpin/erqu/4
-tubgzuobg [tubgzuobg|tubgzuobg] 33 e296b56990ad7054 ~ 英雄/quanpin/yingxiong/9 ~ 挺胸/quanpin/tingxiong/9 ~ 挺凶/quanpin/tingxiong/9 ~ 与/ninekey//2 ~ 以/ninekey//2 ~ 一/ninekey//2 ~ 于/ninekey//2 ~ 挺/ninekey//4
-tubgzuob [tubgzuob|tubgzuob] 43 61c14747888bd01b ~ 英雄/ninekey//8 ~ 英雄主义/ninekey//8 ~ 英雄的/ninekey//8 ~ 英雄人物/ninekey//8 ~ 英雄电影/ninekey//8 ~ 挺胸/ninekey//8 ~ 英雄们/ninekey//8 ~ 英雄气/ninekey//8
-gello [gello|gello] 8 13c4cf6ef39634cc ~ 和/ninekey//2 ~ 个/ninekey//2 ~ 哥/ninekey//2 ~ 合/ninekey//2 ~ 何/ninekey//2 ~ 格/ninekey//2 ~ 各/ninekey//2 ~ 河/ninekey//2
-qozuguabzgobgguo [qozuguabzgobgguo|qozuguabzgobgguo] 16 7c31e6601e73b7c4 ~ 我喜欢重活/sentence//16 ~ 我资管中国/sentence//16 ~ 我资环中国/sentence//16 ~ 我自观众或/sentence//16 ~ 我资环重活/sentence//16 ~ 我组换种或/sentence//16 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2
+bugao [bu'hao|bugao] 69 02181c8b1a2f4909 ~ 不好/ninekey/buhao/5 ~ 你好/ninekey/nihao/5 ~ 不高/ninekey/bugao/5 ~ 不搞/ninekey/bugao/5 ~ ∶/symbol//5 ~ 👎/emoji//5 ~ 比稿/ninekey/bigao/5 ~ 比高/ninekey/bigao/5
+buga [bu'ha|buga] 96 074870ff60feb0bb ~ 不好/ninekey/buhao/4 ~ 你好/ninekey/nihao/4 ~ 不敢/ninekey/bugan/4 ~ 不高/ninekey/bugao/4 ~ 你还/ninekey/nihai/4 ~ 不该/ninekey/bugai/4 ~ 不含/ninekey/buhan/4 ~ 不甘/ninekey/bugan/4
+zgobgguo [zhong'guo|zgobgguo] 25 2a1165fd00172d45 ~ 中国/ninekey/zhongguo/8 ~ 重活/ninekey/zhonghuo/8 ~ 中火/ninekey/zhonghuo/8 ~ 终获/ninekey/zhonghuo/8 ~ 种过/ninekey/zhongguo/8 ~ 🇨🇳/emoji//8 ~ 种股票/ninekey//8 ~ 重过/ninekey/zhongguo/8
+zgobggu [zhong'gu|zgobggu] 45 b1dd00a29210ca78 ~ 中国/ninekey/zhongguo/7 ~ 中古/ninekey/zhonggu/7 ~ 中华/ninekey/zhonghua/7 ~ 终归/ninekey/zhonggui/7 ~ 终会/ninekey/zhonghui/7 ~ 钟会/ninekey/zhonghui/7 ~ 中汇/ninekey/zhonghui/7 ~ 重活/ninekey/zhonghuo/7
+agujue [shi'jie|agujue] 95 38f722b6413adf43 ~ 世界/ninekey/shijie/6 ~ 视觉/ninekey/shijue/6 ~ 时节/ninekey/shijie/6 ~ 师姐/ninekey/shijie/6 ~ 视界/ninekey/shijie/6 ~ 始觉/ninekey/shijue/6 ~ 属鸡人/ninekey/shujiren/6 ~ 世爵/ninekey/shijue/6
+aguju [shu'ju|aguju] 96 358d60ee55f63a62 ~ 数据/ninekey/shuju/5 ~ 实际/ninekey/shiji/5 ~ 时间/ninekey/shijian/5 ~ 书籍/ninekey/shuji/5 ~ 世界/ninekey/shijie/5 ~ 📖/emoji//5 ~ 事件/ninekey/shijian/5 ~ 世纪/ninekey/shiji/5
+qozuabgbu [wo'xiang'ni|qozuabgbu] 47 535da86bf6977464 ~ 我想你/ninekey/woxiangni/9 ~ 我想不/ninekey/woxiangbu/9 ~ 我向你/ninekey/woxiangni/9 ~ 我想您/ninekey/woxiangnin/9 ~ 我向您/ninekey/woxiangnin/9 ~ 我想并/ninekey//9 ~ 我想比/ninekey/woxiangbi/9 ~ 我像你/ninekey/woxiangni/9
+qozuabgb [wo'xiang'n|qozuabgb] 42 1c12eaf74dc7dc50 ~ 我想你/ninekey/woxiangni/8 ~ 我想把/ninekey/woxiangba/8 ~ 我想不/ninekey/woxiangbu/8 ~ 我向你/ninekey/woxiangni/8 ~ 我想那/ninekey/woxiangna/8 ~ 我想办/ninekey/woxiangban/8 ~ 我想抱/ninekey/woxiangbao/8 ~ 我想帮/ninekey//8
+zgobgguaeebmub [zhong'hua'ren'min|zgobgguaeebmub] 33 38e0217eec5c483a ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 种瓜人民/sentence//14 ~ 中古啊人民/sentence//14 ~ 中户啊人民/sentence//14 ~ 中花萼嗯民/sentence//14 ~ 中古色嗯民/sentence//14 ~ 中户色嗯民/sentence//14
+zgobgguaeebmu [zhong'hua'ren'mi|zgobgguaeebmu] 42 d3dd428a00bb14d8 ~ 中华人米/sentence//13 ~ 中华人母/sentence//13 ~ 中挂人米/sentence//13 ~ 中挂人目/sentence//13 ~ 中古啊人米/sentence//13 ~ 中古啊人母/sentence//13 ~ 中户啊人米/sentence//13 ~ 中户啊人母/sentence//13
+atu [a'yi|atu] 27 25da069d4a75e7cb ~ 阿姨/ninekey/ayi/3 ~ 阿依/ninekey/ayi/3 ~ 阿玉/ninekey/ayu/3 ~ 阿语/ninekey/ayu/3 ~ 阿云/ninekey/ayun/3 ~ 阿月/ninekey/ayue/3 ~ 阿兔/ninekey/atu/3 ~ 阿元/ninekey/ayuan/3
+at [a'y|at] 106 fc4304bf0f8c0eea ~ 阿姨/ninekey/ayi/2 ~ 阿汤/ninekey/atang/2 ~ 阿塔/ninekey/ata/2 ~ 所以/jianpin/suoyi/2 ~ 使用/jianpin/shiyong/2 ~ 所有/jianpin/suoyou/2 ~ 属于/jianpin/shuyu/2 ~ 身体/jianpin/shenti/2
+zuab [xian|zuab] 96 c49a8e4d9a3e0a2a ~ 先/ninekey/xian/4 ~ 选/ninekey/xuan/4 ~ 现/ninekey/xian/4 ~ 线/ninekey/xian/4 ~ 西安/ninekey/xian/4 ~ 下班/ninekey/xiaban/4 ~ 显/ninekey/xian/4 ~ 限/ninekey/xian/4
+zua [xia|zua] 96 5c26d40e1945f358 ~ 下/ninekey/xia/3 ~ 夏/ninekey/xia/3 ~ 虾/ninekey/xia/3 ~ 吓/ninekey/xia/3 ~ ↓/symbol//3 ~ 🦐/emoji//3 ~ 自身/ninekey/zishen/3 ~ 吸收/ninekey/xishou/3
+abquab [an'quan|abquab] 38 e98e15689e4fc365 ~ 安全/ninekey/anquan/6 ~ 案前/ninekey/anqian/6 ~ 岸潜/ninekey/anqian/6 ~ 暗枪/ninekey/anqiang/6 ~ 安崎按/sentence/anqian/6 ~ 按午安/sentence/anwuan/6 ~ 俺去按/sentence/anquan/6 ~ 安崎/ninekey/anqi/4
+abqua [an'qua|abqua] 43 044ca4383af17b75 ~ 安全/ninekey/anquan/5 ~ 暗骑士/ninekey/anqishi/5 ~ 安齐奥/ninekey/anqiao/5 ~ 案前/ninekey/anqian/5 ~ 岸潜/ninekey/anqian/5 ~ 安期生/ninekey/anqisheng/5 ~ 岸桥/ninekey/anqiao/5 ~ 暗枪/ninekey/anqiang/5
+aguabgoub [shuang'pin|aguabgoub] 74 9169438c9083afca ~ 双拼/ninekey/shuangpin/9 ~ 双皮奶/ninekey//9 ~ 双屏/ninekey/shuangping/9 ~ 双平/ninekey/shuangping/9 ~ 啊皇品/sentence/ahuangpin/9 ~ 阿光品/sentence/aguangpin/9 ~ 是昂品/sentence/shiangpin/9 ~ 数昂品/sentence/shuangpin/9
+aguabgou [shuan'gou|aguabgou] 87 80830b3e377ba8e6 ~ 拴狗/ninekey/shuangou/8 ~ 双浦/ninekey/shuangpu/8 ~ 双拼/ninekey/shuangpin/8 ~ 爽片/ninekey/shuangpian/8 ~ 双片/ninekey/shuangpian/8 ~ 双屏/ninekey/shuangping/8 ~ 双平/ninekey/shuangping/8 ~ 涮后/sentence/shuanhou/8
+lcae [lv'se|lcae] 14 48c86918e83b6cb9 ~ 绿色/ninekey/lvse/4 ~ 滤色/ninekey/lvse/4 ~ 绿森/ninekey/lvsen/4 ~ 率啊额/sentence/lvae/4 ~ 率/ninekey/lv/2 ~ 🟢/emoji//4 ~ 旅/ninekey/lv/2 ~ 律/ninekey/lv/2
+lca [lv's|lca] 101 bdc410cfa94c2129 ~ 绿色/ninekey/lvse/3 ~ 律师/ninekey/lvshi/3 ~ 律所/ninekey/lvsuo/3 ~ 立场上/jianpin//3 ~ 凌晨时/jianpin//3 ~ 临床上/jianpin//3 ~ 绿树/ninekey/lvshu/3 ~ 旅社/ninekey/lvshe/3
+eeque [er'qie|eeque] 76 b98e3fec05f4c0e8 ~ 而且/ninekey/erqie/5 ~ request/english//5 ~ 热切/ninekey/reqie/5 ~ 二缺/ninekey/erque/5 ~ 二炔/ninekey/erque/5 ~ 二七日/ninekey/erqiri/5 ~ 二五二/ninekey/erwuer/5 ~ 二七二/ninekey/erqier/5
+eequ [er'qi|eequ] 80 e51ae8632757b32f ~ 而且/ninekey/erqie/4 ~ 而去/ninekey/erqu/4 ~ 热情/ninekey/reqing/4 ~ 二期/ninekey/erqi/4 ~ 而其/ninekey/erqi/4 ~ 二五/ninekey/erwu/4 ~ 而起/ninekey/erqi/4 ~ 热气/ninekey/reqi/4
+tubgzuobg [ying'xiong|tubgzuobg] 128 d01ede781b9fb114 ~ 英雄/ninekey/yingxiong/9 ~ 挺胸/ninekey/tingxiong/9 ~ 挺凶/ninekey/tingxiong/9 ~ 挺/ninekey/ting/4 ~ 听/ninekey/ting/4 ~ 应/ninekey/ying/4 ~ 停/ninekey/ting/4 ~ 硬/ninekey/ying/4
+tubgzuob [ying'xion|tubgzuob] 128 fb192ae3bb41d9c6 ~ 英雄/ninekey/yingxiong/8 ~ 挺胸/ninekey/tingxiong/8 ~ 挺凶/ninekey/tingxiong/8 ~ 硬座吧/ninekey/yingzuoba/8 ~ 硬座/ninekey/yingzuo/7 ~ 应做/ninekey/yingzuo/7 ~ 应作/ninekey/yingzuo/7 ~ 影子/ninekey/yingzi/6
+gello [he'l'lo|gello] 96 27c564632eea3bb5 ~ 和/ninekey/he/2 ~ hello/english//5 ~ 个/ninekey/ge/2 ~ 哥/ninekey/ge/2 ~ 合/ninekey/he/2 ~ 🈴/emoji//5 ~ 个人/jianpin/geren/2 ~ 给人/jianpin/geiren/2
+qozuguabzgobgguo [wo'xi'huan'zhong'guo|qozuguabzgobgguo] 49 4d104e05ec175e00 ~ 我喜欢中国/sentence//16 ~ 我习惯中国/sentence//16 ~ 我喜欢重活/sentence//16 ~ 我虚幻中国/sentence//16 ~ 我资管中国/sentence//16 ~ 我习惯重活/sentence//16 ~ 我资环中国/sentence//16 ~ 我序贯中国/sentence//16
 ## type agujue
-a [a|a] 93 51fda564c17ffcb3 ~ 啊/quanpin/a/1 ~ 上/ninekey//1 ~ 阿/quanpin/a/1 ~ 上的/ninekey//1 ~ 上面/ninekey//1 ~ 三/ninekey//1 ~ 按/ninekey//1 ~ 三个/ninekey//1
-g [ag|ag] 96 3a554d048dbd986c ~ 上/ninekey//2 ~ 甚至/ninekey//2 ~ 设计/ninekey//2 ~ 什么/ninekey//2 ~ 甚么/ninekey//2 ~ 上的/ninekey//2 ~ 上面/ninekey//2 ~ 生活/ninekey//2
-u [agu|agu] 96 3c6eee8d8dd19759 ~ 是/quanpin/shi/3 ~ 数/quanpin/shu/3 ~ 书/quanpin/shu/3 ~ 时/quanpin/shi/3 ~ 术/quanpin/shu/3 ~ 属/quanpin/shu/3 ~ 说/ninekey//3 ~ 十/quanpin/shi/3
-j [aguj|aguj] 96 4d06ae1e889a3b44 ~ 时间/ninekey//4 ~ 数据/ninekey//4 ~ 世界/ninekey//4 ~ 实际上/ninekey//4 ~ 实际/ninekey//4 ~ 事件/ninekey//4 ~ 书籍/ninekey//4 ~ 世纪/ninekey//4
-u [aguju|aguju] 96 9ac083760a951bf6 ~ 数据/quanpin/shuju/5 ~ 实际/quanpin/shiji/5 ~ 书籍/quanpin/shuji/5 ~ 世纪/quanpin/shiji/5 ~ 时机/quanpin/shiji/5 ~ 识记/quanpin/shiji/5 ~ 史记/quanpin/shiji/5 ~ 时间/ninekey//5
-e [agujue|agujue] 44 61865e399c3e13de ~ 世界/quanpin/shijie/6 ~ 视觉/quanpin/shijue/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 始觉/quanpin/shijue/6 ~ 十几二十/ninekey//6 ~ 世纪人类学家/ninekey//6
-< [aguju|aguju] 96 9ac083760a951bf6 ~ 数据/quanpin/shuju/5 ~ 实际/quanpin/shiji/5 ~ 书籍/quanpin/shuji/5 ~ 世纪/quanpin/shiji/5 ~ 时机/quanpin/shiji/5 ~ 识记/quanpin/shiji/5 ~ 史记/quanpin/shiji/5 ~ 时间/ninekey//5
-< [aguj|aguj] 96 4d06ae1e889a3b44 ~ 时间/ninekey//4 ~ 数据/ninekey//4 ~ 世界/ninekey//4 ~ 实际上/ninekey//4 ~ 实际/ninekey//4 ~ 事件/ninekey//4 ~ 书籍/ninekey//4 ~ 世纪/ninekey//4
-< [agu|agu] 96 3c6eee8d8dd19759 ~ 是/quanpin/shi/3 ~ 数/quanpin/shu/3 ~ 书/quanpin/shu/3 ~ 时/quanpin/shi/3 ~ 术/quanpin/shu/3 ~ 属/quanpin/shu/3 ~ 说/ninekey//3 ~ 十/quanpin/shi/3
-< [ag|ag] 96 3a554d048dbd986c ~ 上/ninekey//2 ~ 甚至/ninekey//2 ~ 设计/ninekey//2 ~ 什么/ninekey//2 ~ 甚么/ninekey//2 ~ 上的/ninekey//2 ~ 上面/ninekey//2 ~ 生活/ninekey//2
-< [a|a] 93 51fda564c17ffcb3 ~ 啊/quanpin/a/1 ~ 上/ninekey//1 ~ 阿/quanpin/a/1 ~ 上的/ninekey//1 ~ 上面/ninekey//1 ~ 三/ninekey//1 ~ 按/ninekey//1 ~ 三个/ninekey//1
+a [s|a] 128 edc04fac8fe02e6c ~ 是/ninekey/shi/1 ~ 上/ninekey/shang/1 ~ 说/ninekey/shuo/1 ~ 啊/ninekey/a/1 ~ 所/ninekey/suo/1 ~ 随/ninekey/sui/1 ~ 数/ninekey/shu/1 ~ 书/ninekey/shu/1
+g [sh|ag] 128 617ba11271208ca3 ~ 是/ninekey/shi/2 ~ 上/ninekey/shang/2 ~ 说/ninekey/shuo/2 ~ 生活/jianpin/shenghuo/2 ~ 是个/jianpin/shige/2 ~ 数/ninekey/shu/2 ~ 书/ninekey/shu/2 ~ 适合/jianpin/shihe/2
+u [shi|agu] 96 53a68f7c2c93b7e0 ~ 是/ninekey/shi/3 ~ 数/ninekey/shu/3 ~ 书/ninekey/shu/3 ~ 时/ninekey/shi/3 ~ ⑩/symbol//3 ~ 💩/emoji//3 ~ 阿古/ninekey/agu/3 ~ 阿姑/ninekey/agu/3
+j [shi'j|aguj] 128 e9279e97e5a3441f ~ 时间/ninekey/shijian/4 ~ 数据/ninekey/shuju/4 ~ 世界/ninekey/shijie/4 ~ 实际/ninekey/shiji/4 ~ 事件/ninekey/shijian/4 ~ 书籍/ninekey/shuji/4 ~ 世纪/ninekey/shiji/4 ~ 视角/ninekey/shijiao/4
+u [shu'ju|aguju] 96 358d60ee55f63a62 ~ 数据/ninekey/shuju/5 ~ 实际/ninekey/shiji/5 ~ 时间/ninekey/shijian/5 ~ 书籍/ninekey/shuji/5 ~ 世界/ninekey/shijie/5 ~ 📖/emoji//5 ~ 事件/ninekey/shijian/5 ~ 世纪/ninekey/shiji/5
+e [shi'jie|agujue] 95 38f722b6413adf43 ~ 世界/ninekey/shijie/6 ~ 视觉/ninekey/shijue/6 ~ 时节/ninekey/shijie/6 ~ 师姐/ninekey/shijie/6 ~ 视界/ninekey/shijie/6 ~ 始觉/ninekey/shijue/6 ~ 属鸡人/ninekey/shujiren/6 ~ 世爵/ninekey/shijue/6
+< [shu'ju|aguju] 96 358d60ee55f63a62 ~ 数据/ninekey/shuju/5 ~ 实际/ninekey/shiji/5 ~ 时间/ninekey/shijian/5 ~ 书籍/ninekey/shuji/5 ~ 世界/ninekey/shijie/5 ~ 📖/emoji//5 ~ 事件/ninekey/shijian/5 ~ 世纪/ninekey/shiji/5
+< [shi'j|aguj] 128 e9279e97e5a3441f ~ 时间/ninekey/shijian/4 ~ 数据/ninekey/shuju/4 ~ 世界/ninekey/shijie/4 ~ 实际/ninekey/shiji/4 ~ 事件/ninekey/shijian/4 ~ 书籍/ninekey/shuji/4 ~ 世纪/ninekey/shiji/4 ~ 视角/ninekey/shijiao/4
+< [shi|agu] 96 53a68f7c2c93b7e0 ~ 是/ninekey/shi/3 ~ 数/ninekey/shu/3 ~ 书/ninekey/shu/3 ~ 时/ninekey/shi/3 ~ ⑩/symbol//3 ~ 💩/emoji//3 ~ 阿古/ninekey/agu/3 ~ 阿姑/ninekey/agu/3
+< [sh|ag] 128 617ba11271208ca3 ~ 是/ninekey/shi/2 ~ 上/ninekey/shang/2 ~ 说/ninekey/shuo/2 ~ 生活/jianpin/shenghuo/2 ~ 是个/jianpin/shige/2 ~ 数/ninekey/shu/2 ~ 书/ninekey/shu/2 ~ 适合/jianpin/shihe/2
+< [s|a] 128 edc04fac8fe02e6c ~ 是/ninekey/shi/1 ~ 上/ninekey/shang/1 ~ 说/ninekey/shuo/1 ~ 啊/ninekey/a/1 ~ 所/ninekey/suo/1 ~ 随/ninekey/sui/1 ~ 数/ninekey/shu/1 ~ 书/ninekey/shu/1
 < [|] 0 14650fb0739d0383
 <empty 0
 ## partial bugaoagujue
-bugaoagujue [bugaoagujue|bugaoagujue] 36 45576374ac03147f ~ 不好世界/sentence//11 ~ 你好世界/sentence//11 ~ 你好是饥饿/sentence//11 ~ 你好视觉/sentence//11 ~ 比号世界/sentence//11 ~ 比号视觉/sentence//11 ~ 你好/ninekey//5 ~ 你/quanpin/ni/2
-select 6 => 你好
-  [agujue|agujue] 44 61865e399c3e13de ~ 世界/quanpin/shijie/6 ~ 视觉/quanpin/shijue/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 始觉/quanpin/shijue/6 ~ 十几二十/ninekey//6 ~ 世纪人类学家/ninekey//6
-select 19 => 是
-  [jue|jue] 96 71a0bcbafb469ab9 ~ 姐/quanpin/jie/3 ~ 借/quanpin/jie/3 ~ 觉/quanpin/jue/3 ~ 饥饿/quanpin/jie/3 ~ 巨额/quanpin/jue/3 ~ 接/quanpin/jie/3 ~ 决/quanpin/jue/3 ~ 绝/quanpin/jue/3
+bugaoagujue [bu'hao'shi'jie|bugaoagujue] 86 06c0b1b3dc8da451 ~ 不好世界/sentence//11 ~ 你好世界/sentence//11 ~ 不高世界/sentence//11 ~ 不好视觉/sentence//11 ~ 你好视觉/sentence//11 ~ 你高世界/sentence//11 ~ 不高视觉/sentence//11 ~ 比好世界/sentence//11
+select 30 => 不好使
+  [jie|jue] 96 44b3973372b142b8 ~ 姐/ninekey/jie/3 ~ 借/ninekey/jie/3 ~ 觉/ninekey/jue/3 ~ 接/ninekey/jie/3 ~ 既然/ninekey/jiran/3 ~ 居然/ninekey/juran/3 ~ 决/ninekey/jue/3 ~ 绝/ninekey/jue/3
 select 0 => 姐
   [|] 0 14650fb0739d0383
-user ni'hao:你好:1 shi:是:1 jie:姐:1
-bugaoagujue [bugaoagujue|bugaoagujue] 36 45576374ac03147f ~ 不好世界/sentence//11 ~ 你好世界/sentence//11 ~ 你好是饥饿/sentence//11 ~ 你好视觉/sentence//11 ~ 比号世界/sentence//11 ~ 比号视觉/sentence//11 ~ 你好/ninekey//5 ~ 你/quanpin/ni/2
+user bu'hao'shi'jie:不好使姐:10000
+bugaoagujue [bu'hao'shi'jie|bugaoagujue] 86 89ba08ebb3c01cc4 ~ 不好使姐/user//11 ~ 你好世界/sentence//11 ~ 不高世界/sentence//11 ~ 不好视觉/sentence//11 ~ 你好视觉/sentence//11 ~ 你高世界/sentence//11 ~ 不高视觉/sentence//11 ~ 比好世界/sentence//11
 ## learn agujue
-agujue [agujue|agujue] 44 61865e399c3e13de ~ 世界/quanpin/shijie/6 ~ 视觉/quanpin/shijue/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 始觉/quanpin/shijue/6 ~ 十几二十/ninekey//6 ~ 世纪人类学家/ninekey//6
+agujue [shi'jie|agujue] 95 38f722b6413adf43 ~ 世界/ninekey/shijie/6 ~ 视觉/ninekey/shijue/6 ~ 时节/ninekey/shijie/6 ~ 师姐/ninekey/shijie/6 ~ 视界/ninekey/shijie/6 ~ 始觉/ninekey/shijue/6 ~ 属鸡人/ninekey/shujiren/6 ~ 世爵/ninekey/shijue/6
 select 2 => 时节
   [|] 0 14650fb0739d0383
-user shi'jie:时节:1
-agujue [agujue|agujue] 44 113b17fbfa7c487a ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 视觉/quanpin/shijue/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 始觉/quanpin/shijue/6 ~ 十几二十/ninekey//6 ~ 世纪人类学家/ninekey//6
+user
+agujue [shi'jie|agujue] 95 366f719cd6be7e37 ~ 时节/ninekey/shijie/6 ~ 世界/ninekey/shijie/6 ~ 视觉/ninekey/shijue/6 ~ 师姐/ninekey/shijie/6 ~ 视界/ninekey/shijie/6 ~ 始觉/ninekey/shijue/6 ~ 属鸡人/ninekey/shujiren/6 ~ 世爵/ninekey/shijue/6
 pin 师姐 => 1
-  [agujue|agujue] 44 e5209559c94e8d5b ~ 师姐/user//6 ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 视觉/quanpin/shijue/6 ~ 视界/quanpin/shijie/6 ~ 始觉/quanpin/shijue/6 ~ 十几二十/ninekey//6 ~ 世纪人类学家/ninekey//6
-agujue [agujue|agujue] 44 e5209559c94e8d5b ~ 师姐/user//6 ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 视觉/quanpin/shijue/6 ~ 视界/quanpin/shijie/6 ~ 始觉/quanpin/shijue/6 ~ 十几二十/ninekey//6 ~ 世纪人类学家/ninekey//6
+  [shi'jie|agujue] 95 dc01dccf4a11cd53 ~ 师姐/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 世界/ninekey/shijie/6 ~ 视觉/ninekey/shijue/6 ~ 视界/ninekey/shijie/6 ~ 始觉/ninekey/shijue/6 ~ 属鸡人/ninekey/shujiren/6 ~ 世爵/ninekey/shijue/6
+agujue [shi'jie|agujue] 95 dc01dccf4a11cd53 ~ 师姐/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 世界/ninekey/shijie/6 ~ 视觉/ninekey/shijue/6 ~ 视界/ninekey/shijie/6 ~ 始觉/ninekey/shijue/6 ~ 属鸡人/ninekey/shujiren/6 ~ 世爵/ninekey/shijue/6
 delete 师姐 => 1
-  [agujue|agujue] 44 113b17fbfa7c487a ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 视觉/quanpin/shijue/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 始觉/quanpin/shijue/6 ~ 十几二十/ninekey//6 ~ 世纪人类学家/ninekey//6
-agujue [agujue|agujue] 44 113b17fbfa7c487a ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 视觉/quanpin/shijue/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 始觉/quanpin/shijue/6 ~ 十几二十/ninekey//6 ~ 世纪人类学家/ninekey//6
-delete 世界 => 0
-  [agujue|agujue] 44 113b17fbfa7c487a ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 视觉/quanpin/shijue/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 始觉/quanpin/shijue/6 ~ 十几二十/ninekey//6 ~ 世纪人类学家/ninekey//6
+  [shi'jie|agujue] 94 cc0622249382ece9 ~ 时节/ninekey/shijie/6 ~ 世界/ninekey/shijie/6 ~ 视觉/ninekey/shijue/6 ~ 视界/ninekey/shijie/6 ~ 始觉/ninekey/shijue/6 ~ 属鸡人/ninekey/shujiren/6 ~ 世爵/ninekey/shijue/6 ~ 食街/ninekey/shijie/6
+agujue [shi'jie|agujue] 94 cc0622249382ece9 ~ 时节/ninekey/shijie/6 ~ 世界/ninekey/shijie/6 ~ 视觉/ninekey/shijue/6 ~ 视界/ninekey/shijie/6 ~ 始觉/ninekey/shijue/6 ~ 属鸡人/ninekey/shujiren/6 ~ 世爵/ninekey/shijue/6 ~ 食街/ninekey/shijie/6
+delete 世界 => 1
+  [shi'jie|agujue] 93 869b8a15a3297690 ~ 时节/ninekey/shijie/6 ~ 视觉/ninekey/shijue/6 ~ 视界/ninekey/shijie/6 ~ 始觉/ninekey/shijue/6 ~ 世爵/ninekey/shijue/6 ~ 属鸡人/ninekey/shujiren/6 ~ 食街/ninekey/shijie/6 ~ 十几人/ninekey/shijiren/6
 select 99 => 
-  [agujue|agujue] 44 113b17fbfa7c487a ~ 时节/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 视觉/quanpin/shijue/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 始觉/quanpin/shijue/6 ~ 十几二十/ninekey//6 ~ 世纪人类学家/ninekey//6
+  [shi'jie|agujue] 93 869b8a15a3297690 ~ 时节/ninekey/shijie/6 ~ 视觉/ninekey/shijue/6 ~ 视界/ninekey/shijie/6 ~ 始觉/ninekey/shijue/6 ~ 世爵/ninekey/shijue/6 ~ 属鸡人/ninekey/shujiren/6 ~ 食街/ninekey/shijie/6 ~ 十几人/ninekey/shijiren/6
 ## space agujue
 space => _
   [|] 0 14650fb0739d0383
-agujue [agujue|agujue] 44 61865e399c3e13de ~ 世界/quanpin/shijie/6 ~ 视觉/quanpin/shijue/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 始觉/quanpin/shijue/6 ~ 十几二十/ninekey//6 ~ 世纪人类学家/ninekey//6
+agujue [shi'jie|agujue] 95 38f722b6413adf43 ~ 世界/ninekey/shijie/6 ~ 视觉/ninekey/shijue/6 ~ 时节/ninekey/shijie/6 ~ 师姐/ninekey/shijie/6 ~ 视界/ninekey/shijie/6 ~ 始觉/ninekey/shijue/6 ~ 属鸡人/ninekey/shujiren/6 ~ 世爵/ninekey/shijue/6
 space => 世界
   [|] 0 14650fb0739d0383
-agujue [agujue|agujue] 44 61865e399c3e13de ~ 世界/quanpin/shijie/6 ~ 视觉/quanpin/shijue/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 始觉/quanpin/shijue/6 ~ 十几二十/ninekey//6 ~ 世纪人类学家/ninekey//6
+agujue [shi'jie|agujue] 95 38f722b6413adf43 ~ 世界/ninekey/shijie/6 ~ 视觉/ninekey/shijue/6 ~ 时节/ninekey/shijie/6 ~ 师姐/ninekey/shijie/6 ~ 视界/ninekey/shijie/6 ~ 始觉/ninekey/shijue/6 ~ 属鸡人/ninekey/shujiren/6 ~ 世爵/ninekey/shijue/6
 commit_raw => agujue
   [|] 0 14650fb0739d0383
 commit_raw => 
   [|] 0 14650fb0739d0383
 ## grid keys 1
-a [a|a] 93 51fda564c17ffcb3 ~ 啊/quanpin/a/1 ~ 上/ninekey//1 ~ 阿/quanpin/a/1 ~ 上的/ninekey//1 ~ 上面/ninekey//1 ~ 三/ninekey//1 ~ 按/ninekey//1 ~ 三个/ninekey//1
-'! [a|a] 93 51fda564c17ffcb3 ~ 啊/quanpin/a/1 ~ 上/ninekey//1 ~ 阿/quanpin/a/1 ~ 上的/ninekey//1 ~ 上面/ninekey//1 ~ 三/ninekey//1 ~ 按/ninekey//1 ~ 三个/ninekey//1
-2 [a2|a2] 4 15fe173d2201d5dd ~ 啊/ninekey//1 ~ 阿/ninekey//1 ~ 锕/ninekey//1 ~ 嗄/ninekey//1
-z [a2z|a2z] 4 15fe173d2201d5dd ~ 啊/ninekey//1 ~ 阿/ninekey//1 ~ 锕/ninekey//1 ~ 嗄/ninekey//1
-q [a2zq|a2zq] 4 15fe173d2201d5dd ~ 啊/ninekey//1 ~ 阿/ninekey//1 ~ 锕/ninekey//1 ~ 嗄/ninekey//1
-b [a2zqb|a2zqb] 4 15fe173d2201d5dd ~ 啊/ninekey//1 ~ 阿/ninekey//1 ~ 锕/ninekey//1 ~ 嗄/ninekey//1
-< [a2zq|a2zq] 4 15fe173d2201d5dd ~ 啊/ninekey//1 ~ 阿/ninekey//1 ~ 锕/ninekey//1 ~ 嗄/ninekey//1
-< [a2z|a2z] 4 15fe173d2201d5dd ~ 啊/ninekey//1 ~ 阿/ninekey//1 ~ 锕/ninekey//1 ~ 嗄/ninekey//1
-< [a2|a2] 4 15fe173d2201d5dd ~ 啊/ninekey//1 ~ 阿/ninekey//1 ~ 锕/ninekey//1 ~ 嗄/ninekey//1
-< [a|a] 93 51fda564c17ffcb3 ~ 啊/quanpin/a/1 ~ 上/ninekey//1 ~ 阿/quanpin/a/1 ~ 上的/ninekey//1 ~ 上面/ninekey//1 ~ 三/ninekey//1 ~ 按/ninekey//1 ~ 三个/ninekey//1
+a [s|a] 128 edc04fac8fe02e6c ~ 是/ninekey/shi/1 ~ 上/ninekey/shang/1 ~ 说/ninekey/shuo/1 ~ 啊/ninekey/a/1 ~ 所/ninekey/suo/1 ~ 随/ninekey/sui/1 ~ 数/ninekey/shu/1 ~ 书/ninekey/shu/1
+' [a'|a'] 107 c0295ca4ac14f281 ~ 啊/ninekey/a/2 ~ 阿/ninekey/a/2 ~ 锕/ninekey/a/2 ~ 嗄/ninekey/a/2 ~ 腌/ninekey/a/2 ~ 吖/ninekey/a/2 ~ 呵/ninekey/a/2 ~ 錒/ninekey/a/2
+2 [a|a'2] 11 1e7abb87138fd98f ~ 啊/ninekey/a/2 ~ 阿/ninekey/a/2 ~ 锕/ninekey/a/2 ~ 嗄/ninekey/a/2 ~ 腌/ninekey/a/2 ~ 吖/ninekey/a/2 ~ 呵/ninekey/a/2 ~ 錒/ninekey/a/2
+z [a|a'2z] 11 1e7abb87138fd98f ~ 啊/ninekey/a/2 ~ 阿/ninekey/a/2 ~ 锕/ninekey/a/2 ~ 嗄/ninekey/a/2 ~ 腌/ninekey/a/2 ~ 吖/ninekey/a/2 ~ 呵/ninekey/a/2 ~ 錒/ninekey/a/2
+q [a|a'2zq] 11 1e7abb87138fd98f ~ 啊/ninekey/a/2 ~ 阿/ninekey/a/2 ~ 锕/ninekey/a/2 ~ 嗄/ninekey/a/2 ~ 腌/ninekey/a/2 ~ 吖/ninekey/a/2 ~ 呵/ninekey/a/2 ~ 錒/ninekey/a/2
+b [a|a'2zqb] 11 1e7abb87138fd98f ~ 啊/ninekey/a/2 ~ 阿/ninekey/a/2 ~ 锕/ninekey/a/2 ~ 嗄/ninekey/a/2 ~ 腌/ninekey/a/2 ~ 吖/ninekey/a/2 ~ 呵/ninekey/a/2 ~ 錒/ninekey/a/2
+< [a|a'2zq] 11 1e7abb87138fd98f ~ 啊/ninekey/a/2 ~ 阿/ninekey/a/2 ~ 锕/ninekey/a/2 ~ 嗄/ninekey/a/2 ~ 腌/ninekey/a/2 ~ 吖/ninekey/a/2 ~ 呵/ninekey/a/2 ~ 錒/ninekey/a/2
+< [a|a'2z] 11 1e7abb87138fd98f ~ 啊/ninekey/a/2 ~ 阿/ninekey/a/2 ~ 锕/ninekey/a/2 ~ 嗄/ninekey/a/2 ~ 腌/ninekey/a/2 ~ 吖/ninekey/a/2 ~ 呵/ninekey/a/2 ~ 錒/ninekey/a/2
+< [a|a'2] 11 1e7abb87138fd98f ~ 啊/ninekey/a/2 ~ 阿/ninekey/a/2 ~ 锕/ninekey/a/2 ~ 嗄/ninekey/a/2 ~ 腌/ninekey/a/2 ~ 吖/ninekey/a/2 ~ 呵/ninekey/a/2 ~ 錒/ninekey/a/2
+< [a'|a'] 107 c0295ca4ac14f281 ~ 啊/ninekey/a/2 ~ 阿/ninekey/a/2 ~ 锕/ninekey/a/2 ~ 嗄/ninekey/a/2 ~ 腌/ninekey/a/2 ~ 吖/ninekey/a/2 ~ 呵/ninekey/a/2 ~ 錒/ninekey/a/2
+< [s|a] 128 edc04fac8fe02e6c ~ 是/ninekey/shi/1 ~ 上/ninekey/shang/1 ~ 说/ninekey/shuo/1 ~ 啊/ninekey/a/1 ~ 所/ninekey/suo/1 ~ 随/ninekey/sui/1 ~ 数/ninekey/shu/1 ~ 书/ninekey/shu/1
 < [|] 0 14650fb0739d0383
 <empty 0
 ## grid 2
-bihai [bihai|bihai] 32 61fa92809c61a48c ~ 你好/quanpin/nihao/5 ~ 你还/quanpin/nihai/5 ~ 渤海/quanpin/bohai/5 ~ 腻害/quanpin/nihai/5 ~ 拨号/quanpin/bohao/5 ~ 比号/quanpin/bihao/5 ~ 笔毫/quanpin/bihao/5 ~ 剥好/quanpin/bohao/5
-biha [biha|biha] 53 116cfe00c123498d ~ 你好/ninekey//4 ~ 你还/ninekey//4 ~ 你还是/ninekey//4 ~ 你还可以/ninekey//4 ~ 你还要/ninekey//4 ~ 你还能/ninekey//4 ~ 你还会/ninekey//4 ~ 你还得/ninekey//4
-zhibffui [zhibffui|zhibffui] 15 9410ff162abdd72c ~ 中国/quanpin/zhongguo/8 ~ 终归/quanpin/zhonggui/8 ~ 中古哦/sentence//8 ~ 中服哦/sentence//8 ~ 中/ninekey//5 ~ 只/ninekey//3 ~ 种/ninekey//5 ~ 重/ninekey//5
-zhibffu [zhibffu|zhibffu] 35 8bb5b0eec87c6f30 ~ 中国/ninekey//7 ~ 中古/quanpin/zhonggu/7 ~ 中国人/ninekey//7 ~ 中国队/ninekey//7 ~ 中国市场/ninekey//7 ~ 中国人的/ninekey//7 ~ 中国大陆/ninekey//7 ~ 中国古代/ninekey//7
-shijiw [shijiw|shijiw] 33 1a16ecb6faf8f389 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 十几万/ninekey//6 ~ 十几二十/ninekey//6 ~ 时机问题/ninekey//6 ~ 市级文物/ninekey//6
-shiji [shiji|shiji] 90 b1dd9ca5b06b50f3 ~ 实际/quanpin/shiji/5 ~ 世纪/quanpin/shiji/5 ~ 时机/quanpin/shiji/5 ~ 识记/quanpin/shiji/5 ~ 史记/quanpin/shiji/5 ~ 时间/ninekey//5 ~ 市级/quanpin/shiji/5 ~ 事迹/quanpin/shiji/5
-wixiabfbi [wixiabfbi|wixiabfbi] 31 c869f96857a2b0d8 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我相比/sentence//9 ~ 我香波/sentence//9 ~ 诶想你/sentence//9 ~ 额哦想你/sentence//9 ~ 我次昂你/sentence//9 ~ 我/ninekey//2
-wixiabfb [wixiabfb|wixiabfb] 34 bcf3a53e312326fa ~ 我想你/ninekey//8 ~ 我想把/ninekey//8 ~ 我想不/ninekey//8 ~ 我向你/ninekey//8 ~ 我想那/ninekey//8 ~ 我想办/ninekey//8 ~ 我想办法/ninekey//8 ~ 我想抱/ninekey//8
-zhibfhuarwbmib [zhibfhuarwbmib|zhibfhuarwbmib] 12 151b565bedbc9487 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中华/ninekey//8 ~ 中/quanpin/zhong/5 ~ 种花/ninekey//8 ~ 中户/ninekey//7 ~ 种/quanpin/zhong/5
-zhibfhuarwbmi [zhibfhuarwbmi|zhibfhuarwbmi] 25 31e33fe2ad2e6350 ~ 中华人民共和国/ninekey//13 ~ 中华人民共和国与印度共和国联合声明/ninekey//13 ~ 中华人民共和国专利局/ninekey//13 ~ 中华人民共和国个人所得税法/ninekey//13 ~ 中华人民共和国中外合资经营企业所得税法/ninekey//13 ~ 中华人民共和国中小企业促进法/ninekey//13 ~ 中华人民共和国主席/ninekey//13 ~ 中华人民共和国主席令第六十五号/ninekey//13
-ayi [ayi|ayi] 27 9f23d689284493d5 ~ 阿姨/quanpin/ayi/3 ~ 阿依/quanpin/ayi/3 ~ 阿以/quanpin/ayi/3 ~ 阿义/quanpin/ayi/3 ~ 阿忆/quanpin/ayi/3 ~ 啊哟/quanpin/ayo/3 ~ 阿勇/ninekey//3 ~ 阿银/ninekey//3
-ay [ay|ay] 37 d28e9a0514e7eec9 ~ 阿姨/ninekey//2 ~ 阿姨说/ninekey//2 ~ 阿姨们/ninekey//2 ~ 阿依/ninekey//2 ~ 阿玉/ninekey//2 ~ 阿云/ninekey//2 ~ 阿语/ninekey//2 ~ 阿姨家/ninekey//2
-xiab [xiab|xiab] 94 c2bf0cea3cdaf922 ~ 先/quanpin/xian/4 ~ 现/quanpin/xian/4 ~ 线/quanpin/xian/4 ~ 显/quanpin/xian/4 ~ 西安/quanpin/xian/4 ~ 险/quanpin/xian/4 ~ 限/quanpin/xian/4 ~ 县/quanpin/xian/4
-xia [xia|xia] 96 20000981b44f5aca ~ 下/quanpin/xia/3 ~ 夏/quanpin/xia/3 ~ 虾/quanpin/xia/3 ~ 瞎/quanpin/xia/3 ~ 现在/ninekey//3 ~ 想/ninekey//3 ~ 项目/ninekey//3 ~ 小/ninekey//3
-abquab [abquab|abquab] 16 54aab6c8e2b1f974 ~ 安全/quanpin/anquan/6 ~ 俺去按/sentence//6 ~ 啊/ninekey//1 ~ 按/ninekey//2 ~ 安/ninekey//2 ~ 案/ninekey//2 ~ 暗/ninekey//2 ~ 阿/ninekey//1
-abqua [abqua|abqua] 27 b7ee4d63ca450e19 ~ 安全/ninekey//5 ~ 安全性/ninekey//5 ~ 安全的/ninekey//5 ~ 安全感/ninekey//5 ~ 安全问题/ninekey//5 ~ 安全带/ninekey//5 ~ 安全座椅/ninekey//5 ~ 安全隐患/ninekey//5
-shuabfpib [shuabfpib|shuabfpib] 23 e4463318b09fa413 ~ 双品/sentence//9 ~ 数昂品/sentence//9 ~ 数/ninekey//3 ~ 书/ninekey//3 ~ 刷/ninekey//4 ~ 双/ninekey//6 ~ 术/ninekey//3 ~ 属/ninekey//3
-shuabfpi [shuabfpi|shuabfpi] 26 bf8b5f773a54b353 ~ 双拼饭/ninekey//8 ~ 双破/sentence//8 ~ 双皮/sentence//8 ~ 数昂破/sentence//8 ~ 数昂皮/sentence//8 ~ 数/ninekey//3 ~ 书/ninekey//3 ~ 刷/ninekey//4
-lvsw [lvsw|lvsw] 14 0c46be87e4614e9b ~ 绿色/quanpin/lvse/4 ~ 绿的/quanpin/lvde/4 ~ 绿灯/ninekey//4 ~ 绿灯时/ninekey//4 ~ 绿灯亮/ninekey//4 ~ 绿灯亮起/ninekey//4 ~ 绿灯行/ninekey//4 ~ 绿灯侠电影/ninekey//4
-lvs [lvs|lvs] 51 c1f1cd2909835c2e ~ 绿色/ninekey//3 ~ 律师/ninekey//3 ~ 绿的/ninekey//3 ~ 绿豆/ninekey//3 ~ 旅大/ninekey//3 ~ 绿色的/ninekey//3 ~ 率达/ninekey//3 ~ 率达到/ninekey//3
-wrqiw [wrqiw|wrqiw] 27 fcfe2ad0cd806fcf ~ 而且/quanpin/erqie/5 ~ 二七为火/ninekey//5 ~ 二七王/ninekey//5 ~ 二七二/ninekey//5 ~ 二期万达/ninekey//5 ~ 二七五八号决议/ninekey//5 ~ 二期稳定性/ninekey//5 ~ 而其未之尝言也/ninekey//5
-wrqi [wrqi|wrqi] 74 f9be7a5fb8c98570 ~ 而且/ninekey//4 ~ 二期/quanpin/erqi/4 ~ 而其/quanpin/erqi/4 ~ 而起/quanpin/erqi/4 ~ 而且是/ninekey//4 ~ 而且还/ninekey//4 ~ 而且在/ninekey//4 ~ 二七/quanpin/erqi/4
-yibfxiibf [yibfxiibf|yibfxiibf] 27 8bbe187f78354af4 ~ 英雄/quanpin/yingxiong/9 ~ 用熊/sentence//9 ~ 用/ninekey//4 ~ 以/ninekey//2 ~ 一/ninekey//2 ~ 因/ninekey//3 ~ 已/ninekey//2 ~ 拥/ninekey//4
-yibfxiib [yibfxiib|yibfxiib] 33 83343f9c7bd36265 ~ 英雄/ninekey//8 ~ 英雄主义/ninekey//8 ~ 英雄的/ninekey//8 ~ 英雄人物/ninekey//8 ~ 英雄电影/ninekey//8 ~ 英雄们/ninekey//8 ~ 英雄气/ninekey//8 ~ 英雄大/ninekey//8
-hwlli [hwlli|hwlli] 4 c253e1cca41689c0 ~ 和/ninekey//2 ~ 合/ninekey//2 ~ 何/ninekey//2 ~ 河/ninekey//2
-wixihuabzhibffui [wixihuabzhibffui|wixihuabzhibffui] 14 39b34bcede557ff5 ~ 我喜欢中国/sentence//16 ~ 我喜欢终归/sentence//16 ~ 我洗湖岸中国/sentence//16 ~ 我此湖按中国/sentence//16 ~ 我次换中国/sentence//16 ~ 我次换终归/sentence//16 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2
+bihai [ni'hao|bihai] 50 2a867be20d2d7a33 ~ 你好/ninekey/nihao/5 ~ 你还/ninekey/nihai/5 ~ 渤海/ninekey/bohai/5 ~ 腻害/ninekey/nihai/5 ~ ∶/symbol//5 ~ 👋/emoji//5 ~ 拨号/ninekey/bohao/5 ~ 比号/ninekey/bihao/5
+biha [ni'ha|biha] 48 e80c4b2f5b03cb81 ~ 你好/ninekey/nihao/4 ~ 你还/ninekey/nihai/4 ~ 渤海/ninekey/bohai/4 ~ 腻害/ninekey/nihai/4 ~ 拨号/ninekey/bohao/4 ~ 比号/ninekey/bihao/4 ~ 笔毫/ninekey/bihao/4 ~ 剥好/ninekey/bohao/4
+zhibffui [zhong'guo|zhibffui] 96 05fdfc0f7cacd806 ~ 中国/ninekey/zhongguo/8 ~ 终归/ninekey/zhonggui/8 ~ 中轨/ninekey/zhonggui/8 ~ 种过/ninekey/zhongguo/8 ~ 中规/ninekey/zhonggui/8 ~ 🇨🇳/emoji//8 ~ 重过/ninekey/zhongguo/8 ~ 中贵/ninekey/zhonggui/8
+zhibffu [zhong'gu|zhibffu] 109 a0e811077fd785ab ~ 中国/ninekey/zhongguo/7 ~ 中古/ninekey/zhonggu/7 ~ 终归/ninekey/zhonggui/7 ~ 中伏/ninekey/zhongfu/7 ~ 中观/ninekey/zhongguan/7 ~ 中管/ninekey/zhongguan/7 ~ 中官/ninekey/zhongguan/7 ~ 中冠/ninekey/zhongguan/7
+shijiw [shi'jie|shijiw] 32 98c552615ebe8e84 ~ 世界/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 师姐/ninekey/shijie/6 ~ 视界/ninekey/shijie/6 ~ 十几万/ninekey/shijiwan/6 ~ 食街/ninekey/shijie/6 ~ 石阶/ninekey/shijie/6 ~ 十几位/ninekey/shijiwei/6
+shiji [shi'ji|shiji] 108 cd90b9cbfc2aa32d ~ 实际/ninekey/shiji/5 ~ 时间/ninekey/shijian/5 ~ 世纪/ninekey/shiji/5 ~ 世界/ninekey/shijie/5 ~ 事件/ninekey/shijian/5 ~ 视角/ninekey/shijiao/5 ~ 实践/ninekey/shijian/5 ~ 时空/ninekey/shikong/5
+wixiabfbi [wo'xiang'ni|wixiabfbi] 57 f42556259bb734a7 ~ 我想你/ninekey/woxiangni/9 ~ 我向你/ninekey/woxiangni/9 ~ 我想您/ninekey/woxiangnin/9 ~ 我想弄/ninekey//9 ~ 我向您/ninekey/woxiangnin/9 ~ 我想并/ninekey//9 ~ 我想比/ninekey/woxiangbi/9 ~ 我像你/ninekey/woxiangni/9
+wixiabfb [wo'xiang'n|wixiabfb] 50 0aeadd66156e0220 ~ 我想你/ninekey/woxiangni/8 ~ 我想把/ninekey/woxiangba/8 ~ 我想不/ninekey/woxiangbu/8 ~ 我向你/ninekey/woxiangni/8 ~ 我想那/ninekey/woxiangna/8 ~ 我想办/ninekey/woxiangban/8 ~ 我想抱/ninekey/woxiangbao/8 ~ 我想帮/ninekey//8
+zhibfhuarwbmib [zhong'hua'ren'min|zhibfhuarwbmib] 99 3b1609e52460a48c ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊人民/sentence//14 ~ 中华/ninekey/zhonghua/8 ~ 种花/ninekey/zhonghua/8 ~ 重话/ninekey/zhonghua/8 ~ 中化/ninekey/zhonghua/8 ~ 钟华/ninekey/zhonghua/8
+zhibfhuarwbmi [zhong'hua'ren'mi|zhibfhuarwbmi] 100 8b94cf88fd87538b ~ 中华人米/sentence//13 ~ 中华人模/sentence//13 ~ 中户啊人米/sentence//13 ~ 中户啊人模/sentence//13 ~ 中华/ninekey/zhonghua/8 ~ 种花/ninekey/zhonghua/8 ~ 重话/ninekey/zhonghua/8 ~ 中化/ninekey/zhonghua/8
+ayi [a'yi|ayi] 21 9cdf1314adc7d5b0 ~ 阿姨/ninekey/ayi/3 ~ 阿依/ninekey/ayi/3 ~ 阿以/ninekey/ayi/3 ~ 阿义/ninekey/ayi/3 ~ 阿勇/ninekey/ayong/3 ~ 阿银/ninekey/ayin/3 ~ 安逸哦/jianpin/anyio/3 ~ 阿忆/ninekey/ayi/3
+ay [a'y|ay] 83 18f1ba2982111a9b ~ 阿姨/ninekey/ayi/2 ~ 阿依/ninekey/ayi/2 ~ 阿玉/ninekey/ayu/2 ~ 熬夜/jianpin/aoye/2 ~ 哎呀/jianpin/aiya/2 ~ 奥运/jianpin/aoyun/2 ~ 按压/jianpin/anya/2 ~ 暗哑/jianpin/anya/2
+xiab [xian|xiab] 96 4087496bb9443e64 ~ 先/ninekey/xian/4 ~ 现/ninekey/xian/4 ~ 线/ninekey/xian/4 ~ 显/ninekey/xian/4 ~ 西安/ninekey/xian/4 ~ 下班/ninekey/xiaban/4 ~ 限/ninekey/xian/4 ~ 闲/ninekey/xian/4
+xia [xia|xia] 96 691d9a1250b24d10 ~ 下/ninekey/xia/3 ~ 夏/ninekey/xia/3 ~ 虾/ninekey/xia/3 ~ 吓/ninekey/xia/3 ~ ↓/symbol//3 ~ 🦐/emoji//3 ~ 喜爱/ninekey/xiai/3 ~ 西安/ninekey/xian/3
+abquab [an'quan|abquab] 25 382717ca14db5bc3 ~ 安全/ninekey/anquan/6 ~ 俺去按/sentence/anquan/6 ~ 俺去/ninekey/anqu/4 ~ 暗渠/ninekey/anqu/4 ~ 暗区/ninekey/anqu/4 ~ 鞍区/ninekey/anqu/4 ~ 按/ninekey/an/2 ~ 安/ninekey/an/2
+abqua [an'qua|abqua] 25 05b8a21300b1e5fe ~ 安全/ninekey/anquan/5 ~ 按去啊/sentence/anqua/5 ~ 俺去/ninekey/anqu/4 ~ 暗渠/ninekey/anqu/4 ~ 暗区/ninekey/anqu/4 ~ 鞍区/ninekey/anqu/4 ~ 按/ninekey/an/2 ~ 安/ninekey/an/2
+shuabfpib [shuang'pin|shuabfpib] 34 486f05eb7355a131 ~ 双拼/ninekey/shuangpin/9 ~ 双皮奶/ninekey//9 ~ 双屏/ninekey/shuangping/9 ~ 双平/ninekey/shuangping/9 ~ 数昂品/sentence/shuangpin/9 ~ 双/ninekey/shuang/6 ~ 爽/ninekey/shuang/6 ~ 霜/ninekey/shuang/6
+shuabfpi [shuang'pi|shuabfpi] 38 c1747281733f41ee ~ 双拼/ninekey/shuangpin/8 ~ 爽片/ninekey/shuangpian/8 ~ 双片/ninekey/shuangpian/8 ~ 双屏/ninekey/shuangping/8 ~ 双平/ninekey/shuangping/8 ~ 双破/sentence/shuangpo/8 ~ 双皮/sentence/shuangpi/8 ~ 数昂破/sentence/shuangpo/8
+lvsw [lv'se|lvsw] 20 6711bbb561b6daf0 ~ 绿色/ninekey/lvse/4 ~ 绿的/ninekey/lvde/4 ~ 旅德/ninekey/lvde/4 ~ 滤色/ninekey/lvse/4 ~ 绿灯/ninekey/lvdeng/4 ~ 🟢/emoji//4 ~ 绿森/ninekey/lvsen/4 ~ 吕德/ninekey/lvde/4
+lvs [lv's|lvs] 62 03c46c261013d7f2 ~ 绿色/ninekey/lvse/3 ~ 律师/ninekey/lvshi/3 ~ 绿的/ninekey/lvde/3 ~ 绿豆/ninekey/lvdou/3 ~ 旅大/ninekey/lvda/3 ~ 率达/ninekey/lvda/3 ~ 绿灯/ninekey/lvdeng/3 ~ 律动/ninekey/lvdong/3
+wrqiw [er'qie|wrqiw] 99 3b43f8bbd103836c ~ 而且/ninekey/erqie/5 ~ 二七王/ninekey/erqiwang/5 ~ 二七二/ninekey/erqier/5 ~ 而企鹅/sentence/erqie/5 ~ 二期/ninekey/erqi/4 ~ 而其/ninekey/erqi/4 ~ 而起/ninekey/erqi/4 ~ 二七/ninekey/erqi/4
+wrqi [er'qi|wrqi] 109 6c00d08eccbb1f81 ~ 而且/ninekey/erqie/4 ~ 二期/ninekey/erqi/4 ~ 而其/ninekey/erqi/4 ~ 而起/ninekey/erqi/4 ~ 二千/ninekey/erqian/4 ~ 二清/ninekey/erqing/4 ~ 二氢/ninekey/erqing/4 ~ 二轻/ninekey/erqing/4
+yibfxiibf [ying'xiong|yibfxiibf] 128 8f4eae37608ae229 ~ 英雄/ninekey/yingxiong/9 ~ 用熊/sentence/yongxiong/9 ~ 用/ninekey/yong/4 ~ 拥/ninekey/yong/4 ~ 永/ninekey/yong/4 ~ 勇/ninekey/yong/4 ~ 应/ninekey/ying/4 ~ 咏/ninekey/yong/4
+yibfxiib [ying'xion|yibfxiib] 128 2232d10adfef4172 ~ 英雄/ninekey/yingxiong/8 ~ 用词/ninekey/yongci/6 ~ 永磁/ninekey/yongci/6 ~ 永熙/ninekey/yongxi/6 ~ 雍熙/ninekey/yongxi/6 ~ 永锡/ninekey/yongxi/6 ~ 涌袭/ninekey/yongxi/6 ~ 用此/ninekey/yongci/6
+hwlli [he'l'li|hwlli] 96 c6300d6a7bf80b65 ~ 和/ninekey/he/2 ~ hello/english//5 ~ 合/ninekey/he/2 ~ 何/ninekey/he/2 ~ 河/ninekey/he/2 ~ 🈴/emoji//5 ~ 华为/jianpin/huawei/2 ~ 和我/jianpin/hewo/2
+wixihuabzhibffui [wo'xi'huan'zhong'guo|wixihuabzhibffui] 51 0e60ec46081d1cf2 ~ 我喜欢中国/sentence//16 ~ 我喜欢终归/sentence//16 ~ 诶喜欢中国/sentence//16 ~ 我次环中国/sentence//16 ~ 我西湖岸中国/sentence//16 ~ 诶喜欢终归/sentence//16 ~ 我喜欢中古哦/sentence//16 ~ 诶次环中国/sentence//16
 ## type shijiw
-s [s|s] 75 36bc38b9cd253197 ~ 的/ninekey//1 ~ 得/ninekey//1 ~ 地/ninekey//1 ~ 但是/ninekey//1 ~ 但/ninekey//1 ~ 上/ninekey//1 ~ 等/ninekey//1 ~ 到/ninekey//1
-h [sh|sh] 57 61b52728bcab4cb9 ~ 上/ninekey//2 ~ 甚至/ninekey//2 ~ 设计/ninekey//2 ~ 什么/ninekey//2 ~ 甚么/ninekey//2 ~ 上的/ninekey//2 ~ 上面/ninekey//2 ~ 生活/ninekey//2
-i [shi|shi] 36 9873ac5a36bc6680 ~ 是/quanpin/shi/3 ~ 时/quanpin/shi/3 ~ 十/quanpin/shi/3 ~ 事/quanpin/shi/3 ~ 首先/ninekey//3 ~ 拾/quanpin/shi/3 ~ 使/quanpin/shi/3 ~ 市/quanpin/shi/3
-j [shij|shij] 62 7a9138681f0a503b ~ 时间/ninekey//4 ~ 世界/ninekey//4 ~ 实际上/ninekey//4 ~ 实际/ninekey//4 ~ 事件/ninekey//4 ~ 世纪/ninekey//4 ~ 是可以/ninekey//4 ~ 视角/ninekey//4
-i [shiji|shiji] 90 b1dd9ca5b06b50f3 ~ 实际/quanpin/shiji/5 ~ 世纪/quanpin/shiji/5 ~ 时机/quanpin/shiji/5 ~ 识记/quanpin/shiji/5 ~ 史记/quanpin/shiji/5 ~ 时间/ninekey//5 ~ 市级/quanpin/shiji/5 ~ 事迹/quanpin/shiji/5
-w [shijiw|shijiw] 33 1a16ecb6faf8f389 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 十几万/ninekey//6 ~ 十几二十/ninekey//6 ~ 时机问题/ninekey//6 ~ 市级文物/ninekey//6
-< [shiji|shiji] 90 b1dd9ca5b06b50f3 ~ 实际/quanpin/shiji/5 ~ 世纪/quanpin/shiji/5 ~ 时机/quanpin/shiji/5 ~ 识记/quanpin/shiji/5 ~ 史记/quanpin/shiji/5 ~ 时间/ninekey//5 ~ 市级/quanpin/shiji/5 ~ 事迹/quanpin/shiji/5
-< [shij|shij] 62 7a9138681f0a503b ~ 时间/ninekey//4 ~ 世界/ninekey//4 ~ 实际上/ninekey//4 ~ 实际/ninekey//4 ~ 事件/ninekey//4 ~ 世纪/ninekey//4 ~ 是可以/ninekey//4 ~ 视角/ninekey//4
-< [shi|shi] 36 9873ac5a36bc6680 ~ 是/quanpin/shi/3 ~ 时/quanpin/shi/3 ~ 十/quanpin/shi/3 ~ 事/quanpin/shi/3 ~ 首先/ninekey//3 ~ 拾/quanpin/shi/3 ~ 使/quanpin/shi/3 ~ 市/quanpin/shi/3
-< [sh|sh] 57 61b52728bcab4cb9 ~ 上/ninekey//2 ~ 甚至/ninekey//2 ~ 设计/ninekey//2 ~ 什么/ninekey//2 ~ 甚么/ninekey//2 ~ 上的/ninekey//2 ~ 上面/ninekey//2 ~ 生活/ninekey//2
-< [s|s] 75 36bc38b9cd253197 ~ 的/ninekey//1 ~ 得/ninekey//1 ~ 地/ninekey//1 ~ 但是/ninekey//1 ~ 但/ninekey//1 ~ 上/ninekey//1 ~ 等/ninekey//1 ~ 到/ninekey//1
+s [d|s] 128 e1e03ecaae706fea ~ 的/ninekey/de/1 ~ 是/ninekey/shi/1 ~ 得/ninekey/de/1 ~ 地/ninekey/de/1 ~ 对/ninekey/dui/1 ~ 但/ninekey/dan/1 ~ 上/ninekey/shang/1 ~ 等/ninekey/deng/1
+h [sh|sh] 128 40c0330ae3b0e7d2 ~ 是/ninekey/shi/2 ~ 上/ninekey/shang/2 ~ 说/ninekey/shuo/2 ~ 的话/jianpin/dehua/2 ~ 都会/jianpin/douhui/2 ~ 生活/jianpin/shenghuo/2 ~ 数/ninekey/shu/2 ~ 书/ninekey/shu/2
+i [shi|shi] 60 7c9672b10a8397c9 ~ 是/ninekey/shi/3 ~ 时/ninekey/shi/3 ~ 十/ninekey/shi/3 ~ 事/ninekey/shi/3 ~ ⑩/symbol//3 ~ 💩/emoji//3 ~ 生活哦/jianpin/shenghuoo/3 ~ 得很哦/jianpin/deheno/3
+j [shi'j|shij] 128 7373477e15262d54 ~ 时间/ninekey/shijian/4 ~ 世界/ninekey/shijie/4 ~ 实际/ninekey/shiji/4 ~ 事件/ninekey/shijian/4 ~ 世纪/ninekey/shiji/4 ~ 视角/ninekey/shijiao/4 ~ 实践/ninekey/shijian/4 ~ 时刻/ninekey/shike/4
+i [shi'ji|shiji] 108 cd90b9cbfc2aa32d ~ 实际/ninekey/shiji/5 ~ 时间/ninekey/shijian/5 ~ 世纪/ninekey/shiji/5 ~ 世界/ninekey/shijie/5 ~ 事件/ninekey/shijian/5 ~ 视角/ninekey/shijiao/5 ~ 实践/ninekey/shijian/5 ~ 时空/ninekey/shikong/5
+w [shi'jie|shijiw] 32 98c552615ebe8e84 ~ 世界/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 师姐/ninekey/shijie/6 ~ 视界/ninekey/shijie/6 ~ 十几万/ninekey/shijiwan/6 ~ 食街/ninekey/shijie/6 ~ 石阶/ninekey/shijie/6 ~ 十几位/ninekey/shijiwei/6
+< [shi'ji|shiji] 108 cd90b9cbfc2aa32d ~ 实际/ninekey/shiji/5 ~ 时间/ninekey/shijian/5 ~ 世纪/ninekey/shiji/5 ~ 世界/ninekey/shijie/5 ~ 事件/ninekey/shijian/5 ~ 视角/ninekey/shijiao/5 ~ 实践/ninekey/shijian/5 ~ 时空/ninekey/shikong/5
+< [shi'j|shij] 128 7373477e15262d54 ~ 时间/ninekey/shijian/4 ~ 世界/ninekey/shijie/4 ~ 实际/ninekey/shiji/4 ~ 事件/ninekey/shijian/4 ~ 世纪/ninekey/shiji/4 ~ 视角/ninekey/shijiao/4 ~ 实践/ninekey/shijian/4 ~ 时刻/ninekey/shike/4
+< [shi|shi] 60 7c9672b10a8397c9 ~ 是/ninekey/shi/3 ~ 时/ninekey/shi/3 ~ 十/ninekey/shi/3 ~ 事/ninekey/shi/3 ~ ⑩/symbol//3 ~ 💩/emoji//3 ~ 生活哦/jianpin/shenghuoo/3 ~ 得很哦/jianpin/deheno/3
+< [sh|sh] 128 40c0330ae3b0e7d2 ~ 是/ninekey/shi/2 ~ 上/ninekey/shang/2 ~ 说/ninekey/shuo/2 ~ 的话/jianpin/dehua/2 ~ 都会/jianpin/douhui/2 ~ 生活/jianpin/shenghuo/2 ~ 数/ninekey/shu/2 ~ 书/ninekey/shu/2
+< [d|s] 128 e1e03ecaae706fea ~ 的/ninekey/de/1 ~ 是/ninekey/shi/1 ~ 得/ninekey/de/1 ~ 地/ninekey/de/1 ~ 对/ninekey/dui/1 ~ 但/ninekey/dan/1 ~ 上/ninekey/shang/1 ~ 等/ninekey/deng/1
 < [|] 0 14650fb0739d0383
 <empty 0
 ## partial bihaishijiw
-bihaishijiw [bihaishijiw|bihaishijiw] 29 2fb381a8e68ce017 ~ 你好世界/sentence//11 ~ 你好是饥饿/sentence//11 ~ 你还世界/sentence//11 ~ 比号世界/sentence//11 ~ 比好事饥饿/sentence//11 ~ 比还世界/sentence//11 ~ 你好/ninekey//5 ~ 你/quanpin/ni/2
-select 6 => 你好
-  [shijiw|shijiw] 33 1a16ecb6faf8f389 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 十几万/ninekey//6 ~ 十几二十/ninekey//6 ~ 时机问题/ninekey//6 ~ 市级文物/ninekey//6
-select 21 => 是
-  [jiw|jiw] 65 be88270af9de1691 ~ 姐/quanpin/jie/3 ~ 借/quanpin/jie/3 ~ 饥饿/quanpin/jie/3 ~ 接/quanpin/jie/3 ~ 结/quanpin/jie/3 ~ 解/quanpin/jie/3 ~ 节/quanpin/jie/3 ~ 界/quanpin/jie/3
-select 59 => 及
-  [w|w] 90 11c14e3f12164478 ~ 而/ninekey//1 ~ 额/quanpin/e/1 ~ 嗯/ninekey//1 ~ 万/ninekey//1 ~ 完全/ninekey//1 ~ 玩家/ninekey//1 ~ 俄/quanpin/e/1 ~ 而不是/ninekey//1
-select 0 => 而
+bihaishijiw [ni'hao'shi'jie|bihaishijiw] 64 14fd4dc0704bd642 ~ 你好世界/sentence//11 ~ 你还世界/sentence//11 ~ 比好世界/sentence//11 ~ 渤海世界/sentence//11 ~ 拨号世界/sentence//11 ~ 比还世界/sentence//11 ~ 你还是饥饿/sentence//11 ~ 你好是饥饿/sentence//11
+select 18 => 你还是
+  [jie|jiw] 92 2b8281e9cb300aa3 ~ 姐/ninekey/jie/3 ~ 借/ninekey/jie/3 ~ 接/ninekey/jie/3 ~ 结/ninekey/jie/3 ~ 极为/ninekey/jiwei/3 ~ 几位/ninekey/jiwei/3 ~ 解/ninekey/jie/3 ~ 节/ninekey/jie/3
+select 81 => 及
+  [w|w] 128 d8c7f5705250f5f8 ~ 我/ninekey/wo/1 ~ 而/ninekey/er/1 ~ 为/ninekey/wei/1 ~ 嗯/ninekey/en/1 ~ 握/ninekey/wo/1 ~ 万/ninekey/wan/1 ~ 问/ninekey/wen/1 ~ 外/ninekey/wai/1
+select 0 => 我
   [|] 0 14650fb0739d0383
-user ni'hao:你好:1 shi:是:1 ji:及:1 er:而:1
-bihaishijiw [bihaishijiw|bihaishijiw] 29 2fb381a8e68ce017 ~ 你好世界/sentence//11 ~ 你好是饥饿/sentence//11 ~ 你还世界/sentence//11 ~ 比号世界/sentence//11 ~ 比好事饥饿/sentence//11 ~ 比还世界/sentence//11 ~ 你好/ninekey//5 ~ 你/quanpin/ni/2
+user ni'hai'shi'ji'wo:你还是及我:10000
+bihaishijiw [ni'hai'shi'ji'w|bihaishijiw] 65 a644cf920fcbf129 ~ 你还是及我/user//11 ~ 你好世界/sentence//11 ~ 你还世界/sentence//11 ~ 比好世界/sentence//11 ~ 渤海世界/sentence//11 ~ 拨号世界/sentence//11 ~ 比还世界/sentence//11 ~ 你还是饥饿/sentence//11
 ## learn shijiw
-shijiw [shijiw|shijiw] 33 1a16ecb6faf8f389 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 十几万/ninekey//6 ~ 十几二十/ninekey//6 ~ 时机问题/ninekey//6 ~ 市级文物/ninekey//6
+shijiw [shi'jie|shijiw] 32 98c552615ebe8e84 ~ 世界/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 师姐/ninekey/shijie/6 ~ 视界/ninekey/shijie/6 ~ 十几万/ninekey/shijiwan/6 ~ 食街/ninekey/shijie/6 ~ 石阶/ninekey/shijie/6 ~ 十几位/ninekey/shijiwei/6
 select 2 => 师姐
   [|] 0 14650fb0739d0383
-user shi'jie:师姐:1
-shijiw [shijiw|shijiw] 33 21135b145350954d ~ 师姐/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 十几万/ninekey//6 ~ 十几二十/ninekey//6 ~ 时机问题/ninekey//6 ~ 市级文物/ninekey//6
+user
+shijiw [shi'jie|shijiw] 32 8911ecf3f38412fc ~ 师姐/ninekey/shijie/6 ~ 世界/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 视界/ninekey/shijie/6 ~ 十几万/ninekey/shijiwan/6 ~ 食街/ninekey/shijie/6 ~ 石阶/ninekey/shijie/6 ~ 十几位/ninekey/shijiwei/6
 pin 视界 => 1
-  [shijiw|shijiw] 33 afb877dc40fc132a ~ 视界/user//6 ~ 师姐/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 十几万/ninekey//6 ~ 十几二十/ninekey//6 ~ 时机问题/ninekey//6 ~ 市级文物/ninekey//6
-shijiw [shijiw|shijiw] 33 afb877dc40fc132a ~ 视界/user//6 ~ 师姐/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 十几万/ninekey//6 ~ 十几二十/ninekey//6 ~ 时机问题/ninekey//6 ~ 市级文物/ninekey//6
+  [shi'jie|shijiw] 32 8d71d1aaed72d0c8 ~ 视界/ninekey/shijie/6 ~ 师姐/ninekey/shijie/6 ~ 世界/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 十几万/ninekey/shijiwan/6 ~ 食街/ninekey/shijie/6 ~ 石阶/ninekey/shijie/6 ~ 十几位/ninekey/shijiwei/6
+shijiw [shi'jie|shijiw] 32 8d71d1aaed72d0c8 ~ 视界/ninekey/shijie/6 ~ 师姐/ninekey/shijie/6 ~ 世界/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 十几万/ninekey/shijiwan/6 ~ 食街/ninekey/shijie/6 ~ 石阶/ninekey/shijie/6 ~ 十几位/ninekey/shijiwei/6
 delete 视界 => 1
-  [shijiw|shijiw] 33 21135b145350954d ~ 师姐/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 十几万/ninekey//6 ~ 十几二十/ninekey//6 ~ 时机问题/ninekey//6 ~ 市级文物/ninekey//6
-shijiw [shijiw|shijiw] 33 21135b145350954d ~ 师姐/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 十几万/ninekey//6 ~ 十几二十/ninekey//6 ~ 时机问题/ninekey//6 ~ 市级文物/ninekey//6
-delete 世界 => 0
-  [shijiw|shijiw] 33 21135b145350954d ~ 师姐/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 十几万/ninekey//6 ~ 十几二十/ninekey//6 ~ 时机问题/ninekey//6 ~ 市级文物/ninekey//6
+  [shi'jie|shijiw] 31 bf3cb21e874a975c ~ 师姐/ninekey/shijie/6 ~ 世界/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 十几万/ninekey/shijiwan/6 ~ 食街/ninekey/shijie/6 ~ 石阶/ninekey/shijie/6 ~ 十几位/ninekey/shijiwei/6 ~ 市纪委/ninekey/shijiwei/6
+shijiw [shi'jie|shijiw] 31 bf3cb21e874a975c ~ 师姐/ninekey/shijie/6 ~ 世界/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 十几万/ninekey/shijiwan/6 ~ 食街/ninekey/shijie/6 ~ 石阶/ninekey/shijie/6 ~ 十几位/ninekey/shijiwei/6 ~ 市纪委/ninekey/shijiwei/6
+delete 世界 => 1
+  [shi'jie|shijiw] 30 82888951e1cc97a7 ~ 师姐/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 十几万/ninekey/shijiwan/6 ~ 食街/ninekey/shijie/6 ~ 石阶/ninekey/shijie/6 ~ 十几位/ninekey/shijiwei/6 ~ 市纪委/ninekey/shijiwei/6 ~ 十几碗/ninekey/shijiwan/6
 select 99 => 
-  [shijiw|shijiw] 33 21135b145350954d ~ 师姐/quanpin/shijie/6 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 十几万/ninekey//6 ~ 十几二十/ninekey//6 ~ 时机问题/ninekey//6 ~ 市级文物/ninekey//6
+  [shi'jie|shijiw] 30 82888951e1cc97a7 ~ 师姐/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 十几万/ninekey/shijiwan/6 ~ 食街/ninekey/shijie/6 ~ 石阶/ninekey/shijie/6 ~ 十几位/ninekey/shijiwei/6 ~ 市纪委/ninekey/shijiwei/6 ~ 十几碗/ninekey/shijiwan/6
 ## space shijiw
 space => _
   [|] 0 14650fb0739d0383
-shijiw [shijiw|shijiw] 33 1a16ecb6faf8f389 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 十几万/ninekey//6 ~ 十几二十/ninekey//6 ~ 时机问题/ninekey//6 ~ 市级文物/ninekey//6
+shijiw [shi'jie|shijiw] 32 98c552615ebe8e84 ~ 世界/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 师姐/ninekey/shijie/6 ~ 视界/ninekey/shijie/6 ~ 十几万/ninekey/shijiwan/6 ~ 食街/ninekey/shijie/6 ~ 石阶/ninekey/shijie/6 ~ 十几位/ninekey/shijiwei/6
 space => 世界
   [|] 0 14650fb0739d0383
-shijiw [shijiw|shijiw] 33 1a16ecb6faf8f389 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 十几万/ninekey//6 ~ 十几二十/ninekey//6 ~ 时机问题/ninekey//6 ~ 市级文物/ninekey//6
+shijiw [shi'jie|shijiw] 32 98c552615ebe8e84 ~ 世界/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 师姐/ninekey/shijie/6 ~ 视界/ninekey/shijie/6 ~ 十几万/ninekey/shijiwan/6 ~ 食街/ninekey/shijie/6 ~ 石阶/ninekey/shijie/6 ~ 十几位/ninekey/shijiwei/6
 commit_raw => shijiw
   [|] 0 14650fb0739d0383
 commit_raw => 
   [|] 0 14650fb0739d0383
 ## grid keys 2
-a [a|a] 59 5a45072769054c55 ~ 啊/quanpin/a/1 ~ 阿/quanpin/a/1 ~ 按/ninekey//1 ~ 安/ninekey//1 ~ 锕/quanpin/a/1 ~ 哎/ninekey//1 ~ 案/ninekey//1 ~ 案例/ninekey//1
-'! [a|a] 59 5a45072769054c55 ~ 啊/quanpin/a/1 ~ 阿/quanpin/a/1 ~ 按/ninekey//1 ~ 安/ninekey//1 ~ 锕/quanpin/a/1 ~ 哎/ninekey//1 ~ 案/ninekey//1 ~ 案例/ninekey//1
-2 [a2|a2] 4 15fe173d2201d5dd ~ 啊/ninekey//1 ~ 阿/ninekey//1 ~ 锕/ninekey//1 ~ 嗄/ninekey//1
-z [a2z|a2z] 4 15fe173d2201d5dd ~ 啊/ninekey//1 ~ 阿/ninekey//1 ~ 锕/ninekey//1 ~ 嗄/ninekey//1
-q [a2zq|a2zq] 4 15fe173d2201d5dd ~ 啊/ninekey//1 ~ 阿/ninekey//1 ~ 锕/ninekey//1 ~ 嗄/ninekey//1
-b [a2zqb|a2zqb] 4 15fe173d2201d5dd ~ 啊/ninekey//1 ~ 阿/ninekey//1 ~ 锕/ninekey//1 ~ 嗄/ninekey//1
-< [a2zq|a2zq] 4 15fe173d2201d5dd ~ 啊/ninekey//1 ~ 阿/ninekey//1 ~ 锕/ninekey//1 ~ 嗄/ninekey//1
-< [a2z|a2z] 4 15fe173d2201d5dd ~ 啊/ninekey//1 ~ 阿/ninekey//1 ~ 锕/ninekey//1 ~ 嗄/ninekey//1
-< [a2|a2] 4 15fe173d2201d5dd ~ 啊/ninekey//1 ~ 阿/ninekey//1 ~ 锕/ninekey//1 ~ 嗄/ninekey//1
-< [a|a] 59 5a45072769054c55 ~ 啊/quanpin/a/1 ~ 阿/quanpin/a/1 ~ 按/ninekey//1 ~ 安/ninekey//1 ~ 锕/quanpin/a/1 ~ 哎/ninekey//1 ~ 案/ninekey//1 ~ 案例/ninekey//1
+a [a|a] 107 51d68eb6ab16bf24 ~ 啊/ninekey/a/1 ~ 按/ninekey/an/1 ~ 安/ninekey/an/1 ~ 哎/ninekey/ai/1 ~ 案/ninekey/an/1 ~ 暗/ninekey/an/1 ~ 俺/ninekey/an/1 ~ 唉/ninekey/ai/1
+' [a'|a'] 107 c0295ca4ac14f281 ~ 啊/ninekey/a/2 ~ 阿/ninekey/a/2 ~ 锕/ninekey/a/2 ~ 嗄/ninekey/a/2 ~ 腌/ninekey/a/2 ~ 吖/ninekey/a/2 ~ 呵/ninekey/a/2 ~ 錒/ninekey/a/2
+2 [a|a'2] 11 1e7abb87138fd98f ~ 啊/ninekey/a/2 ~ 阿/ninekey/a/2 ~ 锕/ninekey/a/2 ~ 嗄/ninekey/a/2 ~ 腌/ninekey/a/2 ~ 吖/ninekey/a/2 ~ 呵/ninekey/a/2 ~ 錒/ninekey/a/2
+z [a|a'2z] 11 1e7abb87138fd98f ~ 啊/ninekey/a/2 ~ 阿/ninekey/a/2 ~ 锕/ninekey/a/2 ~ 嗄/ninekey/a/2 ~ 腌/ninekey/a/2 ~ 吖/ninekey/a/2 ~ 呵/ninekey/a/2 ~ 錒/ninekey/a/2
+q [a|a'2zq] 11 1e7abb87138fd98f ~ 啊/ninekey/a/2 ~ 阿/ninekey/a/2 ~ 锕/ninekey/a/2 ~ 嗄/ninekey/a/2 ~ 腌/ninekey/a/2 ~ 吖/ninekey/a/2 ~ 呵/ninekey/a/2 ~ 錒/ninekey/a/2
+b [a|a'2zqb] 11 1e7abb87138fd98f ~ 啊/ninekey/a/2 ~ 阿/ninekey/a/2 ~ 锕/ninekey/a/2 ~ 嗄/ninekey/a/2 ~ 腌/ninekey/a/2 ~ 吖/ninekey/a/2 ~ 呵/ninekey/a/2 ~ 錒/ninekey/a/2
+< [a|a'2zq] 11 1e7abb87138fd98f ~ 啊/ninekey/a/2 ~ 阿/ninekey/a/2 ~ 锕/ninekey/a/2 ~ 嗄/ninekey/a/2 ~ 腌/ninekey/a/2 ~ 吖/ninekey/a/2 ~ 呵/ninekey/a/2 ~ 錒/ninekey/a/2
+< [a|a'2z] 11 1e7abb87138fd98f ~ 啊/ninekey/a/2 ~ 阿/ninekey/a/2 ~ 锕/ninekey/a/2 ~ 嗄/ninekey/a/2 ~ 腌/ninekey/a/2 ~ 吖/ninekey/a/2 ~ 呵/ninekey/a/2 ~ 錒/ninekey/a/2
+< [a|a'2] 11 1e7abb87138fd98f ~ 啊/ninekey/a/2 ~ 阿/ninekey/a/2 ~ 锕/ninekey/a/2 ~ 嗄/ninekey/a/2 ~ 腌/ninekey/a/2 ~ 吖/ninekey/a/2 ~ 呵/ninekey/a/2 ~ 錒/ninekey/a/2
+< [a'|a'] 107 c0295ca4ac14f281 ~ 啊/ninekey/a/2 ~ 阿/ninekey/a/2 ~ 锕/ninekey/a/2 ~ 嗄/ninekey/a/2 ~ 腌/ninekey/a/2 ~ 吖/ninekey/a/2 ~ 呵/ninekey/a/2 ~ 錒/ninekey/a/2
+< [a|a] 107 51d68eb6ab16bf24 ~ 啊/ninekey/a/1 ~ 按/ninekey/an/1 ~ 安/ninekey/an/1 ~ 哎/ninekey/ai/1 ~ 案/ninekey/an/1 ~ 暗/ninekey/an/1 ~ 俺/ninekey/an/1 ~ 唉/ninekey/ai/1
 < [|] 0 14650fb0739d0383
 <empty 0
 ## nine long
-4444444444444444444444444444444444444444444444444444 [444444444444444444444444444444444444444444444444|444444444444444444444444444444444444444444444444] 1 f749d14f81dbce29 ~ 444444444444444444444444444444444444444444444444/raw//48
-64426744543 [64426744543|64426744543] 25 9eb234339a710d5e ~ 你好世界/sentence//11 ~ 你好是饥饿/sentence//11 ~ 你搞世界/sentence//11 ~ 你好实力额/sentence//11 ~ 米好世界/sentence//11 ~ 你好是列/sentence//11 ~ 你好/ninekey//5 ~ 你/quanpin/ni/2
-select 6 => 你好
-  [744543|744543] 44 2587673f8db1366a ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 十几分钟/ninekey//6 ~ 实际的/ninekey//6 ~ 势力范围/ninekey//6 ~ 十几分/ninekey//6
+4444444444444444444444444444444444444444444444444444 [h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h|444444444444444444444444444444444444444444444444] 1 f749d14f81dbce29 ~ 444444444444444444444444444444444444444444444444/raw//48
+64426744543 [ni'hao'shi'jie|64426744543] 62 2fe3fec430fa602a ~ 你好世界/sentence//11 ~ 你高世界/sentence//11 ~ 你敢世界/sentence//11 ~ 米糕世界/sentence//11 ~ 米好世界/sentence//11 ~ 蜜柑世界/sentence//11 ~ 你好是列/sentence//11 ~ 你含世界/sentence//11
+select 26 => 你好是
+  [jie|543] 96 172886d9268a8eb3 ~ 姐/ninekey/jie/3 ~ 列/ninekey/lie/3 ~ 借/ninekey/jie/3 ~ 接/ninekey/jie/3 ~ 里的/ninekey/lide/3 ~ 🤥/emoji//3 ~ 记得/ninekey/jide/3 ~ 结/ninekey/jie/3

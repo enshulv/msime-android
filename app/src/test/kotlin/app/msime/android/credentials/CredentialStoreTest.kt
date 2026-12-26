@@ -5,8 +5,10 @@ import android.content.ContextWrapper
 import java.io.File
 import java.security.GeneralSecurityException
 import java.security.InvalidKeyException
+import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -39,6 +41,49 @@ class CredentialStoreTest {
     private fun files() = directory.listFiles().orEmpty().sortedBy { it.name }
 
     @Test
+    fun resettingRemovesEveryStoredFileAndDiscardsTheKey() {
+        var discarded = 0
+        val counting = object : SecretCipher by cipher {
+            override fun discardKey() {
+                discarded++
+            }
+        }
+        val resettable = CredentialStore(directory, counting)
+        assertTrue(resettable.bind("a", "one-secret", HOME))
+        assertTrue(resettable.bind("b", "two-secret", HOME))
+
+        assertTrue(resettable.reset())
+
+        assertEquals(1, discarded)
+        assertEquals(emptyList<File>(), files())
+        assertEquals(CredentialStatus.Empty, resettable.status("a"))
+        assertTrue(resettable.bind("a", "typed-again", HOME))
+        assertEquals("typed-again", resettable.value("a"))
+    }
+
+    @Test
+    fun aKeyThatCannotBeDiscardedLeavesTheFilesAndReportsFailure() {
+        val stuck = object : SecretCipher by cipher {
+            override fun discardKey() = throw java.security.GeneralSecurityException("stuck")
+        }
+        val resettable = CredentialStore(directory, stuck)
+        assertTrue(resettable.bind("a", "one-secret", HOME))
+
+        assertFalse(resettable.reset())
+
+        assertEquals(1, files().size)
+    }
+
+    @Test
+    fun savedValuesAreTrimmedAndReadBackPerProvider() {
+        assertTrue(store.bind("ai.deepseek.api_key", "  sk-deep-1234 \n", HOME))
+        assertTrue(store.bind("ai.openai.api_key", "sk-open-5678", HOME))
+        assertEquals("sk-deep-1234", store.value("ai.deepseek.api_key"))
+        assertEquals("sk-open-5678", store.value("ai.openai.api_key"))
+        assertEquals("sk-deep-1234", CredentialStore(directory, cipher).value("ai.deepseek.api_key"))
+    }
+
+    @Test
     fun onlyCiphertextReachesTheDiskAndEveryWriteUsesAFreshVector() {
         store.bind("a", "PLAINMARK", HOME)
         val first = files().single().readBytes()
@@ -55,6 +100,17 @@ class CredentialStoreTest {
         store.bind("a", "abcd", HOME)
         assertEquals(CredentialStatus.Filled("", HOME), store.status("a"))
         assertFalse(CredentialStatus.Filled("cdef", HOME).toString().contains("sk-"))
+    }
+
+    @Test
+    fun blankValuesAndClearingBothMeanNotFilled() {
+        store.bind("a", "value", HOME)
+        assertTrue(store.bind("a", "   ", HOME))
+        assertNull(store.value("a"))
+        assertTrue(files().isEmpty())
+        store.bind("a", "value", HOME)
+        store.clear("a")
+        assertEquals(CredentialStatus.Empty, store.status("a"))
     }
 
     @Test
@@ -77,6 +133,12 @@ class CredentialStoreTest {
 
         assertTrue(store.rebind("a", HOME))
         assertEquals("value-123456", store.value("a"))
+    }
+
+    @Test
+    fun confirmingAnEmptySlotStoresNothing() {
+        assertFalse(store.rebind("a", HOME))
+        assertTrue(files().isEmpty())
     }
 
     @Test
@@ -112,6 +174,13 @@ class CredentialStoreTest {
             }
         )
         assertFalse(broken.bind("a", "value", HOME))
+        assertTrue(files().isEmpty())
+    }
+
+    @Test
+    fun theAndroidKeystoreCipherDoesNotFallBackToPlaintextWhereThereIsNoKeystore() {
+        val store = CredentialStore(directory, KeystoreCipher())
+        assertFalse(store.bind("a", "value", HOME))
         assertTrue(files().isEmpty())
     }
 
@@ -200,9 +269,13 @@ class CredentialStoreTest {
     }
 
     @Test
-    fun theAndroidKeystoreCipherDoesNotFallBackToPlaintextWhereThereIsNoKeystore() {
-        val store = CredentialStore(directory, KeystoreCipher())
-        assertFalse(store.bind("a", "value", HOME))
-        assertTrue(files().isEmpty())
+    fun cipherRoundTripBindsTheContext() {
+        val sealed = cipher.seal("v".toByteArray(), "one".toByteArray())
+        assertEquals("v", String(cipher.open(sealed, "one".toByteArray())))
+        val spec = GCMParameterSpec(128, sealed.copyOfRange(2, 2 + sealed[1]))
+        val plain = Cipher.getInstance("AES/GCM/NoPadding")
+        plain.init(Cipher.DECRYPT_MODE, cipher.openingKey(), spec)
+        plain.updateAAD("one".toByteArray())
+        assertEquals("v", String(plain.doFinal(sealed.copyOfRange(2 + sealed[1], sealed.size))))
     }
 }

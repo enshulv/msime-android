@@ -1,6 +1,7 @@
 #include "support.h"
 
 #include "msime/lookup/zhuyin.h"
+#include "msime/schemes/zhuyin.h"
 
 #include <map>
 
@@ -22,9 +23,38 @@ std::string convert(const Table &table, const std::vector<std::string> &syllable
     return out;
 }
 
+class Learned : public msime::Dictionary {
+  public:
+    bool loaded() const override { return true; }
+
+    const std::vector<const msime::WordItem *> &lookup(const std::string &key) const override {
+        return key == "ㄋㄧˇ" ? words_ : none_;
+    }
+
+  private:
+    msime::WordItem raised_{"ㄋㄧˇ", "", "妳", 5, 0, 200000000};
+    msime::WordItem common_{"ㄋㄧˇ", "", "你", 100, 0};
+    std::vector<const msime::WordItem *> words_{&raised_, &common_};
+    std::vector<const msime::WordItem *> none_;
+};
+
+void candidates_keep_the_dictionary_weight_next_to_the_learned_order() {
+    const Learned words;
+    const std::string keys = "su3";
+    const auto out = msime::decode_zhuyin(keys, msime::parse_dachen(keys), {}, &words);
+    CHECK(out.candidates.size() == 3);
+    if (out.candidates.size() != 3) return;
+    CHECK(out.candidates[0].text == "妳");
+    CHECK(out.candidates[1].text == "妳");
+    CHECK(out.candidates[1].weight == 5);
+    CHECK(out.candidates[2].text == "你");
+    CHECK(out.candidates[2].weight == 100);
+}
+
 } // namespace
 
 int main() {
+    candidates_keep_the_dictionary_weight_next_to_the_learned_order();
     const Table pairs{{"a", {{"A", 900}}}, {"b", {{"B", 900}}}, {"a b", {{"AB", 1}}}};
     CHECK(convert(pairs, {"a", "b"}) == "AB");
 

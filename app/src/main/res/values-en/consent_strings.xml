@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="consent_needed">Goes online only after you confirm</string>
+    <string name="consent_destinations">Sent to:\n%1$s</string>
+    <string name="consent_cloud">Cloud candidates</string>
+    <string name="consent_ai">AI suggestions</string>
+    <string name="consent_translation">Online translation</string>
+    <string name="consent_voice">Online voice input</string>
+    <string name="consent_sync">Sync</string>
+    <string name="consent_sends_cloud">The pinyin or romaji of what you are composing is sent to the Google input tools service.</string>
+    <string name="consent_sends_ai">The syllables you typed, text recently committed in this field (up to 1024 bytes), the prompt and the candidate count are sent to the chosen provider; the selector provider also receives the local candidates.</string>
+    <string name="consent_sends_translation">Visible candidates without a meaning in the local dictionaries are sent to the chosen translation service.</string>
+    <string name="consent_sends_voice">The recording is sent to the recognition provider you chose; with polishing on, the recognized text is then sent to the polishing provider.</string>
+    <string name="consent_sends_sync">Sync uploads your settings, dictionaries and other data. Credentials are not uploaded.</string>
+    <string name="consent_via_proxy">Without a key, sent through the custom proxy %1$s (unencrypted, the proxy can read it)</string>
+</resources>

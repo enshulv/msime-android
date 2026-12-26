@@ -52,6 +52,29 @@ class CredentialOriginTest {
     }
 
     @Test
+    fun anotherPathOnTheSameOriginStillCarriesTheKey() {
+        val home = server()
+        assertTrue(store.save(KEY, SECRET, "${home.url}/v1/chat"))
+
+        send("${home.url}/v2/other?x=1").success()
+
+        assertEquals("Bearer $SECRET", home.requests.single().headers["authorization"])
+        assertTrue(net.log.none { SECRET in it })
+    }
+
+    @Test
+    fun anotherPortGetsNothing() {
+        val home = server()
+        val other = server()
+        store.save(KEY, SECRET, home.url)
+
+        assertRefused(send(other.url))
+
+        assertEquals(0, other.connections.get())
+        assertNoLeak()
+    }
+
+    @Test
     fun anotherHostGetsNothing() {
         val home = server()
         store.save(KEY, SECRET, home.url)
@@ -98,6 +121,17 @@ class CredentialOriginTest {
     }
 
     @Test
+    fun aRefusedKeyIsNotRetried() {
+        val home = server()
+        val other = server()
+        store.save(KEY, SECRET, home.url)
+
+        assertRefused(net.sendAndWait(request(other.url, secrets = bearer, retryDelaysMillis = listOf(1L, 1L))))
+
+        assertEquals(1, net.log.size)
+    }
+
+    @Test
     fun oneKeyBoundElsewhereStopsTheWholeRequest() {
         val home = server()
         val other = server()
@@ -107,6 +141,58 @@ class CredentialOriginTest {
         assertRefused(send(home.url, SecretUse(listOf("id.b", "id.a")) { Attachment() }))
 
         assertEquals(0, home.connections.get())
+    }
+
+    @Test
+    fun anEmptyKeyIsHandedOverAsAbsent() {
+        val home = server()
+        var seen: List<String?>? = null
+
+        send(
+            home.url,
+            SecretUse(listOf(KEY, "never.filled")) {
+                seen = it
+                Attachment()
+            }
+        ).success()
+
+        assertEquals(listOf<String?>(null, null), seen)
+    }
+
+    @Test
+    fun aBodySignedWithTheKeyIsSent() {
+        val home = server()
+        store.save(KEY, SECRET, home.url)
+        val signing = SecretUse(listOf(KEY)) { values ->
+            Attachment(body = NetBody.Bytes("sig=${values[0]!!.length}".toByteArray(), "text/plain"))
+        }
+
+        net.sendAndWait(request(home.url, method = "POST", secrets = signing)).success()
+
+        assertEquals("sig=${SECRET.length}", String(home.requests.single().body))
+    }
+
+    @Test
+    fun aFailingSignerSendsNothing() {
+        val home = server()
+        store.save(KEY, SECRET, home.url)
+
+        val failure = send(home.url, SecretUse(listOf(KEY)) { error("boom ${it[0]}") }).failure()
+
+        assertEquals(FailureKind.UNREACHABLE, failure.kind)
+        assertEquals(0, home.connections.get())
+        assertTrue(net.log.none { SECRET in it })
+    }
+
+    @Test
+    fun executeRefusesLikeSend() {
+        val home = server()
+        val other = server()
+        store.save(KEY, SECRET, home.url)
+
+        assertRefused(net.client.execute(request(other.url, secrets = bearer)))
+
+        assertEquals(0, other.connections.get())
     }
 
     @Test
@@ -122,59 +208,6 @@ class CredentialOriginTest {
     }
 
     @Test
-    fun aClientGivenNoVaultSendsNothingThatNeedsAKey() {
-        val home = server()
-        val keyless = NetClient(net.settings, { _, _ -> null }, { it.run() }, { }, credentials = null)
-
-        val refused = keyless.execute(request(home.url, secrets = bearer)).failure()
-
-        assertEquals(FailureKind.CREDENTIAL_MISSING, refused.kind)
-        keyless.execute(request(home.url)).success()
-
-        assertEquals(1, home.requests.size)
-    }
-
-    @Test
-    fun aWebSocketHandshakeDoesNotFollowARedirect() {
-        FakeSocketServer().use { other ->
-            val target = other.url.replaceFirst("ws://", "http://")
-            val home = server { it.respond(302, "", listOf("Location: $target")) }
-            store.save(KEY, SECRET, home.url)
-            val events = Events()
-
-            net.client.open(request(home.url, NetFeature.VOICE, secrets = bearer), events)
-
-            assertEquals(302, (events.next() as NetResult).failure().status)
-            assertNull(other.handshakes.poll(300, TimeUnit.MILLISECONDS))
-        }
-    }
-
-    @Test
-    fun reconfirmingTheAddressReleasesTheKeyThere() {
-        val home = server()
-        val moved = server()
-        store.save(KEY, SECRET, home.url)
-
-        assertTrue(store.confirm(KEY, moved.url))
-        send(moved.url).success()
-        assertRefused(send(home.url))
-    }
-
-    @Test
-    fun theSettingsPageCanTellThatTheAddressMoved() {
-        store.save(KEY, SECRET, "https://api.example.com/v1")
-        val status = store.status(KEY) as CredentialStatus.Filled
-
-        assertTrue(status.belongsTo("api.example.com/other"))
-        assertTrue(status.belongsTo("https://API.example.com:443"))
-        assertFalse(status.belongsTo("https://api.example.com:8443/v1"))
-        assertFalse(status.belongsTo("http://api.example.com/v1"))
-        assertFalse(status.belongsTo("https://api.example.com.evil.net/v1"))
-        assertFalse(status.belongsTo("https://api.example.com@evil.net/v1"))
-        assertFalse(status.belongsTo(""))
-    }
-
-    @Test
     fun aCustomProxyStillCarriesAKeyedHttpsRequestAsATunnel() {
         val proxy = server { it.respond(502, "") }
         store.save(KEY, SECRET, "https://ime.invalid")
@@ -186,6 +219,28 @@ class CredentialOriginTest {
         val seen = proxy.requests.first()
         assertEquals("CONNECT", seen.method)
         assertNull(seen.headers["authorization"])
+    }
+
+    @Test
+    fun aClientGivenNoVaultSendsNothingThatNeedsAKey() {
+        val home = server()
+        val keyless =
+            NetClient(
+                net.settings,
+                NetworkGate({ _, _ ->
+                    true
+                }, { true }, { false }),
+                { it.run() },
+                { },
+                credentials = null
+            )
+
+        val refused = keyless.execute(request(home.url, secrets = bearer)).failure()
+
+        assertEquals(FailureKind.CREDENTIAL_MISSING, refused.kind)
+        keyless.execute(request(home.url)).success()
+
+        assertEquals(1, home.requests.size)
     }
 
     @Test
@@ -218,6 +273,31 @@ class CredentialOriginTest {
     }
 
     @Test
+    fun aWebSocketHandshakeDoesNotFollowARedirect() {
+        FakeSocketServer().use { other ->
+            val target = other.url.replaceFirst("ws://", "http://")
+            val home = server { it.respond(302, "", listOf("Location: $target")) }
+            store.save(KEY, SECRET, home.url)
+            val events = Events()
+
+            net.client.open(request(home.url, NetFeature.VOICE, secrets = bearer), events)
+
+            assertEquals(302, (events.next() as NetResult).failure().status)
+            assertNull(other.handshakes.poll(300, TimeUnit.MILLISECONDS))
+        }
+    }
+
+    @Test
+    fun aSocketAddressHasTheOriginOfItsWebAddress() {
+        assertTrue(store.save(KEY, SECRET, "wss://openspeech.bytedance.com/api/v3/sauc/bigmodel_async"))
+        val status = store.status(KEY) as CredentialStatus.Filled
+
+        assertTrue(status.belongsTo("https://openspeech.bytedance.com"))
+        assertFalse(status.belongsTo("ws://openspeech.bytedance.com"))
+        assertEquals("openspeech.bytedance.com", status.boundHost())
+    }
+
+    @Test
     fun theShownHostTellsApartWhatTheOriginTellsApart() {
         assertEquals("api.example.com", hostOf("https://API.example.com:443/v1"))
         assertEquals("api.example.com:8443", hostOf("wss://api.example.com:8443"))
@@ -227,11 +307,56 @@ class CredentialOriginTest {
         assertNull(hostOf(""))
     }
 
+    @Test
+    fun reconfirmingTheAddressReleasesTheKeyThere() {
+        val home = server()
+        val moved = server()
+        store.save(KEY, SECRET, home.url)
+
+        assertTrue(store.confirm(KEY, moved.url))
+        send(moved.url).success()
+        assertRefused(send(home.url))
+    }
+
+    @Test
+    fun theSettingsPageCanTellThatTheAddressMoved() {
+        store.save(KEY, SECRET, "https://api.example.com/v1")
+        val status = store.status(KEY) as CredentialStatus.Filled
+
+        assertTrue(status.belongsTo("api.example.com/other"))
+        assertTrue(status.belongsTo("https://API.example.com:443"))
+        assertFalse(status.belongsTo("https://api.example.com:8443/v1"))
+        assertFalse(status.belongsTo("http://api.example.com/v1"))
+        assertFalse(status.belongsTo("https://api.example.com.evil.net/v1"))
+        assertFalse(status.belongsTo("https://api.example.com@evil.net/v1"))
+        assertFalse(status.belongsTo(""))
+    }
+
+    @Test
+    fun aKeyCannotBeSavedWithoutAUsableAddress() {
+        assertFalse(store.save(KEY, SECRET, ""))
+        assertFalse(store.save(KEY, SECRET, "http://"))
+        assertEquals(CredentialStatus.Empty, store.status(KEY))
+    }
+
+    @Test
+    fun clearingNeedsNoAddress() {
+        store.save(KEY, SECRET, "https://api.example.com")
+
+        assertTrue(store.save(KEY, " ", ""))
+
+        assertEquals(CredentialStatus.Empty, store.status(KEY))
+    }
+
     private class Events : NetSocketListener {
         val queue = LinkedBlockingQueue<Any>()
 
         override fun message(bytes: ByteArray) {
             queue.add(bytes)
+        }
+
+        override fun text(message: String) {
+            queue.add("text:$message")
         }
 
         override fun closed() {

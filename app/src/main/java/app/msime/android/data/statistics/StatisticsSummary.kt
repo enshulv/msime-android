@@ -23,7 +23,10 @@ data class StatisticsSummary(
     val averageSpeed: Double,
     val fastest: FastestDay?,
     val peak: PeakDay?,
-    val firstChoiceRate: Double?
+    val firstChoiceRate: Double?,
+    val activeMillis: Long,
+    val keyPresses: Long,
+    val selections: Long
 )
 
 fun speed(chars: CharCounts, activeMillis: Long): Double {
@@ -37,6 +40,7 @@ fun summarize(days: List<DayStats>, today: LocalDate): StatisticsSummary {
     val total = recorded.fold(CharCounts()) { sum, day -> sum + day.chars }
     val selections = days.sumOf { it.selections }
     val dates = recorded.map { it.date }
+    val activeMillis = recorded.sumOf { it.activeMillis }
     return StatisticsSummary(
         today = todayRow?.chars ?: CharCounts(),
         total = total,
@@ -45,14 +49,17 @@ fun summarize(days: List<DayStats>, today: LocalDate): StatisticsSummary {
         currentStreak = currentStreak(dates.toSet(), today),
         longestStreak = longestStreak(dates),
         todaySpeed = todayRow?.let { speed(it.chars, it.activeMillis) } ?: 0.0,
-        averageSpeed = speed(total, recorded.sumOf { it.activeMillis }),
+        averageSpeed = speed(total, activeMillis),
         fastest = recorded.filter { it.activeMillis >= MILLIS_PER_MINUTE }
             .map { FastestDay(it.date, speed(it.chars, it.activeMillis)) }
             .maxByOrNull { it.speed },
         peak = recorded.filter { it.chars.total > 0 }
             .maxByOrNull { it.chars.total }
             ?.let { PeakDay(it.date, it.chars.total) },
-        firstChoiceRate = if (selections == 0L) null else days.sumOf { it.firstChoices }.toDouble() / selections
+        firstChoiceRate = if (selections == 0L) null else days.sumOf { it.firstChoices }.toDouble() / selections,
+        activeMillis = activeMillis,
+        keyPresses = days.sumOf { it.keyPresses },
+        selections = selections
     )
 }
 

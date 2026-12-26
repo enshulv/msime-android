@@ -1,7 +1,3 @@
-/*
- * SPDX-License-Identifier: LGPL-2.1-or-later
- * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
- */
 package app.msime.android.net
 
 import app.msime.android.credentials.CredentialVault
@@ -14,7 +10,7 @@ import java.util.concurrent.TimeUnit
 
 class NetClient(
     settings: SettingsStore,
-    private val gate: NetGate,
+    private val gate: NetworkGate,
     private val deliver: Executor,
     private val log: NetLog,
     userCertificates: () -> KeyStore = ::androidTrustStore,
@@ -29,7 +25,7 @@ class NetClient(
     fun send(request: NetRequest, onResult: (NetResult) -> Unit): Cancellation {
         val cancellation = Cancellation()
         running[cancellation] = request.feature
-        val refusal = gate.refusal(request.feature, request.connectionTest)
+        val refusal = gate.refusal(request)
         if (refusal != null) {
             post(request, cancellation, NetResult.Refused(refusal), onResult)
         } else {
@@ -39,7 +35,7 @@ class NetClient(
     }
 
     fun execute(request: NetRequest, cancellation: Cancellation = Cancellation()): NetResult {
-        gate.refusal(request.feature, request.connectionTest)?.let { return NetResult.Refused(it) }
+        gate.refusal(request)?.let { return NetResult.Refused(it) }
         running[cancellation] = request.feature
         return try {
             perform(request, cancellation)
@@ -56,27 +52,42 @@ class NetClient(
             cancellation = cancellation,
             listener = listener,
             post = { task -> deliver.execute(task) },
-            refusal = { gate.refusal(request.feature, request.connectionTest) },
+            refusal = { gate.refusal(request) },
             record = { failure ->
                 val millis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started)
                 log.record(logLine(request, failure?.status, failure?.kind, millis))
             },
-            finished = { running.remove(cancellation) }
+            finished = { running.remove(cancellation) },
+            frameLimit = request.responseLimit,
+            streamLimit = request.streamLimit
         )
-        val refusal = gate.refusal(request.feature, request.connectionTest)
+        val refusal = gate.refusal(request)
         if (refusal != null) {
             socket.refuse(refusal)
-            return socket
+        } else {
+            workers.execute { connect(request, socket) }
         }
+        return socket
+    }
+
+    private fun connect(request: NetRequest, socket: LiveSocket) {
+        if (socket.abandoned) return
         try {
             when (val clearance = credentials?.transportSecrets.clear(request)) {
                 is Clearance.Withhold -> socket.fail(clearance.kind)
-                is Clearance.Send -> socket.attach(transport.connect(request, clearance.attachment, socket))
+
+                is Clearance.Send -> {
+                    val refusal = gate.refusal(request)
+                    if (refusal != null) {
+                        socket.refuse(refusal)
+                    } else if (!socket.abandoned) {
+                        socket.attach(transport.connect(request, clearance.attachment, socket))
+                    }
+                }
             }
         } catch (e: Exception) {
             socket.fail(FailureKind.UNREACHABLE)
         }
-        return socket
     }
 
     fun cancelInput() = cancel { it.followsInput }
@@ -103,7 +114,7 @@ class NetClient(
 
     private fun outdated(request: NetRequest, result: NetResult): Boolean =
         request.feature.followsInput && result !is NetResult.Refused &&
-            gate.refusal(request.feature, request.connectionTest) != null
+            gate.refusal(request) != null
 
     private fun perform(request: NetRequest, cancellation: Cancellation): NetResult {
         val clearance = try {

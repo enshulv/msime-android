@@ -9,8 +9,15 @@ scope = "engine"
 effect = "none"
 secret = false
 title = "长词补全起始字数"
+title_en = "Characters before completing long words"
 member = "prefix_completion_min_chars"
 cpp_type = "int"
+page = "candidates"
+section = "整句与联想"
+section_en = "Sentences and predictions"
+order = 300
+unit = "字"
+unit_en = " characters"
 
 [[setting]]
 key = "quanpin.autocorrect_deletion"
@@ -21,7 +28,12 @@ scope = "engine"
 effect = "none"
 secret = false
 title = "纠错：漏敲字母"
+title_en = "Correct a missed letter"
 member = "autocorrect_deletion"
+page = "candidates"
+section = "全拼纠错"
+section_en = "Full pinyin correction"
+order = 220
 
 [[setting]]
 key = "quanpin.autocorrect_insertion"
@@ -32,7 +44,12 @@ scope = "engine"
 effect = "none"
 secret = false
 title = "纠错：多敲字母"
+title_en = "Correct an extra letter"
 member = "autocorrect_insertion"
+page = "candidates"
+section = "全拼纠错"
+section_en = "Full pinyin correction"
+order = 230
 
 [[setting]]
 key = "quanpin.autocorrect_marker"
@@ -43,7 +60,12 @@ scope = "engine"
 effect = "none"
 secret = false
 title = "纠错候选加 * 标记"
+title_en = "Mark corrected candidates with *"
 member = "autocorrect_marker"
+page = "candidates"
+section = "全拼纠错"
+section_en = "Full pinyin correction"
+order = 240
 
 [[setting]]
 key = "quanpin.autocorrect_neighbor"
@@ -54,7 +76,12 @@ scope = "engine"
 effect = "none"
 secret = false
 title = "纠错：按到相邻键"
+title_en = "Correct a neighboring key"
 member = "autocorrect_neighbor"
+page = "candidates"
+section = "全拼纠错"
+section_en = "Full pinyin correction"
+order = 200
 
 [[setting]]
 key = "quanpin.autocorrect_transposition"
@@ -65,4 +92,9 @@ scope = "engine"
 effect = "none"
 secret = false
 title = "纠错：字母顺序颠倒"
+title_en = "Correct swapped letters"
 member = "autocorrect_transposition"
+page = "candidates"
+section = "全拼纠错"
+section_en = "Full pinyin correction"
+order = 210

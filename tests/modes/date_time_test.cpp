@@ -148,6 +148,7 @@ int main(int argc, char **argv) {
     Fixture fixture(argc, argv, "date_time");
     MsimeSession *s = fixture.s;
     msime_set_fixed_time(s, 2026, 12, 24, 14, 5, 9, 4);
+    CHECK(msime_set_option_by_key(s, "frequency_adjustment.mode", 0) == 1);
     msime_set_lunar_calendar(s, fake_lunar, nullptr);
     keywords(s);
     spoken(s);

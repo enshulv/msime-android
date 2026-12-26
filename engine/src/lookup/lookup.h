@@ -1,31 +1,59 @@
 #pragma once
 
 #include "lookup/english_correction.h"
+#include "lookup/learned_dictionary.h"
+#include "msime/lookup/latin_path.h"
 #include "msime/lookup/nine_key.h"
 #include "msime/types/candidate_group.h"
+#include "msime/types/composition_reading.h"
 #include "msime/types/conversion.h"
 #include "msime/types/reading.h"
 #include "query/query.h"
 
+#include <functional>
 #include <memory>
+#include <optional>
+#include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace msime {
 
+struct LookupFilter {
+    std::function<bool(const std::string &, size_t)> accepts;
+    bool exhaustive = false;
+};
+
 class Lookup {
   public:
-    std::vector<CandidateGroup> find(const Query &query, const Reading &reading);
+    std::vector<CandidateGroup> find(const Query &query, const Reading &reading, const LookupFilter *filter = nullptr);
+    SentenceChoices sentence_choices(const Query &query, const Reading &reading);
+    std::optional<Candidate> latin_sentence(const Query &query, const LatinPath &path);
     Conversion convert(const Query &query, const Reading &reading) const;
     std::vector<Candidate> correct_english(const Query &query);
     void complete(const Query &query, const Reading &reading, const Candidate *first,
                   std::vector<Candidate> &candidates) const;
-    void reset() { nine_key_.reset(); }
+    using Segment = std::function<std::vector<GridPath>(const std::string &codes, const std::string &precise)>;
+    struct GridFound {
+        std::vector<GridRow> rows;
+        SentenceChoices sentences;
+    };
+    GridFound find_grid(const Query &query, const GridReading &reading, const Segment &segment);
 
   private:
-    std::unique_ptr<NineKeyDecoder> nine_key_;
+    using Readings = std::vector<std::vector<std::string>>;
+
+    SentenceChoices grid_sentence_choices(const Query &query, const GridReading &reading);
+    Readings readings_after(const Query &query, const GridReading &reading, size_t keys, const Segment &segment);
+
+    std::unordered_map<std::string, Readings> retained_;
+    KeyGrid retained_grid_ = KeyGrid::NineKey;
     std::unique_ptr<EnglishCorrector> corrector_;
     const Dictionary *corrected_from_ = nullptr;
     size_t corrected_size_ = 0;
+    mutable LearnedDictionary pinyin_;
+    mutable LearnedDictionary wubi_;
+    mutable LearnedDictionary zhuyin_;
 };
 
 } // namespace msime

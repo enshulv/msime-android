@@ -8,5 +8,4 @@
     <string name="connection_failed_key_missing">No key entered yet</string>
     <string name="connection_failed_response">Unreadable response</string>
     <string name="connection_failed_server">Rejected by the server</string>
-    <string name="secret_other_address">The address changed, enter the secret again</string>
 </resources>
