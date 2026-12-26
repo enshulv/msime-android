@@ -4,6 +4,7 @@
  */
 package app.msime.android.service
 
+import app.msime.android.editor.Editors
 import app.msime.android.keyboard.KeyAction
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -17,8 +18,19 @@ class NineKeySpaceTest {
     @Test
     fun theNineKeySpaceTurnsChinesePunctuationIntoTheEnglishOne() {
         val keyboard = ServiceHarness()
-        keyboard.press(KeyAction.Punctuation(','))
+        keyboard.press(KeyAction.Digit('1'))
         keyboard.press(KeyAction.Digit('0'))
-        assertEquals(listOf("commitText ，", "delete 1", "commitText , "), keyboard.edits)
+        assertEquals(listOf("commitText ，", "delete 1", "commitText ,"), keyboard.edits)
+    }
+
+    @Test
+    fun theNineKeyCommaPressedAgainBringsTheChineseOneBack() {
+        settingsPreferences().edit().putBoolean("input.smart_punctuation_repeat_to_chinese", true).commit()
+        val field = Editors.direct()
+        val keyboard = ServiceHarness(editor = field)
+        keyboard.press(KeyAction.Digit('1'))
+        keyboard.press(KeyAction.Digit('0'))
+        keyboard.press(KeyAction.Digit('1'))
+        assertEquals("，|", field.marked)
     }
 }

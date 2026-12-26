@@ -9,8 +9,14 @@ import android.view.inputmethod.EditorInfo
 class PrivacyGate {
     var sensitive = false
         private set
+    var editing = false
+        private set
+
+    val showsContent: Boolean
+        get() = editing && !sensitive
 
     fun onEditor(inputType: Int, imeOptions: Int) {
+        editing = true
         sensitive = EditorTraits.isPassword(inputType) ||
             imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0
     }
@@ -19,5 +25,6 @@ class PrivacyGate {
 
     fun onEditorFinished() {
         sensitive = false
+        editing = false
     }
 }

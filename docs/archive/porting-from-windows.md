@@ -1,9 +1,5 @@
 # 从 MSIME-Windows 移植功能到 msime-android
 
-写于立项时，现状以 [architecture.md](../architecture.md) 与各规格为准。
-
-<!-- 仓外快照：MSIME-Windows@d82203581061 本文是移植前的对照记录，不做引用核对，不当现状读 -->
-
 > 分析基线：
 > - `MSIME-Windows`：`d82203581061`（2026-12-23）
 > - `msime-android`：`e560ee0d98b1`（main）

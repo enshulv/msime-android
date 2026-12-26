@@ -51,14 +51,8 @@ class HomeActivity : AppCompatActivity() {
 
     private fun isImeEnabled(): Boolean {
         val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager? ?: return false
-        val serviceId = "$packageName/app.msime.android.core.MsimeInputService"
         val list: List<InputMethodInfo>? = imm.enabledInputMethodList
-        if (list != null) {
-            for (info in list) {
-                if (serviceId == info.id) return true
-            }
-        }
-        return false
+        return list.orEmpty().any { it.packageName == packageName }
     }
 
     private fun isImeSelected(): Boolean {
@@ -69,14 +63,15 @@ class HomeActivity : AppCompatActivity() {
 
     private fun refreshRows() {
         rows.removeAllViews()
+        SingleEditionGuide(this, ::refreshRows).addTo(rows)
         val enabled = isImeEnabled()
         val selected = isImeSelected()
         rows.addView(
             Ui.row(
                 this,
                 R.drawable.ic_settings,
-                (if (enabled) "✓ " else "") + "启用输入法",
-                if (enabled) "已启用「水杉输入法」" else "在系统设置中启用「水杉输入法」",
+                (if (enabled) getString(R.string.home_done_mark) else "") + getString(R.string.home_enable),
+                getString(if (enabled) R.string.home_enabled else R.string.home_enable_summary),
                 Ui.chevron(this)
             ) { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }
         )
@@ -84,8 +79,8 @@ class HomeActivity : AppCompatActivity() {
             Ui.row(
                 this,
                 R.drawable.ic_material_language,
-                (if (selected) "✓ " else "") + "选择输入法",
-                if (selected) "当前输入法：水杉输入法" else "切换到水杉输入法",
+                (if (selected) getString(R.string.home_done_mark) else "") + getString(R.string.home_select),
+                getString(if (selected) R.string.home_selected else R.string.home_select_summary),
                 Ui.chevron(this)
             ) {
                 val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager?
@@ -96,8 +91,8 @@ class HomeActivity : AppCompatActivity() {
             Ui.row(
                 this,
                 R.drawable.ic_settings,
-                "设置",
-                "布局、主题、键盘交互、模糊音、辅助码、混输",
+                getString(R.string.home_settings),
+                getString(R.string.home_settings_summary),
                 Ui.chevron(this)
             ) { startActivity(Intent(this, SettingsActivity::class.java)) }
         )
@@ -105,8 +100,8 @@ class HomeActivity : AppCompatActivity() {
             Ui.row(
                 this,
                 R.drawable.ic_clipboard,
-                "用户词库与快捷短语",
-                "查看、导入导出、管理短语",
+                getString(R.string.home_dictionary),
+                getString(R.string.home_dictionary_summary),
                 Ui.chevron(this)
             ) { startActivity(Intent(this, DictionaryActivity::class.java)) }
         )
@@ -114,20 +109,14 @@ class HomeActivity : AppCompatActivity() {
             Ui.row(
                 this,
                 R.drawable.ic_translate,
-                "开源许可与致谢",
-                "LGPL-2.1-or-later · fcitx5-android 壳层改编说明",
+                getString(R.string.home_licenses),
+                getString(R.string.home_licenses_summary),
                 Ui.chevron(this)
             ) {
                 MaterialAlertDialogBuilder(this)
-                    .setTitle("开源许可与致谢")
-                    .setMessage(
-                        "水杉输入法（msime-android）以 LGPL-2.1-or-later 发布。\n\n" +
-                            "界面与交互参考/改编自 fcitx5-android" +
-                            "（LGPL-2.1-or-later，Copyright 2021-2026 Fcitx5 for Android Contributors），" +
-                            "仅使用其 Android 壳层设计；核心输入算法为本项目自有 C++ 引擎。\n\n" +
-                            "详见仓库 LICENSE 与 NOTICE.md。"
-                    )
-                    .setPositiveButton("关闭", null)
+                    .setTitle(R.string.home_licenses)
+                    .setMessage(R.string.home_licenses_message)
+                    .setPositiveButton(R.string.home_close, null)
                     .show()
             }
         )

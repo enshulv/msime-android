@@ -27,13 +27,15 @@ class StatisticsRecorderTest {
     private var zone = ZoneId.of("Asia/Shanghai")
     private val queued = ArrayDeque<Runnable>()
     private var immediately = true
+    private val timers = mutableListOf<Pair<Long, () -> Unit>>()
     private val recorder by lazy {
         StatisticsRecorder(
             store,
             settings,
             { allowed },
             Executor { if (immediately) it.run() else queued.add(it) },
-            { ZonedDateTime.ofInstant(now, zone) }
+            { ZonedDateTime.ofInstant(now, zone) },
+            { millis, action -> timers.add(millis to action) }
         )
     }
     private val today = LocalDate.of(2026, 3, 31)
@@ -48,6 +50,7 @@ class StatisticsRecorderTest {
         recorder.committed("你好")
         recorder.letterKey()
         recorder.selected(0)
+        recorder.flush()
     }
 
     @Test
@@ -74,9 +77,71 @@ class StatisticsRecorderTest {
         recorder.letterKey()
         recorder.selected(0)
         recorder.selected(3)
+        recorder.flush()
         val snapshot = store.read()
         assertEquals(listOf(DayStats(today, CharCounts(2, 1, 0, 1, 0), 4_000, 2, 1, 2)), snapshot.days)
         assertEquals(listOf(HourStats(today, 9, 4, 4_000)), snapshot.hours)
+    }
+
+    @Test
+    fun theIntervalBelongsToTheLaterCommitAndOldRowsKeepTheirZone() {
+        enable()
+        now = Instant.parse("2026-03-31T15:59:58Z")
+        recorder.committed("一")
+        later(5)
+        recorder.committed("二")
+        recorder.flush()
+        assertEquals(
+            listOf(HourStats(today, 23, 1, 0), HourStats(today.plusDays(1), 0, 1, 5_000)),
+            store.read().hours
+        )
+        zone = ZoneId.of("Europe/London")
+        later(1)
+        recorder.committed("三")
+        recorder.flush()
+        assertEquals(
+            listOf(
+                HourStats(today, 17, 1, 1_000),
+                HourStats(today, 23, 1, 0),
+                HourStats(today.plusDays(1), 0, 1, 5_000)
+            ),
+            store.read().hours
+        )
+    }
+
+    @Test
+    fun theSwitchTakesEffectFromTheNextEvent() {
+        recorder.committed("一")
+        enable()
+        recorder.committed("二二")
+        enable(false)
+        recorder.committed("三")
+        recorder.flush()
+        assertEquals(2, store.read().days.single().chars.total)
+    }
+
+    @Test
+    fun theEventIsStampedWhenItHappensAndWrittenInTheBackground() {
+        enable()
+        immediately = false
+        recorder.committed("一")
+        recorder.flush()
+        assertFalse(context.getDatabasePath("statistics.db").exists())
+        later(86_400)
+        allowed = false
+        queued.removeFirst().run()
+        assertEquals(today, store.read().days.single().date)
+    }
+
+    @Test
+    fun theRetentionSettingAppliesToWrites() {
+        enable()
+        recorder.committed("一")
+        settings.setString(SettingKeys.StatisticsRetention.STORAGE, "30d")
+        later(86_400 * 40)
+        recorder.committed("二")
+        recorder.flush()
+        assertEquals(1, store.read().days.size)
     }
 
     @Test
@@ -93,10 +158,96 @@ class StatisticsRecorderTest {
     }
 
     @Test
+    fun onlyKeyboardTimeStillTurnsStatisticsOnButCarriesNothing() {
+        settings.raw().edit().putLong("stats_ms", 9_000).commit()
+        carryOverLegacyCounts(settings, store)
+        assertTrue(settings.getBool(SettingKeys.StatisticsEnabled.STORAGE, false))
+        assertFalse(context.getDatabasePath("statistics.db").exists())
+        assertFalse(settings.raw().contains("stats_ms"))
+    }
+
+    @Test
+    fun aFreshInstallStaysOffAndAChosenSwitchIsKept() {
+        carryOverLegacyCounts(settings, store)
+        assertFalse(settings.getBool(SettingKeys.StatisticsEnabled.STORAGE, false))
+        enable(false)
+        settings.raw().edit().putInt("stats_chars", 3).commit()
+        carryOverLegacyCounts(settings, store)
+        assertFalse(settings.getBool(SettingKeys.StatisticsEnabled.STORAGE, true))
+        assertEquals(CarriedOver(3, 0), store.read().carriedOver)
+    }
+
+    @Test
     fun countsThatCannotBeCarriedOverStayWhereTheyAre() {
         context.getDatabasePath("statistics.db").mkdirs()
         settings.raw().edit().putInt("stats_chars", 3).commit()
         carryOverLegacyCounts(settings, store)
         assertEquals(3, settings.statChars())
+    }
+
+    @Test
+    fun severalWordsAreWrittenTogether() {
+        enable()
+        immediately = false
+        repeat(5) { recorder.letterKey() }
+        recorder.selected(0)
+        recorder.committed("你好")
+        recorder.committed("世界")
+        assertEquals(0, queued.size)
+        assertFalse(context.getDatabasePath("statistics.db").exists())
+        recorder.flush()
+        assertEquals(1, queued.size)
+        queued.removeFirst().run()
+        val day = store.read().days.single()
+        assertEquals(listOf(5L, 1L, 1L), listOf(day.keyPresses, day.firstChoices, day.selections))
+        assertEquals(4, day.chars.total)
+    }
+
+    @Test
+    fun enoughEventsAreWrittenWithoutWaiting() {
+        enable()
+        repeat(99) { recorder.committed("字") }
+        assertFalse(context.getDatabasePath("statistics.db").exists())
+        recorder.committed("字")
+        assertEquals(100, store.read().days.single().chars.total)
+    }
+
+    @Test
+    fun whatIsHeldIsWrittenAfterHalfAMinute() {
+        enable()
+        recorder.committed("一")
+        recorder.committed("二")
+        val (millis, due) = timers.single()
+        assertEquals(30_000L, millis)
+        due()
+        assertEquals(2, store.read().days.single().chars.total)
+        recorder.committed("三")
+        assertEquals(2, timers.size)
+    }
+
+    @Test
+    fun keysHeldBackStayInTheHourTheyWerePressed() {
+        enable()
+        recorder.letterKey()
+        later(3_600)
+        recorder.letterKey()
+        recorder.flush()
+        assertEquals(2, store.read().days.single().keyPresses)
+        later(86_400)
+        recorder.letterKey()
+        recorder.flush()
+        assertEquals(listOf(2L, 1L), store.read().days.map { it.keyPresses })
+    }
+
+    @Test
+    fun keysPressedWhileOnAreWrittenAfterTheSwitchGoesOff() {
+        enable()
+        recorder.letterKey()
+        enable(false)
+        recorder.committed("字")
+        recorder.flush()
+        val day = store.read().days.single()
+        assertEquals(1, day.keyPresses)
+        assertEquals(0, day.chars.total)
     }
 }

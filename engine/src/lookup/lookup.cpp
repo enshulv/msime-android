@@ -2,14 +2,22 @@
 
 #include "lookup/completion.h"
 #include "msime/lookup/lattice.h"
+#include "msime/lookup/retention.h"
+#include "msime/lookup/sentence.h"
 #include "msime/lookup/wubi.h"
 #include "msime/lookup/zhuyin.h"
+#include "msime/resources/grid.h"
+#include "msime/resources/word_of.h"
 #include "msime/syllables.h"
 #include "msime/utf8.h"
+
+#include <algorithm>
 
 namespace msime {
 
 namespace {
+
+const UserDictionary none;
 
 constexpr size_t kMaxCandidates = 96;
 
@@ -23,13 +31,64 @@ DecodeOptions decode_options(const SessionOptions &options) {
     out.correction.deletion = options.autocorrect_deletion;
     out.correction.insertion = options.autocorrect_insertion;
     out.correction_marker = options.autocorrect_marker;
+    out.sentence_show_next = options.sentence_show_next_on_duplicate;
+    out.sentence_badge = options.sentence_source_badge;
     out.max_candidates = kMaxCandidates;
     return out;
 }
 
-std::vector<CandidateGroup> single(std::vector<Candidate> candidates) {
+constexpr size_t kLeadingReadings = 4;
+constexpr size_t kRetainedReadings = 8;
+
+bool spells(KeyGrid grid, const GridReading &reading, const GridPath &path) {
+    std::string letters;
+    for (const auto &syllable : path.syllables) letters += syllable;
+    if (letters.size() != reading.codes.size()) return false;
+    for (size_t i = 0; i < letters.size(); ++i) {
+        const bool precise = !reading.precise[i] || reading.precise[i] == letters[i];
+        if (!precise || grid_code_of(grid, letters[i]) != reading.codes[i]) return false;
+    }
+    return true;
+}
+
+void keep(KeyGrid grid, GridReading &reading, const std::vector<std::vector<std::string>> &previous,
+          const Lookup::Segment &segment) {
+    const auto rest_of = [&](const std::string &rest) {
+        return segment(rest, reading.precise.substr(reading.precise.size() - rest.size()));
+    };
+    for (auto &path : retained_paths(previous, reading.codes, rest_of)) {
+        const bool listed = std::any_of(reading.paths.begin(), reading.paths.end(), [&](const GridPath &other) {
+            return other.tail_complete == path.tail_complete && other.syllables == path.syllables;
+        });
+        if (!listed && spells(grid, reading, path)) reading.paths.push_back(std::move(path));
+    }
+}
+
+std::vector<std::vector<std::string>> leading_readings(const std::vector<GridRow> &rows, size_t keys,
+                                                       const std::vector<std::vector<std::string>> &previous) {
+    std::vector<const GridRow *> whole;
+    for (const auto &row : rows) {
+        if (row.covered == keys && !row.fuzzy && row.kind != GridRowKind::Initials) whole.push_back(&row);
+    }
+    std::stable_sort(whole.begin(), whole.end(), [](const GridRow *a, const GridRow *b) {
+        if (a->kind != b->kind) return a->kind < b->kind;
+        return a->mass > b->mass;
+    });
+    std::vector<std::vector<std::string>> readings;
+    const auto add = [&](const std::vector<std::string> &reading, size_t limit) {
+        if (readings.size() < limit && std::find(readings.begin(), readings.end(), reading) == readings.end()) {
+            readings.push_back(reading);
+        }
+    };
+    for (const auto *row : whole) add(split_key(row->candidate.key), kLeadingReadings);
+    for (const auto &reading : previous) add(reading, kRetainedReadings);
+    return readings;
+}
+
+std::vector<CandidateGroup> single(std::vector<Candidate> candidates, DictionaryKind kind = DictionaryKind::Pinyin) {
     std::vector<CandidateGroup> groups(1);
     groups.front().candidates = std::move(candidates);
+    for (Candidate &candidate : groups.front().candidates) candidate.kind = kind;
     return groups;
 }
 
@@ -37,8 +96,10 @@ std::vector<EnglishWord> all_words(const Dictionary &english) {
     std::vector<EnglishWord> words;
     words.reserve(english.size());
     for (char initial = 'a'; initial <= 'z'; ++initial) {
-        english.each_word(std::string(1, initial),
-                          [&](const std::string &text, int32_t weight) { words.push_back({text, weight}); });
+        for (const auto &found : english.lookup_raw_prefix(std::string(1, initial), english.size())) {
+            const auto &item = word_of(found);
+            words.push_back({item.value, item.weight});
+        }
     }
     return words;
 }
@@ -46,7 +107,7 @@ std::vector<EnglishWord> all_words(const Dictionary &english) {
 bool typed_in_full(const Reading &reading) {
     if (reading.kind == Reading::Kind::Grid) return true;
     if (reading.kind == Reading::Kind::Pinyin) return is_complete_pinyin_input(reading.input);
-    return reading.kind == Reading::Kind::Syllables && reading.partial.empty();
+    return reading.kind == Reading::Kind::Syllables && reading.partial.empty() && reading.spelled.empty();
 }
 
 } // namespace
@@ -74,40 +135,162 @@ void Lookup::complete(const Query &query, const Reading &reading, const Candidat
                       std::vector<Candidate> &candidates) const {
     const Resources &resources = query.resources;
     if (!query.options.prefix_completion_enabled || !first || !resources.dictionary || !typed_in_full(reading)) return;
-    auto longer =
-        complete_long_word(*first, *resources.dictionary, resources.user, query.options.prefix_completion_min_chars);
+    const Dictionary &dictionary = pinyin_.bind(*resources.dictionary, resources.user, DictionaryKind::Pinyin);
+    auto longer = complete_long_word(*first, dictionary, query.options.prefix_completion_min_chars);
     if (longer) candidates.push_back(std::move(*longer));
 }
 
-std::vector<CandidateGroup> Lookup::find(const Query &query, const Reading &reading) {
+std::vector<CandidateGroup> Lookup::find(const Query &query, const Reading &reading, const LookupFilter *filter) {
     const Resources &resources = query.resources;
-    const DecodeOptions options = decode_options(query.options);
-    if (reading.kind == Reading::Kind::Grid && (!nine_key_ || nine_key_->grid() != query.options.grid)) {
-        nine_key_ = std::make_unique<NineKeyDecoder>(query.options.grid);
+    DecodeOptions options = decode_options(query.options);
+    if (filter) {
+        options.accepts = filter->accepts;
+        options.exhaustive = filter->exhaustive;
     }
+    const auto pinyin = [&]() -> const Dictionary & {
+        return pinyin_.bind(*resources.dictionary, resources.user, DictionaryKind::Pinyin);
+    };
+    if (resources.dictionary) options.model = resources.dictionary->language_model();
     switch (reading.kind) {
     case Reading::Kind::None: break;
     case Reading::Kind::Pinyin:
         if (!resources.dictionary) break;
-        return single(decode_quanpin(reading.input, *resources.dictionary, *resources.user, options));
+        return single(decode_quanpin(reading.input, pinyin(), none, options));
     case Reading::Kind::Syllables:
         if (!resources.dictionary) break;
-        return single(decode_readings(reading.syllables, reading.partial, reading.keys_per_syllable,
-                                      *resources.dictionary, *resources.user, options));
-    case Reading::Kind::Grid:
-        if (!resources.dictionary) break;
-        return nine_key_->decode_unranked(reading.input, *resources.dictionary, *resources.user, options);
-    case Reading::Kind::Code:
+        if (!reading.spelled.empty()) {
+            return single(decode_spelled(reading.spelled, reading.zero_initials, pinyin(), none, options));
+        }
+        return single(decode_readings(reading.syllables, {reading.partial, reading.partial_spelling},
+                                      reading.keys_per_syllable, pinyin(), none, options));
+    case Reading::Kind::Grid: break;
+    case Reading::Kind::Code: {
         if (!resources.wubi) break;
-        return single(decode_wubi(reading.input, *resources.wubi, reading.wildcard));
+        const DictionaryKind kind = wubi_kind(*resources.wubi);
+        const Dictionary &table = wubi_.bind(*resources.wubi, resources.user, kind);
+        return single(decode_wubi(reading.input, table, reading.wildcard), kind);
+    }
     case Reading::Kind::Zhuyin: break;
     }
     return {};
 }
 
+SentenceChoices Lookup::sentence_choices(const Query &query, const Reading &reading) {
+    const Dictionary *dict = query.resources.dictionary;
+    const UserDictionary *user = query.resources.user;
+    const bool spelled = reading.kind == Reading::Kind::Pinyin || reading.kind == Reading::Kind::Syllables;
+    if (!dict || !spelled) return {};
+    DecodeOptions options = decode_options(query.options);
+    options.sentence_enabled = true;
+    return [this, dict, user, options, reading](size_t limit) mutable -> std::vector<RankedSentence> {
+        const Dictionary &bound = pinyin_.bind(*dict, user, DictionaryKind::Pinyin);
+        options.model = dict->language_model();
+        options.sentence_alternatives = limit;
+        SentenceSearch search(bound, none, options);
+        options.sentences = &search;
+        if (reading.kind == Reading::Kind::Pinyin) {
+            decode_quanpin(reading.input, bound, none, options);
+        } else if (!reading.spelled.empty()) {
+            decode_spelled(reading.spelled, reading.zero_initials, bound, none, options);
+        } else {
+            decode_readings(reading.syllables, {reading.partial, reading.partial_spelling}, reading.keys_per_syllable,
+                            bound, none, options);
+        }
+        return search.ranked(limit);
+    };
+}
+
+SentenceChoices Lookup::grid_sentence_choices(const Query &query, const GridReading &reading) {
+    const Dictionary *dict = query.resources.dictionary;
+    const UserDictionary *user = query.resources.user;
+    const bool narrowed = reading.single_only || reading.filtering || !reading.helpcode.empty();
+    if (!dict || narrowed) return {};
+    std::vector<Segments> paths;
+    for (const auto &path : reading.paths) {
+        if (path.tail_complete) paths.push_back(path.syllables);
+    }
+    DecodeOptions options = decode_options(query.options);
+    options.sentence_enabled = true;
+    return [this, dict, user, options, paths](size_t limit) mutable -> std::vector<RankedSentence> {
+        const Dictionary &bound = pinyin_.bind(*dict, user, DictionaryKind::Pinyin);
+        options.model = dict->language_model();
+        options.sentence_alternatives = limit;
+        SentenceSearch search(bound, none, options);
+        for (const auto &path : paths) search.add(path, 0);
+        return search.ranked(limit);
+    };
+}
+
+std::optional<Candidate> Lookup::latin_sentence(const Query &query, const LatinPath &path) {
+    const Resources &resources = query.resources;
+    if (!query.options.sentence_enabled || !resources.dictionary) return std::nullopt;
+    DecodeOptions options = decode_options(query.options);
+    options.model = resources.dictionary->language_model();
+    SentenceSearch search(pinyin_.bind(*resources.dictionary, resources.user, DictionaryKind::Pinyin), none, options);
+    search.add(path.syllables, static_cast<int>(query.composition.keys.size()), path.words);
+    auto found = search.settle([](const std::string &) { return false; });
+    if (found.empty()) return std::nullopt;
+    found.front().source = Source::Latin;
+    return std::move(found.front());
+}
+
 Conversion Lookup::convert(const Query &query, const Reading &reading) const {
     const Resources &resources = query.resources;
-    return decode_zhuyin(reading.input, reading.zhuyin, reading.fixed, resources.zhuyin, *resources.user);
+    const Dictionary *zhuyin =
+        resources.zhuyin ? &zhuyin_.bind(*resources.zhuyin, resources.user, DictionaryKind::Zhuyin) : nullptr;
+    Conversion out = decode_zhuyin(reading.input, reading.zhuyin, reading.fixed, zhuyin);
+    for (auto &candidate : out.candidates) candidate.kind = DictionaryKind::Zhuyin;
+    return out;
+}
+
+Lookup::GridFound Lookup::find_grid(const Query &query, const GridReading &reading, const Segment &segment) {
+    if (!query.resources.dictionary) return {};
+    const bool free_form = reading.cuts.empty() && reading.locked.empty() && !reading.initial;
+    if (retained_grid_ != query.options.grid || reading.codes.size() <= 1) retained_.clear();
+    retained_grid_ = query.options.grid;
+    if (!free_form || reading.codes.size() <= 1) {
+        return {grid_rows(reading, query.options,
+                          pinyin_.bind(*query.resources.dictionary, query.resources.user, DictionaryKind::Pinyin), none,
+                          query.resources.dictionary->language_model(), query.resources.user),
+                grid_sentence_choices(query, reading)};
+    }
+
+    Readings previous;
+    for (size_t keys = 1; keys < reading.codes.size(); ++keys) previous = readings_after(query, reading, keys, segment);
+    GridReading extended = reading;
+    keep(query.options.grid, extended, previous, segment);
+    std::vector<GridRow> rows =
+        grid_rows(extended, query.options,
+                  pinyin_.bind(*query.resources.dictionary, query.resources.user, DictionaryKind::Pinyin), none,
+                  query.resources.dictionary->language_model(), query.resources.user);
+    retained_[reading.codes + '/' + reading.precise] = leading_readings(rows, reading.codes.size(), previous);
+    return {std::move(rows), grid_sentence_choices(query, extended)};
+}
+
+Lookup::Readings Lookup::readings_after(const Query &query, const GridReading &reading, size_t keys,
+                                        const Segment &segment) {
+    GridReading prefix;
+    prefix.codes = reading.codes.substr(0, keys);
+    prefix.precise = reading.precise.substr(0, keys);
+    const std::string cached = prefix.codes + '/' + prefix.precise;
+    const auto found = retained_.find(cached);
+    if (found != retained_.end()) return found->second;
+
+    const auto shorter = retained_.find(reading.codes.substr(0, keys - 1) + '/' + reading.precise.substr(0, keys - 1));
+    const Readings previous = shorter == retained_.end() ? Readings() : shorter->second;
+    prefix.consumed_raw.assign(reading.consumed_raw.begin(),
+                               reading.consumed_raw.begin() + static_cast<std::ptrdiff_t>(keys + 1));
+    prefix.spelled_only = reading.spelled_only;
+    prefix.whole_only = true;
+    prefix.paths = segment(prefix.codes, prefix.precise);
+    keep(query.options.grid, prefix, previous, segment);
+    SessionOptions options = query.options;
+    options.jianpin_enabled = false;
+    const auto rows = grid_rows(
+        prefix, options, pinyin_.bind(*query.resources.dictionary, query.resources.user, DictionaryKind::Pinyin), none);
+    Readings readings = leading_readings(rows, keys, previous);
+    retained_.emplace(cached, readings);
+    return readings;
 }
 
 } // namespace msime

@@ -32,7 +32,7 @@ class EditorSwitchTest {
         keyboard.type("nihao")
         keyboard.editorLetsGoOfComposing()
         keyboard.moveTo()
-        assertEquals("nihao", keyboard.screen)
+        assertEquals("ni hao", keyboard.screen)
     }
 
     @Test

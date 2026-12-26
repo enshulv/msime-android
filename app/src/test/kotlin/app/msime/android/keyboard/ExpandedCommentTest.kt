@@ -18,7 +18,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w411dp-h891dp-420dpi")
+@Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h891dp-420dpi")
 class ExpandedCommentTest {
     private val context = RuntimeEnvironment.getApplication().also { it.setTheme(R.style.Theme_Msime) }
 
@@ -43,7 +43,7 @@ class ExpandedCommentTest {
     fun theExpandedGridHidesCommentsWhenTheyAreTurnedOff() {
         val view = ExpandedCandidateView(context)
         assertEquals(true, "hao" in drawnByTheGrid(view))
-        view.configure(4, comments = false)
+        view.refreshColors(commentShown = false)
         assertEquals(false, "hao" in drawnByTheGrid(view))
     }
 }
