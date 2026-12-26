@@ -182,6 +182,25 @@ class EveryWayOfLosingData(unittest.TestCase):
         self.assertEqual(["entry\tpinyin\twqa\t低\t1"],
                          [i["item"] for i in upgrade.lost(before, state("1\tentry\tpinyin\tshi'jie\t时节\t1\taa"))])
 
+    def test_a_value_carried_to_its_new_key_is_not_lost(self):
+        renamed = upgrade.renamed_keys()
+        self.assertEqual("general.emoji_mixed_input", renamed["opt_mixed_emoji"])
+        before = {"files": [], "databases": {}, "prefs": {"s.xml": {"opt_mixed_emoji": "true"}}}
+        kept = {"files": [], "databases": {}, "prefs": {"s.xml": {"general.emoji_mixed_input": "true"}}}
+        self.assertEqual([], upgrade.lost(before, kept, renamed))
+        changed = {"files": [], "databases": {}, "prefs": {"s.xml": {"general.emoji_mixed_input": "false"}}}
+        self.assertEqual(["opt_mixed_emoji"], [i["item"] for i in upgrade.lost(before, changed, renamed)])
+        left = {"files": [], "databases": {}, "prefs": {"s.xml": {"opt_mixed_emoji": "true"}}}
+        self.assertEqual(["opt_mixed_emoji"], [i["item"] for i in upgrade.lost(before, left, renamed)])
+        self.assertEqual("utility.clipboard_history", renamed["clipboard_enabled"])
+        before = {"files": [], "databases": {}, "prefs": {"s.xml": {"clipboard_enabled": "true"}}}
+        kept = {"files": [], "databases": {}, "prefs": {"s.xml": {"utility.clipboard_history": "true"}}}
+        self.assertEqual([], upgrade.lost(before, kept, renamed))
+        left = {"files": [], "databases": {}, "prefs": {"s.xml": {"clipboard_enabled": "true"}}}
+        self.assertEqual(["clipboard_enabled"], [i["item"] for i in upgrade.lost(before, left, renamed)])
+        changed = {"files": [], "databases": {}, "prefs": {"s.xml": {"utility.clipboard_history": "false"}}}
+        self.assertEqual(["clipboard_enabled"], [i["item"] for i in upgrade.lost(before, changed, renamed)])
+
 
 class Recorder:
     def __init__(self, listed_after=0):

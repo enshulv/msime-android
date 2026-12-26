@@ -61,15 +61,17 @@
 | `appearance.settings_traditional` | 关 |  | 设置页繁体显示 | [updates-and-help](features/updates-and-help.md) |
 | `appearance.theme_mode` | system | system, light, dark | 主题模式 | [android-shell](features/android-shell.md) |
 | `appearance.theme_settings` | follow | follow, light, dark | 设置页主题 | [android-shell](features/android-shell.md) |
-| `appearance.tsf_preedit_style` | pinyin | raw, pinyin, empty | 行内预编辑样式 | [android-shell](features/android-shell.md) |
+| `appearance.tsf_preedit_style` | raw | raw, pinyin, empty | 行内预编辑样式 | [android-shell](features/android-shell.md) |
 | `association.prefix_completion` | 开 |  | 长词前缀补全 | [quanpin](features/quanpin.md) |
 | `association.prefix_completion_min_chars` | 4 | 3 到 8 | 长词补全起始字数 | [quanpin](features/quanpin.md) |
 | `association.sentence_wordlattice` | 开 |  | 整句输入（词格） | [japanese](features/japanese.md) |
 | `general.candidate_arrow_navigation` | 开 |  | 方向键移动候选 | [android-shell](features/android-shell.md) |
 | `general.cn_en_mixed_input` | 开 |  | 英文候选混输 | [english](features/english.md) |
+| `general.cn_en_mixed_input_first_page_count` | 1 | 1 到 3 | 第一页英文候选数 | [english](features/english.md) |
+| `general.cn_en_mixed_input_min_chars` | 5 | 1 到 8 | 混输英文最少字母数 | [english](features/english.md) |
 | `general.diagnostic_log` | 关 |  | 诊断日志 | [statistics](features/statistics.md) |
-| `general.emoji_mixed_input` | 开 |  | Emoji 混入候选 | [mixed-candidates](features/mixed-candidates.md) |
-| `general.kaomoji_mixed_input` | 开 |  | 颜文字混入候选 | [mixed-candidates](features/mixed-candidates.md) |
+| `general.emoji_mixed_input` | 关 |  | Emoji 混入候选 | [mixed-candidates](features/mixed-candidates.md) |
+| `general.kaomoji_mixed_input` | 关 |  | 颜文字混入候选 | [mixed-candidates](features/mixed-candidates.md) |
 | `general.paging_brackets` | 关 |  | 方括号翻页 | [android-shell](features/android-shell.md) |
 | `general.paging_comma_period` | 开 |  | 逗号句号翻页 | [android-shell](features/android-shell.md) |
 | `general.paging_minus_equal` | 开 |  | 减号等号翻页 | [android-shell](features/android-shell.md) |
@@ -129,12 +131,14 @@
 | `quanpin.autocorrect_transposition` | 关 |  | 纠错：字母顺序颠倒 | [quanpin](features/quanpin.md) |
 | `statistics.enabled` | 关 |  | 输入统计 | [statistics](features/statistics.md) |
 | `statistics.retention` | forever | forever, 30d, 90d, 180d, 365d | 统计保留期限 | [statistics](features/statistics.md) |
-| `utility.clipboard_history` | 开 |  | 记录剪贴板历史 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `utility.clipboard_history` | 关 |  | 记录剪贴板历史 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `utility.date_time_candidates` | 开 |  | 日期时间混入候选 | [mixed-candidates](features/mixed-candidates.md) |
+| `utility.date_time_menu` | 关 |  | 日期菜单入口 | [local-modes](features/local-modes.md) |
 | `utility.date_time_mode` | 开 |  | 日期时间模式 T | [local-modes](features/local-modes.md) |
 | `utility.emoji_mode` | 关 |  | Emoji 模式 E | [local-modes](features/local-modes.md) |
 | `utility.jianpin_mode` | 开 |  | 超级简拼模式 J | [local-modes](features/local-modes.md) |
 | `utility.kaomoji_mode` | 关 |  | 颜文字模式 M | [local-modes](features/local-modes.md) |
+| `utility.mixed_candidates` | 开 |  | 候选混输总开关 | [mixed-candidates](features/mixed-candidates.md) |
 | `utility.quick_phrase_candidates` | 开 |  | 快捷短语混入候选 | [mixed-candidates](features/mixed-candidates.md) |
 | `utility.r_mode` | 关 |  | 临时日语模式 R | [japanese](features/japanese.md) |
 | `utility.radical_mode` | 开 |  | 拆字模式 U | [local-modes](features/local-modes.md) |

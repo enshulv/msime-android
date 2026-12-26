@@ -49,6 +49,10 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
     private val scroll: ScrollView
     private val list: LinearLayout
     private val emptyView: TextView
+    private val turnOnView: TextView
+    private var off = false
+    private var keptWhileOff = false
+    var onTurnOn: () -> Unit = {}
     private val actionBar: LinearLayout
 
     private var listener: Listener? = null
@@ -98,7 +102,6 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         )
         emptyView = TextView(context)
-        emptyView.text = "剪贴板历史为空\n复制文本后会显示在这里"
         emptyView.setTextColor(colorHint)
         emptyView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
         emptyView.typeface = regular
@@ -106,6 +109,15 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
         emptyView.setLineSpacing(0f, 1.3f)
         addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         addView(emptyView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        turnOnView = TextView(context)
+        turnOnView.text = "去打开"
+        turnOnView.setTextColor(colorAccent)
+        turnOnView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        turnOnView.typeface = medium
+        turnOnView.gravity = Gravity.CENTER
+        turnOnView.visibility = View.GONE
+        turnOnView.setOnClickListener { onTurnOn() }
+        addView(turnOnView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44f)))
 
         actionBar = LinearLayout(context)
         actionBar.orientation = HORIZONTAL
@@ -151,8 +163,9 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
         deleteAllView.setTextColor(colorAccent)
         closeView.setTextColor(colorAccent)
         emptyView.setTextColor(colorHint)
+        turnOnView.setTextColor(colorAccent)
         buildActionBar()
-        setEntries(entries)
+        render()
         titleView.typeface = medium
         emptyView.typeface = regular
     }
@@ -170,13 +183,27 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
     }
 
     fun setEntries(listEntries: List<ClipboardHistory.Entry>?) {
+        off = false
         entries.clear()
         if (listEntries != null) entries.addAll(listEntries)
+        render()
+    }
+
+    fun showOff(holdsHistory: Boolean) {
+        off = true
+        keptWhileOff = holdsHistory
+        entries.clear()
+        render()
+    }
+
+    private fun render() {
+        emptyView.text = if (off) "剪贴板历史没有打开" else "剪贴板历史为空\n复制文本后会显示在这里"
+        turnOnView.visibility = if (off) View.VISIBLE else View.GONE
         list.removeAllViews()
         val empty = entries.isEmpty()
         scroll.visibility = if (empty) View.GONE else View.VISIBLE
         emptyView.visibility = if (empty) View.VISIBLE else View.GONE
-        deleteAllView.visibility = if (empty) View.GONE else View.VISIBLE
+        deleteAllView.visibility = if (empty && !(off && keptWhileOff)) View.GONE else View.VISIBLE
         for (entry in entries) {
             val row = TextView(context)
             val prefix = if (entry.pinned) "置顶 · " else ""

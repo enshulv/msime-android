@@ -225,8 +225,8 @@ void changes_survive_a_restart() {
     CHECK(listed(data->words()) == "ni'hao|拟好|2;ni'hao|泥蒿|10000000;|no reading|10;");
     CHECK(data->words().lookup("ni'hao").front()->value == "泥蒿");
     CHECK(data->words().lookup_jp("nh").size() == 2);
-    CHECK(data->phrases().query("qq").size() == 1);
-    CHECK(data->phrases().query("nh").empty());
+    const std::string kept = phrases_of(data->phrases());
+    CHECK(kept.find("qq|one;") != std::string::npos && kept.find("zz|two;") != std::string::npos);
     CHECK(data->phrases().phrases().size() == 2);
 }
 

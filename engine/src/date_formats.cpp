@@ -158,6 +158,13 @@ std::vector<std::string> dates(const LocalDateTime &moment, const LunarCalendar 
 
 } // namespace
 
+bool is_english_date_keyword(std::string_view keyword) {
+    for (const std::string_view english : {"date", "time", "week", "day", "datetime"}) {
+        if (keyword == english) return true;
+    }
+    return false;
+}
+
 std::optional<DateCategory> date_keyword(std::string_view keyword) {
     constexpr struct {
         std::string_view keyword;

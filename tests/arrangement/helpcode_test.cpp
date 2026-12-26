@@ -26,6 +26,11 @@ int main(int argc, char **argv) {
             std::printf("helpcode ayiE -> %s\n", join_candidates(s, 4).c_str());
             CHECK(has_candidate(s, "阿姨"));
             CHECK(std::string(msime_candidate_text(s, 0)) == "阿姨");
+            msime_clear(s);
+            type_letters(s, "AEK");
+            CHECK(std::string(msime_candidate_text(s, 0)) == "AEK");
+            CHECK(std::string(msime_candidate_source(s, 0)) == "raw");
+            CHECK(std::string(msime_candidate_text(s, 1)) == "阿");
             // 取消辅助码后恢复正常
             msime_clear(s);
             type_letters(s, "aE");

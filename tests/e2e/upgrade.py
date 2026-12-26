@@ -5,6 +5,7 @@ import json
 import os
 import sys
 import time
+import tomllib
 import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
@@ -22,11 +23,23 @@ def records(journal):
     return ["\t".join(line.split("\t")[1:-1]) for line in journal if not line.startswith("H\t")]
 
 
-def lost(before, after):
+def renamed_keys(contracts=Path(__file__).resolve().parents[2] / "contracts" / "settings"):
+    renamed = {}
+    for path in sorted(contracts.glob("*.toml")):
+        for setting in tomllib.loads(path.read_text(encoding="utf-8")).get("setting", []):
+            old = setting.get("migrated_from")
+            if old and old != setting.get("storage"):
+                renamed[old] = setting["storage"]
+    return renamed
+
+
+def lost(before, after, renamed=None):
+    renamed = renamed or {}
     out = []
     for name, values in before["prefs"].items():
         for key, value in values.items():
-            now = after["prefs"].get(name, {}).get(key)
+            kept = after["prefs"].get(name, {})
+            now = kept.get(renamed.get(key, key))
             if now != value:
                 out.append({"where": f"shared_prefs/{name}", "item": key, "old": value, "new": now})
     for database, tables in before["databases"].items():
@@ -147,7 +160,7 @@ def check(args):
         return 1
     after = app.snapshot()
     shipped = shipped_dictionaries(args.new)
-    missing = lost(before, after) + unswapped(after, shipped)
+    missing = lost(before, after, renamed_keys()) + unswapped(after, shipped)
     if set_after != ime:
         missing.append({"where": "默认输入法", "item": "default_input_method", "old": ime, "new": set_after})
     for name, value in (("before", before), ("after", after), ("lost", missing)):

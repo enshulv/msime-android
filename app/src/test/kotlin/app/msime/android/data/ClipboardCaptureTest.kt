@@ -11,6 +11,7 @@ import app.msime.android.testing.FakeContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 class ClipboardCaptureTest {
@@ -19,6 +20,11 @@ class ClipboardCaptureTest {
     private val settings = SettingsStore(context)
     private var allowed = true
     private val capture = ClipboardCapture(context, history, settings) { allowed }
+
+    @Before
+    fun turnRecordingOn() {
+        settings.setBool(SettingKeys.UtilityClipboardHistory.STORAGE, true)
+    }
 
     @Test
     fun copiedTextIsRecorded() {

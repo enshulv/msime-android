@@ -1,23 +1,31 @@
 #include "msime/resources/local_tables.h"
 #include "providers/providers.h"
 
+#include <algorithm>
+
 namespace msime {
 namespace providers {
 
 namespace {
 
-constexpr size_t kScanned = 8;
 constexpr size_t kShown = 3;
+constexpr size_t kShortestKeyword = 2;
 
 } // namespace
 
-std::vector<Offer> kaomoji(const Query &query) {
+std::vector<Offer> kaomoji(const Query &query, const Spelling &spelling) {
     std::vector<Offer> out;
-    if (!quanpin_letters(query) || !query.options.mixed_kaomoji) return out;
-    for (const auto &item : query_kaomoji(query.composition.keys, kScanned)) {
-        out.push_back(Offer{item.text, "", static_cast<double>(out.size()), "", 0});
-        if (out.size() >= kShown) break;
-    }
+    if (!query.options.mixed_kaomoji) return out;
+    const auto add = [&](const std::string &keyword) {
+        if (keyword.size() < kShortestKeyword) return;
+        for (const auto &item : query_kaomoji(keyword, kShown)) {
+            const bool listed =
+                std::any_of(out.begin(), out.end(), [&](const Offer &o) { return o.text == item.text; });
+            if (!listed && out.size() < kShown) out.push_back(Offer{item.text, "", 0, "", 0});
+        }
+    };
+    add(spelling.full);
+    if (spelling.letters != spelling.full) add(spelling.letters);
     return out;
 }
 
