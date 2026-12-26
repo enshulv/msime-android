@@ -20,7 +20,9 @@ constexpr const char *kHiraganaNote = "平假名";
 constexpr const char *kKatakanaNote = "片假名";
 
 Candidate make(const JapaneseWord &word, const char *note = "") {
-    return Candidate{word.text, word.reading, source::kJapanese, note, 0.0, word.consumed, true, 0, false};
+    Candidate out{word.text, word.reading, Source::Japanese, note, 0.0, word.consumed, true, 0, false};
+    out.kind = DictionaryKind::Japanese;
+    return out;
 }
 
 class List {
@@ -70,7 +72,7 @@ std::vector<Candidate> order_japanese(const JapaneseMatches &matches, const Japa
     List list;
     if (reading.keys == "-") {
         list.add(make({kana, kana, formed}));
-        list.add(Candidate{reading.keys, reading.keys, source::kRaw, "", 0.0, formed, true, 0, false});
+        list.add(Candidate{reading.keys, reading.keys, Source::Raw, "", 0.0, formed, true, 0, false});
         return list.take();
     }
 

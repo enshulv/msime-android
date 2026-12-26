@@ -1,0 +1,528 @@
+[[setting]]
+key = "ai_assistant.candidate_limit"
+title_en = "AI candidates requested"
+section_en = "AI suggestions"
+storage = "ai_assistant.candidate_limit"
+type = "int"
+default = 3
+min = 1
+max = 10
+scope = "service"
+secret = false
+title = "AI 候选请求数"
+page = "online"
+section = "AI 联想"
+choices = [1, 3, 5, 10]
+
+[[setting]]
+key = "ai_assistant.candidate_position"
+title_en = "AI candidate position"
+section_en = "AI suggestions"
+labels_en = ["End of the first page", "After the first candidate"]
+storage = "ai_assistant.candidate_position"
+type = "enum"
+default = "page_end"
+values = ["page_end", "second"]
+scope = "service"
+secret = false
+title = "AI 候选位置"
+page = "online"
+section = "AI 联想"
+labels = ["首页末位", "首选之后"]
+
+[[setting]]
+key = "ai_assistant.enabled"
+title_en = "AI suggestions"
+section_en = "AI suggestions"
+summary_en = "Send the pinyin and the text recently committed in this field to the chosen provider and add one candidate"
+notice_en = "The syllable-split pinyin, text recently committed in this field (up to 1024 bytes), the prompt and the number of candidates are sent to the chosen provider; a selector provider also receives the local candidates."
+storage = "ai_assistant.enabled"
+type = "bool"
+default = false
+scope = "service"
+secret = false
+offline = "false"
+title = "AI 联想"
+page = "online"
+section = "AI 联想"
+summary = "把拼音和本输入框里最近上屏的文字发给所选服务商，补一个候选"
+notice = "分好音节的拼音、本输入框里最近上屏的文字（最多 1024 字节）、提示词和候选数量会发给所选服务商；选择器服务商另外收到本地候选词。"
+
+[[setting]]
+key = "ai_assistant.endpoint_custom"
+storage = "ai_assistant.endpoint_custom"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 接口地址：custom"
+
+[[setting]]
+key = "ai_assistant.endpoint_dashscope"
+storage = "ai_assistant.endpoint_dashscope"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 接口地址：dashscope"
+
+[[setting]]
+key = "ai_assistant.endpoint_deepseek"
+storage = "ai_assistant.endpoint_deepseek"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 接口地址：deepseek"
+
+[[setting]]
+key = "ai_assistant.endpoint_groq"
+storage = "ai_assistant.endpoint_groq"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 接口地址：groq"
+
+[[setting]]
+key = "ai_assistant.endpoint_jev"
+storage = "ai_assistant.endpoint_jev"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 接口地址：jev"
+
+[[setting]]
+key = "ai_assistant.endpoint_minimax"
+storage = "ai_assistant.endpoint_minimax"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 接口地址：minimax"
+
+[[setting]]
+key = "ai_assistant.endpoint_moonshot"
+storage = "ai_assistant.endpoint_moonshot"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 接口地址：moonshot"
+
+[[setting]]
+key = "ai_assistant.endpoint_ollama"
+storage = "ai_assistant.endpoint_ollama"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 接口地址：ollama"
+
+[[setting]]
+key = "ai_assistant.endpoint_openai"
+storage = "ai_assistant.endpoint_openai"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 接口地址：openai"
+
+[[setting]]
+key = "ai_assistant.endpoint_openrouter"
+storage = "ai_assistant.endpoint_openrouter"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 接口地址：openrouter"
+
+[[setting]]
+key = "ai_assistant.endpoint_siliconflow"
+storage = "ai_assistant.endpoint_siliconflow"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 接口地址：siliconflow"
+
+[[setting]]
+key = "ai_assistant.endpoint_volcengine"
+storage = "ai_assistant.endpoint_volcengine"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 接口地址：volcengine"
+
+[[setting]]
+key = "ai_assistant.endpoint_zhipu"
+storage = "ai_assistant.endpoint_zhipu"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 接口地址：zhipu"
+
+[[setting]]
+key = "ai_assistant.generate_provider"
+storage = "ai_assistant.generate_provider"
+type = "string"
+default = "deepseek"
+scope = "service"
+secret = false
+title = "最后选过的生成式服务商"
+
+[[setting]]
+key = "ai_assistant.json_mode"
+title_en = "Force JSON"
+section_en = "AI suggestions"
+labels_en = ["Automatic", "Always", "Never"]
+storage = "ai_assistant.json_mode"
+type = "enum"
+default = "auto"
+values = ["auto", "force", "off"]
+scope = "service"
+secret = false
+title = "强制 JSON"
+page = "online"
+section = "AI 联想"
+labels = ["自动", "总是", "从不"]
+
+[[setting]]
+key = "ai_assistant.model_custom"
+storage = "ai_assistant.model_custom"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 模型：custom"
+
+[[setting]]
+key = "ai_assistant.model_dashscope"
+storage = "ai_assistant.model_dashscope"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 模型：dashscope"
+
+[[setting]]
+key = "ai_assistant.model_deepseek"
+storage = "ai_assistant.model_deepseek"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 模型：deepseek"
+
+[[setting]]
+key = "ai_assistant.model_groq"
+storage = "ai_assistant.model_groq"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 模型：groq"
+
+[[setting]]
+key = "ai_assistant.model_jev"
+storage = "ai_assistant.model_jev"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 模型：jev"
+
+[[setting]]
+key = "ai_assistant.model_minimax"
+storage = "ai_assistant.model_minimax"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 模型：minimax"
+
+[[setting]]
+key = "ai_assistant.model_moonshot"
+storage = "ai_assistant.model_moonshot"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 模型：moonshot"
+
+[[setting]]
+key = "ai_assistant.model_ollama"
+storage = "ai_assistant.model_ollama"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 模型：ollama"
+
+[[setting]]
+key = "ai_assistant.model_openai"
+storage = "ai_assistant.model_openai"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 模型：openai"
+
+[[setting]]
+key = "ai_assistant.model_openrouter"
+storage = "ai_assistant.model_openrouter"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 模型：openrouter"
+
+[[setting]]
+key = "ai_assistant.model_siliconflow"
+storage = "ai_assistant.model_siliconflow"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 模型：siliconflow"
+
+[[setting]]
+key = "ai_assistant.model_volcengine"
+storage = "ai_assistant.model_volcengine"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 模型：volcengine"
+
+[[setting]]
+key = "ai_assistant.model_zhipu"
+storage = "ai_assistant.model_zhipu"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 模型：zhipu"
+
+[[setting]]
+key = "ai_assistant.prompt_custom_1"
+title_en = "Custom AI prompt 1 (empty uses the built-in default)"
+section_en = "AI prompts"
+summary_en = "Leave empty to use the built-in prompt"
+storage = "ai_assistant.prompt_custom_1"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 自定义提示词 1（空串用内置默认）"
+page = "online"
+section = "AI 提示词"
+summary = "留空用内置默认提示词"
+
+[[setting]]
+key = "ai_assistant.prompt_custom_2"
+title_en = "Custom AI prompt 2 (empty uses the built-in default)"
+section_en = "AI prompts"
+summary_en = "Leave empty to use the built-in prompt"
+storage = "ai_assistant.prompt_custom_2"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 自定义提示词 2（空串用内置默认）"
+page = "online"
+section = "AI 提示词"
+summary = "留空用内置默认提示词"
+
+[[setting]]
+key = "ai_assistant.prompt_custom_3"
+title_en = "Custom AI prompt 3 (empty uses the built-in default)"
+section_en = "AI prompts"
+summary_en = "Leave empty to use the built-in prompt"
+storage = "ai_assistant.prompt_custom_3"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "AI 自定义提示词 3（空串用内置默认）"
+page = "online"
+section = "AI 提示词"
+summary = "留空用内置默认提示词"
+
+[[setting]]
+key = "ai_assistant.prompt_id"
+title_en = "AI prompt slot"
+section_en = "AI prompts"
+labels_en = ["Slot 1", "Slot 2", "Slot 3"]
+storage = "ai_assistant.prompt_id"
+type = "enum"
+default = "custom_1"
+values = ["custom_1", "custom_2", "custom_3"]
+scope = "service"
+secret = false
+title = "AI 提示词槽位"
+page = "online"
+section = "AI 提示词"
+labels = ["槽位 1", "槽位 2", "槽位 3"]
+
+[[setting]]
+key = "ai_assistant.provider"
+storage = "ai_assistant.provider"
+type = "string"
+default = "deepseek"
+scope = "service"
+secret = false
+title = "AI 服务商"
+
+[[setting]]
+key = "ai_assistant.thinking"
+title_en = "AI reasoning effort"
+section_en = "AI suggestions"
+summary_en = "Applies to DeepSeek only"
+labels_en = ["Off", "Low", "High", "Maximum"]
+storage = "ai_assistant.thinking"
+type = "enum"
+default = "disabled"
+values = ["disabled", "low", "high", "max"]
+scope = "service"
+secret = false
+title = "AI 思考强度"
+page = "online"
+section = "AI 联想"
+summary = "只对 DeepSeek 生效"
+labels = ["关闭", "低", "高", "最高"]
+
+[[setting]]
+key = "ai_assistant.token_custom"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "AI 密钥：custom"
+
+[[setting]]
+key = "ai_assistant.token_dashscope"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "AI 密钥：dashscope"
+
+[[setting]]
+key = "ai_assistant.token_deepseek"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "AI 密钥：deepseek"
+
+[[setting]]
+key = "ai_assistant.token_groq"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "AI 密钥：groq"
+
+[[setting]]
+key = "ai_assistant.token_jev"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "AI 密钥：jev"
+
+[[setting]]
+key = "ai_assistant.token_minimax"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "AI 密钥：minimax"
+
+[[setting]]
+key = "ai_assistant.token_moonshot"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "AI 密钥：moonshot"
+
+[[setting]]
+key = "ai_assistant.token_openai"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "AI 密钥：openai"
+
+[[setting]]
+key = "ai_assistant.token_openrouter"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "AI 密钥：openrouter"
+
+[[setting]]
+key = "ai_assistant.token_siliconflow"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "AI 密钥：siliconflow"
+
+[[setting]]
+key = "ai_assistant.token_volcengine"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "AI 密钥：volcengine"
+
+[[setting]]
+key = "ai_assistant.token_zhipu"
+type = "string"
+default = ""
+scope = "service"
+secret = true
+title = "AI 密钥：zhipu"
+
+[[setting]]
+key = "appearance.candidate_ai_badge_style"
+title_en = "AI candidate badge"
+section_en = "Candidates"
+labels_en = ["Robot 🤖", "Whale 🐳"]
+storage = "appearance.candidate_ai_badge_style"
+type = "enum"
+default = "robot"
+values = ["robot", "whale"]
+scope = "app"
+secret = false
+title = "AI 候选徽标"
+page = "appearance"
+section = "候选"
+labels = ["机器人 🤖", "鲸鱼 🐳"]
+
+[[setting]]
+key = "general.cloud_candidates"
+title_en = "Cloud candidates"
+section_en = "Cloud candidates"
+summary_en = "Send the current pinyin or romaji to Google Input Tools and add one candidate"
+notice_en = "The pinyin or romaji of the current composition is sent to the Google Input Tools endpoint."
+storage = "general.cloud_candidates"
+type = "bool"
+default = false
+scope = "service"
+secret = false
+offline = "false"
+windows_default = true
+default_reason = "联网功能默认关闭"
+title = "云候选"
+page = "online"
+section = "云候选"
+summary = "把当前拼音或罗马字发给 Google 输入工具，补一个候选"
+notice = "当前组合换算出的拼音或罗马字会发给 Google 输入工具接口。"

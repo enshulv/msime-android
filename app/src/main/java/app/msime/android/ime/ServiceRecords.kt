@@ -6,32 +6,57 @@ package app.msime.android.ime
 
 import android.content.Context
 import android.os.SystemClock
+import android.view.inputmethod.EditorInfo
 import app.msime.android.data.diagnostics.DiagnosticEvent
 import app.msime.android.data.diagnostics.DiagnosticLog
 import app.msime.android.data.diagnostics.diagnosticLog
 import app.msime.android.data.statistics.StatisticsRecorder
+import app.msime.android.privacy.PrivacyGate
 import app.msime.android.settings.SettingsStore
 
-class ServiceRecords(private val statistics: StatisticsRecorder, private val diagnostics: DiagnosticLog) {
-    constructor(context: Context, settings: SettingsStore, privacy: PrivacyGate) : this(
-        StatisticsRecorder(context, settings) { !privacy.sensitive },
-        diagnosticLog(context) { privacy.sensitive }
-    )
+class ServiceRecords(
+    private val statistics: StatisticsRecorder,
+    private val diagnostics: DiagnosticLog,
+    private val privacy: PrivacyGate
+) : KeyboardFeature {
+    constructor(context: Context, settings: SettingsStore, privacy: PrivacyGate) :
+        this(StatisticsRecorder(context, settings), diagnosticLog(context), privacy)
 
     fun started() {
         statistics.carryOverLegacy()
         diagnostics.record(DiagnosticEvent.SERVICE_STARTED)
     }
 
-    fun stopped() = diagnostics.record(DiagnosticEvent.SERVICE_STOPPED)
+    fun stopped() {
+        statistics.flush()
+        diagnostics.record(DiagnosticEvent.SERVICE_STOPPED)
+    }
 
-    fun inputStarted(scheme: Int) = diagnostics.record(DiagnosticEvent.INPUT_STARTED, scheme = scheme)
+    fun flush() = statistics.flush()
 
-    fun committed(text: String) = statistics.committed(text)
+    override fun inputStarted(info: EditorInfo?, restarting: Boolean) = statistics.flush()
 
-    fun letterKey() = statistics.letterKey()
+    override fun inputViewFinished() = statistics.flush()
 
-    fun selected(index: Int) = statistics.selected(index)
+    override fun trimMemory() = statistics.flush()
+
+    fun editorOpened(settings: SettingsStore) = diagnostics.record(
+        DiagnosticEvent.INPUT_STARTED,
+        scheme = settings.chineseScheme(),
+        permit = privacy.permit()
+    )
+
+    override fun wrote(text: String) {
+        statistics.committed(privacy.permit() ?: return, text)
+    }
+
+    fun letterKey() {
+        statistics.letterKey(privacy.permit() ?: return)
+    }
+
+    fun selected(index: Int) {
+        statistics.selected(privacy.permit() ?: return, index)
+    }
 
     fun loadDictionaries(load: () -> Unit) = Thread(timed(load), "msime-init").start()
 

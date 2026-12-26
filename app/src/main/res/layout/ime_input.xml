@@ -55,10 +55,22 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
 
-                    <app.msime.android.keyboard.KeyboardView
-                        android:id="@+id/keyboard_view"
+                    <app.msime.android.keyboard.ColumnFrame
+                        android:id="@+id/keyboard_column"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content" />
+                        android:layout_height="wrap_content">
+
+                        <app.msime.android.keyboard.KeyboardView
+                            android:id="@+id/keyboard_view"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content" />
+
+                        <app.msime.android.keyboard.ReadingColumn
+                            android:id="@+id/reading_column"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:visibility="gone" />
+                    </app.msime.android.keyboard.ColumnFrame>
 
                     <FrameLayout
                         android:id="@+id/panel_container"

@@ -23,9 +23,15 @@ struct CorrectedReading {
     int cost = 0;
 };
 
+void prepare_correction_tables();
+
+bool correction_tables_prepared();
+
 bool is_intentional_spelling(const std::string &input);
 
+constexpr int kMaxTypos = 3;
+
 std::vector<CorrectedReading> correct_readings(const std::string &input, const CorrectionRules &rules,
-                                               size_t limit = 24);
+                                               size_t limit = 24, int max_errors = kMaxTypos);
 
 } // namespace msime
