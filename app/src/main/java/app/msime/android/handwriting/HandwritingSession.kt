@@ -55,6 +55,7 @@ class HandwritingSession(
         private set
 
     private var version = 0L
+    private var recognised = 0L
     private var width = 0f
     private var height = 0f
     private val pending = AtomicReference<Pair<Long, RecognitionRequest>?>(null)
@@ -83,15 +84,20 @@ class HandwritingSession(
         clear()
     }
 
+    fun choose(index: Int) {
+        if (recognised == version) select(index)
+    }
+
     fun space() {
-        if (state.strokes.isEmpty()) host.space() else select(0)
+        if (state.strokes.isEmpty()) host.space() else choose(0)
     }
 
     fun enter() {
-        if (state.strokes.isEmpty()) host.enter() else select(0)
+        if (state.strokes.isEmpty()) host.enter() else choose(0)
     }
 
     fun punctuation(key: Char) {
+        if (state.strokes.isNotEmpty() && (recognised != version || state.candidates.isEmpty())) return
         select(0)
         host.punctuation(key)
     }
@@ -103,7 +109,7 @@ class HandwritingSession(
 
     private fun statusNotice(): HandwritingNotice? = when (val status = recognizer.status(language)) {
         RecognizerStatus.Ready -> null
-        RecognizerStatus.ModelMissing -> HandwritingNotice.ModelMissing(recognizer.models.offer(language))
+        RecognizerStatus.ModelMissing -> HandwritingNotice.ModelMissing(recognizer.offer(language))
         RecognizerStatus.ModelBroken -> HandwritingNotice.ModelBroken
         RecognizerStatus.Unavailable -> HandwritingNotice.Unavailable
         is RecognizerStatus.Downloading -> HandwritingNotice.Downloading(status.fraction)
@@ -130,7 +136,11 @@ class HandwritingSession(
         } catch (e: Exception) {
             Recognition.Failed
         }
-        main.execute { if (requested == version) show(result) }
+        main.execute {
+            if (requested != version) return@execute
+            recognised = requested
+            show(result)
+        }
     }
 
     private fun show(result: Recognition) {

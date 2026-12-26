@@ -1,5 +1,6 @@
 package app.msime.android.ime
 
+import android.text.InputType
 import android.view.View
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
@@ -14,7 +15,11 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34])
 class HandwritingEditorTest {
     private val connection = BaseInputConnection(View(RuntimeEnvironment.getApplication()), true)
-    private val gateway = EditorGateway({ connection }, { EditorInfo() })
+    private var inputType = InputType.TYPE_CLASS_TEXT
+    private val gateway = EditorGateway(
+        { connection },
+        { EditorInfo().also { it.inputType = inputType } }
+    )
     private var preedit: String? = null
     private val host = HandwritingEditor(gateway, { preedit }, { if (it == ',') "，" else it.toString() })
 
@@ -46,8 +51,26 @@ class HandwritingEditorTest {
     }
 
     @Test
+    fun addressFieldsTakeTheAsciiMarkAsTheKeyboardDoes() {
+        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+        host.punctuation(',')
+        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+        host.punctuation(',')
+        assertEquals(",,", text())
+    }
+
+    @Test
     fun deleteRemovesTheCharacterBeforeTheComposition() {
         host.commit("好")
+        preedit = "ni"
+        gateway.compose("ni")
+        host.deleteBeforeCursor()
+        assertEquals("ni", text())
+    }
+
+    @Test
+    fun deleteTakesAWholeEmojiBeforeTheComposition() {
+        host.commit("\uD83D\uDE00")
         preedit = "ni"
         gateway.compose("ni")
         host.deleteBeforeCursor()

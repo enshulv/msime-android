@@ -24,7 +24,7 @@ object ExternalEntries {
             val page = SettingPage.values().firstOrNull { it.name == pageName } ?: return@mapNotNull null
             val component = ComponentName(activity.packageName, activity.name)
             val summary = if (activity.descriptionRes == 0) "" else context.getString(activity.descriptionRes)
-            val synonyms = data.getString(PREFIX + "SYNONYMS").orEmpty().split(',').map { it.trim() }
+            val synonyms = text(context, data, PREFIX + "SYNONYMS").split(',').map { it.trim() }
             val title = activity.loadLabel(packages).toString()
             ExternalEntry(
                 SearchItem(title, summary, synonyms.filter { it.isNotEmpty() }, page, component.className),

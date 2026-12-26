@@ -9,7 +9,6 @@
 | 写新功能、修缺陷、重构（任何会改代码的任务） | 技能 [develop-change](.agents/skills/develop-change/SKILL.md) |
 | 审查别人或另一个代理的改动 | 技能 [review-change](.agents/skills/review-change/SKILL.md) |
 | 新增或修改一个设置项 | 技能 [add-setting](.agents/skills/add-setting/SKILL.md) |
-| 跑测试、加测试 | [docs/testing.md](docs/testing.md) |
 | 在模拟器或真机上验证 | 技能 [verify-on-device](.agents/skills/verify-on-device/SKILL.md) |
 | 开 PR | 技能 [open-pr](.agents/skills/open-pr/SKILL.md) |
 | 不确定代码该放哪，或改动跨模块 | [docs/architecture.md](docs/architecture.md) |
@@ -60,6 +59,6 @@ tools/gate.sh --quick  # 几秒内：结构、契约、文档、格式
 ## 提交与 PR
 
 - 从 `develop` 切分支并合回；仓库还没有 `develop` 时用 `main`。〔靠评审〕
-- 提交、暂存与 PR 说明的通用写法见[组织 AGENTS.md](https://github.com/metasequoiaime/.github/blob/main/AGENTS.md)的〈工作与验证〉；本仓的闸门核对提交信息与 PR 标题的格式和 AI 生成标记。〔检查：tools/check_pr.py〕
-- 一个 PR 一个主题，包内一项改动一个提交。〔靠评审〕
+- 提交信息和 PR 标题用 `type(scope): 摘要`，不带 `Co-Authored-By`、`Generated with` 或其他 AI 生成标记。〔检查：tools/check_pr.py〕
+- 一个 PR 一个主题，包内一项改动一个提交。只暂存本次任务的显式路径。〔靠评审〕
 - 开 PR 之前，改动要由没参与实现的一方审过。流程在 [develop-change](.agents/skills/develop-change/SKILL.md)。〔检查：tools/check_pr.py〕

@@ -18,7 +18,6 @@ class ServiceHardwareSurface(
     private val update: () -> Unit,
     private val close: () -> Unit,
     private val toolbar: (String) -> Unit,
-    private val leaving: () -> Unit,
     private val switched: () -> Unit,
     private val toast: (String) -> Unit
 ) : HardwareInput.Surface {
@@ -61,9 +60,8 @@ class ServiceHardwareSurface(
     override fun refresh() = update()
     override fun closePanel() = close()
     override fun toolbarAction(action: String) = toolbar(action)
-    override fun leaveComposition() = leaving()
     override fun languageChanged() = switched()
-    override fun notify(text: String) = toast(text)
+    override fun notify(message: Int) = toast(service.getString(message))
 
     private fun keyboardOf(config: Configuration) = config.keyboard to config.hardKeyboardHidden
 }
