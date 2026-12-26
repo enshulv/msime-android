@@ -11,6 +11,7 @@
 package app.msime.android.keyboard
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
@@ -284,9 +285,15 @@ class KeyboardView : View {
             val screenH = resources.displayMetrics.heightPixels
             Math.round(screenH * keyboardHeightPercent / 100f)
         } else {
-            Math.round(dp(layout.heightDp) + width * layout.heightPerWidth + dp(BOTTOM_INSET_DP))
+            fitToScreen(Math.round(dp(layout.heightDp) + width * layout.heightPerWidth + dp(BOTTOM_INSET_DP)))
         }
         setMeasuredDimension(width, height)
+    }
+
+    private fun fitToScreen(natural: Int): Int {
+        if (resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE) return natural
+        val share = if (rows.size >= TALL_LAYOUT_ROWS) LANDSCAPE_SHARE_TALL else LANDSCAPE_SHARE
+        return minOf(natural, Math.round(resources.displayMetrics.heightPixels * share))
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -681,5 +688,8 @@ class KeyboardView : View {
     companion object {
         private const val REPEAT_INTERVAL_MS = 50L
         private const val BOTTOM_INSET_DP = 5f
+        private const val TALL_LAYOUT_ROWS = 5
+        private const val LANDSCAPE_SHARE = 0.45f
+        private const val LANDSCAPE_SHARE_TALL = 0.55f
     }
 }
