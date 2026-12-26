@@ -1,8 +1,10 @@
 #pragma once
 
+#include "msime/learning/records.h"
 #include "msime/types/local.h"
 
 #include <cstddef>
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -15,6 +17,7 @@ class UserJournal;
 struct QuickPhrase {
     std::string code; // pinyin jianpin / trigger code, e.g. "nh"
     std::string text; // phrase text
+    int64_t weight = 10;
 };
 
 class QuickPhrases {
@@ -29,6 +32,7 @@ class QuickPhrases {
     std::vector<LocalCandidate> query(const std::string &code, size_t limit = 8) const;
     void add(const std::string &code, const std::string &text);
     bool remove(const std::string &text);
+    bool commit(const std::vector<learning::Record> &records);
 
   private:
     learning::UserJournal *journal_;

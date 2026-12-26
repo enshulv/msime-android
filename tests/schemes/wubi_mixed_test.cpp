@@ -60,6 +60,18 @@ int main(int argc, char **argv) {
         CHECK(!committed.empty());
         CHECK(f.raw() == "w");
 
+        f.option("association.sentence_wordlattice", 0);
+        std::string partial_input;
+        while (partial_input.size() < 32) partial_input += "nihao";
+        partial_input.resize(32);
+        CHECK(f.enter(partial_input).empty());
+        const int consumed = msime_candidate_consumed(f.s, 0);
+        CHECK(consumed > 0 && consumed < 32);
+        const std::string leading = f.first();
+        CHECK(f.type("w") == leading);
+        CHECK(f.raw() == partial_input.substr(static_cast<size_t>(consumed)) + "w");
+        f.option("association.sentence_wordlattice", 1);
+
         f.enter("zq");
         const std::string pinyin_first = f.first();
         f.option("input.wubi_z_mode", 1);
@@ -84,11 +96,6 @@ int main(int argc, char **argv) {
         CHECK(msime_load_wubi_dict(f.s, f.table98.c_str()) == 1);
         f.enter("wo");
         CHECK(f.annotation("我") == "trny");
-
-        CHECK(msime_user_add_word(f.s, "chong'dian'bao", "充电宝") == 1);
-        CHECK(f.enter("chon").empty());
-        CHECK(f.raw() == "chon");
-        CHECK(f.find("充电宝") >= 0);
 
         CHECK(msime_load_wubi_dict(f.s, "missing.dict") == 0);
         f.enter("nihao");

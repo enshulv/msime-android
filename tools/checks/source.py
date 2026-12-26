@@ -55,6 +55,16 @@ def code_only(source):
     return _TOKEN.sub(replace, source)
 
 
+def masked_strings(source):
+    def replace(match):
+        if match.lastgroup in ("line", "block"):
+            return " " + _blank(match.group())
+        empty = match.group() in ('""', "''")
+        return ('""' if empty else '"s"') + _blank(match.group())
+
+    return _TOKEN.sub(replace, source)
+
+
 def tokens(source):
     found, position = [], 0
     text = without_comments(source)

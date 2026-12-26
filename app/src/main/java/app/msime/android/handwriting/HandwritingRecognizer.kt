@@ -1,8 +1,5 @@
 package app.msime.android.handwriting
 
-import java.io.File
-import java.io.InputStream
-
 enum class HandwritingLanguage(val tag: String) {
     SIMPLIFIED("zh-Hans"),
     ENGLISH("en");
@@ -35,29 +32,11 @@ sealed interface Recognition {
     data object Failed : Recognition
 }
 
-data class ModelDownload(val url: String, val sha256: String, val bytes: Long, val source: String, val license: String)
-
-fun interface ModelFetcher {
-    fun fetch(url: String, target: File, received: (Long) -> Unit): Boolean
-}
-
-interface HandwritingModels {
-    fun offer(language: HandwritingLanguage): ModelDownload? = null
-
-    fun download(language: HandwritingLanguage, fetcher: ModelFetcher): Boolean = false
-
-    fun import(language: HandwritingLanguage, input: InputStream): Boolean = false
-
-    fun delete(language: HandwritingLanguage) {}
-
-    fun sizeBytes(language: HandwritingLanguage): Long = 0
-
-    fun licence(language: HandwritingLanguage): String? = null
-}
+data class ModelDownload(val bytes: Long, val source: Int, val license: Int)
 
 interface HandwritingRecognizer {
     val abilities: RecognizerAbilities
-    val models: HandwritingModels get() = object : HandwritingModels {}
+    fun offer(language: HandwritingLanguage): ModelDownload? = null
 
     fun status(language: HandwritingLanguage): RecognizerStatus
 

@@ -1,0 +1,10 @@
+nativeBrowse (JILjava/lang/String;II)Ljava/lang/String; static=true
+nativeBrowsePhrases (JLjava/lang/String;ZII)Ljava/lang/String; static=true
+nativeDelete (JILjava/lang/String;Ljava/lang/String;)I static=true
+nativeDeletePhrase (JLjava/lang/String;Ljava/lang/String;)I static=true
+nativeExport (JI)Ljava/lang/String; static=true
+nativeExportPhrases (J)Ljava/lang/String; static=true
+nativeImport (JILjava/lang/String;Z)Ljava/lang/String; static=true
+nativeImportPhrases (JLjava/lang/String;)Ljava/lang/String; static=true
+nativeSave (JILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;J)Ljava/lang/String; static=true
+nativeSavePhrase (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;J)I static=true
