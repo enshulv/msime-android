@@ -23,8 +23,24 @@ constexpr KeyGrid key_grid_from(int stored) {
     return static_cast<KeyGrid>(stored >= 0 && stored < 3 ? stored : 0);
 }
 
+constexpr JapaneseFrequencyMode japanese_frequency_mode_from(int stored) {
+    return static_cast<JapaneseFrequencyMode>(stored >= 0 && stored < 5 ? stored : 4);
+}
+
+constexpr FrequencyMode frequency_mode_from(int stored) {
+    return static_cast<FrequencyMode>(stored >= 0 && stored < 5 ? stored : 4);
+}
+
+constexpr WubiFrequencyMode wubi_frequency_mode_from(int stored) {
+    return static_cast<WubiFrequencyMode>(stored >= 0 && stored < 5 ? stored : 0);
+}
+
 constexpr JapanesePreeditStyle japanese_preedit_style_from(int stored) {
     return static_cast<JapanesePreeditStyle>(stored >= 0 && stored < 3 ? stored : 2);
+}
+
+constexpr JapaneseSchema japanese_schema_from(int stored) {
+    return static_cast<JapaneseSchema>(stored >= 0 && stored < 2 ? stored : 0);
 }
 
 constexpr PunctuationLock punctuation_lock_from(int stored) {
@@ -40,26 +56,58 @@ constexpr WubiZMode wubi_z_mode_from(int stored) {
 }
 
 struct SessionOptions {
-    bool candidate_auto_learn = true;
     bool chinese_punctuation = true;
     InputScheme scheme = static_cast<InputScheme>(0);
     bool full_width = false;
     uint32_t fuzzy_rules = 0;
+    bool grid_helpcode = false;
     bool helpcode_enabled = true;
     InputMode mode = static_cast<InputMode>(0);
     bool jianpin_enabled = true;
     KeyGrid grid = static_cast<KeyGrid>(0);
     bool learning_enabled = true;
     bool nine_key_english = true;
+    bool nine_key_precise = false;
+    bool quanpin_helpcode_strict = false;
+    std::string shuangpin_custom = "";
     bool uppercase_literal = true;
     bool prefix_completion_enabled = true;
     int prefix_completion_min_chars = 4;
+    bool sentence_show_next_on_duplicate = false;
+    bool sentence_source_badge = false;
     bool sentence_enabled = true;
+    JapaneseFrequencyMode japanese_frequency_mode = static_cast<JapaneseFrequencyMode>(4);
+    int frequency_linear_step = 1;
+    FrequencyMode frequency_mode = static_cast<FrequencyMode>(4);
+    int frequency_trigger_count = 1;
+    WubiFrequencyMode wubi_frequency_mode = static_cast<WubiFrequencyMode>(0);
     bool english_enabled = true;
     int cn_en_mixed_input_first_page_count = 1;
     int cn_en_mixed_input_min_chars = 5;
     bool mixed_emoji = false;
     bool mixed_kaomoji = false;
+    bool symbol_mixed_input = true;
+    bool paging_helpcode_brackets = false;
+    bool paging_helpcode_comma_period = false;
+    bool paging_helpcode_minus_equal = false;
+    bool paging_helpcode_page_up_down = false;
+    bool paging_helpcode_tab = false;
+    bool quanpin_helpcode = false;
+    bool show_quanpin_helpcode = false;
+    bool show_shuangpin_helpcode = true;
+    bool direct_helpcode = false;
+    bool direct_helpcode_end_trigger = false;
+    bool direct_helpcode_slash = true;
+    bool direct_helpcode_uppercase = false;
+    bool shuangpin_helpcode = false;
+    bool helpcode_direct = true;
+    bool helpcode_backtick = false;
+    bool helpcode_semicolon = true;
+    bool helpcode_uppercase = false;
+    bool mid_helpcode = false;
+    bool mid_helpcode_backtick = true;
+    bool mid_helpcode_semicolon = false;
+    bool mid_helpcode_uppercase = false;
     bool traditional = false;
     bool chinese_ascii_spacing = false;
     bool chinese_ascii_spacing_within_word = false;
@@ -70,8 +118,10 @@ struct SessionOptions {
     JapanesePreeditStyle japanese_candidate_style = static_cast<JapanesePreeditStyle>(2);
     bool japanese_edit_by_kana = true;
     JapanesePreeditStyle japanese_inline_style = static_cast<JapanesePreeditStyle>(2);
+    JapaneseSchema japanese_schema = static_cast<JapaneseSchema>(0);
     bool paired_punctuation = true;
     PunctuationLock punctuation_lock = static_cast<PunctuationLock>(0);
+    bool quanpin_quote_selects_third = false;
     ShuangpinScheme shuangpin = static_cast<ShuangpinScheme>(0);
     bool smart_punctuation = true;
     bool smart_punctuation_direct_digit = false;
@@ -95,7 +145,9 @@ struct SessionOptions {
     bool jianpin_mode = true;
     bool kaomoji_mode = false;
     bool mixed_candidates = true;
+    bool quick_phrase = true;
     bool mixed_quick_phrases = true;
+    bool quick_phrase_frequency = true;
     bool r_mode = false;
     bool radical_mode = true;
     bool symbol_mode = true;
@@ -122,9 +174,16 @@ struct TextOptionSpec {
 inline OptionEffect effect_of_change(const SessionOptions &before, const SessionOptions &after) {
     OptionEffect effect = OptionEffect::None;
     if (before.scheme != after.scheme) effect = std::max(effect, OptionEffect::Clear);
+    if (before.grid_helpcode != after.grid_helpcode) effect = std::max(effect, OptionEffect::Requery);
     if (before.mode != after.mode) effect = std::max(effect, OptionEffect::Clear);
     if (before.grid != after.grid) effect = std::max(effect, OptionEffect::Requery);
+    if (before.nine_key_precise != after.nine_key_precise) effect = std::max(effect, OptionEffect::Requery);
+    if (before.quanpin_helpcode_strict != after.quanpin_helpcode_strict) effect = std::max(effect, OptionEffect::Requery);
+    if (before.shuangpin_custom != after.shuangpin_custom) effect = std::max(effect, OptionEffect::Clear);
+    if (before.sentence_show_next_on_duplicate != after.sentence_show_next_on_duplicate) effect = std::max(effect, OptionEffect::Requery);
+    if (before.sentence_source_badge != after.sentence_source_badge) effect = std::max(effect, OptionEffect::Requery);
     if (before.japanese_edit_by_kana != after.japanese_edit_by_kana) effect = std::max(effect, OptionEffect::Requery);
+    if (before.japanese_schema != after.japanese_schema) effect = std::max(effect, OptionEffect::Requery);
     if (before.shuangpin != after.shuangpin) effect = std::max(effect, OptionEffect::Clear);
     if (before.wubi_code_hint != after.wubi_code_hint) effect = std::max(effect, OptionEffect::Requery);
     if (before.wubi_mixed_pinyin != after.wubi_mixed_pinyin) effect = std::max(effect, OptionEffect::Requery);

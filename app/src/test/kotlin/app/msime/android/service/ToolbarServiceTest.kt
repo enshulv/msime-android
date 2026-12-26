@@ -8,9 +8,6 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import app.msime.android.R
-import app.msime.android.core.MsimeInputService
-import app.msime.android.keyboard.KeyAction
-import app.msime.android.keyboard.KeyboardLayouts
 import app.msime.android.keyboard.OneHanded
 import app.msime.android.keyboard.OneHandedFrame
 import app.msime.android.panels.ToolbarView
@@ -19,13 +16,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h800dp-mdpi")
 class ToolbarServiceTest {
-    private fun ServiceHarness.root(): View = MsimeInputService::class.java.getDeclaredField("rootView")
-        .also { it.isAccessible = true }
-        .get(service) as View
+    private fun ServiceHarness.root(): View = rootView
 
     private fun ServiceHarness.layOut() = root().run {
         measure(
@@ -99,13 +95,12 @@ class ToolbarServiceTest {
     }
 
     @Test
-    fun aSwipedMarkTypesOneChineseCharacterWithoutItsPartner() {
-        settingsPreferences().edit().putBoolean("opt_paired_punctuation", true).commit()
+    fun editingTheToolbarWhileComposingSaysWhyItStaysClosed() {
         val harness = ServiceHarness()
-        harness.service.onKey(
-            KeyboardLayouts.Key("", "", KeyAction.Punctuation('(', pair = false), 1f, false),
-            KeyboardLayouts.ACTION_TAP
-        )
-        assertEquals(listOf("（"), harness.committed)
+        harness.type("ni")
+        harness.layOut()
+        harness.button("设置").performLongClick()
+        assertEquals(View.GONE, harness.root().findViewById<View>(R.id.toolbar_editor).visibility)
+        assertEquals("先上屏或清掉正在输入的内容，再编辑工具栏", ShadowToast.getTextOfLatestToast())
     }
 }

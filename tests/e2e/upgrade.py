@@ -17,6 +17,14 @@ import driver  # noqa: E402
 RETIRED = "./files/dict/*.dict"
 PACKED_IN_APK = "assets/dict/"
 JOURNAL = "./files/userdata/journal.tsv"
+KNOWN_RENAME = ("app.msime.android.core.MsimeInputService", "app.msime.android.MSIMEInputService")
+
+
+def service_class(keyboard):
+    if not keyboard:
+        return None
+    package, _, name = keyboard.partition("/")
+    return package + name if name.startswith(".") else name
 
 
 def records(journal):
@@ -95,6 +103,9 @@ class App:
     def adb(self, *args):
         return self.device.adb(*args, timeout=600).decode(errors="replace")
 
+    def keyboard(self):
+        return driver.keyboard_of(self.adb("shell", "ime", "list", "-a", "-s"), self.package)
+
     def default_ime(self):
         return self.adb("shell", "settings", "get", "secure", "default_input_method").strip()
 
@@ -137,11 +148,14 @@ def check(args):
     out = Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     app = App(args.adb, args.serial, args.package)
-    ime = args.package + "/" + driver.IME.split("/", 1)[1]
     before = app.snapshot()
     app.adb("shell", "am", "wait-for-broadcast-idle")
     for other in app.adb("shell", "ime", "list", "-a", "-s").split():
         app.adb("shell", "ime", "enable", other)
+    ime = app.keyboard()
+    if not ime:
+        print(f"FAIL: 升级前系统没有列出 {args.package} 的默认输入法候选")
+        return 1
     app.adb("shell", "ime", "enable", ime)
     app.adb("shell", "ime", "set", ime)
     set_before = app.default_ime()
@@ -161,7 +175,13 @@ def check(args):
     after = app.snapshot()
     shipped = shipped_dictionaries(args.new)
     missing = lost(before, after, renamed_keys()) + unswapped(after, shipped)
-    if set_after != ime:
+    installed = app.keyboard()
+    renamed = (service_class(ime), service_class(installed)) == KNOWN_RENAME
+    if renamed:
+        print(f"输入法组件改名 {ime} -> {installed}，系统会清掉默认输入法，按已知例外不计")
+    elif installed != ime:
+        missing.append({"where": "默认输入法", "item": "组件名", "old": ime, "new": installed})
+    elif set_after != ime:
         missing.append({"where": "默认输入法", "item": "default_input_method", "old": ime, "new": set_after})
     for name, value in (("before", before), ("after", after), ("lost", missing)):
         (out / f"{name}.json").write_text(json.dumps(value, ensure_ascii=False, indent=1), encoding="utf-8")

@@ -13,71 +13,56 @@ namespace arrangement {
 
 namespace {
 
-constexpr size_t kListLimit = 96;
 constexpr size_t kFirstPage = 6;
 constexpr size_t kCompletionContextLimit = 128;
 constexpr double kCompletionStep = 0.001;
-constexpr double kHelpcodeBonus = 100.0;
-constexpr double kT9EnglishBase = 0.1;
-constexpr double kT9EnglishScale = 0.25;
 
-struct ExternalRank {
-    const char *source;
-    int rank;
-};
-
-constexpr ExternalRank kExternalRanks[] = {{"cloud", 0}, {"ai", 1}};
-
-int rank_of(const std::string &source) {
-    for (const auto &entry : kExternalRanks) {
-        if (source == entry.source) return entry.rank;
-    }
-    return static_cast<int>(std::size(kExternalRanks));
+ExternalOrder order_of(const std::string &source) {
+    return CandidateSource(source).traits().external_order;
 }
 
 size_t second_position(const std::vector<Candidate> &candidates, size_t after_seconds) {
     if (candidates.empty()) return 0;
     if (after_seconds) return std::min(after_seconds, candidates.size());
     size_t at = 1;
-    while (at < candidates.size() && candidates[at].source == source::kDateTime) ++at;
+    while (at < candidates.size() && candidates[at].source == Source::DateTime) ++at;
     return at;
-}
-
-bool helpcode_matches(const HelpcodeTable &table, const std::string &code, const std::u32string &text) {
-    const std::string &first = table.code_of(utf32_to_utf8(std::u32string(1, text.front())));
-    const std::string &last = table.code_of(utf32_to_utf8(std::u32string(1, text.back())));
-    if (code.size() == 1) {
-        if (text.size() == 1) return first.find(code[0]) != std::string::npos;
-        return (!first.empty() && first[0] == code[0]) || (!last.empty() && last[0] == code[0]);
-    }
-    if (text.size() == 1) return first.size() >= 2 && first[0] == code[0] && first[1] == code[1];
-    return !first.empty() && !last.empty() && first[0] == code[0] && last[0] == code[1];
 }
 
 } // namespace
 
-std::vector<Candidate> to_candidates(const std::vector<Offer> &offers, const char *source, int consumed) {
+Candidate date_menu_entry(const Candidate &format) {
+    Candidate entry = format;
+    entry.text = (format.annotation == "时间" ? "🕒" : "📅") + format.annotation;
+    entry.source = Source::DateMenu;
+    return entry;
+}
+
+std::vector<Candidate> to_candidates(const std::vector<Offer> &offers, Source source, int consumed) {
     std::vector<Candidate> out;
     out.reserve(offers.size());
     for (const auto &offer : offers) {
-        out.push_back(
-            Candidate{offer.text, offer.key, source, offer.annotation, 0.0, consumed, true, offer.weight, false});
+        Candidate row;
+        row.text = offer.text;
+        row.key = offer.key;
+        row.source = source;
+        row.annotation = offer.annotation;
+        row.consumed_raw = consumed;
+        row.weight = offer.weight;
+        row.beyond_typed = offer.beyond_typed;
+        out.push_back(std::move(row));
     }
     return out;
 }
 
-void append_t9_english(std::vector<Candidate> &candidates, const std::vector<Offer> &offers, int consumed) {
-    for (const auto &offer : offers) {
-        candidates.push_back(Candidate{offer.text, offer.key, source::kEnglish, offer.annotation,
-                                       kT9EnglishBase + kT9EnglishScale * offer.affinity, consumed, true, offer.weight,
-                                       false});
-    }
-}
-
 Candidate raw_candidate(const Query &query) {
     const int length = static_cast<int>(query.composition.keys.size());
-    return Candidate{
-        query.composition.literal(), query.composition.keys, source::kRaw, "", 0.0, length, true, 0, false};
+    Candidate row;
+    row.text = query.composition.literal();
+    row.key = query.composition.keys;
+    row.source = Source::Raw;
+    row.consumed_raw = length;
+    return row;
 }
 
 void rank(std::vector<Candidate> &candidates) {
@@ -96,31 +81,11 @@ std::vector<Candidate> combine(std::vector<CandidateGroup> groups) {
     return out;
 }
 
-void apply_helpcode(std::vector<Candidate> &candidates, const HelpcodeSplit &split, const HelpcodeTable *table) {
-    if (!split.active || !table || split.code.empty() || candidates.empty()) return;
-    const bool strict = split.code.size() > 1;
-    std::vector<Candidate> adjusted;
-    adjusted.reserve(candidates.size());
-    for (auto &candidate : candidates) {
-        if (candidate.text.empty()) continue;
-        const std::u32string text = utf8_to_utf32(candidate.text);
-        if (text.empty()) continue;
-        if (helpcode_matches(*table, split.code, text)) {
-            candidate.score += kHelpcodeBonus;
-            candidate.annotation = candidate.annotation.empty() ? "辅" : candidate.annotation + " 辅";
-        } else if (strict) {
-            continue;
-        }
-        adjusted.push_back(std::move(candidate));
-    }
-    if (!adjusted.empty()) candidates = std::move(adjusted);
-}
-
 void place_completions(std::vector<Candidate> &candidates) {
     std::vector<Candidate> completions;
     std::vector<Candidate> rest;
     for (auto &candidate : candidates) {
-        if (candidate.source == source::kCompletion)
+        if (candidate.source == Source::Completion)
             completions.push_back(std::move(candidate));
         else
             rest.push_back(std::move(candidate));
@@ -139,13 +104,24 @@ void place_completions(std::vector<Candidate> &candidates) {
 }
 
 void apply_learned(std::vector<Candidate> &candidates, const UserDictionary *user) {
-    if (!user || user->empty()) return;
+    if (!user) return;
+    const auto record_of = [user](const Candidate &candidate) {
+        return user->find(dictionary_kind_of(candidate), candidate.key,
+                          candidate.word.empty() ? candidate.text : candidate.word);
+    };
+    candidates.erase(std::remove_if(candidates.begin(), candidates.end(),
+                                    [&](const Candidate &candidate) {
+                                        const UserWord *word = record_of(candidate);
+                                        return word && word->deleted;
+                                    }),
+                     candidates.end());
     for (auto &candidate : candidates) {
-        if (candidate.is_user || candidate.key.empty() || candidate.text.empty()) continue;
-        int32_t learned = user->weight_of(candidate.key, candidate.text);
-        if (learned > 0) {
-            candidate.score += 2.0 + 2.5 * std::log10(static_cast<double>(learned) + 1.0);
-            candidate.is_user = true;
+        const UserWord *word = record_of(candidate);
+        if (!word) continue;
+        candidate.is_user = true;
+        if (candidate.weight == 0 && word->origin != learning::Origin::Learned &&
+            candidate.source.traits().relearned == Relearned::BecomesUser) {
+            candidate.source.relabel_as_user();
         }
     }
 }
@@ -154,36 +130,89 @@ std::string sole_code_word(const std::vector<Candidate> &candidates, const std::
     std::string word;
     size_t found = 0;
     for (const auto &candidate : candidates) {
-        if (candidate.source != source::kWubi || candidate.key != code) continue;
+        if (!from_code_table(candidate) || candidate.key != code) continue;
         word = candidate.text;
         ++found;
     }
     return found == 1 ? word : std::string();
 }
 
+void apply_order(std::vector<Candidate> &candidates, const std::vector<std::string> &texts) {
+    std::vector<size_t> slots;
+    std::vector<Candidate> picked;
+    for (const auto &text : texts) {
+        const auto found = std::find_if(candidates.begin(), candidates.end(), [&](const Candidate &candidate) {
+            return candidate.whole && candidate.text == text;
+        });
+        if (found == candidates.end()) continue;
+        slots.push_back(static_cast<size_t>(found - candidates.begin()));
+        picked.push_back(*found);
+    }
+    std::sort(slots.begin(), slots.end());
+    for (size_t i = 0; i < slots.size(); ++i) candidates[slots[i]] = std::move(picked[i]);
+}
+
+void place_sentence(std::vector<Candidate> &candidates, const Candidate &row) {
+    const auto is_sentence = [](const Candidate &candidate) { return candidate.source == Source::Sentence; };
+    const auto lattice = std::find_if(candidates.begin(), candidates.end(), is_sentence);
+    const auto same = std::find_if(candidates.begin(), candidates.end(), [&](const Candidate &candidate) {
+        return candidate.whole && candidate.text == row.text;
+    });
+    if (same != candidates.end()) {
+        if (!is_sentence(*same)) return;
+        same->annotation += row.annotation;
+        std::rotate(lattice, same, same + 1);
+        return;
+    }
+    const auto at = lattice != candidates.end()
+                        ? lattice
+                        : std::find_if(candidates.begin(), candidates.end(),
+                                       [](const Candidate &candidate) { return !candidate.whole; });
+    candidates.insert(at, row);
+}
+
 void insert_external(std::vector<Candidate> &candidates, std::vector<External> externals, int consumed) {
     std::sort(externals.begin(), externals.end(), [](const External &a, const External &b) {
-        const int first = rank_of(a.source);
-        const int second = rank_of(b.source);
+        const ExternalOrder first = order_of(a.source);
+        const ExternalOrder second = order_of(b.source);
         return std::tie(a.placement, first, a.source) < std::tie(b.placement, second, b.source);
     });
     size_t after_seconds = 0;
     for (const auto &external : externals) {
         const bool present = std::any_of(candidates.begin(), candidates.end(),
                                          [&](const Candidate &c) { return c.text == external.text; });
-        if (present) continue;
+        if (present || external.placement == ExternalPlacement::Promote) continue;
         size_t at = external.placement == ExternalPlacement::PageEnd ? std::min(candidates.size(), kFirstPage - 1)
                                                                      : second_position(candidates, after_seconds);
         const bool follows_english = external.placement == ExternalPlacement::Second && !after_seconds &&
-                                     external.source != kExternalRanks[0].source && at < candidates.size() &&
-                                     candidates[at].source == source::kEnglish;
+                                     order_of(external.source) != ExternalOrder::Cloud && at < candidates.size() &&
+                                     candidates[at].source == Source::English;
         if (follows_english) ++at;
-        candidates.insert(
-            candidates.begin() + static_cast<std::ptrdiff_t>(at),
-            Candidate{external.text, "", external.source, external.annotation, 0.0, consumed, true, 0, false});
+        Candidate row;
+        row.text = external.text;
+        row.key = external.key;
+        row.source = CandidateSource(external.source);
+        row.annotation = external.annotation;
+        row.consumed_raw = consumed;
+        candidates.insert(candidates.begin() + static_cast<std::ptrdiff_t>(at), std::move(row));
         if (external.placement == ExternalPlacement::Second) after_seconds = at + 1;
     }
-    if (candidates.size() > kListLimit) candidates.resize(kListLimit);
+    limit_list(candidates, kListLimit);
+}
+
+void raise_added(std::vector<Candidate> &candidates) {
+    if (candidates.size() <= kFirstPage) return;
+    const auto rest = std::stable_partition(candidates.begin() + kFirstPage, candidates.end(),
+                                            [](const Candidate &c) { return c.spelled_out && c.fixed_position <= 0; });
+    const auto found = static_cast<size_t>(rest - (candidates.begin() + kFirstPage));
+    const size_t raised = std::min(found, kFirstPage - 1);
+    if (raised == 0) return;
+    std::rotate(candidates.begin() + static_cast<std::ptrdiff_t>(kFirstPage - raised), candidates.begin() + kFirstPage,
+                candidates.begin() + static_cast<std::ptrdiff_t>(kFirstPage + raised));
+}
+
+bool leads_with_word(const std::vector<Candidate> &candidates) {
+    return !candidates.empty() && candidates.front().source != Source::Raw;
 }
 
 } // namespace arrangement
