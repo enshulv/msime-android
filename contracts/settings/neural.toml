@@ -1,0 +1,33 @@
+[[setting]]
+key = "association.sentence_neural_keyboard"
+storage = "association.sentence_neural_keyboard"
+type = "bool"
+default = true
+scope = "app"
+secret = false
+title = "神经整句"
+title_en = "Neural sentence ranking"
+page = "candidates"
+section = "拼音"
+section_en = "Pinyin"
+order = 25
+summary = "用本地神经模型从多条整句里挑一条"
+summary_en = "Let an on-device neural model pick among the sentences"
+synonyms = ["整句"]
+synonyms_en = ["sentence"]
+
+[[setting]]
+key = "association.context_candidate_rerank"
+storage = "association.context_candidate_rerank"
+type = "bool"
+default = false
+scope = "app"
+secret = false
+title = "按前文重排候选"
+title_en = "Rank candidates by preceding text"
+page = "candidates"
+section = "拼音"
+section_en = "Pinyin"
+order = 26
+summary = "本地神经模型按已输入的文字调整词库候选顺序"
+summary_en = "An on-device neural model reorders dictionary candidates using the text already typed"

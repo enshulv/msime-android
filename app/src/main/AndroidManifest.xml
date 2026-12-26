@@ -3,9 +3,20 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.VIBRATE" />
 
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
     <queries>
+        <package android:name="app.msime.android.pinyin" />
+        <package android:name="app.msime.android.wubi" />
+        <package android:name="app.msime.android.japanese" />
+        <package android:name="app.msime.android.zhuyin" />
+        <package android:name="app.msime.android.vietnamese" />
+        <package android:name="app.msime.android.tibetan" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
@@ -13,7 +24,7 @@
     </queries>
 
     <application
-        android:name=".data.AppStartup"
+        android:name=".ime.MsimeApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         tools:targetApi="s"
@@ -28,12 +39,95 @@
         <activity
             android:name=".home.HomeActivity"
             android:exported="true"
+            android:label="@string/app_name" />
+
+        <activity-alias
+            android:name=".MainActivityClassic"
+            android:targetActivity=".home.HomeActivity"
+            android:enabled="true"
+            android:exported="true"
             android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".MainActivityForest"
+            android:targetActivity=".home.HomeActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".MainActivitySky"
+            android:targetActivity=".home.HomeActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".MainActivityDusk"
+            android:targetActivity=".home.HomeActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".MainActivityVermilion"
+            android:targetActivity=".home.HomeActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity
+            android:name=".ime.ReleasedDataActivity"
+            android:exported="false"
+            android:label="@string/released_data_title"
+            android:description="@string/released_data_summary">
+            <intent-filter>
+                <action android:name="app.msime.android.action.SETTINGS_ENTRY" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="app.msime.android.action.IMPORT_RELEASED_DATA" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="app.msime.android.settings.PAGE"
+                android:value="data" />
+            <meta-data
+                android:name="app.msime.android.settings.SECTION"
+                android:value="@string/section_backup_entry" />
         </activity>
+
+        <receiver
+            android:name=".upgrade.PackageReplacedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <activity
             android:name=".settings.SettingsActivity"
@@ -53,7 +147,7 @@
                 android:value="data" />
             <meta-data
                 android:name="app.msime.android.settings.SECTION"
-                android:resource="@string/section_dictionary_entry" />
+                android:value="@string/section_dictionary_entry" />
         </activity>
 
         <activity
@@ -69,7 +163,7 @@
                 android:value="about" />
             <meta-data
                 android:name="app.msime.android.settings.SECTION"
-                android:resource="@string/section_about_entry" />
+                android:value="@string/section_about_entry" />
         </activity>
 
         <activity
@@ -87,6 +181,41 @@
                 android:name="app.msime.android.settings.SECTION"
                 android:resource="@string/statistics_title" />
         </activity>
+
+        <activity
+            android:name=".home.OptionalResourcesActivity"
+            android:exported="false"
+            android:label="@string/resources_title"
+            android:description="@string/resources_summary">
+            <intent-filter>
+                <action android:name="app.msime.android.action.SETTINGS_ENTRY" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="app.msime.android.settings.PAGE"
+                android:value="data" />
+            <meta-data
+                android:name="app.msime.android.settings.SECTION"
+                android:resource="@string/resources_title" />
+        </activity>
+
+        <activity-alias
+            android:name=".home.JapaneseDictionaryEntry"
+            android:targetActivity=".home.OptionalResourcesActivity"
+            android:exported="false"
+            android:label="@string/resources_title"
+            android:description="@string/resources_summary">
+            <intent-filter>
+                <action android:name="app.msime.android.action.SETTINGS_ENTRY" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="app.msime.android.settings.PAGE"
+                android:value="language" />
+            <meta-data
+                android:name="app.msime.android.settings.SECTION"
+                android:resource="@string/section_japanese_entry" />
+        </activity-alias>
 
         <activity
             android:name=".home.DiagnosticLogActivity"
@@ -135,10 +264,26 @@
                 android:value="keyboard" />
             <meta-data
                 android:name="app.msime.android.settings.SECTION"
-                android:value="工具栏" />
+                android:resource="@string/section_toolbar_entry" />
             <meta-data
                 android:name="app.msime.android.settings.SYNONYMS"
-                android:value="单手" />
+                android:resource="@string/synonyms_one_handed" />
+        </activity>
+
+        <activity
+            android:name=".home.CredentialResetActivity"
+            android:exported="false"
+            android:label="@string/credential_reset_title"
+            android:description="@string/credential_reset_summary">
+            <intent-filter>
+                <action android:name="app.msime.android.action.SETTINGS_ENTRY" />
+            </intent-filter>
+            <meta-data
+                android:name="app.msime.android.settings.PAGE"
+                android:value="online" />
+            <meta-data
+                android:name="app.msime.android.settings.SECTION"
+                android:resource="@string/section_credentials_entry" />
         </activity>
 
         <activity
@@ -154,11 +299,141 @@
                 android:value="keyboard" />
             <meta-data
                 android:name="app.msime.android.settings.SECTION"
-                android:value="手势" />
+                android:resource="@string/section_gestures_entry" />
+        </activity>
+
+        <activity
+            android:name=".home.TranslationFileActivity"
+            android:exported="false"
+            android:label="@string/custom_translation_title"
+            android:description="@string/custom_translation_summary">
+            <intent-filter>
+                <action android:name="app.msime.android.action.SETTINGS_ENTRY" />
+            </intent-filter>
+            <meta-data
+                android:name="app.msime.android.settings.PAGE"
+                android:value="data" />
+            <meta-data
+                android:name="app.msime.android.settings.SECTION"
+                android:value="@string/section_dictionary_entry" />
+        </activity>
+
+        <activity
+            android:name=".online.AiAccountActivity"
+            android:exported="false"
+            android:label="@string/ai_account_title">
+            <intent-filter>
+                <action android:name="app.msime.android.action.SETTINGS_ENTRY" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="app.msime.android.action.AI_ACCOUNT" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="app.msime.android.settings.PAGE" android:value="online" />
+            <meta-data android:name="app.msime.android.settings.SECTION" android:resource="@string/section_ai_entry" />
+        </activity>
+
+        <activity
+            android:name=".home.ShuangpinLayoutsActivity"
+            android:exported="false"
+            android:label="@string/custom_layouts_title"
+            android:description="@string/custom_layouts_summary">
+            <intent-filter>
+                <action android:name="app.msime.android.action.SETTINGS_ENTRY" />
+            </intent-filter>
+            <meta-data
+                android:name="app.msime.android.settings.PAGE"
+                android:value="language" />
+            <meta-data
+                android:name="app.msime.android.settings.SECTION"
+                android:resource="@string/section_schema_entry" />
+            <meta-data
+                android:name="app.msime.android.settings.SYNONYMS"
+                android:resource="@string/synonyms_layouts" />
+        </activity>
+
+        <activity
+            android:name=".home.ShuangpinLayoutEditorActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".home.HelpcodeTablesActivity"
+            android:exported="false"
+            android:label="@string/custom_tables_title"
+            android:description="@string/custom_tables_summary">
+            <intent-filter>
+                <action android:name="app.msime.android.action.SETTINGS_ENTRY" />
+            </intent-filter>
+            <meta-data
+                android:name="app.msime.android.settings.PAGE"
+                android:value="language" />
+            <meta-data
+                android:name="app.msime.android.settings.SECTION"
+                android:resource="@string/section_helpcode_entry" />
+            <meta-data
+                android:name="app.msime.android.settings.ORDER"
+                android:value="405" />
+            <meta-data
+                android:name="app.msime.android.settings.SYNONYMS"
+                android:resource="@string/synonyms_tables" />
+        </activity>
+
+        <activity
+            android:name=".home.BackupActivity"
+            android:exported="false"
+            android:label="@string/backup_title"
+            android:description="@string/backup_summary">
+            <intent-filter>
+                <action android:name="app.msime.android.action.SETTINGS_ENTRY" />
+            </intent-filter>
+            <meta-data android:name="app.msime.android.settings.PAGE" android:value="data" />
+            <meta-data android:name="app.msime.android.settings.SECTION" android:resource="@string/section_backup_entry" />
+        </activity>
+
+        <activity
+            android:name=".home.SyncActivity"
+            android:exported="false"
+            android:label="@string/sync_title"
+            android:description="@string/sync_summary">
+            <intent-filter>
+                <action android:name="app.msime.android.action.SETTINGS_ENTRY" />
+            </intent-filter>
+            <meta-data android:name="app.msime.android.settings.PAGE" android:value="data" />
+            <meta-data android:name="app.msime.android.settings.SECTION" android:resource="@string/section_backup_entry" />
         </activity>
 
         <service
-            android:name=".core.MsimeInputService"
+            android:name=".services.sync.SyncJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <activity
+            android:name=".home.VoiceCheckActivity"
+            android:exported="false"
+            android:label="@string/voice_check_title"
+            android:description="@string/voice_check_summary">
+            <intent-filter>
+                <action android:name="app.msime.android.action.SETTINGS_ENTRY" />
+            </intent-filter>
+            <meta-data
+                android:name="app.msime.android.settings.PAGE"
+                android:value="voice" />
+            <meta-data
+                android:name="app.msime.android.settings.SECTION"
+                android:value="@string/section_voice" />
+        </activity>
+
+        <activity
+            android:name=".home.MicPermissionActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <service
+            android:name=".MSIMEInputService"
             android:exported="true"
             android:label="${imeLabel}"
             android:theme="@style/Theme.Msime.Ime"

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="custom_translation_title">自定义翻译文件</string>
+    <string name="custom_translation_summary">用自己的文件覆盖内置的中英翻译</string>
+    <string name="custom_translation_format">每行：源词、Tab、译文。UTF-8 文本，英文源词写小写</string>
+    <string name="custom_translation_current">当前文件</string>
+    <string name="custom_translation_counts">%1$d 条，坏行 %2$d 行</string>
+    <string name="custom_import">导入文件</string>
+    <string name="custom_export">导出</string>
+    <string name="custom_delete">删除</string>
+    <string name="custom_delete_confirm">删除 %1$s？</string>
+    <string name="custom_exported">已导出</string>
+    <string name="custom_export_failed">导出失败</string>
+    <string name="custom_imported">导入完成</string>
+    <string name="custom_import_failed">没有导入</string>
+    <string name="custom_too_large">文件过大</string>
+    <string name="custom_unreadable">文件读不出来，需要 UTF-8 文本</string>
+    <string name="custom_bad_name">文件名不能以 . 开头，不能含 / \\ : * ? \" &lt; &gt; |，请改名</string>
+    <string name="custom_exists">同名内容已经存在</string>
+    <string name="custom_replace">覆盖</string>
+    <string name="custom_rename">改名</string>
+    <string name="custom_layouts_title">自定义双拼方案</string>
+    <string name="custom_layouts_summary">选择、新建、编辑、导入导出双拼方案</string>
+    <string name="custom_tables_title">辅助码方案</string>
+    <string name="custom_tables_summary">选择码表，导入导出自定义辅助码</string>
+    <string name="custom_builtin">内置方案</string>
+    <string name="custom_mine">自定义</string>
+    <string name="custom_in_use">使用中</string>
+    <string name="custom_use">使用</string>
+    <string name="custom_edit">编辑</string>
+    <string name="custom_save">保存</string>
+    <string name="custom_saved">已保存</string>
+    <string name="custom_not_saved">没有保存</string>
+    <string name="custom_layout_new">从内置方案新建</string>
+    <string name="custom_layout_from">以哪一套为起点</string>
+    <string name="custom_layout_name">方案文件名</string>
+    <string name="custom_layout_broken">有错误，不能使用</string>
+    <string name="custom_layout_errors">查看错误</string>
+    <string name="custom_layout_failed">%1$s 没有生效，现在按小鹤：%2$s</string>
+    <string name="custom_layout_missing">选中的自定义方案不见了，现在按小鹤</string>
+    <string name="custom_layout_delete_used">%1$s 正在使用，删除后回到小鹤。删除？</string>
+    <string name="custom_table_quanpin">全拼辅助码用</string>
+    <string name="custom_table_shuangpin">双拼辅助码用</string>
+    <string name="custom_table_missing">文件不见了，现在按蓝天小雨点</string>
+    <string name="custom_table_format">txt、yaml、yml，一行一个「字=码」</string>
+    <string name="custom_table_delete_used">%1$s 正在使用，删除后回到蓝天小雨点。删除？</string>
+    <string-array name="custom_builtin_tables">
+        <item>自然码</item>
+        <item>小鹤</item>
+        <item>蓝天小雨点</item>
+        <item>首右 2.0</item>
+        <item>首右 Plus</item>
+        <item>拼音加加</item>
+    </string-array>
+    <item name="custom_layout_text" type="id" />
+    <string name="custom_layout_in_use">自定义：%1$s</string>
+    <string name="custom_table_stored">收了 %1$d 个字，跳过 %2$d 行</string>
+    <string name="custom_translations_stored">%1$d 条</string>
+    <string name="custom_translations_stored_partly">%1$d 条，坏行 %2$d 行：%3$s</string>
+    <string name="custom_write_failed">写入失败</string>
+    <string name="custom_layout_too_large">方案文件超过 64 KiB</string>
+    <string name="custom_no_usable_line">没有一行可用</string>
+    <string name="custom_no_table_line">没有一行可用，%1$s不是「字=码」的写法</string>
+    <string name="custom_no_translation_line">没有一行可用，%1$s不是「源词&lt;Tab&gt;译文」</string>
+    <string name="custom_lines">第 %1$s 行</string>
+    <string name="custom_lines_and_more">第 %1$s 等行</string>
+</resources>

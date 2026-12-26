@@ -12,7 +12,18 @@ void msime_destroy(MsimeSession *session);
 // Loads dictionaries. Returns 1 on success (pinyin dictionary loaded).
 int msime_init(MsimeSession *session, const char *pinyin_dict_path, const char *english_dict_path,
                const char *user_data_directory);
+// Switches to the user data in another directory.
+int msime_set_user_data(MsimeSession *session, const char *user_data_directory);
+int msime_fix_candidate(MsimeSession *session, const char *text, int position);
+int msime_candidate_actions(MsimeSession *session, int index);
+int msime_fixed_position(MsimeSession *session, int index);
+int msime_export_user_data(MsimeSession *session, const char *path);
+int msime_merge_user_data(MsimeSession *session, const char *snapshot_path, const char *seeds_directory);
+int msime_clear_user_data(MsimeSession *session);
+// Imports a pre-journal word list, once per file name. Returns 1 when nothing is left to import from that path.
 int msime_import_user_dictionary(MsimeSession *session, const char *legacy_path);
+int msime_unimported_user_lines(MsimeSession *session);
+// Imports "code\ttext" lines. Returns 1 once they are durably stored, so the caller may drop its copy.
 int msime_import_quick_phrases(MsimeSession *session, const char *lines);
 
 // Loads the optional wubi86 table. Returns 1 on success.
@@ -79,10 +90,8 @@ int msime_delete_candidate(MsimeSession *session, const char *text);
 int msime_pin_candidate(MsimeSession *session, const char *text);
 
 const char *msime_punctuation(MsimeSession *session, char ch);
-const char *msime_closing_pair(MsimeSession *session, char ch);
 void msime_reset_punctuation(MsimeSession *session);
 void msime_save_user_dictionary(MsimeSession *session);
-void msime_set_context(MsimeSession *session, const char *context);
 
 // Quick phrases: each entry is "code\ttext".
 void msime_add_quick_phrase(MsimeSession *session, const char *code, const char *text);

@@ -19,6 +19,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import app.msime.android.R
 import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 
@@ -27,6 +28,7 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
         fun onEntryTap(text: String)
         fun onEntryLongPress(text: String)
         fun onDeleteAll()
+        fun onTurnOn()
         fun onClose()
         fun onBackspace()
         fun onSpace()
@@ -52,7 +54,6 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
     private val turnOnView: TextView
     private var off = false
     private var keptWhileOff = false
-    var onTurnOn: () -> Unit = {}
     private val actionBar: LinearLayout
 
     private var listener: Listener? = null
@@ -68,20 +69,20 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
         header.gravity = Gravity.CENTER_VERTICAL
         header.setPadding(dp(14f), 0, dp(8f), 0)
         titleView = TextView(context)
-        titleView.text = "剪贴板"
+        titleView.text = context.getString(R.string.clipboard_title)
         titleView.setTextColor(colorText)
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
         titleView.typeface = medium
         header.addView(titleView, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         deleteAllView = TextView(context)
-        deleteAllView.text = "清空"
+        deleteAllView.text = context.getString(R.string.clipboard_clear)
         deleteAllView.setTextColor(colorAccent)
         deleteAllView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
         deleteAllView.setPadding(dp(10f), dp(8f), dp(10f), dp(8f))
         deleteAllView.setOnClickListener { listener?.onDeleteAll() }
         header.addView(deleteAllView)
         closeView = TextView(context)
-        closeView.text = "收起"
+        closeView.text = context.getString(R.string.panel_collapse)
         closeView.setTextColor(colorAccent)
         closeView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
         closeView.setPadding(dp(10f), dp(8f), dp(10f), dp(8f))
@@ -102,6 +103,7 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         )
         emptyView = TextView(context)
+        emptyView.text = context.getString(R.string.clipboard_empty)
         emptyView.setTextColor(colorHint)
         emptyView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
         emptyView.typeface = regular
@@ -110,13 +112,14 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
         addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         addView(emptyView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         turnOnView = TextView(context)
-        turnOnView.text = "去打开"
+        turnOnView.text = context.getString(R.string.clipboard_turn_on)
         turnOnView.setTextColor(colorAccent)
         turnOnView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
         turnOnView.typeface = medium
         turnOnView.gravity = Gravity.CENTER
+        turnOnView.setPadding(dp(16f), dp(10f), dp(16f), dp(10f))
         turnOnView.visibility = View.GONE
-        turnOnView.setOnClickListener { onTurnOn() }
+        turnOnView.setOnClickListener { listener?.onTurnOn() }
         addView(turnOnView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44f)))
 
         actionBar = LinearLayout(context)
@@ -130,9 +133,9 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
     private fun buildActionBar() {
         actionBar.removeAllViews()
         addActionButton("ABC", 1.1f) { listener?.onBackToKeyboard() }
-        addActionButton("删除", 1.2f) { listener?.onBackspace() }
-        addActionButton("空格", 2.6f) { listener?.onSpace() }
-        addActionButton("回车", 1.2f) { listener?.onEnter() }
+        addActionButton(context.getString(R.string.panel_delete), 1.2f) { listener?.onBackspace() }
+        addActionButton(context.getString(R.string.panel_space), 2.6f) { listener?.onSpace() }
+        addActionButton(context.getString(R.string.panel_enter), 1.2f) { listener?.onEnter() }
     }
 
     private fun addActionButton(label: String, weight: Float, action: () -> Unit) {
@@ -150,6 +153,11 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
         val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, weight)
         lp.setMargins(dp(4f), dp(2f), dp(4f), dp(2f))
         actionBar.addView(tv, lp)
+    }
+
+    fun embed() {
+        titleView.visibility = View.INVISIBLE
+        closeView.visibility = View.GONE
     }
 
     fun setListener(listener: Listener?) {
@@ -197,7 +205,7 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
     }
 
     private fun render() {
-        emptyView.text = if (off) "剪贴板历史没有打开" else "剪贴板历史为空\n复制文本后会显示在这里"
+        emptyView.text = context.getString(if (off) R.string.clipboard_off else R.string.clipboard_empty)
         turnOnView.visibility = if (off) View.VISIBLE else View.GONE
         list.removeAllViews()
         val empty = entries.isEmpty()
@@ -206,8 +214,7 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
         deleteAllView.visibility = if (empty && !(off && keptWhileOff)) View.GONE else View.VISIBLE
         for (entry in entries) {
             val row = TextView(context)
-            val prefix = if (entry.pinned) "置顶 · " else ""
-            row.text = prefix + entry.text
+            row.text = if (entry.pinned) context.getString(R.string.clipboard_pinned, entry.text) else entry.text
             row.setTextColor(colorText)
             row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             row.typeface = regular

@@ -1,6 +1,7 @@
 package app.msime.android.clipboard
 
 import app.msime.android.testing.FakeContext
+import app.msime.android.testing.permit
 import java.util.Base64
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -24,10 +25,45 @@ class ClipboardHistoryTest {
     private fun history() = ClipboardHistory(context)
 
     @Test
+    fun normalizeStripsOnlyTrailingNulAndCarriageReturn() {
+        assertEquals("", ClipboardHistory.normalizeText(null))
+        assertEquals("a\r\nb", ClipboardHistory.normalizeText("a\r\nb\r\u0000\r"))
+        assertEquals("a\n", ClipboardHistory.normalizeText("a\n"))
+        assertEquals(" a ", ClipboardHistory.normalizeText(" a "))
+        assertEquals("", ClipboardHistory.normalizeText("\r\u0000"))
+    }
+
+    @Test
+    fun normalizeCutsAtTenThousandCharactersWithoutSplittingPairs() {
+        assertEquals(10000, ClipboardHistory.normalizeText("a".repeat(10001)).length)
+        assertEquals(10000, ClipboardHistory.normalizeText("a".repeat(10000)).length)
+        val pair = "\uD83D\uDE00"
+        assertEquals("a".repeat(9999) + pair, ClipboardHistory.normalizeText("a".repeat(9999) + pair + "b"))
+    }
+
+    @Test
+    fun validityFollowsJavaTrimRules() {
+        assertFalse(ClipboardHistory.isValid(null))
+        assertFalse(ClipboardHistory.isValid(""))
+        assertFalse(ClipboardHistory.isValid(" \t\n\u0001"))
+        assertTrue(ClipboardHistory.isValid("\u3000"))
+        assertTrue(ClipboardHistory.isValid("\u00a0"))
+        assertFalse(ClipboardHistory.isValid("a\u0000b"))
+    }
+
+    @Test
+    fun validityBoundsCodePointsAndUtf8Bytes() {
+        assertTrue(ClipboardHistory.isValid("a".repeat(10000)))
+        assertFalse(ClipboardHistory.isValid("a".repeat(10001)))
+        assertTrue(ClipboardHistory.isValid("\uD83D\uDE00".repeat(10000)))
+        assertFalse(ClipboardHistory.isValid("\uD83D\uDE00".repeat(10001)))
+    }
+
+    @Test
     fun storedFormatIsBase64LinesOfFlagTimestampText() {
         seed("T\t5000000000000\told")
         val history = history()
-        assertTrue(history.add("new\tline\ntwo\r"))
+        assertTrue(history.add(permit, "new\tline\ntwo\r"))
         assertEquals(listOf("T\t5000000000001\tnew\tline\ntwo", "T\t5000000000000\told"), storedRecords())
         assertTrue(history.setPinned("old", true))
         assertEquals(listOf("P\t5000000000000\told", "T\t5000000000001\tnew\tline\ntwo"), storedRecords())
@@ -54,19 +90,19 @@ class ClipboardHistoryTest {
     fun addingAgainMovesToTheTopAndKeepsThePin() {
         seed("P\t2\tpinned", "T\t1\tother")
         val history = history()
-        assertTrue(history.add("fresh"))
-        assertTrue(history.add("pinned"))
+        assertTrue(history.add(permit, "fresh"))
+        assertTrue(history.add(permit, "pinned"))
         assertEquals(listOf("pinned", "fresh", "other"), history.entries())
         assertTrue(history.isPinned("pinned"))
-        assertTrue(history.add("other"))
+        assertTrue(history.add(permit, "other"))
         assertEquals(listOf("pinned", "other", "fresh"), history.entries())
     }
 
     @Test
     fun rejectedTextIsNotStored() {
         val history = history()
-        assertFalse(history.add("  "))
-        assertFalse(history.add(""))
+        assertFalse(history.add(permit, "  "))
+        assertFalse(history.add(permit, ""))
         assertEquals(emptyList<String>(), history.entries())
         assertTrue(values.isEmpty())
     }
@@ -83,16 +119,35 @@ class ClipboardHistoryTest {
     }
 
     @Test
+    fun nonPositiveLimitFallsBackToTheDefault() {
+        val history = history()
+        assertEquals(50, history.limit())
+        history.setLimit(0)
+        assertEquals(50, history.limit())
+        history.setLimit(-4)
+        assertEquals(50, history.limit())
+    }
+
+    @Test
     fun aFullHistoryMakesRoomForTheNewestEntry() {
         val history = history()
-        repeat(55) { assertTrue(history.add("item $it")) }
+        repeat(55) { assertTrue(history.add(permit, "item $it")) }
         assertEquals(50, history.entries().size)
         assertEquals(listOf("item 54", "item 53"), history.entries().take(2))
         assertEquals("item 5", history.entries().last())
         assertTrue(history.setPinned("item 5", true))
-        assertTrue(history.add("after pin"))
+        assertTrue(history.add(permit, "after pin"))
         assertEquals(listOf("item 5", "after pin", "item 54"), history.entries().take(3))
         assertEquals("item 7", history.entries().last())
+    }
+
+    @Test
+    fun pinsThatFillTheLimitAreNeverEvictedForANewEntry() {
+        seed("P\t1\tp1", "P\t2\tp2")
+        val history = history()
+        history.setLimit(2)
+        history.add(permit, "new")
+        assertEquals(listOf("p2", "p1"), history.entries())
     }
 
     @Test
@@ -111,9 +166,18 @@ class ClipboardHistoryTest {
     }
 
     @Test
+    fun entryListIsACopy() {
+        val history = history()
+        history.add(permit, "a")
+        val copy = history.entryList()
+        history.clear()
+        assertEquals(1, copy.size)
+    }
+
+    @Test
     fun entriesClearedElsewhereDoNotComeBack() {
         val keyboard = ClipboardHistory(context)
-        keyboard.add("旧内容")
+        keyboard.add(permit, "旧内容")
         ClipboardHistory(context).clear()
         keyboard.setLimit(50)
         assertEquals(emptyList<String>(), keyboard.entries())

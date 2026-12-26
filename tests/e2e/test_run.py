@@ -91,9 +91,9 @@ class Recording:
     def shell(self, command, data=None, check=True):
         self.commands.append(command)
         if command.startswith("ime list"):
-            return driver.IME
+            return driver.PACKAGE + "/app.msime.android.MSIMEInputService"
         if "default_input_method" in command:
-            return driver.IME
+            return driver.PACKAGE + "/app.msime.android.MSIMEInputService"
         return ""
 
     def run_as(self, command, data=None, check=True):

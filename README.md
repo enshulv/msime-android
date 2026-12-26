@@ -1,9 +1,9 @@
+
+<!-- 不在本仓：quanpin/quanpin_utils.cpp quanpin/fuzzy_pinyin.h contracts/punctuation/policy.h core/punctuation_policy.cpp shuangpin/shuangpin_profile.cpp crates/engine/src/nine_key.rs japanese/romaji_converter.cpp -->
+<!-- 不在本仓：data/theme/Theme.kt ThemePreset.kt ThemePrefs.kt data/InputFeedbacks.kt input/keyboard/KeyView.kt CustomGestureView.kt KeyDefPreset.kt crates/client-core/src/clipboard.rs -->
 > **WIP (Work In Progress)** — 本项目仍在开发中，功能与界面持续迭代，暂不保证稳定性。
 
 # msime-android（水杉输入法）
-
-<!-- 不在本仓：MSIME-Windows/scripts/build-dictionary.py quanpin/quanpin_utils.cpp quanpin/fuzzy_pinyin.h contracts/punctuation/policy.h core/punctuation_policy.cpp shuangpin/shuangpin_profile.cpp crates/engine/src/nine_key.rs japanese/romaji_converter.cpp -->
-<!-- 不在本仓：data/theme/Theme.kt ThemePreset.kt ThemePrefs.kt data/InputFeedbacks.kt input/keyboard/KeyView.kt CustomGestureView.kt KeyDefPreset.kt crates/client-core/src/clipboard.rs -->
 
 一个**纯 Android 输入法**：中文名「水杉输入法」，英文名 msime-android；Material 3 界面（AndroidX + Material Components）+ 原生 C++17 输入引擎（JNI）。
 
@@ -58,9 +58,8 @@ msime-android/
 │       │   ├── dictionary/       # DictionaryActivity（用户词库/快捷短语管理）
 │       │   └── home/             # HomeActivity（启用引导/状态检查）
 │       ├── res/                  # 布局、字符串、主题、method.xml、图标
-│       └── assets/dict/          # 词库：pinyin.msd / english.msd / wubi86.msd
-├── tools/build_dict.py           # 从 MSIME-Windows 的 SQLite 词库导出 .dict
-├── tools/dictionary/             # 打包格式 .msd；convert.py 把 build_dict.py 的产物换成随包的格式
+│       └── assets/dict/          # 词库 *.msd 与表情、颜文字、符号表
+├── tools/dictionary/             # 从锁定来源生成 .msd 词库
 └── tests/                        # 主机端 C++ 测试（无需 Android SDK）
 ```
 
@@ -70,7 +69,7 @@ msime-android/
 - 全拼（26 键）、双拼（9 套方案可切换）
 - 九宫格（9 键）、14 键、18 键（按字母归组的组码键盘，与 msime 的 `KeyGrid` 一致）
 - 五笔 86 / 98 / 新世纪（码表来自 MSIME-Windows `msime.db` 的 `wubi86` / `wubi98` / `wubixsj` 表，设置中切换）
-- 注音（大千 bopomofo 键盘，声母/介音/韵母/声调键，`zhuyin.msd` 9 万条）
+- 注音（大千 bopomofo 键盘，声母/介音/韵母/声调键，`zhuyin.msd` 约 19 万条）
 - 辅助码（形码筛选）：自然码 / 小鹤 / 蓝天小雨点 / 首右 2.0 / 首右 Plus / 拼音加加
   （全拼末尾大写字母：单码 `aE` 优先匹配、双码 `aEK` 严格筛选；词表来自 MSIME-Windows `helpcodes/`）
 - 简拼与全拼混拼（`nh`、`nhao`、`zhly` 等，基于词库 `jp` 索引 + token 过滤）
@@ -93,7 +92,7 @@ msime-android/
 - 表情面板按类别分页（表情/人物/动物/食物/活动/旅行/物品/符号/旗帜，共 1935 个 emoji）
 - 符号面板 10 组（标点/数学/序号/单位/箭头/字母/假名/部件/数符/杂项，约 4800 个符号）
 - 智能标点：中文标点后按空格自动转为英文标点并消耗空格
-- 输入统计（仅本机，默认关闭，从旧版带计数升级的保持开启）：字数、活跃时长、按键与选词次数，从设置里的「输入统计」进页面开关、查看、清空
+- 输入统计（仅本机）：字符数、按键数、输入时长，可在设置中查看/清空
 - 异步初始化：资源拷贝与词库加载在后台线程，键盘先出现，加载期间显示「词库加载中…」
 - 深色模式配色、按键震动反馈
 
@@ -158,55 +157,29 @@ msime-android/
 
 ## 构建
 
-### 开发环境
-
-先装 Git 和 Python 3.11 以上，再让自检列出还缺什么、每一项怎么装（Windows 上命令是 `python`）：
-
-```bash
-python3 -B tools/gate.py --doctor
-```
-
-需要的工具：CMake 3.18 以上、make、g++、JDK 17（到 21）、Android SDK（platform 34、SDK 里的 CMake 3.22.1、接受许可）、
-clang-format 18、ktlint 1.8.0（`bash tools/install-ktlint.sh`）。只在模拟器或真机上验证时另需 adb、emulator 和系统镜像。
-NDK 由 Gradle 在首次构建时自动下载。
-
-| 系统 | 能做什么 |
-|---|---|
-| Linux | 全部。CI 跑在 Ubuntu 上 |
-| macOS | 系统自带的 gcov 是 LLVM 版本，完整闸门里的覆盖率一步需要 GCC 的 gcov。macOS 没有持续验证 |
-| Windows | 引擎测试要 g++ 和 make，在 WSL2 里做；单元测试和构建 APK 用 `gradlew.bat` |
-
-克隆后运行一次 `tools/setup-hooks.sh`，让提交和推送自动跑闸门。各道闸门查什么见 [docs/quality-gates.md](docs/quality-gates.md)。
-
 ### 1. 重新生成词库（可选，已随仓库提供）
 
-词库源数据统一使用同组织仓库 [`metasequoiaime/msime-seed-dicts`](https://github.com/metasequoiaime/msime-seed-dicts)
-（`sources/`、`custom/`），不要使用来源不明的旧词库或本地临时导出。固定 seed-dicts commit 并保留其
-`NOTICE.md` 与 `upstream.lock.json`；各上游词库保留各自许可与署名（rime-ice GPL-3.0、万象 CC BY 4.0、
-SCOWL、ECDICT MIT 等）。
-
-当前流程先由 `MSIME-Windows/scripts/build-dictionary.py` 读取 seed-dicts 生成 SQLite，再导出 Android 资产：
+词库由 `tools/dictionary/` 从锁定来源生成：同组织仓库 [`msime-seed-dicts`](https://github.com/metasequoiaime/msime-seed-dicts)
+加 `tools/dictionary/sources.lock.json` 里按 SHA256 锁定的上游文件。各上游词库保留各自许可与署名。
 
 ```bash
-# 1) 克隆词库种子仓（与本仓、MSIME-Windows 同级）
-git clone https://github.com/metasequoiaime/msime-seed-dicts ../msime-seed-dicts
-# 2) 用 seed-dicts 构建 MSIME-Windows 的 SQLite 词库（依赖见 MSIME-Windows 贡献指南）
-python3 ../MSIME-Windows/scripts/build-dictionary.py --dictionary ../msime-seed-dicts
-# 3) 导出 Android 紧凑二进制词库
-python3 tools/build_dict.py ../MSIME-Windows/MetasequoiaImeDict/out app/src/main/assets/dict
+python3 tools/dictionary/fetch.py
+python3 tools/dictionary/build.py --seed ../msime-seed-dicts --out <仓外目录>
 ```
 
-导出策略见 `tools/build_dict.py`：按长度与权重截断，约 26.8 万拼音词条 / 6 万英文词 / 9 万五笔码（合计约 13 MB）。
-如需完全摆脱 Windows 仓构建链路，可另开 issue 直接接入 `msime-seed-dicts` 构建器。
+把生成目录顶层的 `.msd` 拷进 `app/src/main/assets/dict/`，登记见 [docs/assets.md](docs/assets.md)。
 
 ### 2. 构建 APK
 
+需要 Android SDK（platform 34、build-tools）与 NDK（CMake 3.22+）：
+
 ```bash
+gradle wrapper            # 首次生成 gradle wrapper（或用 Android Studio 打开）
 bash gradlew assembleDebug   # 输出 app/build/outputs/apk/debug/app-debug.apk
 ```
 
 NDK 构建由 `app/src/main/cpp/CMakeLists.txt` 驱动：把 `engine/src/*.cpp` 与 `jni_bridge.cpp` 编成 `libmsime.so`
-（`ANDROID_STL=c++_static`，仅依赖 `log`），ABI 为 `arm64-v8a`、`armeabi-v7a`、`x86_64`。
+（`ANDROID_STL=c++_static`，仅依赖 `log`），ABI 默认 `arm64-v8a` / `armeabi-v7a`。
 
 ### 2.1 在模拟器上运行（x86_64）
 
@@ -257,13 +230,13 @@ JNI 只是薄封装（`jni_bridge.cpp` → `capi.cpp`），因此同一套引擎
 |---|---|
 | `syllables.cpp` 音节表、切分图、ü 归一 | MSIME-Windows `quanpin/quanpin_utils.cpp` |
 | `fuzzy.cpp` 模糊音规则与权重 | MSIME-Windows `quanpin/fuzzy_pinyin.h` |
-| `punctuation/policy.cpp` 中文标点策略 | MSIME-Windows `contracts/punctuation/policy.h` + `core/punctuation_policy.cpp` |
+| `punctuation.cpp` 中文标点策略 | MSIME-Windows `contracts/punctuation/policy.h` + `core/punctuation_policy.cpp` |
 | `shuangpin.cpp` 9 套方案 | MSIME-Windows `shuangpin/shuangpin_profile.cpp` |
 | `nine_key.cpp` 键盘分组、SpellingTable、波束/先验 | msime `crates/engine/src/nine_key.rs` |
 | `lattice.cpp` 简拼混拼、整句、前缀补全、打分 | msime `crates/engine` + MSIME-Windows `quanpin/` |
 | `modes/` 日期时间/V 模式/Emoji/符号 | MSIME-Windows `local_modes/`、msime `local/` |
 | `japanese.cpp` 罗马音表 | MSIME-Windows `japanese/romaji_converter.cpp` |
-| 词库数据（`pinyin.msd`/`english.msd`/`wubi86.msd`） | MSIME-Windows `MetasequoiaImeDict/out/msime.db`、`english.db` |
+| 词库数据（`*.msd`） | `msime-seed-dicts` 与 `tools/dictionary/sources.lock.json` 里的上游 |
 | `ThemeManager` 键盘主题 / 令牌 | fcitx5-android `data/theme/Theme.kt`、`ThemePreset.kt`、`ThemePrefs.kt` |
 | `InputFeedbacks` 按键反馈 | fcitx5-android `data/InputFeedbacks.kt` |
 | `KeyPopup` / `KeyboardView` 交互 | fcitx5-android `input/popup/*`、`input/keyboard/KeyView.kt`、`CustomGestureView.kt`、`KeyDefPreset.kt` |

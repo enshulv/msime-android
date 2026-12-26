@@ -58,7 +58,9 @@ def android_command():
     if missing:
         return "缺少 " + "、".join(missing) + "（三种系统的装法：tools/gate.sh --doctor）"
     wrapper = [os.path.join(ROOT, "gradlew.bat")] if os.name == "nt" else ["bash", "gradlew"]
-    return wrapper + ["testDebugUnitTest", "assembleDebug", "assembleDebugAndroidTest", "lintDebug", "--continue", "--console=plain"]
+    return [wrapper + ["testDebugUnitTest", "assembleDebug", "assembleDebugAndroidTest",
+                       "lintDebug", "--continue", "--console=plain"],
+            wrapper + ["testDebugUnitTest", "-PandroidNine", "--console=plain"]]
 
 
 def steps(quick):
@@ -87,9 +89,13 @@ def run(name, command):
     started = time.monotonic()
     if isinstance(command, str):
         return name, SKIPPED if command.startswith("跳过") else 1, command, 0.0
-    result = subprocess.run(command, cwd=ROOT, capture_output=True, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
-    output = (result.stdout + result.stderr).decode("utf-8", "replace").strip()
-    return name, result.returncode, output, time.monotonic() - started
+    code, output = 0, ""
+    for part in command if isinstance(command[0], list) else [command]:
+        result = subprocess.run(part, cwd=ROOT, capture_output=True,
+                                env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+        code = code or result.returncode
+        output += (result.stdout + result.stderr).decode("utf-8", "replace")
+    return name, code, output.strip(), time.monotonic() - started
 
 
 def main():

@@ -10,8 +10,15 @@ effect = "none"
 secret = false
 windows_default = "kana"
 title = "日语候选预编辑样式"
+title_en = "Japanese preedit in candidates"
 member = "japanese_candidate_style"
 cpp_type = "JapanesePreeditStyle"
+page = "language"
+section = "日语"
+section_en = "Japanese"
+order = 42
+labels = ["键入字母", "分段", "假名"]
+labels_en = ["Typed letters", "Segmented", "Kana"]
 
 [[setting]]
 key = "input.japanese_edit_by_kana"
@@ -23,7 +30,14 @@ effect = "requery"
 secret = false
 windows_default = true
 title = "日语按假名编辑"
+title_en = "Edit Japanese by kana"
 member = "japanese_edit_by_kana"
+page = "language"
+section = "日语"
+section_en = "Japanese"
+order = 43
+summary = "退格和移动光标按假名为单位"
+summary_en = "Backspace and cursor movement work kana by kana"
 
 [[setting]]
 key = "input.japanese_inline_style"
@@ -37,8 +51,46 @@ effect = "none"
 secret = false
 windows_default = "kana"
 title = "日语行内预编辑样式"
+title_en = "Japanese inline preedit"
 member = "japanese_inline_style"
 cpp_type = "JapanesePreeditStyle"
+page = "language"
+section = "日语"
+section_en = "Japanese"
+order = 41
+labels = ["键入字母", "分段", "假名"]
+labels_en = ["Typed letters", "Segmented", "Kana"]
+
+[[setting]]
+key = "input.japanese_schema"
+storage = "input.japanese_schema"
+type = "enum"
+stored_as = "int"
+default = "romaji"
+values = ["romaji", "jis_kana"]
+scope = "engine"
+effect = "requery"
+secret = false
+windows_default = "romaji"
+title = "日语输入方式"
+title_en = "Japanese input method"
+member = "japanese_schema"
+cpp_type = "JapaneseSchema"
+page = "language"
+section = "日语"
+section_en = "Japanese"
+order = 40
+labels = ["罗马字", "JIS 假名"]
+labels_en = ["Romaji", "JIS kana"]
+
+[[setting]]
+key = "input.japanese_dictionary_hinted"
+storage = "input.japanese_dictionary_hinted"
+type = "bool"
+default = false
+scope = "service"
+secret = false
+title = "已提示过日语词典未安装"
 
 [[setting]]
 key = "input.mode"
@@ -50,11 +102,15 @@ values = ["chinese", "japanese"]
 scope = "app"
 secret = false
 title = "日语罗马音输入"
+title_en = "Japanese romaji input"
 summary = "目前只出平假名、片假名"
+summary_en = "Only hiragana and katakana for now"
 page = "language"
 section = "输入方案"
+section_en = "Input scheme"
 order = 40
 labels = ["中文", "日语"]
+labels_en = ["Chinese", "Japanese"]
 
 [[setting]]
 key = "input.default_ime_mode"
@@ -65,10 +121,13 @@ values = ["chinese", "english"]
 scope = "service"
 secret = false
 title = "默认中英文"
+title_en = "Default language"
 page = "language"
 section = "输入方案"
+section_en = "Input scheme"
 order = 220
 labels = ["中文", "英文"]
+labels_en = ["Chinese", "English"]
 
 [[setting]]
 key = "input.ime_mode_scope"
@@ -81,10 +140,13 @@ secret = false
 windows_default = "app"
 default_reason = "已发布版本为全局记忆"
 title = "中英文状态范围"
+title_en = "Remember Chinese or English"
 page = "language"
 section = "输入方案"
+section_en = "Input scheme"
 order = 230
 labels = ["每个应用分别记", "全局共用"]
+labels_en = ["Per app", "Everywhere"]
 
 [[setting]]
 key = "input.vim_mode_apps"

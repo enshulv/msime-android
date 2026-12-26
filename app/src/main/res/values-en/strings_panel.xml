@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_title">Emoji and clipboard</string>
+    <string name="panel_description">Emoji / kaomoji / symbols / clipboard</string>
+    <string name="panel_tab_recent">Recent</string>
+    <string name="panel_tab_emoji">Emoji</string>
+    <string name="panel_tab_kaomoji">Kaomoji</string>
+    <string name="panel_tab_symbol">Symbols</string>
+    <string name="panel_tab_clipboard">Clipboard</string>
+    <string name="panel_recent_empty">Nothing used recently</string>
+    <string name="panel_empty">Nothing here</string>
+    <string name="panel_copied">Copied: %1$s</string>
+    <string name="panel_pin">Pin</string>
+    <string name="panel_unpin">Unpin</string>
+    <string name="panel_delete">Delete</string>
+</resources>

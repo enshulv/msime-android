@@ -13,7 +13,7 @@ class PunctuationEdit internal constructor(
     val movesRight: Boolean
 )
 
-object PunctuationNative {
+private object PunctuationNative {
     @JvmStatic
     external fun nativePunctuationPress(
         handle: Long,
@@ -21,7 +21,8 @@ object PunctuationNative {
         before: String?,
         after: String?,
         capsLock: Boolean,
-        nowMs: Long
+        nowMs: Long,
+        highlight: Int
     ): Array<String>
 
     @JvmStatic
@@ -31,6 +32,8 @@ object PunctuationNative {
 
     @JvmStatic external fun nativeForgetPunctuationPairs(handle: Long)
 
+    @JvmStatic external fun nativePunctuationDeleted(handle: Long, before: String)
+
     @JvmStatic external fun nativeResetPunctuation(handle: Long)
 }
 
@@ -39,9 +42,10 @@ fun MsimeEngine.pressPunctuation(
     before: String?,
     after: String?,
     capsLock: Boolean,
-    nowMs: Long
+    nowMs: Long,
+    highlight: Int = 0
 ): PunctuationEdit = withHandle {
-    punctuationEdit(PunctuationNative.nativePunctuationPress(it, ch, before, after, capsLock, nowMs))
+    punctuationEdit(PunctuationNative.nativePunctuationPress(it, ch, before, after, capsLock, nowMs, highlight))
 }
 
 fun MsimeEngine.punctuationSpace(before: String?, capsLock: Boolean, nowMs: Long): PunctuationEdit? = withHandle {
@@ -51,6 +55,10 @@ fun MsimeEngine.punctuationSpace(before: String?, capsLock: Boolean, nowMs: Long
 fun MsimeEngine.interruptPunctuation() = withHandle { PunctuationNative.nativePunctuationInterrupt(it) }
 
 fun MsimeEngine.forgetPunctuationPairs() = withHandle { PunctuationNative.nativeForgetPunctuationPairs(it) }
+
+fun MsimeEngine.punctuationDeleted(before: String) = withHandle {
+    PunctuationNative.nativePunctuationDeleted(it, before)
+}
 
 fun MsimeEngine.resetPunctuation() = withHandle { PunctuationNative.nativeResetPunctuation(it) }
 

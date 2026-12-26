@@ -3,6 +3,7 @@
 #include "msime/utf8.h"
 #include "resources/loaded_tables.h"
 
+#include <algorithm>
 #include <sstream>
 #include <unordered_set>
 
@@ -21,6 +22,20 @@ bool keyword_matches(const char *keywords, const std::string &query) {
         if (!query_is_ascii && token.find(query) != std::string::npos) return true;
     }
     return false;
+}
+
+std::vector<LocalCandidate> every_kaomoji(const std::vector<LocalTables::KaomojiKey> &keys, size_t limit) {
+    std::vector<const LocalTables::KaomojiKey *> ordered;
+    ordered.reserve(keys.size());
+    for (const auto &entry : keys) ordered.push_back(&entry);
+    std::stable_sort(ordered.begin(), ordered.end(), [](const auto *a, const auto *b) { return a->order < b->order; });
+    std::vector<LocalCandidate> out;
+    std::unordered_set<std::string> seen;
+    for (const auto *entry : ordered) {
+        if (out.size() >= limit) break;
+        if (seen.insert(entry->text).second) out.push_back({entry->text, ""});
+    }
+    return out;
 }
 
 } // namespace
@@ -74,7 +89,8 @@ std::vector<LocalCandidate> query_emoji(const std::string &keyword, size_t limit
 std::vector<LocalCandidate> query_kaomoji(const std::string &keyword, size_t limit) {
     std::vector<LocalCandidate> out;
     const auto &t = loaded_tables();
-    if (t.loaded && !t.kaomoji_keys.empty() && !keyword.empty()) {
+    if (t.loaded && !t.kaomoji_keys.empty() && keyword.empty()) return every_kaomoji(t.kaomoji_keys, limit);
+    if (t.loaded && !t.kaomoji_keys.empty()) {
         const std::string query = to_lower_ascii(keyword);
         std::unordered_set<std::string> seen;
         for (int pass = 0; pass < 2 && out.size() < limit; ++pass) {

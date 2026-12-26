@@ -39,6 +39,17 @@ class KeystoreCredentialTest : InstrumentationTestCase() {
         super.tearDown()
     }
 
+    fun testResettingDropsTheKeyAndTheFilesAndLetsSecretsBeTypedAgain() {
+        assertTrue(store().bind("a", SECRET, HOME))
+
+        assertTrue(store().reset())
+
+        assertNull(store().value("a"))
+        assertFalse(KeyStore.getInstance(PROVIDER).apply { load(null) }.containsAlias(ALIAS))
+        assertTrue(store().bind("a", SECRET, HOME))
+        assertEquals(SECRET, store().value("a"))
+    }
+
     fun testAStoredSecretIsReadBackByObjectsBuiltAfresh() {
         assertTrue(store().bind("a", SECRET, HOME))
 

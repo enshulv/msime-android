@@ -20,9 +20,9 @@ class CandidateStyleTest {
 
     @Test
     fun theFirstCandidateColourFallsBackToTheOthersThenTheTheme() {
-        assertEquals(9, style.textColor(chosen = true, theme = 9))
-        assertEquals(5, style.copy(textColor = 5).textColor(chosen = true, theme = 9))
-        assertEquals(7, style.copy(textColor = 5, firstTextColor = 7).textColor(chosen = true, theme = 9))
-        assertEquals(5, style.copy(textColor = 5, firstTextColor = 7).textColor(chosen = false, theme = 9))
+        assertEquals(9, style.textColor(first = true, theme = 9))
+        assertEquals(5, style.copy(textColor = 5).textColor(first = true, theme = 9))
+        assertEquals(7, style.copy(textColor = 5, firstTextColor = 7).textColor(first = true, theme = 9))
+        assertEquals(5, style.copy(textColor = 5, firstTextColor = 7).textColor(first = false, theme = 9))
     }
 }

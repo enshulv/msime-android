@@ -28,7 +28,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34], qualifiers = "zh-rCN")
 class DiagnosticLogScreenTest {
     private val context get() = RuntimeEnvironment.getApplication()
     private val settings by lazy { SettingsStore(context) }
@@ -59,7 +59,7 @@ class DiagnosticLogScreenTest {
         screen.views().filterIsInstance<CompoundButton>().first().toggle()
         settle()
         assertTrue(settings.getBool(SettingKeys.GeneralDiagnosticLog.STORAGE, false))
-        diagnosticLog(context) { false }.record(DiagnosticEvent.SERVICE_STARTED)
+        diagnosticLog(context).record(DiagnosticEvent.SERVICE_STARTED)
         settle()
         assertEquals(1, files.size)
         assertTrue("service_started" in files.single().readText())
@@ -68,7 +68,7 @@ class DiagnosticLogScreenTest {
     @Test
     fun deletingAsksFirst() {
         settings.setBool(SettingKeys.GeneralDiagnosticLog.STORAGE, true)
-        diagnosticLog(context) { false }.record(DiagnosticEvent.SERVICE_STARTED)
+        diagnosticLog(context).record(DiagnosticEvent.SERVICE_STARTED)
         settle()
         val screen = open()
         screen.click("删除日志")
