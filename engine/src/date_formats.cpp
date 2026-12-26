@@ -158,29 +158,63 @@ std::vector<std::string> dates(const LocalDateTime &moment, const LunarCalendar 
 
 } // namespace
 
-std::optional<DateCategory> date_keyword(std::string_view keyword) {
-    constexpr struct {
-        std::string_view keyword;
-        DateCategory category;
-    } kKeywords[] = {{"rq", DateCategory::Date},
-                     {"riqi", DateCategory::Date},
-                     {"date", DateCategory::Date},
-                     {"sj", DateCategory::Time},
-                     {"shijian", DateCategory::Time},
-                     {"time", DateCategory::Time},
-                     {"xq", DateCategory::Weekday},
-                     {"xingqi", DateCategory::Weekday},
-                     {"week", DateCategory::Weekday},
-                     {"day", DateCategory::Weekday},
-                     {"rqsj", DateCategory::DateTime},
-                     {"sjrq", DateCategory::DateTime},
-                     {"riqishijian", DateCategory::DateTime},
-                     {"shijianriqi", DateCategory::DateTime},
-                     {"datetime", DateCategory::DateTime}};
-    for (const auto &entry : kKeywords) {
-        if (entry.keyword == keyword) return entry.category;
+namespace {
+
+enum class Spelled { Initials, Pinyin, English };
+
+struct DateKeyword {
+    std::string_view typed;
+    DateCategory category;
+    Spelled spelled;
+    const char *word;
+};
+
+constexpr DateKeyword kDateKeywords[] = {{"rq", DateCategory::Date, Spelled::Initials, "日期"},
+                                         {"riqi", DateCategory::Date, Spelled::Pinyin, "日期"},
+                                         {"date", DateCategory::Date, Spelled::English, nullptr},
+                                         {"sj", DateCategory::Time, Spelled::Initials, "时间"},
+                                         {"shijian", DateCategory::Time, Spelled::Pinyin, "时间"},
+                                         {"time", DateCategory::Time, Spelled::English, nullptr},
+                                         {"xq", DateCategory::Weekday, Spelled::Initials, "星期"},
+                                         {"xingqi", DateCategory::Weekday, Spelled::Pinyin, "星期"},
+                                         {"week", DateCategory::Weekday, Spelled::English, nullptr},
+                                         {"day", DateCategory::Weekday, Spelled::English, nullptr},
+                                         {"rqsj", DateCategory::DateTime, Spelled::Initials, "日期时间"},
+                                         {"riqishijian", DateCategory::DateTime, Spelled::Pinyin, "日期时间"},
+                                         {"sjrq", DateCategory::DateTime, Spelled::Initials, "时间日期"},
+                                         {"shijianriqi", DateCategory::DateTime, Spelled::Pinyin, "时间日期"},
+                                         {"datetime", DateCategory::DateTime, Spelled::English, nullptr}};
+
+const DateKeyword *date_entry(std::string_view typed) {
+    for (const auto &entry : kDateKeywords) {
+        if (entry.typed == typed) return &entry;
     }
-    return std::nullopt;
+    return nullptr;
+}
+
+} // namespace
+
+std::optional<DateCategory> date_keyword(std::string_view keyword) {
+    const DateKeyword *entry = date_entry(keyword);
+    if (!entry) return std::nullopt;
+    return entry->category;
+}
+
+std::optional<DateCategory> date_pinyin_keyword(std::string_view pinyin) {
+    const DateKeyword *entry = date_entry(pinyin);
+    if (!entry || entry->spelled != Spelled::Pinyin) return std::nullopt;
+    return entry->category;
+}
+
+const std::vector<DateWord> &date_words() {
+    static const std::vector<DateWord> words = [] {
+        std::vector<DateWord> out;
+        for (const auto &entry : kDateKeywords) {
+            if (entry.word) out.push_back({entry.typed.data(), entry.word});
+        }
+        return out;
+    }();
+    return words;
 }
 
 const char *date_category_label(DateCategory category) {
@@ -193,16 +227,42 @@ const char *date_category_label(DateCategory category) {
     return "";
 }
 
-std::vector<std::string> date_time_formats(DateCategory category, const LocalDateTime &moment,
-                                           const LunarCalendar *lunar) {
-    if (!valid_date(moment.year, moment.month, moment.day)) return {};
+const char *date_category_key(DateCategory category) {
     switch (category) {
-    case DateCategory::Date: return dates(moment, lunar);
-    case DateCategory::Time: return times(moment);
-    case DateCategory::Weekday: return weekdays(moment);
-    case DateCategory::DateTime: return date_times(moment);
+    case DateCategory::Date: return "date";
+    case DateCategory::Time: return "time";
+    case DateCategory::Weekday: return "weekday";
+    case DateCategory::DateTime: return "datetime";
     }
-    return {};
+    return "";
+}
+
+std::optional<DateCategory> date_category_labelled(std::string_view label) {
+    for (const auto category :
+         {DateCategory::Date, DateCategory::Time, DateCategory::Weekday, DateCategory::DateTime}) {
+        if (label == date_category_label(category)) return category;
+    }
+    return std::nullopt;
+}
+
+std::vector<DateFormat> date_time_formats(DateCategory category, const LocalDateTime &moment,
+                                          const LunarCalendar *lunar) {
+    if (!valid_date(moment.year, moment.month, moment.day)) return {};
+    std::vector<std::string> texts;
+    switch (category) {
+    case DateCategory::Date: texts = dates(moment, lunar); break;
+    case DateCategory::Time: texts = times(moment); break;
+    case DateCategory::Weekday: texts = weekdays(moment); break;
+    case DateCategory::DateTime: texts = date_times(moment); break;
+    }
+    std::vector<DateFormat> out;
+    for (auto &text : texts) out.push_back({static_cast<int>(out.size()), std::move(text)});
+    constexpr size_t kDatesWithoutLunar = 17;
+    if (category == DateCategory::Date && out.size() == kDatesWithoutLunar) ++out.back().id;
+    if (category == DateCategory::Weekday && weekday(moment) != 0) {
+        for (size_t i = 1; i < out.size(); ++i) ++out[i].id;
+    }
+    return out;
 }
 
 std::vector<std::string> day_formats(const LocalDateTime &given, const LunarCalendar *lunar) {

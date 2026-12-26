@@ -1,18 +1,20 @@
-/*
- * SPDX-License-Identifier: LGPL-2.1-or-later
- * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
- */
 package app.msime.android.services
 
 import android.content.Context
 import app.msime.android.R
+import app.msime.android.net.FailureKind
 import app.msime.android.net.FailureReason
 
-fun ConnectionOutcome.Failed.describe(context: Context): String = listOfNotNull(
-    context.getString(reason.text),
+fun ConnectionOutcome.Failed.describe(context: Context): String = describe { context.getString(it) }
+
+fun ConnectionOutcome.Failed.describe(words: (Int) -> String): String = listOfNotNull(
+    words(reason.text),
     status?.takeIf { it !in 200..299 }?.let { "HTTP $it" },
     detail.ifEmpty { null }
 ).joinToString(" · ")
+
+fun describeRejection(words: (Int) -> String, reason: FailureReason, status: Int?, code: String): String =
+    ConnectionOutcome.Failed(FailureKind.REJECTED, status, code, reason).describe(words)
 
 private val FailureReason.text: Int
     get() = when (this) {

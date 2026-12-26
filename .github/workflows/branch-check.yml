@@ -1,0 +1,24 @@
+name: branch-check
+on:
+  push:
+    branches: ["check/**"]
+permissions:
+  contents: read
+jobs:
+  heavy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@94baf225fe0a508e581a564467443d0e2379123b
+      - run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "cmake;3.22.1" >/dev/null
+      - run: |
+          python3 -B tools/test_shard.py 1 2 > "$RUNNER_TEMP/excluded"; fail=0; for n in 1 2; do TEST_SHARD_EXCLUDED="$RUNNER_TEMP/excluded" bash gradlew testDebugUnitTest --rerun --continue --console=plain || fail=1; grep -h '^LOADPROBE [fFu t]' app/build/test-results/testDebugUnitTest/*.xml | cut -c1-900 | head -80; grep -h '^LOADPROBE ms' app/build/test-results/testDebugUnitTest/*.xml | awk '{print $3}' | sort -n > ms.txt; awk '{a[NR]=$1} END {print "LOADDIST n=" NR " p50=" a[int(NR*0.5)] " p99=" a[int(NR*0.99)] " p999=" a[int(NR*0.999)] " max=" a[NR]}' ms.txt; done; exit $fail

@@ -81,8 +81,11 @@ std::string digits(int64_t value) {
 
 struct Encoder {
     std::string operator()(const EntryRecord &r) const {
-        return joined({"entry", name_of(r.id.kind), r.id.key, r.id.text, digits(r.weight), digits(r.dictionary_weight),
-                       kOrigins[static_cast<size_t>(r.origin)], digits(r.time)});
+        std::string out =
+            joined({"entry", name_of(r.id.kind), r.id.key, r.id.text, digits(r.weight), digits(r.dictionary_weight),
+                    kOrigins[static_cast<size_t>(r.origin)], digits(r.time)});
+        if (r.unpinned) out += '\t' + digits(*r.unpinned);
+        return out;
     }
     std::string operator()(const DeleteRecord &r) const {
         return joined({"delete", name_of(r.id.kind), r.id.key, r.id.text, digits(r.time)});
@@ -154,6 +157,8 @@ class Fields {
 
     bool consumed_exactly() const { return ok_ && next_ == values_.size(); }
 
+    bool more() const { return next_ < values_.size(); }
+
   private:
     std::string missing() {
         ok_ = false;
@@ -173,6 +178,7 @@ std::optional<Record> read_record(const std::string &type, Fields &fields) {
         r.dictionary_weight = fields.number();
         r.origin = fields.named<Origin>(kOrigins);
         r.time = fields.number();
+        if (fields.more()) r.unpinned = fields.number();
         return r;
     }
     if (type == "delete") {

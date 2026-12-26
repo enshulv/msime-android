@@ -30,7 +30,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w411dp-h891dp-420dpi")
+@Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h891dp-420dpi")
 class PopupLayerTest {
     private val context = RuntimeEnvironment.getApplication().also { it.setTheme(R.style.Theme_Msime) }
     private val root = LayoutInflater.from(context).inflate(R.layout.ime_input, null) as FrameLayout

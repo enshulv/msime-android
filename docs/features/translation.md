@@ -296,13 +296,14 @@ Windows 各服务段里的 `enabled` 布尔是旧配置兼容项，安卓不设�
 
 | 资源 | 用途 | 来源与许可 | 方式 |
 |---|---|---|---|
-| 英译中释义 | 英文候选 | [ECDICT](https://github.com/skywind3000/ECDICT)，MIT | 随包 |
-| 中译英释义（基础） | 中文候选 | 从 ECDICT 反推，只收拼音词库里有的中文 | 随包 |
+| 英译中释义 | 英文候选 | [ECDICT](https://github.com/skywind3000/ECDICT)，MIT；只收 SCOWL 词表里的词 | 随包 |
+| 中译英释义（基础） | 中文候选 | 从 ECDICT 反推，不按拼音词库筛 | 随包 |
 | 中译英释义（扩充） | 覆盖更多中文词 | `msime-seed-dicts` 的 `sources/cn-en/`，GPL-3.0；约 91 万行、32 MB 原文 | 许可裁定前不带 |
-| 音标 | 音标显示 | 从 [CMUdict](https://github.com/cmusphinx/cmudict)（BSD-2-Clause）自行转成 IPA | 随包 |
+| 音标 | 音标显示 | 从 [CMUdict](https://github.com/cmusphinx/cmudict)（BSD-2-Clause）自行转成 IPA；只收 SCOWL 词表里的词 | 随包 |
 
 - `msime-seed-dicts` 现成的音标文件是 GPL-3.0，不直接用。
-- 打包后的体积没有测。先出数据再定随包还是按需下载。
+- 取键只用来源清楚的数据：闸门不允许新增许可记为 unknown 的资源，而英文单词表和拼音词库各含来源未记录的部分。代价是 SCOWL 没有的词（如 github）没有释义和音标；中文释义表多收拼音词库打不出的词，查法不受影响。
+- 三张表合计约 4.4 MB，随包。
 - 资源登记进 `contracts/assets.toml`，固定上游提交号。
 - 没有扩充数据时功能照常，只是中文词的命中少。
 
