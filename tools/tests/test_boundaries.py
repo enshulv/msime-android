@@ -114,6 +114,11 @@ class NativeGraphicsTest(RepoTest):
         self.write(self.TEST, "@GraphicsMode(GraphicsMode.Mode.NATIVE)\nclass ProbeTest\n")
         self.assertBlocked("api", "NATIVE")
 
+    def test_the_one_test_that_measures_text_may_use_it(self):
+        self.write("app/src/test/kotlin/app/msime/android/keyboard/EnglishPanelWidthTest.kt",
+                   "package app.msime.android.keyboard\n\n@GraphicsMode(GraphicsMode.Mode.NATIVE)\nclass EnglishPanelWidthTest\n")
+        self.assertClean()
+
     def test_an_imported_mode_is_blocked(self):
         self.write(self.TEST, "import org.robolectric.annotation.GraphicsMode.Mode.NATIVE\n\n"
                               "@GraphicsMode(NATIVE)\nclass ProbeTest\n")
