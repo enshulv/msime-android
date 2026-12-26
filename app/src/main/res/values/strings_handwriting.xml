@@ -18,4 +18,6 @@
     <string name="handwriting_import">导入</string>
     <string name="handwriting_redownload">重新下载</string>
     <string name="handwriting_switch_input_method">切换输入法</string>
+    <string name="handwriting_title">手写</string>
+    <string name="handwriting_description">手指或触控笔写字</string>
 </resources>

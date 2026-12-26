@@ -1,9 +1,15 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ */
 package app.msime.android.dictionary
 
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import app.msime.android.R
+import com.google.android.material.tabs.TabLayout
 import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -12,27 +18,42 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "zh-rCN")
 class DictionaryActivityTest {
-    private fun texts(view: View): List<String> = when (view) {
-        is ViewGroup -> (0 until view.childCount).flatMap { texts(view.getChildAt(it)) }
-        is TextView -> listOf(view.text.toString())
+    private fun views(view: View): List<View> = listOf(view) + when (view) {
+        is ViewGroup -> (0 until view.childCount).flatMap { views(view.getChildAt(it)) }
         else -> emptyList()
     }
 
-    @Test
-    fun wordsFromTheOldDictionaryFileAreListedAfterTheUpgrade() {
+    private fun idle() = shadowOf(Looper.getMainLooper()).idle()
+
+    private fun textsAfterOpeningWith(content: String): List<String> {
         val directory = RuntimeEnvironment.getApplication().filesDir.apply { mkdirs() }
-        File(directory, "user_dict.tsv").writeText("ni'hao\t你好呀鸭\t3\n")
-
+        File(directory, "user_dict.tsv").writeText(content)
         val activity = Robolectric.buildActivity(DictionaryActivity::class.java).setup().get()
-        shadowOf(Looper.getMainLooper()).idle()
+        idle()
+        return views(activity.findViewById(android.R.id.content)).filterIsInstance<TextView>()
+            .map { it.text.toString() }
+    }
 
-        val shown = texts(activity.window.decorView)
-        assertTrue(shown.toString(), shown.any { it.contains("你好呀鸭") })
-        assertTrue(File(directory, "user_dict.tsv.migrated").isFile)
-        assertTrue(File(directory, "userdata/snapshot.tsv").isFile)
+    @Test
+    fun linesOfTheOldFileThatCouldNotBeReadAreCountedOnThePage() {
+        val notice = RuntimeEnvironment.getApplication().getString(R.string.dictionary_unimported_lines, 2)
+        val shown = textsAfterOpeningWith("only-one-column\nk\t\t1\nni'hao\t你好\t1\n")
+
+        assertTrue(shown.toString(), notice in shown)
+    }
+
+    @Test
+    fun aCleanOldFileShowsNoNotice() {
+        val shown = textsAfterOpeningWith("=msime\tMsime\t1\ndz\t我的地址\t1\n")
+        val opening = RuntimeEnvironment.getApplication().getString(R.string.dictionary_unimported_lines, 0)
+            .substringBefore("0")
+
+        assertTrue(shown.toString(), shown.none { it.startsWith(opening) })
     }
 
     @Test
@@ -41,10 +62,15 @@ class DictionaryActivityTest {
         File(directory, "user_dict.tsv").writeText("=msime\tMsime\t3\n")
 
         val activity = Robolectric.buildActivity(DictionaryActivity::class.java).setup().get()
-        shadowOf(Looper.getMainLooper()).idle()
+        idle()
+        val content = activity.findViewById<View>(android.R.id.content)
+        val tabs = views(content).filterIsInstance<TabLayout>().single()
+        val english = activity.getString(R.string.dictionary_tab_english)
+        tabs.selectTab((0 until tabs.tabCount).map { tabs.getTabAt(it)!! }.single { it.text == english })
+        idle()
 
-        val shown = texts(activity.window.decorView).filter { it.contains("Msime") }
+        val shown = views(content).filterIsInstance<TextView>().map { it.text.toString() }.filter { "Msime" in it }
         assertTrue(shown.toString(), shown.isNotEmpty())
-        assertTrue(shown.toString(), shown.none { it.contains("=msime") })
+        assertTrue(shown.toString(), shown.none { "=msime" in it })
     }
 }

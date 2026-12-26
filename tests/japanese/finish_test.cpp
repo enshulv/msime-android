@@ -34,8 +34,8 @@ int main() {
     CHECK(msime_composing(s) == 0);
 
     type_letters(s, "kaw");
-    const std::string first = msime_candidate_text(s, 0);
-    CHECK(std::string(msime_finish(s)) == first);
+    const std::string completion = msime_candidate_text(s, 0);
+    CHECK(std::string(msime_finish(s)) == completion);
     CHECK(msime_composing(s) == 0);
 
     choose_first_part(s);

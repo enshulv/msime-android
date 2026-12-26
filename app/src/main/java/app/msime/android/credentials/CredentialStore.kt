@@ -1,11 +1,8 @@
-/*
- * SPDX-License-Identifier: LGPL-2.1-or-later
- * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
- */
 package app.msime.android.credentials
 
 import android.content.Context
 import java.io.File
+import java.io.FileOutputStream
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
@@ -27,6 +24,8 @@ interface CredentialEditor {
     fun rebind(id: String, origin: String): Boolean
 
     fun clear(id: String)
+
+    fun reset(): Boolean
 
     companion object {
         fun open(context: Context): CredentialEditor = keystoreStore(context).editor()
@@ -73,7 +72,10 @@ class CredentialStore(private val directory: File, private val cipher: SecretCip
         return try {
             val sealed = cipher.seal("$origin$SEPARATOR$plain".toByteArray(), id.toByteArray())
             directory.mkdirs()
-            pending.writeBytes(sealed)
+            FileOutputStream(pending).use {
+                it.write(sealed)
+                it.fd.sync()
+            }
             Files.move(pending.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
             true
         } catch (e: Exception) {
@@ -121,6 +123,17 @@ class CredentialStore(private val directory: File, private val cipher: SecretCip
     @Synchronized
     override fun clear(id: String) {
         file(id).delete()
+    }
+
+    @Synchronized
+    override fun reset(): Boolean {
+        try {
+            cipher.discardKey()
+        } catch (e: Exception) {
+            return false
+        }
+        directory.listFiles()?.forEach { it.delete() }
+        return directory.list().isNullOrEmpty()
     }
 
     private fun file(id: String): File {

@@ -60,6 +60,41 @@ LGPL-2.1 许可证全文见 `LICENSE-fcitx5-android-LGPL-2.1.txt`（与 `LICENSE
 
 LGPL-3.0（连同它补充的 GPL-3.0）、MPL-2.0 与 pinyin-data 的 MIT 许可全文在 `licenses/`，随安装包一起分发；Apache-2.0 全文同样在该目录。
 
+### 词库来源与许可
+
+下表由 `contracts/assets.toml` 生成（`python tools/dictionary/notice.py`），不要手改标记之间的内容。
+各许可的版权行、授权条文与出处在随包的 `licenses/dictionary-data.txt`，GPL-3.0 全文在 `licenses/GPL-3.0.txt`，
+LGPL-2.1 全文在 `LICENSE`，Apache-2.0 全文在 `licenses/Apache-2.0.txt`。许可记为 unknown 的词库能否分发尚待仓库所有者确认。
+
+<!-- dictionary-credits:begin -->
+- CMUdict：cmusphinx/cmudict @7479086，BSD-2-Clause，Copyright (C) 1993-2015 Carnegie Mellon University
+  用于：english_phonetics.msd
+- ECDICT：skywind3000/ECDICT @bc015ed，MIT，Copyright (c) 2025 Linwei
+  用于：chinese_gloss.msd、english_gloss.msd、english_phonetics.msd
+- SCOWL，Copyright 2000-2018 Kevin Atkinson。Permission to use, copy, modify, distribute, and sell any part of SCOWL, or word lists created from it, is hereby granted without fee, provided that the above copyright notice appears in all copies and that both the above copyright notice and this notice appear in supporting documentation. Kevin Atkinson makes no representations about the suitability of this database for any purpose. It is provided "as is" without express or implied warranty.
+  用于：english_gloss.msd、english_phonetics.msd
+- SCOWL，Copyright 2000-2026 Kevin Atkinson。Permission to use, copy, modify, distribute, and sell any part of SCOWL, or word lists created from it, is hereby granted without fee, provided that the above copyright notice appears in all copies and that both the above copyright notice and this notice appear in supporting documentation. Kevin Atkinson makes no representations about the suitability of this database for any purpose. It is provided "as is" without express or implied warranty.
+  用于：english_gloss.msd、english_phonetics.msd
+- Unicode Unihan 16.0.0，Unicode License V3
+  用于：syllable_frequency.tsv
+- libchewing-data @c44e81a，Copyright (c) 2025 libchewing Core Team，LGPL-2.1-or-later
+  用于：zhuyin.msd
+- openvanilla/McBopomofo @be6564a phrase.occ，MIT
+  用于：zhuyin.msd
+- openvanilla/McBopomofo @be6564a（多字词表源自 BSD 授权的 libtabe，含修改）
+  用于：zhuyin.msd
+- 万象拼音混合词库：amzxyz/rime_wanxiang @0ea19e2 dicts/mixed.dict.yaml，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；改动：只取含字母与汉字的词，读音去声调并把字母拆开
+  用于：letters.msd
+- 中文常用词的英文释义：本项目编写
+  用于：chinese_gloss.msd
+- 英文常用词的中文释义：本项目编写
+  用于：english_gloss.msd
+<!-- dictionary-credits:end -->
+
+### 日语词典数据
+
+日语词典不随安装包分发。`tools/build_japanese.py` 从 [Mozc](https://github.com/google/mozc) 提交 `9fbd649bea4c5e99cd8ad5e487213b26a953a376` 的 `src/data/dictionary_oss/` 生成它：Mozc 按三条款 BSD 许可发布，词典数据另含 IPAdic、ICOT 与冲绳辞书的条款（该目录的 `README.txt`）。两份许可文本写进生成的 `japanese.dat`，随数据一起分发。
+
 ### Zinnia 手写识别
 
 - 项目：https://github.com/taku910/zinnia
@@ -96,9 +131,82 @@ TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF TH
 ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-### 日语词典数据
+### sherpa-onnx 与 ONNX Runtime（本地语音识别）
 
-日语词典不随安装包分发。`tools/build_japanese.py` 从 [Mozc](https://github.com/google/mozc) 提交 `9fbd649bea4c5e99cd8ad5e487213b26a953a376` 的 `src/data/dictionary_oss/` 生成它：Mozc 按三条款 BSD 许可发布，词典数据另含 IPAdic、ICOT 与冲绳辞书的条款（该目录的 `README.txt`）。两份许可文本写进生成的 `japanese.dat`，随数据一起分发。
+- 项目：https://github.com/k2-fsa/sherpa-onnx ，协议 Apache-2.0（全文见 `licenses/Apache-2.0.txt`）。
+- ONNX Runtime：https://github.com/microsoft/onnxruntime ，MIT License，Copyright (c) Microsoft Corporation；静态链接在上面的库里。
+- 使用方式：上游发布的 `sherpa-onnx-static-link-onnxruntime-2.0.4.aar`（依赖坐标 `com.k2fsa.sherpa:sherpa-onnx-static-link-onnxruntime`），构建时下载并核对 SHA256，打进安装包；原生库只随 arm64-v8a 打包（调试包另含 x86_64），其他架构上本地语音识别不可用。
+- 整包拿掉：删 `services/voice/local/SherpaRuntime.kt`、`app/build.gradle.kts` 的两行依赖与校验任务、`settings.gradle.kts` 的仓库块；应用按反射找运行库，其余语音功能照常。
+
+### KenLM
+
+- 项目：https://github.com/kpu/kenlm
+- 固定提交：`4cb443e60b7bf2c0ddf3c745378f76cb59e254e5`
+- 协议：LGPL-2.1-or-later（`engine/third_party/kenlm/LICENSE`、`COPYING.LESSER.3`、`COPYING`、`COPYING.3`）
+- 使用方式：带入查询部分（`lm/`、`util/`），放在 `engine/third_party/kenlm/`，只为消除 UndefinedBehaviorSanitizer 报的对齐错误改了三个文件（2026-12-25、26）：`util/murmur_hash.cc` 读键在所有架构上都走 `memcpy`（哈希值不变），`util/bit_packing.hh` 的非对齐读写在所有架构上都走 `memcpy`，`lm/binary_format.cc` 写文件头里的计数走 `memcpy`；另带 `lm/build_binary_main.cc` 供模型生成脚本使用。
+- 链接方式与替换：KenLM 从源码编译、静态链接进引擎原生库。完整源码在本仓，改动 `engine/third_party/kenlm/` 后用仓内的 Gradle 构建即可得到带自己版本 KenLM 的安装包。LGPL-2.1 全文见 `LICENSE`，随安装包分发。
+- 其中按自身许可的部分：`util/double-conversion/`（BSD-3-Clause，见该目录 `LICENSE`）、
+  `util/integer_to_string.*`（BSD）、`util/string_piece.*`（BSD）、`util/murmur_hash.cc`（公有领域）。
+
+### Hershey 字形（英文手写模型的训练数据）
+
+- 来源：https://github.com/kamalmostafa/hershey-fonts 提交 `1356bf2f83d380fcef68c887e88675eb9d445d86` 的 `hershey-fonts/futural.jhf`，只取字形数据，不用该仓库的 GPL 代码
+- 使用方式：`tools/dictionary/handwriting_latin/build.py` 用字形笔画生成样本训练模型；字形与模型都不进安装包
+
+```text
+USE RESTRICTION:
+	This distribution of the Hershey Fonts may be used by anyone for
+	any purpose, commercial or otherwise, providing that:
+		1. The following acknowledgements must be distributed with
+			the font data:
+			- The Hershey Fonts were originally created by Dr.
+				A. V. Hershey while working at the U. S.
+				National Bureau of Standards.
+			- The format of the Font data in this distribution
+				was originally created by
+					James Hurt
+					Cognition, Inc.
+					900 Technology Park Drive
+					Billerica, MA 01821
+					(mit-eddie!ci-dandelion!hurt)
+		2. The font data in this distribution may be converted into
+			any other format *EXCEPT* the format distributed by
+			the U.S. NTIS (which organization holds the rights
+			to the distribution and use of the font data in that
+			particular format). Not that anybody would really
+			*want* to use their format... each point is described
+			in eight bytes as "xxx yyy:", where xxx and yyy are
+			the coordinate values as ASCII numbers.
+```
+
+### 打进安装包的依赖库
+
+下列依赖随应用分发。除单独注明的以外，协议都是 Apache License 2.0，全文见 `licenses/Apache-2.0.txt`。
+直接依赖登记在 `contracts/dependencies.toml`，其余是它们带进来的。
+
+| 依赖 | 版权 |
+|---|---|
+| `androidx.appcompat:appcompat`，以及它和 Material Components 带进来的其他 `androidx.*` 库 | Copyright The Android Open Source Project |
+| `com.google.android.material:material` | Copyright The Android Open Source Project、Google |
+| `com.squareup.okhttp3:okhttp` | Copyright Square, Inc. |
+| `com.squareup.okio:okio`、`com.squareup.okio:okio-jvm` | Copyright Square, Inc. |
+| `org.jetbrains.kotlin:kotlin-stdlib` 及 `-common`、`-jdk7`、`-jdk8` | Copyright JetBrains s.r.o. 与 Kotlin 项目贡献者 |
+| `org.jetbrains.kotlinx:kotlinx-coroutines-android`、`kotlinx-coroutines-core` | Copyright JetBrains s.r.o. 与贡献者 |
+| `org.jetbrains:annotations` | Copyright JetBrains s.r.o. |
+| `com.google.errorprone:error_prone_annotations` | Copyright The Error Prone Authors |
+| `com.google.guava:listenablefuture` | Copyright The Guava Authors |
+
+- OkHttp 安装包内的 `publicsuffixes.gz` 由公共后缀列表（https://publicsuffix.org/list/public_suffix_list.dat）生成，
+  该列表按 Mozilla Public License 2.0（https://mozilla.org/MPL/2.0/）提供。
+- C++ 标准库 libc++ 静态链接进原生库：LLVM 项目，Apache License 2.0 with LLVM Exceptions（https://llvm.org/LICENSE.txt）。
+
+### 键盘档神经模型（chinese-ime-lm）
+
+- 项目：https://github.com/metasequoiaime/chinese-ime-lm
+- 固定提交：`8c01c255e6fd87fc3d65d9517248561bb4a831a1`
+- 协议：`reference/` 参考实现与发布的权重是 Apache-2.0（全文 `licenses/Apache-2.0.txt`）。仓库其余部分是 GPL-3.0，本仓没有用。
+- 使用方式：`engine/src/neural/` 里的 C++ 推理只依据 `reference/` 与发布附件的模型文件自写，没有链接上游代码。模型 `rerank-6x256.safetensors`（发布标签 `rerank-v2-safetensors`）不随安装包分发；它的训练语料署名写在文件里：C4、FineWeb-2（ODC-BY）、LCCC（MIT）与为该项目生成的 DeepSeek 合成对话。
+- Apache-2.0 的代码并入 LGPL-2.1-or-later 的作品时，分发需按 LGPL 第 3 版行使「或更高版本」。
 
 ### Phonex（英文纠错的读音编码）
 
@@ -134,20 +242,6 @@ THE SOFTWARE.
 - **Noto Sans SC**：SIL Open Font License 1.1（Google / Adobe）。
 - **Material Icons**：Apache License 2.0（Google）。
 - **Material Color Utilities**：Apache License 2.0（Google，通过 Material Components 引入）。
-
-### OkHttp 与 Okio
-
-- 项目：https://github.com/square/okhttp 、https://github.com/square/okio
-- 协议：Apache-2.0
-- 版权：Copyright Square, Inc.
-- 使用方式：`com.squareup.okhttp3:okhttp:4.12.1` 作为依赖打进安装包，Okio 随它引入；联网只经 `net` 包使用。
-- 包内的 `okhttp3/internal/publicsuffix/publicsuffixes.gz` 由 [Public Suffix List](https://publicsuffix.org/list/public_suffix_list.dat) 编成，按 MPL-2.0 提供，许可全文见 <https://mozilla.org/MPL/2.0/>。
-
-### 随包程序库
-
-- **Kotlin 标准库**：Apache License 2.0（JetBrains），<https://github.com/JetBrains/kotlin>。
-- **AndroidX**（AppCompat 等）：Apache License 2.0（Google），<https://developer.android.com/jetpack/androidx>。
-- **Material Components for Android**：Apache License 2.0（Google），<https://github.com/material-components/material-components-android>。
 
 ## 测试依赖（不进安装包）
 

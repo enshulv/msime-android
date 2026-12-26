@@ -56,17 +56,25 @@ class Dialogs(private val context: Context, private val display: TraditionalDisp
         )
     }
 
-    fun text(title: String, current: String, lines: Int = 1, onDone: (String) -> Unit) {
+    fun text(
+        title: String,
+        current: String,
+        lines: Int = 1,
+        secret: Boolean = false,
+        note: String? = null,
+        onDone: (String) -> Unit
+    ) {
         val field = EditText(context)
-        field.inputType = if (lines > 1) {
-            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
-        } else {
-            InputType.TYPE_CLASS_TEXT
+        field.inputType = when {
+            secret -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            lines > 1 -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            else -> InputType.TYPE_CLASS_TEXT
         }
         field.minLines = lines
         field.setText(current)
         show(
             builder(title)
+                .setMessage(note?.let(display::text))
                 .setView(padded(field))
                 .setPositiveButton(R.string.confirm) { _, _ -> onDone(field.text.toString()) }
                 .setNegativeButton(R.string.cancel, null)

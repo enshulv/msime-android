@@ -1,13 +1,7 @@
-/*
- * SPDX-License-Identifier: LGPL-2.1-or-later
- * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
- */
 package app.msime.android.net
 
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-
-fun withScheme(address: String): String = if ("://" in address) address else "https://$address"
 
 class Endpoint private constructor(internal val url: HttpUrl) {
     val host: String get() = url.host
@@ -16,12 +10,15 @@ class Endpoint private constructor(internal val url: HttpUrl) {
 
     internal val origin: String get() = "${url.scheme}://${url.host}:${url.port}"
 
+    internal val bracketedOrigin: String get() = "${url.scheme}://$bracketedHost:${url.port}"
+
+    private val bracketedHost: String get() = if (':' in url.host) "[${url.host}]" else url.host
+
     internal val shownHost: String
         get() {
             val port = if (url.port == HttpUrl.defaultPort(url.scheme)) "" else ":${url.port}"
             val scheme = if (url.isHttps) "" else "http://"
-            val name = if (':' in url.host) "[${url.host}]" else url.host
-            return "$scheme$name$port"
+            return "$scheme$bracketedHost$port"
         }
 
     internal val isLoopback: Boolean get() = url.host in LOOPBACK
@@ -38,7 +35,8 @@ class Endpoint private constructor(internal val url: HttpUrl) {
         fun userSupplied(text: String): Endpoint? {
             val address = text.trim()
             if (address.isEmpty()) return null
-            return parse(withScheme(address))?.let(::Endpoint)
+            val complete = if ("://" in address) address else "https://$address"
+            return parse(complete)?.let(::Endpoint)
         }
 
         private fun parse(address: String): HttpUrl? =

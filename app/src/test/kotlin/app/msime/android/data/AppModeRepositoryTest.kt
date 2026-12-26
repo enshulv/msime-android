@@ -4,6 +4,7 @@
  */
 package app.msime.android.data
 
+import app.msime.android.testing.permit
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -30,8 +31,8 @@ class AppModeRepositoryTest {
     @Test
     fun recordedModesSurviveAProcessRestart() {
         val first = repository()
-        first.remember("com.example.a", true)
-        first.remember("com.example.b", false)
+        first.remember(permit, "com.example.a", true)
+        first.remember(permit, "com.example.b", false)
         val second = repository()
         assertEquals(true, second.english("com.example.a"))
         assertEquals(false, second.english("com.example.b"))
@@ -40,10 +41,10 @@ class AppModeRepositoryTest {
     @Test
     fun theLeastRecentlyChosenApplicationIsDroppedBeyondTheCapacity() {
         val modes = repository(capacity = 2)
-        modes.remember("com.example.a", true)
-        modes.remember("com.example.b", true)
-        modes.remember("com.example.a", true)
-        modes.remember("com.example.c", true)
+        modes.remember(permit, "com.example.a", true)
+        modes.remember(permit, "com.example.b", true)
+        modes.remember(permit, "com.example.a", true)
+        modes.remember(permit, "com.example.c", true)
         assertNull(modes.english("com.example.b"))
         val reread = repository(capacity = 2)
         assertEquals(true, reread.english("com.example.a"))
@@ -54,7 +55,7 @@ class AppModeRepositoryTest {
     @Test
     fun theDefaultCapacityIsTwoHundred() {
         val modes = repository()
-        for (index in 0..200) modes.remember("com.example.app$index", true)
+        for (index in 0..200) modes.remember(permit, "com.example.app$index", true)
         assertNull(modes.english("com.example.app0"))
         assertEquals(true, modes.english("com.example.app1"))
         assertEquals(true, modes.english("com.example.app200"))
@@ -63,9 +64,9 @@ class AppModeRepositoryTest {
     @Test
     fun namesThatWouldBreakTheFileAreIgnored() {
         val modes = repository()
-        modes.remember("", true)
-        modes.remember("a\tb", true)
-        modes.remember("a\nb", true)
+        modes.remember(permit, "", true)
+        modes.remember(permit, "a\tb", true)
+        modes.remember(permit, "a\nb", true)
         assertFalse(file.exists())
     }
 
@@ -103,7 +104,7 @@ class AppModeRepositoryTest {
     @Test
     fun anUnwritableLocationStillRemembersForTheRunningProcess() {
         val modes = AppModeRepository(folder.newFolder("taken"))
-        modes.remember("com.example.a", true)
+        modes.remember(permit, "com.example.a", true)
         assertEquals(true, modes.english("com.example.a"))
     }
 }

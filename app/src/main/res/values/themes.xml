@@ -30,7 +30,10 @@
         <item name="android:fontFamily">@font/noto_sans_sc_regular</item>
         <item name="android:statusBarColor">@color/md_surface</item>
         <item name="android:navigationBarColor">@color/md_surface</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/light_system_bars</item>
+        <item name="toolbarStyle">@style/MsimeToolbarBase</item>
+        <item name="actionOverflowButtonStyle">@style/MsimeOverflow</item>
     </style>
 
     <!-- IME service theme: transparent window so the preedit tab row above the
@@ -38,9 +41,18 @@
     <style name="Theme.Msime.Ime" parent="Theme.Msime">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:colorBackground">@android:color/transparent</item>
+        <item name="android:windowLightNavigationBar">false</item>
     </style>
 
-    <style name="MsimeToolbar" parent="Widget.Material3.Toolbar">
+    <style name="MsimeToolbarBase" parent="Widget.Material3.Toolbar">
+        <item name="navigationContentDescription">@string/back</item>
+    </style>
+
+    <style name="MsimeOverflow" parent="Widget.AppCompat.ActionButton.Overflow">
+        <item name="android:minWidth">48dp</item>
+    </style>
+
+    <style name="MsimeToolbar" parent="MsimeToolbarBase">
         <item name="android:background">@color/md_surface</item>
         <item name="titleTextColor">@color/md_on_surface</item>
         <item name="navigationIconTint">@color/md_on_surface</item>

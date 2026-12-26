@@ -24,16 +24,19 @@ bool LocalMode::offered(const ModeContext &context) const {
 }
 
 bool LocalMode::led(const ModeContext &context, const CompositionView &composition) const {
-    if (composition.origin == CompositionOrigin::AsTyped || composition.segmented || composition.keys.empty() ||
-        !offered(context))
+    if (composition.origin == CompositionOrigin::Grid || composition.origin == CompositionOrigin::AsTyped ||
+        composition.segmented || composition.keys.empty())
         return false;
+    if (!offered(context)) return false;
     const char first = composition.literal().front();
-    return first == guide_ || (lowercase_guide(context) && composition.keys.front() == (guide_ | 0x20));
+    return first == letter_of(guide_) ||
+           (lowercase_guide(context) && composition.keys.front() == (letter_of(guide_) | 0x20));
 }
 
 bool LocalMode::engaged(const ModeContext &context, const CompositionView &composition) const {
     if (!led(context, composition)) return false;
-    return owns(code_of(composition)) || (composition.keys.size() == 1 && composition.literal().front() == guide_);
+    return owns(code_of(composition)) ||
+           (composition.keys.size() == 1 && composition.literal().front() == letter_of(guide_));
 }
 
 std::optional<KeyAction> LocalMode::key(const ModeContext &context, const CompositionView &composition, char ch) const {
@@ -68,11 +71,17 @@ std::optional<SpaceAction> LocalMode::enter(const ModeContext &context, const Co
 }
 
 bool LocalMode::query(const Query &query, std::vector<Candidate> &out) const {
-    const ModeContext context{query.options, query.traits};
+    const ModeContext context{query.options, query.traits, query.resources.phrases};
     if (!engaged(context, query.composition)) return false;
     const std::string_view code = code_of(query.composition);
     if (!code.empty() && code.size() <= kMaxCode) find(query, code, out);
     return true;
+}
+
+std::optional<std::string> LocalMode::spells_english(const Query &query) const {
+    const ModeContext context{query.options, query.traits, query.resources.phrases};
+    if (!english() || !engaged(context, query.composition)) return std::nullopt;
+    return query.composition.literal().substr(1);
 }
 
 bool LocalMode::takes(const ModeContext &, std::string_view, char ch) const {
@@ -124,12 +133,20 @@ bool LocalMode::is_shuangpin_final_key(const ModeContext &context, char ch) {
     return false;
 }
 
-void LocalMode::offer(const Query &query, std::vector<Candidate> &out, std::string text, const char *source,
-                      std::string annotation) {
+Candidate *LocalMode::offer(const Query &query, std::vector<Candidate> &out, std::string text, Source source,
+                            std::string annotation) {
+    if (traits_of(source).glyphs == Glyphs::Checked && !query.resources.displayable(text)) return nullptr;
     const int length = static_cast<int>(query.composition.keys.size());
     const double score = 100.0 - static_cast<double>(out.size()) * 0.001;
-    out.push_back(Candidate{std::move(text), query.composition.keys, source, std::move(annotation), score, length, true,
-                            0, false});
+    Candidate row;
+    row.text = std::move(text);
+    row.key = query.composition.keys;
+    row.source = source;
+    row.annotation = std::move(annotation);
+    row.score = score;
+    row.consumed_raw = length;
+    out.push_back(std::move(row));
+    return &out.back();
 }
 
 } // namespace msime

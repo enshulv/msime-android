@@ -1,0 +1,3 @@
+builtinLayout (I)Ljava/lang/String; static=true
+checkLayout (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String; static=true
+encodeReadings (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String; static=true
