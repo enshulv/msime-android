@@ -82,7 +82,8 @@ def collect():
             except UnicodeEncodeError:
                 pass
     for path in glob.glob(os.path.join(ASSETS, "dict", "*.tsv")):
-        chars.update(open(path, encoding="utf-8", errors="ignore").read())
+        if os.path.basename(path) != "radical.tsv":
+            chars.update(open(path, encoding="utf-8", errors="ignore").read())
     for pattern in ["app/src/main/java/**/*.kt", "app/src/main/res/layout/*.xml",
                     "app/src/main/res/values*/*.xml"]:
         for path in glob.glob(os.path.join(ROOT, pattern), recursive=True):
