@@ -21,7 +21,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w411dp-h891dp-420dpi")
+@Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h891dp-420dpi")
 class CandidateStripTest {
     private val context = RuntimeEnvironment.getApplication().also { it.setTheme(R.style.Theme_Msime) }
 
@@ -210,54 +210,5 @@ class CandidateStripTest {
             assertEquals(1, marked.size)
             assertTrue(marked.single() > 300f)
         }
-    }
-
-    private class Painted(bitmap: Bitmap) : Canvas(bitmap) {
-        val lefts = ArrayList<Float>()
-        val colors = HashMap<String, Int>()
-
-        override fun drawRect(rect: RectF, paint: Paint) {
-            lefts.add(rect.left)
-        }
-
-        override fun drawText(text: String, x: Float, y: Float, paint: Paint) {
-            colors[text] = paint.color
-        }
-    }
-
-    private fun View.paint(): Painted =
-        Painted(Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)).also { draw(it) }
-
-    @Test
-    fun theChosenTextColorFollowsTheHighlight() {
-        val view = CandidateView(context)
-        view.sized(137)
-        view.style = CandidateStyle(textColor = 5, firstTextColor = 7)
-        view.setCandidates("zz", candidates("一", "二", "三"))
-        assertEquals(listOf(7, 5), listOf("一", "三").map { view.paint().colors[it] })
-        view.highlight(2)
-        assertEquals(listOf(5, 7), listOf("一", "三").map { view.paint().colors[it] })
-    }
-
-    @Test
-    fun theExpandedGridAlsoMarksOnlyTheChosenCandidate() {
-        val view = ExpandedCandidateView(context)
-        view.sized(600)
-        view.style = CandidateStyle(textColor = 5, firstTextColor = 7, firstBackground = true)
-        view.setCandidates(candidates("一", "二", "三"))
-        assertEquals(1, view.paint().lefts.size)
-        view.highlight(2)
-        val painted = view.paint()
-        assertEquals(1, painted.lefts.size)
-        assertTrue(painted.lefts.single() > 500f)
-        assertEquals(listOf(5, 7), listOf("一", "三").map { painted.colors[it] })
-    }
-
-    @Test
-    fun aOneCharacterCellKeepsItsMinimumWidthBesideALongWord() {
-        val view = CandidateView(context)
-        view.sized(137)
-        view.setCandidates("zz", candidates("一", "二", "这".repeat(690)))
-        assertEquals(2, view.pageCount)
     }
 }

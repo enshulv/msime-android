@@ -6,43 +6,9 @@ package app.msime.android.engine
 
 import app.msime.android.core.MsimeEngine
 
-enum class ZhuyinKeyKind {
-    CHAR,
-    SPACE,
-    ENTER,
-    BACKSPACE,
-    ESCAPE,
-    TAB,
-    UP,
-    DOWN,
-    LEFT,
-    RIGHT,
-    HOME,
-    END,
-    DELETE,
-    INSERT,
-    PAGE_UP,
-    PAGE_DOWN,
-    NUMPAD,
-    OTHER
-}
-
-enum class ZhuyinOutcome {
-    PASS,
-    HANDLED,
-    OPEN_LIST,
-    CLOSE_LIST,
-    SELECT_HIGHLIGHTED,
-    SELECT_ON_PAGE,
-    HIGHLIGHT_PREVIOUS,
-    HIGHLIGHT_NEXT,
-    PREVIOUS_PAGE,
-    NEXT_PAGE
-}
-
 class ZhuyinKey internal constructor(val outcome: ZhuyinOutcome, val ordinal: Int, val commit: String)
 
-object ZhuyinNative {
+private object ZhuyinNative {
     @JvmStatic external fun nativeZhuyinActive(handle: Long): Boolean
 
     @JvmStatic
@@ -52,6 +18,8 @@ object ZhuyinNative {
 fun MsimeEngine.zhuyinActive(): Boolean = withHandle { ZhuyinNative.nativeZhuyinActive(it) }
 
 fun MsimeEngine.zhuyinKey(kind: ZhuyinKeyKind, ch: Char, modifiers: Int, listOpen: Boolean): ZhuyinKey = withHandle {
-    val fields = ZhuyinNative.nativeZhuyinKey(it, kind.ordinal, ch, modifiers, listOpen)
-    ZhuyinKey(ZhuyinOutcome.entries[fields[0].toInt()], fields[1].toInt(), fields[2])
+    val fields = ZhuyinNative.nativeZhuyinKey(it, kind.code, ch, modifiers, listOpen)
+    ZhuyinKey(outcomeOf(fields[0].toInt()), fields[1].toInt(), fields[2])
 }
+
+private fun outcomeOf(code: Int): ZhuyinOutcome = ZhuyinOutcome.entries.first { it.code == code }

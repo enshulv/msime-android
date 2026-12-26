@@ -1,6 +1,8 @@
+MSIME_MODE(date_menu)
 MSIME_MODE(japanese)
 MSIME_MODE(english)
 MSIME_MODE(v)
+MSIME_MODE(quick_phrase)
 MSIME_MODE(date_time)
 MSIME_MODE(radical)
 MSIME_MODE(emoji)
