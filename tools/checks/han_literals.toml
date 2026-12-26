@@ -1,0 +1,14 @@
+# app/src/main 里允许带汉字的字串条数。只放本来就该是中文的内容：键面、农历、送给模型的文字。
+# 界面文字写进 res/values 与 res/values-en。
+
+[content]
+"app/src/main/java/app/msime/android/engine/LunarDate.kt" = 19  # 农历日期本身是中文
+"app/src/main/java/app/msime/android/ime/KeyboardChoice.kt" = 4  # 语言键与空格键的键面
+"app/src/main/java/app/msime/android/keyboard/KeyboardLayouts.kt" = 9  # 键面
+"app/src/main/java/app/msime/android/keyboard/KeyboardView.kt" = 4  # 键面
+"app/src/main/java/app/msime/android/keyboard/ModeKeyboardRows.kt" = 2  # 键面
+"app/src/main/java/app/msime/android/services/ai/AiActions.kt" = 2  # 送给模型的示例文字
+"app/src/main/java/app/msime/android/services/ai/AiOptions.kt" = 1  # 送给模型的文字
+"app/src/main/java/app/msime/android/services/translation/AiTranslation.kt" = 2  # 送给模型的提示词
+"app/src/main/java/app/msime/android/services/translation/Bilibili.kt" = 12  # 提示词与语言名
+"app/src/main/java/app/msime/android/services/voice/Prompts.kt" = 11  # 送给模型的提示词
