@@ -20,7 +20,7 @@ class HandwritingPreferencesTest {
 
     @Test
     fun aStoredTraditionalChoiceReadsAsSimplified() {
-        store.setString("android.handwriting_language", "zh-Hant")
+        store.setString(SettingKeys.AndroidHandwritingLanguage.MIGRATED_FROM, "zh-Hant")
         assertEquals(HandwritingLanguage.SIMPLIFIED, preferences.language)
     }
 
