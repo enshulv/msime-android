@@ -1,9 +1,8 @@
 package app.msime.android.core
 
 import android.content.Context
+import app.msime.android.data.AssetSync
 import java.io.File
-import java.io.FileOutputStream
-import java.io.FileWriter
 
 object AssetInstaller {
     fun dictDir(context: Context): File {
@@ -20,60 +19,18 @@ object AssetInstaller {
 
     @Synchronized
     fun installIfNeeded(context: Context) {
-        val marker = File(dictDir(context), ".version")
-        val installed = installTime(context)
-        if (marker.exists() && installed == readText(marker)) return
-        try {
-            var complete = true
-            for (folder in listOf("dict", "helpcode", "opencc")) {
-                val target = File(context.filesDir, folder)
-                if (!target.exists()) target.mkdirs()
-                for (name in context.assets.list(folder).orEmpty()) {
-                    if (!copyAsset(context, "$folder/$name", File(target, name))) complete = false
-                }
-            }
-            if (complete) writeText(marker, installed)
-        } catch (ignored: Exception) {
-        }
+        val sync = AssetSync(
+            list = { context.assets.list(it)?.toList().orEmpty() },
+            open = { context.assets.open(it) }
+        )
+        sync.install(context.filesDir, installStamp(context))
     }
 
-    private fun installTime(context: Context): String = try {
-        context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime.toString()
+    @Suppress("DEPRECATION")
+    private fun installStamp(context: Context): String = try {
+        val info = context.packageManager.getPackageInfo(context.packageName, 0)
+        "${info.versionName}/${info.versionCode}/${info.lastUpdateTime}"
     } catch (e: Exception) {
         "0"
-    }
-
-    private fun readText(file: File): String = try {
-        file.reader(Charsets.UTF_8).buffered().use { reader ->
-            reader.readLine()?.trim { it <= ' ' } ?: ""
-        }
-    } catch (e: Exception) {
-        ""
-    }
-
-    private fun writeText(file: File, text: String) {
-        try {
-            FileWriter(file).use { it.write(text) }
-        } catch (ignored: Exception) {
-        }
-    }
-
-    private fun copyAsset(context: Context, assetPath: String, target: File): Boolean {
-        val temp = File(target.parentFile, target.name + ".tmp")
-        try {
-            context.assets.open(assetPath).use { input ->
-                FileOutputStream(temp).use { output ->
-                    input.copyTo(output, 64 * 1024)
-                    output.flush()
-                }
-            }
-        } catch (ignored: Exception) {
-            temp.delete()
-            return false
-        }
-        if (target.exists()) target.delete()
-        if (temp.renameTo(target)) return true
-        temp.delete()
-        return false
     }
 }

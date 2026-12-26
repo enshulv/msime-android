@@ -13,9 +13,9 @@ source = "tools/build_dict.py 的 export_local_tables（从 MSIME-Windows 的 ot
 license = "unknown"
 
 [[asset]]
-path = "app/src/main/assets/dict/english.dict"
-sha256 = "6410175eee36b1a2d44e825476a8aff3b6ad3365acb6fef642562ca138bfbe4a"
-source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成"
+path = "app/src/main/assets/dict/english.msd"
+sha256 = "293dce67cbf7db4d52c4302529bae49959095aa43e5ee075d1a6678663425a59"
+source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变"
 license = "unknown"
 
 [[asset]]
@@ -25,15 +25,15 @@ source = "tools/build_dict.py 的 export_local_tables（从 MSIME-Windows 的 ot
 license = "unknown"
 
 [[asset]]
-path = "app/src/main/assets/dict/pinyin.dict"
-sha256 = "78265c0550445b1e37d2b09ec534f36b7c142377d396f9a1334f7d600d2e14b2"
-source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成"
+path = "app/src/main/assets/dict/pinyin.msd"
+sha256 = "a72b31f094567a6f36b591e103ce277ba471205ff160f292a14f06c8fbed7132"
+source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变"
 license = "unknown"
 
 [[asset]]
 path = "app/src/main/assets/dict/radical.tsv"
 sha256 = "5a96fbf5e29f9402d80ef2d9a838f35e2de415bdbb29eacd806a34d8f58a15d2"
-source = "tools/build_mode_tables.py：部件取 kfcd/chaizi@e177ab5 的 chaizi-jt.txt（CC BY 3.0，© 开放词典），读音取 mozillazg/pinyin-data@5294a27（MIT），字频取本仓 pinyin.dict"
+source = "tools/build_mode_tables.py：部件取 kfcd/chaizi@e177ab5 的 chaizi-jt.txt（CC BY 3.0，© 开放词典），读音取 mozillazg/pinyin-data@5294a27（MIT），字频取本仓 pinyin.msd"
 license = "CC-BY-3.0 AND MIT"
 
 [[asset]]
@@ -49,27 +49,27 @@ source = "tools/build_dict.py 的 export_local_tables（从 MSIME-Windows 的 ot
 license = "unknown"
 
 [[asset]]
-path = "app/src/main/assets/dict/wubi.dict"
-sha256 = "9d2db1bb1e9f89093f5b7392ec6cf35e20248b4390158ccb1726a564d49ee069"
-source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成"
+path = "app/src/main/assets/dict/wubi86.msd"
+sha256 = "2e9f5e2a98895f7751d1d94c31a68336d2ec88d10ec9a27826b2570a4e627940"
+source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变"
 license = "unknown"
 
 [[asset]]
-path = "app/src/main/assets/dict/wubi98.dict"
-sha256 = "3472dc7c653cc24ec7bac2c7c24ebae469325148729c22a103308c39bd9ed3f2"
-source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成"
+path = "app/src/main/assets/dict/wubi98.msd"
+sha256 = "64718104a69e74dde77c846f20d107ad81260469dea471b632ab798ac091c00e"
+source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变"
 license = "unknown"
 
 [[asset]]
-path = "app/src/main/assets/dict/wubixsj.dict"
-sha256 = "838277c2462574335d0482e84f266ff3b6d1d74cc6ab0aeb64b3e798c722ae0a"
-source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成"
+path = "app/src/main/assets/dict/wubixsj.msd"
+sha256 = "8e87d6b1e4a16a03994ff6bfea6b52823c351f142f02a272fba21a39984df811"
+source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变"
 license = "unknown"
 
 [[asset]]
-path = "app/src/main/assets/dict/zhuyin.dict"
-sha256 = "100e18fabce3e8f20e1f94ea92872a93368f632565ce9c2bdb2177dba33fb0bb"
-source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成"
+path = "app/src/main/assets/dict/zhuyin.msd"
+sha256 = "1c0d3718e826f5036a1ded8cd369887993fa1073b7bd42414d09ce6bfc5d06b5"
+source = "tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变"
 license = "unknown"
 
 [[asset]]
@@ -197,3 +197,33 @@ path = "gradle/wrapper/gradle-wrapper.jar"
 sha256 = "cb0da6751c2b753a16ac168bb354870ebb1e162e9083f116729cec9c781156b8"
 source = "Gradle 8.7 wrapper（gradle/wrapper/gradle-wrapper.properties；gradlew 的许可头）"
 license = "Apache-2.0"
+
+[[asset]]
+path = "tests/resources/english_after.msd"
+sha256 = "4000d9ee8f08e0aa63a26548ab1faa08abfae98a708a07129373fb28c0ceea95"
+source = "tools/dictionary/fixture.py 生成的测试数据"
+license = "LGPL-2.1-or-later"
+
+[[asset]]
+path = "tests/resources/english_before.msd"
+sha256 = "4fcccaddeb356f4db1e571e26f907e1c98853857dff81213161f20c67cd162e2"
+source = "tools/dictionary/fixture.py 生成的测试数据"
+license = "LGPL-2.1-or-later"
+
+[[asset]]
+path = "tests/resources/fixture.msd"
+sha256 = "5cc10a13df770d24ce320ca4b9b8a967cdb649a2f5b314b45737cdbf3373b3e4"
+source = "tools/dictionary/fixture.py 生成的测试数据"
+license = "LGPL-2.1-or-later"
+
+[[asset]]
+path = "tests/resources/wubi86_fixture.msd"
+sha256 = "38ffb2bfa823f547579c766ce6238f50a0c30914e3411c252cf8d2d90eaf8f72"
+source = "tools/dictionary/fixture.py 生成的测试数据"
+license = "LGPL-2.1-or-later"
+
+[[asset]]
+path = "tests/resources/wubi98_fixture.msd"
+sha256 = "326f56b51b88384e64b1a5a97b47dcf29d78c80c2a315ff760b6dbc28393ab26"
+source = "tools/dictionary/fixture.py 生成的测试数据"
+license = "LGPL-2.1-or-later"

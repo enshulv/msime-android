@@ -33,14 +33,14 @@ msime::KeyResult type(msime::Session &session, const std::string &keys) {
 int main(int argc, char **argv) {
     const std::string dict = argc > 1 ? argv[1] : "../../app/src/main/assets/dict";
     msime::Dictionary pinyin;
-    CHECK(pinyin.load(dict + "/pinyin.dict"));
+    CHECK(pinyin.load(dict + "/pinyin.msd"));
     msime::UserDictionary user;
     msime::Session session;
     session.set_dictionary(&pinyin);
     session.set_user_dictionary(&user);
 
     msime::Dictionary wubi;
-    CHECK(wubi.load(dict + "/wubi.dict"));
+    CHECK(wubi.load(dict + "/wubi86.msd"));
     session.set_wubi_dictionary(&wubi);
     session.use_scheme(msime::InputScheme::Quanpin, std::make_unique<FourCodes>());
 

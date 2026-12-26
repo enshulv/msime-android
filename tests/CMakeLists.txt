@@ -43,6 +43,7 @@ foreach(source ${test_sources})
         target_compile_definitions(${target} PRIVATE
             MSIME_JAPANESE_FIXTURES="${CMAKE_CURRENT_BINARY_DIR}/japanese_fixtures")
     endif()
+    target_compile_definitions(${target} PRIVATE MSIME_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/resources")
     add_test(NAME ${target} COMMAND ${target} ${CMAKE_CURRENT_SOURCE_DIR}/../app/src/main/assets/dict)
 endforeach()
 
@@ -55,3 +56,7 @@ add_test(NAME golden
 
 add_test(NAME options.generator_test
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/options/generator_test.py)
+
+add_test(NAME resources.dictionary_tools_test
+    COMMAND ${Python3_EXECUTABLE} -B -m unittest discover -s ${CMAKE_CURRENT_SOURCE_DIR}/../tools/dictionary/tests
+        -t ${CMAKE_CURRENT_SOURCE_DIR}/../tools/dictionary/tests)

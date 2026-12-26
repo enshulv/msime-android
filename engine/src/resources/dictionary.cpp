@@ -1,198 +1,117 @@
 #include "msime/resources/dictionary.h"
 
 #include <algorithm>
-#include <cstring>
-#include <fstream>
+#include <limits>
 
 namespace msime {
 
 namespace {
 
-uint16_t read_u16(const unsigned char *p) {
-    return static_cast<uint16_t>(p[0]) | (static_cast<uint16_t>(p[1]) << 8);
+constexpr size_t kEvery = static_cast<size_t>(-1);
+constexpr size_t kRawPrefixPerKey = 3;
+constexpr size_t kRawPrefixScan = 4000;
+
+WordItem to_word(resources::PackedEntry &&entry) {
+    constexpr int64_t kHeaviest = std::numeric_limits<int32_t>::max();
+    return {std::move(entry.code), std::move(entry.text), static_cast<int32_t>(std::min(entry.weight, kHeaviest))};
 }
-uint32_t read_u32(const unsigned char *p) {
-    return static_cast<uint32_t>(p[0]) | (static_cast<uint32_t>(p[1]) << 8) | (static_cast<uint32_t>(p[2]) << 16) |
-           (static_cast<uint32_t>(p[3]) << 24);
-}
-int32_t read_i32(const unsigned char *p) {
-    return static_cast<int32_t>(read_u32(p));
+
+template <class Cache, class Read>
+const std::vector<const WordItem *> &remembered(Cache &cache, const std::string &key, Read read) {
+    const auto found = cache.find(key);
+    if (found != cache.end()) return found->second.view;
+    auto &words = cache[key];
+    auto entries = read();
+    words.items.reserve(entries.size());
+    for (auto &entry : entries) words.items.push_back(to_word(std::move(entry)));
+    words.view.reserve(words.items.size());
+    for (const auto &item : words.items) words.view.push_back(&item);
+    return words.view;
 }
 
 } // namespace
 
-bool Dictionary::load(const std::string &path) {
+bool Dictionary::load(const std::string &path, Contents contents) {
     ++revision_;
-    loaded_ = false;
-    english_ = false;
-    items_.clear();
+    contents_ = contents;
     by_key_.clear();
     by_jp_.clear();
-    sorted_keys_.clear();
+    entries_.clear();
     syllable_weight_.clear();
-    by_text_.clear();
-
-    std::ifstream in(path, std::ios::binary);
-    if (!in) return false;
-    std::string blob((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
-    if (blob.size() < 16 || blob.compare(0, 8, "MSIME_D1") != 0) return false;
-    const auto *base = reinterpret_cast<const unsigned char *>(blob.data());
-    const uint32_t version = read_u32(base + 8);
-    const uint32_t count = read_u32(base + 12);
-    if (version != 1 && version != 2) return false;
-
-    items_.reserve(count);
-    size_t offset = 16;
-    for (uint32_t i = 0; i < count; ++i) {
-        if (offset + 2 > blob.size()) break;
-        uint16_t key_len = read_u16(base + offset);
-        offset += 2;
-        if (offset + key_len + 2 > blob.size()) break;
-        std::string key(reinterpret_cast<const char *>(base + offset), key_len);
-        offset += key_len;
-        uint16_t jp_len = read_u16(base + offset);
-        offset += 2;
-        if (offset + jp_len + 2 > blob.size()) break;
-        std::string jp(reinterpret_cast<const char *>(base + offset), jp_len);
-        offset += jp_len;
-        uint16_t value_len = read_u16(base + offset);
-        offset += 2;
-        if (offset + value_len + 4 > blob.size()) break;
-        std::string value(reinterpret_cast<const char *>(base + offset), value_len);
-        offset += value_len;
-        int32_t weight = read_i32(base + offset);
-        offset += 4;
-
-        WordItem item;
-        item.key = std::move(key);
-        item.jp = std::move(jp);
-        item.value = std::move(value);
-        item.weight = weight;
-        items_.push_back(std::move(item));
-    }
-
-    if (version == 2) {
-        english_ = true;
-        // English dictionary: index by lowercased word (the key itself).
-        by_key_.reserve(items_.size());
-        sorted_keys_.reserve(items_.size());
-        for (const auto &item : items_) {
-            auto &bucket = by_key_[item.key];
-            if (bucket.empty()) sorted_keys_.push_back(item.key);
-            bucket.push_back(&item);
-        }
-        auto by_weight = [](const WordItem *a, const WordItem *b) {
-            if (a->weight != b->weight) return a->weight > b->weight;
-            return a->value < b->value;
-        };
-        for (auto &entry : by_key_) std::sort(entry.second.begin(), entry.second.end(), by_weight);
-        std::sort(sorted_keys_.begin(), sorted_keys_.end());
-        loaded_ = true;
-        return true;
-    }
-
-    by_key_.reserve(items_.size() / 2 + 1);
-    by_jp_.reserve(items_.size() / 2 + 1);
-    for (const auto &item : items_) {
-        by_key_[item.key].push_back(&item);
-        if (!item.jp.empty()) by_jp_[item.jp].push_back(&item);
-    }
-    auto by_weight = [](const WordItem *a, const WordItem *b) {
-        if (a->weight != b->weight) return a->weight > b->weight;
-        return a->value < b->value;
-    };
-    sorted_keys_.reserve(by_key_.size());
-    for (auto &entry : by_key_) {
-        std::sort(entry.second.begin(), entry.second.end(), by_weight);
-        sorted_keys_.push_back(entry.first);
-        // Single-syllable (single character) weights feed the nine-key prior.
-        if (entry.first.find('\'') == std::string::npos) {
-            int64_t total = 0;
-            for (const auto *item : entry.second) total += item->weight;
-            syllable_weight_[entry.first] = total;
-        }
-    }
-    for (auto &entry : by_jp_) {
-        std::sort(entry.second.begin(), entry.second.end(), by_weight);
-    }
-    std::sort(sorted_keys_.begin(), sorted_keys_.end());
-    loaded_ = true;
-    return true;
+    return packed_.open(path) == resources::OpenResult::kOk;
 }
 
 const std::vector<const WordItem *> &Dictionary::lookup(const std::string &key) const {
-    static const std::vector<const WordItem *> empty;
-    auto found = by_key_.find(key);
-    return found == by_key_.end() ? empty : found->second;
+    return remembered(by_key_, key, [&] { return packed_.lookup(key, kEvery); });
 }
 
 const std::vector<const WordItem *> &Dictionary::lookup_jp(const std::string &jp) const {
-    static const std::vector<const WordItem *> empty;
-    auto found = by_jp_.find(jp);
-    return found == by_jp_.end() ? empty : found->second;
+    return remembered(by_jp_, jp, [&] { return packed_.lookup_alias(jp, kEvery); });
+}
+
+std::vector<const WordItem *> Dictionary::heaviest_under(const std::string &prefix, size_t per_code, size_t scan_limit,
+                                                         size_t limit) const {
+    struct Hit {
+        resources::PackedEntry entry;
+        size_t position;
+    };
+    std::vector<Hit> hits;
+    packed_.visit_codes(prefix, per_code, [&](std::vector<resources::PackedEntry> &&entries) {
+        for (size_t i = 0; i < entries.size() && hits.size() < scan_limit; ++i) {
+            hits.push_back({std::move(entries[i]), i});
+        }
+        return hits.size() < scan_limit;
+    });
+    std::sort(hits.begin(), hits.end(), [](const Hit &a, const Hit &b) {
+        if (a.entry.weight != b.entry.weight) return a.entry.weight > b.entry.weight;
+        return a.entry.text < b.entry.text;
+    });
+    if (hits.size() > limit) hits.resize(limit);
+    std::vector<const WordItem *> result;
+    result.reserve(hits.size());
+    for (const auto &hit : hits) {
+        const auto &words = lookup(hit.entry.code);
+        if (hit.position < words.size()) result.push_back(words[hit.position]);
+    }
+    return result;
 }
 
 std::vector<const WordItem *> Dictionary::lookup_prefix(const std::string &key, size_t limit) const {
-    std::vector<const WordItem *> result;
-    if (key.empty()) return result;
-    const std::string needle = key + "'";
-    auto it = std::lower_bound(sorted_keys_.begin(), sorted_keys_.end(), needle);
-    for (; it != sorted_keys_.end() && result.size() < limit; ++it) {
-        if (it->compare(0, needle.size(), needle) != 0) break;
-        auto found = by_key_.find(*it);
-        if (found == by_key_.end()) continue;
-        for (const auto *item : found->second) {
-            result.push_back(item);
-            if (result.size() >= limit) break;
-        }
-    }
-    std::sort(result.begin(), result.end(), [](const WordItem *a, const WordItem *b) {
-        if (a->weight != b->weight) return a->weight > b->weight;
-        return a->value < b->value;
-    });
-    if (result.size() > limit) result.resize(limit);
-    return result;
+    if (key.empty()) return {};
+    return heaviest_under(key + "'", limit, limit, limit);
 }
 
 std::vector<const WordItem *> Dictionary::lookup_raw_prefix(const std::string &prefix, size_t limit) const {
-    std::vector<const WordItem *> result;
-    if (prefix.empty()) return result;
-    auto it = std::lower_bound(sorted_keys_.begin(), sorted_keys_.end(), prefix);
-    for (; it != sorted_keys_.end(); ++it) {
-        if (it->compare(0, prefix.size(), prefix) != 0) break;
-        auto found = by_key_.find(*it);
-        if (found == by_key_.end()) continue;
-        const size_t taken = english_ ? found->second.size() : std::min<size_t>(found->second.size(), 3);
-        result.insert(result.end(), found->second.begin(), found->second.begin() + static_cast<std::ptrdiff_t>(taken));
-        if (!english_ && result.size() >= 4000) break;
-    }
-    std::sort(result.begin(), result.end(), [](const WordItem *a, const WordItem *b) {
-        if (a->weight != b->weight) return a->weight > b->weight;
-        return a->value < b->value;
-    });
-    if (result.size() > limit) result.resize(limit);
-    return result;
-}
-
-bool Dictionary::has_prefix(const std::string &prefix) const {
-    const auto it = std::lower_bound(sorted_keys_.begin(), sorted_keys_.end(), prefix);
-    return it != sorted_keys_.end() && it->compare(0, prefix.size(), prefix) == 0;
+    if (prefix.empty()) return {};
+    if (contents_ == Contents::English) return heaviest_under(prefix, kEvery, kEvery, limit);
+    return heaviest_under(prefix, kRawPrefixPerKey, kRawPrefixScan, limit);
 }
 
 std::vector<WordItem> Dictionary::lookup_text(const std::string &text) const {
-    if (by_text_.empty()) {
-        by_text_.reserve(items_.size());
-        for (const auto &item : items_) by_text_.emplace(item.value, &item);
+    std::vector<WordItem> words;
+    for (auto &entry : packed_.lookup_text(text, kEvery)) words.push_back(to_word(std::move(entry)));
+    return words;
+}
+
+const std::vector<WordItem> &Dictionary::entries() const {
+    if (entries_.empty()) {
+        entries_.reserve(packed_.size());
+        packed_.visit_codes("", kEvery, [&](std::vector<resources::PackedEntry> &&entries) {
+            for (auto &entry : entries) entries_.push_back(to_word(std::move(entry)));
+            return true;
+        });
     }
-    std::vector<WordItem> result;
-    const auto range = by_text_.equal_range(text);
-    for (auto it = range.first; it != range.second; ++it) result.push_back(*it->second);
-    return result;
+    return entries_;
 }
 
 int64_t Dictionary::syllable_weight(const std::string &syllable) const {
-    auto found = syllable_weight_.find(syllable);
-    return found == syllable_weight_.end() ? 0 : found->second;
+    if (syllable.find('\'') != std::string::npos) return 0;
+    const auto found = syllable_weight_.find(syllable);
+    if (found != syllable_weight_.end()) return found->second;
+    int64_t total = 0;
+    for (const auto *item : lookup(syllable)) total += item->weight;
+    syllable_weight_.emplace(syllable, total);
+    return total;
 }
 
 } // namespace msime
