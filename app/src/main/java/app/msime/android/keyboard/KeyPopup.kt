@@ -20,6 +20,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -29,7 +30,13 @@ import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 
 class KeyPopup(private val overlay: PopupLayer) {
-    class MenuItem(@JvmField val label: String, @JvmField val action: () -> Unit)
+    class MenuItem(
+        @JvmField val label: String,
+        @JvmField val choices: List<MenuItem>,
+        @JvmField val action: () -> Unit
+    ) {
+        constructor(label: String, action: () -> Unit) : this(label, emptyList(), action)
+    }
 
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -174,42 +181,31 @@ class KeyPopup(private val overlay: PopupLayer) {
         return rawY - loc[1]
     }
 
-    fun showMenu(anchor: View, items: List<MenuItem>?) {
+    fun showMenu(anchor: View, items: List<MenuItem>?, columns: Int = 1) {
         if (items.isNullOrEmpty()) return
         val loc = IntArray(2)
         anchor.getLocationOnScreen(loc)
-        showMenuAt(loc[0] + anchor.width / 2, loc[1], items)
+        showMenuAt(loc[0] + anchor.width / 2, loc[1], items, columns)
     }
 
-    fun showMenuAt(screenX: Int, screenY: Int, items: List<MenuItem>?) {
+    fun showMenuAt(screenX: Int, screenY: Int, items: List<MenuItem>?, columns: Int = 1) {
         if (items.isNullOrEmpty()) return
         dismissMenu()
+        menuShown++
         val ctx = overlay.context
-        val list = LinearLayout(ctx)
-        list.orientation = LinearLayout.VERTICAL
+        val list: ViewGroup = if (columns > 1) {
+            GridLayout(ctx).apply { columnCount = columns }
+        } else {
+            LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        }
         val bg = GradientDrawable()
         bg.setColor(colorPopupBg)
         bg.cornerRadius = dp(ctx, 12f).toFloat()
         val padV = dp(ctx, 4f)
         list.setPadding(dp(ctx, 4f), padV, dp(ctx, 4f), padV)
         for (item in items) {
-            val tv = TextView(ctx)
-            tv.text = item.label
-            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-            tv.setTextColor(colorPopupText)
-            tv.typeface = regular ?: Typeface.DEFAULT
-            tv.gravity = Gravity.CENTER_VERTICAL
-            tv.setPadding(dp(ctx, 16f), dp(ctx, 10f), dp(ctx, 16f), dp(ctx, 10f))
-            tv.minWidth = dp(ctx, 132f)
-            val ripple = TypedValue()
-            if (ctx.theme.resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)) {
-                tv.setBackgroundResource(ripple.resourceId)
-            }
-            tv.setOnClickListener {
-                dismissMenu()
-                item.action()
-            }
-            list.addView(tv)
+            val width = dp(ctx, if (columns > 1) 44f else 132f)
+            list.addView(if (item.choices.isEmpty()) menuEntry(ctx, item, width) else menuRow(ctx, item))
         }
         val scroll = ScrollView(ctx)
         scroll.elevation = dp(ctx, 4f).toFloat()
@@ -230,6 +226,45 @@ class KeyPopup(private val overlay: PopupLayer) {
         if (y < 0) y = maxOf(0, minOf(height - menuH, anchorY + dp(ctx, 8f)))
         overlay.openMenu(scroll, x, y, menuH)
     }
+
+    private fun menuEntry(ctx: Context, item: MenuItem, minimumWidth: Int): TextView {
+        val tv = menuText(ctx, item.label)
+        tv.minWidth = minimumWidth
+        val ripple = TypedValue()
+        if (ctx.theme.resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)) {
+            tv.setBackgroundResource(ripple.resourceId)
+        }
+        tv.setOnClickListener {
+            dismissMenu()
+            item.action()
+        }
+        return tv
+    }
+
+    private fun menuText(ctx: Context, label: String): TextView {
+        val tv = TextView(ctx)
+        tv.text = label
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+        tv.setTextColor(colorPopupText)
+        tv.typeface = regular ?: Typeface.DEFAULT
+        tv.gravity = Gravity.CENTER_VERTICAL
+        tv.setPadding(dp(ctx, 16f), dp(ctx, 10f), dp(ctx, 16f), dp(ctx, 10f))
+        return tv
+    }
+
+    private fun menuRow(ctx: Context, item: MenuItem): LinearLayout {
+        val row = LinearLayout(ctx)
+        row.orientation = LinearLayout.VERTICAL
+        row.addView(menuText(ctx, item.label))
+        val choices = LinearLayout(ctx)
+        choices.orientation = LinearLayout.HORIZONTAL
+        for (choice in item.choices) choices.addView(menuEntry(ctx, choice, 0))
+        row.addView(choices)
+        return row
+    }
+
+    var menuShown = 0
+        private set
 
     val isMenuShowing: Boolean
         get() = overlay.isMenuOpen

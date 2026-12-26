@@ -25,6 +25,7 @@ struct MixedSources {
     std::vector<Candidate> second;
     std::vector<Candidate> page_end;
     std::optional<Candidate> literal;
+    std::optional<Candidate> trailing_literal;
 };
 
 struct MixedContext {
@@ -39,6 +40,7 @@ struct MixedContext {
     int phrase_step = 0;
 };
 
+void put(MixedSources &sources, Blend blend, std::vector<Candidate> rows);
 std::vector<Candidate> arrange(MixedSources sources, const MixedContext &context);
 
 } // namespace arrangement

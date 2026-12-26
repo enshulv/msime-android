@@ -6,7 +6,7 @@ package app.msime.android.service
 
 import android.view.KeyEvent
 import app.msime.android.keyboard.KeyAction
-import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.ChineseScheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -17,7 +17,7 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class ZhuyinSoftKeyboardTest {
     private fun harness(): ServiceHarness {
-        settingsPreferences().edit().putInt("chinese_scheme", SettingsStore.SCHEME_ZHUYIN).commit()
+        settingsPreferences().edit().putInt("chinese_scheme", ChineseScheme.ZHUYIN.stored).commit()
         return ServiceHarness()
     }
 

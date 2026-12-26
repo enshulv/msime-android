@@ -2,6 +2,7 @@
 
 #include "learning/line_format.h"
 #include "learning/store_files.h"
+#include "msime/utf8.h"
 
 #include <algorithm>
 #include <array>
@@ -27,6 +28,7 @@ struct Header {
     std::string_view type;
     uint64_t sequence = 0;
     bool newer = false;
+    bool older = false;
 };
 
 std::optional<Header> read_header(std::string_view line) {
@@ -36,7 +38,7 @@ std::optional<Header> read_header(std::string_view line) {
     if (fields.size() < 4 || fields[0] != "H" || fields[1] != store_file::kMagic) return std::nullopt;
     const auto version = parse_number(fields[2]);
     if (!version) return std::nullopt;
-    Header header{fields[3], 0, *version > UserStore::kFormatVersion};
+    Header header{fields[3], 0, *version > UserStore::kFormatVersion, *version < UserStore::kFormatVersion};
     if (fields.size() > 4) header.sequence = static_cast<uint64_t>(parse_number(fields[4]).value_or(0));
     return header;
 }
@@ -45,7 +47,14 @@ struct Snapshot {
     StoredFile *file = nullptr;
     uint64_t sequence = 0;
     bool complete = false;
+    bool older = false;
 };
+
+void split(StoredFile &file) {
+    if (file.content.empty()) return;
+    file.lines = split_on(file.content, '\n');
+    if (file.content.back() == '\n') file.lines.pop_back();
+}
 
 Snapshot examine(StoredFile &file) {
     Snapshot snapshot;
@@ -54,6 +63,7 @@ Snapshot examine(StoredFile &file) {
     if (!header || header->type != "snapshot") return snapshot;
     snapshot.file = &file;
     snapshot.sequence = header->sequence;
+    snapshot.older = header->older;
     file.newer = header->newer;
     const auto last = verified(file.lines.back());
     if (file.lines.size() < 2 || !last) return snapshot;
@@ -83,14 +93,59 @@ std::vector<Snapshot> supplements(const std::array<Snapshot, 2> &formal, const S
     return partial;
 }
 
-void apply_snapshot(const Snapshot &snapshot, UserState &state) {
+struct Replay {
+    UserState &state;
+    OlderWords older = {};
+    bool has_older = false;
+
+    void apply(const Record &record, bool from_older) {
+        has_older = has_older || from_older;
+        if (const auto *entry = std::get_if<EntryRecord>(&record)) {
+            older.removed_since.erase(entry->id);
+            older.taken_out.erase(entry->id);
+            if (from_older) {
+                older.overtaken.erase(entry->id);
+            } else {
+                keep_original(entry->id);
+            }
+            EntryRecord replayed = *entry;
+            replayed.counted = from_older;
+            state.apply(replayed);
+            return;
+        }
+        if (const auto *deletion = std::get_if<DeleteRecord>(&record)) {
+            forget(deletion->id, record, from_older);
+        } else if (const auto *removal = std::get_if<RemoveRecord>(&record)) {
+            forget(removal->id, record, from_older);
+            if (!from_older) older.removed_since.insert(removal->id);
+        }
+        state.apply(record);
+    }
+
+    void keep_original(const EntryId &id) {
+        const EntryRecord *before = state.entry(id);
+        if (before && before->counted) older.overtaken.emplace(id, *before);
+    }
+
+    void forget(const EntryId &id, const Record &record, bool from_older) {
+        if (from_older) {
+            older.overtaken.erase(id);
+            older.taken_out.erase(id);
+            return;
+        }
+        keep_original(id);
+        if (older.overtaken.count(id)) older.taken_out.insert_or_assign(id, record);
+    }
+};
+
+void apply_snapshot(const Snapshot &snapshot, Replay &replay) {
     StoredFile &file = *snapshot.file;
     const size_t end = file.lines.size() - (snapshot.complete ? 1 : 0);
     for (size_t i = 1; i < end; ++i) {
         const auto content = verified(file.lines[i]);
         const auto record = content ? decode_record(*content) : std::nullopt;
         if (record) {
-            state.apply(*record);
+            replay.apply(*record, snapshot.older);
         } else {
             ++file.skipped;
         }
@@ -118,33 +173,34 @@ std::optional<JournalLine> read_journal_line(std::string_view line) {
     return parsed;
 }
 
-uint64_t apply_journal(StoredFile &file, uint64_t after, UserState &state) {
+uint64_t apply_journal(StoredFile &file, uint64_t after, bool &in_older_lines, Replay &replay) {
     uint64_t highest = 0;
     for (const std::string_view line : file.lines) {
         if (line.empty()) continue;
         if (const auto header = read_header(line)) {
             file.newer = file.newer || header->newer;
+            in_older_lines = header->older;
             continue;
         }
-        const auto parsed = read_journal_line(line);
+        auto parsed = read_journal_line(line);
         if (!parsed) {
             ++file.skipped;
             continue;
         }
         highest = std::max(highest, parsed->sequence);
         if (parsed->sequence <= after) continue;
-        for (const Record &record : parsed->records) state.apply(record);
+        for (const Record &record : parsed->records) replay.apply(record, in_older_lines);
     }
     return highest;
 }
 
-void keep_copy(Files &files, const std::string &directory, const std::string &name, std::string_view content) {
+bool keep_copy(Files &files, const std::string &directory, const std::string &name, std::string_view content) {
     const std::string folder = directory + '/' + store_file::kQuarantine;
     const std::string copy = folder + '/' + name + '.' + hex32(crc32(content));
     std::string existing;
-    if (files.read(copy, existing) == ReadResult::Ok && existing == content) return;
+    if (files.read(copy, existing) == ReadResult::Ok && existing == content) return true;
     files.make_directory(folder);
-    files.write(copy, content);
+    return files.write(copy, content) && files.sync(copy);
 }
 
 void remove_orphan_seeds(Files &files, const std::string &directory, const UserState &state) {
@@ -157,13 +213,34 @@ void remove_orphan_seeds(Files &files, const std::string &directory, const UserS
     }
 }
 
+Snapshot kept_snapshot(Files &files, const std::string &directory, StoredFile &kept) {
+    const std::string folder = directory + '/' + store_file::kQuarantine;
+    Snapshot best;
+    std::string content;
+    for (const std::string &name : files.list(folder)) {
+        if (!starts_with(name, store_file::kSnapshot) && !starts_with(name, store_file::kPreviousSnapshot)) continue;
+        StoredFile copy{store_file::kSnapshot, {}};
+        if (files.read(folder + '/' + name, copy.content) != ReadResult::Ok) continue;
+        split(copy);
+        const Snapshot found = examine(copy);
+        if (!found.complete || (best.file && found.sequence <= best.sequence)) continue;
+        content = copy.content;
+        best = found;
+        best.file = &kept;
+    }
+    if (!best.file) return best;
+    kept.content = std::move(content);
+    split(kept);
+    return best;
+}
+
 } // namespace
 
 void UserStore::quarantine(const std::string &name, std::string_view content) {
     keep_copy(*files_, directory_, name, content);
 }
 
-void UserStore::load() {
+void UserStore::load(const Upgrade &upgrade) {
     files_->make_directory(directory_);
     std::array<StoredFile, 5> stored{{{store_file::kSnapshot, {}},
                                       {store_file::kNewSnapshot, {}},
@@ -174,26 +251,33 @@ void UserStore::load() {
     for (StoredFile &file : stored) {
         file.result = files_->read(path(file.name), file.content);
         if (file.result == ReadResult::Failed) report_.read_failed = true;
-        if (!file.present() || file.content.empty()) continue;
-        file.lines = split_on(file.content, '\n');
-        if (file.content.back() == '\n') file.lines.pop_back();
+        if (file.present()) split(file);
     }
     if (report_.read_failed) return;
 
     const std::array<Snapshot, 3> candidates{examine(current), examine(fresh), examine(previous)};
-    const Snapshot chosen = newest_complete(candidates);
-    if (chosen.file) apply_snapshot(chosen, state_);
+    Snapshot chosen = newest_complete(candidates);
+    StoredFile kept{store_file::kSnapshot, {}};
+    const bool recovered = !chosen.file && (candidates[0].file || candidates[2].file);
+    if (recovered) chosen = kept_snapshot(*files_, directory_, kept);
+    Replay replay{state_};
+    replay.has_older = chosen.older;
+    bool in_older_lines = chosen.older;
+    if (chosen.file) apply_snapshot(chosen, replay);
     uint64_t salvaged = 0;
     for (const Snapshot &partial : supplements({candidates[2], candidates[0]}, chosen)) {
-        apply_snapshot(partial, state_);
         salvaged = partial.sequence;
+        replay.has_older = replay.has_older || partial.older;
+        apply_snapshot(partial, replay);
     }
     if (!current.lines.empty() && chosen.file != &current && !candidates[0].complete) {
         current.skipped += 1;
     }
-    const uint64_t covered = chosen.file ? chosen.sequence : 0;
-    const uint64_t previous_highest = apply_journal(previous_journal, covered, state_);
-    const uint64_t current_highest = apply_journal(journal, covered, state_);
+    const uint64_t covered = chosen.file && !recovered ? chosen.sequence : 0;
+    const uint64_t previous_highest = apply_journal(previous_journal, covered, in_older_lines, replay);
+    const uint64_t current_highest = apply_journal(journal, covered, in_older_lines, replay);
+    journal_header_outdated_ = in_older_lines;
+    if (replay.has_older) report_.upgrade_pending = !(upgrade && upgrade(state_, replay.older));
     next_sequence_ = std::max({covered, salvaged, previous_highest, current_highest}) + 1;
 
     for (const StoredFile &file : stored) {
@@ -218,6 +302,17 @@ void UserStore::load() {
         snapshot_sequence_ = snapshot_intact_ ? chosen.sequence : 0;
     }
     if (report_.skipped_lines == 0) remove_orphan_seeds(*files_, directory_, state_);
+    if (!replay.has_older || report_.upgrade_pending) return;
+
+    bool persisted = true;
+    for (const StoredFile &file : stored) {
+        if (file.present()) persisted = keep_copy(*files_, directory_, file.name, file.content) && persisted;
+    }
+    if (persisted) {
+        ++next_sequence_;
+        persisted = compact();
+    }
+    report_.upgrade_pending = !persisted;
 }
 
 } // namespace learning

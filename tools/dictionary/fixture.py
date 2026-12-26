@@ -1,6 +1,7 @@
 import os
 import sys
 
+from english import phrases
 import packed
 
 FILLER = 1500
@@ -51,6 +52,7 @@ WUBI86 = [
     ("khlg", "中国", 100),
     ("khlg", "跨国", 90),
     ("khlg", "跑车", 80),
+    ("khlg", "贵国", 70),
     ("tt", "笔", 100),
     ("aq", "区", 100),
     ("bq", "隐", 100),
@@ -58,6 +60,8 @@ WUBI86 = [
     ("khk", "中", 100),
     ("trnt", "我", 100),
     ("haox", "测试", 100),
+    ("bang", "邦城", 100),
+    ("neng", "能干", 100),
     ("q", "我", 100),
 ]
 
@@ -66,6 +70,33 @@ WUBI98 = [
     ("trny", "我", 100),
     ("khk", "中", 100),
     ("wftc", "什么", 100),
+    ("khlg", "中国", 100),
+    ("khlg", "跑车", 80),
+]
+
+
+WUBI_MANY = [
+    ("m" + a + b, "m" + a + b + tail, weight)
+    for a in "abc"
+    for b in "abcdefghijklmnopqrstuvwxy"
+    for tail, weight in (("甲", 10), ("乙", 5))
+]
+
+PHRASES = [
+    "according to\t根据；按照",
+    "in spite of\t不管",
+    "a lot\t许多",
+    "a lot of\t很多",
+    "ice cream\t冰淇淋",
+    "ice cream cone\t蛋卷冰淇淋",
+    "ice-cream\t冰激凌",
+    "2-dimensional\t二维的",
+    "3-dimensional\t三维的",
+    "4-dimensional\t四维的",
+    "as well as\t以及",
+    "give up\t放弃",
+    "hello there",
+    "test tube\t试管",
 ]
 
 
@@ -79,5 +110,6 @@ if __name__ == "__main__":
     packed.write(os.path.join(target, "fixture.msd"), records())
     packed.write(os.path.join(target, "english_before.msd"), english("Before", 0))
     packed.write(os.path.join(target, "english_after.msd"), english("After", 200))
-    for name, rows in (("wubi86_fixture.msd", WUBI86), ("wubi98_fixture.msd", WUBI98)):
+    for name, rows in (("wubi86_fixture.msd", WUBI86), ("wubi98_fixture.msd", WUBI98), ("wubi_many_fixture.msd", WUBI_MANY)):
         packed.write(os.path.join(target, name), [packed.Record(*row) for row in rows])
+    packed.write(os.path.join(target, "phrases_fixture.msd"), phrases(PHRASES))
