@@ -43,8 +43,8 @@ class DictionaryActivity : AppCompatActivity() {
         this.engine = engine
         val dictDir = AssetInstaller.dictDir(this)
         engine.init(
-            File(dictDir, "pinyin.dict").absolutePath,
-            File(dictDir, "english.dict").absolutePath,
+            File(dictDir, "pinyin.msd").absolutePath,
+            File(dictDir, "english.msd").absolutePath,
             AssetInstaller.userDataDir(this).absolutePath
         )
         engine.importUserDictionary(AssetInstaller.userDictFile(this).absolutePath)

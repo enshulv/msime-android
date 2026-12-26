@@ -47,11 +47,11 @@ class EngineConfigurator(
                 val version = settings.getInt(SettingKeys.InputWubiSchema.STORAGE, SettingKeys.InputWubiSchema.DEFAULT)
                 if (version != loadedWubiVersion) {
                     val file = if (version == 1) {
-                        "wubi98.dict"
+                        "wubi98.msd"
                     } else if (version == 2) {
-                        "wubixsj.dict"
+                        "wubixsj.msd"
                     } else {
-                        "wubi.dict"
+                        "wubi86.msd"
                     }
                     engine.loadWubi(File(AssetInstaller.dictDir(context), file).absolutePath)
                     loadedWubiVersion = version

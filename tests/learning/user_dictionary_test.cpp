@@ -267,7 +267,7 @@ void the_engine_reads_the_published_file_through_the_c_api(const std::string &di
     std::ofstream("published_user.dict", std::ios::binary) << kPublished;
     const auto open = [&] {
         MsimeSession *s = msime_create();
-        CHECK(msime_init(s, (dict + "/pinyin.dict").c_str(), (dict + "/english.dict").c_str(), "published_userdata") ==
+        CHECK(msime_init(s, (dict + "/pinyin.msd").c_str(), (dict + "/english.msd").c_str(), "published_userdata") ==
               1);
         msime_set_scheme(s, 0);
         CHECK(msime_import_user_dictionary(s, "published_user.dict") == 1);

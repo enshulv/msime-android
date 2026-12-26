@@ -1,15 +1,25 @@
 #!/usr/bin/env python3
 import argparse
+import fnmatch
 import json
 import os
 import sys
 import time
 import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import driver  # noqa: E402
+
+RETIRED = "./files/dict/*.dict"
+PACKED_IN_APK = "assets/dict/"
+JOURNAL = "./files/userdata/journal.tsv"
+
+
+def records(journal):
+    return ["\t".join(line.split("\t")[1:-1]) for line in journal if not line.startswith("H\t")]
 
 
 def lost(before, after):
@@ -24,9 +34,43 @@ def lost(before, after):
             have = set(after["databases"].get(database, {}).get(table, []))
             out += [{"where": f"{database}:{table}", "item": row, "old": row, "new": None}
                     for row in rows if row not in have]
+    have = set(records(after.get("journal", [])))
+    out += [{"where": "用户词记录", "item": row, "old": row, "new": None}
+            for row in records(before.get("journal", [])) if row not in have]
     out += [{"where": "files", "item": name, "old": "present", "new": None}
-            for name in before["files"] if name not in after["files"]]
+            for name in before["files"] if name not in after["files"] and not fnmatch.fnmatch(name, RETIRED)]
     return out
+
+
+def shipped_dictionaries(apk):
+    with zipfile.ZipFile(apk) as package:
+        return sorted("./files/dict/" + name[len(PACKED_IN_APK):] for name in package.namelist()
+                      if name.startswith(PACKED_IN_APK) and name.endswith(".msd"))
+
+
+def unswapped(after, shipped):
+    out = [{"where": "新词库没装上", "item": name, "old": None, "new": None}
+           for name in shipped if name not in after["files"]]
+    return out + [{"where": "旧词库没清掉", "item": name, "old": None, "new": "present"}
+                  for name in after["files"] if fnmatch.fnmatch(name, RETIRED)]
+
+
+def type_on_the_new_version(device, out):
+    shots = out / "typing"
+    shots.mkdir(parents=True, exist_ok=True)
+    session = driver.Session(device, shots, {})
+    session.reset(keep=True)
+    started = time.monotonic()
+    session.open("text")
+
+    def composing():
+        session.tap_key("n")
+        state = session.result()
+        return state and state["preedit"]
+
+    driver.wait_for("a letter reaches the new engine", composing, driver.OPEN_TIMEOUT)
+    print(f"升级后首次弹出键盘到字母进组字区: {time.monotonic() - started:.1f} 秒")
+    session.shot("composing")
 
 
 class App:
@@ -56,7 +100,8 @@ class App:
                 tables = self.adb("shell", f"sqlite3 '{self.home}/{path}' .tables").split()
                 databases[path] = {t: self.adb("shell", f"sqlite3 '{self.home}/{path}' 'select * from \"{t}\"'")
                                    .splitlines() for t in tables}
-        return {"files": files, "prefs": prefs, "databases": databases}
+        journal = self.adb("shell", f"cat '{self.home}/{JOURNAL}'").splitlines() if JOURNAL in files else []
+        return {"files": files, "prefs": prefs, "databases": databases, "journal": journal}
 
 
 def main(argv=None):
@@ -95,12 +140,24 @@ def check(args):
     time.sleep(20)
     app.adb("shell", "am", "wait-for-broadcast-idle")
     set_after = app.default_ime()
+    try:
+        type_on_the_new_version(app.device, out)
+    except driver.Failure as failure:
+        print(f"FAIL: 升级后打不了字: {failure.what}")
+        return 1
     after = app.snapshot()
-    missing = lost(before, after)
+    shipped = shipped_dictionaries(args.new)
+    missing = lost(before, after) + unswapped(after, shipped)
     if set_after != ime:
         missing.append({"where": "默认输入法", "item": "default_input_method", "old": ime, "new": set_after})
     for name, value in (("before", before), ("after", after), ("lost", missing)):
         (out / f"{name}.json").write_text(json.dumps(value, ensure_ascii=False, indent=1), encoding="utf-8")
+    if not shipped:
+        print("FAIL: 新包里没有词库，什么也没核对到")
+        return 1
+    if not records(before.get("journal", [])):
+        print("FAIL: 旧版里没有用户词记录，什么也没核对到")
+        return 1
     if not before["prefs"] and not before["databases"]:
         print("FAIL: 旧版里没有数据，什么也没核对到")
         return 1
