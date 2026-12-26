@@ -1,0 +1,35 @@
+[[setting]]
+key = "association.sentence_show_next_on_duplicate"
+storage = "association.sentence_show_next_on_duplicate"
+type = "bool"
+default = false
+scope = "engine"
+effect = "requery"
+secret = false
+title = "整句重复时显示下一条"
+title_en = "Show the next sentence when one repeats"
+page = "candidates"
+section = "拼音"
+section_en = "Pinyin"
+order = 22
+summary = "整句与已有候选相同时改出下一条"
+summary_en = "Offer a different sentence when it matches an existing candidate"
+member = "sentence_show_next_on_duplicate"
+
+[[setting]]
+key = "association.sentence_source_badge"
+storage = "association.sentence_source_badge"
+type = "bool"
+default = false
+scope = "engine"
+effect = "requery"
+secret = false
+title = "整句来源标记"
+title_en = "Mark sentence candidates"
+page = "candidates"
+section = "拼音"
+section_en = "Pinyin"
+order = 24
+summary = "在整句候选后标出来源"
+summary_en = "Show where a sentence candidate came from"
+member = "sentence_source_badge"

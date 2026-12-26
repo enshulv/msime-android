@@ -1,0 +1,112 @@
+name: branch-check
+on:
+  push:
+    branches: ["check/**"]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          bash tests/run_tests.sh
+
+  unit-0:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@94baf225fe0a508e581a564467443d0e2379123b
+      - run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "cmake;3.22.1" >/dev/null
+      - run: |
+          cat > "$RUNNER_TEMP/limited" <<'END'
+          for n in 1 2 3 4; do
+            "$@" 2>&1 | tee "$RUNNER_TEMP/limited.out"
+            code=${PIPESTATUS[0]}
+            [ "$code" = 0 ] && exit 0
+            grep -qE "failing tests|FAIL " "$RUNNER_TEMP/limited.out" && exit "$code"
+            grep -q "status code 429" "$RUNNER_TEMP/limited.out" || exit "$code"
+            [ "$n" = 4 ] && exit "$code"
+            echo "依赖下载被限流，等一会儿重来（第 $n 次）"
+            sleep $((n * 60 + RANDOM % 30))
+          done
+          END
+      - run: |
+          python3 -B tools/test_shard.py 0 2 > "$RUNNER_TEMP/excluded"
+          TEST_SHARD_EXCLUDED="$RUNNER_TEMP/excluded" bash "$RUNNER_TEMP/limited" bash gradlew testDebugUnitTest --continue --console=plain
+
+  unit-1:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@94baf225fe0a508e581a564467443d0e2379123b
+      - run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "cmake;3.22.1" >/dev/null
+      - run: |
+          cat > "$RUNNER_TEMP/limited" <<'END'
+          for n in 1 2 3 4; do
+            "$@" 2>&1 | tee "$RUNNER_TEMP/limited.out"
+            code=${PIPESTATUS[0]}
+            [ "$code" = 0 ] && exit 0
+            grep -qE "failing tests|FAIL " "$RUNNER_TEMP/limited.out" && exit "$code"
+            grep -q "status code 429" "$RUNNER_TEMP/limited.out" || exit "$code"
+            [ "$n" = 4 ] && exit "$code"
+            echo "依赖下载被限流，等一会儿重来（第 $n 次）"
+            sleep $((n * 60 + RANDOM % 30))
+          done
+          END
+      - run: |
+          python3 -B tools/test_shard.py 1 2 > "$RUNNER_TEMP/excluded"
+          TEST_SHARD_EXCLUDED="$RUNNER_TEMP/excluded" bash "$RUNNER_TEMP/limited" bash gradlew testDebugUnitTest --continue --console=plain
+
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@94baf225fe0a508e581a564467443d0e2379123b
+      - run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "cmake;3.22.1" >/dev/null
+      - run: |
+          cat > "$RUNNER_TEMP/limited" <<'END'
+          for n in 1 2 3 4; do
+            "$@" 2>&1 | tee "$RUNNER_TEMP/limited.out"
+            code=${PIPESTATUS[0]}
+            [ "$code" = 0 ] && exit 0
+            grep -qE "failing tests|FAIL " "$RUNNER_TEMP/limited.out" && exit "$code"
+            grep -q "status code 429" "$RUNNER_TEMP/limited.out" || exit "$code"
+            [ "$n" = 4 ] && exit "$code"
+            echo "依赖下载被限流，等一会儿重来（第 $n 次）"
+            sleep $((n * 60 + RANDOM % 30))
+          done
+          END
+      - run: |
+          bash "$RUNNER_TEMP/limited" bash gradlew assembleDebug assembleDebugAndroidTest lintDebug --continue --console=plain

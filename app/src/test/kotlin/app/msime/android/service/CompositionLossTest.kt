@@ -60,4 +60,12 @@ class CompositionLossTest {
         keyboard.press(KeyAction.Delete)
         assertEquals("你好", keyboard.screen)
     }
+
+    @Test
+    fun theHardwareDeleteKeyLeavesNothingInTheEditor() {
+        val keyboard = ServiceHarness()
+        keyboard.type("n")
+        keyboard.service.onKeyDown(KeyEvent.KEYCODE_DEL, KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DEL))
+        assertEquals("", keyboard.screen)
+    }
 }

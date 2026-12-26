@@ -8,14 +8,15 @@ import android.widget.CompoundButton
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import app.msime.android.R
-import app.msime.android.data.dataExecutor
 import app.msime.android.data.statistics.CharCounts
 import app.msime.android.data.statistics.Increment
 import app.msime.android.data.statistics.Retention
 import app.msime.android.data.statistics.Snapshot
 import app.msime.android.data.statistics.StatisticsStore
+import app.msime.android.data.statisticsExecutor
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
+import app.msime.android.testing.permit
 import java.time.LocalDate
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -32,7 +33,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34], qualifiers = "zh-rCN")
 class StatisticsScreenTest {
     private val context get() = RuntimeEnvironment.getApplication()
     private val store by lazy { StatisticsStore(context) }
@@ -41,7 +42,7 @@ class StatisticsScreenTest {
     private fun settle() {
         repeat(2) {
             val done = CountDownLatch(1)
-            dataExecutor.execute { done.countDown() }
+            statisticsExecutor.execute { done.countDown() }
             check(done.await(10, TimeUnit.SECONDS))
             shadowOf(Looper.getMainLooper()).idle()
         }
@@ -67,14 +68,14 @@ class StatisticsScreenTest {
 
     private fun write() {
         val today = LocalDate.now()
-        store.add(Increment(today, 9, CharCounts(chinese = 81), activeMillis = 1_900), Retention.FOREVER)
+        val typed = Increment(today, 9, CharCounts(chinese = 81), activeMillis = 1_900)
+        store.add(permit, listOf(typed), Retention.FOREVER)
     }
 
-    @Test
-    fun everyRetentionChoiceHasAName() {
-        val names = context.resources.getStringArray(R.array.statistics_retention_names)
+    private fun StatisticsActivity.switch() = views().filterIsInstance<CompoundButton>().first()
 
-        assertEquals(Retention.entries.size, names.size)
+    private fun countBeforeTheUpgrade() {
+        settings.raw().edit().putInt("stats_chars", 42).putInt("stats_keys", 77).commit()
     }
 
     @Test
@@ -83,6 +84,55 @@ class StatisticsScreenTest {
         assertTrue(text, "只在本机记录字数、活跃时长、按键次数和选词次数，不记录输入内容，不联网。" in text)
         assertTrue(text, "累计" !in text)
         assertTrue(text, "清空统计数据" !in text)
+        assertTrue(text, "旧版一直在记" !in text)
+    }
+
+    @Test
+    fun turningItOnWithNothingTypedSaysSo() {
+        val screen = open()
+        screen.views().filterIsInstance<CompoundButton>().first().toggle()
+        settle()
+        assertTrue(settings.getBool(SettingKeys.StatisticsEnabled.STORAGE, false))
+        assertTrue(screen.text(), "还没有统计数据" in screen.text())
+    }
+
+    @Test
+    fun keyPressesPicksAndTypingTimeAreTotalledAcrossDays() {
+        val today = LocalDate.now()
+        store.add(
+            permit,
+            listOf(
+                Increment(today, 9, CharCounts(chinese = 4), activeMillis = 90_000, keys = 100, selections = 7),
+                Increment(
+                    today.minusDays(3),
+                    9,
+                    CharCounts(chinese = 4),
+                    activeMillis = 60_000,
+                    keys = 50,
+                    selections = 3
+                )
+            ),
+            Retention.FOREVER
+        )
+
+        val text = open().text()
+
+        assertTrue(text, "累计时长\n2.5 分钟" in text)
+        assertTrue(text, "按键次数\n150 次" in text)
+        assertTrue(text, "选词次数\n10 次" in text)
+        assertTrue(text, "记录天数\n2 天" in text)
+        assertTrue(text, "从开始记录统计起算" !in text)
+    }
+
+    @Test
+    fun totalsSayTheyLeaveOutWhatWasCountedBeforeTheUpgrade() {
+        settings.raw().edit().putInt("stats_chars", 42).putInt("stats_keys", 77).commit()
+        write()
+
+        val text = open().text()
+
+        assertTrue(text, "按键次数、选词次数和累计时长从开始记录统计起算，不含升级前。" in text)
+        assertTrue(text, "按键次数\n0 次" in text)
     }
 
     @Test
@@ -100,12 +150,38 @@ class StatisticsScreenTest {
         settings.raw().edit().putInt("stats_chars", 42).putInt("stats_keys", 77).commit()
         val text = open().text()
         assertTrue(text, "升级前累计：字数 42 · 按键 77" in text)
+        assertTrue(text, "旧版一直在记字数，升级后沿用，可在这里关闭或清空。" in text)
     }
 
-    private fun StatisticsActivity.switch() = views().filterIsInstance<CompoundButton>().first()
+    @Test
+    fun clearingAsksOnceAndLeavesTheSwitchAlone() {
+        settings.setBool(SettingKeys.StatisticsEnabled.STORAGE, true)
+        write()
+        val screen = open()
+        screen.click("清空统计数据")
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(DialogInterface.BUTTON_NEGATIVE).performClick()
+        settle()
+        assertEquals(1, store.read().days.size)
+        screen.click("清空统计数据")
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(DialogInterface.BUTTON_POSITIVE).performClick()
+        settle()
+        assertEquals(Snapshot(), store.read())
+        assertTrue(settings.getBool(SettingKeys.StatisticsEnabled.STORAGE, false))
+        assertTrue(screen.text(), "还没有统计数据" in screen.text())
+    }
 
-    private fun countBeforeTheUpgrade() {
-        settings.raw().edit().putInt("stats_chars", 42).putInt("stats_keys", 77).commit()
+    @Test
+    fun thePageStatesWhenARetentionChangeApplies() {
+        write()
+        val text = open().text()
+        assertTrue(text, "当天已经清理过时，下一天才生效" in text)
+    }
+
+    @Test
+    fun everyRetentionChoiceHasAName() {
+        val names = context.resources.getStringArray(R.array.statistics_retention_names)
+
+        assertEquals(Retention.entries.size, names.size)
     }
 
     @Test
@@ -144,22 +220,5 @@ class StatisticsScreenTest {
         assertEquals(Snapshot(), store.read())
         assertEquals(0, settings.statChars() + settings.statKeys())
         assertTrue("升级前累计" !in open().text())
-    }
-
-    @Test
-    fun clearingAsksOnceAndLeavesTheSwitchAlone() {
-        settings.setBool(SettingKeys.StatisticsEnabled.STORAGE, true)
-        write()
-        val screen = open()
-        screen.click("清空统计数据")
-        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(DialogInterface.BUTTON_NEGATIVE).performClick()
-        settle()
-        assertEquals(1, store.read().days.size)
-        screen.click("清空统计数据")
-        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(DialogInterface.BUTTON_POSITIVE).performClick()
-        settle()
-        assertEquals(Snapshot(), store.read())
-        assertTrue(settings.getBool(SettingKeys.StatisticsEnabled.STORAGE, false))
-        assertTrue(screen.text(), "还没有统计数据" in screen.text())
     }
 }

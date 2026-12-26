@@ -1,263 +1,515 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ */
 package app.msime.android.dictionary
 
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.content.Context
+import android.net.Uri
 import android.os.Bundle
-import android.util.TypedValue
+import android.provider.OpenableColumns
+import android.text.Editable
+import android.text.InputType
+import android.text.TextWatcher
+import android.view.Gravity
+import android.view.Menu
+import android.view.View
 import android.view.ViewGroup
+import android.widget.AbsListView
+import android.widget.ArrayAdapter
+import android.widget.CheckedTextView
+import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import app.msime.android.R
 import app.msime.android.core.AssetInstaller
 import app.msime.android.core.MsimeEngine
+import app.msime.android.data.BundledDictionaries
+import app.msime.android.data.DictionaryEntry
+import app.msime.android.data.DictionaryRepository
+import app.msime.android.data.EntryError
+import app.msime.android.data.EntryList
+import app.msime.android.data.ImportFileSource
+import app.msime.android.data.ImportText
 import app.msime.android.data.QuickPhraseLoader
+import app.msime.android.data.WordKind
+import app.msime.android.data.dictionaryImport
+import app.msime.android.data.readImportText
+import app.msime.android.home.DictionaryMessages
+import app.msime.android.home.exportFileName
+import app.msime.android.home.phrasePreview
+import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.read
 import app.msime.android.settings.ui.TraditionalDisplay
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 import com.google.android.material.appbar.MaterialToolbar
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.android.material.tabs.TabLayout
 import java.io.File
+import java.io.IOException
+
+private const val BYTE_ORDER_MARK = "\uFEFF"
 
 private const val ENGLISH_WORD_KEY = "="
 
 class DictionaryActivity : AppCompatActivity() {
-    private var engine: MsimeEngine? = null
-    private val liveEngine: MsimeEngine
-        get() = engine!!
-    private lateinit var settings: SettingsStore
-    private lateinit var wordsList: LinearLayout
-    private lateinit var phrasesList: LinearLayout
-    private lateinit var codeInput: TextInputEditText
-    private lateinit var textInput: TextInputEditText
+    internal lateinit var engine: MsimeEngine
+        private set
+    private lateinit var repository: DictionaryRepository
+    private lateinit var messages: DictionaryMessages
+    private lateinit var display: TraditionalDisplay
+    private lateinit var toolbar: MaterialToolbar
+    private lateinit var search: EditText
+    private lateinit var count: TextView
+    private lateinit var listView: ListView
+    private lateinit var adapter: ArrayAdapter<DictionaryEntry>
+    private lateinit var entries: EntryList
+    private var kind = WordKind.PINYIN
+    private var wubiVersion = 0
+    private var selecting = false
+    private var closeAfterImport = false
+    private var progress: AlertDialog? = null
+    private var exported = ""
+
+    private val openFiles = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) startImport(uris.map(::source), annotating)
+    }
+    private var annotating = false
+
+    private val createFile = registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        if (uri != null) write(uri, exported)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        settings = SettingsStore(this)
-        AssetInstaller.installIfNeeded(this)
-        val engine = MsimeEngine()
-        this.engine = engine
-        val dictDir = AssetInstaller.dictDir(this)
-        engine.init(
-            File(dictDir, "pinyin.msd").absolutePath,
-            File(dictDir, "english.msd").absolutePath,
-            AssetInstaller.userDataDir(this).absolutePath
-        )
+        openEngine()
+        repository = DictionaryRepository(engine)
+        messages = DictionaryMessages(this)
+        display = TraditionalDisplay(this)
+        ThemeManager.applyToActivity(this)
+        setContentView(R.layout.activity_dictionary)
+        toolbar = findViewById(R.id.toolbar)
+        toolbar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material)
+        toolbar.setNavigationOnClickListener { if (selecting) leaveSelection() else finish() }
+        buildPage(findViewById(R.id.dictionary_content))
+        show(WordKind.PINYIN)
+        display.apply(findViewById(android.R.id.content))
+    }
+
+    private fun openEngine() {
+        val settings = SettingsStore(this)
+        engine = MsimeEngine()
+        BundledDictionaries.open(engine, this)
         engine.importUserDictionary(AssetInstaller.userDictFile(this).absolutePath)
         QuickPhraseLoader(
             { settings.getString(SettingsStore.K_QUICK_PHRASES, "") },
             engine::importQuickPhrases,
             { settings.setString(SettingsStore.K_QUICK_PHRASES, null) }
         ).load()
-
-        ThemeManager.applyToActivity(this)
-        setContentView(R.layout.activity_dictionary)
-        val toolbar: MaterialToolbar = findViewById(R.id.toolbar)
-        toolbar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material)
-        toolbar.setNavigationOnClickListener { finish() }
-        val content: LinearLayout = findViewById(R.id.dictionary_content)
-
-        content.addView(Ui.sectionHeader(this, "用户词库"))
-        val wordsCard = Ui.card(this)
-        val wordsInner = wordsCard.getChildAt(0) as LinearLayout
-        val importExport = LinearLayout(this)
-        importExport.orientation = LinearLayout.HORIZONTAL
-        val export = Ui.button(this, "导出到剪贴板", true)
-        export.setOnClickListener { exportWords() }
-        importExport.addView(export, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        val importButton = Ui.button(this, "从剪贴板导入", true)
-        importButton.setOnClickListener { importWords() }
-        importExport.addView(importButton, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        wordsInner.addView(importExport)
-        wordsList = LinearLayout(this)
-        wordsList.orientation = LinearLayout.VERTICAL
-        wordsInner.addView(wordsList)
-        content.addView(wordsCard)
-
-        content.addView(Ui.sectionHeader(this, "快捷短语"))
-        val phrasesCard = Ui.card(this)
-        val phrasesInner = phrasesCard.getChildAt(0) as LinearLayout
-        val codeLayout = TextInputLayout(this)
-        codeLayout.hint = "编码，如 nh"
-        codeInput = TextInputEditText(this)
-        codeInput.isSingleLine = true
-        codeLayout.addView(codeInput)
-        phrasesInner.addView(codeLayout)
-
-        val textLayout = TextInputLayout(this)
-        textLayout.hint = "短语内容"
-        val textParams = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
-        textParams.topMargin = Ui.dp(this, 6f)
-        textLayout.layoutParams = textParams
-        textInput = TextInputEditText(this)
-        textInput.isSingleLine = true
-        textLayout.addView(textInput)
-        phrasesInner.addView(textLayout)
-
-        val add = Ui.button(this, "添加快捷短语", false)
-        val addParams = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
-        addParams.topMargin = Ui.dp(this, 8f)
-        addParams.bottomMargin = Ui.dp(this, 4f)
-        add.layoutParams = addParams
-        add.setOnClickListener { addPhrase() }
-        phrasesInner.addView(add)
-
-        phrasesList = LinearLayout(this)
-        phrasesList.orientation = LinearLayout.VERTICAL
-        phrasesInner.addView(phrasesList)
-        content.addView(phrasesCard)
-
-        refreshWords()
-        refreshPhrases()
-        TraditionalDisplay(this).apply(findViewById(android.R.id.content))
+        val chosen = settings.read(SettingKeys.InputWubiSchema)
+        wubiVersion = BundledDictionaries.wubiVersion(chosen)
+        BundledDictionaries.loadWubi(engine, this, wubiVersion)
     }
 
-    private fun listRow(text: String, onLongClick: () -> Unit): TextView {
-        val row = TextView(this)
-        row.text = text
-        row.textSize = 14f
-        row.typeface = Ui.regular(this)
-        row.setTextColor(
-            Ui.attrColor(this, com.google.android.material.R.attr.colorOnSurface, 0xFF191D18.toInt())
-        )
-        row.setPadding(0, dp(10), 0, dp(10))
-        row.setOnLongClickListener {
-            onLongClick()
+    private fun tabs(): List<Pair<WordKind, String>> = listOf(
+        WordKind.PINYIN to getString(R.string.dictionary_tab_pinyin),
+        WordKind.entries[WordKind.WUBI86.ordinal + wubiVersion] to
+            getString(R.string.dictionary_tab_wubi, wubiName()),
+        WordKind.ENGLISH to getString(R.string.dictionary_tab_english),
+        WordKind.LATIN to getString(R.string.dictionary_tab_letters),
+        WordKind.JAPANESE to getString(R.string.dictionary_tab_japanese),
+        WordKind.PHRASE to getString(R.string.dictionary_tab_phrases)
+    )
+
+    private fun wubiName() = when (wubiVersion) {
+        0 -> "86"
+        1 -> "98"
+        else -> getString(R.string.dictionary_wubi_new_century)
+    }
+
+    private fun buildPage(container: LinearLayout) {
+        val shown = tabs()
+        val bar = TabLayout(this)
+        bar.tabMode = TabLayout.MODE_SCROLLABLE
+        shown.forEach { bar.addTab(bar.newTab().setText(display.text(it.second))) }
+        bar.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) = show(shown[tab.position].first)
+
+            override fun onTabUnselected(tab: TabLayout.Tab) = Unit
+
+            override fun onTabReselected(tab: TabLayout.Tab) = Unit
+        })
+        container.addView(bar)
+        search = EditText(this)
+        search.hint = getString(R.string.dictionary_search_hint)
+        search.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        search.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(text: CharSequence, start: Int, count: Int, after: Int) = Unit
+
+            override fun onTextChanged(text: CharSequence, start: Int, before: Int, count: Int) = Unit
+
+            override fun afterTextChanged(text: Editable) = runSearch()
+        })
+        container.addView(search)
+        count = TextView(this)
+        count.typeface = Ui.regular(this)
+        container.addView(count)
+
+        val frame = FrameLayout(this)
+        listView = ListView(this)
+        adapter = rows()
+        listView.adapter = adapter
+        listView.setOnItemClickListener { _, _, position, _ -> tapped(entries.entries[position]) }
+        listView.setOnItemLongClickListener { _, _, position, _ ->
+            selecting = true
+            entries.toggle(entries.entries[position])
+            render()
             true
         }
-        return row
-    }
+        listView.setOnScrollListener(object : AbsListView.OnScrollListener {
+            override fun onScrollStateChanged(view: AbsListView, state: Int) = Unit
 
-    private fun emptyRow(text: String): TextView {
-        val empty = TextView(this)
-        empty.text = text
-        empty.setTextColor(
-            Ui.attrColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF414942.toInt())
+            override fun onScroll(view: AbsListView, first: Int, visible: Int, total: Int) {
+                if (total > 0 && first + visible >= total && entries.loadMore()) render()
+            }
+        })
+        frame.addView(listView)
+        val add = FloatingActionButton(this)
+        add.setImageResource(android.R.drawable.ic_input_add)
+        add.contentDescription = getString(R.string.dictionary_add)
+        add.setOnClickListener { edit(null) }
+        val corner = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            Gravity.BOTTOM or Gravity.END
         )
-        empty.textSize = 12f
-        empty.setPadding(0, dp(8), 0, dp(4))
-        return empty
+        corner.setMargins(0, 0, Ui.dp(this, 8f), Ui.dp(this, 8f))
+        frame.addView(add, corner)
+        container.addView(frame, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
     }
 
-    private fun exportWords() {
-        val words = liveEngine.userWords()
-        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager?
-        if (clipboard != null) {
-            clipboard.setPrimaryClip(ClipData.newPlainText("msime-user-words", words.joinToString("\n")))
-            toast("已导出 " + words.size + " 条到剪贴板")
+    private fun rows() = object : ArrayAdapter<DictionaryEntry>(this, android.R.layout.simple_list_item_1) {
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+            val row = convertView as CheckedTextView? ?: CheckedTextView(context).also {
+                it.minHeight = Ui.dp(context, 48f)
+                it.gravity = Gravity.CENTER_VERTICAL
+                it.setPadding(0, Ui.dp(context, 8f), 0, Ui.dp(context, 8f))
+                it.setTextColor(
+                    Ui.attrColor(context, com.google.android.material.R.attr.colorOnSurface, 0xFF191D18.toInt())
+                )
+            }
+            val entry = getItem(position)!!
+            val mark = if (entry.kind == WordKind.ZHUYIN) {
+                "  " + context.getString(R.string.dictionary_zhuyin_mark)
+            } else {
+                ""
+            }
+            val body = if (entry.kind == WordKind.PHRASE) phrasePreview(entry.text) else entry.text
+            val typed = if (entry.key.startsWith(ENGLISH_WORD_KEY)) "" else "   [${entry.key}]"
+            row.text = display.text("$body$typed   ×${entry.weight}$mark")
+            row.isChecked = entry in entries.selected
+            if (selecting) {
+                row.setCheckMarkDrawable(android.R.drawable.btn_radio)
+            } else {
+                row.checkMarkDrawable = null
+            }
+            return row
         }
     }
 
-    private fun importWords() {
-        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager?
-        if (clipboard == null || !clipboard.hasPrimaryClip()) {
-            toast("剪贴板为空")
+    private fun show(chosen: WordKind) {
+        kind = chosen
+        selecting = false
+        entries = EntryList(repository.entries(chosen))
+        if (search.text.isEmpty()) runSearch() else search.text.clear()
+    }
+
+    private fun runSearch() {
+        entries.search(search.text.toString().trim())
+        render()
+    }
+
+    private fun render() {
+        adapter.setNotifyOnChange(false)
+        adapter.clear()
+        adapter.addAll(entries.entries)
+        adapter.notifyDataSetChanged()
+        val rejection = entries.rejection
+        count.text = display.text(
+            when {
+                rejection != null -> messages.error(rejection, kind)
+                entries.total > 0 -> getString(R.string.dictionary_total, entries.total)
+                search.text.isNotEmpty() -> getString(R.string.dictionary_no_match)
+                else -> getString(R.string.dictionary_no_words)
+            }
+        )
+        toolbar.title = if (selecting) {
+            getString(R.string.dictionary_selected, entries.selected.size)
+        } else {
+            getString(R.string.dictionary_title)
+        }
+        rebuildMenu(toolbar.menu)
+    }
+
+    private fun rebuildMenu(menu: Menu) {
+        menu.clear()
+        if (selecting) {
+            item(menu, R.string.dictionary_select_all) {
+                entries.selectAll()
+                render()
+            }
+            item(menu, R.string.dictionary_delete) { confirmRemoval() }
             return
         }
-        val clip = clipboard.primaryClip
-        if (clip == null || clip.itemCount == 0) return
-        val text: CharSequence = clip.getItemAt(0).coerceToText(this) ?: return
-        var imported = 0
-        for (rawLine in text.toString().split('\n')) {
-            val line = rawLine.trim { it <= ' ' }
-            if (line.isEmpty()) continue
-            val parts = line.split('\t').dropLastWhile { it.isEmpty() }
-            if (parts.size >= 2) {
-                if (liveEngine.addUserWord(parts[0], parts[1])) imported++
+        item(menu, R.string.dictionary_import_files) { pickFiles(false) }
+        if (kind == WordKind.PINYIN || kind in WordKind.WUBI86..WordKind.WUBI_NEW_CENTURY) {
+            item(menu, R.string.dictionary_import_words) { pickFiles(true) }
+        }
+        item(menu, R.string.dictionary_export_file) { exportFile() }
+        item(menu, R.string.dictionary_import_clipboard) { importClipboard() }
+        item(menu, R.string.dictionary_export_clipboard) { exportClipboard() }
+    }
+
+    private fun item(menu: Menu, title: Int, action: () -> Unit) {
+        menu.add(Menu.NONE, title, Menu.NONE, title).setOnMenuItemClickListener {
+            action()
+            true
+        }
+    }
+
+    private fun tapped(entry: DictionaryEntry) {
+        if (selecting) {
+            entries.toggle(entry)
+            render()
+        } else {
+            edit(entry)
+        }
+    }
+
+    private fun leaveSelection() {
+        selecting = false
+        entries.clearSelection()
+        render()
+    }
+
+    private fun confirmRemoval() {
+        if (entries.selected.isEmpty()) return
+        confirm(getString(R.string.dictionary_delete_many, entries.selected.size)) {
+            val removal = entries.removeSelected()
+            selecting = false
+            render()
+            toast(messages.removal(removal, kind))
+        }
+    }
+
+    private fun confirm(question: String, accepted: () -> Unit) {
+        MaterialAlertDialogBuilder(this)
+            .setMessage(display.text(question))
+            .setPositiveButton(R.string.confirm) { _, _ -> accepted() }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun edit(entry: DictionaryEntry?) {
+        val column = LinearLayout(this)
+        column.orientation = LinearLayout.VERTICAL
+        column.setPadding(Ui.dp(this, 24f), 0, Ui.dp(this, 24f), 0)
+        fun field(hint: Int, value: String, numeric: Boolean = false): EditText {
+            val input = EditText(this)
+            input.hint = getString(hint)
+            input.inputType = if (numeric) InputType.TYPE_CLASS_NUMBER else InputType.TYPE_CLASS_TEXT
+            input.setText(value)
+            column.addView(input)
+            return input
+        }
+        val english = kind == WordKind.ENGLISH
+        val word = field(
+            if (english) R.string.dictionary_field_shown else R.string.dictionary_field_word,
+            entry?.text.orEmpty()
+        )
+        val readingHint = when (kind) {
+            WordKind.PINYIN -> R.string.dictionary_field_reading
+            WordKind.ENGLISH -> R.string.dictionary_field_english
+            WordKind.LATIN -> R.string.dictionary_field_letter_reading
+            WordKind.PHRASE -> R.string.dictionary_field_code
+            WordKind.JAPANESE -> R.string.dictionary_field_japanese_reading
+            else -> R.string.dictionary_field_code
+        }
+        val reading = field(readingHint, entry?.key.orEmpty())
+        if (kind == WordKind.PHRASE) {
+            word.hint = getString(R.string.dictionary_field_phrase)
+            word.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            word.minLines = 3
+            word.setText(entry?.text.orEmpty())
+        }
+        val weight = field(R.string.dictionary_field_weight, entry?.weight?.toString().orEmpty(), numeric = true)
+        val editable = entry?.kind != WordKind.ZHUYIN
+        listOf(word, reading, weight).forEach { it.isEnabled = editable }
+        val builder = MaterialAlertDialogBuilder(this)
+            .setTitle(if (entry == null) R.string.dictionary_add else R.string.dictionary_edit)
+            .setView(column)
+            .setNegativeButton(R.string.cancel, null)
+        if (editable) builder.setPositiveButton(R.string.dictionary_save, null)
+        if (entry != null) {
+            builder.setNeutralButton(R.string.dictionary_delete) { _, _ -> confirmDelete(entry) }
+        }
+        val dialog = builder.show()
+        display.apply(column)
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener {
+            val result = repository.save(
+                kind,
+                entry,
+                word.text.toString().let { if (kind == WordKind.PHRASE) it else it.trim() },
+                reading.text.toString().trim(),
+                weight.text.toString().toLongOrNull()
+            )
+            if (result.error == EntryError.NONE) {
+                dialog.dismiss()
+                entries.refresh()
+                render()
+            } else {
+                toast(messages.error(result.error, kind, result.characters, result.syllables))
             }
         }
-        liveEngine.saveUserDictionary()
-        refreshWords()
-        toast("已导入 $imported 条")
     }
 
-    private fun addPhrase() {
-        val code = codeInput.text?.toString()?.trim { it <= ' ' } ?: ""
-        val text = textInput.text?.toString()?.trim { it <= ' ' } ?: ""
-        if (code.isEmpty() || text.isEmpty()) {
-            toast("请填写编码和内容")
-            return
-        }
-        liveEngine.addQuickPhrase(code, text)
-        codeInput.setText("")
-        textInput.setText("")
-        refreshPhrases()
-    }
-
-    private fun refreshWords() {
-        wordsList.removeAllViews()
-        val words = liveEngine.userWords()
-        if (words.isEmpty()) {
-            wordsList.addView(emptyRow("暂无用户词（输入并选词后会自动学习）"))
-            return
-        }
-        val display = TraditionalDisplay(this)
-        for (entry in words) {
-            val parts = entry.split('\t').dropLastWhile { it.isEmpty() }
-            val text = if (parts.size > 1) parts[1] else entry
-            val key = if (parts.isNotEmpty()) parts[0] else ""
-            val weight = if (parts.size > 2) parts[2] else ""
-            val typed = if (key.startsWith(ENGLISH_WORD_KEY)) "" else "   [$key]"
-            wordsList.addView(
-                listRow(display.text("$text$typed   ×$weight")) {
-                    if (liveEngine.removeUserWord(text)) {
-                        toast("已删除 $text")
-                        refreshWords()
-                    }
-                }
-            )
+    private fun confirmDelete(entry: DictionaryEntry) {
+        confirm(getString(R.string.dictionary_delete_one, entry.text)) {
+            val error = repository.entries(kind).remove(entry)
+            entries.refresh()
+            render()
+            if (error != null) toast(messages.error(error, kind))
         }
     }
 
-    private fun refreshPhrases() {
-        phrasesList.removeAllViews()
-        val phrases = liveEngine.quickPhrases()
-        if (phrases.isEmpty()) {
-            phrasesList.addView(emptyRow("暂无快捷短语"))
+    private fun pickFiles(annotate: Boolean) {
+        annotating = annotate
+        openFiles.launch(arrayOf("*/*"))
+    }
+
+    private fun source(uri: Uri): ImportFileSource {
+        val resolver = applicationContext.contentResolver
+        val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+            if (it.moveToFirst()) it.getString(0) else null
+        } ?: uri.lastPathSegment.orEmpty()
+        return ImportFileSource(name) {
+            checkNotNull(resolver.openInputStream(uri)).use { readImportText(it) }
+        }
+    }
+
+    private fun startImport(sources: List<ImportFileSource>, annotate: Boolean) {
+        val target = kind
+        val importer = repository
+        val started = dictionaryImport.start(
+            sources,
+            { if (closeAfterImport) engine.close() },
+            { importer.import(target, it, annotate) }
+        )
+        if (!started) toast(getString(R.string.dictionary_import_busy))
+    }
+
+    private fun importChanged() {
+        val batch = dictionaryImport
+        if (batch.running) {
+            val dialog = progress ?: MaterialAlertDialogBuilder(this).setCancelable(false).setMessage("").show()
+            dialog.setMessage(display.text(getString(R.string.dictionary_importing, batch.done, batch.files)))
+            progress = dialog
             return
         }
-        val display = TraditionalDisplay(this)
-        for (entry in phrases) {
-            val parts = entry.split('\t', limit = 2)
-            val text = if (parts.size > 1) parts[1] else entry
-            val code = parts[0]
-            phrasesList.addView(
-                listRow(display.text("[$code]  $text")) {
-                    liveEngine.removeQuickPhrase(text)
-                    refreshPhrases()
-                }
-            )
+        progress?.dismiss()
+        progress = null
+        val report = batch.report ?: return
+        batch.dismiss()
+        entries.refresh()
+        render()
+        val text = messages.report(report, kind)
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.dictionary_import_result)
+            .setMessage(display.text(text))
+            .setPositiveButton(R.string.close, null)
+            .setNeutralButton(R.string.dictionary_copy) { _, _ -> copy(text) }
+            .show()
+    }
+
+    private fun exportFile() {
+        exported = repository.export(kind)
+        if (exported.isEmpty()) {
+            toast(getString(R.string.dictionary_nothing_to_export))
+        } else {
+            createFile.launch(exportFileName(resources, kind))
         }
+    }
+
+    private fun write(uri: Uri, content: String) {
+        try {
+            checkNotNull(contentResolver.openOutputStream(uri, "wt")).use {
+                it.write((BYTE_ORDER_MARK + content).toByteArray(Charsets.UTF_8))
+            }
+            toast(getString(R.string.dictionary_exported))
+        } catch (e: IOException) {
+            toast(getString(R.string.dictionary_error_write))
+        }
+    }
+
+    private fun clipboard() = getSystemService(ClipboardManager::class.java)
+
+    private fun copy(text: String) = clipboard().setPrimaryClip(ClipData.newPlainText("msime-dictionary", text))
+
+    private fun exportClipboard() {
+        val content = repository.export(kind)
+        if (content.isEmpty()) {
+            toast(getString(R.string.dictionary_nothing_to_export))
+            return
+        }
+        copy(content)
+        toast(getString(R.string.dictionary_exported))
+    }
+
+    private fun importClipboard() {
+        val text = clipboard().primaryClip?.getItemAt(0)?.coerceToText(this)?.toString().orEmpty()
+        if (text.isEmpty()) {
+            toast(getString(R.string.dictionary_clipboard_empty))
+            return
+        }
+        val name = getString(R.string.dictionary_clipboard_name)
+        startImport(listOf(ImportFileSource(name) { ImportText.Read(text) }), false)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        dictionaryImport.observe(::importChanged)
+    }
+
+    override fun onStop() {
+        dictionaryImport.observe(null)
+        progress?.dismiss()
+        progress = null
+        super.onStop()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        entries.refresh()
+        render()
     }
 
     override fun onDestroy() {
-        val current = engine
-        if (current != null) {
-            current.saveUserDictionary()
-            current.close()
-        }
+        engine.saveUserDictionary()
+        if (dictionaryImport.running) closeAfterImport = true else engine.close()
         super.onDestroy()
     }
 
-    private fun themeColor(attr: Int): Int {
-        val value = TypedValue()
-        theme.resolveAttribute(attr, value, true)
-        return value.data
-    }
-
     private fun toast(text: String) {
-        Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, display.text(text), Toast.LENGTH_LONG).show()
     }
-
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }

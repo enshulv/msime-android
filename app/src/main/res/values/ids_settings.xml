@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <item name="settings_search" type="id" />
+    <item type="id" name="settings_search" />
 </resources>
