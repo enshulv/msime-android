@@ -8,13 +8,14 @@ import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import app.msime.android.clipboard.ClipboardHistory
+import app.msime.android.privacy.RecordPermit
 import app.msime.android.settings.SettingsStore
 
 class ClipboardCapture(
     private val context: Context,
     private val history: ClipboardHistory,
     private val settings: SettingsStore,
-    private val allowed: () -> Boolean
+    private val permit: () -> RecordPermit?
 ) {
     private var clipboardManager: ClipboardManager? = null
     private var clipListener: ClipboardManager.OnPrimaryClipChangedListener? = null
@@ -41,11 +42,11 @@ class ClipboardCapture(
 
     fun offer(text: CharSequence?, markedSensitive: Boolean = false): Boolean {
         if (markedSensitive || text == null || text.isEmpty() || !accepting()) return false
-        history.add(text.toString())
+        history.add(permit() ?: return false, text.toString())
         return true
     }
 
-    private fun accepting(): Boolean = settings.clipboardEnabled() && allowed()
+    private fun accepting(): Boolean = settings.clipboardEnabled() && permit() != null
 
     fun stop() {
         val manager = clipboardManager

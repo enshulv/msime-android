@@ -1,5 +1,7 @@
 #include "arrangement/mixed.h"
 
+#include "arrangement/arrangement.h"
+
 #include "msime/utf8.h"
 
 #include <algorithm>
@@ -11,7 +13,6 @@ namespace arrangement {
 
 namespace {
 
-constexpr size_t kListLimit = 96;
 constexpr size_t kSingleLetterWords = 24;
 
 enum class Role { Ordinary, Phrase, Latin, Date, DateMenu, English, Emoji, Kaomoji, Symbol, Cloud, Assisted };
@@ -84,9 +85,9 @@ void drop_guesses(MixedSources &sources, const MixedContext &context) {
     words.erase(std::remove_if(words.begin(), words.end(),
                                [&](const Candidate &c) {
                                    if (c.fixed_position > 0 || c.is_user) return false;
-                                   const bool sentence = c.source == source::kSentence;
+                                   const bool sentence = c.source == Source::Sentence;
                                    if (sentence && english_word) return true;
-                                   return (sentence || c.source == source::kJianpin) && latin.count(c.text) > 0;
+                                   return c.source.traits().certainty == Certainty::Guessed && latin.count(c.text) > 0;
                                }),
                 words.end());
 }
@@ -124,8 +125,11 @@ Items place_fixed_words(std::vector<Candidate> words) {
 
 void place_phrases(Items &list, const Items &phrases, int step) {
     size_t at = 0;
+    const auto counted = [step](const Item &item) {
+        return is_unfixed_word(item) && (step == 0 || item.candidate.source.traits().mixing == Mixing::Word);
+    };
     for (int passed = 0; at < list.size(); ++at) {
-        if (is_unfixed_word(list[at]) && passed++ == step) break;
+        if (counted(list[at]) && passed++ == step) break;
     }
     list.insert(position(list, at), phrases.begin(), phrases.end());
 }
@@ -232,23 +236,12 @@ void place_after_anchor(Items &list, MixedSources &sources, English &english, co
     if (!english.lead.empty()) settle_english(list, anchor + offset, english, context, page, !sources.emoji.empty());
 }
 
-size_t first_word_of(const Items &list) {
-    const auto found =
-        std::find_if(list.begin(), list.end(), [](const Item &item) { return item.role == Role::Ordinary; });
-    return static_cast<size_t>(found - list.begin());
-}
-
-size_t after_words(const Items &list) {
-    const auto word = std::find_if(list.rbegin(), list.rend(), [](const Item &item) {
-        return item.role == Role::Ordinary || item.role == Role::Phrase;
-    });
-    return static_cast<size_t>(list.rend() - word);
-}
-
 void place_held_english(Items &list, const Items &held, size_t page, size_t reserved) {
     if (held.empty()) return;
     const size_t slot = page > reserved ? page - reserved : 0;
-    list.insert(position(list, std::min(slot, after_words(list))), held.front());
+    size_t last_word = list.size();
+    while (last_word > 0 && list[last_word - 1].role != Role::Ordinary) --last_word;
+    list.insert(position(list, std::min(slot, last_word)), held.front());
 }
 
 void place_phrase_hints(Items &list, const Items &hints, size_t page) {
@@ -262,6 +255,12 @@ void place_phrase_hints(Items &list, const Items &hints, size_t page) {
         list.insert(position(list, slot), hint);
         slot = std::max(slot + 1, page);
     }
+}
+
+size_t first_word_of(const Items &list) {
+    const auto found =
+        std::find_if(list.begin(), list.end(), [](const Item &item) { return item.role == Role::Ordinary; });
+    return static_cast<size_t>(found - list.begin());
 }
 
 void place_latin_and_symbol(Items &list, Items group, size_t page) {
@@ -338,7 +337,27 @@ void place_at_page_end(Items &list, Item assisted, const MixedContext &context, 
     flow_in(list, at, {std::move(assisted)}, movable);
 }
 
+std::optional<Candidate> only_row(std::vector<Candidate> rows) {
+    if (rows.empty()) return std::nullopt;
+    return std::move(rows.front());
+}
+
 } // namespace
+
+void put(MixedSources &sources, Blend blend, std::vector<Candidate> rows) {
+    switch (blend) {
+    case Blend::None: return;
+    case Blend::Literal: sources.literal = only_row(std::move(rows)); return;
+    case Blend::Phrase: sources.phrases = std::move(rows); return;
+    case Blend::Latin: sources.latin = std::move(rows); return;
+    case Blend::Date: sources.dates = std::move(rows); return;
+    case Blend::DateMenu: sources.date_menu = only_row(std::move(rows)); return;
+    case Blend::English: sources.english = std::move(rows); return;
+    case Blend::Emoji: sources.emoji = std::move(rows); return;
+    case Blend::Kaomoji: sources.kaomoji = std::move(rows); return;
+    case Blend::Symbol: sources.symbols = std::move(rows); return;
+    }
+}
 
 std::vector<Candidate> arrange(MixedSources sources, const MixedContext &context) {
     size_t page = static_cast<size_t>(std::max(context.page_size, 1));
@@ -346,8 +365,7 @@ std::vector<Candidate> arrange(MixedSources sources, const MixedContext &context
 
     drop_guesses(sources, context);
     deduplicate(sources);
-    if (context.input.size() == 1 && sources.ordinary.size() > kSingleLetterWords)
-        sources.ordinary.resize(kSingleLetterWords);
+    if (context.input.size() == 1) limit_list(sources.ordinary, kSingleLetterWords);
 
     Items list = place_fixed_words(std::move(sources.ordinary));
     place_phrases(list, tagged(std::move(sources.phrases), Role::Phrase), context.phrase_step);
@@ -360,7 +378,6 @@ std::vector<Candidate> arrange(MixedSources sources, const MixedContext &context
     append(list, emoji, 1);
     append(list, tagged(std::move(sources.kaomoji), Role::Kaomoji));
     append(list, tagged(std::move(sources.dates), Role::Date), 1);
-
     const Items hints = tagged(std::move(sources.phrase_hints), Role::Phrase);
     const size_t hinted = hints.empty() ? 0 : 1;
     place_held_english(list, english.held, page, (emoji.empty() ? 1 : 2) + hinted);
@@ -387,7 +404,11 @@ std::vector<Candidate> arrange(MixedSources sources, const MixedContext &context
     out.reserve(list.size() + 1);
     if (sources.literal) out.push_back(std::move(*sources.literal));
     for (auto &item : list) out.push_back(std::move(item.candidate));
-    if (out.size() > kListLimit) out.resize(kListLimit);
+    limit_list(out, kListLimit);
+    if (sources.trailing_literal && std::none_of(out.begin(), out.end(), [&](const Candidate &c) {
+            return c.text == sources.trailing_literal->text;
+        }))
+        out.push_back(std::move(*sources.trailing_literal));
     return out;
 }
 

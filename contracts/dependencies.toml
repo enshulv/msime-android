@@ -5,11 +5,24 @@ plugins = [
   'id("com.android.application")',
   'id("org.jetbrains.kotlin.android")',
 ]
-repositories = ["google()", "mavenCentral()", "gradlePluginPortal()"]
+repositories = [
+  "google()",
+  "mavenCentral()",
+  "gradlePluginPortal()",
+  'exclusiveContent {',
+  'forRepository {',
+  'ivy {',
+  'url = uri("https://github.com/k2-fsa/sherpa-onnx/releases/download")',
+  'patternLayout { artifact("v[revision]/[artifact]-[revision].[ext]") }',
+  'metadataSources { artifact() }',
+  'filter { includeGroup("com.k2fsa.sherpa") }',
+]
 dependencies = [
   'implementation("androidx.appcompat:appcompat:1.7.0")',
   'implementation("com.google.android.material:material:1.12.0")',
   'implementation("com.squareup.okhttp3:okhttp:4.12.1")',
+  'sherpaOnnxArchive("com.k2fsa.sherpa:sherpa-onnx-static-link-onnxruntime:2.0.4@aar")',
+  'implementation("com.k2fsa.sherpa:sherpa-onnx-static-link-onnxruntime:2.0.4@aar")',
   'testImplementation("junit:junit:4.13.2")',
   'testImplementation("org.robolectric:robolectric:4.13")',
   'robolectricSdk29("org.robolectric:android-all-instrumented:10-robolectric-5803371-i6")',

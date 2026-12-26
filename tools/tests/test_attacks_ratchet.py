@@ -30,6 +30,11 @@ class BoundaryRatchetTest(RealRepoTest):
         self.with_bloat()
         self.assertBlocked("ratchet", "Session")
 
+    def test_limit_renamed(self):
+        self.rewrite(r'name = "Session"(.*?)max_lines = \d+', r'name = "SessionCore"\1max_lines = 9000')
+        self.with_bloat()
+        self.assertBlocked("ratchet", "Session")
+
     def test_limit_raised(self):
         self.rewrite(r'(name = "Session".*?)max_lines = \d+', r"\g<1>max_lines = 9000")
         self.with_bloat()
@@ -52,6 +57,11 @@ class BoundaryRatchetTest(RealRepoTest):
         self.write(JAVA + "helpers/A.kt", "package app.msime.android.helpers\n\nval x = 1\n")
         self.assertBlocked("ratchet", "helpers")
         self.assertBlocked("ratchet", "helper")
+
+    def test_legacy_exception_swapped(self):
+        self.replace(B, 'file = "theme/ThemeManager"\nmax = 1', 'file = "keyboard/KeyboardView"\nmax = 1')
+        self.append(JAVA + "keyboard/KeyboardView.kt", "\nval y = 1\n")
+        self.assertBlocked("ratchet", "keyboard/KeyboardView")
 
     def test_legacy_ceiling_raised(self):
         self.replace(B, "api_max = 2\n", "api_max = 3\n")
@@ -81,6 +91,11 @@ class SettingsRatchetTest(RealRepoTest):
         self.publish()
         self.assertBlocked("settings-ratchet", "keyboard_theme")
 
+    def test_contract_file_removed(self):
+        self.remove(THEME)
+        self.publish()
+        self.assertBlocked("settings-ratchet", "keyboard_theme")
+
     def test_default_changed(self):
         self.replace(THEME, 'default = 6\nmin = 0\nmax = 24', 'default = 7\nmin = 0\nmax = 24')
         self.publish()
@@ -90,6 +105,11 @@ class SettingsRatchetTest(RealRepoTest):
         self.replace(THEME, '["auto", "material_light", "material_dark",', '["auto", "material_dark", "material_light",')
         self.publish()
         self.assertBlocked("settings-ratchet", "keyboard_theme")
+
+    def test_stored_as_changed(self):
+        self.replace("contracts/settings/language_mode.toml", 'stored_as = "bool"', 'stored_as = "int"')
+        self.publish()
+        self.assertBlocked("settings-ratchet", "japanese_mode")
 
     def test_enum_value_appended_passes(self):
         self.replace(THEME, '"transparent_dark"]', '"transparent_dark", "paper"]')
