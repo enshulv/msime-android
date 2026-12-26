@@ -91,7 +91,7 @@ int main(int argc, char **argv) {
         CHECK(std::string(msime_candidate_text(s, 1)) == "乙");
         CHECK(std::string(msime_candidate_source(s, 1)) == "cloud");
         CHECK(std::string(msime_candidate_text(s, 2)) == "甲");
-        CHECK(find(s, "丙") == 5);
+        CHECK(find(s, "丙") == 4);
 
         msime_clear(s);
         type_letters(s, "nihao");

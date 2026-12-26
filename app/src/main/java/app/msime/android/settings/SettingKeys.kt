@@ -88,6 +88,7 @@ object SettingKeys {
     object AndroidHandwritingLanguage {
         const val KEY = "android.handwriting_language"
         const val STORAGE = "android.handwriting_language"
+        const val MIGRATED_FROM = "android.handwriting_language"
         const val DEFAULT = "zh-Hans"
         val VALUES =
             listOf(
@@ -574,6 +575,22 @@ object SettingKeys {
         const val DEFAULT = true
     }
 
+    object GeneralCnEnMixedInputFirstPageCount {
+        const val KEY = "general.cn_en_mixed_input_first_page_count"
+        const val STORAGE = "general.cn_en_mixed_input_first_page_count"
+        const val DEFAULT = 1
+        const val MIN = 1
+        const val MAX = 3
+    }
+
+    object GeneralCnEnMixedInputMinChars {
+        const val KEY = "general.cn_en_mixed_input_min_chars"
+        const val STORAGE = "general.cn_en_mixed_input_min_chars"
+        const val DEFAULT = 5
+        const val MIN = 1
+        const val MAX = 8
+    }
+
     object GeneralDiagnosticLog {
         const val KEY = "general.diagnostic_log"
         const val STORAGE = "general.diagnostic_log"
@@ -582,14 +599,16 @@ object SettingKeys {
 
     object GeneralEmojiMixedInput {
         const val KEY = "general.emoji_mixed_input"
-        const val STORAGE = "opt_mixed_emoji"
-        const val DEFAULT = true
+        const val STORAGE = "general.emoji_mixed_input"
+        const val MIGRATED_FROM = "opt_mixed_emoji"
+        const val DEFAULT = false
     }
 
     object GeneralKaomojiMixedInput {
         const val KEY = "general.kaomoji_mixed_input"
-        const val STORAGE = "opt_mixed_kaomoji"
-        const val DEFAULT = true
+        const val STORAGE = "general.kaomoji_mixed_input"
+        const val MIGRATED_FROM = "opt_mixed_kaomoji"
+        const val DEFAULT = false
     }
 
     object GeneralPagingBrackets {
@@ -1064,6 +1083,12 @@ object SettingKeys {
         const val DEFAULT = true
     }
 
+    object UtilityDateTimeMenu {
+        const val KEY = "utility.date_time_menu"
+        const val STORAGE = "utility.date_time_menu"
+        const val DEFAULT = false
+    }
+
     object UtilityDateTimeMode {
         const val KEY = "utility.date_time_mode"
         const val STORAGE = "utility.date_time_mode"
@@ -1086,6 +1111,12 @@ object SettingKeys {
         const val KEY = "utility.kaomoji_mode"
         const val STORAGE = "utility.kaomoji_mode"
         const val DEFAULT = false
+    }
+
+    object UtilityMixedCandidates {
+        const val KEY = "utility.mixed_candidates"
+        const val STORAGE = "utility.mixed_candidates"
+        const val DEFAULT = true
     }
 
     object UtilityQuickPhraseCandidates {

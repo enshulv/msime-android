@@ -47,7 +47,7 @@
 
 | 来源 | 开关 | 输入条件 | 匹配 | 最多 |
 |---|---|---|---|---|
-| 英文 | `general.cn_en_mixed_input` | 全是字母，长度达到最少字符数 | 前缀。和输入相同的词在前，其余按词频 | 5 |
+| 英文 | `general.cn_en_mixed_input` | 全是字母；相同的词至少 2 个字母，补全要达到最少字符数 | 相同的词在前，补全按词频 | 5 |
 | emoji | `general.emoji_mixed_input` | 至少 2 个字母 | 只认整串相等的关键词 | 3 |
 | 颜文字 | `general.kaomoji_mixed_input` | 至少 2 个字母 | 全拼、简拼的前缀，全拼相等的在前 | 3 |
 | 符号 | `general.symbol_mixed_input` | 至少 2 个小写字母 | 整串等于「可混输」编码 | 3 |
@@ -69,7 +69,7 @@
 
 | 输入 | 条件 | 给出的混输候选 |
 |---|---|---|
-| `alph` | 最少字符数 5 | 没有英文 |
+| `alph` | 最少字符数 5 | 没有英文补全 |
 | `alpha` | 同上 | `alpha`、`alphabetical`…；🦁；`α` |
 | `xiaolia` | emoji 开 | 没有 emoji（不做前缀匹配） |
 | `xiaolian` | emoji 开 | 😀 |
@@ -392,10 +392,10 @@ Y 模式和独立英文模式不学。
 |---|---|---|---|---|---|
 | `utility.mixed_candidates` | 开关 | 开 | | 第 3 节的六种不混入 | 无 |
 | `general.cn_en_mixed_input` | 开关 | 开 | | 不混英文 | `opt_english_mix`，开 |
-| `general.cn_en_mixed_input_min_chars` | 整数 | 5 | 1–8 | | 无，相当于 1 |
+| `general.cn_en_mixed_input_min_chars` | 整数 | 5 | 1–8 | | 几个字母起补全英文词；和输入完全相同的词从 2 个字母起就出 |
 | `general.cn_en_mixed_input_first_page_count` | 整数 | 1 | 1–3 | | 无 |
-| `general.emoji_mixed_input` | 开关 | 开 | | 不混 emoji | `opt_mixed_emoji`，开（Windows 关） |
-| `general.kaomoji_mixed_input` | 开关 | 开 | | 不混颜文字 | `opt_mixed_kaomoji`，开（Windows 关） |
+| `general.emoji_mixed_input` | 开关 | 关 | | 不混 emoji | `opt_mixed_emoji`，关；存过开的保持开 |
+| `general.kaomoji_mixed_input` | 开关 | 关 | | 不混颜文字 | `opt_mixed_kaomoji`，关；存过开的保持开 |
 | `general.symbol_mixed_input` | 开关 | 开 | | 不混符号 | 无 |
 | `utility.date_time_candidates` | 开关 | 开 | | 不混日期时间 | `opt_mixed_date_time`，开 |
 | `utility.date_time_menu` | 开关 | 关 | | 不放菜单 | 无 |

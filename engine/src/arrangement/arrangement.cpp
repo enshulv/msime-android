@@ -18,8 +18,8 @@ constexpr size_t kFirstPage = 6;
 constexpr size_t kCompletionContextLimit = 128;
 constexpr double kCompletionStep = 0.001;
 constexpr double kHelpcodeBonus = 100.0;
-constexpr SourceRule kPinyinEnglish{source::kEnglish, 0.2, 0.25};
-constexpr SourceRule kT9English{source::kEnglish, 0.1, 0.25};
+constexpr double kT9EnglishBase = 0.1;
+constexpr double kT9EnglishScale = 0.25;
 
 struct ExternalRank {
     const char *source;
@@ -43,12 +43,6 @@ size_t second_position(const std::vector<Candidate> &candidates, size_t after_se
     return at;
 }
 
-Candidate from_offer(const Offer &offer, const SourceRule &rule, int consumed) {
-    return Candidate{
-        offer.text, offer.key,    rule.source, offer.annotation, rule.base + rule.scale * offer.affinity, consumed,
-        true,       offer.weight, false};
-}
-
 bool helpcode_matches(const HelpcodeTable &table, const std::string &code, const std::u32string &text) {
     const std::string &first = table.code_of(utf32_to_utf8(std::u32string(1, text.front())));
     const std::string &last = table.code_of(utf32_to_utf8(std::u32string(1, text.back())));
@@ -62,23 +56,28 @@ bool helpcode_matches(const HelpcodeTable &table, const std::string &code, const
 
 } // namespace
 
-void blend_pinyin_english(std::vector<Candidate> &candidates, const std::vector<Offer> &offers, int consumed) {
-    std::unordered_map<std::string, size_t> index;
-    for (size_t i = 0; i < candidates.size(); ++i) index.emplace(candidates[i].text, i);
+std::vector<Candidate> to_candidates(const std::vector<Offer> &offers, const char *source, int consumed) {
+    std::vector<Candidate> out;
+    out.reserve(offers.size());
     for (const auto &offer : offers) {
-        Candidate candidate = from_offer(offer, kPinyinEnglish, consumed);
-        auto found = index.find(candidate.text);
-        if (found == index.end()) {
-            index.emplace(candidate.text, candidates.size());
-            candidates.push_back(std::move(candidate));
-        } else if (candidate.score > candidates[found->second].score) {
-            candidates[found->second] = std::move(candidate);
-        }
+        out.push_back(
+            Candidate{offer.text, offer.key, source, offer.annotation, 0.0, consumed, true, offer.weight, false});
     }
+    return out;
 }
 
 void append_t9_english(std::vector<Candidate> &candidates, const std::vector<Offer> &offers, int consumed) {
-    for (const auto &offer : offers) candidates.push_back(from_offer(offer, kT9English, consumed));
+    for (const auto &offer : offers) {
+        candidates.push_back(Candidate{offer.text, offer.key, source::kEnglish, offer.annotation,
+                                       kT9EnglishBase + kT9EnglishScale * offer.affinity, consumed, true, offer.weight,
+                                       false});
+    }
+}
+
+Candidate raw_candidate(const Query &query) {
+    const int length = static_cast<int>(query.composition.keys.size());
+    return Candidate{
+        query.composition.literal(), query.composition.keys, source::kRaw, "", 0.0, length, true, 0, false};
 }
 
 void rank(std::vector<Candidate> &candidates) {
@@ -149,25 +148,6 @@ void apply_learned(std::vector<Candidate> &candidates, const UserDictionary *use
             candidate.is_user = true;
         }
     }
-}
-
-void place(std::vector<Candidate> &mixed, const Query &query, const std::vector<Offer> &offers,
-           const SourceRule &rule) {
-    for (const auto &offer : offers) {
-        Candidate candidate = from_offer(offer, rule, static_cast<int>(query.composition.keys.size()));
-        candidate.key = query.composition.keys;
-        mixed.push_back(std::move(candidate));
-    }
-}
-
-std::vector<Candidate> merge(std::vector<Candidate> mixed, std::vector<Candidate> main, const Query &query) {
-    for (auto &candidate : main) mixed.push_back(std::move(candidate));
-    if (mixed.empty()) {
-        mixed.push_back(Candidate{query.composition.literal(), query.composition.keys, source::kRaw, "", 0.0,
-                                  static_cast<int>(query.composition.keys.size()), true, 0, false});
-    }
-    rank(mixed);
-    return mixed;
 }
 
 std::string sole_code_word(const std::vector<Candidate> &candidates, const std::string &code) {
