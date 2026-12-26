@@ -133,6 +133,16 @@ class HandwritingSessionTest {
     }
 
     @Test
+    fun punctuationWithInkButNoCandidateYetDoesNothing() {
+        val worker = QueuedExecutor()
+        val session = session(worker = worker)
+        session.addStroke(dash)
+        session.punctuation(',')
+        assertTrue(host.actions.isEmpty())
+        assertEquals(1, session.state.strokes.size)
+    }
+
+    @Test
     fun aResultForOlderInkIsDropped() {
         val main = QueuedExecutor()
         val session = session(main = main)

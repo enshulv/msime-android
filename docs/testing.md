@@ -118,7 +118,7 @@ ANDROID_HOME=<SDK 目录> bash tests/e2e/smoke.sh
 在 `tests/e2e/cases.py` 的 `CASES` 末尾追加，写法照里面现成的这一条：
 
 ```python
-case("smoke-quanpin-tap-first", ("type", "nihao"), expect("", "nihao"), ("cand", 0), expect("你好", "")),
+case("smoke-quanpin-tap-first", ("type", "nihao"), expect("", "ni hao"), ("cand", 0), expect("你好", "")),
 ```
 
 ## 写测试的要求

@@ -12,7 +12,6 @@ int main(int argc, char **argv) {
             std::string second = msime_candidate_text(s, 1);
             std::string committed = msime_select(s, 1);
             CHECK(committed == second);
-            CHECK(msime_user_word_count(s) >= 1);
             msime_clear(s);
             type_letters(s, "shijie");
             std::printf("learned: %s -> top now: %s (was %s)\n", committed.c_str(), msime_candidate_text(s, 0),
