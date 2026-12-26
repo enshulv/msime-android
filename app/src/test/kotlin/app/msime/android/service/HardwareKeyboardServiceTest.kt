@@ -75,6 +75,16 @@ class HardwareKeyboardServiceTest {
     }
 
     @Test
+    fun aDigitTypedIntoANumberFieldFirstCommitsTheCompositionOfTheSoftKeys() {
+        val harness = ServiceHarness(InputType.TYPE_CLASS_NUMBER)
+        harness.type("ni")
+        val first = harness.engine.candidates().first().text
+        assertFalse(harness.key(KeyEvent.KEYCODE_1))
+        assertEquals(first, harness.screen)
+        assertFalse(harness.engine.composing())
+    }
+
+    @Test
     fun aHardwareLetterBringsUpTheWindowItNeedsToBeSeen() {
         attachedKeyboard()
         val harness = ServiceHarness()
