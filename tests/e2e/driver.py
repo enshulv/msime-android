@@ -183,6 +183,7 @@ class Session:
         self.shots = []
         self.observed = []
         self.soft_keyboard = True
+        self.keep_files = False
 
 
     def reset(self, keep=False):
@@ -191,8 +192,9 @@ class Session:
         d.shell("cmd uimode night no; settings put system accelerometer_rotation 0; "
                 "settings put system user_rotation 0; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
         if not keep:
-            d.run_as("rm -rf shared_prefs databases cache code_cache; mkdir -p shared_prefs files; "
-                     "for f in files/*; do case $f in files/dict|files/helpcode) ;; *) rm -rf \"$f\" ;; esac; done")
+            swept = "" if self.keep_files else ("; for f in files/*; do case $f in files/dict|files/helpcode) ;; "
+                                           "*) rm -rf \"$f\" ;; esac; done")
+            d.run_as("rm -rf shared_prefs databases cache code_cache; mkdir -p shared_prefs files" + swept)
             d.run_as("cat > shared_prefs/msime_settings.xml", data=prefs_xml(self.prefs))
         self.put_soft_keyboard(self.soft_keyboard)
         d.shell("am wait-for-broadcast-idle", check=False)
