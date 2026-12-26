@@ -131,6 +131,7 @@ JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativeInputLet
 
 JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativeInputLetterAsTyped(JNIEnv *env, jobject,
                                                                                            jlong handle, jchar ch) {
+    if (ch > 0x7f) return nullptr;
     MsimeSession *session = session_of(handle);
     if (!msime_input_letter_as_typed(session, static_cast<char>(ch))) return nullptr;
     return utf8_to_jstring(env, msime_key_commit(session));
@@ -152,10 +153,6 @@ JNIEXPORT void JNICALL Java_app_msime_android_core_MsimeEngine_nativeSetRaw(JNIE
 
 JNIEXPORT jboolean JNICALL Java_app_msime_android_core_MsimeEngine_nativeBackspace(JNIEnv *, jobject, jlong handle) {
     return msime_backspace(session_of(handle)) ? JNI_TRUE : JNI_FALSE;
-}
-
-JNIEXPORT void JNICALL Java_app_msime_android_core_MsimeEngine_nativeClear(JNIEnv *, jobject, jlong handle) {
-    msime_clear(session_of(handle));
 }
 
 JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativePreedit(JNIEnv *env, jobject, jlong handle) {
@@ -200,18 +197,8 @@ JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativeSelectHa
     return utf8_to_jstring(env, msime_select_han(session_of(handle), index, last == JNI_TRUE ? 1 : 0));
 }
 
-JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativeCommitRaw(JNIEnv *env, jobject, jlong handle) {
-    return utf8_to_jstring(env, msime_commit_raw(session_of(handle)));
-}
-
 JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativeSpace(JNIEnv *env, jobject, jlong handle) {
     return utf8_to_jstring(env, msime_space(session_of(handle)));
-}
-
-JNIEXPORT void JNICALL Java_app_msime_android_core_MsimeEngine_nativeSetContext(JNIEnv *env, jobject, jlong handle,
-                                                                                jstring context) {
-    std::string value = jstring_to_utf8(env, context);
-    msime_set_context(session_of(handle), value.c_str());
 }
 
 } // extern "C"

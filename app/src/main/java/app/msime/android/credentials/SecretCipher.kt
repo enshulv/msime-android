@@ -1,7 +1,3 @@
-/*
- * SPDX-License-Identifier: LGPL-2.1-or-later
- * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
- */
 package app.msime.android.credentials
 
 import javax.crypto.Cipher
@@ -12,6 +8,8 @@ interface SecretCipher {
     fun seal(plain: ByteArray, context: ByteArray): ByteArray
 
     fun open(sealed: ByteArray, context: ByteArray): ByteArray
+
+    fun discardKey() {}
 }
 
 abstract class AesGcmCipher : SecretCipher {
@@ -21,7 +19,7 @@ abstract class AesGcmCipher : SecretCipher {
 
     open fun isPermanentlyUnusable(failure: Exception): Boolean = false
 
-    open fun discardKey() {}
+    override fun discardKey() {}
 
     override fun seal(plain: ByteArray, context: ByteArray): ByteArray = try {
         sealWithCurrentKey(plain, context)

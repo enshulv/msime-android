@@ -3,13 +3,12 @@
 | 文档 | 内容 |
 |---|---|
 | [architecture.md](architecture.md) | 模块归属、依赖方向、数据流、线程 |
-| [settings.md](settings.md) | 全部设置项的键、默认值、范围（由契约生成） |
 | [spec.md](spec.md) | 各项功能都要遵守的行为 |
-| [testing.md](testing.md) | 测试分层、怎么跑、怎么加 |
 | [quality-gates.md](quality-gates.md) | 每道质量闸门查什么、在哪里拦 |
 | [assets.md](assets.md) | 随包资源的来源、许可、重建方法 |
 | [术语表.md](术语表.md) | 本项目用词 |
-| [archive/](archive/) | 立项时的移植对照，不是现状 |
+| [porting-from-windows.md](archive/porting-from-windows.md) | Windows 端功能对照与里程碑 |
+| [porting-from-msime-engine.md](archive/porting-from-msime-engine.md) | 九宫格拼音的移植范围 |
 | [AGENTS.md](AGENTS.md) | 文档放哪、怎么写 |
 | [决策记录](../.agents/notes/README.md) | 为什么这样定 |
 
@@ -29,6 +28,7 @@
 | [features/japanese.md](features/japanese.md) | 日文输入 |
 | [features/english.md](features/english.md) | 英文输入 |
 | [features/local-modes.md](features/local-modes.md) | 本地快捷模式与日期时间 |
+| [features/unified-panel.md](features/unified-panel.md) | 表情、颜文字、符号、剪贴板、最近使用的统一面板 |
 | [features/mixed-candidates.md](features/mixed-candidates.md) | 候选混输与排位 |
 | [features/learning.md](features/learning.md) | 调频与用户词学习 |
 | [features/dictionary-management.md](features/dictionary-management.md) | 词库与数据管理 |

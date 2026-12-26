@@ -33,8 +33,10 @@ class RepoTest(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.root, True)
         self.write("contracts/boundaries.toml", boundaries_for_tests())
         self.write("contracts/assets.toml", NO_ASSETS)
-        for path in ("engine/src/session.cpp", "app/src/main/java/app/msime/android/core/MsimeInputService.kt"):
-            self.write(path, "package app.msime.android.core\n" if path.endswith(".kt") else "")
+        for path in ("engine/src/session.cpp", "app/src/main/java/app/msime/android/core/MsimeInputService.kt",
+                     "app/src/main/java/app/msime/android/ime/KeyDispatch.kt"):
+            package = "package app.msime.android.%s\n" % os.path.basename(os.path.dirname(path))
+            self.write(path, package if path.endswith(".kt") else "")
 
     def write(self, path, text):
         target = os.path.join(self.root, path)

@@ -9,6 +9,7 @@ int main(int argc, char **argv) {
         {
             std::string table_path = dict_dir + "/../helpcode/ziranma.txt";
             CHECK(msime_set_helpcode(s, table_path.c_str()) == 1);
+            CHECK(msime_set_option_by_key(s, "helpcode.quanpin_helpcode", 1) == 1);
             // 全拼 + 单码大写：阿(ek) -> aE 优先「阿」
             msime_clear(s);
             type_letters(s, "aE");

@@ -5,6 +5,7 @@
 package app.msime.android.data
 
 import android.content.Context
+import app.msime.android.privacy.RecordPermit
 import java.io.File
 import java.io.IOException
 
@@ -14,7 +15,9 @@ class AppModeRepository(private val file: File, private val capacity: Int = CAPA
 
     fun english(app: String): Boolean? = entries.firstOrNull { it.app == app }?.english
 
-    fun remember(app: String, english: Boolean) = place(Entry(app, english))
+    fun remember(permit: RecordPermit, app: String, english: Boolean) {
+        if (permit.current) place(Entry(app, english))
+    }
 
     private fun place(entry: Entry) {
         if (!isStorable(entry.app) || entries.firstOrNull() == entry) return
