@@ -52,6 +52,11 @@ class EditorGatewayTest {
     }
 
     @Test
+    fun committingWithoutAnEditorReportsIt() {
+        assertFalse(EditorGateway({ null }, { null }).commit("字"))
+    }
+
+    @Test
     fun everyCommitThatReachedTheEditorIsReported() {
         val reported = mutableListOf<String>()
         EditorGateway({ connection }, { info }, reported::add).commit("字")

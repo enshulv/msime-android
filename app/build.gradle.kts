@@ -1,7 +1,11 @@
+import java.security.MessageDigest
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+
+val sherpaOnnxSha256 = "0a8a733aeec4da28f0a22375606ee1c7d8b9c7125babd707a9a0d4e3a3975087"
 
 android {
     namespace = "app.msime.android"
@@ -63,6 +67,9 @@ android {
     testOptions {
         unitTests.isReturnDefaultValues = true
         unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            it.testLogging.setExceptionFormat("full")
+        }
     }
 
     packaging {
@@ -99,6 +106,11 @@ val buildHostEngine = tasks.register<Exec>("buildHostEngine") {
     }
 }
 
+val testForks = providers.gradleProperty("testForks")
+    .orElse(providers.environmentVariable("CI").map { "1" })
+    .orElse("2")
+    .map(String::toInt)
+val testForkEvery = providers.gradleProperty("testForkEvery").map(String::toLong).orElse(0L)
 val excludedTests = providers.environmentVariable("TEST_SHARD_EXCLUDED")
     .map { path -> File(path).readLines().filter(String::isNotBlank) }
     .orElse(emptyList())
@@ -120,10 +132,51 @@ tasks.withType<Test>().configureEach {
     systemProperty("msime.targetSdk", checkNotNull(android.defaultConfig.targetSdk))
     dependsOn(buildHostEngine)
     systemProperty("java.library.path", hostEngineDir.get().asFile.path)
+    maxParallelForks = testForks.get()
+    setForkEvery(testForkEvery.get())
     exclude(excludedTests.get())
+    listOf("seeds", "models", "only", "names").forEach { name ->
+        providers.gradleProperty("persona${name.replaceFirstChar(Char::uppercase)}").orNull?.let {
+            systemProperty("msime.persona.$name", it)
+        }
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val shipped = if (variant.buildType == "debug") listOf("arm64-v8a", "x86_64") else listOf("arm64-v8a")
+        val left = listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64") - shipped.toSet()
+        variant.packaging.jniLibs.excludes.addAll(
+            left.flatMap { abi ->
+                listOf("lib/$abi/libsherpa-onnx*.so", "lib/$abi/libonnxruntime.so")
+            }
+        )
+    }
+}
+
+val sherpaOnnxArchive: Configuration by configurations.creating
+
+val verifySherpaOnnx = tasks.register("verifySherpaOnnx") {
+    val archive: FileCollection = sherpaOnnxArchive
+    val expected = sherpaOnnxSha256
+    dependsOn(archive)
+    doLast {
+        archive.forEach { file ->
+            val actual = MessageDigest.getInstance("SHA-256")
+                .digest(file.readBytes())
+                .joinToString("") { "%02x".format(it) }
+            if (actual != expected) throw GradleException("unexpected SHA-256 of ${file.name}: $actual")
+        }
+    }
+}
+
+tasks.configureEach {
+    if (name == "preBuild") dependsOn(verifySherpaOnnx)
 }
 
 dependencies {
+    sherpaOnnxArchive("com.k2fsa.sherpa:sherpa-onnx-static-link-onnxruntime:2.0.4@aar")
+    implementation("com.k2fsa.sherpa:sherpa-onnx-static-link-onnxruntime:2.0.4@aar")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.1")
@@ -160,6 +213,7 @@ androidComponents.onVariants { variant ->
             rootProject.file("licenses/LGPL-3.0.txt"),
             rootProject.file("licenses/MPL-2.0.txt"),
             rootProject.file("licenses/MIT-pinyin-data.txt"),
+            rootProject.file("licenses/dictionary-data.txt"),
             rootProject.file("contracts/assets.toml")
         )
     }

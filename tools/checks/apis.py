@@ -20,6 +20,8 @@ _NETWORK = re.compile(
 _PLAINTEXT_SECRET = re.compile(
     r"\b(CredentialStore|TransportSecrets|transportSecrets|revealForTransport|Revealed"
     r"|SecretCipher|AesGcmCipher|KeystoreCipher)\b")
+_GATE_BUILD = re.compile(r"(\bNetworkGate\s*\(|\bConsentRecords\b)")
+_SETTINGS_REWRITER = re.compile(r"\b(SettingsTransfer)\s*\(")
 _NATIVE_GRAPHICS_PROPERTY = re.compile(r"^[ \t]*graphicsMode[ \t]*[=:][ \t]*NATIVE\b", re.M)
 _NATIVE_CONSTANT = re.compile(r"\bNATIVE\b")
 _UNIT_TEST_ROOT = "app/src/test/"
@@ -52,6 +54,11 @@ def _matches(pattern):
     return find
 
 
+_NAMED_SCHEME = r"\b(?:EngineScheme|ChineseScheme)\s*\.\s*[A-Z][A-Z0-9_]*\b"
+_SCHEME_BRANCH = re.compile(
+    r"[=!]==?\s*%s|%s\s*[=!]==?|%s\s*->|\b(?:setOf|listOf|arrayOf)\s*\([^()]*?%s"
+    r"|\bimport\s+[\w.]+\.(?:EngineScheme|ChineseScheme)\.(?:\w+|\*)" % ((_NAMED_SCHEME,) * 4))
+
 RULES = (
     ("input-connection", _editor_writes, lambda key, area: key == "ime/EditorGateway",
      "写编辑框（%s）", "调用 ime.EditorGateway 的方法；只有它能写 InputConnection"),
@@ -62,6 +69,14 @@ RULES = (
     ("credential-plaintext", _matches(_PLAINTEXT_SECRET), lambda key, area: area in ("credentials", "net"),
      "在 credentials、net 之外引用密钥明文入口（%s）",
      "看状态、保存、删除用 CredentialEditor；发请求把 CredentialVault 交给 NetClient，密钥经 NetRequest.secrets 附加"),
+    ("scheme-branch", _matches(_SCHEME_BRANCH), lambda key, area: key == "ime/SchemeNumbers",
+     "按名字判断输入方案（%s）", "按能力问引擎（engine/SchemeNative.kt）；缺的能力加进 msime/types/scheme_traits.h"),
+    ("network-gate", _matches(_GATE_BUILD),
+     lambda key, area: key == "services/NetworkNotices" or area == "net",
+     "在闸门的装配处之外自造联网闸门（%s）", "用 NetworkNotices.gate，只给按钮或只给测试用的用 NetworkGate 的两个常量"),
+    ("settings-restore", _matches(_SETTINGS_REWRITER),
+     lambda key, area: key in ("services/Backups", "settings/SettingsTransfer"),
+     "在备份装配处之外组装恢复（%s）", "经 services.Backups 取备份仓库，恢复写设置要过联网确认"),
     ("native", _matches(_NATIVE), lambda key, area: area == "engine",
      "在 engine 包之外声明 %s 函数", "JNI 入口只放 engine 包，别处调它的 Kotlin 接口"),
 )
@@ -73,12 +88,24 @@ _NATIVE_ROOT = "app/src/main/cpp/"
 _TEST_PAGE_ROOT = "app/src/debug/kotlin/app/msime/android/e2e/"
 _TEST_PAGE_HOSTS = ("android.webkit.WebView",)
 
+_SCHEME_NAME = re.compile(r"\bInputScheme\s*::\s*\w+")
+_SCHEME_OWNERS = ("schemes/", "types/scheme_traits.h")
+_SCHEME_RULE = "input-scheme"
+_DECLARATION_ORDER = re.compile(r"\.\s*(ordinal)\b|\b(entries\s*\[)|\b(values\(\)\s*\[)")
+_BRIDGE_RULE = "bridge-order"
+
 
 def check(repo, layout, files, report):
     ceilings = {(e["rule"], e["file"]): e["max"] for e in layout.legacy.get("api", [])}
     for path in files:
-        if layout.engine_file(path) is not None or (path.startswith(_NATIVE_ROOT) and not path.endswith(".txt")):
+        inner = layout.engine_file(path)
+        if inner is not None or (path.startswith(_NATIVE_ROOT) and not path.endswith(".txt")):
             _check_engine(repo, path, report)
+        if inner is not None and not inner.startswith(_SCHEME_OWNERS):
+            found = _matches(_SCHEME_NAME)(source.code_only(repo.text(path)))
+            _hold(report, path, source.code_only(repo.text(path)), found, ceilings.get((_SCHEME_RULE, _stem(inner))),
+                  _SCHEME_RULE, "在 schemes/ 之外点名输入方案（%s）",
+                  "按能力问 traits_of(scheme) 或 query.traits；缺的能力加进 msime/types/scheme_traits.h")
         if path.startswith(_UNIT_TEST_ROOT):
             _check_unit_test_graphics(repo, path, report)
         key = layout.android_file(path)
@@ -87,22 +114,33 @@ def check(repo, layout, files, report):
         text = source.code_only(repo.text(path))
         with_strings = source.without_comments(repo.text(path))
         area = layout.area(key)
+        if area == "engine" or _NATIVE.search(text):
+            _hold(report, path, text, _matches(_DECLARATION_ORDER)(text), ceilings.get((_BRIDGE_RULE, key)),
+                  _BRIDGE_RULE, "跨 JNI 的编号取自声明顺序（%s）",
+                  "枚举写进 contracts/enums.toml 生成，传 code，按 code 找回")
         for rule, find, exempt, problem, fix in RULES:
             if exempt(key, area):
                 continue
             hits = find(with_strings if rule in _READS_STRING_TEMPLATES else text)
             if rule == "network" and path.startswith(_TEST_PAGE_ROOT):
                 hits = [(offset, name) for offset, name in hits if name not in _TEST_PAGE_HOSTS]
-            ceiling = ceilings.get((rule, key))
-            if ceiling is None:
-                for offset, name in hits:
-                    report.add("api", path, problem % name, fix, source.line_of(text, offset))
-            elif len(hits) > ceiling:
-                report.add("api", path, "%s 处%s，超过 legacy 登记的上限 %d" % (len(hits), problem % rule, ceiling), fix,
-                           source.line_of(text, hits[-1][0]))
-            elif len(hits) < ceiling:
-                report.note("%s 的 %s 现在是 %d 处，请把 contracts/boundaries.toml 里的 max 从 %d 调到 %d"
-                            % (path, rule, len(hits), ceiling, len(hits)))
+            _hold(report, path, text, hits, ceilings.get((rule, key)), rule, problem, fix)
+
+
+def _stem(inner):
+    return inner.rsplit(".", 1)[0]
+
+
+def _hold(report, path, text, hits, ceiling, rule, problem, fix):
+    if ceiling is None:
+        for offset, name in hits:
+            report.add("api", path, problem % name, fix, source.line_of(text, offset))
+    elif len(hits) > ceiling:
+        report.add("api", path, "%s 处%s，超过 legacy 登记的上限 %d" % (len(hits), problem % rule, ceiling), fix,
+                   source.line_of(text, hits[-1][0]))
+    elif len(hits) < ceiling:
+        report.note("%s 的 %s 现在是 %d 处，请把 contracts/boundaries.toml 里的 max 从 %d 调到 %d"
+                    % (path, rule, len(hits), ceiling, len(hits)))
 
 
 def _check_unit_test_graphics(repo, path, report):
