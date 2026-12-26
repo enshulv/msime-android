@@ -1,8 +1,5 @@
 #pragma once
 
-#include "msime/types/local.h"
-
-#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -25,8 +22,6 @@ class QuickPhrases {
 
     void reload();
     const std::vector<QuickPhrase> &phrases() const { return phrases_; }
-    // Match by trigger code prefix (e.g. "nh" -> "你好，很高兴认识你").
-    std::vector<LocalCandidate> query(const std::string &code, size_t limit = 8) const;
     void add(const std::string &code, const std::string &text);
     bool remove(const std::string &text);
 
