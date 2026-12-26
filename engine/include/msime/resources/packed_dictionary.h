@@ -23,21 +23,6 @@ enum class Integrity { kVerify, kAssumeVerified };
 
 using CodeFilter = std::function<bool(std::string_view code)>;
 
-struct CodeRun {
-    std::string_view code;
-    size_t first = 0;
-    size_t count = 0;
-};
-
-using CodeVisitor = std::function<void(const CodeRun &run)>;
-
-class TextCache {
-    friend class PackedDictionary;
-    size_t block_ = static_cast<size_t>(-1);
-    size_t offset_ = 0;
-    std::vector<std::string> texts_;
-};
-
 class PackedDictionary {
   public:
     PackedDictionary() = default;
@@ -55,9 +40,7 @@ class PackedDictionary {
     std::vector<PackedEntry> lookup_prefix(std::string_view prefix, size_t limit, const CodeFilter &accept = {}) const;
     bool has_prefix(std::string_view prefix) const;
     std::vector<PackedEntry> lookup_text(std::string_view text, size_t limit) const;
-    void visit_codes(std::string_view prefix, const CodeVisitor &visit) const;
-    int64_t weight_of(size_t index) const;
-    bool entry_at(size_t index, std::string_view code, TextCache &cache, PackedEntry &out) const;
+    int64_t weight_at_rank(size_t rank) const;
 
   private:
     struct Span {
@@ -85,8 +68,6 @@ class PackedDictionary {
     bool find(const KeyIndex &index, std::string_view code, Key &out) const;
     bool text_at(uint32_t id, std::string &out) const;
     bool read_entry(size_t index, PackedEntry &out) const;
-    bool read_details(size_t index, PackedEntry &out) const;
-    const std::string *cached_text(uint32_t id, TextCache &cache) const;
     uint32_t text_id_of(size_t index) const;
     uint32_t weight_id_of(size_t index) const;
     struct KeyBlock {

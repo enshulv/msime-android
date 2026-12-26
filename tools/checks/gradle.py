@@ -7,6 +7,7 @@ REGISTRY = "contracts/dependencies.toml"
 WRAPPER = "gradle/wrapper/gradle-wrapper.properties"
 _BLOCKS = ("dependencies", "plugins", "repositories")
 _SECTIONS = _BLOCKS + ("modules", "distributions")
+_MIN_SDK = re.compile(r"\bminSdk(?:Version)?\b[ \t]*[=( ][ \t]*([\w.]+)")
 _INCLUDE = re.compile(r"^[ \t]*(include(?:Build|Flat)?[ \t]*\(.*)$", re.M)
 _OUTSIDE = re.compile(
     r"\b(?:\w*[iI]mplementation|api|\w*[aA]pi(?=\s*\()|compileOnly|runtimeOnly|annotationProcessor|kapt|ksp|classpath"
@@ -76,6 +77,20 @@ def check(repo, report):
     for path, line, text in outside:
         report.add("dependency-registry", path, "在 dependencies、plugins、repositories 块之外声明构建依赖：%s" % text,
                    "写进对应的块里，一行一个声明", line)
+
+
+def check_min_sdk(repo, ceiling, report):
+    if ceiling is None:
+        return
+    for path in build_scripts(repo):
+        text = source.without_comments(repo.text(path))
+        for match in _MIN_SDK.finditer(text):
+            value = match.group(1)
+            if value.isdigit() and int(value) <= ceiling:
+                continue
+            report.add("min-sdk", path, "最低系统版本写成了 %s，上限是 %d" % (value, ceiling),
+                       "直接写不超过 %d 的数字：已发布的 0.11.0 从 API %d 就能装，抬高后这些手机装不上新版、旧数据接不过来；"
+                       "更高版本才有的接口加版本判断" % (ceiling, ceiling), source.line_of(text, match.start()))
 
 
 def added(before, after):

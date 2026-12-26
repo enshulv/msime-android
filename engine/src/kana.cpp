@@ -164,8 +164,13 @@ Table build_spellings() {
     return out;
 }
 
+const Table &spelling_table() {
+    static const Table table = build_spellings();
+    return table;
+}
+
 std::string spell(const std::vector<std::string> &units) {
-    static const Table spellings = build_spellings();
+    const Table &spellings = spelling_table();
     std::string out;
     for (const auto &unit : units) {
         const auto found = spellings.find(unit);
@@ -209,6 +214,11 @@ std::vector<Piece> pieces_of(std::string_view keys) {
 }
 
 } // namespace
+
+std::string kana_spelling(std::string_view kana) {
+    const auto found = spelling_table().find(std::string(kana));
+    return found == spelling_table().end() ? std::string() : found->second;
+}
 
 std::vector<KanaSyllable> parse_romaji(std::string_view input) {
     const std::string keys = to_lower_ascii(input);
@@ -306,6 +316,42 @@ std::string erase_kana_unit(std::string_view keys, size_t unit) {
         return out;
     }
     return std::string(keys);
+}
+
+namespace {
+
+std::optional<RomajiResult> read_typed(std::string_view typed) {
+    std::u32string cps = utf8_to_utf32(std::string(typed));
+    for (auto &cp : cps) {
+        if (cp >= 0x30A1 && cp <= 0x30F6) cp -= 0x60;
+    }
+    if (cps.empty()) return std::nullopt;
+    const auto kana = [](char32_t cp) { return (cp >= 0x3041 && cp <= 0x3096) || cp == 0x30FC; };
+    if (std::all_of(cps.begin(), cps.end(), kana)) return RomajiResult{utf32_to_utf8(cps), {}};
+    const auto spells = [](char32_t cp) {
+        return cp < 0x80 && (is_ascii_letter(static_cast<char>(cp)) || cp == '-' || cp == '\'');
+    };
+    if (!std::all_of(cps.begin(), cps.end(), spells)) return std::nullopt;
+    return romaji_to_hiragana(typed);
+}
+
+} // namespace
+
+std::optional<std::string> hiragana_reading(std::string_view typed) {
+    const std::optional<RomajiResult> read = read_typed(typed);
+    if (!read) return std::nullopt;
+    if (read->pending == "n") return read->kana + "ん";
+    if (!read->pending.empty() || read->kana.empty()) return std::nullopt;
+    return read->kana;
+}
+
+std::vector<std::string> hiragana_prefixes(std::string_view typed) {
+    const std::optional<RomajiResult> read = read_typed(typed);
+    if (!read) return {};
+    if (read->pending.empty()) return read->kana.empty() ? std::vector<std::string>{} : std::vector{read->kana};
+    std::vector<std::string> out = kana_starting_with(read->pending);
+    for (std::string &next : out) next.insert(0, read->kana);
+    return out;
 }
 
 std::string hiragana_to_katakana(const std::string &hiragana) {

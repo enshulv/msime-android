@@ -34,9 +34,30 @@ class EnglishServiceTest {
     fun punctuationFollowsTheTypedLettersWithoutASpace() {
         val keyboard = english()
         keyboard.type("hello")
-        val mark = keyboard.engine.punctuation(',')
         keyboard.press(KeyAction.Punctuation(','))
-        assertEquals(listOf("hello$mark"), keyboard.committed)
+        assertEquals(listOf("hello,"), keyboard.committed)
+    }
+
+    @Test
+    fun aMarkAfterMovingTheHighlightFollowsThatWordWithoutASpace() {
+        val keyboard = english()
+        keyboard.type("hel")
+        val held = keyboard.engine.candidates().indexOfFirst { it.text == "held" }
+
+        keyboard.input.hardwarePunctuation(',', false, held)
+
+        assertEquals("held,", keyboard.committed.joinToString(""))
+    }
+
+    @Test
+    fun aLiteralMarkAfterMovingTheHighlightFollowsThatWordWithoutASpace() {
+        val keyboard = english()
+        keyboard.type("hel")
+        val held = keyboard.engine.candidates().indexOfFirst { it.text == "held" }
+
+        keyboard.input.hardwarePunctuation('.', true, held)
+
+        assertEquals("held.", keyboard.committed.joinToString(""))
     }
 
     @Test

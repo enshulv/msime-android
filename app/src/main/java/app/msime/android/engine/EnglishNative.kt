@@ -6,13 +6,9 @@ package app.msime.android.engine
 
 import app.msime.android.core.MsimeEngine
 
-object EnglishNative {
-    @JvmStatic external fun finishComposition(handle: Long, highlight: Int): String
-
-    @JvmStatic external fun enter(handle: Long): String
+private object EnglishNative {
+    @JvmStatic external fun loadPhrases(handle: Long, path: String?): Boolean
 }
 
-fun MsimeEngine.finishComposition(highlight: Int = 0): String =
-    withHandle { EnglishNative.finishComposition(it, highlight) }
-
-fun MsimeEngine.enter(): String = withHandle(EnglishNative::enter)
+fun MsimeEngine.loadEnglishPhrases(path: String?): Boolean =
+    withHandle { EnglishNative.loadPhrases(it, path) }.also { listChanged() }

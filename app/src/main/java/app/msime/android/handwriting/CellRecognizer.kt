@@ -7,10 +7,14 @@ private const val OVERLONG_WIDTH = 1.4f
 private const val MAX_CELLS = 8
 
 class CellRecognizer(private val single: HandwritingRecognizer) : HandwritingRecognizer by single {
-    override val models get() = single.models
+    override fun offer(language: HandwritingLanguage) = single.offer(language)
 
     override fun recognize(request: RecognitionRequest): Recognition {
-        if (single.abilities.wholeLine) return single.recognize(request)
+        if (single.abilities.wholeLine ||
+            request.language == HandwritingLanguage.ENGLISH
+        ) {
+            return single.recognize(request)
+        }
         val cells = cellsOf(request.ink.strokes)
         if (cells.size !in 2..MAX_CELLS) return single.recognize(request)
         val readings = cells.map { cell ->

@@ -12,7 +12,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import app.msime.android.R
-import app.msime.android.data.dataExecutor
 import app.msime.android.data.statistics.CharCounts
 import app.msime.android.data.statistics.Retention
 import app.msime.android.data.statistics.Snapshot
@@ -21,8 +20,11 @@ import app.msime.android.data.statistics.StatisticsSummary
 import app.msime.android.data.statistics.carryOverLegacyCounts
 import app.msime.android.data.statistics.speed
 import app.msime.android.data.statistics.summarize
+import app.msime.android.data.statisticsExecutor
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.choose
+import app.msime.android.settings.read
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 import app.msime.android.theme.pageContent
@@ -71,11 +73,10 @@ class StatisticsActivity : AppCompatActivity() {
         reload()
     }
 
-    private fun enabled(): Boolean =
-        settings.getBool(SettingKeys.StatisticsEnabled.STORAGE, SettingKeys.StatisticsEnabled.DEFAULT)
+    private fun enabled(): Boolean = settings.read(SettingKeys.StatisticsEnabled)
 
     private fun reload(change: () -> Unit = {}) {
-        dataExecutor.execute {
+        statisticsExecutor.execute {
             change()
             carryOverLegacyCounts(settings, store)
             val snapshot = store.read()
@@ -95,25 +96,32 @@ class StatisticsActivity : AppCompatActivity() {
         if (summary.recordedDays > 0) renderViews(snapshot, summary, today)
         snapshot.carriedOver?.let {
             note(body, getString(R.string.statistics_carried_over, it.chars, it.keyPresses))
+            note(body, getString(R.string.statistics_kept_from_before))
+            note(body, getString(R.string.statistics_totals_since))
         }
         renderCleanup(hasData)
     }
 
     private fun renderViews(snapshot: Snapshot, summary: StatisticsSummary, today: LocalDate) {
         val numbers = section(R.string.statistics_overview)
-        metric(numbers, "今日输入", "${summary.today.total} 字")
-        metric(numbers, "累计输入", "${summary.total.total} 字")
-        metric(numbers, "记录天数", "${summary.recordedDays} 天")
-        metric(numbers, "日均", "${summary.dailyAverage.roundToInt()} 字")
-        metric(numbers, "连续输入", "${summary.currentStreak} 天")
-        metric(numbers, "历史最长", "${summary.longestStreak} 天")
-        metric(numbers, "首选命中率", formatRate(summary.firstChoiceRate))
+        metric(numbers, getString(R.string.statistics_today), chars(summary.today.total))
+        metric(numbers, getString(R.string.statistics_total), chars(summary.total.total))
+        metric(numbers, getString(R.string.statistics_days), days(summary.recordedDays))
+        metric(numbers, getString(R.string.statistics_daily_average), chars(summary.dailyAverage.roundToInt()))
+        metric(numbers, getString(R.string.statistics_streak), days(summary.currentStreak))
+        metric(numbers, getString(R.string.statistics_longest), days(summary.longestStreak))
+        metric(numbers, getString(R.string.statistics_first_choice), formatRate(summary.firstChoiceRate))
+        metric(numbers, getString(R.string.statistics_total_time), formatDuration(resources, summary.activeMillis))
+        metric(numbers, getString(R.string.statistics_key_presses), times(summary.keyPresses))
+        metric(numbers, getString(R.string.statistics_selections), times(summary.selections))
 
         val speeds = section(R.string.statistics_speed)
-        metric(speeds, "今日速度", formatSpeed(summary.todaySpeed))
-        metric(speeds, "平均速度", formatSpeed(summary.averageSpeed))
-        metric(speeds, "最快一天", summary.fastest?.let { "${formatSpeed(it.speed)}（${it.date}）" } ?: "–")
-        metric(speeds, "最高日", summary.peak?.let { "${it.chars} 字（${it.date}）" } ?: "–")
+        metric(speeds, getString(R.string.statistics_today_speed), formatSpeed(resources, summary.todaySpeed))
+        metric(speeds, getString(R.string.statistics_average_speed), formatSpeed(resources, summary.averageSpeed))
+        val fastest = summary.fastest?.let { onDate(formatSpeed(resources, it.speed), it.date) } ?: "–"
+        metric(speeds, getString(R.string.statistics_fastest), fastest)
+        val peak = summary.peak?.let { onDate(chars(it.chars), it.date) } ?: "–"
+        metric(speeds, getString(R.string.statistics_peak), peak)
 
         val calendar = section(R.string.statistics_calendar)
         val picked = TextView(this)
@@ -140,33 +148,40 @@ class StatisticsActivity : AppCompatActivity() {
             metric(
                 recent,
                 day.date.toString(),
-                "${day.chars.total} 字 · ${formatDuration(day.activeMillis)} · " +
-                    formatSpeed(speed(day.chars, day.activeMillis))
+                "${chars(day.chars.total)} · ${formatDuration(resources, day.activeMillis)} · " +
+                    formatSpeed(resources, speed(day.chars, day.activeMillis))
             )
         }
     }
 
+    private fun chars(count: Number): String = getString(R.string.statistics_chars, count.toLong())
+
+    private fun times(count: Long): String = getString(R.string.statistics_times, count)
+
+    private fun days(count: Number): String = getString(R.string.statistics_day_count, count.toLong())
+
+    private fun onDate(value: String, date: Any): String =
+        getString(R.string.statistics_on_date, value, date.toString())
+
     private fun renderShares(total: CharCounts) {
         val shares = section(R.string.statistics_shares)
         val classes = listOf(
-            "中文" to total.chinese,
-            "英文" to total.latin,
-            "数字" to total.digit,
-            "标点" to total.punctuation,
-            "其他" to total.other
+            getString(R.string.statistics_chinese) to total.chinese,
+            getString(R.string.statistics_latin) to total.latin,
+            getString(R.string.statistics_digit) to total.digit,
+            getString(R.string.statistics_punctuation) to total.punctuation,
+            getString(R.string.statistics_other) to total.other
         )
-        for ((name, chars) in classes) {
-            val rate = if (total.total == 0) null else chars.toDouble() / total.total
-            metric(shares, name, "$chars 字 · ${formatRate(rate)}")
+        for ((name, count) in classes) {
+            val rate = if (total.total == 0) null else count.toDouble() / total.total
+            metric(shares, name, "${chars(count)} · ${formatRate(rate)}")
         }
     }
 
     private fun renderCleanup(hasData: Boolean) {
         val cleanup = section(R.string.statistics_cleanup)
         val names = resources.getStringArray(R.array.statistics_retention_names)
-        fun chosen() = Retention.of(
-            settings.getString(SettingKeys.StatisticsRetention.STORAGE, SettingKeys.StatisticsRetention.DEFAULT)
-        )
+        fun chosen() = Retention.of(settings.choose(SettingKeys.StatisticsRetention))
         lateinit var value: TextView
         value = Ui.valueRow(cleanup, this, getString(R.string.statistics_retention), names[chosen().ordinal]) {
             MaterialAlertDialogBuilder(this)
