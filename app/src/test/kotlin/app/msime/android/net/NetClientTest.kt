@@ -1,6 +1,8 @@
 package app.msime.android.net
 
+import java.io.File
 import java.net.ServerSocket
+import java.nio.file.Files
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
@@ -33,6 +35,16 @@ class NetClientTest {
             assertEquals("Bearer k", seen.headers["authorization"])
             assertEquals("application/json", seen.headers["content-type"])
             assertEquals("payload", String(seen.body))
+        }
+    }
+
+    @Test
+    fun anyMethodIsSentAsGiven() {
+        FakeServer { it.respond(207, "<x/>") }.use { server ->
+            for (method in listOf("PROPFIND", "MKCOL", "DELETE", "PUT", "POST")) {
+                assertEquals(207, harness.client.execute(request(server.url, method = method)).success().status)
+            }
+            assertEquals(listOf("PROPFIND", "MKCOL", "DELETE", "PUT", "POST"), server.requests.map { it.method })
         }
     }
 
@@ -71,6 +83,22 @@ class NetClientTest {
             FailureKind.UNREACHABLE,
             harness.sendAndWait(request("http://no-such-host.invalid/")).failure().kind
         )
+    }
+
+    @Test
+    fun aPeerThatHangsUpHalfwayIsUnreachableWhateverTheStatusWas() {
+        for (status in listOf(200, 500)) {
+            FakeServer {
+                it.head(status, listOf("Content-Length: 100"))
+                it.write("half")
+            }.use { server ->
+                val failure = harness.sendAndWait(request(server.url)).failure()
+                assertEquals(FailureKind.UNREACHABLE, failure.kind)
+            }
+        }
+        FakeServer {}.use { server ->
+            assertEquals(FailureKind.UNREACHABLE, harness.sendAndWait(request(server.url)).failure().kind)
+        }
     }
 
     @Test
@@ -119,6 +147,28 @@ class NetClientTest {
     }
 
     @Test
+    fun theStandardLimitsAndTimeoutsAreTheSpecifiedOnes() {
+        assertEquals(1L shl 20, NetRequest.DEFAULT_LIMIT)
+        assertEquals(16L shl 20, NetRequest.MODEL_LIST_LIMIT)
+        assertEquals(256L shl 10, NetRequest.TEST_LIMIT)
+        assertEquals(512L shl 20, NetRequest.DOWNLOAD_LIMIT)
+        assertEquals(64L shl 20, NetRequest.STREAM_LIMIT)
+        assertEquals(10_000L, NetTimeouts.HEARTBEAT_MILLIS)
+        fun values(t: NetTimeouts) = listOf(t.connectMillis, t.idleMillis, t.totalMillis)
+        assertEquals(listOf(2_000L, 2_000L, null), values(NetTimeouts.CLOUD))
+        assertEquals(listOf(2_500L, null, 8_000L), values(NetTimeouts.AI))
+        assertEquals(listOf(2_500L, null, 30_000L), values(NetTimeouts.AI_REASONING))
+        assertEquals(listOf(1_500L, null, 2_500L), values(NetTimeouts.AI_SELECTOR))
+        assertEquals(listOf(5_000L, null, 15_000L), values(NetTimeouts.TEST))
+        assertEquals(listOf(15_000L, 60_000L, null), values(NetTimeouts.SYNC_TRANSFER))
+        assertEquals(listOf(15_000L, 60_000L, 120_000L), values(NetTimeouts.SYNC_LIST))
+        assertEquals(listOf(15_000L, 60_000L, 60_000L), values(NetTimeouts.SYNC_DELETE))
+        assertEquals(60_000L, NetTimeouts.SYNC_TRANSFER.stall?.windowMillis)
+        assertEquals(60L * 1024, NetTimeouts.SYNC_TRANSFER.stall?.minimumBytes)
+        assertEquals(listOf(200L, 800L), NetRequest.SYNC_RETRY_DELAYS)
+    }
+
+    @Test
     fun cancellingDropsTheConnectionAndNeverCallsBack() {
         val dropped = CountDownLatch(1)
         FakeServer { if (it.clientCloses(4_000)) dropped.countDown() }.use { server ->
@@ -128,6 +178,34 @@ class NetClientTest {
             call.cancel()
             assertTrue(dropped.await(2, TimeUnit.SECONDS))
             assertNull(results.poll(300, TimeUnit.MILLISECONDS))
+        }
+    }
+
+    @Test
+    fun cancellingAfterTheResponseArrivedButBeforeDeliveryStillSilences() {
+        FakeServer { it.respond(200) }.use { server ->
+            harness.direct = false
+            var called = false
+            val call = harness.client.send(request(server.url)) { called = true }
+            val delivery = harness.awaitPending()
+            call.cancel()
+            delivery.run()
+            assertFalse(called)
+        }
+    }
+
+    @Test
+    fun aCancelledBlockingCallReturnsCancelledAndAPreCancelledOneNeverConnects() {
+        FakeServer { it.clientCloses(4_000) }.use { server ->
+            val cancellation = Cancellation().apply { cancel() }
+            assertEquals(NetResult.Cancelled, harness.client.execute(request(server.url), cancellation))
+            assertEquals(0, server.connections.get())
+            val later = Cancellation()
+            val results = LinkedBlockingQueue<NetResult>()
+            Thread { results.add(harness.client.execute(request(server.url), later)) }.start()
+            assertTrue(server.awaitRequests(1))
+            later.cancel()
+            assertEquals(NetResult.Cancelled, results.poll(2, TimeUnit.SECONDS))
         }
     }
 
@@ -145,10 +223,36 @@ class NetClientTest {
             assertTrue(server.awaitRequests(NetFeature.entries.size))
             harness.client.cancelInput()
             release.countDown()
-            val delivered = listOfNotNull(results.poll(2, TimeUnit.SECONDS), results.poll(2, TimeUnit.SECONDS))
-            assertEquals(setOf(NetFeature.SYNC, NetFeature.UPDATE), delivered.toSet())
+            val kept = setOf(NetFeature.SYNC, NetFeature.UPDATE, NetFeature.DOWNLOAD)
+            val delivered = List(kept.size) { results.poll(2, TimeUnit.SECONDS) }
+            assertEquals(kept, delivered.toSet())
             assertNull(results.poll(300, TimeUnit.MILLISECONDS))
         }
+    }
+
+    @Test
+    fun cancelAllEndsEverything() {
+        val dropped = CountDownLatch(2)
+        FakeServer { if (it.clientCloses(4_000)) dropped.countDown() }.use { server ->
+            val results = LinkedBlockingQueue<NetResult>()
+            harness.client.send(request(server.url, feature = NetFeature.SYNC)) { results.add(it) }
+            harness.client.send(request(server.url)) { results.add(it) }
+            assertTrue(server.awaitRequests(2))
+            harness.client.cancelAll()
+            assertTrue(dropped.await(2, TimeUnit.SECONDS))
+            assertNull(results.poll(300, TimeUnit.MILLISECONDS))
+        }
+    }
+
+    @Test
+    fun aParserDecidesBetweenNotJsonAndNoContent() {
+        val success = NetResult.Success(200, emptyMap(), "abc".toByteArray())
+        assertEquals("abc", (success.decode { it } as Decoded.Value).value)
+        assertEquals(
+            FailureKind.NOT_JSON,
+            (success.decode<String> { throw IllegalStateException(it) } as Decoded.Failed).kind
+        )
+        assertEquals(FailureKind.NO_CONTENT, (success.decode<String> { null } as Decoded.Failed).kind)
     }
 
     @Test
@@ -180,17 +284,57 @@ class NetClientTest {
         }
     }
 
+    private fun chunked(bytes: Int) = FakeServer {
+        it.head(200, listOf("Transfer-Encoding: chunked"))
+        it.write("${bytes.toString(16)}\r\n${"x".repeat(bytes)}\r\n0\r\n\r\n")
+    }
+
     @Test
-    fun cancelAllEndsEverything() {
-        val dropped = CountDownLatch(2)
-        FakeServer { if (it.clientCloses(4_000)) dropped.countDown() }.use { server ->
-            val results = LinkedBlockingQueue<NetResult>()
-            harness.client.send(request(server.url, feature = NetFeature.SYNC)) { results.add(it) }
-            harness.client.send(request(server.url)) { results.add(it) }
-            assertTrue(server.awaitRequests(2))
-            harness.client.cancelAll()
-            assertTrue(dropped.await(2, TimeUnit.SECONDS))
-            assertNull(results.poll(300, TimeUnit.MILLISECONDS))
+    fun aDownloadKeepsToTheRequestedLimitAndLeavesNothingBehind() {
+        val directory = Files.createTempDirectory("download").toFile()
+        val target = File(directory, "file").apply { writeText("old") }
+        val servers = listOf(FakeServer { it.respond(200, "x".repeat(11)) }, chunked(11))
+        for (server in servers) {
+            server.use {
+                val result = harness.sendAndWait(request(it.url, saveTo = target, responseLimit = 10))
+                assertEquals(FailureKind.TOO_LARGE, result.failure().kind)
+                assertEquals(listOf("file"), directory.list()?.toList())
+                assertEquals("old", target.readText())
+            }
+        }
+        chunked(11).use {
+            harness.sendAndWait(request(it.url, saveTo = target, responseLimit = 11)).success()
+            assertEquals("x".repeat(11), target.readText())
+        }
+    }
+
+    @Test
+    fun aDownloadWithoutALimitMayExceedTheReplyLimitButNotTheDownloadDefault() {
+        val directory = Files.createTempDirectory("download").toFile()
+        val target = File(directory, "file")
+        val size = NetRequest.DEFAULT_LIMIT.toInt() + 1
+        FakeServer { it.respond(200, ByteArray(size)) }.use { server ->
+            val plain = NetRequest(
+                NetFeature.DOWNLOAD,
+                "test",
+                requireNotNull(Endpoint.userSupplied(server.url)),
+                quick,
+                saveTo = target
+            )
+            harness.sendAndWait(plain).success()
+            assertEquals(size.toLong(), target.length())
+            target.delete()
+        }
+        FakeServer { it.head(200, listOf("Content-Length: ${NetRequest.DOWNLOAD_LIMIT + 1}")) }.use { server ->
+            val plain = NetRequest(
+                NetFeature.DOWNLOAD,
+                "test",
+                requireNotNull(Endpoint.userSupplied(server.url)),
+                quick,
+                saveTo = target
+            )
+            assertEquals(FailureKind.TOO_LARGE, harness.sendAndWait(plain).failure().kind)
+            assertEquals(0, directory.list()?.size)
         }
     }
 }

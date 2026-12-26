@@ -44,11 +44,37 @@ class NetPrivacyTest {
     }
 
     @Test
+    fun theLogNamesFeatureProviderHostStatusKindAndDuration() {
+        FakeServer { it.respond(503) }.use { harness.client.execute(request(it.url)) }
+        val line = harness.log.single()
+        assertTrue(line, line.matches(Regex("cloud test 127\\.0\\.0\\.1 status=503 rejected \\d+ms")))
+        FakeServer { it.respond(200) }.use { harness.client.execute(request(it.url)) }
+        assertTrue(harness.log[1], harness.log[1].matches(Regex("cloud test 127\\.0\\.0\\.1 status=200 ok \\d+ms")))
+    }
+
+    @Test
+    fun aProviderNameThatIsNotAnIdentifierIsNotLogged() {
+        FakeServer { it.respond(200) }.use { server ->
+            harness.client.execute(
+                NetRequest(NetFeature.AI, "MARK secret", requireNotNull(Endpoint.userSupplied(server.url)), quick)
+            )
+        }
+        assertFalse(harness.log.single().contains("MARK"))
+    }
+
+    @Test
     fun aRefusedRequestNeverOpensAConnection() {
         FakeServer { it.respond(200) }.use { server ->
             for (reason in NetRefusal.entries) {
                 harness.refusal = reason
-                for (feature in NetFeature.entries) {
+                val refused = NetFeature.entries.filter {
+                    when (reason) {
+                        NetRefusal.SWITCHED_OFF -> true
+                        NetRefusal.NEEDS_CONSENT -> it.needsConsent
+                        NetRefusal.SENSITIVE_INPUT -> it.followsInput
+                    }
+                }
+                for (feature in refused) {
                     assertEquals(
                         reason,
                         (harness.client.execute(request(server.url, feature = feature)) as NetResult.Refused).reason
@@ -80,12 +106,10 @@ class NetPrivacyTest {
     }
 
     @Test
-    fun aProviderNameThatIsNotAnIdentifierIsNotLogged() {
-        FakeServer { it.respond(200) }.use { server ->
-            harness.client.execute(
-                NetRequest(NetFeature.AI, "MARK secret", requireNotNull(Endpoint.userSupplied(server.url)), quick)
-            )
-        }
-        assertFalse(harness.log.single().contains("MARK"))
+    fun buildingTheClientStartsNoThreads() {
+        fun netThreads() = Thread.getAllStackTraces().keys.filter { it.name.startsWith("msime-net") }.toSet()
+        val before = netThreads()
+        Harness()
+        assertEquals(before, netThreads())
     }
 }
