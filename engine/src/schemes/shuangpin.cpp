@@ -1,4 +1,5 @@
 #include "msime/shuangpin/tables.h"
+#include "msime/syllables.h"
 #include "schemes/scheme.h"
 
 namespace msime {
@@ -6,10 +7,9 @@ namespace msime {
 namespace {
 
 constexpr int kKeysPerSyllable = 2;
-
 class ShuangpinSchemeInput : public Scheme {
   public:
-    SchemeTraits traits() const override { return {false, false, false, true, true, true, false, true, true}; }
+    SchemeTraits traits() const override { return {true, true, false, true, true, true, false, true, true}; }
 
     KeyAction letter(const CompositionView &, const SessionOptions &, char ch) const override {
         return is_ascii_letter(ch) || ch == ';' ? KeyAction::Accept : KeyAction::Reject;
@@ -25,6 +25,26 @@ class ShuangpinSchemeInput : public Scheme {
     bool completes(const std::string &pinyin, const SessionOptions &options) const override {
         const ShuangpinDecode decoded = shuangpin_decode(shuangpin_profile(options.shuangpin), pinyin);
         return decoded.complete && !decoded.readings.empty() && !decoded.readings.front().empty();
+    }
+
+    bool readable(const std::string &pinyin, const SessionOptions &options) const override {
+        const ShuangpinProfile &profile = shuangpin_profile(options.shuangpin);
+        const ShuangpinDecode decoded = shuangpin_decode(profile, pinyin);
+        if (decoded.readings.empty()) return false;
+        if (decoded.partial_key.empty()) return true;
+        if (is_pinyin_prefix(decoded.partial_key)) return true;
+        for (const auto &[name, key] : profile.initials) {
+            if (key == decoded.partial_key) return true;
+        }
+        return false;
+    }
+
+    std::string full_spelling(const std::string &pinyin, const SessionOptions &options) const override {
+        const ShuangpinDecode decoded = shuangpin_decode(shuangpin_profile(options.shuangpin), pinyin);
+        if (!decoded.complete || decoded.readings.empty()) return {};
+        std::string out;
+        for (const auto &syllable : decoded.readings.front()) out += syllable;
+        return out;
     }
 
     std::vector<Syllable> syllables(const std::string &pinyin, const SessionOptions &options) const override {

@@ -35,6 +35,8 @@ class Scheme {
     }
     virtual Reading read(const Query &query, const std::string &pinyin) const = 0;
     virtual bool completes(const std::string &, const SessionOptions &) const { return false; }
+    virtual bool readable(const std::string &, const SessionOptions &) const { return false; }
+    virtual std::string full_spelling(const std::string &, const SessionOptions &) const { return {}; }
     virtual std::vector<Syllable> syllables(const std::string &, const SessionOptions &) const { return {}; }
     virtual bool ranks_lookup() const { return true; }
     virtual SpaceAction space(const CompositionView &composition, const std::vector<Candidate> &candidates) const;

@@ -66,6 +66,7 @@ class EngineConfigurator(
             }
         }
         applyWubi(engine)
+        applyMixing(engine)
         engine.setScheme(scheme)
         engine.setGrid(grid)
         engine.setFuzzy(settings.fuzzyRules())
@@ -265,6 +266,18 @@ class EngineConfigurator(
             settings.getString(SettingKeys.InputWubiZMode.STORAGE, SettingKeys.InputWubiZMode.DEFAULT)
         )
         engine.setOptionByKey(SettingKeys.InputWubiZMode.KEY, SettingKeys.InputWubiZMode.VALUES.indexOf(zMode))
+    }
+
+    private fun applyMixing(engine: MsimeEngine) {
+        setFlag(
+            engine,
+            SettingKeys.UtilityMixedCandidates.KEY,
+            settings.getBool(SettingKeys.UtilityMixedCandidates.STORAGE, SettingKeys.UtilityMixedCandidates.DEFAULT)
+        )
+        val minChars = SettingKeys.GeneralCnEnMixedInputMinChars
+        engine.setOptionByKey(minChars.KEY, settings.getInt(minChars.STORAGE, minChars.DEFAULT))
+        val firstPage = SettingKeys.GeneralCnEnMixedInputFirstPageCount
+        engine.setOptionByKey(firstPage.KEY, settings.getInt(firstPage.STORAGE, firstPage.DEFAULT))
     }
 
     private fun setFlag(engine: MsimeEngine, key: String, enabled: Boolean) {
