@@ -18,4 +18,12 @@ class ActiveTimeTest {
         assertEquals(0, total(0, 11))
         assertEquals(7_000, total(0, 5, 60, 62))
     }
+
+    @Test
+    fun theFirstCommitAndAClockSetBackAddNothing() {
+        assertEquals(0, activeMillis(null, 5_000))
+        assertEquals(0, activeMillis(5_000, 4_000))
+        assertEquals(10_000, activeMillis(0, 10_000))
+        assertEquals(0, activeMillis(0, 10_001))
+    }
 }

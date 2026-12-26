@@ -14,6 +14,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import app.msime.android.data.AppModeRepository
 import app.msime.android.settings.SettingsStore
+import app.msime.android.testing.permit
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -88,7 +89,7 @@ class VimAppsActivityTest {
     @Test
     fun theApplicationsOfTheHomeScreenAreOfferedAndRememberedOnesAreNot() {
         launchable("org.example.editor")
-        AppModeRepository.of(application).remember("org.example.visited", true)
+        AppModeRepository.of(application).remember(permit, "org.example.visited", true)
         val texts = awaitText(open().get().window.decorView, "org.example.editor")
         assertTrue(texts.toString(), "org.example.editor" in texts)
         assertFalse(texts.toString(), "org.example.visited" in texts)

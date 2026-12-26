@@ -1,0 +1,815 @@
+package app.msime.android.upgrade
+
+import android.content.SharedPreferences
+import app.msime.android.clipboard.ClipboardHistory
+import app.msime.android.data.AppModeRepository
+import app.msime.android.data.statistics.StatisticsStore
+import app.msime.android.settings.AsrProvider
+import app.msime.android.settings.RecentItems
+import app.msime.android.settings.ReleasedEdition
+import app.msime.android.settings.SettingCatalog
+import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.markEditionImported
+import app.msime.android.settings.turnsOnSending
+import java.io.File
+import java.util.UUID
+import org.json.JSONException
+import org.json.JSONObject
+
+enum class Category {
+    SETTINGS,
+    SECRETS,
+    WORDS,
+    PHRASES,
+    COMMON_PHRASES,
+    PENDING,
+    HELPCODES,
+    CLIPBOARD,
+    TRANSLATIONS,
+    RECENTS,
+    APP_MODES,
+    STATISTICS
+}
+
+interface UserDataTarget : AutoCloseable {
+    fun stage(file: File) {}
+
+    fun importWords(words: File): Boolean
+
+    fun merge(snapshot: File): Boolean
+
+    fun unplaced(words: File): Int = 0
+
+    fun builtInNow(snapshot: File): Int = 0
+
+    fun persist(): Boolean = true
+
+    override fun close() {}
+}
+
+internal class Step(val file: File? = null, val records: Int = 0, val run: (UserDataTarget) -> Boolean)
+
+class Prepared internal constructor(
+    internal val category: Category,
+    internal val steps: List<Step>,
+    internal val confirm: (UserDataTarget) -> Boolean = { true }
+)
+
+sealed interface Opening {
+    class Ready(val import: LegacyUpgrade.FileImport, val target: UserDataTarget) : Opening
+
+    class Unavailable(val reason: String) : Opening
+}
+
+private val ONE_AT_A_TIME = Any()
+private const val LINES_AT_ONCE = 200
+private const val RECORDS_AT_ONCE = 200
+private const val KEY_STORE_TRIES = 3
+private const val NO_LEGACY_DATA = "no_legacy_data"
+private const val UNSUPPORTED = "unsupported"
+private const val NOTICES = "notices"
+private const val DISABLED_PHRASES = "disabled_phrases:"
+private val NETWORK_KEYS = setOf(
+    SettingKeys.SyncWebdavUrl.STORAGE,
+    SettingKeys.SyncWebdavUsername.STORAGE,
+    SettingKeys.SyncBackend.STORAGE
+)
+private const val REFUSED = "Refused"
+private const val NOT_STORED = "NotStored"
+internal const val CRASHED = "Crashed"
+private const val PREPARE = "prepare"
+internal const val WAITING_SETTINGS = "waiting_settings"
+private val BEHIND_VOICE_INPUT =
+    setOf(SettingKeys.VoiceInputAsrProvider.STORAGE, SettingKeys.VoiceInputPolishText.STORAGE)
+private const val GLOBAL_MODE = "global"
+private const val LANGUAGE_CHOICE_ADOPTED = "language_choice_adopted"
+private const val IN_FLIGHT = "upgrade-in-flight"
+private const val CLOSED_BY_FAILURE = "closed_by_failure"
+private val AT_START = setOf(Category.SETTINGS, Category.RECENTS, Category.APP_MODES)
+
+internal fun releasedDataSettled(state: SharedPreferences): Boolean =
+    state.getBoolean(NO_LEGACY_DATA, false) || Category.values().all {
+        state.getBoolean("done_${it.name}", false) || state.contains("failed_${it.name}")
+    }
+
+class LegacyUpgrade(
+    private val files: File,
+    private val cache: File,
+    private val settings: SharedPreferences,
+    private val state: SharedPreferences,
+    private val secrets: SecretSaver,
+    private val history: () -> ClipboardHistory,
+    private val statisticsStore: () -> StatisticsStore,
+    private val released: (String) -> Map<String, *>,
+    private val build: Long,
+    private val layoutName: String,
+    private val factoryPhrases: Set<String>,
+    private val sending: SendingRules
+) {
+    private val legacy = LegacyData(files)
+    private val scratch = File(cache, "upgrade/" + UUID.randomUUID())
+    private val attempts = MigrationAttempts(state, File(files, IN_FLIGHT))
+
+    fun hasReleasedData(): Boolean = legacy.present()
+
+    fun pending(): Boolean = !state.getBoolean(NO_LEGACY_DATA, false) && Category.values().any { !done(it) }
+
+    fun settled(): Boolean = releasedDataSettled(state)
+
+    fun retry() {
+        val failed = failures().keys
+        val skipped = attempts.skippedKinds().map(Category::valueOf)
+        val editor = state.edit()
+        for (category in failed) editor.remove(failed(category))
+        for (category in failed.filter(::paused)) editor.remove(failureCount(category))
+        for (category in skipped) editor.remove("done_${category.name}")
+        editor.commit()
+        for (category in failed + skipped) attempts.forget(category.name)
+    }
+
+    fun skipped(): Int = attempts.skippedRecords()
+
+    internal fun forgiveAfterUpdate() {
+        if (!attempts.newBuild(build) || !legacy.present()) return
+        val editor = state.edit()
+        for (kind in attempts.skippedKinds()) editor.remove("done_$kind")
+        for (category in Category.values().filter(::paused)) {
+            editor.remove(failed(category)).remove(failureCount(category))
+        }
+        editor.commit()
+        attempts.forgiveAll(build)
+    }
+
+    fun timesFailed(category: Category): Int = state.getInt(failureCount(category), 0)
+
+    internal fun reopenFailed() {
+        val editor = state.edit()
+        for (category in Category.values().filterNot { it in AT_START || done(it) || paused(it) }) {
+            editor.remove(failed(category))
+        }
+        editor.commit()
+    }
+
+    internal fun abandon(error: Throwable) {
+        val reason = error.javaClass.simpleName
+        for (category in Category.values().filterNot { done(it) || it in failures() }) {
+            if (category == Category.SECRETS) {
+                state.edit().putString(failed(category), reason).commit()
+            } else {
+                fail(category, reason)
+            }
+        }
+        attempts.leave()
+    }
+
+    fun failures(): Map<Category, String> =
+        Category.values().mapNotNull { category -> state.getString(failed(category), null)?.let { category to it } }
+            .toMap()
+
+    fun unsupported(): Set<String> {
+        val skipped = attempts.skippedRecords()
+        return if (skipped > 0) listed() + "batch_skipped:$skipped" else listed()
+    }
+
+    private fun listed(): Set<String> = state.getStringSet(UNSUPPORTED, null).orEmpty()
+
+    fun notices(): Set<String> = state.getStringSet(NOTICES, null).orEmpty()
+
+    fun importSettings() {
+        if (state.getBoolean(NO_LEGACY_DATA, false) || done(Category.SETTINGS)) return
+        if (!legacy.present()) {
+            state.edit().putBoolean(NO_LEGACY_DATA, true).commit()
+            return
+        }
+        try {
+            val preferences = legacy.preferences()
+            val device = readOr("android-settings.json", legacy::androidSettings)
+            val sounds = readOr("keyboard-feedback.json", legacy::feedback)
+            val old = translateSettings(preferences, device ?: JSONObject(), sounds ?: JSONObject())
+            val layout = customLayoutText(preferences, layoutName)
+            if (layout != null) {
+                writeCustomLayout(files, layout)
+                if (customLayoutNeedsEditing(files)) note("layout_needs_editing")
+            }
+            val disk = oldWebdav(preferences).firstOrNull()
+            val taken = disk != null && !settings.contains(SettingKeys.SyncWebdavUrl.STORAGE)
+            val values = if (taken) old.values else old.values - NETWORK_KEYS
+            val chosenSince = reopen()
+            val privacy = if (device == null) {
+                CLOSED_PRIVACY.filterKeys { !settings.contains(it) }
+            } else {
+                old.privacy - chosenSince
+            }
+            writeSettings(values, privacy)
+            if (taken) note("webdav_remote")
+            val unused = oldWebdav(preferences).size - if (holds(disk)) 1 else 0
+            if (unused > 0) list(listOf("webdav_unused:$unused"))
+            state.edit().putStringSet(UNSUPPORTED, listed() + old.unsupported).commit()
+            finish(Category.SETTINGS)
+        } catch (error: Throwable) {
+            if (!state.contains(CLOSED_BY_FAILURE)) close()
+            fail(Category.SETTINGS, error.javaClass.simpleName)
+        }
+    }
+
+    private fun readOr(name: String, read: () -> JSONObject): JSONObject? = try {
+        read()
+    } catch (error: JSONException) {
+        list(listOf("broken_file:$name"))
+        null
+    }
+
+    private fun writeSettings(values: Map<String, Any>, privacy: Map<String, Boolean>) {
+        val turningOn = SettingCatalog.entries.filter { entry ->
+            val incoming = values[entry.storage]
+            incoming != null && !settings.contains(entry.storage) && entry.turnsOnSending(entry.offline, incoming)
+        }
+        rewrite(values - turningOn.map { it.storage }.toSet(), privacy)
+        val (services, switches) = turningOn.map { it.storage }.partition { it in BEHIND_VOICE_INPUT }
+        val voiceOff = settings.all[SettingKeys.VoiceInputVoiceInput.STORAGE] != true
+        val quiet = if (voiceOff) services else emptyList()
+        rewrite(values.filterKeys { it in quiet }, emptyMap())
+        val (harmless, loud) = switches.partition(::sendsNothingHere)
+        rewrite(values.filterKeys { it in harmless }, emptyMap())
+        list((services - quiet.toSet() + loud).map { keptOff(it, values) })
+    }
+
+    private fun keptOff(key: String, values: Map<String, Any>): String {
+        val recognizer = values[SettingKeys.VoiceInputAsrProvider.STORAGE]?.toString()
+        val cloud = recognizer?.takeIf { it != AsrProvider.LOCAL.id }
+        return if (key == SettingKeys.VoiceInputVoiceInput.STORAGE && cloud != null) {
+            "kept_off:$key@$cloud"
+        } else {
+            "kept_off:$key"
+        }
+    }
+
+    private fun rewrite(values: Map<String, Any>, privacy: Map<String, Boolean>) {
+        var written = false
+        sending.settings.rewrite { written = write(values, privacy) }
+        check(written)
+    }
+
+    private fun sendsNothingHere(key: String): Boolean = when (key) {
+        SettingKeys.VoiceInputVoiceInput.STORAGE ->
+            !settings.getString(SettingKeys.VoiceInputAsrProvider.STORAGE, null).isNullOrEmpty() &&
+                settings.contains(SettingKeys.VoiceInputPolishText.STORAGE) && sending.voiceSendsNothing()
+
+        SettingKeys.SyncBackend.STORAGE -> settings.all[SettingKeys.SyncEnabled.STORAGE] != true
+
+        else -> false
+    }
+
+    private fun noteBuiltIn(words: Int) {
+        if (words <= 0) return
+        val others = notices().filterNot { it.startsWith("builtin_words:") }.toSet()
+        state.edit().putStringSet(NOTICES, others + "builtin_words:$words").commit()
+    }
+
+    private fun holds(disk: Webdav?): Boolean =
+        disk != null && settings.getString(SettingKeys.SyncWebdavUrl.STORAGE, null) == disk.url
+
+    private fun note(notice: String) {
+        state.edit().putStringSet(NOTICES, notices() + notice).commit()
+    }
+
+    private fun close() {
+        val untouched = CLOSED_PRIVACY.keys.filterNot(settings::contains).toSet()
+        state.edit().putStringSet(CLOSED_BY_FAILURE, untouched).commit()
+        write(emptyMap(), CLOSED_PRIVACY.filterKeys { it in untouched })
+    }
+
+    private fun reopen(): Set<String> {
+        val closed = state.getStringSet(CLOSED_BY_FAILURE, null).orEmpty()
+        if (closed.isEmpty()) return emptySet()
+        val changed = closed.filter { settings.all[it] != CLOSED_PRIVACY[it] }.toSet()
+        val editor = settings.edit()
+        for (key in closed - changed) editor.remove(key)
+        editor.commit()
+        state.edit().remove(CLOSED_BY_FAILURE).commit()
+        return changed
+    }
+
+    fun importUsage(released: (String) -> Map<String, *>, recents: RecentItems, modes: AppModeRepository) {
+        if (!legacy.present()) return
+        once(Category.RECENTS) {
+            for ((kind, name) in listOf("emoji" to "android-emoji-recents", "symbol" to "android-symbol-recents")) {
+                (released(name)["items"] as? String)?.let { recents.adopt(kind, recentItems(it)) }
+            }
+            check(recents.persist())
+        }
+        once(Category.APP_MODES) {
+            val stored = released("android-input-modes")
+            check(modes.adopt(appModes(stored)))
+            val everywhere = stored[GLOBAL_MODE] as? Boolean
+            if (everywhere != null && legacy.preferences().text("ime_mode_scope", "app") == GLOBAL_MODE) {
+                val values = mapOf(SettingsStore.K_ENGLISH_MODE to everywhere, LANGUAGE_CHOICE_ADOPTED to true)
+                check(write(values, emptyMap()))
+            }
+        }
+    }
+
+    fun prepare(): List<Prepared> = synchronized(ONE_AT_A_TIME) { collect() }
+
+    private fun collect(): List<Prepared> {
+        forgiveAfterUpdate()
+        if (!pending() || !legacy.present()) return emptyList()
+        attempts.resume()
+        scratch.deleteRecursively()
+        runCatching(::listLeftBehind)
+        return listOfNotNull(
+            attempt(Category.SECRETS) { secrets() },
+            attempt(Category.WORDS) { words() },
+            attempt(Category.PHRASES) { shortcutPhrases() },
+            attempt(Category.COMMON_PHRASES) { commonPhrases() },
+            attempt(Category.PENDING) { pendingWords() },
+            attempt(Category.HELPCODES) { helpcodes() },
+            attempt(Category.CLIPBOARD) { clipboard() },
+            attempt(Category.TRANSLATIONS) { translations() },
+            attempt(Category.STATISTICS) { statistics() }
+        )
+    }
+
+    fun stage(prepared: List<Prepared>, target: UserDataTarget) {
+        for (item in prepared.filterNot { done(it.category) }) {
+            item.steps.forEachIndexed { index, step ->
+                val piece = piece(item.category, index)
+                if (step.file != null && !attempts.deadly(piece)) {
+                    attempts.enter(piece)
+                    runCatching { target.stage(step.file) }
+                }
+            }
+        }
+        attempts.leave()
+    }
+
+    private fun piece(category: Category, index: Any): String = "${category.name}:$index"
+
+    fun application(prepared: List<Prepared>, target: UserDataTarget): Application = Application(prepared, target)
+
+    inner class Application internal constructor(prepared: List<Prepared>, private val target: UserDataTarget) {
+        private val remaining = ArrayDeque(prepared.filterNot { done(it.category) })
+        private val applied = ArrayList<Prepared>()
+        private var next = 0
+
+        fun announce() {
+            while (true) {
+                val item = remaining.firstOrNull() ?: break
+                val piece = piece(item.category, next)
+                if (!attempts.deadly(piece)) return attempts.enter(piece)
+                val records = item.steps[next].records
+                if (records > 0) attempts.skip(piece, records)
+                advance(item)
+            }
+            attempts.leave()
+        }
+
+        fun step(): Boolean {
+            val item = remaining.firstOrNull() ?: return false
+            try {
+                if (item.steps[next].run(target)) {
+                    advance(item)
+                } else {
+                    fail(item.category, REFUSED)
+                    drop()
+                }
+            } catch (error: Throwable) {
+                fail(item.category, error.javaClass.simpleName)
+                drop()
+            }
+            return true
+        }
+
+        fun seal() {
+            for (item in applied) {
+                try {
+                    if (item.confirm(target)) finish(item.category) else fail(item.category, NOT_STORED)
+                } catch (error: Throwable) {
+                    fail(item.category, error.javaClass.simpleName)
+                }
+            }
+            applied.clear()
+            if (remaining.isEmpty()) {
+                attempts.leave()
+                scratch.deleteRecursively()
+            }
+        }
+
+        private fun advance(item: Prepared) {
+            if (++next < item.steps.size) return
+            applied.add(item)
+            drop()
+        }
+
+        private fun drop() {
+            remaining.removeFirst()
+            next = 0
+        }
+    }
+
+    fun apply(prepared: List<Prepared>, target: UserDataTarget) {
+        val application = application(prepared, target)
+        do {
+            application.announce()
+            val more = application.step()
+            application.seal()
+        } while (more)
+    }
+
+    fun importExport(bytes: ByteArray, target: UserDataTarget): ImportResult {
+        val import = fileImport(bytes)
+        import.stage(target)
+        while (import.step()) Unit
+        import.seal(target)
+        return import.result
+    }
+
+    fun openImport(bytes: ByteArray, open: () -> UserDataTarget): Opening = try {
+        val target = open()
+        val import = fileImport(bytes)
+        import.stage(target)
+        Opening.Ready(import, target)
+    } catch (error: Throwable) {
+        Opening.Unavailable(error.javaClass.simpleName)
+    }
+
+    fun fileImport(bytes: ByteArray): FileImport = FileImport(bytes)
+
+    inner class FileImport internal constructor(private val bytes: ByteArray) {
+        private val steps = ArrayDeque<() -> Unit>()
+        private var stored = true
+        private var edition: ReleasedEdition? = null
+        private var awaitingSeal = false
+
+        var result = ImportResult.FAILED
+            private set
+
+        fun stage(target: UserDataTarget) {
+            val (export, verdict) = exportOrNull(bytes)
+            result = verdict
+            if (export == null) return
+            try {
+                plan(export, target)
+            } catch (error: Throwable) {
+                abandon()
+            }
+        }
+
+        fun step(): Boolean {
+            val next = steps.removeFirstOrNull() ?: return false
+            try {
+                next()
+            } catch (error: Throwable) {
+                abandon()
+            }
+            return steps.isNotEmpty()
+        }
+
+        fun seal(target: UserDataTarget) {
+            if (!awaitingSeal) return
+            awaitingSeal = false
+            try {
+                stored = stored && target.persist() && history().persist()
+                if (stored) edition?.let(state::markEditionImported)
+                result = if (stored) ImportResult.IMPORTED else ImportResult.FAILED
+            } catch (error: Throwable) {
+                result = ImportResult.FAILED
+            }
+            scratch.deleteRecursively()
+        }
+
+        private fun abandon() {
+            steps.clear()
+            result = ImportResult.FAILED
+            scratch.deleteRecursively()
+        }
+
+        private fun plan(export: Export, target: UserDataTarget) {
+            scratch.deleteRecursively()
+            val lists = wordLists("export", export.ranked)
+            val snapshots = snapshots("export", export.records)
+            for (file in lists + snapshots) target.stage(file)
+            steps.add {
+                write(export.values, export.privacy)
+                if (!done(Category.SETTINGS)) replace(export.replacement)
+                list(export.notes.toList())
+            }
+            for (file in lists) steps.add { stored = stored && target.importWords(file) }
+            for (file in snapshots) steps.add { stored = stored && target.merge(file) }
+            if (export.clipboard.isNotEmpty()) steps.add { adopt(export.clipboard) }
+            steps.add {
+                noteBuiltIn(snapshots.sumOf(target::builtInNow))
+                edition = export.edition
+                result = ImportResult.FAILED
+                awaitingSeal = true
+            }
+        }
+    }
+
+    fun bringClipboard() {
+        val held = unsupported().filter { it.startsWith("clipboard_withheld:") }
+        if (held.isEmpty() || !legacy.clipboard.isFile) return
+        adopt(clipboardEntries(legacy.clipboard.readText()))
+        if (!history().persist()) return
+        state.edit().putStringSet(UNSUPPORTED, listed() - held.toSet()).commit()
+    }
+
+    private fun wordLists(name: String, ranked: List<String>): List<File> = pieces(ranked).mapIndexed { index, lines ->
+        output("$name$index.tsv", lines.joinToString("") { it + "\n" })
+    }
+
+    private fun snapshots(name: String, records: List<String>): List<File> =
+        records.chunked(RECORDS_AT_ONCE).mapIndexed { index, piece ->
+            output("$name$index.snapshot", snapshotText(piece))
+        }
+
+    private fun adopt(entries: List<ClipboardHistory.Entry>) {
+        val history = history()
+        history.setLimit(settings.getInt(SettingKeys.AndroidClipboardLimit.STORAGE, history.limit()))
+        val refused = history.adopt(entries)
+        if (refused > 0) list(listOf("clipboard_skipped:$refused"))
+    }
+
+    private fun listLeftBehind() {
+        list(LeftBehind(legacy, files, scratch, released).items())
+    }
+
+    private fun secrets(): Prepared {
+        val preferences = legacy.preferences()
+        val disk = oldWebdav(preferences).firstOrNull()
+        val found = legacySecrets(preferences, disk?.takeIf(::holds))
+        val unstored = found.unstorable.toMutableSet()
+        val stored = mutableSetOf<String>()
+        var failure: Exception? = null
+        for (secret in found.storable) {
+            try {
+                if (secrets.save(secret.id, secret.oldAddress, secret.value)) {
+                    stored += secret.id
+                } else {
+                    unstored += secret.id
+                }
+            } catch (error: Exception) {
+                unstored += secret.id
+                failure = error
+            }
+        }
+        unlist(stored.map { "secret:$it" }.toSet())
+        list(unstored.map { "secret:$it" })
+        val unkept = unkeptServices(preferences, found.storable.map { it.value }.toSet() + found.refused)
+        if (unkept.isNotEmpty()) list(listOf("service_key:" + unkept.joinToString("、")))
+        failure?.let { throw it }
+        return nothingToApply(Category.SECRETS)
+    }
+
+    private fun unlist(items: Set<String>) {
+        if (listed().any(items::contains)) state.edit().putStringSet(UNSUPPORTED, listed() - items).commit()
+    }
+
+    private fun list(items: List<String>) {
+        if (items.isNotEmpty()) state.edit().putStringSet(UNSUPPORTED, listed() + items).commit()
+    }
+
+    private fun words(): Prepared {
+        if (!legacy.journal.isFile) return nothingToApply(Category.WORDS)
+        val wubi = when (runCatching { legacy.preferences().optString("wubi_profile") }.getOrNull()) {
+            "wubi98" -> "wubi98"
+            "wubixsj" -> "wubixsj"
+            else -> "wubi"
+        }
+        val manual = runCatching { manualWords(legacy, scratch) }.getOrDefault(emptySet())
+        val shuangpin = runCatching { oldShuangpinReadings(legacy.preferences()) }.getOrNull()
+        val (operations, positions) = readingCopy(legacy.journal, scratch) { it.operations() to it.positions() }
+        val ordered = legacy.lexicon()?.let { lexicon ->
+            runCatching {
+                readingCopy(lexicon, scratch) {
+                    planWords(operations, positions, DatabaseLexicon(it), wubi, shuangpin, manual)
+                }
+            }.getOrNull()
+        }
+        val plan = ordered ?: planWords(operations, positions, NoLexicon, wubi, shuangpin, manual)
+        val lists = wordLists("words", plan.ranked)
+        val merges = snapshots("words", plan.records)
+        if (plan.skipped > 0) list(listOf("words_skipped:${plan.skipped}"))
+        if (plan.beyondKept > 0) list(listOf("ranked_far:${plan.beyondKept}"))
+        if (plan.unconverted > 0) list(listOf("positions_unconverted:${plan.unconverted}"))
+        val count = Step { target ->
+            val missing = lists.sumOf(target::unplaced)
+            if (missing > 0) list(listOf("words_unranked:$missing"))
+            noteBuiltIn(merges.sumOf(target::builtInNow))
+            true
+        }
+        val steps = lists.map { file -> Step(file, lines(file)) { it.importWords(file) } } +
+            merges.map(::mergeStep) + listOfNotNull(count.takeIf { lists.isNotEmpty() || merges.isNotEmpty() })
+        return if (steps.isEmpty()) {
+            nothingToApply(Category.WORDS)
+        } else {
+            Prepared(Category.WORDS, steps) { it.persist() }
+        }
+    }
+
+    private fun pieces(ranked: List<String>): List<List<String>> {
+        val pieces = ArrayList<ArrayList<String>>()
+        for (lines in ranked.groupBy { it.substringBefore('\t') }.values) {
+            if (pieces.isEmpty() || pieces.last().size + lines.size > LINES_AT_ONCE) pieces.add(ArrayList())
+            pieces.last().addAll(lines)
+        }
+        return pieces
+    }
+
+    private fun shortcutPhrases(): Prepared {
+        val operations = if (legacy.journal.isFile) {
+            readingCopy(legacy.journal, scratch) { it.operations() }
+        } else {
+            emptyList()
+        }
+        val tables = phraseTables()
+        list(tableNotes(tables))
+        val records = planShortcutPhrases(operations) + planEnabledTables(tables.enabled, operations)
+        return merging(Category.PHRASES, "phrases", records)
+    }
+
+    private fun phraseTables(): PhraseTables {
+        if (!legacy.phraseTables.isDirectory) return PhraseTables(emptyList(), emptyList(), 0)
+        return readPhraseTables(legacy.phraseTables, legacy.preferences())
+    }
+
+    private fun tableNotes(tables: PhraseTables): List<String> {
+        val placed = tables.enabled.sumOf { table -> table.phrases.count { it.placed } }
+        return listOfNotNull(
+            "$DISABLED_PHRASES${tables.disabled.size}".takeIf { tables.disabled.isNotEmpty() },
+            "broken_phrase_table:${tables.broken}".takeIf { tables.broken > 0 },
+            "phrase_positions:$placed".takeIf { placed > 0 }
+        )
+    }
+
+    fun disabledTableNames(): List<String> = runCatching { phraseTables().disabled.map { it.name } }
+        .getOrDefault(emptyList())
+
+    fun bringDisabledPhrases(target: UserDataTarget): Boolean = synchronized(ONE_AT_A_TIME) {
+        val held = listed().filter { it.startsWith(DISABLED_PHRASES) }
+        if (held.isEmpty()) return true
+        val brought = runCatching {
+            val added = snapshots("added", planAddedTables(phraseTables().disabled))
+            added.all { target.merge(it) } && target.persist()
+        }.getOrDefault(false)
+        brought && state.edit().putStringSet(UNSUPPORTED, listed() - held.toSet()).commit()
+    }
+
+    private fun commonPhrases(): Prepared {
+        val file = legacy.commonPhrases
+        val seeded = legacy.commonSeeded.takeIf { it.isFile }?.readLines()?.toSet()
+        val records = if (file.isFile) planCommonPhrases(file.readText(), factoryPhrases, seeded) else emptyList()
+        return merging(Category.COMMON_PHRASES, "common", records)
+    }
+
+    private fun pendingWords(): Prepared {
+        val (requests, operations) = listOf(legacy.pendingWords, legacy.pendingCollections).map { file ->
+            file.takeIf { it.isFile }?.readText()
+        }
+        if (requests == null && operations == null) return nothingToApply(Category.PENDING)
+        val latest = runCatching {
+            readingCopy(legacy.journal, scratch) { journal -> journal.operations().maxOfOrNull { it.updatedAt } }
+        }.getOrNull() ?: 0L
+        return merging(Category.PENDING, "pending", planPending(requests, operations, latest + 1))
+    }
+
+    private fun helpcodes(): Prepared {
+        val target = File(files, "helpcode/custom")
+        copyHelpcodes(legacy.helpcodes, target)
+        val broken = copyHelpcodePacks(legacy.helpcodePacks, target)
+        if (broken > 0) list(listOf("broken_helpcode_pack:$broken"))
+        return nothingToApply(Category.HELPCODES)
+    }
+
+    private fun clipboard(): Prepared {
+        val file = legacy.clipboard
+        if (!file.isFile) return nothingToApply(Category.CLIPBOARD)
+        val older = clipboardEntries(file.readText())
+        val wanted = runCatching {
+            legacy.preferences().opt("clipboard_history") == true &&
+                legacy.androidSettings().opt("platform.android.incognito") != true
+        }.getOrNull()
+        if (wanted != true) {
+            val reason = if (wanted == null) "clipboard_withheld" else "clipboard_off"
+            if (older.isNotEmpty()) list(listOf("$reason:${older.size}"))
+            return nothingToApply(Category.CLIPBOARD)
+        }
+        val step = Step(records = older.size) {
+            adopt(older)
+            true
+        }
+        return Prepared(Category.CLIPBOARD, listOf(step)) { history().persist() }
+    }
+
+    private fun translations(): Prepared {
+        val source = legacy.translations
+        val destination = File(files, "custom_translations.txt")
+        if (source.isFile && !destination.exists()) copyWhole(source, destination)
+        return nothingToApply(Category.TRANSLATIONS)
+    }
+
+    private fun statistics(): Prepared {
+        val file = legacy.statistics
+        if (!file.isFile) return nothingToApply(Category.STATISTICS)
+        val old = planStatistics(file.readText())
+        check(write(old.settings, emptyMap()))
+        check(statisticsStore().mergeImported(old.snapshot))
+        return nothingToApply(Category.STATISTICS)
+    }
+
+    private fun nothingToApply(category: Category): Prepared = Prepared(category, listOf(Step { true }))
+
+    private fun mergeStep(file: File): Step = Step(file, lines(file)) { it.merge(file) }
+
+    private fun lines(file: File): Int = file.useLines { lines -> lines.count { it.isNotEmpty() } }
+
+    private fun merging(category: Category, name: String, records: List<String>): Prepared {
+        val files = snapshots(name, records)
+        if (files.isEmpty()) return nothingToApply(category)
+        return Prepared(category, files.map(::mergeStep)) { it.persist() }
+    }
+
+    private fun once(category: Category, bringOver: () -> Unit) {
+        if (done(category)) return
+        try {
+            bringOver()
+            finish(category)
+        } catch (error: Throwable) {
+            fail(category, error.javaClass.simpleName)
+        }
+    }
+
+    private fun attempt(category: Category, prepare: () -> Prepared): Prepared? {
+        if (done(category) || paused(category)) return null
+        if (category == Category.SECRETS && !done(Category.SETTINGS)) {
+            if (Category.SETTINGS in failures()) {
+                state.edit().putString(failed(category), WAITING_SETTINGS).commit()
+            }
+            return null
+        }
+        val piece = piece(category, PREPARE)
+        if (attempts.deadly(piece)) {
+            fail(category, CRASHED)
+            return null
+        }
+        attempts.enter(piece)
+        val prepared = try {
+            prepare()
+        } catch (error: Throwable) {
+            fail(category, error.javaClass.simpleName)
+            null
+        }
+        attempts.leave()
+        return prepared
+    }
+
+    private fun output(name: String, content: String): File {
+        scratch.mkdirs()
+        return File(scratch, name).apply { writeText(content) }
+    }
+
+    private fun write(values: Map<String, Any>, privacy: Map<String, Boolean>): Boolean {
+        val editor = settings.edit()
+        for ((key, value) in values) {
+            if (!settings.contains(key)) editor.put(key, value)
+        }
+        for ((key, allowed) in privacy) {
+            if (!allowed || !settings.contains(key)) editor.putBoolean(key, allowed)
+        }
+        return editor.commit()
+    }
+
+    private fun replace(values: Map<String, Any>) {
+        val editor = settings.edit()
+        for ((key, value) in values) editor.put(key, value)
+        editor.commit()
+    }
+
+    private fun SharedPreferences.Editor.put(key: String, value: Any) {
+        when (value) {
+            is Boolean -> putBoolean(key, value)
+            is Int -> putInt(key, value)
+            else -> putString(key, value.toString())
+        }
+    }
+
+    internal fun paused(category: Category): Boolean =
+        category == Category.SECRETS && timesFailed(category) >= KEY_STORE_TRIES
+
+    private fun done(category: Category): Boolean = state.getBoolean("done_${category.name}", false)
+
+    private fun finish(category: Category) {
+        state.edit().putBoolean("done_${category.name}", true).remove(failed(category))
+            .remove(failureCount(category)).commit()
+    }
+
+    private fun fail(category: Category, reason: String) {
+        state.edit().putString(failed(category), reason).putInt(failureCount(category), timesFailed(category) + 1)
+            .commit()
+    }
+
+    private fun failed(category: Category): String = "failed_${category.name}"
+
+    private fun failureCount(category: Category): String = "fails_${category.name}"
+}

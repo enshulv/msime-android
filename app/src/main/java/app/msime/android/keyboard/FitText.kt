@@ -13,18 +13,7 @@ internal fun Paint.fit(text: String, maxWidth: Float, minSize: Float): String {
     if (width <= maxWidth) return text
     textSize = maxOf(minOf(minSize, textSize), textSize * maxWidth / width)
     if (measureText(text) <= maxWidth) return text
-    val points = text.codePoints().toArray()
-    var low = 0
-    var high = points.size - 1
-    while (low < high) {
-        val kept = (low + high + 1) / 2
-        if (measureText(elided(points, kept)) <= maxWidth) low = kept else high = kept - 1
-    }
-    return elided(points, low)
-}
-
-private fun elided(points: IntArray, kept: Int): String {
-    val head = (kept + 1) / 2
-    val tail = kept - head
-    return String(points, 0, head) + ELLIPSIS + String(points, points.size - tail, tail)
+    var end = breakText(text, true, maxOf(0f, maxWidth - measureText(ELLIPSIS)), null)
+    if (end > 0 && text[end - 1].isHighSurrogate()) end--
+    return text.substring(0, end) + ELLIPSIS
 }

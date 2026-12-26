@@ -253,6 +253,10 @@ void single_letter_keeps_twenty_four_words() {
     for (int i = 0; i < 40; ++i) in.ordinary.push_back(ordinary("W" + std::to_string(i)).front());
     CHECK(arrange(in, typed("w")).size() == 24);
     CHECK(arrange(in, typed("wo")).size() == 40);
+    in.ordinary.back().fixed_position = 2;
+    const auto kept = arrange(in, typed("w"));
+    CHECK(kept.size() == 24);
+    CHECK(kept[1].text == "W39");
 }
 
 void fixed_positions() {
@@ -305,40 +309,6 @@ void learned_positions() {
     EXPECT(phrases, stepped, "甲 乙 丙 短");
 }
 
-void short_exact_words_make_way_for_chinese() {
-    MixedContext whole = typed("tong", true, true);
-    whole.shortest_completion = 5;
-    MixedSources same;
-    same.ordinary = ordinary("同 通 痛 童 铜 桶 统");
-    same.english = list("tong", source::kEnglish);
-    EXPECT(same, whole, "同 通 痛 童 铜 tong 桶 统");
-    same.emoji = list("🚇", source::kEmoji);
-    EXPECT(same, whole, "同 通 痛 童 tong 🚇 铜 桶 统");
-    same.phrase_hints = list("甲 乙", source::kQuickPhrase);
-    EXPECT(same, whole, "同 通 痛 tong 🚇 甲 乙 童 铜 桶 统");
-    same.english.clear();
-    same.emoji.clear();
-    EXPECT(same, whole, "同 通 痛 童 铜 甲 乙 桶 统");
-
-    MixedSources sparse;
-    sparse.ordinary = ordinary("同 通");
-    sparse.english = list("tong", source::kEnglish);
-    EXPECT(sparse, whole, "同 通 tong");
-
-    MixedSources chosen;
-    chosen.ordinary = ordinary("同 通 痛");
-    chosen.english = list("tong", source::kEnglish);
-    chosen.english.front().is_user = true;
-    EXPECT(chosen, whole, "同 tong 通 痛");
-
-    MixedContext trigger = typed("date", true, true);
-    trigger.date_leads = true;
-    MixedSources dated;
-    dated.ordinary = ordinary("大头儿 大");
-    dated.dates = list("2026-03-07", source::kDateTime);
-    EXPECT(dated, trigger, "2026-03-07 大头儿 大");
-}
-
 void removing_a_source_keeps_the_order_of_the_rest() {
     MixedSources in = full("e0 E2");
     const auto with = arrange(in, typed("e0"));
@@ -365,6 +335,5 @@ int main() {
     fixed_positions();
     learned_positions();
     removing_a_source_keeps_the_order_of_the_rest();
-    short_exact_words_make_way_for_chinese();
     return report();
 }

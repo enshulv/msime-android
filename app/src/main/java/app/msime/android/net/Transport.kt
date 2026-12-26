@@ -1,7 +1,3 @@
-/*
- * SPDX-License-Identifier: LGPL-2.1-or-later
- * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
- */
 package app.msime.android.net
 
 import app.msime.android.settings.ProxyAddress
@@ -27,6 +23,7 @@ import javax.net.ssl.X509TrustManager
 import okhttp3.Call
 import okhttp3.Connection
 import okhttp3.EventListener
+import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -65,8 +62,20 @@ internal class Transport(private val settings: SettingsStore, private val userCe
         }
     }
 
-    fun connect(request: NetRequest, attachment: Attachment, listener: WebSocketListener): WebSocket =
-        client(request, EventListener.NONE).newWebSocket(build(request, attachment, null), listener)
+    fun connect(request: NetRequest, attachment: Attachment, listener: WebSocketListener): WebSocket {
+        val timeouts = request.timeouts
+        val client = client(request, EventListener.NONE).newBuilder()
+            .readTimeout(timeouts.idleMillis ?: timeouts.connectMillis, TimeUnit.MILLISECONDS)
+            .pingInterval(timeouts.heartbeatMillis, TimeUnit.MILLISECONDS)
+            .addInterceptor(::uncompressed)
+            .build()
+        return client.newWebSocket(build(request, attachment, null), listener)
+    }
+
+    private fun uncompressed(chain: Interceptor.Chain): Response {
+        val asked = chain.request().newBuilder().removeHeader(EXTENSIONS).build()
+        return chain.proceed(asked).newBuilder().removeHeader(EXTENSIONS).build()
+    }
 
     private fun failed(request: NetRequest, error: IOException, started: Long, reused: Boolean): Attempt {
         val elapsed = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started)
@@ -141,12 +150,12 @@ internal class Transport(private val settings: SettingsStore, private val userCe
         }
         val target = request.saveTo
         val meter = StallMeter(request.timeouts.stall)
-        if (target != null) {
-            save(source, target, meter)
-            return Attempt(NetResult.Success(status, headers, ByteArray(0)))
-        }
         val tooLarge = Attempt(NetResult.Failure(FailureKind.TOO_LARGE, status, headers))
         if (requireNotNull(response.body).contentLength() > request.responseLimit) return tooLarge
+        if (target != null) {
+            val saved = save(source, target, meter, request.responseLimit, request.received)
+            return if (saved) Attempt(NetResult.Success(status, headers, ByteArray(0))) else tooLarge
+        }
         val collected = ByteArrayOutputStream()
         val fits = copy(source, collected, meter, request.responseLimit)
         return if (fits) Attempt(NetResult.Success(status, headers, collected.toByteArray())) else tooLarge
@@ -163,13 +172,32 @@ internal class Transport(private val settings: SettingsStore, private val userCe
         return collected.copyOf(size)
     }
 
-    private fun save(source: InputStream, target: File, meter: StallMeter) {
+    private fun save(
+        source: InputStream,
+        target: File,
+        meter: StallMeter,
+        limit: Long,
+        received: ((Long) -> Unit)?
+    ): Boolean {
         val part = File(target.absoluteFile.parentFile, target.name + ".part")
         try {
-            part.outputStream().use { copy(source, it, meter, Long.MAX_VALUE) }
-            Files.move(part.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            val fits = part.outputStream().use { copy(source, Counted(it, received), meter, limit) }
+            if (fits) Files.move(part.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            return fits
         } finally {
             part.delete()
+        }
+    }
+
+    private class Counted(private val sink: OutputStream, private val received: ((Long) -> Unit)?) : OutputStream() {
+        private var total = 0L
+
+        override fun write(byte: Int) = write(byteArrayOf(byte.toByte()), 0, 1)
+
+        override fun write(bytes: ByteArray, offset: Int, length: Int) {
+            sink.write(bytes, offset, length)
+            total += length
+            received?.invoke(total)
         }
     }
 
@@ -215,6 +243,7 @@ internal class Transport(private val settings: SettingsStore, private val userCe
 
     private companion object {
         const val ERROR_BYTES = 4096
+        const val EXTENSIONS = "Sec-WebSocket-Extensions"
         val NEEDS_BODY = setOf("POST", "PUT", "PATCH", "PROPPATCH", "REPORT")
 
         fun copy(source: InputStream, sink: OutputStream, meter: StallMeter, limit: Long): Boolean {

@@ -1,0 +1,236 @@
+package app.msime.android.upgrade
+
+import app.msime.android.clipboard.ClipboardHistory
+import app.msime.android.settings.ReleasedEdition
+import app.msime.android.settings.SettingKeys
+import java.io.ByteArrayInputStream
+import java.security.MessageDigest
+import java.util.Calendar
+import java.util.zip.ZipException
+import java.util.zip.ZipInputStream
+import org.json.JSONException
+import org.json.JSONObject
+
+enum class ImportResult { IMPORTED, NOT_RECOGNIZED, DAMAGED, FAILED }
+
+internal class Export(
+    val values: Map<String, Any> = emptyMap(),
+    val privacy: Map<String, Boolean> = emptyMap(),
+    val ranked: List<String> = emptyList(),
+    val records: List<String> = emptyList(),
+    val clipboard: List<ClipboardHistory.Entry> = emptyList(),
+    val edition: ReleasedEdition? = null,
+    val replacement: Map<String, Any> = emptyMap(),
+    val notes: Set<String> = emptySet()
+)
+
+internal class Unrecognized : Exception()
+
+private const val BACKUP_FORMAT = "msime-android-backup"
+private const val DICTIONARY_FORMAT = "msime-dictionary-snapshot"
+private const val CLIPBOARD_HEADING = "水杉剪贴板历史"
+private const val LARGEST_BACKUP = 64 * 1024 * 1024
+private const val ADDED_UNITS = 10_000_000_000L
+private val SEPARATOR = Regex("^========== \\d+.*==========$")
+private val TIME = Regex("(\\d+)年(\\d+)月(\\d+)日.*?(\\d{1,2}):(\\d{2})")
+private val LABELS = Regex("\\A记录时间：[^\\n]*(\\n(?!正文：)[^\\n]*)*\\n正文：\\n?")
+private val READING = Regex("[a-z']+")
+private val ABSENT_FROM_BACKUP = setOf(SettingKeys.AndroidSoundMode.STORAGE, SettingKeys.AndroidHapticMode.STORAGE)
+private const val VOICE_PREFIX = "voice_input."
+private const val SWIPE_UP_MINOR = 5
+private const val PARTIAL = "backup:partial"
+private val KINDS = setOf("pinyin", "wubi", "wubi98", "wubixsj", "quick", "english")
+private val EDITIONS_WITH_A_NOTE = setOf(
+    ReleasedEdition.JAPANESE,
+    ReleasedEdition.ZHUYIN,
+    ReleasedEdition.VIETNAMESE,
+    ReleasedEdition.TIBETAN
+)
+
+internal fun readExport(bytes: ByteArray): Export {
+    if (bytes.size >= 2 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()) return readBackup(bytes)
+    val text = bytes.decodeToString().removePrefix("\uFEFF").replace("\r\n", "\n")
+    return if (text.startsWith(CLIPBOARD_HEADING)) readClipboardText(text) else readWordList(text)
+}
+
+private fun readBackup(bytes: ByteArray): Export {
+    val entries = unzip(bytes)
+    val manifest = entries.json("manifest.json") ?: throw Unrecognized()
+    if (manifest.optString("format") != BACKUP_FORMAT || manifest.optInt("version") != 1) throw Unrecognized()
+    manifest.optJSONObject("checksums")?.let { checksums ->
+        for (name in checksums.keys()) {
+            val content = checkNotNull(entries[name])
+            check(sha256(content, content.size) == checksums.getString(name))
+        }
+    }
+    val rows = entries["dictionary.ndjson"]?.let(::dictionaryRows).orEmpty()
+    val (known, unknown) = rows.filter { it.getString("type") == "overlay" }
+        .partition { it.getJSONObject("data").optString("kind") in KINDS }
+    val operations = known.map(::operation)
+    val positions = rows.filter { it.getString("type") == "position" }.map {
+        val data = it.getJSONObject("data")
+        Position(data.getString("context"), data.getString("code"), data.getString("word"), data.getInt("position"))
+    }
+    val current = entries.json("preferences.json")?.getJSONObject("preferences")
+    val local = entries.json("android-local.json") ?: JSONObject()
+    val older = if (current == null) {
+        readBackupSettings(
+            entries.json("settings.json")?.optJSONObject("settings") ?: JSONObject(),
+            local,
+            swipedDown(manifest.optString("app_version"))
+        )
+    } else {
+        null
+    }
+    val preferences = current ?: checkNotNull(older).preferences
+    val settings = older?.translated ?: translateSettings(preferences, local, JSONObject())
+    val wubiProfile = preferences.optString("wubi_profile")
+    val wubi = when (wubiProfile) {
+        "wubi98" -> "wubi98"
+        "wubixsj" -> "wubixsj"
+        else -> "wubi"
+    }
+    val words = planWords(operations, positions, NoLexicon, wubi)
+    val phrases = entries.json("phrases.json")?.getJSONArray("phrases")?.let { array ->
+        planCommonPhrases((0 until array.length()).map { array.getString(it) })
+    }.orEmpty()
+    val absent = if (older == null) ABSENT_FROM_BACKUP else emptySet()
+    val values = settings.values.filterKeys { it !in absent && !it.startsWith(VOICE_PREFIX) }
+    val edition = ReleasedEdition.of(manifest.optString("edition"))
+    val scheme = editionScheme(edition, wubiProfile, values)
+    val notes = settings.unsupported + listOfNotNull(
+        PARTIAL.takeIf { older != null },
+        "skipped:${unknown.size}".takeIf { unknown.isNotEmpty() },
+        edition?.takeIf { it in EDITIONS_WITH_A_NOTE }?.let { "edition:${it.id}" }
+    )
+    return Export(
+        values = scheme.values + (SettingKeys.UtilityClipboardHistory.STORAGE to false),
+        privacy = settings.privacy - SettingKeys.UtilityClipboardHistory.STORAGE,
+        ranked = words.ranked,
+        records = words.records + planShortcutPhrases(operations) + phrases,
+        edition = edition,
+        replacement = scheme.replacement,
+        notes = notes
+    )
+}
+
+private fun swipedDown(version: String): Boolean {
+    val parts = version.substringBefore('-').split('.').map { it.toIntOrNull() ?: return false }
+    if (parts.size < 2) return false
+    val (major, minor) = parts
+    val patch = parts.getOrElse(2) { 0 }
+    return major == 0 && (minor < SWIPE_UP_MINOR || (minor == SWIPE_UP_MINOR && patch < 1))
+}
+
+private fun unzip(bytes: ByteArray): Map<String, ByteArray> {
+    var total = 0
+    val entries = HashMap<String, ByteArray>()
+    ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->
+        while (true) {
+            val entry = zip.nextEntry ?: break
+            val content = java.io.ByteArrayOutputStream()
+            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+            while (true) {
+                val read = zip.read(buffer)
+                if (read < 0) break
+                total += read
+                check(total <= LARGEST_BACKUP)
+                content.write(buffer, 0, read)
+            }
+            entries[entry.name] = content.toByteArray()
+        }
+    }
+    return entries
+}
+
+private fun Map<String, ByteArray>.json(name: String): JSONObject? = get(name)?.let { JSONObject(it.decodeToString()) }
+
+private fun sha256(bytes: ByteArray, length: Int): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+    digest.update(bytes, 0, length)
+    return digest.digest().joinToString("") { "%02x".format(it) }
+}
+
+private fun dictionaryRows(bytes: ByteArray): List<JSONObject> {
+    var end = bytes.size
+    if (end > 0 && bytes[end - 1] == '\n'.code.toByte()) end--
+    var start = end
+    while (start > 0 && bytes[start - 1] != '\n'.code.toByte()) start--
+    val footer = JSONObject(bytes.decodeToString(start, end))
+    val rows = bytes.decodeToString(0, start).split('\n').filter { it.isNotEmpty() }.map(::JSONObject)
+    check(footer.getString("type") == "footer")
+    check(footer.getInt("records") == rows.size)
+    check(footer.getString("sha256") == sha256(bytes, start))
+    val header = rows.first()
+    check(header.getString("type") == "header" && header.getString("format") == DICTIONARY_FORMAT)
+    check(header.getInt("version") == 1)
+    return rows.drop(1)
+}
+
+private fun operation(row: JSONObject): Operation {
+    val data = row.getJSONObject("data")
+    return Operation(
+        data.getString("kind"),
+        data.getString("code"),
+        data.getString("word"),
+        row.optBoolean("deleted"),
+        data.optLong("weight"),
+        data.optBoolean("user_inserted"),
+        data.optLong("updated_at")
+    )
+}
+
+private fun readWordList(text: String): Export {
+    val rows = text.split('\n').filter { it.isNotBlank() }.map { it.split('\t') }
+    val recognised = rows.isNotEmpty() && rows.all {
+        it.size == 3 && it[0].isNotEmpty() && READING.matches(it[1]) && it[2].toLongOrNull() != null
+    }
+    if (!recognised) throw Unrecognized()
+    return Export(records = rows.map { record("entry", "pinyin", it[1], it[0], ADDED_UNITS, 0, "added", 0) })
+}
+
+private fun readClipboardText(text: String): Export {
+    val blocks = ArrayList<MutableList<String>>()
+    val headings = ArrayList<String>()
+    for (line in text.split('\n')) {
+        if (SEPARATOR.matches(line)) {
+            headings += line
+            blocks += ArrayList<String>()
+        } else {
+            blocks.lastOrNull()?.add(line)
+        }
+    }
+    val entries = blocks.indices.mapNotNull { index ->
+        val block = blocks[index].joinToString("\n")
+        val labels = LABELS.find(block)
+        val body = if (labels == null) block else block.substring(labels.range.last + 1)
+        val content = body.split('\n').dropLastWhile { it.isBlank() }.joinToString("\n")
+        val recorded = labels?.let { TIME.find(it.value) }
+        val time = recorded?.let(::localMillis) ?: (blocks.size - index).toLong()
+        content.takeIf { it.isNotEmpty() }?.let { ClipboardHistory.Entry(it, time, "已置顶" in headings[index]) }
+    }
+    if (entries.isEmpty()) throw Unrecognized()
+    return Export(clipboard = entries)
+}
+
+private fun localMillis(match: MatchResult): Long {
+    val (year, month, day, hour, minute) = match.destructured
+    return Calendar.getInstance().apply {
+        clear()
+        set(year.toInt(), month.toInt() - 1, day.toInt(), hour.toInt(), minute.toInt())
+    }.timeInMillis
+}
+
+internal fun exportOrNull(bytes: ByteArray): Pair<Export?, ImportResult> = try {
+    readExport(bytes) to ImportResult.IMPORTED
+} catch (error: Unrecognized) {
+    null to ImportResult.NOT_RECOGNIZED
+} catch (error: JSONException) {
+    null to ImportResult.DAMAGED
+} catch (error: ZipException) {
+    null to ImportResult.DAMAGED
+} catch (error: IllegalStateException) {
+    null to ImportResult.DAMAGED
+} catch (error: NoSuchElementException) {
+    null to ImportResult.DAMAGED
+}

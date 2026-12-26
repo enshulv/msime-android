@@ -8,9 +8,9 @@ def expect(committed=None, preedit=None, **more):
     return ("expect", wanted)
 
 
-def case(name, *steps, field="text", prefs=None, known_fail=None, soft_keyboard=True, keep_files=False):
+def case(name, *steps, field="text", prefs=None, known_fail=None, soft_keyboard=True):
     return {"name": name, "steps": list(steps), "field": field, "prefs": prefs or {}, "known_fail": known_fail,
-            "soft_keyboard": soft_keyboard, "keep_files": keep_files}
+            "soft_keyboard": soft_keyboard}
 
 
 def words(name, first, second, prefs=None):
@@ -28,8 +28,7 @@ WUBI = {"chinese_scheme": 2}
 ZHUYIN = {"chinese_scheme": 3}
 NINE = {"keyboard_type": 1}
 
-CLIPBOARD_HISTORY = ("DATA", "utility.clipboard_history", "utility.clipboard_history")
-RECORDING = {"utility.clipboard_history": True}
+CLIPBOARD_HISTORY = ("DATA", "utility.clipboard_history", "clipboard_enabled")
 SETTINGS_PAGES = ("LANGUAGE", "CANDIDATES", "KEYBOARD", "APPEARANCE", "VOICE", "ONLINE", "DATA", "HARDWARE",
                   "ABOUT")
 
@@ -54,7 +53,7 @@ ALT_POPUP = ("长按备选键盘以 MATCH_PARENT 加进 wrap_content 的根视�
 
 def chinese_field(field):
     return case(f"field-{field.replace('_', '-')}-chinese",
-                ("type", "nihao"), ("shot", "composing"), expect("", "nihao"),
+                ("type", "nihao"), ("shot", "composing"), expect("", "ni hao"),
                 ("key", "space"), expect("你好", ""),
                 field=field)
 
@@ -75,19 +74,19 @@ def password_direct(field):
 PASSWORDS = ("password", "visible_password", "web_password")
 
 CASES = [
-    case("smoke-quanpin-space", ("type", "nihao"), expect("", "nihao"), ("shot", "composing"),
+    case("smoke-quanpin-space", ("type", "nihao"), expect("", "ni hao"), ("shot", "composing"),
          ("key", "space"), expect("你好", "")),
-    case("smoke-quanpin-tap-first", ("type", "nihao"), expect("", "nihao"), ("cand", 0), expect("你好", "")),
-    case("candidate-first-left-edge", ("type", "nihao"), expect("", "nihao"), ("cand_edge",), expect("你好", ""),
+    case("smoke-quanpin-tap-first", ("type", "nihao"), expect("", "ni hao"), ("cand", 0), expect("你好", "")),
+    case("candidate-first-left-edge", ("type", "nihao"), expect("", "ni hao"), ("cand_edge",), expect("你好", ""),
          known_fail="第一页上隐藏的上一页箭头占掉首个候选左侧 24dp（CandidateView.onTouchEvent）"),
     case("smoke-backspace-to-empty", ("type", "nih"), expect("", "nih"),
          ("key", "delete"), ("key", "delete"), ("key", "delete"), expect("", "", text=""),
          ("wait_view", "toolbar"), ("shot", "idle"),
          ("key", "space"), expect(" ", ""), known_fail=BACKSPACE_LEAVES_LETTER),
-    case("smoke-partial-select", ("type", "nihaoshijie"), expect("", "nihaoshijie"), ("shot", "sentence"),
-         ("cand", 5), expect("你好", "shijie"), ("shot", "rest"),
+    case("smoke-partial-select", ("type", "nihaoshijie"), expect("", "ni hao shi jie"), ("shot", "sentence"),
+         ("cand", 5), expect("你好", "shi jie"), ("shot", "rest"),
          ("key", "space"), expect("你好世界", "")),
-    words("scheme-quanpin", ("nihao", "nihao", "你好"), ("zhongguo", "zhongguo", "中国")),
+    words("scheme-quanpin", ("nihao", "ni hao", "你好"), ("zhongguo", "zhong guo", "中国")),
     words("scheme-shuangpin", ("nihc", "nihc", "你好"), ("vsgo", "vsgo", "中国"), prefs=SHUANGPIN),
     words("scheme-wubi", ("wqvb", "wqvb", "你好"), ("khlg", "khlg", "中国"), prefs=WUBI),
     words("scheme-zhuyin", ("ㄋㄧˇㄏㄠˇ", "ㄋㄧˇㄏㄠˇ", "你好"), ("ㄓㄨㄥ ㄍㄨㄛˊ", "ㄓㄨㄥㄍㄨㄛˊ", "中國"),
@@ -100,7 +99,7 @@ CASES = [
          ("wait_gone", "panel_container"),
          ("toolbar", "clipboard"), ("wait_view", "panel_container"), ("shot", "clipboard"),
          ("shell", "input keyevent KEYCODE_BACK"), ("wait_gone", "panel_container"),
-         ("toolbar", "menu"), ("wait_text", "用户词库与短语"), ("shot", "menu"),
+         ("toolbar", "menu"), ("wait_text", "收起"), ("call", lambda s: s.scroll_to("用户词库与短语")), ("shot", "menu"),
          ("shell", "input keyevent KEYCODE_BACK"), ("wait_gone", "panel_container"),
          expect("😀", "")),
     case("smoke-password-hides-learned",
@@ -109,18 +108,18 @@ CASES = [
          ("field", "password"), ("shot", "password-idle"),
          ("type", "shi"), ("shot", "password-typed"), expect(text="shi")),
     case("smoke-switch-app-no-duplicate",
-         ("type", "nihao"), expect("", "nihao"),
+         ("type", "nihao"), expect("", "ni hao"),
          ("shell", "am start -W -a android.settings.SETTINGS"), ("shot", "other-app"),
          ("shell", "input keyevent KEYCODE_BACK"), ("wait_view", "toolbar"), ("shot", "back"),
-         expect("nihao", ""), known_fail=RESTART_DUPLICATES),
+         expect("ni hao", ""), known_fail=RESTART_DUPLICATES),
     case("smoke-switch-app-then-type",
          ("type", "nihao"), ("key", "space"), expect("你好", ""),
          ("shell", "am start -W -a android.settings.SETTINGS"),
          ("shell", "input keyevent KEYCODE_BACK"), ("wait_view", "toolbar"),
-         ("type", "nihao"), expect("你好", "nihao"), ("key", "space"), expect("你好你好", "")),
-    case("smoke-landscape", ("rotate", True), ("shot", "idle"), ("type", "nihao"), expect("", "nihao"),
+         ("type", "nihao"), expect("你好", "ni hao"), ("key", "space"), expect("你好你好", "")),
+    case("smoke-landscape", ("rotate", True), ("shot", "idle"), ("type", "nihao"), expect("", "ni hao"),
          ("shot", "composing"), ("key", "space"), expect("你好", "")),
-    case("smoke-dark", ("night",), ("field", "text"), ("shot", "idle"), ("type", "nihao"), expect("", "nihao"),
+    case("smoke-dark", ("night",), ("field", "text"), ("shot", "idle"), ("type", "nihao"), expect("", "ni hao"),
          ("shot", "composing"), ("key", "space"), expect("你好", "")),
 
     case("longpress-letter-default", ("hold_key", "a"), expect("A", "")),
@@ -130,7 +129,7 @@ CASES = [
     case("longpress-period-menu", ("hold_key", "."), ("wait_text", "剪贴板"), ("shot", "menu"), known_fail=POPUP_MENU),
     case("longpress-space-menu", ("hold_key", "space"), ("wait_text", "切换为英文"), ("shot", "menu"),
          ("tap_text", "切换为英文"), ("type", "hi"), expect("", "hi"), known_fail=POPUP_MENU),
-    case("longpress-delete-repeats", ("type", "nihao"), expect("", "nihao"),
+    case("longpress-delete-repeats", ("type", "nihao"), expect("", "ni hao"),
          ("hold_key", "delete", 3), expect("", "", text="")),
     case("swipe-letter-symbol", ("swipe_key", "q", "down"), expect("1", "")),
 
@@ -163,12 +162,12 @@ CASES = [
          ("kill_ime",), ("field", "text"), ("type", "shi"), expect("", "shi"), ("key", "space"), expect("是", ""),
          known_fail=POPUP_MENU),
 
-    case("traditional-toggle", ("toolbar", "trad"), ("type", "zhongguo"), expect("", "zhongguo"),
+    case("traditional-toggle", ("toolbar", "trad"), ("type", "zhongguo"), expect("", "zhong guo"),
          ("shot", "composing"), ("key", "space"), expect("中國", ""),
          ("toolbar", "trad"), ("type", "zhongguo"), ("key", "space"), expect("中國中国", "")),
     case("english-mode", ("key", "lang"), ("type", "hello"), expect("", "hello"), ("shot", "composing"),
          ("key", "space"), expect("hello ", ""), ("key", "space"), expect("hello  ", ""),
-         ("key", "lang"), ("type", "nihao"), expect("hello  ", "nihao")),
+         ("key", "lang"), ("type", "nihao"), expect("hello  ", "ni hao")),
     case("english-shift", ("key", "lang"), ("key", "shift"), ("type", "ok"), expect("", "Ok"),
          ("key", "space"), expect("Ok ", "")),
     case("punctuation-chinese", ("key", ","), expect("，", ""), ("key", "."), expect("，。", ""),
@@ -176,15 +175,15 @@ CASES = [
     case("punctuation-space-turns-ascii", ("key", ","), expect("，", ""), ("key", "space"), expect(", ", "")),
     case("punctuation-english-setting", ("key", ","), ("key", "."), expect(",.", ""),
          prefs={"opt_chinese_punctuation": False}),
-    case("enter-search-action", ("shot", "idle"), ("type", "nihao"), expect("", "nihao"), ("key", "enter"),
+    case("enter-search-action", ("shot", "idle"), ("type", "nihao"), expect("", "ni hao"), ("key", "enter"),
          expect("你好", "", actions="3"), field="search"),
-    case("enter-multiline-newline", ("type", "nihao"), expect("", "nihao"), ("key", "enter"),
+    case("enter-multiline-newline", ("type", "nihao"), expect("", "ni hao"), ("key", "enter"),
          expect("你好\n", ""), field="multiline"),
     case("no-learning-field",
          ("type", "shi"), expect("", "shi"), ("cand", 2), expect("十", ""),
          ("field", "text"), ("type", "shi"), expect("", "shi"), ("shot", "candidates"), ("key", "space"),
          expect("是", ""), field="nolearn"),
-    case("logcat-has-no-input", ("type", "nihao"), expect("", "nihao"), ("key", "space"), expect("你好", ""),
+    case("logcat-has-no-input", ("type", "nihao"), expect("", "ni hao"), ("key", "space"), expect("你好", ""),
          ("call", lambda s: s.check_log(["nihao", "ni hao", "你好"]))),
 
     chinese_field("short_message"),
@@ -210,13 +209,13 @@ CASES = [
          ("key", "space"), expect("你好, ", "")),
     case("clipboard-full-history-keeps-newest",
          ("copy", *[f"clip{i:02d}" for i in range(1, 53)]), ("clipboard", {"first": "clip52"}),
-         prefs={**RECORDING, "clipboard_limit": 50}),
+         prefs={"clipboard_limit": 50}),
     case("clipboard-skips-sensitive-clip", ("copy_sensitive", "topsecret"), ("copy", "plainclip"),
-         ("clipboard", {"present": ["plainclip"], "absent": ["topsecret"]}), prefs=RECORDING),
-    case("clipboard-off-applies-at-once", ("toggle_setting", *CLIPBOARD_HISTORY, "false"), ("field", "text"),
-         ("copy", "afteroff"), ("toolbar", "clipboard"), ("wait_text", "剪贴板历史没有打开"), prefs=RECORDING),
+         ("clipboard", {"present": ["plainclip"], "absent": ["topsecret"]})),
+    case("clipboard-off-applies-at-once", ("copy", "beforeoff"), ("toggle_setting", *CLIPBOARD_HISTORY, "false"),
+         ("field", "text"), ("copy", "afteroff"), ("clipboard", {"present": ["beforeoff"], "absent": ["afteroff"]})),
     case("clipboard-on-applies-at-once", ("toggle_setting", *CLIPBOARD_HISTORY, "true"), ("field", "text"),
-         ("copy", "afteron"), ("clipboard", {"present": ["afteron"]}), prefs={"utility.clipboard_history": False}),
+         ("copy", "afteron"), ("clipboard", {"present": ["afteron"]}), prefs={"clipboard_enabled": False}),
     *[case(f"private-{field.replace('_', '-')}-records-nothing",
            ("copy", "hiddenclip"), ("toolbar", "emoji"), ("wait_text", "ABC"), ("picker", 0), ("tap_text", "ABC"),
            ("wait_gone", "panel_container"), ("type", keys), ("key", "space"), expect(typed, ""),
@@ -226,30 +225,30 @@ CASES = [
            ("pref", "emoji", lambda v: not v, "stays empty", "msime_recent"),
            ("type", "nihao"), ("key", "space"),
            ("pref", "stats_chars", lambda v: v not in (None, "0"), "counts again after leaving"),
-           field=field, prefs=RECORDING)
+           field=field)
       for field, keys, typed in (("password", "ab", "😀ab "), ("nolearn", "nihao", "😀你好"))],
     *[case(f"password-direct-with-{name}-settings", ("layout", "qwerty"),
            ("type", "ab"), ("swipe_key", "q", "down"), ("key", ","), ("key", "space"),
            expect("ab1, ", ""), ("shot", "typed"), field="password", prefs=prefs)
       for name, prefs in (("nine-key", NINE), ("zhuyin", ZHUYIN))],
     case("password-language-switch-stays-local",
-         ("key", "lang"), ("type", "nihao"), expect("", "nihao"),
+         ("key", "lang"), ("type", "nihao"), expect("", "ni hao"),
          ("field", "text"), ("type", "nihao"), expect("", "nihao"),
          ("field", "password"), ("type", "ab"), expect("ab", ""),
          field="password", prefs={"english_mode": True}),
     case("vibrate-with-duration",
-         ("call", lambda s: s.note_vibrations()), ("type", "nihao"), expect("", "nihao"),
+         ("call", lambda s: s.note_vibrations()), ("type", "nihao"), expect("", "ni hao"),
          ("call", lambda s: s.expect_vibration(50)), prefs={"haptic_mode": 1, "vibrate_ms": 50}),
     case("swipe-while-composing-types-letter", ("type", "ni"), expect("", "ni"), ("swipe_key", "a", "down"),
-         expect("", "nia")),
+         expect("", "ni a")),
     case("swipe-when-idle-types-symbol", ("swipe_key", "a", "down"), expect("@", "")),
-    case("insert-while-composing-comma", ("type", "nihao"), expect("", "nihao"), ("key", ","),
+    case("insert-while-composing-comma", ("type", "nihao"), expect("", "ni hao"), ("key", ","),
          expect("你好，", "")),
-    case("insert-while-composing-long-press", ("type", "nihao"), expect("", "nihao"), ("hold_key", "a"),
+    case("insert-while-composing-long-press", ("type", "nihao"), expect("", "ni hao"), ("hold_key", "a"),
          expect("你好A", "")),
     case("insert-while-composing-nine-key-digit", ("type", "64426"), expect("", "64426"),
          ("swipe_key", "2", "up"), expect("你好2", ""), prefs=NINE),
-    case("insert-while-composing-emoji", ("type", "nihao"), expect("", "nihao"), ("hold_key", "enter"),
+    case("insert-while-composing-emoji", ("type", "nihao"), expect("", "ni hao"), ("hold_key", "enter"),
          ("wait_text", "ABC"), ("picker", 0), expect("你好😀", "")),
     case("quick-phrase-applies-at-once", ("add_phrase", "bvbq", "phrasehello"), ("field", "text"),
          ("type", "bvbq"), expect("", "bvbq"), ("shot", "candidates"), ("key", "space"),

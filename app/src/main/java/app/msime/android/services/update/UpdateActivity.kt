@@ -11,9 +11,11 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import app.msime.android.R
+import app.msime.android.credentials.CredentialVault
 import app.msime.android.net.Cancellation
+import app.msime.android.net.DiagnosticNetLog
 import app.msime.android.net.NetClient
-import app.msime.android.services.DiagnosticNetLog
+import app.msime.android.net.NetworkGate
 import app.msime.android.settings.SettingsStore
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
@@ -41,12 +43,13 @@ class UpdateActivity : AppCompatActivity() {
             check.isEnabled = false
             return
         }
+        val log = DiagnosticNetLog.of(this)
         val client = NetClient(
             SettingsStore(this),
-            { _, _ -> null },
+            NetworkGate.BUTTONS_ONLY,
             mainExecutor,
-            DiagnosticNetLog.of(this),
-            credentials = null
+            log,
+            credentials = CredentialVault.open(this)
         )
         check.setOnClickListener {
             check.isEnabled = false

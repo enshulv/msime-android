@@ -13,12 +13,6 @@ sealed interface Surface {
 
     data object Menu : Surface
 
-    data object Symbols : Surface
-
-    data object Emoji : Surface
-
-    data object Clipboard : Surface
-
     data class Custom(val panel: KeyboardPanel) : Surface
 
     val custom: KeyboardPanel?
