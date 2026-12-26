@@ -25,5 +25,5 @@ data class CandidateStyle(
 
     fun scaledSp(atDefaultSize: Float): Float = atDefaultSize * fontSizeSp / DEFAULT_SIZE_SP
 
-    fun textColor(chosen: Boolean, theme: Int): Int = (if (chosen) firstTextColor else null) ?: textColor ?: theme
+    fun textColor(first: Boolean, theme: Int): Int = (if (first) firstTextColor else null) ?: textColor ?: theme
 }

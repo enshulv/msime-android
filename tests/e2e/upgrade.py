@@ -16,11 +16,86 @@ import driver  # noqa: E402
 
 RETIRED = "./files/dict/*.dict"
 PACKED_IN_APK = "assets/dict/"
-JOURNAL = "./files/userdata/journal.tsv"
+USERDATA = "./files/userdata/"
+JOURNALS = ("journal.prev.tsv", "journal.tsv")
+STORE_FILES = (USERDATA + "journal*.tsv", USERDATA + "snapshot*.tsv")
+KNOWN_RENAME = ("app.msime.android.core.MsimeInputService", "app.msime.android.MSIMEInputService")
 
 
-def records(journal):
-    return ["\t".join(line.split("\t")[1:-1]) for line in journal if not line.startswith("H\t")]
+def service_class(keyboard):
+    if not keyboard:
+        return None
+    package, _, name = keyboard.partition("/")
+    return package + name if name.startswith(".") else name
+
+
+def format_of(userdata):
+    headers = [line.split("\t") for lines in userdata.values() for line in lines if line.startswith("H\t")]
+    return max((int(h[2]) for h in headers if len(h) > 2 and h[2].isdigit()), default=1)
+
+
+def apply(state, record):
+    kind, *rest = record.split("\t")
+    if kind == "entry":
+        word = tuple(rest[:3])
+        state[("词", *word)] = (int(rest[3]), rest[5])
+        state.pop(("删除标记", *word), None)
+    elif kind in ("delete", "remove"):
+        word = tuple(rest[:3])
+        state.pop(("词", *word), None)
+        state.pop(("删除标记", *word), None)
+        if kind == "delete":
+            state[("删除标记", *word)] = None
+    elif kind == "phrase":
+        state[("短语", *rest[:2])] = int(rest[2])
+    elif kind == "phrase-remove":
+        state.pop(("短语", *rest[:2]), None)
+    elif kind in ("fix", "count"):
+        name = ("固定位置" if kind == "fix" else "上下文次数", *rest[:4])
+        state.pop(name, None)
+        if int(rest[4]):
+            state[name] = int(rest[4])
+
+
+def words(userdata):
+    state, covered = {}, 0
+    for line in userdata.get("snapshot.tsv", []):
+        fields = line.split("\t")
+        if fields[0] == "H":
+            covered = int(fields[4])
+        elif line and fields[0] != "E":
+            apply(state, line.rsplit("\t", 1)[0])
+    for name in JOURNALS:
+        for line in userdata.get(name, []):
+            if not line or line.startswith("H\t"):
+                continue
+            sequence, records = line.rsplit("\t", 1)[0].split("\t", 1)
+            if int(sequence) > covered:
+                for record in records.split("\x1e"):
+                    apply(state, record)
+    return state
+
+
+def lost_words(before, after):
+    converted = format_of(after) > format_of(before)
+    old, new = words(before), words(after)
+    out = []
+    for name, value in old.items():
+        found = [new[name]] if name in new else []
+        if not found and converted and name[0] in ("词", "删除标记"):
+            found = [v for k, v in new.items() if k[0] == name[0] and k[2:] == name[2:]]
+        item = " ".join(name)
+        if not found:
+            out.append({"where": "用户词记录", "item": item, "old": value, "new": None})
+        elif name[0] == "词":
+            weight, origin = value
+            kept = [(w, o) for w, o in found if w >= weight and (o == origin or converted
+                    and (origin, o) == ("added", "learned"))]
+            if not kept:
+                out.append({"where": "用户词记录", "item": item, "old": value, "new": found[0]})
+        elif name[0] == "固定位置" and found[0] != value or name[0] in ("短语", "上下文次数") and found[0] < value:
+            out.append({"where": "用户词记录", "item": item, "old": value, "new": found[0]})
+    return out
 
 
 def renamed_keys(contracts=Path(__file__).resolve().parents[2] / "contracts" / "settings"):
@@ -31,6 +106,25 @@ def renamed_keys(contracts=Path(__file__).resolve().parents[2] / "contracts" / "
             if old and old != setting.get("storage"):
                 renamed[old] = setting["storage"]
     return renamed
+
+
+def read_userdata(run):
+    folder = USERDATA.rstrip("/")
+    listing = f"if [ -d {folder} ]; then find {folder} -type f -exec stat -c '%s %y %i %n' {{}} +; fi"
+
+    def stamped():
+        return sorted(line for line in run(listing).splitlines() if line.split(" ")[-1].startswith(USERDATA))
+
+    def read():
+        before = stamped()
+        paths = [line.split(" ")[-1] for line in before]
+        contents = {path: run(f"cat '{path}'") for path in paths}
+        if stamped() != before:
+            raise ValueError("user data changed while it was read")
+        return contents
+
+    contents = driver.read_settled(read, dict, USERDATA, lambda: run(f"ls -la {USERDATA}"))
+    return {path[len(USERDATA):]: text.replace("\r", "").split("\n") for path, text in contents.items()}
 
 
 def lost(before, after, renamed=None):
@@ -47,11 +141,10 @@ def lost(before, after, renamed=None):
             have = set(after["databases"].get(database, {}).get(table, []))
             out += [{"where": f"{database}:{table}", "item": row, "old": row, "new": None}
                     for row in rows if row not in have]
-    have = set(records(after.get("journal", [])))
-    out += [{"where": "用户词记录", "item": row, "old": row, "new": None}
-            for row in records(before.get("journal", [])) if row not in have]
+    out += lost_words(before.get("userdata", {}), after.get("userdata", {}))
     out += [{"where": "files", "item": name, "old": "present", "new": None}
-            for name in before["files"] if name not in after["files"] and not fnmatch.fnmatch(name, RETIRED)]
+            for name in before["files"] if name not in after["files"]
+            and not any(fnmatch.fnmatch(name, allowed) for allowed in (RETIRED, *STORE_FILES))]
     return out
 
 
@@ -95,26 +188,32 @@ class App:
     def adb(self, *args):
         return self.device.adb(*args, timeout=600).decode(errors="replace")
 
+    def keyboard(self):
+        return driver.keyboard_of(self.adb("shell", "ime", "list", "-a", "-s"), self.package)
+
     def default_ime(self):
         return self.adb("shell", "settings", "get", "secure", "default_input_method").strip()
 
     def snapshot(self):
         driver.become_root(self.adb)
         self.adb("shell", "am", "force-stop", self.package)
-        files = [line for line in self.adb("shell", f"cd {self.home} && find . -type f ! -path './cache/*' "
-                                           "! -path './code_cache/*'").splitlines() if line]
+        def run(command):
+            return self.adb("shell", f"cd {self.home} && {command}")
+
+        found = [line for line in run("find . -type f ! -path './cache/*' ! -path './code_cache/*'").splitlines()
+                 if line]
+        files = sorted({path.removesuffix(".bak") if path.startswith("./shared_prefs/") else path for path in found})
         prefs, databases = {}, {}
         for path in files:
             if path.startswith("./shared_prefs/") and path.endswith(".xml"):
-                root = ET.fromstring(self.adb("shell", f"cat '{self.home}/{path}'"))
+                root = driver.read_prefs(run, path.removeprefix("./"))
                 prefs[Path(path).name] = {
                     n.get("name"): n.get("value", n.text or "|".join(sorted(c.text or "" for c in n))) for n in root}
             elif path.endswith(".db"):
                 tables = self.adb("shell", f"sqlite3 '{self.home}/{path}' .tables").split()
                 databases[path] = {t: self.adb("shell", f"sqlite3 '{self.home}/{path}' 'select * from \"{t}\"'")
                                    .splitlines() for t in tables}
-        journal = self.adb("shell", f"cat '{self.home}/{JOURNAL}'").splitlines() if JOURNAL in files else []
-        return {"files": files, "prefs": prefs, "databases": databases, "journal": journal}
+        return {"files": files, "prefs": prefs, "databases": databases, "userdata": read_userdata(run)}
 
 
 def main(argv=None):
@@ -137,11 +236,14 @@ def check(args):
     out = Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     app = App(args.adb, args.serial, args.package)
-    ime = args.package + "/" + driver.IME.split("/", 1)[1]
     before = app.snapshot()
     app.adb("shell", "am", "wait-for-broadcast-idle")
     for other in app.adb("shell", "ime", "list", "-a", "-s").split():
         app.adb("shell", "ime", "enable", other)
+    ime = app.keyboard()
+    if not ime:
+        print(f"FAIL: 升级前系统没有列出 {args.package} 的默认输入法候选")
+        return 1
     app.adb("shell", "ime", "enable", ime)
     app.adb("shell", "ime", "set", ime)
     set_before = app.default_ime()
@@ -161,14 +263,20 @@ def check(args):
     after = app.snapshot()
     shipped = shipped_dictionaries(args.new)
     missing = lost(before, after, renamed_keys()) + unswapped(after, shipped)
-    if set_after != ime:
+    installed = app.keyboard()
+    renamed = (service_class(ime), service_class(installed)) == KNOWN_RENAME
+    if renamed:
+        print(f"输入法组件改名 {ime} -> {installed}，系统会清掉默认输入法，按已知例外不计")
+    elif installed != ime:
+        missing.append({"where": "默认输入法", "item": "组件名", "old": ime, "new": installed})
+    elif set_after != ime:
         missing.append({"where": "默认输入法", "item": "default_input_method", "old": ime, "new": set_after})
     for name, value in (("before", before), ("after", after), ("lost", missing)):
         (out / f"{name}.json").write_text(json.dumps(value, ensure_ascii=False, indent=1), encoding="utf-8")
     if not shipped:
         print("FAIL: 新包里没有词库，什么也没核对到")
         return 1
-    if not records(before.get("journal", [])):
+    if not words(before.get("userdata", {})):
         print("FAIL: 旧版里没有用户词记录，什么也没核对到")
         return 1
     if not before["prefs"] and not before["databases"]:

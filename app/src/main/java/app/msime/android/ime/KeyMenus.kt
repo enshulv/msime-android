@@ -5,9 +5,17 @@
 package app.msime.android.ime
 
 import android.view.View
+import app.msime.android.R
 import app.msime.android.keyboard.KeyPopup
+import app.msime.android.keyboard.KeyboardView
+import app.msime.android.keyboard.PunctuationMarks
 
-class KeyMenus(private val popup: () -> KeyPopup?, private val anchor: () -> View?, private val actions: Actions) {
+class KeyMenus(
+    private val popup: () -> KeyPopup?,
+    private val anchor: () -> View?,
+    private val actions: Actions,
+    private val text: (Int) -> String
+) {
     class Actions(
         val chinese: () -> Boolean,
         val toggleLanguage: () -> Unit,
@@ -16,34 +24,62 @@ class KeyMenus(private val popup: () -> KeyPopup?, private val anchor: () -> Vie
         val symbols: () -> Unit,
         val hide: () -> Unit,
         val settings: () -> Unit,
-        val dictionary: () -> Unit
+        val dictionary: () -> Unit,
+        val punctuate: (Char) -> Unit,
+        val japanese: () -> Boolean
     )
 
     fun space() = show(
-        KeyPopup.MenuItem(if (actions.chinese()) "切换为英文" else "切换为中文", actions.toggleLanguage),
-        KeyPopup.MenuItem("剪贴板", actions.clipboard),
-        KeyPopup.MenuItem("表情", actions.emoji),
-        KeyPopup.MenuItem("符号", actions.symbols),
-        KeyPopup.MenuItem("收起键盘", actions.hide),
-        KeyPopup.MenuItem("设置", actions.settings)
+        KeyPopup.MenuItem(
+            text(if (actions.chinese()) R.string.menu_to_english else R.string.menu_to_chinese),
+            actions.toggleLanguage
+        ),
+        KeyPopup.MenuItem(text(R.string.menu_clipboard), actions.clipboard),
+        KeyPopup.MenuItem(text(R.string.menu_emoji), actions.emoji),
+        KeyPopup.MenuItem(text(R.string.menu_symbols), actions.symbols),
+        KeyPopup.MenuItem(text(R.string.menu_hide), actions.hide),
+        KeyPopup.MenuItem(text(R.string.menu_settings), actions.settings)
     )
 
-    fun punctuation() = show(
-        KeyPopup.MenuItem("表情", actions.emoji),
-        KeyPopup.MenuItem("符号", actions.symbols),
-        KeyPopup.MenuItem("剪贴板", actions.clipboard),
-        KeyPopup.MenuItem("快捷短语", actions.dictionary)
+    fun punctuation() = unlessJapanese(
+        KeyPopup.MenuItem(text(R.string.menu_emoji), actions.emoji),
+        KeyPopup.MenuItem(text(R.string.menu_symbols), actions.symbols),
+        KeyPopup.MenuItem(text(R.string.menu_clipboard), actions.clipboard),
+        KeyPopup.MenuItem(text(R.string.menu_phrases), actions.dictionary)
     )
 
-    fun symbols() = show(
-        KeyPopup.MenuItem("符号", actions.symbols),
-        KeyPopup.MenuItem("表情", actions.emoji),
-        KeyPopup.MenuItem("剪贴板", actions.clipboard)
-    )
+    fun symbols() {
+        val entries = arrayOf(
+            KeyPopup.MenuItem(text(R.string.menu_symbols), actions.symbols),
+            KeyPopup.MenuItem(text(R.string.menu_emoji), actions.emoji),
+            KeyPopup.MenuItem(text(R.string.menu_clipboard), actions.clipboard)
+        )
+        if (actions.japanese()) return unlessJapanese(*entries)
+        val chinese = (anchor() as? KeyboardView)?.showsChineseMarks == true
+        val marks = PunctuationMarks.BUBBLE.map { mark ->
+            KeyPopup.MenuItem(PunctuationMarks.face(mark, chinese)) { actions.punctuate(mark) }
+        }
+        show(marks + entries, BUBBLE_COLUMNS)
+    }
 
-    private fun show(vararg items: KeyPopup.MenuItem) {
+    private fun unlessJapanese(vararg items: KeyPopup.MenuItem) {
+        if (!actions.japanese()) return show(*items)
+        val marks = JAPANESE_MARKS.map { (face, mark) -> KeyPopup.MenuItem(face) { actions.punctuate(mark) } }
+        show(*marks.toTypedArray())
+    }
+
+    fun languages(items: List<KeyPopup.MenuItem>) = show(*items.toTypedArray())
+
+    private fun show(vararg items: KeyPopup.MenuItem) = show(items.asList(), 1)
+
+    private fun show(items: List<KeyPopup.MenuItem>, columns: Int) {
         val target = popup() ?: return
         val view = anchor() ?: return
-        target.showMenu(view, ArrayList(items.asList()))
+        target.showMenu(view, ArrayList(items), columns)
+    }
+
+    private companion object {
+        const val BUBBLE_COLUMNS = 7
+        val JAPANESE_MARKS = listOf("？" to '?', "！" to '!', "「" to '[', "」" to ']', "・" to '/', "〜" to '~')
     }
 }
