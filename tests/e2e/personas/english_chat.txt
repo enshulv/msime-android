@@ -1,0 +1,25 @@
+# 自编内容，不含真实个人信息。以英文为主的聊天。
+e001 | say:hello
+e002 | say:are_you_free_tonight
+e003 | say:see_you_at_the_office
+e004 | say:sounds_good_to_me
+e005 | say:i_will_be_there_in_ten_minutes
+e006 | say:can_you_send_me_the_file
+e007 | say:thanks_a_lot
+e008 | say:no_problem
+e009 | say:let_us_meet_on_friday
+e010 | say:the_meeting_moved_to_three
+e011 | 好的:haode ， say:see_you
+e012 | say:ok 收到:shoudao
+e013 | say:sorry_for_the_late_reply
+e014 | say:could_you_check_this_again
+e015 | say:i_think_we_should_wait
+e016 | say:what_time_works_for_you
+e017 | 这个:zhege say:deadline 是:shi 周五:zhouwu
+e018 | say:happy_birthday
+e019 | say:please_call_me_back
+e020 | say:we_are_almost_done nl say:will_update_you_soon
+e021 | say:good_morning emoji:😀
+e022 | say:do_not_forget_the_keys
+e023 | say:where_are_you
+e024 | say:on_my_way

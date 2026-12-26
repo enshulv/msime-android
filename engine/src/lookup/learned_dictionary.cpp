@@ -1,0 +1,121 @@
+#include "lookup/learned_dictionary.h"
+
+#include <algorithm>
+
+namespace msime {
+
+namespace {
+
+bool heavier(const WordItem *a, const WordItem *b) {
+    if (a->score_weight() != b->score_weight()) return a->score_weight() > b->score_weight();
+    return a->value < b->value;
+}
+
+bool stands_alone(const UserWord &word) {
+    return word.origin != learning::Origin::Learned || word.unpinned;
+}
+
+} // namespace
+
+const Dictionary &LearnedDictionary::bind(const Dictionary &base, const UserDictionary *user, DictionaryKind kind) {
+    if (!user) return base;
+    if (base_ != &base || user_ != user || kind_ != kind || user_revision_ != user->revision() ||
+        base_revision_ != base.revision()) {
+        by_key_.clear();
+        by_jp_.clear();
+        by_prefix_.clear();
+        items_.clear();
+        base_ = &base;
+        user_ = user;
+        kind_ = kind;
+        user_revision_ = user->revision();
+        base_revision_ = base.revision();
+    }
+    return *this;
+}
+
+std::vector<const WordItem *> LearnedDictionary::merge(const std::vector<const WordItem *> &base,
+                                                       const std::vector<const UserWord *> &words) const {
+    std::unordered_map<std::string, const UserWord *> pending;
+    for (const UserWord *word : words) pending.emplace(word->key + '\t' + word->value, word);
+    std::vector<const WordItem *> out;
+    out.reserve(base.size() + words.size());
+    for (const WordItem *item : base) {
+        const auto found = pending.find(item->key + '\t' + item->value);
+        if (found == pending.end()) {
+            out.push_back(item);
+            continue;
+        }
+        if (!found->second->deleted) {
+            items_.push_back(*item);
+            items_.back().effective = effective_weight(*found->second, item->total_weight());
+            items_.back().unpinned = found->second->unpinned.value_or(-1);
+            out.push_back(&items_.back());
+        }
+        pending.erase(found);
+    }
+    for (const auto &item : pending) {
+        const UserWord &word = *item.second;
+        if (word.deleted || !stands_alone(word)) continue;
+        items_.push_back(WordItem{word.key, word.jp, word.value, 0, 0, word.weight});
+        items_.back().added = word.origin == learning::Origin::Added || word.unpinned;
+        items_.back().unpinned = word.unpinned.value_or(-1);
+        out.push_back(&items_.back());
+    }
+    std::sort(out.begin(), out.end(), heavier);
+    return out;
+}
+
+const std::vector<const WordItem *> &LearnedDictionary::cached(Cache &cache, const std::string &key,
+                                                               const std::vector<const WordItem *> &base,
+                                                               const std::vector<const UserWord *> &words) const {
+    if (words.empty()) return base;
+    const auto found = cache.find(key);
+    if (found != cache.end()) return found->second;
+    return cache.emplace(key, merge(base, words)).first->second;
+}
+
+const std::vector<const WordItem *> &LearnedDictionary::lookup(const std::string &key) const {
+    return cached(by_key_, key, base_->lookup(key), user_->at_key(kind_, key));
+}
+
+const std::vector<const WordItem *> &LearnedDictionary::lookup_jp(const std::string &jp) const {
+    return cached(by_jp_, jp, base_->lookup_jp(jp), user_->at_jp(kind_, jp));
+}
+
+std::vector<const WordItem *>
+LearnedDictionary::merge_prefix(const std::string &prefix, size_t limit,
+                                std::vector<const WordItem *> (Dictionary::*find)(const std::string &, size_t) const,
+                                const std::string &wanted) const {
+    const std::vector<const UserWord *> words = user_->with_prefix(kind_, wanted);
+    if (words.empty()) return (base_->*find)(prefix, limit);
+    const std::string slot = std::to_string(limit) + (wanted == prefix ? 'r' : 's') + prefix;
+    const auto found = by_prefix_.find(slot);
+    if (found != by_prefix_.end()) return found->second;
+    const size_t deletions = static_cast<size_t>(
+        std::count_if(words.begin(), words.end(), [](const UserWord *word) { return word->deleted; }));
+    std::vector<const WordItem *> out = merge((base_->*find)(prefix, limit + deletions), words);
+    for (size_t i = out.size(); i > limit; --i) {
+        if (!out[i - 1]->added) out.erase(out.begin() + static_cast<std::ptrdiff_t>(i - 1));
+    }
+    by_prefix_.emplace(slot, out);
+    return out;
+}
+
+bool LearnedDictionary::has_prefix(const std::string &prefix) const {
+    if (base_->has_prefix(prefix)) return true;
+    const std::vector<const UserWord *> words = user_->with_prefix(kind_, prefix);
+    return std::any_of(words.begin(), words.end(),
+                       [](const UserWord *word) { return !word->deleted && stands_alone(*word); });
+}
+
+std::vector<const WordItem *> LearnedDictionary::lookup_prefix(const std::string &key, size_t limit) const {
+    if (key.empty()) return {};
+    return merge_prefix(key, limit, &Dictionary::lookup_prefix, key + "'");
+}
+
+std::vector<const WordItem *> LearnedDictionary::lookup_raw_prefix(const std::string &prefix, size_t limit) const {
+    return merge_prefix(prefix, limit, &Dictionary::lookup_raw_prefix, prefix);
+}
+
+} // namespace msime

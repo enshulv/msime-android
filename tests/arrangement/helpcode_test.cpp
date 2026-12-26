@@ -9,6 +9,7 @@ int main(int argc, char **argv) {
         {
             std::string table_path = dict_dir + "/../helpcode/ziranma.txt";
             CHECK(msime_set_helpcode(s, table_path.c_str()) == 1);
+            CHECK(msime_set_option_by_key(s, "helpcode.quanpin_helpcode", 1) == 1);
             // 全拼 + 单码大写：阿(ek) -> aE 优先「阿」
             msime_clear(s);
             type_letters(s, "aE");
@@ -26,6 +27,11 @@ int main(int argc, char **argv) {
             std::printf("helpcode ayiE -> %s\n", join_candidates(s, 4).c_str());
             CHECK(has_candidate(s, "阿姨"));
             CHECK(std::string(msime_candidate_text(s, 0)) == "阿姨");
+            msime_clear(s);
+            type_letters(s, "AEK");
+            CHECK(std::string(msime_candidate_text(s, 0)) == "AEK");
+            CHECK(std::string(msime_candidate_source(s, 0)) == "raw");
+            CHECK(std::string(msime_candidate_text(s, 1)) == "阿");
             // 取消辅助码后恢复正常
             msime_clear(s);
             type_letters(s, "aE");

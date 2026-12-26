@@ -50,7 +50,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/noto_sans_sc_medium"
-                        android:text="@string/brand_zh"
+                        android:text="@string/app_name"
                         android:textColor="?attr/colorOnSurface"
                         android:textSize="22sp" />
 
@@ -58,7 +58,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/noto_sans_sc_regular"
-                        android:text="msime-android · C++ 原生引擎"
+                        android:text="@string/home_subtitle"
                         android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -75,7 +75,7 @@
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="点这里试试水杉输入法键盘">
+                    android:hint="@string/home_try_hint">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/test_input"
@@ -93,7 +93,7 @@
                 android:paddingStart="8dp"
                 android:paddingTop="6dp"
                 android:paddingBottom="6dp"
-                android:text="开始使用" />
+                android:text="@string/home_start" />
 
             <com.google.android.material.card.MaterialCardView
                 style="@style/MsimeCard"
@@ -114,7 +114,7 @@
                 android:layout_marginTop="4dp"
                 android:lineSpacingExtra="3dp"
                 android:paddingHorizontal="8dp"
-                android:text="全拼 / 双拼 / 九宫格 / 14键 / 18键 / 五笔 / 注音\n简拼混输 · 整句 · 模糊音 · 辅助码 · 用户词库\n剪贴板 · 符号 · Emoji · 快捷短语 · 日期时间 · V 模式\n\n提示：长按字母弹出符号面板（fcitx5 风格）；字母键上下滑动输入角标符号；\n长按候选可置顶 / 删除 / 复制；点击候选条 ⌄ 展开候选网格；\n长按逗号 / 空格 / 回车弹出菜单；空格左右滑动翻页或移动光标。"
+                android:text="@string/home_overview"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="12sp" />
         </LinearLayout>

@@ -60,9 +60,9 @@ int main(int argc, char **argv) {
         CHECK(submit(s, "cloud", "你好") == 1);
         CHECK(listing(s) == local);
 
-        const char *builtin[] = {"quanpin", "jianpin",  "fuzzy",   "sentence", "prefix", "completion",
-                                 "user",    "ninekey",  "english", "raw",      "symbol", "emoji",
-                                 "kaomoji", "datetime", "phrase",  "vmode"};
+        const char *builtin[] = {"quanpin",      "jianpin", "fuzzy",    "sentence", "prefix", "completion",
+                                 "gridfiltered", "user",    "ninekey",  "english",  "raw",    "symbol",
+                                 "emoji",        "kaomoji", "datetime", "phrase",   "vmode"};
         for (const char *source : builtin) CHECK(submit(s, source, "冒名") == 0);
         CHECK(submit(s, "", "空来源") == 0);
         CHECK(submit(s, "cloud", "") == 0);
@@ -91,7 +91,7 @@ int main(int argc, char **argv) {
         CHECK(std::string(msime_candidate_text(s, 1)) == "乙");
         CHECK(std::string(msime_candidate_source(s, 1)) == "cloud");
         CHECK(std::string(msime_candidate_text(s, 2)) == "甲");
-        CHECK(find(s, "丙") == 5);
+        CHECK(find(s, "丙") == 4);
 
         msime_clear(s);
         type_letters(s, "nihao");
@@ -104,7 +104,7 @@ int main(int argc, char **argv) {
         CHECK(msime_withdraw_candidate(s, msime_composition_version(s), "ai") == 0);
         CHECK(msime_withdraw_candidate(s, msime_composition_version(s), "cloud") == 1);
         CHECK(listing(s) == local);
-        CHECK(submit(s, "cloud", "越界", 2) == 0);
+        CHECK(submit(s, "cloud", "越界", 3) == 0);
         submit(s, "cloud", "先");
 
         const unsigned long long before_pin = msime_composition_version(s);
@@ -119,14 +119,15 @@ int main(int argc, char **argv) {
         CHECK(words == 1);
 
         type_letters(s, "nihao");
-        CHECK(find(s, "先") == -1);
+        CHECK(find(s, "先") >= 0);
         CHECK(find(s, "后") == -1);
 
         for (int i = 0; i < 120; ++i) {
             const std::string source = "source" + std::to_string(i);
             submit(s, source.c_str(), ("批量" + std::to_string(i)).c_str());
         }
-        CHECK(msime_candidate_count(s) == 96);
+        CHECK(msime_candidate_count(s) == 96 + 1);
+        CHECK(find(s, "先") >= 0);
         CHECK(std::string(msime_candidate_text(s, 0)) == "拟好");
 
         msime_clear(s);

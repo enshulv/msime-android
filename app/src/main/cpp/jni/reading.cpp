@@ -1,3 +1,4 @@
+#include "msime/capi/modes.h"
 #include "support.h"
 
 using namespace msime_jni;
@@ -22,8 +23,9 @@ JNIEXPORT jbooleanArray JNICALL Java_app_msime_android_core_MsimeEngine_nativeRe
                                                                                            jlong handle) {
     MsimeSession *session = session_of(handle);
     int count = msime_reading_count(session);
+    const bool quick_mode = msime_reading_taken_by_mode(session) && msime_active_mode(session) != 0;
     std::vector<jboolean> flags{static_cast<jboolean>(msime_reading_has_helpcode(session)),
-                                static_cast<jboolean>(msime_reading_taken_by_mode(session))};
+                                static_cast<jboolean>(quick_mode)};
     for (int i = 0; i < count; ++i) flags.push_back(static_cast<jboolean>(msime_reading_syllable_complete(session, i)));
     jbooleanArray array = env->NewBooleanArray(static_cast<jsize>(flags.size()));
     env->SetBooleanArrayRegion(array, 0, static_cast<jsize>(flags.size()), flags.data());

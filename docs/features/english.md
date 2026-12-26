@@ -2,7 +2,7 @@
 
 管辖代码：`engine/src/modes/english.cpp`、`engine/src/providers/english.cpp`
 
-<!-- 不在本仓：utility.mixed_candidates general.cn_en_mixed_input_min_chars general.cn_en_mixed_input_first_page_count general.english_candidate_phonetics -->
+<!-- 不在本仓：McD input.english_commit_with_space input.enter_learns_english_word utility.mixed_candidates general.cn_en_mixed_input_min_chars general.cn_en_mixed_input_first_page_count general.english_candidate_phonetics -->
 <!-- 不在本仓：general.english_candidate_translations general.english_candidate_translation_single_sense general.english_candidate_translation_show_pos -->
 
 本规格规定英文状态的候选、短语、大小写、拼写纠错、空格和上屏、回车学词、音标与释义，以及中英混输里英文一侧的取词条件。
@@ -37,7 +37,7 @@
 安卓不另设第三种「英文候选模式」。
 
 - 26 键用语言键进出英文状态。
-- 外接键盘按 `Ctrl+Shift+E`，在中文状态和英文状态之间切换。组字中按下时丢弃组合。日文状态和密码框里不响应，按键交给应用。
+- 外接键盘按 `Ctrl+Shift+E`，在中文状态和英文状态之间切换。组字中按下时的处理见〈边界与失败〉的切换中英文一行。日文状态和密码框里不响应，按键交给应用。
 - 密码框和应用标明不要个性化学习的输入框按[总规格](../spec.md)处理。密码框里字母直接上屏，不组字，没有候选。
 
 ## 英文状态：组合与候选
@@ -136,6 +136,7 @@ Windows 另外用系统拼写检查把纠错词补到 8 个。安卓不做：系
 | 点候选，外接键盘按数字键选词 | 那个候选 | 补 |
 | 回车 | 敲的原文，然后照现有安卓行为执行回车动作 | 不补 |
 | 标点、数字、符号、`'`、`-` | 敲的原文，然后这个字符 | 不补 |
+| 移过高亮后按标点 | 高亮的词，然后这个标点 | 不补，词与标点之间没有空格 |
 
 外接键盘把高亮移到别的词上再按标点时，上屏高亮的词接标点，不补空格。
 
@@ -145,6 +146,8 @@ Windows 另外用系统拼写检查把纠错词补到 8 个。安卓不做：系
 - 上屏文字不以数字开头。
 - 上屏文字不以撇号或空白结尾。
 - 输入框不是网址框或邮箱框。
+
+外接键盘用方向键移过高亮再敲标点时，上屏高亮的那个词和标点，两者之间不补空格。
 
 补的空格和词在同一次上屏里提交。之后再按空格是普通空格，再敲标点时不挪动已补的空格。
 
@@ -318,16 +321,18 @@ Windows 的空格键选高亮候选。安卓的空格键上屏敲的原文：手
 | 英文单词数据缺失 | 英文状态只有原文；中英混输没有英文行 |
 | 短语数据缺失或未下载 | 只出单词 |
 | 音标或释义数据缺失 | 不标注 |
-| 切换语言、切换方案、换输入框 | 丢弃组合 |
+| 组字中切换中英文：全拼、双拼、五笔、英文 | 键入的字母原样留在原来的框里，不带自动分隔符，不学习 |
+| 组字中切换中英文：九宫格（含九宫格英文）、注音、日文、快捷模式 | 丢弃组合，编辑框里不留东西 |
+| 切换方案、换输入框 | 丢弃组合 |
 | 不要个性化学习的输入框 | 候选照常，不学词、不调频 |
 
 ## 数据
 
 | 资源 | 现状 | 来源与许可 | 体积 | 分发 |
 |---|---|---|---|---|
-| 单词表 | 随包 `english.msd`，6 万行，约 1.5 MB | msime-seed-dicts 的 SCOWL 表（保留版权声明）和 rime-ice 英文表（GPL-3.0）；词频来自 Google 词频表（许可以来源页为准） | 不截断约 7.5 万行，约 2.0 MB，压缩后约 0.6 MB | 随包 |
-| 单词释义 | 没有 | [ECDICT](https://github.com/skywind3000/ECDICT)，MIT | 只收单词表里的词，估计 2 MB 左右 | 随包 |
-| 音标 | 没有 | [CMUdict](https://github.com/cmusphinx/cmudict)（BSD-2-Clause），自己转成 IPA | 只收单词表里的词约 4.5 万条，约 1.3 MB | 随包 |
+| 单词表 | 随包 `english.dict`，6 万行，约 1.5 MB | msime-seed-dicts 的 SCOWL 表（保留版权声明）和 rime-ice 英文表（GPL-3.0）；词频来自 Google 词频表（许可以来源页为准） | 不截断约 7.5 万行，约 2.0 MB，压缩后约 0.6 MB | 随包 |
+| 单词释义 | 没有 | [ECDICT](https://github.com/skywind3000/ECDICT)，MIT | 只收 SCOWL 词表里的词，约 1.45 MB（理由见 [translation.md](translation.md) 第 13 节） | 随包 |
+| 音标 | 没有 | [CMUdict](https://github.com/cmusphinx/cmudict)（BSD-2-Clause），自己转成 IPA | 只收 SCOWL 词表里的词，约 3.2 万条、0.74 MB | 随包 |
 | 短语和短语释义 | 没有 | ECDICT，MIT | 约 40 万条。词条约 17 MB，释义约 7 MB，压缩后合计约 8 MB | 按需下载 |
 
 - 现行导出按 6 万行截断。随包词库正好 6 万行，不含种子表里的 github、iphone 等词。现行英文状态另外对每个词只取 3 种写法、扫描约 4000 行就停，所以敲 `c` 出不了 could，敲 `s` 出不了 such。
