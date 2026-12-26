@@ -7,9 +7,15 @@ import org.junit.Test
 import org.w3c.dom.Element
 
 class BackupRulesTest {
-    private val sources = File("src/main/java").walkTopDown().filter { it.extension == "kt" }.map { it.readText() }
+    private val sources = File("src/main/java").walkTopDown()
+        .filter { it.extension == "kt" }
+        .groupBy({ it.nameWithoutExtension }, { it.readText() })
 
-    private val rebuiltFromAssets = setOf("dict", "opencc", "helpcode")
+    private val builtInCopies = setOf("dict", "opencc", "helpcode")
+
+    private val neverLeavesThePhone = setOf("sync", "fonts", "models")
+
+    private val askedAgainOnANewPhone = setOf("msime_consent")
 
     private fun root(path: String): Element =
         DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File(path)).documentElement
@@ -22,34 +28,33 @@ class BackupRulesTest {
         "${it.getAttribute("domain")}:${it.getAttribute("path")}"
     }
 
-    private fun filesTheAppKeeps(): Set<String> {
-        val opened = Regex("""File\((?:context\.)?filesDir, "([^"]+)"\)""")
-        return sources.flatMap { text -> opened.findAll(text).map { it.groupValues[1] } }.toSet() - rebuiltFromAssets
-    }
+    private fun named(pattern: String): List<MatchResult> =
+        sources.values.flatten().flatMap { Regex(pattern).findAll(it).toList() }
 
-    private fun databasesTheAppKeeps(): Set<String> {
-        val opened = Regex("""SQLiteOpenHelper\(\s*context,\s*([A-Z_]+),""")
-        return sources.flatMap { text -> opened.findAll(text).map { it.groupValues[1] } }
-            .flatMap { constant(it) }
-            .toSet()
-    }
-
-    private fun preferencesTheAppKeeps(): Set<String> {
-        val opened = Regex("""getSharedPreferences\(\s*([\w."]+),""")
-        return sources.flatMap { text -> opened.findAll(text).map { it.groupValues[1] } }
-            .flatMap { argument ->
-                val literal = argument.startsWith("\"")
-                if (literal) listOf(argument.trim('"')) else constant(argument.substringAfterLast('.'))
-            }
-            .toSet()
-    }
-
-    private fun constant(name: String): List<String> {
+    private fun constants(owner: String, name: String): List<String> {
+        val searched = sources[owner] ?: sources.values.flatten()
         val declared = Regex("""const val $name = "([^"]+)"""")
-        val values = sources.flatMap { text -> declared.findAll(text).map { it.groupValues[1] } }.toList()
-        check(values.isNotEmpty()) { name }
+        val values = searched.flatMap { text -> declared.findAll(text).map { it.groupValues[1] } }
+        check(values.isNotEmpty()) { "$owner.$name" }
         return values
     }
+
+    private fun resolved(argument: String): List<String> = if (argument.startsWith("\"")) {
+        listOf(argument.trim('"'))
+    } else {
+        constants(argument.substringBeforeLast('.', ""), argument.substringAfterLast('.'))
+    }
+
+    private fun opened(pattern: String): Set<String> = named(pattern).flatMap { resolved(it.groupValues[1]) }.toSet()
+
+    private fun filesTheAppKeeps(): Set<String> =
+        opened("""File\((?:[\w.]+\.)?filesDir, ("[^"$]+"|(?:[A-Z]\w*\.)?[A-Z_]+)\)""") - builtInCopies -
+            neverLeavesThePhone
+
+    private fun preferencesTheAppKeeps(): Set<String> =
+        opened("""getSharedPreferences\(\s*("[^"]+"|(?:[A-Z]\w*\.)?[A-Z_]+),""") - askedAgainOnANewPhone
+
+    private fun databasesTheAppKeeps(): Set<String> = opened("""SQLiteOpenHelper\(\s*context,\s*([A-Z_]+),""")
 
     private val settings = "sharedpref:msime_settings.xml"
 
@@ -65,6 +70,7 @@ class BackupRulesTest {
     @Test
     fun theManifestDeclaresBothRuleSets() {
         val application = root("src/main/AndroidManifest.xml").children().single { it.tagName == "application" }
+        assertEquals("true", application.getAttribute("android:allowBackup"))
         assertEquals("@xml/data_extraction_rules", application.getAttribute("android:dataExtractionRules"))
         assertEquals("@xml/backup_rules", application.getAttribute("android:fullBackupContent"))
     }
@@ -80,6 +86,7 @@ class BackupRulesTest {
     @Test
     fun oldAndroidKeepsTheSameTwoInTheCloudAndTheRestForANewPhone() {
         val rules = root("src/main/res/xml/backup_rules.xml")
+        assertEquals("full-backup-content", rules.tagName)
         assertEquals(userData() + settings, includes(rules).toSet())
         val everywhere = setOf(settings, publishedUserDictionary)
         assertEquals(

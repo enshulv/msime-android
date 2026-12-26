@@ -14,6 +14,10 @@ pixel_dark=Pixel Dark
 nord_dark=Nord Dark
 amoled_black=AMOLED 黑
 transparent_dark=透明深色
+xuanzhi_light=宣纸
+yangliu_light=杨柳青
+qiugui_light=秋桂
+dailan_dark=黛蓝
 ff2e6b4f
 msime_settings
 theme_auto

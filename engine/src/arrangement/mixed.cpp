@@ -1,5 +1,7 @@
 #include "arrangement/mixed.h"
 
+#include "arrangement/arrangement.h"
+
 #include "msime/utf8.h"
 
 #include <algorithm>
@@ -11,7 +13,6 @@ namespace arrangement {
 
 namespace {
 
-constexpr size_t kListLimit = 96;
 constexpr size_t kSingleLetterWords = 24;
 
 enum class Role { Ordinary, Phrase, Latin, Date, DateMenu, English, Emoji, Kaomoji, Symbol, Cloud, Assisted };
@@ -84,9 +85,9 @@ void drop_guesses(MixedSources &sources, const MixedContext &context) {
     words.erase(std::remove_if(words.begin(), words.end(),
                                [&](const Candidate &c) {
                                    if (c.fixed_position > 0 || c.is_user) return false;
-                                   const bool sentence = c.source == source::kSentence;
+                                   const bool sentence = c.source == Source::Sentence;
                                    if (sentence && english_word) return true;
-                                   return (sentence || c.source == source::kJianpin) && latin.count(c.text) > 0;
+                                   return c.source.traits().certainty == Certainty::Guessed && latin.count(c.text) > 0;
                                }),
                 words.end());
 }
@@ -124,8 +125,11 @@ Items place_fixed_words(std::vector<Candidate> words) {
 
 void place_phrases(Items &list, const Items &phrases, int step) {
     size_t at = 0;
+    const auto counted = [step](const Item &item) {
+        return is_unfixed_word(item) && (step == 0 || item.candidate.source.traits().mixing == Mixing::Word);
+    };
     for (int passed = 0; at < list.size(); ++at) {
-        if (is_unfixed_word(list[at]) && passed++ == step) break;
+        if (counted(list[at]) && passed++ == step) break;
     }
     list.insert(position(list, at), phrases.begin(), phrases.end());
 }
@@ -144,7 +148,6 @@ struct English {
     Items lead;
     Items rest;
     Items fixed;
-    Items held;
 };
 
 English split_english(std::vector<Candidate> words, const MixedContext &context) {
@@ -152,13 +155,6 @@ English split_english(std::vector<Candidate> words, const MixedContext &context)
     for (auto &word : words) {
         Items &target = word.fixed_position > 0 ? english.fixed : english.rest;
         target.push_back({std::move(word), Role::English});
-    }
-    if (context.complete_pinyin && context.input.size() < context.shortest_completion) {
-        const auto held = std::stable_partition(english.rest.begin(), english.rest.end(), [&](const Item &item) {
-            return item.candidate.is_user || to_lower_ascii(item.candidate.text) != context.input;
-        });
-        english.held.assign(std::make_move_iterator(held), std::make_move_iterator(english.rest.end()));
-        english.rest.erase(held, english.rest.end());
     }
     if (english.rest.empty()) return english;
     auto first = english.rest.begin();
@@ -214,17 +210,13 @@ void settle_english(Items &list, size_t at, English &english, const MixedContext
 void place_after_anchor(Items &list, MixedSources &sources, English &english, const MixedContext &context,
                         size_t page) {
     Items block;
-    if (!sources.dates.empty() && !context.date_leads) block.push_back({sources.dates.front(), Role::Date});
+    if (!sources.dates.empty()) block.push_back({sources.dates.front(), Role::Date});
     if (sources.date_menu) block.push_back({*sources.date_menu, Role::DateMenu});
     const Items cloud = tagged(std::move(sources.cloud), Role::Cloud);
     const Items second = tagged(std::move(sources.second), Role::Assisted);
     append(block, cloud);
     if (!cloud.empty()) append(block, second);
-    size_t anchor = anchor_of(list);
-    if (!sources.dates.empty() && context.date_leads) {
-        list.insert(position(list, leading_phrases(list)), {sources.dates.front(), Role::Date});
-        ++anchor;
-    }
+    const size_t anchor = anchor_of(list);
     const size_t offset = block.size();
     append(block, english.lead);
     if (cloud.empty()) append(block, second);
@@ -236,32 +228,6 @@ size_t first_word_of(const Items &list) {
     const auto found =
         std::find_if(list.begin(), list.end(), [](const Item &item) { return item.role == Role::Ordinary; });
     return static_cast<size_t>(found - list.begin());
-}
-
-size_t after_words(const Items &list) {
-    const auto word = std::find_if(list.rbegin(), list.rend(), [](const Item &item) {
-        return item.role == Role::Ordinary || item.role == Role::Phrase;
-    });
-    return static_cast<size_t>(list.rend() - word);
-}
-
-void place_held_english(Items &list, const Items &held, size_t page, size_t reserved) {
-    if (held.empty()) return;
-    const size_t slot = page > reserved ? page - reserved : 0;
-    list.insert(position(list, std::min(slot, after_words(list))), held.front());
-}
-
-void place_phrase_hints(Items &list, const Items &hints, size_t page) {
-    size_t slot = page - 1;
-    for (const auto &hint : hints) {
-        const auto same = std::find_if(list.begin(), list.end(),
-                                       [&](const Item &item) { return item.candidate.text == hint.candidate.text; });
-        const bool listed = same != list.end();
-        if (listed && static_cast<size_t>(same - list.begin()) <= slot) continue;
-        if (listed) list.erase(same);
-        list.insert(position(list, slot), hint);
-        slot = std::max(slot + 1, page);
-    }
 }
 
 void place_latin_and_symbol(Items &list, Items group, size_t page) {
@@ -338,7 +304,27 @@ void place_at_page_end(Items &list, Item assisted, const MixedContext &context, 
     flow_in(list, at, {std::move(assisted)}, movable);
 }
 
+std::optional<Candidate> only_row(std::vector<Candidate> rows) {
+    if (rows.empty()) return std::nullopt;
+    return std::move(rows.front());
+}
+
 } // namespace
+
+void put(MixedSources &sources, Blend blend, std::vector<Candidate> rows) {
+    switch (blend) {
+    case Blend::None: return;
+    case Blend::Literal: sources.literal = only_row(std::move(rows)); return;
+    case Blend::Phrase: sources.phrases = std::move(rows); return;
+    case Blend::Latin: sources.latin = std::move(rows); return;
+    case Blend::Date: sources.dates = std::move(rows); return;
+    case Blend::DateMenu: sources.date_menu = only_row(std::move(rows)); return;
+    case Blend::English: sources.english = std::move(rows); return;
+    case Blend::Emoji: sources.emoji = std::move(rows); return;
+    case Blend::Kaomoji: sources.kaomoji = std::move(rows); return;
+    case Blend::Symbol: sources.symbols = std::move(rows); return;
+    }
+}
 
 std::vector<Candidate> arrange(MixedSources sources, const MixedContext &context) {
     size_t page = static_cast<size_t>(std::max(context.page_size, 1));
@@ -346,8 +332,7 @@ std::vector<Candidate> arrange(MixedSources sources, const MixedContext &context
 
     drop_guesses(sources, context);
     deduplicate(sources);
-    if (context.input.size() == 1 && sources.ordinary.size() > kSingleLetterWords)
-        sources.ordinary.resize(kSingleLetterWords);
+    if (context.input.size() == 1) limit_list(sources.ordinary, kSingleLetterWords);
 
     Items list = place_fixed_words(std::move(sources.ordinary));
     place_phrases(list, tagged(std::move(sources.phrases), Role::Phrase), context.phrase_step);
@@ -356,21 +341,14 @@ std::vector<Candidate> arrange(MixedSources sources, const MixedContext &context
 
     const Items emoji = tagged(std::move(sources.emoji), Role::Emoji);
     append(list, english.rest);
-    append(list, english.held, 1);
     append(list, emoji, 1);
     append(list, tagged(std::move(sources.kaomoji), Role::Kaomoji));
     append(list, tagged(std::move(sources.dates), Role::Date), 1);
 
-    const Items hints = tagged(std::move(sources.phrase_hints), Role::Phrase);
-    const size_t hinted = hints.empty() ? 0 : 1;
-    place_held_english(list, english.held, page, (emoji.empty() ? 1 : 2) + hinted);
-
     if (!emoji.empty()) {
         const size_t pinned = fixed_within(english.fixed, page - 1);
-        const size_t after = pinned + hinted;
-        list.insert(position(list, page - 1 > after ? page - 1 - after : 0), emoji.front());
+        list.insert(position(list, page - 1 > pinned ? page - 1 - pinned : 0), emoji.front());
     }
-    place_phrase_hints(list, hints, page);
     insert_fixed(list, std::move(english.fixed));
 
     Items group = tagged(std::move(sources.latin), Role::Latin);
@@ -387,7 +365,11 @@ std::vector<Candidate> arrange(MixedSources sources, const MixedContext &context
     out.reserve(list.size() + 1);
     if (sources.literal) out.push_back(std::move(*sources.literal));
     for (auto &item : list) out.push_back(std::move(item.candidate));
-    if (out.size() > kListLimit) out.resize(kListLimit);
+    limit_list(out, kListLimit);
+    if (sources.trailing_literal && std::none_of(out.begin(), out.end(), [&](const Candidate &c) {
+            return c.text == sources.trailing_literal->text;
+        }))
+        out.push_back(std::move(*sources.trailing_literal));
     return out;
 }
 

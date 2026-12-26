@@ -69,11 +69,15 @@ int main() {
           none[0].consumed_raw == 4);
 
     std::vector<Candidate> corrections = words({{"courage", 1}, {"carriage", 99}});
-    msime::arrangement::arrange_corrections(corrections, "Kerrage");
+    msime::arrangement::arrange_corrections(corrections, "Kerrage", true);
     CHECK(texts(corrections) == "Kerrage|Courage|Carriage");
     CHECK(corrections[0].source == msime::source::kRaw && !corrections[0].marked);
     CHECK(corrections[1].source == msime::source::kEnglishCorrection && corrections[1].marked);
     CHECK(corrections[1].word == "courage" && corrections[1].consumed_raw == 7);
+
+    std::vector<Candidate> unmarked = words({{"courage", 1}});
+    msime::arrangement::arrange_corrections(unmarked, "Kerrage", false);
+    CHECK(unmarked.size() == 2 && unmarked[1].source == msime::source::kEnglishCorrection && !unmarked[1].marked);
 
     std::vector<Candidate> many;
     for (int i = 0; i < 1200; ++i) {

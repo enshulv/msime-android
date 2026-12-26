@@ -1,7 +1,9 @@
+nativeCandidateCaret (J)I static=true
 nativeCandidatePreedit (J)Ljava/lang/String; static=true
 nativeCaret (J)I static=true
 nativeCommit (JI)Ljava/lang/String; static=true
 nativeDeleteForward (J)Ljava/lang/String; static=true
+nativeInputKana (JLjava/lang/String;)Ljava/lang/String; static=true
 nativeLoadDictionary (JLjava/lang/String;)Z static=true
 nativeMoveCaret (JI)Z static=true
 nativeNotice (J)Ljava/lang/String; static=true

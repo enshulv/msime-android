@@ -17,8 +17,6 @@ int main(int argc, char **argv) {
         MsimeSession *s = fixture.s;
         msime_set_fixed_time(s, 2026, 3, 7, 9, 5, 4, 6);
         msime_add_quick_phrase(s, "rq", "短语甲");
-        msime_set_option_by_key(s, "general.emoji_mixed_input", 1);
-        msime_set_option_by_key(s, "general.kaomoji_mixed_input", 1);
 
         struct Case {
             const char *input;
