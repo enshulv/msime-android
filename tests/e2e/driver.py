@@ -564,14 +564,9 @@ class Session:
         self.expect_pref(storage, lambda v: v == wanted, wanted)
         self.shot(f"setting-{storage}")
 
-    def menu_item(self, text):
-        self.toolbar("menu")
-        self.wait_text("收起")
-        self._tap_node(self.scroll_to(text))
-        self._nodes = {}
-
     def add_phrase(self, code, text):
-        self.menu_item("用户词库与短语")
+        self.toolbar("menu")
+        self.tap_text("用户词库与短语")
         self.wait_text("用户词库")
         self.scroll_to("添加快捷短语")
         def fields():

@@ -38,12 +38,25 @@ int main(int argc, char **argv) {
     CHECK(std::string(msime_candidate_text(s, 0)) == "hello");
     for (int i = 1; i < msime_candidate_count(s); ++i) CHECK(std::string(msime_candidate_text(s, i)) != "hello");
     CHECK_LIST(s, "Yzzzq", "zzzq");
-    CHECK(std::string(msime_space(s)) == "zzzq");
+    CHECK(std::string(msime_space(s)) == "zzzq ");
+    CHECK_PREFIX(s, "YHel", "Hel");
+    CHECK(has_candidate(s, "Help"));
+    CHECK(!has_candidate(s, "help"));
+    CHECK_PREFIX(s, "YHEL", "HEL");
+    CHECK(has_candidate(s, "HELP"));
+    enter_keys(s, "Yhel");
+    CHECK(std::string(msime_space(s)) == "hel ");
+    enter_keys(s, "Yhel");
+    CHECK(std::string(msime_select(s, 1)).back() == ' ');
+    msime_set_option_by_key(s, "input.english_commit_with_space", 0);
+    enter_keys(s, "Yhel");
+    CHECK(std::string(msime_space(s)) == "hel");
+    msime_set_option_by_key(s, "input.english_commit_with_space", 1);
     CHECK_PREFIX(s, "YHeL", "HeL");
     enter_keys(s, "Yhel");
     const std::string second = msime_candidate_text(s, 1);
     CHECK(msime_input_digit(s, '2') == 1);
-    CHECK(second == msime_key_commit(s));
+    CHECK(second + " " == msime_key_commit(s));
     CHECK(msime_user_word_count(s) == 0);
     return report();
 }

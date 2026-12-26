@@ -4,18 +4,31 @@
 #include "msime/learning/quick_phrases.h"
 #include "msime/learning/user_dictionary.h"
 
+#include <cstdint>
+#include <functional>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
+#include <vector>
 
 namespace msime {
 namespace learning {
+
+// What the importer of the pre-journal file needs from the dictionaries, in dictionary weight units.
+struct LegacyCatalog {
+    std::function<std::optional<int64_t>(DictionaryKind, const std::string &key, const std::string &text)> weight;
+    std::function<int64_t(DictionaryKind, const std::string &key)> top;
+    std::function<std::vector<std::pair<std::string, int64_t>>(const std::string &text)> pinyin_readings;
+};
 
 class UserData {
   public:
     static std::shared_ptr<UserData> open(const std::string &directory);
     static std::shared_ptr<UserData> open(const std::string &directory, std::shared_ptr<Files> files);
+    static std::shared_ptr<UserData> open_shared(const std::string &directory, std::shared_ptr<Files> files);
 
     ~UserData();
     UserData(const UserData &) = delete;
@@ -24,12 +37,17 @@ class UserData {
     UserDictionary &words() { return words_; }
     QuickPhrases &phrases() { return phrases_; }
 
-    bool import_user_dictionary(const std::string &legacy_path);
+    bool import_user_dictionary(const std::string &legacy_path, const LegacyCatalog &catalog);
     bool import_quick_phrases(std::string_view lines);
 
-  private:
-    UserData(std::unique_ptr<UserJournal> journal, std::shared_ptr<Files> files);
+    bool export_snapshot(const std::string &path);
+    int merge_snapshot(const std::string &path, const std::string &seeds_directory);
+    bool clear();
 
+  private:
+    UserData(const std::string &directory, std::unique_ptr<UserJournal> journal, std::shared_ptr<Files> files);
+
+    std::string directory_;
     std::shared_ptr<Files> files_;
     std::unique_ptr<UserJournal> journal_;
     UserDictionary words_;

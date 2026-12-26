@@ -2,6 +2,7 @@
 
 #include "msime/options.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -16,6 +17,8 @@ struct PunctuationContext {
     bool composing = false;
     bool caps_lock = false;
     uint64_t now_ms = 0;
+    bool japanese = false;
+    size_t highlight = 0;
 };
 
 struct PunctuationEdit {
@@ -36,6 +39,7 @@ class PunctuationPolicy {
     std::optional<PunctuationEdit> space(const SessionOptions &options, const PunctuationContext &context);
     void interrupt();
     void forget_pairs();
+    void deleted(std::string_view before);
     void forget_records();
     void reset();
 
@@ -54,7 +58,7 @@ class PunctuationPolicy {
         uint64_t at_ms;
     };
 
-    std::string mark_for(char key, const SessionOptions &options);
+    std::string mark_for(char key, const SessionOptions &options, bool japanese);
 
     bool next_double_quote_opening_ = true;
     bool next_single_quote_opening_ = true;
@@ -65,6 +69,7 @@ class PunctuationPolicy {
 };
 
 std::string paired_closing(std::string_view opening);
-std::string closing_pair_for_key(char ch, bool paired, bool chinese);
+std::string japanese_mark(char key);
+std::string closing_pair_for_key(char ch, const SessionOptions &options);
 
 } // namespace msime

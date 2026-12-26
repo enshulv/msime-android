@@ -78,6 +78,13 @@ class UserState {
     int64_t count(const Context &context, const std::string &key, const std::string &text) const;
     int64_t fixed_position(const Context &context, const std::string &key, const std::string &text) const;
     const std::string *meta(const std::string &name) const;
+    std::vector<FixRecord> fixed(const Context &context) const;
+    const RecentRecord *recent(const Context &context) const;
+    const std::string *slot(const std::string &scope, const std::string &key) const;
+    const std::string *order(const std::string &scope, const std::string &key) const;
+    int64_t personal(const std::string &key, const std::string &text) const;
+    int64_t personal_total(const std::string &text) const;
+    const OrderedTable<PersonalRecord> &personals() const { return personals_; }
 
     const OrderedTable<EntryRecord> &entries() const { return entries_; }
     const OrderedTable<PhraseRecord> &phrases() const { return phrases_; }
@@ -97,6 +104,7 @@ class UserState {
     OrderedTable<OrderRecord> orders_;
     OrderedTable<RecentRecord> recents_;
     OrderedTable<PersonalRecord> personals_;
+    std::unordered_map<std::string, int64_t> personal_totals_;
     OrderedTable<MetaRecord> metas_;
 };
 

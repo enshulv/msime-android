@@ -17,6 +17,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.read
 import com.google.android.material.color.DynamicColors
 import com.google.android.material.color.DynamicColorsOptions
 import com.google.android.material.color.utilities.DynamicScheme
@@ -30,9 +31,6 @@ object ThemeManager {
     const val KB_THEME_AUTO = "auto"
 
     const val DEFAULT_SEED: Int = SettingKeys.AndroidThemeSeed.DEFAULT
-
-    @JvmField
-    val PRESET_NAMES = arrayOf("水杉绿", "靛蓝", "紫藤", "樱花", "琥珀", "青碧", "石墨", "玫红")
 
     @JvmField
     val PRESET_COLORS = intArrayOf(
@@ -55,25 +53,16 @@ object ThemeManager {
         "pixel_dark",
         "nord_dark",
         "amoled_black",
-        "transparent_dark"
-    )
-
-    @JvmField
-    val KEYBOARD_THEME_NAMES = arrayOf(
-        "跟随应用（Material You）",
-        "Material Light",
-        "Material Dark",
-        "Pixel Light",
-        "Pixel Dark",
-        "Nord Dark",
-        "AMOLED 黑",
-        "透明深色"
+        "transparent_dark",
+        "xuanzhi_light",
+        "yangliu_light",
+        "qiugui_light",
+        "dailan_dark"
     )
 
     fun prefs(context: Context): SharedPreferences = SettingsStore(context).raw()
 
-    fun isAuto(context: Context): Boolean =
-        prefs(context).getBoolean(SettingKeys.AndroidThemeAuto.STORAGE, SettingKeys.AndroidThemeAuto.DEFAULT)
+    fun isAuto(context: Context): Boolean = prefs(context).read(SettingKeys.AndroidThemeAuto)
 
     fun setAuto(context: Context, auto: Boolean) {
         prefs(context).edit().putBoolean(SettingKeys.AndroidThemeAuto.STORAGE, auto).apply()
@@ -119,9 +108,8 @@ object ThemeManager {
 
     fun scheme(context: Context): DynamicScheme = SchemeTonalSpot(Hct.fromInt(seed(context)), isDark(context), 0.0)
 
-    fun keyboardTheme(context: Context): String =
-        prefs(context).getString(SettingKeys.AndroidKeyboardTheme.STORAGE, SettingKeys.AndroidKeyboardTheme.DEFAULT)
-            ?: SettingKeys.AndroidKeyboardTheme.DEFAULT
+    fun keyboardTheme(context: Context): String = prefs(context).read(SettingKeys.AndroidKeyboardTheme)
+        ?: SettingKeys.AndroidKeyboardTheme.DEFAULT
 
     fun setKeyboardTheme(context: Context, id: String) {
         prefs(context).edit().putString(SettingKeys.AndroidKeyboardTheme.STORAGE, id).apply()
@@ -135,8 +123,7 @@ object ThemeManager {
         return 0
     }
 
-    fun keyBorder(context: Context): Boolean =
-        prefs(context).getBoolean(SettingKeys.AndroidKeyBorder.STORAGE, SettingKeys.AndroidKeyBorder.DEFAULT)
+    fun keyBorder(context: Context): Boolean = prefs(context).read(SettingKeys.AndroidKeyBorder)
 
     fun setKeyBorder(context: Context, value: Boolean) {
         prefs(context).edit().putBoolean(SettingKeys.AndroidKeyBorder.STORAGE, value).apply()
@@ -144,14 +131,13 @@ object ThemeManager {
 
     fun keyBorderStroke(context: Context): Boolean = prefs(
         context
-    ).getBoolean(SettingKeys.AndroidKeyBorderStroke.STORAGE, SettingKeys.AndroidKeyBorderStroke.DEFAULT)
+    ).read(SettingKeys.AndroidKeyBorderStroke)
 
     fun setKeyBorderStroke(context: Context, value: Boolean) {
         prefs(context).edit().putBoolean(SettingKeys.AndroidKeyBorderStroke.STORAGE, value).apply()
     }
 
-    fun keyRadiusDp(context: Context): Int =
-        prefs(context).getInt(SettingKeys.AndroidKeyRadius.STORAGE, SettingKeys.AndroidKeyRadius.DEFAULT)
+    fun keyRadiusDp(context: Context): Int = prefs(context).read(SettingKeys.AndroidKeyRadius)
 
     fun setKeyRadiusDp(context: Context, value: Int) {
         prefs(
@@ -162,8 +148,7 @@ object ThemeManager {
         ).apply()
     }
 
-    fun keyHMarginDp(context: Context): Int =
-        prefs(context).getInt(SettingKeys.AndroidKeyHMargin.STORAGE, SettingKeys.AndroidKeyHMargin.DEFAULT)
+    fun keyHMarginDp(context: Context): Int = prefs(context).read(SettingKeys.AndroidKeyHMargin)
 
     fun setKeyHMarginDp(context: Context, value: Int) {
         prefs(
@@ -174,8 +159,7 @@ object ThemeManager {
         ).apply()
     }
 
-    fun keyVMarginDp(context: Context): Int =
-        prefs(context).getInt(SettingKeys.AndroidKeyVMargin.STORAGE, SettingKeys.AndroidKeyVMargin.DEFAULT)
+    fun keyVMarginDp(context: Context): Int = prefs(context).read(SettingKeys.AndroidKeyVMargin)
 
     fun setKeyVMarginDp(context: Context, value: Int) {
         prefs(
@@ -188,7 +172,7 @@ object ThemeManager {
 
     fun keyboardHeightPercent(context: Context): Int = prefs(
         context
-    ).getInt(SettingKeys.AndroidKeyboardHeightPercent.STORAGE, SettingKeys.AndroidKeyboardHeightPercent.DEFAULT)
+    ).read(SettingKeys.AndroidKeyboardHeightPercent)
 
     fun setKeyboardHeightPercent(context: Context, value: Int) {
         prefs(
@@ -425,6 +409,46 @@ object ThemeManager {
                 0xff5e97f6, 0xffffffff, 0x1f000000, 0x00000000,
                 0xff373737, 0xfffafafa, 0x4bffffff, 0x1fffffff,
                 0x32ffffff, 0xff5e97f6, 0xfffafafa
+            )
+        )
+
+        "xuanzhi_light" -> palette(
+            longArrayOf(
+                0xfff3eee2, 0xffece5d6, 0xfff3eee2, 0xfffcf9f1, 0xff2b2b2b,
+                0xff2b2b2b, 0xff645d50, 0xffe3dac6, 0xff463f33,
+                0xff9e2b25, 0xfffff8ee, 0x1f000000, 0xffcabfa6,
+                0xfffcf9f1, 0xff2b2b2b, 0xfffcf9f1, 0xffd8cfbb,
+                0xfffcf9f1, 0xff9e2b25, 0xfffff8ee
+            )
+        )
+
+        "yangliu_light" -> palette(
+            longArrayOf(
+                0xffe6efe2, 0xffdce8d7, 0xffe6efe2, 0xfff9fcf6, 0xff1f3324,
+                0xff1f3324, 0xff476049, 0xffcfdfc8, 0xff2e4a34,
+                0xff356d43, 0xffffffff, 0x1f000000, 0xffb7c9b0,
+                0xfff9fcf6, 0xff1f3324, 0xfff9fcf6, 0xffc3d5bd,
+                0xfff9fcf6, 0xff356d43, 0xffffffff
+            )
+        )
+
+        "qiugui_light" -> palette(
+            longArrayOf(
+                0xfff6eddc, 0xffefe3cb, 0xfff6eddc, 0xfffffaf0, 0xff3a2c14,
+                0xff3a2c14, 0xff6e5a34, 0xffead9b4, 0xff4f3d17,
+                0xff805300, 0xffffffff, 0x1f000000, 0xffd2bf96,
+                0xfffffaf0, 0xff3a2c14, 0xfffffaf0, 0xffddcca6,
+                0xfffffaf0, 0xff805300, 0xffffffff
+            )
+        )
+
+        "dailan_dark" -> palette(
+            longArrayOf(
+                0xff1f2a3a, 0xff27344a, 0xff1f2a3a, 0xff33425c, 0xffeef1f6,
+                0xffeef1f6, 0xffb4bfd2, 0xff29364c, 0xffcdd6e6,
+                0xffd9b45b, 0xff1f2a3a, 0x33ffffff, 0xff141c28,
+                0xff3a4a66, 0xffeef1f6, 0xff33425c, 0xff3d4c66,
+                0xff33425c, 0xffd9b45b, 0xff1f2a3a
             )
         )
 

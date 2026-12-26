@@ -2,32 +2,24 @@
 
 #include "msime/utf8.h"
 
+#include <algorithm>
+
 namespace msime {
 namespace learning {
 
-namespace {
-
-constexpr char kEnglishKey = '=';
-
-std::string key_of(const std::string &lower) {
-    return kEnglishKey + lower;
-}
-
-} // namespace
-
-bool add_english_word(UserDictionary &user, const std::string &word) {
-    const std::string key = key_of(to_lower_ascii(word));
-    if (user.weight_of(key, word) > 0 || !user.add(key, word, 1)) return false;
-    user.save();
+bool add_english_word(UserDictionary &user, const std::string &word, int64_t now) {
+    const EntryId id{DictionaryKind::English, to_lower_ascii(word), word};
+    const UserWord *known = user.find(id.kind, id.key, id.text);
+    if (known && !known->deleted && known->origin != Origin::Learned) return false;
+    user.commit({EntryRecord{id, 0, 0, Origin::Added, now}});
     return true;
 }
 
-std::vector<std::string> english_words(const UserDictionary &user, const std::string &lower_prefix) {
-    const std::string prefix = key_of(lower_prefix);
-    std::vector<std::string> out;
-    for (size_t i = 0; i < user.size(); ++i) {
-        if (starts_with(user.at(i).key, prefix)) out.push_back(user.at(i).value);
-    }
+std::vector<const UserWord *> english_words(const UserDictionary &user, const std::string &lower_prefix) {
+    std::vector<const UserWord *> out = user.with_prefix(DictionaryKind::English, lower_prefix);
+    out.erase(std::remove_if(out.begin(), out.end(),
+                             [](const UserWord *word) { return word->deleted || word->origin == Origin::Learned; }),
+              out.end());
     return out;
 }
 

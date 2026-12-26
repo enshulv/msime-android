@@ -1,5 +1,6 @@
 #include "arrangement/externals.h"
 
+#include "arrangement/promote.h"
 #include "learning/selection.h"
 #include "msime/utf8.h"
 
@@ -36,9 +37,49 @@ std::vector<External>::iterator ExternalList::find_source(const std::string &sou
     return std::find_if(items_.begin(), items_.end(), [&](const External &item) { return item.source == source; });
 }
 
+void ExternalList::add_sentence(uint64_t version, Candidate row) {
+    sentence_ = std::move(row);
+    sentence_version_ = version;
+}
+
+void ExternalList::reorder(uint64_t version, std::vector<std::string> texts) {
+    order_ = std::move(texts);
+    order_version_ = version;
+}
+
+void ExternalList::settle_late_rows(std::vector<Candidate> &candidates, uint64_t version) const {
+    if (order_version_ == version) apply_order(candidates, order_);
+    if (sentence_ && sentence_version_ == version) place_sentence(candidates, *sentence_);
+}
+
+void ExternalList::add_to(MixedSources &sources, uint64_t version, int consumed) const {
+    settle_late_rows(sources.ordinary, version);
+    if (version_ != version) return;
+    std::vector<External> ordered = items_;
+    std::sort(ordered.begin(), ordered.end(), [](const External &a, const External &b) { return a.source < b.source; });
+    for (const auto &external : ordered) {
+        const Candidate candidate{
+            external.text, external.key, CandidateSource(external.source), external.annotation, 0.0, consumed, true, 0,
+            false};
+        if (external.placement == ExternalPlacement::PageEnd)
+            sources.page_end.push_back(candidate);
+        else if (external.placement == ExternalPlacement::Second)
+            (candidate.source.traits().external_order == ExternalOrder::Cloud ? sources.cloud : sources.second)
+                .push_back(candidate);
+    }
+}
+
 void ExternalList::insert_into(std::vector<Candidate> &candidates, uint64_t version, int consumed) const {
+    settle_late_rows(candidates, version);
     if (items_.empty() || version_ != version) return;
     insert_external(candidates, items_, consumed);
+}
+
+void ExternalList::promote_in(std::vector<Candidate> &candidates, uint64_t version) const {
+    if (version_ != version) return;
+    for (const auto &item : items_) {
+        if (item.placement == ExternalPlacement::Promote) promote(candidates, item.text, split(item.annotation, ' '));
+    }
 }
 
 } // namespace arrangement

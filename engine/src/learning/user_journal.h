@@ -22,8 +22,11 @@ class UserJournal {
     UserStore &store() { return store_; }
     const UserState &state() const { return store_.state(); }
 
-    void commit(const std::vector<Record> &records);
+    bool commit(const std::vector<Record> &records);
+    void hold() { store_.hold(); }
+    void release();
     void flush_soon();
+    std::thread::id worker_id();
 
   private:
     void mark(bool urgent);
