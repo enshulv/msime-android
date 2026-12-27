@@ -5,7 +5,7 @@
     <string name="need_ref_there">“%1$s” on the %2$s page</string>
     <string name="need_on">Available once %1$s is on</string>
     <string name="need_off">Available once %1$s is off</string>
-    <string name="need_built_in_theme">Has no effect with a custom skin. Pick a built-in keyboard theme under My skins on the Appearance page</string>
+    <string name="need_built_in_theme">Has no effect while the light and dark keyboards both use a custom skin. Pick a built-in keyboard theme for either under My skins on the Appearance page</string>
     <string name="need_vibration_duration">Available once %1$s or %2$s is above 0</string>
     <string name="need_provider_language">This recognition provider detects the language automatically</string>
     <string name="need_model_language">The current on-device model detects the language automatically</string>
@@ -35,4 +35,6 @@
     <string name="need_neural_model">Needs the neural model. Download it under Dictionaries and models on the home screen</string>
     <string name="need_haptics">Nothing vibrates while %1$s is Off. Available once it is not</string>
     <string name="need_wubi_mixed">With %1$s off the fifth code always commits. Available once it is on</string>
+    <string name="note_skin_one_side">One of the light and dark keyboards uses a custom skin. This only affects the one with a built-in theme</string>
+    <string name="need_any_helpcode">Available once %1$s, %2$s or %3$s is on</string>
 </resources>

@@ -17,18 +17,21 @@ const val NEURAL_MODEL_ASSET = "neural-model"
 
 class SettingFacts(
     private val store: SettingsStore,
-    private val skin: () -> Boolean,
+    private val customSkins: () -> List<Boolean>,
+    private val deepSeek: (String) -> Boolean,
     private val asset: (String) -> Boolean
 ) {
     private val voice = VoiceSettings(store)
 
-    val customSkin: Boolean get() = skin()
+    val customSkinOnEverySide: Boolean get() = customSkins().all { it }
+
+    val customSkinOnOneSide: Boolean get() = customSkins().distinct().size > 1
 
     val recognizer: AsrProvider get() = voice.asrProvider
 
     val localModel: String get() = voice.localModel
 
-    val polishAddress: String get() = voice.polishEndpoint
+    val polishesWithDeepSeek: Boolean get() = deepSeek(voice.polishEndpoint)
 
     fun on(setting: BooleanSetting): Boolean = store.read(setting)
 
@@ -74,11 +77,14 @@ object SettingNeeds {
     fun of(key: String): List<Need> = needs[key].orEmpty()
 
     private val needs: Map<String, List<Need>> by lazy {
-        appearance() + input() + helpcode() + candidates() + services()
+        appearance() + input() + helpcode() + paging() + candidates() + services()
     }
 
     private fun appearance(): Map<String, List<Need>> {
-        val skin = Need(R.string.need_built_in_theme) { !customSkin }
+        val skin = listOf(
+            Need(R.string.need_built_in_theme) { !customSkinOnEverySide },
+            Need(R.string.note_skin_one_side, effect = Effect.NOTE) { !customSkinOnOneSide }
+        )
         val shuangpin = scheme(ChineseScheme.SHUANGPIN, R.string.need_scheme_shuangpin)
         val vibrating = Need(R.string.need_haptics, listOf(SettingKeys.AndroidHapticMode.KEY)) {
             number(SettingKeys.AndroidHapticMode) != SettingsStore.FEEDBACK_DISABLED
@@ -86,10 +92,10 @@ object SettingNeeds {
         return mapOf(
             SettingKeys.AndroidVibrateMs.KEY to listOf(vibrating),
             SettingKeys.AndroidVibrateLongMs.KEY to listOf(vibrating),
-            SettingKeys.AndroidKeyBorder.KEY to listOf(skin),
-            SettingKeys.AndroidKeyBorderStroke.KEY to listOf(skin, turnedOn(SettingKeys.AndroidKeyBorder)),
-            SettingKeys.AndroidKeyRadius.KEY to listOf(skin),
-            SettingKeys.AppearanceFirstCandidateBackground.KEY to listOf(skin),
+            SettingKeys.AndroidKeyBorder.KEY to skin,
+            SettingKeys.AndroidKeyBorderStroke.KEY to skin + turnedOn(SettingKeys.AndroidKeyBorder),
+            SettingKeys.AndroidKeyRadius.KEY to skin,
+            SettingKeys.AppearanceFirstCandidateBackground.KEY to skin,
             SettingKeys.AndroidVibrateAmplitude.KEY to listOf(
                 vibrating,
                 Need(
@@ -120,13 +126,22 @@ object SettingNeeds {
             SettingKeys.InputWubiZMode.KEY,
             SettingKeys.FrequencyAdjustmentWubiMode.KEY
         )
+        val commented = turnedOn(SettingKeys.AndroidShowCandidateComment)
+        fun withPinyinMixed(reason: Int) = Need(reason, listOf(SettingKeys.InputWubiMixedPinyin.KEY)) {
+            on(SettingKeys.InputWubiMixedPinyin)
+        }
+        val mid = SettingKeys.HelpcodeShuangpinMidSentenceHelpcode
+        val shuangpinHelpcodes = listOf(tail, mid, direct)
+        val shuangpinHelping = Need(R.string.need_any_helpcode, shuangpinHelpcodes.map { it.storageKey() }) {
+            shuangpinHelpcodes.any { on(it) }
+        }
         return wubiKeys.associateWith { listOf(wubi) } + mapOf(
-            SettingKeys.InputWubiFifthCodeTopCommit.KEY to listOf(
-                wubi,
-                Need(R.string.need_wubi_mixed, listOf(SettingKeys.InputWubiMixedPinyin.KEY)) {
-                    on(SettingKeys.InputWubiMixedPinyin)
-                }
-            ),
+            SettingKeys.InputWubiCodeHint.KEY to listOf(wubi, withPinyinMixed(R.string.need_on), commented),
+            SettingKeys.InputWubiFifthCodeTopCommit.KEY to listOf(wubi, withPinyinMixed(R.string.need_wubi_mixed)),
+            SettingKeys.FrequencyAdjustmentWubiMode.KEY to listOf(wubi, turnedOn(SettingKeys.AndroidLearning)),
+            SettingKeys.HelpcodeShowQpHelpcodeInCandidateWindow.KEY to
+                listOf(turnedOn(SettingKeys.HelpcodeQuanpinHelpcode), commented),
+            SettingKeys.HelpcodeShowSpHelpcodeInCandidateWindow.KEY to listOf(shuangpinHelping, commented),
             SettingKeys.UtilityJianpinMode.KEY to listOf(shuangpin),
             SettingKeys.KeybindingsCommitPinyinShiftEnter.KEY to listOf(shuangpin),
             backslashMark.KEY to listOf(
@@ -208,6 +223,18 @@ object SettingNeeds {
         )
     }
 
+    private fun paging(): Map<String, List<Need>> {
+        val helpcodes = listOf(SettingKeys.HelpcodeQuanpinHelpcode, tail, direct)
+        val helping = Need(R.string.need_any_helpcode, helpcodes.map { it.storageKey() }) { helpcodes.any { on(it) } }
+        return listOf(
+            SettingKeys.HelpcodePagingHelpcodeMinusEqual.KEY to SettingKeys.GeneralPagingMinusEqual,
+            SettingKeys.HelpcodePagingHelpcodeCommaPeriod.KEY to SettingKeys.GeneralPagingCommaPeriod,
+            SettingKeys.HelpcodePagingHelpcodeBrackets.KEY to SettingKeys.GeneralPagingBrackets,
+            SettingKeys.HelpcodePagingHelpcodeTab.KEY to SettingKeys.GeneralPagingTab,
+            SettingKeys.HelpcodePagingHelpcodePageUpDown.KEY to SettingKeys.GeneralPagingPageUpDown
+        ).associate { (key, turning) -> key to listOf(turnedOn(turning), helping) }
+    }
+
     private fun candidates(): Map<String, List<Need>> {
         val mixing = turnedOn(SettingKeys.UtilityMixedCandidates)
         val mixed = listOf(
@@ -229,9 +256,12 @@ object SettingNeeds {
         )
         fun SettingFacts.frequencyModes() = modes.map { (setting, names) -> names.getOrNull(number(setting)) }
         val neural = Need(R.string.need_neural_model) { installed(NEURAL_MODEL_ASSET) }
+        val learning = turnedOn(SettingKeys.AndroidLearning)
         return mixed.associateWith { listOf(mixing) } + mapOf(
             SettingKeys.UtilityDateTimeMenu.KEY to listOf(mixing, turnedOn(SettingKeys.UtilityDateTimeCandidates)),
+            SettingKeys.FrequencyAdjustmentJapaneseMode.KEY to listOf(learning),
             SettingKeys.FrequencyAdjustmentTriggerCount.KEY to listOf(
+                learning,
                 Need(R.string.need_learning_mode) { frequencyModes().any { it != "disabled" } }
             ),
             SettingKeys.FrequencyAdjustmentLinearStep.KEY to listOf(
@@ -258,7 +288,7 @@ object SettingNeeds {
                 }
             ),
             SettingKeys.VoiceInputPolishThinking.KEY to listOf(
-                Need(R.string.need_deepseek) { addressWithin(polishAddress, DEEPSEEK_DOMAIN) }
+                Need(R.string.need_deepseek) { polishesWithDeepSeek }
             ),
             SettingKeys.TencentTmtTargetLanguage.KEY to listOf(
                 onlineTarget(

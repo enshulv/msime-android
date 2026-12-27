@@ -5,7 +5,7 @@
     <string name="need_ref_there">「%2$s」页的「%1$s」</string>
     <string name="need_on">打开%1$s后可用</string>
     <string name="need_off">关掉%1$s后可用</string>
-    <string name="need_built_in_theme">使用自定义皮肤时不起作用，在「外观」页的「我的皮肤」里换回内置键盘主题后可用</string>
+    <string name="need_built_in_theme">浅色和深色键盘都用着自定义皮肤时不起作用，在「外观」页的「我的皮肤」里把任一侧换回内置键盘主题后可用</string>
     <string name="need_vibration_duration">把%1$s或%2$s设成大于 0 后可用</string>
     <string name="need_provider_language">这个识别服务自动判断语言</string>
     <string name="need_model_language">当前本地识别模型自动判断语言</string>
@@ -35,4 +35,6 @@
     <string name="need_neural_model">要先下载神经模型才起作用，在首页的「词典与模型」里下载</string>
     <string name="need_haptics">%1$s是「关闭」时不震动，改成别的值后可用</string>
     <string name="need_wubi_mixed">关着%1$s时第五码总是顶字上屏，打开它后可用</string>
+    <string name="note_skin_one_side">浅色和深色键盘里有一侧用着自定义皮肤，本项只对用内置主题的那一侧起作用</string>
+    <string name="need_any_helpcode">打开%1$s、%2$s或%3$s后可用</string>
 </resources>

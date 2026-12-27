@@ -5,6 +5,7 @@
 package app.msime.android.settings.ui
 
 import android.content.Intent
+import android.graphics.Rect
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
@@ -12,11 +13,13 @@ import android.widget.CompoundButton
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ListView
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import app.msime.android.R
+import app.msime.android.neural.NEURAL_MODEL
+import app.msime.android.neural.NEURAL_MODEL_FILE
 import app.msime.android.settings.SettingCatalog
-import app.msime.android.settings.SettingFacts
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingNeeds
 import app.msime.android.settings.SettingPage
@@ -26,6 +29,8 @@ import app.msime.android.skin.Look
 import app.msime.android.skin.SkinChoice
 import app.msime.android.skin.SkinDesign
 import app.msime.android.skin.SkinLibrary
+import java.io.File
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -124,7 +129,6 @@ class SettingNeedsTest {
         ).map { Case(it, emptyMap(), "双拼句中辅助码", mapOf(on(mid))) }
         val wubi = listOf(
             SettingKeys.InputWubiSchema.KEY,
-            SettingKeys.InputWubiCodeHint.KEY,
             SettingKeys.InputWubiFourCodeAutoCommit.KEY,
             SettingKeys.InputWubiMixedPinyin.KEY,
             SettingKeys.InputWubiZMode.KEY,
@@ -144,7 +148,68 @@ class SettingNeedsTest {
         )
         val language = SettingKeys.VoiceInputLanguage.KEY
         val preedit = SettingKeys.AppearanceCandidateWindowPreeditShuangpinQuanpin.KEY
-        return skinned + mixed + overridden + triggers + midTriggers + wubi + muted + fifthCode + listOf(
+        val hint = SettingKeys.InputWubiCodeHint.KEY
+        val commented = SettingKeys.AndroidShowCandidateComment.KEY
+        val codeHint = listOf(
+            Case(hint, emptyMap(), "五笔", mapOf(scheme to WUBI, pinyinMixed), hidden = true),
+            Case(hint, mapOf(scheme to WUBI), "五笔拼音混输", mapOf(scheme to WUBI, pinyinMixed)),
+            Case(
+                hint,
+                mapOf(scheme to WUBI, pinyinMixed, off(commented)),
+                "显示候选注释",
+                mapOf(scheme to WUBI, pinyinMixed)
+            )
+        )
+        val quanpinCodes = on(SettingKeys.HelpcodeQuanpinHelpcode.KEY)
+        val qpShown = SettingKeys.HelpcodeShowQpHelpcodeInCandidateWindow.KEY
+        val spShown = SettingKeys.HelpcodeShowSpHelpcodeInCandidateWindow.KEY
+        val commentedHelpcodes = listOf(
+            Case(qpShown, mapOf(off(commented), quanpinCodes), "显示候选注释", mapOf(quanpinCodes)),
+            Case(spShown, mapOf(off(commented), on(tail)), "显示候选注释", mapOf(on(tail))),
+            Case(qpShown, mapOf(on(tail)), "全拼辅助码", mapOf(quanpinCodes)),
+            Case(spShown, mapOf(quanpinCodes), "辅助码", mapOf(on(tail))),
+            Case(spShown, emptyMap(), "辅助码", mapOf(on(mid))),
+            Case(spShown, emptyMap(), "辅助码", mapOf(on(direct)))
+        )
+        val brackets = on(SettingKeys.GeneralPagingBrackets.KEY)
+        val paged = listOf(
+            SettingKeys.HelpcodePagingHelpcodeMinusEqual.KEY to SettingKeys.GeneralPagingMinusEqual.KEY,
+            SettingKeys.HelpcodePagingHelpcodeCommaPeriod.KEY to SettingKeys.GeneralPagingCommaPeriod.KEY,
+            SettingKeys.HelpcodePagingHelpcodeBrackets.KEY to SettingKeys.GeneralPagingBrackets.KEY,
+            SettingKeys.HelpcodePagingHelpcodeTab.KEY to SettingKeys.GeneralPagingTab.KEY,
+            SettingKeys.HelpcodePagingHelpcodePageUpDown.KEY to SettingKeys.GeneralPagingPageUpDown.KEY
+        ).flatMap { (key, turning) ->
+            listOf(
+                Case(key, mapOf(quanpinCodes, off(turning)), "翻页", mapOf(quanpinCodes, on(turning))),
+                Case(key, mapOf(brackets, on(turning)), "辅助码", mapOf(brackets, on(turning), quanpinCodes)),
+                Case(key, mapOf(brackets, on(turning)), "辅助码", mapOf(brackets, on(turning), on(tail))),
+                Case(key, mapOf(brackets, on(turning)), "辅助码", mapOf(brackets, on(turning), on(direct)))
+            )
+        }
+        val learning = off(SettingKeys.AndroidLearning.KEY)
+        val trigger = SettingKeys.FrequencyAdjustmentTriggerCount.KEY
+        val wubiRanking = SettingKeys.FrequencyAdjustmentWubiMode.KEY
+        val unranked = mapOf(
+            SettingKeys.FrequencyAdjustmentMode.KEY to 0,
+            SettingKeys.FrequencyAdjustmentJapaneseMode.KEY to 0
+        )
+        val unlearned = listOf(
+            Case(trigger, mapOf(learning), "选词调频与用户词库", emptyMap()),
+            Case(SettingKeys.FrequencyAdjustmentJapaneseMode.KEY, mapOf(learning), "选词调频与用户词库", emptyMap()),
+            Case(wubiRanking, mapOf(scheme to WUBI, learning), "选词调频与用户词库", mapOf(scheme to WUBI)),
+            Case(trigger, unranked, "关闭", unranked + (wubiRanking to 1))
+        )
+        val polish = SettingKeys.VoiceInputPolishEndpoint.KEY
+        val addresses = listOf(
+            Case(
+                SettingKeys.VoiceInputPolishThinking.KEY,
+                mapOf(polish to "api.openai.com/v1/chat/completions"),
+                "DeepSeek",
+                mapOf(polish to "api.deepseek.com/chat/completions")
+            )
+        )
+        val grouped = codeHint + commentedHelpcodes + paged + unlearned + addresses + skinned + mixed
+        return grouped + overridden + triggers + midTriggers + wubi + muted + fifthCode + listOf(
             Case(SettingKeys.AndroidKeyBorderStroke.KEY, emptyMap(), "按键边框", mapOf(on(border))),
             Case(vibration, emptyMap(), "按键震动时长", mapOf(SettingKeys.AndroidVibrateMs.KEY to 20)),
             Case(vibration, emptyMap(), "长按震动时长", mapOf(SettingKeys.AndroidVibrateLongMs.KEY to 20)),
@@ -246,6 +311,7 @@ class SettingNeedsTest {
         val preferences = SettingsStore(app).raw()
         val editor = preferences.edit().clear()
         SkinChoice.of(app).choose(false, Look.Theme("auto"))
+        SkinChoice.of(app).choose(true, null)
         for ((key, value) in values) {
             if (key == skin.first) continue
             val storage = entries.getValue(key).storage
@@ -260,6 +326,7 @@ class SettingNeedsTest {
             val design = SkinDesign(keyBackground = 0xFF0000)
             val id = checkNotNull(SkinLibrary.of(app).save("测试", design))
             SkinChoice.of(app).choose(false, Look.Design(id, design))
+            SkinChoice.of(app).choose(true, Look.Design(id, design))
         }
     }
 
@@ -364,15 +431,119 @@ class SettingNeedsTest {
         assertEquals(emptyList<String>(), unshown.map { it.key })
     }
 
+    private val shaped = listOf(
+        SettingKeys.AndroidKeyRadius.KEY,
+        SettingKeys.AndroidKeyBorder.KEY,
+        SettingKeys.AppearanceFirstCandidateBackground.KEY
+    )
+
+    private fun skinOnTheLightSideOnly() {
+        arrange(emptyMap())
+        val design = SkinDesign(keyBackground = 0xFF0000)
+        val id = checkNotNull(SkinLibrary.of(app).save("测试", design))
+        SkinChoice.of(app).choose(false, Look.Design(id, design))
+    }
+
+    private fun assertUsableForTheBuiltInSide() {
+        val host = screen(null).get()
+        for (key in shaped) {
+            val row = built(host, key)
+            assertTrue("$key ${row.said}", row.control.isEnabled)
+            assertTrue("$key ${row.said}", "只对用内置主题的那一侧起作用" in row.said)
+        }
+    }
+
     @Test
-    fun aDownloadedModelMakesTheNeuralSwitchesUsable() {
-        var installed = false
-        val prerequisites = Prerequisites(app, SettingFacts(SettingsStore(app), { false }, { installed }))
+    fun aSkinOnTheSideInViewLeavesTheOtherSidesShapeEditable() {
+        skinOnTheLightSideOnly()
+
+        assertUsableForTheBuiltInSide()
+    }
+
+    @Test
+    @Config(qualifiers = "zh-rCN-night")
+    fun lightSettingsPagesByNightDoNotDecideForTheDarkKeyboard() {
+        skinOnTheLightSideOnly()
+        SettingsStore(app).setString(SettingKeys.AppearanceThemeSettings.STORAGE, "light")
+
+        assertUsableForTheBuiltInSide()
+    }
+
+    @After
+    fun forgetTheResourceStore() {
+        Class.forName("app.msime.android.resources.AppResourcesKt").getDeclaredField("shared")
+            .apply { isAccessible = true }.set(null, null)
+    }
+
+    @Test
+    fun aModelOnDiskMakesTheNeuralSwitchUsable() {
+        arrange(emptyMap())
+        forgetTheResourceStore()
+        val prerequisites = Prerequisites(app)
         val entry = entries.getValue(SettingKeys.AssociationSentenceNeuralKeyboard.KEY)
         assertTrue(prerequisites.of(entry).blocked)
-        installed = true
-
+        val folder = File(app.noBackupFilesDir, "resources/$NEURAL_MODEL")
+        File(folder, "v1").mkdirs()
+        File(folder, "v1/$NEURAL_MODEL_FILE").writeText("model")
+        File(folder, "current").writeText("v1\nrerank-v2\n")
         assertFalse(prerequisites.of(entry).blocked)
+
+        val row = page(SettingKeys.AssociationSentenceNeuralKeyboard.KEY)
+            .row(SettingKeys.AssociationSentenceNeuralKeyboard.KEY)
+
+        assertTrue(row.said, row.control.isEnabled)
+    }
+
+    @Test
+    fun turningOneSideOffWhenBothAreStoredOnLeavesTheOtherAlone() {
+        val direct = SettingKeys.HelpcodeShuangpinDirectHelpcode
+        val tail = SettingKeys.HelpcodeShuangpinHelpcode
+        for ((tapped, kept) in listOf(direct.KEY to tail.STORAGE, tail.KEY to direct.STORAGE)) {
+            arrange(mapOf(on(direct.KEY), on(tail.KEY)))
+            val screen = page(tapped)
+
+            screen.row(tapped).tap()
+
+            assertFalse(screen.row(tapped).toggle().isChecked)
+            assertTrue(tapped, SettingsStore(app).getBool(kept, false))
+        }
+    }
+
+    private fun ActivityController<SettingsActivity>.laidOut() {
+        val root = root()
+        root.measure(
+            View.MeasureSpec.makeMeasureSpec(411, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY)
+        )
+        root.layout(0, 0, 411, 800)
+        root.viewTreeObserver.dispatchOnPreDraw()
+    }
+
+    private fun View.topInWindow(): Int = IntArray(2).also(::getLocationInWindow)[1]
+
+    @Test
+    @Config(qualifiers = "zh-rCN-w411dp-h800dp-mdpi")
+    fun theTappedRowStaysUnderTheFingerWhileReasonsAboveItComeAndGo() {
+        arrange(emptyMap())
+        for (key in listOf(
+            SettingKeys.HelpcodeShuangpinDirectHelpcode.KEY,
+            SettingKeys.HelpcodeShuangpinHelpcode.KEY,
+            SettingKeys.HelpcodeShuangpinMidSentenceHelpcode.KEY
+        )) {
+            arrange(emptyMap())
+            val screen = page(key)
+            screen.laidOut()
+            val row = screen.row(key)
+            val scroll = generateSequence(row.holder.parent) { it.parent }.filterIsInstance<ScrollView>().first()
+            val within = Rect().also { scroll.offsetDescendantRectToMyCoords(row.holder, it) }.top
+            scroll.scrollTo(0, within - 300)
+            val start = row.holder.topInWindow()
+            repeat(2) {
+                row.tap()
+                screen.laidOut()
+                assertEquals(key, start, row.holder.topInWindow())
+            }
+        }
     }
 
     @Test

@@ -1,10 +1,13 @@
 package app.msime.android.settings.ui
 
 import android.content.Context
+import android.graphics.Rect
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.widget.CompoundButton
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import app.msime.android.R
 import app.msime.android.credentials.CredentialEditor
@@ -132,18 +135,36 @@ class SettingRows(
     private fun write(entry: SettingEntry, value: Any, revert: () -> Unit = {}, after: () -> Unit = {}) {
         val apply = {
             val before = prompts.notices.pending()
-            StoredSettings.write(preferences, entry, value)
-            if (value == true) turnOff(SettingNeeds.turnsOff(entry.key))
-            after()
-            refresh()
-            changed(entry)
-            prompts.refresh()
+            holdingStill(entry) {
+                StoredSettings.write(preferences, entry, value)
+                if (value == true) turnOff(SettingNeeds.turnsOff(entry.key))
+                after()
+                refresh()
+                changed(entry)
+                prompts.refresh()
+            }
             for (feature in prompts.notices.pending() - before.toSet()) {
                 prompts.ask(feature, entry.notice, declined = revert)
             }
         }
         val rule = rules[entry.key]
         if (rule == null) apply() else rule.write(value, revert, apply)
+    }
+
+    private fun holdingStill(entry: SettingEntry, change: () -> Unit) {
+        val row = gated.firstOrNull { it.entry.key == entry.key }?.holder
+        val scroll = generateSequence(row?.parent) { it.parent }.filterIsInstance<ScrollView>().firstOrNull()
+        if (row == null || scroll == null) return change()
+        fun top() = Rect().also { scroll.offsetDescendantRectToMyCoords(row, it) }.top
+        val from = top() - scroll.scrollY
+        change()
+        scroll.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                scroll.viewTreeObserver.removeOnPreDrawListener(this)
+                scroll.scrollTo(0, top() - from)
+                return true
+            }
+        })
     }
 
     private fun turnOff(keys: List<String>) {

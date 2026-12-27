@@ -16,6 +16,7 @@ import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
@@ -62,6 +63,7 @@ class KeyboardView : View {
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val subPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val facePath = Path()
 
     private var regularTypeface: Typeface = Typeface.DEFAULT
     private var mediumTypeface: Typeface = Typeface.DEFAULT_BOLD
@@ -255,14 +257,18 @@ class KeyboardView : View {
         colorSub = if (skin == null) pal.altKeyText else pal.candidateComment
         colorFnText = pal.altKeyText
         colorIcon = pal.keyText
-        colorKeyShadow = if (Color.alpha(pal.keyShadow) != 0) {
-            pal.keyShadow
-        } else {
-            ColorUtils.setAlphaComponent(pal.keyText, BORDER_ALPHA)
-        }
+        colorKeyShadow = borderColour(pal)
         colorSpace = pal.spaceBar
         colorSpacePressed = ColorUtils.compositeColors(pal.keyPressHighlight, pal.spaceBar)
         subPaint.color = colorSub
+    }
+
+    private fun borderColour(pal: ThemeManager.Palette): Int {
+        val window = ColorUtils.compositeColors(pal.backgroundColor, Color.BLACK)
+        val behind = ColorUtils.compositeColors(pal.keyboardColor, window)
+        val own = ColorUtils.compositeColors(pal.keyShadow, behind)
+        if (ColorUtils.calculateContrast(own, behind) >= BORDER_CONTRAST) return pal.keyShadow
+        return ColorUtils.setAlphaComponent(pal.keyText, BORDER_ALPHA)
     }
 
     private fun useSkin(design: SkinDesign?) {
@@ -416,18 +422,7 @@ class KeyboardView : View {
         } else {
             if (pressed) colorKeyPressed else colorKey
         }
-        if (keyBorder && !keyBorderStroke) {
-            paint.color = colorKeyShadow
-            canvas.drawRoundRect(
-                drawRect.left,
-                drawRect.top + dp(1f),
-                drawRect.right,
-                drawRect.bottom + dp(1f),
-                radius,
-                radius,
-                paint
-            )
-        }
+        if (keyBorder && !keyBorderStroke) drawShadow(canvas, drawRect, radius, bgColor)
         paint.color = bgColor
         canvas.drawRoundRect(drawRect, radius, radius, paint)
         if (keyBorder && keyBorderStroke) {
@@ -436,6 +431,18 @@ class KeyboardView : View {
             strokePaint.color = colorKeyShadow
             canvas.drawRoundRect(drawRect, radius, radius, strokePaint)
         }
+    }
+
+    private fun drawShadow(canvas: Canvas, face: RectF, radius: Float, faceColour: Int) {
+        val saved = canvas.save()
+        if (Color.alpha(faceColour) < OPAQUE) {
+            facePath.reset()
+            facePath.addRoundRect(face, radius, radius, Path.Direction.CW)
+            canvas.clipOutPath(facePath)
+        }
+        paint.color = colorKeyShadow
+        canvas.drawRoundRect(face.left, face.top + dp(1f), face.right, face.bottom + dp(1f), radius, radius, paint)
+        canvas.restoreToCount(saved)
     }
 
     private fun drawKey(canvas: Canvas, key: KeyboardLayouts.Key, drawRect: RectF) {
@@ -959,6 +966,8 @@ class KeyboardView : View {
         private const val NO_POINTER = -1
         private const val BOTTOM_INSET_DP = 5f
         private const val BORDER_ALPHA = 0x47
+        private const val BORDER_CONTRAST = 1.4
+        private const val OPAQUE = 255
         private const val LANDSCAPE_ROW_GAP_DP = 4f
         private const val SUB_LABEL_BASELINE_DP = 16f
         private const val TALL_LAYOUT_ROWS = 5

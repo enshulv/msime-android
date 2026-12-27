@@ -6,6 +6,7 @@ package app.msime.android.settings.ui
 
 import android.content.Context
 import app.msime.android.R
+import app.msime.android.services.voice.polishesWithDeepSeek
 import app.msime.android.settings.Effect
 import app.msime.android.settings.LocalizedCatalog
 import app.msime.android.settings.Need
@@ -15,7 +16,8 @@ import app.msime.android.settings.SettingFacts
 import app.msime.android.settings.SettingNeeds
 import app.msime.android.settings.SettingPage
 import app.msime.android.settings.SettingsStore
-import app.msime.android.theme.ThemeManager
+import app.msime.android.skin.Look
+import app.msime.android.skin.SkinChoice
 import java.util.ServiceLoader
 
 data class Prerequisite(val blocked: Boolean, val hidden: Boolean, val message: String, val options: Map<Any, String>) {
@@ -55,7 +57,8 @@ class Prerequisites(private val context: Context, private val facts: SettingFact
     companion object {
         fun factsOf(context: Context): SettingFacts = SettingFacts(
             SettingsStore(context),
-            { ThemeManager.keyboardSkin(context) != null },
+            { listOf(false, true).map { dark -> SkinChoice.of(context).chosen(dark) is Look.Design } },
+            ::polishesWithDeepSeek,
             { name -> installed(context, name) }
         )
 

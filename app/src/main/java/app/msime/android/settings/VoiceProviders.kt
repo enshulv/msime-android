@@ -1,8 +1,5 @@
 package app.msime.android.settings
 
-import java.net.URI
-import java.net.URISyntaxException
-
 private const val OPENAI_AUDIO = "https://api.openai.com/v1/audio/transcriptions"
 
 enum class AsrProvider(val id: String, val endpoint: String, val model: String) {
@@ -23,19 +20,6 @@ enum class AsrProvider(val id: String, val endpoint: String, val model: String) 
 }
 
 const val LANGUAGE_AWARE_LOCAL_MODEL = "sense-voice-small"
-
-const val DEEPSEEK_DOMAIN = "deepseek.com"
-
-fun hostWithin(host: String, domain: String): Boolean = host == domain || host.endsWith(".$domain")
-
-fun addressWithin(address: String, domain: String): Boolean {
-    val host = try {
-        URI(address).host
-    } catch (e: URISyntaxException) {
-        null
-    }
-    return host != null && hostWithin(host.lowercase(), domain)
-}
 
 enum class PolishProvider(val id: String, val endpoint: String, val model: String) {
     DEEPSEEK("deepseek", "https://api.deepseek.com/chat/completions", "deepseek-v4-flash"),

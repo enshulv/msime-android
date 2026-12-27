@@ -160,7 +160,7 @@ ime
       → engine、settings、credentials、net、theme
 
 settings.ui
-  → settings、credentials（只用 CredentialEditor）、services（只用测试连接）、theme
+  → settings、credentials（只用 CredentialEditor）、services（只用测试连接和润色地址的判断）、theme
 ```
 
 视图不引用 `ime`、`engine`、`services`；`services` 不引用视图。设置页不引用 `net`：「测试连接」调 `services` 提供的函数，拿回通过或失败类别。`home` 里的备份页和同步页可以引用 `services`：它们要调用同步服务。
