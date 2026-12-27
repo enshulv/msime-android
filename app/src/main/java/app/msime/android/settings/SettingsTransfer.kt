@@ -211,7 +211,7 @@ class SettingsTransfer(
         fun isValid(text: String): Boolean = parse(text) != null
 
         private fun parse(text: String): JSONObject? = try {
-            JSONObject(text)
+            JSONObject(boundedJson(text))
         } catch (e: JSONException) {
             null
         }

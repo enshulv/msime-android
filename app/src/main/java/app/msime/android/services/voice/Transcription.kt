@@ -12,6 +12,7 @@ import app.msime.android.net.NetResult
 import app.msime.android.net.NetTimeouts
 import app.msime.android.net.decode
 import app.msime.android.settings.AsrProvider
+import app.msime.android.settings.boundedJson
 import java.io.ByteArrayOutputStream
 import java.util.UUID
 import java.util.concurrent.Executor
@@ -89,7 +90,7 @@ class Transcription(
 
     private fun answer(result: NetResult.Success, sink: RecognitionSink) {
         val decoded = result.decode { body ->
-            val json = JSONObject(body)
+            val json = JSONObject(boundedJson(body))
             val fields = listOfNotNull(
                 json.opt("text") as? String,
                 json.opt("transcription") as? String,

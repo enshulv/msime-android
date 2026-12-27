@@ -1,5 +1,6 @@
 package app.msime.android.services.sync
 
+import app.msime.android.settings.boundedJson
 import java.io.File
 import org.json.JSONException
 import org.json.JSONObject
@@ -44,7 +45,7 @@ internal class DeviceCatalog(private val store: ReadableStore, private val selfI
     private fun read(id: String): SyncDevice? = scratch.withTemporaryFile { file ->
         if (store.download("$DEVICES/$id.json", file) is Remote.Failed) return@withTemporaryFile null
         try {
-            val record = JSONObject(file.readText())
+            val record = JSONObject(boundedJson(file.readText()))
             val revision = record.getString("revision")
             if (record.getString("device_id") != id || Revision.parse(revision) == null) {
                 null

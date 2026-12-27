@@ -1,5 +1,7 @@
 package app.msime.android.upgrade
 
+import app.msime.android.settings.MAX_OWN_FILE_JSON_ELEMENTS
+import app.msime.android.settings.boundedJson
 import org.json.JSONObject
 
 private const val PENDING = "pending"
@@ -39,6 +41,6 @@ internal fun planPending(requests: String?, operations: String?, time: Long): Li
 
 private fun entries(file: String?, name: String): List<JSONObject> {
     if (file == null) return emptyList()
-    val items = JSONObject(file).getJSONArray(name)
+    val items = JSONObject(boundedJson(file, MAX_OWN_FILE_JSON_ELEMENTS)).getJSONArray(name)
     return (0 until items.length()).map { items.getJSONObject(it) }
 }

@@ -1,5 +1,6 @@
 package app.msime.android.data.backup
 
+import app.msime.android.settings.boundedJson
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -25,7 +26,7 @@ internal object BackupManifest {
     }
 
     fun parse(text: String): ParsedManifest = try {
-        val root = JSONObject(text)
+        val root = JSONObject(boundedJson(text))
         val version = root.getInt("version")
         when {
             root.getString("format") != FORMAT || version < VERSION -> refused(ArchiveProblem.UNKNOWN_FORMAT)

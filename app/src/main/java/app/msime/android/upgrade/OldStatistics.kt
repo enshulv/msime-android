@@ -5,7 +5,9 @@ import app.msime.android.data.statistics.CharCounts
 import app.msime.android.data.statistics.DayStats
 import app.msime.android.data.statistics.HourStats
 import app.msime.android.data.statistics.Snapshot
+import app.msime.android.settings.MAX_OWN_FILE_JSON_ELEMENTS
 import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.boundedJson
 import java.time.LocalDate
 import org.json.JSONObject
 
@@ -14,7 +16,7 @@ private val COUNTED = listOf("han", "latin", "number", "punctuation")
 internal class OldStatistics(val settings: Map<String, Any>, val snapshot: Snapshot)
 
 internal fun planStatistics(file: String): OldStatistics {
-    val old = JSONObject(file)
+    val old = JSONObject(boundedJson(file, MAX_OWN_FILE_JSON_ELEMENTS))
     val totals = old.group("days")
     val details = old.group("dailyDetails")
     val dates = (totals.keys().asSequence() + details.keys().asSequence()).toSortedSet()

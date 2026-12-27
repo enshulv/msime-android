@@ -7,6 +7,7 @@ import app.msime.android.net.NetRequest
 import app.msime.android.net.NetResult
 import app.msime.android.net.NetTimeouts
 import app.msime.android.net.decode
+import app.msime.android.settings.boundedJson
 import org.json.JSONObject
 
 sealed interface UpdateOutcome {
@@ -50,7 +51,7 @@ object ReleaseCheck {
 
     private fun judgeRelease(current: String, response: NetResult.Success): UpdateOutcome {
         val decoded = response.decode { body ->
-            val release = JSONObject(body)
+            val release = JSONObject(boundedJson(body))
             release.getString("tag_name") to release.getString("html_url")
         }
         if (decoded !is Decoded.Value) return UpdateOutcome.Failed

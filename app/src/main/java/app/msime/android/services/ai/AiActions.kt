@@ -7,6 +7,7 @@ import app.msime.android.net.NetRequest
 import app.msime.android.net.NetResult
 import app.msime.android.net.NetTimeouts
 import app.msime.android.net.decode
+import app.msime.android.settings.boundedJson
 import org.json.JSONObject
 
 object AiActions {
@@ -28,7 +29,7 @@ object AiActions {
     }
 
     fun parseModels(body: String): List<String>? {
-        val data = JSONObject(body).optJSONArray("data") ?: return null
+        val data = JSONObject(boundedJson(body)).optJSONArray("data") ?: return null
         return (0 until data.length())
             .mapNotNull { data.optJSONObject(it)?.opt("id") as? String }
             .ifEmpty { null }

@@ -1,8 +1,10 @@
 package app.msime.android.upgrade
 
 import app.msime.android.clipboard.ClipboardHistory
+import app.msime.android.settings.MAX_OWN_FILE_JSON_ELEMENTS
 import app.msime.android.settings.ReleasedEdition
 import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.boundedJson
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.security.MessageDigest
@@ -187,7 +189,9 @@ private fun unzip(bytes: ByteArray): Map<String, ByteArray> {
     return entries
 }
 
-private fun Map<String, ByteArray>.json(name: String): JSONObject? = get(name)?.let { JSONObject(it.decodeToString()) }
+private fun Map<String, ByteArray>.json(name: String): JSONObject? = get(name)?.let {
+    JSONObject(boundedJson(it.decodeToString(), MAX_OWN_FILE_JSON_ELEMENTS))
+}
 
 private fun sha256(bytes: ByteArray, length: Int): String {
     val digest = MessageDigest.getInstance("SHA-256")
@@ -200,8 +204,8 @@ private fun dictionaryRows(bytes: ByteArray): List<JSONObject> {
     if (end > 0 && bytes[end - 1] == '\n'.code.toByte()) end--
     var start = end
     while (start > 0 && bytes[start - 1] != '\n'.code.toByte()) start--
-    val footer = JSONObject(bytes.decodeToString(start, end))
-    val rows = bytes.decodeToString(0, start).split('\n').filter { it.isNotEmpty() }.map(::JSONObject)
+    val footer = JSONObject(boundedJson(bytes.decodeToString(start, end)))
+    val rows = bytes.decodeToString(0, start).split('\n').filter { it.isNotEmpty() }.map { JSONObject(boundedJson(it)) }
     check(footer.getString("type") == "footer")
     check(footer.getInt("records") == rows.size)
     check(footer.getString("sha256") == sha256(bytes, start))

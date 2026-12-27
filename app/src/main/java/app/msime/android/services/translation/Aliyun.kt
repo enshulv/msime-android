@@ -5,6 +5,7 @@ import app.msime.android.net.Endpoint
 import app.msime.android.net.NetBody
 import app.msime.android.net.SecretUse
 import app.msime.android.settings.SecretKeys
+import app.msime.android.settings.boundedJson
 import java.time.Instant
 import org.json.JSONObject
 
@@ -42,7 +43,7 @@ internal fun aliyun(
             val secrets = signed(params, epochMillis, nonce)
             post("aliyun", endpoint, timeouts, null, FORM_CONTENT_TYPE, secrets = secrets)
         },
-        parse = { body, count -> parsed { aliyunAnswer(JSONObject(body), count) } }
+        parse = { body, count -> parsed { aliyunAnswer(JSONObject(boundedJson(body)), count) } }
     )
 }
 

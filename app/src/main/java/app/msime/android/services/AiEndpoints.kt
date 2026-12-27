@@ -2,6 +2,7 @@ package app.msime.android.services
 
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.boundedJson
 import org.json.JSONObject
 
 object AiEndpoints {
@@ -29,7 +30,7 @@ object AiEndpoints {
         id?.takeIf { it in defaults || registry(settings).optJSONObject(REGISTERED_NAMES)?.has(it) == true }
 
     fun registry(settings: SettingsStore): JSONObject = settings.getString(REGISTRY, null)?.ifEmpty { null }
-        ?.let { runCatching { JSONObject(it) }.getOrNull() } ?: JSONObject()
+        ?.let { runCatching { JSONObject(boundedJson(it)) }.getOrNull() } ?: JSONObject()
 
     fun selected(settings: SettingsStore): String =
         known(settings, settings.getString(SettingKeys.AiAssistantProvider.STORAGE, null))
