@@ -23,7 +23,7 @@ private const val KEPT_OFF = "kept_off:"
 
 private val GROUPS = mapOf(
     R.string.released_data_settings to listOf("broken_file"),
-    R.string.released_gap_keys to listOf("secret", "service_key", "custom_translation"),
+    R.string.released_gap_keys to listOf("secret", "service_key", "custom_translation", "ai_key_unplaced"),
     R.string.released_gap_habits to
         listOf("habits", "ranked_far", "typo", "selection_counts", "words_unranked"),
     R.string.released_data_words to listOf("words_skipped", "skipped", "batch_skipped", "english", "cantonese"),
@@ -36,7 +36,7 @@ private val GROUPS = mapOf(
     R.string.released_data_phrases to
         listOf("phrase_slots", "positions_unconverted", "disabled_phrases", "broken_phrase_table", "phrase_positions"),
     R.string.released_gap_account to listOf("account", "guest_mode"),
-    R.string.released_gap_services to listOf("asr", "polish", "feature"),
+    R.string.released_gap_services to listOf("asr", "polish", "feature", "translation_ai"),
     R.string.released_gap_schemes to
         listOf(
             "scheme",

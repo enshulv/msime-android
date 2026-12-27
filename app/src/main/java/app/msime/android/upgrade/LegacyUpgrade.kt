@@ -70,6 +70,7 @@ private const val KEY_STORE_TRIES = 3
 private const val NO_LEGACY_DATA = "no_legacy_data"
 private const val UNSUPPORTED = "unsupported"
 private const val NOTICES = "notices"
+private const val AI_KEY_CARRIED = "ai_key_carried"
 private const val PHRASES_CLOSED = "phrases_closed"
 private const val TRANSLATION_ENTRIES = "translation_entries:"
 private const val PHRASES_CODED = "phrases_coded:"
@@ -579,6 +580,7 @@ class LegacyUpgrade(
                 failure = error
             }
         }
+        if (stored.any { it.startsWith(AI_TOKEN_PREFIX) }) note(AI_KEY_CARRIED)
         unlist(stored.map { "secret:$it" }.toSet())
         list(unstored.map { "secret:$it" })
         val unkept = unkeptServices(preferences, found.storable.map { it.value }.toSet() + found.refused)

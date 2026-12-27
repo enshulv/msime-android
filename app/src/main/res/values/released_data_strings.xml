@@ -27,7 +27,7 @@
     <string name="released_data_polish">没有润色服务 %1$s，或地址对不上</string>
     <string name="released_data_secret">密钥需要重新填写：%1$s</string>
     <string name="released_data_translation">旧版配过翻译服务：本应用没有替你选服务，要用请到「设置 → 整句与联网」里选；没带过来的密钥另有一行写明要重新填写</string>
-    <string name="released_data_ai">旧版的 AI 辅助开关和账号没有带过来：要用请到「设置 → 整句与联网」里打开「AI 联想」，在同页的「AI 服务商与密钥」里填写</string>
+    <string name="released_data_ai">旧版选的 AI 服务商本应用没有，原来的配置仍在旧文件里</string>
     <string name="released_data_settings">设置</string>
     <string name="released_data_secrets">服务密钥</string>
     <string name="released_data_words">用户词</string>
@@ -161,4 +161,7 @@
     <string name="released_data_phrases_other_scheme">当前方案打不出快捷短语，切到拼音可用。</string>
     <string name="released_data_translation_entries">带过来 %1$d 条自定义翻译。开关是「设置 → 整句与联网」里的「中文候选译文」和「英文候选释义」</string>
     <string name="released_data_phrases_capital">直接打大写 K 现在按原样输入字母，不会进快捷短语，请从上面的菜单进</string>
+    <string name="released_data_ai_key">AI 联想的密钥已带过来，要用请到设置里打开</string>
+    <string name="released_data_translation_ai">用 AI 做候选翻译的设置没有带过来，原来的配置仍在旧文件里；要用请到「设置 → 整句与联网」里把译文来源选成 AI</string>
+    <string name="released_data_ai_key_unplaced">有一个 AI 密钥分不清属于哪个服务，没有带过来，请重新填写</string>
 </resources>
