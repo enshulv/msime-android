@@ -827,7 +827,7 @@ class KeyboardView : View {
         private const val LANDSCAPE_ROW_GAP_DP = 4f
         private const val SUB_LABEL_BASELINE_DP = 16f
         private const val TALL_LAYOUT_ROWS = 5
-        private const val LANDSCAPE_SHARE = 0.45f
+        internal const val LANDSCAPE_SHARE = 0.45f
         private const val LANDSCAPE_SHARE_TALL = 0.55f
     }
 }
