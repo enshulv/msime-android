@@ -82,13 +82,6 @@ def failure_shot(session):
         return f"no screenshot: {error!r}"
 
 
-def read_screen(session):
-    try:
-        return session.screen()
-    except Exception as error:
-        return f"no screen: {error!r}"
-
-
 def lost_device(result, error):
     result.update(status="ERROR", step="设备连不上", expected="a device that answers", actual=str(error))
 
@@ -164,7 +157,7 @@ def run_case(device, case, out, keep=False):
         session.shot("end")
     except driver.Failure as failure:
         result.update(status="FAIL", step=failure.what, expected=failure.expected, actual=failure.actual,
-                      screenshot=failure_shot(session), screen=read_screen(session))
+                      screenshot=failure_shot(session))
     except driver.Unreachable as error:
         lost_device(result, error)
     except Exception as error:
@@ -208,7 +201,7 @@ def run_case(device, case, out, keep=False):
 def report(result):
     print(f"{result['status']:5} {result['name']} ({result['seconds']}s)", flush=True)
     if result["status"] in ("FAIL", "ERROR", "XFAIL"):
-        for key in ("step", "expected", "actual", "screenshot", "screen", "crash"):
+        for key in ("step", "expected", "actual", "screenshot", "crash"):
             if key in result:
                 value = result[key]
                 if isinstance(value, dict):

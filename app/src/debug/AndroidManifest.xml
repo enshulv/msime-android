@@ -8,6 +8,12 @@
         <activity
             android:name=".e2e.E2eActivity"
             android:exported="true"
+            android:process=":page"
+            android:theme="@style/Theme.Msime"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".e2e.E2eSharedActivity"
+            android:exported="true"
             android:theme="@style/Theme.Msime"
             android:windowSoftInputMode="adjustResize" />
     </application>

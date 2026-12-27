@@ -271,6 +271,11 @@ class KeyboardView : View {
         }
     }
 
+    fun setEnterIsSearch(search: Boolean) {
+        enterIsSearch = search
+        setEnterIcon(if (search) "search" else "enter")
+    }
+
     fun setEnterIcon(icon: String?) {
         val next = icon ?: "enter"
         if (next != enterIcon) {
@@ -309,7 +314,7 @@ class KeyboardView : View {
             val screenH = resources.displayMetrics.heightPixels
             Math.round(screenH * keyboardHeightPercent / 100f)
         } else {
-            fitToScreen(Math.round(dp(layout.heightDp) + dp(BOTTOM_INSET_DP)))
+            fitToScreen(Math.round(dp(layout.heightDp) + width * layout.heightPerWidth + dp(BOTTOM_INSET_DP)))
         }
         setMeasuredDimension(width, height)
     }

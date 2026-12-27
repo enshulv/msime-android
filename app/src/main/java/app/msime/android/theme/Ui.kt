@@ -7,7 +7,6 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.widget.CompoundButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -17,7 +16,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.materialswitch.MaterialSwitch
 
-private const val VALUE_SHARE = 0.5f
+private const val VALUE_SHARE = 0.55f
 
 object Ui {
     fun dp(c: Context, v: Float): Int = Math.round(v * c.resources.displayMetrics.density)
@@ -113,7 +112,6 @@ object Ui {
             texts.addView(sub)
         }
         row.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        if (trailing is CompoundButton) trailing.contentDescription = title
         if (trailing != null) {
             row.addView(
                 trailing,

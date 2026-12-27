@@ -72,6 +72,7 @@ class Dictionary {
     std::vector<WordItem> lookup_text(const std::string &text) const;
     std::vector<WordItem> words_with_prefix(const std::string &prefix) const;
     // Keys whose key is a single syllable equal to `syllable`.
+    const std::vector<const WordItem *> &single_chars(const std::string &syllable) const { return lookup(syllable); }
     int32_t weight_at_rank(size_t rank) const { return static_cast<int32_t>(packed_.weight_at_rank(rank)); }
 
     // Sum of weights for a single-character syllable, used by nine-key priors.

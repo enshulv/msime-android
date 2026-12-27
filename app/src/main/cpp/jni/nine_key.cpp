@@ -32,9 +32,17 @@ JNIEXPORT jboolean JNICALL Java_app_msime_android_engine_NineKeyNative_moveCaret
     return msime_grid_move_caret(session_of(handle), position) ? JNI_TRUE : JNI_FALSE;
 }
 
+JNIEXPORT jboolean JNICALL Java_app_msime_android_engine_NineKeyNative_deleteNext(JNIEnv *, jclass, jlong handle) {
+    return msime_grid_delete_next(session_of(handle)) ? JNI_TRUE : JNI_FALSE;
+}
+
 JNIEXPORT jboolean JNICALL Java_app_msime_android_engine_NineKeyNative_singleCharacters(JNIEnv *, jclass, jlong handle,
                                                                                         jboolean only) {
     return msime_grid_single_characters(session_of(handle), only) ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jstring JNICALL Java_app_msime_android_engine_NineKeyNative_commitAll(JNIEnv *env, jclass, jlong handle) {
+    return utf8_to_jstring(env, msime_grid_commit_all(session_of(handle)));
 }
 
 } // extern "C"

@@ -19,6 +19,7 @@ import android.text.InputType
 import android.text.Selection
 import android.text.Spanned
 import android.text.TextWatcher
+import android.util.Log
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
@@ -31,6 +32,7 @@ import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.annotation.RequiresApi
 import java.io.File
@@ -39,7 +41,7 @@ import org.json.JSONObject
 import org.json.JSONTokener
 
 @RequiresApi(Build.VERSION_CODES.R)
-class E2eActivity : Activity() {
+open class E2eActivity : Activity() {
     private class Field(val inputType: Int, val imeOptions: Int = EditorInfo.IME_ACTION_DONE)
 
     private val handler = Handler(Looper.getMainLooper())
@@ -92,8 +94,32 @@ class E2eActivity : Activity() {
             }
         }
         if (fieldName == "address") completeInline()
-        if (fieldName == TWO_FIELDS) show(editor, secondEditor(field)) else show(editor)
+        watchFocus()
+        when (fieldName) {
+            TWO_FIELDS -> show(editor, secondEditor(field))
+            "multiline_scroll" -> show(ScrollView(this).apply { addView(editor) })
+            "multiline_bar" -> showBar()
+            else -> show(editor)
+        }
         editor.requestFocus()
+    }
+
+    private fun watchFocus() {
+        fun report(what: String) {
+            val insets = window.decorView.rootWindowInsets
+            Log.i("E2eFocus", "$what field=$fieldName focused=${editor.isFocused} height=${editor.height} " +
+                "window=${window.decorView.height} ime=${insets?.getInsets(WindowInsets.Type.ime())?.bottom}")
+        }
+        editor.setOnFocusChangeListener { _, _ -> report("focus") }
+        editor.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top != oldBottom - oldTop) report("layout")
+        }
+    }
+
+    private fun showBar() {
+        val filler = View(this)
+        show(filler, editor)
+        filler.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
     }
 
     private fun secondEditor(field: Field) = EditText(this).apply {
@@ -280,6 +306,10 @@ class E2eActivity : Activity() {
             .put("width", window.decorView.width)
             .put("height", window.decorView.height)
             .put("density", resources.displayMetrics.density.toDouble())
+            .put("windowFocus", hasWindowFocus())
+            .put("editorFocused", ::editor.isInitialized && editor.hasFocus())
+            .put("editorServed",
+                ::editor.isInitialized && getSystemService(InputMethodManager::class.java).isActive(editor))
             .toString()
         if (state == lastState) return
         val temp = File(filesDir, "e2e_state.tmp")
@@ -308,12 +338,15 @@ function state() {
         val FIELDS = mapOf(
             "text" to Field(TEXT),
             "multiline" to Field(TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, EditorInfo.IME_ACTION_NONE),
+            "multiline_scroll" to Field(TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, EditorInfo.IME_ACTION_NONE),
+            "multiline_bar" to Field(TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, EditorInfo.IME_ACTION_NONE),
             "send_multiline" to Field(TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, EditorInfo.IME_ACTION_SEND),
             "bare_multiline" to Field(TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, EditorInfo.IME_ACTION_UNSPECIFIED),
             "address" to Field(TEXT or InputType.TYPE_TEXT_VARIATION_URI, EditorInfo.IME_ACTION_GO),
             WEB_PAGE to Field(TEXT),
             TWO_FIELDS to Field(TEXT),
             "search" to Field(TEXT, EditorInfo.IME_ACTION_SEARCH),
+            "send_line" to Field(TEXT, EditorInfo.IME_ACTION_SEND),
             "nolearn" to Field(TEXT, EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING),
             "short_message" to Field(TEXT or InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE),
             "email_subject" to Field(TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_SUBJECT),

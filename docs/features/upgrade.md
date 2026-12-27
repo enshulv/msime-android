@@ -5,8 +5,9 @@
 <!-- 不在本仓：zhuyin_simplified_output unixepoch() -->
 <!-- 不在本仓：pinned_candidates pinned_candidate_state learning_sync_clock quick_parases expanded_category files/shuangpin/custom/upgraded.toml -->
 <!-- 不在本仓：quanpin.autocorrect_missing quanpin.autocorrect_extra helpcode.shuangpin_helpcode_trigger_ helpcode.shuangpin_mid_sentence_helpcode_ helpcode.shuangpin_direct_helpcode_ ai_assistant.token -->
-<!-- 不在本仓：categoryId -->
-<!-- 不在本仓：otherLetter created_at input.learning input.frequency_mode input.chinese_punctuation -->
+<!-- 不在本仓：nine_key_digit_symbols touch_nine_key_sidebar_symbols touch_nine_key_digit_sidebar_symbols categoryId -->
+<!-- 不在本仓：schema_version phrase_table -->
+<!-- 不在本仓：otherLetter app_version created_at input.learning input.frequency_mode input.chinese_punctuation -->
 <!-- 不在本仓：general.app_theme plugin.toml voice_input.asr_tokens app_theme_seed_light app_theme_seed_dark wubi_phrase_placement -->
 
 已发布版指包名同为 `app.msime.android` 的 0.11.0 及更早版本。本页写清旧版把用户数据存在哪、什么格式，每一项怎样进到本仓。写代码只看本页，不看旧版源码：旧版是另一种许可。
@@ -764,16 +765,16 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 
 #### 翻译与 AI 辅助
 
-翻译服务与 AI 联想在本应用里都有开关、设置页和密钥凭据编号。AI 辅助的开关、账号与令牌目前不搬。
+本应用有翻译服务的开关、设置页和密钥凭据编号；AI 辅助没有。
 
 | 旧值 | 凭据编号 |
 |---|---|
 | `tencent_tmt.secret_id`、`.secret_key` | 同名 |
 | `aliyun_translation.access_key_id`、`.access_key_secret` | `aliyun_mt.secret_id`、`aliyun_mt.secret_key` |
 | `niutrans.app_id`、`.apikey` | 同名 |
-| `custom_translation.api_key`、`ai_assistant.token` 与 `.tokens` | 不搬，另行处理 |
+| `custom_translation.api_key`、`ai_assistant.token` 与 `.tokens` | 没有对应编号，不搬 |
 
-旧版配过翻译服务的，清单里写明本应用没有替用户选服务、到「设置 → 整句与联网」里选，没带过来的密钥另行列出。旧版开着或配过 AI 辅助的，清单里写明开关和账号没有带过来，到「设置 → 整句与联网」打开「AI 联想」并在「AI 服务商与密钥」里填写。见〈待拍板〉。
+旧版配过翻译服务的，清单里写明本应用没有替用户选服务、到「设置 → 整句与联网」里选，没带过来的密钥另行列出。旧版开着 AI 辅助的，清单里写明「这个版本还没有这项功能，原来的配置仍在旧文件里」。见〈待拍板〉。
 
 #### 候选译文开关
 
@@ -978,8 +979,7 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 | 剪贴板分类、访客剪贴板 | 见上 | 历史不分类 |
 | 常用语的备注与分类 | `CommonPhrases.json` | 只剩正文，用 `Kcy` 列出；清单写明丢了几条备注、几个分类 |
 | 打字统计里的首选率、来源分布、连续输入、徽章、语音时长 | `<状态>/typing-statistics.json` | 这几项从零开始，每天字数和累计字数保留 |
-| 本应用没有的语音或润色服务 | `preferences.json` | 清单按服务名列出；需要换服务或等功能补上 |
-| AI 辅助的开关与账号、翻译开关 | `preferences.json` | 清单说明到哪里重新打开和填写 |
+| 本应用没有的语音或润色服务、AI 辅助、翻译开关 | `preferences.json` | 清单按服务名列出；需要换服务或等功能补上 |
 | 背单词进度与自建词书 | `<状态>` 下的词书目录和进度文件 | 没有这项功能 |
 | 防止截屏、剪贴板删除需认证、无痕模式 | `android-settings.json` | 这些开关没有了；无痕按隐私开关处理 |
 | 下载或导入过的语音模型 | `files/voice-models/` | 需要重新下载或导入 |
@@ -1223,8 +1223,8 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 
 | 事项 | 本页暂定 |
 |---|---|
-| 旧版 AI 辅助的开关与账号不搬，旧版开着它的用户要自己重新打开 | 清单里说明 |
-| `custom_translation.api_key` 与 AI 辅助令牌另行处理 | 不搬，旧文件保留到用户清理；清理前清单要提示 |
+| 本应用还没有 AI 辅助。旧版开着它的用户，功能会消失 | 清单里说明 |
+| `custom_translation.api_key` 与 AI 辅助令牌没有凭据编号 | 不搬，旧文件保留到用户清理；清理前清单要提示 |
 | 旧版三组网盘连接，本应用只有一组 | 依次取词库同步、设置同步、云剪贴板 |
 | 导入单独版本的备份时，方案是否覆盖本应用现有值 | 没有覆盖安装迁来过设置才覆盖 |
 

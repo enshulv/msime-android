@@ -5,6 +5,8 @@ import app.msime.android.core.MsimeEngine
 fun MsimeEngine.loadJapaneseDictionary(path: String): Boolean =
     withHandle { JapaneseNative.nativeLoadDictionary(it, path) }.also { listChanged() }
 
+fun MsimeEngine.japaneseNotice(): String = withHandle(JapaneseNative::nativeNotice)
+
 fun MsimeEngine.candidatePreedit(): String = withHandle(JapaneseNative::nativeCandidatePreedit)
 
 fun MsimeEngine.caret(): Int = withHandle(JapaneseNative::nativeCaret)
@@ -23,6 +25,8 @@ fun MsimeEngine.inputKana(key: Char): MsimeEngine.KeyResult =
 
 private object JapaneseNative {
     @JvmStatic external fun nativeLoadDictionary(handle: Long, path: String): Boolean
+
+    @JvmStatic external fun nativeNotice(handle: Long): String
 
     @JvmStatic external fun nativeCandidatePreedit(handle: Long): String
 

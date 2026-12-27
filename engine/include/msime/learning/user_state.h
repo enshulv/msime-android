@@ -40,6 +40,16 @@ template <class Value> class OrderedTable {
         items_.erase(found->second);
         index_.erase(found);
     }
+    template <class Predicate> void erase_if(Predicate predicate) {
+        for (auto it = items_.begin(); it != items_.end();) {
+            if (predicate(it->second)) {
+                index_.erase(it->first);
+                it = items_.erase(it);
+            } else {
+                ++it;
+            }
+        }
+    }
     const Value *find(const std::string &id) const {
         auto found = index_.find(id);
         return found == index_.end() ? nullptr : &found->second->second;
