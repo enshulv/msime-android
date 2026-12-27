@@ -7,7 +7,6 @@ package app.msime.android.home
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import app.msime.android.R
 import app.msime.android.panels.ToolbarEditorView
 import app.msime.android.panels.ToolbarOrder
@@ -15,6 +14,7 @@ import app.msime.android.panels.ToolbarRules
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.ToolbarSettings
+import app.msime.android.settings.pageToast
 import app.msime.android.theme.Ui
 
 class ToolbarSettingsActivity : SubPageActivity() {
@@ -26,7 +26,7 @@ class ToolbarSettingsActivity : SubPageActivity() {
             override fun onChanged(ids: List<String>) = settings.setToolbarItems(ids)
 
             override fun onFull() {
-                Toast.makeText(this@ToolbarSettingsActivity, R.string.toolbar_full, Toast.LENGTH_SHORT).show()
+                this@ToolbarSettingsActivity.pageToast(R.string.toolbar_full)
             }
 
             override fun onDone() = finish()

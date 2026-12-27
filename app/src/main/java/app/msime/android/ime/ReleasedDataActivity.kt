@@ -18,6 +18,7 @@ import app.msime.android.settings.SettingControl
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsActivity
 import app.msime.android.settings.closeReleasedNotice
+import app.msime.android.settings.pageToast
 import app.msime.android.settings.upgradeRecords
 import app.msime.android.theme.Ui
 import app.msime.android.upgrade.CRASHED
@@ -259,7 +260,7 @@ class ReleasedDataActivity : SubPageActivity() {
     }
 
     private fun cannotPrepare(reason: String) {
-        Toast.makeText(this, getString(R.string.released_data_cannot_prepare, reason), Toast.LENGTH_LONG).show()
+        pageToast(getString(R.string.released_data_cannot_prepare, reason), Toast.LENGTH_LONG)
     }
 
     private fun report(result: ImportResult) {
@@ -269,7 +270,7 @@ class ReleasedDataActivity : SubPageActivity() {
             ImportResult.DAMAGED -> R.string.released_data_damaged
             ImportResult.FAILED -> R.string.released_data_not_stored
         }
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        pageToast(message, Toast.LENGTH_LONG)
         if (!isDestroyed) show()
     }
 

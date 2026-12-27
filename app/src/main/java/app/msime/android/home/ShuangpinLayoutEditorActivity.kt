@@ -11,10 +11,10 @@ import android.view.Gravity
 import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.Toast
 import app.msime.android.R
 import app.msime.android.data.custom.builtinShuangpinLayout
 import app.msime.android.data.custom.shuangpinLayouts
+import app.msime.android.settings.pageToast
 import app.msime.android.theme.Ui
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
@@ -55,7 +55,7 @@ class ShuangpinLayoutEditorActivity : SubPageActivity() {
     private fun save(name: String, text: String) {
         val errors = library.save(name, text)
         if (errors.isEmpty()) {
-            Toast.makeText(this, R.string.custom_saved, Toast.LENGTH_SHORT).show()
+            pageToast(R.string.custom_saved)
             return finish()
         }
         MaterialAlertDialogBuilder(this)

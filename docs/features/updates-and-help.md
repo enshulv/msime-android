@@ -1,6 +1,6 @@
 # 检查更新、繁体显示与帮助关于
 
-管辖代码：`app/src/main/java/app/msime/android/services/update/`、`app/src/main/java/app/msime/android/settings/ui/AboutPage.kt`、`app/src/main/java/app/msime/android/settings/ui/TraditionalDisplay.kt`
+管辖代码：`app/src/main/java/app/msime/android/services/update/`、`app/src/main/java/app/msime/android/settings/ui/AboutPage.kt`、`app/src/main/java/app/msime/android/settings/ui/TraditionalDisplay.kt`、`app/src/main/java/app/msime/android/settings/ui/TraditionalPages.kt`、`app/src/main/java/app/msime/android/settings/ui/DisplayViewInflater.kt`、`app/src/main/java/app/msime/android/settings/PageText.kt`
 
 <!-- 不在本仓：appearance.auto_download_update -->
 
@@ -57,7 +57,9 @@
 
 打开后，应用自己的页面用繁体（台湾字形）显示。
 
-- 作用于首页、设置页、词库页及它们的标题、说明、按钮、对话框和提示。
+- 作用于应用自己的全部页面：标题栏、说明、按钮、对话框、下拉与菜单、提示条、输入框的占位提示。键盘本身和键盘上的面板不在内，从键盘里弹出的对话框与提示条同样不在内。
+- 新加页面不用单独接：应用登记的页面生命周期回调给每个页面窗口挂上绘制前的转换；对话框和弹出菜单由主题指定的视图生成器挂同一套。提示条由系统画，页面里只经 `pageToast` 发，由用例检查编译结果里没有别处直接发提示条。
+- 开关改动后，已经打开的页面回到前台时重建。
 - 只在显示时转换。存储的值、设置键、导出文件和搜索索引不变。
 - 列表里的用户词、短语也按繁体显示；复制、编辑和导出用原文。
 - 文本输入框里的内容不转换。

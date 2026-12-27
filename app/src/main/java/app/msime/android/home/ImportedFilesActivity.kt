@@ -8,12 +8,12 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
 import android.widget.LinearLayout
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import app.msime.android.R
 import app.msime.android.data.custom.Import
 import app.msime.android.data.dataExecutor
+import app.msime.android.settings.pageToast
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 import app.msime.android.theme.pageContent
@@ -99,7 +99,7 @@ abstract class ImportedFilesActivity : AppCompatActivity() {
                 false
             }
             val message = if (written) R.string.custom_exported else R.string.custom_export_failed
-            runOnUiThread { Toast.makeText(this, message, Toast.LENGTH_SHORT).show() }
+            runOnUiThread { pageToast(message) }
         }
     }
 

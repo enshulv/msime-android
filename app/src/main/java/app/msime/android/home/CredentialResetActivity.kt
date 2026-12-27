@@ -9,6 +9,7 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import app.msime.android.R
 import app.msime.android.services.clearSavedSecrets
+import app.msime.android.settings.pageToast
 import app.msime.android.theme.Ui
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
@@ -41,7 +42,7 @@ class CredentialResetActivity : SubPageActivity() {
         } else {
             R.string.credential_reset_failed
         }
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        pageToast(message, Toast.LENGTH_LONG)
     }
 
     private companion object {

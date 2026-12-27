@@ -22,6 +22,7 @@ import app.msime.android.settings.CustomSchemeChoice
 import app.msime.android.settings.HelpcodeUse
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.pageToast
 import app.msime.android.settings.read
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
@@ -133,7 +134,7 @@ class PacksActivity : AppCompatActivity() {
     private fun turn(pack: Pack, on: Boolean) {
         writing {
             if (!store.setEnabled(pack.kind, pack.id, on)) {
-                Toast.makeText(this, R.string.packs_table_full, Toast.LENGTH_LONG).show()
+                pageToast(R.string.packs_table_full, Toast.LENGTH_LONG)
             } else if (on && pack.kind == PackKind.SOUND) {
                 makeAudible()
             }
@@ -179,9 +180,9 @@ class PacksActivity : AppCompatActivity() {
 
     private fun select(pack: Pack, use: HelpcodeUse) {
         if (!helpcode.use(pack, use)) {
-            Toast.makeText(this, R.string.packs_error_not_stored, Toast.LENGTH_LONG).show()
+            pageToast(R.string.packs_error_not_stored, Toast.LENGTH_LONG)
         } else if (!helpcodeOn(use)) {
-            Toast.makeText(this, R.string.packs_helpcode_off, Toast.LENGTH_LONG).show()
+            pageToast(R.string.packs_helpcode_off, Toast.LENGTH_LONG)
         }
         refresh()
     }
@@ -241,7 +242,7 @@ class PacksActivity : AppCompatActivity() {
         try {
             change()
         } catch (error: IOException) {
-            Toast.makeText(this, R.string.packs_error_not_stored, Toast.LENGTH_LONG).show()
+            pageToast(R.string.packs_error_not_stored, Toast.LENGTH_LONG)
         }
         refresh()
     }

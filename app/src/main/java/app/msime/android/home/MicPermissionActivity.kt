@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
 import app.msime.android.R
+import app.msime.android.settings.pageToast
 
 class MicPermissionActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -23,7 +24,7 @@ class MicPermissionActivity : Activity() {
         val finalRefusal = grantResults[0] != PackageManager.PERMISSION_GRANTED &&
             !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)
         if (finalRefusal) {
-            Toast.makeText(this, R.string.voice_permission_denied, Toast.LENGTH_LONG).show()
+            pageToast(R.string.voice_permission_denied, Toast.LENGTH_LONG)
             startActivity(
                 Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

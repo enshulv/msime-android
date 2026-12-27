@@ -10,7 +10,6 @@ import android.os.Handler
 import android.os.Looper
 import android.text.format.Formatter
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import app.msime.android.R
@@ -19,6 +18,7 @@ import app.msime.android.resources.OptionalResources
 import app.msime.android.resources.ResourceSpec
 import app.msime.android.resources.ResourceState
 import app.msime.android.resources.optionalResources
+import app.msime.android.settings.pageToast
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 import app.msime.android.theme.pageContent
@@ -196,7 +196,7 @@ class OptionalResourcesActivity : AppCompatActivity() {
     }
 
     private fun report(result: InstallResult) {
-        Toast.makeText(applicationContext, resultMessage(result), Toast.LENGTH_SHORT).show()
+        applicationContext.pageToast(resultMessage(result))
     }
 }
 

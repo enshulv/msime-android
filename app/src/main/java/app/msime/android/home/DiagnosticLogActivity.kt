@@ -6,7 +6,6 @@ package app.msime.android.home
 
 import android.net.Uri
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import app.msime.android.R
@@ -15,6 +14,7 @@ import app.msime.android.data.diagnostics.DiagnosticLog
 import app.msime.android.data.diagnostics.diagnosticLog
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.pageToast
 import app.msime.android.settings.read
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
@@ -72,7 +72,7 @@ class DiagnosticLogActivity : AppCompatActivity() {
                 false
             }
             val message = if (written) R.string.diagnostic_log_exported else R.string.diagnostic_log_export_failed
-            runOnUiThread { Toast.makeText(applicationContext, message, Toast.LENGTH_SHORT).show() }
+            runOnUiThread { applicationContext.pageToast(message) }
         }
     }
 }

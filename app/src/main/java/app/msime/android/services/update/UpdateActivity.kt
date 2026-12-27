@@ -8,7 +8,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import app.msime.android.R
 import app.msime.android.credentials.CredentialVault
@@ -17,6 +16,7 @@ import app.msime.android.net.DiagnosticNetLog
 import app.msime.android.net.NetClient
 import app.msime.android.net.NetworkGate
 import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.pageToast
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 import app.msime.android.theme.pageContent
@@ -86,7 +86,7 @@ class UpdateActivity : AppCompatActivity() {
         } catch (e: ActivityNotFoundException) {
             val clipboard = getSystemService(ClipboardManager::class.java)
             clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.download), page))
-            Toast.makeText(this, R.string.link_copied, Toast.LENGTH_SHORT).show()
+            pageToast(R.string.link_copied)
         }
     }
 }

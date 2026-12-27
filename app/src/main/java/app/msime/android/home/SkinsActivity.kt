@@ -15,7 +15,6 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import app.msime.android.R
@@ -23,6 +22,7 @@ import app.msime.android.data.dataExecutor
 import app.msime.android.settings.LocalizedCatalog
 import app.msime.android.settings.SettingControl
 import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.pageToast
 import app.msime.android.skin.BuiltInTheme
 import app.msime.android.skin.ImportOutcome
 import app.msime.android.skin.Look
@@ -307,7 +307,7 @@ class SkinsActivity : AppCompatActivity() {
                 false
             }
             val message = if (written) R.string.skins_exported else R.string.skins_export_failed
-            runOnUiThread { Toast.makeText(this, message, Toast.LENGTH_SHORT).show() }
+            runOnUiThread { pageToast(message) }
         }
     }
 

@@ -16,10 +16,10 @@ import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ListView
-import android.widget.Toast
 import app.msime.android.R
 import app.msime.android.data.Tally
 import app.msime.android.net.NetFeature
+import app.msime.android.settings.pageToast
 import app.msime.android.settings.ui.ConsentPrompts
 import app.msime.android.settings.ui.RestylingActivity
 import app.msime.android.settings.ui.TraditionalDisplay
@@ -391,7 +391,7 @@ class CommunityActivity : RestylingActivity() {
     }
 
     private fun toast(text: String) {
-        Toast.makeText(applicationContext, display.text(text), Toast.LENGTH_SHORT).show()
+        applicationContext.pageToast(text)
     }
 
     private inner class Rows : BaseAdapter() {

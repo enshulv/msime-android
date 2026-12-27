@@ -8,10 +8,10 @@ import android.os.Bundle
 import android.text.InputType
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import app.msime.android.R
 import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.pageToast
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 import app.msime.android.theme.pageContent
@@ -38,7 +38,7 @@ class VimAppsActivity : AppCompatActivity() {
                 input.text.clear()
                 refresh()
             } else {
-                Toast.makeText(this, R.string.vim_apps_invalid, Toast.LENGTH_SHORT).show()
+                pageToast(R.string.vim_apps_invalid)
             }
         }
         with(pageContent(getString(R.string.vim_apps_title))) {

@@ -11,6 +11,7 @@ import app.msime.android.home.SkinBackup
 import app.msime.android.settings.ReleasedGapSource
 import app.msime.android.settings.ReleasedGaps
 import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.ui.TraditionalPages
 import app.msime.android.upgrade.SecretSaver
 import app.msime.android.upgrade.UpgradingApplication
 
@@ -22,6 +23,11 @@ open class MsimeApplication :
     override val skins: SkinsPort get() = SkinBackup(this)
 
     override val packs: PacksPort get() = PackBackup(filesDir)
+
+    override fun onCreate() {
+        super.onCreate()
+        TraditionalPages.register(this)
+    }
 
     override fun releasedGaps(context: Context): ReleasedGaps = releasedGapsOf(context)
 
