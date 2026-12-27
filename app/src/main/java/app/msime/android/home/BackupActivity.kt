@@ -29,7 +29,7 @@ class BackupActivity : DataPage(R.string.backup_title) {
         val missing = BackupContent.entries - repository.contents(includeModels = true).toSet()
         if (missing.isNotEmpty()) note(getString(R.string.backup_missing, contentNames(missing)))
         note(getString(R.string.backup_holds_skins))
-        note(getString(R.string.backup_without_packs))
+        note(getString(R.string.backup_holds_packs))
         val files = card()
         action(files, R.string.backup_export) { pickDestination() }
         action(files, R.string.backup_import) { backupPicker.launch(ANY_TYPE) }

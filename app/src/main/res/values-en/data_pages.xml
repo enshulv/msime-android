@@ -124,9 +124,16 @@
     <string name="section_credentials_entry">Keys</string>
     <string name="content_skins">skins</string>
     <string name="backup_step_skins">skins</string>
-    <string name="backup_without_packs">A backup does not include the packs under My plugins.</string>
     <string name="backup_holds_skins">A backup holds every skin under My skins, with its photo.</string>
     <string name="backup_exported_without_skins">Exported, but %1$d skins could not be read and are not in the backup.</string>
     <string name="backup_skins_unread">%1$d skins could not be read and were not added.</string>
     <string name="backup_skins_over_limit">%1$d skins did not fit under the limit of %2$d and were not added.</string>
+    <string name="content_packs">plugin packs</string>
+    <string name="backup_step_packs">plugin packs</string>
+    <string name="backup_holds_packs">A backup holds the packs installed under My plugins and which of them are on.</string>
+    <string name="backup_exported_without_packs">Exported, but %1$d packs could not be read or did not fit and are not in the backup.</string>
+    <string name="backup_packs_skipped">%1$d packs could not be read or did not fit and were skipped.</string>
+    <string name="backup_packs_kept">%1$d packs have the same ID as a different one on this phone. The ones here were kept.</string>
+    <string name="backup_packs_off">%1$d packs were added but left off: the most that can be on at once is reached.</string>
+    <string name="sync_without_packs">Packs are not synced. To move them to another phone, use backup and restore.</string>
 </resources>

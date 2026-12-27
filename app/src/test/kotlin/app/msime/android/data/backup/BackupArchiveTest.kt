@@ -130,6 +130,22 @@ class BackupArchiveTest {
     }
 
     @Test
+    fun packsHaveTheirOwnLimitBesideTheContentLimit() {
+        val entries = mapOf("settings.json" to "{}", "packs/sound/tap/key.wav" to "z".repeat(1000))
+        assertTrue(open(entries, limits = BackupLimits(maxContent = 100, maxPacks = 1000)) is Extraction.Accepted)
+        assertEquals(ArchiveProblem.TOO_LARGE, rejected(entries, limits = BackupLimits(maxPacks = 999)))
+    }
+
+    @Test
+    fun aPackEntryMustSitInsideAPack() {
+        val pack = good + mapOf("packs/state.json" to "{}", "packs/sound/tap/plugin.toml" to "a")
+        assertTrue(open(pack) is Extraction.Accepted)
+        for (path in listOf("packs/stray", "packs/sound/stray", "packs/sound/tap/../../x")) {
+            assertEquals(path, ArchiveProblem.BAD_PATH, rejected(good + (path to "x")))
+        }
+    }
+
+    @Test
     fun modelsDoNotCountTowardsTheContentLimit() {
         val entries = mapOf("settings.json" to "{}", "models/m" to "z".repeat(1000))
         assertTrue(open(entries, limits = BackupLimits(maxContent = 100, maxTotal = 2000)) is Extraction.Accepted)

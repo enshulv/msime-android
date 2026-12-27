@@ -32,8 +32,10 @@ class DataPagesTest {
     }
 
     @Test
-    fun theBackupPageSaysPacksAreNotInBackups() {
-        assertTrue("备份里不含「我的插件」里的插件包。" in backup().screen())
+    fun theBackupPageSaysPacksAreInTheBackupAndTheSyncPageThatTheyDoNotSync() {
+        assertTrue("备份包含「我的插件」里装的插件包和它们的启用状态。" in backup().screen())
+        preferences.edit().putString("sync.backend", "webdav").commit()
+        assertTrue("插件包不随同步上传；换手机时用备份与恢复带过去。" in sync().screen())
     }
 
     private fun clearUserData(): BackupActivity {

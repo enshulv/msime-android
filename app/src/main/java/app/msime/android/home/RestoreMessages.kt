@@ -20,16 +20,23 @@ internal fun Context.contentNames(contents: Collection<BackupContent>): String =
                 BackupContent.STATISTICS -> R.string.content_statistics
                 BackupContent.CUSTOM_FILES -> R.string.content_custom_files
                 BackupContent.SKINS -> R.string.content_skins
+                BackupContent.PACKS -> R.string.content_packs
                 BackupContent.DICTIONARY -> R.string.content_dictionary
                 BackupContent.MODELS -> R.string.content_models
             }
         )
     }
 
-internal fun Context.describeExport(written: Written?): String = when {
-    written == null -> getString(R.string.backup_export_failed)
-    written.skinsLeftOut > 0 -> getString(R.string.backup_exported_without_skins, written.skinsLeftOut)
-    else -> getString(R.string.backup_exported)
+internal fun Context.describeExport(written: Written?): String {
+    if (written == null) return getString(R.string.backup_export_failed)
+    val short = mutableListOf<String>()
+    if (written.skinsLeftOut > 0) {
+        short.add(getString(R.string.backup_exported_without_skins, written.skinsLeftOut))
+    }
+    if (written.packsLeftOut > 0) {
+        short.add(getString(R.string.backup_exported_without_packs, written.packsLeftOut))
+    }
+    return if (short.isEmpty()) getString(R.string.backup_exported) else short.joinToString("\n")
 }
 
 internal fun Context.describe(result: Restore): String = when (result) {
@@ -55,6 +62,9 @@ internal fun Context.describe(result: Restore): String = when (result) {
         if (result.skins.full > 0) {
             lines.add(getString(R.string.backup_skins_over_limit, result.skins.full, MAX_SKINS))
         }
+        if (result.packs.skipped > 0) lines.add(getString(R.string.backup_packs_skipped, result.packs.skipped))
+        if (result.packs.kept > 0) lines.add(getString(R.string.backup_packs_kept, result.packs.kept))
+        if (result.packs.off > 0) lines.add(getString(R.string.backup_packs_off, result.packs.off))
         if (result.proxyIgnored) lines.add(getString(R.string.backup_proxy_ignored))
         if (result.refill.isNotEmpty()) {
             val names = result.refill.joinToString(getString(R.string.data_list_separator)) { refill ->
@@ -91,6 +101,7 @@ private fun stepName(step: RestoreStep) = when (step) {
     RestoreStep.FILES -> R.string.backup_step_files
     RestoreStep.DICTIONARY -> R.string.backup_step_dictionary
     RestoreStep.SKINS -> R.string.backup_step_skins
+    RestoreStep.PACKS -> R.string.backup_step_packs
 }
 
 private fun problemName(problem: ArchiveProblem) = when (problem) {

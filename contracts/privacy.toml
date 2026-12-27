@@ -290,6 +290,11 @@ functions = ["export"]
 why = "把皮肤库复制到备份的临时目录，不是输入框里打的内容"
 
 [[exempt]]
+file = "home/PackBackup"
+functions = ["export", "restore"]
+why = "应用备份带走和装回插件包，由使用者发起，不含输入框里打的内容"
+
+[[exempt]]
 file = "home/PackImport"
 functions = ["stagePack"]
 why = "把使用者选的插件包复制到缓存里解开"

@@ -159,6 +159,7 @@ class SyncActivity : DataPage(R.string.sync_title) {
             SettingKeys.SyncIncludeModels
         )
         switchRow(card, R.string.sync_skins, SettingKeys.SyncIncludeSkins, getString(R.string.sync_skins_note))
+        note(getString(R.string.sync_without_packs))
     }
 
     private fun switchRow(card: LinearLayout, title: Int, setting: BooleanSetting, note: String? = null) {

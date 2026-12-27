@@ -34,6 +34,18 @@ interface SkinsSource {
     val skins: SkinsPort
 }
 
+data class PackCounts(val skipped: Int = 0, val kept: Int = 0, val off: Int = 0)
+
+interface PacksPort {
+    fun export(directory: File, room: Long): Int
+
+    fun restore(directory: File, customHelpcode: File): PackCounts
+}
+
+interface PacksSource {
+    val packs: PacksPort
+}
+
 data class Refill(val id: String, val host: String?)
 
 fun interface SecretsPort {
