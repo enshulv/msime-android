@@ -138,6 +138,7 @@ internal enum class NoteKind(
     OTHER_FILES("other_files", message(R.string.released_data_other_files), IN_OTHER, false),
     WEBDAV_UNUSED("webdav_unused", message(R.string.released_data_webdav_unused), IN_OTHER, false),
     KEPT_OFF("kept_off", NoteWording.KeptOff, IN_OTHER, false),
+    PACKS_KEPT_OUT("packs_kept_out", message(R.string.released_data_packs_kept_out), IN_OTHER, false),
     BACKUP_PARTIAL("backup:partial", message(R.string.released_data_partial), IN_OTHER, false),
     EDITION_JAPANESE("edition:japanese", message(R.string.released_data_japanese_words), IN_OTHER, false),
     EDITION_ZHUYIN("edition:zhuyin", message(R.string.released_data_zhuyin_words), IN_OTHER, false),

@@ -135,6 +135,7 @@
     <string name="released_data_broken_file">旧文件 %1$s 读不出来，里面的设置按默认处理，原文件没动</string>
     <string name="released_data_broken_device">旧文件 %1$s 读不出来，里面的设置按默认处理，原文件没动。因为读不出旧版的无痕设置，学习和剪贴板历史先关着，要用请打开</string>
     <string name="released_data_how_to_export">旧版还在的话：打开旧版的「备份与恢复」，点「导出备份」，再回到这里选那个文件。卸载旧版前先导出。</string>
+    <string name="released_data_packs_kept_out">有 %1$s 个旧版插件包的内容没有带过来，旧数据还留着</string>
     <string name="released_data_packs_off">有 %1$s 个插件包搬进了「我的插件」，都没有启用。读不出原来开着哪些，要用的话在那里开启</string>
     <string name="released_data_phrase_tables_merged">原来开着的 %1$s 个短语表早先已经并进快捷短语，「我的插件」里同名的保持关闭</string>
     <string name="released_data_broken_phrase_table">有 %1$s 个短语表读不出来，没有启用，旧文件没动</string>

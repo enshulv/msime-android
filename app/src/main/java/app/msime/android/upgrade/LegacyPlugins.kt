@@ -34,7 +34,7 @@ private fun manifest(pack: File): Map<*, *> {
     return parseToml(file.readText())
 }
 
-private fun helpcodeData(pack: File): File {
+internal fun helpcodeData(pack: File): File {
     require(CustomName.valid(pack.name))
     val name = (manifest(pack)["helpcode"] as Map<*, *>)["table"] as String
     require(CustomName.valid(name))

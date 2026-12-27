@@ -135,6 +135,7 @@
     <string name="released_data_broken_file">The old file %1$s could not be read. Its settings take the defaults and the file is left as it is</string>
     <string name="released_data_broken_device">The old file %1$s could not be read. Its settings take the defaults and the file is left as it is. Since the old incognito choice is unknown, learning and clipboard history are off for now; turn them on if you want them</string>
     <string name="released_data_how_to_export">If the earlier version is still installed, open its Backup and restore page, export a backup, then pick that file here. Export before you uninstall it.</string>
+    <string name="released_data_packs_kept_out">The content of %1$s old plugin pack(s) was not brought over; the old data is still there</string>
     <string name="released_data_packs_off">%1$s plugin pack(s) are in My plugins, all switched off. It’s unknown which ones were on; turn them on there if you want them</string>
     <string name="released_data_phrase_tables_merged">%1$s phrase table(s) that were on had already been added to your quick phrases, so their packs stay off in My plugins</string>
     <string name="released_data_broken_phrase_table">Phrase tables that could not be read and were not turned on: %1$s. The old files are kept</string>

@@ -75,7 +75,10 @@ class LegacyUpgrade internal constructor(
         heldIn(category, legacy, scratch.directory)
     }
 
-    fun forsake(category: Category) = progress.forsake(category)
+    fun forsake(category: Category) {
+        progress.forsake(category)
+        if (category == Category.PACKS) takes.listPacksKeptOut()
+    }
 
     internal fun forgiveAfterUpdate() = progress.forgiveAfterUpdate()
 

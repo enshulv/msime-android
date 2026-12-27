@@ -23,7 +23,7 @@ class NoteKindTest {
             snapshot_requests corrupt_backup other_files webdav_unused kept_off backup:partial
             edition:japanese edition:zhuyin edition:vietnamese edition:tibetan
             ai_key_carried layout_needs_editing webdav_remote builtin_words backup_skins_brought
-            translation_entries phrases_coded phrases_common
+            translation_entries phrases_coded phrases_common packs_kept_out
             disabled_phrases skins_unfinished phrase_positions skins theme
         """.trim().split(Regex("\\s+"))
 

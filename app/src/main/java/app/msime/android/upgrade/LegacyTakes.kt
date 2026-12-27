@@ -319,7 +319,14 @@ internal class LegacyTakes(
         val arrival = bringPacks(legacy, files, unsorted, merged)
         notes.unlist(notes.listed().filter { NoteKind.of(it) in SUPERSEDED_BY_PACKS }.toSet())
         notes.list(listOfNotNull(tablesNote(arrival, unsorted, merged)))
+        listPacksKeptOut()
         return nothingToApply(Category.PACKS)
+    }
+
+    fun listPacksKeptOut() {
+        val count = packsNotHeldHere(legacy, files)
+        notes.unlist(notes.listed().filter { NoteKind.of(it) == NoteKind.PACKS_KEPT_OUT }.toSet())
+        if (count > 0) notes.list(listOf(Note(NoteKind.PACKS_KEPT_OUT, count)))
     }
 
     private fun tablesNote(arrival: PacksArrival, unsorted: Boolean, merged: Boolean): Note? = when {

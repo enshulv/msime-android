@@ -1,5 +1,6 @@
 package app.msime.android.upgrade
 
+import app.msime.android.data.custom.helpcodeTables
 import app.msime.android.packs.DEFAULT_SOUND
 import app.msime.android.packs.Enabling
 import app.msime.android.packs.LegacyChoice
@@ -9,6 +10,7 @@ import app.msime.android.packs.PackManifest
 import app.msime.android.packs.PackPhrase
 import app.msime.android.packs.PackStore
 import java.io.File
+import java.nio.file.Files
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -73,3 +75,30 @@ internal fun packsOnlyThere(legacy: LegacyData, files: File): List<File> {
 }
 
 internal fun isPackKind(directory: File): Boolean = PackKind.values().any { it.id == directory.name }
+
+internal fun packsNotHeldHere(legacy: LegacyData, files: File): Int {
+    val store = PackStore.at(files)
+    val codeTables = helpcodeTables(files)
+    return PackKind.values().sumOf { kind ->
+        File(legacy.plugins, kind.id).listFiles().orEmpty()
+            .filter { it.isDirectory && !it.name.startsWith(".") }
+            .count { old ->
+                val asPack = sameContent(old, store.directory(kind, old.name))
+                val asTable = kind == PackKind.HELPCODE && runCatching {
+                    codeTables.export(old.name)?.contentEquals(helpcodeData(old).readBytes()) == true
+                }.getOrDefault(false)
+                !asPack && !asTable
+            }
+    }
+}
+
+private fun sameContent(old: File, here: File): Boolean = runCatching {
+    val wanted = contentOf(old)
+    val held = contentOf(here)
+    wanted.keys == held.keys && wanted.all { (path, file) -> file.readBytes().contentEquals(held[path]?.readBytes()) }
+}.getOrDefault(false)
+
+private fun contentOf(directory: File): Map<String, File> = directory.walk()
+    .onEnter { !Files.isSymbolicLink(it.toPath()) }
+    .filter { it.isFile && !Files.isSymbolicLink(it.toPath()) }
+    .associateBy { it.relativeTo(directory).invariantSeparatorsPath }
