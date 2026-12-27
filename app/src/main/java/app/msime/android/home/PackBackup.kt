@@ -2,6 +2,7 @@ package app.msime.android.home
 
 import app.msime.android.data.backup.PackCounts
 import app.msime.android.data.backup.PacksPort
+import app.msime.android.data.custom.helpcodeTables
 import app.msime.android.packs.KeptHelpcode
 import app.msime.android.packs.PackStore
 import app.msime.android.packs.copyTo
@@ -21,7 +22,7 @@ class PackBackup(private val files: File, private val store: PackStore = PackSto
     private fun keepCopyHere(pack: KeptHelpcode, customHelpcode: File) {
         val incoming = File(customHelpcode, "${pack.id}.txt")
         if (!incoming.isFile || !sameBytes(incoming, pack.carried)) return
-        if (File(files, "helpcode/custom/${incoming.name}").exists()) {
+        if (helpcodeTables(files).exists(pack.id)) {
             incoming.delete()
         } else {
             pack.here.copyTo(incoming, overwrite = true)
