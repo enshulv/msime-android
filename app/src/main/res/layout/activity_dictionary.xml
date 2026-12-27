@@ -13,18 +13,11 @@
         android:layout_height="?attr/actionBarSize"
         app:title="@string/dictionary_title" />
 
-    <ScrollView
+    <LinearLayout
+        android:id="@+id/dictionary_content"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:clipToPadding="false"
-        android:paddingBottom="32dp">
-
-        <LinearLayout
-            android:id="@+id/dictionary_content"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="16dp"
-            android:paddingTop="4dp" />
-    </ScrollView>
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="4dp" />
 </LinearLayout>

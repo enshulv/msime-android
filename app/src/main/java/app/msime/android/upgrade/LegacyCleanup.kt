@@ -1,0 +1,38 @@
+package app.msime.android.upgrade
+
+import android.content.Context
+import app.msime.android.settings.upgradeRecords
+import java.io.File
+
+private val FILES = listOf(
+    "bootstrap",
+    "MSIME",
+    "clipboard-visitor",
+    "voice-models",
+    "sound-packs",
+    "diagnostics",
+    "telemetry",
+    "runtime-options.json",
+    "CommunityLibrary.json",
+    "cloud-clipboard-keystore",
+    "keyboard-skin-hint.json",
+    "debug",
+    "notices",
+    "voice-handoff",
+    "bootstrap.lock"
+)
+
+private val PREFERENCES = listOf(
+    "msime_home_v1", "msime_onboarding_v1", "msime_sync_v1", "msime_auth_pending", "msime_ai_skin",
+    "msime_install_notice_v1", "statistics-authentication", "android-clipboard-mode", "android-clipboard-capture",
+    "android-input-modes", "android-emoji-recents", "android-symbol-recents", "keyboard-layout-hint",
+    "msime_account_session_v2", "msime_account_session_v1",
+    "msime_anonymous_session_v1", "msime_anonymous_account_v1", "learning-keystore"
+)
+
+fun removeReleasedData(context: Context, files: File = context.filesDir): Boolean {
+    if (!releasedDataSettled(upgradeRecords(context))) return false
+    for (name in FILES) File(files, name).deleteRecursively()
+    for (name in PREFERENCES) context.deleteSharedPreferences(name)
+    return true
+}

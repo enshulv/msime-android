@@ -7,6 +7,8 @@ package app.msime.android.ime
 import android.view.KeyEvent
 import app.msime.android.core.MsimeEngine
 import app.msime.android.engine.JapaneseForm
+import app.msime.android.engine.PagingGroup
+import app.msime.android.keyboard.JisKana
 import app.msime.android.settings.KeyChord
 
 object HardwareDecision {
@@ -21,7 +23,15 @@ object HardwareDecision {
         if (takenByScheme(stroke, screen)) return schemeKey(stroke, screen, bindings)
         if (stroke.keyCode == KeyEvent.KEYCODE_ESCAPE) return escape(stroke, screen, bindings)
         if (screen.direct) return HardwareAction.PassThrough
+        jisKey(stroke, screen)?.let { return it }
         return if (screen.composing) composing(stroke, context, bindings) else idle(stroke, screen, bindings)
+    }
+
+    private fun jisKey(stroke: Stroke, screen: HardwareScreen): HardwareAction? {
+        if (!screen.jis || screen.mode != MsimeEngine.MODE_JAPANESE) return null
+        val face = JisKana.face(stroke.scanCode, stroke.shift) ?: return null
+        val mark = JisKana.asciiMark(face) ?: return HardwareAction.Kana(face)
+        return HardwareAction.Punctuate(mark, literal = false)
     }
 
     fun release(keyCode: Int, heldMillis: Long, context: HardwareContext, bindings: HardwareBindings): HardwareAction {
@@ -40,7 +50,7 @@ object HardwareDecision {
 
     private fun offersSelection(screen: HardwareScreen, index: Int) = screen.composing &&
         screen.mode == MsimeEngine.MODE_CHINESE &&
-        screen.scheme != MsimeEngine.SCHEME_ZHUYIN &&
+        !screen.zhuyin &&
         screen.candidates.size > index
 
     private fun keptHalfWidth(stroke: Stroke): Boolean {
@@ -85,7 +95,7 @@ object HardwareDecision {
 
     private fun takenByScheme(stroke: Stroke, screen: HardwareScreen) = !screen.direct &&
         screen.mode == MsimeEngine.MODE_CHINESE &&
-        screen.scheme == MsimeEngine.SCHEME_ZHUYIN &&
+        screen.zhuyin &&
         !(stroke.keyCode == KeyEvent.KEYCODE_ESCAPE && screen.panelOpen)
 
     private fun schemeKey(stroke: Stroke, screen: HardwareScreen, bindings: HardwareBindings): HardwareAction {
@@ -171,8 +181,8 @@ object HardwareDecision {
         val quanpin = stroke.shift &&
             bindings.quanpinOnShiftEnter &&
             screen.mode == MsimeEngine.MODE_CHINESE &&
-            screen.scheme == MsimeEngine.SCHEME_SHUANGPIN
-        return if (quanpin) HardwareAction.CommitQuanpin else HardwareAction.CommitRaw
+            screen.shuangpinCodes
+        return if (quanpin) HardwareAction.CommitQuanpin else HardwareAction.Enter
     }
 
     private fun character(
@@ -186,13 +196,21 @@ object HardwareDecision {
             char,
             HardwareAction.Punctuate(char, !char.isLetterOrDigit() && literalPunctuation(stroke, screen, bindings))
         )
+        if (endsAddress(char, screen)) return HardwareAction.Punctuate(char, false)
         if (char in '1'..'9') return HardwareAction.Feed(char, numbered(char - '1', screen))
-        if (char.isLetter()) return ordinary
+        if (char.isLetter()) {
+            val group = context.pagedBy
+            val paged = group != null && screen.page > 0 && screen.mode == MsimeEngine.MODE_CHINESE
+            return if (paged) HardwareAction.FeedPaged(char, group!!, ordinary) else ordinary
+        }
         return pagingCharacter(char, context, bindings)
             ?: wordCharacter(char, context, bindings)
             ?: selection(char, screen, bindings)
             ?: ordinary
     }
+
+    private fun endsAddress(char: Char, screen: HardwareScreen) =
+        char in screen.addressBreaks && screen.mode == MsimeEngine.MODE_CHINESE && !screen.inQuickMode
 
     private fun numbered(index: Int, screen: HardwareScreen): HardwareAction {
         val offered = screen.pages.indexOnPage(screen.page, index + 1) != null
@@ -234,7 +252,7 @@ object HardwareDecision {
         if (!bindings.semicolonQuoteSelect) return null
         if (char == ';' && offersSelection(screen, 1)) return HardwareAction.Feed(char, HardwareAction.SelectAt(1))
         if (char != '\'' || !offersSelection(screen, 2)) return null
-        if (screen.scheme != MsimeEngine.SCHEME_QUANPIN) {
+        if (!screen.fullPinyin) {
             return HardwareAction.Feed(char, HardwareAction.SelectAt(2))
         }
         return HardwareAction.SelectAt(2).takeIf { bindings.quoteSelectsThird }

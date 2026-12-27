@@ -31,6 +31,14 @@ JNIEXPORT jint JNICALL Java_app_msime_android_engine_JapaneseNative_nativeCaret(
     return static_cast<jint>(msime::utf8_to_utf16(preedit.substr(0, static_cast<size_t>(caret))).size());
 }
 
+JNIEXPORT jint JNICALL Java_app_msime_android_engine_JapaneseNative_nativeCandidateCaret(JNIEnv *, jclass,
+                                                                                         jlong handle) {
+    MsimeSession *session = session_of(handle);
+    const int caret = msime_candidate_caret(session);
+    const std::string_view preedit = msime_candidate_preedit(session);
+    return static_cast<jint>(msime::utf8_to_utf16(preedit.substr(0, static_cast<size_t>(caret))).size());
+}
+
 JNIEXPORT jboolean JNICALL Java_app_msime_android_engine_JapaneseNative_nativeMoveCaret(JNIEnv *, jclass, jlong handle,
                                                                                         jint delta) {
     return msime_move_caret(session_of(handle), delta) ? JNI_TRUE : JNI_FALSE;
@@ -46,6 +54,14 @@ JNIEXPORT jstring JNICALL Java_app_msime_android_engine_JapaneseNative_nativeDel
 JNIEXPORT jstring JNICALL Java_app_msime_android_engine_JapaneseNative_nativeCommit(JNIEnv *env, jclass, jlong handle,
                                                                                     jint form) {
     return utf8_to_jstring(env, msime_commit_japanese(session_of(handle), form));
+}
+
+JNIEXPORT jstring JNICALL Java_app_msime_android_engine_JapaneseNative_nativeInputKana(JNIEnv *env, jclass,
+                                                                                       jlong handle, jstring kana) {
+    MsimeSession *session = session_of(handle);
+    const std::string key = jstring_to_utf8(env, kana);
+    if (!msime_input_kana(session, key.c_str())) return nullptr;
+    return utf8_to_jstring(env, msime_key_commit(session));
 }
 
 } // extern "C"

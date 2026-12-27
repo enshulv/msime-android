@@ -30,6 +30,8 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
     }
 
     var listener: Listener? = null
+    private var pinned: ImageButton? = null
+    private var flagged: ImageButton? = null
     private val activePaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
     init {
@@ -43,6 +45,28 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         tools.forEach { tool ->
             addButton(tool.icon, tool.title, tint) { listener?.onTool(tool) }.isSelected = tool in active
         }
+        listOfNotNull(flagged, pinned).forEach {
+            it.setColorFilter(tint)
+            addView(it)
+        }
+    }
+
+    fun pin(button: ImageButton?) {
+        if (button === pinned) return
+        pinned?.let(::removeView)
+        pinned = button
+        if (button == null) return
+        button.scaleType = ImageView.ScaleType.CENTER
+        addView(button)
+    }
+
+    fun flag(button: ImageButton?) {
+        if (button === flagged) return
+        flagged?.let(::removeView)
+        flagged = button
+        if (button == null) return
+        button.scaleType = ImageView.ScaleType.CENTER
+        addView(button, childCount - listOfNotNull(pinned).size)
     }
 
     private fun addButton(icon: Int, title: Int, tint: Int, onClick: () -> Unit): ImageButton {

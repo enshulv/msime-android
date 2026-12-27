@@ -1,5 +1,7 @@
 #pragma once
 
+#include "msime/types/bridge_enums.h"
+
 namespace msime {
 
 enum class OptionEffect {
@@ -8,19 +10,22 @@ enum class OptionEffect {
     Clear = 2,
 };
 
-enum class InputScheme {
-    Quanpin = 0,
-    Shuangpin = 1,
-    NineKey = 2,
-    Wubi = 3,
-    Zhuyin = 4,
-};
-
 enum class InputMode {
     Chinese = 0,
     English = 1,
     Japanese = 2,
 };
+
+enum class FrequencyMode {
+    Disabled = 0,
+    Pin = 1,
+    Halve = 2,
+    Linear = 3,
+    Promote = 4,
+};
+
+using WubiFrequencyMode = FrequencyMode;
+using JapaneseFrequencyMode = FrequencyMode;
 
 enum class ShuangpinScheme {
     Xiaohe = 0,
@@ -37,6 +42,11 @@ enum class ShuangpinScheme {
 enum class WubiZMode {
     Off = 0,
     Wildcard = 1,
+};
+
+enum class JapaneseSchema {
+    Romaji = 0,
+    JisKana = 1,
 };
 
 enum class JapanesePreeditStyle {

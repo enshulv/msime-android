@@ -3,6 +3,7 @@
 #include "msime/utf8.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cstdlib>
 #include <tuple>
 #include <unordered_map>
@@ -14,7 +15,6 @@ namespace {
 constexpr size_t kMaxInput = 32;
 constexpr size_t kMinTypoLength = 3;
 constexpr size_t kMaxPieceLength = 7;
-constexpr int kMaxErrors = 3;
 
 enum Kind { kTransposition, kDeletion, kInsertion, kNeighbor, kSubstitution };
 
@@ -115,6 +115,8 @@ const TypoTable &substitutions() {
     return table;
 }
 
+std::atomic<bool> g_tables_prepared{false};
+
 bool enabled(const CorrectionRules &rules, Kind kind) {
     switch (kind) {
     case kTransposition: return rules.transposition;
@@ -177,7 +179,7 @@ bool cheaper(const Path &a, const Path &b) {
 }
 
 std::vector<CorrectedReading> search(const std::string &input, const CorrectionRules &rules, size_t limit,
-                                     bool substitute) {
+                                     int max_errors, bool substitute) {
     const size_t n = input.size();
     std::vector<std::vector<Step>> steps(n);
     for (size_t at = 0; at < n; ++at) steps[at] = steps_at(input, at, rules, substitute);
@@ -188,7 +190,7 @@ std::vector<CorrectedReading> search(const std::string &input, const CorrectionR
         std::vector<Path> found;
         for (const auto &step : steps[at]) {
             for (const auto &rest : best[at + step.length]) {
-                if (rest.errors + step.errors > kMaxErrors) continue;
+                if (rest.errors + step.errors > max_errors) continue;
                 Path path;
                 path.errors = rest.errors + step.errors;
                 path.cost = rest.cost + step.cost;
@@ -246,6 +248,16 @@ bool is_one_initial_among_syllables(const std::string &input) {
 
 } // namespace
 
+void prepare_correction_tables() {
+    typos();
+    substitutions();
+    g_tables_prepared = true;
+}
+
+bool correction_tables_prepared() {
+    return g_tables_prepared;
+}
+
 bool is_intentional_spelling(const std::string &input) {
     if (input.find('\'') != std::string::npos) return true;
     std::string tail;
@@ -254,10 +266,11 @@ bool is_intentional_spelling(const std::string &input) {
     return is_one_initial_among_syllables(input);
 }
 
-std::vector<CorrectedReading> correct_readings(const std::string &input, const CorrectionRules &rules, size_t limit) {
+std::vector<CorrectedReading> correct_readings(const std::string &input, const CorrectionRules &rules, size_t limit,
+                                               int max_errors) {
     if (!rules.any() || input.size() < kMinTypoLength || input.size() > kMaxInput) return {};
-    auto readings = search(input, rules, limit, false);
-    if (readings.empty() && rules.neighbor) readings = search(input, rules, limit, true);
+    auto readings = search(input, rules, limit, max_errors, false);
+    if (readings.empty() && rules.neighbor) readings = search(input, rules, limit, max_errors, true);
     return readings;
 }
 

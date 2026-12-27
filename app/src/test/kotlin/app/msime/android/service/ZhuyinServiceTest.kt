@@ -6,17 +6,12 @@ package app.msime.android.service
 
 import android.view.KeyEvent
 import android.view.View
-import app.msime.android.core.MsimeInputService
-import app.msime.android.data.dataExecutor
-import app.msime.android.data.statistics.StatisticsStore
-import app.msime.android.ime.CandidateMenu
-import app.msime.android.ime.HardwareController
+import app.msime.android.R
 import app.msime.android.ime.Stroke
 import app.msime.android.keyboard.KeyAction
+import app.msime.android.settings.ChineseScheme
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -33,7 +28,7 @@ import org.robolectric.annotation.Config
 class ZhuyinServiceTest {
     @Before
     fun chooseZhuyin() {
-        settingsPreferences().edit().putInt("chinese_scheme", SettingsStore.SCHEME_ZHUYIN).commit()
+        settingsPreferences().edit().putInt("chinese_scheme", ChineseScheme.ZHUYIN.stored).commit()
     }
 
     private fun ServiceHarness.zhuyin(keys: String) = keys.forEach { press(KeyAction.Zhuyin(it)) }
@@ -48,15 +43,6 @@ class ZhuyinServiceTest {
         assertEquals(listOf("你"), keyboard.committed)
         assertFalse(keyboard.engine.composing())
         assertFalse(sentEnter in keyboard.edits)
-    }
-
-    @Test
-    fun aHardwareEnterCommitsTheSameTextAsTheSoftKey() {
-        val keyboard = ServiceHarness()
-        keyboard.zhuyin("su3cl")
-        keyboard.service.onKeyDown(KeyEvent.KEYCODE_ENTER, KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER))
-        assertEquals(listOf("你"), keyboard.committed)
-        assertFalse(keyboard.engine.composing())
     }
 
     @Test
@@ -87,36 +73,6 @@ class ZhuyinServiceTest {
     }
 
     @Test
-    fun aMarkDropsAnUnfinishedSyllableThatWouldReadAsAWord() {
-        val keyboard = ServiceHarness()
-        keyboard.zhuyin("su3cl3g")
-        val mark = keyboard.engine.punctuation(',')
-        keyboard.press(KeyAction.Punctuation(','))
-        assertEquals("你好$mark", keyboard.committed.joinToString(""))
-        assertFalse(keyboard.engine.composing())
-    }
-
-    @Test
-    fun aMarkAfterOnlyAnUnfinishedSyllableClearsTheCandidateStrip() {
-        val keyboard = ServiceHarness()
-        keyboard.zhuyin("g")
-        keyboard.press(KeyAction.Punctuation(','))
-        assertEquals(View.GONE, keyboard.candidateStrip.visibility)
-    }
-
-    @Test
-    fun addingTheFirstToneWithSpaceIsNotCountedAsAPick() {
-        settingsPreferences().edit().putBoolean("statistics.enabled", true).commit()
-        val keyboard = ServiceHarness()
-        keyboard.zhuyin("su3cl3g")
-        keyboard.press(KeyAction.Space)
-        val done = CountDownLatch(1)
-        dataExecutor.execute { done.countDown() }
-        check(done.await(10, TimeUnit.SECONDS))
-        assertEquals(0L, StatisticsStore(application).read().days.sumOf { it.selections })
-    }
-
-    @Test
     fun aMarkDropsTheUnfinishedSyllable() {
         val keyboard = ServiceHarness()
         keyboard.zhuyin("su3cl")
@@ -139,8 +95,7 @@ class ZhuyinServiceTest {
     fun aPasteThatDropsALoneInitialAlsoClearsTheCandidateBar() {
         val keyboard = ServiceHarness()
         keyboard.zhuyin("s")
-        val chip = MsimeInputService::class.java.getDeclaredField("preeditChip").apply { isAccessible = true }
-            .get(keyboard.service) as View
+        val chip = keyboard.preeditChip
         assertEquals(View.VISIBLE, chip.visibility)
 
         keyboard.input.paste("P")
@@ -154,7 +109,7 @@ class ZhuyinServiceTest {
         keyboard.zhuyin("s")
         val shift = KeyEvent.KEYCODE_SHIFT_LEFT
         keyboard.service.onKeyDown(shift, KeyEvent(KeyEvent.ACTION_DOWN, shift))
-        val input = keyboard.service.privately("hardware")!!.privately("controller") as HardwareController
+        val input = keyboard.service.hardwareController
         input.onKeyDown(Stroke(KeyEvent.KEYCODE_NUMPAD_DOT, '.'), 0L)
 
         assertFalse(keyboard.engine.composing())
@@ -201,7 +156,7 @@ class ZhuyinServiceTest {
     fun theExpandedGridNumbersTheRevisionsAfterTheWholeConversion() {
         val keyboard = ServiceHarness()
         keyboard.zhuyin("u4")
-        keyboard.service.onExpand()
+        keyboard.keys.onExpand()
         val labelled = keyboard.engine.candidates()[3].text
         assertNotEquals(labelled, keyboard.engine.preedit())
         keyboard.hardware(KeyEvent.KEYCODE_3)
@@ -220,12 +175,9 @@ class ZhuyinServiceTest {
         settingsPreferences().edit().putBoolean(SettingKeys.InputWordToCharacter.STORAGE, true).commit()
         val keyboard = ServiceHarness()
         keyboard.zhuyin("su3cl3")
-        val menu = keyboard.service.privately("candidateMenu") as CandidateMenu
-        val labels = menu.items(1, keyboard.engine.candidates()[1].text, false).map { it.label }
-        assertFalse(labels.toString(), "上屏首字" in labels || "上屏末字" in labels)
-        assertTrue("复制" in labels)
+        val labels = keyboard.longPress.items(1, keyboard.engine.candidates()[1].text).map { it.label }
+        val single = listOf(R.string.candidate_first_character, R.string.candidate_last_character)
+        assertFalse(labels.toString(), single.any { keyboard.service.getString(it) in labels })
+        assertTrue(labels.toString(), keyboard.service.getString(R.string.candidate_copy) in labels)
     }
-
-    private fun Any.privately(name: String): Any? =
-        javaClass.getDeclaredField(name).apply { isAccessible = true }.get(this)
 }

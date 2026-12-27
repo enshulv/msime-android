@@ -19,6 +19,9 @@ object KeyboardLayouts {
     fun isSpaceTap(action: KeyAction, gesture: Int): Boolean =
         gesture == ACTION_TAP && (action == KeyAction.Space || action == KeyAction.Digit('0'))
 
+    fun isMarkTap(action: KeyAction, gesture: Int): Boolean =
+        gesture == ACTION_TAP && (action is KeyAction.Punctuation || action == KeyAction.Digit('1'))
+
     class Key(
         @JvmField val label: String,
         @JvmField val subLabel: String,
@@ -84,6 +87,38 @@ object KeyboardLayouts {
         return rows
     }
 
+    fun qwertySemicolon(): List<List<Key>> = qwerty().mapIndexed { index, row ->
+        if (index == 1) row + Key(";", KeyAction.Punctuation(';')) else row
+    }
+
+    fun romaji(): List<List<Key>> = qwerty().mapIndexed { index, row ->
+        if (index == 1) row + Key("ー", KeyAction.Kana('-', '\'')) else row.map(::japaneseMark)
+    }
+
+    fun jis(): List<List<Key>> {
+        val shift = Key.icon("shift", KeyAction.Shift, 1f, true)
+        val delete = Key.icon("delete", KeyAction.Delete, 1f, true)
+        val function = romaji().last()
+        return listOf(
+            kanaKeys(2..13),
+            kanaKeys(16..27),
+            kanaKeys(30..40) + kanaKeys(43..43),
+            listOf(shift) + kanaKeys(44..53) + delete,
+            function
+        )
+    }
+
+    private fun kanaKeys(scanCodes: IntRange): List<Key> = scanCodes.map { code ->
+        val plain = checkNotNull(JisKana.face(code, false))
+        Key(plain.toString(), KeyAction.Kana(plain, checkNotNull(JisKana.face(code, true))))
+    }
+
+    private fun japaneseMark(key: Key): Key = when (key.action) {
+        KeyAction.Punctuation(',') -> Key("、", "", key.action, key.weight, key.function, "")
+        KeyAction.Punctuation('.') -> Key("。", "", key.action, key.weight, key.function, "")
+        else -> key
+    }
+
     fun nineKey(): List<List<Key>> {
         val rows = ArrayList<List<Key>>()
         rows.add(
@@ -125,6 +160,35 @@ object KeyboardLayouts {
         )
         return rows
     }
+
+    fun fourteenKey(): List<List<Key>> = grouped(
+        listOf("qw", "er", "ty", "ui", "op"),
+        listOf("as", "df", "gh", "jk", "l"),
+        listOf("zx", "cv", "bn", "m")
+    )
+
+    fun eighteenKey(): List<List<Key>> = grouped(
+        listOf("q", "we", "rt", "y", "u", "io", "p"),
+        listOf("a", "sd", "fg", "h", "jk", "l"),
+        listOf("z", "xc", "v", "bn", "m")
+    )
+
+    private fun grouped(top: List<String>, middle: List<String>, low: List<String>): List<List<Key>> = listOf(
+        top.map(::group),
+        middle.map(::group),
+        listOf(Key.fn("分词", KeyAction.Separator, 55f / 35f)) + low.map(::group) +
+            Key.icon("delete", KeyAction.Delete, 55f / 35f, true),
+        row(
+            Key("?123", "", KeyAction.Symbols, 55f / 35f, true, "circle"),
+            Key("，", "", KeyAction.Punctuation(','), 1f, true, "emoji_comma"),
+            Key.icon("globe", KeyAction.Language, 1f, false),
+            Key("拼音", "", KeyAction.Space, 157f / 35f, false, ""),
+            Key("。", "", KeyAction.Punctuation('.'), 1f, true, ""),
+            Key.icon("enter", KeyAction.Enter, 55f / 35f, false)
+        )
+    )
+
+    private fun group(letters: String): Key = Key(letters, KeyAction.Group(letters))
 
     private val ZHUYIN_ROWS = arrayOf(
         "1" to "ㄅ", "2" to "ㄉ", "3" to "ˇ", "4" to "ˋ", "5" to "ㄓ", "6" to "ˊ",
