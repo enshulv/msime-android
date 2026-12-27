@@ -88,6 +88,7 @@ private const val TABLES_LEFT_TO_PACKS = "phrase_tables_left_to_packs"
 private const val TABLES_UNSORTED = "phrase_tables_unsorted"
 private val SUPERSEDED_BY_PACKS = setOf(NoteKind.DISABLED_PHRASES, NoteKind.PHRASE_POSITIONS)
 private const val RENAMED_SKINS = "renamed_skins"
+private const val SKINS_REFUSED_BY_LIBRARY = "skins_refused_by_library"
 private const val NOTICES = "notices"
 private const val PHRASES_CLOSED = "phrases_closed"
 
@@ -129,7 +130,8 @@ internal fun recordedContentLeftBehind(state: SharedPreferences, legacy: LegacyD
         !state.getBoolean("forsaken_${Category.PHRASES.name}", false) && legacy.phraseTables.isDirectory
     val skins = listOf(Category.SKINS, Category.SKIN_CHOICES)
         .any { state.contains("failed_${it.name}") && !state.getBoolean("forsaken_${it.name}", false) }
-    return recordedLeftBehind(state).toList() +
+    val unknownNotices = state.getStringSet(NOTICES, null).orEmpty().filter { NoteKind.of(it) == null }
+    return recordedLeftBehind(state).toList() + unknownNotices +
         listOfNotNull(
             Note(NoteKind.DISABLED_PHRASES, "?").stored.takeIf { unread },
             Note(NoteKind.SKINS_UNFINISHED, "?").stored.takeIf { skins }
@@ -925,7 +927,9 @@ class LegacyUpgrade internal constructor(
         val brought = bringLibrary(legacy.skinLibrary, appSkins(), skinNames)
         unlist(listed().filter { NoteKind.of(it) == NoteKind.RENAMED_SKINS }.toSet())
         list(brought.notes)
-        state.edit().putString(RENAMED_SKINS, JSONObject(brought.renamed).toString()).commit()
+        listSkippedSkins(brought.skipped)
+        state.edit().putString(RENAMED_SKINS, JSONObject(brought.renamed).toString())
+            .putInt(SKINS_REFUSED_BY_LIBRARY, brought.skipped).commit()
         finish(Category.SKINS)
         return nothingToApply(Category.SKINS)
     }
@@ -939,9 +943,15 @@ class LegacyUpgrade internal constructor(
         val brought = bringChoices(legacy.preferences(), library, skinNames, renamed)
         check(SkinChoice(settings, library::design).adopt(brought.looks))
         unlist(listed().filter { NoteKind.of(it) == NoteKind.RENAMED_THEME }.toSet())
-        list(brought.notes)
+        listSkippedSkins(state.getInt(SKINS_REFUSED_BY_LIBRARY, 0) + brought.skipped)
         finish(Category.SKIN_CHOICES)
         return nothingToApply(Category.SKIN_CHOICES)
+    }
+
+    private fun listSkippedSkins(count: Int) {
+        if (count == 0) return
+        unlist(listed().filter { NoteKind.of(it) == NoteKind.SKINS_SKIPPED }.toSet())
+        list(listOf(Note(NoteKind.SKINS_SKIPPED, count)))
     }
 
     private class BackupSkins(val looks: Map<Boolean, Look>, val brought: Int, val missed: String)
@@ -952,7 +962,7 @@ class LegacyUpgrade internal constructor(
         val outcome = export.skins?.let { library.importAll(it, skinNames.copySuffix) }
         val choices = bringChoices(preferences, library, skinNames, outcome?.ids.orEmpty())
         val unread = export.skins != null && outcome == null
-        val missed = if (unread) "?" else ((outcome?.failed ?: 0) + choices.notes.size).toString()
+        val missed = if (unread) "?" else ((outcome?.failed ?: 0) + choices.skipped).toString()
         return BackupSkins(choices.looks, outcome?.let { it.added + it.skipped } ?: 0, missed)
     }
 

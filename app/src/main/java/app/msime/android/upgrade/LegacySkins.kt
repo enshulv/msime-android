@@ -23,17 +23,16 @@ private val OLD_THEMES = DARK_THEMES + LIGHT_THEMES + SYSTEM + CUSTOM
 
 class SkinNames(val current: String, val copySuffix: String)
 
-internal class BroughtLibrary(val renamed: Map<String, String>, val notes: List<Note>)
+internal class BroughtLibrary(val renamed: Map<String, String>, val notes: List<Note>, val skipped: Int)
 
-internal class BroughtChoices(val looks: Map<Boolean, Look>, val notes: List<Note>)
+internal class BroughtChoices(val looks: Map<Boolean, Look>, val skipped: Int)
 
 internal fun bringLibrary(file: File, library: SkinLibrary, names: SkinNames): BroughtLibrary {
-    if (!file.isFile) return BroughtLibrary(emptyMap(), emptyList())
+    if (!file.isFile) return BroughtLibrary(emptyMap(), emptyList(), 0)
     val text = file.takeIf { it.length() <= MAX_OLD_LIBRARY_BYTES }?.readText()
     val outcome = text?.let { library.importAll(it, names.copySuffix) }
-        ?: return BroughtLibrary(emptyMap(), listOf(Note(NoteKind.BROKEN_SKIN_LIBRARY)))
-    val notes = listOfNotNull(Note(NoteKind.SKINS_SKIPPED, outcome.failed).takeIf { outcome.failed > 0 })
-    return BroughtLibrary(outcome.ids.filter { (old, new) -> old != new }, notes)
+        ?: return BroughtLibrary(emptyMap(), listOf(Note(NoteKind.BROKEN_SKIN_LIBRARY)), 0)
+    return BroughtLibrary(outcome.ids.filter { (old, new) -> old != new }, emptyList(), outcome.failed)
 }
 
 internal fun bringChoices(
@@ -48,7 +47,7 @@ internal fun bringChoices(
         library.list().firstOrNull { paintsTheSame(library.design(it.id), design) }?.id
             ?: library.keep(names.current, design, CURRENT_SKIN_ID, names.copySuffix)
     }
-    val notes = listOfNotNull(Note(NoteKind.SKINS_SKIPPED, 1).takeIf { applied != null && current == null })
+    val skipped = if (applied != null && current == null) 1 else 0
 
     fun saved(id: String): Look? = library.design(id)?.let { Look.Design(id, it) }
 
@@ -77,7 +76,7 @@ internal fun bringChoices(
     val looks = listOf(false to choice(forced == "dark"), true to choice(forced != "light"))
         .mapNotNull { (dark, look) -> look?.let { dark to it } }
         .toMap()
-    return BroughtChoices(looks, notes)
+    return BroughtChoices(looks, skipped)
 }
 
 private fun paintsTheSame(saved: SkinDesign?, applied: SkinDesign): Boolean {

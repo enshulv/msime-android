@@ -2,6 +2,7 @@ package app.msime.android.upgrade
 
 import app.msime.android.settings.SettingKeys
 import app.msime.android.skin.KeyShape
+import app.msime.android.skin.MAX_SKINS
 import app.msime.android.skin.PressAnimation
 import app.msime.android.skin.SkinDesign
 import app.msime.android.skin.SkinEntry
@@ -353,5 +354,16 @@ class LegacySkinTest {
 
         val kept = library.list().single { it.id != "s1" }.id
         assertEquals("design:$kept", light())
+    }
+
+    @Test
+    fun designsRefusedByTheLibraryAndTheAppliedOneAreCountedTogether() {
+        repeat(MAX_SKINS) { library.keep("已有$it", SkinDesign(accent = it + 10), "own$it", "副本") }
+        library(entry("s1", "一", "{}"))
+        old.preferences("""{"custom_theme":{"keyboard":{"accent":3}}}""")
+
+        val upgrade = old.run()
+
+        assertEquals(setOf("skins_skipped:2"), upgrade.unsupported())
     }
 }

@@ -90,7 +90,7 @@ class ReleasedDataActivity : SubPageActivity() {
         }
         if (released) upgradeRecords(this).closeReleasedNotice()
         val failed = upgrade.failures().keys
-        val missing = upgrade.unsupported().sorted().map(::describe)
+        val missing = upgrade.unsupported().filter(NoteKind.Companion::isShown).sorted().map(::describe).distinct()
         if (!released) {
             line(getString(R.string.released_data_none))
             line(getString(R.string.released_data_how_to_export))
@@ -103,8 +103,8 @@ class ReleasedDataActivity : SubPageActivity() {
         val notCarried = upgrade.failures().map { (category, reason) -> failure(upgrade, category, reason) } + missing
         for (category in unforsaken) line(failure(upgrade, category, upgrade.failures().getValue(category)))
         for (item in missing) line(item)
-        val notices = upgrade.notices().filterNot { NoteKind.of(it)?.wording == NoteWording.Unshown }
-        for (notice in notices.sorted()) line(describe(notice))
+        val notices = upgrade.notices().filter(NoteKind.Companion::isShown)
+        for (notice in notices.sorted().map(::describe).distinct()) line(notice)
         for (note in phraseNotes(this, upgrade) + translationNotes(this, upgrade)) line(note)
         if (offersPhraseSwitch(this, upgrade)) {
             button(R.string.released_data_phrases_setting) {
@@ -274,25 +274,19 @@ class ReleasedDataActivity : SubPageActivity() {
     }
 
     private fun describe(item: String): String {
-        val kind = NoteKind.of(item)
         val raw = item.substringAfter(':')
         val detail = if (raw == "?") getString(R.string.released_data_uncounted) else raw
-        return when (val wording = kind?.wording) {
-            is NoteWording.Detailed -> getString(wording.text, detail)
-
-            is NoteWording.Bare ->
-                if (item.removeSuffix(":?") == kind.stored) getString(wording.text) else unexplained(detail)
+        return when (val wording = NoteKind.of(item)?.wording) {
+            is NoteWording.Message -> getString(wording.text, detail)
 
             NoteWording.StatisticsReset ->
                 getString(R.string.released_data_statistics_reset, statisticNames(detail))
 
             NoteWording.KeptOff -> keptOff(detail)
 
-            NoteWording.Unshown, null -> unexplained(detail)
+            NoteWording.Unshown, null -> getString(R.string.released_data_unexplained)
         }
     }
-
-    private fun unexplained(detail: String): String = getString(R.string.released_data_secret, detail)
 
     private fun statisticNames(detail: String): String = detail.split(',')
         .joinToString("、") { name -> STATISTICS_NAMES[name]?.let(::getString) ?: name }

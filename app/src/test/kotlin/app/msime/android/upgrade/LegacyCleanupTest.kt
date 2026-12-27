@@ -299,4 +299,10 @@ class LegacyCleanupTest {
 
         assertEquals(false, old.upgrade().hasReleasedData())
     }
+
+    @Test
+    fun anItemThisAppDoesNotKnowKeepsTheOldData() {
+        refused { listed("never_written:1") }
+        refused { upgradeRecords(context).edit().putStringSet("notices", setOf("never_written")).commit() }
+    }
 }

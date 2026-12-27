@@ -131,4 +131,14 @@ class ReleasedDataActivityTest {
         assertTrue(context.getString(R.string.released_data_secret, "voice_input.asr_token_custom") in shown)
         assertTrue(shown.any { "语音输入" in it && "OpenAI" in it })
     }
+
+    @Test
+    fun theCustomTranslationKeyIsNamedEvenWhenItWasCounted() {
+        upgradeRecords(context).edit().putStringSet("unsupported", setOf("custom_translation:1")).commit()
+
+        val shown = shown()
+
+        assertTrue(context.getString(R.string.released_data_custom_translation) in shown)
+        assertFalse(context.getString(R.string.released_data_secret, "1") in shown)
+    }
 }

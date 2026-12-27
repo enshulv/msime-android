@@ -38,7 +38,7 @@ private val SYMBOL_LISTS = listOf("touch_nine_key_sidebar_symbols", "touch_nine_
 private val CANDIDATE_LOOKS = listOf("candidate_skin", "candidate_skin_dark", "candidate_colors")
 private const val DEFAULT_APP_THEME = "siji"
 
-internal fun anyNotYetBroughtOver(items: List<String>): Boolean = items.any { NoteKind.of(it)?.blocksRemoval == true }
+internal fun anyNotYetBroughtOver(items: List<String>): Boolean = items.any(NoteKind.Companion::keepsOldData)
 
 private val OLD_DIRECTORIES = listOf("bootstrap", "MSIME", "clipboard-visitor", "voice-models")
 private val CARRIED = listOf(

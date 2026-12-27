@@ -34,7 +34,8 @@ internal fun releasedGapsOf(context: Context): ReleasedGaps {
         return if (UpgradeRunner.running) ReleasedGaps.Pending else ReleasedGaps.Known(emptyList())
     }
     val entries = LocalizedCatalog.entries(context)
-    val (switches, others) = upgrade.unsupported().sorted().partition { NoteKind.of(it) == NoteKind.KEPT_OFF }
+    val listed = upgrade.unsupported().filter(NoteKind.Companion::isShown).sorted()
+    val (switches, others) = listed.partition { NoteKind.of(it) == NoteKind.KEPT_OFF }
     val switched = switches.map { item ->
         val storage = item.substringAfter(':').substringBefore('@')
         entries.first { it.storage == storage }.title
