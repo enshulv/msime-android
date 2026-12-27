@@ -230,7 +230,7 @@ class LegacyOlderShapesTest {
         old.run(target)
 
         assertEquals(listOf("示例路 2 号"), phrases("dz"))
-        assertTrue("broken_phrase_table:?" in old.upgrade().unsupported())
+        assertTrue("disabled_phrases:1" in old.upgrade().unsupported())
     }
 
     @Test

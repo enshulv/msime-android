@@ -155,4 +155,7 @@
     <string name="released_data_ai_key">Your AI suggestion keys were carried over; turn the feature on in Settings to use it</string>
     <string name="released_data_translation_ai">Translating candidates with AI was not carried over; the old settings are still in the old files. To use it, choose AI as the translation source under Settings → Sentences &amp; online</string>
     <string name="released_data_ai_key_unplaced">One AI key could not be matched to a service and was not carried over; please enter it again</string>
+    <string name="released_data_old_settings_unreadable">The old settings file can’t be read, so it’s unknown whether the theme, custom translation service or nine-key symbols had been changed. The old files are untouched</string>
+    <string name="released_data_shuangpin_owed">The old settings can’t be read, so it’s unknown whether you used shuangpin. Pinned words are pinned for full pinyin but not yet for shuangpin keys; this is added automatically once the old settings can be read</string>
+    <string name="released_data_unsorted_phrases">%1$s phrase table(s) were not added: %2$s. It’s unknown which ones were on; add them below if you want them</string>
 </resources>
