@@ -16,8 +16,8 @@ import android.widget.TextView
 import app.msime.android.R
 import app.msime.android.clipboard.ClipboardPanel
 import app.msime.android.core.PanelView
-import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
+import app.msime.android.theme.paintPanel
 
 class UnifiedPanelView(context: Context, onTab: (PanelTab) -> Unit) : LinearLayout(context) {
     private val sideways = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -99,7 +99,7 @@ class UnifiedPanelView(context: Context, onTab: (PanelTab) -> Unit) : LinearLayo
 
     private fun applyColors() {
         val palette = ThemeManager.keyboardPalette(context)
-        setBackgroundColor(palette.keyboardColor)
+        paintPanel(palette.keyboardColor)
         notice.setTextColor(palette.candidateComment)
         styleTabs()
     }
@@ -109,7 +109,7 @@ class UnifiedPanelView(context: Context, onTab: (PanelTab) -> Unit) : LinearLayo
         for ((tab, view) in tabViews) {
             view.isSelected = tab == selected
             view.setTextColor(if (tab == selected) palette.activeBackground else palette.candidateText)
-            view.typeface = if (tab == selected) Fonts.medium(context) else Fonts.regular(context)
+            view.typeface = ThemeManager.keyboardTypeface(context, tab == selected)
         }
     }
 

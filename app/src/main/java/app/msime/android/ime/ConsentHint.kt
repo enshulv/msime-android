@@ -2,6 +2,7 @@ package app.msime.android.ime
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.PorterDuff
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.ImageButton
@@ -20,7 +21,7 @@ class ConsentHint(private val context: Context) : KeyboardFeature {
         val themed = toolbar.context
         val hint = ImageButton(themed)
         hint.setImageResource(R.drawable.ic_consent_needed)
-        hint.setColorFilter(ThemeManager.keyboardPalette(themed).candidateText)
+        hint.setColorFilter(ThemeManager.keyboardPalette(themed).icon, PorterDuff.Mode.SRC_IN)
         hint.setBackgroundResource(android.R.drawable.list_selector_background)
         hint.contentDescription = themed.getString(R.string.consent_needed)
         hint.setOnClickListener {

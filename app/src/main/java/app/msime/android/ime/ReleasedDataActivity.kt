@@ -155,7 +155,6 @@ class ReleasedDataActivity : SubPageActivity() {
         val notices = upgrade.notices().filterNot { it.startsWith("phrases_") || it.startsWith("translation_entries:") }
         for (notice in notices.sorted()) line(describe(upgrade, notice))
         for (note in phraseNotes(this, upgrade) + translationNotes(this, upgrade)) line(note)
-        if (released) for (note in skinNotes(this)) line(note)
         if (offersPhraseSwitch(this, upgrade)) {
             button(R.string.released_data_phrases_setting) {
                 startActivity(

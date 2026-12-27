@@ -19,8 +19,8 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import app.msime.android.R
-import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
+import app.msime.android.theme.paintPanel
 
 class MenuPanel(context: Context) : LinearLayout(context) {
     class Item(@JvmField val title: String, @JvmField val subtitle: String?, @JvmField val action: () -> Unit)
@@ -44,7 +44,7 @@ class MenuPanel(context: Context) : LinearLayout(context) {
     init {
         applyPalette(context)
         orientation = VERTICAL
-        setBackgroundColor(colorBg)
+        paintPanel(colorBg)
 
         val header = LinearLayout(context)
         header.orientation = HORIZONTAL
@@ -101,7 +101,7 @@ class MenuPanel(context: Context) : LinearLayout(context) {
 
     fun refreshColors() {
         applyPalette(context)
-        setBackgroundColor(colorBg)
+        paintPanel(colorBg)
         titleView.setTextColor(colorText)
         closeView.setTextColor(colorAccent)
         divider.setBackgroundColor(colorDivider)
@@ -116,8 +116,8 @@ class MenuPanel(context: Context) : LinearLayout(context) {
         colorAccent = pal.activeBackground
         colorCard = pal.clipboardEntry
         colorDivider = pal.divider
-        regular = Fonts.regular(context)
-        medium = Fonts.medium(context)
+        regular = ThemeManager.keyboardTypeface(context, false)
+        medium = ThemeManager.keyboardTypeface(context, true)
     }
 
     fun setItems(items: List<Item>?) {

@@ -5,7 +5,7 @@
 package app.msime.android.home
 
 import android.content.Context
-import android.graphics.drawable.ColorDrawable
+import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Bundle
@@ -28,6 +28,8 @@ import app.msime.android.skin.SkinChoice
 import app.msime.android.skin.SkinDesign
 import app.msime.android.skin.SkinEntry
 import app.msime.android.skin.SkinLibrary
+import app.msime.android.skin.paint.SkinPhotos
+import app.msime.android.skin.paint.SkinPreview
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 import app.msime.android.theme.pageContent
@@ -48,16 +50,18 @@ private val LIGHT_PRESETS = listOf("light", "paper")
 private val DARK_PRESETS = listOf("shuishan", "night", "ink")
 private val UNSAFE_IN_A_FILE_NAME = Regex("[\\p{Cc}\\s/\\\\:*?\"<>|]")
 
-private fun previewOf(context: Context, design: SkinDesign): Drawable =
-    ColorDrawable(design.background or (0xFF shl 24))
+private fun previewOf(context: Context, design: SkinDesign, width: Int, height: Int): Drawable =
+    SkinPreview(design, context.resources.displayMetrics.density).apply { prepare(width, height) }
 
 class SkinsActivity : AppCompatActivity() {
     private val library by lazy { SkinLibrary.of(this) }
     private val choice by lazy { SkinChoice.of(this) }
     private lateinit var rows: LinearLayout
     private var dark = false
+    private var picks = 0
     private var exporting: String? = null
-    private val previews = HashMap<SkinEntry, Drawable>()
+    private val previews = HashMap<SkinEntry, LazyPreview>()
+    private val cards = ArrayList<Pair<View, LazyPreview>>()
 
     private val opener = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) receive(uri)
@@ -77,6 +81,8 @@ class SkinsActivity : AppCompatActivity() {
         dark = savedInstanceState?.getBoolean(SHOWN_DARK) ?: ThemeManager.isDark(this)
         exporting = savedInstanceState?.getString(SKIN_TO_EXPORT)
         rows = pageContent(title.toString())
+        rows.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> showVisible() }
+        (rows.parent as View).setOnScrollChangeListener { _, _, _, _, _ -> showVisible() }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -90,21 +96,44 @@ class SkinsActivity : AppCompatActivity() {
         show()
     }
 
+    override fun onStop() {
+        super.onStop()
+        cards.forEach { it.second.release() }
+    }
+
+    private fun showVisible() {
+        val visible = Rect()
+        for ((view, preview) in cards) {
+            if (view.getLocalVisibleRect(visible)) preview.want(view.width, view.height) else preview.release()
+        }
+    }
+
     private fun show() {
+        val shownDark = dark
+        if (rows.childCount == 0) render(emptyList(), choice.themePicked(shownDark), loading = true)
+        dataExecutor.execute {
+            val skins = library.list()
+            val picked = choice.picked(shownDark)
+            runOnUiThread { if (!isFinishing && !isDestroyed && shownDark == dark) render(skins, picked) }
+        }
+    }
+
+    private fun render(skins: List<SkinEntry>, picked: Look?, loading: Boolean = false) {
+        cards.forEach { it.second.release() }
+        cards.clear()
         rows.removeAllViews()
-        rows.addView(Ui.row(this, 0, getString(R.string.skins_not_drawn_yet), null, null, null))
         rows.addView(modeSwitch())
-        val picked = choice.picked(dark)
         rows.addView(Ui.sectionHeader(this, getString(R.string.skins_built_in)))
-        option(getString(R.string.skins_follow), picked == null) { choice.choose(dark, null) }
+        option(getString(R.string.skins_follow), picked == null && !loading) { choice.choose(dark, null) }
         val names = resources.getStringArray(R.array.skins_preset_names)
         for ((id, name) in (LIGHT_PRESETS + DARK_PRESETS).zip(names)) {
             if (id !in if (dark) DARK_PRESETS else LIGHT_PRESETS) continue
             option(name, picked == Look.Theme(id)) { choice.choose(dark, Look.Theme(id)) }
         }
         rows.addView(Ui.sectionHeader(this, getString(R.string.skins_mine)))
-        val skins = library.list()
-        if (skins.isEmpty()) rows.addView(Ui.row(this, 0, getString(R.string.skins_none), null, null, null))
+        if (skins.isEmpty() && !loading) {
+            rows.addView(Ui.row(this, 0, getString(R.string.skins_none), null, null, null))
+        }
         for (skin in skins) rows.addView(card(skin, (picked as? Look.Design)?.id == skin.id))
         rows.addView(
             Ui.row(this, 0, getString(R.string.skins_import), getString(R.string.skins_import_summary), null) {
@@ -136,17 +165,18 @@ class SkinsActivity : AppCompatActivity() {
         val title = if (selected) SELECTED + name else name
         rows.addView(
             Ui.row(this, 0, title, null, null) {
+                picks++
                 choose()
                 show()
             }
         )
     }
 
-    private fun preview(skin: SkinEntry): Drawable {
+    private fun preview(skin: SkinEntry): LazyPreview {
         val context = applicationContext
         val skins = library
         return previews.getOrPut(skin) {
-            LazyPreview { skins.design(skin.id)?.let { previewOf(context, it) } }
+            LazyPreview { width, height -> skins.design(skin.id)?.let { previewOf(context, it, width, height) } }
         }
     }
 
@@ -155,7 +185,9 @@ class SkinsActivity : AppCompatActivity() {
         card.orientation = LinearLayout.VERTICAL
         card.setPadding(0, Ui.dp(this, GAP_DP), 0, Ui.dp(this, GAP_DP))
         val preview = View(this)
-        preview.background = preview(skin)
+        val picture = preview(skin)
+        preview.background = picture
+        cards.add(preview to picture)
         card.addView(
             preview,
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, PREVIEW_HEIGHT_DP))
@@ -175,9 +207,18 @@ class SkinsActivity : AppCompatActivity() {
     }
 
     private fun select(id: String) {
-        val design = library.design(id) ?: return tell(getString(R.string.skins_unreadable_one))
-        choice.choose(dark, Look.Design(id, design))
-        show()
+        val chosenFor = dark
+        val pick = ++picks
+        dataExecutor.execute {
+            val design = library.current(id)
+            runOnUiThread {
+                if (pick != picks) return@runOnUiThread
+                val gone = isFinishing || isDestroyed
+                if (design != null) choice.choose(chosenFor, Look.Design(id, design))
+                if (gone) return@runOnUiThread
+                if (design == null) tell(getString(R.string.skins_unreadable_one)) else show()
+            }
+        }
     }
 
     private fun actions(skin: SkinEntry) {
@@ -299,18 +340,28 @@ class SkinsActivity : AppCompatActivity() {
                 null
             }
             val full = outcome != null && outcome.failed > 0 && skins.list().size >= MAX_SKINS
-            runOnUiThread { if (!isFinishing && !isDestroyed) report(saved, outcome, full) }
+            val unshown = outcome?.let { unshown(skins, it) } ?: 0
+            runOnUiThread { if (!isFinishing && !isDestroyed) report(saved, outcome, full, unshown) }
         }
     }
 
-    private fun report(saved: Boolean, outcome: ImportOutcome?, full: Boolean) {
+    private fun unshown(skins: SkinLibrary, outcome: ImportOutcome): Int = outcome.ids.values.distinct().count { id ->
+        skins.design(id)?.photo?.let { !SkinPhotos.shows(it) } == true
+    }
+
+    private fun report(saved: Boolean, outcome: ImportOutcome?, full: Boolean, unshown: Int) {
         if (!saved) {
             tell(getString(R.string.skins_not_saved))
         } else if (outcome == null) {
             tell(getString(R.string.skins_unreadable_file))
         } else {
             val counts = getString(R.string.skins_imported, outcome.added, outcome.skipped, outcome.failed)
-            tell(if (full) counts + "\n" + getString(R.string.skins_full) else counts)
+            val notes = listOfNotNull(
+                counts,
+                getString(R.string.skins_full).takeIf { full },
+                getString(R.string.skins_photo_too_large, unshown).takeIf { unshown > 0 }
+            )
+            tell(notes.joinToString("\n"))
         }
         show()
     }
