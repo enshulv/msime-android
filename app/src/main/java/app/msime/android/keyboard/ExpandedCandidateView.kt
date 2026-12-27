@@ -21,6 +21,7 @@ import android.os.Looper
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import android.view.accessibility.AccessibilityNodeProvider
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import app.msime.android.R
@@ -66,6 +67,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         set(value) {
             if (field == value) return
             field = value
+            spoken.changed()
             onPageChanged()
         }
     var comment: (MsimeEngine.Candidate) -> String = { it.annotation }
@@ -98,6 +100,12 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
             invalidate()
         }
 
+    private val spoken = SpokenNodes(this, ::spokenCells)
+    var secretField = false
+        set(value) {
+            field = value
+            spoken.changed()
+        }
     private val prevRect = RectF()
     private val nextRect = RectF()
     private val deleteRect = RectF()
@@ -200,6 +208,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         }
         candidates = list ?: ArrayList()
         if (pages.start(page) == null) page = 0
+        spoken.changed()
         invalidate()
     }
 
@@ -244,6 +253,11 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        paint(canvas)
+        spoken.drawn()
+    }
+
+    private fun paint(canvas: Canvas) {
         canvas.drawColor(colorBg)
         val grid = if (sideways) drawSideColumns(canvas) else drawHeader(canvas)
         cells.clear()
@@ -410,6 +424,53 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
             Math.round(area.centerY() + half)
         )
         drawable.draw(canvas)
+    }
+
+    override fun getAccessibilityNodeProvider(): AccessibilityNodeProvider = spoken
+
+    override fun dispatchHoverEvent(event: MotionEvent): Boolean =
+        spoken.hover(event) || super.dispatchHoverEvent(event)
+
+    private fun spokenCells(): List<SpokenNode> {
+        val hidden = withheldFromSpeech(context, secretField)
+        val words = cells.zip(cellIndices).mapNotNull { (cell, index) ->
+            val candidate = candidates.getOrNull(index) ?: return@mapNotNull null
+            val note = if (showComment) comment(candidate) else ""
+            val said = listOf(candidate.label, note).filter { it.isNotEmpty() }.joinToString("，")
+            SpokenNode(
+                bounds = cell,
+                name = if (hidden) context.getString(R.string.key_spoken_hidden) else said,
+                click = { listener?.onCandidateSelected(index) },
+                longClick = if (hidden) null else ({ pressLong(index, cell) }),
+                selected = index == highlighted,
+                content = listOf(candidate.text, said)
+            )
+        }
+        val buttons = listOfNotNull(
+            button(prevRect, page > 0, R.string.candidates_spoken_previous) { turnTo(page - 1) },
+            button(nextRect, page + 1 < pageCount, R.string.candidates_spoken_next) { turnTo(page + 1) },
+            button(singleRect, true, R.string.candidates_single, singleCharacters == true) {
+                onSingleCharacters(singleCharacters != true)
+            },
+            button(deleteRect, true, R.string.key_spoken_delete) { listener?.onBackspace() },
+            button(closeRect, true, R.string.candidates_spoken_collapse) { listener?.onClose() }
+        )
+        return buttons + words
+    }
+
+    private fun button(
+        area: RectF,
+        shown: Boolean,
+        name: Int,
+        selected: Boolean = false,
+        press: () -> Unit
+    ): SpokenNode? = SpokenNode(area, context.getString(name), press, selected = selected)
+        .takeIf { shown && !area.isEmpty }
+
+    private fun pressLong(index: Int, cell: RectF) {
+        val origin = IntArray(2).also(::getLocationOnScreen)
+        val word = candidates.getOrNull(index) ?: return
+        listener?.onCandidateLongPress(index, word.text, origin[0] + cell.centerX(), origin[1] + cell.centerY())
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
