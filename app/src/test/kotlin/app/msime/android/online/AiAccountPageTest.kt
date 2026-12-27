@@ -231,6 +231,18 @@ class AiAccountPageTest {
     }
 
     @Test
+    fun aNewProviderFollowsTheSameNameRule() {
+        val page = page()
+        page.field("new_name").setText("长".repeat(81))
+        page.press("add")
+        assertEquals(emptyList<String>(), f.providers.custom().map { it.name })
+        assertEquals("名称不能为空，最长 80 个字", page.message())
+        page.field("new_name").setText("  书房的\u0007 ")
+        page.press("add")
+        assertEquals(listOf("书房的"), f.providers.custom().map { it.name })
+    }
+
+    @Test
     fun cancellingARenameChangesNothing() {
         val page = page()
         page.addProvider("家里的")
