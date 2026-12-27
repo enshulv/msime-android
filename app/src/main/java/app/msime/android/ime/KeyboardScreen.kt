@@ -152,7 +152,7 @@ class KeyboardScreen(
                 ?: layoutFor(languages.direct, languages.mode, keyboardType, zhuyin, settings, engine())
         )
         keyboard.setShiftActive(input().shiftOnce)
-        chrome().swipe.applyFor(keyboardType, languages.mode)
+        chrome().swipe.applyFor(keyboardType, languages.mode, editor.policy == TextPolicy.LITERAL)
     }
 
     fun showLetters() {

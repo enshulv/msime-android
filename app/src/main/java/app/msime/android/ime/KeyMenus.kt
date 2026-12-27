@@ -64,7 +64,10 @@ class KeyMenus(
 
     private fun unlessJapanese(vararg items: KeyPopup.MenuItem) {
         if (!actions.japanese()) return show(*items)
-        val marks = JAPANESE_MARKS.map { (face, mark) -> KeyPopup.MenuItem(face) { actions.punctuate(mark) } }
+        val typed = anchor() as? KeyboardView
+        val marks = JAPANESE_MARKS.map { (face, mark) ->
+            KeyPopup.MenuItem(typed?.markFace(mark) ?: face) { actions.punctuate(mark) }
+        }
         show(*marks.toTypedArray())
     }
 
