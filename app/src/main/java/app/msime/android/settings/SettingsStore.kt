@@ -48,28 +48,28 @@ class SettingsStore(context: Context) {
         prefs.edit().putString(key, value).apply()
     }
 
-    fun keyboardType(): Int = getInt(SettingKeys.AndroidKeyboardType.STORAGE, SettingKeys.AndroidKeyboardType.DEFAULT)
+    fun keyboardType(): Int = read(SettingKeys.AndroidKeyboardType)
 
     fun setKeyboardType(value: Int) = setInt(SettingKeys.AndroidKeyboardType.STORAGE, value)
 
-    fun chineseScheme(): Int = getInt(SettingKeys.InputSchema.STORAGE, SettingKeys.InputSchema.DEFAULT)
+    fun chineseScheme(): Int = read(SettingKeys.InputSchema)
+
+    fun chosenScheme(): ChineseScheme? = ChineseScheme.of(chineseScheme())
 
     fun setChineseScheme(value: Int) = setInt(SettingKeys.InputSchema.STORAGE, value)
 
-    fun shuangpinScheme(): Int =
-        getInt(SettingKeys.InputShuangpinSchema.STORAGE, SettingKeys.InputShuangpinSchema.DEFAULT)
+    fun shuangpinScheme(): Int = read(SettingKeys.InputShuangpinSchema)
 
     fun setShuangpinScheme(value: Int) = setInt(SettingKeys.InputShuangpinSchema.STORAGE, value)
 
-    fun fuzzyRules(): Int = getInt(SettingKeys.AndroidFuzzyRules.STORAGE, SettingKeys.AndroidFuzzyRules.DEFAULT)
+    fun fuzzyRules(): Int = read(SettingKeys.AndroidFuzzyRules)
 
     fun setFuzzyRules(value: Int) = setInt(SettingKeys.AndroidFuzzyRules.STORAGE, value)
 
-    fun clipboardEnabled(): Boolean =
-        getBool(SettingKeys.UtilityClipboardHistory.STORAGE, SettingKeys.UtilityClipboardHistory.DEFAULT)
+    fun clipboardEnabled(): Boolean = read(SettingKeys.UtilityClipboardHistory)
 
     fun clipboardLimit(): Int {
-        val limit = getInt(SettingKeys.AndroidClipboardLimit.STORAGE, SettingKeys.AndroidClipboardLimit.DEFAULT)
+        val limit = read(SettingKeys.AndroidClipboardLimit)
         return if (limit in
             SettingKeys.AndroidClipboardLimit.ALLOWED
         ) {
@@ -79,55 +79,47 @@ class SettingsStore(context: Context) {
         }
     }
 
-    fun quickPhraseEnabled(): Boolean =
-        getBool(SettingKeys.UtilityQuickPhraseCandidates.STORAGE, SettingKeys.UtilityQuickPhraseCandidates.DEFAULT)
+    fun quickPhraseEnabled(): Boolean = read(SettingKeys.UtilityQuickPhraseCandidates)
 
-    fun popupOnKeyPress(): Boolean =
-        getBool(SettingKeys.AndroidPopupOnKeyPress.STORAGE, SettingKeys.AndroidPopupOnKeyPress.DEFAULT)
+    fun popupOnKeyPress(): Boolean = read(SettingKeys.AndroidPopupOnKeyPress)
 
-    fun hapticMode(): Int = getInt(SettingKeys.AndroidHapticMode.STORAGE, SettingKeys.AndroidHapticMode.DEFAULT)
+    fun hapticMode(): Int = read(SettingKeys.AndroidHapticMode)
 
-    fun soundMode(): Int = getInt(SettingKeys.AndroidSoundMode.STORAGE, SettingKeys.AndroidSoundMode.DEFAULT)
+    fun soundMode(): Int = read(SettingKeys.AndroidSoundMode)
 
-    fun soundVolume(): Int = getInt(SettingKeys.AndroidSoundVolume.STORAGE, SettingKeys.AndroidSoundVolume.DEFAULT)
+    fun soundVolume(): Int = read(SettingKeys.AndroidSoundVolume)
 
-    fun vibrateMs(): Int = getInt(SettingKeys.AndroidVibrateMs.STORAGE, SettingKeys.AndroidVibrateMs.DEFAULT)
+    fun vibrateMs(): Int = read(SettingKeys.AndroidVibrateMs)
 
-    fun vibrateLongMs(): Int =
-        getInt(SettingKeys.AndroidVibrateLongMs.STORAGE, SettingKeys.AndroidVibrateLongMs.DEFAULT)
+    fun vibrateLongMs(): Int = read(SettingKeys.AndroidVibrateLongMs)
 
-    fun vibrateAmplitude(): Int =
-        getInt(SettingKeys.AndroidVibrateAmplitude.STORAGE, SettingKeys.AndroidVibrateAmplitude.DEFAULT)
+    fun vibrateAmplitude(): Int = read(SettingKeys.AndroidVibrateAmplitude)
 
     fun longPressDelay(): Int = maxOf(
         SettingKeys.AndroidLongPressDelay.MIN,
         minOf(
             SettingKeys.AndroidLongPressDelay.MAX,
-            getInt(SettingKeys.AndroidLongPressDelay.STORAGE, SettingKeys.AndroidLongPressDelay.DEFAULT)
+            read(SettingKeys.AndroidLongPressDelay)
         )
     )
 
-    fun swipeSymbolDirection(): Int =
-        getInt(SettingKeys.AndroidSwipeSymbolDirection.STORAGE, SettingKeys.AndroidSwipeSymbolDirection.DEFAULT)
+    fun swipeSymbolDirection(): Int = read(SettingKeys.AndroidSwipeSymbolDirection)
 
-    fun spaceSwipeCursor(): Boolean =
-        getBool(SettingKeys.AndroidSpaceSwipeCursor.STORAGE, SettingKeys.AndroidSpaceSwipeCursor.DEFAULT)
+    fun spaceSwipeCursor(): Boolean = read(SettingKeys.AndroidSpaceSwipeCursor)
 
-    fun keepUppercase(): Boolean =
-        getBool(SettingKeys.AndroidKeepUppercase.STORAGE, SettingKeys.AndroidKeepUppercase.DEFAULT)
+    fun keepUppercase(): Boolean = read(SettingKeys.AndroidKeepUppercase)
 
     fun expandedGridColumns(): Int = maxOf(
         SettingKeys.AndroidExpandedGridColumns.MIN,
         minOf(
             SettingKeys.AndroidExpandedGridColumns.MAX,
-            getInt(SettingKeys.AndroidExpandedGridColumns.STORAGE, SettingKeys.AndroidExpandedGridColumns.DEFAULT)
+            read(SettingKeys.AndroidExpandedGridColumns)
         )
     )
 
-    fun showCandidateComment(): Boolean =
-        getBool(SettingKeys.AndroidShowCandidateComment.STORAGE, SettingKeys.AndroidShowCandidateComment.DEFAULT)
+    fun showCandidateComment(): Boolean = read(SettingKeys.AndroidShowCandidateComment)
 
-    fun proxyMode(): String = SettingKeys.NetworkProxyMode.read(getString(SettingKeys.NetworkProxyMode.STORAGE, null))
+    fun proxyMode(): String = choose(SettingKeys.NetworkProxyMode)
 
     fun setProxyMode(mode: String): Boolean {
         if (mode !in SettingKeys.NetworkProxyMode.VALUES) return false
@@ -135,8 +127,7 @@ class SettingsStore(context: Context) {
         return true
     }
 
-    fun proxyServer(): String =
-        getString(SettingKeys.NetworkProxyServer.STORAGE, null) ?: SettingKeys.NetworkProxyServer.DEFAULT
+    fun proxyServer(): String = read(SettingKeys.NetworkProxyServer).orEmpty()
 
     fun setProxyServer(text: String): Boolean {
         val stored = if (text.isBlank()) "" else ProxyAddress.parse(text)?.toString() ?: return false
@@ -161,11 +152,6 @@ class SettingsStore(context: Context) {
         const val KEYBOARD_9 = 1
         const val KEYBOARD_14 = 2
         const val KEYBOARD_18 = 3
-
-        const val SCHEME_QUANPIN = 0
-        const val SCHEME_SHUANGPIN = 1
-        const val SCHEME_WUBI = 2
-        const val SCHEME_ZHUYIN = 3
 
         const val K_ENGLISH_MODE = "english_mode"
         const val K_QUICK_PHRASES = "quick_phrases"

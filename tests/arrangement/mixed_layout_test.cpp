@@ -253,6 +253,10 @@ void single_letter_keeps_twenty_four_words() {
     for (int i = 0; i < 40; ++i) in.ordinary.push_back(ordinary("W" + std::to_string(i)).front());
     CHECK(arrange(in, typed("w")).size() == 24);
     CHECK(arrange(in, typed("wo")).size() == 40);
+    in.ordinary.back().fixed_position = 2;
+    const auto kept = arrange(in, typed("w"));
+    CHECK(kept.size() == 24);
+    CHECK(kept[1].text == "W39");
 }
 
 void fixed_positions() {
@@ -305,6 +309,20 @@ void learned_positions() {
     EXPECT(phrases, stepped, "甲 乙 丙 短");
 }
 
+void removing_a_source_keeps_the_order_of_the_rest() {
+    MixedSources in = full("e0 E2");
+    const auto with = arrange(in, typed("e0"));
+    std::string expected;
+    for (const auto &candidate : with) {
+        if (candidate.source == source::kKaomoji) continue;
+        expected += (expected.empty() ? "" : " ") + candidate.text;
+    }
+    in.kaomoji.clear();
+    EXPECT(in, typed("e0"), expected);
+}
+
+} // namespace
+
 void short_exact_words_make_way_for_chinese() {
     MixedContext whole = typed("tong", true, true);
     whole.shortest_completion = 5;
@@ -337,23 +355,26 @@ void short_exact_words_make_way_for_chinese() {
     dated.ordinary = ordinary("大头儿 大");
     dated.dates = list("2026-03-07", source::kDateTime);
     EXPECT(dated, trigger, "2026-03-07 大头儿 大");
+
+    dated.ordinary[1].fixed_position = 1;
+    EXPECT(dated, trigger, "大 2026-03-07 大头儿");
+
+    dated.phrases = list("短语", source::kQuickPhrase);
+    EXPECT(dated, trigger, "大 短语 2026-03-07 大头儿");
 }
 
-void removing_a_source_keeps_the_order_of_the_rest() {
-    MixedSources in = full("e0 E2");
-    const auto with = arrange(in, typed("e0"));
-    std::string expected;
-    for (const auto &candidate : with) {
-        if (candidate.source == source::kKaomoji) continue;
-        expected += (expected.empty() ? "" : " ") + candidate.text;
-    }
-    in.kaomoji.clear();
-    EXPECT(in, typed("e0"), expected);
+void a_held_word_stays_right_after_the_words_of_a_short_list() {
+    MixedContext context = typed("me", true, true);
+    context.shortest_completion = 5;
+    MixedSources in;
+    in.ordinary = ordinary("么 没");
+    in.english = list("me", source::kEnglish);
+    in.kaomoji = list("K1 K2 K3 K4 K5", source::kKaomoji);
+    EXPECT(in, context, "么 没 me K1 K2 K3 K4 K5");
 }
-
-} // namespace
 
 int main() {
+    short_exact_words_make_way_for_chinese();
     all_sources();
     one_source_removed();
     keyword_examples();
@@ -364,7 +385,7 @@ int main() {
     single_letter_keeps_twenty_four_words();
     fixed_positions();
     learned_positions();
+    a_held_word_stays_right_after_the_words_of_a_short_list();
     removing_a_source_keeps_the_order_of_the_rest();
-    short_exact_words_make_way_for_chinese();
     return report();
 }

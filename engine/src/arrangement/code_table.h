@@ -10,7 +10,7 @@ namespace msime {
 namespace arrangement {
 
 std::vector<Candidate> join_code_and_pinyin(std::vector<Candidate> code, std::vector<Candidate> pinyin,
-                                            bool pinyin_first, const Query &query);
+                                            bool pinyin_first, DictionaryKind own, const Query &query);
 
 } // namespace arrangement
 } // namespace msime

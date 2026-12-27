@@ -45,15 +45,51 @@ class KeyboardLayout(
     }
 
     companion object {
-        val QWERTY = KeyboardLayout(KeyboardLayouts::qwerty, 5f, 6f, 12f, 10, 236f, 0f, true)
+        private const val ROW_HEIGHT_DP = 50f
 
-        val NINE_KEY = grid(KeyboardLayouts::nineKey)
+        val QWERTY = lettered(KeyboardLayouts::qwerty)
 
-        val ZHUYIN = grid(KeyboardLayouts::zhuyin)
+        val QWERTY_SEMICOLON = lettered(KeyboardLayouts::qwertySemicolon)
+
+        val ROMAJI = lettered(KeyboardLayouts::romaji)
+
+        val JIS = KeyboardLayout(KeyboardLayouts::jis, 4f, 3f, 8f, 12, 270f, 0f, false)
+
+        val NINE_KEY = compact(KeyboardLayouts::nineKey)
+
+        val ZHUYIN = compact(KeyboardLayouts::zhuyin)
 
         val DATE_TIME = grid(ModeKeyboardRows::dateTime)
 
         val NUMBERS = grid(ModeKeyboardRows::numbers)
+
+        val FIELD_NUMBER = weighted(ModeKeyboardRows::fieldNumber)
+
+        val FIELD_PHONE = weighted(ModeKeyboardRows::fieldPhone)
+
+        val FIELD_DATETIME = weighted(ModeKeyboardRows::fieldDateTime)
+
+        val FOURTEEN_KEY = weighted(KeyboardLayouts::fourteenKey)
+
+        val EIGHTEEN_KEY = weighted(KeyboardLayouts::eighteenKey)
+
+        private fun lettered(rows: () -> List<List<KeyboardLayouts.Key>>) = standardRows(rows, 5f, 12f, 10, true)
+
+        private fun weighted(rows: () -> List<List<KeyboardLayouts.Key>>) = standardRows(rows, 5f, 12f, 0, false)
+
+        private fun compact(rows: () -> List<List<KeyboardLayouts.Key>>) = standardRows(rows, 6f, 10f, 0, false)
+
+        private fun standardRows(
+            rows: () -> List<List<KeyboardLayouts.Key>>,
+            sideInsetDp: Float,
+            rowGapDp: Float,
+            columns: Int,
+            cornerHints: Boolean
+        ): KeyboardLayout {
+            val count = rows().size
+            val heightDp = count * ROW_HEIGHT_DP + (count - 1) * rowGapDp
+            return KeyboardLayout(rows, sideInsetDp, 6f, rowGapDp, columns, heightDp, 0f, cornerHints)
+        }
 
         fun grid(rows: () -> List<List<KeyboardLayouts.Key>>) = KeyboardLayout(rows, 6f, 6f, 10f, 0, 0f, 0.95f, false)
     }

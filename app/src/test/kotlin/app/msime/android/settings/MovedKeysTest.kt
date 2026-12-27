@@ -37,4 +37,23 @@ class MovedKeysTest {
             assertEquals(present.associate { (_, new, value) -> new to value }, prefs.all)
         }
     }
+
+    @Test
+    fun anOldKeySavedBesideTheNewOneWins() {
+        val context = RuntimeEnvironment.getApplication()
+        val prefs = context.getSharedPreferences(SettingsStore.PREFS, Context.MODE_PRIVATE)
+        prefs.edit().clear()
+            .putString("appearance.tsf_preedit_style", "pinyin")
+            .putString("appearance.inline_preedit_style", "empty")
+            .putBoolean("clipboard_enabled", false)
+            .putBoolean("utility.clipboard_history", true)
+            .commit()
+
+        SettingsStore(context)
+
+        assertEquals(
+            mapOf("appearance.inline_preedit_style" to "pinyin", "utility.clipboard_history" to false),
+            prefs.all
+        )
+    }
 }

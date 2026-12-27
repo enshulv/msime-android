@@ -1,59 +1,58 @@
 package app.msime.android.handwriting
 
 import app.msime.android.engine.HandwritingModel
+import app.msime.android.engine.handwritingAvailable
+import app.msime.android.resources.HANDWRITING_ENGLISH
+import app.msime.android.resources.HANDWRITING_MODEL_FILE
+import app.msime.android.resources.HANDWRITING_SIMPLIFIED
+import app.msime.android.resources.OptionalResources
+import app.msime.android.resources.ResourceState
 import java.io.File
-import java.io.InputStream
-import java.util.concurrent.ConcurrentHashMap
 
-fun zinniaModelStore(directory: File) = ModelStore(
-    directory,
-    validate = { file -> HandwritingModel.open(file)?.use { true } ?: false }
-)
+private val HandwritingLanguage.resourceId: String
+    get() = when (this) {
+        HandwritingLanguage.SIMPLIFIED -> HANDWRITING_SIMPLIFIED
+        HandwritingLanguage.ENGLISH -> HANDWRITING_ENGLISH
+    }
 
-class ZinniaRecognizer(private val store: ModelStore) : HandwritingRecognizer {
-    private val broken = ConcurrentHashMap.newKeySet<HandwritingLanguage>()
-    private var loaded: Pair<HandwritingLanguage, HandwritingModel>? = null
+class ZinniaRecognizer(private val resources: OptionalResources) : HandwritingRecognizer {
+    @Volatile
+    private var broken: File? = null
+    private var loaded: Pair<File, HandwritingModel>? = null
 
     override val abilities = RecognizerAbilities(
-        setOf(HandwritingLanguage.SIMPLIFIED),
+        setOf(HandwritingLanguage.SIMPLIFIED, HandwritingLanguage.ENGLISH),
         wholeLine = false,
         usesContext = false
     )
 
-    override val models: HandwritingModels = object : HandwritingModels {
-        override fun offer(language: HandwritingLanguage) = store.offer(language)
-
-        override fun download(language: HandwritingLanguage, fetcher: ModelFetcher) =
-            replaced(language, store.download(language, fetcher))
-
-        override fun import(language: HandwritingLanguage, input: InputStream) =
-            replaced(language, store.import(language, input))
-
-        override fun delete(language: HandwritingLanguage) {
-            release()
-            store.delete(language)
-            broken.remove(language)
-        }
-
-        override fun sizeBytes(language: HandwritingLanguage) = store.sizeBytes(language)
-
-        override fun licence(language: HandwritingLanguage) = store.licence(language)
+    override fun offer(language: HandwritingLanguage): ModelDownload? {
+        val id = language.resourceId
+        val spec = resources.catalog.firstOrNull { it.id == id } ?: return null
+        return ModelDownload(spec.bytes, spec.attribution, spec.licence)
     }
 
     override fun status(language: HandwritingLanguage): RecognizerStatus {
-        if (language !in abilities.languages || !HandwritingModel.available) return RecognizerStatus.Unavailable
-        store.progress(language)?.let { return RecognizerStatus.Downloading(it) }
+        val id = language.resourceId
+        if (!handwritingAvailable) return RecognizerStatus.Unavailable
+        val file = installed(id)
+        if (file != null && file != broken) return RecognizerStatus.Ready
+        val state = resources.state(id)
         return when {
-            store.installed(language) == null -> RecognizerStatus.ModelMissing
-            language in broken -> RecognizerStatus.ModelBroken
-            else -> RecognizerStatus.Ready
+            state is ResourceState.Downloading ->
+                RecognizerStatus.Downloading((state.received.toFloat() / state.total).coerceIn(0f, 1f))
+
+            file != null -> RecognizerStatus.ModelBroken
+
+            else -> RecognizerStatus.ModelMissing
         }
     }
 
     @Synchronized
     override fun recognize(request: RecognitionRequest): Recognition {
-        val model = load(request.language)
-            ?: return if (request.language in broken) Recognition.ModelBroken else Recognition.Failed
+        val file = installed(request.language.resourceId)
+        val model = load(file)
+            ?: return if (file != null && file == broken) Recognition.ModelBroken else Recognition.Failed
         val strokes = prepareForZinnia(request.ink) ?: return Recognition.TooManyStrokes
         val texts = model.recognize(ZINNIA_SIDE, ZINNIA_SIDE, strokes.strokeSizes, strokes.points, MAX_CANDIDATES)
         return if (texts == null) Recognition.Failed else Recognition.Candidates(texts)
@@ -65,24 +64,18 @@ class ZinniaRecognizer(private val store: ModelStore) : HandwritingRecognizer {
         loaded = null
     }
 
-    private fun load(language: HandwritingLanguage): HandwritingModel? {
-        loaded?.let { (current, model) -> if (current == language) return model }
+    private fun installed(id: String): File? = resources.ready(id)?.file(HANDWRITING_MODEL_FILE)
+
+    private fun load(file: File?): HandwritingModel? {
+        loaded?.let { (current, model) -> if (current == file) return model }
         release()
-        val file = store.installed(language) ?: return null
+        if (file == null) return null
         val model = HandwritingModel.open(file)
         if (model == null) {
-            broken.add(language)
+            broken = file
             return null
         }
-        loaded = language to model
+        loaded = file to model
         return model
-    }
-
-    private fun replaced(language: HandwritingLanguage, succeeded: Boolean): Boolean {
-        if (succeeded) {
-            release()
-            broken.remove(language)
-        }
-        return succeeded
     }
 }

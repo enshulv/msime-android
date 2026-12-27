@@ -169,8 +169,8 @@ Segments cut_greedy(const std::string &pinyin, bool intact_only) {
         size_t max_len = std::min<size_t>(6, pinyin.size() - pos);
         for (size_t len = max_len; len >= 1; --len) {
             std::string piece = pinyin.substr(pos, len);
-            if (is_complete_syllable(piece) && (!intact_only || piece.size() >= 2 || piece == "a" || piece == "e" ||
-                                                piece == "o")) {
+            if (is_complete_syllable(piece) &&
+                (!intact_only || piece.size() >= 2 || piece == "a" || piece == "e" || piece == "o")) {
                 best_end = pos + len;
                 best = piece;
                 break;
@@ -186,8 +186,7 @@ Segments cut_greedy(const std::string &pinyin, bool intact_only) {
     return result;
 }
 
-static void collect_paths(const std::string &pinyin, bool intact_only, size_t limit,
-                          std::vector<Segments> &out) {
+static void collect_paths(const std::string &pinyin, bool intact_only, size_t limit, std::vector<Segments> &out) {
     const auto &valid = intact_syllable_set();
     std::unordered_map<size_t, std::vector<Segments>> memo;
     auto solve = [&](auto &&self, size_t index) -> std::vector<Segments> {
