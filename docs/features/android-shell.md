@@ -489,7 +489,7 @@ Windows 的悬浮工具栏、屏幕键盘、手写和语音窗口主题不单列
 | `android.theme_auto` | 布尔 | 开 | | 开时跟随系统取色；Android 12 以下用默认种子色。关时用 `android.theme_seed` |
 | `android.theme_seed` | 整数（ARGB） | `0xFF2E6B4F`（水杉绿） | 设置页给水杉绿、靛蓝、紫藤、樱花、琥珀、青碧、石墨、玫红 | 点色块同时关掉 `android.theme_auto` |
 | `android.keyboard_theme` | 枚举 | `auto` | `auto`、`material_light`、`material_dark`、`pixel_light`、`pixel_dark`、`nord_dark`、`amoled_black`、`transparent_dark`、`xuanzhi_light`、`yangliu_light`、`qiugui_light`、`dailan_dark`、`shuishan`、`light`、`paper`、`night`、`ink` | |
-| `android.key_border` | 布尔 | 关 | | 关时按键不画边框和阴影 |
+| `android.key_border` | 布尔 | 关 | | 关时按键不画边框和阴影。开时用主题的阴影色；主题的阴影色是全透明时，用 28% 不透明度的按键文字色 |
 | `android.key_border_stroke` | 布尔 | 关 | | 开时用描边代替阴影 |
 | `android.key_radius` | 整数（dp） | 6 | 0–24 | 设置页给 0、2、4、6、8、12、16 |
 | `android.key_h_margin`、`android.key_v_margin` | 整数（dp） | 0 | 0–12 | 按键横向、纵向间距；设置页给 0、2、4、6 |

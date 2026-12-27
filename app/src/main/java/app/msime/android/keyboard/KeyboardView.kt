@@ -14,6 +14,7 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
@@ -185,7 +186,7 @@ class KeyboardView : View {
         settings = SettingsStore(context)
         loadPrefs(context)
         applyPalette(context)
-        setBackgroundColor(android.graphics.Color.TRANSPARENT)
+        setBackgroundColor(Color.TRANSPARENT)
         isHapticFeedbackEnabled = false
         isSoundEffectsEnabled = false
         textPaint.textAlign = Paint.Align.CENTER
@@ -254,7 +255,11 @@ class KeyboardView : View {
         colorSub = if (skin == null) pal.altKeyText else pal.candidateComment
         colorFnText = pal.altKeyText
         colorIcon = pal.keyText
-        colorKeyShadow = pal.keyShadow
+        colorKeyShadow = if (Color.alpha(pal.keyShadow) != 0) {
+            pal.keyShadow
+        } else {
+            ColorUtils.setAlphaComponent(pal.keyText, BORDER_ALPHA)
+        }
         colorSpace = pal.spaceBar
         colorSpacePressed = ColorUtils.compositeColors(pal.keyPressHighlight, pal.spaceBar)
         subPaint.color = colorSub
@@ -953,6 +958,7 @@ class KeyboardView : View {
         const val CURSOR_QUIET_MS = 50L
         private const val NO_POINTER = -1
         private const val BOTTOM_INSET_DP = 5f
+        private const val BORDER_ALPHA = 0x47
         private const val LANDSCAPE_ROW_GAP_DP = 4f
         private const val SUB_LABEL_BASELINE_DP = 16f
         private const val TALL_LAYOUT_ROWS = 5
