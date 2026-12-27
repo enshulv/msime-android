@@ -257,7 +257,7 @@ def main():
     device.become_root()
     driver.use_chinese(device)
     if args.apk:
-        device.adb("install", "-r", "-t", args.apk, timeout=600)
+        driver.install(device, "-r", "-t", args.apk)
     previous_ime = device.shell("settings get secure default_input_method").strip()
     device.shell("svc power stayon true; settings put global window_animation_scale 0; "
                  "settings put global transition_animation_scale 0; settings put global animator_duration_scale 0")

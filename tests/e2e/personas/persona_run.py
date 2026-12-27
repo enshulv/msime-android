@@ -136,7 +136,7 @@ def main(argv=None):
         target = driver.Device(args.adb or default_adb(), args.serial)
         driver.use_chinese(target)
         if args.apk:
-            target.adb("install", "-r", "-t", args.apk, timeout=600)
+            driver.install(target, "-r", "-t", args.apk)
         keyboard = device.DeviceKeyboard(target, out, profile["prefs"], profile["field"], args.record,
                                          profile.get("layout", "qwerty"))
         memory["start"] = keyboard.memory()

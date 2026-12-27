@@ -29,7 +29,8 @@ class PageHeaderTest {
     private val withoutPage = mapOf(
         MicPermissionActivity::class.java.name to "透明页，只弹系统的麦克风授权框",
         "app.msime.android.asrcheck.AsrCheckActivity" to "只在调试包里的命令行验证工具，没有界面",
-        "app.msime.android.e2e.E2eActivity" to "只在调试包里的端到端测试页"
+        "app.msime.android.e2e.E2eActivity" to "只在调试包里的端到端测试页",
+        "app.msime.android.e2e.E2eActivityApart" to "只在调试包里的端到端测试页，单独成进程"
     )
     private val opening = mapOf(
         ShuangpinLayoutEditorActivity::class.java.name to

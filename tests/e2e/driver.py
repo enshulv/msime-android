@@ -14,6 +14,7 @@ import keyboard
 PACKAGE = "app.msime.android.dev"
 SETTING_CONTRACTS = Path(__file__).resolve().parents[2] / "contracts" / "settings"
 PAGE = PACKAGE + "/app.msime.android.e2e.E2eActivity"
+PAGE_APART = PAGE + "Apart"
 SETTINGS = PACKAGE + "/app.msime.android.settings.SettingsActivity"
 ID = PACKAGE + ":id/"
 
@@ -32,6 +33,7 @@ LOST_DEVICE = re.compile(
     r"|unable to connect for \w+: [^\n]*)\r?$",
     re.M)
 LONG_PRESS_SECONDS = 0.7
+REBIND_SECONDS = 5
 
 
 class Failure(Exception):
@@ -196,6 +198,15 @@ def prefs_xml(prefs):
     return "\n".join(lines).encode()
 
 
+def install(device, *arguments):
+    """覆盖安装会结束键盘进程，系统在那之后约 3 秒内不重绑键盘服务，这时让输入框取得焦点键盘弹不出来。
+
+    安卓 11、14 再点一次能回来，安卓 16 要切走再回。所以装完先等一会儿。
+    """
+    device.adb("install", *arguments, timeout=600)
+    time.sleep(REBIND_SECONDS)
+
+
 def use_chinese(device):
     if device.shell("getprop persist.sys.locale").strip() == "zh-CN":
         return
@@ -231,6 +242,9 @@ class Session:
         self.observed = []
         self.soft_keyboard = True
         self.keep_files = False
+        self.component = PAGE
+        self.keep_device_log = False
+        self.log_since = None
 
 
     def reset(self, keep=False):
@@ -254,7 +268,14 @@ class Session:
         current = default_keyboard(d)
         if current != self.ime:
             raise wrong_keyboard(current)
-        d.adb("logcat", "-b", "all", "-c", check=False)
+        if self.keep_device_log:
+            self.log_since = d.shell("date +%s").strip() + ".000"
+        else:
+            d.adb("logcat", "-b", "all", "-c", check=False)
+
+    def read_log(self, buffer, check=True):
+        since = ["-T", self.log_since] if self.log_since else []
+        return self.device.adb("logcat", "-b", buffer, "-d", *since, check=check).decode(errors="replace")
 
     def put_soft_keyboard(self, shown):
         self.device.shell(f"settings put secure show_ime_with_hard_keyboard {int(shown)}")
@@ -273,7 +294,7 @@ class Session:
         self._nodes = {}
         self.page = 0
         for _ in range(3):
-            self.device.shell(f"am start -W -f 0x10008000 -n {PAGE} --es field {field} --es nonce {self.nonce}")
+            self.device.shell(f"am start -W -f 0x10008000 -n {self.component} --es field {field} --es nonce {self.nonce}")
             top = self.device.shell("dumpsys activity activities | grep topResumedActivity", check=False)
             if not top or "E2eActivity" in top:
                 break
@@ -774,17 +795,17 @@ class Session:
         return path
 
     def crashes(self):
-        log = self.device.adb("logcat", "-b", "crash", "-d").decode(errors="replace")
+        log = self.read_log("crash")
         return log if PACKAGE in log else ""
 
     def anrs(self):
-        log = self.device.adb("logcat", "-b", "events", "-d").decode(errors="replace")
+        log = self.read_log("events")
         if not log.strip():
             raise RuntimeError("the events buffer is empty, so it cannot show that nothing stopped responding")
         return [line for line in log.splitlines() if "am_anr" in line]
 
     def full_log(self):
-        return self.device.adb("logcat", "-b", "all", "-d", check=False).decode(errors="replace")
+        return self.read_log("all", check=False)
 
     def check_log(self, words):
         pid = self.ime_pid().split()
