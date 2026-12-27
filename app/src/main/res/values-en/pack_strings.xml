@@ -64,6 +64,7 @@
     <string name="packs_sound_bubble">Bubble</string>
     <string name="packs_sound_8bit">8-bit console</string>
     <string name="packs_sound_woodblock">Wooden fish</string>
-    <string name="packs_not_yet">Not usable yet</string>
+    <string name="packs_commands_off">Command mode is off, so enabled command tables can’t be used</string>
+    <string name="packs_commands_turn_on">Tap to turn on command mode /</string>
     <string name="packs_wordbook_kept">Saved. There’s no vocabulary practice yet, so it can’t be used for now</string>
 </resources>

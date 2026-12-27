@@ -27,7 +27,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.File
 import java.io.IOException
 
-private val SWITCHABLE = setOf(PackKind.SYMBOL_SET, PackKind.PHRASE_TABLE, PackKind.SOUND)
+private val SWITCHABLE = setOf(PackKind.SYMBOL_SET, PackKind.PHRASE_TABLE, PackKind.SOUND, PackKind.COMMAND_TABLE)
 
 private val BUILT_IN_NAMES = listOf(
     R.string.packs_sound_default,
@@ -63,6 +63,12 @@ class PacksActivity : AppCompatActivity() {
         val listing = store.listing()
         if (listing.packs.isEmpty()) note(rows, getString(R.string.packs_empty))
         for (pack in listing.packs) row(pack.name, summary(pack)) { open(pack, listing.packs) }
+        if (commandsWaiting(listing.packs)) {
+            row(getString(R.string.packs_commands_off), getString(R.string.packs_commands_turn_on)) {
+                settings.setBool(SettingKeys.UtilityCommand.STORAGE, true)
+                refresh()
+            }
+        }
         val sounds = sounds(listing.packs)
         val chosen = sounds.firstOrNull { it.first == store.chosenSound() }?.second
         row(getString(R.string.packs_kind_sound), chosen ?: getString(R.string.packs_sound_system)) {
@@ -79,6 +85,9 @@ class PacksActivity : AppCompatActivity() {
         rows.addView(Ui.row(this, 0, title, subtitle, null) { onClick() })
     }
 
+    private fun commandsWaiting(packs: List<Pack>): Boolean = !settings.read(SettingKeys.UtilityCommand) &&
+        packs.any { it.kind == PackKind.COMMAND_TABLE && store.isEnabled(it.kind, it.id) }
+
     private fun summary(pack: Pack): String {
         val kind = getString(kindName(pack.kind))
         val states = when (pack.kind) {
@@ -90,8 +99,6 @@ class PacksActivity : AppCompatActivity() {
                     HelpcodeUse.SHUANGPIN -> R.string.packs_shuangpin_using
                 }
             }
-
-            PackKind.COMMAND_TABLE -> listOf(R.string.packs_not_yet)
 
             PackKind.WORDBOOK -> listOf(R.string.packs_wordbook_kept)
 

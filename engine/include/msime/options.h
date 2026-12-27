@@ -138,6 +138,7 @@ struct SessionOptions {
     bool autocorrect_marker = true;
     bool autocorrect_neighbor = false;
     bool autocorrect_transposition = false;
+    bool command_mode = false;
     bool mixed_date_time = true;
     bool date_time_menu = false;
     bool date_time_mode = true;

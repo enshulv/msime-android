@@ -2024,6 +2024,12 @@ object SettingKeys {
         const val DEFAULT = false
     }
 
+    object UtilityCommand : BooleanSetting("utility.command", false) {
+        const val KEY = "utility.command"
+        const val STORAGE = "utility.command"
+        const val DEFAULT = false
+    }
+
     object UtilityDateTimeCandidates : BooleanSetting("opt_mixed_date_time", true) {
         const val KEY = "utility.date_time_candidates"
         const val STORAGE = "opt_mixed_date_time"
@@ -2937,6 +2943,11 @@ object EngineSettings {
             EngineSetting(
                 "quanpin.autocorrect_transposition",
                 "quanpin.autocorrect_transposition",
+                false
+            ),
+            EngineSetting(
+                "utility.command",
+                "utility.command",
                 false
             ),
             EngineSetting(

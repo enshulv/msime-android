@@ -89,7 +89,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
             { screen.close() },
             { screen.expand() },
             { rememberRecent(this, privacy, it) },
-            ::getString
+            this
         )
     private val handler = Handler(Looper.getMainLooper())
 

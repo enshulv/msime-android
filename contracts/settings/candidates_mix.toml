@@ -74,6 +74,24 @@ order = 100
 summary = "rq / sj / xq"
 
 [[setting]]
+key = "utility.command"
+storage = "utility.command"
+type = "bool"
+default = false
+scope = "engine"
+effect = "none"
+secret = false
+title = "指令模式 /"
+title_en = "Command mode /"
+member = "command_mode"
+page = "candidates"
+section = "快捷模式"
+section_en = "Shortcut modes"
+order = 590
+summary = "组合为空时按 / 进指令：rq 日期、sj 时间、xq 星期，以及启用的指令表"
+summary_en = "Press / on an empty composition for commands: rq date, sj time, xq weekday, and your enabled command tables"
+
+[[setting]]
 key = "utility.date_time_mode"
 storage = "utility.date_time_mode"
 type = "bool"

@@ -188,6 +188,7 @@ private class Translation(
             "temporary_japanese" to SettingKeys.UtilityRMode.STORAGE,
             "symbol" to SettingKeys.UtilitySymbolMode.STORAGE
         ).forEach { (old, key) -> values[key] = modes.flag(old, true) }
+        if (modes.flag("command", false)) values[SettingKeys.UtilityCommand.STORAGE] = true
     }
 
     private fun helpcodes() {

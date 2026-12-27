@@ -11,6 +11,8 @@ namespace msime {
 
 enum class DateCategory { Date, Time, Weekday, DateTime };
 
+enum class CommandDate { Date, Time, Weekday, Lunar, Quarter, DayOfYear, WeekOfYear, Zodiac };
+
 struct DateWord {
     const char *typed;
     const char *word;
@@ -26,6 +28,8 @@ std::optional<DateCategory> date_category_labelled(std::string_view label);
 
 std::vector<DateFormat> date_time_formats(DateCategory category, const LocalDateTime &moment,
                                           const LunarCalendar *lunar);
+std::vector<std::string> command_date_texts(CommandDate command, const LocalDateTime &moment,
+                                            const LunarCalendar *lunar);
 std::vector<std::string> day_formats(const LocalDateTime &day, const LunarCalendar *lunar);
 std::vector<std::string> month_formats(int year, int month);
 std::vector<std::string> clock_formats(const LocalDateTime &moment, bool seconds);

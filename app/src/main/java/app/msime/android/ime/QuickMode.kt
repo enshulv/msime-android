@@ -110,6 +110,15 @@ enum class QuickMode(
         ModeKeyboardRule.NUMBERS_FROM_MENU,
         SwipedHints.CODE,
         Recording.UNRECORDED
+    ),
+    COMMAND(
+        '/',
+        R.string.quick_commands,
+        R.string.quick_commands,
+        R.string.quick_commands_example,
+        ModeKeyboardRule.LETTERS,
+        SwipedHints.TEXT,
+        Recording.UNRECORDED
     );
 
     companion object {

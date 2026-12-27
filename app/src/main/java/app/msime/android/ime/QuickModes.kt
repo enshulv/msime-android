@@ -4,6 +4,8 @@
  */
 package app.msime.android.ime
 
+import android.content.Context
+import android.view.inputmethod.EditorInfo
 import app.msime.android.R
 import app.msime.android.core.MenuPanel
 import app.msime.android.core.MsimeEngine
@@ -13,6 +15,7 @@ import app.msime.android.engine.activeMode
 import app.msime.android.engine.availableModes
 import app.msime.android.engine.enterMode
 import app.msime.android.engine.listingOpen
+import app.msime.android.engine.setPackCommands
 import app.msime.android.keyboard.KeyboardLayout
 import app.msime.android.keyboard.KeyboardLayouts
 
@@ -24,8 +27,10 @@ class QuickModes(
     private val entered: () -> Unit,
     private val listed: () -> Unit,
     private val remember: (text: String) -> Unit,
-    private val text: (Int) -> String
+    private val context: Context
 ) : KeyboardFeature {
+    private val commands = PackCommandRows(context)
+
     private val state = QuickModeState()
     private var shown: ModeKeyboard? = null
     private var recordable = emptySet<String>()
@@ -41,6 +46,16 @@ class QuickModes(
         if (next == shown) return
         shown = next
         relayout()
+    }
+
+    override fun inputStarted(info: EditorInfo?, restarting: Boolean) = commands.reload()
+
+    fun enterCommands(): Boolean {
+        val engine = engine() ?: return false
+        val letter = QuickMode.COMMAND.letter
+        if (letter !in engine.availableModes()) return false
+        engine.setPackCommands(commands.lines())
+        return engine.enterMode(letter)
     }
 
     fun layout(): KeyboardLayout? = when (keyboard()) {
@@ -84,7 +99,9 @@ class QuickModes(
 
     fun menuItem(menu: MenuPanel): MenuPanel.Item? {
         if (offered().isEmpty()) return null
-        return MenuPanel.Item(text(R.string.quick_modes), text(R.string.quick_modes_hint)) { showModes(menu) }
+        return MenuPanel.Item(context.getString(R.string.quick_modes), context.getString(R.string.quick_modes_hint)) {
+            showModes(menu)
+        }
     }
 
     private fun offered(): String {
@@ -96,15 +113,16 @@ class QuickModes(
         hardware().softKey()
         val items = offered().mapNotNull { letter ->
             val mode = QuickMode.of(letter) ?: return@mapNotNull null
-            val title = text(if (japanese) mode.japaneseTitle else mode.title)
-            MenuPanel.Item("$title $letter", text(mode.example)) { enter(letter) }
+            val title = context.getString(if (japanese) mode.japaneseTitle else mode.title)
+            MenuPanel.Item("$title $letter", context.getString(mode.example)) { enter(letter) }
         }
         menu.setItems(ArrayList(items))
     }
 
     private fun enter(letter: Char) {
         hardware().softKey()
-        if (engine()?.enterMode(letter) != true) return
+        val opened = if (letter == QuickMode.COMMAND.letter) enterCommands() else engine()?.enterMode(letter) == true
+        if (!opened) return
         state.enteredFromMenu(letter)
         entered()
     }

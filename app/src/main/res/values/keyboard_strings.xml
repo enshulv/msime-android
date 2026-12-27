@@ -82,6 +82,8 @@
     <string name="quick_japanese_example">例 Rka → か</string>
     <string name="quick_numbers">数字与算式</string>
     <string name="quick_numbers_example">例 V123</string>
+    <string name="quick_commands">指令</string>
+    <string name="quick_commands_example">例 /rq</string>
     <string name="resource_xasr_credit">X-ASR（https://github.com/Gilgamesh-J/X-ASR），经 sherpa-onnx 项目转为 ONNX</string>
     <string name="resource_speech_streaming">本地语音模型：中英流式</string>
     <string name="resource_speech_streaming_purpose">语音输入在手机上识别，边说边出字，录音不上传</string>

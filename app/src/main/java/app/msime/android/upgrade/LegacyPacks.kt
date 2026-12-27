@@ -30,7 +30,8 @@ private fun phraseList(folder: File): List<PackPhrase>? = runCatching {
 
 internal class PacksArrival(val switchable: Int, val tablesWereOn: Int)
 
-private val SWITCHABLE_KINDS = listOf(PackKind.SYMBOL_SET, PackKind.PHRASE_TABLE, PackKind.SOUND)
+private val SWITCHABLE_KINDS =
+    listOf(PackKind.SYMBOL_SET, PackKind.PHRASE_TABLE, PackKind.COMMAND_TABLE, PackKind.SOUND)
 
 internal fun bringPacks(legacy: LegacyData, files: File, unsorted: Boolean, merged: Boolean): PacksArrival {
     val store = PackStore.at(files)

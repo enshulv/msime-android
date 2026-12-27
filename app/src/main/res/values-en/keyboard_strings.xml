@@ -82,6 +82,8 @@
     <string name="quick_japanese_example">e.g. Rka → か</string>
     <string name="quick_numbers">Numbers, math</string>
     <string name="quick_numbers_example">e.g. V123</string>
+    <string name="quick_commands">Commands</string>
+    <string name="quick_commands_example">e.g. /rq</string>
     <string name="resource_xasr_credit">X-ASR (https://github.com/Gilgamesh-J/X-ASR), converted to ONNX by the sherpa-onnx project</string>
     <string name="resource_speech_streaming">Offline voice model: streaming, Chinese and English</string>
     <string name="resource_speech_streaming_purpose">Recognizes speech on the phone as you talk; recordings are not uploaded</string>

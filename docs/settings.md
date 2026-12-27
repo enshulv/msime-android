@@ -264,6 +264,7 @@
 | `translation.english_target_language` | zh | zh, fr, ja, es, ru, de, ko, th, vi, it | 英文候选目标语种 | [translation](features/translation.md) |
 | `translation.provider` | none | none, bilibili, tencent, aliyun, niutrans, custom, ai | 中文候选在线翻译服务 | [translation](features/translation.md) |
 | `utility.clipboard_history` | 关 |  | 记录剪贴板历史 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `utility.command` | 关 |  | 指令模式 / | [local-modes](features/local-modes.md) |
 | `utility.date_time_candidates` | 开 |  | 日期时间混入候选 | [mixed-candidates](features/mixed-candidates.md) |
 | `utility.date_time_menu` | 关 |  | 日期菜单入口 | [local-modes](features/local-modes.md) |
 | `utility.date_time_mode` | 开 |  | 日期时间模式 T | [local-modes](features/local-modes.md) |

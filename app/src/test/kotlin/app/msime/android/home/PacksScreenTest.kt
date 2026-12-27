@@ -120,10 +120,23 @@ class PacksScreenTest {
     }
 
     @Test
-    fun aKindWithNoEffectYetSaysSo() {
+    fun anEnabledCommandTableWithCommandModeOffOffersToTurnItOn() {
         installed("command_table/sig", commandManifest())
+        val settings = SettingsStore(RuntimeEnvironment.getApplication())
         val activity = page()
-        assertTrue(activity.screen().toString(), "指令表 · 还不能用" in activity.screen())
+        val notice = "指令模式没开，启用的指令表用不上"
+        assertTrue(activity.screen().toString(), notice !in activity.screen())
+
+        activity.tap("示例包")
+        choose("启用")
+
+        assertTrue(activity.screen().toString(), notice in activity.screen())
+        assertEquals(false, settings.getBool("utility.command", false))
+
+        activity.tap(notice)
+
+        assertEquals(true, settings.getBool("utility.command", false))
+        assertTrue(activity.screen().toString(), notice !in activity.screen())
     }
 
     @Test
