@@ -91,25 +91,35 @@ class EngineLoad(
         apply()
     }
 
-    fun hold(key: KeyboardLayouts.Key, gesture: Int) {
-        if (privacy.sensitive) return letters.clear()
+    fun holds(key: KeyboardLayouts.Key, gesture: Int): Boolean {
+        if (privacy.sensitive) {
+            letters.clear()
+            return key.action != KeyAction.Space
+        }
         if (typedInto !== service.currentInputEditorInfo) letters.clear()
         typedInto = service.currentInputEditorInfo
+        if (letters.isEmpty() && key.action.actsOnTheField()) return false
         if (key.action == KeyAction.Delete) {
             letters.removeLastOrNull()
         } else if (waits(key.action, gesture)) {
             if (letters.size < HELD_LIMIT) letters.add(key)
         }
+        return true
     }
 
-    private fun waits(action: KeyAction, gesture: Int): Boolean =
-        written(action) != null && (gesture == KeyboardLayouts.ACTION_TAP || action is KeyAction.Letter)
+    private fun KeyAction.actsOnTheField(): Boolean = this == KeyAction.Space || this == KeyAction.Enter
+
+    private fun waits(action: KeyAction, gesture: Int): Boolean = when {
+        action is KeyAction.Letter -> true
+        gesture != KeyboardLayouts.ACTION_TAP -> false
+        else -> written(action) != null || action.actsOnTheField()
+    }
 
     private fun release(type: (KeyboardLayouts.Key) -> Unit) {
         val waiting = if (typedInto === service.currentInputEditorInfo) letters.toList() else emptyList()
         letters.clear()
         typedInto = null
-        waiting.forEach(type)
+        waiting.filterNot { it.action == KeyAction.Enter && !service.currentInputStarted }.forEach(type)
     }
 
     private companion object {
