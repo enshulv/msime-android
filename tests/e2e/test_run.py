@@ -320,20 +320,20 @@ class OpeningTheDictionary(unittest.TestCase):
         session.menu_item("用户词库与短语")
         self.assertEqual(["用户词库与短语"], tapped)
 
-    def test_no_tab_is_chosen_before_the_dictionary_page_is_up(self):
+    def test_nothing_is_scrolled_before_the_dictionary_page_is_up(self):
         session = driver.Session(mock.Mock(), None, {})
         done = []
         session.menu_item = lambda text: None
         session.wait_text = lambda text: done.append(("wait", text))
 
-        def dictionary_tab(label):
-            done.append(("tab", label))
+        def scroll_to(text):
+            done.append(("scroll", text))
             raise driver.Failure("stop", "", "")
 
-        session.dictionary_tab = dictionary_tab
+        session.scroll_to = scroll_to
         with self.assertRaises(driver.Failure):
             session.add_phrase("bvbq", "phrase")
-        self.assertEqual([("wait", "用户词库与快捷短语"), ("tab", "快捷短语")], done)
+        self.assertEqual([("wait", "用户词库"), ("scroll", "添加快捷短语")], done)
 
 
 class TestPageInFront(unittest.TestCase):
