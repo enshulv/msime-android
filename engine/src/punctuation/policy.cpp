@@ -281,17 +281,4 @@ void PunctuationPolicy::reset() {
     forget_records();
 }
 
-std::string paired_closing(std::string_view opening) {
-    if (opening == "（" || opening == "(") return "）";
-    if (opening == "【" || opening == "[") return "】";
-    if (opening == "《") return "》";
-    if (opening == "〈") return "〉";
-    if (opening == "“") return "”";
-    if (opening == "‘") return "’";
-    if (opening == "「") return "」";
-    if (opening == "『") return "』";
-    if (opening == "{") return "}";
-    return {};
-}
-
 } // namespace msime

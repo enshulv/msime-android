@@ -271,11 +271,6 @@ class KeyboardView : View {
         }
     }
 
-    fun setEnterIsSearch(search: Boolean) {
-        enterIsSearch = search
-        setEnterIcon(if (search) "search" else "enter")
-    }
-
     fun setEnterIcon(icon: String?) {
         val next = icon ?: "enter"
         if (next != enterIcon) {

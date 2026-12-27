@@ -108,27 +108,4 @@ const std::vector<SpellingPiece> &SpellingTable::pieces_for(const std::string &c
     return found == by_code_.end() ? empty : found->second;
 }
 
-std::vector<std::string> SpellingTable::spellings_for(const std::string &code, size_t limit) const {
-    std::vector<std::string> result;
-    if (code.empty()) return result;
-    // Complete syllables whose code matches the start of `code` (the user is
-    // partway through typing the syllable) or that complete the whole run.
-    for (const auto &entry : syllables_) {
-        const auto &syllable = entry.first;
-        const auto &syllable_code = entry.second;
-        bool matches = starts_with(code, syllable_code) || starts_with(syllable_code, code);
-        if (!matches) continue;
-        result.push_back(syllable);
-    }
-    std::sort(result.begin(), result.end(), [&](const std::string &a, const std::string &b) {
-        const std::string ca = grid_encode(grid_, a), cb = grid_encode(grid_, b);
-        size_t covered_a = std::min(ca.size(), code.size());
-        size_t covered_b = std::min(cb.size(), code.size());
-        if (covered_a != covered_b) return covered_a > covered_b;
-        return a < b;
-    });
-    if (result.size() > limit) result.resize(limit);
-    return result;
-}
-
 } // namespace msime

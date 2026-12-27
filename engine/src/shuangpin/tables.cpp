@@ -241,21 +241,6 @@ const ShuangpinProfile &shuangpin_profile(ShuangpinScheme scheme) {
     return xiaohe;
 }
 
-ShuangpinScheme shuangpin_scheme_from_name(std::string_view name) {
-    if (name == "ziranma") return ShuangpinScheme::Ziranma;
-    if (name == "shoudao") return ShuangpinScheme::Shoudao;
-    if (name == "microsoft") return ShuangpinScheme::Microsoft;
-    if (name == "sogou") return ShuangpinScheme::Sogou;
-    if (name == "ziguang") return ShuangpinScheme::Ziguang;
-    if (name == "zhinengabc") return ShuangpinScheme::ZhinengAbc;
-    if (name == "guobiao") return ShuangpinScheme::Guobiao;
-    if (name == "pinyinjiajia" || name == "jiajia") return ShuangpinScheme::Jiajia;
-    return ShuangpinScheme::Xiaohe;
-}
-
-const char *shuangpin_scheme_name(ShuangpinScheme scheme) {
-    return shuangpin_profile(scheme).name.c_str();
-}
 int shuangpin_scheme_count() {
     return 9;
 }

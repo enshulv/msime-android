@@ -50,7 +50,6 @@ class Composition {
         return {raw_, display_raw_, caret, fixed_, segmented_, chosen_text_, listing_, paged_, grid_, origin_};
     }
     const std::string &raw() const { return raw_; }
-    const std::string &display_raw() const { return display_raw_; }
     std::string literal() const { return chosen_text_ + typed(); }
     bool empty() const { return raw_.empty(); }
     uint64_t version() const { return version_; }

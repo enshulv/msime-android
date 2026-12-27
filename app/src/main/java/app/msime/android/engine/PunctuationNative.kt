@@ -33,8 +33,6 @@ private object PunctuationNative {
     @JvmStatic external fun nativeForgetPunctuationPairs(handle: Long)
 
     @JvmStatic external fun nativePunctuationDeleted(handle: Long, before: String)
-
-    @JvmStatic external fun nativeResetPunctuation(handle: Long)
 }
 
 fun MsimeEngine.pressPunctuation(
@@ -59,8 +57,6 @@ fun MsimeEngine.forgetPunctuationPairs() = withHandle { PunctuationNative.native
 fun MsimeEngine.punctuationDeleted(before: String) = withHandle {
     PunctuationNative.nativePunctuationDeleted(it, before)
 }
-
-fun MsimeEngine.resetPunctuation() = withHandle { PunctuationNative.nativeResetPunctuation(it) }
 
 private fun punctuationEdit(fields: Array<String>) =
     PunctuationEdit(fields[0], fields[1], fields[2], fields[3].isNotEmpty())

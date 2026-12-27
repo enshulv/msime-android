@@ -76,12 +76,6 @@ JNIEXPORT jobjectArray JNICALL Java_app_msime_android_core_MsimeEngine_nativeQui
     return array;
 }
 
-JNIEXPORT jboolean JNICALL Java_app_msime_android_core_MsimeEngine_nativeRemoveQuickPhrase(JNIEnv *env, jobject,
-                                                                                           jlong handle, jstring text) {
-    std::string value = jstring_to_utf8(env, text);
-    return msime_remove_quick_phrase(session_of(handle), value.c_str()) ? JNI_TRUE : JNI_FALSE;
-}
-
 JNIEXPORT jobjectArray JNICALL Java_app_msime_android_core_MsimeEngine_nativeUserWords(JNIEnv *env, jobject,
                                                                                        jlong handle) {
     MsimeSession *session = session_of(handle);
@@ -99,12 +93,6 @@ JNIEXPORT jobjectArray JNICALL Java_app_msime_android_core_MsimeEngine_nativeUse
         env->DeleteLocalRef(value);
     }
     return array;
-}
-
-JNIEXPORT jboolean JNICALL Java_app_msime_android_core_MsimeEngine_nativeRemoveUserWord(JNIEnv *env, jobject,
-                                                                                        jlong handle, jstring text) {
-    std::string value = jstring_to_utf8(env, text);
-    return msime_user_remove_word(session_of(handle), value.c_str()) ? JNI_TRUE : JNI_FALSE;
 }
 
 JNIEXPORT jint JNICALL Java_app_msime_android_engine_LearningNative_nativeCandidateActions(JNIEnv *, jclass,

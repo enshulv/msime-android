@@ -47,20 +47,9 @@ JNIEXPORT jboolean JNICALL Java_app_msime_android_core_MsimeEngine_nativeLoadZhu
     return msime_load_zhuyin_dict(session_of(handle), p.c_str()) ? JNI_TRUE : JNI_FALSE;
 }
 
-JNIEXPORT jboolean JNICALL Java_app_msime_android_core_MsimeEngine_nativeSetHelpcode(JNIEnv *env, jobject, jlong handle,
-                                                                                     jstring path) {
-    std::string p = jstring_to_utf8(env, path);
-    return msime_set_helpcode(session_of(handle), p.c_str()) ? JNI_TRUE : JNI_FALSE;
-}
-
 JNIEXPORT void JNICALL Java_app_msime_android_core_MsimeEngine_nativeSetScheme(JNIEnv *, jobject, jlong handle,
                                                                                jint scheme) {
     msime_set_scheme(session_of(handle), scheme);
-}
-
-JNIEXPORT void JNICALL Java_app_msime_android_core_MsimeEngine_nativeSetShuangpin(JNIEnv *, jobject, jlong handle,
-                                                                                  jint index) {
-    msime_set_shuangpin(session_of(handle), index);
 }
 
 JNIEXPORT void JNICALL Java_app_msime_android_core_MsimeEngine_nativeSetGrid(JNIEnv *, jobject, jlong handle,
@@ -71,11 +60,6 @@ JNIEXPORT void JNICALL Java_app_msime_android_core_MsimeEngine_nativeSetGrid(JNI
 JNIEXPORT void JNICALL Java_app_msime_android_core_MsimeEngine_nativeSetMode(JNIEnv *, jobject, jlong handle,
                                                                              jint mode) {
     msime_set_mode(session_of(handle), mode);
-}
-
-JNIEXPORT void JNICALL Java_app_msime_android_core_MsimeEngine_nativeSetFuzzy(JNIEnv *, jobject, jlong handle,
-                                                                              jint rules) {
-    msime_set_fuzzy(session_of(handle), static_cast<unsigned>(rules));
 }
 
 JNIEXPORT void JNICALL Java_app_msime_android_core_MsimeEngine_nativeSetOption(JNIEnv *, jobject, jlong handle,
@@ -148,12 +132,6 @@ JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativeInputDig
     MsimeSession *session = session_of(handle);
     if (!msime_input_digit(session, static_cast<char>(ch))) return nullptr;
     return utf8_to_jstring(env, msime_key_commit(session));
-}
-
-JNIEXPORT void JNICALL Java_app_msime_android_core_MsimeEngine_nativeSetRaw(JNIEnv *env, jobject, jlong handle,
-                                                                            jstring raw) {
-    std::string text = jstring_to_utf8(env, raw);
-    msime_set_raw(session_of(handle), text.c_str());
 }
 
 JNIEXPORT jboolean JNICALL Java_app_msime_android_core_MsimeEngine_nativeBackspace(JNIEnv *, jobject, jlong handle) {

@@ -54,20 +54,10 @@ class MsimeEngine : AutoCloseable {
 
     fun loadZhuyin(zhuyinDict: String): Boolean = withHandle { nativeLoadZhuyin(it, zhuyinDict) }
 
-    fun setHelpcode(helpcodePath: String): Boolean = withHandle {
-        EngineWrites.record { "helpcode $helpcodePath" }
-        nativeSetHelpcode(it, helpcodePath)
-    }
-
     fun setScheme(value: EngineScheme) = withHandle {
         EngineWrites.record { "scheme ${value.id}" }
         scheme = value
         nativeSetScheme(it, value.id)
-    }
-
-    fun setShuangpin(index: Int) = withHandle {
-        EngineWrites.record { "shuangpin $index" }
-        nativeSetShuangpin(it, index)
     }
 
     fun setGrid(grid: Int) = withHandle {
@@ -79,11 +69,6 @@ class MsimeEngine : AutoCloseable {
         EngineWrites.record { "mode $value" }
         mode = value
         nativeSetMode(it, value)
-    }
-
-    fun setFuzzy(rules: Int) = withHandle {
-        EngineWrites.record { "fuzzy $rules" }
-        nativeSetFuzzy(it, rules)
     }
 
     fun setOption(option: Int, value: Boolean) = withHandle {
@@ -115,9 +100,6 @@ class MsimeEngine : AutoCloseable {
     fun submitCandidate(version: Long, source: String, text: String, annotation: String, placement: Int): Boolean =
         withHandle { nativeSubmitCandidate(it, version, source, text, annotation, placement) }
 
-    fun withdrawCandidate(version: Long, source: String): Boolean =
-        withHandle { nativeWithdrawCandidate(it, version, source) }
-
     fun promoteCandidate(version: Long, chosen: String, pool: List<String>): Boolean =
         submitCandidate(version, "jev", chosen, pool.joinToString(" "), PLACEMENT_PROMOTE)
 
@@ -142,8 +124,6 @@ class MsimeEngine : AutoCloseable {
     fun inputLetterAsTyped(ch: Char): KeyResult = withHandle { keyResult(nativeInputLetterAsTyped(it, ch)) }
 
     fun inputDigit(ch: Char): KeyResult = withHandle { keyResult(nativeInputDigit(it, ch)) }
-
-    fun setRaw(raw: String) = withHandle { nativeSetRaw(it, raw) }
 
     fun backspace(): Boolean = withHandle { nativeBackspace(it) }
 
@@ -178,17 +158,9 @@ class MsimeEngine : AutoCloseable {
 
     fun quickPhrases(): Array<String> = withHandle { nativeQuickPhrases(it) }
 
-    fun removeQuickPhrase(text: String): Boolean = withHandle { nativeRemoveQuickPhrase(it, text) }
-
     fun userWords(): Array<String> = withHandle { nativeUserWords(it) }
 
-    fun removeUserWord(text: String): Boolean = withHandle { nativeRemoveUserWord(it, text) }
-
-    fun queryEmoji(keyword: String, limit: Int): Array<String> = withHandle { nativeQueryEmoji(it, keyword, limit) }
-
     fun queryKaomoji(keyword: String, limit: Int): Array<String> = withHandle { nativeQueryKaomoji(it, keyword, limit) }
-
-    fun querySymbols(keyword: String, limit: Int): Array<String> = withHandle { nativeQuerySymbols(it, keyword, limit) }
 
     fun emojiCategoryCount(): Int = withHandle { nativeEmojiCategoryCount() }
 
@@ -265,17 +237,11 @@ class MsimeEngine : AutoCloseable {
 
         @JvmStatic private external fun nativeLoadZhuyin(handle: Long, path: String): Boolean
 
-        @JvmStatic private external fun nativeSetHelpcode(handle: Long, path: String): Boolean
-
         @JvmStatic private external fun nativeSetScheme(handle: Long, scheme: Int)
-
-        @JvmStatic private external fun nativeSetShuangpin(handle: Long, index: Int)
 
         @JvmStatic private external fun nativeSetGrid(handle: Long, grid: Int)
 
         @JvmStatic private external fun nativeSetMode(handle: Long, mode: Int)
-
-        @JvmStatic private external fun nativeSetFuzzy(handle: Long, rules: Int)
 
         @JvmStatic private external fun nativeSetOption(handle: Long, option: Int, value: Boolean)
 
@@ -301,8 +267,6 @@ class MsimeEngine : AutoCloseable {
             placement: Int
         ): Boolean
 
-        @JvmStatic private external fun nativeWithdrawCandidate(handle: Long, version: Long, source: String): Boolean
-
         @JvmStatic private external fun nativeReadingSyllables(handle: Long): Array<String>
 
         @JvmStatic private external fun nativeReadingFlags(handle: Long): BooleanArray
@@ -312,8 +276,6 @@ class MsimeEngine : AutoCloseable {
         @JvmStatic private external fun nativeInputLetterAsTyped(handle: Long, ch: Char): String?
 
         @JvmStatic private external fun nativeInputDigit(handle: Long, ch: Char): String?
-
-        @JvmStatic private external fun nativeSetRaw(handle: Long, raw: String)
 
         @JvmStatic private external fun nativeBackspace(handle: Long): Boolean
 
@@ -353,17 +315,9 @@ class MsimeEngine : AutoCloseable {
 
         @JvmStatic private external fun nativeQuickPhrases(handle: Long): Array<String>
 
-        @JvmStatic private external fun nativeRemoveQuickPhrase(handle: Long, text: String): Boolean
-
         @JvmStatic private external fun nativeUserWords(handle: Long): Array<String>
 
-        @JvmStatic private external fun nativeRemoveUserWord(handle: Long, text: String): Boolean
-
-        @JvmStatic private external fun nativeQueryEmoji(handle: Long, keyword: String, limit: Int): Array<String>
-
         @JvmStatic private external fun nativeQueryKaomoji(handle: Long, keyword: String, limit: Int): Array<String>
-
-        @JvmStatic private external fun nativeQuerySymbols(handle: Long, keyword: String, limit: Int): Array<String>
 
         @JvmStatic private external fun nativeEmojiCategoryCount(): Int
 

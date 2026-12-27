@@ -8,17 +8,6 @@
 
 namespace msime {
 
-std::vector<LocalCandidate> query_date_time(const std::string &keyword, const LocalDateTime &now,
-                                            const LunarCalendar *lunar) {
-    std::vector<LocalCandidate> out;
-    const std::optional<DateCategory> category = date_keyword(keyword);
-    if (!category) return out;
-    for (auto &format : date_time_formats(*category, now, lunar)) {
-        out.push_back({std::move(format.text), date_category_label(*category)});
-    }
-    return out;
-}
-
 namespace providers {
 
 namespace {

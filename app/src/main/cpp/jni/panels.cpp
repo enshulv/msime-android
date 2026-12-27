@@ -23,30 +23,12 @@ jobjectArray local_results_to_array(JNIEnv *env, MsimeSession *session) {
 
 extern "C" {
 
-JNIEXPORT jobjectArray JNICALL Java_app_msime_android_core_MsimeEngine_nativeQueryEmoji(JNIEnv *env, jobject,
-                                                                                        jlong handle, jstring keyword,
-                                                                                        jint limit) {
-    std::string kw = jstring_to_utf8(env, keyword);
-    MsimeSession *session = session_of(handle);
-    msime_query_emoji(session, kw.c_str(), limit);
-    return local_results_to_array(env, session);
-}
-
 JNIEXPORT jobjectArray JNICALL Java_app_msime_android_core_MsimeEngine_nativeQueryKaomoji(JNIEnv *env, jobject,
                                                                                           jlong handle, jstring keyword,
                                                                                           jint limit) {
     std::string kw = jstring_to_utf8(env, keyword);
     MsimeSession *session = session_of(handle);
     msime_query_kaomoji(session, kw.c_str(), limit);
-    return local_results_to_array(env, session);
-}
-
-JNIEXPORT jobjectArray JNICALL Java_app_msime_android_core_MsimeEngine_nativeQuerySymbols(JNIEnv *env, jobject,
-                                                                                          jlong handle, jstring keyword,
-                                                                                          jint limit) {
-    std::string kw = jstring_to_utf8(env, keyword);
-    MsimeSession *session = session_of(handle);
-    msime_query_symbols(session, kw.c_str(), limit);
     return local_results_to_array(env, session);
 }
 
