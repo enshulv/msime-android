@@ -1,6 +1,7 @@
 package app.msime.android.upgrade
 
 import app.msime.android.packs.DEFAULT_SOUND
+import app.msime.android.packs.Enabling
 import app.msime.android.packs.LegacyChoice
 import app.msime.android.packs.PackContent
 import app.msime.android.packs.PackKind
@@ -11,15 +12,15 @@ import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
 
-private const val MOST_TABLES_ON = 16
-
 internal class LegacyPhraseTables(val enabled: List<PackPhrase>, val broken: Int)
 
 internal fun readPhraseTables(directory: File, preferences: JSONObject): LegacyPhraseTables {
     val found = directory.listFiles().orEmpty()
         .filter { it.isDirectory && !it.name.startsWith(".") && File(it, "plugin.toml").isFile }
     val tables = found.mapNotNull { folder -> phraseList(folder)?.let { folder.name to it } }.toMap()
-    val order = strings(preferences.group("plugins").optJSONArray("phrase_tables")).take(MOST_TABLES_ON)
+    val order = strings(
+        preferences.group("plugins").optJSONArray("phrase_tables")
+    ).take(requireNotNull(PackKind.PHRASE_TABLE.enabling.mostOn))
     return LegacyPhraseTables(order.flatMap { tables[it].orEmpty() }, found.size - tables.size)
 }
 
@@ -30,9 +31,6 @@ private fun phraseList(folder: File): List<PackPhrase>? = runCatching {
 
 internal class PacksArrival(val switchable: Int, val tablesWereOn: Int)
 
-private val SWITCHABLE_KINDS =
-    listOf(PackKind.SYMBOL_SET, PackKind.PHRASE_TABLE, PackKind.COMMAND_TABLE, PackKind.SOUND)
-
 internal fun bringPacks(legacy: LegacyData, files: File, unsorted: Boolean, merged: Boolean): PacksArrival {
     val store = PackStore.at(files)
     val released = if (unsorted) null else packChoice(legacy.preferences())
@@ -42,7 +40,7 @@ internal fun bringPacks(legacy: LegacyData, files: File, unsorted: Boolean, merg
         else -> released
     }
     store.adopt(legacy.plugins, choice)
-    val switchable = SWITCHABLE_KINDS.sumOf { store.installed(it).size }
+    val switchable = PackKind.values().filter { it.enabling != Enabling.NEVER }.sumOf { store.installed(it).size }
     val wereOn = released?.enabled?.get(PackKind.PHRASE_TABLE).orEmpty()
     return PacksArrival(switchable, store.installed(PackKind.PHRASE_TABLE).count { it.id in wereOn })
 }

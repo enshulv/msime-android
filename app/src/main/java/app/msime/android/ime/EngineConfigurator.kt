@@ -39,7 +39,8 @@ class EngineConfigurator(
     private var conversionRequested = false
     private var loadedTables: List<Triple<String, Long, Long>>? = null
     private var loadedLayout: Pair<String, String?>? = null
-    private var sentPhrases: List<Triple<String, Long, Long>>? = null
+    private val packs by lazy { PackStore.at(context.filesDir) }
+    private val phraseTables = Reread({ packs.stamp(PackKind.PHRASE_TABLE) }) { packPhraseLines(packs) }
     private var heldPhrases: Pair<MsimeEngine, String>? = null
 
     private fun loadConversionTables(engine: MsimeEngine) {
@@ -63,7 +64,7 @@ class EngineConfigurator(
         conversionRequested = false
         loadedTables = null
         loadedLayout = null
-        packReader.execute { sentPhrases = null }
+        packReader.execute { phraseTables.forget() }
     }
 
     fun apply(engine: MsimeEngine, keyboardType: Int) {
@@ -96,8 +97,7 @@ class EngineConfigurator(
     }
 
     private fun applyPackPhrases(engine: MsimeEngine) {
-        val packs = PackStore.at(context.filesDir)
-        readPacks({ changedPhraseLines(packs) }) { lines ->
+        readPacks(phraseTables::changed) { lines ->
             if (lines == null) return@readPacks
             heldPhrases = engine to lines
             handOverPhrases()
@@ -111,12 +111,6 @@ class EngineConfigurator(
         if (!engine.closed && engine.composing()) return
         heldPhrases = null
         if (!engine.closed) engine.setPackPhrases(lines)
-    }
-
-    private fun changedPhraseLines(packs: PackStore): String? {
-        val wanted = packs.stamp(PackKind.PHRASE_TABLE)
-        if (wanted == sentPhrases) return null
-        return packPhraseLines(packs).also { sentPhrases = wanted }
     }
 
     fun applyEditor(engine: MsimeEngine?, permit: RecordPermit?, inputType: Int) {

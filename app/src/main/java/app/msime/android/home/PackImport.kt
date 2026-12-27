@@ -3,7 +3,6 @@ package app.msime.android.home
 import android.content.res.Resources
 import app.msime.android.R
 import app.msime.android.packs.PackException
-import app.msime.android.packs.PackKind
 import app.msime.android.packs.PackProblem
 import app.msime.android.packs.PackStore
 import java.io.File
@@ -63,14 +62,4 @@ internal fun Resources.describePackFailure(error: Throwable): String {
         PackProblem.NOT_STORED -> R.string.packs_error_not_stored
     }
     return getString(message, refusal.detail)
-}
-
-internal fun kindName(kind: PackKind): Int = when (kind) {
-    PackKind.SOUND -> R.string.packs_kind_sound
-    PackKind.COMMAND_TABLE -> R.string.packs_kind_command_table
-    PackKind.PHRASE_TABLE -> R.string.packs_kind_phrase_table
-    PackKind.HELPCODE -> R.string.packs_kind_helpcode
-    PackKind.WORDBOOK -> R.string.packs_kind_wordbook
-    PackKind.SYMBOL_SET -> R.string.packs_kind_symbol_set
-    PackKind.MUSIC, PackKind.EFFECT, PackKind.SCRIPT -> R.string.packs_title
 }

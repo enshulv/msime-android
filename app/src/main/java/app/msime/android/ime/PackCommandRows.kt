@@ -18,10 +18,10 @@ private class Ready(val trigger: String, val title: String, val template: Comman
 
 class PackCommandRows(context: Context, private val now: () -> LocalDateTime = LocalDateTime::now) {
     private val store by lazy { PackStore.at(context.filesDir) }
-    private var sent: List<Triple<String, Long, Long>>? = null
+    private val tables = Reread({ store.stamp(PackKind.COMMAND_TABLE) }) { commands() }
     private var ready = emptyList<Ready>()
 
-    fun reload() = readPacks(::changed) { loaded -> if (loaded != null) ready = loaded }
+    fun reload() = readPacks(tables::changed) { loaded -> if (loaded != null) ready = loaded }
 
     fun lines(): String {
         val moment = now()
@@ -32,13 +32,10 @@ class PackCommandRows(context: Context, private val now: () -> LocalDateTime = L
         }
     }
 
-    private fun changed(): List<Ready>? {
-        val wanted = store.stamp(PackKind.COMMAND_TABLE)
-        if (wanted == sent) return null
-        val commands = store.enabled(PackKind.COMMAND_TABLE)
-            .flatMap { (it.content as? PackContent.CommandTable)?.commands.orEmpty() }
-        return commands.distinctBy(Command::trigger).mapNotNull(::parsed).also { sent = wanted }
-    }
+    private fun commands(): List<Ready> = store.enabled(PackKind.COMMAND_TABLE)
+        .flatMap { (it.content as? PackContent.CommandTable)?.commands.orEmpty() }
+        .distinctBy(Command::trigger)
+        .mapNotNull(::parsed)
 
     private fun parsed(command: Command): Ready? =
         CommandTemplate.parse(command.template)?.let { Ready(command.trigger, command.title, it) }

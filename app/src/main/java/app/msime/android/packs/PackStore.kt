@@ -4,10 +4,8 @@ import java.io.File
 import java.io.IOException
 import java.util.UUID
 
-private const val MOST_TABLES_ON = 16
 private const val INCOMING = ".incoming"
 private const val REPLACED = ".replaced-"
-private val TABLES = setOf(PackKind.COMMAND_TABLE, PackKind.PHRASE_TABLE)
 
 class UnreadablePack(val kind: PackKind, val id: String)
 
@@ -111,16 +109,18 @@ class PackStore(private val root: File, private val renaming: ((File, File) -> B
 
     fun setEnabled(kind: PackKind, id: String, on: Boolean): Boolean = synchronized(LOCK) {
         val others = state.read().enabled[kind].orEmpty() - id
+        val only = kind.enabling == Enabling.ONE_AT_A_TIME
+        val most = kind.enabling.mostOn
         val next = when {
             !on -> others
-            kind == PackKind.SOUND -> listOf(id)
-            kind in TABLES && others.count { readable(kind, it) } >= MOST_TABLES_ON -> return false
+            only -> listOf(id)
+            most != null && others.count { readable(kind, it) } >= most -> return false
             else -> others + id
         }
         state.update {
             it.enabled[kind] = next
             it.decided.add(packKey(kind, id))
-            if (kind == PackKind.SOUND) it.decided.add(kind.id)
+            if (only) it.decided.add(kind.id)
         }
         true
     }
@@ -162,7 +162,7 @@ class PackStore(private val root: File, private val renaming: ((File, File) -> B
             }
         }
         state.update { record ->
-            for (kind in TABLES) {
+            for (kind in PackKind.values().filter { it.enabling == Enabling.UP_TO_SIXTEEN }) {
                 val new = arrived.filter { it.first == kind }.map { it.second }.toSet()
                 val joining = choice.enabled[kind].orEmpty().filter { it in new }
                 record.enabled[kind] = capped(kind, (record.enabled[kind].orEmpty() + joining).distinct())
@@ -231,7 +231,8 @@ class PackStore(private val root: File, private val renaming: ((File, File) -> B
 
     private fun capped(kind: PackKind, ids: List<String>): List<String> {
         var on = 0
-        return ids.filter { !readable(kind, it) || on++ < MOST_TABLES_ON }
+        val most = kind.enabling.mostOn ?: return ids
+        return ids.filter { !readable(kind, it) || on++ < most }
     }
 
     private inner class Swapped(private val target: File, private val replaced: File) {
