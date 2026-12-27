@@ -4,10 +4,12 @@
  */
 package app.msime.android.e2e
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
+import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -19,10 +21,12 @@ import android.text.InputType
 import android.text.Selection
 import android.text.Spanned
 import android.text.TextWatcher
+import android.util.Log
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowInsets
+import android.view.WindowManager
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
@@ -31,14 +35,13 @@ import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
-import androidx.annotation.RequiresApi
 import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
 
-@RequiresApi(Build.VERSION_CODES.R)
 class E2eActivity : Activity() {
     private class Field(val inputType: Int, val imeOptions: Int = EditorInfo.IME_ACTION_DONE)
 
@@ -56,6 +59,10 @@ class E2eActivity : Activity() {
     private var keyboardShown = false
     private var ticks = 0
     private var clipTicks = 0
+    private var taps = 0
+    private val keyDowns = JSONArray()
+    private var askedAt = 0L
+    private val shownMs = JSONArray()
     private val clips = ArrayDeque<JSONObject>()
 
     private val publisher = object : Runnable {
@@ -71,6 +78,7 @@ class E2eActivity : Activity() {
         super.onCreate(savedInstanceState)
         fieldName = intent.getStringExtra("field") ?: "text"
         nonce = intent.getStringExtra("nonce") ?: ""
+        keyboardShown = !intent.getBooleanExtra("auto", true)
         val field = requireNotNull(FIELDS[fieldName]) { "unknown field $fieldName" }
         stateFile = File(filesDir, "e2e_state.json")
         if (fieldName == NO_EDITOR) {
@@ -92,8 +100,91 @@ class E2eActivity : Activity() {
             }
         }
         if (fieldName == "address") completeInline()
-        if (fieldName == TWO_FIELDS) show(editor, secondEditor(field)) else show(editor)
+        watchFocus()
+        when (fieldName) {
+            TWO_FIELDS -> show(editor, secondEditor(field))
+            "multiline_scroll" -> show(ScrollView(this).apply { addView(editor) })
+            "multiline_bar" -> showBar()
+            "pan_bottom" -> {
+                window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
+                showBar()
+            }
+            "edge_bottom" -> showEdgeToEdge()
+            else -> show(editor)
+        }
         editor.requestFocus()
+        timeShows()
+    }
+
+    private fun imeBottom(): Int {
+        val insets = window.decorView.rootWindowInsets ?: return 0
+        return if (Build.VERSION.SDK_INT >= 30) {
+            insets.getInsets(WindowInsets.Type.ime()).bottom
+        } else {
+            @Suppress("DEPRECATION")
+            maxOf(0, insets.systemWindowInsetBottom - insets.stableInsetBottom)
+        }
+    }
+
+    private fun visibleBottom() = Rect().also { window.decorView.getWindowVisibleDisplayFrame(it) }.bottom
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun timeShows() {
+        var full = 0
+        var covered = false
+        editor.setOnTouchListener { _, event ->
+            if (event.action == MotionEvent.ACTION_UP && !covered) askedAt = SystemClock.uptimeMillis()
+            false
+        }
+        window.decorView.viewTreeObserver.addOnPreDrawListener {
+            val bottom = imeBottom()
+            full = maxOf(full, visibleBottom())
+            val now = bottom > 0 || visibleBottom() < full
+            if (now && !covered && askedAt > 0) shownMs.put(SystemClock.uptimeMillis() - askedAt)
+            covered = now
+            true
+        }
+    }
+
+    private fun showEdgeToEdge() {
+        val filler = View(this)
+        show(filler, editor)
+        filler.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+        if (Build.VERSION.SDK_INT < 30) return
+        window.setDecorFitsSystemWindows(false)
+        val root = filler.parent as View
+        root.fitsSystemWindows = false
+        root.setOnApplyWindowInsetsListener { view, insets ->
+            val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime())
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
+    }
+
+    private fun watchFocus() {
+        fun report(what: String) {
+            Log.i("E2eFocus", "$what field=$fieldName focused=${editor.isFocused} height=${editor.height} " +
+                "window=${window.decorView.height} ime=${imeBottom()}")
+        }
+        editor.setOnFocusChangeListener { _, _ -> report("focus") }
+        var drawn = ""
+        window.decorView.viewTreeObserver.addOnPreDrawListener {
+            val bottom = imeBottom()
+            val now = "${window.decorView.width}x${window.decorView.height} $bottom ${editor.height}"
+            if (now != drawn) report("frame")
+            drawn = now
+            true
+        }
+        editor.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top != oldBottom - oldTop) report("layout")
+        }
+    }
+
+    private fun showBar() {
+        val filler = View(this)
+        show(filler, editor)
+        editor.setLines(BAR_LINES)
+        filler.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
     }
 
     private fun secondEditor(field: Field) = EditText(this).apply {
@@ -151,7 +242,13 @@ class E2eActivity : Activity() {
         show()
     }
 
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.action == MotionEvent.ACTION_UP) taps++
+        return super.dispatchTouchEvent(event)
+    }
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN) keyDowns.put(event.keyCode)
         val typed = event.unicodeChar
         if (event.action == KeyEvent.ACTION_DOWN && typed != 0) keys?.appendCodePoint(typed)
         return super.dispatchKeyEvent(event)
@@ -202,9 +299,10 @@ class E2eActivity : Activity() {
 
     private fun requestKeyboardOnce() {
         if (keyboardShown || !hasWindowFocus() || ticks++ % 10 != 0) return
-        if (window.decorView.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) == true) {
+        if (imeBottom() > 0) {
             keyboardShown = true
         } else {
+            if (askedAt == 0L) askedAt = SystemClock.uptimeMillis()
             getSystemService(InputMethodManager::class.java).showSoftInput(web ?: editor, 0)
         }
     }
@@ -268,18 +366,35 @@ class E2eActivity : Activity() {
             .put("selectionEnd", end)
     }
 
+    private fun editorBottom(): Int {
+        if (!::editor.isInitialized) return 0
+        val at = IntArray(2)
+        val view = web ?: editor
+        view.getLocationOnScreen(at)
+        return at[1] + view.height
+    }
+
     private fun publish() {
-        val insets = window.decorView.rootWindowInsets ?: return
         val editorState = editorState(JSONObject()) ?: return
         val state = editorState
             .put("nonce", nonce)
             .put("field", fieldName)
             .put("pendingClips", clips.size + if (File(filesDir, "e2e_clips.json").exists()) 1 else 0)
             .put("actions", actions.joinToString(","))
-            .put("imeVisible", insets.isVisible(WindowInsets.Type.ime()))
+            .put("imeVisible", imeBottom() > 0)
             .put("width", window.decorView.width)
             .put("height", window.decorView.height)
             .put("density", resources.displayMetrics.density.toDouble())
+            .put("windowFocus", hasWindowFocus())
+            .put("imeBottom", imeBottom())
+            .put("visibleBottom", visibleBottom())
+            .put("editorBottom", editorBottom())
+            .put("taps", taps)
+            .put("keyDowns", keyDowns)
+            .put("shownMs", shownMs)
+            .put("editorFocused", ::editor.isInitialized && editor.hasFocus())
+            .put("editorServed",
+                ::editor.isInitialized && getSystemService(InputMethodManager::class.java).isActive(editor))
             .toString()
         if (state == lastState) return
         val temp = File(filesDir, "e2e_state.tmp")
@@ -294,6 +409,7 @@ class E2eActivity : Activity() {
         const val TWO_FIELDS = "two_fields"
         const val SECOND_EDITOR_TEXT = "second"
         const val SUGGESTION = "xample.com"
+        const val BAR_LINES = 2
         const val WEB_HTML = """<!doctype html><meta name="viewport" content="width=device-width">
 <textarea id="t" rows="5" style="width:95%"></textarea>
 <script>
@@ -308,12 +424,17 @@ function state() {
         val FIELDS = mapOf(
             "text" to Field(TEXT),
             "multiline" to Field(TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, EditorInfo.IME_ACTION_NONE),
+            "pan_bottom" to Field(TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, EditorInfo.IME_ACTION_NONE),
+            "edge_bottom" to Field(TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, EditorInfo.IME_ACTION_NONE),
+            "multiline_scroll" to Field(TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, EditorInfo.IME_ACTION_NONE),
+            "multiline_bar" to Field(TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, EditorInfo.IME_ACTION_NONE),
             "send_multiline" to Field(TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, EditorInfo.IME_ACTION_SEND),
             "bare_multiline" to Field(TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, EditorInfo.IME_ACTION_UNSPECIFIED),
             "address" to Field(TEXT or InputType.TYPE_TEXT_VARIATION_URI, EditorInfo.IME_ACTION_GO),
             WEB_PAGE to Field(TEXT),
             TWO_FIELDS to Field(TEXT),
             "search" to Field(TEXT, EditorInfo.IME_ACTION_SEARCH),
+            "send_line" to Field(TEXT, EditorInfo.IME_ACTION_SEND),
             "nolearn" to Field(TEXT, EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING),
             "short_message" to Field(TEXT or InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE),
             "email_subject" to Field(TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_SUBJECT),
