@@ -17,8 +17,10 @@ import app.msime.android.home.VimAppsActivity
 import app.msime.android.online.AiAccountActivity
 import app.msime.android.service.settingsPreferences
 import app.msime.android.settings.ScriptDisplay
+import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingPage
 import app.msime.android.settings.SettingsActivity
+import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.pageToast
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.File
@@ -277,6 +279,24 @@ class TraditionalPagesTest {
         val state = saved(controller)
         assertTrue("https://half.example/v1" in state)
         assertFalse("half-typed-secret" in state)
+    }
+
+    @Test
+    fun whatWasTypedForAnotherProviderIsNotPutBackUnderTheOneChosenMeanwhile() {
+        val controller = Robolectric.buildActivity(AiAccountActivity::class.java).setup()
+        idle()
+        controller.get().field("endpoint").setText("https://half.example/v1")
+        controller.get().field("token").setText("half-typed-secret")
+        controller.get().field("new_name").setText("家里的")
+        val first = controller.get()
+
+        SettingsStore(first).setString(SettingKeys.AiAssistantProvider.STORAGE, "openai")
+        switchTraditionalWhileAway(controller, false)
+
+        assertNotSame(first, controller.get())
+        assertEquals("https://api.openai.com/v1/chat/completions", controller.get().field("endpoint").text.toString())
+        assertEquals("", controller.get().field("token").text.toString())
+        assertEquals("家里的", controller.get().field("new_name").text.toString())
     }
 
     @Test

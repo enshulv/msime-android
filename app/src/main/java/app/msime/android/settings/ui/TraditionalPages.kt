@@ -16,8 +16,10 @@ import app.msime.android.settings.ScriptDisplay
 import java.util.Collections
 import java.util.WeakHashMap
 
+internal class TypedField(val owner: Any?, val text: String)
+
 internal class TypedFields : ViewModel() {
-    var texts: List<String>? = null
+    var fields: List<TypedField>? = null
 }
 
 object TraditionalPages : Application.ActivityLifecycleCallbacks {
@@ -38,15 +40,20 @@ object TraditionalPages : Application.ActivityLifecycleCallbacks {
     }
 
     private fun setAside(activity: Activity) {
-        typedFields(activity)?.texts = inputs(activity.window.decorView).map { it.text.toString() }.toList()
+        typedFields(activity)?.fields = inputs(activity.window.decorView)
+            .map { TypedField(it.getTag(R.id.input_owner), it.text.toString()) }
+            .toList()
     }
 
     private fun putBack(activity: Activity) {
         val kept = typedFields(activity) ?: return
-        val texts = kept.texts ?: return
-        kept.texts = null
+        val typed = kept.fields ?: return
+        kept.fields = null
         val fields = inputs(activity.window.decorView).toList()
-        if (fields.size == texts.size) fields.zip(texts).forEach { (field, text) -> field.setText(text) }
+        if (fields.size != typed.size) return
+        fields.zip(typed).forEach { (field, was) ->
+            if (field.getTag(R.id.input_owner) == was.owner) field.setText(was.text)
+        }
     }
 
     private fun typedFields(activity: Activity): TypedFields? =

@@ -2,5 +2,6 @@
 <resources>
     <item name="traditional_pages" type="id" />
     <item name="traditional_text" type="id" />
+    <item name="input_owner" type="id" />
     <item name="traditional_hint" type="id" />
 </resources>
