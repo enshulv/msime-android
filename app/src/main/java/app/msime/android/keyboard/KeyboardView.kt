@@ -456,7 +456,7 @@ class KeyboardView : View {
                     textPaint.textSize = sp(24f)
                     val fm = textPaint.fontMetrics
                     canvas.drawText(label, cx, cy - dp(5f) - lift - (fm.ascent + fm.descent) / 2f, textPaint)
-                    canvas.drawText(key.subLabel, cx, cy + dp(SUB_LABEL_BASELINE_DP) - lift, subPaint)
+                    canvas.drawText(hint(key), cx, cy + dp(SUB_LABEL_BASELINE_DP) - lift, subPaint)
                 } else {
                     var textSize = 26f
                     if ("?123" == key.label) {
@@ -720,7 +720,18 @@ class KeyboardView : View {
 
     private val cornersChinese: Boolean get() = chinesePunctuation && !literalField
 
-    private fun typedForm(symbol: String): String = if (cornersChinese) ChineseMarks.face(symbol) else symbol
+    fun bubbleFace(mark: Char): String = if (showsChineseMarks) {
+        PunctuationMarks.face(mark, true)
+    } else {
+        SwipeTable.shown(mark.toString(), false, fullWidth)
+    }
+
+    private fun typedForm(symbol: String): String = SwipeTable.shown(symbol, cornersChinese, fullWidth)
+
+    private fun hint(key: KeyboardLayouts.Key): String {
+        if (key.action != KeyAction.Digit('1') || markFaces.isEmpty()) return key.subLabel
+        return NINE_ONE_MARKS.map { markFaces.getValue(it) }.joinToString("")
+    }
 
     private fun printed(key: KeyboardLayouts.Key): String {
         val mark = (key.action as? KeyAction.Punctuation)?.ascii
@@ -728,8 +739,8 @@ class KeyboardView : View {
     }
 
     private fun cornerSymbol(key: KeyboardLayouts.Key): String {
-        val action = key.action as? KeyAction.Letter ?: return key.subLabel
-        return swipeTable.face(action.char.toString(), key.subLabel, cornersChinese)
+        val action = key.action as? KeyAction.Letter ?: return hint(key)
+        return swipeTable.face(action.char.toString(), key.subLabel, cornersChinese, fullWidth)
     }
 
     private fun symbolSwipe(): Int? = when (swipeSymbolDirection) {
@@ -807,6 +818,7 @@ class KeyboardView : View {
 
     companion object {
         private const val ASCII_END = 128
+        private const val NINE_ONE_MARKS = ",.?!"
         const val REPEAT_INTERVAL_MS = 50L
         const val CURSOR_QUIET_MS = 50L
         private const val NO_POINTER = -1

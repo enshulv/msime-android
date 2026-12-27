@@ -20,15 +20,13 @@ class SwipeTable(symbols: Map<String, String>) {
     fun with(letter: String, symbol: String?): SwipeTable =
         SwipeTable(if (symbol == null) entries - letter else entries + (letter to symbol))
 
-    fun face(letter: String, factory: String, chinesePunctuation: Boolean): String {
-        val symbol = entries[letter] ?: factory
-        return if (chinesePunctuation) ChineseMarks.face(symbol) else symbol
-    }
+    fun face(letter: String, factory: String, chinesePunctuation: Boolean, fullWidth: Boolean = false): String =
+        shown(entries[letter] ?: factory, chinesePunctuation, fullWidth)
 
     fun output(letter: String, factory: String, chinesePunctuation: Boolean, fullWidth: Boolean): SwipeOutput {
         val symbol = entries[letter] ?: factory
         val mark = if (chinesePunctuation) ChineseMarks.ascii(symbol) else null
-        val text = if (fullWidth) fullWidth(symbol) else symbol
+        val text = if (fullWidth) widened(symbol) else symbol
         return when {
             mark != null -> SwipeOutput.Punctuation(mark)
             text.isEmpty() -> SwipeOutput.Nothing
@@ -36,12 +34,18 @@ class SwipeTable(symbols: Map<String, String>) {
         }
     }
 
-    private fun fullWidth(symbol: String): String {
-        val ascii = symbol.singleOrNull()?.takeIf { it in '!'..'~' } ?: return symbol
-        return (ascii + ASCII_TO_FULL_WIDTH).toString()
-    }
-
     companion object {
+        fun shown(symbol: String, chinesePunctuation: Boolean, fullWidth: Boolean): String = when {
+            chinesePunctuation && ChineseMarks.ascii(symbol) != null -> ChineseMarks.face(symbol)
+            fullWidth -> widened(symbol)
+            else -> symbol
+        }
+
+        private fun widened(symbol: String): String {
+            val ascii = symbol.singleOrNull()?.takeIf { it in '!'..'~' } ?: return symbol
+            return (ascii + ASCII_TO_FULL_WIDTH).toString()
+        }
+
         fun accepts(symbol: String): Boolean {
             if (symbol.isEmpty() || symbol.codePointCount(0, symbol.length) != 1) return false
             val point = symbol.codePointAt(0)

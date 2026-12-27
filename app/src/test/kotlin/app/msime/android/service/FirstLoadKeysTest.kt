@@ -4,13 +4,20 @@
  */
 package app.msime.android.service
 
+import android.graphics.RectF
 import android.os.Looper
 import android.text.InputType
 import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.View
 import android.view.inputmethod.EditorInfo
 import app.msime.android.core.AssetInstaller
+import app.msime.android.keyboard.KeyAction
+import app.msime.android.keyboard.KeyboardLayouts
+import app.msime.android.keyboard.KeyboardView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -39,6 +46,54 @@ class FirstLoadKeysTest {
     fun aLetterTappedBeforeThePreferencesAreInFollowsTheHeldOnes() {
         val harness = preparedButNotYetShown { type("i") }
         assertEquals("ni", harness.engine.raw())
+    }
+
+    private fun ServiceHarness.swipeDown(letter: Char) {
+        val view = keyboardView
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(411, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        )
+        view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+        fun field(name: String) = KeyboardView::class.java.getDeclaredField(name)
+            .also { it.isAccessible = true }
+            .get(view) as List<*>
+        val rows = field("rows").map { it as List<*> }
+        val wanted = KeyAction.Letter(letter)
+        val row = rows.indexOfFirst { line -> line.any { (it as KeyboardLayouts.Key).action == wanted } }
+        val column = rows[row].indexOfFirst { (it as KeyboardLayouts.Key).action == wanted }
+        val cell = (field("keyRects")[row] as List<*>)[column] as RectF
+        listOf(MotionEvent.ACTION_DOWN to 0f, MotionEvent.ACTION_MOVE to 40f, MotionEvent.ACTION_UP to 40f)
+            .forEach { (action, moved) ->
+                val event = MotionEvent.obtain(0, 0, action, cell.centerX(), cell.centerY() + moved, 0)
+                view.onTouchEvent(event)
+                event.recycle()
+            }
+    }
+
+    @Test
+    fun aMarkTappedDuringTheLoadKeepsItsPlaceBetweenTheLetters() {
+        val harness = preparedButNotYetShown {
+            press(KeyAction.Punctuation(','))
+            type("i")
+        }
+        assertTrue(harness.screen, harness.screen.length == 3 && harness.screen.endsWith("，i"))
+    }
+
+    @Test
+    fun aSymbolSwipedDuringTheLoadIsTypedAfterTheLetters() {
+        val harness = preparedButNotYetShown { swipeDown('m') }
+        assertTrue(harness.screen, harness.screen.length == 2 && harness.screen.endsWith("？"))
+    }
+
+    @Test
+    fun aSymbolSwipedOnTheLockedEnglishKeyboardDuringTheLoadIsTyped() {
+        settingsPreferences().edit().putString("input.punctuation_lock", "chinese").commit()
+        val harness = preparedButNotYetShown {
+            press(KeyAction.Language)
+            swipeDown('m')
+        }
+        assertEquals("n？", harness.screen)
     }
 
     @Test
