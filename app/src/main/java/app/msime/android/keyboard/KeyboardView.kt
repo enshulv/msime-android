@@ -314,9 +314,15 @@ class KeyboardView : View {
             val screenH = resources.displayMetrics.heightPixels
             Math.round(screenH * keyboardHeightPercent / 100f)
         } else {
-            fitToScreen(Math.round(dp(layout.heightDp) + dp(BOTTOM_INSET_DP)))
+            fitToScreen(Math.round(dp(layout.heightDp) + width * layout.heightPerWidth + dp(BOTTOM_INSET_DP)))
         }
         setMeasuredDimension(width, height)
+        val metrics = resources.displayMetrics
+        android.util.Log.i(
+            "E2eMetrics",
+            "measure width=$width height=$height screen=${metrics.widthPixels}x${metrics.heightPixels} " +
+                "turned=${resources.configuration.orientation} spec=${MeasureSpec.getSize(heightMeasureSpec)}"
+        )
     }
 
     private fun fitToScreen(natural: Int): Int {

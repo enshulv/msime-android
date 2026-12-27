@@ -211,12 +211,19 @@ open class MsimeInputService : InputMethodService() {
     override fun onComputeInsets(outInsets: InputMethodService.Insets) {
         super.onComputeInsets(outInsets)
         screen.computeInsets(outInsets)
+        TallWindowProbe.report(outInsets, window?.window, screen.root)
+    }
+
+    override fun setInputView(view: View) {
+        super.setInputView(view)
+        TallWindowProbe.fill(window?.window, view)
     }
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         InputFeedbacks.syncSystemPrefs(this)
         WindowInsetsRules.clearBackground(window?.window)
+        TallWindowProbe.fill(window?.window, screen.root)
         if (!hardwareSurface.keepingComposition) {
             engine?.let { input.startOver() }
             if (load.ready) preferences.apply()
@@ -259,8 +266,11 @@ open class MsimeInputService : InputMethodService() {
         screen.update()
     }
 
-    override fun onConfigurationChanged(newConfig: Configuration) =
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        TallWindowProbe.configuration("before", window?.window, newConfig.orientation)
         hardwareSurface.configurationChanged(newConfig) { super.onConfigurationChanged(newConfig) }
+        TallWindowProbe.configuration("after", window?.window, newConfig.orientation)
+    }
 
     override fun onShowInputRequested(flags: Int, configChange: Boolean): Boolean =
         super.onShowInputRequested(flags, configChange) || hardwareSurface.keyboardAttached
