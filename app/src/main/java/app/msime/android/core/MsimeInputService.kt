@@ -54,7 +54,7 @@ import app.msime.android.privacy.PrivacyGate
 import app.msime.android.privacy.isPasswordField
 import app.msime.android.settings.SettingsStore
 
-open class MsimeInputService : InputMethodService() {
+open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
 
     private var engine: MsimeEngine? = null
     private val liveEngine: MsimeEngine
@@ -216,7 +216,7 @@ open class MsimeInputService : InputMethodService() {
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         InputFeedbacks.syncSystemPrefs(this)
-        WindowInsetsRules.clearBackground(window?.window)
+        WindowInsetsRules.prepareForTyping(window?.window, screen.root)
         if (!hardwareSurface.keepingComposition) {
             engine?.let { input.startOver() }
             if (load.ready) preferences.apply()
