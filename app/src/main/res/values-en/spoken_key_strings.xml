@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_spoken_shift">Shift</string>
+    <string name="key_spoken_separator">Syllable separator</string>
+    <string name="key_spoken_delete">Delete</string>
+    <string name="key_spoken_enter">Enter</string>
+    <string name="key_spoken_search">Search</string>
+    <string name="key_spoken_send">Send</string>
+    <string name="key_spoken_next">Next</string>
+    <string name="key_spoken_go">Go</string>
+    <string name="key_spoken_space">Space</string>
+    <string name="key_spoken_space_in">Space, %1$s</string>
+    <string name="key_spoken_language">Switch language, now %1$s</string>
+    <string name="key_spoken_symbols">Symbols and numbers</string>
+    <string name="key_spoken_hidden">Dot</string>
+    <string name="candidates_spoken_previous">Previous page</string>
+    <string name="candidates_spoken_next">Next page</string>
+    <string name="candidates_spoken_expand">Show more candidates</string>
+    <string name="candidates_spoken_collapse">Collapse candidates</string>
+</resources>

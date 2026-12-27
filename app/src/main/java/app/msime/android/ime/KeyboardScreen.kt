@@ -20,10 +20,12 @@ import app.msime.android.keyboard.ExpandedCandidateView
 import app.msime.android.keyboard.KeyPopup
 import app.msime.android.keyboard.KeyboardView
 import app.msime.android.keyboard.PreeditChip
+import app.msime.android.keyboard.ReadingColumn
 import app.msime.android.panels.KeyboardPanel
 import app.msime.android.panels.PanelTab
 import app.msime.android.panels.PopupLayer
 import app.msime.android.panels.ToolbarView
+import app.msime.android.privacy.isPasswordField
 import app.msime.android.settings.SettingsActivity
 import app.msime.android.settings.SettingsStore
 
@@ -152,7 +154,17 @@ class KeyboardScreen(
                 ?: layoutFor(languages.direct, languages.mode, keyboardType, zhuyin, settings, engine())
         )
         keyboard.setShiftActive(input().shiftOnce)
+        keepPasswordFromSpeech(keyboard)
         chrome().swipe.applyFor(keyboardType, languages.mode, editor.policy == TextPolicy.LITERAL)
+    }
+
+    private fun keepPasswordFromSpeech(keyboard: KeyboardView) {
+        val secret = isPasswordField(service.currentInputEditorInfo?.inputType ?: 0)
+        keyboard.secretField = secret
+        candidates?.secretField = secret
+        expanded?.secretField = secret
+        preeditChip?.secretField = secret
+        root?.findViewById<ReadingColumn>(R.id.reading_column)?.secretField = secret
     }
 
     fun showLetters() {
