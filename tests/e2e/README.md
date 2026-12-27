@@ -35,6 +35,9 @@ bash tests/e2e/batch.sh app/build/outputs/apk/debug/app-debug.apk build/results/
 再做一次不计分的预热：开页面、弹键盘、打一个键。这两步的耗时（含首次解开词库）写在结果目录的 `warmup.json`。
 出现过“应用没有响应”会记在结果里，是被测应用的就判失败。
 
+脚本覆盖安装之后先等 5 秒：安装会结束键盘进程，系统在那之后约 3 秒内不重绑键盘服务，立刻让输入框取得焦点
+键盘弹不出来。自己写脚本装包用 `driver.install`。
+
 只跑几个用例时，让 `emulator.sh` 直接带 `run.py`：
 
 ```bash
@@ -86,6 +89,43 @@ ANDROID_HOME=<SDK 目录> bash tests/e2e/smoke.sh --base origin/main
 
 PR 改了 `app/src/main`、`app/src/debug`、`app/build.gradle.kts`、`engine/` 或 `tests/e2e/` 时（纯文档改动除外），
 `e2e-smoke` 工作流跑同一个脚本。它还不是合并的必需项。
+
+## 横屏、键盘高度与窗口位置
+
+单元测试看不到系统把键盘窗口放在哪里、应用收到多高、转屏之后停在哪里。这几项在设备上查：
+
+| `--check` | 查什么 |
+|---|---|
+| `panels` | 横屏下的表情面板各页签、功能菜单、展开候选，开着面板转屏：面板和键区一样高，键盘不挪位置 |
+| `height` | 不同输入框、键盘高度、单手、分屏、面板、收起再弹、切换输入法、锁屏、外接键盘：输入框不被盖住，面板不出屏幕 |
+| `position` | 26 键、九键、日语反复重启、切换、收起再弹：键盘下沿在屏幕底部，每次的位置一样 |
+| `rotation` | 反复转屏、首次弹出就在横屏、收起时转屏：同一朝向每次停在同一位置 |
+
+改了键盘窗口、键盘高度、inset、横屏布局、面板的高度或服务的生命周期时跑对应的项；发版前全跑。全部跑完要几十分钟。
+
+```bash
+bash gradlew assembleDebug
+bash tests/e2e/emulator.sh python3 tests/e2e/device_checks.py \
+  --apk app/build/outputs/apk/debug/app-debug.apk --out build/device
+python3 tests/e2e/device_checks.py --connected -s <设备号> \
+  --apk app/build/outputs/apk/debug/app-debug.apk --out build/device --check height,rotation
+```
+
+第一条在脚本自己启动的模拟器上跑。第二条对着连着的设备跑：它清空调试包（`.dev`）的数据和设备日志，
+结束时把默认输入法、启用的输入法、旋转、动画、深色模式等设置改回去；设备要设成中文，并保持亮屏、解锁。
+换安卓版本用 `E2E_IMAGE` 和 `E2E_AVD`，要 Android 11 以上。`--rounds` 是 `position`、`rotation` 的重复次数（默认 5）。
+
+也可以在 Actions 页手动触发 `device-checks` 工作流，选安卓版本、检查项和重复次数，不挡 PR。
+结果与截图在它的产物里。
+
+读结果：
+
+- 每一步一行 `PASS`、`FAIL` 或 `SKIP`，末尾 `SUMMARY` 列出没过和跳过的步骤；有 `FAIL` 或一步都没过时退出码非零。
+  `SKIP` 是这台设备做不了（例如进不了分屏），等于没测。
+- 「键盘不挪位置」指两个数都没变：系统记的键盘顶端，和应用收到的键盘高度；编辑框文字相同时输入框下沿也要不变。
+- `BROKEN` 行写出哪一步、哪个数、应当是多少；`M ` 开头的行是每次读到的数。
+- 只看停稳以后的读数。转屏瞬间系统可能把上一朝向的高度给新窗口一两帧，系统键盘也一样，不算失败。
+- 失败步骤的截图和日志在结果目录里（`failed-步骤名.png` 与同名目录），全部记录在 `records.json`。
 
 ## 设备上的单元用例
 

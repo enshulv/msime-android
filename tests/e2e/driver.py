@@ -32,6 +32,7 @@ LOST_DEVICE = re.compile(
     r"|unable to connect for \w+: [^\n]*)\r?$",
     re.M)
 LONG_PRESS_SECONDS = 0.7
+REBIND_SECONDS = 5
 
 
 class Failure(Exception):
@@ -194,6 +195,15 @@ def prefs_xml(prefs):
             lines.append(f"<string name={name}>{escape(value)}</string>")
     lines.append("</map>")
     return "\n".join(lines).encode()
+
+
+def install(device, *arguments):
+    """覆盖安装会结束键盘进程，系统在那之后约 3 秒内不重绑键盘服务，这时让输入框取得焦点键盘弹不出来。
+
+    安卓 11、14 再点一次能回来，安卓 16 要切走再回。所以装完先等一会儿。
+    """
+    device.adb("install", *arguments, timeout=600)
+    time.sleep(REBIND_SECONDS)
 
 
 def use_chinese(device):
