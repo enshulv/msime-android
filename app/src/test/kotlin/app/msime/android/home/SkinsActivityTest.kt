@@ -48,6 +48,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowDialog
 
+private const val REFRESHES_ONE_ACTION_CAN_CHAIN = 2
+
 @RunWith(RobolectricTestRunner::class)
 class SkinsActivityTest {
     private val app: Application = RuntimeEnvironment.getApplication()
@@ -111,6 +113,7 @@ class SkinsActivityTest {
     private fun accept() {
         dialog().getButton(DialogInterface.BUTTON_POSITIVE).performClick()
         shadowOf(Looper.getMainLooper()).idle()
+        settle()
     }
 
     @Test
@@ -293,7 +296,9 @@ class SkinsActivityTest {
 
     private fun drawn() = repeat(4) { settle() }
 
-    private fun settle() {
+    private fun settle() = repeat(REFRESHES_ONE_ACTION_CAN_CHAIN) { runDataThreadThenMain() }
+
+    private fun runDataThreadThenMain() {
         val done = CountDownLatch(1)
         dataExecutor.execute { done.countDown() }
         assertTrue(done.await(10, TimeUnit.SECONDS))
