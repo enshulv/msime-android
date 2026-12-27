@@ -199,4 +199,14 @@ class ReleasedDataStateTest {
         assertTrue(shown.none { "密钥" in it })
         assertTrue(releasedGapsOf(context) == ReleasedGaps.Known(emptyList()))
     }
+
+    @Test
+    fun aRecordNeverShownByItselfStillSaysWhyRemovalIsHeldBack() {
+        settle(unsupported = setOf("disabled_phrases:3"))
+
+        val shown = open().shown()
+
+        assertTrue("有一项旧数据没有带过来，旧数据还留着" in shown)
+        assertFalse(context.getString(R.string.released_data_remove) in shown)
+    }
 }

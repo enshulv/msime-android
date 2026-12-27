@@ -252,4 +252,15 @@ class LegacyHelpcodePacksTest {
 
         assertEquals(TABLE, copy("custom-ab").readText())
     }
+
+    @Test
+    fun nothingIsClearedOnceTheOldPreferencesStopBeingReadable() {
+        pack("spare")
+        old.run()
+        old.write("preferences.json", "{")
+
+        launch()
+
+        assertTrue(copy("spare").exists())
+    }
 }
