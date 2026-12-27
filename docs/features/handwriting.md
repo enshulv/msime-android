@@ -131,7 +131,7 @@
 | 能力 | 整行；可给书写区尺寸和上文 | 只认单字 |
 | 简繁与英文 | 有 `zh-Hani-CN`、`zh-Hani-HK`、`zh-Hani-TW` 和英语模型 | `zh_CN` 模型只认简体；繁体模型许可待核；英文与数字用自己训的模型 |
 | 延迟 | 待核 | 待核 |
-| 模型体积 | 每种语言约 20 MB | 约 27 MB |
+| 模型体积 | 每种语言约 20 MB | 解包后约 27 MB，下载包约 19 MB |
 | SDK 体积 | 待核 | 很小 |
 | 离线 | 模型下载后离线 | 全程离线 |
 | 模型来源 | Google 服务器，中国大陆能否下载待核 | 自己指定下载源，可随包 |
@@ -247,7 +247,7 @@ Windows 没有手写的功能设置，只有悬浮工具栏按钮开关（默认
 
 | 资源 | 体积 | 来源与许可 | 交付 |
 |---|---|---|---|
-| `handwriting-zh_CN.model`（Tegaki zh_CN 0.3） | 约 27 MB | [Tegaki](https://github.com/tegaki/tegaki) 项目的模型包；LGPL-2.1（包内 `COPYING`） | 按需下载，支持导入 |
+| `handwriting-zh_CN.model`（Tegaki zh_CN 0.3） | 约 27 MB；下载的压缩包约 19 MB | [Tegaki](https://github.com/tegaki/tegaki) 项目的模型包；LGPL-2.1（包内 `COPYING`） | 按需下载，支持导入 |
 | Zinnia 代码 | 很小 | BSD-3-Clause | 随包编译 |
 | ML Kit 模型 | 每种语言约 20 MB | Google ML Kit 服务条款 | 按需下载 |
 

@@ -89,7 +89,9 @@
 
 已核实的平台规则：Android 14 上 `microphone` 类型的前台服务要声明 `FOREGROUND_SERVICE_MICROPHONE`，启动时已持有 `RECORD_AUDIO`，并受「使用期间权限」的后台启动限制（[前台服务类型](https://developer.android.com/about/versions/14/changes/fgs-types-required#microphone)）。当前输入法可以从后台启动前台服务，但这项豁免不在麦克风的使用期间豁免清单里（[启动限制](https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start)）。
 
-待核：键盘可见、但没有本应用 Activity 时，输入法进程直接采集能否拿到非静音数据。实现第 1 步先在 Android 14 实机验证。拿到的是静音时，改为在键盘可见期间运行一个 `microphone` 前台服务，并显示系统要求的通知。
+模拟器上已核（Google 镜像，调试构建，安卓 14、15、16）：输入框属于别的应用、键盘显示着时，输入法进程直接采集，系统记这次录音为未静音；键盘收起时同一应用起的录音记为静音，当前输入法这个身份本身不放行。安卓 11 的取样同样是未静音，但后台对照在那里被直接拒绝启动，静音标志分不出对错。模拟器没有麦克风，这一条只说明系统放行，不说明采到了声音。
+
+待核：真机，尤其各厂商系统。拿到的是静音时，改为在键盘可见期间运行一个 `microphone` 前台服务，并显示系统要求的通知。
 
 ### 上屏
 
