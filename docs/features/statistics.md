@@ -128,7 +128,7 @@
 | `statistics.retention` | 枚举 | `forever` | `forever`、`30d`、`90d`、`180d`、`365d` | 不认识的值按 `forever` |
 | `general.diagnostic_log` | 布尔 | 关 | | 不写日志文件 |
 
-安卓现有版本没有统计开关，一直记录。升级时本机已有非零计数的，`statistics.enabled` 置为开；全新安装为关。
+已发布版没有统计开关，一直记录。升级时本机已有非零计数的，`statistics.enabled` 置为开；全新安装为关。
 
 ### 现有计数的迁移
 

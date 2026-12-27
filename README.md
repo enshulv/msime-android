@@ -26,88 +26,95 @@
 
 ```
 msime-android/
-├── engine/                       # C++17 核心引擎（可独立在主机上编译测试）
-│   ├── include/msime/            # 公共头文件
-│   │   ├── utf8.h                # UTF-8/16/32 转换、字符分类
-│   │   ├── zhuyin.h              # 大千注音键盘、音节解析、注音解码
-│   │   ├── helpcode.h            # 辅助码（形码）表
-│   │   ├── syllables.h           # 429 个完整音节、音节切分/图枚举、ü 归一
-│   │   ├── fuzzy.h               # 11 条模糊音规则（位掩码与 Windows 设置一致）
-│   │   ├── dictionary.h          # 紧凑二进制词库（拼音/英文/五笔通用）
-│   │   ├── shuangpin.h           # 9 套双拼方案（小鹤/自然码/首道/微软/搜狗/紫光/智能ABC/国标/加加）
-│   │   ├── lattice.h             # 候选解码：全拼、简拼/混拼、模糊、整句 Viterbi、前缀补全
-│   │   ├── nine_key.h            # 九宫格/14键/18键 SpellingTable + 波束搜索 + 英文 T9
-│   │   ├── japanese.h            # 罗马音 → 平假名/片假名
-│   │   ├── local_modes.h         # 日期时间/Emoji/颜文字/符号/快捷短语/V 模式/数字转换
-│   │   ├── punctuation.h         # 中文标点策略、全半角、简繁转换
-│   │   ├── user_dictionary.h     # 用户词库 + 调频持久化
-│   │   ├── session.h             # 会话状态机（组字、候选、选词、学习、模式切换）
-│   │   └── capi.h                # 稳定 C 接口（JNI 与主机测试共用）
-│   └── src/                      # 对应实现
-├── app/                          # Android 应用
-│   ├── build.gradle.kts
-│   └── src/main/
-│       ├── AndroidManifest.xml
-│       ├── cpp/                  # JNI 桥 + NDK CMakeLists（编译 engine 为 libmsime.so）
-│       ├── java/app/msime/android/
-│       │   ├── core/             # MsimeInputService、MsimeEngine(JNI)、AssetInstaller、PanelView（选择器）
-│       │   ├── keyboard/         # KeyboardLayouts、KeyboardView、KeyPopup、CandidateView、ExpandedCandidateView、PreeditChip
-│       │   ├── input/            # InputFeedbacks（按键音效/震动反馈）
-│       │   ├── settings/         # SettingsStore、SettingsActivity
-│       │   ├── clipboard/        # ClipboardHistory、ClipboardPanel（剪贴板窗口）
-│       │   ├── dictionary/       # DictionaryActivity（用户词库/快捷短语管理）
-│       │   └── home/             # HomeActivity（启用引导/状态检查）
-│       ├── res/                  # 布局、字符串、主题、method.xml、图标
-│       └── assets/dict/          # 词库 *.msd 与表情、颜文字、符号表
-├── tools/dictionary/             # 从锁定来源生成 .msd 词库
-└── tests/                        # 主机端 C++ 测试（无需 Android SDK）
+├── engine/                  # C++17 引擎，可在主机上单独编译和测试
+│   ├── include/msime/       # 公共头文件与 C 接口（capi.h、capi/）
+│   ├── src/
+│   │   ├── composition/     # 按键序列与组字状态
+│   │   ├── schemes/         # 全拼、双拼、九宫格、五笔、注音、辅助码
+│   │   ├── modes/           # 本地快捷模式
+│   │   ├── lookup/          # 词格整句、简拼、补全、纠错
+│   │   ├── providers/       # 混入候选（英文、字母词、emoji、短语等）
+│   │   ├── arrangement/     # 候选排位、去重、固定位置
+│   │   ├── learning/        # 用户词、调频、快捷短语的落盘
+│   │   ├── punctuation/     # 标点策略
+│   │   ├── output/          # 简繁、全半角、中英文间距
+│   │   ├── neural/          # 神经重排的推理
+│   │   ├── handwriting/     # 手写模型读取与识别（Zinnia）
+│   │   └── resources/       # 词库、码表、模型的加载
+│   └── third_party/kenlm/   # 语言模型读取库
+├── app/src/main/
+│   ├── cpp/                 # JNI 桥与 NDK CMakeLists（生成 libmsime.so）
+│   ├── java/app/msime/android/
+│   │   ├── core/、ime/、engine/          # 输入法服务、输入控制、引擎的 JNI 封装
+│   │   ├── keyboard/、panels/、clipboard/  # 键盘、候选条与各面板
+│   │   ├── settings/、home/、dictionary/   # 设置页、各子页面、词库页
+│   │   ├── services/                     # 云候选、AI、翻译、语音、同步、检查更新
+│   │   ├── net/、credentials/、privacy/    # 请求层、密钥存储、敏感输入判断
+│   │   ├── handwriting/、neural/、resources/  # 手写、重排调度、可选资源下载与导入
+│   │   └── data/、upgrade/               # 统计与备份等数据、从已发布版升级
+│   └── assets/              # 随包词库、辅助码表、简繁字表
+├── contracts/               # 设置项、跨语言枚举、模块依赖方向、资源登记
+├── tools/                   # 词库生成、代码生成与质量检查
+├── tests/                   # 主机端 C++ 测试与端到端脚本
+└── docs/                    # 架构、功能规格
 ```
+
+哪份信息归哪个模块、依赖方向和线程，见 [docs/architecture.md](docs/architecture.md)。
 
 ## 已实现功能
 
+每一类功能的行为和边界写在 [docs/features/](docs/features/) 里，索引见 [docs/README.md](docs/README.md)。
+
 **输入方案**
-- 全拼（26 键）、双拼（9 套方案可切换）
-- 九宫格（9 键）、14 键、18 键（按字母归组的组码键盘，与 msime 的 `KeyGrid` 一致）
-- 五笔 86 / 98 / 新世纪（码表来自 MSIME-Windows `msime.db` 的 `wubi86` / `wubi98` / `wubixsj` 表，设置中切换）
-- 注音（大千 bopomofo 键盘，声母/介音/韵母/声调键，`zhuyin.msd` 约 19 万条）
-- 辅助码（形码筛选）：自然码 / 小鹤 / 蓝天小雨点 / 首右 2.0 / 首右 Plus / 拼音加加
-  （全拼末尾大写字母：单码 `aE` 优先匹配、双码 `aEK` 严格筛选；词表来自 MSIME-Windows `helpcodes/`）
-- 简拼与全拼混拼（`nh`、`nhao`、`zhly` 等，基于词库 `jp` 索引 + token 过滤）
-- 整句输入（音节图 + 词格 Viterbi，多字词长度奖励）
-- 长词前缀补全（4 字以上首选词补全更长词）
-- 模糊音 11 条（z/zh、c/ch、s/sh、n/l、f/h、r/l、an/ang、en/eng、in/ing、ian/iang、uan/uang）
-- 大写开头原样候选
-- 日文罗马音（平假名/片假名，拗音、促音、拨音、长音）
+- 全拼（26 键）、双拼（9 套内置方案，可导入和编辑自定义方案）
+- 九宫格（9 键）、14 键、18 键（按字母归组的组码键盘）
+- 五笔 86 / 98 / 新世纪，支持混拼音、编码提示、Z 通配、四码自动上屏、第五码顶屏
+- 注音（大千键盘，`zhuyin.msd` 约 19 万条）
+- 日文：罗马音与 JIS 假名直输。日语词典需另外下载或导入，没装时只出假名
+- 英文：独立的英文状态，补全、拼写纠错、自动补空格、音标与释义。短语词库需另外下载或导入
+- 辅助码：自然码、小鹤、蓝天小雨点、首右 2.0、首右 Plus、拼音加加，可导入自定义码表；支持单码、双码、句中辅助码
+- 本地快捷模式：快捷短语、日期时间、拆字、emoji、颜文字、符号、超级简拼、临时英文、临时日语、数字与算式
 
 **候选与学习**
-- 精确词、模糊词、简拼词、整句、前缀、用户词统一打分排序
-- 选词自动学习到用户词库（TSV 持久化，重启保留）
-- 部分候选消耗前缀输入、剩余输入继续组字（`nihaoshijie` 选「你好」后剩 `shijie`）
-- 候选长按：置顶该候选（固定到首位）/ 从用户词库删除
-- 用户词库导入导出（DictionaryActivity 剪贴板）
-- 九宫格：按音节频度先验的波束搜索、多切分路径、前缀补全、英文 T9
+- 简拼与全拼混拼、整句、长词补全、模糊音 11 条、全拼自动纠错 4 类、字母词（T恤、卡拉OK）
+- 语言模型（KenLM）：可选，下载或导入后整句和补全按模型打分
+- 神经整句重排与上下文候选重排：引擎自带的 C++ 推理，模型约 8.4 MB，需在应用里另外下载或导入
+- 调频 5 种模式，中文、五笔、日文分别设置；置顶、固定位置、删除
+- 词库页：查询、增删改、批量导入导出（拼音、五笔、英文、字母词、日语、快捷短语）
+- 扩展词库：把 Rime 或 LibIME 文本词库各导入成一份，单独启用、停用、改名、删除
 
-**界面与交互**
-- 工具栏快捷切换：中/英、简/繁、中/英标点、全/半角、设置
-- 表情面板按类别分页（表情/人物/动物/食物/活动/旅行/物品/符号/旗帜，共 1935 个 emoji）
-- 符号面板 10 组（标点/数学/序号/单位/箭头/字母/假名/部件/数符/杂项，约 4800 个符号）
-- 智能标点：中文标点后按空格自动转为英文标点并消耗空格
-- 输入统计（仅本机，默认关闭，从旧版带计数升级的保持开启）：字数、活跃时长、按键与选词次数，从设置里的「输入统计」进页面开关、查看、清空
-- 异步初始化：资源拷贝与词库加载在后台线程，键盘先出现，加载期间显示「词库加载中…」
-- 深色模式配色、按键震动反馈
+**联网与识别功能**
 
-**本地混输与工具**
-- 中文标点策略（`，。？！；：（）【】、·￥……——`、成对引号 `“”‘’`、书名号嵌套 `《》〈〉`）
-- 全角/半角、简体/繁体（常用字表）切换
-- 成对标点自动补全
-- 日期时间（`rq`/`riqi`/`date`、`sj`/`shijian`/`time`、`xq`/`xingqi`/`week`、`rqsj`/`datetime`）
-- Emoji、颜文字（关键字触发，如 `weixiao`/`微笑`）
-- 快捷短语（编码 + 内容，可增删）
-- V 模式：算术表达式（`v1+2*3` → 7）、中文数字/大写金额
-- 英文候选与补全（6 万词，英文模式独立输入；中文候选尾部混入）
-- 符号面板（7 组：常用/标点/数学/序号/单位/箭头/假名）
-- 剪贴板历史（自动记录 + 面板选择/删除）
-- 输入法设置页、词库管理页、启用引导页
+以下功能出厂全部关闭。联网功能开启前要确认发什么、发到哪里，请求失败不影响本地输入。密钥经 Android Keystore 加密保存。
+
+- 云候选（Google 输入工具接口）
+- AI 联想：OpenAI 兼容接口与多家服务商，另有从本地候选里挑选的 jev
+- 候选翻译：哔哩哔哩、腾讯云、阿里云、小牛、DeepLX 兼容服务、AI 服务商。内置中英释义和自定义翻译文件不联网
+- 语音输入：多家云端识别服务，或本地离线识别（sherpa-onnx，模型另外下载）；可选文本润色
+- 同步：WebDAV 与 S3 兼容存储
+- 手写：Zinnia 在设备上识别简体中文和英文，不联网识别；模型另外下载或导入
+
+检查更新只在点按钮时发请求。
+
+**数据**
+- 备份与恢复（ZIP），可从 Windows 版备份导入词库
+- 从已发布版覆盖安装时迁移旧数据，见 [docs/features/upgrade.md](docs/features/upgrade.md)
+- 输入统计（仅本机，默认关闭，从旧版带计数升级的保持开启）：字数、活跃时长、按键与选词次数
+- 剪贴板历史（默认关闭）
+
+**没有做的**
+- OCR 不做
+- 专业词库包：生成脚本和资源登记在，引擎不读，应用里不提供下载
+- 外部键盘主题包
+- 应用内下载安装更新、手写的繁体模型、神经模型的桌面档、Google 矩阵整句
+- 随包五笔码表截到每版 90,000 条
+
+**本地工具**
+- 中文标点策略（`，。？！；：（）【】、·￥……——`、成对引号、书名号嵌套、成对补全与跨过右半符号、智能标点、标点锁定）
+- 全角/半角、简体/繁体（词级转换，台湾与香港写法）、中英文自动空格
+- 表情面板按类别分页（表情、人物、动物、食物、活动、旅行、物品、符号、旗帜，共 1934 个 emoji）
+- 符号面板 10 组（标点、数学、序号、单位、箭头、字母、假名、部件、数符、杂项，约 4800 个符号）
+- 异步初始化：资源拷贝与词库加载在后台线程，键盘先出现，加载期间显示提示
 
 **界面（Material 3 · Gboard 风格）**
 - 应用主题 `Theme.Material3.DayNight.NoActionBar`，以水杉绿（#2E6B4F）为种子的 M3 色板，支持深色模式
@@ -116,7 +123,7 @@ msime-android/
   键宽 35dp、键高 50dp、横缝 6dp、竖缝 12dp、左右边距 5dp、圆角 6dp；
   首行数字提示 1–0、第二行 @ # $ - & - + ( )、第三行 ` " . : ; ! ?、
   Shift / 退格 / ?123 / 回车 55dp（?123 与回车为胶囊形）、空格 157dp、地球键与空格为白色键；
-  顶部工具栏 5 个 24dp 图标（四宫格菜单 / 设置 / 简繁 / 剪贴板 / 表情）中心距边缘 22.7dp；
+  顶部工具栏默认 5 个 24dp 图标（四宫格菜单 / 设置 / 简繁 / 剪贴板 / 表情，可在设置里编辑）中心距边缘 22.7dp；
   底部留 12dp（导航栏之上）；深色配色取自真机：面板 #1E1F25、字母键 #38393F、功能键 #404659、文字 #E2E2E9
 - **顶部单行**（与 Gboard 一致）：组字时显示候选条（等宽单元 + 24dp 高 1dp 分隔线 + 首选 Medium 20sp + `⌄` 展开），
   上方左侧悬浮预编辑标签（「ni hao」，24dp 高、右上圆角）；空闲或点 `⌄` 时同一行切换为图标工具栏
@@ -127,12 +134,12 @@ msime-android/
 - **调试包**：`applicationIdSuffix ".dev"`（`app.msime.android.dev`），可与正式/上游安装共存；真机安装脚本 `tools/install_real.sh`
 
 **主题配色（Material You）**
-- 设置 → 主题：「跟随系统取色」开关 + 8 个预设色（水杉绿 / 靛蓝 / 紫藤 / 樱花 / 琥珀 / 青碧 / 石墨 / 玫红）
+- 设置页的外观分类：「跟随系统取色」开关 + 8 个预设色（水杉绿 / 靛蓝 / 紫藤 / 樱花 / 琥珀 / 青碧 / 石墨 / 玫红）
 - 跟随系统：API 31+ 读取系统动态强调色（`system_accent1_500`）作为种子；手动：使用所选种子色
 - 统一用 `SchemeTonalSpot`（Material Color Utilities）生成 M3 色调方案：Activity 通过
   `DynamicColors.applyToActivityIfAvailable(content-based seed)` 应用，键盘/候选条/面板由同一方案派生
   （面板 = neutral tone 93/12，字母键 = 100/17，功能键 = primary tone 90/25，文字 = 10/90，提示 = neutralVariant 30/80）
-- 首页、设置、词库页全部改为 Gboard 式紧凑列表：小号分区标题 + 20dp 圆角卡片 + 图标行（图标/标题/副标题/箭头）
+- 首页、设置、词库页是 Gboard 式紧凑列表：小号分区标题 + 20dp 圆角卡片 + 图标行（图标/标题/副标题/箭头）
   + MaterialSwitch + 分段按钮 + 紧凑 Chip
 - 输入法在系统「屏幕键盘」中归类为 **中文（简体）**（单一 zh_CN 子类型）
 - 应用图标：水杉树矢量自适应图标
@@ -146,14 +153,17 @@ msime-android/
 - 空格左右滑动：组字时翻候选页，空闲时移动光标
 - 候选条：fcitx5 候选标签（1–9）/ 文本 / 注释三段式，分页箭头、滑动翻页、按下高亮
 - 点击候选条 `⌄` 展开 **候选网格**（fcitx5 ExpandedCandidateView：翻页、退格、收起、长按操作）
-- 长按候选弹出菜单：置顶 / 从用户词库删除 / 复制
+- 长按候选弹出菜单：置顶 / 固定位置 / 删除 / 以词定字 / 查词典 / 翻译 / 朗读 / 复制，按候选能做的列出
 - **选择器**（fcitx5 Picker）：分类标签 + 网格 + 左右滑动翻页 + 底部页码进度条 + 最近使用分类 + 底部 ABC/删除/空格/回车操作行
+- **统一面板**：表情、颜文字、符号、剪贴板、最近使用用标签切换
 - **剪贴板窗口**（fcitx5 ClipboardUi）：历史列表、置顶/取消置顶、删除、清空、空状态提示；容量 50/100/200/500/1000 可调（策略移植自 `../msime`）
-- 中/英切换、Shift 大写（可设保持大写）、简繁 / 标点 / 全半角快捷切换
+- 中/英切换（可按应用记忆）、Shift 大写（可设保持大写）、简繁 / 标点 / 全半角快捷切换
+- 单手模式、候选栏高度、滑动符号自定义
+- 外接键盘：组字、翻页、选词与快捷键
 - 密码输入框自动切英文；回车键按 EditorInfo 动作显示搜索 / 发送 / 下一项图标
 - 按键反馈：音效与震动可设为「跟随系统 / 开启 / 关闭」，支持震动时长、振幅、音效音量
-- 键盘外观：8 套键盘主题（跟随 Material You / Material Light·Dark / Pixel Light·Dark / Nord Dark / AMOLED 黑 / 透明深色）、按键边框与描边、圆角、横纵间距、键盘高度百分比
-- 首页为启用 / 选择输入法状态检查清单，设置页含「键盘与交互」「主题」「剪贴板容量」「开源许可与致谢」
+- 键盘外观：12 套键盘主题（跟随 Material You / Material Light·Dark / Pixel Light·Dark / Nord Dark / AMOLED 黑 / 透明深色 / 宣纸 / 杨柳青 / 秋桂 / 黛蓝）、按键边框与描边、圆角、横纵间距、键盘高度百分比
+- 首页为启用 / 选择输入法状态检查清单；设置页按分类进子页，带搜索，可用繁体显示
 
 ## 构建
 
@@ -197,8 +207,9 @@ python3 tools/dictionary/build.py --seed ../msime-seed-dicts --out <仓外目录
 bash gradlew assembleDebug   # 输出 app/build/outputs/apk/debug/app-debug.apk
 ```
 
-NDK 构建由 `app/src/main/cpp/CMakeLists.txt` 驱动：把 `engine/src/*.cpp` 与 `jni_bridge.cpp` 编成 `libmsime.so`
-（`ANDROID_STL=c++_static`，仅依赖 `log`），ABI 为 `arm64-v8a`、`armeabi-v7a`、`x86_64`。
+NDK 构建由 `app/src/main/cpp/CMakeLists.txt` 驱动：引擎按 `engine/CMakeLists.txt` 编译，与 `jni_bridge.cpp` 和 `jni` 目录下的源文件
+链接成 `libmsime.so`，ABI 为 `arm64-v8a`、`armeabi-v7a`、`x86_64`，最低系统版本 Android 9（API 28）。
+本地语音识别用的 sherpa-onnx 由 Gradle 按固定版本下载并校验。
 
 ### 2.1 在模拟器上运行（x86_64）
 
@@ -210,9 +221,8 @@ echo no | avdmanager create avd -n msime_test -k "system-images;android-34;defau
 bash tools/run_emulator.sh
 ```
 
-APK 默认包含 `arm64-v8a` / `armeabi-v7a` / `x86_64` 三个 ABI；`HomeActivity` 顶部有一个
-测试输入框，点它即可唤出键盘。已实测：全拼 `nihao` → 你好、九宫格 `64426` → 你好、
-简繁切换、中文标点与空格智能转换、Emoji 分类面板与插入。
+APK 默认包含 `arm64-v8a` / `armeabi-v7a` / `x86_64` 三个 ABI；`HomeActivity` 里有一个
+测试输入框，点它即可唤出键盘。在模拟器或真机上怎么验证见技能 [verify-on-device](.agents/skills/verify-on-device/SKILL.md)。
 
 ### 3. 主机端引擎测试（无需 Android SDK）
 
@@ -220,41 +230,33 @@ APK 默认包含 `arm64-v8a` / `armeabi-v7a` / `x86_64` 三个 ABI；`HomeActivi
 bash tests/run_tests.sh
 ```
 
-覆盖：音节切分、模糊音、标点策略、数字/V 模式、双拼编解码、全拼/简拼/混拼/整句、前缀候选与剩余组字、
-用户词库学习、九宫格（含 14 键、英文 T9、长句）、五笔、日文罗马音、英文模式、繁体输出、符号面板。
+测试按引擎模块分目录放在 `tests/` 下。Kotlin 单元测试、各道检查的做法见 [docs/testing.md](docs/testing.md)。
 
 ## 引擎调用关系
 
 ```
-Kotlin 键盘/候选视图
-   │  Key 事件
-   ▼
-MsimeInputService ──► MsimeEngine (JNI) ──► capi.cpp ──► Session
-                                                   │
-             ┌─────────────────────────────────────┼──────────────────────────┐
-             ▼                                     ▼                          ▼
-     decode_quanpin / decode_readings        NineKeyDecoder           本地混输（日期/Emoji/短语/V）
-     (lattice.cpp)                           (nine_key.cpp)
-             │                                     │
-             ▼                                     ▼
-      Dictionary（pinyin/english/wubi）    UserDictionary（学习/持久化）
+系统回调 ──► ime（输入控制） ──► engine 包（JNI） ──► C API ──► 引擎会话
+                  ▲                                            │
+   视图 ◄── 界面状态 ◄────────────── 候选快照（带版本号）◄──────┘
+                  ▲
+   services（云候选、AI、翻译、语音）── 外部候选（带版本号）
 ```
 
-`Session` 是唯一状态机：维护 `raw_` 组字串、`candidates_`、`PunctuationPolicy` 状态、模式与选项；
-JNI 只是薄封装（`jni_bridge.cpp` → `capi.cpp`），因此同一套引擎逻辑可在主机上直接测试。
+引擎会话把一次按键依次交给方案、查询、混入来源和排位模块。JNI 是薄封装，同一套引擎逻辑在主机上直接测试。
+手写识别和释义查表经各自的 C 接口调用，不经过会话。
 
 ## 与上游的对应
 
 | 本仓库 | 来源 |
 |---|---|
 | `syllables.cpp` 音节表、切分图、ü 归一 | MSIME-Windows `quanpin/quanpin_utils.cpp` |
-| `fuzzy.cpp` 模糊音规则与权重 | MSIME-Windows `quanpin/fuzzy_pinyin.h` |
+| `lookup/fuzzy.cpp` 模糊音规则与权重 | MSIME-Windows `quanpin/fuzzy_pinyin.h` |
 | `punctuation/policy.cpp` 中文标点策略 | MSIME-Windows `contracts/punctuation/policy.h` + `core/punctuation_policy.cpp` |
-| `shuangpin.cpp` 9 套方案 | MSIME-Windows `shuangpin/shuangpin_profile.cpp` |
-| `nine_key.cpp` 键盘分组、SpellingTable、波束/先验 | msime `crates/engine/src/nine_key.rs` |
-| `lattice.cpp` 简拼混拼、整句、前缀补全、打分 | msime `crates/engine` + MSIME-Windows `quanpin/` |
+| `schemes/shuangpin.cpp`、`shuangpin/tables.cpp` 9 套方案 | MSIME-Windows `shuangpin/shuangpin_profile.cpp` |
+| `schemes/nine_key.cpp`、`lookup/nine_key.cpp`、`resources/grid.cpp` 键盘分组、SpellingTable、波束/先验 | msime `crates/engine/src/nine_key.rs` |
+| `lookup/lattice.cpp`、`lookup/completion.cpp` 简拼混拼、整句、长词补全、打分 | msime `crates/engine` + MSIME-Windows `quanpin/` |
 | `modes/` 日期时间/V 模式/Emoji/符号 | MSIME-Windows `local_modes/`、msime `local/` |
-| `japanese.cpp` 罗马音表 | MSIME-Windows `japanese/romaji_converter.cpp` |
+| `kana.cpp` 罗马音表 | MSIME-Windows `japanese/romaji_converter.cpp` |
 | 词库数据（`*.msd`） | 拼音、英文、五笔来自 MSIME-Windows 的词库；其余来自 `msime-seed-dicts` 与 `tools/dictionary/sources.lock.json` 里的上游 |
 | `ThemeManager` 键盘主题 / 令牌 | fcitx5-android `data/theme/Theme.kt`、`ThemePreset.kt`、`ThemePrefs.kt` |
 | `InputFeedbacks` 按键反馈 | fcitx5-android `data/InputFeedbacks.kt` |
@@ -263,9 +265,7 @@ JNI 只是薄封装（`jni_bridge.cpp` → `capi.cpp`），因此同一套引擎
 | `PanelView` 选择器 / `ClipboardPanel` | fcitx5-android `input/picker/*`、`input/clipboard/*` |
 | `ClipboardHistory` 置顶 / 容量 / 校验 | 自有上游 `../msime` `crates/client-core/src/clipboard.rs` |
 
-> 说明：Rust 引擎中依赖神经重排（ONNX）、云候选、语音、手写、OCR 等重型模块未移植；
-> 本仓库聚焦 Android 本地输入法的完整可用闭环。
-
+第三方代码和数据的来源与许可见 [NOTICE.md](NOTICE.md) 与 [contracts/assets.toml](contracts/assets.toml)。
 
 ## 开源协议与致谢
 

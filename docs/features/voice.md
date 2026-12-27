@@ -1,6 +1,6 @@
 # 语音输入
 
-管辖代码：尚无实现
+管辖代码：`app/src/main/java/app/msime/android/services/voice/`、`app/src/main/java/app/msime/android/ime/VoiceHost.kt`、`app/src/main/java/app/msime/android/ime/VoiceInput.kt`、`app/src/main/java/app/msime/android/ime/VoiceHotkeys.kt`、`app/src/main/java/app/msime/android/panels/VoicePanelView.kt`、`app/src/main/java/app/msime/android/panels/VoiceCardView.kt`
 
 <!-- 不在本仓：mute_system_audio -->
 <!-- 不在本仓：commit_mode -->
@@ -9,17 +9,17 @@
 
 键盘上的麦克风键录一段话，经语音识别和可选的文本润色后写进当前输入框。出厂关闭。
 
-对应 issue #1 第 5 节。安卓现状全部是「没有」：清单里没有麦克风键、录音权限和网络权限。
+对应 issue #1 第 5 节。
 
 | 清单项 | 安卓现状 |
 |---|---|
-| 总开关、录音界面与触发方式、权限流程、前台服务 | 没有 |
-| ASR 服务商：豆包流式、OpenAI、SiliconFlow、Groq、智谱、MiniMax、自定义 | 没有 |
-| 本地离线识别与模型管理 | 没有 |
-| 文本润色：服务商、密钥、模型、思考强度、预设与自定义提示词、语言 | 没有 |
-| 提示音、流式预编辑、锁定录音、取消 | 没有 |
+| 总开关、录音界面与触发方式、权限流程、前台服务 | 有。出厂关。不起前台服务，见〈录音与前台服务〉 |
+| ASR 服务商：豆包流式、OpenAI、SiliconFlow、Groq、智谱、MiniMax、自定义 | 有 |
+| 本地离线识别与模型管理 | 有。模型在应用里下载或导入，不随包 |
+| 文本润色：服务商、密钥、模型、思考强度、预设与自定义提示词、语言 | 有。出厂关 |
+| 提示音、流式预编辑、锁定录音、取消 | 有 |
 | 静音其他应用 | 不做，安卓不允许普通应用这样做 |
-| 权限声明、录音指示、默认关闭、密钥加密存储 | 没有 |
+| 权限声明、录音指示、默认关闭、密钥加密存储 | 有 |
 
 标「待核」的内容没有经过官方文档或实机证实，实现前要先确认。
 
