@@ -20,6 +20,11 @@ functions = ["onCreate"]
 why = "调试构建的识别评测页，写评测结果"
 
 [[exempt]]
+file = "upgrade/LegacyCleanup"
+functions = ["removeReleasedData"]
+why = "把旧版已经存下的回复模板改名留在本机，不含新输入"
+
+[[exempt]]
 file = "clipboard/ClipboardHistory"
 functions = ["setLimit", "remove", "setPinned", "clear", "adopt", "persist"]
 why = "改条数、删除、置顶、清空已有条目；新增条目只走要许可的 add；adopt、persist 搬旧版已经存下的数据，不含新输入"

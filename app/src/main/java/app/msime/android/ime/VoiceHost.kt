@@ -7,6 +7,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.PorterDuff
 import android.hardware.input.InputManager
 import android.inputmethodservice.InputMethodService
 import android.view.KeyEvent
@@ -174,7 +175,7 @@ class VoiceHost(
         val themed = toolbar.context
         val mic = ImageButton(themed)
         mic.setImageResource(R.drawable.ic_mic)
-        mic.setColorFilter(ThemeManager.keyboardPalette(themed).candidateText)
+        mic.setColorFilter(ThemeManager.keyboardPalette(themed).icon, PorterDuff.Mode.SRC_IN)
         mic.setBackgroundResource(android.R.drawable.list_selector_background)
         mic.contentDescription = themed.getString(R.string.voice_mic)
         mic.setOnClickListener { voice.micTapped() }

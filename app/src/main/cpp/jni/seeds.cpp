@@ -18,6 +18,10 @@ JNIEXPORT jstring JNICALL Java_app_msime_android_engine_SeedNative_nativeSources
     return utf8_to_jstring(env, msime_seed_sources(session_of(handle)));
 }
 
+JNIEXPORT jstring JNICALL Java_app_msime_android_engine_SeedNative_nativeList(JNIEnv *env, jclass, jlong handle) {
+    return utf8_to_jstring(env, msime_seed_list(session_of(handle)));
+}
+
 JNIEXPORT jstring JNICALL Java_app_msime_android_engine_SeedNative_nativeBrowse(JNIEnv *env, jclass, jlong handle,
                                                                                 jstring source, jint offset,
                                                                                 jint limit) {

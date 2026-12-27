@@ -6,6 +6,7 @@ package app.msime.android.keyboard
 
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.View
@@ -14,8 +15,8 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import app.msime.android.R
-import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 
 class ReadingColumn @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
@@ -67,7 +68,7 @@ class ReadingColumn @JvmOverloads constructor(context: Context, attrs: Attribute
             view.accessibilityDelegate = speech
             view.gravity = Gravity.CENTER
             view.textSize = TEXT_SP
-            view.typeface = Fonts.regular(context)
+            view.typeface = ThemeManager.keyboardTypeface(context, false)
             view.isClickable = true
             view.isFocusable = true
             view.setOnClickListener { onPick(index) }
@@ -103,7 +104,15 @@ class ReadingColumn @JvmOverloads constructor(context: Context, attrs: Attribute
 
     fun refreshColors() {
         val palette = ThemeManager.keyboardPalette(context)
-        setBackgroundColor(palette.altKeyBackground)
+        val design = ThemeManager.keyboardSkin(context)
+        if (design == null) {
+            setBackgroundColor(palette.altKeyBackground)
+        } else {
+            background = GradientDrawable().apply {
+                setColor(ColorUtils.setAlphaComponent(palette.keyBackground, TRACK_ALPHA))
+                cornerRadius = design.cornerRadius.toFloat() * resources.displayMetrics.density
+            }
+        }
         applyTextColor()
     }
 
@@ -115,5 +124,6 @@ class ReadingColumn @JvmOverloads constructor(context: Context, attrs: Attribute
     private companion object {
         const val ITEM_HEIGHT_DP = 44f
         const val TEXT_SP = 17f
+        const val TRACK_ALPHA = 0x80
     }
 }

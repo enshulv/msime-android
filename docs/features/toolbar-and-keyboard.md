@@ -1,6 +1,6 @@
 # 工具栏与键盘
 
-管辖代码：`app/src/main/java/app/msime/android/keyboard/`、`app/src/main/java/app/msime/android/clipboard/`、`app/src/main/java/app/msime/android/input/InputFeedbacks.kt`、`app/src/main/java/app/msime/android/theme/`、`app/src/main/java/app/msime/android/core/MenuPanel.kt`、`app/src/main/java/app/msime/android/data/ClipboardCapture.kt`
+管辖代码：`app/src/main/java/app/msime/android/keyboard/`、`app/src/main/java/app/msime/android/clipboard/`、`app/src/main/java/app/msime/android/input/InputFeedbacks.kt`、`app/src/main/java/app/msime/android/theme/`、`app/src/main/java/app/msime/android/skin/paint/`、`app/src/main/java/app/msime/android/core/MenuPanel.kt`、`app/src/main/java/app/msime/android/data/ClipboardCapture.kt`
 
 
 本页给实现与测试的人，规定五项功能：候选栏高度、单手模式、工具栏编辑、拼音键盘滑动符号、语音输入跟随繁体输出。
@@ -213,6 +213,58 @@
 
 - 一根手指还没抬起、另一根按下时，先按下的键立刻按当时的手势送出，两个键按按下的先后送出。长按、滑动、连发删除、空格移光标进行中也一样，先按下的手势到此结束。
 - 回车：编辑框带 `IME_FLAG_NO_ENTER_ACTION`（多行输入框都带）时换行，回车键画回车图标；没带时执行编辑框要求的动作。
+
+## 皮肤设计的画法
+
+浅色或深色键盘选中一套皮肤设计时，键盘按设计画；没有选中时，外观由「键盘主题」决定。设计的字段、缺省与范围由 `skin` 包读写，本节只规定画法。单位是 dp。
+
+### 取色
+
+| 用处 | 颜色 |
+|---|---|
+| 面板底 | `background`，有渐变、照片、图案时见下文 |
+| 字母键、数字键、空格、底行逗号句号 | `keyBackground`，不透明度 `keyOpacity` |
+| 功能键 | `keyBackground`，不透明 |
+| 回车键 | `actionBackground`，不透明；字按它的相对亮度取黑白，大于 0.179 用黑 |
+| 开启的 Shift | 字母键的面，图标 `accent` |
+| 键上的字 | `keyForeground` |
+| 角标、第二行提示、空格上的名称、候选序号与注释、工具栏图标 | `keyForeground`，不透明度 `0x99/255` |
+| 分隔线 | `keyForeground`，不透明度 `0x1F/255` |
+| 九键左侧列的底 | `keyBackground`，不透明度一半，圆角 `cornerRadius` |
+| 工具栏上开启的工具 | 圆底 `accent`（不透明度 `0x24/255`），图标 `accent` |
+
+### 键面
+
+键帽是键格扣掉「按键间距」后四边再内缩 1。点按区域仍是整个键格。「按键边框」「按键描边」「按键圆角」三项不起作用。
+
+- 键形：`rounded` 用 `cornerRadius`，半径不超过短边一半；`capsule` 两端半圆；`ticket` 是直角矩形，左右中点各有一个半径为短边 0.12 倍的缺口；`pebble` 是固定的四段贝塞尔曲线。
+- 材质：`raised` 在键面下露出 3 高的侧面，面上有竖直明暗；`glass` 上半部发亮，左上角有一块三角高光；`paper` 每 4 一条斜线；`flat` 没有叠加。
+- `borderWidth` 大于 0 时沿键形描边，颜色 `customBorderColor`，缺省 `accent`。描边与材质不乘 `keyOpacity`。
+- 角标放不进键形时沿对角线向内挪，挪到键帽短边一半仍放不下就不画。主标签超出所在行的可用宽度时收窄。
+- `monospaced` 时键面与键盘里的普通文字用系统等宽字体。候选字仍用候选字体。
+- 直接画在面板底上的文字和图标（拼音、候选、顶行图标、面板分类与标题、长按选项框）照设计给的颜色画，不按对比度改色，和旧版一致。深色渐变、深色照片配深色字，以及底色与字色相近的纯色皮肤上，这些文字难读；不改用户的配色。
+- 面板里选中的分类垫 `keyBackground` 底（圆角 8）；它和面板底或渐变末色的对比度低于 1.2、或设计带照片时改垫 `accent`，字取黑或白。
+- `shadow` 照样读取和保存，不画。
+
+### 面板底
+
+依次画：`background`，有 `gradientEnd` 时改为从上到下（`gradientHorizontal` 时从左到右）的渐变；照片等比放大到盖满，偏移比例 `photoPosition`，再盖 `photoShade` 的黑色；`pattern`，颜色 `accent`、不透明度 `patternOpacity`，圆点间距 16，网格间距 20，波纹间距 24。
+
+顶行、按键区和面板区域合起来画一份；工具栏编辑面板与语音面板各按自己的边界画一份。组字时的顶行（候选条）、展开候选网格和导航栏是纯 `background`。
+
+水杉、浅色、纸白、夜青、墨五款主题的键盘底色用各自的面板底，工具栏、语音和同意提示的图标用各自的次要字色（`9FB5A3`、`6A6F76`、`6E6A5E`、`86A6B0`、`9A9A9A`）。
+
+没选皮肤时，键盘区的底色取当前主题的键盘底色（半透明的叠在界面底色上），单手侧栏的图标取主题的提示字色。
+
+照片超过 512000 字节、不是 JPEG、PNG、GIF、WEBP、宽乘高超过 16777216 像素或解不出来时按没有照片画。像素数在解码前按文件头判断：无损 WEBP 和隔行 PNG 不能边读边降采样，解码要先占整张图的内存。解码时按二次幂降采样到长边不超过 2048，设置页预览不超过 1024。内存里只留正在用的那张，换成没有照片的皮肤时放掉。解码在后台线程，解好之前只画底色和图案。
+
+### 候选
+
+首选（或高亮）候选画 `keyBackground` 圆角底（候选条 9、展开网格 8），字 `accent` 加粗，不需要打开「选中候选底色」。按住的其他候选画淡底。用户设过的候选文字颜色照旧优先。
+
+### 按下与按键动画
+
+按住的键缩到 0.94 并下移 1（60 毫秒），松开后 180 毫秒回位；不换颜色。`pressAnimation` 叠加在上面，时长 400 毫秒：`bounce` 缩放回弹，`lift` 上移 6 并放大，`ripple` 键外一圈向外扩的线环，`glow` 向外扩并淡出的色块。系统动画时长缩放为 0 时，只在按住期间显示缩小的键，不做过渡和动画。
 
 ## 与其他功能同时出现时
 

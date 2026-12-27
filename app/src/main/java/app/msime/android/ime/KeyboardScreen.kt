@@ -69,6 +69,7 @@ class KeyboardScreen(
     var keyboardType = SettingsStore.KEYBOARD_26
         private set
     private var preeditStyle = PreeditStyle.read(settings)
+    private val surfaces = SkinSurfaces()
 
     fun build(keys: KeyDispatch): View {
         val context = ContextThemeWrapper(service, R.style.Theme_Msime)
@@ -111,6 +112,7 @@ class KeyboardScreen(
         expanded.setListener(keys)
         features.attached(root)
         applyKeyboardLayout()
+        surfaces.apply(root, service.window?.window)
         update()
         return root
     }
@@ -138,6 +140,7 @@ class KeyboardScreen(
         }
         popup?.refreshColors()
         chrome().apply()
+        root?.let { surfaces.apply(it, service.window?.window) }
     }
 
     fun showLanguage() {

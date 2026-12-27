@@ -121,7 +121,6 @@ class LegacyCleanupTest {
         refused { listed("broken_phrase_table:?") }
         refused { put("bootstrap/state/vocabulary-wordbooks/mine.json") }
         refused { old.write("vocabulary-progress.json", """{"cards":{"mine":{"word":{}}}}""") }
-        refused { File(old.files, "CommunityLibrary.json").writeText("""[{"kind":"reply"}]""") }
         refused { old.write("DictionaryCollections/index.json", """{"collections":[{"id":"1","enabled":false}]}""") }
     }
 
@@ -148,6 +147,22 @@ class LegacyCleanupTest {
 
     private fun bringOver() = PackStore.at(old.files)
         .adopt(File(old.files, "bootstrap/state/plugins"), LegacyChoice(emptyMap(), emptyList()))
+
+    @Test
+    fun replyTemplatesAreSetAsideOnlyOnceNoPackIsStillWaiting() {
+        put("CommunityLibrary.json").writeText("""[{"id":"1","kind":"reply"}]""")
+        put("bootstrap/state/plugins/phrase_table/a/plugin.toml")
+
+        assertFalse(removeReleasedData(context, old.files))
+        assertTrue(File(old.files, "CommunityLibrary.json").exists())
+        assertFalse(File(old.files, "community_replies.json").exists())
+
+        bringOver()
+
+        assertTrue(removeReleasedData(context, old.files))
+        assertTrue(File(old.files, "community_replies.json").exists())
+        assertFalse(File(old.files, "bootstrap").exists())
+    }
 
     @Test
     fun aPackThatHasNotComeOverKeepsTheOldData() {
@@ -252,6 +267,27 @@ class LegacyCleanupTest {
         assertEquals(kept, kept.filter { it.exists() })
         assertTrue(context.getSharedPreferences("msime_account_session_v2", Context.MODE_PRIVATE).all.isEmpty())
         assertEquals("kept", context.getSharedPreferences("msime_settings", Context.MODE_PRIVATE).getString("t", ""))
+    }
+
+    @Test
+    fun theSavedReplyTemplatesMoveToTheApplicationsOwnFile() {
+        val templates = """[{"id":"1","kind":"reply","content":{"prompt":"礼貌地回"}}]"""
+        put("CommunityLibrary.json").writeText(templates)
+
+        assertTrue(removeReleasedData(context, old.files))
+
+        assertFalse(File(old.files, "CommunityLibrary.json").exists())
+        assertEquals(templates, File(old.files, "community_replies.json").readText())
+    }
+
+    @Test
+    fun templatesThatCannotBeMovedStayWhereTheyAre() {
+        put("CommunityLibrary.json")
+        put("community_replies.json/in-the-way")
+
+        removeReleasedData(context, old.files)
+
+        assertTrue(File(old.files, "CommunityLibrary.json").exists())
     }
 
     @Test

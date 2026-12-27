@@ -12,25 +12,40 @@ import android.os.Handler
 import android.os.Looper
 import app.msime.android.data.dataExecutor
 
-class LazyPreview(private val load: () -> Drawable?) : Drawable() {
-    private var asked = false
+class LazyPreview(private val load: (Int, Int) -> Drawable?) : Drawable() {
+    @Volatile private var asked = 0
+
+    @Volatile private var wanted = false
     var shown: Drawable? = null
         private set
+
+    fun want(width: Int, height: Int) {
+        if (wanted || width <= 0 || height <= 0) return
+        wanted = true
+        val request = ++asked
+        val main = Handler(Looper.getMainLooper())
+        dataExecutor.execute {
+            if (!wanted || request != asked) return@execute
+            val loaded = load(width, height) ?: return@execute
+            main.post {
+                if (!wanted || request != asked) return@post
+                shown = loaded
+                invalidateSelf()
+            }
+        }
+    }
+
+    fun release() {
+        if (!wanted) return
+        wanted = false
+        shown = null
+        invalidateSelf()
+    }
 
     override fun draw(canvas: Canvas) {
         shown?.let {
             it.bounds = bounds
             it.draw(canvas)
-        }
-        if (asked) return
-        asked = true
-        val main = Handler(Looper.getMainLooper())
-        dataExecutor.execute {
-            val loaded = load() ?: return@execute
-            main.post {
-                shown = loaded
-                invalidateSelf()
-            }
         }
     }
 

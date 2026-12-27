@@ -14,7 +14,6 @@ private val FILES = listOf(
     "diagnostics",
     "telemetry",
     "runtime-options.json",
-    "CommunityLibrary.json",
     "cloud-clipboard-keystore",
     "keyboard-skin-hint.json",
     "debug",
@@ -22,6 +21,9 @@ private val FILES = listOf(
     "voice-handoff",
     "bootstrap.lock"
 )
+
+private const val OLD_TEMPLATES = "CommunityLibrary.json"
+private const val KEPT_TEMPLATES = "community_replies.json"
 
 private val PREFERENCES = listOf(
     "msime_home_v1", "msime_onboarding_v1", "msime_sync_v1", "msime_auth_pending", "msime_ai_skin",
@@ -44,6 +46,8 @@ fun removeReleasedData(context: Context, files: File = context.filesDir): Boolea
     val records = upgradeRecords(context)
     if (!releasedDataSettled(records) || keepsFailedKinds(records)) return false
     if (keepsReleasedContent(context, files)) return false
+    val templates = File(files, OLD_TEMPLATES)
+    if (templates.isFile) templates.renameTo(File(files, KEPT_TEMPLATES))
     for (name in FILES) File(files, name).deleteRecursively()
     for (name in PREFERENCES) context.deleteSharedPreferences(name)
     return true

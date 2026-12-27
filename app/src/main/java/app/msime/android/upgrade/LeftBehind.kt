@@ -49,8 +49,7 @@ private val NOT_YET_BROUGHT_OVER = setOf(
     "broken_collection",
     "broken_phrase_table",
     "wordbooks",
-    "progress",
-    "replies"
+    "progress"
 )
 
 internal fun anyNotYetBroughtOver(items: List<String>): Boolean =

@@ -1,6 +1,7 @@
 package app.msime.android.services
 
 import android.content.Context
+import app.msime.android.net.COMMUNITY_ADDRESS
 import app.msime.android.net.Carries
 import app.msime.android.net.Endpoint
 import app.msime.android.net.NetFeature
@@ -60,11 +61,14 @@ class NetworkNotices(private val settings: SettingsStore, private val consent: N
         NetFeature.TRANSLATION -> onlineProviders(settings).flatMap(::translation)
         NetFeature.VOICE -> voice()
         NetFeature.SYNC -> sync()
+        NetFeature.COMMUNITY -> at("msime", COMMUNITY_ADDRESS)
         NetFeature.UPDATE, NetFeature.DOWNLOAD -> emptyList()
     }.distinctBy { it.key }
 
-    fun pending(feature: NetFeature): Boolean = feature.needsConsent && switchedOn(settings, feature) &&
-        records(destinations(feature)).any { !consent.accepted(feature.name, it) }
+    fun agreed(feature: NetFeature): Boolean = records(destinations(feature)).all { consent.accepted(feature.name, it) }
+
+    fun pending(feature: NetFeature): Boolean = feature.needsConsent && feature.hasSwitch &&
+        switchedOn(settings, feature) && !agreed(feature)
 
     fun pending(): List<NetFeature> = NetFeature.entries.filter(::pending)
 
@@ -77,6 +81,8 @@ class NetworkNotices(private val settings: SettingsStore, private val consent: N
         consent.accept(offer.feature.name, offer.records)
         return true
     }
+
+    fun withdraw(feature: NetFeature) = consent.forget(feature.name)
 
     private fun offer(feature: NetFeature, destinations: List<Destination>): Offer {
         val records = records(destinations)
@@ -142,7 +148,7 @@ class NetworkNotices(private val settings: SettingsStore, private val consent: N
             NetFeature.SYNC ->
                 settings.read(SettingKeys.SyncEnabled)
 
-            NetFeature.UPDATE, NetFeature.DOWNLOAD -> true
+            NetFeature.COMMUNITY, NetFeature.UPDATE, NetFeature.DOWNLOAD -> true
         }
 
         fun gate(context: Context, settings: SettingsStore, sensitive: () -> Boolean): NetworkGate {

@@ -7,6 +7,7 @@ package app.msime.android.panels
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.PorterDuff
 import android.util.AttributeSet
 import android.view.View
 import android.view.ViewGroup
@@ -33,6 +34,7 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
     private var pinned: ImageButton? = null
     private var flagged: ImageButton? = null
     private val activePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var activeTint: Int? = null
 
     init {
         setWillNotDraw(false)
@@ -40,13 +42,17 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
 
     fun show(tools: List<ToolbarTool>, tint: Int, active: Set<ToolbarTool>) {
         removeAllViews()
-        activePaint.color = ThemeManager.keyboardPalette(context).keyPressHighlight
+        activePaint.color = ThemeManager.toolbarActiveColor(context)
+        val design = ThemeManager.keyboardSkin(context)
+        activeTint = design?.let { ThemeManager.keyboardPalette(context).activeBackground }
         addButton(R.drawable.ic_grid_4, R.string.tool_menu, tint) { listener?.onMenu() }
         tools.forEach { tool ->
-            addButton(tool.icon, tool.title, tint) { listener?.onTool(tool) }.isSelected = tool in active
+            val button = addButton(tool.icon, tool.title, tint) { listener?.onTool(tool) }
+            button.isSelected = tool in active
+            if (button.isSelected) activeTint?.let(button::setColorFilter)
         }
         listOfNotNull(flagged, pinned).forEach {
-            it.setColorFilter(tint)
+            it.setColorFilter(tint, PorterDuff.Mode.SRC_IN)
             addView(it)
         }
     }
@@ -72,7 +78,7 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
     private fun addButton(icon: Int, title: Int, tint: Int, onClick: () -> Unit): ImageButton {
         val button = ImageButton(context)
         button.setImageResource(icon)
-        button.setColorFilter(tint)
+        button.setColorFilter(tint, PorterDuff.Mode.SRC_IN)
         button.contentDescription = context.getString(title)
         button.scaleType = ImageView.ScaleType.CENTER
         button.setBackgroundResource(android.R.drawable.list_selector_background)

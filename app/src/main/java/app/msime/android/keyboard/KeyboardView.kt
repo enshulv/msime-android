@@ -10,10 +10,12 @@
  */
 package app.msime.android.keyboard
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
@@ -29,7 +31,7 @@ import androidx.core.graphics.ColorUtils
 import app.msime.android.R
 import app.msime.android.input.InputFeedbacks
 import app.msime.android.settings.SettingsStore
-import app.msime.android.theme.Fonts
+import app.msime.android.skin.SkinDesign
 import app.msime.android.theme.ThemeManager
 import java.util.Locale
 
@@ -117,6 +119,8 @@ class KeyboardView : View {
             field = value
             spoken.changed()
         }
+    private var skin: SkinDrawing? = null
+    val skinDesign: SkinDesign? get() = skin?.design
 
     private var keyPopup: KeyPopup? = null
     private lateinit var settings: SettingsStore
@@ -197,8 +201,8 @@ class KeyboardView : View {
     }
 
     private fun loadFonts(context: Context) {
-        regularTypeface = Fonts.regular(context)
-        mediumTypeface = Fonts.medium(context)
+        regularTypeface = ThemeManager.keyboardTypeface(context, false)
+        mediumTypeface = ThemeManager.keyboardTypeface(context, true)
         textPaint.typeface = regularTypeface
         subPaint.typeface = regularTypeface
     }
@@ -246,13 +250,19 @@ class KeyboardView : View {
         colorAccentPressed = ColorUtils.compositeColors(pal.keyPressHighlight, pal.accentKeyBackground)
         colorOnAccent = pal.accentKeyText
         colorText = pal.keyText
-        colorSub = pal.altKeyText
+        useSkin(ThemeManager.keyboardSkin(context))
+        colorSub = if (skin == null) pal.altKeyText else pal.candidateComment
         colorFnText = pal.altKeyText
         colorIcon = pal.keyText
         colorKeyShadow = pal.keyShadow
         colorSpace = pal.spaceBar
         colorSpacePressed = ColorUtils.compositeColors(pal.keyPressHighlight, pal.spaceBar)
         subPaint.color = colorSub
+    }
+
+    private fun useSkin(design: SkinDesign?) {
+        if (design == skin?.design) return
+        skin = design?.let { SkinDrawing(it, resources.displayMetrics.density) }
     }
 
     fun setListener(listener: Listener?) {
@@ -293,6 +303,7 @@ class KeyboardView : View {
 
     fun setLayout(layout: KeyboardLayout) {
         this.layout = layout
+        skin?.forgetMotions()
         rows = layout.rows()
         keyRects.clear()
         for (row in rows) {
@@ -363,126 +374,21 @@ class KeyboardView : View {
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val cornerHints = layout.cornerHints
         val drawRect = RectF()
+        val now = SystemClock.uptimeMillis()
         for (r in rows.indices) {
             for (c in rows[r].indices) {
                 val key = rows[r][c]
-                val cell = keyRects[r][c]
-                appearanceRect(cell, drawRect)
-                val pressed = key === pressedKey
-                val circle = "circle" == key.icon
-                val isEnter = key.action == KeyAction.Enter
-                val isSpace = key.action == KeyAction.Space
-                val radius = keyRadiusPx
-                val bgColor = if (circle || isEnter) {
-                    if (pressed) colorAccentPressed else colorAccent
-                } else if (isSpace) {
-                    if (pressed) colorSpacePressed else colorSpace
-                } else if (key.function) {
-                    if (pressed) colorFnPressed else colorFn
-                } else {
-                    if (pressed) colorKeyPressed else colorKey
-                }
-                if (keyBorder && !keyBorderStroke) {
-                    paint.color = colorKeyShadow
-                    canvas.drawRoundRect(
-                        drawRect.left,
-                        drawRect.top + dp(1f),
-                        drawRect.right,
-                        drawRect.bottom + dp(1f),
-                        radius,
-                        radius,
-                        paint
-                    )
-                }
-                paint.color = bgColor
-                canvas.drawRoundRect(drawRect, radius, radius, paint)
-                if (keyBorder && keyBorderStroke) {
-                    strokePaint.style = Paint.Style.STROKE
-                    strokePaint.strokeWidth = maxOf(1f, dp(1f))
-                    strokePaint.color = colorKeyShadow
-                    canvas.drawRoundRect(drawRect, radius, radius, strokePaint)
-                }
-
-                if ("emoji_comma" == key.icon) {
-                    drawEmojiComma(canvas, drawRect, printed(key))
-                    continue
-                }
-                if ("shift" == key.icon && composingChinese) {
-                    textPaint.color = colorFnText
-                    textPaint.typeface = regularTypeface
-                    textPaint.textSize = sp(22f)
-                    val sfm = textPaint.fontMetrics
-                    canvas.drawText(
-                        "词",
-                        drawRect.centerX(),
-                        drawRect.centerY() - (sfm.ascent + sfm.descent) / 2f,
-                        textPaint
-                    )
-                    continue
-                }
-                if (key.icon.isNotEmpty() && !circle && !namesLanguage(key)) {
-                    val icon = if (isEnter) enterIcon else key.icon
-                    val iconColor = if (circle || isEnter) {
-                        colorOnAccent
-                    } else if (key.function) {
-                        colorFnText
-                    } else {
-                        colorIcon
-                    }
-                    drawIcon(canvas, icon, drawRect, iconColor)
-                    continue
-                }
-                val textColor = if (circle || isEnter) {
-                    colorOnAccent
-                } else if (key.function) {
-                    colorFnText
-                } else {
-                    colorText
-                }
-                textPaint.color = textColor
-                textPaint.typeface = regularTypeface
-                val cx = drawRect.centerX()
-                val cy = drawRect.centerY()
-                var label = printed(key)
-                if (isSpace) label = languageLabel
-                if (namesLanguage(key)) label = languageBadge
-                if (shiftActive) label = shifted(key.action, label)
-                if (cornerHints && key.subLabel.isNotEmpty() && key.action is KeyAction.Letter) {
-                    subPaint.color = colorSub
-                    subPaint.typeface = regularTypeface
-                    subPaint.textSize = sp(11f)
-                    canvas.drawText(cornerSymbol(key), drawRect.right - dp(6f), drawRect.top + dp(14f), subPaint)
-                    textPaint.textSize = sp(26f)
-                    val fm = textPaint.fontMetrics
-                    canvas.drawText(label, cx, cy - (fm.ascent + fm.descent) / 2f, textPaint)
-                } else if (!cornerHints && key.subLabel.isNotEmpty() && !key.function) {
-                    subPaint.color = colorSub
-                    subPaint.typeface = regularTypeface
-                    subPaint.textSize = sp(10f)
-                    val lift = labelLift(drawRect.height())
-                    textPaint.textSize = sp(24f)
-                    val fm = textPaint.fontMetrics
-                    canvas.drawText(label, cx, cy - dp(5f) - lift - (fm.ascent + fm.descent) / 2f, textPaint)
-                    canvas.drawText(hint(key), cx, cy + dp(SUB_LABEL_BASELINE_DP) - lift, subPaint)
-                } else {
-                    var textSize = 26f
-                    if ("?123" == key.label) {
-                        textSize = 18f
-                    } else if (isSpace) {
-                        textSize = 13f
-                    } else if (key.function || namesLanguage(key)) {
-                        textSize = 18f
-                    } else if (label.length > 2) {
-                        textSize = 14f
-                    }
-                    textPaint.textSize = sp(textSize)
-                    val fm = textPaint.fontMetrics
-                    canvas.drawText(label, cx, cy - (fm.ascent + fm.descent) / 2f, textPaint)
-                }
+                appearanceRect(keyRects[r][c], drawRect)
+                val saved = canvas.save()
+                skin?.pose(canvas, key, drawRect, now)
+                drawKey(canvas, key, drawRect)
+                canvas.restoreToCount(saved)
             }
         }
+        val skin = skin ?: return
+        skin.halos(canvas, now, strokePaint, colorAccent, ::findRect)
+        if (skin.moving(now)) postInvalidateOnAnimation()
     }
 
     private fun labelLift(keyHeight: Float): Float {
@@ -490,13 +396,143 @@ class KeyboardView : View {
         return crampedLabelLift(keyHeight, subPaint.fontMetrics.descent, dp(SUB_LABEL_BASELINE_DP))
     }
 
-    private fun drawEmojiComma(canvas: Canvas, rect: RectF, mark: String) {
+    private fun drawFace(canvas: Canvas, key: KeyboardLayouts.Key, drawRect: RectF) {
+        val pressed = key === pressedKey
+        val circle = "circle" == key.icon
+        val isEnter = key.action == KeyAction.Enter
+        val isSpace = key.action == KeyAction.Space
+        val radius = keyRadiusPx
+        val bgColor = if (circle || isEnter) {
+            if (pressed) colorAccentPressed else colorAccent
+        } else if (isSpace) {
+            if (pressed) colorSpacePressed else colorSpace
+        } else if (key.function) {
+            if (pressed) colorFnPressed else colorFn
+        } else {
+            if (pressed) colorKeyPressed else colorKey
+        }
+        if (keyBorder && !keyBorderStroke) {
+            paint.color = colorKeyShadow
+            canvas.drawRoundRect(
+                drawRect.left,
+                drawRect.top + dp(1f),
+                drawRect.right,
+                drawRect.bottom + dp(1f),
+                radius,
+                radius,
+                paint
+            )
+        }
+        paint.color = bgColor
+        canvas.drawRoundRect(drawRect, radius, radius, paint)
+        if (keyBorder && keyBorderStroke) {
+            strokePaint.style = Paint.Style.STROKE
+            strokePaint.strokeWidth = maxOf(1f, dp(1f))
+            strokePaint.color = colorKeyShadow
+            canvas.drawRoundRect(drawRect, radius, radius, strokePaint)
+        }
+    }
+
+    private fun drawKey(canvas: Canvas, key: KeyboardLayouts.Key, drawRect: RectF) {
+        val cornerHints = layout.cornerHints
+        val circle = "circle" == key.icon
+        val isEnter = key.action == KeyAction.Enter
+        val isSpace = key.action == KeyAction.Space
+        val skin = skin
+        val skinned = skin?.key(canvas, key, drawRect, shiftActive && !composingChinese)
+        if (skin == null) drawFace(canvas, key, drawRect)
+        val functionText = skinned?.ink ?: colorFnText
+        val textColor = skinned?.ink ?: if (circle || isEnter) {
+            colorOnAccent
+        } else if (key.function) {
+            colorFnText
+        } else {
+            colorText
+        }
+
+        if ("emoji_comma" == key.icon) {
+            drawEmojiComma(canvas, drawRect, printed(key), if (skin == null) colorFnText else colorSub, functionText)
+            return
+        }
+        if ("shift" == key.icon && composingChinese) {
+            textPaint.color = functionText
+            textPaint.typeface = regularTypeface
+            textPaint.textSize = sp(22f)
+            val sfm = textPaint.fontMetrics
+            drawLabel(canvas, "词", drawRect.centerX(), drawRect.centerY() - (sfm.ascent + sfm.descent) / 2f, textPaint)
+            return
+        }
+        if (key.icon.isNotEmpty() && !circle && !namesLanguage(key)) {
+            val icon = if (isEnter) enterIcon else key.icon
+            val iconColor = skinned?.ink ?: if (circle || isEnter) {
+                colorOnAccent
+            } else if (key.function) {
+                colorFnText
+            } else {
+                colorIcon
+            }
+            drawIcon(canvas, icon, drawRect, iconColor)
+            return
+        }
+        textPaint.color = if (skin != null && isSpace) colorSub else textColor
+        textPaint.typeface = regularTypeface
+        val cx = drawRect.centerX()
+        val cy = drawRect.centerY()
+        var label = printed(key)
+        if (isSpace) label = languageLabel
+        if (namesLanguage(key)) label = languageBadge
+        if (shiftActive) label = shifted(key.action, label)
+        if (cornerHints && key.subLabel.isNotEmpty() && key.action is KeyAction.Letter) {
+            subPaint.color = colorSub
+            subPaint.typeface = regularTypeface
+            subPaint.textSize = sp(11f)
+            drawCorner(canvas, cornerSymbol(key), drawRect)
+            textPaint.textSize = sp(26f)
+            val fm = textPaint.fontMetrics
+            drawLabel(canvas, label, cx, cy - (fm.ascent + fm.descent) / 2f, textPaint)
+        } else if (!cornerHints && key.subLabel.isNotEmpty() && !key.function) {
+            subPaint.color = colorSub
+            subPaint.typeface = regularTypeface
+            subPaint.textSize = sp(10f)
+            val lift = labelLift(drawRect.height())
+            textPaint.textSize = sp(24f)
+            val fm = textPaint.fontMetrics
+            drawLabel(canvas, label, cx, cy - dp(5f) - lift - (fm.ascent + fm.descent) / 2f, textPaint)
+            drawLabel(canvas, hint(key), cx, cy + dp(SUB_LABEL_BASELINE_DP) - lift, subPaint)
+        } else {
+            var textSize = 26f
+            if ("?123" == key.label) {
+                textSize = 18f
+            } else if (isSpace) {
+                textSize = 13f
+            } else if (key.function || namesLanguage(key)) {
+                textSize = 18f
+            } else if (label.length > 2) {
+                textSize = 14f
+            }
+            textPaint.textSize = sp(textSize)
+            val fm = textPaint.fontMetrics
+            drawLabel(canvas, label, cx, cy - (fm.ascent + fm.descent) / 2f, textPaint)
+        }
+    }
+
+    private fun drawLabel(canvas: Canvas, label: String, x: Float, baseline: Float, ink: Paint) {
+        skin?.label(canvas, label, x, baseline, ink) ?: canvas.drawText(label, x, baseline, ink)
+    }
+
+    private fun drawCorner(canvas: Canvas, symbol: String, rect: RectF) {
+        val x = rect.right - dp(6f)
+        val baseline = rect.top + dp(14f)
+        skin?.corner(canvas, symbol, x, baseline, subPaint) ?: canvas.drawText(symbol, x, baseline, subPaint)
+    }
+
+    private fun drawEmojiComma(canvas: Canvas, rect: RectF, mark: String, moodColor: Int, markColor: Int) {
         val mood = iconMood
         if (mood != null) {
             val size = dp(18f)
             val cx = rect.centerX()
             val cy = rect.top + dp(17f)
-            mood.setTint(colorFnText)
+            mood.setTint(moodColor)
             mood.setBounds(
                 Math.round(cx - size / 2),
                 Math.round(cy - size / 2),
@@ -505,11 +541,11 @@ class KeyboardView : View {
             )
             mood.draw(canvas)
         }
-        textPaint.color = colorFnText
+        textPaint.color = markColor
         textPaint.typeface = regularTypeface
         textPaint.textSize = sp(18f)
         val fm = textPaint.fontMetrics
-        canvas.drawText(mark, rect.centerX(), rect.bottom - dp(8f) - fm.descent, textPaint)
+        drawLabel(canvas, mark, rect.centerX(), rect.bottom - dp(8f) - fm.descent, textPaint)
     }
 
     private fun drawIcon(canvas: Canvas, icon: String, rect: RectF, color: Int) {
@@ -654,6 +690,7 @@ class KeyboardView : View {
         pressedKey = key
         if (key == null) return
         pressedRect = findRect(key)
+        skin?.press(key, SystemClock.uptimeMillis(), ValueAnimator.areAnimatorsEnabled())
         InputFeedbacks.haptic(this, false)
         InputFeedbacks.sound(context, soundEffectFor(key))
         val popup = keyPopup
@@ -733,6 +770,7 @@ class KeyboardView : View {
         val swipe = swipeAction
         val longPress = longPressFired
         val wasRepeating = repeating
+        key?.let { skin?.release(it, SystemClock.uptimeMillis()) }
         pressedKey = null
         pressedRect = null
         repeating = false
@@ -764,6 +802,7 @@ class KeyboardView : View {
         pointer = NO_POINTER
         mainHandler.removeCallbacks(longPressRunnable)
         mainHandler.removeCallbacks(repeatRunnable)
+        pressedKey?.let { skin?.release(it, SystemClock.uptimeMillis()) }
         pressedKey = null
         pressedRect = null
         repeating = false

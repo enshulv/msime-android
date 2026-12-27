@@ -2,7 +2,6 @@
 <resources>
     <string name="skins_title">My skins</string>
     <string name="skins_summary">Pick a skin for the light and the dark keyboard, import and export skin files</string>
-    <string name="skins_not_drawn_yet">The keyboard cannot use skins yet. What you pick here is kept for later</string>
     <string name="skins_light">Light keyboard</string>
     <string name="skins_dark">Dark keyboard</string>
     <string name="skins_built_in">Built-in colors</string>
@@ -37,4 +36,5 @@
     <string name="skins_unreadable_file">This skin file cannot be read. Choose a JSON file exported by this app</string>
     <string name="section_skins_entry">Keyboard theme</string>
     <string name="synonyms_skins">skin,appearance,theme,import skin</string>
+    <string name="skins_photo_too_large">%1$d skins have photos with too many pixels. They were added, but the photo will not show.</string>
 </resources>

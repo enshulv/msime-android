@@ -16,6 +16,7 @@ fun OnlineFeature.title(): Int = when (this) {
     OnlineFeature.TRANSLATION -> R.string.consent_translation
     OnlineFeature.VOICE -> R.string.consent_voice
     OnlineFeature.SYNC -> R.string.consent_sync
+    OnlineFeature.COMMUNITY -> R.string.consent_community
     OnlineFeature.UPDATE -> R.string.check_update
     OnlineFeature.DOWNLOAD -> R.string.download
 }
@@ -26,6 +27,7 @@ private fun OnlineFeature.sends(): Int = when (this) {
     OnlineFeature.TRANSLATION -> R.string.consent_sends_translation
     OnlineFeature.VOICE -> R.string.consent_sends_voice
     OnlineFeature.SYNC -> R.string.consent_sends_sync
+    OnlineFeature.COMMUNITY -> R.string.consent_sends_community
     OnlineFeature.UPDATE -> R.string.check_update
     OnlineFeature.DOWNLOAD -> R.string.download
 }

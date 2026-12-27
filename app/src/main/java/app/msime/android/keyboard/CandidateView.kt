@@ -29,6 +29,7 @@ import app.msime.android.settings.SettingsStore
 import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 import kotlin.math.abs
+import kotlin.math.min
 
 class CandidateView : View {
     interface Listener {
@@ -153,6 +154,8 @@ class CandidateView : View {
         iconChevronRight = ContextCompat.getDrawable(context, R.drawable.ic_material_chevron_right)
     }
 
+    private var chosenLook: ChosenLook? = null
+
     private fun loadFonts(context: Context) {
         regularTypeface = Fonts.regular(context)
         mediumTypeface = Fonts.medium(context)
@@ -196,6 +199,7 @@ class CandidateView : View {
         colorArrow = pal.candidateText
         colorHighlight = pal.keyPressHighlight
         colorBar = pal.barColor
+        chosenLook = ChosenLook.of(context)
         dividerPaint.color = colorDivider
     }
 
@@ -360,6 +364,7 @@ class CandidateView : View {
     private fun paint(canvas: Canvas) {
         val w = width.toFloat()
         val h = height.toFloat()
+        if (chosenLook != null && (candidates.isNotEmpty() || preedit.isNotEmpty())) canvas.drawColor(colorBar)
         val multiPage = !fitsOnOnePage()
         val rightReserve = rightReserve(multiPage)
         val leftReserve = leftReserve(page)
@@ -422,7 +427,17 @@ class CandidateView : View {
             val slot = RectF(left, 0f, right, h)
             slots.add(slot)
             val chosen = allIndex == pages.selected(highlighted)
-            if (allIndex == pressedIndex || i == marked || (chosen && style.firstBackground)) {
+            val note = if (showComment && cellWidth > dp(48f)) comment(candidate) else ""
+            val hasComment = note.isNotEmpty()
+            val look = chosenLook
+            val touched = allIndex == pressedIndex || i == marked
+            if (look != null) {
+                val full = h - 2 * (inset + dp(4f))
+                val tall = if (hasComment) full else min(full, dp(28f))
+                val box = RectF(slot.left, (h - tall) / 2f, slot.right, (h + tall) / 2f)
+                box.inset(dp(2f), 0f)
+                look.paint(canvas, box, chosen, touched, dp(9f), dp(6f))
+            } else if (touched || (chosen && style.firstBackground)) {
                 paint.color = ColorUtils.compositeColors(colorHighlight, colorBar)
                 canvas.drawRect(slot, paint)
             }
@@ -442,10 +457,9 @@ class CandidateView : View {
                 labelPaint.textSize = resources.smallTextSize(9f)
                 canvas.drawText(number, left + dp(4f), inset + dp(15f), labelPaint)
             }
-            textPaint.color = style.textColor(chosen, colorText)
+            textPaint.color = style.textColor(chosen, look?.takeIf { chosen }?.text ?: colorText)
             val padding = prepareText(allIndex)
-            val note = if (showComment && cellWidth > dp(48f)) comment(candidate) else ""
-            val hasComment = note.isNotEmpty()
+            if (look != null && chosen) textPaint.typeface = mediumTypeface
             val fm = textPaint.fontMetrics
             var cy = h / 2f - (fm.ascent + fm.descent) / 2f
             if (hasComment) cy -= dp(6f)
