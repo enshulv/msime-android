@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
 import app.msime.android.handwriting.FakeRecognizer
 import app.msime.android.handwriting.RecognizerStatus
@@ -27,6 +28,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.shadows.ShadowInputMethodManager
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN")
@@ -189,5 +193,29 @@ class HandwritingFeatureTest {
         assertFalse("导入" in labels())
         feature.closed()
         assertEquals(0, watching)
+    }
+
+    @Test
+    @Config(shadows = [CountingInputMethodPicker::class])
+    fun switchingInputMethodFromAnUnusableRecognizerOpensTheSystemPicker() {
+        CountingInputMethodPicker.shown = 0
+        recognizer.current = RecognizerStatus.Unavailable
+        open()
+
+        press("切换输入法")
+
+        assertEquals(1, CountingInputMethodPicker.shown)
+    }
+}
+
+@Implements(InputMethodManager::class)
+class CountingInputMethodPicker : ShadowInputMethodManager() {
+    @Implementation
+    fun showInputMethodPicker() {
+        shown++
+    }
+
+    companion object {
+        var shown = 0
     }
 }

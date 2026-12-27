@@ -7,7 +7,10 @@ import app.msime.android.net.Harness
 import app.msime.android.net.NetRefusal
 import app.msime.android.net.SocketPeer
 import app.msime.android.net.save
+import app.msime.android.settings.AsrProvider
 import app.msime.android.settings.SecretKeys
+import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.VoiceSettings
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.file.Files
@@ -332,5 +335,29 @@ class DoubaoTest {
     private companion object {
         val TOKEN = SecretKeys.VoiceInputAsrTokenDoubao.KEY
         val APP_ID = SecretKeys.VoiceInputAsrAppKey.KEY
+    }
+
+    @Test
+    fun theNumberPunctuationAndSmoothingSettingsReachTheRequest() {
+        FakeSocketServer().use { server ->
+            val voice = VoiceSettings(net.settings)
+            voice.setAsrProvider(AsrProvider.DOUBAO)
+            voice.setAsrEndpoint(server.url)
+            store.save(SecretKeys.VoiceInputAsrTokenDoubao.KEY, "token-1", server.url)
+            val services = VoiceServices(voice, store, net.client, { it.run() }, scheduler)
+
+            fun asked(itn: Boolean, punctuation: Boolean, smoothing: Boolean): List<Boolean> {
+                net.settings.setBool(SettingKeys.VoiceInputDoubaoEnableItn.STORAGE, itn)
+                net.settings.setBool(SettingKeys.VoiceInputDoubaoEnablePunc.STORAGE, punctuation)
+                net.settings.setBool(SettingKeys.VoiceInputDoubaoEnableDdc.STORAGE, smoothing)
+                services.plan(false).recognizer.open(sink)
+                val request = firstRequest(server).getJSONObject("request")
+                return listOf("enable_itn", "enable_punc", "enable_ddc").map(request::getBoolean)
+            }
+
+            for (changed in listOf(listOf(false, true, false), listOf(true, false, false), listOf(true, true, true))) {
+                assertEquals(changed, asked(changed[0], changed[1], changed[2]))
+            }
+        }
     }
 }

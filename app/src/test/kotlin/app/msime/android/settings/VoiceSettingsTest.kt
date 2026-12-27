@@ -44,6 +44,13 @@ class VoiceSettingsTest {
     }
 
     @Test
+    fun choosingMiniMaxFillsInItsAddressAndModel() {
+        voice.setAsrProvider(AsrProvider.MINIMAX)
+        assertEquals("https://api.minimax.cn/v1/speech_to_text", voice.asrEndpoint)
+        assertEquals("asr-1.0", voice.asrModel)
+    }
+
+    @Test
     fun aChangedEndpointOrModelSurvivesSwitching() {
         voice.setAsrProvider(AsrProvider.OPENAI)
         voice.setAsrEndpoint("https://my.host/v1/audio/transcriptions")

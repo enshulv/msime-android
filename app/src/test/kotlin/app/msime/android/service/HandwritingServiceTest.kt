@@ -72,6 +72,48 @@ class HandwritingServiceTest {
         writing.listener!!.onKeyboard()
     }
 
+    private fun writeTwelveLongCandidates(keyboard: ServiceHarness): KeyboardPanel {
+        val words = "甲乙丙丁戊己庚辛壬癸子丑".mapIndexed { index, c -> "$c".repeat(5) to (20f - index) }
+        val model = syntheticModel(*words.toTypedArray()).inputStream()
+        assertEquals(InstallResult.INSTALLED, optionalResources(application).import(HANDWRITING_SIMPLIFIED, model))
+        val panel = keyboard.service.panelHost.available.single { it.title == "手写" }
+        open(keyboard, panel)
+        val writing = (panel.view as ViewGroup).getChildAt(0) as HandwritingPanel
+        writing.listener!!.onStroke(stroke(1 to 1, 9 to 9))
+        awaitCandidates(panel, 12)
+        return panel
+    }
+
+    @Test
+    fun aCandidateOnTheSecondPageOfTheStripCanBePicked() {
+        switchOn()
+        val field = Editors.direct("")
+        val keyboard = ServiceHarness(editor = field)
+        val words = writeTwelveLongCandidates(keyboard).candidates()
+        val strip = keyboard.candidateStrip
+
+        strip.nextPage()
+        assertEquals(1, strip.page)
+        val first = strip.pages.start(1)!!
+        keyboard.keys.onCandidateSelected(first)
+
+        assertEquals(words[first], field.text)
+    }
+
+    @Test
+    fun expandingShowsEveryHandwritingCandidateAndTheLastCanBePicked() {
+        switchOn()
+        val field = Editors.direct("")
+        val keyboard = ServiceHarness(editor = field)
+        val words = writeTwelveLongCandidates(keyboard).candidates()
+
+        keyboard.keys.onExpand()
+        assertEquals(words, keyboard.expandedView.visibleCandidates().map { it.text })
+        keyboard.keys.onCandidateSelected(words.lastIndex)
+
+        assertEquals(words.last(), field.text)
+    }
+
     @Test
     fun backspaceInTheExpandedGridRemovesStrokesBeforeItTouchesTheText() {
         switchOn()
