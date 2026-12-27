@@ -27,7 +27,7 @@
     <string name="released_data_polish">没有润色服务 %1$s，或地址对不上</string>
     <string name="released_data_secret">密钥需要重新填写：%1$s</string>
     <string name="released_data_translation">旧版配过翻译服务：本应用没有替你选服务，要用请到「设置 → 整句与联网」里选；没带过来的密钥另有一行写明要重新填写</string>
-    <string name="released_data_ai">这个版本还没有 AI 辅助，原来的配置仍在旧文件里</string>
+    <string name="released_data_ai">旧版的 AI 辅助开关和账号没有带过来：要用请到「设置 → 整句与联网」里打开「AI 联想」，在同页的「AI 服务商与密钥」里填写</string>
     <string name="released_data_settings">设置</string>
     <string name="released_data_secrets">服务密钥</string>
     <string name="released_data_words">用户词</string>

@@ -5,12 +5,8 @@
  */
 package app.msime.android.home
 
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.provider.Settings
-import android.view.inputmethod.InputMethodInfo
-import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
 import app.msime.android.R
 import app.msime.android.dictionary.DictionaryActivity
@@ -23,6 +19,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class HomeActivity : RestylingActivity() {
     private lateinit var rows: LinearLayout
+    private lateinit var status: SetupStatus
     private val lookAgain = Runnable { refreshRows() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,6 +29,7 @@ class HomeActivity : RestylingActivity() {
         val toolbar: MaterialToolbar = findViewById(R.id.toolbar)
         toolbar.setTitle(R.string.app_name)
         rows = findViewById(R.id.home_rows)
+        status = SetupStatus(this, findViewById(R.id.setup_status), TraditionalDisplay(this)::apply)
     }
 
     override fun onResume() {
@@ -39,29 +37,23 @@ class HomeActivity : RestylingActivity() {
         refreshRows()
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && setupState() != status.shown) refreshRows()
+    }
+
     override fun onPause() {
         rows.removeCallbacks(lookAgain)
         super.onPause()
-    }
-
-    private fun isImeEnabled(): Boolean {
-        val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager? ?: return false
-        val list: List<InputMethodInfo>? = imm.enabledInputMethodList
-        return list.orEmpty().any { it.packageName == packageName }
-    }
-
-    private fun isImeSelected(): Boolean {
-        val selected = Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
-            ?: return false
-        return selected.startsWith("$packageName/")
     }
 
     private fun refreshRows() {
         rows.removeAllViews()
         ReleasedNoticeCard(this, lookAgain).addTo(rows)
         SingleEditionGuide(this, ::refreshRows).addTo(rows)
-        val enabled = isImeEnabled()
-        val selected = isImeSelected()
+        status.refresh()
+        val enabled = status.shown != SetupState.NOT_ENABLED
+        val selected = status.shown == SetupState.READY
         rows.addView(
             Ui.row(
                 this,
@@ -69,7 +61,7 @@ class HomeActivity : RestylingActivity() {
                 (if (enabled) getString(R.string.home_done_mark) else "") + getString(R.string.home_enable),
                 getString(if (enabled) R.string.home_enabled else R.string.home_enable_summary),
                 Ui.chevron(this)
-            ) { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }
+            ) { openKeyboardList() }
         )
         rows.addView(
             Ui.row(
@@ -78,10 +70,7 @@ class HomeActivity : RestylingActivity() {
                 (if (selected) getString(R.string.home_done_mark) else "") + getString(R.string.home_select),
                 getString(if (selected) R.string.home_selected else R.string.home_select_summary),
                 Ui.chevron(this)
-            ) {
-                val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager?
-                imm?.showInputMethodPicker()
-            }
+            ) { pickKeyboard() }
         )
         rows.addView(
             Ui.row(
