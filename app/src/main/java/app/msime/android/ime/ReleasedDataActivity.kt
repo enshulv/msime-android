@@ -91,7 +91,8 @@ class ReleasedDataActivity : SubPageActivity() {
         }
         if (released) upgradeRecords(this).closeReleasedNotice()
         val failed = upgrade.failures().keys
-        val missing = upgrade.unsupported().filter(NoteKind.Companion::isShown).sorted().map(::describe).distinct()
+        val missing = upgrade.unsupported().filter(NoteKind.Companion::isShown).sorted()
+            .map { describe(it, released) }.distinct()
         if (!released) {
             line(getString(R.string.released_data_none))
             line(getString(R.string.released_data_how_to_export))
@@ -105,7 +106,7 @@ class ReleasedDataActivity : SubPageActivity() {
         for (category in unforsaken) line(failure(upgrade, category, upgrade.failures().getValue(category)))
         for (item in missing) line(item)
         val notices = upgrade.notices().filter(NoteKind.Companion::isShown)
-        for (notice in notices.sorted().map(::describe).distinct()) line(notice)
+        for (notice in notices.sorted().map { describe(it, released) }.distinct()) line(notice)
         for (note in phraseNotes(this, upgrade) + translationNotes(this, upgrade)) line(note)
         if (offersPhraseSwitch(this, upgrade)) {
             button(R.string.released_data_phrases_setting) {
@@ -274,18 +275,20 @@ class ReleasedDataActivity : SubPageActivity() {
         if (!isDestroyed) show()
     }
 
-    private fun describe(item: String): String {
+    private fun describe(item: String, released: Boolean): String {
         val raw = item.substringAfter(':')
         val detail = if (raw == "?") getString(R.string.released_data_uncounted) else raw
         return when (val wording = NoteKind.of(item)?.wording) {
-            is NoteWording.Message -> getString(wording.text, detail)
+            is NoteWording.Message -> getString(if (released) wording.text else wording.withOldDataGone, detail)
 
             NoteWording.StatisticsReset ->
                 getString(R.string.released_data_statistics_reset, statisticNames(detail))
 
             NoteWording.KeptOff -> keptOff(detail)
 
-            NoteWording.Unshown, null -> getString(R.string.released_data_unexplained)
+            NoteWording.Unshown, null -> getString(
+                if (released) R.string.released_data_unexplained else R.string.released_data_unexplained_gone
+            )
         }
     }
 

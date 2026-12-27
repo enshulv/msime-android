@@ -19,7 +19,7 @@ private val IN_SERVICES = R.string.released_gap_services
 private val IN_SCHEMES = R.string.released_gap_schemes
 
 internal sealed interface NoteWording {
-    class Message(@StringRes val text: Int) : NoteWording
+    class Message(@StringRes val text: Int, @StringRes val withOldDataGone: Int = text) : NoteWording
 
     object StatisticsReset : NoteWording
 
@@ -28,7 +28,8 @@ internal sealed interface NoteWording {
     object Unshown : NoteWording
 }
 
-private fun message(@StringRes text: Int) = NoteWording.Message(text)
+private fun message(@StringRes text: Int, @StringRes withOldDataGone: Int = text) =
+    NoteWording.Message(text, withOldDataGone)
 
 internal enum class NoteKind(
     val stored: String,
@@ -36,22 +37,30 @@ internal enum class NoteKind(
     @StringRes val group: Int,
     val blocksRemoval: Boolean
 ) {
-    BROKEN_FILE("broken_file", message(R.string.released_data_broken_file), IN_SETTINGS, false),
+    BROKEN_FILE(
+        "broken_file",
+        message(
+            R.string.released_data_broken_file,
+            R.string.released_data_broken_file_gone
+        ),
+        IN_SETTINGS,
+        false
+    ),
     BROKEN_DEVICE_SETTINGS(
         "broken_file:android-settings.json",
-        message(R.string.released_data_broken_device),
+        message(R.string.released_data_broken_device, R.string.released_data_broken_device_gone),
         IN_SETTINGS,
         false
     ),
     BROKEN_SKIN_LIBRARY(
         "broken_file:CustomSkins/library.json",
-        message(R.string.released_data_broken_skins),
+        message(R.string.released_data_broken_skins, R.string.released_data_broken_skins_gone),
         IN_SETTINGS,
         true
     ),
     OLD_SETTINGS_UNREADABLE(
         "old_settings_unreadable",
-        message(R.string.released_data_old_settings_unreadable),
+        message(R.string.released_data_old_settings_unreadable, R.string.released_data_old_settings_unreadable_gone),
         IN_SETTINGS,
         false
     ),
@@ -89,7 +98,15 @@ internal enum class NoteKind(
     CATEGORIES("categories", message(R.string.released_data_categories), IN_COMMON, false),
     STATISTICS("statistics", NoteWording.StatisticsReset, IN_STATISTICS, false),
     STATISTICS_AUTH("statistics_auth", message(R.string.released_data_statistics_auth), IN_STATISTICS, false),
-    SHUANGPIN_COPIES_OWED("shuangpin_copies_owed", message(R.string.released_data_shuangpin_owed), IN_PHRASES, false),
+    SHUANGPIN_COPIES_OWED(
+        "shuangpin_copies_owed",
+        message(
+            R.string.released_data_shuangpin_owed,
+            R.string.released_data_shuangpin_owed_gone
+        ),
+        IN_PHRASES,
+        false
+    ),
     PHRASE_SLOTS("phrase_slots", message(R.string.released_data_phrase_slots), IN_PHRASES, false),
     POSITIONS_UNCONVERTED(
         "positions_unconverted",
@@ -97,7 +114,15 @@ internal enum class NoteKind(
         IN_PHRASES,
         false
     ),
-    BROKEN_PHRASE_TABLE("broken_phrase_table", message(R.string.released_data_broken_phrase_table), IN_PHRASES, true),
+    BROKEN_PHRASE_TABLE(
+        "broken_phrase_table",
+        message(
+            R.string.released_data_broken_phrase_table,
+            R.string.released_data_broken_phrase_table_gone
+        ),
+        IN_PHRASES,
+        true
+    ),
     PACKS_OFF("packs_off", message(R.string.released_data_packs_off), IN_PHRASES, false),
     PHRASE_TABLES_MERGED(
         "phrase_tables_merged",
@@ -110,8 +135,16 @@ internal enum class NoteKind(
     ASR("asr", message(R.string.released_data_asr), IN_SERVICES, false),
     POLISH("polish", message(R.string.released_data_polish), IN_SERVICES, false),
     FEATURE_TRANSLATION("feature:translation", message(R.string.released_data_translation), IN_SERVICES, false),
-    FEATURE_AI("feature:ai", message(R.string.released_data_ai), IN_SERVICES, false),
-    TRANSLATION_AI("translation_ai", message(R.string.released_data_translation_ai), IN_SERVICES, false),
+    FEATURE_AI("feature:ai", message(R.string.released_data_ai, R.string.released_data_ai_gone), IN_SERVICES, false),
+    TRANSLATION_AI(
+        "translation_ai",
+        message(
+            R.string.released_data_translation_ai,
+            R.string.released_data_translation_ai_gone
+        ),
+        IN_SERVICES,
+        false
+    ),
     SCHEME("scheme", message(R.string.released_data_scheme), IN_SCHEMES, false),
     KEYBOARD("keyboard", message(R.string.released_data_keyboard), IN_SCHEMES, false),
     FUZZY("fuzzy", message(R.string.released_data_fuzzy), IN_SCHEMES, false),
@@ -121,7 +154,7 @@ internal enum class NoteKind(
     NINE_KEY_SYMBOLS("nine_key_symbols", message(R.string.released_data_nine_key_symbols), IN_SCHEMES, false),
     BROKEN_HELPCODE_PACK(
         "broken_helpcode_pack",
-        message(R.string.released_data_broken_helpcode_pack),
+        message(R.string.released_data_broken_helpcode_pack, R.string.released_data_broken_helpcode_pack_gone),
         IN_SCHEMES,
         false
     ),
@@ -138,7 +171,15 @@ internal enum class NoteKind(
     OTHER_FILES("other_files", message(R.string.released_data_other_files), IN_OTHER, false),
     WEBDAV_UNUSED("webdav_unused", message(R.string.released_data_webdav_unused), IN_OTHER, false),
     KEPT_OFF("kept_off", NoteWording.KeptOff, IN_OTHER, false),
-    PACKS_KEPT_OUT("packs_kept_out", message(R.string.released_data_packs_kept_out), IN_OTHER, false),
+    PACKS_KEPT_OUT(
+        "packs_kept_out",
+        message(
+            R.string.released_data_packs_kept_out,
+            R.string.released_data_packs_kept_out_gone
+        ),
+        IN_OTHER,
+        false
+    ),
     BACKUP_PARTIAL("backup:partial", message(R.string.released_data_partial), IN_OTHER, false),
     EDITION_JAPANESE("edition:japanese", message(R.string.released_data_japanese_words), IN_OTHER, false),
     EDITION_ZHUYIN("edition:zhuyin", message(R.string.released_data_zhuyin_words), IN_OTHER, false),

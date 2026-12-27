@@ -10,6 +10,8 @@ import app.msime.android.R
 import app.msime.android.settings.ReleasedGaps
 import app.msime.android.settings.upgradeRecords
 import app.msime.android.upgrade.Category
+import app.msime.android.upgrade.NoteKind
+import app.msime.android.upgrade.NoteWording
 import app.msime.android.upgrade.UpgradeRunner
 import java.io.File
 import org.junit.After
@@ -208,5 +210,39 @@ class ReleasedDataStateTest {
 
         assertTrue("有一项旧数据没有带过来，旧数据还留着" in shown)
         assertFalse(context.getString(R.string.released_data_remove) in shown)
+    }
+
+    @Test
+    fun onceTheOldDataIsGoneNothingSaysItIsStillThere() {
+        File(context.filesDir, "bootstrap").deleteRecursively()
+        val kinds = NoteKind.values()
+            .filter { it.wording is NoteWording.Message || it == NoteKind.DISABLED_PHRASES }
+        settle(unsupported = kinds.map { if (':' in it.stored) it.stored else "${it.stored}:2" }.toSet())
+
+        val shown = texts(open().window.decorView)
+
+        assertTrue(context.getString(R.string.released_data_none) in shown)
+        val claims = listOf("还留着", "原文件没动", "旧文件没动", "旧文件里", "原样保留", "自动补上")
+        assertTrue(
+            shown.filter { line -> claims.any(line::contains) }.toString(),
+            shown.none { line ->
+                claims.any(line::contains)
+            }
+        )
+        for (start in listOf("旧版皮肤库读不出来", "有 2 个短语表读不出来", "有 2 个辅助码表读不出来", "旧版的设置文件读不出")) {
+            assertTrue(start, shown.any { it.startsWith(start) })
+        }
+        assertTrue(shown.any { "旧版插件包" in it })
+        assertTrue("有一项旧数据没有带过来" in shown)
+    }
+
+    @Test
+    fun theTwoPluginLinesSayWhichPluginsEachOneCounts() {
+        settle(unsupported = setOf("plugins:1", "packs_kept_out:2"))
+
+        val shown = texts(open().window.decorView)
+
+        assertTrue("$shown", shown.any { it.startsWith("有 1 个本应用不认得种类的旧版插件") })
+        assertTrue("$shown", shown.any { it.startsWith("有 2 个本应用支持种类的旧版插件包") })
     }
 }

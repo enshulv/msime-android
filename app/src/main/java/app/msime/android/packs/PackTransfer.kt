@@ -101,8 +101,15 @@ private fun PackStore.carried(kind: PackKind, directory: File): Carried? {
     return Carried(kind, directory, names)
 }
 
-private fun sameContent(pack: Carried, here: File): Boolean =
-    visibleFiles(here) == pack.names && pack.names.all { sameBytes(File(pack.directory, it), File(here, it)) }
+private fun sameContent(pack: Carried, here: File): Boolean = holds(here, pack.directory, pack.names)
+
+private fun holds(here: File, source: File, names: List<String>): Boolean =
+    visibleFiles(here) == names && names.all { sameBytes(File(source, it), File(here, it)) }
+
+fun nothingLostKeeping(here: File, other: File): Boolean {
+    val names = visibleFiles(other) ?: return false
+    return names.isEmpty() || holds(here, other, names)
+}
 
 fun sameBytes(first: File, second: File): Boolean {
     if (first.length() != second.length()) return false

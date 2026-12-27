@@ -290,4 +290,17 @@ class LegacyPacksTest {
 
         assertEquals(setOf("packs_kept_out:1"), keptOut(upgrade))
     }
+
+    @Test
+    fun hiddenFilesAndEmptyFoldersDoNotMakeAPackDifferent() {
+        installed("phrase_table/my-a", phraseManifest("my-a"), ".DS_Store" to "x".toByteArray())
+        File(old.files, "bootstrap/state/plugins/phrase_table/my-a/empty").mkdirs()
+        here("phrase_table/my-a", phraseManifest("my-a"), ".nomedia" to "")
+        File(old.files, "bootstrap/state/plugins/phrase_table/my-b").mkdirs()
+        here("phrase_table/my-b", phraseManifest("my-b"))
+
+        val upgrade = old.run()
+
+        assertEquals(emptySet<String>(), keptOut(upgrade))
+    }
 }

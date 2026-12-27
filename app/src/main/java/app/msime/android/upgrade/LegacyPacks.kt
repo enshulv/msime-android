@@ -9,8 +9,8 @@ import app.msime.android.packs.PackKind
 import app.msime.android.packs.PackManifest
 import app.msime.android.packs.PackPhrase
 import app.msime.android.packs.PackStore
+import app.msime.android.packs.nothingLostKeeping
 import java.io.File
-import java.nio.file.Files
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -83,7 +83,7 @@ internal fun packsNotHeldHere(legacy: LegacyData, files: File): Int {
         File(legacy.plugins, kind.id).listFiles().orEmpty()
             .filter { it.isDirectory && !it.name.startsWith(".") }
             .count { old ->
-                val asPack = sameContent(old, store.directory(kind, old.name))
+                val asPack = nothingLostKeeping(store.directory(kind, old.name), old)
                 val asTable = kind == PackKind.HELPCODE && runCatching {
                     codeTables.export(old.name)?.contentEquals(helpcodeData(old).readBytes()) == true
                 }.getOrDefault(false)
@@ -91,14 +91,3 @@ internal fun packsNotHeldHere(legacy: LegacyData, files: File): Int {
             }
     }
 }
-
-private fun sameContent(old: File, here: File): Boolean = runCatching {
-    val wanted = contentOf(old)
-    val held = contentOf(here)
-    wanted.keys == held.keys && wanted.all { (path, file) -> file.readBytes().contentEquals(held[path]?.readBytes()) }
-}.getOrDefault(false)
-
-private fun contentOf(directory: File): Map<String, File> = directory.walk()
-    .onEnter { !Files.isSymbolicLink(it.toPath()) }
-    .filter { it.isFile && !Files.isSymbolicLink(it.toPath()) }
-    .associateBy { it.relativeTo(directory).invariantSeparatorsPath }

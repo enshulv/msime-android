@@ -27,9 +27,11 @@
     <string name="released_data_asr">没有语音识别服务 %1$s</string>
     <string name="released_data_polish">没有润色服务 %1$s，或地址对不上</string>
     <string name="released_data_unexplained">有一项旧数据没有带过来，旧数据还留着</string>
+    <string name="released_data_unexplained_gone">有一项旧数据没有带过来</string>
     <string name="released_data_secret">密钥需要重新填写：%1$s</string>
     <string name="released_data_translation">旧版配过翻译服务：本应用没有替你选服务，要用请到「设置 → 整句与联网」里选；没带过来的密钥另有一行写明要重新填写</string>
     <string name="released_data_ai">旧版选的 AI 服务商本应用没有，原来的配置仍在旧文件里；要用请到「设置 → 整句与联网」里打开「AI 联想」，再到同页的「AI 服务商与密钥」里另选一家</string>
+    <string name="released_data_ai_gone">旧版选的 AI 服务商本应用没有；要用请到「设置 → 整句与联网」里打开「AI 联想」，再到同页的「AI 服务商与密钥」里另选一家</string>
     <string name="released_data_settings">设置</string>
     <string name="released_data_secrets">服务密钥</string>
     <string name="released_data_words">用户词</string>
@@ -82,10 +84,11 @@
     <string name="released_data_backup_skins">备份里有 %1$s 套皮肤没有带过来</string>
     <string name="released_data_backup_skins_brought">备份里的 %1$s 套皮肤已搬过来。旧版备份不含皮肤里的照片，要保留照片请直接覆盖安装或重新选图</string>
     <string name="released_data_broken_skins">旧版皮肤库读不出来，里面的皮肤没有接过来，原文件没动</string>
+    <string name="released_data_broken_skins_gone">旧版皮肤库读不出来，里面的皮肤没有接过来</string>
     <string name="released_data_skins_skipped">皮肤有 %1$s 个读不出来或放不下，没有接过来</string>
     <string name="released_data_imported_skins">导入的候选窗皮肤 %1$s 个没有接过来</string>
     <string name="released_data_replies">社区收藏的回复 %1$s 条已经存下，现在还用不上</string>
-    <string name="released_data_plugins">插件 %1$s 个没有接过来</string>
+    <string name="released_data_plugins">有 %1$s 个本应用不认得种类的旧版插件没有接过来</string>
     <string name="released_data_mentions">@ 名单与联系人 %1$s 条没有接过来</string>
     <string name="released_data_clocks">世界时钟城市没有接过来</string>
     <string name="released_data_habits">整句联想习惯 %1$s 条没有接过来</string>
@@ -133,13 +136,18 @@
     <string name="released_data_waiting">“%1$s”还没轮到：要等词库等其他数据先导入成功，下次启动接着试</string>
     <string name="released_data_waiting_settings">“%1$s”还没轮到：要等设置导入完，下次启动接着试</string>
     <string name="released_data_broken_file">旧文件 %1$s 读不出来，里面的设置按默认处理，原文件没动</string>
+    <string name="released_data_broken_file_gone">旧文件 %1$s 读不出来，里面的设置按默认处理</string>
     <string name="released_data_broken_device">旧文件 %1$s 读不出来，里面的设置按默认处理，原文件没动。因为读不出旧版的无痕设置，学习和剪贴板历史先关着，要用请打开</string>
+    <string name="released_data_broken_device_gone">旧文件 %1$s 读不出来，里面的设置按默认处理。因为读不出旧版的无痕设置，学习和剪贴板历史先关着，要用请打开</string>
     <string name="released_data_how_to_export">旧版还在的话：打开旧版的「备份与恢复」，点「导出备份」，再回到这里选那个文件。卸载旧版前先导出。</string>
-    <string name="released_data_packs_kept_out">有 %1$s 个旧版插件包的内容没有带过来，旧数据还留着</string>
+    <string name="released_data_packs_kept_out">有 %1$s 个本应用支持种类的旧版插件包的内容没有带过来，旧数据还留着</string>
+    <string name="released_data_packs_kept_out_gone">有 %1$s 个本应用支持种类的旧版插件包的内容没有带过来</string>
     <string name="released_data_packs_off">有 %1$s 个插件包搬进了「我的插件」，都没有启用。读不出原来开着哪些，要用的话在那里开启</string>
     <string name="released_data_phrase_tables_merged">原来开着的 %1$s 个短语表早先已经并进快捷短语，「我的插件」里同名的保持关闭</string>
     <string name="released_data_broken_phrase_table">有 %1$s 个短语表读不出来，没有启用，旧文件没动</string>
+    <string name="released_data_broken_phrase_table_gone">有 %1$s 个短语表读不出来，没有启用</string>
     <string name="released_data_broken_helpcode_pack">有 %1$s 个辅助码表读不出来，没有搬，旧文件没动</string>
+    <string name="released_data_broken_helpcode_pack_gone">有 %1$s 个辅助码表读不出来，没有搬</string>
     <string name="released_data_nine_key_symbols">自定义的九键符号表（%1$s 张）没有搬</string>
     <string-array name="released_factory_phrases" translatable="false">
         <item>好的，收到</item>
@@ -172,9 +180,12 @@
     <string name="released_data_phrases_capital">直接打大写 K 现在按原样输入字母，不会进快捷短语，请从上面的菜单进</string>
     <string name="released_data_ai_key">AI 联想的密钥已带过来，要用请到设置里打开</string>
     <string name="released_data_translation_ai">用 AI 做候选翻译的设置没有带过来，原来的配置仍在旧文件里；要用请到「设置 → 整句与联网」里把译文来源选成 AI</string>
+    <string name="released_data_translation_ai_gone">用 AI 做候选翻译的设置没有带过来；要用请到「设置 → 整句与联网」里把译文来源选成 AI</string>
     <string name="released_data_ai_key_unplaced">有一个 AI 密钥分不清属于哪个服务，没有带过来，请重新填写</string>
     <string name="released_data_old_settings_unreadable">旧版的设置文件读不出：外观主题、自定义翻译服务和九宫格符号有没有改过没法清点，旧文件原样保留</string>
+    <string name="released_data_old_settings_unreadable_gone">旧版的设置文件读不出：外观主题、自定义翻译服务和九宫格符号有没有改过没法清点</string>
     <string name="released_data_shuangpin_owed">读不出旧版设置，不知道你是否用双拼。固定过位置的词在全拼上已经固定好，双拼键位上的还没有；旧设置读得出时会自动补上</string>
+    <string name="released_data_shuangpin_owed_gone">读不出旧版设置，不知道你是否用双拼。固定过位置的词在全拼上已经固定好，双拼键位上的没有</string>
     <string name="released_data_retry_first">还有没搬成的内容，先重试。确实不要了，逐项点「不要了」之后才能清理旧版数据。</string>
     <string name="released_data_forsake">「%1$s」不要了</string>
     <string name="released_data_dictionaries">停用的词库</string>
