@@ -1,6 +1,7 @@
 package app.msime.android.home
 
 import android.text.InputType
+import android.text.format.Formatter
 import android.widget.EditText
 import android.widget.LinearLayout
 import androidx.appcompat.app.AlertDialog
@@ -12,6 +13,7 @@ import app.msime.android.services.sync.SyncDevice
 import app.msime.android.services.sync.SyncOutcome
 import app.msime.android.services.sync.SyncSchedule
 import app.msime.android.services.sync.SyncServices
+import app.msime.android.services.sync.modelsFailed
 import app.msime.android.services.sync.needsConsent
 import app.msime.android.settings.BooleanSetting
 import app.msime.android.settings.IntSetting
@@ -53,7 +55,10 @@ class SyncActivity : DataPage(R.string.sync_title) {
         action(actions, R.string.sync_devices) { refresh() }
         service.lastFailure()?.let {
             val time = DateFormat.getDateTimeInstance().format(Date(it.atMillis))
-            val reason = if (it.needsConsent) getString(R.string.consent_needed) else it.reason
+            val reason = when {
+                it.needsConsent -> getString(R.string.consent_needed)
+                else -> it.modelsFailed?.let { count -> getString(R.string.sync_models_failed, count) } ?: it.reason
+            }
             note(getString(R.string.sync_last_failure, time, reason))
         }
     }
@@ -153,13 +158,15 @@ class SyncActivity : DataPage(R.string.sync_title) {
             R.string.sync_keep,
             SettingKeys.SyncKeepSnapshots
         ) { it.coerceIn(SettingKeys.SyncKeepSnapshots.MIN, SettingKeys.SyncKeepSnapshots.MAX) }
-        switchRow(
-            card,
-            R.string.sync_models,
-            SettingKeys.SyncIncludeModels
-        )
+        switchRow(card, R.string.sync_models, SettingKeys.SyncIncludeModels, modelsNote())
         switchRow(card, R.string.sync_skins, SettingKeys.SyncIncludeSkins, getString(R.string.sync_skins_note))
         note(getString(R.string.sync_without_packs))
+    }
+
+    private fun modelsNote(): String {
+        val bytes = service.modelBytes()
+        if (bytes == 0L) return getString(R.string.sync_models_none)
+        return getString(R.string.sync_models_note, Formatter.formatFileSize(this, bytes))
     }
 
     private fun switchRow(card: LinearLayout, title: Int, setting: BooleanSetting, note: String? = null) {

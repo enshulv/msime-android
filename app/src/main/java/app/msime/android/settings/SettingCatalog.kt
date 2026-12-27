@@ -6121,7 +6121,7 @@ object SettingCatalog {
         SettingEntry(
             key = "sync.include_models",
             storage = "sync.include_models",
-            title = "快照包含模型",
+            title = "在远端保存模型和词典",
             scope = SettingScope.SERVICE,
             control = SettingControl.Switch(default = false),
             page = null,

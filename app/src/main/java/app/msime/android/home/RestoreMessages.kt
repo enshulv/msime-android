@@ -5,6 +5,7 @@ import app.msime.android.R
 import app.msime.android.data.backup.ArchiveProblem
 import app.msime.android.data.backup.BackupContent
 import app.msime.android.data.backup.DictionaryImport
+import app.msime.android.data.backup.ModelCounts
 import app.msime.android.data.backup.Restore
 import app.msime.android.data.backup.RestoreStep
 import app.msime.android.data.backup.Written
@@ -65,6 +66,7 @@ internal fun Context.describe(result: Restore): String = when (result) {
         if (result.packs.skipped > 0) lines.add(getString(R.string.backup_packs_skipped, result.packs.skipped))
         if (result.packs.kept > 0) lines.add(getString(R.string.backup_packs_kept, result.packs.kept))
         if (result.packs.off > 0) lines.add(getString(R.string.backup_packs_off, result.packs.off))
+        lines.addAll(modelLines(result.models))
         if (result.proxyIgnored) lines.add(getString(R.string.backup_proxy_ignored))
         if (result.refill.isNotEmpty()) {
             val names = result.refill.joinToString(getString(R.string.data_list_separator)) { refill ->
@@ -94,6 +96,14 @@ internal fun Context.describe(result: DictionaryImport): String = getString(
     }
 )
 
+private fun Context.modelLines(counts: ModelCounts): List<String> = listOfNotNull(
+    counts.failed.takeIf { it > 0 }?.let { getString(R.string.backup_models_failed, it) },
+    counts.noSpace.takeIf { it > 0 }?.let { getString(R.string.backup_models_no_space, it) },
+    counts.unknown.takeIf { it > 0 }?.let { getString(R.string.backup_models_unknown, it) },
+    counts.busy.takeIf { it > 0 }?.let { getString(R.string.backup_models_busy, it) },
+    getString(R.string.backup_models_unlisted).takeIf { counts.unlisted }
+)
+
 private fun stepName(step: RestoreStep) = when (step) {
     RestoreStep.SETTINGS -> R.string.backup_step_settings
     RestoreStep.USER_DATA -> R.string.backup_step_user_data
@@ -102,6 +112,7 @@ private fun stepName(step: RestoreStep) = when (step) {
     RestoreStep.DICTIONARY -> R.string.backup_step_dictionary
     RestoreStep.SKINS -> R.string.backup_step_skins
     RestoreStep.PACKS -> R.string.backup_step_packs
+    RestoreStep.MODELS -> R.string.content_models
 }
 
 private fun problemName(problem: ArchiveProblem) = when (problem) {

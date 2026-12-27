@@ -46,10 +46,30 @@ interface PacksSource {
     val packs: PacksPort
 }
 
+data class ModelCounts(
+    val failed: Int = 0,
+    val noSpace: Int = 0,
+    val unknown: Int = 0,
+    val busy: Int = 0,
+    val unlisted: Boolean = false
+) {
+    operator fun plus(other: ModelCounts) = ModelCounts(
+        failed + other.failed,
+        noSpace + other.noSpace,
+        unknown + other.unknown,
+        busy + other.busy,
+        unlisted || other.unlisted
+    )
+}
+
+fun interface ModelsPort {
+    fun restore(directory: File): ModelCounts
+}
+
 data class Refill(val id: String, val host: String?)
 
 fun interface SecretsPort {
     fun needRefill(): List<Refill>
 }
 
-class BackupLocations(val files: File, val models: File, val scratch: File)
+class BackupLocations(val files: File, val scratch: File)

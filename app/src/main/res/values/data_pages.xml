@@ -36,7 +36,7 @@
     <string name="backup_step_settings">设置</string>
     <string name="backup_step_user_data">用户词库</string>
     <string name="backup_step_statistics">输入统计</string>
-    <string name="backup_step_files">自定义文件与模型</string>
+    <string name="backup_step_files">自定义文件</string>
     <string name="backup_step_dictionary">词库文本</string>
     <string name="windows_confirm">只导入备份里的词库文本。设置、统计、词库数据库、皮肤和模型不会读取。删过的词如果在这些文件里，会被重新加回。</string>
     <string name="windows_imported">词库已导入</string>
@@ -64,7 +64,9 @@
     <string name="sync_s3_secret_key">SecretKey</string>
     <string name="sync_interval">自动上传间隔（分钟，0 为手动）</string>
     <string name="sync_keep">保留快照份数</string>
-    <string name="sync_models">快照包含模型</string>
+    <string name="sync_models">在远端保存模型和词典</string>
+    <string name="sync_models_none">本机没有装可下载的模型和词典。开启后装好的会在远端单独保存，不放进快照；远端为本机存过的，下次上传时删掉。</string>
+    <string name="sync_models_note">本机装着 %1$s 的模型和词典。开启后它们在远端单独保存，不放进快照，远端已有的不重传；自动上传时只在不计费网络传它们。恢复时先恢复设置和词库，再逐个下载。在本机删掉的，远端那份下次上传时也删掉。关掉开关后，已经存上去的留在远端。</string>
     <string name="sync_uploaded_without_skins">已上传，但有 %1$d 套皮肤读不出，没有进快照。</string>
     <string name="sync_skins">同步带皮肤</string>
     <string name="sync_skins_note">每套带照片的皮肤约多 0.5 MB，每次上传都是整包。</string>
@@ -131,9 +133,16 @@
     <string name="content_packs">插件包</string>
     <string name="backup_step_packs">插件包</string>
     <string name="backup_holds_packs">备份包含「我的插件」里装的插件包和它们的启用状态。</string>
+    <string name="backup_without_models">备份不带下载或导入的模型和词典。换手机后重新下载或导入，或用同步并打开「在远端保存模型和词典」。</string>
     <string name="backup_exported_without_packs">已导出，但有 %1$d 个插件包读不出或装不下，没有进备份。</string>
     <string name="backup_packs_skipped">有 %1$d 个插件包读不出或装不下，已跳过。</string>
     <string name="backup_packs_kept">有 %1$d 个插件包本机已有同标识而内容不同的，保留本机的，没有装。</string>
     <string name="backup_packs_off">有 %1$d 个插件包装上了但没有启用：同时启用的数量已到上限。</string>
     <string name="sync_without_packs">插件包不随同步上传；换手机时用备份与恢复带过去。</string>
+    <string name="sync_models_failed">有 %1$d 项模型或词典没传上去。</string>
+    <string name="backup_models_failed">有 %1$d 项模型或词典下载、校验或安装失败。</string>
+    <string name="backup_models_no_space">有 %1$d 项模型或词典因空间不足没装。</string>
+    <string name="backup_models_unknown">有 %1$d 项模型或词典这个版本认不出。</string>
+    <string name="backup_models_busy">有 %1$d 项模型或词典正在下载，没从备份装。</string>
+    <string name="backup_models_unlisted">没能读出远端保存的模型和词典。</string>
 </resources>

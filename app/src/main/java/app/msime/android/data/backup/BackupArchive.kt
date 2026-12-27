@@ -47,14 +47,16 @@ class BackupArchive(val limits: BackupLimits = BackupLimits()) {
         val pending = File(target.absoluteFile.parentFile, target.name + ".part")
         return try {
             val items = files.map { measure(it) }
-            ZipOutputStream(pending.outputStream()).use { zip ->
-                zip.putNextEntry(ZipEntry(BackupPaths.MANIFEST))
-                zip.write(BackupManifest.encode(items).toByteArray())
-                zip.closeEntry()
-                for (file in files) {
-                    zip.putNextEntry(ZipEntry(file.path))
-                    file.source.inputStream().use { it.copyTo(zip) }
+            pending.outputStream().use { file ->
+                ZipOutputStream(file).use { zip ->
+                    zip.putNextEntry(ZipEntry(BackupPaths.MANIFEST))
+                    zip.write(BackupManifest.encode(items).toByteArray())
                     zip.closeEntry()
+                    for (entry in files) {
+                        zip.putNextEntry(ZipEntry(entry.path))
+                        entry.source.inputStream().use { it.copyTo(zip) }
+                        zip.closeEntry()
+                    }
                 }
             }
             val verified = verify(pending)

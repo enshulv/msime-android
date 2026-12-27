@@ -7,6 +7,12 @@ data class SyncFailure(val atMillis: Long, val reason: String)
 
 val SyncFailure.needsConsent: Boolean get() = reason == NetRefusal.NEEDS_CONSENT.name
 
+private const val MODELS_FAILED = "models "
+
+internal fun modelFailure(count: Int) = "$MODELS_FAILED$count"
+
+val SyncFailure.modelsFailed: Int? get() = reason.removePrefix(MODELS_FAILED).takeIf { it != reason }?.toIntOrNull()
+
 internal class SyncJournal(private val file: File) {
     @Synchronized
     fun record(failure: SyncFailure) {

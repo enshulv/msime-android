@@ -126,7 +126,7 @@ why = "下载到文件与发送请求体"
 
 [[exempt]]
 file = "resources/OptionalResources"
-functions = ["download", "import"]
+functions = ["download", "import", "installUnpacked"]
 why = "按需下载与导入的资源"
 
 [[exempt]]
@@ -298,6 +298,11 @@ why = "应用备份带走和装回插件包，由使用者发起，不含输入�
 file = "home/PackImport"
 functions = ["stagePack"]
 why = "把使用者选的插件包复制到缓存里解开"
+
+[[exempt]]
+file = "services/ModelBackup"
+functions = ["pack", "unpack", "restore"]
+why = "把装好的模型与词典打包上传、从备份或远端恢复时解开安装：写的不是输入内容"
 
 [[exempt_package]]
 package = "upgrade"

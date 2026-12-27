@@ -36,8 +36,12 @@ internal fun Activity.describeSync(outcome: SyncOutcome<*>): String = when (outc
 
 internal fun Activity.describeUpload(outcome: SyncOutcome<Written>): String = when {
     outcome !is SyncOutcome.Done -> describeSync(outcome)
-    outcome.value.skinsLeftOut > 0 -> getString(R.string.sync_uploaded_without_skins, outcome.value.skinsLeftOut)
-    else -> getString(R.string.sync_uploaded)
+
+    else -> listOfNotNull(
+        outcome.value.skinsLeftOut.takeIf { it > 0 }?.let { getString(R.string.sync_uploaded_without_skins, it) }
+            ?: getString(R.string.sync_uploaded),
+        outcome.value.modelsFailed.takeIf { it > 0 }?.let { getString(R.string.sync_models_failed, it) }
+    ).joinToString("\n")
 }
 
 internal fun Activity.describeConnection(status: ConnectionStatus): String = when (status) {

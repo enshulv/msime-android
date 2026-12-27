@@ -15,6 +15,7 @@ import app.msime.android.data.backup.StatisticsBackup
 import app.msime.android.data.backup.UserDataBackup
 import app.msime.android.data.backup.mainEngineThread
 import app.msime.android.data.statistics.StatisticsStore
+import app.msime.android.resources.optionalResources
 import app.msime.android.settings.LocalizedCatalog
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
@@ -33,7 +34,6 @@ object Backups {
             ),
             BackupLocations(
                 application.filesDir,
-                File(application.filesDir, "models"),
                 BackupScratch(application.cacheDir).directory
             ),
             secrets = secrets,
@@ -49,7 +49,8 @@ object Backups {
                 mainEngineThread
             ),
             skins = (application as? SkinsSource)?.skins,
-            packs = (application as? PacksSource)?.packs
+            packs = (application as? PacksSource)?.packs,
+            models = ModelBackup(optionalResources(application))
         )
     }
 

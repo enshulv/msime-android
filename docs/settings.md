@@ -243,7 +243,7 @@
 | `sync.auto_upload_minutes` | 0 | 15 到 1440，另可取 0 | 自动上传间隔（分钟，0 为手动） | [backup-and-sync](features/backup-and-sync.md) |
 | `sync.backend` | off | off, webdav, s3 | 同步后端 | [backup-and-sync](features/backup-and-sync.md) |
 | `sync.enabled` | 关 |  | 同步 | [backup-and-sync](features/backup-and-sync.md) |
-| `sync.include_models` | 关 |  | 快照包含模型 | [backup-and-sync](features/backup-and-sync.md) |
+| `sync.include_models` | 关 |  | 在远端保存模型和词典 | [backup-and-sync](features/backup-and-sync.md) |
 | `sync.include_skins` | 关 |  | 同步带皮肤 | [backup-and-sync](features/backup-and-sync.md) |
 | `sync.keep_snapshots` | 5 | 1 到 20 | 保留快照份数 | [backup-and-sync](features/backup-and-sync.md) |
 | `sync.s3_access_key` |  |  | S3 AccessKey | [backup-and-sync](features/backup-and-sync.md) |

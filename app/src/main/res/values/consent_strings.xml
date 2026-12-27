@@ -12,7 +12,7 @@
     <string name="consent_sends_ai">分好音节的拼音、本输入框里最近上屏的文字（最多 1024 字节）、提示词和候选数量会发给所选服务商；选择器服务商另外收到本地候选词。</string>
     <string name="consent_sends_translation">屏幕上可见、本地词库没有释义的候选词会发给所选翻译服务。</string>
     <string name="consent_sends_voice">录音发给你选的识别服务商；开启文本润色时，识别出的文字再发给润色服务商。</string>
-    <string name="consent_sends_sync">同步会上传设置、词库等数据，凭据不会上传。</string>
+    <string name="consent_sends_sync">同步会上传设置、词库等数据；打开「在远端保存模型和词典」后还会上传装好的模型和词典。凭据不会上传。</string>
     <string name="consent_sends_community">浏览社区会把页码、搜索词和分类发给社区服务器，请求里另带应用名和版本号。不需要登录，也不发送输入内容和设备型号。</string>
     <string name="consent_via_proxy">不带密钥时经自定义代理 %1$s 发出（不加密，代理看得见内容）</string>
 </resources>

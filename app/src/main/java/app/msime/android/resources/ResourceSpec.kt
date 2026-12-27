@@ -16,7 +16,8 @@ sealed interface Unpack {
 
     class Zip(val members: List<ZipMember>) : Unpack
 
-    class TarBz2(val fileNames: List<String>, val unpackedLimit: Long) : Unpack
+    class TarBz2(val fileNames: List<String>, val unpackedLimit: Long, val digests: Map<String, String> = emptyMap()) :
+        Unpack
 }
 
 enum class ImportRule { MATCHES_DIGEST, PASSES_CHECK }

@@ -50,10 +50,10 @@ class SyncScheduleTest {
     }
 
     @Test
-    fun modelsRequireAnUnmeteredNetwork() {
+    fun theModelSwitchDoesNotMakeUserDataWaitForAnUnmeteredNetwork() {
         val job = apply(*on, "sync.auto_upload_minutes" to 1, "sync.include_models" to true)!!
         assertEquals(15 * 60_000L, job.intervalMillis)
-        assertEquals(JobInfo.NETWORK_TYPE_UNMETERED, job.networkType)
+        assertEquals(JobInfo.NETWORK_TYPE_ANY, job.networkType)
     }
 
     @Test

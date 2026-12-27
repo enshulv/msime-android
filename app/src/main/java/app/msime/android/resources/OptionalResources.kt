@@ -15,8 +15,10 @@ import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executor
+import java.util.zip.ZipEntry
 import java.util.zip.ZipException
 import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 
 enum class FetchResult { DONE, FAILED, TOO_LARGE, CANCELLED }
 
@@ -27,6 +29,8 @@ fun interface ResourceFetcher {
 private const val CURRENT = "current"
 private const val GENERATION = "g"
 private const val STAGING = "staging"
+private const val CONTENT = "content"
+private const val BUNDLE = "bundle"
 private const val LICENCE_FILE = "COPYING"
 
 private class Counted(input: InputStream, private val consumed: (Long) -> Unit) : FilterInputStream(input) {
@@ -75,6 +79,7 @@ class OptionalResources(
     private data class Stamp(val path: String, val bytes: Long, val modified: Long)
 
     private val verdicts = ConcurrentHashMap<Stamp, Boolean>()
+    private val fingerprints = ConcurrentHashMap<Stamp, String>()
     private val running = ConcurrentHashMap<String, Job>()
     private val listeners = ConcurrentHashMap<String, CopyOnWriteArrayList<() -> Unit>>()
     private val commit = Any()
@@ -113,6 +118,44 @@ class OptionalResources(
         }
         verdicts[stamp] = matches
         return matches
+    }
+
+    fun usableFiles(id: String): List<File> {
+        val spec = spec(id)
+        val ready = ready(id) ?: return emptyList()
+        if (spec.verifiedBeforeLoad && !verify(id, ready.file(spec.requiredFiles.first()))) return emptyList()
+        return ready.directory.listFiles().orEmpty().filter { it.isFile }.sortedBy { it.name }
+    }
+
+    fun fingerprint(id: String): String? {
+        val files = usableFiles(id).ifEmpty { return null }
+        val listed = files.joinToString("") { file ->
+            "${file.name}:${fingerprints.computeIfAbsent(stamp(file)) { digest(file.inputStream()) }}\n"
+        }
+        return digest(listed.byteInputStream())
+    }
+
+    fun fileNames(id: String): List<String> = when (val unpack = spec(id).unpack) {
+        is Unpack.Single -> listOf(unpack.fileName)
+        is Unpack.Zip -> unpack.members.map { it.fileName }
+        is Unpack.TarBz2 -> unpack.fileNames
+    }
+
+    fun unpackedLimit(id: String): Long {
+        val spec = spec(id)
+        return when (val unpack = spec.unpack) {
+            is Unpack.Single -> if (spec.importRule == ImportRule.PASSES_CHECK) spec.sizeLimit else spec.bytes
+            is Unpack.Zip -> spec.sizeLimit * unpack.members.size
+            is Unpack.TarBz2 -> unpack.unpackedLimit
+        }
+    }
+
+    fun installCopies(id: String): Int = if (spec(id).unpack is Unpack.Zip) 3 else 2
+
+    fun installUnpacked(id: String, source: File): InstallResult = when (val unpack = spec(id).unpack) {
+        is Unpack.Single -> importFile(id, File(source, unpack.fileName))
+        is Unpack.Zip -> importFile(id, bundle(unpack, source))
+        is Unpack.TarBz2 -> adopt(spec(id), unpack, source)
     }
 
     fun check(id: String) {
@@ -166,6 +209,50 @@ class OptionalResources(
                 else -> publish(spec, incoming, staging, job)
             }
         }
+    }
+
+    private fun importFile(id: String, file: File): InstallResult =
+        if (file.isFile) file.inputStream().use { import(id, it) } else InstallResult.INVALID
+
+    private fun bundle(layout: Unpack.Zip, source: File): File {
+        val archive = File(source, BUNDLE)
+        archive.outputStream().use { file ->
+            ZipOutputStream(file).use { zip ->
+                for (member in layout.members) {
+                    val part = File(source, member.fileName).takeIf { it.isFile } ?: continue
+                    zip.putNextEntry(ZipEntry(BUNDLE + member.suffix))
+                    part.inputStream().use { it.copyTo(zip) }
+                    zip.closeEntry()
+                }
+            }
+        }
+        return archive
+    }
+
+    private fun adopt(spec: ResourceSpec, layout: Unpack.TarBz2, source: File): InstallResult {
+        val job = Job(spec.bytes)
+        if (running.putIfAbsent(spec.id, job) != null) return InstallResult.BUSY
+        return attempt(spec.id, job) { staging -> adoptInto(spec, layout, source, staging, job) }
+    }
+
+    private fun adoptInto(
+        spec: ResourceSpec,
+        layout: Unpack.TarBz2,
+        source: File,
+        staging: File,
+        job: Job
+    ): InstallResult {
+        val content = File(staging, CONTENT)
+        if (!content.mkdirs()) return InstallResult.STORAGE
+        for (name in layout.fileNames) {
+            val from = File(source, name)
+            if (!from.isFile) return InstallResult.INVALID
+            val to = File(content, name)
+            val fits = from.inputStream().use { copyWithinLimit(it, to, spec.sizeLimit, job) }
+            if (!fits) return InstallResult.TOO_LARGE
+            if (sha256(to, job) != layout.digests[name]) return InstallResult.DIGEST_MISMATCH
+        }
+        return seal(spec, content, staging, job)
     }
 
     fun cancel(id: String) {
@@ -259,7 +346,7 @@ class OptionalResources(
     }
 
     private fun publish(spec: ResourceSpec, incoming: File, staging: File, job: Job): InstallResult {
-        val content = File(staging, "content")
+        val content = File(staging, CONTENT)
         if (!content.mkdirs()) return InstallResult.STORAGE
         val length = incoming.length()
         job.unpacking(length, length * 2)
@@ -268,7 +355,10 @@ class OptionalResources(
             is Unpack.Zip -> unpack(unpack, incoming, content, spec.sizeLimit, job)
             is Unpack.TarBz2 -> unpack(unpack, incoming, content, spec.sizeLimit, job)
         }
-        if (failure != null) return failure
+        return failure ?: seal(spec, content, staging, job)
+    }
+
+    private fun seal(spec: ResourceSpec, content: File, staging: File, job: Job): InstallResult {
         if (!spec.requiredFiles.all { File(content, it).isFile }) return InstallResult.INVALID
         if (!spec.check(File(content, spec.requiredFiles.first()))) return InstallResult.INVALID
         return synchronized(commit) {

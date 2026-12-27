@@ -41,7 +41,7 @@ class PhraseWeightRoundTripTest {
 
         val repository = BackupRepository(
             SettingsTransfer(SettingsStore(context), { it() }, emptyList()),
-            BackupLocations(scratch(), scratch().resolve("models"), scratch()),
+            BackupLocations(scratch(), scratch()),
             SecretBindings(CredentialStore(scratch(), PlainCipher), SettingsStore(context)),
             if (keepsUserData) UserDataBackup(directory, Executor { it.run() }) else null,
             null,
@@ -56,7 +56,7 @@ class PhraseWeightRoundTripTest {
 
         fun archive(): File {
             val bytes = ByteArrayOutputStream()
-            assertNotNull(repository.export(bytes, false))
+            assertNotNull(repository.export(bytes))
             return scratch().resolve("out.zip").also { it.writeBytes(bytes.toByteArray()) }
         }
     }

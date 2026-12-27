@@ -15,7 +15,7 @@ class BackupScratch(private val cache: File) {
     fun clear() {
         remove(directory) { it.isDirectory && it.name.startsWith(STAGING_PREFIX) }
         remove(cache) { it.isFile && IMPORTED.matches(it.name) }
-        remove(syncDirectory) { it.isFile && DOWNLOADED.matches(it.name) }
+        remove(syncDirectory) { DOWNLOADED.matches(it.name) }
     }
 
     private fun remove(folder: File, ours: (File) -> Boolean) {
@@ -29,6 +29,6 @@ class BackupScratch(private val cache: File) {
         private const val IMPORT_PREFIX = "import"
         private const val IMPORT_SUFFIX = ".zip"
         private val IMPORTED = Regex("$IMPORT_PREFIX-?[0-9]+\\$IMPORT_SUFFIX")
-        private val DOWNLOADED = Regex("$SYNC_PREFIX-?[0-9]+\\$SYNC_SUFFIX")
+        private val DOWNLOADED = Regex("$SYNC_PREFIX-?[0-9]+(\\$SYNC_SUFFIX)*")
     }
 }

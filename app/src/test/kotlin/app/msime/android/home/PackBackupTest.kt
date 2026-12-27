@@ -349,7 +349,7 @@ class PackBackupTest {
         }
         val bytes = ByteArrayOutputStream()
 
-        val written = repository(source).export(bytes, false)
+        val written = repository(source).export(bytes)
 
         assertEquals(3, written?.packsLeftOut)
         val target = phone()
@@ -398,7 +398,7 @@ class PackBackupTest {
     private fun repository(phone: Phone) = FakeContext().let { fake ->
         BackupRepository(
             SettingsTransfer(SettingsStore(fake), { it() }, emptyList()),
-            BackupLocations(phone.files, File(phone.files, "models"), folder.newFolder()),
+            BackupLocations(phone.files, folder.newFolder()),
             SecretBindings(CredentialStore(folder.newFolder(), PlainCipher), SettingsStore(fake)),
             null,
             null,
@@ -409,7 +409,7 @@ class PackBackupTest {
 
     private fun export(phone: Phone): File {
         val bytes = ByteArrayOutputStream()
-        repository(phone).export(bytes, false)
+        repository(phone).export(bytes)
         return folder.newFile().apply { writeBytes(bytes.toByteArray()) }
     }
 
@@ -420,7 +420,7 @@ class PackBackupTest {
 
         val done = repository(target).restore(export(source), RestoreMode.FILE) as Restore.Done
         val snapshot = folder.newFile()
-        repository(source).write(snapshot, false, includeSkins = true)
+        repository(source).write(snapshot, includeSkins = true)
 
         assertEquals(PackCounts(), done.packs)
         assertEquals(source.shown(), target.shown())
