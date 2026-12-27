@@ -4,7 +4,6 @@
 
 #include <algorithm>
 #include <unordered_map>
-#include <utility>
 
 namespace msime {
 
@@ -138,21 +137,21 @@ std::vector<Segments> enumerate_complete_segmentations(const SyllableGraph &grap
     std::vector<Segments> result;
     if (path_limit == 0 || graph.length == 0 || graph.edges.size() != graph.length + 1) return result;
     Segments current;
-    std::vector<std::pair<size_t, size_t>> path{{0, 0}};
-    while (!path.empty() && result.size() < path_limit) {
-        const size_t position = path.back().first;
-        const size_t next = path.back().second;
-        if (position == graph.length) result.push_back(current);
-        if (position == graph.length || next >= graph.edges[position].size()) {
-            path.pop_back();
-            if (!current.empty()) current.pop_back();
-            continue;
+    auto dfs = [&](auto &&self, size_t position) -> void {
+        if (result.size() >= path_limit) return;
+        if (position == graph.length) {
+            result.push_back(current);
+            return;
         }
-        const SyllableEdge &edge = graph.edges[position][next];
-        ++path.back().second;
-        current.push_back(edge.syllable);
-        path.emplace_back(edge.end, 0);
-    }
+        if (position >= graph.edges.size()) return;
+        for (const auto &edge : graph.edges[position]) {
+            current.push_back(edge.syllable);
+            self(self, edge.end);
+            current.pop_back();
+            if (result.size() >= path_limit) return;
+        }
+    };
+    dfs(dfs, 0);
     return result;
 }
 

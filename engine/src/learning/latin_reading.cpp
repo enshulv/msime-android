@@ -66,41 +66,31 @@ Spelling normalize(const std::string &typed) {
 struct Alignment {
     const std::u32string &word;
     const Spelling &spelling;
+    std::vector<std::string> units;
+    std::vector<std::string> found;
+    int matches = 0;
 
     bool crosses_boundary(size_t from, size_t length) const {
         const auto next = spelling.boundaries.upper_bound(from);
         return next != spelling.boundaries.end() && *next < from + length;
     }
 
-    bool fits(size_t character, size_t at, size_t length) const {
-        if (at + length > spelling.letters.size() || crosses_boundary(at, length)) return false;
+    void align(size_t character, size_t at) {
+        if (matches > 1) return;
+        if (character == word.size()) {
+            if (at == spelling.letters.size() && ++matches == 1) found = units;
+            return;
+        }
         const bool letter = is_letter(word[character]);
-        if (letter && length != 1) return false;
-        const std::string piece = spelling.letters.substr(at, length);
-        return letter ? piece[0] == plain(word[character]) : is_complete_syllable(piece);
-    }
-
-    LatinReading solve() const {
-        const size_t letters = spelling.letters.size();
-        std::vector<std::vector<int>> ways(word.size() + 1, std::vector<int>(letters + 1, 0));
-        ways[word.size()][letters] = 1;
-        for (size_t character = word.size(); character-- > 0;) {
-            for (size_t at = 0; at <= letters; ++at) {
-                for (size_t length = 1; length <= kLongestSyllable && ways[character][at] < 2; ++length) {
-                    if (fits(character, at, length)) ways[character][at] += ways[character + 1][at + length];
-                }
-            }
+        const size_t longest = letter ? 1 : kLongestSyllable;
+        for (size_t length = 1; length <= longest && at + length <= spelling.letters.size(); ++length) {
+            const std::string piece = spelling.letters.substr(at, length);
+            if (letter ? piece[0] != plain(word[character]) : !is_complete_syllable(piece)) continue;
+            if (crosses_boundary(at, length)) continue;
+            units.push_back(piece);
+            align(character + 1, at + length);
+            units.pop_back();
         }
-        if (ways[0][0] == 0) return {LatinError::Mismatch, {}};
-        if (ways[0][0] > 1) return {LatinError::Ambiguous, {}};
-        std::vector<std::string> units;
-        for (size_t character = 0, at = 0; character < word.size(); ++character) {
-            size_t length = 1;
-            while (!fits(character, at, length) || ways[character + 1][at + length] == 0) ++length;
-            units.push_back(spelling.letters.substr(at, length));
-            at += length;
-        }
-        return {LatinError::None, join_key(units)};
     }
 };
 
@@ -125,10 +115,13 @@ std::optional<long long> as_number(std::string_view text) {
 LatinReading read_latin_word(const std::string &word, const std::string &typed) {
     const std::u32string characters = utf8_to_utf32(word);
     if (!is_latin_word(characters)) return {LatinError::BadWord, {}};
-    if (typed.size() > kLongestReading) return {LatinError::Mismatch, {}};
     const Spelling spelling = normalize(typed);
     if (!spelling.readable) return {LatinError::Mismatch, {}};
-    return Alignment{characters, spelling}.solve();
+    Alignment alignment{characters, spelling, {}, {}, 0};
+    alignment.align(0, 0);
+    if (alignment.matches == 0) return {LatinError::Mismatch, {}};
+    if (alignment.matches > 1) return {LatinError::Ambiguous, {}};
+    return {LatinError::None, join_key(alignment.found)};
 }
 
 LatinReading annotate_latin_word(const std::string &word, const HanziReading &reading_of) {
