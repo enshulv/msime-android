@@ -44,7 +44,6 @@ class KeyDispatch(
         val held = action == KeyboardLayouts.ACTION_LONG_PRESS && pressed !is KeyAction.Kana
         if (!ready() && pressed != KeyAction.Language) {
             if (held) gesture = KeyboardLayouts.ACTION_TAP
-            if (pressed == KeyAction.ModeLetters) return screen.showLetters()
             if (screen.fieldKeypad.layout() != null && input.typedWithoutEngine(pressed, gesture)) return
             load().hold(key, gesture)
             screen.update()

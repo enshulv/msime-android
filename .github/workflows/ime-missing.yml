@@ -1,0 +1,160 @@
+name: ime-missing
+on:
+  push:
+    branches: ["check/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-page:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@94baf225fe0a508e581a564467443d0e2379123b
+      - run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "cmake;3.22.1" >/dev/null
+      - run: |
+          bash gradlew assembleDebug --console=plain
+          mkdir apks
+          cp app/build/outputs/apk/debug/app-debug.apk apks/page.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: apk-page
+          path: apks
+          retention-days: 3
+
+  build-main:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@94baf225fe0a508e581a564467443d0e2379123b
+      - run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "cmake;3.22.1" >/dev/null
+      - run: |
+          bash gradlew assembleRelease --console=plain
+          mkdir apks
+          keytool -genkeypair -keystore k.jks -alias k -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 30 -dname CN=Test
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$tools/apksigner" sign --ks k.jks --ks-pass pass:android --v4-signing-enabled false --out apks/main.apk app/build/outputs/apk/release/app-release-unsigned.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: apk-main
+          path: apks
+          retention-days: 3
+
+  build-before:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: 37553e001feea8169bbeea9eae7d0a4e90481cf2
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@94baf225fe0a508e581a564467443d0e2379123b
+      - run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "cmake;3.22.1" >/dev/null
+      - run: |
+          sed -i 's/applicationId = "app.msime.android"/applicationId = "app.msime.android.before"/' app/build.gradle.kts
+          grep -q 'applicationId = "app.msime.android.before"' app/build.gradle.kts
+          bash gradlew assembleRelease --console=plain
+          mkdir apks
+          keytool -genkeypair -keystore k.jks -alias k -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 30 -dname CN=Test
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$tools/apksigner" sign --ks k.jks --ks-pass pass:android --v4-signing-enabled false --out apks/before.apk app/build/outputs/apk/release/app-release-unsigned.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: apk-before
+          path: apks
+          retention-days: 3
+
+  device:
+    needs: [build-page, build-main, build-before]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 210
+    strategy:
+      fail-fast: false
+      max-parallel: 14
+      matrix:
+        include:
+          - {name: api34-1, api: 34, seed: 3401}
+          - {name: api34-2, api: 34, seed: 3402}
+          - {name: api34-3, api: 34, seed: 3403}
+          - {name: api34-4, api: 34, seed: 3404}
+          - {name: api34-5, api: 34, seed: 3405}
+          - {name: api34-6, api: 34, seed: 3406}
+          - {name: api34-7, api: 34, seed: 3407}
+          - {name: api34-8, api: 34, seed: 3408}
+          - {name: api34-9, api: 34, seed: 3409}
+          - {name: api34-10, api: 34, seed: 3410}
+          - {name: api34-11, api: 34, seed: 3411}
+          - {name: api34-12, api: 34, seed: 3412}
+          - {name: api30-1, api: 30, seed: 3001}
+          - {name: api30-2, api: 30, seed: 3002}
+          - {name: api35-1, api: 35, seed: 3501}
+          - {name: api35-2, api: 35, seed: 3502}
+    name: ${{ matrix.name }}
+    env:
+      E2E_IMAGE: system-images;android-${{ matrix.api }};google_apis;x86_64
+      E2E_MEMORY: "4096"
+      E2E_CORES: "4"
+      E2E_BOOT_POLLS: "300"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: apk-*
+          merge-multiple: true
+          path: apks
+      - run: |
+          test -e /dev/kvm && sudo chmod a+rw /dev/kvm
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "emulator" "$E2E_IMAGE" >/dev/null
+      - run: |
+          mkdir -p results
+          E2E_EMULATOR_LOG="$PWD/results/emulator.log" bash tests/e2e/emulator.sh \
+            bash tests/e2e/ime_missing/run.sh apks --minutes 150 --seed "${{ matrix.seed }}" --out results
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ always() }}
+        with:
+          name: ${{ matrix.name }}
+          path: results
+          retention-days: 7
+
+  report:
+    needs: device
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: api*
+          path: all
+      - run: PYTHONDONTWRITEBYTECODE=1 python3 tests/e2e/ime_missing/report.py all

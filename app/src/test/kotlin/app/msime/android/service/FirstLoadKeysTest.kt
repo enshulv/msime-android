@@ -13,7 +13,6 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import app.msime.android.core.AssetInstaller
 import app.msime.android.keyboard.KeyAction
-import app.msime.android.keyboard.KeyboardLayout
 import app.msime.android.keyboard.KeyboardLayouts
 import app.msime.android.keyboard.KeyboardView
 import org.junit.Assert.assertEquals
@@ -120,27 +119,5 @@ class FirstLoadKeysTest {
         assertEquals("ni", harness.screen)
         harness.type("a")
         assertEquals("nia", harness.screen)
-    }
-
-    @Test
-    fun theLettersKeyOfTheNumberPadWorksDuringTheLoad() {
-        synchronized(AssetInstaller) {
-            val harness = ServiceHarness(InputType.TYPE_CLASS_NUMBER, awaitLoad = false)
-            assertTrue(harness.keyboardView.shownLayout != KeyboardLayout.QWERTY)
-            harness.press(KeyAction.ModeLetters)
-            assertEquals(KeyboardLayout.QWERTY, harness.keyboardView.shownLayout)
-        }
-    }
-
-    @Test
-    fun aLetterSwipedTheOtherWayDuringTheLoadIsNotLost() {
-        val harness = preparedButNotYetShown { press(KeyAction.Letter('i'), KeyboardLayouts.ACTION_SWIPE_UP) }
-        assertEquals("ni", harness.engine.raw())
-    }
-
-    @Test
-    fun aSymbolThatIsNotAMarkSwipedDuringTheLoadFollowsTheLetters() {
-        val harness = preparedButNotYetShown { swipeDown('a') }
-        assertTrue(harness.screen, harness.screen.length == 2 && harness.screen.endsWith("@"))
     }
 }

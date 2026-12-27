@@ -97,13 +97,10 @@ class EngineLoad(
         typedInto = service.currentInputEditorInfo
         if (key.action == KeyAction.Delete) {
             letters.removeLastOrNull()
-        } else if (waits(key.action, gesture)) {
+        } else if (written(key.action) != null && gesture == KeyboardLayouts.ACTION_TAP) {
             if (letters.size < HELD_LIMIT) letters.add(key)
         }
     }
-
-    private fun waits(action: KeyAction, gesture: Int): Boolean =
-        written(action) != null && (gesture == KeyboardLayouts.ACTION_TAP || action is KeyAction.Letter)
 
     private fun release(type: (KeyboardLayouts.Key) -> Unit) {
         val waiting = if (typedInto === service.currentInputEditorInfo) letters.toList() else emptyList()

@@ -201,6 +201,7 @@ class E2eActivity : Activity() {
     }
 
     private fun requestKeyboardOnce() {
+        if (intent.getBooleanExtra("auto", false)) return
         if (keyboardShown || !hasWindowFocus() || ticks++ % 10 != 0) return
         if (window.decorView.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) == true) {
             keyboardShown = true
@@ -280,6 +281,7 @@ class E2eActivity : Activity() {
             .put("width", window.decorView.width)
             .put("height", window.decorView.height)
             .put("density", resources.displayMetrics.density.toDouble())
+            .put("windowFocus", hasWindowFocus())
             .toString()
         if (state == lastState) return
         val temp = File(filesDir, "e2e_state.tmp")
