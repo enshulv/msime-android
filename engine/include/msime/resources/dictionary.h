@@ -1,6 +1,7 @@
 #pragma once
 
 #include "msime/resources/english_phrases.h"
+#include "msime/resources/pack_commands.h"
 #include "msime/resources/pack_phrases.h"
 #include "msime/resources/packed_dictionary.h"
 
@@ -54,6 +55,8 @@ class Dictionary {
     const LanguageModel *language_model() const { return language_model_.get(); }
     void use_phrases(std::shared_ptr<const EnglishPhrases> phrases) { phrases_ = std::move(phrases); }
     const EnglishPhrases *phrases() const { return phrases_.get(); }
+    void use_pack_commands(std::shared_ptr<const PackCommands> commands) { pack_commands_ = std::move(commands); }
+    const PackCommands *pack_commands() const { return pack_commands_.get(); }
     void use_pack_phrases(std::shared_ptr<const PackPhrases> phrases) { pack_phrases_ = std::move(phrases); }
     const PackPhrases *pack_phrases() const { return pack_phrases_.get(); }
     size_t size() const { return packed_.size(); }
@@ -62,6 +65,8 @@ class Dictionary {
     size_t kept_under_initials() const { return initial_items_.size(); }
     size_t kept_syllable_weights() const { return syllable_weights_.size(); }
 
+    virtual bool withdraws_words() const { return false; }
+    virtual bool withdrawn(const std::string &, const std::string &) const { return false; }
     // Exact canonical key lookup ("ni'hao"), ordered by descending weight.
     virtual const std::vector<const WordItem *> &lookup(const std::string &key) const;
     // Jianpin lookup ("nh"), ordered by descending weight.
@@ -90,6 +95,7 @@ class Dictionary {
     std::shared_ptr<const LanguageModel> language_model_;
     std::shared_ptr<const EnglishPhrases> phrases_;
     std::shared_ptr<const PackPhrases> pack_phrases_;
+    std::shared_ptr<const PackCommands> pack_commands_;
     mutable uint64_t revision_ = 0;
     resources::PackedDictionary packed_;
     mutable std::deque<WordItem> items_;

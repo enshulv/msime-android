@@ -189,9 +189,25 @@ void a_used_word_survives_the_initials_limit() {
     CHECK(position(s, "年货") == 5);
 }
 
+void a_used_word_is_looked_for_among_the_first_512_initials() {
+    for (const int crowd : {507, 508}) {
+        Session session("grid_personal_reach", crowd);
+        MsimeSession *s = session.s;
+        mode(s, kDisabled);
+        msime_set_scheme(s, 0);
+        pick(s, "nianhuo", "年货");
+        msime_set_scheme(s, 2);
+        msime_set_grid(s, 0);
+        mode(s, kPromote);
+        typed(s, "64");
+        CHECK((position(s, "年货") > 0) == (crowd == 507));
+    }
+}
+
 } // namespace
 
 int main() {
+    a_used_word_is_looked_for_among_the_first_512_initials();
     shorter_and_composed_rows_stay_behind_words_for_all_the_keys();
     each_pick_moves_the_word_forward_until_the_leading_syllables();
     a_cut_lets_the_word_take_the_first_place();

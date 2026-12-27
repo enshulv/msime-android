@@ -229,6 +229,7 @@ translation.english_provider none none,bilibili,tencent,aliyun,niutrans,custom,a
 translation.english_target_language zh zh,fr,ja,es,ru,de,ko,th,vi,it
 translation.provider none none,bilibili,tencent,aliyun,niutrans,custom,ai
 utility.clipboard_history false
+utility.command false
 utility.date_time_menu false
 utility.date_time_mode true
 utility.emoji_mode false

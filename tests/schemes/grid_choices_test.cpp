@@ -211,7 +211,30 @@ static void precise_spelling_does_not_guess() {
     CHECK(list(s).find("我们今提") < list(s).find("我们今天"));
 }
 
+static void exact_letters_survive_cutting_locking_and_undoing() {
+    grid_fixture::Words words;
+    words.pinyin = {{"ni", "你", 100}, {"mi", "米", 200}, {"ni'hao", "你好", 1000}, {"mi'gao", "米糕", 900}};
+    grid_fixture::Session session("grid_choices_exact", words);
+    MsimeSession *s = session.s;
+    const auto only_n = [s] { return !has_candidate(s, "米") && !has_candidate(s, "米糕") && !offers(s, "mi"); };
+
+    typed(s, "N4426");
+    CHECK(only_n());
+    CHECK(has_candidate(s, "你好"));
+    typed(s, "N4'426");
+    CHECK(only_n());
+    msime_backspace(s);
+    CHECK(only_n());
+    typed(s, "N4426");
+    choose(s, "ni");
+    CHECK_TEXT(spelled(s), "ni'426");
+    msime_backspace(s);
+    CHECK(only_n());
+    CHECK(has_candidate(s, "你好"));
+}
+
 int main() {
+    exact_letters_survive_cutting_locking_and_undoing();
     precise_spelling_does_not_guess();
     offers_syllables_letters_and_digit();
     orders_by_coverage_length_then_frequency();

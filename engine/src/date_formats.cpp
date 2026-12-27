@@ -148,6 +148,77 @@ std::vector<std::string> date_times(const LocalDateTime &moment) {
             dashed + "T" + long_time(moment)};
 }
 
+std::string lunar_text(const LocalDateTime &day, const LunarCalendar *lunar) {
+    if (!lunar || !*lunar) return {};
+    std::string text = (*lunar)(day.year, day.month, day.day);
+    const std::string first_month = "年正月";
+    const size_t at = text.find(first_month);
+    if (at != std::string::npos) text.replace(at, first_month.size(), "年一月");
+    const std::string leap_first_month = "年闰正月";
+    const size_t leap_at = text.find(leap_first_month);
+    if (leap_at != std::string::npos) text.replace(leap_at, leap_first_month.size(), "年闰一月");
+    return text;
+}
+
+std::vector<std::string> command_dates(const LocalDateTime &moment, const LunarCalendar *lunar) {
+    LocalDateTime day = moment;
+    day.weekday = weekday_of(day.year, day.month, day.day);
+    const std::string month = number(day.month, 2);
+    const std::string date = number(day.day, 2);
+    const std::string weekday_name = kWeekdays[day.weekday];
+    std::vector<std::string> out{
+        full_day(day),
+        separated_day(day, "-"),
+        separated_day(day, "/"),
+        separated_day(day, "."),
+        number(day.year, 4) + month + date,
+        number(day.year % 100, 2) + "年" + month_day(day),
+        month_day(day),
+        month + "-" + date,
+        month + date,
+        full_day(day) + " " + weekday_name,
+        month_day(day) + " " + kShortWeekdays[day.weekday],
+        separated_day(day, "-") + " " + std::string(kEnglishWeekdays[day.weekday]).substr(0, 3),
+        separated_day(day, "-") + " " + short_time(day),
+        month_day(day) + " " + short_time(day),
+        chinese_year(day.year) + "年" + chinese_number(day.month) + "月" + chinese_number(day.day) + "日",
+        financial_digits(number(day.year, 4)) + "年" + financial_digits(month) + "月" + financial_digits(date) + "日"};
+    if (std::string text = lunar_text(day, lunar); !text.empty()) out.push_back(std::move(text));
+    out.push_back("今天(" + month_day(day) + ")");
+    out.push_back("今天(" + weekday_name + ")");
+    out.push_back("今天(" + month_day(day) + " " + weekday_name + ")");
+    return out;
+}
+
+int day_of_year(const LocalDateTime &day) {
+    int ordinal = day.day;
+    for (int month = 1; month < day.month; ++month) ordinal += month_days(day.year, month);
+    return ordinal;
+}
+
+std::string week_progress(const LocalDateTime &day) {
+    const int monday_based = (weekday_of(day.year, day.month, day.day) + 6) % 7 + 1;
+    int year = day.year;
+    int week = (day_of_year(day) - monday_based + 10) / 7;
+    if (week < 1) {
+        week = iso_weeks(--year);
+    } else if (week > iso_weeks(year)) {
+        ++year;
+        week = 1;
+    }
+    return "已过" + number(week - 1) + "周/剩" + number(iso_weeks(year) - week + 1) + "周";
+}
+
+std::string zodiac(const std::string &lunar) {
+    constexpr std::string_view kBranches = "子丑寅卯辰巳午未申酉戌亥";
+    constexpr std::string_view kAnimals = "鼠牛虎兔龙蛇马羊猴鸡狗猪";
+    constexpr size_t kBytes = 3;
+    if (lunar.size() < 2 * kBytes) return {};
+    const size_t at = kBranches.find(std::string_view(lunar).substr(kBytes, kBytes));
+    if (at == std::string_view::npos) return {};
+    return std::string(kAnimals.substr(at, kBytes)) + "年";
+}
+
 std::vector<std::string> dates(const LocalDateTime &moment, const LunarCalendar *lunar) {
     std::vector<std::string> out = day_formats(moment, lunar);
     constexpr std::ptrdiff_t kBeforeChineseNumerals = 12;
@@ -299,6 +370,36 @@ std::vector<std::string> day_formats(const LocalDateTime &given, const LunarCale
     }
     out.push_back(iso_week(day));
     return out;
+}
+
+std::vector<std::string> command_date_texts(CommandDate command, const LocalDateTime &moment,
+                                            const LunarCalendar *lunar) {
+    if (!valid_date(moment.year, moment.month, moment.day)) return {};
+    LocalDateTime day = moment;
+    day.weekday = weekday_of(day.year, day.month, day.day);
+    switch (command) {
+    case CommandDate::Date: return command_dates(day, lunar);
+    case CommandDate::Time: return times(day);
+    case CommandDate::Weekday: return weekdays(day);
+    case CommandDate::Lunar: {
+        const std::string text = lunar_text(day, lunar);
+        if (text.empty()) return {};
+        return {text, text + " " + kWeekdays[day.weekday], text + " " + kShortWeekdays[day.weekday]};
+    }
+    case CommandDate::Quarter: return {number(day.year) + "年第" + number((day.month + 2) / 3) + "季度"};
+    case CommandDate::DayOfYear: {
+        const int passed = day_of_year(day) - 1;
+        const int length = leap(day.year) ? 366 : 365;
+        return {"已过" + number(passed) + "天/剩" + number(length - passed) + "天"};
+    }
+    case CommandDate::WeekOfYear: return {week_progress(day)};
+    case CommandDate::Zodiac: {
+        std::string text = zodiac(lunar_text(day, lunar));
+        if (text.empty()) return {};
+        return {std::move(text)};
+    }
+    }
+    return {};
 }
 
 std::vector<std::string> month_formats(int year, int month) {

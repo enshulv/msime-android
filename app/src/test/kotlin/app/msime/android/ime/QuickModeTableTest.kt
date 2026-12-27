@@ -67,7 +67,16 @@ class QuickModeTableTest {
         var inputMode = MsimeEngine.MODE_CHINESE
         val hardware = { harness.service.hardwareInput }
         val modes =
-            QuickModes({ engine }, { inputMode }, {}, hardware, {}, {}, remembered::add, harness.service::getString)
+            QuickModes(
+                { engine },
+                { inputMode },
+                {},
+                hardware,
+                {},
+                {},
+                remembered::add,
+                harness.service
+            )
         val panel = MenuPanel(harness.service)
         val seen = mutableListOf<String>()
         fun menu(name: String) {

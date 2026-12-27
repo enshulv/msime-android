@@ -581,6 +581,7 @@ position = 2
 | `local_modes.super_jianpin`（true） | `utility.jianpin_mode` | 原值 |
 | `local_modes.temporary_english`（true） | `utility.y_mode` | 原值 |
 | `local_modes.temporary_japanese`（true） | `utility.r_mode` | 原值 |
+| `local_modes.command`（false） | `utility.command` | 只有 `true` 才带过来；旧版保存偏好时总会写这个键，`false` 不代表用户动过 |
 | `local_modes.unicode`（true）、`.symbol`（true） | 见下 | `symbol`→`utility.symbol_mode`；`unicode` 本应用没有 |
 
 ### 快捷短语混入候选与其他旧默认

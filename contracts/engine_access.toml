@@ -179,6 +179,9 @@ PunctuationNative = [
     "nativePunctuationDeleted",
     "nativeResetPunctuation",
 ]
+PackCommandsNative = [
+    "nativeSetPackCommands",
+]
 PackPhrasesNative = [
     "nativeSetPackPhrases",
 ]

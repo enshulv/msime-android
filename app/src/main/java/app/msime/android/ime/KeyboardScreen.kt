@@ -316,6 +316,8 @@ class KeyboardScreen(
         update()
     }
 
+    override fun enterCommands() = quickModes.enterCommands()
+
     override fun hideKeyboard() = service.requestHideSelf(0)
 
     private fun rebuildMenu() {

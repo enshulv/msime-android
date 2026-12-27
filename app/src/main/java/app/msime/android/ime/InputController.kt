@@ -39,6 +39,7 @@ private const val ASCII_END = 128
 private const val FULL_WIDTH_OFFSET = 0xFEE0
 private val FULL_WIDTH_FORMS = '！'..'～'
 private val VISIBLE_ASCII = '!'..'~'
+private const val COMMAND_GUIDE = '/'
 
 class InputController(
     private val engine: () -> MsimeEngine,
@@ -51,6 +52,8 @@ class InputController(
 ) : KeyboardFeature,
     HardwareInput.Writer {
     interface Host {
+        fun enterCommands(): Boolean = false
+
         fun refresh()
 
         fun showShift(active: Boolean)
@@ -243,6 +246,7 @@ class InputController(
             if (whole) commit(ascii.toString()) else plain(ascii)
             return
         }
+        if (ascii == COMMAND_GUIDE && enteredCommands()) return
         val drained = if (whole) composer.drain() else ""
         engine().writePunctuationAssist(
             smart = policy == TextPolicy.FULL && smartPunctuationWanted(),
@@ -264,9 +268,16 @@ class InputController(
         if (whole) host.refresh()
     }
 
+    private fun enteredCommands(): Boolean {
+        if (engine().composing() || !settings.showsChinesePunctuation() || !host.enterCommands()) return false
+        host.refresh()
+        return true
+    }
+
     override fun literal(text: String) {
         if (text.singleOrNull()?.let(::endsAddressSpelling) == true) return
         if (offered(text)) return
+        if (text == COMMAND_GUIDE.toString() && editor.policy != TextPolicy.LITERAL && enteredCommands()) return
         val mark = chineseKeyboardMark(text)
         if (mark != null) return punctuation(mark)
         commit(if (editor.policy == TextPolicy.LITERAL) text else engine().keyedText(text))

@@ -76,6 +76,7 @@ key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 1
 key quanpin.autocorrect_neighbor 0
 key quanpin.autocorrect_transposition 0
+key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
 key utility.date_time_mode 1
@@ -172,6 +173,7 @@ key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 1
 key quanpin.autocorrect_neighbor 0
 key quanpin.autocorrect_transposition 0
+key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
 key utility.date_time_mode 1
@@ -268,6 +270,7 @@ key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 1
 key quanpin.autocorrect_neighbor 0
 key quanpin.autocorrect_transposition 0
+key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
 key utility.date_time_mode 1
@@ -364,6 +367,7 @@ key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 1
 key quanpin.autocorrect_neighbor 0
 key quanpin.autocorrect_transposition 0
+key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
 key utility.date_time_mode 1
@@ -537,8 +541,8 @@ text android.shuangpin_custom
 ## apply helpcode.quanpin_helpcode=true
 -33 key helpcode.quanpin_helpcode 0
 +33 key helpcode.quanpin_helpcode 1
--92 quanpinTable 
-+92 quanpinTable <files>/helpcode/ziranma.txt
+-93 quanpinTable 
++93 quanpinTable <files>/helpcode/ziranma.txt
 ## apply helpcode.quanpin_helpcode=false
 ## apply helpcode.show_qp_helpcode_in_candidate_window=true
 -34 key helpcode.show_qp_helpcode_in_candidate_window 0
@@ -551,8 +555,8 @@ text android.shuangpin_custom
 ## apply helpcode.shuangpin_direct_helpcode=true
 -36 key helpcode.shuangpin_direct_helpcode 0
 +36 key helpcode.shuangpin_direct_helpcode 1
--93 shuangpinTable 
-+93 shuangpinTable <files>/helpcode/lantian.txt
+-94 shuangpinTable 
++94 shuangpinTable <files>/helpcode/lantian.txt
 ## apply helpcode.shuangpin_direct_helpcode=false
 ## apply helpcode.shuangpin_direct_helpcode_end_trigger=true
 -37 key helpcode.shuangpin_direct_helpcode_end_trigger 0
@@ -569,8 +573,8 @@ text android.shuangpin_custom
 ## apply helpcode.shuangpin_helpcode=true
 -40 key helpcode.shuangpin_helpcode 0
 +40 key helpcode.shuangpin_helpcode 1
--93 shuangpinTable 
-+93 shuangpinTable <files>/helpcode/lantian.txt
+-94 shuangpinTable 
++94 shuangpinTable <files>/helpcode/lantian.txt
 ## apply helpcode.shuangpin_helpcode=false
 ## apply helpcode.shuangpin_helpcode_direct=true
 ## apply helpcode.shuangpin_helpcode_direct=false
@@ -591,8 +595,8 @@ text android.shuangpin_custom
 ## apply helpcode.shuangpin_mid_sentence_helpcode=true
 -45 key helpcode.shuangpin_mid_sentence_helpcode 0
 +45 key helpcode.shuangpin_mid_sentence_helpcode 1
--93 shuangpinTable 
-+93 shuangpinTable <files>/helpcode/lantian.txt
+-94 shuangpinTable 
++94 shuangpinTable <files>/helpcode/lantian.txt
 ## apply helpcode.shuangpin_mid_sentence_helpcode=false
 ## apply helpcode.shuangpin_mid_sentence_helpcode_backtick=true
 ## apply helpcode.shuangpin_mid_sentence_helpcode_backtick=false
@@ -737,66 +741,70 @@ text android.shuangpin_custom
 -76 key quanpin.autocorrect_transposition 0
 +76 key quanpin.autocorrect_transposition 1
 ## apply quanpin.autocorrect_transposition=false
+## apply utility.command=true
+-77 key utility.command 0
++77 key utility.command 1
+## apply utility.command=false
 ## apply opt_mixed_date_time=true
 ## apply opt_mixed_date_time=false
--77 key utility.date_time_candidates 1
-+77 key utility.date_time_candidates 0
+-78 key utility.date_time_candidates 1
++78 key utility.date_time_candidates 0
 ## apply utility.date_time_menu=true
--78 key utility.date_time_menu 0
-+78 key utility.date_time_menu 1
+-79 key utility.date_time_menu 0
++79 key utility.date_time_menu 1
 ## apply utility.date_time_menu=false
 ## apply utility.date_time_mode=true
 ## apply utility.date_time_mode=false
--79 key utility.date_time_mode 1
-+79 key utility.date_time_mode 0
+-80 key utility.date_time_mode 1
++80 key utility.date_time_mode 0
 ## apply utility.emoji_mode=true
--80 key utility.emoji_mode 0
-+80 key utility.emoji_mode 1
+-81 key utility.emoji_mode 0
++81 key utility.emoji_mode 1
 ## apply utility.emoji_mode=false
 ## apply utility.jianpin_mode=true
 ## apply utility.jianpin_mode=false
--81 key utility.jianpin_mode 1
-+81 key utility.jianpin_mode 0
+-82 key utility.jianpin_mode 1
++82 key utility.jianpin_mode 0
 ## apply utility.kaomoji_mode=true
--82 key utility.kaomoji_mode 0
-+82 key utility.kaomoji_mode 1
+-83 key utility.kaomoji_mode 0
++83 key utility.kaomoji_mode 1
 ## apply utility.kaomoji_mode=false
 ## apply utility.mixed_candidates=true
 ## apply utility.mixed_candidates=false
--83 key utility.mixed_candidates 1
-+83 key utility.mixed_candidates 0
+-84 key utility.mixed_candidates 1
++84 key utility.mixed_candidates 0
 ## apply utility.quick_phrase=true
 ## apply utility.quick_phrase=false
--84 key utility.quick_phrase 1
-+84 key utility.quick_phrase 0
+-85 key utility.quick_phrase 1
++85 key utility.quick_phrase 0
 ## apply quick_phrase_enabled=true
 ## apply quick_phrase_enabled=false
--85 key utility.quick_phrase_candidates 1
-+85 key utility.quick_phrase_candidates 0
+-86 key utility.quick_phrase_candidates 1
++86 key utility.quick_phrase_candidates 0
 ## apply utility.quick_phrase_frequency=true
 ## apply utility.quick_phrase_frequency=false
--86 key utility.quick_phrase_frequency 1
-+86 key utility.quick_phrase_frequency 0
+-87 key utility.quick_phrase_frequency 1
++87 key utility.quick_phrase_frequency 0
 ## apply utility.r_mode=true
--87 key utility.r_mode 0
-+87 key utility.r_mode 1
+-88 key utility.r_mode 0
++88 key utility.r_mode 1
 ## apply utility.r_mode=false
 ## apply utility.radical_mode=true
 ## apply utility.radical_mode=false
--88 key utility.radical_mode 1
-+88 key utility.radical_mode 0
+-89 key utility.radical_mode 1
++89 key utility.radical_mode 0
 ## apply utility.symbol_mode=true
 ## apply utility.symbol_mode=false
--89 key utility.symbol_mode 1
-+89 key utility.symbol_mode 0
+-90 key utility.symbol_mode 1
++90 key utility.symbol_mode 0
 ## apply opt_v_mode=true
 ## apply opt_v_mode=false
--90 key utility.v_mode 1
-+90 key utility.v_mode 0
+-91 key utility.v_mode 1
++91 key utility.v_mode 0
 ## apply utility.y_mode=true
 ## apply utility.y_mode=false
--91 key utility.y_mode 1
-+91 key utility.y_mode 0
+-92 key utility.y_mode 1
++92 key utility.y_mode 0
 ## apply keyboard=0 scheme=0
 ## apply keyboard=0 scheme=1
 -1 scheme 0
@@ -822,39 +830,39 @@ text android.shuangpin_custom
 ## tables helpcode.quanpin_helpcode=true
 -33 key helpcode.quanpin_helpcode 0
 +33 key helpcode.quanpin_helpcode 1
--92 quanpinTable 
-+92 quanpinTable <files>/helpcode/ziranma.txt
+-93 quanpinTable 
++93 quanpinTable <files>/helpcode/ziranma.txt
 ## tables helpcode.quanpin_helpcode=false
 ## tables helpcode.shuangpin_helpcode=true
 -40 key helpcode.shuangpin_helpcode 0
 +40 key helpcode.shuangpin_helpcode 1
--93 shuangpinTable 
-+93 shuangpinTable <files>/helpcode/lantian.txt
+-94 shuangpinTable 
++94 shuangpinTable <files>/helpcode/lantian.txt
 ## tables helpcode.shuangpin_helpcode=false
 ## tables helpcode.shuangpin_mid_sentence_helpcode=true
 -45 key helpcode.shuangpin_mid_sentence_helpcode 0
 +45 key helpcode.shuangpin_mid_sentence_helpcode 1
--93 shuangpinTable 
-+93 shuangpinTable <files>/helpcode/lantian.txt
+-94 shuangpinTable 
++94 shuangpinTable <files>/helpcode/lantian.txt
 ## tables helpcode.shuangpin_mid_sentence_helpcode=false
 ## tables helpcode.shuangpin_direct_helpcode=true
 -36 key helpcode.shuangpin_direct_helpcode 0
 +36 key helpcode.shuangpin_direct_helpcode 1
--93 shuangpinTable 
-+93 shuangpinTable <files>/helpcode/lantian.txt
+-94 shuangpinTable 
++94 shuangpinTable <files>/helpcode/lantian.txt
 ## tables helpcode.shuangpin_direct_helpcode=false
 ## layout custom/mine
--94 text android.shuangpin_custom 
-+94 layout custom/mine not a layout
-+95 text android.shuangpin_custom custom/mine
+-95 text android.shuangpin_custom 
++95 layout custom/mine not a layout
++96 text android.shuangpin_custom custom/mine
 ## layout custom/absent
--94 text android.shuangpin_custom 
-+94 text android.shuangpin_custom custom/absent
+-95 text android.shuangpin_custom 
++95 text android.shuangpin_custom custom/absent
 ## layout 
 ## apply twice
--92 quanpinTable <files>/helpcode/ziranma.txt
--93 shuangpinTable 
--94 layout custom/mine not a layout
+-93 quanpinTable <files>/helpcode/ziranma.txt
+-94 shuangpinTable 
+-95 layout custom/mine not a layout
 ## start text
 region US
 scheme 0
@@ -933,6 +941,7 @@ key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 1
 key quanpin.autocorrect_neighbor 0
 key quanpin.autocorrect_transposition 0
+key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
 key utility.date_time_mode 1
@@ -1034,6 +1043,7 @@ key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 1
 key quanpin.autocorrect_neighbor 0
 key quanpin.autocorrect_transposition 0
+key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
 key utility.date_time_mode 1
@@ -1154,6 +1164,7 @@ key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 1
 key quanpin.autocorrect_neighbor 0
 key quanpin.autocorrect_transposition 0
+key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
 key utility.date_time_mode 1
@@ -1251,6 +1262,7 @@ key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 1
 key quanpin.autocorrect_neighbor 0
 key quanpin.autocorrect_transposition 0
+key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
 key utility.date_time_mode 1
@@ -1352,6 +1364,7 @@ key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 1
 key quanpin.autocorrect_neighbor 0
 key quanpin.autocorrect_transposition 0
+key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
 key utility.date_time_mode 1
@@ -1462,6 +1475,7 @@ key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 1
 key quanpin.autocorrect_neighbor 0
 key quanpin.autocorrect_transposition 0
+key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
 key utility.date_time_mode 1
@@ -1559,6 +1573,7 @@ key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 1
 key quanpin.autocorrect_neighbor 0
 key quanpin.autocorrect_transposition 0
+key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
 key utility.date_time_mode 1
@@ -1660,6 +1675,7 @@ key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 1
 key quanpin.autocorrect_neighbor 0
 key quanpin.autocorrect_transposition 0
+key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
 key utility.date_time_mode 1
@@ -1770,6 +1786,7 @@ key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 1
 key quanpin.autocorrect_neighbor 0
 key quanpin.autocorrect_transposition 0
+key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
 key utility.date_time_mode 1
@@ -1867,6 +1884,7 @@ key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 1
 key quanpin.autocorrect_neighbor 0
 key quanpin.autocorrect_transposition 0
+key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
 key utility.date_time_mode 1
@@ -1968,6 +1986,7 @@ key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 1
 key quanpin.autocorrect_neighbor 0
 key quanpin.autocorrect_transposition 0
+key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
 key utility.date_time_mode 1
@@ -2078,6 +2097,7 @@ key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 1
 key quanpin.autocorrect_neighbor 0
 key quanpin.autocorrect_transposition 0
+key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
 key utility.date_time_mode 1
@@ -2215,6 +2235,7 @@ key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 1
 key quanpin.autocorrect_neighbor 0
 key quanpin.autocorrect_transposition 0
+key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
 key utility.date_time_mode 1
@@ -2316,6 +2337,7 @@ key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 1
 key quanpin.autocorrect_neighbor 0
 key quanpin.autocorrect_transposition 0
+key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
 key utility.date_time_mode 1
@@ -2417,6 +2439,7 @@ key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 1
 key quanpin.autocorrect_neighbor 0
 key quanpin.autocorrect_transposition 0
+key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
 key utility.date_time_mode 1
@@ -2518,6 +2541,7 @@ key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 1
 key quanpin.autocorrect_neighbor 0
 key quanpin.autocorrect_transposition 0
+key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
 key utility.date_time_mode 1

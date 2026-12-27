@@ -8,6 +8,7 @@ import app.msime.android.data.EntryPage
 import app.msime.android.data.SeedRepository
 import app.msime.android.engine.enterMode
 import app.msime.android.engine.switchSeed
+import app.msime.android.ime.awaitPacks
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.packs.PackKind
 import app.msime.android.packs.PackStore
@@ -40,6 +41,7 @@ class LegacyTypedTest {
     }
 
     private fun ServiceHarness.offered(mode: Char?, keys: String): List<String> {
+        awaitPacks()
         if (mode != null) check(service.engineOrNull!!.enterMode(mode)) { "mode $mode refused" }
         type(keys)
         return service.engineOrNull!!.candidates().map { it.text }

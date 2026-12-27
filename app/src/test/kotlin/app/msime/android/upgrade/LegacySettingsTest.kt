@@ -34,6 +34,20 @@ class LegacySettingsTest {
     private fun keptOff(storage: String) = "kept_off:$storage"
 
     @Test
+    fun commandModeComesOverWhenTheOldAppHadItOn() {
+        old.preferences("""{"local_modes":{"command":true}}""")
+
+        assertEquals(true, imported()["utility.command"])
+    }
+
+    @Test
+    fun commandModeThatWasNeverTurnedOnStaysUnset() {
+        old.preferences("""{"local_modes":{"command":false}}""")
+
+        assertEquals(null, imported()["utility.command"])
+    }
+
+    @Test
     fun noInlinePreeditStyleComesFromTheOldApp() {
         old.preferences("""{"tsf_preedit_style":"pinyin"}""")
 

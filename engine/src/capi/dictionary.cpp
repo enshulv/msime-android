@@ -128,6 +128,7 @@ Validated validated(const Dictionary &pinyin, DictionaryKind kind, const std::st
 ImportTab tab_of(DictionaryKind kind) {
     if (kind == DictionaryKind::Pinyin) return ImportTab::Pinyin;
     if (kind == DictionaryKind::Japanese) return ImportTab::Japanese;
+    if (kind == DictionaryKind::Latin) return ImportTab::Latin;
     return kind == DictionaryKind::English ? ImportTab::English : ImportTab::Wubi;
 }
 
@@ -153,7 +154,7 @@ Batch read_tabbed(const Dictionary &pinyin, DictionaryKind kind, const std::stri
     for (size_t i = 0; i < file.rows.size(); ++i) {
         const ImportRow &row = file.rows[i];
         std::optional<int64_t> weight = row.weight;
-        if (kind == DictionaryKind::Pinyin) weight = ranked[i];
+        if (kind == DictionaryKind::Pinyin || kind == DictionaryKind::Latin) weight = ranked[i];
         if (kind == DictionaryKind::English && !weight) weight = 0;
         if (!row.letters) {
             batch.drafts[kind].push_back({row.key, row.word, weight});

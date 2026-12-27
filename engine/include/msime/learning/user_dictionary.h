@@ -83,6 +83,7 @@ class UserDictionary {
     int64_t effective(DictionaryKind kind, const std::string &key, const std::string &value,
                       int32_t dictionary_weight) const;
     bool deleted(DictionaryKind kind, const std::string &key, const std::string &value) const;
+    bool has_deletions() const { return deletions_ > 0; }
     std::vector<const UserWord *> at_key(DictionaryKind kind, const std::string &key) const;
     std::vector<const UserWord *> at_jp(DictionaryKind kind, const std::string &jp) const;
     std::vector<const UserWord *> with_prefix(DictionaryKind kind, const std::string &prefix) const;
@@ -131,6 +132,7 @@ class UserDictionary {
     Buckets by_key_;
     Buckets by_jp_;
     int64_t oldest_temporary_ = 0;
+    size_t deletions_ = 0;
     uint64_t revision_ = 1;
     mutable std::vector<const UserWord *> listed_;
     mutable uint64_t listed_revision_ = 0;

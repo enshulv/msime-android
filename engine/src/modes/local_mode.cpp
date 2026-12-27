@@ -74,7 +74,7 @@ bool LocalMode::query(const Query &query, std::vector<Candidate> &out) const {
     const ModeContext context{query.options, query.traits, query.resources.phrases};
     if (!engaged(context, query.composition)) return false;
     const std::string_view code = code_of(query.composition);
-    if (!code.empty() && code.size() <= kMaxCode) find(query, code, out);
+    if ((!code.empty() || lists_bare()) && code.size() <= kMaxCode) find(query, code, out);
     return true;
 }
 

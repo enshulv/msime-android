@@ -64,6 +64,7 @@
     <string name="packs_sound_bubble">气泡</string>
     <string name="packs_sound_8bit">8 位游戏机</string>
     <string name="packs_sound_woodblock">木鱼</string>
-    <string name="packs_not_yet">还不能用</string>
+    <string name="packs_commands_off">指令模式没开，启用的指令表用不上</string>
+    <string name="packs_commands_turn_on">点这里打开指令模式 /</string>
     <string name="packs_wordbook_kept">已保存，背单词功能还没有，暂时用不上</string>
 </resources>

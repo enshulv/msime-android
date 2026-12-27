@@ -4501,6 +4501,20 @@ object SettingCatalog {
             offline = ""
         ),
         SettingEntry(
+            key = "utility.command",
+            storage = "utility.command",
+            title = "指令模式 /",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.CANDIDATES,
+            section = "快捷模式",
+            summary = "组合为空时按 / 进指令：rq 日期、sj 时间、xq 星期，以及启用的指令表",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = ""
+        ),
+        SettingEntry(
             key = "helpcode.paging_helpcode_brackets",
             storage = "helpcode.paging_helpcode_brackets",
             title = "方括号翻页后输入辅助码",
@@ -4781,7 +4795,10 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        ),
+        )
+    )
+
+    private fun chunk12(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "ai_assistant.enabled",
             storage = "ai_assistant.enabled",
@@ -4795,10 +4812,7 @@ object SettingCatalog {
             editor = "",
             notice = "分好音节的拼音、本输入框里最近上屏的文字（最多 1024 字节）、提示词和候选数量会发给所选服务商；选择器服务商另外收到本地候选词。",
             offline = "false"
-        )
-    )
-
-    private fun chunk12(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "ai_assistant.endpoint_custom",
             storage = "ai_assistant.endpoint_custom",
@@ -5082,7 +5096,10 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        ),
+        )
+    )
+
+    private fun chunk13(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "ai_assistant.model_jev",
             storage = "ai_assistant.model_jev",
@@ -5096,10 +5113,7 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        )
-    )
-
-    private fun chunk13(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "ai_assistant.model_minimax",
             storage = "ai_assistant.model_minimax",
@@ -5404,7 +5418,10 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        ),
+        )
+    )
+
+    private fun chunk14(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "ai_assistant.token_minimax",
             storage = "",
@@ -5418,10 +5435,7 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        )
-    )
-
-    private fun chunk14(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "ai_assistant.token_moonshot",
             storage = "",
@@ -5846,7 +5860,10 @@ object SettingCatalog {
             editor = "",
             notice = "当前组合换算出的拼音或罗马字会发给 Google 输入工具接口。",
             offline = "false"
-        ),
+        )
+    )
+
+    private fun chunk15(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "general.diagnostic_log",
             storage = "general.diagnostic_log",
@@ -5860,10 +5877,7 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        )
-    )
-
-    private fun chunk15(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "helpcode.quanpin_helpcode_schema",
             storage = "helpcode.quanpin_helpcode_schema",
@@ -6253,7 +6267,10 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        ),
+        )
+    )
+
+    private fun chunk16(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "sync.webdav_password",
             storage = "",
@@ -6267,10 +6284,7 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        )
-    )
-
-    private fun chunk16(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "sync.webdav_url",
             storage = "sync.webdav_url",
@@ -8318,6 +8332,15 @@ object SettingEnglish {
             unit = "",
             notice = ""
         ),
+        "utility.command" to SettingNames(
+            title = "Command mode /",
+            section = "Shortcut modes",
+            summary = "Press / on an empty composition for commands: rq date, sj time, xq weekday, and your enabled command tables",
+            synonyms = emptyList(),
+            labels = emptyList(),
+            unit = "",
+            notice = ""
+        ),
         "utility.date_time_candidates" to SettingNames(
             title = "Date and time in candidates",
             section = "Mixed candidates",
@@ -8454,7 +8477,10 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk10(): List<Pair<String, SettingNames>> = listOf(
         "voice_input.asr_app_key" to SettingNames(
             title = "Doubao legacy App ID",
             section = "Doubao",
@@ -8463,10 +8489,7 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        )
-    )
-
-    private fun chunk10(): List<Pair<String, SettingNames>> = listOf(
+        ),
         "voice_input.asr_endpoint" to SettingNames(
             title = "Recognition endpoint",
             section = "Recognition",
@@ -8649,7 +8672,10 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk11(): List<Pair<String, SettingNames>> = listOf(
         "voice_input.hotkey_ctrl_win" to SettingNames(
             title = "Voice shortcut: Ctrl+Meta",
             section = "Keyboard shortcuts",
@@ -8658,10 +8684,7 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        )
-    )
-
-    private fun chunk11(): List<Pair<String, SettingNames>> = listOf(
+        ),
         "voice_input.hotkey_hold_space_lock" to SettingNames(
             title = "Press space to lock recording",
             section = "Voice",
@@ -8865,7 +8888,10 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk12(): List<Pair<String, SettingNames>> = listOf(
         "voice_input.polish_token_moonshot" to SettingNames(
             title = "Polishing key (Moonshot)",
             section = "Text polishing",
@@ -8874,10 +8900,7 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        )
-    )
-
-    private fun chunk12(): List<Pair<String, SettingNames>> = listOf(
+        ),
         "voice_input.polish_token_openai" to SettingNames(
             title = "Polishing key (OpenAI)",
             section = "Text polishing",

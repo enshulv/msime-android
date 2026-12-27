@@ -176,7 +176,7 @@ class LegacyPacksTest {
         assertEquals(emptyList<String>(), enabled(PackKind.COMMAND_TABLE))
         assertEquals(emptyList<String>(), enabled(PackKind.SYMBOL_SET))
         assertNull(store.chosenSound())
-        assertEquals(setOf("packs_off:3"), said())
+        assertEquals(setOf("packs_off:4"), said())
 
         turnedOn()
         old.run()
@@ -217,7 +217,7 @@ class LegacyPacksTest {
         old.run()
 
         assertEquals(emptyList<String>(), enabled(PackKind.PHRASE_TABLE))
-        assertEquals(setOf("packs_off:2"), said())
+        assertEquals(setOf("packs_off:3"), said())
         assertTrue(old.upgrade().unsupported().none { it.startsWith("disabled_phrases") })
     }
 

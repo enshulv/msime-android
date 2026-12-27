@@ -14,6 +14,10 @@ class LearnedDictionary : public Dictionary {
     const Dictionary &bind(const Dictionary &base, const UserDictionary *user, DictionaryKind kind);
 
     bool loaded() const override { return base_->loaded(); }
+    bool withdraws_words() const override { return user_->has_deletions(); }
+    bool withdrawn(const std::string &key, const std::string &text) const override {
+        return user_->deleted(kind_, key, text);
+    }
     uint64_t revision() const override { return base_->revision(); }
     const std::vector<const WordItem *> &lookup(const std::string &key) const override;
     const std::vector<const WordItem *> &lookup_jp(const std::string &jp) const override;

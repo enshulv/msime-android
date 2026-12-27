@@ -14,6 +14,7 @@ enum class Guide : char {
     SuperJianpin = 'J',
     TemporaryEnglish = 'Y',
     Japanese = 'R',
+    Command = '/',
 };
 
 constexpr char letter_of(Guide guide) {

@@ -1,5 +1,7 @@
 #include "mode_support.h"
 
+#include <algorithm>
+
 namespace {
 
 void enable(MsimeSession *s) {
@@ -40,6 +42,8 @@ void kaomoji(MsimeSession *s) {
     CHECK_PREFIX(s, "Mhaixiu", "(*/ω＼*)");
     enter_keys(s, "Mhaixiu");
     CHECK(msime_candidate_count(s) <= 10);
+    CHECK_PREFIX(s, "Mhx", "(*/ω＼*)");
+    CHECK_PREFIX(s, "Mhappy", "(´▽`ʃ♡ƪ)");
     CHECK(source_of(s, 0) == "kaomoji");
     msime_set_scheme(s, 1);
     CHECK_PREFIX(s, "Mhdxq", "(*/ω＼*)");
@@ -53,6 +57,13 @@ void symbols(MsimeSession *s) {
     CHECK_PREFIX(s, "Sarrowr", "→");
     CHECK_PREFIX(s, "Sszq", "⓪", "①", "②");
     CHECK_PREFIX(s, "Syi", "一", "壹");
+    CHECK_PREFIX(s, "Sxld", "Α", "Β", "Γ");
+    CHECK_PREFIX(s, "Ssx", "＋", "－", "×");
+    CHECK_PREFIX(s, "Sszh", "⑴", "⑵", "⑶");
+    CHECK_PREFIX(s, "Slmd", "Ⅰ", "Ⅱ", "Ⅲ");
+    CHECK_PREFIX(s, "Sjt", "→", "↑", "↓");
+    CHECK_PREFIX(s, "Sdw", "Å", "℃", "％");
+    CHECK_PREFIX(s, "Shb", "￥", "¥", "¤");
     enter_keys(s, "Ss");
     CHECK(msime_candidate_count(s) == 200);
     CHECK(source_of(s, 0) == "symbol");
@@ -74,6 +85,8 @@ void symbols(MsimeSession *s) {
 
 void radicals(MsimeSession *s) {
     CHECK_PREFIX(s, "Uririri", "晶");
+    CHECK(std::string(msime_space(s)) == "晶");
+    CHECK_PREFIX(s, "Uririri", "晶");
     CHECK(std::string(msime_candidate_annotation(s, 0)) == "jīng");
     CHECK(source_of(s, 0) == "radical");
     CHECK_PREFIX(s, "Ukoukoukou", "品");
@@ -90,6 +103,13 @@ void radicals(MsimeSession *s) {
     enter_keys(s, "Ukzkzk");
     CHECK(has_candidate(s, "品"));
     CHECK_PREFIX(s, "Uririri", "晶");
+    enter_keys(s, "Ush");
+    const std::vector<std::string> both = texts(s);
+    const auto place = [&both](const char *wanted) {
+        return std::find(both.begin(), both.end(), wanted) - both.begin();
+    };
+    CHECK(place("颡") < static_cast<long>(both.size()) && place("载") < static_cast<long>(both.size()));
+    CHECK(place("颡") < place("载"));
     msime_clear(s);
     msime_input_letter(s, 'U');
     CHECK(msime_input_letter(s, ';') == 0);

@@ -56,6 +56,16 @@ void a_word_the_user_chose_is_offered(MsimeSession *s) {
     msime_user_remove_word(s, "人工智能产品");
 }
 
+void a_completion_can_be_deleted(MsimeSession *s) {
+    type(s, "aganzhengzhuan");
+    CHECK(text_at(s, 1) == "阿甘正传电影");
+    CHECK(std::string(msime_candidate_source(s, 1)) == "completion");
+    CHECK(msime_delete_candidate(s, "阿甘正传电影") == 1);
+    type(s, "aganzhengzhuan");
+    CHECK(completions(s) == 0);
+    CHECK(!has_candidate(s, "阿甘正传电影"));
+}
+
 void the_key_grids_complete_too(MsimeSession *s) {
     msime_set_scheme(s, 2);
     msime_set_grid(s, 1);
@@ -105,6 +115,7 @@ int main(int argc, char **argv) {
         a_dictionary_word_takes_its_only_longer_word(s);
         many_floor_weight_words_are_not_offered(s);
         a_word_the_user_chose_is_offered(s);
+        a_completion_can_be_deleted(s);
         short_first_choices_are_left_alone(s);
         the_key_grids_complete_too(s);
         minimum_length_and_switch(s);

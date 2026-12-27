@@ -28,6 +28,7 @@ class LocalMode : public Mode {
 
     virtual bool lowercase_guide(const ModeContext &) const { return false; }
     virtual bool english() const { return false; }
+    virtual bool lists_bare() const { return false; }
     virtual bool owns(std::string_view) const { return true; }
     virtual bool takes(const ModeContext &context, std::string_view code, char ch) const;
     virtual std::optional<size_t> choose(std::string_view code, const std::vector<Candidate> &candidates,
