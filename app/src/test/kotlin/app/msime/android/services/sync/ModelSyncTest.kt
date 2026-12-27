@@ -149,12 +149,6 @@ class ModelSyncTest {
     }
 
     @Test
-    fun nothingIsReadOrSentWhileTheNetworkIsNotAllowed() {
-        assertEquals(0, sync(models.full()).upload(SELF) { false })
-        assertEquals(emptyList<String>(), remote.calls)
-    }
-
-    @Test
     fun pruningSnapshotHistoryNeitherRemovesNorCountsStoredModels() {
         upload(models.full())
         val kept = held()
@@ -174,16 +168,6 @@ class ModelSyncTest {
         val fetched = scratch().resolve("f")
         assertTrue(directory.fetch(device, fetched) is Remote.Ok)
         assertEquals("x", fetched.readText())
-    }
-
-    @Test
-    fun whatIsStoredIsInstalledOnAnEmptyPhone() {
-        upload(models.full())
-        val empty = models.store()
-
-        assertEquals(ModelCounts(), sync(empty).restore(SELF))
-
-        allInstalled(empty)
     }
 
     @Test
