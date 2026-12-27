@@ -1,4 +1,4 @@
-from checks import apis, assets, changes, dependencies, docs, engine_access, gradle, growth, han_literals, mode_list, notices, places, privacy, readers, secret_scan, service_wiring, session_wiring, settings_contract, source_lists, startup_class, translations
+from checks import apis, assets, changes, dependencies, docs, engine_access, gradle, growth, han_literals, mode_list, notices, places, privacy, readers, secret_scan, service_wiring, session_wiring, settings_contract, single_writer, source_lists, startup_class, translations
 from checks.layout import CONTRACT, Layout
 from checks.repo import Repo
 from checks.report import Report
@@ -26,6 +26,7 @@ def run_checks(root, files=None, base=None):
     service_wiring.check(repo, report)
     session_wiring.check(repo, report)
     startup_class.check(repo, report)
+    single_writer.check(repo, selected, report)
     secret_scan.check(repo, selected, report)
     notices.check(repo, report)
     docs.check(repo, selected, report, base)

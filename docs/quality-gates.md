@@ -69,6 +69,7 @@ CI 用两个并行的 `unit` 作业跑应用单元测试，各跑约一半测试
 | 会话只按顺序调用 | 会话实现（`engine/src/session.cpp`、拆出来的同名子目录、`engine/src` 里任何定义了 `Session` 成员的文件）里引用某一种模式或方案的头文件（`mode.h`、`scheme.h` 两个接口除外）、点名具体的模式类或方案类及其 `make_` 函数、`InputMode::` 超过现有的一处、出现空格与 `\0` 以外的字符常量、`Guide::`；一个会话实现文件都找不到也不过。点名 `InputScheme::` 由「方案名字」那一行管 | `session-wiring` | `tools/check.py`（`session-wiring`） |
 | C API 只做转换 | `engine/src/capi.cpp` 与 `engine/src/capi/` 里出现 `Guide::`，或某个文件的 `InputMode::` 超过现有处数（新文件是 0 处，处数记在 `tools/checks/session_wiring.py`）；有 `msime/capi.h` 却找不到实现文件也不过 | `capi-wiring` | `tools/check.py`（`capi-wiring`） |
 | 单测的启动类 | `app/src/main`、`debug`、`release` 三份清单登记的 `Application`，有一个不在 `robolectric.properties` 指定的类的继承链上。按简单类名往上走，只认 `class X : 父类(…)`（父类写在冒号后第一个），认不出就报错；合并后的清单仍由 `TestApplicationTest` 核对 | `test-application` | `tools/check.py`（`test-application`） |
+| 自定义码表一个写方 | `app/src/main` 里除 `data/custom/SchemeFiles.kt` 与备份路径表外指向 `helpcode/custom` | `single-writer` | `tools/check.py`（`single-writer`） |
 | 引擎访问 | 在持锁取到的句柄之外调 `external`、带出句柄；`ime/EngineConfigurator.kt` 之外写引擎选项；带句柄的 `external` 没在 `contracts/engine_access.toml` 登记 | engine-access | `tools/check.py` |
 | 按名字判断输入方案 | Android 端代码拿 `EngineScheme.X`、`ChineseScheme.X` 做 `==`、`!=`、`when` 分支、集合成员，或按名字导入取值；生成的换算文件 `ime/SchemeNumbers` 除外。只是选定某个方案（缺省、九宫格）不算 | `api` | `tools/check.py` |
 | 设置键名 | `app/src/main` 的 Kotlin 里手写契约键名、存储键名或 `opt_` 开头的字面量；外部格式的字段名在 `contracts/boundaries.toml` 的 `[[external_name]]` 登记 | `settings` | `tools/check.py` |
