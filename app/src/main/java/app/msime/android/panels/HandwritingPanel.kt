@@ -2,7 +2,6 @@ package app.msime.android.panels
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.Gravity
@@ -78,18 +77,10 @@ class HandwritingPanel(context: Context, strokeWidthDp: Int = 4) : LinearLayout(
         side.addView(key(R.string.handwriting_clear) { listener?.onClear() }, keyParams(vertical = true))
         side.addView(key(R.string.handwriting_enter) { listener?.onEnter() }, keyParams(vertical = true))
 
-        val sideways = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        val upper = if (sideways) column() else LinearLayout(context)
-        if (sideways) {
-            orientation = HORIZONTAL
-            upper.addView(writing, LayoutParams(MATCH, 0, 1f))
-            addView(upper, LayoutParams(0, MATCH, 1f))
-            addView(side, LayoutParams(dp(56), MATCH))
-        } else {
-            upper.addView(writing, LayoutParams(0, MATCH, 1f))
-            upper.addView(side, LayoutParams(dp(56), MATCH))
-            addView(upper, LayoutParams(MATCH, 0, 1f))
-        }
+        val upper = LinearLayout(context)
+        upper.addView(writing, LayoutParams(0, MATCH, 1f))
+        upper.addView(side, LayoutParams(dp(56), MATCH))
+        addView(upper, LayoutParams(MATCH, 0, 1f))
 
         val bottom = LinearLayout(context)
         bottom.addView(key(R.string.handwriting_keyboard) { listener?.onKeyboard() }, keyParams(weight = 1.5f))
@@ -98,7 +89,7 @@ class HandwritingPanel(context: Context, strokeWidthDp: Int = 4) : LinearLayout(
         bottom.addView(punctuationKey("。", '.'), keyParams())
         bottom.addView(punctuationKey("？", '?'), keyParams())
         bottom.addView(punctuationKey("！", '!'), keyParams())
-        (if (sideways) upper else this).addView(bottom, LayoutParams(MATCH, dp(52)))
+        addView(bottom, LayoutParams(MATCH, dp(52)))
     }
 
     fun render(state: HandwritingState) {
