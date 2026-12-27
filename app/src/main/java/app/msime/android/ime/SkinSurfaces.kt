@@ -35,10 +35,11 @@ class SkinSurfaces {
         )
         if (design == null) {
             column.setBackgroundColor(plain)
+            frame.setBackgroundColor(plain)
         } else {
-            column.background = Backdrop(design, context.resources.displayMetrics.density)
+            column.background = null
+            frame.background = Backdrop(design, context.resources.displayMetrics.density)
         }
-        frame.setBackgroundColor(plain)
         root.background = solid?.let { BottomPadding(root, it) }
         navigationBar(window, solid)
     }

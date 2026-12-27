@@ -23,9 +23,13 @@ import app.msime.android.R
 import app.msime.android.core.MenuPanel
 import app.msime.android.core.MsimeEngine
 import app.msime.android.ime.SkinSurfaces
+import app.msime.android.panels.ToolbarEditorView
+import app.msime.android.panels.ToolbarOrder
+import app.msime.android.panels.ToolbarRules
 import app.msime.android.panels.ToolbarTool
 import app.msime.android.panels.ToolbarView
 import app.msime.android.panels.VoiceCardView
+import app.msime.android.panels.VoicePanelView
 import app.msime.android.skin.KeyMaterial
 import app.msime.android.skin.KeyShape
 import app.msime.android.skin.Look
@@ -34,6 +38,7 @@ import app.msime.android.skin.SkinDesign
 import app.msime.android.skin.SkinLibrary
 import app.msime.android.skin.SkinPhoto
 import app.msime.android.skin.paint.Backdrop
+import app.msime.android.skin.paint.SurfaceWindow
 import app.msime.android.theme.ThemeManager
 import java.time.Duration
 import kotlin.math.abs
@@ -90,6 +95,10 @@ class SkinnedKeyboardTest {
 
         override fun drawRoundRect(l: Float, t: Float, r: Float, b: Float, rx: Float, ry: Float, paint: Paint) {
             calls.add("round $l $t $r $b $rx ${paint.color}")
+        }
+
+        override fun drawRect(l: Float, t: Float, r: Float, b: Float, paint: Paint) {
+            calls.add("rect $l $t $r $b ${paint.color}")
         }
 
         override fun drawBitmap(bitmap: Bitmap, left: Float, top: Float, paint: Paint?) {
@@ -207,7 +216,9 @@ class SkinnedKeyboardTest {
         val surfaces = SkinSurfaces()
         choose(design.copy(background = 0x123456))
         surfaces.apply(root, null)
-        assertTrue(column.background is Backdrop)
+        val frame: View = root.findViewById(R.id.one_handed_frame)
+        assertTrue(frame.background is Backdrop)
+        assertNull(column.background)
 
         SkinChoice.of(context).choose(false, null)
         surfaces.apply(root, null)
@@ -247,11 +258,38 @@ class SkinnedKeyboardTest {
     }
 
     @Test
+    fun theStripIsSolidOnlyUnderTheCandidatesSoTheExpandCellShowsThePanel() {
+        choose(design)
+        val strip = CandidateView(context)
+        strip.measure(
+            View.MeasureSpec.makeMeasureSpec(411, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(46, View.MeasureSpec.EXACTLY)
+        )
+        strip.layout(0, 0, 411, 46)
+        strip.setCandidates("ni", listOf(MsimeEngine.Candidate("你", "", "x", 0)))
+
+        val drawn = Recording().also { strip.draw(it) }
+
+        val bar = ThemeManager.keyboardPalette(context).barColor
+        assertTrue("rect 0.0 0.0 364.0 46.0 $bar" in drawn.calls)
+    }
+
+    @Test
+    fun theVoiceAndToolbarPanelsShowTheSurfaceOfTheKeyboard() {
+        choose(design)
+
+        assertTrue(VoicePanelView(context).background is SurfaceWindow)
+        val editor = ToolbarEditorView(context)
+        editor.show(ToolbarOrder.of(emptyList(), ToolbarRules(emptyList(), 5)))
+        assertTrue(editor.background is SurfaceWindow)
+    }
+
+    @Test
     fun panelsPaintTheDesignAndTextTurnsMonospaced() {
         choose(design.copy(monospaced = true))
 
         assertNull(MenuPanel(context).background)
-        assertTrue(VoiceCardView(context).background is Backdrop)
+        assertTrue(VoiceCardView(context).background is SurfaceWindow)
         assertEquals(
             Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL),
             ThemeManager.keyboardTypeface(context, false)

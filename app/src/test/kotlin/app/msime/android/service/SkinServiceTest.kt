@@ -42,7 +42,7 @@ class SkinServiceTest {
         val harness = ServiceHarness()
         val root = harness.rootView
         fun worn() = root.findViewById<KeyboardView>(R.id.keyboard_view).skinDesign to
-            (root.findViewById<View>(R.id.panel_root).background as Backdrop).design
+            (root.findViewById<View>(R.id.one_handed_frame).background as Backdrop).design
 
         assertEquals(first to first, worn())
         choose(second)

@@ -51,6 +51,7 @@ class CandidateView : View {
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val commentPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val dividerPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val barPaint = Paint()
 
     private var regularTypeface: Typeface = Typeface.DEFAULT
     private var mediumTypeface: Typeface = Typeface.DEFAULT_BOLD
@@ -364,10 +365,14 @@ class CandidateView : View {
     private fun paint(canvas: Canvas) {
         val w = width.toFloat()
         val h = height.toFloat()
-        if (chosenLook != null && (candidates.isNotEmpty() || preedit.isNotEmpty())) canvas.drawColor(colorBar)
         val multiPage = !fitsOnOnePage()
         val rightReserve = rightReserve(multiPage)
         val leftReserve = leftReserve(page)
+        if (chosenLook != null && (candidates.isNotEmpty() || preedit.isNotEmpty())) {
+            barPaint.color = colorBar
+            canvas.drawRect(leftReserve, 0f, w - rightReserve, h, barPaint)
+            canvas.drawRect(w - rightReserve, 0f, w - rightReserve + maxOf(1f, dp(0.7f)), h, dividerPaint)
+        }
         leftArrow.set(0f, 0f, leftReserve, h)
         rightArrow.set(w - rightReserve, 0f, w - dp(44f), h)
         expandRect.set(w - dp(44f), 0f, w, h)
