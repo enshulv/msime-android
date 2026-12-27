@@ -142,6 +142,9 @@
     <string name="dictionary_error_unknown_han">无法识别的汉字</string>
     <string name="dictionary_error_wubi_missing">五笔码表中缺少词内某字的编码</string>
     <string name="dictionary_error_japanese_reading">读音无法转成假名</string>
+    <string name="dictionary_error_letters_word">字母词要同时有汉字和英文字母，不能有别的字符，最多 32 个字</string>
+    <string name="dictionary_error_letters_reading">读音和词语对不上</string>
+    <string name="dictionary_error_letters_ambiguous">读音有两种切法，请用 \' 分开</string>
     <string name="dictionary_problem_empty">文件内容为空</string>
     <string name="dictionary_problem_no_entries">文件中没有可导入的词条</string>
     <string name="dictionary_problem_unreadable">读取失败</string>

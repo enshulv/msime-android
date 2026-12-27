@@ -65,7 +65,6 @@ class Dictionary {
     size_t kept_under_initials() const { return initial_items_.size(); }
     size_t kept_syllable_weights() const { return syllable_weights_.size(); }
 
-    virtual bool withdraws_words() const { return false; }
     virtual bool withdrawn(const std::string &, const std::string &) const { return false; }
     // Exact canonical key lookup ("ni'hao"), ordered by descending weight.
     virtual const std::vector<const WordItem *> &lookup(const std::string &key) const;

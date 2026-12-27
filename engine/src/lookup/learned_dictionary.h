@@ -14,7 +14,6 @@ class LearnedDictionary : public Dictionary {
     const Dictionary &bind(const Dictionary &base, const UserDictionary *user, DictionaryKind kind);
 
     bool loaded() const override { return base_->loaded(); }
-    bool withdraws_words() const override { return user_->has_deletions(); }
     bool withdrawn(const std::string &key, const std::string &text) const override {
         return user_->deleted(kind_, key, text);
     }

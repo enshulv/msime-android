@@ -32,7 +32,6 @@ struct Path {
     int words = 0;
     LanguageState state;
     std::string key;
-    size_t singles = 0;
 };
 
 struct Word {
@@ -58,10 +57,7 @@ double heuristic_score(const Word &word) {
 
 void keep(std::vector<Path> &paths, Path path, size_t limit, bool same_state) {
     for (auto found = paths.begin(); found != paths.end(); ++found) {
-        if (found->text != path.text || found->singles != path.singles ||
-            (same_state && !(found->state == path.state))) {
-            continue;
-        }
+        if (found->text != path.text || (same_state && !(found->state == path.state))) continue;
         if (path.score <= found->score) return;
         paths.erase(found);
         break;
@@ -69,16 +65,6 @@ void keep(std::vector<Path> &paths, Path path, size_t limit, bool same_state) {
     const auto after = std::find_if(paths.begin(), paths.end(), [&](const Path &p) { return p.score < path.score; });
     paths.insert(after, std::move(path));
     if (paths.size() > limit) paths.pop_back();
-}
-
-std::string joined_key(const std::string &head, const std::string &tail) {
-    return head.empty() ? tail : head + "'" + tail;
-}
-
-std::string canonical_syllables(const Segments &syllables, size_t first) {
-    Segments tail;
-    for (size_t i = first; i < syllables.size(); ++i) tail.push_back(canonical_umlaut(syllables[i]));
-    return join_key(tail);
 }
 
 struct Sentence {
@@ -101,7 +87,6 @@ struct SentenceSearch::Impl {
     std::function<bool(const std::string &, size_t)> accepts;
     std::chrono::steady_clock::time_point deadline;
     size_t work_left;
-    bool withdraws;
     bool expired = false;
     std::vector<std::vector<Sentence>> heuristic;
     std::vector<Sentence> modelled;
@@ -110,25 +95,8 @@ struct SentenceSearch::Impl {
         : dict(d), user(u), show_next(options.sentence_show_next), bonus(options.sentence_bonus),
           badge(options.sentence_badge), alternatives(options.sentence_alternatives),
           model(options.model && options.model->loaded() ? options.model : nullptr), clock(options.clock),
-          accepts(options.accepts), work_left(options.sentence_work_limit), withdraws(d.withdraws_words()) {
+          accepts(options.accepts), work_left(options.sentence_work_limit) {
         if (model) deadline = clock() + kGuard;
-    }
-
-    bool extends(const Path &from, const Word &word, Path &next) const {
-        if (!withdraws) return true;
-        next.key = joined_key(from.key, word.key);
-        next.singles = utf8_char_count(word.text) == 1 ? from.singles + 1 : 0;
-        return next.singles < 2 || !spells_withdrawn(next);
-    }
-
-    bool spells_withdrawn(const Path &path) const {
-        const std::u32string characters = utf8_to_utf32(path.text);
-        const Segments syllables = split_key(path.key);
-        for (size_t count = 2; count <= path.singles && count <= syllables.size(); ++count) {
-            const std::string text = utf32_to_utf8(characters.substr(characters.size() - count));
-            if (dict.withdrawn(canonical_syllables(syllables, syllables.size() - count), text)) return true;
-        }
-        return false;
     }
 
     template <typename Spans, typename Extend>
@@ -187,7 +155,8 @@ struct SentenceSearch::Impl {
     template <typename Spans> std::vector<Path> model_walk(size_t length, Spans spans) {
         Path start;
         start.state = model->sentence_start();
-        return walk(length, start, spans, [&](const std::vector<Path> &from, std::vector<Path> &to, const Word &word) {
+        size_t limit = std::max(kBeam, alternatives);
+        const auto extend = [&](const std::vector<Path> &from, std::vector<Path> &to, const Word &word) {
             if (out_of_time()) return;
             double bias = kWeightTieBreak * weight_score(word.weight) + word.rare_penalty;
             if (word.user) bias += kUserWordBonus;
@@ -196,22 +165,22 @@ struct SentenceSearch::Impl {
             work_left -= std::min(work_left, extended);
             for (size_t i = 0; i < extended; ++i) {
                 const Path &path = from[i];
-                Path next{0, path.text + word.text, path.words + 1, {}, joined_key(path.key, word.key)};
-                if (!extends(path, word, next)) continue;
+                Path next{0,
+                          path.text + word.text,
+                          path.words + 1,
+                          {},
+                          path.key.empty() ? word.key : path.key + "'" + word.key};
                 next.score = path.score + advance(path.state, word, next.state) + bias;
-                keep(to, std::move(next), std::max(kBeam, alternatives), true);
+                keep(to, std::move(next), limit, true);
             }
-        });
-    }
-
-    static void keep_distinct(std::vector<Path> &paths, size_t limit) {
-        std::vector<Path> distinct;
-        for (auto &path : paths) {
-            const bool listed =
-                std::any_of(distinct.begin(), distinct.end(), [&](const Path &held) { return held.text == path.text; });
-            if (!listed && distinct.size() < limit) distinct.push_back(std::move(path));
-        }
-        paths = std::move(distinct);
+        };
+        return offered(
+            limit,
+            [&](size_t held) {
+                limit = held;
+                return walk(length, start, spans, extend);
+            },
+            [&](const Path &path) { return dict.withdrawn(path.key, path.text); });
     }
 
     bool out_of_time() {
@@ -220,6 +189,21 @@ struct SentenceSearch::Impl {
             model->report_guard();
         }
         return expired;
+    }
+
+    template <typename Walk, typename Deleted>
+    static std::vector<Path> offered(size_t limit, const Walk &walk_holding, const Deleted &deleted) {
+        for (size_t held = limit;;) {
+            std::vector<Path> paths = walk_holding(held);
+            const size_t found = paths.size();
+            paths.erase(std::remove_if(paths.begin(), paths.end(), deleted), paths.end());
+            const size_t removed = found - paths.size();
+            if (removed == 0 || paths.size() >= limit || found < held) {
+                if (paths.size() > limit) paths.resize(limit);
+                return paths;
+            }
+            held += removed;
+        }
     }
 
     std::optional<LikelySentence> best(const std::vector<Path> &paths) const {
@@ -269,19 +253,21 @@ struct SentenceSearch::Impl {
             }
             return out;
         };
-        const size_t held = withdraws ? std::max(kBeam, kept) : kept;
-        auto plain = walk(
-            syllables.size(), Path{},
-            [&](size_t first, size_t count) { return words_at(first, count, words, kHeuristicWords); },
-            [&](const std::vector<Path> &from, std::vector<Path> &to, const Word &word) {
-                const double score = heuristic_score(word);
-                for (const auto &path : from) {
-                    Path next{path.score + score, path.text + word.text, path.words + 1, {}, {}};
-                    if (extends(path, word, next)) keep(to, std::move(next), held, false);
-                }
-            });
+        const auto plain = offered(
+            kept,
+            [&](size_t held) {
+                return walk(
+                    syllables.size(), Path{},
+                    [&](size_t first, size_t count) { return words_at(first, count, words, kHeuristicWords); },
+                    [&](const std::vector<Path> &from, std::vector<Path> &to, const Word &word) {
+                        const double score = heuristic_score(word);
+                        for (const auto &path : from) {
+                            keep(to, {path.score + score, path.text + word.text, path.words + 1, {}, {}}, held, false);
+                        }
+                    });
+            },
+            [&](const Path &path) { return dict.withdrawn(key, path.text); });
         if (plain.empty()) return;
-        if (withdraws) keep_distinct(plain, kept);
         const double rank = plain.front().score + kSentenceLevel + bonus;
         heuristic.push_back(sentences(plain, key, rank, raw_length));
 

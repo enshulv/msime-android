@@ -142,6 +142,9 @@
     <string name="dictionary_error_unknown_han">Unrecognized Chinese character</string>
     <string name="dictionary_error_wubi_missing">The Wubi table has no code for a character in this word</string>
     <string name="dictionary_error_japanese_reading">The reading cannot be turned into kana</string>
+    <string name="dictionary_error_letters_word">A letter word needs both Chinese characters and English letters, nothing else, and at most 32 characters</string>
+    <string name="dictionary_error_letters_reading">The reading does not match the word</string>
+    <string name="dictionary_error_letters_ambiguous">The reading can be split two ways, separate it with \'</string>
     <string name="dictionary_problem_empty">The file is empty</string>
     <string name="dictionary_problem_no_entries">The file has no entries to import</string>
     <string name="dictionary_problem_unreadable">The file could not be read</string>

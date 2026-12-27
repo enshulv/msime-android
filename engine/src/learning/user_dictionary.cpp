@@ -24,6 +24,10 @@ std::string id_of(DictionaryKind kind, const std::string &key, const std::string
     return bucket_of(kind, std::to_string(key.size()) + ':' + key + value);
 }
 
+std::string deletion_of(DictionaryKind kind, const std::string &key, const std::string &value) {
+    return bucket_of(kind, kind == DictionaryKind::Pinyin ? canonical_key(key) : key) + '\t' + value;
+}
+
 std::string initials_of(const std::string &key) {
     std::string initials;
     for (const auto &segment : split_key(key)) {
@@ -96,7 +100,7 @@ const learning::UserState &UserDictionary::state() const {
 
 void UserDictionary::reload() {
     words_.clear();
-    deletions_ = 0;
+    deletions_.clear();
     by_key_.clear();
     by_jp_.clear();
     ++revision_;
@@ -233,8 +237,17 @@ void UserDictionary::index(std::unique_ptr<UserWord> word) {
     }
     by_key_[bucket_of(word->kind, word->key)].push_back(word.get());
     if (!word->jp.empty()) by_jp_[bucket_of(word->kind, word->jp)].push_back(word.get());
-    if (word->deleted) ++deletions_;
+    if (word->deleted) count_deletion(*word);
     words_[id_of(word->kind, word->key, word->value)] = std::move(word);
+}
+
+void UserDictionary::count_deletion(const UserWord &word) {
+    deletions_.insert(deletion_of(word.kind, word.key, word.value));
+}
+
+void UserDictionary::forget_deletion(const UserWord &word) {
+    const auto found = deletions_.find(deletion_of(word.kind, word.key, word.value));
+    if (found != deletions_.end()) deletions_.erase(found);
 }
 
 void UserDictionary::refresh(const learning::EntryId &id) {
@@ -243,7 +256,7 @@ void UserDictionary::refresh(const learning::EntryId &id) {
         const UserWord *old = found->second.get();
         take(by_key_, bucket_of(old->kind, old->key), old);
         take(by_jp_, bucket_of(old->kind, old->jp), old);
-        if (old->deleted) --deletions_;
+        if (old->deleted) forget_deletion(*old);
         words_.erase(found);
     }
     if (const learning::EntryRecord *entry = state().entry(id)) {
@@ -279,8 +292,9 @@ int64_t UserDictionary::effective(DictionaryKind kind, const std::string &key, c
 }
 
 bool UserDictionary::deleted(DictionaryKind kind, const std::string &key, const std::string &value) const {
-    const UserWord *word = find(kind, key, value);
-    return word && word->deleted;
+    if (deletions_.empty()) return false;
+    if (const UserWord *word = find(kind, key, value)) return word->deleted;
+    return deletions_.count(deletion_of(kind, key, value)) != 0;
 }
 
 std::vector<const UserWord *> UserDictionary::at_key(DictionaryKind kind, const std::string &key) const {

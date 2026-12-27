@@ -8,6 +8,7 @@ namespace msime {
 namespace {
 
 constexpr size_t kRevisionsPerStart = 256;
+constexpr size_t kStandIns = 8;
 
 struct Split {
     int64_t squares = 0;
@@ -38,10 +39,66 @@ const ZhuyinWord &heaviest_of(const std::vector<ZhuyinWord> &words) {
                              [](const ZhuyinWord &a, const ZhuyinWord &b) { return a.weight < b.weight; });
 }
 
+struct Partial {
+    int64_t squares = 0;
+    int64_t weight = 0;
+    std::string text;
+    std::vector<Segment> segments;
+
+    bool above(const Partial &other) const {
+        return std::make_pair(squares, weight) > std::make_pair(other.squares, other.weight);
+    }
+};
+
+void keep_best(std::vector<Partial> &kept, Partial partial) {
+    const auto same =
+        std::find_if(kept.begin(), kept.end(), [&](const Partial &held) { return held.text == partial.text; });
+    if (same != kept.end()) {
+        if (!partial.above(*same)) return;
+        kept.erase(same);
+    }
+    const auto after = std::find_if(kept.begin(), kept.end(), [&](const Partial &held) { return partial.above(held); });
+    kept.insert(after, std::move(partial));
+    if (kept.size() > kStandIns) kept.pop_back();
+}
+
+std::vector<Partial> best_conversions(const std::vector<std::string> &syllables,
+                                      const std::vector<const FixedSpan *> &starts, const std::vector<size_t> &limit,
+                                      const ZhuyinWords &words) {
+    const size_t count = syllables.size();
+    std::vector<std::vector<Partial>> reached(count + 1);
+    reached[0].push_back(Partial{});
+    for (size_t i = 0; i < count; ++i) {
+        if (reached[i].empty()) continue;
+        const auto extend = [&](size_t end, const ZhuyinWord &word) {
+            const auto length = static_cast<int64_t>(end - i);
+            for (const Partial &from : reached[i]) {
+                Partial next{from.squares + length * length, from.weight + word.weight, from.text + word.text,
+                             from.segments};
+                next.segments.push_back(Segment{word.text, static_cast<int>(length), 0});
+                keep_best(reached[end], std::move(next));
+            }
+        };
+        if (const FixedSpan *span = starts[i]) {
+            extend(i + static_cast<size_t>(span->length), ZhuyinWord{span->text});
+            continue;
+        }
+        for (size_t end = limit[i]; end > i; --end) {
+            std::vector<ZhuyinWord> found = words(reading_of(syllables, i, end));
+            if (found.empty() && end == i + 1) found.push_back(ZhuyinWord{syllables[i]});
+            std::stable_sort(found.begin(), found.end(),
+                             [](const ZhuyinWord &a, const ZhuyinWord &b) { return a.weight > b.weight; });
+            if (found.size() > kStandIns) found.resize(kStandIns);
+            for (const ZhuyinWord &word : found) extend(end, word);
+        }
+    }
+    return reached[count];
+}
+
 } // namespace
 
 std::vector<Segment> convert_zhuyin(const std::vector<std::string> &syllables, const std::vector<FixedSpan> &fixed,
-                                    const ZhuyinWords &words) {
+                                    const ZhuyinWords &words, const Dictionary *withdrawals) {
     const size_t count = syllables.size();
     std::vector<const FixedSpan *> starts(count, nullptr);
     std::vector<size_t> limit(count, count);
@@ -83,6 +140,12 @@ std::vector<Segment> convert_zhuyin(const std::vector<std::string> &syllables, c
     for (size_t i = 0; i < count; i = best[i].end) {
         segments.push_back(Segment{best[i].text, static_cast<int>(best[i].end - i), 0});
     }
+    if (!withdrawals) return segments;
+    const std::string reading = reading_of(syllables, 0, count);
+    if (!withdrawals->withdrawn(reading, joined(segments))) return segments;
+    for (Partial &other : best_conversions(syllables, starts, limit, words)) {
+        if (!withdrawals->withdrawn(reading, other.text)) return std::move(other.segments);
+    }
     return segments;
 }
 
@@ -94,7 +157,7 @@ Conversion decode_zhuyin(const std::string &keys, const ZhuyinParse &parse, cons
     if (syllables.empty()) return out;
 
     const ZhuyinWords words = [&](const std::string &reading) { return words_of(reading, dict); };
-    out.segments = convert_zhuyin(syllables, fixed, words);
+    out.segments = convert_zhuyin(syllables, fixed, words, dict);
     size_t at = 0;
     for (auto &segment : out.segments) {
         for (int i = 0; i < segment.syllables; ++i) segment.raw += parse.syllables[at++].raw_len;

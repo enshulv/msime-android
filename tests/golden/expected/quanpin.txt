@@ -357,12 +357,12 @@ pin 种 => 1
   [zhong_hua_ren_min|zhonghuarenmin] 11 4a863c72cdb00fcf ~ 中户啊人民/user//14 ~ 中华人民/sentence//14 ~ 种/quanpin/zhong/5 ~ 中/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8 ~ 终/quanpin/zhong/5
 zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 11 4a863c72cdb00fcf ~ 中户啊人民/user//14 ~ 中华人民/sentence//14 ~ 种/quanpin/zhong/5 ~ 中/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8 ~ 终/quanpin/zhong/5
 delete 中户啊人民 => 1
-  [zhong_hua_ren_min|zhonghuarenmin] 11 164ae649a9fe4dc8 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 种/quanpin/zhong/5 ~ 中/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8 ~ 终/quanpin/zhong/5
-zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 11 164ae649a9fe4dc8 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 种/quanpin/zhong/5 ~ 中/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8 ~ 终/quanpin/zhong/5
+  [zhong_hua_ren_min|zhonghuarenmin] 12 6c7ceb6b6a31fc70 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊任敏/sentence//14 ~ 种/quanpin/zhong/5 ~ 中/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
+zhonghuarenmin [zhong_hua_ren_min|zhonghuarenmin] 12 6c7ceb6b6a31fc70 ~ 中华人民/sentence//14 ~ 中华人民共和国/completion//14 ~ 中户啊任敏/sentence//14 ~ 种/quanpin/zhong/5 ~ 中/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
 delete 中华人民共和国 => 1
-  [zhong_hua_ren_min|zhonghuarenmin] 11 9aad59038d894e41 ~ 中华人民/sentence//14 ~ 中华人民共和国主席/completion//14 ~ 种/quanpin/zhong/5 ~ 中/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8 ~ 终/quanpin/zhong/5
+  [zhong_hua_ren_min|zhonghuarenmin] 12 aa4954a35ba48717 ~ 中华人民/sentence//14 ~ 中华人民共和国主席/completion//14 ~ 中户啊任敏/sentence//14 ~ 种/quanpin/zhong/5 ~ 中/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
 select 99 => 
-  [zhong_hua_ren_min|zhonghuarenmin] 11 9aad59038d894e41 ~ 中华人民/sentence//14 ~ 中华人民共和国主席/completion//14 ~ 种/quanpin/zhong/5 ~ 中/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8 ~ 终/quanpin/zhong/5
+  [zhong_hua_ren_min|zhonghuarenmin] 12 aa4954a35ba48717 ~ 中华人民/sentence//14 ~ 中华人民共和国主席/completion//14 ~ 中户啊任敏/sentence//14 ~ 种/quanpin/zhong/5 ~ 中/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 中华/quanpin/zhonghua/8
 ## space zhonghuarenmin
 space => _
   [|] 0 14650fb0739d0383

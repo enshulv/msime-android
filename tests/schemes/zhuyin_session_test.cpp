@@ -1,5 +1,6 @@
 #include "support.h"
 
+#include "msime/capi/dictionary.h"
 #include "msime/capi/english.h"
 #include "msime/capi/zhuyin.h"
 
@@ -261,6 +262,27 @@ void a_deleted_builtin_word_leaves_the_conversion_and_the_list(MsimeSession *s) 
     CHECK(position_of(s, "你好") >= 1);
 }
 
+void deleted_words_are_not_put_together_again(MsimeSession *s) {
+    for (bool forgotten = true; forgotten;) {
+        forgotten = false;
+        msime_clear(s);
+        keys(s, "su3cl3");
+        for (int i = 1; i < msime_candidate_count(s) && !forgotten; ++i) {
+            const std::string text = msime_candidate_text(s, i);
+            if (text.size() == std::string("你好").size()) forgotten = msime_delete_candidate(s, text.c_str()) == 1;
+        }
+    }
+    CHECK(shown(s, "su3cl3") != "你好");
+    CHECK(preedit(s).size() == std::string("你好").size());
+}
+
+void a_deleted_word_is_still_spelled_inside_longer_input(MsimeSession *s) {
+    constexpr int kZhuyinKind = 7;
+    CHECK(msime_dictionary_delete(s, kZhuyinKind, "ㄋㄧˇ ㄏㄠˇ", "你好") == 0);
+    CHECK(shown(s, "su3cl3") != "你好");
+    CHECK(shown(s, "su3cl3a87") == "你好嗎");
+}
+
 void listed_words_cannot_be_fixed(MsimeSession *s) {
     keys(s, "su3cl3");
     const int at = position_of(s, "妳好");
@@ -430,6 +452,8 @@ int main(int argc, char **argv) {
                            only_chinese_input_with_the_zhuyin_scheme_is_active,
                            learned_words_carry_into_longer_conversions,
                            a_deleted_builtin_word_leaves_the_conversion_and_the_list,
+                           deleted_words_are_not_put_together_again,
+                           a_deleted_word_is_still_spelled_inside_longer_input,
                            listed_words_cannot_be_fixed,
                            a_single_character_offers_to_forget_only_after_it_was_learned,
                            the_frequency_settings_apply_to_zhuyin,

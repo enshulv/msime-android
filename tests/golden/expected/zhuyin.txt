@@ -50,9 +50,9 @@ delete 妳好 => 1
   [你好|su3cl3] 6 f2f8c37887a4f414 ~ 你好/conversion//6 ~ 你好/quanpin//6 ~ 好/quanpin//6 ~ 㚼/quanpin//6 ~ 㝀/quanpin//6 ~ 郝/quanpin//6
 su3cl3 [你好|su3cl3] 6 f2f8c37887a4f414 ~ 你好/conversion//6 ~ 你好/quanpin//6 ~ 好/quanpin//6 ~ 㚼/quanpin//6 ~ 㝀/quanpin//6 ~ 郝/quanpin//6
 delete 你好 => 1
-  [你好|su3cl3] 5 bc206f211e328cb0 ~ 你好/conversion//6 ~ 好/quanpin//6 ~ 㚼/quanpin//6 ~ 㝀/quanpin//6 ~ 郝/quanpin//6
+  [你㚼|su3cl3] 5 39dc0fed3d1e51ce ~ 你㚼/conversion//6 ~ 好/quanpin//6 ~ 㚼/quanpin//6 ~ 㝀/quanpin//6 ~ 郝/quanpin//6
 select 99 => 
-  [你好|su3cl3] 5 bc206f211e328cb0 ~ 你好/conversion//6 ~ 好/quanpin//6 ~ 㚼/quanpin//6 ~ 㝀/quanpin//6 ~ 郝/quanpin//6
+  [你㚼|su3cl3] 5 39dc0fed3d1e51ce ~ 你㚼/conversion//6 ~ 好/quanpin//6 ~ 㚼/quanpin//6 ~ 㝀/quanpin//6 ~ 郝/quanpin//6
 ## space su3cl3
 space => _
   [|] 0 14650fb0739d0383

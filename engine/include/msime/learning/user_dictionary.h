@@ -16,6 +16,7 @@
 #include <optional>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace msime {
@@ -83,7 +84,6 @@ class UserDictionary {
     int64_t effective(DictionaryKind kind, const std::string &key, const std::string &value,
                       int32_t dictionary_weight) const;
     bool deleted(DictionaryKind kind, const std::string &key, const std::string &value) const;
-    bool has_deletions() const { return deletions_ > 0; }
     std::vector<const UserWord *> at_key(DictionaryKind kind, const std::string &key) const;
     std::vector<const UserWord *> at_jp(DictionaryKind kind, const std::string &jp) const;
     std::vector<const UserWord *> with_prefix(DictionaryKind kind, const std::string &prefix) const;
@@ -120,6 +120,8 @@ class UserDictionary {
     const learning::UserState &state() const;
     void refresh(const learning::EntryId &id);
     void index(std::unique_ptr<UserWord> word);
+    void count_deletion(const UserWord &word);
+    void forget_deletion(const UserWord &word);
     const std::vector<const UserWord *> &listed() const;
 
     learning::UserJournal *journal_;
@@ -132,7 +134,7 @@ class UserDictionary {
     Buckets by_key_;
     Buckets by_jp_;
     int64_t oldest_temporary_ = 0;
-    size_t deletions_ = 0;
+    std::unordered_multiset<std::string> deletions_;
     uint64_t revision_ = 1;
     mutable std::vector<const UserWord *> listed_;
     mutable uint64_t listed_revision_ = 0;

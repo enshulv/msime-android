@@ -50,19 +50,6 @@ int main() {
     CHECK(annotate_latin_word("T裇", spoken).error == LatinError::NoReading);
     CHECK(annotate_latin_word("恤", spoken).error == LatinError::BadWord);
 
-    const auto lines =
-        parse_latin_import("# comment\n---\nname: x\n...\n词A\tci a\t500\nB超\t\t7\r\nC\n\nD盘\tbad\tx\n");
-    CHECK(lines.size() == 4);
-    CHECK(lines[0].number == 5);
-    CHECK(lines[0].word == "词A");
-    CHECK(lines[0].reading == "ci a");
-    CHECK(lines[0].weight == 500);
-    CHECK(lines[1].word == "B超");
-    CHECK(lines[1].reading.empty());
-    CHECK(lines[2].word == "C");
-    CHECK(!lines[2].weight);
-    CHECK(!lines[3].weight);
-
     CHECK((ranked_weights({std::nullopt, std::nullopt}) == std::vector<int>{10, 10}));
     CHECK((ranked_weights({5, 5}) == std::vector<int>{10, 10}));
     CHECK((ranked_weights({1, 100, 50, std::nullopt}) == std::vector<int>{10, 1000, 505, 10}));

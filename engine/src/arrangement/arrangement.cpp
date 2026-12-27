@@ -111,8 +111,8 @@ void apply_learned(std::vector<Candidate> &candidates, const UserDictionary *use
     };
     candidates.erase(std::remove_if(candidates.begin(), candidates.end(),
                                     [&](const Candidate &candidate) {
-                                        const UserWord *word = record_of(candidate);
-                                        return word && word->deleted;
+                                        return user->deleted(dictionary_kind_of(candidate), candidate.key,
+                                                             candidate.word.empty() ? candidate.text : candidate.word);
                                     }),
                      candidates.end());
     for (auto &candidate : candidates) {
