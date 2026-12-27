@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_check_title">Test and model list</string>
+    <string name="voice_check_summary">Check the recognition service with a second of silence; fetch the polish models</string>
+    <string name="voice_test">Test configuration</string>
+    <string name="voice_test_summary">Runs the whole flow with one second of silence</string>
+    <string name="voice_testing">Testing…</string>
+    <string name="voice_test_passed">Passed</string>
+    <string name="voice_models">List models</string>
+    <string name="voice_models_summary">Fetch the models of the polish service and pick one</string>
+    <string name="voice_querying">Fetching…</string>
+    <string name="voice_models_found">%1$d models</string>
+    <string name="voice_model_chosen">Now using %1$s</string>
+    <string name="section_voice">Voice</string>
+</resources>

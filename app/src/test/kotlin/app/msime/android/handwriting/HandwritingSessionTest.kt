@@ -133,6 +133,37 @@ class HandwritingSessionTest {
     }
 
     @Test
+    fun punctuationWithInkButNoCandidateYetDoesNothing() {
+        val worker = QueuedExecutor()
+        val session = session(worker = worker)
+        session.addStroke(dash)
+        session.punctuation(',')
+        assertTrue(host.actions.isEmpty())
+        assertEquals(1, session.state.strokes.size)
+    }
+
+    @Test
+    fun keysPressedBeforeTheNewStrokeIsRecognisedCommitNothingFromTheOldOne() {
+        val worker = QueuedExecutor()
+        val session = session(worker = worker)
+        recognizer.answer = { Recognition.Candidates(listOf("笔${it.ink.strokes.size}")) }
+        session.addStroke(dash)
+        worker.runAll()
+        session.addStroke(dash)
+
+        session.space()
+        session.enter()
+        session.punctuation(',')
+        session.choose(0)
+
+        assertTrue(host.actions.toString(), host.actions.isEmpty())
+        assertEquals(2, session.state.strokes.size)
+        worker.runAll()
+        session.space()
+        assertEquals(listOf("commit 笔2"), host.actions)
+    }
+
+    @Test
     fun aResultForOlderInkIsDropped() {
         val main = QueuedExecutor()
         val session = session(main = main)

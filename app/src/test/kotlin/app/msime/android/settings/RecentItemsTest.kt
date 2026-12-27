@@ -5,6 +5,7 @@
 package app.msime.android.settings
 
 import app.msime.android.testing.FakeContext
+import app.msime.android.testing.permit
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -14,18 +15,18 @@ class RecentItemsTest {
 
     @Test
     fun theNewestItemComesFirstWithoutDuplicates() {
-        recents.add("emoji", "a")
-        recents.add("emoji", "b")
-        recents.add("emoji", "a")
-        recents.add("symbol", "c")
-        recents.add("symbol", "")
+        recents.add(permit, "emoji", "a")
+        recents.add(permit, "emoji", "b")
+        recents.add(permit, "emoji", "a")
+        recents.add(permit, "symbol", "c")
+        recents.add(permit, "symbol", "")
         assertEquals(listOf("a", "b"), recents.list("emoji"))
         assertEquals(listOf("c"), RecentItems(context).list("symbol"))
     }
 
     @Test
     fun onlyTheLatestFortyEightAreKeptInThePublishedFormat() {
-        for (index in 0 until 50) recents.add("emoji", "e$index")
+        for (index in 0 until 50) recents.add(permit, "emoji", "e$index")
         assertEquals(48, recents.list("emoji").size)
         assertEquals("e49", recents.list("emoji").first())
         assertEquals("e2", recents.list("emoji").last())

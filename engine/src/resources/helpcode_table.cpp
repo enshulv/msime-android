@@ -2,9 +2,20 @@
 
 #include "msime/utf8.h"
 
+#include <algorithm>
 #include <fstream>
 
 namespace msime {
+
+namespace {
+
+constexpr size_t kCodeLength = 2;
+
+bool is_code(const std::string &code) {
+    return !code.empty() && std::all_of(code.begin(), code.end(), [](char ch) { return ch >= 'a' && ch <= 'z'; });
+}
+
+} // namespace
 
 bool HelpcodeTable::load(const std::string &path) {
     loaded_ = false;
@@ -12,14 +23,15 @@ bool HelpcodeTable::load(const std::string &path) {
     std::ifstream in(path);
     if (!in) return false;
     std::string line;
-    while (std::getline(in, line)) {
+    for (bool first = true; std::getline(in, line); first = false) {
+        if (first && line.compare(0, 3, "\xEF\xBB\xBF") == 0) line.erase(0, 3);
         if (!line.empty() && line.back() == '\r') line.pop_back();
         if (line.empty() || line[0] == '#') continue;
-        size_t eq = line.find('=');
-        if (eq == std::string::npos || eq == 0 || eq + 1 >= line.size()) continue;
-        std::string character = line.substr(0, eq);
-        std::string code = to_lower_ascii(line.substr(eq + 1));
-        if (code.empty()) continue;
+        const size_t eq = line.find('=');
+        if (eq == std::string::npos || eq == 0) continue;
+        const std::string character = line.substr(0, eq);
+        const std::string code = line.substr(eq + 1, kCodeLength);
+        if (utf8_char_count(character) != 1 || !is_code(code)) continue;
         codes_[character] = code;
     }
     loaded_ = !codes_.empty();

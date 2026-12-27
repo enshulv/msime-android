@@ -1,0 +1,418 @@
+package app.msime.android.services.sync
+
+import app.msime.android.credentials.CredentialStatus
+import app.msime.android.credentials.CredentialStore
+import app.msime.android.data.backup.BackupLocations
+import app.msime.android.data.backup.BackupRepository
+import app.msime.android.data.backup.DictionaryImport
+import app.msime.android.data.backup.DictionaryPort
+import app.msime.android.data.backup.Refill
+import app.msime.android.data.backup.Restore
+import app.msime.android.data.backup.RestoreMode
+import app.msime.android.home.SyncActivity
+import app.msime.android.home.describeSync
+import app.msime.android.net.FailureKind
+import app.msime.android.net.FakeServer
+import app.msime.android.net.NetRefusal
+import app.msime.android.net.NetRequest
+import app.msime.android.net.NetResult
+import app.msime.android.net.belongsTo
+import app.msime.android.net.save
+import app.msime.android.services.SECRET_ADDRESSES
+import app.msime.android.services.SecretBindings
+import app.msime.android.services.SecretSave
+import app.msime.android.settings.SettingCatalog
+import app.msime.android.settings.SettingControl
+import app.msime.android.settings.SettingEntry
+import app.msime.android.settings.SettingScope
+import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.SettingsTransfer
+import app.msime.android.testing.FakeContext
+import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+private class DavServer : AutoCloseable {
+    val files = java.util.concurrent.ConcurrentHashMap<String, ByteArray>()
+    var gate: CountDownLatch? = null
+    val server = FakeServer { exchange ->
+        val request = exchange.request
+        val path = request.target
+        gate?.await(5, TimeUnit.SECONDS)
+        when (request.method) {
+            "MKCOL" -> exchange.respond(201)
+
+            "PUT" -> {
+                files[path] = request.body
+                exchange.respond(201)
+            }
+
+            "GET" -> files[path]?.let { exchange.respond(200, it) } ?: exchange.respond(404)
+
+            "DELETE" -> {
+                files.remove(path)
+                exchange.respond(204)
+            }
+
+            "PROPFIND" -> {
+                val directory = path.trimEnd('/') + "/"
+                val body = files.keys
+                    .filter { it.startsWith(directory) && '/' !in it.removePrefix(directory) }
+                    .joinToString("") { "<response><href>$it</href></response>" }
+                exchange.respond(207, "<multistatus>$body</multistatus>")
+            }
+
+            else -> exchange.respond(405)
+        }
+    }
+
+    override fun close() = server.close()
+}
+
+private fun SyncService.save(key: String, value: String) = saveSecret(key, value, secretTarget(key)) == SecretSave.SAVED
+
+private class Words : DictionaryPort {
+    val imported = mutableListOf<String>()
+
+    override fun export(directory: File) = true
+
+    override fun import(files: List<File>): DictionaryImport {
+        imported.addAll(files.map { it.readText() })
+        return DictionaryImport.DONE
+    }
+}
+
+private val ENDPOINT =
+    SettingEntry(
+        "x.endpoint", "x.endpoint", "x", SettingScope.APP,
+        SettingControl.Text(
+            ""
+        ),
+        null, "", "", emptyList(), "", ""
+    )
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class SyncServiceTest {
+    private val dav = DavServer()
+
+    private class Phone(
+        url: String,
+        name: String,
+        addresses: Map<String, (SettingsStore) -> String> = SECRET_ADDRESSES
+    ) {
+        val context = FakeContext()
+        val store = SettingsStore(context)
+        val values get() = context.preferences("msime_settings").values
+        val files = scratch()
+        val words = Words()
+        val credentials = CredentialStore(scratch(), PlainCipher)
+        val sent = mutableListOf<NetRequest>()
+        private val client = netClient(credentials)
+        var now = 5_000_000L
+        val repository = BackupRepository(
+            SettingsTransfer(store, { it() }, SettingCatalog.entries + ENDPOINT),
+            BackupLocations(files, files.resolve("models"), scratch()),
+            SecretBindings(credentials, store, addresses),
+            null,
+            null,
+            words
+        )
+        val service = SyncService(
+            settings = store,
+            credentials = credentials,
+            backup = repository,
+            identity = DeviceIdentity(files.resolve("sync/device_id")),
+            journal = SyncJournal(files.resolve("sync/last_failure")),
+            scratch = scratch(),
+            deviceName = name,
+            connect = { cancellation ->
+                { request ->
+                    sent.add(request)
+                    client.execute(request, cancellation)
+                }
+            },
+            clock = { now },
+            random = { sent.size.toLong() }
+        )
+
+        init {
+            values["sync.enabled"] = true
+            values["sync.backend"] = "webdav"
+            values["sync.webdav_url"] = url
+        }
+    }
+
+    private fun phone(name: String = "A") = Phone("${dav.server.url}/root", name)
+
+    @After
+    fun close() = dav.close()
+
+    @Test
+    fun nothingIsSentWhileDisabledOrWithoutABackend() {
+        val phone = phone()
+        for ((key, value) in listOf("sync.enabled" to false, "sync.backend" to "off", "sync.backend" to "bogus")) {
+            val saved = phone.values[key]
+            phone.values[key] = value
+            assertEquals(SyncOutcome.Disabled, phone.service.upload())
+            assertEquals(SyncOutcome.Disabled, phone.service.devices())
+            phone.values[key] = saved!!
+        }
+        assertTrue(phone.sent.isEmpty())
+    }
+
+    @Test
+    fun aMissingAddressNamesWhatIsMissing() {
+        val phone = phone().apply { values["sync.webdav_url"] = "" }
+        assertEquals(SyncOutcome.Missing(listOf("sync.webdav_url")), phone.service.upload())
+        phone.values["sync.backend"] = "s3"
+        phone.values["sync.s3_endpoint"] = "https://s3"
+        assertEquals(
+            SyncOutcome.Missing(listOf("sync.s3_bucket", "sync.s3_access_key", "sync.s3_secret_key")),
+            phone.service.upload()
+        )
+        assertTrue(phone.sent.isEmpty())
+    }
+
+    @Test
+    fun aPhoneUploadsAndAnotherRestoresIt() {
+        val first = phone("first")
+        first.values["opt_full_width"] = true
+        first.files.write("custom_translations.txt", "mine")
+        assertEquals(SyncOutcome.Done(Unit), first.service.upload())
+        assertTrue(dav.files.keys.all { it.startsWith("/root/msime-android/devices/") })
+
+        val second = phone("second")
+        val devices = (second.service.devices() as SyncOutcome.Done).value
+        assertEquals(listOf("first" to false), devices.map { it.name to it.isSelf })
+        val restored = (second.service.restore(devices.single()) as SyncOutcome.Done).value
+        assertTrue(restored is Restore.Done)
+        assertEquals(true, second.values["opt_full_width"])
+        assertEquals("mine", second.files.resolve("custom_translations.txt").readText())
+        assertEquals("${dav.server.url}/root", second.values["sync.webdav_url"])
+    }
+
+    @Test
+    fun aDamagedSnapshotIsReportedAndChangesNothing() {
+        val first = phone()
+        first.service.upload()
+        val key = dav.files.keys.single { it.endsWith(".zip") }
+        dav.files[key] = "broken".toByteArray()
+        val second = phone()
+        val device = (second.service.devices() as SyncOutcome.Done).value.single()
+        val outcome = second.service.restore(device) as SyncOutcome.Done
+        assertTrue(outcome.value is Restore.Rejected)
+        assertFalse(second.files.resolve("backup-before-import").exists())
+    }
+
+    @Test
+    fun anUploadHeldBackForWantOfARecordSaysWhy() {
+        val phone = phone()
+        val refusing = SyncService(
+            settings = phone.store,
+            credentials = phone.credentials,
+            backup = phone.repository,
+            identity = DeviceIdentity(phone.files.resolve("sync/device_id")),
+            journal = SyncJournal(phone.files.resolve("sync/last_failure")),
+            scratch = scratch(),
+            deviceName = "A",
+            connect = { { NetResult.Refused(NetRefusal.NEEDS_CONSENT) } },
+            clock = { 1L },
+            random = { 0L }
+        )
+        assertTrue(refusing.upload(automatic = true) is SyncOutcome.Failed)
+        assertEquals("NEEDS_CONSENT", refusing.lastFailure()!!.reason)
+    }
+
+    @Test
+    fun aFailedUploadIsRememberedUntilOneSucceeds() {
+        val phone = phone()
+        phone.values["sync.webdav_url"] = "http://127.0.0.1:1"
+        assertTrue(phone.service.upload(automatic = true) is SyncOutcome.Failed)
+        val failure = phone.service.lastFailure()!!
+        assertEquals(5_000_000L, failure.atMillis)
+        phone.values["sync.webdav_url"] = "${dav.server.url}/root"
+        assertEquals(SyncOutcome.Done(Unit), phone.service.upload(automatic = true))
+        assertEquals(null, phone.service.lastFailure())
+    }
+
+    @Test
+    fun onlyOneOperationRunsAtATime() {
+        val phone = phone()
+        dav.gate = CountDownLatch(1)
+        val running = thread { phone.service.upload() }
+        assertTrue(dav.server.awaitRequests(1))
+        assertEquals(SyncOutcome.Busy, phone.service.upload())
+        assertEquals(SyncOutcome.Busy, phone.service.devices())
+        dav.gate!!.countDown()
+        running.join(10_000)
+        assertTrue(phone.service.devices() is SyncOutcome.Done)
+    }
+
+    @Test
+    fun theConnectionTestRunsBeforeSyncIsSwitchedOn() {
+        val phone = phone().apply { values["sync.enabled"] = false }
+        assertEquals(SyncOutcome.Done(ConnectionStatus.Connected), phone.service.test())
+        assertTrue(phone.sent.all { it.connectionTest })
+    }
+
+    @Test
+    fun windowsBackupsComeFromTheReadOnlyRootAndOnlyDictionariesAreRead() {
+        val id = "0".repeat(32)
+        val archive = app.msime.android.data.backup.zip(
+            mapOf("dictionary/quanpin.txt" to "word", "config.ini" to "c")
+        )
+        dav.files["/root/msime/devices/$id.json"] =
+            "{\"device_id\":\"$id\",\"hostname\":\"pc\",\"revision\":\"1-1\",\"uploaded_unix\":1,\"size\":1}"
+                .toByteArray()
+        dav.files["/root/msime/devices/$id/1-1.zip"] = archive.readBytes()
+        val before = dav.files.keys.toSet()
+        val phone = phone()
+        val devices = (phone.service.windowsDevices() as SyncOutcome.Done).value
+        assertEquals(listOf("pc"), devices.map { it.name })
+        assertEquals(SyncOutcome.Done(DictionaryImport.DONE), phone.service.importWindows(devices.single()))
+        assertEquals(listOf("word"), phone.words.imported)
+        assertEquals(before, dav.files.keys.toSet())
+        assertTrue(phone.sent.all { it.method == "GET" || it.method == "PROPFIND" })
+    }
+
+    @Test
+    fun aPulledSnapshotThatMovesAnAddressNamesTheSecretsToFillInAgain() {
+        val first = phone("first")
+        first.values["x.endpoint"] = "https://new.example"
+        first.service.upload()
+
+        val addresses = mapOf<String, (SettingsStore) -> String>(
+            "x.key" to { it.getString("x.endpoint", "").orEmpty() }
+        )
+        val second = Phone("${dav.server.url}/root", "second", addresses)
+        second.values["x.endpoint"] = "https://old.example"
+        assertTrue(second.credentials.save("x.key", "hunter2", "https://old.example"))
+        val device = (second.service.devices() as SyncOutcome.Done).value.single()
+        val restored = (second.service.restore(device) as SyncOutcome.Done).value as Restore.Done
+        assertEquals("https://new.example", second.values["x.endpoint"])
+        assertEquals(listOf(Refill("x.key", "new.example")), restored.refill)
+    }
+
+    @Test
+    fun aSecretIsNotSentAfterTheServerAddressChanged() {
+        val phone = phone()
+        assertTrue(phone.service.save("sync.webdav_password", "hunter2"))
+        DavServer().use { other ->
+            phone.values["sync.webdav_url"] = "${other.server.url}/root"
+            assertEquals(SecretState.OTHER_ADDRESS, phone.service.secretState("sync.webdav_password"))
+            val outcome = phone.service.upload() as SyncOutcome.Failed
+            assertEquals(FailureKind.CREDENTIAL_ORIGIN, outcome.failure.kind)
+            assertTrue(other.server.requests.isEmpty())
+        }
+    }
+
+    @Test
+    fun aRestoredFileThatPointsElsewhereGetsNoSecret() {
+        DavServer().use { other ->
+            val source = scratch().resolve("foreign.zip")
+            assertTrue(Phone("${other.server.url}/root", "foreign").repository.write(source, false))
+
+            val phone = phone()
+            assertTrue(phone.service.save("sync.webdav_password", "hunter2"))
+            val restored = phone.repository.restore(source, RestoreMode.FILE) as Restore.Done
+            assertEquals(listOf("sync.webdav_password"), restored.refill.map { it.id })
+            phone.values["sync.enabled"] = true
+            val outcome = phone.service.upload() as SyncOutcome.Failed
+            assertEquals(FailureKind.CREDENTIAL_ORIGIN, outcome.failure.kind)
+            assertTrue(other.server.requests.isEmpty())
+        }
+    }
+
+    @Test
+    fun anEchoedKeyReachesNeitherTheRecordNorTheScreen() {
+        val secret = "AKIDECHOEDSECRET"
+        val replies = mapOf(
+            "<Error><Code>InvalidAccessKeyId</Code><AWSAccessKeyId>$secret</AWSAccessKeyId></Error>" to
+                "InvalidAccessKeyId",
+            "<Error><Code>$secret</Code><Message>$secret</Message></Error>" to "",
+            "plain $secret" to ""
+        )
+        val screen = Robolectric.buildActivity(SyncActivity::class.java).create().get()
+        for ((body, code) in replies) {
+            FakeServer { it.respond(403, body) }.use { server ->
+                val phone = phone()
+                phone.values["sync.backend"] = "s3"
+                phone.values["sync.s3_endpoint"] = server.url
+                phone.values["sync.s3_bucket"] = "bkt"
+                assertTrue(phone.service.save("sync.s3_access_key", secret))
+                assertTrue(phone.service.save("sync.s3_secret_key", "other"))
+                val outcome = phone.service.upload(automatic = true) as SyncOutcome.Failed
+                assertEquals(code, outcome.failure.detail)
+                assertFalse(secret in phone.service.lastFailure()!!.reason)
+                assertFalse(secret in screen.describeSync(outcome))
+            }
+        }
+    }
+
+    @Test
+    fun aRegionHeaderThatIsNotARegionIsNotShown() {
+        for ((header, shown) in listOf("ap-east-1" to "ap-east-1", "AKIDECHOEDSECRET" to null)) {
+            FakeServer { it.respond(301, headers = listOf("x-amz-bucket-region: $header")) }.use { server ->
+                val phone = phone()
+                phone.values["sync.backend"] = "s3"
+                phone.values["sync.s3_endpoint"] = server.url
+                phone.values["sync.s3_bucket"] = "bkt"
+                assertTrue(phone.service.save("sync.s3_access_key", "a"))
+                assertTrue(phone.service.save("sync.s3_secret_key", "b"))
+                assertEquals(SyncOutcome.Done(ConnectionStatus.WrongAddress(shown)), phone.service.test())
+            }
+        }
+    }
+
+    @Test
+    fun virtualHostStyleKeysBelongToTheBucketHost() {
+        val phone = phone()
+        phone.values["sync.backend"] = "s3"
+        phone.values["sync.s3_endpoint"] = "s3.example.com"
+        phone.values["sync.s3_bucket"] = "bkt"
+        phone.values["sync.s3_path_style"] = false
+        assertTrue(phone.service.save("sync.s3_secret_key", "hunter2"))
+        val stored = phone.credentials.status("sync.s3_secret_key") as CredentialStatus.Filled
+        assertTrue(stored.belongsTo("https://bkt.s3.example.com"))
+        assertFalse(stored.belongsTo("https://s3.example.com"))
+    }
+
+    @Test
+    fun secretsAreKeptInTheCredentialStoreNotInSettings() {
+        val phone = phone()
+        assertTrue(phone.service.save("sync.webdav_password", "hunter2"))
+        assertFalse(phone.values.values.contains("hunter2"))
+        assertEquals(SecretState.FILLED, phone.service.secretState("sync.webdav_password"))
+        phone.service.upload()
+        assertTrue(dav.server.requests.all { "authorization" in it.headers })
+        phone.service.save("sync.webdav_password", "")
+        assertEquals(SecretState.EMPTY, phone.service.secretState("sync.webdav_password"))
+    }
+
+    @Test
+    fun theS3RootIsThePrefixWithTheAndroidDirectory() {
+        assertEquals(listOf("msime", "msime-android"), s3Root("/msime/", android = true))
+        assertEquals(listOf("msime-android"), s3Root("", android = true))
+        assertEquals(listOf("a", "Msime-Android"), s3Root("a/Msime-Android", android = true))
+        assertEquals(listOf("msime"), s3Root("/msime/", android = false))
+        assertEquals(emptyList<String>(), s3Root("", android = false))
+    }
+
+    @Test
+    fun automaticUploadIntervalsAreNormalised() {
+        for ((stored, minutes) in listOf(0 to 0, -5 to 0, 1 to 15, 14 to 15, 15 to 15, 100 to 100, 9999 to 1440)) {
+            assertEquals(stored.toString(), minutes, uploadIntervalMinutes(stored))
+        }
+    }
+}

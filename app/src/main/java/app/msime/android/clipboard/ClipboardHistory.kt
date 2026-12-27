@@ -10,13 +10,10 @@ package app.msime.android.clipboard
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Base64
+import app.msime.android.privacy.RecordPermit
 
 class ClipboardHistory(context: Context) {
-    class Entry internal constructor(
-        @JvmField val text: String,
-        @JvmField var timestampMs: Long,
-        @JvmField var pinned: Boolean
-    )
+    class Entry(@JvmField val text: String, @JvmField var timestampMs: Long, @JvmField var pinned: Boolean)
 
     private val prefs: SharedPreferences =
         context.applicationContext.getSharedPreferences("msime_clipboard", Context.MODE_PRIVATE)
@@ -110,9 +107,9 @@ class ClipboardHistory(context: Context) {
         }
     }
 
-    fun add(text: String?): Boolean {
+    fun add(permit: RecordPermit, text: String?): Boolean {
         val normalized = normalizeText(text)
-        if (!isValid(normalized)) return false
+        if (!permit.current || !isValid(normalized)) return false
         refresh()
         val timestamp = maxOf(System.currentTimeMillis(), lastTimestamp + 1)
         lastTimestamp = timestamp
@@ -129,6 +126,29 @@ class ClipboardHistory(context: Context) {
         save()
         return true
     }
+
+    fun adopt(older: List<Entry>): Int {
+        refresh()
+        val known = entries.mapTo(HashSet()) { it.text }
+        var refused = 0
+        for (entry in older) {
+            val text = normalizeText(entry.text)
+            if (text != entry.text.trimEnd('\u0000', '\r') || (!isValid(text) && text.isNotBlank())) {
+                refused++
+                continue
+            }
+            if (!isValid(text) || !known.add(text)) continue
+            entries.add(Entry(text, entry.timestampMs, entry.pinned))
+            if (entry.timestampMs > lastTimestamp) lastTimestamp = entry.timestampMs
+        }
+        sort()
+        val before = entries.size
+        trim()
+        save()
+        return refused + before - entries.size
+    }
+
+    fun persist(): Boolean = prefs.edit().commit()
 
     fun entries(): List<String> {
         refresh()
@@ -183,19 +203,8 @@ class ClipboardHistory(context: Context) {
                 if (c == '\u0000' || c == '\r') end-- else break
             }
             val result = text.substring(0, end)
-            var units = 0
-            var cut = result.length
-            var i = 0
-            while (i < result.length) {
-                val step = Character.charCount(result.codePointAt(i))
-                units += step
-                if (units > 4000) {
-                    cut = i
-                    break
-                }
-                i += step
-            }
-            return result.substring(0, cut)
+            if (result.codePointCount(0, result.length) <= MAX_MOBILE_TEXT_CHARACTERS) return result
+            return result.substring(0, result.offsetByCodePoints(0, MAX_MOBILE_TEXT_CHARACTERS))
         }
 
         fun isValid(text: String?): Boolean {

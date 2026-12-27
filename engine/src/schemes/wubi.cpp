@@ -9,13 +9,11 @@ constexpr size_t kMixedLimit = 32;
 
 class WubiScheme : public Scheme {
   public:
-    SchemeTraits traits() const override { return {false, false, false, false, true, false, false, false, false}; }
-
     KeyAction letter(const CompositionView &composition, const SessionOptions &options, char ch) const override {
         if (!is_ascii_letter(ch)) return KeyAction::Reject;
         const std::string &keys = composition.keys;
         const bool mixed = options.wubi_mixed_pinyin;
-        if (mixed && keys.size() >= kMixedLimit) return KeyAction::CommitAndRestart;
+        if (mixed && keys.size() >= kMixedLimit) return KeyAction::CommitFirstAndAppend;
         if (composition.segmented || keys.find('z') != std::string::npos) return KeyAction::Accept;
         if (keys.size() == kCodeLength && (!mixed || options.wubi_fifth_code_top_commit)) {
             return KeyAction::CommitCodeAndRestart;
