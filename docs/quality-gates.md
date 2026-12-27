@@ -16,6 +16,8 @@
 
 CI 只在 `main`、`develop` 的推送和 PR 上触发。PR 上另取基线版本的 `tools/`，对 PR 的树再查一遍，同一个 PR 删掉一项检查也躲不过这一遍。`tools/gate.sh` 在本地跑同一条命令，基线取本地找到的那一个。
 
+CI 里拿哪个提交当基线只在 `tools/comparison_base.py` 决定，经 `.github/actions/comparison-base` 调用，`checks`、`scope`、`gate` 与冒烟的升级起点都用它。PR 上检出的是「目标分支并上本 PR」的合并提交时，基线取它的第一父提交，也就是这次检出里的目标分支；事件里记的 `pull_request.base.sha` 可能落后于它，拿旧的比会把别人已经合并的改动算到本 PR 头上。检出的不是这样的合并提交时才用事件里的值。推送上用推送前的提交，取不到时用 `origin/main`。
+
 ## PR 上按改动范围跳过
 
 只有目标分支是 `main`、`develop` 的 PR 会跳过检查，因为跳过的前提是基线全跑过；推送和叠在其他分支上的 PR 一律全跑。判定在 `tools/ci_scope.py`，PR 上用基线版本的那一份，基线没有时全跑。`gate` 用同一份脚本自己再算一次，和 `scope` 任务交来的不一致就失败。
