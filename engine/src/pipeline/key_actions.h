@@ -4,6 +4,7 @@
 #include "composition/composition.h"
 #include "msime/options.h"
 #include "msime/output.h"
+#include "msime/types/input.h"
 #include "msime/types/key_result.h"
 
 #include <optional>
@@ -13,8 +14,7 @@ namespace msime {
 namespace pipeline {
 
 inline bool open_as_typed(Composition &composition, const SessionOptions &options, char letter) {
-    const bool starts = composition.empty() && letter >= 'A' && letter <= 'Z' && options.mode == InputMode::Chinese &&
-                        options.uppercase_literal;
+    const bool starts = composition.empty() && opens_as_written(options.uppercase_literal, options.mode, letter);
     if (starts) composition.open_as_typed();
     return starts;
 }

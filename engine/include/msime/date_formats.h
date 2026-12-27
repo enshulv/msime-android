@@ -21,6 +21,7 @@ struct DateWord {
 bool is_english_date_keyword(std::string_view keyword);
 std::optional<DateCategory> date_keyword(std::string_view keyword);
 std::optional<DateCategory> date_pinyin_keyword(std::string_view pinyin);
+std::vector<std::string_view> command_date_keywords(DateCategory category);
 const std::vector<DateWord> &date_words();
 const char *date_category_label(DateCategory category);
 const char *date_category_key(DateCategory category);

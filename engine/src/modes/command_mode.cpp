@@ -22,9 +22,9 @@ struct BuiltInCommand {
 
 const std::vector<BuiltInCommand> &built_in_commands() {
     static const std::vector<BuiltInCommand> commands{
-        {{"rq", "riqi", "date"}, "日期", CommandDate::Date},
-        {{"sj", "shijian", "time"}, "时间", CommandDate::Time},
-        {{"xq", "xingqi", "week"}, "星期", CommandDate::Weekday},
+        {command_date_keywords(DateCategory::Date), "日期", CommandDate::Date},
+        {command_date_keywords(DateCategory::Time), "时间", CommandDate::Time},
+        {command_date_keywords(DateCategory::Weekday), "星期", CommandDate::Weekday},
         {{"nl", "nongli", "yinli"}, "农历", CommandDate::Lunar},
         {{"jidu"}, "季度", CommandDate::Quarter},
         {{"tianshu"}, "天数", CommandDate::DayOfYear},

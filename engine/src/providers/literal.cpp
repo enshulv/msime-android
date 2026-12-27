@@ -1,3 +1,4 @@
+#include "msime/types/input.h"
 #include "msime/utf8.h"
 #include "providers/providers.h"
 
@@ -7,8 +8,8 @@ namespace providers {
 std::vector<Offer> literal(const Query &query) {
     std::vector<Offer> out;
     const std::string &typed = query.composition.typed;
-    if (!query.options.uppercase_literal || query.options.mode != InputMode::Chinese ||
-        !query.traits.uppercase_literal || typed.empty() || typed[0] < 'A' || typed[0] > 'Z') {
+    if (!query.traits.uppercase_literal || typed.empty() ||
+        !opens_as_written(query.options.uppercase_literal, query.options.mode, typed[0])) {
         return out;
     }
     for (char ch : typed) {

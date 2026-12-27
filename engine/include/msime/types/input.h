@@ -69,4 +69,8 @@ enum class PunctuationLock {
     English = 2,
 };
 
+inline bool opens_as_written(bool uppercase_literal, InputMode mode, char first) {
+    return uppercase_literal && mode == InputMode::Chinese && first >= 'A' && first <= 'Z';
+}
+
 } // namespace msime
