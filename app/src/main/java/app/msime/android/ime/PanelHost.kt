@@ -71,10 +71,6 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
 
     fun backspace(): Boolean = surface.custom?.backspace() == true
 
-    fun marksChanged() {
-        surface.custom?.marksChanged()
-    }
-
     fun render(composing: Boolean, ready: Boolean): Boolean {
         val views = views ?: return false
         val shown = surface.shown(composing, ready)

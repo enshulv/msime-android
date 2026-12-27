@@ -735,8 +735,7 @@ class KeyboardView : View {
 
     private fun printed(key: KeyboardLayouts.Key): String {
         val mark = (key.action as? KeyAction.Punctuation)?.ascii
-        val marking = mark == ',' || mark == '.' || (mark == ';' && !composingChinese)
-        return mark?.takeIf { marking }?.let(::markFace) ?: key.label
+        return mark?.takeIf { it == ',' || it == '.' }?.let(::markFace) ?: key.label
     }
 
     private fun cornerSymbol(key: KeyboardLayouts.Key): String {
