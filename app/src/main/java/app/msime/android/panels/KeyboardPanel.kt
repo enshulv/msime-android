@@ -32,6 +32,8 @@ interface KeyboardPanel {
 
     val asTallAsKeyboard: Boolean get() = true
 
+    val leastHeight: Int get() = 0
+
     fun available(): Boolean = true
 
     fun opened(actions: Actions) {}
