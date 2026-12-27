@@ -4,6 +4,8 @@
  */
 package app.msime.android.upgrade
 
+import app.msime.android.packs.PackKind
+import app.msime.android.packs.PackStore
 import app.msime.android.settings.SettingKeys
 import app.msime.android.skin.SkinLibrary
 import java.io.File
@@ -52,6 +54,7 @@ class UnreadableOldSettingsTest {
         old.write(
             "plugins/phrase_table/mine/plugin.toml",
             "schema_version = 1\nkind = \"phrase_table\"\nid = \"mine\"\nname = \"我的短语表\"\n" +
+                "version = \"1.0.0\"\nlicense = \"NOASSERTION\"\n" +
                 "[[phrases]]\nkey = \"dz\"\ntext = \"地址\"\n"
         )
     }
@@ -83,9 +86,12 @@ class UnreadableOldSettingsTest {
             )
             assertTrue(case, owed(upgrade))
             assertTrue(case, "old_settings_unreadable" in upgrade.unsupported())
-            assertTrue(case, "disabled_phrases:1" in upgrade.unsupported())
+            assertFalse(case, upgrade.unsupported().any { it.startsWith("disabled_phrases") })
             assertFalse(case, upgrade.unsupported().any { it.startsWith("theme") })
-            assertEquals(case, listOf("我的短语表"), upgrade.disabledTableNames())
+            val packs = PackStore.at(old.files)
+            assertEquals(case, listOf("mine"), packs.installed(PackKind.PHRASE_TABLE).map { it.id })
+            assertEquals(case, emptyList<String>(), packs.enabled(PackKind.PHRASE_TABLE).map { it.id })
+            assertTrue(case, "packs_off:1" in upgrade.unsupported())
 
             old.preferences(SHUANGPIN)
             val failing = RecordingTarget(succeeds = false)
@@ -135,22 +141,6 @@ class UnreadableOldSettingsTest {
         old.write("preferences.json", "")
         old.run()
         old.preferences(SHUANGPIN)
-    }
-
-    @Test
-    fun tablesThatCouldNotBeSortedCanStillAllBeAddedOnceSettingsCanBeRead() {
-        val old = oldUser()
-        old.write("preferences.json", "")
-        old.run()
-        old.preferences("""{"plugins":{"phrase_tables":["mine"]}}""")
-        val upgrade = old.run()
-        val target = RecordingTarget()
-
-        assertEquals(listOf("我的短语表"), upgrade.disabledTableNames())
-        assertFalse("old_settings_unreadable" in upgrade.unsupported())
-        assertTrue(upgrade.bringDisabledPhrases(target))
-        assertTrue(target.records().toString(), target.records().any { "\tdz\t地址" in it })
-        assertFalse(upgrade.unsupported().any { it.startsWith("disabled_phrases:") })
     }
 
     @Test

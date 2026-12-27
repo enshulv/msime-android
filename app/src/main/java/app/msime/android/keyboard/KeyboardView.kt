@@ -849,11 +849,11 @@ class KeyboardView : View {
     private fun namesLanguage(key: KeyboardLayouts.Key): Boolean =
         key.action == KeyAction.Language && (key.icon == "globe" || key.label == "中/英")
 
-    private fun soundEffectFor(key: KeyboardLayouts.Key): InputFeedbacks.SoundEffect {
-        if (key.action == KeyAction.Space) return InputFeedbacks.SoundEffect.SPACE_BAR
-        if (key.action == KeyAction.Delete) return InputFeedbacks.SoundEffect.DELETE
-        if (key.action == KeyAction.Enter) return InputFeedbacks.SoundEffect.RETURN
-        return InputFeedbacks.SoundEffect.STANDARD
+    private fun soundEffectFor(key: KeyboardLayouts.Key): SoundEffect {
+        if (key.action == KeyAction.Space) return SoundEffect.SPACE_BAR
+        if (key.action == KeyAction.Delete) return SoundEffect.DELETE
+        if (key.action == KeyAction.Enter) return SoundEffect.RETURN
+        return SoundEffect.STANDARD
     }
 
     private fun printsSymbol(action: KeyAction): Boolean =

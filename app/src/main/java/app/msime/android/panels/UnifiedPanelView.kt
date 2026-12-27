@@ -87,6 +87,12 @@ class UnifiedPanelView(context: Context, onTab: (PanelTab) -> Unit) : LinearLayo
         notice.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
     }
 
+    fun keepingPage(redraw: () -> Unit) {
+        val page = picker.page
+        redraw()
+        picker.page = page
+    }
+
     fun hideNotice() {
         notice.visibility = View.GONE
     }

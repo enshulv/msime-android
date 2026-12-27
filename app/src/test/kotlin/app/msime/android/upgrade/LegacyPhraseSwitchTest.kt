@@ -263,42 +263,4 @@ class LegacyPhraseSwitchTest {
 
         assertEquals(false, old.settings.all[switch])
     }
-
-    private fun disabledTable() = old.write(
-        "plugins/phrase_table/my-0a1b2c3d/plugin.toml",
-        "schema_version = 1\nkind = \"phrase_table\"\nid = \"my-0a1b2c3d\"\nname = \"我的短语表\"\n" +
-            "version = \"1.0.0\"\nlicense = \"NOASSERTION\"\n\n[[phrases]]\nkey = \"dz\"\ntext = \"$PHRASE\"\n"
-    )
-
-    private fun addTable() {
-        releasedDataTarget(context).use { assertTrue(old.upgrade().bringDisabledPhrases(it)) }
-    }
-
-    @Test
-    fun addingADisabledTableReopensWhatTheUpgradeClosedAndIsCounted() {
-        apart("quanpin")
-        common()
-        disabledTable()
-        upgraded()
-        assertEquals(false, old.settings.all[switch])
-
-        addTable()
-
-        assertEquals(true, old.settings.all[switch])
-        assertTrue(PHRASE in offered("dz"))
-        assertEquals(context.getString(R.string.released_data_phrases_brought, 2), notes().first())
-    }
-
-    @Test
-    fun addingADisabledTableLeavesAChoiceTheUserHadMade() {
-        old.settings.edit().putBoolean(switch, false).commit()
-        apart("quanpin")
-        common()
-        disabledTable()
-        upgraded()
-
-        addTable()
-
-        assertEquals(false, old.settings.all[switch])
-    }
 }

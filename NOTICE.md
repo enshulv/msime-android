@@ -244,6 +244,10 @@ THE SOFTWARE.
 - **Material Icons**：Apache License 2.0（Google）。
 - **Material Color Utilities**：Apache License 2.0（Google，通过 Material Components 引入）。
 
+### 按键音效样本
+
+`app/src/main/assets/sounds/` 下五套按键音效（清脆键盘、打字机、气泡、8 位游戏机、木鱼）的 `.wav` 样本取自水杉输入法旧版内置的按键音效包，作者为水杉输入法，随包清单声明 CC0-1.0。
+
 ## 辅助码表（随包分发，本仓许可不覆盖）
 
 安装包带六套辅助码表，在 `app/src/main/assets/helpcode/`：

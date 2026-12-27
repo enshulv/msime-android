@@ -38,6 +38,7 @@ enum class Category {
     SKINS,
     SKIN_CHOICES,
     STATISTICS,
+    PACKS,
     DICTIONARIES
 }
 
@@ -83,7 +84,9 @@ private const val NO_LEGACY_DATA = "no_legacy_data"
 private const val UNSUPPORTED = "unsupported"
 private const val COPIES_OWED = "shuangpin_copies_owed"
 private const val COPYING = "copying_shuangpin_copies"
+private const val TABLES_LEFT_TO_PACKS = "phrase_tables_left_to_packs"
 private const val TABLES_UNSORTED = "phrase_tables_unsorted"
+private val SUPERSEDED_BY_PACKS = setOf("disabled_phrases", "phrase_positions")
 private const val RENAMED_SKINS = "renamed_skins"
 private const val NOTICES = "notices"
 private const val AI_KEY_CARRIED = "ai_key_carried"
@@ -93,7 +96,6 @@ private const val PHRASES_CODED = "phrases_coded:"
 private const val PHRASES_COMMON = "phrases_common:"
 
 class BroughtPhrases(val coded: Int, val common: Int, val mixedIn: Boolean)
-private const val DISABLED_PHRASES = "disabled_phrases:"
 private val NETWORK_KEYS = setOf(
     SettingKeys.SyncWebdavUrl.STORAGE,
     SettingKeys.SyncWebdavUsername.STORAGE,
@@ -115,6 +117,9 @@ private val AT_START = setOf(Category.SETTINGS, Category.RECENTS, Category.APP_M
 internal fun keepsFailedKinds(state: SharedPreferences): Boolean = Category.values().any {
     state.contains("failed_${it.name}") && !state.getBoolean("forsaken_${it.name}", false)
 }
+
+internal fun gaveUp(state: SharedPreferences, category: Category): Boolean =
+    state.getBoolean("forsaken_${category.name}", false)
 
 internal fun releasedDataSettled(state: SharedPreferences): Boolean =
     state.getBoolean(NO_LEGACY_DATA, false) || Category.values().all {
@@ -181,7 +186,11 @@ class LegacyUpgrade internal constructor(
 
     private fun forsook(category: Category): Boolean = state.getBoolean(forsaken(category), false)
 
-    fun held(category: Category): Int? = heldIn(category, legacy, scratch)
+    fun held(category: Category): Int? = if (category == Category.PACKS) {
+        runCatching { packsOnlyThere(legacy, files).count { isPackKind(it.parentFile!!) } }.getOrNull()
+    } else {
+        heldIn(category, legacy, scratch)
+    }
 
     fun forsake(category: Category) {
         state.edit().putBoolean(forsaken(category), true).commit()
@@ -404,6 +413,7 @@ class LegacyUpgrade internal constructor(
             attempt(Category.SKINS) { skinLibrary() },
             attempt(Category.SKIN_CHOICES) { skinChoices() },
             attempt(Category.STATISTICS) { statistics() },
+            attempt(Category.PACKS) { packs() },
             attempt(Category.DICTIONARIES) { dictionaries() }
         )
     }
@@ -754,56 +764,20 @@ class LegacyUpgrade internal constructor(
         }
         val tables = runCatching(::phraseTables).getOrElse {
             list(listOf("broken_phrase_table:?"))
-            PhraseTables(emptyList(), emptyList(), 0)
+            LegacyPhraseTables(emptyList(), 0)
         }
-        list(tableNotes(tables))
-        state.edit().putBoolean(TABLES_UNSORTED, !settingsReadable()).commit()
-        val records = planShortcutPhrases(operations) + planEnabledTables(tables.enabled, operations)
-        noteCount(PHRASES_CODED, broughtCount(records))
+        list(listOfNotNull("broken_phrase_table:${tables.broken}".takeIf { tables.broken > 0 }))
+        state.edit().putBoolean(TABLES_LEFT_TO_PACKS, true).commit()
+        if (!settingsReadable()) state.edit().putBoolean(TABLES_UNSORTED, true).commit()
+        val records = planShortcutPhrases(operations)
+        noteCount(PHRASES_CODED, broughtCount(records) + tablePhraseCount(tables.enabled, operations))
         return merging(Category.PHRASES, "phrases", records)
     }
 
-    private fun phraseTables(): PhraseTables {
-        if (!legacy.phraseTables.isDirectory) return PhraseTables(emptyList(), emptyList(), 0)
+    private fun phraseTables(): LegacyPhraseTables {
+        if (!legacy.phraseTables.isDirectory) return LegacyPhraseTables(emptyList(), 0)
         val preferences = runCatching { legacy.preferences() }.getOrDefault(JSONObject())
         return readPhraseTables(legacy.phraseTables, preferences)
-    }
-
-    private fun tableNotes(tables: PhraseTables): List<String> {
-        val placed = tables.enabled.sumOf { table -> table.phrases.count { it.placed } }
-        return listOfNotNull(
-            "$DISABLED_PHRASES${tables.disabled.size}".takeIf { tables.disabled.isNotEmpty() },
-            "broken_phrase_table:${tables.broken}".takeIf { tables.broken > 0 },
-            "phrase_positions:$placed".takeIf { placed > 0 }
-        )
-    }
-
-    fun phraseTablesUnsorted(): Boolean = state.getBoolean(TABLES_UNSORTED, false)
-
-    private fun addableTables(): List<PhraseTable> {
-        val tables = phraseTables()
-        return if (phraseTablesUnsorted()) tables.enabled + tables.disabled else tables.disabled
-    }
-
-    fun disabledTableNames(): List<String> = runCatching { addableTables().map { it.name } }
-        .getOrDefault(emptyList())
-
-    fun bringDisabledPhrases(target: UserDataTarget): Boolean = synchronized(ONE_AT_A_TIME) {
-        val held = listed().filter { it.startsWith(DISABLED_PHRASES) }
-        if (held.isEmpty()) return true
-        val brought = runCatching {
-            val records = planAddedTables(addableTables())
-            val merged = snapshots("added", records).all { target.merge(it) } && target.persist()
-            if (merged) countAddedPhrases(broughtCount(records))
-            merged
-        }.getOrDefault(false)
-        brought && state.edit().remove(TABLES_UNSORTED).putStringSet(UNSUPPORTED, listed() - held.toSet()).commit()
-    }
-
-    private fun countAddedPhrases(added: Int) {
-        if (added == 0) return
-        noteCount(PHRASES_CODED, counted(PHRASES_CODED) + added)
-        reopenPhrasesToCandidates()
     }
 
     private fun commonPhrases(): Prepared {
@@ -825,7 +799,7 @@ class LegacyUpgrade internal constructor(
         } else {
             emptyList()
         }
-        broughtCount(planShortcutPhrases(operations) + planEnabledTables(phraseTables().enabled, operations))
+        broughtCount(planShortcutPhrases(operations)) + tablePhraseCount(phraseTables().enabled, operations)
     }.getOrNull()
 
     private fun keepPhrasesOutOfCandidates() {
@@ -883,6 +857,21 @@ class LegacyUpgrade internal constructor(
         val broken = copyHelpcodePacks(legacy.helpcodePacks, target)
         if (broken > 0) list(listOf("broken_helpcode_pack:$broken"))
         return nothingToApply(Category.HELPCODES)
+    }
+
+    private fun packs(): Prepared {
+        val unsorted = state.getBoolean(TABLES_UNSORTED, false) || !settingsReadable()
+        val merged = done(Category.PHRASES) && !state.contains(TABLES_LEFT_TO_PACKS)
+        val arrival = bringPacks(legacy, files, unsorted, merged)
+        unlist(listed().filter { it.substringBefore(':') in SUPERSEDED_BY_PACKS }.toSet())
+        list(listOfNotNull(tablesNote(arrival, unsorted, merged)))
+        return nothingToApply(Category.PACKS)
+    }
+
+    private fun tablesNote(arrival: PacksArrival, unsorted: Boolean, merged: Boolean): String? = when {
+        unsorted && arrival.switchable > 0 -> "packs_off:${arrival.switchable}"
+        !unsorted && merged && arrival.tablesWereOn > 0 -> "phrase_tables_merged:${arrival.tablesWereOn}"
+        else -> null
     }
 
     private fun clipboard(): Prepared {

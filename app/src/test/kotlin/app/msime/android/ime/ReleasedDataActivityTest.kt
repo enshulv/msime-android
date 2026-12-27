@@ -93,19 +93,6 @@ class ReleasedDataActivityTest {
     }
 
     @Test
-    fun switchedOffPhraseTablesAreNamedAndOfferedBack() {
-        val table = File(context.filesDir, "bootstrap/state/plugins/phrase_table/my-1/plugin.toml")
-        table.parentFile!!.mkdirs()
-        table.writeText("schema_version = 1\nkind = 'phrase_table'\nid = 'my-1'\nname = '地址表'\n")
-        upgradeRecords(context).edit().putStringSet("unsupported", setOf("disabled_phrases:1")).commit()
-
-        val shown = shown()
-
-        assertTrue(shown.any { "地址表" in it && "1" in it })
-        assertTrue(context.getString(R.string.released_data_add_phrases) in shown)
-    }
-
-    @Test
     fun keysPausedAfterRepeatedFailuresDoNotPromiseAnotherStart() {
         upgradeRecords(context).edit().putString("failed_SECRETS", "IOException").putInt("fails_SECRETS", 3).commit()
 

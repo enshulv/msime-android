@@ -26,12 +26,19 @@ std::vector<Offer> symbol(const Query &query, const Spelling &spelling);
 std::vector<Offer> kaomoji(const Query &query, const Spelling &spelling);
 std::vector<Offer> quick_phrase(const Query &query, const Spelling &spelling);
 std::vector<Offer> literal(const Query &query);
+
+struct PlacedOffer {
+    Offer offer;
+    int position = 0;
+};
+
+std::vector<PlacedOffer> pack_phrase(const Query &query, size_t limit);
 struct GridPhrases {
     std::vector<Offer> whole;
     std::vector<Offer> completions;
 };
 
-GridPhrases grid_quick_phrase(const Query &query, const std::string &codes);
+GridPhrases grid_quick_phrase(const Query &query, const std::string &codes, size_t pack_limit);
 
 } // namespace providers
 

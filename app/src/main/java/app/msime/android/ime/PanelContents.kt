@@ -5,6 +5,10 @@
 package app.msime.android.ime
 
 import app.msime.android.data.RecentItems
+import app.msime.android.packs.Pack
+import app.msime.android.packs.PackContent
+import app.msime.android.packs.SymbolGroup
+import app.msime.android.packs.SymbolTab
 import app.msime.android.panels.PanelTab
 
 interface PickerTables {
@@ -22,14 +26,43 @@ interface PickerTables {
 class PanelContents(
     private val tables: PickerTables,
     private val recents: RecentItems,
+    private val symbolSets: ((List<Pack>) -> Unit) -> Unit = {},
+    private val kaomojiTitle: String = "",
     private val displayable: (String) -> Boolean
 ) {
+    private data class Category(val title: String, val items: List<String>)
+
     private val kaomoji by lazy { tables.kaomoji().filter(displayable) }
+    private var packSymbols = emptyList<Category>()
+    private var packKaomoji = emptyList<Category>()
+
+    fun refresh(changed: () -> Unit = {}) = symbolSets {
+        val before = packSymbols to packKaomoji
+        show(it)
+        if (before != packSymbols to packKaomoji) changed()
+    }
+
+    private fun show(listed: List<Pack>) {
+        val packs = listed.sortedWith(compareBy({ it.name }, { it.id }))
+        packSymbols = packs.mapNotNull { pack ->
+            val items = groups(pack, SymbolTab.SYMBOLS).flatMap { it.items }
+            if (items.isEmpty()) null else Category(pack.name, items)
+        }
+        packKaomoji = packs.flatMap { groups(it, SymbolTab.KAOMOJI) }.map { Category(it.title, it.items) }
+    }
+
+    private fun groups(pack: Pack, tab: SymbolTab): List<SymbolGroup> =
+        (pack.content as? PackContent.SymbolSet)?.groups.orEmpty().filter { it.tab == tab }
 
     fun categories(tab: PanelTab): List<String> = when (tab) {
         PanelTab.EMOJI -> tables.emojiCategories()
-        PanelTab.SYMBOL -> tables.symbolGroups()
-        else -> emptyList()
+
+        PanelTab.SYMBOL -> tables.symbolGroups() + packSymbols.map { it.title }
+
+        PanelTab.KAOMOJI ->
+            if (packKaomoji.isEmpty()) emptyList() else listOf(kaomojiTitle) + packKaomoji.map { it.title }
+
+        PanelTab.RECENT, PanelTab.CLIPBOARD -> emptyList()
     }
 
     fun items(tab: PanelTab, category: Int): List<String> = when (tab) {
@@ -38,13 +71,19 @@ class PanelContents(
         PanelTab.EMOJI, PanelTab.SYMBOL ->
             if (category in categories(tab).indices) tableItems(tab, category) else emptyList()
 
-        PanelTab.KAOMOJI -> kaomoji
+        PanelTab.KAOMOJI ->
+            if (category == 0) kaomoji else packItems(packKaomoji, category - 1)
 
         PanelTab.CLIPBOARD -> emptyList()
     }
 
     private fun tableItems(tab: PanelTab, category: Int): List<String> {
-        val entries = if (tab == PanelTab.EMOJI) tables.emoji(category) else tables.symbols(category)
-        return entries.filter(displayable)
+        if (tab == PanelTab.EMOJI) return tables.emoji(category).filter(displayable)
+        val builtIn = tables.symbolGroups().size
+        if (category >= builtIn) return packItems(packSymbols, category - builtIn)
+        return tables.symbols(category).filter(displayable)
     }
+
+    private fun packItems(categories: List<Category>, index: Int): List<String> =
+        categories.getOrNull(index)?.items.orEmpty().filter(displayable)
 }

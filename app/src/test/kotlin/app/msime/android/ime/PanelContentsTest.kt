@@ -5,6 +5,11 @@
 package app.msime.android.ime
 
 import app.msime.android.data.RecentItems
+import app.msime.android.packs.Pack
+import app.msime.android.packs.PackContent
+import app.msime.android.packs.PackKind
+import app.msime.android.packs.SymbolGroup
+import app.msime.android.packs.SymbolTab
 import app.msime.android.panels.PanelTab
 import app.msime.android.testing.FakeContext
 import app.msime.android.testing.permit
@@ -64,5 +69,74 @@ class PanelContentsTest {
         contents.items(PanelTab.KAOMOJI, 0)
         contents.items(PanelTab.KAOMOJI, 0)
         assertEquals(1, kaomojiReads)
+    }
+
+    private fun symbolSet(id: String, name: String, vararg groups: SymbolGroup) = Pack(
+        PackKind.SYMBOL_SET,
+        id,
+        name,
+        "1",
+        "CC0-1.0",
+        null,
+        null,
+        PackContent.SymbolSet(groups.toList())
+    )
+
+    private fun group(tab: SymbolTab, title: String, vararg items: String) =
+        SymbolGroup(tab, title, null, items.toList())
+
+    private var installed = listOf(
+        symbolSet(
+            "z",
+            "乙包",
+            group(SymbolTab.SYMBOLS, "一", "→", "缺"),
+            group(SymbolTab.KAOMOJI, "喜", "(^o^)"),
+            group(SymbolTab.SYMBOLS, "二", "←", "→")
+        ),
+        symbolSet("a", "甲包", group(SymbolTab.SYMBOLS, "一", "★"))
+    )
+
+    private val packed = PanelContents(tables, recents, { use -> use(installed) }, "颜文字") { "缺" !in it }
+
+    @Test
+    fun symbolPacksFollowTheBuiltInGroupsByName() {
+        packed.refresh()
+        assertEquals(listOf("常用", "乙包", "甲包"), packed.categories(PanelTab.SYMBOL))
+        assertEquals(listOf("，"), packed.items(PanelTab.SYMBOL, 0))
+        assertEquals(listOf("→", "←", "→"), packed.items(PanelTab.SYMBOL, 1))
+        assertEquals(listOf("★"), packed.items(PanelTab.SYMBOL, 2))
+        assertEquals(emptyList<String>(), packed.items(PanelTab.SYMBOL, 3))
+    }
+
+    @Test
+    fun eachKaomojiGroupOfAPackGetsItsOwnCategoryAfterTheBuiltInOne() {
+        packed.refresh()
+        assertEquals(listOf("颜文字", "喜"), packed.categories(PanelTab.KAOMOJI))
+        assertEquals(listOf("(>_<)"), packed.items(PanelTab.KAOMOJI, 0))
+        assertEquals(listOf("(^o^)"), packed.items(PanelTab.KAOMOJI, 1))
+    }
+
+    @Test
+    fun aRedrawIsAskedForOnlyWhenThePacksShowSomethingElse() {
+        var redraws = 0
+        packed.refresh { redraws++ }
+        packed.refresh { redraws++ }
+        assertEquals(1, redraws)
+
+        installed = emptyList()
+        packed.refresh { redraws++ }
+
+        assertEquals(2, redraws)
+    }
+
+    @Test
+    fun packsAreReadAgainWhenThePanelOpens() {
+        packed.refresh()
+        installed = emptyList()
+        assertEquals(3, packed.categories(PanelTab.SYMBOL).size)
+        packed.refresh()
+        assertEquals(listOf("常用"), packed.categories(PanelTab.SYMBOL))
+        assertEquals(emptyList<String>(), packed.categories(PanelTab.KAOMOJI))
+        assertEquals(listOf("(>_<)"), packed.items(PanelTab.KAOMOJI, 0))
     }
 }

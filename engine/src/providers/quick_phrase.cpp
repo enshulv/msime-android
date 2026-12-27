@@ -1,8 +1,10 @@
+#include "msime/resources/dictionary.h"
 #include "msime/resources/grid.h"
 #include "msime/utf8.h"
 #include "providers/providers.h"
 
 #include <algorithm>
+#include <limits>
 
 namespace msime {
 namespace providers {
@@ -51,17 +53,46 @@ std::vector<Offer> quick_phrase(const Query &query, const Spelling &) {
     return out;
 }
 
-GridPhrases grid_quick_phrase(const Query &query, const std::string &codes) {
+GridPhrases grid_quick_phrase(const Query &query, const std::string &codes, size_t pack_limit) {
     GridPhrases out;
-    const QuickPhrases *phrases = query.resources.phrases;
-    if (!phrases || !query.options.mixed_quick_phrases || codes.empty()) return out;
+    if (!query.options.mixed_quick_phrases || codes.empty()) return out;
     const auto spells = [&](const std::string &letters) { return grid_encode(query.options.grid, letters) == codes; };
+    const Dictionary *dictionary = query.resources.dictionary;
+    if (dictionary && dictionary->pack_phrases()) {
+        for (const auto &phrase : dictionary->pack_phrases()->rows()) {
+            if (out.completions.size() >= pack_limit) break;
+            if (spells(phrase.code)) out.completions.push_back(Offer{phrase.text, "", 0, phrase.code, 0});
+        }
+    }
+    const QuickPhrases *phrases = query.resources.phrases;
+    if (!phrases) return out;
     list_phrases(
         *phrases, [&](const std::string &code, size_t digit) { return digit == std::string::npos && spells(code); },
         [&](const std::string &code, size_t digit) { return spells(code.substr(0, digit)); },
         [&](const QuickPhrase &phrase, bool whole) {
             (whole ? out.whole : out.completions).push_back(Offer{phrase.text, "", 0, phrase.code, 0});
         });
+    return out;
+}
+
+std::vector<PlacedOffer> pack_phrase(const Query &query, size_t limit) {
+    std::vector<PlacedOffer> out;
+    const Dictionary *dictionary = query.resources.dictionary;
+    const std::string typed = to_lower_ascii(query.composition.keys);
+    if (!dictionary || !dictionary->pack_phrases() || !query.options.mixed_quick_phrases || typed.empty()) return out;
+    std::vector<const PackPhrase *> matches;
+    for (const auto &phrase : dictionary->pack_phrases()->rows()) {
+        if (phrase.code == typed) matches.push_back(&phrase);
+    }
+    const auto rank = [](const PackPhrase *phrase) {
+        return phrase->position > 0 ? phrase->position : std::numeric_limits<int>::max();
+    };
+    std::stable_sort(matches.begin(), matches.end(),
+                     [&](const PackPhrase *a, const PackPhrase *b) { return rank(a) < rank(b); });
+    if (matches.size() > limit) matches.resize(limit);
+    for (const PackPhrase *phrase : matches) {
+        out.push_back({Offer{phrase->text, "", 0, std::string(), 0}, phrase->position});
+    }
     return out;
 }
 

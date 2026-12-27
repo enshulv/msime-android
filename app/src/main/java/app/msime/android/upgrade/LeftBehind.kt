@@ -1,6 +1,7 @@
 package app.msime.android.upgrade
 
 import android.database.sqlite.SQLiteDatabase
+import app.msime.android.packs.PackKind
 import app.msime.android.settings.MAX_OWN_FILE_JSON_ELEMENTS
 import app.msime.android.settings.boundedJson
 import java.io.File
@@ -28,7 +29,7 @@ private val RESET_STATISTICS = listOf(
 )
 internal const val SETTINGS_UNREADABLE = "old_settings_unreadable"
 private val FROM_SETTINGS = setOf("looks", "custom_translation", "nine_key_symbols", "nine_key_custom")
-private val MOVED_PLUGINS = setOf("phrase_table", "helpcode")
+private val MOVED_PLUGINS = PackKind.values().map { it.id }.toSet()
 private val DEVICE_SYMBOL_LISTS = listOf(
     "platform.android.nine_key_symbols" to "， 。 ？",
     "platform.android.nine_key_digit_symbols" to "+ - * / = % ( ) : @ ， 。 ？ ！"
@@ -43,7 +44,6 @@ private val NOT_YET_BROUGHT_OVER = setOf(
     BROKEN_LIBRARY,
     "skins_unfinished",
     "imported_skins",
-    "plugins",
     "disabled_phrases",
     "collections",
     "broken_collection",
@@ -63,7 +63,7 @@ private val CARRIED = listOf(
     "bootstrap/state/DictionaryCollections/.*",
     "bootstrap/state/(CommonPhrases|preferences|android-settings|keyboard-feedback|typing-statistics)\\.json",
     "bootstrap/(state|resources)/helpcodes/custom/.*",
-    "bootstrap/state/plugins/(phrase_table|helpcode)/.*",
+    "bootstrap/state/plugins/(${MOVED_PLUGINS.joinToString("|")})/.*",
     "bootstrap/state/CommonPhrases\\.seeded",
     "bootstrap/state/user/custom_translations\\.txt",
     "MSIME/clipboard_history\\.json",

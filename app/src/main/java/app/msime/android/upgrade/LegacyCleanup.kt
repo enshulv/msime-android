@@ -34,7 +34,10 @@ private val PREFERENCES = listOf(
 fun keepsReleasedContent(context: Context, files: File = context.filesDir): Boolean {
     val legacy = LegacyData(files)
     val counted = LeftBehind(legacy, files, File(context.cacheDir, "upgrade"), releasedPreferences(context)).content()
-    return anyNotYetBroughtOver(counted + recordedContentLeftBehind(upgradeRecords(context), legacy))
+    val records = upgradeRecords(context)
+    val gaveUpPacks = gaveUp(records, Category.PACKS)
+    val packsWaiting = packsOnlyThere(legacy, files).any { !gaveUpPacks || !isPackKind(it.parentFile!!) }
+    return packsWaiting || anyNotYetBroughtOver(counted + recordedContentLeftBehind(records, legacy))
 }
 
 fun removeReleasedData(context: Context, files: File = context.filesDir): Boolean {
