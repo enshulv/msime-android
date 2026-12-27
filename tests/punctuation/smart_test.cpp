@@ -60,14 +60,43 @@ struct Field {
 };
 
 int main() {
-    for (const auto &[key, english] : {std::pair<char, const char *>{',', ","}, {'.', "."}, {'\\', "/"}, {'(', "("}}) {
+    const std::pair<char, const char *> converted[] = {
+        {',', ","},  {'.', "."},  {'!', "!"}, {'?', "?"}, {';', ";"}, {':', ":"}, {'\\', "/"}, {'/', "/"},
+        {'"', "\""}, {'\'', "'"}, {'[', "["}, {']', "]"}, {'<', "<"}, {'>', ">"}, {'(', "("},  {')', ")"}};
+    for (const auto &[key, english] : converted) {
         Field field;
         field.options.paired_punctuation = false;
         field.press(key);
         field.space();
         CHECK(field.left == english);
+    }
+    {
+        Field field;
+        field.options.enumeration_comma_slash = false;
+        field.press('\\');
         field.space();
-        CHECK(field.left == std::string(english) + " ");
+        CHECK(field.left == "\\");
+    }
+    for (char key : {'`', '$', '^', '_'}) {
+        Field field;
+        field.press(key);
+        const std::string mark = field.left;
+        field.space();
+        CHECK(field.left == mark + " ");
+    }
+    {
+        Field field;
+        field.press(',');
+        field.space();
+        field.space();
+        CHECK(field.left == ", ");
+    }
+    {
+        Field field;
+        field.left = "你好";
+        field.press(',');
+        field.space();
+        CHECK(field.left == "你好,");
     }
     {
         Field field;
@@ -79,18 +108,94 @@ int main() {
     }
     {
         Field field;
-        field.options.smart_punctuation_space_convert = false;
+        field.press('(');
+        field.space();
+        CHECK(field.left == "（ ");
+        CHECK(field.right == "）");
+    }
+    {
+        Field field;
+        field.press('"');
+        field.space();
+        CHECK(field.left == "“ ");
+    }
+    {
+        Field field;
+        field.press('(');
+        field.press(')');
+        field.space();
+        CHECK(field.left == "（） ");
+    }
+    {
+        Field field;
+        field.left = "甲";
+        field.press(',');
+        field.left = "乙，";
+        field.space();
+        CHECK(field.left == "乙， ");
+    }
+    {
+        Field field;
+        field.press(',');
+        field.left += "x";
+        field.space();
+        CHECK(field.left == "，x ");
+    }
+    {
+        PunctuationPolicy policy;
+        SessionOptions options;
+        PunctuationContext blind;
+        policy.press(',', options, blind);
+        const auto edit = policy.space(options, blind);
+        CHECK(edit && edit->replaces == "，" && edit->insert == ",");
+    }
+    {
+        Field field;
+        field.options.full_width = true;
         field.press(',');
         field.space();
         CHECK(field.left == "， ");
     }
     {
         Field field;
+        field.options.smart_punctuation = false;
         field.options.smart_punctuation_direct_digit = true;
         field.left = "3";
         field.press('.');
+        field.space();
+        CHECK(field.left == "3。 ");
+    }
+    {
+        Field field;
+        field.options.mode = msime::InputMode::Japanese;
+        field.press(',');
+        field.space();
+        CHECK(field.left == "、 ");
+    }
+    {
+        Field field;
+        field.options.smart_punctuation_space_convert = false;
+        field.press(',');
+        field.space();
+        CHECK(field.left == "， ");
+    }
+
+    {
+        Field field;
+        field.options.smart_punctuation_direct_digit = true;
+        field.left = "3";
+        field.press('.');
+        CHECK(field.left == "3.");
         field.type("14");
         CHECK(field.left == "3.14");
+        field.press(',');
+        CHECK(field.left == "3.14,");
+        field.type("5");
+        field.press(':');
+        CHECK(field.left == "3.14,5:");
+        field.type("6");
+        field.press(';');
+        CHECK(field.left == "3.14,5:6；");
     }
     {
         Field field;
@@ -98,6 +203,9 @@ int main() {
         field.left = "A";
         field.press(':');
         CHECK(field.left == "A:");
+        field.left = "3";
+        field.press(':');
+        CHECK(field.left == "3：");
     }
     {
         Field field;
@@ -107,17 +215,101 @@ int main() {
     }
     {
         Field field;
+        field.options.smart_punctuation_direct_digit = true;
+        field.left = "３";
+        field.press('.');
+        CHECK(field.left == "３。");
+    }
+    {
+        PunctuationPolicy policy;
+        SessionOptions options;
+        options.smart_punctuation_direct_digit = true;
+        CHECK(policy.press('.', options, PunctuationContext{}).insert == "。");
+    }
+    {
+        Field field;
+        field.options.smart_punctuation_direct_digit = true;
+        field.options.full_width = true;
+        field.left = "3";
+        field.press('.');
+        CHECK(field.left == "3.");
+    }
+
+    {
+        Field field;
         field.options.smart_punctuation_repeat_to_chinese = true;
         field.press(',');
         field.space();
         field.now += 2000;
         field.press(',');
         CHECK(field.left == "，");
+        field.space();
+        CHECK(field.left == "， ");
+    }
+    {
+        Field field;
+        field.options.smart_punctuation_repeat_to_chinese = true;
         field.press(',');
         field.space();
         field.now += 3000;
         field.press(',');
-        CHECK(field.left == "，,，");
+        CHECK(field.left == ",，");
+    }
+    {
+        Field field;
+        field.press(',');
+        field.space();
+        field.press(',');
+        CHECK(field.left == ",，");
+    }
+    {
+        Field field;
+        field.options.smart_punctuation_repeat_to_chinese = true;
+        field.options.smart_punctuation_direct_digit = true;
+        field.left = "3";
+        field.press('.');
+        field.press('.');
+        CHECK(field.left == "3。");
+        field.press('.');
+        CHECK(field.left == "3。。");
+    }
+    {
+        Field field;
+        field.options.smart_punctuation_repeat_to_chinese = true;
+        field.press(',');
+        field.space();
+        field.type("a");
+        field.backspace();
+        field.press(',');
+        CHECK(field.left == ",，");
+    }
+    {
+        Field field;
+        field.options.smart_punctuation_repeat_to_chinese = true;
+        field.press(',');
+        field.space();
+        field.press('.');
+        CHECK(field.left == ",。");
+    }
+    {
+        Field field;
+        field.options.smart_punctuation_repeat_to_chinese = true;
+        field.options.paired_punctuation = false;
+        field.press('"');
+        field.space();
+        field.press('"');
+        CHECK(field.left == "“");
+        field.press('"');
+        CHECK(field.left == "“”");
+    }
+    {
+        Field field;
+        field.options.smart_punctuation_repeat_to_chinese = true;
+        field.press(',');
+        field.space();
+        field.options.full_width = true;
+        field.press(',');
+        CHECK(field.left == ",，");
     }
     return report();
 }

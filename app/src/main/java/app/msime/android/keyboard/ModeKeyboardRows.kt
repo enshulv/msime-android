@@ -11,7 +11,7 @@ object ModeKeyboardRows {
         listOf(code("1"), code("2"), code("3")),
         listOf(code("4"), code("5"), code("6")),
         listOf(code("7"), code("8"), code("9")),
-        listOf(Key.fn("字母", KeyAction.ModeLetters, 1f), code("0"), delete()),
+        listOf(letters(), code("0"), delete()),
         listOf(code("/"), code(":"), space(), enter())
     )
 
@@ -24,9 +24,31 @@ object ModeKeyboardRows {
         listOf(space(), enter())
     )
 
+    fun fieldNumber(): List<List<Key>> = listOf(
+        listOf(direct("1"), direct("2"), direct("3"), delete()),
+        listOf(direct("4"), direct("5"), direct("6"), direct("-")),
+        listOf(direct("7"), direct("8"), direct("9"), space(1f)),
+        listOf(letters(), direct("0"), direct("."), enter())
+    )
+
+    fun fieldPhone(): List<List<Key>> = sided("+", "*", "#")
+
+    fun fieldDateTime(): List<List<Key>> = sided("/", ":", ",")
+
+    private fun sided(top: String, middle: String, low: String): List<List<Key>> = listOf(
+        listOf(direct(top), direct("1"), direct("2"), direct("3"), delete()),
+        listOf(direct(middle), direct("4"), direct("5"), direct("6"), direct("-")),
+        listOf(direct(low), direct("7"), direct("8"), direct("9"), space(1f)),
+        listOf(letters(), direct("."), direct("0"), Key.icon("enter", KeyAction.Enter, 2f, false))
+    )
+
     private fun code(label: String) = Key(label, KeyAction.Code(label.single()))
 
-    private fun space() = Key("空格", KeyAction.Space, 2f, false)
+    private fun direct(label: String) = Key(label, KeyAction.Direct(label.single()))
+
+    private fun letters() = Key.fn("字母", KeyAction.ModeLetters, 1f)
+
+    private fun space(weight: Float = 2f) = Key("空格", KeyAction.Space, weight, false)
 
     private fun delete() = Key.icon("delete", KeyAction.Delete, 1f, true)
 

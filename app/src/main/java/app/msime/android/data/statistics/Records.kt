@@ -36,4 +36,14 @@ data class Increment(
     val keys: Long = 0,
     val firstChoices: Long = 0,
     val selections: Long = 0
-)
+) {
+    fun sameHourAs(that: Increment) = date == that.date && hour == that.hour
+
+    operator fun plus(that: Increment) = copy(
+        chars = chars + that.chars,
+        activeMillis = activeMillis + that.activeMillis,
+        keys = keys + that.keys,
+        firstChoices = firstChoices + that.firstChoices,
+        selections = selections + that.selections
+    )
+}

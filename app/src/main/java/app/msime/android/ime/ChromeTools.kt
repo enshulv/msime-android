@@ -1,0 +1,105 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ */
+package app.msime.android.ime
+
+import android.content.Context
+import android.content.Intent
+import app.msime.android.R
+import app.msime.android.core.MsimeEngine
+import app.msime.android.panels.ToolbarTool
+import app.msime.android.settings.BooleanSetting
+import app.msime.android.settings.PunctuationLock
+import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.read
+
+private const val ACTION_AI_ACCOUNT = "app.msime.android.action.AI_ACCOUNT"
+
+class ChromeTools(
+    private val settings: SettingsStore,
+    private val engine: () -> MsimeEngine,
+    private val host: KeyboardChrome.Host,
+    private val swipe: ChromeSwipeSymbols,
+    private val oneHanded: ChromeOneHanded
+) {
+    private var context: Context? = null
+
+    fun attach(context: Context) {
+        this.context = context
+    }
+
+    fun shortcut(action: String) {
+        when (action) {
+            "trad" -> use(ToolbarTool.TRAD)
+            "punct" -> use(ToolbarTool.PUNCT)
+            "width" -> use(ToolbarTool.WIDTH)
+        }
+    }
+
+    fun use(tool: ToolbarTool) {
+        when (tool) {
+            ToolbarTool.SETTINGS -> host.openSettings()
+
+            ToolbarTool.DICTIONARY -> host.openDictionary()
+
+            ToolbarTool.AI -> openAiAccount()
+
+            ToolbarTool.CLIPBOARD -> host.openClipboard()
+
+            ToolbarTool.EMOJI -> host.openEmoji()
+
+            ToolbarTool.SYMBOLS -> host.openSymbols()
+
+            ToolbarTool.HIDE -> host.hideKeyboard()
+
+            ToolbarTool.ONE_HANDED -> oneHanded.toggle()
+
+            ToolbarTool.TRAD -> {
+                val on = flip(SettingKeys.InputCharacterSet)
+                engine().writeTraditional(on)
+                notice(if (on) R.string.chrome_traditional else R.string.chrome_simplified)
+                host.refresh()
+            }
+
+            ToolbarTool.PUNCT -> togglePunctuation()
+
+            ToolbarTool.WIDTH -> {
+                val on = flip(SettingKeys.AndroidFullWidth)
+                engine().writeFullWidth(on)
+                notice(if (on) R.string.chrome_full_width_on else R.string.chrome_half_width_on)
+                swipe.refresh()
+            }
+        }
+    }
+
+    private fun togglePunctuation() {
+        if (PunctuationLock.of(settings) != PunctuationLock.FOLLOW) {
+            notice(R.string.punctuation_locked)
+            return
+        }
+        val on = flip(SettingKeys.AndroidChinesePunctuation)
+        engine().writeChinesePunctuation(on)
+        notice(if (on) R.string.chrome_chinese_punctuation else R.string.chrome_english_punctuation)
+        swipe.refresh()
+    }
+
+    private fun flip(setting: BooleanSetting): Boolean {
+        val on = !settings.read(setting)
+        settings.setBool(setting.storage, on)
+        return on
+    }
+
+    private fun openAiAccount() {
+        val context = context ?: return
+        context.startActivity(
+            Intent(ACTION_AI_ACCOUNT).setPackage(context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    }
+
+    private fun notice(id: Int) {
+        val context = context ?: return
+        context.toast(context.getString(id))
+    }
+}
