@@ -36,8 +36,26 @@ private val GRID_KEYBOARDS = setOf(SettingsStore.KEYBOARD_9, SettingsStore.KEYBO
 
 fun typedKeys(settings: SettingsStore, ownDisplay: Boolean, raw: String, preedit: String): String = when {
     ownDisplay -> preedit
-    settings.keyboardType() in GRID_KEYBOARDS -> preedit.replace(" ", "")
+    settings.keyboardType() in GRID_KEYBOARDS -> withTypedSeparators(raw, preedit)
     else -> withTypedCase(raw, preedit)
+}
+
+private const val SEPARATOR = '\''
+
+private fun withTypedSeparators(raw: String, preedit: String): String {
+    val typedAfter = HashSet<Int>()
+    var typed = 0
+    for (key in raw) {
+        if (key == SEPARATOR) typedAfter.add(typed) else typed++
+    }
+    var shown = 0
+    return buildString {
+        for (letter in preedit) {
+            if (letter == ' ' || (letter == SEPARATOR && shown !in typedAfter)) continue
+            append(letter)
+            if (letter != SEPARATOR) shown++
+        }
+    }
 }
 
 private fun withTypedCase(raw: String, preedit: String): String {
