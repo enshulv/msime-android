@@ -172,14 +172,14 @@ bool confirm_temporary(UserDictionary &user, const EntryId &id, int64_t now) {
     return true;
 }
 
-void remember_sentence(UserDictionary &user, const EntryId &id, int64_t now) {
-    if (id.kind != DictionaryKind::Pinyin || user.find(id.kind, id.key, id.text)) return;
+void remember_sentence(const LearningPermit &permit, UserDictionary &user, const EntryId &id, int64_t now) {
+    if (id.kind != DictionaryKind::Pinyin) return;
     const Segments segments = split_key(id.key);
     if (segments.size() > kSentenceSyllables || segments.size() != utf8_char_count(id.text) ||
         !has_only_complete_syllables(segments)) {
         return;
     }
-    user.commit({EntryRecord{id, kTemporaryWeight * kWeightUnit, 0, Origin::Temporary, now}});
+    user.remember_unless_seeded(permit, {id, kTemporaryWeight * kWeightUnit, 0, Origin::Temporary, now});
 }
 
 void remember_external(UserDictionary &user, const EntryId &id, int64_t now) {
@@ -248,7 +248,7 @@ void record_selection(const LearningPermit &permit, UserDictionary &user, const 
     const EntryId id = id_of(shown, index);
     if (confirm_temporary(user, id, shown.now)) return;
     if (candidate.source == Source::Sentence) {
-        remember_sentence(user, id, shown.now);
+        remember_sentence(permit, user, id, shown.now);
         return;
     }
     if (dated(candidate)) return record_date(permit, user, candidate.key, policy);
@@ -293,9 +293,10 @@ void record_selection(const LearningPermit &permit, UserDictionary &user, const 
     user.commit(records);
 }
 
-void keep_composed_word(const LearningPermit &, UserDictionary &user, const std::string &key, const std::string &text,
-                        int64_t now) {
-    user.commit({EntryRecord{{DictionaryKind::Pinyin, key, text}, kPieceWeight * kWeightUnit, 0, Origin::Added, now}});
+void keep_composed_word(const LearningPermit &permit, UserDictionary &user, const std::string &key,
+                        const std::string &text, int64_t now) {
+    user.remember_unless_seeded(
+        permit, {{DictionaryKind::Pinyin, key, text}, kPieceWeight * kWeightUnit, 0, Origin::Added, now});
 }
 
 void keep_as_user_word(const LearningPermit &, UserDictionary &user, const Shown &shown, size_t index) {

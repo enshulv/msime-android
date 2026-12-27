@@ -71,6 +71,7 @@ class UserState {
 
     const EntryRecord *entry(const EntryId &id) const;
     bool deleted(const EntryId &id) const;
+    std::vector<EntryId> used_ids() const;
     int64_t count(const Context &context, const std::string &key, const std::string &text) const;
     int64_t fixed_position(const Context &context, const std::string &key, const std::string &text) const;
     const std::string *meta(const std::string &name) const;

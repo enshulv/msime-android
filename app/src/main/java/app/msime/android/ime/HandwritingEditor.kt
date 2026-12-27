@@ -20,7 +20,6 @@ class HandwritingEditor(
 
     override fun enter() = editor.enter()
 
-    override fun punctuation(key: Char) = commit(mark(key))
-
-    fun mark(key: Char): String = typedMark(editor.policy == TextPolicy.LITERAL, key, punctuationText)
+    override fun punctuation(key: Char) =
+        commit(if (editor.policy == TextPolicy.LITERAL) key.toString() else punctuationText(key))
 }

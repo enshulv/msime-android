@@ -34,22 +34,6 @@ private val SKIN_CHOICES = listOf("android_keyboard_skin_light", "android_keyboa
 private const val DEFAULT_THEME = "system"
 private const val DEFAULT_APP_THEME = "siji"
 
-private val NOT_YET_BROUGHT_OVER = setOf(
-    "theme",
-    "skins",
-    "imported_skins",
-    "plugins",
-    "disabled_phrases",
-    "collections",
-    "broken_phrase_table",
-    "wordbooks",
-    "progress",
-    "replies"
-)
-
-internal fun anyNotYetBroughtOver(items: List<String>): Boolean =
-    items.any { it.substringBefore(':') in NOT_YET_BROUGHT_OVER }
-
 private val OLD_DIRECTORIES = listOf("bootstrap", "MSIME", "clipboard-visitor", "voice-models")
 private val CARRIED = listOf(
     "bootstrap/state/user/msime_user.db(-wal|-journal)?",
@@ -98,9 +82,6 @@ internal class LeftBehind(
 
     fun items(): List<String> = vocabulary() + appearance() + additions() + journal() + phrases() + services() +
         usage() + leftovers()
-
-    fun content(): List<String> = vocabulary() + appearance() + additions() + phrases() +
-        listOfNotNull("theme:$UNCOUNTED".takeIf { runCatching { legacy.androidSettings() }.isFailure })
 
     private fun vocabulary(): List<String> = counted("wordbooks") {
         File(state, "vocabulary-wordbooks").listFiles().orEmpty()

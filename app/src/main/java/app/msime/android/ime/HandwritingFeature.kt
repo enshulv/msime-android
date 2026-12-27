@@ -94,7 +94,6 @@ class HandwritingFeature(
             actions.refresh()
         }
         panel.listener = listener(opened)
-        panel.showMarks(host::mark)
         panel.render(opened.state)
         holder.removeAllViews()
         holder.addView(panel, FrameLayout.LayoutParams(MATCH, MATCH))

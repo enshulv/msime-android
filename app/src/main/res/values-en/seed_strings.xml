@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dictionary_tab_seeds">Extra dictionaries</string>
+    <string name="seed_import">Import an extra dictionary</string>
+    <string name="seed_none">No extra dictionaries yet. You can import a Rime dictionary or a LibIME text dictionary.</string>
+    <string name="seed_count">%1$d entries</string>
+    <string name="seed_use">Use %1$s</string>
+    <string name="seed_back">Back to the list</string>
+    <string name="seed_rename">Rename</string>
+    <string name="seed_delete">Delete dictionary</string>
+    <string name="seed_delete_question">Delete “%1$s”? Its words and the record of their use are removed. Words you added or whose weight you changed are kept.</string>
+    <string name="seed_name">Dictionary name</string>
+    <string name="seed_name_invalid">The name cannot be empty</string>
+    <string name="seed_off">This dictionary is off. Turn it on to edit it.</string>
+    <string name="seed_letters_fixed">Words with letters cannot be edited here. Delete it and add it again on the letter words tab.</string>
+    <string name="seed_failed">That did not work</string>
+    <string name="seed_importing">Importing file %1$d of %2$d, %3$d%%</string>
+    <string name="seed_cancelled">Import cancelled</string>
+    <string name="seed_more_failures">%1$d more lines failed and are not listed</string>
+    <string name="seed_problem_binary">Binary dictionaries are not supported. Convert it to text on a computer first.</string>
+    <string name="dictionary_error_too_long">The word is too long; at most 32 characters</string>
+    <string name="seed_problem_too_many">All extra dictionaries together hold at most 500,000 words. This file would exceed that and was not imported.</string>
+</resources>

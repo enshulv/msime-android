@@ -19,24 +19,16 @@ import app.msime.android.settings.read
 fun SettingsStore.showsChinesePunctuation(): Boolean =
     PunctuationLock.of(this).chinese(read(SettingKeys.AndroidChinesePunctuation))
 
-private const val FACED_MARKS = ",.?![]/~"
-
-class ChromeSwipeSymbols(
-    private val settings: SettingsStore,
-    private val engine: () -> MsimeEngine,
-    private val host: KeyboardChrome.Host
-) {
+class ChromeSwipeSymbols(private val settings: SettingsStore) {
     private var keyboard: KeyboardView? = null
     private var swipeApplies = false
     private var chineseKeys = false
-    private var literalField = false
 
     fun attach(root: View) {
         keyboard = root.findViewById(R.id.keyboard_view)
     }
 
-    fun applyFor(keyboardType: Int, mode: Int, literalField: Boolean = false) {
-        this.literalField = literalField
+    fun applyFor(keyboardType: Int, mode: Int) {
         val pinyin = settings.chosenScheme()?.engine?.typesPinyinLetters == true
         chineseKeys = mode == MsimeEngine.MODE_CHINESE
         apply(keyboardType == SettingsStore.KEYBOARD_26 && chineseKeys && pinyin)
@@ -52,15 +44,5 @@ class ChromeSwipeSymbols(
             chineseKeys && settings.showsChinesePunctuation(),
             chineseKeys && settings.read(SettingKeys.AndroidFullWidth)
         )
-        showMarks()
-    }
-
-    private fun showMarks() {
-        val faces = if (host.ready()) {
-            FACED_MARKS.associateWith { key -> typedMark(literalField, key) { engine().punctuation(it) } }
-        } else {
-            emptyMap()
-        }
-        keyboard?.setMarkFaces(faces, literalField)
     }
 }
