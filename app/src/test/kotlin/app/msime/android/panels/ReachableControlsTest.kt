@@ -157,7 +157,7 @@ class ReachableControlsTest {
             "wss://openspeech.bytedance.com/api/v3/sauc/bigmodel_async",
             null
         )
-        assertTrue("${value.maxWidth}", value.maxWidth <= PANEL_WIDTH * 6 / 10)
+        assertTrue("${value.maxWidth}", value.maxWidth <= PANEL_WIDTH / 2)
     }
 
     @Test
