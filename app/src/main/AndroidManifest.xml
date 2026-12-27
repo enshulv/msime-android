@@ -335,6 +335,25 @@
         </activity>
 
         <activity
+            android:name=".home.SkinsActivity"
+            android:exported="false"
+            android:label="@string/skins_title"
+            android:description="@string/skins_summary">
+            <intent-filter>
+                <action android:name="app.msime.android.action.SETTINGS_ENTRY" />
+            </intent-filter>
+            <meta-data
+                android:name="app.msime.android.settings.PAGE"
+                android:value="appearance" />
+            <meta-data
+                android:name="app.msime.android.settings.SECTION"
+                android:resource="@string/section_skins_entry" />
+            <meta-data
+                android:name="app.msime.android.settings.SYNONYMS"
+                android:resource="@string/synonyms_skins" />
+        </activity>
+
+        <activity
             android:name=".home.ShuangpinLayoutsActivity"
             android:exported="false"
             android:label="@string/custom_layouts_title"

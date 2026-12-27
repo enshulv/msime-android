@@ -226,6 +226,7 @@ class UpgradeRecoveryTest {
             { emptyMap<String, Any>() },
             1,
             "layout",
+            SkinNames("current", " copy"),
             emptySet(),
             SendingRules({ it() }) { true }
         )

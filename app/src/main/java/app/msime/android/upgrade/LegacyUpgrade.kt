@@ -13,6 +13,8 @@ import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.markEditionImported
 import app.msime.android.settings.turnsOnSending
+import app.msime.android.skin.SkinChoice
+import app.msime.android.skin.SkinLibrary
 import java.io.File
 import java.util.UUID
 import org.json.JSONException
@@ -30,6 +32,8 @@ enum class Category {
     TRANSLATIONS,
     RECENTS,
     APP_MODES,
+    SKINS,
+    SKIN_CHOICES,
     STATISTICS
 }
 
@@ -72,6 +76,7 @@ private const val UNSUPPORTED = "unsupported"
 private const val COPIES_OWED = "shuangpin_copies_owed"
 private const val COPYING = "copying_shuangpin_copies"
 private const val TABLES_UNSORTED = "phrase_tables_unsorted"
+private const val RENAMED_SKINS = "renamed_skins"
 private const val NOTICES = "notices"
 private const val AI_KEY_CARRIED = "ai_key_carried"
 private const val PHRASES_CLOSED = "phrases_closed"
@@ -106,9 +111,11 @@ internal fun releasedDataSettled(state: SharedPreferences): Boolean =
 
 private fun recordedLeftBehind(state: SharedPreferences): Set<String> = state.getStringSet(UNSUPPORTED, null).orEmpty()
 
-internal fun recordedPhraseTablesLeftBehind(state: SharedPreferences, legacy: LegacyData): List<String> {
+internal fun recordedContentLeftBehind(state: SharedPreferences, legacy: LegacyData): List<String> {
     val unread = state.contains("failed_${Category.PHRASES.name}") && legacy.phraseTables.isDirectory
-    return recordedLeftBehind(state).toList() + listOfNotNull("disabled_phrases:?".takeIf { unread })
+    val skins = listOf(Category.SKINS, Category.SKIN_CHOICES).any { state.contains("failed_${it.name}") }
+    return recordedLeftBehind(state).toList() +
+        listOfNotNull("disabled_phrases:?".takeIf { unread }, "skins_unfinished:?".takeIf { skins })
 }
 
 class LegacyUpgrade(
@@ -122,6 +129,7 @@ class LegacyUpgrade(
     private val released: (String) -> Map<String, *>,
     private val build: Long,
     private val layoutName: String,
+    private val skinNames: SkinNames,
     private val factoryPhrases: Set<String>,
     private val sending: SendingRules
 ) {
@@ -202,6 +210,9 @@ class LegacyUpgrade(
     fun notices(): Set<String> = state.getStringSet(NOTICES, null).orEmpty()
 
     fun importSettings() {
+        if (!legacy.present() && done(Category.SETTINGS)) {
+            listOf(Category.SKINS, Category.SKIN_CHOICES).filterNot(::done).forEach(::finish)
+        }
         if (state.getBoolean(NO_LEGACY_DATA, false) || done(Category.SETTINGS)) return
         if (!legacy.present()) {
             state.edit().putBoolean(NO_LEGACY_DATA, true).commit()
@@ -365,6 +376,8 @@ class LegacyUpgrade(
             attempt(Category.HELPCODES) { helpcodes() },
             attempt(Category.CLIPBOARD) { clipboard() },
             attempt(Category.TRANSLATIONS) { translations() },
+            attempt(Category.SKINS) { skinLibrary() },
+            attempt(Category.SKIN_CHOICES) { skinChoices() },
             attempt(Category.STATISTICS) { statistics() }
         )
     }
@@ -862,6 +875,30 @@ class LegacyUpgrade(
         check(write(old.settings, emptyMap()))
         check(statisticsStore().mergeImported(old.snapshot))
         return nothingToApply(Category.STATISTICS)
+    }
+
+    private fun appSkins() = SkinLibrary(File(files, SkinLibrary.DIRECTORY))
+
+    private fun skinLibrary(): Prepared {
+        val brought = bringLibrary(legacy.skinLibrary, appSkins(), skinNames)
+        unlist(listed().filter { it.startsWith("skins:") }.toSet())
+        list(brought.notes)
+        state.edit().putString(RENAMED_SKINS, JSONObject(brought.renamed).toString()).commit()
+        finish(Category.SKINS)
+        return nothingToApply(Category.SKINS)
+    }
+
+    private fun skinChoices(): Prepared {
+        check(done(Category.SKINS))
+        val library = appSkins()
+        val stored = JSONObject(state.getString(RENAMED_SKINS, null) ?: "{}")
+        val renamed = stored.keys().asSequence().associateWith(stored::getString)
+        val brought = bringChoices(legacy.preferences(), library, skinNames, renamed)
+        check(SkinChoice(settings, library::design).adopt(brought.looks))
+        unlist(listed().filter { it == "theme" || it.startsWith("theme:") }.toSet())
+        list(brought.notes)
+        finish(Category.SKIN_CHOICES)
+        return nothingToApply(Category.SKIN_CHOICES)
     }
 
     private fun nothingToApply(category: Category): Prepared = Prepared(category, listOf(Step { true }))

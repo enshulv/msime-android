@@ -19,7 +19,7 @@
 | 候选条与键盘外观、预编辑样式 | 有 |
 | 主题模式、按组件主题 | 有。设置页与键盘分开设，键盘内各部件同一套配色 |
 | 字体 | 有。内置、系统、导入的字体文件 |
-| 皮肤 | 部分：以 M3 配色和 12 套键盘主题代替，其中 4 套中国风；〈外部主题包〉没有做。不解析 `skin.toml` |
+| 皮肤 | 部分：M3 配色和 17 套键盘主题，其中 4 套中国风、5 套旧版配色。触屏皮肤设计能从旧版搬来、导入和管理（见 [skins.md](skins.md)），键盘上还画不出；〈外部主题包〉没有做。不解析 `skin.toml` |
 | 候选长按菜单扩展 | 有 |
 | 桌面悬停等交互 | 不做。安卓没有悬停，以长按、拖动代替 |
 | 第 10 节不得回归清单 | 见文末 |
@@ -469,7 +469,7 @@ Windows 的悬浮工具栏、屏幕键盘、手写和语音窗口主题不单列
 |---|---|---|---|---|
 | `android.theme_auto` | 布尔 | 开 | | 开时跟随系统取色；Android 12 以下用默认种子色。关时用 `android.theme_seed` |
 | `android.theme_seed` | 整数（ARGB） | `0xFF2E6B4F`（水杉绿） | 设置页给水杉绿、靛蓝、紫藤、樱花、琥珀、青碧、石墨、玫红 | 点色块同时关掉 `android.theme_auto` |
-| `android.keyboard_theme` | 枚举 | `auto` | `auto`、`material_light`、`material_dark`、`pixel_light`、`pixel_dark`、`nord_dark`、`amoled_black`、`transparent_dark`、`xuanzhi_light`、`yangliu_light`、`qiugui_light`、`dailan_dark` | |
+| `android.keyboard_theme` | 枚举 | `auto` | `auto`、`material_light`、`material_dark`、`pixel_light`、`pixel_dark`、`nord_dark`、`amoled_black`、`transparent_dark`、`xuanzhi_light`、`yangliu_light`、`qiugui_light`、`dailan_dark`、`shuishan`、`light`、`paper`、`night`、`ink` | |
 | `android.key_border` | 布尔 | 关 | | 关时按键不画边框和阴影 |
 | `android.key_border_stroke` | 布尔 | 关 | | 开时用描边代替阴影 |
 | `android.key_radius` | 整数（dp） | 6 | 0–24 | 设置页给 0、2、4、6、8、12、16 |
@@ -549,7 +549,7 @@ Windows 的悬浮工具栏、屏幕键盘、手写和语音窗口主题不单列
 | 角标滑动 | 默认设置下滑 `q` | 上屏 `1` |
 | 空格滑动 | 组字时、空闲时左右滑 | 翻页；移动光标 |
 | 退格手势 | 长按；左滑 | 连删；清空组合或删一字 |
-| Material 3、取色、12 套键盘主题、深色 | 逐个切换 | 生效 |
+| Material 3、取色、17 套键盘主题、深色 | 逐个切换 | 生效 |
 | 内置字体 | 默认设置 | Noto Sans SC |
 | 表情、符号面板 | 分类切换、最近使用 | 可用 |
 | 剪贴板历史 | 复制、置顶、删除、清空、容量五档（50 到 1000）；置顶占满时不记新内容；关掉记录时确认后清空 | 可用 |

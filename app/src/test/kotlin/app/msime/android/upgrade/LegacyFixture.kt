@@ -78,6 +78,7 @@ class LegacyFixture(
         },
         build,
         "旧版自定义双拼",
+        SkinNames("旧版当前皮肤", "（旧版）"),
         context.resources.getStringArray(app.msime.android.R.array.released_factory_phrases).toSet(),
         sending ?: SendingRules({ it() }) {
             settings.getString("voice_input.asr_provider", "local") == "local" &&

@@ -76,7 +76,8 @@ object SettingCatalog {
             chunk12() +
             chunk13() +
             chunk14() +
-            chunk15()
+            chunk15() +
+            chunk16()
 
     private fun chunk0(): List<SettingEntry> = listOf(
         SettingEntry(
@@ -1430,7 +1431,12 @@ object SettingCatalog {
                     "xuanzhi_light",
                     "yangliu_light",
                     "qiugui_light",
-                    "dailan_dark"
+                    "dailan_dark",
+                    "shuishan",
+                    "light",
+                    "paper",
+                    "night",
+                    "ink"
                 ),
                 values = listOf(
                     "auto",
@@ -1444,7 +1450,12 @@ object SettingCatalog {
                     "xuanzhi_light",
                     "yangliu_light",
                     "qiugui_light",
-                    "dailan_dark"
+                    "dailan_dark",
+                    "shuishan",
+                    "light",
+                    "paper",
+                    "night",
+                    "ink"
                 ),
                 labels = listOf(
                     "跟随应用（Material You）",
@@ -1458,14 +1469,19 @@ object SettingCatalog {
                     "宣纸",
                     "杨柳青",
                     "秋桂",
-                    "黛蓝"
+                    "黛蓝",
+                    "水杉",
+                    "浅色",
+                    "纸白",
+                    "夜青",
+                    "墨"
                 ),
                 default = "auto",
                 prefixes = emptyList()
             ),
             page = SettingPage.APPEARANCE,
             section = "键盘主题",
-            summary = "",
+            summary = "在「我的皮肤」里单独选过时，以那里为准",
             synonyms = listOf(
                 "皮肤"
             ),
@@ -1770,7 +1786,7 @@ object SettingCatalog {
             control = SettingControl.Switch(default = false),
             page = SettingPage.APPEARANCE,
             section = "键盘主题",
-            summary = "为按键绘制边框 / 阴影",
+            summary = "为按键绘制边框 / 阴影；用自定义皮肤时不起作用",
             synonyms = emptyList(),
             editor = "",
             notice = "",
@@ -1882,7 +1898,7 @@ object SettingCatalog {
             control = SettingControl.Switch(default = false),
             page = SettingPage.APPEARANCE,
             section = "键盘主题",
-            summary = "使用描边而非阴影",
+            summary = "使用描边而非阴影；用自定义皮肤时不起作用",
             synonyms = emptyList(),
             editor = "",
             notice = "",
@@ -2021,7 +2037,7 @@ object SettingCatalog {
             ),
             page = SettingPage.APPEARANCE,
             section = "键盘主题",
-            summary = "",
+            summary = "用自定义皮肤时不起作用",
             synonyms = emptyList(),
             editor = "",
             notice = "",
@@ -5651,6 +5667,34 @@ object SettingCatalog {
             offline = ""
         ),
         SettingEntry(
+            key = "android.keyboard_skin_dark",
+            storage = "android.keyboard_skin_dark",
+            title = "深色键盘用的皮肤",
+            scope = SettingScope.APP,
+            control = SettingControl.Text(default = ""),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = ""
+        ),
+        SettingEntry(
+            key = "android.keyboard_skin_light",
+            storage = "android.keyboard_skin_light",
+            title = "浅色键盘用的皮肤",
+            scope = SettingScope.APP,
+            control = SettingControl.Text(default = ""),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = ""
+        ),
+        SettingEntry(
             key = "android.one_handed",
             storage = "android.one_handed",
             title = "单手模式",
@@ -5816,7 +5860,10 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        ),
+        )
+    )
+
+    private fun chunk15(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "helpcode.quanpin_helpcode_schema",
             storage = "helpcode.quanpin_helpcode_schema",
@@ -5902,10 +5949,7 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        )
-    )
-
-    private fun chunk15(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "input.japanese_dictionary_hinted",
             storage = "input.japanese_dictionary_hinted",
@@ -6223,7 +6267,10 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        ),
+        )
+    )
+
+    private fun chunk16(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "sync.webdav_username",
             storage = "sync.webdav_username",
@@ -6558,7 +6605,7 @@ object SettingEnglish {
         "android.key_border" to SettingNames(
             title = "Key borders",
             section = "Keyboard theme",
-            summary = "Draw a border or shadow around keys",
+            summary = "Draw a border or shadow around keys; no effect with a custom skin",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -6567,7 +6614,7 @@ object SettingEnglish {
         "android.key_border_stroke" to SettingNames(
             title = "Outlined keys",
             section = "Keyboard theme",
-            summary = "Use an outline instead of a shadow",
+            summary = "Use an outline instead of a shadow; no effect with a custom skin",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -6590,7 +6637,7 @@ object SettingEnglish {
         "android.key_radius" to SettingNames(
             title = "Key corner radius (dp)",
             section = "Keyboard theme",
-            summary = "",
+            summary = "No effect with a custom skin",
             synonyms = emptyList(),
             labels = listOf(
                 "0 dp",
@@ -6637,7 +6684,7 @@ object SettingEnglish {
         "android.keyboard_theme" to SettingNames(
             title = "Keyboard theme",
             section = "Keyboard theme",
-            summary = "",
+            summary = "A choice made under My skins comes first",
             synonyms = listOf(
                 "skin"
             ),
@@ -6653,7 +6700,12 @@ object SettingEnglish {
                 "Xuan paper",
                 "Yangliuqing",
                 "Autumn osmanthus",
-                "Indigo"
+                "Indigo",
+                "Metasequoia",
+                "Light",
+                "Paper white",
+                "Night teal",
+                "Ink"
             ),
             unit = "",
             notice = ""

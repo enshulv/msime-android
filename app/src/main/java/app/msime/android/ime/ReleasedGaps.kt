@@ -13,6 +13,7 @@ import app.msime.android.settings.ReleasedGaps
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.read
+import app.msime.android.skin.SkinLibrary
 import app.msime.android.upgrade.Category
 import app.msime.android.upgrade.LegacyUpgrade
 import app.msime.android.upgrade.SecretSaver
@@ -29,7 +30,7 @@ private val GROUPS = mapOf(
     R.string.released_data_words to listOf("words_skipped", "skipped", "batch_skipped", "english", "cantonese"),
     R.string.released_data_clipboard to
         listOf("clipboard_withheld", "clipboard_off", "clipboard_skipped", "clipboard_categories", "guest_clipboard"),
-    R.string.released_gap_looks to listOf("theme", "skins", "imported_skins"),
+    R.string.released_gap_looks to listOf("looks", "skins_skipped", "imported_skins", "backup_skins"),
     R.string.released_gap_wordbooks to listOf("wordbooks", "progress"),
     R.string.released_data_common to listOf("notes", "categories"),
     R.string.released_data_statistics to listOf("statistics", "statistics_auth"),
@@ -112,6 +113,11 @@ internal fun phraseNotes(context: Context, upgrade: LegacyUpgrade): List<String>
     )
 }
 
+internal fun skinNotes(context: Context): List<String> {
+    if (SkinLibrary.of(context).list().isEmpty()) return emptyList()
+    return listOf(context.getString(R.string.released_data_skins_waiting))
+}
+
 internal fun categoryName(category: Category): Int = when (category) {
     Category.SETTINGS -> R.string.released_data_settings
     Category.SECRETS -> R.string.released_data_secrets
@@ -125,6 +131,8 @@ internal fun categoryName(category: Category): Int = when (category) {
     Category.RECENTS -> R.string.released_data_recents
     Category.APP_MODES -> R.string.released_data_modes
     Category.STATISTICS -> R.string.released_data_statistics
+    Category.SKINS -> R.string.released_data_skins
+    Category.SKIN_CHOICES -> R.string.released_data_skin_choices
 }
 
 internal fun translationNotes(context: Context, upgrade: LegacyUpgrade): List<String> {

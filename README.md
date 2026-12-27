@@ -162,7 +162,7 @@ msime-android/
 - 外接键盘：组字、翻页、选词与快捷键
 - 密码输入框自动切英文；回车键按 EditorInfo 动作显示搜索 / 发送 / 下一项图标
 - 按键反馈：音效与震动可设为「跟随系统 / 开启 / 关闭」，支持震动时长、振幅、音效音量
-- 键盘外观：12 套键盘主题（跟随 Material You / Material Light·Dark / Pixel Light·Dark / Nord Dark / AMOLED 黑 / 透明深色 / 宣纸 / 杨柳青 / 秋桂 / 黛蓝）、按键边框与描边、圆角、横纵间距、键盘高度百分比
+- 键盘外观：17 套键盘主题（跟随 Material You / Material Light·Dark / Pixel Light·Dark / Nord Dark / AMOLED 黑 / 透明深色 / 宣纸 / 杨柳青 / 秋桂 / 黛蓝 / 水杉 / 浅色 / 纸白 / 夜青 / 墨）、按键边框与描边、圆角、横纵间距、键盘高度百分比
 - 首页为启用 / 选择输入法状态检查清单；设置页按分类进子页，带搜索，可用繁体显示
 
 ## 构建

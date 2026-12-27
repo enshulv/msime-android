@@ -490,6 +490,18 @@ object SettingKeys {
         const val MAX = 60
     }
 
+    object AndroidKeyboardSkinDark : StringSetting("android.keyboard_skin_dark", "") {
+        const val KEY = "android.keyboard_skin_dark"
+        const val STORAGE = "android.keyboard_skin_dark"
+        const val DEFAULT = ""
+    }
+
+    object AndroidKeyboardSkinLight : StringSetting("android.keyboard_skin_light", "") {
+        const val KEY = "android.keyboard_skin_light"
+        const val STORAGE = "android.keyboard_skin_light"
+        const val DEFAULT = ""
+    }
+
     object AndroidKeyboardTheme :
         ChoiceSetting(
             "keyboard_theme",
@@ -506,7 +518,12 @@ object SettingKeys {
                 "xuanzhi_light",
                 "yangliu_light",
                 "qiugui_light",
-                "dailan_dark"
+                "dailan_dark",
+                "shuishan",
+                "light",
+                "paper",
+                "night",
+                "ink"
             )
         ) {
         const val KEY = "android.keyboard_theme"
@@ -525,7 +542,12 @@ object SettingKeys {
                 "xuanzhi_light",
                 "yangliu_light",
                 "qiugui_light",
-                "dailan_dark"
+                "dailan_dark",
+                "shuishan",
+                "light",
+                "paper",
+                "night",
+                "ink"
             )
         fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
     }

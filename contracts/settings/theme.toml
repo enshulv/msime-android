@@ -11,8 +11,8 @@ page = "appearance"
 section = "键盘主题"
 section_en = "Keyboard theme"
 order = 60
-summary = "为按键绘制边框 / 阴影"
-summary_en = "Draw a border or shadow around keys"
+summary = "为按键绘制边框 / 阴影；用自定义皮肤时不起作用"
+summary_en = "Draw a border or shadow around keys; no effect with a custom skin"
 
 [[setting]]
 key = "android.key_border_stroke"
@@ -27,8 +27,8 @@ page = "appearance"
 section = "键盘主题"
 section_en = "Keyboard theme"
 order = 70
-summary = "使用描边而非阴影"
-summary_en = "Use an outline instead of a shadow"
+summary = "使用描边而非阴影；用自定义皮肤时不起作用"
+summary_en = "Use an outline instead of a shadow; no effect with a custom skin"
 
 [[setting]]
 key = "android.key_h_margin"
@@ -59,6 +59,8 @@ scope = "app"
 secret = false
 title = "按键圆角（dp）"
 title_en = "Key corner radius (dp)"
+summary = "用自定义皮肤时不起作用"
+summary_en = "No effect with a custom skin"
 page = "appearance"
 section = "键盘主题"
 section_en = "Keyboard theme"
@@ -104,21 +106,41 @@ labels = ["自动", "30%", "35%", "40%", "45%", "50%"]
 labels_en = ["Automatic", "30%", "35%", "40%", "45%", "50%"]
 
 [[setting]]
+key = "android.keyboard_skin_dark"
+storage = "android.keyboard_skin_dark"
+type = "string"
+default = ""
+scope = "app"
+secret = false
+title = "深色键盘用的皮肤"
+
+[[setting]]
+key = "android.keyboard_skin_light"
+storage = "android.keyboard_skin_light"
+type = "string"
+default = ""
+scope = "app"
+secret = false
+title = "浅色键盘用的皮肤"
+
+[[setting]]
 key = "android.keyboard_theme"
 storage = "keyboard_theme"
 type = "enum"
 default = "auto"
-values = ["auto", "material_light", "material_dark", "pixel_light", "pixel_dark", "nord_dark", "amoled_black", "transparent_dark", "xuanzhi_light", "yangliu_light", "qiugui_light", "dailan_dark"]
+values = ["auto", "material_light", "material_dark", "pixel_light", "pixel_dark", "nord_dark", "amoled_black", "transparent_dark", "xuanzhi_light", "yangliu_light", "qiugui_light", "dailan_dark", "shuishan", "light", "paper", "night", "ink"]
 scope = "app"
 secret = false
 title = "键盘主题"
 title_en = "Keyboard theme"
+summary = "在「我的皮肤」里单独选过时，以那里为准"
+summary_en = "A choice made under My skins comes first"
 page = "appearance"
 section = "键盘主题"
 section_en = "Keyboard theme"
 order = 50
-labels = ["跟随应用（Material You）", "Material Light", "Material Dark", "Pixel Light", "Pixel Dark", "Nord Dark", "AMOLED 黑", "透明深色", "宣纸", "杨柳青", "秋桂", "黛蓝"]
-labels_en = ["Follow app (Material You)", "Material Light", "Material Dark", "Pixel Light", "Pixel Dark", "Nord Dark", "AMOLED black", "Transparent dark", "Xuan paper", "Yangliuqing", "Autumn osmanthus", "Indigo"]
+labels = ["跟随应用（Material You）", "Material Light", "Material Dark", "Pixel Light", "Pixel Dark", "Nord Dark", "AMOLED 黑", "透明深色", "宣纸", "杨柳青", "秋桂", "黛蓝", "水杉", "浅色", "纸白", "夜青", "墨"]
+labels_en = ["Follow app (Material You)", "Material Light", "Material Dark", "Pixel Light", "Pixel Dark", "Nord Dark", "AMOLED black", "Transparent dark", "Xuan paper", "Yangliuqing", "Autumn osmanthus", "Indigo", "Metasequoia", "Light", "Paper white", "Night teal", "Ink"]
 synonyms = ["皮肤"]
 synonyms_en = ["skin"]
 
