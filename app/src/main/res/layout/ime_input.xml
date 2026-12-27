@@ -50,7 +50,7 @@
                         android:layout_height="match_parent" />
                 </FrameLayout>
 
-                <FrameLayout
+                <app.msime.android.keyboard.KeyAreaFrame
                     android:id="@+id/content_area"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
@@ -83,7 +83,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="264dp"
                         android:visibility="gone" />
-                </FrameLayout>
+                </app.msime.android.keyboard.KeyAreaFrame>
             </LinearLayout>
 
             <app.msime.android.panels.ToolbarEditorView

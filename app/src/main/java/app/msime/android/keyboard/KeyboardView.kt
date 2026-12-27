@@ -11,7 +11,6 @@
 package app.msime.android.keyboard
 
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
@@ -122,6 +121,8 @@ class KeyboardView : View {
     private var longPressDelay = 300
     private var cursorQuietUntil = 0L
     private var keyboardHeightPercent = 0
+
+    var windowWidth = 0
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -310,19 +311,16 @@ class KeyboardView : View {
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
-        val height = if (keyboardHeightPercent > 0) {
-            val screenH = resources.displayMetrics.heightPixels
-            Math.round(screenH * keyboardHeightPercent / 100f)
-        } else {
-            fitToScreen(Math.round(dp(layout.heightDp) + width * layout.heightPerWidth + dp(BOTTOM_INSET_DP)))
-        }
-        setMeasuredDimension(width, height)
+        setMeasuredDimension(width, heightFor(width))
     }
 
-    private fun fitToScreen(natural: Int): Int {
-        if (resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE) return natural
+    fun heightFor(width: Int): Int {
+        val screen = ShownScreen.of(resources, windowWidth)
+        if (keyboardHeightPercent > 0) return Math.round(screen.height * keyboardHeightPercent / 100f)
+        val natural = Math.round(dp(layout.heightDp) + width * layout.heightPerWidth + dp(BOTTOM_INSET_DP))
+        if (!screen.landscape) return natural
         val share = if (rows.size >= TALL_LAYOUT_ROWS) LANDSCAPE_SHARE_TALL else LANDSCAPE_SHARE
-        return minOf(natural, Math.round(resources.displayMetrics.heightPixels * share))
+        return minOf(natural, Math.round(screen.height * share))
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
