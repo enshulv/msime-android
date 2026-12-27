@@ -267,11 +267,10 @@ class CommunityActivity : RestylingActivity() {
     }
 
     private fun say(text: String, button: Int = 0, pressed: () -> Unit = {}) {
-        val words = display.text(text)
-        val label = if (button == 0) "" else display.text(getString(button))
+        val label = if (button == 0) "" else getString(button)
         val listed = adapter.works.isNotEmpty()
-        above.say(if (listed) "" else words, if (listed) "" else label, pressed)
-        below.say(if (listed) words else "", if (listed) label else "", pressed)
+        above.say(if (listed) "" else text, if (listed) "" else label, pressed)
+        below.say(if (listed) text else "", if (listed) label else "", pressed)
     }
 
     private fun message(error: CommunityError): Int = when (error) {

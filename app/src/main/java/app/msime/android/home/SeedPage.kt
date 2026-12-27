@@ -40,7 +40,7 @@ private const val UNREAD = "…"
 class SeedPage(
     private val context: Context,
     private val repository: SeedRepository,
-    private val shown: (String) -> String,
+    private val shown: (String) -> CharSequence,
     private val pickFiles: () -> Unit,
     private val changed: () -> Unit
 ) {

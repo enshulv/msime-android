@@ -69,7 +69,7 @@ class SettingRows(
             changed(entry)
             prompts.refresh()
             for (feature in prompts.notices.pending() - before.toSet()) {
-                prompts.ask(feature, display.text(entry.notice), declined = revert)
+                prompts.ask(feature, entry.notice, declined = revert)
             }
         }
         val rule = rules[entry.key]

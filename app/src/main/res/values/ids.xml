@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <item name="traditional_pages" type="id" />
+    <item name="traditional_text" type="id" />
+    <item name="traditional_hint" type="id" />
 </resources>

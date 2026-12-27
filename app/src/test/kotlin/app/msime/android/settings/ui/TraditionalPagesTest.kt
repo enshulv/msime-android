@@ -3,13 +3,18 @@ package app.msime.android.settings.ui
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Bundle
 import android.os.Looper
+import android.os.Parcel
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.widget.PopupMenu
+import app.msime.android.engine.loadTraditionalText
 import app.msime.android.home.BackupActivity
+import app.msime.android.home.VimAppsActivity
+import app.msime.android.online.AiAccountActivity
 import app.msime.android.service.settingsPreferences
 import app.msime.android.settings.ScriptDisplay
 import app.msime.android.settings.SettingPage
@@ -21,7 +26,9 @@ import java.net.JarURLConnection
 import java.time.Duration
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -30,6 +37,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowToast
@@ -233,6 +241,105 @@ class TraditionalPagesTest {
         backup().get().pageToast("保存好了")
 
         assertEquals(converted("保存好了"), ShadowToast.getTextOfLatestToast())
+    }
+
+    private fun <T : Activity> switchTraditionalWhileAway(controller: ActivityController<T>, on: Boolean) {
+        controller.pause().stop()
+        settingsPreferences().edit().putBoolean(SWITCH, on).commit()
+        controller.restart().resume()
+        idle()
+    }
+
+    private fun Activity.field(tag: String) = window.decorView.findViewWithTag<EditText>(tag)
+
+    private fun saved(controller: ActivityController<*>): String {
+        val state = Bundle()
+        controller.saveInstanceState(state)
+        val parcel = Parcel.obtain()
+        parcel.writeBundle(state)
+        return String(parcel.marshall(), Charsets.UTF_16LE).also { parcel.recycle() }
+    }
+
+    @Test
+    fun whatIsHalfFilledInIsStillThereAfterTheSwitchChangedAndIsNotSaved() {
+        val controller = Robolectric.buildActivity(AiAccountActivity::class.java).setup()
+        idle()
+        controller.get().field("endpoint").setText("https://half.example/v1")
+        controller.get().field("token").setText("half-typed-secret")
+        val first = controller.get()
+
+        switchTraditionalWhileAway(controller, false)
+
+        assertNotSame(first, controller.get())
+        assertEquals("https://half.example/v1", controller.get().field("endpoint").text.toString())
+        assertEquals("half-typed-secret", controller.get().field("token").text.toString())
+        assertFalse("half-typed-secret" in saved(controller))
+    }
+
+    @Test
+    fun aFieldOnThePageKeepsWhatWasTypedAfterTheSwitchChanged() {
+        val controller = Robolectric.buildActivity(VimAppsActivity::class.java).setup()
+        idle()
+        fun field() = descendants(controller.get().window.decorView).filterIsInstance<EditText>().single()
+        field().setText("org.example.half")
+
+        switchTraditionalWhileAway(controller, false)
+
+        assertEquals("org.example.half", field().text.toString())
+    }
+
+    @Test
+    fun aPageWithAnOpenInputDialogIsNotRebuiltUnderIt() {
+        val controller = backup()
+        val first = controller.get()
+        val field = EditText(first)
+        MaterialAlertDialogBuilder(first).setTitle("输入框").setView(field).show()
+        idle()
+        field.setText("填到一半")
+
+        switchTraditionalWhileAway(controller, false)
+
+        assertSame(first, controller.get())
+        assertTrue(ShadowDialog.getLatestDialog().isShowing)
+        assertEquals("填到一半", field.text.toString())
+    }
+
+    @Test
+    fun aUsersWordIsNotConvertedAgainHoweverManyTextsHaveBeenShown() {
+        ScriptDisplay.converter = loadTraditionalText("src/main/assets/opencc", "TW")
+        val activity = backup().get()
+        val content = activity.findViewById<ViewGroup>(android.R.id.content)
+        val word = TextView(activity)
+        val other = TextView(activity)
+        content.addView(word)
+        content.addView(other)
+        word.text = "里长"
+        frame(activity.window.decorView)
+        assertEquals("里長", word.text.toString())
+
+        repeat(8300) {
+            other.text = "第${it}条"
+            activity.window.decorView.viewTreeObserver.dispatchOnPreDraw()
+        }
+        frame(activity.window.decorView)
+
+        assertEquals("里長", word.text.toString())
+    }
+
+    @Test
+    fun theRenameFieldHoldsTheNameAsWritten() {
+        val controller = Robolectric.buildActivity(AiAccountActivity::class.java).setup()
+        idle()
+        val activity = controller.get()
+        activity.field("new_name").setText("我的服务")
+        activity.window.decorView.findViewWithTag<View>("add").performClick()
+        idle()
+
+        activity.window.decorView.findViewWithTag<View>("rename").performClick()
+        idle()
+
+        val dialog = ShadowDialog.getLatestDialog().window!!.decorView
+        assertEquals("我的服务", dialog.findViewWithTag<EditText>("renamed").text.toString())
     }
 
     private fun compiledClasses(): Map<String, ByteArray> {

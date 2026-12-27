@@ -6,10 +6,23 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
+import android.widget.EditText
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStoreOwner
 import app.msime.android.R
 import app.msime.android.settings.ScriptDisplay
+import java.util.Collections
+import java.util.WeakHashMap
+
+internal class TypedFields : ViewModel() {
+    var texts: List<String>? = null
+}
 
 object TraditionalPages : Application.ActivityLifecycleCallbacks {
+    private val windows: MutableSet<View> = Collections.newSetFromMap(WeakHashMap())
+
     fun register(application: Application) = application.registerActivityLifecycleCallbacks(this)
 
     override fun onActivityStarted(activity: Activity) {
@@ -17,13 +30,40 @@ object TraditionalPages : Application.ActivityLifecycleCallbacks {
         val followed = root.getTag(R.id.traditional_pages)
         if (followed == null) {
             follow(root)
-        } else if (followed != TraditionalDisplay(activity).enabled) {
+            putBack(activity)
+        } else if (followed != TraditionalDisplay(activity).enabled && !hasOpenInputWindow(activity)) {
+            setAside(activity)
             activity.recreate()
         }
     }
 
+    private fun setAside(activity: Activity) {
+        typedFields(activity)?.texts = inputs(activity.window.decorView).map { it.text.toString() }.toList()
+    }
+
+    private fun putBack(activity: Activity) {
+        val kept = typedFields(activity) ?: return
+        val texts = kept.texts ?: return
+        kept.texts = null
+        val fields = inputs(activity.window.decorView).toList()
+        if (fields.size == texts.size) fields.zip(texts).forEach { (field, text) -> field.setText(text) }
+    }
+
+    private fun typedFields(activity: Activity): TypedFields? =
+        (activity as? ViewModelStoreOwner)?.let { ViewModelProvider(it)[TypedFields::class.java] }
+
+    private fun hasOpenInputWindow(activity: Activity): Boolean = windows.any { root ->
+        root !== activity.window.decorView && root.isAttachedToWindow &&
+            inputs(root).any { it.context.activity() === activity }
+    }
+
+    private fun inputs(view: View): Sequence<EditText> = sequence {
+        if (view is EditText) yield(view)
+        if (view is ViewGroup) for (index in 0 until view.childCount) yieldAll(inputs(view.getChildAt(index)))
+    }
+
     internal fun followWindowOf(view: View) {
-        if (!view.context.belongsToAnActivity()) return
+        if (view.context.activity() == null) return
         whenAttached(view) { follow(it.rootView) }
     }
 
@@ -42,6 +82,7 @@ object TraditionalPages : Application.ActivityLifecycleCallbacks {
     private fun follow(root: View) {
         if (root.getTag(R.id.traditional_pages) != null) return
         val display = TraditionalDisplay(root.context)
+        windows.add(root)
         root.setTag(R.id.traditional_pages, display.enabled)
         if (!display.enabled) return
         whenAttached(root) {
@@ -54,8 +95,8 @@ object TraditionalPages : Application.ActivityLifecycleCallbacks {
         display.convert(root)
     }
 
-    private fun Context.belongsToAnActivity(): Boolean =
-        generateSequence(this) { (it as? ContextWrapper)?.baseContext }.any { it is Activity }
+    private fun Context.activity(): Activity? =
+        generateSequence(this) { (it as? ContextWrapper)?.baseContext }.filterIsInstance<Activity>().firstOrNull()
 
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
 

@@ -174,7 +174,7 @@ class SettingsActivity : RestylingActivity() {
 
     private fun showResults(list: LinearLayout, query: String) {
         val items = SettingsSearch.settings(LocalizedCatalog.entries(this)) + external.map { it.item }
-        val found = SettingsSearch.search(query, items, display::text)
+        val found = SettingsSearch.search(query, items) { pageText(it, display.enabled) }
         val card = Ui.card(this)
         val inner = card.getChildAt(0) as LinearLayout
         if (found.isEmpty()) {

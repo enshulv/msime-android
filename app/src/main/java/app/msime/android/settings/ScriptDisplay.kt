@@ -10,20 +10,9 @@ object ScriptDisplay {
 
     var loader: (() -> (String) -> String)? = null
 
-    private const val REMEMBERED = 8192
-    private val settled = HashSet<String>()
-    private var settledBy: ((String) -> String)? = null
-
     fun shown(text: String): String {
         val convert = converter ?: return text
-        synchronized(settled) {
-            if (settledBy !== convert || settled.size > REMEMBERED) settled.clear()
-            settledBy = convert
-            if (text in settled) return text
-        }
-        val result = runCatching { convert(text) }.getOrDefault(text)
-        synchronized(settled) { settled.add(result) }
-        return result
+        return runCatching { convert(text) }.getOrDefault(text)
     }
 
     private val waiting = mutableListOf<() -> Unit>()
