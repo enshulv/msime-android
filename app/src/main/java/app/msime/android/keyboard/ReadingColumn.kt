@@ -5,6 +5,7 @@
 package app.msime.android.keyboard
 
 import android.content.Context
+import android.content.res.Configuration
 import android.util.AttributeSet
 import android.view.Gravity
 import android.widget.LinearLayout
@@ -20,6 +21,7 @@ class ReadingColumn @JvmOverloads constructor(context: Context, attrs: Attribute
     private val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private var shown: List<String> = emptyList()
     var onPick: (Int) -> Unit = {}
+    private var itemHeight = usualItemHeight()
 
     init {
         isVerticalScrollBarEnabled = false
@@ -32,7 +34,6 @@ class ReadingColumn @JvmOverloads constructor(context: Context, attrs: Attribute
         if (labels == shown) return
         shown = labels
         list.removeAllViews()
-        val height = Math.round(ITEM_HEIGHT_DP * resources.displayMetrics.density)
         items.forEachIndexed { index, item ->
             val view = TextView(context)
             view.text = item.label
@@ -43,11 +44,35 @@ class ReadingColumn @JvmOverloads constructor(context: Context, attrs: Attribute
             view.isClickable = true
             view.isFocusable = true
             view.setOnClickListener { onPick(index) }
-            list.addView(view, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, height))
+            list.addView(view, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, itemHeight))
         }
         applyTextColor()
         scrollTo(0, 0)
     }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        fitItems(MeasureSpec.getSize(heightMeasureSpec))
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+
+    private fun fitItems(columnHeight: Int) {
+        val usual = usualItemHeight()
+        val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        itemHeight = if (landscape && columnHeight > 0) {
+            val inView = maxOf(1, Math.round(columnHeight.toFloat() / usual))
+            minOf(usual, columnHeight / inView)
+        } else {
+            usual
+        }
+        for (i in 0 until list.childCount) {
+            val item = list.getChildAt(i)
+            if (item.layoutParams.height != itemHeight) {
+                item.layoutParams = item.layoutParams.apply { height = itemHeight }
+            }
+        }
+    }
+
+    private fun usualItemHeight() = Math.round(ITEM_HEIGHT_DP * resources.displayMetrics.density)
 
     fun refreshColors() {
         val palette = ThemeManager.keyboardPalette(context)

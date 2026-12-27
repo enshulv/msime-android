@@ -20,11 +20,12 @@ class KeyboardLayout(
         cells: List<List<RectF>>,
         width: Float,
         height: Float,
-        density: Float
+        density: Float,
+        gapBetweenRowsDp: Float = rowGapDp
     ) {
         val side = sideInsetDp * density
         val columnGap = columnGapDp * density
-        val rowGap = rowGapDp * density
+        val rowGap = gapBetweenRowsDp * density
         val unit = if (columns > 0) (width - side * 2 - columnGap * (columns - 1)) / columns else 0f
         val rowHeight = (height - rowGap * (rows.size - 1)) / maxOf(1, rows.size)
         for (r in rows.indices) {
