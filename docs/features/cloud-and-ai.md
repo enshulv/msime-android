@@ -3,7 +3,6 @@
 管辖代码：尚无实现
 
 <!-- 不在本仓：cN -->
-
 <!-- 不在本仓：general.cloud_candidates segmented_pinyin candidate_limit reasoning_effort max_completion_tokens preceding_text custom_1 custom_2 -->
 <!-- 不在本仓：custom_3 page_end enable_thinking response_format -->
 <!-- 不在本仓：appearance.candidate_ai_badge_style -->
@@ -252,7 +251,7 @@ jev 不生成文字，只从本地候选里挑一个提前。
 
 - 只重排池里没有固定位置的候选，其他来源和固定项不动位置。
 - 选中的词原本在这些位置的前 3 个内时不动；否则提到第 3 个。前两个不变。
-- 只在高亮仍在首选、用户没滚动时生效。
+- 只在高亮仍在首选、用户没翻页时生效。
 - 不新增候选，选它按原来源学习。
 
 | 池内顺序 | 回应 | 结果 |
@@ -346,7 +345,7 @@ jev 不生成文字，只从本地候选里挑一个提前。
 | 超时、HTTP 错误、解析失败 | 没有该候选，不提示，不重试 |
 | 组合清空或上屏 | 取消请求 |
 | 切换方案、状态、输入框 | 取消请求，丢弃结果 |
-| 用户正在滚动、按住或展开候选 | 先不换列表 |
+| 用户翻过页、按住或展开了候选 | 先不换列表 |
 | 只选了一部分，还在组字 | 不请求 |
 | 缓存已满 | 整个清掉后写入 |
 

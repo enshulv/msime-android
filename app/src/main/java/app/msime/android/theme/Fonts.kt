@@ -4,9 +4,12 @@ import android.content.Context
 import android.graphics.Typeface
 import android.graphics.fonts.Font
 import android.graphics.fonts.FontFamily
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.core.content.res.ResourcesCompat
 import app.msime.android.R
 import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.read
 import java.io.File
 import java.io.IOException
 
@@ -26,12 +29,9 @@ object Fonts {
 
     private fun typeface(context: Context, builtInResource: Int, system: Typeface): Typeface {
         val preferences = ThemeManager.prefs(context)
-        val chinese = preferences.getString(SettingKeys.AppearanceFont.STORAGE, SettingKeys.AppearanceFont.DEFAULT)
+        val chinese = preferences.read(SettingKeys.AppearanceFont)
             ?: SettingKeys.AppearanceFont.DEFAULT
-        val latin = preferences.getString(
-            SettingKeys.AppearanceEnglishFont.STORAGE,
-            SettingKeys.AppearanceEnglishFont.DEFAULT
-        ).orEmpty()
+        val latin = preferences.read(SettingKeys.AppearanceEnglishFont).orEmpty()
         val library = library(context)
         val chineseFile = library.file(chinese)
         val latinFile = library.file(latin) ?: File(SYSTEM_LATIN_FILE).takeIf { latin == SYSTEM && it.isFile }
@@ -45,6 +45,14 @@ object Fonts {
     }
 
     private fun combined(context: Context, builtInResource: Int, files: List<File>, systemRest: Boolean): Typeface? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            chained(context, builtInResource, files, systemRest)
+        } else {
+            files.lastOrNull { it.path != SYSTEM_LATIN_FILE }?.let { Typeface.Builder(it).build() }
+        }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun chained(context: Context, builtInResource: Int, files: List<File>, systemRest: Boolean): Typeface? =
         try {
             val families = files.map { FontFamily.Builder(Font.Builder(it).build()).build() }.toMutableList()
             if (!systemRest) {
@@ -57,14 +65,25 @@ object Fonts {
             null
         } catch (e: IllegalArgumentException) {
             null
+        } catch (e: IndexOutOfBoundsException) {
+            null
         }
 
-    private fun isReadable(file: File): Boolean = try {
+    private fun isReadable(file: File): Boolean = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        isFont(file)
+    } else {
+        Typeface.Builder(file).build() != null
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun isFont(file: File): Boolean = try {
         Font.Builder(file).build()
         true
     } catch (e: IOException) {
         false
     } catch (e: IllegalArgumentException) {
+        false
+    } catch (e: IndexOutOfBoundsException) {
         false
     }
 }

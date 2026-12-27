@@ -5,11 +5,14 @@
 package app.msime.android.service
 
 import android.view.KeyEvent
+import app.msime.android.data.GlyphFilter
 import app.msime.android.engine.enterMode
 import app.msime.android.keyboard.KeyAction
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -19,6 +22,16 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34])
 class QuickModeEnterServiceTest {
     private val enterKey = "key ${KeyEvent.KEYCODE_ENTER}"
+
+    @Before
+    fun drawEveryGlyph() {
+        GlyphFilter.glyphs = { true }
+    }
+
+    @After
+    fun askTheDeviceAgain() {
+        GlyphFilter.glyphs = GlyphFilter.deviceGlyphs
+    }
 
     private fun vMode(expression: String) = ServiceHarness().also {
         assertTrue(it.engine.enterMode('V'))

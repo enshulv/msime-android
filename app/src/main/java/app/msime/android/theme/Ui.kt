@@ -16,6 +16,8 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.materialswitch.MaterialSwitch
 
+private const val VALUE_SHARE = 0.55f
+
 object Ui {
     fun dp(c: Context, v: Float): Int = Math.round(v * c.resources.displayMetrics.density)
 
@@ -116,7 +118,7 @@ object Ui {
                 LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
-                )
+                ).apply { marginStart = dp(c, 12f) }
             )
         }
         if (onClick != null) row.setOnClickListener(onClick)
@@ -162,6 +164,8 @@ object Ui {
         valueView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
         valueView.typeface = regular(c)
         valueView.setTextColor(attrColor(c, com.google.android.material.R.attr.colorPrimary, 0xFF2E6B4F.toInt()))
+        valueView.gravity = Gravity.END
+        valueView.maxWidth = (c.resources.displayMetrics.widthPixels * VALUE_SHARE).toInt()
         val trailing = LinearLayout(c)
         trailing.orientation = LinearLayout.HORIZONTAL
         trailing.gravity = Gravity.CENTER_VERTICAL

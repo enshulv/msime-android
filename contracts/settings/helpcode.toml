@@ -8,8 +8,376 @@ values = ["off", "ziranma", "xiaohe", "lantian", "shouyou2_0", "shouyouplus", "j
 scope = "service"
 secret = false
 title = "辅助码"
+
+
+[[setting]]
+key = "helpcode.quanpin_helpcode"
+storage = "helpcode.quanpin_helpcode"
+type = "bool"
+default = false
+scope = "engine"
+secret = false
+title = "全拼辅助码"
+title_en = "Full pinyin helpcode"
+member = "quanpin_helpcode"
+effect = "none"
 page = "language"
 section = "辅助码"
-order = 50
-labels = ["关闭", "自然码", "小鹤", "蓝天小雨点", "首右 2.0", "首右 Plus", "拼音加加"]
-synonyms = ["辅码", "形码"]
+section_en = "Helpcode"
+order = 400
+
+[[setting]]
+key = "helpcode.quanpin_helpcode_schema"
+storage = "helpcode.quanpin_helpcode_schema"
+type = "enum"
+values = ["ziranma", "xiaohe", "lantian", "shouyou2_0", "shouyouplus", "jiajia"]
+prefixes = ["custom/"]
+default = "ziranma"
+scope = "service"
+secret = false
+title = "全拼辅助码方案"
+
+
+[[setting]]
+key = "helpcode.show_qp_helpcode_in_candidate_window"
+storage = "helpcode.show_qp_helpcode_in_candidate_window"
+type = "bool"
+default = false
+scope = "engine"
+secret = false
+title = "全拼候选显示辅助码"
+title_en = "Show helpcodes on full pinyin candidates"
+member = "show_quanpin_helpcode"
+effect = "none"
+page = "language"
+section = "辅助码"
+section_en = "Helpcode"
+order = 420
+
+[[setting]]
+key = "helpcode.shuangpin_helpcode"
+storage = "helpcode.shuangpin_helpcode"
+type = "bool"
+default = false
+scope = "engine"
+secret = false
+title = "双拼末尾辅助码"
+title_en = "Double pinyin trailing helpcode"
+member = "shuangpin_helpcode"
+effect = "none"
+page = "language"
+section = "辅助码"
+section_en = "Helpcode"
+order = 430
+summary = "在双拼末尾再输辅助码筛选候选"
+summary_en = "Type a helpcode after the double pinyin to filter candidates"
+
+[[setting]]
+key = "helpcode.shuangpin_helpcode_schema"
+storage = "helpcode.shuangpin_helpcode_schema"
+type = "enum"
+values = ["ziranma", "xiaohe", "lantian", "shouyou2_0", "shouyouplus", "jiajia"]
+prefixes = ["custom/"]
+default = "lantian"
+scope = "service"
+secret = false
+title = "双拼辅助码方案"
+
+
+[[setting]]
+key = "helpcode.show_sp_helpcode_in_candidate_window"
+storage = "helpcode.show_sp_helpcode_in_candidate_window"
+type = "bool"
+default = true
+scope = "engine"
+secret = false
+title = "双拼候选显示辅助码"
+title_en = "Show helpcodes on double pinyin candidates"
+member = "show_shuangpin_helpcode"
+effect = "none"
+page = "language"
+section = "辅助码"
+section_en = "Helpcode"
+order = 450
+
+[[setting]]
+key = "helpcode.shuangpin_helpcode_direct"
+storage = "helpcode.shuangpin_helpcode_direct"
+type = "bool"
+default = true
+scope = "engine"
+secret = false
+title = "末尾辅助码紧跟音节"
+title_en = "Trailing helpcode right after the syllable"
+member = "helpcode_direct"
+effect = "none"
+page = "language"
+section = "辅助码"
+section_en = "Helpcode"
+order = 460
+
+[[setting]]
+key = "helpcode.shuangpin_helpcode_trigger_backtick"
+storage = "helpcode.shuangpin_helpcode_trigger_backtick"
+type = "bool"
+default = false
+scope = "engine"
+secret = false
+title = "反引号引导末尾辅助码"
+title_en = "Backtick starts a trailing helpcode"
+member = "helpcode_backtick"
+effect = "none"
+page = "language"
+section = "辅助码"
+section_en = "Helpcode"
+order = 490
+
+[[setting]]
+key = "helpcode.shuangpin_helpcode_trigger_semicolon"
+storage = "helpcode.shuangpin_helpcode_trigger_semicolon"
+type = "bool"
+default = true
+scope = "engine"
+secret = false
+title = "分号引导末尾辅助码"
+title_en = "Semicolon starts a trailing helpcode"
+member = "helpcode_semicolon"
+effect = "none"
+page = "language"
+section = "辅助码"
+section_en = "Helpcode"
+order = 480
+
+[[setting]]
+key = "helpcode.shuangpin_helpcode_trigger_uppercase"
+storage = "helpcode.shuangpin_helpcode_trigger_uppercase"
+type = "bool"
+default = false
+scope = "engine"
+secret = false
+title = "大写引导末尾辅助码"
+title_en = "Capital starts a trailing helpcode"
+member = "helpcode_uppercase"
+effect = "none"
+page = "language"
+section = "辅助码"
+section_en = "Helpcode"
+order = 470
+
+[[setting]]
+key = "helpcode.shuangpin_mid_sentence_helpcode"
+storage = "helpcode.shuangpin_mid_sentence_helpcode"
+type = "bool"
+default = false
+scope = "engine"
+secret = false
+title = "双拼句中辅助码"
+title_en = "Mid-sentence helpcode for double pinyin"
+member = "mid_helpcode"
+effect = "none"
+page = "language"
+section = "辅助码"
+section_en = "Helpcode"
+order = 500
+
+[[setting]]
+key = "helpcode.shuangpin_mid_sentence_helpcode_backtick"
+storage = "helpcode.shuangpin_mid_sentence_helpcode_backtick"
+type = "bool"
+default = true
+scope = "engine"
+secret = false
+title = "反引号引导句中辅助码"
+title_en = "Backtick starts a mid-sentence helpcode"
+member = "mid_helpcode_backtick"
+effect = "none"
+page = "language"
+section = "辅助码"
+section_en = "Helpcode"
+order = 530
+
+[[setting]]
+key = "helpcode.shuangpin_mid_sentence_helpcode_semicolon"
+storage = "helpcode.shuangpin_mid_sentence_helpcode_semicolon"
+type = "bool"
+default = false
+scope = "engine"
+secret = false
+title = "分号引导句中辅助码"
+title_en = "Semicolon starts a mid-sentence helpcode"
+member = "mid_helpcode_semicolon"
+effect = "none"
+page = "language"
+section = "辅助码"
+section_en = "Helpcode"
+order = 520
+
+[[setting]]
+key = "helpcode.shuangpin_mid_sentence_helpcode_uppercase"
+storage = "helpcode.shuangpin_mid_sentence_helpcode_uppercase"
+type = "bool"
+default = false
+scope = "engine"
+secret = false
+title = "大写引导句中辅助码"
+title_en = "Capital starts a mid-sentence helpcode"
+member = "mid_helpcode_uppercase"
+effect = "none"
+page = "language"
+section = "辅助码"
+section_en = "Helpcode"
+order = 510
+
+[[setting]]
+key = "helpcode.shuangpin_direct_helpcode"
+storage = "helpcode.shuangpin_direct_helpcode"
+type = "bool"
+default = false
+scope = "engine"
+secret = false
+title = "双拼直接辅助码"
+title_en = "Direct helpcode for double pinyin"
+member = "direct_helpcode"
+effect = "none"
+page = "language"
+section = "辅助码"
+section_en = "Helpcode"
+order = 540
+
+[[setting]]
+key = "helpcode.shuangpin_direct_helpcode_slash"
+storage = "helpcode.shuangpin_direct_helpcode_slash"
+type = "bool"
+default = true
+scope = "engine"
+secret = false
+title = "斜杠结束两码"
+title_en = "Slash ends a two-letter helpcode"
+member = "direct_helpcode_slash"
+effect = "none"
+page = "language"
+section = "辅助码"
+section_en = "Helpcode"
+order = 550
+
+[[setting]]
+key = "helpcode.shuangpin_direct_helpcode_uppercase"
+storage = "helpcode.shuangpin_direct_helpcode_uppercase"
+type = "bool"
+default = false
+scope = "engine"
+secret = false
+title = "大写结束两码"
+title_en = "Capital ends a two-letter helpcode"
+member = "direct_helpcode_uppercase"
+effect = "none"
+page = "language"
+section = "辅助码"
+section_en = "Helpcode"
+order = 560
+
+[[setting]]
+key = "helpcode.shuangpin_direct_helpcode_end_trigger"
+storage = "helpcode.shuangpin_direct_helpcode_end_trigger"
+type = "bool"
+default = false
+scope = "engine"
+secret = false
+title = "直接辅助码尾部触发"
+title_en = "Direct helpcode at the end of input"
+member = "direct_helpcode_end_trigger"
+effect = "none"
+page = "language"
+section = "辅助码"
+section_en = "Helpcode"
+order = 570
+
+[[setting]]
+key = "helpcode.paging_helpcode_minus_equal"
+storage = "helpcode.paging_helpcode_minus_equal"
+type = "bool"
+default = false
+scope = "engine"
+secret = false
+title = "减号等号翻页后输入辅助码"
+title_en = "Helpcode after paging with minus and equals"
+member = "paging_helpcode_minus_equal"
+effect = "none"
+page = "language"
+section = "辅助码"
+section_en = "Helpcode"
+order = 590
+summary = "外接键盘用这组键翻页后，敲的字母当辅助码"
+summary_en = "After paging with these keys on a physical keyboard, the letters you type are helpcodes"
+
+[[setting]]
+key = "helpcode.paging_helpcode_comma_period"
+storage = "helpcode.paging_helpcode_comma_period"
+type = "bool"
+default = false
+scope = "engine"
+secret = false
+title = "逗号句号翻页后输入辅助码"
+title_en = "Helpcode after paging with comma and period"
+member = "paging_helpcode_comma_period"
+effect = "none"
+page = "language"
+section = "辅助码"
+section_en = "Helpcode"
+order = 580
+summary = "外接键盘用这组键翻页后，敲的字母当辅助码"
+summary_en = "After paging with these keys on a physical keyboard, the letters you type are helpcodes"
+
+[[setting]]
+key = "helpcode.paging_helpcode_brackets"
+storage = "helpcode.paging_helpcode_brackets"
+type = "bool"
+default = false
+scope = "engine"
+secret = false
+title = "方括号翻页后输入辅助码"
+title_en = "Helpcode after paging with [ and ]"
+member = "paging_helpcode_brackets"
+effect = "none"
+page = "language"
+section = "辅助码"
+section_en = "Helpcode"
+order = 600
+summary = "外接键盘用这组键翻页后，敲的字母当辅助码"
+summary_en = "After paging with these keys on a physical keyboard, the letters you type are helpcodes"
+
+[[setting]]
+key = "helpcode.paging_helpcode_tab"
+storage = "helpcode.paging_helpcode_tab"
+type = "bool"
+default = false
+scope = "engine"
+secret = false
+title = "Tab 翻页后输入辅助码"
+title_en = "Helpcode after paging with Tab"
+member = "paging_helpcode_tab"
+effect = "none"
+page = "language"
+section = "辅助码"
+section_en = "Helpcode"
+order = 610
+summary = "外接键盘用这组键翻页后，敲的字母当辅助码"
+summary_en = "After paging with these keys on a physical keyboard, the letters you type are helpcodes"
+
+[[setting]]
+key = "helpcode.paging_helpcode_page_up_down"
+storage = "helpcode.paging_helpcode_page_up_down"
+type = "bool"
+default = false
+scope = "engine"
+secret = false
+title = "PageUp PageDown 翻页后输入辅助码"
+title_en = "Helpcode after paging with PageUp and PageDown"
+member = "paging_helpcode_page_up_down"
+effect = "none"
+page = "language"
+section = "辅助码"
+section_en = "Helpcode"
+order = 620
+summary = "外接键盘用这组键翻页后，敲的字母当辅助码"
+summary_en = "After paging with these keys on a physical keyboard, the letters you type are helpcodes"

@@ -8,31 +8,24 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ComposerTest {
-    private class Session(var pinyin: String, private val words: MutableList<String>) {
-        var raws = 0
-
-        fun composer(select: (Session) -> String = { it.takeWord() }) = Composer(
-            { pinyin.isNotEmpty() },
-            { pinyin },
-            { select(this) },
-            {
-                raws++
-                pinyin.also { pinyin = "" }
-            }
-        )
-
-        fun takeWord(): String {
-            val word = words.removeAt(0)
-            pinyin = if (words.isEmpty()) "" else pinyin.drop(2)
-            return word
+    @Test
+    fun drainingTakesEverythingTheEngineFinishesInOneCall() {
+        var composing = true
+        var calls = 0
+        val composer = Composer({ composing }) {
+            calls++
+            composing = false
+            "你好v"
         }
+
+        assertEquals("你好v", composer.drain())
+        assertEquals(1, calls)
     }
 
     @Test
-    fun drainingSelectsUntilNothingIsLeftComposing() {
-        val session = Session("nihao", mutableListOf("你", "好"))
-        assertEquals("你好", session.composer().drain())
-        assertEquals("", session.pinyin)
-        assertEquals(0, session.raws)
+    fun anIdleSessionIsNotTouched() {
+        val composer = Composer({ false }) { error("finished while idle") }
+
+        assertEquals("", composer.drain())
     }
 }
