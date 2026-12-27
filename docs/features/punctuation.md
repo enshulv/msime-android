@@ -2,7 +2,7 @@
 
 管辖代码：`engine/src/punctuation/`
 
-<!-- 不在本仓：windows/src/Composition/Composition.cpp -->
+<!-- 不在本仓：input.discard_spelling_on_blur windows/src/Composition/Composition.cpp -->
 
 中文标点表、成对补全、智能标点、顿号键位、标点锁定，以及离开输入框时未选词拼音的去留。
 

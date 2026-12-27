@@ -2,9 +2,11 @@
 
 管辖代码：`engine/src/schemes/quanpin.cpp`、`engine/src/lookup/fuzzy.cpp`、`engine/src/lookup/lattice.cpp`
 
-<!-- 不在本仓：quote_selects_third -->
+<!-- 不在本仓：sentence_show_next_on_duplicate sentence_source_badge context_candidate_rerank prefix_completion_min_chars autocorrect_transposition autocorrect_neighbor autocorrect_deletion autocorrect_insertion -->
+<!-- 不在本仓：autocorrect_marker quote_selects_third association.sentence_neural_keyboard association.sentence_show_next_on_duplicate association.sentence_source_badge -->
+<!-- 不在本仓：association.context_candidate_rerank association.prefix_completion_min_chars -->
 <!-- 不在本仓：sentence_google sentence_neural_desktop input.fuzzy_pinyin input.fuzzy_z_zh input.fuzzy_c_ch input.fuzzy_s_sh input.fuzzy_n_l input.fuzzy_f_h -->
-<!-- 不在本仓：input.fuzzy_r_l input.fuzzy_an_ang input.fuzzy_en_eng input.fuzzy_in_ing input.fuzzy_ian_iang input.fuzzy_uan_uang docs/format.md -->
+<!-- 不在本仓：input.fuzzy_r_l input.fuzzy_an_ang input.fuzzy_en_eng input.fuzzy_in_ing input.fuzzy_ian_iang input.fuzzy_uan_uang build_binary docs/format.md -->
 
 本文规定全拼的整句、长词补全、自动纠错、大写原样、以词定字、二三候选键、隔音符的行为，以及整句所用语言模型的取舍。字母词另见 [latin-words.md](latin-words.md)。
 
