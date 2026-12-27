@@ -67,6 +67,9 @@ class CopiedTreeTest(unittest.TestCase):
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
 
+FAILED = '<failure message="x"/>'
+
+
 @unittest.skipUnless(SHELL, "需要 bash、g++ 和 git")
 class EngineGateTest(RepoTest):
     def setUp(self):
@@ -169,10 +172,17 @@ class EngineGateTest(RepoTest):
         os.environ["ANDROID_HOME"] = self.root
         return self.prove_red(title="")
 
-    def report(self, classname):
+    def writing(self, cases, code):
         return ("mkdir -p app/build/test-results/testDebugUnitTest\n"
-                "echo '<testsuite><testcase classname=\"%s\" name=\"t\"><failure message=\"x\"/></testcase></testsuite>' "
-                "> app/build/test-results/testDebugUnitTest/r.xml\nexit 1\n" % classname)
+                "echo '<testsuite>%s</testsuite>' > app/build/test-results/testDebugUnitTest/r.xml\nexit %d\n"
+                % (cases, code))
+
+    def gradle_script(self, red, green, old='grep -q "val a = 1" app/src/main/kotlin/A.kt'):
+        return "if %s; then\n%sfi\n%s" % (old, self.writing(red, 1), self.writing(green, int("<failure" in green)))
+
+    def report(self, classname):
+        red = '<testcase classname="%s" name="t"><failure message="x"/></testcase>' % classname
+        return self.gradle_script(red, '<testcase classname="%s" name="t"/>' % classname)
 
     def test_missing_android_sdk_is_not_proof(self):
         result = self.unit_fix("echo 'SDK location not found'\nexit 1\n")
@@ -187,14 +197,13 @@ class EngineGateTest(RepoTest):
         self.assertEqual(1, self.unit_fix(self.report("pkg.OtherTest")).returncode)
 
     def cases_fix(self, before, after, red=(), message="", extra=None, title="", others=()):
-        report = "".join('<testcase classname="pkg.ATest" name="%s">%s</testcase>'
-                         % (name, '<failure message="x"/>' if name in red else "")
-                         for name in ("kept", "first", "second", "has a space"))
-        report += "".join('<testcase classname="%s" name="%s"><failure message="x"/></testcase>' % other
-                          for other in others)
-        script = ("mkdir -p app/build/test-results/testDebugUnitTest\n"
-                  "echo '<testsuite>%s</testsuite>' > app/build/test-results/testDebugUnitTest/r.xml\n"
-                  "exit 1\n" % report)
+        def report(failing):
+            cases = [("pkg.ATest", name, name in failing) for name in ("kept", "first", "second", "has a space")]
+            cases += [(owner, name, bool(failing)) for owner, name in others]
+            return "".join('<testcase classname="%s" name="%s">%s</testcase>'
+                           % (owner, name, '<failure message="x"/>' if failed else "") for owner, name, failed in cases)
+
+        script = self.gradle_script(report(red), report(()))
         self.commit("chore: wrapper", {"gradlew": "#!/bin/sh\n" + script, "app/src/main/kotlin/A.kt": "val a = 1\n",
                                        "app/src/test/kotlin/ATest.kt": before})
         self.git("branch", "-f", "base")
@@ -352,6 +361,192 @@ class EngineGateTest(RepoTest):
     def test_new_source_that_tests_never_build_fails(self):
         self.write("engine/src/providers/x.cpp", "int x(int v) {\n    return v;\n}\n")
         self.assertEqual(1, self.coverage().returncode)
+
+    def logged_fix(self, after, red, extra=None, broken=False, alone=False):
+        log = os.path.join(self.root, "gradle-calls.txt").replace("\\", "/")
+
+        def report(failing):
+            return "".join('<testcase classname="%s" name="%s">%s</testcase>'
+                           % (owner, name, '<failure message="x"/>' if failing else "") for owner, name in red)
+
+        run = "echo 'Compilation error'\nexit 1\n" if broken else self.gradle_script(
+            report(True), report(False), *(["true"] if alone else []))
+        script = 'echo "$*" >> "%s"\n' % log + run
+        self.commit("chore: wrapper", {"gradlew": "#!/bin/sh\n" + script, "app/src/main/kotlin/A.kt": "val a = 1\n"})
+        self.git("branch", "-f", "base")
+        files = {"app/src/main/kotlin/A.kt": "val a = 2\n", "app/src/test/kotlin/ATest.kt": after}
+        self.commit("fix(app): a", dict(files, **(extra or {})))
+        os.environ["ANDROID_HOME"] = self.root
+        result = self.prove_red(title="")
+        with open(log, encoding="utf-8") as handle:
+            calls = [line.split() for line in handle.read().splitlines()]
+        filters = [[call[i + 1] for i, word in enumerate(call) if word == "--tests"] for call in calls]
+        return result.returncode, result.stdout.decode("utf-8"), filters
+
+    def test_unit_proof_runs_only_the_changed_classes_and_their_heirs(self):
+        heirs = {"app/src/test/kotlin/Sub.kt": "open class Sub : ATest()\nclass Unrelated\n",
+                 "app/src/test/kotlin/Leaf.kt": "class Leaf : Sub()\n"}
+        self.commit("test: heirs", heirs)
+        code, output, filters = self.logged_fix("open " + self.suite(first="b"), [("pkg.ATest", "first")])
+        self.assertEqual(0, code, output)
+        self.assertEqual([["*ATest", "*Leaf", "*Sub"]] * 2, filters, output)
+
+    def test_change_without_a_test_class_runs_everything_and_says_so(self):
+        code, output, filters = self.logged_fix("class ATest\n", [("pkg.ATest", "first")])
+        self.assertEqual([[]], filters, output)
+        self.assertIn("整套", output)
+
+    def test_changed_test_resource_runs_everything(self):
+        resource = {"app/src/test/resources/golden/a.txt": "a\n"}
+        code, output, filters = self.logged_fix(self.suite(first="b"), [("pkg.ATest", "first")], extra=resource)
+        self.assertEqual(0, code, output)
+        self.assertEqual([[]], filters, output)
+
+    def test_filtered_run_that_proves_nothing_is_judged_on_the_whole_suite(self):
+        code, output, filters = self.logged_fix(self.suite(first="b"), [("pkg.OtherTest", "other")])
+        self.assertEqual(1, code, output)
+        self.assertEqual([["*ATest"], []], filters, output)
+        self.assertIn("不在本次提交改的测试文件里", output)
+
+    def test_case_that_also_fails_alone_on_the_fixed_code_is_not_proof(self):
+        code, output, filters = self.logged_fix(self.suite(first="b"), [("pkg.ATest", "first")], alone=True)
+        self.assertEqual(1, code, output)
+        self.assertIn("单独跑本来就不过", output)
+        self.assertEqual([["*ATest"]] * 2, filters, output)
+
+    def test_every_class_of_a_changed_file_is_run(self):
+        after = self.suite(first="b") + "class Second\n"
+        _, output, filters = self.logged_fix(after, [("pkg.ATest", "first")])
+        self.assertEqual(["*ATest", "*Second"], filters[0], output)
+
+    def switched_fix(self, title, subject):
+        red = '<testcase classname="pkg.ATest" name="first"><failure message="x"/></testcase>'
+        fixed = ('[ ! -f app/src/main/kotlin/Gone.kt ] && [ ! -f app/src/main/kotlin/Old.kt ] '
+                 '&& grep -q moved app/src/main/kotlin/New.kt && grep -q added app/src/main/kotlin/Added.kt')
+        script = self.gradle_script(red, '<testcase classname="pkg.ATest" name="first"/>', "! { %s; }" % fixed)
+        self.commit("chore: wrapper", {"gradlew": "#!/bin/sh\n" + script, "app/src/main/kotlin/Gone.kt": "val g = 1\n",
+                                       "app/src/main/kotlin/Old.kt": "val moved = 1\n"})
+        self.git("branch", "-f", "base")
+        self.git("rm", "-q", "app/src/main/kotlin/Gone.kt")
+        self.git("mv", "app/src/main/kotlin/Old.kt", "app/src/main/kotlin/New.kt")
+        self.commit(subject, {"app/src/main/kotlin/Added.kt": "val added = 1\n",
+                              "app/src/test/kotlin/ATest.kt": self.suite(first="b")})
+        os.environ["ANDROID_HOME"] = self.root
+        return self.prove_red(title=title)
+
+    def test_the_fixed_tree_drops_deleted_and_renamed_files(self):
+        result = self.switched_fix("", "fix(app): a")
+        self.assertEqual(0, result.returncode, result.stdout.decode("utf-8"))
+
+    def test_the_whole_pull_request_is_confirmed_on_its_own_tree(self):
+        result = self.switched_fix("fix(app): a", "feat: a")
+        self.assertEqual(0, result.returncode, result.stdout.decode("utf-8"))
+
+    def case(self, owner, name, child=""):
+        return '<testcase classname="%s" name="%s">%s</testcase>' % (owner, name, child)
+
+    def rerun(self, red, green="", after_fix=None, heirs=""):
+        script = self.gradle_script(red, green)
+        if after_fix:
+            script = 'if grep -q "val a = 1" app/src/main/kotlin/A.kt; then\n%sfi\n%s' % (self.writing(red, 1), after_fix)
+        base = {"gradlew": "#!/bin/sh\n" + script, "app/src/main/kotlin/A.kt": "val a = 1\n"}
+        if heirs:
+            base["app/src/test/kotlin/Sub.kt"] = heirs
+        self.commit("chore: wrapper", base)
+        self.git("branch", "-f", "base")
+        self.commit("fix(app): a", {"app/src/main/kotlin/A.kt": "val a = 2\n",
+                                    "app/src/test/kotlin/ATest.kt": "open " + self.suite(first="b")})
+        os.environ["ANDROID_HOME"] = self.root
+        result = self.prove_red(title="")
+        return result.returncode, result.stdout.decode("utf-8")
+
+    def assertNotPassedAlone(self, code, output, label):
+        self.assertEqual(1, code, output)
+        self.assertIn("单独跑本来就不过", output)
+        self.assertIn(label, output)
+
+    def test_red_case_that_does_not_pass_on_the_fixed_code_is_not_proof(self):
+        red = self.case("pkg.ATest", "first", FAILED)
+        for green in (self.case("pkg.ATest", "first", "<skipped/>"),
+                      self.case("pkg.ATest", "first", '<error message="x"/>'),
+                      self.case("pkg.ATest", "other"),
+                      self.case("pkg.ATest", "first[0]")):
+            with self.subTest(green=green):
+                self.setUp()
+                self.assertNotPassedAlone(*self.rerun(red, green), "ATest.first")
+
+    def test_every_red_parameter_of_a_case_has_to_pass(self):
+        red = self.case("pkg.ATest", "first[0]", FAILED) + self.case("pkg.ATest", "first[1]", FAILED)
+        green = self.case("pkg.ATest", "first[0]") + self.case("pkg.ATest", "first[1]", "<skipped/>")
+        self.assertNotPassedAlone(*self.rerun(red, green), "ATest.first[1]")
+
+    def test_red_inherited_case_has_to_pass_in_its_subclass(self):
+        own = self.case("pkg.ATest", "first", FAILED)
+        passed = self.case("pkg.ATest", "first")
+        red = own + self.case("pkg.Sub", "inherited", FAILED)
+        for heir in ("", self.case("pkg.Sub", "inherited", "<skipped/>"),
+                     self.case("pkg.Sub", "initializationError", FAILED),
+                     self.case("pkg.Sub", "inherited", FAILED)):
+            with self.subTest(heir=heir):
+                self.setUp()
+                self.assertNotPassedAlone(*self.rerun(red, passed + heir, heirs="class Sub : ATest()\n"),
+                                          "Sub.inherited")
+        self.setUp()
+        code, output = self.rerun(red, passed + self.case("pkg.Sub", "inherited"), heirs="class Sub : ATest()\n")
+        self.assertEqual(0, code, output)
+
+    def test_case_that_only_fails_after_the_fix_is_not_proof(self):
+        red = self.case("pkg.ATest", "first", FAILED) + self.case("pkg.ATest", "kept")
+        green = self.case("pkg.ATest", "first") + self.case("pkg.ATest", "kept", FAILED)
+        self.assertNotPassedAlone(*self.rerun(red, green), "ATest.kept")
+
+    def test_report_left_by_the_first_run_does_not_count(self):
+        second = self.writing(self.case("pkg.ATest", "first"), 0).replace("r.xml", "g.xml")
+        code, output = self.rerun(self.case("pkg.ATest", "first", FAILED), after_fix=second)
+        self.assertEqual(0, code, output)
+
+    def test_fixed_code_that_does_not_compile_is_said_to_be_the_fixed_code(self):
+        code, output = self.rerun(self.case("pkg.ATest", "first", FAILED),
+                                  after_fix="echo 'Compilation error'\nexit 1\n")
+        self.assertEqual(1, code, output)
+        self.assertIn("修复后的代码上编译不过", output)
+        self.assertNotIn("修复前的代码上编译不过", output)
+
+    def test_each_fix_commit_is_confirmed_on_its_own_version(self):
+        def version(number, second):
+            return 'grep -q "val a = %d" app/src/main/kotlin/A.kt && %sgrep -q second app/src/test/kotlin/ATest.kt' % (
+                number, "" if second else "! ")
+
+        names = ("first", "second")
+        red = "".join(self.case("pkg.ATest", name, FAILED) for name in names)
+        green = "".join(self.case("pkg.ATest", name) for name in names)
+        fixed = "{ %s; } || { %s; }" % (version(2, False), version(3, True))
+        script = self.gradle_script(red, green, "! { %s; }" % fixed)
+        self.commit("chore: wrapper", {"gradlew": "#!/bin/sh\n" + script, "app/src/main/kotlin/A.kt": "val a = 1\n"})
+        self.git("branch", "-f", "base")
+        for number, cases in ((2, {"first": "b"}), (3, {"first": "b", "second": "c"})):
+            self.commit("fix(app): %d" % number, {"app/src/main/kotlin/A.kt": "val a = %d\n" % number,
+                                                  "app/src/test/kotlin/ATest.kt": self.suite(**cases)})
+        os.environ["ANDROID_HOME"] = self.root
+        result = self.prove_red(title="")
+        self.assertEqual(0, result.returncode, result.stdout.decode("utf-8"))
+
+    def test_the_whole_pull_request_is_confirmed_with_uncommitted_files(self):
+        script = self.gradle_script(self.case("pkg.ATest", "first", FAILED), self.case("pkg.ATest", "first"),
+                                    '! grep -q "val a = 3" app/src/main/kotlin/A.kt')
+        self.commit("chore: wrapper", {"gradlew": "#!/bin/sh\n" + script, "app/src/main/kotlin/A.kt": "val a = 1\n"})
+        self.git("branch", "-f", "base")
+        self.commit("feat: a", {"app/src/main/kotlin/A.kt": "val a = 2\n",
+                                "app/src/test/kotlin/ATest.kt": self.suite(first="b")})
+        self.write("app/src/main/kotlin/A.kt", "val a = 3\n")
+        os.environ["ANDROID_HOME"] = self.root
+        result = self.prove_red(title="fix(app): a")
+        self.assertEqual(0, result.returncode, result.stdout.decode("utf-8"))
+
+    def test_compile_failure_is_not_run_twice(self):
+        code, output, filters = self.logged_fix(self.suite(first="b"), [], broken=True)
+        self.assertEqual(1, code, output)
+        self.assertEqual([["*ATest"]], filters, output)
 
 
 class BridgeOrderTest(RepoTest):
