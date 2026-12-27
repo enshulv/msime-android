@@ -1,0 +1,258 @@
+import io
+import os
+import struct
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import check_height  # noqa: E402
+import check_position  # noqa: E402
+import check_rotation  # noqa: E402
+import device_checks  # noqa: E402
+import device_probe  # noqa: E402
+import driver  # noqa: E402
+
+DUMP = """  Window #3 Window{1a2b u0 StatusBar}:
+    mHasSurface=true
+  Window #4 Window{3c4d u0 InputMethod}:
+    mGivenContentInsets=[0,1200] mGivenVisibleInsets=[0,1200]
+    Requested w=1080 h=2337
+    display=[0,0][1080,2400]
+    mFrame=[0,63][1080,2400] last=[0,0][0,0]
+    mHasSurface=true
+  Window #5 Window{5e6f u0 Wallpaper}:
+    mGivenContentInsets=[0,1]
+"""
+
+SEEN = {"keyboard_top": 1263, "app_keyboard_height": 1137, "editor_bottom": 1200, "text": "a"}
+
+
+class FakeDevice:
+    def __init__(self):
+        self.commands = []
+        self.enabled_since = ""
+
+    def shell(self, command, data=None, check=True):
+        self.commands.append(command)
+        if command == "cmd uimode night":
+            return "Night mode: yes\n"
+        if command.startswith("settings get system user_rotation"):
+            return "1\n"
+        if command.startswith("settings get secure default_input_method"):
+            return "other/.Keyboard\n"
+        if command.startswith("settings get"):
+            return "null\n"
+        if command == "ime list -s":
+            return "other/.Keyboard\nthird/.Keyboard\n" + self.enabled_since
+        return ""
+
+
+class WindowTest(unittest.TestCase):
+    def test_reads_the_input_method_window_only(self):
+        self.assertEqual(device_probe.parse_ime_window(DUMP),
+                         {"visible": True, "short": True, "frame": [0, 63, 1080, 2400], "top": 1263})
+
+    def test_window_as_tall_as_the_display_is_not_short(self):
+        self.assertFalse(device_probe.parse_ime_window(DUMP.replace("h=2337", "h=2400"))["short"])
+
+    def test_no_input_method_window(self):
+        self.assertEqual(device_probe.parse_ime_window("  Window #1 Window{1 u0 StatusBar}:\n"), {})
+
+
+class CriteriaTest(unittest.TestCase):
+    def test_same_keyboard_has_not_moved(self):
+        self.assertEqual(device_probe.moved(SEEN, dict(SEEN)), [])
+
+    def test_a_moved_keyboard_and_another_height_are_both_named(self):
+        now = dict(SEEN, keyboard_top=1017, app_keyboard_height=1383)
+        self.assertEqual(len(device_probe.moved(SEEN, now)), 2)
+
+    def test_the_editor_is_compared_only_with_the_same_text(self):
+        self.assertEqual(len(device_probe.moved(SEEN, dict(SEEN, editor_bottom=1100))), 1)
+        self.assertEqual(device_probe.moved(SEEN, dict(SEEN, editor_bottom=1100, text="a\n")), [])
+
+    def test_covered_editor(self):
+        self.assertEqual(device_probe.covered(SEEN), [])
+        self.assertEqual(len(device_probe.covered(dict(SEEN, editor_bottom=1300))), 1)
+        self.assertEqual(len(device_probe.covered(dict(SEEN, keyboard_top=None))), 1)
+
+
+class TapPointsTest(unittest.TestCase):
+    def test_taps_are_above_the_keyboard_not_at_the_top_of_the_screen(self):
+        state = {"density": 2.0, "editorBottom": 1500, "width": 1000}
+        self.assertEqual(device_probe.tap_points(state, {"top": 1500}), [(952.0, 1348.0), (952.0, 1280.0)])
+
+    def test_the_higher_of_editor_and_keyboard_bounds_the_taps(self):
+        state = {"density": 1.0, "editorBottom": 600, "width": 100}
+        self.assertEqual(device_probe.tap_points(state, {"top": 1500})[0][1], 524.0)
+        self.assertEqual(device_probe.tap_points(state, {})[0][1], 524.0)
+
+
+class PannedPageTest(unittest.TestCase):
+    def judged(self, editor_bottom, theirs):
+        probe = mock.Mock()
+        now = {"editor_bottom": editor_bottom, "keyboard_top": 1500}
+        with mock.patch.object(check_height, "overlap_with_the_system_keyboard", return_value=("latin", theirs)):
+            check_height.panned_like_the_system_keyboard(probe, now)
+        return probe.expect.call_count
+
+    def test_fails_only_when_more_is_hidden_than_behind_the_system_keyboard(self):
+        self.assertEqual(self.judged(1500, 0), 0)
+        self.assertEqual(self.judged(1535, 35), 0)
+        self.assertEqual(self.judged(1536, 35), 1)
+
+
+class PositionTest(unittest.TestCase):
+    def screen(self, keyboard_rows):
+        width, height = 8, 100
+        pixels = bytearray(width * height * 4)
+        for y in keyboard_rows:
+            pixels[(y * width + width - 3) * 4] = 255
+        return struct.pack("<III", width, height, 1) + bytes(pixels)
+
+    def test_rows_that_differ_below_the_status_bar(self):
+        baseline = check_position.column(self.screen([]))
+        now = check_position.column(self.screen([2, 60, 99]))
+        self.assertEqual(check_position.changed_rows(baseline, now, 10), (60, 99))
+        self.assertIsNone(check_position.changed_rows(baseline, baseline, 10))
+
+    def test_keyboard_has_to_reach_the_bottom(self):
+        self.assertEqual(check_position.off_bottom((60, 99), 100, 5), [])
+        self.assertEqual(len(check_position.off_bottom((30, 70), 100, 5)), 1)
+        self.assertEqual(len(check_position.off_bottom(None, 100, 5)), 1)
+
+
+class EntryTest(unittest.TestCase):
+    def test_all_checks_by_default_or_the_named_ones(self):
+        self.assertEqual(device_checks.arguments([]).checks, ["panels", "height", "position", "rotation"])
+        self.assertEqual(device_checks.arguments(["--check", "rotation,panels"]).checks, ["rotation", "panels"])
+
+    def test_refuses_an_unknown_check_and_a_connected_run_without_serial(self):
+        saved = os.environ.pop("ANDROID_SERIAL", None)
+        try:
+            for argv in (["--check", "voice"], ["--connected"], ["--rounds", "0"]):
+                with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                    device_checks.arguments(argv)
+        finally:
+            if saved is not None:
+                os.environ["ANDROID_SERIAL"] = saved
+
+    def test_any_failure_or_nothing_passed_is_a_nonzero_exit(self):
+        passed = {"name": "a", "status": "PASS"}
+        skipped = {"name": "b", "status": "SKIP"}
+        self.assertEqual(device_checks.summary([passed, skipped])[1], 0)
+        self.assertEqual(device_checks.summary([passed, {"name": "c", "status": "FAIL"}])[1], 1)
+        self.assertEqual(device_checks.summary([skipped])[1], 1)
+
+
+class StepTest(unittest.TestCase):
+    def test_a_step_fails_on_a_collected_problem_or_an_exception_and_can_be_skipped(self):
+        def broken():
+            probe.expect("here", ["moved"])
+
+        def raising():
+            raise AssertionError("gone")
+
+        def skipping():
+            raise device_probe.Skip("not on this image")
+
+        with tempfile.TemporaryDirectory() as out, redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            probe = device_probe.Probe(FakeDevice(), Path(out), 1)
+            results = [probe.step("ok", lambda: None), probe.step("broken", broken),
+                       probe.step("raising", raising), probe.step("skipping", skipping)]
+        self.assertEqual(results, [True, False, False, False])
+        self.assertEqual([r["status"] for r in probe.records], ["PASS", "FAIL", "FAIL", "SKIP"])
+        self.assertIn("here: moved", probe.records[1]["error"])
+
+
+class InstallTest(unittest.TestCase):
+    def test_waits_after_installing_before_anything_else_runs(self):
+        order = []
+        device = mock.Mock()
+        device.adb.side_effect = lambda *args, **kwargs: order.append(args)
+        with mock.patch.object(driver.time, "sleep", side_effect=order.append):
+            driver.install(device, "-r", "app.apk")
+        self.assertEqual(order, [("install", "-r", "app.apk"), driver.REBIND_SECONDS])
+
+
+class ConnectedTest(unittest.TestCase):
+    def run_main(self, *argv):
+        out = io.StringIO()
+        with mock.patch.object(sys, "argv", ["device_checks.py", *argv]), redirect_stdout(out):
+            code = device_checks.main()
+        return code, out.getvalue()
+
+    def test_without_yes_it_says_what_it_would_do_and_touches_nothing(self):
+        with mock.patch.object(driver, "Device") as device, tempfile.TemporaryDirectory() as out:
+            code, printed = self.run_main("--connected", "-s", "phone", "--apk", "a.apk", "--out", out + "/r")
+            self.assertFalse(os.path.exists(out + "/r"))
+        self.assertEqual(code, 2)
+        self.assertIn("清空开发版 app.msime.android.dev", printed)
+        self.assertIn("默认输入法", printed)
+        device.assert_not_called()
+
+    def test_refuses_the_release_package_before_touching_the_device(self):
+        listed = mock.Mock(returncode=0, stdout="app.msime.android\n", stderr="")
+        with mock.patch.object(driver, "Device") as device, \
+                mock.patch.object(device_checks, "aapt2", return_value="aapt2"), \
+                mock.patch.object(device_checks.subprocess, "run", return_value=listed), \
+                self.assertRaises(SystemExit) as stopped:
+            self.run_main("--connected", "--yes", "-s", "phone", "--apk", "release.apk")
+        self.assertIn("only the debug package", str(stopped.exception))
+        device.assert_not_called()
+
+    def test_restores_even_when_releasing_the_screen_fails(self):
+        probe = mock.Mock()
+        probe.release_screen.side_effect = RuntimeError("gone")
+        with mock.patch.object(device_probe, "restore_device") as restored, redirect_stdout(io.StringIO()):
+            device_checks.restore(probe, "device", "saved")
+        restored.assert_called_once_with("device", "saved")
+
+    def test_a_connected_session_reads_the_log_from_its_start_and_clears_nothing(self):
+        device = mock.Mock()
+        device.adb.return_value = b""
+        session = driver.Session(device, Path("."), {})
+        session.log_since = "1700000000.000"
+        session.read_log("crash")
+        device.adb.assert_called_once_with("logcat", "-b", "crash", "-d", "-T", "1700000000.000", check=True)
+
+
+class FirstShownSidewaysTest(unittest.TestCase):
+    def run_step(self, sdk):
+        probe = mock.Mock(rounds=3, component=driver.PAGE)
+        probe.device.shell.return_value = f"{sdk}\n"
+        with mock.patch.object(check_rotation, "reopen_after_the_keyboard_died", side_effect=[True, False, False]), \
+                mock.patch.object(check_rotation, "resting"), redirect_stdout(io.StringIO()):
+            result = check_rotation.first_shown_sideways(probe, {})
+        self.assertEqual(probe.component, driver.PAGE)
+        return result, probe.expect.call_count
+
+    def test_android_15_only_counts_the_lost_focus(self):
+        self.assertEqual(self.run_step(35), ("editor lost focus 2 of 3", 0))
+
+    def test_elsewhere_a_lost_focus_is_a_failure(self):
+        self.assertEqual(self.run_step(34), ("editor lost focus 2 of 3", 1))
+
+
+class RestoreTest(unittest.TestCase):
+    def test_puts_back_what_was_there(self):
+        device = FakeDevice()
+        saved = device_probe.save_device(device)
+        device.commands.clear()
+        device.enabled_since = "ours/.Debug\n"
+        device_probe.restore_device(device, saved)
+        self.assertIn("cmd uimode night yes", device.commands)
+        self.assertIn("ime enable third/.Keyboard", device.commands)
+        self.assertIn("ime disable ours/.Debug", device.commands)
+        self.assertIn("ime enable other/.Keyboard; ime set other/.Keyboard", device.commands)
+        self.assertIn("settings put system user_rotation 1", device.commands)
+        self.assertIn("settings delete global window_animation_scale", device.commands)
+
+
+if __name__ == "__main__":
+    unittest.main()
