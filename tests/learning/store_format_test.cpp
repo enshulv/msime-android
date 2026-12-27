@@ -58,22 +58,22 @@ void the_bytes_follow_the_documented_lines() {
     const std::string header = line("H\tmsime-userdata\t2\tjournal");
     const std::string first = line("1\tentry\tpinyin\tni'hao\ta\\tb\\\\c\\nd\\re\\s\t3\t0\tadded\t100");
     const std::string second = line("2\tcount\tpinyin\tgongshi\tk\tt\t1\x1emeta\tn\tv");
-    CHECK(files->files["u/journal.tsv"] == header + first + second);
+    CHECK(files->content("u/journal.tsv") == header + first + second);
 
     CHECK(store.compact());
-    CHECK(files->files["u/snapshot.tsv"] == line("H\tmsime-userdata\t2\tsnapshot\t2") +
-                                                line("entry\tpinyin\tni'hao\ta\\tb\\\\c\\nd\\re\\s\t3\t0\tadded\t100") +
-                                                line("count\tpinyin\tgongshi\tk\tt\t1") + line("meta\tn\tv") +
-                                                line("E\t3"));
+    CHECK(files->content("u/snapshot.tsv") ==
+          line("H\tmsime-userdata\t2\tsnapshot\t2") +
+              line("entry\tpinyin\tni'hao\ta\\tb\\\\c\\nd\\re\\s\t3\t0\tadded\t100") +
+              line("count\tpinyin\tgongshi\tk\tt\t1") + line("meta\tn\tv") + line("E\t3"));
 }
 
 void unknown_and_malformed_records_are_skipped() {
     auto files = memory();
-    files->files["u/journal.tsv"] = line("H\tmsime-userdata\t2\tjournal") + line("1\thologram\tx") +
+    files->set("u/journal.tsv", line("H\tmsime-userdata\t2\tjournal") + line("1\thologram\tx") +
                                     line("2\tentry\tklingon\tk\tt\t1\t0\tadded\t1") +
                                     line("3\tentry\tpinyin\tk\tt\tmany\t0\tadded\t1") + line("4\tmeta\tonly-name") +
                                     line("x\tmeta\ta\tb") + line("5\tmeta\tbad\\qescape\tb") +
-                                    line("6\tmeta\tgood\tyes");
+                                    line("6\tmeta\tgood\tyes"));
     UserStore store("u", files);
     CHECK(store.state().records().size() == 1);
     CHECK(store.state().meta("good") && *store.state().meta("good") == "yes");
@@ -163,8 +163,8 @@ void a_line_applied_twice_changes_nothing() {
         store.commit({RemoveRecord{{DictionaryKind::Pinyin, "x", "y"}}});
         once = everything(store);
     }
-    const std::string journal = files->files["u/journal.tsv"];
-    files->files["u/journal.tsv"] = journal + journal.substr(journal.find('\n') + 1);
+    const std::string journal = files->content("u/journal.tsv");
+    files->set("u/journal.tsv", journal + journal.substr(journal.find('\n') + 1));
     UserStore store("u", files);
     CHECK(everything(store) == once);
     CHECK(store.report().skipped_lines == 0);

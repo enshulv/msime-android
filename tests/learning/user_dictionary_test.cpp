@@ -55,14 +55,14 @@ LegacyCatalog catalog() {
 
 void every_legacy_line_is_classified_and_weighed() {
     auto files = memory();
-    files->files["user_dict.tsv"] = "shi'jie\t世界\t3\n"
-                                    "wqvb\t你好\t2\n"
-                                    "s'j\t师姐\t1\n"
-                                    "shi\t世界\t1\n"
-                                    "ceshi\t不成词\t1\n"
-                                    "ce'shi\t测试\t9\n"
-                                    "ㄋㄧˇ\t妳\t4\n"
-                                    "shi'jie\t师姐\t10000000\n";
+    files->set("user_dict.tsv", "shi'jie\t世界\t3\n"
+                                "wqvb\t你好\t2\n"
+                                "s'j\t师姐\t1\n"
+                                "shi\t世界\t1\n"
+                                "ceshi\t不成词\t1\n"
+                                "ce'shi\t测试\t9\n"
+                                "ㄋㄧˇ\t妳\t4\n"
+                                "shi'jie\t师姐\t10000000\n");
     auto data = UserData::open("u", files, {});
     CHECK(data->import_user_dictionary("user_dict.tsv", catalog()));
     const msime::UserDictionary &words = data->words();
@@ -101,7 +101,7 @@ const std::string kEveryRowThePublishedAppWrote = "=msime\tMsime\t1\n"
 
 void every_well_formed_row_of_the_published_app_is_kept() {
     auto files = memory();
-    files->files["user_dict.tsv"] = kEveryRowThePublishedAppWrote;
+    files->set("user_dict.tsv", kEveryRowThePublishedAppWrote);
     auto data = UserData::open("u", files, {});
     CHECK(data->import_user_dictionary("user_dict.tsv", catalog()));
     using Kind = msime::DictionaryKind;
@@ -131,7 +131,7 @@ void every_well_formed_row_of_the_published_app_is_kept() {
 
 void broken_old_lines_are_counted_and_the_count_survives_a_restart() {
     auto files = memory();
-    files->files["user_dict.tsv"] = "only-one-column\nk\t\t1\n\t空键\t1\na\t带\x01符\t1\ndz\t我的地址\t1\n";
+    files->set("user_dict.tsv", "only-one-column\nk\t\t1\n\t空键\t1\na\t带\x01符\t1\ndz\t我的地址\t1\n");
     {
         auto data = UserData::open("u", files, {});
         CHECK(data->unimported_legacy_lines() == 0);
@@ -146,7 +146,7 @@ void broken_old_lines_are_counted_and_the_count_survives_a_restart() {
 void rows_an_earlier_build_left_behind_are_brought_back_once() {
     using Kind = msime::DictionaryKind;
     auto files = memory();
-    files->files["u/quarantine/user_dict.tsv.0000abcd"] = kEveryRowThePublishedAppWrote + "ni'hao\t你好\t2\n";
+    files->set("u/quarantine/user_dict.tsv.0000abcd", kEveryRowThePublishedAppWrote + "ni'hao\t你好\t2\n");
     auto data = UserData::open("u", files, {});
     CHECK(data->words().commit(
         {MetaRecord{"migrated-user-dictionary", "1"},
@@ -170,7 +170,7 @@ void rows_an_earlier_build_left_behind_are_brought_back_once() {
 
 void weights_at_the_ceiling_keep_their_order() {
     auto files = memory();
-    files->files["user_dict.tsv"] = "ni'hao\t你好\t9000000\nshi'jie\t世界\t8000000\nshi'jie\t师姐\t8000000\n";
+    files->set("user_dict.tsv", "ni'hao\t你好\t9000000\nshi'jie\t世界\t8000000\nshi'jie\t师姐\t8000000\n");
     auto data = UserData::open("u", files, {});
     CHECK(data->import_user_dictionary("user_dict.tsv", catalog()));
     const auto weight = [&](const char *key, const char *text) {
@@ -198,7 +198,7 @@ std::string phrases_of(const msime::QuickPhrases &phrases) {
 
 void a_published_file_is_imported_and_kept_under_another_name() {
     auto files = memory();
-    files->files["user_dict.tsv"] = kPublished;
+    files->set("user_dict.tsv", kPublished);
     {
         auto data = UserData::open("u", files, {});
         CHECK(listed(data->words()).empty());
@@ -206,7 +206,7 @@ void a_published_file_is_imported_and_kept_under_another_name() {
         CHECK(listed(data->words()) == kLoaded);
     }
     CHECK(!files->has("user_dict.tsv"));
-    CHECK(files->files["user_dict.tsv.migrated"] == kPublished);
+    CHECK(files->content("user_dict.tsv.migrated") == kPublished);
     CHECK(files->has("u/snapshot.tsv"));
     auto data = UserData::open("u", files, {});
     CHECK(listed(data->words()) == kLoaded);
@@ -238,7 +238,7 @@ struct HeldImport : MemoryFiles {
 
 void a_second_import_waits_for_the_first() {
     auto files = std::make_shared<HeldImport>();
-    files->files["user_dict.tsv"] = kPublished;
+    files->set("user_dict.tsv", kPublished);
     auto data = UserData::open("u", files, {});
     std::thread first([&data] { CHECK(data->import_user_dictionary("user_dict.tsv", catalog())); });
     {
@@ -256,16 +256,17 @@ void an_import_stopped_at_any_step_neither_loses_nor_doubles() {
     for (int step = 0; !finished && step < 30; ++step) {
         for (int torn : {0, 50, 100}) {
             auto files = memory();
-            files->files["user_dict.tsv"] = kPublished;
+            files->set("user_dict.tsv", kPublished);
             {
                 auto data = UserData::open("u", files, {});
-                files->mutations = 0;
-                files->crash_at = step;
-                files->torn_percent = torn;
+                files->reset_mutations();
+                files->set_crash_at(step);
+                files->set_torn_percent(torn);
                 data->import_user_dictionary("user_dict.tsv", catalog());
-                finished = !files->crashed;
+                finished = !files->crashed();
             }
-            CHECK(files->files["user_dict.tsv"] == kPublished || files->files["user_dict.tsv.migrated"] == kPublished);
+            CHECK(files->content("user_dict.tsv") == kPublished ||
+                  files->content("user_dict.tsv.migrated") == kPublished);
             auto restarted = copy_of(*files);
             {
                 auto data = UserData::open("u", restarted, {});
@@ -274,7 +275,7 @@ void an_import_stopped_at_any_step_neither_loses_nor_doubles() {
             }
             auto data = UserData::open("u", restarted, {});
             CHECK(listed(data->words()) == kLoaded);
-            CHECK(restarted->files["user_dict.tsv.migrated"] == kPublished);
+            CHECK(restarted->content("user_dict.tsv.migrated") == kPublished);
         }
     }
     CHECK(finished);
@@ -282,17 +283,17 @@ void an_import_stopped_at_any_step_neither_loses_nor_doubles() {
 
 void words_learned_after_a_failed_import_win_over_the_old_file() {
     auto files = memory();
-    files->files["user_dict.tsv"] = kPublished;
+    files->set("user_dict.tsv", kPublished);
     {
         auto data = UserData::open("u", files, {});
-        files->full = true;
+        files->set_full(true);
         CHECK(!data->import_user_dictionary("user_dict.tsv", catalog()));
         CHECK(listed(data->words()) == kLoaded);
-        files->full = false;
+        files->set_full(false);
         added(*data, "ni'hao'ya", "你好呀", 4);
         added(*data, "ni'hao", "新词", 1);
     }
-    CHECK(files->files["user_dict.tsv"] == kPublished);
+    CHECK(files->content("user_dict.tsv") == kPublished);
     auto data = UserData::open("u", files, {});
     CHECK(data->import_user_dictionary("user_dict.tsv", catalog()));
     CHECK(listed(data->words()) == "ni'hao'ya|你好呀|4;ni'hao|新词|1;shi'jie'guan|世界观|10000;");
@@ -301,34 +302,34 @@ void words_learned_after_a_failed_import_win_over_the_old_file() {
 
 void an_old_file_reappearing_after_the_import_is_not_read_again() {
     auto files = memory();
-    files->files["user_dict.tsv"] = kPublished;
+    files->set("user_dict.tsv", kPublished);
     auto data = UserData::open("u", files, {});
     CHECK(data->import_user_dictionary("user_dict.tsv", catalog()));
     removed(*data, "shi'jie'guan", "世界观");
-    files->files["user_dict.tsv"] = "a\t旧\t1\n";
+    files->set("user_dict.tsv", "a\t旧\t1\n");
     CHECK(data->import_user_dictionary("user_dict.tsv", catalog()));
     CHECK(listed(data->words()) == "ni'hao'ya|你好呀|10000;");
-    CHECK(files->files["user_dict.tsv.migrated"] == kPublished);
+    CHECK(files->content("user_dict.tsv.migrated") == kPublished);
 }
 
 void unusable_old_lines_are_kept_in_quarantine() {
     auto files = memory();
     const std::string content = kPublished + "only-one-column\n";
-    files->files["user_dict.tsv"] = content;
+    files->set("user_dict.tsv", content);
     auto data = UserData::open("u", files, {});
     CHECK(data->import_user_dictionary("user_dict.tsv", catalog()));
     CHECK(listed(data->words()) == kLoaded);
     CHECK(files->quarantined() == 1);
-    CHECK(files->files["u/quarantine/" + files->list("u/quarantine")[0]] == content);
+    CHECK(files->content("u/quarantine/" + files->list("u/quarantine")[0]) == content);
 }
 
 void nothing_is_imported_into_data_from_a_newer_version() {
     auto files = memory();
-    files->files["user_dict.tsv"] = kPublished;
-    files->files["u/journal.tsv"] = line("H\tmsime-userdata\t3\tjournal");
+    files->set("user_dict.tsv", kPublished);
+    files->set("u/journal.tsv", line("H\tmsime-userdata\t3\tjournal"));
     auto data = UserData::open("u", files, {});
     CHECK(!data->import_user_dictionary("user_dict.tsv", catalog()));
-    CHECK(files->files["user_dict.tsv"] == kPublished);
+    CHECK(files->content("user_dict.tsv") == kPublished);
     CHECK(!data->import_quick_phrases("nh\t你好"));
 }
 
@@ -348,11 +349,11 @@ void quick_phrases_are_dropped_by_the_caller_only_once_stored() {
         bool stored = false;
         {
             auto data = UserData::open("u", files, {});
-            files->mutations = 0;
-            files->crash_at = step;
-            files->torn_percent = 50;
+            files->reset_mutations();
+            files->set_crash_at(step);
+            files->set_torn_percent(50);
             stored = data->import_quick_phrases(old);
-            finished = !files->crashed;
+            finished = !files->crashed();
         }
         auto restarted = copy_of(*files);
         auto data = UserData::open("u", restarted, {});
@@ -411,7 +412,7 @@ void leaving_flushes_and_compacts_an_oversized_journal() {
         auto data = UserData::open("u", files, {});
         added(*data, "a", "甲", 1);
     }
-    CHECK(!files->synced.empty());
+    CHECK(!files->synced().empty());
     CHECK(!files->has("u/snapshot.tsv"));
     {
         auto data = UserData::open("u", files, {});

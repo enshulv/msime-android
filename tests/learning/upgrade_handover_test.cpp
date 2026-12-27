@@ -39,9 +39,8 @@ LegacyCatalog catalog() {
 }
 
 std::shared_ptr<UserData> upgraded(const std::shared_ptr<MemoryFiles> &files) {
-    for (const char *name : {"words.snapshot", "phrases.snapshot", "common.snapshot"})
-        files->files[name] = golden(name);
-    files->files["user_dict.tsv"] = golden("words.tsv");
+    for (const char *name : {"words.snapshot", "phrases.snapshot", "common.snapshot"}) files->set(name, golden(name));
+    files->set("user_dict.tsv", golden("words.tsv"));
     return UserData::open("u", files, catalog());
 }
 
@@ -74,8 +73,8 @@ void every_record_of_the_old_data_arrives_once() {
 
 void a_word_list_imported_earlier_does_not_shut_out_the_next_one() {
     auto files = memory();
-    files->files["user_dict.tsv"] = "ni'hao\t\xe6\xb3\xa5\xe8\x92\xbf\t10000\n";
-    files->files["second.tsv"] = "ni'hao\t\xe6\xb3\xa5\xe5\x9a\x8e\t10000000\n";
+    files->set("user_dict.tsv", "ni'hao\t\xe6\xb3\xa5\xe8\x92\xbf\t10000\n");
+    files->set("second.tsv", "ni'hao\t\xe6\xb3\xa5\xe5\x9a\x8e\t10000000\n");
     auto data = UserData::open("u", files, catalog());
     CHECK(data->import_user_dictionary("user_dict.tsv", catalog()));
     CHECK(data->import_user_dictionary("second.tsv", catalog()));
@@ -141,7 +140,7 @@ void a_staged_import_does_not_overwrite_what_the_user_did_after_upgrading() {
 
 void a_staged_list_counts_the_lines_it_cannot_place_and_an_unstaged_file_is_refused() {
     auto files = memory();
-    files->files["odd.tsv"] = "zz\t\xe4\xb9\xb1\t10\ngong'shi\t\xe5\x85\xac\xe5\xbc\x8f\t10\n";
+    files->set("odd.tsv", "zz\t\xe4\xb9\xb1\t10\ngong'shi\t\xe5\x85\xac\xe5\xbc\x8f\t10\n");
     auto data = UserData::open("u", files, catalog());
     msime::learning::UserImport incoming(data, catalog(), files);
     CHECK(incoming.commit("odd.tsv") < 0);
@@ -153,7 +152,7 @@ void a_staged_list_counts_the_lines_it_cannot_place_and_an_unstaged_file_is_refu
 
 void a_ranked_word_the_tables_lack_is_counted_and_kept_out_while_a_broken_line_counts_once() {
     auto files = memory();
-    files->files["ranked.tsv"] = "qqqq\t\xe4\xb9\xb1\t10000000\nwqvb\t\t10000000\n";
+    files->set("ranked.tsv", "qqqq\t\xe4\xb9\xb1\t10000000\nwqvb\t\t10000000\n");
     auto data = UserData::open("u", files, catalog());
     msime::learning::UserImport incoming(data, catalog(), files);
     CHECK(incoming.stage("ranked.tsv") == 2);
@@ -164,7 +163,7 @@ void a_ranked_word_the_tables_lack_is_counted_and_kept_out_while_a_broken_line_c
 void a_built_in_word_is_listed_only_when_the_user_added_it_by_hand() {
     for (const Origin origin : {Origin::Added, Origin::Edited}) {
         auto files = memory();
-        files->files["w.tsv"] = "gong'shi\t\xe5\x85\xac\xe5\xbc\x8f\t10000000\n";
+        files->set("w.tsv", "gong'shi\t\xe5\x85\xac\xe5\xbc\x8f\t10000000\n");
         CHECK(UserData::open("other", files, catalog())
                   ->words()
                   .commit({EntryRecord{{kPinyin, "gong'shi", "公式"}, 10000 * kWeightUnit, 0, origin, 0}}));
@@ -184,20 +183,20 @@ void a_built_in_word_is_listed_only_when_the_user_added_it_by_hand() {
 
 void persisting_syncs_the_journal_and_writes_what_a_failed_commit_left_behind() {
     auto files = memory();
-    files->files["w.tsv"] = "gong'shi\t\xe5\x85\xac\xe5\xbc\x8f\t10\n";
+    files->set("w.tsv", "gong'shi\t\xe5\x85\xac\xe5\xbc\x8f\t10\n");
     auto data = UserData::open("u", files, catalog());
     msime::learning::UserImport incoming(data, catalog(), files);
     CHECK(incoming.stage("w.tsv") == 0);
 
-    files->full = true;
+    files->set_full(true);
     CHECK(incoming.commit("w.tsv") < 0);
     incoming.commit("w.tsv");
     CHECK(!incoming.persist());
 
-    files->full = false;
-    files->synced.clear();
+    files->set_full(false);
+    files->clear_synced();
     CHECK(incoming.persist());
-    CHECK(!files->synced.empty());
+    CHECK(!files->synced().empty());
     CHECK(UserData::open("u", files, catalog())->words().find(kPinyin, "gong'shi", "公式"));
 }
 
@@ -218,8 +217,8 @@ void a_word_added_by_hand_and_typed_since_is_still_listed() {
 
 void picked_words_keep_their_old_order_against_the_dictionary() {
     auto files = memory();
-    files->files["ranked.tsv"] = "gong'shi\t公示\t10000002\ngong'shi\t自造\t10000001\n"
-                                 "gong'shi\t公式\t10000000\n";
+    files->set("ranked.tsv", "gong'shi\t公示\t10000002\ngong'shi\t自造\t10000001\n"
+                             "gong'shi\t公式\t10000000\n");
     auto data = UserData::open("u", files, catalog());
     msime::learning::UserImport incoming(data, catalog(), files);
     CHECK(incoming.stage("ranked.tsv") == 0);
