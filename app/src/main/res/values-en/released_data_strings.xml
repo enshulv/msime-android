@@ -82,7 +82,7 @@
     <string name="released_data_broken_skins">The old skin library could not be read. Its skins were not brought over and the file is left as it is</string>
     <string name="released_data_skins_skipped">%1$s skins could not be read or did not fit and were not brought over</string>
     <string name="released_data_imported_skins">%1$s imported candidate window skins did not come over</string>
-    <string name="released_data_replies">%1$s saved community replies did not come over</string>
+    <string name="released_data_replies">%1$s saved community replies are kept, but cannot be used yet</string>
     <string name="released_data_plugins">%1$s plugins did not come over</string>
     <string name="released_data_mentions">%1$s @ names and contacts did not come over</string>
     <string name="released_data_clocks">World clock cities did not come over</string>

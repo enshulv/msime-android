@@ -223,7 +223,7 @@ class NetClientTest {
             assertTrue(server.awaitRequests(NetFeature.entries.size))
             harness.client.cancelInput()
             release.countDown()
-            val kept = setOf(NetFeature.SYNC, NetFeature.UPDATE, NetFeature.DOWNLOAD)
+            val kept = setOf(NetFeature.SYNC, NetFeature.COMMUNITY, NetFeature.UPDATE, NetFeature.DOWNLOAD)
             val delivered = List(kept.size) { results.poll(2, TimeUnit.SECONDS) }
             assertEquals(kept, delivered.toSet())
             assertNull(results.poll(300, TimeUnit.MILLISECONDS))

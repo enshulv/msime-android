@@ -33,6 +33,7 @@ class NetTimeouts(
         val SYNC_LIST = NetTimeouts(15_000, 60_000, 120_000)
         val SYNC_DELETE = NetTimeouts(15_000, 60_000, 60_000)
         val DOWNLOAD = NetTimeouts(15_000, 60_000, null, SYNC_STALL)
+        val COMMUNITY = NetTimeouts(10_000, null, 30_000)
     }
 }
 

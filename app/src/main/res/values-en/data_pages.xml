@@ -116,7 +116,7 @@
     <string name="dictionary_file_name">msime-%1$s-user-dictionary.txt</string>
     <string name="credential_reset_title">Clear saved keys and enter them again</string>
     <string name="credential_reset_summary">For when a key cannot be saved</string>
-    <string name="credential_reset_explanation">Deletes every key and password saved on this device: the API keys for AI, translation and voice, the WebDAV password and S3 keys used by sync, and the system key that protects them. You then enter each one again. User words, settings and backup files are not touched.</string>
+    <string name="credential_reset_explanation">Deletes every key and password saved on this device: the API keys for AI, translation and voice, the WebDAV password and S3 keys used by sync, the anonymous community account, and the system key that protects them. You then enter each one again. User words, settings and backup files are not touched.</string>
     <string name="credential_reset_action">Clear keys</string>
     <string name="credential_reset_confirm">Clear all saved keys and passwords? This cannot be undone.</string>
     <string name="credential_reset_done">Keys cleared. Enter them again.</string>

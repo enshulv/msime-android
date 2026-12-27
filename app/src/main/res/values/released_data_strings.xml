@@ -82,7 +82,7 @@
     <string name="released_data_broken_skins">旧版皮肤库读不出来，里面的皮肤没有接过来，原文件没动</string>
     <string name="released_data_skins_skipped">皮肤有 %1$s 个读不出来或放不下，没有接过来</string>
     <string name="released_data_imported_skins">导入的候选窗皮肤 %1$s 个没有接过来</string>
-    <string name="released_data_replies">社区收藏的回复 %1$s 条没有接过来</string>
+    <string name="released_data_replies">社区收藏的回复 %1$s 条已经存下，现在还用不上</string>
     <string name="released_data_plugins">插件 %1$s 个没有接过来</string>
     <string name="released_data_mentions">@ 名单与联系人 %1$s 条没有接过来</string>
     <string name="released_data_clocks">世界时钟城市没有接过来</string>

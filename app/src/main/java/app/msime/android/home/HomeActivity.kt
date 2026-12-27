@@ -9,6 +9,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.LinearLayout
 import app.msime.android.R
+import app.msime.android.community.CommunityActivity
 import app.msime.android.dictionary.DictionaryActivity
 import app.msime.android.settings.SettingsActivity
 import app.msime.android.settings.ui.RestylingActivity
@@ -89,6 +90,15 @@ class HomeActivity : RestylingActivity() {
                 getString(R.string.home_dictionary_summary),
                 Ui.chevron(this)
             ) { startActivity(Intent(this, DictionaryActivity::class.java)) }
+        )
+        rows.addView(
+            Ui.row(
+                this,
+                R.drawable.ic_material_mood,
+                getString(R.string.community_title),
+                getString(R.string.community_summary),
+                Ui.chevron(this)
+            ) { startActivity(Intent(this, CommunityActivity::class.java)) }
         )
         rows.addView(
             Ui.row(

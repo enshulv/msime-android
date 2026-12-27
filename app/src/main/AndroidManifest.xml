@@ -135,6 +135,11 @@
             android:label="@string/settings_title" />
 
         <activity
+            android:name=".community.CommunityActivity"
+            android:exported="false"
+            android:label="@string/community_title" />
+
+        <activity
             android:name=".dictionary.DictionaryActivity"
             android:exported="false"
             android:label="@string/dictionary_title"

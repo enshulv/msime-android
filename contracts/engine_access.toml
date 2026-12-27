@@ -21,6 +21,7 @@ OutputNative = [
 [leaves_options]
 SeedNative = [
     "nativeSources",
+    "nativeList",
     "nativeBrowse",
     "nativeReleaseSwitchedOff",
     "nativeSwitch",
