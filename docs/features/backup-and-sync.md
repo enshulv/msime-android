@@ -1,6 +1,6 @@
 # 备份、恢复与同步
 
-管辖代码：尚无实现
+管辖代码：`app/src/main/java/app/msime/android/data/backup/`、`app/src/main/java/app/msime/android/services/sync/`、`app/src/main/java/app/msime/android/services/Backups.kt`、`app/src/main/java/app/msime/android/home/BackupActivity.kt`、`app/src/main/java/app/msime/android/home/SyncActivity.kt`
 
 <!-- 不在本仓：ListObjectsV2 -->
 
@@ -12,9 +12,9 @@
 
 | 清单项 | 安卓现状 |
 |---|---|
-| 配置备份、导入导出（ZIP）与恢复默认 | 没有 |
-| WebDAV 与 S3 同步：设置、自动上传周期、快照保留数、是否含模型 | 没有 |
-| 冲突与覆盖策略、失败重试、凭据加密存储、默认关闭 | 没有 |
+| 配置备份、导入导出（ZIP）与恢复默认 | 有 |
+| WebDAV 与 S3 同步：设置、自动上传周期、快照保留数、是否含模型 | 有。出厂关 |
+| 冲突与覆盖策略、失败重试、凭据加密存储、默认关闭 | 有 |
 
 同步是「上传本机快照、由用户选一台设备恢复」。不做实时同步和自动下载。
 
@@ -150,7 +150,7 @@ Windows 的同步根目录：WebDAV 是所填地址下的 `msime`（地址已以
 
 两套都只列要带的内容，新增的文件默认不带。
 
-云备份按文件取舍，所以放设置项的偏好文件里只能有设置项。快捷短语和旧统计计数现在也存在这个文件里，迁出后这张表才成立。
+云备份按文件取舍，所以放设置项的偏好文件里只能有设置项。已发布版把快捷短语和统计计数也放在这个文件里，应用把它们读出、迁走后从文件里删掉。
 
 | 操作 | 结果 |
 |---|---|
