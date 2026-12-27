@@ -71,6 +71,7 @@ class OneHandedFrame @JvmOverloads constructor(context: Context, attrs: Attribut
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val window = MeasureSpec.getSize(widthMeasureSpec)
+        findViewById<KeyAreaFrame>(R.id.content_area)?.windowWidth = window
         val column = mode.keyColumn(window, resources.displayMetrics.density)
         val columnSpec = MeasureSpec.makeMeasureSpec(column.width, MeasureSpec.EXACTLY)
         val (filling, sized) = contents().partition { it.layoutParams.height == LayoutParams.MATCH_PARENT }
