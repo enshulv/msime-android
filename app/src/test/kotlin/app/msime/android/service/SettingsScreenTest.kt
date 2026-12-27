@@ -253,6 +253,7 @@ class SettingsScreenTest {
             setOf(
                 "DictionaryActivity",
                 "UpdateActivity",
+                "PacksActivity",
                 "StatisticsActivity",
                 "OptionalResourcesActivity",
                 "JapaneseDictionaryEntry",

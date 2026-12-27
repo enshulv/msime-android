@@ -86,6 +86,9 @@ class UnifiedPanelController(
     override fun opened(actions: KeyboardPanel.Actions) {
         this.actions = actions
         render()
+        contents.refresh {
+            if (this.actions != null && tab != PanelTab.CLIPBOARD) panel.keepingPage(::showGrid)
+        }
     }
 
     override fun closed() {

@@ -400,6 +400,18 @@
         </activity>
 
         <activity
+            android:name=".home.PacksActivity"
+            android:exported="false"
+            android:label="@string/packs_title"
+            android:description="@string/packs_summary">
+            <intent-filter>
+                <action android:name="app.msime.android.action.SETTINGS_ENTRY" />
+            </intent-filter>
+            <meta-data android:name="app.msime.android.settings.PAGE" android:value="data" />
+            <meta-data android:name="app.msime.android.settings.SECTION" android:resource="@string/section_packs_entry" />
+        </activity>
+
+        <activity
             android:name=".home.BackupActivity"
             android:exported="false"
             android:label="@string/backup_title"

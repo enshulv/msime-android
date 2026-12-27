@@ -1,6 +1,9 @@
 package app.msime.android.upgrade
 
 import android.content.Context
+import app.msime.android.packs.LegacyChoice
+import app.msime.android.packs.PackKind
+import app.msime.android.packs.PackStore
 import app.msime.android.settings.upgradeRecords
 import java.io.File
 import org.junit.After
@@ -92,6 +95,29 @@ class LegacyCleanupTest {
         old.write("CustomSkins/library.json", """[{"id":"a","name":"a","design":{}}]""")
         put("bootstrap/state/plugins/phrase_table/a/plugin.toml")
         put("bootstrap/state/plugins/helpcode/b/plugin.toml")
+        bringOver()
+
+        assertTrue(removeReleasedData(context, old.files))
+    }
+
+    private fun bringOver() = PackStore.at(old.files)
+        .adopt(File(old.files, "bootstrap/state/plugins"), LegacyChoice(emptyMap(), emptyList()))
+
+    @Test
+    fun aPackThatHasNotComeOverKeepsTheOldData() {
+        refused {
+            put("bootstrap/state/plugins/phrase_table/a/plugin.toml")
+            bringOver()
+            put("bootstrap/state/plugins/sound/b/plugin.toml")
+        }
+    }
+
+    @Test
+    fun aPackDeletedInThisAppAfterComingOverDoesNotKeepTheOldData() {
+        record(Category.values().toList())
+        put("bootstrap/state/plugins/phrase_table/a/plugin.toml")
+        bringOver()
+        assertTrue(PackStore.at(old.files).remove(PackKind.PHRASE_TABLE, "a"))
 
         assertTrue(removeReleasedData(context, old.files))
     }

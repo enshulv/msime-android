@@ -4,6 +4,8 @@ import android.content.Context
 import app.msime.android.core.AssetInstaller
 import app.msime.android.engine.enterMode
 import app.msime.android.keyboard.KeyAction
+import app.msime.android.packs.PackKind
+import app.msime.android.packs.PackStore
 import app.msime.android.service.ServiceHarness
 import app.msime.android.service.engineOrNull
 import java.io.ByteArrayOutputStream
@@ -89,19 +91,17 @@ class LegacyTypedTest {
     }
 
     @Test
-    fun aDisabledTableStaysOutUntilTheUserAddsIt() {
+    fun aDisabledTableStaysOutUntilItIsTurnedOn() {
         table("my-0a1b2c3d", "dz" to "\"停用的地址\"")
         old.preferences("{}")
 
         upgraded()
 
         assertFalse("停用的地址" in ServiceHarness().offered('K', "dz"))
-        assertTrue("disabled_phrases:1" in old.upgrade().unsupported())
 
-        releasedDataTarget(context).use { assertTrue(old.upgrade().bringDisabledPhrases(it)) }
+        assertTrue(PackStore.at(context.filesDir).setEnabled(PackKind.PHRASE_TABLE, "my-0a1b2c3d", true))
 
         assertEquals(listOf("停用的地址"), ServiceHarness().offered('K', "dz"))
-        assertTrue(old.upgrade().unsupported().none { it.startsWith("disabled_phrases:") })
     }
 
     @Test

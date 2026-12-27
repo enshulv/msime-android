@@ -162,6 +162,17 @@ std::vector<Candidate> blended(Blend blend, const Blending &typed, const arrange
     return {};
 }
 
+void add_pack_phrases(const Query &query, int consumed, arrangement::MixedSources &sources) {
+    for (auto &placed : providers::pack_phrase(query, arrangement::kListLimit)) {
+        std::vector<Candidate> row =
+            arrangement::to_candidates({std::move(placed.offer)}, Source::QuickPhrase, consumed);
+        for (auto &candidate : row) {
+            candidate.key = query.composition.keys;
+            sources.numbered.emplace_back(std::move(candidate), placed.position);
+        }
+    }
+}
+
 MixedInput gather_mixed(const Query &query, const Scheme &scheme, Lookup &lookup, const std::string &pinyin,
                         const HelpcodeSplit &helpcode, bool initials, std::vector<Candidate> words) {
     const std::string &keys = query.composition.keys;
@@ -200,6 +211,7 @@ MixedInput gather_mixed(const Query &query, const Scheme &scheme, Lookup &lookup
                                               [&](const Candidate &c) { return c.key == keys; });
     sources.phrase_hints.assign(std::make_move_iterator(hinted), std::make_move_iterator(sources.phrases.end()));
     sources.phrases.erase(hinted, sources.phrases.end());
+    if (!query.composition.segmented && query.options.mixed_candidates) add_pack_phrases(query, consumed, sources);
     if (!helpcode.active()) add_latin_sentence(query, lookup, codes_of, mine, sources);
     if (initials || sources.ordinary.empty()) sources.trailing_literal = arrangement::raw_candidate(query);
     return mixed;

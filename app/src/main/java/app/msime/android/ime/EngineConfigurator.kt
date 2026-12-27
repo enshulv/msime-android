@@ -14,9 +14,13 @@ import app.msime.android.engine.EngineScheme
 import app.msime.android.engine.loadConversionTables
 import app.msime.android.engine.loadShuangpinLayout
 import app.msime.android.engine.loadsCodeTable
+import app.msime.android.engine.setPackPhrases
 import app.msime.android.engine.setQuanpinHelpcode
 import app.msime.android.engine.setRegion
 import app.msime.android.engine.setShuangpinHelpcode
+import app.msime.android.packs.PackContent
+import app.msime.android.packs.PackKind
+import app.msime.android.packs.PackStore
 import app.msime.android.privacy.RecordPermit
 import app.msime.android.settings.EngineSettings
 import app.msime.android.settings.SettingKeys
@@ -29,12 +33,14 @@ class EngineConfigurator(
     private val settings: SettingsStore,
     private val beforeSchemeSwitch: () -> Unit = {},
     private val onConversionReady: () -> Unit
-) {
+) : KeyboardFeature {
     private var appliedScheme: Pair<EngineScheme, Int>? = null
     private var loadedWubiVersion = -1
     private var conversionRequested = false
     private var loadedTables: List<Triple<String, Long, Long>>? = null
     private var loadedLayout: Pair<String, String?>? = null
+    private var sentPhrases: List<Triple<String, Long, Long>>? = null
+    private var heldPhrases: Pair<MsimeEngine, String>? = null
 
     private fun loadConversionTables(engine: MsimeEngine) {
         if (conversionRequested) return
@@ -57,6 +63,7 @@ class EngineConfigurator(
         conversionRequested = false
         loadedTables = null
         loadedLayout = null
+        packReader.execute { sentPhrases = null }
     }
 
     fun apply(engine: MsimeEngine, keyboardType: Int) {
@@ -85,6 +92,31 @@ class EngineConfigurator(
         engine.setGrid(grid)
         applyStored(engine)
         applySchemeSettings(engine)
+        applyPackPhrases(engine)
+    }
+
+    private fun applyPackPhrases(engine: MsimeEngine) {
+        val packs = PackStore.at(context.filesDir)
+        readPacks({ changedPhraseLines(packs) }) { lines ->
+            if (lines == null) return@readPacks
+            heldPhrases = engine to lines
+            handOverPhrases()
+        }
+    }
+
+    override fun viewUpdated() = handOverPhrases()
+
+    private fun handOverPhrases() {
+        val (engine, lines) = heldPhrases ?: return
+        if (!engine.closed && engine.composing()) return
+        heldPhrases = null
+        if (!engine.closed) engine.setPackPhrases(lines)
+    }
+
+    private fun changedPhraseLines(packs: PackStore): String? {
+        val wanted = packs.stamp(PackKind.PHRASE_TABLE)
+        if (wanted == sentPhrases) return null
+        return packPhraseLines(packs).also { sentPhrases = wanted }
     }
 
     fun applyEditor(engine: MsimeEngine?, permit: RecordPermit?, inputType: Int) {
@@ -134,6 +166,10 @@ class EngineConfigurator(
             settings.chosenScheme()?.engine ?: EngineScheme.QUANPIN
     }
 }
+
+private fun packPhraseLines(packs: PackStore): String = packs.enabled(PackKind.PHRASE_TABLE)
+    .flatMap { (it.content as? PackContent.PhraseList)?.phrases.orEmpty() }
+    .joinToString("") { "${it.code}\t${it.text}\t${it.position ?: 0}\n" }
 
 fun MsimeEngine.writeTraditional(on: Boolean) = setOption(MsimeEngine.OPT_TRADITIONAL, on)
 

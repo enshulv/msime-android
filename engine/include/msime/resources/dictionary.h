@@ -1,6 +1,7 @@
 #pragma once
 
 #include "msime/resources/english_phrases.h"
+#include "msime/resources/pack_phrases.h"
 #include "msime/resources/packed_dictionary.h"
 
 #include "msime/types/sentence_weight.h"
@@ -53,6 +54,8 @@ class Dictionary {
     const LanguageModel *language_model() const { return language_model_.get(); }
     void use_phrases(std::shared_ptr<const EnglishPhrases> phrases) { phrases_ = std::move(phrases); }
     const EnglishPhrases *phrases() const { return phrases_.get(); }
+    void use_pack_phrases(std::shared_ptr<const PackPhrases> phrases) { pack_phrases_ = std::move(phrases); }
+    const PackPhrases *pack_phrases() const { return pack_phrases_.get(); }
     size_t size() const { return packed_.size(); }
     size_t remembered() const;
     void trim() const;
@@ -86,6 +89,7 @@ class Dictionary {
     std::string name_;
     std::shared_ptr<const LanguageModel> language_model_;
     std::shared_ptr<const EnglishPhrases> phrases_;
+    std::shared_ptr<const PackPhrases> pack_phrases_;
     mutable uint64_t revision_ = 0;
     resources::PackedDictionary packed_;
     mutable std::deque<WordItem> items_;

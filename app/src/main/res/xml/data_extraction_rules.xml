@@ -15,6 +15,7 @@
         <include domain="file" path="shuangpin/custom/" />
         <include domain="file" path="helpcode/custom/" />
         <include domain="file" path="keyboard_skins/" />
+        <include domain="file" path="packs/" />
         <include domain="sharedpref" path="msime_upgrade.xml" />
         <include domain="sharedpref" path="android-emoji-recents.xml" />
         <include domain="sharedpref" path="android-symbol-recents.xml" />

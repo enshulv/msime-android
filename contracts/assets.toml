@@ -293,3 +293,123 @@ license = "Unicode-3.0"
 entries = 421
 bytes = 3836
 credits = ["Unicode Unihan 16.0.0，Unicode License V3"]
+
+[[asset]]
+path = "app/src/main/assets/sounds/default/backspace.wav"
+sha256 = "9a7a4a76d030e10e008bc65e66e6bff0e2609248dd7a07a9d70e6495ccb23bde"
+source = "水杉输入法旧版内置按键音效包的样本；该包清单声明作者水杉输入法、许可 CC0-1.0"
+license = "CC0-1.0"
+
+[[asset]]
+path = "app/src/main/assets/sounds/default/enter.wav"
+sha256 = "a4b42b9d9b16cce0b8004f8a044d4cda706cdb306bbd845659b9965793572d24"
+source = "水杉输入法旧版内置按键音效包的样本；该包清单声明作者水杉输入法、许可 CC0-1.0"
+license = "CC0-1.0"
+
+[[asset]]
+path = "app/src/main/assets/sounds/default/key.wav"
+sha256 = "ecf00e1d92eaf5deed60749b57c85bbf773ebd02e9bfde19eb5d8e5753374664"
+source = "水杉输入法旧版内置按键音效包的样本；该包清单声明作者水杉输入法、许可 CC0-1.0"
+license = "CC0-1.0"
+
+[[asset]]
+path = "app/src/main/assets/sounds/default/space.wav"
+sha256 = "1788f4c461361bcaa1d2aa73e6ffadd0c7ef2e18b507eaf230d16c1c704f864b"
+source = "水杉输入法旧版内置按键音效包的样本；该包清单声明作者水杉输入法、许可 CC0-1.0"
+license = "CC0-1.0"
+
+[[asset]]
+path = "app/src/main/assets/sounds/msime-8bit/backspace.wav"
+sha256 = "d8be468e31484ddf504cc7e26549e93c879e7d26c518e61bd69869d950dd16d4"
+source = "水杉输入法旧版内置按键音效包的样本；该包清单声明作者水杉输入法、许可 CC0-1.0"
+license = "CC0-1.0"
+
+[[asset]]
+path = "app/src/main/assets/sounds/msime-8bit/enter.wav"
+sha256 = "a2ebdc41ef794a0607b17562ca61246a044364eda8cb1c2d4f88ac7715fb1b29"
+source = "水杉输入法旧版内置按键音效包的样本；该包清单声明作者水杉输入法、许可 CC0-1.0"
+license = "CC0-1.0"
+
+[[asset]]
+path = "app/src/main/assets/sounds/msime-8bit/key.wav"
+sha256 = "8ae306d131fc9bdec241f5d5cee62d25590590a91d9a27c9293546143c66339d"
+source = "水杉输入法旧版内置按键音效包的样本；该包清单声明作者水杉输入法、许可 CC0-1.0"
+license = "CC0-1.0"
+
+[[asset]]
+path = "app/src/main/assets/sounds/msime-8bit/space.wav"
+sha256 = "b8f05334f49fccca978ea06be1ca7277ab33e202cbb7fa11ce1690791d1c28bc"
+source = "水杉输入法旧版内置按键音效包的样本；该包清单声明作者水杉输入法、许可 CC0-1.0"
+license = "CC0-1.0"
+
+[[asset]]
+path = "app/src/main/assets/sounds/msime-bubble/backspace.wav"
+sha256 = "5abe3cae604ec2442ff82e93a6a46b022cb5df266aaec204f991713c52db6525"
+source = "水杉输入法旧版内置按键音效包的样本；该包清单声明作者水杉输入法、许可 CC0-1.0"
+license = "CC0-1.0"
+
+[[asset]]
+path = "app/src/main/assets/sounds/msime-bubble/enter.wav"
+sha256 = "a5b6b2db0d83894a68883bb59e43e7a5e9a3803757c7dd03c3bcc290604f2b78"
+source = "水杉输入法旧版内置按键音效包的样本；该包清单声明作者水杉输入法、许可 CC0-1.0"
+license = "CC0-1.0"
+
+[[asset]]
+path = "app/src/main/assets/sounds/msime-bubble/key.wav"
+sha256 = "f0e7aec52a5810127daffdfe2b66b6398a11e0c15b3f9692af235979b812a362"
+source = "水杉输入法旧版内置按键音效包的样本；该包清单声明作者水杉输入法、许可 CC0-1.0"
+license = "CC0-1.0"
+
+[[asset]]
+path = "app/src/main/assets/sounds/msime-bubble/space.wav"
+sha256 = "142fdf7358fd6c765dc5c78eaaa35393134087dccf1de9e29c93dc3f0f7119a2"
+source = "水杉输入法旧版内置按键音效包的样本；该包清单声明作者水杉输入法、许可 CC0-1.0"
+license = "CC0-1.0"
+
+[[asset]]
+path = "app/src/main/assets/sounds/msime-typewriter/backspace.wav"
+sha256 = "f3649f54f4de15ce145e2507afbefa9904c378796b045529c2cad0d1a1cbbccc"
+source = "水杉输入法旧版内置按键音效包的样本；该包清单声明作者水杉输入法、许可 CC0-1.0"
+license = "CC0-1.0"
+
+[[asset]]
+path = "app/src/main/assets/sounds/msime-typewriter/enter.wav"
+sha256 = "1a6d285d91b1c772abb7ecca966f129b7132e2354fdc94fd18694ef513ff9009"
+source = "水杉输入法旧版内置按键音效包的样本；该包清单声明作者水杉输入法、许可 CC0-1.0"
+license = "CC0-1.0"
+
+[[asset]]
+path = "app/src/main/assets/sounds/msime-typewriter/key.wav"
+sha256 = "5115a29c4e6a6550f081ba066e1f7d16a9f3afbf1a9c050cef677044706b920d"
+source = "水杉输入法旧版内置按键音效包的样本；该包清单声明作者水杉输入法、许可 CC0-1.0"
+license = "CC0-1.0"
+
+[[asset]]
+path = "app/src/main/assets/sounds/msime-typewriter/space.wav"
+sha256 = "8ada34b184829381035d3f4a7206b3f089609c78bd75da0339d3ac5e3b4b0084"
+source = "水杉输入法旧版内置按键音效包的样本；该包清单声明作者水杉输入法、许可 CC0-1.0"
+license = "CC0-1.0"
+
+[[asset]]
+path = "app/src/main/assets/sounds/msime-woodblock/backspace.wav"
+sha256 = "a4cd1c0827d4d50ee8e52de1f48586a0b0834a642f668829cb4aacdcaac8dfb3"
+source = "水杉输入法旧版内置按键音效包的样本；该包清单声明作者水杉输入法、许可 CC0-1.0"
+license = "CC0-1.0"
+
+[[asset]]
+path = "app/src/main/assets/sounds/msime-woodblock/enter.wav"
+sha256 = "5d879051eef261dc494e9e1faf897a8e6d876ee590289cca23273f2ecb513a7c"
+source = "水杉输入法旧版内置按键音效包的样本；该包清单声明作者水杉输入法、许可 CC0-1.0"
+license = "CC0-1.0"
+
+[[asset]]
+path = "app/src/main/assets/sounds/msime-woodblock/key.wav"
+sha256 = "d5a18eaf846bb421c7e2f227757b9a35a71c5254adf298bfbdd4d320592971c0"
+source = "水杉输入法旧版内置按键音效包的样本；该包清单声明作者水杉输入法、许可 CC0-1.0"
+license = "CC0-1.0"
+
+[[asset]]
+path = "app/src/main/assets/sounds/msime-woodblock/space.wav"
+sha256 = "e8d992cc65ad8d9ebeb829a2b423753e8266f13d31ce1300941442e4861521a9"
+source = "水杉输入法旧版内置按键音效包的样本；该包清单声明作者水杉输入法、许可 CC0-1.0"
+license = "CC0-1.0"
