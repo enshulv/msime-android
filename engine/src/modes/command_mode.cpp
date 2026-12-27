@@ -2,6 +2,7 @@
 
 #include "msime/date_formats.h"
 #include "msime/resources/dictionary.h"
+#include "msime/utf8.h"
 
 #include <algorithm>
 
@@ -51,6 +52,10 @@ class CommandMode : public LocalMode {
 
   protected:
     bool lists_bare() const override { return true; }
+
+    bool gives_up(std::string_view code, char ch) const override {
+        return (code.empty() && is_ascii_digit(ch)) || (ch >= 'A' && ch <= 'Z');
+    }
 
     void find(const Query &query, std::string_view code, std::vector<Candidate> &out) const override {
         if (code.empty()) offer(query, out, std::string(kSlash), Source::Raw);

@@ -39,6 +39,10 @@ bool LocalMode::engaged(const ModeContext &context, const CompositionView &compo
            (composition.keys.size() == 1 && composition.literal().front() == letter_of(guide_));
 }
 
+bool LocalMode::releases(const ModeContext &context, const CompositionView &composition, char ch) const {
+    return led(context, composition) && gives_up(code_of(composition), ch);
+}
+
 std::optional<KeyAction> LocalMode::key(const ModeContext &context, const CompositionView &composition, char ch) const {
     if (!led(context, composition)) return std::nullopt;
     const std::string_view code = code_of(composition);

@@ -36,6 +36,13 @@ std::optional<size_t> ModeSet::pick(const ModeContext &context, const Compositio
     return first([&](const Mode &mode) { return mode.pick(context, composition, candidates, ch); });
 }
 
+bool ModeSet::releases(const ModeContext &context, const CompositionView &composition, char ch) const {
+    for (const auto &mode : modes_) {
+        if (mode->releases(context, composition, ch)) return true;
+    }
+    return false;
+}
+
 std::optional<std::string> ModeSet::preedit(const ModeContext &context, const CompositionView &composition) const {
     return first([&](const Mode &mode) { return mode.preedit(context, composition); });
 }

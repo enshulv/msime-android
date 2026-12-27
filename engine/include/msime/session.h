@@ -54,6 +54,7 @@ class Session {
     std::string preedit(bool full_pinyin = false) const;
 
     KeyResult input_letter(char letter);
+    KeyResult input_letter_as_typed(char letter);
     KeyResult input_digit(char digit);
     CompositionReading reading() const;
     const std::vector<GridChoice> &grid_choices() const;
@@ -87,8 +88,8 @@ class Session {
     }
 
   private:
-    KeyResult press(char key, KeyAction action);
-    std::string commit_first();
+    KeyResult press(char key, const std::function<KeyAction()> &read);
+    KeyResult apply(char key, KeyAction action);
     std::string finish(SpaceAction action);
 
     struct Impl;

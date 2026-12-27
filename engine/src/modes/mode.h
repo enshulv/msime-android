@@ -41,6 +41,7 @@ class Mode {
                                              const std::vector<Candidate> &) const {
         return std::nullopt;
     }
+    virtual bool releases(const ModeContext &, const CompositionView &, char) const { return false; }
     virtual Guide guide() const { return Guide::None; }
     virtual bool offered(const ModeContext &) const { return false; }
     virtual bool engaged(const ModeContext &, const CompositionView &) const { return false; }
@@ -59,6 +60,7 @@ class ModeSet {
                                      const std::vector<Candidate> &candidates) const;
     std::optional<SpaceAction> enter(const ModeContext &context, const CompositionView &composition,
                                      const std::vector<Candidate> &candidates) const;
+    bool releases(const ModeContext &context, const CompositionView &composition, char ch) const;
     std::string offered(const ModeContext &context) const;
     char active(const ModeContext &context, const CompositionView &composition) const;
     bool drops(const ModeContext &before, const ModeContext &after, const CompositionView &composition) const;

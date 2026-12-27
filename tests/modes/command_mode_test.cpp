@@ -58,6 +58,27 @@ int main(int argc, char **argv) {
     CHECK(listed(s, "xyz").empty());
     CHECK(std::string(msime_space(s)) == "/xyz");
 
+    listed(s, "");
+    CHECK(msime_input_digit(s, '2') == 1);
+    CHECK(std::string(msime_key_commit(s)) == "/2");
+    CHECK(msime_composing(s) == 0);
+    listed(s, "");
+    CHECK(msime_input_letter(s, '0') == 1);
+    CHECK(std::string(msime_key_commit(s)) == "/0");
+    listed(s, "rq");
+    CHECK(msime_input_digit(s, '2') == 1);
+    CHECK(std::string(msime_key_commit(s)) == "2026-12-27");
+
+    listed(s, "");
+    CHECK(msime_input_letter(s, 'A') == 1);
+    CHECK(std::string(msime_key_commit(s)) == "/");
+    CHECK(std::string(msime_raw(s)) == "a");
+    listed(s, "rq");
+    CHECK(msime_input_letter_as_typed(s, 'A') == 1);
+    CHECK(std::string(msime_key_commit(s)) == "/rq");
+    CHECK(msime_composing(s) == 1);
+    CHECK(std::string(msime_raw(s)) == "a");
+
     msime_set_fixed_time(s, 2027, 2, 1, 9, 0, 0, 1);
     CHECK(listed(s, "zhou") == (std::vector<std::string>{"已过4周/剩48周"}));
     msime_set_fixed_time(s, 2027, 1, 1, 9, 0, 0, 5);

@@ -7,6 +7,7 @@
 #include "msime/providers/date_time.h"
 #include "msime/punctuation.h"
 #include "output/english_spacing.h"
+#include "pipeline/key_actions.h"
 #include "pipeline/learning_ops.h"
 #include "pipeline/local_candidates.h"
 #include "query/japanese_input.h"
@@ -159,27 +160,40 @@ void Session::use_scheme(InputScheme slot, std::unique_ptr<Scheme> scheme) {
 }
 
 KeyResult Session::input_letter(char letter) {
-    return press(letter, impl_->scheme().letter(impl_->composition.view(), impl_->options, letter));
+    return press(letter, [&] { return impl_->scheme().letter(impl_->composition.view(), impl_->options, letter); });
+}
+
+KeyResult Session::input_letter_as_typed(char letter) {
+    bool opened = false;
+    const KeyResult result = press(letter, [&] {
+        opened = pipeline::open_as_typed(impl_->composition, impl_->options, letter);
+        return impl_->scheme().letter(impl_->composition.view(), impl_->options, letter);
+    });
+    if (opened && !composing()) impl_->composition.clear();
+    return result;
 }
 
 KeyResult Session::input_digit(char digit) {
     const bool words_only = impl_->options.mode == InputMode::English && !traits_of(impl_->options.scheme).grid_keys;
     if (!is_ascii_digit(digit) || words_only) return {};
-    return press(digit, impl_->scheme().digit(impl_->composition.view(), digit));
+    return press(digit, [&] { return impl_->scheme().digit(impl_->composition.view(), digit); });
 }
 
-KeyResult Session::press(char key, KeyAction action) {
+KeyResult Session::press(char key, const std::function<KeyAction()> &read) {
+    const bool released = impl_->modes.releases(impl_->mode_context(), impl_->composition.view(), key);
+    const std::string typed = released ? pipeline::take_typed(*this) : std::string{};
+    return pipeline::typed_after(typed, apply(key, read()), key);
+}
+
+KeyResult Session::apply(char key, KeyAction action) {
     action = impl_->modes.key(impl_->mode_context(), impl_->composition.view(), key).value_or(action);
     const auto picked = impl_->modes.pick(impl_->mode_context(), impl_->composition.view(), impl_->shown, key);
     if (picked) return {true, select(*picked)};
     if (action == KeyAction::Reject) return {};
     state<PunctuationPolicy>().interrupt();
-    std::string committed;
-    if (arrangement::restarts(action, impl_->shown)) committed = commit_first();
-    if (action == KeyAction::CommitFirstAndAppend) committed = select(0);
-    if (action == KeyAction::AcceptAfterCommit &&
-        (!arrangement::leads_with_word(impl_->shown) || (committed = select(0)).empty()))
-        return {};
+    const auto before = pipeline::commit_before(*this, action);
+    if (!before) return {};
+    std::string committed = *before;
     impl_->scheme().type_into(impl_->composition, impl_->options, impl_->resources, key, impl_->editing());
     requery();
     const std::string head = impl_->scheme().take_overflow(impl_->composition, impl_->local.segments);
@@ -187,21 +201,7 @@ KeyResult Session::press(char key, KeyAction action) {
         committed += head;
         requery();
     }
-    if (action == KeyAction::AcceptAndCommit) committed = commit_first();
-    if (action == KeyAction::AcceptAndCommitIfSole) {
-        const std::string word = arrangement::sole_code_word(impl_->shown, impl_->composition.raw());
-        committed = state<ShownText>().of_word(impl_->shown, word);
-        if (!word.empty()) clear_composition();
-    }
-    return {true, committed};
-}
-
-std::string Session::commit_first() {
-    if (!arrangement::leads_with_word(impl_->shown)) return {};
-    std::string text = select(0);
-    if (text.empty()) text = preedit();
-    clear_composition();
-    return text;
+    return {true, pipeline::commit_after(*this, action, std::move(committed))};
 }
 
 void Session::set_raw(const std::string &raw) {
@@ -280,7 +280,7 @@ std::string Session::finish(SpaceAction action) {
     case SpaceAction::SelectFirst: return select(0);
     case SpaceAction::CommitRaw: return commit_raw();
     case SpaceAction::Ignore: break;
-    case SpaceAction::Append: return press(' ', KeyAction::Accept).committed;
+    case SpaceAction::Append: return apply(' ', KeyAction::Accept).committed;
     }
     return {};
 }

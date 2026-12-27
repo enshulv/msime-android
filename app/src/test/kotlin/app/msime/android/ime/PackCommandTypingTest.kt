@@ -1,6 +1,7 @@
 package app.msime.android.ime
 
 import android.text.InputType
+import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
 import app.msime.android.data.GlyphFilter
 import app.msime.android.keyboard.KeyAction
@@ -11,6 +12,7 @@ import app.msime.android.service.ServiceHarness
 import app.msime.android.service.application
 import app.msime.android.service.engineOrNull
 import app.msime.android.service.settingsPreferences
+import app.msime.android.settings.SettingKeys
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -83,6 +85,51 @@ class PackCommandTypingTest {
         keyboard.press(KeyAction.Literal("/"))
 
         assertTrue(keyboard.composing)
+    }
+
+    @Test
+    fun aDigitAfterABareSlashFromAPluggedKeyboardIsTypedAfterTheSlash() {
+        switchedOn()
+        val keyboard = keyboard()
+
+        keyboard.hardware(KeyEvent.KEYCODE_SLASH)
+        keyboard.hardware(KeyEvent.KEYCODE_2)
+
+        assertEquals("/2", keyboard.committed.joinToString(""))
+        assertFalse(keyboard.composing)
+    }
+
+    @Test
+    fun withEnglishPunctuationTheSlashIsTypedAsItIs() {
+        switchedOn()
+        settingsPreferences().edit().putBoolean(SettingKeys.AndroidChinesePunctuation.STORAGE, false).commit()
+        val keyboard = keyboard()
+
+        keyboard.slash()
+
+        assertFalse(keyboard.composing)
+    }
+
+    @Test
+    fun addressesAndPasswordsTakeThePlainSlashFromTheSymbolKeysToo() {
+        switchedOn()
+        val text = InputType.TYPE_CLASS_TEXT
+        for (inputType in listOf(
+            text or InputType.TYPE_TEXT_VARIATION_URI,
+            text or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        )) {
+            val keyboard = keyboard(inputType)
+
+            keyboard.press(KeyAction.Literal("/"))
+
+            assertFalse("$inputType", keyboard.composing)
+            keyboard.retire()
+        }
+    }
+
+    private fun ServiceHarness.hardware(code: Int) {
+        service.onKeyDown(code, KeyEvent(KeyEvent.ACTION_DOWN, code))
+        service.onKeyUp(code, KeyEvent(KeyEvent.ACTION_UP, code))
     }
 
     @Test
