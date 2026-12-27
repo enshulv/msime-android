@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <functional>
 #include <optional>
 #include <string>
@@ -8,6 +9,8 @@
 
 namespace msime {
 namespace learning {
+
+inline constexpr size_t kLongestReading = 250;
 
 enum class LatinError { None, BadWord, Mismatch, Ambiguous, NoReading };
 

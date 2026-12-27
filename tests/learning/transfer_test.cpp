@@ -1,4 +1,6 @@
+#include "learning/annotate.h"
 #include "learning/transfer.h"
+#include "msime/syllables.h"
 #include "support.h"
 
 #include <string>
@@ -176,9 +178,30 @@ void a_line_holding_control_characters_is_refused_in_a_word_file() {
     CHECK(parse_import(ImportTab::English, "bad\tsh\x7fown\n").rows.empty());
 }
 
+void a_reading_longer_than_any_word_is_refused_without_being_cut() {
+    std::string word, reading;
+    for (int i = 0; i < 126; ++i) {
+        word += "啊";
+        reading += "a'";
+    }
+    CHECK(read_pinyin(word, reading).error == EntryError::IncompletePinyin);
+    CHECK(read_pinyin("水", std::string(200000, 'a')).error == EntryError::IncompletePinyin);
+    const auto graph = msime::build_syllable_graph(std::string(200000, 'a'));
+    CHECK(msime::enumerate_complete_segmentations(graph, 1).size() == 1);
+    std::string endless;
+    for (int i = 0; i < 251; ++i) endless += "啊";
+    const auto one = [](const std::string &text) {
+        std::vector<std::pair<std::string, int64_t>> readings;
+        if (text == "啊") readings.emplace_back("a", 1);
+        return readings;
+    };
+    CHECK(!annotate_pinyin(endless, one));
+}
+
 } // namespace
 
 int main() {
+    a_reading_longer_than_any_word_is_refused_without_being_cut();
     a_line_holding_control_characters_is_refused_in_a_word_file();
     rime_seed_lines_take_word_reading_and_weight();
     libime_seed_lines_are_split_on_blanks_and_quoted_fields_are_unescaped();
