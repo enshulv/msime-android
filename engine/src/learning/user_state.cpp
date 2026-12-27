@@ -197,6 +197,18 @@ bool UserState::deleted(const EntryId &id) const {
     return deletions_.find(id_of(id)) != nullptr;
 }
 
+std::vector<EntryId> UserState::used_ids() const {
+    std::vector<EntryId> ids;
+    for (const auto &item : entries_) ids.push_back(item.second.id);
+    for (const auto &item : counts_) {
+        for (const CountRecord &record : item.second) ids.push_back({record.context.kind, record.key, record.text});
+    }
+    for (const auto &item : fixes_) {
+        for (const FixRecord &record : item.second) ids.push_back({record.context.kind, record.key, record.text});
+    }
+    return ids;
+}
+
 int64_t UserState::count(const Context &context, const std::string &key, const std::string &text) const {
     const CountRecord *found = in_context(counts_.find(table_id({kind_id(context.kind), key, text})), context);
     return found ? found->count : 0;

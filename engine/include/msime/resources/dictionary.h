@@ -36,6 +36,7 @@ struct WordItem {
         return score_weight();
     }
     bool added = false;
+    bool seeded = false;
 };
 
 class Dictionary {

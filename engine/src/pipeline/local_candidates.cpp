@@ -134,11 +134,14 @@ std::vector<Candidate> blended(Blend blend, const Blending &typed, const arrange
         if (query.composition.segmented) return {};
         if (is_bare_letter(query)) return {arrangement::raw_candidate(query)};
         return arrangement::to_candidates(providers::literal(query), source_of(blend), typed.consumed);
-    case Blend::Latin:
-        return arrangement::to_candidates(providers::latin(latin_words(),
-                                                           letter_word_keys(query, typed.pinyin, typed.helpcode),
-                                                           typed.codes_of, typed.mine),
+    case Blend::Latin: {
+        const std::string &letters = letter_word_keys(query, typed.pinyin, typed.helpcode);
+        const std::vector<LatinWord> seeded =
+            query.resources.user ? providers::seeded_latin_words(*query.resources.user, letters, typed.codes_of)
+                                 : std::vector<LatinWord>{};
+        return arrangement::to_candidates(providers::latin(latin_words(), letters, typed.codes_of, typed.mine, seeded),
                                           source_of(blend), typed.consumed);
+    }
     case Blend::Phrase: return offered(providers::quick_phrase);
     case Blend::Date: return offered(providers::date_time);
     case Blend::DateMenu:

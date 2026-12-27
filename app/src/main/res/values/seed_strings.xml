@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dictionary_tab_seeds">扩展词库</string>
+    <string name="seed_import">导入扩展词库</string>
+    <string name="seed_none">还没有扩展词库。可以导入 Rime 词库或 LibIME 文本词库。</string>
+    <string name="seed_count">%1$d 条</string>
+    <string name="seed_use">启用 %1$s</string>
+    <string name="seed_back">返回来源列表</string>
+    <string name="seed_rename">改名</string>
+    <string name="seed_delete">删除词库</string>
+    <string name="seed_delete_question">删除词库“%1$s”？这个词库的词和它们的使用记录会一起删除；你改过权重、自己添加的词会保留。</string>
+    <string name="seed_name">词库名称</string>
+    <string name="seed_name_invalid">名称不能为空</string>
+    <string name="seed_off">词库已停用，启用后才能修改</string>
+    <string name="seed_letters_fixed">字母词不能在这里修改；删掉后到字母词页重新添加</string>
+    <string name="seed_failed">操作没有成功</string>
+    <string name="seed_importing">正在导入第 %1$d/%2$d 个文件，%3$d%%</string>
+    <string name="seed_cancelled">已取消导入</string>
+    <string name="seed_more_failures">另有 %1$d 行失败未列出</string>
+    <string name="seed_problem_binary">不支持二进制词库，请先在电脑上转成文本格式</string>
+    <string name="dictionary_error_too_long">词语太长，最多 32 个字</string>
+    <string name="seed_problem_too_many">全部扩展词库合计最多 50 万条，这个文件会超过，没有导入</string>
+</resources>

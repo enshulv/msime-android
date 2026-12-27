@@ -19,6 +19,24 @@ OutputNative = [
 ]
 
 [leaves_options]
+SeedNative = [
+    "nativeSources",
+    "nativeBrowse",
+    "nativeReleaseSwitchedOff",
+    "nativeSwitch",
+    "nativeRename",
+    "nativeDelete",
+    "nativeSave",
+    "nativePackDue",
+    "nativeForgetPack",
+    "nativeImportBegin",
+    "nativeImportText",
+    "nativeImportPack",
+    "nativeImportProgress",
+    "nativeImportCancel",
+    "nativeImportCommit",
+    "nativeImportFree",
+]
 UserImportNative = [
     "open",
     "stage",

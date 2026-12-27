@@ -46,7 +46,7 @@ std::optional<learning::PickedWord> join_pieces(const LearningPermit &permit, Us
     const auto &known = dictionary.lookup(key);
     const bool listed =
         std::any_of(known.begin(), known.end(), [&](const WordItem *item) { return item->value == text; });
-    if (!listed && !user.find(DictionaryKind::Pinyin, key, text)) {
+    if (!listed) {
         learning::keep_composed_word(permit, user, key, text, now);
     }
     return learning::PickedWord{key, text};
@@ -103,7 +103,9 @@ learning::Shown offered(const std::vector<Candidate> &shown, const Composition &
 }
 
 void Learner::expire(int64_t now) {
-    if (user) user->expire(now);
+    if (!user) return;
+    user->admit_seeds();
+    user->expire(now);
 }
 
 void Learner::learn(const SessionOptions &options, const Resources &resources, const learning::Shown &shown,
@@ -115,6 +117,7 @@ void Learner::learn(const SessionOptions &options, const Resources &resources, c
     if (candidate.source == Source::Completion && resources.dictionary) {
         ceiling = ceiling_of(*user, *resources.dictionary, candidate.key);
     }
+    user->admit_seeds();
     user->hold();
     std::vector<learning::PickedWord> picked;
     const auto word = learning::personal_word(options.scheme, *user, candidate);

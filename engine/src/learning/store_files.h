@@ -13,6 +13,7 @@ inline constexpr const char *kPreviousJournal = "journal.prev.tsv";
 inline constexpr const char *kSeeds = "seeds";
 inline constexpr const char *kQuarantine = "quarantine";
 inline constexpr const char *kSeedSuffix = ".tsv";
+inline constexpr const char *kSeedIndexSuffix = ".idx";
 
 } // namespace store_file
 } // namespace learning
