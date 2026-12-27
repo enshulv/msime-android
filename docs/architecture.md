@@ -177,7 +177,7 @@ settings.ui
 - 引擎自动学习有一个总开关，只经 `ime` 的 `MsimeEngine.allowLearning(permit, wanted)` 设置。`EngineConfigurator.apply` 必须收许可，下发存储的设置时跳过学习开关。
 - 引擎里面同样要许可：`learning` 里由选词、回车引起的写方法收 `const LearningPermit &`（`types/learning_permit.h`），只有 `LearningPermit::when(options.learning_enabled)` 造得出来，漏传编译不过。使用者点名要做的动作（置顶、删除、固定、加词、导入、恢复）不看学习开关，在 `contracts/privacy.toml` 里按函数登记。
 - 许可现拿现用。两处收下时已经查过、数据晚一步才用的（统计攒着的计数落盘、按应用语言记下的当前输入框）登记在 `contracts/privacy.toml` 的 `holders` 与 `deferred`。自己跟踪输入框的地方（输入服务、语音）登记在 `gates`，别处另建 `PrivacyGate` 会得到一个没见过输入框、一律放行的实例。
-- `tools/check.py` 找 `engine/src` 里提交用户数据的函数和 `app/src/main` 里写盘的方法：直接写文件、偏好、数据库或调名字像写入的 JNI，或经同一文件里的私有方法写。这样的非私有方法要么收许可，要么在 `contracts/privacy.toml` 的 `exempt` 里登记并写明为什么写的不是用户打的东西；归属表 `never_receives_typed_input` 列出的包收不到当前输入框里新打的内容，可以用 `exempt_package` 整包登记一次，同样写理由。收了 `RecordPermit` 的函数要么查 `current`、要么把它往下传。
+- `tools/check.py` 找 `engine/src` 里提交用户数据的函数和 `app/src/main` 里写盘的方法：直接写文件、偏好、数据库或调名字像写入的 JNI，或经同一文件里的私有方法写。这样的非私有方法要么收许可，要么在 `contracts/privacy.toml` 的 `exempt` 里登记并写明为什么写的不是用户打的东西；归属表 `never_receives_typed_input` 列出的包收不到当前输入框里新打的内容，可以用 `exempt_package` 整包登记一次，同样写理由；整包登记的包不许引用诊断日志与 `android.util.Log`。收了 `RecordPermit` 的函数要么查 `current`、要么把它往下传。
 - 这道检查按文字认代码，下面几种它看不见，靠审查：已登记的函数体里新增写入；调别的文件里的写方（`privacy.toml` 的 `spreading` 列了名字的除外）；引擎里换个变量名提交、写在头文件或类体里的提交；`LearningPermit::when` 的实参只查是否提到 `learning_enabled`。
 
 联网不归这里：`net` 的 `NetworkGate` 在发请求前问。

@@ -1,6 +1,6 @@
 import unittest
 
-from support import RepoTest, run_checks
+from support import JAVA, RepoTest, run_checks
 
 FUNCTION_ENTRY = """\
 [[exempt]]
@@ -103,6 +103,24 @@ class PrivacyPackageTest(RepoTest):
     def test_the_other_privacy_rules_still_apply_in_a_registered_package(self):
         self.kotlin("upgrade/Own.kt", "fun gate() = PrivacyGate()")
         self.assertBlocked("privacy", "另建一个 PrivacyGate")
+
+    def test_a_registered_package_cannot_write_to_a_log(self):
+        for body in ("import android.util.Log\n\nfun note(old: String) = Log.d(\"a\", old)",
+                     "fun note(old: String) = android.util.Log.d(\"a\", old)",
+                     "import android.util.*\n\nfun note(old: String) = Unit",
+                     "import app.msime.android.data.diagnostics.DiagnosticLog\n\nfun note(log: DiagnosticLog) = Unit",
+                     "fun note(log: app.msime.android.data.diagnostics.Logs) = Unit"):
+            with self.subTest(body):
+                self.write(JAVA + "upgrade/Note.kt", "package app.msime.android.upgrade\n\n" + body + "\n")
+                self.assertBlocked("privacy", "日志")
+
+    def test_a_package_registered_function_by_function_may_log(self):
+        self.kotlin("data/Note.kt", "fun note() = android.util.Log.d(\"a\", \"b\")")
+        self.assertClean()
+
+    def test_naming_a_log_in_a_comment_is_not_using_it(self):
+        self.kotlin("upgrade/Note.kt", "// android.util.Log\nfun note() = Unit")
+        self.assertClean()
 
     def test_entries_per_function_left_beside_it_are_pointed_out(self):
         self.register(package_entry("upgrade"), FUNCTION_ENTRY)
