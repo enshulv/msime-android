@@ -103,7 +103,7 @@ object ThemeManager {
 
     fun seed(context: Context): Int {
         if (!isAuto(context)) return manualSeed(context)
-        if (Build.VERSION.SDK_INT >= 31 && DynamicColors.isDynamicColorAvailable()) {
+        if (Build.VERSION.SDK_INT >= 31) {
             try {
                 return context.getColor(android.R.color.system_accent1_500)
             } catch (ignored: Exception) {
