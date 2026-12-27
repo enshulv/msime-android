@@ -187,7 +187,7 @@ class LegacyTypedTest {
         keyboard.input.select(chosen)
         assertEquals("师姐", keyboard.screen)
         releasedDataTarget(context).use { upgrade.apply(upgrade.prepare(), it) }
-        keyboard.service.onDestroy()
+        keyboard.stop()
         val after = userData()
 
         assertTrue("水杉" in after)

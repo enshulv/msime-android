@@ -153,7 +153,7 @@ class EnglishPhrasesServiceTest {
     fun aNoticeAboutThePhrasesThatArrivesAfterTheServiceIsGoneIsIgnored() {
         val harness = ServiceHarness()
         install()
-        harness.service.onDestroy()
+        harness.stop()
         shadowOf(Looper.getMainLooper()).idle()
     }
 

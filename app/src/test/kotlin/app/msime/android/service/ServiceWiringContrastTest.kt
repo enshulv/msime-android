@@ -176,7 +176,7 @@ class ServiceWiringContrastTest {
             onCreateInputView()
             Unit
         }
-        harness.service.onDestroy()
+        harness.stop()
         return log
     }
 
@@ -219,7 +219,7 @@ class ServiceWiringContrastTest {
             prepare()
             val harness = ServiceHarness()
             harness.type("ni")
-            harness.service.onDestroy()
+            harness.stop()
             harness.edits.clear()
             val failure = runCatching { harness.call() }.exceptionOrNull()
             failure?.let { error ->

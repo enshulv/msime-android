@@ -229,7 +229,7 @@ class BuiltinGlossServiceTest {
         Thread.sleep(500)
         harness.service.onFinishInputView(true)
         harness.service.onFinishInput()
-        harness.service.onDestroy()
+        harness.stop()
         shadowOf(Looper.getMainLooper()).idle()
     }
 
@@ -258,7 +258,7 @@ class BuiltinGlossServiceTest {
         harness.settled("书架", "shujia bookshelf; bookcase")
         val mine = readers() - before
         assertEquals(1, mine.size)
-        harness.service.onDestroy()
+        harness.stop()
         mine.single().join(5_000)
         assertFalse(mine.single().isAlive)
     }
