@@ -55,9 +55,9 @@ class KeyMenus(
             KeyPopup.MenuItem(text(R.string.menu_clipboard), actions.clipboard)
         )
         if (actions.japanese()) return unlessJapanese(*entries)
-        val chinese = (anchor() as? KeyboardView)?.showsChineseMarks == true
+        val typed = anchor() as? KeyboardView
         val marks = PunctuationMarks.BUBBLE.map { mark ->
-            KeyPopup.MenuItem(PunctuationMarks.face(mark, chinese)) { actions.punctuate(mark) }
+            KeyPopup.MenuItem(typed?.bubbleFace(mark) ?: mark.toString()) { actions.punctuate(mark) }
         }
         show(marks + entries, BUBBLE_COLUMNS)
     }

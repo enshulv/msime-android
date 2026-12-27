@@ -273,7 +273,9 @@ class InputController(
     }
 
     private fun chineseKeyboardMark(text: String): Char? {
-        if (languages.direct || languages.mode != MsimeEngine.MODE_CHINESE) return null
+        val chineseMarks = languages.mode == MsimeEngine.MODE_CHINESE ||
+            settings.locksEnglishKeysToChineseMarks(languages.mode)
+        if (languages.direct || !chineseMarks) return null
         return ChineseMarks.ascii(text)
     }
 

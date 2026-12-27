@@ -28,7 +28,7 @@ class ChromeSwipeSymbols(
 ) {
     private var keyboard: KeyboardView? = null
     private var swipeApplies = false
-    private var chineseKeys = false
+    private var mode = MsimeEngine.MODE_ENGLISH
     private var literalField = false
 
     fun attach(root: View) {
@@ -38,8 +38,8 @@ class ChromeSwipeSymbols(
     fun applyFor(keyboardType: Int, mode: Int, literalField: Boolean = false) {
         this.literalField = literalField
         val pinyin = settings.chosenScheme()?.engine?.typesPinyinLetters == true
-        chineseKeys = mode == MsimeEngine.MODE_CHINESE
-        apply(keyboardType == SettingsStore.KEYBOARD_26 && chineseKeys && pinyin)
+        this.mode = mode
+        apply(keyboardType == SettingsStore.KEYBOARD_26 && mode == MsimeEngine.MODE_CHINESE && pinyin)
     }
 
     fun refresh() = apply(swipeApplies)
@@ -47,10 +47,12 @@ class ChromeSwipeSymbols(
     private fun apply(pinyinLetters: Boolean) {
         swipeApplies = pinyinLetters
         val table = if (pinyinLetters) ToolbarSettings(settings).pinyinSwipeSymbols() else emptyMap()
+        val chineseKeys = mode == MsimeEngine.MODE_CHINESE
         keyboard?.setSwipeSymbols(
             SwipeTable(table),
-            chineseKeys && settings.showsChinesePunctuation(),
-            chineseKeys && settings.read(SettingKeys.AndroidFullWidth)
+            (chineseKeys && settings.showsChinesePunctuation()) ||
+                settings.locksEnglishKeysToChineseMarks(mode),
+            chineseKeys && !literalField && settings.read(SettingKeys.AndroidFullWidth)
         )
         showMarks()
     }
