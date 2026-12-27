@@ -133,7 +133,6 @@ internal fun categoryName(category: Category): Int = when (category) {
     Category.STATISTICS -> R.string.released_data_statistics
     Category.SKINS -> R.string.released_data_skins
     Category.SKIN_CHOICES -> R.string.released_data_skin_choices
-    Category.DICTIONARIES -> R.string.released_data_dictionaries
 }
 
 internal fun translationNotes(context: Context, upgrade: LegacyUpgrade): List<String> {

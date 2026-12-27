@@ -64,13 +64,6 @@ class ReleasedDataActivityTest {
     }
 
     @Test
-    fun skinsBroughtFromAnOldBackupAreSaidToComeWithoutTheirPhotos() {
-        upgradeRecords(context).edit().putStringSet("notices", setOf("backup_skins_brought:2")).commit()
-
-        assertTrue(shown().any { "2 套皮肤" in it && "不含皮肤里的照片" in it })
-    }
-
-    @Test
     fun whileSomethingIsStillToBeBroughtOverRemovalIsNotOffered() {
         val book = File(context.filesDir, "bootstrap/state/vocabulary-wordbooks/mine.json")
         book.parentFile!!.mkdirs()

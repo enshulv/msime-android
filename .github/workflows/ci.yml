@@ -105,11 +105,8 @@ jobs:
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         with:
           mode: restore
-      - name: new tests were not run, earlier checks failed
-        if: ${{ failure() && github.event_name == 'pull_request' }}
-        run: echo "::error::红测没有跑：前面的检查已经红了。修好之后它才会跑"
       - name: new tests fail on the base code
-        if: ${{ success() && github.event_name == 'pull_request' }}
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: bash tools/prove_red.sh "$BASE"

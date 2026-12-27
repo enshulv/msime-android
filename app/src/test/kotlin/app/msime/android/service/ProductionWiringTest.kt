@@ -15,7 +15,6 @@ import java.io.File
 import java.time.Duration
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -57,7 +56,7 @@ class ProductionWiringTest {
         agree(NetFeature.SYNC)
         val backups = Backups.create(application, SecretsPort { emptyList() })
         val file = File(application.cacheDir, "wiring.zip")
-        assertNotNull(backups.write(file, false))
+        assertTrue(backups.write(file, false))
         syncTo("https://unconfirmed.invalid/")
         assertTrue(backups.restore(file, RestoreMode.FILE) is Restore.Done)
         assertEquals(server.url, settings.getString("sync.webdav_url", null))

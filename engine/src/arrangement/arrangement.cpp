@@ -55,11 +55,11 @@ std::vector<Candidate> to_candidates(const std::vector<Offer> &offers, Source so
     return out;
 }
 
-Candidate raw_candidate(const CompositionView &composition) {
-    const int length = static_cast<int>(composition.keys.size());
+Candidate raw_candidate(const Query &query) {
+    const int length = static_cast<int>(query.composition.keys.size());
     Candidate row;
-    row.text = composition.literal();
-    row.key = composition.keys;
+    row.text = query.composition.literal();
+    row.key = query.composition.keys;
     row.source = Source::Raw;
     row.consumed_raw = length;
     return row;

@@ -56,18 +56,13 @@ JNIEXPORT jstring JNICALL Java_app_msime_android_engine_DictionaryNative_nativeB
 JNIEXPORT jint JNICALL Java_app_msime_android_engine_DictionaryNative_nativeSavePhrase(JNIEnv *env, jclass,
                                                                                        jlong handle, jstring oldCode,
                                                                                        jstring oldText, jstring code,
-                                                                                       jstring text, jlong weight,
-                                                                                       jboolean weighted) {
+                                                                                       jstring text, jlong weight) {
     const std::string old_code = jstring_to_utf8(env, oldCode);
     const std::string old_text = jstring_to_utf8(env, oldText);
     const std::string c = jstring_to_utf8(env, code);
     const std::string t = jstring_to_utf8(env, text);
-    const char *before_code = oldCode ? old_code.c_str() : nullptr;
-    const char *before_text = oldText ? old_text.c_str() : nullptr;
-    if (!weighted) {
-        return msime_phrase_save_unweighted(session_of(handle), before_code, before_text, c.c_str(), t.c_str());
-    }
-    return msime_phrase_save(session_of(handle), before_code, before_text, c.c_str(), t.c_str(), weight);
+    return msime_phrase_save(session_of(handle), oldCode ? old_code.c_str() : nullptr,
+                             oldText ? old_text.c_str() : nullptr, c.c_str(), t.c_str(), weight);
 }
 
 JNIEXPORT jint JNICALL Java_app_msime_android_engine_DictionaryNative_nativeDeletePhrase(JNIEnv *env, jclass,

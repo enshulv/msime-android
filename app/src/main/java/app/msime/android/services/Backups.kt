@@ -6,10 +6,8 @@ import app.msime.android.core.MsimeEngine
 import app.msime.android.data.BundledDictionaries
 import app.msime.android.data.backup.BackupLocations
 import app.msime.android.data.backup.BackupRepository
-import app.msime.android.data.backup.BackupScratch
 import app.msime.android.data.backup.DictionaryBackup
 import app.msime.android.data.backup.SecretsPort
-import app.msime.android.data.backup.SkinsSource
 import app.msime.android.data.backup.StatisticsBackup
 import app.msime.android.data.backup.UserDataBackup
 import app.msime.android.data.backup.mainEngineThread
@@ -33,21 +31,16 @@ object Backups {
             BackupLocations(
                 application.filesDir,
                 File(application.filesDir, "models"),
-                BackupScratch(application.cacheDir).directory
+                File(application.cacheDir, "backup")
             ),
             secrets = secrets,
-            userData = UserDataBackup(
-                AssetInstaller.userDataDir(application),
-                mainEngineThread,
-                AssetInstaller.userDictFile(application)
-            ),
+            userData = UserDataBackup(AssetInstaller.userDataDir(application), mainEngineThread),
             statistics = StatisticsBackup(StatisticsStore(application)),
             dictionaries = DictionaryBackup(
                 { dictionaryEngine(application) },
                 { wubiVersion(application) },
                 mainEngineThread
-            ),
-            skins = (application as? SkinsSource)?.skins
+            )
         )
     }
 

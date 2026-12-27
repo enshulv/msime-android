@@ -433,9 +433,6 @@ class DictionaryActivity : AppCompatActivity() {
             word.setText(entry?.text.orEmpty())
         }
         val weight = field(R.string.dictionary_field_weight, entry?.weight?.toString().orEmpty(), numeric = true)
-        if (kind == WordKind.PHRASE) {
-            weight.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED
-        }
         val editable = entry?.kind != WordKind.ZHUYIN
         listOf(word, reading, weight).forEach { it.isEnabled = editable }
         val builder = MaterialAlertDialogBuilder(this)
@@ -449,17 +446,12 @@ class DictionaryActivity : AppCompatActivity() {
         val dialog = builder.show()
         display.apply(column)
         dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener {
-            val typed = weight.text.toString()
-            if (typed.isNotEmpty() && typed.toLongOrNull() == null) {
-                toast(messages.error(EntryError.WEIGHT_TOO_LARGE, kind))
-                return@setOnClickListener
-            }
             val result = repository.save(
                 kind,
                 entry,
                 word.text.toString().let { if (kind == WordKind.PHRASE) it else it.trim() },
                 reading.text.toString().trim(),
-                typed.toLongOrNull()
+                weight.text.toString().toLongOrNull()
             )
             if (result.error == EntryError.NONE) {
                 dialog.dismiss()

@@ -7,7 +7,6 @@
 package app.msime.android.core
 
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
@@ -74,25 +73,13 @@ class MenuPanel(context: Context) : LinearLayout(context) {
 
         scroll = ScrollView(context)
         grid = GridLayout(context)
-        grid.columnCount = FEWEST_COLUMNS
+        grid.columnCount = 2
+        grid.setPadding(dp(8f), dp(8f), dp(8f), dp(8f))
         scroll.addView(
             grid,
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         )
         addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-    }
-
-    private val sideways: Boolean
-        get() = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-
-    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        if (sideways) fitColumns(MeasureSpec.getSize(widthMeasureSpec))
-        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
-    }
-
-    private fun fitColumns(width: Int) {
-        val columns = maxOf(FEWEST_COLUMNS, width / dp(SIDEWAYS_CARD_WIDTH))
-        if (grid.columnCount != columns) grid.columnCount = columns
     }
 
     fun setOnClose(onClose: (() -> Unit)?) {
@@ -123,18 +110,13 @@ class MenuPanel(context: Context) : LinearLayout(context) {
     fun setItems(items: List<Item>?) {
         grid.removeAllViews()
         if (items == null) return
-        val edge = dp(if (sideways) 4f else 8f)
-        val margin = dp(if (sideways) 2f else 4f)
-        val inset = dp(if (sideways) 2f else 8f)
-        val cardHeight = dp(if (sideways) 44f else 64f)
-        val rim = if (sideways) margin else edge
-        grid.setPadding(edge, rim, edge, rim)
+        val margin = dp(4f)
         for (item in items) {
             val card = LinearLayout(context)
             card.orientation = VERTICAL
             card.gravity = Gravity.CENTER_VERTICAL
-            card.setPadding(dp(14f), inset, dp(14f), inset)
-            card.minimumHeight = cardHeight
+            card.setPadding(dp(14f), dp(8f), dp(14f), dp(8f))
+            card.minimumHeight = dp(64f)
             val bg = GradientDrawable()
             bg.setColor(colorCard)
             bg.cornerRadius = dp(12f).toFloat()
@@ -171,9 +153,4 @@ class MenuPanel(context: Context) : LinearLayout(context) {
     }
 
     private fun dp(value: Float): Int = Math.round(value * resources.displayMetrics.density)
-
-    private companion object {
-        const val FEWEST_COLUMNS = 2
-        const val SIDEWAYS_CARD_WIDTH = 200f
-    }
 }

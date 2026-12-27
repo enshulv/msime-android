@@ -51,26 +51,6 @@ class SkinChoice(private val settings: SharedPreferences, private val design: (S
         return editor.commit()
     }
 
-    fun settler(): (((String) -> String?)?, Boolean) -> Unit {
-        val before = listOf(false, true).associateWith(::stored)
-        return { arrived, unchangedStays ->
-            val editor = settings.edit()
-            for ((dark, local) in before) {
-                val incoming = stored(dark)
-                val value = if (unchangedStays && incoming == local) local else settled(local, incoming, arrived)
-                if (value.isEmpty()) editor.remove(key(dark)) else editor.putString(key(dark), value)
-            }
-            editor.apply()
-        }
-    }
-
-    private fun settled(local: String, incoming: String, arrived: ((String) -> String?)?): String {
-        if (arrived == null) return local
-        if (!incoming.startsWith(DESIGN)) return incoming
-        val here = arrived(incoming.removePrefix(DESIGN)) ?: return local
-        return DESIGN + here
-    }
-
     fun forget(id: String) {
         for (dark in listOf(false, true)) {
             if (stored(dark) == DESIGN + id) choose(dark, null)

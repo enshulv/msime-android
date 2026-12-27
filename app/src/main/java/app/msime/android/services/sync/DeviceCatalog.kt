@@ -1,6 +1,5 @@
 package app.msime.android.services.sync
 
-import app.msime.android.data.backup.BackupScratch
 import app.msime.android.settings.boundedJson
 import java.io.File
 import org.json.JSONException
@@ -75,7 +74,7 @@ internal class DeviceCatalog(private val store: ReadableStore, private val selfI
 
 internal fun <T> File.withTemporaryFile(action: (File) -> T): T {
     mkdirs()
-    val file = File.createTempFile(BackupScratch.SYNC_PREFIX, BackupScratch.SYNC_SUFFIX, this)
+    val file = File.createTempFile("sync", ".part", this)
     return try {
         action(file)
     } finally {

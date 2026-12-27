@@ -46,7 +46,6 @@ private val NOT_YET_BROUGHT_OVER = setOf(
     "plugins",
     "disabled_phrases",
     "collections",
-    "broken_collection",
     "broken_phrase_table",
     "wordbooks",
     "progress",
@@ -94,8 +93,6 @@ private val REBUILDABLE = listOf(
     "(.*/)?[^/]*-shm"
 )
 private val ACCOUNTED = (CARRIED + LISTED + REBUILDABLE).map(::Regex)
-
-private val KNOWN_DICTIONARIES = setOf("pinyin", "wubi", "wubi98", "wubixsj", "quick", "english", "cantonese")
 
 internal class LeftBehind(
     private val legacy: LegacyData,
@@ -153,9 +150,7 @@ internal class LeftBehind(
                 counted("habits") { database.rows(HABIT_TABLES) } + counted("typo") { database.rows(TYPO_TABLES) } +
                     counted("selection_counts") { database.rows(listOf("candidate_selection_state")) } +
                     counted("phrase_slots") { database.rows(listOf("quick_phrase_slots")) } +
-                    counted("skipped") {
-                        database.operations().count { it.dictionary !in KNOWN_DICTIONARIES }
-                    } + counted("cantonese") {
+                    counted("cantonese") {
                         database.operations().count { it.dictionary == "cantonese" && !it.deleted }
                     } + counted("english") {
                         database.operations()
@@ -172,8 +167,7 @@ internal class LeftBehind(
     } + counted("categories") {
         objectIn(legacy.commonPhrases)?.optJSONArray("categories").objects().size
     } + counted("collections") {
-        objectIn(legacy.collections)?.optJSONArray("collections").objects()
-            .count { it.opt("enabled") == false && it.optString("kind") != "pinyin" }
+        objectIn(legacy.collections)?.optJSONArray("collections").objects().count { it.opt("enabled") == false }
     }
 
     private fun services(): List<String> = counted("custom_translation") {

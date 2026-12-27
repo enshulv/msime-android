@@ -20,7 +20,6 @@ import android.os.Looper
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
-import android.view.accessibility.AccessibilityNodeProvider
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import app.msime.android.R
@@ -111,12 +110,6 @@ class CandidateView : View {
     private var downRawY = 0f
     private var longPressFired = false
 
-    private val spoken = SpokenNodes(this, ::spokenSlots)
-    var secretField = false
-        set(value) {
-            field = value
-            spoken.changed()
-        }
     private val leftArrow = RectF()
     private val rightArrow = RectF()
     private val expandRect = RectF()
@@ -183,7 +176,6 @@ class CandidateView : View {
         applyPalette(context)
         loadFonts(context)
         split = null
-        spoken.changed()
         invalidate()
     }
 
@@ -213,14 +205,12 @@ class CandidateView : View {
         this.candidates = candidates ?: ArrayList()
         split = null
         keepPageInRange()
-        spoken.changed()
         invalidate()
     }
 
     fun resetPage() {
         page = 0
         highlighted = -1
-        spoken.changed()
         invalidate()
     }
 
@@ -316,7 +306,6 @@ class CandidateView : View {
 
     private fun turnTo(target: Int) {
         page = target
-        spoken.changed()
         invalidate()
         onPageChanged()
     }
@@ -353,11 +342,6 @@ class CandidateView : View {
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        paint(canvas)
-        spoken.drawn()
-    }
-
-    private fun paint(canvas: Canvas) {
         val w = width.toFloat()
         val h = height.toFloat()
         val multiPage = !fitsOnOnePage()
@@ -478,49 +462,6 @@ class CandidateView : View {
             if (slots[i].contains(x, y)) return pages.startOf(page) + i
         }
         return -1
-    }
-
-    override fun getAccessibilityNodeProvider(): AccessibilityNodeProvider = spoken
-
-    override fun dispatchHoverEvent(event: MotionEvent): Boolean =
-        spoken.hover(event) || super.dispatchHoverEvent(event)
-
-    private fun spokenSlots(): List<SpokenNode> {
-        val start = pages.startOf(page)
-        val hidden = withheldFromSpeech(context, secretField)
-        val words = slots.take(shownCandidates.size).mapIndexed { i, slot ->
-            val candidate = shownCandidates[i]
-            val note = if (showComment) comment(candidate) else ""
-            val said = listOf(candidate.label, note).filter { it.isNotEmpty() }.joinToString("，")
-            SpokenNode(
-                bounds = slot,
-                name = if (hidden) context.getString(R.string.key_spoken_hidden) else said,
-                click = { listener?.onCandidateSelected(start + i) },
-                longClick = if (hidden) null else ({ pressLong(start + i, slot) }),
-                selected = i == shownHighlight,
-                content = listOf(candidate.text, said)
-            )
-        }
-        val back = arrow(leftArrow, page > 0, R.string.candidates_spoken_previous, ::prevPage)
-        val more = !fitsOnOnePage() && pages.start(page + 1) != null
-        val forward = arrow(rightArrow, more, R.string.candidates_spoken_next, ::nextPage)
-        val expand = arrow(expandRect, true, R.string.candidates_spoken_expand) { listener?.onExpand() }
-        val typing = SpokenNode(
-            bounds = RectF(leftArrow.right, 0f, rightArrow.left, height.toFloat()),
-            name = if (hidden) context.getString(R.string.key_spoken_hidden) else preedit,
-            click = { listener?.onExpand() },
-            content = listOf("typing", preedit)
-        ).takeIf { candidates.isEmpty() && preedit.isNotEmpty() }
-        return listOfNotNull(back, typing) + words + listOfNotNull(forward, expand)
-    }
-
-    private fun arrow(area: RectF, shown: Boolean, name: Int, press: () -> Unit): SpokenNode? =
-        SpokenNode(area, context.getString(name), press).takeIf { shown && !area.isEmpty }
-
-    private fun pressLong(index: Int, slot: RectF) {
-        val origin = IntArray(2).also(::getLocationOnScreen)
-        val word = candidates.getOrNull(index) ?: return
-        listener?.onCandidateLongPress(index, word.text, origin[0] + slot.centerX(), origin[1] + slot.centerY())
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {

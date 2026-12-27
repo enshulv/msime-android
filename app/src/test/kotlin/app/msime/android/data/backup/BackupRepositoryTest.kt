@@ -12,23 +12,16 @@ import app.msime.android.settings.SettingsTransfer
 import app.msime.android.testing.FakeContext
 import java.io.ByteArrayOutputStream
 import java.io.File
-import java.io.IOException
 import java.util.zip.ZipFile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-private class Device(
-    val userData: FakeUserData? = FakeUserData(),
-    val skins: FakeSkins? = null,
-    settingsWritable: Boolean = true
-) {
+private class Device(val userData: FakeUserData? = FakeUserData()) {
     val context = FakeContext()
     val values get() = context.preferences("msime_settings").values
     val files = scratch()
@@ -46,19 +39,18 @@ private class Device(
             SettingEntry(key, key, key, SettingScope.APP, control, null, "", "", emptyList(), "", "", offline)
         }
     val repository = BackupRepository(
-        SettingsTransfer(SettingsStore(context), { if (settingsWritable) it() else throw IOException() }, catalog),
+        SettingsTransfer(SettingsStore(context), { it() }, catalog),
         BackupLocations(files, models, scratch()),
         SecretBindings(vault, SettingsStore(context)),
         userData,
         statistics,
-        dictionaries,
-        skins = skins
+        dictionaries
     )
 
     fun export(includeModels: Boolean = false): File {
         val target = scratch().resolve("out.zip")
         val bytes = ByteArrayOutputStream()
-        assertNotNull(repository.export(bytes, includeModels))
+        assertTrue(repository.export(bytes, includeModels))
         target.writeBytes(bytes.toByteArray())
         return target
     }
@@ -86,34 +78,6 @@ private class FakeUserData : UserDataPort {
         if (failMerge) return false
         words.addAll(snapshot.readText().split("\n"))
         return true
-    }
-}
-
-private class FakeSkins : SkinsPort {
-    val held = mutableMapOf<String, String>()
-    val restored = mutableListOf<Map<String, String>?>()
-    var outcome = SkinCounts()
-    var leftOut: Int? = 0
-    var onRestorer: () -> Unit = {}
-    val settingsRestored = mutableListOf<Boolean>()
-
-    override fun export(directory: File): Int? {
-        directory.put("index.json", "[]")
-        held.forEach { (name, text) -> directory.put(name, text) }
-        return leftOut
-    }
-
-    override fun restorer(mode: RestoreMode): (File?, Boolean) -> SkinCounts {
-        onRestorer()
-        return { directory, applied ->
-            settingsRestored.add(applied)
-            restored.add(
-                directory?.listFiles().orEmpty().associate {
-                    it.name to it.readText()
-                }.takeIf { directory != null }
-            )
-            outcome
-        }
     }
 }
 
@@ -322,7 +286,7 @@ class BackupRepositoryTest {
     fun aFailingExportWritesNothingToTheDestination() {
         val target = Device().apply { userData!!.failExport = true }
         val out = ByteArrayOutputStream()
-        assertNull(target.repository.export(out, false))
+        assertFalse(target.repository.export(out, false))
         assertEquals(0, out.size())
     }
 
@@ -373,88 +337,5 @@ class BackupRepositoryTest {
         val same = Device().apply { values["sync.webdav_url"] = "https://new.example/other" }
         assertTrue(same.vault.save("sync.webdav_password", "hunter2", "https://new.example/other"))
         assertEquals(emptyList<Refill>(), (same.repository.restore(source, RestoreMode.FILE) as Restore.Done).refill)
-    }
-
-    @Test
-    fun skinsTravelUnderTheirOwnFolderAndComeBackToTheLibrary() {
-        val source = Device(skins = FakeSkins().apply { held["1.json"] = "{}" })
-        val archive = source.export()
-        assertTrue(names(archive).containsAll(listOf("skins/index.json", "skins/1.json")))
-
-        val target = Device(skins = FakeSkins().apply { outcome = SkinCounts(failed = 1, full = 2) })
-        val result = target.repository.restore(archive, RestoreMode.FILE) as Restore.Done
-
-        assertEquals(listOf(mapOf("index.json" to "[]", "1.json" to "{}")), target.skins!!.restored)
-        assertEquals(1 to 2, result.skins.failed to result.skins.full)
-        assertTrue(result.failed.isEmpty())
-        assertTrue(BackupContent.SKINS in source.repository.contents(includeModels = false))
-    }
-
-    @Test
-    fun theLibraryIsAskedToRestoreBeforeSettingsChange() {
-        val source = Device(skins = FakeSkins()).apply { values["a.text"] = "备份" }.export()
-        val skins = FakeSkins()
-        val target = Device(skins = skins).apply { values["a.text"] = "本机" }
-        var seen: Any? = null
-        skins.onRestorer = { seen = target.values["a.text"] }
-
-        target.repository.restore(source, RestoreMode.FILE)
-
-        assertEquals("本机", seen)
-        assertEquals("备份", target.values["a.text"])
-    }
-
-    @Test
-    fun theLibraryIsToldWhetherTheSettingsWereRestored() {
-        val source = Device(skins = FakeSkins()).apply { values["a.text"] = "备份" }.export()
-        val working = FakeSkins()
-        val failing = FakeSkins()
-
-        Device(skins = working).repository.restore(source, RestoreMode.FILE)
-        val result = Device(skins = failing, settingsWritable = false).repository.restore(source, RestoreMode.FILE)
-
-        assertEquals(listOf(true), working.settingsRestored)
-        assertEquals(listOf(false), failing.settingsRestored)
-        assertEquals(listOf(RestoreStep.SETTINGS), (result as Restore.Done).failed)
-    }
-
-    @Test
-    fun skinsLeftOutAreReportedWithTheRestBackedUp() {
-        val source = Device(skins = FakeSkins().apply { leftOut = 2 }).apply { values["a.text"] = "甲" }
-        val bytes = ByteArrayOutputStream()
-
-        assertEquals(Written(skinsLeftOut = 2), source.repository.export(bytes, false))
-
-        val file = scratch().resolve("out.zip").apply { writeBytes(bytes.toByteArray()) }
-        assertTrue("settings.json" in names(file))
-    }
-
-    @Test
-    fun skinsThatCannotBeWrittenFailTheExport() {
-        val source = Device(skins = FakeSkins().apply { leftOut = null })
-        val out = ByteArrayOutputStream()
-
-        assertNull(source.repository.export(out, false))
-        assertEquals(0, out.size())
-    }
-
-    @Test
-    fun aBackupWithoutSkinsRestoresAndSaysSoToTheLibrary() {
-        val target = Device(skins = FakeSkins())
-
-        target.repository.restore(Device().export(), RestoreMode.FILE)
-
-        assertEquals(listOf<Map<String, String>?>(null), target.skins!!.restored)
-    }
-
-    @Test
-    fun withoutALibraryASnapshotCarryingSkinsStillRestoresTheRest() {
-        val archive = Device(skins = FakeSkins()).apply { values["a.text"] = "甲" }.export()
-        val target = Device()
-
-        val result = target.repository.restore(archive, RestoreMode.SYNC)
-
-        assertTrue(result is Restore.Done)
-        assertEquals("甲", target.values["a.text"])
     }
 }

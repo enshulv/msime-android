@@ -43,22 +43,6 @@ class LegacyCleanupTest {
         assertTrue(journal.exists())
     }
 
-    @Test
-    fun aKindThatFailedKeepsTheOldDataUntilItIsGivenUp() {
-        upgradeRecords(context).edit().remove("done_WORDS").putString("failed_WORDS", "IOException").commit()
-        val journal = put("bootstrap/state/user/msime_user.db")
-
-        assertFalse(removeReleasedData(context, old.files))
-        assertTrue(journal.exists())
-
-        val upgrade = LegacyFixture(old.files, upgradeRecords(context)).upgrade()
-        upgrade.forsake(Category.WORDS)
-        upgrade.retry()
-
-        assertFalse(upgrade.pending())
-        assertTrue(removeReleasedData(context, old.files))
-    }
-
     private fun put(path: String) = File(old.files, path).apply {
         parentFile?.mkdirs()
         writeText("x")

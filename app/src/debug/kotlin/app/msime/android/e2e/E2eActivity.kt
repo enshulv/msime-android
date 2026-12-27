@@ -71,6 +71,8 @@ class E2eActivity : Activity() {
         super.onCreate(savedInstanceState)
         fieldName = intent.getStringExtra("field") ?: "text"
         nonce = intent.getStringExtra("nonce") ?: ""
+        // manual：页面自己不调 showSoftInput，键盘只能像用户那样点输入框唤出
+        keyboardShown = intent.getBooleanExtra("manual", false)
         val field = requireNotNull(FIELDS[fieldName]) { "unknown field $fieldName" }
         stateFile = File(filesDir, "e2e_state.json")
         if (fieldName == NO_EDITOR) {

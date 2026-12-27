@@ -16,7 +16,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.concurrent.Executor
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -56,7 +56,7 @@ class PhraseWeightRoundTripTest {
 
         fun archive(): File {
             val bytes = ByteArrayOutputStream()
-            assertNotNull(repository.export(bytes, false))
+            assertTrue(repository.export(bytes, false))
             return scratch().resolve("out.zip").also { it.writeBytes(bytes.toByteArray()) }
         }
     }

@@ -13,11 +13,8 @@ object DocumentPage {
     const val PRIVACY = "privacy"
 
     private const val DIRECTORY = "notices"
-    private const val TABLES = "helpcode"
     private const val REGISTRY = "assets.toml"
     private val COMMENT = Regex("""(?s)<!--.*?-->\s*""")
-    private val BLANK_LINES = Regex("""\n\s*\n""")
-    private const val VIEW_LENGTH = 4000
 
     fun title(document: String): Int = when (document) {
         HELP -> R.string.quick_start
@@ -55,36 +52,12 @@ object DocumentPage {
 
     private fun licenses(context: Context): List<Pair<String, String>> {
         val files = context.assets.list(DIRECTORY).orEmpty().sorted()
-        val tableNotices = context.assets.list(TABLES).orEmpty().filter { it.endsWith(".md") }.sorted()
-        fun open(path: String) = context.assets.open(path).bufferedReader().use { it.readText() }
-        fun read(name: String) = open("$DIRECTORY/$name")
+        fun read(name: String) = context.assets.open("$DIRECTORY/$name").bufferedReader().use { it.readText() }
         val components = if (REGISTRY in files) {
             Notices.assets(read(REGISTRY)).map { it.path.substringAfterLast('/') to component(context, it) }
         } else {
             emptyList()
         }
-        val paths = (files - REGISTRY).map { it to "$DIRECTORY/$it" } +
-            tableNotices.map { "$TABLES/$it" to "$TABLES/$it" }
-        val texts = paths.flatMap { (name, path) ->
-            pieces(open(path).replace(COMMENT, "")).mapIndexed { index, piece ->
-                (if (index == 0) name else "") to piece
-            }
-        }
-        return texts + components
-    }
-
-    private fun pieces(text: String): List<String> {
-        val pieces = mutableListOf<String>()
-        val piece = StringBuilder()
-        for (paragraph in text.split(BLANK_LINES).flatMap { it.chunked(VIEW_LENGTH) }) {
-            if (piece.isNotEmpty() && piece.length + paragraph.length > VIEW_LENGTH) {
-                pieces.add(piece.toString())
-                piece.clear()
-            }
-            if (piece.isNotEmpty()) piece.append("\n\n")
-            piece.append(paragraph)
-        }
-        if (piece.isNotEmpty()) pieces.add(piece.toString())
-        return pieces
+        return (files - REGISTRY).map { it to read(it).replace(COMMENT, "") } + components
     }
 }

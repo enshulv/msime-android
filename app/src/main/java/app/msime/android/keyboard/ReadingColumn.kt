@@ -8,13 +8,9 @@ import android.content.Context
 import android.content.res.Configuration
 import android.util.AttributeSet
 import android.view.Gravity
-import android.view.View
-import android.view.accessibility.AccessibilityEvent
-import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import app.msime.android.R
 import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 
@@ -25,28 +21,6 @@ class ReadingColumn @JvmOverloads constructor(context: Context, attrs: Attribute
     private val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private var shown: List<String> = emptyList()
     var onPick: (Int) -> Unit = {}
-    var secretField = false
-
-    private val speech = object : AccessibilityDelegate() {
-        private val withheld get() = withheldFromSpeech(context, secretField)
-
-        override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
-            super.onInitializeAccessibilityNodeInfo(host, info)
-            if (!withheld) return
-            info.text = context.getString(R.string.key_spoken_hidden)
-            info.contentDescription = info.text
-        }
-
-        override fun onInitializeAccessibilityEvent(host: View, event: AccessibilityEvent) {
-            super.onInitializeAccessibilityEvent(host, event)
-            if (!withheld) return
-            event.text.clear()
-            event.contentDescription = context.getString(R.string.key_spoken_hidden)
-        }
-
-        override fun dispatchPopulateAccessibilityEvent(host: View, event: AccessibilityEvent): Boolean =
-            withheld || super.dispatchPopulateAccessibilityEvent(host, event)
-    }
     private var itemHeight = usualItemHeight()
 
     init {
@@ -64,7 +38,6 @@ class ReadingColumn @JvmOverloads constructor(context: Context, attrs: Attribute
             val view = TextView(context)
             view.text = item.label
             view.contentDescription = item.description
-            view.accessibilityDelegate = speech
             view.gravity = Gravity.CENTER
             view.textSize = TEXT_SP
             view.typeface = Fonts.regular(context)

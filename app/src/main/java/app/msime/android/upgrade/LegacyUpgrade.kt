@@ -37,8 +37,7 @@ enum class Category {
     APP_MODES,
     SKINS,
     SKIN_CHOICES,
-    STATISTICS,
-    DICTIONARIES
+    STATISTICS
 }
 
 interface UserDataTarget : AutoCloseable {
@@ -52,11 +51,7 @@ interface UserDataTarget : AutoCloseable {
 
     fun builtInNow(snapshot: File): Int = 0
 
-    fun inCodeTable(dictionary: String, code: String, word: String): Boolean = false
-
     fun persist(): Boolean = true
-
-    fun keepSwitchedOff(words: File, name: String, source: String): Boolean = false
 
     override fun close() {}
 }
@@ -112,10 +107,6 @@ private const val IN_FLIGHT = "upgrade-in-flight"
 private const val CLOSED_BY_FAILURE = "closed_by_failure"
 private val AT_START = setOf(Category.SETTINGS, Category.RECENTS, Category.APP_MODES)
 
-internal fun keepsFailedKinds(state: SharedPreferences): Boolean = Category.values().any {
-    state.contains("failed_${it.name}") && !state.getBoolean("forsaken_${it.name}", false)
-}
-
 internal fun releasedDataSettled(state: SharedPreferences): Boolean =
     state.getBoolean(NO_LEGACY_DATA, false) || Category.values().all {
         state.getBoolean("done_${it.name}", false) || state.contains("failed_${it.name}")
@@ -124,15 +115,13 @@ internal fun releasedDataSettled(state: SharedPreferences): Boolean =
 private fun recordedLeftBehind(state: SharedPreferences): Set<String> = state.getStringSet(UNSUPPORTED, null).orEmpty()
 
 internal fun recordedContentLeftBehind(state: SharedPreferences, legacy: LegacyData): List<String> {
-    val unread = state.contains("failed_${Category.PHRASES.name}") &&
-        !state.getBoolean("forsaken_${Category.PHRASES.name}", false) && legacy.phraseTables.isDirectory
-    val skins = listOf(Category.SKINS, Category.SKIN_CHOICES)
-        .any { state.contains("failed_${it.name}") && !state.getBoolean("forsaken_${it.name}", false) }
+    val unread = state.contains("failed_${Category.PHRASES.name}") && legacy.phraseTables.isDirectory
+    val skins = listOf(Category.SKINS, Category.SKIN_CHOICES).any { state.contains("failed_${it.name}") }
     return recordedLeftBehind(state).toList() +
         listOfNotNull("disabled_phrases:?".takeIf { unread }, "skins_unfinished:?".takeIf { skins })
 }
 
-class LegacyUpgrade internal constructor(
+class LegacyUpgrade(
     private val files: File,
     private val cache: File,
     private val settings: SharedPreferences,
@@ -145,8 +134,7 @@ class LegacyUpgrade internal constructor(
     private val layoutName: String,
     private val skinNames: SkinNames,
     private val factoryPhrases: Set<String>,
-    private val sending: SendingRules,
-    private val readDictionary: DictionaryReader = ::readEntries
+    private val sending: SendingRules
 ) {
     private val legacy = LegacyData(files)
     private val scratch = File(cache, "upgrade/" + UUID.randomUUID())
@@ -154,8 +142,8 @@ class LegacyUpgrade internal constructor(
 
     fun hasReleasedData(): Boolean = legacy.present()
 
-    fun pending(): Boolean = !state.getBoolean(NO_LEGACY_DATA, false) &&
-        (Category.values().any { !done(it) && !forsook(it) } || copiesDue())
+    fun pending(): Boolean =
+        !state.getBoolean(NO_LEGACY_DATA, false) && (Category.values().any { !done(it) } || copiesDue())
 
     private fun copiesDue(): Boolean = state.getBoolean(COPIES_OWED, false) && legacy.present() && settingsReadable()
 
@@ -164,7 +152,7 @@ class LegacyUpgrade internal constructor(
     fun settled(): Boolean = releasedDataSettled(state)
 
     fun retry() {
-        val failed = unforsaken()
+        val failed = failures().keys
         val skipped = attempts.skippedKinds().map(Category::valueOf)
         val editor = state.edit()
         for (category in failed) editor.remove(failed(category))
@@ -177,22 +165,12 @@ class LegacyUpgrade internal constructor(
 
     fun skipped(): Int = attempts.skippedRecords()
 
-    fun unforsaken(): List<Category> = failures().keys.filterNot(::forsook).sorted()
-
-    private fun forsook(category: Category): Boolean = state.getBoolean(forsaken(category), false)
-
-    fun held(category: Category): Int? = heldIn(category, legacy, scratch)
-
-    fun forsake(category: Category) {
-        state.edit().putBoolean(forsaken(category), true).commit()
-    }
-
     internal fun forgiveAfterUpdate() {
         if (!attempts.newBuild(build) || !legacy.present()) return
         val editor = state.edit()
         for (kind in attempts.skippedKinds()) editor.remove("done_$kind")
         if (Category.WORDS.name in attempts.skippedKinds()) editor.remove(COPYING)
-        for (category in Category.values().filter { paused(it) && !forsook(it) }) {
+        for (category in Category.values().filter(::paused)) {
             editor.remove(failed(category)).remove(failureCount(category))
         }
         editor.commit()
@@ -203,7 +181,7 @@ class LegacyUpgrade internal constructor(
 
     internal fun reopenFailed() {
         val editor = state.edit()
-        for (category in Category.values().filterNot { it in AT_START || done(it) || paused(it) || forsook(it) }) {
+        for (category in Category.values().filterNot { it in AT_START || done(it) || paused(it) }) {
             editor.remove(failed(category))
         }
         editor.commit()
@@ -403,8 +381,7 @@ class LegacyUpgrade internal constructor(
             attempt(Category.TRANSLATIONS) { translations() },
             attempt(Category.SKINS) { skinLibrary() },
             attempt(Category.SKIN_CHOICES) { skinChoices() },
-            attempt(Category.STATISTICS) { statistics() },
-            attempt(Category.DICTIONARIES) { dictionaries() }
+            attempt(Category.STATISTICS) { statistics() }
         )
     }
 
@@ -532,10 +509,11 @@ class LegacyUpgrade internal constructor(
             private set
 
         fun stage(target: UserDataTarget) {
+            val (export, verdict) = exportOrNull(bytes)
+            result = verdict
+            if (export == null) return
             try {
-                val (export, verdict) = exportOrNull(bytes, target::inCodeTable)
-                result = verdict
-                if (export != null) plan(export, target)
+                plan(export, target)
             } catch (error: Throwable) {
                 abandon()
             }
@@ -625,7 +603,6 @@ class LegacyUpgrade internal constructor(
     }
 
     private fun listLeftBehind() {
-        unlist(listed().filter { it.startsWith("collections:") }.toSet())
         list(LeftBehind(legacy, files, scratch, released).items())
         if (settingsReadable()) unlist(setOf(SETTINGS_UNREADABLE))
     }
@@ -666,37 +643,19 @@ class LegacyUpgrade internal constructor(
         if (items.isNotEmpty()) state.edit().putStringSet(UNSUPPORTED, listed() + items).commit()
     }
 
-    private fun heldBySwitchedOff(deleted: Collection<PinyinWord>): Set<PinyinWord> =
-        heldBySwitchedOff(deleted, { switchedOffDictionaries(legacy.collections) }, readDictionary)
-
-    private fun dictionaries(): Prepared {
-        val steps = switchedOffDictionaries(legacy.collections).mapNotNull { dictionary ->
-            scratch.mkdirs()
-            val file = File(scratch, "dictionary-${dictionary.id}.$SEED_EXTENSION")
-            val entries = runCatching { writeSeedText(dictionary, readDictionary, file) }.getOrNull()
-            if (entries == null) {
-                list(listOf("broken_collection:${dictionary.name}"))
-                return@mapNotNull null
-            }
-            if (entries == 0) return@mapNotNull null
-            Step(file, entries) { it.keepSwitchedOff(file, dictionary.name, "legacy:${dictionary.id}") }
-        }
-        if (steps.isEmpty()) return nothingToApply(Category.DICTIONARIES)
-        return Prepared(Category.DICTIONARIES, steps)
-    }
-
     private fun words(): Prepared {
         if (!legacy.journal.isFile) return nothingToApply(Category.WORDS)
         val preferences = runCatching { legacy.preferences() }.getOrNull()
-        val wubi = preferences?.let(::wubiDictionary)
+        val wubi = preferences?.let {
+            when (it.optString("wubi_profile")) {
+                "wubi98" -> "wubi98"
+                "wubixsj" -> "wubixsj"
+                else -> "wubi"
+            }
+        }
         val manual = runCatching { manualWords(legacy, scratch) }.getOrDefault(emptySet())
         val shuangpin = preferences?.let { runCatching { oldShuangpinReadings(it) }.getOrNull() }
-        val (journalled, positions) = readingCopy(legacy.journal, scratch) { it.operations() to it.positions() }
-        val deleted = journalled.filter { it.deleted && it.dictionary == "pinyin" }
-        val held = heldBySwitchedOff(deleted.map { PinyinWord(it.key, it.value) })
-        val operations = journalled.filterNot {
-            it.deleted && it.dictionary == "pinyin" && PinyinWord(it.key, it.value) in held
-        }
+        val (operations, positions) = readingCopy(legacy.journal, scratch) { it.operations() to it.positions() }
         val ordered = legacy.lexicon()?.let { lexicon ->
             runCatching {
                 readingCopy(lexicon, scratch) {
@@ -710,7 +669,7 @@ class LegacyUpgrade internal constructor(
             if (plan.unconverted > 0) list(listOf("positions_unconverted:${plan.unconverted}"))
             return merging(Category.WORDS, "words", plan.copies)
         }
-        oweCopies(preferences == null && plan.respellable > 0)
+        oweCopies(preferences == null && plan.respellable)
         val lists = wordLists("words", plan.ranked)
         val merges = snapshots("words", plan.records)
         if (plan.skipped > 0) list(listOf("words_skipped:${plan.skipped}"))
@@ -873,8 +832,7 @@ class LegacyUpgrade internal constructor(
         val latest = runCatching {
             readingCopy(legacy.journal, scratch) { journal -> journal.operations().maxOfOrNull { it.updatedAt } }
         }.getOrNull() ?: 0L
-        val records = planPending(requests, operations, latest + 1, ::heldBySwitchedOff)
-        return merging(Category.PENDING, "pending", records)
+        return merging(Category.PENDING, "pending", planPending(requests, operations, latest + 1))
     }
 
     private fun helpcodes(): Prepared {
@@ -990,7 +948,7 @@ class LegacyUpgrade internal constructor(
     }
 
     private fun attempt(category: Category, prepare: () -> Prepared): Prepared? {
-        if (done(category) || paused(category) || forsook(category)) return null
+        if (done(category) || paused(category)) return null
         if (category == Category.SECRETS && !done(Category.SETTINGS)) {
             if (Category.SETTINGS in failures()) {
                 state.edit().putString(failed(category), WAITING_SETTINGS).commit()
@@ -1063,8 +1021,6 @@ class LegacyUpgrade internal constructor(
     }
 
     private fun failed(category: Category): String = "failed_${category.name}"
-
-    private fun forsaken(category: Category): String = "forsaken_${category.name}"
 
     private fun failureCount(category: Category): String = "fails_${category.name}"
 }

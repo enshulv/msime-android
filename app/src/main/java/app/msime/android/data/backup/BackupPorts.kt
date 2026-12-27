@@ -22,18 +22,6 @@ interface DictionaryPort {
     fun import(files: List<File>): DictionaryImport
 }
 
-data class SkinCounts(val failed: Int = 0, val full: Int = 0)
-
-interface SkinsPort {
-    fun export(directory: File): Int?
-
-    fun restorer(mode: RestoreMode): (File?, Boolean) -> SkinCounts
-}
-
-interface SkinsSource {
-    val skins: SkinsPort
-}
-
 data class Refill(val id: String, val host: String?)
 
 fun interface SecretsPort {

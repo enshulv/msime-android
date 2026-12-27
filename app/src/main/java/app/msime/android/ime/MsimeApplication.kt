@@ -2,9 +2,6 @@ package app.msime.android.ime
 
 import android.content.Context
 import app.msime.android.credentials.CredentialEditor
-import app.msime.android.data.backup.SkinsPort
-import app.msime.android.data.backup.SkinsSource
-import app.msime.android.home.SkinBackup
 import app.msime.android.settings.ReleasedGapSource
 import app.msime.android.settings.ReleasedGaps
 import app.msime.android.settings.SettingsStore
@@ -13,10 +10,7 @@ import app.msime.android.upgrade.UpgradingApplication
 
 open class MsimeApplication :
     UpgradingApplication(),
-    ReleasedGapSource,
-    SkinsSource {
-    override val skins: SkinsPort get() = SkinBackup(this)
-
+    ReleasedGapSource {
     override fun releasedGaps(context: Context): ReleasedGaps = releasedGapsOf(context)
 
     override val secrets = SecretSaver { id, oldAddress, secret ->

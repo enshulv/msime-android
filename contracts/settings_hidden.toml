@@ -76,7 +76,6 @@ keys = [
     "sync.backend",
     "sync.enabled",
     "sync.include_models",
-    "sync.include_skins",
     "sync.keep_snapshots",
     "sync.s3_access_key",
     "sync.s3_secret_key",

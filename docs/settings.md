@@ -244,7 +244,6 @@
 | `sync.backend` | off | off, webdav, s3 | 同步后端 | [backup-and-sync](features/backup-and-sync.md) |
 | `sync.enabled` | 关 |  | 同步 | [backup-and-sync](features/backup-and-sync.md) |
 | `sync.include_models` | 关 |  | 快照包含模型 | [backup-and-sync](features/backup-and-sync.md) |
-| `sync.include_skins` | 关 |  | 同步带皮肤 | [backup-and-sync](features/backup-and-sync.md) |
 | `sync.keep_snapshots` | 5 | 1 到 20 | 保留快照份数 | [backup-and-sync](features/backup-and-sync.md) |
 | `sync.s3_access_key` |  |  | S3 AccessKey | [backup-and-sync](features/backup-and-sync.md) |
 | `sync.s3_bucket` | 空 |  | S3 桶 | [backup-and-sync](features/backup-and-sync.md) |
