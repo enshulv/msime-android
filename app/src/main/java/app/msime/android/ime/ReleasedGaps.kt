@@ -38,9 +38,9 @@ private val GROUPS = mapOf(
             "shuangpin_copies_owed",
             "phrase_slots",
             "positions_unconverted",
-            "disabled_phrases",
             "broken_phrase_table",
-            "phrase_positions"
+            "packs_off",
+            "phrase_tables_merged"
         ),
     R.string.released_gap_account to listOf("account", "guest_mode"),
     R.string.released_gap_services to listOf("asr", "polish", "feature", "translation_ai"),
@@ -127,6 +127,7 @@ internal fun categoryName(category: Category): Int = when (category) {
     Category.STATISTICS -> R.string.released_data_statistics
     Category.SKINS -> R.string.released_data_skins
     Category.SKIN_CHOICES -> R.string.released_data_skin_choices
+    Category.PACKS -> R.string.released_data_packs
     Category.DICTIONARIES -> R.string.released_data_dictionaries
 }
 

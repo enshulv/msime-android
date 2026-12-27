@@ -214,6 +214,10 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
 
     fun itemCount(): Int = pageView.itemCount()
 
+    var page: Int
+        get() = pageView.shownPage
+        set(value) = pageView.turnTo(value)
+
     private fun dp(value: Float): Int = Math.round(value * resources.displayMetrics.density)
 
     private fun pill(color: Int, radius: Int): GradientDrawable {
@@ -287,6 +291,13 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         }
 
         fun itemCount(): Int = items.size
+
+        val shownPage: Int get() = page
+
+        fun turnTo(wanted: Int) {
+            page = wanted.coerceIn(0, pageCount() - 1)
+            invalidate()
+        }
 
         fun pageCount(): Int = maxOf(1, (items.size + pageSize - 1) / pageSize)
 

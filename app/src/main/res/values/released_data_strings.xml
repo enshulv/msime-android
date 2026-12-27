@@ -41,6 +41,7 @@
     <string name="released_data_recents">最近使用</string>
     <string name="released_data_modes">按应用记忆</string>
     <string name="released_data_statistics">打字统计</string>
+    <string name="released_data_packs">插件包</string>
     <string name="released_data_looks">应用配色和候选窗配色没有接过来</string>
     <string name="released_data_notes">常用语的 %1$s 条备注没有接过来</string>
     <string name="released_data_categories">常用语的 %1$s 个分类没有接过来</string>
@@ -132,13 +133,11 @@
     <string name="released_data_waiting_settings">“%1$s”还没轮到：要等设置导入完，下次启动接着试</string>
     <string name="released_data_broken_file">旧文件 %1$s 读不出来，里面的设置按默认处理，原文件没动</string>
     <string name="released_data_broken_device">旧文件 %1$s 读不出来，里面的设置按默认处理，原文件没动。因为读不出旧版的无痕设置，学习和剪贴板历史先关着，要用请打开</string>
-    <string name="released_data_disabled_phrases">有 %1$s 个停用的短语表没有加进来：%2$s。旧文件还在</string>
     <string name="released_data_how_to_export">旧版还在的话：打开旧版的「备份与恢复」，点「导出备份」，再回到这里选那个文件。卸载旧版前先导出。</string>
-    <string name="released_data_name_gap">、</string>
-    <string name="released_data_add_phrases">加进来</string>
-    <string name="released_data_broken_phrase_table">有 %1$s 个短语表读不出来，没有搬，旧文件没动</string>
+    <string name="released_data_packs_off">有 %1$s 个插件包搬进了「我的插件」，都没有启用。读不出原来开着哪些，要用的话在那里开启</string>
+    <string name="released_data_phrase_tables_merged">原来开着的 %1$s 个短语表早先已经并进快捷短语，「我的插件」里同名的保持关闭</string>
+    <string name="released_data_broken_phrase_table">有 %1$s 个短语表读不出来，没有启用，旧文件没动</string>
     <string name="released_data_broken_helpcode_pack">有 %1$s 个辅助码表读不出来，没有搬，旧文件没动</string>
-    <string name="released_data_phrase_positions">短语表里有 %1$s 条指定了候选位置，位置没有沿用</string>
     <string name="released_data_nine_key_symbols">自定义的九键符号表（%1$s 张）没有搬</string>
     <string-array name="released_factory_phrases" translatable="false">
         <item>好的，收到</item>
@@ -174,7 +173,6 @@
     <string name="released_data_ai_key_unplaced">有一个 AI 密钥分不清属于哪个服务，没有带过来，请重新填写</string>
     <string name="released_data_old_settings_unreadable">旧版的设置文件读不出：外观主题、自定义翻译服务和九宫格符号有没有改过没法清点，旧文件原样保留</string>
     <string name="released_data_shuangpin_owed">读不出旧版设置，不知道你是否用双拼。固定过位置的词在全拼上已经固定好，双拼键位上的还没有；旧设置读得出时会自动补上</string>
-    <string name="released_data_unsorted_phrases">有 %1$s 个短语表没有加进来：%2$s。读不出原来开着哪些，要用的话点下面加进来</string>
     <string name="released_data_retry_first">还有没搬成的内容，先重试。确实不要了，逐项点「不要了」之后才能清理旧版数据。</string>
     <string name="released_data_forsake">「%1$s」不要了</string>
     <string name="released_data_dictionaries">停用的词库</string>

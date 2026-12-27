@@ -179,6 +179,9 @@ PunctuationNative = [
     "nativePunctuationDeleted",
     "nativeResetPunctuation",
 ]
+PackPhrasesNative = [
+    "nativeSetPackPhrases",
+]
 ZhuyinNative = [
     "nativeZhuyinActive",
     "nativeZhuyinKey",

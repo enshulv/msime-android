@@ -269,6 +269,60 @@ void place_phrase_hints(Items &list, const Items &hints, size_t page) {
     }
 }
 
+bool keeps_its_rank(const Item &item) {
+    return is_fixed(item) || item.role == Role::Cloud || item.role == Role::Assisted;
+}
+
+void place_numbered(Items &list, std::vector<std::pair<Candidate, int>> numbered, size_t page, size_t ahead) {
+    if (numbered.empty()) return;
+    for (auto &row : numbered) {
+        if (row.second <= 0) row.second = static_cast<int>(page);
+    }
+    std::stable_sort(numbered.begin(), numbered.end(),
+                     [](const auto &a, const auto &b) { return a.second < b.second; });
+    Items incoming;
+    std::vector<size_t> targets;
+    std::vector<char> moved(list.size(), 0);
+    for (auto &row : numbered) {
+        Candidate &candidate = row.first;
+        const int rank = row.second;
+        const size_t target = static_cast<size_t>(rank) > ahead + 1 ? static_cast<size_t>(rank) - ahead - 1 : 0;
+        const auto same = std::find_if(list.begin(), list.end(),
+                                       [&](const Item &item) { return item.candidate.text == candidate.text; });
+        if (same != list.end()) {
+            const size_t at = static_cast<size_t>(same - list.begin());
+            if (keeps_its_rank(*same) || at <= target) continue;
+            moved[at] = 1;
+        }
+        incoming.push_back({std::move(candidate), Role::Phrase});
+        targets.push_back(target);
+    }
+    Items movable;
+    std::vector<std::pair<size_t, Item>> pinned;
+    for (size_t i = 0; i < list.size(); ++i) {
+        if (keeps_its_rank(list[i]))
+            pinned.emplace_back(i, std::move(list[i]));
+        else if (!moved[i])
+            movable.push_back(std::move(list[i]));
+    }
+    Items out;
+    size_t next = 0, word = 0, held = 0;
+    while (next < incoming.size() || word < movable.size() || held < pinned.size()) {
+        const size_t slot = out.size();
+        if (held < pinned.size() && pinned[held].first <= slot)
+            out.push_back(std::move(pinned[held++].second));
+        else if (next < incoming.size() && targets[next] <= slot)
+            out.push_back(std::move(incoming[next++]));
+        else if (word < movable.size())
+            out.push_back(std::move(movable[word++]));
+        else if (next < incoming.size())
+            out.push_back(std::move(incoming[next++]));
+        else
+            out.push_back(std::move(pinned[held++].second));
+    }
+    list = std::move(out);
+}
+
 size_t first_word_of(const Items &list) {
     const auto found =
         std::find_if(list.begin(), list.end(), [](const Item &item) { return item.role == Role::Ordinary; });
@@ -411,6 +465,7 @@ std::vector<Candidate> arrange(MixedSources sources, const MixedContext &context
         place_at_page_end(list, {std::move(candidate), Role::Assisted}, context, page);
 
     append(list, symbols, 1);
+    place_numbered(list, std::move(sources.numbered), page, sources.literal ? 1 : 0);
 
     std::vector<Candidate> out;
     out.reserve(list.size() + 1);

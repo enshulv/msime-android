@@ -1,6 +1,5 @@
-package app.msime.android.upgrade
+package app.msime.android.packs
 
-private val BARE_KEY = Regex("[A-Za-z0-9_-]")
 private val INTEGER = Regex("[+-]?(0|[1-9](_?[0-9])*)")
 private const val BLANKS = " \t"
 private const val VALUE_END = ",]}\n\r#"
@@ -9,8 +8,9 @@ private const val SHORT_UNICODE = 4
 private const val LONG_UNICODE = 8
 private const val HEX = 16
 private const val DEEPEST = 16
+private const val LONGEST_SCALAR = 64
 
-internal fun parseToml(text: String): Map<String, Any> = TomlReader(text.removePrefix("\uFEFF")).document()
+fun parseToml(text: String): Map<String, Any> = TomlReader(text.removePrefix("\uFEFF")).document()
 
 private class TomlReader(private val text: String) {
     private var at = 0
@@ -76,7 +76,7 @@ private class TomlReader(private val text: String) {
 
                 else -> {
                     val start = at
-                    while (at < text.length && BARE_KEY.matches(text[at].toString())) at++
+                    while (at < text.length && isBare(text[at])) at++
                     require(at > start)
                     text.substring(start, at)
                 }
@@ -86,6 +86,9 @@ private class TomlReader(private val text: String) {
             at++
         }
     }
+
+    private fun isBare(char: Char): Boolean =
+        char in 'A'..'Z' || char in 'a'..'z' || char in '0'..'9' || char == '_' || char == '-'
 
     private fun value(depth: Int): Any {
         require(depth < DEEPEST)
@@ -134,6 +137,7 @@ private class TomlReader(private val text: String) {
         val start = at
         while (at < text.length && text[at] !in VALUE_END) at++
         val word = text.substring(start, at).trim()
+        require(word.length <= LONGEST_SCALAR)
         return when {
             word == "true" -> true
             word == "false" -> false
