@@ -52,14 +52,18 @@ class LegacyExportTest {
         damage: Boolean = false,
         words: ByteArray = dictionary(overlay("泥嚎", true), overlay("泥蒿", false, deleted = true)),
         skins: String? = null,
-        preferences: String = """{"scheme":"wubi","learning":false}"""
+        preferences: String? = """{"scheme":"wubi","learning":false}""",
+        settings: String? = null
     ): ByteArray {
         val entries = linkedMapOf(
-            "preferences.json" to """{"format":"p","version":1,"preferences":$preferences}""".toByteArray(),
             "android-local.json" to """{"platform.android.one_handed":"left"}""".toByteArray(),
             "dictionary.ndjson" to words,
             "phrases.json" to """{"phrases":["稍后回复"]}""".toByteArray()
         )
+        preferences?.let {
+            entries["preferences.json"] = """{"format":"p","version":1,"preferences":$it}""".toByteArray()
+        }
+        settings?.let { entries["settings.json"] = """{"settings":$it}""".toByteArray() }
         skins?.let { entries["skins.json"] = it.toByteArray() }
         val checksums = entries.entries.joinToString(",") { "\"${it.key}\":\"${sha(it.value)}\"" }
         if (damage) {
@@ -97,6 +101,82 @@ class LegacyExportTest {
             ),
             target.records().toSet()
         )
+    }
+
+    private fun position(context: String, word: String, place: Int = 1, code: String = context) =
+        """{"type":"position","data":{"context":"$context","code":"$code","word":"$word","position":$place}}"""
+
+    private fun fixes(preferences: String, vararg rows: String): Set<String> {
+        assertEquals(ImportResult.IMPORTED, import(backup(words = dictionary(*rows), preferences = preferences)))
+        return target.records().filter { it.startsWith("fix\t") }.toSet()
+    }
+
+    @Test
+    fun aPinnedWubiWordOfTheBackupIsPinnedInTheVersionInUse() {
+        target.codeTable += Triple("wubi98", "ggtt", "五")
+
+        val written = fixes("""{"scheme":"wubi","wubi_profile":"wubi98"}""", position("ggtt", "五"))
+
+        assertEquals(setOf("fix\twubi98\tggtt\tggtt\t五\t1"), written)
+    }
+
+    @Test
+    fun aPinnedWubiWordTheUserCoinedCountsAsInTheTable() {
+        val coined = """{"type":"overlay","deleted":false,"data":{"kind":"wubi","code":"qqqz","word":"自造",""" +
+            """"weight":10,"user_inserted":true,"updated_at":5}}"""
+
+        val written = fixes("""{"scheme":"wubi"}""", coined, position("qqqz", "自造", 2))
+
+        assertEquals(setOf("fix\twubi\tqqqz\tqqqz\t自造\t2"), written)
+    }
+
+    @Test
+    fun aDoublePinyinUsersPinIsAlsoWrittenForTheKeysTyped() {
+        val written = fixes(
+            """{"scheme":"shuangpin","shuangpin_profile":"xiaohe"}""",
+            position("gong'shi", "工时", 2)
+        )
+
+        assertEquals(
+            setOf("fix\tpinyin\tgongshi\tgong'shi\t工时\t2", "fix\tpinyin\tgsui\tgong'shi\t工时\t2"),
+            written
+        )
+    }
+
+    private fun olderBackup(settings: String, vararg rows: String) {
+        val bytes = backup(words = dictionary(*rows), preferences = null, settings = settings)
+        assertEquals(ImportResult.IMPORTED, import(bytes))
+    }
+
+    @Test
+    fun anOlderBackupThatNamesNoWubiVersionPinsEveryTableThatHasTheWord() {
+        target.codeTable += Triple("wubi", "ggtt", "五")
+        target.codeTable += Triple("wubi98", "ggtt", "五")
+
+        olderBackup("""{"input.schema":"wubi"}""", position("ggtt", "五"))
+
+        assertEquals(
+            setOf("fix\twubi\tggtt\tggtt\t五\t1", "fix\twubi98\tggtt\tggtt\t五\t1"),
+            target.records().filter { it.startsWith("fix\t") }.toSet()
+        )
+    }
+
+    @Test
+    fun anOlderDoublePinyinBackupWithoutItsSchemeSaysThePinWasNotRespelled() {
+        val upgrade = old.upgrade()
+        val bytes = backup(
+            words = dictionary(position("gong'shi", "工时", 2)),
+            preferences = null,
+            settings = """{"input.schema":"shuangpin"}"""
+        )
+
+        assertEquals(ImportResult.IMPORTED, upgrade.importExport(bytes, target))
+
+        assertEquals(
+            listOf("fix\tpinyin\tgongshi\tgong'shi\t工时\t2"),
+            target.records().filter { it.startsWith("fix\t") }
+        )
+        assertTrue("positions_unconverted:1" in upgrade.unsupported())
     }
 
     private fun library() = SkinLibrary(File(old.files, "keyboard_skins"))
