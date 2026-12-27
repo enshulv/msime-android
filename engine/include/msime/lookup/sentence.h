@@ -17,7 +17,6 @@ struct SpanWord {
     std::string text;
     std::string key;
     double weight = 0;
-    bool user = false;
 };
 
 using SpanWords = std::function<std::vector<SpanWord>(size_t first, size_t count)>;
@@ -30,7 +29,7 @@ struct LikelySentence {
 
 class SentenceSearch {
   public:
-    SentenceSearch(const Dictionary &dict, const UserDictionary &user, const DecodeOptions &options);
+    SentenceSearch(const Dictionary &dict, const DecodeOptions &options);
     ~SentenceSearch();
 
     void add(const Segments &syllables, int raw_length, const std::vector<SentenceWord> &extra = {});

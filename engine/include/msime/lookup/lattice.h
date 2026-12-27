@@ -47,16 +47,14 @@ struct PartialTail {
 
 std::vector<Candidate> decode_spelled(const std::vector<SpelledKeys> &spelled,
                                       const std::vector<std::string> &zero_initials, const Dictionary &dict,
-                                      const UserDictionary &user, const DecodeOptions &options);
-
-std::vector<Candidate> decode_quanpin(const std::string &input, const Dictionary &dict, const UserDictionary &user,
                                       const DecodeOptions &options);
+
+std::vector<Candidate> decode_quanpin(const std::string &input, const Dictionary &dict, const DecodeOptions &options);
 
 std::vector<Candidate> decode_readings(const std::vector<std::vector<std::string>> &readings,
                                        const PartialTail &partial, int units_per_syllable, const Dictionary &dict,
-                                       const UserDictionary &user, const DecodeOptions &options);
+                                       const DecodeOptions &options);
 
-std::optional<Candidate> decode_sentence(const std::vector<std::string> &syllables, const Dictionary &dict,
-                                         const UserDictionary &user);
+std::optional<Candidate> decode_sentence(const std::vector<std::string> &syllables, const Dictionary &dict);
 
 } // namespace msime

@@ -60,7 +60,7 @@ void offer(std::optional<Guess> &best, Candidate row, double score) {
 
 std::optional<Candidate> likelier_correction(const std::string &input, const std::vector<Segments> &typed,
                                              const std::vector<Candidate> &listed, const Dictionary &dict,
-                                             const UserDictionary &user, const DecodeOptions &options) {
+                                             const DecodeOptions &options) {
     CorrectionRules rules = options.correction;
     rules.neighbor = false;
     if (!options.sentence_enabled || !options.model || !rules.any()) return std::nullopt;
@@ -68,7 +68,7 @@ std::optional<Candidate> likelier_correction(const std::string &input, const std
     const auto readings = correct_readings(input, rules, kReadings);
     if (readings.empty()) return std::nullopt;
 
-    SentenceSearch search(dict, user, options);
+    SentenceSearch search(dict, options);
     std::optional<double> as_typed;
     for (const auto &syllables : typed) {
         const auto sentence = search.most_likely(syllables);
@@ -94,12 +94,12 @@ std::optional<Candidate> likelier_correction(const std::string &input, const std
 
 std::optional<Candidate> tolerated_sentence(const std::string &input, const std::vector<Abbreviation> &abbreviations,
                                             const std::vector<Candidate> &listed, const Dictionary &dict,
-                                            const UserDictionary &user, const DecodeOptions &options) {
+                                            const DecodeOptions &options) {
     if (!options.sentence_enabled || !options.model || !options.correction.any()) return std::nullopt;
     if (is_intentional_spelling(input) || !correct_readings(input, options.correction, 1).empty()) return std::nullopt;
 
     const auto readings = correct_readings(input, options.correction, kReadings, kLongMaxTypos);
-    SentenceSearch search(dict, user, options);
+    SentenceSearch search(dict, options);
     std::optional<Guess> best;
     for (const auto &reading : readings) {
         if (reading.syllables.size() <= kLongSyllables) continue;

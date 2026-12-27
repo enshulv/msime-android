@@ -314,12 +314,6 @@ std::vector<const UserWord *> UserDictionary::with_prefix(DictionaryKind kind, c
     return out;
 }
 
-std::vector<const UserWord *> UserDictionary::lookup_prefix(const std::string &prefix, size_t limit) const {
-    std::vector<const UserWord *> out = with_prefix(DictionaryKind::Pinyin, prefix);
-    if (out.size() > limit) out.resize(limit);
-    return out;
-}
-
 int64_t UserDictionary::count(const learning::Context &context, const std::string &key,
                               const std::string &value) const {
     return state().count(context, key, value);

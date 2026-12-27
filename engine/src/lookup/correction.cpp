@@ -55,7 +55,6 @@ std::string spelled_as_typed(const std::string &input, const std::vector<int> &o
 struct Builder {
     const std::string &input;
     const Dictionary &dict;
-    const UserDictionary &user;
     const DecodeOptions &options;
     std::vector<Candidate> out;
 
@@ -88,7 +87,7 @@ struct Builder {
         if (!options.sentence_enabled || reading.syllables.size() < 2) return;
         DecodeOptions plain = options;
         plain.fuzzy_rules = 0;
-        for (const auto &candidate : decode_readings({reading.syllables}, {}, 0, dict, user, plain)) {
+        for (const auto &candidate : decode_readings({reading.syllables}, {}, 0, dict, plain)) {
             if (candidate.source != Source::Sentence) continue;
             add_whole(reading, candidate.text, candidate.key, tier(reading) - kSentenceStep, candidate.weight);
         }
@@ -130,10 +129,10 @@ Candidate corrected_candidate(const std::string &input, const CorrectedReading &
     return candidate;
 }
 
-std::vector<Candidate> decode_corrections(const std::string &input, const Dictionary &dict, const UserDictionary &user,
+std::vector<Candidate> decode_corrections(const std::string &input, const Dictionary &dict,
                                           const DecodeOptions &options) {
     if (!options.correction.any() || is_intentional_spelling(input)) return {};
-    Builder builder{input, dict, user, options, {}};
+    Builder builder{input, dict, options, {}};
     const auto readings = correct_readings(input, options.correction);
     bool found_word = false;
     for (const auto &reading : readings) {

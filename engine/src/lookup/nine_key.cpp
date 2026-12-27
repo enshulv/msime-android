@@ -97,8 +97,7 @@ struct Shape {
 
 class Rows {
   public:
-    Rows(const GridReading &reading, const Dictionary &dictionary, const UserDictionary &user)
-        : reading_(reading), dictionary_(dictionary), user_(user) {}
+    Rows(const GridReading &reading, const Dictionary &dictionary) : reading_(reading), dictionary_(dictionary) {}
 
     std::vector<GridRow> take() { return std::move(rows_); }
 
@@ -112,19 +111,14 @@ class Rows {
         size_t taken = 0;
         for (const auto *item : dictionary_.lookup(key)) {
             if (taken >= limit && !item->added) continue;
-            add(item->value, key, listed, shape, item->total_weight(), item->score_weight(), false);
+            add(item->value, key, listed, shape, item->total_weight(), item->score_weight());
             if (item->added) keep_added(shape);
             ++taken;
-        }
-        taken = 0;
-        for (const auto *item : user_.lookup(key)) {
-            add(item->value, key, Source::User, shape, item->weight, item->weight * kUserMass, true);
-            if (++taken >= limit) break;
         }
     }
 
     void add(const std::string &text, const std::string &key, Source listed, const Shape &shape, int32_t weight,
-             double mass, bool is_user) {
+             double mass) {
         const size_t raw = reading_.consumed_raw[shape.covered];
         const bool whole = raw >= reading_.consumed_raw.back();
         GridRow row;
@@ -136,7 +130,6 @@ class Rows {
         row.candidate.consumed_raw = static_cast<int>(raw);
         row.candidate.whole = whole;
         row.candidate.weight = weight;
-        row.candidate.is_user = is_user;
         row.kind = shape.kind;
         row.covered = shape.covered;
         row.syllables = shape.syllables - std::min(shape.syllables, reading_.locked.size());
@@ -155,7 +148,6 @@ class Rows {
 
     const GridReading &reading_;
     const Dictionary &dictionary_;
-    const UserDictionary &user_;
     std::set<std::pair<std::string, size_t>> seen_;
     std::vector<GridRow> rows_;
 };
@@ -184,14 +176,14 @@ void add_path(Rows &rows, const GridPath &path, size_t locked_codes, bool spelle
     }
 }
 
-void add_sentence(Rows &rows, const GridPath &path, const Dictionary &dictionary, const UserDictionary &user) {
+void add_sentence(Rows &rows, const GridPath &path, const Dictionary &dictionary) {
     if (!path.tail_complete) return;
-    const auto sentence = decode_sentence(path.syllables, dictionary, user);
+    const auto sentence = decode_sentence(path.syllables, dictionary);
     if (!sentence) return;
     const size_t count = path.syllables.size();
     const Shape shape{path.covered(), count, true, false, GridRowKind::Sentence};
     rows.add(sentence->text, sentence->key, Source::Sentence, shape, sentence->weight,
-             sentence->score - kSentenceSyllableCost * static_cast<double>(count), false);
+             sentence->score - kSentenceSyllableCost * static_cast<double>(count));
 }
 
 void add_fuzzy(Rows &rows, const GridPath &path, const std::vector<std::string> &locked, uint32_t rules) {
@@ -205,12 +197,12 @@ void add_fuzzy(Rows &rows, const GridPath &path, const std::vector<std::string> 
 }
 
 void choose_with_model(Rows &rows, const GridReading &reading, const SessionOptions &options,
-                       const Dictionary &dictionary, const UserDictionary &user, const LanguageModel &model) {
+                       const Dictionary &dictionary, const LanguageModel &model) {
     DecodeOptions decode;
     decode.model = &model;
     decode.sentence_show_next = options.sentence_show_next_on_duplicate;
     decode.sentence_bonus = 0.0;
-    SentenceSearch search(dictionary, user, decode);
+    SentenceSearch search(dictionary, decode);
     for (const auto &path : reading.paths) {
         if (path.tail_complete) search.add(path.syllables, 0);
     }
@@ -236,7 +228,7 @@ void choose_with_model(Rows &rows, const GridReading &reading, const SessionOpti
         if (!path.tail_complete || canonical_head(path.syllables, count) != sentence.key) continue;
         const Shape shape{path.covered(), count, true, false, GridRowKind::Sentence};
         const double own = sentence.weight / 1000.0 - kSentenceSyllableCost * static_cast<double>(count);
-        rows.add(sentence.text, sentence.key, Source::Sentence, shape, sentence.weight, leading.value_or(own), false);
+        rows.add(sentence.text, sentence.key, Source::Sentence, shape, sentence.weight, leading.value_or(own));
         return;
     }
 }
@@ -287,7 +279,7 @@ void keep_heaviest(std::vector<const WordItem *> &words, const UserDictionary *p
 }
 
 void add_initials(Rows &rows, const GridReading &reading, KeyGrid grid, const Dictionary &dictionary,
-                  const UserDictionary &user, const UserDictionary *personal) {
+                  const UserDictionary *personal) {
     if (!allows_initials(reading)) return;
     const size_t keys = reading.codes.size();
     const Shape shape{keys, keys, true, false, GridRowKind::Initials};
@@ -296,36 +288,32 @@ void add_initials(Rows &rows, const GridReading &reading, KeyGrid grid, const Di
         for (const auto *item : dictionary.lookup_jp(initials)) {
             if (split_key(item->key).size() == keys) words.push_back(item);
         }
-        for (const auto *item : user.lookup_jp(initials)) {
-            if (split_key(item->key).size() != keys) continue;
-            rows.add(item->value, item->key, Source::User, shape, item->weight, item->weight * kUserMass, true);
-        }
     }
     keep_heaviest(words, personal);
     for (const auto *item : words) {
-        rows.add(item->value, item->key, Source::Jianpin, shape, item->total_weight(), item->score_weight(), false);
+        rows.add(item->value, item->key, Source::Jianpin, shape, item->total_weight(), item->score_weight());
     }
 }
 
 } // namespace
 
 std::vector<GridRow> grid_rows(const GridReading &reading, const SessionOptions &options, const Dictionary &dictionary,
-                               const UserDictionary &user, const LanguageModel *model, const UserDictionary *personal) {
-    Rows rows(reading, dictionary, user);
+                               const LanguageModel *model, const UserDictionary *personal) {
+    Rows rows(reading, dictionary);
     size_t locked_codes = 0;
     for (const auto &syllable : reading.locked) locked_codes += syllable.size();
     for (size_t i = 0; i < reading.paths.size(); ++i) {
         const GridPath &path = reading.paths[i];
         add_path(rows, path, locked_codes, options.nine_key_precise, reading.whole_only);
-        if (options.sentence_enabled) add_sentence(rows, path, dictionary, user);
+        if (options.sentence_enabled) add_sentence(rows, path, dictionary);
         if (options.fuzzy_rules != 0 && i < kFuzzyPaths) add_fuzzy(rows, path, reading.locked, options.fuzzy_rules);
     }
     if (options.sentence_enabled && model && model->loaded())
-        choose_with_model(rows, reading, options, dictionary, user, *model);
+        choose_with_model(rows, reading, options, dictionary, *model);
     for (const auto &head : reading.heads) {
         rows.words(canonical_umlaut(head), Shape{head.size(), 1, true, false, GridRowKind::Word}, kWordsPerHead);
     }
-    if (options.jianpin_enabled) add_initials(rows, reading, options.grid, dictionary, user, personal);
+    if (options.jianpin_enabled) add_initials(rows, reading, options.grid, dictionary, personal);
     if (options.sentence_source_badge) {
         for (auto &row : rows.listed()) {
             if (row.kind == GridRowKind::Sentence) row.candidate.annotation = kBadge;

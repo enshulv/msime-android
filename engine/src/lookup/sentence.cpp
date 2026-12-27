@@ -15,10 +15,8 @@ constexpr size_t kMaxWordSyllables = 6;
 constexpr size_t kHeuristicWords = 2;
 constexpr size_t kAlternatives = 4;
 constexpr size_t kModelWords = 8;
-constexpr size_t kModelUserWords = 4;
 constexpr size_t kBeam = 8;
 constexpr double kWeightTieBreak = 1e-4;
-constexpr double kUserWordBonus = 0.5;
 constexpr double kForeignWordBonus = 0.5;
 constexpr double kSyllableBonus = 2.0;
 constexpr double kWordCost = 9.0;
@@ -37,7 +35,6 @@ struct Path {
 struct Word {
     std::string text;
     double weight;
-    bool user;
     double rare_penalty;
     std::string key;
     bool foreign = false;
@@ -50,7 +47,6 @@ double weight_score(double weight) {
 double heuristic_score(const Word &word) {
     const double chars = static_cast<double>(utf8_char_count(word.text));
     double score = weight_score(word.weight) + kSyllableBonus * chars - kWordCost;
-    if (word.user) score += 1.5;
     score += word.rare_penalty;
     return score;
 }
@@ -77,7 +73,6 @@ struct Sentence {
 
 struct SentenceSearch::Impl {
     const Dictionary &dict;
-    const UserDictionary &user;
     bool show_next;
     double bonus;
     bool badge;
@@ -91,9 +86,9 @@ struct SentenceSearch::Impl {
     std::vector<std::vector<Sentence>> heuristic;
     std::vector<Sentence> modelled;
 
-    Impl(const Dictionary &d, const UserDictionary &u, const DecodeOptions &options)
-        : dict(d), user(u), show_next(options.sentence_show_next), bonus(options.sentence_bonus),
-          badge(options.sentence_badge), alternatives(options.sentence_alternatives),
+    Impl(const Dictionary &d, const DecodeOptions &options)
+        : dict(d), show_next(options.sentence_show_next), bonus(options.sentence_bonus), badge(options.sentence_badge),
+          alternatives(options.sentence_alternatives),
           model(options.model && options.model->loaded() ? options.model : nullptr), clock(options.clock),
           accepts(options.accepts), work_left(options.sentence_work_limit) {
         if (model) deadline = clock() + kGuard;
@@ -118,8 +113,7 @@ struct SentenceSearch::Impl {
         return join_key(Segments(first, first + static_cast<std::ptrdiff_t>(word.cells)));
     }
 
-    std::vector<Word> words_of(const Segments &syllables, size_t first, size_t count, size_t word_limit,
-                               size_t user_limit) const {
+    std::vector<Word> words_of(const Segments &syllables, size_t first, size_t count, size_t word_limit) const {
         Segments span;
         for (size_t i = first; i < first + count; ++i) span.push_back(canonical_umlaut(syllables[i]));
         const std::string key = join_key(span);
@@ -134,19 +128,7 @@ struct SentenceSearch::Impl {
             if (accepts && !accepts(item.value, first)) continue;
             const double rare =
                 rare_reading_penalty(utf8_char_count(item.value), item.sentence_weight(), dict.syllable_weight(key));
-            out.push_back({item.value, item.sentence_weight(), false, rare, key});
-            ++taken;
-        }
-        taken = 0;
-        const auto &user_items = user.lookup(key);
-        for (size_t k = 0; k < user_items.size() && taken < user_limit; ++k) {
-            if (accepts && !accepts(user_items[k]->value, first)) continue;
-            const UserWord &own = *user_items[k];
-            if (own.sentence.pinned() && own.origin == learning::Origin::Learned) continue;
-            out.push_back(
-                {own.value,
-                 static_cast<double>(own.sentence.pinned() ? own.sentence.weight_before_pin() : own.weight) * 8.0, true,
-                 0, key});
+            out.push_back({item.value, item.sentence_weight(), rare, key});
             ++taken;
         }
         return out;
@@ -159,7 +141,6 @@ struct SentenceSearch::Impl {
         const auto extend = [&](const std::vector<Path> &from, std::vector<Path> &to, const Word &word) {
             if (out_of_time()) return;
             double bias = kWeightTieBreak * weight_score(word.weight) + word.rare_penalty;
-            if (word.user) bias += kUserWordBonus;
             if (word.foreign && !model->knows(word.text)) bias += kForeignWordBonus;
             const size_t extended = std::min(from.size(), std::max<size_t>(work_left, 1));
             work_left -= std::min(work_left, extended);
@@ -245,11 +226,11 @@ struct SentenceSearch::Impl {
         const std::string key = join_key(syllables);
         const size_t words = alternatives ? kModelWords : kHeuristicWords;
         const size_t kept = std::max(show_next ? kAlternatives : 1, alternatives);
-        const auto words_at = [&](size_t first, size_t count, size_t word_limit, size_t user_limit) {
-            std::vector<Word> out = words_of(syllables, first, count, word_limit, user_limit);
+        const auto words_at = [&](size_t first, size_t count, size_t word_limit) {
+            std::vector<Word> out = words_of(syllables, first, count, word_limit);
             for (const auto &word : extra) {
                 if (word.start != first || word.cells != count) continue;
-                out.push_back({word.text, static_cast<double>(word.weight), false, 0, cells_of(syllables, word), true});
+                out.push_back({word.text, static_cast<double>(word.weight), 0, cells_of(syllables, word), true});
             }
             return out;
         };
@@ -257,8 +238,7 @@ struct SentenceSearch::Impl {
             kept,
             [&](size_t held) {
                 return walk(
-                    syllables.size(), Path{},
-                    [&](size_t first, size_t count) { return words_at(first, count, words, kHeuristicWords); },
+                    syllables.size(), Path{}, [&](size_t first, size_t count) { return words_at(first, count, words); },
                     [&](const std::vector<Path> &from, std::vector<Path> &to, const Word &word) {
                         const double score = heuristic_score(word);
                         for (const auto &path : from) {
@@ -272,9 +252,8 @@ struct SentenceSearch::Impl {
         heuristic.push_back(sentences(plain, key, rank, raw_length));
 
         if (!model || expired) return;
-        const auto scored = model_walk(syllables.size(), [&](size_t first, size_t count) {
-            return words_at(first, count, kModelWords, kModelUserWords);
-        });
+        const auto scored = model_walk(syllables.size(),
+                                       [&](size_t first, size_t count) { return words_at(first, count, kModelWords); });
         for (auto &sentence : sentences(scored, key, rank, raw_length)) modelled.push_back(std::move(sentence));
     }
 
@@ -330,8 +309,8 @@ struct SentenceSearch::Impl {
     }
 };
 
-SentenceSearch::SentenceSearch(const Dictionary &dict, const UserDictionary &user, const DecodeOptions &options)
-    : impl_(std::make_unique<Impl>(dict, user, options)) {}
+SentenceSearch::SentenceSearch(const Dictionary &dict, const DecodeOptions &options)
+    : impl_(std::make_unique<Impl>(dict, options)) {}
 
 SentenceSearch::~SentenceSearch() = default;
 
@@ -342,7 +321,7 @@ void SentenceSearch::add(const Segments &syllables, int raw_length, const std::v
 std::optional<LikelySentence> SentenceSearch::most_likely(const Segments &syllables) {
     if (!impl_->model || impl_->expired) return std::nullopt;
     return impl_->best(impl_->model_walk(syllables.size(), [&](size_t first, size_t count) {
-        return impl_->words_of(syllables, first, count, kModelWords, kModelUserWords);
+        return impl_->words_of(syllables, first, count, kModelWords);
     }));
 }
 
@@ -351,7 +330,7 @@ std::optional<LikelySentence> SentenceSearch::most_likely(size_t length, const S
     return impl_->best(impl_->model_walk(length, [&](size_t first, size_t count) {
         std::vector<Word> out;
         for (auto &word : words(first, count))
-            out.push_back({std::move(word.text), word.weight, word.user, 0, std::move(word.key)});
+            out.push_back({std::move(word.text), word.weight, 0, std::move(word.key)});
         return out;
     }));
 }

@@ -109,10 +109,9 @@ class UserDictionary {
     bool empty() const { return listed().empty(); }
     const UserWord &at(size_t index) const { return *listed()[index]; }
 
-    // Pinyin records at an exact key, initials or key prefix.
+    // Pinyin records at an exact key or initials.
     std::vector<const UserWord *> lookup(const std::string &key) const { return at_key(DictionaryKind::Pinyin, key); }
     std::vector<const UserWord *> lookup_jp(const std::string &jp) const { return at_jp(DictionaryKind::Pinyin, jp); }
-    std::vector<const UserWord *> lookup_prefix(const std::string &prefix, size_t limit = 24) const;
 
   private:
     using Buckets = std::map<std::string, std::vector<const UserWord *>>;

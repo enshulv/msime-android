@@ -29,10 +29,9 @@ int main() {
                                      {"wo'xiang", "卧像", 10}});
     Dictionary dictionary;
     CHECK(dictionary.load("ranked.dict"));
-    UserDictionary user;
     DecodeOptions options;
     options.sentence_alternatives = 12;
-    SentenceSearch wide(dictionary, user, options);
+    SentenceSearch wide(dictionary, options);
     wide.add({"wo", "xiang", "ni"}, 9);
     const auto texts = texts_of(wide.ranked(12));
     CHECK(!wide.ranked(1).empty() && wide.ranked(1).front().key == "wo'xiang'ni");
@@ -43,14 +42,14 @@ int main() {
     CHECK(std::unique(unique.begin(), unique.end()) == unique.end());
     CHECK(texts_of(wide.ranked(3)) == std::vector<std::string>(texts.begin(), texts.begin() + 3));
 
-    SentenceSearch pair(dictionary, user, options);
+    SentenceSearch pair(dictionary, options);
     pair.add({"wo", "xiang"}, 7);
     const auto two = texts_of(pair.ranked(12));
     CHECK(std::find(two.begin(), two.end(), "卧像") == two.end());
 
     const auto any = [](const std::string &) { return false; };
     DecodeOptions narrow;
-    SentenceSearch usual(dictionary, user, narrow);
+    SentenceSearch usual(dictionary, narrow);
     usual.add({"wo", "xiang", "ni"}, 9);
     const auto settled = usual.settle(any);
     const auto same = wide.settle(any);

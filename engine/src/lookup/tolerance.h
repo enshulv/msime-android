@@ -18,10 +18,10 @@ struct Abbreviation {
 
 std::optional<Candidate> likelier_correction(const std::string &input, const std::vector<Segments> &typed,
                                              const std::vector<Candidate> &listed, const Dictionary &dict,
-                                             const UserDictionary &user, const DecodeOptions &options);
+                                             const DecodeOptions &options);
 
 std::optional<Candidate> tolerated_sentence(const std::string &input, const std::vector<Abbreviation> &abbreviations,
                                             const std::vector<Candidate> &listed, const Dictionary &dict,
-                                            const UserDictionary &user, const DecodeOptions &options);
+                                            const DecodeOptions &options);
 
 } // namespace msime

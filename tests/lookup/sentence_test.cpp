@@ -12,7 +12,6 @@ namespace {
 
 struct Decoder {
     Dictionary dict;
-    UserDictionary user;
     LanguageModel model;
     DecodeOptions options;
 
@@ -29,7 +28,7 @@ struct Decoder {
     std::vector<Candidate> decode(const std::string &input, bool with_model) {
         DecodeOptions used = options;
         used.model = with_model ? &model : nullptr;
-        return decode_quanpin(input, dict, user, used);
+        return decode_quanpin(input, dict, used);
     }
 };
 
@@ -207,7 +206,7 @@ void an_unloaded_model_changes_nothing() {
     LanguageModel empty;
     DecodeOptions used = decoder.options;
     used.model = &empty;
-    CHECK(same(decode_quanpin("woxiangni", decoder.dict, decoder.user, used), decoder.decode("woxiangni", false)));
+    CHECK(same(decode_quanpin("woxiangni", decoder.dict, used), decoder.decode("woxiangni", false)));
 }
 
 void sentences_still_need_two_complete_syllables() {
