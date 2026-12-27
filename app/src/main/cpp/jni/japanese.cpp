@@ -15,6 +15,10 @@ JNIEXPORT jboolean JNICALL Java_app_msime_android_engine_JapaneseNative_nativeLo
     return msime_load_japanese_dict(session_of(handle), file.c_str()) ? JNI_TRUE : JNI_FALSE;
 }
 
+JNIEXPORT jstring JNICALL Java_app_msime_android_engine_JapaneseNative_nativeNotice(JNIEnv *env, jclass, jlong handle) {
+    return utf8_to_jstring(env, msime_japanese_notice(session_of(handle)));
+}
+
 JNIEXPORT jstring JNICALL Java_app_msime_android_engine_JapaneseNative_nativeCandidatePreedit(JNIEnv *env, jclass,
                                                                                               jlong handle) {
     return utf8_to_jstring(env, msime_candidate_preedit(session_of(handle)));

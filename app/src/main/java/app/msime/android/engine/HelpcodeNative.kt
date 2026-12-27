@@ -7,6 +7,8 @@ private object HelpcodeNative {
 
     @JvmStatic external fun loadLayout(handle: Long, id: String, text: String): Array<String>
 
+    @JvmStatic external fun layoutTemplate(handle: Long, scheme: Int): String
+
     @JvmStatic external fun preeditFull(handle: Long): String
 
     @JvmStatic external fun inputPagedHelpcode(handle: Long, letter: Char, group: Int): Boolean
@@ -28,6 +30,8 @@ fun MsimeEngine.loadShuangpinLayout(id: String, text: String): Array<String> = w
     EngineWrites.record { "layout $id $text" }
     HelpcodeNative.loadLayout(it, id, text)
 }
+
+fun MsimeEngine.shuangpinLayoutTemplate(scheme: Int): String = withHandle { HelpcodeNative.layoutTemplate(it, scheme) }
 
 fun MsimeEngine.inputPagedHelpcode(letter: Char, group: PagingGroup): Boolean =
     withHandle { HelpcodeNative.inputPagedHelpcode(it, letter, group.code) }

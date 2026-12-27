@@ -2,6 +2,7 @@
 
 管辖代码：`app/src/main/java/app/msime/android/keyboard/`、`app/src/main/java/app/msime/android/clipboard/`、`app/src/main/java/app/msime/android/input/InputFeedbacks.kt`、`app/src/main/java/app/msime/android/theme/`、`app/src/main/java/app/msime/android/core/MenuPanel.kt`、`app/src/main/java/app/msime/android/data/ClipboardCapture.kt`
 
+<!-- 不在本仓：one_handed android.candidate_bar_height android.one_handed android.toolbar_items android.pinyin_swipe_symbols -->
 
 本页给实现与测试的人，规定五项功能：候选栏高度、单手模式、工具栏编辑、拼音键盘滑动符号、语音输入跟随繁体输出。
 单手模式、工具栏编辑、滑动符号、繁体跟随四项出厂不改变现有键盘；候选条的排版见〈候选条排版〉。〈设置项〉一节另列已发布的键盘、按键反馈与剪贴板设置。

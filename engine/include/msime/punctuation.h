@@ -68,6 +68,7 @@ class PunctuationPolicy {
     std::optional<Converted> converted_;
 };
 
+std::string paired_closing(std::string_view opening);
 std::string japanese_mark(char key);
 
 } // namespace msime
