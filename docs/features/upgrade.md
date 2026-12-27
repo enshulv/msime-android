@@ -16,7 +16,7 @@
 | 词 | 意思 |
 |---|---|
 | 旧版、本应用 | 已发布版；本仓构建的应用 |
-| 导入模块 | 唯一认识旧版格式的模块。它读旧文件，转成本仓各模块的导入接口，不直接写它们的存储文件 |
+| 导入模块 | 唯一认识旧版格式的模块。它读旧文件，词、短语、剪贴板、统计经本仓各模块的导入接口写入；设置和几个用户文件（辅助码表、自定义双拼、翻译表）直接写 |
 | 旧日志库 | 旧版记用户词和学习记录的 SQLite 库 `msime_user.db` |
 | 旧工作词库 | 旧版从内置词库复制出来、写入了学习结果的那一份词库 |
 
@@ -27,7 +27,7 @@
 - 旧文件一律只读。迁移成功也不删。
 - SQLite 库连同 `-wal` 复制到 `cache/` 下的临时目录，打开副本。`-shm` 不用复制。
 - 导入在后台线程做。键盘不等它：迁移没完成时照常打字。
-- 迁移一完成，键盘重新载入一次引擎，让词和短语当场生效，不等进程被结束。重新载入只在没有组合时做；有组合时等这一段上屏或取消。
+- 导入直接写进键盘正在用的用户数据，词和短语当场生效，不重新载入引擎。
 - 每一类数据各记一个完成标记（本应用自己的偏好项）。一类失败不影响其他类。没完成的类每次启动都重试，直到完成；页面写明失败、已试几次，并留着「再试一次」。有标记的类不再读旧文件，所以用户升级后删掉、清掉的内容不会回来。
 - 完成标记只在这一类的数据确实落盘之后写：引擎日志、偏好项、复制过去的文件（辅助码、翻译表、自定义布局）和凭据文件都要先同步到磁盘。等落盘和写标记在后台线程做。落盘失败按这一类失败处理。
 - 进程在搬迁途中被杀不算失败，下次启动接着做。正在处理哪一小批记在 `files/upgrade-in-flight`，写而不同步到磁盘：它只需要活过进程崩溃，逐批同步会让五万词的搬迁慢一倍以上。同一小批在处理时连续让进程中断 3 次，跳过这一批继续搬其余的，页面写明跳过的条数，「再试一次」会重做它。某一类的整体读取阶段中断 3 次（这一步分不了批），暂停这一类的自动导入，页面写明原因，留「再试一次」。应用升级到新版本时中断次数清零，跳过和暂停的部分自动再试一次。
@@ -38,7 +38,7 @@
 顺序有两处硬约束：
 
 1. 隐私开关（剪贴板历史、学习）必须在键盘第一次读设置、开始监听剪贴板之前写好。设置很小，在启动时同步做。
-2. 用户词按〈用户词〉先走 `user_dict.tsv`，再合并快照。
+2. 用户词按〈用户词〉先导次数行，再合并快照。
 
 ## 默认输入法与组件名
 
@@ -146,13 +146,13 @@ CREATE TABLE fixed_candidate_position_state(
 
 ### 为什么按顺序迁、不按权重值迁
 
-两边词库的权重不是同一套数。把旧权重原样搬过去，学过的词可能沉底或压过一切。本应用的旧格式导入（`MsimeEngine.importUserDictionary`，见 [learning.md](learning.md) 的〈从现有格式迁移〉）支持「置顶」：次数不小于 10000000 的行排到该读音的最前，多行之间次数大的在前。用它就能复现顺序，不需要换算权重。引擎处理旧版自己的 `user_dict.tsv` 时多个置顶之间按词库权重排（见 learning.md），这条搬迁路径例外：同一读音的置顶按次数排，否则记下的名次会丢；不同读音之间仍按词库频次。
+两边词库的权重不是同一套数。把旧权重原样搬过去，学过的词可能沉底或压过一切。本应用导入旧格式次数行的接口（`UserImport`，格式见 [learning.md](learning.md) 的〈从现有格式迁移〉）支持「置顶」：次数不小于 10000000 的行排到该读音的最前，多行之间次数大的在前。用它就能复现顺序，不需要换算权重。引擎处理旧版自己的 `user_dict.tsv` 时多个置顶之间按词库权重排（见 learning.md），这条搬迁路径例外：同一读音的置顶按次数排，否则记下的名次会丢；不同读音之间仍按词库频次。
 
 本应用的权重换算公式（词库权重 × 100 × (次数+1)^2.5）不能用在旧数据上：旧版没有记可比的选中次数。
 
 ### 第一步：生成 `user_dict.tsv`
 
-每行 `key<Tab>文字<Tab>次数`，UTF-8，`\n` 换行。写临时文件再改名到 `files/user_dict.tsv`，引擎下一次初始化时导入。
+每行 `key<Tab>文字<Tab>次数`，UTF-8，`\n` 换行。分批写成 `cache/` 下的临时 `.tsv`，经用户数据导入接口（`UserImport`）当场导入，不写 `files/user_dict.tsv`。
 
 只处理 `dictionary` 为 `pinyin` 的行，以及 `dictionary` 为五笔且 `user_inserted=0` 的行。对其中有 `upsert` 行的每个 `key`：
 
@@ -177,7 +177,7 @@ CREATE TABLE fixed_candidate_position_state(
 
 ### 第二步：生成快照并合并
 
-接口是 `MsimeEngine.mergeUserData(snapshotPath, seedsDir)`，返回写入条数，-1 为失败。它只增补：本应用里已有的记录，只有时间更晚的传入记录才能盖掉。快照放在 `cache/` 下，`seedsDir` 给一个空目录。
+接口是 `UserImport` 的 stage 与 commit；commit 返回其中现在已是内置词的个数，-1 为失败。它只增补：本应用里已有的记录，只有时间更晚的传入记录才能盖掉。快照分批放在 `cache/` 下。
 
 快照是 [learning.md](learning.md)〈行格式〉的快照文件：首行 `H`、`msime-userdata`、`2`、`snapshot`、`0`，每条记录一行，末行 `E`、记录条数；每行带 CRC32。任何一行校验不过，整份拒收。
 
@@ -233,12 +233,12 @@ CREATE TABLE fixed_candidate_position_state(
 
 旧 `preferences.json` 读不出时不知道双拼方案，不猜：用户词照常搬完记完成，另记「双拼置顶待补」并在结果页说明。之后某次启动读得出这份文件时，只补上面这些双拼读音的记录；合并时本机已有的置顶和删除优先。在本应用里置顶后又取消，不留记录，补的时候会重新置顶。补到一半设置又读不出时保持待补；期间为跳过的批次重开用户词（重试或应用更新）时整类重搬。
 
-| 旧记录（小鹤） | 期望多出的 `fix` 读音 |
+| 旧记录（小鹤） | 期望多出的 `fix` 读音（与全拼读音相同时不另写） |
 |---|---|
 | `gong'shi` | `gsui` |
 | `zhong'guo` | `vsgo` |
-| `ni'h` | `nih` |
-| `an` | `an` |
+| `ni'h` | 不多出 |
+| `an` | 不多出 |
 
 | 旧数据 | 期望结果 |
 |---|---|
@@ -271,7 +271,7 @@ CREATE TABLE fixed_candidate_position_state(
 | 只有 `previous`，或 `op:"remove"` | `delete`；`quickPhrase` 写 `phrase-remove` |
 | 两者都有 | 先删 `previous`，再加 `replacement`；两者是同一词条时只写后者 |
 
-这些记录和第二步放进同一份快照，同一词条只留最后一条。
+这些记录单独成一类、单独一份快照，在用户词之后合并；这一批之内同一词条只留最后一条。
 
 | 旧数据 | 期望结果 |
 |---|---|
@@ -293,7 +293,7 @@ CREATE TABLE fixed_candidate_position_state(
 | 情况 | 结果 |
 |---|---|
 | 升级后用户先打了字、学了新词，导入才跑 | 本应用已有记录或删除记录的词条，导入跳过 |
-| 同一份旧数据导两次 | 第二次没有变化。`user_dict.tsv` 导过一次后引擎不再导；快照里同一记录时间不更晚，不写入 |
+| 同一份旧数据导两次 | 第二次没有变化。次数行里本应用已有记录或删除记录的词条跳过；快照里同一记录时间不更晚，不写入 |
 | 导入中被杀 | 下次启动从没打完成标记的步骤重做；反复在同一处中断见〈总规则〉 |
 | 标记已打 | 不再读旧日志库。用户之后清除学习数据，旧词不回来 |
 | 升级后在本应用删掉旧自造词「泥蒿」，重启手机，再装一个更新的版本 | 「泥蒿」仍然不在词库里，`nihao` 打不出它 |
@@ -313,7 +313,7 @@ CREATE TABLE fixed_candidate_position_state(
 
 | 旧数据 | 期望结果 |
 |---|---|
-| `('quick','dz','示例路 2 号','upsert',10)` | 快捷短语页有 `dz`；输入 `Kdz` 出这条正文 |
+| `('quick','dz','示例路 2 号','upsert',10)` | 词库页的快捷短语页签有 `dz`；输入 `Kdz` 出这条正文 |
 | 同一行导两次 | 仍只有一条 |
 
 ### 常用语
@@ -443,7 +443,7 @@ position = 2
 - 两边默认值常常不同，所以旧版有值的、以及按旧默认推出的值，都要显式写入。
 - 本应用里已经有这个键的（用户升级后改过），不覆盖。例外见下面的隐私开关。
 - 整数枚举按所列顺序从 0 编号。
-- 旧 `preferences.json` 不存在时，整张表按旧默认写；文件存在但解析失败时，设置这一类记失败，并且写 `clipboard_enabled=false`、`opt_learning=false`；清理前的清单照常生成，靠这份文件才能清点的项合成一条「旧设置文件读不出」。
+- 旧 `preferences.json` 不存在时，整张表按旧默认写；文件存在但解析失败时，设置这一类记失败，并且写 `utility.clipboard_history=false`、`opt_learning=false`；清理前的清单照常生成，靠这份文件才能清点的项合成一条「旧设置文件读不出」。
 
 ### 隐私开关
 
@@ -451,11 +451,11 @@ position = 2
 
 | 条件 | 写入 |
 |---|---|
-| `clipboard_history` 为 false 或缺键（旧默认关） | `clipboard_enabled=false` |
-| `clipboard_history` 为 true | `clipboard_enabled=true` |
+| `clipboard_history` 为 false 或缺键（旧默认关） | `utility.clipboard_history=false` |
+| `clipboard_history` 为 true | `utility.clipboard_history=true` |
 | `learning` 为 false | `opt_learning=false` |
 | `learning` 为 true 或缺键 | `opt_learning=true` |
-| `android-settings.json` 的 `platform.android.incognito` 为 true | `clipboard_enabled=false`、`opt_learning=false`。本应用没有无痕模式 |
+| `android-settings.json` 的 `platform.android.incognito` 为 true | `utility.clipboard_history=false`、`opt_learning=false`。本应用没有无痕模式 |
 
 ### 出厂值不同的设置
 
@@ -463,8 +463,8 @@ position = 2
 
 | 设置 | 写入的存储键 | 旧版出厂值 | 依据 |
 |---|---|---|---|
-| 表情混输、颜文字混输 | `opt_mixed_emoji`、`opt_mixed_kaomoji` | 关 | 旧版偏好默认值的安卓取值；缺整段或缺键都是关 |
-| 剪贴板历史 | `clipboard_enabled` | 关 | 旧版剪贴板默认值 |
+| 表情混输、颜文字混输 | `general.emoji_mixed_input`、`general.kaomoji_mixed_input` | 关 | 旧版偏好默认值的安卓取值；缺整段或缺键都是关 |
+| 剪贴板历史 | `utility.clipboard_history` | 关 | 旧版剪贴板默认值 |
 | 中英记忆范围 | `input.ime_mode_scope` | 按应用 | 旧版偏好默认值 |
 | 智能标点空格转换 | `input.smart_punctuation_space_convert` | 关 | 旧版偏好默认值 |
 | 字母键滑动方向 | `swipe_symbol_direction` | 上滑 | 旧版安卓本地设置默认值 |
@@ -474,7 +474,7 @@ position = 2
 
 ### 会向外发送内容的开关
 
-升级不替用户打开联网。下面各节要写的一项，如果设置目录给它标了「不发送的值」（`offline`），本应用里还没存过、而旧值不等于它，就不写，清单里按这一项的名称写明「没有跟着打开，需要的话到设置里打开」。现在落到这条的是语音输入和同步后端；识别服务商和文本润色只在语音输入已经打开时才扣下。
+升级不替用户打开联网。下面各节要写的一项，如果设置目录给它标了「不发送的值」（`offline`），本应用里还没存过、而旧值不等于它，就不写，清单里按这一项的名称写明「没有跟着打开，需要的话到设置里打开」。现在落到这条的是语音输入、同步后端、AI 联想和两个候选译文开关；识别服务商和文本润色只在语音输入已经打开时才扣下。
 
 都按写完之后的实际去处判，什么都发不出去就照搬：
 
@@ -557,8 +557,8 @@ position = 2
 | `mixed_input.english`（true） | `opt_english_mix` | 原值 |
 | `mixed_input.minimum_prefix`（5） | `general.cn_en_mixed_input_min_chars` | 原值，夹到 1 到 8 |
 | `mixed_input.first_page_count`（1） | `general.cn_en_mixed_input_first_page_count` | 原值，夹到 1 到 3 |
-| `mixed_input.emoji`（false） | `opt_mixed_emoji` | 原值 |
-| `mixed_input.kaomoji`（false） | `opt_mixed_kaomoji` | 原值 |
+| `mixed_input.emoji`（false） | `general.emoji_mixed_input` | 原值 |
+| `mixed_input.kaomoji`（false） | `general.kaomoji_mixed_input` | 原值 |
 | `mixed_input.symbols`（true） | `general.symbol_mixed_input` | 原值 |
 | `mixed_input.quick_phrase` | 不写 | 见〈快捷短语混入候选与其他旧默认〉 |
 | `local_modes.quick_phrase`（true） | `utility.quick_phrase` | 原值 |
@@ -584,7 +584,7 @@ position = 2
 - 开关是升级因为「只有常用语」写的关，之后导入带自编编码短语的备份、或在结果页把停用的短语表加回来时，按同一规则重新判一次：值仍是关就打开，带来的条数一并更新。用户在本应用里打开过又关掉的分不出来，这种情况也会重新打开。
 - 旧版可以直接打大写 `K` 进快捷短语。本应用默认「大写开头原样输入」，不替用户改这个开关；带来过短语、该开关开着且当前方案能打 K 模式时，卡片与〈旧版数据〉页多写一句从菜单进。
 
-K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与混入开关无关；全拼、双拼可用，五笔、注音下 K 模式与混入都打不出。提示卡片与〈旧版数据〉页写明带来几条（只数仍在的，删掉的不算；「有没有自带编码的短语」用同一个数）、从哪里进去打编码列出；当前方案是五笔或注音时写「切到拼音可用」；混入打开时写在哪里关并给按钮。
+K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与混入开关无关；全拼、双拼可用，五笔、注音下 K 模式与混入都打不出。提示卡片与〈旧版数据〉页写明带来几条（只数仍在的，删掉的不算；「有没有自带编码的短语」用同一个数）、从哪里进去打编码列出；当前方案是五笔或注音时写「切到拼音可用」；带来过自带编码的短语且混入打开时，写在哪里关，〈旧版数据〉页给按钮。
 
 常用语编码是 `cyy`：`cy` 是小鹤双拼的「存」、全拼简拼的「采用」，混入后会排到它们前面。`cyy` 不是任何完整读音；K 模式里打 `cy` 按前缀仍能列出。词库页快捷短语栏可见。
 
@@ -664,21 +664,21 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 
 | 旧数据 | 期望结果 |
 |---|---|
-| `preferences` 只有 `{"scheme":"shuangpin","shuangpin_profile":"ziranma"}` | `chinese_scheme=1`、`shuangpin_scheme=1`、`clipboard_enabled=false`、`opt_learning=true`、`frequency_mode=4` |
+| `preferences` 只有 `{"scheme":"shuangpin","shuangpin_profile":"ziranma"}` | `chinese_scheme=1`、`shuangpin_scheme=1`、`utility.clipboard_history=false`、`opt_learning=true`、`frequency_mode=4` |
 | `clipboard_history:false` | 复制文字后本应用的剪贴板历史为空 |
 | `learning:false` | 选词后候选顺序不变 |
-| `platform.android.incognito:true`、`clipboard_history:true` | `clipboard_enabled=false`、`opt_learning=false` |
+| `platform.android.incognito:true`、`clipboard_history:true` | `utility.clipboard_history=false`、`opt_learning=false` |
 | `fuzzy_pinyin:{"enabled":true,"rules":["z-zh","an-ang"]}` | `fuzzy_rules=65` |
 | `fuzzy_pinyin:{"enabled":false,"rules":["z-zh"]}` | `fuzzy_rules=0` |
 | 文件截断成半个 JSON | 设置一类记失败；剪贴板历史和学习都关 |
 
 行内预编辑样式是上面规则的例外：出厂值不写，跟本应用的默认走。旧出厂样式带分词符号，切到别的输入框时会把它留在原处；旧安卓版也没有让用户选样式的地方，偏好里存着的样式值它并不读。
 
-用户在旧版把拼写改成只显示在候选栏的（`touch_spelling_position` 为 `candidate_bar`，或 `touch_spelling_editor_above_keyboard` 与 `touch_spelling_editor` 都开着，两者效果相同），写成行内样式「不显示」（`appearance.tsf_preedit_style=empty`），同时把键盘上方的拼音标签写成显示（`appearance.candidate_window_preedit_style=pinyin`），保证打的拼音看得到。双拼的两个预编辑开关不映射到样式：`shuangpin_preedit_uses_raw` 存为 false 的写 `input.shuangpin_preedit_mode=quanpin`；「原始按键按音节分隔」那个开关本应用没有对应项，不搬（见〈接不过来的〉）。
+用户在旧版把拼写改成只显示在候选栏的（`touch_spelling_position` 为 `candidate_bar`，或 `touch_spelling_editor_above_keyboard` 与 `touch_spelling_editor` 都开着，两者效果相同），写成行内样式「不显示」（`appearance.inline_preedit_style=empty`），同时把键盘上方的拼音标签写成显示（`appearance.candidate_window_preedit_style=pinyin`），保证打的拼音看得到。双拼的两个预编辑开关不映射到样式：`shuangpin_preedit_uses_raw` 存为 false 的写 `input.shuangpin_preedit_mode=quanpin`；「原始按键按音节分隔」那个开关本应用没有对应项，不搬（见〈接不过来的〉）。
 
 ### 升级后的提示卡片
 
-从旧版升上来、有开关没跟着打开或有数据没带成时，应用主界面顶部出现一张卡片，用短名点名最多三样，超过时写「等 N 项」，点它进〈旧版数据〉页，可以关掉。关掉或进过那一页后不再出现。没有这类情况的用户和全新安装看不到。搬迁还在进行时卡片等它完成再出现。不弹窗、不发通知、不在键盘里放东西。
+从旧版升上来、有开关没跟着打开、有数据没带成，或带过来了快捷短语、自定义翻译时，应用主界面顶部出现一张卡片，用短名点名最多三样，超过时写「等 N 项」，点它进〈旧版数据〉页，可以关掉。关掉或进过那一页后不再出现。没有这类情况的用户和全新安装看不到。搬迁还在进行时卡片等它完成再出现。不弹窗、不发通知、不在键盘里放东西。
 
 主界面只向应用对象要短名（`ReleasedGapSource`），不读搬迁记录。
 
@@ -686,7 +686,7 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 
 ### 同时打开
 
-键盘和设置页在同一个进程里，迁移只在进程启动时发起一次。同时发起的两次迁移，每一类只落一次，互不删对方的临时文件。
+键盘和设置页在同一个进程里，迁移在进程启动时发起；〈旧版数据〉页发现没搬完时也会发起。同一时刻只跑一个。同时发起的两次迁移，每一类只落一次，互不删对方的临时文件。
 
 ## 触屏皮肤与主题
 
@@ -746,7 +746,7 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 
 单条最长 10000 个字（码点），与旧版一致；更长的截不进去，计入没搬。分类名在旁边的 `clipboard_history.json.categories.json`，本应用没有分类，不导入。`files/clipboard-visitor/MSIME/` 是访客模式的隔离历史，不导入：它本来就不该出现在主历史里。
 
-导到本应用的剪贴板历史。现有的 `ClipboardHistory.add` 只能用当前时间、不能置顶，剪贴板模块要加一个批量导入接口：保留时间戳和置顶，正文相同的只留一条，本应用已有的那条优先。容量先按下表写好再导，否则按默认 50 条裁掉。
+导到本应用的剪贴板历史。经 `ClipboardHistory.adopt` 批量导入：保留时间戳和置顶，正文相同的只留一条，本应用已有的那条优先。容量先按下表写好再导，否则按默认 50 条裁掉。
 
 | 旧键（旧默认） | 存储键 |
 |---|---|
@@ -810,7 +810,7 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 
 不是当前服务的 `custom` 槽没有对应地址，存不了，列为「需要重新填写」。地址解析不出主机的也这样列。凭据模块写入失败不算「存不了」：按〈总规则〉算服务密钥这一类失败，不打完成标记，下次启动再试，清单里同时列出这个密钥需要重新填写，存进去之后这一条撤掉。连续 3 次启动都写不进就暂停自动再试，页面留「再试一次」；应用升级到新版本时也再试。旧文件不动。本应用里该编号已经填过的不覆盖。
 
-当前识别服务是 `local` 时，选择照搬，模型文件不迁。`local` 是旧版默认值，只凭它不提示；`files/voice-models/` 下有子目录时，才列出「需要重新下载本地语音模型」。
+当前识别服务是 `local` 时，选择照搬，模型文件不迁。`local` 是旧版默认值，只凭它不提示；`files/voice-models/` 下有子目录时（不看当前识别服务），列出「需要重新下载本地语音模型」。
 
 #### 翻译与 AI 辅助
 
@@ -919,7 +919,7 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 
 首选率、按来源和按单个字符的分布、连续输入记录、徽章、语音时长从零开始，写进清单。
 
-升级后本应用可能已经记了当天的数，导入必须相加，不能用 `StatisticsStore.replace`（它清掉现有数据）。统计模块要加一个追加接口，整个导入在一个事务里，只做一次。本应用已有 `carried_over` 记录时也是相加。这一类排在最后做。
+升级后本应用可能已经记了当天的数，导入必须相加，不能用 `StatisticsStore.replace`（它清掉现有数据）。经 `StatisticsStore.mergeImported` 追加，整个导入在一个事务里，只做一次。本应用已有 `carried_over` 记录时也是相加。这一类排在最后做。
 
 | 旧数据 | 期望结果 |
 |---|---|
@@ -978,13 +978,15 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 | `platform.android.sound_enabled`、`haptics_enabled` | `keyboard-feedback.json` 的两项 |
 | `platform.android.key_popup`、`space_cursor`、`swipe_down_symbols`、`swipe_symbols_direction`、`one_handed` | 同名 |
 
+另外，`platform.android.incognito` 为 true 时学习写关。
+
 模糊音、辅助码、标点锁定等不在这些包里，导入结果要写明「设置只带过来一部分」。
 
 #### 包里没有什么
 
 账号、语音与 AI 与翻译的整组配置和密钥、剪贴板历史和它的开关、打字统计、自定义辅助码表、自定义翻译文件、命名词库的分组（词本身在 `dictionary.ndjson`）、皮肤照片。
 
-从备份导入时，剪贴板历史开关按只能收紧处理：包里没有这一项，本应用里用户没设过时写 `clipboard_enabled=false`。
+从备份导入时，剪贴板历史开关按只能收紧处理：包里没有这一项，本应用里用户没设过时写 `utility.clipboard_history=false`。
 
 校验和或行数对不上时整个包拒收，本应用不改任何东西。
 
@@ -1060,7 +1062,7 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 
 ## 清理前的清单
 
-「旧版数据已接过来」只在三个条件同时满足时显示：每一类都有完成标记；没有失败；下面〈没搬〉一项也没数到。否则逐项列出。还有类别没做完时不给清理入口。清理确认框要列出同一份清单。
+「旧版数据已接过来」只在三个条件同时满足时显示：每一类都有完成标记；没有失败；下面〈没搬〉一项也没数到。否则逐项列出。还有类别在跑、没有结果时不给清理入口；有失败的类时可以清理，确认框写明清掉后导不回来。清理确认框要列出同一份清单。
 
 下面任一项还在设备上时不给清理入口，清理本身也拒绝执行，页面说明这些内容以后的版本会接过来、现在先留着：应用配色或候选窗配色不是默认值、有读不出或放不下的皮肤、旧版皮肤库读不出、皮肤这两类没有搬成、导入的候选窗皮肤、`plugins/` 下 `phrase_table` 与 `helpcode` 以外的插件包、没加回的停用短语表或读不了的短语表包、停用的非拼音词库、自建词书、背单词进度、社区收藏的回复。读不出来时按「有」算。某一类能搬过来以后，从名单里去掉它。`@` 名单与联系人、世界时钟城市不在名单里：本应用没有对应功能、也没有排期，列进去有这些内容的用户就永远清不了；它们列在清理确认框里，由用户决定。
 
@@ -1101,7 +1103,9 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 | 世界时钟城市 | `<状态>/WorldClock.json` | 有则 1 |
 | 整句联想习惯 | 日志库 `pick_transitions`、`personal_bigram`、`personal_trigram` | 三表行数之和 |
 | 靠后的调频记录 | 日志库 | 〈第一步〉里排在 20 名以外、被丢弃的内置词记录数 |
-| 自定义九键左侧符号 | `android-settings.json` 的 `platform.android.nine_key_symbols`、`nine_key_digit_symbols`（0.3.0 到 0.6.0，空格分隔的字符串）；`preferences.json` 的 `touch_nine_key_sidebar_symbols`、`touch_nine_key_digit_sidebar_symbols`（0.7.1 起，数组） | 与出厂表不同的表数 |
+| 自定义九键左侧符号 | `android-settings.json` 的 `platform.android.nine_key_symbols`、`nine_key_digit_symbols`（0.3.0 到 0.6.0，空格分隔的字符串）；`preferences.json` 的 `touch_nine_key_sidebar_symbols`、`touch_nine_key_digit_sidebar_symbols`（0.7.1 起，数组） | `android-settings.json` 的两项与出厂表不同的、加上 0.7.1 起非空的数组，各算一张表 |
+| 选词次数记录 | 日志库 `candidate_selection_state` | 行数 |
+| 快捷短语位置 | 日志库 `quick_phrase_slots` | 行数 |
 | 拼写与纠错习惯 | 日志库两张 typo 表、两张 suppressions 表 | 行数之和 |
 | 粤语学习词、英文调过的顺序 | 日志库 | 见〈接不过来的〉 |
 | 常用语备注、分类；停用的非拼音词库 | 见前文 | 有备注的条数、分类数、词库数 |
@@ -1116,7 +1120,7 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 | 访客模式开关、查看统计需认证 | 偏好项 `android-clipboard-mode` 的 `visitor`、`statistics-authentication` 的 `enabled` | 为 true 则 1 |
 | 语音模型 | `voice-models/<模型>/` | 子目录数；不看 `asr_provider` 的取值 |
 | 账号与账号同步 | 偏好项 `msime_account_session_v2`、`v1`、`msime_sync_v1`、`learning-keystore`；`files/cloud-clipboard-keystore` | 登录过（`msime_account_session_v2` 里存有会话）则 1；没登录时该偏好项不存在或没有键；匿名身份不算 |
-| 还没应用的恢复与合并 | `<状态>/pending-learning-merge*.ndjson`、`pending-habits-merge.ndjson`；`<状态>/dictionary-snapshots/` 里有排队的请求 | 有则各 1 |
+| 还没应用的恢复与合并 | `<状态>/pending-learning-merge*.ndjson`、`pending-habits-merge.ndjson`；`<状态>/dictionary-snapshots/` 里有排队的请求 | 待合并文件按个数；`dictionary-snapshots/` 非空计 1 |
 | 损坏或重置前的旧库备份 | `<状态>/user/msime_user.db.corrupt-*`、`.msime_user.db.backup.*`、`.reset.*`；`<状态>/preferences.json.corrupt-*` | 主文件个数 |
 | 其他文件 | 旧目录里上下两张表和本表都没提到的文件 | 文件数 |
 
@@ -1146,9 +1150,9 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 | 旧数据 | 期望结果 |
 |---|---|
 | 只有默认设置和几个自造词，全部导入成功 | 显示「旧版数据已接过来」，清理可点 |
-| 另有一个皮肤库皮肤或一个没加回的停用短语表 | 没有清理入口，页面说明为什么 |
+| 另有一个搬不过来的皮肤或一个没加回的停用短语表 | 没有清理入口，页面说明为什么 |
 | 另有一本自建词书 | 不显示那句话，列出「自建词书 1」 |
-| 用户词还没导完 | 没有清理入口 |
+| 用户词还在导 | 没有清理入口 |
 | `bootstrap/state/` 下放一个没见过的文件 | 列出「其他文件 1 个」 |
 | 只有上表的缓存文件 | 不出现在清单里 |
 
@@ -1233,7 +1237,7 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 
 ### 首次打开时的引导
 
-本应用的清单用 `<queries>` 逐个声明上面六个应用编号，不申请查询全部应用的权限。只声明这六个。
+本应用的清单用 `<queries>` 逐个声明上面六个应用编号，不申请查询全部应用的权限。单独版本只靠这六条；清单另有一条启动器查询供别处用。
 
 出现条件（同时满足）：打开应用主界面时查到六个里至少装着一个；这条引导没被关掉过。只出现在应用界面，不在键盘里，不发通知，不自动读任何东西。
 
@@ -1311,5 +1315,5 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 | 旧版当前识别服务与 `asr_endpoint` 不匹配时实际发到哪里 | 旧版选 OpenAI、不改端点，看请求地址 |
 | 单独版本实际能不能导出备份，尤其没有拼音词库的日文、注音、越南文、藏文版 | 读源码可以成功；装 0.11.0 对应版本的包，造数据后导出，看包里的条目 |
 | 0.7.2、0.9.0 的备份能否原样解析 | 用这两版的包各导出一份，导进本应用 |
-| 几万条词时导入耗时与内存 | 造 5 万行 `user_dict.tsv` 在最低支持机型上计时 |
+| 几万条词时导入耗时与内存 | 造 5 万条旧版用户词在最低支持机型上计时 |
 | 前 20 名的复现在本应用里的实际顺序（本应用的候选还混有其他来源） | 覆盖安装实测时逐词比对 |
