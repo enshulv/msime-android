@@ -34,9 +34,16 @@ private const val BROKEN_INDEX = "index.json.broken"
 private const val CACHED_IN_USE = 2
 private const val COPY_MARK_BYTES = 6
 
+private const val MAX_RECORD_BYTES = 2L shl 20
+private val COPIED_RECORD = Regex("[0-9]{1,9}\\.json")
+
 data class SkinEntry(val id: String, val name: String, val updatedAt: Long)
 
 data class ImportOutcome(val added: Int, val skipped: Int, val failed: Int, val ids: Map<String, String>)
+
+data class CopiedSkins(val ids: Map<String, String>, val failed: Int, val full: Int)
+
+private class Record(val entry: SkinEntry, val design: SkinDesign)
 
 private data class Stored(val entry: SkinEntry, val file: String)
 
@@ -115,16 +122,89 @@ class SkinLibrary(private val directory: File, private val clock: () -> Long = S
         return outcome
     }
 
+    fun copyTo(folder: File, write: (File, String) -> Unit = { file, text -> file.writeText(text) }): Int? = try {
+        val copied = JSONArray()
+        var unread = 0
+        synchronized(LOCK) { stored() }.forEachIndexed { position, listed ->
+            val (entry, design) = synchronized(LOCK) { held(listed.entry.id) } ?: return@forEachIndexed
+            if (design == null) {
+                unread++
+            } else {
+                val name = "${position + 1}.json"
+                write(File(folder, name), record(entry, design).toString())
+                copied.put(name)
+            }
+        }
+        write(File(folder, INDEX), copied.toString())
+        unread
+    } catch (error: IOException) {
+        null
+    }
+
+    private fun held(id: String): Pair<SkinEntry, SkinDesign?>? =
+        stored().firstOrNull { it.entry.id == id }?.let { it.entry to read(File(directory, it.file)) }
+
+    fun importFrom(
+        folder: File,
+        copySuffix: String,
+        arrived: MutableMap<String, String> = LinkedHashMap()
+    ): CopiedSkins {
+        val named = copiedNames(folder).distinct()
+        var failed = 0
+        var full = (named.size - MAX_SKINS).coerceAtLeast(0)
+        for (name in named.take(MAX_SKINS)) {
+            val record = copiedRecord(folder, name)
+            if (record == null) {
+                failed++
+                continue
+            }
+            val target = synchronized(LOCK) { merge(record.entry, record.design, copySuffix) }.id
+            if (target == null) full++ else arrived[record.entry.id] = target
+        }
+        return CopiedSkins(arrived, failed, full)
+    }
+
+    private fun copiedNames(folder: File): List<String> {
+        val listed = runCatching {
+            val index = File(folder, INDEX)
+            check(index.length() <= MAX_RECORD_BYTES)
+            val names = JSONArray(boundedJson(index.readText()))
+            (0 until names.length()).map(names::getString)
+        }.getOrNull()
+        return listed ?: folder.list().orEmpty()
+            .filter(COPIED_RECORD::matches)
+            .sortedBy { it.substringBefore('.').toInt() }
+    }
+
+    private fun copiedRecord(folder: File, name: String): Record? {
+        val file = File(folder, name)
+        if (!COPIED_RECORD.matches(name) || !file.isFile || file.length() > MAX_RECORD_BYTES) return null
+        return try {
+            val text = file.readText()
+            recordIn(JSONObject(boundedJson(text, MAX_IMPORT_ELEMENTS, MAX_IMPORT_DEPTH, MAX_IMPORT_CONTAINERS)))
+        } catch (error: JSONException) {
+            null
+        } catch (error: IOException) {
+            null
+        }
+    }
+
+    private fun recordIn(item: JSONObject): Record? {
+        val id = (item.opt("id") as? String)?.takeIf(::validId) ?: return null
+        val name = (item.opt("name") as? String)?.let(::validName) ?: return null
+        val design = item.optJSONObject("design")?.let(SkinDesign::fromStored) ?: return null
+        val updatedAt = (item.opt("updated_at") as? Number)?.toLong() ?: 0L
+        return Record(SkinEntry(id, name, updatedAt), design)
+    }
+
     fun keep(name: String, design: SkinDesign, id: String, copySuffix: String): String? =
         synchronized(LOCK) { merge(SkinEntry(id, name, clock()), design, copySuffix).id }
 
     private fun import(item: JSONObject?, copySuffix: String, so: ImportOutcome): ImportOutcome {
         val failed = so.copy(failed = so.failed + 1)
-        val id = (item?.opt("id") as? String)?.takeIf(::validId) ?: return failed
-        val name = (item.opt("name") as? String)?.let(::validName) ?: return failed
-        val design = item.optJSONObject("design")?.let(SkinDesign::fromStored) ?: return failed
-        val updatedAt = (item.opt("updated_at") as? Number)?.toLong() ?: 0L
-        val merged = synchronized(LOCK) { merge(SkinEntry(id, name, updatedAt), design, copySuffix) }
+        val record = item?.let(::recordIn) ?: return failed
+        val id = record.entry.id
+        val merged = synchronized(LOCK) { merge(record.entry, record.design, copySuffix) }
         val target = merged.id ?: return failed
         val known = so.copy(ids = so.ids + (id to target))
         return if (merged.added) known.copy(added = so.added + 1) else known.copy(skipped = so.skipped + 1)

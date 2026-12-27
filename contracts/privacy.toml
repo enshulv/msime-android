@@ -306,10 +306,15 @@ why = "搬旧版已经存下的数据，不含新输入"
 
 [[exempt]]
 file = "skin/SkinLibrary"
-functions = ["list", "design", "current", "save", "rename", "delete", "export", "exportAll", "importAll", "keep"]
-why = "皮肤库：皮肤页的改名、删除、导入、导出和旧版搬迁；存的是配色与照片设计，不是输入框里打的内容。list、design、current 只在索引损坏时重建索引"
+functions = ["list", "design", "current", "save", "rename", "delete", "export", "exportAll", "importAll", "keep", "copyTo", "importFrom"]
+why = "皮肤库：皮肤页的改名、删除、导入、导出、旧版搬迁和应用备份；存的是配色与照片设计，不是输入框里打的内容。list、design、current 只在索引损坏时重建索引"
+
+[[exempt]]
+file = "home/SkinBackup"
+functions = ["export"]
+why = "把皮肤库复制到备份的临时目录，不是输入框里打的内容"
 
 [[exempt]]
 file = "skin/SkinChoice"
-functions = ["choose", "forget", "adopt"]
-why = "皮肤页上点的选用与删除、旧版选用的搬迁，不是输入框里打的内容"
+functions = ["choose", "forget", "adopt", "settler"]
+why = "皮肤页上点的选用与删除、旧版选用的搬迁、恢复备份时的选用，不是输入框里打的内容"

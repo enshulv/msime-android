@@ -57,7 +57,7 @@ class SyncService internal constructor(
     fun upload(automatic: Boolean = false): SyncOutcome<Unit> {
         val outcome = operate(android = true) { store ->
             scratch.withTemporaryFile { archive ->
-                if (!backup.write(archive, includeModels())) return@withTemporaryFile SyncOutcome.LocalFailure
+                if (backup.write(archive, includeModels()) == null) return@withTemporaryFile SyncOutcome.LocalFailure
                 when (val result = directory(store).upload(archive, deviceName, snapshotsToKeep())) {
                     UploadResult.Done -> SyncOutcome.Done(Unit)
                     is UploadResult.ListStale -> SyncOutcome.ListStale(result.failure)

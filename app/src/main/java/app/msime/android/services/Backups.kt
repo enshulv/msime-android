@@ -6,8 +6,10 @@ import app.msime.android.core.MsimeEngine
 import app.msime.android.data.BundledDictionaries
 import app.msime.android.data.backup.BackupLocations
 import app.msime.android.data.backup.BackupRepository
+import app.msime.android.data.backup.BackupScratch
 import app.msime.android.data.backup.DictionaryBackup
 import app.msime.android.data.backup.SecretsPort
+import app.msime.android.data.backup.SkinsPort
 import app.msime.android.data.backup.StatisticsBackup
 import app.msime.android.data.backup.UserDataBackup
 import app.msime.android.data.backup.mainEngineThread
@@ -20,7 +22,7 @@ import app.msime.android.settings.read
 import java.io.File
 
 object Backups {
-    fun create(context: Context, secrets: SecretsPort): BackupRepository {
+    fun create(context: Context, secrets: SecretsPort, skins: SkinsPort? = null): BackupRepository {
         val application = context.applicationContext
         return BackupRepository(
             SettingsTransfer(
@@ -31,7 +33,7 @@ object Backups {
             BackupLocations(
                 application.filesDir,
                 File(application.filesDir, "models"),
-                File(application.cacheDir, "backup")
+                BackupScratch(application.cacheDir).directory
             ),
             secrets = secrets,
             userData = UserDataBackup(AssetInstaller.userDataDir(application), mainEngineThread),
@@ -40,7 +42,8 @@ object Backups {
                 { dictionaryEngine(application) },
                 { wubiVersion(application) },
                 mainEngineThread
-            )
+            ),
+            skins = skins
         )
     }
 

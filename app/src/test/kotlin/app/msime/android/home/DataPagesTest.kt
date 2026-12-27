@@ -1,6 +1,8 @@
 package app.msime.android.home
 
 import android.content.Context
+import app.msime.android.R
+import app.msime.android.data.backup.Written
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -27,6 +29,16 @@ class DataPagesTest {
         assertFalse(screen.any { "暂时不在备份里" in it })
         assertTrue(screen.any { "Windows" in it })
         assertTrue("清除用户数据" in screen)
+    }
+
+    @Test
+    fun anExportThatLeftSkinsOutSaysHowMany() {
+        val complete = context.describeExport(Written())
+        val short = context.describeExport(Written(skinsLeftOut = 2))
+
+        assertEquals(context.getString(R.string.backup_exported), complete)
+        assertTrue("2 套皮肤" in short)
+        assertEquals(context.getString(R.string.backup_export_failed), context.describeExport(null))
     }
 
     @Test

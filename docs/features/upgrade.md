@@ -943,7 +943,7 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 | `dictionary.ndjson` | 个人词库与学习记录，见下 |
 | `phrases.json` | `{"phrases":[正文…],"notes":{…},"organization":{…}}`；0.3.x、0.4.x 只有 `phrases` |
 | `settings.json` | `{"settings":{键:值}}`，值是布尔、数或字符串。有 `preferences.json` 时只多取按键声和震动两项（`platform.android.sound_enabled`、`haptics_enabled`，0.11.0 的包把它们放在这里）；没有时设置从这里取，见下 |
-| `skins.json` | 按导入皮肤文件的规则并入皮肤库；`preferences.json` 里的当前设计与浅深选择按〈触屏皮肤与主题〉处理，不覆盖本应用里已有的选择。结果页写明搬过来几套、没带过来几套 |
+| `skins.json` | 按导入皮肤文件的规则并入皮肤库；`preferences.json` 里的当前设计与浅深选择按〈触屏皮肤与主题〉处理，不覆盖本应用里已有的选择。结果页写明搬过来几套、没带过来几套；旧版导出的 `skins.json` 不带照片，也分不出哪套原来有照片，所以搬过来过皮肤时统一写明备份不含皮肤照片。直接覆盖升级保留照片，不提示 |
 | `habits.ndjson` | 本应用不读 |
 
 `dictionary.ndjson` 每行一个 JSON：

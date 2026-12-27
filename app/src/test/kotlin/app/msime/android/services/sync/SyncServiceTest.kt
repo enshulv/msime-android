@@ -35,6 +35,7 @@ import kotlin.concurrent.thread
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -321,7 +322,7 @@ class SyncServiceTest {
     fun aRestoredFileThatPointsElsewhereGetsNoSecret() {
         DavServer().use { other ->
             val source = scratch().resolve("foreign.zip")
-            assertTrue(Phone("${other.server.url}/root", "foreign").repository.write(source, false))
+            assertNotNull(Phone("${other.server.url}/root", "foreign").repository.write(source, false))
 
             val phone = phone()
             assertTrue(phone.service.save("sync.webdav_password", "hunter2"))
