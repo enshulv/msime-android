@@ -134,9 +134,7 @@ std::string UserStore::encode_state() const {
     return snapshot_of(state_, next_sequence_ - 1);
 }
 
-bool UserStore::clear() {
-    const std::lock_guard<std::mutex> only_one(compaction_mutex_);
-    const std::lock_guard<std::mutex> lock(mutex_);
+bool UserStore::remove_stored() {
     bool removed = true;
     for (const char *folder : {store_file::kQuarantine, store_file::kSeeds}) {
         const std::string directory = path(folder);
@@ -148,8 +146,24 @@ bool UserStore::clear() {
         std::string content;
         if (files_->read(path(name), content) != ReadResult::Missing) removed = files_->remove(path(name)) && removed;
     }
+    if (!removed) return false;
+    std::string marker;
+    const ReadResult pending = files_->read(path(store_file::kClearPending), marker);
+    if (pending != ReadResult::Ok) return pending == ReadResult::Missing;
+    if (!files_->remove(path(store_file::kClearPending))) return false;
+    files_->sync(directory_);
+    return true;
+}
+
+bool UserStore::clear() {
+    const std::lock_guard<std::mutex> only_one(compaction_mutex_);
+    const std::lock_guard<std::mutex> lock(mutex_);
+    const std::string marker = path(store_file::kClearPending);
+    if (files_->write(marker, "1")) files_->sync(directory_);
+    const bool removed = remove_stored();
     state_ = {};
     report_ = {};
+    report_.clear_pending = !removed;
     pending_.clear();
     next_sequence_ = 1;
     snapshot_sequence_ = 0;

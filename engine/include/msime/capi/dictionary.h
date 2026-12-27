@@ -16,6 +16,8 @@ const char *msime_dictionary_import(MsimeSession *session, int kind, const char 
 const char *msime_phrase_browse(MsimeSession *session, const char *query, int whole_code, int offset, int limit);
 int msime_phrase_save(MsimeSession *session, const char *old_code, const char *old_text, const char *code,
                       const char *text, long long weight);
+int msime_phrase_save_unweighted(MsimeSession *session, const char *old_code, const char *old_text, const char *code,
+                                 const char *text);
 int msime_phrase_delete(MsimeSession *session, const char *code, const char *text);
 const char *msime_phrase_export(MsimeSession *session);
 const char *msime_phrase_import(MsimeSession *session, const char *content);

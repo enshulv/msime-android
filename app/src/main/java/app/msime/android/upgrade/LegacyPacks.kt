@@ -62,13 +62,15 @@ private fun packChoice(preferences: JSONObject): LegacyChoice {
 private fun strings(array: JSONArray?): List<String> =
     (0 until (array?.length() ?: 0)).map { array!!.optString(it) }.distinct()
 
-internal fun anyPackStillOnlyThere(legacy: LegacyData, files: File): Boolean {
+internal fun packsOnlyThere(legacy: LegacyData, files: File): List<File> {
     val store = PackStore.at(files)
-    return legacy.plugins.listFiles().orEmpty().filter { it.isDirectory }.any { kind ->
-        val known = PackKind.values().any { it.id == kind.name }
-        kind.listFiles().orEmpty().any {
+    return legacy.plugins.listFiles().orEmpty().filter { it.isDirectory }.flatMap { kind ->
+        val known = isPackKind(kind)
+        kind.listFiles().orEmpty().filter {
             it.isDirectory && !it.name.startsWith(".") && (known || File(it, "plugin.toml").isFile) &&
                 !store.accountedFor(kind.name, it.name)
         }
     }
 }
+
+internal fun isPackKind(directory: File): Boolean = PackKind.values().any { it.id == directory.name }

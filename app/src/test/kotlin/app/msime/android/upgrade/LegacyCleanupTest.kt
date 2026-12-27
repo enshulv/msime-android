@@ -46,6 +46,52 @@ class LegacyCleanupTest {
         assertTrue(journal.exists())
     }
 
+    @Test
+    fun aKindThatFailedKeepsTheOldDataUntilItIsGivenUp() {
+        upgradeRecords(context).edit().remove("done_WORDS").putString("failed_WORDS", "IOException").commit()
+        val journal = put("bootstrap/state/user/msime_user.db")
+
+        assertFalse(removeReleasedData(context, old.files))
+        assertTrue(journal.exists())
+
+        val upgrade = LegacyFixture(old.files, upgradeRecords(context)).upgrade()
+        upgrade.forsake(Category.WORDS)
+        upgrade.retry()
+
+        assertFalse(upgrade.pending())
+        assertTrue(removeReleasedData(context, old.files))
+    }
+
+    @Test
+    fun packsThatFailedToComeOverKeepTheOldDataUntilTheyAreGivenUp() {
+        upgradeRecords(context).edit().remove("done_PACKS").commit()
+        val pack = put("bootstrap/state/plugins/phrase_table/a/plugin.toml")
+        File(old.files, "packs").writeText("x")
+        val upgrade = LegacyFixture(old.files, upgradeRecords(context)).upgrade()
+
+        upgrade.prepare()
+
+        assertTrue(Category.PACKS in upgrade.failures())
+        assertEquals(1, upgrade.held(Category.PACKS))
+        assertFalse(removeReleasedData(context, old.files))
+        assertTrue(pack.exists())
+
+        upgrade.forsake(Category.PACKS)
+
+        assertTrue(removeReleasedData(context, old.files))
+    }
+
+    @Test
+    fun givingUpOnPacksDoesNotReachAKindThisAppDoesNotKnow() {
+        upgradeRecords(context).edit().remove("done_PACKS").putString("failed_PACKS", "IOException").commit()
+        val pack = put("bootstrap/state/plugins/keys/a/plugin.toml")
+
+        LegacyFixture(old.files, upgradeRecords(context)).upgrade().forsake(Category.PACKS)
+
+        assertFalse(removeReleasedData(context, old.files))
+        assertTrue(pack.exists())
+    }
+
     private fun put(path: String) = File(old.files, path).apply {
         parentFile?.mkdirs()
         writeText("x")

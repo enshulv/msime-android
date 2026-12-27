@@ -5,6 +5,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import app.msime.android.R
 import app.msime.android.data.backup.BackupContent
 import app.msime.android.data.backup.BackupRepository
+import app.msime.android.data.backup.BackupScratch
 import app.msime.android.data.backup.Restore
 import app.msime.android.data.backup.RestoreMode
 import app.msime.android.services.Backups
@@ -27,6 +28,7 @@ class BackupActivity : DataPage(R.string.backup_title) {
     override fun build() {
         val missing = BackupContent.entries - repository.contents(includeModels = true).toSet()
         if (missing.isNotEmpty()) note(getString(R.string.backup_missing, contentNames(missing)))
+        note(getString(R.string.backup_holds_skins))
         val files = card()
         action(files, R.string.backup_export) { pickDestination() }
         action(files, R.string.backup_import) { backupPicker.launch(ANY_TYPE) }
@@ -44,7 +46,10 @@ class BackupActivity : DataPage(R.string.backup_title) {
         if (repository.includesUserData) {
             action(reset, R.string.backup_clear) {
                 ask(getString(R.string.clear_confirm)) {
-                    ask(getString(R.string.clear_confirm_again)) { repository.clearUserData() }
+                    ask(getString(R.string.clear_confirm_again)) {
+                        val cleared = repository.clearUserData()
+                        report(getString(if (cleared) R.string.clear_done else R.string.clear_incomplete))
+                    }
                 }
             }
         }
@@ -69,14 +74,14 @@ class BackupActivity : DataPage(R.string.backup_title) {
         R.string.backup_working,
         {
             try {
-                contentResolver.openOutputStream(destination, "wt")?.use { repository.export(it, false) } == true
+                contentResolver.openOutputStream(destination, "wt")?.use { repository.export(it, false) }
             } catch (e: IOException) {
-                false
+                null
             } catch (e: SecurityException) {
-                false
+                null
             }
         }
-    ) { report(getString(if (it) R.string.backup_exported else R.string.backup_export_failed)) }
+    ) { report(describeExport(it)) }
 
     private fun import(source: Uri) = background(
         R.string.backup_working,
@@ -97,7 +102,7 @@ class BackupActivity : DataPage(R.string.backup_title) {
     ) { report(if (it == null) getString(R.string.windows_failed) else describe(it)) }
 
     private fun <T> withCopy(source: Uri, failure: T, use: (File) -> T): T {
-        val copy = File.createTempFile("import", ".zip", cacheDir)
+        val copy = BackupScratch(cacheDir).importCopy()
         return try {
             val input = contentResolver.openInputStream(source) ?: return failure
             input.use { from -> copy.outputStream().use { from.copyTo(it) } }

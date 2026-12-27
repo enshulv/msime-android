@@ -6119,6 +6119,20 @@ object SettingCatalog {
             offline = ""
         ),
         SettingEntry(
+            key = "sync.include_skins",
+            storage = "sync.include_skins",
+            title = "同步带皮肤",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = ""
+        ),
+        SettingEntry(
             key = "sync.keep_snapshots",
             storage = "sync.keep_snapshots",
             title = "保留快照份数",
@@ -6253,7 +6267,10 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        ),
+        )
+    )
+
+    private fun chunk16(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "sync.webdav_url",
             storage = "sync.webdav_url",
@@ -6267,10 +6284,7 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        )
-    )
-
-    private fun chunk16(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "sync.webdav_username",
             storage = "sync.webdav_username",

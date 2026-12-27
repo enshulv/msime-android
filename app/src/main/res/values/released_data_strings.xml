@@ -80,7 +80,7 @@
     <string name="released_data_skin_choices">浅色和深色键盘各用哪套皮肤</string>
     <string name="released_data_backup_skins">备份里有 %1$s 套皮肤没有带过来</string>
     <string name="released_data_skins_waiting">皮肤已搬过来，键盘上还不能使用</string>
-    <string name="released_data_backup_skins_brought">备份里的 %1$s 套皮肤已搬过来，键盘上还不能使用</string>
+    <string name="released_data_backup_skins_brought">备份里的 %1$s 套皮肤已搬过来，键盘上还不能使用。旧版备份不含皮肤里的照片，要保留照片请直接覆盖安装或重新选图</string>
     <string name="released_data_broken_skins">旧版皮肤库读不出来，里面的皮肤没有接过来，原文件没动</string>
     <string name="released_data_skins_skipped">皮肤有 %1$s 个读不出来或放不下，没有接过来</string>
     <string name="released_data_imported_skins">导入的候选窗皮肤 %1$s 个没有接过来</string>
@@ -174,4 +174,10 @@
     <string name="released_data_ai_key_unplaced">有一个 AI 密钥分不清属于哪个服务，没有带过来，请重新填写</string>
     <string name="released_data_old_settings_unreadable">旧版的设置文件读不出：外观主题、自定义翻译服务和九宫格符号有没有改过没法清点，旧文件原样保留</string>
     <string name="released_data_shuangpin_owed">读不出旧版设置，不知道你是否用双拼。固定过位置的词在全拼上已经固定好，双拼键位上的还没有；旧设置读得出时会自动补上</string>
+    <string name="released_data_retry_first">还有没搬成的内容，先重试。确实不要了，逐项点「不要了」之后才能清理旧版数据。</string>
+    <string name="released_data_forsake">「%1$s」不要了</string>
+    <string name="released_data_dictionaries">停用的词库</string>
+    <string name="released_data_broken_collection">停用的词库「%1$s」读不出或格式不认，没有搬成</string>
+    <string name="released_data_forsake_confirm">「%1$s」里没搬成的条数：%2$s。点了不要之后不再重试，只是不再列出、放行清理入口；旧版的文件不会动，直到另外确认清理。</string>
+    <string name="released_data_forsake_yes">不要了</string>
 </resources>

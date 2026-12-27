@@ -14,7 +14,7 @@ internal class WordPlan(
     val beyondKept: Int,
     val unconverted: Int,
     val copies: List<String>,
-    val respellable: Boolean
+    val respellable: Int
 )
 
 internal fun planWords(
@@ -52,7 +52,7 @@ internal fun planWords(
         beyondKept,
         typed?.unconverted ?: 0,
         typed?.records.orEmpty(),
-        pinyin.any { it.context.length > 1 }
+        pinyin.count { it.context.length > 1 }
     )
 }
 

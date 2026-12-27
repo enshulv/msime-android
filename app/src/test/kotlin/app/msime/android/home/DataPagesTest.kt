@@ -1,6 +1,8 @@
 package app.msime.android.home
 
 import android.content.Context
+import app.msime.android.R
+import app.msime.android.data.backup.Written
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -27,6 +29,41 @@ class DataPagesTest {
         assertFalse(screen.any { "暂时不在备份里" in it })
         assertTrue(screen.any { "Windows" in it })
         assertTrue("清除用户数据" in screen)
+    }
+
+    private fun clearUserData(): BackupActivity {
+        val page = backup()
+        page.tap("清除用户数据")
+        confirm()
+        confirm()
+        return page
+    }
+
+    @Test
+    fun clearingAlsoDropsTheDictionaryStillWaitingToBeImported() {
+        val waiting = context.filesDir.resolve("user_dict.tsv")
+        waiting.writeText("甲\tjia\t1\n")
+        val screen = clearUserData().screen()
+        assertFalse(waiting.exists())
+        assertTrue(screen.toString(), screen.any { "已清除" in it })
+    }
+
+    @Test
+    fun aClearThatLeavesSomethingBehindIsReported() {
+        val stuck = context.filesDir.resolve("user_dict.tsv")
+        assertTrue(stuck.resolve("held").apply { parentFile!!.mkdirs() }.createNewFile())
+        val screen = clearUserData().screen()
+        assertTrue(screen.toString(), screen.any { "没有清干净" in it })
+    }
+
+    @Test
+    fun anExportThatLeftSkinsOutSaysHowMany() {
+        val complete = context.describeExport(Written())
+        val short = context.describeExport(Written(skinsLeftOut = 2))
+
+        assertEquals(context.getString(R.string.backup_exported), complete)
+        assertTrue("2 套皮肤" in short)
+        assertEquals(context.getString(R.string.backup_export_failed), context.describeExport(null))
     }
 
     @Test

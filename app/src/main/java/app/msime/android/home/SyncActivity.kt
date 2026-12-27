@@ -158,11 +158,12 @@ class SyncActivity : DataPage(R.string.sync_title) {
             R.string.sync_models,
             SettingKeys.SyncIncludeModels
         )
+        switchRow(card, R.string.sync_skins, SettingKeys.SyncIncludeSkins, getString(R.string.sync_skins_note))
     }
 
-    private fun switchRow(card: LinearLayout, title: Int, setting: BooleanSetting) {
+    private fun switchRow(card: LinearLayout, title: Int, setting: BooleanSetting, note: String? = null) {
         card.addView(
-            Ui.switchRow(this, getString(title), null, store.read(setting)) {
+            Ui.switchRow(this, getString(title), note, store.read(setting)) {
                 save { store.setBool(setting.storage, it) }
             }
         )
@@ -237,7 +238,7 @@ class SyncActivity : DataPage(R.string.sync_title) {
 
     private fun upload() = background(R.string.sync_uploading, { service.upload() }) { outcome ->
         render()
-        report(if (outcome is SyncOutcome.Done) getString(R.string.sync_uploaded) else describeSync(outcome))
+        report(describeUpload(outcome))
     }
 
     private fun refresh() = background(R.string.sync_loading, { service.devices() }) { outcome ->

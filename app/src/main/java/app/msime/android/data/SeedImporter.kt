@@ -9,8 +9,8 @@ import android.os.Looper
 import app.msime.android.engine.SeedImportJob
 import java.util.concurrent.Executor
 
-private const val READY = 0
-private const val NOTHING = 1
+internal const val READY = 0
+internal const val NOTHING = 1
 private const val CANCELLED = 2
 private const val UNREADABLE = 4
 private const val TOO_MANY = 5

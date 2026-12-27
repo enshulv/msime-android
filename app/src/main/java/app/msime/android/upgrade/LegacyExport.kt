@@ -62,10 +62,14 @@ private val EDITIONS_WITH_A_NOTE = setOf(
     ReleasedEdition.TIBETAN
 )
 
-internal fun readExport(bytes: ByteArray): Export {
+internal fun interface CodeTables {
+    fun has(dictionary: String, code: String, word: String): Boolean
+}
+
+internal fun readExport(bytes: ByteArray, tables: CodeTables): Export {
     if (ZIP_HEADS.any(bytes::startsWith)) {
         if (!closed(bytes)) throw ZipException()
-        return readBackup(bytes)
+        return readBackup(bytes, tables)
     }
     val text = bytes.decodeToString().removePrefix("\uFEFF").replace("\r\n", "\n")
     return if (text.startsWith(CLIPBOARD_HEADING)) readClipboardText(text) else readWordList(text)
@@ -84,7 +88,7 @@ private fun closed(bytes: ByteArray): Boolean =
             bytes[at + 2] == 5.toByte() && bytes[at + 3] == 6.toByte()
     }
 
-private fun readBackup(bytes: ByteArray): Export {
+private fun readBackup(bytes: ByteArray, tables: CodeTables): Export {
     val entries = unzip(bytes)
     val manifest = entries.json("manifest.json") ?: throw Unrecognized()
     if (manifest.optString("format") != BACKUP_FORMAT || manifest.optInt("version") != 1) throw Unrecognized()
@@ -117,12 +121,8 @@ private fun readBackup(bytes: ByteArray): Export {
     val sounds = feedbackOf(entries.json("settings.json")?.optJSONObject("settings"))
     val settings = older?.translated ?: translateSettings(preferences, local, sounds)
     val wubiProfile = preferences.optString("wubi_profile")
-    val wubi = when (wubiProfile) {
-        "wubi98" -> "wubi98"
-        "wubixsj" -> "wubixsj"
-        else -> "wubi"
-    }
-    val words = planWords(operations, positions, NoLexicon, wubi)
+    val pins = planPins(operations, positions, preferences, older != null, tables)
+    val words = pins.words
     val phrases = entries.json("phrases.json")?.getJSONArray("phrases")?.let { array ->
         planCommonPhrases((0 until array.length()).map { array.getString(it) })
     }.orEmpty()
@@ -132,6 +132,7 @@ private fun readBackup(bytes: ByteArray): Export {
     val scheme = editionScheme(edition, wubiProfile, values)
     val notes = settings.unsupported + listOfNotNull(
         PARTIAL.takeIf { older != null },
+        "positions_unconverted:${pins.unconverted}".takeIf { pins.unconverted > 0 },
         "skipped:${unknown.size}".takeIf { unknown.isNotEmpty() },
         edition?.takeIf { it in EDITIONS_WITH_A_NOTE }?.let { "edition:${it.id}" }
     )
@@ -150,6 +151,36 @@ private fun readBackup(bytes: ByteArray): Export {
         phrasesKeptApart = entries.json("preferences.json")?.optJSONObject("preferences")
             ?.optJSONObject("mixed_input")?.optBoolean("quick_phrase") != true
     )
+}
+
+private class Pins(val words: WordPlan, val unconverted: Int)
+
+private fun planPins(
+    operations: List<Operation>,
+    positions: List<Position>,
+    preferences: JSONObject,
+    partial: Boolean,
+    tables: CodeTables
+): Pins {
+    fun told(key: String) = !partial || preferences.has(key)
+    val wubi = if (told("wubi_profile")) wubiDictionary(preferences) else null
+    val readings = if (told("shuangpin_profile")) {
+        runCatching {
+            oldShuangpinReadings(preferences)
+        }.getOrNull()
+    } else {
+        null
+    }
+    val own = operations.filterNot { it.deleted }.map { Triple(it.dictionary, it.key, it.value) }.toSet()
+    val lexicon = object : Lexicon {
+        override fun ranked(dictionary: String, key: String): List<String> = emptyList()
+
+        override fun has(dictionary: String, key: String, value: String): Boolean =
+            Triple(dictionary, key, value) in own || tables.has(dictionary, key, value)
+    }
+    val words = planWords(operations, positions, lexicon, wubi, readings)
+    val spelledByKeys = readings == null && usesShuangpin(preferences)
+    return Pins(words, words.unconverted + if (spelledByKeys) words.respellable else 0)
 }
 
 private fun feedbackOf(settings: JSONObject?): JSONObject {
@@ -269,8 +300,8 @@ private fun localMillis(match: MatchResult): Long {
     }.timeInMillis
 }
 
-internal fun exportOrNull(bytes: ByteArray): Pair<Export?, ImportResult> = try {
-    readExport(bytes) to ImportResult.IMPORTED
+internal fun exportOrNull(bytes: ByteArray, tables: CodeTables): Pair<Export?, ImportResult> = try {
+    readExport(bytes, tables) to ImportResult.IMPORTED
 } catch (error: Unrecognized) {
     null to ImportResult.NOT_RECOGNIZED
 } catch (error: JSONException) {
