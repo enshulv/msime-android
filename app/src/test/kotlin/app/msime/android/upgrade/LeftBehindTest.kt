@@ -23,7 +23,7 @@ class LeftBehindTest {
 
     @Test
     fun whatStaysBehindIsCounted() {
-        old.preferences("""{"custom_theme":{"name":"x"}}""")
+        old.preferences("""{"custom_theme":{"candidate_skin":"x"}}""")
         old.write(
             "CommonPhrases.json",
             """{"phrases":[{"text":"a","note":"n","category":"c"},{"text":"b","note":""}],
@@ -43,7 +43,7 @@ class LeftBehindTest {
         val listed = old.run().unsupported()
 
         assertEquals(
-            setOf("theme", "notes:1", "categories:2", "collections:1", "cantonese:1", "english:1", "voice_models:1"),
+            setOf("looks", "notes:1", "categories:2", "collections:1", "cantonese:1", "english:1", "voice_models:1"),
             listed
         )
     }

@@ -1,0 +1,77 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ */
+package app.msime.android.skin
+
+import android.content.Context
+import android.content.SharedPreferences
+import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.choose
+
+sealed interface Look {
+    data class Theme(val id: String) : Look
+
+    data class Design(val id: String, val design: SkinDesign) : Look
+}
+
+private const val THEME = "theme:"
+private const val DESIGN = "design:"
+
+class SkinChoice(private val settings: SharedPreferences, private val design: (String) -> SkinDesign?) {
+    fun chosen(dark: Boolean): Look = picked(dark) ?: Look.Theme(settings.choose(SettingKeys.AndroidKeyboardTheme))
+
+    fun picked(dark: Boolean): Look? {
+        val slot = stored(dark)
+        if (slot.startsWith(DESIGN)) {
+            val id = slot.removePrefix(DESIGN)
+            return design(id)?.let { Look.Design(id, it) }
+        }
+        val theme = slot.removePrefix(THEME)
+        if (slot.startsWith(THEME) && theme in SettingKeys.AndroidKeyboardTheme.VALUES) return Look.Theme(theme)
+        return null
+    }
+
+    fun choose(dark: Boolean, look: Look?) {
+        val editor = settings.edit()
+        when (look) {
+            null -> editor.remove(key(dark))
+            else -> editor.putString(key(dark), encoded(look))
+        }
+        editor.apply()
+    }
+
+    fun adopt(looks: Map<Boolean, Look>): Boolean {
+        if (settings.contains(SettingKeys.AndroidKeyboardTheme.STORAGE)) return true
+        val editor = settings.edit()
+        for ((dark, look) in looks) {
+            if (!settings.contains(key(dark))) editor.putString(key(dark), encoded(look))
+        }
+        return editor.commit()
+    }
+
+    fun forget(id: String) {
+        for (dark in listOf(false, true)) {
+            if (stored(dark) == DESIGN + id) choose(dark, null)
+        }
+    }
+
+    private fun encoded(look: Look): String = when (look) {
+        is Look.Theme -> THEME + look.id
+        is Look.Design -> DESIGN + look.id
+    }
+
+    private fun stored(dark: Boolean): String = settings.getString(key(dark), "").orEmpty()
+
+    private fun key(dark: Boolean): String = if (dark) {
+        SettingKeys.AndroidKeyboardSkinDark.STORAGE
+    } else {
+        SettingKeys.AndroidKeyboardSkinLight.STORAGE
+    }
+
+    companion object {
+        fun of(context: Context): SkinChoice =
+            SkinChoice(SettingsStore(context).raw()) { SkinLibrary.of(context).current(it) }
+    }
+}

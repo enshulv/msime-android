@@ -31,6 +31,8 @@ internal class LegacyData(private val files: File) {
 
     val statistics = File(state, "typing-statistics.json")
 
+    val skinLibrary = File(state, "CustomSkins/library.json")
+
     val collections = File(state, "DictionaryCollections/index.json")
 
     fun present(): Boolean = File(files, "runtime-options.json").exists() || state.isDirectory

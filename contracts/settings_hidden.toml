@@ -133,3 +133,10 @@ keys = [
     "ai_assistant.token_volcengine",
     "ai_assistant.token_zhipu",
 ]
+
+[[hidden]]
+reason = "在我的皮肤页设置"
+keys = [
+    "android.keyboard_skin_dark",
+    "android.keyboard_skin_light",
+]

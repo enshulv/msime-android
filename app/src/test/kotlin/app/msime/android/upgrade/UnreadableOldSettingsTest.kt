@@ -4,6 +4,9 @@
  */
 package app.msime.android.upgrade
 
+import app.msime.android.settings.SettingKeys
+import app.msime.android.skin.SkinLibrary
+import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -101,6 +104,31 @@ class UnreadableOldSettingsTest {
             old.run(third)
             assertFalse(case, third.records().any { it.contains("nihc") })
         }
+    }
+
+    @Test
+    fun theSkinsComeWhileSettingsCannotBeReadAndTheChoiceFollowsWithThePins() {
+        val old = oldUser()
+        old.write("CustomSkins/library.json", """[{"id":"s1","name":"一","design":{},"updated_at":7}]""")
+        old.write("preferences.json", "")
+
+        val first = old.run()
+
+        assertEquals(listOf("一"), SkinLibrary(File(old.files, SkinLibrary.DIRECTORY)).list().map { it.name })
+        assertTrue(Category.SKIN_CHOICES in first.failures())
+        assertFalse(Category.SKINS in first.failures())
+        val listed = first.unsupported().map { it.substringBefore(':') }
+        assertEquals(1, listed.count { it == "old_settings_unreadable" })
+        assertEquals(emptyList<String>(), listed.filter { it in setOf("theme", "looks", "skins", "skins_skipped") })
+
+        old.preferences("""{"scheme":"shuangpin","shuangpin_profile":"xiaohe","global_theme":"ink"}""")
+        val target = RecordingTarget()
+        val after = old.run(target)
+
+        assertEquals("theme:ink", old.settings.all[SettingKeys.AndroidKeyboardSkinDark.STORAGE])
+        assertFalse(Category.SKIN_CHOICES in after.failures())
+        assertTrue(target.records().any { "\tnihc\t" in it })
+        assertFalse(owed(after))
     }
 
     private fun unreadThenRead(): LegacyFixture = oldUser().also { old ->

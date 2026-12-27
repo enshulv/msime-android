@@ -82,7 +82,9 @@
 | `android.key_radius` | 6 | 0 到 24 | 按键圆角（dp） | [android-shell](features/android-shell.md) |
 | `android.key_v_margin` | 0 | 0 到 12 | 按键纵向间距（dp） | [android-shell](features/android-shell.md) |
 | `android.keyboard_height_percent` | 0 | 0 到 60 | 键盘高度百分比（0 为自动） | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
-| `android.keyboard_theme` | auto | auto, material_light, material_dark, pixel_light, pixel_dark, nord_dark, amoled_black, transparent_dark, xuanzhi_light, yangliu_light, qiugui_light, dailan_dark | 键盘主题 | [android-shell](features/android-shell.md) |
+| `android.keyboard_skin_dark` | 空 |  | 深色键盘用的皮肤 | [skins](features/skins.md) |
+| `android.keyboard_skin_light` | 空 |  | 浅色键盘用的皮肤 | [skins](features/skins.md) |
+| `android.keyboard_theme` | auto | auto, material_light, material_dark, pixel_light, pixel_dark, nord_dark, amoled_black, transparent_dark, xuanzhi_light, yangliu_light, qiugui_light, dailan_dark, shuishan, light, paper, night, ink | 键盘主题 | [android-shell](features/android-shell.md) |
 | `android.keyboard_type` | full | full, nine, fourteen, eighteen | 键盘布局 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.learning` | 开 |  | 选词调频与用户词库 | [learning](features/learning.md) |
 | `android.long_press_delay` | 300 | 100 到 700 | 长按延迟 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |

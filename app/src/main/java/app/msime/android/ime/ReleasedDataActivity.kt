@@ -40,7 +40,7 @@ private const val RETRY_MILLIS = 500L
 private val COUNTED = mapOf(
     "wordbooks" to R.string.released_data_wordbooks,
     "progress" to R.string.released_data_progress,
-    "skins" to R.string.released_data_skins,
+    "skins_skipped" to R.string.released_data_skins_skipped,
     "imported_skins" to R.string.released_data_imported_skins,
     "replies" to R.string.released_data_replies,
     "plugins" to R.string.released_data_plugins,
@@ -70,7 +70,7 @@ private val COUNTED = mapOf(
 )
 
 private val PLAIN = mapOf(
-    "theme" to R.string.released_data_theme,
+    "looks" to R.string.released_data_looks,
     "clocks" to R.string.released_data_clocks,
     "custom_translation" to R.string.released_data_custom_translation,
     "ai_key_carried" to R.string.released_data_ai_key,
@@ -152,6 +152,7 @@ class ReleasedDataActivity : SubPageActivity() {
         val notices = upgrade.notices().filterNot { it.startsWith("phrases_") || it.startsWith("translation_entries:") }
         for (notice in notices.sorted()) line(describe(upgrade, notice))
         for (note in phraseNotes(this, upgrade) + translationNotes(this, upgrade)) line(note)
+        if (released) for (note in skinNotes(this)) line(note)
         if (offersPhraseSwitch(this, upgrade)) {
             button(R.string.released_data_phrases_setting) {
                 startActivity(
@@ -340,6 +341,7 @@ class ReleasedDataActivity : SubPageActivity() {
         return when {
             kind == "statistics" -> getString(R.string.released_data_statistics_reset, statisticNames(detail))
             item == "broken_file:android-settings.json" -> getString(R.string.released_data_broken_device, detail)
+            item == "broken_file:CustomSkins/library.json" -> getString(R.string.released_data_broken_skins)
             kind == "broken_file" -> getString(R.string.released_data_broken_file, detail)
             item == "feature:translation" -> getString(R.string.released_data_translation)
             item == "feature:ai" -> getString(R.string.released_data_ai)
@@ -352,6 +354,7 @@ class ReleasedDataActivity : SubPageActivity() {
             item == "edition:vietnamese" -> getString(R.string.released_data_vietnamese)
             item == "edition:tibetan" -> getString(R.string.released_data_tibetan)
             kind == "skipped" -> getString(R.string.released_data_skipped, detail)
+            kind == "backup_skins" -> getString(R.string.released_data_backup_skins, detail)
             kind == "notes" -> getString(R.string.released_data_notes, detail)
             kind == "categories" -> getString(R.string.released_data_categories, detail)
             kind == "collections" -> getString(R.string.released_data_collections, detail)
