@@ -38,6 +38,7 @@ class SettingRows(
     private val importFont: (SettingEntry) -> Unit,
     private val changed: (SettingEntry) -> Unit,
     private val replacements: Map<String, () -> String?> = emptyMap(),
+    private val notes: Map<String, () -> String?> = emptyMap(),
     private val prompts: ConsentPrompts = ConsentPrompts(context),
     private val openCredentials: (Context) -> CredentialEditor = { CredentialEditor.open(it) }
 ) {
@@ -100,7 +101,8 @@ class SettingRows(
         var label: TextView? = null
         val refresh = { label?.text = display.text(shown()) }
         label = Ui.valueRow(holder, context, entry.title, shown()) { onClick(refresh) }
-        if (entry.summary.isNotEmpty()) holder.addView(caption(entry.summary))
+        val note = notes[entry.key]?.invoke() ?: entry.summary
+        if (note.isNotEmpty()) holder.addView(caption(note))
         return holder
     }
 
