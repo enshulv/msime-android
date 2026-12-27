@@ -63,6 +63,9 @@
     <string name="sync_interval">自动上传间隔（分钟，0 为手动）</string>
     <string name="sync_keep">保留快照份数</string>
     <string name="sync_models">快照包含模型</string>
+    <string name="sync_uploaded_without_skins">已上传，但有 %1$d 套皮肤读不出，没有进快照。</string>
+    <string name="sync_skins">同步带皮肤</string>
+    <string name="sync_skins_note">每套带照片的皮肤约多 0.5 MB，每次上传都是整包。</string>
     <string name="sync_test">测试连接</string>
     <string name="sync_upload">立即上传</string>
     <string name="sync_devices">刷新设备</string>

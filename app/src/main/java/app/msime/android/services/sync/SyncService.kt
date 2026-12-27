@@ -7,6 +7,7 @@ import app.msime.android.data.backup.BackupRepository
 import app.msime.android.data.backup.DictionaryImport
 import app.msime.android.data.backup.Restore
 import app.msime.android.data.backup.RestoreMode
+import app.msime.android.data.backup.Written
 import app.msime.android.net.Cancellation
 import app.msime.android.net.NetRequest
 import app.msime.android.net.NetResult
@@ -54,12 +55,13 @@ class SyncService internal constructor(
     private val running = AtomicReference<Cancellation?>(null)
     private val bindings = SecretBindings(credentials, settings)
 
-    fun upload(automatic: Boolean = false): SyncOutcome<Unit> {
+    fun upload(automatic: Boolean = false): SyncOutcome<Written> {
         val outcome = operate(android = true) { store ->
             scratch.withTemporaryFile { archive ->
-                if (backup.write(archive, includeModels()) == null) return@withTemporaryFile SyncOutcome.LocalFailure
+                val written = backup.write(archive, includeModels(), includeSkins())
+                    ?: return@withTemporaryFile SyncOutcome.LocalFailure
                 when (val result = directory(store).upload(archive, deviceName, snapshotsToKeep())) {
-                    UploadResult.Done -> SyncOutcome.Done(Unit)
+                    UploadResult.Done -> SyncOutcome.Done(written)
                     is UploadResult.ListStale -> SyncOutcome.ListStale(result.failure)
                     is UploadResult.Failed -> SyncOutcome.Failed(result.failure)
                 }
@@ -91,9 +93,11 @@ class SyncService internal constructor(
 
     fun lastFailure(): SyncFailure? = journal.last()
 
-    fun contents(): List<BackupContent> = backup.contents(includeModels(), includeSkins = false)
+    fun contents(): List<BackupContent> = backup.contents(includeModels(), includeSkins())
 
     private fun includeModels() = settings.read(SettingKeys.SyncIncludeModels)
+
+    private fun includeSkins() = settings.read(SettingKeys.SyncIncludeSkins)
 
     fun secretTarget(key: String): String? = bindings.target(key)
 
@@ -163,7 +167,7 @@ class SyncService internal constructor(
         .read(SettingKeys.SyncKeepSnapshots)
         .coerceIn(SettingKeys.SyncKeepSnapshots.MIN, SettingKeys.SyncKeepSnapshots.MAX)
 
-    private fun remember(outcome: SyncOutcome<Unit>) {
+    private fun remember(outcome: SyncOutcome<*>) {
         val reason = when (outcome) {
             is SyncOutcome.Done, SyncOutcome.Disabled, SyncOutcome.Busy -> return
             is SyncOutcome.Failed -> describe(outcome.failure)
