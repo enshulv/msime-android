@@ -200,6 +200,19 @@ bash gradlew assembleDebug   # 输出 app/build/outputs/apk/debug/app-debug.apk
 NDK 构建由 `app/src/main/cpp/CMakeLists.txt` 驱动：把 `engine/src/*.cpp` 与 `jni_bridge.cpp` 编成 `libmsime.so`
 （`ANDROID_STL=c++_static`，仅依赖 `log`），ABI 为 `arm64-v8a`、`armeabi-v7a`、`x86_64`。
 
+试用包（`assembleTrial`）和 `release` 同一套配置，不可调试，只在应用编号后缀 `.dev`、名字、图标和签名上不同，只带 `arm64-v8a`：
+
+```bash
+bash tools/trial_apk.sh <输出目录>   # 出 APK 与 .sha256
+```
+
+设了下面四个环境变量时用它们签名，没设就出未签名包：`MSIME_SIGNING_STORE`（钥匙文件）、
+`MSIME_SIGNING_STORE_PASSWORD`、`MSIME_SIGNING_KEY_ALIAS`、`MSIME_SIGNING_KEY_PASSWORD`。
+每次用同一把钥匙，后一个包才能覆盖安装前一个。版本号取 `MSIME_VERSION_CODE`，
+`tools/trial_apk.sh` 没拿到时按当前时间递增。
+
+`bash tests/e2e/trial.sh` 用一次性钥匙编两个 x86_64 试用包，在模拟器上核覆盖安装后数据还在，并跑冒烟用例。
+
 ### 2.1 在模拟器上运行（x86_64）
 
 ```bash
