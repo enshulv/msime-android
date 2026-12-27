@@ -134,7 +134,8 @@ ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ### sherpa-onnx 与 ONNX Runtime（本地语音识别）
 
 - 项目：https://github.com/k2-fsa/sherpa-onnx ，协议 Apache-2.0（全文见 `licenses/Apache-2.0.txt`）。
-- ONNX Runtime：https://github.com/microsoft/onnxruntime ，MIT License，Copyright (c) Microsoft Corporation；静态链接在上面的库里。
+- ONNX Runtime：https://github.com/microsoft/onnxruntime ，MIT License，Copyright (c) Microsoft Corporation；静态链接在上面的库里。许可全文在 `licenses/MIT-onnxruntime.txt`，它自带的第三方声明在 `licenses/onnxruntime-third-party.txt`。
+- 同一个原生库里还静态链接了 OpenFst、kaldifst、kaldi-decoder、kaldi-native-fbank、simple-sentencepiece、Eigen、KISS FFT、hclust-cpp、utf8proc、JSON for Modern C++ 等，版本、许可与条文在 `licenses/speech-libraries.txt`。
 - 使用方式：上游发布的 `sherpa-onnx-static-link-onnxruntime-2.0.4.aar`（依赖坐标 `com.k2fsa.sherpa:sherpa-onnx-static-link-onnxruntime`），构建时下载并核对 SHA256，打进安装包；原生库只随 arm64-v8a 打包（调试包另含 x86_64），其他架构上本地语音识别不可用。
 - 整包拿掉：删 `services/voice/local/SherpaRuntime.kt`、`app/build.gradle.kts` 的两行依赖与校验任务、`settings.gradle.kts` 的仓库块；应用按反射找运行库，其余语音功能照常。
 
@@ -142,11 +143,11 @@ ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 - 项目：https://github.com/kpu/kenlm
 - 固定提交：`4cb443e60b7bf2c0ddf3c745378f76cb59e254e5`
-- 协议：LGPL-2.1-or-later（`engine/third_party/kenlm/LICENSE`、`COPYING.LESSER.3`、`COPYING`、`COPYING.3`）
+- 协议：LGPL-2.1-or-later；上游的许可说明与 LGPL-3.0、GPL-3.0 原文留在 `engine/third_party/kenlm/` 目录下
 - 使用方式：带入查询部分（`lm/`、`util/`），放在 `engine/third_party/kenlm/`，只为消除 UndefinedBehaviorSanitizer 报的对齐错误改了三个文件（2026-12-25、26）：`util/murmur_hash.cc` 读键在所有架构上都走 `memcpy`（哈希值不变），`util/bit_packing.hh` 的非对齐读写在所有架构上都走 `memcpy`，`lm/binary_format.cc` 写文件头里的计数走 `memcpy`；另带 `lm/build_binary_main.cc` 供模型生成脚本使用。
 - 链接方式与替换：KenLM 从源码编译、静态链接进引擎原生库。完整源码在本仓，改动 `engine/third_party/kenlm/` 后用仓内的 Gradle 构建即可得到带自己版本 KenLM 的安装包。LGPL-2.1 全文见 `LICENSE`，随安装包分发。
-- 其中按自身许可的部分：`util/double-conversion/`（BSD-3-Clause，见该目录 `LICENSE`）、
-  `util/integer_to_string.*`（BSD）、`util/string_piece.*`（BSD）、`util/murmur_hash.cc`（公有领域）。
+- 其中按自身许可的部分：`util/double-conversion/`（BSD-3-Clause）、`util/integer_to_string.*`（MIT 与 BSD）、
+  `util/string_piece.*`（BSD-3-Clause）、`util/murmur_hash.cc`（公有领域）；条文在 `licenses/kenlm-exceptions.txt`。
 
 ### Hershey 字形（英文手写模型的训练数据）
 
@@ -242,6 +243,24 @@ THE SOFTWARE.
 - **Noto Sans SC**：SIL Open Font License 1.1（Google / Adobe）。
 - **Material Icons**：Apache License 2.0（Google）。
 - **Material Color Utilities**：Apache License 2.0（Google，通过 Material Components 引入）。
+
+## 辅助码表（随包分发，本仓许可不覆盖）
+
+安装包带六套辅助码表，在 `app/src/main/assets/helpcode/`：
+
+| 文件 | 方案 | 来源与权利归属 |
+| --- | --- | --- |
+| `lantian.txt` | 蓝天小雨点 | 权利归方案作者 |
+| `ziranma.txt` | 自然码 | 整理自 [copperay/ZRM_Aux-code](https://github.com/copperay/ZRM_Aux-code)，上游未声明许可 |
+| `shouyou2_0.txt` | 首右 2.0 | 权利归方案作者 |
+| `shouyouplus.txt` | 首右 plus | 权利归方案作者 |
+| `xiaohe.txt` | 小鹤形码 | 权利归小鹤方案作者 |
+| `jiajia.txt` | 拼音加加 | 一部分条目来自该商业软件安装包内的数据表，其余由公开拆字数据生成 |
+
+这些表没有取得明确的再分发授权，本仓许可不覆盖它们。来源细节与限制见同目录的 `app/src/main/assets/helpcode/NOTICE.md` 和 `app/src/main/assets/helpcode/NOTICE-jiajia.md`，许可页里也能读到。
+
+<!-- 不在本仓：ENGINE-NOTICE.md -->
+两份说明是随数据搬来的原文，里面的文件名与路径是原仓库的：它提到的 `ENGINE-NOTICE.md` 即这里的 `NOTICE.md`，`jiajia_helpcode.txt` 即这里的 `jiajia.txt`，它说的资源清单 `HELPCODES` 在本仓对应这个目录里的文件与设置项「全拼辅助码方案」「双拼辅助码方案」的候选值（`SettingCatalog.kt`）；五笔 86 的辅助码表不在本仓。
 
 ## 测试依赖（不进安装包）
 
