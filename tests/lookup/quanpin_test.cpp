@@ -49,7 +49,7 @@ int main(int argc, char **argv) {
                                           {"makesizhu", "马克思祝"},
                                           {"zhonghuaren", "中华人"},
                                           {"zhonghuarenmingongheguo", "中华人民共和国"},
-                                          {"xianzai", "现在"},
+                                          {"shuangpin", "双拼"},
                                           {"menshizhongguoren", "门是中国人"}}) {
             msime_clear(s);
             type_letters(s, keys);

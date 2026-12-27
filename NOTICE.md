@@ -67,6 +67,14 @@ LGPL-3.0（连同它补充的 GPL-3.0）、MPL-2.0 与 pinyin-data 的 MIT 许�
 LGPL-2.1 全文在 `LICENSE`，Apache-2.0 全文在 `licenses/Apache-2.0.txt`。许可记为 unknown 的词库能否分发尚待仓库所有者确认。
 
 <!-- dictionary-credits:begin -->
+- 86 五笔词组补充表：msime-seed-dicts 生成，GPL-3.0
+  用于：wubi86.msd
+- 98 五笔原表：yanhuacuo/98wubi-tables @6b8b6fb，Unlicense
+  用于：wubi98.msd
+- 98 五笔词组补充表：msime-seed-dicts 生成，GPL-3.0
+  用于：wubi98.msd
+- 98 五笔：fcitx/fcitx5-table-extra @dbc7154，GPL-3.0-or-later
+  用于：wubi98.msd
 - CMUdict：cmusphinx/cmudict @7479086，BSD-2-Clause，Copyright (C) 1993-2015 Carnegie Mellon University
   用于：english_phonetics.msd
 - ECDICT：skywind3000/ECDICT @bc015ed，MIT，Copyright (c) 2025 Linwei
@@ -74,7 +82,7 @@ LGPL-2.1 全文在 `LICENSE`，Apache-2.0 全文在 `licenses/Apache-2.0.txt`。
 - SCOWL，Copyright 2000-2018 Kevin Atkinson。Permission to use, copy, modify, distribute, and sell any part of SCOWL, or word lists created from it, is hereby granted without fee, provided that the above copyright notice appears in all copies and that both the above copyright notice and this notice appear in supporting documentation. Kevin Atkinson makes no representations about the suitability of this database for any purpose. It is provided "as is" without express or implied warranty.
   用于：english_gloss.msd、english_phonetics.msd
 - SCOWL，Copyright 2000-2026 Kevin Atkinson。Permission to use, copy, modify, distribute, and sell any part of SCOWL, or word lists created from it, is hereby granted without fee, provided that the above copyright notice appears in all copies and that both the above copyright notice and this notice appear in supporting documentation. Kevin Atkinson makes no representations about the suitability of this database for any purpose. It is provided "as is" without express or implied warranty.
-  用于：english_gloss.msd、english_phonetics.msd
+  用于：english.msd、english_gloss.msd、english_phonetics.msd
 - Unicode Unihan 16.0.0，Unicode License V3
   用于：syllable_frequency.tsv
 - libchewing-data @c44e81a，Copyright (c) 2025 libchewing Core Team，LGPL-2.1-or-later
@@ -83,12 +91,30 @@ LGPL-2.1 全文在 `LICENSE`，Apache-2.0 全文在 `licenses/Apache-2.0.txt`。
   用于：zhuyin.msd
 - openvanilla/McBopomofo @be6564a（多字词表源自 BSD 授权的 libtabe，含修改）
   用于：zhuyin.msd
+- rime-ice 英文词表：iDvel/rime-ice，GPL-3.0
+  用于：english.msd
 - 万象拼音混合词库：amzxyz/rime_wanxiang @0ea19e2 dicts/mixed.dict.yaml，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；改动：只取含字母与汉字的词，读音去声调并把字母拆开
   用于：letters.msd
 - 中文常用词的英文释义：本项目编写
   用于：chinese_gloss.msd
+- 人工英文词条 msime-seed-dicts custom/english.txt：种子仓未单列许可
+  用于：english.msd
+- 人工词条 msime-seed-dicts custom/words.txt：种子仓未单列许可
+  用于：pinyin.msd
+- 拼音基础词库 msime-seed-dicts sources/pinyin-next/base：该仓没有记录来源与许可（待仓库所有者确认）
+  用于：pinyin.msd
+- 新世纪五笔单字：byujiang/wubi06_rime @fc1cedb，转载者标注 GPL-3.0，原始出处没有记录
+  用于：wubixsj.msd
+- 新世纪五笔词组表：msime-seed-dicts 生成，GPL-3.0
+  用于：wubixsj.msd
+- 极点五笔 86：KyleBing/rime-wubi86-jidian @28f19e3，Apache-2.0
+  用于：wubi86.msd
+- 现有词保留清单取自本仓提交 cf3cc60 的 pinyin.dict（从 MSIME-Windows 的 SQLite 词库导出）；仓内没有记录它由哪些上游构成
+  用于：pinyin.msd
 - 英文常用词的中文释义：本项目编写
   用于：english_gloss.msd
+- 英文词频：Google 1/3 million 词频表（norvig.com/ngrams/count_1w.txt），许可以来源页为准
+  用于：english.msd
 <!-- dictionary-credits:end -->
 
 ### 日语词典数据

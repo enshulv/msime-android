@@ -275,7 +275,7 @@ int main(int argc, char **argv) {
         CHECK(english_on_first_page() == 1);
         option(s, "general.cn_en_mixed_input_first_page_count", 3);
         enter(s, "women");
-        CHECK(english_on_first_page() == 2);
+        CHECK(english_on_first_page() == 3);
         option(s, "general.emoji_mixed_input", 1);
         enter(s, "like");
         CHECK(find_word("like") == 4);
@@ -295,7 +295,7 @@ int main(int argc, char **argv) {
         CHECK(find_word("wonderful") == 2);
         option(s, "general.cn_en_mixed_input_min_chars", 4);
         enter(s, "wome");
-        CHECK(find_word("women") == 4);
+        CHECK(find_word("women") == 3);
         msime_set_scheme(s, 0);
 
         option(s, "general.cn_en_mixed_input_min_chars", 5);

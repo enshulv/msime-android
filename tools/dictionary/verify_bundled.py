@@ -10,8 +10,6 @@ import build
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 FIELDS = ("sha256", "source", "license", "entries", "bytes", "credits")
-PUBLISHED_ONLY = tuple(build.BUNDLED_PREFIX + name + ".msd"
-                       for name in ("pinyin", "english", "wubi86", "wubi98", "wubixsj"))
 
 
 def rows(path):
@@ -24,8 +22,6 @@ def differences(out, root):
     registered = rows(os.path.join(root, "contracts", "assets.toml"))
     problems = []
     for path, row in sorted(built.items()):
-        if path in PUBLISHED_ONLY:
-            continue
         committed = os.path.join(root, *path.split("/"))
         if not os.path.isfile(committed):
             problems.append("%s is built but not committed" % path)
@@ -45,9 +41,6 @@ def main(argv=None):
     parser.add_argument("--out", required=True, help="output directory of build.py")
     parser.add_argument("--root", default=ROOT)
     args = parser.parse_args(argv)
-    for path in PUBLISHED_ONLY:
-        print("%s: not compared, it is the file published by the earlier release and build.py does not "
-              "produce it; tools/dictionary/tests/test_content.py holds its content" % path)
     problems = differences(args.out, args.root)
     for problem in problems:
         print(problem, file=sys.stderr)

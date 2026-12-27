@@ -179,9 +179,7 @@ NDK 由 Gradle 在首次构建时自动下载。
 
 ### 1. 重新生成词库（可选，已随仓库提供）
 
-随包的拼音、英文和五笔词库（`pinyin.msd`、`english.msd`、`wubi86.msd`、`wubi98.msd`、`wubixsj.msd`）是旧版从 MSIME-Windows 的 SQLite 词库导出的文件，上游与许可没有记录（登记为 unknown）。
-
-其余词库由 `tools/dictionary/` 从锁定来源生成：同组织仓库 [`msime-seed-dicts`](https://github.com/metasequoiaime/msime-seed-dicts)
+词库由 `tools/dictionary/` 从锁定来源生成：同组织仓库 [`msime-seed-dicts`](https://github.com/metasequoiaime/msime-seed-dicts)
 加 `tools/dictionary/sources.lock.json` 里按 SHA256 锁定的上游文件。各上游词库保留各自许可与署名。
 
 ```bash
@@ -189,7 +187,7 @@ python3 tools/dictionary/fetch.py
 python3 tools/dictionary/build.py --seed ../msime-seed-dicts --out <仓外目录>
 ```
 
-把生成目录顶层的 `.msd` 拷进 `app/src/main/assets/dict/`，上面那五份除外；登记见 [docs/assets.md](docs/assets.md)。
+把生成目录顶层的 `.msd` 拷进 `app/src/main/assets/dict/`，登记见 [docs/assets.md](docs/assets.md)。
 
 ### 2. 构建 APK
 
@@ -199,6 +197,19 @@ bash gradlew assembleDebug   # 输出 app/build/outputs/apk/debug/app-debug.apk
 
 NDK 构建由 `app/src/main/cpp/CMakeLists.txt` 驱动：把 `engine/src/*.cpp` 与 `jni_bridge.cpp` 编成 `libmsime.so`
 （`ANDROID_STL=c++_static`，仅依赖 `log`），ABI 为 `arm64-v8a`、`armeabi-v7a`、`x86_64`。
+
+试用包（`assembleTrial`）和 `release` 同一套配置，不可调试，只在应用编号后缀 `.dev`、名字、图标和签名上不同，只带 `arm64-v8a`：
+
+```bash
+bash tools/trial_apk.sh <输出目录>   # 出 APK 与 .sha256
+```
+
+设了下面四个环境变量时用它们签名，没设就出未签名包：`MSIME_SIGNING_STORE`（钥匙文件）、
+`MSIME_SIGNING_STORE_PASSWORD`、`MSIME_SIGNING_KEY_ALIAS`、`MSIME_SIGNING_KEY_PASSWORD`。
+每次用同一把钥匙，后一个包才能覆盖安装前一个。版本号取 `MSIME_VERSION_CODE`，
+`tools/trial_apk.sh` 没拿到时按当前时间递增。
+
+`bash tests/e2e/trial.sh` 用一次性钥匙编两个 x86_64 试用包，在模拟器上核覆盖安装后数据还在，并跑冒烟用例。
 
 ### 2.1 在模拟器上运行（x86_64）
 
@@ -255,7 +266,7 @@ JNI 只是薄封装（`jni_bridge.cpp` → `capi.cpp`），因此同一套引擎
 | `lattice.cpp` 简拼混拼、整句、前缀补全、打分 | msime `crates/engine` + MSIME-Windows `quanpin/` |
 | `modes/` 日期时间/V 模式/Emoji/符号 | MSIME-Windows `local_modes/`、msime `local/` |
 | `japanese.cpp` 罗马音表 | MSIME-Windows `japanese/romaji_converter.cpp` |
-| 词库数据（`*.msd`） | 拼音、英文、五笔来自 MSIME-Windows 的词库；其余来自 `msime-seed-dicts` 与 `tools/dictionary/sources.lock.json` 里的上游 |
+| 词库数据（`*.msd`） | `msime-seed-dicts` 与 `tools/dictionary/sources.lock.json` 里的上游 |
 | `ThemeManager` 键盘主题 / 令牌 | fcitx5-android `data/theme/Theme.kt`、`ThemePreset.kt`、`ThemePrefs.kt` |
 | `InputFeedbacks` 按键反馈 | fcitx5-android `data/InputFeedbacks.kt` |
 | `KeyPopup` / `KeyboardView` 交互 | fcitx5-android `input/popup/*`、`input/keyboard/KeyView.kt`、`CustomGestureView.kt`、`KeyDefPreset.kt` |

@@ -180,7 +180,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ========================================================================
-SCOWL —— english_gloss.msd、english_phonetics.msd 的词表
+SCOWL —— english.msd、english_gloss.msd、english_phonetics.msd 的词表
 出处：https://github.com/en-wl/wordlist/blob/7e99edab8e32f9f9ea2b15f249ca8d4d67237410/Copyright
 ========================================================================
 
@@ -196,6 +196,13 @@ Permission to use, copy, modify, distribute, and sell any part of SCOWL, or word
 
 作者 amzxyz。改动：只取含字母与汉字的词，读音去声调、把字母拆成单独的段，车牌标记为仅整串匹配。
 上游按原样提供，不作任何担保（许可第 5 节）。
+
+========================================================================
+98 五笔原表（Unlicense）—— wubi98.msd
+出处：https://github.com/yanhuacuo/98wubi-tables/blob/6b8b6fb9d3c34e0d5e3b17211e1f1c100e7eb697/LICENSE
+========================================================================
+
+This is free and unencumbered software released into the public domain. 详见 https://unlicense.org/
 
 ========================================================================
 Unicode Unihan 16.0.0（Unicode License V3）—— syllable_frequency.tsv
