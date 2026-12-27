@@ -16,6 +16,11 @@ static std::string error(LatinError value) {
 }
 
 int main() {
+    std::string ambiguous, syllables;
+    for (int i = 0; i < 31; ++i) ambiguous += "了";
+    for (int i = 0; i < 16; ++i) syllables += "liao";
+    CHECK(read(ambiguous + "B", syllables + "b") == error(LatinError::Ambiguous));
+    CHECK(read("T恤", "t" + std::string(250, ' ') + "xu") == error(LatinError::Mismatch));
     CHECK(read("T恤", "t'xu") == "t'xu");
     CHECK(read("T恤", "T xu") == "t'xu");
     CHECK(read("T恤", "txu") == "t'xu");
