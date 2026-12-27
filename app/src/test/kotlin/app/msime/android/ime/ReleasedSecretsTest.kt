@@ -3,6 +3,7 @@ package app.msime.android.ime
 import android.content.Context
 import app.msime.android.credentials.CredentialStatus
 import app.msime.android.credentials.CredentialStore
+import app.msime.android.credentials.Revealed
 import app.msime.android.credentials.SecretCipher
 import app.msime.android.net.hostOf
 import app.msime.android.settings.SettingsRewrite
@@ -187,5 +188,29 @@ class ReleasedSecretsTest {
         assertTrue(saveReleasedSecret(editor, settings, OPENAI, "", "old-1111"))
 
         assertEquals("9999", (editor.status(OPENAI) as CredentialStatus.Filled).lastFour)
+    }
+
+    @Test
+    fun anAssistantKeyStaysWithTheAddressItWasCarriedTo() {
+        val store = CredentialStore(directory, cipher)
+        val old = LegacyFixture(
+            preferences = settings.raw(),
+            sending = releasedSendingRules(context),
+            store = { key, oldAddress, secret ->
+                saveReleasedSecret(store.editor(), settings, key, oldAddress, secret)
+            }
+        )
+        try {
+            old.preferences("""{"ai_assistant":{"token":"key-1234"}}""")
+            old.run()
+        } finally {
+            old.delete()
+        }
+
+        settings.setString("ai_assistant.endpoint_deepseek", "https://proxy.example/v1/chat/completions")
+
+        val id = "ai_assistant.token_deepseek"
+        assertTrue(store.revealForTransport(id, "https://api.deepseek.com:443") is Revealed.Value)
+        assertEquals(Revealed.OtherOrigin, store.revealForTransport(id, "https://proxy.example:443"))
     }
 }

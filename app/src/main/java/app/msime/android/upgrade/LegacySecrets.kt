@@ -85,6 +85,9 @@ internal fun legacySecrets(preferences: JSONObject, disk: Webdav? = null): Secre
     }
 
     for (key in TRANSLATION_KEYS) add(key.id, preferences.group(key.section).text(key.field, ""))
+    val assistant = planAi(preferences)
+    for (secret in assistant.secrets) add(secret.id, secret.value, secret.oldAddress)
+    assistant.unplacedKey?.let(refused::add)
     if (disk != null) add(SecretKeys.SyncWebdavPassword.KEY, disk.password, disk.url)
     return Secrets(storable.values.toList(), unstorable, refused)
 }
