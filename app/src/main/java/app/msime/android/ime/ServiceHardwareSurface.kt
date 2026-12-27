@@ -17,8 +17,7 @@ class ServiceHardwareSurface(
     private val expanded: () -> ExpandedCandidateView?,
     private val update: () -> Unit,
     private val close: () -> Unit,
-    private val toolbar: (String) -> Unit,
-    private val switched: () -> Unit,
+    private val keys: () -> KeyDispatch,
     private val toast: (String) -> Unit
 ) : HardwareInput.Surface {
     private var keyboard = keyboardOf(service.resources.configuration)
@@ -46,6 +45,7 @@ class ServiceHardwareSurface(
         val changed = keyboardOf(next)
         keepingComposition = changed != keyboard
         keyboard = changed
+        if (!keepingComposition) keys().keyboardRestarting()
         apply()
         keepingComposition = false
     }
@@ -59,8 +59,8 @@ class ServiceHardwareSurface(
     override fun grid() = expanded()
     override fun refresh() = update()
     override fun closePanel() = close()
-    override fun toolbarAction(action: String) = toolbar(action)
-    override fun languageChanged() = switched()
+    override fun toolbarAction(action: String) = keys().toolbarShortcut(action)
+    override fun languageChanged() = keys().hardwareLanguageChanged()
     override fun notify(message: Int) = toast(service.getString(message))
 
     private fun keyboardOf(config: Configuration) = config.keyboard to config.hardKeyboardHidden

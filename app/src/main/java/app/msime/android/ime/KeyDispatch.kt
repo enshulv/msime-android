@@ -146,6 +146,10 @@ class KeyDispatch(
         if (action == "lang") toggleLanguage() else chrome.tools.shortcut(action)
     }
 
+    fun keyboardRestarting() {
+        if (engine() != null) input.leaveForSwitch()
+    }
+
     fun hardwareLanguageChanged() {
         input.leaveForSwitch()
         preferences.applyMode()
