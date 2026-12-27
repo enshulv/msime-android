@@ -173,8 +173,6 @@ class HardwareInput(
         get() = surface.engineReady && editor.connected && surface.editorAttached
     override val numeric: Boolean
         get() = EditorTraits.isNumeric(editor.inputType)
-    override val addressBreaks: String
-        get() = EditorTraits.addressBreaks(editor.inputType)
     override val fullWidth: Boolean
         get() = settings.read(SettingKeys.AndroidFullWidth)
     override val direct: Boolean

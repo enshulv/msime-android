@@ -42,7 +42,6 @@ data class HardwareScreen(
     val numeric: Boolean = false,
     val fullWidth: Boolean = false,
     val inQuickMode: Boolean = false,
-    val addressBreaks: String = "",
     val split: CandidatePages? = null
 ) {
     val pages: CandidatePages

@@ -67,7 +67,7 @@ CI 用两个并行的 `unit` 作业跑应用单元测试，各跑约一半测试
 | 依赖方向 | 视图引用引擎、服务互相引用、在 `net` 之外联网（含 JNI 目录；端到端测试页里的 `WebView` 除外）、在 `ime.EditorGateway` 之外写编辑框、在 `credentials`、`net` 之外引用密钥明文入口 | `dependency`、`api` | `tools/check.py` |
 | 最低系统版本 | 构建脚本里的 `minSdk` 超过 `contracts/boundaries.toml` 的 `min_sdk_max`，或不是直接写出的数字 | `min-sdk` | `tools/check.py`（`min-sdk`） |
 | 隐私许可 | `app/src/main` 里写盘的非私有方法既不收 `RecordPermit`、又没在 `contracts/privacy.toml` 登记；收了许可既不查 `current` 也不往下传；`engine/src` 里提交用户数据的函数既不收 `LearningPermit` 又没登记；另建 `PrivacyGate`、在方法之外取许可或把许可存成属性、把 `LearningPermit` 存成成员、绕过许可碰学习开关。`exempt` 可以比代码先登记一步：这次新加、还没用到的只提示；基线里就有却没用到的，改动碰了登记的那个文件或 `contracts/privacy.toml` 时报错，碰不到时只提示。不带 `--base` 时一律只提示，因为分不清是刚登记还是忘了删，判错会让两步之间的主干变红；CI 带 `--base`。看不见的几种见 [architecture.md](architecture.md) 的〈能不能留记录〉 | `privacy` | `tools/check.py` 的 `privacy` |
-| 单测图形模式 | `app/src/test` 里用 `GraphicsMode.NATIVE`（注解或 `robolectric.properties`）；`tools/checks/apis.py` 点名的、只量字形而不载入引擎的用例除外；`app/src/test` 的 `skin/paint` 包做像素断言，整包放行，但包里只能引用 `app.msime.android.skin`，不能引用引擎或 `System.loadLibrary` | `api` | `tools/check.py` |
+| 单测图形模式 | `app/src/test` 里用 `GraphicsMode.NATIVE`（注解或 `robolectric.properties`）；`tools/checks/apis.py` 点名的、只量字形而不载入引擎的用例除外 | `api` | `tools/check.py` |
 | 生长位置 | 出现没登记的引擎模块或 Android 包；`legacy` 例外表变长；超过登记的行数上限；上限的路径匹配不到文件 | `growth` | `tools/check.py` |
 | 只许收紧 | 相对基线放宽了上限、层次、引用权、例外表或源码根，而同一个改动里有产品代码 | `ratchet` | `tools/check.py --base <基线>` |
 | 改闸门单独走 | 同一个改动里既改 `tools/`（词库构建 `tools/dictionary/` 除外，它按产品代码算）、`.github/`、`.githooks/`、`contracts/boundaries.toml`、`app/lint.xml`、`.editorconfig`、`.clang-format`，又改产品代码。只收紧上限、只删豁免的除外；基线还没有闸门文件时跳过 | `gate-scope` | `tools/check.py --base <基线>` |

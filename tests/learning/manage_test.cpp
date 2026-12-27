@@ -283,6 +283,26 @@ void japanese_words_are_found_by_a_kana_or_romaji_prefix() {
           EntryError::JapaneseReading);
 }
 
+void a_pinned_or_adjusted_word_no_dictionary_lists_is_still_listed_and_exported() {
+    Books books;
+    books.data->words().commit({EntryRecord{{kPinyin, "ni'hao", "倪好"},
+                                            9 * kWeightUnit,
+                                            0,
+                                            Origin::Learned,
+                                            8,
+                                            msime::SentenceWeight::before_pin(kWeightUnit)},
+                                EntryRecord{{kPinyin, "ni'hao", "霓号"}, 8 * kWeightUnit, 0, Origin::Learned, 8}});
+    const std::string listed = books.listed(kPinyin, "ni'hao");
+    CHECK(listed.find("倪好|") != std::string::npos);
+    CHECK(listed.find("霓号|") != std::string::npos);
+    std::string exported;
+    for (const WordRow &row : exported_words(books.data->words(), books.builtin, kPinyin)) exported += row.text + ";";
+    CHECK(exported.find("倪好;") != std::string::npos);
+    CHECK(exported.find("霓号;") != std::string::npos);
+    CHECK(books.remove(kPinyin, "ni'hao", "倪好") == EntryError::None);
+    CHECK(books.listed(kPinyin, "ni'hao").find("倪好|") == std::string::npos);
+}
+
 } // namespace
 
 int main() {
@@ -305,5 +325,6 @@ int main() {
     exports_hold_the_users_words_and_for_pinyin_the_reweighted_ones();
     japanese_words_default_to_their_own_weight();
     japanese_words_are_found_by_a_kana_or_romaji_prefix();
+    a_pinned_or_adjusted_word_no_dictionary_lists_is_still_listed_and_exported();
     return report();
 }

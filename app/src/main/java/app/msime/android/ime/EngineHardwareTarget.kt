@@ -40,8 +40,6 @@ interface HardwareHost {
         get() = false
     val numeric: Boolean
         get() = false
-    val addressBreaks: String
-        get() = ""
     val fullWidth: Boolean
         get() = false
 
@@ -84,8 +82,7 @@ class EngineHardwareTarget(private val engine: MsimeEngine, private val host: Ha
             jis = host.jis,
             numeric = host.numeric,
             fullWidth = host.fullWidth,
-            inQuickMode = composing && engine.activeMode() != null,
-            addressBreaks = host.addressBreaks
+            inQuickMode = composing && engine.activeMode() != null
         )
     }
 

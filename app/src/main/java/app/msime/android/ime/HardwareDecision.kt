@@ -196,7 +196,6 @@ object HardwareDecision {
             char,
             HardwareAction.Punctuate(char, !char.isLetterOrDigit() && literalPunctuation(stroke, screen, bindings))
         )
-        if (endsAddress(char, screen)) return HardwareAction.Punctuate(char, false)
         if (char in '1'..'9') return HardwareAction.Feed(char, numbered(char - '1', screen))
         if (char.isLetter()) {
             val group = context.pagedBy
@@ -208,9 +207,6 @@ object HardwareDecision {
             ?: selection(char, screen, bindings)
             ?: ordinary
     }
-
-    private fun endsAddress(char: Char, screen: HardwareScreen) =
-        char in screen.addressBreaks && screen.mode == MsimeEngine.MODE_CHINESE && !screen.inQuickMode
 
     private fun numbered(index: Int, screen: HardwareScreen): HardwareAction {
         val offered = screen.pages.indexOnPage(screen.page, index + 1) != null

@@ -250,6 +250,16 @@ functions = ["UserDictionary::commit", "UserDictionary::expire"]
 why = "写日志的那一层本身，和只删过期临时词的清理；调 commit 的地方按本表逐个查"
 
 [[exempt]]
+file = "engine/src/capi/seeds"
+functions = ["msime_seed_save"]
+why = "使用者在种子词库页改一个词"
+
+[[exempt]]
+file = "engine/SeedNative"
+functions = ["readText", "readPack", "cancel", "commit", "deleteSeed", "saveSeedWord", "beginSeedImport", "<顶层>"]
+why = "使用者在词库页点名做的种子词库导入、删除与改词"
+
+[[exempt]]
 file = "engine/src/pipeline/code_words"
 functions = ["add_code_word"]
 why = "使用者点名造的五笔词"
