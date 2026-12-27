@@ -4,6 +4,8 @@
  */
 package app.msime.android.settings.ui
 
+import android.content.Context
+import android.content.DialogInterface
 import android.content.Intent
 import android.graphics.Rect
 import android.os.Looper
@@ -194,7 +196,6 @@ class SettingNeedsTest {
             SettingKeys.FrequencyAdjustmentJapaneseMode.KEY to 0
         )
         val unlearned = listOf(
-            Case(trigger, mapOf(learning), "选词调频与用户词库", emptyMap()),
             Case(SettingKeys.FrequencyAdjustmentJapaneseMode.KEY, mapOf(learning), "选词调频与用户词库", emptyMap()),
             Case(wubiRanking, mapOf(scheme to WUBI, learning), "选词调频与用户词库", mapOf(scheme to WUBI)),
             Case(trigger, unranked, "关闭", unranked + (wubiRanking to 1))
@@ -475,6 +476,39 @@ class SettingNeedsTest {
             .apply { isAccessible = true }.set(null, null)
     }
 
+    private fun ActivityController<SettingsActivity>.answerConsent(button: Int) {
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        dialog.getButton(button).performClick()
+        idle()
+        laidOut(400)
+    }
+
+    @Test
+    @Config(qualifiers = "zh-rCN-w411dp-h400dp-mdpi")
+    fun theRowThatAskedForConsentStaysPutWhenTheAnswerIsGiven() {
+        for (button in listOf(DialogInterface.BUTTON_POSITIVE, DialogInterface.BUTTON_NEGATIVE)) {
+            arrange(emptyMap())
+            app.dataDir.resolve("shared_prefs").listFiles().orEmpty().forEach {
+                app.getSharedPreferences(it.nameWithoutExtension, Context.MODE_PRIVATE).edit().clear().commit()
+            }
+            val key = SettingKeys.GeneralCloudCandidates.KEY
+            val screen = page(key)
+            screen.laidOut(400)
+            val row = screen.row(key)
+            val scroll = generateSequence(row.holder.parent) { it.parent }.filterIsInstance<ScrollView>().first()
+            val within = Rect().also { scroll.offsetDescendantRectToMyCoords(row.holder, it) }.top
+            scroll.scrollTo(0, within - 100)
+            val start = row.holder.topInWindow()
+
+            row.tap()
+            screen.laidOut(400)
+            assertEquals("asking", start, row.holder.topInWindow())
+            screen.answerConsent(button)
+
+            assertEquals("answered $button", start, row.holder.topInWindow())
+        }
+    }
+
     @Test
     fun aModelOnDiskMakesTheNeuralSwitchUsable() {
         arrange(emptyMap())
@@ -509,13 +543,13 @@ class SettingNeedsTest {
         }
     }
 
-    private fun ActivityController<SettingsActivity>.laidOut() {
+    private fun ActivityController<SettingsActivity>.laidOut(height: Int = 800) {
         val root = root()
         root.measure(
             View.MeasureSpec.makeMeasureSpec(411, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY)
+            View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
         )
-        root.layout(0, 0, 411, 800)
+        root.layout(0, 0, 411, height)
         root.viewTreeObserver.dispatchOnPreDraw()
     }
 

@@ -261,7 +261,6 @@ object SettingNeeds {
             SettingKeys.UtilityDateTimeMenu.KEY to listOf(mixing, turnedOn(SettingKeys.UtilityDateTimeCandidates)),
             SettingKeys.FrequencyAdjustmentJapaneseMode.KEY to listOf(learning),
             SettingKeys.FrequencyAdjustmentTriggerCount.KEY to listOf(
-                learning,
                 Need(R.string.need_learning_mode) { frequencyModes().any { it != "disabled" } }
             ),
             SettingKeys.FrequencyAdjustmentLinearStep.KEY to listOf(

@@ -140,11 +140,53 @@ class SettingNeedsEngineTest {
         0 to 1
     ) { it.pickThirdThenRetype("aaaa") }
 
+    private fun nineKeyRanks(state: Map<String, Any>): List<List<String>> {
+        store(emptyMap())
+        AssetInstaller.installIfNeeded(context)
+        AssetInstaller.userDataDir(context).deleteRecursively()
+        AssetInstaller.userDataDir(context).mkdirs()
+        val configurator = EngineConfigurator(context, SettingsStore(context)) {}
+        return MsimeEngine().use { engine ->
+            BundledDictionaries.open(engine, context)
+            fun typed(): List<String> {
+                configurator.apply(engine, SettingsStore.KEYBOARD_9)
+                configurator.applyEditor(engine, permit, InputType.TYPE_CLASS_TEXT)
+                engine.newInput()
+                "64".forEach { engine.inputDigit(it) }
+                return engine.candidates().map { it.text }
+            }
+            val before = typed()
+            engine.select(before.indexOf(before.drop(8).first { it.length == 2 }))
+            listOf(1, 3).map { count ->
+                store(state + (SettingKeys.FrequencyAdjustmentTriggerCount.KEY to count))
+                typed()
+            }
+        }
+    }
+
     @Test
-    fun theTriggerCountIsReadOnlyWhileLearning() = assertReadAsDeclared(
-        SettingKeys.FrequencyAdjustmentTriggerCount.KEY,
-        mapOf(SettingKeys.AndroidLearning.KEY to false),
-        emptyMap(),
-        1 to 3
-    ) { it.pickThirdThenRetype("shi") }
+    fun theTriggerCountStillRanksNineKeysWithLearningOff() {
+        val entry = entries.getValue(SettingKeys.FrequencyAdjustmentTriggerCount.KEY)
+
+        val (once, thrice) = nineKeyRanks(mapOf(SettingKeys.AndroidLearning.KEY to false))
+
+        assertNotEquals(once, thrice)
+        assertEquals(false, Prerequisites(context).of(entry).blocked)
+    }
+
+    @Test
+    fun theTriggerCountRanksNothingOnNineKeysWithEveryModeOff() {
+        val entry = entries.getValue(SettingKeys.FrequencyAdjustmentTriggerCount.KEY)
+
+        val (once, thrice) = nineKeyRanks(
+            mapOf(
+                SettingKeys.FrequencyAdjustmentMode.KEY to 0,
+                SettingKeys.FrequencyAdjustmentWubiMode.KEY to 0,
+                SettingKeys.FrequencyAdjustmentJapaneseMode.KEY to 0
+            )
+        )
+
+        assertEquals(once, thrice)
+        assertEquals(true, Prerequisites(context).of(entry).blocked)
+    }
 }

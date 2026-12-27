@@ -75,7 +75,13 @@ class ConsentPrompts(
         holder.addView(card)
     }
 
-    fun ask(feature: OnlineFeature, body: String = "", accepted: () -> Unit = {}, declined: () -> Unit = {}) {
+    fun ask(
+        feature: OnlineFeature,
+        body: String = "",
+        accepted: () -> Unit = {},
+        declined: () -> Unit = {},
+        around: (() -> Unit) -> Unit = { it() }
+    ) {
         val offer = notices.offer(feature)
         val hosts = offer.hosts.joinToString("\n")
         val route = offer.proxy?.let { "\n" + context.getString(R.string.consent_via_proxy, it) }.orEmpty()
@@ -85,10 +91,12 @@ class ConsentPrompts(
             .setMessage(sends + "\n\n" + context.getString(R.string.consent_destinations, hosts) + route)
             .setPositiveButton(R.string.agree) { _, _ ->
                 if (notices.accept(offer)) {
-                    refresh()
-                    accepted()
+                    around {
+                        refresh()
+                        accepted()
+                    }
                 } else {
-                    ask(feature, body, accepted, declined)
+                    ask(feature, body, accepted, declined, around)
                 }
             }
             .setNegativeButton(R.string.cancel) { dialog, _ -> dialog.cancel() }
