@@ -239,6 +239,40 @@ void a_phrase_import_skips_existing_pairs_and_is_one_write() {
     CHECK(!import_phrases(phrases, {{"c", "丙", 10}}, 3).written);
 }
 
+void a_change_reported_as_failed_is_not_written_afterwards() {
+    Books books;
+    auto &phrases = books.data->phrases();
+    CHECK(books.add(kPinyin, "ni'hao", "泥嚎") == EntryError::None);
+    CHECK(save_phrase(phrases, std::nullopt, {"a", "甲", 10}, 1) == EntryError::None);
+    CHECK(books.data->export_snapshot("out/before.tsv"));
+    {
+        Books other;
+        CHECK(other.add(kPinyin, "shui'ta", "水塔") == EntryError::None);
+        CHECK(other.data->export_snapshot("out/other.tsv"));
+        books.files->set("in/other.tsv", other.files->content("out/other.tsv"));
+    }
+    books.files->set_full(true);
+    books.data->words().commit({EntryRecord{{kPinyin, "ni", "妮"}, kWeightUnit, 0, Origin::Added, 2}});
+    CHECK(books.add(kPinyin, "shui'shan", "水杉") == EntryError::WriteFailed);
+    CHECK(books.edit("ni'hao", "泥嚎", "ni'hao", "拟嚎", 2000) == EntryError::WriteFailed);
+    CHECK(books.remove(kPinyin, "ni'hao", "泥嚎") == EntryError::WriteFailed);
+    CHECK(save_phrase(phrases, PhraseKey{"a", "甲"}, {"b", "乙", 10}, 3) == EntryError::WriteFailed);
+    CHECK(delete_phrase(phrases, {"a", "甲"}, 4) == EntryError::WriteFailed);
+    CHECK(!import_phrases(phrases, {{"c", "丙", 10}}, 5).written);
+    CHECK(!import_entries(books.data->words(), books.builtin, kPinyin, {{"ni'hao", "拟嚎", 10}}, 6).written);
+    CHECK(books.data->merge_snapshot("in/other.tsv", "in/seeds") < 0);
+    books.files->set_full(false);
+    CHECK(books.data->persist());
+    const auto untouched = [&] {
+        CHECK(books.listed(kPinyin, "") == "泥嚎|ni'hao|10;妮|ni|1;");
+        CHECK(phrases_of(books, "") == "a|甲|10;");
+    };
+    untouched();
+    books.data.reset();
+    books.data = UserData::open("u", books.files, {});
+    untouched();
+}
+
 void a_code_is_stored_in_lower_case_and_old_upper_case_codes_still_match() {
     Books books;
     auto &phrases = books.data->phrases();
@@ -309,6 +343,7 @@ int main() {
     a_code_is_stored_in_lower_case_and_old_upper_case_codes_still_match();
     a_phrase_is_unique_by_code_and_body_and_one_body_may_have_several_codes();
     a_phrase_import_skips_existing_pairs_and_is_one_write();
+    a_change_reported_as_failed_is_not_written_afterwards();
     an_import_skips_what_exists_restores_what_was_deleted_and_counts_both();
     a_file_that_cannot_be_written_imports_nothing();
     wubi_words_without_a_weight_stack_above_each_other();

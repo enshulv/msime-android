@@ -276,7 +276,7 @@ int UserData::merge_snapshot(const std::string &path, const std::string &seeds_d
                                      return source && std::count(fileless.begin(), fileless.end(), source->id) != 0;
                                  }),
                   changes.end());
-    const bool stored = journal_->commit(changes);
+    const bool stored = journal_->commit(changes, UnsavedChange::Discard);
     words_.reload();
     phrases_.reload();
     stock_seeds();

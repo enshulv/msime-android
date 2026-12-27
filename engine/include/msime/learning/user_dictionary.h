@@ -55,7 +55,8 @@ class UserDictionary {
     bool holds_counted_entries() const;
     bool save() const;
     void reserve(size_t count) { words_.reserve(words_.size() + count); }
-    bool commit(const std::vector<learning::Record> &records);
+    bool commit(const std::vector<learning::Record> &records,
+                learning::UnsavedChange if_unsaved = learning::UnsavedChange::KeepForLater);
     // Commits made between the two are stored together.
     void hold();
     void release();
