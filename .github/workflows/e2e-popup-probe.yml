@@ -2,7 +2,7 @@ name: e2e-popup-probe
 
 on:
   push:
-    branches: [check/e2e-popup2]
+    branches: ["check/**"]
 
 permissions:
   contents: read
