@@ -37,7 +37,8 @@ private object DictionaryNative {
         oldText: String?,
         code: String,
         text: String,
-        weight: Long
+        weight: Long,
+        weighted: Boolean
     ): Int
 
     @JvmStatic external fun nativeDeletePhrase(handle: Long, code: String, text: String): Int
@@ -70,8 +71,8 @@ fun MsimeEngine.importWords(kind: Int, content: String, annotate: Boolean): Stri
 fun MsimeEngine.browsePhrases(query: String, wholeCode: Boolean, offset: Int, limit: Int): String =
     withHandle { DictionaryNative.nativeBrowsePhrases(it, query, wholeCode, offset, limit) }
 
-fun MsimeEngine.savePhrase(oldCode: String?, oldText: String?, code: String, text: String, weight: Long): Int =
-    withHandle { DictionaryNative.nativeSavePhrase(it, oldCode, oldText, code, text, weight) }
+fun MsimeEngine.savePhrase(oldCode: String?, oldText: String?, code: String, text: String, weight: Long?): Int =
+    withHandle { DictionaryNative.nativeSavePhrase(it, oldCode, oldText, code, text, weight ?: 0, weight != null) }
 
 fun MsimeEngine.deletePhrase(code: String, text: String): Int =
     withHandle { DictionaryNative.nativeDeletePhrase(it, code, text) }

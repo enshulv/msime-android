@@ -37,13 +37,12 @@ class DictionaryRepository(private val engine: MsimeEngine) {
     }
 
     fun save(kind: WordKind, old: DictionaryEntry?, word: String, typed: String, weight: Long?): SaveResult {
-        val chosen = weight ?: NO_WEIGHT
         if (kind == WordKind.PHRASE) {
-            val error = engine.savePhrase(old?.key, old?.text, typed, word, chosen)
+            val error = engine.savePhrase(old?.key, old?.text, typed, word, weight)
             return SaveResult(EntryError.entries[error], 0, 0)
         }
         val target = old?.kind?.ordinal ?: kind.ordinal
-        return saveResultFrom(engine.saveWord(target, old?.key, old?.text, word, typed, chosen))
+        return saveResultFrom(engine.saveWord(target, old?.key, old?.text, word, typed, weight ?: NO_WEIGHT))
     }
 
     fun export(kind: WordKind): String =
