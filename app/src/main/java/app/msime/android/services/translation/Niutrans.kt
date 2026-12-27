@@ -5,6 +5,7 @@ import app.msime.android.net.Endpoint
 import app.msime.android.net.NetBody
 import app.msime.android.net.SecretUse
 import app.msime.android.settings.SecretKeys
+import app.msime.android.settings.boundedJson
 import org.json.JSONObject
 
 internal fun niutrans(endpoint: Endpoint, account: (String) -> String?, epochMillis: () -> Long): TranslationService? {
@@ -21,7 +22,7 @@ internal fun niutrans(endpoint: Endpoint, account: (String) -> String?, epochMil
             val secrets = signed(mapOf("from" to from, "to" to to, "srcText" to words.single()), epochMillis)
             post("niutrans", endpoint, timeouts, null, FORM_CONTENT_TYPE, secrets = secrets)
         },
-        parse = { body, _ -> parsed { listOf(JSONObject(body).getString("tgtText")) } }
+        parse = { body, _ -> parsed { listOf(JSONObject(boundedJson(body)).getString("tgtText")) } }
     )
 }
 

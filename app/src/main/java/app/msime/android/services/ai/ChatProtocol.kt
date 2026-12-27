@@ -4,6 +4,7 @@ import app.msime.android.net.NetBody
 import app.msime.android.net.NetFeature
 import app.msime.android.net.NetRequest
 import app.msime.android.net.NetTimeouts
+import app.msime.android.settings.boundedJson
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -48,7 +49,7 @@ object ChatProtocol {
     }
 
     internal fun responseObject(response: String): JSONObject? {
-        val document = JSONTokener(response).nextValue()
+        val document = JSONTokener(boundedJson(response)).nextValue()
         if (document is String) throw JSONException("not JSON")
         return document as? JSONObject
     }
@@ -104,7 +105,7 @@ object ChatProtocol {
     private fun message(role: String, content: String) = JSONObject().put("role", role).put("content", content)
 
     private fun candidate(content: String): String? {
-        val tokens = JSONTokener(withoutThinking(content))
+        val tokens = JSONTokener(boundedJson(withoutThinking(content)))
         return try {
             val root = tokens.nextValue() as? JSONObject
             if (tokens.nextClean() != 0.toChar()) return null

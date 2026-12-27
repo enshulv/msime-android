@@ -1,6 +1,8 @@
 package app.msime.android.upgrade
 
 import android.database.sqlite.SQLiteDatabase
+import app.msime.android.settings.MAX_OWN_FILE_JSON_ELEMENTS
+import app.msime.android.settings.boundedJson
 import java.io.File
 import org.json.JSONObject
 
@@ -68,14 +70,14 @@ private class ReceiptReader(private val bytes: ByteArray) {
 }
 
 private fun ownCollections(index: File): List<ManualWord> = runCatching {
-    val collections = JSONObject(index.readText()).getJSONArray("collections")
+    val collections = JSONObject(boundedJson(index.readText(), MAX_OWN_FILE_JSON_ELEMENTS)).getJSONArray("collections")
     (0 until collections.length()).map(collections::getJSONObject)
         .filter { it.optJSONObject("source")?.optString("type") == "user" }
         .flatMap { own -> entriesOf(File(index.parentFile, own.getString("id") + ".json")) }
 }.getOrDefault(emptyList())
 
 private fun entriesOf(collection: File): List<ManualWord> = runCatching {
-    val entries = JSONObject(collection.readText()).getJSONArray("entries")
+    val entries = JSONObject(boundedJson(collection.readText(), MAX_OWN_FILE_JSON_ELEMENTS)).getJSONArray("entries")
     (0 until entries.length()).map(entries::getJSONObject)
         .map { ManualWord(it.getString("kind"), it.getString("key"), it.getString("value")) }
 }.getOrDefault(emptyList())

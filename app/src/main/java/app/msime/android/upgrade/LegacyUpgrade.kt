@@ -6,11 +6,13 @@ import app.msime.android.data.AppModeRepository
 import app.msime.android.data.CustomTranslations
 import app.msime.android.data.statistics.StatisticsStore
 import app.msime.android.settings.AsrProvider
+import app.msime.android.settings.MAX_OWN_FILE_JSON_ELEMENTS
 import app.msime.android.settings.RecentItems
 import app.msime.android.settings.ReleasedEdition
 import app.msime.android.settings.SettingCatalog
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.boundedJson
 import app.msime.android.settings.markEditionImported
 import app.msime.android.settings.turnsOnSending
 import app.msime.android.skin.Look
@@ -894,7 +896,8 @@ class LegacyUpgrade(
     private fun skinChoices(): Prepared {
         check(done(Category.SKINS))
         val library = appSkins()
-        val stored = JSONObject(state.getString(RENAMED_SKINS, null) ?: "{}")
+        val table = state.getString(RENAMED_SKINS, null) ?: "{}"
+        val stored = JSONObject(boundedJson(table, MAX_OWN_FILE_JSON_ELEMENTS))
         val renamed = stored.keys().asSequence().associateWith(stored::getString)
         val brought = bringChoices(legacy.preferences(), library, skinNames, renamed)
         check(SkinChoice(settings, library::design).adopt(brought.looks))

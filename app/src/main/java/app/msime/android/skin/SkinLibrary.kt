@@ -7,6 +7,8 @@ package app.msime.android.skin
 import android.content.Context
 import android.icu.text.BreakIterator
 import android.util.AtomicFile
+import app.msime.android.settings.MAX_OWN_FILE_JSON_ELEMENTS
+import app.msime.android.settings.boundedJson
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
@@ -24,8 +26,7 @@ private const val MAX_SKIN_NAME_BYTES = 2_048
 private const val MAX_ID_BYTES = 128
 private const val MAX_IMPORT_CONTAINERS = 1_500
 private const val MAX_IMPORT_DEPTH = 32
-private const val BEFORE_A_STRING = "[{,:;=>\uFEFF"
-private const val MAX_IMPORT_SEPARATORS = 100_000
+private const val MAX_IMPORT_ELEMENTS = 101_500
 private const val COPY_PREFIX = "copy"
 
 private const val INDEX = "index.json"
@@ -168,7 +169,7 @@ class SkinLibrary(private val directory: File, private val clock: () -> Long = S
             return emptyList()
         }
         return try {
-            val items = JSONArray(text)
+            val items = JSONArray(boundedJson(text, MAX_OWN_FILE_JSON_ELEMENTS))
             (0 until items.length()).map { position ->
                 val item = items.getJSONObject(position)
                 Stored(entry(item), item.getString("file"))
@@ -203,7 +204,8 @@ class SkinLibrary(private val directory: File, private val clock: () -> Long = S
         .put("design", design.toJson(photo = true))
         .put("updated_at", entry.updatedAt)
 
-    private fun json(file: File) = JSONObject(String(AtomicFile(file).readFully()))
+    private fun json(file: File) =
+        JSONObject(boundedJson(String(AtomicFile(file).readFully()), MAX_OWN_FILE_JSON_ELEMENTS))
 
     private fun read(file: File): SkinDesign? =
         runCatching { SkinDesign.fromStored(json(file).getJSONObject("design")) }.getOrNull()
@@ -257,50 +259,12 @@ class SkinLibrary(private val directory: File, private val clock: () -> Long = S
         fun of(context: Context): SkinLibrary = SkinLibrary(File(context.filesDir, SkinLibrary.DIRECTORY))
 
         private fun parsed(text: String): JSONArray? {
-            if (text.length > MAX_IMPORT_CHARS || tooIntricate(text)) return null
+            if (text.length > MAX_IMPORT_CHARS) return null
             return try {
-                JSONArray(text)
+                JSONArray(boundedJson(text, MAX_IMPORT_ELEMENTS, MAX_IMPORT_DEPTH, MAX_IMPORT_CONTAINERS))
             } catch (error: JSONException) {
                 null
             }
-        }
-
-        private fun tooIntricate(text: String): Boolean {
-            var containers = 0
-            var separators = 0
-            for (character in text) {
-                when (character) {
-                    '[', '{' -> containers++
-                    ',', ';' -> separators++
-                }
-            }
-            return containers > MAX_IMPORT_CONTAINERS || separators > MAX_IMPORT_SEPARATORS || tooDeep(text)
-        }
-
-        private fun tooDeep(text: String): Boolean {
-            var depth = 0
-            var quote: Char? = null
-            var escaped = false
-            var before = ','
-            for (character in text) {
-                if (quote != null) {
-                    when {
-                        escaped -> escaped = false
-                        character == '\\' -> escaped = true
-                        character == quote -> quote = null
-                    }
-                    before = character
-                    continue
-                }
-                when (character) {
-                    '"', '\'' -> if (before in BEFORE_A_STRING) quote = character else return true
-                    '/', '#' -> return true
-                    '[', '{' -> if (++depth > MAX_IMPORT_DEPTH) return true
-                    ']', '}' -> depth--
-                }
-                if (!character.isWhitespace()) before = character
-            }
-            return false
         }
 
         fun validName(name: String): String? = name.trim().takeIf {

@@ -2,6 +2,7 @@ package app.msime.android.services.translation
 
 import app.msime.android.net.Endpoint
 import app.msime.android.net.SecretUse
+import app.msime.android.settings.boundedJson
 import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
@@ -61,7 +62,7 @@ private fun aiAnswer(text: String, count: Int): List<String?>? {
         val lines = text.lines().filter { it.isNotBlank() }
         return lines.takeIf { it.size == count }
     }
-    val tokener = JSONTokener(text)
+    val tokener = JSONTokener(boundedJson(text))
     val value = tokener.nextValue()
     if (tokener.more()) return null
     val list = when (value) {

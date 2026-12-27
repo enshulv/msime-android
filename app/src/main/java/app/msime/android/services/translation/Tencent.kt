@@ -4,6 +4,7 @@ import app.msime.android.net.Attachment
 import app.msime.android.net.Endpoint
 import app.msime.android.net.SecretUse
 import app.msime.android.settings.SecretKeys
+import app.msime.android.settings.boundedJson
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -41,7 +42,7 @@ internal fun tencent(
         },
         parse = { body, count ->
             parsed {
-                val list = JSONObject(body).getJSONObject("Response").getJSONArray("TargetTextList")
+                val list = JSONObject(boundedJson(body)).getJSONObject("Response").getJSONArray("TargetTextList")
                 if (list.length() == count) List(count) { list.getString(it) } else null
             }
         }

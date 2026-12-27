@@ -34,7 +34,7 @@ class ToolbarSettings(private val store: SettingsStore) {
     fun pinyinSwipeSymbols(): Map<String, String> {
         val value = store.getString(SettingKeys.AndroidPinyinSwipeSymbols.STORAGE, null) ?: return emptyMap()
         val table = try {
-            JSONObject(value)
+            JSONObject(boundedJson(value))
         } catch (ignored: JSONException) {
             return emptyMap()
         }

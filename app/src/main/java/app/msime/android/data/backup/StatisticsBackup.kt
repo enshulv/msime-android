@@ -7,6 +7,8 @@ import app.msime.android.data.statistics.HourStats
 import app.msime.android.data.statistics.Snapshot
 import app.msime.android.data.statistics.StatisticsStore
 import app.msime.android.data.statisticsExecutor
+import app.msime.android.settings.MAX_OWN_FILE_JSON_ELEMENTS
+import app.msime.android.settings.boundedJson
 import java.time.DateTimeException
 import java.time.LocalDate
 import java.util.concurrent.Executor
@@ -37,7 +39,7 @@ class StatisticsBackup(private val store: StatisticsStore, private val writer: E
 
     override fun replace(text: String): Boolean {
         val snapshot = try {
-            decode(JSONObject(text))
+            decode(JSONObject(boundedJson(text, MAX_OWN_FILE_JSON_ELEMENTS)))
         } catch (e: JSONException) {
             null
         } catch (e: DateTimeException) {

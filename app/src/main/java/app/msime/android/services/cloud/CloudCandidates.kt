@@ -5,6 +5,7 @@ import app.msime.android.net.NetFeature
 import app.msime.android.net.NetRequest
 import app.msime.android.net.NetTimeouts
 import app.msime.android.services.CLOUD_ADDRESS
+import app.msime.android.settings.boundedJson
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONTokener
@@ -18,7 +19,7 @@ class CloudCandidates(private val base: String = CLOUD_ADDRESS) {
     }
 
     fun parse(body: String): String? {
-        val document = JSONTokener(body).nextValue()
+        val document = JSONTokener(boundedJson(body)).nextValue()
         if (document is String) throw JSONException("not JSON")
         val root = document as? JSONArray ?: return null
         if (root.opt(0) != "SUCCESS") return null

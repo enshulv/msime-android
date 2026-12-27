@@ -1,5 +1,7 @@
 package app.msime.android.upgrade
 
+import app.msime.android.settings.MAX_OWN_FILE_JSON_ELEMENTS
+import app.msime.android.settings.boundedJson
 import java.io.File
 import org.json.JSONObject
 
@@ -50,7 +52,8 @@ internal class LegacyData(private val files: File) {
 
     fun lexicon(): File? = generation()?.let { File(it, "msime-pinyin.db") }?.takeIf { it.isFile }
 
-    private fun read(file: File): JSONObject? = if (file.isFile) JSONObject(file.readText()) else null
+    private fun read(file: File): JSONObject? =
+        if (file.isFile) JSONObject(boundedJson(file.readText(), MAX_OWN_FILE_JSON_ELEMENTS)) else null
 
     private fun generation(): File? {
         val generations = File(state, "user/dictionaries")

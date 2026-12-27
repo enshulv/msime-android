@@ -1,5 +1,7 @@
 package app.msime.android.upgrade
 
+import app.msime.android.settings.MAX_OWN_FILE_JSON_ELEMENTS
+import app.msime.android.settings.boundedJson
 import org.json.JSONObject
 
 private const val COMMON_CODE = "cyy"
@@ -33,7 +35,7 @@ internal fun planAddedTables(tables: List<PhraseTable>): List<String> = tables.f
     .mapIndexed { index, phrase -> record("phrase", phrase.code, phrase.text, ADDED_BACK_WEIGHT - index, 0) }
 
 internal fun planCommonPhrases(file: String, factory: Set<String>, seeded: Set<String>?): List<String> {
-    val phrases = JSONObject(file).getJSONArray("phrases")
+    val phrases = JSONObject(boundedJson(file, MAX_OWN_FILE_JSON_ELEMENTS)).getJSONArray("phrases")
     val texts = (0 until phrases.length()).map { phrases.getJSONObject(it).getString("text") }
     return planCommonPhrases(texts.filterNot { it in factory && (seeded == null || it in seeded) })
 }

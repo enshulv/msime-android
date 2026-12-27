@@ -1,5 +1,6 @@
 package app.msime.android.services.voice
 
+import app.msime.android.settings.boundedJson
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.util.zip.GZIPInputStream
@@ -67,7 +68,7 @@ internal object DoubaoFrames {
             return String(plain, Charsets.UTF_8)
         }
         return when (type) {
-            RESULT -> DoubaoReply.Result(text(JSONObject(payload())), flags and 2 != 0)
+            RESULT -> DoubaoReply.Result(text(JSONObject(boundedJson(payload()))), flags and 2 != 0)
 
             FAILURE -> {
                 val code = buffer.int.toLong() and 0xFFFFFFFFL

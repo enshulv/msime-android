@@ -4,6 +4,7 @@ import app.msime.android.net.Attachment
 import app.msime.android.net.Endpoint
 import app.msime.android.net.SecretUse
 import app.msime.android.settings.SecretKeys
+import app.msime.android.settings.boundedJson
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -28,7 +29,7 @@ internal fun deepLx(address: String): TranslationService? {
                 .put("target_lang", to.uppercase())
             post("custom", endpoint, timeouts, body.toString(), JSON_CONTENT_TYPE, secrets = bearer())
         },
-        parse = { body, _ -> parsed { deepLxAnswer(JSONObject(body))?.let { listOf(it) } } }
+        parse = { body, _ -> parsed { deepLxAnswer(JSONObject(boundedJson(body)))?.let { listOf(it) } } }
     )
 }
 

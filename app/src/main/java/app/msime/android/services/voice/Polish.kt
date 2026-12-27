@@ -11,6 +11,7 @@ import app.msime.android.net.NetRequest
 import app.msime.android.net.NetResult
 import app.msime.android.net.NetTimeouts
 import app.msime.android.net.decode
+import app.msime.android.settings.boundedJson
 import java.util.concurrent.Executor
 import java.util.concurrent.atomic.AtomicBoolean
 import org.json.JSONArray
@@ -65,7 +66,9 @@ class ChatPolisher(private val config: PolishConfig, private val client: NetClie
         )
         val result = client.execute(request, cancellation) as? NetResult.Success ?: return null
         val content = result.decode { body ->
-            JSONObject(body).getJSONArray("choices").getJSONObject(0).getJSONObject("message").opt("content") as? String
+            JSONObject(
+                boundedJson(body)
+            ).getJSONArray("choices").getJSONObject(0).getJSONObject("message").opt("content") as? String
         }
         return (content as? Decoded.Value)?.let { withoutThoughts(it.value).ifEmpty { null } }
     }
@@ -132,7 +135,7 @@ private fun unlisted(problem: VoiceProblem) = ModelList.Failed(VoiceStatus.Probl
 
 private fun modelNames(result: NetResult.Success): ModelList {
     val names = result.decode { body ->
-        val data = JSONObject(body).getJSONArray("data")
+        val data = JSONObject(boundedJson(body)).getJSONArray("data")
         (0 until data.length()).map { data.getJSONObject(it).optString("id") }.filter { it.isNotEmpty() }.sorted()
     }
     return when (names) {

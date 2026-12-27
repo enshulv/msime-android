@@ -1,6 +1,8 @@
 package app.msime.android.upgrade
 
 import android.database.sqlite.SQLiteDatabase
+import app.msime.android.settings.MAX_OWN_FILE_JSON_ELEMENTS
+import app.msime.android.settings.boundedJson
 import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
@@ -248,9 +250,11 @@ internal class LeftBehind(
         listOf("$kind:$UNCOUNTED")
     }
 
-    private fun objectIn(file: File): JSONObject? = if (file.isFile) JSONObject(file.readText()) else null
+    private fun objectIn(file: File): JSONObject? =
+        if (file.isFile) JSONObject(boundedJson(file.readText(), MAX_OWN_FILE_JSON_ELEMENTS)) else null
 
-    private fun arrayIn(file: File): JSONArray? = if (file.isFile) JSONArray(file.readText()) else null
+    private fun arrayIn(file: File): JSONArray? =
+        if (file.isFile) JSONArray(boundedJson(file.readText(), MAX_OWN_FILE_JSON_ELEMENTS)) else null
 
     private fun filled(value: Any?): Boolean = when (value) {
         null, JSONObject.NULL -> false

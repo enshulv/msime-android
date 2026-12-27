@@ -315,6 +315,16 @@ class SkinLibraryTest {
     }
 
     @Test
+    fun bracketsInsideAStringAndAShallowCommentDoNotRefuseAFile() {
+        val library = SkinLibrary(Files.createTempDirectory("lenient").toFile())
+        val brackets = "[".repeat(2_000)
+
+        val text = """[/* mine */{"id":"a","name":"n","design":{"note":"$brackets"}}]"""
+
+        assertEquals(1, library.importAll(text, "x")!!.added)
+    }
+
+    @Test
     fun aDamagedIndexThatCannotBeRewrittenStillServesItsSkins() {
         val folder = Files.createTempDirectory("full").toFile()
         val library = SkinLibrary(folder)
