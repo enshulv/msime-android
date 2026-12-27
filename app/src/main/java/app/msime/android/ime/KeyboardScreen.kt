@@ -115,7 +115,7 @@ class KeyboardScreen(
 
     fun computeInsets(outInsets: InputMethodService.Insets) {
         val menuOpen = popup?.isMenuShowing == true
-        WindowInsetsRules.leaveChipRowToApp(outInsets, preeditChip, root, menuOpen)
+        WindowInsetsRules.reportKeyboard(outInsets, preeditChip, root, menuOpen)
     }
 
     fun readLayoutChoice() {
