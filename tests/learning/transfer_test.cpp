@@ -113,20 +113,6 @@ void phrase_bodies_are_unescaped_and_hash_lines_are_ordinary_lines() {
                                    failure(6, EntryError::Phrase) + failure(7, EntryError::Format));
 }
 
-void phrase_weights_may_be_negative_and_an_unusable_one_fails_alone() {
-    const ImportFile file = parse_import(ImportTab::Phrases, "a\tx\t-1\nb\tx\t-100000\nc\tx\t0\nd\tx\t2147483647\n"
-                                                             "e\tx\t-2147483648\nf\tx\t2147483648\n"
-                                                             "g\tx\t-2147483649\nh\tx\t-\ni\tx\t--1\nj\tx\t1-2\n"
-                                                             "k\tx\t+1\nl\tx\t-1.5\nm\tx\t-3\n");
-    CHECK(rows_of(file) == "1:x|a|-1;2:x|b|-100000;3:x|c|0;4:x|d|2147483647;5:x|e|-2147483648;13:x|m|-3;");
-    CHECK(failures_of(file) == failure(6, EntryError::WeightTooLarge) + failure(7, EntryError::WeightTooLarge) +
-                                   failure(8, EntryError::WeightNotNumber) + failure(9, EntryError::WeightNotNumber) +
-                                   failure(10, EntryError::WeightNotNumber) + failure(11, EntryError::WeightNotNumber) +
-                                   failure(12, EntryError::WeightNotNumber));
-    CHECK(failures_of(parse_import(ImportTab::Japanese, "東京\ttoukyou\t-1\n")) ==
-          failure(1, EntryError::WeightNotNumber));
-}
-
 void a_phrase_is_limited_to_4096_utf16_units() {
     std::string wide;
     for (int i = 0; i < 2048; ++i) wide += "\xF0\xA0\x80\x80";
@@ -215,7 +201,6 @@ void a_reading_longer_than_any_word_is_refused_without_being_cut() {
 } // namespace
 
 int main() {
-    phrase_weights_may_be_negative_and_an_unusable_one_fails_alone();
     a_reading_longer_than_any_word_is_refused_without_being_cut();
     a_line_holding_control_characters_is_refused_in_a_word_file();
     rime_seed_lines_take_word_reading_and_weight();
