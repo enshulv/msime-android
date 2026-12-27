@@ -20,21 +20,19 @@ private const val CUSTOM = "custom"
 private val DARK_THEMES = setOf("shuishan", "night", "ink")
 private val LIGHT_THEMES = setOf("light", "paper")
 private val OLD_THEMES = DARK_THEMES + LIGHT_THEMES + SYSTEM + CUSTOM
-internal const val BROKEN_LIBRARY = "broken_file:CustomSkins/library.json"
-private const val NOT_BROUGHT = "skins_skipped:"
 
 class SkinNames(val current: String, val copySuffix: String)
 
-internal class BroughtLibrary(val renamed: Map<String, String>, val notes: List<String>)
+internal class BroughtLibrary(val renamed: Map<String, String>, val notes: List<Note>)
 
-internal class BroughtChoices(val looks: Map<Boolean, Look>, val notes: List<String>)
+internal class BroughtChoices(val looks: Map<Boolean, Look>, val notes: List<Note>)
 
 internal fun bringLibrary(file: File, library: SkinLibrary, names: SkinNames): BroughtLibrary {
     if (!file.isFile) return BroughtLibrary(emptyMap(), emptyList())
     val text = file.takeIf { it.length() <= MAX_OLD_LIBRARY_BYTES }?.readText()
     val outcome = text?.let { library.importAll(it, names.copySuffix) }
-        ?: return BroughtLibrary(emptyMap(), listOf(BROKEN_LIBRARY))
-    val notes = listOfNotNull("$NOT_BROUGHT${outcome.failed}".takeIf { outcome.failed > 0 })
+        ?: return BroughtLibrary(emptyMap(), listOf(Note(NoteKind.BROKEN_SKIN_LIBRARY)))
+    val notes = listOfNotNull(Note(NoteKind.SKINS_SKIPPED, outcome.failed).takeIf { outcome.failed > 0 })
     return BroughtLibrary(outcome.ids.filter { (old, new) -> old != new }, notes)
 }
 
@@ -50,7 +48,7 @@ internal fun bringChoices(
         library.list().firstOrNull { paintsTheSame(library.design(it.id), design) }?.id
             ?: library.keep(names.current, design, CURRENT_SKIN_ID, names.copySuffix)
     }
-    val notes = listOfNotNull("${NOT_BROUGHT}1".takeIf { applied != null && current == null })
+    val notes = listOfNotNull(Note(NoteKind.SKINS_SKIPPED, 1).takeIf { applied != null && current == null })
 
     fun saved(id: String): Look? = library.design(id)?.let { Look.Design(id, it) }
 

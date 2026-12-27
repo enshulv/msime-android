@@ -29,7 +29,7 @@ private val RENAMED_POLISH = mapOf("kimi" to PolishProvider.MOONSHOT, "qwen" to 
 internal class LegacySettings(
     val values: Map<String, Any>,
     val privacy: Map<String, Boolean>,
-    val unsupported: Set<String>
+    val unsupported: Set<Note>
 )
 
 internal val CLOSED_PRIVACY = mapOf(
@@ -57,7 +57,7 @@ private class Translation(
     private val ownTranslations: Boolean
 ) {
     private val values = LinkedHashMap<String, Any>()
-    private val unsupported = LinkedHashSet<String>()
+    private val unsupported = LinkedHashSet<Note>()
 
     fun translate(): LegacySettings {
         schemes()
@@ -97,7 +97,7 @@ private class Translation(
         val profile = preferences.text("shuangpin_profile", "xiaohe")
         if (profile == "custom") {
             if (customLayoutText(preferences) == null) {
-                unsupported += "shuangpin:custom"
+                unsupported += Note(NoteKind.SHUANGPIN, "custom")
             } else {
                 values[SettingKeys.AndroidShuangpinCustom.STORAGE] = CARRIED_LAYOUT_ID
             }
@@ -105,7 +105,9 @@ private class Translation(
             values[SettingKeys.InputShuangpinSchema.STORAGE] = SHUANGPIN.indexOf(profile).coerceAtLeast(0)
         }
         val keyboard = preferences.text("touch_keyboard_layout", "twenty_six_key")
-        if (keyboard == "nine_key_shuangpin" || keyboard == "handwriting") unsupported += "keyboard:$keyboard"
+        if (keyboard == "nine_key_shuangpin" || keyboard == "handwriting") {
+            unsupported += Note(NoteKind.KEYBOARD, keyboard)
+        }
         values[SettingKeys.AndroidKeyboardType.STORAGE] = KEYBOARDS.indexOf(keyboard).coerceAtLeast(0)
         values[SettingKeys.InputWubiSchema.STORAGE] =
             WUBI_VERSIONS.indexOf(preferences.text("wubi_profile", "wubi86")).coerceAtLeast(0)
@@ -126,7 +128,7 @@ private class Translation(
             if (scheme == "japanese") {
                 values[SettingKeys.InputMode.STORAGE] = true
             } else {
-                unsupported += "scheme:$scheme"
+                unsupported += Note(NoteKind.SCHEME, scheme)
             }
             chinese = SCHEMES.indexOf(preferences.text("last_chinese_scheme", "quanpin")).coerceAtLeast(0)
         }
@@ -141,7 +143,7 @@ private class Translation(
             for (index in 0 until chosen.length()) {
                 val rule = chosen.optString(index)
                 val bit = FUZZY.indexOf(rule)
-                if (bit < 0) unsupported += "fuzzy:$rule" else rules = rules or (1 shl bit)
+                if (bit < 0) unsupported += Note(NoteKind.FUZZY, rule) else rules = rules or (1 shl bit)
             }
         }
         values[SettingKeys.AndroidFuzzyRules.STORAGE] = rules
@@ -226,7 +228,7 @@ private class Translation(
         if (schema in HELPCODES || schema.startsWith("custom/")) {
             values[key] = schema
         } else {
-            unsupported += "helpcode:$schema"
+            unsupported += Note(NoteKind.HELPCODE, schema)
         }
     }
 
@@ -302,7 +304,7 @@ private class Translation(
         val name = voice.text("asr_provider", "local")
         val provider = AsrProvider.values().firstOrNull { it.id == name }
         if (provider == null) {
-            unsupported += "asr:$name"
+            unsupported += Note(NoteKind.ASR, name)
             return
         }
         values[SettingKeys.VoiceInputAsrProvider.STORAGE] = provider.id
@@ -326,7 +328,7 @@ private class Translation(
         if (provider != null) {
             values[SettingKeys.VoiceInputPolishProvider.STORAGE] = provider.id
         } else if (name.isNotEmpty()) {
-            unsupported += "polish:$name"
+            unsupported += Note(NoteKind.POLISH, name)
             return
         }
         filled(voice, "polish_endpoint", SettingKeys.VoiceInputPolishEndpoint.STORAGE)
@@ -356,12 +358,12 @@ private class Translation(
 
     private fun missingFeatures() {
         val translation = TRANSLATION_KEYS.any { preferences.group(it.section).text(it.field, "").isNotEmpty() }
-        if (translation) unsupported += "feature:translation"
+        if (translation) unsupported += Note(NoteKind.FEATURE_TRANSLATION)
         val assistant = planAi(preferences)
         values += assistant.values
-        if (assistant.providerMissing) unsupported += "feature:ai"
-        if (assistant.unplacedKey != null) unsupported += "ai_key_unplaced"
-        if (preferences.flag("translation_ai", false)) unsupported += "translation_ai"
+        if (assistant.providerMissing) unsupported += Note(NoteKind.FEATURE_AI)
+        if (assistant.unplacedKey != null) unsupported += Note(NoteKind.AI_KEY_UNPLACED)
+        if (preferences.flag("translation_ai", false)) unsupported += Note(NoteKind.TRANSLATION_AI)
     }
 
     private fun filled(group: JSONObject, old: String, key: String) {

@@ -24,7 +24,7 @@ internal class Export(
     val clipboard: List<ClipboardHistory.Entry> = emptyList(),
     val edition: ReleasedEdition? = null,
     val replacement: Map<String, Any> = emptyMap(),
-    val notes: Set<String> = emptySet(),
+    val notes: Set<Note> = emptySet(),
     val phrasesKeptApart: Boolean = false,
     val codedPhrases: Int = 0,
     val commonPhrases: Int = 0,
@@ -53,14 +53,7 @@ private val BACKUP_FEEDBACK = mapOf(
 )
 private const val VOICE_PREFIX = "voice_input."
 private const val SWIPE_UP_MINOR = 5
-private const val PARTIAL = "backup:partial"
 private val KINDS = setOf("pinyin", "wubi", "wubi98", "wubixsj", "quick", "english")
-private val EDITIONS_WITH_A_NOTE = setOf(
-    ReleasedEdition.JAPANESE,
-    ReleasedEdition.ZHUYIN,
-    ReleasedEdition.VIETNAMESE,
-    ReleasedEdition.TIBETAN
-)
 
 internal fun interface CodeTables {
     fun has(dictionary: String, code: String, word: String): Boolean
@@ -87,6 +80,14 @@ private fun closed(bytes: ByteArray): Boolean =
         bytes[at] == 'P'.code.toByte() && bytes[at + 1] == 'K'.code.toByte() &&
             bytes[at + 2] == 5.toByte() && bytes[at + 3] == 6.toByte()
     }
+
+private fun editionNote(edition: ReleasedEdition): Note? = when (edition) {
+    ReleasedEdition.PINYIN, ReleasedEdition.WUBI -> null
+    ReleasedEdition.JAPANESE -> Note(NoteKind.EDITION_JAPANESE)
+    ReleasedEdition.ZHUYIN -> Note(NoteKind.EDITION_ZHUYIN)
+    ReleasedEdition.VIETNAMESE -> Note(NoteKind.EDITION_VIETNAMESE)
+    ReleasedEdition.TIBETAN -> Note(NoteKind.EDITION_TIBETAN)
+}
 
 private fun readBackup(bytes: ByteArray, tables: CodeTables): Export {
     val entries = unzip(bytes)
@@ -131,10 +132,10 @@ private fun readBackup(bytes: ByteArray, tables: CodeTables): Export {
     val edition = ReleasedEdition.of(manifest.optString("edition"))
     val scheme = editionScheme(edition, wubiProfile, values)
     val notes = settings.unsupported + listOfNotNull(
-        PARTIAL.takeIf { older != null },
-        "positions_unconverted:${pins.unconverted}".takeIf { pins.unconverted > 0 },
-        "skipped:${unknown.size}".takeIf { unknown.isNotEmpty() },
-        edition?.takeIf { it in EDITIONS_WITH_A_NOTE }?.let { "edition:${it.id}" }
+        Note(NoteKind.BACKUP_PARTIAL).takeIf { older != null },
+        Note(NoteKind.POSITIONS_UNCONVERTED, pins.unconverted).takeIf { pins.unconverted > 0 },
+        Note(NoteKind.SKIPPED, unknown.size).takeIf { unknown.isNotEmpty() },
+        edition?.let(::editionNote)
     )
     return Export(
         values = scheme.values + (SettingKeys.UtilityClipboardHistory.STORAGE to false),

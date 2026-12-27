@@ -86,14 +86,10 @@ private const val COPIES_OWED = "shuangpin_copies_owed"
 private const val COPYING = "copying_shuangpin_copies"
 private const val TABLES_LEFT_TO_PACKS = "phrase_tables_left_to_packs"
 private const val TABLES_UNSORTED = "phrase_tables_unsorted"
-private val SUPERSEDED_BY_PACKS = setOf("disabled_phrases", "phrase_positions")
+private val SUPERSEDED_BY_PACKS = setOf(NoteKind.DISABLED_PHRASES, NoteKind.PHRASE_POSITIONS)
 private const val RENAMED_SKINS = "renamed_skins"
 private const val NOTICES = "notices"
-private const val AI_KEY_CARRIED = "ai_key_carried"
 private const val PHRASES_CLOSED = "phrases_closed"
-private const val TRANSLATION_ENTRIES = "translation_entries:"
-private const val PHRASES_CODED = "phrases_coded:"
-private const val PHRASES_COMMON = "phrases_common:"
 
 class BroughtPhrases(val coded: Int, val common: Int, val mixedIn: Boolean)
 private val NETWORK_KEYS = setOf(
@@ -134,7 +130,10 @@ internal fun recordedContentLeftBehind(state: SharedPreferences, legacy: LegacyD
     val skins = listOf(Category.SKINS, Category.SKIN_CHOICES)
         .any { state.contains("failed_${it.name}") && !state.getBoolean("forsaken_${it.name}", false) }
     return recordedLeftBehind(state).toList() +
-        listOfNotNull("disabled_phrases:?".takeIf { unread }, "skins_unfinished:?".takeIf { skins })
+        listOfNotNull(
+            Note(NoteKind.DISABLED_PHRASES, "?").stored.takeIf { unread },
+            Note(NoteKind.SKINS_UNFINISHED, "?").stored.takeIf { skins }
+        )
 }
 
 class LegacyUpgrade internal constructor(
@@ -236,7 +235,7 @@ class LegacyUpgrade internal constructor(
 
     fun unsupported(): Set<String> {
         val skipped = attempts.skippedRecords()
-        return if (skipped > 0) listed() + "batch_skipped:$skipped" else listed()
+        return if (skipped > 0) listed() + Note(NoteKind.BATCH_SKIPPED, skipped).stored else listed()
     }
 
     private fun listed(): Set<String> = recordedLeftBehind(state)
@@ -254,8 +253,8 @@ class LegacyUpgrade internal constructor(
         }
         try {
             val preferences = legacy.preferences()
-            val device = readOr("android-settings.json", legacy::androidSettings)
-            val sounds = readOr("keyboard-feedback.json", legacy::feedback)
+            val device = readOr(Note(NoteKind.BROKEN_DEVICE_SETTINGS), legacy::androidSettings)
+            val sounds = readOr(Note(NoteKind.BROKEN_FILE, "keyboard-feedback.json"), legacy::feedback)
             val old = translateSettings(
                 preferences,
                 device ?: JSONObject(),
@@ -265,7 +264,7 @@ class LegacyUpgrade internal constructor(
             val layout = customLayoutText(preferences, layoutName)
             if (layout != null) {
                 writeCustomLayout(files, layout)
-                if (customLayoutNeedsEditing(files)) note("layout_needs_editing")
+                if (customLayoutNeedsEditing(files)) note(Note(NoteKind.LAYOUT_NEEDS_EDITING))
             }
             val disk = oldWebdav(preferences).firstOrNull()
             val taken = disk != null && !settings.contains(SettingKeys.SyncWebdavUrl.STORAGE)
@@ -277,10 +276,10 @@ class LegacyUpgrade internal constructor(
                 old.privacy - chosenSince
             }
             writeSettings(values, privacy)
-            if (taken) note("webdav_remote")
+            if (taken) note(Note(NoteKind.WEBDAV_REMOTE))
             val unused = oldWebdav(preferences).size - if (holds(disk)) 1 else 0
-            if (unused > 0) list(listOf("webdav_unused:$unused"))
-            state.edit().putStringSet(UNSUPPORTED, listed() + old.unsupported).commit()
+            if (unused > 0) list(listOf(Note(NoteKind.WEBDAV_UNUSED, unused)))
+            state.edit().putStringSet(UNSUPPORTED, listed() + old.unsupported.map { it.stored }).commit()
             finish(Category.SETTINGS)
         } catch (error: Throwable) {
             if (!state.contains(CLOSED_BY_FAILURE)) close()
@@ -288,10 +287,10 @@ class LegacyUpgrade internal constructor(
         }
     }
 
-    private fun readOr(name: String, read: () -> JSONObject): JSONObject? = try {
+    private fun readOr(broken: Note, read: () -> JSONObject): JSONObject? = try {
         read()
     } catch (error: JSONException) {
-        list(listOf("broken_file:$name"))
+        list(listOf(broken))
         null
     }
 
@@ -310,13 +309,13 @@ class LegacyUpgrade internal constructor(
         list((services - quiet.toSet() + loud).map { keptOff(it, values) })
     }
 
-    private fun keptOff(key: String, values: Map<String, Any>): String {
+    private fun keptOff(key: String, values: Map<String, Any>): Note {
         val recognizer = values[SettingKeys.VoiceInputAsrProvider.STORAGE]?.toString()
         val cloud = recognizer?.takeIf { it != AsrProvider.LOCAL.id }
         return if (key == SettingKeys.VoiceInputVoiceInput.STORAGE && cloud != null) {
-            "kept_off:$key@$cloud"
+            Note(NoteKind.KEPT_OFF, "$key@$cloud")
         } else {
-            "kept_off:$key"
+            Note(NoteKind.KEPT_OFF, key)
         }
     }
 
@@ -345,15 +344,14 @@ class LegacyUpgrade internal constructor(
 
     private fun noteBuiltIn(words: Int) {
         if (words <= 0) return
-        val others = notices().filterNot { it.startsWith("builtin_words:") }.toSet()
-        state.edit().putStringSet(NOTICES, others + "builtin_words:$words").commit()
+        replaceNotice(NoteKind.BUILTIN_WORDS, words)
     }
 
     private fun holds(disk: Webdav?): Boolean =
         disk != null && settings.getString(SettingKeys.SyncWebdavUrl.STORAGE, null) == disk.url
 
-    private fun note(notice: String) {
-        state.edit().putStringSet(NOTICES, notices() + notice).commit()
+    private fun note(notice: Note) {
+        state.edit().putStringSet(NOTICES, notices() + notice.stored).commit()
     }
 
     private fun close() {
@@ -591,8 +589,8 @@ class LegacyUpgrade internal constructor(
                 if (!done(Category.SETTINGS)) replace(export.replacement)
                 skins?.let(::adopt)
                 list(export.notes.toList())
-                noteCount(PHRASES_CODED, export.codedPhrases)
-                noteCount(PHRASES_COMMON, export.commonPhrases)
+                noteCount(NoteKind.PHRASES_CODED, export.codedPhrases)
+                noteCount(NoteKind.PHRASES_COMMON, export.commonPhrases)
                 if (export.codedPhrases > 0) reopenPhrasesToCandidates()
                 if (export.phrasesKeptApart && export.codedPhrases == 0 && export.commonPhrases > 0) {
                     keepPhrasesOutOfCandidates()
@@ -611,7 +609,7 @@ class LegacyUpgrade internal constructor(
     }
 
     fun bringClipboard() {
-        val held = unsupported().filter { it.startsWith("clipboard_withheld:") }
+        val held = unsupported().filter { NoteKind.of(it) == NoteKind.CLIPBOARD_WITHHELD }
         if (held.isEmpty() || !legacy.clipboard.isFile) return
         adopt(clipboardEntries(legacy.clipboard.readText()))
         if (!history().persist()) return
@@ -631,13 +629,13 @@ class LegacyUpgrade internal constructor(
         val history = history()
         history.setLimit(settings.getInt(SettingKeys.AndroidClipboardLimit.STORAGE, history.limit()))
         val refused = history.adopt(entries)
-        if (refused > 0) list(listOf("clipboard_skipped:$refused"))
+        if (refused > 0) list(listOf(Note(NoteKind.CLIPBOARD_SKIPPED, refused)))
     }
 
     private fun listLeftBehind() {
-        unlist(listed().filter { it.startsWith("collections:") }.toSet())
+        unlist(listed().filter { NoteKind.of(it) == NoteKind.COLLECTIONS }.toSet())
         list(LeftBehind(legacy, files, scratch, released).items())
-        if (settingsReadable()) unlist(setOf(SETTINGS_UNREADABLE))
+        if (settingsReadable()) unlist(setOf(NoteKind.OLD_SETTINGS_UNREADABLE.stored))
     }
 
     private fun secrets(): Prepared {
@@ -659,11 +657,11 @@ class LegacyUpgrade internal constructor(
                 failure = error
             }
         }
-        if (stored.any { it.startsWith(AI_TOKEN_PREFIX) }) note(AI_KEY_CARRIED)
-        unlist(stored.map { "secret:$it" }.toSet())
-        list(unstored.map { "secret:$it" })
+        if (stored.any { it.startsWith(AI_TOKEN_PREFIX) }) note(Note(NoteKind.AI_KEY_CARRIED))
+        unlist(stored.map { Note(NoteKind.SECRET, it).stored }.toSet())
+        list(unstored.map { Note(NoteKind.SECRET, it) })
         val unkept = unkeptServices(preferences, found.storable.map { it.value }.toSet() + found.refused)
-        if (unkept.isNotEmpty()) list(listOf("service_key:" + unkept.joinToString("、")))
+        if (unkept.isNotEmpty()) list(listOf(Note(NoteKind.SERVICE_KEY, unkept.joinToString("、"))))
         failure?.let { throw it }
         return nothingToApply(Category.SECRETS)
     }
@@ -672,8 +670,9 @@ class LegacyUpgrade internal constructor(
         if (listed().any(items::contains)) state.edit().putStringSet(UNSUPPORTED, listed() - items).commit()
     }
 
-    private fun list(items: List<String>) {
-        if (items.isNotEmpty()) state.edit().putStringSet(UNSUPPORTED, listed() + items).commit()
+    private fun list(items: List<Note>) {
+        if (items.isEmpty()) return
+        state.edit().putStringSet(UNSUPPORTED, listed() + items.map { it.stored }).commit()
     }
 
     private fun heldBySwitchedOff(deleted: Collection<PinyinWord>): Set<PinyinWord> =
@@ -685,7 +684,7 @@ class LegacyUpgrade internal constructor(
             val file = File(scratch, "dictionary-${dictionary.id}.$SEED_EXTENSION")
             val entries = runCatching { writeSeedText(dictionary, readDictionary, file) }.getOrNull()
             if (entries == null) {
-                list(listOf("broken_collection:${dictionary.name}"))
+                list(listOf(Note(NoteKind.BROKEN_COLLECTION, dictionary.name)))
                 return@mapNotNull null
             }
             if (entries == 0) return@mapNotNull null
@@ -717,18 +716,18 @@ class LegacyUpgrade internal constructor(
         val plan = ordered ?: planWords(operations, positions, NoLexicon, wubi, shuangpin, manual)
         if (state.getBoolean(COPYING, false)) {
             checkNotNull(preferences)
-            if (plan.unconverted > 0) list(listOf("positions_unconverted:${plan.unconverted}"))
+            if (plan.unconverted > 0) list(listOf(Note(NoteKind.POSITIONS_UNCONVERTED, plan.unconverted)))
             return merging(Category.WORDS, "words", plan.copies)
         }
         oweCopies(preferences == null && plan.respellable > 0)
         val lists = wordLists("words", plan.ranked)
         val merges = snapshots("words", plan.records)
-        if (plan.skipped > 0) list(listOf("words_skipped:${plan.skipped}"))
-        if (plan.beyondKept > 0) list(listOf("ranked_far:${plan.beyondKept}"))
-        if (plan.unconverted > 0) list(listOf("positions_unconverted:${plan.unconverted}"))
+        if (plan.skipped > 0) list(listOf(Note(NoteKind.WORDS_SKIPPED, plan.skipped)))
+        if (plan.beyondKept > 0) list(listOf(Note(NoteKind.RANKED_FAR, plan.beyondKept)))
+        if (plan.unconverted > 0) list(listOf(Note(NoteKind.POSITIONS_UNCONVERTED, plan.unconverted)))
         val count = Step { target ->
             val missing = lists.sumOf(target::unplaced)
-            if (missing > 0) list(listOf("words_unranked:$missing"))
+            if (missing > 0) list(listOf(Note(NoteKind.WORDS_UNRANKED, missing)))
             noteBuiltIn(merges.sumOf(target::builtInNow))
             true
         }
@@ -744,7 +743,8 @@ class LegacyUpgrade internal constructor(
     private fun oweCopies(owed: Boolean) {
         if (state.getBoolean(COPIES_OWED, false) == owed) return
         state.edit().putBoolean(COPIES_OWED, owed).commit()
-        if (owed) list(listOf(COPIES_OWED)) else unlist(setOf(COPIES_OWED))
+        val note = Note(NoteKind.SHUANGPIN_COPIES_OWED)
+        if (owed) list(listOf(note)) else unlist(setOf(note.stored))
     }
 
     private fun pieces(ranked: List<String>): List<List<String>> {
@@ -763,14 +763,14 @@ class LegacyUpgrade internal constructor(
             emptyList()
         }
         val tables = runCatching(::phraseTables).getOrElse {
-            list(listOf("broken_phrase_table:?"))
+            list(listOf(Note(NoteKind.BROKEN_PHRASE_TABLE, "?")))
             LegacyPhraseTables(emptyList(), 0)
         }
-        list(listOfNotNull("broken_phrase_table:${tables.broken}".takeIf { tables.broken > 0 }))
+        list(listOfNotNull(Note(NoteKind.BROKEN_PHRASE_TABLE, tables.broken).takeIf { tables.broken > 0 }))
         state.edit().putBoolean(TABLES_LEFT_TO_PACKS, true).commit()
         if (!settingsReadable()) state.edit().putBoolean(TABLES_UNSORTED, true).commit()
         val records = planShortcutPhrases(operations)
-        noteCount(PHRASES_CODED, broughtCount(records) + tablePhraseCount(tables.enabled, operations))
+        noteCount(NoteKind.PHRASES_CODED, broughtCount(records) + tablePhraseCount(tables.enabled, operations))
         return merging(Category.PHRASES, "phrases", records)
     }
 
@@ -784,7 +784,7 @@ class LegacyUpgrade internal constructor(
         val file = legacy.commonPhrases
         val seeded = legacy.commonSeeded.takeIf { it.isFile }?.readLines()?.toSet()
         val records = if (file.isFile) planCommonPhrases(file.readText(), factoryPhrases, seeded) else emptyList()
-        noteCount(PHRASES_COMMON, broughtCount(records))
+        noteCount(NoteKind.PHRASES_COMMON, broughtCount(records))
         if (records.isNotEmpty() && keptPhrasesApart() && codedPhrases() == 0) keepPhrasesOutOfCandidates()
         return merging(Category.COMMON_PHRASES, "common", records)
     }
@@ -820,20 +820,23 @@ class LegacyUpgrade internal constructor(
         state.edit().remove(PHRASES_CLOSED).commit()
     }
 
-    private fun noteCount(prefix: String, count: Int) {
-        if (count <= 0) return
-        val others = notices().filterNot { it.startsWith(prefix) }.toSet()
-        state.edit().putStringSet(NOTICES, others + "$prefix$count").commit()
+    private fun noteCount(kind: NoteKind, count: Int) {
+        if (count > 0) replaceNotice(kind, count)
     }
 
-    private fun counted(prefix: String): Int =
-        notices().firstOrNull { it.startsWith(prefix) }?.removePrefix(prefix)?.toIntOrNull() ?: 0
+    private fun replaceNotice(kind: NoteKind, count: Int) {
+        val others = notices().filterNot { NoteKind.of(it) == kind }.toSet()
+        state.edit().putStringSet(NOTICES, others + Note(kind, count).stored).commit()
+    }
 
-    fun broughtTranslations(): Int = counted(TRANSLATION_ENTRIES)
+    private fun counted(kind: NoteKind): Int =
+        notices().firstOrNull { NoteKind.of(it) == kind }?.substringAfter(':')?.toIntOrNull() ?: 0
+
+    fun broughtTranslations(): Int = counted(NoteKind.TRANSLATION_ENTRIES)
 
     fun broughtPhrases(): BroughtPhrases? {
-        val coded = counted(PHRASES_CODED)
-        val common = counted(PHRASES_COMMON)
+        val coded = counted(NoteKind.PHRASES_CODED)
+        val common = counted(NoteKind.PHRASES_COMMON)
         if (coded + common == 0) return null
         val mixedIn = settings.all[SettingKeys.UtilityQuickPhraseCandidates.STORAGE] != false
         return BroughtPhrases(coded, common, mixedIn)
@@ -855,7 +858,7 @@ class LegacyUpgrade internal constructor(
         val target = File(files, "helpcode/custom")
         copyHelpcodes(legacy.helpcodes, target)
         val broken = copyHelpcodePacks(legacy.helpcodePacks, target)
-        if (broken > 0) list(listOf("broken_helpcode_pack:$broken"))
+        if (broken > 0) list(listOf(Note(NoteKind.BROKEN_HELPCODE_PACK, broken)))
         return nothingToApply(Category.HELPCODES)
     }
 
@@ -863,14 +866,17 @@ class LegacyUpgrade internal constructor(
         val unsorted = state.getBoolean(TABLES_UNSORTED, false) || !settingsReadable()
         val merged = done(Category.PHRASES) && !state.contains(TABLES_LEFT_TO_PACKS)
         val arrival = bringPacks(legacy, files, unsorted, merged)
-        unlist(listed().filter { it.substringBefore(':') in SUPERSEDED_BY_PACKS }.toSet())
+        unlist(listed().filter { NoteKind.of(it) in SUPERSEDED_BY_PACKS }.toSet())
         list(listOfNotNull(tablesNote(arrival, unsorted, merged)))
         return nothingToApply(Category.PACKS)
     }
 
-    private fun tablesNote(arrival: PacksArrival, unsorted: Boolean, merged: Boolean): String? = when {
-        unsorted && arrival.switchable > 0 -> "packs_off:${arrival.switchable}"
-        !unsorted && merged && arrival.tablesWereOn > 0 -> "phrase_tables_merged:${arrival.tablesWereOn}"
+    private fun tablesNote(arrival: PacksArrival, unsorted: Boolean, merged: Boolean): Note? = when {
+        unsorted && arrival.switchable > 0 -> Note(NoteKind.PACKS_OFF, arrival.switchable)
+
+        !unsorted && merged && arrival.tablesWereOn > 0 ->
+            Note(NoteKind.PHRASE_TABLES_MERGED, arrival.tablesWereOn)
+
         else -> null
     }
 
@@ -883,8 +889,8 @@ class LegacyUpgrade internal constructor(
                 legacy.androidSettings().opt("platform.android.incognito") != true
         }.getOrNull()
         if (wanted != true) {
-            val reason = if (wanted == null) "clipboard_withheld" else "clipboard_off"
-            if (older.isNotEmpty()) list(listOf("$reason:${older.size}"))
+            val reason = if (wanted == null) NoteKind.CLIPBOARD_WITHHELD else NoteKind.CLIPBOARD_OFF
+            if (older.isNotEmpty()) list(listOf(Note(reason, older.size)))
             return nothingToApply(Category.CLIPBOARD)
         }
         val step = Step(records = older.size) {
@@ -899,7 +905,7 @@ class LegacyUpgrade internal constructor(
         val destination = File(files, "custom_translations.txt")
         if (source.isFile && !destination.exists()) {
             copyWhole(source, destination)
-            noteCount(TRANSLATION_ENTRIES, CustomTranslations(destination).summary().entries)
+            noteCount(NoteKind.TRANSLATION_ENTRIES, CustomTranslations(destination).summary().entries)
         }
         return nothingToApply(Category.TRANSLATIONS)
     }
@@ -917,7 +923,7 @@ class LegacyUpgrade internal constructor(
 
     private fun skinLibrary(): Prepared {
         val brought = bringLibrary(legacy.skinLibrary, appSkins(), skinNames)
-        unlist(listed().filter { it.startsWith("skins:") }.toSet())
+        unlist(listed().filter { NoteKind.of(it) == NoteKind.RENAMED_SKINS }.toSet())
         list(brought.notes)
         state.edit().putString(RENAMED_SKINS, JSONObject(brought.renamed).toString()).commit()
         finish(Category.SKINS)
@@ -932,7 +938,7 @@ class LegacyUpgrade internal constructor(
         val renamed = stored.keys().asSequence().associateWith(stored::getString)
         val brought = bringChoices(legacy.preferences(), library, skinNames, renamed)
         check(SkinChoice(settings, library::design).adopt(brought.looks))
-        unlist(listed().filter { it == "theme" || it.startsWith("theme:") }.toSet())
+        unlist(listed().filter { NoteKind.of(it) == NoteKind.RENAMED_THEME }.toSet())
         list(brought.notes)
         finish(Category.SKIN_CHOICES)
         return nothingToApply(Category.SKIN_CHOICES)
@@ -952,8 +958,8 @@ class LegacyUpgrade internal constructor(
 
     private fun adopt(skins: BackupSkins) {
         check(SkinChoice(settings, appSkins()::design).adopt(skins.looks))
-        if (skins.missed != "0") list(listOf("backup_skins:${skins.missed}"))
-        if (skins.brought > 0) note("backup_skins_brought:${skins.brought}")
+        if (skins.missed != "0") list(listOf(Note(NoteKind.BACKUP_SKINS, skins.missed)))
+        if (skins.brought > 0) note(Note(NoteKind.BACKUP_SKINS_BROUGHT, skins.brought))
     }
 
     private fun nothingToApply(category: Category): Prepared = Prepared(category, listOf(Step { true }))
@@ -1041,7 +1047,8 @@ class LegacyUpgrade internal constructor(
         val editor = state.edit().putBoolean("done_${category.name}", true).remove(failed(category))
             .remove(failureCount(category))
         if (category == Category.WORDS && state.getBoolean(COPYING, false)) {
-            editor.remove(COPYING).remove(COPIES_OWED).putStringSet(UNSUPPORTED, listed() - COPIES_OWED)
+            editor.remove(COPYING).remove(COPIES_OWED)
+                .putStringSet(UNSUPPORTED, listed() - NoteKind.SHUANGPIN_COPIES_OWED.stored)
         }
         editor.commit()
     }

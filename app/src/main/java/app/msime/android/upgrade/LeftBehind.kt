@@ -27,8 +27,8 @@ private val RESET_STATISTICS = listOf(
     "dailyKeyLanguages",
     "dailyKeys"
 )
-internal const val SETTINGS_UNREADABLE = "old_settings_unreadable"
-private val FROM_SETTINGS = setOf("looks", "custom_translation", "nine_key_symbols", "nine_key_custom")
+private val FROM_SETTINGS =
+    setOf(NoteKind.LOOKS, NoteKind.CUSTOM_TRANSLATION, NoteKind.NINE_KEY_SYMBOLS, NoteKind.NINE_KEY_CUSTOM)
 private val MOVED_PLUGINS = PackKind.values().map { it.id }.toSet()
 private val DEVICE_SYMBOL_LISTS = listOf(
     "platform.android.nine_key_symbols" to "， 。 ？",
@@ -38,22 +38,7 @@ private val SYMBOL_LISTS = listOf("touch_nine_key_sidebar_symbols", "touch_nine_
 private val CANDIDATE_LOOKS = listOf("candidate_skin", "candidate_skin_dark", "candidate_colors")
 private const val DEFAULT_APP_THEME = "siji"
 
-private val NOT_YET_BROUGHT_OVER = setOf(
-    "looks",
-    "skins_skipped",
-    BROKEN_LIBRARY,
-    "skins_unfinished",
-    "imported_skins",
-    "disabled_phrases",
-    "collections",
-    "broken_collection",
-    "broken_phrase_table",
-    "wordbooks",
-    "progress"
-)
-
-internal fun anyNotYetBroughtOver(items: List<String>): Boolean =
-    items.any { it in NOT_YET_BROUGHT_OVER || it.substringBefore(':') in NOT_YET_BROUGHT_OVER }
+internal fun anyNotYetBroughtOver(items: List<String>): Boolean = items.any { NoteKind.of(it)?.blocksRemoval == true }
 
 private val OLD_DIRECTORIES = listOf("bootstrap", "MSIME", "clipboard-visitor", "voice-models")
 private val CARRIED = listOf(
@@ -104,82 +89,83 @@ internal class LeftBehind(
 ) {
     private val state = File(files, "bootstrap/state")
 
-    fun items(): List<String> {
+    fun items(): List<Note> {
         val found = vocabulary() + appearance() + additions() + journal() + phrases() + services() + usage() +
             leftovers()
         if (runCatching { legacy.preferences() }.isSuccess) return found
-        return found.filterNot { it.substringBefore(':') in FROM_SETTINGS } + SETTINGS_UNREADABLE
+        return found.filterNot { it.kind in FROM_SETTINGS } + Note(NoteKind.OLD_SETTINGS_UNREADABLE)
     }
 
-    fun content(): List<String> = vocabulary() + appearance() + additions() + phrases() +
-        listOfNotNull("looks:$UNCOUNTED".takeIf { runCatching { legacy.androidSettings() }.isFailure })
+    fun content(): List<Note> = vocabulary() + appearance() + additions() + phrases() +
+        listOfNotNull(Note(NoteKind.LOOKS, UNCOUNTED).takeIf { runCatching { legacy.androidSettings() }.isFailure })
 
-    private fun vocabulary(): List<String> = counted("wordbooks") {
+    private fun vocabulary(): List<Note> = counted(NoteKind.WORDBOOKS) {
         File(state, "vocabulary-wordbooks").listFiles().orEmpty()
             .count { it.isFile && it.name.endsWith(".json") && it.name != "index.json" }
-    } + counted("progress") {
+    } + counted(NoteKind.PROGRESS) {
         val books = objectIn(File(state, "vocabulary-progress.json"))?.group("cards")
         books?.keys()?.asSequence()?.sumOf { books.group(it).length() } ?: 0
     }
 
-    private fun appearance(): List<String> = flagged("looks") {
+    private fun appearance(): List<Note> = flagged(NoteKind.LOOKS) {
         val custom = legacy.preferences().group("custom_theme")
         CANDIDATE_LOOKS.any { filled(custom.opt(it)) } ||
             runCatching { legacy.androidSettings().text("general.app_theme", DEFAULT_APP_THEME) }
                 .getOrDefault(DEFAULT_APP_THEME) != DEFAULT_APP_THEME
-    } + counted("imported_skins") {
+    } + counted(NoteKind.IMPORTED_SKINS) {
         File(state, "skins").listFiles().orEmpty().count { it.isDirectory }
     }
 
-    private fun additions(): List<String> = counted("replies") {
+    private fun additions(): List<Note> = counted(NoteKind.REPLIES) {
         arrayIn(File(files, "CommunityLibrary.json")).objects().count { it.text("kind", "") == "reply" }
-    } + counted("plugins") {
+    } + counted(NoteKind.PLUGINS) {
         File(state, "plugins").walk().maxDepth(3).count {
             it.name == "plugin.toml" && it.parentFile?.parentFile?.name !in MOVED_PLUGINS
         }
-    } + counted("mentions") {
+    } + counted(NoteKind.MENTIONS) {
         objectIn(File(state, "plugins/mentions.json"))?.optJSONArray("entries")?.length() ?: 0
-    } + flagged("clocks") {
+    } + flagged(NoteKind.CLOCKS) {
         File(state, "WorldClock.json").isFile
-    } + counted("voice_models") {
+    } + counted(NoteKind.VOICE_MODELS) {
         File(files, "voice-models").listFiles().orEmpty().count { it.isDirectory }
     }
 
-    private fun journal(): List<String> {
+    private fun journal(): List<Note> {
         if (!legacy.journal.isFile) return emptyList()
         return try {
             readingCopy(legacy.journal, scratch) { database ->
-                counted("habits") { database.rows(HABIT_TABLES) } + counted("typo") { database.rows(TYPO_TABLES) } +
-                    counted("selection_counts") { database.rows(listOf("candidate_selection_state")) } +
-                    counted("phrase_slots") { database.rows(listOf("quick_phrase_slots")) } +
-                    counted("skipped") {
+                counted(NoteKind.HABITS) { database.rows(HABIT_TABLES) } +
+                    counted(NoteKind.TYPO) { database.rows(TYPO_TABLES) } +
+                    counted(NoteKind.SELECTION_COUNTS) { database.rows(listOf("candidate_selection_state")) } +
+                    counted(NoteKind.PHRASE_SLOTS) { database.rows(listOf("quick_phrase_slots")) } +
+                    counted(NoteKind.SKIPPED) {
                         database.operations().count { it.dictionary !in KNOWN_DICTIONARIES }
-                    } + counted("cantonese") {
+                    } + counted(NoteKind.CANTONESE) {
                         database.operations().count { it.dictionary == "cantonese" && !it.deleted }
-                    } + counted("english") {
+                    } + counted(NoteKind.ENGLISH) {
                         database.operations()
                             .count { it.dictionary == "english" && !it.deleted && !it.userInserted }
                     }
             }
         } catch (error: Throwable) {
-            listOf("habits:$UNCOUNTED")
+            listOf(Note(NoteKind.HABITS, UNCOUNTED))
         }
     }
 
-    private fun phrases(): List<String> = counted("notes") {
+    private fun phrases(): List<Note> = counted(NoteKind.NOTES) {
         objectIn(legacy.commonPhrases)?.optJSONArray("phrases").objects().count { it.text("note", "").isNotEmpty() }
-    } + counted("categories") {
+    } + counted(NoteKind.CATEGORIES) {
         objectIn(legacy.commonPhrases)?.optJSONArray("categories").objects().size
-    } + counted("collections") {
+    } + counted(NoteKind.COLLECTIONS) {
         objectIn(legacy.collections)?.optJSONArray("collections").objects()
             .count { it.opt("enabled") == false && it.optString("kind") != "pinyin" }
     }
 
-    private fun services(): List<String> = counted("custom_translation") {
+    private fun services(): List<Note> = counted(NoteKind.CUSTOM_TRANSLATION) {
         if (legacy.preferences().group("custom_translation").text("api_key", "").isEmpty()) 0 else 1
-    } + counted("nine_key_symbols") {
+    } + counted(NoteKind.NINE_KEY_SYMBOLS) {
         customSymbolLists()
-    } + flagged("nine_key_custom") {
+    } + flagged(NoteKind.NINE_KEY_CUSTOM) {
         filled(legacy.preferences().opt("nine_key_shuangpin_custom_profile"))
     }
 
@@ -193,22 +179,22 @@ internal class LeftBehind(
             SYMBOL_LISTS.count { filled(preferences.opt(it)) }
     }
 
-    private fun usage(): List<String> = guestClipboard() + statistics() + flagged("account") {
+    private fun usage(): List<Note> = guestClipboard() + statistics() + flagged(NoteKind.ACCOUNT) {
         released("msime_account_session_v2").isNotEmpty()
-    } + flagged("guest_mode") {
+    } + flagged(NoteKind.GUEST_MODE) {
         released("android-clipboard-mode")["visitor"] == true
-    } + flagged("statistics_auth") {
+    } + flagged(NoteKind.STATISTICS_AUTH) {
         released("statistics-authentication")["enabled"] == true
     }
 
-    private fun guestClipboard(): List<String> = counted("guest_clipboard") {
+    private fun guestClipboard(): List<Note> = counted(NoteKind.GUEST_CLIPBOARD) {
         val file = File(files, "clipboard-visitor/MSIME/clipboard_history.json")
         if (file.isFile) clipboardEntries(file.readText()).size else 0
-    } + counted("clipboard_categories") {
+    } + counted(NoteKind.CLIPBOARD_CATEGORIES) {
         arrayIn(File(files, "MSIME/clipboard_history.json.categories.json"))?.length() ?: 0
     }
 
-    private fun statistics(): List<String> = try {
+    private fun statistics(): List<Note> = try {
         val old = objectIn(legacy.statistics)
         val names = if (old == null) {
             emptyList()
@@ -216,24 +202,24 @@ internal class LeftBehind(
             val detail = old.group("detail")
             RESET_STATISTICS.filter { filled(old.opt(it)) || filled(detail.opt(it)) }
         }
-        if (names.isEmpty()) emptyList() else listOf("statistics:" + names.joinToString(","))
+        if (names.isEmpty()) emptyList() else listOf(Note(NoteKind.STATISTICS, names.joinToString(",")))
     } catch (error: Throwable) {
-        listOf("statistics:$UNCOUNTED")
+        listOf(Note(NoteKind.STATISTICS, UNCOUNTED))
     }
 
-    private fun leftovers(): List<String> = counted("pending_restore") {
+    private fun leftovers(): List<Note> = counted(NoteKind.PENDING_RESTORE) {
         state.listFiles().orEmpty().count {
             it.name.startsWith("pending-learning-merge") || it.name == "pending-habits-merge.ndjson"
         }
-    } + flagged("snapshot_requests") {
+    } + flagged(NoteKind.SNAPSHOT_REQUESTS) {
         !File(state, "dictionary-snapshots").listFiles().isNullOrEmpty()
-    } + counted("corrupt_backup") {
+    } + counted(NoteKind.CORRUPT_BACKUP) {
         val journals = File(state, "user").listFiles().orEmpty().count {
             it.name.startsWith("msime_user.db.corrupt-") || it.name.startsWith(".msime_user.db.backup.") ||
                 it.name.startsWith(".msime_user.db.reset.")
         }
         journals + state.listFiles().orEmpty().count { it.name.startsWith("preferences.json.corrupt-") }
-    } + counted("other_files") {
+    } + counted(NoteKind.OTHER_FILES) {
         OLD_DIRECTORIES.sumOf { directory ->
             File(files, directory).walk().filter { it.isFile }.count { file ->
                 val path = file.relativeTo(files).invariantSeparatorsPath
@@ -242,17 +228,17 @@ internal class LeftBehind(
         }
     }
 
-    private fun counted(kind: String, count: () -> Int): List<String> = try {
+    private fun counted(kind: NoteKind, count: () -> Int): List<Note> = try {
         val found = count()
-        if (found > 0) listOf("$kind:$found") else emptyList()
+        if (found > 0) listOf(Note(kind, found)) else emptyList()
     } catch (error: Throwable) {
-        listOf("$kind:$UNCOUNTED")
+        listOf(Note(kind, UNCOUNTED))
     }
 
-    private fun flagged(kind: String, present: () -> Boolean): List<String> = try {
-        if (present()) listOf(kind) else emptyList()
+    private fun flagged(kind: NoteKind, present: () -> Boolean): List<Note> = try {
+        if (present()) listOf(Note(kind)) else emptyList()
     } catch (error: Throwable) {
-        listOf("$kind:$UNCOUNTED")
+        listOf(Note(kind, UNCOUNTED))
     }
 
     private fun objectIn(file: File): JSONObject? =

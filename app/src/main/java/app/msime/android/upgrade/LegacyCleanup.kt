@@ -39,7 +39,7 @@ fun keepsReleasedContent(context: Context, files: File = context.filesDir): Bool
     val records = upgradeRecords(context)
     val gaveUpPacks = gaveUp(records, Category.PACKS)
     val packsWaiting = packsOnlyThere(legacy, files).any { !gaveUpPacks || !isPackKind(it.parentFile!!) }
-    return packsWaiting || anyNotYetBroughtOver(counted + recordedContentLeftBehind(records, legacy))
+    return packsWaiting || anyNotYetBroughtOver(counted.map { it.stored } + recordedContentLeftBehind(records, legacy))
 }
 
 fun removeReleasedData(context: Context, files: File = context.filesDir): Boolean {
