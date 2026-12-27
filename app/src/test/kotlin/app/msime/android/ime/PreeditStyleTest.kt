@@ -72,6 +72,18 @@ class PreeditStyleTest {
     }
 
     @Test
+    fun aGridReadingShowsOnlyTheSeparatorsTheUserTyped() {
+        for (keyboard in listOf(SettingsStore.KEYBOARD_9, SettingsStore.KEYBOARD_14, SettingsStore.KEYBOARD_18)) {
+            settings.setKeyboardType(keyboard)
+            assertEquals("nihao", typedKeys(settings, false, "64426", "ni'hao"))
+            assertEquals("ni'hao", typedKeys(settings, false, "64'426", "ni'hao"))
+            assertEquals("ni'haonihao", typedKeys(settings, false, "64'42664426", "ni'hao'ni'hao"))
+            assertEquals("ni'", typedKeys(settings, false, "64'", "ni'"))
+            assertEquals("ni'hao'ni", typedKeys(settings, false, "64'426'64", "ni'hao'ni"))
+        }
+    }
+
+    @Test
     fun theTypedKeysKeepTheCaseThePreeditShows() {
         assertEquals("nihaoR", typedKeys(settings, false, "nihaor", "ni haoR"))
         assertEquals("yes", typedKeys(settings, false, "yes", "ye s"))

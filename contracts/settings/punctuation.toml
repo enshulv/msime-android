@@ -158,3 +158,5 @@ page = "language"
 section = "输入方案"
 section_en = "Input scheme"
 order = 260
+summary = "切走输入法时删不掉，框里显示的会留下"
+summary_en = "Switching to another keyboard keeps what is already shown"
