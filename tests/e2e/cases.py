@@ -1,3 +1,6 @@
+import driver
+
+
 
 def expect(committed=None, preedit=None, **more):
     wanted = dict(more)
@@ -6,6 +9,20 @@ def expect(committed=None, preedit=None, **more):
     if preedit is not None:
         wanted["preedit"] = preedit
     return ("expect", wanted)
+
+
+def candidates(present, absent=None):
+    def check(session):
+        def settled():
+            strip = session.find(driver.ID + "candidate_view", tree=session.dump())
+            if strip is None:
+                return None
+            words = {node.get("content-desc", "").split("，")[0] for node in strip.iter("node") if node is not strip}
+            return present in words and absent not in words
+
+        driver.wait_for(f"candidates with {present} and without {absent}", settled)
+
+    return ("call", check)
 
 
 def case(name, *steps, field="text", prefs=None, known_fail=None, soft_keyboard=True, keep_files=False):
@@ -155,11 +172,9 @@ CASES = [
          ("kill_ime",), ("field", "text"), ("type", "shi"), expect("", "shi"), ("key", "space"), expect("十", "")),
     case("delete-survives-kill",
          ("type", "penggou"), expect("", "penggou"), ("cand", 2), expect("朋", "gou"), ("cand", 1), expect("朋购", ""),
-         ("kill_ime",), ("field", "text"), ("type", "penggou"), expect("", "penggou"),
-         ("cand_long", 0), ("shot", "menu"), ("tap_text", "删除"), expect("", "penggou"),
-         ("key", "space"), expect("碰够", ""),
-         ("kill_ime",), ("field", "text"), ("type", "penggou"), expect("", "penggou"),
-         ("key", "space"), expect("碰够", "")),
+         ("kill_ime",), ("field", "text"), ("type", "penggou"), expect("", "penggou"), candidates("朋购"),
+         ("cand_long", 0), ("shot", "menu"), ("tap_text", "删除"), expect("", "penggou"), candidates("朋", "朋购"),
+         ("kill_ime",), ("field", "text"), ("type", "penggou"), expect("", "penggou"), candidates("朋", "朋购")),
 
     case("traditional-toggle", ("toolbar", "trad"), ("type", "zhongguo"), expect("", "zhongguo"),
          ("shot", "composing"), ("key", "space"), expect("中國", ""),
