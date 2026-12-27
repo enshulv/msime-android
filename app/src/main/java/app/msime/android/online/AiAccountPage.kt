@@ -137,12 +137,17 @@ class AiAccountPage(
     }
 
     private fun add() {
-        val name = newName.text.toString().trim()
-        if (name.isEmpty()) return
+        if (newName.text.isBlank()) return
+        val name = providerName(newName.text.toString()) ?: return refuseName()
         providers.select(providers.addCustom(name))
         newName.setText("")
         list()
     }
+
+    private fun providerName(typed: String): String? = typed.filterNot { it.isISOControl() }.trim()
+        .takeIf { it.isNotEmpty() && it.codePointCount(0, it.length) <= LONGEST_PROVIDER_NAME }
+
+    private fun refuseName() = say(context.getString(R.string.ai_bad_name, LONGEST_PROVIDER_NAME))
 
     private fun askNewName() {
         val current = providers.custom().find { it.id == providers.selected() } ?: return
@@ -156,11 +161,7 @@ class AiAccountPage(
     }
 
     private fun renameTo(id: String, typed: String) {
-        val name = typed.filterNot { it.isISOControl() }.trim()
-        if (name.isEmpty() || name.codePointCount(0, name.length) > LONGEST_PROVIDER_NAME) {
-            say(context.getString(R.string.ai_bad_name, LONGEST_PROVIDER_NAME))
-            return
-        }
+        val name = providerName(typed) ?: return refuseName()
         providers.renameCustom(id, name)
         label()
         say("")
