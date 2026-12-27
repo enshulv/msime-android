@@ -5,6 +5,7 @@
 package app.msime.android.theme
 
 import android.content.Context
+import android.graphics.Color
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
@@ -14,6 +15,7 @@ import app.msime.android.data.dataExecutor
 import app.msime.android.home.SkinsActivity
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
+import app.msime.android.skin.BuiltInTheme
 import app.msime.android.skin.Look
 import app.msime.android.skin.SkinChoice
 import app.msime.android.testing.assertMatchesGolden
@@ -29,6 +31,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+
+private const val HALF = 0.5f
 
 @RunWith(RobolectricTestRunner::class)
 class BuiltInThemeTest {
@@ -63,6 +67,32 @@ class BuiltInThemeTest {
             }
         }
         assertMatchesGolden("builtin-theme-colours", dump)
+    }
+
+    @Test
+    fun theTableListsTheThemesOfTheSettingInItsOrder() {
+        assertEquals(
+            SettingKeys.AndroidKeyboardTheme.VALUES - ThemeManager.KB_THEME_AUTO,
+            BuiltInTheme.entries.map {
+                it.id
+            }
+        )
+    }
+
+    @Test
+    fun theReleasedThemesKeepTheNamesTheOldAppStored() {
+        assertEquals(
+            mapOf("shuishan" to true, "light" to false, "paper" to false, "night" to true, "ink" to true),
+            BuiltInTheme.entries.filter { it.released }.associate { it.id to it.dark }
+        )
+    }
+
+    @Test
+    fun aDarkThemeIsOneWithLightLettersOnItsKeys() {
+        for (theme in BuiltInTheme.entries) {
+            val letters = Color.luminance(ThemeManager.builtin(theme.id)!!.keyText)
+            assertEquals(theme.id, theme.dark, letters > HALF)
+        }
     }
 
     private fun texts(view: View): List<String> = listOfNotNull((view as? TextView)?.text?.toString()) +

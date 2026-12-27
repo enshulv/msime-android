@@ -6,13 +6,6 @@
     <string name="skins_dark">Dark keyboard</string>
     <string name="skins_built_in">Built-in colors</string>
     <string name="skins_follow">Follow the keyboard theme</string>
-    <string-array name="skins_preset_names">
-        <item>Light</item>
-        <item>Paper white</item>
-        <item>Metasequoia</item>
-        <item>Night teal</item>
-        <item>Ink</item>
-    </string-array>
     <string name="skins_mine">My skins</string>
     <string name="skins_none">No saved skins yet</string>
     <string name="skins_more_label">More</string>

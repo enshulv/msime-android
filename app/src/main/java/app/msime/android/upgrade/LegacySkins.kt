@@ -4,6 +4,7 @@
  */
 package app.msime.android.upgrade
 
+import app.msime.android.skin.BuiltInTheme
 import app.msime.android.skin.Look
 import app.msime.android.skin.PressAnimation
 import app.msime.android.skin.SkinDesign
@@ -17,9 +18,8 @@ private const val THEME = "theme:"
 private const val DESIGN = "design:"
 private const val SYSTEM = "system"
 private const val CUSTOM = "custom"
-private val DARK_THEMES = setOf("shuishan", "night", "ink")
-private val LIGHT_THEMES = setOf("light", "paper")
-private val OLD_THEMES = DARK_THEMES + LIGHT_THEMES + SYSTEM + CUSTOM
+private val RELEASED_THEMES = BuiltInTheme.entries.filter { it.released }.associate { it.id to it.dark }
+private val OLD_THEMES = RELEASED_THEMES.keys + SYSTEM + CUSTOM
 
 class SkinNames(val current: String, val copySuffix: String)
 
@@ -61,12 +61,12 @@ internal fun bringChoices(
         val theme = slot.removePrefix(THEME).takeIf { slot.startsWith(THEME) && it in OLD_THEMES }
             ?: preferences.text("global_theme", SYSTEM)
         return when {
-            theme in (if (dark) LIGHT_THEMES else DARK_THEMES) -> null
+            RELEASED_THEMES[theme] == !dark -> null
 
             theme == CUSTOM -> current?.let(::saved)
-                ?: custom.text("base", SYSTEM).takeIf { it in DARK_THEMES || it in LIGHT_THEMES }?.let(Look::Theme)
+                ?: custom.text("base", SYSTEM).takeIf { it in RELEASED_THEMES }?.let(Look::Theme)
 
-            theme in DARK_THEMES || theme in LIGHT_THEMES -> Look.Theme(theme)
+            theme in RELEASED_THEMES -> Look.Theme(theme)
 
             else -> null
         }

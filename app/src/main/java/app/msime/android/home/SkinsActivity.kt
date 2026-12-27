@@ -20,6 +20,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import app.msime.android.R
 import app.msime.android.data.dataExecutor
+import app.msime.android.settings.LocalizedCatalog
+import app.msime.android.settings.SettingControl
+import app.msime.android.settings.SettingKeys
+import app.msime.android.skin.BuiltInTheme
 import app.msime.android.skin.ImportOutcome
 import app.msime.android.skin.Look
 import app.msime.android.skin.MAX_IMPORT_CHARS
@@ -46,8 +50,6 @@ private const val SHOWN_DARK = "shown_dark"
 private const val PREVIEW_HEIGHT_DP = 96f
 private const val GAP_DP = 8f
 private const val SELECTED = "✓ "
-private val LIGHT_PRESETS = listOf("light", "paper")
-private val DARK_PRESETS = listOf("shuishan", "night", "ink")
 private val UNSAFE_IN_A_FILE_NAME = Regex("[\\p{Cc}\\s/\\\\:*?\"<>|]")
 
 private fun previewOf(context: Context, design: SkinDesign, width: Int, height: Int): Drawable =
@@ -125,10 +127,10 @@ class SkinsActivity : AppCompatActivity() {
         rows.addView(modeSwitch())
         rows.addView(Ui.sectionHeader(this, getString(R.string.skins_built_in)))
         option(getString(R.string.skins_follow), picked == null && !loading) { choice.choose(dark, null) }
-        val names = resources.getStringArray(R.array.skins_preset_names)
-        for ((id, name) in (LIGHT_PRESETS + DARK_PRESETS).zip(names)) {
-            if (id !in if (dark) DARK_PRESETS else LIGHT_PRESETS) continue
-            option(name, picked == Look.Theme(id)) { choice.choose(dark, Look.Theme(id)) }
+        val names = themeNames()
+        for (theme in BuiltInTheme.entries.filter { it.released && it.dark == dark }) {
+            val look = Look.Theme(theme.id)
+            option(names.getValue(theme.id), picked == look) { choice.choose(dark, look) }
         }
         rows.addView(Ui.sectionHeader(this, getString(R.string.skins_mine)))
         if (skins.isEmpty() && !loading) {
@@ -140,6 +142,12 @@ class SkinsActivity : AppCompatActivity() {
                 opener.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
             }
         )
+    }
+
+    private fun themeNames(): Map<Any, String> {
+        val setting = LocalizedCatalog.entries(this).first { it.key == SettingKeys.AndroidKeyboardTheme.KEY }
+        val choices = setting.control as SettingControl.Choice
+        return choices.values.zip(choices.labels).toMap()
     }
 
     private fun modeSwitch(): View {
