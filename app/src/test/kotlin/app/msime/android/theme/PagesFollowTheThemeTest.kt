@@ -203,6 +203,18 @@ class LightPageBackgroundTest {
     fun thePageBackgroundIsTheSurfaceOfTheApp() = assertNothingFallsBackToTheLibraryColours()
 
     @Test
+    fun aPhoneThatCanRecolourItsPagesGivesTheKeyboardTheSystemAccentToo() {
+        val application = RuntimeEnvironment.getApplication()
+        ThemeManager.setKeyboardTheme(application, ThemeManager.KB_THEME_AUTO)
+        ThemeManager.setAuto(application, false)
+        val builtIn = ThemeManager.keyboardPalette(application).activeBackground
+        ThemeManager.setAuto(application, true)
+
+        assertEquals(application.getColor(android.R.color.system_accent1_500), ThemeManager.seed(application))
+        assertNotEquals(builtIn, ThemeManager.keyboardPalette(application).activeBackground)
+    }
+
+    @Test
     fun aPhoneThatCannotRecolourItsPagesKeepsTheBuiltInColourOnTheKeyboardToo() {
         ReflectionHelpers.setStaticField(Build.VERSION::class.java, "SDK_INT", Build.VERSION_CODES.S)
         ShadowBuild.setManufacturer("a maker without dynamic colour")

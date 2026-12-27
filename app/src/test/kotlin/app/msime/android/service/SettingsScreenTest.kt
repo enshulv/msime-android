@@ -384,6 +384,30 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun theHelpAndFeedbackRowsOfTheAboutPageOpenWhatTheyName() {
+        open(SettingPage.ABOUT)
+        fun opened(title: String): Intent {
+            click(title)
+            return shadowOf(screen).nextStartedActivity
+        }
+        assertEquals("help", opened("快速上手").getStringExtra(SettingsActivity.EXTRA_DOCUMENT))
+        assertEquals("privacy", opened("隐私与联网").getStringExtra(SettingsActivity.EXTRA_DOCUMENT))
+        for ((title, address) in listOf(
+            "使用文档" to "https://github.com/metasequoiaime/msime-android#readme",
+            "问题与建议" to "https://github.com/metasequoiaime/msime-android/issues",
+            "Telegram 群组" to "https://t.me/msimegroup",
+            "官网" to "https://msime.app/"
+        )) {
+            val started = opened(title)
+            assertEquals(title, Intent.ACTION_VIEW, started.action)
+            assertEquals(title, address, started.dataString)
+        }
+        click("QQ 交流群")
+        val clipboard = screen.getSystemService(android.content.ClipboardManager::class.java)
+        assertEquals("829919142", clipboard.primaryClip!!.getItemAt(0).text.toString())
+    }
+
+    @Test
     fun copiedDiagnosticsNameVersionSystemAndSchemeOnly() {
         settingsPreferences().edit().putString("quick_phrases", "zz\tsecret phrase").commit()
         open(SettingPage.ABOUT)

@@ -6,6 +6,8 @@ package app.msime.android.service
 
 import android.view.View
 import app.msime.android.keyboard.CandidateView
+import app.msime.android.keyboard.KeyAction
+import app.msime.android.keyboard.KeyboardLayouts
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -65,5 +67,18 @@ class CandidatePageTest {
         strip.nextPage()
         refresh()
         assertEquals(1, strip.page)
+    }
+
+    @Test
+    fun swipingTheSpaceBarWhileComposingTurnsTheCandidatePageInsteadOfMovingTheCursor() {
+        harness.type("shi")
+
+        harness.press(KeyAction.Space, KeyboardLayouts.ACTION_SWIPE_LEFT)
+        assertEquals(1, strip.page)
+        harness.press(KeyAction.Space, KeyboardLayouts.ACTION_SWIPE_RIGHT)
+
+        assertEquals(0, strip.page)
+        assertEquals(emptyList<String>(), harness.edits.filter { it.startsWith("key ") })
+        assertEquals(emptyList<String>(), harness.committed)
     }
 }
