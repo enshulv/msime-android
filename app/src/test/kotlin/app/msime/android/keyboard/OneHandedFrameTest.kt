@@ -17,7 +17,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w411dp-h800dp-mdpi")
+@Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h800dp-mdpi")
 class OneHandedFrameTest {
     private val context = RuntimeEnvironment.getApplication().also { it.setTheme(R.style.Theme_Msime) }
     private val chosen = mutableListOf<OneHanded>()

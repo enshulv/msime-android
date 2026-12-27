@@ -100,7 +100,7 @@ CASES = [
          ("wait_gone", "panel_container"),
          ("toolbar", "clipboard"), ("wait_view", "panel_container"), ("shot", "clipboard"),
          ("shell", "input keyevent KEYCODE_BACK"), ("wait_gone", "panel_container"),
-         ("toolbar", "menu"), ("wait_text", "用户词库与短语"), ("shot", "menu"),
+         ("toolbar", "menu"), ("wait_text", "收起"), ("call", lambda s: s.scroll_to("用户词库与短语")), ("shot", "menu"),
          ("shell", "input keyevent KEYCODE_BACK"), ("wait_gone", "panel_container"),
          expect("😀", "")),
     case("smoke-password-hides-learned",

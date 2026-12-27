@@ -5,11 +5,14 @@
 package app.msime.android.settings
 
 import android.view.KeyEvent
+import app.msime.android.testing.FakeContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class KeyChordTest {
+    private val settings = SettingsStore(FakeContext())
+
     @Test
     fun parsesControlAndControlShiftCombinations() {
         val table = mapOf(
@@ -24,6 +27,7 @@ class KeyChordTest {
         )
         for ((text, chord) in table) {
             assertEquals(text, chord, KeyChord.parse(text))
+            assertEquals(text, text, KeyChord.parse(text)?.text())
         }
     }
 
@@ -34,5 +38,49 @@ class KeyChordTest {
             "Ctrl+", "Ctrl+Shift", "Ctrl+Nope", "Ctrl+Key1", "Ctrl+DigitA", "Shift+Ctrl+KeyE", "ctrl+Period"
         )
         for (text in rejected) assertNull(text, KeyChord.parse(text))
+    }
+
+    @Test
+    fun theDefaultBindingsDoNotConflict() {
+        assertEquals(emptyList<Pair<String, String>>(), KeyChord.conflicts(settings))
+    }
+
+    @Test
+    fun twoActionsOnTheSameCombinationAreReported() {
+        settings.setString("keybindings.toggle_full_width", "Ctrl+Period")
+        assertEquals(
+            listOf("keybindings.toggle_full_width" to "keybindings.toggle_punctuation"),
+            KeyChord.conflicts(settings)
+        )
+    }
+
+    @Test
+    fun aConfigurableBindingCannotReuseAnEnabledFixedShortcut() {
+        settings.setString("keybindings.toggle_punctuation", "Ctrl+Shift+KeyF")
+        settings.setString("keybindings.toggle_full_width", "Ctrl+Shift+KeyR")
+        assertEquals(
+            listOf("keybindings.toggle_punctuation" to "keybindings.toggle_character_set_ctrl_shift_f"),
+            KeyChord.conflicts(settings)
+        )
+        settings.setBool("keybindings.toggle_japanese_ctrl_shift_r", true)
+        settings.setBool("keybindings.toggle_character_set_ctrl_shift_f", false)
+        assertEquals(
+            listOf("keybindings.toggle_full_width" to "keybindings.toggle_japanese_ctrl_shift_r"),
+            KeyChord.conflicts(settings)
+        )
+    }
+
+    @Test
+    fun anEmptyBindingIsUnboundAndNeverConflicts() {
+        settings.setString("keybindings.toggle_punctuation", "")
+        settings.setString("keybindings.toggle_full_width", "")
+        assertEquals(emptyList<Pair<String, String>>(), KeyChord.conflicts(settings))
+    }
+
+    @Test
+    fun aProposedBindingIsJudgedBeforeItIsStored() {
+        val found = KeyChord.conflicts(settings, "keybindings.toggle_full_width" to "Ctrl+Period")
+        assertEquals(listOf("keybindings.toggle_full_width" to "keybindings.toggle_punctuation"), found)
+        assertEquals(emptyList<Pair<String, String>>(), KeyChord.conflicts(settings))
     }
 }

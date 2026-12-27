@@ -1,0 +1,185 @@
+package app.msime.android.services.sync
+
+import app.msime.android.credentials.CredentialEditor
+import app.msime.android.credentials.CredentialStatus
+import app.msime.android.data.backup.BackupContent
+import app.msime.android.data.backup.BackupRepository
+import app.msime.android.data.backup.DictionaryImport
+import app.msime.android.data.backup.Restore
+import app.msime.android.data.backup.RestoreMode
+import app.msime.android.net.Cancellation
+import app.msime.android.net.NetRequest
+import app.msime.android.net.NetResult
+import app.msime.android.services.SecretBindings
+import app.msime.android.services.SecretSave
+import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.read
+import java.io.File
+import java.io.IOException
+import java.util.concurrent.atomic.AtomicReference
+
+sealed interface SyncOutcome<out T> {
+    data class Done<T>(val value: T) : SyncOutcome<T>
+
+    object Disabled : SyncOutcome<Nothing>
+
+    object Busy : SyncOutcome<Nothing>
+
+    data class Missing(val keys: List<String>) : SyncOutcome<Nothing>
+
+    class Failed(val failure: Remote.Failed) : SyncOutcome<Nothing>
+
+    object LocalFailure : SyncOutcome<Nothing>
+
+    object BadAddress : SyncOutcome<Nothing>
+
+    class ListStale(val failure: Remote.Failed) : SyncOutcome<Nothing>
+}
+
+enum class SecretState { EMPTY, UNREADABLE, FILLED, OTHER_ADDRESS }
+
+class SyncService internal constructor(
+    private val settings: SettingsStore,
+    private val credentials: CredentialEditor,
+    private val backup: BackupRepository,
+    private val identity: DeviceIdentity,
+    private val journal: SyncJournal,
+    private val scratch: File,
+    private val deviceName: String,
+    private val connect: (Cancellation) -> (NetRequest) -> NetResult,
+    private val clock: () -> Long,
+    private val random: () -> Long
+) {
+    private val running = AtomicReference<Cancellation?>(null)
+    private val bindings = SecretBindings(credentials, settings)
+
+    fun upload(automatic: Boolean = false): SyncOutcome<Unit> {
+        val outcome = operate(android = true) { store ->
+            scratch.withTemporaryFile { archive ->
+                if (!backup.write(archive, includeModels())) return@withTemporaryFile SyncOutcome.LocalFailure
+                when (val result = directory(store).upload(archive, deviceName, snapshotsToKeep())) {
+                    UploadResult.Done -> SyncOutcome.Done(Unit)
+                    is UploadResult.ListStale -> SyncOutcome.ListStale(result.failure)
+                    is UploadResult.Failed -> SyncOutcome.Failed(result.failure)
+                }
+            }
+        }
+        if (automatic) remember(outcome)
+        if (outcome is SyncOutcome.Done) journal.clear()
+        return outcome
+    }
+
+    fun devices(): SyncOutcome<List<SyncDevice>> = operate(android = true) { directory(it).list().asOutcome() }
+
+    fun restore(device: SyncDevice): SyncOutcome<Restore> = operate(android = true) { store ->
+        downloaded(directory(store)::fetch, device) { backup.restore(it, RestoreMode.SYNC) }
+    }
+
+    fun windowsDevices(): SyncOutcome<List<SyncDevice>> = operate(android = false) { catalog(it).list().asOutcome() }
+
+    fun importWindows(device: SyncDevice): SyncOutcome<DictionaryImport> = operate(android = false) { store ->
+        downloaded(catalog(store)::fetch, device) { backup.importDictionaries(it) }
+    }
+
+    fun test(): SyncOutcome<ConnectionStatus> =
+        operate(android = true, requiresEnabled = false) { SyncOutcome.Done(it.test()) }
+
+    fun cancel() {
+        running.get()?.cancel()
+    }
+
+    fun lastFailure(): SyncFailure? = journal.last()
+
+    fun contents(): List<BackupContent> = backup.contents(includeModels())
+
+    private fun includeModels() = settings.read(SettingKeys.SyncIncludeModels)
+
+    fun secretTarget(key: String): String? = bindings.target(key)
+
+    fun saveSecret(key: String, value: String, shownHost: String?): SecretSave = bindings.save(key, value, shownHost)
+
+    fun secretState(key: String): SecretState = when (val status = credentials.status(key)) {
+        CredentialStatus.Empty -> SecretState.EMPTY
+
+        CredentialStatus.Unreadable -> SecretState.UNREADABLE
+
+        is CredentialStatus.Filled ->
+            if (bindings.matches(key, status)) {
+                SecretState.FILLED
+            } else {
+                SecretState.OTHER_ADDRESS
+            }
+    }
+
+    private fun <T> operate(
+        android: Boolean,
+        requiresEnabled: Boolean = true,
+        action: (RemoteStore) -> SyncOutcome<T>
+    ): SyncOutcome<T> {
+        val cancellation = Cancellation()
+        if (!running.compareAndSet(null, cancellation)) return SyncOutcome.Busy
+        return try {
+            if (requiresEnabled && !enabled()) return SyncOutcome.Disabled
+            when (val configured = configure(settings, credentials, clock)) {
+                Configured.Off -> SyncOutcome.Disabled
+
+                is Configured.Missing -> SyncOutcome.Missing(configured.keys)
+
+                is Configured.Ready ->
+                    configured.open(android, connect(cancellation))?.let(action)
+                        ?: SyncOutcome.BadAddress
+            }
+        } catch (e: IOException) {
+            SyncOutcome.LocalFailure
+        } finally {
+            running.set(null)
+        }
+    }
+
+    private fun <T> downloaded(
+        fetch: (SyncDevice, File) -> Remote<Unit>,
+        device: SyncDevice,
+        use: (File) -> T
+    ): SyncOutcome<T> = scratch.withTemporaryFile { archive ->
+        when (val result = fetch(device, archive)) {
+            is Remote.Ok -> SyncOutcome.Done(use(archive))
+            is Remote.Failed -> SyncOutcome.Failed(result)
+        }
+    }
+
+    private fun <T> Remote<T>.asOutcome(): SyncOutcome<T> = when (this) {
+        is Remote.Ok -> SyncOutcome.Done(value)
+        is Remote.Failed -> SyncOutcome.Failed(this)
+    }
+
+    private fun directory(store: RemoteStore) = DeviceDirectory(store, identity.id(), scratch, clock, random)
+
+    private fun catalog(store: ReadableStore) = DeviceCatalog(store, identity.id(), scratch)
+
+    private fun enabled() = settings.read(SettingKeys.SyncEnabled)
+
+    private fun snapshotsToKeep() = settings
+        .read(SettingKeys.SyncKeepSnapshots)
+        .coerceIn(SettingKeys.SyncKeepSnapshots.MIN, SettingKeys.SyncKeepSnapshots.MAX)
+
+    private fun remember(outcome: SyncOutcome<Unit>) {
+        val reason = when (outcome) {
+            is SyncOutcome.Done, SyncOutcome.Disabled, SyncOutcome.Busy -> return
+            is SyncOutcome.Failed -> describe(outcome.failure)
+            is SyncOutcome.ListStale -> describe(outcome.failure)
+            is SyncOutcome.Missing -> outcome.keys.joinToString(",")
+            SyncOutcome.LocalFailure -> "local"
+            SyncOutcome.BadAddress -> "address"
+        }
+        journal.record(SyncFailure(clock(), reason))
+    }
+
+    private fun describe(failure: Remote.Failed): String = listOfNotNull(
+        failure.status?.toString(),
+        failure.kind?.name,
+        failure.refused?.name,
+        failure.detail.ifEmpty { null }
+    )
+        .joinToString(" ")
+}

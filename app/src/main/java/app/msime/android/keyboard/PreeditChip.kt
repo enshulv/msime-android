@@ -1,18 +1,25 @@
 package app.msime.android.keyboard
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.util.AttributeSet
+import android.view.MotionEvent
 import android.view.View
 import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
+import kotlin.math.abs
+
+private const val TEXT_START = 11f
 
 class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var text = ""
+    private var caret: Int? = null
+    var onTap: ((Int) -> Unit)? = null
 
     init {
         val pal = ThemeManager.keyboardPalette(context)
@@ -31,10 +38,12 @@ class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSe
         invalidate()
     }
 
-    fun setText(value: String?) {
+    fun setText(value: String?, caretAt: Int? = null) {
         val next = value ?: ""
-        if (next == text) return
+        val nextCaret = caretAt?.coerceIn(0, next.length)
+        if (next == text && nextCaret == caret) return
         text = next
+        caret = nextCaret
         requestLayout()
         invalidate()
     }
@@ -66,7 +75,23 @@ class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSe
         canvas.restore()
         if (text.isEmpty()) return
         val baseline = h / 2f - (textPaint.fontMetrics.ascent + textPaint.fontMetrics.descent) / 2f
-        canvas.drawText(text, dp(11f), baseline, textPaint)
+        canvas.drawText(text, dp(TEXT_START), baseline, textPaint)
+        val at = caret ?: return
+        val x = dp(TEXT_START) + textPaint.measureText(text, 0, at)
+        canvas.drawRect(x, dp(4f), x + dp(1.5f), h - dp(4f), textPaint)
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        val listener = onTap
+        if (listener == null || caret == null) return super.onTouchEvent(event)
+        if (event.actionMasked == MotionEvent.ACTION_UP) listener(indexAt(event.x))
+        return true
+    }
+
+    private fun indexAt(x: Float): Int {
+        val target = x - dp(TEXT_START)
+        return (0..text.length).minBy { abs(textPaint.measureText(text, 0, it) - target) }
     }
 
     private fun dp(value: Float): Float = value * resources.displayMetrics.density

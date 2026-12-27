@@ -8,11 +8,14 @@ max = 6
 scope = "app"
 secret = false
 title = "展开候选列数"
+title_en = "Columns in the expanded grid"
 page = "appearance"
 section = "候选条"
+section_en = "Candidate bar"
 order = 110
 choices = [3, 4, 5, 6]
 labels = ["3 列", "4 列", "5 列", "6 列"]
+labels_en = ["3 columns", "4 columns", "5 columns", "6 columns"]
 
 [[setting]]
 key = "android.show_candidate_comment"
@@ -22,10 +25,13 @@ default = true
 scope = "app"
 secret = false
 title = "显示候选注释"
+title_en = "Show candidate notes"
 page = "appearance"
 section = "候选条"
+section_en = "Candidate bar"
 order = 120
 summary = "在候选下方显示来源 / 辅助码等注释"
+summary_en = "Show the source, helpcode and other notes under candidates"
 
 [[setting]]
 key = "appearance.english_font"
@@ -35,10 +41,12 @@ default = ""
 scope = "app"
 secret = false
 title = "英文字体"
+title_en = "English font"
 windows_default = "Segoe UI"
 default_reason = "安卓没有 Segoe UI，空值表示跟随中文字体"
 page = "appearance"
 section = "字体"
+section_en = "Fonts"
 order = 140
 editor = "font"
 
@@ -50,8 +58,10 @@ default = "Noto Sans SC"
 scope = "app"
 secret = false
 title = "中文字体"
+title_en = "Chinese font"
 page = "appearance"
 section = "字体"
+section_en = "Fonts"
 order = 130
 editor = "font"
 
@@ -63,10 +73,13 @@ default = false
 scope = "app"
 secret = false
 title = "设置页繁体显示"
+title_en = "Traditional Chinese in settings"
 page = "appearance"
 section = "设置页"
+section_en = "Settings screen"
 order = 150
 synonyms = ["繁體", "正体"]
+synonyms_en = ["traditional"]
 
 [[setting]]
 key = "appearance.theme_mode"
@@ -77,11 +90,15 @@ values = ["system", "light", "dark"]
 scope = "app"
 secret = false
 title = "主题模式"
+title_en = "Theme mode"
 page = "appearance"
 section = "主题"
+section_en = "Theme"
 order = 10
 labels = ["跟随系统", "浅色", "深色"]
+labels_en = ["Follow system", "Light", "Dark"]
 synonyms = ["深色模式", "夜间"]
+synonyms_en = ["dark mode", "night"]
 
 [[setting]]
 key = "appearance.theme_settings"
@@ -92,10 +109,13 @@ values = ["follow", "light", "dark"]
 scope = "app"
 secret = false
 title = "设置页主题"
+title_en = "Settings screen theme"
 page = "appearance"
 section = "主题"
+section_en = "Theme"
 order = 20
 labels = ["跟随主题", "浅色", "深色"]
+labels_en = ["Follow theme", "Light", "Dark"]
 
 [[setting]]
 key = "appearance.candidate_window_preedit_style"
@@ -106,10 +126,13 @@ values = ["pinyin", "empty"]
 scope = "app"
 secret = false
 title = "候选条预编辑样式"
+title_en = "Preedit in the candidate bar"
 page = "appearance"
 section = "候选条"
+section_en = "Candidate bar"
 order = 250
 labels = ["显示拼音", "不显示"]
+labels_en = ["Show pinyin", "Hide"]
 
 [[setting]]
 key = "appearance.tsf_preedit_style"
@@ -121,7 +144,10 @@ values = ["raw", "pinyin", "empty"]
 scope = "app"
 secret = false
 title = "行内预编辑样式"
+title_en = "Inline preedit"
 page = "appearance"
 section = "候选条"
+section_en = "Candidate bar"
 order = 270
 labels = ["按键原文", "拼音", "不显示"]
+labels_en = ["Typed keys", "Pinyin", "Hide"]

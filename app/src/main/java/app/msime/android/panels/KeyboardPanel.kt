@@ -14,11 +14,23 @@ interface KeyboardPanel {
         fun commit(text: String)
 
         fun close()
+
+        fun delete()
+
+        fun space()
+
+        fun enter()
+
+        fun paste(text: String)
     }
 
     val title: String
     val description: String
     val view: View
+
+    val listedInMenu: Boolean get() = true
+
+    val asTallAsKeyboard: Boolean get() = true
 
     fun available(): Boolean = true
 
@@ -31,4 +43,6 @@ interface KeyboardPanel {
     fun picked(index: Int) {}
 
     fun key(event: KeyEvent): Boolean = false
+
+    fun backspace(): Boolean = false
 }

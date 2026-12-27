@@ -14,11 +14,19 @@ class SwipeSymbolsTest {
 
     @Test
     fun aSwipeInTheChosenDirectionGivesTheCornerSymbol() {
-        assertEquals("@", SwipeSymbols.symbolFor(letter, down, down, false))
+        assertEquals("@", SwipeSymbols.symbolFor(letter, down, down))
     }
 
     @Test
-    fun aSwipeWhileComposingChineseTypesTheLetterInstead() {
-        assertNull(SwipeSymbols.symbolFor(letter, down, down, true))
+    fun otherDirectionsOtherKeysAndADisabledSwipeGiveNoSymbol() {
+        assertNull(SwipeSymbols.symbolFor(letter, KeyboardLayouts.ACTION_SWIPE_UP, down))
+        assertNull(SwipeSymbols.symbolFor(letter, down, null))
+        assertNull(
+            SwipeSymbols.symbolFor(
+                KeyboardLayouts.Key("。", "", KeyAction.Punctuation('.'), 1f, true),
+                down,
+                down
+            )
+        )
     }
 }

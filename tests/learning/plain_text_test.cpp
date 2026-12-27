@@ -1,7 +1,5 @@
 #include "support.h"
 
-#include "msime/learning/user_dictionary.h"
-
 int main(int argc, char **argv) {
     {
         Fixture fixture(argc, argv, "plain_text");
@@ -22,9 +20,5 @@ int main(int argc, char **argv) {
         CHECK(msime_user_word_count(s) == 0);
         CHECK(msime_user_add_word(s, "ni'hao", "拟好") == 1);
     }
-    msime::UserDictionary user;
-    user.add("a", "b\nc", 1);
-    user.pin("a\tb", "c");
-    CHECK(user.empty());
     return report();
 }

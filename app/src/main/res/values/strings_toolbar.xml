@@ -15,7 +15,6 @@
     <string name="toolbar_restore">恢复默认</string>
     <string name="toolbar_done">完成</string>
     <string name="toolbar_full">工具栏已满</string>
-    <string name="toolbar_edit_composing">先上屏或清掉正在输入的内容，再编辑工具栏</string>
     <string name="toolbar_item_on_bar">工具栏上的%1$s</string>
     <string name="toolbar_move_left">左移</string>
     <string name="toolbar_move_right">右移</string>
@@ -32,4 +31,5 @@
     <string name="swipe_symbols_title">拼音键盘滑动符号</string>
     <string name="swipe_symbols_summary">逐键设置全拼与双拼字母键滑出的符号</string>
     <string name="one_handed_entry_note">单手模式有两个开关入口：功能菜单里的「单手模式」，或把「单手模式」按钮加到工具栏。</string>
+    <string name="toolbar_edit_composing">先上屏或清掉正在输入的内容，再编辑工具栏</string>
 </resources>
