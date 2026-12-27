@@ -265,6 +265,7 @@ class InputController(
     }
 
     override fun literal(text: String) {
+        if (text.singleOrNull()?.let(::endsAddressSpelling) == true) return
         if (offered(text)) return
         val mark = chineseKeyboardMark(text)
         if (mark != null) return punctuation(mark)
@@ -277,6 +278,7 @@ class InputController(
     }
 
     fun picked(text: String) {
+        if (text.singleOrNull()?.let(::endsAddressSpelling) == true) return
         if (!offered(text)) commit(text)
     }
 
@@ -284,6 +286,7 @@ class InputController(
         val letter = swipe.key.action as? KeyAction.Letter ?: return
         when {
             modeCode != null -> code(modeCode)
+            swipe.symbol.singleOrNull()?.let(::endsAddressSpelling) == true -> Unit
             !offered(swipe.symbol) -> letter(letter.char)
         }
     }
@@ -428,7 +431,19 @@ class InputController(
         editor.enter()
     }
 
+    private fun endsAddressSpelling(typed: Char): Boolean {
+        if (typed !in EditorTraits.addressBreaks(editor.inputType) || !spellingPinyin()) return false
+        commitFromEngine(engine().leave(Departure.FIELD_LEFT).text)
+        commit(typed.toString())
+        host.refresh()
+        return true
+    }
+
+    private fun spellingPinyin(): Boolean = languages.mode == MsimeEngine.MODE_CHINESE &&
+        engine().composing() && engine().activeMode() == null && !engine().zhuyinActive()
+
     private fun plain(ascii: Char) {
+        if (endsAddressSpelling(ascii)) return
         if (engine().composing()) {
             val result = engine().inputLetter(ascii)
             if (result.accepted) {
