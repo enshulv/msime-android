@@ -12,7 +12,9 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import app.msime.android.engine.Departure
 import app.msime.android.engine.leave
+import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsActivity
+import app.msime.android.settings.SettingsStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -71,6 +73,9 @@ class LearningSettingsTest {
 
     @Test
     fun theLearningSectionOffersTheFiveFrequencySettings() {
+        val settings = SettingsStore(application)
+        settings.setInt(SettingKeys.InputSchema.STORAGE, WUBI)
+        settings.setInt(SettingKeys.FrequencyAdjustmentMode.STORAGE, LINEAR)
         val shown = texts()
         for (title in listOf("拼音、注音与英文调频方式", "五笔调频方式", "日文调频方式", "触发次数", "线性步长")) {
             assertTrue("$title in $shown", title in shown)
@@ -107,5 +112,10 @@ class LearningSettingsTest {
         assertEquals(before, keyboard.placeOf("工时"))
         keyboard.pick("工时")
         assertEquals(0, keyboard.placeOf("工时"))
+    }
+
+    private companion object {
+        const val WUBI = 2
+        const val LINEAR = 3
     }
 }
