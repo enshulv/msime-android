@@ -6,96 +6,133 @@
 #include <cstddef>
 #include <functional>
 #include <map>
+#include <mutex>
 #include <set>
 
 namespace store_test {
 
 using namespace msime::learning;
 
-struct MemoryFiles : Files {
-    std::map<std::string, std::string> files;
-    std::set<std::string> unreadable;
-    std::vector<std::string> synced;
-    std::function<void(const std::string &)> during_write;
-    int mutations = 0;
-    int crash_at = -1;
-    int torn_percent = 0;
-    bool crashed = false;
-    bool full = false;
+class MemoryFiles : public Files {
+  public:
+    std::map<std::string, std::string> contents() const {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        return files_;
+    }
 
-    bool alive(bool &torn) {
-        torn = false;
-        if (crashed) return false;
-        if (mutations++ == crash_at) {
-            crashed = true;
-            torn = true;
-            return false;
-        }
-        return true;
+    std::string content(const std::string &path) const {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        auto found = files_.find(path);
+        return found == files_.end() ? std::string() : found->second;
+    }
+
+    void load(std::map<std::string, std::string> contents) {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        files_ = std::move(contents);
+    }
+
+    void set(const std::string &path, std::string content) {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        files_[path] = std::move(content);
+    }
+
+    void erase(const std::string &path) {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        files_.erase(path);
+    }
+
+    void set_unreadable(const std::string &path) {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        unreadable_.insert(path);
+    }
+
+    std::vector<std::string> synced() const {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        return synced_;
+    }
+
+    void clear_synced() {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        synced_.clear();
+    }
+
+    void set_during_write(std::function<void(const std::string &)> hook) {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        during_write_ = std::move(hook);
+    }
+
+    void reset_mutations() {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        mutations_ = 0;
+    }
+
+    void set_crash_at(int step) {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        crash_at_ = step;
+    }
+
+    void set_torn_percent(int percent) {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        torn_percent_ = percent;
+    }
+
+    void set_full(bool full) {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        full_ = full;
+    }
+
+    bool crashed() const {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        return crashed_;
     }
 
     ReadResult read(const std::string &path, std::string &content) override {
+        const std::lock_guard<std::mutex> lock(mutex_);
         content.clear();
-        if (unreadable.count(path)) return ReadResult::Failed;
-        auto found = files.find(path);
-        if (found == files.end()) return ReadResult::Missing;
+        if (unreadable_.count(path)) return ReadResult::Failed;
+        auto found = files_.find(path);
+        if (found == files_.end()) return ReadResult::Missing;
         content = found->second;
         return ReadResult::Ok;
-    }
-
-    bool put(const std::string &path, std::string_view bytes, bool truncate) {
-        bool torn = false;
-        if (!alive(torn)) {
-            if (torn) {
-                if (truncate) files[path].clear();
-                files[path] += bytes.substr(0, bytes.size() * static_cast<size_t>(torn_percent) / 100);
-            }
-            return false;
-        }
-        if (full) {
-            if (truncate) files[path].clear();
-            files[path] += bytes.substr(0, bytes.size() * static_cast<size_t>(torn_percent) / 100);
-            return false;
-        }
-        if (truncate) files[path].clear();
-        files[path] += bytes;
-        if (during_write) during_write(path);
-        return true;
     }
 
     bool append(const std::string &path, std::string_view bytes) override { return put(path, bytes, false); }
     bool write(const std::string &path, std::string_view bytes) override { return put(path, bytes, true); }
 
     bool sync(const std::string &path) override {
+        const std::lock_guard<std::mutex> lock(mutex_);
         bool torn = false;
         if (!alive(torn)) return false;
-        synced.push_back(path);
+        synced_.push_back(path);
         return true;
     }
 
     bool rename(const std::string &from, const std::string &to) override {
+        const std::lock_guard<std::mutex> lock(mutex_);
         bool torn = false;
         if (!alive(torn)) return false;
-        auto found = files.find(from);
-        if (found == files.end()) return false;
+        auto found = files_.find(from);
+        if (found == files_.end()) return false;
         std::string content = std::move(found->second);
-        files.erase(found);
-        files[to] = std::move(content);
+        files_.erase(found);
+        files_[to] = std::move(content);
         return true;
     }
 
     bool remove(const std::string &path) override {
+        const std::lock_guard<std::mutex> lock(mutex_);
         bool torn = false;
         if (!alive(torn)) return false;
-        return files.erase(path) > 0;
+        return files_.erase(path) > 0;
     }
 
-    bool make_directory(const std::string &) override { return !crashed; }
+    bool make_directory(const std::string &) override { return !crashed(); }
 
     std::vector<std::string> list(const std::string &directory) override {
+        const std::lock_guard<std::mutex> lock(mutex_);
         std::vector<std::string> names;
         const std::string prefix = directory + "/";
-        for (const auto &file : files) {
+        for (const auto &file : files_) {
             if (file.first.compare(0, prefix.size(), prefix) != 0) continue;
             const std::string name = file.first.substr(prefix.size());
             if (name.find('/') == std::string::npos) names.push_back(name);
@@ -103,9 +140,61 @@ struct MemoryFiles : Files {
         return names;
     }
 
-    bool has(const std::string &path) const { return files.count(path) > 0; }
+    bool has(const std::string &path) const {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        return files_.count(path) > 0;
+    }
 
     size_t quarantined() { return list("u/quarantine").size(); }
+
+  private:
+    bool alive(bool &torn) {
+        torn = false;
+        if (crashed_) return false;
+        if (mutations_++ == crash_at_) {
+            crashed_ = true;
+            torn = true;
+            return false;
+        }
+        return true;
+    }
+
+    void keep(const std::string &path, std::string_view bytes, bool truncate, size_t length) {
+        if (truncate) files_[path].clear();
+        files_[path] += bytes.substr(0, length);
+    }
+
+    bool put(const std::string &path, std::string_view bytes, bool truncate) {
+        std::function<void(const std::string &)> hook;
+        {
+            const std::lock_guard<std::mutex> lock(mutex_);
+            const size_t partly = bytes.size() * static_cast<size_t>(torn_percent_) / 100;
+            bool torn = false;
+            if (!alive(torn)) {
+                if (torn) keep(path, bytes, truncate, partly);
+                return false;
+            }
+            if (full_) {
+                keep(path, bytes, truncate, partly);
+                return false;
+            }
+            keep(path, bytes, truncate, bytes.size());
+            hook = during_write_;
+        }
+        if (hook) hook(path);
+        return true;
+    }
+
+    mutable std::mutex mutex_;
+    std::map<std::string, std::string> files_;
+    std::set<std::string> unreadable_;
+    std::vector<std::string> synced_;
+    std::function<void(const std::string &)> during_write_;
+    int mutations_ = 0;
+    int crash_at_ = -1;
+    int torn_percent_ = 0;
+    bool crashed_ = false;
+    bool full_ = false;
 };
 
 inline std::shared_ptr<MemoryFiles> memory() {
@@ -114,7 +203,7 @@ inline std::shared_ptr<MemoryFiles> memory() {
 
 inline std::shared_ptr<MemoryFiles> copy_of(const MemoryFiles &source) {
     auto files = memory();
-    files->files = source.files;
+    files->load(source.contents());
     return files;
 }
 

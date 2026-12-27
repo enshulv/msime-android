@@ -57,8 +57,9 @@ void a_damaged_or_missing_backup_changes_nothing() {
     CHECK(backup->export_snapshot("backup.tsv"));
     auto local = UserData::open("u", files, {});
     CHECK(local->merge_snapshot("absent.tsv", "none") == -1);
-    std::string &content = files->files["backup.tsv"];
+    std::string content = files->content("backup.tsv");
     content.resize(content.size() - 3);
+    files->set("backup.tsv", content);
     CHECK(local->merge_snapshot("backup.tsv", "none") == -1);
     CHECK(units(*local, "甲") == 0);
 }
@@ -68,11 +69,11 @@ void clearing_removes_everything_including_quarantine() {
     auto data = UserData::open("u", files, {});
     data->words().commit({word("甲", 1, Origin::Added, 100)});
     data->phrases().add("nh", "一");
-    files->files["u/quarantine/old"] = "x";
+    files->set("u/quarantine/old", "x");
     CHECK(data->clear());
     CHECK(data->words().empty());
     CHECK(data->phrases().phrases().empty());
-    for (const auto &file : files->files) CHECK(file.first.rfind("u/", 0) != 0);
+    for (const auto &file : files->contents()) CHECK(file.first.rfind("u/", 0) != 0);
     data->words().commit({word("乙", 1, Origin::Added, 100)});
     auto reopened = UserData::open("u", files, {});
     CHECK(units(*reopened, "甲") == 0);

@@ -54,12 +54,17 @@ bool UserStore::commit(const std::vector<Record> &records) {
     if (records.empty()) return true;
     const std::lock_guard<std::mutex> lock(mutex_);
     for (const Record &record : records) state_.apply(record);
-    if (read_only()) return false;
+    if (refuses_writes()) return false;
     if (holding_) {
         held_.insert(held_.end(), records.begin(), records.end());
         return true;
     }
     return write_line(records);
+}
+
+bool UserStore::read_only() const {
+    const std::lock_guard<std::mutex> lock(mutex_);
+    return refuses_writes();
 }
 
 void UserStore::reserve_entries(size_t count) {
@@ -170,7 +175,7 @@ bool UserStore::persist() {
 
 bool UserStore::compaction_due() const {
     const std::lock_guard<std::mutex> lock(mutex_);
-    return !read_only() && !report_.upgrade_pending && journal_bytes_ > compaction_threshold_;
+    return !refuses_writes() && !report_.upgrade_pending && journal_bytes_ > compaction_threshold_;
 }
 
 bool UserStore::compact() {
