@@ -170,7 +170,7 @@ internal class ModelSync(
         if (!room(unpacked * models.installCopies(id))) return ModelInstall.NO_SPACE
         val holder = Files.createTempDirectory(scratch.toPath(), BackupScratch.SYNC_PREFIX).toFile()
         return try {
-            models.unpack(id, archive, holder)
+            if (models.unpack(id, archive, holder) != model.content) return ModelInstall.FAILED
             archive.delete()
             models.install(id, holder, model.official)
         } finally {

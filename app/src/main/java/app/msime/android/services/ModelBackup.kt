@@ -63,12 +63,14 @@ class ModelBackup(private val resources: OptionalResources) : ModelsPort {
         resources.fileNames(id).sumOf { zip.getEntry(it)?.size ?: 0L }
     }
 
-    fun unpack(id: String, archive: File, into: File) {
+    fun unpack(id: String, archive: File, into: File): String {
+        val written = mutableMapOf<String, String>()
         var room = resources.unpackedLimit(id)
         ZipFile(archive).use { zip ->
             for (name in resources.fileNames(id)) {
                 val entry = zip.getEntry(name) ?: continue
-                zip.getInputStream(entry).use { input ->
+                val digest = MessageDigest.getInstance("SHA-256")
+                DigestInputStream(zip.getInputStream(entry), digest).use { input ->
                     File(into, name).outputStream().use { output ->
                         val buffer = ByteArray(BUFFER)
                         while (true) {
@@ -80,8 +82,10 @@ class ModelBackup(private val resources: OptionalResources) : ModelsPort {
                         }
                     }
                 }
+                written[name] = digest.digest().joinToString("") { "%02x".format(it) }
             }
         }
+        return resources.contentId(written)
     }
 
     fun install(id: String, source: File, downloadable: Boolean = false): ModelInstall = try {

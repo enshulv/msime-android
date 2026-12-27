@@ -179,6 +179,45 @@ class ModelOriginTest {
         assertEquals(listOf(MINE, OFFICIAL), stored())
     }
 
+    private fun corrupt(source: String) {
+        val key = remote.files.keys.single { ".$source." in it }
+        val original = checkNotNull(remote.files[key])
+        val changed = ByteArrayOutputStream()
+        ZipInputStream(original.inputStream()).use { input ->
+            val name = input.nextEntry.name
+            ZipOutputStream(changed).use {
+                it.putNextEntry(ZipEntry(name))
+                it.write("strokes mXne".toByteArray())
+            }
+        }
+        assertEquals(original.size, changed.size())
+        remote.files[key] = changed.toByteArray()
+    }
+
+    @Test
+    fun aCopyWhoseContentNoLongerMatchesItsNameIsPassedOverForTheOfficialOne() {
+        bothStored()
+        corrupt("own")
+        val phone = store()
+
+        assertEquals(ModelCounts(), sync(phone).restore(SELF))
+
+        assertEquals(OFFICIAL, phone.text())
+    }
+
+    @Test
+    fun theOnlyCopyIsNotInstalledWhenItsContentNoLongerMatchesItsName() {
+        val source = store()
+        source.importOwn(MINE)
+        upload(source)
+        corrupt("own")
+        val phone = store()
+
+        assertEquals(ModelCounts(failed = 1), sync(phone).restore(SELF))
+
+        assertEquals(null, phone.text())
+    }
+
     @Test
     fun aCopyRestoredFromTheServerDoesNotReplaceAnotherImportedOne() {
         val other = store()
