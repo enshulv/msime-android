@@ -285,6 +285,28 @@ LocalCandidates find_local(const Query &query, const ModeSet &modes, const Schem
     return local;
 }
 
+namespace {
+
+void keep_typed_first(std::vector<Candidate> &shown, const LocalCandidates &local, const Composition &composition) {
+    if (!arrangement::leads_with_word(shown)) return;
+    const std::vector<Candidate> own = local.mixed ? arranged(*local.mixed, local.mixed->sources) : local.candidates;
+    if (arrangement::leads_with_word(own)) return;
+    Candidate typed;
+    if (own.empty()) {
+        typed.text = composition.view().literal();
+        typed.key = composition.view().keys;
+        typed.source = Source::Raw;
+        typed.consumed_raw = static_cast<int>(composition.view().keys.size());
+    } else {
+        typed = own.front();
+    }
+    shown.erase(std::remove_if(shown.begin(), shown.end(), [&](const Candidate &c) { return c.text == typed.text; }),
+                shown.end());
+    shown.insert(shown.begin(), std::move(typed));
+}
+
+} // namespace
+
 std::vector<Candidate> present(const LocalCandidates &local, const arrangement::ExternalList &externals,
                                const Composition &composition, const Scheme &scheme, const SessionOptions &options) {
     if (composition.empty() || scheme.exclusive(options)) return local.candidates;
@@ -300,6 +322,7 @@ std::vector<Candidate> present(const LocalCandidates &local, const arrangement::
     arrangement::drop_unfit_externals(shown, local.helpcode, local.syllable_table);
     arrangement::raise_added(shown);
     externals.promote_in(shown, composition.version());
+    if (externals.holds_rows(composition.version())) keep_typed_first(shown, local, composition);
     return shown;
 }
 
