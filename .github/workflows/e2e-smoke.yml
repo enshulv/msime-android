@@ -11,6 +11,8 @@ on:
       - "tests/e2e/**"
       - "!**/*.md"
       - ".github/workflows/e2e-smoke.yml"
+      - ".github/actions/comparison-base/**"
+      - "tools/comparison_base.py"
   workflow_dispatch:
 
 permissions:
@@ -70,11 +72,8 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
             "platform-tools" "emulator" "platforms;android-34" "cmake;3.22.1" "$E2E_IMAGE" >/dev/null
-      - name: pick the version to upgrade from
+      - uses: ./.github/actions/comparison-base
         if: ${{ steps.suite.outputs.present == 'true' }}
-        env:
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-        run: echo "BASE=${PR_BASE:-origin/main}" >> "$GITHUB_ENV"
       - run: bash tests/e2e/smoke.sh --base "$BASE" --out build/smoke
         if: ${{ steps.suite.outputs.present == 'true' }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
