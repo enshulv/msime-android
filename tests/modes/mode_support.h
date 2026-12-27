@@ -26,12 +26,14 @@ inline void enter_keys(MsimeSession *s, const std::string &keys) {
     type_keys(s, keys);
 }
 
-#define CHECK_LIST(session, keys, ...)                                                                                 \
+#define CHECK_LIST(session, ...)                                                                                       \
     do {                                                                                                               \
+        const std::vector<std::string> keys_then_texts{__VA_ARGS__};                                                   \
+        const std::string &keys = keys_then_texts.front();                                                             \
+        const std::vector<std::string> expected(keys_then_texts.begin() + 1, keys_then_texts.end());                   \
         enter_keys(session, keys);                                                                                     \
-        const std::vector<std::string> expected{__VA_ARGS__};                                                          \
         if (texts(session) != expected) {                                                                              \
-            std::printf("FAIL %s:%d: %s -> %s\n", __FILE__, __LINE__, std::string(keys).c_str(),                       \
+            std::printf("FAIL %s:%d: %s -> %s\n", __FILE__, __LINE__, keys.c_str(),                                    \
                         join_candidates(session, 32).c_str());                                                         \
             ++g_failures;                                                                                              \
         }                                                                                                              \
