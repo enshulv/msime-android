@@ -101,7 +101,6 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
         languages = LanguageState(settings, AppModeRepository.of(this)).apply { adoptLegacyChoice() }
         records = ServiceRecords(this, settings, privacy).also { it.started() }
         features.add(records, ConsentHint(this))
-        features.add(configurator)
         screen = KeyboardScreen(
             this,
             settings,
@@ -162,7 +161,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
             languages,
             { engine },
             screen
-        ).also { features.closing(it::release) }
+        )
         keys = KeyDispatch(
             this,
             { engine },

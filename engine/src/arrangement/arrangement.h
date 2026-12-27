@@ -36,7 +36,7 @@ void place_completions(std::vector<Candidate> &candidates);
 void apply_learned(std::vector<Candidate> &candidates, const UserDictionary *user);
 Candidate date_menu_entry(const Candidate &format);
 std::vector<Candidate> to_candidates(const std::vector<Offer> &offers, Source source, int consumed);
-Candidate raw_candidate(const CompositionView &composition);
+Candidate raw_candidate(const Query &query);
 bool from_code_table(const Candidate &candidate);
 std::string sole_code_word(const std::vector<Candidate> &candidates, const std::string &code);
 bool leads_with_word(const std::vector<Candidate> &candidates);

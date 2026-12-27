@@ -11,11 +11,6 @@ import android.widget.TextView
 import app.msime.android.clipboard.ClipboardHistory
 import app.msime.android.core.PanelView
 import app.msime.android.data.RecentItems
-import app.msime.android.packs.Pack
-import app.msime.android.packs.PackContent
-import app.msime.android.packs.PackKind
-import app.msime.android.packs.SymbolGroup
-import app.msime.android.packs.SymbolTab
 import app.msime.android.panels.KeyboardPanel
 import app.msime.android.panels.PanelTab
 import app.msime.android.panels.UnifiedPanelView
@@ -319,62 +314,5 @@ class UnifiedPanelControllerTest {
 
         assertEquals(emptyList<String>(), history.entries())
         assertFalse(shownTexts(controller.view).any { it.text.toString() == "清空" })
-    }
-
-    @Test
-    fun symbolPacksThatArriveAfterThePanelOpenedAreShown() {
-        var arrive: (() -> Unit)? = null
-        val pack = Pack(
-            PackKind.SYMBOL_SET,
-            "a",
-            "甲包",
-            "1.0.0",
-            "CC0-1.0",
-            null,
-            null,
-            PackContent.SymbolSet(listOf(SymbolGroup(SymbolTab.SYMBOLS, "箭头", null, listOf("→"))))
-        )
-        val contents = PanelContents(tables, recents, { use -> arrive = { use(listOf(pack)) } }) { true }
-        val late = UnifiedPanelController(environment, contents, history, recents) { permit }
-        late.show(PanelTab.SYMBOL)
-        late.opened(actions)
-        val shown = late.view as UnifiedPanelView
-        assertTrue(texts(shown).none { it.text.toString() == "甲包" })
-
-        requireNotNull(arrive).invoke()
-
-        assertTrue(texts(shown).any { it.text.toString() == "甲包" })
-    }
-
-    @Test
-    fun symbolPacksThatChangeWhileThePanelIsOpenKeepThePage() {
-        fun pack(id: String, name: String, items: List<String>) = Pack(
-            PackKind.SYMBOL_SET,
-            id,
-            name,
-            "1.0.0",
-            "CC0-1.0",
-            null,
-            null,
-            PackContent.SymbolSet(listOf(SymbolGroup(SymbolTab.SYMBOLS, name, null, items)))
-        )
-        val long = pack("a", "甲包", (1..60).map { "$it" })
-        var installed = listOf(long)
-        var arrive: (() -> Unit)? = null
-        val contents = PanelContents(tables, recents, { use -> arrive = { use(installed) } }) { true }
-        val late = UnifiedPanelController(environment, contents, history, recents) { permit }
-        late.show(PanelTab.SYMBOL)
-        late.opened(actions)
-        requireNotNull(arrive).invoke()
-        late.onTabSelected(contents.categories(PanelTab.SYMBOL).indexOf("甲包"))
-        val shown = late.view as UnifiedPanelView
-        late.opened(actions)
-        installed = listOf(long, pack("b", "龟包", listOf("→")))
-        shown.picker.page = 1
-
-        requireNotNull(arrive).invoke()
-
-        assertTrue(texts(shown).any { it.text.toString() == "龟包" })
-        assertEquals(1, shown.picker.page)
     }
 }

@@ -8,7 +8,6 @@ import android.content.Context
 import android.inputmethodservice.InputMethodService
 import app.msime.android.clipboard.ClipboardHistory
 import app.msime.android.core.MsimeEngine
-import app.msime.android.keyboard.KeySamplesInUse
 import app.msime.android.privacy.PrivacyGate
 import app.msime.android.settings.SettingsStore
 
@@ -25,16 +24,7 @@ class SettingsApplication(
     private val engine: () -> MsimeEngine?,
     private val screen: KeyboardScreen
 ) {
-    private val keySounds = PackKeySounds(service, { privacy.sensitive })
-
-    fun release() {
-        if (KeySamplesInUse.current === keySounds) KeySamplesInUse.current = null
-        keySounds.release()
-    }
-
     fun apply() {
-        keySounds.refresh()
-        KeySamplesInUse.current = keySounds
         val engine = engine() ?: return
         screen.readLayoutChoice()
         configurator.apply(engine, screen.keyboardType)

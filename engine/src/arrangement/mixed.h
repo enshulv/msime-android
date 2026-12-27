@@ -5,7 +5,6 @@
 #include <cstddef>
 #include <optional>
 #include <string>
-#include <utility>
 #include <vector>
 
 namespace msime {
@@ -27,7 +26,6 @@ struct MixedSources {
     std::vector<Candidate> page_end;
     std::optional<Candidate> literal;
     std::optional<Candidate> trailing_literal;
-    std::vector<std::pair<Candidate, int>> numbered;
 };
 
 struct MixedContext {

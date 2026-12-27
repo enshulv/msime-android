@@ -19,8 +19,6 @@ internal class LegacyData(private val files: File) {
 
     val commonSeeded = File(state, "CommonPhrases.seeded")
 
-    val plugins = File(state, "plugins")
-
     val phraseTables = File(state, "plugins/phrase_table")
 
     val helpcodePacks = File(state, "plugins/helpcode")

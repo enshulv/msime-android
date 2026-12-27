@@ -212,7 +212,6 @@ sync.auto_upload_minutes 0
 sync.backend off off,webdav,s3
 sync.enabled false
 sync.include_models false
-sync.include_skins false
 sync.keep_snapshots 5
 sync.s3_bucket 
 sync.s3_endpoint 

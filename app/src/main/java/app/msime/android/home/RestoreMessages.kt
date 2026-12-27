@@ -7,9 +7,7 @@ import app.msime.android.data.backup.BackupContent
 import app.msime.android.data.backup.DictionaryImport
 import app.msime.android.data.backup.Restore
 import app.msime.android.data.backup.RestoreStep
-import app.msime.android.data.backup.Written
 import app.msime.android.settings.LocalizedCatalog
-import app.msime.android.skin.MAX_SKINS
 
 internal fun Context.contentNames(contents: Collection<BackupContent>): String =
     contents.joinToString(getString(R.string.data_list_separator)) {
@@ -19,18 +17,11 @@ internal fun Context.contentNames(contents: Collection<BackupContent>): String =
                 BackupContent.USER_WORDS -> R.string.content_user_words
                 BackupContent.STATISTICS -> R.string.content_statistics
                 BackupContent.CUSTOM_FILES -> R.string.content_custom_files
-                BackupContent.SKINS -> R.string.content_skins
                 BackupContent.DICTIONARY -> R.string.content_dictionary
                 BackupContent.MODELS -> R.string.content_models
             }
         )
     }
-
-internal fun Context.describeExport(written: Written?): String = when {
-    written == null -> getString(R.string.backup_export_failed)
-    written.skinsLeftOut > 0 -> getString(R.string.backup_exported_without_skins, written.skinsLeftOut)
-    else -> getString(R.string.backup_exported)
-}
 
 internal fun Context.describe(result: Restore): String = when (result) {
     is Restore.Done -> {
@@ -50,10 +41,6 @@ internal fun Context.describe(result: Restore): String = when (result) {
         if (result.turnedOff.isNotEmpty()) {
             val names = result.turnedOff.joinToString(getString(R.string.data_list_separator))
             lines.add(getString(R.string.backup_turned_off, names))
-        }
-        if (result.skins.failed > 0) lines.add(getString(R.string.backup_skins_unread, result.skins.failed))
-        if (result.skins.full > 0) {
-            lines.add(getString(R.string.backup_skins_over_limit, result.skins.full, MAX_SKINS))
         }
         if (result.proxyIgnored) lines.add(getString(R.string.backup_proxy_ignored))
         if (result.refill.isNotEmpty()) {
@@ -90,7 +77,6 @@ private fun stepName(step: RestoreStep) = when (step) {
     RestoreStep.STATISTICS -> R.string.backup_step_statistics
     RestoreStep.FILES -> R.string.backup_step_files
     RestoreStep.DICTIONARY -> R.string.backup_step_dictionary
-    RestoreStep.SKINS -> R.string.backup_step_skins
 }
 
 private fun problemName(problem: ArchiveProblem) = when (problem) {

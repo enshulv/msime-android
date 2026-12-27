@@ -8,7 +8,6 @@ import app.msime.android.data.GlyphFilter
 import app.msime.android.data.RecentItems
 import app.msime.android.engine.enterMode
 import app.msime.android.keyboard.KeyAction
-import app.msime.android.settings.SettingKeys
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -52,28 +51,5 @@ class QuickModeRecentsServiceTest {
         keyboard.press(KeyAction.Punctuation(','))
         assertTrue(keyboard.committed.joinToString("").startsWith("α"))
         assertTrue("α" in recents())
-    }
-
-    private fun pickedFromMode(switch: String, letter: Char, spelling: String): String {
-        settingsPreferences().edit().putBoolean(switch, true).commit()
-        val keyboard = ServiceHarness()
-        assertTrue(keyboard.engine.enterMode(letter))
-        keyboard.type(spelling)
-        val first = keyboard.engine.candidates().first().text
-        keyboard.keys.onCandidateSelected(0)
-        assertEquals(listOf(first), keyboard.committed)
-        return first
-    }
-
-    @Test
-    fun anEmojiChosenInTheEmojiModeIsRecent() {
-        val emoji = pickedFromMode(SettingKeys.UtilityEmojiMode.STORAGE, 'E', "xiao")
-        assertTrue(emoji, emoji in recents())
-    }
-
-    @Test
-    fun aKaomojiChosenInTheKaomojiModeIsRecent() {
-        val kaomoji = pickedFromMode(SettingKeys.UtilityKaomojiMode.STORAGE, 'M', "xiao")
-        assertTrue(kaomoji, kaomoji in recents())
     }
 }

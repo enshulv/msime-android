@@ -23,7 +23,6 @@ import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
-import android.view.accessibility.AccessibilityNodeProvider
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import app.msime.android.R
@@ -111,13 +110,6 @@ class KeyboardView : View {
     private var markFaces: Map<Char, String> = emptyMap()
     private var literalField = false
 
-    private val spoken = SpokenNodes(this, ::spokenKeys)
-    var secretField = false
-        set(value) {
-            field = value
-            spoken.changed()
-        }
-
     private var keyPopup: KeyPopup? = null
     private lateinit var settings: SettingsStore
 
@@ -141,7 +133,12 @@ class KeyboardView : View {
         val key = pressedKey ?: return@Runnable
         longPressFired = true
         InputFeedbacks.haptic(this@KeyboardView, true)
-        val offered = offeredBy(key)
+        val offered = KeyAlternatives.of(
+            key.action,
+            key.alternates,
+            key.subLabel,
+            chinesePunctuation
+        )?.shownAs(::typedForm)
         val popup = keyPopup
         val rect = pressedRect
         if (offered != null && popup != null && rect != null) {
@@ -220,7 +217,6 @@ class KeyboardView : View {
         swipeTable = table
         this.chinesePunctuation = chinesePunctuation
         this.fullWidth = fullWidth
-        spoken.changed()
         invalidate()
     }
 
@@ -268,7 +264,6 @@ class KeyboardView : View {
         if (space != languageLabel || badge != languageBadge) {
             languageLabel = space
             languageBadge = badge
-            spoken.changed()
             invalidate()
         }
     }
@@ -276,7 +271,6 @@ class KeyboardView : View {
     fun setComposingChinese(composing: Boolean) {
         if (composingChinese != composing) {
             composingChinese = composing
-            spoken.changed()
             invalidate()
         }
     }
@@ -286,7 +280,6 @@ class KeyboardView : View {
         if (next != enterIcon) {
             enterIcon = next
             enterIsSearch = "search" == next
-            spoken.changed()
             invalidate()
         }
     }
@@ -299,7 +292,6 @@ class KeyboardView : View {
             keyRects.add(List(row.size) { RectF() })
         }
         relayoutIfSized()
-        spoken.changed()
         requestLayout()
         invalidate()
     }
@@ -312,7 +304,6 @@ class KeyboardView : View {
 
     fun setShiftActive(active: Boolean) {
         shiftActive = active
-        spoken.changed()
         invalidate()
     }
 
@@ -535,83 +526,6 @@ class KeyboardView : View {
         drawable.draw(canvas)
     }
 
-    override fun getAccessibilityNodeProvider(): AccessibilityNodeProvider = spoken
-
-    override fun dispatchHoverEvent(event: MotionEvent): Boolean =
-        spoken.hover(event) || super.dispatchHoverEvent(event)
-
-    private fun spokenKeys(): List<SpokenNode> {
-        val hidden = withheldFromSpeech(context, secretField)
-        return rows.indices.flatMap { r ->
-            rows[r].indices.map { c -> spokenKey(rows[r][c], keyRects[r][c], hidden) }
-        }
-    }
-
-    private fun spokenKey(key: KeyboardLayouts.Key, cell: RectF, hidden: Boolean): SpokenNode {
-        val secret = hidden && typesText(key.action)
-        val alternatives = if (secret) null else offeredBy(key)
-        val said = spokenName(key)
-        val longPressable = !secret && alternatives == null && key.action != KeyAction.Delete
-        return SpokenNode(
-            bounds = cell,
-            name = if (secret) context.getString(R.string.key_spoken_hidden) else said,
-            click = { listener?.onKey(key, KeyboardLayouts.ACTION_TAP) },
-            longClick = if (longPressable) {
-                { listener?.onKey(key, KeyboardLayouts.ACTION_LONG_PRESS) }
-            } else {
-                null
-            },
-            selected = key.action == KeyAction.Shift && shiftActive,
-            actions = alternatives?.labels.orEmpty().map { label -> label to { type(alternatives!!, label) } },
-            content = listOf(key.action, said, alternatives?.labels.orEmpty().toList())
-        )
-    }
-
-    private fun spokenName(key: KeyboardLayouts.Key): String {
-        val words = context
-        return when {
-            key.action == KeyAction.Delete -> words.getString(R.string.key_spoken_delete)
-
-            key.action == KeyAction.Enter -> words.getString(spokenEnter())
-
-            key.action == KeyAction.Shift -> words.getString(
-                if (composingChinese) R.string.key_spoken_separator else R.string.key_spoken_shift
-            )
-
-            key.action == KeyAction.Space -> if (languageLabel == words.getString(R.string.key_spoken_space)) {
-                languageLabel
-            } else {
-                words.getString(R.string.key_spoken_space_in, languageLabel)
-            }
-
-            namesLanguage(key) -> words.getString(R.string.key_spoken_language, languageBadge)
-
-            key.label == "?123" -> words.getString(R.string.key_spoken_symbols)
-
-            !layout.cornerHints && key.subLabel.isNotEmpty() && !key.function -> "${printed(key)} ${hint(key)}"
-
-            else -> displayLabel(key)
-        }
-    }
-
-    private fun spokenEnter(): Int = when (enterIcon) {
-        "search" -> R.string.key_spoken_search
-        "send" -> R.string.key_spoken_send
-        "next" -> R.string.key_spoken_next
-        "go" -> R.string.key_spoken_go
-        else -> R.string.key_spoken_enter
-    }
-
-    private fun offeredBy(key: KeyboardLayouts.Key): KeyAlternatives? =
-        KeyAlternatives.of(key.action, key.alternates, key.subLabel, chinesePunctuation)?.shownAs(::typedForm)
-
-    private fun type(offered: KeyAlternatives, label: String) {
-        listener?.onKey(
-            KeyboardLayouts.Key(label, "", offered.action(label), 1f, false),
-            KeyboardLayouts.ACTION_TAP
-        )
-    }
-
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val index = event.actionIndex
         when (event.actionMasked) {
@@ -742,7 +656,10 @@ class KeyboardView : View {
             val alt = popup.commitAlt()
             val chosen = alternatives
             if (alt != null && chosen != null) {
-                type(chosen, alt)
+                listener?.onKey(
+                    KeyboardLayouts.Key(alt, "", chosen.action(alt), 1f, false),
+                    KeyboardLayouts.ACTION_TAP
+                )
             }
             return
         }
@@ -794,7 +711,6 @@ class KeyboardView : View {
     fun setMarkFaces(faces: Map<Char, String>, literalField: Boolean) {
         markFaces = faces
         this.literalField = literalField
-        spoken.changed()
         invalidate()
     }
 
@@ -837,7 +753,7 @@ class KeyboardView : View {
     private fun displayLabel(key: KeyboardLayouts.Key): String {
         if (key.action == KeyAction.Space) return languageLabel
         if (namesLanguage(key)) return languageBadge
-        return if (shiftActive) shifted(key.action, printed(key)) else printed(key)
+        return if (shiftActive) shifted(key.action, key.label) else printed(key)
     }
 
     private fun shifted(action: KeyAction, label: String): String = when {
@@ -849,23 +765,17 @@ class KeyboardView : View {
     private fun namesLanguage(key: KeyboardLayouts.Key): Boolean =
         key.action == KeyAction.Language && (key.icon == "globe" || key.label == "中/英")
 
-    private fun soundEffectFor(key: KeyboardLayouts.Key): SoundEffect {
-        if (key.action == KeyAction.Space) return SoundEffect.SPACE_BAR
-        if (key.action == KeyAction.Delete) return SoundEffect.DELETE
-        if (key.action == KeyAction.Enter) return SoundEffect.RETURN
-        return SoundEffect.STANDARD
+    private fun soundEffectFor(key: KeyboardLayouts.Key): InputFeedbacks.SoundEffect {
+        if (key.action == KeyAction.Space) return InputFeedbacks.SoundEffect.SPACE_BAR
+        if (key.action == KeyAction.Delete) return InputFeedbacks.SoundEffect.DELETE
+        if (key.action == KeyAction.Enter) return InputFeedbacks.SoundEffect.RETURN
+        return InputFeedbacks.SoundEffect.STANDARD
     }
 
     private fun printsSymbol(action: KeyAction): Boolean =
         action is KeyAction.Letter || action is KeyAction.Digit || action is KeyAction.Punctuation ||
             action is KeyAction.Zhuyin || action is KeyAction.Kana || action is KeyAction.Code ||
             action is KeyAction.Direct || action is KeyAction.Group
-
-    private fun typesText(action: KeyAction): Boolean = when (action) {
-        KeyAction.Delete, KeyAction.Enter, KeyAction.Language, KeyAction.Symbols, KeyAction.ModeLetters -> false
-        KeyAction.Shift -> composingChinese
-        else -> true
-    }
 
     private fun findRect(key: KeyboardLayouts.Key): RectF? {
         for (r in rows.indices) {

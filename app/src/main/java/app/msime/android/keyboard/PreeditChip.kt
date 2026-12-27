@@ -8,9 +8,6 @@ import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
-import android.view.accessibility.AccessibilityEvent
-import android.view.accessibility.AccessibilityNodeInfo
-import app.msime.android.R
 import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 import kotlin.math.abs
@@ -23,11 +20,6 @@ class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSe
     private var text = ""
     private var caret: Int? = null
     var onTap: ((Int) -> Unit)? = null
-    var secretField = false
-
-    init {
-        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
-    }
 
     init {
         val pal = ThemeManager.keyboardPalette(context)
@@ -51,29 +43,12 @@ class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSe
         val nextCaret = caretAt?.coerceIn(0, next.length)
         if (next == text && nextCaret == caret) return
         text = next
-        sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
         caret = nextCaret
         requestLayout()
         invalidate()
     }
 
     fun getText(): String = text
-
-    private fun spokenText(): String = if (text.isNotEmpty() && withheldFromSpeech(context, secretField)) {
-        context.getString(R.string.key_spoken_hidden)
-    } else {
-        text
-    }
-
-    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
-        super.onInitializeAccessibilityNodeInfo(info)
-        info.contentDescription = spokenText()
-    }
-
-    override fun onInitializeAccessibilityEvent(event: AccessibilityEvent) {
-        super.onInitializeAccessibilityEvent(event)
-        event.contentDescription = spokenText()
-    }
 
     @Suppress("DEPRECATION")
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

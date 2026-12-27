@@ -1,1 +1,0 @@
-nativeSetPackPhrases (JLjava/lang/String;)V static=true

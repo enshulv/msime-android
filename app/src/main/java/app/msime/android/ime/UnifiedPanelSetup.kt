@@ -6,14 +6,11 @@ package app.msime.android.ime
 
 import android.content.Context
 import android.content.Intent
-import app.msime.android.R
 import app.msime.android.clipboard.ClipboardHistory
 import app.msime.android.core.MsimeEngine
 import app.msime.android.data.GlyphFilter
 import app.msime.android.data.RecentItems
 import app.msime.android.keyboard.KeyPopup
-import app.msime.android.packs.PackKind
-import app.msime.android.packs.PackStore
 import app.msime.android.privacy.PrivacyGate
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingPage
@@ -34,14 +31,7 @@ fun unifiedPanel(
     engine: () -> MsimeEngine
 ): UnifiedPanelController {
     val recents = RecentItems(service)
-    val packs = PackStore.at(service.filesDir)
-    val contents = PanelContents(
-        japaneseTables(service, languages, engine),
-        recents,
-        { use -> readPacks({ packs.enabled(PackKind.SYMBOL_SET) }, use) },
-        service.getString(R.string.panel_tab_kaomoji),
-        GlyphFilter::displayable
-    )
+    val contents = PanelContents(japaneseTables(service, languages, engine), recents, GlyphFilter::displayable)
     val environment = object : UnifiedPanelController.Environment {
         override val context: Context get() = themed()
 

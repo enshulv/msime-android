@@ -71,8 +71,7 @@ class EnglishSettingsTest {
             StatisticsActivity::class.java,
             DiagnosticLogActivity::class.java
         ).flatMap { chineseOn(it) }
-        val help = listOf(DocumentPage.HELP, DocumentPage.FAQ)
-            .flatMap { chineseOn(SettingsActivity::class.java, document = it) }
+        val help = chineseOn(SettingsActivity::class.java, document = DocumentPage.HELP)
 
         assertEquals("", (settings + others + help).joinToString("\n"))
     }

@@ -1,9 +1,6 @@
 package app.msime.android.upgrade
 
 import android.content.Context
-import app.msime.android.packs.LegacyChoice
-import app.msime.android.packs.PackKind
-import app.msime.android.packs.PackStore
 import app.msime.android.settings.upgradeRecords
 import java.io.File
 import org.junit.After
@@ -44,52 +41,6 @@ class LegacyCleanupTest {
         assertFalse(removeReleasedData(context, old.files))
 
         assertTrue(journal.exists())
-    }
-
-    @Test
-    fun aKindThatFailedKeepsTheOldDataUntilItIsGivenUp() {
-        upgradeRecords(context).edit().remove("done_WORDS").putString("failed_WORDS", "IOException").commit()
-        val journal = put("bootstrap/state/user/msime_user.db")
-
-        assertFalse(removeReleasedData(context, old.files))
-        assertTrue(journal.exists())
-
-        val upgrade = LegacyFixture(old.files, upgradeRecords(context)).upgrade()
-        upgrade.forsake(Category.WORDS)
-        upgrade.retry()
-
-        assertFalse(upgrade.pending())
-        assertTrue(removeReleasedData(context, old.files))
-    }
-
-    @Test
-    fun packsThatFailedToComeOverKeepTheOldDataUntilTheyAreGivenUp() {
-        upgradeRecords(context).edit().remove("done_PACKS").commit()
-        val pack = put("bootstrap/state/plugins/phrase_table/a/plugin.toml")
-        File(old.files, "packs").writeText("x")
-        val upgrade = LegacyFixture(old.files, upgradeRecords(context)).upgrade()
-
-        upgrade.prepare()
-
-        assertTrue(Category.PACKS in upgrade.failures())
-        assertEquals(1, upgrade.held(Category.PACKS))
-        assertFalse(removeReleasedData(context, old.files))
-        assertTrue(pack.exists())
-
-        upgrade.forsake(Category.PACKS)
-
-        assertTrue(removeReleasedData(context, old.files))
-    }
-
-    @Test
-    fun givingUpOnPacksDoesNotReachAKindThisAppDoesNotKnow() {
-        upgradeRecords(context).edit().remove("done_PACKS").putString("failed_PACKS", "IOException").commit()
-        val pack = put("bootstrap/state/plugins/keys/a/plugin.toml")
-
-        LegacyFixture(old.files, upgradeRecords(context)).upgrade().forsake(Category.PACKS)
-
-        assertFalse(removeReleasedData(context, old.files))
-        assertTrue(pack.exists())
     }
 
     private fun put(path: String) = File(old.files, path).apply {
@@ -141,29 +92,6 @@ class LegacyCleanupTest {
         old.write("CustomSkins/library.json", """[{"id":"a","name":"a","design":{}}]""")
         put("bootstrap/state/plugins/phrase_table/a/plugin.toml")
         put("bootstrap/state/plugins/helpcode/b/plugin.toml")
-        bringOver()
-
-        assertTrue(removeReleasedData(context, old.files))
-    }
-
-    private fun bringOver() = PackStore.at(old.files)
-        .adopt(File(old.files, "bootstrap/state/plugins"), LegacyChoice(emptyMap(), emptyList()))
-
-    @Test
-    fun aPackThatHasNotComeOverKeepsTheOldData() {
-        refused {
-            put("bootstrap/state/plugins/phrase_table/a/plugin.toml")
-            bringOver()
-            put("bootstrap/state/plugins/sound/b/plugin.toml")
-        }
-    }
-
-    @Test
-    fun aPackDeletedInThisAppAfterComingOverDoesNotKeepTheOldData() {
-        record(Category.values().toList())
-        put("bootstrap/state/plugins/phrase_table/a/plugin.toml")
-        bringOver()
-        assertTrue(PackStore.at(old.files).remove(PackKind.PHRASE_TABLE, "a"))
 
         assertTrue(removeReleasedData(context, old.files))
     }

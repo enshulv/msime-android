@@ -35,7 +35,6 @@ class LeftBehindTest {
         )
         old.journal {
             operation("cantonese", "nei", "你")
-            operation("martian", "a", "啊")
             operation("english", "the", "the")
             operation("english", "msime", "Msime", userInserted = 1)
         }
@@ -44,16 +43,7 @@ class LeftBehindTest {
         val listed = old.run().unsupported()
 
         assertEquals(
-            setOf(
-                "looks",
-                "notes:1",
-                "categories:2",
-                "collections:1",
-                "skipped:1",
-                "cantonese:1",
-                "english:1",
-                "voice_models:1"
-            ),
+            setOf("looks", "notes:1", "categories:2", "collections:1", "cantonese:1", "english:1", "voice_models:1"),
             listed
         )
     }

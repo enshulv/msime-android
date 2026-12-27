@@ -1,7 +1,6 @@
 package app.msime.android.upgrade
 
 import android.database.sqlite.SQLiteDatabase
-import app.msime.android.packs.PackKind
 import app.msime.android.settings.MAX_OWN_FILE_JSON_ELEMENTS
 import app.msime.android.settings.boundedJson
 import java.io.File
@@ -29,7 +28,7 @@ private val RESET_STATISTICS = listOf(
 )
 internal const val SETTINGS_UNREADABLE = "old_settings_unreadable"
 private val FROM_SETTINGS = setOf("looks", "custom_translation", "nine_key_symbols", "nine_key_custom")
-private val MOVED_PLUGINS = PackKind.values().map { it.id }.toSet()
+private val MOVED_PLUGINS = setOf("phrase_table", "helpcode")
 private val DEVICE_SYMBOL_LISTS = listOf(
     "platform.android.nine_key_symbols" to "， 。 ？",
     "platform.android.nine_key_digit_symbols" to "+ - * / = % ( ) : @ ， 。 ？ ！"
@@ -44,9 +43,9 @@ private val NOT_YET_BROUGHT_OVER = setOf(
     BROKEN_LIBRARY,
     "skins_unfinished",
     "imported_skins",
+    "plugins",
     "disabled_phrases",
     "collections",
-    "broken_collection",
     "broken_phrase_table",
     "wordbooks",
     "progress",
@@ -63,7 +62,7 @@ private val CARRIED = listOf(
     "bootstrap/state/DictionaryCollections/.*",
     "bootstrap/state/(CommonPhrases|preferences|android-settings|keyboard-feedback|typing-statistics)\\.json",
     "bootstrap/(state|resources)/helpcodes/custom/.*",
-    "bootstrap/state/plugins/(${MOVED_PLUGINS.joinToString("|")})/.*",
+    "bootstrap/state/plugins/(phrase_table|helpcode)/.*",
     "bootstrap/state/CommonPhrases\\.seeded",
     "bootstrap/state/user/custom_translations\\.txt",
     "MSIME/clipboard_history\\.json",
@@ -94,8 +93,6 @@ private val REBUILDABLE = listOf(
     "(.*/)?[^/]*-shm"
 )
 private val ACCOUNTED = (CARRIED + LISTED + REBUILDABLE).map(::Regex)
-
-private val KNOWN_DICTIONARIES = setOf("pinyin", "wubi", "wubi98", "wubixsj", "quick", "english", "cantonese")
 
 internal class LeftBehind(
     private val legacy: LegacyData,
@@ -153,9 +150,7 @@ internal class LeftBehind(
                 counted("habits") { database.rows(HABIT_TABLES) } + counted("typo") { database.rows(TYPO_TABLES) } +
                     counted("selection_counts") { database.rows(listOf("candidate_selection_state")) } +
                     counted("phrase_slots") { database.rows(listOf("quick_phrase_slots")) } +
-                    counted("skipped") {
-                        database.operations().count { it.dictionary !in KNOWN_DICTIONARIES }
-                    } + counted("cantonese") {
+                    counted("cantonese") {
                         database.operations().count { it.dictionary == "cantonese" && !it.deleted }
                     } + counted("english") {
                         database.operations()
@@ -172,8 +167,7 @@ internal class LeftBehind(
     } + counted("categories") {
         objectIn(legacy.commonPhrases)?.optJSONArray("categories").objects().size
     } + counted("collections") {
-        objectIn(legacy.collections)?.optJSONArray("collections").objects()
-            .count { it.opt("enabled") == false && it.optString("kind") != "pinyin" }
+        objectIn(legacy.collections)?.optJSONArray("collections").objects().count { it.opt("enabled") == false }
     }
 
     private fun services(): List<String> = counted("custom_translation") {

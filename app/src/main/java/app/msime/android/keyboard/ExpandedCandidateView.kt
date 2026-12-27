@@ -10,7 +10,6 @@
 package app.msime.android.keyboard
 
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
@@ -21,7 +20,6 @@ import android.os.Looper
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
-import android.view.accessibility.AccessibilityNodeProvider
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import app.msime.android.R
@@ -67,14 +65,11 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         set(value) {
             if (field == value) return
             field = value
-            spoken.changed()
             onPageChanged()
         }
     var comment: (MsimeEngine.Candidate) -> String = { it.annotation }
     var onPageChanged: () -> Unit = {}
     private var pageSize = 20
-    private var shownColumns = 4
-    private var shownRows = ROWS
     var highlighted = -1
         private set
     val pages: CandidatePages
@@ -100,12 +95,6 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
             invalidate()
         }
 
-    private val spoken = SpokenNodes(this, ::spokenCells)
-    var secretField = false
-        set(value) {
-            field = value
-            spoken.changed()
-        }
     private val prevRect = RectF()
     private val nextRect = RectF()
     private val deleteRect = RectF()
@@ -179,26 +168,8 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         updatePageSize()
     }
 
-    private val sideways: Boolean
-        get() = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-
     private fun updatePageSize() {
-        if (sideways && width > 0) {
-            val uprightCell = dp(UPRIGHT_WIDTH) / columns
-            val gridWidth = width - dp(PAGING_COLUMN) - dp(KEY_COLUMN)
-            shownColumns = maxOf(columns, Math.round(gridWidth / uprightCell))
-            shownRows = maxOf(1, (height / dp(TAPPABLE)).toInt())
-        } else {
-            shownColumns = columns
-            shownRows = ROWS
-        }
-        pageSize = shownColumns * shownRows
-    }
-
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        super.onSizeChanged(w, h, oldw, oldh)
-        updatePageSize()
-        if (pages.start(page) == null) page = 0
+        pageSize = columns * ROWS
     }
 
     fun setCandidates(list: List<MsimeEngine.Candidate>?) {
@@ -208,7 +179,6 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         }
         candidates = list ?: ArrayList()
         if (pages.start(page) == null) page = 0
-        spoken.changed()
         invalidate()
     }
 
@@ -221,16 +191,6 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     private fun turnTo(target: Int) {
         page = target
         invalidate()
-    }
-
-    private val wheel = WheelPaging()
-
-    override fun onGenericMotionEvent(event: MotionEvent): Boolean {
-        if (!style.swipePaging || candidates.isEmpty() || !event.isWheelScroll) return super.onGenericMotionEvent(event)
-        val pagesToTurn = wheel.pagesFor(event)
-        val target = page + pagesToTurn
-        if (pagesToTurn != 0 && target in 0 until pageCount) turnTo(target)
-        return true
     }
 
     fun resetPage() {
@@ -246,20 +206,38 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
-        val asked = MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY
-        val height = if (sideways && asked) MeasureSpec.getSize(heightMeasureSpec) else Math.round(dp(264f))
+        val height = Math.round(dp(264f))
         setMeasuredDimension(width, height)
     }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        paint(canvas)
-        spoken.drawn()
-    }
-
-    private fun paint(canvas: Canvas) {
+        val w = width.toFloat()
+        val h = height.toFloat()
+        val headerH = dp(42f)
         canvas.drawColor(colorBg)
-        val grid = if (sideways) drawSideColumns(canvas) else drawHeader(canvas)
+        canvas.drawRect(0f, 0f, w, headerH, headerPaint)
+        canvas.drawRect(0f, headerH, w, headerH + maxOf(1f, dp(1f)), linePaint)
+
+        val btn = dp(42f)
+        prevRect.set(dp(4f), 0f, dp(4f) + btn, headerH)
+        nextRect.set(dp(4f) + btn * 2, 0f, dp(4f) + btn * 3, headerH)
+        deleteRect.set(w - btn * 2 - dp(4f), 0f, w - btn - dp(4f), headerH)
+        closeRect.set(w - btn - dp(4f), 0f, w - dp(4f), headerH)
+        val dimmedIcon = (colorIcon and 0x00FFFFFF) or 0x55000000
+        drawIcon(canvas, iconPrev, prevRect, if (page > 0) colorIcon else dimmedIcon)
+        drawIcon(canvas, iconNext, nextRect, if (page + 1 < pageCount) colorIcon else dimmedIcon)
+        drawIcon(canvas, iconDelete, deleteRect, colorIcon)
+        drawIcon(canvas, iconCollapse, closeRect, colorIcon)
+        drawSingleToggle(canvas, btn, headerH)
+
+        textPaint.color = colorText
+        textPaint.typeface = medium
+        textPaint.textSize = resources.smallTextSize(13f)
+        val fm = textPaint.fontMetrics
+        val pageY = headerH / 2f - (fm.ascent + fm.descent) / 2f
+        canvas.drawText("${page + 1} / $pageCount", dp(4f) + btn * 1.5f, pageY, textPaint)
+
         cells.clear()
         cellIndices.clear()
         if (candidates.isEmpty()) {
@@ -268,23 +246,23 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
             textPaint.color = colorComment
             canvas.drawText(
                 context.getString(R.string.candidates_none),
-                grid.centerX(),
-                if (sideways) grid.centerY() else dp(42f) + (grid.bottom - dp(42f)) / 2f,
+                w / 2f,
+                headerH + (h - headerH) / 2f,
                 textPaint
             )
             return
         }
-        val cellW = grid.width() / shownColumns
-        val cellH = grid.height() / shownRows
+        val gridTop = headerH + maxOf(1f, dp(1f))
+        val gridH = h - gridTop
+        val cellW = w / columns
+        val cellH = gridH / ROWS
         val start = pages.startOf(page)
         val end = pages.end(page)
         for (i in start until end) {
             val local = i - start
-            val row = local / shownColumns
-            val col = local % shownColumns
-            val left = grid.left + col * cellW
-            val top = grid.top + row * cellH
-            val cell = RectF(left, top, grid.left + (col + 1) * cellW, grid.top + (row + 1) * cellH)
+            val row = local / columns
+            val col = local % columns
+            val cell = RectF(col * cellW, gridTop + row * cellH, (col + 1) * cellW, gridTop + (row + 1) * cellH)
             cells.add(cell)
             cellIndices.add(i)
             val candidate = candidates[i]
@@ -337,70 +315,14 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         }
     }
 
-    private fun drawHeader(canvas: Canvas): RectF {
-        val w = width.toFloat()
-        val headerH = dp(42f)
-        canvas.drawRect(0f, 0f, w, headerH, headerPaint)
-        canvas.drawRect(0f, headerH, w, headerH + maxOf(1f, dp(1f)), linePaint)
-
-        val btn = dp(42f)
-        prevRect.set(dp(4f), 0f, dp(4f) + btn, headerH)
-        nextRect.set(dp(4f) + btn * 2, 0f, dp(4f) + btn * 3, headerH)
-        deleteRect.set(w - btn * 2 - dp(4f), 0f, w - btn - dp(4f), headerH)
-        closeRect.set(w - btn - dp(4f), 0f, w - dp(4f), headerH)
-        drawButtons(canvas)
-        val right = deleteRect.left - dp(4f)
-        singleRect.set(right - btn * 1.4f, 0f, right, headerH)
-        drawSingleToggle(canvas)
-        drawPageNumber(canvas, dp(4f) + btn * 1.5f, headerH / 2f)
-        return RectF(0f, headerH + maxOf(1f, dp(1f)), w, height.toFloat())
-    }
-
-    private fun drawSideColumns(canvas: Canvas): RectF {
-        val w = width.toFloat()
-        val h = height.toFloat()
-        val left = dp(PAGING_COLUMN)
-        val right = w - dp(KEY_COLUMN)
-        val line = maxOf(1f, dp(1f))
-        canvas.drawRect(0f, 0f, left, h, headerPaint)
-        canvas.drawRect(right, 0f, w, h, headerPaint)
-        canvas.drawRect(left - line, 0f, left, h, linePaint)
-        canvas.drawRect(right, 0f, right + line, h, linePaint)
-
-        val quarter = h / 4f
-        closeRect.set(right, 0f, w, quarter)
-        deleteRect.set(right, quarter, w, quarter * 2)
-        prevRect.set(right, quarter * 2, w, quarter * 3)
-        nextRect.set(right, quarter * 3, w, h)
-        drawButtons(canvas)
-        singleRect.set(0f, 0f, left - line, maxOf(dp(TAPPABLE), h / 2f))
-        drawSingleToggle(canvas)
-        drawPageNumber(canvas, left / 2f, if (singleCharacters == null) h / 2f else h * 3f / 4f)
-        return RectF(left, 0f, right, h)
-    }
-
-    private fun drawButtons(canvas: Canvas) {
-        val dimmedIcon = (colorIcon and 0x00FFFFFF) or 0x55000000
-        drawIcon(canvas, iconPrev, prevRect, if (page > 0) colorIcon else dimmedIcon)
-        drawIcon(canvas, iconNext, nextRect, if (page + 1 < pageCount) colorIcon else dimmedIcon)
-        drawIcon(canvas, iconDelete, deleteRect, colorIcon)
-        drawIcon(canvas, iconCollapse, closeRect, colorIcon)
-    }
-
-    private fun drawPageNumber(canvas: Canvas, x: Float, middle: Float) {
-        textPaint.color = colorText
-        textPaint.typeface = medium
-        textPaint.textSize = resources.smallTextSize(13f)
-        val fm = textPaint.fontMetrics
-        canvas.drawText("${page + 1} / $pageCount", x, middle - (fm.ascent + fm.descent) / 2f, textPaint)
-    }
-
-    private fun drawSingleToggle(canvas: Canvas) {
+    private fun drawSingleToggle(canvas: Canvas, btn: Float, headerH: Float) {
         val active = singleCharacters
         if (active == null) {
             singleRect.setEmpty()
             return
         }
+        val right = deleteRect.left - dp(4f)
+        singleRect.set(right - btn * 1.4f, 0f, right, headerH)
         if (active) {
             paint.color = ColorUtils.compositeColors(colorHighlight, colorBar)
             canvas.drawRoundRect(singleRect, dp(8f), dp(8f), paint)
@@ -410,7 +332,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         textPaint.textSize = sp(14f)
         val label = textPaint.fit(context.getString(R.string.candidates_single), singleRect.width(), sp(10f))
         val fm = textPaint.fontMetrics
-        canvas.drawText(label, singleRect.centerX(), singleRect.centerY() - (fm.ascent + fm.descent) / 2f, textPaint)
+        canvas.drawText(label, singleRect.centerX(), headerH / 2f - (fm.ascent + fm.descent) / 2f, textPaint)
     }
 
     private fun drawIcon(canvas: Canvas, drawable: Drawable?, area: RectF, color: Int) {
@@ -424,53 +346,6 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
             Math.round(area.centerY() + half)
         )
         drawable.draw(canvas)
-    }
-
-    override fun getAccessibilityNodeProvider(): AccessibilityNodeProvider = spoken
-
-    override fun dispatchHoverEvent(event: MotionEvent): Boolean =
-        spoken.hover(event) || super.dispatchHoverEvent(event)
-
-    private fun spokenCells(): List<SpokenNode> {
-        val hidden = withheldFromSpeech(context, secretField)
-        val words = cells.zip(cellIndices).mapNotNull { (cell, index) ->
-            val candidate = candidates.getOrNull(index) ?: return@mapNotNull null
-            val note = if (showComment) comment(candidate) else ""
-            val said = listOf(candidate.label, note).filter { it.isNotEmpty() }.joinToString("，")
-            SpokenNode(
-                bounds = cell,
-                name = if (hidden) context.getString(R.string.key_spoken_hidden) else said,
-                click = { listener?.onCandidateSelected(index) },
-                longClick = if (hidden) null else ({ pressLong(index, cell) }),
-                selected = index == highlighted,
-                content = listOf(candidate.text, said)
-            )
-        }
-        val buttons = listOfNotNull(
-            button(prevRect, page > 0, R.string.candidates_spoken_previous) { turnTo(page - 1) },
-            button(nextRect, page + 1 < pageCount, R.string.candidates_spoken_next) { turnTo(page + 1) },
-            button(singleRect, true, R.string.candidates_single, singleCharacters == true) {
-                onSingleCharacters(singleCharacters != true)
-            },
-            button(deleteRect, true, R.string.key_spoken_delete) { listener?.onBackspace() },
-            button(closeRect, true, R.string.candidates_spoken_collapse) { listener?.onClose() }
-        )
-        return buttons + words
-    }
-
-    private fun button(
-        area: RectF,
-        shown: Boolean,
-        name: Int,
-        selected: Boolean = false,
-        press: () -> Unit
-    ): SpokenNode? = SpokenNode(area, context.getString(name), press, selected = selected)
-        .takeIf { shown && !area.isEmpty }
-
-    private fun pressLong(index: Int, cell: RectF) {
-        val origin = IntArray(2).also(::getLocationOnScreen)
-        val word = candidates.getOrNull(index) ?: return
-        listener?.onCandidateLongPress(index, word.text, origin[0] + cell.centerX(), origin[1] + cell.centerY())
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -563,10 +438,6 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
 
     private companion object {
         const val ROWS = 5
-        const val TAPPABLE = 43.5f
-        const val PAGING_COLUMN = 56f
-        const val KEY_COLUMN = 64f
-        const val UPRIGHT_WIDTH = 411f
         const val MAX_TEXT_CELL_SHARE = 0.65f
         const val BUTTON_NONE = 0
         const val BUTTON_PREV = 1

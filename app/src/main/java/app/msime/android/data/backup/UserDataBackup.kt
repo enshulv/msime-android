@@ -8,15 +8,8 @@ import app.msime.android.engine.useUserData
 import java.io.File
 import java.util.concurrent.Executor
 
-class UserDataBackup(
-    private val directory: File,
-    private val engineThread: Executor,
-    private val awaitingImport: File? = null
-) : UserDataPort {
-    override fun clear(): Boolean {
-        val dropped = awaitingImport == null || !awaitingImport.exists() || awaitingImport.delete()
-        return onStore { it.clearUserData() } && dropped
-    }
+class UserDataBackup(private val directory: File, private val engineThread: Executor) : UserDataPort {
+    override fun clear(): Boolean = onStore { it.clearUserData() }
 
     override fun export(directory: File): Boolean =
         onStore { it.exportUserData(File(directory, SNAPSHOT).absolutePath) }

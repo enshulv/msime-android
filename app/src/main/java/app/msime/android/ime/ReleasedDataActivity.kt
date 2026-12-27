@@ -61,10 +61,8 @@ private val COUNTED = mapOf(
     "clipboard_categories" to R.string.released_data_clipboard_categories,
     "voice_models" to R.string.released_data_voice_models,
     "broken_phrase_table" to R.string.released_data_broken_phrase_table,
-    "packs_off" to R.string.released_data_packs_off,
-    "phrase_tables_merged" to R.string.released_data_phrase_tables_merged,
-    "broken_collection" to R.string.released_data_broken_collection,
     "broken_helpcode_pack" to R.string.released_data_broken_helpcode_pack,
+    "phrase_positions" to R.string.released_data_phrase_positions,
     "nine_key_symbols" to R.string.released_data_nine_key_symbols,
     "pending_restore" to R.string.released_data_pending_restore,
     "corrupt_backup" to R.string.released_data_corrupt_backup,
@@ -149,10 +147,8 @@ class ReleasedDataActivity : SubPageActivity() {
         } else if (missing.isNotEmpty()) {
             line(getString(R.string.released_data_partly))
         }
-        val unforsaken = upgrade.unforsaken()
         val notCarried = upgrade.failures().map { (category, reason) -> failure(upgrade, category, reason) } + missing
-        for (category in unforsaken) line(failure(upgrade, category, upgrade.failures().getValue(category)))
-        for (item in missing) line(item)
+        for (item in notCarried) line(item)
         val notices = upgrade.notices().filterNot { it.startsWith("phrases_") || it.startsWith("translation_entries:") }
         for (notice in notices.sorted()) line(describe(upgrade, notice))
         for (note in phraseNotes(this, upgrade) + translationNotes(this, upgrade)) line(note)
@@ -165,7 +161,7 @@ class ReleasedDataActivity : SubPageActivity() {
                 )
             }
         }
-        if (unforsaken.isNotEmpty() || upgrade.skipped() > 0) {
+        if (failed.isNotEmpty() || upgrade.skipped() > 0) {
             button(R.string.released_data_retry) {
                 upgrade.retry()
                 show()
@@ -177,38 +173,19 @@ class ReleasedDataActivity : SubPageActivity() {
                 show()
             }
         }
+        if (upgrade.unsupported().any { it.startsWith("disabled_phrases:") }) {
+            button(R.string.released_data_add_phrases) { addPhrases() }
+        }
         button(R.string.released_data_import) { picker.launch(arrayOf("*/*")) }
-        if (released) offerRemoval(upgrade, failed.isNotEmpty(), notCarried)
+        if (released) offerRemoval(failed.isNotEmpty(), notCarried)
     }
 
-    private fun offerRemoval(upgrade: LegacyUpgrade, incomplete: Boolean, notCarried: List<String>) {
-        val unforsaken = upgrade.unforsaken()
-        if (unforsaken.isNotEmpty()) {
-            line(getString(R.string.released_data_retry_first))
-            for (category in unforsaken) {
-                button(getString(R.string.released_data_forsake, getString(categoryName(category)))) {
-                    confirmForsaking(upgrade, category)
-                }
-            }
-        } else if (keepsReleasedContent(this)) {
+    private fun offerRemoval(incomplete: Boolean, notCarried: List<String>) {
+        if (keepsReleasedContent(this)) {
             line(getString(R.string.released_data_kept_for_later))
         } else {
             button(R.string.released_data_remove) { confirmRemoval(incomplete, notCarried) }
         }
-    }
-
-    private fun confirmForsaking(upgrade: LegacyUpgrade, category: Category) {
-        val name = getString(categoryName(category))
-        val held = upgrade.held(category)?.toString() ?: getString(R.string.released_data_uncounted)
-        MaterialAlertDialogBuilder(this)
-            .setTitle(getString(R.string.released_data_forsake, name))
-            .setMessage(getString(R.string.released_data_forsake_confirm, name, held))
-            .setNegativeButton(R.string.released_data_cancel, null)
-            .setPositiveButton(R.string.released_data_forsake_yes) { _, _ ->
-                upgrade.forsake(category)
-                show()
-            }
-            .show()
     }
 
     private fun failure(upgrade: LegacyUpgrade, category: Category, reason: String): String = if (reason == CRASHED) {
@@ -244,10 +221,8 @@ class ReleasedDataActivity : SubPageActivity() {
         column.addView(view)
     }
 
-    private fun button(label: Int, action: () -> Unit) = button(getString(label), action)
-
-    private fun button(label: String, action: () -> Unit) {
-        val view = Ui.button(this, label, false)
+    private fun button(label: Int, action: () -> Unit) {
+        val view = Ui.button(this, getString(label), false)
         view.setOnClickListener { action() }
         column.addView(view)
     }
@@ -309,6 +284,30 @@ class ReleasedDataActivity : SubPageActivity() {
         }.start()
     }
 
+    private fun addPhrases() {
+        Thread {
+            val target = runCatching { releasedDataTarget(applicationContext) }.getOrElse { error ->
+                main.post { cannotPrepare(error.javaClass.simpleName) }
+                return@Thread
+            }
+            main.post(object : Runnable {
+                override fun run() {
+                    var added = false
+                    if (!UpgradeGate.applyIfFree {
+                            added =
+                                releasedUpgradeHere(this@ReleasedDataActivity).bringDisabledPhrases(target)
+                        }
+                    ) {
+                        main.postDelayed(this, RETRY_MILLIS)
+                        return
+                    }
+                    target.close()
+                    report(if (added) ImportResult.IMPORTED else ImportResult.FAILED)
+                }
+            })
+        }.start()
+    }
+
     private fun cannotPrepare(reason: String) {
         Toast.makeText(this, getString(R.string.released_data_cannot_prepare, reason), Toast.LENGTH_LONG).show()
     }
@@ -328,6 +327,15 @@ class ReleasedDataActivity : SubPageActivity() {
         val kind = item.substringBefore(':')
         val raw = item.substringAfter(':')
         val detail = if (raw == "?") getString(R.string.released_data_uncounted) else raw
+        if (kind == "disabled_phrases") {
+            val names = upgrade.disabledTableNames().joinToString(getString(R.string.released_data_name_gap))
+            val text = if (upgrade.phraseTablesUnsorted()) {
+                R.string.released_data_unsorted_phrases
+            } else {
+                R.string.released_data_disabled_phrases
+            }
+            return getString(text, detail, names)
+        }
         COUNTED[kind]?.let { return getString(it, detail) }
         PLAIN[item.removeSuffix(":?")]?.let { return getString(it) }
         return when {

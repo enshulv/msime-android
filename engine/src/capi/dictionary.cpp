@@ -8,7 +8,6 @@
 #include "pipeline/learning_ops.h"
 
 #include <algorithm>
-#include <limits>
 #include <map>
 
 using namespace msime;
@@ -218,9 +217,6 @@ const char *msime_dictionary_browse(MsimeSession *session, int kind, const char 
 const char *msime_dictionary_save(MsimeSession *session, int kind, const char *old_key, const char *old_text,
                                   const char *word, const char *typed, long long weight) {
     if (!session || !word || !typed) return "";
-    if (weight > std::numeric_limits<int32_t>::max()) {
-        return reply(*session, outcome_line(EntryError::WeightTooLarge));
-    }
     const Validated entry = validated(session->pinyin, static_cast<DictionaryKind>(kind), word, typed);
     if (entry.error != EntryError::None) {
         return reply(*session, outcome_line(entry.error, entry.characters, entry.syllables));
@@ -283,22 +279,15 @@ const char *msime_phrase_browse(MsimeSession *session, const char *query, int wh
 int msime_phrase_save(MsimeSession *session, const char *old_code, const char *old_text, const char *code,
                       const char *text, long long weight) {
     if (!session || !code || !text) return static_cast<int>(EntryError::Missing);
-    if (weight < std::numeric_limits<int32_t>::min() || weight > std::numeric_limits<int32_t>::max()) {
-        return static_cast<int>(EntryError::WeightTooLarge);
-    }
     const PhraseBody phrase = read_phrase(code, text);
     if (phrase.error != EntryError::None) return static_cast<int>(phrase.error);
     std::optional<PhraseKey> old;
     if (old_code && old_text) old = PhraseKey{old_code, old_text};
+    const int64_t chosen = weight < 0 ? QuickPhrases::kDefaultWeight : weight;
     const EntryError error =
-        save_phrase(session->data->phrases(), old, {phrase.code, phrase.text, weight}, now(*session));
+        save_phrase(session->data->phrases(), old, {phrase.code, phrase.text, chosen}, now(*session));
     session->session.refresh();
     return static_cast<int>(error);
-}
-
-int msime_phrase_save_unweighted(MsimeSession *session, const char *old_code, const char *old_text, const char *code,
-                                 const char *text) {
-    return msime_phrase_save(session, old_code, old_text, code, text, QuickPhrases::kDefaultWeight);
 }
 
 int msime_phrase_delete(MsimeSession *session, const char *code, const char *text) {
