@@ -30,7 +30,9 @@ interface KeyboardPanel {
 
     val listedInMenu: Boolean get() = true
 
-    val asTallAsKeyboardUpright: Boolean get() = true
+    val asTallAsKeyboard: Boolean get() = true
+
+    val leastHeight: Int get() = 0
 
     fun available(): Boolean = true
 
