@@ -5,6 +5,7 @@
 package app.msime.android.panels
 
 import android.content.Context
+import android.content.res.Configuration
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -19,7 +20,8 @@ import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 
 class UnifiedPanelView(context: Context, onTab: (PanelTab) -> Unit) : LinearLayout(context) {
-    val picker = PanelView(context)
+    private val sideways = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val picker = PanelView(context, sideways)
     val clips = ClipboardPanel(context)
 
     private val tabs = LinearLayout(context)
@@ -28,7 +30,7 @@ class UnifiedPanelView(context: Context, onTab: (PanelTab) -> Unit) : LinearLayo
             setText(title(tab))
             gravity = Gravity.CENTER
             isSingleLine = true
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, TITLE.toFloat())
             setOnClickListener { onTab(tab) }
         }
     }
@@ -36,18 +38,36 @@ class UnifiedPanelView(context: Context, onTab: (PanelTab) -> Unit) : LinearLayo
     private var selected = PanelTab.EMOJI
 
     init {
-        orientation = VERTICAL
+        val column = if (sideways) LinearLayout(context).also { it.orientation = VERTICAL } else this
+        column.orientation = VERTICAL
         for (view in tabViews.values) {
-            tabs.addView(view, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+            val share = if (sideways) maxOf(SHORT_TITLE, view.text.length) else 1
+            tabs.addView(view, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, share.toFloat()))
+            if (sideways) shrinkToFit(view)
         }
-        addView(tabs, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(TAB_HEIGHT)))
+        column.addView(tabs, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(TAB_HEIGHT)))
         clips.embed()
         notice.gravity = Gravity.CENTER
         notice.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
         val content = FrameLayout(context)
         for (child in listOf(picker, clips, notice)) content.addView(child, fill())
-        addView(content, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        column.addView(content, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        if (sideways) standColumns(column)
         applyColors()
+    }
+
+    private fun shrinkToFit(title: TextView) {
+        title.isSingleLine = false
+        title.maxLines = 1
+        title.setAutoSizeTextTypeUniformWithConfiguration(SMALLEST_TITLE, TITLE, 1, TypedValue.COMPLEX_UNIT_SP)
+    }
+
+    private fun standColumns(middle: View) {
+        orientation = HORIZONTAL
+        clips.hideActionKeys()
+        addView(picker.categories, LinearLayout.LayoutParams(dp(CATEGORY_WIDTH), ViewGroup.LayoutParams.MATCH_PARENT))
+        addView(middle, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+        addView(picker.actionKeys, LinearLayout.LayoutParams(dp(ACTION_WIDTH), ViewGroup.LayoutParams.MATCH_PARENT))
     }
 
     fun select(tab: PanelTab) {
@@ -55,6 +75,7 @@ class UnifiedPanelView(context: Context, onTab: (PanelTab) -> Unit) : LinearLayo
         val clipboard = tab == PanelTab.CLIPBOARD
         picker.visibility = if (clipboard) View.GONE else View.VISIBLE
         clips.visibility = if (clipboard) View.VISIBLE else View.GONE
+        if (sideways && clipboard) picker.categories.visibility = View.GONE
         styleTabs()
     }
 
@@ -109,6 +130,11 @@ class UnifiedPanelView(context: Context, onTab: (PanelTab) -> Unit) : LinearLayo
 
     private companion object {
         const val TAB_HEIGHT = 44
+        const val TITLE = 14
+        const val SMALLEST_TITLE = 10
+        const val SHORT_TITLE = 3
+        const val CATEGORY_WIDTH = 56
+        const val ACTION_WIDTH = 64
         const val COLUMNS = 6
         const val KAOMOJI_COLUMNS = 3
     }

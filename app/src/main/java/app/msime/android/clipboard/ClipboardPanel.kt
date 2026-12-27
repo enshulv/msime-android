@@ -170,6 +170,10 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
         closeView.visibility = View.GONE
     }
 
+    fun hideActionKeys() {
+        actionBar.visibility = View.GONE
+    }
+
     fun setListener(listener: Listener?) {
         this.listener = listener
     }

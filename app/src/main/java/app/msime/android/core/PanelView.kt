@@ -16,6 +16,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.os.Handler
 import android.os.Looper
 import android.util.TypedValue
@@ -23,14 +24,17 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import app.msime.android.R
+import app.msime.android.keyboard.fit
 import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 
-class PanelView(context: Context) : LinearLayout(context) {
+class PanelView(context: Context, private val sideways: Boolean = false) : LinearLayout(context) {
     interface Listener {
         fun onItemTap(index: Int, text: String)
         fun onItemLongPress(index: Int, text: String)
@@ -51,11 +55,13 @@ class PanelView(context: Context) : LinearLayout(context) {
     private var regular: Typeface = Typeface.DEFAULT
     private var medium: Typeface = Typeface.DEFAULT_BOLD
 
-    private val tabScroll: HorizontalScrollView
+    private val tabScroll: FrameLayout
     private val tabBar: LinearLayout
     private val tabViews = ArrayList<TextView>()
     private val pageView: PickerPageView
     private val actionBar: LinearLayout
+    val categories: View get() = tabScroll
+    val actionKeys: View get() = actionBar
     private var listener: Listener? = null
     private var selectedTab = 0
 
@@ -64,23 +70,26 @@ class PanelView(context: Context) : LinearLayout(context) {
         orientation = VERTICAL
         setBackgroundColor(colorBg)
 
-        tabScroll = HorizontalScrollView(context)
+        tabScroll = if (sideways) ScrollView(context) else HorizontalScrollView(context)
         tabScroll.isHorizontalScrollBarEnabled = false
+        tabScroll.isVerticalScrollBarEnabled = false
         tabBar = LinearLayout(context)
-        tabBar.orientation = HORIZONTAL
+        tabBar.orientation = if (sideways) VERTICAL else HORIZONTAL
         tabBar.gravity = Gravity.CENTER_VERTICAL
-        tabBar.setPadding(dp(6f), 0, dp(6f), 0)
+        if (!sideways) tabBar.setPadding(dp(6f), 0, dp(6f), 0)
         tabScroll.addView(tabBar)
-        addView(tabScroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44f)))
+        if (!sideways) addView(tabScroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44f)))
 
         pageView = PickerPageView(context)
         addView(pageView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
         actionBar = LinearLayout(context)
-        actionBar.orientation = HORIZONTAL
-        actionBar.setPadding(dp(6f), dp(2f), dp(6f), dp(4f))
-        actionBar.gravity = Gravity.CENTER_VERTICAL
-        addView(actionBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50f)))
+        actionBar.orientation = if (sideways) VERTICAL else HORIZONTAL
+        if (!sideways) {
+            actionBar.setPadding(dp(6f), dp(2f), dp(6f), dp(4f))
+            actionBar.gravity = Gravity.CENTER_VERTICAL
+            addView(actionBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50f)))
+        }
         buildActionBar()
     }
 
@@ -99,9 +108,14 @@ class PanelView(context: Context) : LinearLayout(context) {
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
         tv.typeface = medium
         tv.gravity = Gravity.CENTER
-        tv.background = pill(colorKey, dp(8f))
+        val face = pill(colorKey, dp(8f))
+        tv.background = if (sideways) InsetDrawable(face, 0, dp(2f), 0, dp(2f)) else face
         tv.setOnClickListener { action() }
-        val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, weight)
+        val lp = if (sideways) {
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+        } else {
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, weight)
+        }
         lp.setMargins(dp(4f), 0, dp(4f), 0)
         actionBar.addView(tv, lp)
     }
@@ -147,10 +161,12 @@ class PanelView(context: Context) : LinearLayout(context) {
             tab.typeface = medium
             tab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             tab.gravity = Gravity.CENTER
-            tab.setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
+            val side = if (sideways) dp(2f) else dp(12f)
+            tab.setPadding(side, dp(8f), side, dp(8f))
             tab.isSingleLine = true
             tab.minHeight = dp(44f)
             tab.minWidth = dp(44f)
+            if (sideways) shrinkToFit(tab)
             tab.setOnClickListener {
                 selectTab(index)
                 listener?.onTabSelected(index)
@@ -158,13 +174,19 @@ class PanelView(context: Context) : LinearLayout(context) {
             tabBar.addView(
                 tab,
                 LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
+                    if (sideways) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT,
+                    if (sideways) dp(44f) else ViewGroup.LayoutParams.WRAP_CONTENT
                 )
             )
             tabViews.add(tab)
         }
         updateTabColors()
+    }
+
+    private fun shrinkToFit(name: TextView) {
+        name.isSingleLine = false
+        name.maxLines = 1
+        name.setAutoSizeTextTypeUniformWithConfiguration(SMALLEST_NAME, NAME, 1, TypedValue.COMPLEX_UNIT_SP)
     }
 
     fun selectTab(index: Int) {
@@ -196,6 +218,15 @@ class PanelView(context: Context) : LinearLayout(context) {
         return d
     }
 
+    private companion object {
+        const val CELL = 52f
+        const val NAME = 14
+        const val SMALLEST_NAME = 9
+        const val FEWEST_COLUMNS = 3
+        const val WIDE_CELL = 137f
+        const val WIDE_ENTRY_COLUMNS = 3
+    }
+
     private inner class PickerPageView(context: Context) : View(context) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -206,6 +237,7 @@ class PanelView(context: Context) : LinearLayout(context) {
         private val cells = ArrayList<RectF>()
         private val cellIndices = ArrayList<Int>()
         private var columns = 6
+        private var wanted = 6
         private var rows = 4
         private var page = 0
         private var pageSize = 24
@@ -234,7 +266,8 @@ class PanelView(context: Context) : LinearLayout(context) {
         }
 
         fun setColumns(columns: Int) {
-            this.columns = maxOf(3, minOf(10, columns))
+            wanted = maxOf(FEWEST_COLUMNS, minOf(10, columns))
+            fitColumns(width)
             recomputePageSize()
             invalidate()
         }
@@ -255,7 +288,17 @@ class PanelView(context: Context) : LinearLayout(context) {
         override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
             super.onSizeChanged(w, h, oldw, oldh)
             rows = maxOf(1, Math.round((h - dp(6f)) / dp(46f)))
+            fitColumns(w)
             recomputePageSize()
+        }
+
+        private fun fitColumns(w: Int) {
+            columns = if (sideways && w > 0) {
+                val cell = if (wanted <= WIDE_ENTRY_COLUMNS) WIDE_CELL else CELL
+                maxOf(FEWEST_COLUMNS, Math.round(w / dp(cell)))
+            } else {
+                wanted
+            }
         }
 
         private fun recomputePageSize() {
@@ -268,7 +311,7 @@ class PanelView(context: Context) : LinearLayout(context) {
             val w = width.toFloat()
             val h = height.toFloat()
             val cellW = w / columns
-            val cellH = dp(46f)
+            val cellH = if (sideways) minOf(dp(46f), h / rows) else dp(46f)
             val gridH = rows * cellH
             val top = maxOf(0f, (h - gridH - dp(6f)) / 2f)
             cells.clear()
@@ -308,7 +351,8 @@ class PanelView(context: Context) : LinearLayout(context) {
                 }
                 textPaint.textSize = sp(size)
                 val fm = textPaint.fontMetrics
-                canvas.drawText(text, cell.centerX(), cell.centerY() - (fm.ascent + fm.descent) / 2f, textPaint)
+                val shown = if (sideways) textPaint.fit(text, cellW - dp(4f), sp(SMALLEST_NAME.toFloat())) else text
+                canvas.drawText(shown, cell.centerX(), cell.centerY() - (fm.ascent + fm.descent) / 2f, textPaint)
             }
             val pages = pageCount()
             if (pages > 1) {
