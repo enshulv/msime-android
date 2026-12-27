@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import app.msime.android.credentials.CredentialEditor
 import app.msime.android.credentials.CredentialVault
+import app.msime.android.data.backup.BackupScratch
 import app.msime.android.net.DiagnosticNetLog
 import app.msime.android.net.NetClient
 import app.msime.android.services.Backups
@@ -50,7 +51,7 @@ object SyncServices {
             backup = Backups.create(context, SecretBindings(credentials, settings)),
             identity = DeviceIdentity(File(directory, "device_id")),
             journal = SyncJournal(File(directory, "last_failure")),
-            scratch = File(context.cacheDir, "sync"),
+            scratch = BackupScratch(context.cacheDir).syncDirectory,
             deviceName = Build.MODEL,
             connect = { cancellation -> { request -> client.execute(request, cancellation) } },
             clock = System::currentTimeMillis,

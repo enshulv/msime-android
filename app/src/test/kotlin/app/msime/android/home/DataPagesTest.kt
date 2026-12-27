@@ -1,6 +1,8 @@
 package app.msime.android.home
 
 import android.content.Context
+import app.msime.android.R
+import app.msime.android.data.backup.Written
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -52,6 +54,16 @@ class DataPagesTest {
         assertTrue(stuck.resolve("held").apply { parentFile!!.mkdirs() }.createNewFile())
         val screen = clearUserData().screen()
         assertTrue(screen.toString(), screen.any { "没有清干净" in it })
+    }
+
+    @Test
+    fun anExportThatLeftSkinsOutSaysHowMany() {
+        val complete = context.describeExport(Written())
+        val short = context.describeExport(Written(skinsLeftOut = 2))
+
+        assertEquals(context.getString(R.string.backup_exported), complete)
+        assertTrue("2 套皮肤" in short)
+        assertEquals(context.getString(R.string.backup_export_failed), context.describeExport(null))
     }
 
     @Test

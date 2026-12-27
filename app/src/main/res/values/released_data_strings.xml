@@ -79,7 +79,7 @@
     <string name="released_data_skin_choices">浅色和深色键盘各用哪套皮肤</string>
     <string name="released_data_backup_skins">备份里有 %1$s 套皮肤没有带过来</string>
     <string name="released_data_skins_waiting">皮肤已搬过来，键盘上还不能使用</string>
-    <string name="released_data_backup_skins_brought">备份里的 %1$s 套皮肤已搬过来，键盘上还不能使用</string>
+    <string name="released_data_backup_skins_brought">备份里的 %1$s 套皮肤已搬过来，键盘上还不能使用。旧版备份不含皮肤里的照片，要保留照片请直接覆盖安装或重新选图</string>
     <string name="released_data_broken_skins">旧版皮肤库读不出来，里面的皮肤没有接过来，原文件没动</string>
     <string name="released_data_skins_skipped">皮肤有 %1$s 个读不出来或放不下，没有接过来</string>
     <string name="released_data_imported_skins">导入的候选窗皮肤 %1$s 个没有接过来</string>

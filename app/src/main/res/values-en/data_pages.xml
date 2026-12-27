@@ -65,6 +65,9 @@
     <string name="sync_interval">Automatic upload interval (minutes, 0 for manual)</string>
     <string name="sync_keep">Snapshots to keep</string>
     <string name="sync_models">Include models in snapshots</string>
+    <string name="sync_uploaded_without_skins">Uploaded, but %1$d skins could not be read and are not in the snapshot.</string>
+    <string name="sync_skins">Include skins in snapshots</string>
+    <string name="sync_skins_note">Each skin with a photo adds about 0.5 MB, and every upload sends the whole package.</string>
     <string name="sync_test">Test connection</string>
     <string name="sync_upload">Upload now</string>
     <string name="sync_devices">Refresh devices</string>
@@ -119,4 +122,10 @@
     <string name="credential_reset_done">Keys cleared. Enter them again.</string>
     <string name="credential_reset_failed">The keys could not be cleared</string>
     <string name="section_credentials_entry">Keys</string>
+    <string name="content_skins">skins</string>
+    <string name="backup_step_skins">skins</string>
+    <string name="backup_holds_skins">A backup holds every skin under My skins, with its photo.</string>
+    <string name="backup_exported_without_skins">Exported, but %1$d skins could not be read and are not in the backup.</string>
+    <string name="backup_skins_unread">%1$d skins could not be read and were not added.</string>
+    <string name="backup_skins_over_limit">%1$d skins did not fit under the limit of %2$d and were not added.</string>
 </resources>
