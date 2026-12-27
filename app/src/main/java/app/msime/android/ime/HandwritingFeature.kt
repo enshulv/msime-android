@@ -68,6 +68,7 @@ class HandwritingFeature(
     private val holder = FrameLayout(context)
     private var actions: KeyboardPanel.Actions? = null
     private var session: HandwritingSession? = null
+    private var board: HandwritingPanel? = null
     private var watch: AutoCloseable? = null
 
     override val title: String get() = context.getString(R.string.handwriting_title)
@@ -95,12 +96,18 @@ class HandwritingFeature(
         }
         panel.listener = listener(opened)
         panel.showMarks(host::mark)
+        board = panel
         panel.render(opened.state)
         holder.removeAllViews()
         holder.addView(panel, FrameLayout.LayoutParams(MATCH, MATCH))
     }
 
+    override fun marksChanged() {
+        board?.showMarks(host::mark)
+    }
+
     override fun closed() {
+        board = null
         watch?.close()
         watch = null
         session?.listener = null

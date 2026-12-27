@@ -45,6 +45,8 @@ class KeyboardChrome(
         fun closePanels()
 
         fun hideKeyboard()
+
+        fun marksChanged() {}
     }
 
     private val toolbarSettings = ToolbarSettings(settings)

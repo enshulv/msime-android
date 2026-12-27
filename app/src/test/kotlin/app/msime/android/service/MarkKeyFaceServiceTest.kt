@@ -375,4 +375,63 @@ class MarkKeyFaceServiceTest {
         listOf(",", ".", "?", "!"),
         handwritingKeys(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
     )
+
+    private fun japaneseFullWidth(): ServiceHarness {
+        put(SettingKeys.AndroidFullWidth.STORAGE, true)
+        return japanese()
+    }
+
+    @Test
+    fun theJapaneseCornerHintsUnderFullWidthAreWhatSwipingTypes() {
+        val keyboard = japaneseFullWidth()
+        assertTrue("？" in keyboard.textsOn(KeyAction.Letter('m')))
+        assertEquals("？", keyboard.swipedDown('m'))
+    }
+
+    @Test
+    fun theJapaneseBubbleUnderFullWidthShowsFullWidth() {
+        val offered = japaneseFullWidth().offeredByHolding('k')
+        assertTrue(offered.toString(), "［" in offered && "[" !in offered)
+    }
+
+    private fun handwriting(): Pair<ServiceHarness, HandwritingPanel> {
+        put(SettingKeys.AndroidHandwritingEnabled.STORAGE, true)
+        val keyboard = ServiceHarness()
+        val panel = keyboard.service.panelHost.available.single { it.title == "手写" }
+        keyboard.openSurface(Surface.Custom(panel))
+        return keyboard to (panel.view as ViewGroup).getChildAt(0) as HandwritingPanel
+    }
+
+    private fun HandwritingPanel.shows(mark: String) =
+        everyView(this).filterIsInstance<TextView>().any { it.text.toString() == mark }
+
+    @Test
+    fun theHandwritingKeysFollowTheToolbarPunctuationSwitch() {
+        put("android.toolbar_items", "punct")
+        val (keyboard, writing) = handwriting()
+        assertTrue(writing.shows("，"))
+        keyboard.tool("中英标点")
+        assertTrue(writing.shows(",") && !writing.shows("，"))
+    }
+
+    private fun microsoftShuangpin(): ServiceHarness {
+        put(SettingKeys.InputSchema.STORAGE, ChineseScheme.SHUANGPIN.stored)
+        put("shuangpin_scheme", 3)
+        return ServiceHarness()
+    }
+
+    @Test
+    fun theShuangpinSemicolonKeyShowsTheMarkItTypesWhenNothingIsComposed() {
+        val keyboard = microsoftShuangpin()
+        assertEquals("；", keyboard.face(KeyAction.Punctuation(';')))
+        assertEquals("；", keyboard.pressed(';'))
+    }
+
+    @Test
+    fun theShuangpinSemicolonKeyShowsItsLetterWhileComposing() {
+        val keyboard = microsoftShuangpin()
+        keyboard.type("b")
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        assertEquals(";", keyboard.face(KeyAction.Punctuation(';')))
+    }
 }
