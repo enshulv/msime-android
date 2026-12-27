@@ -107,6 +107,8 @@ class KeyboardView : View {
     private var swipeTable = SwipeTable(emptyMap())
     private var chinesePunctuation = true
     private var fullWidth = false
+    private var markFaces: Map<Char, String> = emptyMap()
+    private var literalField = false
 
     private var keyPopup: KeyPopup? = null
     private lateinit var settings: SettingsStore
@@ -390,7 +392,7 @@ class KeyboardView : View {
                 }
 
                 if ("emoji_comma" == key.icon) {
-                    drawEmojiComma(canvas, drawRect)
+                    drawEmojiComma(canvas, drawRect, printed(key))
                     continue
                 }
                 if ("shift" == key.icon && composingChinese) {
@@ -429,7 +431,7 @@ class KeyboardView : View {
                 textPaint.typeface = regularTypeface
                 val cx = drawRect.centerX()
                 val cy = drawRect.centerY()
-                var label = key.label
+                var label = printed(key)
                 if (isSpace) label = languageLabel
                 if (namesLanguage(key)) label = languageBadge
                 if (shiftActive) label = shifted(key.action, label)
@@ -468,7 +470,7 @@ class KeyboardView : View {
         }
     }
 
-    private fun drawEmojiComma(canvas: Canvas, rect: RectF) {
+    private fun drawEmojiComma(canvas: Canvas, rect: RectF, mark: String) {
         val mood = iconMood
         if (mood != null) {
             val size = dp(18f)
@@ -487,7 +489,7 @@ class KeyboardView : View {
         textPaint.typeface = regularTypeface
         textPaint.textSize = sp(18f)
         val fm = textPaint.fontMetrics
-        canvas.drawText("，", rect.centerX(), rect.bottom - dp(8f) - fm.descent, textPaint)
+        canvas.drawText(mark, rect.centerX(), rect.bottom - dp(8f) - fm.descent, textPaint)
     }
 
     private fun drawIcon(canvas: Canvas, icon: String, rect: RectF, color: Int) {
@@ -695,13 +697,40 @@ class KeyboardView : View {
         is SwipeOutput.Literal -> output.text
     }
 
-    val showsChineseMarks: Boolean get() = chinesePunctuation
+    fun setMarkFaces(faces: Map<Char, String>, literalField: Boolean) {
+        markFaces = faces
+        this.literalField = literalField
+        invalidate()
+    }
 
-    private fun typedForm(symbol: String): String = if (chinesePunctuation) ChineseMarks.face(symbol) else symbol
+    fun markFace(mark: Char): String? = markFaces[mark]
+
+    fun facesForShots(inputType: Int): String {
+        val keys = rows.flatten()
+        fun faceOf(ascii: Char) = keys.firstOrNull { it.action == KeyAction.Punctuation(ascii) }?.let(::printed)
+        return org.json.JSONObject()
+            .put("keys", org.json.JSONArray(keys.map(::printed)))
+            .put("comma", faceOf(',') ?: "")
+            .put("period", faceOf('.') ?: "")
+            .put("badge", languageBadge)
+            .put("inputType", inputType)
+            .toString()
+    }
+
+    val showsChineseMarks: Boolean get() = markFace('.')?.let { it == ChineseMarks.face(".") } ?: cornersChinese
+
+    private val cornersChinese: Boolean get() = chinesePunctuation && !literalField
+
+    private fun typedForm(symbol: String): String = if (cornersChinese) ChineseMarks.face(symbol) else symbol
+
+    private fun printed(key: KeyboardLayouts.Key): String {
+        val mark = (key.action as? KeyAction.Punctuation)?.ascii
+        return mark?.takeIf { it == ',' || it == '.' }?.let(::markFace) ?: key.label
+    }
 
     private fun cornerSymbol(key: KeyboardLayouts.Key): String {
         val action = key.action as? KeyAction.Letter ?: return key.subLabel
-        return swipeTable.face(action.char.toString(), key.subLabel, chinesePunctuation)
+        return swipeTable.face(action.char.toString(), key.subLabel, cornersChinese)
     }
 
     private fun symbolSwipe(): Int? = when (swipeSymbolDirection) {
@@ -713,7 +742,7 @@ class KeyboardView : View {
     private fun displayLabel(key: KeyboardLayouts.Key): String {
         if (key.action == KeyAction.Space) return languageLabel
         if (namesLanguage(key)) return languageBadge
-        return if (shiftActive) shifted(key.action, key.label) else key.label
+        return if (shiftActive) shifted(key.action, key.label) else printed(key)
     }
 
     private fun shifted(action: KeyAction, label: String): String = when {

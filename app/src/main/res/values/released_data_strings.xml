@@ -10,7 +10,6 @@
     <string name="released_data_unknown">这个文件不是本输入法旧版导出的</string>
     <string name="released_data_damaged">文件不完整，没有改动任何数据，请重新下载或重新导出</string>
     <string name="released_data_not_stored">有一部分没能写入，请再试一次</string>
-    <string name="released_data_kept_for_later">旧版的皮肤、插件包和词书等内容，以后的版本会接过来，现在先留着，所以暂时不能清理。</string>
     <string name="released_data_remove">清理旧版数据</string>
     <string name="released_data_remove_confirm">旧版留在这台设备上的文件会被删掉，清理会一并删掉旧文件里的密钥。删除后无法找回。</string>
     <string name="released_data_remove_failed">还有数据没有导入，清理后就再也导不进来了。</string>

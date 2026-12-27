@@ -10,7 +10,6 @@
     <string name="released_data_unknown">This file was not exported by the previous app</string>
     <string name="released_data_damaged">The file is incomplete and nothing was changed; download it again or export it again</string>
     <string name="released_data_not_stored">Part of it could not be written; try again</string>
-    <string name="released_data_kept_for_later">A later version will bring over the old skins, plugin packs, wordbooks and the like. They are being kept for now, so the old data cannot be removed yet.</string>
     <string name="released_data_remove">Remove old data</string>
     <string name="released_data_remove_confirm">The files the previous app left on this device will be deleted, including the keys stored in them. This cannot be undone.</string>
     <string name="released_data_remove_failed">Some data is not imported yet and can never be imported once removed.</string>

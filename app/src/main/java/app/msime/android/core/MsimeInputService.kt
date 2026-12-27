@@ -206,7 +206,12 @@ open class MsimeInputService : InputMethodService() {
     override fun onEvaluateFullscreenMode(): Boolean = false
 
     public override fun dump(fd: java.io.FileDescriptor, fout: java.io.PrintWriter, args: Array<out String>?) =
-        super.dump(fd, fout, args).also { StateDump(applicationInfo, privacy, screen.root).write(fout) }
+        super.dump(fd, fout, args).also {
+            StateDump(applicationInfo, privacy, screen.root).write(fout)
+            screen.root?.findViewById<app.msime.android.keyboard.KeyboardView>(app.msime.android.R.id.keyboard_view)?.let {
+                fout.println("MSIME-FACES " + it.facesForShots(currentInputEditorInfo?.inputType ?: 0))
+            }
+        }
 
     override fun onComputeInsets(outInsets: InputMethodService.Insets) {
         super.onComputeInsets(outInsets)
