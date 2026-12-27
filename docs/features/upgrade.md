@@ -4,7 +4,7 @@
 
 <!-- 不在本仓：zhuyin_simplified_output unixepoch() -->
 <!-- 不在本仓：pinned_candidates pinned_candidate_state learning_sync_clock quick_parases expanded_category files/shuangpin/custom/upgraded.toml -->
-<!-- 不在本仓：quanpin.autocorrect_missing quanpin.autocorrect_extra helpcode.shuangpin_helpcode_trigger_ helpcode.shuangpin_mid_sentence_helpcode_ helpcode.shuangpin_direct_helpcode_ ai_assistant.token translation_ai -->
+<!-- 不在本仓：quanpin.autocorrect_missing quanpin.autocorrect_extra helpcode.shuangpin_helpcode_trigger_ helpcode.shuangpin_mid_sentence_helpcode_ helpcode.shuangpin_direct_helpcode_ ai_assistant.token -->
 <!-- 不在本仓：categoryId -->
 <!-- 不在本仓：otherLetter created_at input.learning input.frequency_mode input.chinese_punctuation -->
 <!-- 不在本仓：general.app_theme plugin.toml voice_input.asr_tokens app_theme_seed_light app_theme_seed_dark wubi_phrase_placement -->
