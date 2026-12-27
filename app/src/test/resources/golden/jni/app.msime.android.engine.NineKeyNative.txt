@@ -1,0 +1,8 @@
+caret (J)I static=true
+choices (J)[Ljava/lang/String; static=true
+choose (JI)Ljava/lang/String; static=true
+commitAll (J)Ljava/lang/String; static=true
+deleteNext (J)Z static=true
+moveCaret (JI)Z static=true
+singleCharacters (JZ)Z static=true
+spelled (J)Ljava/lang/String; static=true

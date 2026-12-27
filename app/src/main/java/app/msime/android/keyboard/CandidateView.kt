@@ -27,6 +27,7 @@ import app.msime.android.core.MsimeEngine
 import app.msime.android.settings.SettingsStore
 import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
+import kotlin.math.abs
 
 class CandidateView : View {
     interface Listener {
@@ -75,7 +76,21 @@ class CandidateView : View {
             ?: CandidatePages(candidates.size, if (unnumberedFirst) 1 else 0, ::lengthOfPage).also { split = it }
     val pageLength: Int
         get() = pageSize
+    private val shownCandidates: List<MsimeEngine.Candidate>
+        get() = candidates.subList(pages.startOf(page), pages.end(page))
+    val shownLabels: List<String>
+        get() = shownCandidates.map { it.label }
+    private val markedSlot: Int
+        get() = (highlighted - pages.startOf(page)).takeIf { highlighted >= 0 && it in shownCandidates.indices } ?: -1
+    val shownHighlight: Int
+        get() = when {
+            markedSlot >= 0 -> markedSlot
+            page == 0 && candidates.isNotEmpty() -> 0
+            else -> -1
+        }
     private var showComment = true
+    var comment: (MsimeEngine.Candidate) -> String = { it.annotation }
+    var onPageChanged: () -> Unit = {}
     var unnumberedFirst = false
         set(value) {
             if (field == value) return
@@ -199,6 +214,9 @@ class CandidateView : View {
         invalidate()
     }
 
+    val browsing: Boolean
+        get() = page > 0 || pressedIndex >= 0
+
     val pageCount: Int
         get() = maxOf(1, pages.count)
 
@@ -231,15 +249,38 @@ class CandidateView : View {
     }
 
     private fun need(index: Int): Float {
-        prepareText(index)
-        return maxOf(textPaint.measureText(candidates[index].label) + dp(CELL_PADDING_DP), dp(MIN_CELL_DP))
+        val padding = prepareText(index)
+        return maxOf(textPaint.measureText(candidates[index].label) + padding, dp(MIN_CELL_DP))
     }
 
-    private fun prepareText(index: Int) {
+    private fun prepareText(index: Int): Float {
         val label = candidates[index].label
         textPaint.typeface = if (index == 0) mediumTypeface else regularTypeface
         val length = label.codePointCount(0, label.length)
         textPaint.textSize = minOf(sp(style.textSizeSp(length)), height * MAX_TEXT_ROW_SHARE)
+        val usual = dp(CandidateStyle().textSizeSp(length))
+        if (showComment) {
+            val baseline = commentBaseline()
+            val center = height / 2f - dp(6f)
+            textPaint.textSize = textPaint.sizeAboveReading(
+                deepestReference(label),
+                regularTypeface,
+                center,
+                commentPaint,
+                baseline,
+                dp(1f),
+                usual
+            )
+        }
+        if (abs(textPaint.textSize - usual) < 0.5f) return dp(CELL_PADDING_DP)
+        labelPaint.textSize = resources.smallTextSize(9f)
+        return 2 * (dp(4f) + labelPaint.measureText(WIDEST_NUMBER) + dp(1f))
+    }
+
+    private fun commentBaseline(): Float {
+        commentPaint.typeface = regularTypeface
+        commentPaint.textSize = resources.smallTextSize(9f)
+        return height - (height - dp(ROW_DP)) / 2f - dp(7f) - commentPaint.fontMetrics.descent
     }
 
     private fun cellWidths(start: Int, count: Int, usable: Float): FloatArray {
@@ -250,6 +291,8 @@ class CandidateView : View {
         val spare = maxOf(0f, usable - needs.sum()) / count
         return FloatArray(count) { needs[it] + spare }
     }
+
+    fun visibleCandidates(): List<MsimeEngine.Candidate> = shownCandidates
 
     fun nextPage() {
         if (pages.start(page + 1) != null) {
@@ -264,6 +307,7 @@ class CandidateView : View {
     private fun turnTo(target: Int) {
         page = target
         invalidate()
+        onPageChanged()
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -319,6 +363,8 @@ class CandidateView : View {
             expandMore.draw(canvas)
         }
 
+        val shown = shownCandidates
+        val marked = markedSlot
         if (candidates.isEmpty()) {
             textPaint.color = colorText
             textPaint.typeface = regularTypeface
@@ -333,7 +379,7 @@ class CandidateView : View {
             return
         }
         val start = pages.startOf(page)
-        val count = pages.end(page) - start
+        val count = shown.size
         val widths = cellWidths(start, count, w - rightReserve - leftReserve)
         val dividerHeight = dp(24f)
         val dividerTop = h / 2f - dividerHeight / 2f
@@ -342,15 +388,14 @@ class CandidateView : View {
         var right = leftReserve
         for (i in 0 until count) {
             val allIndex = start + i
-            val candidate = candidates[allIndex]
+            val candidate = shown[i]
             val cellWidth = widths[i]
             val left = right
             right = left + cellWidth
             val slot = RectF(left, 0f, right, h)
             slots.add(slot)
             val chosen = allIndex == pages.selected(highlighted)
-            val marked = allIndex == highlighted || (chosen && style.firstBackground)
-            if (marked || allIndex == pressedIndex) {
+            if (allIndex == pressedIndex || i == marked || (chosen && style.firstBackground)) {
                 paint.color = ColorUtils.compositeColors(colorHighlight, colorBar)
                 canvas.drawRect(slot, paint)
             }
@@ -367,24 +412,24 @@ class CandidateView : View {
             if (number != null) {
                 labelPaint.color = colorLabel
                 labelPaint.typeface = regularTypeface
-                labelPaint.textSize = sp(9f)
+                labelPaint.textSize = resources.smallTextSize(9f)
                 canvas.drawText(number, left + dp(4f), inset + dp(15f), labelPaint)
             }
             textPaint.color = style.textColor(chosen, colorText)
-            prepareText(allIndex)
-            val hasComment = showComment && candidate.annotation.isNotEmpty() && cellWidth > dp(48f)
+            val padding = prepareText(allIndex)
+            val note = if (showComment && cellWidth > dp(48f)) comment(candidate) else ""
+            val hasComment = note.isNotEmpty()
             val fm = textPaint.fontMetrics
             var cy = h / 2f - (fm.ascent + fm.descent) / 2f
             if (hasComment) cy -= dp(6f)
-            val room = cellWidth - dp(CELL_PADDING_DP)
-            canvas.drawText(textPaint.fit(candidate.label, room, sp(12f)), slot.centerX(), cy, textPaint)
+            val room = cellWidth - padding
+            val shownText = textPaint.fit(candidate.label, room, resources.smallTextSize(12f))
+            canvas.drawText(shownText, slot.centerX(), cy, textPaint)
             if (hasComment) {
                 commentPaint.color = colorComment
-                commentPaint.typeface = regularTypeface
-                commentPaint.textSize = sp(9f)
-                val cfm = commentPaint.fontMetrics
-                val comment = commentPaint.fit(candidate.annotation, room, commentPaint.textSize)
-                canvas.drawText(comment, slot.centerX(), h - inset - dp(7f) - cfm.descent, commentPaint)
+                val baseline = commentBaseline()
+                val comment = commentPaint.fit(note, cellWidth - dp(CELL_PADDING_DP), commentPaint.textSize)
+                canvas.drawText(comment, slot.centerX(), baseline, commentPaint)
             }
         }
     }
@@ -490,5 +535,6 @@ class CandidateView : View {
         const val MAX_TEXT_ROW_SHARE = 0.65f
         const val CELL_PADDING_DP = 8f
         const val MIN_CELL_DP = 49f
+        const val WIDEST_NUMBER = "8"
     }
 }

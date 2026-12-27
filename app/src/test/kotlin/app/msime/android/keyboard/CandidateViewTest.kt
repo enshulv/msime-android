@@ -19,7 +19,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w411dp-h800dp-mdpi")
+@Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h800dp-mdpi")
 class CandidateViewTest {
     private val context: Context get() = RuntimeEnvironment.getApplication()
     private val selected = mutableListOf<Int>()

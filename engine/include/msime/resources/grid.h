@@ -19,6 +19,15 @@ bool grid_is_code(KeyGrid grid, char code);
 // Encodes a pinyin syllable/key into its group-code string.
 std::string grid_encode(KeyGrid grid, const std::string &pinyin);
 
+struct GridInput {
+    std::string codes;
+    std::string precise;
+
+    bool allows(size_t position, char letter) const { return !precise[position] || precise[position] == letter; }
+};
+
+GridInput grid_input(KeyGrid grid, const std::string &keys, const std::string &typed);
+
 struct SpellingPiece {
     std::string piece;
     bool complete = false;

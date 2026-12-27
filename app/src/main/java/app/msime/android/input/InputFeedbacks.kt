@@ -53,39 +53,44 @@ object InputFeedbacks {
         }
     }
 
+    fun haptic(view: View?, longPress: Boolean) {
+        val s = settings ?: return
+        val duration = if (longPress) s.vibrateLongMs() else s.vibrateMs()
+        val constant = if (longPress) HapticFeedbackConstants.LONG_PRESS else HapticFeedbackConstants.KEYBOARD_TAP
+        vibrate(view, s, duration, constant)
+    }
+
+    fun cursorTick(view: View?): Int {
+        val s = settings ?: return 0
+        val duration = s.vibrateMs()
+        vibrate(view, s, duration, HapticFeedbackConstants.TEXT_HANDLE_MOVE)
+        return duration
+    }
+
     @Suppress("DEPRECATION")
-    fun haptic(view: View?, longPress: Boolean, keyUp: Boolean) {
-        val s = settings
-        if (s == null || view == null) return
+    private fun vibrate(view: View?, s: SettingsStore, duration: Int, constant: Int) {
+        if (view == null) return
         val mode = s.hapticMode()
         if (mode == SettingsStore.FEEDBACK_DISABLED) return
         if (mode == SettingsStore.FEEDBACK_FOLLOW_SYSTEM && !systemHapticFeedback) return
 
         val context = view.context
-        val duration = (if (longPress) s.vibrateLongMs() else s.vibrateMs()).toLong()
         val amplitude = s.vibrateAmplitude()
-        val hfc = if (longPress) {
-            HapticFeedbackConstants.LONG_PRESS
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1 && keyUp) {
-            HapticFeedbackConstants.KEYBOARD_RELEASE
-        } else {
-            HapticFeedbackConstants.KEYBOARD_TAP
-        }
 
         if (duration > 0) {
             val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator?
             if (vibrator == null || !vibrator.hasVibrator()) return
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && amplitude != 0) {
-                vibrator.vibrate(VibrationEffect.createOneShot(duration, amplitude))
+                vibrator.vibrate(VibrationEffect.createOneShot(duration.toLong(), amplitude))
             } else {
-                vibrator.vibrate(VibrationEffect.createOneShot(duration, VibrationEffect.DEFAULT_AMPLITUDE))
+                vibrator.vibrate(VibrationEffect.createOneShot(duration.toLong(), VibrationEffect.DEFAULT_AMPLITUDE))
             }
         } else {
             var flags = HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING
             if (mode == SettingsStore.FEEDBACK_ENABLED) {
                 flags = flags or HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING
             }
-            view.performHapticFeedback(hfc, flags)
+            view.performHapticFeedback(constant, flags)
         }
     }
 

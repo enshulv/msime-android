@@ -106,7 +106,7 @@ Editing edit(const std::string &keys) {
 bool known_syllable(const Resources &resources, const std::string &reading) {
     if (!resources.zhuyin || !resources.zhuyin->loaded()) return true;
     if (!resources.zhuyin->lookup(reading).empty()) return true;
-    return resources.user && !resources.user->lookup(reading).empty();
+    return resources.user && !resources.user->at_key(DictionaryKind::Zhuyin, reading).empty();
 }
 
 bool is_symbol_stroke(const KeyStroke &stroke) {
@@ -210,8 +210,6 @@ KeyPlan plan_without_list(const KeyStroke &stroke, const ZhuyinKeyState &state) 
 
 class ZhuyinScheme : public Scheme {
   public:
-    SchemeTraits traits() const override { return {false, false, false, true, false, false, false, false, false}; }
-
     bool exclusive(const SessionOptions &options) const override { return options.mode == InputMode::Chinese; }
 
     KeyAction letter(const CompositionView &composition, const SessionOptions &options, char ch) const override {
@@ -275,7 +273,7 @@ class ZhuyinScheme : public Scheme {
     }
 
     std::optional<FixedSpan> revision(const CompositionView &composition, const Candidate &candidate) const override {
-        if (candidate.source == source::kConversion) return std::nullopt;
+        if (candidate.source == Source::Conversion) return std::nullopt;
         const int total = static_cast<int>(parse_dachen(composition.keys).syllables.size());
         int length = 1;
         for (char ch : candidate.key) length += ch == ' ' ? 1 : 0;

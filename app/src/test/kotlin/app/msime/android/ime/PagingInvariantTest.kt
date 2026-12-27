@@ -14,6 +14,7 @@ import android.view.View
 import app.msime.android.R
 import app.msime.android.core.MsimeEngine
 import app.msime.android.engine.JapaneseForm
+import app.msime.android.engine.PagingGroup
 import app.msime.android.keyboard.CandidateView
 import app.msime.android.settings.SettingsStore
 import app.msime.android.testing.FakeContext
@@ -29,16 +30,24 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-420dpi")
 class PagingInvariantTest {
+    private companion object {
+        const val SCHEME_QUANPIN = 0
+        const val SCHEME_SHUANGPIN = 1
+        const val SCHEME_ZHUYIN = 4
+    }
+
     private val context = RuntimeEnvironment.getApplication().also { it.setTheme(R.style.Theme_Msime) }
 
     private class Screen(private val view: CandidateView, private val scheme: Int) : HardwareTarget {
         var generation = 0
         var texts = listOf<String>()
         var selected: Int? = null
-        private val zhuyin = scheme == MsimeEngine.SCHEME_ZHUYIN
+        private val zhuyin = scheme == SCHEME_ZHUYIN
 
         override fun screen() = HardwareScreen(
-            scheme = scheme,
+            shuangpinCodes = scheme == SCHEME_SHUANGPIN,
+            fullPinyin = scheme == SCHEME_QUANPIN,
+            zhuyin = zhuyin,
             composing = true,
             raw = "raw$generation",
             candidates = texts,
@@ -80,9 +89,11 @@ class PagingInvariantTest {
         override fun keyedLiteral(char: Char) = Unit
         override fun finish(highlight: Int) = Unit
         override fun punctuate(char: Char, literal: Boolean, highlight: Int) = Unit
+        override fun kana(char: Char) = Unit
+        override fun feedPaged(char: Char, group: PagingGroup) = false
+        override fun enter() = false
         override fun selectEdge(index: Int, last: Boolean) = Unit
-        override fun commitRaw() = Unit
-        override fun commitQuanpin() = Unit
+        override fun commitQuanpin() = false
         override fun commitJapanese(form: JapaneseForm) = Unit
         override fun backspace() = Unit
         override fun deleteForward() = Unit
@@ -110,7 +121,7 @@ class PagingInvariantTest {
         view.sized(1080)
         val target = Screen(view, scheme)
         val controller = HardwareController(target) { HardwareBindings.read(SettingsStore(FakeContext())) }
-        val zhuyin = scheme == MsimeEngine.SCHEME_ZHUYIN
+        val zhuyin = scheme == SCHEME_ZHUYIN
         fun press(keyCode: Int, char: Char? = null) {
             controller.onKeyDown(Stroke(keyCode, char), 0)
             controller.onKeyUp(keyCode, 0)
@@ -164,7 +175,7 @@ class PagingInvariantTest {
 
     @Test
     fun theDigitOnScreenAndSpaceTakeWhatTheStripShows() {
-        for (scheme in listOf(MsimeEngine.SCHEME_QUANPIN, MsimeEngine.SCHEME_SHUANGPIN, MsimeEngine.SCHEME_ZHUYIN)) {
+        for (scheme in listOf(SCHEME_QUANPIN, SCHEME_SHUANGPIN, SCHEME_ZHUYIN)) {
             for (seed in 0 until 60) run(scheme, seed)
         }
     }
@@ -234,7 +245,7 @@ class PagingInvariantTest {
             val view = CandidateView(context)
             view.numberByPage = true
             view.sized(1080)
-            val target = Screen(view, MsimeEngine.SCHEME_QUANPIN)
+            val target = Screen(view, SCHEME_QUANPIN)
             val controller = HardwareController(target) { HardwareBindings.read(SettingsStore(FakeContext())) }
             fun set(shown: List<String>) {
                 target.generation++
