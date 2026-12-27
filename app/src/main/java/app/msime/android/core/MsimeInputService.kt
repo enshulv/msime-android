@@ -301,8 +301,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
             { screen.expanded },
             { screen.update() },
             { screen.close() },
-            { keys.toolbarShortcut(it) },
-            { keys.hardwareLanguageChanged() },
+            { keys },
             ::toast
         )
     }
