@@ -1,0 +1,49 @@
+name: gradle dependency cache
+description: the one dependency cache that main writes and every job reads
+inputs:
+  mode:
+    description: restore, lookup, save or report
+    required: true
+outputs:
+  cache-hit:
+    description: whether the cache for the current dependency list exists
+    value: ${{ steps.restore.outputs.cache-hit }}
+runs:
+  using: composite
+  steps:
+    - id: restore
+      if: ${{ inputs.mode == 'restore' || inputs.mode == 'lookup' }}
+      uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+      with:
+        path: |
+          ~/.gradle/caches/modules-2
+          ~/.gradle/caches/jars-9
+          ~/.gradle/caches/transforms-4
+          ~/.gradle/wrapper/dists
+          !~/.gradle/caches/modules-2/*.lock
+          !~/.gradle/caches/modules-2/gc.properties
+        key: gradle-deps-v1-${{ runner.os }}-${{ hashFiles('contracts/dependencies.toml', 'gradle/wrapper/gradle-wrapper.properties', '.github/actions/gradle-cache/action.yml', '.github/workflows/ci-cache.yml') }}
+        restore-keys: gradle-deps-v1-${{ runner.os }}-
+        lookup-only: ${{ inputs.mode == 'lookup' }}
+    - if: ${{ inputs.mode == 'restore' }}
+      shell: bash
+      run: touch "$RUNNER_TEMP/gradle-restored"
+    - if: ${{ inputs.mode == 'save' }}
+      uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+      with:
+        path: |
+          ~/.gradle/caches/modules-2
+          ~/.gradle/caches/jars-9
+          ~/.gradle/caches/transforms-4
+          ~/.gradle/wrapper/dists
+          !~/.gradle/caches/modules-2/*.lock
+          !~/.gradle/caches/modules-2/gc.properties
+        key: gradle-deps-v1-${{ runner.os }}-${{ hashFiles('contracts/dependencies.toml', 'gradle/wrapper/gradle-wrapper.properties', '.github/actions/gradle-cache/action.yml', '.github/workflows/ci-cache.yml') }}
+    - if: ${{ inputs.mode == 'report' }}
+      shell: bash
+      run: |
+        store="$HOME/.gradle/caches/modules-2/files-2.1"
+        [ -f "$RUNNER_TEMP/gradle-restored" ] && [ -d "$store" ] || exit 0
+        find "$store" -type f -cnewer "$RUNNER_TEMP/gradle-restored" | sed "s|^$store/||" | cut -d/ -f1-3 | sort -u > "$RUNNER_TEMP/gradle-downloaded"
+        echo "本作业在缓存之外下载了 $(wc -l < "$RUNNER_TEMP/gradle-downloaded") 个依赖"
+        cat "$RUNNER_TEMP/gradle-downloaded"
