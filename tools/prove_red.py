@@ -40,6 +40,32 @@ def extract_base(root, commit, destination):
         tar.extractall(destination, filter="data")
 
 
+def files_of(root, commit):
+    with tarfile.open(fileobj=io.BytesIO(git(root, "archive", "--format=tar", commit))) as tar:
+        return {member.name: tar.extractfile(member).read() for member in tar.getmembers() if member.isfile()}
+
+
+def content(tree, path):
+    target = os.path.join(tree, path)
+    if not os.path.isfile(target):
+        return None
+    with open(target, "rb") as handle:
+        return handle.read()
+
+
+def switch(tree, before, after):
+    gone = before.keys() - after.keys()
+    for path in gone:
+        if content(tree, path) is not None:
+            os.remove(os.path.join(tree, path))
+    for path, data in after.items():
+        if content(tree, path) != data:
+            os.makedirs(os.path.dirname(os.path.join(tree, path)), exist_ok=True)
+            with open(os.path.join(tree, path), "wb") as handle:
+                handle.write(data)
+    return sorted(path for path in gone | after.keys() if content(tree, path) != after.get(path))
+
+
 def overlay(tree, changed, read):
     for status, old, path in changed:
         if status in "DR" and old.startswith(TEST_PREFIXES):
@@ -75,8 +101,11 @@ def unit_results(tree):
     for report in glob.glob(os.path.join(tree, "app", "build", "test-results", "*", "*.xml")):
         for case in ElementTree.parse(report).iter("testcase"):
             owner = re.split(r"[.$]", case.get("classname", ""))[-1]
-            name = re.sub(r"(\(\))?(\[[^\]]*\])?$", "", case.get("name", ""))
-            yield case.get("classname", ""), owner, name, case.find("failure") is not None
+            raw = case.get("name", "")
+            name = re.sub(r"(\(\))?(\[[^\]]*\])?$", "", raw)
+            red = case.find("failure") is not None
+            passed = not red and case.find("error") is None and case.find("skipped") is None
+            yield case.get("classname", ""), owner, name, red, raw, passed
 
 
 def subclasses(tree, owner):
@@ -100,22 +129,25 @@ def is_class(classname, package, owner):
 def case_states(tree, results, cases):
     states = {}
     for package, owner, name in cases:
-        runs = [red for classname, _, run_name, red in results
+        runs = [red for classname, _, run_name, red, _, _ in results
                 if run_name == name and is_class(classname, package, owner)]
         if not runs:
             heirs = subclasses(tree, owner)
-            runs = [red for _, run_owner, run_name, red in results if run_name == name and run_owner in heirs]
+            runs = [red for _, run_owner, run_name, red, _, _ in results if run_name == name and run_owner in heirs]
         label = "%s.%s" % (owner, name)
         states[label] = any(runs) and states.get(label, True)
     return states
 
 
 class Outcome:
-    def __init__(self, code, output, broken, own=(), any_failure=False, states=None):
+    def __init__(self, code, output, broken, own=(), any_failure=False, states=None, red=(), passed=()):
         self.code, self.output, self.broken = code, output, broken
         self.own, self.any_failure, self.states = set(own), any_failure, states or {}
+        self.red, self.passed, self.rejected = set(red), set(passed), None
 
     def unjudged(self):
+        if self.rejected:
+            return self.rejected
         if self.broken:
             return "测试在修复前的代码上编译不过，编译不过不算红；用例只用修复前已有的接口写"
         if self.code and not self.any_failure:
@@ -123,7 +155,7 @@ class Outcome:
         return None
 
 
-def run_engine(root, tree, paths, texts, cases):
+def run_engine(root, tree, paths, texts, cases, fix):
     code, output, broken = engine_build.run_tests(tree)
     own, any_failure = engine_failures(output, paths) if code else (set(), False)
     ran = set(re.findall(r"Test\s+#\d+:\s+(\S+)", output))
@@ -131,7 +163,24 @@ def run_engine(root, tree, paths, texts, cases):
     return Outcome(code, output, broken, own, any_failure, states)
 
 
-def run_unit(root, tree, paths, texts, cases):
+def judged_classes(paths, texts):
+    return {_stem(p) for p in paths} | {n for text in texts for n in re.findall(r"\bclass\s+(\w+)", text)}
+
+
+def filtered_classes(tree, paths, texts, cases):
+    if not all(path.endswith((".kt", ".java")) for path in paths) or not any(map(annotated, texts)):
+        return []
+    names = judged_classes(paths, texts)
+    names |= {owner for _, owner, _ in cases if owner}
+    pending = list(names)
+    while pending:
+        found = subclasses(tree, pending.pop()) - names
+        names |= found
+        pending.extend(found)
+    return sorted(names)
+
+
+def run_unit(root, tree, paths, texts, cases, fix):
     gradlew = os.path.join(tree, "gradlew.bat" if os.name == "nt" else "gradlew")
     properties = os.path.join(root, "local.properties")
     if os.path.exists(properties):
@@ -139,14 +188,58 @@ def run_unit(root, tree, paths, texts, cases):
     elif not android_sdk.from_environment(os.environ):
         raise SystemExit("缺少 Android SDK：装好后设 ANDROID_HOME，或在仓库根写 local.properties（sdk.dir=...）")
     command = [gradlew] if os.name == "nt" else ["bash", gradlew]
-    result = subprocess.run(command + ["testDebugUnitTest", "--console=plain"], cwd=tree, capture_output=True)
+    names = filtered_classes(tree, paths, texts, cases)
+    if not names:
+        print("unit 从改到的测试文件推不出该跑哪些类，跑整套")
+        return judge_unit(tree, command, [], paths, texts, cases)
+    print("unit 只跑改到的类和它们的子类：%s" % "、".join(names), flush=True)
+    outcome = judge_unit(tree, command, names, paths, texts, cases)
+    if outcome.broken:
+        return outcome
+    if outcome.own:
+        return confirmed(outcome, tree, command, names, paths, texts, cases, fix)
+    print("unit 这些类里没有看到改到的用例失败，改跑整套再下结论", flush=True)
+    return judge_unit(tree, command, [], paths, texts, cases)
+
+
+def confirmed(outcome, tree, command, names, paths, texts, cases, fix):
+    print("unit 换成修复后的代码，用同一组类再跑一次", flush=True)
+    wrong = fix()
+    if wrong:
+        outcome.rejected = "换成修复后的文件与提交对不上：%s" % "、".join(wrong)
+        return outcome
+    shutil.rmtree(os.path.join(tree, "app", "build", "test-results"), ignore_errors=True)
+    after = judge_unit(tree, command, names, paths, texts, cases)
+    unjudged = "修复后的代码上编译不过" if after.broken else after.unjudged()
+    runs = (outcome.red - after.passed) | after.red
+    still = {"%s.%s" % (re.split(r"[.$]", classname)[-1], name) for classname, name in runs}
+    if unjudged:
+        outcome.rejected, outcome.output = "换成修复后的代码后，%s" % unjudged, after.output
+    elif still:
+        outcome.rejected = ("单独跑本来就不过：换成修复后的代码、只跑这些类，仍然没有通过（%s）" % "、".join(sorted(still)))
+        outcome.output = after.output
+    return outcome
+
+
+def simple(classname):
+    return classname.rsplit(".", 1)[-1].split("$")[0]
+
+
+def judge_unit(tree, command, names, paths, texts, cases):
+    filters = [argument for name in names for argument in ("--tests", "*" + name)]
+    result = subprocess.run(command + ["testDebugUnitTest", *filters, "--console=plain"], cwd=tree,
+                            capture_output=True)
     output = (result.stdout + result.stderr).decode("utf-8", "replace")
     broken = "Compilation error" in output or "UnitTestKotlin FAILED" in output
     results = list(unit_results(tree))
-    classes = {_stem(p) for p in paths} | {n for text in texts for n in re.findall(r"\bclass\s+(\w+)", text)}
-    failed = [classname for classname, _, _, red in results if red] if result.returncode else []
-    own = {name for name in failed if name.rsplit(".", 1)[-1].split("$")[0] in classes}
-    return Outcome(result.returncode, output, broken, own, bool(failed), case_states(tree, results, cases))
+    classes = judged_classes(paths, texts)
+    failed = [classname for classname, _, _, red, _, _ in results if red] if result.returncode else []
+    own = {name for name in failed if simple(name) in classes}
+    filtered = classes | set(names)
+    red_runs = {(classname, raw) for classname, _, _, red, raw, _ in results if red and simple(classname) in filtered}
+    passed_runs = {(classname, raw) for classname, _, _, _, raw, passed in results if passed}
+    return Outcome(result.returncode, output, broken, own, bool(failed), case_states(tree, results, cases),
+                   red_runs, passed_runs)
 
 
 RUNNERS = {"engine": run_engine, "unit": run_unit}
@@ -163,7 +256,7 @@ def unread_annotations(paths, texts):
             yield "%s 认出 %d 条用例，`@Test` 有 %d 个" % (path, len(kotlin_cases(text)), annotated(text))
 
 
-def prove(repo, before, changed, read, label, message):
+def prove(repo, before, changed, read, label, message, after):
     paths = [path for status, _, path in changed if status != "D" and path.startswith(TEST_PREFIXES)]
     suites = [name for name, prefixes in SUITES if any(p.startswith(prefixes) for p in paths)]
     if not suites:
@@ -182,8 +275,12 @@ def prove(repo, before, changed, read, label, message):
     with tempfile.TemporaryDirectory(prefix="msime-red-") as tree:
         extract_base(repo.root, before, tree)
         overlay(tree, changed, read)
+
+        def fix():
+            return switch(tree, files_of(repo.root, before), after())
+
         for suite in suites:
-            outcome = RUNNERS[suite](repo.root, tree, paths, texts, cases)
+            outcome = RUNNERS[suite](repo.root, tree, paths, texts, cases, fix)
             unjudged = outcome.unjudged()
             if outcome.code and (unjudged or not outcome.own):
                 print(outcome.output[-3000:])
@@ -242,7 +339,7 @@ def main():
             message = git(repo.root, "log", "-1", "--format=%B", commit).decode("utf-8", "replace")
             proofs.append(prove(repo, commit + "^", commit_changes(repo.root, commit),
                                 lambda p, c=commit: git(repo.root, "show", "%s:%s" % (c, p)), "提交 " + commit[:9],
-                                message))
+                                message, lambda c=commit: files_of(repo.root, c)))
         if not fixes:
             if not os.environ.get("PR_TITLE", "").startswith(FIX_PREFIXES):
                 print("跳过：%s 之后没有改动 %s 的 fix 提交" % (base, " 或 ".join(PRODUCT)))
@@ -253,7 +350,8 @@ def main():
                 print("本 PR 没有产品代码改动，标题请用 `test`")
                 return 1
             message = git(repo.root, "log", "--format=%B", comparison.commit + "..HEAD").decode("utf-8", "replace")
-            proofs.append(prove(repo, comparison.commit, changes, repo.bytes, "本 PR", message))
+            proofs.append(prove(repo, comparison.commit, changes, repo.bytes, "本 PR", message,
+                                lambda: {path: repo.bytes(path) for path in repo.files()}))
     except (GitError, OSError) as error:
         print("无法和基线 %s 比较：%s" % (base, error))
         return 1
