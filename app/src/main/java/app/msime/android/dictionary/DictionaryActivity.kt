@@ -240,7 +240,7 @@ class DictionaryActivity : AppCompatActivity() {
                 it.gravity = Gravity.CENTER_VERTICAL
                 it.setPadding(0, Ui.dp(context, 8f), 0, Ui.dp(context, 8f))
                 it.setTextColor(
-                    Ui.attrColor(context, com.google.android.material.R.attr.colorOnSurface)
+                    Ui.attrColor(context, com.google.android.material.R.attr.colorOnSurface, 0xFF191D18.toInt())
                 )
             }
             val entry = getItem(position)!!

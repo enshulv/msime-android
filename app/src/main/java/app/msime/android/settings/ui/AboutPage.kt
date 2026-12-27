@@ -16,7 +16,6 @@ class AboutPage(private val context: Context, private val openDocument: (String)
 
     fun helpSection(card: LinearLayout) {
         link(card, R.string.quick_start, null) { openDocument(DocumentPage.HELP) }
-        link(card, R.string.faq, null) { openDocument(DocumentPage.FAQ) }
         link(card, R.string.manual, MANUAL) { Links.open(context, MANUAL) }
     }
 

@@ -1,7 +1,5 @@
 # 字母词
 
-<!-- 不在本仓：dicts/mixed.dict.yaml -->
-
 管辖代码：`engine/src/providers/latin.cpp`、`engine/src/lookup/latin_path.cpp`、`engine/src/resources/latin_words.cpp`、`engine/src/learning/latin_reading.cpp`、`tools/dictionary/letters.py`
 
 字母词是由英文字母加汉字组成的词，例如「T恤」「B超」「卡拉OK」。本文规定它们在全拼和双拼里怎样打出、排在哪里，以及用户怎样管理自己的字母词。
@@ -231,13 +229,13 @@
 
 | 资源 | 体积 | 来源与许可 | 分发 |
 |---|---|---|---|
-| 字母词表 | 约 1200 条，约 52 KB | `amzxyz/rime_wanxiang` 固定提交的 `dicts/mixed.dict.yaml`（CC BY 4.0），登记在 `contracts/assets.toml` | 随包 |
+| 字母词表 | 约 1200 条，不足 50 KB | `msime-seed-dicts` 固定提交的 `sources/pinyin-next/base/letters.txt`；Windows 端文档写明来自万象词库（CC BY 4.0）。该仓 `NOTICE.md` 没有给 `pinyin-next/base` 单列来源与许可，引入前确认并登记 | 随包 |
 
 生成规则（`tools/` 下的词库脚本）：
 
 - 只收同时含英文字母和基本区汉字、不含其他字符的行。
 - 读音里与词中字母串相同的段拆成逐个字母，其余是去声调拼音，一个汉字一段。读音对不上字数的行丢弃。
-- 源文件没有非零权重：按权重降序、同权重按文件顺序，赋递减的权重。
+- 源文件权重几乎都是 0：按权重降序、同权重按文件顺序，赋递减的权重。
 - 按车牌规则打「仅整串」标记。
 - 这些词条不写进 `pinyin.msd`。
 

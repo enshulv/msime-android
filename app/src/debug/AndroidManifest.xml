@@ -10,6 +10,12 @@
             android:exported="true"
             android:theme="@style/Theme.Msime"
             android:windowSoftInputMode="adjustResize" />
+        <receiver
+            android:name=".e2e.MicProbeReceiver"
+            android:exported="true" />
+        <receiver
+            android:name=".e2e.ViewDumpReceiver"
+            android:exported="true" />
     </application>
 
 </manifest>
