@@ -136,7 +136,7 @@ void a_shipped_word_can_be_reweighted_and_the_change_survives_reopening() {
 
 void a_failed_write_is_reported() {
     Books books;
-    books.files->full = true;
+    books.files->set_full(true);
     CHECK(books.add(kPinyin, "ni'hao", "泥嚎") == EntryError::WriteFailed);
 }
 
@@ -191,7 +191,7 @@ void an_import_skips_what_exists_restores_what_was_deleted_and_counts_both() {
 
 void a_file_that_cannot_be_written_imports_nothing() {
     Books books;
-    books.files->full = true;
+    books.files->set_full(true);
     const ImportOutcome outcome =
         import_entries(books.data->words(), books.builtin, kPinyin, {{"ni'hao", "泥嚎", 10}}, 500);
     CHECK(!outcome.written && outcome.imported == 0);
@@ -235,7 +235,7 @@ void a_phrase_import_skips_existing_pairs_and_is_one_write() {
     save_phrase(phrases, std::nullopt, {"a", "甲", 10}, 1);
     const ImportOutcome outcome = import_phrases(phrases, {{"a", "甲", 10}, {"b", "乙", 10}, {"b", "乙", 10}}, 2);
     CHECK(outcome.written && outcome.imported == 1 && outcome.skipped == 2);
-    books.files->full = true;
+    books.files->set_full(true);
     CHECK(!import_phrases(phrases, {{"c", "丙", 10}}, 3).written);
 }
 

@@ -44,7 +44,7 @@ class UserStore {
     const UserState &state() const { return state_; }
     void reserve_entries(size_t count);
     const LoadReport &report() const { return report_; }
-    bool read_only() const { return report_.newer_format || report_.read_failed; }
+    bool read_only() const;
 
     bool commit(const std::vector<Record> &records);
     // Between hold() and release() changes apply at once and reach the journal as one line.
@@ -64,6 +64,7 @@ class UserStore {
     void load(const Upgrade &upgrade);
     bool write_line(const std::vector<Record> &records);
     bool append_pending();
+    bool refuses_writes() const { return report_.newer_format || report_.read_failed; }
     std::string path(const char *name) const;
 
     std::string directory_;

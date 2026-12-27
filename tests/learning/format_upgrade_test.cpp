@@ -25,8 +25,8 @@ std::string bytes_of(const std::string &path) {
 std::shared_ptr<MemoryFiles> written_by_main() {
     auto files = memory();
     for (const char *name : kStoreFiles) {
-        files->files[std::string("u/") + name] = bytes_of(kWrittenByMain + name);
-        CHECK(!files->files[std::string("u/") + name].empty());
+        files->set(std::string("u/") + name, bytes_of(kWrittenByMain + name));
+        CHECK(!files->content(std::string("u/") + name).empty());
     }
     return files;
 }
@@ -67,9 +67,9 @@ std::string snapshot_of(MemoryFiles &files) {
 }
 
 bool originals_kept(MemoryFiles &files, const MemoryFiles &before) {
-    for (const auto &file : before.files) {
+    for (const auto &file : before.contents()) {
         bool found = false;
-        for (const auto &now : files.files) found = found || now.second.rfind(file.second, 0) == 0;
+        for (const auto &now : files.contents()) found = found || now.second.rfind(file.second, 0) == 0;
         if (!found) return false;
     }
     return true;
@@ -82,7 +82,7 @@ void words_written_by_main_keep_their_order() {
         auto data = UserData::open("u", files, catalog());
         check_order_of_main(*data);
     }
-    CHECK(files->files["u/snapshot.tsv"].rfind("H\tmsime-userdata\t2\tsnapshot\t", 0) == 0);
+    CHECK(files->content("u/snapshot.tsv").rfind("H\tmsime-userdata\t2\tsnapshot\t", 0) == 0);
     CHECK(files->quarantined() == 3);
     CHECK(originals_kept(*files, *before));
 }
@@ -119,7 +119,7 @@ void an_upgraded_store_is_not_converted_again() {
 
 void a_journal_without_a_snapshot_is_converted() {
     auto files = memory();
-    files->files["u/journal.tsv"] = bytes_of(kWrittenByMain + "journal.tsv");
+    files->set("u/journal.tsv", bytes_of(kWrittenByMain + "journal.tsv"));
     auto data = UserData::open("u", files, catalog());
     CHECK(weight(*data, "shi'jie", "视界") >= 1000 * kWeightUnit);
     CHECK(weight(*data, "ni'hao", "拟好") >= 10000 * kWeightUnit);
@@ -127,7 +127,7 @@ void a_journal_without_a_snapshot_is_converted() {
 
 bool starts_as(MemoryFiles &files, const std::map<std::string, std::string> &before) {
     for (const auto &file : before) {
-        if (files.files[file.first].rfind(file.second, 0) != 0) return false;
+        if (files.content(file.first).rfind(file.second, 0) != 0) return false;
     }
     return true;
 }
@@ -141,7 +141,7 @@ LegacyCatalog missing_a_table() {
 void until_the_dictionaries_are_there_the_old_words_wait() {
     for (const LegacyCatalog &partial : {LegacyCatalog{}, missing_a_table()}) {
         auto files = written_by_main();
-        const auto before = files->files;
+        const auto before = files->contents();
         {
             auto data = UserData::open("u", files, partial);
             CHECK(weight(*data, "ni'hao", "拟好") == 3);
@@ -151,7 +151,7 @@ void until_the_dictionaries_are_there_the_old_words_wait() {
             CHECK(data->merge_snapshot("u/snapshot.tsv", "seeds") == -1);
         }
         CHECK(starts_as(*files, before));
-        CHECK(files->files.size() == before.size());
+        CHECK(files->contents().size() == before.size());
         {
             auto data = UserData::open("u", files, partial);
             CHECK(weight(*data, "a", "甲") == 7);
@@ -164,8 +164,8 @@ void until_the_dictionaries_are_there_the_old_words_wait() {
 
 std::shared_ptr<MemoryFiles> only_the_journal() {
     auto files = memory();
-    files->files["u/journal.tsv"] = bytes_of(std::string(MSIME_FIXTURE_DIR) + "/main-schemes/journal.tsv");
-    CHECK(!files->files["u/journal.tsv"].empty());
+    files->set("u/journal.tsv", bytes_of(std::string(MSIME_FIXTURE_DIR) + "/main-schemes/journal.tsv"));
+    CHECK(!files->content("u/journal.tsv").empty());
     return files;
 }
 
@@ -181,10 +181,10 @@ void an_upgrade_stopped_at_any_step_ends_the_same_way() {
             bool stopped = true;
             for (int step = 0; stopped; ++step) {
                 auto files = copy_of(*seed);
-                files->crash_at = step;
-                files->torn_percent = torn;
+                files->set_crash_at(step);
+                files->set_torn_percent(torn);
                 UserData::open("u", files, catalog());
-                stopped = files->crashed;
+                stopped = files->crashed();
                 auto after = copy_of(*files);
                 UserData::open("u", after, catalog());
                 CHECK(snapshot_of(*after) == expected);
@@ -203,11 +203,11 @@ void a_full_disk_keeps_every_word_for_the_next_start() {
         }
         for (const int torn : {0, 5, 10, 25, 50, 75, 90, 99}) {
             auto files = copy_of(*seed);
-            files->full = true;
-            files->torn_percent = torn;
+            files->set_full(true);
+            files->set_torn_percent(torn);
             UserData::open("u", files, catalog());
-            CHECK(starts_as(*files, seed->files));
-            files->full = false;
+            CHECK(starts_as(*files, seed->contents()));
+            files->set_full(false);
             UserData::open("u", files, catalog());
             CHECK(snapshot_of(*files) == expected);
         }
@@ -218,7 +218,7 @@ void the_copies_are_on_disk_before_the_upgrade_is_written() {
     auto files = written_by_main();
     UserData::open("u", files, catalog());
     size_t copies = 0;
-    for (const std::string &path : files->synced) {
+    for (const std::string &path : files->synced()) {
         if (path == "u/snapshot.new.tsv") break;
         if (path.rfind("u/quarantine/", 0) == 0) ++copies;
     }
@@ -228,10 +228,10 @@ void the_copies_are_on_disk_before_the_upgrade_is_written() {
 void a_snapshot_lost_after_the_upgrade_is_taken_from_the_copy() {
     auto files = written_by_main();
     UserData::open("u", files, catalog());
-    files->files["u/snapshot.tsv"] = files->files["u/snapshot.tsv"].substr(0, 60);
-    files->files.erase("u/snapshot.prev.tsv");
-    files->files.erase("u/journal.prev.tsv");
-    files->files.erase("u/journal.tsv");
+    files->set("u/snapshot.tsv", files->content("u/snapshot.tsv").substr(0, 60));
+    files->erase("u/snapshot.prev.tsv");
+    files->erase("u/journal.prev.tsv");
+    files->erase("u/journal.tsv");
     auto data = UserData::open("u", files, catalog());
     CHECK(weight(*data, "shi'jie", "世界") > 0);
     CHECK(weight(*data, "shi'jie", "师姐") > 0);
@@ -239,8 +239,8 @@ void a_snapshot_lost_after_the_upgrade_is_taken_from_the_copy() {
 
 void lines_appended_after_the_upgrade_keep_their_weights() {
     auto files = memory();
-    files->files["u/journal.tsv"] = bytes_of(kWrittenByMain + "journal.tsv") + line("H\tmsime-userdata\t2\tjournal") +
-                                    line("99\tentry\tpinyin\ta\t甲\t7\t0\tadded\t0");
+    files->set("u/journal.tsv", bytes_of(kWrittenByMain + "journal.tsv") + line("H\tmsime-userdata\t2\tjournal") +
+                                    line("99\tentry\tpinyin\ta\t甲\t7\t0\tadded\t0"));
     auto data = UserData::open("u", files, catalog());
     CHECK(weight(*data, "a", "甲") == 7);
     CHECK(weight(*data, "ni'hao", "拟好") >= 10000 * kWeightUnit);
@@ -248,22 +248,21 @@ void lines_appended_after_the_upgrade_keep_their_weights() {
 
 void a_snapshot_in_the_old_format_is_not_merged() {
     auto files = memory();
-    files->files["backup.tsv"] = bytes_of(kWrittenByMain + "snapshot.tsv");
+    files->set("backup.tsv", bytes_of(kWrittenByMain + "snapshot.tsv"));
     auto data = UserData::open("u", files, catalog());
     CHECK(data->merge_snapshot("backup.tsv", "seeds") == -1);
     CHECK(data->words().find(msime::DictionaryKind::Pinyin, "shi'jie", "世界") == nullptr);
     CHECK(data->export_snapshot("out.tsv"));
-    CHECK(files->files["out.tsv"].rfind("H\tmsime-userdata\t2\tsnapshot\t", 0) == 0);
+    CHECK(files->content("out.tsv").rfind("H\tmsime-userdata\t2\tsnapshot\t", 0) == 0);
 }
 
 void a_torn_snapshot_is_converted_by_its_own_version() {
     for (const bool older : {true, false}) {
         auto files = memory();
-        files->files["u/snapshot.tsv"] =
-            line(std::string("H\tmsime-userdata\t") + (older ? "1" : "2") + "\tsnapshot\t1") +
-            line("entry\tpinyin\tb\t乙\t3\t0\tadded\t0");
-        files->files["u/journal.tsv"] =
-            line("H\tmsime-userdata\t2\tjournal") + line("2\tentry\tpinyin\ta\t甲\t7\t0\tadded\t0");
+        files->set("u/snapshot.tsv", line(std::string("H\tmsime-userdata\t") + (older ? "1" : "2") + "\tsnapshot\t1") +
+                                         line("entry\tpinyin\tb\t乙\t3\t0\tadded\t0"));
+        files->set("u/journal.tsv",
+                   line("H\tmsime-userdata\t2\tjournal") + line("2\tentry\tpinyin\ta\t甲\t7\t0\tadded\t0"));
         auto data = UserData::open("u", files, catalog());
         CHECK(weight(*data, "a", "甲") == 7);
         CHECK(older ? weight(*data, "b", "乙") >= 10000 * kWeightUnit : weight(*data, "b", "乙") == 3);
@@ -272,9 +271,9 @@ void a_torn_snapshot_is_converted_by_its_own_version() {
 
 void pins_on_one_reading_keep_their_order() {
     auto files = memory();
-    files->files["u/journal.tsv"] = line("H\tmsime-userdata\t1\tjournal") +
+    files->set("u/journal.tsv", line("H\tmsime-userdata\t1\tjournal") +
                                     line("1\tentry\tpinyin\tshi'jie\t师姐\t10000000\t0\tadded\t0") +
-                                    line("2\tentry\tpinyin\tshi'jie\t世界\t10000000\t0\tadded\t0");
+                                    line("2\tentry\tpinyin\tshi'jie\t世界\t10000000\t0\tadded\t0"));
     auto data = UserData::open("u", files, catalog());
     CHECK(weight(*data, "shi'jie", "世界") == (int64_t{1000000000000} + 1000 + 1) * kWeightUnit);
     CHECK(weight(*data, "shi'jie", "师姐") == (int64_t{1000000000000} + 10 + 1) * kWeightUnit);
@@ -298,8 +297,8 @@ void old_records_filed_under_one_word_count_their_most_picks() {
         return readings;
     };
     auto files = memory();
-    files->files["u/journal.tsv"] = line("H\tmsime-userdata\t1\tjournal") + old_entry(1, "shi'jie", "世界", 3) +
-                                    old_entry(2, "shi'jie", "师姐", 5) + old_entry(3, "sj", "世界", 7);
+    files->set("u/journal.tsv", line("H\tmsime-userdata\t1\tjournal") + old_entry(1, "shi'jie", "世界", 3) +
+                                    old_entry(2, "shi'jie", "师姐", 5) + old_entry(3, "sj", "世界", 7));
     auto data = UserData::open("u", files, table);
     CHECK(data->words().find(msime::DictionaryKind::Pinyin, "sj", "世界") == nullptr);
     CHECK(weight(*data, "shi'jie", "世界") > weight(*data, "shi'jie", "师姐"));
@@ -312,7 +311,7 @@ void old_and_new_sections_of_one_journal_are_read_by_their_own_version() {
     for (const std::string &tail :
          {std::string(), new_header + new_line, new_header + new_line.substr(0, 20), new_header.substr(0, 10)}) {
         auto files = memory();
-        files->files["u/journal.tsv"] = old_section + tail;
+        files->set("u/journal.tsv", old_section + tail);
         auto data = UserData::open("u", files, catalog());
         CHECK(weight(*data, "shi'jie", "世界") >= 1000 * kWeightUnit);
         CHECK(weight(*data, "shi'jie", "师姐") == (tail == new_header + new_line ? 700 : -1));
@@ -324,8 +323,8 @@ void the_extra_field_of_an_entry_is_read_as_one_of_three_weights() {
         return line(std::to_string(sequence) + "\tentry\tzhuyin\tㄧˋ\t" + text + "\t900\t500\tlearned\t9" + extra);
     };
     auto files = memory();
-    files->files["u/journal.tsv"] = line("H\tmsime-userdata\t2\tjournal") + entry(1, "易", "") + entry(2, "亦", "\t0") +
-                                    entry(3, "益", "\t7") + entry(4, "意", "\t-1") + entry(5, "義", "\tx");
+    files->set("u/journal.tsv", line("H\tmsime-userdata\t2\tjournal") + entry(1, "易", "") + entry(2, "亦", "\t0") +
+                                    entry(3, "益", "\t7") + entry(4, "意", "\t-1") + entry(5, "義", "\tx"));
     const UserStore store("u", files);
     const auto sentence = [&](const char *text) {
         const EntryRecord *found = store.state().entry({msime::DictionaryKind::Zhuyin, "ㄧˋ", text});
@@ -341,15 +340,15 @@ void the_extra_field_of_an_entry_is_read_as_one_of_three_weights() {
 
 void a_counted_record_is_never_written() {
     auto files = memory();
-    files->files["u/journal.tsv"] = line("H\tmsime-userdata\t1\tjournal") + old_entry(1, "shi'jie", "世界", 3);
+    files->set("u/journal.tsv", line("H\tmsime-userdata\t1\tjournal") + old_entry(1, "shi'jie", "世界", 3));
     UserStore store("u", files, UserStore::Upgrade{});
-    const auto before = files->files;
+    const auto before = files->contents();
     const EntryRecord *counted = store.state().entry({msime::DictionaryKind::Pinyin, "shi'jie", "世界"});
     CHECK(counted && counted->counted);
     CHECK(!store.compact());
     CHECK(store.encode_state().empty());
     if (counted) CHECK(!store.commit({*counted}));
-    CHECK(files->files == before);
+    CHECK(files->contents() == before);
 }
 
 void a_word_used_under_pinyin_while_waiting_keeps_both_filings() {
@@ -360,8 +359,8 @@ void a_word_used_under_pinyin_while_waiting_keeps_both_filings() {
         return std::nullopt;
     };
     auto files = memory();
-    files->files["u/journal.tsv"] =
-        line("H\tmsime-userdata\t1\tjournal") + old_entry(1, "head", "head", 3) + old_entry(2, "nihon", "にほん", 2);
+    files->set("u/journal.tsv", line("H\tmsime-userdata\t1\tjournal") + old_entry(1, "head", "head", 3) +
+                                    old_entry(2, "nihon", "にほん", 2));
     const msime::learning::EntryId head{msime::DictionaryKind::Pinyin, "head", "head"};
     const msime::learning::EntryId japan{msime::DictionaryKind::Pinyin, "nihon", "にほん"};
     {
@@ -384,8 +383,8 @@ void words_taken_out_while_waiting_stay_out_wherever_they_are_filed() {
         return std::nullopt;
     };
     auto files = memory();
-    files->files["u/journal.tsv"] = line("H\tmsime-userdata\t1\tjournal") + old_entry(1, "ㄋㄧˇ ㄏㄠˇ", "你好", 3) +
-                                    old_entry(2, "gg", "瑟", 3) + old_entry(3, "gg", "五瑟", 10000000);
+    files->set("u/journal.tsv", line("H\tmsime-userdata\t1\tjournal") + old_entry(1, "ㄋㄧˇ ㄏㄠˇ", "你好", 3) +
+                                    old_entry(2, "gg", "瑟", 3) + old_entry(3, "gg", "五瑟", 10000000));
     {
         auto data = UserData::open("u", files, {});
         CHECK(data->words().commit({DeleteRecord{{msime::DictionaryKind::Pinyin, "ㄋㄧˇ ㄏㄠˇ", "你好"}, 5}}));
@@ -411,8 +410,8 @@ void pins_on_one_table_code_stack_in_text_order() {
     };
     table.top = [](msime::DictionaryKind, const std::string &) -> int64_t { return 50; };
     auto files = memory();
-    files->files["u/journal.tsv"] =
-        line("H\tmsime-userdata\t1\tjournal") + old_entry(1, "gg", "王", 10000000) + old_entry(2, "gg", "五", 10000000);
+    files->set("u/journal.tsv", line("H\tmsime-userdata\t1\tjournal") + old_entry(1, "gg", "王", 10000000) +
+                                    old_entry(2, "gg", "五", 10000000));
     auto data = UserData::open("u", files, table);
     const msime::UserWord *first = data->words().find(msime::DictionaryKind::Wubi86, "gg", "五");
     const msime::UserWord *second = data->words().find(msime::DictionaryKind::Wubi86, "gg", "王");
@@ -425,9 +424,9 @@ void a_pinned_word_is_listed_only_when_the_user_made_it() {
         return text == "版";
     };
     auto files = memory();
-    files->files["u/journal.tsv"] = line("H\tmsime-userdata\t1\tjournal") +
+    files->set("u/journal.tsv", line("H\tmsime-userdata\t1\tjournal") +
                                     line("1\tentry\tpinyin\tㄅ\t版\t10000000\t0\tadded\t0") +
-                                    line("2\tentry\tpinyin\tㄅ\t鿃\t10000000\t0\tadded\t0");
+                                    line("2\tentry\tpinyin\tㄅ\t鿃\t10000000\t0\tadded\t0"));
     auto data = UserData::open("u", files, tables);
     const msime::UserWord *built_in = data->words().find(msime::DictionaryKind::Zhuyin, "ㄅ", "版");
     const msime::UserWord *made = data->words().find(msime::DictionaryKind::Zhuyin, "ㄅ", "鿃");
@@ -437,19 +436,20 @@ void a_pinned_word_is_listed_only_when_the_user_made_it() {
 
 void a_waiting_store_is_never_compacted() {
     auto files = written_by_main();
-    const auto before = files->files;
+    const auto before = files->contents();
     UserStore store("u", files, UserStore::Upgrade{});
     CHECK(store.report().upgrade_pending);
     CHECK(!store.compact());
     CHECK(starts_as(*files, before));
-    CHECK(files->files.size() == before.size());
+    CHECK(files->contents().size() == before.size());
 }
 
 void the_last_thing_done_while_waiting_wins() {
     auto files = memory();
-    files->files["u/journal.tsv"] =
-        line("H\tmsime-userdata\t1\tjournal") + line("1\tentry\tpinyin\tshi'jie\t世界\t10000000\t0\tadded\t0") +
-        line("2\tentry\tpinyin\tshi'jie\t师姐\t3\t0\tadded\t0") + line("3\tentry\tpinyin\tgg\t五\t3\t0\tadded\t0");
+    files->set("u/journal.tsv", line("H\tmsime-userdata\t1\tjournal") +
+                                    line("1\tentry\tpinyin\tshi'jie\t世界\t10000000\t0\tadded\t0") +
+                                    line("2\tentry\tpinyin\tshi'jie\t师姐\t3\t0\tadded\t0") +
+                                    line("3\tentry\tpinyin\tgg\t五\t3\t0\tadded\t0"));
     LegacyCatalog tables = catalog();
     tables.weight = [](msime::DictionaryKind kind, const std::string &key,
                        const std::string &text) -> std::optional<int64_t> {
@@ -486,9 +486,8 @@ void words_deleted_while_waiting_can_be_added_back() {
     const msime::learning::EntryId shipped{msime::DictionaryKind::Pinyin, "shi'jie", "世界"};
     for (const msime::learning::EntryId &id : {own, shipped}) {
         auto files = memory();
-        files->files["u/journal.tsv"] =
-            line("H\tmsime-userdata\t1\tjournal") +
-            line("1\tentry\tpinyin\t" + id.key + "\t" + id.text + "\t10000000\t0\tadded\t0");
+        files->set("u/journal.tsv", line("H\tmsime-userdata\t1\tjournal") + line("1\tentry\tpinyin\t" + id.key + "\t" +
+                                                                                 id.text + "\t10000000\t0\tadded\t0"));
         {
             auto data = UserData::open("u", files, {});
             CHECK(data->words().commit({DeleteRecord{id, 5}}));
@@ -509,9 +508,9 @@ void wubi_and_english_words_keep_the_dictionary_weight_however_often_picked() {
         return std::nullopt;
     };
     auto files = memory();
-    files->files["u/journal.tsv"] = line("H\tmsime-userdata\t1\tjournal") +
+    files->set("u/journal.tsv", line("H\tmsime-userdata\t1\tjournal") +
                                     line("1\tentry\tpinyin\tgg\t五\t30\t0\tadded\t0") +
-                                    line("2\tentry\tpinyin\thello\thello\t40\t0\tadded\t0");
+                                    line("2\tentry\tpinyin\thello\thello\t40\t0\tadded\t0"));
     auto data = UserData::open("u", files, tables);
     const msime::UserWord *wubi = data->words().find(msime::DictionaryKind::Wubi86, "gg", "五");
     const msime::UserWord *english = data->words().find(msime::DictionaryKind::English, "hello", "hello");
@@ -876,11 +875,11 @@ void both_ways_in_end_with_the_same_words() {
     }
 
     auto from_file = memory();
-    from_file->files["user_dict.tsv"] = content;
+    from_file->set("user_dict.tsv", content);
     CHECK(UserData::open("u", from_file, catalog())->import_user_dictionary("user_dict.tsv", catalog()));
 
     auto from_snapshot = memory();
-    from_snapshot->files["u/journal.tsv"] = journal;
+    from_snapshot->set("u/journal.tsv", journal);
     UserData::open("u", from_snapshot, catalog());
 
     const std::vector<std::string> imported = words_of(*from_file);

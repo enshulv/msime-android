@@ -132,7 +132,7 @@ std::shared_ptr<MemoryFiles> written_by_an_old_version(std::mt19937 &random) {
         journal += line(std::to_string(++sequence) + "\tentry\tpinyin\t" + each.key + '\t' + each.text + '\t' +
                         std::to_string(weight) + "\t0\tadded\t0");
     }
-    files->files["u/journal.tsv"] = journal;
+    files->set("u/journal.tsv", journal);
     return files;
 }
 
@@ -192,17 +192,17 @@ void acting_while_waiting_ends_like_acting_after_the_upgrade() {
         const int sessions = 1 + static_cast<int>(random() % 4);
         for (int session = 0; session < sessions; ++session) {
             const auto way = random() % 5;
-            subject->torn_percent = static_cast<int>(random() % 101);
+            subject->set_torn_percent(static_cast<int>(random() % 101));
             if (way == 1) {
-                subject->mutations = 0;
-                subject->crash_at = static_cast<int>(random() % 14);
+                subject->reset_mutations();
+                subject->set_crash_at(static_cast<int>(random() % 14));
             }
-            if (way == 2) subject->full = true;
+            if (way == 2) subject->set_full(true);
             {
                 auto data = UserData::open("u", subject, catalog(way != 3));
-                subject->full = false;
-                subject->crash_at = -1;
-                const int steps = subject->crashed ? 0 : static_cast<int>(random() % 5);
+                subject->set_full(false);
+                subject->set_crash_at(-1);
+                const int steps = subject->crashed() ? 0 : static_cast<int>(random() % 5);
                 if (way == 3 && steps > 0) lacked_dictionaries = true;
                 const int fills_at = way == 4 ? static_cast<int>(random() % 5) : steps;
                 for (int i = 0; i < steps; ++i) {
@@ -219,8 +219,8 @@ void acting_while_waiting_ends_like_acting_after_the_upgrade() {
                     if (step.act == Act::Edit && !live && kWords[step.word].shipped == 0) continue;
                     if (step.act == Act::Pick && live && before->sentence.pinned()) picked_a_pin = true;
                     if (i >= fills_at) {
-                        subject->full = true;
-                        subject->torn_percent = 0;
+                        subject->set_full(true);
+                        subject->set_torn_percent(0);
                         perform(data->words(), step);
                         continue;
                     }
@@ -230,7 +230,7 @@ void acting_while_waiting_ends_like_acting_after_the_upgrade() {
                     perform(data->words(), step);
                 }
             }
-            subject->full = false;
+            subject->set_full(false);
             subject = copy_of(*subject);
         }
         auto data = UserData::open("u", subject, catalog(true));

@@ -92,24 +92,24 @@ void filing_elsewhere_keeps_what_was_done_while_waiting() {
             journal += line(std::to_string(i) + "\tentry\tpinyin\t" + typed_before(key) + '\t' + text + '\t' +
                             std::to_string(count) + "\t0\tadded\t0");
         }
-        files->files["u/journal.tsv"] = journal;
+        files->set("u/journal.tsv", journal);
         auto reference = copy_of(*files);
         auto expected = UserData::open("u", reference, table(true));
         std::set<std::string> touched;
         const int sessions = 1 + static_cast<int>(random() % 4);
         for (int session = 0; session < sessions; ++session) {
             const auto way = random() % 4;
-            files->torn_percent = static_cast<int>(random() % 101);
+            files->set_torn_percent(static_cast<int>(random() % 101));
             if (way == 1) {
-                files->mutations = 0;
-                files->crash_at = static_cast<int>(random() % 14);
+                files->reset_mutations();
+                files->set_crash_at(static_cast<int>(random() % 14));
             }
-            if (way == 2) files->full = true;
+            if (way == 2) files->set_full(true);
             {
                 auto data = UserData::open("u", files, table(way != 3));
-                files->full = false;
-                files->crash_at = -1;
-                const int steps = files->crashed ? 0 : static_cast<int>(random() % 6);
+                files->set_full(false);
+                files->set_crash_at(-1);
+                const int steps = files->crashed() ? 0 : static_cast<int>(random() % 6);
                 for (int i = 0; i < steps; ++i) {
                     const std::string key = key_of(random);
                     const std::string text = text_of(random);
