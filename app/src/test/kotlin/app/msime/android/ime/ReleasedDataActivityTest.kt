@@ -6,6 +6,8 @@ import android.view.ViewGroup
 import android.widget.TextView
 import app.msime.android.R
 import app.msime.android.settings.upgradeRecords
+import app.msime.android.skin.SkinDesign
+import app.msime.android.skin.SkinLibrary
 import app.msime.android.upgrade.Category
 import java.io.File
 import org.junit.After
@@ -46,6 +48,19 @@ class ReleasedDataActivityTest {
         assertTrue(context.getString(R.string.released_data_how_to_export) in shown)
         assertTrue(context.getString(R.string.released_data_import) in shown)
         assertTrue(context.getString(R.string.released_data_remove) !in shown)
+    }
+
+    @Test
+    fun broughtSkinsAreSaidNotToShowOnTheKeyboardYet() {
+        val old = File(context.filesDir, "bootstrap/state/preferences.json")
+        old.parentFile!!.mkdirs()
+        old.writeText("""{"format_version":1,"revision":1,"preferences":{}}""")
+        val editor = upgradeRecords(context).edit()
+        Category.values().forEach { editor.putBoolean("done_${it.name}", true) }
+        editor.commit()
+        SkinLibrary.of(context).save("蓝", SkinDesign())
+
+        assertTrue(context.getString(R.string.released_data_skins_waiting) in shown())
     }
 
     @Test

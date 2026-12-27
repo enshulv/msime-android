@@ -364,24 +364,4 @@ class SkinLibraryTest {
         assertEquals(1, library.importAll(file, "x")!!.skipped)
         assertTrue(library.list().all { it.id.length <= 128 })
     }
-
-    @Test
-    fun aSkinThatCannotBeReadIsNotReadAgainUntilTheLibraryChanges() {
-        val folder = Files.createTempDirectory("unreadable").toFile()
-        val library = SkinLibrary(folder)
-        val id = checkNotNull(library.save("坏", SkinDesign()))
-        folder.listFiles().orEmpty().single { it.name != "index.json" }.writeText("broken")
-        var reads = 0
-        SkinLibrary.onRead = { reads++ }
-        try {
-            repeat(49) { assertNull(library.current(id)) }
-            assertEquals(1, reads)
-
-            library.save("好", SkinDesign(), id)
-            assertNotNull(library.current(id))
-            assertEquals(2, reads)
-        } finally {
-            SkinLibrary.onRead = {}
-        }
-    }
 }

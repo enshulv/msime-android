@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import app.msime.android.R
 import app.msime.android.theme.ThemeManager
-import app.msime.android.theme.paintSurface
 
 class VoiceCardView(context: Context) : LinearLayout(context) {
     var onCopy: (String) -> Unit = {}
@@ -20,7 +19,7 @@ class VoiceCardView(context: Context) : LinearLayout(context) {
     init {
         orientation = HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
-        paintSurface(palette.clipboardEntry)
+        setBackgroundColor(palette.clipboardEntry)
         visibility = View.GONE
         content.gravity = Gravity.START
         content.maxLines = 3

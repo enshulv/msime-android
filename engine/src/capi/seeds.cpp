@@ -54,14 +54,6 @@ std::vector<size_t> hidden(const UserDictionary &user, const SeedBlock &block) {
     return out;
 }
 
-void append_source(std::string &out, const UserDictionary &user, const SeedSource &source) {
-    const auto block = user.seeds().block(source.id);
-    const long long count = block ? static_cast<long long>(block->words().size() - hidden(user, *block).size()) : -1;
-    if (!out.empty()) out += '\n';
-    out += source.id + '\t' + (source.on ? '1' : '0') + '\t' + std::to_string(count) + '\t' + source.format + '\t' +
-           source.name;
-}
-
 const char *reply(MsimeSession &session, std::string text) {
     session.buffer = std::move(text);
     return session.buffer.c_str();
@@ -155,16 +147,13 @@ const char *msime_seed_sources(MsimeSession *session) {
     session->data->load_seed_blocks();
     std::string out;
     for (const SeedSource &source : session->data->seed_sources()) {
-        append_source(out, user, source);
+        const auto block = user.seeds().block(source.id);
+        const long long count =
+            block ? static_cast<long long>(block->words().size() - hidden(user, *block).size()) : -1;
+        if (!out.empty()) out += '\n';
+        out += source.id + '\t' + (source.on ? '1' : '0') + '\t' + std::to_string(count) + '\t' + source.format + '\t' +
+               source.name;
     }
-    return reply(*session, std::move(out));
-}
-
-const char *msime_seed_list(MsimeSession *session) {
-    if (!session) return "";
-    const UserDictionary &user = session->data->words();
-    std::string out;
-    for (const SeedSource &source : session->data->seed_sources()) append_source(out, user, source);
     return reply(*session, std::move(out));
 }
 

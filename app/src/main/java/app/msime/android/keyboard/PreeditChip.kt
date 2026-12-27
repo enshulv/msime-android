@@ -11,6 +11,7 @@ import android.view.View
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import app.msime.android.R
+import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 import kotlin.math.abs
 
@@ -33,14 +34,14 @@ class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSe
         bgPaint.color = pal.barColor
         textPaint.color = pal.candidateText
         textPaint.textAlign = Paint.Align.LEFT
-        textPaint.typeface = ThemeManager.keyboardTypeface(context, false)
+        textPaint.typeface = Fonts.regular(context)
     }
 
     fun refreshColors() {
         val pal = ThemeManager.keyboardPalette(context)
         bgPaint.color = pal.barColor
         textPaint.color = pal.candidateText
-        textPaint.typeface = ThemeManager.keyboardTypeface(context, false)
+        textPaint.typeface = Fonts.regular(context)
         requestLayout()
         invalidate()
     }

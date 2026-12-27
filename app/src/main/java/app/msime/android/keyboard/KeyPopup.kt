@@ -26,8 +26,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import app.msime.android.R
 import app.msime.android.panels.PopupLayer
-import app.msime.android.skin.SkinDesign
-import app.msime.android.skin.opaque
+import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 
 class KeyPopup(private val overlay: PopupLayer) {
@@ -51,12 +50,6 @@ class KeyPopup(private val overlay: PopupLayer) {
     private var colorActiveBg = 0
     private var colorActiveFg = 0
     private var colorDivider = 0
-    private var skin: SkinDesign? = null
-
-    private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = 1f
-    }
 
     private var previewView: PreviewView? = null
     private var altView: AltKeyboardView? = null
@@ -79,13 +72,11 @@ class KeyPopup(private val overlay: PopupLayer) {
         colorActiveBg = pal.activeBackground
         colorActiveFg = pal.activeForeground
         colorDivider = pal.divider
-        skin = ThemeManager.keyboardSkin(ctx)
-        if (skin != null) colorAltText = pal.candidateComment
         bgPaint.color = colorPopupBg
         textPaint.color = colorPopupText
         subPaint.color = colorAltText
-        regular = ThemeManager.keyboardTypeface(ctx, false)
-        medium = ThemeManager.keyboardTypeface(ctx, true)
+        regular = Fonts.regular(ctx)
+        medium = Fonts.medium(ctx)
         if (regular != null) {
             textPaint.typeface = regular
             subPaint.typeface = regular
@@ -291,11 +282,6 @@ class KeyPopup(private val overlay: PopupLayer) {
     @Suppress("DEPRECATION")
     private fun sp(ctx: Context, value: Float): Float = value * ctx.resources.displayMetrics.scaledDensity
 
-    private fun outline(canvas: Canvas, box: RectF, corner: Float, color: Int) {
-        ringPaint.color = color
-        canvas.drawRoundRect(box, corner, corner, ringPaint)
-    }
-
     private inner class PreviewView(context: Context) : View(context) {
         private var main = ""
         private var sub = ""
@@ -318,7 +304,6 @@ class KeyPopup(private val overlay: PopupLayer) {
             bgPaint.setShadowLayer(dp(context, 2f).toFloat(), 0f, dp(context, 1f).toFloat(), 0x40000000)
             canvas.drawRoundRect(RectF(0f, 0f, w, h), radius, radius, bgPaint)
             bgPaint.clearShadowLayer()
-            if (skin != null) outline(canvas, RectF(0f, 0f, w, h), radius, RING_COLOR)
             textPaint.color = colorPopupText
             textPaint.textAlign = Paint.Align.CENTER
             textPaint.typeface = medium ?: Typeface.DEFAULT_BOLD
@@ -421,13 +406,10 @@ class KeyPopup(private val overlay: PopupLayer) {
             super.onDraw(canvas)
             if (items.isEmpty()) return
             val radius = dp(context, 8f).toFloat()
-            val design = skin
-            val corner = if (design == null) radius else dp(context, SKIN_BOX_RADIUS_DP).toFloat()
-            bgPaint.color = if (design == null) colorPopupBg else design.background.opaque()
+            bgPaint.color = colorPopupBg
             bgPaint.setShadowLayer(dp(context, 2f).toFloat(), 0f, dp(context, 1f).toFloat(), 0x40000000)
-            canvas.drawRoundRect(container, corner, corner, bgPaint)
+            canvas.drawRoundRect(container, radius, radius, bgPaint)
             bgPaint.clearShadowLayer()
-            if (design != null) outline(canvas, container, corner, design.accent.opaque())
             textPaint.textAlign = Paint.Align.CENTER
             textPaint.typeface = regular ?: Typeface.DEFAULT
             textPaint.textSize = sp(context, 20f)
@@ -454,7 +436,5 @@ class KeyPopup(private val overlay: PopupLayer) {
 
     private companion object {
         const val OUTSIDE_CANCEL = -2
-        const val RING_COLOR = 0x14000000
-        const val SKIN_BOX_RADIUS_DP = 10f
     }
 }

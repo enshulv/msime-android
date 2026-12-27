@@ -16,8 +16,6 @@ enum class SkinPattern { NONE, DOTS, GRID, WAVES }
 
 enum class PressAnimation { NONE, BOUNCE, RIPPLE, GLOW, LIFT }
 
-fun Int.opaque(): Int = this or (0xFF shl 24)
-
 class SkinPhoto(val bytes: ByteArray) {
     override fun equals(other: Any?): Boolean = other is SkinPhoto && bytes.contentEquals(other.bytes)
 

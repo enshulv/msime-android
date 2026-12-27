@@ -13,6 +13,7 @@ import app.msime.android.settings.ReleasedGaps
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.read
+import app.msime.android.skin.SkinLibrary
 import app.msime.android.upgrade.Category
 import app.msime.android.upgrade.LegacyUpgrade
 import app.msime.android.upgrade.SecretSaver
@@ -110,6 +111,11 @@ internal fun phraseNotes(context: Context, upgrade: LegacyUpgrade): List<String>
         reach?.let(context::getString),
         context.getString(R.string.released_data_phrases_capital).takeIf { capitalsStayLiteral(context) }
     )
+}
+
+internal fun skinNotes(context: Context): List<String> {
+    if (SkinLibrary.of(context).list().isEmpty()) return emptyList()
+    return listOf(context.getString(R.string.released_data_skins_waiting))
 }
 
 internal fun categoryName(category: Category): Int = when (category) {

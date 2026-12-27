@@ -9,8 +9,6 @@ import app.msime.android.core.MsimeEngine
 private object SeedNative {
     @JvmStatic external fun nativeSources(handle: Long): String
 
-    @JvmStatic external fun nativeList(handle: Long): String
-
     @JvmStatic external fun nativeBrowse(handle: Long, source: String, offset: Int, limit: Int): String
 
     @JvmStatic external fun nativeReleaseSwitchedOff(handle: Long)
@@ -75,8 +73,6 @@ class SeedImportJob internal constructor(pointer: Long) : AutoCloseable {
 }
 
 fun MsimeEngine.seedSources(): String = withHandle { SeedNative.nativeSources(it) }
-
-fun MsimeEngine.listSeedSources(): String = withHandle { SeedNative.nativeList(it) }
 
 fun MsimeEngine.browseSeed(source: String, offset: Int, limit: Int): String =
     withHandle { SeedNative.nativeBrowse(it, source, offset, limit) }

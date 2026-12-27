@@ -445,36 +445,6 @@ void a_switched_off_source_is_counted_once_it_has_been_read(int argc, char **arg
     CHECK(!has_candidate(f.s, "水杉塔"));
 }
 
-void the_list_names_every_source_without_waiting_for_its_words(int argc, char **argv) {
-    CHECK(std::string(msime_seed_list(nullptr)).empty());
-    Fixture f(argc, argv, "seed_list");
-    CHECK(std::string(msime_seed_list(f.s)).empty());
-    import_as(f.s, "甲", "水杉塔\n");
-    const std::string off = newest_source(f.s);
-    MsimeSeedImport *job = msime_seed_import_begin(f.s);
-    msime_seed_import_text(job, "泥嚎\tni hao\nQ版猫\n");
-    CHECK(msime_seed_import_commit(job, "乙", "pack:community-abc:3") == 1);
-    msime_seed_import_free(job);
-    const std::string on = newest_source(f.s);
-    CHECK(msime_seed_switch(f.s, off.c_str(), 0) == 1);
-    msime_destroy(f.s);
-    f.s = msime_create();
-    CHECK(msime_init(f.s, (f.dict_dir + "/pinyin.msd").c_str(), (f.dict_dir + "/english.msd").c_str(),
-                     f.user_data.c_str()) == 1);
-
-    const std::string unread = off + "\t0\t-1\trime\t甲\n" + on + "\t1\t-1\tpack:community-abc:3\t乙";
-    CHECK(std::string(msime_seed_list(f.s)) == unread);
-
-    const std::string counted = off + "\t0\t1\trime\t甲\n" + on + "\t1\t2\tpack:community-abc:3\t乙";
-    std::string sources = msime_seed_sources(f.s);
-    for (int attempt = 0; attempt < 500 && sources != counted; ++attempt) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(10));
-        sources = msime_seed_sources(f.s);
-    }
-    CHECK(sources == counted);
-    CHECK(std::string(msime_seed_list(f.s)) == counted);
-}
-
 } // namespace
 
 int main(int argc, char **argv) {
@@ -498,6 +468,5 @@ int main(int argc, char **argv) {
     overlong_input_is_bounded(argc, argv);
     all_sources_together_hold_half_a_million_words(argc, argv);
     a_switched_off_source_is_counted_once_it_has_been_read(argc, argv);
-    the_list_names_every_source_without_waiting_for_its_words(argc, argv);
     return report();
 }

@@ -16,7 +16,6 @@ import android.widget.TextView
 import app.msime.android.R
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
-import app.msime.android.theme.paintSurface
 
 private const val ROW_DP = 52f
 private const val ACTION_DP = 48f
@@ -73,7 +72,7 @@ class ToolbarEditorView @JvmOverloads constructor(context: Context, attrs: Attri
     fun show(shown: ToolbarOrder) {
         order = shown
         val palette = ThemeManager.keyboardPalette(context)
-        paintSurface(palette.keyboardColor)
+        setBackgroundColor(palette.keyboardColor)
         val tint = palette.candidateText
         listOf(heading, restore, done).forEach { it.setTextColor(tint) }
         preview.show(shown.tools)

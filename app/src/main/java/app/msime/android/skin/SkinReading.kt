@@ -26,9 +26,6 @@ private val PHOTO_HEADS = listOf(
     listOf(FileHead(0, "RIFF".toByteArray()), FileHead(8, "WEBP".toByteArray()))
 )
 
-fun isPhotoFile(content: ByteArray): Boolean =
-    content.size <= MAX_PHOTO_BYTES && PHOTO_HEADS.any { heads -> heads.all { it.matches(content) } }
-
 internal class SkinReading(private val json: JSONObject) {
     var repaired = false
         private set
@@ -98,7 +95,9 @@ internal class SkinReading(private val json: JSONObject) {
     private fun photo(): SkinPhoto? = accepted("photo") { given ->
         val text = (given as? String)?.takeIf { it.length <= MAX_PHOTO_CHARS && it.length % 4 == 0 }
         val bytes = text?.let { runCatching { Base64.getDecoder().decode(it) }.getOrNull() }
-        bytes?.takeIf(::isPhotoFile)?.let(::SkinPhoto)
+        bytes?.takeIf { content ->
+            content.size <= MAX_PHOTO_BYTES && PHOTO_HEADS.any { heads -> heads.all { it.matches(content) } }
+        }?.let(::SkinPhoto)
     }
 
     private fun soundPack(): String =

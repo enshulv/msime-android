@@ -116,7 +116,7 @@
     <string name="dictionary_file_name">水杉IME-%1$s用户词库.txt</string>
     <string name="credential_reset_title">清空已存的密钥，重新填写</string>
     <string name="credential_reset_summary">密钥一直存不上时用</string>
-    <string name="credential_reset_explanation">删掉本机存的全部密钥和密码：AI、翻译、语音的接口密钥，同步用的 WebDAV 密码和 S3 密钥，社区的匿名账号，连同保护它们的系统密钥。之后要逐个重新填写。用户词、设置和备份文件不受影响。</string>
+    <string name="credential_reset_explanation">删掉本机存的全部密钥和密码：AI、翻译、语音的接口密钥，同步用的 WebDAV 密码和 S3 密钥，连同保护它们的系统密钥。之后要逐个重新填写。用户词、设置和备份文件不受影响。</string>
     <string name="credential_reset_action">清空密钥</string>
     <string name="credential_reset_confirm">清空全部已存的密钥和密码？不能撤销。</string>
     <string name="credential_reset_done">已清空，请重新填写密钥</string>

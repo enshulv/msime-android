@@ -33,7 +33,6 @@ import app.msime.android.R
 import app.msime.android.keyboard.fit
 import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
-import app.msime.android.theme.paintPanel
 
 class PanelView(context: Context, private val sideways: Boolean = false) : LinearLayout(context) {
     interface Listener {
@@ -53,7 +52,6 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
     private var colorTabInactive = 0
     private var colorKey = 0
     private var colorKeyText = 0
-    private var selected: Pair<Int, Int>? = null
     private var regular: Typeface = Typeface.DEFAULT
     private var medium: Typeface = Typeface.DEFAULT_BOLD
 
@@ -70,7 +68,7 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
     init {
         applyPalette(context)
         orientation = VERTICAL
-        paintPanel(colorBg)
+        setBackgroundColor(colorBg)
 
         tabScroll = if (sideways) ScrollView(context) else HorizontalScrollView(context)
         tabScroll.isHorizontalScrollBarEnabled = false
@@ -128,7 +126,7 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
 
     fun refreshColors() {
         applyPalette(context)
-        paintPanel(colorBg)
+        setBackgroundColor(colorBg)
         buildActionBar()
         updateTabColors()
         pageView.refreshColors()
@@ -140,12 +138,11 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         colorBg = pal.keyboardColor
         colorText = pal.candidateText
         colorDivider = pal.divider
-        colorTabInactive = (colorText and 0x00FFFFFF) or 0xCC000000.toInt()
+        colorTabInactive = (pal.candidateText and 0x00FFFFFF) or 0xCC000000.toInt()
         colorKey = pal.altKeyBackground
         colorKeyText = pal.altKeyText
-        selected = ThemeManager.selectedTab(context)
-        regular = ThemeManager.keyboardTypeface(context, false)
-        medium = ThemeManager.keyboardTypeface(context, true)
+        regular = Fonts.regular(context)
+        medium = Fonts.medium(context)
     }
 
     fun setPageColumns(columns: Int) {
@@ -200,10 +197,8 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
     private fun updateTabColors() {
         for (i in tabViews.indices) {
             val tab = tabViews[i]
-            val marked = selected?.takeIf { i == selectedTab }
-            tab.setTextColor(marked?.second ?: if (i == selectedTab) colorText else colorTabInactive)
+            tab.setTextColor(if (i == selectedTab) colorText else colorTabInactive)
             tab.typeface = if (i == selectedTab) medium else regular
-            tab.background = marked?.let { pill(it.first, dp(8f)) }
         }
     }
 

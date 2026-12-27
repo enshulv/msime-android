@@ -12,7 +12,6 @@ import app.msime.android.engine.browseSeed
 import app.msime.android.engine.deleteSeed
 import app.msime.android.engine.deleteWord
 import app.msime.android.engine.forgetSeedPack
-import app.msime.android.engine.listSeedSources
 import app.msime.android.engine.releaseSwitchedOffSeeds
 import app.msime.android.engine.renameSeed
 import app.msime.android.engine.saveSeedWord
@@ -50,8 +49,6 @@ fun sourceName(wanted: String, fallback: String): String {
 
 class SeedRepository(private val engine: MsimeEngine) : AutoCloseable {
     fun sources(): List<SeedSource> = seedSourcesFrom(engine.seedSources())
-
-    fun listed(): List<SeedSource> = seedSourcesFrom(engine.listSeedSources())
 
     fun entries(source: SeedSource): EntrySource = object : EntrySource {
         override fun page(query: String, offset: Int, limit: Int): EntryPage =

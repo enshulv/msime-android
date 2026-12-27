@@ -8,7 +8,6 @@ nativeImportFree (J)V static=true
 nativeImportPack (JLjava/lang/String;)Ljava/lang/String; static=true
 nativeImportProgress (J)I static=true
 nativeImportText (JLjava/lang/String;)Ljava/lang/String; static=true
-nativeList (J)Ljava/lang/String; static=true
 nativePackDue (JLjava/lang/String;)Z static=true
 nativeReleaseSwitchedOff (J)V static=true
 nativeRename (JLjava/lang/String;Ljava/lang/String;)Z static=true

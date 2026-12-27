@@ -130,8 +130,6 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         }
     }
 
-    private var chosenLook: ChosenLook? = null
-
     init {
         applyPalette(context)
         linePaint.color = colorDivider
@@ -170,7 +168,6 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         colorDivider = pal.divider
         colorIcon = pal.candidateText
         colorHighlight = pal.keyPressHighlight
-        chosenLook = ChosenLook.of(context)
     }
 
     fun setListener(listener: Listener?) {
@@ -292,17 +289,12 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
             cellIndices.add(i)
             val candidate = candidates[i]
             val chosen = i == pages.selected(highlighted)
-            val look = chosenLook
-            if (look != null) {
-                val box = RectF(cell)
-                box.inset(dp(2f), dp(2f))
-                look.paint(canvas, box, chosen, i == pressedIndex, dp(8f), dp(6f))
-            } else if (i == pressedIndex || i == highlighted || (chosen && style.firstBackground)) {
+            if (i == pressedIndex || i == highlighted || (chosen && style.firstBackground)) {
                 paint.color = ColorUtils.compositeColors(colorHighlight, colorBg)
                 canvas.drawRect(cell, paint)
             }
-            textPaint.color = style.textColor(chosen, look?.takeIf { chosen }?.text ?: colorText)
-            textPaint.typeface = if (i == 0 || (look != null && chosen)) medium else regular
+            textPaint.color = style.textColor(chosen, colorText)
+            textPaint.typeface = if (i == 0) medium else regular
             var textSize = 18f
             val len = candidate.label.codePointCount(0, candidate.label.length)
             if (len >= 6) {

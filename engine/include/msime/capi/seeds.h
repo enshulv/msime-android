@@ -7,7 +7,6 @@ extern "C" {
 #endif
 
 const char *msime_seed_sources(MsimeSession *session);
-const char *msime_seed_list(MsimeSession *session);
 const char *msime_seed_browse(MsimeSession *session, const char *source, int offset, int limit);
 void msime_seed_release_switched_off(MsimeSession *session);
 int msime_seed_switch(MsimeSession *session, const char *source, int on);

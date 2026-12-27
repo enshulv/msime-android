@@ -3,12 +3,14 @@ package app.msime.android.home
 import android.app.Application
 import android.content.DialogInterface
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
-import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import app.msime.android.R
@@ -20,19 +22,9 @@ import app.msime.android.skin.SkinChoice
 import app.msime.android.skin.SkinDesign
 import app.msime.android.skin.SkinLibrary
 import app.msime.android.skin.SkinPhoto
-import app.msime.android.skin.paint.SkinPhotos
-import app.msime.android.theme.ThemeManager
-import java.io.ByteArrayOutputStream
-import java.io.DataOutputStream
 import java.io.File
-import java.nio.ByteBuffer
-import java.time.Duration
-import java.util.Base64
-import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
-import java.util.zip.CRC32
-import java.util.zip.DeflaterOutputStream
 import org.json.JSONArray
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -64,8 +56,7 @@ class SkinsActivityTest {
     @After
     fun tearDown() = clear()
 
-    private fun open(): SkinsActivity =
-        Robolectric.buildActivity(SkinsActivity::class.java).setup().get().also { settle() }
+    private fun open(): SkinsActivity = Robolectric.buildActivity(SkinsActivity::class.java).setup().get()
 
     private fun all(view: View): List<View> = listOf(view) +
         if (view is ViewGroup) (0 until view.childCount).flatMap { all(view.getChildAt(it)) } else emptyList()
@@ -79,22 +70,14 @@ class SkinsActivityTest {
             .first { it.text.toString() == text }
         while (!view.hasOnClickListeners()) view = view.parent as View
         view.performClick()
-        settle()
-    }
-
-    private fun SkinsActivity.tap(text: String) {
-        var view: View = all(findViewById(android.R.id.content))
-            .filterIsInstance<TextView>()
-            .first { it.text.toString() == text }
-        while (!view.hasOnClickListeners()) view = view.parent as View
-        view.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
     }
 
     private fun SkinsActivity.more(name: String) {
         all(findViewById(android.R.id.content))
             .first { it.contentDescription?.toString() == getString(R.string.skins_more, name) }
             .performClick()
-        settle()
+        shadowOf(Looper.getMainLooper()).idle()
     }
 
     private fun dialog() = ShadowDialog.getLatestDialog() as AlertDialog
@@ -105,7 +88,7 @@ class SkinsActivityTest {
         val list = dialog().listView
         val position = (0 until list.adapter.count).first { list.adapter.getItem(it).toString() == label }
         list.performItemClick(null, position, position.toLong())
-        settle()
+        shadowOf(Looper.getMainLooper()).idle()
     }
 
     private fun accept() {
@@ -119,6 +102,7 @@ class SkinsActivityTest {
 
         assertTrue("还没有保存的皮肤" in texts)
         assertTrue("导入皮肤文件" in texts)
+        assertTrue("键盘上还不能使用皮肤，这里的选择先记下来" in texts)
     }
 
     @Test
@@ -128,7 +112,6 @@ class SkinsActivityTest {
 
         page.press("深色键盘")
         page.press("蓝")
-        drawn()
 
         assertEquals(Look.Design(id, SkinDesign(accent = 0xFF)), choice.chosen(true))
         assertEquals(Look.Theme("auto"), choice.chosen(false))
@@ -240,64 +223,27 @@ class SkinsActivityTest {
     }
 
     @Test
-    fun theSkinsAreReadOffTheMainThread() {
-        library.save("一", SkinDesign())
+    fun aPreviewIsReadOnlyOnceItIsDrawn() {
+        library.save("一", SkinDesign(background = 0x112233))
+        library.save("二", SkinDesign(background = 0x445566))
+        val page = open()
+        val previews = page.views().mapNotNull { it.background as? LazyPreview }
+        assertEquals(listOf(null, null), previews.map { it.shown })
 
-        val busy = CountDownLatch(1)
-        dataExecutor.execute { busy.await(10, TimeUnit.SECONDS) }
-        val page = Robolectric.buildActivity(SkinsActivity::class.java).setup().get()
-        assertFalse("一" in page.texts())
-
-        busy.countDown()
+        previews.first().draw(Canvas(Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)))
         settle()
-        assertTrue("一" in page.texts())
-    }
 
-    @Test
-    fun manyPhotoSkinsAreDecodedOffTheMainThreadAndOnlyWhileOnScreen() {
-        val png = Base64.getDecoder().decode(
-            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
-        )
-        repeat(60) { number ->
-            val bytes = png.copyOf(500_000).also { it[it.lastIndex] = number.toByte() }
-            library.save("皮肤$number", SkinDesign(photo = SkinPhoto(bytes)))
-        }
-        val decodedOn = CopyOnWriteArrayList<Looper?>()
-        SkinPhotos.onDecode = { decodedOn.add(Looper.myLooper()) }
-        try {
-            val controller = Robolectric.buildActivity(SkinsActivity::class.java).setup()
-            val page = controller.get()
-            drawn()
-            val previews = page.views().mapNotNull { it.background as? LazyPreview }
-            fun held() = previews.withIndex().filter { it.value.shown != null }.map { it.index }
-
-            assertEquals(60, previews.size)
-            val atTop = held()
-            assertTrue("$atTop", atTop.size in 1..8)
-
-            val scroll = page.views().filterIsInstance<ScrollView>().single()
-            scroll.scrollTo(0, scroll.getChildAt(0).height)
-            drawn()
-            val atBottom = held()
-            assertTrue("$atBottom", atBottom.size in 1..8 && 59 in atBottom && 0 !in atBottom)
-            assertTrue(decodedOn.isNotEmpty() && decodedOn.none { it == Looper.getMainLooper() })
-
-            controller.pause().stop()
-            assertEquals(emptyList<Int>(), held())
-        } finally {
-            SkinPhotos.onDecode = {}
-        }
+        assertEquals(0xFF112233.toInt(), (previews.first().shown as ColorDrawable).color)
+        assertNull(previews.last().shown)
     }
 
     private fun SkinsActivity.views(): List<View> = all(findViewById(android.R.id.content))
-
-    private fun drawn() = repeat(4) { settle() }
 
     private fun settle() {
         val done = CountDownLatch(1)
         dataExecutor.execute { done.countDown() }
         assertTrue(done.await(10, TimeUnit.SECONDS))
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+        shadowOf(Looper.getMainLooper()).idle()
     }
 
     @Test
@@ -343,106 +289,5 @@ class SkinsActivityTest {
 
         assertEquals("键盘主题", entry.section)
         assertEquals("我的皮肤", entry.item.title)
-    }
-
-    @Test
-    fun theBuiltInLooksShowWhileTheDataThreadIsStillBusy() {
-        val busy = CountDownLatch(1)
-        dataExecutor.execute { busy.await(10, TimeUnit.SECONDS) }
-        val page = Robolectric.buildActivity(SkinsActivity::class.java).setup().get()
-
-        assertTrue("跟随键盘主题" in page.texts().joinToString())
-
-        busy.countDown()
-        settle()
-    }
-
-    @Test
-    fun importingAPhotoTooLargeToShowSaysSo() {
-        val photo = Base64.getEncoder().encodeToString(blankPng(5000, 5000))
-        val page = Robolectric.buildActivity(SkinsActivity::class.java).setup().get()
-        settle()
-
-        page.importText("""[{"id":"big","name":"大图","design":{"photo":"$photo"}}]""")
-        settle()
-
-        assertTrue(message(), "有 1 套的照片像素太多" in message())
-        assertEquals(1, library.list().size)
-    }
-
-    @Test
-    fun aTappedSkinIsReadOffTheMainThread() {
-        library.save("甲", SkinDesign(), "a")
-        val page = Robolectric.buildActivity(SkinsActivity::class.java).setup().get()
-        drawn()
-        val card = page.views().first { view ->
-            view is ViewGroup && view.hasOnClickListeners() && "甲" in all(view).filterIsInstance<TextView>()
-                .map { it.text.toString() }
-        }
-        val busy = CountDownLatch(1)
-        dataExecutor.execute { busy.await(10, TimeUnit.SECONDS) }
-
-        card.performClick()
-        assertNull(choice.picked(page.shownDark()))
-
-        busy.countDown()
-        drawn()
-        assertTrue(choice.picked(page.shownDark()) is Look.Design)
-    }
-
-    @Test
-    fun aTappedSkinIsStillChosenWhenThePageClosesBeforeItIsRead() {
-        library.save("甲", SkinDesign(), "a")
-        val controller = Robolectric.buildActivity(SkinsActivity::class.java).setup()
-        val page = controller.get()
-        drawn()
-        val dark = page.shownDark()
-        val busy = CountDownLatch(1)
-        dataExecutor.execute { busy.await(10, TimeUnit.SECONDS) }
-
-        page.tap("甲")
-        page.finish()
-        controller.pause().stop().destroy()
-        busy.countDown()
-        drawn()
-
-        assertTrue(choice.picked(dark) is Look.Design)
-    }
-
-    @Test
-    fun aLookPickedAfterASkinStillBeingReadWins() {
-        library.save("甲", SkinDesign(), "a")
-        val page = Robolectric.buildActivity(SkinsActivity::class.java).setup().get()
-        drawn()
-        val busy = CountDownLatch(1)
-        dataExecutor.execute { busy.await(10, TimeUnit.SECONDS) }
-
-        page.tap("甲")
-        page.tap("纸白")
-        busy.countDown()
-        drawn()
-
-        assertEquals(Look.Theme("paper"), choice.picked(page.shownDark()))
-    }
-
-    private fun SkinsActivity.shownDark() = ThemeManager.isDark(this)
-
-    private fun blankPng(width: Int, height: Int): ByteArray {
-        val out = ByteArrayOutputStream()
-        val png = DataOutputStream(out)
-        png.write(byteArrayOf(-119, 80, 78, 71, 13, 10, 26, 10))
-        fun chunk(type: String, body: ByteArray) {
-            val named = type.toByteArray() + body
-            png.writeInt(body.size)
-            png.write(named)
-            png.writeInt(CRC32().apply { update(named) }.value.toInt())
-        }
-        val size = ByteBuffer.allocate(13).putInt(width).putInt(height).put(byteArrayOf(8, 0, 0, 0, 0))
-        chunk("IHDR", size.array())
-        val rows = ByteArrayOutputStream()
-        DeflaterOutputStream(rows).use { packed -> repeat(height) { packed.write(ByteArray(width + 1)) } }
-        chunk("IDAT", rows.toByteArray())
-        chunk("IEND", ByteArray(0))
-        return out.toByteArray()
     }
 }

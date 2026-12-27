@@ -11,7 +11,6 @@ import android.widget.TextView
 import app.msime.android.R
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
-import app.msime.android.theme.paintSurface
 
 data class VoicePanelModel(
     val status: String,
@@ -76,7 +75,7 @@ class VoicePanelView(context: Context) : LinearLayout(context) {
     init {
         orientation = VERTICAL
         gravity = Gravity.CENTER
-        paintSurface(palette.keyboardColor)
+        setBackgroundColor(palette.keyboardColor)
         val sideways = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val pad = Ui.dp(context, if (sideways) 6f else 12f)
         setPadding(pad, pad, pad, pad)

@@ -18,7 +18,6 @@ import app.msime.android.handwriting.ModelDownload
 import app.msime.android.handwriting.NoticeAction
 import app.msime.android.handwriting.Stroke
 import app.msime.android.theme.ThemeManager
-import app.msime.android.theme.paintPanel
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
@@ -55,13 +54,12 @@ class HandwritingPanel(context: Context, strokeWidthDp: Int = 4) : LinearLayout(
 
     init {
         orientation = VERTICAL
-        paintPanel(palette.keyboardColor)
+        setBackgroundColor(palette.keyboardColor)
         canvas.style(palette.keyText, strokeWidthDp)
         canvas.onStroke = { listener?.onStroke(it) }
         canvas.onSize = { width, height -> listener?.onCanvasSize(width, height) }
 
         val writing = FrameLayout(context)
-        if (ThemeManager.keyboardSkin(context) != null) writing.setBackgroundColor(palette.keyBackground)
         writing.addView(canvas, FrameLayout.LayoutParams(MATCH, MATCH))
         notice.orientation = VERTICAL
         notice.gravity = Gravity.CENTER

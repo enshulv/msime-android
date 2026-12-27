@@ -5,15 +5,14 @@
 package app.msime.android.keyboard
 
 import android.content.Context
-import android.graphics.PorterDuff
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.LinearLayout
+import androidx.core.content.ContextCompat
 import app.msime.android.R
-import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 
 private const val BUTTON_DP = 48f
@@ -59,12 +58,12 @@ class OneHandedFrame @JvmOverloads constructor(context: Context, attrs: Attribut
 
     private fun showSideBar() {
         sideBar.visibility = if (mode == OneHanded.OFF) View.GONE else View.VISIBLE
-        val tint = ThemeManager.keyboardPalette(context).hint
+        val tint = ContextCompat.getColor(context, R.color.kb_sub)
         switchSide.setImageResource(
             if (mode == OneHanded.RIGHT) R.drawable.ic_material_chevron_left else R.drawable.ic_material_chevron_right
         )
-        switchSide.setColorFilter(tint, PorterDuff.Mode.SRC_IN)
-        exit.setColorFilter(tint, PorterDuff.Mode.SRC_IN)
+        switchSide.setColorFilter(tint)
+        exit.setColorFilter(tint)
         requestLayout()
     }
 

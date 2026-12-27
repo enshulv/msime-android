@@ -66,7 +66,7 @@ class ChromeToolbar(
         val current = views ?: return
         current.toolbar.show(
             order().tools,
-            ThemeManager.keyboardPalette(current.toolbar.context).icon,
+            ThemeManager.keyboardPalette(current.toolbar.context).candidateText,
             if (oneHanded.mode == OneHanded.OFF) emptySet() else setOf(ToolbarTool.ONE_HANDED)
         )
     }

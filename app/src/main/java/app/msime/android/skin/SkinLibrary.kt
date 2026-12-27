@@ -51,7 +51,7 @@ private data class Stamp(val revision: Long, val files: List<Long>)
 
 private class Merge(val id: String?, val added: Boolean)
 
-private class InUse(val stamp: Stamp, val file: File, val design: SkinDesign?)
+private class InUse(val stamp: Stamp, val file: File, val design: SkinDesign)
 
 class SkinLibrary(private val directory: File, private val clock: () -> Long = System::currentTimeMillis) {
     private val index = File(directory, INDEX)
@@ -66,11 +66,13 @@ class SkinLibrary(private val directory: File, private val clock: () -> Long = S
         val key = index.absolutePath to id
         val cached = inUse[key]
         if (cached != null && cached.stamp == stamp(cached.file)) return cached.design
-        onRead()
-        val named = readable().firstOrNull { it.entry.id == id }?.let { File(directory, it.file) }
-        val design = named?.let(::read)
-        val watched = named ?: index
-        inUse[key] = InUse(stamp(watched), watched, design)
+        val file = readable().firstOrNull { it.entry.id == id }?.let { File(directory, it.file) }
+        val design = file?.let(::read)
+        if (file == null || design == null) {
+            inUse.remove(key)
+        } else {
+            inUse[key] = InUse(stamp(file), file, design)
+        }
         design
     }
 
@@ -328,7 +330,6 @@ class SkinLibrary(private val directory: File, private val clock: () -> Long = S
     companion object {
         const val DIRECTORY = "keyboard_skins"
 
-        internal var onRead: () -> Unit = {}
         private val LOCK = Any()
         private var revision = 0L
         private val inUse = object : LinkedHashMap<Pair<String, String>, InUse>(CACHED_IN_USE, 1f, true) {

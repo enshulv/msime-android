@@ -20,8 +20,8 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import app.msime.android.R
+import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
-import app.msime.android.theme.paintPanel
 
 class ClipboardPanel(context: Context) : LinearLayout(context) {
     interface Listener {
@@ -62,7 +62,7 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
     init {
         applyPalette(context)
         orientation = VERTICAL
-        paintPanel(colorBg)
+        setBackgroundColor(colorBg)
 
         val header = LinearLayout(context)
         header.orientation = HORIZONTAL
@@ -180,7 +180,7 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
 
     fun refreshColors() {
         applyPalette(context)
-        paintPanel(colorBg)
+        setBackgroundColor(colorBg)
         titleView.setTextColor(colorText)
         deleteAllView.setTextColor(colorAccent)
         closeView.setTextColor(colorAccent)
@@ -200,8 +200,8 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
         colorHint = pal.candidateComment
         colorAccent = pal.activeBackground
         colorDivider = pal.divider
-        regular = ThemeManager.keyboardTypeface(context, false)
-        medium = ThemeManager.keyboardTypeface(context, true)
+        regular = Fonts.regular(context)
+        medium = Fonts.medium(context)
     }
 
     fun setEntries(listEntries: List<ClipboardHistory.Entry>?) {

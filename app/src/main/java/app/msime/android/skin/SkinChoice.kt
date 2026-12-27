@@ -24,13 +24,10 @@ class SkinChoice(private val settings: SharedPreferences, private val design: (S
 
     fun picked(dark: Boolean): Look? {
         val slot = stored(dark)
-        if (!slot.startsWith(DESIGN)) return themePicked(dark)
-        val id = slot.removePrefix(DESIGN)
-        return design(id)?.let { Look.Design(id, it) }
-    }
-
-    fun themePicked(dark: Boolean): Look.Theme? {
-        val slot = stored(dark)
+        if (slot.startsWith(DESIGN)) {
+            val id = slot.removePrefix(DESIGN)
+            return design(id)?.let { Look.Design(id, it) }
+        }
         val theme = slot.removePrefix(THEME)
         if (slot.startsWith(THEME) && theme in SettingKeys.AndroidKeyboardTheme.VALUES) return Look.Theme(theme)
         return null

@@ -12,7 +12,6 @@ import android.app.Activity
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.Configuration
-import android.graphics.Typeface
 import android.os.Build
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
@@ -20,9 +19,6 @@ import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.choose
 import app.msime.android.settings.read
-import app.msime.android.skin.Look
-import app.msime.android.skin.SkinChoice
-import app.msime.android.skin.SkinDesign
 import com.google.android.material.color.DynamicColors
 import com.google.android.material.color.DynamicColorsOptions
 import com.google.android.material.color.utilities.DynamicScheme
@@ -34,10 +30,6 @@ object ThemeManager {
     const val PREFS = SettingsStore.PREFS
 
     const val KB_THEME_AUTO = "auto"
-
-    private val RELEASED_THEME_IDS = setOf("shuishan", "light", "paper", "night", "ink")
-
-    private const val TOOLBAR_ACTIVE_ALPHA = 0x24
 
     const val DEFAULT_SEED: Int = SettingKeys.AndroidThemeSeed.DEFAULT
 
@@ -94,7 +86,7 @@ object ThemeManager {
 
     fun isDark(context: Context): Boolean = ThemeMode.isDark(
         themeMode(context),
-        ((context.resources?.configuration?.uiMode ?: 0) and Configuration.UI_MODE_NIGHT_MASK) ==
+        (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
     )
 
@@ -302,41 +294,13 @@ object ThemeManager {
         return pal
     }
 
-    private fun look(context: Context): Look = SkinChoice.of(context).chosen(isDark(context))
-
-    fun keyboardSkin(context: Context): SkinDesign? = (look(context) as? Look.Design)?.design
-
     fun keyboardPalette(context: Context): Palette {
-        val id = when (val look = look(context)) {
-            is Look.Design -> return SkinPalette.of(look.design)
-            is Look.Theme -> look.id
-        }
+        val id = keyboardTheme(context)
         if (KB_THEME_AUTO != id) {
             val builtin = builtin(id)
             if (builtin != null) return builtin
         }
         return materialYouPalette(context)
-    }
-
-    fun selectedTab(context: Context): Pair<Int, Int>? = keyboardSkin(context)?.let(SkinPalette::selectedTab)
-
-    fun releasedBackground(context: Context): Int? {
-        val theme = look(context) as? Look.Theme ?: return null
-        return builtin(theme.id)?.takeIf { theme.id in RELEASED_THEME_IDS }?.keyboardColor
-    }
-
-    fun toolbarActiveColor(context: Context): Int {
-        val design = keyboardSkin(context) ?: return keyboardPalette(context).keyPressHighlight
-        return (TOOLBAR_ACTIVE_ALPHA shl 24) or (design.accent and 0xFFFFFF)
-    }
-
-    fun keyboardTypeface(context: Context, medium: Boolean): Typeface = when {
-        keyboardSkin(context)?.monospaced == true ->
-            Typeface.create(Typeface.MONOSPACE, if (medium) Typeface.BOLD else Typeface.NORMAL)
-
-        medium -> Fonts.medium(context)
-
-        else -> Fonts.regular(context)
     }
 
     @Suppress("RestrictedApi")

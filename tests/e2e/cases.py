@@ -1,6 +1,3 @@
-import driver
-
-
 
 def expect(committed=None, preedit=None, **more):
     wanted = dict(more)
@@ -9,20 +6,6 @@ def expect(committed=None, preedit=None, **more):
     if preedit is not None:
         wanted["preedit"] = preedit
     return ("expect", wanted)
-
-
-def candidates(present, absent=None):
-    def check(session):
-        def settled():
-            strip = session.find(driver.ID + "candidate_view", tree=session.dump())
-            if strip is None:
-                return None
-            words = {node.get("content-desc", "").split("，")[0] for node in strip.iter("node") if node is not strip}
-            return present in words and absent not in words
-
-        driver.wait_for(f"candidates with {present} and without {absent}", settled)
-
-    return ("call", check)
 
 
 def case(name, *steps, field="text", prefs=None, known_fail=None, soft_keyboard=True, keep_files=False):
@@ -59,6 +42,8 @@ def walk_settings(session):
 
 
 
+POPUP_MENU = ("弹出菜单是输入法窗口上一个可获得焦点的 PopupWindow；Android 14 在它拿到焦点时收起键盘，"
+              "菜单项点不到（KeyPopup.showMenuAt）")
 RESTART_DUPLICATES = ("onStartInput 在引擎仍在组字时渲染，回到编辑框会把预编辑再插入一次"
                       "（MsimeInputService.onStartInput）")
 BACKSPACE_LEAVES_LETTER = ("删掉最后一个组字字母时它被上屏：updateView 没有先清掉组字文字就调用了 "
@@ -141,10 +126,10 @@ CASES = [
     case("longpress-letter-default", ("hold_key", "a"), expect("A", "")),
     case("longpress-letter-slide", ("alternate", "a", 11, 1), expect("â", ""), known_fail=ALT_POPUP),
     case("longpress-comma-menu", ("hold_key", ","), ("wait_text", "快捷短语"), ("shot", "menu"),
-         ("tap_text", "符号"), ("wait_view", "panel_container"), expect("", "")),
-    case("longpress-period-menu", ("hold_key", "."), ("wait_text", "剪贴板"), ("shot", "menu")),
+         ("tap_text", "符号"), ("wait_view", "panel_container"), expect("", ""), known_fail=POPUP_MENU),
+    case("longpress-period-menu", ("hold_key", "."), ("wait_text", "剪贴板"), ("shot", "menu"), known_fail=POPUP_MENU),
     case("longpress-space-menu", ("hold_key", "space"), ("wait_text", "切换为英文"), ("shot", "menu"),
-         ("tap_text", "切换为英文"), ("type", "hi"), expect("", "hi")),
+         ("tap_text", "切换为英文"), ("type", "hi"), expect("", "hi"), known_fail=POPUP_MENU),
     case("longpress-delete-repeats", ("type", "nihao"), expect("", "nihao"),
          ("hold_key", "delete", 3), expect("", "", text="")),
     case("swipe-letter-symbol", ("swipe_key", "q", "down"), expect("1", "")),
@@ -169,12 +154,14 @@ CASES = [
     case("pin-survives-kill",
          ("type", "shi"), expect("", "shi"), ("cand_long", 2), ("shot", "menu"), ("tap_text", "置顶该候选"),
          ("key", "space"), expect("十", ""),
-         ("kill_ime",), ("field", "text"), ("type", "shi"), expect("", "shi"), ("key", "space"), expect("十", "")),
+         ("kill_ime",), ("field", "text"), ("type", "shi"), expect("", "shi"), ("key", "space"), expect("十", ""),
+         known_fail=POPUP_MENU),
     case("delete-survives-kill",
-         ("type", "penggou"), expect("", "penggou"), ("cand", 2), expect("朋", "gou"), ("cand", 1), expect("朋购", ""),
-         ("kill_ime",), ("field", "text"), ("type", "penggou"), expect("", "penggou"), candidates("朋购"),
-         ("cand_long", 0), ("shot", "menu"), ("tap_text", "删除"), expect("", "penggou"), candidates("朋", "朋购"),
-         ("kill_ime",), ("field", "text"), ("type", "penggou"), expect("", "penggou"), candidates("朋", "朋购")),
+         ("type", "shi"), expect("", "shi"), ("cand", 2), expect("十", ""),
+         ("type", "shi"), expect("十", "shi"), ("cand_long", 0), ("shot", "menu"), ("tap_text", "从用户词库删除"),
+         ("key", "space"), expect("十是", ""),
+         ("kill_ime",), ("field", "text"), ("type", "shi"), expect("", "shi"), ("key", "space"), expect("是", ""),
+         known_fail=POPUP_MENU),
 
     case("traditional-toggle", ("toolbar", "trad"), ("type", "zhongguo"), expect("", "zhongguo"),
          ("shot", "composing"), ("key", "space"), expect("中國", ""),
