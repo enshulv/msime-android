@@ -11,12 +11,24 @@ import app.msime.android.privacy.isPasswordField
 enum class TextPolicy { FULL, NO_REWRITE, LITERAL }
 
 object EditorTraits {
+    private const val ADDRESS_SYMBOLS = ".@/:-_"
+    private const val DIGITS = "0123456789"
+
     fun isAddress(inputType: Int): Boolean {
         if (inputType and InputType.TYPE_MASK_CLASS != InputType.TYPE_CLASS_TEXT) return false
         val variation = inputType and InputType.TYPE_MASK_VARIATION
         return variation == InputType.TYPE_TEXT_VARIATION_URI ||
             variation == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS ||
             variation == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS
+    }
+
+    private fun isMailAddress(inputType: Int): Boolean =
+        isAddress(inputType) && inputType and InputType.TYPE_MASK_VARIATION != InputType.TYPE_TEXT_VARIATION_URI
+
+    fun addressBreaks(inputType: Int): String = when {
+        !isAddress(inputType) -> ""
+        isMailAddress(inputType) -> ADDRESS_SYMBOLS + DIGITS
+        else -> ADDRESS_SYMBOLS
     }
 
     fun textPolicy(inputType: Int): TextPolicy {
