@@ -165,4 +165,7 @@
     <string name="released_data_ai_key">AI 联想的密钥已带过来，要用请到设置里打开</string>
     <string name="released_data_translation_ai">用 AI 做候选翻译的设置没有带过来，原来的配置仍在旧文件里；要用请到「设置 → 整句与联网」里把译文来源选成 AI</string>
     <string name="released_data_ai_key_unplaced">有一个 AI 密钥分不清属于哪个服务，没有带过来，请重新填写</string>
+    <string name="released_data_old_settings_unreadable">旧版的设置文件读不出：外观主题、自定义翻译服务和九宫格符号有没有改过没法清点，旧文件原样保留</string>
+    <string name="released_data_shuangpin_owed">读不出旧版设置，不知道你是否用双拼。固定过位置的词在全拼上已经固定好，双拼键位上的还没有；旧设置读得出时会自动补上</string>
+    <string name="released_data_unsorted_phrases">有 %1$s 个短语表没有加进来：%2$s。读不出原来开着哪些，要用的话点下面加进来</string>
 </resources>

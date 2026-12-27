@@ -69,6 +69,9 @@ private const val RECORDS_AT_ONCE = 200
 private const val KEY_STORE_TRIES = 3
 private const val NO_LEGACY_DATA = "no_legacy_data"
 private const val UNSUPPORTED = "unsupported"
+private const val COPIES_OWED = "shuangpin_copies_owed"
+private const val COPYING = "copying_shuangpin_copies"
+private const val TABLES_UNSORTED = "phrase_tables_unsorted"
 private const val NOTICES = "notices"
 private const val AI_KEY_CARRIED = "ai_key_carried"
 private const val PHRASES_CLOSED = "phrases_closed"
@@ -128,7 +131,12 @@ class LegacyUpgrade(
 
     fun hasReleasedData(): Boolean = legacy.present()
 
-    fun pending(): Boolean = !state.getBoolean(NO_LEGACY_DATA, false) && Category.values().any { !done(it) }
+    fun pending(): Boolean =
+        !state.getBoolean(NO_LEGACY_DATA, false) && (Category.values().any { !done(it) } || copiesDue())
+
+    private fun copiesDue(): Boolean = state.getBoolean(COPIES_OWED, false) && legacy.present() && settingsReadable()
+
+    private fun settingsReadable(): Boolean = runCatching { legacy.preferences() }.isSuccess
 
     fun settled(): Boolean = releasedDataSettled(state)
 
@@ -139,6 +147,7 @@ class LegacyUpgrade(
         for (category in failed) editor.remove(failed(category))
         for (category in failed.filter(::paused)) editor.remove(failureCount(category))
         for (category in skipped) editor.remove("done_${category.name}")
+        if (Category.WORDS in skipped) editor.remove(COPYING)
         editor.commit()
         for (category in failed + skipped) attempts.forget(category.name)
     }
@@ -149,6 +158,7 @@ class LegacyUpgrade(
         if (!attempts.newBuild(build) || !legacy.present()) return
         val editor = state.edit()
         for (kind in attempts.skippedKinds()) editor.remove("done_$kind")
+        if (Category.WORDS.name in attempts.skippedKinds()) editor.remove(COPYING)
         for (category in Category.values().filter(::paused)) {
             editor.remove(failed(category)).remove(failureCount(category))
         }
@@ -341,6 +351,7 @@ class LegacyUpgrade(
 
     private fun collect(): List<Prepared> {
         forgiveAfterUpdate()
+        openOrShelveCopies()
         if (!pending() || !legacy.present()) return emptyList()
         attempts.resume()
         scratch.deleteRecursively()
@@ -356,6 +367,15 @@ class LegacyUpgrade(
             attempt(Category.TRANSLATIONS) { translations() },
             attempt(Category.STATISTICS) { statistics() }
         )
+    }
+
+    private fun openOrShelveCopies() {
+        val words = "done_${Category.WORDS.name}"
+        if (done(Category.WORDS) && copiesDue()) {
+            state.edit().putBoolean(COPYING, true).remove(words).commit()
+        } else if (state.getBoolean(COPYING, false) && legacy.present() && !settingsReadable()) {
+            state.edit().putBoolean(words, true).remove(failed(Category.WORDS)).remove(COPYING).commit()
+        }
     }
 
     fun stage(prepared: List<Prepared>, target: UserDataTarget) {
@@ -566,6 +586,7 @@ class LegacyUpgrade(
 
     private fun listLeftBehind() {
         list(LeftBehind(legacy, files, scratch, released).items())
+        if (settingsReadable()) unlist(setOf(SETTINGS_UNREADABLE))
     }
 
     private fun secrets(): Prepared {
@@ -606,13 +627,16 @@ class LegacyUpgrade(
 
     private fun words(): Prepared {
         if (!legacy.journal.isFile) return nothingToApply(Category.WORDS)
-        val wubi = when (runCatching { legacy.preferences().optString("wubi_profile") }.getOrNull()) {
-            "wubi98" -> "wubi98"
-            "wubixsj" -> "wubixsj"
-            else -> "wubi"
+        val preferences = runCatching { legacy.preferences() }.getOrNull()
+        val wubi = preferences?.let {
+            when (it.optString("wubi_profile")) {
+                "wubi98" -> "wubi98"
+                "wubixsj" -> "wubixsj"
+                else -> "wubi"
+            }
         }
         val manual = runCatching { manualWords(legacy, scratch) }.getOrDefault(emptySet())
-        val shuangpin = runCatching { oldShuangpinReadings(legacy.preferences()) }.getOrNull()
+        val shuangpin = preferences?.let { runCatching { oldShuangpinReadings(it) }.getOrNull() }
         val (operations, positions) = readingCopy(legacy.journal, scratch) { it.operations() to it.positions() }
         val ordered = legacy.lexicon()?.let { lexicon ->
             runCatching {
@@ -622,6 +646,12 @@ class LegacyUpgrade(
             }.getOrNull()
         }
         val plan = ordered ?: planWords(operations, positions, NoLexicon, wubi, shuangpin, manual)
+        if (state.getBoolean(COPYING, false)) {
+            checkNotNull(preferences)
+            if (plan.unconverted > 0) list(listOf("positions_unconverted:${plan.unconverted}"))
+            return merging(Category.WORDS, "words", plan.copies)
+        }
+        oweCopies(preferences == null && plan.respellable)
         val lists = wordLists("words", plan.ranked)
         val merges = snapshots("words", plan.records)
         if (plan.skipped > 0) list(listOf("words_skipped:${plan.skipped}"))
@@ -640,6 +670,12 @@ class LegacyUpgrade(
         } else {
             Prepared(Category.WORDS, steps) { it.persist() }
         }
+    }
+
+    private fun oweCopies(owed: Boolean) {
+        if (state.getBoolean(COPIES_OWED, false) == owed) return
+        state.edit().putBoolean(COPIES_OWED, owed).commit()
+        if (owed) list(listOf(COPIES_OWED)) else unlist(setOf(COPIES_OWED))
     }
 
     private fun pieces(ranked: List<String>): List<List<String>> {
@@ -662,6 +698,7 @@ class LegacyUpgrade(
             PhraseTables(emptyList(), emptyList(), 0)
         }
         list(tableNotes(tables))
+        state.edit().putBoolean(TABLES_UNSORTED, !settingsReadable()).commit()
         val records = planShortcutPhrases(operations) + planEnabledTables(tables.enabled, operations)
         noteCount(PHRASES_CODED, broughtCount(records))
         return merging(Category.PHRASES, "phrases", records)
@@ -669,7 +706,8 @@ class LegacyUpgrade(
 
     private fun phraseTables(): PhraseTables {
         if (!legacy.phraseTables.isDirectory) return PhraseTables(emptyList(), emptyList(), 0)
-        return readPhraseTables(legacy.phraseTables, legacy.preferences())
+        val preferences = runCatching { legacy.preferences() }.getOrDefault(JSONObject())
+        return readPhraseTables(legacy.phraseTables, preferences)
     }
 
     private fun tableNotes(tables: PhraseTables): List<String> {
@@ -681,19 +719,26 @@ class LegacyUpgrade(
         )
     }
 
-    fun disabledTableNames(): List<String> = runCatching { phraseTables().disabled.map { it.name } }
+    fun phraseTablesUnsorted(): Boolean = state.getBoolean(TABLES_UNSORTED, false)
+
+    private fun addableTables(): List<PhraseTable> {
+        val tables = phraseTables()
+        return if (phraseTablesUnsorted()) tables.enabled + tables.disabled else tables.disabled
+    }
+
+    fun disabledTableNames(): List<String> = runCatching { addableTables().map { it.name } }
         .getOrDefault(emptyList())
 
     fun bringDisabledPhrases(target: UserDataTarget): Boolean = synchronized(ONE_AT_A_TIME) {
         val held = listed().filter { it.startsWith(DISABLED_PHRASES) }
         if (held.isEmpty()) return true
         val brought = runCatching {
-            val records = planAddedTables(phraseTables().disabled)
+            val records = planAddedTables(addableTables())
             val merged = snapshots("added", records).all { target.merge(it) } && target.persist()
             if (merged) countAddedPhrases(broughtCount(records))
             merged
         }.getOrDefault(false)
-        brought && state.edit().putStringSet(UNSUPPORTED, listed() - held.toSet()).commit()
+        brought && state.edit().remove(TABLES_UNSORTED).putStringSet(UNSUPPORTED, listed() - held.toSet()).commit()
     }
 
     private fun countAddedPhrases(added: Int) {
@@ -901,8 +946,12 @@ class LegacyUpgrade(
     private fun done(category: Category): Boolean = state.getBoolean("done_${category.name}", false)
 
     private fun finish(category: Category) {
-        state.edit().putBoolean("done_${category.name}", true).remove(failed(category))
-            .remove(failureCount(category)).commit()
+        val editor = state.edit().putBoolean("done_${category.name}", true).remove(failed(category))
+            .remove(failureCount(category))
+        if (category == Category.WORDS && state.getBoolean(COPYING, false)) {
+            editor.remove(COPYING).remove(COPIES_OWED).putStringSet(UNSUPPORTED, listed() - COPIES_OWED)
+        }
+        editor.commit()
     }
 
     private fun fail(category: Category, reason: String) {
