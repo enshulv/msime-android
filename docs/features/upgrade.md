@@ -957,7 +957,7 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 | `selection` | `data`：`context`、`code`、`word`、`count` |
 | `footer`（末行） | `records` 是它前面的行数，`sha256` 是它前面全部字节（含换行）的 SHA-256 |
 
-`kind` 取 `pinyin`、`wubi`、`wubi98`、`wubixsj`、`quick`、`english`。`code` 对应日志库的 `key`，`word` 对应 `value`。导入时以 `overlay` 行为准：`deleted` 写 `delete`，`user_inserted` 为 true 的写 `entry`（`added`），`position` 照固定位置处理：包里没有旧工作词库，「码表里有」查本应用随包的当前五笔版本与这份备份里未删除的用户词；双拼按键读音同样多写一条。0.10.0 及更早的备份没写明五笔版本或双拼方案时不按默认值补：五笔照「读不出 `preferences.json`」那一条处理，双拼读音不写并计入「固定位置没能换成双拼读音」。`selection` 不导。包里没有旧工作词库，复现不了调过频的内置词顺序：`user_inserted` 为 false 的行，按同一 `code` 内权重从高到低排，照〈第一步〉编次数。带换行或 Tab 的快捷短语旧版没有写进这份文件。
+`kind` 取 `pinyin`、`wubi`、`wubi98`、`wubixsj`、`quick`、`english`。`code` 对应日志库的 `key`，`word` 对应 `value`。导入时以 `overlay` 行为准：`deleted` 写 `delete`，`user_inserted` 为 true 的写 `entry`（`added`），`position` 照固定位置处理，`selection` 不导。包里没有旧工作词库，复现不了调过频的内置词顺序：`user_inserted` 为 false 的行，按同一 `code` 内权重从高到低排，照〈第一步〉编次数。带换行或 Tab 的快捷短语旧版没有写进这份文件。
 
 #### 没有 `preferences.json` 的备份
 

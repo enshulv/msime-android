@@ -13,10 +13,6 @@ class RecordingTarget(private val succeeds: Boolean = true) : UserDataTarget {
     val words = ArrayList<String>()
     val snapshots = ArrayList<String>()
     val calls = ArrayList<String>()
-    val codeTable = HashSet<Triple<String, String, String>>()
-
-    override fun inCodeTable(dictionary: String, code: String, word: String): Boolean =
-        Triple(dictionary, code, word) in codeTable
 
     override fun stage(file: File) {
         calls += "stage ${file.name}"

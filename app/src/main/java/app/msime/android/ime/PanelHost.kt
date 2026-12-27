@@ -10,7 +10,6 @@ import android.view.View
 import android.view.ViewGroup
 import app.msime.android.keyboard.CandidateView
 import app.msime.android.keyboard.ExpandedCandidateView
-import app.msime.android.keyboard.KeyboardView
 import app.msime.android.panels.KeyboardPanel
 
 class PanelHost(private val actions: KeyboardPanel.Actions) {
@@ -33,7 +32,6 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
     private val registered = ArrayList<KeyboardPanel>()
     private var views: Views? = null
     private var containerHeight = 0
-    private var expandedHeight = 0
     private var spelling = ""
 
     val available: List<KeyboardPanel>
@@ -46,7 +44,6 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
     fun attach(views: Views) {
         this.views = views
         containerHeight = views.container.layoutParams?.height ?: 0
-        expandedHeight = views.expanded.layoutParams?.height ?: 0
         for (panel in registered) {
             (panel.view.parent as ViewGroup?)?.removeView(panel.view)
             panel.view.visibility = View.GONE
@@ -88,36 +85,29 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
         visible(views.keyboard, shown.keyboard && softKeys)
         visible(views.expanded, shown.expanded)
         visible(views.container, shown.panel != null)
-        if (shown.expanded) resize(views.expanded, heightFor(views.keyboard, expandedHeight, false))
         val panel = shown.panel ?: return preeditChanged
         visible(views.menu, panel == Surface.Menu)
         for (extra in registered) visible(extra.view, extra === panel.custom)
-        val custom = panel.custom
-        resize(views.container, heightFor(views.keyboard, containerHeight, custom?.asTallAsKeyboardUpright == true))
+        resize(views, panel.custom)
         return preeditChanged
     }
 
-    private fun heightFor(keyboard: View, upright: Int, followsKeyboard: Boolean): Int {
-        val sideways = keyboard.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        if (sideways) return maxOf(heightOf(keyboard), leastSidewaysHeight(keyboard))
-        return if (followsKeyboard) heightOf(keyboard) else upright
-    }
-
-    private fun leastSidewaysHeight(keyboard: View): Int {
-        val metrics = keyboard.resources.displayMetrics
-        val tappableKeys = Math.round(LOWEST_SIDEWAYS_DP * metrics.density)
-        return minOf(tappableKeys, Math.round(metrics.heightPixels * KeyboardView.LANDSCAPE_SHARE))
-    }
-
-    private fun resize(view: View, height: Int) {
-        val params = view.layoutParams ?: return
-        if (params.height == height) return
-        params.height = height
-        view.layoutParams = params
+    private fun resize(views: Views, custom: KeyboardPanel?) {
+        val params = views.container.layoutParams ?: return
+        val height = if (custom?.asTallAsKeyboard == true) {
+            maxOf(heightOf(views.keyboard), custom.leastHeight)
+        } else {
+            containerHeight
+        }
+        if (params.height != height) {
+            params.height = height
+            views.container.layoutParams = params
+        }
     }
 
     private fun heightOf(keyboard: View): Int {
         if (keyboard.height > 0) return keyboard.height
+        if (keyboard.resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE) return containerHeight
         val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         keyboard.measure(free, free)
         return keyboard.measuredHeight
@@ -128,9 +118,5 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
         if (view.visibility == wanted) return false
         view.visibility = wanted
         return true
-    }
-
-    private companion object {
-        const val LOWEST_SIDEWAYS_DP = 174
     }
 }

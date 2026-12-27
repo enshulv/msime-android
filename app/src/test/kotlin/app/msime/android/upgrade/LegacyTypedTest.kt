@@ -132,18 +132,14 @@ class LegacyTypedTest {
             "dictionary.ndjson" to rows + footer.toByteArray(),
             "phrases.json" to """{"phrases":["稍后回复"]}""".toByteArray()
         )
-        return zipped(entries, """"app_version":"0.11.0","edition":"full",""")
-    }
-
-    private fun zipped(files: LinkedHashMap<String, ByteArray>, described: String = ""): ByteArray {
-        val checksums = files.entries.joinToString(",") { "\"${it.key}\":\"${sha(it.value)}\"" }
-        files["manifest.json"] = (
-            """{"format":"msime-android-backup","version":1,$described""" +
+        val checksums = entries.entries.joinToString(",") { "\"${it.key}\":\"${sha(it.value)}\"" }
+        entries["manifest.json"] = (
+            """{"format":"msime-android-backup","version":1,"app_version":"0.11.0","edition":"full",""" +
                 """"checksums":{$checksums}}"""
             ).toByteArray()
         val output = ByteArrayOutputStream()
         ZipOutputStream(output).use { zip ->
-            files.forEach { (name, content) ->
+            entries.forEach { (name, content) ->
                 zip.putNextEntry(ZipEntry(name))
                 zip.write(content)
                 zip.closeEntry()
@@ -171,48 +167,6 @@ class LegacyTypedTest {
             assertEquals(listOf("稍后回复"), ServiceHarness().offered('K', "cy"))
         }
     }
-
-    private fun backupWithPin(preferences: String, context: String, word: String): ByteArray {
-        val rows = listOf(
-            """{"type":"header","format":"msime-dictionary-snapshot","version":1}""",
-            """{"type":"position","data":{"context":"$context","code":"$context","word":"$word","position":1}}"""
-        ).joinToString("") { it + "\n" }.toByteArray()
-        val footer = """{"type":"footer","records":2,"sha256":"${sha(rows)}"}""" + "\n"
-        return zipped(
-            linkedMapOf(
-                "preferences.json" to
-                    """{"format":"p","version":1,"preferences":$preferences}""".toByteArray(),
-                "android-local.json" to "{}".toByteArray(),
-                "dictionary.ndjson" to rows + footer.toByteArray()
-            )
-        )
-    }
-
-    private fun pinnedFromABackup(scheme: Int, preferences: String, keys: String, context: String) {
-        old.settings.edit().putInt("chinese_scheme", scheme).commit()
-        val before = ServiceHarness().offered(null, keys)
-        val word = before[1]
-
-        releasedDataTarget(this.context).use {
-            assertEquals(
-                ImportResult.IMPORTED,
-                old.upgrade().importExport(backupWithPin(preferences, context, word), it)
-            )
-        }
-
-        assertEquals("$before", word, ServiceHarness().offered(null, keys).first())
-    }
-
-    @Test
-    fun aWubiPinFromABackupPutsTheWordFirstForItsCode() = pinnedFromABackup(2, """{"scheme":"wubi"}""", "yyyy", "yyyy")
-
-    @Test
-    fun aPinFromADoublePinyinUsersBackupPutsTheWordFirstForTheKeys() = pinnedFromABackup(
-        1,
-        """{"scheme":"shuangpin","shuangpin_profile":"xiaohe"}""",
-        "gsui",
-        "gong'shi"
-    )
 
     @Test
     fun nothingTypedWhileAnIncognitoUsersDataComesOverIsStored() = assertFalse(typedDuringUpgrade(incognito = true))

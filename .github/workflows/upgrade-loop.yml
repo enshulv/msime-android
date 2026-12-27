@@ -1,0 +1,93 @@
+name: upgrade-loop
+on:
+  push:
+    branches: ["check/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@94baf225fe0a508e581a564467443d0e2379123b
+      - run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "cmake;3.22.1" >/dev/null
+      - run: |
+          bash gradlew assembleDebug --console=plain
+          mkdir apks
+          cp app/build/outputs/apk/debug/app-debug.apk apks/testpage.apk
+          # 发布包只带 arm64；模拟器上带上 x86_64，量到的时间不掺指令翻译
+          sed -i 's/else listOf("arm64-v8a")$/else listOf("arm64-v8a", "x86_64")/' app/build.gradle.kts
+          grep -q 'else listOf("arm64-v8a", "x86_64")$' app/build.gradle.kts
+          bash gradlew assembleRelease --console=plain
+          cp app/build/outputs/apk/release/app-release-unsigned.apk apks/new.apk
+          unzip -l apks/new.apk | grep lib/x86_64
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: apks
+          path: apks
+          retention-days: 3
+
+  device:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: api30-0.6.0, api: 30, version: 0.6.0}
+          - {name: api30-0.11.0, api: 30, version: 0.11.0}
+          - {name: api34-0.6.0, api: 34, version: 0.6.0}
+          - {name: api34-0.11.0, api: 34, version: 0.11.0}
+          - {name: api36-0.6.0, api: 36, version: 0.6.0}
+          - {name: api36-0.11.0, api: 36, version: 0.11.0}
+    name: ${{ matrix.name }}
+    env:
+      E2E_IMAGE: system-images;android-${{ matrix.api }};google_apis;x86_64
+      E2E_MEMORY: "4096"
+      E2E_CORES: "4"
+      E2E_BOOT_POLLS: "300"
+      PYTHONDONTWRITEBYTECODE: "1"
+      RELEASE: https://github.com/metasequoiaime/msime/releases/download/android-v${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: apks
+          path: apks
+      - name: fetch the released package and check its sha256
+        run: |
+          mkdir old
+          curl -fsSL --retry 3 -o old/msime-android.apk "$RELEASE/msime-android.apk"
+          curl -fsSL --retry 3 -o old/msime-android.apk.sha256 "$RELEASE/msime-android.apk.sha256"
+          (cd old && sha256sum -c msime-android.apk.sha256)
+      - run: |
+          test -e /dev/kvm && sudo chmod a+rw /dev/kvm
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "emulator" "$E2E_IMAGE" >/dev/null
+      - run: |
+          mkdir -p results
+          E2E_EMULATOR_LOG="$PWD/results/emulator.log" bash tests/e2e/emulator.sh \
+            python3 -u tests/e2e/upgrade_loop/loop.py --adb "$ANDROID_HOME/platform-tools/adb" \
+            --version "${{ matrix.version }}" --old old/msime-android.apk --new apks/new.apk \
+            --page apks/testpage.apk --large 30000 --minutes 60 --out results
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ always() }}
+        with:
+          name: ${{ matrix.name }}
+          path: results
+          retention-days: 7
