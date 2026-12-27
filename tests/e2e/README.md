@@ -133,6 +133,9 @@ python3 tests/e2e/device_checks.py --connected -s <设备号> --yes \
 不带 `--yes` 只打印这份清单就退出。设备要设成中文，并保持亮屏、解锁。认安装包需要 SDK 的 `build-tools`（`ANDROID_HOME`）。
 换安卓版本用 `E2E_IMAGE` 和 `E2E_AVD`，要 Android 11 以上。`--rounds` 是 `position`、`rotation` 的重复次数（默认 5）。
 
+也可以在 Actions 页手动触发 `device-checks` 工作流，选安卓版本、检查项和重复次数，不挡 PR。
+结果与截图在它的产物里。
+
 读结果：
 
 - 每一步一行 `PASS`、`FAIL` 或 `SKIP`，末尾 `SUMMARY` 列出没过和跳过的步骤；有 `FAIL` 或一步都没过时退出码非零。
