@@ -3307,7 +3307,7 @@ object SettingCatalog {
             control = SettingControl.Switch(default = false),
             page = SettingPage.LANGUAGE,
             section = "输入方案",
-            summary = "",
+            summary = "切走输入法时删不掉，框里显示的会留下",
             synonyms = emptyList(),
             editor = "",
             notice = "",
@@ -7607,7 +7607,7 @@ object SettingEnglish {
         "input.discard_spelling_on_blur" to SettingNames(
             title = "Discard unfinished pinyin when leaving a text field",
             section = "Input scheme",
-            summary = "",
+            summary = "Switching to another keyboard keeps what is already shown",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",

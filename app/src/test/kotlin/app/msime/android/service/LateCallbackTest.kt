@@ -53,7 +53,7 @@ class LateCallbackTest {
         val outcomes = callbacks.map { (name, call) ->
             val harness = ServiceHarness()
             harness.type("ni")
-            harness.service.onDestroy()
+            harness.stop()
             harness.edits.clear()
             val thrown = runCatching { harness.call() }.exceptionOrNull()?.javaClass?.simpleName
             "$name: ${thrown ?: "ok"} ${harness.edits.joinToString(",")}".trim()
