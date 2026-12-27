@@ -30,6 +30,7 @@ struct LoadReport {
     bool newer_format = false;
     bool read_failed = false;
     bool upgrade_pending = false;
+    bool clear_pending = false;
 };
 
 class UserStore {
@@ -65,7 +66,8 @@ class UserStore {
     bool commit_whole(const std::vector<Record> &records);
     bool write_line(const std::vector<Record> &records);
     bool append_pending();
-    bool refuses_writes() const { return report_.newer_format || report_.read_failed; }
+    bool refuses_writes() const { return report_.newer_format || report_.read_failed || report_.clear_pending; }
+    bool remove_stored();
     std::string path(const char *name) const;
 
     std::string directory_;

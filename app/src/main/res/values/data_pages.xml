@@ -45,6 +45,8 @@
     <string name="reset_confirm">全部设置项回到默认值。用户数据和凭据不动。</string>
     <string name="clear_confirm">将清除全部用户词、短语和学习记录。建议先导出备份。</string>
     <string name="clear_confirm_again">再次确认：清除后无法撤销。</string>
+    <string name="clear_done">已清除</string>
+    <string name="clear_incomplete">没有清干净。应用下次启动时接着清，清完之前不记录新的学习内容。</string>
     <string name="sync_enable">启用同步</string>
     <string name="sync_backend">同步后端</string>
     <string name="sync_backend_off">不使用</string>
