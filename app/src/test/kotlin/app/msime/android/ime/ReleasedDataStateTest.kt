@@ -5,6 +5,7 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import app.msime.android.R
 import app.msime.android.settings.upgradeRecords
 import app.msime.android.upgrade.Category
@@ -139,6 +140,7 @@ class ReleasedDataStateTest {
     fun theRemovalQuestionNamesEveryThingThatWouldBeLost() {
         settle(failed = setOf(Category.WORDS), unsupported = setOf("cantonese:3"))
         val screen = open()
+        screen.forsake(R.string.released_data_words)
 
         find(screen.window.decorView, context.getString(R.string.released_data_remove))!!.performClick()
 
@@ -146,6 +148,27 @@ class ReleasedDataStateTest {
         assertTrue(context.getString(R.string.released_data_remove_failed) in asked)
         assertTrue(context.getString(R.string.released_data_words) in asked)
         assertTrue(context.getString(R.string.released_data_cantonese, "3") in asked)
+    }
+
+    private fun ReleasedDataActivity.forsake(category: Int) {
+        val label = context.getString(R.string.released_data_forsake, context.getString(category))
+        find(window.decorView, label)!!.performClick()
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    @Test
+    fun aFailedKindHidesTheRemovalUntilEachOneIsGivenUp() {
+        settle(failed = setOf(Category.WORDS, Category.PHRASES))
+        val screen = open()
+        val remove = context.getString(R.string.released_data_remove)
+        assertFalse(remove in screen.shown())
+
+        screen.forsake(R.string.released_data_words)
+        assertFalse(remove in screen.shown())
+
+        screen.forsake(R.string.released_data_phrases)
+        assertTrue(remove in screen.shown())
     }
 
     @Test

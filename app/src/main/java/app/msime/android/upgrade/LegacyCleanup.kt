@@ -38,7 +38,9 @@ fun keepsReleasedContent(context: Context, files: File = context.filesDir): Bool
 }
 
 fun removeReleasedData(context: Context, files: File = context.filesDir): Boolean {
-    if (!releasedDataSettled(upgradeRecords(context)) || keepsReleasedContent(context, files)) return false
+    val records = upgradeRecords(context)
+    if (!releasedDataSettled(records) || keepsFailedKinds(records)) return false
+    if (keepsReleasedContent(context, files)) return false
     for (name in FILES) File(files, name).deleteRecursively()
     for (name in PREFERENCES) context.deleteSharedPreferences(name)
     return true

@@ -6,10 +6,20 @@ import app.msime.android.core.MsimeEngine
 import app.msime.android.data.BundledDictionaries
 import app.msime.android.data.DictionaryRepository
 import app.msime.android.data.EntryPage
+import app.msime.android.data.NOTHING
+import app.msime.android.data.READY
+import app.msime.android.data.SeedRepository
 import app.msime.android.data.WordKind
+import app.msime.android.data.backup.await
+import app.msime.android.data.backup.mainEngineThread
+import app.msime.android.data.seedReplyFrom
+import app.msime.android.engine.SeedImportJob
 import app.msime.android.engine.UserImport
+import app.msime.android.engine.beginSeedImport
 import app.msime.android.engine.openUserImport
+import app.msime.android.engine.switchSeed
 import java.io.File
+import java.util.concurrent.Executor
 
 private const val MOST_UNDER_ONE_CODE = 1000
 private val WUBI_VERSIONS = listOf(WordKind.WUBI86, WordKind.WUBI98, WordKind.WUBI_NEW_CENTURY)
@@ -20,13 +30,21 @@ private val CODE_TABLES = mapOf(
     "pinyin" to WordKind.PINYIN
 )
 
-internal class EngineTarget(private val context: Context) : UserDataTarget {
+private class ReadSeed(val job: SeedImportJob, val status: Int)
+
+internal class EngineTarget(private val context: Context, private val typing: Executor = mainEngineThread) :
+    UserDataTarget {
+    private val seeds = HashMap<String, ReadSeed>()
     private var session: UserImport? = null
     private var tables: MsimeEngine? = null
     private val staged = HashMap<String, Int>()
     private val builtIn = HashMap<String, Int>()
 
     override fun stage(file: File) {
+        if (file.extension == SEED_EXTENSION) {
+            read(file)
+            return
+        }
         if (file.path in staged) return
         staged[file.path] = session().stage(file.absolutePath)
     }
@@ -50,7 +68,28 @@ internal class EngineTarget(private val context: Context) : UserDataTarget {
         return listed is EntryPage.Found && listed.entries.any { it.key == code && it.text == word }
     }
 
+    override fun keepSwitchedOff(words: File, name: String, source: String): Boolean {
+        val engine = browser()
+        val repository = SeedRepository(engine)
+        fun kept() = repository.sources().firstOrNull { it.format == source }
+        if (kept() == null) {
+            val seed = read(words)
+            if (seed.status == NOTHING) return true
+            if (seed.status != READY || !seed.job.commit(name, source)) return false
+        }
+        val added = kept() ?: return false
+        return !added.on || engine.switchSeed(added.id, false)
+    }
+
+    private fun read(words: File): ReadSeed = seeds[words.path] ?: run {
+        val job = typing.await { browser().beginSeedImport() }
+        val status = seedReplyFrom(job.readText(words.readText())).status
+        ReadSeed(job, status).also { seeds[words.path] = it }
+    }
+
     override fun close() {
+        seeds.values.forEach { it.job.close() }
+        seeds.clear()
         tables?.close()
         tables = null
         session?.close()

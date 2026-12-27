@@ -2,7 +2,12 @@ package app.msime.android.upgrade
 
 import android.content.Context
 import app.msime.android.core.AssetInstaller
+import app.msime.android.core.MsimeEngine
+import app.msime.android.data.BundledDictionaries
+import app.msime.android.data.EntryPage
+import app.msime.android.data.SeedRepository
 import app.msime.android.engine.enterMode
+import app.msime.android.engine.switchSeed
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.service.ServiceHarness
 import app.msime.android.service.engineOrNull
@@ -17,6 +22,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+
+private const val OFF = "00000000-0000-0000-0000-000000000001"
 
 @RunWith(RobolectricTestRunner::class)
 class LegacyTypedTest {
@@ -117,6 +124,54 @@ class LegacyTypedTest {
         assertEquals(listOf("我造的词组呀"), ServiceHarness().offered(null, "qqqz"))
         assertFalse("只调过次序呀" in ServiceHarness().offered(null, "qqqy"))
         assertTrue("words_unranked:1" in old.upgrade().unsupported())
+    }
+
+    private fun dictionary(id: String, enabled: Boolean, vararg words: Pair<String, String>) {
+        val entries = words.joinToString(",") { (key, value) ->
+            """{"kind":"pinyin","key":"$key","value":"$value","weight":10000}"""
+        }
+        old.write("DictionaryCollections/$id.json", """{"id":"$id","kind":"pinyin","entries":[$entries]}""")
+    }
+
+    private fun dictionaries(vararg enabled: Pair<String, Boolean>) {
+        val listed = enabled.joinToString(",") { (id, on) ->
+            """{"id":"$id","name":"$id","kind":"pinyin","source":{"type":"import","format":"tsv"},""" +
+                """"enabled":$on,"entry_count":1}"""
+        }
+        old.write("DictionaryCollections/index.json", """{"version":1,"collections":[$listed]}""")
+    }
+
+    private fun switchedOffInTheJournal(key: String, value: String) =
+        old.journal { operation("pinyin", key, value, operation = "delete", weight = 0, userInserted = 1) }
+
+    @Test
+    fun aBundledWordThatASwitchedOffDictionaryAlsoHeldIsStillTyped() {
+        dictionary(OFF, false, "ni'hao" to "你好")
+        dictionaries(OFF to false)
+        switchedOffInTheJournal("ni'hao", "你好")
+
+        upgraded()
+
+        assertEquals("你好", ServiceHarness().offered(null, "nihao").first())
+    }
+
+    @Test
+    fun aSwitchedOffDictionaryArrivesAsASourceThatIsOffAndTypesOnceSwitchedOn() {
+        dictionary(OFF, false, "ni'hao" to "拟豪")
+        dictionaries(OFF to false)
+        switchedOffInTheJournal("ni'hao", "拟豪")
+
+        upgraded()
+
+        val engine = MsimeEngine()
+        BundledDictionaries.open(engine, context)
+        val source = SeedRepository(engine).sources().single()
+        val held = SeedRepository(engine).entries(source).page("", 0, 10) as EntryPage.Found
+        assertEquals(listOf(OFF, false, 1), listOf(source.name, source.on, held.total))
+        assertFalse("拟豪" in ServiceHarness().offered(null, "nihao"))
+        assertTrue(engine.switchSeed(source.id, true))
+        engine.close()
+        assertTrue("拟豪" in ServiceHarness().offered(null, "nihao"))
     }
 
     private fun fullBackup(): ByteArray {

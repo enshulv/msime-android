@@ -46,7 +46,7 @@ class KeyDispatch(
             if (held) gesture = KeyboardLayouts.ACTION_TAP
             if (pressed == KeyAction.ModeLetters) return screen.showLetters()
             if (screen.fieldKeypad.layout() != null && input.typedWithoutEngine(pressed, gesture)) return
-            load().hold(key, gesture)
+            if (!load().holds(key, gesture)) input.typedWithoutEngine(pressed, gesture)
             screen.update()
             return
         }
