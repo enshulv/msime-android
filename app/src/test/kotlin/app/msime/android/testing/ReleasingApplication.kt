@@ -7,7 +7,7 @@ package app.msime.android.testing
 import android.app.Activity
 import android.app.Instrumentation
 import android.os.Bundle
-import app.msime.android.ime.MsimeApplication
+import app.msime.android.ime.DebugApplication
 
 object EndOfTest {
     private val releases = ArrayList<() -> Unit>()
@@ -24,7 +24,7 @@ object EndOfTest {
     }
 }
 
-class ReleasingApplication : MsimeApplication() {
+class ReleasingApplication : DebugApplication() {
     override fun onCreate() {
         super.onCreate()
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
