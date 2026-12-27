@@ -322,6 +322,28 @@ class NativeGraphicsTest(RepoTest):
                        "package app.msime.android.keyboard\n\n@GraphicsMode(GraphicsMode.Mode.NATIVE)\nclass %s\n" % name)
         self.assertClean()
 
+    PIXELS = "app/src/test/kotlin/app/msime/android/skin/paint/PixelTest.kt"
+
+    def pixel_test(self, body):
+        self.write(self.PIXELS, "package app.msime.android.skin.paint\n\n%s\n"
+                                "@GraphicsMode(GraphicsMode.Mode.NATIVE)\nclass PixelTest\n" % body)
+
+    def test_the_skin_painting_tests_may_use_it(self):
+        self.pixel_test("import app.msime.android.skin.SkinDesign\nimport org.junit.Test\n")
+        self.assertClean()
+
+    def test_a_skin_painting_test_that_reaches_the_engine_is_blocked(self):
+        for body in ("import app.msime.android.core.MsimeEngine",
+                     "import app.msime.android.engine.SchemeNative",
+                     "import app.msime.android.keyboard.KeyboardView",
+                     "import app.msime.android.*",
+                     "val view = app.msime.android.core.MenuPanel(context)",
+                     "val engine: MsimeEngine? = null",
+                     "val loaded = System.loadLibrary(\"msime\")"):
+            with self.subTest(body):
+                self.pixel_test(body)
+                self.assertBlocked("api", "引擎")
+
     def test_an_imported_mode_is_blocked(self):
         self.write(self.TEST, "import org.robolectric.annotation.GraphicsMode.Mode.NATIVE\n\n"
                               "@GraphicsMode(NATIVE)\nclass ProbeTest\n")
