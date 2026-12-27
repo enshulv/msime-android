@@ -140,14 +140,13 @@ class DictionaryActivity : AppCompatActivity() {
     private fun buildPage(container: LinearLayout) {
         val unimported = engine.unimportedUserLines()
         if (unimported > 0) {
-            val notice = TextView(this)
+            val notice = findViewById<TextView>(R.id.dictionary_notice)
+            notice.visibility = View.VISIBLE
             notice.typeface = Ui.regular(this)
             notice.text = display.text(getString(R.string.dictionary_unimported_lines, unimported))
-            container.addView(notice)
         }
         val shown = tabs()
-        val bar = TabLayout(this)
-        bar.tabMode = TabLayout.MODE_SCROLLABLE
+        val bar = findViewById<TabLayout>(R.id.dictionary_tabs)
         shown.forEach { bar.addTab(bar.newTab().setText(display.text(it.second))) }
         bar.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) = show(shown[tab.position].first)
@@ -156,7 +155,6 @@ class DictionaryActivity : AppCompatActivity() {
 
             override fun onTabReselected(tab: TabLayout.Tab) = Unit
         })
-        container.addView(bar)
         search = EditText(this)
         search.hint = getString(R.string.dictionary_search_hint)
         search.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
