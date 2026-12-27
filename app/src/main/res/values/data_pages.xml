@@ -65,8 +65,8 @@
     <string name="sync_interval">自动上传间隔（分钟，0 为手动）</string>
     <string name="sync_keep">保留快照份数</string>
     <string name="sync_models">在远端保存模型和词典</string>
-    <string name="sync_models_none">本机没有装可下载的模型和词典。开启后装好的会在远端单独保存，不放进快照；在本机删掉过的，远端那份下次上传时删掉（自己导入的手写模型除外）。</string>
-    <string name="sync_models_note">本机装着 %1$s 的模型和词典。开启后它们在远端单独保存，不放进快照，远端已有的不重传；自动上传时只在不计费网络传它们。恢复时先恢复设置和词库，再逐个下载。在本机删掉的，远端那份下次上传时也删掉；自己导入的手写模型除外，远端一直留着。关掉开关后，已经存上去的留在远端。</string>
+    <string name="sync_models_none">本机没有装可下载的模型和词典。开启后装好的会在远端单独保存，不放进快照；在本机删掉过的，远端那份下次上传时删掉（应用里没有下载来源的除外）。</string>
+    <string name="sync_models_note">本机装着 %1$s 的模型和词典。开启后它们在远端单独保存，不放进快照，远端已有的不重传；自动上传时只在不计费网络传它们。恢复时先恢复设置和词库，再逐个下载。在本机删掉的，远端那份下次上传时也删掉；应用里没有下载来源的（自己导入的手写模型、只能从文件导入的词库）除外，远端一直留着，直到你导入另一份。关掉开关后，已经存上去的留在远端。</string>
     <string name="sync_uploaded_without_skins">已上传，但有 %1$d 套皮肤读不出，没有进快照。</string>
     <string name="sync_skins">同步带皮肤</string>
     <string name="sync_skins_note">每套带照片的皮肤约多 0.5 MB，每次上传都是整包。</string>
@@ -149,7 +149,7 @@
     <string name="sync_models_download">现在下载</string>
     <string name="sync_models_skip">只恢复设置与用户词</string>
     <string name="sync_models_later">模型和词典没有下载。连上不计费网络后，在这一页点「刷新设备」，再恢复一次「%1$s」就会下载；也可以到「词典与模型」里逐项下载。</string>
-    <string name="sync_models_later_self">模型和词典没有下载。这是本机自己的快照：在本机删掉过的模型，下次上传时远端那份也会删掉。要从远端取回，请现在再恢复一次并选「现在下载」；也可以到「词典与模型」里逐项下载。</string>
+    <string name="sync_models_later_self">模型和词典没有下载。这是本机自己的快照：在本机删掉过、应用里能重新下载的模型和词典，下次上传时远端那份也会删掉。要从远端取回，请现在再恢复一次并选「现在下载」；也可以到「词典与模型」里逐项下载。</string>
     <string name="sync_models_downloading">正在下载模型和词典…</string>
     <string name="backup_models_done">模型和词典已经下载装好。</string>
     <string name="sync_last_models_failure">上次自动上传（%1$s）：设置和词库已经上传，有 %2$d 项模型或词典没传上去。</string>

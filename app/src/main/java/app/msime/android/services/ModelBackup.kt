@@ -84,8 +84,8 @@ class ModelBackup(private val resources: OptionalResources) : ModelsPort {
         }
     }
 
-    fun install(id: String, source: File): ModelInstall = try {
-        when (resources.installUnpacked(id, source)) {
+    fun install(id: String, source: File, downloadable: Boolean = false): ModelInstall = try {
+        when (resources.installUnpacked(id, source, downloadable)) {
             InstallResult.INSTALLED -> ModelInstall.DONE
             InstallResult.BUSY -> ModelInstall.BUSY
             InstallResult.STORAGE, InstallResult.NO_SPACE -> ModelInstall.NO_SPACE

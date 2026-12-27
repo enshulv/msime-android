@@ -35,9 +35,15 @@ private const val LICENCE_FILE = "COPYING"
 private const val DELETED = "deleted"
 private const val DOWNLOADABLE = "downloadable"
 private const val OWN = "own"
+private const val IMPORTED = "imported"
+private const val RESTORED = "restored"
+
+enum class Origin { DOWNLOADABLE, IMPORTED, RESTORED }
+
+private enum class Incoming { FROM_PERSON, FROM_SERVER_OWN, FROM_SERVER_OFFICIAL }
 
 sealed interface Held {
-    class Usable(val files: List<File>, val content: String) : Held
+    class Usable(val files: List<File>, val content: String, val origin: Origin) : Held
 
     object Broken : Held
 
@@ -155,10 +161,25 @@ class OptionalResources(
         val digests = files.associate { it.name to digest(it.inputStream()) }
         val content = contentId(digests)
         val installed = record.getOrNull(2)
-        if (installed != null) return if (installed == content) Held.Usable(files, content) else Held.Broken
+        if (installed != null) {
+            val origin = originOf(record.getOrNull(3))
+            return if (installed == content) Held.Usable(files, content, origin) else Held.Broken
+        }
         if (!vouchedFor(spec, ready, digests)) return Held.Broken
-        adoptRecord(spec, ready, content, digests)
-        return Held.Usable(files, content)
+        val origin = adoptedOrigin(spec, digests)
+        adoptRecord(spec, ready, content, origin)
+        return Held.Usable(files, content, originOf(origin))
+    }
+
+    private fun originOf(line: String?): Origin = when (line) {
+        DOWNLOADABLE -> Origin.DOWNLOADABLE
+        IMPORTED -> Origin.IMPORTED
+        else -> Origin.RESTORED
+    }
+
+    private fun adoptedOrigin(spec: ResourceSpec, digests: Map<String, String>): String {
+        val pinned = spec.importRule == ImportRule.MATCHES_DIGEST || digests[spec.requiredFiles.first()] == spec.sha256
+        return if (pinned && spec.url != null) DOWNLOADABLE else RESTORED
     }
 
     private fun vouchedFor(spec: ResourceSpec, ready: ReadyResource, digests: Map<String, String>): Boolean {
@@ -178,19 +199,18 @@ class OptionalResources(
         false
     }
 
-    private fun adoptRecord(spec: ResourceSpec, ready: ReadyResource, content: String, digests: Map<String, String>) {
-        val pinned = spec.importRule == ImportRule.MATCHES_DIGEST || digests[spec.requiredFiles.first()] == spec.sha256
+    private fun adoptRecord(spec: ResourceSpec, ready: ReadyResource, content: String, origin: String) {
         synchronized(commit) {
             val record = File(directory(spec.id), CURRENT)
             if (record.readLines().firstOrNull() != ready.directory.name) return
             val pending = File(directory(spec.id), "$STAGING-record")
-            pending.writeText(recordOf(spec, ready.directory.name, ready.version, content, pinned))
+            pending.writeText(recordOf(ready.directory.name, ready.version, content, origin))
             Files.move(pending.toPath(), record.toPath(), StandardCopyOption.ATOMIC_MOVE)
         }
     }
 
-    private fun recordOf(spec: ResourceSpec, generation: String, version: String, content: String, pinned: Boolean) =
-        "$generation\n$version\n$content\n${if (pinned && spec.url != null) DOWNLOADABLE else OWN}\n"
+    private fun recordOf(generation: String, version: String, content: String, origin: String) =
+        "$generation\n$version\n$content\n$origin\n"
 
     fun fileNames(id: String): List<String> = when (val unpack = spec(id).unpack) {
         is Unpack.Single -> listOf(unpack.fileName)
@@ -209,10 +229,13 @@ class OptionalResources(
 
     fun installCopies(id: String): Int = if (spec(id).unpack is Unpack.Zip) 3 else 2
 
-    fun installUnpacked(id: String, source: File): InstallResult = when (val unpack = spec(id).unpack) {
-        is Unpack.Single -> importFile(id, File(source, unpack.fileName))
-        is Unpack.Zip -> importFile(id, bundle(unpack, source))
-        is Unpack.TarBz2 -> adopt(spec(id), unpack, source)
+    fun installUnpacked(id: String, source: File, downloadable: Boolean = false): InstallResult {
+        val incoming = if (downloadable) Incoming.FROM_SERVER_OFFICIAL else Incoming.FROM_SERVER_OWN
+        return when (val unpack = spec(id).unpack) {
+            is Unpack.Single -> importFile(id, File(source, unpack.fileName), incoming)
+            is Unpack.Zip -> importFile(id, bundle(unpack, source), incoming)
+            is Unpack.TarBz2 -> adopt(spec(id), unpack, source, incoming)
+        }
     }
 
     fun check(id: String) {
@@ -252,7 +275,9 @@ class OptionalResources(
         }
     }
 
-    fun import(id: String, input: InputStream): InstallResult {
+    fun import(id: String, input: InputStream): InstallResult = import(id, input, Incoming.FROM_PERSON)
+
+    private fun import(id: String, input: InputStream, from: Incoming): InstallResult {
         val spec = spec(id)
         val job = Job(spec.bytes)
         if (running.putIfAbsent(id, job) != null) return InstallResult.BUSY
@@ -263,13 +288,13 @@ class OptionalResources(
             when {
                 !copyWithinLimit(input, incoming, limit, job, job::received) -> InstallResult.TOO_LARGE
                 !anyContent && sha256(incoming, job) != spec.sha256 -> InstallResult.DIGEST_MISMATCH
-                else -> publish(spec, incoming, staging, job)
+                else -> publish(spec, incoming, staging, job, from)
             }
         }
     }
 
-    private fun importFile(id: String, file: File): InstallResult =
-        if (file.isFile) file.inputStream().use { import(id, it) } else InstallResult.INVALID
+    private fun importFile(id: String, file: File, from: Incoming): InstallResult =
+        if (file.isFile) file.inputStream().use { import(id, it, from) } else InstallResult.INVALID
 
     private fun bundle(layout: Unpack.Zip, source: File): File {
         val archive = File(source, BUNDLE)
@@ -286,10 +311,10 @@ class OptionalResources(
         return archive
     }
 
-    private fun adopt(spec: ResourceSpec, layout: Unpack.TarBz2, source: File): InstallResult {
+    private fun adopt(spec: ResourceSpec, layout: Unpack.TarBz2, source: File, from: Incoming): InstallResult {
         val job = Job(spec.bytes)
         if (running.putIfAbsent(spec.id, job) != null) return InstallResult.BUSY
-        return attempt(spec.id, job) { staging -> adoptInto(spec, layout, source, staging, job) }
+        return attempt(spec.id, job) { staging -> adoptInto(spec, layout, source, staging, job, from) }
     }
 
     private fun adoptInto(
@@ -297,7 +322,8 @@ class OptionalResources(
         layout: Unpack.TarBz2,
         source: File,
         staging: File,
-        job: Job
+        job: Job,
+        from: Incoming
     ): InstallResult {
         val content = File(staging, CONTENT)
         if (!content.mkdirs()) return InstallResult.STORAGE
@@ -309,7 +335,7 @@ class OptionalResources(
             if (!fits) return InstallResult.TOO_LARGE
             if (sha256(to, job) != layout.digests[name]) return InstallResult.DIGEST_MISMATCH
         }
-        return seal(spec, content, staging, job, pinned = true)
+        return seal(spec, content, staging, job, origin(spec, pinned = true, from))
     }
 
     fun cancel(id: String) {
@@ -335,18 +361,18 @@ class OptionalResources(
     }
 
     private fun downloadable(spec: ResourceSpec): Boolean {
+        if (spec.url == null) return false
         if (spec.importRule == ImportRule.MATCHES_DIGEST) return true
         return try {
-            val record = File(directory(spec.id), CURRENT).readLines()
-            when (record.getOrNull(3)) {
+            when (File(directory(spec.id), CURRENT).readLines().getOrNull(3)) {
                 DOWNLOADABLE -> true
 
-                OWN -> false
-
-                else ->
-                    spec.url != null && spec.unpack is Unpack.Single &&
+                null ->
+                    spec.unpack is Unpack.Single &&
                         ready(spec.id)?.file(spec.requiredFiles.first())?.let { digest(it.inputStream()) } ==
                         spec.sha256
+
+                else -> false
             }
         } catch (e: IOException) {
             false
@@ -423,11 +449,11 @@ class OptionalResources(
             job.cancellation.cancelled || fetched == FetchResult.CANCELLED -> InstallResult.CANCELLED
             fetched == FetchResult.FAILED -> InstallResult.NETWORK
             sha256(incoming, job) != spec.sha256 -> InstallResult.DIGEST_MISMATCH
-            else -> publish(spec, incoming, staging, job)
+            else -> publish(spec, incoming, staging, job, Incoming.FROM_PERSON)
         }
     }
 
-    private fun publish(spec: ResourceSpec, incoming: File, staging: File, job: Job): InstallResult {
+    private fun publish(spec: ResourceSpec, incoming: File, staging: File, job: Job, from: Incoming): InstallResult {
         val content = File(staging, CONTENT)
         if (!content.mkdirs()) return InstallResult.STORAGE
         val pinned = spec.importRule == ImportRule.MATCHES_DIGEST || sha256(incoming, job) == spec.sha256
@@ -438,10 +464,16 @@ class OptionalResources(
             is Unpack.Zip -> unpack(unpack, incoming, content, spec.sizeLimit, job)
             is Unpack.TarBz2 -> unpack(unpack, incoming, content, spec.sizeLimit, job)
         }
-        return failure ?: seal(spec, content, staging, job, pinned)
+        return failure ?: seal(spec, content, staging, job, origin(spec, pinned, from))
     }
 
-    private fun seal(spec: ResourceSpec, content: File, staging: File, job: Job, pinned: Boolean): InstallResult {
+    private fun origin(spec: ResourceSpec, pinned: Boolean, from: Incoming): String = when {
+        spec.url != null && (pinned || from == Incoming.FROM_SERVER_OFFICIAL) -> DOWNLOADABLE
+        from == Incoming.FROM_PERSON -> IMPORTED
+        else -> RESTORED
+    }
+
+    private fun seal(spec: ResourceSpec, content: File, staging: File, job: Job, origin: String): InstallResult {
         if (!spec.requiredFiles.all { File(content, it).isFile }) return InstallResult.INVALID
         if (!spec.check(File(content, spec.requiredFiles.first()))) return InstallResult.INVALID
         val files = content.listFiles().orEmpty().filter { it.isFile }
@@ -450,7 +482,7 @@ class OptionalResources(
             if (job.cancellation.cancelled) {
                 InstallResult.CANCELLED
             } else {
-                switchTo(spec, content, staging, installed, pinned)
+                switchTo(spec, content, staging, installed, origin)
             }
         }
     }
@@ -460,13 +492,13 @@ class OptionalResources(
         content: File,
         staging: File,
         installed: String,
-        pinned: Boolean
+        origin: String
     ): InstallResult {
         val home = directory(spec.id)
         val generation = File(home, "$GENERATION${System.nanoTime()}")
         Files.move(content.toPath(), generation.toPath())
         val record = File(staging, CURRENT)
-        record.writeText(recordOf(spec, generation.name, spec.version, installed, pinned))
+        record.writeText(recordOf(generation.name, spec.version, installed, origin))
         Files.move(record.toPath(), File(home, CURRENT).toPath(), StandardCopyOption.ATOMIC_MOVE)
         val kept = setOf(CURRENT, generation.name, staging.name)
         home.listFiles()?.filterNot { it.name in kept }?.forEach { it.deleteRecursively() }

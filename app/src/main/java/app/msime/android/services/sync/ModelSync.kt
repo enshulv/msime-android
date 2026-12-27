@@ -3,6 +3,7 @@ package app.msime.android.services.sync
 import app.msime.android.data.backup.BackupScratch
 import app.msime.android.data.backup.ModelCounts
 import app.msime.android.resources.Held
+import app.msime.android.resources.Origin
 import app.msime.android.services.ModelBackup
 import app.msime.android.services.ModelInstall
 import java.io.File
@@ -10,15 +11,18 @@ import java.io.IOException
 import java.nio.file.Files
 import java.util.zip.ZipException
 
-private class RemoteModel(val id: String, val content: String, val bytes: Long) {
-    val name = "$id.$content.$bytes.zip"
+private const val OFFICIAL = "official"
+private const val OWN = "own"
+
+private class RemoteModel(val id: String, val official: Boolean, val content: String, val bytes: Long) {
+    val name = "$id.${if (official) OFFICIAL else OWN}.$content.$bytes.zip"
 
     companion object {
-        private val PATTERN = Regex("(.+)\\.([0-9a-f]{64})\\.([0-9]+)\\.zip")
+        private val PATTERN = Regex("(.+)\\.($OFFICIAL|$OWN)\\.([0-9a-f]{64})\\.([0-9]+)\\.zip")
 
         fun parse(name: String): RemoteModel? {
-            val (id, content, bytes) = PATTERN.matchEntire(name)?.destructured ?: return null
-            return RemoteModel(id, content, bytes.toLongOrNull() ?: return null)
+            val (id, source, content, bytes) = PATTERN.matchEntire(name)?.destructured ?: return null
+            return RemoteModel(id, source == OFFICIAL, content, bytes.toLongOrNull() ?: return null)
         }
     }
 }
@@ -49,13 +53,17 @@ internal class ModelSync(
                 is Held.Usable -> {
                     val current = send(held, id, directory, mine, allowed)
                     if (current != null) {
-                        mine.filter { it.model.name != current }.forEach { drop(directory, it) }
+                        superseded(held, mine, current).forEach { drop(directory, it) }
                     } else if (allowed()) {
                         failed++
                     }
                 }
 
-                is Held.Deleted -> if (held.downloadable) mine.forEach { drop(directory, it) }
+                is Held.Deleted -> if (held.downloadable) {
+                    mine.filter {
+                        it.model.official
+                    }.forEach { drop(directory, it) }
+                }
 
                 Held.Broken -> failed++
 
@@ -63,6 +71,12 @@ internal class ModelSync(
             }
         }
         return failed
+    }
+
+    private fun superseded(held: Held.Usable, mine: List<Stored>, current: String): List<Stored> {
+        if (held.origin == Origin.RESTORED) return emptyList()
+        val official = held.origin == Origin.DOWNLOADABLE
+        return mine.filter { it.model.official == official && it.model.name != current }
     }
 
     private fun installed(held: Held) = held is Held.Usable || held is Held.Broken
@@ -73,7 +87,9 @@ internal class ModelSync(
         val (known, unknown) = listing.value
             .map { entry -> entry to RemoteModel.parse(entry.name)?.takeIf { models.knows(it.id) } }
             .partition { it.second != null }
-        val versions = known.map { (entry, model) -> Stored(checkNotNull(model), entry.size) }.groupBy { it.model.id }
+        val versions = known.map { (entry, model) -> Stored(checkNotNull(model), entry.size) }
+            .sortedBy { it.model.official }
+            .groupBy { it.model.id }
         val missing = versions.filterKeys { !models.present(it) }
         val wanted = missing.filterKeys { !models.busy(it) }
             .values.sumOf { copies -> copies.filter(::usable).maxOfOrNull { it.model.bytes } ?: 0L }
@@ -90,11 +106,13 @@ internal class ModelSync(
         mine: List<Stored>,
         allowed: () -> Boolean
     ): String? {
-        mine.firstOrNull { it.model.content == held.content && it.whole }?.let { return it.model.name }
+        val official = held.origin == Origin.DOWNLOADABLE
+        mine.firstOrNull { it.model.official == official && it.model.content == held.content && it.whole }
+            ?.let { return it.model.name }
         return try {
             scratch.withTemporaryFile { archive ->
                 models.pack(held, archive)
-                val name = RemoteModel(id, held.content, archive.length()).name
+                val name = RemoteModel(id, official, held.content, archive.length()).name
                 name.takeIf { store.upload("$directory/$name", archive, allowed) is Remote.Ok }
             }
         } catch (e: IOException) {
@@ -130,7 +148,7 @@ internal class ModelSync(
 
                     archive.length() != bytes -> ModelInstall.FAILED
 
-                    else -> install(id, archive)
+                    else -> install(stored.model, archive)
                 }
             }
         } catch (e: ZipException) {
@@ -145,7 +163,8 @@ internal class ModelSync(
         return !half && stored.model.bytes <= models.unpackedLimit(stored.model.id) + ARCHIVE_OVERHEAD
     }
 
-    private fun install(id: String, archive: File): ModelInstall {
+    private fun install(model: RemoteModel, archive: File): ModelInstall {
+        val id = model.id
         val unpacked = models.unpackedBytes(id, archive)
         if (unpacked > models.unpackedLimit(id)) return ModelInstall.FAILED
         if (!room(unpacked * models.installCopies(id))) return ModelInstall.NO_SPACE
@@ -153,7 +172,7 @@ internal class ModelSync(
         return try {
             models.unpack(id, archive, holder)
             archive.delete()
-            models.install(id, holder)
+            models.install(id, holder, model.official)
         } finally {
             holder.deleteRecursively()
         }

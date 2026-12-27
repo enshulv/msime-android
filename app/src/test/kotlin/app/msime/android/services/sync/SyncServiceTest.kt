@@ -452,7 +452,7 @@ class SyncServiceTest {
 
         decline()
 
-        assertTrue("${page.screen()}", page.says("在本机删掉过的模型"))
+        assertTrue("${page.screen()}", page.says("在本机删掉过、应用里能重新下载的"))
     }
 
     @Test

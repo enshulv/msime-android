@@ -83,7 +83,7 @@ class ModelSyncTest {
         remote.files[stray] = ByteArray(1)
         remote.files[history] = ByteArray(1)
         remote.calls.clear()
-        phone.place(HANDWRITING, "model" to "strokes written later")
+        phone.import(HANDWRITING, "strokes written later".byteInputStream())
         phone.delete(SPEECH)
 
         assertEquals(0, upload(phone))
@@ -192,6 +192,22 @@ class ModelSyncTest {
     }
 
     @Test
+    fun aDeletedDictionaryPackTheAppCannotDownloadStaysStored() {
+        val listed = listOf(models.importOnly("dictionary-pack", "pack words"))
+        val root = scratch()
+        val phone = models.store(root, listed)
+        phone.place("dictionary-pack", "dictionary-pack.msd" to "pack words")
+        upload(phone)
+        val kept = held()
+        assertEquals(1, kept.size)
+        phone.delete("dictionary-pack")
+
+        assertEquals(0, upload(models.store(root, listed)))
+
+        assertEquals(kept, held())
+    }
+
+    @Test
     fun aDeletedHandwritingModelImportedByTheUserStaysStored() {
         val root = scratch()
         val phone = models.store(root)
@@ -207,7 +223,7 @@ class ModelSyncTest {
 
     @Test
     fun aStoredResourceThisVersionDoesNotKnowIsLeftAlone() {
-        val retired = "$DIRECTORY/retired-model.${"2".repeat(64)}.1.zip"
+        val retired = "$DIRECTORY/retired-model.official.${"2".repeat(64)}.1.zip"
         remote.files[retired] = ByteArray(1)
 
         upload(models.full())
@@ -393,8 +409,8 @@ class ModelSyncTest {
         val oversized = heldFor(SPEECH)
         val huge = ByteArray(3 shl 20)
         remote.files.remove(oversized)
-        remote.files["$DIRECTORY/$SPEECH.${"0".repeat(64)}.${huge.size}.zip"] = huge
-        remote.files["$DIRECTORY/from-a-newer-version.${"1".repeat(64)}.1.zip"] = ByteArray(1)
+        remote.files["$DIRECTORY/$SPEECH.official.${"0".repeat(64)}.${huge.size}.zip"] = huge
+        remote.files["$DIRECTORY/from-a-newer-version.official.${"1".repeat(64)}.1.zip"] = ByteArray(1)
         remote.files["$DIRECTORY/notes.txt"] = ByteArray(1)
         remote.calls.clear()
         val empty = models.store()
@@ -414,7 +430,7 @@ class ModelSyncTest {
         val bad = ByteArray(10)
         val good = remote.files.toMap()
         remote.files.clear()
-        remote.files["$DIRECTORY/$MODEL.${"0".repeat(64)}.${bad.size}.zip"] = bad
+        remote.files["$DIRECTORY/$MODEL.official.${"0".repeat(64)}.${bad.size}.zip"] = bad
         remote.files.putAll(good)
         val empty = models.store()
 

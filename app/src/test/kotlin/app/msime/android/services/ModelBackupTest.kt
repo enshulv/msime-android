@@ -48,9 +48,10 @@ internal class Models {
         content: String,
         unpack: Unpack,
         importRule: ImportRule = ImportRule.MATCHES_DIGEST,
+        url: String? = "https://example.invalid/$id",
         check: (File) -> Boolean = { true }
     ) = ResourceSpec(
-        id, 0, 0, "1", null, content.toByteArray().size.toLong(), digest(content), 0, 0,
+        id, 0, 0, "1", url, content.toByteArray().size.toLong(), digest(content), 0, 0,
         unpack, importRule, check
     )
 
@@ -77,9 +78,11 @@ internal class Models {
         ) { it.readText().startsWith("strokes") }
     )
 
-    fun store(root: File = scratch()) = OptionalResources(
+    fun importOnly(id: String, content: String) = spec(id, content, Unpack.Single("$id.msd"), url = null)
+
+    fun store(root: File = scratch(), listed: List<ResourceSpec> = catalog) = OptionalResources(
         root,
-        catalog,
+        listed,
         ResourceFetcher { _, _, _, _ -> FetchResult.FAILED },
         { false },
         direct,
