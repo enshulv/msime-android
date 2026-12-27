@@ -9,7 +9,8 @@ package=app.msime.android.dev
 apk=app/build/outputs/apk/debug/app-debug.apk
 
 report_start_time() {
-  local adb=$1 millis
+  local adb=$1 new=$2 millis
+  "$adb" install -r -t "$new" >/dev/null 2>&1 || true
   "$adb" shell am force-stop "$package" >/dev/null 2>&1 || true
   millis=$("$adb" shell am start -W -n "$package/app.msime.android.home.HomeActivity" 2>/dev/null |
     tr -d '\r' | sed -n 's/^TotalTime: //p')
@@ -46,7 +47,7 @@ on_device() {
   "$adb" logcat -b all -d >"$out/logcat-full.txt" 2>&1 || true
   grep -iE "msime|inputmethod|input_method|ImeTracker|AndroidRuntime|FATAL|am_crash|am_anr" \
     "$out/logcat-full.txt" >"$out/logcat.txt" || true
-  report_start_time "$adb"
+  report_start_time "$adb" "$new"
   return "$status"
 }
 
