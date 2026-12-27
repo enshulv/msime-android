@@ -110,5 +110,41 @@ class WorkflowTest(unittest.TestCase):
         self.assertRejected(GOOD.replace("      - uses: ./.github/actions/local", "      - {uses: a/b@v1}"), "a/b@v1")
 
 
+def steps_of_job(text, job):
+    body = re.split(r"^  (?=[a-z])", text.split("\n  %s:\n" % job, 1)[1], maxsplit=1, flags=re.M)[0]
+    return re.split(r"^      - ", body, flags=re.M)[1:]
+
+
+class RedProofWaitsForTheCheapChecksTest(unittest.TestCase):
+    def setUp(self):
+        with open(os.path.join(ROOT, ".github", "workflows", "ci.yml"), encoding="utf-8") as handle:
+            self.steps = steps_of_job(handle.read(), "checks")
+
+    def index(self, needle):
+        found = [i for i, step in enumerate(self.steps) if needle in step]
+        self.assertEqual(1, len(found), needle)
+        return found[0]
+
+    def condition(self, index):
+        return re.search(r"^\s*if: (.*)$", self.steps[index], re.M).group(1)
+
+    def test_every_cheap_check_still_runs_after_an_earlier_one_failed(self):
+        for needle in ("structure and content", "gate script tests", "format_check.py", "changed_coverage.py",
+                       "check_pr.py"):
+            self.assertIn("!cancelled()", self.condition(self.index(needle)), needle)
+
+    def test_the_red_proof_is_the_last_check_and_only_runs_when_all_before_it_passed(self):
+        proof = self.index("run: bash tools/prove_red.sh")
+        self.assertIn("success()", self.condition(proof))
+        self.assertNotIn("cancelled()", self.condition(proof))
+        self.assertLess(self.index("check_pr.py"), proof)
+
+    def test_a_red_proof_that_was_not_run_says_so(self):
+        notice = self.index("::error::")
+        self.assertIn("failure()", self.condition(notice))
+        self.assertLess(notice, self.index("run: bash tools/prove_red.sh"))
+        self.assertIn("没有跑", self.steps[notice])
+
+
 if __name__ == "__main__":
     unittest.main()
