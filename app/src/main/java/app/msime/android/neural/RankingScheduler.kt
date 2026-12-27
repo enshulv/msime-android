@@ -6,6 +6,8 @@ package app.msime.android.neural
 
 import java.util.concurrent.Executor
 
+private const val LATEST_DELIVERY_NANOS = 300_000_000L
+
 data class RankingChoices(val sentence: Boolean, val words: Boolean)
 
 interface RankingJob {
@@ -55,14 +57,16 @@ class RankingScheduler(
         val context = contextBefore()
         val job = source.prepare(wanted.copy(words = wanted.words && context.isNotEmpty())) ?: return
         pending = job
+        val asked = System.nanoTime()
         background.execute {
             job.run(context)
-            main.execute { deliver(job, version) }
+            main.execute { deliver(job, version, asked) }
         }
     }
 
-    private fun deliver(job: RankingJob, version: Long) {
-        val current = pending === job && source.composingVersion() == version && !browsing()
+    private fun deliver(job: RankingJob, version: Long, asked: Long) {
+        val current = pending === job && source.composingVersion() == version && !browsing() &&
+            System.nanoTime() - asked <= LATEST_DELIVERY_NANOS
         if (pending === job) pending = null
         val updated = current && job.apply()
         job.free()

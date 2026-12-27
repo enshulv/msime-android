@@ -132,7 +132,7 @@ std::vector<Candidate> blended(Blend blend, const Blending &typed, const arrange
     case Blend::None: return {};
     case Blend::Literal:
         if (query.composition.segmented) return {};
-        if (is_bare_letter(query)) return {arrangement::raw_candidate(query)};
+        if (is_bare_letter(query)) return {arrangement::raw_candidate(query.composition)};
         return arrangement::to_candidates(providers::literal(query), source_of(blend), typed.consumed);
     case Blend::Latin: {
         const std::string &letters = letter_word_keys(query, typed.pinyin, typed.helpcode);
@@ -167,7 +167,7 @@ MixedInput gather_mixed(const Query &query, const Scheme &scheme, Lookup &lookup
     const std::string &keys = query.composition.keys;
     const int consumed = static_cast<int>(keys.size());
     MixedInput mixed;
-    mixed.fallback = arrangement::raw_candidate(query);
+    mixed.fallback = arrangement::raw_candidate(query.composition);
     arrangement::MixedContext &context = mixed.context;
     context.input = to_lower_ascii(keys);
     context.readable = helpcode.active() || scheme.readable(pinyin, query.options);
@@ -201,7 +201,7 @@ MixedInput gather_mixed(const Query &query, const Scheme &scheme, Lookup &lookup
     sources.phrase_hints.assign(std::make_move_iterator(hinted), std::make_move_iterator(sources.phrases.end()));
     sources.phrases.erase(hinted, sources.phrases.end());
     if (!helpcode.active()) add_latin_sentence(query, lookup, codes_of, mine, sources);
-    if (initials || sources.ordinary.empty()) sources.trailing_literal = arrangement::raw_candidate(query);
+    if (initials || sources.ordinary.empty()) sources.trailing_literal = arrangement::raw_candidate(query.composition);
     return mixed;
 }
 
@@ -281,9 +281,23 @@ LocalCandidates find_local(const Query &query, const ModeSet &modes, const Schem
                                                                 static_cast<int>(query.composition.keys.size()));
     local.candidates = std::move(literal);
     local.candidates.insert(local.candidates.end(), found.begin(), found.end());
-    if (local.candidates.empty()) local.candidates.push_back(arrangement::raw_candidate(query));
+    if (local.candidates.empty()) local.candidates.push_back(arrangement::raw_candidate(query.composition));
     return local;
 }
+
+namespace {
+
+void keep_typed_first(std::vector<Candidate> &shown, const LocalCandidates &local, const Composition &composition) {
+    if (!arrangement::leads_with_word(shown)) return;
+    const std::vector<Candidate> own = local.mixed ? arranged(*local.mixed, local.mixed->sources) : local.candidates;
+    if (arrangement::leads_with_word(own)) return;
+    Candidate typed = own.empty() ? arrangement::raw_candidate(composition.view()) : own.front();
+    shown.erase(std::remove_if(shown.begin(), shown.end(), [&](const Candidate &c) { return c.text == typed.text; }),
+                shown.end());
+    shown.insert(shown.begin(), std::move(typed));
+}
+
+} // namespace
 
 std::vector<Candidate> present(const LocalCandidates &local, const arrangement::ExternalList &externals,
                                const Composition &composition, const Scheme &scheme, const SessionOptions &options) {
@@ -300,6 +314,7 @@ std::vector<Candidate> present(const LocalCandidates &local, const arrangement::
     arrangement::drop_unfit_externals(shown, local.helpcode, local.syllable_table);
     arrangement::raise_added(shown);
     externals.promote_in(shown, composition.version());
+    if (externals.holds_rows(composition.version())) keep_typed_first(shown, local, composition);
     return shown;
 }
 
