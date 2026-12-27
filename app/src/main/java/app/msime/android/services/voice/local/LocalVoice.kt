@@ -6,6 +6,7 @@ import app.msime.android.services.voice.Recognition
 import app.msime.android.services.voice.RecognitionSink
 import app.msime.android.services.voice.Recognizer
 import app.msime.android.services.voice.Scheduler
+import app.msime.android.settings.LANGUAGE_AWARE_LOCAL_MODEL
 import java.io.File
 import java.util.concurrent.Executor
 
@@ -39,7 +40,7 @@ class LocalVoice(
 
     private fun request(model: LocalAsrModel, language: String): LoadRequest? {
         val (directory, vad) = files(model) ?: return null
-        val spoken = if (model == LocalAsrModel.SENSE_VOICE && language == ENGLISH) ENGLISH else ANY_LANGUAGE
+        val spoken = if (model.id == LANGUAGE_AWARE_LOCAL_MODEL && language == ENGLISH) ENGLISH else ANY_LANGUAGE
         return LoadRequest(model, directory, vad, (cores / 2).coerceIn(1, MOST_THREADS), spoken)
     }
 

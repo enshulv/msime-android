@@ -1,0 +1,560 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ */
+package app.msime.android.settings.ui
+
+import android.content.Intent
+import android.os.Looper
+import android.view.View
+import android.view.ViewGroup
+import android.widget.CompoundButton
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ListView
+import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
+import app.msime.android.R
+import app.msime.android.settings.SettingCatalog
+import app.msime.android.settings.SettingFacts
+import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.SettingNeeds
+import app.msime.android.settings.SettingPage
+import app.msime.android.settings.SettingsActivity
+import app.msime.android.settings.SettingsStore
+import app.msime.android.skin.Look
+import app.msime.android.skin.SkinChoice
+import app.msime.android.skin.SkinDesign
+import app.msime.android.skin.SkinLibrary
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
+
+private const val SHUANGPIN = 1
+private const val WUBI = 2
+private const val LINEAR = 3
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "zh-rCN")
+class SettingNeedsTest {
+    private val app get() = RuntimeEnvironment.getApplication()
+
+    private val entries = SettingCatalog.entries.associateBy { it.key }
+
+    private val skin = "custom skin" to true
+
+    private class Case(
+        val key: String,
+        val unmet: Map<String, Any>,
+        val said: String,
+        val met: Map<String, Any>?,
+        val hidden: Boolean = false
+    )
+
+    private fun on(key: String) = key to true
+
+    private fun off(key: String) = key to false
+
+    private fun cases(): List<Case> {
+        val master = SettingKeys.UtilityMixedCandidates.KEY
+        val direct = SettingKeys.HelpcodeShuangpinDirectHelpcode.KEY
+        val tail = SettingKeys.HelpcodeShuangpinHelpcode.KEY
+        val attached = SettingKeys.HelpcodeShuangpinHelpcodeDirect.KEY
+        val mid = SettingKeys.HelpcodeShuangpinMidSentenceHelpcode.KEY
+        val slash = SettingKeys.HelpcodeShuangpinDirectHelpcodeSlash.KEY
+        val uppercase = SettingKeys.HelpcodeShuangpinDirectHelpcodeUppercase.KEY
+        val scheme = SettingKeys.InputSchema.KEY
+        val provider = SettingKeys.VoiceInputAsrProvider.KEY
+        val border = SettingKeys.AndroidKeyBorder.KEY
+        val quoting = SettingKeys.InputSecondThirdSemicolonQuote.KEY
+        val spacing = SettingKeys.InputChineseAsciiSpacing.KEY
+        val datesMixed = SettingKeys.UtilityDateTimeCandidates.KEY
+        val translations = SettingKeys.GeneralCandidateTranslations.KEY
+        val skinned = listOf(
+            SettingKeys.AppearanceFirstCandidateBackground.KEY,
+            SettingKeys.AndroidKeyRadius.KEY,
+            border
+        ).map { Case(it, mapOf(skin), "自定义皮肤", emptyMap()) } + Case(
+            SettingKeys.AndroidKeyBorderStroke.KEY,
+            mapOf(skin, on(border)),
+            "自定义皮肤",
+            mapOf(on(border))
+        )
+        val mixed = listOf(
+            SettingKeys.GeneralCnEnMixedInput.KEY,
+            SettingKeys.GeneralCnEnMixedInputMinChars.KEY,
+            SettingKeys.GeneralCnEnMixedInputFirstPageCount.KEY,
+            SettingKeys.GeneralEmojiMixedInput.KEY,
+            SettingKeys.GeneralKaomojiMixedInput.KEY,
+            SettingKeys.GeneralSymbolMixedInput.KEY,
+            datesMixed,
+            SettingKeys.UtilityDateTimeMenu.KEY,
+            SettingKeys.UtilityQuickPhraseCandidates.KEY,
+            SettingKeys.UtilityQuickPhraseFrequency.KEY,
+            SettingKeys.AndroidNineKeyEnglish.KEY
+        ).map { Case(it, mapOf(off(master)), "候选混输总开关", emptyMap()) }
+        val s2 = mapOf(on(tail), off(attached))
+        val overridden = listOf(
+            attached,
+            SettingKeys.HelpcodeShuangpinHelpcodeTriggerBacktick.KEY,
+            SettingKeys.HelpcodeShuangpinHelpcodeTriggerSemicolon.KEY,
+            SettingKeys.HelpcodeShuangpinHelpcodeTriggerUppercase.KEY,
+            SettingKeys.HelpcodeShuangpinMidSentenceHelpcodeBacktick.KEY,
+            SettingKeys.HelpcodeShuangpinMidSentenceHelpcodeSemicolon.KEY,
+            SettingKeys.HelpcodeShuangpinMidSentenceHelpcodeUppercase.KEY
+        ).map { Case(it, mapOf(on(direct)), "双拼直接辅助码", null) }
+        val triggers = listOf(
+            SettingKeys.HelpcodeShuangpinHelpcodeTriggerBacktick.KEY,
+            SettingKeys.HelpcodeShuangpinHelpcodeTriggerUppercase.KEY
+        ).map { Case(it, mapOf(on(tail)), "末尾辅助码紧跟音节", s2) }
+        val midTriggers = listOf(
+            SettingKeys.HelpcodeShuangpinMidSentenceHelpcodeBacktick.KEY,
+            SettingKeys.HelpcodeShuangpinMidSentenceHelpcodeSemicolon.KEY,
+            SettingKeys.HelpcodeShuangpinMidSentenceHelpcodeUppercase.KEY
+        ).map { Case(it, emptyMap(), "双拼句中辅助码", mapOf(on(mid))) }
+        val wubi = listOf(
+            SettingKeys.InputWubiSchema.KEY,
+            SettingKeys.InputWubiCodeHint.KEY,
+            SettingKeys.InputWubiFifthCodeTopCommit.KEY,
+            SettingKeys.InputWubiFourCodeAutoCommit.KEY,
+            SettingKeys.InputWubiMixedPinyin.KEY,
+            SettingKeys.InputWubiZMode.KEY,
+            SettingKeys.FrequencyAdjustmentWubiMode.KEY
+        ).map { Case(it, emptyMap(), "五笔", mapOf(scheme to WUBI), hidden = true) }
+        val vibration = SettingKeys.AndroidVibrateAmplitude.KEY
+        val language = SettingKeys.VoiceInputLanguage.KEY
+        val preedit = SettingKeys.AppearanceCandidateWindowPreeditShuangpinQuanpin.KEY
+        return skinned + mixed + overridden + triggers + midTriggers + wubi + listOf(
+            Case(SettingKeys.AndroidKeyBorderStroke.KEY, emptyMap(), "按键边框", mapOf(on(border))),
+            Case(vibration, emptyMap(), "按键震动时长", mapOf(SettingKeys.AndroidVibrateMs.KEY to 20)),
+            Case(vibration, emptyMap(), "长按震动时长", mapOf(SettingKeys.AndroidVibrateLongMs.KEY to 20)),
+            Case(language, emptyMap(), "自动判断语言", mapOf(provider to "openai")),
+            Case(language, mapOf(provider to "siliconflow"), "自动判断语言", mapOf(provider to "groq")),
+            Case(language, mapOf(provider to "doubao"), "自动判断语言", mapOf(provider to "zhipu")),
+            Case(
+                language,
+                mapOf(SettingKeys.VoiceInputLocalAsrModel.KEY to "x-asr-zh-en-offline"),
+                "自动判断语言",
+                mapOf(provider to "custom")
+            ),
+            Case(SettingKeys.VoiceInputAsrModel.KEY, emptyMap(), "整段上传", mapOf(provider to "openai")),
+            Case(SettingKeys.VoiceInputAsrModel.KEY, mapOf(provider to "doubao"), "整段上传", mapOf(provider to "minimax")),
+            Case(
+                SettingKeys.VoiceInputPolishThinking.KEY,
+                mapOf(SettingKeys.VoiceInputPolishEndpoint.KEY to "https://deepseek.com.example.org/v1"),
+                "DeepSeek",
+                mapOf(SettingKeys.VoiceInputPolishEndpoint.KEY to "https://api.deepseek.com/v1")
+            ),
+            Case(preedit, emptyMap(), "双拼", mapOf(scheme to SHUANGPIN)),
+            Case(
+                preedit,
+                mapOf(scheme to SHUANGPIN, SettingKeys.InputShuangpinPreeditMode.KEY to "quanpin"),
+                "已经显示全拼",
+                mapOf(scheme to SHUANGPIN)
+            ),
+            Case(SettingKeys.UtilityJianpinMode.KEY, emptyMap(), "双拼", mapOf(scheme to SHUANGPIN)),
+            Case(SettingKeys.KeybindingsCommitPinyinShiftEnter.KEY, emptyMap(), "双拼", mapOf(scheme to SHUANGPIN)),
+            Case(SettingKeys.AssociationSentenceNeuralKeyboard.KEY, emptyMap(), "词典与模型", null),
+            Case(SettingKeys.AssociationContextCandidateRerank.KEY, emptyMap(), "词典与模型", null),
+            Case(slash, emptyMap(), "双拼直接辅助码", mapOf(on(direct), on(uppercase))),
+            Case(slash, mapOf(on(direct)), "至少留一个", mapOf(on(direct), on(uppercase))),
+            Case(uppercase, mapOf(on(direct), off(slash), on(uppercase)), "至少留一个", mapOf(on(direct))),
+            Case(SettingKeys.HelpcodeShuangpinDirectHelpcodeEndTrigger.KEY, emptyMap(), "双拼直接辅助码", mapOf(on(direct))),
+            Case(SettingKeys.HelpcodeShuangpinHelpcodeTriggerSemicolon.KEY, s2, "至少留一个", s2 + on(
+                SettingKeys.HelpcodeShuangpinHelpcodeTriggerBacktick.KEY
+            )),
+            Case(
+                SettingKeys.HelpcodeShuangpinHelpcodeTriggerBacktick.KEY,
+                mapOf(on(direct)),
+                "直接辅助码尾部触发",
+                mapOf(on(direct), on(SettingKeys.HelpcodeShuangpinDirectHelpcodeEndTrigger.KEY))
+            ),
+            Case(
+                SettingKeys.InputEnumerationCommaBackslash.KEY,
+                mapOf(off(SettingKeys.InputEnumerationCommaSlash.KEY)),
+                "至少留一个",
+                emptyMap()
+            ),
+            Case(
+                SettingKeys.InputEnumerationCommaSlash.KEY,
+                mapOf(off(SettingKeys.InputEnumerationCommaBackslash.KEY)),
+                "至少留一个",
+                emptyMap()
+            ),
+            Case(SettingKeys.UtilityDateTimeMenu.KEY, mapOf(off(datesMixed)), "日期时间混入候选", emptyMap()),
+            Case(SettingKeys.InputChineseAsciiSpacingWithinWord.KEY, emptyMap(), "中英文间自动加空格", mapOf(on(spacing))),
+            Case(
+                SettingKeys.AndroidChinesePunctuation.KEY,
+                mapOf(SettingKeys.InputPunctuationLock.KEY to "english"),
+                "标点锁定",
+                emptyMap()
+            ),
+            Case(SettingKeys.InputQuanpinQuoteSelectsThird.KEY, emptyMap(), "分号与单引号选二三候选", mapOf(on(quoting))),
+            Case(
+                SettingKeys.FrequencyAdjustmentTriggerCount.KEY,
+                mapOf(
+                    SettingKeys.FrequencyAdjustmentMode.KEY to 0,
+                    SettingKeys.FrequencyAdjustmentJapaneseMode.KEY to 0
+                ),
+                "关闭",
+                mapOf(
+                    SettingKeys.FrequencyAdjustmentMode.KEY to 0,
+                    SettingKeys.FrequencyAdjustmentJapaneseMode.KEY to 1
+                )
+            ),
+            Case(
+                SettingKeys.FrequencyAdjustmentLinearStep.KEY,
+                emptyMap(),
+                "线性",
+                mapOf(SettingKeys.FrequencyAdjustmentJapaneseMode.KEY to LINEAR),
+                hidden = true
+            ),
+            Case(SettingKeys.GeneralCandidateTranslationPhonetics.KEY, emptyMap(), "中文候选译文", mapOf(on(translations))),
+            Case(
+                SettingKeys.GeneralCandidateTranslationPhonetics.KEY,
+                mapOf(on(translations), SettingKeys.TencentTmtTargetLanguage.KEY to "fr"),
+                "英语",
+                mapOf(on(translations))
+            )
+        )
+    }
+
+    private fun arrange(values: Map<String, Any>) {
+        val preferences = SettingsStore(app).raw()
+        val editor = preferences.edit().clear()
+        SkinChoice.of(app).choose(false, Look.Theme("auto"))
+        for ((key, value) in values) {
+            if (key == skin.first) continue
+            val storage = entries.getValue(key).storage
+            when (value) {
+                is Boolean -> editor.putBoolean(storage, value)
+                is Int -> editor.putInt(storage, value)
+                else -> editor.putString(storage, value as String)
+            }
+        }
+        editor.commit()
+        if (skin.first in values) {
+            val design = SkinDesign(keyBackground = 0xFF0000)
+            val id = checkNotNull(SkinLibrary.of(app).save("测试", design))
+            SkinChoice.of(app).choose(false, Look.Design(id, design))
+        }
+    }
+
+    private fun idle() = shadowOf(Looper.getMainLooper()).idle()
+
+    private fun screen(page: String?, anchor: String? = null): ActivityController<SettingsActivity> {
+        val intent = Intent(app, SettingsActivity::class.java)
+        if (page != null) intent.putExtra(SettingsActivity.EXTRA_PAGE, page)
+        if (anchor != null) intent.putExtra(SettingsActivity.EXTRA_ANCHOR, anchor)
+        return Robolectric.buildActivity(SettingsActivity::class.java, intent).setup().also { idle() }
+    }
+
+    private fun page(key: String) = screen(entries.getValue(key).page!!.name)
+
+    private fun ActivityController<SettingsActivity>.root(): View = get().window.decorView
+
+    private fun tree(view: View): Sequence<View> = sequence {
+        yield(view)
+        if (view is ViewGroup) for (i in 0 until view.childCount) yieldAll(tree(view.getChildAt(i)))
+    }
+
+    private class Row(val holder: ViewGroup) {
+        val control: View get() = holder.getChildAt(0)
+        val reason: TextView get() = holder.getChildAt(1) as TextView
+        val said: String get() = if (reason.visibility == View.VISIBLE) reason.text.toString() else ""
+    }
+
+    private fun ActivityController<SettingsActivity>.row(key: String) =
+        Row(checkNotNull(root().findViewWithTag<ViewGroup>(key)) { key })
+
+    private fun Row.toggle(): CompoundButton = tree(control).filterIsInstance<CompoundButton>().first()
+
+    private fun Row.tap() {
+        control.performClick()
+        idle()
+    }
+
+    private fun built(host: SettingsActivity, key: String, revealed: String? = null): Row {
+        val rows = SettingRows(host, TraditionalDisplay(host), emptyMap(), {}, {}, revealed = revealed)
+        return Row(rows.add(LinearLayout(host), entries.getValue(key)) as ViewGroup)
+    }
+
+    @Test
+    fun everySurveyedSettingFollowsItsPrerequisite() {
+        val host = screen(null).get()
+        val failures = mutableListOf<String>()
+        for ((index, case) in cases().withIndex()) {
+            fun check(passed: Boolean, what: String) {
+                if (!passed) failures.add("#$index ${case.key}: $what")
+            }
+            arrange(case.unmet)
+            val before = SettingsStore(app).raw().all.toMap()
+            val unmet = built(host, case.key)
+            if (case.hidden) {
+                check(unmet.holder.visibility == View.GONE, "shown while it should be hidden")
+                val reached = built(host, case.key, revealed = case.key)
+                check(reached.holder.visibility == View.VISIBLE, "hidden when reached from search")
+                check(!reached.control.isEnabled, "usable when reached from search")
+                check(case.said in reached.said, "said '${reached.said}' when reached")
+            } else {
+                check(unmet.holder.visibility == View.VISIBLE, "hidden")
+                check(!unmet.control.isEnabled, "still usable")
+                check(case.said in unmet.said, "said '${unmet.said}'")
+            }
+            check(before == SettingsStore(app).raw().all.toMap(), "showing the row wrote a value")
+            val met = case.met ?: continue
+            arrange(met)
+            val ready = built(host, case.key)
+            check(ready.holder.visibility == View.VISIBLE && ready.control.isEnabled, "unusable when met: ${ready.said}")
+        }
+
+        assertEquals("", failures.joinToString("\n"))
+    }
+
+    @Test
+    fun whateverIsUnavailableOutOfTheBoxSaysWhyOnItsPage() {
+        arrange(emptyMap())
+        val prerequisites = Prerequisites(app)
+        val facts = Prerequisites.factsOf(app)
+        var explained = 0
+        for (page in SettingPage.entries) {
+            val screen = screen(page.name)
+            for (entry in SettingCatalog.entries.filter { it.page == page }) {
+                val state = prerequisites.of(entry)
+                val unmet = SettingNeeds.of(entry.key).any { !it.met(facts) }
+                assertEquals(entry.key, unmet, state.message.isNotEmpty())
+                if (!unmet) continue
+                val row = screen.row(entry.key)
+                if (state.hidden) {
+                    assertEquals(entry.key, View.GONE, row.holder.visibility)
+                } else {
+                    assertEquals(entry.key, state.message, row.said)
+                }
+                explained++
+            }
+            screen.pause().stop().destroy()
+        }
+
+        assertTrue(explained > 20)
+        val unshown = SettingCatalog.entries.filter { it.page == null && SettingNeeds.of(it.key).isNotEmpty() }
+        assertEquals(emptyList<String>(), unshown.map { it.key })
+    }
+
+    @Test
+    fun aDownloadedModelMakesTheNeuralSwitchesUsable() {
+        var installed = false
+        val prerequisites = Prerequisites(app, SettingFacts(SettingsStore(app), { false }, { installed }))
+        val entry = entries.getValue(SettingKeys.AssociationSentenceNeuralKeyboard.KEY)
+        assertTrue(prerequisites.of(entry).blocked)
+        installed = true
+
+        assertFalse(prerequisites.of(entry).blocked)
+    }
+
+    @Test
+    fun changingThePrerequisiteOnTheSamePageTakesEffectAtOnceAndKeepsTheStoredValue() {
+        val border = SettingKeys.AndroidKeyBorder
+        val stroke = SettingKeys.AndroidKeyBorderStroke
+        arrange(mapOf(on(stroke.KEY)))
+        val screen = page(border.KEY)
+        assertFalse(screen.row(stroke.KEY).toggle().isEnabled)
+        assertTrue(screen.row(stroke.KEY).toggle().isChecked)
+
+        screen.row(border.KEY).tap()
+        assertTrue(screen.row(stroke.KEY).control.isEnabled)
+        assertEquals("", screen.row(stroke.KEY).said)
+
+        screen.row(border.KEY).tap()
+        screen.row(stroke.KEY).tap()
+
+        assertFalse(screen.row(stroke.KEY).control.isEnabled)
+        assertTrue(screen.row(stroke.KEY).toggle().isChecked)
+        assertTrue(SettingsStore(app).getBool(stroke.STORAGE, false))
+    }
+
+    @Test
+    fun aScreenReaderHearsThatTheRowIsUnavailableAndWhy() {
+        val stroke = SettingKeys.AndroidKeyBorderStroke.KEY
+        arrange(emptyMap())
+        val screen = page(stroke)
+        val row = screen.row(stroke)
+        for (target in listOf(row.control, row.toggle())) {
+            assertFalse(target.isEnabled)
+            val heard = target.contentDescription.toString()
+            assertTrue(heard, "按键描边" in heard && "不可用" in heard && row.said in heard)
+        }
+
+        screen.row(SettingKeys.AndroidKeyBorder.KEY).tap()
+
+        assertNull(row.control.contentDescription)
+        assertEquals("按键描边", row.toggle().contentDescription.toString())
+    }
+
+    @Test
+    fun switchingOneSideOfTheHelpcodeSchemesOnSwitchesTheOtherOff() {
+        val direct = SettingKeys.HelpcodeShuangpinDirectHelpcode
+        val tail = SettingKeys.HelpcodeShuangpinHelpcode
+        val mid = SettingKeys.HelpcodeShuangpinMidSentenceHelpcode
+        arrange(mapOf(on(tail.KEY), on(mid.KEY)))
+        val screen = page(direct.KEY)
+        val store = SettingsStore(app)
+        fun stored() = listOf(
+            store.getBool(direct.STORAGE, direct.DEFAULT),
+            store.getBool(tail.STORAGE, tail.DEFAULT),
+            store.getBool(mid.STORAGE, mid.DEFAULT)
+        )
+        fun shown() = listOf(direct.KEY, tail.KEY, mid.KEY).map { screen.row(it).toggle().isChecked }
+        assertTrue(screen.row(direct.KEY).said, "打开本项会关掉" in screen.row(direct.KEY).said)
+
+        screen.row(direct.KEY).tap()
+        assertEquals(listOf(true, false, false), stored())
+        assertEquals(listOf(true, false, false), shown())
+        assertTrue(screen.row(tail.KEY).said, "打开本项会关掉" in screen.row(tail.KEY).said)
+
+        screen.row(tail.KEY).tap()
+        assertEquals(listOf(false, true, false), stored())
+        assertEquals(listOf(false, true, false), shown())
+
+        screen.row(direct.KEY).tap()
+        screen.row(mid.KEY).tap()
+        assertEquals(listOf(false, false, true), stored())
+        assertEquals(listOf(false, false, true), shown())
+    }
+
+    @Test
+    fun aStoredStateWithBothSidesOnSaysWhichOneIsIdle() {
+        val tail = SettingKeys.HelpcodeShuangpinHelpcode.KEY
+        arrange(mapOf(on(tail), on(SettingKeys.HelpcodeShuangpinDirectHelpcode.KEY)))
+        val row = page(tail).row(tail)
+
+        assertTrue(row.control.isEnabled)
+        assertTrue(row.said, "现在不起作用" in row.said)
+    }
+
+    @Test
+    fun aStoredStateWithEveryKeyOffSaysWhatStillWorks() {
+        val semicolon = SettingKeys.HelpcodeShuangpinHelpcodeTriggerSemicolon.KEY
+        val backslash = SettingKeys.InputEnumerationCommaBackslash.KEY
+        arrange(
+            mapOf(
+                on(SettingKeys.HelpcodeShuangpinHelpcode.KEY),
+                off(SettingKeys.HelpcodeShuangpinHelpcodeDirect.KEY),
+                off(semicolon),
+                off(backslash),
+                off(SettingKeys.InputEnumerationCommaSlash.KEY)
+            )
+        )
+        val row = page(semicolon).row(semicolon)
+
+        assertTrue(row.control.isEnabled)
+        assertTrue(row.said, "仍按分号引导" in row.said)
+        assertTrue(page(backslash).row(backslash).said.contains("按反斜杠"))
+    }
+
+    private fun choices(screen: ActivityController<SettingsActivity>, key: String): ListView {
+        screen.row(key).let { row -> tree(row.control).first { it.hasOnClickListeners() }.performClick() }
+        idle()
+        return (ShadowDialog.getLatestDialog() as AlertDialog).listView
+    }
+
+    private fun ListView.usable() = (0 until adapter.count).filter { adapter.isEnabled(it) }
+
+    @Test
+    fun theKeysThatTurnPagesCannotBeChosenForPickingACharacter() {
+        val keys = SettingKeys.InputWordToCharacterKeys
+        arrange(emptyMap())
+        val screen = page(keys.KEY)
+        assertTrue(screen.row(keys.KEY).said, "减号和等号现在是翻页键" in screen.row(keys.KEY).said)
+        val list = choices(screen, keys.KEY)
+        assertEquals(listOf(0), list.usable())
+        shadowOf(list).performItemClick(1)
+        idle()
+        assertFalse(SettingsStore(app).raw().contains(keys.STORAGE))
+
+        screen.row(SettingKeys.GeneralPagingMinusEqual.KEY).tap()
+
+        assertEquals("", screen.row(keys.KEY).said)
+        shadowOf(choices(screen, keys.KEY)).performItemClick(1)
+        idle()
+        assertEquals("minus_equal", SettingsStore(app).getString(keys.STORAGE, null))
+    }
+
+    @Test
+    fun withoutAnOnlineServiceOnlyTheDefaultTargetLanguageCanBeChosen() {
+        val targets = listOf(
+            SettingKeys.TencentTmtTargetLanguage.KEY to SettingKeys.TranslationProvider.KEY,
+            SettingKeys.TranslationEnglishTargetLanguage.KEY to SettingKeys.TranslationEnglishProvider.KEY
+        )
+        for ((target, provider) in targets) {
+            arrange(emptyMap())
+            val screen = page(target)
+            assertTrue(screen.row(target).said, "在线翻译服务" in screen.row(target).said)
+            assertEquals(listOf(0), choices(screen, target).usable())
+
+            arrange(mapOf(provider to "bilibili"))
+            val online = page(target)
+
+            assertEquals("", online.row(target).said)
+            assertEquals(10, choices(online, target).usable().size)
+        }
+    }
+
+    @Test
+    fun aSearchResultSaysWhyItsSettingIsUnavailable() {
+        arrange(emptyMap())
+        val screen = screen(null)
+        fun results(query: String): List<View> {
+            screen.get().findViewById<EditText>(R.id.settings_search).setText(query)
+            idle()
+            return tree(screen.root()).filter { it.hasOnClickListeners() }.toList()
+        }
+        val step = results("线性步长").first { "线性步长" in "${it.contentDescription}" }
+        assertTrue("${step.contentDescription}", "不可用" in "${step.contentDescription}")
+        assertTrue(tree(step).filterIsInstance<TextView>().any { "线性" in it.text && "可用" in it.text })
+
+        step.performClick()
+
+        val opened = shadowOf(screen.get()).nextStartedActivity
+        assertEquals(SettingKeys.FrequencyAdjustmentLinearStep.KEY, opened.getStringExtra(SettingsActivity.EXTRA_ANCHOR))
+    }
+
+    @Test
+    fun aSearchResultStopsSayingUnavailableOnceTheUserComesBack() {
+        arrange(emptyMap())
+        val screen = screen(null)
+        screen.get().findViewById<EditText>(R.id.settings_search).setText("按键描边")
+        idle()
+        fun heard() = tree(screen.root()).map { "${it.contentDescription}" }.filter { "按键描边" in it }.toList()
+        assertEquals(1, heard().count { "不可用" in it })
+        SettingsStore(app).setBool(SettingKeys.AndroidKeyBorder.STORAGE, true)
+
+        screen.pause().resume()
+        idle()
+
+        assertEquals(0, heard().count { "不可用" in it })
+    }
+
+    @Test
+    fun comingBackToThePageShowsWhatChangedElsewhere() {
+        val language = SettingKeys.VoiceInputLanguage.KEY
+        arrange(emptyMap())
+        val screen = page(language)
+        assertFalse(screen.row(language).control.isEnabled)
+        SettingsStore(app).setString(SettingKeys.VoiceInputAsrProvider.STORAGE, "openai")
+
+        screen.pause().resume()
+        idle()
+
+        assertTrue(screen.row(language).control.isEnabled)
+    }
+}

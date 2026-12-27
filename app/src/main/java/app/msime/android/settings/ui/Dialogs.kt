@@ -1,11 +1,15 @@
 package app.msime.android.settings.ui
 
 import android.content.Context
+import android.content.DialogInterface
 import android.text.InputType
 import android.view.View
+import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.ListAdapter
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
@@ -36,15 +40,50 @@ class Dialogs(private val context: Context, private val display: TraditionalDisp
         )
     }
 
-    fun pick(title: String, labels: List<String>, current: Int, onPick: (Int) -> Unit) {
+    fun pick(
+        title: String,
+        labels: List<String>,
+        current: Int,
+        disabled: Map<Int, String> = emptyMap(),
+        onPick: (Int) -> Unit
+    ) {
         val items = labels.map(display::text).toTypedArray()
-        show(
-            builder(title).setSingleChoiceItems(items, current) { dialog, which ->
+        val listener = DialogInterface.OnClickListener { dialog, which ->
+            if (which !in disabled) {
                 onPick(which)
                 dialog.dismiss()
             }
-        )
+        }
+        val builder = builder(title)
+        if (disabled.isEmpty()) {
+            builder.setSingleChoiceItems(items, current, listener)
+        } else {
+            builder.setSingleChoiceItems(choices(items, disabled), current, listener)
+        }
+        show(builder)
     }
+
+    private fun choices(items: Array<CharSequence>, disabled: Map<Int, String>): ListAdapter =
+        object : ArrayAdapter<CharSequence>(
+            context,
+            com.google.android.material.R.layout.mtrl_alert_select_dialog_singlechoice,
+            android.R.id.text1,
+            items
+        ) {
+            override fun areAllItemsEnabled(): Boolean = false
+
+            override fun isEnabled(position: Int): Boolean = position !in disabled
+
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val view = super.getView(position, convertView, parent)
+                val reason = disabled[position]
+                view.isEnabled = reason == null
+                view.contentDescription = reason?.let {
+                    display.text(context.getString(R.string.setting_unavailable, items[position], it))
+                }
+                return view
+            }
+        }
 
     fun pickMany(title: String, labels: List<String>, chosen: BooleanArray, onDone: (BooleanArray) -> Unit) {
         val items = labels.map(display::text).toTypedArray()

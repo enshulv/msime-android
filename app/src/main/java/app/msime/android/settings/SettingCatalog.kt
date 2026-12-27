@@ -4761,7 +4761,7 @@ object SettingCatalog {
             ),
             page = SettingPage.ONLINE,
             section = "AI 联想",
-            summary = "",
+            summary = "只是告诉模型可以给几个，候选里最多显示一条",
             synonyms = emptyList(),
             editor = "",
             notice = "",
@@ -6348,7 +6348,7 @@ object SettingEnglish {
         "ai_assistant.candidate_limit" to SettingNames(
             title = "AI candidates requested",
             section = "AI suggestions",
-            summary = "",
+            summary = "Only tells the model how many it may return. At most one is shown among the candidates",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",

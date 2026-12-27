@@ -114,13 +114,13 @@ session
 
 键盘档神经模型在每一层各占一个自己的目录：引擎 `engine/src/neural`（公开头文件 `engine/include/msime/neural`）、JNI `app/src/main/cpp/jni/neural_jni.cpp`、应用 `neural` 包（原生声明在 `engine/neural` 子包）、测试 `tests/neural` 与应用测试的 `neural` 包、设置契约 `contracts/settings/neural.toml`。只有它能改的信息：模型文件格式、推理与上下文缓存、什么时候算和结果还能不能用。
 
-它只引用别人，别人不引用它：引擎层次表里它在最上层，应用包依赖表里没有别的包列它。引擎侧经 `arrangement` 的两个通用入口送回结果（换一组词库词的顺序、放一条迟到的整句），都带组合版本号。应用端唯一的装配点是 `app/src/main/resources/META-INF/services/` 下的两个登记文件，宿主经 `ServiceLoader` 找到它的 `KeyboardExtension` 与 `ResourceProvider`。没装模型时不排任务、不读前文、不调引擎。
+它只引用别人，别人不引用它：引擎层次表里它在最上层，应用包依赖表里没有别的包列它。引擎侧经 `arrangement` 的两个通用入口送回结果（换一组词库词的顺序、放一条迟到的整句），都带组合版本号。应用端唯一的装配点是 `app/src/main/resources/META-INF/services/` 下的三个登记文件，宿主经 `ServiceLoader` 找到它的 `KeyboardExtension`、`ResourceProvider` 与 `SettingAsset`。没装模型时不排任务、不读前文、不调引擎。
 
 要整件拿掉：
 
-1. 删 `engine/src/neural/`、`engine/include/msime/neural/`、`app/src/main/cpp/jni/neural_jni.cpp`、`app/src/main/java/app/msime/android/neural/`、`app/src/main/java/app/msime/android/engine/neural/`、`app/src/test/kotlin/app/msime/android/neural/`、`tests/neural/`、`app/src/test/resources/golden/jni/app.msime.android.engine.neural.NeuralNative.txt`、`app/src/main/resources/META-INF/services/` 下的两个文件、`contracts/settings/neural.toml`。
+1. 删 `engine/src/neural/`、`engine/include/msime/neural/`、`app/src/main/cpp/jni/neural_jni.cpp`、`app/src/main/java/app/msime/android/neural/`、`app/src/main/java/app/msime/android/engine/neural/`、`app/src/test/kotlin/app/msime/android/neural/`、`tests/neural/`、`app/src/test/resources/golden/jni/app.msime.android.engine.neural.NeuralNative.txt`、`app/src/main/resources/META-INF/services/` 下的三个文件、`contracts/settings/neural.toml`。
 2. `contracts/boundaries.toml` 删 `["neural"],` 与 `neural = [...]` 两行。
-3. `app/src/main/java/app/msime/android/settings/ui/StoredSettings.kt` 删 `followed` 里 `AssociationSentenceNeuralKeyboard` 那一项。
+3. `app/src/main/java/app/msime/android/settings/ui/StoredSettings.kt` 删 `followed` 里 `AssociationSentenceNeuralKeyboard` 那一项，`settings/SettingNeeds.kt` 删两个神经开关的条件与 `NEURAL_MODEL_ASSET`。
 4. `app/src/test/resources/golden/published-settings.txt` 删两个设置键的行。
 5. 运行 `python3 tools/generate_settings.py`。
 
@@ -132,7 +132,7 @@ session
 |---|---|---|
 | `ime` | 中英日模式、当前面板、临时大写 | `InputController` 是状态机；`EditorGateway` 是唯一写编辑框的地方；接线见〈输入服务〉 |
 | `engine` | 原生会话句柄和模型指针 | 唯一的 JNI 入口，只做转换；见〈原生指针与引擎选项〉 |
-| `settings` | 设置项的存储值 | 键名和默认值由契约生成，读设置传整个键（`read(SettingKeys.名字)`、`choose(SettingKeys.名字)`），键名与默认值分开手传过不了检查（写回或单取默认值不拦；默认值先存进别的变量或常量、用 import 别名省掉 `SettingKeys.`、经自写函数转手，这几种检查认不出，靠审查）；不引用页面，也不碰 `credentials`、`services`、`theme` |
+| `settings` | 设置项的存储值；每项设置要满足什么才起作用（`SettingNeeds`） | 键名和默认值由契约生成，读设置传整个键（`read(SettingKeys.名字)`、`choose(SettingKeys.名字)`），键名与默认值分开手传过不了检查（写回或单取默认值不拦；默认值先存进别的变量或常量、用 import 别名省掉 `SettingKeys.`、经自写函数转手，这几种检查认不出，靠审查）；不引用页面，也不碰 `credentials`、`services`、`theme` |
 | `settings.ui` | 设置页的页面构件与表单状态 | 含设置页的 Activity；要读写密钥、发起连接测试时只从这里调 |
 | `data` | 剪贴板历史、统计、文件导入导出、备份、按应用记忆的状态（`AppModeRepository`） | 每类数据一个仓库类 |
 | `privacy` | 当前输入框能不能留下记录 | `PrivacyGate` 判断，`RecordPermit` 是它发出的许可；不引用任何包 |
