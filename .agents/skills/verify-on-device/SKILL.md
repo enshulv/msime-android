@@ -20,6 +20,18 @@ bash tests/e2e/batch.sh app/build/outputs/apk/debug/app-debug.apk build/results/
 改了回车、网页输入框或行内补全的处理时再加 `--cases tests/e2e/cases_editors.py`。
 改动带来的新行为，加一条用例。跑不了模拟器就在 PR 里写明没跑，不用手工清单顶替。
 
+## 横屏、键盘高度与窗口位置
+
+改了键盘窗口、键盘高度、inset、横屏布局、面板高度或服务生命周期时，再跑设备验收：
+
+```bash
+bash tests/e2e/emulator.sh \
+  python3 tests/e2e/device_checks.py --apk app/build/outputs/apk/debug/app-debug.apk
+```
+
+可以用 `--check panels,height,position,rotation` 只跑相关的项。对着真机跑、怎么读结果见
+[tests/e2e/README.md](../../../tests/e2e/README.md#横屏键盘高度与窗口位置)。`SKIP` 的步骤在 PR 里写明没测。
+
 ## 手工看
 
 脚本读不到画出来的文字，编辑框是测试页模拟的。装上调试包后看下面几项，改动碰不到的可以跳过，写明跳过了哪几项：

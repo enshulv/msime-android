@@ -394,7 +394,7 @@ def main(argv=None):
         return 0
     wanted = json.loads(plan_file.read_text(encoding="utf-8"))
     if args.command == "upgrade":
-        device.adb("install", "-r", args.new, timeout=600)
+        driver.install(device, "-r", args.new)
         timing = first_key(device, typing)
         (out / "first-key.json").write_text(json.dumps(timing), encoding="utf-8")
         print(timing)
