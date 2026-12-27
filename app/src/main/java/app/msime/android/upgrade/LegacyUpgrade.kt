@@ -51,8 +51,6 @@ interface UserDataTarget : AutoCloseable {
 
     fun builtInNow(snapshot: File): Int = 0
 
-    fun inCodeTable(dictionary: String, code: String, word: String): Boolean = false
-
     fun persist(): Boolean = true
 
     override fun close() {}
@@ -511,10 +509,11 @@ class LegacyUpgrade(
             private set
 
         fun stage(target: UserDataTarget) {
+            val (export, verdict) = exportOrNull(bytes)
+            result = verdict
+            if (export == null) return
             try {
-                val (export, verdict) = exportOrNull(bytes, target::inCodeTable)
-                result = verdict
-                if (export != null) plan(export, target)
+                plan(export, target)
             } catch (error: Throwable) {
                 abandon()
             }
@@ -647,7 +646,13 @@ class LegacyUpgrade(
     private fun words(): Prepared {
         if (!legacy.journal.isFile) return nothingToApply(Category.WORDS)
         val preferences = runCatching { legacy.preferences() }.getOrNull()
-        val wubi = preferences?.let(::wubiDictionary)
+        val wubi = preferences?.let {
+            when (it.optString("wubi_profile")) {
+                "wubi98" -> "wubi98"
+                "wubixsj" -> "wubixsj"
+                else -> "wubi"
+            }
+        }
         val manual = runCatching { manualWords(legacy, scratch) }.getOrDefault(emptySet())
         val shuangpin = preferences?.let { runCatching { oldShuangpinReadings(it) }.getOrNull() }
         val (operations, positions) = readingCopy(legacy.journal, scratch) { it.operations() to it.positions() }
@@ -664,7 +669,7 @@ class LegacyUpgrade(
             if (plan.unconverted > 0) list(listOf("positions_unconverted:${plan.unconverted}"))
             return merging(Category.WORDS, "words", plan.copies)
         }
-        oweCopies(preferences == null && plan.respellable > 0)
+        oweCopies(preferences == null && plan.respellable)
         val lists = wordLists("words", plan.ranked)
         val merges = snapshots("words", plan.records)
         if (plan.skipped > 0) list(listOf("words_skipped:${plan.skipped}"))

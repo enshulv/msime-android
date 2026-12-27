@@ -5,6 +5,7 @@
 package app.msime.android.ime
 
 import android.content.Context
+import android.content.res.Configuration
 import android.view.View
 import app.msime.android.R
 import app.msime.android.clipboard.ClipboardHistory
@@ -12,6 +13,7 @@ import app.msime.android.clipboard.ClipboardPanel
 import app.msime.android.core.PanelView
 import app.msime.android.data.RecentItems
 import app.msime.android.keyboard.KeyPopup
+import app.msime.android.keyboard.KeyboardView
 import app.msime.android.panels.KeyboardPanel
 import app.msime.android.panels.PanelTab
 import app.msime.android.panels.UnifiedPanelView
@@ -59,7 +61,16 @@ class UnifiedPanelController(
 
     override val listedInMenu = false
 
-    override val asTallAsKeyboardUpright: Boolean = false
+    override val asTallAsKeyboard: Boolean
+        get() = environment.context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    override val leastHeight: Int
+        get() {
+            if (!asTallAsKeyboard) return 0
+            val metrics = environment.context.resources.displayMetrics
+            val tappableKeys = Math.round(LOWEST_SIDEWAYS_DP * metrics.density)
+            return minOf(tappableKeys, Math.round(metrics.heightPixels * KeyboardView.LANDSCAPE_SHARE))
+        }
 
     fun show(next: PanelTab) {
         tab = next
@@ -175,4 +186,8 @@ class UnifiedPanelController(
     }
 
     override fun onBackToKeyboard() = onClose()
+
+    private companion object {
+        const val LOWEST_SIDEWAYS_DP = 174
+    }
 }

@@ -32,11 +32,9 @@ internal fun writeCustomLayout(files: File, text: String) {
 internal fun customLayoutNeedsEditing(files: File): Boolean =
     shuangpinLayouts(files).list().any { it.name == CARRIED_LAYOUT && it.errors.isNotEmpty() }
 
-internal fun usesShuangpin(preferences: JSONObject): Boolean =
-    "shuangpin" in listOf(preferences.text("scheme", "quanpin"), preferences.text("last_chinese_scheme", ""))
-
 internal fun oldShuangpinReadings(preferences: JSONObject): ((List<String>) -> List<String>)? {
-    if (!usesShuangpin(preferences)) return null
+    val schemes = listOf(preferences.text("scheme", "quanpin"), preferences.text("last_chinese_scheme", ""))
+    if ("shuangpin" !in schemes) return null
     val profile = preferences.text("shuangpin_profile", "xiaohe")
     val layout = if (profile == "custom") {
         customLayoutText(preferences) ?: return null
@@ -44,12 +42,6 @@ internal fun oldShuangpinReadings(preferences: JSONObject): ((List<String>) -> L
         builtinShuangpinLayout(SHUANGPIN.indexOf(profile).coerceAtLeast(0))
     }
     return { contexts -> shuangpinReadings(layout, contexts) }
-}
-
-internal fun wubiDictionary(preferences: JSONObject): String = when (preferences.optString("wubi_profile")) {
-    "wubi98" -> "wubi98"
-    "wubixsj" -> "wubixsj"
-    else -> "wubi"
 }
 
 private fun quoted(value: String): String {
