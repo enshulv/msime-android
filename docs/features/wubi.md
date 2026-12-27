@@ -2,7 +2,7 @@
 
 管辖代码：`engine/src/schemes/wubi.cpp`、`engine/src/lookup/wubi.cpp`
 
-<!-- 不在本仓：wubi_mode msime-seed-dicts/NOTICE.md -->
+<!-- 不在本仓：msime-seed-dicts/NOTICE.md -->
 
 五笔方案在码表查词之上，提供拼音混输、编码提示、Z 通配、四码自动上屏、第五码顶屏，以及按码表版本分开的调频和用户词。
 

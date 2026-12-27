@@ -2,8 +2,6 @@
 
 管辖代码：`engine/src/modes/`、`app/src/main/java/app/msime/android/ime/QuickModes.kt`、`app/src/main/java/app/msime/android/ime/QuickModeState.kt`
 
-<!-- 不在本仓：utility.quick_phrase -->
-<!-- 不在本仓：utility.r_mode utility.date_time_menu -->
 
 用一个字母引导的临时查询，以及日期时间关键词和日期菜单。本页写每个模式怎么进、收什么键、出什么候选、怎么退。
 这些结果和其他来源混在一起时的排位在 [mixed-candidates.md](mixed-candidates.md)。

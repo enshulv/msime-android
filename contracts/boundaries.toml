@@ -69,7 +69,7 @@ max_lines = 320
 [[limit]]
 name = "MsimeInputService"
 paths = ["app/src/main/java/app/msime/android/core/MsimeInputService", "app/src/main/java/app/msime/android/ime/MsimeInputService"]
-max_lines = 311
+max_lines = 309
 
 [[limit]]
 name = "ReleasedInputMethodName"
