@@ -206,6 +206,21 @@ class HandwritingFeatureTest {
 
         assertEquals(1, CountingInputMethodPicker.shown)
     }
+
+    @Test
+    @Config(shadows = [CountingInputMethodPicker::class])
+    fun aMissingOrBrokenModelAlsoOffersAnotherInputMethod() {
+        CountingInputMethodPicker.shown = 0
+        for (status in listOf(RecognizerStatus.ModelMissing, RecognizerStatus.ModelBroken)) {
+            recognizer.current = status
+            open()
+
+            press("切换输入法")
+
+            feature.closed()
+        }
+        assertEquals(2, CountingInputMethodPicker.shown)
+    }
 }
 
 @Implements(InputMethodManager::class)
