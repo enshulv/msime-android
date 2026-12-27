@@ -56,11 +56,6 @@ class MemoryFiles : public Files {
         synced_.clear();
     }
 
-    void set_during_read(std::function<void(const std::string &)> hook) {
-        const std::lock_guard<std::mutex> lock(mutex_);
-        during_read_ = std::move(hook);
-    }
-
     void set_during_write(std::function<void(const std::string &)> hook) {
         const std::lock_guard<std::mutex> lock(mutex_);
         during_write_ = std::move(hook);
@@ -92,14 +87,8 @@ class MemoryFiles : public Files {
     }
 
     ReadResult read(const std::string &path, std::string &content) override {
-        content.clear();
-        std::function<void(const std::string &)> hook;
-        {
-            const std::lock_guard<std::mutex> lock(mutex_);
-            hook = during_read_;
-        }
-        if (hook) hook(path);
         const std::lock_guard<std::mutex> lock(mutex_);
+        content.clear();
         if (unreadable_.count(path)) return ReadResult::Failed;
         auto found = files_.find(path);
         if (found == files_.end()) return ReadResult::Missing;
@@ -200,7 +189,6 @@ class MemoryFiles : public Files {
     std::map<std::string, std::string> files_;
     std::set<std::string> unreadable_;
     std::vector<std::string> synced_;
-    std::function<void(const std::string &)> during_read_;
     std::function<void(const std::string &)> during_write_;
     int mutations_ = 0;
     int crash_at_ = -1;

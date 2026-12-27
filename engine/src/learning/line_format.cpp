@@ -307,45 +307,19 @@ std::optional<int64_t> parse_number(std::string_view text) {
     return value;
 }
 
-std::string join_fields(const std::vector<std::string> &fields) {
-    std::string out;
-    for (const std::string &field : fields) {
-        if (!out.empty()) out.push_back('\t');
-        out += escaped(field);
-    }
-    return out;
-}
-
-std::optional<std::vector<std::string>> split_fields(std::string_view line) {
-    std::vector<std::string> values;
-    for (const std::string_view field : split_on(line, '\t')) {
-        auto value = unescaped(field);
-        if (!value) return std::nullopt;
-        values.push_back(std::move(*value));
-    }
-    return values;
-}
-
-std::string kind_name(DictionaryKind kind) {
-    return name_of(kind);
-}
-
-std::optional<DictionaryKind> kind_named(std::string_view name) {
-    for (size_t i = 0; i < std::size(kKinds); ++i) {
-        if (name == kKinds[i]) return static_cast<DictionaryKind>(i);
-    }
-    return std::nullopt;
-}
-
 std::string encode_record(const Record &record) {
     return std::visit(Encoder{}, record);
 }
 
 std::optional<Record> decode_record(std::string_view text) {
-    auto values = split_fields(text);
-    if (!values) return std::nullopt;
-    const std::string type = values->front();
-    Fields fields(std::move(*values));
+    std::vector<std::string> values;
+    for (const std::string_view field : split_on(text, '\t')) {
+        auto value = unescaped(field);
+        if (!value) return std::nullopt;
+        values.push_back(std::move(*value));
+    }
+    const std::string type = values.front();
+    Fields fields(std::move(values));
     std::optional<Record> record = read_record(type, fields);
     if (!fields.consumed_exactly()) return std::nullopt;
     return record;

@@ -11,7 +11,6 @@ namespace learning {
 namespace {
 
 constexpr size_t kLongestPiece = 16;
-constexpr size_t kLongestAnnotated = 250;
 
 struct Path {
     size_t pieces = 0;
@@ -53,7 +52,7 @@ bool is_han_only(const std::string &word) {
 
 std::optional<std::string> annotate_pinyin(const std::string &word, const PinyinReadings &readings_of) {
     const std::u32string characters = utf8_to_utf32(word);
-    if (characters.empty() || characters.size() > kLongestAnnotated) return std::nullopt;
+    if (characters.empty()) return std::nullopt;
     std::vector<std::optional<Path>> best(characters.size() + 1);
     best[0] = Path{};
     for (size_t start = 0; start < characters.size(); ++start) {

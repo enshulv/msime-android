@@ -1,7 +1,5 @@
 #include "learning/transfer.h"
 
-#include "learning/latin_reading.h"
-
 #include "msime/kana.h"
 #include "msime/syllables.h"
 #include "msime/utf8.h"
@@ -138,8 +136,6 @@ std::string on_one_line(std::string text) {
     return text;
 }
 
-constexpr size_t kShownLineLength = 80;
-
 bool old_android_order(const std::string &first, const std::string &second) {
     const bool reading_first =
         std::all_of(first.begin(), first.end(), [](char ch) { return (ch >= 'a' && ch <= 'z') || ch == '\''; });
@@ -243,10 +239,7 @@ template <class Take> void for_each_line(std::string_view content, bool comments
     if (content.substr(0, kByteOrderMark.size()) == kByteOrderMark) content.remove_prefix(kByteOrderMark.size());
     bool header = false;
     size_t number = 0;
-    while (!content.empty()) {
-        const size_t end = content.find('\n');
-        std::string line(content.substr(0, end));
-        content.remove_prefix(end == std::string_view::npos ? content.size() : end + 1);
+    for (std::string &line : split(content, '\n')) {
         ++number;
         if (!line.empty() && line.back() == '\r') line.pop_back();
         if (line.empty()) continue;
@@ -258,7 +251,7 @@ template <class Take> void for_each_line(std::string_view content, bool comments
             header = line == "---";
             if (header || line.front() == '#') continue;
         }
-        if (!take(number, line)) return;
+        take(number, line);
     }
 }
 
@@ -274,26 +267,15 @@ template <class Read> ImportFile read_file(std::string_view content, bool commen
         } else {
             file.failures.push_back({number, line, error});
         }
-        return true;
     });
     return file;
 }
 
 } // namespace
 
-std::string clipped_line(const std::string &line) {
-    const std::u32string characters = utf8_to_utf32(line.substr(0, 4 * (kShownLineLength + 1)));
-    if (characters.size() <= kShownLineLength) return line;
-    return utf32_to_utf8(characters.substr(0, kShownLineLength));
-}
-
 PinyinReading read_pinyin(const std::string &word, const std::string &typed) {
     PinyinReading result;
     result.characters = han_count(word);
-    if (typed.size() > kLongestReading) {
-        result.error = EntryError::IncompletePinyin;
-        return result;
-    }
     const Cuts cuts = cut_chunks(reading_chunks(typed), result.characters);
     result.syllables = cuts.fewest;
     if (cuts.fewest == 0) {
@@ -350,16 +332,6 @@ ImportFile parse_import(ImportTab tab, std::string_view content) {
 
 ImportFile parse_seed(std::string_view content) {
     return read_file(content, true, read_seed_row);
-}
-
-void read_seed(std::string_view content, const std::function<bool(const ImportRow &row, EntryError error)> &take) {
-    for_each_line(content, true, [&](size_t number, const std::string &line) {
-        ImportRow row;
-        row.line = number;
-        row.raw = line;
-        const EntryError error = read_seed_row(line, row);
-        return take(row, error);
-    });
 }
 
 std::string export_line(const std::string &first, const std::string &second, int64_t weight) {

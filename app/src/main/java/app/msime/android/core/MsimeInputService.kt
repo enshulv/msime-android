@@ -216,7 +216,7 @@ open class MsimeInputService : InputMethodService() {
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         InputFeedbacks.syncSystemPrefs(this)
-        WindowInsetsRules.clearBackground(window?.window)
+        WindowInsetsRules.prepareForTyping(window?.window, screen.root)
         if (!hardwareSurface.keepingComposition) {
             engine?.let { input.startOver() }
             if (load.ready) preferences.apply()

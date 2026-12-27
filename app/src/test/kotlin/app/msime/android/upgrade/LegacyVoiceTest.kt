@@ -130,7 +130,7 @@ class LegacyVoiceTest {
     }
 
     @Test
-    fun translationAndAssistantKeysAreStoredAndWhatStaysOffIsListed() {
+    fun translationKeysAreStoredAndTheMissingFeaturesAreListed() {
         old.preferences(
             """{"tencent_tmt":{"secret_id":"i","secret_key":"k"},
             "aliyun_translation":{"access_key_id":"a","access_key_secret":"s"},
@@ -143,13 +143,12 @@ class LegacyVoiceTest {
                 "tencent_tmt.secret_key",
                 "aliyun_mt.secret_id",
                 "aliyun_mt.secret_key",
-                "niutrans.app_id",
-                "ai_assistant.token_deepseek"
+                "niutrans.app_id"
             ),
             saved().map { it.first }
         )
         assertEquals(
-            setOf("feature:translation", keptOff(SettingKeys.AiAssistantEnabled.STORAGE)),
+            setOf("feature:translation", "feature:ai", "service_key:ai_assistant"),
             old.upgrade().unsupported()
         )
     }

@@ -60,7 +60,7 @@ class DictionaryTabsTest {
     fun everyTabIsNarrowOnItsSidesAndStillEasyToHit() {
         val bar = tabBar()
 
-        assertEquals(7, bar.tabCount)
+        assertEquals(6, bar.tabCount)
         for (index in 0 until bar.tabCount) {
             val tab = bar.tab(index)
             assertEquals(bar.dp(5), tab.paddingStart)

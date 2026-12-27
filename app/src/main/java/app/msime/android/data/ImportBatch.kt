@@ -8,7 +8,7 @@ import android.os.Handler
 import android.os.Looper
 import java.util.concurrent.Executor
 
-enum class FileProblem { EMPTY, NO_ENTRIES, UNREADABLE, TOO_LARGE, WRITE_FAILED, BINARY, TOO_MANY }
+enum class FileProblem { EMPTY, NO_ENTRIES, UNREADABLE, TOO_LARGE, WRITE_FAILED }
 
 class ImportFileSource(val name: String, val read: () -> ImportText)
 

@@ -4,7 +4,7 @@
 
 <!-- 不在本仓：zhuyin_simplified_output unixepoch() -->
 <!-- 不在本仓：pinned_candidates pinned_candidate_state learning_sync_clock quick_parases expanded_category files/shuangpin/custom/upgraded.toml -->
-<!-- 不在本仓：quanpin.autocorrect_missing quanpin.autocorrect_extra helpcode.shuangpin_helpcode_trigger_ helpcode.shuangpin_mid_sentence_helpcode_ helpcode.shuangpin_direct_helpcode_ ai_assistant.token translation_ai -->
+<!-- 不在本仓：quanpin.autocorrect_missing quanpin.autocorrect_extra helpcode.shuangpin_helpcode_trigger_ helpcode.shuangpin_mid_sentence_helpcode_ helpcode.shuangpin_direct_helpcode_ ai_assistant.token -->
 <!-- 不在本仓：categoryId -->
 <!-- 不在本仓：otherLetter created_at input.learning input.frequency_mode input.chinese_punctuation -->
 <!-- 不在本仓：general.app_theme plugin.toml voice_input.asr_tokens app_theme_seed_light app_theme_seed_dark wubi_phrase_placement -->
@@ -764,32 +764,16 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 
 #### 翻译与 AI 辅助
 
-本应用有翻译服务的开关、设置页和密钥凭据编号；AI 辅助对应本应用的 AI 联想。
+翻译服务与 AI 联想在本应用里都有开关、设置页和密钥凭据编号。AI 辅助的开关、账号与令牌目前不搬。
 
 | 旧值 | 凭据编号 |
 |---|---|
 | `tencent_tmt.secret_id`、`.secret_key` | 同名 |
 | `aliyun_translation.access_key_id`、`.access_key_secret` | `aliyun_mt.secret_id`、`aliyun_mt.secret_key` |
 | `niutrans.app_id`、`.apikey` | 同名 |
-| `custom_translation.api_key` | 没有对应编号，不搬 |
+| `custom_translation.api_key`、`ai_assistant.token` 与 `.tokens` | 不搬，另行处理 |
 
-旧版配过翻译服务的，清单里写明本应用没有替用户选服务、到「设置 → 整句与联网」里选，没带过来的密钥另行列出。AI 辅助按下面〈AI 辅助〉搬。
-
-#### AI 辅助
-
-旧版的 `ai_assistant` 段总是整段写进偏好文件。备份文件里没有 AI 配置，只有覆盖升级能带过来。
-
-| 旧值 | 本应用 |
-|---|---|
-| `provider` 与 `endpoints`、`models`、`tokens` 里的 `deepseek`、`openai`、`siliconflow`、`groq`、`minimax`、`zhipu`、`volcengine`、`openrouter`、`ollama`、`custom` | 同名服务商 |
-| `kimi`、`qwen` | `moonshot`、`dashscope` |
-| `everyapi`、`anthropic`、`gemini` | 本应用没有：服务商、地址、模型不写，旧文件保留，清单按服务列出；提示词、思考强度、条数与服务商无关，照搬 |
-| 当前服务商的 `endpoint`、`model`，其余服务商的 `endpoints`、`models` | `ai_assistant.endpoint_<服务商>`、`model_<服务商>`；地址与默认相同的不写。豆包下线的模型名照语音润色的规则换 |
-| `thinking`、`candidate_limit`、`prompt_id`、`prompt_custom_1` 到 `_3` | 同名 `ai_assistant.` 键；与默认相同的不写 |
-| 密钥 | `ai_assistant.token_<服务商>`，绑在旧版实际使用的地址上 |
-| `enabled` | 不直接打开，经〈会向外发送内容的开关〉列出 |
-
-密钥的取法与旧版一致：`tokens` 按接口地址的来源（协议、主机、端口）查，查到空串表示已清除；地址是服务商内置域名时再看按服务商名存的一项；`token` 这个单一旧槽只在 DeepSeek 的实际地址是官方来源时归给它；地址改成了中转站或归属说不清时不绑、不发，旧文件保留，清单写明要重新填写（旧版有些路径会把它发给中转站，不照做）。密钥绑定之后，本应用里换了地址也不会发到新地址。自定义服务商没有地址时密钥没处可绑，列为需要重新填写。密钥存进去之后清单写「密钥已带过来，要用请到设置里打开」。顶层的 `translation_ai`（用 AI 做候选翻译）不搬：译文来源不替用户选。旧值为开时清单单列一行，写明没带过来、旧文件还在、到哪里重新设；没开过的不显示。
+旧版配过翻译服务的，清单里写明本应用没有替用户选服务、到「设置 → 整句与联网」里选，没带过来的密钥另行列出。旧版开着或配过 AI 辅助的，清单里写明开关和账号没有带过来，到「设置 → 整句与联网」打开「AI 联想」并在「AI 服务商与密钥」里填写。见〈待拍板〉。
 
 #### 候选译文开关
 
@@ -995,8 +979,7 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 | 常用语的备注与分类 | `CommonPhrases.json` | 只剩正文，用 `Kcy` 列出；清单写明丢了几条备注、几个分类 |
 | 打字统计里的首选率、来源分布、连续输入、徽章、语音时长 | `<状态>/typing-statistics.json` | 这几项从零开始，每天字数和累计字数保留 |
 | 本应用没有的语音或润色服务 | `preferences.json` | 清单按服务名列出；需要换服务或等功能补上 |
-| 翻译开关 | `preferences.json` | 清单说明到哪里重新打开 |
-| 本应用没有的 AI 服务商 | `preferences.json` | 清单说明，原配置仍在旧文件里 |
+| AI 辅助的开关与账号、翻译开关 | `preferences.json` | 清单说明到哪里重新打开和填写 |
 | 背单词进度与自建词书 | `<状态>` 下的词书目录和进度文件 | 没有这项功能 |
 | 防止截屏、剪贴板删除需认证、无痕模式 | `android-settings.json` | 这些开关没有了；无痕按隐私开关处理 |
 | 下载或导入过的语音模型 | `files/voice-models/` | 需要重新下载或导入 |
@@ -1243,7 +1226,8 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 
 | 事项 | 本页暂定 |
 |---|---|
-| `custom_translation.api_key` 没有凭据编号 | 不搬，旧文件保留到用户清理；清理前清单要提示 |
+| 旧版 AI 辅助的开关与账号不搬，旧版开着它的用户要自己重新打开 | 清单里说明 |
+| `custom_translation.api_key` 与 AI 辅助令牌另行处理 | 不搬，旧文件保留到用户清理；清理前清单要提示 |
 | 旧版三组网盘连接，本应用只有一组 | 依次取词库同步、设置同步、云剪贴板 |
 | 导入单独版本的备份时，方案是否覆盖本应用现有值 | 没有覆盖安装迁来过设置才覆盖 |
 

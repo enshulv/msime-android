@@ -142,7 +142,6 @@ UserData::UserData(const std::string &directory, std::unique_ptr<UserJournal> jo
       phrases_(journal_.get()) {
     words_.reload();
     phrases_.reload();
-    load_in_background(true);
 }
 
 UserData::~UserData() = default;
@@ -237,9 +236,7 @@ bool UserData::export_snapshot(const std::string &path) {
         if (item.second.status == SourceStatus::Deleted) continue;
         const std::string name = '/' + item.second.id + store_file::kSeedSuffix;
         std::string words;
-        const ReadResult read = files_->read(directory_ + '/' + store_file::kSeeds + name, words);
-        if (read == ReadResult::Missing) continue;
-        if (read != ReadResult::Ok) return false;
+        if (files_->read(directory_ + '/' + store_file::kSeeds + name, words) != ReadResult::Ok) return false;
         files_->make_directory(seeds);
         if (!files_->write(seeds + name, words)) return false;
     }
@@ -253,33 +250,21 @@ int UserData::merge_snapshot(const std::string &path, const std::string &seeds_d
     if (!journal_ || !writable_as_a_whole() || files_->read(path, content) != ReadResult::Ok) return -1;
     const auto backup = read_snapshot(content);
     if (!backup) return -1;
-    std::vector<Record> changes = merged_changes(journal_->state(), *backup);
+    const std::vector<Record> changes = merged_changes(journal_->state(), *backup);
     const std::string seeds = directory_ + '/' + store_file::kSeeds;
-    std::vector<std::string> fileless;
     for (const Record &record : changes) {
         const auto *source = std::get_if<SourceRecord>(&record);
         if (!source || source->status == SourceStatus::Deleted) continue;
         if (source->id.find_first_of("/\\") != std::string::npos || starts_with(source->id, ".")) return -1;
         const std::string name = source->id + store_file::kSeedSuffix;
         std::string words;
-        const ReadResult read = files_->read(seeds_directory + '/' + name, words);
-        if (read == ReadResult::Missing) {
-            fileless.push_back(source->id);
-            continue;
-        }
-        if (read != ReadResult::Ok) return -1;
-        if (!write_seed_file(source->id, words)) return -1;
+        if (files_->read(seeds_directory + '/' + name, words) != ReadResult::Ok) return -1;
+        files_->make_directory(seeds);
+        if (!files_->write(seeds + '/' + name, words)) return -1;
     }
-    changes.erase(std::remove_if(changes.begin(), changes.end(),
-                                 [&](const Record &record) {
-                                     const auto *source = std::get_if<SourceRecord>(&record);
-                                     return source && std::count(fileless.begin(), fileless.end(), source->id) != 0;
-                                 }),
-                  changes.end());
     const bool stored = journal_->commit(changes);
     words_.reload();
     phrases_.reload();
-    stock_seeds();
     journal_->flush_soon();
     return stored ? static_cast<int>(changes.size()) : -1;
 }
@@ -329,7 +314,6 @@ bool UserData::clear() {
     const bool cleared = journal_->store().clear();
     words_.reload();
     phrases_.reload();
-    stock_seeds();
     return cleared;
 }
 

@@ -28,7 +28,7 @@
     <string name="released_data_polish">Polishing service %1$s is not available or its address differs</string>
     <string name="released_data_secret">Enter this key again: %1$s</string>
     <string name="released_data_translation">The old version had a translation service set up. None was chosen for you: pick one under Settings → Sentences &amp; online. Keys that were not carried over are listed separately</string>
-    <string name="released_data_ai">This app does not have the AI provider the old version used; its settings are still in the old files. To use it, turn on AI suggestions under Settings → Sentences &amp; online and pick another one in AI providers and keys on the same page</string>
+    <string name="released_data_ai">The AI assistant switch and account did not come over: to use it, turn on AI suggestions under Settings → Sentences &amp; online and fill in AI providers and keys on the same page</string>
     <string name="released_data_settings">Settings</string>
     <string name="released_data_secrets">Service keys</string>
     <string name="released_data_words">User words</string>
@@ -152,7 +152,4 @@
     <string name="released_data_phrases_other_scheme">The current input scheme cannot type quick phrases. Switch to pinyin to use them.</string>
     <string name="released_data_translation_entries">%1$d custom translations were carried over. The switches are Translations of Chinese candidates and Glosses for English candidates under Settings → Sentences &amp; online</string>
     <string name="released_data_phrases_capital">Typing a capital K now enters the letter itself instead of opening quick phrases; use the menu above</string>
-    <string name="released_data_ai_key">Your AI suggestion keys were carried over; turn the feature on in Settings to use it</string>
-    <string name="released_data_translation_ai">Translating candidates with AI was not carried over; the old settings are still in the old files. To use it, choose AI as the translation source under Settings → Sentences &amp; online</string>
-    <string name="released_data_ai_key_unplaced">One AI key could not be matched to a service and was not carried over; please enter it again</string>
 </resources>

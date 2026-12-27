@@ -352,11 +352,9 @@ private class Translation(
     private fun missingFeatures() {
         val translation = TRANSLATION_KEYS.any { preferences.group(it.section).text(it.field, "").isNotEmpty() }
         if (translation) unsupported += "feature:translation"
-        val assistant = planAi(preferences)
-        values += assistant.values
-        if (assistant.providerMissing) unsupported += "feature:ai"
-        if (assistant.unplacedKey != null) unsupported += "ai_key_unplaced"
-        if (preferences.flag("translation_ai", false)) unsupported += "translation_ai"
+        val assistant = preferences.group("ai_assistant")
+        val configured = assistant.text("token", "").isNotEmpty() || assistant.group("tokens").length() > 0
+        if (configured || assistant.flag("enabled", false)) unsupported += "feature:ai"
     }
 
     private fun filled(group: JSONObject, old: String, key: String) {
@@ -368,9 +366,6 @@ private class Translation(
         values[key] = preferences.flag(old, default)
     }
 }
-
-internal fun replacementFor(model: String, endpoint: String): String =
-    RETIRED_MODELS[model]?.takeIf { endpoint.isEmpty() || servedByVolcengine(endpoint) } ?: model
 
 private fun servedByVolcengine(endpoint: String): Boolean {
     val host = host(endpoint) ?: return false

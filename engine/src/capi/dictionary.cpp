@@ -135,8 +135,7 @@ struct Batch {
     std::string failures;
 
     void fail(size_t line, EntryError error, const std::string &raw) {
-        failures +=
-            '\n' + std::to_string(line) + '\t' + std::to_string(static_cast<int>(error)) + '\t' + clipped_line(raw);
+        failures += '\n' + std::to_string(line) + '\t' + std::to_string(static_cast<int>(error)) + '\t' + raw;
     }
 };
 

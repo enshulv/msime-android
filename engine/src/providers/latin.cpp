@@ -1,6 +1,5 @@
 #include "providers/latin.h"
 
-#include "msime/resources/latin_words.h"
 #include "msime/syllables.h"
 #include "msime/utf8.h"
 
@@ -84,88 +83,21 @@ void keep_one_of_mine(std::vector<Found> &found, size_t limit) {
     found.erase(kept, found.end());
 }
 
-bool built_in(const UserWord &word) {
-    const auto &words = latin_words();
-    return std::any_of(words.begin(), words.end(), [&](const LatinWord &each) {
-        return each.text == word.value && join_key(each.units) == word.key;
-    });
-}
-
-std::string typed_letters(const std::string &input) {
-    std::string typed = to_lower_ascii(input);
-    typed.erase(std::remove(typed.begin(), typed.end(), '\''), typed.end());
-    return typed;
-}
-
-using SeedWords = std::vector<const learning::SeedWord *>;
-
-void reachable(SeedWords::const_iterator first, SeedWords::const_iterator last, size_t unit_at, size_t typed_at,
-               const std::string &typed, const SyllableCodes &codes_of, SeedWords &found) {
-    if (typed_at == typed.size()) {
-        found.insert(found.end(), first, last);
-        return;
-    }
-    const size_t left = typed.size() - typed_at;
-    while (first != last) {
-        const std::string &key = (*first)->key;
-        if (key.size() <= unit_at) {
-            ++first;
-            continue;
-        }
-        const size_t end = std::min(key.find('\'', unit_at), key.size());
-        const std::string unit = key.substr(unit_at, end - unit_at);
-        const auto next = std::partition_point(first, last, [&](const learning::SeedWord *word) {
-            return word->key.compare(unit_at, unit.size(), unit) == 0 &&
-                   (word->key.size() == end || word->key[end] == '\'');
-        });
-        std::vector<std::string> codes = codes_of(unit);
-        if (unit.size() == 1) codes.push_back(unit);
-        std::vector<size_t> reached;
-        for (const std::string &code : codes) {
-            const size_t length = std::min(code.size(), left);
-            if (length != 0 && typed.compare(typed_at, length, code, 0, length) == 0)
-                reached.push_back(typed_at + length);
-        }
-        std::sort(reached.begin(), reached.end());
-        reached.erase(std::unique(reached.begin(), reached.end()), reached.end());
-        for (const size_t at : reached) reachable(first, next, end + 1, at, typed, codes_of, found);
-        first = next;
-    }
-}
-
 } // namespace
 
 std::vector<LatinWord> user_latin_words(const UserDictionary &user) {
     std::vector<LatinWord> out;
     for (const UserWord *word : user.with_prefix(DictionaryKind::Latin, "")) {
-        if (word->deleted || (word->origin == learning::Origin::Learned && !built_in(*word))) continue;
+        if (word->deleted) continue;
         out.push_back({word->value, split_key(word->key), is_plate(word->value), word->weight / learning::kWeightUnit});
     }
     return out;
 }
 
-std::vector<LatinWord> seeded_latin_words(const UserDictionary &user, const std::string &input,
-                                          const SyllableCodes &codes_of) {
-    std::vector<LatinWord> out;
-    const std::string typed = typed_letters(input);
-    if (typed.size() < kShortestInput) return out;
-    const SeedWords &words = user.seeds().letter_words();
-    std::vector<const learning::SeedWord *> found;
-    reachable(words.begin(), words.end(), 0, 0, typed, codes_of, found);
-    std::sort(found.begin(), found.end());
-    found.erase(std::unique(found.begin(), found.end()), found.end());
-    for (const learning::SeedWord *word : found) {
-        if (user.owns(DictionaryKind::Latin, word->key, word->text)) continue;
-        const UserWord *own = user.find(DictionaryKind::Latin, word->key, word->text);
-        const int weight = own ? static_cast<int>(own->weight / learning::kWeightUnit) : word->weight;
-        out.push_back({word->text, split_key(word->key), word->whole_only || is_plate(word->text), weight});
-    }
-    return out;
-}
-
 std::vector<Offer> latin(const std::vector<LatinWord> &words, const std::string &input, const SyllableCodes &codes_of,
-                         const std::vector<LatinWord> &mine, const std::vector<LatinWord> &seeded) {
-    const std::string typed = typed_letters(input);
+                         const std::vector<LatinWord> &mine) {
+    std::string typed = to_lower_ascii(input);
+    typed.erase(std::remove(typed.begin(), typed.end(), '\''), typed.end());
     std::vector<Offer> out;
     if (typed.size() < kShortestInput) return out;
 
@@ -184,7 +116,6 @@ std::vector<Offer> latin(const std::vector<LatinWord> &words, const std::string 
         });
         if (!replaced) collect(word, false);
     }
-    for (const auto &word : seeded) collect(word, false);
     std::stable_sort(whole.begin(), whole.end(), [](const Found &a, const Found &b) {
         return a.mine != b.mine ? a.mine : a.word->weight > b.word->weight;
     });

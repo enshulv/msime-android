@@ -14,11 +14,9 @@ namespace providers {
 using SyllableCodes = std::function<std::vector<std::string>(const std::string &syllable)>;
 
 std::vector<LatinWord> user_latin_words(const UserDictionary &user);
-std::vector<LatinWord> seeded_latin_words(const UserDictionary &user, const std::string &input,
-                                          const SyllableCodes &codes_of);
 
 std::vector<Offer> latin(const std::vector<LatinWord> &words, const std::string &input, const SyllableCodes &codes_of,
-                         const std::vector<LatinWord> &mine = {}, const std::vector<LatinWord> &seeded = {});
+                         const std::vector<LatinWord> &mine = {});
 
 } // namespace providers
 } // namespace msime

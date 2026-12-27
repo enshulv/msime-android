@@ -38,7 +38,6 @@ class DictionaryMessages(private val context: Context) {
                 EntryError.UNKNOWN_HAN -> R.string.dictionary_error_unknown_han
                 EntryError.WUBI_CODE_MISSING -> R.string.dictionary_error_wubi_missing
                 EntryError.JAPANESE_READING -> R.string.dictionary_error_japanese_reading
-                EntryError.TOO_LONG -> R.string.dictionary_error_too_long
                 EntryError.NONE, EntryError.FORMAT, EntryError.WRITE_FAILED -> R.string.dictionary_error_write
             }
         )
@@ -60,8 +59,6 @@ class DictionaryMessages(private val context: Context) {
             FileProblem.UNREADABLE -> R.string.dictionary_problem_unreadable
             FileProblem.TOO_LARGE -> R.string.dictionary_problem_too_large
             FileProblem.WRITE_FAILED -> R.string.dictionary_error_write
-            FileProblem.BINARY -> R.string.seed_problem_binary
-            FileProblem.TOO_MANY -> R.string.seed_problem_too_many
         }
     )
 

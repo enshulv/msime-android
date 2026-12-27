@@ -39,15 +39,10 @@ import app.msime.android.data.EntryList
 import app.msime.android.data.ImportFileSource
 import app.msime.android.data.ImportText
 import app.msime.android.data.QuickPhraseLoader
-import app.msime.android.data.SeedRepository
 import app.msime.android.data.WordKind
 import app.msime.android.data.dictionaryImport
 import app.msime.android.data.readImportText
-import app.msime.android.data.seedImport
-import app.msime.android.data.textSeedFile
 import app.msime.android.home.DictionaryMessages
-import app.msime.android.home.SeedImportDialog
-import app.msime.android.home.SeedPage
 import app.msime.android.home.exportFileName
 import app.msime.android.home.phrasePreview
 import app.msime.android.settings.SettingKeys
@@ -67,10 +62,6 @@ private const val BYTE_ORDER_MARK = "\uFEFF"
 
 private const val ENGLISH_WORD_KEY = "="
 
-private const val PICKING = "picking"
-
-private enum class Picking { WORDS, ANNOTATED_WORDS, SEEDS }
-
 class DictionaryActivity : AppCompatActivity() {
     internal lateinit var engine: MsimeEngine
         private set
@@ -88,22 +79,12 @@ class DictionaryActivity : AppCompatActivity() {
     private var selecting = false
     private var closeAfterImport = false
     private var progress: AlertDialog? = null
-    private var seeding = false
-    private lateinit var words: LinearLayout
-    private lateinit var seeds: SeedPage
-    private lateinit var seedRepository: SeedRepository
-    private lateinit var seedProgress: SeedImportDialog
     private var exported = ""
 
     private val openFiles = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-        if (uris.isEmpty()) return@registerForActivityResult
-        if (picking == Picking.SEEDS) {
-            importSeeds(uris)
-        } else {
-            startImport(uris.map(::source), picking == Picking.ANNOTATED_WORDS)
-        }
+        if (uris.isNotEmpty()) startImport(uris.map(::source), annotating)
     }
-    private var picking = Picking.WORDS
+    private var annotating = false
 
     private val createFile = registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
         if (uri != null) write(uri, exported)
@@ -111,7 +92,6 @@ class DictionaryActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        picking = savedInstanceState?.getString(PICKING)?.let(Picking::valueOf) ?: Picking.WORDS
         openEngine()
         repository = DictionaryRepository(engine)
         messages = DictionaryMessages(this)
@@ -120,8 +100,7 @@ class DictionaryActivity : AppCompatActivity() {
         setContentView(R.layout.activity_dictionary)
         toolbar = findViewById(R.id.toolbar)
         toolbar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material)
-        toolbar.setNavigationOnClickListener { navigateUp() }
-        buildSeeds()
+        toolbar.setNavigationOnClickListener { if (selecting) leaveSelection() else finish() }
         buildPage(findViewById(R.id.dictionary_content))
         show(WordKind.PINYIN)
         display.apply(findViewById(android.R.id.content))
@@ -169,22 +148,13 @@ class DictionaryActivity : AppCompatActivity() {
         val shown = tabs()
         val bar = findViewById<TabLayout>(R.id.dictionary_tabs)
         shown.forEach { bar.addTab(bar.newTab().setText(display.text(it.second))) }
-        bar.addTab(bar.newTab().setText(display.text(getString(R.string.dictionary_tab_seeds))))
         bar.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
-            override fun onTabSelected(tab: TabLayout.Tab) {
-                val chosen = shown.getOrNull(tab.position)?.first
-                if (chosen == null) showSeeds() else show(chosen)
-            }
+            override fun onTabSelected(tab: TabLayout.Tab) = show(shown[tab.position].first)
 
             override fun onTabUnselected(tab: TabLayout.Tab) = Unit
 
             override fun onTabReselected(tab: TabLayout.Tab) = Unit
         })
-        words = LinearLayout(this)
-        words.orientation = LinearLayout.VERTICAL
-        container.addView(words, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-        container.addView(seeds.view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-        seeds.view.visibility = View.GONE
         search = EditText(this)
         search.hint = getString(R.string.dictionary_search_hint)
         search.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
@@ -195,10 +165,10 @@ class DictionaryActivity : AppCompatActivity() {
 
             override fun afterTextChanged(text: Editable) = runSearch()
         })
-        words.addView(search)
+        container.addView(search)
         count = TextView(this)
         count.typeface = Ui.regular(this)
-        words.addView(count)
+        container.addView(count)
 
         val frame = FrameLayout(this)
         listView = ListView(this)
@@ -230,7 +200,7 @@ class DictionaryActivity : AppCompatActivity() {
         )
         corner.setMargins(0, 0, Ui.dp(this, 8f), Ui.dp(this, 8f))
         frame.addView(add, corner)
-        words.addView(frame, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        container.addView(frame, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
     }
 
     private fun rows() = object : ArrayAdapter<DictionaryEntry>(this, android.R.layout.simple_list_item_1) {
@@ -262,51 +232,7 @@ class DictionaryActivity : AppCompatActivity() {
         }
     }
 
-    private fun buildSeeds() {
-        seedRepository = SeedRepository(engine)
-        seeds = SeedPage(this, seedRepository, display::text, { pick(Picking.SEEDS) }) {
-            if (seeding) rebuildMenu(toolbar.menu)
-        }
-        seedProgress = SeedImportDialog(this, seedImport, display::text) { seeds.refresh() }
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        outState.putString(PICKING, picking.name)
-    }
-
-    private fun navigateUp() {
-        when {
-            seeding -> if (!seeds.back()) finish()
-            selecting -> leaveSelection()
-            else -> finish()
-        }
-    }
-
-    private fun showSeeds() {
-        seeding = true
-        selecting = false
-        entries.clearSelection()
-        words.visibility = View.GONE
-        seeds.view.visibility = View.VISIBLE
-        toolbar.title = getString(R.string.dictionary_title)
-        seeds.refresh()
-    }
-
-    private fun importSeeds(uris: List<Uri>) {
-        val files = uris.map { uri ->
-            val source = source(uri)
-            textSeedFile(source.name, source.read)
-        }
-        if (!seeds.startImport(files)) return toast(getString(R.string.dictionary_import_busy))
-        seedProgress.start()
-    }
-
     private fun show(chosen: WordKind) {
-        seeding = false
-        words.visibility = View.VISIBLE
-        seeds.view.visibility = View.GONE
-        seeds.leave()
         kind = chosen
         selecting = false
         entries = EntryList(repository.entries(chosen))
@@ -342,7 +268,6 @@ class DictionaryActivity : AppCompatActivity() {
 
     private fun rebuildMenu(menu: Menu) {
         menu.clear()
-        if (seeding) return seeds.buildMenu(menu)
         if (selecting) {
             item(menu, R.string.dictionary_select_all) {
                 entries.selectAll()
@@ -472,10 +397,8 @@ class DictionaryActivity : AppCompatActivity() {
         }
     }
 
-    private fun pickFiles(annotate: Boolean) = pick(if (annotate) Picking.ANNOTATED_WORDS else Picking.WORDS)
-
-    private fun pick(purpose: Picking) {
-        picking = purpose
+    private fun pickFiles(annotate: Boolean) {
+        annotating = annotate
         openFiles.launch(arrayOf("*/*"))
     }
 
@@ -570,13 +493,10 @@ class DictionaryActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         dictionaryImport.observe(::importChanged)
-        seedProgress.start()
     }
 
     override fun onStop() {
         dictionaryImport.observe(null)
-        seedProgress.stop()
-        seeds.leave()
         progress?.dismiss()
         progress = null
         super.onStop()
@@ -584,7 +504,6 @@ class DictionaryActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (seeding) return seeds.refresh()
         entries.refresh()
         render()
     }

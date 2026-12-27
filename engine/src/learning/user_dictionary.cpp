@@ -5,8 +5,6 @@
 #include "msime/utf8.h"
 
 #include <algorithm>
-#include <chrono>
-#include <utility>
 
 namespace msime {
 
@@ -139,67 +137,6 @@ void UserDictionary::hold() {
 
 void UserDictionary::release() {
     if (journal_) journal_->release();
-}
-
-void UserDictionary::restock(const std::function<void(learning::SeedShelf &)> &change) {
-    change(seeds_);
-    ++revision_;
-}
-
-void UserDictionary::expect_seeds(std::future<ArrivingSeeds> arriving, ArrivingMarks marks) {
-    arriving_seeds_ = std::move(arriving);
-    arriving_marks_ = std::move(marks);
-}
-
-void UserDictionary::admit_seeds() {
-    if (!arriving_seeds_.valid()) return;
-    if (arriving_seeds_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) await_seeds();
-}
-
-void UserDictionary::await_seeds() {
-    if (!arriving_seeds_.valid()) return;
-    for (auto &[id, block] : arriving_seeds_.get()) {
-        const learning::SourceRecord *source = state().sources().find(id);
-        if (!source || source->status == learning::SourceStatus::Deleted || seeds_.block(id)) continue;
-        const bool on = source->status == learning::SourceStatus::On;
-        if (on || keeps_switched_off_) seeds_.put(id, std::move(block), on);
-    }
-    ++revision_;
-    arriving_marks_.clear();
-}
-
-void UserDictionary::remember_unless_seeded(const LearningPermit &, const learning::EntryRecord &record) {
-    const learning::EntryId &id = record.id;
-    const UserWord *known = find(id.kind, id.key, id.text);
-    if (owns(id.kind, id.key, id.text) || (known && known->sentence.pinned())) return;
-    if (!holds_seed(id.kind, id.key, id.text)) commit({record});
-}
-
-bool UserDictionary::holds_seed(DictionaryKind kind, const std::string &key, const std::string &value) const {
-    if (seeds_.contains(kind, key, value)) return true;
-    if (!seeds_arriving()) return false;
-    const uint64_t mark = learning::seed_mark(kind, key, value);
-    return std::any_of(arriving_marks_.begin(), arriving_marks_.end(), [&](const auto &arriving) {
-        const learning::SourceRecord *source = state().sources().find(arriving.first);
-        return source && source->status == learning::SourceStatus::On &&
-               std::binary_search(arriving.second.begin(), arriving.second.end(), mark);
-    });
-}
-
-bool UserDictionary::has_seed_sources() const {
-    for (const auto &item : state().sources()) {
-        if (item.second.status != learning::SourceStatus::Deleted) return true;
-    }
-    return false;
-}
-
-bool UserDictionary::owns(DictionaryKind kind, const std::string &key, const std::string &value) const {
-    const UserWord *word = find(kind, key, value);
-    return word && (word->deleted || word->origin != learning::Origin::Learned);
-}
-
-std::vector<learning::EntryId> UserDictionary::used_ids() const {
-    return state().used_ids();
 }
 
 std::vector<learning::PersonalRecord> UserDictionary::personal_records() const {
