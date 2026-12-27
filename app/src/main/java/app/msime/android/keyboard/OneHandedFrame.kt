@@ -44,6 +44,8 @@ class OneHandedFrame @JvmOverloads constructor(context: Context, attrs: Attribut
         addView(sideBar, LayoutParams(0, 0))
     }
 
+    fun refreshColors() = showSideBar()
+
     private fun button(description: Int, onClick: () -> Unit): ImageButton {
         val size = Ui.dp(context, BUTTON_DP)
         return ImageButton(context).apply {

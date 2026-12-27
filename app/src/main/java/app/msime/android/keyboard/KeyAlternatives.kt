@@ -1,0 +1,57 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ */
+package app.msime.android.keyboard
+
+class KeyAlternatives(val labels: Array<String>, val action: (String) -> KeyAction) {
+    fun shownAs(face: (String) -> String): KeyAlternatives {
+        val faces = labels.map(face)
+        return KeyAlternatives(faces.toTypedArray()) { chosen -> action(labels[faces.indexOf(chosen)]) }
+    }
+
+    companion object {
+        private const val NINE_KEY_DIGITS = "23456789"
+        private val NINE_KEY_LETTERS = arrayOf("ABC", "DEF", "GHI", "JKL", "MNO", "PQRS", "TUV", "WXYZ")
+
+        private val CHINESE_COMPANIONS = mapOf("$" to "￥", "`" to "·")
+
+        fun of(
+            action: KeyAction,
+            alternates: List<String> = emptyList(),
+            printed: String = "",
+            chinese: Boolean = false
+        ): KeyAlternatives? = when {
+            action is KeyAction.Letter ->
+                letter(KeyboardLayouts.popupPreset(action.char.toString()), printed, chinese)
+
+            alternates.isNotEmpty() -> literals(alternates.toTypedArray())
+
+            action is KeyAction.Digit -> exactLetters(action.digit)
+
+            else -> null
+        }
+
+        private fun letter(preset: Array<String>?, printed: String, chinese: Boolean): KeyAlternatives? {
+            if (preset == null) return null
+            val mark = printed.takeIf { (ChineseMarks.ascii(it) != null || it == "$") && it !in preset }
+            val offered = preset.asList() + listOfNotNull(mark)
+            val companions = if (chinese) offered.mapNotNull(CHINESE_COMPANIONS::get) else emptyList()
+            return literals((offered + companions).toTypedArray())
+        }
+
+        private fun literals(preset: Array<String>?): KeyAlternatives? {
+            if (preset == null || preset.isEmpty()) return null
+            return KeyAlternatives(preset) { KeyAction.Literal(it) }
+        }
+
+        private fun exactLetters(digit: Char): KeyAlternatives? {
+            val index = NINE_KEY_DIGITS.indexOf(digit)
+            if (index < 0) return null
+            val letters = NINE_KEY_LETTERS[index].map(Char::toString)
+            return KeyAlternatives((letters + digit.toString()).toTypedArray()) { label ->
+                if (label in letters) KeyAction.Letter(label.single()) else KeyAction.Literal(label)
+            }
+        }
+    }
+}
