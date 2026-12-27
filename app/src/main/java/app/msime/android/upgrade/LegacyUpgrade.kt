@@ -21,10 +21,10 @@ import app.msime.android.settings.turnsOnSending
 import app.msime.android.skin.Look
 import app.msime.android.skin.SkinChoice
 import app.msime.android.skin.SkinLibrary
-import org.json.JSONException
-import org.json.JSONObject
 import java.io.File
 import java.util.UUID
+import org.json.JSONException
+import org.json.JSONObject
 
 enum class Category {
     SETTINGS,

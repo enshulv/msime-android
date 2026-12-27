@@ -12,7 +12,13 @@ import java.util.concurrent.Executor
 
 private const val PROGRESS_FULL = 1000
 
-data class SeedReply(val status: Int, val imported: Int, val skipped: Int, val failed: Int, val lines: List<FailedLine>) {
+data class SeedReply(
+    val status: Int,
+    val imported: Int,
+    val skipped: Int,
+    val failed: Int,
+    val lines: List<FailedLine>
+) {
     val ready: Boolean get() = status == SeedStatus.READY.code
     val nothingNew: Boolean get() = status == SeedStatus.NOTHING.code
 }

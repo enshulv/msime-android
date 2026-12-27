@@ -4,7 +4,6 @@
  */
 package app.msime.android.keyboard
 
-
 sealed interface SwipeOutput {
     data object Nothing : SwipeOutput
     data class Punctuation(val ascii: Char) : SwipeOutput
