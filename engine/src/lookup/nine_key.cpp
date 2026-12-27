@@ -29,7 +29,6 @@ constexpr size_t kWordsPerFuzzyReading = 4;
 constexpr size_t kInitialsLimit = 64;
 constexpr size_t kInitialsReachWithCounts = 512;
 constexpr size_t kInitialCombinations = 1024;
-constexpr double kUserMass = 8.0 / 3.0;
 constexpr double kSentenceSyllableCost = 3.0;
 constexpr size_t kAnnotationLimit = 12;
 constexpr const char *kBadge = "〔Trigram〕";
