@@ -49,6 +49,8 @@ class HandwritingPanel(context: Context, strokeWidthDp: Int = 4) : LinearLayout(
     private val actionRow = LinearLayout(context)
     private val notice = LinearLayout(context)
 
+    private val punctuationKeys = LinkedHashMap<Char, TextView>()
+
     init {
         orientation = VERTICAL
         setBackgroundColor(palette.keyboardColor)
@@ -145,7 +147,13 @@ class HandwritingPanel(context: Context, strokeWidthDp: Int = 4) : LinearLayout(
 
     private fun key(label: Int, action: () -> Unit) = key(context.getString(label), action)
 
-    private fun punctuationKey(label: String, key: Char) = key(label) { listener?.onPunctuation(key) }
+    fun showMarks(mark: (Char) -> String) = punctuationKeys.forEach { (key, view) ->
+        view.text = mark(key)
+        view.contentDescription = view.text
+    }
+
+    private fun punctuationKey(label: String, key: Char) =
+        key(label) { listener?.onPunctuation(key) }.also { punctuationKeys[key] = it }
 
     private fun key(label: String, action: () -> Unit): TextView {
         val view = TextView(context)

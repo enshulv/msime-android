@@ -51,7 +51,7 @@ class KeyboardChrome(
     private val styleSettings = CandidateStyleSettings(settings)
     private var root: View? = null
 
-    val swipe = ChromeSwipeSymbols(settings)
+    val swipe = ChromeSwipeSymbols(settings, engine, host)
     val oneHanded = ChromeOneHanded(toolbarSettings) { toolbar.show() }
     val tools: ChromeTools = ChromeTools(settings, engine, host, swipe, oneHanded)
     val toolbar: ChromeToolbar = ChromeToolbar(toolbarSettings, engine, host, softKeys, oneHanded, tools::use)
