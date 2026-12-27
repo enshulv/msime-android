@@ -23,6 +23,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowInsets
+import android.view.WindowManager
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
@@ -39,7 +40,7 @@ import org.json.JSONObject
 import org.json.JSONTokener
 
 @RequiresApi(Build.VERSION_CODES.R)
-class E2eActivity : Activity() {
+open class E2eActivity : Activity() {
     private class Field(val inputType: Int, val imeOptions: Int = EditorInfo.IME_ACTION_DONE)
 
     private val handler = Handler(Looper.getMainLooper())
@@ -56,6 +57,8 @@ class E2eActivity : Activity() {
     private var keyboardShown = false
     private var ticks = 0
     private var clipTicks = 0
+    private var taps = 0
+    private val keyDowns = JSONArray()
     private val clips = ArrayDeque<JSONObject>()
 
     private val publisher = object : Runnable {
@@ -92,8 +95,42 @@ class E2eActivity : Activity() {
             }
         }
         if (fieldName == "address") completeInline()
-        if (fieldName == TWO_FIELDS) show(editor, secondEditor(field)) else show(editor)
+        when (fieldName) {
+            TWO_FIELDS -> show(editor, secondEditor(field))
+
+            "multiline_bar" -> showBar()
+
+            "pan_bottom" -> {
+                window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
+                showBar()
+            }
+
+            "edge_bottom" -> showEdgeToEdge()
+
+            else -> show(editor)
+        }
         editor.requestFocus()
+    }
+
+    private fun showBar() {
+        val filler = View(this)
+        show(filler, editor)
+        editor.setLines(BAR_LINES)
+        filler.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+    }
+
+    private fun showEdgeToEdge() {
+        val filler = View(this)
+        show(filler, editor)
+        filler.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+        window.setDecorFitsSystemWindows(false)
+        val root = filler.parent as View
+        root.fitsSystemWindows = false
+        root.setOnApplyWindowInsetsListener { view, insets ->
+            val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime())
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
     }
 
     private fun secondEditor(field: Field) = EditText(this).apply {
@@ -151,7 +188,13 @@ class E2eActivity : Activity() {
         show()
     }
 
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.action == MotionEvent.ACTION_UP) taps++
+        return super.dispatchTouchEvent(event)
+    }
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN) keyDowns.put(event.keyCode)
         val typed = event.unicodeChar
         if (event.action == KeyEvent.ACTION_DOWN && typed != 0) keys?.appendCodePoint(typed)
         return super.dispatchKeyEvent(event)
@@ -268,6 +311,27 @@ class E2eActivity : Activity() {
             .put("selectionEnd", end)
     }
 
+    private fun editorBottom(): Int {
+        if (!::editor.isInitialized) return 0
+        val at = IntArray(2)
+        val view = web ?: editor
+        view.getLocationOnScreen(at)
+        return at[1] + view.height
+    }
+
+    private fun editorTop(): Int {
+        if (!::editor.isInitialized) return 0
+        val at = IntArray(2)
+        (web ?: editor).getLocationOnScreen(at)
+        return at[1]
+    }
+
+    private fun contentTop(insets: WindowInsets): Int {
+        val at = IntArray(2)
+        window.decorView.getLocationOnScreen(at)
+        return at[1] + insets.getInsets(WindowInsets.Type.statusBars()).top
+    }
+
     private fun publish() {
         val insets = window.decorView.rootWindowInsets ?: return
         val editorState = editorState(JSONObject()) ?: return
@@ -280,6 +344,13 @@ class E2eActivity : Activity() {
             .put("width", window.decorView.width)
             .put("height", window.decorView.height)
             .put("density", resources.displayMetrics.density.toDouble())
+            .put("imeBottom", insets.getInsets(WindowInsets.Type.ime()).bottom)
+            .put("editorBottom", editorBottom())
+            .put("editorTop", editorTop())
+            .put("contentTop", contentTop(insets))
+            .put("editorFocused", ::editor.isInitialized && editor.hasFocus())
+            .put("taps", taps)
+            .put("keyDowns", keyDowns)
             .toString()
         if (state == lastState) return
         val temp = File(filesDir, "e2e_state.tmp")
@@ -294,6 +365,7 @@ class E2eActivity : Activity() {
         const val TWO_FIELDS = "two_fields"
         const val SECOND_EDITOR_TEXT = "second"
         const val SUGGESTION = "xample.com"
+        const val BAR_LINES = 2
         const val WEB_HTML = """<!doctype html><meta name="viewport" content="width=device-width">
 <textarea id="t" rows="5" style="width:95%"></textarea>
 <script>
@@ -308,6 +380,9 @@ function state() {
         val FIELDS = mapOf(
             "text" to Field(TEXT),
             "multiline" to Field(TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, EditorInfo.IME_ACTION_NONE),
+            "multiline_bar" to Field(TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, EditorInfo.IME_ACTION_NONE),
+            "pan_bottom" to Field(TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, EditorInfo.IME_ACTION_NONE),
+            "edge_bottom" to Field(TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, EditorInfo.IME_ACTION_NONE),
             "send_multiline" to Field(TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, EditorInfo.IME_ACTION_SEND),
             "bare_multiline" to Field(TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, EditorInfo.IME_ACTION_UNSPECIFIED),
             "address" to Field(TEXT or InputType.TYPE_TEXT_VARIATION_URI, EditorInfo.IME_ACTION_GO),
