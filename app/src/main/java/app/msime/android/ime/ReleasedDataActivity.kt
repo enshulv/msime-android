@@ -28,6 +28,7 @@ import app.msime.android.upgrade.Opening
 import app.msime.android.upgrade.UpgradeGate
 import app.msime.android.upgrade.UpgradeRunner
 import app.msime.android.upgrade.WAITING_SETTINGS
+import app.msime.android.upgrade.keepsReleasedContent
 import app.msime.android.upgrade.releasedDataTarget
 import app.msime.android.upgrade.removeReleasedData
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -170,7 +171,15 @@ class ReleasedDataActivity : SubPageActivity() {
             button(R.string.released_data_add_phrases) { addPhrases() }
         }
         button(R.string.released_data_import) { picker.launch(arrayOf("*/*")) }
-        if (released) button(R.string.released_data_remove) { confirmRemoval(failed.isNotEmpty(), notCarried) }
+        if (released) offerRemoval(failed.isNotEmpty(), notCarried)
+    }
+
+    private fun offerRemoval(incomplete: Boolean, notCarried: List<String>) {
+        if (keepsReleasedContent(this)) {
+            line(getString(R.string.released_data_kept_for_later))
+        } else {
+            button(R.string.released_data_remove) { confirmRemoval(incomplete, notCarried) }
+        }
     }
 
     private fun failure(upgrade: LegacyUpgrade, category: Category, reason: String): String = if (reason == CRASHED) {

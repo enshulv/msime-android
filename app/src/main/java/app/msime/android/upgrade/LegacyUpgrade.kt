@@ -100,6 +100,13 @@ internal fun releasedDataSettled(state: SharedPreferences): Boolean =
         state.getBoolean("done_${it.name}", false) || state.contains("failed_${it.name}")
     }
 
+private fun recordedLeftBehind(state: SharedPreferences): Set<String> = state.getStringSet(UNSUPPORTED, null).orEmpty()
+
+internal fun recordedPhraseTablesLeftBehind(state: SharedPreferences, legacy: LegacyData): List<String> {
+    val unread = state.contains("failed_${Category.PHRASES.name}") && legacy.phraseTables.isDirectory
+    return recordedLeftBehind(state).toList() + listOfNotNull("disabled_phrases:?".takeIf { unread })
+}
+
 class LegacyUpgrade(
     private val files: File,
     private val cache: File,
@@ -179,7 +186,7 @@ class LegacyUpgrade(
         return if (skipped > 0) listed() + "batch_skipped:$skipped" else listed()
     }
 
-    private fun listed(): Set<String> = state.getStringSet(UNSUPPORTED, null).orEmpty()
+    private fun listed(): Set<String> = recordedLeftBehind(state)
 
     fun notices(): Set<String> = state.getStringSet(NOTICES, null).orEmpty()
 
