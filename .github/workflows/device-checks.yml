@@ -1,0 +1,84 @@
+name: device-checks
+
+on:
+  workflow_dispatch:
+    inputs:
+      api:
+        description: Android API level
+        type: choice
+        options: [all, "30", "34", "35"]
+        default: all
+      checks:
+        description: all, or a comma separated list of panels, height, position, rotation
+        type: string
+        default: all
+      rounds:
+        description: how often position and rotation repeat
+        type: string
+        default: "5"
+
+permissions:
+  contents: read
+
+jobs:
+  device:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ${{ fromJSON(inputs.api == 'all' && '["30","34","35"]' || format('["{0}"]', inputs.api)) }}
+    env:
+      E2E_IMAGE: system-images;android-${{ matrix.api }};default;x86_64
+      E2E_MEMORY: "4096"
+      E2E_CORES: "4"
+      E2E_BOOT_POLLS: "300"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: require hardware virtualization
+        run: |
+          if [ ! -e /dev/kvm ]; then
+            echo "::error::不支持：这台机器没有硬件虚拟化（没有 /dev/kvm），设备检查没有运行"
+            exit 1
+          fi
+          sudo chmod a+rw /dev/kvm
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12 # v4.7.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: ./.github/actions/gradle-cache
+        with:
+          mode: restore
+      - uses: gradle/actions/setup-gradle@94baf225fe0a508e581a564467443d0e2379123b # v4.3.0
+        with:
+          cache-disabled: true
+      - uses: ./.github/actions/emulator-image
+        if: ${{ matrix.api == '34' }}
+        with:
+          mode: restore
+      - name: install SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platform-tools" "emulator" "platforms;android-34" "cmake;3.22.1" "$E2E_IMAGE" >/dev/null
+      - run: bash gradlew assembleDebug --console=plain
+      - run: bash gradlew --stop
+      - name: device checks
+        env:
+          CHECKS: ${{ inputs.checks }}
+          ROUNDS: ${{ inputs.rounds }}
+        run: |
+          bash tests/e2e/emulator.sh python3 -u tests/e2e/device_checks.py \
+            --apk app/build/outputs/apk/debug/app-debug.apk --out build/device \
+            --check "$CHECKS" --rounds "$ROUNDS"
+      - uses: ./.github/actions/gradle-cache
+        if: ${{ !cancelled() }}
+        with:
+          mode: report
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ !cancelled() }}
+        with:
+          name: device-checks-${{ matrix.api }}
+          path: build/device
+          if-no-files-found: warn
