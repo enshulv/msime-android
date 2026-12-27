@@ -1,5 +1,7 @@
 #include "learning/transfer.h"
 
+#include "learning/latin_reading.h"
+
 #include "msime/kana.h"
 #include "msime/syllables.h"
 #include "msime/utf8.h"
@@ -276,6 +278,10 @@ template <class Read> ImportFile read_file(std::string_view content, bool commen
 PinyinReading read_pinyin(const std::string &word, const std::string &typed) {
     PinyinReading result;
     result.characters = han_count(word);
+    if (typed.size() > kLongestReading) {
+        result.error = EntryError::IncompletePinyin;
+        return result;
+    }
     const Cuts cuts = cut_chunks(reading_chunks(typed), result.characters);
     result.syllables = cuts.fewest;
     if (cuts.fewest == 0) {
