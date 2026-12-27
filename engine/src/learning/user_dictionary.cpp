@@ -96,6 +96,7 @@ const learning::UserState &UserDictionary::state() const {
 
 void UserDictionary::reload() {
     words_.clear();
+    deletions_ = 0;
     by_key_.clear();
     by_jp_.clear();
     ++revision_;
@@ -232,6 +233,7 @@ void UserDictionary::index(std::unique_ptr<UserWord> word) {
     }
     by_key_[bucket_of(word->kind, word->key)].push_back(word.get());
     if (!word->jp.empty()) by_jp_[bucket_of(word->kind, word->jp)].push_back(word.get());
+    if (word->deleted) ++deletions_;
     words_[id_of(word->kind, word->key, word->value)] = std::move(word);
 }
 
@@ -241,6 +243,7 @@ void UserDictionary::refresh(const learning::EntryId &id) {
         const UserWord *old = found->second.get();
         take(by_key_, bucket_of(old->kind, old->key), old);
         take(by_jp_, bucket_of(old->kind, old->jp), old);
+        if (old->deleted) --deletions_;
         words_.erase(found);
     }
     if (const learning::EntryRecord *entry = state().entry(id)) {
