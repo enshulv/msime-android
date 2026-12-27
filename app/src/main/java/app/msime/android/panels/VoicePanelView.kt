@@ -1,6 +1,7 @@
 package app.msime.android.panels
 
 import android.content.Context
+import android.content.res.Configuration
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -75,24 +76,33 @@ class VoicePanelView(context: Context) : LinearLayout(context) {
         orientation = VERTICAL
         gravity = Gravity.CENTER
         setBackgroundColor(palette.keyboardColor)
-        val pad = Ui.dp(context, 12f)
+        val sideways = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val pad = Ui.dp(context, if (sideways) 6f else 12f)
         setPadding(pad, pad, pad, pad)
         lockMark.setText(R.string.voice_locked)
         cancelZone.setText(R.string.voice_slide_cancel)
         lockZone.setText(R.string.voice_slide_lock)
         status.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-        addView(lockZone)
-        addView(status)
-        addView(lockMark)
-        addView(wave, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(context, 64f)))
-        addView(heard, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-        addView(cancelZone)
         val actions = LinearLayout(context)
         actions.gravity = Gravity.CENTER
         actions.addView(cancel)
         actions.addView(settings)
         actions.addView(done)
+        if (!sideways) addView(lockZone)
+        addView(status)
+        if (!sideways) addView(lockMark)
+        addView(wave, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(context, if (sideways) 32f else 64f)))
+        addView(heard, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        if (sideways) flank(actions) else addView(cancelZone)
         addView(actions, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    }
+
+    private fun flank(actions: LinearLayout) {
+        val gap = Ui.dp(context, 16f)
+        for (hint in listOf(cancelZone, lockMark, lockZone)) hint.setPadding(gap, 0, gap, 0)
+        actions.addView(cancelZone, 0)
+        actions.addView(lockMark)
+        actions.addView(lockZone)
     }
 
     fun render(model: VoicePanelModel) {
