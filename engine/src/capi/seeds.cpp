@@ -45,7 +45,7 @@ bool shipped(const Dictionary &pinyin, DictionaryKind kind, const std::string &k
 std::vector<size_t> hidden(const UserDictionary &user, const SeedBlock &block) {
     std::vector<size_t> out;
     for (const DictionaryKind kind : {DictionaryKind::Pinyin, DictionaryKind::Latin}) {
-        for (const UserWord *word : user.with_prefix(kind, "")) {
+        for (const UserWord *word : user.records_with_prefix(kind, "")) {
             if (!user.owns(kind, word->key, word->value)) continue;
             if (const auto at = block.index_of(kind, word->key, word->value)) out.push_back(*at);
         }
@@ -267,8 +267,8 @@ const char *msime_seed_save(MsimeSession *session, const char *source, const cha
     if (after.key == before.key && after.text == before.text) {
         records.emplace_back(EntryRecord{after, chosen, 0, Origin::Edited, now()});
     } else {
-        const UserWord *taken = user.find(after.kind, after.key, after.text);
-        const bool exists = taken && !taken->deleted && taken->origin != Origin::Learned;
+        const UserWord *taken = user.live(after.kind, after.key, after.text);
+        const bool exists = taken && !taken->learned();
         if (exists || shipped(session->pinyin, after.kind, after.key, after.text)) {
             return reply(*session, outcome_line(EntryError::ChangedExists));
         }
@@ -289,7 +289,7 @@ MsimeSeedImport *msime_seed_import_begin(MsimeSession *session) {
     job->id = job->data->new_seed_id(now());
     const UserDictionary &user = job->data->words();
     for (const DictionaryKind kind : {DictionaryKind::Pinyin, DictionaryKind::Latin}) {
-        for (const UserWord *word : user.with_prefix(kind, "")) {
+        for (const UserWord *word : user.records_with_prefix(kind, "")) {
             auto &set = user.owns(kind, word->key, word->value) ? job->owned : job->ranked_by_use;
             set.insert({kind, word->key, word->value});
         }

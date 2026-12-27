@@ -22,7 +22,7 @@ int64_t ceiling_of(const UserDictionary &user, const Dictionary &dictionary, con
         highest = std::max(highest, user.effective(DictionaryKind::Pinyin, key, item->value, item->weight));
     }
     for (const UserWord *word : user.at_key(DictionaryKind::Pinyin, key)) {
-        if (!word->deleted) highest = std::max(highest, word->weight);
+        highest = std::max(highest, word->weight);
     }
     return highest;
 }

@@ -106,7 +106,7 @@ void place_completions(std::vector<Candidate> &candidates) {
 void apply_learned(std::vector<Candidate> &candidates, const UserDictionary *user) {
     if (!user) return;
     const auto record_of = [user](const Candidate &candidate) {
-        return user->find(dictionary_kind_of(candidate), candidate.key,
+        return user->live(dictionary_kind_of(candidate), candidate.key,
                           candidate.word.empty() ? candidate.text : candidate.word);
     };
     candidates.erase(std::remove_if(candidates.begin(), candidates.end(),
@@ -119,7 +119,7 @@ void apply_learned(std::vector<Candidate> &candidates, const UserDictionary *use
         const UserWord *word = record_of(candidate);
         if (!word) continue;
         candidate.is_user = true;
-        if (candidate.weight == 0 && word->origin != learning::Origin::Learned &&
+        if (candidate.weight == 0 && !word->learned() &&
             candidate.source.traits().relearned == Relearned::BecomesUser) {
             candidate.source.relabel_as_user();
         }

@@ -67,9 +67,8 @@ int64_t time_of(const Record &record) {
 bool wins(const Record &theirs, const Record &ours) {
     const auto *their_word = std::get_if<EntryRecord>(&theirs);
     const auto *our_word = std::get_if<EntryRecord>(&ours);
-    if (their_word && our_word &&
-        (their_word->origin == Origin::Temporary) != (our_word->origin == Origin::Temporary)) {
-        return our_word->origin == Origin::Temporary;
+    if (their_word && our_word && traits_of(their_word->origin).temporary != traits_of(our_word->origin).temporary) {
+        return traits_of(our_word->origin).temporary;
     }
     if (const auto *source = std::get_if<SourceRecord>(&theirs)) {
         const auto *local = std::get_if<SourceRecord>(&ours);

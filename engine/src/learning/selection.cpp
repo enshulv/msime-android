@@ -94,10 +94,9 @@ int64_t weight_above_screen(const Shown &shown, const std::vector<Member> &group
 }
 
 EntryRecord entry_of(const UserDictionary &user, const Member &member, int64_t weight, int64_t now) {
-    const UserWord *word = user.find(member.id.kind, member.id.key, member.id.text);
-    const Origin origin = word && !word->deleted ? word->origin : Origin::Learned;
-    const SentenceWeight sentence =
-        word && !word->deleted && word->sentence.pinned() ? word->sentence : SentenceWeight{};
+    const UserWord *word = user.live(member.id.kind, member.id.key, member.id.text);
+    const Origin origin = word ? word->origin : Origin::Learned;
+    const SentenceWeight sentence = word && word->sentence.pinned() ? word->sentence : SentenceWeight{};
     return {member.id, weight, static_cast<int64_t>(member.dictionary_weight) * kWeightUnit, origin, now, sentence};
 }
 
@@ -166,8 +165,8 @@ bool single_character(const EntryId &id) {
 }
 
 bool confirm_temporary(UserDictionary &user, const EntryId &id, int64_t now) {
-    const UserWord *word = user.find(id.kind, id.key, id.text);
-    if (!word || word->deleted || word->origin != Origin::Temporary) return false;
+    const UserWord *word = user.live(id.kind, id.key, id.text);
+    if (!word || !word->temporary()) return false;
     user.commit({EntryRecord{id, kConfirmedWeight * kWeightUnit, 0, Origin::Added, now}});
     return true;
 }
@@ -183,8 +182,8 @@ void remember_sentence(const LearningPermit &permit, UserDictionary &user, const
 }
 
 void remember_external(UserDictionary &user, const EntryId &id, int64_t now) {
-    const UserWord *word = user.find(id.kind, id.key, id.text);
-    const int64_t weight = word && !word->deleted ? word->weight + kWeightUnit : kWeightUnit;
+    const UserWord *word = user.live(id.kind, id.key, id.text);
+    const int64_t weight = word ? word->weight + kWeightUnit : kWeightUnit;
     user.commit({EntryRecord{id, weight, 0, Origin::Added, now}});
 }
 
@@ -356,8 +355,7 @@ bool delete_listed(UserDictionary &user, const Shown &shown, const std::string &
     if (!ability || (!deletes(ability->memory) && !candidate.is_user) || kana_form(candidate)) return false;
     const EntryId id = id_of(shown, *index);
     if (id.kind != DictionaryKind::Japanese && single_character(id)) {
-        const UserWord *word = user.find(id.kind, id.key, id.text);
-        if (!word || word->deleted) return false;
+        if (!user.live(id.kind, id.key, id.text)) return false;
         user.commit({RemoveRecord{id}});
     } else {
         user.commit({DeleteRecord{id, shown.now}});
@@ -394,8 +392,7 @@ int actions_on(const UserDictionary &user, const Shown &shown, size_t index) {
     if (can_fix(ability, id.kind)) actions |= kFix;
     if (!ability || (!deletes(ability->memory) && !candidate.is_user) || kana_form(candidate)) return actions;
     if (id.kind == DictionaryKind::Japanese || !single_character(id)) return actions | kDelete;
-    const UserWord *word = user.find(id.kind, id.key, id.text);
-    if (word && !word->deleted) actions |= kForget;
+    if (user.live(id.kind, id.key, id.text)) actions |= kForget;
     return actions;
 }
 

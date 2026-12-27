@@ -138,7 +138,7 @@ void reachable(SeedWords::const_iterator first, SeedWords::const_iterator last, 
 std::vector<LatinWord> user_latin_words(const UserDictionary &user) {
     std::vector<LatinWord> out;
     for (const UserWord *word : user.with_prefix(DictionaryKind::Latin, "")) {
-        if (word->deleted || (word->origin == learning::Origin::Learned && !built_in(*word))) continue;
+        if (word->learned() && !built_in(*word)) continue;
         out.push_back({word->value, split_key(word->key), is_plate(word->value), word->weight / learning::kWeightUnit});
     }
     return out;
@@ -156,7 +156,7 @@ std::vector<LatinWord> seeded_latin_words(const UserDictionary &user, const std:
     found.erase(std::unique(found.begin(), found.end()), found.end());
     for (const learning::SeedWord *word : found) {
         if (user.owns(DictionaryKind::Latin, word->key, word->text)) continue;
-        const UserWord *own = user.find(DictionaryKind::Latin, word->key, word->text);
+        const UserWord *own = user.live(DictionaryKind::Latin, word->key, word->text);
         const int weight = own ? static_cast<int>(own->weight / learning::kWeightUnit) : word->weight;
         out.push_back({word->text, split_key(word->key), word->whole_only || is_plate(word->text), weight});
     }

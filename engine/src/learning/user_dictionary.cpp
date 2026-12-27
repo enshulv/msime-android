@@ -53,6 +53,12 @@ std::vector<const UserWord *> found_in(const std::map<std::string, std::vector<c
     return found == buckets.end() ? std::vector<const UserWord *>{} : found->second;
 }
 
+std::vector<const UserWord *> in_use(std::vector<const UserWord *> records) {
+    records.erase(std::remove_if(records.begin(), records.end(), [](const UserWord *word) { return word->deleted; }),
+                  records.end());
+    return records;
+}
+
 void take(std::map<std::string, std::vector<const UserWord *>> &buckets, const std::string &bucket,
           const UserWord *word) {
     const auto found = buckets.find(bucket);
@@ -201,7 +207,7 @@ bool UserDictionary::has_seed_sources() const {
 
 bool UserDictionary::owns(DictionaryKind kind, const std::string &key, const std::string &value) const {
     const UserWord *word = find(kind, key, value);
-    return word && (word->deleted || word->origin != learning::Origin::Learned);
+    return word && (word->deleted || !word->learned());
 }
 
 std::vector<learning::EntryId> UserDictionary::used_ids() const {
@@ -221,7 +227,7 @@ void UserDictionary::expire(int64_t now) {
     oldest_temporary_ = 0;
     for (const auto &item : words_) {
         const UserWord &word = *item.second;
-        if (word.origin != learning::Origin::Temporary) continue;
+        if (!word.temporary()) continue;
         if (now - word.time > kTemporaryLifetime) {
             expired.emplace_back(learning::RemoveRecord{{word.kind, word.key, word.value}});
         } else if (!oldest_temporary_ || word.time < oldest_temporary_) {
@@ -232,7 +238,7 @@ void UserDictionary::expire(int64_t now) {
 }
 
 void UserDictionary::index(std::unique_ptr<UserWord> word) {
-    if (word->origin == learning::Origin::Temporary && (!oldest_temporary_ || word->time < oldest_temporary_)) {
+    if (word->temporary() && (!oldest_temporary_ || word->time < oldest_temporary_)) {
         oldest_temporary_ = word->time;
     }
     by_key_[bucket_of(word->kind, word->key)].push_back(word.get());
@@ -271,7 +277,7 @@ const std::vector<const UserWord *> &UserDictionary::listed() const {
     listed_.clear();
     for (const auto &item : state().entries()) {
         const learning::EntryRecord &entry = item.second;
-        if (entry.origin != learning::Origin::Added && entry.origin != learning::Origin::Edited) continue;
+        if (!learning::traits_of(entry.origin).listed) continue;
         const UserWord *word = find(entry.id.kind, entry.id.key, entry.id.text);
         if (word) listed_.push_back(word);
     }
@@ -284,10 +290,15 @@ const UserWord *UserDictionary::find(DictionaryKind kind, const std::string &key
     return found == words_.end() ? nullptr : found->second.get();
 }
 
+const UserWord *UserDictionary::live(DictionaryKind kind, const std::string &key, const std::string &value) const {
+    const UserWord *word = find(kind, key, value);
+    return word && !word->deleted ? word : nullptr;
+}
+
 int64_t UserDictionary::effective(DictionaryKind kind, const std::string &key, const std::string &value,
                                   int32_t dictionary_weight) const {
-    const UserWord *word = find(kind, key, value);
-    if (!word || word->deleted) return static_cast<int64_t>(dictionary_weight) * learning::kWeightUnit;
+    const UserWord *word = live(kind, key, value);
+    if (!word) return static_cast<int64_t>(dictionary_weight) * learning::kWeightUnit;
     return effective_weight(*word, dictionary_weight);
 }
 
@@ -298,14 +309,27 @@ bool UserDictionary::deleted(DictionaryKind kind, const std::string &key, const 
 }
 
 std::vector<const UserWord *> UserDictionary::at_key(DictionaryKind kind, const std::string &key) const {
-    return found_in(by_key_, bucket_of(kind, key));
+    return in_use(records_at_key(kind, key));
 }
 
 std::vector<const UserWord *> UserDictionary::at_jp(DictionaryKind kind, const std::string &jp) const {
-    return found_in(by_jp_, bucket_of(kind, jp));
+    return in_use(records_at_jp(kind, jp));
 }
 
 std::vector<const UserWord *> UserDictionary::with_prefix(DictionaryKind kind, const std::string &prefix) const {
+    return in_use(records_with_prefix(kind, prefix));
+}
+
+std::vector<const UserWord *> UserDictionary::records_at_key(DictionaryKind kind, const std::string &key) const {
+    return found_in(by_key_, bucket_of(kind, key));
+}
+
+std::vector<const UserWord *> UserDictionary::records_at_jp(DictionaryKind kind, const std::string &jp) const {
+    return found_in(by_jp_, bucket_of(kind, jp));
+}
+
+std::vector<const UserWord *> UserDictionary::records_with_prefix(DictionaryKind kind,
+                                                                  const std::string &prefix) const {
     const std::string wanted = bucket_of(kind, prefix);
     std::vector<const UserWord *> out;
     for (auto it = by_key_.lower_bound(wanted); it != by_key_.end() && starts_with(it->first, wanted); ++it) {

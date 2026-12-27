@@ -36,6 +36,11 @@ struct UserWord {
     int64_t time = 0;
     bool deleted = false;
     SentenceWeight sentence = {};
+
+    bool learned() const { return learning::traits_of(origin).learned; }
+    bool added() const { return learning::traits_of(origin).added; }
+    bool temporary() const { return learning::traits_of(origin).temporary; }
+    bool offered_alone() const { return !learned() || sentence.pinned(); }
 };
 
 int64_t effective_weight(const UserWord &word, int32_t dictionary_weight);
@@ -81,12 +86,16 @@ class UserDictionary {
     std::vector<learning::EntryId> used_ids() const;
 
     const UserWord *find(DictionaryKind kind, const std::string &key, const std::string &value) const;
+    const UserWord *live(DictionaryKind kind, const std::string &key, const std::string &value) const;
     int64_t effective(DictionaryKind kind, const std::string &key, const std::string &value,
                       int32_t dictionary_weight) const;
     bool deleted(DictionaryKind kind, const std::string &key, const std::string &value) const;
     std::vector<const UserWord *> at_key(DictionaryKind kind, const std::string &key) const;
     std::vector<const UserWord *> at_jp(DictionaryKind kind, const std::string &jp) const;
     std::vector<const UserWord *> with_prefix(DictionaryKind kind, const std::string &prefix) const;
+    std::vector<const UserWord *> records_at_key(DictionaryKind kind, const std::string &key) const;
+    std::vector<const UserWord *> records_at_jp(DictionaryKind kind, const std::string &jp) const;
+    std::vector<const UserWord *> records_with_prefix(DictionaryKind kind, const std::string &prefix) const;
 
     int64_t count(const learning::Context &context, const std::string &key, const std::string &value) const;
     int64_t fixed_position(const learning::Context &context, const std::string &key, const std::string &value) const;

@@ -37,7 +37,7 @@ void add_user_words(std::vector<Candidate> &candidates, const UserDictionary &us
                     int consumed) {
     std::vector<Candidate> words;
     for (const UserWord *word : user.at_key(DictionaryKind::Japanese, kana)) {
-        if (word->deleted || word->origin == Origin::Learned) continue;
+        if (word->learned()) continue;
         const auto found = std::find_if(candidates.begin(), candidates.end(), [&](const Candidate &item) {
             return item.consumed_raw == consumed && item.text == word->value;
         });
