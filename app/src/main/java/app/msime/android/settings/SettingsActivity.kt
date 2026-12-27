@@ -18,6 +18,7 @@ import android.widget.ScrollView
 import androidx.activity.result.contract.ActivityResultContracts
 import app.msime.android.R
 import app.msime.android.home.ClipboardSwitch
+import app.msime.android.home.SetupStatus
 import app.msime.android.settings.ui.AboutPage
 import app.msime.android.settings.ui.ChordRules
 import app.msime.android.settings.ui.ConsentPrompts
@@ -45,6 +46,7 @@ class SettingsActivity : RestylingActivity() {
     private lateinit var dialogs: Dialogs
     private lateinit var external: List<ExternalEntry>
     private var importing: SettingEntry? = null
+    private var status: SetupStatus? = null
     private val prompts by lazy { ConsentPrompts(this, decorate = display::apply) }
 
     private val fontPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -109,6 +111,12 @@ class SettingsActivity : RestylingActivity() {
     override fun onResume() {
         super.onResume()
         prompts.refresh()
+        status?.refresh()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) status?.refresh()
     }
 
     private fun titleOf(page: SettingPage): String = resources.getStringArray(R.array.setting_pages)[page.ordinal]
@@ -126,6 +134,10 @@ class SettingsActivity : RestylingActivity() {
     }
 
     private fun buildCategories() {
+        val slot = LinearLayout(this)
+        slot.orientation = LinearLayout.VERTICAL
+        content.addView(slot)
+        status = SetupStatus(this, slot, display::apply).also { it.refresh() }
         prompts.addRows(content)
         val field = EditText(this)
         field.id = R.id.settings_search

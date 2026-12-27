@@ -13,6 +13,24 @@
         android:layout_height="?attr/actionBarSize"
         app:title="@string/dictionary_title" />
 
+    <TextView
+        android:id="@+id/dictionary_notice"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="4dp"
+        android:visibility="gone" />
+
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/dictionary_tabs"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:saveEnabled="false"
+        app:tabMinWidth="44dp"
+        app:tabMode="scrollable"
+        app:tabPaddingEnd="5dp"
+        app:tabPaddingStart="5dp" />
+
     <LinearLayout
         android:id="@+id/dictionary_content"
         android:layout_width="match_parent"

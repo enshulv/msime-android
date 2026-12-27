@@ -1,0 +1,43 @@
+name: first-look
+on:
+  push:
+    branches: ["check/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      E2E_IMAGE: system-images;android-34;google_apis;x86_64
+      E2E_MEMORY: "4096"
+      E2E_CORES: "4"
+      E2E_BOOT_POLLS: "300"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@94baf225fe0a508e581a564467443d0e2379123b
+      - name: build while the emulator boots, then take the pictures
+        run: |
+          test -e /dev/kvm && sudo chmod a+rw /dev/kvm
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "emulator" "platforms;android-34" "cmake;3.22.1" "$E2E_IMAGE" >/dev/null
+          mkdir -p results
+          (code=0; bash gradlew assembleDebug --console=plain >results/build.log 2>&1 || code=$?; echo "$code" >build.status) &
+          E2E_EMULATOR_LOG="$PWD/results/emulator.log" bash tests/e2e/emulator.sh bash -c '
+            while [ ! -f build.status ]; do sleep 5; done
+            [ "$(cat build.status)" = 0 ] || { tail -60 results/build.log; exit 1; }
+            python3 -u tests/e2e/ui_shots.py --adb "$ANDROID_HOME/platform-tools/adb" \
+              --apk app/build/outputs/apk/debug/app-debug.apk --out results'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ always() }}
+        with:
+          name: first-look
+          path: results
+          retention-days: 7

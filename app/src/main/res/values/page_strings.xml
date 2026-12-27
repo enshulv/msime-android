@@ -9,17 +9,17 @@
     <string name="home_selected">当前输入法：水杉输入法</string>
     <string name="home_select_summary">切换到水杉输入法</string>
     <string name="home_settings">设置</string>
-    <string name="home_settings_summary">布局、主题、键盘交互、模糊音、辅助码、混输</string>
+    <string name="home_settings_summary">键盘布局、外观、按键手感、模糊音等</string>
     <string name="home_dictionary">用户词库与快捷短语</string>
     <string name="home_dictionary_summary">查看、导入导出、管理短语</string>
     <string name="home_licenses">开源许可与致谢</string>
-    <string name="home_licenses_summary">LGPL-2.1-or-later · fcitx5-android 壳层改编说明</string>
+    <string name="home_licenses_summary">开源软件（LGPL-2.1-or-later），界面改编自 fcitx5-android</string>
     <string name="home_licenses_message">水杉输入法（msime-android）以 LGPL-2.1-or-later 发布。\n\n界面与交互参考/改编自 fcitx5-android（LGPL-2.1-or-later，Copyright 2021-2026 Fcitx5 for Android Contributors），仅使用其 Android 壳层设计；核心输入算法为本项目自有 C++ 引擎。\n\n详见仓库 LICENSE 与 NOTICE.md。</string>
     <string name="home_close">关闭</string>
-    <string name="home_subtitle">msime-android · C++ 原生引擎</string>
+    <string name="home_subtitle">拼音、五笔、注音等中文输入</string>
     <string name="home_try_hint">点这里试试水杉输入法键盘</string>
     <string name="home_start">开始使用</string>
-    <string name="home_overview">全拼 / 双拼 / 九宫格 / 14键 / 18键 / 五笔 / 注音\n简拼混输 · 整句 · 模糊音 · 辅助码 · 用户词库\n剪贴板 · 符号 · Emoji · 快捷短语 · 日期时间 · V 模式\n\n提示：长按字母弹出符号面板（fcitx5 风格）；字母键上下滑动输入角标符号；\n长按候选可置顶 / 删除 / 复制；点击候选条 ⌄ 展开候选网格；\n长按逗号 / 空格 / 回车弹出菜单；空格左右滑动翻页或移动光标。</string>
+    <string name="home_overview">支持全拼、双拼、九宫格、14 键、18 键、五笔和注音\n可以只打首字母，也能一次打一整句；常用的词会记住\n带剪贴板、符号、表情和快捷短语，打日期时间和算式也方便\n\n小技巧：\n长按字母键选符号，下滑字母键直接打出角上的符号\n长按候选词可以置顶、删除或复制；点候选栏的 ⌄ 看更多候选\n长按逗号、空格或回车有更多操作；在空格上左右滑动可以翻页或移动光标</string>
     <string name="section_toolbar_entry">工具栏</string>
     <string name="section_gestures_entry">手势</string>
     <string name="section_schema_entry">输入方案</string>
@@ -38,4 +38,8 @@
         <item>玫红</item>
     </string-array>
     <bool name="english_settings">false</bool>
+    <string name="setup_not_enabled">水杉输入法还没有启用，现在打字用不上它。</string>
+    <string name="setup_enable">去启用</string>
+    <string name="setup_not_current">已经启用，但现在用的是别的键盘。</string>
+    <string name="setup_switch">切换键盘</string>
 </resources>
