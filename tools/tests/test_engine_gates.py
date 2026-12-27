@@ -337,6 +337,73 @@ class EngineGateTest(RepoTest):
         result = self.prove_red(title="")
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
+    def engine_fix(self, changed, ran=("a.one_test",), base=None):
+        log = os.path.join(self.root, "targets.txt").replace("\\", "/")
+        lines = "".join("echo '1/1 Test #1: %s ....***Failed'\necho '  1 - %s (Failed)'\n" % (n, n) for n in ran)
+        runner = "#!/bin/sh\necho \"$*\" >> \"%s\"\n%sexit 8\n" % (log, lines)
+        self.commit("chore: runner", dict(base or {}, **{"tests/run_tests.sh": runner}))
+        self.git("branch", "-f", "base")
+        for path, text in changed.items():
+            if text is None:
+                os.remove(os.path.join(self.root, path))
+            else:
+                self.write(path, text)
+        self.write("engine/src/session.cpp", FIXED)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "fix: double")
+        result = self.prove_red(title="")
+        with open(log, encoding="utf-8") as handle:
+            calls = [line.split() for line in handle.read().splitlines()]
+        return result.returncode, result.stdout.decode("utf-8"), calls
+
+    def test_changed_engine_cases_are_the_only_targets_built_and_run(self):
+        code, output, calls = self.engine_fix({"tests/a/one_test.cpp": "1\n", "tests/b/two_test.cpp": "2\n"},
+                                              ran=("a.one_test", "b.two_test"))
+        self.assertEqual(0, code, output)
+        self.assertEqual([["a.one_test", "b.two_test"]], calls, output)
+
+    def test_anything_else_under_the_engine_tests_runs_the_whole_suite(self):
+        for other in ("tests/support.h", "tests/golden/a.txt", "tests/CMakeLists.txt", "tests/a/fixtures/x.txt",
+                      "tests/a/helper.cpp", "tests/resources/without_kenlm_test.cpp"):
+            with self.subTest(other):
+                self.setUp()
+                code, output, calls = self.engine_fix({"tests/a/one_test.cpp": "1\n", other: "x\n"})
+                self.assertEqual(0, code, output)
+                self.assertEqual([[]], calls, output)
+
+    def test_a_removed_engine_fixture_runs_the_whole_suite(self):
+        code, output, calls = self.engine_fix({"tests/a/one_test.cpp": "1\n", "tests/a/data.txt": None},
+                                              base={"tests/a/data.txt": "d\n"})
+        self.assertEqual(0, code, output)
+        self.assertEqual([[]], calls, output)
+
+    def test_a_chosen_case_that_did_not_run_is_not_a_pass(self):
+        code, output, _ = self.engine_fix({"tests/a/one_test.cpp": "1\n", "tests/b/two_test.cpp": "2\n"},
+                                          ran=("a.one_test",))
+        self.assertEqual(1, code, output)
+        self.assertIn("b.two_test", output)
+        self.assertIn("没有出现", output)
+
+    @unittest.skipUnless(shutil.which("cmake"), "需要 cmake")
+    def test_the_engine_runner_takes_the_targets_it_is_given(self):
+        shutil.copy(os.path.join(ROOT, "tests", "run_tests.sh"), os.path.join(self.root, "tests", "run_tests.sh"))
+        self.write("tests/CMakeLists.txt",
+                   "cmake_minimum_required(VERSION 3.18)\nproject(t LANGUAGES CXX)\nenable_testing()\n"
+                   "foreach(name a.one_test a.two_test)\n    add_executable(${name} ${name}.cpp)\n"
+                   "    add_test(NAME ${name} COMMAND ${name})\nendforeach()\n")
+        self.write("tests/a.one_test.cpp", "int main() { return 0; }\n")
+        self.write("tests/a.two_test.cpp", "int main() { return 1; }\n")
+
+        def run(*targets):
+            return subprocess.run([SHELL, "tests/run_tests.sh", *targets], cwd=self.root, capture_output=True)
+
+        chosen = run("a.one_test")
+        self.assertEqual(0, chosen.returncode, chosen.stdout + chosen.stderr)
+        self.assertIn(b"a.one_test", chosen.stdout)
+        self.assertNotIn(b"a.two_test", chosen.stdout)
+        self.assertNotEqual(0, run("a.none_test").returncode)
+        self.assertNotEqual(0, run().returncode)
+
     def test_fix_title_without_product_changes_asks_for_test(self):
         self.commit("fix(e2e): wait", {"tools/e2e.py": "x = 1\n", "tests/test.cpp": "// changed\n" + HOLLOW})
         result = self.prove_red(title="fix(e2e): wait")
@@ -382,6 +449,17 @@ class EngineGateTest(RepoTest):
             calls = [line.split() for line in handle.read().splitlines()]
         filters = [[call[i + 1] for i, word in enumerate(call) if word == "--tests"] for call in calls]
         return result.returncode, result.stdout.decode("utf-8"), filters
+
+    def test_engine_tests_changed_alongside_do_not_widen_the_unit_proof(self):
+        cpp = {"tests/a/one.cpp": "class Probe {};\n"}
+        code, output, filters = self.logged_fix(self.suite(first="b"), [("pkg.ATest", "first")], extra=cpp)
+        self.assertEqual(0, code, output)
+        self.assertEqual([["*ATest"]] * 2, filters, output)
+
+    def test_a_unit_resource_changed_with_engine_tests_still_runs_everything(self):
+        files = {"tests/a/one.cpp": "1\n", "app/src/test/resources/golden/a.txt": "a\n"}
+        code, output, filters = self.logged_fix(self.suite(first="b"), [("pkg.ATest", "first")], extra=files)
+        self.assertEqual([[]], filters, output)
 
     def test_unit_proof_runs_only_the_changed_classes_and_their_heirs(self):
         heirs = {"app/src/test/kotlin/Sub.kt": "open class Sub : ATest()\nclass Unrelated\n",
