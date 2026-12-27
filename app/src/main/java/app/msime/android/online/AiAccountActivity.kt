@@ -16,7 +16,6 @@ import app.msime.android.services.NetworkNotices
 import app.msime.android.services.Offer
 import app.msime.android.services.ai.AiProviders
 import app.msime.android.settings.SettingsStore
-import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 import app.msime.android.theme.pageContent
 
@@ -25,7 +24,6 @@ class AiAccountActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        ThemeManager.applyToActivity(this)
         val settings = SettingsStore(this)
         client = NetClient(
             settings,

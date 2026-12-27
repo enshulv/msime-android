@@ -310,17 +310,6 @@ class CandidateView : View {
         onPageChanged()
     }
 
-    private val wheel = WheelPaging()
-
-    override fun onGenericMotionEvent(event: MotionEvent): Boolean {
-        if (!style.swipePaging || candidates.isEmpty() || !event.isWheelScroll) return super.onGenericMotionEvent(event)
-        when (wheel.pagesFor(event)) {
-            1 -> nextPage()
-            -1 -> prevPage()
-        }
-        return true
-    }
-
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val height = if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) {

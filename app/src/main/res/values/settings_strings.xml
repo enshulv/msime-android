@@ -72,5 +72,4 @@
         <item>只在本机的数据|用户词库、快捷短语、剪贴板历史、输入统计、诊断日志、按应用记录。凭据加密存本机，不进备份和导出。</item>
     </string-array>
     <string name="secret_address_changed">接口地址已经变成 %1$s，没有保存，请核对后重新填写</string>
-    <string name="seed_keyboard_only">这台手机上页面不能换色，手选颜色只用在键盘上。</string>
 </resources>

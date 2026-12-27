@@ -72,5 +72,4 @@
         <item>Data that stays on this device|User dictionary, quick phrases, clipboard history, typing statistics, diagnostic log and per-app records. Credentials are stored encrypted on this device and are not included in backups or exports.</item>
     </string-array>
     <string name="secret_address_changed">The server address is now %1$s. Nothing was saved, check it and try again</string>
-    <string name="seed_keyboard_only">Pages on this phone cannot be recoloured, so the chosen colour applies to the keyboard only.</string>
 </resources>

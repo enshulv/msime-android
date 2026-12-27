@@ -9,6 +9,7 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.util.AttributeSet
 import android.view.Gravity
+import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -20,7 +21,6 @@ import app.msime.android.keyboard.SwipeTable
 import app.msime.android.theme.Ui
 
 private const val KEY_HEIGHT_DP = 56f
-private const val SIDE_MARGIN_DP = 16f
 private const val KEYS_IN_TOP_ROW = 10
 
 class SwipeSymbolEditorView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
@@ -44,12 +44,9 @@ class SwipeSymbolEditorView @JvmOverloads constructor(context: Context, attrs: A
         removeAllViews()
         factory.forEach { addView(row(it)) }
         addView(
-            Ui.button(context, context.getString(R.string.swipe_symbols_restore_all), true).apply {
+            Button(context).apply {
+                setText(R.string.swipe_symbols_restore_all)
                 setOnClickListener { change(SwipeTable(emptyMap())) }
-                layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
-                    marginStart = Ui.dp(context, SIDE_MARGIN_DP)
-                    marginEnd = Ui.dp(context, SIDE_MARGIN_DP)
-                }
             }
         )
     }
