@@ -13,6 +13,7 @@ _OUTSIDE = re.compile(
     r"\b(?:\w*[iI]mplementation|api|\w*[aA]pi(?=\s*\()|compileOnly|runtimeOnly|annotationProcessor|kapt|ksp|classpath"
     r"|buildscript|apply|sourceSets|srcDirs?|setSrcDirs|fileTree|files|maven|ivy|flatDir|includeBuild|dependencies|plugins|repositories)\b"
     r"(?=\s*[({.=\"])")
+_PACKAGE_PREFIX = re.compile(r"\b(?:org|com|io|java|javax|android|androidx)\.(?:[a-z]\w*\.)+(?=[A-Z])")
 
 
 def build_scripts(repo):
@@ -44,8 +45,9 @@ def declarations(repo):
         remaining = "".join(rest)
         for match in _INCLUDE.finditer(remaining):
             found["modules"].setdefault(match.group(1).strip(), path)
-        for match in _OUTSIDE.finditer(source.code_only(remaining)):
-            line = source.line_of(source.code_only(remaining), match.start())
+        code = _PACKAGE_PREFIX.sub(lambda match: " " * len(match.group()), source.code_only(remaining))
+        for match in _OUTSIDE.finditer(code):
+            line = source.line_of(code, match.start())
             outside.append((path, line, remaining.split("\n")[line - 1].strip()))
     if repo.exists(WRAPPER):
         for line in repo.text(WRAPPER).split("\n"):

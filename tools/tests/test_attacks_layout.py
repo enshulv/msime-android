@@ -89,6 +89,11 @@ class DependencyRegistryTest(RealRepoTest):
         self.append("app/build.gradle.kts", '\ndependencies.add("implementation", "a:b:1")\n')
         self.assertBlocked("dependency-registry", "dependencies.add")
 
+    def test_a_package_named_api_inside_a_qualified_name_is_not_a_declaration(self):
+        self.append("app/build.gradle.kts",
+                    "\nval shown = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL\n")
+        self.assertClean()
+
     def test_apply_script(self):
         self.append("build.gradle.kts", '\napply(from = "x.gradle")\n')
         self.assertBlocked("dependency-registry", "apply")

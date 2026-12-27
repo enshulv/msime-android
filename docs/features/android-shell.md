@@ -3,8 +3,6 @@
 管辖代码：`app/src/main/java/app/msime/android/ime/`、`app/src/main/java/app/msime/android/core/MsimeInputService.kt`、`app/src/main/java/app/msime/android/settings/`、`app/src/main/java/app/msime/android/home/`、`app/src/main/java/app/msime/android/data/AppModeRepository.kt`
 
 <!-- 不在本仓：skin.toml -->
-<!-- 不在本仓：input.shuangpin_preedit_mode -->
-<!-- 不在本仓：appearance.font_size appearance.cand_text_color appearance.first_candidate_text_color appearance.first_candidate_background appearance.candidate_window_preedit_shuangpin_quanpin -->
 
 本页给实现与测试的人，规定设置页结构、语言与模式、按应用记忆、敏感输入、外接键盘、候选条外观、长按菜单、主题、字体，以及改动时不得回归的现有能力。
 
