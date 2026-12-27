@@ -78,7 +78,9 @@ class BackupArchiveTest {
         assertEquals(ArchiveProblem.NO_MANIFEST, rejected(good, null))
         assertEquals(ArchiveProblem.UNKNOWN_FORMAT, rejected(good, manifest(good, format = "other")))
         assertEquals(ArchiveProblem.UNKNOWN_FORMAT, rejected(good, "not json"))
-        assertEquals(ArchiveProblem.NEWER_VERSION, rejected(good, manifest(good, version = 2)))
+        assertEquals(ArchiveProblem.NEWER_VERSION, rejected(good, manifest(good, version = 3)))
+        val carryingPacks = zip(good, manifest(good, version = 2))
+        assertTrue(BackupArchive().extract(carryingPacks, scratch()) is Extraction.Accepted)
     }
 
     @Test

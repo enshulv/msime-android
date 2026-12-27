@@ -3,6 +3,7 @@ package app.msime.android.packs
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
+import java.util.Locale
 
 private const val CARRIED_STATE = "state.json"
 private const val COMPARED = 64 * 1024
@@ -25,14 +26,17 @@ fun PackStore.copyTo(target: File, room: Long): Int = exclusively {
     var leftOut = 0
     val copied = HashSet<String>()
     for (kind in PackKind.values()) {
+        val named = HashSet<String>()
         for (directory in packDirectories(kindDirectory(kind))) {
             if (reserved(kind, directory.name)) continue
-            val pack = carried(kind, directory)
+            val folded = directory.name.lowercase(Locale.ROOT)
+            val pack = if (folded !in named && nameable(directory.name)) carried(kind, directory) else null
             val size = pack?.size ?: 0L
             val destination = File(File(target, kind.id), directory.name)
             if (pack != null && size <= room - used && copied(pack, destination)) {
                 used += size
                 copied.add(pack.key)
+                named.add(folded)
             } else {
                 leftOut++
             }
@@ -54,6 +58,8 @@ private fun PackStore.writeState(file: File, keys: Set<String>) {
         record.order.addAll(here.order.filter { it in keys })
     }
 }
+
+private fun nameable(name: String): Boolean = '\\' !in name && ':' !in name
 
 private fun copied(pack: Carried, destination: File): Boolean = try {
     copyFiles(pack.directory, pack.names, destination)
@@ -83,7 +89,7 @@ private fun visibleFiles(directory: File, prefix: String = ""): List<String>? {
 
 private fun fits(directory: File, names: List<String>): Boolean {
     val sizes = names.map { File(directory, it).length() }
-    val plain = names.none { '\\' in it || ':' in it }
+    val plain = names.all(::nameable)
     val distinct = names.map { it.lowercase() }.toSet().size == names.size
     return plain && distinct && names.size <= MOST_ENTRIES && sizes.all { it <= LARGEST_FILE } &&
         sizes.sum() <= LARGEST_TOTAL
@@ -124,6 +130,7 @@ private class Restoring(private val store: PackStore, private val from: PackStat
     private val keptHelpcodes = ArrayList<KeptHelpcode>()
     private val arrived = HashSet<String>()
     private val shownHere: List<String> = (store.listing().packs.map { it.key } + store.state.read().order).distinct()
+    private val carriedOrder = from.order.distinct()
 
     fun restore(source: File): PackArrivals {
         for (parent in source.listFiles().orEmpty().filter { it.isDirectory }.sortedBy { it.name }) {
@@ -195,8 +202,8 @@ private class Restoring(private val store: PackStore, private val from: PackStat
     }
 
     private fun arrange(record: PackState, pack: Carried) {
-        if (pack.key !in from.order) return
-        val coming = from.order.filter { it == pack.key || it in arrived }
+        if (pack.key !in carriedOrder) return
+        val coming = carriedOrder.filter { it == pack.key || it in arrived }
         val before = shownHere.filterNot { it in coming }
         record.order.clear()
         record.order.addAll(before + coming)

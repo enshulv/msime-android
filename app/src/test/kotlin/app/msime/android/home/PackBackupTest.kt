@@ -22,6 +22,7 @@ import app.msime.android.testing.FakeContext
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.zip.ZipFile
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -324,6 +325,74 @@ class PackBackupTest {
         target.restore(directory, staged)
 
         assertEquals("中=cc", File(staged, "codes.txt").readText())
+    }
+
+    private fun tableInUse(phone: Phone, id: String) = File(phone.files, "helpcode/custom/$id.txt")
+
+    private fun usingHelpcode(table: String) = phone().apply {
+        helpcode("codes", table)
+        tableInUse(this, "codes").apply { parentFile!!.mkdirs() }.writeText(table)
+    }
+
+    private fun manifestVersion(backup: File) = ZipFile(backup).use { zip ->
+        val text = zip.getInputStream(zip.getEntry("manifest.json")).readBytes().decodeToString()
+        JSONObject(text).getInt("version")
+    }
+
+    @Test
+    fun packsWhoseNamesABackupCannotHoldAreLeftOutAndTheRestIsExported() {
+        val source = phone().apply {
+            phrases("alpha")
+            for (name in listOf("a:b", "c\\d", "Song", "song")) {
+                install(PackKind.MUSIC, name, manifest("music", "song", ""), "song.ogg" to ByteArray(32))
+            }
+        }
+        val bytes = ByteArrayOutputStream()
+
+        val written = repository(source).export(bytes, false)
+
+        assertEquals(3, written?.packsLeftOut)
+        val target = phone()
+        repository(target).restore(folder.newFile().apply { writeBytes(bytes.toByteArray()) }, RestoreMode.FILE)
+        assertEquals(listOf("alpha"), target.ids(PackKind.PHRASE_TABLE))
+        assertEquals(listOf("Song"), File(target.files, "packs/music").list()?.toList())
+    }
+
+    @Test
+    fun aListRepeatingOnePackDoesNotCostThisPhoneItsState() {
+        val (directory, _) = phone().apply { phrases("alpha") }.taken()
+        val repeated = List(199_960) { "\"phrase_table/alpha\"" }.joinToString(",")
+        File(directory, "state.json")
+            .writeText("""{"format":1,"enabled":{},"order":[$repeated],"decided":[]}""")
+        val target = phone().apply {
+            (10..59).forEach { phrases("own$it") }
+            store.setEnabled(PackKind.PHRASE_TABLE, "own10", true)
+            store.reorder((10..59).map { "phrase_table/own$it" })
+        }
+
+        target.restore(directory)
+
+        assertEquals(listOf("own10"), target.on(PackKind.PHRASE_TABLE))
+        assertEquals(51, target.shown().size)
+        assertEquals("alpha", target.shown().last())
+    }
+
+    @Test
+    fun onlyABackupThatCarriesPacksAsksForANewerApp() {
+        assertEquals(2, manifestVersion(export(phone().apply { phrases("alpha") })))
+        assertEquals(1, manifestVersion(export(phone())))
+    }
+
+    @Test
+    fun aRestoreKeepsTheTableInUseHereWhenTheBackupCarriesAnotherOfTheSameName() {
+        val backup = export(usingHelpcode("中=aa"))
+        val target = usingHelpcode("中=bb")
+
+        val done = repository(target).restore(backup, RestoreMode.FILE) as Restore.Done
+
+        assertEquals(PackCounts(kept = 1), done.packs)
+        assertTrue(done.failed.isEmpty())
+        assertEquals("中=bb", tableInUse(target, "codes").readText())
     }
 
     private fun repository(phone: Phone) = FakeContext().let { fake ->
