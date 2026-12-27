@@ -211,6 +211,21 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
     override fun onComputeInsets(outInsets: InputMethodService.Insets) {
         super.onComputeInsets(outInsets)
         screen.computeInsets(outInsets)
+        probeInsets(outInsets)
+    }
+
+    private var probed = ""
+
+    private fun probeInsets(out: InputMethodService.Insets) {
+        val root = screen.root
+        val at = IntArray(2)
+        root?.getLocationInWindow(at)
+        val now = "top=${out.contentTopInsets} rootTop=${at[1]} rootH=${root?.height} " +
+            "attached=${root?.isAttachedToWindow} laidOut=${root?.isLaidOut} " +
+            "decorH=${window?.window?.decorView?.height} orientation=${resources.configuration.orientation} " +
+            "shown=$isInputViewShown"
+        if (now != probed) android.util.Log.i("MsimeInsets", now)
+        probed = now
     }
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
