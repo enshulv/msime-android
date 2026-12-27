@@ -7,6 +7,7 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.CompoundButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -112,6 +113,7 @@ object Ui {
             texts.addView(sub)
         }
         row.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        if (trailing is CompoundButton) trailing.contentDescription = title
         if (trailing != null) {
             row.addView(
                 trailing,
