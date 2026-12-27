@@ -7,7 +7,6 @@ package app.msime.android.panels
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
@@ -47,6 +46,7 @@ internal class ToolbarPreviewRow(
     private var tools: List<ToolbarTool> = emptyList()
     private var press: Press? = null
     private var accent = 0
+    private var onAccent = 0
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val badgePaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
@@ -60,6 +60,7 @@ internal class ToolbarPreviewRow(
         removeAllViews()
         val palette = ThemeManager.keyboardPalette(context)
         accent = palette.accentKeyBackground
+        onAccent = palette.accentKeyText
         addView(cell(R.drawable.ic_grid_4, context.getString(R.string.tool_menu), palette.candidateText))
         shown.forEach { tool ->
             val name = context.getString(tool.title)
@@ -241,7 +242,7 @@ internal class ToolbarPreviewRow(
             val x = badgeX(slot) + getChildAt(slot).translationX
             badgePaint.color = accent
             canvas.drawCircle(x, badgeY(), radius, badgePaint)
-            badgePaint.color = Color.WHITE
+            badgePaint.color = onAccent
             val stroke = radius / 6f
             canvas.drawRect(x - radius / 2f, badgeY() - stroke, x + radius / 2f, badgeY() + stroke, badgePaint)
         }

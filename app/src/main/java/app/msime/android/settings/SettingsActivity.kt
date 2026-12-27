@@ -240,7 +240,7 @@ class SettingsActivity : RestylingActivity() {
     }
 
     private fun highlight(view: View) {
-        val colour = Ui.attrColor(this, com.google.android.material.R.attr.colorSecondaryContainer, 0xFFD0E8D8.toInt())
+        val colour = Ui.attrColor(this, com.google.android.material.R.attr.colorSecondaryContainer)
         val background = view.background
         view.setBackgroundColor(colour)
         view.postDelayed({ view.background = background }, HIGHLIGHT_MILLIS)

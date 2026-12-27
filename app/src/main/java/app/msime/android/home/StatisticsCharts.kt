@@ -13,14 +13,11 @@ import android.view.View
 import app.msime.android.R
 import app.msime.android.theme.Ui
 
-private const val FALLBACK_PRIMARY = 0xFF2E6B4F.toInt()
-private const val FALLBACK_EMPTY = 0xFFDDE5DB.toInt()
-
 private fun primary(context: Context) =
-    Ui.attrColor(context, com.google.android.material.R.attr.colorPrimary, FALLBACK_PRIMARY)
+    Ui.attrColor(context, com.google.android.material.R.attr.colorPrimary)
 
 private fun empty(context: Context) =
-    Ui.attrColor(context, com.google.android.material.R.attr.colorSurfaceContainerHighest, FALLBACK_EMPTY)
+    Ui.attrColor(context, com.google.android.material.R.attr.colorSurfaceContainerHighest)
 
 @SuppressLint("ViewConstructor")
 class HeatCalendarView(context: Context, private val cells: List<HeatCell>, private val onPick: (HeatCell) -> Unit) :

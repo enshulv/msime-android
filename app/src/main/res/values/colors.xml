@@ -26,6 +26,13 @@
     <color name="md_surface_container_highest">#DFE4DD</color>
     <color name="md_error">#BA1A1A</color>
     <color name="md_on_error">#FFFFFF</color>
+    <color name="md_error_container">#FFDAD6</color>
+    <color name="md_on_error_container">#410002</color>
+    <color name="md_surface_bright">#F6FBF4</color>
+    <color name="md_surface_dim">#D6DCD4</color>
+    <color name="md_inverse_surface">#2D322C</color>
+    <color name="md_inverse_on_surface">#EEF2EA</color>
+    <color name="md_inverse_primary">#99D5B3</color>
     <!-- Gboard real-device tokens (Xiaomi 12S Pro, light) -->
     <color name="kb_bg">#EEEDF4</color>
     <color name="kb_sub">#44464F</color>
