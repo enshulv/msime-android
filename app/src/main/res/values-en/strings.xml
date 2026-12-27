@@ -22,6 +22,8 @@
     <string name="ai_test">Test connection</string>
     <string name="ai_models">List models</string>
     <string name="ai_add">Add provider</string>
+    <string name="ai_rename">Rename this provider</string>
+    <string name="ai_bad_name">The name cannot be empty or longer than %1$d characters</string>
     <string name="ai_remove">Delete this provider</string>
     <string name="ai_saved">Saved</string>
     <string name="ai_bad_endpoint">The endpoint must be http or https</string>
