@@ -257,7 +257,7 @@ class TraditionalPagesTest {
         controller.saveInstanceState(state)
         val parcel = Parcel.obtain()
         parcel.writeBundle(state)
-        return String(parcel.marshall(), Charsets.UTF_16LE).also { parcel.recycle() }
+        return String(parcel.marshall(), Charsets.ISO_8859_1).also { parcel.recycle() }
     }
 
     @Test
@@ -273,7 +273,10 @@ class TraditionalPagesTest {
         assertNotSame(first, controller.get())
         assertEquals("https://half.example/v1", controller.get().field("endpoint").text.toString())
         assertEquals("half-typed-secret", controller.get().field("token").text.toString())
-        assertFalse("half-typed-secret" in saved(controller))
+        controller.get().field("endpoint").id = View.generateViewId()
+        val state = saved(controller)
+        assertTrue("https://half.example/v1" in state)
+        assertFalse("half-typed-secret" in state)
     }
 
     @Test
