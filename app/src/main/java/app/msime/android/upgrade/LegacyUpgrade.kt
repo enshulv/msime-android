@@ -51,6 +51,8 @@ interface UserDataTarget : AutoCloseable {
 
     fun builtInNow(snapshot: File): Int = 0
 
+    fun inCodeTable(dictionary: String, code: String, word: String): Boolean = false
+
     fun persist(): Boolean = true
 
     override fun close() {}
