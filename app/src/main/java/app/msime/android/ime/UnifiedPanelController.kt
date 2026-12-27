@@ -5,6 +5,7 @@
 package app.msime.android.ime
 
 import android.content.Context
+import android.content.res.Configuration
 import android.view.View
 import app.msime.android.R
 import app.msime.android.clipboard.ClipboardHistory
@@ -59,7 +60,8 @@ class UnifiedPanelController(
 
     override val listedInMenu = false
 
-    override val asTallAsKeyboard = false
+    override val asTallAsKeyboard: Boolean
+        get() = environment.context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     fun show(next: PanelTab) {
         tab = next

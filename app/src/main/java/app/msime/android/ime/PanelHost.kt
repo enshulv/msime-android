@@ -4,6 +4,7 @@
  */
 package app.msime.android.ime
 
+import android.content.res.Configuration
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
@@ -89,11 +90,19 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
 
     private fun resize(views: Views, asTallAsKeyboard: Boolean) {
         val params = views.container.layoutParams ?: return
-        val height = if (asTallAsKeyboard && views.keyboard.height > 0) views.keyboard.height else containerHeight
+        val height = if (asTallAsKeyboard) heightOf(views.keyboard) else containerHeight
         if (params.height != height) {
             params.height = height
             views.container.layoutParams = params
         }
+    }
+
+    private fun heightOf(keyboard: View): Int {
+        if (keyboard.height > 0) return keyboard.height
+        if (keyboard.resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE) return containerHeight
+        val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        keyboard.measure(free, free)
+        return keyboard.measuredHeight
     }
 
     private fun visible(view: View, show: Boolean): Boolean {
