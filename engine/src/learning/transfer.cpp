@@ -80,18 +80,14 @@ Cuts cut_chunks(const std::vector<std::string> &chunks, std::optional<size_t> wa
     return result;
 }
 
-EntryError read_weight(const std::string &text, std::optional<int64_t> &weight, bool negatable = false) {
-    const bool negative = negatable && !text.empty() && text.front() == '-';
-    const std::string_view digits = std::string_view(text).substr(negative ? 1 : 0);
-    if (digits.empty() || !std::all_of(digits.begin(), digits.end(), is_ascii_digit))
-        return EntryError::WeightNotNumber;
-    const int64_t largest = int64_t{std::numeric_limits<int32_t>::max()} + (negative ? 1 : 0);
+EntryError read_weight(const std::string &text, std::optional<int64_t> &weight) {
+    if (!std::all_of(text.begin(), text.end(), is_ascii_digit)) return EntryError::WeightNotNumber;
     int64_t value = 0;
-    for (const char digit : digits) {
+    for (const char digit : text) {
         value = value * 10 + (digit - '0');
-        if (value > largest) return EntryError::WeightTooLarge;
+        if (value > std::numeric_limits<int32_t>::max()) return EntryError::WeightTooLarge;
     }
-    weight = negative ? -value : value;
+    weight = value;
     return EntryError::None;
 }
 
@@ -162,7 +158,7 @@ EntryError read_row(ImportTab tab, std::vector<std::string> columns, ImportRow &
     if (!phrases && !(is_plain_text(columns[0]) && is_plain_text(columns[1]))) return EntryError::Format;
     const std::string weight = columns.size() == kMaxColumns ? columns[2] : std::string();
     if (!weight.empty() && !(coded && weight.find('=') != std::string::npos)) {
-        const EntryError error = read_weight(weight, row.weight, phrases);
+        const EntryError error = read_weight(weight, row.weight);
         if (error != EntryError::None) return error;
     }
     switch (tab) {

@@ -301,7 +301,6 @@
 | `journal.prev.tsv` | 上一段日志 |
 | `seeds/<来源 id>.tsv` | 一个种子词库的词条，写好后不改 |
 | `quarantine/` | 读出过坏行的原文件副本 |
-| `clear.pending` | 清除还没做完的标记，见 [backup-and-sync.md](backup-and-sync.md)〈重置〉 |
 
 ### 行格式
 

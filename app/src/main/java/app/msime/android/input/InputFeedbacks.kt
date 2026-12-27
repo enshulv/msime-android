@@ -15,11 +15,16 @@ import android.os.Vibrator
 import android.provider.Settings
 import android.view.HapticFeedbackConstants
 import android.view.View
-import app.msime.android.keyboard.KeySamplesInUse
-import app.msime.android.keyboard.SoundEffect
 import app.msime.android.settings.SettingsStore
 
 object InputFeedbacks {
+    enum class SoundEffect {
+        STANDARD,
+        SPACE_BAR,
+        DELETE,
+        RETURN
+    }
+
     @Volatile
     private var settings: SettingsStore? = null
 
@@ -103,7 +108,6 @@ object InputFeedbacks {
             SoundEffect.STANDARD -> AudioManager.FX_KEYPRESS_STANDARD
         }
         val volume = s.soundVolume()
-        if (KeySamplesInUse.current?.play(effect, volume) == true) return
         try {
             if (volume == 0) {
                 audioManager.playSoundEffect(fx, -1f)

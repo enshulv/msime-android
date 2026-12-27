@@ -1,0 +1,83 @@
+name: device-checks
+on:
+  push:
+    branches: ["check/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@94baf225fe0a508e581a564467443d0e2379123b
+      - run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "cmake;3.22.1" >/dev/null
+      - run: |
+          bash gradlew assembleDebug --console=plain
+          mkdir apks
+          cp app/build/outputs/apk/debug/app-debug.apk apks/main.apk
+          sed -i 's/applicationId = "app.msime.android"/applicationId = "app.msime.other"/' app/build.gradle.kts
+          grep -q 'applicationId = "app.msime.other"' app/build.gradle.kts
+          bash gradlew assembleDebug --console=plain
+          cp app/build/outputs/apk/debug/app-debug.apk apks/other.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: apks
+          path: apks
+          retention-days: 3
+
+  device:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: switch-api34-1, api: "34"}
+          - {name: switch-api34-2, api: "34"}
+          - {name: switch-api34-3, api: "34"}
+          - {name: switch-api34-4, api: "34"}
+    name: ${{ matrix.name }}
+    env:
+      E2E_IMAGE: system-images;android-${{ matrix.api }};google_apis;x86_64
+      E2E_MEMORY: "4096"
+      E2E_CORES: "4"
+      E2E_BOOT_POLLS: "300"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: apks
+          path: apks
+      - run: |
+          test -e /dev/kvm && sudo chmod a+rw /dev/kvm
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "emulator" "$E2E_IMAGE" >/dev/null
+      - run: |
+          mkdir -p results
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --list 2>/dev/null | grep 'system-images;android-3[5-9]' > results/images.txt || true
+      - run: |
+          mkdir -p results
+          E2E_EMULATOR_LOG="$PWD/results/emulator.log" bash tests/e2e/emulator.sh \
+            bash tests/e2e/device_checks/run.sh apks switch_race results --apk apks/main.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ always() }}
+        with:
+          name: ${{ matrix.name }}
+          path: results
+          retention-days: 7

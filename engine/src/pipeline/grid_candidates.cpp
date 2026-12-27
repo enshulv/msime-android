@@ -88,7 +88,7 @@ arrangement::GridMixed gather_grid_mixed(const Query &query, const GridReading &
     for (const Blend blend : kBlends) {
         mixed.offers[static_cast<size_t>(blend)] = grid_offers(blend, query, readings);
     }
-    providers::GridPhrases phrases = providers::grid_quick_phrase(query, reading.codes, arrangement::kListLimit);
+    providers::GridPhrases phrases = providers::grid_quick_phrase(query, reading.codes);
     mixed.offers[static_cast<size_t>(Blend::Phrase)] = std::move(phrases.whole);
     mixed.phrase_completions = std::move(phrases.completions);
     return mixed;

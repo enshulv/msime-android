@@ -64,13 +64,6 @@ class ReleasedDataActivityTest {
     }
 
     @Test
-    fun skinsBroughtFromAnOldBackupAreSaidToComeWithoutTheirPhotos() {
-        upgradeRecords(context).edit().putStringSet("notices", setOf("backup_skins_brought:2")).commit()
-
-        assertTrue(shown().any { "2 套皮肤" in it && "不含皮肤里的照片" in it })
-    }
-
-    @Test
     fun whileSomethingIsStillToBeBroughtOverRemovalIsNotOffered() {
         val book = File(context.filesDir, "bootstrap/state/vocabulary-wordbooks/mine.json")
         book.parentFile!!.mkdirs()
@@ -90,6 +83,19 @@ class ReleasedDataActivityTest {
             .commit()
 
         assertTrue(shown().any { "Voice input" in it && "Doubao" in it })
+    }
+
+    @Test
+    fun switchedOffPhraseTablesAreNamedAndOfferedBack() {
+        val table = File(context.filesDir, "bootstrap/state/plugins/phrase_table/my-1/plugin.toml")
+        table.parentFile!!.mkdirs()
+        table.writeText("schema_version = 1\nkind = 'phrase_table'\nid = 'my-1'\nname = '地址表'\n")
+        upgradeRecords(context).edit().putStringSet("unsupported", setOf("disabled_phrases:1")).commit()
+
+        val shown = shown()
+
+        assertTrue(shown.any { "地址表" in it && "1" in it })
+        assertTrue(context.getString(R.string.released_data_add_phrases) in shown)
     }
 
     @Test

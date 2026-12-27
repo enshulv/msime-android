@@ -90,17 +90,6 @@ def engine_programs(paths):
     return names
 
 
-ENGINE_CASE = re.compile(r"tests/[^/]+/[^/]+_test\.cpp")
-CASES_WITHOUT_OWN_TARGET = ("tests/resources/without_kenlm_test.cpp",)
-
-
-def engine_targets(touched):
-    cases = [path for path in touched if path.startswith("tests/")]
-    if not all(ENGINE_CASE.fullmatch(path) and path not in CASES_WITHOUT_OWN_TARGET for path in cases):
-        return []
-    return sorted(engine_programs(cases))
-
-
 def engine_failures(output, paths):
     failed = set(re.findall(r"^\s*\d+ - (\S+) \((?!Not Run)[^)]*\)", output, re.M))
     files = {posixpath.basename(p) for p in paths}
@@ -166,19 +155,12 @@ class Outcome:
         return None
 
 
-def run_engine(root, tree, paths, texts, cases, fix, touched):
-    targets = engine_targets(touched)
-    if targets:
-        print("engine 只编、只跑改到的用例：%s" % "、".join(targets), flush=True)
-    code, output, broken = engine_build.run_tests(tree, targets=targets)
+def run_engine(root, tree, paths, texts, cases, fix):
+    code, output, broken = engine_build.run_tests(tree)
     own, any_failure = engine_failures(output, paths) if code else (set(), False)
     ran = set(re.findall(r"Test\s+#\d+:\s+(\S+)", output))
     states = {name: name in own for name in engine_programs(paths) & ran}
-    outcome = Outcome(code, output, broken, own, any_failure, states)
-    missing = [name for name in targets if name not in ran]
-    if missing and not broken:
-        outcome.rejected = "要跑的引擎用例没有出现在结果里（%s），测试没跑成" % "、".join(missing)
-    return outcome
+    return Outcome(code, output, broken, own, any_failure, states)
 
 
 def judged_classes(paths, texts):
@@ -198,9 +180,7 @@ def filtered_classes(tree, paths, texts, cases):
     return sorted(names)
 
 
-def run_unit(root, tree, paths, texts, cases, fix, touched):
-    own = [(path, text) for path, text in zip(paths, texts) if path.startswith(dict(SUITES)["unit"])]
-    paths, texts = [path for path, _ in own], [text for _, text in own]
+def run_unit(root, tree, paths, texts, cases, fix):
     gradlew = os.path.join(tree, "gradlew.bat" if os.name == "nt" else "gradlew")
     properties = os.path.join(root, "local.properties")
     if os.path.exists(properties):
@@ -299,9 +279,8 @@ def prove(repo, before, changed, read, label, message, after):
         def fix():
             return switch(tree, files_of(repo.root, before), after())
 
-        touched = [path for _, old, new in changed for path in (old, new)]
         for suite in suites:
-            outcome = RUNNERS[suite](repo.root, tree, paths, texts, cases, fix, touched)
+            outcome = RUNNERS[suite](repo.root, tree, paths, texts, cases, fix)
             unjudged = outcome.unjudged()
             if outcome.code and (unjudged or not outcome.own):
                 print(outcome.output[-3000:])

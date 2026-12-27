@@ -20,7 +20,7 @@ def copy_tree(root, destination, parts=COPIED):
             shutil.copy2(source, target)
 
 
-def run_tests(tree, flags="", extra_environment=None, targets=()):
+def run_tests(tree, flags="", extra_environment=None):
     shell = shutil.which("bash")
     compiler = shutil.which("g++")
     if not shell or not compiler:
@@ -35,7 +35,6 @@ def run_tests(tree, flags="", extra_environment=None, targets=()):
         os.chmod(wrapper, os.stat(wrapper).st_mode | stat.S_IEXEC)
         environment = dict(os.environ, PATH=shim + os.pathsep + os.environ["PATH"], CXX=wrapper.replace("\\", "/"),
                            CXXFLAGS=flags, **(extra_environment or {}))
-        result = subprocess.run([shell, "tests/run_tests.sh", *targets], cwd=tree, env=environment,
-                                capture_output=True)
+        result = subprocess.run([shell, "tests/run_tests.sh"], cwd=tree, env=environment, capture_output=True)
         output = (result.stdout + result.stderr).decode("utf-8", "replace")
         return result.returncode, output, os.path.exists(failed)

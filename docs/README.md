@@ -45,5 +45,4 @@
 | [features/statistics.md](features/statistics.md) | 输入统计与诊断日志 |
 | [features/skins.md](features/skins.md) | 触屏皮肤：设计、皮肤库、浅色深色选用、导入导出 |
 | [features/updates-and-help.md](features/updates-and-help.md) | 检查更新、繁体显示与帮助关于 |
-| [features/plugin-packs.md](features/plugin-packs.md) | 插件包的格式、导入与启用 |
 | [features/upgrade.md](features/upgrade.md) | 从已发布版升级：旧数据格式与导入 |

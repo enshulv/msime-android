@@ -28,7 +28,6 @@ class RegisteredFeaturesTest {
         listOf(
             "ServiceRecords",
             "ConsentHint",
-            "EngineConfigurator",
             "OnlineSuggestions",
             "InputController",
             "GridKeyboard",

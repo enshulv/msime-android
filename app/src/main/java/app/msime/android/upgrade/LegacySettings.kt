@@ -18,8 +18,6 @@ private val FUZZY = listOf(
 private val FREQUENCY = listOf("disabled", "pin", "halve", "linear", "promote")
 private val HELPCODES = setOf("ziranma", "xiaohe", "lantian", "shouyou2_0", "shouyouplus", "jiajia")
 private const val SOUND_ON = 1
-private const val LOUDEST = 100
-private const val RELEASED_VOLUME = 100
 private const val SOUND_OFF = 2
 private const val SWIPE_NONE = 0
 private const val SWIPE_DOWN = 1
@@ -257,8 +255,6 @@ private class Translation(
             .takeIf { it == "light" || it == "dark" } ?: "system"
         values[SettingKeys.AndroidSoundMode.STORAGE] =
             if (feedback.flag("soundEnabled", ReleasedDefaults.SOUND)) SOUND_ON else SOUND_OFF
-        val volume = preferences.group("plugins").group("key_sound").optInt("volume", RELEASED_VOLUME)
-        values[SettingKeys.AndroidSoundVolume.STORAGE] = volume.coerceIn(1, LOUDEST)
         values[SettingKeys.AndroidHapticMode.STORAGE] =
             if (feedback.flag("hapticsEnabled", ReleasedDefaults.HAPTICS)) SOUND_ON else SOUND_OFF
         values[SettingKeys.AndroidPopupOnKeyPress.STORAGE] = android.flag("platform.android.key_popup", true)

@@ -1861,12 +1861,6 @@ object SettingKeys {
         const val DEFAULT = false
     }
 
-    object SyncIncludeSkins : BooleanSetting("sync.include_skins", false) {
-        const val KEY = "sync.include_skins"
-        const val STORAGE = "sync.include_skins"
-        const val DEFAULT = false
-    }
-
     object SyncKeepSnapshots : IntSetting("sync.keep_snapshots", 5) {
         const val KEY = "sync.keep_snapshots"
         const val STORAGE = "sync.keep_snapshots"

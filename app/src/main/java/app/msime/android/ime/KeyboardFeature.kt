@@ -80,14 +80,5 @@ class KeyboardFeatures {
 
     fun trimMemory() = features.forEach { it.trimMemory() }
 
-    private val closers = ArrayList<() -> Unit>()
-
-    fun closing(close: () -> Unit) {
-        closers.add(close)
-    }
-
-    fun destroyed() {
-        features.forEach { it.destroyed() }
-        closers.forEach { it() }
-    }
+    fun destroyed() = features.forEach { it.destroyed() }
 }

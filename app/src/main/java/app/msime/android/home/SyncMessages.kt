@@ -3,7 +3,6 @@ package app.msime.android.home
 import android.app.Activity
 import androidx.appcompat.app.AlertDialog
 import app.msime.android.R
-import app.msime.android.data.backup.Written
 import app.msime.android.services.sync.ConnectionStatus
 import app.msime.android.services.sync.Remote
 import app.msime.android.services.sync.SyncDevice
@@ -32,12 +31,6 @@ internal fun Activity.describeSync(outcome: SyncOutcome<*>): String = when (outc
     SyncOutcome.BadAddress -> getString(R.string.sync_wrong_address)
 
     is SyncOutcome.ListStale -> getString(R.string.sync_list_stale, describeFailure(outcome.failure))
-}
-
-internal fun Activity.describeUpload(outcome: SyncOutcome<Written>): String = when {
-    outcome !is SyncOutcome.Done -> describeSync(outcome)
-    outcome.value.skinsLeftOut > 0 -> getString(R.string.sync_uploaded_without_skins, outcome.value.skinsLeftOut)
-    else -> getString(R.string.sync_uploaded)
 }
 
 internal fun Activity.describeConnection(status: ConnectionStatus): String = when (status) {

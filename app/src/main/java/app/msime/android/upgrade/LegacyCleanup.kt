@@ -34,16 +34,11 @@ private val PREFERENCES = listOf(
 fun keepsReleasedContent(context: Context, files: File = context.filesDir): Boolean {
     val legacy = LegacyData(files)
     val counted = LeftBehind(legacy, files, File(context.cacheDir, "upgrade"), releasedPreferences(context)).content()
-    val records = upgradeRecords(context)
-    val gaveUpPacks = gaveUp(records, Category.PACKS)
-    val packsWaiting = packsOnlyThere(legacy, files).any { !gaveUpPacks || !isPackKind(it.parentFile!!) }
-    return packsWaiting || anyNotYetBroughtOver(counted + recordedContentLeftBehind(records, legacy))
+    return anyNotYetBroughtOver(counted + recordedContentLeftBehind(upgradeRecords(context), legacy))
 }
 
 fun removeReleasedData(context: Context, files: File = context.filesDir): Boolean {
-    val records = upgradeRecords(context)
-    if (!releasedDataSettled(records) || keepsFailedKinds(records)) return false
-    if (keepsReleasedContent(context, files)) return false
+    if (!releasedDataSettled(upgradeRecords(context)) || keepsReleasedContent(context, files)) return false
     for (name in FILES) File(files, name).deleteRecursively()
     for (name in PREFERENCES) context.deleteSharedPreferences(name)
     return true

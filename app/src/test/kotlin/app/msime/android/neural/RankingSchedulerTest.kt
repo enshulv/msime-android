@@ -83,17 +83,6 @@ class RankingSchedulerTest {
     }
 
     @Test
-    fun aResultSlowerThanTheLimitIsDroppedAndFreed() {
-        type(1)
-        background.drain()
-        Thread.sleep(350)
-        main.drain()
-
-        assertEquals(listOf("prepare 1 true true", "run 1 [前文]", "free 1"), log)
-        assertEquals(0, changes)
-    }
-
-    @Test
     fun aResultIsAppliedOnceForTheVersionItWasAskedFor() {
         type(1)
         scheduler.refresh()

@@ -2,7 +2,6 @@ package app.msime.android.services.sync
 
 import app.msime.android.credentials.CredentialStatus
 import app.msime.android.credentials.CredentialStore
-import app.msime.android.data.backup.BackupContent
 import app.msime.android.data.backup.BackupLocations
 import app.msime.android.data.backup.BackupRepository
 import app.msime.android.data.backup.DictionaryImport
@@ -10,12 +9,8 @@ import app.msime.android.data.backup.DictionaryPort
 import app.msime.android.data.backup.Refill
 import app.msime.android.data.backup.Restore
 import app.msime.android.data.backup.RestoreMode
-import app.msime.android.data.backup.SkinCounts
-import app.msime.android.data.backup.SkinsPort
-import app.msime.android.data.backup.Written
 import app.msime.android.home.SyncActivity
 import app.msime.android.home.describeSync
-import app.msime.android.home.describeUpload
 import app.msime.android.net.FailureKind
 import app.msime.android.net.FakeServer
 import app.msime.android.net.NetRefusal
@@ -36,12 +31,10 @@ import app.msime.android.testing.FakeContext
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
-import java.util.zip.ZipInputStream
 import kotlin.concurrent.thread
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -99,17 +92,6 @@ private class Words : DictionaryPort {
     }
 }
 
-private class Skins : SkinsPort {
-    var leftOut = 0
-
-    override fun export(directory: File): Int {
-        File(directory, "index.json").writeText("[]")
-        return leftOut
-    }
-
-    override fun restorer(mode: RestoreMode): (File?, Boolean) -> SkinCounts = { _, _ -> SkinCounts() }
-}
-
 private val ENDPOINT =
     SettingEntry(
         "x.endpoint", "x.endpoint", "x", SettingScope.APP,
@@ -134,7 +116,6 @@ class SyncServiceTest {
         val values get() = context.preferences("msime_settings").values
         val files = scratch()
         val words = Words()
-        val skins = Skins()
         val credentials = CredentialStore(scratch(), PlainCipher)
         val sent = mutableListOf<NetRequest>()
         private val client = netClient(credentials)
@@ -145,8 +126,7 @@ class SyncServiceTest {
             SecretBindings(credentials, store, addresses),
             null,
             null,
-            words,
-            skins = skins
+            words
         )
         val service = SyncService(
             settings = store,
@@ -205,46 +185,11 @@ class SyncServiceTest {
     }
 
     @Test
-    fun skinsAreUploadedAndNamedOnlyWhileTheirSwitchIsOn() {
-        val phone = phone()
-        fun uploaded(): List<String> {
-            phone.now += 1_000
-            assertEquals(SyncOutcome.Done(Written()), phone.service.upload())
-            val latest = dav.files.keys.filter { it.endsWith(".zip") }.maxOf { it }
-            val bytes = dav.files.getValue(latest)
-            return ZipInputStream(bytes.inputStream()).use { zip ->
-                generateSequence { zip.nextEntry }.map { it.name }.toList()
-            }
-        }
-
-        assertTrue(uploaded().none { it.startsWith("skins/") })
-        assertFalse(BackupContent.SKINS in phone.service.contents())
-
-        phone.values["sync.include_skins"] = true
-
-        assertTrue("skins/index.json" in uploaded())
-        assertTrue(BackupContent.SKINS in phone.service.contents())
-    }
-
-    @Test
-    fun anUploadThatLeftSkinsOutSaysHowMany() {
-        val phone = phone()
-        phone.values["sync.include_skins"] = true
-        phone.skins.leftOut = 2
-        val screen = Robolectric.buildActivity(SyncActivity::class.java).create().get()
-
-        val outcome = phone.service.upload()
-
-        assertEquals(SyncOutcome.Done(Written(skinsLeftOut = 2)), outcome)
-        assertTrue("2" in screen.describeUpload(outcome as SyncOutcome.Done))
-    }
-
-    @Test
     fun aPhoneUploadsAndAnotherRestoresIt() {
         val first = phone("first")
         first.values["opt_full_width"] = true
         first.files.write("custom_translations.txt", "mine")
-        assertEquals(SyncOutcome.Done(Written()), first.service.upload())
+        assertEquals(SyncOutcome.Done(Unit), first.service.upload())
         assertTrue(dav.files.keys.all { it.startsWith("/root/msime-android/devices/") })
 
         val second = phone("second")
@@ -297,7 +242,7 @@ class SyncServiceTest {
         val failure = phone.service.lastFailure()!!
         assertEquals(5_000_000L, failure.atMillis)
         phone.values["sync.webdav_url"] = "${dav.server.url}/root"
-        assertEquals(SyncOutcome.Done(Written()), phone.service.upload(automatic = true))
+        assertEquals(SyncOutcome.Done(Unit), phone.service.upload(automatic = true))
         assertEquals(null, phone.service.lastFailure())
     }
 
@@ -376,7 +321,7 @@ class SyncServiceTest {
     fun aRestoredFileThatPointsElsewhereGetsNoSecret() {
         DavServer().use { other ->
             val source = scratch().resolve("foreign.zip")
-            assertNotNull(Phone("${other.server.url}/root", "foreign").repository.write(source, false))
+            assertTrue(Phone("${other.server.url}/root", "foreign").repository.write(source, false))
 
             val phone = phone()
             assertTrue(phone.service.save("sync.webdav_password", "hunter2"))

@@ -41,15 +41,6 @@ secret = false
 title = "快照包含模型"
 
 [[setting]]
-key = "sync.include_skins"
-storage = "sync.include_skins"
-type = "bool"
-default = false
-scope = "service"
-secret = false
-title = "同步带皮肤"
-
-[[setting]]
 key = "sync.keep_snapshots"
 storage = "sync.keep_snapshots"
 type = "int"

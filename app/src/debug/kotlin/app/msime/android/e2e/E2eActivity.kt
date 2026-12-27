@@ -8,6 +8,7 @@ import android.app.Activity
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
+import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -38,7 +39,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
 
-@RequiresApi(Build.VERSION_CODES.R)
+@RequiresApi(Build.VERSION_CODES.Q)
 class E2eActivity : Activity() {
     private class Field(val inputType: Int, val imeOptions: Int = EditorInfo.IME_ACTION_DONE)
 
@@ -71,6 +72,8 @@ class E2eActivity : Activity() {
         super.onCreate(savedInstanceState)
         fieldName = intent.getStringExtra("field") ?: "text"
         nonce = intent.getStringExtra("nonce") ?: ""
+        // manual：页面自己不调 showSoftInput，键盘只能像用户那样点输入框唤出
+        keyboardShown = intent.getBooleanExtra("manual", false)
         val field = requireNotNull(FIELDS[fieldName]) { "unknown field $fieldName" }
         stateFile = File(filesDir, "e2e_state.json")
         if (fieldName == NO_EDITOR) {
@@ -202,7 +205,7 @@ class E2eActivity : Activity() {
 
     private fun requestKeyboardOnce() {
         if (keyboardShown || !hasWindowFocus() || ticks++ % 10 != 0) return
-        if (window.decorView.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) == true) {
+        if (imeShown()) {
             keyboardShown = true
         } else {
             getSystemService(InputMethodManager::class.java).showSoftInput(web ?: editor, 0)
@@ -268,15 +271,23 @@ class E2eActivity : Activity() {
             .put("selectionEnd", end)
     }
 
+    private fun imeShown(): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            return window.decorView.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) == true
+        }
+        val visible = Rect()
+        window.decorView.getWindowVisibleDisplayFrame(visible)
+        return visible.bottom > 0 && window.decorView.rootView.height - visible.bottom > 200
+    }
+
     private fun publish() {
-        val insets = window.decorView.rootWindowInsets ?: return
         val editorState = editorState(JSONObject()) ?: return
         val state = editorState
             .put("nonce", nonce)
             .put("field", fieldName)
             .put("pendingClips", clips.size + if (File(filesDir, "e2e_clips.json").exists()) 1 else 0)
             .put("actions", actions.joinToString(","))
-            .put("imeVisible", insets.isVisible(WindowInsets.Type.ime()))
+            .put("imeVisible", imeShown())
             .put("width", window.decorView.width)
             .put("height", window.decorView.height)
             .put("density", resources.displayMetrics.density.toDouble())

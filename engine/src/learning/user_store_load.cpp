@@ -242,16 +242,6 @@ void UserStore::quarantine(const std::string &name, std::string_view content) {
 
 void UserStore::load(const Upgrade &upgrade) {
     files_->make_directory(directory_);
-    std::string marker;
-    const ReadResult pending = files_->read(path(store_file::kClearPending), marker);
-    if (pending == ReadResult::Failed) {
-        report_.read_failed = true;
-        return;
-    }
-    if (pending == ReadResult::Ok && !remove_stored()) {
-        report_.clear_pending = true;
-        return;
-    }
     std::array<StoredFile, 5> stored{{{store_file::kSnapshot, {}},
                                       {store_file::kNewSnapshot, {}},
                                       {store_file::kPreviousSnapshot, {}},
