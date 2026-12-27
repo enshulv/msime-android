@@ -45,4 +45,6 @@ interface KeyboardPanel {
     fun key(event: KeyEvent): Boolean = false
 
     fun backspace(): Boolean = false
+
+    fun marksChanged() {}
 }

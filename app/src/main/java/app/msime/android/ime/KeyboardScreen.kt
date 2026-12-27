@@ -265,6 +265,8 @@ class KeyboardScreen(
 
     override fun refresh() = update()
 
+    override fun marksChanged() = panels.marksChanged()
+
     override fun showShift(active: Boolean) {
         keyboard!!.setShiftActive(active)
     }
