@@ -73,4 +73,18 @@
     </string-array>
     <string name="secret_address_changed">The server address is now %1$s. Nothing was saved, check it and try again</string>
     <string name="seed_keyboard_only">Pages on this phone cannot be recoloured, so the chosen colour applies to the keyboard only.</string>
+    <string name="faq">FAQ</string>
+    <string-array name="faq_topics">
+        <item>How do I enable the keyboard and switch to it?|Open this app, tap \"Enable input method\" and turn the keyboard on in system settings, then come back and tap \"Select input method\". Both rows show a tick when done.</item>
+        <item>Where are my old words, phrases and settings after an upgrade?|They are brought over on first start. Words and phrases are on the home page under the dictionary entry. What came over and what is still missing is listed on the old data page under dictionary and data settings. Switches that send content out are not turned on for you.</item>
+        <item>Does it go online, and how do I turn online features on?|Every online feature ships turned off and is enabled one by one in the sentence and network, voice, and dictionary and data settings. Update checks and dictionary or model downloads happen only when you tap them. The privacy page says what is sent.</item>
+        <item>I typed a capital first letter. Why is the first candidate the letters themselves?|So that names, abbreviations and English words are easy to type. Chinese candidates follow. Turn it off in the candidate settings if you do not want it.</item>
+        <item>How do I type English on the 9-key layout?|Switch to English with the language key, type on the number keys and press space for the first candidate. A separate setting decides whether English is mixed into Chinese input.</item>
+        <item>How do I import a dictionary?|Open the dictionary from the home page and choose the import files menu item. A list of words without readings is imported from the pinyin tab, which adds the readings.</item>
+        <item>How do I import a skin?|Open my skins under appearance settings and import a JSON file exported by this app or by the old release. The note at the top of that page says whether the keyboard can draw skins.</item>
+        <item>Why are there no candidates in a password field?|Password fields switch to English and commit directly: nothing is composed, learnt or recorded. You can still switch to Chinese for that field only.</item>
+        <item>How do I back up and move to a new phone?|Open backup and restore under dictionary and data settings, export a backup file and import it on the new phone. Keys are not included and must be entered again.</item>
+        <item>The keyboard does not show up or types nothing. What first?|Check on the home page that both setup rows still show a tick, and tap the one that does not. Then try another text field and restart the phone.</item>
+        <item>Where do I report a problem?|The about and feedback settings link to the issue tracker, the QQ group and the Telegram group. Copy the diagnostics there first and paste them with your report.</item>
+    </string-array>
 </resources>

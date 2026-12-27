@@ -8,6 +8,7 @@ import app.msime.android.theme.Ui
 
 object DocumentPage {
     const val HELP = "help"
+    const val FAQ = "faq"
     const val LICENSES = "licenses"
     const val PRIVACY = "privacy"
 
@@ -17,6 +18,7 @@ object DocumentPage {
 
     fun title(document: String): Int = when (document) {
         HELP -> R.string.quick_start
+        FAQ -> R.string.faq
         LICENSES -> R.string.licenses
         else -> R.string.privacy
     }
@@ -35,6 +37,7 @@ object DocumentPage {
 
     private fun paragraphs(context: Context, document: String): List<Pair<String, String>> = when (document) {
         HELP -> pairs(context, R.array.help_topics)
+        FAQ -> pairs(context, R.array.faq_topics)
         LICENSES -> licenses(context)
         else -> pairs(context, R.array.privacy_topics)
     }
