@@ -644,7 +644,7 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 
 0.4.0 起手机上导入的码表不在上面两个目录里，而是装成插件包：`<状态>/plugins/helpcode/<标识>/`，数据文件名写在清单的 `[helpcode].table`（手机导入的是 `table.txt`）。当前用哪个包记在 `preferences.json` 的 `plugins.helpcode_pack_quanpin`、`plugins.helpcode_pack_shuangpin`（包标识；为空时没有这个键，用 `schema`）。数据文件是 UTF-8，每行一个 `字=码`（码为 1 到 2 个小写字母），`#` 开头是注释，最大 1 MiB。
 
-每个包的数据文件复制为 `files/helpcode/custom/<标识>.txt`，目标已有时不覆盖。选了包的，`helpcode.quanpin_helpcode_schema` 或 `helpcode.shuangpin_helpcode_schema` 写 `custom/<标识>`，代替旧的 `schema` 值。
+辅助码包和别的插件包一样整包搬进「我的插件」（见〈[插件包](#插件包)〉）。升级时先把每个包的数据文件复制为 `files/helpcode/custom/<标识>.txt`，目标已有时不覆盖；清单里写着 `[helpcode].table` 就复制，没有表的计数列出。多余的副本之后删掉，让表只在包里存一份：等设置、辅助码表、插件包三类都搬成以后只做一次，只删同时满足这几条的副本：「我的插件」里装着同标识的包、内容逐字节相同、没有方案选着它、旧版里选着的不是它、旧版自定义码表目录里没有同名表。旧版数据还在而偏好读不出时不删。包没搬进去、本应用里同标识的包内容不同的，副本因此留着。选了包的，`helpcode.quanpin_helpcode_schema` 或 `helpcode.shuangpin_helpcode_schema` 写 `custom/<标识>`，代替旧的 `schema` 值。
 
 ### 标点与输出
 

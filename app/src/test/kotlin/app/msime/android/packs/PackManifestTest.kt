@@ -182,9 +182,13 @@ class PackManifestTest {
     fun helpcodeTables() {
         val helpcode = manifest("helpcode", "custom-a", "[helpcode]\ntable = \"table.txt\"")
         read(helpcode, "table.txt" to "\uFEFF# name: x\r\n\r\n阿=ek\r\n啊=k\r\n".toByteArray())
-        for (bad in listOf("阿=abc", "阿=", "阿=E", "a=ek", "阿阿=ek", " ", "阿=ek\n阿=a", "# only", "阿 ek")) {
+        for (bad in listOf("阿=", "阿=E", "阿阿=ek", " ", "# only", "阿 ek")) {
             refused(PackProblem.DATA_FILE, helpcode, "table.txt" to bad.toByteArray())
         }
+        val mixed = "阿=ek\n写坏的一行\n啊=abc\n阿=a\n啊=E\n".toByteArray()
+        read(helpcode, "table.txt" to mixed)
+        val otherEncoding = "a=bc\n".toByteArray() + "啊=ek\n".toByteArray(charset("GBK"))
+        refused(PackProblem.DATA_FILE, helpcode, "table.txt" to otherEncoding)
         refused(PackProblem.DATA_FILE, helpcode, "table.txt" to ByteArray(1024 * 1024 + 1))
         refused(PackProblem.DATA_FILE, helpcode, "table.txt" to ByteArray(0))
     }

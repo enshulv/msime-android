@@ -306,7 +306,7 @@ why = "搬旧版已经存下的数据，不含新输入"
 
 [[exempt]]
 file = "upgrade/LegacyUpgrade"
-functions = ["retry", "forgiveAfterUpdate", "reopenFailed", "abandon", "importSettings", "importUsage", "prepare", "step", "step", "seal", "stage", "bringClipboard", "forsake"]
+functions = ["retry", "forgiveAfterUpdate", "reopenFailed", "abandon", "importSettings", "importUsage", "prepare", "step", "step", "seal", "stage", "bringClipboard", "forsake", "settleHelpcodeCopies"]
 why = "搬旧版已经存下的数据，不含新输入"
 
 [[exempt]]

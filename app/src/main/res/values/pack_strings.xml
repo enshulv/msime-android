@@ -56,6 +56,7 @@
     <string name="packs_use_shuangpin">用作双拼辅助码</string>
     <string name="packs_quanpin_using">全拼在用</string>
     <string name="packs_shuangpin_using">双拼在用</string>
+    <string name="packs_helpcode_skipped">跳过 %1$d 行</string>
     <string name="packs_helpcode_off">辅助码开关关着，打开后才生效</string>
     <string name="packs_helpcode_overwrite">自定义码表里已经有一份内容不同的“%1$s”，要用这个包里的覆盖它吗？</string>
     <string name="packs_sound_system">系统按键音</string>

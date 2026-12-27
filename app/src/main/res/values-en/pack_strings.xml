@@ -56,6 +56,7 @@
     <string name="packs_use_shuangpin">Use for Shuangpin helper codes</string>
     <string name="packs_quanpin_using">Used by Quanpin</string>
     <string name="packs_shuangpin_using">Used by Shuangpin</string>
+    <string name="packs_helpcode_skipped">Lines skipped: %1$d</string>
     <string name="packs_helpcode_off">Helper codes are off. Turn them on to use this table</string>
     <string name="packs_helpcode_overwrite">A different custom table named “%1$s” already exists. Overwrite it with the one in this pack?</string>
     <string name="packs_sound_system">System key sound</string>

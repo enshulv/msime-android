@@ -4,11 +4,12 @@
  */
 package app.msime.android.data.custom
 
+import app.msime.android.settings.helpcodeLines
+import app.msime.android.settings.readHelpcodeRows
+import java.io.File
 import java.io.InputStream
 
 data class TableEntry(val name: String, val displayName: String)
-
-private class TableText(val characters: Int, val skipped: List<Int>)
 
 class HelpcodeLibrary(private val files: CustomFiles) {
     fun list(): List<TableEntry> = files.names().map { name ->
@@ -21,13 +22,20 @@ class HelpcodeLibrary(private val files: CustomFiles) {
 
     fun delete(name: String): Boolean = files.delete(name)
 
+    fun put(name: String, bytes: ByteArray): Boolean = files.write(name, bytes)
+
+    fun adopt(name: String, bytes: ByteArray, write: (File, ByteArray) -> Unit) {
+        val target = files.target(name)
+        if (!target.exists()) write(target, bytes)
+    }
+
     fun import(fileName: String, input: InputStream, replace: Boolean): Import {
         val name = CustomName.fromFileName(fileName) ?: return Import.BadName
         return readImport(input, MAX_BYTES) { bytes -> store(name, bytes, replace) }
     }
 
     private fun store(name: String, bytes: ByteArray, replace: Boolean): Import {
-        val table = parse(bytes)
+        val table = readHelpcodeRows(bytes)
         return when {
             table.characters == 0 -> Import.Rejected(listOf(ImportProblem.NoTableLine(table.skipped)))
 
@@ -40,29 +48,8 @@ class HelpcodeLibrary(private val files: CustomFiles) {
         }
     }
 
-    private fun lines(bytes: ByteArray): List<String> =
-        String(bytes, Charsets.UTF_8).removePrefix("\uFEFF").split('\n').map { it.removeSuffix("\r") }
-
-    private fun parse(bytes: ByteArray): TableText {
-        val characters = HashSet<String>()
-        val skipped = ArrayList<Int>()
-        lines(bytes).forEachIndexed { index, line ->
-            if (line.isEmpty() || line.startsWith("#")) return@forEachIndexed
-            val character = line.substringBefore('=', "")
-            val code = line.substringAfter('=', "").take(CODE_LENGTH)
-            val single = character.isNotEmpty() && character.codePointCount(0, character.length) == 1 &&
-                '\uFFFD' !in character
-            if (single && code.isNotEmpty() && code.all { it in 'a'..'z' }) {
-                characters.add(character)
-            } else {
-                skipped.add(index + 1)
-            }
-        }
-        return TableText(characters.size, skipped)
-    }
-
     private fun title(bytes: ByteArray): String? {
-        val header = lines(bytes).takeWhile { it.startsWith("#") }
+        val header = helpcodeLines(bytes).takeWhile { it.startsWith("#") }
         return listOf("name", "name_en").firstNotNullOfOrNull { field ->
             val pattern = Regex("#\\s*$field\\s*[:：](.*)")
             header.firstNotNullOfOrNull { pattern.matchEntire(it)?.groupValues?.get(1)?.trim() }
@@ -72,6 +59,5 @@ class HelpcodeLibrary(private val files: CustomFiles) {
 
     companion object {
         const val MAX_BYTES = 5 * 1024 * 1024
-        private const val CODE_LENGTH = 2
     }
 }

@@ -4,8 +4,10 @@ import android.content.SharedPreferences
 import app.msime.android.clipboard.ClipboardHistory
 import app.msime.android.data.AppModeRepository
 import app.msime.android.data.CustomTranslations
+import app.msime.android.data.custom.helpcodeTables
 import app.msime.android.data.statistics.StatisticsStore
 import app.msime.android.settings.AsrProvider
+import app.msime.android.settings.CustomSchemeChoice
 import app.msime.android.settings.MAX_OWN_FILE_JSON_ELEMENTS
 import app.msime.android.settings.RecentItems
 import app.msime.android.settings.ReleasedEdition
@@ -109,6 +111,7 @@ private const val GLOBAL_MODE = "global"
 private const val LANGUAGE_CHOICE_ADOPTED = "language_choice_adopted"
 private const val IN_FLIGHT = "upgrade-in-flight"
 private const val CLOSED_BY_FAILURE = "closed_by_failure"
+internal const val HELPCODE_COPIES_SETTLED = "helpcode_copies_settled"
 private val AT_START = setOf(Category.SETTINGS, Category.RECENTS, Category.APP_MODES)
 
 internal fun keepsFailedKinds(state: SharedPreferences): Boolean = Category.values().any {
@@ -390,6 +393,18 @@ class LegacyUpgrade internal constructor(
                 check(write(values, emptyMap()))
             }
         }
+    }
+
+    fun settleHelpcodeCopies() {
+        val waiting = listOf(Category.SETTINGS, Category.HELPCODES, Category.PACKS).any { !done(it) }
+        if (waiting || state.getBoolean(HELPCODE_COPIES_SETTLED, false)) return
+        val chosenThere = if (legacy.present()) chosenHelpcodePacks(legacy) ?: return else emptySet()
+        val inUse = chosenThere.map { CustomSchemeChoice.PREFIX + it } + listOfNotNull(
+            settings.getString(SettingKeys.HelpcodeQuanpinHelpcodeSchema.STORAGE, null),
+            settings.getString(SettingKeys.HelpcodeShuangpinHelpcodeSchema.STORAGE, null)
+        )
+        runCatching { dropSpareHelpcodeCopies(files, legacy.helpcodes, inUse.toSet()) }
+            .onSuccess { state.edit().putBoolean(HELPCODE_COPIES_SETTLED, true).commit() }
     }
 
     fun prepare(): List<Prepared> = synchronized(ONE_AT_A_TIME) { collect() }
@@ -857,9 +872,9 @@ class LegacyUpgrade internal constructor(
     }
 
     private fun helpcodes(): Prepared {
-        val target = File(files, "helpcode/custom")
-        copyHelpcodes(legacy.helpcodes, target)
-        val broken = copyHelpcodePacks(legacy.helpcodePacks, target)
+        val library = helpcodeTables(files)
+        copyHelpcodes(legacy.helpcodes, library)
+        val broken = copyHelpcodePacks(legacy.helpcodePacks, library)
         if (broken > 0) list(listOf(Note(NoteKind.BROKEN_HELPCODE_PACK, broken)))
         return nothingToApply(Category.HELPCODES)
     }

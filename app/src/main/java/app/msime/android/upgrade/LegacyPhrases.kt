@@ -1,11 +1,11 @@
 package app.msime.android.upgrade
 
+import app.msime.android.data.COMMON_PHRASE_CODE
 import app.msime.android.packs.PackPhrase
 import app.msime.android.settings.MAX_OWN_FILE_JSON_ELEMENTS
 import app.msime.android.settings.boundedJson
 import org.json.JSONObject
 
-private const val COMMON_CODE = "cyy"
 private const val COMMON_WEIGHT = 10
 
 internal fun planShortcutPhrases(operations: List<Operation>): List<String> =
@@ -33,4 +33,4 @@ internal fun planCommonPhrases(file: String, factory: Set<String>, seeded: Set<S
 internal fun planCommonPhrases(texts: List<String>): List<String> = texts
     .filter { it.isNotEmpty() }
     .distinct()
-    .map { record("phrase", COMMON_CODE, it, COMMON_WEIGHT, 0) }
+    .map { record("phrase", COMMON_PHRASE_CODE, it, COMMON_WEIGHT, 0) }

@@ -7,6 +7,8 @@ package app.msime.android.data
 import android.content.Context
 import app.msime.android.core.MsimeEngine
 
+const val COMMON_PHRASE_CODE = "cyy"
+
 private const val PAGE = 200
 private const val SHARED_PHRASE_WEIGHT = -1_000_000
 

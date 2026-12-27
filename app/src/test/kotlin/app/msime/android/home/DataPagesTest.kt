@@ -31,6 +31,11 @@ class DataPagesTest {
         assertTrue("清除用户数据" in screen)
     }
 
+    @Test
+    fun theBackupPageSaysPacksAreNotInBackups() {
+        assertTrue("备份里不含「我的插件」里的插件包。" in backup().screen())
+    }
+
     private fun clearUserData(): BackupActivity {
         val page = backup()
         page.tap("清除用户数据")

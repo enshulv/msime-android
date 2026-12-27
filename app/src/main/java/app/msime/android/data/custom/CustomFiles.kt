@@ -57,6 +57,8 @@ class CustomFiles(private val directory: File, private val extension: String) {
         .filter(CustomName::valid)
         .sorted()
 
+    fun target(name: String): File = File(directory, "$name.$extension")
+
     fun exists(name: String): Boolean = file(name)?.isFile == true
 
     fun size(name: String): Long = file(name)?.length() ?: 0
