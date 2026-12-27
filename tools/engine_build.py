@@ -6,15 +6,18 @@ import subprocess
 import tempfile
 
 COPIED = ("engine", "tests", "tools", "contracts", "app/src/main/assets", "app/src/main/java", "app/src/main/cpp",
-          "app/src/test/resources")
+          "app/src/test/resources", "app/build.gradle.kts", "licenses", "LICENSE", "NOTICE.md")
 
 
 def copy_tree(root, destination, parts=COPIED):
     ignore = shutil.ignore_patterns("build", ".cxx", ".gradle", "__pycache__")
     for part in parts:
-        source = os.path.join(root, part)
+        source, target = os.path.join(root, part), os.path.join(destination, part)
         if os.path.isdir(source):
-            shutil.copytree(source, os.path.join(destination, part), ignore=ignore, dirs_exist_ok=True)
+            shutil.copytree(source, target, ignore=ignore, dirs_exist_ok=True)
+        elif os.path.isfile(source):
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            shutil.copy2(source, target)
 
 
 def run_tests(tree, flags="", extra_environment=None):
