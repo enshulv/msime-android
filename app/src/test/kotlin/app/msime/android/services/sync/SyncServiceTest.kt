@@ -1,14 +1,7 @@
 package app.msime.android.services.sync
 
-import org.robolectric.shadows.ShadowLooper
-import app.msime.android.home.tap
-import app.msime.android.home.screen
-import app.msime.android.home.dialogText
-import app.msime.android.home.dialog
-import app.msime.android.home.decline
-import app.msime.android.home.confirm
-import android.text.format.Formatter
 import android.content.Context
+import android.text.format.Formatter
 import app.msime.android.core.MsimeEngine
 import app.msime.android.credentials.CredentialStatus
 import app.msime.android.credentials.CredentialStore
@@ -28,8 +21,14 @@ import app.msime.android.data.backup.Written
 import app.msime.android.engine.Departure
 import app.msime.android.engine.leave
 import app.msime.android.home.SyncActivity
+import app.msime.android.home.confirm
+import app.msime.android.home.decline
 import app.msime.android.home.describeSync
 import app.msime.android.home.describeUpload
+import app.msime.android.home.dialog
+import app.msime.android.home.dialogText
+import app.msime.android.home.screen
+import app.msime.android.home.tap
 import app.msime.android.ime.DownloadedLanguageModel
 import app.msime.android.ime.LanguageModelFeature
 import app.msime.android.ime.TINY_LANGUAGE_MODEL
@@ -78,6 +77,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
 
 private class DavServer : AutoCloseable {
     val files = java.util.concurrent.ConcurrentHashMap<String, ByteArray>()
@@ -327,6 +327,10 @@ class SyncServiceTest {
 
         assertEquals(Written(modelsFailed = 1), (outcome as SyncOutcome.Done).value)
         assertEquals(1, service.lastFailure()?.modelsFailed)
+        sharedService.set(SyncServices, RuntimeEnvironment.getApplication() as Context to service)
+        val page = Robolectric.buildActivity(SyncActivity::class.java).setup().get()
+        assertTrue("${page.screen()}", page.says("设置和词库已经上传，有 1 项"))
+        assertFalse("${page.screen()}", page.says("自动上传失败"))
         val (done, _) = restoredOnANewPhone(includeModels = true)
         assertEquals(emptyList<RestoreStep>(), done.failed)
         assertEquals(ModelCounts(), done.models)
@@ -448,7 +452,7 @@ class SyncServiceTest {
 
         decline()
 
-        assertTrue("${page.screen()}", page.says("远端里本机没装的会被删掉"))
+        assertTrue("${page.screen()}", page.says("在本机删掉过的模型"))
     }
 
     @Test

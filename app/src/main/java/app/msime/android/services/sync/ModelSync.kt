@@ -2,6 +2,7 @@ package app.msime.android.services.sync
 
 import app.msime.android.data.backup.BackupScratch
 import app.msime.android.data.backup.ModelCounts
+import app.msime.android.resources.Held
 import app.msime.android.services.ModelBackup
 import app.msime.android.services.ModelInstall
 import java.io.File
@@ -37,27 +38,34 @@ internal class ModelSync(
 ) {
     fun upload(device: String, allowed: () -> Boolean): Int {
         if (!allowed()) return 0
-        val installed = models.installed()
         val directory = directory(device)
-        val listing = store.list(directory) as? Remote.Ok ?: return installed.size
+        val listing = store.list(directory) as? Remote.Ok ?: return models.ids.count { installed(models.held(it)) }
         val stored = listing.value.mapNotNull { entry -> RemoteModel.parse(entry.name)?.let { Stored(it, entry.size) } }
         var failed = 0
-        for (id in installed) {
+        for (id in models.ids) {
             if (cancelled() || !allowed()) return failed
-            val current = try {
-                send(id, directory, stored)
-            } catch (e: IOException) {
-                null
-            }
-            if (current == null) {
-                failed++
-            } else {
-                stored.filter { it.model.id == id && it.model.name != current }.forEach { drop(directory, it) }
+            val mine = stored.filter { it.model.id == id }
+            when (val held = models.held(id)) {
+                is Held.Usable -> {
+                    val current = send(held, id, directory, mine, allowed)
+                    if (current != null) {
+                        mine.filter { it.model.name != current }.forEach { drop(directory, it) }
+                    } else if (allowed()) {
+                        failed++
+                    }
+                }
+
+                is Held.Deleted -> if (held.downloadable) mine.forEach { drop(directory, it) }
+
+                Held.Broken -> failed++
+
+                Held.Absent -> if (mine.isNotEmpty()) failed++
             }
         }
-        stored.filter { it.model.id !in installed }.forEach { drop(directory, it) }
         return failed
     }
+
+    private fun installed(held: Held) = held is Held.Usable || held is Held.Broken
 
     fun restore(device: String, proceed: (bytes: Long) -> Boolean = { true }): ModelCounts {
         val directory = directory(device)
@@ -66,22 +74,31 @@ internal class ModelSync(
             .map { entry -> entry to RemoteModel.parse(entry.name)?.takeIf { models.knows(it.id) } }
             .partition { it.second != null }
         val versions = known.map { (entry, model) -> Stored(checkNotNull(model), entry.size) }.groupBy { it.model.id }
-        val wanted = versions.filterKeys { !models.present(it) && !models.busy(it) }
+        val missing = versions.filterKeys { !models.present(it) }
+        val wanted = missing.filterKeys { !models.busy(it) }
             .values.sumOf { copies -> copies.filter(::usable).maxOfOrNull { it.model.bytes } ?: 0L }
         if (wanted > 0 && !proceed(wanted)) return ModelCounts()
-        return versions.entries.fold(ModelCounts(unknown = unknown.size)) { counts, (id, stored) ->
+        return missing.entries.fold(ModelCounts(unknown = unknown.size)) { counts, (id, stored) ->
             counts + restoreOne(id, directory, stored).counts
         }
     }
 
-    private fun send(id: String, directory: String, stored: List<Stored>): String? {
-        val content = models.fingerprint(id) ?: return null
-        stored.firstOrNull { it.model.id == id && it.model.content == content && it.whole }
-            ?.let { return it.model.name }
-        return scratch.withTemporaryFile { archive ->
-            models.pack(id, archive)
-            val name = RemoteModel(id, content, archive.length()).name
-            name.takeIf { store.upload("$directory/$name", archive) is Remote.Ok }
+    private fun send(
+        held: Held.Usable,
+        id: String,
+        directory: String,
+        mine: List<Stored>,
+        allowed: () -> Boolean
+    ): String? {
+        mine.firstOrNull { it.model.content == held.content && it.whole }?.let { return it.model.name }
+        return try {
+            scratch.withTemporaryFile { archive ->
+                models.pack(held, archive)
+                val name = RemoteModel(id, held.content, archive.length()).name
+                name.takeIf { store.upload("$directory/$name", archive, allowed) is Remote.Ok }
+            }
+        } catch (e: IOException) {
+            null
         }
     }
 
@@ -90,7 +107,6 @@ internal class ModelSync(
     }
 
     private fun restoreOne(id: String, directory: String, versions: List<Stored>): ModelInstall {
-        if (models.present(id)) return ModelInstall.DONE
         if (models.busy(id)) return ModelInstall.BUSY
         var result = ModelInstall.FAILED
         for (stored in versions) {

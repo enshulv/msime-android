@@ -32,6 +32,19 @@ private const val STAGING = "staging"
 private const val CONTENT = "content"
 private const val BUNDLE = "bundle"
 private const val LICENCE_FILE = "COPYING"
+private const val DELETED = "deleted"
+private const val DOWNLOADABLE = "downloadable"
+private const val OWN = "own"
+
+sealed interface Held {
+    class Usable(val files: List<File>, val content: String) : Held
+
+    object Broken : Held
+
+    class Deleted(val downloadable: Boolean) : Held
+
+    object Absent : Held
+}
 
 private class Counted(input: InputStream, private val consumed: (Long) -> Unit) : FilterInputStream(input) {
     private var total = 0L
@@ -79,7 +92,6 @@ class OptionalResources(
     private data class Stamp(val path: String, val bytes: Long, val modified: Long)
 
     private val verdicts = ConcurrentHashMap<Stamp, Boolean>()
-    private val fingerprints = ConcurrentHashMap<Stamp, String>()
     private val running = ConcurrentHashMap<String, Job>()
     private val listeners = ConcurrentHashMap<String, CopyOnWriteArrayList<() -> Unit>>()
     private val commit = Any()
@@ -120,20 +132,65 @@ class OptionalResources(
         return matches
     }
 
-    fun usableFiles(id: String): List<File> {
-        val spec = spec(id)
-        val ready = ready(id) ?: return emptyList()
-        if (spec.verifiedBeforeLoad && !verify(id, ready.file(spec.requiredFiles.first()))) return emptyList()
-        return ready.directory.listFiles().orEmpty().filter { it.isFile }.sortedBy { it.name }
+    fun held(id: String): Held {
+        val record = File(directory(id), CURRENT)
+        if (!record.exists()) {
+            val deleted = File(directory(id), DELETED)
+            return if (deleted.exists()) Held.Deleted(deleted.readText() == DOWNLOADABLE) else Held.Absent
+        }
+        val ready = ready(id) ?: return Held.Broken
+        return try {
+            usable(spec(id), ready, record.readLines())
+        } catch (e: IOException) {
+            Held.Broken
+        }
     }
 
-    fun fingerprint(id: String): String? {
-        val files = usableFiles(id).ifEmpty { return null }
-        val listed = files.joinToString("") { file ->
-            "${file.name}:${fingerprints.computeIfAbsent(stamp(file)) { digest(file.inputStream()) }}\n"
-        }
-        return digest(listed.byteInputStream())
+    fun contentId(digests: Map<String, String>): String = digest(
+        digests.entries.sortedBy { it.key }.joinToString("") { "${it.key}:${it.value}\n" }.byteInputStream()
+    )
+
+    private fun usable(spec: ResourceSpec, ready: ReadyResource, record: List<String>): Held {
+        val files = ready.directory.listFiles().orEmpty().filter { it.isFile }
+        val digests = files.associate { it.name to digest(it.inputStream()) }
+        val content = contentId(digests)
+        val installed = record.getOrNull(2)
+        if (installed != null) return if (installed == content) Held.Usable(files, content) else Held.Broken
+        if (!vouchedFor(spec, ready, digests)) return Held.Broken
+        adoptRecord(spec, ready, content, digests)
+        return Held.Usable(files, content)
     }
+
+    private fun vouchedFor(spec: ResourceSpec, ready: ReadyResource, digests: Map<String, String>): Boolean {
+        val first = spec.requiredFiles.first()
+        val unpack = spec.unpack
+        return when {
+            spec.importRule == ImportRule.PASSES_CHECK -> opens(spec, ready.file(first))
+            unpack is Unpack.Single -> digests[first] == spec.sha256
+            unpack is Unpack.TarBz2 -> unpack.fileNames.all { digests[it] == unpack.digests[it] }
+            else -> opens(spec, ready.file(first))
+        }
+    }
+
+    private fun opens(spec: ResourceSpec, file: File): Boolean = try {
+        spec.check(file)
+    } catch (e: RuntimeException) {
+        false
+    }
+
+    private fun adoptRecord(spec: ResourceSpec, ready: ReadyResource, content: String, digests: Map<String, String>) {
+        val pinned = spec.importRule == ImportRule.MATCHES_DIGEST || digests[spec.requiredFiles.first()] == spec.sha256
+        synchronized(commit) {
+            val record = File(directory(spec.id), CURRENT)
+            if (record.readLines().firstOrNull() != ready.directory.name) return
+            val pending = File(directory(spec.id), "$STAGING-record")
+            pending.writeText(recordOf(spec, ready.directory.name, ready.version, content, pinned))
+            Files.move(pending.toPath(), record.toPath(), StandardCopyOption.ATOMIC_MOVE)
+        }
+    }
+
+    private fun recordOf(spec: ResourceSpec, generation: String, version: String, content: String, pinned: Boolean) =
+        "$generation\n$version\n$content\n${if (pinned && spec.url != null) DOWNLOADABLE else OWN}\n"
 
     fun fileNames(id: String): List<String> = when (val unpack = spec(id).unpack) {
         is Unpack.Single -> listOf(unpack.fileName)
@@ -252,7 +309,7 @@ class OptionalResources(
             if (!fits) return InstallResult.TOO_LARGE
             if (sha256(to, job) != layout.digests[name]) return InstallResult.DIGEST_MISMATCH
         }
-        return seal(spec, content, staging, job)
+        return seal(spec, content, staging, job, pinned = true)
     }
 
     fun cancel(id: String) {
@@ -262,13 +319,38 @@ class OptionalResources(
     fun delete(id: String) {
         val removed = synchronized(commit) {
             cancel(id)
+            val downloadable = downloadable(spec(id))
             val installed = File(directory(id), CURRENT).delete()
             directory(id).listFiles()?.forEach {
-                if (it.name.startsWith(GENERATION) || !running.containsKey(id)) it.deleteRecursively()
+                val stale = it.name.startsWith(GENERATION) || !running.containsKey(id)
+                if (stale && it.name != DELETED) it.deleteRecursively()
+            }
+            if (installed) {
+                directory(id).mkdirs()
+                File(directory(id), DELETED).writeText(if (downloadable) DOWNLOADABLE else OWN)
             }
             installed
         }
         if (removed) tell(id)
+    }
+
+    private fun downloadable(spec: ResourceSpec): Boolean {
+        if (spec.importRule == ImportRule.MATCHES_DIGEST) return true
+        return try {
+            val record = File(directory(spec.id), CURRENT).readLines()
+            when (record.getOrNull(3)) {
+                DOWNLOADABLE -> true
+
+                OWN -> false
+
+                else ->
+                    spec.url != null && spec.unpack is Unpack.Single &&
+                        ready(spec.id)?.file(spec.requiredFiles.first())?.let { digest(it.inputStream()) } ==
+                        spec.sha256
+            }
+        } catch (e: IOException) {
+            false
+        }
     }
 
     private fun spec(id: String) = requireNotNull(catalog.firstOrNull { it.id == id }) { "unknown resource $id" }
@@ -278,7 +360,7 @@ class OptionalResources(
     private fun sweep(home: File) {
         val record = File(home, CURRENT)
         val kept = if (!record.exists()) {
-            emptySet()
+            setOf(DELETED)
         } else {
             val generation = try {
                 record.readLines().firstOrNull()
@@ -348,6 +430,7 @@ class OptionalResources(
     private fun publish(spec: ResourceSpec, incoming: File, staging: File, job: Job): InstallResult {
         val content = File(staging, CONTENT)
         if (!content.mkdirs()) return InstallResult.STORAGE
+        val pinned = spec.importRule == ImportRule.MATCHES_DIGEST || sha256(incoming, job) == spec.sha256
         val length = incoming.length()
         job.unpacking(length, length * 2)
         val failure = when (val unpack = spec.unpack) {
@@ -355,23 +438,35 @@ class OptionalResources(
             is Unpack.Zip -> unpack(unpack, incoming, content, spec.sizeLimit, job)
             is Unpack.TarBz2 -> unpack(unpack, incoming, content, spec.sizeLimit, job)
         }
-        return failure ?: seal(spec, content, staging, job)
+        return failure ?: seal(spec, content, staging, job, pinned)
     }
 
-    private fun seal(spec: ResourceSpec, content: File, staging: File, job: Job): InstallResult {
+    private fun seal(spec: ResourceSpec, content: File, staging: File, job: Job, pinned: Boolean): InstallResult {
         if (!spec.requiredFiles.all { File(content, it).isFile }) return InstallResult.INVALID
         if (!spec.check(File(content, spec.requiredFiles.first()))) return InstallResult.INVALID
+        val files = content.listFiles().orEmpty().filter { it.isFile }
+        val installed = contentId(files.associate { it.name to digest(it.inputStream(), job::stopIfCancelled) })
         return synchronized(commit) {
-            if (job.cancellation.cancelled) InstallResult.CANCELLED else switchTo(spec, content, staging)
+            if (job.cancellation.cancelled) {
+                InstallResult.CANCELLED
+            } else {
+                switchTo(spec, content, staging, installed, pinned)
+            }
         }
     }
 
-    private fun switchTo(spec: ResourceSpec, content: File, staging: File): InstallResult {
+    private fun switchTo(
+        spec: ResourceSpec,
+        content: File,
+        staging: File,
+        installed: String,
+        pinned: Boolean
+    ): InstallResult {
         val home = directory(spec.id)
         val generation = File(home, "$GENERATION${System.nanoTime()}")
         Files.move(content.toPath(), generation.toPath())
         val record = File(staging, CURRENT)
-        record.writeText("${generation.name}\n${spec.version}\n")
+        record.writeText(recordOf(spec, generation.name, spec.version, installed, pinned))
         Files.move(record.toPath(), File(home, CURRENT).toPath(), StandardCopyOption.ATOMIC_MOVE)
         val kept = setOf(CURRENT, generation.name, staging.name)
         home.listFiles()?.filterNot { it.name in kept }?.forEach { it.deleteRecursively() }

@@ -40,7 +40,7 @@ internal interface ReadableStore {
 }
 
 internal interface RemoteStore : ReadableStore {
-    fun upload(path: String, source: File): Remote<Unit>
+    fun upload(path: String, source: File, proceed: () -> Boolean = { true }): Remote<Unit>
 
     fun delete(path: String): Remote<Unit>
 

@@ -345,7 +345,7 @@ class OptionalResourcesTest {
         store.delete(ID)
 
         assertNull(store.ready(ID))
-        assertEquals(emptyList<String>(), files())
+        assertEquals(listOf("deleted"), files())
         assertEquals(1, told)
     }
 

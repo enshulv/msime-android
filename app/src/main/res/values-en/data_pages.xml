@@ -65,8 +65,8 @@
     <string name="sync_interval">Automatic upload interval (minutes, 0 for manual)</string>
     <string name="sync_keep">Snapshots to keep</string>
     <string name="sync_models">Keep models and dictionaries on the server</string>
-    <string name="sync_models_none">No downloadable models or dictionaries are installed. When on, installed ones are stored separately on the server, not inside snapshots; ones stored for this phone are deleted at the next upload.</string>
-    <string name="sync_models_note">%1$s of models and dictionaries are installed. When on, they are stored separately on the server, not inside snapshots, and are not sent again if already there; automatic upload sends them only on unmetered networks. Restore brings back settings and words first, then downloads them one by one. What you delete here is deleted from the server at the next upload. Turning this off leaves what is already stored there.</string>
+    <string name="sync_models_none">No downloadable models or dictionaries are installed. When on, installed ones are stored separately on the server, not inside snapshots; the server copies of ones you deleted here are removed at the next upload, except handwriting models you imported yourself.</string>
+    <string name="sync_models_note">%1$s of models and dictionaries are installed. When on, they are stored separately on the server, not inside snapshots, and are not sent again if already there; automatic upload sends them only on unmetered networks. Restore brings back settings and words first, then downloads them one by one. What you delete here is deleted from the server at the next upload, except handwriting models you imported yourself, which stay there. Turning this off leaves what is already stored there.</string>
     <string name="sync_uploaded_without_skins">Uploaded, but %1$d skins could not be read and are not in the snapshot.</string>
     <string name="sync_skins">Include skins in snapshots</string>
     <string name="sync_skins_note">Each skin with a photo adds about 0.5 MB, and every upload sends the whole package.</string>
@@ -149,7 +149,8 @@
     <string name="sync_models_download">Download now</string>
     <string name="sync_models_skip">Settings and words only</string>
     <string name="sync_models_later">Models and dictionaries were not downloaded. On an unmetered network, tap “Refresh devices” on this page and restore “%1$s” again to download them; you can also download them one by one under Dictionaries and models.</string>
-    <string name="sync_models_later_self">Models and dictionaries were not downloaded. This is this phone’s own snapshot: the next model upload deletes from the server what is not installed here. To get them from the server, restore again now and choose “Download now”; you can also download them one by one under Dictionaries and models.</string>
+    <string name="sync_models_later_self">Models and dictionaries were not downloaded. This is this phone’s own snapshot: models you have deleted here are also deleted from the server at the next upload. To get them from the server, restore again now and choose “Download now”; you can also download them one by one under Dictionaries and models.</string>
     <string name="sync_models_downloading">Downloading models and dictionaries…</string>
     <string name="backup_models_done">Models and dictionaries are downloaded and installed.</string>
+    <string name="sync_last_models_failure">Last automatic upload (%1$s): settings and words were uploaded; %2$d models or dictionaries were not.</string>
 </resources>

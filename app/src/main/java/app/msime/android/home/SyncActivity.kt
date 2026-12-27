@@ -56,11 +56,15 @@ class SyncActivity : DataPage(R.string.sync_title) {
         action(actions, R.string.sync_devices) { refresh() }
         service.lastFailure()?.let {
             val time = DateFormat.getDateTimeInstance().format(Date(it.atMillis))
-            val reason = when {
-                it.needsConsent -> getString(R.string.consent_needed)
-                else -> it.modelsFailed?.let { count -> getString(R.string.sync_models_failed, count) } ?: it.reason
-            }
-            note(getString(R.string.sync_last_failure, time, reason))
+            val reason = if (it.needsConsent) getString(R.string.consent_needed) else it.reason
+            val models = it.modelsFailed
+            note(
+                if (models == null) {
+                    getString(R.string.sync_last_failure, time, reason)
+                } else {
+                    getString(R.string.sync_last_models_failure, time, models)
+                }
+            )
         }
     }
 

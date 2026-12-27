@@ -2,6 +2,7 @@ package app.msime.android.services
 
 import app.msime.android.data.backup.ModelCounts
 import app.msime.android.data.backup.ModelsPort
+import app.msime.android.resources.Held
 import app.msime.android.resources.InstallResult
 import app.msime.android.resources.OptionalResources
 import app.msime.android.resources.ResourceState
@@ -9,6 +10,8 @@ import app.msime.android.resources.Unpack
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
+import java.security.DigestInputStream
+import java.security.MessageDigest
 import java.util.zip.ZipEntry
 import java.util.zip.ZipException
 import java.util.zip.ZipFile
@@ -24,32 +27,36 @@ enum class ModelInstall(val counts: ModelCounts) {
 class ModelBackup(private val resources: OptionalResources) : ModelsPort {
     fun installedBytes(): Long = resources.catalog.sumOf { resources.sizeBytes(it.id) }
 
-    fun installed(): List<String> = resources.catalog.map { it.id }.filter { resources.ready(it) != null }
+    val ids: List<String> get() = resources.catalog.map { it.id }
 
     fun knows(id: String): Boolean = resources.catalog.any { it.id == id }
 
-    fun present(id: String): Boolean = resources.usableFiles(id).isNotEmpty()
+    fun present(id: String): Boolean = held(id) is Held.Usable
+
+    fun held(id: String): Held = resources.held(id)
 
     fun busy(id: String): Boolean = resources.state(id).let {
         it is ResourceState.Downloading || it is ResourceState.Unpacking
     }
 
-    fun fingerprint(id: String): String? = resources.fingerprint(id)
-
     fun unpackedLimit(id: String): Long = resources.unpackedLimit(id)
 
     fun installCopies(id: String): Int = resources.installCopies(id)
 
-    fun pack(id: String, target: File) {
+    fun pack(model: Held.Usable, target: File) {
+        val written = mutableMapOf<String, String>()
         target.outputStream().use { file ->
             ZipOutputStream(file).use { zip ->
-                for (source in resources.usableFiles(id)) {
+                for (source in model.files) {
                     zip.putNextEntry(ZipEntry(source.name))
-                    source.inputStream().use { it.copyTo(zip) }
+                    val digest = MessageDigest.getInstance("SHA-256")
+                    DigestInputStream(source.inputStream(), digest).use { it.copyTo(zip) }
+                    written[source.name] = digest.digest().joinToString("") { "%02x".format(it) }
                     zip.closeEntry()
                 }
             }
         }
+        if (resources.contentId(written) != model.content) throw IOException("changed while packing")
     }
 
     fun unpackedBytes(id: String, archive: File): Long = ZipFile(archive).use { zip ->

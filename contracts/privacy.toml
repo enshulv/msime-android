@@ -126,8 +126,8 @@ why = "下载到文件与发送请求体"
 
 [[exempt]]
 file = "resources/OptionalResources"
-functions = ["download", "import", "installUnpacked"]
-why = "按需下载与导入的资源"
+functions = ["download", "import", "installUnpacked", "held", "delete"]
+why = "按需下载、导入与删除的资源，以及安装与删除记录"
 
 [[exempt]]
 file = "resources/TarBz2"

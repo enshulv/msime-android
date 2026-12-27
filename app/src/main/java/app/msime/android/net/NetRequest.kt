@@ -7,7 +7,8 @@ sealed interface NetBody {
 
     class Bytes(val bytes: ByteArray, override val contentType: String?) : NetBody
 
-    class FromFile(val file: File, override val contentType: String?) : NetBody
+    class FromFile(val file: File, override val contentType: String?, val proceed: () -> Boolean = { true }) :
+        NetBody
 }
 
 class Stall(val windowMillis: Long, val minimumBytes: Long)

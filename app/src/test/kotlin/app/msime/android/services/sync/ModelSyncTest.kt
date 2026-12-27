@@ -1,8 +1,11 @@
 package app.msime.android.services.sync
 
+import app.msime.android.data.backup.BackupArchive
+import app.msime.android.data.backup.BackupFile
 import app.msime.android.data.backup.ModelCounts
 import app.msime.android.net.FakeServer
 import app.msime.android.net.save
+import app.msime.android.resources.Held
 import app.msime.android.resources.OptionalResources
 import app.msime.android.resources.ResourceState
 import app.msime.android.services.ModelBackup
@@ -10,10 +13,13 @@ import app.msime.android.services.Models
 import app.msime.android.services.place
 import app.msime.android.services.text
 import java.io.File
+import java.io.IOException
 import java.net.URLDecoder
+import java.nio.file.Files
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -110,13 +116,222 @@ class ModelSyncTest {
         phone.place(HANDWRITING, "model" to "strokes written later")
         phone.delete(OTHER)
         val failing = object : RemoteStore by remote.store {
-            override fun upload(path: String, source: File): Remote<Unit> = Remote.Failed(507, "full", null)
+            override fun upload(path: String, source: File, proceed: () -> Boolean): Remote<Unit> =
+                Remote.Failed(507, "full", null)
         }
 
         assertEquals(1, sync(phone, failing).upload(SELF) { true })
 
         assertEquals(old, heldFor(HANDWRITING))
         assertTrue(held().none { "/$OTHER." in it })
+    }
+
+    private fun brokenInstall(id: String, damage: (OptionalResources, File) -> Unit) {
+        remote.files.clear()
+        val root = scratch()
+        val phone = models.store(root)
+        for ((resource, files) in mapOf(
+            OTHER to listOf("phrases.msd" to models.phrases),
+            HANDWRITING to listOf("model" to "strokes of mine", "COPYING" to "licence")
+        )) {
+            phone.place(resource, *files.toTypedArray())
+        }
+        assertEquals(0, upload(phone))
+        val stored = remote.files.getValue(heldFor(id))
+        val path = heldFor(id)
+        damage(phone, root.resolve(id))
+
+        assertEquals(1, upload(models.store(root)))
+
+        assertTrue("$id ${held()}", remote.files[path]?.contentEquals(stored) == true)
+        assertEquals(2, held().size)
+    }
+
+    private fun OptionalResources.overwrite(id: String, name: String, text: String) =
+        ready(id)!!.file(name).writeText(text)
+
+    @Test
+    fun aHandwritingModelTheEngineCanNoLongerOpenKeepsTheStoredCopy() =
+        brokenInstall(HANDWRITING) { phone, _ -> phone.overwrite(HANDWRITING, "model", "garbage") }
+
+    @Test
+    fun aHandwritingModelThatChangedOnDiskButStillOpensKeepsTheStoredCopy() =
+        brokenInstall(HANDWRITING) { phone, _ -> phone.overwrite(HANDWRITING, "model", "strokes gone wrong") }
+
+    @Test
+    fun aPinnedFileWithOneByteChangedKeepsTheStoredCopy() =
+        brokenInstall(OTHER) { phone, _ -> phone.overwrite(OTHER, "phrases.msd", "phraseZ") }
+
+    @Test
+    fun aMissingModelFileKeepsTheStoredCopy() =
+        brokenInstall(HANDWRITING) { phone, _ -> assertTrue(phone.ready(HANDWRITING)!!.file("model").delete()) }
+
+    @Test
+    fun anUnreadableInstallRecordKeepsTheStoredCopy() = brokenInstall(HANDWRITING) { _, home ->
+        val record = home.resolve("current")
+        assertTrue(record.delete() && record.resolve("x").mkdirs())
+    }
+
+    @Test
+    fun anEmptiedInstallRecordKeepsTheStoredCopy() =
+        brokenInstall(HANDWRITING) { _, home -> home.resolve("current").writeText("") }
+
+    @Test
+    fun aResourceThatVanishedWithoutBeingDeletedKeepsTheStoredCopy() =
+        brokenInstall(HANDWRITING) { _, home -> assertTrue(home.deleteRecursively()) }
+
+    @Test
+    fun aDeletedResourceThatCanBeDownloadedAgainLosesItsStoredCopy() {
+        val phone = models.full()
+        upload(phone)
+        phone.delete(SPEECH)
+
+        assertEquals(0, upload(phone))
+
+        assertTrue(held().none { "/$SPEECH." in it })
+    }
+
+    @Test
+    fun aDeletedHandwritingModelImportedByTheUserStaysStored() {
+        val root = scratch()
+        val phone = models.store(root)
+        phone.place(HANDWRITING, "model" to "strokes of mine", "COPYING" to "licence")
+        upload(phone)
+        val kept = held()
+        phone.delete(HANDWRITING)
+
+        assertEquals(0, upload(models.store(root)))
+
+        assertEquals(kept, held())
+    }
+
+    @Test
+    fun aStoredResourceThisVersionDoesNotKnowIsLeftAlone() {
+        val retired = "$DIRECTORY/retired-model.${"2".repeat(64)}.1.zip"
+        remote.files[retired] = ByteArray(1)
+
+        upload(models.full())
+
+        assertTrue(retired in remote.files)
+    }
+
+    @Test
+    fun anInstallFromBeforeContentWasRecordedIsCheckedThenRecorded() {
+        val root = scratch()
+        val phone = models.store(root)
+        phone.place(OTHER, "phrases.msd" to models.phrases)
+        phone.place(HANDWRITING, "model" to "strokes of mine")
+        for (id in listOf(OTHER, HANDWRITING)) {
+            val record = root.resolve("$id/current")
+            record.writeText(record.readLines().take(2).joinToString("") { "$it\n" })
+        }
+
+        assertEquals(0, upload(phone))
+
+        assertEquals(2, held().size)
+        assertEquals(4, root.resolve("$OTHER/current").readLines().size)
+    }
+
+    @Test
+    fun anUnrecordedInstallThatCannotBeVouchedForIsNotSent() {
+        val root = scratch()
+        val phone = models.store(root)
+        phone.place(OTHER, "phrases.msd" to models.phrases)
+        phone.place(HANDWRITING, "model" to "strokes of mine")
+        for (id in listOf(OTHER, HANDWRITING)) {
+            val record = root.resolve("$id/current")
+            record.writeText(record.readLines().take(2).joinToString("") { "$it\n" })
+        }
+        phone.overwrite(OTHER, "phrases.msd", "phraseZ")
+        phone.overwrite(HANDWRITING, "model", "garbage")
+
+        assertEquals(2, upload(phone))
+
+        assertEquals(emptySet<String>(), held())
+    }
+
+    @Test
+    fun aFileThatChangesBeforeItIsPackedIsNotSent() {
+        val phone = models.full()
+        val backup = ModelBackup(phone)
+        val model = backup.held(OTHER) as Held.Usable
+        phone.overwrite(OTHER, "phrases.msd", "phraseZ")
+
+        assertThrows(IOException::class.java) { backup.pack(model, scratch().resolve("a.zip")) }
+    }
+
+    @Test
+    fun anUploadStoppedHalfWayLeavesNothingAndIsNotCountedAsAFailure() {
+        var allowed = true
+        val stopping = object : RemoteStore by remote.store {
+            override fun upload(path: String, source: File, proceed: () -> Boolean): Remote<Unit> {
+                allowed = false
+                return if (proceed()) remote.store.upload(path, source, proceed) else Remote.Failed(null, "", null)
+            }
+        }
+
+        assertEquals(0, sync(models.full(), stopping).upload(SELF) { allowed })
+
+        assertEquals(emptySet<String>(), held())
+    }
+
+    @Test
+    fun aBodyIsNoLongerSentOnceItIsToldToStop() {
+        var received = 0
+        FakeServer { exchange ->
+            if (exchange.request.method == "PUT") received = exchange.request.body.size
+            exchange.respond(201)
+        }.use { server ->
+            val source = scratch().resolve("big").apply { writeBytes(ByteArray(3 shl 20)) }
+            var checks = 0
+            val store = WebDavStore.create("${server.url}/root", "", "msime-android", Sent()::send)!!
+
+            val result = store.upload("models/a", source) { ++checks < 3 }
+
+            assertTrue(result is Remote.Failed)
+            assertTrue("$received", received < source.length())
+        }
+    }
+
+    private fun assertClosedWhenTheDiskIsFull(write: (File) -> Unit) {
+        val full = File("/dev/full")
+        assumeTrue(full.exists())
+        fun open() = File("/proc/self/fd").listFiles().orEmpty()
+            .count { runCatching { Files.readSymbolicLink(it.toPath()).toString() }.getOrNull() == full.path }
+        val directory = scratch()
+        val before = open()
+
+        write(directory)
+
+        assertEquals(before, open())
+    }
+
+    private fun File.onAFullDisk() = apply { Files.createSymbolicLink(toPath(), File("/dev/full").toPath()) }
+
+    @Test
+    fun anArchiveThatCannotBeWrittenIsClosed() = assertClosedWhenTheDiskIsFull { directory ->
+        val content = directory.resolve("content").apply { writeBytes(ByteArray(1 shl 20)) }
+        directory.resolve("a.zip.part").onAFullDisk()
+
+        val written = BackupArchive().write(listOf(BackupFile("settings.json", content)), directory.resolve("a.zip"))
+
+        assertTrue(!written)
+    }
+
+    @Test
+    fun aModelPackThatCannotBeWrittenIsClosed() = assertClosedWhenTheDiskIsFull { directory ->
+        val backup = ModelBackup(models.full())
+        val model = backup.held(OTHER) as Held.Usable
+
+        assertThrows(IOException::class.java) { backup.pack(model, directory.resolve("a.zip").onAFullDisk()) }
+    }
+
+    @Test
+    fun aBundleThatCannotBeWrittenIsClosed() = assertClosedWhenTheDiskIsFull { directory ->
+        directory.resolve("model").writeText("strokes")
+        directory.resolve("bundle").onAFullDisk()
+
+        assertThrows(IOException::class.java) { models.store().installUnpacked(HANDWRITING, directory) }
     }
 
     @Test
