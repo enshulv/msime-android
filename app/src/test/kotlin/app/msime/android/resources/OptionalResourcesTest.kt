@@ -430,4 +430,21 @@ class OptionalResourcesTest {
             assertTrue(spec.id, spec.url?.startsWith("https://") != false)
         }
     }
+
+    @Test
+    fun aReadThatFailedIsNotRememberedAsADamagedFile() {
+        val file = File(folder.root, "model").apply { mkdirs() }
+        val length = file.length().toInt()
+        val modified = file.lastModified()
+        val content = ByteArray(length) { 7 }
+        val resources = store(single(content))
+        assertEquals(false, resources.verify(ID, file))
+
+        file.delete()
+        file.writeBytes(content)
+        file.setLastModified(modified)
+
+        assertEquals(length.toLong(), file.length())
+        assertEquals(true, resources.verify(ID, file))
+    }
 }

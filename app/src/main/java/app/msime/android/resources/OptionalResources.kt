@@ -104,14 +104,15 @@ class OptionalResources(
     }
 
     fun verify(id: String, file: File): Boolean {
-        val expected = spec(id).sha256
-        return verdicts.computeIfAbsent(stamp(file)) {
-            try {
-                digest(file.inputStream()) == expected
-            } catch (e: IOException) {
-                false
-            }
+        val stamp = stamp(file)
+        verdicts[stamp]?.let { return it }
+        val matches = try {
+            digest(file.inputStream()) == spec(id).sha256
+        } catch (e: IOException) {
+            return false
         }
+        verdicts[stamp] = matches
+        return matches
     }
 
     fun check(id: String) {
