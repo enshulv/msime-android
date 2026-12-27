@@ -13,7 +13,6 @@ class KeyboardLayout(
     val rowGapDp: Float,
     val columns: Int,
     val heightDp: Float,
-    val heightPerWidth: Float,
     val cornerHints: Boolean
 ) {
     fun place(
@@ -53,15 +52,15 @@ class KeyboardLayout(
 
         val ROMAJI = lettered(KeyboardLayouts::romaji)
 
-        val JIS = KeyboardLayout(KeyboardLayouts::jis, 4f, 3f, 8f, 12, 270f, 0f, false)
+        val JIS = KeyboardLayout(KeyboardLayouts::jis, 4f, 3f, 8f, 12, 270f, false)
 
         val NINE_KEY = compact(KeyboardLayouts::nineKey)
 
         val ZHUYIN = compact(KeyboardLayouts::zhuyin)
 
-        val DATE_TIME = grid(ModeKeyboardRows::dateTime)
+        val DATE_TIME = weighted(ModeKeyboardRows::dateTime)
 
-        val NUMBERS = grid(ModeKeyboardRows::numbers)
+        val NUMBERS = weighted(ModeKeyboardRows::numbers)
 
         val FIELD_NUMBER = weighted(ModeKeyboardRows::fieldNumber)
 
@@ -88,9 +87,7 @@ class KeyboardLayout(
         ): KeyboardLayout {
             val count = rows().size
             val heightDp = count * ROW_HEIGHT_DP + (count - 1) * rowGapDp
-            return KeyboardLayout(rows, sideInsetDp, 6f, rowGapDp, columns, heightDp, 0f, cornerHints)
+            return KeyboardLayout(rows, sideInsetDp, 6f, rowGapDp, columns, heightDp, cornerHints)
         }
-
-        fun grid(rows: () -> List<List<KeyboardLayouts.Key>>) = KeyboardLayout(rows, 6f, 6f, 10f, 0, 0f, 0.95f, false)
     }
 }

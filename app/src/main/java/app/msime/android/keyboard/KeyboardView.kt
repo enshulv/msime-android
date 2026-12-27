@@ -314,7 +314,7 @@ class KeyboardView : View {
             val screenH = resources.displayMetrics.heightPixels
             Math.round(screenH * keyboardHeightPercent / 100f)
         } else {
-            fitToScreen(Math.round(dp(layout.heightDp) + width * layout.heightPerWidth + dp(BOTTOM_INSET_DP)))
+            fitToScreen(Math.round(dp(layout.heightDp) + dp(BOTTOM_INSET_DP)))
         }
         setMeasuredDimension(width, height)
     }

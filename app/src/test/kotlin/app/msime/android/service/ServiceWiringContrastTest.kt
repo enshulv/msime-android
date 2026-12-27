@@ -288,8 +288,8 @@ class ServiceWiringContrastTest {
                 "lse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 。",
             "Punctuation(ascii=?) tap: screen=？ raw= shown=toolbar+keys layout=qwerty shift=f" +
                 "alse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ？",
-            "Punctuation(ascii=?) long: screen= raw= shown=toolbar+keys layout=qwerty shift=f" +
-                "alse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+            "Punctuation(ascii=?) long: screen=？ raw= shown=toolbar+keys layout=qwerty shift=" +
+                "false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ？",
             "Punctuation(ascii=?) left: screen=？ raw= shown=toolbar+keys layout=qwerty shift=" +
                 "false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ？",
             "Punctuation(ascii=?) right: screen=？ raw= shown=toolbar+keys layout=qwerty shift" +
@@ -298,8 +298,8 @@ class ServiceWiringContrastTest {
                 "lse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ？",
             "Literal(text=@) tap: screen=@ raw= shown=toolbar+keys layout=qwerty shift=false " +
                 "lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText @",
-            "Literal(text=@) long: screen= raw= shown=toolbar+keys layout=qwerty shift=false " +
-                "lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+            "Literal(text=@) long: screen=@ raw= shown=toolbar+keys layout=qwerty shift=false" +
+                " lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText @",
             "Literal(text=@) left: screen=@ raw= shown=toolbar+keys layout=qwerty shift=false" +
                 " lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText @",
             "Literal(text=@) right: screen=@ raw= shown=toolbar+keys layout=qwerty shift=fals" +
@@ -308,8 +308,8 @@ class ServiceWiringContrastTest {
                 "ang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText @",
             "Code(char=e) tap: screen=e raw=e shown=chip+bar+keys layout=qwerty shift=false l" +
                 "ang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
-            "Code(char=e) long: screen= raw= shown=toolbar+keys layout=qwerty shift=false lan" +
-                "g=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+            "Code(char=e) long: screen=e raw=e shown=chip+bar+keys layout=qwerty shift=false " +
+                "lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Code(char=e) left: screen=e raw=e shown=chip+bar+keys layout=qwerty shift=false " +
                 "lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Code(char=e) right: screen=e raw=e shown=chip+bar+keys layout=qwerty shift=false" +
@@ -318,8 +318,8 @@ class ServiceWiringContrastTest {
                 "ng=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Group(letters=abc) tap: screen=a raw=a shown=chip+bar+keys layout=qwerty shift=f" +
                 "alse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
-            "Group(letters=abc) long: screen= raw= shown=toolbar+keys layout=qwerty shift=fal" +
-                "se lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+            "Group(letters=abc) long: screen=a raw=a shown=chip+bar+keys layout=qwerty shift=" +
+                "false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Group(letters=abc) left: screen=a raw=a shown=chip+bar+keys layout=qwerty shift=" +
                 "false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Group(letters=abc) right: screen=c raw=c shown=chip+bar+keys layout=qwerty shift" +
@@ -328,8 +328,8 @@ class ServiceWiringContrastTest {
                 "lse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Separator tap: screen=‘ raw= shown=toolbar+keys layout=qwerty shift=false lang=0" +
                 " popup= panelText=菜单,收起,最近使用,表情 edits=commitText ‘",
-            "Separator long: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0" +
-                " popup= panelText=菜单,收起,最近使用,表情 edits=",
+            "Separator long: screen=‘ raw= shown=toolbar+keys layout=qwerty shift=false lang=" +
+                "0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ‘",
             "Separator left: screen=‘ raw= shown=toolbar+keys layout=qwerty shift=false lang=" +
                 "0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ‘",
             "Separator right: screen=‘ raw= shown=toolbar+keys layout=qwerty shift=false lang" +
@@ -398,8 +398,8 @@ class ServiceWiringContrastTest {
                 "up= panelText=菜单,收起,最近使用,表情 edits=key 66",
             "Shift tap: screen= raw= shown=toolbar+keys layout=qwerty shift=true lang=0 popup" +
                 "= panelText=菜单,收起,最近使用,表情 edits=",
-            "Shift long: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 pop" +
-                "up= panelText=菜单,收起,最近使用,表情 edits=",
+            "Shift long: screen= raw= shown=toolbar+keys layout=qwerty shift=true lang=0 popu" +
+                "p= panelText=菜单,收起,最近使用,表情 edits=",
             "Shift left: screen= raw= shown=toolbar+keys layout=qwerty shift=true lang=0 popu" +
                 "p= panelText=菜单,收起,最近使用,表情 edits=",
             "Shift right: screen= raw= shown=toolbar+keys layout=qwerty shift=true lang=0 pop" +
@@ -418,8 +418,8 @@ class ServiceWiringContrastTest {
                 "pup= panelText=菜单,收起,最近使用,表情 edits=",
             "Symbols tap: screen= raw= shown=toolbar+panel layout=qwerty shift=false lang=0 p" +
                 "opup= panelText=菜单,收起,最近使用,表情 edits=",
-            "Symbols long: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 p" +
-                "opup= panelText=菜单,收起,最近使用,表情 edits=",
+            "Symbols long: screen= raw= shown=toolbar+panel layout=qwerty shift=false lang=0 " +
+                "popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Symbols left: screen= raw= shown=toolbar+panel layout=qwerty shift=false lang=0 " +
                 "popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Symbols right: screen= raw= shown=toolbar+panel layout=qwerty shift=false lang=0" +
@@ -481,8 +481,8 @@ class ServiceWiringContrastTest {
                 "alse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你。",
             "Punctuation(ascii=?) tap: screen=你？ raw= shown=toolbar+keys layout=qwerty shift=" +
                 "false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你？",
-            "Punctuation(ascii=?) long: screen=ni raw=ni shown=chip+bar+keys layout=qwerty sh" +
-                "ift=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+            "Punctuation(ascii=?) long: screen=你？ raw= shown=toolbar+keys layout=qwerty shift" +
+                "=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你？",
             "Punctuation(ascii=?) left: screen=你？ raw= shown=toolbar+keys layout=qwerty shift" +
                 "=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你？",
             "Punctuation(ascii=?) right: screen=你？ raw= shown=toolbar+keys layout=qwerty shif" +
@@ -491,8 +491,8 @@ class ServiceWiringContrastTest {
                 "alse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你？",
             "Literal(text=@) tap: screen=你@ raw= shown=toolbar+keys layout=qwerty shift=false" +
                 " lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你@",
-            "Literal(text=@) long: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=f" +
-                "alse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+            "Literal(text=@) long: screen=你@ raw= shown=toolbar+keys layout=qwerty shift=fals" +
+                "e lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你@",
             "Literal(text=@) left: screen=你@ raw= shown=toolbar+keys layout=qwerty shift=fals" +
                 "e lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你@",
             "Literal(text=@) right: screen=你@ raw= shown=toolbar+keys layout=qwerty shift=fal" +
@@ -501,8 +501,8 @@ class ServiceWiringContrastTest {
                 "lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你@",
             "Code(char=e) tap: screen=nie raw=nie shown=chip+bar+keys layout=qwerty shift=fal" +
                 "se lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
-            "Code(char=e) long: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=fals" +
-                "e lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+            "Code(char=e) long: screen=nie raw=nie shown=chip+bar+keys layout=qwerty shift=fa" +
+                "lse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Code(char=e) left: screen=nie raw=nie shown=chip+bar+keys layout=qwerty shift=fa" +
                 "lse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Code(char=e) right: screen=nie raw=nie shown=chip+bar+keys layout=qwerty shift=f" +
@@ -511,8 +511,8 @@ class ServiceWiringContrastTest {
                 "e lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Group(letters=abc) tap: screen=nia raw=nia shown=chip+bar+keys layout=qwerty shi" +
                 "ft=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
-            "Group(letters=abc) long: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shif" +
-                "t=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+            "Group(letters=abc) long: screen=nia raw=nia shown=chip+bar+keys layout=qwerty sh" +
+                "ift=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Group(letters=abc) left: screen=nia raw=nia shown=chip+bar+keys layout=qwerty sh" +
                 "ift=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Group(letters=abc) right: screen=nic raw=nic shown=chip+bar+keys layout=qwerty s" +
@@ -521,8 +521,8 @@ class ServiceWiringContrastTest {
                 "t=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Separator tap: screen=ni' raw=ni' shown=chip+bar+keys layout=qwerty shift=false " +
                 "lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
-            "Separator long: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=false l" +
-                "ang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+            "Separator long: screen=ni' raw=ni' shown=chip+bar+keys layout=qwerty shift=false" +
+                " lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Separator left: screen=ni' raw=ni' shown=chip+bar+keys layout=qwerty shift=false" +
                 " lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Separator right: screen=ni' raw=ni' shown=chip+bar+keys layout=qwerty shift=fals" +
@@ -591,8 +591,8 @@ class ServiceWiringContrastTest {
                 "pup= panelText=菜单,收起,最近使用,表情 edits=commitText 你,key 66",
             "Shift tap: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=true lang=0 " +
                 "popup= panelText=菜单,收起,最近使用,表情 edits=",
-            "Shift long: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=false lang=" +
-                "0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+            "Shift long: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=true lang=0" +
+                " popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Shift left: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=true lang=0" +
                 " popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Shift right: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=true lang=" +
@@ -611,7 +611,7 @@ class ServiceWiringContrastTest {
                 "popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Symbols tap: screen=ni raw=ni shown=toolbar+panel layout=qwerty shift=false lang" +
                 "=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
-            "Symbols long: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=false lan" +
+            "Symbols long: screen=ni raw=ni shown=toolbar+panel layout=qwerty shift=false lan" +
                 "g=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Symbols left: screen=ni raw=ni shown=toolbar+panel layout=qwerty shift=false lan" +
                 "g=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
@@ -673,8 +673,8 @@ class ServiceWiringContrastTest {
                 "lse lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 。",
             "Punctuation(ascii=?) tap: screen=？ raw= shown=toolbar+keys layout=qwerty shift=f" +
                 "alse lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ？",
-            "Punctuation(ascii=?) long: screen= raw= shown=toolbar+keys layout=qwerty shift=f" +
-                "alse lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+            "Punctuation(ascii=?) long: screen=？ raw= shown=toolbar+keys layout=qwerty shift=" +
+                "false lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ？",
             "Punctuation(ascii=?) left: screen=？ raw= shown=toolbar+keys layout=qwerty shift=" +
                 "false lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ？",
             "Punctuation(ascii=?) right: screen=？ raw= shown=toolbar+keys layout=qwerty shift" +
@@ -683,8 +683,8 @@ class ServiceWiringContrastTest {
                 "lse lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ？",
             "Literal(text=@) tap: screen=@ raw= shown=toolbar+keys layout=qwerty shift=false " +
                 "lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText @",
-            "Literal(text=@) long: screen= raw= shown=toolbar+keys layout=qwerty shift=false " +
-                "lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+            "Literal(text=@) long: screen=@ raw= shown=toolbar+keys layout=qwerty shift=false" +
+                " lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText @",
             "Literal(text=@) left: screen=@ raw= shown=toolbar+keys layout=qwerty shift=false" +
                 " lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText @",
             "Literal(text=@) right: screen=@ raw= shown=toolbar+keys layout=qwerty shift=fals" +
@@ -693,8 +693,8 @@ class ServiceWiringContrastTest {
                 "ang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText @",
             "Code(char=e) tap: screen=え raw=e shown=chip+bar+keys layout=qwerty shift=false l" +
                 "ang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
-            "Code(char=e) long: screen= raw= shown=toolbar+keys layout=qwerty shift=false lan" +
-                "g=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+            "Code(char=e) long: screen=え raw=e shown=chip+bar+keys layout=qwerty shift=false " +
+                "lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Code(char=e) left: screen=え raw=e shown=chip+bar+keys layout=qwerty shift=false " +
                 "lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Code(char=e) right: screen=え raw=e shown=chip+bar+keys layout=qwerty shift=false" +
@@ -703,8 +703,8 @@ class ServiceWiringContrastTest {
                 "ng=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Group(letters=abc) tap: screen=あ raw=a shown=chip+bar+keys layout=qwerty shift=f" +
                 "alse lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
-            "Group(letters=abc) long: screen= raw= shown=toolbar+keys layout=qwerty shift=fal" +
-                "se lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+            "Group(letters=abc) long: screen=あ raw=a shown=chip+bar+keys layout=qwerty shift=" +
+                "false lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Group(letters=abc) left: screen=あ raw=a shown=chip+bar+keys layout=qwerty shift=" +
                 "false lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Group(letters=abc) right: screen=C raw=c shown=chip+bar+keys layout=qwerty shift" +
@@ -713,8 +713,8 @@ class ServiceWiringContrastTest {
                 "lse lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Separator tap: screen=' raw= shown=toolbar+keys layout=qwerty shift=false lang=2" +
                 " popup= panelText=菜单,收起,最近使用,表情 edits=commitText '",
-            "Separator long: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2" +
-                " popup= panelText=菜单,收起,最近使用,表情 edits=",
+            "Separator long: screen=' raw= shown=toolbar+keys layout=qwerty shift=false lang=" +
+                "2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText '",
             "Separator left: screen=' raw= shown=toolbar+keys layout=qwerty shift=false lang=" +
                 "2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText '",
             "Separator right: screen=' raw= shown=toolbar+keys layout=qwerty shift=false lang" +
@@ -783,8 +783,8 @@ class ServiceWiringContrastTest {
                 "up= panelText=菜单,收起,最近使用,表情 edits=key 66",
             "Shift tap: screen= raw= shown=toolbar+keys layout=qwerty shift=true lang=2 popup" +
                 "= panelText=菜单,收起,最近使用,表情 edits=",
-            "Shift long: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2 pop" +
-                "up= panelText=菜单,收起,最近使用,表情 edits=",
+            "Shift long: screen= raw= shown=toolbar+keys layout=qwerty shift=true lang=2 popu" +
+                "p= panelText=菜单,收起,最近使用,表情 edits=",
             "Shift left: screen= raw= shown=toolbar+keys layout=qwerty shift=true lang=2 popu" +
                 "p= panelText=菜单,收起,最近使用,表情 edits=",
             "Shift right: screen= raw= shown=toolbar+keys layout=qwerty shift=true lang=2 pop" +
@@ -803,8 +803,8 @@ class ServiceWiringContrastTest {
                 "pup= panelText=菜单,收起,最近使用,表情 edits=",
             "Symbols tap: screen= raw= shown=toolbar+panel layout=qwerty shift=false lang=2 p" +
                 "opup= panelText=菜单,收起,最近使用,表情 edits=",
-            "Symbols long: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2 p" +
-                "opup= panelText=菜单,收起,最近使用,表情 edits=",
+            "Symbols long: screen= raw= shown=toolbar+panel layout=qwerty shift=false lang=2 " +
+                "popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Symbols left: screen= raw= shown=toolbar+panel layout=qwerty shift=false lang=2 " +
                 "popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Symbols right: screen= raw= shown=toolbar+panel layout=qwerty shift=false lang=2" +
