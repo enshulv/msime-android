@@ -27,7 +27,10 @@ class LearnedDictionary : public Dictionary {
 
     const std::vector<const WordItem *> &cached(Cache &cache, const std::string &key,
                                                 const std::vector<const WordItem *> &base,
+                                                const std::vector<const learning::SeedWord *> &seeds,
                                                 const std::vector<const UserWord *> &words) const;
+    std::vector<const WordItem *> with_seeds(const std::vector<const WordItem *> &shipped,
+                                             const std::vector<const learning::SeedWord *> &seeds) const;
     std::vector<const WordItem *> merge(const std::vector<const WordItem *> &base,
                                         const std::vector<const UserWord *> &words) const;
     std::vector<const WordItem *> merge_prefix(const std::string &prefix, size_t limit,
