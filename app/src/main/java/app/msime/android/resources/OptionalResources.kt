@@ -72,6 +72,9 @@ class OptionalResources(
         }
     }
 
+    private data class Stamp(val path: String, val bytes: Long, val modified: Long)
+
+    private val verdicts = ConcurrentHashMap<Stamp, Boolean>()
     private val running = ConcurrentHashMap<String, Job>()
     private val listeners = ConcurrentHashMap<String, CopyOnWriteArrayList<() -> Unit>>()
     private val commit = Any()
@@ -95,7 +98,27 @@ class OptionalResources(
     fun state(id: String): ResourceState {
         running[id]?.let { return it.progress }
         val ready = ready(id) ?: return ResourceState.Absent
+        val loaded = ready.file(spec(id).requiredFiles.first())
+        if (verdicts[stamp(loaded)] == false) return ResourceState.Unavailable
         return ResourceState.Installed(ready.version, size(ready))
+    }
+
+    fun verify(id: String, file: File): Boolean {
+        val expected = spec(id).sha256
+        return verdicts.computeIfAbsent(stamp(file)) {
+            try {
+                digest(file.inputStream()) == expected
+            } catch (e: IOException) {
+                false
+            }
+        }
+    }
+
+    fun check(id: String) {
+        val spec = spec(id)
+        if (!spec.verifiedBeforeLoad) return
+        val file = ready(id)?.file(spec.requiredFiles.first()) ?: return
+        worker.execute { verify(id, file) }
     }
 
     fun sizeBytes(id: String): Long = ready(id)?.let(::size) ?: 0
@@ -320,12 +343,16 @@ class OptionalResources(
     }
 
     private fun sha256(file: File, job: Job): String {
+        val length = file.length()
+        return digest(Counted(file.inputStream()) { job.unpacking(it, length * 2) }, job::stopIfCancelled)
+    }
+
+    private fun digest(source: InputStream, between: () -> Unit = {}): String {
         val digest = MessageDigest.getInstance("SHA-256")
         val buffer = ByteArray(64 * 1024)
-        val length = file.length()
-        Counted(file.inputStream()) { job.unpacking(it, length * 2) }.use { input ->
+        source.use { input ->
             while (true) {
-                job.stopIfCancelled()
+                between()
                 val count = input.read(buffer)
                 if (count == -1) break
                 digest.update(buffer, 0, count)
@@ -333,6 +360,8 @@ class OptionalResources(
         }
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
+
+    private fun stamp(file: File) = Stamp(file.path, file.length(), file.lastModified())
 
     private fun tell(id: String) {
         listeners[id]?.forEach { deliver.execute(it) }

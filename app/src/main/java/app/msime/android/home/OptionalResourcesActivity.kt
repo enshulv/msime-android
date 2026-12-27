@@ -66,6 +66,7 @@ class OptionalResourcesActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        store.catalog.filter { it.offered }.forEach { store.check(it.id) }
         tick.run()
     }
 
@@ -102,10 +103,12 @@ class OptionalResourcesActivity : AppCompatActivity() {
             val state = store.state(spec.id)
             status.text = describe(state)
             val busy = state is ResourceState.Downloading || state is ResourceState.Unpacking
+            val unavailable = state is ResourceState.Unavailable
+            download.setText(if (unavailable) R.string.resources_download_again else R.string.resources_download)
             download.visibility = visibleIf(spec.url != null && !busy)
             cancel.visibility = visibleIf(busy)
             import.visibility = visibleIf(!busy)
-            delete.visibility = visibleIf(state is ResourceState.Installed)
+            delete.visibility = visibleIf(state is ResourceState.Installed || unavailable)
         }
     }
 
@@ -128,6 +131,8 @@ class OptionalResourcesActivity : AppCompatActivity() {
             getString(R.string.resources_unpacking, (state.done * 100 / maxOf(state.total, 1)).toInt())
 
         is ResourceState.Installed -> getString(R.string.resources_installed, state.version, size(state.bytes))
+
+        ResourceState.Unavailable -> getString(R.string.resources_unavailable)
     }
 
     private fun confirm(spec: ResourceSpec) {

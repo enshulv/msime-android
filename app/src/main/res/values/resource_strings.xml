@@ -8,7 +8,9 @@
     <string name="resources_downloading">正在接收 %1$s / %2$s</string>
     <string name="resources_unpacking">正在解包 %1$d%%</string>
     <string name="resources_installed">已安装（版本 %1$s，占用 %2$s）</string>
+    <string name="resources_unavailable">不可用：文件已损坏</string>
     <string name="resources_download">下载</string>
+    <string name="resources_download_again">重新下载</string>
     <string name="resources_cancel">取消</string>
     <string name="resources_import">从文件导入</string>
     <string name="resources_delete">删除</string>

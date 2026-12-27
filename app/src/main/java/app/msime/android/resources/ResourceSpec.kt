@@ -56,6 +56,8 @@ sealed interface ResourceState {
     data class Unpacking(val done: Long, val total: Long) : ResourceState
 
     data class Installed(val version: String, val bytes: Long) : ResourceState
+
+    data object Unavailable : ResourceState
 }
 
 enum class InstallResult {

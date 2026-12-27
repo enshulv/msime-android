@@ -37,6 +37,9 @@ val SENTENCE_SPEECH_MODEL_FILES = listOf(
 )
 val SENSE_VOICE_MODEL_FILES = listOf("model.int8.onnx", "tokens.txt")
 
+val ResourceSpec.verifiedBeforeLoad: Boolean
+    get() = id == LANGUAGE_MODEL
+
 private const val LANGUAGE_MODEL_RELEASE =
     "https://github.com/metasequoiaime/chinese-ime-lm/releases/download/language-model-libime-20260629"
 private const val DATA_RELEASE = "https://github.com/metasequoiaime/msime-android/releases/download/resources-v1"

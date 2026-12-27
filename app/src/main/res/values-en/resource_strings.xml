@@ -8,7 +8,9 @@
     <string name="resources_downloading">Receiving %1$s / %2$s</string>
     <string name="resources_unpacking">Unpacking %1$d%%</string>
     <string name="resources_installed">Installed (version %1$s, using %2$s)</string>
+    <string name="resources_unavailable">Unavailable: the file is damaged</string>
     <string name="resources_download">Download</string>
+    <string name="resources_download_again">Download again</string>
     <string name="resources_cancel">Cancel</string>
     <string name="resources_import">Import from file</string>
     <string name="resources_delete">Delete</string>

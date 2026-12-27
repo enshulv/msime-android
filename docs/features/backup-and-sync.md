@@ -32,7 +32,7 @@
 | `shuangpin/custom/`、`helpcode/custom/` 下的文件 | 自定义双拼与辅助码方案 |
 | `stats.json` | 输入统计的按日行、按时行和「升级前累计」，见 [statistics.md](statistics.md) |
 | `dictionary/quanpin.txt`、`wubi.txt`、`english.txt`、`quick.txt` | 词库导出格式的文本 |
-| `models/` | 已下载模型。只有开了 `sync.include_models` 的同步上传才带 |
+| `models/` | 应用私有目录 `files/models/` 下的文件；同步快照只在开了 `sync.include_models` 时带。在应用里下载或导入的模型存在别处，不随备份与同步 |
 | `skins/index.json`、`skins/<序号>.json` | 触屏皮肤库：索引按库的次序列出各套的文件名，每套一个文件 `{id,name,design,updated_at}`，`design` 带照片。设置页导出的备份总是带；同步快照只在开了 `sync.include_skins` 时带 |
 | `packs/<种类>/<标识>/` 下的文件、`packs/state.json` | 「我的插件」里装着的插件包的原始文件，以及哪些启用、先后次序。只有设置页导出的备份带，同步快照从不带；见〈插件包〉 |
 
