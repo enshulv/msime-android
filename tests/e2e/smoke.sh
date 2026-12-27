@@ -8,6 +8,14 @@ PYTHON=python3
 package=app.msime.android.dev
 apk=app/build/outputs/apk/debug/app-debug.apk
 
+report_start_time() {
+  local adb=$1 millis
+  "$adb" shell am force-stop "$package" >/dev/null 2>&1 || true
+  millis=$("$adb" shell am start -W -n "$package/app.msime.android.home.HomeActivity" 2>/dev/null |
+    tr -d '\r' | sed -n 's/^TotalTime: //p')
+  echo "冷启动首页耗时：${millis:-没有量到} ms"
+}
+
 on_device() {
   local adb=$1 new=$2 old=$3 out=$4 status=0
   if [ -z "${E2E_OWNED_SERIAL:-}" ] || [ "${ANDROID_SERIAL:-}" != "$E2E_OWNED_SERIAL" ]; then
@@ -38,6 +46,7 @@ on_device() {
   "$adb" logcat -b all -d >"$out/logcat-full.txt" 2>&1 || true
   grep -iE "msime|inputmethod|input_method|ImeTracker|AndroidRuntime|FATAL|am_crash|am_anr" \
     "$out/logcat-full.txt" >"$out/logcat.txt" || true
+  report_start_time "$adb"
   return "$status"
 }
 
