@@ -24,8 +24,6 @@ private val RESET_STATISTICS = listOf(
     "dailyKeyLanguages",
     "dailyKeys"
 )
-internal const val SETTINGS_UNREADABLE = "old_settings_unreadable"
-private val FROM_SETTINGS = setOf("theme", "custom_translation", "nine_key_symbols", "nine_key_custom")
 private val MOVED_PLUGINS = setOf("phrase_table", "helpcode")
 private val DEVICE_SYMBOL_LISTS = listOf(
     "platform.android.nine_key_symbols" to "， 。 ？",
@@ -98,12 +96,8 @@ internal class LeftBehind(
 ) {
     private val state = File(files, "bootstrap/state")
 
-    fun items(): List<String> {
-        val found = vocabulary() + appearance() + additions() + journal() + phrases() + services() + usage() +
-            leftovers()
-        if (runCatching { legacy.preferences() }.isSuccess) return found
-        return found.filterNot { it.substringBefore(':') in FROM_SETTINGS } + SETTINGS_UNREADABLE
-    }
+    fun items(): List<String> = vocabulary() + appearance() + additions() + journal() + phrases() + services() +
+        usage() + leftovers()
 
     fun content(): List<String> = vocabulary() + appearance() + additions() + phrases() +
         listOfNotNull("theme:$UNCOUNTED".takeIf { runCatching { legacy.androidSettings() }.isFailure })

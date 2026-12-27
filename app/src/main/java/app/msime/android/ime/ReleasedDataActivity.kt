@@ -82,9 +82,7 @@ private val PLAIN = mapOf(
     "statistics_auth" to R.string.released_data_statistics_auth,
     "snapshot_requests" to R.string.released_data_snapshot_requests,
     "layout_needs_editing" to R.string.released_data_layout_needs_editing,
-    "webdav_remote" to R.string.released_data_webdav_remote,
-    "old_settings_unreadable" to R.string.released_data_old_settings_unreadable,
-    "shuangpin_copies_owed" to R.string.released_data_shuangpin_owed
+    "webdav_remote" to R.string.released_data_webdav_remote
 )
 
 private val STATISTICS_NAMES = mapOf(
@@ -328,12 +326,7 @@ class ReleasedDataActivity : SubPageActivity() {
         val detail = if (raw == "?") getString(R.string.released_data_uncounted) else raw
         if (kind == "disabled_phrases") {
             val names = upgrade.disabledTableNames().joinToString(getString(R.string.released_data_name_gap))
-            val text = if (upgrade.phraseTablesUnsorted()) {
-                R.string.released_data_unsorted_phrases
-            } else {
-                R.string.released_data_disabled_phrases
-            }
-            return getString(text, detail, names)
+            return getString(R.string.released_data_disabled_phrases, detail, names)
         }
         COUNTED[kind]?.let { return getString(it, detail) }
         PLAIN[item.removeSuffix(":?")]?.let { return getString(it) }

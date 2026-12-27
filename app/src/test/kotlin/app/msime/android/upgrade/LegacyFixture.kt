@@ -56,7 +56,6 @@ class LegacyFixture(
     var accepts = true
     val released = HashMap<String, Map<String, *>>()
     var failure: Exception? = null
-    var whenReleasedIsRead: () -> Unit = {}
 
     private val secrets = SecretSaver { id, oldAddress, secret ->
         failure?.let { throw it }
@@ -72,10 +71,7 @@ class LegacyFixture(
         store ?: secrets,
         { ClipboardHistory(context) },
         { StatisticsStore(context) },
-        {
-            whenReleasedIsRead()
-            released[it].orEmpty()
-        },
+        { released[it].orEmpty() },
         build,
         "旧版自定义双拼",
         context.resources.getStringArray(app.msime.android.R.array.released_factory_phrases).toSet(),

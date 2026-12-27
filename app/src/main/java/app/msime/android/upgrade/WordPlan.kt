@@ -12,16 +12,14 @@ internal class WordPlan(
     val records: List<String>,
     val skipped: Int,
     val beyondKept: Int,
-    val unconverted: Int,
-    val copies: List<String>,
-    val respellable: Boolean
+    val unconverted: Int
 )
 
 internal fun planWords(
     operations: List<Operation>,
     positions: List<Position>,
     lexicon: Lexicon,
-    currentWubi: String?,
+    currentWubi: String,
     shuangpin: ((List<String>) -> List<String>)? = null,
     manual: Set<ManualWord> = emptySet()
 ): WordPlan {
@@ -42,17 +40,14 @@ internal fun planWords(
         }
     }
     val (kept, refused) = operations.partition { clean(it.key) && clean(it.value) }
-    val fixed = positions.flatMap { position -> fixed(position, lexicon, currentWubi).map { position to it } }
-    val pinyin = fixed.filter { it.second.isPinyin }.map { it.first }
-    val typed = shuangpin?.let { encode -> keyed(pinyin, encode) }
+    val fixed = positions.map { it to fixed(it, lexicon, currentWubi) }
+    val typed = shuangpin?.let { encode -> keyed(fixed.filter { it.second.isPinyin }.map { it.first }, encode) }
     return WordPlan(
         ranked,
         records(kept, manual) + fixed.map { it.second.record } + typed?.records.orEmpty(),
         refused.size,
         beyondKept,
-        typed?.unconverted ?: 0,
-        typed?.records.orEmpty(),
-        pinyin.any { it.context.length > 1 }
+        typed?.unconverted ?: 0
     )
 }
 
@@ -95,17 +90,15 @@ private fun records(operations: List<Operation>, manual: Set<ManualWord>): List<
         }
     }
 
-private fun fixed(position: Position, lexicon: Lexicon, currentWubi: String?): List<Fixed> {
+private fun fixed(position: Position, lexicon: Lexicon, currentWubi: String): Fixed {
     val (context, key, value, place) = position
     if (context.startsWith(ENGLISH_CONTEXT)) {
         val word = context.removePrefix(ENGLISH_CONTEXT)
-        return listOf(Fixed(record("fix", "english", word, key, value, place), false))
+        return Fixed(record("fix", "english", word, key, value, place), false)
     }
-    val coded = letters(context) && letters(key)
-    val tables = (currentWubi?.let(::listOf) ?: WUBI).filter { coded && lexicon.has(it, key, value) }
-    val wubi = tables.map { Fixed(record("fix", it, context, key, value, place), false) }
-    if (wubi.isNotEmpty() && (currentWubi != null || !lexicon.has("pinyin", key, value))) return wubi
-    return wubi + Fixed(record("fix", "pinyin", context.replace("'", ""), key, value, place), true)
+    val wubi = letters(context) && letters(key) && lexicon.has(currentWubi, key, value)
+    if (wubi) return Fixed(record("fix", currentWubi, context, key, value, place), false)
+    return Fixed(record("fix", "pinyin", context.replace("'", ""), key, value, place), true)
 }
 
 private fun letters(code: String): Boolean = code.isNotEmpty() && code.all { it in 'a'..'z' }

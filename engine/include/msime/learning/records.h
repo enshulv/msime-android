@@ -12,8 +12,6 @@
 namespace msime {
 namespace learning {
 
-enum class UnsavedChange { KeepForLater, Discard };
-
 using msime::DictionaryKind;
 
 inline constexpr int64_t kWeightUnit = 1000000;

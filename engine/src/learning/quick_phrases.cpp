@@ -27,10 +27,10 @@ void QuickPhrases::add(const std::string &code, const std::string &text) {
     if (!known) commit({learning::PhraseRecord{lowered, text, kDefaultWeight, 0}});
 }
 
-bool QuickPhrases::commit(const std::vector<learning::Record> &records, learning::UnsavedChange if_unsaved) {
+bool QuickPhrases::commit(const std::vector<learning::Record> &records) {
     if (records.empty()) return true;
     if (!journal_) return false;
-    const bool stored = journal_->commit(records, if_unsaved);
+    const bool stored = journal_->commit(records);
     reload();
     return stored;
 }

@@ -201,48 +201,6 @@ void a_source_is_there_again_after_reopening() {
     CHECK(sources.size() == 1 && sources[0].name == "name s1" && sources[0].on && sources[0].format == "rime");
 }
 
-void a_replacement_that_cannot_be_logged_leaves_the_old_source_in_place() {
-    Home home;
-    const std::vector<SeedWord> first{seed("shui'shan", "水杉", 10)}, second{seed("shui'ta", "水塔", 10)};
-    CHECK(home.data->write_seed_file("s1", encode_seed_words(first)));
-    CHECK(home.data->add_seed_source("s1", "旧版", "pack:trees:1", block(first), 7));
-    CHECK(home.data->write_seed_file("s2", encode_seed_words(second)));
-    home.files->set_full(true);
-    CHECK(!home.data->add_seed_source("s2", "新版", "pack:trees:2", block(second), 8));
-    home.files->set_full(false);
-    const auto untouched = [&] {
-        const auto sources = home.data->seed_sources();
-        CHECK(sources.size() == 1 && sources[0].id == "s1" && sources[0].on && sources[0].format == "pack:trees:1");
-        CHECK(home.at("shui'shan") == "水杉/10;" && home.at("shui'ta").empty());
-    };
-    untouched();
-    CHECK(home.data->words().commit({EntryRecord{{kPinyin, "ni", "妮"}, kWeightUnit, 0, Origin::Added, 9}}));
-    home.reopen();
-    untouched();
-    CHECK(home.files->has("u/seeds/s1.tsv"));
-}
-
-void a_change_to_a_source_that_cannot_be_logged_never_takes_effect() {
-    Home home;
-    home.add("s1", {seed("shui'shan", "水杉", 10)});
-    CHECK(home.data->words().commit({EntryRecord{{kPinyin, "shui'shan", "水杉"}, kWeightUnit, 0, Origin::Learned, 9}}));
-    const auto untouched = [&] {
-        const auto sources = home.data->seed_sources();
-        CHECK(sources.size() == 1 && sources[0].name == "name s1" && sources[0].on);
-        CHECK(home.at("shui'shan") == "水杉/10;");
-        CHECK(home.data->words().find(kPinyin, "shui'shan", "水杉"));
-    };
-    home.files->set_full(true);
-    CHECK(!home.data->rename_seed_source("s1", "改名"));
-    CHECK(!home.data->switch_seed_source("s1", false));
-    CHECK(!home.remove("s1"));
-    home.files->set_full(false);
-    untouched();
-    CHECK(home.data->words().commit({EntryRecord{{kPinyin, "ni", "妮"}, kWeightUnit, 0, Origin::Added, 9}}));
-    home.reopen();
-    untouched();
-}
-
 void a_source_switched_off_while_it_was_still_loading_stays_off() {
     Home home;
     home.add("s1", {seed("shui'shan", "水杉", 10)});
@@ -738,8 +696,6 @@ int main() {
     overlong_words_and_broken_lines_are_reported_and_the_rest_read();
     a_flood_of_bad_lines_is_counted_in_full_and_listed_in_part();
     a_source_is_there_again_after_reopening();
-    a_replacement_that_cannot_be_logged_leaves_the_old_source_in_place();
-    a_change_to_a_source_that_cannot_be_logged_never_takes_effect();
     a_source_switched_off_while_it_was_still_loading_stays_off();
     a_switched_off_source_is_kept_but_not_offered();
     a_name_is_required_and_bounded();
