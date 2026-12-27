@@ -94,6 +94,8 @@ private val REBUILDABLE = listOf(
 )
 private val ACCOUNTED = (CARRIED + LISTED + REBUILDABLE).map(::Regex)
 
+private val KNOWN_DICTIONARIES = setOf("pinyin", "wubi", "wubi98", "wubixsj", "quick", "english", "cantonese")
+
 internal class LeftBehind(
     private val legacy: LegacyData,
     private val files: File,
@@ -150,7 +152,9 @@ internal class LeftBehind(
                 counted("habits") { database.rows(HABIT_TABLES) } + counted("typo") { database.rows(TYPO_TABLES) } +
                     counted("selection_counts") { database.rows(listOf("candidate_selection_state")) } +
                     counted("phrase_slots") { database.rows(listOf("quick_phrase_slots")) } +
-                    counted("cantonese") {
+                    counted("skipped") {
+                        database.operations().count { it.dictionary !in KNOWN_DICTIONARIES }
+                    } + counted("cantonese") {
                         database.operations().count { it.dictionary == "cantonese" && !it.deleted }
                     } + counted("english") {
                         database.operations()
