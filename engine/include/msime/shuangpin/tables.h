@@ -11,8 +11,6 @@
 namespace msime {
 
 const ShuangpinProfile &shuangpin_profile(ShuangpinScheme scheme);
-ShuangpinScheme shuangpin_scheme_from_name(std::string_view name);
-const char *shuangpin_scheme_name(ShuangpinScheme scheme);
 int shuangpin_scheme_count();
 
 const std::set<std::string> &shuangpin_syllable_set();

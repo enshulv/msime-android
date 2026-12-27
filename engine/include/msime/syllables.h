@@ -45,12 +45,10 @@ std::vector<Segments> enumerate_segmentations(const std::string &pinyin, size_t 
 // Minimum-segment cut, and all cuts sharing that minimum count.
 Segments cut_greedy(const std::string &pinyin, bool intact_only = false);
 Segments cut_min_segments(const std::string &pinyin, bool intact_only = false);
-std::vector<Segments> enumerate_min_segmentations(const std::string &pinyin, size_t path_limit = 32);
 bool is_complete_pinyin_input(std::string_view pinyin);
 
 // True when every character of `key` can be consumed as complete syllables.
 // Useful for "typed full pinyin" vs "partial syllable" classification.
-bool ends_with_complete_pinyin(std::string_view pinyin, size_t *consumed = nullptr);
 
 // Builds the canonical key for a partial syllable tail: e.g. "nih" -> {"ni","h"}.
 // Returns the longest complete prefix split plus the raw tail.

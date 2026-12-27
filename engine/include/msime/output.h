@@ -16,7 +16,6 @@ namespace msime {
 class UserDictionary;
 
 std::string to_fullwidth(std::string_view text);
-std::string to_halfwidth(std::string_view text);
 
 enum class Region { Taiwan, HongKong };
 

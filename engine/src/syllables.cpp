@@ -235,12 +235,6 @@ Segments cut_min_segments(const std::string &pinyin, bool intact_only) {
     return paths.front();
 }
 
-std::vector<Segments> enumerate_min_segmentations(const std::string &pinyin, size_t path_limit) {
-    std::vector<Segments> paths;
-    collect_paths(pinyin, false, path_limit, paths);
-    return paths;
-}
-
 bool is_complete_pinyin_input(std::string_view pinyin) {
     if (pinyin.empty()) return false;
     std::string input(pinyin);
@@ -252,20 +246,6 @@ bool is_complete_pinyin_input(std::string_view pinyin) {
     }
     auto graph = build_syllable_graph(input);
     return !enumerate_complete_segmentations(graph, 1).empty();
-}
-
-bool ends_with_complete_pinyin(std::string_view pinyin, size_t *consumed) {
-    std::string input(pinyin);
-    auto graph = build_syllable_graph(input);
-    // Walk backwards: longest suffix that can be cut completely.
-    for (size_t start = 0; start <= input.size(); ++start) {
-        auto sub = enumerate_segmentations(input.substr(start), 1);
-        if (!sub.empty()) {
-            if (consumed) *consumed = start;
-            return true;
-        }
-    }
-    return false;
 }
 
 Segments split_partial_input(const std::string &pinyin, std::string *tail) {

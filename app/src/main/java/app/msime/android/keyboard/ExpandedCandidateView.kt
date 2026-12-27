@@ -202,8 +202,6 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     val pageCount: Int
         get() = maxOf(1, pages.count)
 
-    fun hasCandidates(): Boolean = candidates.isNotEmpty()
-
     fun visibleCandidates(): List<MsimeEngine.Candidate> = candidates.drop(page * pageSize).take(pageSize)
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

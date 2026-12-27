@@ -42,7 +42,6 @@ class SpellingTable {
     const std::vector<SpellingPiece> &pieces_for(const std::string &code) const;
     // Complete syllables matching the code prefix at the start of `code`
     // (longest coverage first).
-    std::vector<std::string> spellings_for(const std::string &code, size_t limit = 24) const;
     const std::vector<std::pair<std::string, std::string>> &coded_syllables() const { return syllables_; }
 
   private:

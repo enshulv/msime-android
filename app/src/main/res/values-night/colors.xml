@@ -25,36 +25,7 @@
     <color name="md_surface_container_highest">#323632</color>
     <color name="md_error">#FFB4AB</color>
     <color name="md_on_error">#690005</color>
-    <color name="md_error_container">#93000A</color>
-    <color name="md_on_error_container">#FFDAD6</color>
-    <color name="md_scrim">#000000</color>
     <!-- Gboard real-device tokens (Xiaomi 12S Pro, dark) -->
     <color name="kb_bg">#1E1F25</color>
-    <color name="kb_key">#38393F</color>
-    <color name="kb_key_pressed">#404659</color>
-    <color name="kb_fn">#404659</color>
-    <color name="kb_fn_pressed">#4F5670</color>
-    <color name="kb_accent">#404659</color>
-    <color name="kb_on_accent">#E2E2E9</color>
-    <color name="kb_accent_pressed">#4F5670</color>
-    <color name="kb_text">#E2E2E9</color>
     <color name="kb_sub">#C5C6D0</color>
-    <color name="kb_fn_text">#E2E2E9</color>
-    <color name="kb_shadow">#00000000</color>
-    <color name="kb_icon">#E2E2E9</color>
-    <color name="kb_divider">#44464F</color>
-    <color name="cv_bg">#1E1F25</color>
-    <color name="cv_pill">#38393F</color>
-    <color name="cv_pill_first">#38393F</color>
-    <color name="cv_text">#E2E2E9</color>
-    <color name="cv_text_first">#E2E2E9</color>
-    <color name="cv_sub">#C5C6D0</color>
-    <color name="cv_arrow">#E2E2E9</color>
-    <color name="cv_divider">#44464F</color>
-    <color name="panel_bg">#1E1F25</color>
-    <color name="panel_item">#38393F</color>
-    <color name="panel_tab">#404659</color>
-    <color name="panel_tab_selected">#4F5670</color>
-    <color name="panel_tab_text">#E2E2E9</color>
-    <color name="panel_tab_text_selected">#E2E2E9</color>
 </resources>

@@ -23,11 +23,6 @@ JNIEXPORT jobjectArray JNICALL Java_app_msime_android_engine_HelpcodeNative_load
     return string_array(env, errors);
 }
 
-JNIEXPORT jstring JNICALL Java_app_msime_android_engine_HelpcodeNative_layoutTemplate(JNIEnv *env, jclass, jlong handle,
-                                                                                      jint scheme) {
-    return utf8_to_jstring(env, msime_shuangpin_layout_template(session_of(handle), scheme));
-}
-
 JNIEXPORT jstring JNICALL Java_app_msime_android_engine_HelpcodeNative_preeditFull(JNIEnv *env, jclass, jlong handle) {
     return utf8_to_jstring(env, msime_preedit_full(session_of(handle)));
 }
