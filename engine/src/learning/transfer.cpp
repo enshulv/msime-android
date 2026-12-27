@@ -150,7 +150,19 @@ bool old_android_order(const std::string &first, const std::string &second) {
     return reading_first && han_count(second) > 0;
 }
 
+EntryError read_latin_row(const std::vector<std::string> &columns, ImportRow &row) {
+    if (columns.size() > kMaxColumns) return EntryError::Format;
+    if (columns[0].empty()) return EntryError::EmptyField;
+    row.word = columns[0];
+    row.letters = true;
+    if (columns.size() >= kMinColumns) row.key = columns[1];
+    if (!(is_plain_text(row.word) && is_plain_text(row.key))) return EntryError::Format;
+    if (columns.size() < kMaxColumns || columns[2].empty()) return EntryError::None;
+    return read_weight(columns[2], row.weight);
+}
+
 EntryError read_row(ImportTab tab, std::vector<std::string> columns, ImportRow &row) {
+    if (tab == ImportTab::Latin) return read_latin_row(columns, row);
     if (columns.size() < kMinColumns || columns.size() > kMaxColumns) return EntryError::Format;
     const bool english = tab == ImportTab::English;
     const bool phrases = tab == ImportTab::Phrases;
@@ -191,6 +203,7 @@ EntryError read_row(ImportTab tab, std::vector<std::string> columns, ImportRow &
         row.key = std::move(phrase.code);
         return phrase.error;
     }
+    case ImportTab::Latin: break;
     }
     return EntryError::Format;
 }

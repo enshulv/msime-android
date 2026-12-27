@@ -24,6 +24,10 @@ int main() {
         Japanese jp("L");
         jp.type("ko-hi-");
         CHECK_TEXTS(jp, 1, "コーヒー");
+        jp.retype("paso");
+        CHECK(jp.index_of("パソコン") >= 0);
+        jp.retype("pasok");
+        CHECK(jp.index_of("パソコン") >= 0);
     }
     {
         Japanese jp("A");

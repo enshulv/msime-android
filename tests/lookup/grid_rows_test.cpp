@@ -200,7 +200,50 @@ static void full_composition_commits_the_first_word() {
     CHECK(std::string(msime_raw(s)).size() == 48);
 }
 
+static void only_the_leading_readings_are_looked_up() {
+    grid_fixture::Words words;
+    words.pinyin = {{"qi'qi'si", "廿四", 100}, {"qi'ri'pi", "廿五", 100}};
+    grid_fixture::Session session("grid_rows_readings", words);
+    MsimeSession *s = session.s;
+
+    typed(s, "747474");
+    CHECK(has_candidate(s, "廿四"));
+    CHECK(!has_candidate(s, "廿五"));
+}
+
+static void the_list_stops_at_one_hundred_and_twenty_eight() {
+    for (const int size : {127, 129}) {
+        grid_fixture::Words words;
+        const char *const readings[] = {"mi'mi'mi", "mi'mi'ni", "mi'ni'mi", "mi'ni'ni",
+                                        "ni'mi'mi", "ni'mi'ni", "ni'ni'mi", "ni'ni'ni"};
+        for (int i = 0; i < size; ++i) {
+            const std::string tail{static_cast<char>('a' + i / 26), static_cast<char>('a' + i % 26)};
+            words.pinyin.push_back({readings[i % 8], "词" + tail, 100});
+        }
+        grid_fixture::Session session("grid_rows_long_list", words);
+        MsimeSession *s = session.s;
+        msime_set_option_by_key(s, "association.sentence_wordlattice", 0);
+        typed(s, "646464");
+        CHECK(msime_candidate_count(s) == (size < 128 ? size : 128));
+    }
+}
+
+static void initials_are_tried_up_to_five_wide_keys() {
+    grid_fixture::Words words;
+    words.pinyin = {{"pa'pa'pa'pa'pa", "五个怕", 100}, {"pa'pa'pa'pa'pa'pa", "六个怕", 100}};
+    grid_fixture::Session session("grid_rows_codes", words);
+    MsimeSession *s = session.s;
+
+    typed(s, "77777");
+    CHECK(has_candidate(s, "五个怕"));
+    typed(s, "777777");
+    CHECK(!has_candidate(s, "六个怕"));
+}
+
 int main() {
+    only_the_leading_readings_are_looked_up();
+    the_list_stops_at_one_hundred_and_twenty_eight();
+    initials_are_tried_up_to_five_wide_keys();
     split_and_rank();
     english_words_take_their_seats();
     cuts_choose_the_reading();

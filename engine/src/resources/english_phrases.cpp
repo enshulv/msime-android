@@ -18,6 +18,10 @@ std::string letters_of(std::string_view phrase) {
     return to_lower_ascii(letters);
 }
 
+bool is_affix(std::string_view text) {
+    return !text.empty() && (text.front() == '-' || text.back() == '-');
+}
+
 } // namespace
 
 bool EnglishPhrases::load(const std::string &path) {
@@ -27,10 +31,13 @@ bool EnglishPhrases::load(const std::string &path) {
 std::vector<EnglishPhrase> EnglishPhrases::matching(std::string_view letters, size_t limit) const {
     std::vector<EnglishPhrase> out;
     if (letters.empty()) return out;
-    for (auto &entry : table_.lookup(letters, limit)) out.push_back({std::move(entry.text), std::move(entry.code)});
-    const auto longer = [&](std::string_view code) { return code != letters; };
-    for (auto &entry : table_.lookup_prefix(letters, limit, longer))
-        out.push_back({std::move(entry.text), std::move(entry.code)});
+    const auto take = [&out](std::vector<resources::PackedEntry> entries) {
+        for (auto &entry : entries) {
+            if (!is_affix(entry.text)) out.push_back({std::move(entry.text), std::move(entry.code)});
+        }
+    };
+    take(table_.lookup(letters, limit));
+    take(table_.lookup_prefix(letters, limit, [&](std::string_view code) { return code != letters; }));
     return out;
 }
 

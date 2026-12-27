@@ -46,6 +46,10 @@ int main(int argc, char **argv) {
     start(s, kEnglish, "hel");
     CHECK(std::string(msime_select(s, index_of(s, "help"))) == "help ");
 
+    start(s, kEnglish, "hel");
+    CHECK(msime_input_digit(s, '2') == 0);
+    CHECK(std::string(msime_raw(s)) == "hel");
+
     start(s, kEnglish, "Tes");
     CHECK(std::string(msime_select(s, index_of(s, "Test"))) == "Test ");
 

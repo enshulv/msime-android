@@ -12,7 +12,7 @@
 namespace msime {
 namespace learning {
 
-enum class ImportTab { Pinyin, Wubi, English, Phrases, Japanese };
+enum class ImportTab { Pinyin, Wubi, English, Phrases, Japanese, Latin };
 
 enum class EntryError {
     None,

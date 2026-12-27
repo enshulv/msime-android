@@ -54,6 +54,10 @@ static void helpcode_narrows_and_sorts() {
     CHECK_TEXT(std::string(msime_preedit(s)), "ni'hao|[AS][ER]");
     CHECK(choices(s) == std::vector<std::string>({"AE", "AR", "SE", "SR"}));
     CHECK_TEXT(list(s, 1), "你好");
+    CHECK_TEXT(std::string(msime_grid_choose(s, 0)), "");
+    CHECK_TEXT(std::string(msime_preedit(s)), "ni'hao|AE");
+    CHECK_TEXT(whole(s), "你好");
+    CHECK(choices(s).empty());
 
     msime_backspace(s);
     msime_backspace(s);

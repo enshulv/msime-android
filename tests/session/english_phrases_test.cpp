@@ -102,6 +102,15 @@ int main(int argc, char **argv) {
     CHECK(phrases(s).empty());
     msime_set_scheme(s, 0);
 
+    const std::string affixed = fixture.user_data + "/affix_phrases.msd";
+    CHECK(msd_writer::write(affixed, {{"qzxable", "-qzx-able", 1000, ""},
+                                      {"qzxable", "qzx able", 999, ""},
+                                      {"qzxable", "qzx-able", 998, ""},
+                                      {"qzxable", "qzx-able-", 997, ""}}));
+    CHECK(msime_load_english_phrases(s, affixed.c_str()) == 1);
+    start(s, kEnglish, "qzxable");
+    CHECK((phrases(s) == List{"qzx able", "qzx-able"}));
+
     const std::string many = fixture.user_data + "/many_phrases.msd";
     std::vector<msd_writer::Record> records;
     for (int i = 0; i < 1005; ++i) {
