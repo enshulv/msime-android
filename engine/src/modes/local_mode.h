@@ -16,16 +16,18 @@ class LocalMode : public Mode {
                                      const std::vector<Candidate> &candidates) const final;
     std::optional<SpaceAction> enter(const ModeContext &context, const CompositionView &composition,
                                      const std::vector<Candidate> &candidates) const final;
-    char guide() const final { return guide_; }
+    Guide guide() const final { return guide_; }
     bool offered(const ModeContext &context) const final;
     bool engaged(const ModeContext &context, const CompositionView &composition) const final;
     bool query(const Query &query, std::vector<Candidate> &out) const final;
+    std::optional<std::string> spells_english(const Query &query) const final;
 
   protected:
-    LocalMode(char guide, bool SchemeTraits::*capability, bool SessionOptions::*enabled)
+    LocalMode(Guide guide, bool SchemeTraits::*capability, bool SessionOptions::*enabled)
         : guide_(guide), capability_(capability), enabled_(enabled) {}
 
     virtual bool lowercase_guide(const ModeContext &) const { return false; }
+    virtual bool english() const { return false; }
     virtual bool owns(std::string_view) const { return true; }
     virtual bool takes(const ModeContext &context, std::string_view code, char ch) const;
     virtual std::optional<size_t> choose(std::string_view code, const std::vector<Candidate> &candidates,
@@ -43,13 +45,13 @@ class LocalMode : public Mode {
     static Spellings spellings_of(const Query &query, std::string_view code);
     static bool is_shuangpin_final_key(const ModeContext &context, char ch);
 
-    static void offer(const Query &query, std::vector<Candidate> &out, std::string text, const char *source,
-                      std::string annotation = "");
+    static Candidate *offer(const Query &query, std::vector<Candidate> &out, std::string text, Source source,
+                            std::string annotation = "");
 
   private:
     bool led(const ModeContext &context, const CompositionView &composition) const;
 
-    char guide_;
+    Guide guide_;
     bool SchemeTraits::*capability_;
     bool SessionOptions::*enabled_;
 };

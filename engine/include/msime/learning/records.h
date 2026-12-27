@@ -1,19 +1,31 @@
 #pragma once
 
+#include "msime/types/dictionary_kind.h"
+#include "msime/types/sentence_weight.h"
+
 #include <cstdint>
+#include <optional>
 #include <string>
+#include <tuple>
 #include <variant>
 
 namespace msime {
 namespace learning {
 
-enum class DictionaryKind { Pinyin, Wubi86, Wubi98, WubiNewCentury, English, Latin, Japanese, Zhuyin };
+using msime::DictionaryKind;
+
+inline constexpr int64_t kWeightUnit = 1000000;
+inline constexpr int64_t kPinWhileWaitingUnits = 1010000000000;
 
 struct EntryId {
     DictionaryKind kind = DictionaryKind::Pinyin;
     std::string key;
     std::string text;
 };
+
+inline bool operator<(const EntryId &a, const EntryId &b) {
+    return std::tie(a.kind, a.key, a.text) < std::tie(b.kind, b.key, b.text);
+}
 
 struct Context {
     DictionaryKind kind = DictionaryKind::Pinyin;
@@ -30,6 +42,8 @@ struct EntryRecord {
     int64_t dictionary_weight = 0;
     Origin origin = Origin::Added;
     int64_t time = 0;
+    SentenceWeight sentence = {};
+    bool counted = false;
 };
 
 struct DeleteRecord {
