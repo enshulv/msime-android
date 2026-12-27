@@ -114,9 +114,10 @@ class NativeGraphicsTest(RepoTest):
         self.write(self.TEST, "@GraphicsMode(GraphicsMode.Mode.NATIVE)\nclass ProbeTest\n")
         self.assertBlocked("api", "NATIVE")
 
-    def test_the_one_test_that_measures_text_may_use_it(self):
-        self.write("app/src/test/kotlin/app/msime/android/keyboard/EnglishPanelWidthTest.kt",
-                   "package app.msime.android.keyboard\n\n@GraphicsMode(GraphicsMode.Mode.NATIVE)\nclass EnglishPanelWidthTest\n")
+    def test_the_tests_that_only_measure_text_may_use_it(self):
+        for name in ("EnglishPanelWidthTest", "CandidateLargeFontTest"):
+            self.write("app/src/test/kotlin/app/msime/android/keyboard/%s.kt" % name,
+                       "package app.msime.android.keyboard\n\n@GraphicsMode(GraphicsMode.Mode.NATIVE)\nclass %s\n" % name)
         self.assertClean()
 
     def test_an_imported_mode_is_blocked(self):
