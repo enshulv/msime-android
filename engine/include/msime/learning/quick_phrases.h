@@ -33,8 +33,7 @@ class QuickPhrases {
     bool has_code_starting(const std::string &typed) const;
     void add(const std::string &code, const std::string &text);
     bool remove(const std::string &text);
-    bool commit(const std::vector<learning::Record> &records,
-                learning::UnsavedChange if_unsaved = learning::UnsavedChange::KeepForLater);
+    bool commit(const std::vector<learning::Record> &records);
 
   private:
     learning::UserJournal *journal_;

@@ -40,7 +40,7 @@ private const val RETRY_MILLIS = 500L
 private val COUNTED = mapOf(
     "wordbooks" to R.string.released_data_wordbooks,
     "progress" to R.string.released_data_progress,
-    "skins_skipped" to R.string.released_data_skins_skipped,
+    "skins" to R.string.released_data_skins,
     "imported_skins" to R.string.released_data_imported_skins,
     "replies" to R.string.released_data_replies,
     "plugins" to R.string.released_data_plugins,
@@ -70,7 +70,7 @@ private val COUNTED = mapOf(
 )
 
 private val PLAIN = mapOf(
-    "looks" to R.string.released_data_looks,
+    "theme" to R.string.released_data_theme,
     "clocks" to R.string.released_data_clocks,
     "custom_translation" to R.string.released_data_custom_translation,
     "ai_key_carried" to R.string.released_data_ai_key,
@@ -82,9 +82,7 @@ private val PLAIN = mapOf(
     "statistics_auth" to R.string.released_data_statistics_auth,
     "snapshot_requests" to R.string.released_data_snapshot_requests,
     "layout_needs_editing" to R.string.released_data_layout_needs_editing,
-    "webdav_remote" to R.string.released_data_webdav_remote,
-    "old_settings_unreadable" to R.string.released_data_old_settings_unreadable,
-    "shuangpin_copies_owed" to R.string.released_data_shuangpin_owed
+    "webdav_remote" to R.string.released_data_webdav_remote
 )
 
 private val STATISTICS_NAMES = mapOf(
@@ -152,7 +150,6 @@ class ReleasedDataActivity : SubPageActivity() {
         val notices = upgrade.notices().filterNot { it.startsWith("phrases_") || it.startsWith("translation_entries:") }
         for (notice in notices.sorted()) line(describe(upgrade, notice))
         for (note in phraseNotes(this, upgrade) + translationNotes(this, upgrade)) line(note)
-        if (released) for (note in skinNotes(this)) line(note)
         if (offersPhraseSwitch(this, upgrade)) {
             button(R.string.released_data_phrases_setting) {
                 startActivity(
@@ -329,19 +326,13 @@ class ReleasedDataActivity : SubPageActivity() {
         val detail = if (raw == "?") getString(R.string.released_data_uncounted) else raw
         if (kind == "disabled_phrases") {
             val names = upgrade.disabledTableNames().joinToString(getString(R.string.released_data_name_gap))
-            val text = if (upgrade.phraseTablesUnsorted()) {
-                R.string.released_data_unsorted_phrases
-            } else {
-                R.string.released_data_disabled_phrases
-            }
-            return getString(text, detail, names)
+            return getString(R.string.released_data_disabled_phrases, detail, names)
         }
         COUNTED[kind]?.let { return getString(it, detail) }
         PLAIN[item.removeSuffix(":?")]?.let { return getString(it) }
         return when {
             kind == "statistics" -> getString(R.string.released_data_statistics_reset, statisticNames(detail))
             item == "broken_file:android-settings.json" -> getString(R.string.released_data_broken_device, detail)
-            item == "broken_file:CustomSkins/library.json" -> getString(R.string.released_data_broken_skins)
             kind == "broken_file" -> getString(R.string.released_data_broken_file, detail)
             item == "feature:translation" -> getString(R.string.released_data_translation)
             item == "feature:ai" -> getString(R.string.released_data_ai)
@@ -354,7 +345,6 @@ class ReleasedDataActivity : SubPageActivity() {
             item == "edition:vietnamese" -> getString(R.string.released_data_vietnamese)
             item == "edition:tibetan" -> getString(R.string.released_data_tibetan)
             kind == "skipped" -> getString(R.string.released_data_skipped, detail)
-            kind == "backup_skins" -> getString(R.string.released_data_backup_skins, detail)
             kind == "notes" -> getString(R.string.released_data_notes, detail)
             kind == "categories" -> getString(R.string.released_data_categories, detail)
             kind == "collections" -> getString(R.string.released_data_collections, detail)

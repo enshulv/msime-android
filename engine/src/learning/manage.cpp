@@ -154,7 +154,7 @@ EntryRecord record_of(const Builtin &builtin, const EntryId &id, int64_t weight,
 }
 
 EntryError stored(UserDictionary &user, const std::vector<Record> &records) {
-    if (!user.commit(records, UnsavedChange::Discard)) return EntryError::WriteFailed;
+    if (!user.commit(records)) return EntryError::WriteFailed;
     user.save();
     return EntryError::None;
 }
@@ -206,14 +206,12 @@ EntryError save_phrase(QuickPhrases &phrases, const std::optional<PhraseKey> &ol
     std::vector<Record> records;
     if (old && moved) records.emplace_back(PhraseRemoveRecord{old->code, old->text, now});
     records.emplace_back(PhraseRecord{draft.code, draft.text, draft.weight, now});
-    return phrases.commit(records, UnsavedChange::Discard) ? EntryError::None : EntryError::WriteFailed;
+    return phrases.commit(records) ? EntryError::None : EntryError::WriteFailed;
 }
 
 EntryError delete_phrase(QuickPhrases &phrases, const PhraseKey &key, int64_t now) {
     if (!holds(phrases, key.code, key.text)) return EntryError::Missing;
-    return phrases.commit({PhraseRemoveRecord{key.code, key.text, now}}, UnsavedChange::Discard)
-               ? EntryError::None
-               : EntryError::WriteFailed;
+    return phrases.commit({PhraseRemoveRecord{key.code, key.text, now}}) ? EntryError::None : EntryError::WriteFailed;
 }
 
 ImportOutcome import_phrases(QuickPhrases &phrases, const std::vector<QuickPhrase> &drafts, int64_t now) {
@@ -228,7 +226,7 @@ ImportOutcome import_phrases(QuickPhrases &phrases, const std::vector<QuickPhras
         records.emplace_back(PhraseRecord{draft.code, draft.text, draft.weight, now});
         ++outcome.imported;
     }
-    if (!phrases.commit(records, UnsavedChange::Discard)) return {false, 0, 0};
+    if (!phrases.commit(records)) return {false, 0, 0};
     return outcome;
 }
 

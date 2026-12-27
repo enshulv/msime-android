@@ -108,7 +108,7 @@ class InventoryTest {
         old.preferences("{}")
         old.android("""{"general.app_theme":"sakura"}""")
 
-        assertEquals(setOf("looks"), listed())
+        assertEquals(setOf("theme"), listed())
     }
 
     @Test
@@ -117,10 +117,7 @@ class InventoryTest {
         state("vocabulary-wordbooks/one.json", "{}")
         state("vocabulary-wordbooks/two.json", "{}")
         state("vocabulary-progress.json", """{"cards":{"one":{"a":{},"b":{}},"two":{"c":{}}}}""")
-        state(
-            "CustomSkins/library.json",
-            """[{"id":"a","name":"一","design":{}},{"id":"b","name":"二","design":{}}]"""
-        )
+        state("CustomSkins/library.json", """[{"id":"a"},{"id":"b"}]""")
         state("skins/night/skin.toml")
         put("CommunityLibrary.json", """[{"id":"1","kind":"reply"},{"id":"2","kind":"skin"}]""")
         state("plugins/theme/a/plugin.toml")
@@ -141,7 +138,7 @@ class InventoryTest {
         old.preferences(
             """{"custom_translation":{"api_key":"sk-inventory-secret"},
             "nine_key_shuangpin_custom_profile":{"keys":{"2":"a"}},
-            "custom_theme":{"candidate_skin":"sakura"}}"""
+            "global_theme":"sakura"}"""
         )
         old.journal {
             execSQL("CREATE TABLE pick_transitions(a TEXT)")
@@ -161,10 +158,10 @@ class InventoryTest {
 
         assertEquals(
             setOf(
-                "wordbooks:2", "progress:3", "imported_skins:1", "replies:1", "plugins:1", "mentions:3",
+                "wordbooks:2", "progress:3", "skins:2", "imported_skins:1", "replies:1", "plugins:1", "mentions:3",
                 "clocks", "habits:2", "typo:2", "pending_restore:2", "snapshot_requests", "corrupt_backup:3",
                 "clipboard_categories:2", "guest_clipboard:2", "voice_models:1", "other_files:3",
-                "custom_translation:1", "nine_key_custom", "looks", "account", "guest_mode", "statistics_auth"
+                "custom_translation:1", "nine_key_custom", "theme", "account", "guest_mode", "statistics_auth"
             ),
             listed
         )
@@ -190,7 +187,7 @@ class InventoryTest {
         state("vocabulary-progress.json", "{broken")
         state("CustomSkins/library.json", "{broken")
 
-        assertEquals(setOf("progress:?", "broken_file:CustomSkins/library.json"), listed())
+        assertEquals(setOf("progress:?", "skins:?"), listed())
     }
 
     @Test

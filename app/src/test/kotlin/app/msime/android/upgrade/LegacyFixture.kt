@@ -56,7 +56,6 @@ class LegacyFixture(
     var accepts = true
     val released = HashMap<String, Map<String, *>>()
     var failure: Exception? = null
-    var whenReleasedIsRead: () -> Unit = {}
 
     private val secrets = SecretSaver { id, oldAddress, secret ->
         failure?.let { throw it }
@@ -72,13 +71,9 @@ class LegacyFixture(
         store ?: secrets,
         { ClipboardHistory(context) },
         { StatisticsStore(context) },
-        {
-            whenReleasedIsRead()
-            released[it].orEmpty()
-        },
+        { released[it].orEmpty() },
         build,
         "旧版自定义双拼",
-        SkinNames("旧版当前皮肤", "（旧版）"),
         context.resources.getStringArray(app.msime.android.R.array.released_factory_phrases).toSet(),
         sending ?: SendingRules({ it() }) {
             settings.getString("voice_input.asr_provider", "local") == "local" &&

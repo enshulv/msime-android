@@ -79,7 +79,7 @@ class ReleasedNoticeTest {
 
     @Test
     fun dataThatDidNotComeOverIsNamed() {
-        upgraded("looks", failed = Category.WORDS)
+        upgraded("theme", failed = Category.WORDS)
 
         val text = open().text()
 
@@ -89,7 +89,7 @@ class ReleasedNoticeTest {
 
     @Test
     fun onlyThreeThingsAreNamed() {
-        upgraded(VOICE_OFF, "looks", "account", "wordbooks:2", failed = Category.WORDS)
+        upgraded(VOICE_OFF, "theme", "account", "wordbooks:2", failed = Category.WORDS)
 
         val text = open().text()
 

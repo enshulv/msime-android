@@ -58,12 +58,7 @@ object ThemeManager {
         "xuanzhi_light",
         "yangliu_light",
         "qiugui_light",
-        "dailan_dark",
-        "shuishan",
-        "light",
-        "paper",
-        "night",
-        "ink"
+        "dailan_dark"
     )
 
     fun prefs(context: Context): SharedPreferences = SettingsStore(context).raw()
@@ -346,7 +341,7 @@ object ThemeManager {
         return pal
     }
 
-    internal fun builtin(id: String): Palette? = when (id) {
+    private fun builtin(id: String): Palette? = when (id) {
         "material_light" -> palette(
             longArrayOf(
                 0xffeceff1, 0xffe4e7e9, 0xffeceff1, 0xfffbfbfc, 0xff37474f,
@@ -457,35 +452,7 @@ object ThemeManager {
             )
         )
 
-        "shuishan" -> released(0xff1E1F1C, 0xff2F302C, 0xff23241F, 0xffFFFFFF, 0xff9FB5A3, 0xff7FE08E, dark = true)
-
-        "light" -> released(0xffE4E6EA, 0xffFFFFFF, 0xffC8CCD3, 0xff1A1A1A, 0xff6A6F76, 0xff005FB8, dark = false)
-
-        "paper" -> released(0xffE6E1D5, 0xffFBF9F4, 0xffD3CCBC, 0xff1A1E1B, 0xff6E6A5E, 0xff2C7A4B, dark = false)
-
-        "night" -> released(0xff0F1B22, 0xff1D3340, 0xff15252E, 0xffE6F1F4, 0xff86A6B0, 0xff4FD1C5, dark = true)
-
-        "ink" -> released(0xff111111, 0xff2A2A2A, 0xff1C1C1C, 0xffF2F2F2, 0xff9A9A9A, 0xffFFFFFF, dark = true)
-
         else -> null
-    }
-
-    private fun released(
-        panel: Long,
-        key: Long,
-        function: Long,
-        text: Long,
-        secondary: Long,
-        accent: Long,
-        dark: Boolean
-    ): Palette {
-        val colors = longArrayOf(
-            panel, panel, panel, key, text, text, secondary, function, text,
-            if (dark) 0xff8FD5A6 else 0xff2C7A4B, if (dark) 0xff003920 else 0xffFFFFFF,
-            if (dark) 0x33ffffff else 0x1f000000, 0x00000000, key, text, key,
-            if (dark) 0x24ffffff else 0x1f000000, key, accent, if (dark) 0xff000000 else 0xffffffff
-        )
-        return palette(colors).apply { icon = secondary.toInt() }
     }
 
     private fun palette(argb: LongArray): Palette {

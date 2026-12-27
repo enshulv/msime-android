@@ -13,15 +13,15 @@
 
 | 清单项 | 安卓现状 |
 |---|---|
-| 混输总开关 | 有 |
-| 英文混输：开关、最少字符数、首页数量 | 有 |
-| emoji、颜文字混输 | 有。出厂关 |
-| 符号混输 | 有 |
-| 快捷短语混入 | 有 |
-| 快捷短语参与调频 | 有 |
-| 日期时间混入、日期菜单 | 有。菜单出厂关 |
-| 字母词、AI、云、固定位置的排位 | 有 |
-| 重复去除 | 有 |
+| 混输总开关 | 没有 |
+| 英文混输：开关、最少字符数、首页数量 | 部分：只有开关 |
+| emoji、颜文字混输 | 部分：按前缀匹配，位置由分数决定 |
+| 符号混输 | 没有 |
+| 快捷短语混入 | 部分：按前缀匹配，位置固定在普通候选中间 |
+| 快捷短语参与调频 | 没有 |
+| 日期时间混入、日期菜单 | 部分：排在中文首选之前，没有菜单 |
+| 字母词、AI、云、固定位置的排位 | 没有 |
+| 重复去除 | 部分：按文字去重 |
 
 ## 2. 用词
 
@@ -393,11 +393,11 @@ Y 模式和独立英文模式不学。
 
 ## 9. 设置项
 
-| 键 | 类型 | 默认 | 范围 | 关闭时 | 沿用的旧存储键 |
+| 键 | 类型 | 默认 | 范围 | 关闭时 | 安卓现状 |
 |---|---|---|---|---|---|
 | `utility.mixed_candidates` | 开关 | 开 | | 第 3 节的六种不混入 | 无 |
 | `general.cn_en_mixed_input` | 开关 | 开 | | 不混英文 | `opt_english_mix`，开 |
-| `general.cn_en_mixed_input_min_chars` | 整数 | 5 | 1–8 | 几个字母起补全英文词；和输入完全相同的词从 2 个字母起就出 | 无 |
+| `general.cn_en_mixed_input_min_chars` | 整数 | 5 | 1–8 | | 几个字母起补全英文词；和输入完全相同的词从 2 个字母起就出 |
 | `general.cn_en_mixed_input_first_page_count` | 整数 | 1 | 1–3 | | 无 |
 | `general.emoji_mixed_input` | 开关 | 关 | | 不混 emoji | `opt_mixed_emoji` 里存过的值照搬过来 |
 | `general.kaomoji_mixed_input` | 开关 | 关 | | 不混颜文字 | `opt_mixed_kaomoji` 里存过的值照搬过来 |
@@ -408,7 +408,7 @@ Y 模式和独立英文模式不学。
 | `utility.quick_phrase_frequency` | 开关 | 开 | | 短语固定在开头 | 无 |
 | `ai_assistant.candidate_position` | 枚举 | `page_end` | `page_end`、`second` | | 无 |
 | `general.cloud_candidates` | 开关 | 关（Windows 开） | | 不请求云 | 无 |
-| `frequency_adjustment.mode` | 枚举 | `promote` | `disabled`、`pin`、`halve`、`linear`、`promote` | 不学位置 | 无。总开关沿用 `opt_learning` |
+| `frequency_adjustment.mode` | 枚举 | `promote` | `disabled`、`pin`、`halve`、`linear`、`promote` | 不学位置 | 由 `opt_learning` 控制调频 |
 | `frequency_adjustment.trigger_count` | 整数 | 1 | 1–10，设置页提供 1–6 | | 无 |
 | `frequency_adjustment.linear_step` | 整数 | 1 | 1–10，设置页提供 1–6 | | 无 |
 

@@ -268,8 +268,7 @@ class SettingsScreenTest {
                 "BackupActivity",
                 "SyncActivity",
                 "VoiceCheckActivity",
-                "ReleasedDataActivity",
-                "SkinsActivity"
+                "ReleasedDataActivity"
             ),
             entries.map { it.component.className.substringAfterLast('.') }.toSet()
         )

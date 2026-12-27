@@ -20,10 +20,6 @@ fun releasedUpgrade(context: Context, secrets: SecretSaver, sending: SendingRule
     releasedPreferences(context),
     context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode,
     context.getString(R.string.released_data_layout_name),
-    SkinNames(
-        context.getString(R.string.released_data_current_skin_name),
-        context.getString(R.string.released_data_skin_copy_suffix)
-    ),
     context.resources.getStringArray(R.array.released_factory_phrases).toSet(),
     sending
 )

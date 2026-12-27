@@ -22,7 +22,7 @@ class UserJournal {
     UserStore &store() { return store_; }
     const UserState &state() const { return store_.state(); }
 
-    bool commit(const std::vector<Record> &records, UnsavedChange if_unsaved = UnsavedChange::KeepForLater);
+    bool commit(const std::vector<Record> &records);
     void hold() { store_.hold(); }
     void release();
     void flush_soon();

@@ -3,7 +3,6 @@ package app.msime.android.upgrade
 import app.msime.android.clipboard.ClipboardHistory
 import app.msime.android.settings.ReleasedEdition
 import app.msime.android.settings.SettingKeys
-import app.msime.android.skin.SkinLibrary
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.security.MessageDigest
@@ -130,7 +129,6 @@ private fun readBackup(bytes: ByteArray): Export {
     val notes = settings.unsupported + listOfNotNull(
         PARTIAL.takeIf { older != null },
         "skipped:${unknown.size}".takeIf { unknown.isNotEmpty() },
-        skinsLeftBehind(entries["skins.json"]),
         edition?.takeIf { it in EDITIONS_WITH_A_NOTE }?.let { "edition:${it.id}" }
     )
     return Export(
@@ -146,12 +144,6 @@ private fun readBackup(bytes: ByteArray): Export {
         phrasesKeptApart = entries.json("preferences.json")?.optJSONObject("preferences")
             ?.optJSONObject("mixed_input")?.optBoolean("quick_phrase") != true
     )
-}
-
-private fun skinsLeftBehind(entry: ByteArray?): String? {
-    if (entry == null) return null
-    val count = SkinLibrary.countIn(entry.decodeToString()) ?: return "backup_skins:?"
-    return "backup_skins:$count".takeIf { count > 0 }
 }
 
 private fun feedbackOf(settings: JSONObject?): JSONObject {

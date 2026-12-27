@@ -62,10 +62,8 @@ class LegacyCleanupTest {
 
     @Test
     fun contentStillToBeBroughtOverKeepsTheOldDataFromBeingRemoved() {
-        refused { old.preferences("""{"custom_theme":{"candidate_skin":"x"}}""") }
-        refused { old.android("""{"general.app_theme":"chunya"}""") }
-        refused { listed("skins_skipped:1") }
-        refused { listed("broken_file:CustomSkins/library.json") }
+        refused { old.preferences("""{"global_theme":"ink"}""") }
+        refused { old.write("CustomSkins/library.json", """[{"id":"a","name":"a","design":{}}]""") }
         refused { put("bootstrap/state/skins/a/skin.toml") }
         refused { put("bootstrap/state/plugins/keys/a/plugin.toml") }
         refused { listed("disabled_phrases:1") }
@@ -78,6 +76,7 @@ class LegacyCleanupTest {
 
     @Test
     fun contentThatCannotBeReadCountsAsThere() {
+        refused { old.write("CustomSkins/library.json", "not json") }
         refused { put("bootstrap/state/preferences.json") }
         refused { put("bootstrap/state/android-settings.json") }
         refused {
@@ -88,58 +87,11 @@ class LegacyCleanupTest {
 
     @Test
     fun whatHasAlreadyComeOverDoesNotKeepTheOldData() {
-        old.preferences("""{"global_theme":"ink"}""")
-        old.write("CustomSkins/library.json", """[{"id":"a","name":"a","design":{}}]""")
+        old.preferences("""{}""")
         put("bootstrap/state/plugins/phrase_table/a/plugin.toml")
         put("bootstrap/state/plugins/helpcode/b/plugin.toml")
 
         assertTrue(removeReleasedData(context, old.files))
-    }
-
-    private fun upgraded(vararg skins: String) {
-        record(listOf(Category.RECENTS, Category.APP_MODES))
-        old.delete()
-        old.preferences("""{"global_theme":"custom","custom_theme":{"keyboard":{"accent":3}}}""")
-        old.write("CustomSkins/library.json", skins.joinToString(",", "[", "]"))
-    }
-
-    private fun upgrade() {
-        LegacyFixture(old.files, upgradeRecords(context)).run()
-    }
-
-    private fun skin(id: String) = """{"id":"$id","name":"$id","design":{}}"""
-
-    private fun appLibrary() = File(old.files, "keyboard_skins")
-
-    @Test
-    fun removalComesBackOnceEverySkinHasComeOver() {
-        appLibrary().deleteRecursively()
-        upgraded(skin("a"), skin("b"))
-        upgrade()
-
-        assertFalse(keepsReleasedContent(context, old.files))
-        assertTrue(removeReleasedData(context, old.files))
-    }
-
-    @Test
-    fun aSkinThatDidNotComeOverKeepsTheOldData() {
-        val cases = mapOf(
-            "unreadable entry" to { upgraded(skin("a"), """{"id":"b"}""") },
-            "over the limit" to { upgraded(*Array(201) { skin("s$it") }) },
-            "unreadable library" to { upgraded("{") },
-            "library not written" to {
-                upgraded(skin("a"))
-                appLibrary().apply { parentFile?.mkdirs() }.writeText("x")
-            }
-        )
-        for ((case, arrange) in cases) {
-            appLibrary().deleteRecursively()
-            arrange()
-            upgrade()
-
-            assertFalse(case, removeReleasedData(context, old.files))
-            assertTrue(case, File(old.files, "bootstrap/state/CustomSkins/library.json").exists())
-        }
     }
 
     @Test

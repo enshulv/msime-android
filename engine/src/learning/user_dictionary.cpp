@@ -118,12 +118,11 @@ bool UserDictionary::holds_counted_entries() const {
     return state().holds_counted_entries();
 }
 
-bool UserDictionary::commit(const std::vector<learning::Record> &records, learning::UnsavedChange if_unsaved) {
+bool UserDictionary::commit(const std::vector<learning::Record> &records) {
     if (records.empty()) return true;
     bool stored = false;
     if (journal_) {
-        stored = journal_->commit(records, if_unsaved);
-        if (!stored && if_unsaved == learning::UnsavedChange::Discard) return false;
+        stored = journal_->commit(records);
     } else {
         for (const learning::Record &record : records) local_.apply(record);
     }

@@ -1,6 +1,6 @@
 # 云候选与 AI 联想
 
-管辖代码：`app/src/main/java/app/msime/android/services/cloud/`、`app/src/main/java/app/msime/android/services/ai/`、`app/src/main/java/app/msime/android/ime/ExternalSuggestions.kt`、`app/src/main/java/app/msime/android/ime/OnlineSuggestions.kt`、`app/src/main/java/app/msime/android/online/`、`engine/src/arrangement/externals.cpp`
+管辖代码：尚无实现
 
 <!-- 不在本仓：cN -->
 
@@ -14,12 +14,12 @@
 
 | 清单项 | 安卓现状 |
 |---|---|
-| 云候选：开关、去重、首页位置、失败不影响本地 | 有。出厂关，联网前要确认 |
-| AI：OpenAI 兼容接口、多服务商、每家独立密钥与地址和模型 | 有。出厂关，联网前要确认 |
-| 选择器服务商 jev | 有 |
-| 候选数量、候选位置、思考强度、强制 JSON | 有 |
-| 提示词槽位与 3 套自定义提示词 | 有 |
-| 生成服务商记忆、缓存、异步、失败降级 | 有 |
+| 云候选：开关、去重、首页位置、失败不影响本地 | 没有 |
+| AI：OpenAI 兼容接口、多服务商、每家独立密钥与地址和模型 | 没有 |
+| 选择器服务商 jev | 没有 |
+| 候选数量、候选位置、思考强度、强制 JSON | 没有 |
+| 提示词槽位与 3 套自定义提示词 | 没有 |
+| 生成服务商记忆、缓存、异步、失败降级 | 没有 |
 
 ## 2. 云候选
 

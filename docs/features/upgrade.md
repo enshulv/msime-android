@@ -218,8 +218,6 @@ CREATE TABLE fixed_candidate_position_state(
 
 本应用当前用按键原串作固定位置的读音，所以第 3 条去掉分隔符。
 
-旧 `preferences.json` 读不出时不知道当前是哪个五笔版本，第 2 条改为：三种五笔码表里凡有这个（`entry_key`，`value`）的版本都记一条；拼音词库里同时有这个读音和正文时，拼音那条也记。
-
 #### 双拼用户的固定位置
 
 旧版按归一后的全拼存拼音的 `context_key`（音节间 `'`，只敲一个键时是原串），双拼用户也一样。本应用认的是双拼按键。旧方案是双拼（`scheme` 为 `shuangpin`，或 `last_chinese_scheme` 是它）时，除了上面的全拼记录，再写一条读音为双拼按键的记录：
@@ -230,8 +228,6 @@ CREATE TABLE fixed_candidate_position_state(
 4. 依次拼接，不加分隔符。有一段既不是音节也不是声母时，这条不写，计入没搬。
 
 `context_key` 长度为 1 时本来就是按键原串，不换算。`entry_key` 不变。只换算拼音记录，五笔和英文不动。
-
-旧 `preferences.json` 读不出时不知道双拼方案，不猜：用户词照常搬完记完成，另记「双拼置顶待补」并在结果页说明。之后某次启动读得出这份文件时，只补上面这些双拼读音的记录；合并时本机已有的置顶和删除优先。在本应用里置顶后又取消，不留记录，补的时候会重新置顶。补到一半设置又读不出时保持待补；期间为跳过的批次重开用户词（重试或应用更新）时整类重搬。
 
 | 旧记录（小鹤） | 期望多出的 `fix` 读音 |
 |---|---|
@@ -394,8 +390,6 @@ position = 2
 
 **写进本应用**：每行一条 `phrase` 记录，编码和正文原样。日志库里同编码同正文的行优先，短语表的跳过。同一编码内要保持上面的次序：短语表的行权重低于日志库的行，按次序递减。`position` 本应用没有对应项，丢掉并把条数写进清单。
 
-旧 `preferences.json` 读不出时不知道哪些包开着，全部按停用处理，结果页写明原因；用户处理之前，即使设置后来读得出，名单和加回都仍按全部的包算。
-
 **停用的包**：升级时不写进用户短语，不自动生效。列出实际数据的页面写明停用包的个数和名称，给一个按钮把它们加回。用户点了按钮才按上一段的写法导入，已有的同编码同正文行不覆盖。没点时包文件原样保留，清理旧数据之前的清单要列出它们。
 
 | 旧数据 | 期望结果 |
@@ -443,7 +437,7 @@ position = 2
 - 两边默认值常常不同，所以旧版有值的、以及按旧默认推出的值，都要显式写入。
 - 本应用里已经有这个键的（用户升级后改过），不覆盖。例外见下面的隐私开关。
 - 整数枚举按所列顺序从 0 编号。
-- 旧 `preferences.json` 不存在时，整张表按旧默认写；文件存在但解析失败时，设置这一类记失败，并且写 `clipboard_enabled=false`、`opt_learning=false`；清理前的清单照常生成，靠这份文件才能清点的项合成一条「旧设置文件读不出」。
+- 旧 `preferences.json` 不存在时，整张表按旧默认写；文件存在但解析失败时，设置这一类记失败，并且写 `clipboard_enabled=false`、`opt_learning=false`。
 
 ### 隐私开关
 
@@ -688,50 +682,6 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 
 键盘和设置页在同一个进程里，迁移只在进程启动时发起一次。同时发起的两次迁移，每一类只落一次，互不删对方的临时文件。
 
-## 触屏皮肤与主题
-
-旧版的触屏外观分两处存。皮肤设计的字段、缺省与读法见 [skins.md](skins.md)。
-
-| 旧内容 | 位置 |
-|---|---|
-| 皮肤库 | `<状态>/CustomSkins/library.json`：数组 `{id,name,design,updated_at}` |
-| 当前主题与当前设计 | `preferences.json` 的 `global_theme`（缺省 `system`）、`custom_theme.keyboard`（一套设计）、`custom_theme.base` |
-| 浅色、深色各自的选择（0.7.1 起） | `preferences.json` 的 `android_keyboard_skin_light`、`_dark`：`theme:<主题id>` 或 `design:<皮肤库id>` |
-| 键盘固定明暗 | `preferences.json` 的 `screen_keyboard_theme` |
-
-### 皮肤库
-
-按导入皮肤文件的规则并入本应用的皮肤库（见 [skins.md](skins.md)），`id`、名字、次序、`updated_at` 和照片原样保留。缺 `id`、名字不合格或 `design` 不是对象的项不搬，结果页写明个数。
-
-文件超过 9000000 字节或不是 JSON 数组时，结果页写明旧版皮肤库读不出来，原文件不动；其余的外观设置照搬。
-
-`custom_theme.keyboard` 非空，而且与库里任何一套画出来都不一样时（`soundPack`、`pressAnimation` 不参与比较），另存为「旧版当前皮肤」。
-
-旧版的 `preferences.json` 读不出时，皮肤库照常搬。当前设计与两个选择单独记为一类，设置读得出时再补。
-
-键盘画出皮肤之前，升级页在皮肤库有皮肤时写明「皮肤已搬过来，键盘上还不能使用」。
-
-### 浅色、深色各用哪套
-
-两种明暗各判一次，结果写到 `android.keyboard_skin_light`、`android.keyboard_skin_dark`：
-
-1. 读该明暗的选择。`theme:` 后面是 `system`、`shuishan`、`light`、`paper`、`night`、`ink`、`custom` 之一时用它；`design:` 指向库里有的皮肤时用那一套。
-2. 其余情况（缺键、写法不认识、库里没有这个 id）按 `global_theme`。
-3. 水杉、夜青、墨只用在深色，浅色、纸白只用在浅色；与明暗不合时按跟随系统。
-4. 主题是 `custom` 时用 `custom_theme.keyboard`；没有设计时用 `custom_theme.base` 指的配色。
-5. 结果是跟随系统时不写，键盘按「键盘主题」画。
-
-`screen_keyboard_theme` 是 `dark` 或 `light` 时，旧版键盘始终画那一种明暗，两个选择都按它来判。
-
-本应用里已经选过「键盘主题」时两项都不写；某一项已经有值时那一项不写。
-
-| 旧数据 | 期望结果 |
-|---|---|
-| `global_theme:"custom"`，带一套设计，没有皮肤库 | 皮肤库里有「旧版当前皮肤」，浅色和深色都用它 |
-| `global_theme:"ink"` | 深色用墨，浅色跟随系统 |
-| 浅色选 `theme:paper`，深色选 `design:s2` | 照旧 |
-| 导入后删掉一套皮肤，应用升级 | 删掉的不回来 |
-
 ## 剪贴板与其他数据
 
 ### 剪贴板历史
@@ -943,8 +893,7 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 | `dictionary.ndjson` | 个人词库与学习记录，见下 |
 | `phrases.json` | `{"phrases":[正文…],"notes":{…},"organization":{…}}`；0.3.x、0.4.x 只有 `phrases` |
 | `settings.json` | `{"settings":{键:值}}`，值是布尔、数或字符串。有 `preferences.json` 时只多取按键声和震动两项（`platform.android.sound_enabled`、`haptics_enabled`，0.11.0 的包把它们放在这里）；没有时设置从这里取，见下 |
-| `skins.json` | 暂不导入；结果页写明有几套皮肤没有带过来 |
-| `habits.ndjson` | 本应用不读 |
+| `skins.json`、`habits.ndjson` | 本应用不读 |
 
 `dictionary.ndjson` 每行一个 JSON：
 
@@ -1037,7 +986,7 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 | 内容 | 旧位置 | 用户看到什么 |
 |---|---|---|
 | 账号、账号云同步、云剪贴板中继、同步密钥 | 账号偏好项与密钥文件 | 需要重新配置；本应用没有账号。WebDAV 连接见〈WebDAV 同步配置〉 |
-| 应用配色、候选窗配色、图标以外的外观 | `android-settings.json` 的 `general.app_theme`，`preferences.json` 的 `custom_theme.candidate_skin`、`candidate_skin_dark`、`candidate_colors` | 跟随系统时用本应用自己的取色，候选窗随键盘配色 |
+| 自定义主题与皮肤、应用配色、图标以外的外观 | `preferences.json` 的 `global_theme`、`custom_theme`，皮肤库，`android-settings.json` 的 `general.app_theme` | 键盘是默认主题 |
 | 粤语学习词；粤语、韩语、越南语、藏文、笔画方案 | 日志库 `cantonese` 行 | 没有这些方案 |
 | 整句联想习惯、连续选词、个人 n 元、拼写与纠错学习、选词次数（`candidate_selection_state`）、快捷短语组位置（`quick_phrase_slots`） | 日志库其余表 | 整句和联想要重新适应 |
 | 英文词调过的顺序 | 日志库 `english` 且 `user_inserted=0` | 英文词按默认顺序 |
@@ -1062,7 +1011,7 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 
 「旧版数据已接过来」只在三个条件同时满足时显示：每一类都有完成标记；没有失败；下面〈没搬〉一项也没数到。否则逐项列出。还有类别没做完时不给清理入口。清理确认框要列出同一份清单。
 
-下面任一项还在设备上时不给清理入口，清理本身也拒绝执行，页面说明这些内容以后的版本会接过来、现在先留着：应用配色或候选窗配色不是默认值、有读不出或放不下的皮肤、旧版皮肤库读不出、皮肤这两类没有搬成、导入的候选窗皮肤、`plugins/` 下 `phrase_table` 与 `helpcode` 以外的插件包、没加回的停用短语表或读不了的短语表包、停用的非拼音词库、自建词书、背单词进度、社区收藏的回复。读不出来时按「有」算。某一类能搬过来以后，从名单里去掉它。`@` 名单与联系人、世界时钟城市不在名单里：本应用没有对应功能、也没有排期，列进去有这些内容的用户就永远清不了；它们列在清理确认框里，由用户决定。
+下面任一项还在设备上时不给清理入口，清理本身也拒绝执行，页面说明这些内容以后的版本会接过来、现在先留着：主题与皮肤选择不是默认值、皮肤库里有皮肤、导入的候选窗皮肤、`plugins/` 下 `phrase_table` 与 `helpcode` 以外的插件包、没加回的停用短语表或读不了的短语表包、停用的非拼音词库、自建词书、背单词进度、社区收藏的回复。读不出来时按「有」算。某一类能搬过来以后，从名单里去掉它。`@` 名单与联系人、世界时钟城市不在名单里：本应用没有对应功能、也没有排期，列进去有这些内容的用户就永远清不了；它们列在清理确认框里，由用户决定。
 
 清理只删下面列到的旧目录、旧文件和旧偏好项。`files/` 根目录是两个应用版本共用的，根下没列到的名字不碰。旧目录（`bootstrap/`、`MSIME/`、`clipboard-visitor/`、`voice-models/`）内部认不出的文件，一律算没搬，列为「其他文件 N 个」。`noBackupFilesDir` 不在清理范围。
 
@@ -1081,7 +1030,6 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 | `<状态>/plugins/phrase_table/`、`<状态>/plugins/helpcode/` | 〈插件里的短语表〉〈辅助码〉 |
 | `<状态>/user/custom_translations.txt` | 〈自定义翻译文件〉 |
 | `MSIME/clipboard_history.json` | 〈剪贴板历史〉 |
-| `<状态>/CustomSkins/library.json` | 〈触屏皮肤与主题〉 |
 | 偏好项 `android-emoji-recents`、`android-symbol-recents`、`android-input-modes` | 〈最近使用与按应用记忆〉 |
 
 ### 没搬
@@ -1092,7 +1040,7 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 |---|---|---|
 | 自建词书 | `<状态>/vocabulary-wordbooks/`：`index.json` 和每本书一个 `<id>.json` | 除 `index.json`、锁文件外的 `.json` 个数 |
 | 背单词进度 | `<状态>/vocabulary-progress.json`：`{"cards":{书:{单词:…}},"daily":…,"settings":…}` | `cards` 各书单词数之和 |
-| 读不出或放不下的皮肤 | `<状态>/CustomSkins/library.json` | 不合格的项数；整个文件读不出时单独一条 |
+| 自定义皮肤 | `<状态>/CustomSkins/library.json`：数组 `{id,name,design}` | 数组长度 |
 | 导入的候选窗皮肤 | `<状态>/skins/<标识>/` | 子目录数 |
 | 社区收藏的回复 | `files/CommunityLibrary.json`：数组 `{id,kind,name,content}` | `kind` 为 `reply` 的个数 |
 | 没加回的停用短语表 | `<状态>/plugins/phrase_table/`，标识不在 `plugins.phrase_tables` 里 | 包数 |
@@ -1109,7 +1057,7 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 | 本应用没有的服务的密钥 | `voice_input.asr_tokens`、`polish_tokens`、`asr_token`、`polish_token`；`ai_assistant.token`、`tokens`；`cloud_candidate_provider` 里填过的凭据 | 非空且没有存进任何凭据编号的个数，只列服务名 |
 | 其余的网盘连接 | 三组 `*_webdav` | 没取用且与取用组不同的组数 |
 | 九键双拼自定义表 | `nine_key_shuangpin_custom_profile` | 非空则 1 |
-| 应用配色与候选窗配色 | `preferences.json` 的 `custom_theme.candidate_skin`、`candidate_skin_dark`、`candidate_colors`；`android-settings.json` 的 `general.app_theme` | 任一项有值且不是默认值则 1。`general.app_theme` 的默认值是 `"siji"`（缺键同默认） |
+| 主题与皮肤选择 | `preferences.json` 的 `global_theme`、`custom_theme`、`android_keyboard_skin_light`、`_dark`；`android-settings.json` 的 `general.app_theme` | 任一项不是默认值则 1。默认值依次是 `"system"`、`{}`、缺键、缺键、`"siji"`（缺键同默认） |
 | 打字统计里清零的项 | `selections`、`detail.sources`、`longestRun`、`achievements`、`dailyVoiceMs`、`skinsTried`、`efficiency`、`dailyKeyLanguages`、`dailyKeys` 的逐键次数 | 非空的项数，列项名 |
 | 访客剪贴板 | `clipboard-visitor/MSIME/clipboard_history.json` | 条数 |
 | 剪贴板分类 | `MSIME/clipboard_history.json.categories.json` | 数组长度 |

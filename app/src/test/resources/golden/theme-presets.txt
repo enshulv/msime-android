@@ -18,11 +18,6 @@ xuanzhi_light=宣纸
 yangliu_light=杨柳青
 qiugui_light=秋桂
 dailan_dark=黛蓝
-shuishan=水杉
-light=浅色
-paper=纸白
-night=夜青
-ink=墨
 ff2e6b4f
 msime_settings
 theme_auto

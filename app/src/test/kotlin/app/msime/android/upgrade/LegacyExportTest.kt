@@ -9,7 +9,6 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -48,8 +47,7 @@ class LegacyExportTest {
     private fun backup(
         format: String = "msime-android-backup",
         damage: Boolean = false,
-        words: ByteArray = dictionary(overlay("泥嚎", true), overlay("泥蒿", false, deleted = true)),
-        skins: String? = null
+        words: ByteArray = dictionary(overlay("泥嚎", true), overlay("泥蒿", false, deleted = true))
     ): ByteArray {
         val entries = linkedMapOf(
             "preferences.json" to
@@ -58,7 +56,6 @@ class LegacyExportTest {
             "dictionary.ndjson" to words,
             "phrases.json" to """{"phrases":["稍后回复"]}""".toByteArray()
         )
-        skins?.let { entries["skins.json"] = it.toByteArray() }
         val checksums = entries.entries.joinToString(",") { "\"${it.key}\":\"${sha(it.value)}\"" }
         if (damage) {
             entries["dictionary.ndjson"] =
@@ -95,15 +92,6 @@ class LegacyExportTest {
             ),
             target.records().toSet()
         )
-    }
-
-    @Test
-    fun theSkinsOfABackupAreCountedAsNotBroughtOver() {
-        val upgrade = old.upgrade()
-
-        upgrade.importExport(backup(skins = """[{"id":"a"},{"id":"b"}]"""), target)
-
-        assertTrue("backup_skins:2" in upgrade.unsupported())
     }
 
     @Test

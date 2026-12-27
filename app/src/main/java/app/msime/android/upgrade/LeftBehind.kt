@@ -24,22 +24,19 @@ private val RESET_STATISTICS = listOf(
     "dailyKeyLanguages",
     "dailyKeys"
 )
-internal const val SETTINGS_UNREADABLE = "old_settings_unreadable"
-private val FROM_SETTINGS = setOf("looks", "custom_translation", "nine_key_symbols", "nine_key_custom")
 private val MOVED_PLUGINS = setOf("phrase_table", "helpcode")
 private val DEVICE_SYMBOL_LISTS = listOf(
     "platform.android.nine_key_symbols" to "， 。 ？",
     "platform.android.nine_key_digit_symbols" to "+ - * / = % ( ) : @ ， 。 ？ ！"
 )
 private val SYMBOL_LISTS = listOf("touch_nine_key_sidebar_symbols", "touch_nine_key_digit_sidebar_symbols")
-private val CANDIDATE_LOOKS = listOf("candidate_skin", "candidate_skin_dark", "candidate_colors")
+private val SKIN_CHOICES = listOf("android_keyboard_skin_light", "android_keyboard_skin_dark")
+private const val DEFAULT_THEME = "system"
 private const val DEFAULT_APP_THEME = "siji"
 
 private val NOT_YET_BROUGHT_OVER = setOf(
-    "looks",
-    "skins_skipped",
-    BROKEN_LIBRARY,
-    "skins_unfinished",
+    "theme",
+    "skins",
     "imported_skins",
     "plugins",
     "disabled_phrases",
@@ -51,7 +48,7 @@ private val NOT_YET_BROUGHT_OVER = setOf(
 )
 
 internal fun anyNotYetBroughtOver(items: List<String>): Boolean =
-    items.any { it in NOT_YET_BROUGHT_OVER || it.substringBefore(':') in NOT_YET_BROUGHT_OVER }
+    items.any { it.substringBefore(':') in NOT_YET_BROUGHT_OVER }
 
 private val OLD_DIRECTORIES = listOf("bootstrap", "MSIME", "clipboard-visitor", "voice-models")
 private val CARRIED = listOf(
@@ -63,8 +60,7 @@ private val CARRIED = listOf(
     "bootstrap/state/plugins/(phrase_table|helpcode)/.*",
     "bootstrap/state/CommonPhrases\\.seeded",
     "bootstrap/state/user/custom_translations\\.txt",
-    "MSIME/clipboard_history\\.json",
-    "bootstrap/state/CustomSkins/library\\.json"
+    "MSIME/clipboard_history\\.json"
 )
 private val LISTED = listOf(
     "bootstrap/state/(vocabulary-wordbooks|CustomSkins|skins|plugins|dictionary-snapshots)/.*",
@@ -100,15 +96,11 @@ internal class LeftBehind(
 ) {
     private val state = File(files, "bootstrap/state")
 
-    fun items(): List<String> {
-        val found = vocabulary() + appearance() + additions() + journal() + phrases() + services() + usage() +
-            leftovers()
-        if (runCatching { legacy.preferences() }.isSuccess) return found
-        return found.filterNot { it.substringBefore(':') in FROM_SETTINGS } + SETTINGS_UNREADABLE
-    }
+    fun items(): List<String> = vocabulary() + appearance() + additions() + journal() + phrases() + services() +
+        usage() + leftovers()
 
     fun content(): List<String> = vocabulary() + appearance() + additions() + phrases() +
-        listOfNotNull("looks:$UNCOUNTED".takeIf { runCatching { legacy.androidSettings() }.isFailure })
+        listOfNotNull("theme:$UNCOUNTED".takeIf { runCatching { legacy.androidSettings() }.isFailure })
 
     private fun vocabulary(): List<String> = counted("wordbooks") {
         File(state, "vocabulary-wordbooks").listFiles().orEmpty()
@@ -118,11 +110,14 @@ internal class LeftBehind(
         books?.keys()?.asSequence()?.sumOf { books.group(it).length() } ?: 0
     }
 
-    private fun appearance(): List<String> = flagged("looks") {
-        val custom = legacy.preferences().group("custom_theme")
-        CANDIDATE_LOOKS.any { filled(custom.opt(it)) } ||
+    private fun appearance(): List<String> = flagged("theme") {
+        val preferences = legacy.preferences()
+        preferences.text("global_theme", DEFAULT_THEME) != DEFAULT_THEME ||
+            filled(preferences.opt("custom_theme")) || SKIN_CHOICES.any(preferences::has) ||
             runCatching { legacy.androidSettings().text("general.app_theme", DEFAULT_APP_THEME) }
                 .getOrDefault(DEFAULT_APP_THEME) != DEFAULT_APP_THEME
+    } + counted("skins") {
+        arrayIn(File(state, "CustomSkins/library.json"))?.length() ?: 0
     } + counted("imported_skins") {
         File(state, "skins").listFiles().orEmpty().count { it.isDirectory }
     }

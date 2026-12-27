@@ -50,10 +50,9 @@ std::string UserStore::path(const char *name) const {
     return directory_ + '/' + name;
 }
 
-bool UserStore::commit(const std::vector<Record> &records, UnsavedChange if_unsaved) {
+bool UserStore::commit(const std::vector<Record> &records) {
     if (records.empty()) return true;
     const std::lock_guard<std::mutex> lock(mutex_);
-    if (if_unsaved == UnsavedChange::Discard) return commit_whole(records);
     for (const Record &record : records) state_.apply(record);
     if (refuses_writes()) return false;
     if (holding_) {
@@ -61,17 +60,6 @@ bool UserStore::commit(const std::vector<Record> &records, UnsavedChange if_unsa
         return true;
     }
     return write_line(records);
-}
-
-bool UserStore::commit_whole(const std::vector<Record> &records) {
-    if (refuses_writes()) return false;
-    const size_t waiting = pending_.size();
-    if (!write_line(records)) {
-        pending_.resize(waiting);
-        return false;
-    }
-    for (const Record &record : records) state_.apply(record);
-    return true;
 }
 
 bool UserStore::read_only() const {

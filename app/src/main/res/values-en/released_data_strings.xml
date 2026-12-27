@@ -41,7 +41,7 @@
     <string name="released_data_recents">Recently used</string>
     <string name="released_data_modes">Per-app language</string>
     <string name="released_data_statistics">Typing statistics</string>
-    <string name="released_data_looks">App colors and candidate window colors were not brought over</string>
+    <string name="released_data_theme">Custom themes and skins were not brought over; the keyboard uses the default theme</string>
     <string name="released_data_notes">Notes not brought over from common phrases: %1$s</string>
     <string name="released_data_categories">Common phrase categories not brought over: %1$s</string>
     <string name="released_data_collections">Disabled dictionaries not brought over: %1$s</string>
@@ -75,12 +75,7 @@
     <string name="released_data_uncounted">an unknown number of</string>
     <string name="released_data_wordbooks">%1$s custom word books did not come over</string>
     <string name="released_data_progress">Study progress for %1$s words did not come over</string>
-    <string name="released_data_skins">Skins</string>
-    <string name="released_data_skin_choices">Which skin the light and dark keyboard use</string>
-    <string name="released_data_backup_skins">%1$s skins in the backup were not brought over</string>
-    <string name="released_data_skins_waiting">Your skins were brought over. The keyboard cannot use them yet</string>
-    <string name="released_data_broken_skins">The old skin library could not be read. Its skins were not brought over and the file is left as it is</string>
-    <string name="released_data_skins_skipped">%1$s skins could not be read or did not fit and were not brought over</string>
+    <string name="released_data_skins">%1$s custom skins did not come over</string>
     <string name="released_data_imported_skins">%1$s imported candidate window skins did not come over</string>
     <string name="released_data_replies">%1$s saved community replies did not come over</string>
     <string name="released_data_plugins">%1$s plugins did not come over</string>
@@ -126,8 +121,6 @@
     <string name="released_data_phrase_slots">Quick phrase positions not carried over: %1$s</string>
     <string name="released_data_batch_skipped">Records skipped because the app stopped several times while importing them: %1$s; tap Try again</string>
     <string name="released_data_layout_name">Custom Shuangpin from the old version</string>
-    <string name="released_data_current_skin_name">Skin in use before</string>
-    <string name="released_data_skin_copy_suffix">" (old)"</string>
     <string name="released_data_waiting">%1$s is waiting for your words and other data to be imported first; it is tried again at the next start</string>
     <string name="released_data_waiting_settings">%1$s is waiting for the settings to be imported; it is tried again at the next start</string>
     <string name="released_data_broken_file">The old file %1$s could not be read. Its settings take the defaults and the file is left as it is</string>
@@ -162,7 +155,4 @@
     <string name="released_data_ai_key">Your AI suggestion keys were carried over; turn the feature on in Settings to use it</string>
     <string name="released_data_translation_ai">Translating candidates with AI was not carried over; the old settings are still in the old files. To use it, choose AI as the translation source under Settings → Sentences &amp; online</string>
     <string name="released_data_ai_key_unplaced">One AI key could not be matched to a service and was not carried over; please enter it again</string>
-    <string name="released_data_old_settings_unreadable">The old settings file can’t be read, so it’s unknown whether the theme, custom translation service or nine-key symbols had been changed. The old files are untouched</string>
-    <string name="released_data_shuangpin_owed">The old settings can’t be read, so it’s unknown whether you used shuangpin. Pinned words are pinned for full pinyin but not yet for shuangpin keys; this is added automatically once the old settings can be read</string>
-    <string name="released_data_unsorted_phrases">%1$s phrase table(s) were not added: %2$s. It’s unknown which ones were on; add them below if you want them</string>
 </resources>

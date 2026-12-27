@@ -1,6 +1,6 @@
 # 候选翻译
 
-管辖代码：`app/src/main/java/app/msime/android/services/translation/`、`app/src/main/java/app/msime/android/ime/TranslationFeature.kt`、`app/src/main/java/app/msime/android/ime/TranslationCommit.kt`、`app/src/main/java/app/msime/android/ime/ShippedGlosses.kt`、`app/src/main/java/app/msime/android/data/CustomTranslations.kt`、`app/src/main/java/app/msime/android/home/TranslationFileActivity.kt`、`engine/src/capi/gloss.cpp`
+管辖代码：尚无实现
 
 <!-- 不在本仓：show_pos single_sense -->
 <!-- 不在本仓：Response.TargetTextList -->

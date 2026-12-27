@@ -207,8 +207,13 @@ bool UserData::add_seed_source(const std::string &id, const std::string &name, c
     }
     on = on || replaced.empty();
     SourceRecord record{id, name, format, on ? SourceStatus::On : SourceStatus::Off, now};
-    records.emplace_back(std::move(record));
-    if (!words_.commit(records, UnsavedChange::Discard)) return false;
+    records.emplace_back(record);
+    if (!words_.commit(records)) {
+        record.status = SourceStatus::Deleted;
+        record.format = kGoneFormat + record.format;
+        words_.commit({record});
+        return false;
+    }
     std::vector<std::shared_ptr<const SeedBlock>> released;
     words_.restock([&](SeedShelf &shelf) {
         for (const std::string &old : replaced) {
@@ -231,10 +236,10 @@ bool UserData::switch_seed_source(const std::string &id, bool on) {
     SourceRecord changed = *source;
     changed.status = on ? SourceStatus::On : SourceStatus::Off;
     if (on && !seed_block(id)) return false;
-    if (!words_.commit({changed}, UnsavedChange::Discard)) return false;
+    const bool stored = words_.commit({changed});
     words_.restock([&](SeedShelf &shelf) { shelf.switch_to(id, on); });
     journal_->flush_soon();
-    return true;
+    return stored;
 }
 
 bool UserData::rename_seed_source(const std::string &id, const std::string &name) {
@@ -242,7 +247,7 @@ bool UserData::rename_seed_source(const std::string &id, const std::string &name
     if (!source || !can_store_seeds() || !valid_name(name)) return false;
     SourceRecord changed = *source;
     changed.name = name;
-    const bool stored = words_.commit({changed}, UnsavedChange::Discard);
+    const bool stored = words_.commit({changed});
     journal_->flush_soon();
     return stored;
 }
@@ -288,15 +293,13 @@ bool UserData::drop_source(
             records.emplace_back(RemoveRecord{used});
         }
     }
-    const bool stored = words_.commit(records, UnsavedChange::Discard);
-    if (stored) {
-        std::vector<std::shared_ptr<const SeedBlock>> released;
-        words_.restock([&](SeedShelf &shelf) {
-            if (auto unshelved = shelf.block(id)) released.push_back(std::move(unshelved));
-            shelf.remove(id);
-        });
-        release_in_background(std::move(released));
-    }
+    const bool stored = words_.commit(records);
+    std::vector<std::shared_ptr<const SeedBlock>> released;
+    words_.restock([&](SeedShelf &shelf) {
+        if (auto unshelved = shelf.block(id)) released.push_back(std::move(unshelved));
+        shelf.remove(id);
+    });
+    release_in_background(std::move(released));
     if (!words_.keeps_switched_off()) release_switched_off();
     if (stored && journal_->store().sync()) drop_seed_file(id);
     return stored;

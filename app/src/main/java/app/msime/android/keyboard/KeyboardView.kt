@@ -456,7 +456,7 @@ class KeyboardView : View {
                     textPaint.textSize = sp(24f)
                     val fm = textPaint.fontMetrics
                     canvas.drawText(label, cx, cy - dp(5f) - lift - (fm.ascent + fm.descent) / 2f, textPaint)
-                    canvas.drawText(key.subLabel, cx, cy + dp(SUB_LABEL_BASELINE_DP) - lift, subPaint)
+                    canvas.drawText(hint(key), cx, cy + dp(SUB_LABEL_BASELINE_DP) - lift, subPaint)
                 } else {
                     var textSize = 26f
                     if ("?123" == key.label) {
@@ -716,11 +716,56 @@ class KeyboardView : View {
 
     fun markFace(mark: Char): String? = markFaces[mark]
 
+    fun facesForShots(inputType: Int): String {
+        val keys = rows.flatten()
+        fun faceOf(ascii: Char) = keys.firstOrNull { it.action == KeyAction.Punctuation(ascii) }?.let(::printed)
+        val origin = IntArray(2).also(::getLocationOnScreen)
+        val points = org.json.JSONObject()
+        rows.forEachIndexed { r, row ->
+            row.forEachIndexed { c, key ->
+                val name = when (val action = key.action) {
+                    is KeyAction.Punctuation -> action.ascii.toString()
+                    is KeyAction.Letter -> action.char.toString()
+                    is KeyAction.Digit -> action.digit.toString()
+                    KeyAction.Language -> if (key.icon == "globe") "lang" else null
+                    else -> null
+                }
+                if (name != null) {
+                    val point = listOf(origin[0] + keyRects[r][c].centerX(), origin[1] + keyRects[r][c].centerY())
+                    points.put(name, org.json.JSONArray(point))
+                }
+            }
+        }
+        val letter = keys.firstOrNull { it.action == KeyAction.Letter('m') }
+        val one = keys.firstOrNull { it.action == KeyAction.Digit('1') }
+        return org.json.JSONObject()
+            .put("points", points)
+            .put("corner", letter?.let(::cornerSymbol) ?: "")
+            .put("hint", one?.let(::hint) ?: "")
+            .put("keys", org.json.JSONArray(keys.map(::printed)))
+            .put("comma", faceOf(',') ?: "")
+            .put("period", faceOf('.') ?: "")
+            .put("badge", languageBadge)
+            .put("inputType", inputType)
+            .toString()
+    }
+
     val showsChineseMarks: Boolean get() = markFace('.')?.let { it == ChineseMarks.face(".") } ?: cornersChinese
 
     private val cornersChinese: Boolean get() = chinesePunctuation && !literalField
 
-    private fun typedForm(symbol: String): String = if (cornersChinese) ChineseMarks.face(symbol) else symbol
+    fun bubbleFace(mark: Char): String = if (showsChineseMarks) {
+        PunctuationMarks.face(mark, true)
+    } else {
+        SwipeTable.shown(mark.toString(), false, fullWidth)
+    }
+
+    private fun typedForm(symbol: String): String = SwipeTable.shown(symbol, cornersChinese, fullWidth)
+
+    private fun hint(key: KeyboardLayouts.Key): String {
+        if (key.action != KeyAction.Digit('1') || markFaces.isEmpty()) return key.subLabel
+        return NINE_ONE_MARKS.map { markFaces.getValue(it) }.joinToString("")
+    }
 
     private fun printed(key: KeyboardLayouts.Key): String {
         val mark = (key.action as? KeyAction.Punctuation)?.ascii
@@ -728,8 +773,8 @@ class KeyboardView : View {
     }
 
     private fun cornerSymbol(key: KeyboardLayouts.Key): String {
-        val action = key.action as? KeyAction.Letter ?: return key.subLabel
-        return swipeTable.face(action.char.toString(), key.subLabel, cornersChinese)
+        val action = key.action as? KeyAction.Letter ?: return hint(key)
+        return swipeTable.face(action.char.toString(), key.subLabel, cornersChinese, fullWidth)
     }
 
     private fun symbolSwipe(): Int? = when (swipeSymbolDirection) {
@@ -807,6 +852,7 @@ class KeyboardView : View {
 
     companion object {
         private const val ASCII_END = 128
+        private const val NINE_ONE_MARKS = ",.?!"
         const val REPEAT_INTERVAL_MS = 50L
         const val CURSOR_QUIET_MS = 50L
         private const val NO_POINTER = -1

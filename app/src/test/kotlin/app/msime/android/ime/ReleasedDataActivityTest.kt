@@ -6,9 +6,6 @@ import android.view.ViewGroup
 import android.widget.TextView
 import app.msime.android.R
 import app.msime.android.settings.upgradeRecords
-import app.msime.android.skin.SkinDesign
-import app.msime.android.skin.SkinLibrary
-import app.msime.android.upgrade.Category
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertFalse
@@ -51,23 +48,10 @@ class ReleasedDataActivityTest {
     }
 
     @Test
-    fun broughtSkinsAreSaidNotToShowOnTheKeyboardYet() {
-        val old = File(context.filesDir, "bootstrap/state/preferences.json")
-        old.parentFile!!.mkdirs()
-        old.writeText("""{"format_version":1,"revision":1,"preferences":{}}""")
-        val editor = upgradeRecords(context).edit()
-        Category.values().forEach { editor.putBoolean("done_${it.name}", true) }
-        editor.commit()
-        SkinLibrary.of(context).save("蓝", SkinDesign())
-
-        assertTrue(context.getString(R.string.released_data_skins_waiting) in shown())
-    }
-
-    @Test
     fun whileSomethingIsStillToBeBroughtOverRemovalIsNotOffered() {
-        val book = File(context.filesDir, "bootstrap/state/vocabulary-wordbooks/mine.json")
-        book.parentFile!!.mkdirs()
-        book.writeText("{}")
+        val skins = File(context.filesDir, "bootstrap/state/CustomSkins/library.json")
+        skins.parentFile!!.mkdirs()
+        skins.writeText("""[{"id":"a","name":"a","design":{}}]""")
 
         val shown = shown()
 

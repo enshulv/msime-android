@@ -34,7 +34,7 @@ private val PREFERENCES = listOf(
 fun keepsReleasedContent(context: Context, files: File = context.filesDir): Boolean {
     val legacy = LegacyData(files)
     val counted = LeftBehind(legacy, files, File(context.cacheDir, "upgrade"), releasedPreferences(context)).content()
-    return anyNotYetBroughtOver(counted + recordedContentLeftBehind(upgradeRecords(context), legacy))
+    return anyNotYetBroughtOver(counted + recordedPhraseTablesLeftBehind(upgradeRecords(context), legacy))
 }
 
 fun removeReleasedData(context: Context, files: File = context.filesDir): Boolean {
