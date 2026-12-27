@@ -1,0 +1,24 @@
+name: dictionaries
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: check out the locked seed dictionaries
+        run: |
+          read -r repository commit < <(python3 -c 'import json; s = json.load(open("tools/dictionary/sources.lock.json"))["seed"]; print(s["repository"], s["commit"])')
+          git clone --filter=blob:none "$repository" "$RUNNER_TEMP/seed"
+          git -C "$RUNNER_TEMP/seed" checkout "$commit"
+      - run: python3 -B tools/dictionary/fetch.py --cache "$RUNNER_TEMP/cache"
+      - run: python3 -B tools/dictionary/build.py --seed "$RUNNER_TEMP/seed" --cache "$RUNNER_TEMP/cache" --out "$RUNNER_TEMP/out" --jobs 2
+      - run: python3 -B tools/dictionary/build.py --check --out "$RUNNER_TEMP/out"
+      - run: python3 -B tools/dictionary/verify_bundled.py --out "$RUNNER_TEMP/out"

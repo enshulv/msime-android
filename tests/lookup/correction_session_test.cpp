@@ -80,19 +80,14 @@ void jianpin_words_stay_ahead_for_consonant_strings(MsimeSession *s) {
     CHECK(index_of(s, "帮") > 0);
 }
 
-void selecting_consumes_the_typed_letters_and_learns_the_corrected_reading(MsimeSession *s) {
+void selecting_consumes_the_typed_letters_and_adds_no_user_word(MsimeSession *s) {
     enable(s, false, false, true, false);
     type(s, "zhngguo");
     CHECK(text_at(s, 0) == "中国");
     CHECK(std::string(msime_preedit(s)) == "zhng guo");
     CHECK(std::string(msime_select(s, 0)) == "中国");
     CHECK(msime_composing(s) == 0);
-    CHECK(msime_user_word_count(s) == 1);
-    if (msime_user_word_count(s) == 1) {
-        CHECK(std::string(msime_user_word_key(s, 0)) == "zhong'guo");
-        CHECK(std::string(msime_user_word_text(s, 0)) == "中国");
-        msime_user_remove_word(s, "中国");
-    }
+    CHECK(msime_user_word_count(s) == 0);
 
     type(s, "zhngguo");
     const int prefix = index_of(s, "中");
@@ -182,7 +177,7 @@ int main(int argc, char **argv) {
         long_corrected_input_still_gets_a_sentence(s);
         shuangpin_is_not_corrected(s);
         msime_set_option(s, 10, 1);
-        selecting_consumes_the_typed_letters_and_learns_the_corrected_reading(s);
+        selecting_consumes_the_typed_letters_and_adds_no_user_word(s);
     }
     return report();
 }

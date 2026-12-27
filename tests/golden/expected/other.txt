@@ -38,16 +38,16 @@ select 2 =>
   [にほんご|nihongo] 2 e22beb45b3239161 ~ にほんご/japanese/平假名/7 ~ ニホンゴ/japanese/片假名/7
 user
 nihongo [にほんご|nihongo] 2 e22beb45b3239161 ~ にほんご/japanese/平假名/7 ~ ニホンゴ/japanese/片假名/7
-pin ニホンゴ => 0
-  [にほんご|nihongo] 2 e22beb45b3239161 ~ にほんご/japanese/平假名/7 ~ ニホンゴ/japanese/片假名/7
-nihongo [にほんご|nihongo] 2 e22beb45b3239161 ~ にほんご/japanese/平假名/7 ~ ニホンゴ/japanese/片假名/7
-delete にほんご => 0
-  [にほんご|nihongo] 2 e22beb45b3239161 ~ にほんご/japanese/平假名/7 ~ ニホンゴ/japanese/片假名/7
-nihongo [にほんご|nihongo] 2 e22beb45b3239161 ~ にほんご/japanese/平假名/7 ~ ニホンゴ/japanese/片假名/7
+pin ニホンゴ => 1
+  [にほんご|nihongo] 2 86cacf60086ef179 ~ ニホンゴ/japanese/片假名/7 ~ にほんご/japanese/平假名/7
+nihongo [にほんご|nihongo] 2 86cacf60086ef179 ~ ニホンゴ/japanese/片假名/7 ~ にほんご/japanese/平假名/7
 delete ニホンゴ => 0
-  [にほんご|nihongo] 2 e22beb45b3239161 ~ にほんご/japanese/平假名/7 ~ ニホンゴ/japanese/片假名/7
+  [にほんご|nihongo] 2 86cacf60086ef179 ~ ニホンゴ/japanese/片假名/7 ~ にほんご/japanese/平假名/7
+nihongo [にほんご|nihongo] 2 86cacf60086ef179 ~ ニホンゴ/japanese/片假名/7 ~ にほんご/japanese/平假名/7
+delete にほんご => 0
+  [にほんご|nihongo] 2 86cacf60086ef179 ~ ニホンゴ/japanese/片假名/7 ~ にほんご/japanese/平假名/7
 select 99 => 
-  [にほんご|nihongo] 2 e22beb45b3239161 ~ にほんご/japanese/平假名/7 ~ ニホンゴ/japanese/片假名/7
+  [にほんご|nihongo] 2 86cacf60086ef179 ~ ニホンゴ/japanese/片假名/7 ~ にほんご/japanese/平假名/7
 ## space nihongo
 space => _
   [|] 0 14650fb0739d0383
@@ -92,15 +92,15 @@ select 2 => helpful_
 user
 hel [hel|hel] 63 6c00568a15bf9eb2 ~ help/english//3 ~ held/english//3 ~ helpful/english//3 ~ hello/english//3 ~ helps/english//3 ~ helping/english//3 ~ hell/english//3 ~ helped/english//3
 pin hello => 1
-  [hel|hel] 63 6c00568a15bf9eb2 ~ help/english//3 ~ held/english//3 ~ helpful/english//3 ~ hello/english//3 ~ helps/english//3 ~ helping/english//3 ~ hell/english//3 ~ helped/english//3
-hel [hel|hel] 63 6c00568a15bf9eb2 ~ help/english//3 ~ held/english//3 ~ helpful/english//3 ~ hello/english//3 ~ helps/english//3 ~ helping/english//3 ~ hell/english//3 ~ helped/english//3
-delete help => 0
-  [hel|hel] 63 6c00568a15bf9eb2 ~ help/english//3 ~ held/english//3 ~ helpful/english//3 ~ hello/english//3 ~ helps/english//3 ~ helping/english//3 ~ hell/english//3 ~ helped/english//3
-hel [hel|hel] 63 6c00568a15bf9eb2 ~ help/english//3 ~ held/english//3 ~ helpful/english//3 ~ hello/english//3 ~ helps/english//3 ~ helping/english//3 ~ hell/english//3 ~ helped/english//3
-delete held => 0
-  [hel|hel] 63 6c00568a15bf9eb2 ~ help/english//3 ~ held/english//3 ~ helpful/english//3 ~ hello/english//3 ~ helps/english//3 ~ helping/english//3 ~ hell/english//3 ~ helped/english//3
+  [hel|hel] 63 46581eb57a7a81d6 ~ hello/english//3 ~ help/english//3 ~ held/english//3 ~ helpful/english//3 ~ helps/english//3 ~ helping/english//3 ~ hell/english//3 ~ helped/english//3
+hel [hel|hel] 63 46581eb57a7a81d6 ~ hello/english//3 ~ help/english//3 ~ held/english//3 ~ helpful/english//3 ~ helps/english//3 ~ helping/english//3 ~ hell/english//3 ~ helped/english//3
+delete hello => 1
+  [hel|hel] 62 5dab9199a25b69ef ~ help/english//3 ~ held/english//3 ~ helpful/english//3 ~ helps/english//3 ~ helping/english//3 ~ hell/english//3 ~ helped/english//3 ~ Helen/english//3
+hel [hel|hel] 62 5dab9199a25b69ef ~ help/english//3 ~ held/english//3 ~ helpful/english//3 ~ helps/english//3 ~ helping/english//3 ~ hell/english//3 ~ helped/english//3 ~ Helen/english//3
+delete held => 1
+  [hel|hel] 61 38adba095aa06f83 ~ help/english//3 ~ helpful/english//3 ~ helps/english//3 ~ helping/english//3 ~ hell/english//3 ~ helped/english//3 ~ Helen/english//3 ~ Helena/english//3
 select 99 => 
-  [hel|hel] 63 6c00568a15bf9eb2 ~ help/english//3 ~ held/english//3 ~ helpful/english//3 ~ hello/english//3 ~ helps/english//3 ~ helping/english//3 ~ hell/english//3 ~ helped/english//3
+  [hel|hel] 61 38adba095aa06f83 ~ help/english//3 ~ helpful/english//3 ~ helps/english//3 ~ helping/english//3 ~ hell/english//3 ~ helped/english//3 ~ Helen/english//3 ~ Helena/english//3
 ## space hel
 space => _
   [|] 0 14650fb0739d0383
@@ -127,7 +127,7 @@ u [su|su] 800 3cafb02262f29a1b ~ such/english//2 ~ support/english//2 ~ subject/
 space => su_
   [|] 0 14650fb0739d0383
 ## mode switch keeps composition
-n [n|n] 24 8d2524630a5b04a8 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1 ~ 那些/prefix/n/1 ~ 那个/prefix/n/1 ~ 那种/prefix/n/1 ~ 哪/prefix/n/1 ~ 拿/prefix/n/1
+n [n|n] 24 901de7907daeddc0 ~ 你/prefix/n/1 ~ 年/prefix/n/1 ~ 呢/prefix/n/1 ~ 能/prefix/n/1 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1 ~ 你的/prefix/n/1
 i [ni|ni] 27 cf68e5f612407231 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2 ~ 匿/quanpin/ni/2
 h [nih|nih] 45 847a1b11186088d5 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3 ~ 你还要/prefix/nih/3
 a [ni_ha|niha] 13 43a1a1ea8c61b555 ~ 你会爱/jianpin//4 ~ 你还爱/jianpin//4 ~ 你很爱/jianpin//4 ~ 你哈/sentence//4 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2

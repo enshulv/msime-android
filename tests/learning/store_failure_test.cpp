@@ -40,8 +40,8 @@ void a_full_disk_leaves_the_old_snapshot_usable() {
 void a_newer_format_is_read_and_never_written() {
     auto files = memory();
     files->files["u/snapshot.tsv"] =
-        line("H\tmsime-userdata\t2\tsnapshot\t1") + line("meta\ta\t1") + line("teleport\tx") + line("E\t2");
-    files->files["u/journal.tsv"] = line("H\tmsime-userdata\t2\tjournal") + line("2\tmeta\tb\t1");
+        line("H\tmsime-userdata\t3\tsnapshot\t1") + line("meta\ta\t1") + line("teleport\tx") + line("E\t2");
+    files->files["u/journal.tsv"] = line("H\tmsime-userdata\t3\tjournal") + line("2\tmeta\tb\t1");
     files->files["u/seeds/unknown.tsv"] = "keep";
     const auto before = files->files;
     UserStore store("u", files);

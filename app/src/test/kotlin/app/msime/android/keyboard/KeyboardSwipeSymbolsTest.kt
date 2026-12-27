@@ -15,7 +15,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w411dp-h800dp-mdpi")
+@Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h800dp-mdpi")
 class KeyboardSwipeSymbolsTest {
     private val typed = mutableListOf<KeyAction>()
     private val keyboard = KeyboardView(RuntimeEnvironment.getApplication()).apply {
@@ -67,7 +67,7 @@ class KeyboardSwipeSymbolsTest {
         keyboard.setSwipeSymbols(SwipeTable(mapOf("a" to ";", "d" to "{", "q" to "")), true, false)
         "asdq".forEach(::swipeDown)
         val expected = listOf(
-            KeyAction.Punctuation(';', pair = false),
+            KeyAction.Punctuation(';'),
             KeyAction.Literal("#"),
             KeyAction.Literal("{")
         )
@@ -75,10 +75,12 @@ class KeyboardSwipeSymbolsTest {
     }
 
     @Test
-    fun aSwipeWhileComposingChineseStillTypesTheLetter() {
+    fun aSwipeWhileComposingChineseOffersTheMarkToTheEngine() {
         keyboard.setSwipeSymbols(SwipeTable(mapOf("a" to ";")), true, false)
         keyboard.setComposingChinese(true)
         swipeDown('a')
-        assertEquals(listOf<KeyAction>(KeyAction.Letter('a')), typed)
+        val swiped = typed.single() as KeyAction.Swiped
+        assertEquals(";", swiped.symbol)
+        assertEquals(KeyAction.Letter('a'), swiped.key.action)
     }
 }

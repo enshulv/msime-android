@@ -10,6 +10,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.view.MotionEvent
 import android.view.View
+import app.msime.android.R
 import app.msime.android.theme.Ui
 
 private const val FALLBACK_PRIMARY = 0xFF2E6B4F.toInt()
@@ -67,7 +68,9 @@ class HourBarsView(context: Context, private val chars: List<Long>) : View(conte
     init {
         contentDescription = chars.withIndex()
             .filter { it.value > 0 }
-            .joinToString("，") { "${it.index} 时 ${it.value} 字" }
+            .joinToString(context.getString(R.string.statistics_hour_separator)) {
+                context.getString(R.string.statistics_hour_chars, it.index, it.value)
+            }
     }
 
     override fun onDraw(canvas: Canvas) {

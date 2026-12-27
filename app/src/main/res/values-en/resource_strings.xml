@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="resources_title">Dictionaries and models</string>
+    <string name="resources_summary">Download on demand or import from a file; see sizes and licences</string>
+    <string name="resources_facts">Size %1$s\nLicence %2$s\nAttribution %3$s\nSource %4$s</string>
+    <string name="resources_import_only">No hosted address; import from a file</string>
+    <string name="resources_absent">Not installed</string>
+    <string name="resources_downloading">Receiving %1$s / %2$s</string>
+    <string name="resources_unpacking">Unpacking %1$d%%</string>
+    <string name="resources_installed">Installed (version %1$s, using %2$s)</string>
+    <string name="resources_download">Download</string>
+    <string name="resources_cancel">Cancel</string>
+    <string name="resources_import">Import from file</string>
+    <string name="resources_delete">Delete</string>
+    <string name="resources_licence">View licence</string>
+    <string name="resources_metered">This network is metered. Still download %1$s?</string>
+    <string name="resources_result_installed">Installed</string>
+    <string name="resources_result_cancelled">Cancelled</string>
+    <string name="resources_result_network">Download failed; check the network</string>
+    <string name="resources_result_digest">The file failed verification and was not installed</string>
+    <string name="resources_result_space">Not enough storage space</string>
+    <string name="resources_result_invalid">The file content cannot be used and was not installed</string>
+    <string name="resources_result_too_large">The file exceeds the size limit</string>
+    <string name="resources_result_download_too_large">The file is larger than expected, the download was stopped</string>
+    <string name="resources_result_busy">The previous download or import is still running</string>
+    <string name="resources_result_storage">Could not read or write the file</string>
+</resources>

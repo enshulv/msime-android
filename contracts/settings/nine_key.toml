@@ -7,8 +7,58 @@ scope = "engine"
 effect = "none"
 secret = false
 title = "九键英文"
+title_en = "English on the 9-key layout"
 member = "nine_key_english"
 option_id = 16
 page = "candidates"
 section = "候选混输"
+section_en = "Mixed candidates"
 order = 70
+
+[[setting]]
+key = "android.nine_key_precise"
+storage = "opt_nine_key_precise"
+type = "bool"
+default = false
+scope = "engine"
+effect = "requery"
+secret = false
+title = "九键精确拼写"
+title_en = "Exact spelling on the 9-key layout"
+member = "nine_key_precise"
+page = "language"
+section = "九宫格"
+section_en = "9-key"
+order = 900
+
+[[setting]]
+key = "android.grid_helpcode"
+storage = "opt_grid_helpcode"
+type = "bool"
+default = false
+scope = "engine"
+effect = "requery"
+secret = false
+title = "九宫格辅助码"
+title_en = "Helpcode on the 9-key layout"
+member = "grid_helpcode"
+page = "language"
+section = "九宫格"
+section_en = "9-key"
+order = 910
+
+[[setting]]
+key = "android.quanpin_helpcode_strict"
+storage = "opt_quanpin_helpcode_strict"
+type = "bool"
+default = false
+scope = "engine"
+effect = "requery"
+secret = false
+title = "九宫格辅助码严格筛选"
+title_en = "Strict helpcode filtering on the 9-key layout"
+member = "quanpin_helpcode_strict"
+page = "language"
+section = "九宫格"
+section_en = "9-key"
+order = 920

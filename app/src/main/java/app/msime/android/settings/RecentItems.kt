@@ -5,6 +5,7 @@
 package app.msime.android.settings
 
 import android.content.Context
+import app.msime.android.privacy.RecordPermit
 
 class RecentItems(private val context: Context) {
     private val prefs
@@ -13,11 +14,18 @@ class RecentItems(private val context: Context) {
     fun list(kind: String): List<String> =
         prefs.getString(kind, "").orEmpty().split(SEPARATOR).filter { it.isNotEmpty() }
 
-    fun add(kind: String, text: String) {
-        if (text.isEmpty()) return
+    fun add(permit: RecordPermit, kind: String, text: String) {
+        if (!permit.current || text.isEmpty()) return
         val items = (listOf(text) + (list(kind) - text)).take(LIMIT)
         prefs.edit().putString(kind, items.joinToString(SEPARATOR)).apply()
     }
+
+    fun adopt(kind: String, older: List<String>) {
+        val items = (list(kind) + older).filter { it.isNotEmpty() }.distinct().take(LIMIT)
+        prefs.edit().putString(kind, items.joinToString(SEPARATOR)).apply()
+    }
+
+    fun persist(): Boolean = prefs.edit().commit()
 
     private companion object {
         const val PREFS = "msime_recent"
