@@ -1,0 +1,108 @@
+name: screen-blank
+on:
+  push:
+    branches: ["check/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@94baf225fe0a508e581a564467443d0e2379123b
+      - run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "cmake;3.22.1" >/dev/null
+      - name: build the test page and a signed release package
+        run: |
+          bash gradlew assembleDebug --console=plain
+          mkdir apks
+          cp app/build/outputs/apk/debug/app-debug.apk apks/testpage.apk
+          bash gradlew assembleRelease --console=plain
+          unzip -l app/build/outputs/apk/release/app-release-unsigned.apk | grep lib/arm64-v8a
+          keytool -genkeypair -keystore ci.keystore -alias k -storepass android -keypass android -keyalg RSA \
+            -keysize 2048 -validity 30 -dname CN=Test
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" sign --ks ci.keystore --ks-pass pass:android --v4-signing-enabled false \
+            --out apks/new.apk app/build/outputs/apk/release/app-release-unsigned.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: apks
+          path: apks
+          retention-days: 3
+
+  device:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: arm-api34-new-1, api: 34, abi: arm64-v8a, keyboard: new}
+          - {name: arm-api34-new-2, api: 34, abi: arm64-v8a, keyboard: new}
+          - {name: arm-api34-new-3, api: 34, abi: arm64-v8a, keyboard: new}
+          - {name: arm-api34-old-1, api: 34, abi: arm64-v8a, keyboard: old}
+          - {name: arm-api34-old-2, api: 34, abi: arm64-v8a, keyboard: old}
+          - {name: arm-api34-old-3, api: 34, abi: arm64-v8a, keyboard: old}
+          - {name: arm-api34-system-1, api: 34, abi: arm64-v8a, keyboard: system}
+          - {name: arm-api34-system-2, api: 34, abi: arm64-v8a, keyboard: system}
+          - {name: arm-api34-system-3, api: 34, abi: arm64-v8a, keyboard: system}
+          - {name: x86-api34-new-1, api: 34, abi: x86_64, keyboard: new}
+          - {name: x86-api34-new-2, api: 34, abi: x86_64, keyboard: new}
+          - {name: x86-api34-old-1, api: 34, abi: x86_64, keyboard: old}
+          - {name: x86-api34-old-2, api: 34, abi: x86_64, keyboard: old}
+          - {name: x86-api34-system-1, api: 34, abi: x86_64, keyboard: system}
+          - {name: x86-api34-system-2, api: 34, abi: x86_64, keyboard: system}
+          - {name: x86-api35-new, api: 35, abi: x86_64, keyboard: new}
+          - {name: x86-api35-system, api: 35, abi: x86_64, keyboard: system}
+    name: ${{ matrix.name }}
+    env:
+      E2E_IMAGE: system-images;android-${{ matrix.api }};google_apis;x86_64
+      E2E_MEMORY: "4096"
+      E2E_CORES: "4"
+      E2E_BOOT_POLLS: "300"
+      PYTHONDONTWRITEBYTECODE: "1"
+      RELEASE: https://github.com/metasequoiaime/msime/releases/download/android-v0.11.0
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: apks
+          path: apks
+      - name: fetch the released package and check its sha256
+        if: ${{ matrix.keyboard == 'old' }}
+        run: |
+          mkdir old
+          curl -fsSL --retry 3 -o old/msime-android.apk "$RELEASE/msime-android.apk"
+          curl -fsSL --retry 3 -o old/msime-android.apk.sha256 "$RELEASE/msime-android.apk.sha256"
+          (cd old && sha256sum -c msime-android.apk.sha256)
+          cp old/msime-android.apk apks/old.apk
+      - run: |
+          test -e /dev/kvm && sudo chmod a+rw /dev/kvm
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "emulator" "$E2E_IMAGE" >/dev/null
+      - run: |
+          mkdir -p results
+          E2E_EMULATOR_LOG="$PWD/results/emulator.log" bash tests/e2e/emulator.sh \
+            python3 -u tests/e2e/screen_blank/blank.py --adb "$ANDROID_HOME/platform-tools/adb" \
+            --keyboard "${{ matrix.keyboard }}" --abi "${{ matrix.abi }}" --apk "apks/${{ matrix.keyboard }}.apk" \
+            --page apks/testpage.apk --minutes 70 --out results
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ always() }}
+        with:
+          name: ${{ matrix.name }}
+          path: results
+          retention-days: 7
