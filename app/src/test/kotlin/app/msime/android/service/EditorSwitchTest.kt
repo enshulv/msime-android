@@ -41,7 +41,7 @@ class EditorSwitchTest {
         keyboard.moveTo(EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)
         keyboard.type("shi")
         val second = keyboard.engine.candidates()[1].text
-        keyboard.service.onCandidateSelected(1)
+        keyboard.keys.onCandidateSelected(1)
         keyboard.moveTo()
         keyboard.type("shi")
         assertNotEquals(second, keyboard.engine.candidates().first().text)

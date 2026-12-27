@@ -16,7 +16,13 @@ import kotlin.concurrent.thread
 class SocketPeer(private val socket: Socket, private val output: OutputStream) {
     fun send(payload: ByteArray) = frame(0x82, payload)
 
-    fun close() = frame(0x88, byteArrayOf(0x03, 0xE8.toByte()))
+    fun text(message: String) = frame(0x81, message.toByteArray())
+
+    fun compressed(payload: ByteArray) = frame(0xC2, payload)
+
+    fun pong(payload: ByteArray) = frame(0x8A, payload)
+
+    fun close(code: Int = 1000) = frame(0x88, byteArrayOf((code shr 8).toByte(), code.toByte()))
 
     fun drop() = socket.close()
 
@@ -35,6 +41,8 @@ class SocketPeer(private val socket: Socket, private val output: OutputStream) {
 
 class FakeSocketServer(
     private val status: Int = 101,
+    private val answersPings: Boolean = true,
+    private val upgradeHeaders: String = "",
     private val onMessage: (SocketPeer, ByteArray) -> Unit = { _, _ -> }
 ) : Closeable {
     private val server = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))
@@ -80,7 +88,7 @@ class FakeSocketServer(
             output.write(
                 (
                     "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n" +
-                        "Sec-WebSocket-Accept: $accept\r\n\r\n"
+                        "Sec-WebSocket-Accept: $accept\r\n$upgradeHeaders\r\n"
                     ).toByteArray()
             )
             output.flush()
@@ -107,6 +115,7 @@ class FakeSocketServer(
                 payload[index] = (payload[index].toInt() xor mask[index % 4].toInt()).toByte()
             }
             if (opcode == 8) return
+            if (opcode == 9 && answersPings) peer.pong(payload)
             if (opcode == 2) {
                 messages.add(payload)
                 onMessage(peer, payload)

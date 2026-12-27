@@ -14,7 +14,7 @@ class UserJournal {
   public:
     static constexpr std::chrono::milliseconds kSyncDelay{1000};
 
-    UserJournal(const std::string &directory, std::shared_ptr<Files> files);
+    UserJournal(const std::string &directory, std::shared_ptr<Files> files, const UserStore::Upgrade &upgrade);
     ~UserJournal();
     UserJournal(const UserJournal &) = delete;
     UserJournal &operator=(const UserJournal &) = delete;
@@ -22,8 +22,11 @@ class UserJournal {
     UserStore &store() { return store_; }
     const UserState &state() const { return store_.state(); }
 
-    void commit(const std::vector<Record> &records);
+    bool commit(const std::vector<Record> &records);
+    void hold() { store_.hold(); }
+    void release();
     void flush_soon();
+    std::thread::id worker_id();
 
   private:
     void mark(bool urgent);

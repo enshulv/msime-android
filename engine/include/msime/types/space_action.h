@@ -2,6 +2,6 @@
 
 namespace msime {
 
-enum class SpaceAction { Idle, CommitRaw, SelectFirst, Append };
+enum class SpaceAction { Idle, CommitRaw, SelectFirst, Append, Ignore };
 
 } // namespace msime

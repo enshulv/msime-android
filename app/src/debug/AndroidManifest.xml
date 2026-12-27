@@ -3,6 +3,9 @@
 
     <application>
         <activity
+            android:name=".asrcheck.AsrCheckActivity"
+            android:exported="true" />
+        <activity
             android:name=".e2e.E2eActivity"
             android:exported="true"
             android:theme="@style/Theme.Msime"

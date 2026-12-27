@@ -17,7 +17,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="msime-san-") as tree:
         engine_build.copy_tree(root, tree)
         code, output, _ = engine_build.run_tests(tree, FLAGS, {"SANITIZE": "1"})
-    print(output[-6000:])
+    print(output if code else output[-6000:])
     return 1 if code else 0
 
 

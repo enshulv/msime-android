@@ -24,10 +24,10 @@ class QuickModeState {
             letters = false
             return null
         }
-        return when (mode) {
-            'T' -> timeKeyboard(preedit)
-            'V' -> if (fromMenu == 'V') ModeKeyboard.NUMBERS else null
-            else -> ModeKeyboard.LETTERS
+        return when (QuickMode.of(mode)?.keyboard) {
+            ModeKeyboardRule.DATE_TIME -> timeKeyboard(preedit)
+            ModeKeyboardRule.NUMBERS_FROM_MENU -> if (fromMenu == mode) ModeKeyboard.NUMBERS else null
+            ModeKeyboardRule.LETTERS, null -> ModeKeyboard.LETTERS
         }
     }
 
@@ -38,10 +38,9 @@ class QuickModeState {
 
     companion object {
         private const val CODE_HINTS = "0123456789+-*/%^().:"
-        private const val NUMBER_MODES = "TV"
 
         fun codeFor(mode: Char?, hint: String): Char? {
-            if (mode == null || mode !in NUMBER_MODES) return null
+            if (QuickMode.of(mode)?.hints != SwipedHints.CODE) return null
             return hint.singleOrNull()?.takeIf { it in CODE_HINTS }
         }
     }

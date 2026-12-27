@@ -10,6 +10,8 @@
 namespace msime {
 
 std::optional<size_t> japanese_prefix(const SessionOptions &options, const CompositionView &composition);
+bool kana_direct(const SessionOptions &options);
+std::string literal_of(const SessionOptions &options, const Composition &composition);
 bool temporary_chinese(const SessionOptions &options, const CompositionView &composition);
 std::optional<size_t> japanese_hold(const SessionOptions &options, const CompositionView &composition);
 CompositionEdit japanese_edit(const SessionOptions &options, const CompositionView &composition);

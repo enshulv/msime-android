@@ -1,7 +1,5 @@
 #include "store_support.h"
 
-#include <algorithm>
-
 using namespace store_test;
 
 namespace {
@@ -112,7 +110,7 @@ void a_half_written_snapshot_is_never_chosen() {
     UserStore writer("u", files);
     prepare(writer);
     const std::string expected = everything(writer);
-    files->files["u/snapshot.new.tsv"] = line("H\tmsime-userdata\t1\tsnapshot\t99") + line("meta\tghost\t1");
+    files->files["u/snapshot.new.tsv"] = line("H\tmsime-userdata\t2\tsnapshot\t99") + line("meta\tghost\t1");
     UserStore store("u", files);
     CHECK(everything(store) == expected);
 }
@@ -222,8 +220,8 @@ void a_stale_unfinished_snapshot_does_not_bring_back_a_deleted_word() {
 
 void unfinished_snapshots_are_laid_over_oldest_first() {
     auto files = memory();
-    files->files["u/snapshot.tsv"] = line("H\tmsime-userdata\t1\tsnapshot\t9999") + line("meta\tfrom\tnewer");
-    files->files["u/snapshot.prev.tsv"] = line("H\tmsime-userdata\t1\tsnapshot\t9998") + line("meta\tfrom\tolder");
+    files->files["u/snapshot.tsv"] = line("H\tmsime-userdata\t2\tsnapshot\t9999") + line("meta\tfrom\tnewer");
+    files->files["u/snapshot.prev.tsv"] = line("H\tmsime-userdata\t2\tsnapshot\t9998") + line("meta\tfrom\tolder");
     const UserStore store("u", files);
     CHECK(store.state().meta("from") && *store.state().meta("from") == "newer");
 }
@@ -231,9 +229,9 @@ void unfinished_snapshots_are_laid_over_oldest_first() {
 void a_complete_new_snapshot_stands_in_for_the_missing_one() {
     auto files = memory();
     files->files["u/snapshot.prev.tsv"] =
-        line("H\tmsime-userdata\t1\tsnapshot\t1") + line("meta\tfrom\tprevious") + line("E\t1");
+        line("H\tmsime-userdata\t2\tsnapshot\t1") + line("meta\tfrom\tprevious") + line("E\t1");
     files->files["u/snapshot.new.tsv"] =
-        line("H\tmsime-userdata\t1\tsnapshot\t2") + line("meta\tfrom\tnew") + line("E\t1");
+        line("H\tmsime-userdata\t2\tsnapshot\t2") + line("meta\tfrom\tnew") + line("E\t1");
     UserStore store("u", files);
     CHECK(store.state().meta("from") && *store.state().meta("from") == "new");
     CHECK(files->has("u/snapshot.tsv"));
@@ -273,7 +271,7 @@ void compaction_leaves_the_documented_files() {
     CHECK(!files->has("u/snapshot.new.tsv"));
     CHECK(!files->has("u/snapshot.prev.tsv"));
     store.commit({word("b", "乙")});
-    CHECK(files->files["u/journal.tsv"].rfind(line("H\tmsime-userdata\t1\tjournal"), 0) == 0);
+    CHECK(files->files["u/journal.tsv"].rfind(line("H\tmsime-userdata\t2\tjournal"), 0) == 0);
     CHECK(store.compact());
     CHECK(files->has("u/snapshot.prev.tsv"));
     UserStore reloaded("u", files);
@@ -317,7 +315,7 @@ void a_damaged_snapshot_line_loses_only_itself() {
 
 void a_snapshot_without_its_end_line_is_read_line_by_line() {
     auto files = memory();
-    files->files["u/snapshot.tsv"] = line("H\tmsime-userdata\t1\tsnapshot\t5") + line("meta\ta\t1") + "meta\tb";
+    files->files["u/snapshot.tsv"] = line("H\tmsime-userdata\t2\tsnapshot\t5") + line("meta\ta\t1") + "meta\tb";
     UserStore store("u", files);
     CHECK(store.state().meta("a") != nullptr);
     CHECK(store.state().meta("b") == nullptr);

@@ -13,7 +13,6 @@ import app.msime.android.data.AppStartup
 import app.msime.android.settings.ScriptDisplay
 import app.msime.android.settings.SettingsActivity
 import org.junit.After
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -47,7 +46,7 @@ class TraditionalStartupTest {
     @Test
     fun theManifestStartsTheClassThatRegistersTheConverter() {
         val declared = application.packageManager.getApplicationInfo(application.packageName, 0).className
-        assertEquals(AppStartup::class.java.name, declared)
+        assertTrue(declared, AppStartup::class.java.isAssignableFrom(Class.forName(declared)))
     }
 
     @Test

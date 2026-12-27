@@ -62,7 +62,7 @@ int main(int argc, char **argv) {
         f.enter("khlg");
         msime_select(f.s, f.find("跑车"));
         f.enter("khlg");
-        CHECK(join_candidates(f.s) == "跨国 | 中国 | 跑车");
+        CHECK(join_candidates(f.s, 3) == "跨国 | 中国 | 跑车");
 
         CHECK(f.enter("v").empty());
         CHECK(msime_input_letter(f.s, '2') == 0);

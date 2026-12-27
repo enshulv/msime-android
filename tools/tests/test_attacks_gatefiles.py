@@ -1,6 +1,7 @@
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import textwrap
 import unittest
@@ -26,6 +27,25 @@ class GateScopeTest(RealRepoTest):
 
     def test_check_disabled(self):
         self.blocked_with_product("tools/checks/run.py", "        apis.check(repo, layout, selected, report)\n", "")
+
+    def test_ci_gutted(self):
+        self.blocked_with_product(".github/workflows/ci.yml", "needs: [scope, engine, sanitize, checks, android, unit]",
+                                  "needs: [engine]")
+
+    def test_lint_silenced(self):
+        self.blocked_with_product("app/lint.xml", "<lint>", '<lint>\n    <issue id="all" severity="ignore" />')
+
+    def test_ktlint_disabled(self):
+        self.append(".editorconfig", "ktlint = disabled\n")
+        self.product_change()
+        self.assertBlocked("gate-scope", ".editorconfig")
+
+    def test_hook_and_format_config(self):
+        self.append(".githooks/pre-push", "exit 0\n")
+        self.append(".clang-format", "DisableFormat: true\n")
+        self.product_change()
+        self.assertBlocked("gate-scope", ".githooks/pre-push")
+        self.assertBlocked("gate-scope", ".clang-format")
 
     def test_gate_only_change_passes(self):
         self.append(".editorconfig", "# note\n")
@@ -56,6 +76,11 @@ class GateScopeTest(RealRepoTest):
         self.product_change()
         self.assertBlocked("gate-scope", "tools/dictionary_check.py")
         self.assertBlocked("gate-scope", "tools/build_dict.py")
+
+    def test_dictionary_build_tools_do_not_ride_with_gate_changes(self):
+        self.write("tools/dictionary/build.py", "VERSION = 2\n")
+        self.append(".editorconfig", "# note\n")
+        self.assertBlocked("gate-scope", ".editorconfig")
 
     def test_first_introduction_is_skipped_and_said_so(self):
         self.git("rm", "-q", "-r", "tools", ".github")

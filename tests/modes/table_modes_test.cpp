@@ -19,7 +19,7 @@ void defaults(MsimeSession *s) {
     }
     enter_keys(s, "E");
     CHECK(msime_candidate_count(s) > 0 && std::string(msime_candidate_text(s, 0)) == "E");
-    CHECK(std::string(msime_available_modes(s)) == "VTUSY");
+    CHECK(std::string(msime_available_modes(s)) == "VKTUSY");
 }
 
 void emoji(MsimeSession *s) {
