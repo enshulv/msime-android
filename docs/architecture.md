@@ -47,7 +47,7 @@
 | `types` | 没有自己的业务状态，只放跨模块传递的纯数据和枚举（候选、输入方案），以及候选来源的特性表 `candidate_source.h`；打分、去重、查表不放这里，只有一处例外：方案能力表 `types/scheme_traits.h`，因为同一层的 `output`、`modes` 也要问它，放进 `schemes/` 就引用不到 | 类型定义、`traits_of(scheme)`、`Source` 与每个来源的性质 |
 | `pipeline` | 主要是会话用到的调用顺序；还放着几样没归到各自模块的信息：单字母时全拼算不算词、混入来源各自的开关与取法、按方案怎样收尾 | 本地候选、辅助码切分、是否被模式接管、组合中按标点 |
 | `session` | 没有自己的规则，只按顺序调用上面的模块、执行按键动作 | 改组合、重查、版本号，以及各模块挂在会话上的状态 |
-| `capi/` | 每个模块一个文件，把对外操作接到会话和模块上；例外是回车时组合里留下什么，判断写在 `capi/english.cpp` | C API |
+| `capi/` | 每个模块一个文件，把对外操作接到会话和模块上；例外有两处：回车时组合里留下什么，判断写在 `capi/english.cpp`；组合要结束时剩下的字怎么办，判断写在 `capi/leave.cpp` | C API |
 
 ## 加一个对外操作
 
@@ -237,6 +237,9 @@ settings.ui
 | 一种用户数据 | `engine/src/learning/` 或 `data` 的一个仓库类 | 落盘格式的版本与迁移；写用户输入的方法收 `RecordPermit` | 别处直接写文件 |
 | 一个设置项 | `contracts/settings/` | 用它的模块、设置页一行 | 手写键名或默认值 |
 | 一个联网服务商 | 对应 `services/` 子包里一个适配类 | 服务商登记表、设置契约 | `net`、别的服务商 |
+| 一种插件包 | `packs/PackKind.kt` 加一项，内容的读法在 `packs/` 一个文件 | 包格式与校验见 [plugin-packs.md](features/plugin-packs.md)；使用这种内容的模块 | 别的包种类 |
+| 一类旧版数据 | `upgrade/` 一个 `Legacy*.kt` | `upgrade/NoteKind.kt` 写带不过来时的提示；规格 [upgrade.md](features/upgrade.md) | 别的类别的读法、引擎 |
+| 一项备份内容 | `data/backup/` | 归档路径与清单；规格 [backup-and-sync.md](features/backup-and-sync.md)；老版本备份仍能导入 | 产生这份数据的模块的内部 |
 | 一个面板 | `panels` 一个类，实现 `KeyboardPanel` | 服务里 `panels.register` 一行（漏了 `RegisteredFeaturesTest` 红）；进菜单面板分页的加 `PanelTab` 一项；`ime` 的面板状态 | 别的面板、引擎 |
 
 长歪了的信号，出现一个就先停下来看结构：
