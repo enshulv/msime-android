@@ -193,6 +193,16 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         invalidate()
     }
 
+    private val wheel = WheelPaging()
+
+    override fun onGenericMotionEvent(event: MotionEvent): Boolean {
+        if (!style.swipePaging || candidates.isEmpty() || !event.isWheelScroll) return super.onGenericMotionEvent(event)
+        val pagesToTurn = wheel.pagesFor(event)
+        val target = page + pagesToTurn
+        if (pagesToTurn != 0 && target in 0 until pageCount) turnTo(target)
+        return true
+    }
+
     fun resetPage() {
         page = 0
         highlighted = -1
