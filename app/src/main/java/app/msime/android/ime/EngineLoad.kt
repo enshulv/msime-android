@@ -33,13 +33,7 @@ class EngineLoad(
     private var typedInto: Any? = null
     private var unapplied: (() -> Unit)? = null
 
-    val held: String get() = letters.mapNotNull { written(it.action) }.joinToString("")
-
-    private fun written(action: KeyAction): String? = when (action) {
-        is KeyAction.Letter -> action.char.toString()
-        is KeyAction.Literal -> action.text
-        else -> null
-    }
+    val held: String get() = letters.joinToString("") { (it.action as KeyAction.Letter).char.toString() }
 
     fun start(target: MsimeEngine) {
         if (!running.compareAndSet(false, true)) return
@@ -96,7 +90,7 @@ class EngineLoad(
         typedInto = service.currentInputEditorInfo
         if (key.action == KeyAction.Delete) {
             letters.removeLastOrNull()
-        } else if (written(key.action) != null && gesture == KeyboardLayouts.ACTION_TAP) {
+        } else if (key.action is KeyAction.Letter && gesture == KeyboardLayouts.ACTION_TAP) {
             if (letters.size < HELD_LIMIT) letters.add(key)
         }
     }

@@ -2,6 +2,8 @@
 
 管辖代码：`engine/src/arrangement/mixed*`、`engine/src/arrangement/arrangement.cpp`
 
+<!-- 不在本仓：general.symbol_mixed_input general.cloud_candidates utility.mixed_candidates page_end cn_en_mixed_input_first_page_count trigger_count linear_step utility.quick_phrase_frequency -->
+<!-- 不在本仓：general.cn_en_mixed_input_min_chars general.cn_en_mixed_input_first_page_count utility.date_time_menu -->
 
 普通候选之外还有哪些来源、什么时候给候选、全部同时出现时怎么排、怎么去重。
 本页是 26 键全拼、双拼在排位模块 `arrangement` 里的依据；9 键、14 键、18 键按 [nine-key.md](nine-key.md)〈候选排序〉。

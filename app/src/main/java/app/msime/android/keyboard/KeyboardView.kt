@@ -123,6 +123,8 @@ class KeyboardView : View {
     private var cursorQuietUntil = 0L
     private var keyboardHeightPercent = 0
 
+    private var compactRows = false
+    private var rowReach = 0f
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private val longPressRunnable = Runnable {
@@ -271,6 +273,11 @@ class KeyboardView : View {
         }
     }
 
+    fun setEnterIsSearch(search: Boolean) {
+        enterIsSearch = search
+        setEnterIcon(if (search) "search" else "enter")
+    }
+
     fun setEnterIcon(icon: String?) {
         val next = icon ?: "enter"
         if (next != enterIcon) {
@@ -309,7 +316,7 @@ class KeyboardView : View {
             val screenH = resources.displayMetrics.heightPixels
             Math.round(screenH * keyboardHeightPercent / 100f)
         } else {
-            fitToScreen(Math.round(dp(layout.heightDp) + dp(BOTTOM_INSET_DP)))
+            fitToScreen(Math.round(dp(layout.heightDp) + width * layout.heightPerWidth + dp(BOTTOM_INSET_DP)))
         }
         setMeasuredDimension(width, height)
     }
@@ -329,7 +336,10 @@ class KeyboardView : View {
     private fun layoutRects(w: Int, h: Int) {
         val usableH = h - dp(BOTTOM_INSET_DP)
         val leading = w * leadingFraction
-        layout.place(rows, keyRects, w - leading, usableH, dp(1f))
+        compactRows = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val rowGapDp = if (compactRows) LANDSCAPE_ROW_GAP_DP else layout.rowGapDp
+        rowReach = if (compactRows) dp(rowGapDp) / 2f else 0f
+        layout.place(rows, keyRects, w - leading, usableH, dp(1f), rowGapDp)
         for (row in keyRects) {
             for (cell in row) cell.offset(leading, 0f)
         }
@@ -442,13 +452,14 @@ class KeyboardView : View {
                     val fm = textPaint.fontMetrics
                     canvas.drawText(label, cx, cy - (fm.ascent + fm.descent) / 2f, textPaint)
                 } else if (!cornerHints && key.subLabel.isNotEmpty() && !key.function) {
-                    textPaint.textSize = sp(24f)
-                    val fm = textPaint.fontMetrics
-                    canvas.drawText(label, cx, cy - dp(5f) - (fm.ascent + fm.descent) / 2f, textPaint)
                     subPaint.color = colorSub
                     subPaint.typeface = regularTypeface
                     subPaint.textSize = sp(10f)
-                    canvas.drawText(key.subLabel, cx, cy + dp(16f), subPaint)
+                    val lift = labelLift(drawRect.height())
+                    textPaint.textSize = sp(24f)
+                    val fm = textPaint.fontMetrics
+                    canvas.drawText(label, cx, cy - dp(5f) - lift - (fm.ascent + fm.descent) / 2f, textPaint)
+                    canvas.drawText(key.subLabel, cx, cy + dp(SUB_LABEL_BASELINE_DP) - lift, subPaint)
                 } else {
                     var textSize = 26f
                     if ("?123" == key.label) {
@@ -466,6 +477,11 @@ class KeyboardView : View {
                 }
             }
         }
+    }
+
+    private fun labelLift(keyHeight: Float): Float {
+        if (!compactRows) return 0f
+        return crampedLabelLift(keyHeight, subPaint.fontMetrics.descent, dp(SUB_LABEL_BASELINE_DP))
     }
 
     private fun drawEmojiComma(canvas: Canvas, rect: RectF) {
@@ -764,7 +780,9 @@ class KeyboardView : View {
     private fun keyAt(x: Float, y: Float): KeyboardLayouts.Key? {
         for (r in keyRects.indices) {
             for (c in keyRects[r].indices) {
-                if (keyRects[r][c].contains(x, y)) return rows[r][c]
+                val cell = keyRects[r][c]
+                val besideIt = x >= cell.left && x < cell.right
+                if (besideIt && y >= cell.top - rowReach && y < cell.bottom + rowReach) return rows[r][c]
             }
         }
         return null
@@ -781,6 +799,8 @@ class KeyboardView : View {
         const val CURSOR_QUIET_MS = 50L
         private const val NO_POINTER = -1
         private const val BOTTOM_INSET_DP = 5f
+        private const val LANDSCAPE_ROW_GAP_DP = 4f
+        private const val SUB_LABEL_BASELINE_DP = 16f
         private const val TALL_LAYOUT_ROWS = 5
         private const val LANDSCAPE_SHARE = 0.45f
         private const val LANDSCAPE_SHARE_TALL = 0.55f
