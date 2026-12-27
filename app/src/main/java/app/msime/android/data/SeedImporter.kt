@@ -7,16 +7,15 @@ package app.msime.android.data
 import android.os.Handler
 import android.os.Looper
 import app.msime.android.engine.SeedImportJob
+import app.msime.android.engine.SeedStatus
 import java.util.concurrent.Executor
 
-internal const val READY = 0
-internal const val NOTHING = 1
-private const val CANCELLED = 2
-private const val UNREADABLE = 4
-private const val TOO_MANY = 5
 private const val PROGRESS_FULL = 1000
 
-data class SeedReply(val status: Int, val imported: Int, val skipped: Int, val failed: Int, val lines: List<FailedLine>)
+data class SeedReply(val status: Int, val imported: Int, val skipped: Int, val failed: Int, val lines: List<FailedLine>) {
+    val ready: Boolean get() = status == SeedStatus.READY.code
+    val nothingNew: Boolean get() = status == SeedStatus.NOTHING.code
+}
 
 fun seedReplyFrom(reply: String): SeedReply {
     val lines = reply.split('\n')
@@ -140,13 +139,13 @@ class SeedImporter(private val background: Executor, private val main: Executor)
         val (problem, read) = outcome
         if (read == null) return refused(problem ?: FileProblem.UNREADABLE)
         val reply = seedReplyFrom(read.second)
-        if (reply.status == CANCELLED || stopping) return total
-        if (reply.status == UNREADABLE) return refused(FileProblem.UNREADABLE)
-        if (reply.status == TOO_MANY) return refused(FileProblem.TOO_MANY)
+        if (reply.status == SeedStatus.CANCELLED.code || stopping) return total
+        if (reply.status == SeedStatus.UNREADABLE.code) return refused(FileProblem.UNREADABLE)
+        if (reply.status == SeedStatus.TOO_MANY.code) return refused(FileProblem.TOO_MANY)
         val stored =
-            reply.status == NOTHING ||
+            reply.nothingNew ||
                 (
-                    reply.status == READY &&
+                    reply.ready &&
                         current.commit(sourceName(file.name.substringBeforeLast('.'), file.name), read.first)
                     )
         if (!stored) return refused(FileProblem.WRITE_FAILED)

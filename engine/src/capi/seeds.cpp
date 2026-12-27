@@ -2,10 +2,12 @@
 
 #include "capi/handle.h"
 #include "learning/seed_import.h"
+#include "learning/source_mark.h"
 #include "msime/providers/date_time.h"
 #include "msime/resources/latin_words.h"
 #include "msime/resources/packed_dictionary.h"
 #include "msime/syllables.h"
+#include "msime/types/bridge_enums.h"
 #include "msime/utf8.h"
 #include "pipeline/learning_ops.h"
 
@@ -23,8 +25,6 @@ namespace {
 constexpr int kDone = 1000;
 constexpr int kReadingShare = 900;
 constexpr size_t kProgressStride = 256;
-
-enum class ImportStatus { Ready, Nothing, Cancelled, WriteFailed, Unreadable, TooMany };
 
 using WordId = std::tuple<DictionaryKind, std::string, std::string>;
 
@@ -104,7 +104,7 @@ struct MsimeSeedImport {
         return lookups;
     }
 
-    const char *report(ImportStatus status, const SeedImportResult &result = {}) {
+    const char *report(SeedStatus status, const SeedImportResult &result = {}) {
         reply = std::to_string(static_cast<int>(status)) + '\t' + std::to_string(result.words.size()) + '\t' +
                 std::to_string(result.skipped) + '\t' + std::to_string(result.failed);
         for (const ImportFailure &failure : result.failures) {
@@ -115,17 +115,17 @@ struct MsimeSeedImport {
     }
 
     const char *store(SeedImport &import) {
-        if (cancelled) return report(ImportStatus::Cancelled);
+        if (cancelled) return report(SeedStatus::Cancelled);
         SeedImportResult result = import.finish();
         if (result.words.empty()) {
             progress = kDone;
-            return report(ImportStatus::Nothing, result);
+            return report(SeedStatus::Nothing, result);
         }
-        if (over_the_cap(result.words.size())) return report(ImportStatus::TooMany);
-        if (!data->write_seed_file(id, encode_seed_words(result.words))) return report(ImportStatus::WriteFailed);
+        if (over_the_cap(result.words.size())) return report(SeedStatus::TooMany);
+        if (!data->write_seed_file(id, encode_seed_words(result.words))) return report(SeedStatus::WriteFailed);
         block = std::make_shared<const SeedBlock>(result.words);
         progress = kDone;
-        return report(ImportStatus::Ready, result);
+        return report(SeedStatus::Ready, result);
     }
 
     bool over_the_cap(size_t arriving) const {
@@ -208,7 +208,7 @@ int msime_seed_pack_due(MsimeSession *session, const char *format) {
 
 int msime_seed_forget_pack(MsimeSession *session, const char *pack) {
     if (!session || !pack) return 0;
-    const std::string prefix = "pack:" + std::string(pack) + ':';
+    const std::string prefix = marks_of_pack(pack);
     int retired = 0;
     for (const SeedSource &source : session->data->seed_sources()) {
         if (source.format.rfind(prefix, 0) != 0) continue;
@@ -306,9 +306,9 @@ MsimeSeedImport *msime_seed_import_begin(MsimeSession *session) {
 
 const char *msime_seed_import_text(MsimeSeedImport *job, const char *content) {
     if (!job || !content) return "";
-    if (job->cancelled) return job->report(ImportStatus::Cancelled);
+    if (job->cancelled) return job->report(SeedStatus::Cancelled);
     Dictionary pinyin;
-    if (!pinyin.load(job->pinyin_path)) return job->report(ImportStatus::Unreadable);
+    if (!pinyin.load(job->pinyin_path)) return job->report(SeedStatus::Unreadable);
     job->read_sources();
     const std::string_view text = content;
     const size_t lines = static_cast<size_t>(std::count(text.begin(), text.end(), '\n')) + 1;
@@ -329,7 +329,7 @@ const char *msime_seed_import_pack(MsimeSeedImport *job, const char *path) {
     Dictionary pinyin;
     resources::PackedDictionary pack;
     if (!pinyin.load(job->pinyin_path) || pack.open(path) != resources::OpenResult::kOk) {
-        return job->report(ImportStatus::Unreadable);
+        return job->report(SeedStatus::Unreadable);
     }
     job->read_sources();
     const std::vector<resources::PackedEntry> entries = pack.lookup_prefix("", pack.size());

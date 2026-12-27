@@ -83,3 +83,16 @@ Cancelled = 6
 NewInput = 7
 FieldLeft = 8
 Replaced = 9
+
+[[enum]]
+cpp = "SeedStatus"
+kotlin = "SeedStatus"
+kotlin_case = "upper"
+
+[enum.members]
+Ready = 0
+Nothing = 1
+Cancelled = 2
+WriteFailed = 3
+Unreadable = 4
+TooMany = 5

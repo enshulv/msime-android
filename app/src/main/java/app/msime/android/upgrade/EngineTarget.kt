@@ -6,13 +6,12 @@ import app.msime.android.core.MsimeEngine
 import app.msime.android.data.BundledDictionaries
 import app.msime.android.data.DictionaryRepository
 import app.msime.android.data.EntryPage
-import app.msime.android.data.NOTHING
-import app.msime.android.data.READY
 import app.msime.android.data.SeedRepository
 import app.msime.android.data.WordKind
 import app.msime.android.data.backup.await
 import app.msime.android.data.backup.mainEngineThread
 import app.msime.android.data.seedReplyFrom
+import app.msime.android.engine.SeedStatus
 import app.msime.android.engine.SeedImportJob
 import app.msime.android.engine.UserImport
 import app.msime.android.engine.beginSeedImport
@@ -74,8 +73,8 @@ internal class EngineTarget(private val context: Context, private val typing: Ex
         fun kept() = repository.sources().firstOrNull { it.format == source }
         if (kept() == null) {
             val seed = read(words)
-            if (seed.status == NOTHING) return true
-            if (seed.status != READY || !seed.job.commit(name, source)) return false
+            if (seed.status == SeedStatus.NOTHING.code) return true
+            if (seed.status != SeedStatus.READY.code || !seed.job.commit(name, source)) return false
         }
         val added = kept() ?: return false
         return !added.on || engine.switchSeed(added.id, false)

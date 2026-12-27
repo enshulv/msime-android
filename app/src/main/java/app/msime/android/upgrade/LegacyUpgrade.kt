@@ -5,6 +5,7 @@ import app.msime.android.clipboard.ClipboardHistory
 import app.msime.android.data.AppModeRepository
 import app.msime.android.data.CustomTranslations
 import app.msime.android.data.custom.helpcodeTables
+import app.msime.android.data.legacySourceMark
 import app.msime.android.data.statistics.StatisticsStore
 import app.msime.android.settings.AsrProvider
 import app.msime.android.settings.CustomSchemeChoice
@@ -20,10 +21,10 @@ import app.msime.android.settings.turnsOnSending
 import app.msime.android.skin.Look
 import app.msime.android.skin.SkinChoice
 import app.msime.android.skin.SkinLibrary
-import java.io.File
-import java.util.UUID
 import org.json.JSONException
 import org.json.JSONObject
+import java.io.File
+import java.util.UUID
 
 enum class Category {
     SETTINGS,
@@ -705,7 +706,7 @@ class LegacyUpgrade internal constructor(
                 return@mapNotNull null
             }
             if (entries == 0) return@mapNotNull null
-            Step(file, entries) { it.keepSwitchedOff(file, dictionary.name, "legacy:${dictionary.id}") }
+            Step(file, entries) { it.keepSwitchedOff(file, dictionary.name, legacySourceMark(dictionary.id)) }
         }
         if (steps.isEmpty()) return nothingToApply(Category.DICTIONARIES)
         return Prepared(Category.DICTIONARIES, steps)
