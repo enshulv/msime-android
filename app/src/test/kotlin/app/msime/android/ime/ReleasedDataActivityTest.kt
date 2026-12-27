@@ -48,6 +48,18 @@ class ReleasedDataActivityTest {
     }
 
     @Test
+    fun whileSomethingIsStillToBeBroughtOverRemovalIsNotOffered() {
+        val skins = File(context.filesDir, "bootstrap/state/CustomSkins/library.json")
+        skins.parentFile!!.mkdirs()
+        skins.writeText("""[{"id":"a","name":"a","design":{}}]""")
+
+        val shown = shown()
+
+        assertTrue(shown.any { "暂时不能清理" in it })
+        assertTrue(context.getString(R.string.released_data_remove) !in shown)
+    }
+
+    @Test
     @Config(qualifiers = "en")
     fun aSwitchKeptOffIsNamedInTheLanguageOfTheScreen() {
         upgradeRecords(context).edit()

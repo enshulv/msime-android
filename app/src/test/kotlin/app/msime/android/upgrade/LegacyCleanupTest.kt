@@ -48,10 +48,56 @@ class LegacyCleanupTest {
         writeText("x")
     }
 
+    private fun refused(arrange: () -> Unit) {
+        record(Category.values().toList())
+        old.delete()
+        val journal = put("bootstrap/state/user/msime_user.db")
+        arrange()
+
+        assertFalse(removeReleasedData(context, old.files))
+        assertTrue(journal.exists())
+    }
+
+    private fun listed(item: String) = upgradeRecords(context).edit().putStringSet("unsupported", setOf(item)).commit()
+
+    @Test
+    fun contentStillToBeBroughtOverKeepsTheOldDataFromBeingRemoved() {
+        refused { old.preferences("""{"global_theme":"ink"}""") }
+        refused { old.write("CustomSkins/library.json", """[{"id":"a","name":"a","design":{}}]""") }
+        refused { put("bootstrap/state/skins/a/skin.toml") }
+        refused { put("bootstrap/state/plugins/keys/a/plugin.toml") }
+        refused { listed("disabled_phrases:1") }
+        refused { listed("broken_phrase_table:?") }
+        refused { put("bootstrap/state/vocabulary-wordbooks/mine.json") }
+        refused { old.write("vocabulary-progress.json", """{"cards":{"mine":{"word":{}}}}""") }
+        refused { File(old.files, "CommunityLibrary.json").writeText("""[{"kind":"reply"}]""") }
+        refused { old.write("DictionaryCollections/index.json", """{"collections":[{"id":"1","enabled":false}]}""") }
+    }
+
+    @Test
+    fun contentThatCannotBeReadCountsAsThere() {
+        refused { old.write("CustomSkins/library.json", "not json") }
+        refused { put("bootstrap/state/preferences.json") }
+        refused { put("bootstrap/state/android-settings.json") }
+        refused {
+            put("bootstrap/state/plugins/phrase_table/a/plugin.toml")
+            upgradeRecords(context).edit().putString("failed_PHRASES", "IOException").commit()
+        }
+    }
+
+    @Test
+    fun whatHasAlreadyComeOverDoesNotKeepTheOldData() {
+        old.preferences("""{}""")
+        put("bootstrap/state/plugins/phrase_table/a/plugin.toml")
+        put("bootstrap/state/plugins/helpcode/b/plugin.toml")
+
+        assertTrue(removeReleasedData(context, old.files))
+    }
+
     @Test
     fun onlyTheReleasedApplicationsFilesAndPreferencesAreRemoved() {
         val gone = listOf(
-            "bootstrap/state/preferences.json",
+            "bootstrap/state/typing-statistics.json",
             "MSIME/clipboard_history.json",
             "runtime-options.json",
             "voice-models/a",
@@ -65,6 +111,7 @@ class LegacyCleanupTest {
             "voice-handoff/a",
             "bootstrap.lock"
         ).map(::put)
+        File(old.files, "CommunityLibrary.json").writeText("[]")
         val kept = listOf(
             "userdata/journal",
             "dict/pinyin.dict",
@@ -89,7 +136,7 @@ class LegacyCleanupTest {
 
     @Test
     fun afterCleaningThereIsNoOldDataAnyMore() {
-        put("bootstrap/state/preferences.json")
+        old.preferences("""{}""")
         assertTrue(old.upgrade().hasReleasedData())
 
         removeReleasedData(context, old.files)
