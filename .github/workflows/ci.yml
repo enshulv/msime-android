@@ -133,6 +133,9 @@ jobs:
           cache-disabled: true
       - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "cmake;3.22.1" >/dev/null
       - run: bash gradlew assembleDebug assembleDebugAndroidTest lintDebug --continue --console=plain
+      - name: package size
+        if: ${{ !cancelled() }}
+        run: python3 tools/apk_size.py app/build/outputs/apk/debug/app-debug.apk
       - name: unit tests on Android 9
         if: ${{ !cancelled() }}
         run: bash gradlew testDebugUnitTest -PandroidNine --console=plain
