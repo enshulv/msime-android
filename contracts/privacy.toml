@@ -295,8 +295,13 @@ functions = ["readingCopy"]
 why = "搬旧版已经存下的数据，不含新输入"
 
 [[exempt]]
+file = "upgrade/SwitchedOffDictionaries"
+functions = ["writeSeedText"]
+why = "搬旧版已经存下的数据，不含新输入"
+
+[[exempt]]
 file = "upgrade/LegacyUpgrade"
-functions = ["retry", "forgiveAfterUpdate", "reopenFailed", "abandon", "importSettings", "importUsage", "prepare", "step", "step", "seal", "stage", "bringClipboard", "bringDisabledPhrases"]
+functions = ["retry", "forgiveAfterUpdate", "reopenFailed", "abandon", "importSettings", "importUsage", "prepare", "step", "step", "seal", "stage", "bringClipboard", "bringDisabledPhrases", "forsake"]
 why = "搬旧版已经存下的数据，不含新输入"
 
 [[exempt]]

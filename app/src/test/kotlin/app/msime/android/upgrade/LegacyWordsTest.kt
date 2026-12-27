@@ -37,6 +37,45 @@ class LegacyWordsTest {
         assertEquals(listOf("gong'shi\t公式\t10000001\ngong'shi\t公示\t10000000\n"), target.words)
     }
 
+    private fun switchedOffAndRemoved() {
+        old.write(
+            "DictionaryCollections/index.json",
+            """{"version":1,"collections":[{"id":"1","name":"a","kind":"pinyin","enabled":false}]}"""
+        )
+        old.write("DictionaryCollections/1.json", """{"entries":[{"key":"ni hao","value":"拟好","weight":1}]}""")
+        val words = listOf("ni'hao" to "拟好", "gong'shi" to "公示").joinToString(",") { (key, value) ->
+            """{"op":"remove","word":{"kind":"pinyin","key":"$key","value":"$value"}}"""
+        }
+        old.write("DictionaryCollections/outbox.json", """{"operations":[$words]}""")
+        old.journal {
+            operation("pinyin", "mei'you", "梅油", userInserted = 1)
+            operation("pinyin", "ni'hao", "拟好", operation = "delete", weight = 0)
+        }
+    }
+
+    private fun removed() = target.records().filter { it.startsWith("delete\t") }.map { it.split('\t')[3] }.toSet()
+
+    @Test
+    fun aRemovalThatOnlySwitchingADictionaryOffWroteIsNotBroughtOver() {
+        switchedOffAndRemoved()
+
+        old.run(target)
+
+        assertEquals(setOf("公示"), removed())
+    }
+
+    @Test
+    fun aSwitchedOffDictionaryThatRunsOutOfMemoryDoesNotCostTheUsersWords() {
+        switchedOffAndRemoved()
+        old.readDictionary = { _, _ -> throw OutOfMemoryError() }
+
+        val upgrade = old.run(target)
+
+        assertTrue(target.records().any { it.startsWith("entry\tpinyin\tmei'you\t梅油") })
+        assertEquals(setOf("拟好", "公示"), removed())
+        assertEquals(emptySet<Category>(), upgrade.failures().keys)
+    }
+
     @Test
     fun deletedWordsLeaveTheOrderAndStayDeleted() {
         gongshi()

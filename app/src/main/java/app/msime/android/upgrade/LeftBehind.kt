@@ -46,6 +46,7 @@ private val NOT_YET_BROUGHT_OVER = setOf(
     "plugins",
     "disabled_phrases",
     "collections",
+    "broken_collection",
     "broken_phrase_table",
     "wordbooks",
     "progress",
@@ -171,7 +172,8 @@ internal class LeftBehind(
     } + counted("categories") {
         objectIn(legacy.commonPhrases)?.optJSONArray("categories").objects().size
     } + counted("collections") {
-        objectIn(legacy.collections)?.optJSONArray("collections").objects().count { it.opt("enabled") == false }
+        objectIn(legacy.collections)?.optJSONArray("collections").objects()
+            .count { it.opt("enabled") == false && it.optString("kind") != "pinyin" }
     }
 
     private fun services(): List<String> = counted("custom_translation") {

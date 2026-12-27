@@ -176,4 +176,10 @@
     <string name="released_data_old_settings_unreadable">旧版的设置文件读不出：外观主题、自定义翻译服务和九宫格符号有没有改过没法清点，旧文件原样保留</string>
     <string name="released_data_shuangpin_owed">读不出旧版设置，不知道你是否用双拼。固定过位置的词在全拼上已经固定好，双拼键位上的还没有；旧设置读得出时会自动补上</string>
     <string name="released_data_unsorted_phrases">有 %1$s 个短语表没有加进来：%2$s。读不出原来开着哪些，要用的话点下面加进来</string>
+    <string name="released_data_retry_first">还有没搬成的内容，先重试。确实不要了，逐项点「不要了」之后才能清理旧版数据。</string>
+    <string name="released_data_forsake">「%1$s」不要了</string>
+    <string name="released_data_dictionaries">停用的词库</string>
+    <string name="released_data_broken_collection">停用的词库「%1$s」读不出或格式不认，没有搬成</string>
+    <string name="released_data_forsake_confirm">「%1$s」里没搬成的条数：%2$s。点了不要之后不再重试，只是不再列出、放行清理入口；旧版的文件不会动，直到另外确认清理。</string>
+    <string name="released_data_forsake_yes">不要了</string>
 </resources>

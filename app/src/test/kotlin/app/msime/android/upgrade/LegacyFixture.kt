@@ -34,6 +34,13 @@ class RecordingTarget(private val succeeds: Boolean = true) : UserDataTarget {
         return succeeds
     }
 
+    override fun keepSwitchedOff(words: File, name: String, source: String): Boolean {
+        switchedOff += "$source $name\n${words.readText()}"
+        return succeeds
+    }
+
+    val switchedOff = ArrayList<String>()
+
     fun records(): List<String> = snapshots.flatMap { text ->
         text.lines().filter { it.isNotEmpty() && !it.startsWith("H\t") && !it.startsWith("E\t") }
             .map { it.substringBeforeLast('\t') }
@@ -68,6 +75,8 @@ class LegacyFixture(
         accepts
     }
 
+    internal var readDictionary: DictionaryReader = ::readEntries
+
     fun upgrade(build: Long = 1) = LegacyUpgrade(
         files,
         cache,
@@ -87,7 +96,8 @@ class LegacyFixture(
         sending ?: SendingRules({ it() }) {
             settings.getString("voice_input.asr_provider", "local") == "local" &&
                 !settings.getBoolean("voice_input.polish_text", false)
-        }
+        },
+        readDictionary
     )
 
     fun run(target: UserDataTarget = RecordingTarget(), build: Long = 1): LegacyUpgrade {

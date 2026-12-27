@@ -166,4 +166,10 @@
     <string name="released_data_old_settings_unreadable">The old settings file can’t be read, so it’s unknown whether the theme, custom translation service or nine-key symbols had been changed. The old files are untouched</string>
     <string name="released_data_shuangpin_owed">The old settings can’t be read, so it’s unknown whether you used shuangpin. Pinned words are pinned for full pinyin but not yet for shuangpin keys; this is added automatically once the old settings can be read</string>
     <string name="released_data_unsorted_phrases">%1$s phrase table(s) were not added: %2$s. It’s unknown which ones were on; add them below if you want them</string>
+    <string name="released_data_retry_first">Some things were not brought over, so try again first. The old data can be removed only after you give up on each of them.</string>
+    <string name="released_data_forsake">Give up on %1$s</string>
+    <string name="released_data_dictionaries">Switched-off dictionaries</string>
+    <string name="released_data_broken_collection">The switched-off dictionary %1$s could not be read and was not brought over</string>
+    <string name="released_data_forsake_confirm">Entries not brought over in %1$s: %2$s. It will not be tried again. This only removes it from the list and allows the removal; the old files stay until you confirm removing them.</string>
+    <string name="released_data_forsake_yes">Give up</string>
 </resources>
