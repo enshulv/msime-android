@@ -61,7 +61,7 @@ class StopWhileShownTest {
             val shown = harness.screen
             harness.edits.clear()
             val failure = runCatching {
-                harness.stop()
+                harness.service.onDestroy()
                 shadowOf(Looper.getMainLooper()).idle()
             }.exceptionOrNull()
             harness.retire()
@@ -102,7 +102,7 @@ class StopWhileShownTest {
             synchronized(AssetInstaller) {
                 val harness = ServiceHarness(awaitLoad = false)
                 runCatching {
-                    harness.stop()
+                    harness.service.onDestroy()
                     shadowOf(Looper.getMainLooper()).idle()
                 }.exceptionOrNull()?.let { "${layout.name} loading: $it" }.also { harness.retire() }
             }
@@ -123,7 +123,7 @@ class StopWhileShownTest {
                 layout.choose()
                 val harness = ServiceHarness()
                 layout.compose(harness)
-                harness.stop()
+                harness.service.onDestroy()
                 val failure = runCatching {
                     harness.call()
                     shadowOf(Looper.getMainLooper()).idle()
@@ -136,39 +136,15 @@ class StopWhileShownTest {
     }
 
     @Test
-    fun aDiscardedSpellingStaysOnSwitchingAwayBecauseTheConnectionIsAlreadyGone() {
+    fun aSpellingIsDroppedOnStopWhenItIsDroppedOnLeaving() {
         keyboard(SettingsStore.KEYBOARD_26)
         settingsPreferences().edit().putBoolean(SettingKeys.InputDiscardSpellingOnBlur.STORAGE, true).commit()
         val harness = ServiceHarness()
         harness.type("ni")
         assertEquals("ni", harness.screen)
-        harness.stop()
+        harness.service.onDestroy()
         harness.retire()
-        assertEquals("ni", harness.screen)
-    }
-
-    @Test
-    fun aGridKeyboardLeavesItsReadingWithoutSyllableSeparators() {
-        val spellings = layouts.filter { it.name in setOf("nine", "fourteen", "eighteen") }.map { layout ->
-            layout.choose()
-            val harness = ServiceHarness()
-            layout.compose(harness)
-            val more = when (layout.name) {
-                "nine" -> "426".map { KeyAction.Digit(it) }
-                "fourteen" -> listOf("gh", "as", "op").map { KeyAction.Group(it) }
-                else -> listOf("h", "a", "io").map { KeyAction.Group(it) }
-            }
-            more.forEach { harness.press(it) }
-            val reading = harness.engine.preedit()
-            val shown = harness.screen
-            harness.stop()
-            harness.retire()
-            listOf(layout.name, "'" in reading, "'" in shown, harness.screen == shown)
-        }
-        assertEquals(
-            listOf("nine", "fourteen", "eighteen").map { listOf(it, true, false, true) },
-            spellings
-        )
+        assertEquals("", harness.screen)
     }
 
     @Test
@@ -180,7 +156,7 @@ class StopWhileShownTest {
         val picked = offered[3]
         first.keys.onCandidateSelected(3)
         first.type("gong")
-        first.stop()
+        first.service.onDestroy()
         first.retire()
         val second = ServiceHarness()
         second.type("gongshi")

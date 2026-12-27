@@ -15,7 +15,7 @@ internal class S3Request(
     val extraHeaders: List<Pair<String, String>> = emptyList()
 )
 
-internal class S3Signed(val encodedQuery: String, val headers: List<Pair<String, String>>)
+internal class S3Signed(val encodedPath: String, val encodedQuery: String, val headers: List<Pair<String, String>>)
 
 internal class S3Signer(private val accessKey: String, private val secretKey: String, private val region: String) {
     fun sign(request: S3Request, payloadHash: String, atMillis: Long): S3Signed {
@@ -47,7 +47,7 @@ internal class S3Signer(private val accessKey: String, private val secretKey: St
             "x-amz-date" to time,
             "Authorization" to authorization
         )
-        return S3Signed(query, sent)
+        return S3Signed(path, query, sent)
     }
 
     private fun canonicalHeaders(headers: List<Pair<String, String>>): List<Pair<String, String>> = headers

@@ -27,7 +27,7 @@
     <string name="released_data_polish">Polishing service %1$s is not available or its address differs</string>
     <string name="released_data_secret">Enter this key again: %1$s</string>
     <string name="released_data_translation">The old version had a translation service set up. None was chosen for you: pick one under Settings → Sentences &amp; online. Keys that were not carried over are listed separately</string>
-    <string name="released_data_ai">The AI assistant switch and account did not come over: to use it, turn on AI suggestions under Settings → Sentences &amp; online and fill in AI providers and keys on the same page</string>
+    <string name="released_data_ai">This version has no AI assistant yet; your configuration is still in the old files</string>
     <string name="released_data_settings">Settings</string>
     <string name="released_data_secrets">Service keys</string>
     <string name="released_data_words">User words</string>

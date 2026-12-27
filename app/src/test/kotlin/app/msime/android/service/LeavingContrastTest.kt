@@ -83,7 +83,7 @@ class LeavingContrastTest {
             val composing = if (harness.engine.composing()) " +" + harness.engine.raw() else ""
             val line = "$name: $before -> $after$composing"
             println("LEFT $line")
-            harness.stop()
+            harness.service.onDestroy()
             line
         }
 

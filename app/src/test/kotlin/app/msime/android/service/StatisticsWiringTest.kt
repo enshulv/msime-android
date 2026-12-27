@@ -166,7 +166,7 @@ class StatisticsWiringTest {
         val keyboard = ServiceHarness()
         keyboard.type("nihao")
         keyboard.press(KeyAction.Space)
-        keyboard.stop()
+        keyboard.service.onDestroy()
         val text = log()
         val events = listOf(
             "service_started",
@@ -326,7 +326,7 @@ class StatisticsWiringTest {
             val keyboard = ServiceHarness()
             keyboard.type("nihao")
             keyboard.press(KeyAction.Space)
-            keyboard.stop()
+            keyboard.service.onDestroy()
             val done = CountDownLatch(1)
             dataExecutor.execute { done.countDown() }
             assertTrue(done.await(5, TimeUnit.SECONDS))

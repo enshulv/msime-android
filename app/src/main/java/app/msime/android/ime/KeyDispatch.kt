@@ -40,33 +40,31 @@ class KeyDispatch(
     override fun onKey(key: KeyboardLayouts.Key, action: Int) {
         if (engine() == null) return
         val pressed = key.action
-        var gesture = action
-        val held = action == KeyboardLayouts.ACTION_LONG_PRESS && pressed !is KeyAction.Kana
         if (!ready() && pressed != KeyAction.Language) {
-            if (held) gesture = KeyboardLayouts.ACTION_TAP
-            if (screen.fieldKeypad.layout() != null && input.typedWithoutEngine(pressed, gesture)) return
-            load().hold(key, gesture)
+            if (screen.fieldKeypad.layout() != null && input.typedWithoutEngine(pressed, action)) return
+            load().hold(key, action)
             screen.update()
             return
         }
         hardware.softKey()
-        val ownHold = if (held) holdFunction(key) else null
-        if (held && ownHold == null) gesture = KeyboardLayouts.ACTION_TAP
-        input.keyDown(pressed, gesture)
+        input.keyDown(pressed, action)
         features.softKey()
-        if (ownHold != null) return ownHold()
+        if (action == KeyboardLayouts.ACTION_LONG_PRESS && pressed !is KeyAction.Kana) {
+            longPressed(key)
+            return
+        }
         when (pressed) {
-            is KeyAction.Letter -> quickModes.swipedCode(key, gesture)?.let(input::code) ?: input.letter(pressed.char)
+            is KeyAction.Letter -> quickModes.swipedCode(key, action)?.let(input::code) ?: input.letter(pressed.char)
 
-            is KeyAction.Digit -> input.digit(pressed.digit, gesture)
+            is KeyAction.Digit -> input.digit(pressed.digit, action)
 
             is KeyAction.Punctuation -> input.punctuation(pressed.ascii)
 
-            is KeyAction.Grid -> input.grid(pressed, gesture)
+            is KeyAction.Grid -> input.grid(pressed, action)
 
             is KeyAction.Zhuyin -> input.zhuyin(pressed.code)
 
-            is KeyAction.Kana -> input.kana(pressed, gesture)
+            is KeyAction.Kana -> input.kana(pressed, action)
 
             is KeyAction.Literal -> input.literal(pressed.text)
 
@@ -79,13 +77,13 @@ class KeyDispatch(
             KeyAction.ModeLetters -> screen.showLetters()
 
             KeyAction.Space ->
-                if (gesture == KeyboardLayouts.ACTION_SWIPE_LEFT || gesture == KeyboardLayouts.ACTION_SWIPE_RIGHT) {
-                    input.swipeSpace(gesture == KeyboardLayouts.ACTION_SWIPE_RIGHT)
+                if (action == KeyboardLayouts.ACTION_SWIPE_LEFT || action == KeyboardLayouts.ACTION_SWIPE_RIGHT) {
+                    input.swipeSpace(action == KeyboardLayouts.ACTION_SWIPE_RIGHT)
                 } else {
                     input.space()
                 }
 
-            KeyAction.Delete -> input.delete(gesture)
+            KeyAction.Delete -> input.delete(action)
 
             KeyAction.Enter -> input.enter()
 
@@ -152,28 +150,18 @@ class KeyDispatch(
         screen.update()
     }
 
-    private fun holdFunction(key: KeyboardLayouts.Key): (() -> Unit)? = when (val pressed = key.action) {
-        KeyAction.Space -> menus::space
-
-        KeyAction.Punctuation(',') -> menus::punctuation
-
-        KeyAction.Punctuation('.') -> menus::symbols
-
-        KeyAction.Enter -> ({ screen.openPanel(PanelTab.EMOJI) })
-
-        KeyAction.Language -> (
-            {
-                menus.languages(languageMenu(service) { toggleLanguage { languages.choose(it) } })
-            }
-            )
-
-        KeyAction.Digit('1') -> ({ screen.openPanel(PanelTab.SYMBOL) })
-
-        is KeyAction.Letter -> ({ input.literal(pressed.char.toString().uppercase(Locale.getDefault())) })
-
-        KeyAction.Delete -> ({})
-
-        else -> null
+    private fun longPressed(key: KeyboardLayouts.Key) {
+        when (val pressed = key.action) {
+            KeyAction.Space -> menus.space()
+            KeyAction.Punctuation(',') -> menus.punctuation()
+            KeyAction.Punctuation('.') -> menus.symbols()
+            KeyAction.Enter -> screen.openPanel(PanelTab.EMOJI)
+            KeyAction.Language -> menus.languages(languageMenu(service) { toggleLanguage { languages.choose(it) } })
+            KeyAction.Digit('1') -> screen.openPanel(PanelTab.SYMBOL)
+            is KeyAction.Letter -> input.literal(pressed.char.toString().uppercase(Locale.getDefault()))
+            is KeyAction.Direct -> input.commit(pressed.char.toString())
+            else -> Unit
+        }
     }
 
     private fun menuActions() = KeyMenus.Actions(

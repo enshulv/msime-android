@@ -70,7 +70,7 @@ class ServiceTest {
         keyboard.type("shi")
         val picked = keyboard.engine.candidates()[1].text
         keyboard.keys.onCandidateSelected(1)
-        keyboard.stop()
+        keyboard.service.onDestroy()
 
         val kept = File(application.filesDir, "userdata").walkTopDown().filter { it.isFile }
         assertTrue(kept.any { it.readText().contains(picked) })
@@ -179,7 +179,7 @@ class ServiceTest {
             setting("wubi_version", version)
             val keyboard = ServiceHarness()
             keyboard.type("tt")
-            keyboard.engine.candidates().map { it.text }.also { keyboard.stop() }
+            keyboard.engine.candidates().map { it.text }.also { keyboard.service.onDestroy() }
         }
         assertEquals(listOf("笔", "秩", "笔"), tables.map { it.first() })
         assertNotEquals(tables[0], tables[2])

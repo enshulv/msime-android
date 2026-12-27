@@ -126,7 +126,7 @@ class EngineLoadFailureTest {
         assertEquals(text(R.string.load_user_data_unreadable), ShadowToast.getTextOfLatestToast())
         repeat(3) { harness.word() }
         harness.service.onFinishInputView(true)
-        harness.stop()
+        harness.service.onDestroy()
 
         assertEquals(before.keys, userFiles().keys)
         before.forEach { (name, bytes) -> assertArrayEquals(name, bytes, userFiles().getValue(name)) }

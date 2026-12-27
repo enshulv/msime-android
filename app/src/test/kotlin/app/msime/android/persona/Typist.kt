@@ -113,7 +113,7 @@ class Typist(private val plan: Plan, private val editor: EditorModel) {
         }
     }
 
-    fun close() = keyboard.stop()
+    fun close() = keyboard.service.onDestroy()
 
     fun type(planned: Message): Record {
         val marked = if (editor.keepsAsciiMarks) planned.withAsciiMarks() else planned
@@ -182,7 +182,7 @@ class Typist(private val plan: Plan, private val editor: EditorModel) {
             }
 
             "kill" -> {
-                keyboard.stop()
+                keyboard.service.onDestroy()
                 editor.connection.finishComposingText()
                 editor.settle()
                 keyboard = open()

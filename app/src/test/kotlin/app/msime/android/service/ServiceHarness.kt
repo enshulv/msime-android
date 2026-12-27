@@ -121,16 +121,8 @@ class ServiceHarness(
         forget()
     }
 
-    private var connected = true
-
-    fun stop() {
-        editor.connection.finishComposingText()
-        connected = false
-        service.onDestroy()
-    }
-
     private fun destroyIfRunning() {
-        if (field("engine") != null) stop()
+        if (field("engine") != null) service.onDestroy()
     }
 
     init {
@@ -273,29 +265,24 @@ class ServiceHarness(
     private fun hardwareSurface() = (field("hardwareSurface\$delegate") as Lazy<*>).value as ServiceHardwareSurface
 
     private fun logged(target: InputConnection): InputConnection = object : InputConnectionWrapper(target, false) {
-        override fun setComposingRegion(start: Int, end: Int): Boolean =
-            !connected || super.setComposingRegion(start, end)
-
-        override fun finishComposingText(): Boolean = !connected || super.finishComposingText()
-
         override fun commitText(text: CharSequence, newCursorPosition: Int): Boolean {
             edits.add("commitText $text")
-            return !connected || super.commitText(text, newCursorPosition)
+            return super.commitText(text, newCursorPosition)
         }
 
         override fun setComposingText(text: CharSequence, newCursorPosition: Int): Boolean {
             edits.add("setComposingText $text")
-            return !connected || super.setComposingText(text, newCursorPosition)
+            return super.setComposingText(text, newCursorPosition)
         }
 
         override fun deleteSurroundingText(beforeLength: Int, afterLength: Int): Boolean {
             edits.add("delete $beforeLength")
-            return !connected || super.deleteSurroundingText(beforeLength, afterLength)
+            return super.deleteSurroundingText(beforeLength, afterLength)
         }
 
         override fun sendKeyEvent(event: KeyEvent): Boolean {
             if (event.action == KeyEvent.ACTION_DOWN) edits.add("key ${event.keyCode}")
-            return !connected || super.sendKeyEvent(event)
+            return super.sendKeyEvent(event)
         }
     }
 

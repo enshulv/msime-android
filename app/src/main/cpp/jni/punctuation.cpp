@@ -59,4 +59,9 @@ JNIEXPORT void JNICALL Java_app_msime_android_engine_PunctuationNative_nativePun
     msime_punctuation_deleted(session_of(handle), jstring_to_utf8(env, before).c_str());
 }
 
+JNIEXPORT void JNICALL Java_app_msime_android_engine_PunctuationNative_nativeResetPunctuation(JNIEnv *, jclass,
+                                                                                              jlong handle) {
+    msime_reset_punctuation(session_of(handle));
+}
+
 } // extern "C"

@@ -25,7 +25,7 @@ class InlinePreeditByModeTest {
         val harness = ServiceHarness()
         harness.compose()
         val screen = harness.screen
-        harness.stop()
+        harness.service.onDestroy()
         return screen
     }
 

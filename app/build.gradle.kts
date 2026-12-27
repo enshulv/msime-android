@@ -76,8 +76,7 @@ android {
 
     packaging {
         // Dictionaries are shipped as-is under assets/dict.
-        jniLibs.useLegacyPackaging = true
-        dex.useLegacyPackaging = true
+        jniLibs.useLegacyPackaging = false
     }
 }
 
