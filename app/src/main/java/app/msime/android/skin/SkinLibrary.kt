@@ -256,8 +256,6 @@ class SkinLibrary(private val directory: File, private val clock: () -> Long = S
 
         fun of(context: Context): SkinLibrary = SkinLibrary(File(context.filesDir, SkinLibrary.DIRECTORY))
 
-        fun countIn(text: String): Int? = parsed(text)?.length()
-
         private fun parsed(text: String): JSONArray? {
             if (text.length > MAX_IMPORT_CHARS || tooIntricate(text)) return null
             return try {
