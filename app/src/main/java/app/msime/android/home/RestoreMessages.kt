@@ -96,6 +96,9 @@ internal fun Context.describe(result: DictionaryImport): String = getString(
     }
 )
 
+internal fun Context.describeModels(counts: ModelCounts): String =
+    modelLines(counts).ifEmpty { listOf(getString(R.string.backup_models_done)) }.joinToString("\n")
+
 private fun Context.modelLines(counts: ModelCounts): List<String> = listOfNotNull(
     counts.failed.takeIf { it > 0 }?.let { getString(R.string.backup_models_failed, it) },
     counts.noSpace.takeIf { it > 0 }?.let { getString(R.string.backup_models_no_space, it) },

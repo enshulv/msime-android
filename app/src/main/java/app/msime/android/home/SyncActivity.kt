@@ -6,6 +6,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import androidx.appcompat.app.AlertDialog
 import app.msime.android.R
+import app.msime.android.data.backup.Restore
 import app.msime.android.services.OnlineFeature
 import app.msime.android.services.SecretSave
 import app.msime.android.services.sync.SecretState
@@ -260,7 +261,29 @@ class SyncActivity : DataPage(R.string.sync_title) {
 
     private fun restore(device: SyncDevice) = ask(getString(R.string.sync_restore_confirm, device.name)) {
         background(R.string.sync_restoring, { service.restore(device) }) { outcome ->
-            report(if (outcome is SyncOutcome.Done) describe(outcome.value) else describeSync(outcome))
+            if (outcome !is SyncOutcome.Done) {
+                report(describeSync(outcome))
+            } else {
+                val summary = describe(outcome.value)
+                report(summary)
+                val waiting = (outcome.value as? Restore.Done)?.modelsWaiting ?: 0L
+                if (waiting > 0) offerModels(device, summary, waiting)
+            }
         }
     }
+
+    private fun offerModels(device: SyncDevice, summary: String, bytes: Long) {
+        val later = if (device.isSelf) {
+            getString(R.string.sync_models_later_self)
+        } else {
+            getString(R.string.sync_models_later, device.name)
+        }
+        askForModels(bytes, { downloadModels(device, summary) }) { report("$summary\n$later") }
+    }
+
+    private fun downloadModels(device: SyncDevice, summary: String) =
+        background(R.string.sync_models_downloading, { service.restoreModels(device) }) { outcome ->
+            val result = if (outcome is SyncOutcome.Done) describeModels(outcome.value) else describeSync(outcome)
+            report("$summary\n$result")
+        }
 }

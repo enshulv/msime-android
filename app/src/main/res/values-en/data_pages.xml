@@ -145,4 +145,11 @@
     <string name="backup_models_unknown">%1$d models or dictionaries are not recognized by this version.</string>
     <string name="backup_models_busy">%1$d models or dictionaries are downloading and were not installed from the backup.</string>
     <string name="backup_models_unlisted">Could not read the models and dictionaries kept on the server.</string>
+    <string name="sync_models_offer">Settings and words are restored. %1$s of models and dictionaries are not downloaded yet, and this network is metered.</string>
+    <string name="sync_models_download">Download now</string>
+    <string name="sync_models_skip">Settings and words only</string>
+    <string name="sync_models_later">Models and dictionaries were not downloaded. On an unmetered network, tap “Refresh devices” on this page and restore “%1$s” again to download them; you can also download them one by one under Dictionaries and models.</string>
+    <string name="sync_models_later_self">Models and dictionaries were not downloaded. This is this phone’s own snapshot: the next model upload deletes from the server what is not installed here. To get them from the server, restore again now and choose “Download now”; you can also download them one by one under Dictionaries and models.</string>
+    <string name="sync_models_downloading">Downloading models and dictionaries…</string>
+    <string name="backup_models_done">Models and dictionaries are downloaded and installed.</string>
 </resources>

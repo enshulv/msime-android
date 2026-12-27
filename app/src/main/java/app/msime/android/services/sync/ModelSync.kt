@@ -59,13 +59,16 @@ internal class ModelSync(
         return failed
     }
 
-    fun restore(device: String): ModelCounts {
+    fun restore(device: String, proceed: (bytes: Long) -> Boolean = { true }): ModelCounts {
         val directory = directory(device)
         val listing = store.list(directory) as? Remote.Ok ?: return ModelCounts(unlisted = true)
         val (known, unknown) = listing.value
             .map { entry -> entry to RemoteModel.parse(entry.name)?.takeIf { models.knows(it.id) } }
             .partition { it.second != null }
         val versions = known.map { (entry, model) -> Stored(checkNotNull(model), entry.size) }.groupBy { it.model.id }
+        val wanted = versions.filterKeys { !models.present(it) && !models.busy(it) }
+            .values.sumOf { copies -> copies.filter(::usable).maxOfOrNull { it.model.bytes } ?: 0L }
+        if (wanted > 0 && !proceed(wanted)) return ModelCounts()
         return versions.entries.fold(ModelCounts(unknown = unknown.size)) { counts, (id, stored) ->
             counts + restoreOne(id, directory, stored).counts
         }
@@ -101,8 +104,7 @@ internal class ModelSync(
     private fun fetch(directory: String, stored: Stored): ModelInstall {
         val id = stored.model.id
         val bytes = stored.model.bytes
-        val half = stored.size != 0L && !stored.whole
-        if (half || bytes > models.unpackedLimit(id) + ARCHIVE_OVERHEAD) return ModelInstall.FAILED
+        if (!usable(stored)) return ModelInstall.FAILED
         if (!room(bytes)) return ModelInstall.NO_SPACE
         return try {
             scratch.withTemporaryFile { archive ->
@@ -120,6 +122,11 @@ internal class ModelSync(
         } catch (e: IOException) {
             ModelInstall.NO_SPACE
         }
+    }
+
+    private fun usable(stored: Stored): Boolean {
+        val half = stored.size != 0L && !stored.whole
+        return !half && stored.model.bytes <= models.unpackedLimit(stored.model.id) + ARCHIVE_OVERHEAD
     }
 
     private fun install(id: String, archive: File): ModelInstall {

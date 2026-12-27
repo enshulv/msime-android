@@ -145,4 +145,11 @@
     <string name="backup_models_unknown">有 %1$d 项模型或词典这个版本认不出。</string>
     <string name="backup_models_busy">有 %1$d 项模型或词典正在下载，没从备份装。</string>
     <string name="backup_models_unlisted">没能读出远端保存的模型和词典。</string>
+    <string name="sync_models_offer">设置和用户词已经恢复。还有 %1$s 的模型和词典没下载，当前网络按流量计费。</string>
+    <string name="sync_models_download">现在下载</string>
+    <string name="sync_models_skip">只恢复设置与用户词</string>
+    <string name="sync_models_later">模型和词典没有下载。连上不计费网络后，在这一页点「刷新设备」，再恢复一次「%1$s」就会下载；也可以到「词典与模型」里逐项下载。</string>
+    <string name="sync_models_later_self">模型和词典没有下载。这是本机自己的快照：下次上传模型时，远端里本机没装的会被删掉。要从远端取回，请现在再恢复一次并选「现在下载」；也可以到「词典与模型」里逐项下载。</string>
+    <string name="sync_models_downloading">正在下载模型和词典…</string>
+    <string name="backup_models_done">模型和词典已经下载装好。</string>
 </resources>

@@ -5,6 +5,7 @@ import app.msime.android.credentials.CredentialStatus
 import app.msime.android.data.backup.BackupContent
 import app.msime.android.data.backup.BackupRepository
 import app.msime.android.data.backup.DictionaryImport
+import app.msime.android.data.backup.ModelCounts
 import app.msime.android.data.backup.Restore
 import app.msime.android.data.backup.RestoreMode
 import app.msime.android.data.backup.Written
@@ -93,8 +94,17 @@ class SyncService internal constructor(
     fun restore(device: SyncDevice): SyncOutcome<Restore> = operate(android = true) { store ->
         val outcome = downloaded(directory(store)::fetch, device) { backup.restore(it, RestoreMode.SYNC) }
         val done = (outcome as? SyncOutcome.Done)?.value as? Restore.Done ?: return@operate outcome
-        val carried = modelSync(store)?.restore(device.id) ?: return@operate outcome
-        SyncOutcome.Done(done.copy(models = done.models + carried))
+        val sync = modelSync(store) ?: return@operate outcome
+        var waiting = 0L
+        val carried = sync.restore(device.id) { bytes ->
+            if (metered()) waiting = bytes
+            waiting == 0L
+        }
+        SyncOutcome.Done(done.copy(models = done.models + carried, modelsWaiting = waiting))
+    }
+
+    fun restoreModels(device: SyncDevice): SyncOutcome<ModelCounts> = operate(android = true) { store ->
+        SyncOutcome.Done(modelSync(store)?.restore(device.id) ?: ModelCounts())
     }
 
     fun windowsDevices(): SyncOutcome<List<SyncDevice>> = operate(android = false) { catalog(it).list().asOutcome() }

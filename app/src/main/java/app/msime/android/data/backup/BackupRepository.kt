@@ -27,7 +27,8 @@ sealed interface Restore {
         val turnedOff: List<String> = emptyList(),
         val skins: SkinCounts = SkinCounts(),
         val packs: PackCounts = PackCounts(),
-        val models: ModelCounts = ModelCounts()
+        val models: ModelCounts = ModelCounts(),
+        val modelsWaiting: Long = 0
     ) : Restore
 
     class Rejected(val problem: ArchiveProblem) : Restore

@@ -1,5 +1,14 @@
 package app.msime.android.services.sync
 
+import org.robolectric.shadows.ShadowLooper
+import app.msime.android.home.tap
+import app.msime.android.home.screen
+import app.msime.android.home.dialogText
+import app.msime.android.home.dialog
+import app.msime.android.home.decline
+import app.msime.android.home.confirm
+import android.text.format.Formatter
+import android.content.Context
 import app.msime.android.core.MsimeEngine
 import app.msime.android.credentials.CredentialStatus
 import app.msime.android.credentials.CredentialStore
@@ -74,6 +83,7 @@ private class DavServer : AutoCloseable {
     val files = java.util.concurrent.ConcurrentHashMap<String, ByteArray>()
     var gate: CountDownLatch? = null
     var refused: String? = null
+    val fetched = java.util.concurrent.CopyOnWriteArrayList<String>()
     val server = FakeServer { exchange ->
         val request = exchange.request
         val path = request.target
@@ -88,7 +98,7 @@ private class DavServer : AutoCloseable {
                 exchange.respond(201)
             }
 
-            "GET" -> files[path]?.let { exchange.respond(200, it) } ?: exchange.respond(404)
+            "GET" -> files[path]?.also { fetched.add(path) }?.let { exchange.respond(200, it) } ?: exchange.respond(404)
 
             "DELETE" -> {
                 files.remove(path)
@@ -205,6 +215,8 @@ class SyncServiceTest {
     private val sharedResources = Class.forName("app.msime.android.resources.AppResourcesKt")
         .getDeclaredField("shared")
         .also { it.isAccessible = true }
+
+    private val sharedService = SyncServices::class.java.getDeclaredField("instance").also { it.isAccessible = true }
 
     private fun newPhoneResources(): OptionalResources {
         val listed = resourceCatalog.first { it.id == LANGUAGE_MODEL }
@@ -334,6 +346,111 @@ class SyncServiceTest {
         assertEquals(1, storedModels().size)
     }
 
+    private fun fetchedModels() = dav.fetched.filter { "/models/" in it }
+
+    private class MeteredRestore(val service: SyncService, val device: SyncDevice, val phone: OptionalResources)
+
+    private fun uploadedThenOnAMeteredPhone(sameDevice: Boolean = false): MeteredRestore {
+        assertTrue(realService(true, installedPhone()).upload() is SyncOutcome.Done)
+        if (!sameDevice) RuntimeEnvironment.getApplication().filesDir.resolve("sync-test-device").delete()
+        val empty = newPhoneResources()
+        val replacement = realService(true, empty, metered = true)
+        val device = (replacement.devices() as SyncOutcome.Done).value.single()
+        return MeteredRestore(replacement, device, empty)
+    }
+
+    private fun restored(service: SyncService, device: SyncDevice) =
+        (service.restore(device) as SyncOutcome.Done).value as Restore.Done
+
+    @Test
+    fun onAMeteredNetworkARestoreBringsBackUserDataAndSaysHowMuchTheModelsWouldTake() {
+        val metered = uploadedThenOnAMeteredPhone()
+
+        val done = restored(metered.service, metered.device)
+
+        assertEquals(dav.files.getValue(storedModels().single()).size.toLong(), done.modelsWaiting)
+        assertEquals(emptyList<RestoreStep>(), done.failed)
+        assertEquals(ModelCounts(), done.models)
+        assertEquals(emptyList<String>(), fetchedModels())
+        assertEquals(ResourceState.Absent, metered.phone.state(LANGUAGE_MODEL))
+
+        assertEquals(SyncOutcome.Done(ModelCounts()), metered.service.restoreModels(metered.device))
+        assertTrue(metered.phone.state(LANGUAGE_MODEL) is ResourceState.Installed)
+    }
+
+    @Test
+    fun aMeteredRestoreWithNothingToDownloadDoesNotAsk() {
+        val phone = installedPhone()
+        assertTrue(realService(true, phone).upload() is SyncOutcome.Done)
+        val service = realService(true, phone, metered = true)
+        val device = (service.devices() as SyncOutcome.Done).value.single()
+
+        assertEquals(0L, restored(service, device).modelsWaiting)
+        assertEquals(emptyList<String>(), fetchedModels())
+    }
+
+    private fun await(what: String, reached: () -> Boolean) {
+        val end = System.nanoTime() + TimeUnit.SECONDS.toNanos(20)
+        while (true) {
+            ShadowLooper.idleMainLooper()
+            if (reached()) return
+            assertTrue(what, System.nanoTime() < end)
+            Thread.sleep(10)
+        }
+    }
+
+    private fun offeredOnScreen(metered: MeteredRestore): SyncActivity {
+        sharedService.set(SyncServices, RuntimeEnvironment.getApplication() as Context to metered.service)
+        val page = Robolectric.buildActivity(SyncActivity::class.java).setup().get()
+        page.tap("刷新设备")
+        await("no device list") { dialog()?.listView?.adapter != null }
+        dialog()!!.listView.performItemClick(null, 0, 0)
+        ShadowLooper.idleMainLooper()
+        confirm()
+        await("no question") { dialog() != null && "按流量计费" in dialogText() }
+        return page
+    }
+
+    private fun SyncActivity.says(part: String) = screen().any { part in it }
+
+    @Test
+    fun theSyncPageAsksWithTheSizeAndDownloadsWhenToldTo() {
+        val metered = uploadedThenOnAMeteredPhone()
+        val page = offeredOnScreen(metered)
+        val size = Formatter.formatFileSize(page, dav.files.getValue(storedModels().single()).size.toLong())
+        assertTrue(dialogText(), size in dialogText() && "现在下载" in dialogText())
+        assertTrue("${page.screen()}", page.says("导入完成"))
+        assertEquals(emptyList<String>(), fetchedModels())
+
+        confirm()
+
+        await("not installed") { page.says("模型和词典已经下载装好") }
+        assertTrue(metered.phone.state(LANGUAGE_MODEL) is ResourceState.Installed)
+    }
+
+    @Test
+    fun turningTheDownloadDownSaysHowToGetTheModelsLater() {
+        val metered = uploadedThenOnAMeteredPhone()
+        val page = offeredOnScreen(metered)
+        assertTrue(dialogText(), "只恢复设置与用户词" in dialogText())
+
+        decline()
+
+        assertTrue("${page.screen()}", page.says("再恢复一次「A」"))
+        assertTrue("${page.screen()}", page.says("导入完成"))
+        assertEquals(emptyList<String>(), fetchedModels())
+        assertEquals(ResourceState.Absent, metered.phone.state(LANGUAGE_MODEL))
+    }
+
+    @Test
+    fun turningDownThisPhonesOwnModelsWarnsThatTheNextUploadRemovesThem() {
+        val page = offeredOnScreen(uploadedThenOnAMeteredPhone(sameDevice = true))
+
+        decline()
+
+        assertTrue("${page.screen()}", page.says("远端里本机没装的会被删掉"))
+    }
+
     @Test
     fun theAnnouncedContentsNameTheModelsOnlyWithTheSwitchOn() {
         assertTrue(BackupContent.MODELS in realService(true, installedPhone()).contents())
@@ -343,6 +460,7 @@ class SyncServiceTest {
     @After
     fun close() {
         sharedResources.set(null, null)
+        sharedService.set(SyncServices, null)
         dav.close()
     }
 
