@@ -17,6 +17,8 @@
     <string name="ai_test">测试连接</string>
     <string name="ai_models">查询模型</string>
     <string name="ai_add">添加服务商</string>
+    <string name="ai_rename">给这个服务商改名</string>
+    <string name="ai_bad_name">名称不能为空，最长 %1$d 个字</string>
     <string name="ai_remove">删除这个服务商</string>
     <string name="ai_saved">已保存</string>
     <string name="ai_bad_endpoint">接口地址只能是 http 或 https</string>

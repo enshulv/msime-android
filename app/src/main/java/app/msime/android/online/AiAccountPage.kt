@@ -27,6 +27,9 @@ import app.msime.android.services.ai.AiProviders
 import app.msime.android.services.ai.BUILT_IN_PROVIDERS
 import app.msime.android.services.describe
 import app.msime.android.settings.SettingsStore
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+
+private const val LONGEST_PROVIDER_NAME = 80
 
 fun interface Confirmation {
     fun ask(provider: String, accept: () -> Unit, decline: () -> Unit)
@@ -48,6 +51,7 @@ class AiAccountPage(
     private val modelChoices = Spinner(context).apply { tag = "model_choices" }
     private val token = field("token", R.string.ai_token, InputType.TYPE_TEXT_VARIATION_PASSWORD)
     private val newName = field("new_name", R.string.ai_new_name, 0)
+    private val rename = button("rename", R.string.ai_rename) { askNewName() }
     private val remove = button("remove", R.string.ai_remove) { removeCurrent() }
     private val message = TextView(context).apply { tag = "message" }
 
@@ -63,7 +67,7 @@ class AiAccountPage(
             button("models", R.string.ai_models) { queryModels() },
             message, newName,
             button("add", R.string.ai_add) { add() },
-            remove
+            rename, remove
         ).forEach { column.addView(it, LinearLayout.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT) }
         view = column
         modelChoices.visibility = View.GONE
@@ -75,9 +79,13 @@ class AiAccountPage(
     private fun ids() = BUILT_IN_PROVIDERS.map { it.id } + providers.custom().map { it.id }
 
     private fun list() {
+        label()
+        show(providers.selected())
+    }
+
+    private fun label() {
         chooser.adapter = adapter(ids()) { id -> providers.custom().find { it.id == id }?.name ?: id }
         chooser.setSelection(ids().indexOf(providers.selected()))
-        show(providers.selected())
     }
 
     private fun show(id: String) {
@@ -89,7 +97,9 @@ class AiAccountPage(
             CredentialStatus.Unreadable -> context.getString(R.string.ai_token_unreadable)
             is CredentialStatus.Filled -> context.getString(R.string.ai_token_filled, status.lastFour)
         }
-        remove.visibility = if (providers.custom().any { it.id == id }) View.VISIBLE else View.GONE
+        val own = if (providers.custom().any { it.id == id }) View.VISIBLE else View.GONE
+        rename.visibility = own
+        remove.visibility = own
         modelChoices.visibility = View.GONE
     }
 
@@ -132,6 +142,28 @@ class AiAccountPage(
         providers.select(providers.addCustom(name))
         newName.setText("")
         list()
+    }
+
+    private fun askNewName() {
+        val current = providers.custom().find { it.id == providers.selected() } ?: return
+        val field = field("renamed", R.string.ai_new_name, 0).apply { setText(current.name) }
+        MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.ai_rename)
+            .setView(field)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.ai_save) { _, _ -> renameTo(current.id, field.text.toString()) }
+            .show()
+    }
+
+    private fun renameTo(id: String, typed: String) {
+        val name = typed.filterNot { it.isISOControl() }.trim()
+        if (name.isEmpty() || name.codePointCount(0, name.length) > LONGEST_PROVIDER_NAME) {
+            say(context.getString(R.string.ai_bad_name, LONGEST_PROVIDER_NAME))
+            return
+        }
+        providers.renameCustom(id, name)
+        label()
+        say("")
     }
 
     private fun removeCurrent() {

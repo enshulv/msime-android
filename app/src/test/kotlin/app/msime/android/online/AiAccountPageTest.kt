@@ -1,9 +1,14 @@
 package app.msime.android.online
 
+import android.content.DialogInterface
+import android.os.Looper
+import android.view.View
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.Spinner
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import app.msime.android.credentials.CredentialVault
 import app.msime.android.net.FakeServer
 import app.msime.android.net.NetClient
@@ -21,7 +26,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "zh-rCN")
@@ -164,5 +171,79 @@ class AiAccountPageTest {
         page.press("remove")
         assertTrue(f.providers.custom().isEmpty())
         assertEquals("deepseek", f.providers.selected())
+    }
+
+    private fun AiAccountPage.addProvider(name: String): String {
+        field("new_name").setText(name)
+        press("add")
+        return f.providers.selected()
+    }
+
+    private fun AiAccountPage.shownNames(): List<String> {
+        val spinner = view.findViewWithTag<Spinner>("provider")
+        val closed = spinner.adapter.getView(spinner.selectedItemPosition, null, spinner) as TextView
+        val listed = spinner.adapter as ArrayAdapter<*>
+        val opened = listed.getDropDownView(spinner.selectedItemPosition, null, spinner) as TextView
+        return listOf(closed.text.toString(), opened.text.toString())
+    }
+
+    private fun AiAccountPage.rename(to: String, button: Int = DialogInterface.BUTTON_POSITIVE) {
+        press("rename")
+        shadowOf(Looper.getMainLooper()).idle()
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        requireNotNull(dialog.window).decorView.findViewWithTag<EditText>("renamed").setText(to)
+        dialog.getButton(button).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    @Test
+    fun aRenamedProviderKeepsItsKeyAddressAndPlace() {
+        val page = page()
+        val id = page.addProvider("家里的")
+        page.field("endpoint").setText("${server.url}/v1/chat/completions")
+        page.field("model").setText("m")
+        page.field("token").setText("secret-7788")
+        page.press("save")
+        val address = f.providers.endpoint(id)
+        page.field("model").setText("typed-and-not-saved")
+
+        page.rename("  书房的\u0007 ")
+
+        assertEquals("书房的", f.providers.custom().single().name)
+        assertEquals(listOf("书房的", "书房的"), page.shownNames())
+        assertEquals(id, f.providers.selected())
+        assertEquals(address, f.providers.endpoint(id))
+        assertEquals("Bearer secret-7788", f.authorization(f.providers.current()!!))
+        assertEquals("typed-and-not-saved", page.field("model").text.toString())
+    }
+
+    @Test
+    fun anEmptyOrOverlongNameIsRefused() {
+        val page = page()
+        page.addProvider("家里的")
+        for (refused in listOf("", "   ", "长".repeat(81))) {
+            page.rename(refused)
+            assertEquals("家里的", f.providers.custom().single().name)
+            assertEquals("名称不能为空，最长 80 个字", page.message())
+        }
+        page.rename("长".repeat(80))
+        assertEquals("长".repeat(80), f.providers.custom().single().name)
+    }
+
+    @Test
+    fun cancellingARenameChangesNothing() {
+        val page = page()
+        page.addProvider("家里的")
+        page.rename("别的", DialogInterface.BUTTON_NEGATIVE)
+        assertEquals("家里的", f.providers.custom().single().name)
+        assertEquals(listOf("家里的", "家里的"), page.shownNames())
+    }
+
+    @Test
+    fun onlyTheUsersOwnProvidersCanBeRenamed() {
+        val page = page()
+        assertEquals(View.GONE, page.view.findViewWithTag<Button>("rename").visibility)
+        page.addProvider("家里的")
+        assertEquals(View.VISIBLE, page.view.findViewWithTag<Button>("rename").visibility)
     }
 }
