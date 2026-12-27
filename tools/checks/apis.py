@@ -25,6 +25,8 @@ _SETTINGS_REWRITER = re.compile(r"\b(SettingsTransfer)\s*\(")
 _NATIVE_GRAPHICS_PROPERTY = re.compile(r"^[ \t]*graphicsMode[ \t]*[=:][ \t]*NATIVE\b", re.M)
 _NATIVE_CONSTANT = re.compile(r"\bNATIVE\b")
 _UNIT_TEST_ROOT = "app/src/test/"
+_DRAWS_PIXELS_WITHOUT_AN_ENGINE = "app/src/test/kotlin/app/msime/android/skin/paint/"
+_MAY_LOAD_THE_ENGINE = re.compile(r"\bapp\.msime\.android\.(?!skin\b)[\w*]+|\bMsimeEngine\b|\bloadLibrary\b")
 _MEASURES_TEXT_WITHOUT_AN_ENGINE = (
     "app/src/test/kotlin/app/msime/android/keyboard/CandidateLargeFontTest.kt",
     "app/src/test/kotlin/app/msime/android/keyboard/EnglishPanelWidthTest.kt",
@@ -146,8 +148,19 @@ def _hold(report, path, text, hits, ceiling, rule, problem, fix):
                     % (path, rule, len(hits), ceiling, len(hits)))
 
 
+def _check_pixel_test(repo, path, report):
+    code = source.code_only(repo.text(path))
+    for match in _MAY_LOAD_THE_ENGINE.finditer(code):
+        report.add("api", path, "用 GraphicsMode.NATIVE 的画法用例引用了 %s，可能载入引擎" % match.group(),
+                   "这个包里的用例只引用 app.msime.android.skin；要用别的包就放到包外，用 LEGACY 图形模式",
+                   source.line_of(code, match.start()))
+
+
 def _check_unit_test_graphics(repo, path, report):
     if path in _MEASURES_TEXT_WITHOUT_AN_ENGINE:
+        return
+    if path.startswith(_DRAWS_PIXELS_WITHOUT_AN_ENGINE) and path.endswith((".kt", ".java")):
+        _check_pixel_test(repo, path, report)
         return
     if path.endswith("/robolectric.properties"):
         match = _NATIVE_GRAPHICS_PROPERTY.search(repo.text(path))
