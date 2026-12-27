@@ -83,7 +83,8 @@ Cuts cut_chunks(const std::vector<std::string> &chunks, std::optional<size_t> wa
 EntryError read_weight(const std::string &text, std::optional<int64_t> &weight, bool negatable = false) {
     const bool negative = negatable && !text.empty() && text.front() == '-';
     const std::string_view digits = std::string_view(text).substr(negative ? 1 : 0);
-    if (digits.empty() || !std::all_of(digits.begin(), digits.end(), is_ascii_digit)) return EntryError::WeightNotNumber;
+    if (digits.empty() || !std::all_of(digits.begin(), digits.end(), is_ascii_digit))
+        return EntryError::WeightNotNumber;
     const int64_t largest = int64_t{std::numeric_limits<int32_t>::max()} + (negative ? 1 : 0);
     int64_t value = 0;
     for (const char digit : digits) {
