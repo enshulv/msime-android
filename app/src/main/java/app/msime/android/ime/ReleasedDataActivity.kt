@@ -355,6 +355,7 @@ class ReleasedDataActivity : SubPageActivity() {
             item == "edition:tibetan" -> getString(R.string.released_data_tibetan)
             kind == "skipped" -> getString(R.string.released_data_skipped, detail)
             kind == "backup_skins" -> getString(R.string.released_data_backup_skins, detail)
+            kind == "backup_skins_brought" -> getString(R.string.released_data_backup_skins_brought, detail)
             kind == "notes" -> getString(R.string.released_data_notes, detail)
             kind == "categories" -> getString(R.string.released_data_categories, detail)
             kind == "collections" -> getString(R.string.released_data_collections, detail)

@@ -3,7 +3,9 @@ package app.msime.android.upgrade
 import android.content.Context
 import app.msime.android.clipboard.ClipboardHistory
 import app.msime.android.settings.SettingKeys
+import app.msime.android.skin.SkinLibrary
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.security.MessageDigest
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -49,11 +51,11 @@ class LegacyExportTest {
         format: String = "msime-android-backup",
         damage: Boolean = false,
         words: ByteArray = dictionary(overlay("泥嚎", true), overlay("泥蒿", false, deleted = true)),
-        skins: String? = null
+        skins: String? = null,
+        preferences: String = """{"scheme":"wubi","learning":false}"""
     ): ByteArray {
         val entries = linkedMapOf(
-            "preferences.json" to
-                """{"format":"p","version":1,"preferences":{"scheme":"wubi","learning":false}}""".toByteArray(),
+            "preferences.json" to """{"format":"p","version":1,"preferences":$preferences}""".toByteArray(),
             "android-local.json" to """{"platform.android.one_handed":"left"}""".toByteArray(),
             "dictionary.ndjson" to words,
             "phrases.json" to """{"phrases":["稍后回复"]}""".toByteArray()
@@ -97,13 +99,46 @@ class LegacyExportTest {
         )
     }
 
+    private fun library() = SkinLibrary(File(old.files, "keyboard_skins"))
+
+    private fun skinBackup() = backup(
+        skins = """[{"id":"a","name":"甲","design":{"accent":1}},{"id":"b","name":"乙","design":{}},{"id":"c"}]""",
+        preferences = """{"global_theme":"custom","custom_theme":{"keyboard":{"accent":3}},""" +
+            """"android_keyboard_skin_light":"design:a"}"""
+    )
+
     @Test
-    fun theSkinsOfABackupAreCountedAsNotBroughtOver() {
+    fun theSkinsOfABackupComeIntoTheLibraryWithTheChoices() {
         val upgrade = old.upgrade()
 
-        upgrade.importExport(backup(skins = """[{"id":"a"},{"id":"b"}]"""), target)
+        assertEquals(ImportResult.IMPORTED, upgrade.importExport(skinBackup(), target))
 
-        assertTrue("backup_skins:2" in upgrade.unsupported())
+        assertEquals(listOf("甲", "乙", "旧版当前皮肤"), library().list().map { it.name })
+        assertEquals("design:a", old.settings.all[SettingKeys.AndroidKeyboardSkinLight.STORAGE])
+        assertEquals(
+            "design:${library().list().last().id}",
+            old.settings.all[SettingKeys.AndroidKeyboardSkinDark.STORAGE]
+        )
+        assertTrue("backup_skins:1" in upgrade.unsupported())
+        assertTrue("backup_skins_brought:2" in upgrade.notices())
+    }
+
+    @Test
+    fun importingTheSameBackupAgainAddsNoSkin() {
+        import(skinBackup())
+        import(skinBackup())
+
+        assertEquals(3, library().list().size)
+    }
+
+    @Test
+    fun anUnreadableSkinListIsSaidAndTheRestOfTheBackupStillComes() {
+        val upgrade = old.upgrade()
+
+        assertEquals(ImportResult.IMPORTED, upgrade.importExport(backup(skins = "{"), target))
+
+        assertTrue("backup_skins:?" in upgrade.unsupported())
+        assertEquals("left", old.settings.all["android.one_handed"])
     }
 
     @Test

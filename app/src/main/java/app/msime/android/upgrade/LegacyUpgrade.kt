@@ -13,6 +13,7 @@ import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.markEditionImported
 import app.msime.android.settings.turnsOnSending
+import app.msime.android.skin.Look
 import app.msime.android.skin.SkinChoice
 import app.msime.android.skin.SkinLibrary
 import java.io.File
@@ -550,9 +551,11 @@ class LegacyUpgrade(
             val lists = wordLists("export", export.ranked)
             val snapshots = snapshots("export", export.records)
             for (file in lists + snapshots) target.stage(file)
+            val skins = backupSkins(export)
             steps.add {
                 writeSettings(export.values, export.privacy)
                 if (!done(Category.SETTINGS)) replace(export.replacement)
+                skins?.let(::adopt)
                 list(export.notes.toList())
                 noteCount(PHRASES_CODED, export.codedPhrases)
                 noteCount(PHRASES_COMMON, export.commonPhrases)
@@ -899,6 +902,24 @@ class LegacyUpgrade(
         list(brought.notes)
         finish(Category.SKIN_CHOICES)
         return nothingToApply(Category.SKIN_CHOICES)
+    }
+
+    private class BackupSkins(val looks: Map<Boolean, Look>, val brought: Int, val missed: String)
+
+    private fun backupSkins(export: Export): BackupSkins? {
+        val preferences = export.skinPreferences ?: return null
+        val library = appSkins()
+        val outcome = export.skins?.let { library.importAll(it, skinNames.copySuffix) }
+        val choices = bringChoices(preferences, library, skinNames, outcome?.ids.orEmpty())
+        val unread = export.skins != null && outcome == null
+        val missed = if (unread) "?" else ((outcome?.failed ?: 0) + choices.notes.size).toString()
+        return BackupSkins(choices.looks, outcome?.let { it.added + it.skipped } ?: 0, missed)
+    }
+
+    private fun adopt(skins: BackupSkins) {
+        check(SkinChoice(settings, appSkins()::design).adopt(skins.looks))
+        if (skins.missed != "0") list(listOf("backup_skins:${skins.missed}"))
+        if (skins.brought > 0) note("backup_skins_brought:${skins.brought}")
     }
 
     private fun nothingToApply(category: Category): Prepared = Prepared(category, listOf(Step { true }))

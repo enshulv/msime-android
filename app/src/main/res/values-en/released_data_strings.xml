@@ -79,6 +79,7 @@
     <string name="released_data_skin_choices">Which skin the light and dark keyboard use</string>
     <string name="released_data_backup_skins">%1$s skins in the backup were not brought over</string>
     <string name="released_data_skins_waiting">Your skins were brought over. The keyboard cannot use them yet</string>
+    <string name="released_data_backup_skins_brought">%1$s skins from the backup were brought over. The keyboard cannot use them yet</string>
     <string name="released_data_broken_skins">The old skin library could not be read. Its skins were not brought over and the file is left as it is</string>
     <string name="released_data_skins_skipped">%1$s skins could not be read or did not fit and were not brought over</string>
     <string name="released_data_imported_skins">%1$s imported candidate window skins did not come over</string>

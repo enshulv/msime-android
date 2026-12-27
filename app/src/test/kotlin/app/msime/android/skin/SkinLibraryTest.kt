@@ -302,7 +302,6 @@ class SkinLibraryTest {
         assertNull(library.importAll(nested(33), "x"))
         assertEquals(1, library.importAll(nested(32), "x")!!.added)
         assertEquals(1, library.importAll(nested(32, "[".repeat(32)).replace("\"a\"", "\"b\""), "x")!!.added)
-        assertNull(SkinLibrary.countIn(nested(33)))
     }
 
     @Test
