@@ -101,19 +101,11 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
         run: python3 -B tools/check_pr.py --base "$BASE"
-      - uses: ./.github/actions/gradle-cache
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-        with:
-          mode: restore
       - name: new tests fail on the base code
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: bash tools/prove_red.sh "$BASE"
-      - uses: ./.github/actions/gradle-cache
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-        with:
-          mode: report
 
   android:
     needs: [scope]
@@ -125,21 +117,12 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: ./.github/actions/gradle-cache
-        with:
-          mode: restore
       - uses: gradle/actions/setup-gradle@94baf225fe0a508e581a564467443d0e2379123b # v4.3.0
-        with:
-          cache-disabled: true
       - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "cmake;3.22.1" >/dev/null
       - run: bash gradlew assembleDebug assembleDebugAndroidTest lintDebug --continue --console=plain
       - name: unit tests on Android 9
         if: ${{ !cancelled() }}
         run: bash gradlew testDebugUnitTest -PandroidNine --console=plain
-      - uses: ./.github/actions/gradle-cache
-        if: ${{ !cancelled() }}
-        with:
-          mode: report
 
   unit:
     needs: [scope]
@@ -155,21 +138,12 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: ./.github/actions/gradle-cache
-        with:
-          mode: restore
       - uses: gradle/actions/setup-gradle@94baf225fe0a508e581a564467443d0e2379123b # v4.3.0
-        with:
-          cache-disabled: true
       - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "cmake;3.22.1" >/dev/null
       - run: python3 -B tools/test_shard.py ${{ matrix.shard }} 2 > "$RUNNER_TEMP/excluded-tests"
       - run: bash gradlew testDebugUnitTest --console=plain
         env:
           TEST_SHARD_EXCLUDED: ${{ runner.temp }}/excluded-tests
-      - uses: ./.github/actions/gradle-cache
-        if: ${{ !cancelled() }}
-        with:
-          mode: report
 
   gate:
     if: ${{ always() }}

@@ -1,5 +1,6 @@
 import contextlib
 import json
+import os
 import re
 import subprocess
 import time
@@ -96,6 +97,9 @@ class Device:
 
     def run_as(self, command, data=None, check=True):
         quoted = "'" + command.replace("'", "'\\''") + "'"
+        if os.environ.get("E2E_ROOT_DATA"):
+            home = f"/data/data/{PACKAGE}"
+            return self.shell(f"cd {home} && su $(stat -c %u {home}) sh -c {quoted}", data=data, check=check)
         return self.shell(f"run-as {PACKAGE} sh -c {quoted}", data=data, check=check)
 
 

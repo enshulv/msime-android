@@ -1,7 +1,6 @@
 package app.msime.android.upgrade
 
 import android.content.Context
-import app.msime.android.settings.releasedPreferences
 import app.msime.android.settings.upgradeRecords
 import java.io.File
 
@@ -31,14 +30,8 @@ private val PREFERENCES = listOf(
     "msime_anonymous_session_v1", "msime_anonymous_account_v1", "learning-keystore"
 )
 
-fun keepsReleasedContent(context: Context, files: File = context.filesDir): Boolean {
-    val legacy = LegacyData(files)
-    val counted = LeftBehind(legacy, files, File(context.cacheDir, "upgrade"), releasedPreferences(context)).content()
-    return anyNotYetBroughtOver(counted + recordedPhraseTablesLeftBehind(upgradeRecords(context), legacy))
-}
-
 fun removeReleasedData(context: Context, files: File = context.filesDir): Boolean {
-    if (!releasedDataSettled(upgradeRecords(context)) || keepsReleasedContent(context, files)) return false
+    if (!releasedDataSettled(upgradeRecords(context))) return false
     for (name in FILES) File(files, name).deleteRecursively()
     for (name in PREFERENCES) context.deleteSharedPreferences(name)
     return true
