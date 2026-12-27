@@ -125,16 +125,26 @@ class SettingNeedsTest {
         val wubi = listOf(
             SettingKeys.InputWubiSchema.KEY,
             SettingKeys.InputWubiCodeHint.KEY,
-            SettingKeys.InputWubiFifthCodeTopCommit.KEY,
             SettingKeys.InputWubiFourCodeAutoCommit.KEY,
             SettingKeys.InputWubiMixedPinyin.KEY,
             SettingKeys.InputWubiZMode.KEY,
             SettingKeys.FrequencyAdjustmentWubiMode.KEY
         ).map { Case(it, emptyMap(), "五笔", mapOf(scheme to WUBI), hidden = true) }
         val vibration = SettingKeys.AndroidVibrateAmplitude.KEY
+        val silenced = SettingKeys.AndroidHapticMode.KEY to SettingsStore.FEEDBACK_DISABLED
+        val timed = SettingKeys.AndroidVibrateMs.KEY to 20
+        val muted = listOf(SettingKeys.AndroidVibrateMs.KEY, SettingKeys.AndroidVibrateLongMs.KEY, vibration).map {
+            Case(it, mapOf(silenced, timed), "按键震动", mapOf(timed))
+        }
+        val fifth = SettingKeys.InputWubiFifthCodeTopCommit.KEY
+        val pinyinMixed = on(SettingKeys.InputWubiMixedPinyin.KEY)
+        val fifthCode = listOf(
+            Case(fifth, emptyMap(), "五笔", mapOf(scheme to WUBI, pinyinMixed), hidden = true),
+            Case(fifth, mapOf(scheme to WUBI), "五笔拼音混输", mapOf(scheme to WUBI, pinyinMixed))
+        )
         val language = SettingKeys.VoiceInputLanguage.KEY
         val preedit = SettingKeys.AppearanceCandidateWindowPreeditShuangpinQuanpin.KEY
-        return skinned + mixed + overridden + triggers + midTriggers + wubi + listOf(
+        return skinned + mixed + overridden + triggers + midTriggers + wubi + muted + fifthCode + listOf(
             Case(SettingKeys.AndroidKeyBorderStroke.KEY, emptyMap(), "按键边框", mapOf(on(border))),
             Case(vibration, emptyMap(), "按键震动时长", mapOf(SettingKeys.AndroidVibrateMs.KEY to 20)),
             Case(vibration, emptyMap(), "长按震动时长", mapOf(SettingKeys.AndroidVibrateLongMs.KEY to 20)),
@@ -170,9 +180,12 @@ class SettingNeedsTest {
             Case(slash, mapOf(on(direct)), "至少留一个", mapOf(on(direct), on(uppercase))),
             Case(uppercase, mapOf(on(direct), off(slash), on(uppercase)), "至少留一个", mapOf(on(direct))),
             Case(SettingKeys.HelpcodeShuangpinDirectHelpcodeEndTrigger.KEY, emptyMap(), "双拼直接辅助码", mapOf(on(direct))),
-            Case(SettingKeys.HelpcodeShuangpinHelpcodeTriggerSemicolon.KEY, s2, "至少留一个", s2 + on(
-                SettingKeys.HelpcodeShuangpinHelpcodeTriggerBacktick.KEY
-            )),
+            Case(
+                SettingKeys.HelpcodeShuangpinHelpcodeTriggerSemicolon.KEY,
+                s2,
+                "至少留一个",
+                s2 + on(SettingKeys.HelpcodeShuangpinHelpcodeTriggerBacktick.KEY)
+            ),
             Case(
                 SettingKeys.HelpcodeShuangpinHelpcodeTriggerBacktick.KEY,
                 mapOf(on(direct)),
@@ -315,7 +328,8 @@ class SettingNeedsTest {
             val met = case.met ?: continue
             arrange(met)
             val ready = built(host, case.key)
-            check(ready.holder.visibility == View.VISIBLE && ready.control.isEnabled, "unusable when met: ${ready.said}")
+            val usable = ready.holder.visibility == View.VISIBLE && ready.control.isEnabled
+            check(usable, "unusable when met: ${ready.said}")
         }
 
         assertEquals("", failures.joinToString("\n"))
@@ -525,7 +539,8 @@ class SettingNeedsTest {
         step.performClick()
 
         val opened = shadowOf(screen.get()).nextStartedActivity
-        assertEquals(SettingKeys.FrequencyAdjustmentLinearStep.KEY, opened.getStringExtra(SettingsActivity.EXTRA_ANCHOR))
+        val anchor = opened.getStringExtra(SettingsActivity.EXTRA_ANCHOR)
+        assertEquals(SettingKeys.FrequencyAdjustmentLinearStep.KEY, anchor)
     }
 
     @Test

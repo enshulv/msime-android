@@ -96,7 +96,7 @@ class SettingRows(
     }
 
     private fun SettingEntry.isSwitch(): Boolean = control.let {
-        it is SettingControl.Switch || it is SettingControl.Choice && it.values.all { value -> value is Boolean }
+        it is SettingControl.Switch || (it is SettingControl.Choice && it.values.all { value -> value is Boolean })
     }
 
     private fun tree(view: View): Sequence<View> = sequence {

@@ -80,12 +80,18 @@ object SettingNeeds {
     private fun appearance(): Map<String, List<Need>> {
         val skin = Need(R.string.need_built_in_theme) { !customSkin }
         val shuangpin = scheme(ChineseScheme.SHUANGPIN, R.string.need_scheme_shuangpin)
+        val vibrating = Need(R.string.need_haptics, listOf(SettingKeys.AndroidHapticMode.KEY)) {
+            number(SettingKeys.AndroidHapticMode) != SettingsStore.FEEDBACK_DISABLED
+        }
         return mapOf(
+            SettingKeys.AndroidVibrateMs.KEY to listOf(vibrating),
+            SettingKeys.AndroidVibrateLongMs.KEY to listOf(vibrating),
             SettingKeys.AndroidKeyBorder.KEY to listOf(skin),
             SettingKeys.AndroidKeyBorderStroke.KEY to listOf(skin, turnedOn(SettingKeys.AndroidKeyBorder)),
             SettingKeys.AndroidKeyRadius.KEY to listOf(skin),
             SettingKeys.AppearanceFirstCandidateBackground.KEY to listOf(skin),
             SettingKeys.AndroidVibrateAmplitude.KEY to listOf(
+                vibrating,
                 Need(
                     R.string.need_vibration_duration,
                     listOf(SettingKeys.AndroidVibrateMs.KEY, SettingKeys.AndroidVibrateLongMs.KEY)
@@ -115,6 +121,12 @@ object SettingNeeds {
             SettingKeys.FrequencyAdjustmentWubiMode.KEY
         )
         return wubiKeys.associateWith { listOf(wubi) } + mapOf(
+            SettingKeys.InputWubiFifthCodeTopCommit.KEY to listOf(
+                wubi,
+                Need(R.string.need_wubi_mixed, listOf(SettingKeys.InputWubiMixedPinyin.KEY)) {
+                    on(SettingKeys.InputWubiMixedPinyin)
+                }
+            ),
             SettingKeys.UtilityJianpinMode.KEY to listOf(shuangpin),
             SettingKeys.KeybindingsCommitPinyinShiftEnter.KEY to listOf(shuangpin),
             backslashMark.KEY to listOf(
@@ -122,13 +134,15 @@ object SettingNeeds {
                 Need(R.string.note_no_mark, effect = Effect.NOTE) { on(backslashMark) || on(slashMark) }
             ),
             slashMark.KEY to listOf(lastMark(slashMark, backslashMark)),
-            SettingKeys.InputChineseAsciiSpacingWithinWord.KEY to listOf(turnedOn(SettingKeys.InputChineseAsciiSpacing)),
+            SettingKeys.InputChineseAsciiSpacingWithinWord.KEY to
+                listOf(turnedOn(SettingKeys.InputChineseAsciiSpacing)),
             SettingKeys.AndroidChinesePunctuation.KEY to listOf(
                 Need(R.string.need_punctuation_follow, listOf(SettingKeys.InputPunctuationLock.KEY)) {
                     chosen(SettingKeys.InputPunctuationLock) == SettingKeys.InputPunctuationLock.DEFAULT
                 }
             ),
-            SettingKeys.InputQuanpinQuoteSelectsThird.KEY to listOf(turnedOn(SettingKeys.InputSecondThirdSemicolonQuote)),
+            SettingKeys.InputQuanpinQuoteSelectsThird.KEY to
+                listOf(turnedOn(SettingKeys.InputSecondThirdSemicolonQuote)),
             SettingKeys.InputWordToCharacterKeys.KEY to listOf(
                 pagingTakes(SettingKeys.GeneralPagingBrackets, "brackets", R.string.need_paging_brackets),
                 pagingTakes(SettingKeys.GeneralPagingMinusEqual, "minus_equal", R.string.need_paging_minus_equal)

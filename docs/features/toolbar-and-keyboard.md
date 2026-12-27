@@ -317,7 +317,7 @@
 | `android.sound_mode` | 枚举（存整数 0–2） | `follow_system` | 同上 | 按键音效 |
 | `android.sound_volume` | 整数（百分比） | 0 | 0–100 | 0 用系统默认音量 |
 | `android.vibrate_ms`、`android.vibrate_long_ms` | 整数（毫秒） | 0 | 0–100 | 短按、长按震动时长；0 用系统触感反馈 |
-| `android.vibrate_amplitude` | 整数 | 0 | 0–255 | 0 用系统默认强度；两个时长都为 0 时不起作用，设置页置灰 |
+| `android.vibrate_amplitude` | 整数 | 0 | 0–255 | 0 用系统默认强度；两个时长都为 0 时不起作用，设置页置灰。`android.haptic_mode` 为 `disabled` 时强度和两个时长都不起作用，设置页置灰 |
 | `utility.clipboard_history` | 布尔 | 关 | | 关时不记录剪贴板历史。从开切到关时清空全部历史，含置顶；历史不为空时先弹确认并写明条数，取消则保持开。本来就关着的用户，已有历史不动 |
 | `android.clipboard_limit` | 整数（条） | 50 | 50、100、200、500、1000 | 剪贴板历史容量；置顶条目占满容量时，新内容不记 |
 

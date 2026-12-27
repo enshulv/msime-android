@@ -33,4 +33,6 @@
     <string name="need_deepseek">Only DeepSeek uses this, and the current polishing address is not DeepSeek’s</string>
     <string name="need_upload_provider">Only cloud providers that upload the whole recording use this. Choose one in %1$s</string>
     <string name="need_neural_model">Needs the neural model. Download it under Dictionaries and models on the home screen</string>
+    <string name="need_haptics">Nothing vibrates while %1$s is Off. Available once it is not</string>
+    <string name="need_wubi_mixed">With %1$s off the fifth code always commits. Available once it is on</string>
 </resources>

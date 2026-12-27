@@ -18,12 +18,7 @@ import app.msime.android.settings.SettingsStore
 import app.msime.android.theme.ThemeManager
 import java.util.ServiceLoader
 
-data class Prerequisite(
-    val blocked: Boolean,
-    val hidden: Boolean,
-    val message: String,
-    val options: Map<Any, String>
-) {
+data class Prerequisite(val blocked: Boolean, val hidden: Boolean, val message: String, val options: Map<Any, String>) {
     val stopped: Boolean get() = blocked || hidden
 }
 

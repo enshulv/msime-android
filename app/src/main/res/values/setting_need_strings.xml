@@ -33,4 +33,6 @@
     <string name="need_deepseek">只对 DeepSeek 生效，当前的润色接口不是 DeepSeek 的</string>
     <string name="need_upload_provider">只有整段上传的云端识别服务使用这一项，%1$s换成这类服务后可用</string>
     <string name="need_neural_model">要先下载神经模型才起作用，在首页的「词典与模型」里下载</string>
+    <string name="need_haptics">%1$s是「关闭」时不震动，改成别的值后可用</string>
+    <string name="need_wubi_mixed">关着%1$s时第五码总是顶字上屏，打开它后可用</string>
 </resources>
