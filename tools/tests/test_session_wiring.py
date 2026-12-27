@@ -91,7 +91,7 @@ class CapiWiringTest(RepoTest):
     def setUp(self):
         super().setUp()
         self.write("engine/include/msime/capi.h", "#pragma once\n")
-        self.states("capi.cpp", 3)
+        self.states("capi.cpp", 2)
 
     def states(self, name, count):
         self.write("engine/src/" + name, "bool english(InputMode m) { return m == InputMode::English; }\n" * count)
@@ -104,13 +104,13 @@ class CapiWiringTest(RepoTest):
         self.assertBlocked("capi-wiring", "Guide::")
 
     def test_one_more_branch_on_the_input_state_is_blocked(self):
-        for name, count in (("capi.cpp", 4), ("capi/seeds.cpp", 1)):
+        for name, count in (("capi.cpp", 3), ("capi/seeds.cpp", 1)):
             with self.subTest(name):
                 self.states(name, count)
                 self.assertBlocked("capi-wiring", "engine/src/" + name)
 
     def test_fewer_branches_are_only_noted(self):
-        self.states("capi.cpp", 2)
+        self.states("capi.cpp", 1)
         report = run_checks(self.root)
         self.assertEqual([], [str(f) for f in report.findings if f.rule == "capi-wiring"])
         self.assertTrue(any("engine/src/capi.cpp" in note for note in report.notes), report.notes)
