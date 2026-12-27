@@ -8,9 +8,18 @@
         <include domain="sharedpref" path="msime_settings.xml" />
         <include domain="sharedpref" path="msime_clipboard.xml" />
         <include domain="sharedpref" path="msime_recent.xml" />
-        <include domain="sharedpref" path="msime_consent.xml" />
         <include domain="database" path="statistics.db" />
         <include domain="file" path="userdata/" />
         <include domain="file" path="user_dict.tsv" />
+        <include domain="file" path="custom_translations.txt" />
+        <include domain="file" path="shuangpin/custom/" />
+        <include domain="file" path="helpcode/custom/" />
+        <include domain="sharedpref" path="msime_upgrade.xml" />
+        <include domain="sharedpref" path="android-emoji-recents.xml" />
+        <include domain="sharedpref" path="android-symbol-recents.xml" />
+        <include domain="sharedpref" path="android-input-modes.xml" />
+        <include domain="file" path="runtime-options.json" />
+        <include domain="file" path="bootstrap/state/" />
+        <include domain="file" path="MSIME/" />
     </device-transfer>
 </data-extraction-rules>

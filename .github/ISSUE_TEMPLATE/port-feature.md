@@ -30,7 +30,7 @@ assignees: []
 
 ## 验收标准
 - [ ] 主机端测试：`bash tests/run_tests.sh` 通过，且新增用例覆盖上述规格
-- [ ] APK 构建：`./gradlew assembleDebug` 通过（涉及 Android 端时）
+- [ ] APK 构建：`bash gradlew assembleDebug` 通过（涉及 Android 端时）
 - [ ] 设置项默认值、关闭行为与 Windows 配置语义一致（或在下方说明差异）
 - [ ] 提供真机/模拟器验证步骤（涉及交互/网络/权限时）
 - [ ] 不改无关文件；不引入未在 issue 中批准的依赖

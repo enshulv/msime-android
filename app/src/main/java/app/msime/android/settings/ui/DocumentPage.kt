@@ -42,14 +42,16 @@ object DocumentPage {
     private fun pairs(context: Context, array: Int): List<Pair<String, String>> =
         context.resources.getStringArray(array).map { it.substringBefore('|') to it.substringAfter('|') }
 
+    private fun component(context: Context, asset: Asset): String {
+        val heading = context.getString(R.string.component, asset.license, asset.source)
+        return (listOf(heading) + asset.credits).joinToString("\n")
+    }
+
     private fun licenses(context: Context): List<Pair<String, String>> {
         val files = context.assets.list(DIRECTORY).orEmpty().sorted()
         fun read(name: String) = context.assets.open("$DIRECTORY/$name").bufferedReader().use { it.readText() }
         val components = if (REGISTRY in files) {
-            Notices.assets(read(REGISTRY)).map {
-                it.path.substringAfterLast('/') to
-                    context.getString(R.string.component, it.license, it.source)
-            }
+            Notices.assets(read(REGISTRY)).map { it.path.substringAfterLast('/') to component(context, it) }
         } else {
             emptyList()
         }

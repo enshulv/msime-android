@@ -11,6 +11,14 @@ static std::string kana_of(const std::string &keys) {
 }
 
 int main() {
+    const std::vector<std::pair<const char *, const char *>> readings = {
+        {"toukyou", "とうきょう"},    {"TouKyou", "とうきょう"}, {"コーヒー", "こーひー"}, {"ko-hi-", "こーひー"},
+        {"とうきょう", "とうきょう"}, {"hon", "ほん"},           {"ヴぁ", "ゔぁ"},
+    };
+    for (const auto &[typed, reading] : readings) CHECK(msime::hiragana_reading(typed).value_or("?") == reading);
+    for (const char *unreadable : {"", "q1", "東京", "kaw", "はし1", "ha shi"}) {
+        CHECK(!msime::hiragana_reading(unreadable));
+    }
     const std::pair<const char *, const char *> cases[] = {
         {"a", "あ"},
         {"wo", "を"},

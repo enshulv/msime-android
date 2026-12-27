@@ -24,10 +24,6 @@ std::vector<Word> words_of(const Dictionary &wubi, const std::string &code) {
     return words;
 }
 
-bool is_code(const std::string &text) {
-    return !text.empty() && text.find_first_not_of("abcdefghijklmnopqrstuvwxyz") == std::string::npos;
-}
-
 class Listing {
   public:
     explicit Listing(size_t consumed) : consumed_(static_cast<int>(consumed)) {}
@@ -37,8 +33,15 @@ class Listing {
     void add(const Word &word) {
         if (full() || !seen_.insert(word.text).second) return;
         const double score = kTopScore - kScoreStep * static_cast<double>(candidates_.size());
-        candidates_.push_back(
-            Candidate{word.text, word.code, source::kWubi, "五笔", score, consumed_, true, word.weight, false});
+        Candidate row;
+        row.text = word.text;
+        row.key = word.code;
+        row.source = Source::Wubi;
+        row.annotation = "五笔";
+        row.score = score;
+        row.consumed_raw = consumed_;
+        row.weight = word.weight;
+        candidates_.push_back(std::move(row));
     }
 
     std::vector<Candidate> take() { return std::move(candidates_); }
@@ -104,8 +107,19 @@ void add_by_rank(Listing &listing, const CodeWalk &walk, const Dictionary &wubi,
 
 } // namespace
 
+bool is_wubi_code(const std::string &text) {
+    return !text.empty() && text.size() <= kCodeLength &&
+           text.find_first_not_of("abcdefghijklmnopqrstuvwxyz") == std::string::npos;
+}
+
+DictionaryKind wubi_kind(const Dictionary &table) {
+    if (table.name().rfind("wubi98", 0) == 0) return DictionaryKind::Wubi98;
+    if (table.name().rfind("wubixsj", 0) == 0) return DictionaryKind::WubiNewCentury;
+    return DictionaryKind::Wubi86;
+}
+
 std::vector<Candidate> decode_wubi(const std::string &code, const Dictionary &wubi, bool wildcard) {
-    if (!wubi.loaded() || !is_code(code) || code.size() > kCodeLength) return {};
+    if (!wubi.loaded() || !is_wubi_code(code)) return {};
     Listing listing(code.size());
     const bool matches_any = wildcard && code.find('z') != std::string::npos;
     if (!matches_any) {

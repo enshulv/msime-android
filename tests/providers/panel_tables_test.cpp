@@ -1,6 +1,7 @@
 #include "support.h"
 
 #include <ctime>
+#include <set>
 
 static std::string today() {
     const std::time_t now = std::time(nullptr);
@@ -35,6 +36,15 @@ int main(int argc, char **argv) {
         CHECK(std::string(msime_emoji_category_name(0)) == "表情");
         CHECK(msime_query_emoji_category(s, 0, 3) == 3);
         CHECK(results(s, 3) == "😀 😃 😄 ");
+
+        CHECK(msime_query_kaomoji(s, "", 5000) == 1400);
+        CHECK(std::string(msime_local_result_text(s, 0)) == "!(*￣(￣　*)");
+        CHECK(std::string(msime_local_result_text(s, 1)) == "$_$");
+        CHECK(msime_query_kaomoji(s, "", 2) == 2);
+        std::set<std::string> distinct;
+        const int all = msime_query_kaomoji(s, "", 5000);
+        for (int i = 0; i < all; ++i) distinct.insert(msime_local_result_text(s, i));
+        CHECK(static_cast<int>(distinct.size()) == all);
 
         CHECK(std::string(msime_symbol_group_name(0)) == "标点");
         CHECK(msime_symbol_group_size(0) > 3);

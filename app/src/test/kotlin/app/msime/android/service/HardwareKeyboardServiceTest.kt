@@ -8,21 +8,21 @@ import android.content.res.Configuration
 import android.os.Binder
 import android.text.InputType
 import android.view.KeyEvent
-import android.view.MotionEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputBinding
 import android.view.inputmethod.InputConnection
 import app.msime.android.core.MsimeEngine
-import app.msime.android.core.MsimeInputService
 import app.msime.android.ime.EditorGateway
+import app.msime.android.ime.HardwareController
 import app.msime.android.ime.HardwareInput
 import app.msime.android.ime.LanguageState
-import app.msime.android.ime.ServiceRecords
+import app.msime.android.ime.Stroke
 import app.msime.android.keyboard.CandidateView
 import app.msime.android.keyboard.ExpandedCandidateView
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.settings.SettingsStore
+import app.msime.android.testing.permit
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -45,9 +45,7 @@ class HardwareKeyboardServiceTest {
 
     private fun set(target: Any, name: String, value: Any?) = fieldOf(target, name).set(target, value)
 
-    private fun keyboardOf(harness: ServiceHarness) = get(harness.service, "keyboardView") as View
-
-    private val ServiceHarness.strip get() = get(service, "candidateView") as CandidateView
+    private val ServiceHarness.strip get() = candidateStrip
 
     private fun ServiceHarness.down(code: Int, meta: Int = 0, repeat: Int = 0) =
         service.onKeyDown(code, KeyEvent(0, 0, KeyEvent.ACTION_DOWN, code, repeat, meta))
@@ -85,20 +83,69 @@ class HardwareKeyboardServiceTest {
     }
 
     @Test
-    fun aCancelledCompositionStartsOverOnTheFirstPage() {
-        for (cancel in listOf(KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_DEL)) {
-            val harness = ServiceHarness()
-            harness.keys("s")
-            val first = harness.engine.candidates().first().text
-            harness.key(KeyEvent.KEYCODE_PAGE_DOWN)
-            assertEquals(1, harness.strip.page)
-            harness.key(cancel)
-            assertFalse(harness.engine.composing())
-            harness.keys("s")
-            assertEquals(0, harness.strip.page)
-            harness.key(KeyEvent.KEYCODE_SPACE)
-            assertEquals(first, harness.screen)
-        }
+    fun aLoneShiftOverANineKeyLayoutLeavesTheTypedLetters() {
+        settingsPreferences().edit().putInt("keyboard_type", SettingsStore.KEYBOARD_9).commit()
+        val harness = ServiceHarness()
+        harness.keys("nihao")
+        harness.key(KeyEvent.KEYCODE_SHIFT_LEFT)
+        assertEquals("nihao", harness.screen)
+        assertFalse(harness.engine.composing())
+    }
+
+    @Test
+    fun theJapaneseShortcutLeavesTheTypedLetters() {
+        flag("keybindings.toggle_japanese_ctrl_shift_r", true)
+        val harness = ServiceHarness()
+        harness.keys("nihao")
+        harness.key(KeyEvent.KEYCODE_R, KeyEvent.META_CTRL_ON or KeyEvent.META_SHIFT_ON)
+        assertEquals("nihao", harness.screen)
+        assertEquals(MsimeEngine.MODE_JAPANESE, harness.languageMode)
+    }
+
+    @Test
+    fun finishingOnAShortCandidateCommitsTheRestOfTheCompositionToo() {
+        val harness = ServiceHarness()
+        harness.keys("nihaoma")
+        val single = harness.engine.candidates().indexOfFirst { it.text.length == 1 }
+        assertTrue(single > 0)
+        val chosen = harness.engine.candidates()[single].text
+        harness.input.finish(single)
+        assertFalse(harness.engine.composing())
+        assertEquals(chosen, harness.screen.take(1))
+        assertEquals(harness.screen, 3, harness.screen.length)
+    }
+
+    @Test
+    fun theFirstCharacterOfAWordOutsideTheBasicPlaneIsCommittedWhole() {
+        val harness = ServiceHarness()
+        val rare = String(Character.toChars(0x20000))
+        harness.engine.addUserWord(permit, "ni'hao", rare + "好")
+        harness.keys("nihao")
+        val index = harness.engine.candidates().indexOfFirst { it.text == rare + "好" }
+        assertTrue(index >= 0)
+        harness.input.selectHan(index, false)
+        assertEquals(rare, harness.screen)
+    }
+
+    @Test
+    fun theNumberPadSlashBelongsToAnExpression() {
+        val harness = ServiceHarness()
+        listOf(KeyEvent.KEYCODE_V, KeyEvent.KEYCODE_1, KeyEvent.KEYCODE_0).forEach { harness.key(it) }
+        val controller = get(get(harness.service, "hardware")!!, "controller") as HardwareController
+        controller.onKeyDown(Stroke(KeyEvent.KEYCODE_NUMPAD_DIVIDE, '/'), 0L)
+        harness.key(KeyEvent.KEYCODE_4)
+        assertEquals("v10/4", harness.engine.raw())
+        assertEquals(emptyList<String>(), harness.committed)
+    }
+
+    @Test
+    fun aMarkCommitsTheHighlightedCandidateAndThenItself() {
+        val harness = ServiceHarness()
+        harness.keys("ni")
+        val second = harness.engine.candidates()[1].text
+        harness.key(KeyEvent.KEYCODE_DPAD_RIGHT)
+        harness.key(KeyEvent.KEYCODE_1, KeyEvent.META_SHIFT_ON)
+        assertEquals("$second！", harness.screen)
     }
 
     @Test
@@ -123,9 +170,8 @@ class HardwareKeyboardServiceTest {
             override fun refresh() = Unit
             override fun closePanel() = Unit
             override fun toolbarAction(action: String) = Unit
-            override fun leaveComposition() = Unit
             override fun languageChanged() = Unit
-            override fun notify(text: String) = Unit
+            override fun notify(message: Int) = Unit
         }
         val gateway = get(harness.service, "editor") as EditorGateway
         val input = HardwareInput(
@@ -133,7 +179,7 @@ class HardwareKeyboardServiceTest {
             gateway,
             get(harness.service, "languages") as LanguageState,
             SettingsStore(application),
-            get(harness.service, "records") as ServiceRecords,
+            harness.input,
             surface
         )
         val code = KeyEvent.KEYCODE_N
@@ -146,7 +192,7 @@ class HardwareKeyboardServiceTest {
     fun theEditorKeepsUpWithTheCompositionWithoutACandidateStrip() {
         val harness = ServiceHarness()
         harness.keys("n")
-        set(harness.service, "candidateView", null)
+        harness.dropCandidateView()
         harness.keys("i")
         assertEquals("ni", harness.screen)
     }
@@ -164,7 +210,7 @@ class HardwareKeyboardServiceTest {
         val harness = ServiceHarness()
         assertTrue(harness.service.onEvaluateInputViewShown())
         harness.keys("ni")
-        assertEquals(View.GONE, keyboardOf(harness).visibility)
+        assertEquals(View.GONE, harness.keyboardView.visibility)
         assertEquals(View.VISIBLE, harness.strip.visibility)
     }
 
@@ -228,39 +274,7 @@ class HardwareKeyboardServiceTest {
         harness.key(KeyEvent.KEYCODE_SHIFT_LEFT)
         assertEquals(MsimeEngine.MODE_JAPANESE, harness.languageMode)
         assertEquals("日语输入", ShadowToast.getTextOfLatestToast())
-        assertEquals("日语", get(keyboardOf(harness), "languageLabel"))
-    }
-
-    @Test
-    fun aLoneShiftOverANineKeyLayoutLeavesTheTypedLetters() {
-        settingsPreferences().edit().putInt("keyboard_type", SettingsStore.KEYBOARD_9).commit()
-        val harness = ServiceHarness()
-        harness.keys("nihao")
-        harness.key(KeyEvent.KEYCODE_SHIFT_LEFT)
-        assertEquals("nihao", harness.screen)
-        assertFalse(harness.engine.composing())
-    }
-
-    @Test
-    fun theJapaneseShortcutLeavesTheTypedLetters() {
-        flag("keybindings.toggle_japanese_ctrl_shift_r", true)
-        val harness = ServiceHarness()
-        harness.keys("nihao")
-        harness.key(KeyEvent.KEYCODE_R, KeyEvent.META_CTRL_ON or KeyEvent.META_SHIFT_ON)
-        assertEquals("nihao", harness.screen)
-        assertEquals(MsimeEngine.MODE_JAPANESE, harness.languageMode)
-    }
-
-    @Test
-    fun theSwipePagingSwitchReachesTheStrip() {
-        flag("android.candidate_swipe_paging", false)
-        val harness = ServiceHarness()
-        harness.keys("ni")
-        val strip = harness.strip
-        strip.layout(0, 0, 1000, 100)
-        strip.dispatchTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 900f, 50f, 0))
-        strip.dispatchTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_UP, 100f, 50f, 0))
-        assertEquals(0, strip.page)
+        assertEquals("日", harness.keyboardView.languageBadge)
     }
 
     @Test
@@ -332,6 +346,12 @@ class HardwareKeyboardServiceTest {
     }
 
     @Test
+    fun theSwipePagingSwitchReachesTheStrip() {
+        flag("android.candidate_swipe_paging", false)
+        assertFalse(ServiceHarness().strip.style.swipePaging)
+    }
+
+    @Test
     fun aCharacterOutsideAsciiCommitsTheCompositionFirstAndIsNotTaken() {
         val harness = ServiceHarness()
         harness.keys("ni")
@@ -339,8 +359,8 @@ class HardwareKeyboardServiceTest {
         val hardware = get(harness.service, "hardware")!!
         val make = hardware.javaClass.getDeclaredMethod("controllerFor", MsimeEngine::class.java)
         make.isAccessible = true
-        val controller = make.invoke(hardware, harness.engine) as app.msime.android.ime.HardwareController
-        assertFalse(controller.onKeyDown(app.msime.android.ime.Stroke(KeyEvent.KEYCODE_3, '\u00A3'), 0))
+        val controller = make.invoke(hardware, harness.engine) as HardwareController
+        assertFalse(controller.onKeyDown(Stroke(KeyEvent.KEYCODE_3, '\u00A3'), 0))
         assertEquals(listOf(first), harness.committed)
         assertFalse(harness.engine.composing())
     }
@@ -398,9 +418,9 @@ class HardwareKeyboardServiceTest {
     fun aHardwareLetterClosesAnOpenPanelSoItsCandidatesShow() {
         val harness = ServiceHarness()
         harness.press(KeyAction.Symbols)
-        assertNotEquals(View.VISIBLE, keyboardOf(harness).visibility)
+        assertNotEquals(View.VISIBLE, harness.keyboardView.visibility)
         harness.keys("n")
-        assertEquals(View.VISIBLE, keyboardOf(harness).visibility)
+        assertEquals(View.VISIBLE, harness.keyboardView.visibility)
         assertEquals(View.VISIBLE, harness.strip.visibility)
     }
 

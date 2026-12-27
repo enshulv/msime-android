@@ -1,3 +1,4 @@
+import os
 import unittest
 
 from realrepo import JAVA, RealRepoTest
@@ -38,6 +39,12 @@ class BehaviourNeedsTestsTest(RealRepoTest):
         self.replace(SERVICE, '"$lastEnglishPunctuation "', '"$lastEnglishPunctuation"')
         self.assertBlocked("tests", "MsimeInputService")
 
+    def test_moving_a_test_file_keeps_its_assertions(self):
+        self.change()
+        os.replace(self.path(PIN), self.path("tests/learning/pinned_test.cpp"))
+        self.append("tests/learning/pinned_test.cpp", "\nstatic void extra() { CHECK(true); }\n")
+        self.assertClean()
+
 
 class EditorWriteTest(RealRepoTest):
     def panel(self, body):
@@ -61,6 +68,9 @@ class EditorWriteTest(RealRepoTest):
 
 
 class ExpectedFilesTest(RealRepoTest):
+    def test_changed_golden_files_are_listed(self):
+        self.append(GOLDEN, "x\n")
+        self.assertTrue(any(GOLDEN in n for n in self.report().notes), self.report().notes)
 
     def test_pull_request_must_say_why_expectations_changed(self):
         self.append(GOLDEN, "x\n")

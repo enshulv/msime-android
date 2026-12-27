@@ -16,7 +16,8 @@ enum class ToolbarTool(val id: String, val title: Int, val icon: Int) {
     WIDTH("width", R.string.tool_width, R.drawable.ic_tool_width),
     ONE_HANDED("one_handed", R.string.tool_one_handed, R.drawable.ic_tool_one_handed),
     DICTIONARY("dictionary", R.string.tool_dictionary, R.drawable.ic_tool_dictionary),
-    HIDE("hide", R.string.tool_hide, R.drawable.ic_tool_hide);
+    HIDE("hide", R.string.tool_hide, R.drawable.ic_tool_hide),
+    AI("ai", R.string.tool_ai, R.drawable.ic_tool_ai);
 
     companion object {
         fun of(id: String): ToolbarTool? = entries.firstOrNull { it.id == id }

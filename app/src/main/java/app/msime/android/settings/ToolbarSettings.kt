@@ -8,23 +8,20 @@ import org.json.JSONException
 import org.json.JSONObject
 
 class ToolbarSettings(private val store: SettingsStore) {
-    private fun stored(key: String): Any? = store.raw().all[key]
-
     fun candidateBarHeightPercent(): Int {
-        val value = stored(SettingKeys.AndroidCandidateBarHeight.STORAGE) as? Int
-        return (value ?: SettingKeys.AndroidCandidateBarHeight.DEFAULT)
-            .coerceIn(SettingKeys.AndroidCandidateBarHeight.MIN, SettingKeys.AndroidCandidateBarHeight.MAX)
+        val value = store.read(SettingKeys.AndroidCandidateBarHeight)
+        return value.coerceIn(SettingKeys.AndroidCandidateBarHeight.MIN, SettingKeys.AndroidCandidateBarHeight.MAX)
     }
 
     fun setCandidateBarHeightPercent(percent: Int) =
         store.setInt(SettingKeys.AndroidCandidateBarHeight.STORAGE, percent)
 
-    fun oneHanded(): String = SettingKeys.AndroidOneHanded.read(stored(SettingKeys.AndroidOneHanded.STORAGE) as? String)
+    fun oneHanded(): String = store.choose(SettingKeys.AndroidOneHanded)
 
     fun setOneHanded(value: String) = store.setString(SettingKeys.AndroidOneHanded.STORAGE, value)
 
     fun toolbarItems(): List<String> {
-        val value = stored(SettingKeys.AndroidToolbarItems.STORAGE) as? String
+        val value = store.getString(SettingKeys.AndroidToolbarItems.STORAGE, null)
             ?: return SettingKeys.AndroidToolbarItems.DEFAULT
         return value.split(SettingKeys.AndroidToolbarItems.SEPARATOR).filter { it.isNotEmpty() }
     }
@@ -35,7 +32,7 @@ class ToolbarSettings(private val store: SettingsStore) {
     )
 
     fun pinyinSwipeSymbols(): Map<String, String> {
-        val value = stored(SettingKeys.AndroidPinyinSwipeSymbols.STORAGE) as? String ?: return emptyMap()
+        val value = store.getString(SettingKeys.AndroidPinyinSwipeSymbols.STORAGE, null) ?: return emptyMap()
         val table = try {
             JSONObject(value)
         } catch (ignored: JSONException) {

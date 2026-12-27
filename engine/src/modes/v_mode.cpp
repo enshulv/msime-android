@@ -236,7 +236,7 @@ std::string normalized(const std::string &input) {
 
 class VMode : public LocalMode {
   public:
-    VMode() : LocalMode('V', &SchemeTraits::number_modes, &SessionOptions::v_mode_enabled) {}
+    VMode() : LocalMode(Guide::V, &SchemeTraits::number_modes, &SessionOptions::v_mode_enabled) {}
 
   protected:
     bool lowercase_guide(const ModeContext &context) const override { return context.traits.lowercase_v; }
@@ -267,7 +267,7 @@ class VMode : public LocalMode {
 
     void find(const Query &query, std::string_view code, std::vector<Candidate> &out) const override {
         for (auto &item : query_v_mode(std::string(code))) {
-            offer(query, out, std::move(item.text), source::kVMode, std::move(item.annotation));
+            offer(query, out, std::move(item.text), Source::VMode, std::move(item.annotation));
         }
     }
 };

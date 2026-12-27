@@ -8,5 +8,4 @@
     <string name="connection_failed_key_missing">还没填密钥</string>
     <string name="connection_failed_response">回应看不懂</string>
     <string name="connection_failed_server">服务端拒绝</string>
-    <string name="secret_other_address">地址变了，需重新填写密钥</string>
 </resources>
