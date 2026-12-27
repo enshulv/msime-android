@@ -45,6 +45,8 @@
     <string name="reset_confirm">Every setting returns to its default. User data and credentials are not touched.</string>
     <string name="clear_confirm">All user words, phrases and learning records will be cleared. Export a backup first.</string>
     <string name="clear_confirm_again">Confirm again: this cannot be undone.</string>
+    <string name="clear_done">Cleared.</string>
+    <string name="clear_incomplete">Not everything was cleared. It will be finished when the app next starts, and nothing new is learned until then.</string>
     <string name="sync_enable">Enable sync</string>
     <string name="sync_backend">Sync backend</string>
     <string name="sync_backend_off">None</string>

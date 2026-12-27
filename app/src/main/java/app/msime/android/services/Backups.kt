@@ -34,7 +34,11 @@ object Backups {
                 File(application.cacheDir, "backup")
             ),
             secrets = secrets,
-            userData = UserDataBackup(AssetInstaller.userDataDir(application), mainEngineThread),
+            userData = UserDataBackup(
+                AssetInstaller.userDataDir(application),
+                mainEngineThread,
+                AssetInstaller.userDictFile(application)
+            ),
             statistics = StatisticsBackup(StatisticsStore(application)),
             dictionaries = DictionaryBackup(
                 { dictionaryEngine(application) },

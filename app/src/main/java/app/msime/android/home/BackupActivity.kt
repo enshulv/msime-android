@@ -44,7 +44,10 @@ class BackupActivity : DataPage(R.string.backup_title) {
         if (repository.includesUserData) {
             action(reset, R.string.backup_clear) {
                 ask(getString(R.string.clear_confirm)) {
-                    ask(getString(R.string.clear_confirm_again)) { repository.clearUserData() }
+                    ask(getString(R.string.clear_confirm_again)) {
+                        val cleared = repository.clearUserData()
+                        report(getString(if (cleared) R.string.clear_done else R.string.clear_incomplete))
+                    }
                 }
             }
         }

@@ -29,6 +29,31 @@ class DataPagesTest {
         assertTrue("清除用户数据" in screen)
     }
 
+    private fun clearUserData(): BackupActivity {
+        val page = backup()
+        page.tap("清除用户数据")
+        confirm()
+        confirm()
+        return page
+    }
+
+    @Test
+    fun clearingAlsoDropsTheDictionaryStillWaitingToBeImported() {
+        val waiting = context.filesDir.resolve("user_dict.tsv")
+        waiting.writeText("甲\tjia\t1\n")
+        val screen = clearUserData().screen()
+        assertFalse(waiting.exists())
+        assertTrue(screen.toString(), screen.any { "已清除" in it })
+    }
+
+    @Test
+    fun aClearThatLeavesSomethingBehindIsReported() {
+        val stuck = context.filesDir.resolve("user_dict.tsv")
+        assertTrue(stuck.resolve("held").apply { parentFile!!.mkdirs() }.createNewFile())
+        val screen = clearUserData().screen()
+        assertTrue(screen.toString(), screen.any { "没有清干净" in it })
+    }
+
     @Test
     fun resettingSettingsNeedsOneConfirmation() {
         preferences.edit().putBoolean("opt_full_width", true).commit()
