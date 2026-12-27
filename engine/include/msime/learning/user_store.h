@@ -46,7 +46,7 @@ class UserStore {
     const LoadReport &report() const { return report_; }
     bool read_only() const;
 
-    bool commit(const std::vector<Record> &records);
+    bool commit(const std::vector<Record> &records, UnsavedChange if_unsaved = UnsavedChange::KeepForLater);
     // Between hold() and release() changes apply at once and reach the journal as one line.
     void hold();
     bool release();
@@ -62,6 +62,7 @@ class UserStore {
 
   private:
     void load(const Upgrade &upgrade);
+    bool commit_whole(const std::vector<Record> &records);
     bool write_line(const std::vector<Record> &records);
     bool append_pending();
     bool refuses_writes() const { return report_.newer_format || report_.read_failed; }

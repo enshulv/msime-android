@@ -15,8 +15,8 @@ UserJournal::~UserJournal() {
     if (worker_.joinable()) worker_.join();
 }
 
-bool UserJournal::commit(const std::vector<Record> &records) {
-    const bool stored = store_.commit(records);
+bool UserJournal::commit(const std::vector<Record> &records, UnsavedChange if_unsaved) {
+    const bool stored = store_.commit(records, if_unsaved);
     mark(false);
     return stored;
 }
