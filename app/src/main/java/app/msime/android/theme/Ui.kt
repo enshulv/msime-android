@@ -17,7 +17,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.materialswitch.MaterialSwitch
 
-private const val VALUE_SHARE = 0.55f
+private const val VALUE_SHARE = 0.5f
 
 object Ui {
     fun dp(c: Context, v: Float): Int = Math.round(v * c.resources.displayMetrics.density)
