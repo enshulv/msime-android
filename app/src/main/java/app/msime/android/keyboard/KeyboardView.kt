@@ -316,6 +316,11 @@ class KeyboardView : View {
         } else {
             fitToScreen(Math.round(dp(layout.heightDp) + width * layout.heightPerWidth + dp(BOTTOM_INSET_DP)))
         }
+        android.util.Log.i(
+            "E2eMetrics",
+            "metrics=${resources.displayMetrics.widthPixels}x${resources.displayMetrics.heightPixels} " +
+                "orientation=${resources.configuration.orientation} window=$width keys=$height"
+        )
         setMeasuredDimension(width, height)
     }
 
