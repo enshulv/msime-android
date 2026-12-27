@@ -38,6 +38,7 @@ import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.color.DynamicColors
 import java.io.IOException
 
 class SettingsActivity : RestylingActivity() {
@@ -197,6 +198,7 @@ class SettingsActivity : RestylingActivity() {
             ::importFont,
             ::changed,
             replacements = replacements(),
+            notes = mapOf(SettingKeys.AndroidThemeSeed.KEY to ::seedReach),
             prompts = prompts
         )
         val anchor = intent.getStringExtra(EXTRA_ANCHOR)
@@ -240,7 +242,7 @@ class SettingsActivity : RestylingActivity() {
     }
 
     private fun highlight(view: View) {
-        val colour = Ui.attrColor(this, com.google.android.material.R.attr.colorSecondaryContainer, 0xFFD0E8D8.toInt())
+        val colour = Ui.attrColor(this, com.google.android.material.R.attr.colorSecondaryContainer)
         val background = view.background
         view.setBackgroundColor(colour)
         view.postDelayed({ view.background = background }, HIGHLIGHT_MILLIS)
@@ -284,6 +286,9 @@ class SettingsActivity : RestylingActivity() {
             apply()
         }
     )
+
+    private fun seedReach(): String? =
+        getString(R.string.seed_keyboard_only).takeUnless { DynamicColors.isDynamicColorAvailable() }
 
     private fun replacements(): Map<String, () -> String?> =
         mapOf(SettingKeys.InputShuangpinSchema.KEY to ::customLayoutName)

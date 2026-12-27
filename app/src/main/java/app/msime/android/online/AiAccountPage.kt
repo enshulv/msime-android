@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
-import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Spinner
@@ -27,6 +26,7 @@ import app.msime.android.services.ai.AiProviders
 import app.msime.android.services.ai.BUILT_IN_PROVIDERS
 import app.msime.android.services.describe
 import app.msime.android.settings.SettingsStore
+import app.msime.android.theme.Ui
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 private const val LONGEST_PROVIDER_NAME = 80
@@ -52,7 +52,7 @@ class AiAccountPage(
     private val token = field("token", R.string.ai_token, InputType.TYPE_TEXT_VARIATION_PASSWORD)
     private val newName = field("new_name", R.string.ai_new_name, 0)
     private val rename = button("rename", R.string.ai_rename) { askNewName() }
-    private val remove = button("remove", R.string.ai_remove) { removeCurrent() }
+    private val remove = button("remove", R.string.ai_remove, Weight.DESTRUCTIVE) { removeCurrent() }
     private val message = TextView(context).apply { tag = "message" }
 
     val view: View
@@ -61,8 +61,8 @@ class AiAccountPage(
         val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         listOf(
             chooser, endpoint, model, modelChoices, token,
-            button("save", R.string.ai_save) { save() },
-            button("clear_token", R.string.ai_clear_token) { clearToken() },
+            button("save", R.string.ai_save, Weight.PRIMARY) { save() },
+            button("clear_token", R.string.ai_clear_token, Weight.DESTRUCTIVE) { clearToken() },
             button("test", R.string.ai_test) { test() },
             button("models", R.string.ai_models) { queryModels() },
             message, newName,
@@ -220,11 +220,16 @@ class AiAccountPage(
         inputType = InputType.TYPE_CLASS_TEXT or variation
     }
 
-    private fun button(name: String, label: Int, action: () -> Unit) = Button(context).apply {
-        tag = name
-        setText(label)
-        setOnClickListener { action() }
-    }
+    private enum class Weight { PRIMARY, SECONDARY, DESTRUCTIVE }
+
+    private fun button(name: String, label: Int, weight: Weight = Weight.SECONDARY, action: () -> Unit) =
+        Ui.button(context, context.getString(label), weight != Weight.PRIMARY).apply {
+            tag = name
+            if (weight == Weight.DESTRUCTIVE) {
+                setTextColor(Ui.attrColor(context, com.google.android.material.R.attr.colorError))
+            }
+            setOnClickListener { action() }
+        }
 
     private fun adapter(items: List<String>, label: (String) -> String) =
         object : ArrayAdapter<String>(context, android.R.layout.simple_spinner_dropdown_item, items) {
