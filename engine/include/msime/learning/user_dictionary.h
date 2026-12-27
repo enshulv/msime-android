@@ -1,12 +1,16 @@
 #pragma once
 
 #include "msime/learning/records.h"
+#include "msime/learning/seeds.h"
 #include "msime/learning/user_state.h"
 #include "msime/types/candidate.h"
 #include "msime/types/input.h"
+#include "msime/types/learning_permit.h"
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
+#include <future>
 #include <map>
 #include <memory>
 #include <optional>
@@ -58,6 +62,22 @@ class UserDictionary {
     void expire(int64_t now);
     uint64_t revision() const { return revision_; }
 
+    const learning::SeedShelf &seeds() const { return seeds_; }
+    void restock(const std::function<void(learning::SeedShelf &)> &change);
+    using ArrivingSeeds = std::vector<std::pair<std::string, std::shared_ptr<const learning::SeedBlock>>>;
+    using ArrivingMarks = std::vector<std::pair<std::string, learning::SeedMarks>>;
+    void expect_seeds(std::future<ArrivingSeeds> arriving, ArrivingMarks marks);
+    void admit_seeds();
+    void await_seeds();
+    bool seeds_arriving() const { return arriving_seeds_.valid(); }
+    void keep_switched_off(bool keep) { keeps_switched_off_ = keep; }
+    bool keeps_switched_off() const { return keeps_switched_off_; }
+    void remember_unless_seeded(const LearningPermit &permit, const learning::EntryRecord &record);
+    bool holds_seed(DictionaryKind kind, const std::string &key, const std::string &value) const;
+    bool has_seed_sources() const;
+    bool owns(DictionaryKind kind, const std::string &key, const std::string &value) const;
+    std::vector<learning::EntryId> used_ids() const;
+
     const UserWord *find(DictionaryKind kind, const std::string &key, const std::string &value) const;
     int64_t effective(DictionaryKind kind, const std::string &key, const std::string &value,
                       int32_t dictionary_weight) const;
@@ -102,6 +122,10 @@ class UserDictionary {
 
     learning::UserJournal *journal_;
     learning::UserState local_;
+    learning::SeedShelf seeds_;
+    std::future<ArrivingSeeds> arriving_seeds_;
+    ArrivingMarks arriving_marks_;
+    bool keeps_switched_off_ = false;
     std::unordered_map<std::string, std::unique_ptr<UserWord>> words_;
     Buckets by_key_;
     Buckets by_jp_;

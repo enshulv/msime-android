@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <set>
 #include <string>
@@ -34,6 +35,7 @@ enum class EntryError {
     UnknownHan,
     WubiCodeMissing,
     JapaneseReading,
+    TooLong,
 };
 
 struct ImportRow {
@@ -69,6 +71,7 @@ struct PhraseBody {
     std::string text;
 };
 
+std::string clipped_line(const std::string &line);
 PinyinReading read_pinyin(const std::string &word, const std::string &typed);
 EntryError read_query_keys(const std::string &typed, std::set<std::string> &keys);
 EntryError read_wubi_code(const std::string &typed, std::string &code);
@@ -77,6 +80,7 @@ PhraseBody read_phrase(const std::string &code, const std::string &body);
 
 ImportFile parse_import(ImportTab tab, std::string_view content);
 ImportFile parse_seed(std::string_view content);
+void read_seed(std::string_view content, const std::function<bool(const ImportRow &row, EntryError error)> &take);
 
 std::string export_line(const std::string &first, const std::string &second, int64_t weight);
 std::string export_phrase_line(const std::string &code, const std::string &body, int64_t weight);

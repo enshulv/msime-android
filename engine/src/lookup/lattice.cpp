@@ -332,6 +332,8 @@ void settle_sentences(CandidateSink &sink, const SentenceSearch &sentences) {
 
 constexpr size_t kAbbreviationReadings = 6;
 constexpr size_t kAbbreviationWords = 8;
+constexpr size_t kJianpinWords = 16;
+constexpr size_t kJianpinSeedPlaces = 4;
 
 std::vector<SpanWord> words_for_tokens(const Dictionary &dict, const Tokenization &tokens) {
     std::string initials;
@@ -357,6 +359,32 @@ std::vector<SpanWord> words_for_tokens(const Dictionary &dict, const Tokenizatio
         if (out.size() >= kAbbreviationWords) break;
     }
     return out;
+}
+
+std::vector<const WordItem *> jianpin_words(const std::vector<const WordItem *> &items,
+                                            const Tokenization &tokenization) {
+    std::vector<const WordItem *> chosen;
+    std::vector<const WordItem *> beyond;
+    size_t seeds = 0;
+    for (const auto *item : items) {
+        const bool full = chosen.size() >= kJianpinWords;
+        if (full && (!item->seeded || seeds + beyond.size() >= kJianpinSeedPlaces)) continue;
+        if (!word_matches_tokens(item->key, tokenization)) continue;
+        if (full) {
+            beyond.push_back(item);
+        } else {
+            chosen.push_back(item);
+            seeds += item->seeded ? 1 : 0;
+        }
+    }
+    size_t displaced = beyond.size();
+    for (size_t at = chosen.size(); displaced > 0 && at-- > 0;) {
+        if (chosen[at]->seeded) continue;
+        chosen.erase(chosen.begin() + static_cast<std::ptrdiff_t>(at));
+        --displaced;
+    }
+    chosen.insert(chosen.end(), beyond.begin(), beyond.end());
+    return chosen;
 }
 
 std::vector<Abbreviation> abbreviations_of(const std::string &input, const Dictionary &dict) {
@@ -416,10 +444,7 @@ std::vector<Candidate> decode_quanpin(const std::string &input, const Dictionary
             std::string jp;
             for (const auto &token : tokenization.tokens) jp.push_back(token.text[0]);
             if (jp.empty()) continue;
-            const auto &items = dict.lookup_jp(jp);
-            size_t taken = 0;
-            for (const auto *item : items) {
-                if (!word_matches_tokens(item->key, tokenization)) continue;
+            for (const auto *item : jianpin_words(dict.lookup_jp(jp), tokenization)) {
                 Candidate row;
                 row.text = item->value;
                 row.key = item->key;
@@ -428,7 +453,6 @@ std::vector<Candidate> decode_quanpin(const std::string &input, const Dictionary
                 row.consumed_raw = raw_length;
                 row.weight = item->total_weight();
                 sink.add(std::move(row));
-                if (++taken >= 16) break;
             }
             const auto &user_items = user.lookup_jp(jp);
             size_t user_taken = 0;
