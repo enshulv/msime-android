@@ -15,7 +15,6 @@ import androidx.core.content.res.ResourcesCompat
 import app.msime.android.R
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
-import com.google.android.material.color.MaterialColors
 import com.google.android.material.materialswitch.MaterialSwitch
 
 private const val VALUE_SHARE = 0.5f
@@ -23,7 +22,11 @@ private const val VALUE_SHARE = 0.5f
 object Ui {
     fun dp(c: Context, v: Float): Int = Math.round(v * c.resources.displayMetrics.density)
 
-    fun attrColor(c: Context, attr: Int): Int = MaterialColors.getColor(c, attr, "Ui")
+    fun attrColor(c: Context, attr: Int, fallback: Int): Int {
+        val tv = TypedValue()
+        if (c.theme.resolveAttribute(attr, tv, true)) return tv.data
+        return fallback
+    }
 
     fun regular(c: Context): Typeface = ResourcesCompat.getFont(c, R.font.noto_sans_sc_regular) ?: Typeface.DEFAULT
 
@@ -32,7 +35,7 @@ object Ui {
     fun card(c: Context): MaterialCardView {
         val card = MaterialCardView(c)
         card.setCardBackgroundColor(
-            attrColor(c, com.google.android.material.R.attr.colorSurfaceContainerLow)
+            attrColor(c, com.google.android.material.R.attr.colorSurfaceContainerLow, 0xFFF0F5EE.toInt())
         )
         card.radius = dp(c, 20f).toFloat()
         card.cardElevation = 0f
@@ -57,7 +60,7 @@ object Ui {
         tv.text = text
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
         tv.typeface = medium(c)
-        tv.setTextColor(attrColor(c, com.google.android.material.R.attr.colorPrimary))
+        tv.setTextColor(attrColor(c, com.google.android.material.R.attr.colorPrimary, 0xFF2E6B4F.toInt()))
         tv.setPadding(dp(c, 8f), dp(c, 14f), dp(c, 8f), dp(c, 6f))
         return tv
     }
@@ -85,7 +88,7 @@ object Ui {
             val icon = ImageView(c)
             icon.setImageResource(iconRes)
             icon.setColorFilter(
-                attrColor(c, com.google.android.material.R.attr.colorOnSurfaceVariant)
+                attrColor(c, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF414942.toInt())
             )
             val ilp = LinearLayout.LayoutParams(dp(c, 22f), dp(c, 22f))
             ilp.setMargins(0, 0, dp(c, 14f), 0)
@@ -97,7 +100,7 @@ object Ui {
         titleView.text = title
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
         titleView.typeface = regular(c)
-        titleView.setTextColor(attrColor(c, com.google.android.material.R.attr.colorOnSurface))
+        titleView.setTextColor(attrColor(c, com.google.android.material.R.attr.colorOnSurface, 0xFF191D18.toInt()))
         texts.addView(titleView)
         if (!subtitle.isNullOrEmpty()) {
             val sub = TextView(c)
@@ -105,7 +108,7 @@ object Ui {
             sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             sub.typeface = regular(c)
             sub.setTextColor(
-                attrColor(c, com.google.android.material.R.attr.colorOnSurfaceVariant)
+                attrColor(c, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF414942.toInt())
             )
             texts.addView(sub)
         }
@@ -128,7 +131,7 @@ object Ui {
         val chevron = ImageView(c)
         chevron.setImageResource(R.drawable.ic_material_chevron_right)
         chevron.setColorFilter(
-            attrColor(c, com.google.android.material.R.attr.colorOnSurfaceVariant)
+            attrColor(c, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF414942.toInt())
         )
         return chevron
     }
@@ -162,7 +165,7 @@ object Ui {
         valueView.text = value
         valueView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
         valueView.typeface = regular(c)
-        valueView.setTextColor(attrColor(c, com.google.android.material.R.attr.colorPrimary))
+        valueView.setTextColor(attrColor(c, com.google.android.material.R.attr.colorPrimary, 0xFF2E6B4F.toInt()))
         valueView.gravity = Gravity.END
         valueView.maxWidth = (c.resources.displayMetrics.widthPixels * VALUE_SHARE).toInt()
         val trailing = LinearLayout(c)

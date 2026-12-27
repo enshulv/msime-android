@@ -20,6 +20,7 @@ import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.SwitchCompat
 import app.msime.android.R
 import app.msime.android.data.DictionaryEntry
 import app.msime.android.data.EntryError
@@ -157,7 +158,7 @@ class SeedPage(
         it.minHeight = Ui.dp(context, 48f)
         it.gravity = Gravity.CENTER_VERTICAL
         it.setPadding(0, Ui.dp(context, 8f), 0, Ui.dp(context, 8f))
-        it.setTextColor(Ui.attrColor(context, com.google.android.material.R.attr.colorOnSurface))
+        it.setTextColor(Ui.attrColor(context, com.google.android.material.R.attr.colorOnSurface, 0xFF191D18.toInt()))
         it.text = shown(text)
     }
 
@@ -173,7 +174,7 @@ class SeedPage(
             refresh()
         }
         row.addView(name, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        val use = Ui.switchView(context)
+        val use = SwitchCompat(context)
         use.isChecked = source.on
         use.isEnabled = source.read
         use.contentDescription = shown(context.getString(R.string.seed_use, source.name))

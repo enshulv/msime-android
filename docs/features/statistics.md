@@ -14,7 +14,7 @@
 | 今日输入量、输入速度、时段分布、选词次数、分钟与天数等聚合 | 有，在统计页 |
 | 保留策略与清空记录 | 有 |
 | 本地诊断日志开关 | 有开关、页面与导出 |
-| 快捷短语、词库、统计页的批量导入导出 | 快捷短语与词库见 [dictionary-management.md](dictionary-management.md)。统计随备份导出，见 [backup-and-sync.md](backup-and-sync.md)，不单独导入导出：备份包靠有没有 `settings.json` 区分本应用与 Windows 的备份，只带统计的包会被当作 Windows 备份而导不进统计，带上设置则恢复时连设置一起恢复 |
+| 快捷短语、词库、统计页的批量导入导出 | 快捷短语与词库见 [dictionary-management.md](dictionary-management.md)。统计随备份导出，见 [backup-and-sync.md](backup-and-sync.md)，不单独导入导出 |
 
 ## 记什么
 
