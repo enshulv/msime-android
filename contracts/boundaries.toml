@@ -39,11 +39,11 @@ package = "app.msime.android"
 min_sdk_max = 28
 
 [android.packages]
-ime = ["keyboard", "candidates", "panels", "home", "services", "handwriting", "data", "engine", "settings", "settings/ui", "credentials", "net", "theme", "resources", "upgrade", "privacy", "skin"]
+ime = ["keyboard", "candidates", "panels", "home", "services", "handwriting", "data", "engine", "settings", "settings/ui", "credentials", "net", "theme", "resources", "upgrade", "privacy", "skin", "packs"]
 keyboard = ["candidates", "panels", "home", "data", "handwriting", "theme", "skin"]
 candidates = ["keyboard", "panels", "home", "data", "handwriting", "theme", "skin"]
 panels = ["keyboard", "candidates", "home", "data", "handwriting", "theme", "skin"]
-home = ["keyboard", "candidates", "panels", "data", "handwriting", "theme", "settings", "settings/ui", "resources", "services", "skin"]
+home = ["keyboard", "candidates", "panels", "data", "handwriting", "theme", "settings", "settings/ui", "resources", "services", "skin", "packs"]
 services = ["data", "engine", "settings", "credentials", "net", "theme", "resources"]
 handwriting = ["engine", "settings", "theme", "resources"]
 resources = ["engine", "settings", "net"]
@@ -60,7 +60,8 @@ online = ["services", "settings", "credentials", "net", "theme"]
 e2e = []
 asrcheck = ["services", "resources"]
 neural = ["ime", "engine", "resources", "settings"]
-upgrade = ["home", "data", "settings", "engine", "skin"]
+upgrade = ["home", "data", "settings", "engine", "skin", "packs"]
+packs = ["settings"]
 
 [[limit]]
 name = "Session"
