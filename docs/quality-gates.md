@@ -65,7 +65,10 @@ CI 用两个并行的 `unit` 作业跑应用单元测试，各跑约一半测试
 | 方案名字 | `schemes/` 和方案能力表之外的 `InputScheme::` | `api` | `tools/check.py` |
 | 跨 JNI 的编号 | `engine` 包或声明 `external fun` 的文件里出现 `.ordinal`、`entries[`、`values()[` | `api` | `tools/check.py` |
 | 快捷模式登记 | 引擎的引导字母与应用 `ime/QuickMode.kt` 的描述对不上、两个模式同一字母、模式类没进 `mode_order.def` | `mode-list` | `tools/check.py`（`mode-list`） |
-| 输入服务只接线 | `core/MsimeInputService` 里出现 `KeyAction`、读设置项、词库文件或装载词库的类；按键分派模块 `ime/KeyDispatch.kt` 被删掉或改名也不过 | `service-wiring` | `tools/check.py`（`service-wiring`） |
+| 输入服务只接线 | `core/MsimeInputService` 里出现 `KeyAction`、读设置项、词库文件或装载词库的类；按键分派模块 `ime/KeyDispatch.kt` 被删掉或改名、输入服务在 `core/` 与 `ime/` 都找不到也不过 | `service-wiring` | `tools/check.py`（`service-wiring`） |
+| 会话只按顺序调用 | 会话实现（`engine/src/session.cpp`、拆出来的同名子目录、`engine/src` 里任何定义了 `Session` 成员的文件）里引用某一种模式或方案的头文件（`mode.h`、`scheme.h` 两个接口除外）、点名具体的模式类或方案类及其 `make_` 函数、`InputMode::` 超过现有的一处、出现空格与 `\0` 以外的字符常量、`Guide::`；一个会话实现文件都找不到也不过。点名 `InputScheme::` 由「方案名字」那一行管 | `session-wiring` | `tools/check.py`（`session-wiring`） |
+| C API 只做转换 | `engine/src/capi.cpp` 与 `engine/src/capi/` 里出现 `Guide::`，或某个文件的 `InputMode::` 超过现有处数（新文件是 0 处，处数记在 `tools/checks/session_wiring.py`）；有 `msime/capi.h` 却找不到实现文件也不过 | `capi-wiring` | `tools/check.py`（`capi-wiring`） |
+| 单测的启动类 | `app/src/main`、`debug`、`release` 三份清单登记的 `Application`，有一个不在 `robolectric.properties` 指定的类的继承链上。按简单类名往上走，只认 `class X : 父类(…)`（父类写在冒号后第一个），认不出就报错；合并后的清单仍由 `TestApplicationTest` 核对 | `test-application` | `tools/check.py`（`test-application`） |
 | 引擎访问 | 在持锁取到的句柄之外调 `external`、带出句柄；`ime/EngineConfigurator.kt` 之外写引擎选项；带句柄的 `external` 没在 `contracts/engine_access.toml` 登记 | engine-access | `tools/check.py` |
 | 按名字判断输入方案 | Android 端代码拿 `EngineScheme.X`、`ChineseScheme.X` 做 `==`、`!=`、`when` 分支、集合成员，或按名字导入取值；生成的换算文件 `ime/SchemeNumbers` 除外。只是选定某个方案（缺省、九宫格）不算 | `api` | `tools/check.py` |
 | 设置键名 | `app/src/main` 的 Kotlin 里手写契约键名、存储键名或 `opt_` 开头的字面量；外部格式的字段名在 `contracts/boundaries.toml` 的 `[[external_name]]` 登记 | `settings` | `tools/check.py` |
@@ -75,10 +78,11 @@ CI 用两个并行的 `unit` 作业跑应用单元测试，各跑约一半测试
 | 依赖声明 | 打进安装包的直接依赖没在 `NOTICE.md` 写出 `group:artifact` 坐标；带 `UPSTREAM.md` 的外来源码目录没在 `NOTICE.md` 出现 | `notice` | `tools/check.py` |
 | 依赖方向 | 视图引用引擎、服务互相引用、在 `net` 之外联网（含 JNI 目录；端到端测试页里的 `WebView` 除外）、在 `ime.EditorGateway` 之外写编辑框、在 `credentials`、`net` 之外引用密钥明文入口 | `dependency`、`api` | `tools/check.py` |
 | 最低系统版本 | 构建脚本里的 `minSdk` 超过 `contracts/boundaries.toml` 的 `min_sdk_max`，或不是直接写出的数字 | `min-sdk` | `tools/check.py`（`min-sdk`） |
-| 隐私许可 | `app/src/main` 里写盘的非私有方法既不收 `RecordPermit`、又没在 `contracts/privacy.toml` 登记；收了许可既不查 `current` 也不往下传；`engine/src` 里提交用户数据的函数既不收 `LearningPermit` 又没登记；另建 `PrivacyGate`、在方法之外取许可或把许可存成属性、把 `LearningPermit` 存成成员、绕过许可碰学习开关。`exempt` 可以比代码先登记一步：这次新加、还没用到的只提示；基线里就有却没用到的，改动碰了登记的那个文件或 `contracts/privacy.toml` 时报错，碰不到时只提示。不带 `--base` 时一律只提示，因为分不清是刚登记还是忘了删，判错会让两步之间的主干变红；CI 带 `--base`。看不见的几种见 [architecture.md](architecture.md) 的〈能不能留记录〉 | `privacy` | `tools/check.py` 的 `privacy` |
+| 隐私许可 | `app/src/main` 里写盘的非私有方法既不收 `RecordPermit`、又没在 `contracts/privacy.toml` 登记；收了许可既不查 `current` 也不往下传；`engine/src` 里提交用户数据的函数既不收 `LearningPermit` 又没登记；另建 `PrivacyGate`、在方法之外取许可或把许可存成属性、把 `LearningPermit` 存成成员、绕过许可碰学习开关。`contracts/boundaries.toml` 的 `never_receives_typed_input` 列出收不到当前输入框里新打的内容的包：看的是新打的内容会不会传到它手里（别的包调它时传进来的也算），不看它引用谁；经手以前存下的内容不算，那些由各自的规则管。名单里的包可以用 `[[exempt_package]]` 写明理由整包登记一次，只免「写盘要许可」这一条，含没有单独登记的子目录，不含单独登记的子包；名单外的包整包登记直接报错，名单里的包经任何路径引用得到 `ime` 时登记也作废。`exempt` 可以比代码先登记一步：这次新加、还没用到的只提示；基线里就有却没用到的，改动碰了登记的那个文件或 `contracts/privacy.toml` 时报错，碰不到时只提示。不带 `--base` 时一律只提示，因为分不清是刚登记还是忘了删，判错会让两步之间的主干变红；CI 带 `--base`。看不见的几种见 [architecture.md](architecture.md) 的〈能不能留记录〉 | `privacy` | `tools/check.py` 的 `privacy` |
 | 单测图形模式 | `app/src/test` 里用 `GraphicsMode.NATIVE`（注解或 `robolectric.properties`）；`tools/checks/apis.py` 点名的、只量字形而不载入引擎的用例除外；`app/src/test` 的 `skin/paint` 包做像素断言，整包放行，但包里只能引用 `app.msime.android.skin`，不能引用引擎或 `System.loadLibrary` | `api` | `tools/check.py` |
 | 生长位置 | 出现没登记的引擎模块或 Android 包；`legacy` 例外表变长；超过登记的行数上限；上限的路径匹配不到文件 | `growth` | `tools/check.py` |
-| 只许收紧 | 相对基线放宽了上限、层次、引用权、例外表或源码根，而同一个改动里有产品代码 | `ratchet` | `tools/check.py --base <基线>` |
+| 长文件提示 | 单个源文件超过 700 行（输入服务与会话实现超过 400 行）、这次改动又让它变长时打印提示，不拦；生成的文件、`.inc` 数据和 `engine/third_party` 不算 | — | `tools/check.py --base <基线>` |
+| 只许收紧 | 相对基线放宽了上限、层次、引用权、例外表或源码根，或往 `never_receives_typed_input` 名单里加了包，而同一个改动里有产品代码 | `ratchet` | `tools/check.py --base <基线>` |
 | 改闸门单独走 | 同一个改动里既改 `tools/`（词库构建 `tools/dictionary/` 除外，它按产品代码算）、`.github/`、`.githooks/`、`contracts/boundaries.toml`、`app/lint.xml`、`.editorconfig`、`.clang-format`，又改产品代码。只收紧上限、只删豁免的除外；基线还没有闸门文件时跳过 | `gate-scope` | `tools/check.py --base <基线>` |
 | 代码里的汉字 | 代码里带汉字的字串超过 `tools/checks/han_literals.toml` 放行的条数 | `han-literal` | `tools/check.py` |
 | 候选来源清单 | 引擎里在特性表外按来源名字做判断或另列一组来源；生成的清单与特性表不一致 | `source-list` | `tools/check.py` |

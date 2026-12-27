@@ -17,6 +17,7 @@ class Layout:
         self.android_roots = [r + "/" + self.package.replace(".", "/") for r in self.android_source_roots]
         self.packages = data["android"]["packages"]
         self.min_sdk_max = data["android"].get("min_sdk_max")
+        self.never_receives_typed_input = data["android"].get("never_receives_typed_input", [])
         self.limits = data.get("limit", [])
         self.legacy = data.get("legacy", {})
         self.acts_as = {e["file"]: e["acts_as"] for e in self.legacy.get("android_file", [])}

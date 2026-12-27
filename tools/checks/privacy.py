@@ -213,6 +213,37 @@ def _exempt(contract):
     return {entry["file"]: Counter(entry["functions"]) for entry in contract.get("exempt", [])}
 
 
+def _reachable(layout, package):
+    uses = {name: set(allowed) for name, allowed in layout.packages.items()}
+    for entry in layout.legacy.get("dependency", []):
+        uses.setdefault(layout.area(entry["file"]), set()).add(entry["uses"])
+    seen, pending = set(), [package]
+    while pending:
+        name = pending.pop()
+        if name not in seen:
+            seen.add(name)
+            pending.extend(uses.get(name, ()))
+    return seen
+
+
+def _whole_packages(layout, contract, report):
+    granted = set()
+    for entry in contract.get("exempt_package", []):
+        package = entry.get("package", "")
+        if package not in layout.never_receives_typed_input:
+            report.add("privacy", CONTRACT, "%s 不在 android.never_receives_typed_input 里，不能整包登记" % package,
+                       "按函数登记；确认这个包收不到当前输入框里新打的内容，才单独开闸门 PR 把它加进 contracts/boundaries.toml 的名单")
+        elif "ime" in _reachable(layout, package):
+            report.add("privacy", CONTRACT, "%s 能引用 ime，拿得到输入框内容，整包登记作废" % package,
+                       "删掉这条 exempt_package，按函数登记")
+        elif not entry.get("why", "").strip():
+            report.add("privacy", CONTRACT, "exempt_package 的 %s 没写理由" % package,
+                       "在 why 里写明为什么这个包写的不是用户打的东西")
+        else:
+            granted.add(package)
+    return granted
+
+
 class _Registrations:
     def __init__(self, repo, layout, current, base):
         self.current, self.earlier, self.touched, self.table_changed = current, {}, set(), False
@@ -260,6 +291,7 @@ def check(repo, layout, files, report, base=None):
     gates = contract.get("gates", [])
     holders = contract.get("holders", [])
     deferred = set(contract.get("deferred", []))
+    whole = _whole_packages(layout, contract, report)
     engine = repo.exists(_ENGINE_GATE)
     for path, key in keys.items():
         if engine and path.startswith(_ENGINE_ROOT) and path.endswith(".cpp"):
@@ -275,7 +307,11 @@ def check(repo, layout, files, report, base=None):
         if key is None or not path.endswith(".kt"):
             continue
         text = source.code_only(repo.text(path))
-        registrations.judge(key, _check_writers(path, key, text, exempt.get(key, Counter()), spreading, report), report)
+        covered = layout.area(key) in whole
+        if covered and key in exempt:
+            report.note("%s 整包已登记，%s 的 exempt 条目可以删了" % (layout.area(key), key))
+        seen = _check_writers(path, key, text, exempt.get(key, Counter()), spreading, None if covered else report)
+        registrations.judge(key, seen, report)
         for pattern, allowed, problem, fix in (
             (_GATE_BUILT, gates, "另建一个 PrivacyGate：它没见过当前输入框，一律发许可",
              "用服务手里的那一个；确实要自己跟踪输入框的，登记到 %s 的 gates" % CONTRACT),
@@ -307,11 +343,11 @@ def _check_writers(path, key, text, allowed, spreading, report):
     seen = Counter()
     for function in unpermitted:
         seen[function.name] += 1
-        if seen[function.name] > allowed[function.name]:
+        if report and seen[function.name] > allowed[function.name]:
             report.add("privacy", path, "%s 会写盘，却不要许可" % function.name, _HOW,
                        source.line_of(_IMPORT.sub("", text), function.start))
     if loose:
         seen[_OUTSIDE] = 1
-        if not allowed[_OUTSIDE]:
+        if report and not allowed[_OUTSIDE]:
             report.add("privacy", path, "方法之外的代码在写盘", "把写入放进一个方法。" + _HOW)
     return seen

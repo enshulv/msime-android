@@ -66,6 +66,8 @@ def _android(old, new):
     if old["package"] != new["package"]:
         found.append("Android 根包从 %s 改成 %s" % (old["package"], new["package"]))
     found += ["Android 源码根新增 %s" % r for r in _added(new["source_roots"], old["source_roots"])]
+    found += ["android.never_receives_typed_input 新增 %s" % name for name in
+              _added(new.get("never_receives_typed_input", []), old.get("never_receives_typed_input", []))]
     for name, uses in new["packages"].items():
         if name not in old["packages"]:
             found.append("新增 Android 包 %s" % name)
