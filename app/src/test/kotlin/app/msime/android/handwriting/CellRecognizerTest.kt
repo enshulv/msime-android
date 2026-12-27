@@ -103,4 +103,13 @@ class CellRecognizerTest {
         recognise(box(0, 0, 100, 100), box(130, 0, 100, 100))
         assertEquals(listOf(2), sizes())
     }
+
+    @Test
+    fun englishInkIsNeverCutIntoCells() {
+        val fake = FakeRecognizer()
+        fake.abilities = fake.abilities.copy(wholeLine = false)
+        val dotted = listOf(stroke(10 to 40, 10 to 100), stroke(10 to 10, 11 to 11))
+        CellRecognizer(fake).recognize(RecognitionRequest(Ink(dotted, 200f, 200f), HandwritingLanguage.ENGLISH, null))
+        assertEquals(listOf(dotted), fake.requests.map { it.ink.strokes })
+    }
 }

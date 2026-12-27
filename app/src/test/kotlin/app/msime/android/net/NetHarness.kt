@@ -25,7 +25,11 @@ class Harness(
     var direct = true
     val client = NetClient(
         settings = settings,
-        gate = { _, _ -> refusal },
+        gate = NetworkGate(
+            { _, _ -> refusal != NetRefusal.NEEDS_CONSENT },
+            { refusal != NetRefusal.SWITCHED_OFF },
+            { refusal == NetRefusal.SENSITIVE_INPUT }
+        ),
         deliver = Executor { if (direct) it.run() else pending.add(it) },
         log = { log.add(it) },
         userCertificates = userCertificates,
@@ -52,7 +56,7 @@ fun request(
     headers: List<Pair<String, String>> = emptyList(),
     body: NetBody? = null,
     timeouts: NetTimeouts = quick,
-    responseLimit: Long = NetRequest.DEFAULT_LIMIT,
+    responseLimit: Long? = null,
     retryDelaysMillis: List<Long> = emptyList(),
     saveTo: java.io.File? = null,
     connectionTest: Boolean = false,

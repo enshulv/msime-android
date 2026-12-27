@@ -43,22 +43,6 @@ class NetProxyTest {
     }
 
     @Test
-    fun localTargetsAreAlwaysReachedDirectly() {
-        FakeServer { it.respond(200, "proxy") }.use { proxy ->
-            FakeServer { it.respond(200, "direct") }.use { local ->
-                systemProxy(proxy.port)
-                assertEquals("direct", body("http://127.0.0.1:${local.port}/"))
-                assertEquals("direct", body("http://localhost:${local.port}/"))
-                harness.settings.setProxyMode("custom")
-                harness.settings.setProxyServer("127.0.0.1:${proxy.port}")
-                assertEquals("direct", body("http://127.0.0.1:${local.port}/"))
-                assertEquals("direct", body("http://localhost:${local.port}/"))
-                assertEquals(0, proxy.connections.get())
-            }
-        }
-    }
-
-    @Test
     fun systemModeFollowsTheSystemSelectorAndNoneIgnoresIt() {
         FakeServer { it.respond(200, "proxied") }.use { proxy ->
             systemProxy(proxy.port)
@@ -76,5 +60,29 @@ class NetProxyTest {
             harness.settings.setProxyMode("custom")
             assertEquals("proxied", body("http://service.invalid/"))
         }
+    }
+
+    @Test
+    fun localTargetsAreAlwaysReachedDirectly() {
+        FakeServer { it.respond(200, "proxy") }.use { proxy ->
+            FakeServer { it.respond(200, "direct") }.use { local ->
+                systemProxy(proxy.port)
+                assertEquals("direct", body("http://127.0.0.1:${local.port}/"))
+                assertEquals("direct", body("http://localhost:${local.port}/"))
+                harness.settings.setProxyMode("custom")
+                harness.settings.setProxyServer("127.0.0.1:${proxy.port}")
+                assertEquals("direct", body("http://127.0.0.1:${local.port}/"))
+                assertEquals("direct", body("http://localhost:${local.port}/"))
+                assertEquals(0, proxy.connections.get())
+            }
+        }
+    }
+
+    @Test
+    fun anUnreachableProxyIsAConnectionFailure() {
+        val port = java.net.ServerSocket(0).use { it.localPort }
+        harness.settings.setProxyMode("custom")
+        harness.settings.setProxyServer("127.0.0.1:$port")
+        assertEquals(FailureKind.UNREACHABLE, fetch("http://service.invalid/").failure().kind)
     }
 }
