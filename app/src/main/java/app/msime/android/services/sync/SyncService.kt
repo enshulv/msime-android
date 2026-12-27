@@ -91,7 +91,7 @@ class SyncService internal constructor(
 
     fun lastFailure(): SyncFailure? = journal.last()
 
-    fun contents(): List<BackupContent> = backup.contents(includeModels())
+    fun contents(): List<BackupContent> = backup.contents(includeModels(), includeSkins = false)
 
     private fun includeModels() = settings.read(SettingKeys.SyncIncludeModels)
 

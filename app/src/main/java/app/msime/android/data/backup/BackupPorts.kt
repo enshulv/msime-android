@@ -30,6 +30,10 @@ interface SkinsPort {
     fun restorer(mode: RestoreMode): (File?, Boolean) -> SkinCounts
 }
 
+interface SkinsSource {
+    val skins: SkinsPort
+}
+
 data class Refill(val id: String, val host: String?)
 
 fun interface SecretsPort {

@@ -48,11 +48,11 @@ class BackupRepository(
     private val archive: BackupArchive = BackupArchive()
 ) {
     @Synchronized
-    fun write(target: File, includeModels: Boolean): Written? {
+    fun write(target: File, includeModels: Boolean, includeSkins: Boolean = false): Written? {
         var result: Written? = null
         inScratch { staging ->
             var skinsLeftOut = 0
-            val files = stage(staging, includeModels) { skinsLeftOut = it }
+            val files = stage(staging, includeModels, includeSkins) { skinsLeftOut = it }
             if (files != null && archive.write(files, target)) result = Written(skinsLeftOut)
             true
         }
@@ -64,7 +64,7 @@ class BackupRepository(
         var result: Written? = null
         val copied = inScratch { holder ->
             val finished = File(holder, "export.zip")
-            result = write(finished, includeModels)
+            result = write(finished, includeModels, includeSkins = true)
             if (result != null) finished.inputStream().use { it.copyTo(destination) }
             true
         }
@@ -101,8 +101,8 @@ class BackupRepository(
 
     val importsDictionaries: Boolean get() = dictionaries != null
 
-    fun contents(includeModels: Boolean): List<BackupContent> =
-        sections(includeModels).filter { it.available }.map { it.content }
+    fun contents(includeModels: Boolean, includeSkins: Boolean = true): List<BackupContent> =
+        sections(includeModels, includeSkins).filter { it.available }.map { it.content }
 
     fun clearUserData(): Boolean = userData?.clear() == true
 
@@ -119,7 +119,11 @@ class BackupRepository(
         }
     }
 
-    private fun sections(includeModels: Boolean, skinsLeftOut: (Int) -> Unit = {}): List<Section> = listOf(
+    private fun sections(
+        includeModels: Boolean,
+        includeSkins: Boolean,
+        skinsLeftOut: (Int) -> Unit = {}
+    ): List<Section> = listOf(
         Section(BackupContent.SETTINGS, true) { staging ->
             listOf(staged(staging, BackupPaths.SETTINGS, settings.export()))
         },
@@ -131,7 +135,7 @@ class BackupRepository(
             listOfNotNull(statistics?.export()?.let { staged(staging, BackupPaths.STATISTICS, it) })
         },
         Section(BackupContent.CUSTOM_FILES, true) { customFiles() },
-        Section(BackupContent.SKINS, skins != null) { staging ->
+        Section(BackupContent.SKINS, includeSkins && skins != null) { staging ->
             val directory = File(staging, BackupPaths.SKINS).apply { mkdirs() }
             skins?.export(directory)?.let {
                 skinsLeftOut(it)
@@ -151,8 +155,14 @@ class BackupRepository(
         return BackupFile(path, file)
     }
 
-    private fun stage(staging: File, includeModels: Boolean, skinsLeftOut: (Int) -> Unit): List<BackupFile>? =
-        sections(includeModels, skinsLeftOut).filter { it.available }.flatMap { it.collect(staging) ?: return null }
+    private fun stage(
+        staging: File,
+        includeModels: Boolean,
+        includeSkins: Boolean,
+        skinsLeftOut: (Int) -> Unit
+    ): List<BackupFile>? = sections(includeModels, includeSkins, skinsLeftOut)
+        .filter { it.available }
+        .flatMap { it.collect(staging) ?: return null }
 
     private fun customFiles(): List<BackupFile> {
         val translations = File(locations.files, BackupPaths.TRANSLATIONS)

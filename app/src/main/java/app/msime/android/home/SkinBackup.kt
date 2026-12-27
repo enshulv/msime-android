@@ -20,6 +20,7 @@ class SkinBackup(private val context: Context) : SkinsPort {
     override fun export(directory: File): Int? = library.copyTo(directory)
 
     override fun restorer(mode: RestoreMode): (File?, Boolean) -> SkinCounts {
+        val synced = mode == RestoreMode.SYNC
         val settleChoices = SkinChoice.of(context).settler()
         return { directory, settingsRestored ->
             val arrived = LinkedHashMap<String, String>()
@@ -29,7 +30,14 @@ class SkinBackup(private val context: Context) : SkinsPort {
                     library.importFrom(it, context.getString(R.string.skins_copy_suffix), arrived)
                 }
             } finally {
-                settleChoices(directory?.takeIf { settingsRestored }?.let { arrived::get })
+                val here = library.list().map { it.id }.toSet()
+                val arrivedHere: ((String) -> String?)? = when {
+                    !settingsRestored -> null
+                    directory != null -> arrived::get
+                    synced -> { id -> id.takeIf(here::contains) }
+                    else -> null
+                }
+                settleChoices(arrivedHere, synced)
             }
             SkinCounts(copied?.failed ?: 0, copied?.full ?: 0)
         }

@@ -135,4 +135,16 @@ class SkinBackupTest {
         assertEquals("design:here" to "theme:night", picked(false) to picked(true))
         assertEquals(listOf("here"), library.list().map { it.id })
     }
+
+    @Test
+    fun aSnapshotWithSkinsMergesThemAndTheChoiceFollows() {
+        library.save("本机", SkinDesign(accent = 1), "s")
+        choice.choose(false, Look.Design("s", SkinDesign()))
+
+        restore(backup("s" to SkinDesign(accent = 2)), "design:s", "design:s", RestoreMode.SYNC)
+
+        val copy = library.list().last()
+        assertEquals(listOf("s", copy.id), library.list().map { it.id })
+        assertEquals("design:s" to "design:${copy.id}", picked(false) to picked(true))
+    }
 }

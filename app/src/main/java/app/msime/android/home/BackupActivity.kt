@@ -22,7 +22,7 @@ import java.util.Locale
 
 class BackupActivity : DataPage(R.string.backup_title) {
     private val repository: BackupRepository by lazy {
-        Backups.create(this, SecretBindings.open(this), SkinBackup(this))
+        Backups.create(this, SecretBindings.open(this))
     }
 
     override fun build() {

@@ -9,7 +9,7 @@ import app.msime.android.data.backup.BackupRepository
 import app.msime.android.data.backup.BackupScratch
 import app.msime.android.data.backup.DictionaryBackup
 import app.msime.android.data.backup.SecretsPort
-import app.msime.android.data.backup.SkinsPort
+import app.msime.android.data.backup.SkinsSource
 import app.msime.android.data.backup.StatisticsBackup
 import app.msime.android.data.backup.UserDataBackup
 import app.msime.android.data.backup.mainEngineThread
@@ -22,7 +22,7 @@ import app.msime.android.settings.read
 import java.io.File
 
 object Backups {
-    fun create(context: Context, secrets: SecretsPort, skins: SkinsPort? = null): BackupRepository {
+    fun create(context: Context, secrets: SecretsPort): BackupRepository {
         val application = context.applicationContext
         return BackupRepository(
             SettingsTransfer(
@@ -43,7 +43,7 @@ object Backups {
                 { wubiVersion(application) },
                 mainEngineThread
             ),
-            skins = skins
+            skins = (application as? SkinsSource)?.skins
         )
     }
 
