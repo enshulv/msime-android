@@ -136,7 +136,7 @@ class KeyboardScreen(
         val expanded = expanded
         if (expanded != null) {
             expanded.setColumns(settings.expandedGridColumns())
-            expanded.refreshColors(settings.showCandidateComment())
+            expanded.refreshColors()
         }
         popup?.refreshColors()
         chrome().apply()

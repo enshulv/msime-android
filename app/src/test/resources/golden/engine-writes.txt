@@ -65,7 +65,7 @@ key input.shuangpin_schema 0
 key input.smart_punctuation_direct_digit 0
 key input.smart_punctuation_direct_letter 0
 key input.smart_punctuation_repeat_to_chinese 0
-key input.smart_punctuation_space_convert 1
+key input.smart_punctuation_space_convert 0
 key input.wubi_code_hint 0
 key input.wubi_fifth_code_top_commit 1
 key input.wubi_four_code_auto_commit 1
@@ -162,7 +162,7 @@ key input.shuangpin_schema 0
 key input.smart_punctuation_direct_digit 0
 key input.smart_punctuation_direct_letter 0
 key input.smart_punctuation_repeat_to_chinese 0
-key input.smart_punctuation_space_convert 1
+key input.smart_punctuation_space_convert 0
 key input.wubi_code_hint 0
 key input.wubi_fifth_code_top_commit 1
 key input.wubi_four_code_auto_commit 1
@@ -259,7 +259,7 @@ key input.shuangpin_schema 0
 key input.smart_punctuation_direct_digit 0
 key input.smart_punctuation_direct_letter 0
 key input.smart_punctuation_repeat_to_chinese 0
-key input.smart_punctuation_space_convert 1
+key input.smart_punctuation_space_convert 0
 key input.wubi_code_hint 0
 key input.wubi_fifth_code_top_commit 1
 key input.wubi_four_code_auto_commit 1
@@ -356,7 +356,7 @@ key input.shuangpin_schema 0
 key input.smart_punctuation_direct_digit 0
 key input.smart_punctuation_direct_letter 0
 key input.smart_punctuation_repeat_to_chinese 0
-key input.smart_punctuation_space_convert 1
+key input.smart_punctuation_space_convert 0
 key input.wubi_code_hint 0
 key input.wubi_fifth_code_top_commit 1
 key input.wubi_four_code_auto_commit 1
@@ -698,9 +698,9 @@ text android.shuangpin_custom
 +65 key input.smart_punctuation_repeat_to_chinese 1
 ## apply input.smart_punctuation_repeat_to_chinese=false
 ## apply input.smart_punctuation_space_convert=true
+-66 key input.smart_punctuation_space_convert 0
++66 key input.smart_punctuation_space_convert 1
 ## apply input.smart_punctuation_space_convert=false
--66 key input.smart_punctuation_space_convert 1
-+66 key input.smart_punctuation_space_convert 0
 ## apply input.wubi_code_hint=true
 -67 key input.wubi_code_hint 0
 +67 key input.wubi_code_hint 1
@@ -930,7 +930,7 @@ key input.shuangpin_schema 0
 key input.smart_punctuation_direct_digit 0
 key input.smart_punctuation_direct_letter 0
 key input.smart_punctuation_repeat_to_chinese 0
-key input.smart_punctuation_space_convert 1
+key input.smart_punctuation_space_convert 0
 key input.wubi_code_hint 0
 key input.wubi_fifth_code_top_commit 1
 key input.wubi_four_code_auto_commit 1
@@ -1032,7 +1032,7 @@ key input.shuangpin_schema 0
 key input.smart_punctuation_direct_digit 0
 key input.smart_punctuation_direct_letter 0
 key input.smart_punctuation_repeat_to_chinese 0
-key input.smart_punctuation_space_convert 1
+key input.smart_punctuation_space_convert 0
 key input.wubi_code_hint 0
 key input.wubi_fifth_code_top_commit 1
 key input.wubi_four_code_auto_commit 1
@@ -1153,7 +1153,7 @@ key input.shuangpin_schema 0
 key input.smart_punctuation_direct_digit 0
 key input.smart_punctuation_direct_letter 0
 key input.smart_punctuation_repeat_to_chinese 0
-key input.smart_punctuation_space_convert 1
+key input.smart_punctuation_space_convert 0
 key input.wubi_code_hint 0
 key input.wubi_fifth_code_top_commit 1
 key input.wubi_four_code_auto_commit 1
@@ -1251,7 +1251,7 @@ key input.shuangpin_schema 0
 key input.smart_punctuation_direct_digit 0
 key input.smart_punctuation_direct_letter 0
 key input.smart_punctuation_repeat_to_chinese 0
-key input.smart_punctuation_space_convert 1
+key input.smart_punctuation_space_convert 0
 key input.wubi_code_hint 0
 key input.wubi_fifth_code_top_commit 1
 key input.wubi_four_code_auto_commit 1
@@ -1353,7 +1353,7 @@ key input.shuangpin_schema 0
 key input.smart_punctuation_direct_digit 0
 key input.smart_punctuation_direct_letter 0
 key input.smart_punctuation_repeat_to_chinese 0
-key input.smart_punctuation_space_convert 1
+key input.smart_punctuation_space_convert 0
 key input.wubi_code_hint 0
 key input.wubi_fifth_code_top_commit 1
 key input.wubi_four_code_auto_commit 1
@@ -1464,7 +1464,7 @@ key input.shuangpin_schema 0
 key input.smart_punctuation_direct_digit 0
 key input.smart_punctuation_direct_letter 0
 key input.smart_punctuation_repeat_to_chinese 0
-key input.smart_punctuation_space_convert 1
+key input.smart_punctuation_space_convert 0
 key input.wubi_code_hint 0
 key input.wubi_fifth_code_top_commit 1
 key input.wubi_four_code_auto_commit 1
@@ -1562,7 +1562,7 @@ key input.shuangpin_schema 0
 key input.smart_punctuation_direct_digit 0
 key input.smart_punctuation_direct_letter 0
 key input.smart_punctuation_repeat_to_chinese 0
-key input.smart_punctuation_space_convert 1
+key input.smart_punctuation_space_convert 0
 key input.wubi_code_hint 0
 key input.wubi_fifth_code_top_commit 1
 key input.wubi_four_code_auto_commit 1
@@ -1664,7 +1664,7 @@ key input.shuangpin_schema 0
 key input.smart_punctuation_direct_digit 0
 key input.smart_punctuation_direct_letter 0
 key input.smart_punctuation_repeat_to_chinese 0
-key input.smart_punctuation_space_convert 1
+key input.smart_punctuation_space_convert 0
 key input.wubi_code_hint 0
 key input.wubi_fifth_code_top_commit 1
 key input.wubi_four_code_auto_commit 1
@@ -1775,7 +1775,7 @@ key input.shuangpin_schema 0
 key input.smart_punctuation_direct_digit 0
 key input.smart_punctuation_direct_letter 0
 key input.smart_punctuation_repeat_to_chinese 0
-key input.smart_punctuation_space_convert 1
+key input.smart_punctuation_space_convert 0
 key input.wubi_code_hint 0
 key input.wubi_fifth_code_top_commit 1
 key input.wubi_four_code_auto_commit 1
@@ -1873,7 +1873,7 @@ key input.shuangpin_schema 0
 key input.smart_punctuation_direct_digit 0
 key input.smart_punctuation_direct_letter 0
 key input.smart_punctuation_repeat_to_chinese 0
-key input.smart_punctuation_space_convert 1
+key input.smart_punctuation_space_convert 0
 key input.wubi_code_hint 0
 key input.wubi_fifth_code_top_commit 1
 key input.wubi_four_code_auto_commit 1
@@ -1975,7 +1975,7 @@ key input.shuangpin_schema 0
 key input.smart_punctuation_direct_digit 0
 key input.smart_punctuation_direct_letter 0
 key input.smart_punctuation_repeat_to_chinese 0
-key input.smart_punctuation_space_convert 1
+key input.smart_punctuation_space_convert 0
 key input.wubi_code_hint 0
 key input.wubi_fifth_code_top_commit 1
 key input.wubi_four_code_auto_commit 1
@@ -2086,7 +2086,7 @@ key input.shuangpin_schema 0
 key input.smart_punctuation_direct_digit 0
 key input.smart_punctuation_direct_letter 0
 key input.smart_punctuation_repeat_to_chinese 0
-key input.smart_punctuation_space_convert 1
+key input.smart_punctuation_space_convert 0
 key input.wubi_code_hint 0
 key input.wubi_fifth_code_top_commit 1
 key input.wubi_four_code_auto_commit 1
@@ -2224,7 +2224,7 @@ key input.shuangpin_schema 0
 key input.smart_punctuation_direct_digit 0
 key input.smart_punctuation_direct_letter 0
 key input.smart_punctuation_repeat_to_chinese 0
-key input.smart_punctuation_space_convert 1
+key input.smart_punctuation_space_convert 0
 key input.wubi_code_hint 0
 key input.wubi_fifth_code_top_commit 1
 key input.wubi_four_code_auto_commit 1
@@ -2326,7 +2326,7 @@ key input.shuangpin_schema 0
 key input.smart_punctuation_direct_digit 0
 key input.smart_punctuation_direct_letter 0
 key input.smart_punctuation_repeat_to_chinese 0
-key input.smart_punctuation_space_convert 1
+key input.smart_punctuation_space_convert 0
 key input.wubi_code_hint 0
 key input.wubi_fifth_code_top_commit 1
 key input.wubi_four_code_auto_commit 1
@@ -2428,7 +2428,7 @@ key input.shuangpin_schema 0
 key input.smart_punctuation_direct_digit 0
 key input.smart_punctuation_direct_letter 0
 key input.smart_punctuation_repeat_to_chinese 0
-key input.smart_punctuation_space_convert 1
+key input.smart_punctuation_space_convert 0
 key input.wubi_code_hint 0
 key input.wubi_fifth_code_top_commit 1
 key input.wubi_four_code_auto_commit 1
@@ -2530,7 +2530,7 @@ key input.shuangpin_schema 0
 key input.smart_punctuation_direct_digit 0
 key input.smart_punctuation_direct_letter 0
 key input.smart_punctuation_repeat_to_chinese 0
-key input.smart_punctuation_space_convert 1
+key input.smart_punctuation_space_convert 0
 key input.wubi_code_hint 0
 key input.wubi_fifth_code_top_commit 1
 key input.wubi_four_code_auto_commit 1

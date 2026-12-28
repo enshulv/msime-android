@@ -15,6 +15,7 @@ section = "AI 联想"
 choices = [1, 3, 5, 10]
 summary = "只是告诉模型可以给几个，候选里最多显示一条"
 summary_en = "Only tells the model how many it may return. At most one is shown among the candidates"
+level = "search"
 
 [[setting]]
 key = "ai_assistant.candidate_position"
@@ -31,12 +32,16 @@ title = "AI 候选位置"
 page = "online"
 section = "AI 联想"
 labels = ["首页末位", "首选之后"]
+level = "advanced"
+order = 100
+summary = "首页末尾，或首选之后"
+summary_en = "End of the first page, or after the first candidate"
 
 [[setting]]
 key = "ai_assistant.enabled"
 title_en = "AI suggestions"
-section_en = "AI suggestions"
-summary_en = "Send the pinyin and the text recently committed in this field to the chosen provider and add one candidate"
+section_en = "Online candidates"
+summary_en = "Sends pinyin and recent text to the AI for one more candidate"
 notice_en = "The syllable-split pinyin, text recently committed in this field (up to 1024 bytes), the prompt and the number of candidates are sent to the chosen provider; a selector provider also receives the local candidates."
 storage = "ai_assistant.enabled"
 type = "bool"
@@ -46,9 +51,11 @@ secret = false
 offline = "false"
 title = "AI 联想"
 page = "online"
-section = "AI 联想"
-summary = "把拼音和本输入框里最近上屏的文字发给所选服务商，补一个候选"
+section = "联网候选"
+summary = "拼音和最近打的字发给 AI，补一个候选"
 notice = "分好音节的拼音、本输入框里最近上屏的文字（最多 1024 字节）、提示词和候选数量会发给所选服务商；选择器服务商另外收到本地候选词。"
+level = "basic"
+order = 20
 
 [[setting]]
 key = "ai_assistant.endpoint_custom"
@@ -191,6 +198,7 @@ title = "强制 JSON"
 page = "online"
 section = "AI 联想"
 labels = ["自动", "总是", "从不"]
+level = "search"
 
 [[setting]]
 key = "ai_assistant.model_custom"
@@ -311,53 +319,59 @@ title = "AI 模型：zhipu"
 
 [[setting]]
 key = "ai_assistant.prompt_custom_1"
-title_en = "Custom AI prompt 1 (empty uses the built-in default)"
-section_en = "AI prompts"
-summary_en = "Leave empty to use the built-in prompt"
+title_en = "AI prompt 1"
+section_en = "AI suggestions"
+summary_en = "Empty uses the built-in one"
 storage = "ai_assistant.prompt_custom_1"
 type = "string"
 default = ""
 scope = "service"
 secret = false
-title = "AI 自定义提示词 1（空串用内置默认）"
+title = "AI 提示词 1"
 page = "online"
-section = "AI 提示词"
-summary = "留空用内置默认提示词"
+section = "AI 联想"
+summary = "空着用内置的"
+level = "advanced"
+order = 120
 
 [[setting]]
 key = "ai_assistant.prompt_custom_2"
-title_en = "Custom AI prompt 2 (empty uses the built-in default)"
-section_en = "AI prompts"
-summary_en = "Leave empty to use the built-in prompt"
+title_en = "AI prompt 2"
+section_en = "AI suggestions"
+summary_en = "Empty uses the built-in one"
 storage = "ai_assistant.prompt_custom_2"
 type = "string"
 default = ""
 scope = "service"
 secret = false
-title = "AI 自定义提示词 2（空串用内置默认）"
+title = "AI 提示词 2"
 page = "online"
-section = "AI 提示词"
-summary = "留空用内置默认提示词"
+section = "AI 联想"
+summary = "空着用内置的"
+level = "advanced"
+order = 130
 
 [[setting]]
 key = "ai_assistant.prompt_custom_3"
-title_en = "Custom AI prompt 3 (empty uses the built-in default)"
-section_en = "AI prompts"
-summary_en = "Leave empty to use the built-in prompt"
+title_en = "AI prompt 3"
+section_en = "AI suggestions"
+summary_en = "Empty uses the built-in one"
 storage = "ai_assistant.prompt_custom_3"
 type = "string"
 default = ""
 scope = "service"
 secret = false
-title = "AI 自定义提示词 3（空串用内置默认）"
+title = "AI 提示词 3"
 page = "online"
-section = "AI 提示词"
-summary = "留空用内置默认提示词"
+section = "AI 联想"
+summary = "空着用内置的"
+level = "advanced"
+order = 140
 
 [[setting]]
 key = "ai_assistant.prompt_id"
 title_en = "AI prompt slot"
-section_en = "AI prompts"
+section_en = "AI suggestions"
 labels_en = ["Slot 1", "Slot 2", "Slot 3"]
 storage = "ai_assistant.prompt_id"
 type = "enum"
@@ -367,8 +381,12 @@ scope = "service"
 secret = false
 title = "AI 提示词槽位"
 page = "online"
-section = "AI 提示词"
+section = "AI 联想"
 labels = ["槽位 1", "槽位 2", "槽位 3"]
+level = "advanced"
+order = 110
+summary = "三个位置里选一个"
+summary_en = "Pick one of three slots"
 
 [[setting]]
 key = "ai_assistant.provider"
@@ -396,6 +414,7 @@ page = "online"
 section = "AI 联想"
 summary = "只对 DeepSeek 生效"
 labels = ["关闭", "低", "高", "最高"]
+level = "search"
 
 [[setting]]
 key = "ai_assistant.token_custom"
@@ -496,7 +515,7 @@ title = "AI 密钥：zhipu"
 [[setting]]
 key = "appearance.candidate_ai_badge_style"
 title_en = "AI candidate badge"
-section_en = "Candidates"
+section_en = "Candidate bar"
 labels_en = ["Robot 🤖", "Whale 🐳"]
 storage = "appearance.candidate_ai_badge_style"
 type = "enum"
@@ -506,14 +525,15 @@ scope = "app"
 secret = false
 title = "AI 候选徽标"
 page = "appearance"
-section = "候选"
+section = "候选条"
 labels = ["机器人 🤖", "鲸鱼 🐳"]
+level = "search"
 
 [[setting]]
 key = "general.cloud_candidates"
 title_en = "Cloud candidates"
-section_en = "Cloud candidates"
-summary_en = "Send the current pinyin or romaji to Google Input Tools and add one candidate"
+section_en = "Online candidates"
+summary_en = "Sends pinyin to Google for one more candidate"
 notice_en = "The pinyin or romaji of the current composition is sent to the Google Input Tools endpoint."
 storage = "general.cloud_candidates"
 type = "bool"
@@ -525,6 +545,8 @@ windows_default = true
 default_reason = "联网功能默认关闭"
 title = "云候选"
 page = "online"
-section = "云候选"
-summary = "把当前拼音或罗马字发给 Google 输入工具，补一个候选"
+section = "联网候选"
+summary = "拼音发给 Google，多给一个候选"
 notice = "当前组合换算出的拼音或罗马字会发给 Google 输入工具接口。"
+level = "basic"
+order = 10

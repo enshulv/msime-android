@@ -91,7 +91,6 @@ class CandidateView : View {
             page == 0 && candidates.isNotEmpty() -> 0
             else -> -1
         }
-    private var showComment = true
     var comment: (MsimeEngine.Candidate) -> String = { it.annotation }
     var onPageChanged: () -> Unit = {}
     var unnumberedFirst = false
@@ -167,7 +166,6 @@ class CandidateView : View {
 
     private fun readSettings(context: Context) {
         val settings = SettingsStore(context)
-        showComment = settings.showCandidateComment()
     }
 
     fun label(slot: Int): String? {
@@ -274,19 +272,17 @@ class CandidateView : View {
         val length = label.codePointCount(0, label.length)
         textPaint.textSize = minOf(sp(style.textSizeSp(length)), height * MAX_TEXT_ROW_SHARE)
         val usual = dp(CandidateStyle().textSizeSp(length))
-        if (showComment) {
-            val baseline = commentBaseline()
-            val center = height / 2f - dp(6f)
-            textPaint.textSize = textPaint.sizeAboveReading(
-                deepestReference(label),
-                regularTypeface,
-                center,
-                commentPaint,
-                baseline,
-                dp(1f),
-                usual
-            )
-        }
+        val baseline = commentBaseline()
+        val center = height / 2f - dp(6f)
+        textPaint.textSize = textPaint.sizeAboveReading(
+            deepestReference(label),
+            regularTypeface,
+            center,
+            commentPaint,
+            baseline,
+            dp(1f),
+            usual
+        )
         if (abs(textPaint.textSize - usual) < 0.5f) return dp(CELL_PADDING_DP)
         labelPaint.textSize = resources.smallTextSize(9f)
         return 2 * (dp(4f) + labelPaint.measureText(WIDEST_NUMBER) + dp(1f))
@@ -432,7 +428,7 @@ class CandidateView : View {
             val slot = RectF(left, 0f, right, h)
             slots.add(slot)
             val chosen = allIndex == pages.selected(highlighted)
-            val note = if (showComment && cellWidth > dp(48f)) comment(candidate) else ""
+            val note = if (cellWidth > dp(48f)) comment(candidate) else ""
             val hasComment = note.isNotEmpty()
             val look = chosenLook
             val touched = allIndex == pressedIndex || i == marked
@@ -509,7 +505,7 @@ class CandidateView : View {
         val hidden = withheldFromSpeech(context, secretField)
         val words = slots.take(shownCandidates.size).mapIndexed { i, slot ->
             val candidate = shownCandidates[i]
-            val note = if (showComment) comment(candidate) else ""
+            val note = comment(candidate)
             val said = listOf(candidate.label, note).filter { it.isNotEmpty() }.joinToString("，")
             SpokenNode(
                 bounds = slot,
