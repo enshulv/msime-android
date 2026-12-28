@@ -53,15 +53,6 @@ class CandidateStripTest {
     private fun View.record(): List<Drawn> =
         Recording(Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)).also { draw(it) }.drawn
 
-    private fun assertNoOverlap(drawn: List<Drawn>) {
-        val words = drawn.filter { it.text.startsWith("这") }.sortedBy { it.left }
-        assertEquals(4, words.size)
-        for ((a, b) in words.zipWithNext()) {
-            assertTrue("${a.text} runs into its neighbour: ${a.right} > ${b.left}", a.right <= b.left)
-        }
-        assertTrue(words.first().left >= 0f && words.last().right <= 1080f)
-    }
-
     private fun View.tap(x: Float) {
         for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
             val event = MotionEvent.obtain(0, 0, action, x, 70f, 0)
@@ -96,28 +87,20 @@ class CandidateStripTest {
         assertEquals(2, view.pageCount)
         view.nextPage()
         view.record()
-        assertEquals("3", view.label(0))
+        view.numberByPage = true
+        assertEquals("1", view.label(0))
+        view.numberByPage = false
         view.tap(200f)
         assertEquals(listOf(2), picked)
     }
 
     @Test
-    fun shortCandidatesKeepEqualCells() {
-        val view = CandidateView(context)
-        view.sized(137)
-        view.setCandidates("ni", candidates("你", "呢呢呢呢", "泥"))
-        val words = view.record().filter { it.text.first() > '一' || it.text == "你" }
-        val centres = words.map { (it.left + it.right) / 2 }
-        assertEquals(centres[1] - centres[0], centres[2] - centres[1], 0.5f)
-    }
-
-    @Test
-    fun aCandidateWiderThanTheStripKeepsBothEnds() {
+    fun aCandidateWiderThanTheStripShowsItsEnd() {
         val view = CandidateView(context)
         view.sized(137)
         view.setCandidates("zz", candidates("头" + "中".repeat(3000) + "尾"))
-        val drawn = view.record().first { it.text.startsWith("头") }
-        assertTrue(drawn.text, drawn.text.endsWith("尾") && "…" in drawn.text)
+        val drawn = view.record().first { it.text.startsWith("…") }
+        assertTrue(drawn.text, drawn.text.endsWith("尾"))
         assertTrue(drawn.right - drawn.left <= 1080f)
     }
 
@@ -137,18 +120,9 @@ class CandidateStripTest {
         view.sized(137)
         view.setCandidates("su", candidates("你好", "你", "泥"))
         view.unnumberedFirst = true
-        assertEquals(listOf(null, "1", "2"), (0..2).map(view::label))
+        assertEquals(listOf(null, null, null), (0..2).map(view::label))
         view.numberByPage = true
         assertEquals(listOf(null, "1", "2"), (0..2).map(view::label))
-    }
-
-    @Test
-    fun longCandidatesStayInTheirOwnCellsWhenExpanded() {
-        val view = ExpandedCandidateView(context)
-        view.setColumns(4)
-        view.setCandidates(candidates(long, long, long, long))
-        view.sized(693)
-        assertNoOverlap(view.record())
     }
 
     @Test

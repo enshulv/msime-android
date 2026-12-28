@@ -53,6 +53,7 @@ class CandidateLargeFontTest {
     private fun strip(size: Int): List<Drawn> {
         val view = CandidateView(context)
         view.style = CandidateStyle(fontSizeSp = size)
+        view.numberByPage = true
         view.setCandidates("nihao", candidates())
         return draw(view, 137)
     }

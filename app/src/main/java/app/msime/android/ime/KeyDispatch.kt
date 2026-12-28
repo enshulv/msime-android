@@ -81,7 +81,7 @@ class KeyDispatch(
 
             KeyAction.Space ->
                 if (gesture == KeyboardLayouts.ACTION_SWIPE_LEFT || gesture == KeyboardLayouts.ACTION_SWIPE_RIGHT) {
-                    input.swipeSpace(gesture == KeyboardLayouts.ACTION_SWIPE_RIGHT)
+                    if (!features.hearingSpace) input.swipeSpace(gesture == KeyboardLayouts.ACTION_SWIPE_RIGHT)
                 } else {
                     input.space()
                 }
@@ -96,6 +96,10 @@ class KeyDispatch(
 
             KeyAction.Symbols -> screen.openPanel(PanelTab.SYMBOL)
         }
+    }
+
+    override fun onHoldReleased(key: KeyboardLayouts.Key, cancelled: Boolean) {
+        if (key.action == KeyAction.Space) features.releaseSpace(cancelled)
     }
 
     override fun onHeightChanged() {
@@ -158,7 +162,7 @@ class KeyDispatch(
     }
 
     private fun holdFunction(key: KeyboardLayouts.Key): (() -> Unit)? = when (val pressed = key.action) {
-        KeyAction.Space -> menus::space
+        KeyAction.Space -> features::holdSpace
 
         KeyAction.Punctuation(',') -> menus::punctuation
 
@@ -182,13 +186,9 @@ class KeyDispatch(
     }
 
     private fun menuActions() = KeyMenus.Actions(
-        { languages.mode == MsimeEngine.MODE_CHINESE },
-        ::toggleLanguage,
         screen::openClipboard,
         screen::openEmoji,
         screen::openSymbols,
-        screen::hideKeyboard,
-        screen::openSettings,
         screen::openDictionary,
         { input.punctuation(it) },
         { languages.mode == MsimeEngine.MODE_JAPANESE }

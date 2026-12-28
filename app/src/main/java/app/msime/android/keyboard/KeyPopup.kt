@@ -96,6 +96,7 @@ class KeyPopup(private val overlay: PopupLayer) {
 
     fun showPreview(keyRectInOverlay: RectF, main: String?, sub: String?) {
         dismissAlt()
+        previewView?.removeCallbacks(hidePreview)
         val ctx = overlay.context
         val preview = previewView ?: PreviewView(ctx).also {
             previewView = it
@@ -119,8 +120,15 @@ class KeyPopup(private val overlay: PopupLayer) {
         preview.invalidate()
     }
 
+    private val hidePreview = Runnable { previewView?.visibility = View.GONE }
+
+    fun releasePreview() {
+        previewView?.postDelayed(hidePreview, PREVIEW_LINGER_MS)
+    }
+
     fun dismissPreview() {
-        previewView?.visibility = View.GONE
+        previewView?.removeCallbacks(hidePreview)
+        hidePreview.run()
     }
 
     fun showAltKeyboard(keyRectInOverlay: RectF, items: Array<String>?) {
@@ -453,6 +461,7 @@ class KeyPopup(private val overlay: PopupLayer) {
     }
 
     private companion object {
+        private const val PREVIEW_LINGER_MS = 70L
         const val OUTSIDE_CANCEL = -2
         const val RING_COLOR = 0x14000000
         const val SKIN_BOX_RADIUS_DP = 10f
