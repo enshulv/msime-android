@@ -92,7 +92,7 @@ class LoadingSpaceEnterTest {
         }.loaded()
 
         assertEquals(expected, harness.screen)
-        assertTrue(harness.edits.toString(), harness.entered())
+        assertFalse(harness.edits.toString(), harness.entered())
     }
 
     @Test

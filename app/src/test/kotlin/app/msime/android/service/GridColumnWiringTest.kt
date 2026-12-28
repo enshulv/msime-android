@@ -1,5 +1,6 @@
 package app.msime.android.service
 
+import android.text.InputType
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -23,11 +24,11 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class GridColumnWiringTest {
-    private fun nineKeys(): ServiceHarness {
+    private fun nineKeys(inputType: Int = InputType.TYPE_CLASS_TEXT): ServiceHarness {
         settingsPreferences().edit()
             .putInt(SettingKeys.AndroidKeyboardType.STORAGE, SettingsStore.KEYBOARD_9)
             .commit()
-        return ServiceHarness()
+        return ServiceHarness(inputType)
     }
 
     private val ServiceHarness.root: View
@@ -58,6 +59,39 @@ class GridColumnWiringTest {
         keyboard.digits("64")
         keyboard.pick("ni")
         assertEquals("ni", keyboard.engine.preedit())
+    }
+
+    @Test
+    fun retypeDropsTheWholeCompositionAndCommitsNothing() {
+        val keyboard = nineKeys()
+        keyboard.digits("64426")
+        keyboard.press(KeyAction.Retype)
+        assertFalse(keyboard.engine.composing())
+        assertEquals("", keyboard.screen)
+        assertEquals(emptyList<String>(), keyboard.committed)
+    }
+
+    @Test
+    fun theSameKeyTypesANewlineWhenNothingIsSpelledInAMultiLineField() {
+        val keyboard = nineKeys(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
+        keyboard.press(KeyAction.Retype)
+        assertEquals(listOf("\n"), keyboard.committed)
+    }
+
+    @Test
+    fun theSameKeyDoesNothingInASingleLineField() {
+        val keyboard = nineKeys()
+        keyboard.press(KeyAction.Retype)
+        assertEquals(emptyList<String>(), keyboard.committed)
+    }
+
+    @Test
+    fun theZeroKeyTypesAZeroWhenIdleAndChoosesTheFirstCandidateWhileComposing() {
+        val keyboard = nineKeys()
+        keyboard.press(KeyAction.Digit('0'))
+        keyboard.digits("64426")
+        keyboard.press(KeyAction.Digit('0'))
+        assertEquals(listOf("0", "你好"), keyboard.committed)
     }
 
     @Test
