@@ -26,6 +26,7 @@ _PERMIT_TAKEN = re.compile(r"\.\s*permit\s*\(\s*\)")
 _GATE_BUILT = re.compile(r"(?<!class )\bPrivacyGate\s*\(|::\s*PrivacyGate\b")
 _LEARNING = re.compile(r"\bOPT_LEARNING\b|\bsetOption\w*\s*\([^)]*\bAndroidLearning\b")
 _LEARNING_OWNERS = ("core/MsimeEngine", "ime/EngineConfigurator")
+_LOGS = re.compile(r"\bandroid\.util\.(?:Log\b|\*)|\bdata\.diagnostics\b|\bDiagnosticLog\b")
 _OUTSIDE = "<顶层>"
 _ENGINE_ROOT = "engine/src/"
 _ENGINE_GATE = "engine/include/msime/types/learning_permit.h"
@@ -310,6 +311,11 @@ def check(repo, layout, files, report, base=None):
         covered = layout.area(key) in whole
         if covered and key in exempt:
             report.note("%s 整包已登记，%s 的 exempt 条目可以删了" % (layout.area(key), key))
+        logged = _LOGS.search(text) if covered else None
+        if logged:
+            report.add("privacy", path, "整包登记的 %s 包用了日志（%s）" % (layout.area(key), logged.group()),
+                       "删掉，把失败交给调用方记。整包登记的包不逐个过目写盘函数，旧剪贴板、旧用户词或密钥写进日志后会随"
+                       "使用者导出的日志带出去，没有别的检查会拦", source.line_of(text, logged.start()))
         seen = _check_writers(path, key, text, exempt.get(key, Counter()), spreading, None if covered else report)
         registrations.judge(key, seen, report)
         for pattern, allowed, problem, fix in (

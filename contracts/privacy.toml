@@ -20,11 +20,6 @@ functions = ["onCreate"]
 why = "调试构建的识别评测页，写评测结果"
 
 [[exempt]]
-file = "upgrade/LegacyCleanup"
-functions = ["removeReleasedData"]
-why = "把旧版已经存下的回复模板改名留在本机，不含新输入"
-
-[[exempt]]
 file = "clipboard/ClipboardHistory"
 functions = ["setLimit", "remove", "setPinned", "clear", "adopt", "persist"]
 why = "改条数、删除、置顶、清空已有条目；新增条目只走要许可的 add；adopt、persist 搬旧版已经存下的数据，不含新输入"
@@ -290,66 +285,23 @@ functions = ["adopt", "persist"]
 why = "搬旧版已经存下的数据，不含新输入"
 
 [[exempt]]
-file = "upgrade/DurableFiles"
-functions = ["writeWholeDurably"]
-why = "搬旧版已经存下的数据，不含新输入"
-
-[[exempt]]
-file = "upgrade/LegacyDatabase"
-functions = ["readingCopy"]
-why = "搬旧版已经存下的数据，不含新输入"
-
-[[exempt]]
-file = "upgrade/SwitchedOffDictionaries"
-functions = ["writeSeedText"]
-why = "搬旧版已经存下的数据，不含新输入"
-
-[[exempt]]
-file = "upgrade/LegacyUpgrade"
-functions = ["retry", "forgiveAfterUpdate", "reopenFailed", "abandon", "importSettings", "importUsage", "prepare", "step", "step", "seal", "stage", "bringClipboard", "forsake", "settleHelpcodeCopies"]
-why = "搬旧版已经存下的数据，不含新输入"
-
-[[exempt]]
-file = "upgrade/MigrationAttempts"
-functions = ["newBuild", "forgiveAll", "resume", "enter", "skip", "forget"]
-why = "搬旧版已经存下的数据，不含新输入"
-
-[[exempt]]
-file = "skin/SkinLibrary"
-functions = ["list", "design", "current", "save", "rename", "delete", "export", "exportAll", "importAll", "keep", "copyTo", "importFrom"]
-why = "皮肤库：皮肤页的改名、删除、导入、导出、旧版搬迁和应用备份；存的是配色与照片设计，不是输入框里打的内容。list、design、current 只在索引损坏时重建索引"
-
-[[exempt]]
 file = "home/SkinBackup"
 functions = ["export"]
 why = "把皮肤库复制到备份的临时目录，不是输入框里打的内容"
 
 [[exempt]]
-file = "skin/SkinChoice"
-functions = ["choose", "forget", "adopt", "settler"]
-why = "皮肤页上点的选用与删除、旧版选用的搬迁、恢复备份时的选用，不是输入框里打的内容"
-
-[[exempt]]
-file = "packs/PackArchive"
-functions = ["extract"]
-why = "解开使用者选的插件包"
-
-[[exempt]]
-file = "packs/PackFileSystem"
-functions = ["copyTree", "syncTree", "writeDurably"]
-why = "插件包文件的复制与落盘"
-
-[[exempt]]
-file = "packs/PackStates"
-functions = ["read", "update"]
-why = "插件包的启用与次序"
-
-[[exempt]]
-file = "packs/PackStore"
-functions = ["commit", "stage", "listing", "installed", "enabled", "remove", "reorder", "adopt", "undo"]
-why = "安装、删除、搬迁插件包，都由使用者发起或搬旧版已存的数据"
-
-[[exempt]]
 file = "home/PackImport"
 functions = ["stagePack"]
 why = "把使用者选的插件包复制到缓存里解开"
+
+[[exempt_package]]
+package = "upgrade"
+why = "搬旧版已经存下的数据，收不到新输入；经手旧剪贴板、旧用户词和密钥：联网与取密钥明文另有检查拦，整包登记的包不许用日志"
+
+[[exempt_package]]
+package = "skin"
+why = "皮肤库与皮肤选用：存的是配色与照片设计，不是输入框里打的内容"
+
+[[exempt_package]]
+package = "packs"
+why = "使用者选来安装、删除、排序的插件包，不是输入框里打的内容"

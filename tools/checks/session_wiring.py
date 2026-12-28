@@ -10,7 +10,7 @@ _MEMBER_DEFINED = re.compile(r"(?m)^(?:[^\s;=(){}#][^;=(){}\n]*?)?\bSession::~?\
 _STATE_BRANCHES_KEPT = 1
 _C_API = ("engine/src/capi.cpp", "engine/src/capi/")
 _C_API_DECLARED = "engine/include/msime/capi.h"
-_C_API_STATE_BRANCHES_KEPT = {"engine/src/capi.cpp": 3, "engine/src/capi/english.cpp": 1,
+_C_API_STATE_BRANCHES_KEPT = {"engine/src/capi.cpp": 2, "engine/src/capi/english.cpp": 1,
                               "engine/src/capi/leave.cpp": 4, "engine/src/capi/zhuyin.cpp": 1}
 _GUIDE_NAMED = re.compile(r"\bGuide\s*::")
 
