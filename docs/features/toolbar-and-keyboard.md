@@ -307,7 +307,7 @@
 | `android.keyboard_type` | 枚举（存整数 0–3） | `full` | `full`、`nine`、`fourteen`、`eighteen` | 26 键、九宫格、14 键、18 键 |
 | `android.keyboard_height_percent` | 整数（百分比） | 0 | 0–60 | 0 为自动；设置页给自动、30、35、40、45、50 |
 | `android.expanded_grid_columns` | 整数 | 4 | 3–6 | 展开候选网格的列数 |
-| `android.show_candidate_comment` | 布尔 | 开 | | 关时不显示候选注释 |
+| `android.show_candidate_comment` | 布尔 | 关 | | 关时候选下方不重复标拼音，别的小字照常 |
 | `android.swipe_symbol_direction` | 枚举（存整数 0–2） | `down` | `off`、`down`、`up` | `off` 时滑动字母键不出符号 |
 | `android.space_swipe_cursor` | 布尔 | 开 | | 组字时左右翻页，空闲时移动光标 |
 | `android.keep_uppercase` | 布尔 | 关 | | 开时 Shift 切到大写后保持 |
