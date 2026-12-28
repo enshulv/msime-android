@@ -1,0 +1,32 @@
+name: branch-check
+on:
+  push:
+    branches: ["check/**"]
+permissions:
+  contents: read
+jobs:
+  heavy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@94baf225fe0a508e581a564467443d0e2379123b
+      - run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "cmake;3.22.1" >/dev/null
+      - run: |
+          export E2E_IMAGE_NAME="system-images;android-34;default;x86_64"
+          test -e /dev/kvm && sudo chmod a+rw /dev/kvm
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "emulator" "$E2E_IMAGE_NAME" >/dev/null
+          export E2E_IMAGE="$E2E_IMAGE_NAME" E2E_MEMORY=4096 E2E_CORES=4
+          bash gradlew assembleDebug --console=plain -q && bash gradlew --stop
+          export ANDROID_HOME
+          rc=0; bash tests/e2e/emulator.sh bash -c 'python3 -u tests/e2e/run.py --adb "$ANDROID_HOME/platform-tools/adb" --apk app/build/outputs/apk/debug/app-debug.apk --cases tests/e2e/cases_shots237.py --out build/shots' || rc=$?
+          for f in $(find build/shots -name "*.png" | grep -E "/(light|dark|land)-[^/]*$"); do base64 -w 2000 $f | sed "s/^/IMG|$(basename $f .png)|/"; done
+          exit $rc

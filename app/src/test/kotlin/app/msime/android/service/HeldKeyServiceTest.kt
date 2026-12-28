@@ -147,10 +147,10 @@ class HeldKeyServiceTest {
         assertHoldIsATap(KeyAction.ModeLetters) { ServiceHarness(InputType.TYPE_CLASS_NUMBER) }
 
     @Test
-    fun theHeldNineKeyZeroTypesASpace() = assertHoldIsATap(KeyAction.Digit('0'), chosen(SettingsStore.KEYBOARD_9))
+    fun theHeldNineKeyZeroTypesAZero() = assertHoldIsATap(KeyAction.Digit('0'), chosen(SettingsStore.KEYBOARD_9))
 
     @Test
-    fun theHeldNineKeyZeroAfterAMarkSpacesAsATapDoes() = assertHoldIsATap(KeyAction.Digit('0')) {
+    fun theHeldNineKeyZeroAfterAMarkTypesAsATapDoes() = assertHoldIsATap(KeyAction.Digit('0')) {
         chosen(SettingsStore.KEYBOARD_9)().also { it.press(KeyAction.Digit('1')) }
     }
 
