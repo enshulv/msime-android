@@ -28,6 +28,7 @@ import app.msime.android.R
 import app.msime.android.core.MsimeEngine
 import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
+import kotlin.math.ceil
 
 class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
     View(context, attrs) {
@@ -46,6 +47,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     private var colorIcon = 0
     private var colorHighlight = 0
     private var colorBar = 0
+    private var colorChosen = 0
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -80,7 +82,14 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     val pages: CandidatePages
         get() = pagesNumberedFrom(0)
 
-    fun pagesNumberedFrom(unnumbered: Int) = CandidatePages.uniform(candidates.size, pageSize, unnumbered)
+    fun pagesNumberedFrom(unnumbered: Int) = CandidatePages(candidates.size, unnumbered) { start, _ -> fitting(start) }
+
+    private val fitted = HashMap<Int, Int>()
+
+    private fun fitting(start: Int): Int {
+        if (width == 0 || height == 0) return pageSize
+        return fitted.getOrPut(start) { tilesFrom(start, gridArea()).size }
+    }
     val pageLength: Int
         get() = pageSize
     val currentPage: Int
@@ -97,6 +106,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     var style = CandidateStyle()
         set(value) {
             field = value
+            fitted.clear()
             invalidate()
         }
 
@@ -158,6 +168,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         linePaint.color = colorDivider
         headerPaint.color = colorBar
         loadFonts(context)
+        fitted.clear()
         invalidate()
     }
 
@@ -170,6 +181,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         colorDivider = pal.divider
         colorIcon = pal.candidateText
         colorHighlight = pal.keyPressHighlight
+        colorChosen = chosenInk(pal)
         chosenLook = ChosenLook.of(context)
     }
 
@@ -196,6 +208,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
             shownRows = ROWS
         }
         pageSize = shownColumns * shownRows
+        fitted.clear()
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -210,6 +223,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
             page = 0
         }
         candidates = list ?: ArrayList()
+        fitted.clear()
         if (pages.start(page) == null) page = 0
         spoken.changed()
         invalidate()
@@ -245,12 +259,13 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     val pageCount: Int
         get() = maxOf(1, pages.count)
 
-    fun visibleCandidates(): List<MsimeEngine.Candidate> = candidates.drop(page * pageSize).take(pageSize)
+    fun visibleCandidates(): List<MsimeEngine.Candidate> =
+        pages.let { candidates.subList(it.startOf(page), it.end(page)) }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val asked = MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY
-        val height = if (sideways && asked) MeasureSpec.getSize(heightMeasureSpec) else Math.round(dp(264f))
+        val height = if (asked) MeasureSpec.getSize(heightMeasureSpec) else Math.round(dp(264f))
         setMeasuredDimension(width, height)
     }
 
@@ -277,77 +292,127 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
             )
             return
         }
+        for (tile in tilesFrom(pages.startOf(page), grid)) drawTile(canvas, tile, grid)
+    }
+
+    private fun gridArea(): RectF = if (sideways) {
+        RectF(dp(PAGING_COLUMN), 0f, width - dp(KEY_COLUMN), height.toFloat())
+    } else {
+        RectF(0f, dp(HEADER) + maxOf(1f, dp(1f)), width.toFloat(), height.toFloat())
+    }
+
+    private fun tilesFrom(start: Int, grid: RectF): List<Tile> {
         val cellW = grid.width() / shownColumns
         val cellH = grid.height() / shownRows
-        val start = pages.startOf(page)
-        val end = pages.end(page)
-        for (i in start until end) {
-            val local = i - start
-            val row = local / shownColumns
-            val col = local % shownColumns
-            val left = grid.left + col * cellW
-            val top = grid.top + row * cellH
-            val cell = RectF(left, top, grid.left + (col + 1) * cellW, grid.top + (row + 1) * cellH)
-            cells.add(cell)
-            cellIndices.add(i)
-            val candidate = candidates[i]
-            val chosen = i == pages.selected(highlighted)
-            val look = chosenLook
-            if (look != null) {
-                val box = RectF(cell)
-                box.inset(dp(2f), dp(2f))
-                look.paint(canvas, box, chosen, i == pressedIndex, dp(8f), dp(6f))
-            } else if (i == pressedIndex || i == highlighted || (chosen && style.firstBackground)) {
-                paint.color = ColorUtils.compositeColors(colorHighlight, colorBg)
-                canvas.drawRect(cell, paint)
-            }
-            textPaint.color = style.textColor(chosen, look?.takeIf { chosen }?.text ?: colorText)
-            textPaint.typeface = if (i == 0 || (look != null && chosen)) medium else regular
-            var textSize = 18f
-            val len = candidate.label.codePointCount(0, candidate.label.length)
-            if (len >= 6) {
-                textSize = 12f
-            } else if (len >= 5) {
-                textSize = 14f
-            } else if (len >= 4) {
-                textSize = 16f
-            }
-            textPaint.textSize = minOf(sp(style.scaledSp(textSize)), cellH * MAX_TEXT_CELL_SHARE)
-            val note = if (showComment) comment(candidate) else ""
-            val hasComment = note.isNotEmpty()
+        return flowTiles(start, candidates.size, shownColumns, shownRows) { sizeOf(it, cellW, cellH) }
+    }
+
+    private fun prepareText(index: Int, cellH: Float) {
+        textPaint.typeface = if (index == 0) medium else regular
+        textPaint.textSize = minOf(sp(style.scaledSp(TEXT_SP)), cellH * MAX_TEXT_CELL_SHARE)
+        if (!showComment) return
+        subPaint.typeface = regular
+        subPaint.textSize = resources.smallTextSize(9f)
+        textPaint.textSize = textPaint.sizeAboveReading(
+            deepestReference(candidates[index].label),
+            regular,
+            cellH / 2f - dp(6f),
+            subPaint,
+            cellH - dp(5f),
+            dp(1f),
+            dp(TEXT_SP)
+        )
+    }
+
+    private fun lineHeight(): Float = textPaint.fontMetrics.let { it.descent - it.ascent }
+
+    private fun noteRoom(index: Int): Float =
+        if (showComment && comment(candidates[index]).isNotEmpty()) dp(NOTE_ROOM) else 0f
+
+    private fun sizeOf(index: Int, cellW: Float, cellH: Float): TileSize {
+        prepareText(index, cellH)
+        val label = candidates[index].label
+        val wanted = textPaint.measureText(label) + dp(CELL_PADDING)
+        if (wanted <= cellW * shownColumns) {
+            return TileSize(ceil(wanted / cellW).toInt().coerceIn(1, shownColumns), 1)
+        }
+        val tall = lines(label, cellW * shownColumns - dp(CELL_PADDING)).size * lineHeight() + noteRoom(index)
+        return TileSize(shownColumns, ceil(tall / cellH).toInt().coerceIn(1, shownRows))
+    }
+
+    private fun lines(text: String, width: Float): List<String> {
+        val lines = ArrayList<String>()
+        var from = 0
+        while (from < text.length) {
+            var count = maxOf(1, textPaint.breakText(text, from, text.length, true, width, null))
+            if (Character.isHighSurrogate(text[from + count - 1])) count += if (count > 1) -1 else 1
+            lines.add(text.substring(from, from + count))
+            from += count
+        }
+        return lines
+    }
+
+    private fun shownLines(index: Int, width: Float, height: Float): List<String> {
+        val label = candidates[index].label
+        if (textPaint.measureText(label) <= width) return listOf(label)
+        val all = lines(label, width)
+        val room = maxOf(1, ((height - noteRoom(index)) / lineHeight()).toInt())
+        if (all.size <= room) return all
+        val kept = all.takeLast(room)
+        return listOf(textPaint.keepingTail(label.dropLast(kept.drop(1).sumOf { it.length }), width)) + kept.drop(1)
+    }
+
+    private fun drawTile(canvas: Canvas, tile: Tile, grid: RectF) {
+        val i = tile.index
+        val cellW = grid.width() / shownColumns
+        val cellH = grid.height() / shownRows
+        val left = grid.left + tile.column * cellW
+        val top = grid.top + tile.row * cellH
+        val cell = RectF(
+            left,
+            top,
+            grid.left + (tile.column + tile.size.columns) * cellW,
+            grid.top + (tile.row + tile.size.rows) * cellH
+        )
+        cells.add(cell)
+        cellIndices.add(i)
+        val candidate = candidates[i]
+        val chosen = i == pages.selected(highlighted)
+        val look = chosenLook
+        if (look != null) {
+            val box = RectF(cell)
+            box.inset(dp(2f), dp(2f))
+            look.paint(canvas, box, chosen, i == pressedIndex, dp(8f), dp(6f))
+        } else if (i == pressedIndex || i == highlighted || (chosen && style.firstBackground)) {
+            paint.color = ColorUtils.compositeColors(colorHighlight, colorBg)
+            canvas.drawRect(cell, paint)
+        }
+        val note = if (showComment) comment(candidate) else ""
+        prepareText(i, cellH)
+        val theme = if (chosen) look?.text ?: colorChosen else colorText
+        textPaint.color = style.textColor(chosen, theme)
+        if (look != null && chosen) textPaint.typeface = medium
+        val room = cell.width() - dp(CELL_PADDING)
+        val lines = shownLines(i, room, cell.height())
+        val tfm = textPaint.fontMetrics
+        var cy = cell.centerY() - (tfm.ascent + tfm.descent) / 2f - (lines.size - 1) * lineHeight() / 2f
+        if (note.isNotEmpty()) cy -= dp(6f)
+        for (line in lines) {
+            canvas.drawText(line, cell.centerX(), cy, textPaint)
+            cy += lineHeight()
+        }
+        if (note.isNotEmpty()) {
             subPaint.typeface = regular
             subPaint.textSize = resources.smallTextSize(9f)
-            val noteBaseline = cell.bottom - dp(5f)
-            if (showComment) {
-                val center = cell.centerY() - dp(6f)
-                textPaint.textSize =
-                    textPaint.sizeAboveReading(
-                        deepestReference(candidate.label),
-                        regular,
-                        center,
-                        subPaint,
-                        noteBaseline,
-                        dp(1f),
-                        dp(textSize)
-                    )
-            }
-            val tfm = textPaint.fontMetrics
-            var cy = cell.centerY() - (tfm.ascent + tfm.descent) / 2f
-            if (hasComment) cy -= dp(6f)
-            val room = cellW - dp(8f)
-            val shownText = textPaint.fit(candidate.label, room, resources.smallTextSize(12f))
-            canvas.drawText(shownText, cell.centerX(), cy, textPaint)
-            if (hasComment) {
-                subPaint.color = colorComment
-                val comment = subPaint.fit(note, room, subPaint.textSize)
-                canvas.drawText(comment, cell.centerX(), noteBaseline, subPaint)
-            }
+            subPaint.color = colorComment
+            val shownNote = subPaint.fit(note, room, subPaint.textSize)
+            canvas.drawText(shownNote, cell.centerX(), cell.bottom - dp(5f), subPaint)
         }
     }
 
     private fun drawHeader(canvas: Canvas): RectF {
         val w = width.toFloat()
-        val headerH = dp(42f)
+        val headerH = dp(HEADER)
         canvas.drawRect(0f, 0f, w, headerH, headerPaint)
         canvas.drawRect(0f, headerH, w, headerH + maxOf(1f, dp(1f)), linePaint)
 
@@ -361,7 +426,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         singleRect.set(right - btn * 1.4f, 0f, right, headerH)
         drawSingleToggle(canvas)
         drawPageNumber(canvas, dp(4f) + btn * 1.5f, headerH / 2f)
-        return RectF(0f, headerH + maxOf(1f, dp(1f)), w, height.toFloat())
+        return gridArea()
     }
 
     private fun drawSideColumns(canvas: Canvas): RectF {
@@ -384,7 +449,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         singleRect.set(0f, 0f, left - line, maxOf(dp(TAPPABLE), h / 2f))
         drawSingleToggle(canvas)
         drawPageNumber(canvas, left / 2f, if (singleCharacters == null) h / 2f else h * 3f / 4f)
-        return RectF(left, 0f, right, h)
+        return gridArea()
     }
 
     private fun drawButtons(canvas: Canvas) {
@@ -576,6 +641,10 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         const val KEY_COLUMN = 64f
         const val UPRIGHT_WIDTH = 411f
         const val MAX_TEXT_CELL_SHARE = 0.65f
+        const val HEADER = 42f
+        const val TEXT_SP = 18f
+        const val CELL_PADDING = 8f
+        const val NOTE_ROOM = 11f
         const val BUTTON_NONE = 0
         const val BUTTON_PREV = 1
         const val BUTTON_NEXT = 2

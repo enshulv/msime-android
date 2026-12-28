@@ -1,0 +1,162 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ */
+package app.msime.android.keyboard
+
+import android.graphics.RectF
+import android.view.MotionEvent
+import android.view.View
+import kotlin.math.max
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+private const val STEP = 4
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h800dp-mdpi")
+class KeyHitAreaTest {
+    private val layouts = mapOf(
+        "qwerty" to KeyboardLayout.QWERTY,
+        "semicolon" to KeyboardLayout.QWERTY_SEMICOLON,
+        "romaji" to KeyboardLayout.ROMAJI,
+        "jis" to KeyboardLayout.JIS,
+        "nine" to KeyboardLayout.NINE_KEY,
+        "zhuyin" to KeyboardLayout.ZHUYIN,
+        "datetime" to KeyboardLayout.DATE_TIME,
+        "numbers" to KeyboardLayout.NUMBERS,
+        "number page" to KeyboardLayout.NUMBER_PAGE,
+        "number field" to KeyboardLayout.FIELD_NUMBER,
+        "phone field" to KeyboardLayout.FIELD_PHONE,
+        "datetime field" to KeyboardLayout.FIELD_DATETIME,
+        "fourteen" to KeyboardLayout.FOURTEEN_KEY,
+        "eighteen" to KeyboardLayout.EIGHTEEN_KEY
+    )
+
+    private class Board(val view: KeyboardView, val typed: MutableList<KeyboardLayouts.Key>) {
+        @Suppress("UNCHECKED_CAST")
+        private fun <T> field(name: String): T =
+            KeyboardView::class.java.getDeclaredField(name).also { it.isAccessible = true }.get(view) as T
+
+        val rows: List<List<KeyboardLayouts.Key>> get() = field("rows")
+        val cells: List<List<RectF>> get() = field("keyRects")
+
+        fun faces(): List<RectF> {
+            val face = KeyboardView::class.java.getDeclaredMethod(
+                "appearanceRect",
+                RectF::class.java,
+                RectF::class.java
+            )
+                .also { it.isAccessible = true }
+            return cells.flatten().map { RectF().also { out -> face.invoke(view, it, out) } }
+        }
+
+        fun tap(x: Float, y: Float): KeyboardLayouts.Key? {
+            typed.clear()
+            for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+                val event = MotionEvent.obtain(0, 0, action, x, y, 0)
+                view.onTouchEvent(event)
+                event.recycle()
+            }
+            return typed.singleOrNull()
+        }
+    }
+
+    private fun board(layout: KeyboardLayout, width: Int = 411, leading: Float = 0f): Board {
+        val typed = mutableListOf<KeyboardLayouts.Key>()
+        val view = KeyboardView(RuntimeEnvironment.getApplication())
+        view.setLayout(layout)
+        view.leadingFraction = leading
+        view.setListener(object : KeyboardView.Listener {
+            override fun onKey(key: KeyboardLayouts.Key, action: Int) {
+                typed.add(key)
+            }
+
+            override fun onHeightChanged() = Unit
+        })
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        )
+        view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+        return Board(view, typed)
+    }
+
+    private fun dead(board: Board, from: Int = 0): List<String> = (from until board.view.width step STEP).flatMap { x ->
+        (0 until board.view.height step STEP).mapNotNull { y ->
+            "$x,$y".takeIf { board.tap(x.toFloat(), y.toFloat()) == null }
+        }
+    }
+
+    private fun everyPointHitsAKey(width: Int) {
+        for ((name, layout) in layouts) {
+            val board = board(layout, width)
+            assertEquals(name, emptyList<String>(), dead(board).take(5))
+            val last = board.view.width - 1f
+            val bottom = board.view.height - 1f
+            assertEquals(name, board.rows.last().last(), board.tap(last, bottom))
+        }
+    }
+
+    @Test
+    fun everyPointOfEveryKeyboardHitsAKey() = everyPointHitsAKey(411)
+
+    @Test
+    @Config(qualifiers = "zh-rCN-w891dp-h411dp-land-mdpi")
+    fun everyPointOfEveryLandscapeKeyboardHitsAKey() = everyPointHitsAKey(891)
+
+    @Test
+    fun theKeyboardBesideTheReadingColumnHasNoDeadPointEither() {
+        val board = board(KeyboardLayout.NINE_KEY, leading = 0.15f)
+        assertEquals(emptyList<String>(), dead(board, from = 64).take(5))
+        assertEquals(null, board.tap(10f, 100f))
+    }
+
+    private fun distance(cell: RectF, x: Float, y: Float): Float {
+        val dx = max(max(cell.left - x, x - cell.right), 0f)
+        val dy = max(max(cell.top - y, y - cell.bottom), 0f)
+        return dx * dx + dy * dy
+    }
+
+    @Test
+    fun aPointBetweenKeysGoesToTheNearestOne() {
+        val board = board(KeyboardLayout.QWERTY)
+        val (q, w) = board.cells[0]
+        val between = (q.right + w.left) / 2
+        assertEquals(board.rows[0][0], board.tap(between - 1f, q.centerY()))
+        assertEquals(board.rows[0][1], board.tap(between + 1f, q.centerY()))
+        val below = board.cells[1][0]
+        assertEquals(board.rows[0][1], board.tap(w.centerX(), w.bottom + 1f))
+        assertEquals(board.rows[1][0], board.tap(below.centerX(), below.top - 1f))
+    }
+
+    @Test
+    fun theBlankEndsOfARowBelongToItsFirstAndLastKeys() {
+        val board = board(KeyboardLayout.QWERTY)
+        val row = board.cells[1]
+        for (y in listOf(row[0].top + 1f, row[0].centerY(), row[0].bottom - 1f)) {
+            assertEquals(board.rows[1].first(), board.tap(0f, y))
+            assertEquals(board.rows[1].last(), board.tap(board.view.width - 1f, y))
+        }
+    }
+
+    @Test
+    fun noKeyIsNearerThanTheOneThatAnswersInsideTheKeys() {
+        val board = board(KeyboardLayout.QWERTY)
+        val faces = board.faces()
+        val keys = board.rows.flatten()
+        val left = board.cells[1].first().left.toInt()
+        val right = board.cells[1].first().right.toInt() * 8
+        for (x in left until right step STEP) {
+            for (y in 0 until board.view.height - 5 step STEP) {
+                val nearest = faces.minOf { distance(it, x.toFloat(), y.toFloat()) }
+                val answered = keys.indexOf(board.tap(x.toFloat(), y.toFloat()))
+                assertEquals("$x,$y", nearest, distance(faces[answered], x.toFloat(), y.toFloat()), 0.01f)
+            }
+        }
+    }
+}
