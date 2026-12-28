@@ -1,33 +1,39 @@
 [[setting]]
 key = "aliyun_mt.secret_id"
 title_en = "Alibaba Cloud AccessKey ID"
-section_en = "Translation service credentials"
+section_en = "Translation keys"
 type = "string"
 default = ""
 scope = "service"
 secret = true
 title = "阿里云 AccessKey ID"
 page = "online"
-section = "翻译服务凭据"
-order = 23
+section = "翻译密钥"
+order = 90
+level = "basic"
+summary = "控制台里的 AccessKey ID"
+summary_en = "AccessKey ID from the console"
 
 [[setting]]
 key = "aliyun_mt.secret_key"
 title_en = "Alibaba Cloud AccessKey Secret"
-section_en = "Translation service credentials"
+section_en = "Translation keys"
 type = "string"
 default = ""
 scope = "service"
 secret = true
 title = "阿里云 AccessKey Secret"
 page = "online"
-section = "翻译服务凭据"
-order = 24
+section = "翻译密钥"
+order = 100
+level = "basic"
+summary = "AccessKey Secret，与 ID 成对"
+summary_en = "AccessKey Secret, paired with the ID"
 
 [[setting]]
 key = "bilibili_translate.model"
 title_en = "Bilibili translation model"
-section_en = "Translation service credentials"
+section_en = "Translation"
 labels_en = ["Index-Translate-2B", "Index-Translate-9B", "Index-Translate-35B-A3B"]
 storage = "bilibili_translate.model"
 type = "enum"
@@ -37,27 +43,33 @@ scope = "service"
 secret = false
 title = "哔哩哔哩翻译模型"
 page = "online"
-section = "翻译服务凭据"
-order = 29
+section = "翻译"
+order = 90
 labels = ["Index-Translate-2B", "Index-Translate-9B", "Index-Translate-35B-A3B"]
+level = "advanced"
+summary = "越大越慢"
+summary_en = "Larger is slower"
 
 [[setting]]
 key = "custom_translation.api_key"
 title_en = "Self-hosted translation key"
-section_en = "Translation service credentials"
+section_en = "Translation keys"
 type = "string"
 default = ""
 scope = "service"
 secret = true
 title = "自建翻译密钥"
 page = "online"
-section = "翻译服务凭据"
-order = 28
+section = "翻译密钥"
+order = 140
+level = "basic"
+summary = "接口不要密钥就空着"
+summary_en = "Leave empty if the service needs none"
 
 [[setting]]
 key = "custom_translation.endpoint"
 title_en = "Self-hosted translation endpoint"
-section_en = "Translation service credentials"
+section_en = "Translation keys"
 storage = "custom_translation.endpoint"
 type = "string"
 default = ""
@@ -65,13 +77,16 @@ scope = "service"
 secret = false
 title = "自建翻译接口地址"
 page = "online"
-section = "翻译服务凭据"
-order = 27
+section = "翻译密钥"
+order = 130
+level = "basic"
+summary = "你自己的翻译接口"
+summary_en = "Your own translation service"
 
 [[setting]]
 key = "general.candidate_translation_phonetics"
 title_en = "Phonetics on translations of Chinese candidates"
-section_en = "Translation display"
+section_en = "Translation"
 storage = "general.candidate_translation_phonetics"
 type = "bool"
 default = false
@@ -79,13 +94,16 @@ scope = "service"
 secret = false
 title = "中文候选译文带音标"
 page = "online"
-section = "翻译显示"
-order = 12
+section = "翻译"
+order = 60
+level = "advanced"
+summary = "中文词的英译后带音标"
+summary_en = "Phonetics after the English of a Chinese word"
 
 [[setting]]
 key = "general.candidate_translation_show_pos"
 title_en = "Part of speech on translations of Chinese candidates"
-section_en = "Translation display"
+section_en = "Translation"
 storage = "general.candidate_translation_show_pos"
 type = "bool"
 default = true
@@ -93,15 +111,15 @@ scope = "service"
 secret = false
 title = "中文候选译文带词性"
 page = "online"
-section = "翻译显示"
-order = 10
+section = "翻译"
 summary = "只影响带词性的译文，如自定义翻译、在线翻译和少数内置常用词释义；其余内置释义不带词性"
 summary_en = "Only affects translations that carry a part of speech, such as custom and online ones and a few built-in common words; other built-in glosses have none"
+level = "search"
 
 [[setting]]
 key = "general.candidate_translation_single_sense"
 title_en = "Only the first sense for Chinese candidates"
-section_en = "Translation display"
+section_en = "Translation"
 storage = "general.candidate_translation_single_sense"
 type = "bool"
 default = false
@@ -109,8 +127,11 @@ scope = "service"
 secret = false
 title = "中文候选只显示第一义项"
 page = "online"
-section = "翻译显示"
-order = 11
+section = "翻译"
+order = 40
+level = "advanced"
+summary = "译文只留第一个意思"
+summary_en = "Show only the first meaning"
 
 [[setting]]
 key = "general.candidate_translations"
@@ -125,12 +146,15 @@ offline = "false"
 title = "中文候选译文"
 page = "online"
 section = "候选翻译"
-order = 1
+order = 40
+level = "basic"
+summary = "中文候选旁显示译文"
+summary_en = "Show translations beside Chinese candidates"
 
 [[setting]]
 key = "general.english_candidate_phonetics"
 title_en = "Phonetics on English candidates"
-section_en = "Translation display"
+section_en = "Translation"
 storage = "general.english_candidate_phonetics"
 type = "bool"
 default = false
@@ -138,13 +162,16 @@ scope = "service"
 secret = false
 title = "英文候选音标"
 page = "online"
-section = "翻译显示"
-order = 15
+section = "翻译"
+order = 70
+level = "advanced"
+summary = "英文候选显示音标"
+summary_en = "Show phonetics for English candidates"
 
 [[setting]]
 key = "general.english_candidate_translation_show_pos"
 title_en = "Part of speech on English candidate glosses"
-section_en = "Translation display"
+section_en = "Translation"
 storage = "general.english_candidate_translation_show_pos"
 type = "bool"
 default = true
@@ -152,15 +179,15 @@ scope = "service"
 secret = false
 title = "英文候选释义带词性"
 page = "online"
-section = "翻译显示"
-order = 13
+section = "翻译"
 summary = "只影响带词性的译文，如自定义翻译、在线翻译；内置释义不带词性"
 summary_en = "Only affects translations that carry a part of speech, such as custom and online ones; built-in glosses have none"
+level = "search"
 
 [[setting]]
 key = "general.english_candidate_translation_single_sense"
 title_en = "Only the first sense for English candidates"
-section_en = "Translation display"
+section_en = "Translation"
 storage = "general.english_candidate_translation_single_sense"
 type = "bool"
 default = false
@@ -168,8 +195,11 @@ scope = "service"
 secret = false
 title = "英文候选只显示第一义项"
 page = "online"
-section = "翻译显示"
-order = 14
+section = "翻译"
+order = 50
+level = "advanced"
+summary = "释义只留第一个意思"
+summary_en = "Show only the first meaning"
 
 [[setting]]
 key = "general.english_candidate_translations"
@@ -184,38 +214,47 @@ offline = "false"
 title = "英文候选释义"
 page = "online"
 section = "候选翻译"
-order = 2
+order = 50
+level = "basic"
+summary = "英文候选旁显示释义"
+summary_en = "Show meanings beside English candidates"
 
 [[setting]]
 key = "niutrans.apikey"
 title_en = "Niutrans API Key"
-section_en = "Translation service credentials"
+section_en = "Translation keys"
 type = "string"
 default = ""
 scope = "service"
 secret = true
 title = "小牛 API Key"
 page = "online"
-section = "翻译服务凭据"
-order = 26
+section = "翻译密钥"
+order = 120
+level = "basic"
+summary = "与 App ID 成对"
+summary_en = "Paired with the App ID"
 
 [[setting]]
 key = "niutrans.app_id"
 title_en = "Niutrans App ID"
-section_en = "Translation service credentials"
+section_en = "Translation keys"
 type = "string"
 default = ""
 scope = "service"
 secret = true
 title = "小牛 App ID"
 page = "online"
-section = "翻译服务凭据"
-order = 25
+section = "翻译密钥"
+order = 110
+level = "basic"
+summary = "小牛翻译后台获取"
+summary_en = "From the Niutrans console"
 
 [[setting]]
 key = "tencent_tmt.region"
 title_en = "Tencent Cloud region"
-section_en = "Translation service credentials"
+section_en = "Translation"
 storage = "tencent_tmt.region"
 type = "string"
 default = "ap-guangzhou"
@@ -223,39 +262,48 @@ scope = "service"
 secret = false
 title = "腾讯云地域"
 page = "online"
-section = "翻译服务凭据"
-order = 22
+section = "翻译"
+order = 80
+level = "advanced"
+summary = "出厂广州，一般不改"
+summary_en = "Guangzhou by default, rarely changed"
 
 [[setting]]
 key = "tencent_tmt.secret_id"
 title_en = "Tencent Cloud SecretId"
-section_en = "Translation service credentials"
+section_en = "Translation keys"
 type = "string"
 default = ""
 scope = "service"
 secret = true
 title = "腾讯云 SecretId"
 page = "online"
-section = "翻译服务凭据"
-order = 20
+section = "翻译密钥"
+order = 70
+level = "basic"
+summary = "腾讯云控制台里获取"
+summary_en = "From the Tencent Cloud console"
 
 [[setting]]
 key = "tencent_tmt.secret_key"
 title_en = "Tencent Cloud SecretKey"
-section_en = "Translation service credentials"
+section_en = "Translation keys"
 type = "string"
 default = ""
 scope = "service"
 secret = true
 title = "腾讯云 SecretKey"
 page = "online"
-section = "翻译服务凭据"
-order = 21
+section = "翻译密钥"
+order = 80
+level = "basic"
+summary = "SecretKey，与 SecretId 成对"
+summary_en = "SecretKey, paired with the SecretId"
 
 [[setting]]
 key = "tencent_tmt.target_language"
 title_en = "Target language for Chinese candidates"
-section_en = "Candidate translation"
+section_en = "Translation"
 labels_en = ["English", "French", "Japanese", "Spanish", "Russian", "German", "Korean", "Thai", "Vietnamese", "Italian"]
 storage = "tencent_tmt.target_language"
 type = "enum"
@@ -265,15 +313,18 @@ scope = "service"
 secret = false
 title = "中文候选目标语种"
 page = "online"
-section = "候选翻译"
-order = 5
+section = "翻译"
+order = 20
 labels = ["英语", "法语", "日语", "西班牙语", "俄语", "德语", "韩语", "泰语", "越南语", "意大利语"]
+level = "advanced"
+summary = "选目标语言"
+summary_en = "Language to translate into"
 
 [[setting]]
 key = "translation.english_provider"
 title_en = "Online translation service for English candidates"
-section_en = "Candidate translation"
-summary_en = "With an online service chosen, candidates that need translating are sent to it"
+section_en = "Translation"
+summary_en = "Who to ask when there is no local meaning"
 labels_en = ["No online translation", "Bilibili", "Tencent Cloud", "Alibaba Cloud", "Niutrans", "Self-hosted endpoint", "AI service"]
 storage = "translation.english_provider"
 type = "enum"
@@ -286,15 +337,16 @@ windows_default = "bilibili"
 default_reason = "联网功能默认关闭"
 title = "英文候选在线翻译服务"
 page = "online"
-section = "候选翻译"
-order = 4
+section = "翻译"
+order = 10
 labels = ["不在线翻译", "哔哩哔哩", "腾讯云", "阿里云", "小牛翻译", "自建接口", "AI 服务"]
-summary = "选了在线服务后，需要翻译的候选会发给它"
+summary = "本地没有释义时问哪个服务"
+level = "advanced"
 
 [[setting]]
 key = "translation.english_target_language"
 title_en = "Target language for English candidates"
-section_en = "Candidate translation"
+section_en = "Translation"
 labels_en = ["Chinese", "French", "Japanese", "Spanish", "Russian", "German", "Korean", "Thai", "Vietnamese", "Italian"]
 storage = "translation.english_target_language"
 type = "enum"
@@ -304,15 +356,18 @@ scope = "service"
 secret = false
 title = "英文候选目标语种"
 page = "online"
-section = "候选翻译"
-order = 6
+section = "翻译"
+order = 30
 labels = ["中文", "法语", "日语", "西班牙语", "俄语", "德语", "韩语", "泰语", "越南语", "意大利语"]
+level = "advanced"
+summary = "选目标语言"
+summary_en = "Language to translate into"
 
 [[setting]]
 key = "translation.provider"
 title_en = "Online translation service for Chinese candidates"
 section_en = "Candidate translation"
-summary_en = "With an online service chosen, candidates that need translating are sent to it"
+summary_en = "Who to ask when there is no local translation"
 labels_en = ["No online translation", "Bilibili", "Tencent Cloud", "Alibaba Cloud", "Niutrans", "Self-hosted endpoint", "AI service"]
 storage = "translation.provider"
 type = "enum"
@@ -326,6 +381,7 @@ default_reason = "联网功能默认关闭"
 title = "中文候选在线翻译服务"
 page = "online"
 section = "候选翻译"
-order = 3
+order = 60
 labels = ["不在线翻译", "哔哩哔哩", "腾讯云", "阿里云", "小牛翻译", "自建接口", "AI 服务"]
-summary = "选了在线服务后，需要翻译的候选会发给它"
+summary = "本地没有译文时问哪个服务"
+level = "basic"
