@@ -75,5 +75,13 @@ class QuickModeEnterServiceTest {
     }
 
     @Test
-    fun enterOnAnOrdinaryCompositionStillReachesTheApplication() = enterAfterTyping(ServiceHarness(), "nihao")
+    fun enterOnAPinyinCompositionCommitsTheLettersAndKeepsTheKey() {
+        val keyboard = ServiceHarness()
+        keyboard.type("nihao")
+
+        keyboard.press(KeyAction.Enter)
+
+        assertEquals(listOf("nihao"), keyboard.committed)
+        assertFalse(keyboard.edits.contains(enterKey))
+    }
 }

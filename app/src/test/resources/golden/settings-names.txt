@@ -23,7 +23,7 @@ swipe_symbol_direction
 space_swipe_cursor
 keep_uppercase
 expanded_grid_columns
-show_candidate_comment
+candidate_reading_note
 stats_chars
 stats_keys
 stats_ms

@@ -18,7 +18,9 @@ import app.msime.android.credentials.CredentialStatus
 import app.msime.android.credentials.CredentialVault
 import app.msime.android.data.CustomTranslations
 import app.msime.android.data.SourceUse
+import app.msime.android.data.isSpelledReading
 import app.msime.android.data.usedAs
+import app.msime.android.engine.loadsCodeTable
 import app.msime.android.engine.simplifiedText
 import app.msime.android.keyboard.CandidateView
 import app.msime.android.keyboard.ExpandedCandidateView
@@ -209,9 +211,18 @@ class TranslationFeature(
 
     private fun comment(candidate: MsimeEngine.Candidate): String {
         if (candidate.source.usedAs(SourceUse.MADE_BY_APP)) return candidate.annotation
+        val note = noteOf(candidate)
         val translation = translator.annotations(listOf(candidate.visible())).single()
-        return translation?.comment(candidate.annotation) ?: candidate.annotation
+        return translation?.comment(note) ?: note
     }
+
+    private fun noteOf(candidate: MsimeEngine.Candidate): String {
+        val note = candidate.annotation
+        val repeatsTyping = isSpelledReading(note, candidate.source) && !settings.showCandidateComment() && !codeHint()
+        return if (repeatsTyping) "" else note
+    }
+
+    private fun codeHint(): Boolean = engine().scheme.loadsCodeTable && settings.read(SettingKeys.InputWubiCodeHint)
 
     private fun simplified(text: String): String {
         val traditional =
