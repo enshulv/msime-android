@@ -149,6 +149,7 @@ def _bounds(node):
 
 
 FORMER_TITLES = {"input.japanese_edit_by_kana": ("日语按假名编辑",)}
+DICTIONARY_ENTRY = ("词库与短语", "用户词库与短语")
 
 
 def setting_title(key):
@@ -686,20 +687,17 @@ class Session:
             raise Failure(f"stored {anchor}", wanted, actual)
         self.shot(f"setting-{anchor}")
 
-    def menu_item(self, text):
+    def menu_item(self, *texts):
         self.toolbar("menu")
         self.wait_text("收起")
-        self._tap_node(self.scroll_to(text))
+        self._tap_node(self.scroll_to(*texts))
         self._nodes = {}
 
     def add_phrase(self, code, text):
-        self.menu_item("词库与短语")
-        self.wait_text("词库与短语")
+        self.menu_item(*DICTIONARY_ENTRY)
+        wait_for("dictionary page", self.add_entry_button)
         self.dictionary_tab("快捷短语")
-        def add():
-            return next((n for n in self.dump().iter("node")
-                         if n.get("package") == PACKAGE and n.get("content-desc") == "新增词条"), None)
-        self._tap_node(wait_for("add entry button", add))
+        self._tap_node(wait_for("add entry button", self.add_entry_button))
         with self.plain_keyboard():
             for index, value in ((1, code), (0, text)):
                 self._tap_node(wait_for("phrase fields", self.entry_fields)[index])
@@ -713,6 +711,10 @@ class Session:
                        for n in self.dump().iter("node"))
         wait_for(f"phrase {code} listed", listed)
         self.shot("phrase-added")
+
+    def add_entry_button(self):
+        return next((n for n in self.dump().iter("node")
+                     if n.get("package") == PACKAGE and n.get("content-desc") == "新增词条"), None)
 
     def dictionary_tab(self, label):
         for _ in range(4):

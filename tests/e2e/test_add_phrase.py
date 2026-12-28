@@ -70,8 +70,8 @@ class Session(driver.Session):
     def dump(self):
         return driver.ET.fromstring(self.device.page())
 
-    def menu_item(self, text):
-        self.opened = text
+    def menu_item(self, *texts):
+        self.opened = texts
 
     def shot(self, name):
         self.shots.append(name)

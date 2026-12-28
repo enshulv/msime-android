@@ -39,7 +39,7 @@ class SliderRow(
     private val names: ScaleNames
 ) : LinearLayout(context) {
     private val restore = MaterialButton(context, null, androidx.appcompat.R.attr.borderlessButtonStyle)
-    private val bar = SteppedSeekBar(context, ::step)
+    private val bar = SeekBar(context)
     private var tracking = false
     private var chosen = default
 
@@ -49,6 +49,7 @@ class SliderRow(
         addView(header(context))
         bar.max = SliderScale.MAX
         colour(context)
+        stepByKeysAndScreenReader()
         bar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
                 if (fromUser) moved(progress)
@@ -185,27 +186,26 @@ class SliderRow(
         }
     }
 
-    private class SteppedSeekBar(context: Context, private val step: (Int) -> Unit) : SeekBar(context) {
-        override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean {
-            val direction = when (action) {
-                AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> 1
-                AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> -1
-                else -> return super.performAccessibilityAction(action, arguments)
+    private fun stepByKeysAndScreenReader() {
+        bar.accessibilityDelegate = object : View.AccessibilityDelegate() {
+            override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean {
+                val direction = when (action) {
+                    AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> 1
+                    AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> -1
+                    else -> return super.performAccessibilityAction(host, action, args)
+                }
+                if (host.isEnabled) step(direction)
+                return host.isEnabled
             }
-            if (!isEnabled) return false
-            step(direction)
-            return true
         }
-
-        override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
-            val direction = when (keyCode) {
+        bar.setOnKeyListener { _, code, event ->
+            val direction = when (code) {
                 KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_PLUS, KeyEvent.KEYCODE_EQUALS -> 1
                 KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MINUS -> -1
-                else -> return super.onKeyDown(keyCode, event)
+                else -> 0
             }
-            if (!isEnabled) return super.onKeyDown(keyCode, event)
-            step(direction)
-            return true
+            if (direction != 0 && event.action == KeyEvent.ACTION_DOWN) step(direction)
+            direction != 0
         }
     }
 }
