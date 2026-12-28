@@ -51,11 +51,11 @@ appearance.candidate_ai_badge_style robot robot,whale
 appearance.candidate_window_preedit_shuangpin_quanpin false
 appearance.candidate_window_preedit_style pinyin pinyin,empty
 appearance.english_font 
+appearance.field_preedit_style pinyin raw,pinyin,empty
 appearance.first_candidate_background false
 appearance.first_candidate_text_color auto
 appearance.font Noto Sans SC
 appearance.font_size 20
-appearance.inline_preedit_style raw raw,pinyin,empty
 appearance.settings_traditional false
 appearance.theme_mode system system,light,dark
 appearance.theme_settings follow follow,light,dark

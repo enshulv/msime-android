@@ -5,7 +5,7 @@
 package app.msime.android.keyboard
 
 object PunctuationMarks {
-    val BUBBLE = listOf('\\', '?', '!', ':', ';', '^', '_', '`', '<', '>', '"', '(', ')')
+    val BUBBLE = listOf('?', '!', ',', '\\', ':', ';', '^', '_', '"', '(', ')', '<')
 
     private val BUBBLE_ONLY_FACES = mapOf('^' to "……", '_' to "——", '`' to "·", '"' to "“”")
 

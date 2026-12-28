@@ -401,7 +401,7 @@ class InputController(
     fun delete(action: Int) {
         if (closed) return
         if (!engine().composing()) {
-            erase()
+            if (action != KeyboardLayouts.ACTION_SWIPE_LEFT) erase()
             return
         }
         if (action == KeyboardLayouts.ACTION_SWIPE_LEFT) {
@@ -415,7 +415,8 @@ class InputController(
     fun typedWithoutEngine(key: KeyAction, gesture: Int): Boolean {
         when {
             key is KeyAction.Direct -> editor.commit(key.char.toString())
-            key == KeyAction.Delete -> editor.deleteCharacter()
+            key is KeyAction.Literal && gesture == KeyboardLayouts.ACTION_TAP -> editor.commit(key.text)
+            key == KeyAction.Delete && gesture != KeyboardLayouts.ACTION_SWIPE_LEFT -> editor.deleteCharacter()
             gesture != KeyboardLayouts.ACTION_TAP -> return false
             key == KeyAction.Space -> editor.commit(" ")
             key == KeyAction.Enter -> editor.enter()

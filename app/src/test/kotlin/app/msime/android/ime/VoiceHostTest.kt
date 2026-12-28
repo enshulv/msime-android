@@ -119,6 +119,30 @@ class VoiceHostTest {
     private fun key(code: Int) = host.key(KeyEvent(KeyEvent.ACTION_DOWN, code))
 
     @Test
+    fun holdingSpaceRecordsOnlyOnceVoiceIsSetUpAndReleasingEndsIt() {
+        startTyping()
+        allowMicrophone()
+        host.holdSpace()
+        assertFalse(host.hearingSpace)
+
+        switchOn()
+        host.holdSpace()
+        assertTrue(host.hearingSpace)
+
+        host.releaseSpace(cancelled = false)
+        assertFalse(host.hearingSpace)
+    }
+
+    @Test
+    fun holdingSpaceWithoutTheMicrophonePermissionAsksForNothing() {
+        switchOn()
+        startTyping()
+        host.holdSpace()
+        assertFalse(host.hearingSpace)
+        assertNull(shadowOf(application).nextStartedActivity)
+    }
+
+    @Test
     fun theToolbarButtonShowsOnlyWhileVoiceIsOn() {
         startTyping()
         assertEquals(0, microphones().size)
