@@ -138,7 +138,7 @@ j [nihaoshij|nihaoshij] 1 b1cca257e2dcb049 ~ 你好是/quanpin/nihaoshi/8
 i [ni_hao_shi_ji|nihaoshiji] 13 d69a751ff782e675 ~ 你好实际/sentence//10 ~ 你哈哦实际/sentence//10 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/5 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2
 e [ni_hao_shi_jie|nihaoshijie] 15 7b52cc136523aaee ~ 你好世界/sentence//11 ~ 你好是饥饿/sentence//11 ~ 你哈哦世界/sentence//11 ~ 你哈哦是饥饿/sentence//11 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/5 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2
 S [ni_hao_shi_jie_S|nihaoshijies] 89 c84d8da873a33280 ~ 縌/quanpin/ni/2 ~ 你好世界/sentence//12 ~ 你好是饥饿/sentence//12 ~ 你哈哦世界/sentence//12 ~ 你哈哦是饥饿/sentence//12 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/5 ~ 泥/quanpin/ni/2
-select 0 => 縌
+select 0 => 
   [hao_shi_jie|haoshijie] 21 c05bda5a807f36f3 ~ 好世界/sentence//9 ~ 好是饥饿/sentence//9 ~ 哈哦世界/sentence//9 ~ 哈哦是饥饿/sentence//9 ~ 好/quanpin/hao/3 ~ 哈/quanpin/ha/2 ~ 号/quanpin/hao/3 ~ 好事/quanpin/haoshi/6
 user
 ## helpcode removed

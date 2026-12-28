@@ -20,6 +20,7 @@ import app.msime.android.engine.keyedText
 import app.msime.android.engine.leave
 import app.msime.android.engine.moveCaret
 import app.msime.android.engine.moveGridCaret
+import app.msime.android.engine.pickedText
 import app.msime.android.engine.pressPunctuation
 import app.msime.android.engine.punctuationDeleted
 import app.msime.android.engine.punctuationSpace
@@ -252,7 +253,11 @@ class InputController(
             paired = pairingWanted() && editor.textAfter(1) != null
         )
         val composing = engine().composing()
-        val leading = if (composing) engine().candidates().getOrNull(highlight)?.text else null
+        val leading = if (composing) {
+            engine().candidates().getOrNull(highlight)?.let { engine().pickedText() + it.text }
+        } else {
+            null
+        }
         val edit = engine().pressPunctuation(
             ascii,
             if (composing) "" else editor.textBefore(CONTEXT)?.plus(drained),
@@ -337,28 +342,39 @@ class InputController(
 
     fun leaveForSwitch() = leaveSpelling(Departure.INPUT_SWITCHED)
 
-    fun startOver() {
+    fun startOver(restarting: Boolean) {
         if (editor.composingHere) leaveForSwitch()
-        engine().newInput()
+        val stranded = engine().newInput()
+        if (restarting && stranded.isNotEmpty()) keepPicked(stranded)
+    }
+
+    private fun keepPicked(picked: String) {
+        if (!editor.holds(picked)) return commitFromEngine(picked)
+        editor.kept(picked)
+        host.committed(picked)
     }
 
     fun selectHan(index: Int, last: Boolean) {
         disarm()
-        recordSelection(index)
         commitFromEngine(engine().selectHan(index, last))
+        recordCommittedSelection(index)
         host.refresh()
     }
 
     fun select(index: Int) {
-        recordSelection(index)
         commitFromEngine(engine().select(index))
+        recordCommittedSelection(index)
         host.refresh()
+    }
+
+    private fun recordCommittedSelection(index: Int) {
+        if (engine().pickedText().isEmpty()) recordSelection(index)
     }
 
     fun replaceComposition(text: String) {
         disarm()
-        engine().leave(Departure.REPLACED)
-        commitFromEngine(text)
+        val picked = engine().leave(Departure.REPLACED).text
+        commitFromEngine(picked + text)
         host.refresh()
     }
 
@@ -405,7 +421,7 @@ class InputController(
             return
         }
         if (action == KeyboardLayouts.ACTION_SWIPE_LEFT) {
-            engine().leave(Departure.CANCELLED)
+            commitFromEngine(engine().leave(Departure.CANCELLED).text)
         } else {
             engine().backspace()
         }
@@ -505,19 +521,41 @@ class InputController(
     ) {
         if (!engine().composing()) return
         val discard = settings.read(SettingKeys.InputDiscardSpellingOnBlur)
+        val picked = engine().pickedText()
         val left = engine().leave(departure)
+        var placed = false
+        var counted = false
         when {
-            discard || left.dropsShown -> editor.discardComposing()
-            editor.showsSpelling(left.spelled) -> editor.respell(left.spelled, selection, composingStart)
-            editor.composingHere -> editor.respell(left.text, selection, composingStart)
-            departure == Departure.INPUT_SWITCHED && left.text.isNotEmpty() -> editor.commit(left.text)
+            left.dropsShown -> editor.discardComposing()
+
+            discard && picked.isEmpty() -> editor.discardComposing()
+
+            discard -> {
+                counted = editor.commit(spaced(picked))
+                placed = counted
+            }
+
+            editor.showsSpelling(left.spelled) -> placed = editor.respell(left.spelled, selection, composingStart)
+
+            editor.composingHere -> placed = editor.respell(left.text, selection, composingStart)
+
+            departure == Departure.INPUT_SWITCHED && left.text.isNotEmpty() -> {
+                counted = editor.commit(left.text)
+                placed = counted
+            }
         }
         editor.finishComposing()
+        if (picked.isEmpty()) return
+        if (!placed) return keepPicked(picked)
+        if (!counted) editor.kept(picked)
+        host.committed(picked)
     }
 
     private fun abandonSpelling() {
+        val picked = engine().pickedText()
         editor.finishComposing()
         engine().leave(Departure.FIELD_LEFT)
+        if (picked.isNotEmpty()) keepPicked(picked)
     }
 
     private fun written() {
@@ -595,6 +633,6 @@ class InputController(
 internal fun MsimeEngine.spaceChoosing(chose: () -> Unit): String {
     val offered = candidates().isNotEmpty()
     val text = space()
-    if (offered && (text.isNotEmpty() || !zhuyinActive())) chose()
+    if (offered && (text.isNotEmpty() || !zhuyinActive()) && pickedText().isEmpty()) chose()
     return text
 }

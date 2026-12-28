@@ -100,26 +100,40 @@ class EditorGateway(
         composingLength = 0
     }
 
-    fun respell(letters: String, selection: IntRange?, composingStart: Int) {
-        val target = connection()?.takeIf { composingHere } ?: return
-        if (letters.isEmpty() || letters == composed) return
+    fun respell(letters: String, selection: IntRange?, composingStart: Int): Boolean {
+        val target = connection()?.takeIf { composingHere } ?: return false
+        if (letters.isEmpty()) return false
+        if (letters == composed) return true
         target.beginBatchEdit()
-        if (selection ==
-            null
-        ) {
+        val placed = if (selection == null) {
             respellBeforeCursor(target, letters)
         } else {
             respellAt(target, letters, selection, composingStart)
+            true
         }
         target.endBatchEdit()
+        return placed
     }
 
-    private fun respellBeforeCursor(target: InputConnection, letters: String) {
+    private fun respellBeforeCursor(target: InputConnection, letters: String): Boolean {
         target.finishComposingText()
         val before = target.getTextBeforeCursor(composed.length, 0)?.toString()
-        if (before != null && !before.equals(composed, ignoreCase = true)) return
+        if (before != null && !before.equals(composed, ignoreCase = true)) return false
         target.deleteSurroundingText(composed.length, 0)
         target.commitText(letters, 1)
+        return true
+    }
+
+    fun holds(text: String): Boolean {
+        val target = connection() ?: return false
+        val around = target.getTextBeforeCursor(HELD_WINDOW, 0)?.toString().orEmpty() +
+            target.getTextAfterCursor(HELD_WINDOW, 0)?.toString().orEmpty()
+        return text in around
+    }
+
+    fun kept(text: String) {
+        written = text
+        onCommitted(text)
     }
 
     private fun respellAt(target: InputConnection, letters: String, selection: IntRange, composingStart: Int) {
@@ -210,5 +224,6 @@ class EditorGateway(
 
     private companion object {
         const val CHARACTER_WINDOW = 64
+        const val HELD_WINDOW = 512
     }
 }

@@ -270,13 +270,13 @@ e [shi_jie|shijie] 17 086070a2db242809 ~ 世界/quanpin/shijie/6 ~ 时节/quanpi
 <empty 0
 ## partial nihaoshijie
 nihaoshijie [ni_hao_shi_jie|nihaoshijie] 15 7b52cc136523aaee ~ 你好世界/sentence//11 ~ 你好是饥饿/sentence//11 ~ 你哈哦世界/sentence//11 ~ 你哈哦是饥饿/sentence//11 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/5 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2
-select 4 => 你
+select 4 => 
   [hao_shi_jie|haoshijie] 21 c05bda5a807f36f3 ~ 好世界/sentence//9 ~ 好是饥饿/sentence//9 ~ 哈哦世界/sentence//9 ~ 哈哦是饥饿/sentence//9 ~ 好/quanpin/hao/3 ~ 哈/quanpin/ha/2 ~ 号/quanpin/hao/3 ~ 好事/quanpin/haoshi/6
-select 4 => 好
+select 4 => 
   [shi_jie|shijie] 17 086070a2db242809 ~ 世界/quanpin/shijie/6 ~ 时节/quanpin/shijie/6 ~ 师姐/quanpin/shijie/6 ~ 视界/quanpin/shijie/6 ~ 是饥饿/sentence//6 ~ 是/quanpin/shi/3 ~ 实际/quanpin/shiji/5 ~ 时/quanpin/shi/3
-select 5 => 是
+select 5 => 
   [jie|jie] 39 26a4d407eea839b4 ~ 姐/quanpin/jie/3 ~ 借/quanpin/jie/3 ~ 饥饿/quanpin/jie/3 ~ 接/quanpin/jie/3 ~ 结/quanpin/jie/3 ~ 解/quanpin/jie/3 ~ 节/quanpin/jie/3 ~ 界/quanpin/jie/3
-select 33 => 及
+select 33 => 
   [e|e] 24 53bab3a89e7900bb ~ 额/quanpin/e/1 ~ 俄/quanpin/e/1 ~ 呃/quanpin/e/1 ~ 恶/quanpin/e/1 ~ 饿/quanpin/e/1 ~ 鹅/quanpin/e/1 ~ 厄/quanpin/e/1 ~ 鳄/quanpin/e/1
 user
 nihaoshijie [ni_hao_shi_jie|nihaoshijie] 15 7b52cc136523aaee ~ 你好世界/sentence//11 ~ 你好是饥饿/sentence//11 ~ 你哈哦世界/sentence//11 ~ 你哈哦是饥饿/sentence//11 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/5 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2
@@ -339,11 +339,11 @@ n [zhong_hua_ren_min|zhonghuarenmin] 12 6a441bebe8fd6357 ~ 中华人民/sentence
 <empty 0
 ## partial woxiangni
 woxiangni [wo_xiang_ni|woxiangni] 14 b680a86f0c5cb72a ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2
-select 3 => 我
+select 3 => 
   [xiang_ni|xiangni] 18 efdacf90b553ca57 ~ 想你/quanpin/xiangni/7 ~ 香腻/quanpin/xiangni/7 ~ 像你/quanpin/xiangni/7 ~ 向你/quanpin/xiangni/7 ~ 先给你/jianpin//7 ~ 系昂你/sentence//7 ~ 想/quanpin/xiang/5 ~ 系/quanpin/xi/2
-select 6 => 想
+select 6 => 
   [ni|ni] 24 ce4ae14e90187895 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2 ~ 匿/quanpin/ni/2
-select 0 => 你
+select 0 => 我想你
   [|] 0 14650fb0739d0383
 user
 woxiangni [wo_xiang_ni|woxiangni] 14 b680a86f0c5cb72a ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我洗昂你/sentence//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2
@@ -392,13 +392,13 @@ o [wei_xiao|weixiao] 20 1304cc1681543626 ~ 微笑/quanpin/weixiao/7 ~ 微小/qua
 <empty 0
 ## partial womenshizhongguoren
 womenshizhongguoren [wo_men_shi_zhong_guo_ren|womenshizhongguoren] 10 b041e8f3d87bf860 ~ 我们是中国人/sentence//19 ~ 我们是中古哦人/sentence//19 ~ 我/quanpin/wo/2 ~ 我们/quanpin/women/5 ~ 握/quanpin/wo/2 ~ 我们是/quanpin/womenshi/8 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2
-select 2 => 我
+select 2 => 
   [men_shi_zhong_guo_ren|menshizhongguoren] 8 2ac6461789107eb1 ~ 门是中国人/sentence//17 ~ 门是中古哦人/sentence//17 ~ 门/quanpin/men/3 ~ 们/quanpin/men/3 ~ 闷/quanpin/men/3 ~ 焖/quanpin/men/3 ~ 扪/quanpin/men/3 ~ 門/quanpin/men/3
-select 2 => 门
+select 2 => 
   [shi_zhong_guo_ren|shizhongguoren] 16 f43504ed27bdcf9f ~ 是中国人/quanpin//14 ~ 是中国人就转/completion//14 ~ 是中古哦人/sentence//14 ~ 是/quanpin/shi/3 ~ 时/quanpin/shi/3 ~ 始终/quanpin/shizhong/8 ~ 是中国/quanpin//11 ~ 十/quanpin/shi/3
-select 3 => 是
+select 3 => 
   [zhong_guo_ren|zhongguoren] 10 6a87c897ee149cd4 ~ 中国人/quanpin//11 ~ 中古哦人/sentence//11 ~ 中/quanpin/zhong/5 ~ 中国/quanpin/zhongguo/8 ~ 种/quanpin/zhong/5 ~ 重/quanpin/zhong/5 ~ 众/quanpin/zhong/5 ~ 终/quanpin/zhong/5
-select 2 => 中
+select 2 => 
   [guo_ren|guoren] 17 7584c8004e7caf7b ~ 国人/quanpin/guoren/6 ~ 过人/quanpin/guoren/6 ~ 果仁/quanpin/guoren/6 ~ 国仁/quanpin/guoren/6 ~ 股哦人/sentence//6 ~ 过/quanpin/guo/3 ~ 股/quanpin/gu/2 ~ 国/quanpin/guo/3
 user
 womenshizhongguoren [wo_men_shi_zhong_guo_ren|womenshizhongguoren] 10 b041e8f3d87bf860 ~ 我们是中国人/sentence//19 ~ 我们是中古哦人/sentence//19 ~ 我/quanpin/wo/2 ~ 我们/quanpin/women/5 ~ 握/quanpin/wo/2 ~ 我们是/quanpin/womenshi/8 ~ 沃/quanpin/wo/2 ~ 卧/quanpin/wo/2

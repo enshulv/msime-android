@@ -191,7 +191,8 @@ class KeyboardScreen(
         val preedit = shownPreedit(engine, settings)
         val composing = engine.composing()
         if (composing) {
-            editor.compose(preeditStyle.inline(languages.mode, preedit.keys, preedit.inline))
+            val inline = preeditStyle.inline(languages.mode, preedit.keys, preedit.inline)
+            editor.compose(inline.ifEmpty { preedit.picked })
         } else {
             editor.settleComposing()
         }

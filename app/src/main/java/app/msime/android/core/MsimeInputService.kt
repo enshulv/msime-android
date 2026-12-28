@@ -219,7 +219,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
         InputFeedbacks.syncSystemPrefs(this)
         WindowInsetsRules.prepareForTyping(window?.window, screen.root)
         if (!hardwareSurface.keepingComposition) {
-            engine?.let { input.startOver() }
+            engine?.let { input.startOver(restarting) }
             if (load.ready) preferences.apply()
         }
         screen.hidePanel()
@@ -254,7 +254,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
         languages.enter(isPasswordField(inputType), restarting, privacy.permit(), attribute?.packageName)
         if (!hardwareSurface.keepingComposition) {
             hardware.start(attribute?.packageName)
-            engine?.let { input.startOver() }
+            engine?.let { input.startOver(restarting) }
         }
         preferences.applyMode()
         screen.update()

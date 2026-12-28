@@ -59,13 +59,13 @@ p [uijp|uijp] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shi
 <empty 0
 ## partial nihcuijp
 nihcuijp [nihcuijp|nihcuijp] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
-select 1 => 你
+select 1 => 
   [hcuijp|hcuijp] 11 2eb4c2575fd191e5 ~ 好世界/sentence//6 ~ 好/quanpin/hao/2 ~ 号/quanpin/hao/2 ~ 好事/quanpin/haoshi/4 ~ 好使/quanpin/haoshi/4 ~ 豪/quanpin/hao/2 ~ 毫/quanpin/hao/2 ~ 耗时/quanpin/haoshi/4
-select 1 => 好
+select 1 => 
   [uijp|uijp] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
-select 4 => 是
+select 4 => 
   [jp|jp] 24 f6175ce6a828b7e8 ~ 姐/quanpin/jie/2 ~ 借/quanpin/jie/2 ~ 接/quanpin/jie/2 ~ 结/quanpin/jie/2 ~ 解/quanpin/jie/2 ~ 节/quanpin/jie/2 ~ 界/quanpin/jie/2 ~ 届/quanpin/jie/2
-select 0 => 姐
+select 0 => 你好是姐
   [|] 0 14650fb0739d0383
 user ni'hao'shi'jie:你好是姐:10000
 nihcuijp [nihcuijp|nihcuijp] 12 05d09ad5313a5cf8 ~ 你好是姐/user//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
@@ -164,13 +164,13 @@ x [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shi
 <empty 0
 ## partial nihkuijx
 nihkuijx [nihkuijx|nihkuijx] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
-select 1 => 你
+select 1 => 
   [hkuijx|hkuijx] 11 2eb4c2575fd191e5 ~ 好世界/sentence//6 ~ 好/quanpin/hao/2 ~ 号/quanpin/hao/2 ~ 好事/quanpin/haoshi/4 ~ 好使/quanpin/haoshi/4 ~ 豪/quanpin/hao/2 ~ 毫/quanpin/hao/2 ~ 耗时/quanpin/haoshi/4
-select 1 => 好
+select 1 => 
   [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
-select 4 => 是
+select 4 => 
   [jx|jx] 24 f6175ce6a828b7e8 ~ 姐/quanpin/jie/2 ~ 借/quanpin/jie/2 ~ 接/quanpin/jie/2 ~ 结/quanpin/jie/2 ~ 解/quanpin/jie/2 ~ 节/quanpin/jie/2 ~ 界/quanpin/jie/2 ~ 届/quanpin/jie/2
-select 0 => 姐
+select 0 => 你好是姐
   [|] 0 14650fb0739d0383
 user ni'hao'shi'jie:你好是姐:10000
 nihkuijx [nihkuijx|nihkuijx] 12 05d09ad5313a5cf8 ~ 你好是姐/user//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
@@ -269,13 +269,13 @@ r [eijr|eijr] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shi
 <empty 0
 ## partial nihdeijr
 nihdeijr [nihdeijr|nihdeijr] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
-select 1 => 你
+select 1 => 
   [hdeijr|hdeijr] 11 2eb4c2575fd191e5 ~ 好世界/sentence//6 ~ 好/quanpin/hao/2 ~ 号/quanpin/hao/2 ~ 好事/quanpin/haoshi/4 ~ 好使/quanpin/haoshi/4 ~ 豪/quanpin/hao/2 ~ 毫/quanpin/hao/2 ~ 耗时/quanpin/haoshi/4
-select 1 => 好
+select 1 => 
   [eijr|eijr] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
-select 4 => 是
+select 4 => 
   [jr|jr] 24 f6175ce6a828b7e8 ~ 姐/quanpin/jie/2 ~ 借/quanpin/jie/2 ~ 接/quanpin/jie/2 ~ 结/quanpin/jie/2 ~ 解/quanpin/jie/2 ~ 节/quanpin/jie/2 ~ 界/quanpin/jie/2 ~ 届/quanpin/jie/2
-select 0 => 姐
+select 0 => 你好是姐
   [|] 0 14650fb0739d0383
 user ni'hao'shi'jie:你好是姐:10000
 nihdeijr [nihdeijr|nihdeijr] 12 05d09ad5313a5cf8 ~ 你好是姐/user//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
@@ -374,13 +374,13 @@ x [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shi
 <empty 0
 ## partial nihkuijx
 nihkuijx [nihkuijx|nihkuijx] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
-select 1 => 你
+select 1 => 
   [hkuijx|hkuijx] 11 2eb4c2575fd191e5 ~ 好世界/sentence//6 ~ 好/quanpin/hao/2 ~ 号/quanpin/hao/2 ~ 好事/quanpin/haoshi/4 ~ 好使/quanpin/haoshi/4 ~ 豪/quanpin/hao/2 ~ 毫/quanpin/hao/2 ~ 耗时/quanpin/haoshi/4
-select 1 => 好
+select 1 => 
   [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
-select 4 => 是
+select 4 => 
   [jx|jx] 24 f6175ce6a828b7e8 ~ 姐/quanpin/jie/2 ~ 借/quanpin/jie/2 ~ 接/quanpin/jie/2 ~ 结/quanpin/jie/2 ~ 解/quanpin/jie/2 ~ 节/quanpin/jie/2 ~ 界/quanpin/jie/2 ~ 届/quanpin/jie/2
-select 0 => 姐
+select 0 => 你好是姐
   [|] 0 14650fb0739d0383
 user ni'hao'shi'jie:你好是姐:10000
 nihkuijx [nihkuijx|nihkuijx] 12 05d09ad5313a5cf8 ~ 你好是姐/user//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
@@ -479,13 +479,13 @@ x [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shi
 <empty 0
 ## partial nihkuijx
 nihkuijx [nihkuijx|nihkuijx] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
-select 1 => 你
+select 1 => 
   [hkuijx|hkuijx] 11 2eb4c2575fd191e5 ~ 好世界/sentence//6 ~ 好/quanpin/hao/2 ~ 号/quanpin/hao/2 ~ 好事/quanpin/haoshi/4 ~ 好使/quanpin/haoshi/4 ~ 豪/quanpin/hao/2 ~ 毫/quanpin/hao/2 ~ 耗时/quanpin/haoshi/4
-select 1 => 好
+select 1 => 
   [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
-select 4 => 是
+select 4 => 
   [jx|jx] 24 f6175ce6a828b7e8 ~ 姐/quanpin/jie/2 ~ 借/quanpin/jie/2 ~ 接/quanpin/jie/2 ~ 结/quanpin/jie/2 ~ 解/quanpin/jie/2 ~ 节/quanpin/jie/2 ~ 界/quanpin/jie/2 ~ 届/quanpin/jie/2
-select 0 => 姐
+select 0 => 你好是姐
   [|] 0 14650fb0739d0383
 user ni'hao'shi'jie:你好是姐:10000
 nihkuijx [nihkuijx|nihkuijx] 12 05d09ad5313a5cf8 ~ 你好是姐/user//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
@@ -584,13 +584,13 @@ d [iijd|iijd] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shi
 <empty 0
 ## partial nihqiijd
 nihqiijd [nihqiijd|nihqiijd] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
-select 1 => 你
+select 1 => 
   [hqiijd|hqiijd] 11 2eb4c2575fd191e5 ~ 好世界/sentence//6 ~ 好/quanpin/hao/2 ~ 号/quanpin/hao/2 ~ 好事/quanpin/haoshi/4 ~ 好使/quanpin/haoshi/4 ~ 豪/quanpin/hao/2 ~ 毫/quanpin/hao/2 ~ 耗时/quanpin/haoshi/4
-select 1 => 好
+select 1 => 
   [iijd|iijd] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
-select 4 => 是
+select 4 => 
   [jd|jd] 24 f6175ce6a828b7e8 ~ 姐/quanpin/jie/2 ~ 借/quanpin/jie/2 ~ 接/quanpin/jie/2 ~ 结/quanpin/jie/2 ~ 解/quanpin/jie/2 ~ 节/quanpin/jie/2 ~ 界/quanpin/jie/2 ~ 届/quanpin/jie/2
-select 0 => 姐
+select 0 => 你好是姐
   [|] 0 14650fb0739d0383
 user ni'hao'shi'jie:你好是姐:10000
 nihqiijd [nihqiijd|nihqiijd] 12 05d09ad5313a5cf8 ~ 你好是姐/user//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
@@ -689,13 +689,13 @@ x [vijx|vijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shi
 <empty 0
 ## partial nihkvijx
 nihkvijx [nihkvijx|nihkvijx] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
-select 1 => 你
+select 1 => 
   [hkvijx|hkvijx] 11 2eb4c2575fd191e5 ~ 好世界/sentence//6 ~ 好/quanpin/hao/2 ~ 号/quanpin/hao/2 ~ 好事/quanpin/haoshi/4 ~ 好使/quanpin/haoshi/4 ~ 豪/quanpin/hao/2 ~ 毫/quanpin/hao/2 ~ 耗时/quanpin/haoshi/4
-select 1 => 好
+select 1 => 
   [vijx|vijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
-select 4 => 是
+select 4 => 
   [jx|jx] 24 f6175ce6a828b7e8 ~ 姐/quanpin/jie/2 ~ 借/quanpin/jie/2 ~ 接/quanpin/jie/2 ~ 结/quanpin/jie/2 ~ 解/quanpin/jie/2 ~ 节/quanpin/jie/2 ~ 界/quanpin/jie/2 ~ 届/quanpin/jie/2
-select 0 => 姐
+select 0 => 你好是姐
   [|] 0 14650fb0739d0383
 user ni'hao'shi'jie:你好是姐:10000
 nihkvijx [nihkvijx|nihkvijx] 12 05d09ad5313a5cf8 ~ 你好是姐/user//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
@@ -794,13 +794,13 @@ t [uijt|uijt] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shi
 <empty 0
 ## partial nihcuijt
 nihcuijt [nihcuijt|nihcuijt] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
-select 1 => 你
+select 1 => 
   [hcuijt|hcuijt] 11 2eb4c2575fd191e5 ~ 好世界/sentence//6 ~ 好/quanpin/hao/2 ~ 号/quanpin/hao/2 ~ 好事/quanpin/haoshi/4 ~ 好使/quanpin/haoshi/4 ~ 豪/quanpin/hao/2 ~ 毫/quanpin/hao/2 ~ 耗时/quanpin/haoshi/4
-select 1 => 好
+select 1 => 
   [uijt|uijt] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
-select 4 => 是
+select 4 => 
   [jt|jt] 24 f6175ce6a828b7e8 ~ 姐/quanpin/jie/2 ~ 借/quanpin/jie/2 ~ 接/quanpin/jie/2 ~ 结/quanpin/jie/2 ~ 解/quanpin/jie/2 ~ 节/quanpin/jie/2 ~ 界/quanpin/jie/2 ~ 届/quanpin/jie/2
-select 0 => 姐
+select 0 => 你好是姐
   [|] 0 14650fb0739d0383
 user ni'hao'shi'jie:你好是姐:10000
 nihcuijt [nihcuijt|nihcuijt] 12 05d09ad5313a5cf8 ~ 你好是姐/user//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
@@ -899,13 +899,13 @@ m [iijm|iijm] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shi
 <empty 0
 ## partial nihdiijm
 nihdiijm [nihdiijm|nihdiijm] 12 19cabc8e2b0ece91 ~ 你好世界/sentence//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2
-select 1 => 你
+select 1 => 
   [hdiijm|hdiijm] 11 2eb4c2575fd191e5 ~ 好世界/sentence//6 ~ 好/quanpin/hao/2 ~ 号/quanpin/hao/2 ~ 好事/quanpin/haoshi/4 ~ 好使/quanpin/haoshi/4 ~ 豪/quanpin/hao/2 ~ 毫/quanpin/hao/2 ~ 耗时/quanpin/haoshi/4
-select 1 => 好
+select 1 => 
   [iijm|iijm] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
-select 4 => 是
+select 4 => 
   [jm|jm] 24 f6175ce6a828b7e8 ~ 姐/quanpin/jie/2 ~ 借/quanpin/jie/2 ~ 接/quanpin/jie/2 ~ 结/quanpin/jie/2 ~ 解/quanpin/jie/2 ~ 节/quanpin/jie/2 ~ 界/quanpin/jie/2 ~ 届/quanpin/jie/2
-select 0 => 姐
+select 0 => 你好是姐
   [|] 0 14650fb0739d0383
 user ni'hao'shi'jie:你好是姐:10000
 nihdiijm [nihdiijm|nihdiijm] 12 05d09ad5313a5cf8 ~ 你好是姐/user//8 ~ 你/quanpin/ni/2 ~ 你好/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2

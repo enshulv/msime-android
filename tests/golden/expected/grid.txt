@@ -41,9 +41,9 @@
 <empty 0
 ## partial 64426744543
 64426744543 [ni'hao'shi'jie|64426744543] 57 293e7bc6016cc47b ~ 你好世界/sentence//11 ~ 你高世界/sentence//11 ~ 你敢世界/sentence//11 ~ 米糕世界/sentence//11 ~ 米好世界/sentence//11 ~ 你好是列/sentence//11 ~ 你含世界/sentence//11 ~ 米干世界/sentence//11
-select 26 => 你好是
+select 26 => 
   [jie|543] 96 172886d9268a8eb3 ~ 姐/ninekey/jie/3 ~ 列/ninekey/lie/3 ~ 借/ninekey/jie/3 ~ 接/ninekey/jie/3 ~ 里的/ninekey/lide/3 ~ 🤥/emoji//3 ~ 记得/ninekey/jide/3 ~ 结/ninekey/jie/3
-select 0 => 姐
+select 0 => 你好是姐
   [|] 0 14650fb0739d0383
 user ni'hao'shi'jie:你好是姐:10000
 64426744543 [ni'hao'shi'jie|64426744543] 57 12366ab22ee55e28 ~ 你好是姐/user//11 ~ 你高世界/sentence//11 ~ 你敢世界/sentence//11 ~ 米糕世界/sentence//11 ~ 米好世界/sentence//11 ~ 你好是列/sentence//11 ~ 你含世界/sentence//11 ~ 米干世界/sentence//11
@@ -61,7 +61,7 @@ delete 视界 => 1
 744543 [shi'jie|744543] 128 4e05de6a81d34be6 ~ 师姐/ninekey/shijie/6 ~ 世界/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 实际的/ninekey/shijide/6 ~ 十几分/ninekey/shijifen/6 ~ 是几点/ninekey/shijidian/6 ~ 市里的/ninekey/shilide/6 ~ 是列/sentence/shilie/6
 delete 世界 => 1
   [shi'jie|744543] 128 6af7aff8ebae1154 ~ 师姐/ninekey/shijie/6 ~ 时节/ninekey/shijie/6 ~ 实际的/ninekey/shijide/6 ~ 十几分/ninekey/shijifen/6 ~ 是几点/ninekey/shijidian/6 ~ 市里的/ninekey/shilide/6 ~ 是列/sentence/shilie/6 ~ 是饥饿/sentence/shijie/6
-select 99 => 嗣
+select 99 => 
   [h'l'h'd|4543] 22 3ff77f6815bf5eea ~ 很厉害的/jianpin//4 ~ 国家规定/jianpin//4 ~ 更加广泛/jianpin//4 ~ 管理规定/jianpin//4 ~ 皇家宫殿/jianpin//4 ~ 管理活动/jianpin//4 ~ 合理合法/jianpin/helihefa/4 ~ 环境好的/jianpin//4
 ## space 744543
 space => _
@@ -129,11 +129,11 @@ e [shi'jie|agujue] 67 b0e018d68b9ee4f1 ~ 世界/ninekey/shijie/6 ~ 视觉/nineke
 <empty 0
 ## partial bugaoagujue
 bugaoagujue [bu'hao'shi'jie|bugaoagujue] 81 06bb261cb04cdb9f ~ 不好世界/sentence//11 ~ 你好世界/sentence//11 ~ 不高世界/sentence//11 ~ 不好视觉/sentence//11 ~ 你好视觉/sentence//11 ~ 你高世界/sentence//11 ~ 不高视觉/sentence//11 ~ 比好世界/sentence//11
-select 30 => 不好使
+select 30 => 
   [jie|jue] 96 fdd0ad832d42c213 ~ 姐/ninekey/jie/3 ~ 借/ninekey/jie/3 ~ 觉/ninekey/jue/3 ~ 接/ninekey/jie/3 ~ 既然/ninekey/jiran/3 ~ 居然/ninekey/juran/3 ~ 决/ninekey/jue/3 ~ 绝/ninekey/jue/3
-select 83 => 及
+select 83 => 
   [e|e] 128 96d54e0d5d1ec0aa ~ 而/ninekey/er/1 ~ 人/ninekey/ren/1 ~ 嗯/ninekey/en/1 ~ 让/ninekey/rang/1 ~ 日/ninekey/ri/1 ~ 如/ninekey/ru/1 ~ 任/ninekey/ren/1 ~ 认/ninekey/ren/1
-select 0 => 而
+select 0 => 不好使及而
   [|] 0 14650fb0739d0383
 user bu'hao'shi'ji'er:不好使及而:10000
 bugaoagujue [bu'hao'shi'ji'e|bugaoagujue] 82 dfba524098f2a11e ~ 不好使及而/user//11 ~ 不好世界/sentence//11 ~ 你好世界/sentence//11 ~ 不高世界/sentence//11 ~ 不好视觉/sentence//11 ~ 你好视觉/sentence//11 ~ 你高世界/sentence//11 ~ 不高视觉/sentence//11
@@ -221,11 +221,11 @@ w [shi'jie|shijiw] 22 fe6f948379327eb3 ~ 世界/ninekey/shijie/6 ~ 时节/nineke
 <empty 0
 ## partial bihaishijiw
 bihaishijiw [ni'hao'shi'jie|bihaishijiw] 57 f0726269b126b62f ~ 你好世界/sentence//11 ~ 你还世界/sentence//11 ~ 比好世界/sentence//11 ~ 渤海世界/sentence//11 ~ 拨号世界/sentence//11 ~ 比还世界/sentence//11 ~ 你还是饥饿/sentence//11 ~ 你好是饥饿/sentence//11
-select 18 => 你还是
+select 18 => 
   [jie|jiw] 61 3f143443f1723e22 ~ 姐/ninekey/jie/3 ~ 借/ninekey/jie/3 ~ 接/ninekey/jie/3 ~ 结/ninekey/jie/3 ~ 极为/ninekey/jiwei/3 ~ 几位/ninekey/jiwei/3 ~ 解/ninekey/jie/3 ~ 节/ninekey/jie/3
-select 50 => 及
+select 50 => 
   [w|w] 128 d8c7f5705250f5f8 ~ 我/ninekey/wo/1 ~ 而/ninekey/er/1 ~ 为/ninekey/wei/1 ~ 嗯/ninekey/en/1 ~ 握/ninekey/wo/1 ~ 万/ninekey/wan/1 ~ 问/ninekey/wen/1 ~ 外/ninekey/wai/1
-select 0 => 我
+select 0 => 你还是及我
   [|] 0 14650fb0739d0383
 user ni'hai'shi'ji'wo:你还是及我:10000
 bihaishijiw [ni'hai'shi'ji'w|bihaishijiw] 58 419426bb524a5c4a ~ 你还是及我/user//11 ~ 你好世界/sentence//11 ~ 你还世界/sentence//11 ~ 比好世界/sentence//11 ~ 渤海世界/sentence//11 ~ 拨号世界/sentence//11 ~ 比还世界/sentence//11 ~ 你还是饥饿/sentence//11
@@ -273,5 +273,5 @@ b [a|a'2zqb] 11 1e7abb87138fd98f ~ 啊/ninekey/a/2 ~ 阿/ninekey/a/2 ~ 锕/ninek
 ## nine long
 4444444444444444444444444444444444444444444444444444 [h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h'h|444444444444444444444444444444444444444444444444] 1 f749d14f81dbce29 ~ 444444444444444444444444444444444444444444444444/raw//48
 64426744543 [ni'hao'shi'jie|64426744543] 57 293e7bc6016cc47b ~ 你好世界/sentence//11 ~ 你高世界/sentence//11 ~ 你敢世界/sentence//11 ~ 米糕世界/sentence//11 ~ 米好世界/sentence//11 ~ 你好是列/sentence//11 ~ 你含世界/sentence//11 ~ 米干世界/sentence//11
-select 26 => 你好是
+select 26 => 
   [jie|543] 96 172886d9268a8eb3 ~ 姐/ninekey/jie/3 ~ 列/ninekey/lie/3 ~ 借/ninekey/jie/3 ~ 接/ninekey/jie/3 ~ 里的/ninekey/lide/3 ~ 🤥/emoji//3 ~ 记得/ninekey/jide/3 ~ 结/ninekey/jie/3
