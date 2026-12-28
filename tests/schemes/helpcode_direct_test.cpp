@@ -41,7 +41,8 @@ int main(int argc, char **argv) {
 
     type_keys(s, "uiauib");
     CHECK(position_of(s, "事实") >= 0);
-    CHECK(std::string(msime_select(s, position_of(s, "事"))) == "事");
+    CHECK(std::string(msime_select(s, position_of(s, "事"))).empty());
+    CHECK(std::string(msime_picked_text(s)) == "事");
     CHECK(std::string(msime_raw(s)) == "uib");
     CHECK(position_of(s, "实") >= 0);
     CHECK(position_of(s, "是") < 0);

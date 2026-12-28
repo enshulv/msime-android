@@ -18,6 +18,12 @@ std::optional<GridChoice> choice_at(MsimeSession *session, int index) {
     return choices[static_cast<size_t>(index)];
 }
 
+std::string picks_left_without_keys(Session &session, const GridChoice &choice) {
+    const std::string &keys = session.raw();
+    const auto codes = std::count_if(keys.begin(), keys.end(), [](char key) { return key != '\''; });
+    return choice.kind == GridChoiceKind::Digit && codes == 1 ? session.release_picks() : std::string();
+}
+
 } // namespace
 
 extern "C" {
@@ -38,6 +44,7 @@ const char *msime_grid_choose(MsimeSession *session, int index) {
     session->buffer.clear();
     const auto choice = choice_at(session, index);
     if (!choice) return "";
+    const std::string picked = picks_left_without_keys(session->session, *choice);
     std::string committed;
     session->session.edit([&](Composition &composition) {
         switch (choice->kind) {
@@ -48,7 +55,7 @@ const char *msime_grid_choose(MsimeSession *session, int index) {
         }
         return true;
     });
-    session->buffer = committed;
+    session->buffer = picked + committed;
     return session->buffer.c_str();
 }
 

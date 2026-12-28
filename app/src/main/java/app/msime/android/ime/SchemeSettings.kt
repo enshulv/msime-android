@@ -3,6 +3,7 @@ package app.msime.android.ime
 import android.content.SharedPreferences
 import app.msime.android.core.MsimeEngine
 import app.msime.android.engine.activeMode
+import app.msime.android.engine.pickedText
 import app.msime.android.engine.preeditFull
 import app.msime.android.engine.zhuyinActive
 import app.msime.android.settings.BooleanSetting
@@ -11,7 +12,10 @@ import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.read
 import java.io.File
 
-data class Preedit(val inline: String, val bar: String, val keys: String = "")
+data class Preedit(val inline: String, val bar: String, val keys: String = "", val picked: String = "") {
+    fun after(words: String): Preedit =
+        if (words.isEmpty()) this else Preedit("$words $inline", "$words $bar", "$words $inline", words)
+}
 
 fun choosePreedit(typed: String, full: () -> String, mode: String, barShowsFull: Boolean): Preedit {
     val inlineFull = mode == SettingKeys.InputShuangpinPreeditMode.VALUES[1]
@@ -30,8 +34,11 @@ fun shownPreedit(engine: MsimeEngine, settings: SettingsStore): Preedit {
         settings.getBool(bar.STORAGE, bar.DEFAULT)
     )
     val ownDisplay = engine.activeMode() != null || engine.zhuyinActive()
-    val keys = typedKeys(settings, ownDisplay, engine.raw(), engine.preedit())
-    return shown.copy(keys = keys)
+    val raw = engine.raw()
+    val keys = typedKeys(settings, ownDisplay, raw, engine.preedit())
+    val capitals = !ownDisplay && raw.any { it.isUpperCase() }
+    fun asTyped(text: String) = if (capitals) text.replace(" ", "") else text
+    return shown.copy(inline = asTyped(shown.inline), keys = asTyped(keys)).after(engine.pickedText())
 }
 
 class SchemeSettings(val quanpinTable: String, val shuangpinTable: String, val layoutId: String, val layout: String?) {

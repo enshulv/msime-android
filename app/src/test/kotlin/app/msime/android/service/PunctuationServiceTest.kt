@@ -15,6 +15,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+private const val SPACE_TO_ENGLISH = "input.smart_punctuation_space_to_english"
+
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class PunctuationServiceTest {
@@ -76,6 +78,7 @@ class PunctuationServiceTest {
 
     @Test
     fun aSpaceAfterAMarkRewritesItAndTheSameKeyBringsItBack() {
+        setting(SPACE_TO_ENGLISH, true)
         setting("input.smart_punctuation_repeat_to_chinese", true)
         val field = Editors.direct()
         val keyboard = harness(field)
