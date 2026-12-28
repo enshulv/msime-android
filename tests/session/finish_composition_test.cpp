@@ -47,10 +47,10 @@ int main(int argc, char **argv) {
     }
 
     start(s, kChinese, "nihaov");
-    CHECK(punctuated(s, ',') == "nihaov,");
+    CHECK(punctuated(s, ',') == "你好v,");
     for (const auto end : {msime_finish, msime_enter}) {
         start(s, kChinese, "nihaov");
-        CHECK(ended(s, end) == "nihaov");
+        CHECK(ended(s, end) == "你好v");
     }
 
     for (const std::string typed : {"iPhone", "zhongV", "nihaoVV"}) {
