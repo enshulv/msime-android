@@ -251,6 +251,12 @@ const char *msime_commit_raw(MsimeSession *session) {
     return session->buffer.c_str();
 }
 
+const char *msime_picked_text(MsimeSession *session) {
+    if (!session) return "";
+    session->buffer = session->session.picked_text();
+    return session->buffer.c_str();
+}
+
 const char *msime_space(MsimeSession *session) {
     if (!session) return "";
     session->buffer = session->session.space();

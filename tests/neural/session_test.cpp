@@ -218,9 +218,9 @@ int main() {
     msime_clear(grid);
     type_digits(grid, "9694264");
     const std::string decoded = listed(grid);
-    CHECK(sentences(grid) == "我想woxiang;我张wozhang;哟想yoxiang;哟张yozhang;");
+    CHECK(sentences(grid) == "我想woxiang;我张wozhang;哟想yoxiang;");
     CHECK(rank(grid, distant, "", 1, 0) == 1);
-    CHECK(sentences(grid) == "哟张yozhang;我想woxiang;我张wozhang;哟想yoxiang;");
+    CHECK(sentences(grid) == "哟张;我想woxiang;我张wozhang;哟想yoxiang;");
     const std::string ranked = listed(grid);
 
     msime_clear(grid);

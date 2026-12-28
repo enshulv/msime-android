@@ -35,7 +35,7 @@ sealed interface Surface {
     fun shown(composing: Boolean, ready: Boolean): Shown = when {
         !ready -> Shown(candidateBar = true, keyboard = true)
 
-        this is Expanded -> Shown(toolbar = true, expanded = true)
+        this is Expanded -> Shown(preedit = composing, expanded = true)
 
         isPanel -> {
             val listed = custom?.candidates()?.isNotEmpty() == true

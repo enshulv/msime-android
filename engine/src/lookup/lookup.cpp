@@ -107,6 +107,17 @@ bool typed_in_full(const Reading &reading) {
     return reading.kind == Reading::Kind::Syllables && reading.partial.empty() && reading.spelled.empty();
 }
 
+bool has_capitals(const Query &query) {
+    const std::string &typed = query.composition.literal();
+    return typed != to_lower_ascii(typed);
+}
+
+bool is_english_word(const Query &query) {
+    const Dictionary *english = query.resources.english;
+    return english && english->loaded() && query.options.mixed_candidates && query.options.english_enabled &&
+           !english->lookup(to_lower_ascii(query.composition.keys)).empty();
+}
+
 } // namespace
 
 std::vector<Candidate> Lookup::correct_english(const Query &query) {
@@ -149,6 +160,7 @@ std::vector<CandidateGroup> Lookup::find(const Query &query, const Reading &read
         return pinyin_.bind(*resources.dictionary, resources.user, DictionaryKind::Pinyin);
     };
     if (resources.dictionary) options.model = resources.dictionary->language_model();
+    options.compose = !is_english_word(query) && !has_capitals(query);
     switch (reading.kind) {
     case Reading::Kind::None: break;
     case Reading::Kind::Pinyin:
