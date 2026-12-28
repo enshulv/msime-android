@@ -34,6 +34,7 @@ class RegisteredFeaturesTest {
             "GridKeyboard",
             "QuickModes",
             "FieldKeypad",
+            "NumberPage",
             "JapaneseSupport",
             "VoiceHost",
             "TranslationFeature",

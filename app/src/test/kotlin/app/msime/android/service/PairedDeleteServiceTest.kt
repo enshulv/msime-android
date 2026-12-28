@@ -90,12 +90,12 @@ class PairedDeleteServiceTest {
     }
 
     @Test
-    fun aSwipedDeleteKeepsThePair() {
+    fun aSwipedDeleteOutsideComposingDeletesNothing() {
         val keyboard = ServiceHarness(editor = field)
         keyboard.keys("(nihao ")
         keyboard.delete(KeyboardLayouts.ACTION_SWIPE_LEFT)
         keyboard.keys(")")
-        assertEquals("（你）|", field.marked)
+        assertEquals("（你好）|", field.marked)
     }
 
     @Test
