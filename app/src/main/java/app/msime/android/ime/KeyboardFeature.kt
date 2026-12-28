@@ -31,6 +31,12 @@ interface KeyboardFeature {
 
     fun softKey() {}
 
+    val hearingSpace: Boolean get() = false
+
+    fun holdSpace() {}
+
+    fun releaseSpace(cancelled: Boolean) {}
+
     fun listed(candidates: List<MsimeEngine.Candidate>): List<MsimeEngine.Candidate> = candidates
 
     fun picked(index: Int): Boolean = false
@@ -72,6 +78,12 @@ class KeyboardFeatures {
     fun keyUp(event: KeyEvent): Boolean = features.any { it.keyUp(event) }
 
     fun softKey() = features.forEach { it.softKey() }
+
+    val hearingSpace: Boolean get() = features.any { it.hearingSpace }
+
+    fun holdSpace() = features.forEach { it.holdSpace() }
+
+    fun releaseSpace(cancelled: Boolean) = features.forEach { it.releaseSpace(cancelled) }
 
     fun listed(candidates: List<MsimeEngine.Candidate>): List<MsimeEngine.Candidate> =
         features.fold(candidates) { list, feature -> feature.listed(list) }
