@@ -159,3 +159,7 @@ uses = "home"
 rule = "shared-preferences"
 file = "clipboard/ClipboardHistory"
 max = 1
+
+[[external_name]]
+path = "app/src/main/java/app/msime/android/settings/SettingsStore.kt"
+names = ["opt_mixed_emoji"]
