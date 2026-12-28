@@ -7,6 +7,9 @@ package app.msime.android.persona
 import android.graphics.RectF
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import app.msime.android.R
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayouts
 import app.msime.android.keyboard.KeyboardView
@@ -17,6 +20,7 @@ class Fingers(private val keyboard: () -> KeyboardView) {
     fun down(key: String) = send(MotionEvent.ACTION_DOWN, listOf(0 to centre(key)))
 
     fun tap(key: String) {
+        if (key in COLUMN_MARKS && find(key) == null) return tapColumn(COLUMN_MARKS.getValue(key))
         val at = centre(key)
         send(MotionEvent.ACTION_DOWN, listOf(0 to at))
         send(MotionEvent.ACTION_UP, listOf(0 to at))
@@ -57,7 +61,19 @@ class Fingers(private val keyboard: () -> KeyboardView) {
         event.recycle()
     }
 
-    private fun centre(name: String): Point {
+    private fun tapColumn(mark: String) {
+        if (columnItem(mark) == null) tap("space")
+        checkNotNull(columnItem(mark)) { "no $mark in the column" }.performClick()
+    }
+
+    private fun columnItem(mark: String): View? {
+        val list = keyboard().rootView.findViewById<ViewGroup>(R.id.reading_column).getChildAt(0) as ViewGroup
+        return (0 until list.childCount).map(list::getChildAt).firstOrNull { (it as TextView).text == mark }
+    }
+
+    private fun centre(name: String) = checkNotNull(find(name)) { "no key $name on the keyboard" }
+
+    private fun find(name: String): Point? {
         val view = keyboard()
         layOut(view)
         val rows = field(view, "rows") as List<*>
@@ -70,7 +86,7 @@ class Fingers(private val keyboard: () -> KeyboardView) {
                 }
             }
         }
-        error("no key $name on the keyboard")
+        return null
     }
 
     private fun matches(key: KeyboardLayouts.Key, name: String): Boolean {
@@ -112,5 +128,6 @@ class Fingers(private val keyboard: () -> KeyboardView) {
     private companion object {
         const val WIDTH = 411
         const val SWIPE_DISTANCE = 40f
+        val COLUMN_MARKS = mapOf("," to "，", "." to "。")
     }
 }

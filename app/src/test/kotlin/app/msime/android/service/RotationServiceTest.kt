@@ -18,7 +18,7 @@ import org.robolectric.annotation.Config
 class RotationServiceTest {
     private fun typedThenTurned(preeditStyle: String?): ServiceHarness {
         if (preeditStyle != null) {
-            settingsPreferences().edit().putString("appearance.inline_preedit_style", preeditStyle).commit()
+            settingsPreferences().edit().putString("appearance.field_preedit_style", preeditStyle).commit()
         }
         val keyboard = ServiceHarness()
         keyboard.type("ni")

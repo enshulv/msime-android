@@ -120,13 +120,13 @@ class StatisticsWiringTest {
     }
 
     @Test
-    fun enterCountsTheWordItCommits() {
+    fun enterCountsTheLettersItCommits() {
         switchOn("statistics.enabled")
         val keyboard = ServiceHarness()
         keyboard.type("nihao")
         keyboard.press(KeyAction.Enter)
         val day = recorded()
-        assertEquals(CharCounts(chinese = 2), day.chars)
+        assertEquals(CharCounts(latin = 5), day.chars)
         assertEquals(0L, day.selections)
     }
 

@@ -59,8 +59,6 @@ class UnifiedPanelController(
 
     override val listedInMenu = false
 
-    override val asTallAsKeyboardUpright: Boolean = false
-
     fun show(next: PanelTab) {
         tab = next
         category = 0

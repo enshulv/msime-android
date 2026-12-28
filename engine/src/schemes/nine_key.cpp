@@ -53,6 +53,7 @@ GridReading parse(KeyGrid grid, const CompositionView &composition) {
     reading.precise = std::move(input.precise);
     reading.typed_codes = reading.codes;
     reading.typed_precise = reading.precise;
+    reading.typed_length = reading.consumed_raw.back();
     for (const auto &lock : composition.grid.locks) reading.locked.push_back(lock.syllable);
     reading.initial = composition.grid.initial;
     reading.single_only = composition.grid.single_only;
@@ -201,6 +202,10 @@ class NineKeyScheme : public Scheme {
     std::string reading_line(const Query &query, const Reading &reading,
                              const std::vector<Candidate> &candidates) const override {
         std::string line = pinyin_line(query, reading, candidates);
+        for (size_t i = 1; i < line.size(); ++i) {
+            const bool after_palatal = std::string_view("jqxy").find(line[i - 1]) != std::string_view::npos;
+            if (line[i] == 'v' && after_palatal) line[i] = 'u';
+        }
         if (query.composition.grid.helpcode.open) line += helpcode_line(reading.grid.helpcode);
         return line;
     }
@@ -213,6 +218,12 @@ class NineKeyScheme : public Scheme {
         const Source listed = first.source.kind();
         if (listed == Source::English) return first.text.substr(0, grid.typed_codes.size());
         if (listed == Source::Jianpin) return initials_of(first.key);
+
+        if (first.composed && !first.spelling.empty()) {
+            std::string spelled = first.spelling;
+            std::replace(spelled.begin(), spelled.end(), ' ', '\'');
+            return spelled;
+        }
 
         std::string line;
         size_t covered = 0;
@@ -316,8 +327,15 @@ class NineKeyScheme : public Scheme {
         const GridSegmenter &cutter = segmenter(query.options.grid);
         const Dictionary &dictionary = *query.resources.dictionary;
         grid.paths = cutter.paths(constraints_of(grid), dictionary);
+        if (grid.paths.empty()) spell_every_key(cutter, dictionary, grid);
         if (grid.paths.empty() && grid.cuts.empty()) keep_longest_spelled_prefix(cutter, dictionary, grid);
         grid.heads = cutter.heads(constraints_of(grid));
+    }
+
+    static void spell_every_key(const GridSegmenter &cutter, const Dictionary &dictionary, GridReading &grid) {
+        if (!grid.locked.empty() || grid.initial) return;
+        GridPath path{cutter.spell(constraints_of(grid), 0, dictionary), false};
+        if (path.covered() == grid.codes.size()) grid.spelled = std::move(path);
     }
 
     static void keep_longest_spelled_prefix(const GridSegmenter &cutter, const Dictionary &dictionary,
