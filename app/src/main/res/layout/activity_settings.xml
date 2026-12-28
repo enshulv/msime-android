@@ -10,14 +10,20 @@
         android:id="@+id/toolbar"
         style="@style/MsimeToolbar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="?attr/actionBarSize"
+        android:layout_height="?attr/actionBarSize"
         app:title="@string/settings_title" />
+
+    <app.msime.android.ime.KeyboardPreview
+        android:id="@+id/settings_preview"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
 
     <ScrollView
         android:id="@+id/settings_scroll"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:clipToPadding="false"
         android:paddingBottom="32dp">
 

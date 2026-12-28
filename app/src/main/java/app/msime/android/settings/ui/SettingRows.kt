@@ -48,17 +48,19 @@ class SettingRows(
     private val prerequisites: Prerequisites = Prerequisites(context),
     private val revealed: String? = null,
     private val refreshed: () -> Unit = {},
+    private val preview: (Map<String, Int>) -> Unit = {},
+    private val automaticHeight: () -> Int = { 0 },
+    private val tryOut: (String, View) -> Unit = { _, _ -> },
     private val openCredentials: (Context) -> CredentialEditor = { CredentialEditor.open(it) }
 ) {
     private val preferences = SettingsStore(context).raw()
     private val dialogs = Dialogs(context, display)
     private val gated = mutableListOf<Gated>()
     private var syncing = false
+    private val sliders = mutableListOf<SliderRow>()
 
     private class Gated(
-        val key: String,
-        val entry: SettingEntry?,
-        val prerequisite: () -> Prerequisite,
+        val entry: SettingEntry,
         val holder: LinearLayout,
         val control: View,
         val reason: TextView,
@@ -68,10 +70,11 @@ class SettingRows(
     fun refresh() {
         syncing = true
         for (row in gated) {
-            val entry = row.entry?.takeIf { it.isSwitch() } ?: continue
-            descendant(row.control)?.isChecked = StoredSettings.read(preferences, entry) == true
+            val toggle = if (row.entry.isSwitch()) descendant(row.control) else null
+            toggle?.isChecked = StoredSettings.read(preferences, row.entry) == true
         }
         syncing = false
+        sliders.forEach(SliderRow::sync)
         gated.forEach(::render)
         refreshed()
     }
@@ -79,37 +82,33 @@ class SettingRows(
     fun add(parent: LinearLayout, entry: SettingEntry): View {
         val row = when (val control = entry.control) {
             is SettingControl.Switch -> switch(entry)
+
             is SettingControl.Choice -> choice(entry, control)
-            is SettingControl.Range -> range(entry, control)
+
+            is SettingControl.Range ->
+                if (SettingSliders.covers(entry)) slider(entry, control) else range(entry, control)
+
             is SettingControl.Flags -> flags(entry, control)
+
             is SettingControl.Text -> text(entry)
+
             is SettingControl.Selection -> selection(entry, control)
+
             is SettingControl.TextList -> textList(entry)
+
             is SettingControl.Table -> text(entry)
+
             SettingControl.Secret -> secret(entry)
         }
-        return gate(parent, row, entry.key, entry) { prerequisites.of(entry) }
-    }
-
-    fun addExternal(parent: LinearLayout, item: SearchItem, row: View): View =
-        gate(parent, row, item.anchor, null) { prerequisites.of(item) }
-
-    private fun gate(
-        parent: LinearLayout,
-        row: View,
-        key: String,
-        entry: SettingEntry?,
-        prerequisite: () -> Prerequisite
-    ): View {
         val holder = LinearLayout(context)
         holder.orientation = LinearLayout.VERTICAL
-        holder.tag = key
+        holder.tag = entry.key
         holder.addView(row)
         val reason = caption("")
         holder.addView(reason)
         parent.addView(holder)
         val descriptions = targets(row).associateWith { it.contentDescription }
-        val added = Gated(key, entry, prerequisite, holder, row, reason, descriptions)
+        val added = Gated(entry, holder, row, reason, descriptions)
         gated.add(added)
         render(added)
         return holder
@@ -127,8 +126,8 @@ class SettingRows(
     private fun targets(view: View): List<View> = tree(view).filter { it.isClickable || it is CompoundButton }.toList()
 
     private fun render(row: Gated) {
-        val state = row.prerequisite()
-        val absent = state.hidden && row.key != revealed
+        val state = prerequisites.of(row.entry)
+        val absent = state.hidden && row.entry.key != revealed
         row.holder.visibility = if (absent) View.GONE else View.VISIBLE
         row.control.alpha = if (state.stopped) UNAVAILABLE_ALPHA else 1f
         tree(row.control).forEach { it.isEnabled = !state.stopped }
@@ -169,7 +168,7 @@ class SettingRows(
     }
 
     private fun holdingStill(entry: SettingEntry, change: () -> Unit) {
-        val row = gated.firstOrNull { it.key == entry.key }?.holder
+        val row = gated.firstOrNull { it.entry.key == entry.key }?.holder
         val scroll = generateSequence(row?.parent) { it.parent }.filterIsInstance<ScrollView>().firstOrNull()
         if (row == null || scroll == null) return change()
         fun top() = Rect().also { scroll.offsetDescendantRectToMyCoords(row, it) }.top
@@ -271,6 +270,27 @@ class SettingRows(
                 }
             }
         }
+    }
+
+    private fun slider(entry: SettingEntry, control: SettingControl.Range): View {
+        val row = SliderRow(
+            context,
+            display,
+            entry.title,
+            notes[entry.key]?.invoke() ?: entry.summary,
+            SettingSliders.scale(entry, control, automaticHeight),
+            control.default,
+            current = { StoredSettings.read(preferences, entry) as Long },
+            words = { SettingSliders.words(context, entry, control, it, automaticHeight) },
+            preview = { pending ->
+                preview(if (pending == null) emptyMap() else mapOf(entry.storage to pending.toInt()))
+            },
+            commit = { write(entry, it) },
+            released = { if (SettingSliders.tries(entry) && !stopped(entry)) tryOut(entry.key, it) },
+            names = SettingSliders.names(entry)
+        )
+        sliders.add(row)
+        return row
     }
 
     private fun flags(entry: SettingEntry, control: SettingControl.Flags): View {

@@ -37,15 +37,28 @@ import app.msime.android.skin.SkinDesign
 import app.msime.android.theme.ThemeManager
 import java.util.Locale
 
+private const val ENTER_WORD_SP = 16f
+
+private enum class ClearReach(val arm: Float, val keep: Float) {
+    HELD(12f, 8f),
+    SLID(36f, 24f)
+}
+
 class KeyboardView : View {
     interface Listener {
         fun onKey(key: KeyboardLayouts.Key, action: Int)
         fun onHeightChanged()
-        fun onHoldReleased(key: KeyboardLayouts.Key, cancelled: Boolean) {}
+        fun onLanding(landing: Landing) {}
+        fun onHoldReleased(key: KeyboardLayouts.Key, cancelled: Boolean): Boolean = true
         fun onRepeat(key: KeyboardLayouts.Key): Boolean {
             onKey(key, KeyboardLayouts.ACTION_TAP)
             return true
         }
+        fun spellingHeld(): Boolean = false
+        fun canClear(spellingOnly: Boolean): Boolean = false
+        fun onClear(spellingOnly: Boolean) {}
+        fun canRecover(): Boolean = false
+        fun onRecover(): Boolean = false
     }
 
     private var colorBg = 0
@@ -56,6 +69,9 @@ class KeyboardView : View {
     private var colorAccent = 0
     private var colorAccentPressed = 0
     private var colorOnAccent = 0
+    private var colorAction = 0
+    private var colorActionPressed = 0
+    private var colorOnAction = 0
     private var colorText = 0
     private var colorSub = 0
     private var colorFnText = 0
@@ -82,6 +98,7 @@ class KeyboardView : View {
 
     private var enterIcon = "enter"
     private var enterIsSearch = false
+    private var enterWord: Int? = null
 
     private var layout = KeyboardLayout.QWERTY
     private var rows: List<List<KeyboardLayouts.Key>> = ArrayList()
@@ -102,12 +119,23 @@ class KeyboardView : View {
         get() = layout
     private var alternatives: KeyAlternatives? = null
     private var pressedRect: RectF? = null
+    private var landing: Landing? = null
     private var downX = 0f
     private var downY = 0f
     private var spaceLastX = 0f
     private var spaceAccum = 0f
     private var longPressFired = false
     private var repeating = false
+    private var clearsSpelling = false
+    private var clearArmed = false
+    private var clearReach = ClearReach.HELD
+    private var slideTried = false
+    private var slidUp = false
+    private var fingerX = 0f
+    private var fingerY = 0f
+    private var repeats = 0
+    private var lastLetterAt: Long? = null
+    var fingerRestingAbove = false
     private var slidOnPopup = false
     private var swiped = false
     private var swipeAction = -1
@@ -115,7 +143,9 @@ class KeyboardView : View {
     private var languageLabel = "拼音"
     var languageBadge = "中"
         private set
-    private var composingChinese = false
+    private var spelling = KeySpelling()
+    private val composingChinese get() = spelling.chinese
+    private val separatorKey = KeyboardLayouts.Key.fn("分词", KeyAction.Separator, 1f)
     private var newlineAllowed = false
     private var columnReach = 0f
     private var swipeTable = SwipeTable(emptyMap())
@@ -137,11 +167,18 @@ class KeyboardView : View {
     private lateinit var settings: SettingsStore
 
     private var keyRadiusPx = 0f
-    private var keyHMarginPx = 0f
-    private var keyVMarginPx = 0f
+    private var askedHMarginPx = 0f
+    private var askedVMarginPx = 0f
+    private var widestHMarginPx = 0f
+    private var widestVMarginPx = 0f
+    private val keyHMarginPx get() = minOf(askedHMarginPx, widestHMarginPx)
+    private val keyVMarginPx get() = minOf(askedVMarginPx, widestVMarginPx)
+    private var columnTighteningDp = 0f
+    private var rowTighteningDp = 0f
     private var keyBorder = false
     private var keyBorderStroke = false
     private var popupOnKeyPress = true
+    private var keyCornerHints = false
     private var swipeSymbolDirection = SettingsStore.SWIPE_SYMBOL_DOWN
     private var spaceSwipeCursor = true
     private var longPressDelay = 300
@@ -161,7 +198,7 @@ class KeyboardView : View {
         if (offered != null && popup != null && rect != null) {
             alternatives = offered
             popup.dismissPreview()
-            popup.showAltKeyboard(overlayRect(popup, rect), offered.labels)
+            popup.showAltKeyboard(overlayRect(popup, rect), offered.labels, offered.ranked)
         } else {
             if (key.action !is KeyAction.Letter) popup?.dismissPreview()
             listener?.onKey(key, KeyboardLayouts.ACTION_LONG_PRESS)
@@ -175,8 +212,11 @@ class KeyboardView : View {
             if (!repeating) {
                 repeating = true
                 InputFeedbacks.haptic(this@KeyboardView, true)
+                offerClear()
+                if (clearShowing && raised > dp(clearReach.keep)) slidUp = true
             }
-            if (listener?.onRepeat(key) != false) mainHandler.postDelayed(this, REPEAT_INTERVAL_MS)
+            if (clearArmed || slidUp) return
+            if (listener?.onRepeat(key) != false) mainHandler.postDelayed(this, repeatInterval())
         }
     }
 
@@ -218,11 +258,16 @@ class KeyboardView : View {
 
     private fun loadPrefs(context: Context) {
         keyRadiusPx = dp(ThemeManager.keyRadiusDp(context).toFloat())
-        keyHMarginPx = dp(ThemeManager.keyHMarginDp(context).toFloat())
-        keyVMarginPx = dp(ThemeManager.keyVMarginDp(context).toFloat())
+        val hMargin = ThemeManager.keyHMarginDp(context)
+        val vMargin = ThemeManager.keyVMarginDp(context)
+        askedHMarginPx = dp(maxOf(0, hMargin).toFloat())
+        askedVMarginPx = dp(maxOf(0, vMargin).toFloat())
+        columnTighteningDp = minOf(0, hMargin) * 2f
+        rowTighteningDp = minOf(0, vMargin) * 2f
         keyBorder = ThemeManager.keyBorder(context)
         keyBorderStroke = ThemeManager.keyBorderStroke(context)
         popupOnKeyPress = settings.popupOnKeyPress()
+        keyCornerHints = settings.keyCornerHints()
         swipeSymbolDirection = settings.swipeSymbolDirection()
         spaceSwipeCursor = settings.spaceSwipeCursor()
         longPressDelay = settings.longPressDelay()
@@ -258,6 +303,9 @@ class KeyboardView : View {
         colorAccent = pal.accentKeyBackground
         colorAccentPressed = ColorUtils.compositeColors(pal.keyPressHighlight, pal.accentKeyBackground)
         colorOnAccent = pal.accentKeyText
+        colorAction = pal.activeBackground
+        colorActionPressed = ColorUtils.compositeColors(pal.keyPressHighlight, pal.activeBackground)
+        colorOnAction = pal.activeForeground
         colorText = pal.keyText
         useSkin(ThemeManager.keyboardSkin(context))
         colorSub = if (skin == null) pal.altKeyText else pal.candidateComment
@@ -300,9 +348,9 @@ class KeyboardView : View {
         }
     }
 
-    fun setComposingChinese(composing: Boolean) {
-        if (composingChinese != composing) {
-            composingChinese = composing
+    fun setSpelling(next: KeySpelling) {
+        if (spelling != next) {
+            spelling = next
             spoken.changed()
             invalidate()
         }
@@ -331,9 +379,10 @@ class KeyboardView : View {
     val columnCornerRadius: Float
         get() = if (layout.columnRows >= rows.size) 0f else keyRadiusPx
 
-    fun setEnterIcon(icon: String?) {
+    fun setEnterIcon(icon: String?, word: Int? = null) {
         val next = icon ?: "enter"
-        if (next != enterIcon) {
+        if (next != enterIcon || word != enterWord) {
+            enterWord = word
             enterIcon = next
             enterIsSearch = "search" == next
             spoken.changed()
@@ -341,7 +390,22 @@ class KeyboardView : View {
         }
     }
 
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        if (visibility != VISIBLE) abandonClear()
+    }
+
+    override fun onDetachedFromWindow() {
+        abandonClear()
+        super.onDetachedFromWindow()
+    }
+
+    private fun abandonClear() {
+        if (clearShowing) cancelPress()
+    }
+
     fun setLayout(layout: KeyboardLayout) {
+        abandonClear()
         this.layout = layout
         skin?.forgetMotions()
         rows = layout.rows()
@@ -394,14 +458,20 @@ class KeyboardView : View {
         val usableH = h - dp(BOTTOM_INSET_DP)
         compactRows = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val gap = rowGap()
-        layout.place(rows, keyRects, w.toFloat(), usableH, dp(1f), gap / dp(1f), w * leadingFraction)
+        val columns = tightened(layout.columnGapDp, columnTighteningDp)
+        layout.place(rows, keyRects, w.toFloat(), usableH, dp(1f), gap / dp(1f), w * leadingFraction, columns)
+        val cells = keyRects.flatten()
+        widestHMarginPx = WIDEST_INSET_SHARE * (cells.minOfOrNull { it.width() } ?: 0f)
+        widestVMarginPx = WIDEST_INSET_SHARE * (cells.minOfOrNull { it.height() } ?: 0f)
         columnReach = if (layout.columnRows >= rows.size) h.toFloat() else layout.columnReach(rows.size, usableH, gap)
     }
 
     private fun rowGap(): Float {
         val sideways = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        return dp(if (sideways) LANDSCAPE_ROW_GAP_DP else layout.rowGapDp)
+        return dp(tightened(if (sideways) LANDSCAPE_ROW_GAP_DP else layout.rowGapDp, rowTighteningDp))
     }
+
+    private fun tightened(gapDp: Float, byDp: Float): Float = maxOf(minOf(gapDp, TIGHTEST_GAP_DP), gapDp + byDp)
 
     private fun appearanceRect(cell: RectF, out: RectF): RectF {
         out.set(
@@ -443,7 +513,9 @@ class KeyboardView : View {
         val isEnter = key.action == KeyAction.Enter
         val isSpace = key.action == KeyAction.Space
         val radius = keyRadiusPx
-        val bgColor = if (circle || isEnter) {
+        val bgColor = if (isEnter && shownWord() != null) {
+            if (pressed) colorActionPressed else colorAction
+        } else if (circle || isEnter) {
             if (pressed) colorAccentPressed else colorAccent
         } else if (isSpace) {
             if (pressed) colorSpacePressed else colorSpace
@@ -481,7 +553,7 @@ class KeyboardView : View {
         val isEnter = key.action == KeyAction.Enter
         val isSpace = key.action == KeyAction.Space
         val skin = skin
-        val skinned = skin?.key(canvas, key, drawRect, shiftActive && !composingChinese)
+        val skinned = skin?.key(canvas, key, drawRect, shiftActive && !spelling.separates)
         if (skin == null) drawFace(canvas, key, drawRect)
         val functionText = skinned?.ink ?: colorFnText
         val textColor = skinned?.ink ?: if (circle || isEnter) {
@@ -496,21 +568,26 @@ class KeyboardView : View {
             drawEmojiComma(canvas, drawRect, printed(key), if (skin == null) colorFnText else colorSub, functionText)
             return
         }
-        if ("shift" == key.icon && composingChinese) {
+        if ("shift" == key.icon && spelling.separates) {
             drawCentred(canvas, separatorFace(), drawRect, functionText, 16f)
             return
         }
         if (key.action == KeyAction.Retype) {
-            val ink = if (responds(key)) functionText else ColorUtils.setAlphaComponent(functionText, DISABLED_ALPHA)
-            drawCentred(canvas, retypeFace(), drawRect, ink, 16f)
+            drawCentred(canvas, retypeFace(), drawRect, functionText, 16f)
             return
         }
         if (namesLetters(key)) {
             drawLetterGroup(canvas, key, drawRect, textColor)
             return
         }
+        val word = if (isEnter) shownWord() else null
+        if (word != null) {
+            val ink = skinned?.ink ?: colorOnAction
+            drawCentred(canvas, context.getString(word), drawRect, ink, ENTER_WORD_SP)
+            return
+        }
         if (key.icon.isNotEmpty() && !circle && !namesLanguage(key)) {
-            val icon = if (isEnter) enterIcon else key.icon
+            val icon = if (isEnter) shownEnter() else key.icon
             val iconColor = skinned?.ink ?: if (circle || isEnter) {
                 colorOnAccent
             } else if (key.function) {
@@ -533,7 +610,7 @@ class KeyboardView : View {
             subPaint.color = colorSub
             subPaint.typeface = regularTypeface
             subPaint.textSize = sp(11f)
-            drawCorner(canvas, cornerSymbol(key), drawRect)
+            if (keyCornerHints) drawCorner(canvas, cornerSymbol(key), drawRect)
             textPaint.textSize = sp(26f)
             val fm = textPaint.fontMetrics
             drawLabel(canvas, label, cx, cy - (fm.ascent + fm.descent) / 2f, textPaint)
@@ -597,11 +674,13 @@ class KeyboardView : View {
 
     private fun separatorFace(): String = context.getString(R.string.key_face_separator)
 
-    private fun retypeFace(): String =
-        context.getString(if (composingChinese) R.string.key_face_retype else R.string.key_face_newline)
-
-    private fun responds(key: KeyboardLayouts.Key): Boolean =
-        key.action != KeyAction.Retype || composingChinese || newlineAllowed
+    private fun retypeFace(): String = context.getString(
+        when {
+            spelling.composing -> R.string.key_face_retype
+            newlineAllowed -> R.string.key_face_newline
+            else -> R.string.key_face_emoji
+        }
+    )
 
     private fun drawLabel(canvas: Canvas, label: String, x: Float, baseline: Float, ink: Paint) {
         skin?.label(canvas, label, x, baseline, ink) ?: canvas.drawText(label, x, baseline, ink)
@@ -678,16 +757,26 @@ class KeyboardView : View {
         return SpokenNode(
             bounds = cell,
             name = if (secret) context.getString(R.string.key_spoken_hidden) else said,
-            click = { listener?.onKey(key, KeyboardLayouts.ACTION_TAP) },
+            click = { listener?.onKey(acting(key), KeyboardLayouts.ACTION_TAP) },
             longClick = if (longPressable) {
                 { listener?.onKey(key, KeyboardLayouts.ACTION_LONG_PRESS) }
             } else {
                 null
             },
-            selected = key.action == KeyAction.Shift && shiftActive,
-            actions = alternatives?.labels.orEmpty().map { label -> label to { type(alternatives!!, label) } },
+            selected = key.action == KeyAction.Shift && shiftActive && !spelling.separates,
+            actions = if (key.action == KeyAction.Delete) {
+                listOf(context.getString(R.string.clear_action) to ::clearAll)
+            } else {
+                alternatives?.labels.orEmpty().map { label -> label to { type(alternatives!!, label) } }
+            },
             content = listOf(key.action, said, alternatives?.labels.orEmpty().toList())
         )
+    }
+
+    private fun clearAll() {
+        val listener = listener ?: return
+        val spellingOnly = listener.spellingHeld()
+        if (listener.canClear(spellingOnly)) listener.onClear(spellingOnly)
     }
 
     private fun spokenName(key: KeyboardLayouts.Key): String {
@@ -698,7 +787,7 @@ class KeyboardView : View {
             key.action == KeyAction.Enter -> words.getString(spokenEnter())
 
             key.action == KeyAction.Shift -> words.getString(
-                if (composingChinese) R.string.key_spoken_separator else R.string.key_spoken_shift
+                if (spelling.separates) R.string.key_spoken_separator else R.string.key_spoken_shift
             )
 
             key.action == KeyAction.Space -> if (languageLabel == words.getString(R.string.key_spoken_space)) {
@@ -724,7 +813,14 @@ class KeyboardView : View {
         }
     }
 
-    private fun spokenEnter(): Int = when (enterIcon) {
+    private fun shownEnter(): String = if (spelling.confirms) "enter" else enterIcon
+
+    private fun acting(key: KeyboardLayouts.Key): KeyboardLayouts.Key =
+        if (key.action == KeyAction.Shift && spelling.separates) separatorKey else key
+
+    private fun shownWord(): Int? = enterWord.takeUnless { spelling.confirms }
+
+    private fun spokenEnter(): Int = shownWord() ?: when (shownEnter()) {
         "search" -> R.string.key_spoken_search
         "send" -> R.string.key_spoken_send
         "next" -> R.string.key_spoken_next
@@ -762,7 +858,7 @@ class KeyboardView : View {
         val index = event.actionIndex
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
-                release()
+                if (clearShowing) cancelPress() else release(interrupted = true)
                 pointer = event.getPointerId(index)
                 press(event.getX(index), event.getY(index))
             }
@@ -796,11 +892,19 @@ class KeyboardView : View {
         swiped = false
         slidOnPopup = false
         swipeAction = -1
+        slidUp = false
+        clearReach = ClearReach.HELD
+        slideTried = false
+        repeats = 0
+        fingerX = x
+        fingerY = y
         pressedRect = null
-        val key = keyAt(x, y)?.takeIf(::responds)
+        val key = keyAt(x, y)
         pressedKey = key
         if (key == null) return
+        if (key.action is KeyAction.Letter) lastLetterAt = SystemClock.uptimeMillis()
         pressedRect = findRect(key)
+        landing = landingOn(rows, keyRects, key, x, y)
         skin?.press(key, SystemClock.uptimeMillis(), ValueAnimator.areAnimatorsEnabled())
         InputFeedbacks.haptic(this, false)
         InputFeedbacks.sound(context, soundEffectFor(key))
@@ -816,6 +920,7 @@ class KeyboardView : View {
             }
         }
         if (key.action == KeyAction.Delete) {
+            clearsSpelling = listener?.spellingHeld() == true
             mainHandler.postDelayed(repeatRunnable, longPressDelay.toLong())
         } else {
             mainHandler.postDelayed(longPressRunnable, longPressDelay.toLong())
@@ -832,12 +937,18 @@ class KeyboardView : View {
             if (slidOnPopup) popup.onMove(popup.toOverlayX(rawX), popup.toOverlayY(rawY))
             return
         }
+        fingerX = x
+        fingerY = y
+        if (slidTowardsClear(key, x - downX)) offerClearToSlide()
+        if (clearShowing && raised > dp(clearReach.keep)) {
+            slidUp = true
+            mainHandler.removeCallbacks(repeatRunnable)
+        }
         val dx = x - downX
         val dy = y - downY
-        val slop = dp(16f)
+        val slop = dp(SWIPE_SLOP_DP)
         if (key.action == KeyAction.Space && spaceSwipeCursor) {
             if (Math.abs(dx) > slop && Math.abs(dx) > Math.abs(dy)) {
-                swiped = true
                 mainHandler.removeCallbacks(longPressRunnable)
                 popup?.dismissPreview()
                 val delta = x - spaceLastX
@@ -846,29 +957,93 @@ class KeyboardView : View {
                 val step = dp(22f)
                 while (spaceAccum > step) {
                     spaceAccum -= step
+                    swiped = true
                     stepCursor(key, KeyboardLayouts.ACTION_SWIPE_RIGHT)
                 }
                 while (spaceAccum < -step) {
                     spaceAccum += step
+                    swiped = true
                     stepCursor(key, KeyboardLayouts.ACTION_SWIPE_LEFT)
                 }
             }
             return
         }
-        if (!swiped && (Math.abs(dx) > slop || Math.abs(dy) > slop)) {
-            swiped = true
-            mainHandler.removeCallbacks(longPressRunnable)
-            if (!repeating) mainHandler.removeCallbacks(repeatRunnable)
-            popup?.dismissPreview()
-            swipeAction = if (Math.abs(dx) > Math.abs(dy)) {
-                if (dx > 0) KeyboardLayouts.ACTION_SWIPE_RIGHT else KeyboardLayouts.ACTION_SWIPE_LEFT
-            } else {
-                if (dy > 0) KeyboardLayouts.ACTION_SWIPE_DOWN else KeyboardLayouts.ACTION_SWIPE_UP
+        if (holdYieldsToRecovery(key, dx, dy)) mainHandler.removeCallbacks(repeatRunnable)
+        if (!swiped) {
+            if (Math.abs(dx) > slop || Math.abs(dy) > slop) {
+                mainHandler.removeCallbacks(longPressRunnable)
+                popup?.dismissPreview()
             }
-            if (key.action == KeyAction.Delete && swipeAction == KeyboardLayouts.ACTION_SWIPE_LEFT && !repeating) {
-                InputFeedbacks.haptic(this, false)
-            }
+            swipeIntent(key.action, dx / dp(1f), dy / dp(1f))?.let { follow(key, it) }
         }
+        if (clearShowing) aimClear()
+    }
+
+    private fun follow(key: KeyboardLayouts.Key, intent: Int) {
+        swiped = true
+        swipeAction = intent
+        if (key.action != KeyAction.Delete || repeating) return
+        if (intent == KeyboardLayouts.ACTION_SWIPE_UP) {
+            slidUp = true
+            return
+        }
+        mainHandler.removeCallbacks(repeatRunnable)
+        InputFeedbacks.haptic(this, false)
+    }
+
+    private val clearShowing: Boolean get() = keyPopup?.isClearShowing == true
+
+    private val raised: Float get() = downY - fingerY
+
+    private fun repeatInterval(): Long =
+        if (clearShowing && repeats++ < SLOW_REPEATS) SLOW_REPEAT_INTERVAL_MS else REPEAT_INTERVAL_MS
+
+    private fun slidTowardsClear(key: KeyboardLayouts.Key, across: Float): Boolean =
+        key.action == KeyAction.Delete && !repeating && !slideTried &&
+            raised > dp(CLEAR_SLIDE_OPEN_DP) && raised >= Math.abs(across)
+
+    private fun offerClearToSlide() {
+        slideTried = true
+        clearReach = ClearReach.SLID
+        offerClear()
+        if (!clearShowing) return
+        slidUp = true
+        mainHandler.removeCallbacks(repeatRunnable)
+    }
+
+    private fun holdYieldsToRecovery(key: KeyboardLayouts.Key, dx: Float, dy: Float): Boolean =
+        key.action == KeyAction.Delete && !repeating && dy > dp(SWIPE_SLOP_DP) && dy >= Math.abs(dx) * 2 &&
+            listener?.canRecover() == true
+
+    private fun recovered(key: KeyboardLayouts.Key, listener: Listener): Boolean = key.action == KeyAction.Delete &&
+        isDeleteDownSwipe((fingerX - downX) / dp(1f), (fingerY - downY) / dp(1f)) &&
+        listener.onRecover()
+
+    private fun offerClear() {
+        val popup = keyPopup ?: return
+        val rect = pressedRect ?: return
+        if (listener?.canClear(clearsSpelling) != true) return
+        popup.dismissPreview()
+        popup.showClear(overlayRect(popup, rect))
+        announceForAccessibility(context.getString(R.string.clear_by_sliding))
+    }
+
+    private fun aimClear() {
+        val popup = keyPopup ?: return
+        val aimed = raised > dp(if (clearArmed) clearReach.keep else clearReach.arm)
+        if (aimed == clearArmed) return
+        clearArmed = aimed
+        popup.armClear(aimed)
+        if (!aimed) return
+        slidUp = true
+        mainHandler.removeCallbacks(repeatRunnable)
+        InputFeedbacks.haptic(this, true)
+        announceForAccessibility(context.getString(R.string.clear_on_release))
+    }
+
+    private fun withdrawClear() {
+        clearArmed = false
+        keyPopup?.dismissClear()
     }
 
     private fun stepCursor(key: KeyboardLayouts.Key, direction: Int) {
@@ -878,7 +1053,7 @@ class KeyboardView : View {
         cursorQuietUntil = now + InputFeedbacks.cursorTick(this) + CURSOR_QUIET_MS
     }
 
-    private fun release() {
+    private fun release(interrupted: Boolean = false) {
         if (pointer == NO_POINTER) return
         pointer = NO_POINTER
         mainHandler.removeCallbacks(longPressRunnable)
@@ -887,6 +1062,8 @@ class KeyboardView : View {
         val swipe = swipeAction
         val longPress = longPressFired
         val wasRepeating = repeating
+        val clears = clearArmed && clearShowing
+        withdrawClear()
         key?.let { skin?.release(it, SystemClock.uptimeMillis()) }
         pressedKey = null
         pressedRect = null
@@ -904,14 +1081,20 @@ class KeyboardView : View {
         popup?.releasePreview()
         val listener = listener
         if (key == null || listener == null) return
-        if (wasRepeating) return
-        if (longPress) return listener.onHoldReleased(key, false)
+        if (clears) return listener.onClear(clearsSpelling)
+        if (wasRepeating || slidUp) return
+        if (!swiped && recovered(key, listener)) return
+        if (longPress) {
+            if (!listener.onHoldReleased(key, false) && !swiped) listener.onKey(key, KeyboardLayouts.ACTION_TAP)
+            return
+        }
         if (swiped && key.action == KeyAction.Space) return
-        if (swiped && swipe != -1) {
+        if (swiped && swipe != -1 && !(interrupted && key.action is KeyAction.Letter)) {
             val factory = SwipeSymbols.symbolFor(key, swipe, symbolSwipe())
-            if (factory == null || !typeSwipeSymbol(listener, key, swipe, factory)) listener.onKey(key, swipe)
+            if (factory == null || !typeSwipeSymbol(listener, key, swipe, factory)) listener.onKey(acting(key), swipe)
         } else {
-            listener.onKey(key, KeyboardLayouts.ACTION_TAP)
+            landing?.let(listener::onLanding)
+            listener.onKey(acting(key), KeyboardLayouts.ACTION_TAP)
         }
     }
 
@@ -925,6 +1108,7 @@ class KeyboardView : View {
         pressedKey = null
         pressedRect = null
         repeating = false
+        withdrawClear()
         keyPopup?.dismissAlt()
         keyPopup?.dismissPreview()
         invalidate()
@@ -976,6 +1160,7 @@ class KeyboardView : View {
     }
 
     private fun printed(key: KeyboardLayouts.Key): String {
+        if (key.action == KeyAction.Separator && !composingChinese) return bubbleFace('\'')
         val mark = (key.action as? KeyAction.Punctuation)?.ascii
         val marking = layout.marksOnEveryKey || mark == ',' || mark == '.' || (mark == ';' && !composingChinese)
         return mark?.takeIf { marking }?.let(::markFace) ?: key.label
@@ -1023,7 +1208,7 @@ class KeyboardView : View {
         KeyAction.Delete, KeyAction.Enter, KeyAction.Language, KeyAction.Symbols, KeyAction.ModeLetters,
         KeyAction.NumberPage, KeyAction.Retype -> false
 
-        KeyAction.Shift -> composingChinese
+        KeyAction.Shift -> spelling.separates
 
         else -> true
     }
@@ -1055,13 +1240,32 @@ class KeyboardView : View {
     private fun keyAt(x: Float, y: Float): KeyboardLayouts.Key? {
         if (x < width * leadingFraction && y < columnReach) return null
         val faces = keyRects.map { row -> row.map { appearanceRect(it, RectF()) } }
-        return keyNearest(faces, x, y)?.let { rows[it.row][it.column] }
+        val resting = keyNearest(faces, x, y)?.let { rows[it.row][it.column] }
+        if (!typingFast) return resting
+        val claimed = letterClaiming(faces, rows.map { row -> row.map(::isLetter) }, x, y)
+        return claimed?.let { rows[it.row][it.column] } ?: resting
+    }
+
+    private fun isLetter(key: KeyboardLayouts.Key): Boolean = key.action is KeyAction.Letter
+
+    private val typingFast: Boolean
+        get() {
+            val last = lastLetterAt ?: return false
+            return !fingerRestingAbove && SystemClock.uptimeMillis() - last < FAST_TYPING_MS
+        }
+
+    fun reachAbove(): Float {
+        if (!typingFast) return 0f
+        val first = keyRects.firstOrNull()?.firstOrNull() ?: return 0f
+        return appearanceRect(first, RectF()).height() * FIRST_ROW_CLAIM
     }
 
     private fun dp(value: Float): Float = value * resources.displayMetrics.density
 
     @Suppress("DEPRECATION")
-    private fun sp(value: Float): Float = value * resources.displayMetrics.scaledDensity
+    private fun sp(value: Float): Float = with(resources.displayMetrics) {
+        value * minOf(scaledDensity, density * KEY_FACE_MAX_FONT_SCALE)
+    }
 
     companion object {
         private const val ASCII_END = 128
@@ -1069,16 +1273,22 @@ class KeyboardView : View {
         const val REPEAT_INTERVAL_MS = 50L
         const val CURSOR_QUIET_MS = 50L
         private const val NO_POINTER = -1
+        private const val KEY_FACE_MAX_FONT_SCALE = 1.1f
+        private const val FAST_TYPING_MS = 400L
+        private const val CLEAR_SLIDE_OPEN_DP = 12f
+        private const val SLOW_REPEAT_INTERVAL_MS = 150L
+        private const val SLOW_REPEATS = 6
         private const val BOTTOM_INSET_DP = 5f
         private const val BORDER_ALPHA = 0x47
         private const val BORDER_CONTRAST = 1.4
         private const val OPAQUE = 255
         private const val LANDSCAPE_ROW_GAP_DP = 4f
+        private const val TIGHTEST_GAP_DP = 1f
+        private const val WIDEST_INSET_SHARE = 0.15f
         private const val SUB_LABEL_BASELINE_DP = 16f
-        private const val DISABLED_ALPHA = 0x61
         private const val POPUP_SLOP_DP = 8f
         private const val TALL_LAYOUT_ROWS = 5
-        internal const val LANDSCAPE_SHARE = 0.45f
-        private const val LANDSCAPE_SHARE_TALL = 0.55f
+        internal const val LANDSCAPE_SHARE = 0.42f
+        private const val LANDSCAPE_SHARE_TALL = 0.5f
     }
 }

@@ -46,7 +46,6 @@ class SchemeRowTest {
     fun theRowNamesTheCustomLayoutUntilABuiltInOneIsChosen() {
         val choice = CustomSchemeChoice(SettingsStore(app))
         choice.useLayout("mine")
-        SettingsStore(app).setInt(SettingKeys.InputSchema.STORAGE, ChineseScheme.SHUANGPIN.stored)
         val intent = Intent(app, SettingsActivity::class.java).putExtra(SettingsActivity.EXTRA_PAGE, "LANGUAGE")
         val screen = Robolectric.buildActivity(SettingsActivity::class.java, intent).setup().get()
         idle()

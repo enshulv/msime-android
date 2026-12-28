@@ -3,7 +3,6 @@ package app.msime.android.home
 import android.app.Activity
 import android.content.Context
 import android.provider.Settings
-import android.view.inputmethod.InputMethodInfo
 import android.view.inputmethod.InputMethodManager
 import app.msime.android.settings.SettingsActivity
 import com.google.common.collect.ImmutableList
@@ -30,22 +29,11 @@ private const val SWITCH = "切换键盘"
 @Config(sdk = [34], qualifiers = "zh-rCN", shadows = [PickerRecorder::class])
 class SetupStatusTest {
     private val application = RuntimeEnvironment.getApplication()
-    private val pages: List<Class<out Activity>> = listOf(HomeActivity::class.java, SettingsActivity::class.java)
+    private val pages: List<Class<out Activity>> = listOf(SettingsActivity::class.java)
 
     @After
     fun forget() {
         PickerRecorder.shown = 0
-    }
-
-    private fun enable() {
-        val manager = application.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-        val ours = InputMethodInfo(application.packageName, "MSIMEInputService", "msime", null)
-        shadowOf(manager).setEnabledInputMethodInfoList(ImmutableList.of(ours))
-    }
-
-    private fun select() {
-        val ours = "${application.packageName}/.MSIMEInputService"
-        Settings.Secure.putString(application.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD, ours)
     }
 
     private fun <T : Activity> open(page: Class<T>): ActivityController<T> {
@@ -68,7 +56,7 @@ class SetupStatusTest {
 
     @Test
     fun anEnabledKeyboardThatIsNotCurrentLeadsToThePicker() {
-        enable()
+        enableThisKeyboard()
 
         each { page ->
             assertTrue("${page.screen()}", page.screen().contains(ELSEWHERE))
@@ -82,8 +70,8 @@ class SetupStatusTest {
 
     @Test
     fun aCurrentKeyboardShowsNoStatus() {
-        enable()
-        select()
+        enableThisKeyboard()
+        selectThisKeyboard()
 
         each { page ->
             val words = page.screen()
@@ -98,7 +86,7 @@ class SetupStatusTest {
         val controller = open(type)
         controller.pause().stop()
 
-        enable()
+        enableThisKeyboard()
         controller.restart().start().resume()
         ShadowLooper.idleMainLooper()
 
@@ -108,7 +96,7 @@ class SetupStatusTest {
 
     @Test
     fun closingThePickerShowsTheNewState() {
-        enable()
+        enableThisKeyboard()
 
         pages.forEach { type ->
             Settings.Secure.putString(application.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD, "")
@@ -116,7 +104,7 @@ class SetupStatusTest {
 
             assertTrue("${page.screen()}", page.screen().contains(ELSEWHERE))
 
-            select()
+            selectThisKeyboard()
             page.onWindowFocusChanged(true)
             ShadowLooper.idleMainLooper()
 

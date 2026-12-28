@@ -4,41 +4,52 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.widget.LinearLayout
-import android.widget.TextView
 import app.msime.android.R
 import app.msime.android.settings.ReleasedEdition
 import app.msime.android.settings.closeEditionGuide
 import app.msime.android.settings.editionsToGuide
+import app.msime.android.settings.pageText
+import app.msime.android.settings.showsTraditional
 import app.msime.android.settings.upgradeRecords
 import app.msime.android.theme.Ui
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 internal const val IMPORT_RELEASED_DATA = "app.msime.android.action.IMPORT_RELEASED_DATA"
 
 internal class SingleEditionGuide(private val activity: Activity, private val closed: () -> Unit) {
     private val records = upgradeRecords(activity)
 
-    fun addTo(rows: LinearLayout) {
+    fun addTo(slot: LinearLayout) {
         val editions = records.editionsToGuide(::installed)
         if (editions.isEmpty()) return
-        val card = Ui.card(activity)
-        val column = card.getChildAt(0) as LinearLayout
+        val title = activity.getString(R.string.home_import)
+        slot.addView(Ui.row(activity, 0, title, null, Ui.chevron(activity)) { explain(editions) })
+    }
+
+    private fun explain(editions: List<ReleasedEdition>) {
+        val traditional = activity.showsTraditional()
+        fun shown(text: String) = pageText(text, traditional)
         val names = editions.joinToString("、") { activity.getString(name(it)) }
-        line(column, activity.getString(R.string.edition_guide_title, names))
-        line(column, activity.getString(R.string.edition_guide_how))
-        if (editions.any { it == ReleasedEdition.JAPANESE || it == ReleasedEdition.ZHUYIN }) {
-            line(column, activity.getString(R.string.edition_guide_words))
+        val lines = buildList {
+            add(activity.getString(R.string.edition_guide_how))
+            if (editions.any { it == ReleasedEdition.JAPANESE || it == ReleasedEdition.ZHUYIN }) {
+                add(activity.getString(R.string.edition_guide_words))
+            }
+            if (editions.any { it == ReleasedEdition.VIETNAMESE || it == ReleasedEdition.TIBETAN }) {
+                add(activity.getString(R.string.edition_guide_language))
+            }
         }
-        if (editions.any { it == ReleasedEdition.VIETNAMESE || it == ReleasedEdition.TIBETAN }) {
-            line(column, activity.getString(R.string.edition_guide_language))
-        }
-        button(column, R.string.edition_guide_import) {
-            activity.startActivity(Intent(IMPORT_RELEASED_DATA).setPackage(activity.packageName))
-        }
-        button(column, R.string.edition_guide_close) {
-            records.closeEditionGuide()
-            closed()
-        }
-        rows.addView(card)
+        MaterialAlertDialogBuilder(activity)
+            .setTitle(shown(activity.getString(R.string.edition_guide_title, names)))
+            .setMessage(shown(lines.joinToString("\n\n")))
+            .setPositiveButton(shown(activity.getString(R.string.edition_guide_import))) { _, _ ->
+                activity.startActivity(Intent(IMPORT_RELEASED_DATA).setPackage(activity.packageName))
+            }
+            .setNegativeButton(shown(activity.getString(R.string.edition_guide_close))) { _, _ ->
+                records.closeEditionGuide()
+                closed()
+            }
+            .show()
     }
 
     private fun installed(name: String): Boolean = try {
@@ -46,20 +57,6 @@ internal class SingleEditionGuide(private val activity: Activity, private val cl
         true
     } catch (error: PackageManager.NameNotFoundException) {
         false
-    }
-
-    private fun line(column: LinearLayout, text: String) {
-        val view = TextView(activity)
-        view.text = text
-        val side = Ui.dp(activity, 8f)
-        view.setPadding(side, side, side, 0)
-        column.addView(view)
-    }
-
-    private fun button(column: LinearLayout, label: Int, action: () -> Unit) {
-        val view = Ui.button(activity, activity.getString(label), false)
-        view.setOnClickListener { action() }
-        column.addView(view)
     }
 
     private fun name(edition: ReleasedEdition): Int = when (edition) {

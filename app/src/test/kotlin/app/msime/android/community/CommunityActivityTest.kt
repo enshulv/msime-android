@@ -20,6 +20,7 @@ import app.msime.android.credentials.softwareCipher
 import app.msime.android.data.openPhraseBook
 import app.msime.android.data.openSeedRepository
 import app.msime.android.home.HomeActivity
+import app.msime.android.home.selectThisKeyboard
 import app.msime.android.net.Exchange
 import app.msime.android.net.FakeServer
 import app.msime.android.net.NetFeature
@@ -323,9 +324,10 @@ class CommunityActivityTest {
 
     @Test
     fun theHomePageLeadsHere() {
+        selectThisKeyboard()
         val home = Robolectric.buildActivity(HomeActivity::class.java).setup().visible().get()
         val content: View = home.findViewById(android.R.id.content)
-        val title = views(content).filterIsInstance<TextView>().first { it.text.toString() == "社区" }
+        val title = views(content).filterIsInstance<TextView>().first { it.text.toString() == "皮肤社区" }
         generateSequence(title as View) { it.parent as? View }.first { it.hasOnClickListeners() }.performClick()
         assertEquals(CommunityActivity::class.java.name, shadowOf(home).nextStartedActivity.component?.className)
     }

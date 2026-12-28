@@ -31,7 +31,6 @@ class LearningSettingsTest {
     private val screen by lazy {
         val intent = Intent(application, SettingsActivity::class.java)
             .putExtra(SettingsActivity.EXTRA_PAGE, "CANDIDATES")
-            .putExtra(SettingsActivity.EXTRA_ANCHOR, SettingKeys.FrequencyAdjustmentLinearStep.KEY)
         Robolectric.buildActivity(SettingsActivity::class.java, intent).setup().get()
     }
 

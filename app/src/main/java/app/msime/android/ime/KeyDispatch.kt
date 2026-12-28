@@ -6,14 +6,16 @@ package app.msime.android.ime
 
 import android.inputmethodservice.InputMethodService
 import android.view.KeyEvent
-import android.view.View
+import app.msime.android.R
 import app.msime.android.core.MsimeEngine
 import app.msime.android.keyboard.CandidateView
 import app.msime.android.keyboard.ExpandedCandidateView
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayouts
 import app.msime.android.keyboard.KeyboardView
+import app.msime.android.keyboard.Landing
 import app.msime.android.panels.PanelTab
+import app.msime.android.settings.HomeHints
 import java.util.Locale
 
 class KeyDispatch(
@@ -29,19 +31,32 @@ class KeyDispatch(
     private val chrome: KeyboardChrome,
     private val longPress: CandidateLongPress,
     private val preferences: SettingsApplication,
-    private val screen: KeyboardScreen
+    private val screen: KeyboardScreen,
+    private val recovery: ClearRecovery
 ) : KeyboardView.Listener,
     CandidateView.Listener,
     ExpandedCandidateView.Listener {
     private val menus = KeyMenus({ screen.popup }, { screen.keyboard })
+    private val hints by lazy { HomeHints(service) }
+
+    private var holdingSpace = false
 
     private fun ready() = load().ready
 
+    private var landing: Landing? = null
+
+    override fun onLanding(landing: Landing) {
+        this.landing = landing
+    }
+
     override fun onKey(key: KeyboardLayouts.Key, action: Int) {
+        val touched = landing
+        landing = null
         if (engine() == null) return
         val pressed = key.action
         var gesture = action
         val held = action == KeyboardLayouts.ACTION_LONG_PRESS && pressed !is KeyAction.Kana
+        if (held) holdingSpace = false
         if (!ready() && pressed != KeyAction.Language) {
             if (held) gesture = KeyboardLayouts.ACTION_TAP
             if (pressed == KeyAction.ModeLetters) return screen.showLetters()
@@ -56,9 +71,13 @@ class KeyDispatch(
         if (held && ownHold == null) gesture = KeyboardLayouts.ACTION_TAP
         input.keyDown(pressed, gesture)
         features.softKey()
-        if (ownHold != null) return ownHold()
+        if (ownHold != null) {
+            holdingSpace = pressed == KeyAction.Space
+            return ownHold()
+        }
         when (pressed) {
-            is KeyAction.Letter -> quickModes.swipedCode(key, gesture)?.let(input::code) ?: input.letter(pressed.char)
+            is KeyAction.Letter -> quickModes.swipedCode(key, gesture)?.let(input::code)
+                ?: input.letter(pressed.char, touched)
 
             is KeyAction.Digit -> input.digit(pressed.digit, gesture)
 
@@ -72,7 +91,10 @@ class KeyDispatch(
 
             is KeyAction.Literal -> input.literal(pressed.text)
 
-            is KeyAction.Swiped -> input.swiped(pressed, quickModes.swipedCode(pressed.key, pressed.gesture))
+            is KeyAction.Swiped -> {
+                hints.swipeHintDone()
+                input.swiped(pressed, quickModes.swipedCode(pressed.key, pressed.gesture))
+            }
 
             is KeyAction.Code -> input.code(pressed.char)
 
@@ -99,7 +121,7 @@ class KeyDispatch(
 
             KeyAction.NumberPage -> screen.showNumberPage()
 
-            KeyAction.Retype -> input.retype()
+            KeyAction.Retype -> if (!input.retype()) screen.openPanel(PanelTab.EMOJI)
         }
     }
 
@@ -109,8 +131,39 @@ class KeyDispatch(
         return !composed || engine()?.composing() == true
     }
 
-    override fun onHoldReleased(key: KeyboardLayouts.Key, cancelled: Boolean) {
-        if (key.action == KeyAction.Space) features.releaseSpace(cancelled)
+    override fun spellingHeld(): Boolean = engine()?.composing() == true
+
+    override fun canClear(spellingOnly: Boolean): Boolean = engine() != null && ready() && input.canClear(spellingOnly)
+
+    override fun onClear(spellingOnly: Boolean) {
+        if (!canClear(spellingOnly)) return
+        val earlier = recovery.take()
+        hardware.softKey()
+        features.softKey()
+        val wiped = input.clear(spellingOnly)
+        if (!wiped.emptied) service.toast(service.getString(R.string.clear_all_incomplete))
+        screen.followExpanded()
+        wiped.removed?.let { recovery.keep(it.following(earlier)) }
+    }
+
+    override fun canRecover(): Boolean = recovery.available
+
+    override fun onRecover(): Boolean {
+        if (engine() == null || !ready()) return false
+        val cleared = recovery.offered ?: return false
+        hardware.softKey()
+        if (input.recover(cleared)) {
+            recovery.take()
+            features.softKey()
+            screen.followExpanded()
+        }
+        return true
+    }
+
+    override fun onHoldReleased(key: KeyboardLayouts.Key, cancelled: Boolean): Boolean {
+        if (key.action != KeyAction.Space || !holdingSpace) return true
+        holdingSpace = false
+        return features.releaseSpace(cancelled)
     }
 
     override fun onHeightChanged() {
@@ -131,8 +184,7 @@ class KeyDispatch(
 
     override fun onCandidateLongPress(indexInAll: Int, text: String, rawX: Float, rawY: Float) {
         if (panels.surface.custom != null || !ready()) return
-        val anchor: View = if (panels.surface is Surface.Expanded) screen.expanded!! else screen.candidates!!
-        longPress.show(indexInAll, text, anchor, Math.round(rawX), Math.round(rawY))
+        longPress.show(indexInAll, text, Math.round(rawX), Math.round(rawY))
     }
 
     override fun onExpand() = screen.expand()

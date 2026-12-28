@@ -238,9 +238,6 @@
             <meta-data
                 android:name="app.msime.android.settings.ORDER"
                 android:value="50" />
-            <meta-data
-                android:name="app.msime.android.settings.LEVEL"
-                android:value="advanced" />
         </activity-alias>
 
         <activity
@@ -260,9 +257,6 @@
             <meta-data
                 android:name="app.msime.android.settings.ORDER"
                 android:value="40" />
-            <meta-data
-                android:name="app.msime.android.settings.LEVEL"
-                android:value="advanced" />
         </activity>
 
         <activity
@@ -284,9 +278,6 @@
             <meta-data
                 android:name="app.msime.android.settings.ORDER"
                 android:value="70" />
-            <meta-data
-                android:name="app.msime.android.settings.LEVEL"
-                android:value="advanced" />
         </activity>
 
         <activity
@@ -302,7 +293,7 @@
                 android:value="keyboard" />
             <meta-data
                 android:name="app.msime.android.settings.SECTION"
-                android:resource="@string/entry_section_gestures" />
+                android:resource="@string/entry_section_keys" />
             <meta-data
                 android:name="app.msime.android.settings.SYNONYMS"
                 android:resource="@string/synonyms_one_handed" />
@@ -328,9 +319,6 @@
             <meta-data
                 android:name="app.msime.android.settings.ORDER"
                 android:value="170" />
-            <meta-data
-                android:name="app.msime.android.settings.LEVEL"
-                android:value="advanced" />
         </activity>
 
         <activity
@@ -350,9 +338,6 @@
             <meta-data
                 android:name="app.msime.android.settings.ORDER"
                 android:value="80" />
-            <meta-data
-                android:name="app.msime.android.settings.LEVEL"
-                android:value="advanced" />
         </activity>
 
         <activity
@@ -372,9 +357,6 @@
             <meta-data
                 android:name="app.msime.android.settings.ORDER"
                 android:value="30" />
-            <meta-data
-                android:name="app.msime.android.settings.LEVEL"
-                android:value="advanced" />
         </activity>
 
         <activity
@@ -438,9 +420,6 @@
             <meta-data
                 android:name="app.msime.android.settings.ORDER"
                 android:value="60" />
-            <meta-data
-                android:name="app.msime.android.settings.LEVEL"
-                android:value="advanced" />
         </activity>
 
         <activity
@@ -468,9 +447,6 @@
             <meta-data
                 android:name="app.msime.android.settings.ORDER"
                 android:value="280" />
-            <meta-data
-                android:name="app.msime.android.settings.LEVEL"
-                android:value="advanced" />
         </activity>
 
         <activity
@@ -486,9 +462,6 @@
             <meta-data
                 android:name="app.msime.android.settings.ORDER"
                 android:value="20" />
-            <meta-data
-                android:name="app.msime.android.settings.LEVEL"
-                android:value="advanced" />
         </activity>
 
         <activity

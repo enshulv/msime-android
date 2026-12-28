@@ -18,6 +18,7 @@ nativeInit (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z static=tru
 nativeInputDigit (JC)Ljava/lang/String; static=true
 nativeInputLetter (JC)Ljava/lang/String; static=true
 nativeInputLetterAsTyped (JC)Ljava/lang/String; static=true
+nativeLandNextLetter (JCI)V static=true
 nativeLoadWubi (JLjava/lang/String;)Z static=true
 nativeLoadZhuyin (JLjava/lang/String;)Z static=true
 nativePinCandidate (JLjava/lang/String;)Z static=true

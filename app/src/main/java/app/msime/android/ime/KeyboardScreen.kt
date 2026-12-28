@@ -21,6 +21,7 @@ import app.msime.android.keyboard.KeyPopup
 import app.msime.android.keyboard.KeyboardView
 import app.msime.android.keyboard.PreeditChip
 import app.msime.android.keyboard.ReadingColumn
+import app.msime.android.keyboard.TopStripFrame
 import app.msime.android.panels.KeyboardPanel
 import app.msime.android.panels.PanelTab
 import app.msime.android.panels.PopupLayer
@@ -42,7 +43,8 @@ class KeyboardScreen(
     private val input: () -> InputController,
     private val chrome: () -> KeyboardChrome,
     private val japanese: () -> JapaneseSupport,
-    private val unified: () -> UnifiedPanelController
+    private val unified: () -> UnifiedPanelController,
+    private val clips: () -> ClipboardController
 ) : InputController.Host,
     KeyboardChrome.Host {
     var root: FrameLayout? = null
@@ -113,6 +115,7 @@ class KeyboardScreen(
         )
 
         candidates.setListener(keys)
+        root.findViewById<TopStripFrame>(R.id.top_strip).below = keyboard
         keyboard.setListener(keys)
         expanded.setListener(keys)
         features.attached(root)
@@ -136,6 +139,7 @@ class KeyboardScreen(
         candidates?.refreshColors()
         preeditChip?.refreshColors()
         unified().refreshColors()
+        clips().refreshColors()
         menuPanel?.refreshColors()
         val expanded = expanded
         if (expanded != null) {
@@ -153,7 +157,8 @@ class KeyboardScreen(
 
     fun applyKeyboardLayout() {
         val keyboard = keyboard ?: return
-        keyboard.setEnterIcon(EditorTraits.enterIcon(service.currentInputEditorInfo))
+        val info = service.currentInputEditorInfo
+        keyboard.setEnterIcon(EditorTraits.enterIcon(info), EditorTraits.enterWord(info))
         keyboard.setNewlineAllowed(EditorTraits.takesNewline(service.currentInputEditorInfo?.inputType ?: 0))
         val zhuyin = ready() && engine()!!.zhuyinActive()
         keyboard.setLayout(
@@ -219,18 +224,18 @@ class KeyboardScreen(
             candidates.setCandidates("", panelCandidates(custom))
         } else if (surface is Surface.Expanded) {
             expanded!!.setCandidates(listed())
-            if (composing) japanese().showReading(label)
+            if (composing) japanese().showReading(label, preedit.swapped)
         } else if (surface == Surface.Keyboard) {
             val notice = notice()
             if (composing) {
-                japanese().showReading(label)
+                japanese().showReading(label, preedit.swapped)
                 val listed = listed()
                 val header = if (listed.isEmpty() && notice != null) "${preedit.bar}  $notice" else preedit.bar
                 candidates.setCandidates(header, listed, engine.zhuyinActive())
             } else if (notice != null) {
                 candidates.setCandidates(notice, ArrayList())
             }
-            keyboard?.setComposingChinese(composing && languages.mode == MsimeEngine.MODE_CHINESE)
+            keyboard?.setSpelling(keySpelling(engine, languages.mode))
         }
         render()
     }
@@ -322,7 +327,9 @@ class KeyboardScreen(
 
     override fun openDictionary() = service.startScreen(DictionaryActivity::class.java)
 
-    override fun openClipboard() = openPanel(PanelTab.CLIPBOARD)
+    override fun openClipboard() {
+        if (ready()) openSurface(Surface.Custom(clips()))
+    }
 
     override fun openEmoji() = openPanel(PanelTab.EMOJI)
 
@@ -342,7 +349,7 @@ class KeyboardScreen(
     }
 
     private fun panelItems() = panels.available.map { panel ->
-        MenuPanel.Item(panel.title, panel.description) { openSurface(Surface.Custom(panel)) }
+        MenuPanel.Item(panel.title, panel.description, panel.icon) { openSurface(Surface.Custom(panel)) }
     } + listOfNotNull(menuPanel?.let(quickModes::menuItem))
 
     private fun render() {

@@ -5,6 +5,7 @@
 package app.msime.android.ime
 
 import android.os.SystemClock
+import android.text.InputType
 import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
 import app.msime.android.core.MsimeEngine
@@ -31,6 +32,7 @@ import app.msime.android.keyboard.ChineseMarks
 import app.msime.android.keyboard.JisKana
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayouts
+import app.msime.android.keyboard.Landing
 import app.msime.android.keyboard.halfWidthOf
 import app.msime.android.privacy.PrivacyGate
 import app.msime.android.settings.SettingKeys
@@ -133,7 +135,7 @@ class InputController(
         host.showShift(shiftOnce)
     }
 
-    fun letter(letter: Char) {
+    fun letter(letter: Char, touched: Landing? = null) {
         records.letterKey()
         var typed = letter
         if (shiftOnce) {
@@ -146,6 +148,7 @@ class InputController(
         if (languages.direct || (languages.mode == MsimeEngine.MODE_CHINESE && host.pinyinMissing)) {
             commit(typed.toString())
         } else {
+            touched?.neighbours?.forEach { engine().landNextLetter(it.key, it.odds) }
             take(engine().inputLetterAsTyped(typed))
         }
     }
@@ -430,6 +433,50 @@ class InputController(
         host.refresh()
     }
 
+    fun canClear(spellingOnly: Boolean): Boolean = when {
+        closed || editor.inputType == InputType.TYPE_NULL -> false
+        spellingOnly -> engine().composing()
+        else -> editor.hasTextBefore()
+    }
+
+    fun clear(spellingOnly: Boolean): Wiped {
+        if (!canClear(spellingOnly)) return Wiped(true, null)
+        var spelling: Cleared? = null
+        if (engine().composing()) {
+            spelling = Cleared.Spelling(engine().pickedText(), engine().raw())
+            engine().discardComposition()
+            host.refresh()
+        }
+        if (spellingOnly) return Wiped(true, spelling)
+        forgetTyping()
+        val wiped = editor.clearBefore()
+        forgetRecords()
+        host.refresh()
+        return wiped
+    }
+
+    fun recover(cleared: Cleared): Boolean {
+        if (closed || engine().composing()) return false
+        forgetTyping()
+        when (cleared) {
+            is Cleared.Text -> {
+                if (!editor.stillWhereCleared(cleared) || !editor.putBack(cleared)) return false
+                cleared.spelling?.let(::spellAgain)
+            }
+
+            is Cleared.Spelling -> spellAgain(cleared)
+        }
+        host.refresh()
+        return true
+    }
+
+    private fun spellAgain(spelling: Cleared.Spelling) {
+        if (spelling.picked.isNotEmpty()) commit(spelling.picked)
+        spelling.keys.forEach {
+            take(if (it.isUpperCase()) engine().inputLetterAsTyped(it) else engine().inputLetter(it))
+        }
+    }
+
     fun typedWithoutEngine(key: KeyAction, gesture: Int): Boolean {
         when {
             key is KeyAction.Direct -> editor.commit(key.char.toString())
@@ -450,13 +497,16 @@ class InputController(
         written()
     }
 
-    fun retype() {
+    fun retype(): Boolean {
         if (engine().composing()) {
             engine().discardComposition()
             host.refresh()
         } else if (EditorTraits.takesNewline(editor.inputType)) {
             commit("\n")
+        } else {
+            return false
         }
+        return true
     }
 
     fun enter() {

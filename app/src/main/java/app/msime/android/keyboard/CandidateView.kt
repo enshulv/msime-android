@@ -15,11 +15,13 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeProvider
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
@@ -57,29 +59,42 @@ class CandidateView : View {
     private var regularTypeface: Typeface = Typeface.DEFAULT
     private var mediumTypeface: Typeface = Typeface.DEFAULT_BOLD
     private var iconExpandMore: Drawable? = null
-    private var iconChevronLeft: Drawable? = null
-    private var iconChevronRight: Drawable? = null
 
     var candidates: List<MsimeEngine.Candidate> = ArrayList()
         private set
     var style = CandidateStyle()
         set(value) {
             field = value
-            split = null
-            invalidate()
+            remeasure()
         }
     private var preedit = ""
-    var page = 0
-        private set
-    private var pageSize = 6
     var highlighted = -1
         private set
+    private var measured: CandidateRow? = null
     private var split: CandidatePages? = null
+    private var unlaidFirst = 0
+    private val scroll by lazy { CandidateScroll(this, ::furthestOffset, ::settled) }
+    private var reported: IntRange = IntRange.EMPTY
+    private val viewport: Float
+        get() = width - dp(EXPAND_DP)
+    private val row: CandidateRow
+        get() = measured ?: CandidateRow(candidates.size, dp(START_INSET_DP), ::cellWidth).also { measured = it }
+    private val anchor: Int
+        get() = when {
+            candidates.isEmpty() -> 0
+            width == 0 -> unlaidFirst.coerceAtMost(candidates.lastIndex)
+            else -> row.firstFrom(scroll.offset)
+        }
     val pages: CandidatePages
         get() = split
-            ?: CandidatePages(candidates.size, if (unnumberedFirst) 1 else 0, ::lengthOfPage).also { split = it }
+            ?: CandidatePages(candidates.size, if (unnumberedFirst) 1 else 0) { start, _ -> lengthFrom(start) }
+                .also { split = it }
+    val page: Int
+        get() = if (candidates.isEmpty()) 0 else pages.pageOf(anchor)
     val pageLength: Int
-        get() = pageSize
+        get() = if (width == 0 || candidates.isEmpty()) DEFAULT_LENGTH else shownRange.count()
+    private val shownRange: IntRange
+        get() = pages.startOf(page) until pages.end(page)
     private val shownCandidates: List<MsimeEngine.Candidate>
         get() = candidates.subList(pages.startOf(page), pages.end(page))
     val shownLabels: List<String>
@@ -104,8 +119,7 @@ class CandidateView : View {
         set(value) {
             if (field == value) return
             field = value
-            split = null
-            invalidate()
+            remeasure()
         }
     private var listener: Listener? = null
     private var pressedIndex = -1
@@ -113,6 +127,7 @@ class CandidateView : View {
     private var downRawX = 0f
     private var downRawY = 0f
     private var longPressFired = false
+    private var stoppedCoasting = false
 
     private val spoken = SpokenNodes(this, ::spokenSlots)
     var secretField = false
@@ -120,10 +135,8 @@ class CandidateView : View {
             field = value
             spoken.changed()
         }
-    private val leftArrow = RectF()
-    private val rightArrow = RectF()
     private val expandRect = RectF()
-    private val slots = ArrayList<RectF>()
+    private val slots = ArrayList<Pair<Int, RectF>>()
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val longPressRunnable = Runnable {
@@ -152,8 +165,6 @@ class CandidateView : View {
         dividerPaint.color = colorDivider
         loadFonts(context)
         iconExpandMore = ContextCompat.getDrawable(context, R.drawable.ic_material_expand_more)
-        iconChevronLeft = ContextCompat.getDrawable(context, R.drawable.ic_material_chevron_left)
-        iconChevronRight = ContextCompat.getDrawable(context, R.drawable.ic_material_chevron_right)
     }
 
     private var chosenLook: ChosenLook? = null
@@ -177,7 +188,7 @@ class CandidateView : View {
 
     fun highlight(index: Int) {
         highlighted = index
-        page = pages.pageOf(index)
+        reveal(index)
         invalidate()
     }
 
@@ -185,9 +196,8 @@ class CandidateView : View {
         readSettings(context)
         applyPalette(context)
         loadFonts(context)
-        split = null
+        remeasure()
         spoken.changed()
-        invalidate()
     }
 
     private fun applyPalette(context: Context) {
@@ -213,53 +223,37 @@ class CandidateView : View {
         this.preedit = preedit ?: ""
         if (candidates?.map { it.text } != this.candidates.map { it.text }) {
             highlighted = -1
-            page = 0
+            toStart()
+            reported = IntRange.EMPTY
         }
         this.candidates = candidates ?: ArrayList()
-        split = null
-        keepPageInRange()
+        remeasure()
         spoken.changed()
-        invalidate()
+    }
+
+    private fun toStart() {
+        unlaidFirst = 0
+        scroll.jumpTo(0f)
     }
 
     fun resetPage() {
-        page = 0
+        toStart()
+        split = null
         highlighted = -1
         spoken.changed()
         invalidate()
     }
 
     val browsing: Boolean
-        get() = page > 0 || pressedIndex >= 0
+        get() = anchor > 0 || scroll.offset > 0f || scroll.dragging || pressedIndex >= 0
 
     val pageCount: Int
         get() = maxOf(1, pages.count)
 
-    private fun keepPageInRange() {
-        if (pages.start(page) == null) page = 0
-    }
-
-    private fun rightReserve(multiPage: Boolean) = dp(if (multiPage) 68f else 47f)
-
-    private fun leftReserve(page: Int) = if (page > 0) dp(24f) else 0f
-
-    private fun fitsOnOnePage(): Boolean {
-        if (candidates.size > pageSize) return false
-        var room = width - rightReserve(false)
-        return candidates.indices.all {
-            room -= need(it)
-            room >= 0f
-        }
-    }
-
-    private fun lengthOfPage(start: Int, page: Int): Int {
-        if (width == 0) return pageSize
-        val count = minOf(pageSize, candidates.size - start)
-        val usable = width - rightReserve(!fitsOnOnePage()) - leftReserve(page)
-        var used = need(start)
-        var length = 1
-        while (length < count && used + need(start + length) <= usable) used += need(start + length++)
-        return length
+    private fun remeasure() {
+        measured = null
+        split = null
+        invalidate()
     }
 
     private fun need(index: Int): Float {
@@ -273,7 +267,7 @@ class CandidateView : View {
         textPaint.textSize = minOf(sp(style.textSizeSp), height * MAX_TEXT_ROW_SHARE)
         val usual = dp(CandidateStyle().textSizeSp)
         val baseline = commentBaseline()
-        val center = height / 2f - dp(6f)
+        val center = height / 2f - dp(COMMENT_LIFT_DP)
         textPaint.textSize = textPaint.sizeAboveReading(
             deepestReference(label),
             regularTypeface,
@@ -291,36 +285,72 @@ class CandidateView : View {
     private fun commentBaseline(): Float {
         commentPaint.typeface = regularTypeface
         commentPaint.textSize = resources.smallTextSize(9f)
-        return height - (height - dp(ROW_DP)) / 2f - dp(7f) - commentPaint.fontMetrics.descent
+        return height - dp(COMMENT_BOTTOM_DP) - commentPaint.fontMetrics.descent
     }
 
-    private fun cellWidths(start: Int, count: Int, usable: Float): FloatArray {
-        val needs = FloatArray(count) { need(start + it) }
-        if (count == 1) return floatArrayOf(usable)
-        val spare = maxOf(0f, usable - needs.sum()) / count
-        return FloatArray(count) { needs[it] + spare }
+    private fun cellWidth(index: Int): Float = minOf(need(index), viewport - dp(START_INSET_DP))
+
+    private fun lengthFrom(start: Int): Int {
+        val length = if (width == 0) {
+            minOf(DEFAULT_LENGTH, candidates.size - start)
+        } else {
+            val from = if (start == anchor) scroll.offset else row.aligned(start)
+            row.fitting(start, from + viewport)
+        }
+        return if (start < anchor) minOf(length, anchor - start) else length
+    }
+
+    private fun furthestOffset(reach: Float): Float = row.maxOffset(viewport, reach)
+
+    private fun reveal(index: Int) {
+        if (index < 0) {
+            toStart()
+        } else {
+            if (index >= candidates.size || index in shownRange) return
+            moveTo(if (index < anchor || width == 0) pages.startOf(pages.pageOf(index)) else index)
+        }
+        split = null
     }
 
     fun visibleCandidates(): List<MsimeEngine.Candidate> = shownCandidates
 
     fun nextPage() {
-        if (pages.start(page + 1) != null) {
-            turnTo(page + 1)
-        }
+        val next = pages.start(page + 1) ?: return
+        turnTo(next)
     }
 
     fun prevPage() {
-        if (page > 0) turnTo(page - 1)
+        if (page > 0) turnTo(pages.startOf(page - 1))
     }
 
-    private fun turnTo(target: Int) {
-        page = target
+    private fun moveTo(first: Int) {
+        if (width == 0) unlaidFirst = first else scroll.jumpTo(row.aligned(first))
+        split = null
+    }
+
+    private fun turnTo(first: Int) {
+        moveTo(first)
+        settled()
+    }
+
+    private fun settled() {
+        split = null
         spoken.changed()
         invalidate()
-        onPageChanged()
+        if (candidates.isEmpty()) return
+        val shown = shownRange
+        val before = if (reported.isEmpty()) 0 else reported.first
+        reported = shown
+        if (shown.first != before) onPageChanged()
     }
 
     private val wheel = WheelPaging()
+
+    override fun computeScroll() {
+        val before = scroll.offset
+        scroll.advance()
+        if (scroll.offset != before) split = null
+    }
 
     override fun onGenericMotionEvent(event: MotionEvent): Boolean {
         if (!style.swipePaging || candidates.isEmpty() || !event.isWheelScroll) return super.onGenericMotionEvent(event)
@@ -343,11 +373,9 @@ class CandidateView : View {
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        val usable = w - rightReserve(candidates.size > pageSize)
-        pageSize = maxOf(4, minOf(8, Math.round(usable / dp(60f))))
-        split = null
-        if (highlighted >= 0) page = pages.pageOf(highlighted)
-        keepPageInRange()
+        remeasure()
+        if (oldw == 0 && unlaidFirst > 0) moveTo(unlaidFirst)
+        if (highlighted >= 0) reveal(highlighted)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -359,165 +387,171 @@ class CandidateView : View {
     private fun paint(canvas: Canvas) {
         val w = width.toFloat()
         val h = height.toFloat()
-        val multiPage = !fitsOnOnePage()
-        val rightReserve = rightReserve(multiPage)
-        val leftReserve = leftReserve(page)
+        val right = viewport
         if (chosenLook != null && (candidates.isNotEmpty() || preedit.isNotEmpty())) {
             barPaint.color = colorBar
-            canvas.drawRect(leftReserve, 0f, w - rightReserve, h, barPaint)
-            canvas.drawRect(w - rightReserve, 0f, w - rightReserve + maxOf(1f, dp(0.7f)), h, dividerPaint)
+            canvas.drawRect(0f, 0f, right, h, barPaint)
+            canvas.drawRect(right, 0f, right + maxOf(1f, dp(0.7f)), h, dividerPaint)
         }
-        leftArrow.set(0f, 0f, leftReserve, h)
-        rightArrow.set(w - rightReserve, 0f, w - dp(44f), h)
-        expandRect.set(w - if (multiPage) dp(44f) else rightReserve, 0f, w, h)
+        expandRect.set(right, 0f, w, h)
         slots.clear()
-
-        val chevronLeft = iconChevronLeft
-        if (page > 0 && chevronLeft != null) {
-            drawCentered(canvas, chevronLeft, leftArrow, colorArrow, 12f)
-        }
-        val chevronRight = iconChevronRight
-        if (multiPage && pages.start(page + 1) != null && chevronRight != null) {
-            drawCentered(canvas, chevronRight, rightArrow, colorArrow, 12f)
-        }
-        val expandMore = iconExpandMore
-        if (expandMore != null) {
-            val half = dp(12f)
-            val cx = w - dp(22f)
-            expandMore.setTint(colorArrow)
-            expandMore.setBounds(
-                Math.round(cx - half),
-                Math.round(h / 2f - half),
-                Math.round(cx + half),
-                Math.round(h / 2f + half)
-            )
-            expandMore.draw(canvas)
-        }
-
-        val shown = shownCandidates
-        val marked = markedSlot
+        val middle = h / 2f - dp(LIFT_DP)
+        drawExpand(canvas, middle)
         if (candidates.isEmpty()) {
             textPaint.color = colorText
             textPaint.typeface = regularTypeface
             textPaint.textSize = sp(17f)
             val fm = textPaint.fontMetrics
             canvas.drawText(
-                textPaint.keepingTail(preedit, w - rightReserve - leftReserve - dp(CELL_PADDING_DP)),
-                (leftReserve + w - rightReserve) / 2f,
-                h / 2f - (fm.ascent + fm.descent) / 2f,
+                textPaint.keepingTail(preedit, right - dp(CELL_PADDING_DP)),
+                right / 2f,
+                middle - (fm.ascent + fm.descent) / 2f,
                 textPaint
             )
             return
         }
-        val start = pages.startOf(page)
-        val count = shown.size
-        val widths = cellWidths(start, count, w - rightReserve - leftReserve)
-        val inset = (h - dp(ROW_DP)) / 2f
-        var right = leftReserve
-        for (i in 0 until count) {
-            val allIndex = start + i
-            val candidate = shown[i]
-            val cellWidth = widths[i]
-            val left = right
-            right = left + cellWidth
-            val slot = RectF(left, 0f, right, h)
-            slots.add(slot)
-            val chosen = allIndex == pages.selected(highlighted)
-            val note = if (cellWidth > dp(48f)) comment(candidate) else ""
-            val hasComment = note.isNotEmpty()
-            val look = chosenLook
-            val touched = allIndex == pressedIndex || i == marked
-            if (look != null) {
-                val full = h - 2 * (inset + dp(4f))
-                val tall = if (hasComment) full else min(full, dp(28f))
-                val box = RectF(slot.left, (h - tall) / 2f, slot.right, (h + tall) / 2f)
-                box.inset(dp(2f), 0f)
-                look.paint(canvas, box, chosen, touched, dp(9f), dp(6f))
-            } else if (touched || (chosen && style.firstBackground)) {
-                paint.color = ColorUtils.compositeColors(colorHighlight, colorBar)
-                canvas.drawRect(slot, paint)
-            }
-            val number = label(i)
-            if (number != null) {
-                labelPaint.color = colorLabel
-                labelPaint.typeface = regularTypeface
-                labelPaint.textSize = resources.smallTextSize(9f)
-                canvas.drawText(number, left + dp(4f), inset + dp(15f), labelPaint)
-            }
-            val theme = if (chosen) look?.text ?: colorChosen else colorText
-            textPaint.color = style.textColor(chosen, theme)
-            val padding = prepareText(allIndex)
-            if (look != null && chosen) textPaint.typeface = mediumTypeface
-            val fm = textPaint.fontMetrics
-            var cy = h / 2f - (fm.ascent + fm.descent) / 2f
-            if (hasComment) cy -= dp(6f)
-            val room = cellWidth - padding
-            val shownText = textPaint.keepingTail(candidate.label, room)
-            canvas.drawText(shownText, slot.centerX(), cy, textPaint)
-            if (hasComment) {
-                commentPaint.color = colorComment
-                val baseline = commentBaseline()
-                val comment = commentPaint.fit(note, cellWidth - dp(CELL_PADDING_DP), commentPaint.textSize)
-                canvas.drawText(comment, slot.centerX(), baseline, commentPaint)
-            }
+        canvas.save()
+        canvas.clipRect(0f, 0f, right, h)
+        var index = 0
+        while (index < candidates.size && row.left(index) - scroll.offset < right) {
+            if (row.right(index) - scroll.offset > 0f) drawCell(canvas, index, middle)
+            index++
+        }
+        canvas.restore()
+        val more = index < candidates.size || row.right(index - 1) - scroll.offset > right
+        if (chosenLook == null && more) {
+            canvas.drawLine(right, middle - dp(DIVIDER_HALF_DP), right, middle + dp(DIVIDER_HALF_DP), dividerPaint)
         }
     }
 
-    private fun drawCentered(canvas: Canvas, drawable: Drawable, area: RectF, color: Int, halfDp: Float) {
-        val half = dp(halfDp)
-        drawable.setTint(color)
-        drawable.setBounds(
-            Math.round(area.centerX() - half),
-            Math.round(area.centerY() - half),
-            Math.round(area.centerX() + half),
-            Math.round(area.centerY() + half)
+    private fun drawExpand(canvas: Canvas, middle: Float) {
+        val expandMore = iconExpandMore ?: return
+        val half = dp(12f)
+        val cx = width - dp(22f)
+        expandMore.setTint(colorArrow)
+        expandMore.setBounds(
+            Math.round(cx - half),
+            Math.round(middle - half),
+            Math.round(cx + half),
+            Math.round(middle + half)
         )
-        drawable.draw(canvas)
+        expandMore.draw(canvas)
     }
 
-    private fun slotAt(x: Float, y: Float): Int {
-        for (i in slots.indices) {
-            if (slots[i].contains(x, y)) return pages.startOf(page) + i
+    private fun drawCell(canvas: Canvas, index: Int, middle: Float) {
+        val h = height.toFloat()
+        val candidate = candidates[index]
+        val left = row.left(index) - scroll.offset
+        val right = row.right(index) - scroll.offset
+        val slot = RectF(left, 0f, right, h)
+        val cellWidth = right - left
+        val reach = if (index == candidates.lastIndex && right < viewport) viewport else right
+        slots.add(index to RectF(if (index == 0) 0f else left, 0f, reach, h))
+        val chosen = index == pages.selected(highlighted)
+        val note = if (cellWidth > dp(48f)) comment(candidate) else ""
+        val hasComment = note.isNotEmpty()
+        val look = chosenLook
+        val touched = index == pressedIndex || index == highlighted
+        val inset = (h - dp(ROW_DP)) / 2f
+        val box = chosenBox(slot, inset, hasComment)
+        if (look != null) {
+            look.paint(canvas, box, chosen, touched, dp(BOX_RADIUS_DP), dp(BOX_RADIUS_DP))
+        } else if (touched || (chosen && style.firstBackground)) {
+            paint.color = ColorUtils.compositeColors(colorHighlight, colorBar)
+            canvas.drawRoundRect(box, dp(BOX_RADIUS_DP), dp(BOX_RADIUS_DP), paint)
         }
-        return -1
+        val number = if (numberByPage) pages.numberOnPage(page, index)?.toString() else null
+        if (number != null) {
+            labelPaint.color = colorLabel
+            labelPaint.typeface = regularTypeface
+            labelPaint.textSize = resources.smallTextSize(9f)
+            canvas.drawText(number, left + dp(4f), inset + dp(15f), labelPaint)
+        }
+        val theme = if (chosen) look?.text ?: colorChosen else colorText
+        textPaint.color = style.textColor(chosen, theme)
+        val padding = prepareText(index)
+        if (look != null && chosen) textPaint.typeface = mediumTypeface
+        val fm = textPaint.fontMetrics
+        val cy = (if (hasComment) h / 2f - dp(COMMENT_LIFT_DP) else middle) - (fm.ascent + fm.descent) / 2f
+        val shownText = textPaint.keepingTail(candidate.label, cellWidth - padding + ROUNDING)
+        canvas.drawText(shownText, slot.centerX(), cy, textPaint)
+        if (hasComment) {
+            commentPaint.color = colorComment
+            val baseline = commentBaseline()
+            val fitted = commentPaint.fit(note, cellWidth - dp(COMMENT_PADDING_DP), commentPaint.textSize)
+            canvas.drawText(fitted, slot.centerX(), baseline, commentPaint)
+        }
     }
+
+    private fun chosenBox(slot: RectF, inset: Float, hasComment: Boolean): RectF {
+        val center = if (hasComment) slot.centerY() else slot.centerY() - dp(LIFT_DP)
+        val tall = if (hasComment) slot.height() - 2 * (inset + dp(COMMENT_BOX_INSET_DP)) else dp(BOX_DP)
+        val half = min(tall / 2f, center)
+        return RectF(slot.left, center - half, slot.right, center + half)
+    }
+
+    private fun slotAt(x: Float, y: Float): Int =
+        slots.firstOrNull { (_, area) -> x < viewport && area.contains(x, y) }?.first ?: -1
 
     override fun getAccessibilityNodeProvider(): AccessibilityNodeProvider = spoken
 
     override fun dispatchHoverEvent(event: MotionEvent): Boolean =
         spoken.hover(event) || super.dispatchHoverEvent(event)
 
+    private fun turns(): List<Pair<String, () -> Unit>> {
+        val back = context.getString(R.string.candidates_spoken_previous) to ::prevPage
+        val forward = context.getString(R.string.candidates_spoken_next) to ::nextPage
+        return listOfNotNull(
+            back.takeIf { page > 0 },
+            forward.takeIf { candidates.isNotEmpty() && pages.start(page + 1) != null }
+        )
+    }
+
     private fun spokenSlots(): List<SpokenNode> {
-        val start = pages.startOf(page)
         val hidden = withheldFromSpeech(context, secretField)
-        val words = slots.take(shownCandidates.size).mapIndexed { i, slot ->
-            val candidate = shownCandidates[i]
+        val turns = turns()
+        val words = slots.filter { it.first < candidates.size }.map { (index, area) ->
+            val candidate = candidates[index]
             val note = comment(candidate)
             val said = listOf(candidate.label, note).filter { it.isNotEmpty() }.joinToString("，")
+            val bounds = RectF(maxOf(0f, area.left), 0f, minOf(viewport, area.right), area.bottom)
             SpokenNode(
-                bounds = slot,
+                bounds = bounds,
                 name = if (hidden) context.getString(R.string.key_spoken_hidden) else said,
-                click = { listener?.onCandidateSelected(start + i) },
-                longClick = if (hidden) null else ({ pressLong(start + i, slot) }),
-                selected = i == shownHighlight,
+                click = { listener?.onCandidateSelected(index) },
+                longClick = if (hidden) null else ({ pressLong(index, bounds) }),
+                selected = index == (highlighted.takeIf { it >= 0 } ?: 0),
+                actions = turns,
                 content = listOf(candidate.text, said)
             )
         }
-        val back = arrow(leftArrow, page > 0, R.string.candidates_spoken_previous, ::prevPage)
-        val more = !fitsOnOnePage() && pages.start(page + 1) != null
-        val forward = arrow(rightArrow, more, R.string.candidates_spoken_next, ::nextPage)
-        val expand = arrow(expandRect, true, R.string.candidates_spoken_expand) { listener?.onExpand() }
+        val expand = SpokenNode(expandRect, context.getString(R.string.candidates_spoken_expand), {
+            listener?.onExpand()
+        }).takeIf { !expandRect.isEmpty }
         val typing = SpokenNode(
-            bounds = RectF(leftArrow.right, 0f, rightArrow.left, height.toFloat()),
+            bounds = RectF(0f, 0f, viewport, height.toFloat()),
             name = if (hidden) context.getString(R.string.key_spoken_hidden) else preedit,
             click = { listener?.onExpand() },
             content = listOf("typing", preedit)
         ).takeIf { candidates.isEmpty() && preedit.isNotEmpty() }
-        return listOfNotNull(back, typing) + words + listOfNotNull(forward, expand)
+        return listOfNotNull(typing) + words + listOfNotNull(expand)
     }
 
-    private fun arrow(area: RectF, shown: Boolean, name: Int, press: () -> Unit): SpokenNode? =
-        SpokenNode(area, context.getString(name), press).takeIf { shown && !area.isEmpty }
+    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        if (candidates.isEmpty()) return
+        if (page > 0) info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD)
+        if (pages.start(page + 1) != null) {
+            info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD)
+        }
+        info.isScrollable = page > 0 || pages.start(page + 1) != null
+    }
+
+    override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean = when (action) {
+        AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> nextPage().let { true }
+        AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> prevPage().let { true }
+        else -> super.performAccessibilityAction(action, arguments)
+    }
 
     private fun pressLong(index: Int, slot: RectF) {
         val origin = IntArray(2).also(::getLocationOnScreen)
@@ -528,73 +562,80 @@ class CandidateView : View {
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val x = event.x
         val y = event.y
+        scroll.track(event)
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downX = x
                 downRawX = event.rawX
                 downRawY = event.rawY
                 longPressFired = false
-                if (leftArrow.contains(x, y) || expandRect.contains(x, y) || rightArrow.contains(x, y)) {
-                    pressedIndex = -1
-                    return true
-                }
-                pressedIndex = slotAt(x, y)
+                stoppedCoasting = scroll.stop()
+                pressedIndex = if (stoppedCoasting || expandRect.contains(x, y)) -1 else slotAt(x, y)
                 if (pressedIndex >= 0) mainHandler.postDelayed(longPressRunnable, 450)
                 invalidate()
                 return true
             }
 
+            MotionEvent.ACTION_MOVE -> {
+                if (!scroll.dragging && draggedFarEnough(x)) startDragging()
+                if (scroll.dragging) {
+                    scroll.dragTo(x)
+                    split = null
+                }
+                return true
+            }
+
             MotionEvent.ACTION_UP -> {
                 mainHandler.removeCallbacks(longPressRunnable)
-                val dx = x - downX
-                if (Math.abs(dx) > width * 0.12f) {
-                    if (style.swipePaging) {
-                        if (dx < 0) nextPage() else prevPage()
-                    }
-                    pressedIndex = -1
-                    invalidate()
+                if (!scroll.dragging && draggedFarEnough(x)) {
+                    startDragging()
+                    scroll.dragTo(x)
+                }
+                if (scroll.dragging) {
+                    split = null
+                    scroll.release()
                     return true
                 }
-                if (expandRect.contains(x, y)) {
-                    pressedIndex = -1
-                    invalidate()
-                    listener?.onExpand()
-                    return true
-                }
-                if (leftArrow.contains(x, y)) {
-                    prevPage()
-                    pressedIndex = -1
-                    invalidate()
-                    return true
-                }
-                if (rightArrow.contains(x, y)) {
-                    nextPage()
-                    pressedIndex = -1
-                    invalidate()
-                    return true
-                }
-                val index = slotAt(x, y)
-                val pressed = pressedIndex
-                pressedIndex = -1
-                invalidate()
-                if (longPressFired) return true
-                val listener = listener
-                if (index >= 0 && listener != null) {
-                    listener.onCandidateSelected(index)
-                } else if (pressed < 0 && listener != null && candidates.isEmpty() && preedit.isNotEmpty()) {
-                    listener.onExpand()
-                }
+                release(x, y)
                 return true
             }
 
             MotionEvent.ACTION_CANCEL -> {
                 mainHandler.removeCallbacks(longPressRunnable)
                 pressedIndex = -1
+                scroll.release()
                 invalidate()
                 return true
             }
         }
         return super.onTouchEvent(event)
+    }
+
+    private fun draggedFarEnough(x: Float): Boolean =
+        style.swipePaging && candidates.isNotEmpty() && !expandRect.contains(downX, 0f) &&
+            !longPressFired && abs(x - downX) > scroll.slop
+
+    private fun startDragging() {
+        mainHandler.removeCallbacks(longPressRunnable)
+        pressedIndex = -1
+        parent?.requestDisallowInterceptTouchEvent(true)
+        scroll.beginDrag(downX)
+    }
+
+    private fun release(x: Float, y: Float) {
+        val pressed = pressedIndex
+        pressedIndex = -1
+        invalidate()
+        if (stoppedCoasting) return scroll.rest()
+        if (longPressFired || abs(x - downX) > width * SWIPE_SHARE) return
+        val listener = listener ?: return
+        if (expandRect.contains(x, y)) return listener.onExpand()
+        val index = slotAt(x, y)
+        if (index >= 0) {
+            listener.onCandidateSelected(index)
+        } else if (pressed < 0 && candidates.isEmpty() && preedit.isNotEmpty()) {
+            listener.onExpand()
+        }
     }
 
     private fun dp(value: Float): Float = value * resources.displayMetrics.density
@@ -603,9 +644,22 @@ class CandidateView : View {
     private fun sp(value: Float): Float = value * resources.displayMetrics.scaledDensity
 
     private companion object {
-        const val ROW_DP = 52f
-        const val MAX_TEXT_ROW_SHARE = 0.65f
-        const val CELL_PADDING_DP = 12f
+        const val ROW_DP = TopRowHeight.BASE_DP
+        const val MAX_TEXT_ROW_SHARE = 0.8f
+        const val START_INSET_DP = 6f
+        const val CELL_PADDING_DP = 20f
+        const val LIFT_DP = 3f
+        const val BOX_DP = 33f
+        const val BOX_RADIUS_DP = 5f
+        const val COMMENT_LIFT_DP = 7f
+        const val COMMENT_BOTTOM_DP = 4f
+        const val COMMENT_PADDING_DP = 6f
+        const val COMMENT_BOX_INSET_DP = 2f
+        const val EXPAND_DP = 47f
+        const val DIVIDER_HALF_DP = 10f
+        const val DEFAULT_LENGTH = 6
+        const val SWIPE_SHARE = 0.12f
+        const val ROUNDING = 0.5f
         const val MIN_CELL_DP = 49f
         const val WIDEST_NUMBER = "8"
     }

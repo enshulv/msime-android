@@ -12,6 +12,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -27,6 +28,9 @@ private const val VOICE_OFF = "kept_off:voice_input.voice_input@openai"
 class ReleasedNoticeTest {
     private val app = RuntimeEnvironment.getApplication()
     private val legacy = File(app.filesDir, "bootstrap")
+
+    @Before
+    fun ready() = selectThisKeyboard()
 
     @After
     fun tearDown() {

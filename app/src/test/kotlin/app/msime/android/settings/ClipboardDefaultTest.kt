@@ -54,19 +54,20 @@ class ClipboardDefaultTest {
     }
 
     @Test
-    fun facesStayOutOfTheCandidatesUnlessTheUserTurnedThemOn() {
+    fun facesSavedUnderTheOldKeysComeAlongEitherWay() {
         val published = listOf(
-            "opt_mixed_emoji" to SettingKeys.GeneralEmojiMixedInput.STORAGE,
-            "opt_mixed_kaomoji" to SettingKeys.GeneralKaomojiMixedInput.STORAGE
+            "opt_mixed_emoji" to SettingKeys.GeneralEmojiMixedInput,
+            "opt_mixed_kaomoji" to SettingKeys.GeneralKaomojiMixedInput
         )
         for ((old, current) in published) {
-            saved().edit().clear().apply()
-            assertFalse(SettingsStore(context).getBool(current, false))
+            for (chosen in listOf(true, false)) {
+                saved().edit().clear().putBoolean(old, chosen).apply()
 
-            saved().edit().putBoolean(old, true).apply()
-
-            assertTrue(SettingsStore(context).getBool(current, false))
-            assertFalse(saved().contains(old))
+                assertEquals(chosen, SettingsStore(context).read(current))
+                assertFalse(saved().contains(old))
+            }
         }
+        saved().edit().clear().apply()
+        assertFalse(SettingsStore(context).read(SettingKeys.GeneralKaomojiMixedInput))
     }
 }

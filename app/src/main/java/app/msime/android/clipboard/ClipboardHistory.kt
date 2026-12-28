@@ -185,8 +185,9 @@ class ClipboardHistory(context: Context) {
         return entries.firstOrNull { it.text == text }?.pinned ?: false
     }
 
-    fun clear() {
-        entries.clear()
+    fun clear(keepPinned: Boolean = false) {
+        refresh()
+        entries.removeAll { !keepPinned || !it.pinned }
         save()
     }
 

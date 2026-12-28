@@ -54,7 +54,7 @@ class LocalVoiceWiringTest {
     }
     private val session = VoiceSession(recorder, target, Executor { it.run() }, FakeScheduler(), { it }, {}, {})
     private var facts = EditorFacts(password = false, noLearning = false, composing = false)
-    private val voice by lazy { VoiceInput(settings, services, session, { facts }, { true }, {}, { true }) }
+    private val voice by lazy { VoiceInput(settings, services, session, { facts }, { true }, {}, {}, { true }) }
 
     private fun switchOn() {
         net.settings.setBool(SettingKeys.VoiceInputVoiceInput.STORAGE, true)

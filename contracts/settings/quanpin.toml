@@ -15,12 +15,10 @@ cpp_type = "int"
 page = "candidates"
 section = "整句与补全"
 section_en = "Sentences and completion"
-order = 50
+order = 110
 unit = "字"
 unit_en = " characters"
 level = "advanced"
-summary = "几个字以上的长词才补全"
-summary_en = "Complete only words at least this long"
 
 [[setting]]
 key = "quanpin.autocorrect_deletion"
@@ -36,16 +34,17 @@ member = "autocorrect_deletion"
 page = "candidates"
 section = "纠错"
 section_en = "Typo correction"
-order = 70
+order = 150
 level = "advanced"
-summary = "少敲一个字母也能认出"
-summary_en = "Recognize a missing letter"
 
 [[setting]]
 key = "quanpin.autocorrect_insertion"
-storage = "quanpin.autocorrect_insertion"
+storage = "extra_letter_correction"
+migrated_from = "quanpin.autocorrect_insertion"
 type = "bool"
-default = false
+default = true
+windows_default = false
+default_reason = "触屏上很容易多碰一个键，常用短词靠它找回；读得成完整拼音时只排在第一候选之后"
 scope = "engine"
 effect = "none"
 secret = false
@@ -55,10 +54,8 @@ member = "autocorrect_insertion"
 page = "candidates"
 section = "纠错"
 section_en = "Typo correction"
-order = 80
+order = 160
 level = "advanced"
-summary = "多敲一个字母也能认出"
-summary_en = "Recognize an extra letter"
 
 [[setting]]
 key = "quanpin.autocorrect_marker"
@@ -77,32 +74,39 @@ member = "autocorrect_marker"
 page = "candidates"
 section = "纠错"
 section_en = "Typo correction"
+order = 170
 level = "search"
 
 [[setting]]
 key = "quanpin.autocorrect_neighbor"
-storage = "quanpin.autocorrect_neighbor"
+storage = "quanpin.autocorrect_nearby"
+migrated_from = "quanpin.autocorrect_neighbor"
 type = "bool"
-default = false
+default = true
+windows_default = false
+default_reason = "触屏上按偏和手快颠倒是常见错误，拼对的输入首选不受影响"
 scope = "engine"
 effect = "none"
 secret = false
 title = "纠错：按到相邻键"
 title_en = "Correct a neighboring key"
 member = "autocorrect_neighbor"
+summary = "打整句时也会救回多按的一个字母、按颠倒的两个字母"
+summary_en = "In whole sentences this also recovers an extra letter or two letters typed in the wrong order"
 page = "candidates"
 section = "打字"
 section_en = "Typing"
 order = 20
 level = "basic"
-summary = "手指按偏了也能打对"
-summary_en = "Works even when a finger hits the next key"
 
 [[setting]]
 key = "quanpin.autocorrect_transposition"
-storage = "quanpin.autocorrect_transposition"
+storage = "quanpin.autocorrect_swapped"
+migrated_from = "quanpin.autocorrect_transposition"
 type = "bool"
-default = false
+default = true
+windows_default = false
+default_reason = "触屏上按偏和手快颠倒是常见错误，拼对的输入首选不受影响"
 scope = "engine"
 effect = "none"
 secret = false
@@ -114,5 +118,3 @@ section = "打字"
 section_en = "Typing"
 order = 30
 level = "basic"
-summary = "两个字母顺序反了也能认出"
-summary_en = "Recognize two swapped letters"

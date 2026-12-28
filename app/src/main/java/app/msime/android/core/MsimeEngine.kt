@@ -117,6 +117,8 @@ class MsimeEngine : AutoCloseable {
         )
     }
 
+    fun landNextLetter(near: Char, odds: Int) = withHandle { nativeLandNextLetter(it, near, odds) }
+
     fun inputLetter(ch: Char): KeyResult = withHandle { keyResult(nativeInputLetter(it, ch)) }
 
     fun inputLetterAsTyped(ch: Char): KeyResult = withHandle { keyResult(nativeInputLetterAsTyped(it, ch)) }
@@ -268,6 +270,8 @@ class MsimeEngine : AutoCloseable {
         @JvmStatic private external fun nativeReadingSyllables(handle: Long): Array<String>
 
         @JvmStatic private external fun nativeReadingFlags(handle: Long): BooleanArray
+
+        @JvmStatic private external fun nativeLandNextLetter(handle: Long, near: Char, odds: Int)
 
         @JvmStatic private external fun nativeInputLetter(handle: Long, ch: Char): String?
 

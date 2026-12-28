@@ -63,14 +63,6 @@ class CandidateTranslator(
         return find(query, style)?.let { Gloss.senses(it.gloss) }.orEmpty()
     }
 
-    fun dictionaryEntry(candidate: VisibleCandidate): String? =
-        query(candidate)?.let { custom.lookup(it.word) ?: builtIn(it)?.ifEmpty { null } }
-
-    fun lookingUp(candidate: VisibleCandidate): Boolean =
-        query(candidate)?.let { custom.lookup(it.word) == null && builtIn(it) == null } == true
-
-    fun hasDictionaryEntry(candidate: VisibleCandidate): Boolean = dictionaryEntry(candidate) != null
-
     private fun query(candidate: VisibleCandidate) = translationQuery(candidate, japanese(), simplified)
 
     private fun style(current: TranslationPreferences, direction: Direction) = when (direction) {

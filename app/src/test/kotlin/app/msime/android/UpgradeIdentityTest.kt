@@ -84,7 +84,8 @@ class UpgradeIdentityTest {
 
         val activity = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
 
-        assertTrue(texts(activity.window.decorView).any { it.startsWith("已启用「") })
+        val shown = texts(activity.window.decorView)
+        assertTrue("$shown", "切换键盘" in shown && "启用键盘" !in shown)
     }
 
     @Test

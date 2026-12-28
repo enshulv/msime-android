@@ -254,7 +254,7 @@ class SkinnedKeyboardTest {
 
         val drawn = Recording().also { strip.draw(it) }
 
-        assertEquals(listOf(28f), drawn.boxes.map { it.height() })
+        assertEquals(listOf(33f), drawn.boxes.map { it.height() })
     }
 
     @Test

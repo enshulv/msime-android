@@ -34,13 +34,14 @@ std::vector<std::string> likely_readings(const std::vector<Candidate> &candidate
 }
 
 template <class Provider>
-std::vector<Offer> offers_for(const Query &query, const std::vector<std::string> &readings, Provider provider) {
+std::vector<Offer> offers_for(const Query &query, const std::vector<std::string> &readings, Provider provider,
+                              size_t limit = kPicturesShown) {
     std::vector<Offer> found;
     for (const auto &reading : readings) {
         for (const auto &offer : provider(query, providers::Spelling{reading, reading})) {
             const bool listed =
                 std::any_of(found.begin(), found.end(), [&](const Offer &other) { return other.text == offer.text; });
-            if (!listed && found.size() < kPicturesShown) found.push_back(offer);
+            if (!listed && found.size() < limit) found.push_back(offer);
         }
     }
     return found;
@@ -48,7 +49,7 @@ std::vector<Offer> offers_for(const Query &query, const std::vector<std::string>
 
 std::vector<Offer> grid_offers(Blend blend, const Query &query, const std::vector<std::string> &readings) {
     switch (blend) {
-    case Blend::Emoji: return offers_for(query, readings, providers::emoji);
+    case Blend::Emoji: return offers_for(query, readings, providers::emoji, 1);
     case Blend::Kaomoji: return offers_for(query, readings, providers::kaomoji);
     case Blend::Symbol: return offers_for(query, readings, providers::symbol);
     case Blend::None:

@@ -57,16 +57,17 @@
 | `ai_assistant.token_zhipu` |  |  | AI 密钥：zhipu |  |
 | `aliyun_mt.secret_id` |  |  | 阿里云 AccessKey ID | [translation](features/translation.md) |
 | `aliyun_mt.secret_key` |  |  | 阿里云 AccessKey Secret | [upgrade](features/upgrade.md) |
-| `android.candidate_bar_height` | 100 | 100 到 200 | 候选条高度 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `android.candidate_bar_height` | 100 | 80 到 200 | 候选条高度 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.candidate_swipe_paging` | 开 |  | 滑动候选条翻页 | [android-shell](features/android-shell.md) |
 | `android.chinese_punctuation` | 开 |  | 中文标点 | [punctuation](features/punctuation.md) |
 | `android.clipboard_limit` | 50 | 50, 100, 200, 500, 1000 | 剪贴板历史容量 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `android.clipboard_offer` | 开 |  | 显示刚复制的内容 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.engine_scheme` | quanpin | quanpin, shuangpin, ninekey, wubi, zhuyin | 引擎输入方案 |  |
 | `android.expanded_grid_columns` | 4 | 3 到 6 | 展开候选列数 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.full_width` | 关 |  | 全角字符 | [text-output](features/text-output.md) |
 | `android.fuzzy_rules` | 0 | 0 到 2047 | 模糊音 | [japanese](features/japanese.md) |
 | `android.grid_helpcode` | 关 |  | 九宫格辅助码 | [nine-key](features/nine-key.md) |
-| `android.handwriting_enabled` | 关 |  | 手写输入 | [handwriting](features/handwriting.md) |
+| `android.handwriting_enabled` | 开 |  | 手写输入 | [handwriting](features/handwriting.md) |
 | `android.handwriting_language` | zh-Hans | zh-Hans, en | 手写识别语言 | [handwriting](features/handwriting.md) |
 | `android.handwriting_stroke_width` | 4 | 2 到 12 | 手写笔画粗细 | [handwriting](features/handwriting.md) |
 | `android.haptic_mode` | follow_system | follow_system, enabled, disabled | 按键震动 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
@@ -77,10 +78,11 @@
 | `android.keep_uppercase` | 关 |  | 大写锁定保持 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.key_border` | 关 |  | 按键边框 | [android-shell](features/android-shell.md) |
 | `android.key_border_stroke` | 关 |  | 按键描边 | [android-shell](features/android-shell.md) |
+| `android.key_corner_hints` | 关 |  | 键面显示符号 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.key_grid` | nine | nine, fourteen, eighteen | 格键盘布局 |  |
-| `android.key_h_margin` | 0 | 0 到 12 | 按键左右间距 | [android-shell](features/android-shell.md) |
+| `android.key_h_margin` | 0 | -2 到 12 | 按键左右间距 | [android-shell](features/android-shell.md) |
 | `android.key_radius` | 6 | 0 到 24 | 按键圆角 | [android-shell](features/android-shell.md) |
-| `android.key_v_margin` | 0 | 0 到 12 | 按键上下间距 | [android-shell](features/android-shell.md) |
+| `android.key_v_margin` | 0 | -3 到 12 | 按键上下间距 | [android-shell](features/android-shell.md) |
 | `android.keyboard_height_percent` | 0 | 0 到 60 | 键盘高度 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.keyboard_skin_dark` | 空 |  | 深色键盘用的皮肤 | [skins](features/skins.md) |
 | `android.keyboard_skin_light` | 空 |  | 浅色键盘用的皮肤 | [skins](features/skins.md) |
@@ -145,7 +147,7 @@
 | `general.cn_en_mixed_input_first_page_count` | 1 | 1 到 3 | 第一页英文候选数 | [english](features/english.md) |
 | `general.cn_en_mixed_input_min_chars` | 5 | 1 到 8 | 混输英文最少字母数 | [english](features/english.md) |
 | `general.diagnostic_log` | 关 |  | 诊断日志 | [statistics](features/statistics.md) |
-| `general.emoji_mixed_input` | 关 |  | Emoji 混入候选 | [mixed-candidates](features/mixed-candidates.md) |
+| `general.emoji_mixed_input` | 开 |  | Emoji 混入候选 | [mixed-candidates](features/mixed-candidates.md) |
 | `general.english_candidate_phonetics` | 关 |  | 英文候选音标 | [english](features/english.md) |
 | `general.english_candidate_translation_show_pos` | 开 |  | 英文候选释义带词性 | [english](features/english.md) |
 | `general.english_candidate_translation_single_sense` | 关 |  | 英文候选只显示第一义项 | [english](features/english.md) |
@@ -206,17 +208,17 @@
 | `input.shuangpin_preedit_mode` | shuangpin | shuangpin, quanpin | 双拼拼写显示 | [android-shell](features/android-shell.md) |
 | `input.shuangpin_schema` | xiaohe | xiaohe, ziranma, shoudao, microsoft, sogou, ziguang, zhinengabc, guobiao, pinyinjiajia | 双拼方案 | [shuangpin](features/shuangpin.md) |
 | `input.smart_punctuation` | 开 |  | 智能标点 | [punctuation](features/punctuation.md) |
-| `input.smart_punctuation_direct_digit` | 关 |  | 数字后直出英文标点 | [punctuation](features/punctuation.md) |
+| `input.smart_punctuation_direct_digit` | 开 |  | 数字后直出英文标点 | [punctuation](features/punctuation.md) |
 | `input.smart_punctuation_direct_letter` | 关 |  | 字母后直出英文标点 | [punctuation](features/punctuation.md) |
-| `input.smart_punctuation_repeat_to_chinese` | 关 |  | 同键转回中文标点 | [punctuation](features/punctuation.md) |
+| `input.smart_punctuation_repeat_to_chinese` | 开 |  | 同键转回中文标点 | [punctuation](features/punctuation.md) |
 | `input.smart_punctuation_space_convert` | 关 |  | 中文标点后按空格转英文 | [punctuation](features/punctuation.md) |
 | `input.vim_mode_apps` | 空 |  | Vim 模式应用 | [android-shell](features/android-shell.md) |
 | `input.word_to_character` | 开 |  | 以词定字 | [quanpin](features/quanpin.md) |
 | `input.word_to_character_keys` | brackets | brackets, minus_equal | 以词定字按键 | [quanpin](features/quanpin.md) |
-| `input.wubi_code_hint` | 关 |  | 五笔编码提示 | [upgrade](features/upgrade.md) |
+| `input.wubi_code_hint` | 开 |  | 五笔编码提示 | [upgrade](features/upgrade.md) |
 | `input.wubi_fifth_code_top_commit` | 开 |  | 第五码顶字上屏 | [wubi](features/wubi.md) |
 | `input.wubi_four_code_auto_commit` | 开 |  | 四码唯一自动上屏 | [wubi](features/wubi.md) |
-| `input.wubi_mixed_pinyin` | 关 |  | 五笔拼音混输 | [wubi](features/wubi.md) |
+| `input.wubi_mixed_pinyin` | 开 |  | 五笔拼音混输 | [upgrade](features/upgrade.md) |
 | `input.wubi_schema` | wubi86 | wubi86, wubi98, wubixsj | 五笔版本 | [upgrade](features/upgrade.md) |
 | `input.wubi_z_mode` | off | off, wildcard | 五笔 z 键 | [wubi](features/wubi.md) |
 | `keybindings.commit_pinyin_shift_enter` | 开 |  | Shift+回车上屏全拼 | [android-shell](features/android-shell.md) |
@@ -234,10 +236,10 @@
 | `niutrans.apikey` |  |  | 小牛 API Key |  |
 | `niutrans.app_id` |  |  | 小牛 App ID | [translation](features/translation.md) |
 | `quanpin.autocorrect_deletion` | 关 |  | 纠错：漏敲字母 | [quanpin](features/quanpin.md) |
-| `quanpin.autocorrect_insertion` | 关 |  | 纠错：多敲字母 | [quanpin](features/quanpin.md) |
+| `quanpin.autocorrect_insertion` | 开 |  | 纠错：多敲字母 | [quanpin](features/quanpin.md) |
 | `quanpin.autocorrect_marker` | 关 |  | 纠错候选加 * 标记 | [english](features/english.md) |
-| `quanpin.autocorrect_neighbor` | 关 |  | 纠错：按到相邻键 | [quanpin](features/quanpin.md) |
-| `quanpin.autocorrect_transposition` | 关 |  | 纠错：字母顺序颠倒 | [quanpin](features/quanpin.md) |
+| `quanpin.autocorrect_neighbor` | 开 |  | 纠错：按到相邻键 | [quanpin](features/quanpin.md) |
+| `quanpin.autocorrect_transposition` | 开 |  | 纠错：字母顺序颠倒 | [quanpin](features/quanpin.md) |
 | `statistics.enabled` | 关 |  | 输入统计 | [helpcode](features/helpcode.md) |
 | `statistics.retention` | forever | forever, 30d, 90d, 180d, 365d | 统计保留期限 | [statistics](features/statistics.md) |
 | `sync.auto_upload_minutes` | 0 | 15 到 1440，另可取 0 | 自动上传间隔（分钟，0 为手动） | [backup-and-sync](features/backup-and-sync.md) |

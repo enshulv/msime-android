@@ -83,7 +83,7 @@ class ToolbarViewTest {
     fun theWholeCellIsTappable() {
         bar.tapAt(1f, 1f)
         bar.tapAt(70f, 51f)
-        bar.tapAt(410f, 1f)
+        bar.tapAt(280f, 1f)
         assertEquals(listOf("menu", "settings", "emoji"), taps)
     }
 
@@ -137,23 +137,23 @@ class ToolbarEditorViewTest {
 
     @Test
     fun draggingEmojiBeforeSettingsSavesTheNewOrder() {
-        drag(388f, 100f)
+        drag(255f, 81f)
         assertEquals(listOf(listOf("emoji", "settings", "trad", "clipboard")), saved)
     }
 
     @Test
     fun droppingOutsideTheRowLandsOnTheNearestEnd() {
-        drag(114f, -40f, 300f)
+        drag(81f, -40f, 300f)
         assertEquals(listOf(listOf("settings", "trad", "clipboard", "emoji")), saved.ifEmpty { listOf(rules.factory) })
-        drag(114f, 900f, 300f)
+        drag(81f, 900f, 300f)
         assertEquals(listOf("trad", "clipboard", "emoji", "settings"), saved.last())
     }
 
     @Test
     fun aCancelledDragKeepsTheOrder() {
-        preview.touch(MotionEvent.ACTION_DOWN, 388f, 30f)
-        preview.touch(MotionEvent.ACTION_MOVE, 100f, 30f)
-        preview.touch(MotionEvent.ACTION_CANCEL, 100f, 30f)
+        preview.touch(MotionEvent.ACTION_DOWN, 255f, 30f)
+        preview.touch(MotionEvent.ACTION_MOVE, 81f, 30f)
+        preview.touch(MotionEvent.ACTION_CANCEL, 81f, 30f)
         assertEquals(emptyList<List<String>>(), saved)
     }
 
@@ -165,13 +165,13 @@ class ToolbarEditorViewTest {
 
     @Test
     fun tappingTheMinusBadgeRemovesThatTool() {
-        preview.tapAt(205.5f + 14f, 12f)
+        preview.tapAt(139f + 14f, 12f)
         assertEquals(listOf(listOf("settings", "clipboard", "emoji")), saved)
     }
 
     @Test
     fun tappingTheIconBodyRemovesNothing() {
-        preview.tapAt(205.5f, 30f)
+        preview.tapAt(139f, 30f)
         assertEquals(emptyList<List<String>>(), saved)
     }
 
@@ -184,6 +184,34 @@ class ToolbarEditorViewTest {
         assertEquals(1, full)
         editor.described("收起键盘").performClick()
         assertEquals(rules.factory + "one_handed", saved.last())
+    }
+
+    @Test
+    fun eachToolOnTheBarHasItsOwnRoundedBlock() {
+        val block = editor.described("设置").background
+        assertTrue(block is android.graphics.drawable.InsetDrawable)
+        assertTrue(editor.described("符号").background == null)
+    }
+
+    @Test
+    fun aLongPressOnTheFlagAlsoOpensTheEditor() {
+        var edits = 0
+        val toolbar = ToolbarView(context())
+        toolbar.listener = object : ToolbarView.Listener {
+            override fun onMenu() = Unit
+
+            override fun onTool(tool: ToolbarTool) = Unit
+
+            override fun onEdit() {
+                edits++
+            }
+        }
+        val flag = android.widget.ImageButton(context())
+
+        toolbar.flag(flag)
+
+        assertTrue(flag.performLongClick())
+        assertEquals(1, edits)
     }
 
     @Test

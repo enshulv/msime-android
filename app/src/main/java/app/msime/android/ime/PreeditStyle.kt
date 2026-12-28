@@ -32,7 +32,7 @@ data class PreeditStyle(private val inlineStyle: String, private val labelStyle:
     }
 }
 
-private val GRID_KEYBOARDS = setOf(SettingsStore.KEYBOARD_9, SettingsStore.KEYBOARD_14, SettingsStore.KEYBOARD_18)
+internal val GRID_KEYBOARDS = setOf(SettingsStore.KEYBOARD_9, SettingsStore.KEYBOARD_14, SettingsStore.KEYBOARD_18)
 
 fun typedKeys(settings: SettingsStore, ownDisplay: Boolean, raw: String, preedit: String): String = when {
     ownDisplay -> preedit

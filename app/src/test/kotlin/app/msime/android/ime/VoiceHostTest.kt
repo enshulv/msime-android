@@ -144,6 +144,7 @@ class VoiceHostTest {
 
     @Test
     fun theToolbarButtonShowsOnlyWhileVoiceIsOn() {
+        settings.setBool(SettingKeys.VoiceInputVoiceInput.STORAGE, false)
         startTyping()
         assertEquals(0, microphones().size)
         switchOn()

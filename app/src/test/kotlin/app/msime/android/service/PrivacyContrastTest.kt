@@ -119,7 +119,7 @@ class PrivacyContrastTest {
 
         keyboard.type("nihao")
         keyboard.keys.onCandidateLongPress(1, keyboard.engine.candidates()[1].text, 0f, 0f)
-        val adjust = application.getString(R.string.candidate_pin) in keyboard.menu()
+        val adjust = application.getString(R.string.candidate_delete) in keyboard.menu()
         keyboard.press(KeyAction.Space)
         keyboard.service.onFinishInputView(false)
         settle()

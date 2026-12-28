@@ -94,9 +94,10 @@ class SlideThenHoldTest {
 
         delete.move(0f, -PAST_THE_SLOP)
         hold()
+        assertEquals("abcdef", field.text)
         delete.up(0f, -PAST_THE_SLOP)
 
-        assertEquals("abcde", field.text)
+        assertEquals("", field.text)
     }
 
     @Test
@@ -104,6 +105,7 @@ class SlideThenHoldTest {
         val field = Editors.direct("abcdef")
         val delete = press(field, KeyAction.Delete)
 
+        hold()
         hold()
         delete.up()
 
@@ -115,7 +117,7 @@ class SlideThenHoldTest {
         val field = Editors.direct("abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz")
         val delete = press(field, KeyAction.Delete)
 
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400))
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1500))
         val before = field.text.length
         delete.move(-PAST_THE_SLOP)
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(200))

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="setting_pages">
-        <item>Languages &amp; input</item>
+        <item>Typing</item>
         <item>Candidates &amp; utilities</item>
         <item>Keyboard</item>
         <item>Appearance</item>
@@ -54,11 +54,12 @@
     <string name="privacy">Privacy &amp; network</string>
     <string name="component">License: %1$s\nSource: %2$s</string>
     <string-array name="help_topics">
-        <item>Enable and switch to this keyboard|Open this app, tap \"Enable keyboard\" to enable msime-android in system settings, then tap \"Choose keyboard\" to switch to it.</item>
+        <item>Enable and switch to this keyboard|Open this app, tap \"Enable keyboard\" to enable msime-android in system settings, then pick it in the keyboard list that appears, or tap \"Switch keyboard\".</item>
         <item>Switch between Chinese and English|Press the language key on the keyboard.</item>
-        <item>Choose a scheme|Settings → Languages &amp; input → Chinese input scheme; pick the Shuangpin or Wubi variant below it.</item>
+        <item>Choose a scheme|Settings → Typing → Chinese input scheme; pick the Shuangpin or Wubi variant below it.</item>
         <item>Long-press a candidate|Long-press a candidate in the bar or the expanded grid to pin it, delete it from the user dictionary or copy it.</item>
         <item>Back up data|Export and import the user dictionary and quick phrases under Dictionaries &amp; data.</item>
+        <item>Key tips|Long-press a letter for symbols, or swipe it down for the one in its corner. Long-press comma, space or enter for more; swipe space to page or move the cursor. Tap ⌄ in the candidate bar for more candidates.</item>
     </string-array>
     <string-array name="privacy_topics">
         <item>Principles|Every online feature ships turned off and is enabled one by one. No request is made from password or incognito fields. Local input keeps working when the network is down.</item>
@@ -74,16 +75,55 @@
     <string name="seed_keyboard_only">Pages on this phone cannot be recoloured, so the chosen colour applies to the keyboard only.</string>
     <string name="faq">FAQ</string>
     <string-array name="faq_topics">
-        <item>How do I enable the keyboard and switch to it?|Open this app, tap \"Enable input method\" and turn the keyboard on in system settings, then come back and tap \"Select input method\". Both rows show a tick when done.</item>
+        <item>How do I enable the keyboard and switch to it?|Open this app, tap \"Enable keyboard\" and turn the keyboard on in system settings, then pick it in the keyboard list that appears, or tap \"Switch keyboard\". You are done when the try-out field shows.</item>
         <item>Where are my old words, phrases and settings after an upgrade?|They are brought over on first start. Words and phrases are on the home page under the dictionary entry. What came over and what is still missing is listed on the old data page under dictionary and data settings. Switches that send content out are not turned on for you.</item>
         <item>Does it go online, and how do I turn online features on?|Every online feature ships turned off and is enabled one by one on the Online &amp; translation, Voice, and Dictionaries &amp; data pages. Update checks and dictionary or model downloads happen only when you tap them. The privacy page says what is sent.</item>
-        <item>I typed a capital first letter. Why is the first candidate the letters themselves?|So that names, abbreviations and English words are easy to type. Chinese candidates follow. If you do not want it, turn it off under Advanced settings on the Candidates &amp; utilities page.</item>
+        <item>I typed a capital first letter. Why is the first candidate the letters themselves?|So that names, abbreviations and English words are easy to type. Chinese candidates follow. If you do not want it, turn it off on the Candidates &amp; utilities page.</item>
         <item>How do I type English on the 9-key layout?|Switch to English with the language key, type on the number keys and press space for the first candidate. A separate setting decides whether English is mixed into Chinese input.</item>
         <item>How do I import a dictionary?|Open the dictionary from the home page and choose the import files menu item. A list of words without readings is imported from the pinyin tab, which adds the readings.</item>
         <item>How do I import a skin?|Open my skins under appearance settings and import a JSON file exported by this app or by the old release. On that page pick Light keyboard or Dark keyboard, then tap a skin; the keyboard wears it the next time it opens.</item>
         <item>Why are there no candidates in a password field?|Password fields switch to English and commit directly: nothing is composed, learnt or recorded. You can still switch to Chinese for that field only.</item>
         <item>How do I back up and move to a new phone?|Open backup and restore under dictionary and data settings, export a backup file and import it on the new phone. Keys are not included and must be entered again.</item>
-        <item>Keyboard not showing, blank, or typing nothing?|Tap the text box. If that does not help, press Back to close the keyboard and tap again. If you have just updated this keyboard, go to the home screen, come back and tap the text box. If it still does not work, check on the home page that both setup rows show a tick, tap the one that does not, and restart the phone last.</item>
+        <item>Keyboard not showing, blank, or typing nothing?|Tap the text box. If that does not help, press Back to close the keyboard and tap again. If you have just updated this keyboard, go to the home screen, come back and tap the text box. If it still does not work, open this app: if it still shows \"Enable keyboard\" or \"Switch keyboard\", tap it; restart the phone last.</item>
         <item>Where do I report a problem?|The about and feedback settings link to the issue tracker, the QQ group and the Telegram group. Copy the diagnostics there first and paste them with your report.</item>
+    </string-array>
+    <string name="slider_reset">Restore default</string>
+    <string name="slider_gap_usual">Default spacing</string>
+    <string name="slider_gap_narrower">%1$d dp narrower</string>
+    <string name="slider_gap_wider">%1$d dp wider</string>
+    <string name="slider_radius_usual">Default corners · %1$d dp</string>
+    <string name="slider_radius_squarer">Squarer · %1$d dp</string>
+    <string name="slider_radius_rounder">Rounder · %1$d dp</string>
+    <string name="slider_text_usual">Standard · %1$d sp</string>
+    <string name="slider_text_smaller">Smaller · %1$d sp</string>
+    <string name="slider_text_larger">Larger · %1$d sp</string>
+    <string name="slider_bar_usual">Standard height</string>
+    <string name="slider_bar_shorter">Shorter · %1$d%%</string>
+    <string name="slider_bar_taller">Taller · %1$d%%</string>
+    <string name="slider_height_automatic">Automatic</string>
+    <string name="slider_height_shorter">Below automatic · %1$d%%</string>
+    <string name="slider_height_taller">Above automatic · %1$d%%</string>
+    <string name="slider_height_same">%1$d%%</string>
+    <string name="slider_end_small">Small</string>
+    <string name="slider_middle">Default</string>
+    <string name="slider_end_large">Large</string>
+    <string name="slider_follow_system">Follow system</string>
+    <string name="slider_end_short">Short</string>
+    <string name="slider_end_long">Long</string>
+    <string name="slider_volume">Volume %1$d%%</string>
+    <string name="slider_strength">Strength %1$d</string>
+    <string name="slider_milliseconds">%1$d ms</string>
+    <string name="slider_delay_usual">Default · %1$d ms</string>
+    <string name="slider_delay_shorter">Shorter · %1$d ms</string>
+    <string name="slider_delay_longer">Longer · %1$d ms</string>
+    <string name="keyboard_preview">Keyboard preview</string>
+    <string name="keyboard_preview_spelling">shui\'shan</string>
+    <string-array name="keyboard_preview_candidates">
+        <item>水杉</item>
+        <item>水山</item>
+        <item>谁</item>
+        <item>水</item>
+        <item>睡</item>
+        <item>说</item>
     </string-array>
 </resources>

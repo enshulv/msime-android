@@ -17,6 +17,7 @@
 #include <optional>
 #include <typeindex>
 #include <unordered_map>
+#include <unordered_set>
 
 namespace msime {
 
@@ -26,6 +27,8 @@ struct Session::Impl {
     QuickPhrases *phrases = nullptr;
     SessionOptions options;
     Composition composition;
+    LandingTrail landings;
+    std::unordered_set<std::string> kept_as_typed;
     pipeline::LocalCandidates local;
     std::vector<Candidate> shown;
     std::unordered_map<std::type_index, std::shared_ptr<void>> slots;
@@ -62,10 +65,16 @@ struct Session::Impl {
     void publish(const arrangement::ExternalList &externals) {
         shown = pipeline::present(local, externals, composition, scheme(), options);
     }
+    void keep_as_typed_over_a_correction(const Candidate *taken) {
+        if (shown.empty() || shown.front().source.kind() != Source::Correction || !shown.front().whole) return;
+        if (taken && (!taken->whole || taken->source.kind() == Source::Correction)) return;
+        kept_as_typed.insert(composition.raw());
+    }
     void find_local() {
         learner.expire(offered().now);
         resources.trim_word_caches();
-        const Query query{composition.view(), options, traits_of(options.scheme), resources, clock()};
+        const Query query{composition.view(), options,       traits_of(options.scheme), resources, clock(),
+                          &landings,          &kept_as_typed};
         local = pipeline::find_local(query, modes, scheme(), lookup, t9, local.helpcode);
     }
 };
@@ -177,6 +186,10 @@ KeyResult Session::input_letter(char letter) {
     return press(letter, [&] { return impl_->scheme().letter(impl_->composition.view(), impl_->options, letter); });
 }
 
+void Session::land_next_letter(char near, uint8_t odds) {
+    impl_->landings.expect(near, odds);
+}
+
 KeyResult Session::input_letter_as_typed(char letter) {
     bool opened = false;
     const KeyResult result = press(letter, [&] {
@@ -196,7 +209,9 @@ KeyResult Session::input_digit(char digit) {
 KeyResult Session::press(char key, const std::function<KeyAction()> &read) {
     const bool released = impl_->modes.releases(impl_->mode_context(), impl_->composition.view(), key);
     const std::string typed = released ? pipeline::take_typed(*this) : std::string{};
-    return pipeline::typed_after(typed, apply(key, read()), key);
+    const KeyResult result = pipeline::typed_after(typed, apply(key, read()), key);
+    impl_->landings.forget_expected();
+    return result;
 }
 
 KeyResult Session::apply(char key, KeyAction action) {
@@ -237,6 +252,7 @@ bool Session::backspace() {
 
 void Session::clear_composition() {
     impl_->composition.clear();
+    impl_->landings.follow(impl_->composition.raw());
     impl_->local = {};
     impl_->forget_candidates();
 }
@@ -248,6 +264,7 @@ void Session::refresh() {
 
 void Session::requery() {
     impl_->forget_candidates();
+    impl_->landings.follow(impl_->composition.raw());
     if (impl_->composition.empty()) return;
     impl_->find_local();
     republish();
@@ -258,6 +275,7 @@ std::string Session::select(size_t index, std::optional<HanEdge> edge) {
     const auto choice = this->state<ShownText>().choose(state.shown, index, edge, state.options);
     if (choice.picked.text.empty() || edit([&](Composition &c) { return c.open_listing(choice.picked); })) return {};
     this->state<PunctuationPolicy>().interrupt();
+    state.keep_as_typed_over_a_correction(&choice.picked);
     const learning::Shown offered = state.offered();
     PickRecord record{{},
                       offered.input,
@@ -305,6 +323,7 @@ std::string Session::release_picks() {
 }
 
 std::string Session::commit_raw() {
+    impl_->keep_as_typed_over_a_correction(nullptr);
     const std::string earlier = release_picks();
     std::string text =
         impl_->scheme().exclusive(impl_->options)

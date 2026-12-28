@@ -18,6 +18,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
+private val SPELLING_PINYIN = KeySpelling(composing = true, chinese = true, separates = true)
+
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h891dp-420dpi")
 class NineKeyFaceTest {
@@ -62,6 +64,14 @@ class NineKeyFaceTest {
     }
 
     @Test
+    fun theSecondSideKeySaysClearWheneverSomethingIsBeingSpelled() {
+        view.setSpelling(KeySpelling(composing = true))
+        assertTrue("重输" in drawn())
+        view.setNewlineAllowed(true)
+        assertTrue("重输" in drawn())
+    }
+
+    @Test
     fun theLettersAreTheFaceAndTheDigitSitsInTheCorner() {
         val texts = drawn()
         assertTrue(texts.toString(), texts.containsAll(listOf("ABC", "2", "WXYZ", "9", "0", "符", "123")))
@@ -69,29 +79,29 @@ class NineKeyFaceTest {
 
     @Test
     fun theOneKeyAndTheSecondSideKeyReadByState() {
-        assertTrue(drawn().containsAll(listOf("换行", "，。?!")))
-        view.setComposingChinese(true)
+        assertTrue(drawn().containsAll(listOf("表情", "，。?!")))
+        view.setNewlineAllowed(true)
+        assertTrue("换行" in drawn())
+        view.setSpelling(SPELLING_PINYIN)
         val composing = drawn()
         assertTrue(composing.toString(), composing.containsAll(listOf("重输", "分词")))
     }
 
     @Test
-    fun theSecondSideKeyIsDeadUntilItHasSomethingToDo() {
+    fun theSecondSideKeyAnswersInEveryState() {
         tap(1, 3)
-        assertEquals(emptyList<KeyAction>(), typed)
-
         view.setNewlineAllowed(true)
         tap(1, 3)
         view.setNewlineAllowed(false)
-        view.setComposingChinese(true)
+        view.setSpelling(SPELLING_PINYIN)
         tap(1, 3)
-        assertEquals(listOf<KeyAction>(KeyAction.Retype, KeyAction.Retype), typed)
+        assertEquals(listOf<KeyAction>(KeyAction.Retype, KeyAction.Retype, KeyAction.Retype), typed)
     }
 
     @Test
     fun theShiftKeyNamesWhatItDoesWhileSpelling() {
         view.setLayout(KeyboardLayout.QWERTY)
-        view.setComposingChinese(true)
+        view.setSpelling(SPELLING_PINYIN)
         assertTrue("分词" in drawn())
     }
 }

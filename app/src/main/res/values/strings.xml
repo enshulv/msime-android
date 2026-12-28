@@ -3,7 +3,7 @@
     <string name="app_name">水杉输入法</string>
     <string name="ime_name">水杉输入法</string>
     <string name="settings_title">水杉输入法 设置</string>
-    <string name="dictionary_title">用户词库与快捷短语</string>
+    <string name="dictionary_title">词库与短语</string>
     <string name="subtype_zh_label">中文（简体）</string>
     <string name="ai_account_title">AI 服务商与密钥</string>
     <string name="ai_endpoint">接口地址</string>
@@ -64,19 +64,11 @@
     <string name="voice_doubao_key_rejected">无法连接豆包语音识别，请检查 API Key 与资源 ID</string>
     <string name="voice_doubao_legacy_rejected">无法连接豆包语音识别，请检查 App ID、Access Token 与资源 ID</string>
     <string name="voice_permission_denied">没有录音权限，请在系统设置中开启</string>
-    <string name="candidate_pin">置顶该候选</string>
     <string name="candidate_delete">删除</string>
-    <string name="candidate_forget">清除学习记录</string>
-    <string name="candidate_fix">固定到</string>
-    <string name="candidate_fixed_at">固定到（现在第 %d 位）</string>
+    <string name="candidate_fix_first">固首</string>
+    <string name="candidate_unfix_first">取消固首</string>
     <string name="candidate_unfix">取消固定</string>
     <string name="candidate_not_fixed">当前候选无法固定</string>
-    <string name="candidate_first_character">上屏首字</string>
-    <string name="candidate_last_character">上屏末字</string>
-    <string name="candidate_copy">复制</string>
-    <string name="candidate_look_up">查词典</string>
-    <string name="candidate_translate">翻译</string>
-    <string name="candidate_speak">朗读</string>
     <string name="candidate_senses_back">返回</string>
     <string name="dictionary_tab_pinyin">全拼</string>
     <string name="dictionary_tab_wubi">五笔（%1$s）</string>
@@ -163,4 +155,10 @@
     <string name="key_face_separator">分词</string>
     <string name="key_face_retype">重输</string>
     <string name="key_face_newline">换行</string>
+    <string name="key_face_emoji">表情</string>
+    <string name="clear_by_sliding">上滑清空</string>
+    <string name="clear_on_release">松手清空</string>
+    <string name="clear_action">清空</string>
+    <string name="clear_all_incomplete">没能全部清空</string>
+    <string name="clear_recover_hint">下滑删除键可找回</string>
 </resources>

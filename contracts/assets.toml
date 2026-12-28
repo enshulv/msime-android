@@ -413,3 +413,15 @@ path = "app/src/main/assets/sounds/msime-woodblock/space.wav"
 sha256 = "e8d992cc65ad8d9ebeb829a2b423753e8266f13d31ce1300941442e4861521a9"
 source = "水杉输入法旧版内置按键音效包的样本；该包清单声明作者水杉输入法、许可 CC0-1.0"
 license = "CC0-1.0"
+
+[[asset]]
+path = "app/src/main/assets/model/sc.lm"
+sha256 = "71c898a14eee92c34141a2ed2530f2e6469dc5881c3f0422d97edc799b3dd476"
+source = "tools/dictionary/build_language_model.py --tier medium：libime 的 lm_sc.arpa-20260629.tar.zst（SHA256 06808333b9173e5374cf2cb5afc12d08f5625bf9abb536489cac376fc05f2e7f），只留随包拼音词库里的词、按相对熵裁剪后经 KenLM 转换"
+license = "LGPL-2.1-or-later"
+
+[[asset]]
+path = "app/src/main/assets/model/sc.lm.sha256"
+sha256 = "8323bf2e00fdaa0a3525fa2f7237c457b65d715015e056490639fa44bd6a3510"
+source = "同目录 sc.lm 的 SHA256，换模型时一起换"
+license = "LGPL-2.1-or-later"

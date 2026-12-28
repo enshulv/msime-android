@@ -16,6 +16,8 @@ interface LanguageModelSource {
 
     fun admits(path: String): Boolean = true
 
+    fun fallback(failed: String): String? = null
+
     fun observe(changed: () -> Unit): AutoCloseable
 }
 
@@ -27,8 +29,20 @@ class DownloadedLanguageModel(private val resources: OptionalResources) : Langua
     override fun observe(changed: () -> Unit) = resources.observe(LANGUAGE_MODEL, changed)
 }
 
+class PreferredLanguageModel(private val chosen: LanguageModelSource, private val shipped: ShippedLanguageModel) :
+    LanguageModelSource {
+    override fun path() = chosen.path() ?: shipped.file.path
+
+    override fun admits(path: String) = if (path == shipped.file.path) shipped.install() else chosen.admits(path)
+
+    override fun fallback(failed: String) = shipped.file.path.takeIf { it != failed && shipped.install() }
+
+    override fun observe(changed: () -> Unit) = chosen.observe(changed)
+}
+
 fun languageModelFeature(context: Context, engine: MsimeEngine): LanguageModelFeature {
-    val source = DownloadedLanguageModel(optionalResources(context))
+    val downloaded = DownloadedLanguageModel(optionalResources(context))
+    val source = PreferredLanguageModel(downloaded, shippedLanguageModel(context))
     val background = Executor { Thread(it, "msime-language-model").start() }
     return LanguageModelFeature(engine, source, background, context.mainExecutor)
 }
@@ -39,7 +53,7 @@ class LanguageModelFeature(engine: MsimeEngine, source: LanguageModelSource, bac
         background,
         main,
         source::path,
-        { path -> if (source.admits(path)) LanguageModel.open(path) else null },
+        { path -> opened(source, path) ?: source.fallback(path)?.let(LanguageModel::open) },
         engine::useLanguageModel
     )
     private val watching = source.observe(loader::refresh)
@@ -51,5 +65,10 @@ class LanguageModelFeature(engine: MsimeEngine, source: LanguageModelSource, bac
     override fun destroyed() {
         watching.close()
         loader.close()
+    }
+
+    private companion object {
+        fun opened(source: LanguageModelSource, path: String) =
+            if (source.admits(path)) LanguageModel.open(path) else null
     }
 }

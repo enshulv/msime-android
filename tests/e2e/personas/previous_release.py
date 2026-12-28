@@ -67,7 +67,7 @@ CHOICES = {
 COPIED = {"paired_punctuation": (True, "opt_paired_punctuation"),
           "chinese_punctuation": (True, "opt_chinese_punctuation"),
           "traditional_chinese_output": (False, "opt_traditional"),
-          "wubi_code_hint": (True, "input.wubi_code_hint"),
+          "wubi_code_hint": (True, "wubi_hint_code"),
           "smart_punctuation": (True, "input.smart_punctuation")}
 FUZZY = ["z-zh", "c-ch", "s-sh", "n-l", "f-h", "r-l", "an-ang", "en-eng", "in-ing", "ian-iang", "uan-uang"]
 

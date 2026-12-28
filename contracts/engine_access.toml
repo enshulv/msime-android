@@ -58,6 +58,7 @@ MsimeEngine = [
     "nativeWithdrawCandidate",
     "nativeReadingSyllables",
     "nativeReadingFlags",
+    "nativeLandNextLetter",
     "nativeInputLetter",
     "nativeInputLetterAsTyped",
     "nativeInputDigit",

@@ -139,6 +139,13 @@ ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 - 使用方式：上游发布的 `sherpa-onnx-static-link-onnxruntime-2.0.4.aar`（依赖坐标 `com.k2fsa.sherpa:sherpa-onnx-static-link-onnxruntime`），构建时下载并核对 SHA256，打进安装包；原生库只随 arm64-v8a 打包（调试包另含 x86_64），其他架构上本地语音识别不可用。
 - 整包拿掉：删 `services/voice/local/SherpaRuntime.kt`、`app/build.gradle.kts` 的两行依赖与校验任务、`settings.gradle.kts` 的仓库块；应用按反射找运行库，其余语音功能照常。
 
+### 整句语言模型（libime 语料）
+
+- 项目：https://github.com/fcitx/libime
+- 版权：© 2022-2026 CSSlayer；协议：LGPL-2.1-or-later（全文见 `LICENSE`，随安装包分发）
+- 来源：上游发布的 `lm_sc.arpa-20260629.tar.zst`（SHA-256 `06808333b9173e5374cf2cb5afc12d08f5625bf9abb536489cac376fc05f2e7f`）
+- 改动：安装包里的 `assets/model/sc.lm` 由其中的 ARPA 文本转成量化的 KenLM 二进制。体积较小的档另经裁剪：只保留随包拼音词库里有的词，按相对熵删去信息量最少的 n 元组并重算回退权重。生成脚本 `tools/dictionary/build_language_model.py`随源码提供，随包用的是哪一档见 `contracts/assets.toml` 里这个文件的来源说明
+
 ### KenLM
 
 - 项目：https://github.com/kpu/kenlm

@@ -2,6 +2,7 @@
 key = "ai_assistant.candidate_limit"
 title_en = "AI candidates requested"
 section_en = "AI suggestions"
+order = 300
 storage = "ai_assistant.candidate_limit"
 type = "int"
 default = 3
@@ -33,7 +34,7 @@ page = "online"
 section = "AI 联想"
 labels = ["首页末位", "首选之后"]
 level = "advanced"
-order = 100
+order = 250
 summary = "首页末尾，或首选之后"
 summary_en = "End of the first page, or after the first candidate"
 
@@ -187,6 +188,7 @@ title = "最后选过的生成式服务商"
 key = "ai_assistant.json_mode"
 title_en = "Force JSON"
 section_en = "AI suggestions"
+order = 310
 labels_en = ["Automatic", "Always", "Never"]
 storage = "ai_assistant.json_mode"
 type = "enum"
@@ -332,7 +334,7 @@ page = "online"
 section = "AI 联想"
 summary = "空着用内置的"
 level = "advanced"
-order = 120
+order = 270
 
 [[setting]]
 key = "ai_assistant.prompt_custom_2"
@@ -349,7 +351,7 @@ page = "online"
 section = "AI 联想"
 summary = "空着用内置的"
 level = "advanced"
-order = 130
+order = 280
 
 [[setting]]
 key = "ai_assistant.prompt_custom_3"
@@ -366,7 +368,7 @@ page = "online"
 section = "AI 联想"
 summary = "空着用内置的"
 level = "advanced"
-order = 140
+order = 290
 
 [[setting]]
 key = "ai_assistant.prompt_id"
@@ -384,7 +386,7 @@ page = "online"
 section = "AI 联想"
 labels = ["槽位 1", "槽位 2", "槽位 3"]
 level = "advanced"
-order = 110
+order = 260
 summary = "三个位置里选一个"
 summary_en = "Pick one of three slots"
 
@@ -401,6 +403,7 @@ title = "AI 服务商"
 key = "ai_assistant.thinking"
 title_en = "AI reasoning effort"
 section_en = "AI suggestions"
+order = 320
 summary_en = "Applies to DeepSeek only"
 labels_en = ["Off", "Low", "High", "Maximum"]
 storage = "ai_assistant.thinking"
@@ -516,6 +519,7 @@ title = "AI 密钥：zhipu"
 key = "appearance.candidate_ai_badge_style"
 title_en = "AI candidate badge"
 section_en = "Candidate bar"
+order = 220
 labels_en = ["Robot 🤖", "Whale 🐳"]
 storage = "appearance.candidate_ai_badge_style"
 type = "enum"

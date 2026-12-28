@@ -2,6 +2,7 @@
 
 #include "lookup/english_correction.h"
 #include "lookup/learned_dictionary.h"
+#include "lookup/slip_lattice.h"
 #include "msime/lookup/latin_path.h"
 #include "msime/lookup/nine_key.h"
 #include "msime/types/candidate_group.h"
@@ -51,6 +52,7 @@ class Lookup {
     std::unique_ptr<EnglishCorrector> corrector_;
     const Dictionary *corrected_from_ = nullptr;
     size_t corrected_size_ = 0;
+    SlipLattice slips_;
     mutable LearnedDictionary pinyin_;
     mutable LearnedDictionary wubi_;
     mutable LearnedDictionary zhuyin_;

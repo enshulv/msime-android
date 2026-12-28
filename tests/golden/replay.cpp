@@ -72,6 +72,8 @@ class Replay {
         }
         msime_set_option_by_key(session_, "helpcode.quanpin_helpcode", 1);
         msime_set_option_by_key(session_, "helpcode.shuangpin_helpcode", 1);
+        msime_set_option_by_key(session_, "input.wubi_mixed_pinyin", 0);
+        msime_set_option_by_key(session_, "input.wubi_code_hint", 0);
         msime_set_mode(session_, options.mode);
         msime_set_fixed_time(session_, 2026, 3, 7, 9, 5, 4, 6);
         const std::string fresh = user_path_ + "." + std::to_string(++sections_);

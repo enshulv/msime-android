@@ -6,9 +6,9 @@
 26 on sjrq: 1=datetime:2026年3月7日09:05:04/4 20=datetime:2026-03-07 09:05:04/4 21=datetime:2026年3月7日09:05/4 22=raw:sjrq/4
 26 on rq: 1=datetime:2026年3月7日/2 23=datetime:2026-03-07/2 24=datetime:2026/03/07/2 25=raw:rq/2
 26 on weixiao: 0=phrase:微笑服务/7 5=emoji:😊/7 15=kaomoji:(^▽^ )/7 16=kaomoji:(￣︶￣)/7 17=kaomoji:<(=⌒_⌒=)>/7
-26 on xl: 4=symbol:α/2 5=emoji:😀/2 24=emoji:🤵‍♂️/2 25=emoji:🫏/2 26=kaomoji:谢啦!!☆⌒<(=*＾-＾)v/2 27=kaomoji:(눈益눈)/2 28=symbol:β/2 29=symbol:γ/2 30=raw:xl/2
+26 on xl: 4=symbol:α/2 5=emoji:😀/2 24=kaomoji:谢啦!!☆⌒<(=*＾-＾)v/2 25=kaomoji:(눈益눈)/2 26=symbol:β/2 27=symbol:γ/2 28=raw:xl/2
 26 on alpha: 0=english:alpha/5 1=english:alphabetical/5 2=english:alphabetically/5 3=english:alphabet/5 4=english:alphabetic/5 5=emoji:🦁/5 6=symbol:α/5 7=symbol:Α/5
-26 on yx: 0=phrase:邮箱地址/2 1=phrase:有些/2 2=phrase:游戏账号/2 3=phrase:永远在线/2 5=emoji:🫥/2 26=emoji:🎮/2 27=emoji:📮/2 28=kaomoji:哟西！（９￣＾￣）９/2 29=raw:yx/2
+26 on yx: 0=phrase:邮箱地址/2 1=phrase:有些/2 2=phrase:游戏账号/2 3=phrase:永远在线/2 5=emoji:🫥/2 26=kaomoji:哟西！（９￣＾￣）９/2 27=raw:yx/2
 26 on yxx: 28=raw:yxx/3
 26 on tixu:
 26 on txu: 4=latin:T恤/3 5=emoji:👕/3 6=latin:T恤衫/3 10=raw:txu/3
@@ -18,11 +18,11 @@
 26 on nihaoweixiao:
 26 on zqxvw: 13=raw:zqxvw/5
 26 on NiDa: 0=raw:NiDa/4
-26 on hello: 0=english:hello/5 1=english:hellos/5 2=emoji:🫂/5 3=emoji:👋/5
+26 on hello: 0=english:hello/5 1=english:hellos/5 2=emoji:👋/5
 26 on xila: 5=emoji:🇬🇷/4
-26 on haha: 4=english:haha/4 5=emoji:😄/4 11=emoji:😆/4 12=emoji:🤣/4 13=kaomoji:(〃'▽'〃)/4 14=kaomoji:(￣∇￣)/4 15=kaomoji:>^.^</4
+26 on haha: 4=english:haha/4 5=emoji:😄/4 11=kaomoji:(〃'▽'〃)/4 12=kaomoji:(￣∇￣)/4 13=kaomoji:>^.^</4
 26 on kaixin: 5=emoji:😄/6 10=kaomoji:(　‘◟ ‘)✧/6 11=kaomoji:\(≧ω≦)//6 12=kaomoji:╰(*´︶`*)╯/6
-26 on jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 16=emoji:💇‍♀️/7 17=symbol:←/7 18=symbol:↑/7
+26 on jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 16=symbol:←/7 17=symbol:↑/7
 26 menu riqi: 0=phrase:纪念日/4 2=datetime:2026年3月7日/4 3=datemenu:📅日期/4 13=datetime:2026-03-07/4 14=datetime:2026/03/07/4
 26 menu shijian: 1=datetime:09:05/7 2=datemenu:🕒时间/7 5=emoji:⌚/7 22=datetime:09:05:04/7 23=datetime:0905/7
 26 menu xingqi: 1=datetime:星期六/6 2=datemenu:📅星期/6 11=datetime:Saturday/6 12=datetime:Sat/6
@@ -31,9 +31,9 @@
 26 menu sjrq: 1=datetime:2026年3月7日09:05:04/4 2=datemenu:📅日期时间/4 21=datetime:2026-03-07 09:05:04/4 22=datetime:2026年3月7日09:05/4 23=raw:sjrq/4
 26 menu rq: 1=datetime:2026年3月7日/2 2=datemenu:📅日期/2 24=datetime:2026-03-07/2 25=datetime:2026/03/07/2 26=raw:rq/2
 26 menu weixiao: 0=phrase:微笑服务/7 5=emoji:😊/7 15=kaomoji:(^▽^ )/7 16=kaomoji:(￣︶￣)/7 17=kaomoji:<(=⌒_⌒=)>/7
-26 menu xl: 4=symbol:α/2 5=emoji:😀/2 24=emoji:🤵‍♂️/2 25=emoji:🫏/2 26=kaomoji:谢啦!!☆⌒<(=*＾-＾)v/2 27=kaomoji:(눈益눈)/2 28=symbol:β/2 29=symbol:γ/2 30=raw:xl/2
+26 menu xl: 4=symbol:α/2 5=emoji:😀/2 24=kaomoji:谢啦!!☆⌒<(=*＾-＾)v/2 25=kaomoji:(눈益눈)/2 26=symbol:β/2 27=symbol:γ/2 28=raw:xl/2
 26 menu alpha: 0=english:alpha/5 1=english:alphabetical/5 2=english:alphabetically/5 3=english:alphabet/5 4=english:alphabetic/5 5=emoji:🦁/5 6=symbol:α/5 7=symbol:Α/5
-26 menu yx: 0=phrase:邮箱地址/2 1=phrase:有些/2 2=phrase:游戏账号/2 3=phrase:永远在线/2 5=emoji:🫥/2 26=emoji:🎮/2 27=emoji:📮/2 28=kaomoji:哟西！（９￣＾￣）９/2 29=raw:yx/2
+26 menu yx: 0=phrase:邮箱地址/2 1=phrase:有些/2 2=phrase:游戏账号/2 3=phrase:永远在线/2 5=emoji:🫥/2 26=kaomoji:哟西！（９￣＾￣）９/2 27=raw:yx/2
 26 menu yxx: 28=raw:yxx/3
 26 menu tixu:
 26 menu txu: 4=latin:T恤/3 5=emoji:👕/3 6=latin:T恤衫/3 10=raw:txu/3
@@ -43,11 +43,11 @@
 26 menu nihaoweixiao:
 26 menu zqxvw: 13=raw:zqxvw/5
 26 menu NiDa: 0=raw:NiDa/4
-26 menu hello: 0=english:hello/5 1=english:hellos/5 2=emoji:🫂/5 3=emoji:👋/5
+26 menu hello: 0=english:hello/5 1=english:hellos/5 2=emoji:👋/5
 26 menu xila: 5=emoji:🇬🇷/4
-26 menu haha: 4=english:haha/4 5=emoji:😄/4 11=emoji:😆/4 12=emoji:🤣/4 13=kaomoji:(〃'▽'〃)/4 14=kaomoji:(￣∇￣)/4 15=kaomoji:>^.^</4
+26 menu haha: 4=english:haha/4 5=emoji:😄/4 11=kaomoji:(〃'▽'〃)/4 12=kaomoji:(￣∇￣)/4 13=kaomoji:>^.^</4
 26 menu kaixin: 5=emoji:😄/6 10=kaomoji:(　‘◟ ‘)✧/6 11=kaomoji:\(≧ω≦)//6 12=kaomoji:╰(*´︶`*)╯/6
-26 menu jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 16=emoji:💇‍♀️/7 17=symbol:←/7 18=symbol:↑/7
+26 menu jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 16=symbol:←/7 17=symbol:↑/7
 26 no-mixed riqi:
 26 no-mixed shijian:
 26 no-mixed xingqi:
@@ -81,9 +81,9 @@
 26 no-phrase sjrq: 1=datetime:2026年3月7日09:05:04/4 20=datetime:2026-03-07 09:05:04/4 21=datetime:2026年3月7日09:05/4 22=raw:sjrq/4
 26 no-phrase rq: 1=datetime:2026年3月7日/2 23=datetime:2026-03-07/2 24=datetime:2026/03/07/2 25=raw:rq/2
 26 no-phrase weixiao: 5=emoji:😊/7 14=kaomoji:(^▽^ )/7 15=kaomoji:(￣︶￣)/7 16=kaomoji:<(=⌒_⌒=)>/7
-26 no-phrase xl: 4=symbol:α/2 5=emoji:😀/2 24=emoji:🤵‍♂️/2 25=emoji:🫏/2 26=kaomoji:谢啦!!☆⌒<(=*＾-＾)v/2 27=kaomoji:(눈益눈)/2 28=symbol:β/2 29=symbol:γ/2 30=raw:xl/2
+26 no-phrase xl: 4=symbol:α/2 5=emoji:😀/2 24=kaomoji:谢啦!!☆⌒<(=*＾-＾)v/2 25=kaomoji:(눈益눈)/2 26=symbol:β/2 27=symbol:γ/2 28=raw:xl/2
 26 no-phrase alpha: 0=english:alpha/5 1=english:alphabetical/5 2=english:alphabetically/5 3=english:alphabet/5 4=english:alphabetic/5 5=emoji:🦁/5 6=symbol:α/5 7=symbol:Α/5
-26 no-phrase yx: 5=emoji:🫥/2 23=emoji:🎮/2 24=emoji:📮/2 25=kaomoji:哟西！（９￣＾￣）９/2 26=raw:yx/2
+26 no-phrase yx: 5=emoji:🫥/2 23=kaomoji:哟西！（９￣＾￣）９/2 24=raw:yx/2
 26 no-phrase yxx: 28=raw:yxx/3
 26 no-phrase tixu:
 26 no-phrase txu: 4=latin:T恤/3 5=emoji:👕/3 6=latin:T恤衫/3 10=raw:txu/3
@@ -93,11 +93,11 @@
 26 no-phrase nihaoweixiao:
 26 no-phrase zqxvw: 13=raw:zqxvw/5
 26 no-phrase NiDa: 0=raw:NiDa/4
-26 no-phrase hello: 0=english:hello/5 1=english:hellos/5 2=emoji:🫂/5 3=emoji:👋/5
+26 no-phrase hello: 0=english:hello/5 1=english:hellos/5 2=emoji:👋/5
 26 no-phrase xila: 5=emoji:🇬🇷/4
-26 no-phrase haha: 4=english:haha/4 5=emoji:😄/4 11=emoji:😆/4 12=emoji:🤣/4 13=kaomoji:(〃'▽'〃)/4 14=kaomoji:(￣∇￣)/4 15=kaomoji:>^.^</4
+26 no-phrase haha: 4=english:haha/4 5=emoji:😄/4 11=kaomoji:(〃'▽'〃)/4 12=kaomoji:(￣∇￣)/4 13=kaomoji:>^.^</4
 26 no-phrase kaixin: 5=emoji:😄/6 10=kaomoji:(　‘◟ ‘)✧/6 11=kaomoji:\(≧ω≦)//6 12=kaomoji:╰(*´︶`*)╯/6
-26 no-phrase jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 16=emoji:💇‍♀️/7 17=symbol:←/7 18=symbol:↑/7
+26 no-phrase jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 16=symbol:←/7 17=symbol:↑/7
 26 no-date riqi: 0=phrase:纪念日/4
 26 no-date shijian: 5=emoji:⌚/7
 26 no-date xingqi:
@@ -106,9 +106,9 @@
 26 no-date sjrq: 19=raw:sjrq/4
 26 no-date rq: 22=raw:rq/2
 26 no-date weixiao: 0=phrase:微笑服务/7 5=emoji:😊/7 15=kaomoji:(^▽^ )/7 16=kaomoji:(￣︶￣)/7 17=kaomoji:<(=⌒_⌒=)>/7
-26 no-date xl: 4=symbol:α/2 5=emoji:😀/2 24=emoji:🤵‍♂️/2 25=emoji:🫏/2 26=kaomoji:谢啦!!☆⌒<(=*＾-＾)v/2 27=kaomoji:(눈益눈)/2 28=symbol:β/2 29=symbol:γ/2 30=raw:xl/2
+26 no-date xl: 4=symbol:α/2 5=emoji:😀/2 24=kaomoji:谢啦!!☆⌒<(=*＾-＾)v/2 25=kaomoji:(눈益눈)/2 26=symbol:β/2 27=symbol:γ/2 28=raw:xl/2
 26 no-date alpha: 0=english:alpha/5 1=english:alphabetical/5 2=english:alphabetically/5 3=english:alphabet/5 4=english:alphabetic/5 5=emoji:🦁/5 6=symbol:α/5 7=symbol:Α/5
-26 no-date yx: 0=phrase:邮箱地址/2 1=phrase:有些/2 2=phrase:游戏账号/2 3=phrase:永远在线/2 5=emoji:🫥/2 26=emoji:🎮/2 27=emoji:📮/2 28=kaomoji:哟西！（９￣＾￣）９/2 29=raw:yx/2
+26 no-date yx: 0=phrase:邮箱地址/2 1=phrase:有些/2 2=phrase:游戏账号/2 3=phrase:永远在线/2 5=emoji:🫥/2 26=kaomoji:哟西！（９￣＾￣）９/2 27=raw:yx/2
 26 no-date yxx: 28=raw:yxx/3
 26 no-date tixu:
 26 no-date txu: 4=latin:T恤/3 5=emoji:👕/3 6=latin:T恤衫/3 10=raw:txu/3
@@ -118,11 +118,11 @@
 26 no-date nihaoweixiao:
 26 no-date zqxvw: 13=raw:zqxvw/5
 26 no-date NiDa: 0=raw:NiDa/4
-26 no-date hello: 0=english:hello/5 1=english:hellos/5 2=emoji:🫂/5 3=emoji:👋/5
+26 no-date hello: 0=english:hello/5 1=english:hellos/5 2=emoji:👋/5
 26 no-date xila: 5=emoji:🇬🇷/4
-26 no-date haha: 4=english:haha/4 5=emoji:😄/4 11=emoji:😆/4 12=emoji:🤣/4 13=kaomoji:(〃'▽'〃)/4 14=kaomoji:(￣∇￣)/4 15=kaomoji:>^.^</4
+26 no-date haha: 4=english:haha/4 5=emoji:😄/4 11=kaomoji:(〃'▽'〃)/4 12=kaomoji:(￣∇￣)/4 13=kaomoji:>^.^</4
 26 no-date kaixin: 5=emoji:😄/6 10=kaomoji:(　‘◟ ‘)✧/6 11=kaomoji:\(≧ω≦)//6 12=kaomoji:╰(*´︶`*)╯/6
-26 no-date jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 16=emoji:💇‍♀️/7 17=symbol:←/7 18=symbol:↑/7
+26 no-date jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 16=symbol:←/7 17=symbol:↑/7
 26 no-emoji riqi: 0=phrase:纪念日/4 2=datetime:2026年3月7日/4 12=datetime:2026-03-07/4 13=datetime:2026/03/07/4
 26 no-emoji shijian: 1=datetime:09:05/7 20=datetime:09:05:04/7 21=datetime:0905/7
 26 no-emoji xingqi: 1=datetime:星期六/6 10=datetime:Saturday/6 11=datetime:Sat/6
@@ -156,9 +156,9 @@
 26 no-kaomoji sjrq: 1=datetime:2026年3月7日09:05:04/4 20=datetime:2026-03-07 09:05:04/4 21=datetime:2026年3月7日09:05/4 22=raw:sjrq/4
 26 no-kaomoji rq: 1=datetime:2026年3月7日/2 23=datetime:2026-03-07/2 24=datetime:2026/03/07/2 25=raw:rq/2
 26 no-kaomoji weixiao: 0=phrase:微笑服务/7 5=emoji:😊/7
-26 no-kaomoji xl: 4=symbol:α/2 5=emoji:😀/2 24=emoji:🤵‍♂️/2 25=emoji:🫏/2 26=symbol:β/2 27=symbol:γ/2 28=raw:xl/2
+26 no-kaomoji xl: 4=symbol:α/2 5=emoji:😀/2 24=symbol:β/2 25=symbol:γ/2 26=raw:xl/2
 26 no-kaomoji alpha: 0=english:alpha/5 1=english:alphabetical/5 2=english:alphabetically/5 3=english:alphabet/5 4=english:alphabetic/5 5=emoji:🦁/5 6=symbol:α/5 7=symbol:Α/5
-26 no-kaomoji yx: 0=phrase:邮箱地址/2 1=phrase:有些/2 2=phrase:游戏账号/2 3=phrase:永远在线/2 5=emoji:🫥/2 26=emoji:🎮/2 27=emoji:📮/2 28=raw:yx/2
+26 no-kaomoji yx: 0=phrase:邮箱地址/2 1=phrase:有些/2 2=phrase:游戏账号/2 3=phrase:永远在线/2 5=emoji:🫥/2 26=raw:yx/2
 26 no-kaomoji yxx: 28=raw:yxx/3
 26 no-kaomoji tixu:
 26 no-kaomoji txu: 4=latin:T恤/3 5=emoji:👕/3 6=latin:T恤衫/3 10=raw:txu/3
@@ -168,11 +168,11 @@
 26 no-kaomoji nihaoweixiao:
 26 no-kaomoji zqxvw: 13=raw:zqxvw/5
 26 no-kaomoji NiDa: 0=raw:NiDa/4
-26 no-kaomoji hello: 0=english:hello/5 1=english:hellos/5 2=emoji:🫂/5 3=emoji:👋/5
+26 no-kaomoji hello: 0=english:hello/5 1=english:hellos/5 2=emoji:👋/5
 26 no-kaomoji xila: 5=emoji:🇬🇷/4
-26 no-kaomoji haha: 4=english:haha/4 5=emoji:😄/4 11=emoji:😆/4 12=emoji:🤣/4
+26 no-kaomoji haha: 4=english:haha/4 5=emoji:😄/4
 26 no-kaomoji kaixin: 5=emoji:😄/6
-26 no-kaomoji jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 16=emoji:💇‍♀️/7 17=symbol:←/7 18=symbol:↑/7
+26 no-kaomoji jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 16=symbol:←/7 17=symbol:↑/7
 26 no-symbol riqi: 0=phrase:纪念日/4 2=datetime:2026年3月7日/4 12=datetime:2026-03-07/4 13=datetime:2026/03/07/4
 26 no-symbol shijian: 1=datetime:09:05/7 5=emoji:⌚/7 21=datetime:09:05:04/7 22=datetime:0905/7
 26 no-symbol xingqi: 1=datetime:星期六/6 10=datetime:Saturday/6 11=datetime:Sat/6
@@ -181,9 +181,9 @@
 26 no-symbol sjrq: 1=datetime:2026年3月7日09:05:04/4 20=datetime:2026-03-07 09:05:04/4 21=datetime:2026年3月7日09:05/4 22=raw:sjrq/4
 26 no-symbol rq: 1=datetime:2026年3月7日/2 23=datetime:2026-03-07/2 24=datetime:2026/03/07/2 25=raw:rq/2
 26 no-symbol weixiao: 0=phrase:微笑服务/7 5=emoji:😊/7 15=kaomoji:(^▽^ )/7 16=kaomoji:(￣︶￣)/7 17=kaomoji:<(=⌒_⌒=)>/7
-26 no-symbol xl: 5=emoji:😀/2 23=emoji:🤵‍♂️/2 24=emoji:🫏/2 25=kaomoji:谢啦!!☆⌒<(=*＾-＾)v/2 26=kaomoji:(눈益눈)/2 27=raw:xl/2
+26 no-symbol xl: 5=emoji:😀/2 23=kaomoji:谢啦!!☆⌒<(=*＾-＾)v/2 24=kaomoji:(눈益눈)/2 25=raw:xl/2
 26 no-symbol alpha: 0=english:alpha/5 1=english:alphabetical/5 2=english:alphabetically/5 3=english:alphabet/5 4=english:alphabetic/5 5=emoji:🦁/5
-26 no-symbol yx: 0=phrase:邮箱地址/2 1=phrase:有些/2 2=phrase:游戏账号/2 3=phrase:永远在线/2 5=emoji:🫥/2 26=emoji:🎮/2 27=emoji:📮/2 28=kaomoji:哟西！（９￣＾￣）９/2 29=raw:yx/2
+26 no-symbol yx: 0=phrase:邮箱地址/2 1=phrase:有些/2 2=phrase:游戏账号/2 3=phrase:永远在线/2 5=emoji:🫥/2 26=kaomoji:哟西！（９￣＾￣）９/2 27=raw:yx/2
 26 no-symbol yxx: 28=raw:yxx/3
 26 no-symbol tixu:
 26 no-symbol txu: 4=latin:T恤/3 5=emoji:👕/3 6=latin:T恤衫/3 10=raw:txu/3
@@ -193,11 +193,11 @@
 26 no-symbol nihaoweixiao:
 26 no-symbol zqxvw: 13=raw:zqxvw/5
 26 no-symbol NiDa: 0=raw:NiDa/4
-26 no-symbol hello: 0=english:hello/5 1=english:hellos/5 2=emoji:🫂/5 3=emoji:👋/5
+26 no-symbol hello: 0=english:hello/5 1=english:hellos/5 2=emoji:👋/5
 26 no-symbol xila: 5=emoji:🇬🇷/4
-26 no-symbol haha: 4=english:haha/4 5=emoji:😄/4 11=emoji:😆/4 12=emoji:🤣/4 13=kaomoji:(〃'▽'〃)/4 14=kaomoji:(￣∇￣)/4 15=kaomoji:>^.^</4
+26 no-symbol haha: 4=english:haha/4 5=emoji:😄/4 11=kaomoji:(〃'▽'〃)/4 12=kaomoji:(￣∇￣)/4 13=kaomoji:>^.^</4
 26 no-symbol kaixin: 5=emoji:😄/6 10=kaomoji:(　‘◟ ‘)✧/6 11=kaomoji:\(≧ω≦)//6 12=kaomoji:╰(*´︶`*)╯/6
-26 no-symbol jiantou: 5=emoji:💇‍♂️/7 15=emoji:💇‍♀️/7
+26 no-symbol jiantou: 5=emoji:💇‍♂️/7
 26 no-english riqi: 0=phrase:纪念日/4 2=datetime:2026年3月7日/4 12=datetime:2026-03-07/4 13=datetime:2026/03/07/4
 26 no-english shijian: 1=datetime:09:05/7 5=emoji:⌚/7 21=datetime:09:05:04/7 22=datetime:0905/7
 26 no-english xingqi: 1=datetime:星期六/6 10=datetime:Saturday/6 11=datetime:Sat/6
@@ -206,9 +206,9 @@
 26 no-english sjrq: 1=datetime:2026年3月7日09:05:04/4 20=datetime:2026-03-07 09:05:04/4 21=datetime:2026年3月7日09:05/4 22=raw:sjrq/4
 26 no-english rq: 1=datetime:2026年3月7日/2 23=datetime:2026-03-07/2 24=datetime:2026/03/07/2 25=raw:rq/2
 26 no-english weixiao: 0=phrase:微笑服务/7 5=emoji:😊/7 15=kaomoji:(^▽^ )/7 16=kaomoji:(￣︶￣)/7 17=kaomoji:<(=⌒_⌒=)>/7
-26 no-english xl: 4=symbol:α/2 5=emoji:😀/2 24=emoji:🤵‍♂️/2 25=emoji:🫏/2 26=kaomoji:谢啦!!☆⌒<(=*＾-＾)v/2 27=kaomoji:(눈益눈)/2 28=symbol:β/2 29=symbol:γ/2 30=raw:xl/2
+26 no-english xl: 4=symbol:α/2 5=emoji:😀/2 24=kaomoji:谢啦!!☆⌒<(=*＾-＾)v/2 25=kaomoji:(눈益눈)/2 26=symbol:β/2 27=symbol:γ/2 28=raw:xl/2
 26 no-english alpha: 4=symbol:α/5 5=emoji:🦁/5 16=symbol:Α/5 17=raw:alpha/5
-26 no-english yx: 0=phrase:邮箱地址/2 1=phrase:有些/2 2=phrase:游戏账号/2 3=phrase:永远在线/2 5=emoji:🫥/2 26=emoji:🎮/2 27=emoji:📮/2 28=kaomoji:哟西！（９￣＾￣）９/2 29=raw:yx/2
+26 no-english yx: 0=phrase:邮箱地址/2 1=phrase:有些/2 2=phrase:游戏账号/2 3=phrase:永远在线/2 5=emoji:🫥/2 26=kaomoji:哟西！（９￣＾￣）９/2 27=raw:yx/2
 26 no-english yxx: 28=raw:yxx/3
 26 no-english tixu:
 26 no-english txu: 4=latin:T恤/3 5=emoji:👕/3 6=latin:T恤衫/3 10=raw:txu/3
@@ -218,11 +218,11 @@
 26 no-english nihaoweixiao:
 26 no-english zqxvw: 13=raw:zqxvw/5
 26 no-english NiDa: 0=raw:NiDa/4
-26 no-english hello: 5=emoji:👋/5 14=emoji:🫂/5 15=raw:hello/5
+26 no-english hello: 5=emoji:👋/5 14=raw:hello/5
 26 no-english xila: 5=emoji:🇬🇷/4
-26 no-english haha: 5=emoji:😄/4 10=emoji:😆/4 11=emoji:🤣/4 12=kaomoji:(〃'▽'〃)/4 13=kaomoji:(￣∇￣)/4 14=kaomoji:>^.^</4
+26 no-english haha: 5=emoji:😄/4 10=kaomoji:(〃'▽'〃)/4 11=kaomoji:(￣∇￣)/4 12=kaomoji:>^.^</4
 26 no-english kaixin: 5=emoji:😄/6 10=kaomoji:(　‘◟ ‘)✧/6 11=kaomoji:\(≧ω≦)//6 12=kaomoji:╰(*´︶`*)╯/6
-26 no-english jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 16=emoji:💇‍♀️/7 17=symbol:←/7 18=symbol:↑/7
+26 no-english jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 16=symbol:←/7 17=symbol:↑/7
 26 short-english riqi: 0=phrase:纪念日/4 2=datetime:2026年3月7日/4 12=datetime:2026-03-07/4 13=datetime:2026/03/07/4
 26 short-english shijian: 1=datetime:09:05/7 5=emoji:⌚/7 21=datetime:09:05:04/7 22=datetime:0905/7
 26 short-english xingqi: 1=datetime:星期六/6 10=datetime:Saturday/6 11=datetime:Sat/6
@@ -231,9 +231,9 @@
 26 short-english sjrq: 1=datetime:2026年3月7日09:05:04/4 20=datetime:2026-03-07 09:05:04/4 21=datetime:2026年3月7日09:05/4 22=raw:sjrq/4
 26 short-english rq: 1=datetime:2026年3月7日/2 23=datetime:2026-03-07/2 24=datetime:2026/03/07/2 25=raw:rq/2
 26 short-english weixiao: 0=phrase:微笑服务/7 5=emoji:😊/7 15=kaomoji:(^▽^ )/7 16=kaomoji:(￣︶￣)/7 17=kaomoji:<(=⌒_⌒=)>/7
-26 short-english xl: 4=symbol:α/2 5=emoji:😀/2 24=emoji:🤵‍♂️/2 25=emoji:🫏/2 26=kaomoji:谢啦!!☆⌒<(=*＾-＾)v/2 27=kaomoji:(눈益눈)/2 28=symbol:β/2 29=symbol:γ/2 30=raw:xl/2
+26 short-english xl: 4=symbol:α/2 5=emoji:😀/2 24=kaomoji:谢啦!!☆⌒<(=*＾-＾)v/2 25=kaomoji:(눈益눈)/2 26=symbol:β/2 27=symbol:γ/2 28=raw:xl/2
 26 short-english alpha: 0=english:alpha/5 1=english:alphabetical/5 2=english:alphabetically/5 3=english:alphabet/5 4=english:alphabetic/5 5=emoji:🦁/5 6=symbol:α/5 7=symbol:Α/5
-26 short-english yx: 0=phrase:邮箱地址/2 1=phrase:有些/2 2=phrase:游戏账号/2 3=phrase:永远在线/2 5=emoji:🫥/2 26=emoji:🎮/2 27=emoji:📮/2 28=kaomoji:哟西！（９￣＾￣）９/2 29=raw:yx/2
+26 short-english yx: 0=phrase:邮箱地址/2 1=phrase:有些/2 2=phrase:游戏账号/2 3=phrase:永远在线/2 5=emoji:🫥/2 26=kaomoji:哟西！（９￣＾￣）９/2 27=raw:yx/2
 26 short-english yxx: 28=raw:yxx/3
 26 short-english tixu:
 26 short-english txu: 4=latin:T恤/3 5=emoji:👕/3 6=latin:T恤衫/3 10=raw:txu/3
@@ -243,11 +243,11 @@
 26 short-english nihaoweixiao:
 26 short-english zqxvw: 13=raw:zqxvw/5
 26 short-english NiDa: 0=raw:NiDa/4
-26 short-english hello: 0=english:hello/5 1=english:hellos/5 2=emoji:🫂/5 3=emoji:👋/5
+26 short-english hello: 0=english:hello/5 1=english:hellos/5 2=emoji:👋/5
 26 short-english xila: 5=emoji:🇬🇷/4
-26 short-english haha: 1=english:haha/4 5=emoji:😄/4 11=emoji:😆/4 12=emoji:🤣/4 13=kaomoji:(〃'▽'〃)/4 14=kaomoji:(￣∇￣)/4 15=kaomoji:>^.^</4
+26 short-english haha: 1=english:haha/4 5=emoji:😄/4 11=kaomoji:(〃'▽'〃)/4 12=kaomoji:(￣∇￣)/4 13=kaomoji:>^.^</4
 26 short-english kaixin: 5=emoji:😄/6 10=kaomoji:(　‘◟ ‘)✧/6 11=kaomoji:\(≧ω≦)//6 12=kaomoji:╰(*´︶`*)╯/6
-26 short-english jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 16=emoji:💇‍♀️/7 17=symbol:←/7 18=symbol:↑/7
+26 short-english jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 16=symbol:←/7 17=symbol:↑/7
 9 on riqi: 0=phrase:纪念日/4 3=datetime:2026年3月7日/4 4=datetime:2026-03-07/4 5=emoji:🧀/4 6=datetime:2026/03/07/4
 9 on shijian: 1=datetime:09:05/7 2=datetime:09:05:04/7 3=datetime:0905/7 5=emoji:⌚/7
 9 on xingqi: 2=datetime:星期六/6 3=datetime:Saturday/6 4=datetime:Sat/6
@@ -267,12 +267,12 @@
 9 on u:
 9 on nihaoweixiao:
 9 on zqxvw:
-9 on NiDa: 5=emoji:😄/2
-9 on hello: 1=english:hello/5 5=emoji:🈴/5
+9 on NiDa:
+9 on hello: 1=english:hello/5
 9 on xila: 5=emoji:🇬🇷/4
 9 on haha: 5=emoji:😄/4
 9 on kaixin: 5=emoji:😄/6
-9 on jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 82=emoji:💇‍♀️/7 83=symbol:←/7 84=symbol:↑/7
+9 on jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 82=symbol:←/7 83=symbol:↑/7
 9 menu riqi: 0=phrase:纪念日/4 3=datetime:2026年3月7日/4 4=datetime:2026-03-07/4 5=emoji:🧀/4 6=datetime:2026/03/07/4 7=datemenu:📅日期/4
 9 menu shijian: 1=datetime:09:05/7 2=datetime:09:05:04/7 3=datetime:0905/7 4=datemenu:🕒时间/7 5=emoji:⌚/7
 9 menu xingqi: 2=datetime:星期六/6 3=datetime:Saturday/6 4=datetime:Sat/6 5=datemenu:📅星期/6
@@ -292,12 +292,12 @@
 9 menu u:
 9 menu nihaoweixiao:
 9 menu zqxvw:
-9 menu NiDa: 5=emoji:😄/2
-9 menu hello: 1=english:hello/5 5=emoji:🈴/5
+9 menu NiDa:
+9 menu hello: 1=english:hello/5
 9 menu xila: 5=emoji:🇬🇷/4
 9 menu haha: 5=emoji:😄/4
 9 menu kaixin: 5=emoji:😄/6
-9 menu jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 82=emoji:💇‍♀️/7 83=symbol:←/7 84=symbol:↑/7
+9 menu jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 82=symbol:←/7 83=symbol:↑/7
 9 no-mixed riqi:
 9 no-mixed shijian:
 9 no-mixed xingqi:
@@ -342,12 +342,12 @@
 9 no-phrase u:
 9 no-phrase nihaoweixiao:
 9 no-phrase zqxvw:
-9 no-phrase NiDa: 5=emoji:😄/2
-9 no-phrase hello: 1=english:hello/5 5=emoji:🈴/5
+9 no-phrase NiDa:
+9 no-phrase hello: 1=english:hello/5
 9 no-phrase xila: 5=emoji:🇬🇷/4
 9 no-phrase haha: 5=emoji:😄/4
 9 no-phrase kaixin: 5=emoji:😄/6
-9 no-phrase jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 82=emoji:💇‍♀️/7 83=symbol:←/7 84=symbol:↑/7
+9 no-phrase jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 82=symbol:←/7 83=symbol:↑/7
 9 no-date riqi: 0=phrase:纪念日/4 5=emoji:🧀/4
 9 no-date shijian: 5=emoji:⌚/7
 9 no-date xingqi:
@@ -367,12 +367,12 @@
 9 no-date u:
 9 no-date nihaoweixiao:
 9 no-date zqxvw:
-9 no-date NiDa: 5=emoji:😄/2
-9 no-date hello: 1=english:hello/5 5=emoji:🈴/5
+9 no-date NiDa:
+9 no-date hello: 1=english:hello/5
 9 no-date xila: 5=emoji:🇬🇷/4
 9 no-date haha: 5=emoji:😄/4
 9 no-date kaixin: 5=emoji:😄/6
-9 no-date jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 82=emoji:💇‍♀️/7 83=symbol:←/7 84=symbol:↑/7
+9 no-date jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 82=symbol:←/7 83=symbol:↑/7
 9 no-emoji riqi: 0=phrase:纪念日/4 3=datetime:2026年3月7日/4 4=datetime:2026-03-07/4 5=datetime:2026/03/07/4
 9 no-emoji shijian: 1=datetime:09:05/7 2=datetime:09:05:04/7 3=datetime:0905/7
 9 no-emoji xingqi: 2=datetime:星期六/6 3=datetime:Saturday/6 4=datetime:Sat/6
@@ -417,12 +417,12 @@
 9 no-kaomoji u:
 9 no-kaomoji nihaoweixiao:
 9 no-kaomoji zqxvw:
-9 no-kaomoji NiDa: 5=emoji:😄/2
-9 no-kaomoji hello: 1=english:hello/5 5=emoji:🈴/5
+9 no-kaomoji NiDa:
+9 no-kaomoji hello: 1=english:hello/5 129=english:Hellman/5 130=english:hellos/5
 9 no-kaomoji xila: 5=emoji:🇬🇷/4
 9 no-kaomoji haha: 5=emoji:😄/4
 9 no-kaomoji kaixin: 5=emoji:😄/6
-9 no-kaomoji jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 82=emoji:💇‍♀️/7 83=symbol:←/7 84=symbol:↑/7
+9 no-kaomoji jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 82=symbol:←/7 83=symbol:↑/7
 9 no-symbol riqi: 0=phrase:纪念日/4 3=datetime:2026年3月7日/4 4=datetime:2026-03-07/4 5=emoji:🧀/4 6=datetime:2026/03/07/4
 9 no-symbol shijian: 1=datetime:09:05/7 2=datetime:09:05:04/7 3=datetime:0905/7 5=emoji:⌚/7
 9 no-symbol xingqi: 2=datetime:星期六/6 3=datetime:Saturday/6 4=datetime:Sat/6
@@ -442,12 +442,12 @@
 9 no-symbol u:
 9 no-symbol nihaoweixiao:
 9 no-symbol zqxvw:
-9 no-symbol NiDa: 5=emoji:😄/2
-9 no-symbol hello: 1=english:hello/5 5=emoji:🈴/5
+9 no-symbol NiDa:
+9 no-symbol hello: 1=english:hello/5
 9 no-symbol xila: 5=emoji:🇬🇷/4
 9 no-symbol haha: 5=emoji:😄/4
 9 no-symbol kaixin: 5=emoji:😄/6
-9 no-symbol jiantou: 5=emoji:💇‍♂️/7 81=emoji:💇‍♀️/7
+9 no-symbol jiantou: 5=emoji:💇‍♂️/7
 9 no-english riqi: 0=phrase:纪念日/4 3=datetime:2026年3月7日/4 4=datetime:2026-03-07/4 5=emoji:🧀/4 6=datetime:2026/03/07/4
 9 no-english shijian: 1=datetime:09:05/7 2=datetime:09:05:04/7 3=datetime:0905/7 5=emoji:⌚/7
 9 no-english xingqi: 2=datetime:星期六/6 3=datetime:Saturday/6 4=datetime:Sat/6
@@ -467,24 +467,24 @@
 9 no-english u:
 9 no-english nihaoweixiao:
 9 no-english zqxvw:
-9 no-english NiDa: 5=emoji:😄/2
-9 no-english hello: 5=emoji:🈴/5
+9 no-english NiDa:
+9 no-english hello:
 9 no-english xila: 5=emoji:🇬🇷/4
 9 no-english haha: 5=emoji:😄/4
 9 no-english kaixin: 5=emoji:😄/6
-9 no-english jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 82=emoji:💇‍♀️/7 83=symbol:←/7 84=symbol:↑/7
+9 no-english jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 82=symbol:←/7 83=symbol:↑/7
 9 short-english riqi: 0=phrase:纪念日/4 2=english:rising/4 4=datetime:2026年3月7日/4 5=emoji:🧀/4 6=datetime:2026-03-07/4 7=datetime:2026/03/07/4
 9 short-english shijian: 1=datetime:09:05/7 2=datetime:09:05:04/7 3=datetime:0905/7 5=emoji:⌚/7
 9 short-english xingqi: 2=datetime:星期六/6 3=datetime:Saturday/6 4=datetime:Sat/6
 9 short-english rqsj:
 9 short-english riqishijian: 1=datetime:2026年3月7日09:05:04/11 2=datetime:2026-03-07 09:05:04/11 3=datetime:2026年3月7日09:05/11
 9 short-english sjrq:
-9 short-english rq: 1=english:PS/2 5=emoji:👏/2 66=english:QQ/2 67=english:price/2 68=english:products/2 69=english:product/2 70=emoji:🧗‍♂️/2 71=emoji:🧗‍♀️/2 72=kaomoji:[拍手]└(￣ ￣└)(┘￣ ￣)┘[拍手]/2 73=kaomoji:””\(￣ー￣) (￣ー￣)//””/2 74=kaomoji:””\\(￣ー￣) (￣ー￣)//””[拍手拍手]/2 75=symbol:ℚ/2
+9 short-english rq: 1=english:PS/2 5=emoji:👏/2 66=english:QQ/2 67=english:price/2 68=english:products/2 69=english:product/2 70=kaomoji:[拍手]└(￣ ￣└)(┘￣ ￣)┘[拍手]/2 71=kaomoji:””\(￣ー￣) (￣ー￣)//””/2 72=kaomoji:””\\(￣ー￣) (￣ー￣)//””[拍手拍手]/2 73=symbol:ℚ/2
 9 short-english weixiao: 0=phrase:微笑服务/7 5=emoji:⚠️/7
 9 short-english xl: 1=english:WLAN/2 65=english:zloty/2 66=english:zlotys/2 67=english:wkly/2
 9 short-english alpha: 1=english:alpha/5 109=english:alphabetical/5 110=english:alphabetically/5 111=english:alphabet/5 112=english:alphabetic/5
 9 short-english yx: 0=phrase:邮箱地址/2 1=phrase:有些/2 2=phrase:游戏账号/2 3=phrase:永远在线/2 5=english:www/2 68=english:wyoming/2 69=english:WWII/2 70=english:Zyban/2 71=english:XXL/2
-9 short-english yxx: 1=english:www/3 5=emoji:😴/3 66=english:ZZZ/3 67=english:xxxix/3 68=english:xxxi/3 69=english:xxxii/3 70=emoji:🥱/3 71=emoji:💤/3 72=kaomoji:┭┮﹏┭┮/3 73=kaomoji:（-_-。）/3
+9 short-english yxx: 1=english:www/3 5=emoji:😴/3 66=english:ZZZ/3 67=english:xxxix/3 68=english:xxxi/3 69=english:xxxii/3 70=kaomoji:┭┮﹏┭┮/3 71=kaomoji:（-_-。）/3
 9 short-english tixu:
 9 short-english txu: 1=english:txt/3 5=emoji:📊/3
 9 short-english ppt: 1=english:PPT/3 65=english:srv/3 66=english:RSV/3 67=english:square/3 68=english:squad/3
@@ -492,12 +492,12 @@
 9 short-english u:
 9 short-english nihaoweixiao:
 9 short-english zqxvw:
-9 short-english NiDa: 1=english:have/2 5=emoji:😄/2
-9 short-english hello: 1=english:hello/5 5=emoji:🈴/5
+9 short-english NiDa: 1=english:have/2
+9 short-english hello: 1=english:hello/5
 9 short-english xila: 1=english:Wilcox/4 5=emoji:🇬🇷/4 77=english:Wilbur/4 78=english:Wilbert/4 79=english:Wilberforce/4 80=english:Wilburn/4
 9 short-english haha: 1=english:haha/4 5=emoji:😄/4
 9 short-english kaixin: 5=emoji:😄/6
-9 short-english jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 82=emoji:💇‍♀️/7 83=symbol:←/7 84=symbol:↑/7
+9 short-english jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7 82=symbol:←/7 83=symbol:↑/7
 9 single riqi: 0=raw
 9 single weixiao:
 9 single yx: 0=raw
@@ -521,9 +521,9 @@
 14 on nihaoweixiao:
 14 on zqxvw:
 14 on NiDa: 0=english:is/2 1=english:us/2 2=english:use/2 3=english:used/2 4=english:user/2
-14 on hello: 1=english:hello/5 5=emoji:🈴/5
+14 on hello: 1=english:hello/5
 14 on xila: 5=emoji:🇬🇷/4
-14 on haha: 5=emoji:😄/4 32=emoji:😆/4 33=emoji:🤣/4 34=kaomoji:(〃'▽'〃)/4 35=kaomoji:(￣∇￣)/4 36=kaomoji:>^.^</4
+14 on haha: 5=emoji:😄/4 32=kaomoji:(〃'▽'〃)/4 33=kaomoji:(￣∇￣)/4 34=kaomoji:>^.^</4
 14 on kaixin: 5=emoji:😄/6 34=kaomoji:(　‘◟ ‘)✧/6 35=kaomoji:\(≧ω≦)//6 36=kaomoji:╰(*´︶`*)╯/6
 14 on jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7
 14 menu riqi: 0=phrase:纪念日/4 2=datetime:2026年3月7日/4 3=datetime:2026-03-07/4 4=datetime:2026/03/07/4 5=datemenu:📅日期/4
@@ -546,9 +546,9 @@
 14 menu nihaoweixiao:
 14 menu zqxvw:
 14 menu NiDa: 0=english:is/2 1=english:us/2 2=english:use/2 3=english:used/2 4=english:user/2
-14 menu hello: 1=english:hello/5 5=emoji:🈴/5
+14 menu hello: 1=english:hello/5
 14 menu xila: 5=emoji:🇬🇷/4
-14 menu haha: 5=emoji:😄/4 32=emoji:😆/4 33=emoji:🤣/4 34=kaomoji:(〃'▽'〃)/4 35=kaomoji:(￣∇￣)/4 36=kaomoji:>^.^</4
+14 menu haha: 5=emoji:😄/4 32=kaomoji:(〃'▽'〃)/4 33=kaomoji:(￣∇￣)/4 34=kaomoji:>^.^</4
 14 menu kaixin: 5=emoji:😄/6 34=kaomoji:(　‘◟ ‘)✧/6 35=kaomoji:\(≧ω≦)//6 36=kaomoji:╰(*´︶`*)╯/6
 14 menu jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7
 14 no-mixed riqi:
@@ -596,9 +596,9 @@
 14 no-phrase nihaoweixiao:
 14 no-phrase zqxvw:
 14 no-phrase NiDa: 0=english:is/2 1=english:us/2 2=english:use/2 3=english:used/2 4=english:user/2
-14 no-phrase hello: 1=english:hello/5 5=emoji:🈴/5
+14 no-phrase hello: 1=english:hello/5
 14 no-phrase xila: 5=emoji:🇬🇷/4
-14 no-phrase haha: 5=emoji:😄/4 32=emoji:😆/4 33=emoji:🤣/4 34=kaomoji:(〃'▽'〃)/4 35=kaomoji:(￣∇￣)/4 36=kaomoji:>^.^</4
+14 no-phrase haha: 5=emoji:😄/4 32=kaomoji:(〃'▽'〃)/4 33=kaomoji:(￣∇￣)/4 34=kaomoji:>^.^</4
 14 no-phrase kaixin: 5=emoji:😄/6 34=kaomoji:(　‘◟ ‘)✧/6 35=kaomoji:\(≧ω≦)//6 36=kaomoji:╰(*´︶`*)╯/6
 14 no-phrase jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7
 14 no-date riqi: 0=phrase:纪念日/4
@@ -621,9 +621,9 @@
 14 no-date nihaoweixiao:
 14 no-date zqxvw:
 14 no-date NiDa: 0=english:is/2 1=english:us/2 2=english:use/2 3=english:used/2 4=english:user/2
-14 no-date hello: 1=english:hello/5 5=emoji:🈴/5
+14 no-date hello: 1=english:hello/5
 14 no-date xila: 5=emoji:🇬🇷/4
-14 no-date haha: 5=emoji:😄/4 32=emoji:😆/4 33=emoji:🤣/4 34=kaomoji:(〃'▽'〃)/4 35=kaomoji:(￣∇￣)/4 36=kaomoji:>^.^</4
+14 no-date haha: 5=emoji:😄/4 32=kaomoji:(〃'▽'〃)/4 33=kaomoji:(￣∇￣)/4 34=kaomoji:>^.^</4
 14 no-date kaixin: 5=emoji:😄/6 34=kaomoji:(　‘◟ ‘)✧/6 35=kaomoji:\(≧ω≦)//6 36=kaomoji:╰(*´︶`*)╯/6
 14 no-date jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7
 14 no-emoji riqi: 0=phrase:纪念日/4 2=datetime:2026年3月7日/4 3=datetime:2026-03-07/4 4=datetime:2026/03/07/4
@@ -671,9 +671,9 @@
 14 no-kaomoji nihaoweixiao:
 14 no-kaomoji zqxvw:
 14 no-kaomoji NiDa: 0=english:is/2 1=english:us/2 2=english:use/2 3=english:used/2 4=english:user/2
-14 no-kaomoji hello: 1=english:hello/5 5=emoji:🈴/5
+14 no-kaomoji hello: 1=english:hello/5 129=english:hellos/5
 14 no-kaomoji xila: 5=emoji:🇬🇷/4
-14 no-kaomoji haha: 5=emoji:😄/4 32=emoji:😆/4 33=emoji:🤣/4
+14 no-kaomoji haha: 5=emoji:😄/4
 14 no-kaomoji kaixin: 5=emoji:😄/6
 14 no-kaomoji jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7
 14 no-symbol riqi: 0=phrase:纪念日/4 2=datetime:2026年3月7日/4 3=datetime:2026-03-07/4 4=datetime:2026/03/07/4
@@ -696,9 +696,9 @@
 14 no-symbol nihaoweixiao:
 14 no-symbol zqxvw:
 14 no-symbol NiDa: 0=english:is/2 1=english:us/2 2=english:use/2 3=english:used/2 4=english:user/2
-14 no-symbol hello: 1=english:hello/5 5=emoji:🈴/5
+14 no-symbol hello: 1=english:hello/5
 14 no-symbol xila: 5=emoji:🇬🇷/4
-14 no-symbol haha: 5=emoji:😄/4 32=emoji:😆/4 33=emoji:🤣/4 34=kaomoji:(〃'▽'〃)/4 35=kaomoji:(￣∇￣)/4 36=kaomoji:>^.^</4
+14 no-symbol haha: 5=emoji:😄/4 32=kaomoji:(〃'▽'〃)/4 33=kaomoji:(￣∇￣)/4 34=kaomoji:>^.^</4
 14 no-symbol kaixin: 5=emoji:😄/6 34=kaomoji:(　‘◟ ‘)✧/6 35=kaomoji:\(≧ω≦)//6 36=kaomoji:╰(*´︶`*)╯/6
 14 no-symbol jiantou: 5=emoji:💇‍♂️/7
 14 no-english riqi: 0=phrase:纪念日/4 2=datetime:2026年3月7日/4 3=datetime:2026-03-07/4 4=datetime:2026/03/07/4
@@ -721,9 +721,9 @@
 14 no-english nihaoweixiao:
 14 no-english zqxvw:
 14 no-english NiDa: 0=english:is/2 1=english:us/2 2=english:use/2 3=english:used/2 4=english:user/2
-14 no-english hello: 5=emoji:🈴/5
+14 no-english hello:
 14 no-english xila: 5=emoji:🇬🇷/4
-14 no-english haha: 5=emoji:😄/4 32=emoji:😆/4 33=emoji:🤣/4 34=kaomoji:(〃'▽'〃)/4 35=kaomoji:(￣∇￣)/4 36=kaomoji:>^.^</4
+14 no-english haha: 5=emoji:😄/4 32=kaomoji:(〃'▽'〃)/4 33=kaomoji:(￣∇￣)/4 34=kaomoji:>^.^</4
 14 no-english kaixin: 5=emoji:😄/6 34=kaomoji:(　‘◟ ‘)✧/6 35=kaomoji:\(≧ω≦)//6 36=kaomoji:╰(*´︶`*)╯/6
 14 no-english jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7
 14 short-english riqi: 0=phrase:纪念日/4 2=datetime:2026年3月7日/4 3=datetime:2026-03-07/4 4=datetime:2026/03/07/4
@@ -740,15 +740,15 @@
 14 short-english yxx:
 14 short-english tixu: 5=emoji:🪑/4
 14 short-english txu:
-14 short-english ppt: 1=english:pot/3 5=emoji:🪴/3 57=english:Opt/3 58=english:PPT/3 59=english:options/3 60=english:potential/3 61=emoji:🍲/3 62=emoji:🫕/3
+14 short-english ppt: 1=english:pot/3 5=emoji:🪴/3 57=english:Opt/3 58=english:PPT/3 59=english:options/3 60=english:potential/3
 14 short-english w:
 14 short-english u: 0=english:in/1 1=english:is/1 2=english:it/1 3=english:us/1 4=english:if/1
 14 short-english nihaoweixiao:
 14 short-english zqxvw:
 14 short-english NiDa: 0=english:is/2 1=english:us/2 2=english:use/2 3=english:used/2 4=english:user/2
-14 short-english hello: 1=english:hello/5 5=emoji:🈴/5
+14 short-english hello: 1=english:hello/5
 14 short-english xila: 5=emoji:🇬🇷/4
-14 short-english haha: 1=english:haha/4 5=emoji:😄/4 33=english:gags/4 34=english:gaga/4 35=english:hags/4 36=english:Hagar/4 37=emoji:😆/4 38=emoji:🤣/4 39=kaomoji:(〃'▽'〃)/4 40=kaomoji:(￣∇￣)/4 41=kaomoji:>^.^</4
+14 short-english haha: 1=english:haha/4 5=emoji:😄/4 33=english:gags/4 34=english:gaga/4 35=english:hags/4 36=english:Hagar/4 37=kaomoji:(〃'▽'〃)/4 38=kaomoji:(￣∇￣)/4 39=kaomoji:>^.^</4
 14 short-english kaixin: 5=emoji:😄/6 34=kaomoji:(　‘◟ ‘)✧/6 35=kaomoji:\(≧ω≦)//6 36=kaomoji:╰(*´︶`*)╯/6
 14 short-english jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7
 14 single riqi:
@@ -774,9 +774,9 @@
 18 on nihaoweixiao:
 18 on zqxvw:
 18 on NiDa:
-18 on hello: 1=english:hello/5 5=emoji:🈴/5
+18 on hello: 1=english:hello/5
 18 on xila: 5=emoji:🇬🇷/4
-18 on haha: 5=emoji:😄/4 11=emoji:😆/4 12=emoji:🤣/4 13=kaomoji:(〃'▽'〃)/4 14=kaomoji:(￣∇￣)/4 15=kaomoji:>^.^</4
+18 on haha: 5=emoji:😄/4 11=kaomoji:(〃'▽'〃)/4 12=kaomoji:(￣∇￣)/4 13=kaomoji:>^.^</4
 18 on kaixin: 5=emoji:😄/6 37=kaomoji:(　‘◟ ‘)✧/6 38=kaomoji:\(≧ω≦)//6 39=kaomoji:╰(*´︶`*)╯/6
 18 on jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7
 18 menu riqi: 0=phrase:纪念日/4 2=datetime:2026年3月7日/4 3=datetime:2026-03-07/4 4=datetime:2026/03/07/4 5=datemenu:📅日期/4 35=kaomoji:<(=· ·)L☆ ．．．..○ 冂/4
@@ -799,9 +799,9 @@
 18 menu nihaoweixiao:
 18 menu zqxvw:
 18 menu NiDa:
-18 menu hello: 1=english:hello/5 5=emoji:🈴/5
+18 menu hello: 1=english:hello/5
 18 menu xila: 5=emoji:🇬🇷/4
-18 menu haha: 5=emoji:😄/4 11=emoji:😆/4 12=emoji:🤣/4 13=kaomoji:(〃'▽'〃)/4 14=kaomoji:(￣∇￣)/4 15=kaomoji:>^.^</4
+18 menu haha: 5=emoji:😄/4 11=kaomoji:(〃'▽'〃)/4 12=kaomoji:(￣∇￣)/4 13=kaomoji:>^.^</4
 18 menu kaixin: 5=emoji:😄/6 37=kaomoji:(　‘◟ ‘)✧/6 38=kaomoji:\(≧ω≦)//6 39=kaomoji:╰(*´︶`*)╯/6
 18 menu jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7
 18 no-mixed riqi:
@@ -849,9 +849,9 @@
 18 no-phrase nihaoweixiao:
 18 no-phrase zqxvw:
 18 no-phrase NiDa:
-18 no-phrase hello: 1=english:hello/5 5=emoji:🈴/5
+18 no-phrase hello: 1=english:hello/5
 18 no-phrase xila: 5=emoji:🇬🇷/4
-18 no-phrase haha: 5=emoji:😄/4 11=emoji:😆/4 12=emoji:🤣/4 13=kaomoji:(〃'▽'〃)/4 14=kaomoji:(￣∇￣)/4 15=kaomoji:>^.^</4
+18 no-phrase haha: 5=emoji:😄/4 11=kaomoji:(〃'▽'〃)/4 12=kaomoji:(￣∇￣)/4 13=kaomoji:>^.^</4
 18 no-phrase kaixin: 5=emoji:😄/6 37=kaomoji:(　‘◟ ‘)✧/6 38=kaomoji:\(≧ω≦)//6 39=kaomoji:╰(*´︶`*)╯/6
 18 no-phrase jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7
 18 no-date riqi: 0=phrase:纪念日/4 31=kaomoji:<(=· ·)L☆ ．．．..○ 冂/4
@@ -874,9 +874,9 @@
 18 no-date nihaoweixiao:
 18 no-date zqxvw:
 18 no-date NiDa:
-18 no-date hello: 1=english:hello/5 5=emoji:🈴/5
+18 no-date hello: 1=english:hello/5
 18 no-date xila: 5=emoji:🇬🇷/4
-18 no-date haha: 5=emoji:😄/4 11=emoji:😆/4 12=emoji:🤣/4 13=kaomoji:(〃'▽'〃)/4 14=kaomoji:(￣∇￣)/4 15=kaomoji:>^.^</4
+18 no-date haha: 5=emoji:😄/4 11=kaomoji:(〃'▽'〃)/4 12=kaomoji:(￣∇￣)/4 13=kaomoji:>^.^</4
 18 no-date kaixin: 5=emoji:😄/6 37=kaomoji:(　‘◟ ‘)✧/6 38=kaomoji:\(≧ω≦)//6 39=kaomoji:╰(*´︶`*)╯/6
 18 no-date jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7
 18 no-emoji riqi: 0=phrase:纪念日/4 2=datetime:2026年3月7日/4 3=datetime:2026-03-07/4 4=datetime:2026/03/07/4 34=kaomoji:<(=· ·)L☆ ．．．..○ 冂/4
@@ -924,9 +924,9 @@
 18 no-kaomoji nihaoweixiao:
 18 no-kaomoji zqxvw:
 18 no-kaomoji NiDa:
-18 no-kaomoji hello: 1=english:hello/5 5=emoji:🈴/5
+18 no-kaomoji hello: 1=english:hello/5 129=english:hellish/5 130=english:hellos/5 131=english:hellion/5
 18 no-kaomoji xila: 5=emoji:🇬🇷/4
-18 no-kaomoji haha: 5=emoji:😄/4 11=emoji:😆/4 12=emoji:🤣/4
+18 no-kaomoji haha: 5=emoji:😄/4
 18 no-kaomoji kaixin: 5=emoji:😄/6
 18 no-kaomoji jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7
 18 no-symbol riqi: 0=phrase:纪念日/4 2=datetime:2026年3月7日/4 3=datetime:2026-03-07/4 4=datetime:2026/03/07/4 34=kaomoji:<(=· ·)L☆ ．．．..○ 冂/4
@@ -949,9 +949,9 @@
 18 no-symbol nihaoweixiao:
 18 no-symbol zqxvw:
 18 no-symbol NiDa:
-18 no-symbol hello: 1=english:hello/5 5=emoji:🈴/5
+18 no-symbol hello: 1=english:hello/5
 18 no-symbol xila: 5=emoji:🇬🇷/4
-18 no-symbol haha: 5=emoji:😄/4 11=emoji:😆/4 12=emoji:🤣/4 13=kaomoji:(〃'▽'〃)/4 14=kaomoji:(￣∇￣)/4 15=kaomoji:>^.^</4
+18 no-symbol haha: 5=emoji:😄/4 11=kaomoji:(〃'▽'〃)/4 12=kaomoji:(￣∇￣)/4 13=kaomoji:>^.^</4
 18 no-symbol kaixin: 5=emoji:😄/6 37=kaomoji:(　‘◟ ‘)✧/6 38=kaomoji:\(≧ω≦)//6 39=kaomoji:╰(*´︶`*)╯/6
 18 no-symbol jiantou: 5=emoji:💇‍♂️/7
 18 no-english riqi: 0=phrase:纪念日/4 2=datetime:2026年3月7日/4 3=datetime:2026-03-07/4 4=datetime:2026/03/07/4 34=kaomoji:<(=· ·)L☆ ．．．..○ 冂/4
@@ -974,9 +974,9 @@
 18 no-english nihaoweixiao:
 18 no-english zqxvw:
 18 no-english NiDa:
-18 no-english hello: 5=emoji:🈴/5
+18 no-english hello:
 18 no-english xila: 5=emoji:🇬🇷/4
-18 no-english haha: 5=emoji:😄/4 11=emoji:😆/4 12=emoji:🤣/4 13=kaomoji:(〃'▽'〃)/4 14=kaomoji:(￣∇￣)/4 15=kaomoji:>^.^</4
+18 no-english haha: 5=emoji:😄/4 11=kaomoji:(〃'▽'〃)/4 12=kaomoji:(￣∇￣)/4 13=kaomoji:>^.^</4
 18 no-english kaixin: 5=emoji:😄/6 37=kaomoji:(　‘◟ ‘)✧/6 38=kaomoji:\(≧ω≦)//6 39=kaomoji:╰(*´︶`*)╯/6
 18 no-english jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7
 18 short-english riqi: 0=phrase:纪念日/4 2=datetime:2026年3月7日/4 3=datetime:2026-03-07/4 4=datetime:2026/03/07/4 34=kaomoji:<(=· ·)L☆ ．．．..○ 冂/4
@@ -999,9 +999,9 @@
 18 short-english nihaoweixiao:
 18 short-english zqxvw:
 18 short-english NiDa: 1=english:oak/2 6=english:Ian/2 7=english:Oakland/2 8=english:oasis/2 9=english:oaks/2
-18 short-english hello: 1=english:hello/5 5=emoji:🈴/5
+18 short-english hello: 1=english:hello/5
 18 short-english xila: 1=english:cola/4 5=emoji:🇬🇷/4 26=english:cilantro/4 27=english:colander/4 28=english:colas/4 29=english:colanders/4
-18 short-english haha: 1=english:haha/4 5=emoji:😄/4 12=emoji:😆/4 13=emoji:🤣/4 14=kaomoji:(〃'▽'〃)/4 15=kaomoji:(￣∇￣)/4 16=kaomoji:>^.^</4
+18 short-english haha: 1=english:haha/4 5=emoji:😄/4 12=kaomoji:(〃'▽'〃)/4 13=kaomoji:(￣∇￣)/4 14=kaomoji:>^.^</4
 18 short-english kaixin: 5=emoji:😄/6 37=kaomoji:(　‘◟ ‘)✧/6 38=kaomoji:\(≧ω≦)//6 39=kaomoji:╰(*´︶`*)╯/6
 18 short-english jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7
 18 single riqi:

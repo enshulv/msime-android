@@ -4,6 +4,8 @@
  */
 package app.msime.android.ime
 
+import android.view.View
+import app.msime.android.panels.KeyboardPanel
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -22,6 +24,20 @@ class SurfaceTest {
         assertEquals(
             Shown(toolbar = true, panel = Surface.Menu),
             Surface.Menu.shown(composing = true, ready = true)
+        )
+    }
+
+    @Test
+    fun aPanelThatCoversTheTopRowShowsNeitherToolbarNorCandidates() {
+        val panel = object : KeyboardPanel {
+            override val title = ""
+            override val description = ""
+            override val view: View get() = error("unused")
+            override val coversTopRow = true
+        }
+        assertEquals(
+            Shown(panel = Surface.Custom(panel)),
+            Surface.Custom(panel).shown(composing = true, ready = true)
         )
     }
 

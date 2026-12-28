@@ -14,7 +14,6 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import app.msime.android.R
-import app.msime.android.clipboard.ClipboardPanel
 import app.msime.android.core.PanelView
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.paintPanel
@@ -22,7 +21,6 @@ import app.msime.android.theme.paintPanel
 class UnifiedPanelView(context: Context, onTab: (PanelTab) -> Unit) : LinearLayout(context) {
     private val sideways = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     val picker = PanelView(context, sideways)
-    val clips = ClipboardPanel(context)
 
     private val tabs = LinearLayout(context)
     private val tabViews = PanelTab.entries.associateWith { tab ->
@@ -46,11 +44,10 @@ class UnifiedPanelView(context: Context, onTab: (PanelTab) -> Unit) : LinearLayo
             if (sideways) shrinkToFit(view)
         }
         column.addView(tabs, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(TAB_HEIGHT)))
-        clips.embed()
         notice.gravity = Gravity.CENTER
         notice.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
         val content = FrameLayout(context)
-        for (child in listOf(picker, clips, notice)) content.addView(child, fill())
+        for (child in listOf(picker, notice)) content.addView(child, fill())
         column.addView(content, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         if (sideways) standColumns(column)
         applyColors()
@@ -64,7 +61,6 @@ class UnifiedPanelView(context: Context, onTab: (PanelTab) -> Unit) : LinearLayo
 
     private fun standColumns(middle: View) {
         orientation = HORIZONTAL
-        clips.hideActionKeys()
         addView(picker.categories, LinearLayout.LayoutParams(dp(CATEGORY_WIDTH), ViewGroup.LayoutParams.MATCH_PARENT))
         addView(middle, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
         addView(picker.actionKeys, LinearLayout.LayoutParams(dp(ACTION_WIDTH), ViewGroup.LayoutParams.MATCH_PARENT))
@@ -72,15 +68,10 @@ class UnifiedPanelView(context: Context, onTab: (PanelTab) -> Unit) : LinearLayo
 
     fun select(tab: PanelTab) {
         selected = tab
-        val clipboard = tab == PanelTab.CLIPBOARD
-        picker.visibility = if (clipboard) View.GONE else View.VISIBLE
-        clips.visibility = if (clipboard) View.VISIBLE else View.GONE
-        if (sideways && clipboard) picker.categories.visibility = View.GONE
         styleTabs()
     }
 
     fun showGrid(categories: List<String>, category: Int, items: List<String>) {
-        picker.setPageColumns(if (selected == PanelTab.KAOMOJI) KAOMOJI_COLUMNS else COLUMNS)
         picker.setTabs(categories.ifEmpty { null }, category)
         picker.setContent(context.getString(title(selected)), items, null)
         notice.setText(if (selected == PanelTab.RECENT) R.string.panel_recent_empty else R.string.panel_empty)
@@ -93,13 +84,8 @@ class UnifiedPanelView(context: Context, onTab: (PanelTab) -> Unit) : LinearLayo
         picker.page = page
     }
 
-    fun hideNotice() {
-        notice.visibility = View.GONE
-    }
-
     fun refreshColors() {
         picker.refreshColors()
-        clips.refreshColors()
         applyColors()
     }
 
@@ -124,7 +110,6 @@ class UnifiedPanelView(context: Context, onTab: (PanelTab) -> Unit) : LinearLayo
         PanelTab.EMOJI -> R.string.panel_tab_emoji
         PanelTab.KAOMOJI -> R.string.panel_tab_kaomoji
         PanelTab.SYMBOL -> R.string.panel_tab_symbol
-        PanelTab.CLIPBOARD -> R.string.panel_tab_clipboard
     }
 
     private fun fill() = FrameLayout.LayoutParams(
@@ -135,13 +120,11 @@ class UnifiedPanelView(context: Context, onTab: (PanelTab) -> Unit) : LinearLayo
     private fun dp(value: Int): Int = Math.round(value * resources.displayMetrics.density)
 
     private companion object {
-        const val TAB_HEIGHT = 44
+        const val TAB_HEIGHT = 40
         const val TITLE = 14
         const val SMALLEST_TITLE = 10
         const val SHORT_TITLE = 3
         const val CATEGORY_WIDTH = 56
         const val ACTION_WIDTH = 64
-        const val COLUMNS = 6
-        const val KAOMOJI_COLUMNS = 3
     }
 }

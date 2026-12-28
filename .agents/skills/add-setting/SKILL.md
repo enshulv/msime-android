@@ -23,7 +23,7 @@ description: 在本仓新增、改名、改默认值或删除一个设置项时�
 | `page` | 分类：`language`、`candidates`、`keyboard`、`appearance`、`voice`、`online`、`data`、`hardware`、`about`。填了它这一项才显示 |
 | `section` | 页内分区标题，有 `page` 时必填 |
 | `order` | 页内排序，小的在前，默认 1000 |
-| `level` | 这一项在页里的层：`basic`（直接列在页上）、`advanced`（在该页的「高级设置」里）、`search`（不列出，只能搜到）。只要有一项填了它，有 `page` 的项就都要填 |
+| `level` | `basic`、`advanced` 或 `search`。应用现在不读它，每页列出全部项。只要有一项填了它，有 `page` 的项就都要填 |
 | `summary` | 行下的说明 |
 | `synonyms` | 搜索同义词 |
 | `labels` | 各取值的显示名，与 `values`、`allowed`、`choices`、`items` 一一对应；`enum` 和带 `items` 的列表必填 |

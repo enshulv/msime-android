@@ -17,7 +17,15 @@ constexpr size_t kMaxWordSyllables = 6;
 constexpr size_t kHeuristicWords = 2;
 constexpr size_t kAlternatives = 4;
 constexpr size_t kModelWords = 8;
+constexpr size_t kRatedWords = 16;
 constexpr size_t kBeam = 8;
+constexpr double kAlternativeMargin = 2.0;
+constexpr size_t kRatingStates = 2;
+constexpr size_t kAlternativeSyllables = 4;
+constexpr size_t kOfferedSentences = 3;
+constexpr size_t kAlternativeDifference = 2;
+constexpr double kAlternativeStep = 0.001;
+constexpr double kEvidencePerSyllable = 1.0;
 constexpr double kWeightTieBreak = 1e-4;
 constexpr double kForeignWordBonus = 0.5;
 constexpr double kSyllableBonus = 2.0;
@@ -63,6 +71,52 @@ void keep(std::vector<Path> &paths, Path path, size_t limit, bool same_state) {
     paths.insert(after, std::move(path));
     if (paths.size() > limit) paths.pop_back();
 }
+
+struct Balance {
+    double lexical_weight;
+    double word_cost;
+    double agreement;
+};
+
+constexpr Balance kBigramBalance{0.35, 11.0, 0.7};
+constexpr Balance kTrigramBalance{0.2, 13.0, 0.7};
+
+struct Rating {
+    double language = 0;
+    double lexical = 0;
+};
+
+bool near_homograph(const std::string &first, const std::string &second) {
+    const std::u32string a = utf8_to_utf32(first);
+    const std::u32string b = utf8_to_utf32(second);
+    if (a.size() != b.size()) return false;
+    size_t different = 0;
+    for (size_t i = 0; i < a.size(); ++i) different += a[i] != b[i];
+    return different > 0 && different <= kAlternativeDifference;
+}
+
+class Lattice {
+  public:
+    explicit Lattice(size_t length) : spans_(length * kMaxWordSyllables) {}
+
+    std::vector<Word> &at(size_t first, size_t count) { return spans_[first * kMaxWordSyllables + count - 1]; }
+    const std::vector<Word> &at(size_t first, size_t count) const {
+        return spans_[first * kMaxWordSyllables + count - 1];
+    }
+
+    std::vector<Word> leading(size_t first, size_t count, size_t limit) const {
+        std::vector<Word> out;
+        size_t taken = 0;
+        for (const Word &word : at(first, count)) {
+            if (!word.foreign && taken++ >= limit) continue;
+            out.push_back(word);
+        }
+        return out;
+    }
+
+  private:
+    std::vector<std::vector<Word>> spans_;
+};
 
 struct Sentence {
     Candidate row;
@@ -143,8 +197,7 @@ struct SentenceSearch::Impl {
         size_t limit = std::max(kBeam, alternatives);
         const auto extend = [&](const std::vector<Path> &from, std::vector<Path> &to, const Word &word) {
             if (out_of_time()) return;
-            double bias = kWeightTieBreak * weight_score(word.weight) + word.rare_penalty;
-            if (word.foreign && !model->knows(word.text)) bias += kForeignWordBonus;
+            const double bias = bias_of(word);
             const size_t extended = std::min(from.size(), std::max<size_t>(work_left, 1));
             work_left -= std::min(work_left, extended);
             for (size_t i = 0; i < extended; ++i) {
@@ -195,6 +248,28 @@ struct SentenceSearch::Impl {
         return LikelySentence{paths.front().text, paths.front().key, paths.front().score};
     }
 
+    std::optional<LikelySentence> worded_by_model(size_t length, const SpanWords &words) {
+        const auto weighed = heaviest(length, words);
+        if (!weighed) return std::nullopt;
+        Lattice lattice(length);
+        for (size_t first = 0; first < length; ++first) {
+            for (size_t count = 1; count <= kMaxWordSyllables && first + count <= length; ++count)
+                lattice.at(first, count) = spanned(words, first, count);
+        }
+        std::vector<Path> scored =
+            model_walk(length, [&](size_t first, size_t count) { return lattice.at(first, count); });
+        if (expired || scored.empty()) return std::nullopt;
+        weigh(scored, {Path{weighed->score, weighed->text, 0, {}, weighed->key}}, length, lattice);
+        const auto top = std::max_element(scored.begin(), scored.end(),
+                                          [](const Path &a, const Path &b) { return a.score < b.score; });
+        double score = weighed->score;
+        if (!weak_model()) {
+            const double language = rate(top->text, length, lattice).language;
+            if (std::isfinite(language)) score += language + kEvidencePerSyllable * static_cast<double>(length);
+        }
+        return LikelySentence{top->text, top->key, score};
+    }
+
     bool out_of_time() {
         if (!expired && clock() > deadline) {
             expired = true;
@@ -236,6 +311,65 @@ struct SentenceSearch::Impl {
         return score;
     }
 
+    Rating rate(const std::string &text, size_t syllables, const Lattice &lattice) const {
+        const std::u32string chars = utf8_to_utf32(text);
+        const double unreachable = -std::numeric_limits<double>::infinity();
+        const Rating unrated{unreachable, -balance().word_cost * static_cast<double>(chars.size())};
+        if (chars.size() != syllables) return unrated;
+        std::vector<std::vector<Path>> paths(syllables + 1);
+        std::vector<double> lexical(syllables + 1, unreachable);
+        Path start;
+        start.state = model->sentence_start();
+        paths[0].push_back(start);
+        lexical[0] = 0;
+        for (size_t i = 0; i < syllables; ++i) {
+            if (paths[i].empty()) continue;
+            for (size_t count = 1; count <= kMaxWordSyllables && i + count <= syllables; ++count) {
+                const std::string part = utf32_to_utf8(chars.substr(i, count));
+                const std::vector<Word> &words = lattice.at(i, count);
+                const auto word = std::find_if(words.begin(), words.end(),
+                                               [&](const Word &candidate) { return candidate.text == part; });
+                if (word == words.end()) continue;
+                lexical[i + count] = std::max(lexical[i + count], lexical[i] + weight_score(word->weight) +
+                                                                      word->rare_penalty - balance().word_cost);
+                for (const Path &path : paths[i]) {
+                    Path next{0, path.text + part, 0, {}, {}};
+                    next.score = path.score + advance(path.state, *word, next.state) + bias_of(*word);
+                    keep(paths[i + count], std::move(next), kRatingStates, true);
+                }
+            }
+        }
+        if (paths.back().empty()) return unrated;
+        return {paths.back().front().score, lexical.back()};
+    }
+
+    bool weak_model() const { return model->order() < 3; }
+
+    const Balance &balance() const { return weak_model() ? kBigramBalance : kTrigramBalance; }
+
+    double bias_of(const Word &word) const {
+        double bias = kWeightTieBreak * weight_score(word.weight) + word.rare_penalty;
+        if (word.foreign && !model->knows(word.text)) bias += kForeignWordBonus;
+        return bias;
+    }
+
+    void weigh(std::vector<Path> &scored, const std::vector<Path> &plain, size_t syllables,
+               const Lattice &lattice) const {
+        const std::string unmodelled = plain.front().text;
+        for (const Path &path : plain) {
+            const bool walked =
+                std::any_of(scored.begin(), scored.end(), [&](const Path &other) { return other.text == path.text; });
+            if (walked) continue;
+            Path added{-std::numeric_limits<double>::infinity(), path.text, path.words, {}, path.key};
+            scored.push_back(std::move(added));
+        }
+        for (Path &path : scored) {
+            const Rating rating = rate(path.text, syllables, lattice);
+            path.score = std::max(path.score, rating.language) + balance().lexical_weight * rating.lexical;
+            if (path.text == unmodelled) path.score += balance().agreement;
+        }
+    }
+
     std::vector<Sentence> sentences(const std::vector<Path> &paths, const std::string &key, double rank,
                                     int raw_length) const {
         std::vector<Sentence> out;
@@ -257,19 +391,23 @@ struct SentenceSearch::Impl {
         const std::string key = join_key(syllables);
         const size_t words = alternatives ? kModelWords : kHeuristicWords;
         const size_t kept = std::max(show_next ? kAlternatives : 1, alternatives);
-        const auto words_at = [&](size_t first, size_t count, size_t word_limit) {
-            std::vector<Word> out = words_of(syllables, first, count, word_limit);
-            for (const auto &word : extra) {
-                if (word.start != first || word.cells != count) continue;
-                out.push_back({word.text, static_cast<double>(word.weight), 0, cells_of(syllables, word), true});
+        Lattice lattice(syllables.size());
+        for (size_t first = 0; first < syllables.size(); ++first) {
+            for (size_t count = 1; count <= kMaxWordSyllables && first + count <= syllables.size(); ++count) {
+                std::vector<Word> &span = lattice.at(first, count);
+                span = words_of(syllables, first, count, model ? kRatedWords : words);
+                for (const auto &word : extra) {
+                    if (word.start != first || word.cells != count) continue;
+                    span.push_back({word.text, static_cast<double>(word.weight), 0, cells_of(syllables, word), true});
+                }
             }
-            return out;
-        };
+        }
         const auto plain = offered(
             kept,
             [&](size_t held) {
                 return walk(
-                    syllables.size(), Path{}, [&](size_t first, size_t count) { return words_at(first, count, words); },
+                    syllables.size(), Path{},
+                    [&](size_t first, size_t count) { return lattice.leading(first, count, words); },
                     [&](const std::vector<Path> &from, std::vector<Path> &to, const Word &word) {
                         const double score = heuristic_score(word);
                         for (const auto &path : from) {
@@ -283,8 +421,9 @@ struct SentenceSearch::Impl {
         heuristic.push_back(sentences(plain, key, rank, raw_length));
 
         if (!model || expired) return;
-        const auto scored = model_walk(syllables.size(),
-                                       [&](size_t first, size_t count) { return words_at(first, count, kModelWords); });
+        auto scored = model_walk(
+            syllables.size(), [&](size_t first, size_t count) { return lattice.leading(first, count, kModelWords); });
+        if (extra.empty() && !scored.empty()) weigh(scored, plain, syllables.size(), lattice);
         for (auto &sentence : sentences(scored, key, rank, raw_length)) modelled.push_back(std::move(sentence));
     }
 
@@ -322,6 +461,24 @@ struct SentenceSearch::Impl {
         return out;
     }
 
+    void offer_alternatives(const std::vector<Sentence> &ordered, const Sentence &best,
+                            const std::function<bool(const std::string &)> &listed,
+                            std::vector<Candidate> &rows) const {
+        if (best.syllables < kAlternativeSyllables) return;
+        for (const auto &sentence : ordered) {
+            if (rows.size() >= kOfferedSentences || sentence.score < best.score - kAlternativeMargin) return;
+            if (sentence.words < 2 || sentence.row.key != best.row.key || listed(sentence.row.text) ||
+                !near_homograph(best.row.text, sentence.row.text))
+                continue;
+            const bool offered_already = std::any_of(
+                rows.begin(), rows.end(), [&](const Candidate &row) { return row.text == sentence.row.text; });
+            if (offered_already) continue;
+            rows.push_back(sentence.row);
+            rows.back().score = best.row.score - kAlternativeStep * static_cast<double>(rows.size() - 1);
+            if (badge) rows.back().annotation = kSentenceBadge;
+        }
+    }
+
     std::vector<Candidate> settle(const std::function<bool(const std::string &)> &listed) const {
         std::vector<Candidate> rows;
         auto emit = [&](const Sentence *sentence) {
@@ -340,7 +497,9 @@ struct SentenceSearch::Impl {
                           ordered.end());
         }
         const Sentence *best = choose(ordered, listed);
-        if (best && !listed(best->row.text)) emit(best);
+        if (!best || listed(best->row.text)) return rows;
+        emit(best);
+        if (model && !expired) offer_alternatives(ordered, *best, listed, rows);
         return rows;
     }
 };
@@ -374,8 +533,7 @@ std::optional<LikelySentence> SentenceSearch::most_likely(size_t length, const S
 
 std::optional<LikelySentence> SentenceSearch::compose(size_t length, const SpanWords &words) {
     if (impl_->model && !impl_->expired) {
-        auto found = impl_->best(
-            impl_->model_walk(length, [&](size_t first, size_t count) { return impl_->spanned(words, first, count); }));
+        auto found = impl_->worded_by_model(length, words);
         if (found) return found;
     }
     const bool expired = std::exchange(impl_->expired, false);

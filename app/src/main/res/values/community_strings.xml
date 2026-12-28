@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="community_title">社区</string>
-    <string name="community_summary">浏览和获取别人分享的皮肤、词库和短语</string>
     <string name="community_tab_skins">皮肤</string>
     <string name="community_tab_phrases">短语</string>
     <string name="community_search_hint">搜索名称</string>

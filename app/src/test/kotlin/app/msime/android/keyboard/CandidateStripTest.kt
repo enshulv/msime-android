@@ -37,7 +37,7 @@ class CandidateStripTest {
         }
     }
 
-    private val long = "这".repeat(380)
+    private val long = "这".repeat(360)
 
     private fun candidates(vararg texts: String) =
         texts.mapIndexed { index, text -> MsimeEngine.Candidate(text, "", "test", index) }
@@ -82,7 +82,8 @@ class CandidateStripTest {
         view.sized(137)
         view.setCandidates("zz", candidates(long, long, long, long))
         val first = view.record().filter { it.text.startsWith("这") }
-        assertEquals(listOf(long, long), first.map { it.text })
+        assertEquals(listOf(long, long, long), first.map { it.text })
+        assertTrue(first[2].left < 1080f && first[2].right > 1080f)
         assertTrue(first[0].right <= first[1].left)
         assertEquals(2, view.pageCount)
         view.nextPage()
@@ -185,7 +186,7 @@ class CandidateStripTest {
     private fun CandidateView.backgrounds(): List<Float> {
         val lefts = ArrayList<Float>()
         draw(object : Canvas(Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)) {
-            override fun drawRect(rect: RectF, paint: Paint) {
+            override fun drawRoundRect(rect: RectF, rx: Float, ry: Float, paint: Paint) {
                 lefts.add(rect.left)
             }
         })
@@ -203,7 +204,7 @@ class CandidateStripTest {
             view.highlight(2)
             val marked = view.backgrounds()
             assertEquals(1, marked.size)
-            assertTrue(marked.single() > 300f)
+            assertTrue(marked.single() > 250f)
         }
     }
 }

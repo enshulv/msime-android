@@ -3,9 +3,6 @@ package app.msime.android.services.translation
 import app.msime.android.data.CustomTranslations
 import java.io.File
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -158,16 +155,5 @@ class CandidateTranslatorTest {
         assertEquals(listOf("teach, instruct", "lesson"), translator.senses(VisibleCandidate("课", "quanpin")))
         assertEquals(emptyList<String>(), translator.senses(apple))
         assertEquals(emptyList<String>(), translator.senses(unknown))
-    }
-
-    @Test
-    fun theDictionaryIsConsultedWhateverTheSwitchesSay() {
-        preferences = TranslationPreferences()
-        assertTrue(translator.hasDictionaryEntry(hello))
-        assertTrue(translator.hasDictionaryEntry(apple))
-        assertFalse(translator.hasDictionaryEntry(unknown))
-        assertFalse(translator.hasDictionaryEntry(VisibleCandidate("今天", "datetime")))
-        assertEquals("hello", translator.dictionaryEntry(hello))
-        assertNull(translator.dictionaryEntry(unknown))
     }
 }

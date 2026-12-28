@@ -10,14 +10,14 @@ SHUANGPIN_HELPCODE = {"chinese_scheme": 1, "shuangpin_scheme": 0, "helpcode.shua
 NINE = {"keyboard_type": 1}
 
 def no_longer_first(session):
-    """置顶第三个候选之后，空格上屏的应是汉字且不再是原来的首选。"""
+    """固首第三个候选之后，空格上屏的应是汉字且不再是原来的首选。"""
     import time
     from driver import Failure
     time.sleep(1)
     committed = session.result()["committed"]
     session.observed.append({"committed": committed})
     if not committed or committed == "是":
-        raise Failure("置顶后首选", "不是「是」的候选", committed)
+        raise Failure("固首后首选", "不是「是」的候选", committed)
 
 
 CASES = [
@@ -25,8 +25,8 @@ CASES = [
          ("key", "space"), expect("是", ""), prefs=SHUANGPIN_HELPCODE),
     case("heavy-dark-theme-types", "toolbar-and-keyboard.md §主题", ("shot", "dark"), ("type", "nihao"),
          ("key", "space"), expect("你好", ""), prefs={"keyboard_theme": "pixel_dark"}),
-    case("heavy-pinned-word-stays-first", "learning.md §置顶", ("type", "shi"), ("cand_long", 2),
-         ("tap_text", "置顶该候选"), ("key", "delete"), ("key", "delete"), ("key", "delete"), ("type", "shi"), ("key", "space"), ("call", no_longer_first)),
+    case("heavy-pinned-word-stays-first", "learning.md §固定位置", ("type", "shi"), ("cand_long", 2),
+         ("tap_text", "固首"), ("key", "delete"), ("key", "delete"), ("key", "delete"), ("type", "shi"), ("key", "space"), ("call", no_longer_first)),
     case("heavy-nine-reading-choice", "nine-key.md §选读音与锁定", ("type", "64"), ("tap_text", "mi"),
          ("key", "space"), expect("米", ""), prefs=NINE),
 ]

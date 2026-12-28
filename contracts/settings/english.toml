@@ -13,10 +13,8 @@ member = "english_commit_with_space"
 page = "candidates"
 section = "英文"
 section_en = "English"
-order = 320
+order = 440
 level = "advanced"
-summary = "选中英文词时自动补空格"
-summary_en = "Adds a space after a picked English word"
 
 [[setting]]
 key = "input.enter_learns_english_word"
@@ -33,7 +31,7 @@ member = "enter_learns_english_word"
 page = "candidates"
 section = "英文"
 section_en = "English"
-order = 330
+order = 450
 level = "advanced"
 summary = "按回车上屏的英文词记下来"
 summary_en = "Remembers English words committed with Enter"

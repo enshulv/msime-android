@@ -191,6 +191,61 @@ class EditorGateway(
         return false
     }
 
+    fun hasTextBefore(): Boolean {
+        val target = connection() ?: return false
+        return !target.getTextBeforeCursor(1, 0).isNullOrEmpty() || !target.getSelectedText(0).isNullOrEmpty()
+    }
+
+    fun clearBefore(): Wiped {
+        written = null
+        val target = connection() ?: return Wiped(false, null)
+        composingLength = 0
+        target.beginBatchEdit()
+        target.finishComposingText()
+        val selected = target.getSelectedText(0)?.toString().orEmpty()
+        if (selected.isNotEmpty()) target.commitText("", 1)
+        val before = ArrayList<String>()
+        var kept = utf8Size(selected)
+        for (round in 0 until CLEAR_ROUNDS) {
+            val left = target.getTextBeforeCursor(CLEAR_CHUNK, 0)?.toString().orEmpty()
+            if (left.isEmpty() || !target.deleteSurroundingText(left.length, 0)) break
+            kept += utf8Size(left)
+            if (kept <= RECOVERABLE_BYTES) before.add(left)
+        }
+        target.endBatchEdit()
+        val emptied = !hasTextBefore()
+        if (!emptied || kept == 0 || kept > RECOVERABLE_BYTES) return Wiped(emptied, null)
+        return Wiped(true, Cleared.Text(before.asReversed().joinToString(""), selected, following(target)))
+    }
+
+    fun stillWhereCleared(removed: Cleared.Text): Boolean {
+        val target = connection() ?: return false
+        return !hasTextBefore() && following(target) == removed.following
+    }
+
+    private fun following(target: InputConnection): String =
+        target.getTextAfterCursor(PUT_BACK_WINDOW, 0)?.toString().orEmpty()
+
+    fun putBack(removed: Cleared.Text): Boolean {
+        val target = connection() ?: return false
+        written = null
+        val start = removed.before.length
+        target.beginBatchEdit()
+        val accepted = target.commitText(removed.before + removed.selected, 1)
+        if (accepted) target.setSelection(start, start + removed.selected.length)
+        target.endBatchEdit()
+        return accepted && arrived(target, removed)
+    }
+
+    private fun arrived(target: InputConnection, removed: Cleared.Text): Boolean {
+        val before = removed.before.takeLast(PUT_BACK_WINDOW)
+        return target.getTextBeforeCursor(before.length, 0)?.toString().orEmpty() == before &&
+            following(target) == removed.following &&
+            target.getSelectedText(0)?.toString().orEmpty() == removed.selected
+    }
+
+    private fun utf8Size(text: String): Int = text.toByteArray(Charsets.UTF_8).size
+
     private fun lastCharacterLength(text: String): Int {
         if (text.isEmpty()) return 0
         val characters = BreakIterator.getCharacterInstance()
@@ -246,6 +301,10 @@ class EditorGateway(
 
     private companion object {
         const val CHARACTER_WINDOW = 64
+        const val CLEAR_CHUNK = 4096
+        const val CLEAR_ROUNDS = 256
+        const val RECOVERABLE_BYTES = 200_000
+        const val PUT_BACK_WINDOW = 512
         const val HELD_WINDOW = 512
         const val SURROUNDING_WINDOW = 256
     }

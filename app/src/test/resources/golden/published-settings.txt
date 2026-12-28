@@ -37,9 +37,10 @@ ai_assistant.provider deepseek
 ai_assistant.thinking disabled disabled,low,high,max
 android.candidate_bar_height 100
 android.candidate_swipe_paging true
-android.handwriting_enabled false
+android.clipboard_offer true
 android.handwriting_language zh-Hans zh-Hans,en
 android.handwriting_stroke_width 4
+android.key_corner_hints false
 android.keyboard_skin_dark 
 android.keyboard_skin_light 
 android.one_handed off off,left,right
@@ -69,7 +70,9 @@ candidate_reading_note false
 chinese_scheme 0 quanpin,shuangpin,wubi,zhuyin
 clipboard_limit 50 50,100,200,500,1000
 custom_translation.endpoint 
+direct_digit_punctuation true
 expanded_grid_columns 4
+extra_letter_correction true
 frequency_japanese_mode 4 disabled,pin,halve,linear,promote
 frequency_linear_step 1
 frequency_mode 4 disabled,pin,halve,linear,promote
@@ -85,7 +88,6 @@ general.cloud_candidates false
 general.cn_en_mixed_input_first_page_count 1
 general.cn_en_mixed_input_min_chars 5
 general.diagnostic_log false
-general.emoji_mixed_input false
 general.english_candidate_phonetics false
 general.english_candidate_translation_show_pos true
 general.english_candidate_translation_single_sense false
@@ -97,6 +99,7 @@ general.paging_minus_equal true
 general.paging_page_up_down true
 general.paging_tab true
 general.symbol_mixed_input true
+handwriting_menu true
 haptic_mode 0 follow_system,enabled,disabled
 helpcode.paging_helpcode_brackets false
 helpcode.paging_helpcode_comma_period false
@@ -143,17 +146,13 @@ input.second_third_semicolon_quote false
 input.second_third_shift false
 input.shuangpin_preedit_mode shuangpin shuangpin,quanpin
 input.smart_punctuation true
-input.smart_punctuation_direct_digit false
 input.smart_punctuation_direct_letter false
-input.smart_punctuation_repeat_to_chinese false
 input.smart_punctuation_space_to_english false
 input.vim_mode_apps []
 input.word_to_character true
 input.word_to_character_keys brackets brackets,minus_equal
-input.wubi_code_hint false
 input.wubi_fifth_code_top_commit true
 input.wubi_four_code_auto_commit true
-input.wubi_mixed_pinyin false
 input.wubi_z_mode off off,wildcard
 japanese_mode false chinese,japanese
 keep_uppercase false
@@ -176,6 +175,7 @@ keyboard_height_percent 0
 keyboard_theme auto auto,material_light,material_dark,pixel_light,pixel_dark,nord_dark,amoled_black,transparent_dark,xuanzhi_light,yangliu_light,qiugui_light,dailan_dark,shuishan,light,paper,night,ink
 keyboard_type 0 full,nine,fourteen,eighteen
 long_press_delay 300
+mixed_emoji true
 network.proxy_mode system system,none,custom
 network.proxy_server 
 opt_chinese_punctuation true
@@ -196,11 +196,11 @@ opt_uppercase_literal true
 opt_v_mode true
 popup_on_key_press true
 quanpin.autocorrect_deletion false
-quanpin.autocorrect_insertion false
 quanpin.autocorrect_mark false
-quanpin.autocorrect_neighbor false
-quanpin.autocorrect_transposition false
+quanpin.autocorrect_nearby true
+quanpin.autocorrect_swapped true
 quick_phrase_enabled true
+repeat_punctuation_to_chinese true
 shuangpin_scheme 0 xiaohe,ziranma,shoudao,microsoft,sogou,ziguang,zhinengabc,guobiao,pinyinjiajia
 sound_mode 0 follow_system,enabled,disabled
 sound_volume 0
@@ -275,4 +275,6 @@ voice_input.polish_thinking disabled disabled,low,high,max
 voice_input.start_sound true
 voice_input.stream_inline_preedit true
 voice_input.voice_input false
+wubi_hint_code true
+wubi_pinyin_mix true
 wubi_version 0 wubi86,wubi98,wubixsj

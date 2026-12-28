@@ -4,7 +4,7 @@ import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.testing.FakeContext
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HandwritingPreferencesTest {
@@ -12,8 +12,8 @@ class HandwritingPreferencesTest {
     private val preferences = HandwritingPreferences(store)
 
     @Test
-    fun handwritingIsOffAndSimplifiedUntilChanged() {
-        assertFalse(preferences.enabled)
+    fun handwritingIsOnAndSimplifiedUntilChanged() {
+        assertTrue(preferences.enabled)
         assertEquals(HandwritingLanguage.SIMPLIFIED, preferences.language)
         assertEquals(4, preferences.strokeWidthDp)
     }
