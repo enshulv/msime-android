@@ -32,7 +32,6 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
 
     private val registered = ArrayList<KeyboardPanel>()
     private var views: Views? = null
-    private var containerHeight = 0
     private var expandedHeight = 0
     private var spelling = ""
 
@@ -45,7 +44,6 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
 
     fun attach(views: Views) {
         this.views = views
-        containerHeight = views.container.layoutParams?.height ?: 0
         expandedHeight = views.expanded.layoutParams?.height ?: 0
         for (panel in registered) {
             (panel.view.parent as ViewGroup?)?.removeView(panel.view)
@@ -92,8 +90,7 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
         val panel = shown.panel ?: return preeditChanged
         visible(views.menu, panel == Surface.Menu)
         for (extra in registered) visible(extra.view, extra === panel.custom)
-        val custom = panel.custom
-        resize(views.container, heightFor(views.keyboard, containerHeight, custom?.asTallAsKeyboardUpright == true))
+        resize(views.container, heightFor(views.keyboard, 0, followsKeyboard = true))
         return preeditChanged
     }
 

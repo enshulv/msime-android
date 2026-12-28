@@ -12,6 +12,7 @@
     <string name="key_spoken_space_in">空格，%1$s</string>
     <string name="key_spoken_language">切换中英文，当前%1$s</string>
     <string name="key_spoken_symbols">符号与数字</string>
+    <string name="key_spoken_numbers">数字键盘</string>
     <string name="key_spoken_hidden">圆点</string>
     <string name="candidates_spoken_previous">上一页</string>
     <string name="candidates_spoken_next">下一页</string>

@@ -4,6 +4,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import app.msime.android.ime.Surface
+import app.msime.android.keyboard.KeyAction
 import app.msime.android.settings.SettingsStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -67,10 +68,18 @@ class LandscapeMenuHeightTest {
 
     @Test
     @Config(sdk = [34], qualifiers = UPRIGHT)
-    fun theUprightMenuAndCandidatesKeepTheirHeights() {
-        val (harness, _) = opened(411)
-        assertEquals(300, harness.menuHeight())
-        assertEquals(264, harness.expandedHeight())
+    fun theUprightMenuIsAsTallAsTheKeyboard() {
+        val (harness, keyboard) = opened(411)
+        assertEquals(keyboard, harness.menuHeight())
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = UPRIGHT)
+    fun theUprightSymbolPanelOfTheNineKeysIsAsTallAsTheKeyboard() {
+        SettingsStore(application).setInt("keyboard_type", SettingsStore.KEYBOARD_9)
+        val (harness, keyboard) = opened(411)
+        harness.press(KeyAction.Symbols)
+        assertEquals(keyboard, (harness.menuPanel.parent as View).layoutParams.height)
     }
 
     private fun texts(view: View): List<TextView> = when {

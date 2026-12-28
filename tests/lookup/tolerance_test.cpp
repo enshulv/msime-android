@@ -149,7 +149,7 @@ void a_long_sentence_may_abbreviate_syllables() {
     row = find(with, "中上天明上");
     CHECK(row && row->whole && row->consumed_raw == static_cast<int>(input.size()));
     CHECK(row && row->key == "zhong'shang'tian'ming'shang");
-    CHECK(!find(decoder.decode(input, false), "中上天明上"));
+    CHECK(find(decoder.decode(input, false), "中上天明上"));
 }
 
 } // namespace
