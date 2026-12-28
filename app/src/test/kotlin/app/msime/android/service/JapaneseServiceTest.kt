@@ -1,7 +1,10 @@
 package app.msime.android.service
 
+import android.graphics.RectF
+import android.os.Looper
 import android.text.InputType
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
@@ -10,6 +13,7 @@ import app.msime.android.R
 import app.msime.android.core.MenuPanel
 import app.msime.android.core.MsimeEngine
 import app.msime.android.keyboard.KeyAction
+import app.msime.android.keyboard.KeyPopup
 import app.msime.android.keyboard.KeyboardLayouts
 import app.msime.android.keyboard.KeyboardView
 import app.msime.android.keyboard.PreeditChip
@@ -21,7 +25,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -146,15 +152,42 @@ class JapaneseServiceTest {
         assertEquals("、か。", keyboard.screen)
     }
 
+    private fun ServiceHarness.holdAndPick(action: KeyAction, wanted: String): List<String> {
+        val keyboard = keyboardView
+        keyboard.measure(
+            View.MeasureSpec.makeMeasureSpec(411, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        )
+        keyboard.layout(0, 0, keyboard.measuredWidth, keyboard.measuredHeight)
+        fun field(name: String) = KeyboardView::class.java.getDeclaredField(name)
+            .also { it.isAccessible = true }
+            .get(keyboard) as List<*>
+        val rows = keyboard.shownLayout.rows()
+        val row = rows.indexOfFirst { keys -> keys.any { it.action == action } }
+        val column = rows[row].indexOfFirst { it.action == action }
+        val cell = (field("keyRects")[row] as List<*>)[column] as RectF
+        fun touch(event: Int) {
+            val sent = MotionEvent.obtain(0, 0, event, cell.centerX(), cell.centerY(), 0)
+            keyboard.onTouchEvent(sent)
+            sent.recycle()
+        }
+        touch(MotionEvent.ACTION_DOWN)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1000))
+        fun popupField(name: String) = KeyPopup::class.java.getDeclaredField(name).also { it.isAccessible = true }
+        val shown = (popupField("altItems").get(keyPopup) as Array<*>).map { it as String }
+        popupField("altFocused").setInt(keyPopup, shown.indexOf(wanted))
+        touch(MotionEvent.ACTION_UP)
+        return shown
+    }
+
     @Test
     fun holdingEitherBottomRowMarkOffersTheOtherJapaneseMarks() {
         for (held in listOf(',', '.')) {
             val keyboard = japanese()
 
-            keyboard.press(KeyAction.Punctuation(held), KeyboardLayouts.ACTION_LONG_PRESS)
+            val offered = keyboard.holdAndPick(KeyAction.Punctuation(held), "・")
 
-            assertEquals(listOf("？", "！", "「", "」", "・", "〜"), keyboard.menu())
-            keyboard.choose("・")
+            assertEquals(listOf("？", "！", "「", "」", "・", "〜"), offered)
             assertEquals("・", keyboard.screen)
         }
     }
