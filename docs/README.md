@@ -7,10 +7,12 @@
 | [quality-gates.md](quality-gates.md) | 每道质量闸门查什么、在哪里拦 |
 | [assets.md](assets.md) | 随包资源的来源、许可、重建方法 |
 | [术语表.md](术语表.md) | 本项目用词 |
+| [settings.md](settings.md) | 设置项总表：键、默认值、取值范围，由契约生成 |
 | [porting-from-windows.md](archive/porting-from-windows.md) | Windows 端功能对照与里程碑 |
 | [porting-from-msime-engine.md](archive/porting-from-msime-engine.md) | 九宫格拼音的移植范围 |
 | [AGENTS.md](AGENTS.md) | 文档放哪、怎么写 |
 | [决策记录](../.agents/notes/README.md) | 为什么这样定 |
+| [archive/0001-epic-windows-parity.md](archive/0001-epic-windows-parity.md) | 功能总纲（issue #1）正文的存档 |
 
 ## 功能规格
 
@@ -46,4 +48,5 @@
 | [features/skins.md](features/skins.md) | 触屏皮肤：设计、皮肤库、浅色深色选用、导入导出 |
 | [features/updates-and-help.md](features/updates-and-help.md) | 检查更新、繁体显示与帮助关于 |
 | [features/plugin-packs.md](features/plugin-packs.md) | 插件包的格式、导入与启用 |
+| [features/community.md](features/community.md) | 社区目录：浏览、搜索、获取皮肤、短语和词库 |
 | [features/upgrade.md](features/upgrade.md) | 从已发布版升级：旧数据格式与导入 |

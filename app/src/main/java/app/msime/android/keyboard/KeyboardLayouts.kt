@@ -76,7 +76,7 @@ object KeyboardLayouts {
 
         rows.add(
             row(
-                Key("?123", "", KeyAction.Symbols, 55f / 35f, true, "circle"),
+                Key("?123", "", KeyAction.NumberPage, 55f / 35f, true, "circle"),
                 Key("，", "", KeyAction.Punctuation(','), 1f, true, "emoji_comma"),
                 Key.icon("globe", KeyAction.Language, 1f, false),
                 Key("拼音", "", KeyAction.Space, 157f / 35f, false, ""),
@@ -119,47 +119,33 @@ object KeyboardLayouts {
         else -> key
     }
 
-    fun nineKey(): List<List<Key>> {
-        val rows = ArrayList<List<Key>>()
-        rows.add(
-            row(
-                Key("1", "，。?!", KeyAction.Digit('1'), 1f, false),
-                Key("2", "abc", KeyAction.Digit('2'), 1f, false),
-                Key("3", "def", KeyAction.Digit('3'), 1f, false)
-            )
+    fun nineKey(): List<List<Key>> = listOf(
+        row(
+            Key("1", "，。?!", KeyAction.Digit('1'), 1f, false),
+            Key("2", "abc", KeyAction.Digit('2'), 1f, false),
+            Key("3", "def", KeyAction.Digit('3'), 1f, false),
+            Key.icon("delete", KeyAction.Delete, NINE_SIDE_WEIGHT, true)
+        ),
+        row(
+            Key("4", "ghi", KeyAction.Digit('4'), 1f, false),
+            Key("5", "jkl", KeyAction.Digit('5'), 1f, false),
+            Key("6", "mno", KeyAction.Digit('6'), 1f, false),
+            Key.fn("重输", KeyAction.Retype, NINE_SIDE_WEIGHT)
+        ),
+        row(
+            Key("7", "pqrs", KeyAction.Digit('7'), 1f, false),
+            Key("8", "tuv", KeyAction.Digit('8'), 1f, false),
+            Key("9", "wxyz", KeyAction.Digit('9'), 1f, false),
+            Key.fn("0", KeyAction.Digit('0'), NINE_SIDE_WEIGHT)
+        ),
+        row(
+            Key.fn("符", KeyAction.Symbols, 1f),
+            Key.fn("123", KeyAction.NumberPage, 1f),
+            Key("空格", "", KeyAction.Space, 2.55f, false, ""),
+            Key.icon("globe", KeyAction.Language, 1f, false),
+            Key.icon("enter", KeyAction.Enter, 1.2f, false)
         )
-        rows.add(
-            row(
-                Key("4", "ghi", KeyAction.Digit('4'), 1f, false),
-                Key("5", "jkl", KeyAction.Digit('5'), 1f, false),
-                Key("6", "mno", KeyAction.Digit('6'), 1f, false)
-            )
-        )
-        rows.add(
-            row(
-                Key("7", "pqrs", KeyAction.Digit('7'), 1f, false),
-                Key("8", "tuv", KeyAction.Digit('8'), 1f, false),
-                Key("9", "wxyz", KeyAction.Digit('9'), 1f, false)
-            )
-        )
-        rows.add(
-            row(
-                Key("词", "", KeyAction.Language, 1.2f, true, ""),
-                Key("0", "空格", KeyAction.Digit('0'), 1f, false),
-                Key.icon("delete", KeyAction.Delete, 1.2f, true)
-            )
-        )
-        rows.add(
-            row(
-                Key("?123", "", KeyAction.Symbols, 1.4f, true, "circle"),
-                Key.icon("globe", KeyAction.Language, 1f, false),
-                Key("空格", "", KeyAction.Space, 3.2f, false, ""),
-                Key("。", "", KeyAction.Punctuation('.'), 1f, true, ""),
-                Key.icon("enter", KeyAction.Enter, 1.4f, false)
-            )
-        )
-        return rows
-    }
+    )
 
     fun fourteenKey(): List<List<Key>> = grouped(
         listOf("qw", "er", "ty", "ui", "op"),
@@ -179,7 +165,7 @@ object KeyboardLayouts {
         listOf(Key.fn("分词", KeyAction.Separator, 55f / 35f)) + low.map(::group) +
             Key.icon("delete", KeyAction.Delete, 55f / 35f, true),
         row(
-            Key("?123", "", KeyAction.Symbols, 55f / 35f, true, "circle"),
+            Key("?123", "", KeyAction.NumberPage, 55f / 35f, true, "circle"),
             Key("，", "", KeyAction.Punctuation(','), 1f, true, "emoji_comma"),
             Key.icon("globe", KeyAction.Language, 1f, false),
             Key("拼音", "", KeyAction.Space, 157f / 35f, false, ""),
@@ -189,6 +175,8 @@ object KeyboardLayouts {
     )
 
     private fun group(letters: String): Key = Key(letters, KeyAction.Group(letters))
+
+    private const val NINE_SIDE_WEIGHT = 0.8f
 
     private val ZHUYIN_ROWS = arrayOf(
         "1" to "ㄅ", "2" to "ㄉ", "3" to "ˇ", "4" to "ˋ", "5" to "ㄓ", "6" to "ˊ",

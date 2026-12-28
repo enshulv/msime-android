@@ -28,3 +28,18 @@ private fun elided(points: IntArray, kept: Int): String {
     val tail = kept - head
     return String(points, 0, head) + ELLIPSIS + String(points, points.size - tail, tail)
 }
+
+internal fun Paint.keepingTail(text: String, maxWidth: Float): String {
+    if (measureText(text) <= maxWidth) return text
+    return ELLIPSIS + text.substring(tailStart(text, maxWidth - measureText(ELLIPSIS)))
+}
+
+internal fun Paint.tailStart(text: String, maxWidth: Float): Int {
+    var start = text.length
+    while (start > 0) {
+        val previous = text.offsetByCodePoints(start, -1)
+        if (measureText(text, previous, text.length) > maxWidth) break
+        start = previous
+    }
+    return start
+}

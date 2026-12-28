@@ -58,6 +58,8 @@ struct GridReading {
     std::vector<size_t> cuts;
     std::vector<size_t> consumed_raw;
     std::vector<GridPath> paths;
+    GridPath spelled;
+    size_t typed_length = 0;
     std::vector<std::string> heads;
     std::vector<std::string> locked;
     char initial = 0;

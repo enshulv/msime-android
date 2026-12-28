@@ -8,9 +8,12 @@ secret = false
 title = "手写输入"
 title_en = "Handwriting input"
 page = "keyboard"
-section = "手写"
-section_en = "Handwriting"
-order = 400
+section = "手势与工具"
+section_en = "Gestures and tools"
+order = 80
+level = "basic"
+summary = "开启后菜单里多一个手写"
+summary_en = "Adds handwriting to the menu"
 
 [[setting]]
 key = "android.handwriting_language"
@@ -26,9 +29,12 @@ title_en = "Handwriting recognition language"
 page = "keyboard"
 section = "手写"
 section_en = "Handwriting"
-order = 410
+order = 90
 labels = ["简体中文", "英文"]
 labels_en = ["Simplified Chinese", "English"]
+level = "advanced"
+summary = "认中文还是英文"
+summary_en = "Recognize Chinese or English"
 
 [[setting]]
 key = "android.handwriting_stroke_width"
@@ -39,10 +45,13 @@ min = 2
 max = 12
 scope = "app"
 secret = false
-title = "手写笔画宽度（dp）"
-title_en = "Handwriting stroke width (dp)"
+title = "手写笔画粗细"
+title_en = "Handwriting stroke thickness"
 page = "keyboard"
 section = "手写"
 section_en = "Handwriting"
-order = 420
+order = 100
 unit = "dp"
+level = "advanced"
+summary = "画出的线有多粗"
+summary_en = "Thickness of the drawn line"
