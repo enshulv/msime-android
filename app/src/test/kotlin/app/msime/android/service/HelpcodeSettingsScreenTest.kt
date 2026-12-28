@@ -26,9 +26,10 @@ class HelpcodeSettingsScreenTest {
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
-    private fun open(page: SettingPage? = null) {
+    private fun open(page: SettingPage? = null, advanced: Boolean = false) {
         val intent = Intent(application, SettingsActivity::class.java)
         if (page != null) intent.putExtra(SettingsActivity.EXTRA_PAGE, page.name)
+        if (advanced) intent.putExtra(SettingsActivity.EXTRA_ADVANCED, true)
         screen = Robolectric.buildActivity(SettingsActivity::class.java, intent).setup().get()
         idle()
     }
@@ -43,21 +44,16 @@ class HelpcodeSettingsScreenTest {
     private fun texts() = views().filterIsInstance<TextView>().map { it.text.toString() }.toList()
 
     @Test
-    fun everyHelpcodeChoiceHasExactlyOneRowOnTheLanguagePage() {
-        open(SettingPage.LANGUAGE)
+    fun everyHelpcodeChoiceHasExactlyOneRowInTheAdvancedLanguageView() {
+        open(SettingPage.LANGUAGE, advanced = true)
         val shown = texts()
         val once = listOf(
             "辅助码方案",
             "全拼辅助码",
             "双拼末尾辅助码",
             "双拼直接辅助码",
-            "减号等号翻页后输入辅助码",
-            "逗号句号翻页后输入辅助码",
-            "方括号翻页后输入辅助码",
-            "Tab 翻页后输入辅助码",
-            "PageUp PageDown 翻页后输入辅助码",
             "自定义双拼方案",
-            "双拼预编辑"
+            "双拼拼写显示"
         )
         for (title in once) assertEquals(title, 1, shown.count { it == title })
         for (gone in listOf("全拼辅助码方案", "双拼辅助码方案")) assertEquals(gone, 0, shown.count { it == gone })
@@ -83,7 +79,10 @@ class HelpcodeSettingsScreenTest {
 
     @Test
     fun choosingABuiltInLayoutOnTheLanguagePageLeavesTheCustomOne() {
-        settingsPreferences().edit().putString("android.shuangpin_custom", "custom/mine").commit()
+        settingsPreferences().edit()
+            .putString("android.shuangpin_custom", "custom/mine")
+            .putInt("chinese_scheme", 1)
+            .commit()
         open(SettingPage.LANGUAGE)
         val label = views().first { it is TextView && it.text.toString() == "双拼方案" }
         generateSequence(label) { it.parent as? View }.first { it.hasOnClickListeners() }.performClick()

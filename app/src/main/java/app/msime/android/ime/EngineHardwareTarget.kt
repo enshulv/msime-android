@@ -20,6 +20,7 @@ import app.msime.android.engine.inputKana
 import app.msime.android.engine.inputPagedHelpcode
 import app.msime.android.engine.leave
 import app.msime.android.engine.moveCaret
+import app.msime.android.engine.pickedText
 import app.msime.android.engine.shuangpinCodes
 import app.msime.android.engine.zhuyinActive
 import app.msime.android.engine.zhuyinKey
@@ -142,13 +143,17 @@ class EngineHardwareTarget(private val engine: MsimeEngine, private val host: Ha
     override fun space() = deliver(engine.spaceChoosing { host.chose(0) })
 
     override fun select(index: Int) {
-        host.chose(index)
         deliver(engine.select(index))
+        chosen(index)
     }
 
     override fun selectEdge(index: Int, last: Boolean) {
-        host.chose(index)
         deliver(engine.selectHan(index, last))
+        chosen(index)
+    }
+
+    private fun chosen(index: Int) {
+        if (engine.pickedText().isEmpty()) host.chose(index)
     }
 
     override fun enter() = confirm(Departure.HARDWARE_CONFIRMED)
@@ -166,10 +171,7 @@ class EngineHardwareTarget(private val engine: MsimeEngine, private val host: Ha
         host.refresh()
     }
 
-    override fun cancel() {
-        engine.leave(Departure.CANCELLED)
-        host.refresh()
-    }
+    override fun cancel() = deliver(engine.leave(Departure.CANCELLED).text)
 
     override fun commitJapanese(form: JapaneseForm) = deliver(engine.commitJapanese(form))
 

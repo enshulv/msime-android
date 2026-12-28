@@ -31,14 +31,14 @@ void ShownText::remember(const std::vector<Candidate> &words, size_t index, cons
 }
 
 Choice ShownText::choose(const std::vector<Candidate> &words, size_t index, std::optional<HanEdge> edge,
-                         const SessionOptions &options, UserDictionary *user) const {
+                         const SessionOptions &options) const {
     const auto &list = listed(words);
     if (index >= list.size()) return {};
     const Listed &entry = list[index];
     Choice choice{entry.word, learning::picked_candidate(words, entry.word, edge), {}, entry.text};
     choice.written = choice.picked;
     if (!edge) {
-        remember(words, index, options, user);
+        if (!entry.standard) choice.variant = entry.writing;
         return choice;
     }
     if (!entry.standard) {

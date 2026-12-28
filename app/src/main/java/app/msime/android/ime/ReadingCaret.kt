@@ -25,3 +25,13 @@ fun readingOffsetForCaret(reading: String, spelled: String, caret: Int): Int {
     }
     return offset
 }
+
+class LockedReading(val syllables: List<String>, val end: Int)
+
+fun lockedReading(picked: List<String>, reading: String): LockedReading {
+    val segments = Regex("[^' ]+").findAll(reading).toList()
+    fun matching(from: Int) = picked.drop(from).zip(segments).takeWhile { (syllable, at) -> syllable == at.value }.size
+    val from = picked.indices.firstOrNull { matching(it) > 0 } ?: return LockedReading(emptyList(), 0)
+    val count = matching(from)
+    return LockedReading(picked.subList(from, from + count), segments[count - 1].range.last + 1)
+}
