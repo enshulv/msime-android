@@ -6,6 +6,7 @@
 #include "msime/output.h"
 #include "msime/types/input.h"
 #include "msime/types/key_result.h"
+#include "msime/types/scheme_traits.h"
 
 #include <optional>
 #include <string>
@@ -19,8 +20,13 @@ inline bool open_as_typed(Composition &composition, const SessionOptions &option
     return starts;
 }
 
+inline bool holds_picks(const SessionOptions &options) {
+    return options.mode == InputMode::Chinese && traits_of(options.scheme).spells_pinyin;
+}
+
 template <class Typing> std::string take_typed(Typing &typing) {
-    std::string typed = typing.composition().view().literal();
+    std::string typed = typing.release_picks();
+    typed += typing.composition().view().literal();
     typing.clear_composition();
     return typed;
 }
@@ -32,8 +38,9 @@ inline KeyResult typed_after(const std::string &typed, KeyResult result, char ke
 
 template <class Typing> std::string commit_first(Typing &typing) {
     if (!arrangement::leads_with_word(typing.candidates())) return {};
+    const auto before = typing.composition_version();
     std::string text = typing.select(0);
-    if (text.empty()) text = typing.preedit();
+    if (text.empty()) text = typing.composition_version() == before ? typing.preedit() : typing.release_picks();
     typing.clear_composition();
     return text;
 }
@@ -43,8 +50,12 @@ template <class Typing> std::optional<std::string> commit_before(Typing &typing,
     if (action == KeyAction::CommitFirstAndAppend) return typing.select(0);
     if (action != KeyAction::AcceptAfterCommit) return std::string{};
     if (!arrangement::leads_with_word(typing.candidates())) return std::nullopt;
+    const auto before = typing.composition_version();
     std::string word = typing.select(0);
-    if (word.empty()) return std::nullopt;
+    if (word.empty()) {
+        if (typing.composition_version() == before) return std::nullopt;
+        word = typing.release_picks();
+    }
     return word;
 }
 

@@ -11,11 +11,13 @@ import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -28,6 +30,13 @@ class LanguageSwitchServiceTest {
 
     private fun choose(key: String, value: Int) {
         settingsPreferences().edit().putInt(key, value).commit()
+    }
+
+    @Test
+    fun switchingLanguageShowsNoPopUpOverTheKeys() {
+        val keyboard = ServiceHarness()
+        keyboard.press(KeyAction.Language)
+        assertNull(ShadowToast.getLatestToast())
     }
 
     @Test

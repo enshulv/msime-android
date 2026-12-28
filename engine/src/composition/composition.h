@@ -43,6 +43,18 @@ struct CompositionView {
     const std::string &literal() const { return typed.empty() ? keys : typed; }
 };
 
+struct PickRecord {
+    std::vector<Candidate> offered;
+    std::string input;
+    int64_t now = 0;
+    std::string kana;
+    std::string grid_slot;
+    size_t index = 0;
+    std::string writing;
+    bool by_character = false;
+    bool learnable = false;
+};
+
 class Composition {
   public:
     CompositionView view() const {
@@ -68,6 +80,10 @@ class Composition {
     bool remove_next(const CompositionEdit &edit);
     bool move_caret(int delta, const CompositionEdit &edit);
     std::string commit(const std::string &text, int consumed, std::optional<size_t> held, size_t dropped_tail = 0);
+    void hold(const std::string &text, size_t consumed, size_t dropped_tail, PickRecord record);
+    bool undo_pick();
+    std::string picked_text() const;
+    std::vector<PickRecord> take_picks();
     void clear();
     void touch() {
         listing_.clear();
@@ -110,9 +126,19 @@ class Composition {
 
     GridState grid_;
 
+    struct Held {
+        std::string tail;
+        std::string remaining;
+        GridState grid;
+        bool segmented = false;
+        int paged = 0;
+        PickRecord record;
+    };
+
     struct Chosen {
         std::string text;
         std::string keys;
+        std::optional<Held> held;
     };
 
     static uint64_t next_version();
@@ -120,6 +146,7 @@ class Composition {
     void replace_keys(const std::string &typed);
     void consume(size_t units, size_t dropped_tail = 0);
     void undo_choice(size_t prefix);
+    void restore_grid(const Held &held, size_t units, bool untouched);
     size_t unit_count(const CompositionEdit &edit) const;
     size_t caret_offset(const CompositionEdit &edit);
     bool erase_unit(size_t unit, const CompositionEdit &edit);

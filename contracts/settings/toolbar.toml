@@ -7,14 +7,17 @@ min = 100
 max = 200
 scope = "app"
 secret = false
-title = "候选栏高度百分比"
-title_en = "Candidate bar height percentage"
+title = "候选条高度"
+title_en = "Candidate bar height"
 page = "appearance"
 section = "候选条"
 section_en = "Candidate bar"
-order = 200
+order = 90
 unit = "%"
 choices = [100, 125, 150, 175, 200]
+level = "advanced"
+summary = "按百分比调高或调低"
+summary_en = "Taller or shorter, in percent"
 
 [[setting]]
 key = "android.one_handed"

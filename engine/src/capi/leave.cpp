@@ -29,8 +29,9 @@ std::string unseparated(std::string spelling) {
 }
 
 std::string cleared(Session &session) {
+    const std::string picked = session.release_picks();
     session.clear_composition();
-    return {};
+    return picked;
 }
 
 bool types_pinyin(const Session &owner) {
@@ -46,13 +47,30 @@ bool leaves_letters(MsimeSession *session) {
            !msime_zhuyin_active(session) && owner.reading().mode == '\0';
 }
 
+Left entered(MsimeSession *session) {
+    const bool whole = msime_zhuyin_active(session);
+    const std::string text = msime_enter(session);
+    return {text, whole && text.empty()};
+}
+
+std::string shown_letters(Session &owner) {
+    const std::string picked = owner.release_picks();
+    std::string letters = owner.preedit();
+    letters = unseparated(letters.substr(0, letters.find('|')));
+    owner.clear_composition();
+    return picked + letters;
+}
+
+Left hardware_confirmed(MsimeSession *session);
+
 Left confirmed(MsimeSession *session) {
     Session &owner = session->session;
     if (!owner.composing()) return {{}, false, true};
-    const bool whole = msime_zhuyin_active(session);
-    const bool confirms_only = whole || owner.options().mode == InputMode::Japanese || owner.reading().mode != '\0';
-    const std::string text = msime_enter(session);
-    return {text, whole && text.empty(), !confirms_only};
+    const bool confirms_only =
+        msime_zhuyin_active(session) || owner.options().mode == InputMode::Japanese || owner.reading().mode != '\0';
+    if (confirms_only) return entered(session);
+    if (owner.composition().view().origin == CompositionOrigin::Grid) return {shown_letters(owner)};
+    return hardware_confirmed(session);
 }
 
 Left hardware_confirmed(MsimeSession *session) {
@@ -70,12 +88,14 @@ Left full_pinyin_requested(MsimeSession *session) {
     const bool mixed_case = !owner.reading().helpcode &&
                             std::any_of(typed.begin(), typed.end(), [](char key) { return key >= 'A' && key <= 'Z'; });
     if (pinyin.empty() || mixed_case) return hardware_confirmed(session);
+    const std::string picked = owner.release_picks();
     owner.clear_composition();
-    return {pinyin};
+    return {picked + pinyin};
 }
 
 Left soft_keyboard_took_over(MsimeSession *session) {
-    const std::string typed = msime_raw(session);
+    const std::string keys = msime_raw(session);
+    const std::string typed = session->session.release_picks() + keys;
     session->session.clear_composition();
     return {typed};
 }
@@ -85,11 +105,14 @@ Left field_left(MsimeSession *session) {
     if (!owner.composing()) return {};
     const bool grid = owner.composition().view().origin == CompositionOrigin::Grid;
     if (!grid && !leaves_letters(session)) return {cleared(owner)};
+    const bool pinyin = types_pinyin(owner);
+    const std::string picked = owner.release_picks();
     Left left{grid ? owner.preedit() : owner.composition().literal()};
-    if (types_pinyin(owner)) {
+    if (pinyin) {
         left.text = unseparated(std::move(left.text));
-        left.spelled = unseparated(owner.preedit(true));
+        left.spelled = picked + unseparated(owner.preedit(true));
     }
+    left.text = picked + left.text;
     owner.clear_composition();
     return left;
 }

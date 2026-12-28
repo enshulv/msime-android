@@ -8,6 +8,7 @@ import android.view.KeyEvent
 import app.msime.android.R
 import app.msime.android.keyboard.CandidateView
 import app.msime.android.keyboard.KeyAction
+import app.msime.android.settings.SettingKeys
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -54,17 +55,23 @@ class TranslationWiringTest {
             .commit()
         val harness = ServiceHarness().also { it.type("guojia") }
         assertEquals("國家", harness.listed.first())
-        assertTrue(harness.comment().endsWith(" nation"))
+        assertEquals("nation", harness.comment())
     }
 
     @Test
     fun theTranslationIsShownBesideTheCandidate() {
-        assertEquals("nihao hi", harness("hi").comment())
+        assertEquals("hi", harness("hi").comment())
     }
 
     @Test
     fun nothingIsShownWhileTranslationIsOff() {
-        assertEquals("nihao", harness("hi", on = false).comment())
+        assertEquals("", harness("hi", on = false).comment())
+    }
+
+    @Test
+    fun theReadingIsRepeatedUnderTheCandidateOnlyWhenAskedFor() {
+        settingsPreferences().edit().putBoolean(SettingKeys.AndroidShowCandidateComment.STORAGE, true).commit()
+        assertEquals("nihao hi", harness("hi").comment())
     }
 
     @Test
