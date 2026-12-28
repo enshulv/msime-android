@@ -67,6 +67,43 @@ std::string spelled_preedit(const std::vector<Candidate> &candidates, std::strin
     return preedit;
 }
 
+std::string read_as_first(const std::vector<Candidate> &candidates, const std::string &keys, std::string preedit) {
+    if (candidates.empty()) return preedit;
+    const Candidate &first = candidates.front();
+    const bool typed_as_english = std::any_of(candidates.begin(), candidates.end(), [&](const Candidate &c) {
+        return c.source == Source::English && to_lower_ascii(c.text) == keys;
+    });
+    if (typed_as_english && !is_complete_pinyin_input(keys)) return keys;
+    const Segments syllables = split_key(first.key);
+    if (!first.whole || syllables.size() < 2) return preedit;
+    std::string letters;
+    for (const auto &syllable : syllables) letters += syllable;
+    return letters == keys ? join_key(syllables, ' ') : preedit;
+}
+
+std::string keeping_typed_marks(const std::string &shown, const std::string &keys) {
+    std::string out;
+    size_t at = 0;
+    bool spaced = false;
+    for (const char ch : shown) {
+        if (ch == ' ' || ch == '\'') {
+            spaced = true;
+            continue;
+        }
+        bool marked = false;
+        for (; at < keys.size() && keys[at] == '\''; ++at) marked = true;
+        if (at >= keys.size() || keys[at] != ch) return shown;
+        ++at;
+        if (!out.empty() && (marked || spaced)) out.push_back(marked ? '\'' : ' ');
+        spaced = false;
+        out.push_back(ch);
+    }
+    for (; at < keys.size() && keys[at] == '\''; ++at) {
+        if (out.back() != '\'') out.push_back('\'');
+    }
+    return at == keys.size() ? out : shown;
+}
+
 bool is_lowercase_letters(const std::string &text) {
     return std::all_of(text.begin(), text.end(), [](char ch) { return ch >= 'a' && ch <= 'z'; });
 }
@@ -213,7 +250,10 @@ MixedInput gather_mixed(const Query &query, const Scheme &scheme, Lookup &lookup
     sources.phrases.erase(hinted, sources.phrases.end());
     if (!query.composition.segmented && query.options.mixed_candidates) add_pack_phrases(query, consumed, sources);
     if (!helpcode.active()) add_latin_sentence(query, lookup, codes_of, mine, sources);
-    if (initials || sources.ordinary.empty()) sources.trailing_literal = arrangement::raw_candidate(query.composition);
+    const bool composed =
+        std::any_of(sources.ordinary.begin(), sources.ordinary.end(), [](const Candidate &c) { return c.composed; });
+    if (initials || composed || sources.ordinary.empty())
+        sources.trailing_literal = arrangement::raw_candidate(query.composition);
     return mixed;
 }
 
@@ -277,6 +317,7 @@ LocalCandidates find_local(const Query &query, const ModeSet &modes, const Schem
     if (!coded) lookup.complete(query, reading, arrangement::leader(found), found);
     arrangement::place_completions(found);
     arrangement::rank_candidates(found, limit);
+    if (!coded) arrangement::list_longer_words_first(found);
     if (coded) {
         arrangement::apply_learned(helpcoded.literal, query.resources.user);
         arrangement::order_by_helpcode(found, local.helpcode, *helpcode_table(query), std::move(helpcoded.literal));
@@ -361,7 +402,11 @@ std::string preedit(const LocalCandidates &local, const std::vector<Candidate> &
     if (!local.reading_line.empty()) return local.reading_line;
     const ModeContext context{options, traits_of(options.scheme), nullptr};
     if (auto taken = modes.preedit(context, composition)) return *taken;
-    const std::string typed = schemes.preedit(options, composition, local.helpcode, full_pinyin);
+    std::string typed = schemes.preedit(options, composition, local.helpcode, full_pinyin);
+    if (traits_of(options.scheme).full_pinyin && options.mode == InputMode::Chinese && !local.helpcode.active()) {
+        const std::string read = read_as_first(shown, composition.keys, std::move(typed));
+        return joined(local.segments) + keeping_typed_marks(spelled_preedit(shown, read), composition.keys);
+    }
     return joined(local.segments) + spelled_preedit(shown, typed);
 }
 
