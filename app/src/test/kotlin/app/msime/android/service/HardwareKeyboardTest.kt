@@ -75,7 +75,7 @@ class HardwareKeyboardTest {
 
     @Test
     fun thePinyinPreeditStyleShowsSyllablesInTheEditor() {
-        settingsPreferences().edit().putString("appearance.inline_preedit_style", "pinyin").commit()
+        settingsPreferences().edit().putString("appearance.field_preedit_style", "pinyin").commit()
         val harness = ServiceHarness()
         harness.typeNihao()
         assertEquals("ni hao", harness.edits.last().removePrefix("setComposingText "))

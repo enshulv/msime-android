@@ -13,8 +13,12 @@ class KeyboardLayout(
     val rowGapDp: Float,
     val columns: Int,
     val heightDp: Float,
-    val cornerHints: Boolean
+    val cornerHints: Boolean,
+    val marksOnEveryKey: Boolean = false
 ) {
+    fun asTallAs(other: KeyboardLayout) =
+        KeyboardLayout(rows, sideInsetDp, columnGapDp, rowGapDp, columns, other.heightDp, cornerHints, marksOnEveryKey)
+
     fun place(
         rows: List<List<KeyboardLayouts.Key>>,
         cells: List<List<RectF>>,
@@ -62,6 +66,10 @@ class KeyboardLayout(
         val DATE_TIME = weighted(ModeKeyboardRows::dateTime)
 
         val NUMBERS = weighted(ModeKeyboardRows::numbers)
+
+        val NUMBER_PAGE = weighted(ModeKeyboardRows::numberPage).let {
+            KeyboardLayout(it.rows, 5f, 4f, it.rowGapDp, 0, it.heightDp, false, marksOnEveryKey = true)
+        }
 
         val FIELD_NUMBER = weighted(ModeKeyboardRows::fieldNumber)
 

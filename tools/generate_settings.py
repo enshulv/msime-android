@@ -22,10 +22,8 @@ REQUIRED = ("key", "type", "default", "scope", "secret", "title")
 COMMON = ("storage", "migrated_from", "windows_default", "default_reason", "member", "cpp_type", "option_id", "effect", "applied")
 EFFECTS = ("none", "requery", "clear")
 PAGES = ("language", "candidates", "keyboard", "appearance", "voice", "online", "data", "hardware", "about")
-UI_FIELDS = ("page", "section", "order", "summary", "synonyms", "labels", "choices", "step", "unit", "flags", "editor", "notice",
-             "level")
+UI_FIELDS = ("page", "section", "order", "summary", "synonyms", "labels", "choices", "step", "unit", "flags", "editor", "notice")
 EDITORS = ("chord", "color", "font", "proxy")
-LEVELS = ("basic", "advanced", "search")
 ENGLISH_TEXTS = ("title", "section", "summary", "unit", "notice")
 ENGLISH_LISTS = ("labels", "synonyms")
 ENGLISH_FIELDS = tuple(f"{field}_en" for field in ENGLISH_TEXTS + ENGLISH_LISTS)
@@ -250,7 +248,6 @@ def check_ui(setting):
     check("order" not in setting or is_integer(setting["order"]), setting, "order must be an integer")
     check("synonyms" not in setting or is_text_list(setting["synonyms"]), setting, "synonyms must be distinct strings")
     kind = setting["type"]
-    check("level" not in setting or setting["level"] in LEVELS, setting, "level must be one of " + ", ".join(LEVELS))
     if "notice" in setting:
         check(kind == "bool" and is_text(setting["notice"]) and setting["notice"], setting, "notice is for switches")
     if "editor" in setting:
@@ -286,13 +283,6 @@ def check_named(settings):
             check(not missing, setting, f"missing {name}")
 
 
-def check_levels(settings):
-    if not any("level" in s for s in settings):
-        return
-    for setting in settings:
-        check("page" not in setting or "level" in setting, setting, "missing level")
-
-
 def check_sections(settings):
     named, taken = {}, {}
     for setting in settings:
@@ -316,7 +306,6 @@ def validate(settings):
             check(value not in values, setting, f"duplicate {field} {value}")
             values.add(value)
     check_named(settings)
-    check_levels(settings)
     check_sections(settings)
 
 
@@ -942,7 +931,6 @@ def catalog_entry(setting):
         f"editor = {kotlin_string(setting.get('editor', ''))}",
         f"notice = {kotlin_string(setting.get('notice', ''))}",
         f"offline = {kotlin_string(setting.get('offline', ''))}",
-        *([f"level = SettingLevel.{setting['level'].upper()}"] if "level" in setting else []),
     ])
 
 
@@ -1011,8 +999,6 @@ CATALOG_TYPES = """enum class SettingScope { ENGINE, APP, SERVICE }
 
 enum class SettingPage { LANGUAGE, CANDIDATES, KEYBOARD, APPEARANCE, VOICE, ONLINE, DATA, HARDWARE, ABOUT }
 
-enum class SettingLevel { BASIC, ADVANCED, SEARCH }
-
 sealed interface SettingControl {
     data class Switch(val default: Boolean) : SettingControl
 
@@ -1062,8 +1048,7 @@ data class SettingEntry(
     val synonyms: List<String>,
     val editor: String,
     val notice: String,
-    val offline: String = "",
-    val level: SettingLevel = SettingLevel.BASIC
+    val offline: String = ""
 )
 """
 
