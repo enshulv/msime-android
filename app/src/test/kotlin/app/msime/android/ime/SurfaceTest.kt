@@ -30,7 +30,7 @@ class SurfaceTest {
         val expanded = Surface.Expanded(null)
         assertEquals(expanded, expanded.settle(composing = true))
         assertEquals(Surface.Keyboard, expanded.settle(composing = false))
-        assertEquals(Shown(toolbar = true, expanded = true), expanded.shown(composing = true, ready = true))
+        assertEquals(Shown(preedit = true, expanded = true), expanded.shown(composing = true, ready = true))
     }
 
     @Test

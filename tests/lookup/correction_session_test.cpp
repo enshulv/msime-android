@@ -95,7 +95,8 @@ void selecting_consumes_the_typed_letters_and_adds_no_user_word(MsimeSession *s)
     if (prefix > 0) {
         CHECK(msime_candidate_marked(s, prefix) == 0);
         CHECK(msime_candidate_consumed(s, prefix) == 4);
-        CHECK(std::string(msime_select(s, prefix)) == "中");
+        CHECK(std::string(msime_select(s, prefix)).empty());
+        CHECK(std::string(msime_picked_text(s)) == "中");
         CHECK(std::string(msime_raw(s)) == "guo");
     }
     msime_user_remove_word(s, "中");

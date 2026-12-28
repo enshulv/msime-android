@@ -9,7 +9,10 @@ title_en = "Doubao legacy App ID"
 page = "voice"
 section = "豆包"
 section_en = "Doubao"
-order = 210
+order = 80
+level = "advanced"
+summary = "旧版鉴权才要填"
+summary_en = "Only for legacy sign-in"
 
 [[setting]]
 key = "voice_input.asr_endpoint"
@@ -21,11 +24,12 @@ secret = false
 title = "识别接口地址"
 title_en = "Recognition endpoint"
 page = "voice"
-section = "识别"
-section_en = "Recognition"
-order = 120
-summary = "换了服务商而没有改过时，用该服务商的默认地址"
-summary_en = "The provider default is used if you switch providers without editing this"
+section = "识别接口"
+section_en = "Recognition service"
+order = 50
+summary = "一般不用改"
+summary_en = "Usually left as is"
+level = "advanced"
 
 [[setting]]
 key = "voice_input.asr_model"
@@ -37,11 +41,12 @@ secret = false
 title = "识别模型"
 title_en = "Recognition model"
 page = "voice"
-section = "识别"
-section_en = "Recognition"
-order = 130
-summary = "留空用服务商默认"
-summary_en = "Leave empty for the provider default"
+section = "识别接口"
+section_en = "Recognition service"
+order = 60
+summary = "空着用服务商默认"
+summary_en = "Empty uses the provider default"
+level = "advanced"
 
 [[setting]]
 key = "voice_input.asr_provider"
@@ -55,11 +60,14 @@ offline = "local"
 title = "识别服务商"
 title_en = "Recognition provider"
 page = "voice"
-section = "识别"
-section_en = "Recognition"
-order = 100
+section = "语音输入"
+section_en = "Voice input"
+order = 20
 labels = ["豆包", "OpenAI", "SiliconFlow", "Groq", "智谱", "MiniMax", "自定义", "本地离线"]
 labels_en = ["Doubao", "OpenAI", "SiliconFlow", "Groq", "Zhipu", "MiniMax", "Custom", "On device"]
+level = "basic"
+summary = "手机本地识别，或选一家云服务"
+summary_en = "On this device, or a cloud service"
 
 [[setting]]
 key = "voice_input.local_asr_model"
@@ -72,11 +80,14 @@ secret = false
 title = "本地识别模型"
 title_en = "On-device recognition model"
 page = "voice"
-section = "识别"
-section_en = "Recognition"
-order = 105
+section = "语音输入"
+section_en = "Voice input"
+order = 30
 labels = ["中英流式（边说边出字）", "中英整句（说完一句出一句）", "SenseVoice 多语言整句"]
 labels_en = ["Chinese and English streaming (words appear as you speak)", "Chinese and English sentences (one sentence at a time)", "SenseVoice multilingual sentences"]
+level = "basic"
+summary = "边说边出字，或说完一句出一句"
+summary_en = "Text as you speak, or after each sentence"
 
 [[setting]]
 key = "voice_input.asr_resource_id"
@@ -90,7 +101,10 @@ title_en = "Doubao resource ID"
 page = "voice"
 section = "豆包"
 section_en = "Doubao"
-order = 220
+order = 90
+level = "advanced"
+summary = "对应你开通的计费资源"
+summary_en = "The billing resource you enabled"
 
 [[setting]]
 key = "voice_input.asr_token_custom"
@@ -101,9 +115,12 @@ secret = true
 title = "识别密钥（自定义）"
 title_en = "Recognition key (custom)"
 page = "voice"
-section = "识别"
-section_en = "Recognition"
-order = 141
+section = "服务密钥"
+section_en = "Service keys"
+order = 120
+level = "basic"
+summary = "你自己接口的密钥"
+summary_en = "Key of your own service"
 
 [[setting]]
 key = "voice_input.asr_token_doubao"
@@ -114,9 +131,12 @@ secret = true
 title = "识别密钥（豆包）"
 title_en = "Recognition key (Doubao)"
 page = "voice"
-section = "识别"
-section_en = "Recognition"
-order = 142
+section = "服务密钥"
+section_en = "Service keys"
+order = 60
+level = "basic"
+summary = "在豆包控制台获取"
+summary_en = "From the Doubao console"
 
 [[setting]]
 key = "voice_input.asr_token_groq"
@@ -127,9 +147,12 @@ secret = true
 title = "识别密钥（Groq）"
 title_en = "Recognition key (Groq)"
 page = "voice"
-section = "识别"
-section_en = "Recognition"
-order = 143
+section = "服务密钥"
+section_en = "Service keys"
+order = 90
+level = "basic"
+summary = "在 Groq 控制台获取"
+summary_en = "From the Groq console"
 
 [[setting]]
 key = "voice_input.asr_token_minimax"
@@ -140,9 +163,12 @@ secret = true
 title = "识别密钥（MiniMax）"
 title_en = "Recognition key (MiniMax)"
 page = "voice"
-section = "识别"
-section_en = "Recognition"
-order = 144
+section = "服务密钥"
+section_en = "Service keys"
+order = 110
+level = "basic"
+summary = "在 MiniMax 控制台获取"
+summary_en = "From the MiniMax console"
 
 [[setting]]
 key = "voice_input.asr_token_openai"
@@ -153,9 +179,12 @@ secret = true
 title = "识别密钥（OpenAI）"
 title_en = "Recognition key (OpenAI)"
 page = "voice"
-section = "识别"
-section_en = "Recognition"
-order = 145
+section = "服务密钥"
+section_en = "Service keys"
+order = 70
+level = "basic"
+summary = "在 OpenAI 控制台获取"
+summary_en = "From the OpenAI console"
 
 [[setting]]
 key = "voice_input.asr_token_siliconflow"
@@ -166,9 +195,12 @@ secret = true
 title = "识别密钥（SiliconFlow）"
 title_en = "Recognition key (SiliconFlow)"
 page = "voice"
-section = "识别"
-section_en = "Recognition"
-order = 146
+section = "服务密钥"
+section_en = "Service keys"
+order = 80
+level = "basic"
+summary = "在 SiliconFlow 控制台获取"
+summary_en = "From the SiliconFlow console"
 
 [[setting]]
 key = "voice_input.asr_token_zhipu"
@@ -179,9 +211,12 @@ secret = true
 title = "识别密钥（智谱）"
 title_en = "Recognition key (Zhipu)"
 page = "voice"
-section = "识别"
-section_en = "Recognition"
-order = 147
+section = "服务密钥"
+section_en = "Service keys"
+order = 100
+level = "basic"
+summary = "在智谱开放平台获取"
+summary_en = "From the Zhipu platform"
 
 [[setting]]
 key = "voice_input.doubao_auth_mode"
@@ -196,9 +231,12 @@ title_en = "Doubao authentication"
 page = "voice"
 section = "豆包"
 section_en = "Doubao"
-order = 200
+order = 70
 labels = ["API Key", "旧版 App ID 与 Token"]
 labels_en = ["API Key", "Legacy App ID and token"]
+level = "advanced"
+summary = "新版 API Key，或旧版 App ID"
+summary_en = "New API key, or legacy App ID"
 
 [[setting]]
 key = "voice_input.doubao_boosting_table_id"
@@ -212,7 +250,10 @@ title_en = "Hotword table ID"
 page = "voice"
 section = "豆包"
 section_en = "Doubao"
-order = 230
+order = 100
+level = "advanced"
+summary = "控制台里建的热词表"
+summary_en = "Hotword table made in the console"
 
 [[setting]]
 key = "voice_input.doubao_enable_ddc"
@@ -226,7 +267,7 @@ title_en = "Smooth spoken disfluencies"
 page = "voice"
 section = "豆包"
 section_en = "Doubao"
-order = 260
+level = "search"
 
 [[setting]]
 key = "voice_input.doubao_enable_itn"
@@ -235,12 +276,15 @@ type = "bool"
 default = true
 scope = "service"
 secret = false
-title = "数字格式化"
-title_en = "Format numbers"
+title = "数字写成阿拉伯数"
+title_en = "Write numbers as digits"
 page = "voice"
 section = "豆包"
 section_en = "Doubao"
-order = 250
+order = 120
+level = "advanced"
+summary = "把「一百二十」写成 120"
+summary_en = "Writes spoken numbers as digits"
 
 [[setting]]
 key = "voice_input.doubao_enable_nonstream"
@@ -254,7 +298,7 @@ title_en = "Second-pass recognition"
 page = "voice"
 section = "豆包"
 section_en = "Doubao"
-order = 270
+level = "search"
 
 [[setting]]
 key = "voice_input.doubao_enable_punc"
@@ -263,12 +307,15 @@ type = "bool"
 default = true
 scope = "service"
 secret = false
-title = "标点预测"
-title_en = "Predict punctuation"
+title = "自动加标点"
+title_en = "Add punctuation"
 page = "voice"
 section = "豆包"
 section_en = "Doubao"
-order = 240
+order = 110
+level = "advanced"
+summary = "识别结果带标点"
+summary_en = "Results come with punctuation"
 
 [[setting]]
 key = "voice_input.end_sound"
@@ -280,9 +327,12 @@ secret = false
 title = "结束录音提示音"
 title_en = "Sound when recording ends"
 page = "voice"
-section = "语音"
-section_en = "Voice"
-order = 30
+section = "录音"
+section_en = "Recording"
+order = 20
+level = "advanced"
+summary = "结束时响一声"
+summary_en = "A sound when recording ends"
 
 [[setting]]
 key = "voice_input.hotkey_hold_space_lock"
@@ -294,9 +344,12 @@ secret = false
 title = "按空格锁定录音"
 title_en = "Press space to lock recording"
 page = "voice"
-section = "语音"
-section_en = "Voice"
+section = "录音"
+section_en = "Recording"
 order = 40
+level = "advanced"
+summary = "按住语音快捷键时按空格，松手继续录"
+summary_en = "Press Space while holding the voice shortcut to keep recording"
 
 [[setting]]
 key = "voice_input.language"
@@ -309,11 +362,14 @@ secret = false
 title = "识别语言"
 title_en = "Recognition language"
 page = "voice"
-section = "识别"
-section_en = "Recognition"
-order = 110
+section = "语音输入"
+section_en = "Voice input"
+order = 40
 labels = ["中文", "英文", "自动"]
 labels_en = ["Chinese", "English", "Automatic"]
+level = "basic"
+summary = "中文、英文或自动"
+summary_en = "Chinese, English or automatic"
 
 [[setting]]
 key = "voice_input.polish_endpoint"
@@ -325,9 +381,12 @@ secret = false
 title = "润色接口地址"
 title_en = "Polishing endpoint"
 page = "voice"
-section = "润色"
-section_en = "Text polishing"
-order = 320
+section = "润色细节"
+section_en = "Polishing details"
+order = 170
+level = "advanced"
+summary = "一般不用改"
+summary_en = "Usually left as is"
 
 [[setting]]
 key = "voice_input.polish_model"
@@ -339,9 +398,12 @@ secret = false
 title = "润色模型"
 title_en = "Polishing model"
 page = "voice"
-section = "润色"
-section_en = "Text polishing"
-order = 330
+section = "润色细节"
+section_en = "Polishing details"
+order = 180
+level = "advanced"
+summary = "使用服务商的哪个模型"
+summary_en = "Which model of the provider"
 
 [[setting]]
 key = "voice_input.polish_prompt_custom_1"
@@ -353,9 +415,12 @@ secret = false
 title = "润色自定义提示词 1"
 title_en = "Custom polishing prompt 1"
 page = "voice"
-section = "润色"
-section_en = "Text polishing"
-order = 360
+section = "润色细节"
+section_en = "Polishing details"
+order = 140
+level = "advanced"
+summary = "自己写润色要求"
+summary_en = "Write your own polishing instructions"
 
 [[setting]]
 key = "voice_input.polish_prompt_custom_2"
@@ -367,9 +432,12 @@ secret = false
 title = "润色自定义提示词 2"
 title_en = "Custom polishing prompt 2"
 page = "voice"
-section = "润色"
-section_en = "Text polishing"
-order = 370
+section = "润色细节"
+section_en = "Polishing details"
+order = 150
+level = "advanced"
+summary = "自己写润色要求"
+summary_en = "Write your own polishing instructions"
 
 [[setting]]
 key = "voice_input.polish_prompt_custom_3"
@@ -381,9 +449,12 @@ secret = false
 title = "润色自定义提示词 3"
 title_en = "Custom polishing prompt 3"
 page = "voice"
-section = "润色"
-section_en = "Text polishing"
-order = 380
+section = "润色细节"
+section_en = "Polishing details"
+order = 160
+level = "advanced"
+summary = "自己写润色要求"
+summary_en = "Write your own polishing instructions"
 
 [[setting]]
 key = "voice_input.polish_prompt_id"
@@ -396,11 +467,14 @@ secret = false
 title = "润色提示词"
 title_en = "Polishing prompt"
 page = "voice"
-section = "润色"
-section_en = "Text polishing"
-order = 350
+section = "润色细节"
+section_en = "Polishing details"
+order = 130
 labels = ["整理", "忠实", "中译英", "口语", "自定义 1", "自定义 2", "自定义 3"]
 labels_en = ["Tidy up", "Faithful", "Chinese to English", "Conversational", "Custom 1", "Custom 2", "Custom 3"]
+level = "advanced"
+summary = "整理、忠实、中译英或自定义"
+summary_en = "Tidy, faithful, to English, or custom"
 
 [[setting]]
 key = "voice_input.polish_provider"
@@ -414,10 +488,13 @@ title = "润色服务商"
 title_en = "Polishing provider"
 page = "voice"
 section = "润色"
-section_en = "Text polishing"
-order = 310
+section_en = "Polishing"
+order = 140
 labels = ["DeepSeek", "SiliconFlow", "OpenAI", "Groq", "MiniMax", "Moonshot", "智谱", "阿里云百炼", "火山方舟", "OpenRouter", "自定义"]
 labels_en = ["DeepSeek", "SiliconFlow", "OpenAI", "Groq", "MiniMax", "Moonshot", "Zhipu", "Alibaba Cloud Bailian", "Volcengine Ark", "OpenRouter", "Custom"]
+level = "basic"
+summary = "选用哪家 AI 整理文字"
+summary_en = "Which AI tidies the text"
 
 [[setting]]
 key = "voice_input.polish_text"
@@ -433,10 +510,13 @@ title = "文本润色"
 title_en = "Text polishing"
 page = "voice"
 section = "润色"
-section_en = "Text polishing"
-order = 300
+section_en = "Polishing"
+order = 130
 notice = "开启后，识别出的文字会发给你选的润色服务商，返回整理后的文字再上屏。密码框里不使用。"
 notice_en = "When on, recognized text is sent to the polishing provider you choose, and the tidied result is committed. Not used in password fields."
+level = "basic"
+summary = "把识别结果发给 AI 整理后上屏"
+summary_en = "Sends the result to AI to tidy it before typing"
 
 [[setting]]
 key = "voice_input.polish_thinking"
@@ -449,11 +529,11 @@ secret = false
 title = "润色思考强度"
 title_en = "Polishing reasoning effort"
 page = "voice"
-section = "润色"
-section_en = "Text polishing"
-order = 340
+section = "润色细节"
+section_en = "Polishing details"
 labels = ["关闭", "低", "高", "最高"]
 labels_en = ["Off", "Low", "High", "Maximum"]
+level = "search"
 
 [[setting]]
 key = "voice_input.polish_token_custom"
@@ -465,8 +545,11 @@ title = "润色密钥（自定义）"
 title_en = "Polishing key (custom)"
 page = "voice"
 section = "润色"
-section_en = "Text polishing"
-order = 322
+section_en = "Polishing"
+order = 250
+level = "basic"
+summary = "你自己接口的密钥"
+summary_en = "Key of your own service"
 
 [[setting]]
 key = "voice_input.polish_token_dashscope"
@@ -478,8 +561,11 @@ title = "润色密钥（阿里云百炼）"
 title_en = "Polishing key (Alibaba Cloud Bailian)"
 page = "voice"
 section = "润色"
-section_en = "Text polishing"
-order = 323
+section_en = "Polishing"
+order = 220
+level = "basic"
+summary = "在阿里云百炼控制台获取"
+summary_en = "From the Alibaba Cloud Model Studio console"
 
 [[setting]]
 key = "voice_input.polish_token_deepseek"
@@ -491,8 +577,11 @@ title = "润色密钥（DeepSeek）"
 title_en = "Polishing key (DeepSeek)"
 page = "voice"
 section = "润色"
-section_en = "Text polishing"
-order = 324
+section_en = "Polishing"
+order = 150
+level = "basic"
+summary = "在 DeepSeek 控制台获取"
+summary_en = "From the DeepSeek console"
 
 [[setting]]
 key = "voice_input.polish_token_groq"
@@ -504,8 +593,11 @@ title = "润色密钥（Groq）"
 title_en = "Polishing key (Groq)"
 page = "voice"
 section = "润色"
-section_en = "Text polishing"
-order = 325
+section_en = "Polishing"
+order = 180
+level = "basic"
+summary = "在 Groq 控制台获取"
+summary_en = "From the Groq console"
 
 [[setting]]
 key = "voice_input.polish_token_minimax"
@@ -517,8 +609,11 @@ title = "润色密钥（MiniMax）"
 title_en = "Polishing key (MiniMax)"
 page = "voice"
 section = "润色"
-section_en = "Text polishing"
-order = 326
+section_en = "Polishing"
+order = 190
+level = "basic"
+summary = "在 MiniMax 控制台获取"
+summary_en = "From the MiniMax console"
 
 [[setting]]
 key = "voice_input.polish_token_moonshot"
@@ -530,8 +625,11 @@ title = "润色密钥（Moonshot）"
 title_en = "Polishing key (Moonshot)"
 page = "voice"
 section = "润色"
-section_en = "Text polishing"
-order = 327
+section_en = "Polishing"
+order = 200
+level = "basic"
+summary = "在 Moonshot 控制台获取"
+summary_en = "From the Moonshot console"
 
 [[setting]]
 key = "voice_input.polish_token_openai"
@@ -543,8 +641,11 @@ title = "润色密钥（OpenAI）"
 title_en = "Polishing key (OpenAI)"
 page = "voice"
 section = "润色"
-section_en = "Text polishing"
-order = 328
+section_en = "Polishing"
+order = 170
+level = "basic"
+summary = "在 OpenAI 控制台获取"
+summary_en = "From the OpenAI console"
 
 [[setting]]
 key = "voice_input.polish_token_openrouter"
@@ -556,8 +657,11 @@ title = "润色密钥（OpenRouter）"
 title_en = "Polishing key (OpenRouter)"
 page = "voice"
 section = "润色"
-section_en = "Text polishing"
-order = 329
+section_en = "Polishing"
+order = 240
+level = "basic"
+summary = "在 OpenRouter 控制台获取"
+summary_en = "From the OpenRouter console"
 
 [[setting]]
 key = "voice_input.polish_token_siliconflow"
@@ -569,8 +673,11 @@ title = "润色密钥（SiliconFlow）"
 title_en = "Polishing key (SiliconFlow)"
 page = "voice"
 section = "润色"
-section_en = "Text polishing"
-order = 329
+section_en = "Polishing"
+order = 160
+level = "basic"
+summary = "在 SiliconFlow 控制台获取"
+summary_en = "From the SiliconFlow console"
 
 [[setting]]
 key = "voice_input.polish_token_volcengine"
@@ -582,8 +689,11 @@ title = "润色密钥（火山方舟）"
 title_en = "Polishing key (Volcengine Ark)"
 page = "voice"
 section = "润色"
-section_en = "Text polishing"
-order = 329
+section_en = "Polishing"
+order = 230
+level = "basic"
+summary = "在火山方舟控制台获取"
+summary_en = "From the Volcano Ark console"
 
 [[setting]]
 key = "voice_input.polish_token_zhipu"
@@ -595,8 +705,11 @@ title = "润色密钥（智谱）"
 title_en = "Polishing key (Zhipu)"
 page = "voice"
 section = "润色"
-section_en = "Text polishing"
-order = 329
+section_en = "Polishing"
+order = 210
+level = "basic"
+summary = "在智谱控制台获取"
+summary_en = "From the Zhipu console"
 
 [[setting]]
 key = "voice_input.start_sound"
@@ -608,9 +721,12 @@ secret = false
 title = "开始录音提示音"
 title_en = "Sound when recording starts"
 page = "voice"
-section = "语音"
-section_en = "Voice"
-order = 20
+section = "录音"
+section_en = "Recording"
+order = 10
+level = "advanced"
+summary = "开始时响一声"
+summary_en = "A sound when recording starts"
 
 [[setting]]
 key = "voice_input.stream_inline_preedit"
@@ -622,11 +738,12 @@ secret = false
 title = "识别中文字写入输入框"
 title_en = "Put recognized text into the field as you speak"
 page = "voice"
-section = "语音"
-section_en = "Voice"
-order = 50
-summary = "只对流式识别有效"
-summary_en = "Streaming recognition only"
+section = "录音"
+section_en = "Recording"
+order = 30
+summary = "识别中的文字先显示在输入框，只对流式识别有效"
+summary_en = "Shows words in the text field as you speak. Streaming recognition only"
+level = "advanced"
 
 [[setting]]
 key = "voice_input.voice_input"
@@ -639,8 +756,11 @@ offline = "false"
 title = "语音输入"
 title_en = "Voice input"
 page = "voice"
-section = "语音"
-section_en = "Voice"
+section = "语音输入"
+section_en = "Voice input"
 order = 10
 notice = "打开后，工具栏右端出现麦克风。只在你按下麦克风时录音。录音发给你选的识别服务商；开启文本润色时，识别出的文字再发给润色服务商。应用不保存录音。密码框里不能录音。"
 notice_en = "When on, a microphone appears at the right end of the toolbar. Audio is recorded only when you tap it. The recording is sent to the recognition provider you choose; with text polishing on, the recognized text is also sent to the polishing provider. The app does not keep recordings. Recording is unavailable in password fields."
+level = "basic"
+summary = "开启后可以说话打字"
+summary_en = "Speak to type"

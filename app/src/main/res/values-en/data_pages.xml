@@ -103,7 +103,6 @@
     <string name="backup_refill_item">%1$s (will be sent to %2$s)</string>
     <string name="secret_other_address">The address changed, enter the secret again</string>
     <string name="sync_secret_not_saved">The secret was not saved. Fill in the server address first.</string>
-    <string name="section_backup_entry">Backup and sync</string>
     <string name="data_list_separator">", "</string>
     <string name="sync_self_suffix">" (%1$s)"</string>
     <string name="windows_partly_imported">Words imported; some entries were malformed and skipped</string>
@@ -123,7 +122,6 @@
     <string name="credential_reset_confirm">Clear all saved keys and passwords? This cannot be undone.</string>
     <string name="credential_reset_done">Keys cleared. Enter them again.</string>
     <string name="credential_reset_failed">The keys could not be cleared</string>
-    <string name="section_credentials_entry">Keys</string>
     <string name="content_skins">skins</string>
     <string name="backup_step_skins">skins</string>
     <string name="backup_holds_skins">A backup holds every skin under My skins, with its photo.</string>
