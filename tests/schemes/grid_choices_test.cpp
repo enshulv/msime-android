@@ -80,9 +80,10 @@ static void locking_narrows_candidates() {
     typed(s, "64426");
     choose(s, "ni");
     choose(s, "hao");
-    CHECK_TEXT(std::string(msime_select(s, 1)), "你");
+    CHECK_TEXT(std::string(msime_select(s, 1)), "");
+    CHECK_TEXT(std::string(msime_picked_text(s)), "你");
     CHECK_TEXT(spelled(s), "hao");
-    CHECK_TEXT(std::string(msime_space(s)), "好");
+    CHECK_TEXT(std::string(msime_space(s)), "你好");
 
     typed(s, "6");
     choose(s, "ming");
