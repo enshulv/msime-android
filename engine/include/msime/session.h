@@ -67,6 +67,8 @@ class Session {
     const std::vector<Candidate> &candidates() const;
     std::string select(size_t index, std::optional<HanEdge> edge = {});
     std::string commit_raw();
+    std::string picked_text() const;
+    std::string release_picks();
     std::string space();
     std::string enter();
     std::string available_modes() const;

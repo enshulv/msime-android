@@ -8,7 +8,10 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import app.msime.android.R
 import app.msime.android.core.MsimeEngine
+import app.msime.android.engine.Departure
 import app.msime.android.engine.convertText
+import app.msime.android.engine.leave
+import app.msime.android.engine.pickedText
 import app.msime.android.handwriting.CellRecognizer
 import app.msime.android.handwriting.ESCAPE
 import app.msime.android.handwriting.HandwritingKey
@@ -48,6 +51,10 @@ fun handwritingFeature(
         { changed ->
             val watched = listOf(HANDWRITING_SIMPLIFIED, HANDWRITING_ENGLISH).map { resources.observe(it, changed) }
             AutoCloseable { watched.forEach { it.close() } }
+        },
+        finishPicked = {
+            val current = engine()
+            if (current.pickedText().isEmpty()) "" else current.leave(Departure.TEXT_INSERTED).text
         }
     )
 }
@@ -61,10 +68,11 @@ class HandwritingFeature(
     private val display: (String) -> String,
     private val recognizer: HandwritingRecognizer,
     private val worker: Executor,
-    private val watchModel: (() -> Unit) -> AutoCloseable
+    private val watchModel: (() -> Unit) -> AutoCloseable,
+    finishPicked: () -> String = { "" }
 ) : KeyboardPanel {
     private val preferences = HandwritingPreferences(settings)
-    private val host = HandwritingEditor(editor, preedit, punctuation)
+    private val host = HandwritingEditor(editor, preedit, punctuation, finishPicked)
     private val holder = FrameLayout(context)
     private var actions: KeyboardPanel.Actions? = null
     private var session: HandwritingSession? = null

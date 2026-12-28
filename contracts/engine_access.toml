@@ -136,6 +136,9 @@ LanguageModelNative = [
 ]
 LeaveNative = [
     "leave",
+    "picked",
+    "discard",
+    "typedCapitals",
 ]
 LearningNative = [
     "nativeCandidateActions",

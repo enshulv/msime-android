@@ -8,6 +8,7 @@
 #include "msime/output.h"
 #include "msime/resources/local_tables.h"
 
+#include <algorithm>
 #include <string>
 
 using namespace msime;
@@ -248,6 +249,18 @@ const char *msime_select_han(MsimeSession *session, int index, int last) {
 const char *msime_commit_raw(MsimeSession *session) {
     if (!session) return "";
     session->buffer = session->session.commit_raw();
+    return session->buffer.c_str();
+}
+
+int msime_typed_capitals(MsimeSession *session) {
+    if (!session) return 0;
+    const std::string typed(session->session.composition().view().literal());
+    return std::any_of(typed.begin(), typed.end(), [](char key) { return key >= 'A' && key <= 'Z'; }) ? 1 : 0;
+}
+
+const char *msime_picked_text(MsimeSession *session) {
+    if (!session) return "";
+    session->buffer = session->session.picked_text();
     return session->buffer.c_str();
 }
 

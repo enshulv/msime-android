@@ -13,15 +13,8 @@ data class CandidateStyle(
     val firstBackground: Boolean = false,
     val swipePaging: Boolean = true
 ) {
-    fun textSizeSp(codePoints: Int): Float {
-        val atDefaultSize = when {
-            codePoints >= 6 -> 12f
-            codePoints >= 5 -> 15f
-            codePoints >= 4 -> 17f
-            else -> DEFAULT_SIZE_SP
-        }
-        return scaledSp(atDefaultSize)
-    }
+    val textSizeSp: Float
+        get() = scaledSp(DEFAULT_SIZE_SP)
 
     fun scaledSp(atDefaultSize: Float): Float = atDefaultSize * fontSizeSp / DEFAULT_SIZE_SP
 

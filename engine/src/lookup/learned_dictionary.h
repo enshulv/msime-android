@@ -20,6 +20,7 @@ class LearnedDictionary : public Dictionary {
     uint64_t revision() const override { return base_->revision(); }
     const std::vector<const WordItem *> &lookup(const std::string &key) const override;
     const std::vector<const WordItem *> &lookup_jp(const std::string &jp) const override;
+    const std::vector<const WordItem *> &heaviest_jp(const std::string &jp) const override;
     std::vector<const WordItem *> lookup_prefix(const std::string &key, size_t limit) const override;
     std::vector<const WordItem *> lookup_raw_prefix(const std::string &prefix, size_t limit) const override;
     bool has_prefix(const std::string &prefix) const override;

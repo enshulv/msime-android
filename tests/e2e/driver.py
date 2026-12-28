@@ -141,8 +141,14 @@ def wait_for(what, probe, timeout=TIMEOUT):
         time.sleep(0.05)
 
 
+CANDIDATE_BUTTONS = ("上一页", "下一页", "展开候选")
+
+
 def _bounds(node):
     return tuple(map(int, re.findall(r"-?\d+", node.get("bounds"))))
+
+
+FORMER_TITLES = {"input.japanese_edit_by_kana": ("日语按假名编辑",)}
 
 
 def setting_title(key):
@@ -227,7 +233,6 @@ class Session:
         self.shot_dir = shot_dir
         self.prefs = prefs
         self.nonce = ""
-        self.page = 0
         self._nodes = {}
         self.layout = "qwerty"
         if prefs.get("keyboard_type", 0) != 0:
@@ -289,7 +294,6 @@ class Session:
     def start_page(self, field):
         self.nonce = uuid.uuid4().hex[:12]
         self._nodes = {}
-        self.page = 0
         for _ in range(3):
             self.device.shell(f"am start -W -f 0x10008000 -n {self.component} --es field {field} --es nonce {self.nonce}")
             top = self.device.shell("dumpsys activity activities | grep topResumedActivity", check=False)
@@ -442,7 +446,6 @@ class Session:
                 after = self.result()
             if before and after and not before["preedit"] and after["preedit"]:
                 rects = keyboard.key_rects(self.layout, self.bounds("keyboard_view", refresh=True), self.density())
-        self.page = 0
 
     def hold(self, point, move_to=None, shot=None, seconds=LONG_PRESS_SECONDS):
         x, y = (int(v) for v in point)
@@ -463,7 +466,16 @@ class Session:
         self.hold((x, y), move_to=(x + dx * distance, y + dy * distance), seconds=0)
 
     def candidate(self, index, long_press=False):
-        point = keyboard.candidate_point(self.bounds("candidate_view"), self.density(), index, self.page)
+        def cell():
+            strip = self.find(ID + "candidate_view", tree=self.dump())
+            if strip is None:
+                return None
+            cells = sorted(_bounds(node) for node in strip.iter("node")
+                           if node is not strip and node.get("content-desc") not in CANDIDATE_BUTTONS)
+            return cells[index] if index < len(cells) else None
+
+        x0, y0, x1, y1 = wait_for(f"candidate {index}", cell)
+        point = ((x0 + x1) / 2, (y0 + y1) / 2)
         self.hold(point) if long_press else self.tap_xy(point)
 
     def candidate_edge(self):
@@ -472,7 +484,6 @@ class Session:
 
     def candidate_button(self, name):
         self.tap_xy(keyboard.candidate_button(self.bounds("candidate_view"), self.density(), name))
-        self.page += {"next": 1, "prev": -1}.get(name, 0)
 
     def expanded(self, target, long_press=False):
         point = keyboard.expanded_point(self.bounds("expanded_container"), self.density(), target)
@@ -583,23 +594,25 @@ class Session:
         if not check(actual):
             raise Failure(f"stored {name}", description, actual)
 
-    def scroll_to(self, text):
+    def scroll_to(self, *texts):
         for _ in range(20):
             tree = self.dump()
-            node = self.find(text=text, tree=tree)
-            if node is not None:
-                return node
+            found = [node for node in (self.find(text=text, tree=tree) for text in texts) if node is not None]
+            if found:
+                return found[0]
             page = self.find(tree=tree)
             if page is None:
                 continue
             x0, y0, x1, y1 = _bounds(page)
             x, height = x0 + (x1 - x0) // 50, y1 - y0
             self.device.shell(f"input swipe {x} {y0 + height * 3 // 4} {x} {y0 + height // 4} 400")
-        raise Failure(f"text {text}", "on the screen", "not found after scrolling")
+        raise Failure("text " + " / ".join(texts), "on the screen", "not found after scrolling")
 
-    def open_settings(self, page, anchor=None):
+    def open_settings(self, page, anchor=None, advanced=False):
         d = self.device
         at = f" --es anchor {anchor}" if anchor else ""
+        if advanced:
+            at += " --ez advanced true"
         if not d.become_root():
             raise Failure("adb root", "root", "this device cannot run adbd as root")
         d.shell(f"am start -W -f 0x10008000 -n {SETTINGS} --es page {page}{at}")
@@ -615,9 +628,9 @@ class Session:
         self.expect_pref(storage, lambda v: v == wanted, wanted)
         self.shot(f"setting-{storage}")
 
-    def _row_switch(self, title):
+    def _row_switch(self, *titles):
         tree = self.dump()
-        label = self.find(text=title, tree=tree)
+        label = next((node for node in (self.find(text=title, tree=tree) for title in titles) if node is not None), None)
         switches = [n for n in tree.iter("node")
                     if n.get("package") == PACKAGE and n.get("class") == "android.widget.Switch"]
         if label is None or not switches:
@@ -630,8 +643,9 @@ class Session:
 
     def _flip(self, anchor, storages):
         title = setting_title(anchor)
-        self.scroll_to(title)
-        switch = wait_for(f"switch in the row of {title}", lambda: self._row_switch(title))
+        titles = (title, *FORMER_TITLES.get(anchor, ()))
+        self.scroll_to(*titles)
+        switch = wait_for(f"switch in the row of {title}", lambda: self._row_switch(*titles))
         before = self.stored_prefs()
         self._tap_node(switch)
         wait_for(f"a new value of {'/'.join(storages)}", lambda: self.stored_prefs() != before)
@@ -656,11 +670,11 @@ class Session:
                 break
         self._expect_stored(anchor, storages, wanted)
 
-    def choose_option(self, page, anchor, storages, title, labels, wanted):
+    def choose_option(self, page, anchor, storages, titles, labels, wanted):
         self.open_settings(page, anchor)
         time.sleep(2)
         for label in labels:
-            self._tap_node(self.scroll_to(title))
+            self._tap_node(self.scroll_to(*titles))
             self._nodes = {}
             self.tap_text(label)
             time.sleep(2)
