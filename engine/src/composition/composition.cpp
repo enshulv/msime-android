@@ -147,7 +147,7 @@ bool Composition::remove_last(const CompositionEdit &edit) {
         return true;
     }
     if (paged_ > 0) --paged_;
-    if (!chosen_.empty()) {
+    if (!chosen_.empty() && !chosen_.back().held) {
         undo_choice(edit.prefix);
         return true;
     }
@@ -398,7 +398,7 @@ std::string Composition::commit(const std::string &text, int consumed, std::opti
     }
     const size_t prefix = std::min(*held, static_cast<size_t>(consumed));
     const size_t length = static_cast<size_t>(consumed) - prefix;
-    chosen_.push_back({text, typed().substr(prefix, length)});
+    chosen_.push_back({text, typed().substr(prefix, length), std::nullopt});
     chosen_text_ += text;
     std::string keys = typed();
     keys.erase(prefix, length);
@@ -406,6 +406,83 @@ std::string Composition::commit(const std::string &text, int consumed, std::opti
     if (prefix == 0) segmented_ = true;
     replace_keys(keys);
     return {};
+}
+
+void Composition::hold(const std::string &text, size_t consumed, size_t dropped_tail, PickRecord record) {
+    Held held;
+    held.grid = grid_;
+    held.segmented = segmented_;
+    held.paged = paged_;
+    held.tail = typed().substr(typed().size() - dropped_tail);
+    held.record = std::move(record);
+    std::string keys = typed().substr(0, consumed);
+    consume(consumed, dropped_tail);
+    held.remaining = typed();
+    chosen_.push_back({text, std::move(keys), std::move(held)});
+    chosen_text_ += text;
+}
+
+bool Composition::undo_pick() {
+    if (chosen_.empty() || !chosen_.back().held) return false;
+    const Chosen last = std::move(chosen_.back());
+    chosen_.pop_back();
+    chosen_text_.resize(chosen_text_.size() - last.text.size());
+    const Held &held = *last.held;
+    const bool untouched = typed() == held.remaining;
+    const std::string keys = last.keys + typed() + (untouched ? held.tail : std::string());
+    restore_grid(held, last.keys.size(), untouched);
+    segmented_ = held.segmented;
+    paged_ = held.paged;
+    caret_.reset();
+    replace_keys(keys);
+    return true;
+}
+
+void Composition::restore_grid(const Held &held, size_t units, bool untouched) {
+    const bool single_only = grid_.single_only;
+    if (untouched) {
+        grid_ = held.grid;
+        grid_.single_only = single_only;
+        return;
+    }
+    std::vector<ReadingLock> locks;
+    for (const auto &lock : held.grid.locks) {
+        if (lock.start < units) locks.push_back(lock);
+    }
+    for (auto lock : grid_.locks) {
+        lock.start += units;
+        for (auto &cut : lock.removed_cuts) cut += units;
+        locks.push_back(std::move(lock));
+    }
+    grid_.locks = std::move(locks);
+    if (grid_.initial) grid_.initial_length += units;
+}
+
+std::string Composition::picked_text() const {
+    std::string out;
+    for (const auto &choice : chosen_) {
+        if (choice.held) out += choice.text;
+    }
+    return out;
+}
+
+std::vector<PickRecord> Composition::take_picks() {
+    std::vector<PickRecord> out;
+    std::string kept;
+    std::vector<Chosen> others;
+    for (auto &choice : chosen_) {
+        if (choice.held) {
+            out.push_back(std::move(choice.held->record));
+        } else {
+            kept += choice.text;
+            others.push_back(std::move(choice));
+        }
+    }
+    if (out.empty()) return out;
+    chosen_ = std::move(others);
+    chosen_text_ = std::move(kept);
+    touch();
+    return out;
 }
 
 void Composition::consume(size_t units, size_t dropped_tail) {

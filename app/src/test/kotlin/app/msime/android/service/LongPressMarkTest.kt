@@ -64,7 +64,7 @@ class LongPressMarkTest {
         return committed.joinToString("")
     }
 
-    private fun brackets(harness: ServiceHarness) = harness.pick('k' to 1, 'l' to 1, 'm' to 1, 'z' to 1)
+    private fun brackets(harness: ServiceHarness) = harness.pick('k' to 2, 'l' to 2, 'm' to 2, 'z' to 2)
 
     private fun set(key: String, value: Any) {
         val editor = settingsPreferences().edit()
@@ -77,38 +77,59 @@ class LongPressMarkTest {
 
     @Test
     fun thePopupShowsWhatWillBeTyped() {
-        assertEquals(listOf("K", "【", "{", "（"), ServiceHarness().hold('k', 0))
+        assertEquals(listOf("（", "K", "【", "{"), ServiceHarness().hold('k', 0))
     }
 
     @Test
     fun aLetterHoldOffersTheMarkPrintedOnTheKey() {
         val harness = ServiceHarness()
-        assertEquals(listOf("B", "¡", "；"), harness.hold('b', 2))
+        assertEquals(listOf("；", "B", "¡"), harness.hold('b', 0))
         assertEquals("；", harness.committed.joinToString(""))
     }
 
-    @Test
-    fun holdingTheFullStopOffersTheMarksAsTheyWillBeTyped() {
-        val harness = ServiceHarness()
-        harness.press(KeyAction.Punctuation('.'), KeyboardLayouts.ACTION_LONG_PRESS)
-        val offered = harness.menu()
-        listOf("、", "……", "——", "·", "《", "符号", "表情", "剪贴板").forEach {
-            assertTrue(offered.toString(), it in offered)
+    private fun ServiceHarness.holdFullStop(wanted: String): List<String> {
+        val keyboard = keyboard()
+        keyboard.measure(
+            View.MeasureSpec.makeMeasureSpec(411, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        )
+        keyboard.layout(0, 0, keyboard.measuredWidth, keyboard.measuredHeight)
+        val rows = (field(keyboard, "rows") as List<*>).map { it as List<*> }
+        val mark = KeyAction.Punctuation('.')
+        val row = rows.indexOfFirst { line -> line.any { (it as KeyboardLayouts.Key).action == mark } }
+        val column = rows[row].indexOfFirst { (it as KeyboardLayouts.Key).action == mark }
+        val cell = ((field(keyboard, "keyRects") as List<*>)[row] as List<*>)[column] as RectF
+        fun touch(action: Int) {
+            val event = MotionEvent.obtain(0, 0, action, cell.centerX(), cell.centerY(), 0)
+            keyboard.onTouchEvent(event)
+            event.recycle()
         }
-        harness.choose("、")
-        harness.press(KeyAction.Punctuation('.'), KeyboardLayouts.ACTION_LONG_PRESS)
-        harness.choose("……")
+        touch(MotionEvent.ACTION_DOWN)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1000))
+        val popup = keyPopup
+        val shown = (field(popup, "altItems") as Array<*>).map { it as String }
+        KeyPopup::class.java.getDeclaredField("altFocused").also { it.isAccessible = true }
+            .setInt(popup, shown.indexOf(wanted))
+        touch(MotionEvent.ACTION_UP)
+        return shown
+    }
+
+    @Test
+    fun holdingTheFullStopOffersOnlyMarksAsTheyWillBeTyped() {
+        val harness = ServiceHarness()
+        val offered = harness.holdFullStop("、")
+        assertEquals(listOf("？", "！", "，", "、", "：", "；", "……", "——", "“”", "（", "）"), offered)
+        harness.holdFullStop("……")
         assertEquals("、……", harness.committed.joinToString(""))
+        assertEquals(emptyList<String>(), harness.menu())
     }
 
     @Test
     fun withChinesePunctuationOffTheBubbleShowsAsciiMarks() {
         set(SettingKeys.AndroidChinesePunctuation.STORAGE, false)
         val harness = ServiceHarness()
-        harness.press(KeyAction.Punctuation('.'), KeyboardLayouts.ACTION_LONG_PRESS)
-        val offered = harness.menu()
+        val offered = harness.holdFullStop("?")
         assertTrue(offered.toString(), "?" in offered && "、" !in offered)
-        harness.choose("?")
         assertEquals("?", harness.committed.joinToString(""))
     }
 
@@ -122,7 +143,7 @@ class LongPressMarkTest {
     fun aLockToEnglishPunctuationWinsOverTheSwitch() {
         set(SettingKeys.InputPunctuationLock.STORAGE, "english")
         val harness = ServiceHarness()
-        assertEquals(listOf("K", "[", "{", "("), harness.hold('k', 1))
+        assertEquals(listOf("(", "K", "[", "{"), harness.hold('k', 2))
         assertEquals("[", harness.committed.joinToString(""))
     }
 
@@ -130,29 +151,29 @@ class LongPressMarkTest {
     fun fullWidthWidensTheMarks() {
         set(SettingKeys.AndroidChinesePunctuation.STORAGE, false)
         set(SettingKeys.AndroidFullWidth.STORAGE, true)
-        assertEquals("［｛", ServiceHarness().pick('k' to 1, 'k' to 2))
+        assertEquals("［｛", ServiceHarness().pick('k' to 2, 'k' to 3))
     }
 
     @Test
     fun aHeldOpeningBracketBringsItsPartnerLikeThePressedKey() {
         set("opt_paired_punctuation", true)
         val field = Editors.direct()
-        ServiceHarness(editor = field).hold('k', 1)
+        ServiceHarness(editor = field).hold('k', 2)
         assertEquals("【|】", field.marked)
     }
 
     @Test
     fun theDollarKeyAlsoOffersTheYuanSign() {
         val harness = ServiceHarness()
-        assertEquals(listOf("D", "ð", "$", "￥"), harness.hold('d', 3))
-        harness.hold('d', 2)
+        assertEquals(listOf("$", "D", "ð", "￥"), harness.hold('d', 3))
+        harness.hold('d', 0)
         assertEquals("￥$", harness.committed.joinToString(""))
     }
 
     @Test
     fun theBackquoteKeyAlsoOffersTheMiddleDot() {
         val harness = ServiceHarness()
-        assertEquals(listOf("Z", "‘", "`", "ž", "ź", "ż", "·"), harness.hold('z', 6))
+        assertEquals(listOf("`", "Z", "‘", "ž", "ź", "ż", "·"), harness.hold('z', 6))
         assertEquals("·", harness.committed.joinToString(""))
     }
 
@@ -160,8 +181,8 @@ class LongPressMarkTest {
     fun theEnglishKeyboardOffersNeitherOfThem() {
         val harness = ServiceHarness()
         harness.press(KeyAction.Language)
-        assertEquals(listOf("D", "ð", "$"), harness.hold('d', 0))
-        assertEquals(listOf("Z", "'", "`", "ž", "ź", "ż"), harness.hold('z', 0))
+        assertEquals(listOf("$", "D", "ð"), harness.hold('d', 0))
+        assertEquals(listOf("`", "Z", "'", "ž", "ź", "ż"), harness.hold('z', 0))
     }
 
     @Test
@@ -195,6 +216,6 @@ class LongPressMarkTest {
     fun whileComposingTheCandidateGoesFirstAndThenTheChineseMark() {
         val harness = ServiceHarness()
         harness.type("ni")
-        assertEquals("你【", harness.pick('k' to 1))
+        assertEquals("你【", harness.pick('k' to 2))
     }
 }

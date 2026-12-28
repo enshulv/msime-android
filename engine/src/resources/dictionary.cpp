@@ -8,6 +8,7 @@ namespace msime {
 namespace {
 
 constexpr size_t kEveryMatch = static_cast<size_t>(-1);
+constexpr size_t kHeaviestMatches = 64;
 
 int32_t clamped(int64_t weight) {
     return static_cast<int32_t>(std::min<int64_t>(weight, std::numeric_limits<int32_t>::max()));
@@ -44,6 +45,7 @@ bool Dictionary::load(const std::string &path) {
     items_.clear();
     by_key_.clear();
     by_jp_.clear();
+    by_jp_heaviest_.clear();
     by_prefix_.clear();
     by_letters_.clear();
     initial_items_.clear();
@@ -53,7 +55,8 @@ bool Dictionary::load(const std::string &path) {
 }
 
 size_t Dictionary::remembered() const {
-    return items_.size() + by_key_.size() + by_jp_.size() + by_prefix_.size() + by_letters_.size();
+    return items_.size() + by_key_.size() + by_jp_.size() + by_jp_heaviest_.size() + by_prefix_.size() +
+           by_letters_.size();
 }
 
 void Dictionary::trim() const {
@@ -61,6 +64,7 @@ void Dictionary::trim() const {
     ++revision_;
     by_key_.clear();
     by_jp_.clear();
+    by_jp_heaviest_.clear();
     by_prefix_.clear();
     by_letters_.clear();
     items_.clear();
@@ -87,6 +91,14 @@ const std::vector<const WordItem *> &Dictionary::lookup_jp(const std::string &jp
     const auto found = by_jp_.find(jp);
     if (found != by_jp_.end()) return found->second;
     return by_jp_.emplace(jp, keep(packed_.lookup_alias(jp, kEveryMatch), items_)).first->second;
+}
+
+const std::vector<const WordItem *> &Dictionary::heaviest_jp(const std::string &jp) const {
+    const auto every = by_jp_.find(jp);
+    if (every != by_jp_.end()) return every->second;
+    const auto found = by_jp_heaviest_.find(jp);
+    if (found != by_jp_heaviest_.end()) return found->second;
+    return by_jp_heaviest_.emplace(jp, keep(packed_.lookup_alias(jp, kHeaviestMatches), items_)).first->second;
 }
 
 std::vector<const WordItem *> Dictionary::lookup_prefix(const std::string &key, size_t limit) const {

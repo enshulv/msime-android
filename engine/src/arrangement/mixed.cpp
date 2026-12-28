@@ -4,6 +4,8 @@
 
 #include "msime/utf8.h"
 
+#include "msime/syllables.h"
+
 #include <algorithm>
 #include <iterator>
 #include <unordered_set>
@@ -14,6 +16,8 @@ namespace arrangement {
 namespace {
 
 constexpr size_t kSingleLetterWords = 24;
+constexpr const char *kTimeShortcut = "sj";
+constexpr size_t kAbbreviatedDatePlace = 3;
 
 enum class Role { Ordinary, Phrase, Latin, Date, DateMenu, English, Emoji, Kaomoji, Symbol, Cloud, Assisted };
 
@@ -85,6 +89,7 @@ void drop_guesses(MixedSources &sources, const MixedContext &context) {
     words.erase(std::remove_if(words.begin(), words.end(),
                                [&](const Candidate &c) {
                                    if (c.fixed_position > 0 || c.is_user) return false;
+                                   if (c.composed && !sources.latin.empty()) return true;
                                    const bool sentence = c.source == Source::Sentence;
                                    if (sentence && english_word) return true;
                                    return c.source.traits().certainty == Certainty::Guessed && latin.count(c.text) > 0;
@@ -225,7 +230,10 @@ void settle_english(Items &list, size_t at, English &english, const MixedContext
 void place_after_anchor(Items &list, MixedSources &sources, English &english, const MixedContext &context,
                         size_t page) {
     Items block;
-    if (!sources.dates.empty() && !context.date_leads) block.push_back({sources.dates.front(), Role::Date});
+    const bool abbreviated = context.input == kTimeShortcut;
+    if (!sources.dates.empty() && !context.date_leads && !abbreviated) {
+        block.push_back({sources.dates.front(), Role::Date});
+    }
     if (sources.date_menu) block.push_back({*sources.date_menu, Role::DateMenu});
     const Items cloud = tagged(std::move(sources.cloud), Role::Cloud);
     const Items second = tagged(std::move(sources.second), Role::Assisted);
@@ -240,6 +248,10 @@ void place_after_anchor(Items &list, MixedSources &sources, English &english, co
     append(block, english.lead);
     if (cloud.empty()) append(block, second);
     list.insert(position(list, anchor), block.begin(), block.end());
+    if (!sources.dates.empty() && !context.date_leads && abbreviated) {
+        list.insert(position(list, std::max(anchor + block.size(), kAbbreviatedDatePlace)),
+                    {sources.dates.front(), Role::Date});
+    }
     if (!english.lead.empty()) settle_english(list, anchor + offset, english, context, page, !sources.emoji.empty());
 }
 
@@ -248,6 +260,13 @@ size_t after_words(const Items &list) {
         return item.role == Role::Ordinary || item.role == Role::Phrase;
     });
     return static_cast<size_t>(list.rend() - word);
+}
+
+bool is_letter_variant(const std::string &text) {
+    const std::u32string chars = utf8_to_utf32(text);
+    if (chars.size() != 1) return false;
+    const char32_t ch = chars.front();
+    return (ch >= 0x2100 && ch <= 0x214F) || (ch >= 0x1D400 && ch <= 0x1D7FF);
 }
 
 void place_held_english(Items &list, const Items &held, size_t page, size_t reserved) {
@@ -458,13 +477,15 @@ std::vector<Candidate> arrange(MixedSources sources, const MixedContext &context
 
     Items group = tagged(std::move(sources.latin), Role::Latin);
     const Items symbols = tagged(std::move(sources.symbols), Role::Symbol);
-    if (!symbols.empty()) group.push_back(symbols.front());
+    const bool one_syllable = context.input.size() > 1 && is_complete_syllable(context.input);
+    const bool held_back = !symbols.empty() && (one_syllable || is_letter_variant(symbols.front().candidate.text));
+    if (!symbols.empty() && !held_back) group.push_back(symbols.front());
     place_latin_and_symbol(list, std::move(group), page);
 
     for (auto &candidate : sources.page_end)
         place_at_page_end(list, {std::move(candidate), Role::Assisted}, context, page);
 
-    append(list, symbols, 1);
+    append(list, symbols, held_back ? 0 : 1);
     place_numbered(list, std::move(sources.numbered), page, sources.literal ? 1 : 0);
 
     std::vector<Candidate> out;

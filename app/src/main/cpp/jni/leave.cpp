@@ -22,4 +22,16 @@ JNIEXPORT jobjectArray JNICALL Java_app_msime_android_engine_LeaveNative_leave(J
     return array;
 }
 
+JNIEXPORT jstring JNICALL Java_app_msime_android_engine_LeaveNative_picked(JNIEnv *env, jclass, jlong handle) {
+    return utf8_to_jstring(env, msime_picked_text(session_of(handle)));
+}
+
+JNIEXPORT void JNICALL Java_app_msime_android_engine_LeaveNative_discard(JNIEnv *, jclass, jlong handle) {
+    msime_clear(session_of(handle));
+}
+
+JNIEXPORT jboolean JNICALL Java_app_msime_android_engine_LeaveNative_typedCapitals(JNIEnv *, jclass, jlong handle) {
+    return msime_typed_capitals(session_of(handle)) ? JNI_TRUE : JNI_FALSE;
+}
+
 } // extern "C"

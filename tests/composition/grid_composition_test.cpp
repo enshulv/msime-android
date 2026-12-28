@@ -38,7 +38,8 @@ int candidate(MsimeSession *s, const std::string &text) {
 void select_text(MsimeSession *s, const std::string &text) {
     const int at = candidate(s, text);
     CHECK(at >= 0);
-    CHECK_TEXT(std::string(msime_select(s, at)), text);
+    CHECK_TEXT(std::string(msime_select(s, at)), "");
+    CHECK_TEXT(std::string(msime_picked_text(s)), text);
 }
 
 void choose(MsimeSession *s, const std::string &reading) {
@@ -60,7 +61,8 @@ void partial_commit_returns_the_caret_to_the_end(MsimeSession *s) {
     type(s, "4");
     CHECK_TEXT(spelled(s), "4264");
     CHECK(msime_backspace(s) == 1);
-    CHECK_TEXT(spelled(s), "426");
+    CHECK_TEXT(std::string(msime_picked_text(s)), "");
+    CHECK_TEXT(spelled(s), "644264");
 }
 
 void undoing_a_padded_lock_keeps_the_later_cut(MsimeSession *s) {
