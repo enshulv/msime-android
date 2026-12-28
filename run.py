@@ -405,3 +405,106 @@ elif mode == "a-26":
         clear()
         tap(*p, wait=1.0)
         shot(name)
+
+
+def vib(tag):
+    sh("dumpsys vibrator_manager | grep -iE 'uid|pkg|duration|effect|prebaked|oneshot' | tail -8")
+
+
+def timing(K, keyx, delkey):
+    """long press threshold and repeat rate, using exact-duration swipes"""
+    for ms in (150, 250, 350, 450, 600):
+        clear()
+        swipe(*K[keyx], *K[keyx], ms=ms, wait=1.5)
+        shot("hold%d" % ms)
+        note("hold%d" % ms)
+    for ms in (600, 1000, 2000):
+        clear()
+        sh("input text abcdefghijklmnopqrstuvwxyzabcdefghijklmnop")
+        time.sleep(1.5)
+        before = entry()
+        swipe(*K[delkey], *K[delkey], ms=ms, wait=1.5)
+        after = entry()
+        print("REPEAT", ms, [len(t) for t in before], [len(t) for t in after], flush=True)
+
+
+def fnkeys(K, pos, pre="womenmingtian"):
+    for name, p in pos:
+        clear()
+        typ(K, pre, "fn-" + name + "-pre", every=False)
+        if callable(p):
+            p()
+        else:
+            tap(*p, wait=1.5)
+        shot("fn-" + name)
+        note("fn-" + name)
+
+
+if mode == "a-fn":
+    basic()
+    switch(340, 1690)
+    y = 2160
+    fnkeys(KA, [("space", (540, y)), ("enter", (990, y)), ("comma", (330, y)), ("period", (750, y)), ("lang", (870, y)),
+                ("num", (235, y)), ("sym", (90, y)), ("back", lambda: sh("input keyevent BACK")),
+                ("swipe-space-l", lambda: swipe(540, y, 250, y)), ("swipe-del-l", lambda: swipe(*KA["DEL"], 500, 2005)),
+                ("swipe-up-q", lambda: swipe(*KA["q"], 54, 1530)), ("cands-swipe", lambda: swipe(900, 1544, 150, 1544))])
+    clear()
+    sh("input text helloworld")
+    time.sleep(1.5)
+    shot("cursor-pre")
+    swipe(700, y, 300, y, ms=400, wait=1.5)
+    shot("cursor-space")
+    typ(KA, "a_", "cursor-type", every=False)
+    clear()
+    sh("dumpsys vibrator_manager | tail -20")
+    tap(*KA["g"], wait=1)
+    vib("tap")
+    sh("settings get system haptic_feedback_enabled; settings get system sound_effects_enabled")
+    timing(KA, "g", "DEL")
+elif mode == "a-sp":
+    basic()
+    switch(140, 1934)
+    show("sp-kb")
+    typ(KA, "womfmktmyiqiquiifjba", "sp", every=True)
+    for w in ("an", "ee", "ou", "womfm", "aj"):
+        clear()
+        typ(KA, w, "sp-" + w, every=False)
+    clear()
+    typ(KA, "womfmktm", "sp-part", every=False)
+    tap(380, 1544, wait=2)
+    shot("sp-part-picked")
+    typ(KA, "yiqi", "sp-part-more", every=False)
+    typ(KA, "<<<<<", "sp-part-del", every=True)
+elif mode == "b-nine":
+    to_settings()
+    click_text("^9 键$")
+    time.sleep(2)
+    done()
+    reset()
+    for i in (1, 2):
+        tap(*KEYS_B["GLOBE"], wait=2)
+    K = {"1": (291, 1720), "2": (537, 1720), "3": (789, 1720), "4": (291, 1875), "5": (537, 1875), "6": (789, 1875),
+         "7": (291, 2033), "8": (537, 2033), "9": (789, 2033), "DEL": (994, 1720), "SPACE": (600, 2180)}
+    typ(K, NINE, "n", every=True)
+    tap(1015, 1573, wait=2)
+    show("n-panel")
+    reset()
+    typ(K, "9663664648426", "left", every=False)
+    tap(90, 1720, wait=2)
+    shot("left-picked")
+    tap(90, 1720, wait=2)
+    shot("left-picked2")
+    typ(K, "<<<", "left-del", every=True)
+    clear()
+    typ(K, "942", "sep-pre", every=False)
+    tap(*K["1"], wait=1)
+    typ(K, "6", "sep-post", every=False)
+    clear()
+    timing(KEYS_B, "g", "DEL") if False else None
+elif mode == "b-fn":
+    K = KEYS_B
+    clear()
+    tap(*K["g"], wait=1)
+    vib("tap")
+    sh("settings get system haptic_feedback_enabled; settings get system sound_effects_enabled")
+    timing(K, "q", "DEL")
