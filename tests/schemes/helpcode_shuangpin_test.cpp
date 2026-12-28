@@ -40,7 +40,8 @@ int main(int argc, char **argv) {
     }
     type_keys(s, "aayieK");
     CHECK(all_candidates(s) == std::vector<std::string>{"阿"});
-    CHECK(std::string(msime_select(s, 0)) == "阿");
+    CHECK(std::string(msime_select(s, 0)).empty());
+    CHECK(std::string(msime_picked_text(s)) == "阿");
     CHECK(std::string(msime_raw(s)) == "yi");
 
     type_keys(s, "nihc");
@@ -94,10 +95,12 @@ int main(int argc, char **argv) {
     CHECK(msime_reading_count(s) == 3);
 
     type_keys(s, "aayiEk");
-    CHECK(std::string(msime_select(s, position_of(s, "阿"))) == "阿");
+    CHECK(std::string(msime_select(s, position_of(s, "阿"))).empty());
+    CHECK(std::string(msime_picked_text(s)) == "阿");
     CHECK(std::string(msime_raw(s)) == "yi");
     type_keys(s, "aayiE");
-    CHECK(std::string(msime_select(s, position_of(s, "阿"))) == "阿");
+    CHECK(std::string(msime_select(s, position_of(s, "阿"))).empty());
+    CHECK(std::string(msime_picked_text(s)) == "阿");
     CHECK(std::string(msime_raw(s)) == "yi");
 
     msime_set_shuangpin(s, 3);

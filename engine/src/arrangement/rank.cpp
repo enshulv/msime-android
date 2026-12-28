@@ -1,12 +1,18 @@
 #include "arrangement/arrangement.h"
 
+#include "msime/utf8.h"
+
 #include <algorithm>
+#include <functional>
+#include <map>
 #include <unordered_set>
 
 namespace msime {
 namespace arrangement {
 
 namespace {
+
+constexpr size_t kWordsPerLength = 2;
 
 bool ranks_before(const Candidate &a, const Candidate &b) {
     if (a.whole != b.whole) return a.whole > b.whole;
@@ -35,6 +41,18 @@ void rank_candidates(std::vector<Candidate> &candidates, size_t limit) {
         deduped.push_back(std::move(candidate));
     }
     candidates = std::move(deduped);
+}
+
+void list_longer_words_first(std::vector<Candidate> &candidates) {
+    if (candidates.empty() || !(candidates.front().source == Source::Sentence)) return;
+    const auto partial = std::stable_partition(candidates.begin(), candidates.end(),
+                                               [](const Candidate &candidate) { return candidate.whole; });
+    std::map<int, size_t, std::greater<>> listed;
+    const auto rest = std::stable_partition(partial, candidates.end(), [&](const Candidate &candidate) {
+        return utf8_char_count(candidate.text) > 1 && listed[candidate.consumed_raw]++ < kWordsPerLength;
+    });
+    std::stable_sort(partial, rest,
+                     [](const Candidate &a, const Candidate &b) { return a.consumed_raw > b.consumed_raw; });
 }
 
 void limit_list(std::vector<Candidate> &candidates, size_t limit) {

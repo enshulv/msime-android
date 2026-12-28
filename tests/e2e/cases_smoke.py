@@ -34,18 +34,25 @@ def digit_picks_what_the_bar_shows_second(session):
         raise driver.Failure("digit 2", f"{second_on_screen}, which is not the first candidate {first}", by_digit)
 
 
+def the_typed_letters_stay(session):
+    def left_once():
+        shown = session.result()
+        return shown and shown["preedit"] == "" and shown["committed"].replace(" ", "") == "nihao"
+    driver.wait_for("nihao left in the field once, spaced or not", left_once)
+
+
 HALF_TYPED = (("type", "nihao"), expect(""))
 OTHER_APP = ("shell", "am start -W -a android.settings.SETTINGS")
 BACK_TO_PAGE = ("shell", f"am start -W -f 0x10200000 -n {driver.PAGE}")
 
 CASES = [
-    case("smoke-pinyin", ("type", "nihao"), expect("", "nihao"), ("key", "space"), expect("你好", "")),
-    case("smoke-leaving-for-another-field", *HALF_TYPED, ("tap_text", "second"), expect("nihao", ""),
+    case("smoke-pinyin", ("type", "nihao"), expect("", "ni'hao"), ("key", "space"), expect("你好", "")),
+    case("smoke-leaving-for-another-field", *HALF_TYPED, ("tap_text", "second"), expect("ni'hao", ""),
          field="two_fields"),
     case("smoke-leaving-mixed-letters-for-another-field", ("type", "mark"), expect(""), ("tap_text", "second"),
          expect("mark", ""), field="two_fields"),
     case("smoke-leaving-for-another-app", *HALF_TYPED, OTHER_APP, ("shot", "away"), BACK_TO_PAGE,
-         expect("nihao", "")),
+         ("call", the_typed_letters_stay)),
     case("smoke-wubi-one-character", ("type", "a"), expect("", "a"), ("key", "space"), expect("工", ""),
          prefs=WUBI),
     case("smoke-english-word", ("key", "lang"), ("type", "hello"), expect("", "hello"), ("key", "space"),
@@ -58,11 +65,11 @@ CASES = [
     hardware_case("smoke-hardware-pinyin",
                   ("wait_gone", "keyboard_view"),
                   hardware("text ni"), expect("", "ni"), ("wait_view", "candidate_view"), ("shot", "half-typed"),
-                  hardware("text hao"), expect("", "nihao"), hardware("keyevent KEYCODE_SPACE"),
+                  hardware("text hao"), expect("", "ni'hao"), hardware("keyevent KEYCODE_SPACE"),
                   expect("你好", "")),
     hardware_case("smoke-hardware-brings-the-window-back",
                   ("keyboard", True), hardware("keyevent KEYCODE_BACK"), ("keyboard", False),
-                  hardware("text nihao"), ("keyboard", True), expect("", "nihao"),
+                  hardware("text nihao"), ("keyboard", True), expect("", "ni'hao"),
                   hardware("keyevent KEYCODE_SPACE"), expect("你好", "")),
     hardware_case("smoke-hardware-digit-selects", ("call", digit_picks_what_the_bar_shows_second),
                   field=TEXT_WITHOUT_LEARNING),

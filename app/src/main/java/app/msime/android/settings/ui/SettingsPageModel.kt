@@ -2,6 +2,7 @@ package app.msime.android.settings.ui
 
 import app.msime.android.settings.SettingCatalog
 import app.msime.android.settings.SettingEntry
+import app.msime.android.settings.SettingLevel
 import app.msime.android.settings.SettingPage
 
 sealed interface PageRow {
@@ -24,12 +25,28 @@ object SettingsPageModel {
     fun sections(
         page: SettingPage,
         external: List<ExternalEntry>,
-        entries: List<SettingEntry> = SettingCatalog.entries
+        entries: List<SettingEntry> = SettingCatalog.entries,
+        advanced: Boolean = false,
+        anchor: String? = null
     ): List<Section> {
-        val settings = entries.filter { it.page == page }
-        val rows = settings.map { it.section to PageRow.Setting(it) } +
-            external.filter { it.item.page == page }.sortedBy { it.order.takeIf { order -> order != DEFAULT_ORDER } }
-                .map { it.section to PageRow.External(it) }
-        return rows.groupBy({ it.first }, { it.second }).map { Section(it.key, it.value) }
+        fun listed(level: SettingLevel, key: String) = when (level) {
+            SettingLevel.BASIC -> !advanced
+            SettingLevel.ADVANCED -> advanced
+            SettingLevel.SEARCH -> advanced && key == anchor
+        }
+        val settings = entries.filter { it.page == page && listed(it.level, it.key) }
+            .map { it.section to PageRow.Setting(it) }
+        val (leading, trailing) = external.filter { it.item.page == page && listed(it.item.level, it.item.anchor) }
+            .sortedBy { it.order }
+            .partition { it.order < 0 }
+        fun rows(of: List<ExternalEntry>) = of.map { it.section to PageRow.External(it) }
+        return (rows(leading) + settings + rows(trailing))
+            .groupBy({ it.first }, { it.second })
+            .map { Section(it.key, it.value) }
     }
+
+    fun levelOf(anchor: String?, external: List<ExternalEntry>): SettingLevel =
+        SettingCatalog.entries.firstOrNull { it.key == anchor }?.level
+            ?: external.firstOrNull { it.item.anchor == anchor }?.item?.level
+            ?: SettingLevel.BASIC
 }

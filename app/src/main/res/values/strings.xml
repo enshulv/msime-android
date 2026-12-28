@@ -160,4 +160,8 @@
     <string name="dictionary_format_english">单词&lt;Tab&gt;显示内容[&lt;Tab&gt;权重]</string>
     <string name="dictionary_format_letters">词语[&lt;Tab&gt;读音[&lt;Tab&gt;权重]]</string>
     <string name="dictionary_format_phrases">编码&lt;Tab&gt;正文[&lt;Tab&gt;权重]</string>
+    <string name="key_face_separator">分词</string>
+    <string name="key_face_retype">重输</string>
+    <string name="key_face_newline">换行</string>
+    <string name="key_face_emoji">表情</string>
 </resources>

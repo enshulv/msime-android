@@ -12,9 +12,21 @@ private object LeaveNative {
     }
 
     @JvmStatic external fun leave(handle: Long, departure: Int, highlight: Int): Array<String>
+
+    @JvmStatic external fun picked(handle: Long): String
+
+    @JvmStatic external fun discard(handle: Long)
+
+    @JvmStatic external fun typedCapitals(handle: Long): Boolean
 }
 
 class Left internal constructor(val text: String, val dropsShown: Boolean, val passesKey: Boolean, val spelled: String)
+
+fun MsimeEngine.pickedText(): String = withHandle(LeaveNative::picked)
+
+fun MsimeEngine.typedCapitals(): Boolean = withHandle(LeaveNative::typedCapitals)
+
+fun MsimeEngine.discardComposition() = withHandle(LeaveNative::discard)
 
 fun MsimeEngine.leave(departure: Departure, highlight: Int = 0): Left = withHandle {
     val (text, dropsShown, passesKey, spelled) = LeaveNative.leave(it, departure.code, highlight)

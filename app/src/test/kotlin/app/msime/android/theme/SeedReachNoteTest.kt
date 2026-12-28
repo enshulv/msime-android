@@ -35,6 +35,7 @@ class SeedReachNoteTest {
         ShadowBuild.setManufacturer(manufacturer)
         val intent = Intent(RuntimeEnvironment.getApplication(), SettingsActivity::class.java)
             .putExtra(SettingsActivity.EXTRA_PAGE, "APPEARANCE")
+            .putExtra(SettingsActivity.EXTRA_ADVANCED, true)
         val activity = Robolectric.buildActivity(SettingsActivity::class.java, intent).setup().get()
         shadowOf(Looper.getMainLooper()).idle()
         return texts(activity.window.decorView)

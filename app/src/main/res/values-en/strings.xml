@@ -160,4 +160,8 @@
     <string name="dictionary_format_english">word&lt;Tab&gt;shown text[&lt;Tab&gt;weight]</string>
     <string name="dictionary_format_letters">word[&lt;Tab&gt;reading[&lt;Tab&gt;weight]]</string>
     <string name="dictionary_format_phrases">code&lt;Tab&gt;text[&lt;Tab&gt;weight]</string>
+    <string name="key_face_separator">Split</string>
+    <string name="key_face_retype">Clear</string>
+    <string name="key_face_newline">Return</string>
+    <string name="key_face_emoji">Emoji</string>
 </resources>

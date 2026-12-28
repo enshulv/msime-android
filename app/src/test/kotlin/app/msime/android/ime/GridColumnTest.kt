@@ -26,8 +26,25 @@ class GridColumnTest {
     }
 
     @Test
-    fun englishHasNoColumn() {
-        assertFalse(column(chinese = false).shown)
+    fun theColumnListsSyllablesOnlyAndKeepsTheirPlacesInTheEngineList() {
+        val content = column(composing = true, choices = listOf("wo", "yo", "W", "X", "9", "w"))
+        assertEquals(listOf("wo", "yo", "w"), content.items)
+        assertEquals(listOf(0, 1, 5), content.picks)
+    }
+
+    @Test
+    fun pickedSyllablesStayUnderlinedUntilDeletingReachesThem() {
+        assertEquals(6, lockedReading(listOf("wo", "men"), "wo'men'ming'tian").end)
+        assertEquals(2, lockedReading(listOf("wo", "men"), "wo'me").end)
+        assertEquals(3, lockedReading(listOf("wo", "men"), "men ming").end)
+        assertEquals(0, lockedReading(listOf("wo"), "w").end)
+    }
+
+    @Test
+    fun englishKeepsTheNineKeyColumnWithEnglishMarks() {
+        assertEquals(listOf(",", ".", "?", "!", ":", "'"), column(chinese = false).items)
+        assertTrue(column(chinese = false).shown)
+        assertFalse(column(nine = false, chinese = false).shown)
     }
 
     @Test

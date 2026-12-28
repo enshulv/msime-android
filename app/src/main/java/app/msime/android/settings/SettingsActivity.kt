@@ -11,6 +11,7 @@ import android.provider.OpenableColumns
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
+import android.view.inputmethod.BaseInputConnection
 import android.widget.CompoundButton
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -94,15 +95,19 @@ class SettingsActivity : RestylingActivity() {
         toolbar.setNavigationOnClickListener { finish() }
         val document = intent.getStringExtra(EXTRA_DOCUMENT)
         val page = SettingPage.values().firstOrNull { it.name == intent.getStringExtra(EXTRA_PAGE) }
+        val advanced = intent.getBooleanExtra(EXTRA_ADVANCED, false) ||
+            SettingsPageModel.levelOf(intent.getStringExtra(EXTRA_ANCHOR), external) != SettingLevel.BASIC
         val title = when {
             document != null -> getString(DocumentPage.title(document))
+            page != null && advanced -> getString(R.string.advanced_settings)
             page != null -> titleOf(page)
             else -> getString(R.string.settings_title)
         }
         toolbar.title = display.text(title)
+        if (page != null && advanced) toolbar.subtitle = display.text(titleOf(page))
         when {
             document != null -> DocumentPage.build(this, content, document)
-            page != null -> buildPage(page)
+            page != null -> buildPage(page, advanced)
             else -> buildCategories()
         }
         display.apply(content)
@@ -129,9 +134,10 @@ class SettingsActivity : RestylingActivity() {
 
     private fun titleOf(page: SettingPage): String = resources.getStringArray(R.array.setting_pages)[page.ordinal]
 
-    private fun openPage(page: SettingPage, anchor: String? = null) {
+    private fun openPage(page: SettingPage, anchor: String? = null, advanced: Boolean = false) {
         val intent = Intent(this, SettingsActivity::class.java).putExtra(EXTRA_PAGE, page.name)
         if (anchor != null) intent.putExtra(EXTRA_ANCHOR, anchor)
+        if (advanced) intent.putExtra(EXTRA_ADVANCED, true)
         startActivity(intent)
     }
 
@@ -158,7 +164,8 @@ class SettingsActivity : RestylingActivity() {
         showCategories(list)
         fun fill() {
             list.removeAllViews()
-            val query = field.text.toString()
+            val typed = field.text.toString()
+            val query = if (finds(typed)) typed else withoutComposing(field.text)
             if (query.isBlank()) showCategories(list) else showResults(list, query)
             display.apply(list)
         }
@@ -181,9 +188,21 @@ class SettingsActivity : RestylingActivity() {
         list.addView(card)
     }
 
-    private fun showResults(list: LinearLayout, query: String) {
+    private fun matches(query: String): List<SearchItem> {
         val items = SettingsSearch.settings(LocalizedCatalog.entries(this)) + external.map { it.item }
-        val found = SettingsSearch.search(query, items) { pageText(it, display.enabled) }
+        return SettingsSearch.search(query, items) { pageText(it, display.enabled) }
+    }
+
+    private fun finds(query: String): Boolean = query.isNotBlank() && matches(query).isNotEmpty()
+
+    private fun withoutComposing(text: Editable): String {
+        val start = BaseInputConnection.getComposingSpanStart(text)
+        val end = BaseInputConnection.getComposingSpanEnd(text)
+        return if (start in 0 until end) text.removeRange(start, end).toString() else text.toString()
+    }
+
+    private fun showResults(list: LinearLayout, query: String) {
+        val found = matches(query)
         val card = Ui.card(this)
         val inner = card.getChildAt(0) as LinearLayout
         if (found.isEmpty()) {
@@ -196,8 +215,12 @@ class SettingsActivity : RestylingActivity() {
     }
 
     private fun resultRow(item: SearchItem): View {
-        val state = prerequisites.of(item.anchor)?.takeIf { it.stopped }
-        val place = titleOf(item.page)
+        val state = prerequisites.of(item).takeIf { it.stopped }
+        val place = if (item.level == SettingLevel.BASIC) {
+            titleOf(item.page)
+        } else {
+            getString(R.string.place_advanced, titleOf(item.page))
+        }
         val subtitle = state?.let { "$place\n${it.message}" } ?: place
         val row = Ui.row(this, 0, item.title, subtitle, Ui.chevron(this)) { openPage(item.page, item.anchor) }
         if (state != null) {
@@ -208,8 +231,9 @@ class SettingsActivity : RestylingActivity() {
         return row
     }
 
-    private fun buildPage(page: SettingPage) {
+    private fun buildPage(page: SettingPage, advanced: Boolean) {
         val anchor = intent.getStringExtra(EXTRA_ANCHOR)
+        val collapsing = mutableListOf<() -> Unit>()
         val rows = SettingRows(
             this,
             display,
@@ -220,26 +244,34 @@ class SettingsActivity : RestylingActivity() {
             notes = mapOf(SettingKeys.AndroidThemeSeed.KEY to ::seedReach),
             prompts = prompts,
             prerequisites = prerequisites,
-            revealed = anchor
+            revealed = anchor,
+            refreshed = { collapsing.forEach { it() } }
         )
         this.rows = rows
         val about = AboutPage(this) { startActivity(documentIntent(it)) }
-        val sections = SettingsPageModel.sections(page, external, LocalizedCatalog.entries(this))
+        val entries = LocalizedCatalog.entries(this)
+        val sections = SettingsPageModel.sections(page, external, entries, advanced, anchor)
         prompts.addRows(content)
         var target: View? = null
         fun add(title: String, extra: (LinearLayout) -> Unit = {}) {
-            content.addView(Ui.sectionHeader(this, title))
+            val header = Ui.sectionHeader(this, title)
+            content.addView(header)
             val card = card()
             extra(card)
             for (row in sections.firstOrNull { it.title == title }?.rows.orEmpty()) {
                 val (view, key) = when (row) {
                     is PageRow.Setting -> rows.add(card, row.entry) to row.entry.key
-                    is PageRow.External -> addExternal(card, row.entry) to row.entry.item.anchor
+                    is PageRow.External -> addExternal(rows, card, row.entry) to row.entry.item.anchor
                 }
                 if (key == anchor) target = view
             }
+            collapsing.add {
+                val shown = (0 until card.childCount).any { card.getChildAt(it).visibility == View.VISIBLE }
+                header.visibility = if (shown) View.VISIBLE else View.GONE
+                (card.parent as View).visibility = header.visibility
+            }
         }
-        val fixed = if (page == SettingPage.ABOUT) {
+        val fixed = if (page == SettingPage.ABOUT && !advanced) {
             listOf(
                 getString(R.string.section_help) to about::helpSection,
                 getString(R.string.section_feedback) to about::feedbackSection,
@@ -250,16 +282,43 @@ class SettingsActivity : RestylingActivity() {
         }
         for ((title, extra) in fixed) add(title, extra)
         for (section in sections) if (fixed.none { it.first == section.title }) add(section.title)
+        if (!advanced) {
+            val behind = SettingsPageModel.sections(page, external, entries, advanced = true).flatMap { it.rows }
+            if (behind.isNotEmpty()) collapsing.add(advancedEntry(page, behind))
+        }
+        collapsing.forEach { it() }
         target?.let(::highlight)
     }
 
-    private fun addExternal(card: LinearLayout, entry: ExternalEntry): View {
+    private fun advancedEntry(page: SettingPage, behind: List<PageRow>): () -> Unit {
+        val card = Ui.card(this)
+        content.addView(card)
+        val inner = card.getChildAt(0) as LinearLayout
+        return {
+            val count = behind.count { row ->
+                val state = when (row) {
+                    is PageRow.Setting -> prerequisites.of(row.entry)
+                    is PageRow.External -> prerequisites.of(row.entry.item)
+                }
+                !state.hidden
+            }
+            inner.removeAllViews()
+            val said = resources.getQuantityString(R.plurals.advanced_count, count, count)
+            val row = Ui.row(this, 0, getString(R.string.advanced_settings), said, Ui.chevron(this)) {
+                openPage(page, advanced = true)
+            }
+            inner.addView(row)
+            display.apply(inner)
+            card.visibility = if (count == 0) View.GONE else View.VISIBLE
+        }
+    }
+
+    private fun addExternal(rows: SettingRows, card: LinearLayout, entry: ExternalEntry): View {
         val item = entry.item
         val row = Ui.row(this, 0, item.title, item.summary, Ui.chevron(this)) {
             startActivity(Intent().setComponent(entry.component))
         }
-        card.addView(row)
-        return row
+        return rows.addExternal(card, item, row)
     }
 
     private fun highlight(view: View) {
@@ -332,6 +391,7 @@ class SettingsActivity : RestylingActivity() {
         const val EXTRA_PAGE = "page"
         const val EXTRA_ANCHOR = "anchor"
         const val EXTRA_DOCUMENT = "document"
+        const val EXTRA_ADVANCED = "advanced"
         private const val STATE_IMPORTING = "importing"
         private const val HIGHLIGHT_MILLIS = 1500L
         private const val UNAVAILABLE_ALPHA = 0.38f

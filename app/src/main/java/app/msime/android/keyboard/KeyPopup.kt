@@ -29,6 +29,7 @@ import app.msime.android.panels.PopupLayer
 import app.msime.android.skin.SkinDesign
 import app.msime.android.skin.opaque
 import app.msime.android.theme.ThemeManager
+import kotlin.math.abs
 
 class KeyPopup(private val overlay: PopupLayer) {
     class MenuItem(
@@ -59,6 +60,7 @@ class KeyPopup(private val overlay: PopupLayer) {
     }
 
     private var previewView: PreviewView? = null
+    private val hidePreview = Runnable { previewView?.visibility = View.GONE }
     private var altView: AltKeyboardView? = null
 
     private var altItems: Array<String>? = null
@@ -96,6 +98,7 @@ class KeyPopup(private val overlay: PopupLayer) {
 
     fun showPreview(keyRectInOverlay: RectF, main: String?, sub: String?) {
         dismissAlt()
+        previewView?.removeCallbacks(hidePreview)
         val ctx = overlay.context
         val preview = previewView ?: PreviewView(ctx).also {
             previewView = it
@@ -103,27 +106,31 @@ class KeyPopup(private val overlay: PopupLayer) {
         }
         preview.setContent(main ?: "", sub ?: "")
         val overlayW = if (overlay.width > 0) overlay.width else 1080
-        val overlayH = if (overlay.height > 0) overlay.height else 1920
-        val width = maxOf(dp(ctx, 38f), Math.round(keyRectInOverlay.width()))
-        val height = dp(ctx, 48f)
-        val cx = keyRectInOverlay.centerX()
-        var left = Math.round(cx - width / 2f)
-        left = maxOf(dp(ctx, 2f), minOf(overlayW - width - dp(ctx, 2f), left))
-        var top = Math.round(keyRectInOverlay.top) - height - dp(ctx, 4f)
-        if (top < 0) top = minOf(overlayH - height, Math.round(keyRectInOverlay.bottom) + dp(ctx, 4f))
+        val width = maxOf(dp(ctx, PREVIEW_MIN_WIDTH_DP), Math.round(keyRectInOverlay.width()) + dp(ctx, 20f))
+        val gap = dp(ctx, 2f)
+        val bottom = Math.round(keyRectInOverlay.top) - gap
+        val least = Math.round(keyRectInOverlay.height())
+        val height = bottom.coerceIn(least, maxOf(least, dp(ctx, PREVIEW_HEIGHT_DP)))
+        var left = Math.round(keyRectInOverlay.centerX() - width / 2f)
+        left = maxOf(gap, minOf(overlayW - width - gap, left))
         val lp = FrameLayout.LayoutParams(width, height)
         lp.leftMargin = left
-        lp.topMargin = maxOf(0, top)
+        lp.topMargin = maxOf(0, bottom - height)
         preview.layoutParams = lp
         preview.visibility = View.VISIBLE
         preview.invalidate()
     }
 
-    fun dismissPreview() {
-        previewView?.visibility = View.GONE
+    fun releasePreview() {
+        previewView?.postDelayed(hidePreview, PREVIEW_LINGER_MS)
     }
 
-    fun showAltKeyboard(keyRectInOverlay: RectF, items: Array<String>?) {
+    fun dismissPreview() {
+        previewView?.removeCallbacks(hidePreview)
+        hidePreview.run()
+    }
+
+    fun showAltKeyboard(keyRectInOverlay: RectF, items: Array<String>?, ranked: Boolean = false) {
         dismissPreview()
         if (items == null || items.isEmpty()) return
         dismissAlt()
@@ -136,7 +143,7 @@ class KeyPopup(private val overlay: PopupLayer) {
             altView = it
             overlay.addView(it)
         }
-        view.setItems(shown, keyRectInOverlay)
+        view.setItems(shown, keyRectInOverlay, ranked)
         view.visibility = View.VISIBLE
         view.invalidate()
     }
@@ -322,18 +329,15 @@ class KeyPopup(private val overlay: PopupLayer) {
             textPaint.color = colorPopupText
             textPaint.textAlign = Paint.Align.CENTER
             textPaint.typeface = medium ?: Typeface.DEFAULT_BOLD
-            textPaint.textSize = sp(context, 23f)
+            textPaint.textSize = minOf(dp(context, PREVIEW_TEXT_DP).toFloat(), h * 0.62f)
             val fm = textPaint.fontMetrics
-            var cy = h / 2f - (fm.ascent + fm.descent) / 2f
+            val cy = h / 2f - (fm.ascent + fm.descent) / 2f
+            canvas.drawText(main, w / 2f, cy, textPaint)
             if (sub.isNotEmpty() && main.length == 1) {
-                cy -= dp(context, 4f)
-                canvas.drawText(main, w / 2f, cy, textPaint)
                 subPaint.color = colorAltText
-                subPaint.textAlign = Paint.Align.CENTER
-                subPaint.textSize = sp(context, 10f)
-                canvas.drawText(sub, w / 2f, h - dp(context, 8f), subPaint)
-            } else {
-                canvas.drawText(main, w / 2f, cy, textPaint)
+                subPaint.textAlign = Paint.Align.RIGHT
+                subPaint.textSize = sp(context, 11f)
+                canvas.drawText(sub, w - dp(context, 6f), dp(context, 14f).toFloat(), subPaint)
             }
         }
     }
@@ -353,40 +357,51 @@ class KeyPopup(private val overlay: PopupLayer) {
             setLayerType(LAYER_TYPE_SOFTWARE, null)
         }
 
-        fun setItems(items: Array<String>, trigger: RectF) {
+        private val onRightHalf: Boolean
+            get() = triggerRect.centerX() * 2 > this@KeyPopup.overlay.width
+
+        private fun outwardFrom(under: Int): List<Int> {
+            val inward = if (onRightHalf) -1 else 1
+            return (0 until columns).sortedWith(
+                compareBy({ abs(it - under) }, { if ((it - under) * inward > 0) 0 else 1 })
+            )
+        }
+
+        private fun readingFrom(under: Int): List<Int> = if (onRightHalf) {
+            (under downTo 0) + (under + 1 until columns)
+        } else {
+            (under until columns) + (under - 1 downTo 0)
+        }
+
+        fun setItems(items: Array<String>, trigger: RectF, ranked: Boolean) {
             this.items = items
             triggerRect.set(trigger)
             val count = items.size
-            columns = minOf(count, 6)
-            rows = (count + columns - 1) / columns
-            cellW = dp(context, 42f)
-            cellH = dp(context, 42f)
             val pad = dp(context, 4f)
-            val popupW = columns * cellW + pad * 2
-            val popupH = rows * cellH + pad * 2
             val host = this@KeyPopup.overlay
             val overlayW = if (host.width > 0) host.width else 1080
-            val overlayH = if (host.height > 0) host.height else 1920
+            val room = overlayW - pad * 4
+            val widest = maxOf(1, room / dp(context, ALT_MIN_CELL_DP))
+            rows = (count + widest - 1) / widest
+            columns = (count + rows - 1) / rows
+            cellW = minOf(dp(context, 42f), room / columns)
+            cellH = dp(context, 42f)
+            val popupW = columns * cellW + pad * 2
+            val popupH = rows * cellH + pad * 2
             val cx = trigger.centerX()
-            var left = Math.round(cx - popupW / 2f)
+            val rightHalf = cx * 2 > overlayW
+            val preferred = if (rightHalf) columns - 1 else 0
+            var left = Math.round(cx - cellW * (preferred + 0.5f)) - pad
             left = maxOf(pad, minOf(overlayW - popupW - pad, left))
-            var top = Math.round(trigger.top) - popupH - pad
-            if (top < 0) top = minOf(overlayH - popupH, Math.round(trigger.bottom) + pad)
-            container.set(
-                left.toFloat(),
-                maxOf(0, top).toFloat(),
-                (left + popupW).toFloat(),
-                (maxOf(0, top) + popupH).toFloat()
-            )
+            val top = maxOf(0, Math.round(trigger.top) - popupH - pad)
+            container.set(left.toFloat(), top.toFloat(), (left + popupW).toFloat(), (top + popupH).toFloat())
+            val under = ((cx - left - pad) / cellW).toInt().coerceIn(0, columns - 1)
+            val order = if (ranked) outwardFrom(under) else readingFrom(under)
             cells.clear()
-            for (r in 0 until rows) {
-                for (c in 0 until columns) {
-                    val idx = r * columns + c
-                    if (idx >= items.size) continue
-                    val l = container.left + pad + c * cellW
-                    val t = container.top + pad + r * cellH
-                    cells.add(RectF(l, t, l + cellW, t + cellH))
-                }
+            for (idx in 0 until count) {
+                val l = container.left + pad + order[idx % columns] * cellW
+                val t = container.top + pad + (rows - 1 - idx / columns) * cellH
+                cells.add(RectF(l, t, l + cellW, t + cellH))
             }
             layoutParams = FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -402,19 +417,17 @@ class KeyPopup(private val overlay: PopupLayer) {
         fun hitTest(x: Float, y: Float): Int {
             val margin = dp(context, 24f).toFloat()
             if (x < container.left - margin || x > container.right + margin ||
-                y < container.top - margin || y > container.bottom + margin
+                y < container.top - margin || y > maxOf(container.bottom, triggerRect.bottom) + margin
             ) {
                 return OUTSIDE_CANCEL
             }
-            for (i in cells.indices) {
-                if (cells[i].contains(x, y)) return i
+            val row = y.coerceIn(container.top, container.bottom)
+            return cells.indices.minBy { index ->
+                val cell = cells[index]
+                val dx = maxOf(cell.left - x, x - cell.right, 0f)
+                val dy = maxOf(cell.top - row, row - cell.bottom, 0f)
+                dx * dx + dy * dy
             }
-            var col = Math.floor(((x - container.left - dp(context, 4f)) / cellW).toDouble()).toInt()
-            var row = Math.floor(((y - container.top - dp(context, 4f)) / cellH).toDouble()).toInt()
-            col = maxOf(0, minOf(columns - 1, col))
-            row = maxOf(0, minOf(rows - 1, row))
-            val idx = row * columns + col
-            return minOf(idx, items.size - 1)
         }
 
         override fun onDraw(canvas: Canvas) {
@@ -453,6 +466,11 @@ class KeyPopup(private val overlay: PopupLayer) {
     }
 
     private companion object {
+        private const val PREVIEW_LINGER_MS = 70L
+        const val PREVIEW_MIN_WIDTH_DP = 56f
+        const val PREVIEW_HEIGHT_DP = 60f
+        const val PREVIEW_TEXT_DP = 34f
+        const val ALT_MIN_CELL_DP = 32f
         const val OUTSIDE_CANCEL = -2
         const val RING_COLOR = 0x14000000
         const val SKIN_BOX_RADIUS_DP = 10f

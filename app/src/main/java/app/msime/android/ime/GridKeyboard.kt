@@ -11,6 +11,7 @@ import app.msime.android.core.MsimeEngine
 import app.msime.android.engine.gridCaret
 import app.msime.android.engine.gridChoices
 import app.msime.android.engine.gridSpelling
+import app.msime.android.engine.pickedText
 import app.msime.android.keyboard.ColumnFrame
 import app.msime.android.keyboard.ExpandedCandidateView
 import app.msime.android.keyboard.KeyboardLayout
@@ -18,19 +19,32 @@ import app.msime.android.keyboard.KeyboardView
 import app.msime.android.keyboard.PreeditChip
 import app.msime.android.keyboard.ReadingColumn
 
-private val IDLE_MARKS = listOf("，", "。", "？", "！", "：", "、")
+private val CHINESE_MARKS = listOf("，", "。", "？", "！", "：", "、")
+private val ENGLISH_MARKS = listOf(",", ".", "?", "!", ":", "'")
 
-class GridColumn(val shown: Boolean, val items: List<String>) {
+class GridColumn(
+    val shown: Boolean,
+    val items: List<String>,
+    val picks: List<Int> = items.indices.toList(),
+    val marks: Boolean = false
+) {
     companion object {
         private val HIDDEN = GridColumn(false, emptyList())
 
         fun of(nine: Boolean, chinese: Boolean, composing: Boolean, helpcode: Boolean, choices: () -> List<String>) =
             when {
-                !chinese -> HIDDEN
-                nine -> GridColumn(true, if (composing) choices() else IDLE_MARKS)
+                !chinese -> if (nine) marks(ENGLISH_MARKS) else HIDDEN
+                nine -> if (composing) syllables(choices()) else marks(CHINESE_MARKS)
                 composing && helpcode -> choices().let { GridColumn(it.isNotEmpty(), it) }
                 else -> HIDDEN
             }
+
+        private fun marks(marks: List<String>) = GridColumn(true, marks, marks = true)
+
+        private fun syllables(choices: List<String>): GridColumn {
+            val picks = choices.indices.filter { choices[it].all(Char::isLowerCase) }
+            return GridColumn(true, picks.map(choices::get), picks)
+        }
     }
 }
 
@@ -49,7 +63,10 @@ class GridKeyboard(
     }
 
     private var views: Views? = null
-    private var idle = true
+    private var marks = true
+    private var picks: List<Int> = emptyList()
+    private var items: List<String> = emptyList()
+    private var locked: List<String> = emptyList()
     private var singleCharacters = false
 
     override fun attached(root: View) {
@@ -69,7 +86,6 @@ class GridKeyboard(
         val layout = current.keyboard.shownLayout
         val grid = isGrid(layout)
         val composing = grid && engine().composing()
-        idle = !composing
         val content = GridColumn.of(
             nine = layout === KeyboardLayout.NINE_KEY,
             chinese = grid && chinese(),
@@ -80,12 +96,25 @@ class GridKeyboard(
         if (!composing) singleCharacters = false
         current.expanded.singleCharacters = if (composing && chinese()) singleCharacters else null
         current.frame.showsColumn = content.shown
+        marks = content.marks
+        picks = content.picks
+        items = content.items
+        if (!composing) locked = emptyList()
         current.column.show(content.items.map { ReadingColumn.Item(it, it) })
         if (composing) showCaret(current.chip)
     }
 
+    private fun lock(syllable: String) {
+        val reading = views?.chip?.getText()?.drop(readingStart()) ?: return
+        val held = lockedReading(locked, reading).syllables
+        val everySyllable = held.size == reading.split('\'', ' ').size
+        locked = (if (everySyllable) held.dropLast(1) else held) + syllable
+    }
+
     private fun pick(index: Int) {
-        if (idle) input.commit(IDLE_MARKS.getOrNull(index)) else input.chooseReading(index)
+        if (marks) return input.commit(items.getOrNull(index))
+        if (views?.keyboard?.shownLayout === KeyboardLayout.NINE_KEY) lock(items[index])
+        input.chooseReading(picks[index])
     }
 
     private fun hookTaps(current: Views) {
@@ -96,14 +125,22 @@ class GridKeyboard(
     }
 
     private fun showCaret(chip: PreeditChip) {
-        val reading = chip.getText()
-        chip.setText(reading, readingOffsetForCaret(reading, engine().gridSpelling(), engine().gridCaret()))
+        val shown = chip.getText()
+        val start = readingStart()
+        val reading = shown.drop(start)
+        val held = lockedReading(locked, reading)
+        locked = held.syllables
+        val caret = readingOffsetForCaret(reading, engine().gridSpelling(), engine().gridCaret())
+        chip.setText(shown, start + caret, if (held.end > 0) start + held.end else 0)
     }
 
     private fun tapReading(offset: Int) {
-        val reading = views?.chip?.getText() ?: return
-        input.moveCaret(caretForReadingTap(reading, offset, engine().gridSpelling()))
+        val shown = views?.chip?.getText() ?: return
+        val start = readingStart()
+        input.moveCaret(caretForReadingTap(shown.drop(start), offset - start, engine().gridSpelling()))
     }
+
+    private fun readingStart(): Int = engine().pickedText().let { if (it.isEmpty()) 0 else it.length + 1 }
 
     private fun composingGrid(): Boolean {
         val layout = views?.keyboard?.shownLayout ?: return false
