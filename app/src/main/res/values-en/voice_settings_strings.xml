@@ -11,5 +11,4 @@
     <string name="voice_querying">Fetching…</string>
     <string name="voice_models_found">%1$d models</string>
     <string name="voice_model_chosen">Now using %1$s</string>
-    <string name="section_voice">Voice</string>
 </resources>

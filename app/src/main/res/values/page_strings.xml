@@ -20,10 +20,6 @@
     <string name="home_try_hint">点这里试试水杉输入法键盘</string>
     <string name="home_start">开始使用</string>
     <string name="home_overview">支持全拼、双拼、九宫格、14 键、18 键、五笔和注音\n可以只打首字母，也能一次打一整句；常用的词会记住\n带剪贴板、符号、表情和快捷短语，打日期时间和算式也方便\n\n小技巧：\n长按字母键选符号，下滑字母键直接打出角上的符号\n长按候选词可以置顶、删除或复制；点候选栏的 ⌄ 看更多候选\n长按逗号、空格或回车有更多操作；在空格上左右滑动可以翻页或移动光标</string>
-    <string name="section_toolbar_entry">工具栏</string>
-    <string name="section_gestures_entry">手势</string>
-    <string name="section_schema_entry">输入方案</string>
-    <string name="section_helpcode_entry">辅助码</string>
     <string name="synonyms_one_handed">单手</string>
     <string name="synonyms_layouts">双拼键位</string>
     <string name="synonyms_tables">全拼辅助码方案,双拼辅助码方案,自定义辅助码,码表,辅码</string>
@@ -42,4 +38,21 @@
     <string name="setup_enable">去启用</string>
     <string name="setup_not_current">已经启用，但现在用的是别的键盘。</string>
     <string name="setup_switch">切换键盘</string>
+    <string name="advanced_settings">高级设置</string>
+    <string name="place_advanced">%1$s › 高级设置</string>
+    <plurals name="advanced_count">
+        <item quantity="other">%d 项</item>
+    </plurals>
+    <string name="entry_section_dictionaries">词库与备份</string>
+    <string name="entry_section_privacy">隐私</string>
+    <string name="entry_section_addons">剪贴板与扩展</string>
+    <string name="entry_section_schema">打字方案</string>
+    <string name="entry_section_helpcode">辅助码</string>
+    <string name="entry_section_gestures">手势与工具</string>
+    <string name="entry_section_keys">按键与手势</string>
+    <string name="entry_section_theme">主题</string>
+    <string name="entry_section_online">联网候选</string>
+    <string name="entry_section_network">网络与密钥</string>
+    <string name="entry_section_voice">语音输入</string>
+    <string name="entry_section_about">关于</string>
 </resources>
