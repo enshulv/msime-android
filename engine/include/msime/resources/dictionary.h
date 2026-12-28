@@ -70,6 +70,7 @@ class Dictionary {
     virtual const std::vector<const WordItem *> &lookup(const std::string &key) const;
     // Jianpin lookup ("nh"), ordered by descending weight.
     virtual const std::vector<const WordItem *> &lookup_jp(const std::string &jp) const;
+    virtual const std::vector<const WordItem *> &heaviest_jp(const std::string &jp) const;
     // All words whose key starts with `key` plus a syllable boundary, i.e.
     // longer words beginning with the given complete key. Ordered by weight.
     virtual std::vector<const WordItem *> lookup_prefix(const std::string &key, size_t limit = 24) const;
@@ -101,6 +102,7 @@ class Dictionary {
     mutable std::deque<WordItem> initial_items_;
     mutable Cache by_key_;
     mutable Cache by_jp_;
+    mutable Cache by_jp_heaviest_;
     mutable Cache by_prefix_;
     mutable Cache by_letters_;
     mutable Cache by_initial_;

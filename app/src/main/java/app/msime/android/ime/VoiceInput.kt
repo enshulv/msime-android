@@ -31,6 +31,9 @@ class VoiceInput(
     val micVisible: Boolean
         get() = editor().let { microphoneOffered(settings.enabled, it.password, it.composing) }
 
+    val ready: Boolean
+        get() = voiceAccess(context()) is VoiceAccess.Allowed
+
     fun micTapped() {
         if (session.state.phase == VoicePhase.RECORDING) session.finish() else start()
     }

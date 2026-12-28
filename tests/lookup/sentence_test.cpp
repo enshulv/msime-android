@@ -114,7 +114,7 @@ void one_row_covers_every_segmentation() {
     const ModelWords model = {{{"反", -2.0}, {"感", -2.0}, {"方", -2.0}, {"案", -2.0}, {"吧", -2.0}},
                               {{"反 感", -0.1}}};
     Decoder decoder(words, model);
-    CHECK(sentences(decoder.decode("fanganba", false)).size() == 2);
+    CHECK(sentences(decoder.decode("fanganba", false)).size() == 1);
     CHECK(only_sentence(decoder.decode("fanganba", true)) == "反感吧");
     CHECK(only_sentence(decoder.decode("fang'anba", true)) == "方案吧");
 }

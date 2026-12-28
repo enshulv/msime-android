@@ -54,4 +54,14 @@ bool is_complete_pinyin_input(std::string_view pinyin);
 // Returns the longest complete prefix split plus the raw tail.
 Segments split_partial_input(const std::string &pinyin, std::string *tail);
 
+struct LoosePiece {
+    enum class Kind { Syllable, Initial, Unfinished, Stray };
+    std::string text;
+    Kind kind = Kind::Syllable;
+    size_t end = 0;
+    std::string letters = {};
+};
+using LooseCut = std::vector<LoosePiece>;
+std::vector<LooseCut> loose_segmentations(std::string_view input, size_t limit = 1);
+
 } // namespace msime
