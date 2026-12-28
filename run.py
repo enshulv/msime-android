@@ -133,7 +133,7 @@ elif mode == "a-first":
         show("app%d" % i)
     sh("ime list -a -s")
 
-if mode in ("b-more", "b-9", "b-sp-x", "b-sp-z"):
+if mode in ("b-more", "b-9", "b-sp-x", "b-sp-z", "b-9k"):
     K = KEYS_B
     CHEV = (1015, 1573)
 
@@ -292,3 +292,116 @@ elif mode == "b-part":
     tap(300, 1573, wait=2)
     shot("seg-picked")
     note("seg-picked")
+
+def switch(x, y):
+    tap(390, 1520, wait=3)
+    tap(x, y, wait=4)
+
+
+KA = {}
+KA.update(grid(1689, 54, 1026, "qwertyuiop"))
+KA.update(grid(1847, 108, 972, "asdfghjkl"))
+KA.update(grid(2005, 216, 864, "zxcvbnm"))
+KA.update({"DEL": (1025, 2005), "SPACE": (540, 2160), "ENTER": (990, 2160), "SHIFT": (60, 2005)})
+NINE = "966366464842694747824432622"
+
+
+def clear():
+    field()
+    time.sleep(2)
+
+
+if mode == "a-nine":
+    basic()
+    K = KEYS_A9
+    typ(K, NINE, "n", every=True)
+    tap(997, 1544, wait=2)
+    show("n-panel")
+    swipe(540, 2000, 540, 1700)
+    shot("n-panel-scrolled")
+    clear()
+    typ(K, "96636646484" + "26", "sel", every=False)
+    tap(330, 1544, wait=2)
+    show("sel-picked2")
+    for i in (1, 2, 3, 4):
+        tap(*K["DEL"], wait=1.2)
+        shot("sel-del%d" % i)
+        note("sel-del%d" % i)
+    clear()
+    typ(K, "96636646484" + "26", "left", every=False)
+    tap(95, 1689, wait=2)
+    shot("left-picked")
+    tap(95, 1689, wait=2)
+    shot("left-picked2")
+    typ(K, "<<<", "left-del", every=True)
+    clear()
+    typ(K, "942", "sep-pre", every=False)
+    tap(*K["1"], wait=1)
+    shot("sep-1")
+    typ(K, "6", "sep-post", every=False)
+    tap(986, 1847, wait=1.5)
+    shot("retype")
+    typ(K, "96636", "sp-pre", every=False)
+    tap(*K["SPACE"], wait=2)
+    show("assoc-space")
+    tap(*K["DEL"], wait=1.5)
+    shot("assoc-del1")
+    note("assoc-del1")
+    typ(K, "96636", "ent-pre", every=False)
+    tap(*K["ENTER"], wait=2)
+    shot("ent")
+    note("ent")
+    clear()
+    typ(K, "96636", "tap-pinyin-pre", every=False)
+    tap(60, 1460, wait=1.5)
+    shot("tap-pinyin")
+    clear()
+    for k in ("DEL", "SPACE", "2", "1", "0", "LANG", "SYM", "NUM"):
+        clear()
+        if k == "DEL":
+            typ(K, "96636646484", "lpdel-pre", every=False)
+        hold(*K[k], "lp-" + k, secs=1.0)
+        note("lp-" + k)
+    clear()
+    hold(95, 1689, "lp-left", secs=1.0)
+    typ(K, "96", "swipeup-pre", every=False)
+    swipe(*K["2"], K["2"][0], K["2"][1] - 130)
+    shot("swipeup")
+elif mode == "a-26":
+    basic()
+    switch(340, 1690)
+    show("kb26")
+    typ(KA, LONG, "long", every=False, marks=(1, 2, 14, 27, 38, 66, 80, 100, 120))
+    tap(997, 1544, wait=2)
+    show("long-panel")
+    clear()
+    typ(KA, "womenmingtianyiqiquchifanba", "full", every=True)
+    clear()
+    typ(KA, "womenmingtian", "sel", every=False)
+    tap(380, 1544, wait=2)
+    show("sel-picked2")
+    for i in (1, 2, 3, 4):
+        tap(*KA["DEL"], wait=1.2)
+        shot("sel-del%d" % i)
+        note("sel-del%d" % i)
+    clear()
+    typ(KA, "zhongguo_", "as", every=False)
+    show("assoc")
+    tap(*KA["DEL"], wait=1.5)
+    shot("assoc-del1")
+    note("assoc-del1")
+    for w in ("xian", "fangan", "xianguo", "tiane", "womenmigntian", "zhegn", "nihoa", "wmmtyqqcf", "zgr", "womenmtyiqi", "nhao", "zhg", "sj", "womenming<<<gmingtian"):
+        clear()
+        typ(KA, w, w.replace("<", "_del"), every=False)
+    for k, pre in (("SPACE", ""), ("DEL", "womenmingtian"), ("q", ""), ("a", ""), ("g", ""), ("ENTER", ""), ("SHIFT", "")):
+        clear()
+        if pre:
+            typ(KA, pre, "lp-pre", every=False)
+        hold(*KA[k], "lp-" + k, secs=1.0)
+        note("lp-" + k)
+    clear()
+    hold(*KA["g"], "press-g", secs=0.05)
+    for name, p in (("gap-qw", (108, 1689)), ("gap-row12", (162, 1768)), ("gap-row23", (324, 1926)), ("left-of-a", (15, 1847)), ("right-of-l", (1065, 1847)), ("edge-q", (2, 1689))):
+        clear()
+        tap(*p, wait=1.0)
+        shot(name)

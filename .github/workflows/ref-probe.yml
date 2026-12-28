@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      matrix: {"include":[{"name":"a-explore","ref":"a","api":34,"args":"a-explore"},{"name":"b-9k","ref":"b","api":34,"args":"b-9k"},{"name":"b-part","ref":"b","api":34,"args":"b-part"}]}
+      matrix: {"include":[{"name":"a-nine","ref":"a","api":34,"args":"a-nine"},{"name":"a-26","ref":"a","api":34,"args":"a-26"},{"name":"b-9k","ref":"b","api":34,"args":"b-9k"}]}
     name: ${{ matrix.name }}
     env:
       IMG: system-images;android-${{ matrix.api }};google_apis;x86_64
