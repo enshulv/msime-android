@@ -121,6 +121,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
         features.add(OnlineSuggestions(this, { liveEngine }, privacy, settings, screen::update) { languages.mode })
         features.add(input, input.gridKeyboard)
         features.add(quickModes, screen.fieldKeypad)
+        features.add(screen.numberPage)
         hardware = HardwareInput({ engine }, editor, languages, settings, input, hardwareSurface)
         chrome = KeyboardChrome(settings, { liveEngine }, screen) { panels.softKeys }
         japanese = JapaneseSupport(this, settings, { engine }, { languages.mode }, ::toast, screen::update)

@@ -222,7 +222,7 @@ class InputController(
     fun digit(digit: Char, action: Int) {
         val swipedUp = action == KeyboardLayouts.ACTION_SWIPE_UP
         when {
-            digit == '0' -> if (swipedUp) literal("0") else space()
+            digit == '0' -> if (swipedUp || !engine().composing()) literal("0") else space()
 
             swipedUp -> literal(digit.toString())
 
@@ -401,7 +401,7 @@ class InputController(
     fun delete(action: Int) {
         if (closed) return
         if (!engine().composing()) {
-            erase()
+            if (action != KeyboardLayouts.ACTION_SWIPE_LEFT) erase()
             return
         }
         if (action == KeyboardLayouts.ACTION_SWIPE_LEFT) {
@@ -415,7 +415,7 @@ class InputController(
     fun typedWithoutEngine(key: KeyAction, gesture: Int): Boolean {
         when {
             key is KeyAction.Direct -> editor.commit(key.char.toString())
-            key == KeyAction.Delete -> editor.deleteCharacter()
+            key == KeyAction.Delete && gesture != KeyboardLayouts.ACTION_SWIPE_LEFT -> editor.deleteCharacter()
             gesture != KeyboardLayouts.ACTION_TAP -> return false
             key == KeyAction.Space -> editor.commit(" ")
             key == KeyAction.Enter -> editor.enter()
@@ -430,6 +430,15 @@ class InputController(
         if (before == null) return forgetRecords()
         engine().punctuationDeleted(before)
         written()
+    }
+
+    fun retype() {
+        if (engine().composing()) {
+            engine().leave(Departure.CANCELLED)
+            host.refresh()
+        } else if (EditorTraits.takesNewline(editor.inputType)) {
+            commit("\n")
+        }
     }
 
     fun enter() {
