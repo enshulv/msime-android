@@ -11,6 +11,7 @@ import app.msime.android.core.MsimeEngine
 import app.msime.android.keyboard.CandidateStyle
 import app.msime.android.keyboard.CandidateView
 import app.msime.android.keyboard.ExpandedCandidateView
+import app.msime.android.keyboard.TopArea
 import app.msime.android.keyboard.TopRowHeight
 import app.msime.android.panels.ToolbarEditorView
 import app.msime.android.settings.CandidateStyleSettings
@@ -85,9 +86,9 @@ class KeyboardChrome(
             metrics.heightPixels,
             metrics.density
         )
-        val topStrip: View = root.findViewById(R.id.top_strip)
-        topStrip.layoutParams = topStrip.layoutParams.apply { height = rowHeight }
-        root.findViewById<ToolbarEditorView>(R.id.toolbar_editor).rowHeight = rowHeight
+        val top: TopArea = root.findViewById(R.id.top_area)
+        top.rowHeight = rowHeight
+        root.findViewById<ToolbarEditorView>(R.id.toolbar_editor).rowHeight = top.fullHeight
     }
 
     private fun applyCandidateStyle(root: View) {

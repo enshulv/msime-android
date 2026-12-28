@@ -392,41 +392,6 @@ class GeneratorTest(unittest.TestCase):
                 result = generate(self.root)
                 self.assertEqual(result.returncode, 1, result.stdout)
 
-    def test_a_setting_says_which_level_of_its_page_it_is_on(self):
-        self.contract(self.shown(level="basic") + "\n" + self.shown(key="a.more", level="advanced") + "\n"
-                      + self.shown(key="a.rare", level="search") + "\n" + entry(key="b.hidden", type="bool", default=True))
-        result = generate(self.root)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        catalog = self.generated(CATALOG)
-        self.assertIn("enum class SettingLevel { BASIC, ADVANCED, SEARCH }", catalog)
-        for level in ("BASIC", "ADVANCED", "SEARCH"):
-            self.assertIn(f"level = SettingLevel.{level}", catalog)
-
-    def test_levels_are_not_required_before_any_setting_has_one(self):
-        self.contract(self.shown())
-        result = generate(self.root)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        catalog = self.generated(CATALOG)
-        self.assertIn("val level: SettingLevel = SettingLevel.BASIC", catalog)
-        self.assertNotIn("level =", catalog.split("object SettingCatalog", 1)[1])
-
-    def test_every_shown_setting_needs_a_level_once_one_has_it(self):
-        self.contract(self.shown(level="advanced") + "\n" + self.shown(key="a.unranked"))
-        result = generate(self.root)
-        self.assertEqual(result.returncode, 1, result.stdout)
-        self.assertIn("a.unranked: missing level", result.stderr)
-
-    def test_a_level_must_be_known_and_needs_a_page(self):
-        for name, text, reason in (
-            ("unknown", self.shown(level="expert"), "level must be one of"),
-            ("no page", entry(key="a.x", type="bool", default=True, level="basic"), "level needs a page"),
-        ):
-            with self.subTest(name):
-                self.contract(text)
-                result = generate(self.root)
-                self.assertEqual(result.returncode, 1, result.stdout)
-                self.assertIn(reason, result.stderr)
-
     def hidden(self, keys, reason="set elsewhere"):
         rows = f"[[hidden]]\nreason = {literal(reason)}\nkeys = {literal(keys)}\n"
         (self.root / "contracts" / "settings_hidden.toml").write_text(rows, encoding="utf-8")

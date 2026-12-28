@@ -369,7 +369,7 @@ class ServiceWiringContrastTest {
             "Space tap: screen=  raw= shown=toolbar+keys layout=qwerty shift=false lang=0 pop" +
                 "up= panelText=菜单,收起,最近使用,表情 edits=commitText  ",
             "Space long: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 pop" +
-                "up=切换为英文,剪贴板,表情,符号,收起键盘,设置 panelText=菜单,收起,最近使用,表情 edits=",
+                "up= panelText=菜单,收起,最近使用,表情 edits=",
             "Space left: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 pop" +
                 "up= panelText=菜单,收起,最近使用,表情 edits=key 21",
             "Space right: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 po" +
@@ -562,7 +562,7 @@ class ServiceWiringContrastTest {
             "Space tap: screen=你 raw= shown=toolbar+keys layout=qwerty shift=false lang=0 pop" +
                 "up= panelText=菜单,收起,最近使用,表情 edits=commitText 你",
             "Space long: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=false lang=" +
-                "0 popup=切换为英文,剪贴板,表情,符号,收起键盘,设置 panelText=菜单,收起,最近使用,表情 edits=",
+                "0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Space left: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=false lang=" +
                 "0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Space right: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=false lang" +

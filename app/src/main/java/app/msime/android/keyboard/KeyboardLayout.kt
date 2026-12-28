@@ -13,7 +13,8 @@ class KeyboardLayout(
     val rowGapDp: Float,
     val columns: Int,
     val heightDp: Float,
-    val cornerHints: Boolean
+    val cornerHints: Boolean,
+    val columnRows: Int = Int.MAX_VALUE
 ) {
     fun place(
         rows: List<List<KeyboardLayouts.Key>>,
@@ -21,21 +22,25 @@ class KeyboardLayout(
         width: Float,
         height: Float,
         density: Float,
-        gapBetweenRowsDp: Float = rowGapDp
+        gapBetweenRowsDp: Float = rowGapDp,
+        leading: Float = 0f
     ) {
         val side = sideInsetDp * density
         val columnGap = columnGapDp * density
         val rowGap = gapBetweenRowsDp * density
-        val unit = if (columns > 0) (width - side * 2 - columnGap * (columns - 1)) / columns else 0f
-        val rowHeight = (height - rowGap * (rows.size - 1)) / maxOf(1, rows.size)
+        val rowHeight = rowHeight(rows.size, height, rowGap)
         for (r in rows.indices) {
             val row = rows[r]
             val y = r * (rowHeight + rowGap)
+            val start = if (r < columnRows) leading else 0f
+            val room = width - start
+            val unit = if (columns > 0) (room - side * 2 - columnGap * (columns - 1)) / columns else 0f
             var totalWeight = 0f
             for (key in row) totalWeight += key.weight
-            val inner = width - side * 2 - columnGap * (row.size - 1)
+            val inner = room - side * 2 - columnGap * (row.size - 1)
             val rowUnit = minOf(unit, inner / totalWeight)
-            var x = if (columns > 0) (width - (rowUnit * totalWeight + columnGap * (row.size - 1))) / 2f else side
+            val centred = (room - (rowUnit * totalWeight + columnGap * (row.size - 1))) / 2f
+            var x = start + if (columns > 0) centred else side
             for (c in row.indices) {
                 val keyWidth = if (columns > 0) rowUnit * row[c].weight else inner * row[c].weight / totalWeight
                 cells[r][c].set(x, y, x + keyWidth, y + rowHeight)
@@ -43,6 +48,12 @@ class KeyboardLayout(
             }
         }
     }
+
+    fun columnReach(rowCount: Int, height: Float, rowGap: Float): Float =
+        columnRows * (rowHeight(rowCount, height, rowGap) + rowGap) - rowGap
+
+    private fun rowHeight(rowCount: Int, height: Float, rowGap: Float) =
+        (height - rowGap * (rowCount - 1)) / maxOf(1, rowCount)
 
     companion object {
         private const val ROW_HEIGHT_DP = 50f
@@ -55,7 +66,7 @@ class KeyboardLayout(
 
         val JIS = KeyboardLayout(KeyboardLayouts::jis, 4f, 3f, 8f, 12, 270f, false)
 
-        val NINE_KEY = compact(KeyboardLayouts::nineKey)
+        val NINE_KEY = standardRows(KeyboardLayouts::nineKey, 6f, 12f, 0, false, columnRows = 3)
 
         val ZHUYIN = compact(KeyboardLayouts::zhuyin)
 
@@ -84,11 +95,12 @@ class KeyboardLayout(
             sideInsetDp: Float,
             rowGapDp: Float,
             columns: Int,
-            cornerHints: Boolean
+            cornerHints: Boolean,
+            columnRows: Int = Int.MAX_VALUE
         ): KeyboardLayout {
             val count = rows().size
             val heightDp = count * ROW_HEIGHT_DP + (count - 1) * rowGapDp
-            return KeyboardLayout(rows, sideInsetDp, 6f, rowGapDp, columns, heightDp, cornerHints)
+            return KeyboardLayout(rows, sideInsetDp, 6f, rowGapDp, columns, heightDp, cornerHints, columnRows)
         }
     }
 }

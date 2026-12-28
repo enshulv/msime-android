@@ -37,9 +37,11 @@ class ColumnFrame @JvmOverloads constructor(context: Context, attrs: AttributeSe
             keys.measure(widthMeasureSpec, getChildMeasureSpec(heightMeasureSpec, 0, keys.layoutParams.height))
             height = keys.measuredHeight
         }
+        val room = keys.columnBounds(width, height)
+        column.cornerRadiusPx = keys.columnCornerRadius
         column.measure(
-            MeasureSpec.makeMeasureSpec(Math.round(width * keys.leadingFraction), MeasureSpec.EXACTLY),
-            MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY)
+            MeasureSpec.makeMeasureSpec(maxOf(0, room.width()), MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(maxOf(0, room.height()), MeasureSpec.EXACTLY)
         )
         setMeasuredDimension(width, height)
     }
@@ -47,6 +49,7 @@ class ColumnFrame @JvmOverloads constructor(context: Context, attrs: AttributeSe
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         val height = bottom - top
         keyboard.layout(0, 0, right - left, height)
-        column.layout(0, 0, column.measuredWidth, height)
+        val room = keyboard.columnBounds(right - left, height)
+        column.layout(room.left, room.top, room.left + column.measuredWidth, room.top + column.measuredHeight)
     }
 }

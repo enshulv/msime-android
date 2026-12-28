@@ -118,8 +118,7 @@ class KeyboardScreen(
     }
 
     fun computeInsets(outInsets: InputMethodService.Insets) {
-        val menuOpen = popup?.isMenuShowing == true
-        WindowInsetsRules.reportKeyboard(outInsets, preeditChip, root, menuOpen)
+        WindowInsetsRules.reportKeyboard(outInsets, root)
     }
 
     fun readLayoutChoice() {
@@ -150,6 +149,7 @@ class KeyboardScreen(
     fun applyKeyboardLayout() {
         val keyboard = keyboard ?: return
         keyboard.setEnterIcon(EditorTraits.enterIcon(service.currentInputEditorInfo))
+        keyboard.setNewlineAllowed(EditorTraits.takesNewline(service.currentInputEditorInfo?.inputType ?: 0))
         val zhuyin = ready() && engine()!!.zhuyinActive()
         keyboard.setLayout(
             quickModes.layout()
