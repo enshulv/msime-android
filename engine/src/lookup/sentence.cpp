@@ -6,6 +6,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
+#include <utility>
 
 namespace msime {
 
@@ -22,7 +24,6 @@ constexpr double kSyllableBonus = 2.0;
 constexpr double kWordCost = 9.0;
 constexpr double kSentenceLevel = 7.0;
 constexpr std::chrono::milliseconds kGuard{100};
-constexpr const char *kBadge = "〔Trigram〕";
 
 struct Path {
     double score = 0;
@@ -67,6 +68,7 @@ struct Sentence {
     Candidate row;
     double score = 0;
     int words = 0;
+    size_t syllables = 0;
 };
 
 } // namespace
@@ -85,6 +87,7 @@ struct SentenceSearch::Impl {
     bool expired = false;
     std::vector<std::vector<Sentence>> heuristic;
     std::vector<Sentence> modelled;
+    size_t fewest_syllables = std::numeric_limits<size_t>::max();
 
     Impl(const Dictionary &d, const DecodeOptions &options)
         : dict(d), show_next(options.sentence_show_next), bonus(options.sentence_bonus), badge(options.sentence_badge),
@@ -164,6 +167,34 @@ struct SentenceSearch::Impl {
             [&](const Path &path) { return dict.withdrawn(path.key, path.text); });
     }
 
+    std::vector<Word> spanned(const SpanWords &words, size_t first, size_t count) const {
+        std::vector<Word> out;
+        for (auto &word : words(first, count)) {
+            const double rare =
+                rare_reading_penalty(utf8_char_count(word.text), word.weight, dict.syllable_weight(word.key));
+            out.push_back({std::move(word.text), word.weight, rare, std::move(word.key)});
+        }
+        return out;
+    }
+
+    std::optional<LikelySentence> heaviest(size_t length, const SpanWords &words) {
+        const auto paths = walk(
+            length, Path{}, [&](size_t first, size_t count) { return spanned(words, first, count); },
+            [](const std::vector<Path> &from, std::vector<Path> &to, const Word &word) {
+                const double score = heuristic_score(word);
+                for (const auto &path : from) {
+                    Path next{path.score + score,
+                              path.text + word.text,
+                              path.words + 1,
+                              {},
+                              path.key.empty() ? word.key : path.key + "'" + word.key};
+                    keep(to, std::move(next), 1, false);
+                }
+            });
+        if (paths.empty()) return std::nullopt;
+        return LikelySentence{paths.front().text, paths.front().key, paths.front().score};
+    }
+
     bool out_of_time() {
         if (!expired && clock() > deadline) {
             expired = true;
@@ -217,7 +248,7 @@ struct SentenceSearch::Impl {
             row.score = rank;
             row.consumed_raw = raw_length;
             row.weight = static_cast<int32_t>((rank - bonus - kSentenceLevel) * 1000);
-            out.push_back({std::move(row), path.score, path.words});
+            out.push_back({std::move(row), path.score, path.words, split_key(key).size()});
         }
         return out;
     }
@@ -296,13 +327,18 @@ struct SentenceSearch::Impl {
         auto emit = [&](const Sentence *sentence) {
             if (!sentence) return;
             rows.push_back(sentence->row);
-            if (badge) rows.back().annotation = kBadge;
+            if (badge) rows.back().annotation = kSentenceBadge;
         };
-        if (!model || expired) {
+        if (show_next && (!model || expired)) {
             for (const auto &ordered : heuristic) emit(choose(ordered, listed));
             return rows;
         }
-        const std::vector<Sentence> ordered = best_first();
+        std::vector<Sentence> ordered = best_first();
+        if (!model || expired) {
+            ordered.erase(std::remove_if(ordered.begin(), ordered.end(),
+                                         [&](const Sentence &s) { return s.syllables > fewest_syllables; }),
+                          ordered.end());
+        }
         const Sentence *best = choose(ordered, listed);
         if (best && !listed(best->row.text)) emit(best);
         return rows;
@@ -315,6 +351,7 @@ SentenceSearch::SentenceSearch(const Dictionary &dict, const DecodeOptions &opti
 SentenceSearch::~SentenceSearch() = default;
 
 void SentenceSearch::add(const Segments &syllables, int raw_length, const std::vector<SentenceWord> &extra) {
+    impl_->fewest_syllables = std::min(impl_->fewest_syllables, syllables.size());
     if (syllables.size() >= 2) impl_->add(syllables, raw_length, extra);
 }
 
@@ -333,6 +370,18 @@ std::optional<LikelySentence> SentenceSearch::most_likely(size_t length, const S
             out.push_back({std::move(word.text), word.weight, 0, std::move(word.key)});
         return out;
     }));
+}
+
+std::optional<LikelySentence> SentenceSearch::compose(size_t length, const SpanWords &words) {
+    if (impl_->model && !impl_->expired) {
+        auto found = impl_->best(
+            impl_->model_walk(length, [&](size_t first, size_t count) { return impl_->spanned(words, first, count); }));
+        if (found) return found;
+    }
+    const bool expired = std::exchange(impl_->expired, false);
+    auto found = impl_->heaviest(length, words);
+    impl_->expired = expired;
+    return found;
 }
 
 bool SentenceSearch::timed_out() const {

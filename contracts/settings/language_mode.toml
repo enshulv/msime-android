@@ -16,9 +16,9 @@ cpp_type = "JapanesePreeditStyle"
 page = "language"
 section = "日语"
 section_en = "Japanese"
-order = 42
 labels = ["键入字母", "分段", "假名"]
 labels_en = ["Typed letters", "Segmented", "Kana"]
+level = "search"
 
 [[setting]]
 key = "input.japanese_edit_by_kana"
@@ -29,15 +29,16 @@ scope = "engine"
 effect = "requery"
 secret = false
 windows_default = true
-title = "日语按假名编辑"
-title_en = "Edit Japanese by kana"
+title = "按假名退格"
+title_en = "Delete kana by kana"
 member = "japanese_edit_by_kana"
 page = "language"
 section = "日语"
 section_en = "Japanese"
-order = 43
-summary = "退格和移动光标按假名为单位"
-summary_en = "Backspace and cursor movement work kana by kana"
+order = 100
+summary = "退格和移动光标一次一个假名"
+summary_en = "Backspace and cursor move one kana at a time"
+level = "advanced"
 
 [[setting]]
 key = "input.japanese_inline_style"
@@ -57,9 +58,9 @@ cpp_type = "JapanesePreeditStyle"
 page = "language"
 section = "日语"
 section_en = "Japanese"
-order = 41
 labels = ["键入字母", "分段", "假名"]
 labels_en = ["Typed letters", "Segmented", "Kana"]
+level = "search"
 
 [[setting]]
 key = "input.japanese_schema"
@@ -79,9 +80,12 @@ cpp_type = "JapaneseSchema"
 page = "language"
 section = "日语"
 section_en = "Japanese"
-order = 40
+order = 90
 labels = ["罗马字", "JIS 假名"]
 labels_en = ["Romaji", "JIS kana"]
+level = "advanced"
+summary = "罗马字或 JIS 假名"
+summary_en = "Romaji or JIS kana"
 
 [[setting]]
 key = "input.japanese_dictionary_hinted"
@@ -103,14 +107,15 @@ scope = "app"
 secret = false
 title = "日语罗马音输入"
 title_en = "Japanese romaji input"
-summary = "下载日语词典后出汉字候选，否则只出假名"
-summary_en = "Kanji candidates need the Japanese dictionary; without it only kana"
+summary = "开着时打罗马字出日语"
+summary_en = "Type romaji to get Japanese"
 page = "language"
-section = "输入方案"
-section_en = "Input scheme"
-order = 40
+section = "日语"
+section_en = "Japanese"
+order = 80
 labels = ["中文", "日语"]
 labels_en = ["Chinese", "Japanese"]
+level = "advanced"
 
 [[setting]]
 key = "input.default_ime_mode"
@@ -123,11 +128,14 @@ secret = false
 title = "默认中英文"
 title_en = "Default language"
 page = "language"
-section = "输入方案"
-section_en = "Input scheme"
-order = 220
+section = "打字方案"
+section_en = "Typing scheme"
+order = 10
 labels = ["中文", "英文"]
 labels_en = ["Chinese", "English"]
+level = "advanced"
+summary = "键盘弹出时先用中文还是英文"
+summary_en = "Chinese or English when the keyboard appears"
 
 [[setting]]
 key = "input.ime_mode_scope"
@@ -142,11 +150,14 @@ default_reason = "已发布版本为全局记忆"
 title = "中英文状态范围"
 title_en = "Remember Chinese or English"
 page = "language"
-section = "输入方案"
-section_en = "Input scheme"
-order = 230
+section = "打字方案"
+section_en = "Typing scheme"
+order = 20
 labels = ["每个应用分别记", "全局共用"]
 labels_en = ["Per app", "Everywhere"]
+level = "advanced"
+summary = "每个应用分别记，还是所有应用共用"
+summary_en = "Remember per app, or share across apps"
 
 [[setting]]
 key = "input.vim_mode_apps"
