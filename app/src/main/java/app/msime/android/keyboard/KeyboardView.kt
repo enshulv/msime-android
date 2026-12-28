@@ -41,6 +41,7 @@ class KeyboardView : View {
     interface Listener {
         fun onKey(key: KeyboardLayouts.Key, action: Int)
         fun onHeightChanged()
+        fun onHoldReleased(key: KeyboardLayouts.Key, cancelled: Boolean) {}
     }
 
     private var colorBg = 0
@@ -110,6 +111,8 @@ class KeyboardView : View {
     var languageBadge = "中"
         private set
     private var composingChinese = false
+    private var newlineAllowed = false
+    private var columnReach = 0f
     private var swipeTable = SwipeTable(emptyMap())
     private var chinesePunctuation = true
     private var fullWidth = false
@@ -141,7 +144,6 @@ class KeyboardView : View {
     private var keyboardHeightPercent = 0
 
     private var compactRows = false
-    private var rowReach = 0f
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private val longPressRunnable = Runnable {
@@ -302,6 +304,29 @@ class KeyboardView : View {
         }
     }
 
+    fun setNewlineAllowed(allowed: Boolean) {
+        if (newlineAllowed != allowed) {
+            newlineAllowed = allowed
+            spoken.changed()
+            invalidate()
+        }
+    }
+
+    fun columnBounds(width: Int, height: Int): Rect {
+        val right = Math.round(width * leadingFraction)
+        if (layout.columnRows >= rows.size) return Rect(0, 0, right, height)
+        val reach = layout.columnReach(rows.size, height - dp(BOTTOM_INSET_DP), rowGap())
+        return Rect(
+            Math.round(dp(layout.sideInsetDp) + keyHMarginPx),
+            Math.round(keyVMarginPx),
+            right,
+            Math.round(reach - keyVMarginPx)
+        )
+    }
+
+    val columnCornerRadius: Float
+        get() = if (layout.columnRows >= rows.size) 0f else keyRadiusPx
+
     fun setEnterIcon(icon: String?) {
         val next = icon ?: "enter"
         if (next != enterIcon) {
@@ -363,14 +388,15 @@ class KeyboardView : View {
 
     private fun layoutRects(w: Int, h: Int) {
         val usableH = h - dp(BOTTOM_INSET_DP)
-        val leading = w * leadingFraction
         compactRows = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        val rowGapDp = if (compactRows) LANDSCAPE_ROW_GAP_DP else layout.rowGapDp
-        rowReach = if (compactRows) dp(rowGapDp) / 2f else 0f
-        layout.place(rows, keyRects, w - leading, usableH, dp(1f), rowGapDp)
-        for (row in keyRects) {
-            for (cell in row) cell.offset(leading, 0f)
-        }
+        val gap = rowGap()
+        layout.place(rows, keyRects, w.toFloat(), usableH, dp(1f), gap / dp(1f), w * leadingFraction)
+        columnReach = if (layout.columnRows >= rows.size) h.toFloat() else layout.columnReach(rows.size, usableH, gap)
+    }
+
+    private fun rowGap(): Float {
+        val sideways = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        return dp(if (sideways) LANDSCAPE_ROW_GAP_DP else layout.rowGapDp)
     }
 
     private fun appearanceRect(cell: RectF, out: RectF): RectF {
@@ -467,11 +493,16 @@ class KeyboardView : View {
             return
         }
         if ("shift" == key.icon && composingChinese) {
-            textPaint.color = functionText
-            textPaint.typeface = regularTypeface
-            textPaint.textSize = sp(22f)
-            val sfm = textPaint.fontMetrics
-            drawLabel(canvas, "词", drawRect.centerX(), drawRect.centerY() - (sfm.ascent + sfm.descent) / 2f, textPaint)
+            drawCentred(canvas, separatorFace(), drawRect, functionText, 16f)
+            return
+        }
+        if (key.action == KeyAction.Retype) {
+            val ink = if (responds(key)) functionText else ColorUtils.setAlphaComponent(functionText, DISABLED_ALPHA)
+            drawCentred(canvas, retypeFace(), drawRect, ink, 16f)
+            return
+        }
+        if (namesLetters(key)) {
+            drawLetterGroup(canvas, key, drawRect, textColor)
             return
         }
         if (key.icon.isNotEmpty() && !circle && !namesLanguage(key)) {
@@ -513,7 +544,9 @@ class KeyboardView : View {
             drawLabel(canvas, hint(key), cx, cy + dp(SUB_LABEL_BASELINE_DP) - lift, subPaint)
         } else {
             var textSize = 26f
-            if ("?123" == key.label) {
+            if (key.action == KeyAction.Digit('0')) {
+                textSize = 22f
+            } else if ("?123" == key.label) {
                 textSize = 18f
             } else if (isSpace) {
                 textSize = 13f
@@ -527,6 +560,44 @@ class KeyboardView : View {
             drawLabel(canvas, label, cx, cy - (fm.ascent + fm.descent) / 2f, textPaint)
         }
     }
+
+    private fun drawCentred(canvas: Canvas, label: String, rect: RectF, ink: Int, size: Float) {
+        textPaint.color = ink
+        textPaint.typeface = regularTypeface
+        textPaint.textSize = sp(size)
+        val fm = textPaint.fontMetrics
+        drawLabel(canvas, label, rect.centerX(), rect.centerY() - (fm.ascent + fm.descent) / 2f, textPaint)
+    }
+
+    private fun drawLetterGroup(canvas: Canvas, key: KeyboardLayouts.Key, rect: RectF, ink: Int) {
+        subPaint.color = colorSub
+        subPaint.typeface = regularTypeface
+        subPaint.textSize = sp(11f)
+        drawCorner(canvas, key.label, rect)
+        val size = when {
+            key.action != KeyAction.Digit('1') -> 20f
+            composingChinese -> 18f
+            else -> 16f
+        }
+        drawCentred(canvas, letterFace(key), rect, ink, size)
+    }
+
+    private fun namesLetters(key: KeyboardLayouts.Key): Boolean =
+        !layout.cornerHints && key.action is KeyAction.Digit && key.subLabel.isNotEmpty()
+
+    private fun letterFace(key: KeyboardLayouts.Key): String = when {
+        key.action != KeyAction.Digit('1') -> key.subLabel.uppercase(Locale.ROOT)
+        composingChinese -> separatorFace()
+        else -> hint(key)
+    }
+
+    private fun separatorFace(): String = context.getString(R.string.key_face_separator)
+
+    private fun retypeFace(): String =
+        context.getString(if (composingChinese) R.string.key_face_retype else R.string.key_face_newline)
+
+    private fun responds(key: KeyboardLayouts.Key): Boolean =
+        key.action != KeyAction.Retype || composingChinese || newlineAllowed
 
     private fun drawLabel(canvas: Canvas, label: String, x: Float, baseline: Float, ink: Paint) {
         skin?.label(canvas, label, x, baseline, ink) ?: canvas.drawText(label, x, baseline, ink)
@@ -634,7 +705,14 @@ class KeyboardView : View {
 
             namesLanguage(key) -> words.getString(R.string.key_spoken_language, languageBadge)
 
-            key.label == "?123" -> words.getString(R.string.key_spoken_symbols)
+            key.label == "?123" || key.action == KeyAction.Symbols -> words.getString(R.string.key_spoken_symbols)
+
+            key.action == KeyAction.NumberPage -> words.getString(R.string.key_spoken_numbers)
+
+            key.action == KeyAction.Retype -> retypeFace()
+
+            key.action == KeyAction.Digit('1') && composingChinese && namesLetters(key) ->
+                words.getString(R.string.key_spoken_separator)
 
             !layout.cornerHints && key.subLabel.isNotEmpty() && !key.function -> "${printed(key)} ${hint(key)}"
 
@@ -698,7 +776,7 @@ class KeyboardView : View {
         swiped = false
         swipeAction = -1
         pressedRect = null
-        val key = keyAt(x, y)
+        val key = keyAt(x, y)?.takeIf(::responds)
         pressedKey = key
         if (key == null) return
         pressedRect = findRect(key)
@@ -709,7 +787,11 @@ class KeyboardView : View {
         val rect = pressedRect
         if (popup != null && rect != null && popupOnKeyPress) {
             if (printsSymbol(key.action)) {
-                popup.showPreview(overlayRect(popup, rect), displayLabel(key), cornerSymbol(key))
+                if (namesLetters(key)) {
+                    popup.showPreview(overlayRect(popup, rect), letterFace(key), key.label)
+                } else {
+                    popup.showPreview(overlayRect(popup, rect), displayLabel(key), cornerSymbol(key))
+                }
             }
         }
         if (key.action == KeyAction.Delete) {
@@ -796,11 +878,11 @@ class KeyboardView : View {
             }
             return
         }
-        popup?.dismissPreview()
+        popup?.releasePreview()
         val listener = listener
         if (key == null || listener == null) return
         if (wasRepeating) return
-        if (longPress) return
+        if (longPress) return listener.onHoldReleased(key, false)
         if (swiped && key.action == KeyAction.Space) return
         if (swiped && swipe != -1) {
             val factory = SwipeSymbols.symbolFor(key, swipe, symbolSwipe())
@@ -814,6 +896,8 @@ class KeyboardView : View {
         pointer = NO_POINTER
         mainHandler.removeCallbacks(longPressRunnable)
         mainHandler.removeCallbacks(repeatRunnable)
+        if (longPressFired) pressedKey?.let { listener?.onHoldReleased(it, true) }
+        longPressFired = false
         pressedKey?.let { skin?.release(it, SystemClock.uptimeMillis()) }
         pressedKey = null
         pressedRect = null
@@ -913,8 +997,11 @@ class KeyboardView : View {
             action is KeyAction.Direct || action is KeyAction.Group
 
     private fun typesText(action: KeyAction): Boolean = when (action) {
-        KeyAction.Delete, KeyAction.Enter, KeyAction.Language, KeyAction.Symbols, KeyAction.ModeLetters -> false
+        KeyAction.Delete, KeyAction.Enter, KeyAction.Language, KeyAction.Symbols, KeyAction.ModeLetters,
+        KeyAction.NumberPage, KeyAction.Retype -> false
+
         KeyAction.Shift -> composingChinese
+
         else -> true
     }
 
@@ -943,14 +1030,9 @@ class KeyboardView : View {
     }
 
     private fun keyAt(x: Float, y: Float): KeyboardLayouts.Key? {
-        for (r in keyRects.indices) {
-            for (c in keyRects[r].indices) {
-                val cell = keyRects[r][c]
-                val besideIt = x >= cell.left && x < cell.right
-                if (besideIt && y >= cell.top - rowReach && y < cell.bottom + rowReach) return rows[r][c]
-            }
-        }
-        return null
+        if (x < width * leadingFraction && y < columnReach) return null
+        val faces = keyRects.map { row -> row.map { appearanceRect(it, RectF()) } }
+        return keyNearest(faces, x, y)?.let { rows[it.row][it.column] }
     }
 
     private fun dp(value: Float): Float = value * resources.displayMetrics.density
@@ -970,6 +1052,7 @@ class KeyboardView : View {
         private const val OPAQUE = 255
         private const val LANDSCAPE_ROW_GAP_DP = 4f
         private const val SUB_LABEL_BASELINE_DP = 16f
+        private const val DISABLED_ALPHA = 0x61
         private const val TALL_LAYOUT_ROWS = 5
         internal const val LANDSCAPE_SHARE = 0.45f
         private const val LANDSCAPE_SHARE_TALL = 0.55f

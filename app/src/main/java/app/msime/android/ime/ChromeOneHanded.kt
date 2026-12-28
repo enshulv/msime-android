@@ -34,7 +34,9 @@ class ChromeOneHanded(private val settings: ToolbarSettings, private val changed
         frame.mode = current
         val metrics = frame.context.resources.displayMetrics
         val chipParams = chip.layoutParams as ViewGroup.MarginLayoutParams
-        chipParams.leftMargin = current.keyColumn(metrics.widthPixels, metrics.density).left
+        val column = current.keyColumn(metrics.widthPixels, metrics.density)
+        chipParams.leftMargin = column.left
+        chipParams.width = if (current == OneHanded.OFF) ViewGroup.LayoutParams.MATCH_PARENT else column.width
         chip.layoutParams = chipParams
     }
 

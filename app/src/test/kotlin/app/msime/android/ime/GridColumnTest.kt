@@ -26,6 +26,13 @@ class GridColumnTest {
     }
 
     @Test
+    fun theColumnListsSyllablesOnlyAndKeepsTheirPlacesInTheEngineList() {
+        val content = column(composing = true, choices = listOf("wo", "yo", "W", "X", "9", "w"))
+        assertEquals(listOf("wo", "yo", "w"), content.items)
+        assertEquals(listOf(0, 1, 5), content.picks)
+    }
+
+    @Test
     fun englishHasNoColumn() {
         assertFalse(column(chinese = false).shown)
     }
