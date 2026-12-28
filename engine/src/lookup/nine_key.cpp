@@ -1,5 +1,6 @@
 #include "msime/lookup/nine_key.h"
 
+#include "lookup/unfinished.h"
 #include "msime/lookup/fuzzy.h"
 #include "msime/lookup/lattice.h"
 #include "msime/lookup/sentence.h"
@@ -118,7 +119,8 @@ class Rows {
 
     void add(const std::string &text, const std::string &key, Source listed, const Shape &shape, int32_t weight,
              double mass) {
-        const size_t raw = reading_.consumed_raw[shape.covered];
+        const size_t raw =
+            shape.covered < reading_.consumed_raw.size() ? reading_.consumed_raw[shape.covered] : reading_.typed_length;
         const bool whole = raw >= reading_.consumed_raw.back();
         GridRow row;
         row.candidate.text = text;
@@ -192,6 +194,159 @@ void add_fuzzy(Rows &rows, const GridPath &path, const std::vector<std::string> 
         const std::string key = canonical_head(variant, variant.size());
         if (key == typed || !std::equal(locked.begin(), locked.end(), variant.begin())) continue;
         rows.words(key, Shape{path.covered(), variant.size(), true, true, GridRowKind::Word}, kWordsPerFuzzyReading);
+    }
+}
+
+constexpr size_t kComposedPaths = 8;
+
+LooseCut cut_of(const GridPath &path, const GridReading &reading, KeyGrid grid) {
+    LooseCut cut;
+    size_t end = 0;
+    for (const auto &syllable : path.syllables) {
+        LoosePiece piece{syllable, LoosePiece::Kind::Syllable, end + syllable.size()};
+        if (!is_complete_syllable(syllable)) {
+            piece.kind = LoosePiece::Kind::Initial;
+            if (syllable.size() == 1 && end < reading.typed_codes.size() && !reading.typed_precise[end]) {
+                for (const char letter : grid_letters(grid, reading.typed_codes[end])) {
+                    if (letter != 'i' && letter != 'u' && letter != 'v') piece.letters.push_back(letter);
+                }
+            }
+        }
+        end = piece.end;
+        cut.push_back(std::move(piece));
+    }
+    return cut;
+}
+
+void compose_whole(Rows &rows, const GridReading &reading, const SessionOptions &options, const Dictionary &dictionary,
+                   const LanguageModel *model) {
+    const size_t keys = reading.typed_codes.size();
+    const auto &listed = rows.listed();
+    const bool covered =
+        std::any_of(listed.begin(), listed.end(), [keys](const GridRow &row) { return row.covered == keys; });
+    if (keys == 0 || covered) return;
+    std::vector<LooseCut> cuts;
+    if (reading.spelled.covered() == keys) cuts.push_back(cut_of(reading.spelled, reading, options.grid));
+    for (const auto &path : reading.paths) {
+        if (cuts.size() >= kComposedPaths) break;
+        if (path.covered() == keys) cuts.push_back(cut_of(path, reading, options.grid));
+    }
+    if (!options.jianpin_enabled) {
+        cuts.erase(std::remove_if(cuts.begin(), cuts.end(), abbreviates_inside), cuts.end());
+    }
+    if (cuts.empty()) return;
+    DecodeOptions decode;
+    decode.model = model;
+    decode.sentence_bonus = 0.0;
+    const auto sentence = composed_sentence(cuts, dictionary, decode);
+    if (!sentence) return;
+    const Shape shape{keys, split_key(sentence->key).size(), true, false, GridRowKind::Sentence};
+    rows.add(sentence->text, sentence->key, Source::Sentence, shape, sentence->weight, 0.0);
+    rows.listed().back().candidate.composed = true;
+    rows.listed().back().candidate.spelling = sentence->spelling;
+}
+
+constexpr size_t kGuessedSentenceSyllables = 4;
+
+const GridRow *leading_sentence(const std::vector<GridRow> &rows, size_t keys) {
+    const GridRow *best = nullptr;
+    for (const auto &row : rows) {
+        if (row.kind == GridRowKind::Sentence && row.covered == keys && (!best || row.mass > best->mass)) best = &row;
+    }
+    return best;
+}
+
+struct LastWord {
+    const WordItem *item = nullptr;
+    const GridPath *path = nullptr;
+};
+
+bool keeps_the_shown_character(const GridRow &settled, const Segments &read, const std::string &word) {
+    const std::u32string text = utf8_to_utf32(settled.candidate.text);
+    if (read.size() < 2 || text.size() != read.size()) return false;
+    return word.rfind(utf32_to_utf8(text.substr(read.size() - 2, 1)), 0) == 0;
+}
+
+void complete_last_word(Rows &rows, const GridReading &reading, const Dictionary &dictionary) {
+    const size_t keys = reading.codes.size();
+    if (reading.typed_codes.size() != keys || !reading.locked.empty()) return;
+    const auto &listed = rows.listed();
+    const bool spelled = std::any_of(listed.begin(), listed.end(), [keys](const GridRow &row) {
+        return row.kind == GridRowKind::Word && row.covered == keys;
+    });
+    if (spelled) return;
+    LastWord best;
+    long long typed = 0;
+    size_t fewest = keys;
+    for (const auto &path : reading.paths) {
+        if (path.covered() == keys) fewest = std::min(fewest, path.syllables.size());
+    }
+    const GridRow *settled = leading_sentence(rows.listed(), keys);
+    const Segments read = settled ? split_key(settled->candidate.key) : Segments{};
+    const bool long_sentence = fewest > kGuessedSentenceSyllables;
+    if (long_sentence && (!settled || read.size() != fewest)) return;
+    for (const auto &path : reading.paths) {
+        const size_t count = path.syllables.size();
+        if (count < 3 || count != fewest || path.covered() != keys) continue;
+        const std::string tail = canonical_umlaut(path.syllables.back());
+        const std::string before = canonical_umlaut(path.syllables[count - 2]);
+        if (!is_complete_syllable(before)) continue;
+        if (long_sentence && !std::equal(read.begin(), read.end() - 1, path.syllables.begin(),
+                                         [](const std::string &settled_syllable, const std::string &syllable) {
+                                             return settled_syllable == canonical_umlaut(syllable);
+                                         })) {
+            continue;
+        }
+        if (path.tail_complete) {
+            for (const auto *item : dictionary.lookup(before + "'" + tail)) {
+                typed = std::max<long long>(typed, item->total_weight());
+            }
+        }
+        const WordItem *found = heaviest_completion(best.item, {before}, tail, dictionary);
+        if (found != best.item) best = LastWord{found, &path};
+    }
+    if (!best.item || best.item->total_weight() < kCommonCompletion ||
+        best.item->total_weight() < kCompletionFollows * typed) {
+        return;
+    }
+    const std::vector<std::string> head(best.path->syllables.begin(), best.path->syllables.end() - 2);
+    if (!std::all_of(head.begin(), head.end(), [](const std::string &s) { return is_complete_syllable(s); })) return;
+    const auto sentence = head.size() > 1 ? decode_sentence(head, dictionary) : std::nullopt;
+    std::string text;
+    std::string key;
+    if (sentence) {
+        text = sentence->text;
+        key = sentence->key;
+    } else {
+        const auto words = dictionary.lookup(canonical_head(head, head.size()));
+        if (words.empty()) return;
+        text = words.front()->value;
+        key = canonical_head(head, head.size());
+    }
+    if (long_sentence && !keeps_the_shown_character(*settled, read, best.item->value)) return;
+    if (settled && settled->candidate.text.rfind(text, 0) != 0) return;
+    if (settled) {
+        if (read.size() >= 2) {
+            const auto spelled = dictionary.lookup(read[read.size() - 2] + "'" + read.back());
+            const long long held = spelled.empty() ? 0 : spelled.front()->total_weight();
+            if (held > 0 && best.item->total_weight() < kCompletionFollows * held) return;
+        }
+    }
+    text += best.item->value;
+    key += "'" + best.item->key;
+
+    double top = 0;
+    for (const auto &row : rows.listed()) {
+        if (row.kind == GridRowKind::Sentence) top = std::max(top, row.mass);
+    }
+    const bool leads = settled || best.item->total_weight() >= kCompletionLeads * typed;
+    const Shape shape{keys, best.path->syllables.size(), true, false, GridRowKind::Sentence};
+    rows.add(text, key, Source::Sentence, shape, best.item->total_weight(), leads ? top + 2.0 : top - 1e-6);
+    Candidate &row = rows.listed().back().candidate;
+    row.composed = true;
+    for (const auto &syllable : best.path->syllables) {
+        if (!row.spelling.empty()) row.spelling.push_back(' ');
+        row.spelling += syllable;
     }
 }
 
@@ -313,6 +468,10 @@ std::vector<GridRow> grid_rows(const GridReading &reading, const SessionOptions 
         rows.words(canonical_umlaut(head), Shape{head.size(), 1, true, false, GridRowKind::Word}, kWordsPerHead);
     }
     if (options.jianpin_enabled) add_initials(rows, reading, options.grid, dictionary, personal);
+    if (options.sentence_enabled) {
+        compose_whole(rows, reading, options, dictionary, model);
+        complete_last_word(rows, reading, dictionary);
+    }
     if (options.sentence_source_badge) {
         for (auto &row : rows.listed()) {
             if (row.kind == GridRowKind::Sentence) row.candidate.annotation = kBadge;

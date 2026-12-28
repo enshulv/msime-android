@@ -7,8 +7,6 @@ enum class SettingScope { ENGINE, APP, SERVICE }
 
 enum class SettingPage { LANGUAGE, CANDIDATES, KEYBOARD, APPEARANCE, VOICE, ONLINE, DATA, HARDWARE, ABOUT }
 
-enum class SettingLevel { BASIC, ADVANCED, SEARCH }
-
 sealed interface SettingControl {
     data class Switch(val default: Boolean) : SettingControl
 
@@ -58,8 +56,7 @@ data class SettingEntry(
     val synonyms: List<String>,
     val editor: String,
     val notice: String,
-    val offline: String = "",
-    val level: SettingLevel = SettingLevel.BASIC
+    val offline: String = ""
 )
 
 object SettingCatalog {
