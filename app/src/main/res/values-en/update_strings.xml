@@ -12,7 +12,5 @@
     <string name="rate_limited">Too many requests, try again later</string>
     <string name="check_failed">Update check failed, try again later</string>
     <string name="link_copied">No app can open the link, it has been copied</string>
-    <string name="section_about_entry">About</string>
-    <string name="section_dictionary_entry">User dictionary</string>
     <string name="dictionary_summary">View, import and export, manage quick phrases</string>
 </resources>

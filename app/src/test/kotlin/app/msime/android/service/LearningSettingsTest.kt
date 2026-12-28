@@ -31,6 +31,7 @@ class LearningSettingsTest {
     private val screen by lazy {
         val intent = Intent(application, SettingsActivity::class.java)
             .putExtra(SettingsActivity.EXTRA_PAGE, "CANDIDATES")
+            .putExtra(SettingsActivity.EXTRA_ANCHOR, SettingKeys.FrequencyAdjustmentLinearStep.KEY)
         Robolectric.buildActivity(SettingsActivity::class.java, intent).setup().get()
     }
 
@@ -77,17 +78,17 @@ class LearningSettingsTest {
         settings.setInt(SettingKeys.InputSchema.STORAGE, WUBI)
         settings.setInt(SettingKeys.FrequencyAdjustmentMode.STORAGE, LINEAR)
         val shown = texts()
-        for (title in listOf("拼音、注音与英文调频方式", "五笔调频方式", "日文调频方式", "触发次数", "线性步长")) {
+        for (title in listOf("常用词怎么前移", "五笔调频方式", "日文调频方式", "选几次才前移", "线性步长")) {
             assertTrue("$title in $shown", title in shown)
         }
         assertEquals(listOf("关闭", "一次置顶", "折半", "线性", "一次置前"), labels(dialogFor("五笔调频方式")))
-        assertEquals(listOf("1 次", "2 次", "3 次", "4 次", "5 次", "6 次"), labels(dialogFor("触发次数")))
+        assertEquals(listOf("1 次", "2 次", "3 次", "4 次", "5 次", "6 次"), labels(dialogFor("选几次才前移")))
         assertEquals(listOf("1 位", "2 位", "3 位", "4 位", "5 位", "6 位"), labels(dialogFor("线性步长")))
     }
 
     @Test
     fun choosingPinOnThePageMovesThePickedWordToTheFront() {
-        choose("拼音、注音与英文调频方式", "一次置顶")
+        choose("常用词怎么前移", "一次置顶")
         val keyboard = ServiceHarness()
         keyboard.pick("工时")
         assertEquals(0, keyboard.placeOf("工时"))
@@ -95,7 +96,7 @@ class LearningSettingsTest {
 
     @Test
     fun turningAdjustmentOffKeepsTheOrder() {
-        choose("拼音、注音与英文调频方式", "关闭")
+        choose("常用词怎么前移", "关闭")
         val keyboard = ServiceHarness()
         val before = keyboard.placeOf("工时")
         keyboard.pick("工时")
@@ -104,8 +105,8 @@ class LearningSettingsTest {
 
     @Test
     fun aTriggerCountOfTwoWaitsForTheSecondPick() {
-        choose("拼音、注音与英文调频方式", "一次置顶")
-        choose("触发次数", "2 次")
+        choose("常用词怎么前移", "一次置顶")
+        choose("选几次才前移", "2 次")
         val keyboard = ServiceHarness()
         val before = keyboard.placeOf("工时")
         keyboard.pick("工时")
