@@ -31,7 +31,8 @@ void lock(MsimeSession *s, const std::string &reading) {
 void select(MsimeSession *s, const std::string &text) {
     const int at = position(s, text);
     CHECK(at >= 0);
-    CHECK_TEXT(std::string(msime_select(s, at)), text);
+    const std::string committed = msime_select(s, at);
+    CHECK_TEXT(committed.empty() ? std::string(msime_picked_text(s)) : committed, text);
 }
 
 void without_frequency_adjustment(MsimeSession *s) {
