@@ -103,6 +103,13 @@ const std::vector<const WordItem *> &LearnedDictionary::lookup_jp(const std::str
     return cached(by_jp_, jp, base_->lookup_jp(jp), user_->seeds().at_jp(kind_, jp), user_->records_at_jp(kind_, jp));
 }
 
+const std::vector<const WordItem *> &LearnedDictionary::heaviest_jp(const std::string &jp) const {
+    if (user_->records_at_jp(kind_, jp).empty() && user_->seeds().at_jp(kind_, jp).empty()) {
+        return base_->heaviest_jp(jp);
+    }
+    return lookup_jp(jp);
+}
+
 std::vector<const WordItem *>
 LearnedDictionary::merge_prefix(const std::string &prefix, size_t limit,
                                 std::vector<const WordItem *> (Dictionary::*find)(const std::string &, size_t) const,
