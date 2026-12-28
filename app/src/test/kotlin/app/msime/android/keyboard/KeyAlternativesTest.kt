@@ -9,7 +9,7 @@ class KeyAlternativesTest {
     @Test
     fun holdingANineKeyOffersItsExactLettersAndItsDigit() {
         val offered = KeyAlternatives.of(KeyAction.Digit('7'))!!
-        assertArrayEquals(arrayOf("P", "Q", "R", "S", "7"), offered.labels)
+        assertArrayEquals(arrayOf("7", "P", "Q", "R", "S"), offered.labels)
         assertEquals(KeyAction.Letter('Q'), offered.action("Q"))
         assertEquals(KeyAction.Literal("7"), offered.action("7"))
     }
@@ -22,9 +22,10 @@ class KeyAlternativesTest {
 
     @Test
     fun aLetterKeyAlsoOffersTheMarkPrintedOnItOnce() {
-        assertArrayEquals(arrayOf("X", "×", "\""), KeyAlternatives.of(KeyAction.Letter('x'), printed = "\"")!!.labels)
+        assertArrayEquals(arrayOf("\"", "X", "×"), KeyAlternatives.of(KeyAction.Letter('x'), printed = "\"")!!.labels)
         assertEquals(1, KeyAlternatives.of(KeyAction.Letter('z'), printed = "`")!!.labels.count { it == "`" })
-        assertEquals(0, KeyAlternatives.of(KeyAction.Letter('s'), printed = "#")!!.labels.count { it == "#" })
+        assertArrayEquals(arrayOf("#", "S"), KeyAlternatives.of(KeyAction.Letter('s'), printed = "#")!!.labels.take(2).toTypedArray())
+        assertEquals("Q", KeyAlternatives.of(KeyAction.Letter('q'))!!.labels.first())
     }
 
     @Test

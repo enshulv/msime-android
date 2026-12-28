@@ -15,6 +15,7 @@ import app.msime.android.panels.KeyboardPanel
 
 class PanelHost(private val actions: KeyboardPanel.Actions) {
     class Views(
+        val topStrip: View,
         val toolbar: View,
         val candidateBar: View,
         val preedit: View?,
@@ -33,7 +34,6 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
     private val registered = ArrayList<KeyboardPanel>()
     private var views: Views? = null
     private var containerHeight = 0
-    private var expandedHeight = 0
     private var spelling = ""
 
     val available: List<KeyboardPanel>
@@ -46,7 +46,6 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
     fun attach(views: Views) {
         this.views = views
         containerHeight = views.container.layoutParams?.height ?: 0
-        expandedHeight = views.expanded.layoutParams?.height ?: 0
         for (panel in registered) {
             (panel.view.parent as ViewGroup?)?.removeView(panel.view)
             panel.view.visibility = View.GONE
@@ -83,12 +82,13 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
         val views = views ?: return false
         val shown = surface.shown(composing, ready)
         val preeditChanged = views.preedit?.let { visible(it, shown.preedit && labelled) } == true
+        visible(views.topStrip, shown.toolbar || shown.candidateBar)
         visible(views.toolbar, shown.toolbar)
         visible(views.candidateBar, shown.candidateBar)
         visible(views.keyboard, shown.keyboard && softKeys)
         visible(views.expanded, shown.expanded)
         visible(views.container, shown.panel != null)
-        if (shown.expanded) resize(views.expanded, heightFor(views.keyboard, expandedHeight, false))
+        if (shown.expanded) resize(views.expanded, views.topStrip.layoutParams.height + keyboardHeight(views.keyboard))
         val panel = shown.panel ?: return preeditChanged
         visible(views.menu, panel == Surface.Menu)
         for (extra in registered) visible(extra.view, extra === panel.custom)
@@ -96,6 +96,8 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
         resize(views.container, heightFor(views.keyboard, containerHeight, custom?.asTallAsKeyboardUpright == true))
         return preeditChanged
     }
+
+    private fun keyboardHeight(keyboard: View): Int = heightFor(keyboard, 0, followsKeyboard = true)
 
     private fun heightFor(keyboard: View, upright: Int, followsKeyboard: Boolean): Int {
         val sideways = keyboard.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
