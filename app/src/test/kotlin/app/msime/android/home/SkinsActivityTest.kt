@@ -346,7 +346,7 @@ class SkinsActivityTest {
     fun thePageIsListedWithTheKeyboardThemeSettings() {
         val entry = ExternalEntries.load(app).single { it.component.className == SkinsActivity::class.java.name }
 
-        assertEquals("键盘主题", entry.section)
+        assertEquals("主题", entry.section)
         assertEquals("我的皮肤", entry.item.title)
     }
 

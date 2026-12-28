@@ -7,9 +7,15 @@ using msime::PunctuationEdit;
 using msime::PunctuationPolicy;
 using msime::SessionOptions;
 
+SessionOptions spacing_to_english() {
+    SessionOptions options;
+    options.smart_punctuation_space_convert = true;
+    return options;
+}
+
 struct Field {
     PunctuationPolicy policy;
-    SessionOptions options;
+    SessionOptions options = spacing_to_english();
     std::string left;
     std::string right;
     uint64_t now = 1000;
@@ -143,7 +149,7 @@ int main() {
     }
     {
         PunctuationPolicy policy;
-        SessionOptions options;
+        SessionOptions options = spacing_to_english();
         PunctuationContext blind;
         policy.press(',', options, blind);
         const auto edit = policy.space(options, blind);

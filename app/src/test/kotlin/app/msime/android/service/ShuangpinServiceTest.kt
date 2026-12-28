@@ -22,7 +22,7 @@ class ShuangpinServiceTest {
     @Test
     fun theFullPinyinPreeditReachesTheEditor() {
         shuangpin(0, "quanpin")
-        settingsPreferences().edit().putString("appearance.inline_preedit_style", "pinyin").commit()
+        settingsPreferences().edit().putString("appearance.field_preedit_style", "pinyin").commit()
         val keyboard = ServiceHarness()
         keyboard.type("nihc")
         assertEquals("setComposingText ni'hao", keyboard.edits.last())

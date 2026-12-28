@@ -32,9 +32,17 @@ class QuanpinScheme : public Scheme {
     std::string preedit(const CompositionView &composition, const HelpcodeSplit &helpcode) const override {
         const std::string base = helpcode.active() ? helpcode.readings.front().pinyin : composition.keys;
         auto segments = enumerate_segmentations(base, 1);
-        std::string shown = !segments.empty() ? join_key(segments.front(), ' ') : base;
+        std::string shown = !segments.empty() ? join_key(segments.front(), ' ') : loosely(base);
         if (helpcode.active()) shown += " " + helpcode.readings.front().marks.back().text;
         return shown;
+    }
+
+    static std::string loosely(const std::string &base) {
+        const auto cuts = loose_segmentations(base);
+        if (base.find('\'') != std::string::npos || cuts.empty()) return base;
+        Segments pieces;
+        for (const auto &piece : cuts.front()) pieces.push_back(piece.text);
+        return join_key(pieces, ' ');
     }
 
     bool completes(const std::string &pinyin, const SessionOptions &) const override {

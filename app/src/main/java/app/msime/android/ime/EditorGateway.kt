@@ -21,6 +21,7 @@ class EditorGateway(
     private var composed = ""
     private var composedInto: InputConnection? = null
     private var written: String? = null
+    private var surroundings: Pair<String, String>? = null
 
     val composingHere: Boolean
         get() = composingLength > 0 && connection() === composedInto
@@ -100,26 +101,61 @@ class EditorGateway(
         composingLength = 0
     }
 
-    fun respell(letters: String, selection: IntRange?, composingStart: Int) {
-        val target = connection()?.takeIf { composingHere } ?: return
-        if (letters.isEmpty() || letters == composed) return
+    fun respell(letters: String, selection: IntRange?, composingStart: Int): Boolean {
+        val target = connection()?.takeIf { composingHere } ?: return false
+        if (letters.isEmpty()) return false
+        if (letters == composed) return true
         target.beginBatchEdit()
-        if (selection ==
-            null
-        ) {
+        val placed = if (selection == null) {
             respellBeforeCursor(target, letters)
         } else {
             respellAt(target, letters, selection, composingStart)
+            true
         }
         target.endBatchEdit()
+        return placed
     }
 
-    private fun respellBeforeCursor(target: InputConnection, letters: String) {
+    private fun respellBeforeCursor(target: InputConnection, letters: String): Boolean {
         target.finishComposingText()
         val before = target.getTextBeforeCursor(composed.length, 0)?.toString()
-        if (before != null && !before.equals(composed, ignoreCase = true)) return
+        if (before != null && !before.equals(composed, ignoreCase = true)) return false
         target.deleteSurroundingText(composed.length, 0)
         target.commitText(letters, 1)
+        return true
+    }
+
+    fun holds(text: String): Boolean {
+        val target = connection() ?: return false
+        val around = target.getTextBeforeCursor(HELD_WINDOW, 0)?.toString().orEmpty() +
+            target.getTextAfterCursor(HELD_WINDOW, 0)?.toString().orEmpty()
+        return text in around
+    }
+
+    fun blank(): Boolean {
+        val target = connection() ?: return false
+        return target.getTextBeforeCursor(1, 0)?.isEmpty() == true &&
+            target.getTextAfterCursor(1, 0)?.isEmpty() == true &&
+            target.getSelectedText(0).isNullOrEmpty()
+    }
+
+    fun rememberSurroundings() {
+        surroundings = around(composed.length)
+    }
+
+    fun takenAway(picked: String): Boolean = blank() ||
+        (!holds(picked) && surroundings.let { it != null && around(0).let { now -> now != null && now != it } })
+
+    private fun around(composing: Int): Pair<String, String>? {
+        val target = connection() ?: return null
+        val before = target.getTextBeforeCursor(HELD_WINDOW, 0) ?: return null
+        val after = target.getTextAfterCursor(SURROUNDING_WINDOW, 0) ?: return null
+        return before.toString().dropLast(composing).takeLast(SURROUNDING_WINDOW) to after.toString()
+    }
+
+    fun kept(text: String) {
+        written = text
+        onCommitted(text)
     }
 
     private fun respellAt(target: InputConnection, letters: String, selection: IntRange, composingStart: Int) {
@@ -210,5 +246,7 @@ class EditorGateway(
 
     private companion object {
         const val CHARACTER_WINDOW = 64
+        const val HELD_WINDOW = 512
+        const val SURROUNDING_WINDOW = 256
     }
 }
