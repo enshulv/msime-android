@@ -1,0 +1,157 @@
+name: branch-check
+on:
+  push:
+    branches: ["check/**"]
+permissions:
+  contents: read
+jobs:
+  heavy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@94baf225fe0a508e581a564467443d0e2379123b
+      - run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "cmake;3.22.1" >/dev/null
+      - run: |
+          set -o pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" platform-tools emulator 'system-images;android-34;default;x86_64' >/dev/null
+          test -e /dev/kvm && sudo chmod a+rw /dev/kvm
+          rows=app/src/test/kotlin/app/msime/android/settings/CountRowsTmpTest.kt
+          cat > $rows <<'KT'
+          package app.msime.android.settings
+          
+          import android.content.Context
+          import android.content.Intent
+          import android.os.Looper
+          import android.view.View
+          import android.view.ViewGroup
+          import android.widget.LinearLayout
+          import app.msime.android.R
+          import com.google.android.material.card.MaterialCardView
+          import java.io.File
+          import org.junit.Test
+          import org.junit.runner.RunWith
+          import org.robolectric.Robolectric
+          import org.robolectric.RobolectricTestRunner
+          import org.robolectric.RuntimeEnvironment
+          import org.robolectric.Shadows.shadowOf
+          import org.robolectric.annotation.Config
+          
+          @RunWith(RobolectricTestRunner::class)
+          @Config(sdk = [34], qualifiers = "zh-rCN")
+          class CountRowsTmpTest {
+              private val app: Context = RuntimeEnvironment.getApplication()
+          
+              private fun rows(page: SettingPage, advanced: Boolean): Int {
+                  val intent = Intent(app, SettingsActivity::class.java)
+                      .putExtra(SettingsActivity.EXTRA_PAGE, page.name)
+                      .putExtra("advanced", advanced)
+                  val screen = Robolectric.buildActivity(SettingsActivity::class.java, intent).setup().get()
+                  shadowOf(Looper.getMainLooper()).idle()
+                  val content = screen.findViewById<LinearLayout>(R.id.settings_content)
+                  return (0 until content.childCount).map(content::getChildAt)
+                      .filter { it is MaterialCardView && it.visibility == View.VISIBLE }
+                      .sumOf { card ->
+                          val inner = (card as ViewGroup).getChildAt(0) as ViewGroup
+                          (0 until inner.childCount).count { inner.getChildAt(it).visibility == View.VISIBLE }
+                      }
+              }
+          
+              @Test
+              fun count() {
+                  val lines = SettingPage.values().joinToString("") {
+                      "ROWS ${System.getProperty("rows.label") ?: ""}${it.name} first=${rows(it, false)} advanced=${rows(it, true)}\n"
+                  }
+                  File(System.getenv("ROWS_OUT") ?: "/tmp/rows").writeText(lines)
+              }
+          }
+          KT
+          git worktree add -q /tmp/base HEAD^
+          cp $rows /tmp/base/$rows
+          ROWS_OUT=/tmp/after bash gradlew testDebugUnitTest --tests '*.CountRowsTmpTest' --console=plain
+          (cd /tmp/base && ROWS_OUT=/tmp/before bash gradlew testDebugUnitTest --tests '*.CountRowsTmpTest' --console=plain)
+          sed 's/^/BEFORE /' /tmp/before; sed 's/^/AFTER /' /tmp/after
+          rm $rows
+          pip install -q pillow
+          bash gradlew assembleDebug --console=plain
+          cat > /tmp/shots.py <<'PY'
+          import base64, io, subprocess, sys, time
+          from PIL import Image
+          
+          PKG = "app.msime.android.dev"
+          SETTINGS = PKG + "/app.msime.android.settings.SettingsActivity"
+          
+          
+          def adb(*args, check=True):
+              return subprocess.run(["adb", *args], capture_output=True, check=check, timeout=600).stdout
+          
+          
+          def sh(command, check=True):
+              return adb("shell", command, check=check).decode(errors="replace")
+          
+          
+          def shot(name):
+              time.sleep(3)
+              image = Image.open(io.BytesIO(adb("exec-out", "screencap", "-p"))).convert("RGB")
+              image = image.resize((image.width // 2, image.height // 2))
+              out = io.BytesIO()
+              image.save(out, "PNG", optimize=True)
+              text = base64.b64encode(out.getvalue()).decode()
+              for start in range(0, len(text), 4000):
+                  print(f"SHOT {name} {text[start:start + 4000]}", flush=True)
+          
+          
+          def start(extras=""):
+              sh(f"am start -W -f 0x10008000 -n {SETTINGS} {extras}")
+          
+          
+          adb("root")
+          time.sleep(5)
+          adb("wait-for-device")
+          sh("setprop persist.sys.locale zh-CN; setprop ctl.restart zygote")
+          time.sleep(40)
+          adb("wait-for-device")
+          for _ in range(90):
+              if sh("getprop sys.boot_completed", check=False).strip() == "1" and "package:" in sh("pm path android", check=False):
+                  break
+              time.sleep(2)
+          time.sleep(20)
+          adb("install", "-r", "-t", "app/build/outputs/apk/debug/app-debug.apk")
+          sh("cmd uimode night no")
+          sh(f"ime enable {PKG}/app.msime.android.core.MsimeInputService", check=False)
+          sh(f"ime set {PKG}/app.msime.android.core.MsimeInputService", check=False)
+          start()
+          time.sleep(8)
+          start()
+          shot("00-home")
+          for index, page in enumerate(("LANGUAGE", "CANDIDATES", "KEYBOARD", "APPEARANCE", "VOICE", "ONLINE", "DATA", "HARDWARE", "ABOUT"), 1):
+              start(f"--es page {page}")
+              shot(f"{index:02d}-{page.lower()}")
+          start("--es page LANGUAGE --ez advanced true")
+          shot("10-language-advanced")
+          start()
+          sh("input keyevent KEYCODE_BACK", check=False)
+          start()
+          time.sleep(2)
+          sh("uiautomator dump /sdcard/ui.xml")
+          tree = sh("cat /sdcard/ui.xml")
+          import re
+          box = re.search(r'class="android.widget.EditText"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tree)
+          x1, y1, x2, y2 = map(int, box.groups())
+          sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+          sh("ime disable " + PKG + "/app.msime.android.core.MsimeInputService", check=False)
+          time.sleep(2)
+          sh("input text JSON")
+          shot("11-search")
+          start("--es page ONLINE --es anchor ai_assistant.json_mode")
+          shot("12-search-opened")
+          PY
+          E2E_MEMORY=4096 E2E_IMAGE='system-images;android-34;default;x86_64' bash tests/e2e/emulator.sh python3 -u /tmp/shots.py
