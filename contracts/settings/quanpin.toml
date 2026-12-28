@@ -81,9 +81,12 @@ level = "search"
 
 [[setting]]
 key = "quanpin.autocorrect_neighbor"
-storage = "quanpin.autocorrect_neighbor"
+storage = "quanpin.autocorrect_nearby"
+migrated_from = "quanpin.autocorrect_neighbor"
 type = "bool"
-default = false
+default = true
+windows_default = false
+default_reason = "触屏上按偏和手快颠倒是常见错误，拼对的输入首选不受影响"
 scope = "engine"
 effect = "none"
 secret = false
@@ -100,9 +103,12 @@ summary_en = "Works even when a finger hits the next key"
 
 [[setting]]
 key = "quanpin.autocorrect_transposition"
-storage = "quanpin.autocorrect_transposition"
+storage = "quanpin.autocorrect_swapped"
+migrated_from = "quanpin.autocorrect_transposition"
 type = "bool"
-default = false
+default = true
+windows_default = false
+default_reason = "触屏上按偏和手快颠倒是常见错误，拼对的输入首选不受影响"
 scope = "engine"
 effect = "none"
 secret = false

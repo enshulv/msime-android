@@ -136,8 +136,8 @@ struct SessionOptions {
     bool autocorrect_deletion = false;
     bool autocorrect_insertion = false;
     bool autocorrect_marker = false;
-    bool autocorrect_neighbor = false;
-    bool autocorrect_transposition = false;
+    bool autocorrect_neighbor = true;
+    bool autocorrect_transposition = true;
     bool command_mode = false;
     bool mixed_date_time = true;
     bool date_time_menu = false;

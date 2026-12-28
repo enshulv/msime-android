@@ -198,8 +198,8 @@ popup_on_key_press true
 quanpin.autocorrect_deletion false
 quanpin.autocorrect_insertion false
 quanpin.autocorrect_mark false
-quanpin.autocorrect_neighbor false
-quanpin.autocorrect_transposition false
+quanpin.autocorrect_nearby true
+quanpin.autocorrect_swapped true
 quick_phrase_enabled true
 shuangpin_scheme 0 xiaohe,ziranma,shoudao,microsoft,sogou,ziguang,zhinengabc,guobiao,pinyinjiajia
 sound_mode 0 follow_system,enabled,disabled

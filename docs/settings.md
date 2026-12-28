@@ -236,8 +236,8 @@
 | `quanpin.autocorrect_deletion` | 关 |  | 纠错：漏敲字母 | [quanpin](features/quanpin.md) |
 | `quanpin.autocorrect_insertion` | 关 |  | 纠错：多敲字母 | [quanpin](features/quanpin.md) |
 | `quanpin.autocorrect_marker` | 关 |  | 纠错候选加 * 标记 | [english](features/english.md) |
-| `quanpin.autocorrect_neighbor` | 关 |  | 纠错：按到相邻键 | [quanpin](features/quanpin.md) |
-| `quanpin.autocorrect_transposition` | 关 |  | 纠错：字母顺序颠倒 | [quanpin](features/quanpin.md) |
+| `quanpin.autocorrect_neighbor` | 开 |  | 纠错：按到相邻键 | [quanpin](features/quanpin.md) |
+| `quanpin.autocorrect_transposition` | 开 |  | 纠错：字母顺序颠倒 | [quanpin](features/quanpin.md) |
 | `statistics.enabled` | 关 |  | 输入统计 | [helpcode](features/helpcode.md) |
 | `statistics.retention` | forever | forever, 30d, 90d, 180d, 365d | 统计保留期限 | [statistics](features/statistics.md) |
 | `sync.auto_upload_minutes` | 0 | 15 到 1440，另可取 0 | 自动上传间隔（分钟，0 为手动） | [backup-and-sync](features/backup-and-sync.md) |

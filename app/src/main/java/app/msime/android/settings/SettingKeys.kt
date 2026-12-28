@@ -1794,16 +1794,18 @@ object SettingKeys {
         const val DEFAULT = false
     }
 
-    object QuanpinAutocorrectNeighbor : BooleanSetting("quanpin.autocorrect_neighbor", false) {
+    object QuanpinAutocorrectNeighbor : BooleanSetting("quanpin.autocorrect_nearby", true) {
         const val KEY = "quanpin.autocorrect_neighbor"
-        const val STORAGE = "quanpin.autocorrect_neighbor"
-        const val DEFAULT = false
+        const val STORAGE = "quanpin.autocorrect_nearby"
+        const val MIGRATED_FROM = "quanpin.autocorrect_neighbor"
+        const val DEFAULT = true
     }
 
-    object QuanpinAutocorrectTransposition : BooleanSetting("quanpin.autocorrect_transposition", false) {
+    object QuanpinAutocorrectTransposition : BooleanSetting("quanpin.autocorrect_swapped", true) {
         const val KEY = "quanpin.autocorrect_transposition"
-        const val STORAGE = "quanpin.autocorrect_transposition"
-        const val DEFAULT = false
+        const val STORAGE = "quanpin.autocorrect_swapped"
+        const val MIGRATED_FROM = "quanpin.autocorrect_transposition"
+        const val DEFAULT = true
     }
 
     object StatisticsEnabled : BooleanSetting("statistics.enabled", false) {
@@ -2941,13 +2943,13 @@ object EngineSettings {
             ),
             EngineSetting(
                 "quanpin.autocorrect_neighbor",
-                "quanpin.autocorrect_neighbor",
-                false
+                "quanpin.autocorrect_nearby",
+                true
             ),
             EngineSetting(
                 "quanpin.autocorrect_transposition",
-                "quanpin.autocorrect_transposition",
-                false
+                "quanpin.autocorrect_swapped",
+                true
             ),
             EngineSetting(
                 "utility.command",

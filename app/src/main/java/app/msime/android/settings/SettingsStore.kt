@@ -25,6 +25,10 @@ class SettingsStore(context: Context) {
         carryOver(spaced.MIGRATED_FROM, spaced.STORAGE)
         val mark = SettingKeys.QuanpinAutocorrectMarker
         carryOver(mark.MIGRATED_FROM, mark.STORAGE)
+        val swapped = SettingKeys.QuanpinAutocorrectTransposition
+        carryOver(swapped.MIGRATED_FROM, swapped.STORAGE)
+        val nearby = SettingKeys.QuanpinAutocorrectNeighbor
+        carryOver(nearby.MIGRATED_FROM, nearby.STORAGE)
     }
 
     private fun carryOver(published: String, storage: String) {

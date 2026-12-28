@@ -74,8 +74,8 @@ key input.wubi_z_mode 0
 key quanpin.autocorrect_deletion 0
 key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 0
-key quanpin.autocorrect_neighbor 0
-key quanpin.autocorrect_transposition 0
+key quanpin.autocorrect_neighbor 1
+key quanpin.autocorrect_transposition 1
 key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
@@ -171,8 +171,8 @@ key input.wubi_z_mode 0
 key quanpin.autocorrect_deletion 0
 key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 0
-key quanpin.autocorrect_neighbor 0
-key quanpin.autocorrect_transposition 0
+key quanpin.autocorrect_neighbor 1
+key quanpin.autocorrect_transposition 1
 key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
@@ -268,8 +268,8 @@ key input.wubi_z_mode 0
 key quanpin.autocorrect_deletion 0
 key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 0
-key quanpin.autocorrect_neighbor 0
-key quanpin.autocorrect_transposition 0
+key quanpin.autocorrect_neighbor 1
+key quanpin.autocorrect_transposition 1
 key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
@@ -365,8 +365,8 @@ key input.wubi_z_mode 0
 key quanpin.autocorrect_deletion 0
 key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 0
-key quanpin.autocorrect_neighbor 0
-key quanpin.autocorrect_transposition 0
+key quanpin.autocorrect_neighbor 1
+key quanpin.autocorrect_transposition 1
 key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
@@ -733,14 +733,14 @@ text android.shuangpin_custom
 -74 key quanpin.autocorrect_marker 0
 +74 key quanpin.autocorrect_marker 1
 ## apply quanpin.autocorrect_mark=false
-## apply quanpin.autocorrect_neighbor=true
--75 key quanpin.autocorrect_neighbor 0
-+75 key quanpin.autocorrect_neighbor 1
-## apply quanpin.autocorrect_neighbor=false
-## apply quanpin.autocorrect_transposition=true
--76 key quanpin.autocorrect_transposition 0
-+76 key quanpin.autocorrect_transposition 1
-## apply quanpin.autocorrect_transposition=false
+## apply quanpin.autocorrect_nearby=true
+## apply quanpin.autocorrect_nearby=false
+-75 key quanpin.autocorrect_neighbor 1
++75 key quanpin.autocorrect_neighbor 0
+## apply quanpin.autocorrect_swapped=true
+## apply quanpin.autocorrect_swapped=false
+-76 key quanpin.autocorrect_transposition 1
++76 key quanpin.autocorrect_transposition 0
 ## apply utility.command=true
 -77 key utility.command 0
 +77 key utility.command 1
@@ -939,8 +939,8 @@ key input.wubi_z_mode 0
 key quanpin.autocorrect_deletion 0
 key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 0
-key quanpin.autocorrect_neighbor 0
-key quanpin.autocorrect_transposition 0
+key quanpin.autocorrect_neighbor 1
+key quanpin.autocorrect_transposition 1
 key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
@@ -1041,8 +1041,8 @@ key input.wubi_z_mode 0
 key quanpin.autocorrect_deletion 0
 key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 0
-key quanpin.autocorrect_neighbor 0
-key quanpin.autocorrect_transposition 0
+key quanpin.autocorrect_neighbor 1
+key quanpin.autocorrect_transposition 1
 key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
@@ -1162,8 +1162,8 @@ key input.wubi_z_mode 0
 key quanpin.autocorrect_deletion 0
 key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 0
-key quanpin.autocorrect_neighbor 0
-key quanpin.autocorrect_transposition 0
+key quanpin.autocorrect_neighbor 1
+key quanpin.autocorrect_transposition 1
 key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
@@ -1260,8 +1260,8 @@ key input.wubi_z_mode 0
 key quanpin.autocorrect_deletion 0
 key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 0
-key quanpin.autocorrect_neighbor 0
-key quanpin.autocorrect_transposition 0
+key quanpin.autocorrect_neighbor 1
+key quanpin.autocorrect_transposition 1
 key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
@@ -1362,8 +1362,8 @@ key input.wubi_z_mode 0
 key quanpin.autocorrect_deletion 0
 key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 0
-key quanpin.autocorrect_neighbor 0
-key quanpin.autocorrect_transposition 0
+key quanpin.autocorrect_neighbor 1
+key quanpin.autocorrect_transposition 1
 key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
@@ -1473,8 +1473,8 @@ key input.wubi_z_mode 0
 key quanpin.autocorrect_deletion 0
 key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 0
-key quanpin.autocorrect_neighbor 0
-key quanpin.autocorrect_transposition 0
+key quanpin.autocorrect_neighbor 1
+key quanpin.autocorrect_transposition 1
 key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
@@ -1571,8 +1571,8 @@ key input.wubi_z_mode 0
 key quanpin.autocorrect_deletion 0
 key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 0
-key quanpin.autocorrect_neighbor 0
-key quanpin.autocorrect_transposition 0
+key quanpin.autocorrect_neighbor 1
+key quanpin.autocorrect_transposition 1
 key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
@@ -1673,8 +1673,8 @@ key input.wubi_z_mode 0
 key quanpin.autocorrect_deletion 0
 key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 0
-key quanpin.autocorrect_neighbor 0
-key quanpin.autocorrect_transposition 0
+key quanpin.autocorrect_neighbor 1
+key quanpin.autocorrect_transposition 1
 key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
@@ -1784,8 +1784,8 @@ key input.wubi_z_mode 0
 key quanpin.autocorrect_deletion 0
 key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 0
-key quanpin.autocorrect_neighbor 0
-key quanpin.autocorrect_transposition 0
+key quanpin.autocorrect_neighbor 1
+key quanpin.autocorrect_transposition 1
 key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
@@ -1882,8 +1882,8 @@ key input.wubi_z_mode 0
 key quanpin.autocorrect_deletion 0
 key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 0
-key quanpin.autocorrect_neighbor 0
-key quanpin.autocorrect_transposition 0
+key quanpin.autocorrect_neighbor 1
+key quanpin.autocorrect_transposition 1
 key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
@@ -1984,8 +1984,8 @@ key input.wubi_z_mode 0
 key quanpin.autocorrect_deletion 0
 key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 0
-key quanpin.autocorrect_neighbor 0
-key quanpin.autocorrect_transposition 0
+key quanpin.autocorrect_neighbor 1
+key quanpin.autocorrect_transposition 1
 key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
@@ -2095,8 +2095,8 @@ key input.wubi_z_mode 0
 key quanpin.autocorrect_deletion 0
 key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 0
-key quanpin.autocorrect_neighbor 0
-key quanpin.autocorrect_transposition 0
+key quanpin.autocorrect_neighbor 1
+key quanpin.autocorrect_transposition 1
 key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
@@ -2233,8 +2233,8 @@ key input.wubi_z_mode 0
 key quanpin.autocorrect_deletion 0
 key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 0
-key quanpin.autocorrect_neighbor 0
-key quanpin.autocorrect_transposition 0
+key quanpin.autocorrect_neighbor 1
+key quanpin.autocorrect_transposition 1
 key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
@@ -2335,8 +2335,8 @@ key input.wubi_z_mode 0
 key quanpin.autocorrect_deletion 0
 key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 0
-key quanpin.autocorrect_neighbor 0
-key quanpin.autocorrect_transposition 0
+key quanpin.autocorrect_neighbor 1
+key quanpin.autocorrect_transposition 1
 key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
@@ -2437,8 +2437,8 @@ key input.wubi_z_mode 0
 key quanpin.autocorrect_deletion 0
 key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 0
-key quanpin.autocorrect_neighbor 0
-key quanpin.autocorrect_transposition 0
+key quanpin.autocorrect_neighbor 1
+key quanpin.autocorrect_transposition 1
 key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0
@@ -2539,8 +2539,8 @@ key input.wubi_z_mode 0
 key quanpin.autocorrect_deletion 0
 key quanpin.autocorrect_insertion 0
 key quanpin.autocorrect_marker 0
-key quanpin.autocorrect_neighbor 0
-key quanpin.autocorrect_transposition 0
+key quanpin.autocorrect_neighbor 1
+key quanpin.autocorrect_transposition 1
 key utility.command 0
 key utility.date_time_candidates 1
 key utility.date_time_menu 0

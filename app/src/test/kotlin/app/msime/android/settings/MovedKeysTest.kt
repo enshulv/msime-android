@@ -26,6 +26,8 @@ class MovedKeysTest {
         ),
         Triple("show_candidate_comment", "candidate_reading_note", true),
         Triple("quanpin.autocorrect_marker", "quanpin.autocorrect_mark", true),
+        Triple("quanpin.autocorrect_transposition", "quanpin.autocorrect_swapped", false),
+        Triple("quanpin.autocorrect_neighbor", "quanpin.autocorrect_nearby", false),
         Triple("input.smart_punctuation_space_convert", "input.smart_punctuation_space_to_english", true)
     )
 

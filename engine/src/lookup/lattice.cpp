@@ -307,8 +307,9 @@ void compose_unfinished(CandidateSink &sink, const std::vector<LooseCut> &cuts, 
     if (!options.compose || options.accepts || options.exhaustive || cuts.empty() || !recognises_any(cuts.front())) {
         return;
     }
-    const bool covered = std::any_of(sink.out.begin(), sink.out.end(), [](const Candidate &candidate) {
-        return candidate.whole && candidate.source != Source::Raw;
+    const bool spelled = spells_syllables_and_initials(cuts.front());
+    const bool covered = std::any_of(sink.out.begin(), sink.out.end(), [&](const Candidate &candidate) {
+        return candidate.whole && !(spelled && candidate.source == Source::Correction);
     });
     std::vector<Candidate> leading;
     CandidateSink words{leading, {}, options};
@@ -439,6 +440,8 @@ std::vector<Candidate> decode_quanpin(const std::string &input, const Dictionary
     std::vector<Segments> complete;
     for (const auto &seg : segmentations) complete.push_back(seg.syllables);
     lift_completion(out, input, complete, dict, options);
+    yield_to_spelled_reading(out, input, dict);
+    lead_with_one_swap(out, input, dict, options);
 
     // Raw fallback: the literal input can always be committed.
     if (out.empty()) {
