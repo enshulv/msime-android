@@ -17,9 +17,11 @@ import androidx.appcompat.app.AlertDialog
 import app.msime.android.R
 import app.msime.android.clipboard.ClipboardHistory
 import app.msime.android.home.StatisticsActivity
+import app.msime.android.settings.ChineseScheme
 import app.msime.android.settings.ScriptDisplay
 import app.msime.android.settings.SettingCatalog
 import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.SettingLevel
 import app.msime.android.settings.SettingPage
 import app.msime.android.settings.SettingsActivity
 import app.msime.android.settings.SettingsStore
@@ -51,9 +53,10 @@ class SettingsScreenTest {
         ScriptDisplay.loader = null
     }
 
-    private fun open(page: SettingPage? = null) {
+    private fun open(page: SettingPage? = null, advanced: Boolean = false) {
         val intent = Intent(application, SettingsActivity::class.java)
         if (page != null) intent.putExtra(SettingsActivity.EXTRA_PAGE, page.name)
+        if (advanced) intent.putExtra(SettingsActivity.EXTRA_ADVANCED, true)
         screen = Robolectric.buildActivity(SettingsActivity::class.java, intent).setup().get()
         idle()
     }
@@ -119,13 +122,14 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun everySettingWithAPageIsOnThatPageWithoutScreenCode() {
-        for (page in SettingPage.values()) {
-            val entries = SettingCatalog.entries.filter { it.page == page }
-            if (entries.isEmpty()) continue
-            open(page)
-            val shown = texts()
-            for (entry in entries) assertTrue("${page.name} ${entry.title}", entry.title in shown)
+    fun everySettingWithAPageIsInItsViewWithoutScreenCode() {
+        for (entry in SettingCatalog.entries.filter { it.page != null }) {
+            val intent = Intent(application, SettingsActivity::class.java)
+                .putExtra(SettingsActivity.EXTRA_PAGE, entry.page!!.name)
+                .putExtra(SettingsActivity.EXTRA_ANCHOR, entry.key)
+            screen = Robolectric.buildActivity(SettingsActivity::class.java, intent).setup().get()
+            idle()
+            assertTrue("${entry.page} ${entry.title}", entry.title in texts())
         }
     }
 
@@ -153,7 +157,7 @@ class SettingsScreenTest {
     @Test
     fun switchesWriteThePublishedKeys() {
         open(SettingPage.CANDIDATES)
-        flip("选词调频与用户词库")
+        flip("记住常用词")
         open(SettingPage.LANGUAGE)
         flip("繁体输出")
         assertFalse(settingsPreferences().getBoolean("opt_learning", true))
@@ -162,6 +166,7 @@ class SettingsScreenTest {
 
     @Test
     fun aPickedChoiceIsStoredAsItsPublishedValue() {
+        settingsPreferences().edit().putInt(SettingKeys.InputSchema.STORAGE, ChineseScheme.SHUANGPIN.stored).commit()
         open(SettingPage.LANGUAGE)
         click("双拼方案")
         val dialog = ShadowDialog.getLatestDialog() as AlertDialog
@@ -190,8 +195,8 @@ class SettingsScreenTest {
 
     @Test
     fun pickingAColourStopsFollowingTheSystem() {
-        open(SettingPage.APPEARANCE)
-        click("手选主题色（ARGB）")
+        open(SettingPage.APPEARANCE, advanced = true)
+        click("手选主题色")
         shadowOf((ShadowDialog.getLatestDialog() as AlertDialog).listView).performItemClick(1)
         idle()
         assertEquals(0xFF1A73E8.toInt(), settingsPreferences().getInt("theme_seed", 0))
@@ -200,9 +205,9 @@ class SettingsScreenTest {
 
     @Test
     fun aProxyAddressIsStoredNormalisedOrRefused() {
-        open(SettingPage.ONLINE)
+        open(SettingPage.ONLINE, advanced = true)
         fun enter(text: String) {
-            click("HTTP 代理地址（主机:端口）")
+            click("代理地址")
             val dialog = ShadowDialog.getLatestDialog() as AlertDialog
             descendants(dialog.window!!.decorView).filterIsInstance<EditText>().first().setText(text)
             answer(DialogInterface.BUTTON_POSITIVE)
@@ -215,7 +220,7 @@ class SettingsScreenTest {
 
     @Test
     fun aShortcutAnotherActionUsesIsNotSaved() {
-        open(SettingPage.HARDWARE)
+        open(SettingPage.HARDWARE, advanced = true)
         fun stored() = settingsPreferences().getString("keybindings.toggle_full_width", null)
         enter("全半角快捷键", "Ctrl+Period")
         assertEquals(null, stored())
@@ -231,7 +236,7 @@ class SettingsScreenTest {
             .putString("keybindings.toggle_punctuation", "Ctrl+Shift+KeyF")
             .putBoolean("keybindings.toggle_character_set_ctrl_shift_f", false)
             .commit()
-        open(SettingPage.HARDWARE)
+        open(SettingPage.HARDWARE, advanced = true)
         flip("Ctrl+Shift+F 切换简繁")
         assertFalse(switchBeside("Ctrl+Shift+F 切换简繁").isChecked)
         assertFalse(settingsPreferences().getBoolean("keybindings.toggle_character_set_ctrl_shift_f", true))
@@ -274,8 +279,12 @@ class SettingsScreenTest {
             ),
             entries.map { it.component.className.substringAfterLast('.') }.toSet()
         )
+        settingsPreferences().edit()
+            .putBoolean(SettingKeys.VoiceInputVoiceInput.STORAGE, true)
+            .putBoolean(SettingKeys.AiAssistantEnabled.STORAGE, true)
+            .commit()
         for (entry in entries) {
-            open(entry.item.page)
+            open(entry.item.page, advanced = entry.item.level != SettingLevel.BASIC)
             click(entry.item.title)
             assertEquals(entry.component, shadowOf(screen).nextStartedActivity.component)
         }
@@ -289,7 +298,7 @@ class SettingsScreenTest {
             .map { it.activityInfo }
             .filter { it.metaData.getInt("app.msime.android.settings.SECTION") == 0 }
             .map { it.name.substringAfterLast('.') }
-        assertEquals(listOf("VimAppsActivity"), spelled)
+        assertEquals(emptyList<String>(), spelled)
     }
 
     @Test
@@ -303,10 +312,9 @@ class SettingsScreenTest {
     @Test
     fun aPageEntryNamedByAResourceKeepsItsSectionTitle() {
         open(SettingPage.DATA)
-        for (title in listOf(R.string.statistics_title, R.string.diagnostic_log_title)) {
-            val name = application.getString(title)
-            assertEquals(name, 2, texts().count { it == name })
-        }
+        assertTrue(application.getString(R.string.entry_section_privacy) in texts())
+        open(SettingPage.DATA, advanced = true)
+        assertTrue(application.getString(R.string.entry_section_addons) in texts())
     }
 
     @Test
@@ -352,11 +360,11 @@ class SettingsScreenTest {
 
     @Test
     fun traditionalDisplayChangesOnlyWhatIsShown() {
-        ScriptDisplay.converter = { it.replace("设置", "設置").replace("词库", "詞庫").replace("输入", "輸入") }
+        ScriptDisplay.converter = { it.replace("设置", "設置").replace("常用词", "常用詞") }
         settingsPreferences().edit().putBoolean("appearance.settings_traditional", true).commit()
         open(SettingPage.CANDIDATES)
-        assertTrue(texts().toString(), "選詞" !in texts() && "选词调频与用户詞庫" in texts())
-        flip("选词调频与用户詞庫")
+        assertTrue(texts().toString(), "记住常用詞" in texts())
+        flip("记住常用詞")
         assertFalse(settingsPreferences().getBoolean("opt_learning", true))
     }
 
@@ -364,7 +372,7 @@ class SettingsScreenTest {
     fun withoutTheSwitchNothingIsConverted() {
         ScriptDisplay.converter = { "x" }
         open(SettingPage.CANDIDATES)
-        assertTrue("选词调频与用户词库" in texts())
+        assertTrue("记住常用词" in texts())
     }
 
     @Test

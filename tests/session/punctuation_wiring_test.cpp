@@ -103,6 +103,7 @@ int main(int argc, char **argv) {
         Fixture fixture(argc, argv, "punctuation_wiring_space");
         MsimeSession *s = fixture.s;
         set(s, "input.smart_punctuation_repeat_to_chinese", 1);
+        set(s, "input.smart_punctuation_space_convert", 1);
 
         press(s, ',', "你好");
         CHECK(msime_punctuation_space(s, "你好，", 0, 1500) == 1);

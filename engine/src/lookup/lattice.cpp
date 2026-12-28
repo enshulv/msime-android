@@ -2,6 +2,7 @@
 
 #include "lookup/correction.h"
 #include "lookup/tolerance.h"
+#include "lookup/unfinished.h"
 #include "msime/lookup/fuzzy.h"
 #include "msime/lookup/rare_reading.h"
 #include "msime/lookup/sentence.h"
@@ -57,16 +58,6 @@ struct CandidateSink {
 struct Segmentation {
     Segments syllables;
     std::vector<int> offsets; // raw char offset after each syllable (inclusive)
-};
-
-struct Token {
-    std::string text;
-    bool initial = false; // true: only the initial part was typed
-};
-
-struct Tokenization {
-    std::vector<Token> tokens;
-    std::vector<int> offsets;
 };
 
 double weight_score(double weight) {
@@ -211,36 +202,11 @@ std::vector<Tokenization> tokenize_for_jianpin(const std::string &input) {
     return unique;
 }
 
-bool word_matches_tokens(const std::string &key, const Tokenization &t) {
-    Segments segs = split_key(key);
-    if (segs.size() != t.tokens.size()) return false;
-    for (size_t i = 0; i < segs.size(); ++i) {
-        const auto &token = t.tokens[i];
-        const auto &seg = segs[i];
-        if (seg.empty()) return false;
-        if (!token.initial) {
-            if (seg != canonical_umlaut(token.text)) return false;
-        } else if (token.text.size() == 1) {
-            if (seg[0] != token.text[0]) return false;
-        } else {
-            if (!starts_with(seg, token.text)) return false;
-        }
-    }
-    return true;
-}
-
-std::string annotation_for_key(const std::string &key) {
-    if (key.size() > 12) return {};
-    std::string out;
-    out.reserve(key.size());
-    for (char ch : key) {
-        if (ch != '\'') out.push_back(ch);
-    }
-    return out;
-}
+enum class KeyOf { Lookup, Word };
 
 void add_dict_matches(CandidateSink &sink, const std::vector<const WordItem *> &items, const std::string &key,
-                      Source source_name, double base_bonus, int consumed, bool whole, size_t limit) {
+                      Source source_name, double base_bonus, int consumed, bool whole, size_t limit,
+                      KeyOf keyed = KeyOf::Lookup) {
     size_t count = 0;
     const std::string annotation = annotation_for_key(key);
     limit = sink.widen(limit);
@@ -249,7 +215,7 @@ void add_dict_matches(CandidateSink &sink, const std::vector<const WordItem *> &
         if (!sink.accepts(item->value, 0)) continue;
         Candidate candidate;
         candidate.text = item->value;
-        candidate.key = key;
+        candidate.key = keyed == KeyOf::Word ? item->key : key;
         candidate.source = source_name;
         candidate.annotation = annotation;
         candidate.score = weight_score(item->score_weight()) + base_bonus;
@@ -267,7 +233,7 @@ void add_prefix_candidates(CandidateSink &sink, const std::string &prefix_key, i
                            const Dictionary &dict, Source source_name, double base_bonus, size_t limit) {
     auto dict_items = dict.lookup_raw_prefix(prefix_key, sink.widen(limit));
     add_dict_matches(sink, dict_items, prefix_key, source_name, base_bonus + (whole ? 2.0 : 0.0), consumed, whole,
-                     limit);
+                     limit, KeyOf::Word);
 }
 
 void add_exact_and_fuzzy(CandidateSink &sink, const Segmentation &seg, int raw_length, const Dictionary &dict,
@@ -304,35 +270,8 @@ void settle_sentences(CandidateSink &sink, const SentenceSearch &sentences) {
 }
 
 constexpr size_t kAbbreviationReadings = 6;
-constexpr size_t kAbbreviationWords = 8;
 constexpr size_t kJianpinWords = 16;
 constexpr size_t kJianpinSeedPlaces = 4;
-
-std::vector<SpanWord> words_for_tokens(const Dictionary &dict, const Tokenization &tokens) {
-    std::string initials;
-    bool abbreviated = false;
-    Segments typed;
-    for (const auto &token : tokens.tokens) {
-        initials.push_back(token.text[0]);
-        typed.push_back(token.text);
-        abbreviated = abbreviated || token.initial;
-    }
-    std::vector<SpanWord> out;
-    if (abbreviated) {
-        for (const auto *item : dict.lookup_jp(initials)) {
-            if (!word_matches_tokens(item->key, tokens)) continue;
-            out.push_back({item->value, item->key, item->sentence_weight()});
-            if (out.size() >= kAbbreviationWords) break;
-        }
-        return out;
-    }
-    const std::string key = canonical_join(typed);
-    for (const auto &item : dict.lookup(key)) {
-        out.push_back({item->value, key, item->sentence_weight()});
-        if (out.size() >= kAbbreviationWords) break;
-    }
-    return out;
-}
 
 std::vector<const WordItem *> jianpin_words(const std::vector<const WordItem *> &items,
                                             const Tokenization &tokenization) {
@@ -358,6 +297,38 @@ std::vector<const WordItem *> jianpin_words(const std::vector<const WordItem *> 
     }
     chosen.insert(chosen.end(), beyond.begin(), beyond.end());
     return chosen;
+}
+
+constexpr size_t kComposedCuts = 3;
+constexpr size_t kLeadingWords = 6;
+
+void compose_unfinished(CandidateSink &sink, const std::vector<LooseCut> &cuts, const Dictionary &dict,
+                        const DecodeOptions &options, bool show_spelling) {
+    if (!options.compose || options.accepts || options.exhaustive || cuts.empty() || !recognises_any(cuts.front())) {
+        return;
+    }
+    const bool covered = std::any_of(sink.out.begin(), sink.out.end(), [](const Candidate &candidate) {
+        return candidate.whole && candidate.source != Source::Raw;
+    });
+    std::vector<Candidate> leading;
+    CandidateSink words{leading, {}, options};
+    for (const auto &span : leading_spans(cuts.front(), dict, options.jianpin_enabled)) {
+        add_dict_matches(words, span.items, span.key, span.source, 1.2, span.consumed, false, kLeadingWords,
+                         KeyOf::Word);
+    }
+    for (auto &word : leading) {
+        word.composed = true;
+        if (!sink.index.count(word.text)) sink.add(std::move(word));
+    }
+    if (covered || !options.sentence_enabled) return;
+    if (!options.jianpin_enabled && abbreviates_inside(cuts.front())) return;
+    auto row = composed_sentence(cuts, dict, options);
+    if (!row) return;
+    if (auto phrase = leading_phrase(*row, cuts.front(), dict)) {
+        if (!sink.index.count(phrase->text)) sink.add(std::move(*phrase));
+    }
+    if (!show_spelling) row->spelling.clear();
+    sink.add_over_partial(std::move(*row));
 }
 
 std::vector<Abbreviation> abbreviations_of(const std::string &input, const Dictionary &dict) {
@@ -463,6 +434,11 @@ std::vector<Candidate> decode_quanpin(const std::string &input, const Dictionary
                                    : likelier_correction(input, typed, out, dict, options);
         if (guess) sink.add_over_partial(std::move(*guess));
     }
+    if (segmentations.empty()) compose_unfinished(sink, loose_segmentations(input, kComposedCuts), dict, options, true);
+
+    std::vector<Segments> complete;
+    for (const auto &seg : segmentations) complete.push_back(seg.syllables);
+    lift_completion(out, input, complete, dict, options);
 
     // Raw fallback: the literal input can always be committed.
     if (out.empty()) {
@@ -513,6 +489,7 @@ std::vector<Candidate> spelled_words(const std::vector<SpelledKeys> &spelled, co
         const auto ends = keys_at.find(word.consumed_raw);
         if (word.source == Source::Raw || ends == keys_at.end()) continue;
         word.consumed_raw = ends->second;
+        word.spelling.clear();
         out.push_back(std::move(word));
     }
     return out;
@@ -584,6 +561,22 @@ std::vector<Candidate> decode_readings(const std::vector<std::vector<std::string
     }
 
     if (!options.sentences) settle_sentences(sink, own_sentences);
+
+    if (!partial_tail.empty()) {
+        std::vector<LooseCut> cuts;
+        for (const auto &reading : readings) {
+            if (reading.empty() || cuts.size() >= kComposedCuts) continue;
+            LooseCut cut;
+            size_t end = 0;
+            for (const auto &syllable : reading) {
+                end += units_per_syllable > 0 ? static_cast<size_t>(units_per_syllable) : syllable.size();
+                cut.push_back({syllable, LoosePiece::Kind::Syllable, end});
+            }
+            cut.push_back({tail_spelling, LoosePiece::Kind::Initial, end + partial_tail.size()});
+            cuts.push_back(std::move(cut));
+        }
+        compose_unfinished(sink, cuts, dict, options, false);
+    }
 
     if (!any_reading && !partial_tail.empty()) {
         // Single key typed: look up by that key as an initial.

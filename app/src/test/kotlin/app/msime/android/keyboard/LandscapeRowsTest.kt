@@ -82,7 +82,7 @@ class LandscapeRowsTest {
     fun theLetterRowsTakeTheHeightTheGapsGaveUp() = assertRows(KeyboardLayout.QWERTY, 0.45f)
 
     @Test
-    fun theNineKeyRowsTakeTheHeightTheGapsGaveUp() = assertRows(KeyboardLayout.NINE_KEY, 0.55f)
+    fun theNineKeyRowsTakeTheHeightTheGapsGaveUp() = assertRows(KeyboardLayout.NINE_KEY, 0.45f)
 
     @Test
     fun theZhuyinRowsTakeTheHeightTheGapsGaveUp() = assertRows(KeyboardLayout.ZHUYIN, 0.55f)
@@ -112,18 +112,22 @@ class LandscapeRowsTest {
     }
 
     @Test
-    fun aTallKeyLeavesTheLettersWhereTheyWere() {
+    fun theLettersSitInTheMiddleOfATallKey() {
         val view = laidOut(KeyboardLayout.NINE_KEY, WIDTH)
         var baseline = 0f
+        var centred = 0f
         view.draw(
             object : Canvas() {
                 override fun drawText(text: String, x: Float, y: Float, paint: Paint) {
-                    if (text == "abc") baseline = y
+                    if (text != "ABC") return
+                    baseline = y
+                    centred = y + (paint.fontMetrics.ascent + paint.fontMetrics.descent) / 2f
                 }
             }
         )
 
-        assertEquals(view.cells()[0][1].centerY() + view.dp(16f), baseline, 0.5f)
+        assertTrue("$baseline", baseline > 0f)
+        assertEquals(view.cells()[0][1].centerY(), centred, 0.5f)
     }
 
     private fun column(labels: Int, height: Int): ReadingColumn {
@@ -157,11 +161,12 @@ class LandscapeRowsTest {
     }
 
     @Test
-    fun aLongerColumnShowsWholeItemsAndScrollsForTheRest() {
+    fun aLongerColumnShowsHalfAnItemToSayItScrolls() {
         val column = column(8, 559)
+        val cut = column.item((column.height / column.item(0).height))
 
-        assertTrue("${column.item(4).bottom}", column.item(4).bottom <= column.height)
-        assertTrue("${column.item(5).top}", column.item(5).top >= column.height - 5)
+        assertEquals(cut.height / 2f, (column.height - cut.top).toFloat(), 5f)
+        assertTrue(column.item(0).height <= (44f * column.resources.displayMetrics.density).roundToInt())
     }
 }
 
@@ -172,8 +177,7 @@ class PortraitRowsAreLeftAloneTest {
     fun theGapsAndTheColumnItemsKeepTheirSizes() {
         val view = laidOut(KeyboardLayout.NINE_KEY, 1080)
         val rows = view.cells()
-        assertEquals(view.dp(10f), rows[1][0].top - rows[0][0].bottom, 0.5f)
-        assertEquals(null, view.typedAt(rows[0][0].centerX(), (rows[0][0].bottom + rows[1][0].top) / 2f))
+        assertEquals(view.dp(12f), rows[1][0].top - rows[0][0].bottom, 0.5f)
 
         val column = ReadingColumn(context())
         column.show(List(8) { ReadingColumn.Item("$it", "$it") })
@@ -182,7 +186,9 @@ class PortraitRowsAreLeftAloneTest {
             View.MeasureSpec.makeMeasureSpec(761, View.MeasureSpec.EXACTLY)
         )
         column.layout(0, 0, column.measuredWidth, column.measuredHeight)
-        assertEquals(view.dp(44f).roundToInt(), (column.getChildAt(0) as ViewGroup).getChildAt(0).height)
+        val item = (column.getChildAt(0) as ViewGroup).getChildAt(0).height
+        assertTrue("$item", item >= view.dp(44f).roundToInt())
+        assertEquals(item / 2f, (761 % item).toFloat(), 5f)
     }
 }
 
@@ -196,7 +202,7 @@ class ShortLandscapeKeyTest {
         view.draw(
             object : Canvas() {
                 override fun drawText(text: String, x: Float, y: Float, paint: Paint) {
-                    if (text == "abc") baseline = y
+                    if (text == "ABC") baseline = y
                 }
             }
         )

@@ -5,7 +5,6 @@
 package app.msime.android.ime
 
 import android.graphics.Color
-import android.graphics.Region
 import android.graphics.drawable.ColorDrawable
 import android.inputmethodservice.InputMethodService
 import android.view.Gravity
@@ -50,22 +49,12 @@ object WindowInsetsRules {
         )
     }
 
-    fun reportKeyboard(out: InputMethodService.Insets, chip: View?, root: View?, menuOpen: Boolean) {
+    fun reportKeyboard(out: InputMethodService.Insets, root: View?) {
         if (root?.isAttachedToWindow != true) return
         val at = IntArray(2)
         root.getLocationInWindow(at)
-        val top = at[1]
-        val chipRow = chip?.takeIf { it.visibility == View.VISIBLE }?.height ?: 0
-        out.contentTopInsets = top + chipRow
-        out.visibleTopInsets = top + chipRow
-        if (chip == null || chipRow == 0) {
-            out.touchableInsets = InputMethodService.Insets.TOUCHABLE_INSETS_CONTENT
-            return
-        }
-        val region = Region()
-        region.set(0, top + if (menuOpen) 0 else chipRow, root.width, top + root.height)
-        if (chip.width > 0) region.op(chip.left, top, chip.right, top + chipRow, Region.Op.UNION)
-        out.touchableInsets = InputMethodService.Insets.TOUCHABLE_INSETS_REGION
-        out.touchableRegion.set(region)
+        out.contentTopInsets = at[1]
+        out.visibleTopInsets = at[1]
+        out.touchableInsets = InputMethodService.Insets.TOUCHABLE_INSETS_CONTENT
     }
 }

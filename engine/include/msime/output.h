@@ -68,7 +68,7 @@ class ShownText {
     void remember(const std::vector<Candidate> &words, size_t index, const SessionOptions &options,
                   UserDictionary *user) const;
     Choice choose(const std::vector<Candidate> &words, size_t index, std::optional<HanEdge> edge,
-                  const SessionOptions &options, UserDictionary *user) const;
+                  const SessionOptions &options) const;
     std::string of_word(const std::vector<Candidate> &words, const std::string &word) const;
     std::string keyed(std::string_view text, const SessionOptions &options) const;
     std::string simplified_word(const std::string &word, const SessionOptions &options) const;
