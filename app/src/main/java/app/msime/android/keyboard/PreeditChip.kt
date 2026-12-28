@@ -15,6 +15,7 @@ import app.msime.android.theme.ThemeManager
 import kotlin.math.abs
 
 private const val TEXT_START = 11f
+private const val ELLIPSIS = "…"
 
 class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -79,7 +80,12 @@ class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSe
         val density = resources.displayMetrics.density
         textPaint.textSize = 15f * resources.displayMetrics.scaledDensity
         val textWidth = textPaint.measureText(text)
-        val width = Math.ceil((textWidth + 25f * density).toDouble()).toInt()
+        val natural = Math.ceil((textWidth + 25f * density).toDouble()).toInt()
+        val width = if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) {
+            natural
+        } else {
+            minOf(natural, MeasureSpec.getSize(widthMeasureSpec))
+        }
         val height = Math.round(24f * density)
         setMeasuredDimension(
             MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
@@ -99,9 +105,11 @@ class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSe
         canvas.restore()
         if (text.isEmpty()) return
         val baseline = h / 2f - (textPaint.fontMetrics.ascent + textPaint.fontMetrics.descent) / 2f
-        canvas.drawText(text, dp(TEXT_START), baseline, textPaint)
+        val from = shownFrom()
+        val shown = shownText(from)
+        canvas.drawText(shown, dp(TEXT_START), baseline, textPaint)
         val at = caret ?: return
-        val x = dp(TEXT_START) + textPaint.measureText(text, 0, at)
+        val x = dp(TEXT_START) + textPaint.measureText(shown, 0, at - from + shown.length - (text.length - from))
         canvas.drawRect(x, dp(4f), x + dp(1.5f), h - dp(4f), textPaint)
     }
 
@@ -113,9 +121,22 @@ class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSe
         return true
     }
 
+    private fun room(): Float = width - dp(TEXT_START) * 2
+
+    private fun shownFrom(): Int {
+        if (textPaint.measureText(text) <= room()) return 0
+        val tail = textPaint.tailStart(text, room() - textPaint.measureText(ELLIPSIS))
+        return minOf(tail, caret ?: tail)
+    }
+
+    private fun shownText(from: Int): String = if (from == 0) text else ELLIPSIS + text.substring(from)
+
     private fun indexAt(x: Float): Int {
         val target = x - dp(TEXT_START)
-        return (0..text.length).minBy { abs(textPaint.measureText(text, 0, it) - target) }
+        val from = shownFrom()
+        val shown = shownText(from)
+        val lead = shown.length - (text.length - from)
+        return (from..text.length).minBy { abs(textPaint.measureText(shown, 0, it - from + lead) - target) }
     }
 
     private fun dp(value: Float): Float = value * resources.displayMetrics.density

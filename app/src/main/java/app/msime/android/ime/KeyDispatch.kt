@@ -33,7 +33,7 @@ class KeyDispatch(
 ) : KeyboardView.Listener,
     CandidateView.Listener,
     ExpandedCandidateView.Listener {
-    private val menus = KeyMenus({ screen.popup }, { screen.keyboard }, menuActions(), service::getString)
+    private val menus = KeyMenus({ screen.popup }, { screen.keyboard })
 
     private fun ready() = load().ready
 
@@ -45,6 +45,7 @@ class KeyDispatch(
         if (!ready() && pressed != KeyAction.Language) {
             if (held) gesture = KeyboardLayouts.ACTION_TAP
             if (pressed == KeyAction.ModeLetters) return screen.showLetters()
+            if (pressed == KeyAction.NumberPage) return screen.showNumberPage()
             if (screen.fieldKeypad.layout() != null && input.typedWithoutEngine(pressed, gesture)) return
             if (!load().holds(key, gesture)) input.typedWithoutEngine(pressed, gesture)
             screen.update()
@@ -81,7 +82,7 @@ class KeyDispatch(
 
             KeyAction.Space ->
                 if (gesture == KeyboardLayouts.ACTION_SWIPE_LEFT || gesture == KeyboardLayouts.ACTION_SWIPE_RIGHT) {
-                    input.swipeSpace(gesture == KeyboardLayouts.ACTION_SWIPE_RIGHT)
+                    if (!features.hearingSpace) input.swipeSpace(gesture == KeyboardLayouts.ACTION_SWIPE_RIGHT)
                 } else {
                     input.space()
                 }
@@ -95,7 +96,19 @@ class KeyDispatch(
             KeyAction.Language -> toggleLanguage()
 
             KeyAction.Symbols -> screen.openPanel(PanelTab.SYMBOL)
+
+            KeyAction.NumberPage -> screen.showNumberPage()
         }
+    }
+
+    override fun onRepeat(key: KeyboardLayouts.Key): Boolean {
+        val composed = engine()?.composing() == true
+        onKey(key, KeyboardLayouts.ACTION_TAP)
+        return !composed || engine()?.composing() == true
+    }
+
+    override fun onHoldReleased(key: KeyboardLayouts.Key, cancelled: Boolean) {
+        if (key.action == KeyAction.Space) features.releaseSpace(cancelled)
     }
 
     override fun onHeightChanged() {
@@ -158,11 +171,11 @@ class KeyDispatch(
     }
 
     private fun holdFunction(key: KeyboardLayouts.Key): (() -> Unit)? = when (val pressed = key.action) {
-        KeyAction.Space -> menus::space
+        KeyAction.Space -> features::holdSpace
 
-        KeyAction.Punctuation(',') -> menus::punctuation
+        KeyAction.Punctuation(',') -> ({ screen.openPanel(PanelTab.EMOJI) })
 
-        KeyAction.Punctuation('.') -> menus::symbols
+        KeyAction.Punctuation('.') -> ({})
 
         KeyAction.Enter -> ({ screen.openPanel(PanelTab.EMOJI) })
 
@@ -180,19 +193,6 @@ class KeyDispatch(
 
         else -> null
     }
-
-    private fun menuActions() = KeyMenus.Actions(
-        { languages.mode == MsimeEngine.MODE_CHINESE },
-        ::toggleLanguage,
-        screen::openClipboard,
-        screen::openEmoji,
-        screen::openSymbols,
-        screen::hideKeyboard,
-        screen::openSettings,
-        screen::openDictionary,
-        { input.punctuation(it) },
-        { languages.mode == MsimeEngine.MODE_JAPANESE }
-    )
 
     private fun toggleLanguage(change: () -> Int = languages::toggle) {
         input.disarm()

@@ -76,7 +76,7 @@ object KeyboardLayouts {
 
         rows.add(
             row(
-                Key("?123", "", KeyAction.Symbols, 55f / 35f, true, "circle"),
+                Key("?123", "", KeyAction.NumberPage, 55f / 35f, true, "circle"),
                 Key("，", "", KeyAction.Punctuation(','), 1f, true, "emoji_comma"),
                 Key.icon("globe", KeyAction.Language, 1f, false),
                 Key("拼音", "", KeyAction.Space, 157f / 35f, false, ""),
@@ -151,7 +151,7 @@ object KeyboardLayouts {
         )
         rows.add(
             row(
-                Key("?123", "", KeyAction.Symbols, 1.4f, true, "circle"),
+                Key("?123", "", KeyAction.NumberPage, 1.4f, true, "circle"),
                 Key.icon("globe", KeyAction.Language, 1f, false),
                 Key("空格", "", KeyAction.Space, 3.2f, false, ""),
                 Key("。", "", KeyAction.Punctuation('.'), 1f, true, ""),
@@ -179,7 +179,7 @@ object KeyboardLayouts {
         listOf(Key.fn("分词", KeyAction.Separator, 55f / 35f)) + low.map(::group) +
             Key.icon("delete", KeyAction.Delete, 55f / 35f, true),
         row(
-            Key("?123", "", KeyAction.Symbols, 55f / 35f, true, "circle"),
+            Key("?123", "", KeyAction.NumberPage, 55f / 35f, true, "circle"),
             Key("，", "", KeyAction.Punctuation(','), 1f, true, "emoji_comma"),
             Key.icon("globe", KeyAction.Language, 1f, false),
             Key("拼音", "", KeyAction.Space, 157f / 35f, false, ""),
