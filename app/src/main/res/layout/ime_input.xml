@@ -11,11 +11,9 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- Gboard composing-text tab: floats above the panel, flush left, while
-             the rest of this row is transparent (shows the app behind it). -->
         <app.msime.android.keyboard.PreeditChip
             android:id="@+id/preedit_chip"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:visibility="gone" />
 
