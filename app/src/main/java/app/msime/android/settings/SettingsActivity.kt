@@ -11,6 +11,7 @@ import android.provider.OpenableColumns
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
+import android.view.inputmethod.BaseInputConnection
 import android.widget.CompoundButton
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -163,7 +164,8 @@ class SettingsActivity : RestylingActivity() {
         showCategories(list)
         fun fill() {
             list.removeAllViews()
-            val query = field.text.toString()
+            val typed = field.text.toString()
+            val query = if (finds(typed)) typed else withoutComposing(field.text)
             if (query.isBlank()) showCategories(list) else showResults(list, query)
             display.apply(list)
         }
@@ -186,9 +188,21 @@ class SettingsActivity : RestylingActivity() {
         list.addView(card)
     }
 
-    private fun showResults(list: LinearLayout, query: String) {
+    private fun matches(query: String): List<SearchItem> {
         val items = SettingsSearch.settings(LocalizedCatalog.entries(this)) + external.map { it.item }
-        val found = SettingsSearch.search(query, items) { pageText(it, display.enabled) }
+        return SettingsSearch.search(query, items) { pageText(it, display.enabled) }
+    }
+
+    private fun finds(query: String): Boolean = query.isNotBlank() && matches(query).isNotEmpty()
+
+    private fun withoutComposing(text: Editable): String {
+        val start = BaseInputConnection.getComposingSpanStart(text)
+        val end = BaseInputConnection.getComposingSpanEnd(text)
+        return if (start in 0 until end) text.removeRange(start, end).toString() else text.toString()
+    }
+
+    private fun showResults(list: LinearLayout, query: String) {
+        val found = matches(query)
         val card = Ui.card(this)
         val inner = card.getChildAt(0) as LinearLayout
         if (found.isEmpty()) {

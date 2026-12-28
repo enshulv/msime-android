@@ -161,7 +161,7 @@ class KeyboardView : View {
         if (offered != null && popup != null && rect != null) {
             alternatives = offered
             popup.dismissPreview()
-            popup.showAltKeyboard(overlayRect(popup, rect), offered.labels)
+            popup.showAltKeyboard(overlayRect(popup, rect), offered.labels, offered.ranked)
         } else {
             if (key.action !is KeyAction.Letter) popup?.dismissPreview()
             listener?.onKey(key, KeyboardLayouts.ACTION_LONG_PRESS)
@@ -501,8 +501,7 @@ class KeyboardView : View {
             return
         }
         if (key.action == KeyAction.Retype) {
-            val ink = if (responds(key)) functionText else ColorUtils.setAlphaComponent(functionText, DISABLED_ALPHA)
-            drawCentred(canvas, retypeFace(), drawRect, ink, 16f)
+            drawCentred(canvas, retypeFace(), drawRect, functionText, 16f)
             return
         }
         if (namesLetters(key)) {
@@ -597,11 +596,13 @@ class KeyboardView : View {
 
     private fun separatorFace(): String = context.getString(R.string.key_face_separator)
 
-    private fun retypeFace(): String =
-        context.getString(if (composingChinese) R.string.key_face_retype else R.string.key_face_newline)
-
-    private fun responds(key: KeyboardLayouts.Key): Boolean =
-        key.action != KeyAction.Retype || composingChinese || newlineAllowed
+    private fun retypeFace(): String = context.getString(
+        when {
+            composingChinese -> R.string.key_face_retype
+            newlineAllowed -> R.string.key_face_newline
+            else -> R.string.key_face_emoji
+        }
+    )
 
     private fun drawLabel(canvas: Canvas, label: String, x: Float, baseline: Float, ink: Paint) {
         skin?.label(canvas, label, x, baseline, ink) ?: canvas.drawText(label, x, baseline, ink)
@@ -797,7 +798,7 @@ class KeyboardView : View {
         slidOnPopup = false
         swipeAction = -1
         pressedRect = null
-        val key = keyAt(x, y)?.takeIf(::responds)
+        val key = keyAt(x, y)
         pressedKey = key
         if (key == null) return
         pressedRect = findRect(key)
@@ -1061,7 +1062,9 @@ class KeyboardView : View {
     private fun dp(value: Float): Float = value * resources.displayMetrics.density
 
     @Suppress("DEPRECATION")
-    private fun sp(value: Float): Float = value * resources.displayMetrics.scaledDensity
+    private fun sp(value: Float): Float = with(resources.displayMetrics) {
+        value * minOf(scaledDensity, density * KEY_FACE_MAX_FONT_SCALE)
+    }
 
     companion object {
         private const val ASCII_END = 128
@@ -1069,13 +1072,13 @@ class KeyboardView : View {
         const val REPEAT_INTERVAL_MS = 50L
         const val CURSOR_QUIET_MS = 50L
         private const val NO_POINTER = -1
+        private const val KEY_FACE_MAX_FONT_SCALE = 1.1f
         private const val BOTTOM_INSET_DP = 5f
         private const val BORDER_ALPHA = 0x47
         private const val BORDER_CONTRAST = 1.4
         private const val OPAQUE = 255
         private const val LANDSCAPE_ROW_GAP_DP = 4f
         private const val SUB_LABEL_BASELINE_DP = 16f
-        private const val DISABLED_ALPHA = 0x61
         private const val POPUP_SLOP_DP = 8f
         private const val TALL_LAYOUT_ROWS = 5
         internal const val LANDSCAPE_SHARE = 0.45f

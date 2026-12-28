@@ -48,10 +48,11 @@ section = "按键"
 section_en = "Keys"
 order = 70
 choices = [0, 2, 4, 6]
-labels = ["0 dp", "2 dp", "4 dp", "6 dp"]
+labels = ["默认", "加宽 4 dp", "加宽 8 dp", "加宽 12 dp"]
+labels_en = ["Default", "4 dp wider", "8 dp wider", "12 dp wider"]
 level = "advanced"
-summary = "键与键之间的左右空隙"
-summary_en = "Gap between keys in a row"
+summary = "在默认空隙上，把同一行键与键之间再拉开多少"
+summary_en = "Extra space between keys in a row, on top of the default gap"
 
 [[setting]]
 key = "android.key_radius"
@@ -90,10 +91,11 @@ section = "按键"
 section_en = "Keys"
 order = 80
 choices = [0, 2, 4, 6]
-labels = ["0 dp", "2 dp", "4 dp", "6 dp"]
+labels = ["默认", "加宽 4 dp", "加宽 8 dp", "加宽 12 dp"]
+labels_en = ["Default", "4 dp wider", "8 dp wider", "12 dp wider"]
 level = "advanced"
-summary = "行与行之间的空隙"
-summary_en = "Gap between rows"
+summary = "在默认空隙上，把行与行之间再拉开多少"
+summary_en = "Extra space between rows, on top of the default gap"
 
 [[setting]]
 key = "android.keyboard_height_percent"

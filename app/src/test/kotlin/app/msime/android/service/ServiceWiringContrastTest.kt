@@ -507,15 +507,15 @@ class ServiceWiringContrastTest {
                 "alse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Code(char=e) up: screen=nie raw=nie shown=chip+bar+keys layout=qwerty shift=fals" +
                 "e lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
-            "Group(letters=abc) tap: screen=ni a raw=nia shown=chip+bar+keys layout=qwerty sh" +
+            "Group(letters=abc) tap: screen=ni'a raw=nia shown=chip+bar+keys layout=qwerty sh" +
                 "ift=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
-            "Group(letters=abc) long: screen=ni a raw=nia shown=chip+bar+keys layout=qwerty s" +
+            "Group(letters=abc) long: screen=ni'a raw=nia shown=chip+bar+keys layout=qwerty s" +
                 "hift=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Group(letters=abc) left: screen=nia raw=nia shown=chip+bar+keys layout=qwerty s" +
                 "hift=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Group(letters=abc) right: screen=nic raw=nic shown=chip+bar+keys layout=qwerty s" +
                 "hift=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
-            "Group(letters=abc) up: screen=ni a raw=nia shown=chip+bar+keys layout=qwerty shi" +
+            "Group(letters=abc) up: screen=ni'a raw=nia shown=chip+bar+keys layout=qwerty shi" +
                 "ft=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Separator tap: screen=ni' raw=ni' shown=chip+bar+keys layout=qwerty shift=false " +
                 "lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
@@ -537,15 +537,15 @@ class ServiceWiringContrastTest {
                 "alse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Zhuyin(code=1) up: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=fals" +
                 "e lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
-            "Kana(tap=a, held=A) tap: screen=ni a raw=nia shown=chip+bar+keys layout=qwerty s" +
+            "Kana(tap=a, held=A) tap: screen=ni'a raw=nia shown=chip+bar+keys layout=qwerty s" +
                 "hift=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Kana(tap=a, held=A) long: screen=nia raw=nia shown=chip+bar+keys layout=qwerty " +
                 "shift=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
-            "Kana(tap=a, held=A) left: screen=ni a raw=nia shown=chip+bar+keys layout=qwerty " +
+            "Kana(tap=a, held=A) left: screen=ni'a raw=nia shown=chip+bar+keys layout=qwerty " +
                 "shift=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
-            "Kana(tap=a, held=A) right: screen=ni a raw=nia shown=chip+bar+keys layout=qwerty" +
+            "Kana(tap=a, held=A) right: screen=ni'a raw=nia shown=chip+bar+keys layout=qwerty" +
                 " shift=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
-            "Kana(tap=a, held=A) up: screen=ni a raw=nia shown=chip+bar+keys layout=qwerty sh" +
+            "Kana(tap=a, held=A) up: screen=ni'a raw=nia shown=chip+bar+keys layout=qwerty sh" +
                 "ift=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "ModeLetters tap: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=false " +
                 "lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",

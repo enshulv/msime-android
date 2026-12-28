@@ -99,7 +99,7 @@ class KeyDispatch(
 
             KeyAction.NumberPage -> screen.showNumberPage()
 
-            KeyAction.Retype -> input.retype()
+            KeyAction.Retype -> if (!input.retype()) screen.openPanel(PanelTab.EMOJI)
         }
     }
 

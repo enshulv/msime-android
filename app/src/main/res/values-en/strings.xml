@@ -163,4 +163,5 @@
     <string name="key_face_separator">Split</string>
     <string name="key_face_retype">Clear</string>
     <string name="key_face_newline">Return</string>
+    <string name="key_face_emoji">Emoji</string>
 </resources>

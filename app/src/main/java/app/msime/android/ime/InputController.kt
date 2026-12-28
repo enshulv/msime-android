@@ -450,13 +450,16 @@ class InputController(
         written()
     }
 
-    fun retype() {
+    fun retype(): Boolean {
         if (engine().composing()) {
             engine().discardComposition()
             host.refresh()
         } else if (EditorTraits.takesNewline(editor.inputType)) {
             commit("\n")
+        } else {
+            return false
         }
+        return true
     }
 
     fun enter() {

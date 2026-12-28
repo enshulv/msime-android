@@ -25,6 +25,10 @@ fun choosePreedit(typed: String, full: () -> String, mode: String, barShowsFull:
     return Preedit(if (inlineFull) spelled else typed, spelled)
 }
 
+private val SYLLABLE_GAP = Regex("(?<=[a-z']) (?=[a-z])")
+
+fun separatedSyllables(reading: String): String = reading.replace(SYLLABLE_GAP, "'")
+
 fun shownPreedit(engine: MsimeEngine, settings: SettingsStore): Preedit {
     val mode = SettingKeys.InputShuangpinPreeditMode
     val bar = SettingKeys.AppearanceCandidateWindowPreeditShuangpinQuanpin
@@ -37,8 +41,14 @@ fun shownPreedit(engine: MsimeEngine, settings: SettingsStore): Preedit {
     val ownDisplay = engine.activeMode() != null || engine.zhuyinActive()
     val keys = typedKeys(settings, ownDisplay, engine.raw(), engine.preedit())
     val capitals = !ownDisplay && engine.typedCapitals()
+    fun asShown(text: String) = when {
+        ownDisplay -> text
+        capitals -> text.replace(" ", "")
+        else -> separatedSyllables(text)
+    }
     fun asTyped(text: String) = if (capitals) text.replace(" ", "") else text
-    return shown.copy(inline = asTyped(shown.inline), keys = asTyped(keys)).after(engine.pickedText())
+    return shown.copy(inline = asShown(shown.inline), bar = asShown(shown.bar), keys = asTyped(keys))
+        .after(engine.pickedText())
 }
 
 class SchemeSettings(val quanpinTable: String, val shuangpinTable: String, val layoutId: String, val layout: String?) {

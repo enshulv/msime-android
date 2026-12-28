@@ -19,19 +19,27 @@ import app.msime.android.keyboard.KeyboardView
 import app.msime.android.keyboard.PreeditChip
 import app.msime.android.keyboard.ReadingColumn
 
-private val IDLE_MARKS = listOf("，", "。", "？", "！", "：", "、")
+private val CHINESE_MARKS = listOf("，", "。", "？", "！", "：", "、")
+private val ENGLISH_MARKS = listOf(",", ".", "?", "!", ":", "'")
 
-class GridColumn(val shown: Boolean, val items: List<String>, val picks: List<Int> = items.indices.toList()) {
+class GridColumn(
+    val shown: Boolean,
+    val items: List<String>,
+    val picks: List<Int> = items.indices.toList(),
+    val marks: Boolean = false
+) {
     companion object {
         private val HIDDEN = GridColumn(false, emptyList())
 
         fun of(nine: Boolean, chinese: Boolean, composing: Boolean, helpcode: Boolean, choices: () -> List<String>) =
             when {
-                !chinese -> HIDDEN
-                nine -> if (composing) syllables(choices()) else GridColumn(true, IDLE_MARKS)
+                !chinese -> if (nine) marks(ENGLISH_MARKS) else HIDDEN
+                nine -> if (composing) syllables(choices()) else marks(CHINESE_MARKS)
                 composing && helpcode -> choices().let { GridColumn(it.isNotEmpty(), it) }
                 else -> HIDDEN
             }
+
+        private fun marks(marks: List<String>) = GridColumn(true, marks, marks = true)
 
         private fun syllables(choices: List<String>): GridColumn {
             val picks = choices.indices.filter { choices[it].all(Char::isLowerCase) }
@@ -55,7 +63,7 @@ class GridKeyboard(
     }
 
     private var views: Views? = null
-    private var idle = true
+    private var marks = true
     private var picks: List<Int> = emptyList()
     private var items: List<String> = emptyList()
     private var locked: List<String> = emptyList()
@@ -78,7 +86,6 @@ class GridKeyboard(
         val layout = current.keyboard.shownLayout
         val grid = isGrid(layout)
         val composing = grid && engine().composing()
-        idle = !composing
         val content = GridColumn.of(
             nine = layout === KeyboardLayout.NINE_KEY,
             chinese = grid && chinese(),
@@ -89,6 +96,7 @@ class GridKeyboard(
         if (!composing) singleCharacters = false
         current.expanded.singleCharacters = if (composing && chinese()) singleCharacters else null
         current.frame.showsColumn = content.shown
+        marks = content.marks
         picks = content.picks
         items = content.items
         if (!composing) locked = emptyList()
@@ -104,7 +112,7 @@ class GridKeyboard(
     }
 
     private fun pick(index: Int) {
-        if (idle) return input.commit(IDLE_MARKS.getOrNull(index))
+        if (marks) return input.commit(items.getOrNull(index))
         if (views?.keyboard?.shownLayout === KeyboardLayout.NINE_KEY) lock(items[index])
         input.chooseReading(picks[index])
     }

@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.TextView
 import app.msime.android.R
@@ -118,6 +119,22 @@ class SettingLevelsTest {
         val screen = open(SettingPage.KEYBOARD, anchor = SettingKeys.AndroidLongPressDelay.KEY)
 
         assertTrue(screen.usable(SettingKeys.AndroidLongPressDelay.KEY))
+    }
+
+    @Test
+    fun lettersStillBeingSpelledDoNotReportThatNothingMatches() {
+        val home = open(null)
+        val field = home.findViewById<EditText>(R.id.settings_search)
+        val nothing = home.getString(R.string.nothing_found)
+
+        val keyboard = field.onCreateInputConnection(EditorInfo())
+        keyboard.setComposingText("mo'hu", 1)
+        idle()
+        assertFalse(home.texts().toString(), nothing in home.texts())
+
+        keyboard.commitText("不存在的设置项", 1)
+        idle()
+        assertTrue(home.texts().toString(), nothing in home.texts())
     }
 
     @Test

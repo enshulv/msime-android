@@ -69,23 +69,23 @@ class NineKeyFaceTest {
 
     @Test
     fun theOneKeyAndTheSecondSideKeyReadByState() {
-        assertTrue(drawn().containsAll(listOf("换行", "，。?!")))
+        assertTrue(drawn().containsAll(listOf("表情", "，。?!")))
+        view.setNewlineAllowed(true)
+        assertTrue("换行" in drawn())
         view.setComposingChinese(true)
         val composing = drawn()
         assertTrue(composing.toString(), composing.containsAll(listOf("重输", "分词")))
     }
 
     @Test
-    fun theSecondSideKeyIsDeadUntilItHasSomethingToDo() {
+    fun theSecondSideKeyAnswersInEveryState() {
         tap(1, 3)
-        assertEquals(emptyList<KeyAction>(), typed)
-
         view.setNewlineAllowed(true)
         tap(1, 3)
         view.setNewlineAllowed(false)
         view.setComposingChinese(true)
         tap(1, 3)
-        assertEquals(listOf<KeyAction>(KeyAction.Retype, KeyAction.Retype), typed)
+        assertEquals(listOf<KeyAction>(KeyAction.Retype, KeyAction.Retype, KeyAction.Retype), typed)
     }
 
     @Test

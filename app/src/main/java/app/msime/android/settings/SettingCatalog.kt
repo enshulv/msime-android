@@ -2056,17 +2056,17 @@ object SettingCatalog {
                     6L
                 ),
                 labels = listOf(
-                    "0 dp",
-                    "2 dp",
-                    "4 dp",
-                    "6 dp"
+                    "默认",
+                    "加宽 4 dp",
+                    "加宽 8 dp",
+                    "加宽 12 dp"
                 ),
                 step = 1,
                 unit = ""
             ),
             page = SettingPage.APPEARANCE,
             section = "按键",
-            summary = "键与键之间的左右空隙",
+            summary = "在默认空隙上，把同一行键与键之间再拉开多少",
             synonyms = emptyList(),
             editor = "",
             notice = "",
@@ -2214,17 +2214,17 @@ object SettingCatalog {
                     6L
                 ),
                 labels = listOf(
-                    "0 dp",
-                    "2 dp",
-                    "4 dp",
-                    "6 dp"
+                    "默认",
+                    "加宽 4 dp",
+                    "加宽 8 dp",
+                    "加宽 12 dp"
                 ),
                 step = 1,
                 unit = ""
             ),
             page = SettingPage.APPEARANCE,
             section = "按键",
-            summary = "行与行之间的空隙",
+            summary = "在默认空隙上，把行与行之间再拉开多少",
             synonyms = emptyList(),
             editor = "",
             notice = "",
@@ -6903,13 +6903,13 @@ object SettingEnglish {
         "android.key_h_margin" to SettingNames(
             title = "Key spacing, side to side",
             section = "Keys",
-            summary = "Gap between keys in a row",
+            summary = "Extra space between keys in a row, on top of the default gap",
             synonyms = emptyList(),
             labels = listOf(
-                "0 dp",
-                "2 dp",
-                "4 dp",
-                "6 dp"
+                "Default",
+                "4 dp wider",
+                "8 dp wider",
+                "12 dp wider"
             ),
             unit = "",
             notice = ""
@@ -6934,13 +6934,13 @@ object SettingEnglish {
         "android.key_v_margin" to SettingNames(
             title = "Key spacing, up and down",
             section = "Keys",
-            summary = "Gap between rows",
+            summary = "Extra space between rows, on top of the default gap",
             synonyms = emptyList(),
             labels = listOf(
-                "0 dp",
-                "2 dp",
-                "4 dp",
-                "6 dp"
+                "Default",
+                "4 dp wider",
+                "8 dp wider",
+                "12 dp wider"
             ),
             unit = "",
             notice = ""
