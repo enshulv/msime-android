@@ -30,13 +30,10 @@ object SyncSchedule {
             scheduler.cancel(JOB_ID)
             return
         }
-        val models =
-            settings.read(SettingKeys.SyncIncludeModels)
-        val network = if (models) JobInfo.NETWORK_TYPE_UNMETERED else JobInfo.NETWORK_TYPE_ANY
         scheduler.schedule(
             JobInfo.Builder(JOB_ID, ComponentName(context, SyncJobService::class.java))
                 .setPeriodic(minutes * 60_000L)
-                .setRequiredNetworkType(network)
+                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
                 .setPersisted(true)
                 .build()
         )

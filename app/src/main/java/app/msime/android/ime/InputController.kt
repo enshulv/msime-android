@@ -29,6 +29,7 @@ import app.msime.android.keyboard.ChineseMarks
 import app.msime.android.keyboard.JisKana
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayouts
+import app.msime.android.keyboard.halfWidthOf
 import app.msime.android.privacy.PrivacyGate
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
@@ -36,8 +37,6 @@ import app.msime.android.settings.read
 
 private const val AMOUNT_KEY = '$'
 private const val ASCII_END = 128
-private const val FULL_WIDTH_OFFSET = 0xFEE0
-private val FULL_WIDTH_FORMS = '！'..'～'
 private val VISIBLE_ASCII = '!'..'~'
 private const val COMMAND_GUIDE = '/'
 
@@ -313,7 +312,7 @@ class InputController(
     }
 
     private fun asciiSymbol(char: Char): Char? {
-        val ascii = if (char in FULL_WIDTH_FORMS) char - FULL_WIDTH_OFFSET else char
+        val ascii = halfWidthOf(char)
         return ascii.takeIf { it in VISIBLE_ASCII && !it.isLetterOrDigit() }
     }
 

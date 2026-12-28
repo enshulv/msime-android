@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setting_unavailable">%1$s，不可用：%2$s</string>
+    <string name="need_ref_here">「%1$s」</string>
+    <string name="need_ref_there">「%2$s」页的「%1$s」</string>
+    <string name="need_on">打开%1$s后可用</string>
+    <string name="need_off">关掉%1$s后可用</string>
+    <string name="need_built_in_theme">浅色和深色键盘都用着自定义皮肤时不起作用，在「外观」页的「我的皮肤」里把任一侧换回内置键盘主题后可用</string>
+    <string name="need_vibration_duration">把%1$s或%2$s设成大于 0 后可用</string>
+    <string name="need_provider_language">这个识别服务自动判断语言</string>
+    <string name="need_model_language">当前本地识别模型自动判断语言</string>
+    <string name="note_model_language_english">当前本地模型只有选「英文」时按指定语言识别，其余自动判断语言</string>
+    <string name="need_off_or_end_trigger">关掉%1$s，或打开%2$s后可用</string>
+    <string name="need_last_trigger">三个引导键至少留一个，先打开另一个才能关掉本项</string>
+    <string name="need_last_mark">两个顿号键至少留一个，先打开%1$s才能关掉本项</string>
+    <string name="need_last_ending">两种结束方式至少留一个，先打开%1$s才能关掉本项</string>
+    <string name="note_no_trigger">三个引导键都关着时，仍按分号引导</string>
+    <string name="note_no_mark">两个键都关着时，按反斜杠出顿号</string>
+    <string name="note_no_ending">两种结束方式都关着时，按斜杠结束</string>
+    <string name="note_overridden">%1$s开着，本项现在不起作用；关掉本项再打开，会关掉它</string>
+    <string name="note_turns_off">打开本项会关掉%1$s</string>
+    <string name="note_turns_off_both">打开本项会关掉%1$s和%2$s</string>
+    <string name="need_punctuation_follow">%1$s选「跟随中英文」时可用</string>
+    <string name="need_scheme_shuangpin">%1$s选「双拼」时可用</string>
+    <string name="need_scheme_wubi">%1$s选「五笔」时可用</string>
+    <string name="need_preedit_shuangpin">%1$s选「全拼」时预编辑条已经显示全拼</string>
+    <string name="need_learning_mode">调频方式全部是「关闭」时不起作用，先打开一种</string>
+    <string name="need_linear_mode">任一调频方式选「线性」时可用</string>
+    <string name="need_paging_brackets">方括号现在是翻页键，以词定字用不了「[ 和 ]」。关掉%1$s后可用</string>
+    <string name="need_paging_minus_equal">减号和等号现在是翻页键，以词定字用不了「- 和 =」。关掉%1$s后可用</string>
+    <string name="need_online_translation">没有选在线翻译服务时只能用默认语种。先在%1$s里选一个服务</string>
+    <string name="need_english_target">%1$s选「英语」时可用</string>
+    <string name="need_deepseek">只对 DeepSeek 生效，当前的润色接口不是 DeepSeek 的</string>
+    <string name="need_upload_provider">只有整段上传的云端识别服务使用这一项，%1$s换成这类服务后可用</string>
+    <string name="need_neural_model">要先下载神经模型才起作用，在首页的「词典与模型」里下载</string>
+    <string name="need_haptics">%1$s是「关闭」时不震动，改成别的值后可用</string>
+    <string name="need_wubi_mixed">关着%1$s时第五码总是顶字上屏，打开它后可用</string>
+    <string name="note_skin_one_side">浅色和深色键盘里有一侧用着自定义皮肤，本项只对用内置主题的那一侧起作用</string>
+    <string name="need_any_helpcode">打开%1$s、%2$s或%3$s后可用</string>
+</resources>

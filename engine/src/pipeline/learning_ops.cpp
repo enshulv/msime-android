@@ -118,7 +118,7 @@ void Learner::learn(const SessionOptions &options, const Resources &resources, c
         ceiling = ceiling_of(*user, *resources.dictionary, candidate.key);
     }
     user->admit_seeds();
-    user->hold();
+    const UserDictionary::Holding holding(*user);
     std::vector<learning::PickedWord> picked;
     const auto word = learning::personal_word(options.scheme, *user, candidate);
     if (options.mode == InputMode::Chinese) {
@@ -140,7 +140,6 @@ void Learner::learn(const SessionOptions &options, const Resources &resources, c
     if (joined && traits_of(options.scheme).spells_pinyin) picked.push_back(*joined);
     if (is_sensitive_word(candidate.text)) learning::keep_as_user_word(*permit, *user, shown, index);
     learning::count_personal(*permit, *user, picked, learning::kPersonalStep);
-    user->release();
 }
 
 } // namespace pipeline

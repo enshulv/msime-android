@@ -233,6 +233,8 @@ namespace {
 
 enum class Spelled { Initials, Pinyin, English };
 
+constexpr std::string_view kNotACommand = "day";
+
 struct DateKeyword {
     std::string_view typed;
     DateCategory category;
@@ -276,6 +278,14 @@ std::optional<DateCategory> date_keyword(std::string_view keyword) {
     const DateKeyword *entry = date_entry(keyword);
     if (!entry) return std::nullopt;
     return entry->category;
+}
+
+std::vector<std::string_view> command_date_keywords(DateCategory category) {
+    std::vector<std::string_view> keywords;
+    for (const auto &entry : kDateKeywords) {
+        if (entry.category == category && entry.typed != kNotACommand) keywords.push_back(entry.typed);
+    }
+    return keywords;
 }
 
 std::optional<DateCategory> date_pinyin_keyword(std::string_view pinyin) {

@@ -31,8 +31,12 @@ private val CLOSED_THOUGHT = Regex("<think>.*?</think>", RegexOption.DOT_MATCHES
 
 private fun Endpoint.belongsTo(domain: String) = host == domain || host.endsWith(".$domain")
 
+private fun Endpoint.isDeepSeek() = belongsTo("deepseek.com")
+
+fun polishesWithDeepSeek(address: String): Boolean = Endpoint.userSupplied(address)?.isDeepSeek() == true
+
 internal fun polishTimeoutMillis(endpoint: Endpoint, thinking: String): Long =
-    if (endpoint.belongsTo("deepseek.com") && thinking != THINKING_OFF) 30_000 else 3_000
+    if (endpoint.isDeepSeek() && thinking != THINKING_OFF) 30_000 else 3_000
 
 private fun withoutThoughts(text: String): String = text.replace(CLOSED_THOUGHT, "").substringBefore("<think>").trim()
 
@@ -85,7 +89,7 @@ class ChatPolisher(private val config: PolishConfig, private val client: NetClie
                     .put(message("user", "<asr_text>\n$text\n</asr_text>"))
             )
         if (endpoint.belongsTo("siliconflow.cn")) body.put("enable_thinking", false)
-        if (endpoint.belongsTo("deepseek.com")) {
+        if (endpoint.isDeepSeek()) {
             if (config.thinking == THINKING_OFF) {
                 body.put("thinking", JSONObject().put("type", "disabled"))
             } else {

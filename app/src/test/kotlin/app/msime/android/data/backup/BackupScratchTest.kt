@@ -32,6 +32,8 @@ class BackupScratchTest {
         put("backup/backup123/skins/1.json")
         put("import456.zip")
         put("sync/sync789.part")
+        put("sync/sync790.part.part")
+        put("sync/sync791/model.onnx")
         val others = setOf("backup/notes", "import.txt", "important.zip", "sync/other.part", "keep.zip")
         others.forEach(::put)
 

@@ -4,8 +4,6 @@
  */
 package app.msime.android.keyboard
 
-private const val ASCII_TO_FULL_WIDTH = 0xFEE0
-
 sealed interface SwipeOutput {
     data object Nothing : SwipeOutput
     data class Punctuation(val ascii: Char) : SwipeOutput
@@ -42,8 +40,8 @@ class SwipeTable(symbols: Map<String, String>) {
         }
 
         private fun widened(symbol: String): String {
-            val ascii = symbol.singleOrNull()?.takeIf { it in '!'..'~' } ?: return symbol
-            return (ascii + ASCII_TO_FULL_WIDTH).toString()
+            val single = symbol.singleOrNull() ?: return symbol
+            return fullWidthOf(single).toString()
         }
 
         fun accepts(symbol: String): Boolean {

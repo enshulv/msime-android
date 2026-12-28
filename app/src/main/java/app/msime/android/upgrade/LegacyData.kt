@@ -47,6 +47,8 @@ internal class LegacyData(private val files: File) {
         return file.getJSONObject("preferences")
     }
 
+    fun readable(): Boolean = runCatching { preferences() }.isSuccess
+
     fun androidSettings(): JSONObject =
         read(File(state, "android-settings.json"))?.getJSONObject("settings") ?: JSONObject()
 

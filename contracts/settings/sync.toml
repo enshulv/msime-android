@@ -38,7 +38,7 @@ type = "bool"
 default = false
 scope = "service"
 secret = false
-title = "快照包含模型"
+title = "在远端保存模型和词典"
 
 [[setting]]
 key = "sync.include_skins"

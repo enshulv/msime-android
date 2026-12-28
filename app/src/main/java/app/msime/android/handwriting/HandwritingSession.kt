@@ -14,11 +14,15 @@ sealed interface HandwritingNotice {
     data class Downloading(val fraction: Float) : HandwritingNotice
 
     data class ModelMissing(val download: ModelDownload?) : HandwritingNotice {
-        override val actions get() = listOf(NoticeAction.DOWNLOAD, NoticeAction.IMPORT)
+        override val actions get() = listOf(
+            NoticeAction.DOWNLOAD,
+            NoticeAction.IMPORT,
+            NoticeAction.SWITCH_INPUT_METHOD
+        )
     }
 
     data object ModelBroken : HandwritingNotice {
-        override val actions get() = listOf(NoticeAction.REDOWNLOAD)
+        override val actions get() = listOf(NoticeAction.REDOWNLOAD, NoticeAction.SWITCH_INPUT_METHOD)
     }
 
     data object Unavailable : HandwritingNotice {

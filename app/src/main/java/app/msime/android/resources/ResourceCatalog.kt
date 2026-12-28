@@ -28,14 +28,29 @@ const val SENSE_VOICE_MODEL = "sense-voice-small"
 const val SPEECH_DETECTOR = "silero-vad"
 const val SPEECH_DETECTOR_FILE = "silero_vad.onnx"
 
-val STREAMING_SPEECH_MODEL_FILES = listOf("encoder.int8.onnx", "decoder.onnx", "joiner.int8.onnx", "tokens.txt")
-val SENTENCE_SPEECH_MODEL_FILES = listOf(
-    "encoder-epoch-99-avg-1.int8.onnx",
-    "decoder-epoch-99-avg-1.onnx",
-    "joiner-epoch-99-avg-1.int8.onnx",
-    "tokens.txt"
+private val streamingSpeechDigests = mapOf(
+    "encoder.int8.onnx" to "908596dcc137a73b95be908ca55e88caa1b3dbbe8027c171615f4b0609c5eb1e",
+    "decoder.onnx" to "a1cbc9eac2d5e3fb6617a218c67ad6daaa7f4e0fd225f08b2c22ab0413c8c257",
+    "joiner.int8.onnx" to "aedb7fa697b2ab43f20499826fff7c997eea7d67db77be97769aeeeb726e63b3",
+    "tokens.txt" to "b818a60878b9aae978cbb8ad594acbd403d76d1af2e31ef4197c84e2dbdba27c"
 )
-val SENSE_VOICE_MODEL_FILES = listOf("model.int8.onnx", "tokens.txt")
+private val sentenceSpeechDigests = mapOf(
+    "encoder-epoch-99-avg-1.int8.onnx" to "7f6aa62056efd8af9da13e0faa81cd3f284d2fb2e3b63de56fd2dfd3450910dc",
+    "decoder-epoch-99-avg-1.onnx" to "72f47405d3c1033bebccbef82f90071e7b4ba3e71b9c986f2b74244b25723aed",
+    "joiner-epoch-99-avg-1.int8.onnx" to "aedb7fa697b2ab43f20499826fff7c997eea7d67db77be97769aeeeb726e63b3",
+    "tokens.txt" to "b818a60878b9aae978cbb8ad594acbd403d76d1af2e31ef4197c84e2dbdba27c"
+)
+private val senseVoiceDigests = mapOf(
+    "model.int8.onnx" to "c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51",
+    "tokens.txt" to "f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc"
+)
+
+val STREAMING_SPEECH_MODEL_FILES = streamingSpeechDigests.keys.toList()
+val SENTENCE_SPEECH_MODEL_FILES = sentenceSpeechDigests.keys.toList()
+val SENSE_VOICE_MODEL_FILES = senseVoiceDigests.keys.toList()
+
+val ResourceSpec.verifiedBeforeLoad: Boolean
+    get() = id == LANGUAGE_MODEL
 
 private const val LANGUAGE_MODEL_RELEASE =
     "https://github.com/metasequoiaime/chinese-ime-lm/releases/download/language-model-libime-20260629"
@@ -53,7 +68,7 @@ private fun xAsr(
     archive: String,
     sha256: String,
     bytes: Long,
-    files: List<String>
+    digests: Map<String, String>
 ) = ResourceSpec(
     id = id,
     name = name,
@@ -64,7 +79,7 @@ private fun xAsr(
     sha256 = sha256,
     licence = R.string.licence_apache,
     attribution = R.string.resource_xasr_credit,
-    unpack = Unpack.TarBz2(files, X_ASR_UNPACKED_LIMIT),
+    unpack = Unpack.TarBz2(digests.keys.toList(), X_ASR_UNPACKED_LIMIT, digests),
     sizeLimit = LARGEST_SPEECH_FILE
 )
 
@@ -77,7 +92,7 @@ private val speechResources = listOf(
         "sherpa-onnx-x-asr-480ms-streaming-zipformer-transducer-zh-en-punct-int8-2026-06-05.tar.bz2",
         "fa5f63d618e5a01526e275a358bb7772e403f84808a4769fba52cffd8160bf74",
         133_895_136,
-        STREAMING_SPEECH_MODEL_FILES
+        streamingSpeechDigests
     ),
     xAsr(
         SENTENCE_SPEECH_MODEL,
@@ -87,7 +102,7 @@ private val speechResources = listOf(
         "sherpa-onnx-x-asr-zipformer-transducer-zh-en-punct-int8-2026-06-03.tar.bz2",
         "5d02c36d7b44e886b7c8f0d8e051f8713acab96c264bb6ef9e718be39a6a2224",
         136_396_739,
-        SENTENCE_SPEECH_MODEL_FILES
+        sentenceSpeechDigests
     ),
     ResourceSpec(
         id = SENSE_VOICE_MODEL,
@@ -99,7 +114,7 @@ private val speechResources = listOf(
         sha256 = "7d1efa2138a65b0b488df37f8b89e3d91a60676e416f515b952358d83dfd347e",
         licence = R.string.licence_funasr,
         attribution = R.string.credit_sense_voice,
-        unpack = Unpack.TarBz2(SENSE_VOICE_MODEL_FILES, SENSE_VOICE_UNPACKED_LIMIT),
+        unpack = Unpack.TarBz2(SENSE_VOICE_MODEL_FILES, SENSE_VOICE_UNPACKED_LIMIT, senseVoiceDigests),
         sizeLimit = LARGEST_SPEECH_FILE
     ),
     ResourceSpec(

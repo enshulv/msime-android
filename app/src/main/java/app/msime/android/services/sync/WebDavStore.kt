@@ -46,14 +46,14 @@ internal class WebDavStore private constructor(
     override fun download(path: String, target: File): Remote<Unit> =
         send(request("GET", url(root + segmentsOf(path)), NetTimeouts.SYNC_TRANSFER, saveTo = target)).toOutcome()
 
-    override fun upload(path: String, source: File): Remote<Unit> {
+    override fun upload(path: String, source: File, proceed: () -> Boolean): Remote<Unit> {
         val segments = root + segmentsOf(path)
         for (depth in root.size until segments.size) {
             val result = send(request("MKCOL", url(segments.take(depth), slash = true), NetTimeouts.SYNC_DELETE))
             val outcome = result.toOutcome(alsoAccepted = ALREADY_EXISTS)
             if (outcome is Remote.Failed) return outcome
         }
-        val body = NetBody.FromFile(source, "application/octet-stream")
+        val body = NetBody.FromFile(source, "application/octet-stream", proceed)
         return send(request("PUT", url(segments), NetTimeouts.SYNC_TRANSFER, body = body)).toOutcome()
     }
 

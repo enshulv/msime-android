@@ -14,7 +14,12 @@ import java.util.zip.ZipOutputStream
 
 class BackupFile(val path: String, val source: File)
 
-class BackupLimits(val maxEntries: Int = 20_000, val maxContent: Long = 512L shl 20, val maxTotal: Long = 4L shl 30)
+class BackupLimits(
+    val maxEntries: Int = 20_000,
+    val maxContent: Long = 512L shl 20,
+    val maxTotal: Long = 4L shl 30,
+    val maxPacks: Long = 1L shl 30
+)
 
 enum class ArchiveProblem {
     NOT_ARCHIVE,
@@ -37,19 +42,21 @@ sealed interface Extraction {
 
 private class Refusal(val problem: ArchiveProblem) : Exception()
 
-class BackupArchive(private val limits: BackupLimits = BackupLimits()) {
+class BackupArchive(val limits: BackupLimits = BackupLimits()) {
     fun write(files: List<BackupFile>, target: File): Boolean {
         val pending = File(target.absoluteFile.parentFile, target.name + ".part")
         return try {
             val items = files.map { measure(it) }
-            ZipOutputStream(pending.outputStream()).use { zip ->
-                zip.putNextEntry(ZipEntry(BackupPaths.MANIFEST))
-                zip.write(BackupManifest.encode(items).toByteArray())
-                zip.closeEntry()
-                for (file in files) {
-                    zip.putNextEntry(ZipEntry(file.path))
-                    file.source.inputStream().use { it.copyTo(zip) }
+            pending.outputStream().use { file ->
+                ZipOutputStream(file).use { zip ->
+                    zip.putNextEntry(ZipEntry(BackupPaths.MANIFEST))
+                    zip.write(BackupManifest.encode(items).toByteArray())
                     zip.closeEntry()
+                    for (entry in files) {
+                        zip.putNextEntry(ZipEntry(entry.path))
+                        entry.source.inputStream().use { it.copyTo(zip) }
+                        zip.closeEntry()
+                    }
                 }
             }
             val verified = verify(pending)
@@ -168,11 +175,16 @@ class BackupArchive(private val limits: BackupLimits = BackupLimits()) {
     private fun checkSizes(items: List<ManifestItem>) {
         var total = 0L
         var content = 0L
+        var packs = 0L
         for (item in items) {
             if (item.size < 0 || item.size > limits.maxTotal) throw Refusal(ArchiveProblem.TOO_LARGE)
             total += item.size
-            if (!BackupPaths.isModel(item.path)) content += item.size
-            if (total > limits.maxTotal || content > limits.maxContent) throw Refusal(ArchiveProblem.TOO_LARGE)
+            when {
+                BackupPaths.isPack(item.path) -> packs += item.size
+                !BackupPaths.isModel(item.path) -> content += item.size
+            }
+            val over = total > limits.maxTotal || content > limits.maxContent || packs > limits.maxPacks
+            if (over) throw Refusal(ArchiveProblem.TOO_LARGE)
         }
     }
 

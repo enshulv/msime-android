@@ -1,6 +1,7 @@
 package app.msime.android.home
 
 import android.app.Activity
+import android.text.format.Formatter
 import androidx.appcompat.app.AlertDialog
 import app.msime.android.R
 import app.msime.android.data.backup.Written
@@ -36,8 +37,21 @@ internal fun Activity.describeSync(outcome: SyncOutcome<*>): String = when (outc
 
 internal fun Activity.describeUpload(outcome: SyncOutcome<Written>): String = when {
     outcome !is SyncOutcome.Done -> describeSync(outcome)
-    outcome.value.skinsLeftOut > 0 -> getString(R.string.sync_uploaded_without_skins, outcome.value.skinsLeftOut)
-    else -> getString(R.string.sync_uploaded)
+
+    else -> listOfNotNull(
+        outcome.value.skinsLeftOut.takeIf { it > 0 }?.let { getString(R.string.sync_uploaded_without_skins, it) }
+            ?: getString(R.string.sync_uploaded),
+        outcome.value.modelsFailed.takeIf { it > 0 }?.let { getString(R.string.sync_models_failed, it) }
+    ).joinToString("\n")
+}
+
+internal fun Activity.askForModels(bytes: Long, download: () -> Unit, skip: () -> Unit) {
+    AlertDialog.Builder(this)
+        .setMessage(getString(R.string.sync_models_offer, Formatter.formatFileSize(this, bytes)))
+        .setPositiveButton(R.string.sync_models_download) { _, _ -> download() }
+        .setNegativeButton(R.string.sync_models_skip) { _, _ -> skip() }
+        .setOnCancelListener { skip() }
+        .show()
 }
 
 internal fun Activity.describeConnection(status: ConnectionStatus): String = when (status) {

@@ -43,7 +43,7 @@ fun seedReportText(context: Context, report: SeedReport): String {
 class SeedImportDialog(
     private val context: Context,
     private val importer: SeedImporter,
-    private val shown: (String) -> String,
+    private val shown: (String) -> CharSequence,
     private val finished: () -> Unit
 ) {
     private val handler = Handler(Looper.getMainLooper())

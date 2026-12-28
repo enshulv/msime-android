@@ -60,11 +60,11 @@ internal class S3Store private constructor(
     override fun download(path: String, target: File): Remote<Unit> =
         exchange("GET", objectPath(path), timeouts = NetTimeouts.SYNC_TRANSFER, saveTo = target).toOutcome()
 
-    override fun upload(path: String, source: File): Remote<Unit> = exchange(
+    override fun upload(path: String, source: File, proceed: () -> Boolean): Remote<Unit> = exchange(
         "PUT",
         objectPath(path),
         timeouts = NetTimeouts.SYNC_TRANSFER,
-        body = NetBody.FromFile(source, "application/octet-stream"),
+        body = NetBody.FromFile(source, "application/octet-stream", proceed),
         payloadHash = sha256Hex(source)
     ).toOutcome()
 

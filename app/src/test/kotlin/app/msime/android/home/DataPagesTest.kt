@@ -2,7 +2,10 @@ package app.msime.android.home
 
 import android.content.Context
 import app.msime.android.R
+import app.msime.android.data.backup.ModelCounts
+import app.msime.android.data.backup.Restore
 import app.msime.android.data.backup.Written
+import app.msime.android.services.sync.SyncOutcome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -32,8 +35,10 @@ class DataPagesTest {
     }
 
     @Test
-    fun theBackupPageSaysPacksAreNotInBackups() {
-        assertTrue("备份里不含「我的插件」里的插件包。" in backup().screen())
+    fun theBackupPageSaysPacksAreInTheBackupAndTheSyncPageThatTheyDoNotSync() {
+        assertTrue("备份包含「我的插件」里装的插件包和它们的启用状态。" in backup().screen())
+        preferences.edit().putString("sync.backend", "webdav").commit()
+        assertTrue("插件包不随同步上传；换手机时用备份与恢复带过去。" in sync().screen())
     }
 
     private fun clearUserData(): BackupActivity {
@@ -69,6 +74,54 @@ class DataPagesTest {
         assertEquals(context.getString(R.string.backup_exported), complete)
         assertTrue("2 套皮肤" in short)
         assertEquals(context.getString(R.string.backup_export_failed), context.describeExport(null))
+    }
+
+    @Test
+    fun theBackupPageSaysDownloadedModelsAreNotInTheBackup() {
+        assertTrue(backup().screen().any { it.startsWith("备份不带下载或导入的模型和词典") })
+    }
+
+    @Test
+    fun theModelSwitchSaysHowMuchTheInstalledModelsTake() {
+        Class.forName("app.msime.android.resources.AppResourcesKt").getDeclaredField("shared")
+            .apply { isAccessible = true }
+            .set(null, null)
+        preferences.edit().putString("sync.backend", "webdav").commit()
+        assertTrue(sync().screen().any { it.startsWith("本机没有装可下载的模型和词典") })
+        val home = context.noBackupFilesDir.resolve("resources/english-phrases")
+        home.resolve("g1").mkdirs()
+        home.resolve("g1/english_phrases.msd").writeBytes(ByteArray(3_000_000))
+        home.resolve("current").writeText("g1\nv\n")
+
+        val note = sync().screen().single { it.startsWith("本机装着") }
+
+        assertTrue(note, "3.00 MB" in note)
+    }
+
+    @Test
+    fun modelsThatDidNotTravelAreCountedOnTheResultPages() {
+        val activity = sync()
+        val uploaded = activity.describeUpload(SyncOutcome.Done(Written(skinsLeftOut = 1, modelsFailed = 2)))
+        assertTrue(uploaded, "1 套皮肤" in uploaded && "2 项模型或词典没传上去" in uploaded)
+        val restored = activity.describe(
+            Restore.Done(
+                emptyList(),
+                emptyList(),
+                context.filesDir,
+                emptyList(),
+                models = ModelCounts(failed = 4, noSpace = 3, unknown = 5, busy = 6, unlisted = true)
+            )
+        )
+        val lines = listOf(
+            "4 项模型或词典下载",
+            "3 项模型或词典因空间不足",
+            "5 项模型或词典这个版本认不出",
+            "6 项模型或词典正在下载",
+            "没能读出远端"
+        )
+        for (line in lines) {
+            assertTrue(restored, line in restored)
+        }
     }
 
     @Test

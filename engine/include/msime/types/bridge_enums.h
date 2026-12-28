@@ -202,4 +202,31 @@ constexpr std::optional<Departure> departure_from(int number) {
     return std::nullopt;
 }
 
+enum class SeedStatus {
+    Ready = 0,
+    Nothing = 1,
+    Cancelled = 2,
+    WriteFailed = 3,
+    Unreadable = 4,
+    TooMany = 5,
+};
+
+constexpr std::optional<SeedStatus> seed_status_from(int number) {
+    switch (number) {
+    case 0:
+        return SeedStatus::Ready;
+    case 1:
+        return SeedStatus::Nothing;
+    case 2:
+        return SeedStatus::Cancelled;
+    case 3:
+        return SeedStatus::WriteFailed;
+    case 4:
+        return SeedStatus::Unreadable;
+    case 5:
+        return SeedStatus::TooMany;
+    }
+    return std::nullopt;
+}
+
 } // namespace msime

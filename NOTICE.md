@@ -25,7 +25,7 @@
 
 | 本仓库文件 | fcitx5-android 参考源码 |
 |---|---|
-| `app/.../theme/ThemeManager.kt` | `data/theme/Theme.kt`、`ThemePreset.kt`、`ThemePrefs.kt` |
+| `app/.../theme/ThemeManager.kt`、`app/.../skin/BuiltInTheme.kt` | `data/theme/Theme.kt`、`ThemePreset.kt`、`ThemePrefs.kt` |
 | `app/.../input/InputFeedbacks.kt` | `data/InputFeedbacks.kt` |
 | `app/.../keyboard/KeyPopup.kt` | `input/popup/PopupComponent.kt`、`PopupEntryUi.kt`、`PopupKeyboardUi.kt`、`PopupMenuUi.kt`、`PopupPreset.kt` |
 | `app/.../keyboard/KeyboardView.kt` | `input/keyboard/KeyView.kt`、`CustomGestureView.kt`、`KeyDef.kt`、`KeyDefPreset.kt`、`SwipeSymbolDirection.kt` |

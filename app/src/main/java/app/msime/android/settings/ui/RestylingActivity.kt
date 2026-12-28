@@ -18,5 +18,5 @@ abstract class RestylingActivity : AppCompatActivity() {
         if (currentStyle() != style) recreate()
     }
 
-    private fun currentStyle(): String = "${ThemeManager.activityStyle(this)} ${TraditionalDisplay(this).enabled}"
+    private fun currentStyle(): String = ThemeManager.activityStyle(this).toString()
 }

@@ -13,6 +13,8 @@ title = "AI 候选请求数"
 page = "online"
 section = "AI 联想"
 choices = [1, 3, 5, 10]
+summary = "只是告诉模型可以给几个，候选里最多显示一条"
+summary_en = "Only tells the model how many it may return. At most one is shown among the candidates"
 
 [[setting]]
 key = "ai_assistant.candidate_position"

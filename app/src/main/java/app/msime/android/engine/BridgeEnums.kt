@@ -70,3 +70,12 @@ enum class Departure(val code: Int) {
     FIELD_LEFT(8),
     REPLACED(9)
 }
+
+enum class SeedStatus(val code: Int) {
+    READY(0),
+    NOTHING(1),
+    CANCELLED(2),
+    WRITE_FAILED(3),
+    UNREADABLE(4),
+    TOO_MANY(5)
+}

@@ -9,23 +9,26 @@ import java.nio.file.StandardCopyOption
 
 enum class RestoreMode { FILE, SYNC }
 
-data class Written(val skinsLeftOut: Int = 0)
+data class Written(val skinsLeftOut: Int = 0, val packsLeftOut: Int = 0, val modelsFailed: Int = 0)
 
-enum class BackupContent { SETTINGS, USER_WORDS, STATISTICS, CUSTOM_FILES, SKINS, DICTIONARY, MODELS }
+enum class BackupContent { SETTINGS, USER_WORDS, STATISTICS, CUSTOM_FILES, SKINS, PACKS, DICTIONARY, MODELS }
 
 private class Section(val content: BackupContent, val available: Boolean, val collect: (File) -> List<BackupFile>?)
 
-enum class RestoreStep { SETTINGS, USER_DATA, STATISTICS, FILES, DICTIONARY, SKINS }
+enum class RestoreStep { SETTINGS, USER_DATA, STATISTICS, PACKS, FILES, DICTIONARY, SKINS, MODELS }
 
 sealed interface Restore {
-    class Done(
+    data class Done(
         val keptOff: List<String>,
         val failed: List<RestoreStep>,
         val copy: File,
         val refill: List<Refill>,
         val proxyIgnored: Boolean = false,
         val turnedOff: List<String> = emptyList(),
-        val skins: SkinCounts = SkinCounts()
+        val skins: SkinCounts = SkinCounts(),
+        val packs: PackCounts = PackCounts(),
+        val models: ModelCounts = ModelCounts(),
+        val modelsWaiting: Long = 0
     ) : Restore
 
     class Rejected(val problem: ArchiveProblem) : Restore
@@ -45,26 +48,36 @@ class BackupRepository(
     private val statistics: StatisticsPort?,
     private val dictionaries: DictionaryPort?,
     private val skins: SkinsPort? = null,
-    private val archive: BackupArchive = BackupArchive()
+    private val archive: BackupArchive = BackupArchive(),
+    private val packs: PacksPort? = null,
+    private val models: ModelsPort? = null
 ) {
     @Synchronized
-    fun write(target: File, includeModels: Boolean, includeSkins: Boolean = false): Written? {
+    fun write(target: File, includeSkins: Boolean = false): Written? = pack(target, includeSkins, includePacks = false)
+
+    private fun pack(target: File, includeSkins: Boolean, includePacks: Boolean): Written? {
         var result: Written? = null
         inScratch { staging ->
-            var skinsLeftOut = 0
-            val files = stage(staging, includeModels, includeSkins) { skinsLeftOut = it }
-            if (files != null && archive.write(files, target)) result = Written(skinsLeftOut)
+            var written = Written()
+            val files = sections(includeSkins, includePacks) { content, leftOut ->
+                written = if (content == BackupContent.PACKS) {
+                    written.copy(packsLeftOut = leftOut)
+                } else {
+                    written.copy(skinsLeftOut = leftOut)
+                }
+            }.collectInto(staging)
+            if (files != null && archive.write(files, target)) result = written
             true
         }
         return result
     }
 
     @Synchronized
-    fun export(destination: OutputStream, includeModels: Boolean): Written? {
+    fun export(destination: OutputStream): Written? {
         var result: Written? = null
         val copied = inScratch { holder ->
             val finished = File(holder, "export.zip")
-            result = write(finished, includeModels, includeSkins = true)
+            result = pack(finished, includeSkins = true, includePacks = true)
             if (result != null) finished.inputStream().use { it.copyTo(destination) }
             true
         }
@@ -101,8 +114,8 @@ class BackupRepository(
 
     val importsDictionaries: Boolean get() = dictionaries != null
 
-    fun contents(includeModels: Boolean, includeSkins: Boolean = true): List<BackupContent> =
-        sections(includeModels, includeSkins).filter { it.available }.map { it.content }
+    fun contents(includeSkins: Boolean = true, includePacks: Boolean = true): List<BackupContent> =
+        sections(includeSkins, includePacks).filter { it.available }.map { it.content }
 
     fun clearUserData(): Boolean = userData?.clear() == true
 
@@ -120,9 +133,9 @@ class BackupRepository(
     }
 
     private fun sections(
-        includeModels: Boolean,
         includeSkins: Boolean,
-        skinsLeftOut: (Int) -> Unit = {}
+        includePacks: Boolean,
+        leftOut: (BackupContent, Int) -> Unit = { _, _ -> }
     ): List<Section> = listOf(
         Section(BackupContent.SETTINGS, true) { staging ->
             listOf(staged(staging, BackupPaths.SETTINGS, settings.export()))
@@ -138,15 +151,21 @@ class BackupRepository(
         Section(BackupContent.SKINS, includeSkins && skins != null) { staging ->
             val directory = File(staging, BackupPaths.SKINS).apply { mkdirs() }
             skins?.export(directory)?.let {
-                skinsLeftOut(it)
+                leftOut(BackupContent.SKINS, it)
                 filesUnder(directory, BackupPaths.SKINS)
+            }
+        },
+        Section(BackupContent.PACKS, includePacks && packs != null) { staging ->
+            val directory = File(staging, BackupPaths.PACKS).apply { mkdirs() }
+            packs?.export(directory, archive.limits.maxPacks)?.let {
+                leftOut(BackupContent.PACKS, it)
+                filesUnder(directory, BackupPaths.PACKS)
             }
         },
         Section(BackupContent.DICTIONARY, dictionaries != null) { staging ->
             val directory = File(staging, BackupPaths.DICTIONARY).apply { mkdirs() }
             if (dictionaries?.export(directory) == true) filesUnder(directory, BackupPaths.DICTIONARY) else null
-        },
-        Section(BackupContent.MODELS, includeModels) { filesUnder(locations.models, BackupPaths.MODELS) }
+        }
     )
 
     private fun staged(staging: File, path: String, text: String): BackupFile {
@@ -155,13 +174,7 @@ class BackupRepository(
         return BackupFile(path, file)
     }
 
-    private fun stage(
-        staging: File,
-        includeModels: Boolean,
-        includeSkins: Boolean,
-        skinsLeftOut: (Int) -> Unit
-    ): List<BackupFile>? = sections(includeModels, includeSkins, skinsLeftOut)
-        .filter { it.available }
+    private fun List<Section>.collectInto(staging: File): List<BackupFile>? = filter { it.available }
         .flatMap { it.collect(staging) ?: return null }
 
     private fun customFiles(): List<BackupFile> {
@@ -200,6 +213,7 @@ class BackupRepository(
         }
         val restoreSkins = skins?.restorer(mode)
         var skinCounts = SkinCounts()
+        var packCounts = PackCounts()
         step(RestoreStep.SETTINGS) {
             val text = File(staging, BackupPaths.SETTINGS).readText()
             val applied = if (mode == RestoreMode.FILE) settings.restore(text) else settings.adopt(text)
@@ -217,6 +231,13 @@ class BackupRepository(
         if (mode == RestoreMode.FILE && stats.isFile) {
             step(RestoreStep.STATISTICS) { statistics?.replace(stats.readText()) == true }
         }
+        val carriedPacks = File(staging, BackupPaths.PACKS)
+        if (packs != null && carriedPacks.isDirectory) {
+            step(RestoreStep.PACKS) {
+                packCounts = packs.restore(carriedPacks, File(staging, BackupPaths.HELPCODE))
+                true
+            }
+        }
         step(RestoreStep.FILES) { restoreFiles(staging, mode) }
         if (!File(staging, BackupPaths.USER_DATA).isDirectory && File(staging, BackupPaths.DICTIONARY).isDirectory) {
             step(RestoreStep.DICTIONARY) { importFrom(staging) == DictionaryImport.DONE }
@@ -230,7 +251,25 @@ class BackupRepository(
                 true
             }
         }
-        return Restore.Done(keptOff, failed, copy, secrets.needRefill(), proxyIgnored, turnedOff, skinCounts)
+        var modelCounts = ModelCounts()
+        val carriedModels = File(staging, BackupPaths.MODELS)
+        if (models != null && carriedModels.isDirectory) {
+            step(RestoreStep.MODELS) {
+                modelCounts = models.restore(carriedModels)
+                true
+            }
+        }
+        return Restore.Done(
+            keptOff,
+            failed,
+            copy,
+            secrets.needRefill(),
+            proxyIgnored,
+            turnedOff,
+            skinCounts,
+            packCounts,
+            modelCounts
+        )
     }
 
     private fun restoreFiles(staging: File, mode: RestoreMode): Boolean {
@@ -245,8 +284,7 @@ class BackupRepository(
         } else {
             emptyList()
         }
-        val models = filesUnder(File(staging, BackupPaths.MODELS), "").map { it to File(locations.models, it.path) }
-        for ((file, target) in custom + single + models) {
+        for ((file, target) in custom + single) {
             if (mode == RestoreMode.SYNC && target.exists()) continue
             replace(file.source, target)
         }

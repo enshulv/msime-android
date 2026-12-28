@@ -6,8 +6,8 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import app.msime.android.R
+import app.msime.android.settings.pageToast
 
 object Links {
     fun open(context: Context, address: String) {
@@ -21,6 +21,6 @@ object Links {
     fun copy(context: Context, text: String) {
         val clipboard = context.getSystemService(ClipboardManager::class.java)
         clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.app_name), text))
-        Toast.makeText(context, R.string.copied, Toast.LENGTH_SHORT).show()
+        context.pageToast(R.string.copied)
     }
 }

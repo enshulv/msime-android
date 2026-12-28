@@ -1,5 +1,8 @@
 package app.msime.android.services.sync
 
+import android.content.Context
+import android.text.format.Formatter
+import app.msime.android.core.MsimeEngine
 import app.msime.android.credentials.CredentialStatus
 import app.msime.android.credentials.CredentialStore
 import app.msime.android.data.backup.BackupContent
@@ -7,15 +10,28 @@ import app.msime.android.data.backup.BackupLocations
 import app.msime.android.data.backup.BackupRepository
 import app.msime.android.data.backup.DictionaryImport
 import app.msime.android.data.backup.DictionaryPort
+import app.msime.android.data.backup.ModelCounts
 import app.msime.android.data.backup.Refill
 import app.msime.android.data.backup.Restore
 import app.msime.android.data.backup.RestoreMode
+import app.msime.android.data.backup.RestoreStep
 import app.msime.android.data.backup.SkinCounts
 import app.msime.android.data.backup.SkinsPort
 import app.msime.android.data.backup.Written
+import app.msime.android.engine.Departure
+import app.msime.android.engine.leave
 import app.msime.android.home.SyncActivity
+import app.msime.android.home.confirm
+import app.msime.android.home.decline
 import app.msime.android.home.describeSync
 import app.msime.android.home.describeUpload
+import app.msime.android.home.dialog
+import app.msime.android.home.dialogText
+import app.msime.android.home.screen
+import app.msime.android.home.tap
+import app.msime.android.ime.DownloadedLanguageModel
+import app.msime.android.ime.LanguageModelFeature
+import app.msime.android.ime.TINY_LANGUAGE_MODEL
 import app.msime.android.net.FailureKind
 import app.msime.android.net.FakeServer
 import app.msime.android.net.NetRefusal
@@ -23,6 +39,15 @@ import app.msime.android.net.NetRequest
 import app.msime.android.net.NetResult
 import app.msime.android.net.belongsTo
 import app.msime.android.net.save
+import app.msime.android.resources.FetchResult
+import app.msime.android.resources.LANGUAGE_MODEL
+import app.msime.android.resources.OptionalResources
+import app.msime.android.resources.ResourceFetcher
+import app.msime.android.resources.ResourceSpec
+import app.msime.android.resources.ResourceState
+import app.msime.android.resources.resourceCatalog
+import app.msime.android.services.Backups
+import app.msime.android.services.ModelBackup
 import app.msime.android.services.SECRET_ADDRESSES
 import app.msime.android.services.SecretBindings
 import app.msime.android.services.SecretSave
@@ -34,7 +59,10 @@ import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.SettingsTransfer
 import app.msime.android.testing.FakeContext
 import java.io.File
+import java.security.MessageDigest
+import java.util.Base64
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executor
 import java.util.concurrent.TimeUnit
 import java.util.zip.ZipInputStream
 import kotlin.concurrent.thread
@@ -47,11 +75,15 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
 
 private class DavServer : AutoCloseable {
     val files = java.util.concurrent.ConcurrentHashMap<String, ByteArray>()
     var gate: CountDownLatch? = null
+    var refused: String? = null
+    val fetched = java.util.concurrent.CopyOnWriteArrayList<String>()
     val server = FakeServer { exchange ->
         val request = exchange.request
         val path = request.target
@@ -59,12 +91,14 @@ private class DavServer : AutoCloseable {
         when (request.method) {
             "MKCOL" -> exchange.respond(201)
 
-            "PUT" -> {
+            "PUT" -> if (refused != null && refused!! in path) {
+                exchange.respond(507)
+            } else {
                 files[path] = request.body
                 exchange.respond(201)
             }
 
-            "GET" -> files[path]?.let { exchange.respond(200, it) } ?: exchange.respond(404)
+            "GET" -> files[path]?.also { fetched.add(path) }?.let { exchange.respond(200, it) } ?: exchange.respond(404)
 
             "DELETE" -> {
                 files.remove(path)
@@ -75,7 +109,9 @@ private class DavServer : AutoCloseable {
                 val directory = path.trimEnd('/') + "/"
                 val body = files.keys
                     .filter { it.startsWith(directory) && '/' !in it.removePrefix(directory) }
-                    .joinToString("") { "<response><href>$it</href></response>" }
+                    .joinToString("") {
+                        "<response><href>$it</href><getcontentlength>${files[it]?.size}</getcontentlength></response>"
+                    }
                 exchange.respond(207, "<multistatus>$body</multistatus>")
             }
 
@@ -141,7 +177,7 @@ class SyncServiceTest {
         var now = 5_000_000L
         val repository = BackupRepository(
             SettingsTransfer(store, { it() }, SettingCatalog.entries + ENDPOINT),
-            BackupLocations(files, files.resolve("models"), scratch()),
+            BackupLocations(files, scratch()),
             SecretBindings(credentials, store, addresses),
             null,
             null,
@@ -175,8 +211,262 @@ class SyncServiceTest {
 
     private fun phone(name: String = "A") = Phone("${dav.server.url}/root", name)
 
+    private val model = Base64.getDecoder().decode(TINY_LANGUAGE_MODEL)
+    private val sharedResources = Class.forName("app.msime.android.resources.AppResourcesKt")
+        .getDeclaredField("shared")
+        .also { it.isAccessible = true }
+
+    private val sharedService = SyncServices::class.java.getDeclaredField("instance").also { it.isAccessible = true }
+
+    private fun newPhoneResources(): OptionalResources {
+        val listed = resourceCatalog.first { it.id == LANGUAGE_MODEL }
+        val spec = ResourceSpec(
+            id = listed.id,
+            name = listed.name,
+            purpose = listed.purpose,
+            version = listed.version,
+            url = listed.url,
+            bytes = model.size.toLong(),
+            sha256 = MessageDigest.getInstance("SHA-256").digest(model).joinToString("") { "%02x".format(it) },
+            licence = listed.licence,
+            attribution = listed.attribution,
+            unpack = listed.unpack
+        )
+        val fetcher = ResourceFetcher { _, _, _, _ -> FetchResult.FAILED }
+        val direct = Executor { it.run() }
+        return OptionalResources(scratch(), listOf(spec), fetcher, { false }, direct, direct)
+            .also { sharedResources.set(null, it) }
+    }
+
+    private fun realService(
+        includeModels: Boolean,
+        resources: OptionalResources,
+        metered: Boolean = false
+    ): SyncService {
+        val application = RuntimeEnvironment.getApplication()
+        val settings = SettingsStore(application)
+        settings.setBool("sync.enabled", true)
+        settings.setString("sync.backend", "webdav")
+        settings.setString("sync.webdav_url", "${dav.server.url}/root")
+        settings.setBool("sync.include_models", includeModels)
+        val credentials = CredentialStore(scratch(), PlainCipher)
+        val client = netClient(credentials)
+        val directory = scratch()
+        return SyncService(
+            settings = settings,
+            credentials = credentials,
+            backup = Backups.create(application, SecretBindings(credentials, settings)),
+            identity = DeviceIdentity(application.filesDir.resolve("sync-test-device")),
+            journal = SyncJournal(directory.resolve("last_failure")),
+            scratch = scratch(),
+            deviceName = "A",
+            connect = { cancellation -> { request -> client.execute(request, cancellation) } },
+            clock = { 5_000_000L },
+            random = { 1L },
+            models = ModelBackup(resources),
+            metered = { metered }
+        )
+    }
+
+    private fun installedPhone() = newPhoneResources().apply { import(LANGUAGE_MODEL, model.inputStream()) }
+
+    private fun storedModels() = dav.files.keys.filter { "/models/" in it }
+
+    private fun snapshotEntries() = dav.files.entries.single { it.key.endsWith(".zip") && "/models/" !in it.key }
+        .let { entry ->
+            ZipInputStream(entry.value.inputStream()).use { zip -> generateSequence { zip.nextEntry?.name }.toList() }
+        }
+
+    private fun restoredOnANewPhone(includeModels: Boolean): Pair<Restore.Done, OptionalResources> {
+        val empty = newPhoneResources()
+        val replacement = realService(includeModels, empty)
+        val device = (replacement.devices() as SyncOutcome.Done).value.single()
+        return (replacement.restore(device) as SyncOutcome.Done).value as Restore.Done to empty
+    }
+
+    private fun firstSentence(resources: OptionalResources): String {
+        val engine = MsimeEngine()
+        engine.init(File("src/main/assets/dict/pinyin.msd").absolutePath, "", "")
+        LanguageModelFeature(engine, DownloadedLanguageModel(resources), { it.run() }, { it.run() })
+        engine.leave(Departure.CANCELLED)
+        for (letter in "tashiyigehenhaoderen") engine.inputLetter(letter)
+        return engine.candidates().first { it.source == "sentence" }.text.also { engine.close() }
+    }
+
+    @Test
+    fun theModelIsStoredBesideTheSnapshotAndInstalledOnANewPhone() {
+        assertTrue(realService(true, installedPhone()).upload() is SyncOutcome.Done)
+        assertTrue("${snapshotEntries()}", snapshotEntries().none { it.startsWith("models/") })
+        assertEquals(1, storedModels().size)
+
+        val (done, phone) = restoredOnANewPhone(includeModels = true)
+
+        assertEquals(ModelCounts(), done.models)
+        assertTrue("${phone.state(LANGUAGE_MODEL)}", phone.state(LANGUAGE_MODEL) is ResourceState.Installed)
+        assertEquals("它是一个很好的人", firstSentence(phone))
+    }
+
+    @Test
+    fun withTheModelSwitchOffNoModelIsSentAnywhere() {
+        assertTrue(realService(false, installedPhone()).upload() is SyncOutcome.Done)
+        assertTrue(snapshotEntries().none { it.startsWith("models/") })
+        assertEquals(emptyList<String>(), storedModels())
+
+        val (_, phone) = restoredOnANewPhone(includeModels = false)
+
+        assertEquals(ResourceState.Absent, phone.state(LANGUAGE_MODEL))
+        assertEquals("他是一个很好的人", firstSentence(phone))
+    }
+
+    @Test
+    fun aModelThatCannotBeSentLeavesTheUserDataUploadedAndRestorable() {
+        dav.refused = "/models/"
+        val service = realService(true, installedPhone())
+
+        val outcome = service.upload(automatic = true)
+
+        assertEquals(Written(modelsFailed = 1), (outcome as SyncOutcome.Done).value)
+        assertEquals(1, service.lastFailure()?.modelsFailed)
+        sharedService.set(SyncServices, RuntimeEnvironment.getApplication() as Context to service)
+        val page = Robolectric.buildActivity(SyncActivity::class.java).setup().get()
+        assertTrue("${page.screen()}", page.says("设置和词库已经上传，有 1 项"))
+        assertFalse("${page.screen()}", page.says("自动上传失败"))
+        val (done, _) = restoredOnANewPhone(includeModels = true)
+        assertEquals(emptyList<RestoreStep>(), done.failed)
+        assertEquals(ModelCounts(), done.models)
+    }
+
+    @Test
+    fun anAutomaticUploadOnAMeteredNetworkSendsUserDataAndHoldsTheModels() {
+        val phone = installedPhone()
+        val metered = realService(true, phone, metered = true)
+
+        assertEquals(Written(), (metered.upload(automatic = true) as SyncOutcome.Done).value)
+        assertEquals(emptyList<String>(), storedModels())
+        assertTrue(snapshotEntries().isNotEmpty())
+
+        dav.files.keys.removeIf { it.endsWith(".zip") }
+        assertTrue(metered.upload() is SyncOutcome.Done)
+        assertEquals(1, storedModels().size)
+    }
+
+    private fun fetchedModels() = dav.fetched.filter { "/models/" in it }
+
+    private class MeteredRestore(val service: SyncService, val device: SyncDevice, val phone: OptionalResources)
+
+    private fun uploadedThenOnAMeteredPhone(sameDevice: Boolean = false): MeteredRestore {
+        assertTrue(realService(true, installedPhone()).upload() is SyncOutcome.Done)
+        if (!sameDevice) RuntimeEnvironment.getApplication().filesDir.resolve("sync-test-device").delete()
+        val empty = newPhoneResources()
+        val replacement = realService(true, empty, metered = true)
+        val device = (replacement.devices() as SyncOutcome.Done).value.single()
+        return MeteredRestore(replacement, device, empty)
+    }
+
+    private fun restored(service: SyncService, device: SyncDevice) =
+        (service.restore(device) as SyncOutcome.Done).value as Restore.Done
+
+    @Test
+    fun onAMeteredNetworkARestoreBringsBackUserDataAndSaysHowMuchTheModelsWouldTake() {
+        val metered = uploadedThenOnAMeteredPhone()
+
+        val done = restored(metered.service, metered.device)
+
+        assertEquals(dav.files.getValue(storedModels().single()).size.toLong(), done.modelsWaiting)
+        assertEquals(emptyList<RestoreStep>(), done.failed)
+        assertEquals(ModelCounts(), done.models)
+        assertEquals(emptyList<String>(), fetchedModels())
+        assertEquals(ResourceState.Absent, metered.phone.state(LANGUAGE_MODEL))
+
+        assertEquals(SyncOutcome.Done(ModelCounts()), metered.service.restoreModels(metered.device))
+        assertTrue(metered.phone.state(LANGUAGE_MODEL) is ResourceState.Installed)
+    }
+
+    @Test
+    fun aMeteredRestoreWithNothingToDownloadDoesNotAsk() {
+        val phone = installedPhone()
+        assertTrue(realService(true, phone).upload() is SyncOutcome.Done)
+        val service = realService(true, phone, metered = true)
+        val device = (service.devices() as SyncOutcome.Done).value.single()
+
+        assertEquals(0L, restored(service, device).modelsWaiting)
+        assertEquals(emptyList<String>(), fetchedModels())
+    }
+
+    private fun await(what: String, reached: () -> Boolean) {
+        val end = System.nanoTime() + TimeUnit.SECONDS.toNanos(20)
+        while (true) {
+            ShadowLooper.idleMainLooper()
+            if (reached()) return
+            assertTrue(what, System.nanoTime() < end)
+            Thread.sleep(10)
+        }
+    }
+
+    private fun offeredOnScreen(metered: MeteredRestore): SyncActivity {
+        sharedService.set(SyncServices, RuntimeEnvironment.getApplication() as Context to metered.service)
+        val page = Robolectric.buildActivity(SyncActivity::class.java).setup().get()
+        page.tap("刷新设备")
+        await("no device list") { dialog()?.listView?.adapter != null }
+        dialog()!!.listView.performItemClick(null, 0, 0)
+        ShadowLooper.idleMainLooper()
+        confirm()
+        await("no question") { dialog() != null && "按流量计费" in dialogText() }
+        return page
+    }
+
+    private fun SyncActivity.says(part: String) = screen().any { part in it }
+
+    @Test
+    fun theSyncPageAsksWithTheSizeAndDownloadsWhenToldTo() {
+        val metered = uploadedThenOnAMeteredPhone()
+        val page = offeredOnScreen(metered)
+        val size = Formatter.formatFileSize(page, dav.files.getValue(storedModels().single()).size.toLong())
+        assertTrue(dialogText(), size in dialogText() && "现在下载" in dialogText())
+        assertTrue("${page.screen()}", page.says("导入完成"))
+        assertEquals(emptyList<String>(), fetchedModels())
+
+        confirm()
+
+        await("not installed") { page.says("模型和词典已经下载装好") }
+        assertTrue(metered.phone.state(LANGUAGE_MODEL) is ResourceState.Installed)
+    }
+
+    @Test
+    fun turningTheDownloadDownSaysHowToGetTheModelsLater() {
+        val metered = uploadedThenOnAMeteredPhone()
+        val page = offeredOnScreen(metered)
+        assertTrue(dialogText(), "只恢复设置与用户词" in dialogText())
+
+        decline()
+
+        assertTrue("${page.screen()}", page.says("再恢复一次「A」"))
+        assertTrue("${page.screen()}", page.says("导入完成"))
+        assertEquals(emptyList<String>(), fetchedModels())
+        assertEquals(ResourceState.Absent, metered.phone.state(LANGUAGE_MODEL))
+    }
+
+    @Test
+    fun turningDownThisPhonesOwnModelsWarnsThatTheNextUploadRemovesThem() {
+        val page = offeredOnScreen(uploadedThenOnAMeteredPhone(sameDevice = true))
+
+        decline()
+
+        assertTrue("${page.screen()}", page.says("在本机删掉过、应用里能重新下载的"))
+    }
+
+    @Test
+    fun theAnnouncedContentsNameTheModelsOnlyWithTheSwitchOn() {
+        assertTrue(BackupContent.MODELS in realService(true, installedPhone()).contents())
+        assertFalse(BackupContent.MODELS in realService(false, installedPhone()).contents())
+    }
+
     @After
-    fun close() = dav.close()
+    fun close() {
+        sharedResources.set(null, null)
+        sharedService.set(SyncServices, null)
+        dav.close()
+    }
 
     @Test
     fun nothingIsSentWhileDisabledOrWithoutABackend() {
@@ -376,7 +666,7 @@ class SyncServiceTest {
     fun aRestoredFileThatPointsElsewhereGetsNoSecret() {
         DavServer().use { other ->
             val source = scratch().resolve("foreign.zip")
-            assertNotNull(Phone("${other.server.url}/root", "foreign").repository.write(source, false))
+            assertNotNull(Phone("${other.server.url}/root", "foreign").repository.write(source))
 
             val phone = phone()
             assertTrue(phone.service.save("sync.webdav_password", "hunter2"))

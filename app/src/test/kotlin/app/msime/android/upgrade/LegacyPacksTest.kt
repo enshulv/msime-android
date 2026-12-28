@@ -231,4 +231,76 @@ class LegacyPacksTest {
 
         assertEquals(emptySet<String>(), said())
     }
+
+    private fun here(path: String, manifest: String, vararg files: Pair<String, String>) {
+        val directory = File(old.files, "packs/$path").apply { mkdirs() }
+        File(directory, "plugin.toml").writeText(manifest)
+        for ((name, content) in files) File(directory, name).writeText(content)
+    }
+
+    private fun keptOut(upgrade: LegacyUpgrade) =
+        upgrade.unsupported().filterTo(HashSet()) { it.startsWith("packs_kept_out") }
+
+    @Test
+    fun aPackThisAppAlreadyHoldsDifferentlyIsSaidToStayBehind() {
+        installed("phrase_table/my-a", phraseManifest("my-a"))
+        installed("symbol_set/arrows", symbolManifest())
+        here("phrase_table/my-a", phraseManifest("my-a") + "\n# changed here\n")
+        here("symbol_set/arrows", symbolManifest())
+
+        val upgrade = old.run()
+
+        assertEquals(setOf("packs_kept_out:1"), keptOut(upgrade))
+        assertFalse(anyNotYetBroughtOver(listOf("packs_kept_out:1")))
+    }
+
+    @Test
+    fun aPackRemovedHereIsSaidToStayBehind() {
+        installed("phrase_table/my-a", phraseManifest("my-a"))
+        store.remove(PackKind.PHRASE_TABLE, "my-a")
+
+        val upgrade = old.run()
+
+        assertEquals(setOf("packs_kept_out:1"), keptOut(upgrade))
+    }
+
+    @Test
+    fun givingUpOnPacksSaysHowManyStayBehind() {
+        installed("phrase_table/my-a", phraseManifest("my-a"))
+        File(old.files, "packs").writeText("x")
+        val upgrade = old.run()
+        assertTrue(Category.PACKS in upgrade.failures())
+
+        upgrade.forsake(Category.PACKS)
+
+        assertEquals(setOf("packs_kept_out:1"), keptOut(upgrade))
+    }
+
+    @Test
+    fun anAuxiliaryCodeTableHeldNowhereHereIsSaidToStayBehind() {
+        val toml = manifest("helpcode", "custom-ab", "[helpcode]\ntable = \"table.txt\"")
+        helpcode("custom-ab")
+        here("helpcode/custom-ab", toml, "table.txt" to "阿=xx\n")
+        File(old.files, "helpcode/custom").mkdirs()
+        File(old.files, "helpcode/custom/custom-ab.txt").writeText("阿=yy\n")
+        helpcode("custom-cd")
+        here("helpcode/custom-cd", manifest("helpcode", "custom-cd", "[helpcode]\ntable = \"table.txt\""))
+
+        val upgrade = old.run()
+
+        assertEquals(setOf("packs_kept_out:1"), keptOut(upgrade))
+    }
+
+    @Test
+    fun hiddenFilesAndEmptyFoldersDoNotMakeAPackDifferent() {
+        installed("phrase_table/my-a", phraseManifest("my-a"), ".DS_Store" to "x".toByteArray())
+        File(old.files, "bootstrap/state/plugins/phrase_table/my-a/empty").mkdirs()
+        here("phrase_table/my-a", phraseManifest("my-a"), ".nomedia" to "")
+        File(old.files, "bootstrap/state/plugins/phrase_table/my-b").mkdirs()
+        here("phrase_table/my-b", phraseManifest("my-b"))
+
+        val upgrade = old.run()
+
+        assertEquals(emptySet<String>(), keptOut(upgrade))
+    }
 }

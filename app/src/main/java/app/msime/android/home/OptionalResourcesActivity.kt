@@ -10,7 +10,6 @@ import android.os.Handler
 import android.os.Looper
 import android.text.format.Formatter
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import app.msime.android.R
@@ -19,6 +18,7 @@ import app.msime.android.resources.OptionalResources
 import app.msime.android.resources.ResourceSpec
 import app.msime.android.resources.ResourceState
 import app.msime.android.resources.optionalResources
+import app.msime.android.settings.pageToast
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 import app.msime.android.theme.pageContent
@@ -66,6 +66,7 @@ class OptionalResourcesActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        store.catalog.filter { it.offered }.forEach { store.check(it.id) }
         tick.run()
     }
 
@@ -102,10 +103,12 @@ class OptionalResourcesActivity : AppCompatActivity() {
             val state = store.state(spec.id)
             status.text = describe(state)
             val busy = state is ResourceState.Downloading || state is ResourceState.Unpacking
+            val unavailable = state is ResourceState.Unavailable
+            download.setText(if (unavailable) R.string.resources_download_again else R.string.resources_download)
             download.visibility = visibleIf(spec.url != null && !busy)
             cancel.visibility = visibleIf(busy)
             import.visibility = visibleIf(!busy)
-            delete.visibility = visibleIf(state is ResourceState.Installed)
+            delete.visibility = visibleIf(state is ResourceState.Installed || unavailable)
         }
     }
 
@@ -128,6 +131,8 @@ class OptionalResourcesActivity : AppCompatActivity() {
             getString(R.string.resources_unpacking, (state.done * 100 / maxOf(state.total, 1)).toInt())
 
         is ResourceState.Installed -> getString(R.string.resources_installed, state.version, size(state.bytes))
+
+        ResourceState.Unavailable -> getString(R.string.resources_unavailable)
     }
 
     private fun confirm(spec: ResourceSpec) {
@@ -191,7 +196,7 @@ class OptionalResourcesActivity : AppCompatActivity() {
     }
 
     private fun report(result: InstallResult) {
-        Toast.makeText(applicationContext, resultMessage(result), Toast.LENGTH_SHORT).show()
+        applicationContext.pageToast(resultMessage(result))
     }
 }
 

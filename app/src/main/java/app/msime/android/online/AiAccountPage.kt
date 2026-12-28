@@ -54,6 +54,7 @@ class AiAccountPage(
     private val rename = button("rename", R.string.ai_rename) { askNewName() }
     private val remove = button("remove", R.string.ai_remove, Weight.DESTRUCTIVE) { removeCurrent() }
     private val message = TextView(context).apply { tag = "message" }
+    private var shown = ""
 
     val view: View
 
@@ -88,7 +89,19 @@ class AiAccountPage(
         chooser.setSelection(ids().indexOf(providers.selected()))
     }
 
+    fun refresh() {
+        stale()
+    }
+
+    private fun stale(): Boolean {
+        if (providers.selected() == shown) return false
+        list()
+        return true
+    }
+
     private fun show(id: String) {
+        shown = id
+        listOf(endpoint, model, token).forEach { it.setTag(R.id.input_owner, id) }
         endpoint.setText(providers.endpoint(id))
         model.setText(providers.model(id))
         token.setText("")
@@ -117,6 +130,7 @@ class AiAccountPage(
     }
 
     private fun save(): Boolean {
+        if (stale()) return false
         val id = providers.selected()
         if (!providers.setEndpoint(id, endpoint.text.toString())) {
             say(context.getString(R.string.ai_bad_endpoint))
@@ -132,6 +146,7 @@ class AiAccountPage(
     }
 
     private fun clearToken() {
+        if (stale()) return
         providers.setToken(providers.selected(), "")
         show(providers.selected())
     }
@@ -150,6 +165,7 @@ class AiAccountPage(
     private fun refuseName() = say(context.getString(R.string.ai_bad_name, LONGEST_PROVIDER_NAME))
 
     private fun askNewName() {
+        if (stale()) return
         val current = providers.custom().find { it.id == providers.selected() } ?: return
         val field = field("renamed", R.string.ai_new_name, 0).apply { setText(current.name) }
         MaterialAlertDialogBuilder(context)
@@ -168,6 +184,7 @@ class AiAccountPage(
     }
 
     private fun removeCurrent() {
+        if (stale()) return
         providers.removeCustom(providers.selected())
         list()
     }

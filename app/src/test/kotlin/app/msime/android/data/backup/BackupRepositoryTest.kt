@@ -32,7 +32,7 @@ private class Device(
     val context = FakeContext()
     val values get() = context.preferences("msime_settings").values
     val files = scratch()
-    val models = files.resolve("models")
+    val models = FakeModels()
     val statistics = FakeStatistics()
     val dictionaries = FakeDictionaries()
     val vault = CredentialStore(scratch(), PlainCipher)
@@ -47,20 +47,30 @@ private class Device(
         }
     val repository = BackupRepository(
         SettingsTransfer(SettingsStore(context), { if (settingsWritable) it() else throw IOException() }, catalog),
-        BackupLocations(files, models, scratch()),
+        BackupLocations(files, scratch()),
         SecretBindings(vault, SettingsStore(context)),
         userData,
         statistics,
         dictionaries,
-        skins = skins
+        skins = skins,
+        models = models
     )
 
-    fun export(includeModels: Boolean = false): File {
+    fun export(): File {
         val target = scratch().resolve("out.zip")
         val bytes = ByteArrayOutputStream()
-        assertNotNull(repository.export(bytes, includeModels))
+        assertNotNull(repository.export(bytes))
         target.writeBytes(bytes.toByteArray())
         return target
+    }
+}
+
+class FakeModels : ModelsPort {
+    val offered = mutableListOf<String>()
+
+    override fun restore(directory: File): ModelCounts {
+        offered.addAll(directory.walk().filter { it.isFile }.map { it.name })
+        return ModelCounts()
     }
 }
 
@@ -158,7 +168,6 @@ class BackupRepositoryTest {
         files.put("helpcode/custom/sub/h.txt", "h")
         files.put("user_dict.tsv.migrated", "old")
         files.put("quarantine/x", "bad")
-        models.put("m.bin", "model")
         dictionaries.exports = mapOf("quanpin.txt" to "词")
     }
 
@@ -176,9 +185,9 @@ class BackupRepositoryTest {
     }
 
     @Test
-    fun emptyContentIsLeftOutAndModelsNeedTheFlag() {
+    fun emptyContentIsLeftOutAndNoBackupCarriesModels() {
         assertEquals(setOf("manifest.json", "settings.json"), names(Device().export()))
-        assertTrue("models/m.bin" in names(source().export(includeModels = true)))
+        assertTrue(names(source().export()).none { it.startsWith("models/") })
     }
 
     @Test
@@ -294,10 +303,11 @@ class BackupRepositoryTest {
     }
 
     @Test
-    fun modelsAreRestoredIntoTheModelDirectory() {
+    fun modelsInABackupGoToTheInstallerAndNotIntoAFile() {
         val target = Device()
-        target.repository.restore(source().export(includeModels = true), RestoreMode.FILE)
-        assertEquals("model", target.models.resolve("m.bin").readText())
+        target.repository.restore(zip(mapOf("settings.json" to "{}", "models/m.bin" to "model")), RestoreMode.FILE)
+        assertEquals(listOf("m.bin"), target.models.offered)
+        assertFalse(target.files.resolve("models").exists())
     }
 
     @Test
@@ -322,7 +332,7 @@ class BackupRepositoryTest {
     fun aFailingExportWritesNothingToTheDestination() {
         val target = Device().apply { userData!!.failExport = true }
         val out = ByteArrayOutputStream()
-        assertNull(target.repository.export(out, false))
+        assertNull(target.repository.export(out))
         assertEquals(0, out.size())
     }
 
@@ -355,11 +365,11 @@ class BackupRepositoryTest {
                 BackupContent.CUSTOM_FILES,
                 BackupContent.DICTIONARY
             ),
-            Device().repository.contents(false)
+            Device().repository.contents()
         )
         val without = Device(userData = null).repository
-        assertFalse(BackupContent.USER_WORDS in without.contents(false))
-        assertTrue(BackupContent.MODELS in without.contents(true))
+        assertFalse(BackupContent.USER_WORDS in without.contents())
+        assertFalse(BackupContent.MODELS in without.contents())
     }
 
     @Test
@@ -387,7 +397,7 @@ class BackupRepositoryTest {
         assertEquals(listOf(mapOf("index.json" to "[]", "1.json" to "{}")), target.skins!!.restored)
         assertEquals(1 to 2, result.skins.failed to result.skins.full)
         assertTrue(result.failed.isEmpty())
-        assertTrue(BackupContent.SKINS in source.repository.contents(includeModels = false))
+        assertTrue(BackupContent.SKINS in source.repository.contents())
     }
 
     @Test
@@ -423,7 +433,7 @@ class BackupRepositoryTest {
         val source = Device(skins = FakeSkins().apply { leftOut = 2 }).apply { values["a.text"] = "甲" }
         val bytes = ByteArrayOutputStream()
 
-        assertEquals(Written(skinsLeftOut = 2), source.repository.export(bytes, false))
+        assertEquals(Written(skinsLeftOut = 2), source.repository.export(bytes))
 
         val file = scratch().resolve("out.zip").apply { writeBytes(bytes.toByteArray()) }
         assertTrue("settings.json" in names(file))
@@ -434,7 +444,7 @@ class BackupRepositoryTest {
         val source = Device(skins = FakeSkins().apply { leftOut = null })
         val out = ByteArrayOutputStream()
 
-        assertNull(source.repository.export(out, false))
+        assertNull(source.repository.export(out))
         assertEquals(0, out.size())
     }
 

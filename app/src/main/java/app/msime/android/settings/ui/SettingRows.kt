@@ -1,10 +1,13 @@
 package app.msime.android.settings.ui
 
 import android.content.Context
+import android.graphics.Rect
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.widget.CompoundButton
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import app.msime.android.R
 import app.msime.android.credentials.CredentialEditor
@@ -17,8 +20,10 @@ import app.msime.android.services.saveSecret
 import app.msime.android.services.targetHost
 import app.msime.android.settings.KeyChord
 import app.msime.android.settings.ProxyAddress
+import app.msime.android.settings.SettingCatalog
 import app.msime.android.settings.SettingControl
 import app.msime.android.settings.SettingEntry
+import app.msime.android.settings.SettingNeeds
 import app.msime.android.settings.SettingsStore
 import app.msime.android.theme.FontLibrary
 import app.msime.android.theme.Fonts
@@ -40,10 +45,32 @@ class SettingRows(
     private val replacements: Map<String, () -> String?> = emptyMap(),
     private val notes: Map<String, () -> String?> = emptyMap(),
     private val prompts: ConsentPrompts = ConsentPrompts(context),
+    private val prerequisites: Prerequisites = Prerequisites(context),
+    private val revealed: String? = null,
     private val openCredentials: (Context) -> CredentialEditor = { CredentialEditor.open(it) }
 ) {
     private val preferences = SettingsStore(context).raw()
     private val dialogs = Dialogs(context, display)
+    private val gated = mutableListOf<Gated>()
+    private var syncing = false
+
+    private class Gated(
+        val entry: SettingEntry,
+        val holder: LinearLayout,
+        val control: View,
+        val reason: TextView,
+        val descriptions: Map<View, CharSequence?>
+    )
+
+    fun refresh() {
+        syncing = true
+        for (row in gated) {
+            val toggle = if (row.entry.isSwitch()) descendant(row.control) else null
+            toggle?.isChecked = StoredSettings.read(preferences, row.entry) == true
+        }
+        syncing = false
+        gated.forEach(::render)
+    }
 
     fun add(parent: LinearLayout, entry: SettingEntry): View {
         val row = when (val control = entry.control) {
@@ -57,23 +84,93 @@ class SettingRows(
             is SettingControl.Table -> text(entry)
             SettingControl.Secret -> secret(entry)
         }
-        parent.addView(row)
-        return row
+        val holder = LinearLayout(context)
+        holder.orientation = LinearLayout.VERTICAL
+        holder.tag = entry.key
+        holder.addView(row)
+        val reason = caption("")
+        holder.addView(reason)
+        parent.addView(holder)
+        val descriptions = targets(row).associateWith { it.contentDescription }
+        val added = Gated(entry, holder, row, reason, descriptions)
+        gated.add(added)
+        render(added)
+        return holder
     }
+
+    private fun SettingEntry.isSwitch(): Boolean = control.let {
+        it is SettingControl.Switch || (it is SettingControl.Choice && it.values.all { value -> value is Boolean })
+    }
+
+    private fun tree(view: View): Sequence<View> = sequence {
+        yield(view)
+        if (view is ViewGroup) for (i in 0 until view.childCount) yieldAll(tree(view.getChildAt(i)))
+    }
+
+    private fun targets(view: View): List<View> = tree(view).filter { it.isClickable || it is CompoundButton }.toList()
+
+    private fun render(row: Gated) {
+        val state = prerequisites.of(row.entry)
+        val absent = state.hidden && row.entry.key != revealed
+        row.holder.visibility = if (absent) View.GONE else View.VISIBLE
+        row.control.alpha = if (state.stopped) UNAVAILABLE_ALPHA else 1f
+        tree(row.control).forEach { it.isEnabled = !state.stopped }
+        val message = state.message
+        val said = tree(row.control).filterIsInstance<TextView>()
+            .filterNot { it is CompoundButton }
+            .joinToString(" ") { it.text }
+        for ((target, description) in row.descriptions) {
+            target.contentDescription = if (state.stopped) {
+                display.text(context.getString(R.string.setting_unavailable, said, message))
+            } else {
+                description
+            }
+        }
+        row.reason.text = message
+        row.reason.visibility = if (message.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    private fun stopped(entry: SettingEntry): Boolean = prerequisites.of(entry).stopped
 
     private fun write(entry: SettingEntry, value: Any, revert: () -> Unit = {}, after: () -> Unit = {}) {
         val apply = {
             val before = prompts.notices.pending()
-            StoredSettings.write(preferences, entry, value)
-            after()
-            changed(entry)
-            prompts.refresh()
+            holdingStill(entry) {
+                StoredSettings.write(preferences, entry, value)
+                if (value == true) turnOff(SettingNeeds.turnsOff(entry.key))
+                after()
+                refresh()
+                changed(entry)
+                prompts.refresh()
+            }
             for (feature in prompts.notices.pending() - before.toSet()) {
-                prompts.ask(feature, display.text(entry.notice), declined = revert)
+                prompts.ask(feature, entry.notice, declined = revert, around = { holdingStill(entry, it) })
             }
         }
         val rule = rules[entry.key]
         if (rule == null) apply() else rule.write(value, revert, apply)
+    }
+
+    private fun holdingStill(entry: SettingEntry, change: () -> Unit) {
+        val row = gated.firstOrNull { it.entry.key == entry.key }?.holder
+        val scroll = generateSequence(row?.parent) { it.parent }.filterIsInstance<ScrollView>().firstOrNull()
+        if (row == null || scroll == null) return change()
+        fun top() = Rect().also { scroll.offsetDescendantRectToMyCoords(row, it) }.top
+        val from = top() - scroll.scrollY
+        change()
+        scroll.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                scroll.viewTreeObserver.removeOnPreDrawListener(this)
+                scroll.scrollTo(0, top() - from)
+                return true
+            }
+        })
+    }
+
+    private fun turnOff(keys: List<String>) {
+        for (other in SettingCatalog.entries.filter { it.key in keys }) {
+            StoredSettings.write(preferences, other, false)
+        }
     }
 
     private fun switch(entry: SettingEntry): View {
@@ -81,6 +178,13 @@ class SettingRows(
         val current = StoredSettings.read(preferences, entry) == true
         val row = Ui.switchRow(context, entry.title, entry.summary, current) { checked ->
             val button = toggle ?: return@switchRow
+            if (syncing) return@switchRow
+            if (stopped(entry)) {
+                syncing = true
+                button.isChecked = StoredSettings.read(preferences, entry) == true
+                syncing = false
+                return@switchRow
+            }
             val revert = { button.isChecked = !checked }
             write(entry, checked, revert)
         }
@@ -100,7 +204,7 @@ class SettingRows(
         holder.orientation = LinearLayout.VERTICAL
         var label: TextView? = null
         val refresh = { label?.text = display.text(shown()) }
-        label = Ui.valueRow(holder, context, entry.title, shown()) { onClick(refresh) }
+        label = Ui.valueRow(holder, context, entry.title, shown()) { if (!stopped(entry)) onClick(refresh) }
         val note = notes[entry.key]?.invoke() ?: entry.summary
         if (note.isNotEmpty()) holder.addView(caption(note))
         return holder
@@ -123,7 +227,10 @@ class SettingRows(
         }
         return value(entry, shown) { refresh ->
             val checked = if (replacement() == null) index() else -1
-            dialogs.pick(entry.title, control.labels, checked) { which ->
+            val refused = prerequisites.of(entry).options
+            val disabled = control.values.indices.filter { control.values[it] in refused }
+                .associateWith { refused.getValue(control.values[it]) }
+            dialogs.pick(entry.title, control.labels, checked, disabled) { which ->
                 write(entry, control.values[which], after = refresh)
             }
         }
@@ -320,5 +427,6 @@ class SettingRows(
 
     private companion object {
         const val AUTO_COLOR = "auto"
+        const val UNAVAILABLE_ALPHA = 0.38f
     }
 }

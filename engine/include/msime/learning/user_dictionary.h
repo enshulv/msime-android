@@ -63,9 +63,16 @@ class UserDictionary {
     void reserve(size_t count) { words_.reserve(words_.size() + count); }
     bool commit(const std::vector<learning::Record> &records,
                 learning::UnsavedChange if_unsaved = learning::UnsavedChange::KeepForLater);
-    // Commits made between the two are stored together.
-    void hold();
-    void release();
+    class [[nodiscard]] Holding {
+      public:
+        explicit Holding(UserDictionary &words) : words_(words) { words_.hold(); }
+        ~Holding() { words_.release(); }
+        Holding(const Holding &) = delete;
+        Holding &operator=(const Holding &) = delete;
+
+      private:
+        UserDictionary &words_;
+    };
     void expire(int64_t now);
     uint64_t revision() const { return revision_; }
 
@@ -123,6 +130,9 @@ class UserDictionary {
     std::vector<const UserWord *> lookup_jp(const std::string &jp) const { return at_jp(DictionaryKind::Pinyin, jp); }
 
   private:
+    void hold();
+    void release();
+
     using Buckets = std::map<std::string, std::vector<const UserWord *>>;
 
     const learning::UserState &state() const;

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setting_unavailable">%1$s, unavailable: %2$s</string>
+    <string name="need_ref_here">“%1$s”</string>
+    <string name="need_ref_there">“%1$s” on the %2$s page</string>
+    <string name="need_on">Available once %1$s is on</string>
+    <string name="need_off">Available once %1$s is off</string>
+    <string name="need_built_in_theme">Has no effect while the light and dark keyboards both use a custom skin. Pick a built-in keyboard theme for either under My skins on the Appearance page</string>
+    <string name="need_vibration_duration">Available once %1$s or %2$s is above 0</string>
+    <string name="need_provider_language">This recognition provider detects the language automatically</string>
+    <string name="need_model_language">The current on-device model detects the language automatically</string>
+    <string name="note_model_language_english">This on-device model follows the choice only for English and otherwise detects the language automatically</string>
+    <string name="need_off_or_end_trigger">Available once %1$s is off or %2$s is on</string>
+    <string name="need_last_trigger">At least one of the three lead keys stays on. Turn on another one before turning this off</string>
+    <string name="need_last_mark">At least one enumeration comma key stays on. Turn on %1$s before turning this off</string>
+    <string name="need_last_ending">At least one way to end stays on. Turn on %1$s before turning this off</string>
+    <string name="note_no_trigger">While all three lead keys are off, the semicolon still leads</string>
+    <string name="note_no_mark">While both keys are off, the backslash types the enumeration comma</string>
+    <string name="note_no_ending">While both are off, the slash ends the code</string>
+    <string name="note_overridden">This does nothing while %1$s is on. Turn this off and on again to turn that off</string>
+    <string name="note_turns_off">Turning this on turns off %1$s</string>
+    <string name="note_turns_off_both">Turning this on turns off %1$s and %2$s</string>
+    <string name="need_punctuation_follow">Available while %1$s is set to Follow language</string>
+    <string name="need_scheme_shuangpin">Available while %1$s is Double pinyin</string>
+    <string name="need_scheme_wubi">Available while %1$s is Wubi</string>
+    <string name="need_preedit_shuangpin">With %1$s set to Full pinyin the bar already shows full pinyin</string>
+    <string name="need_learning_mode">Has no effect while every ranking adjustment is Off. Turn one on first</string>
+    <string name="need_linear_mode">Available while a ranking adjustment is Linear</string>
+    <string name="need_paging_brackets">The brackets turn pages, so they cannot pick a character. Turn off %1$s to use them</string>
+    <string name="need_paging_minus_equal">Minus and equals turn pages, so they cannot pick a character. Turn off %1$s to use them</string>
+    <string name="need_online_translation">Only the default language works without an online service. Choose one in %1$s first</string>
+    <string name="need_english_target">Available while %1$s is English</string>
+    <string name="need_deepseek">Only DeepSeek uses this, and the current polishing address is not DeepSeek’s</string>
+    <string name="need_upload_provider">Only cloud providers that upload the whole recording use this. Choose one in %1$s</string>
+    <string name="need_neural_model">Needs the neural model. Download it under Dictionaries and models on the home screen</string>
+    <string name="need_haptics">Nothing vibrates while %1$s is Off. Available once it is not</string>
+    <string name="need_wubi_mixed">With %1$s off the fifth code always commits. Available once it is on</string>
+    <string name="note_skin_one_side">One of the light and dark keyboards uses a custom skin. This only affects the one with a built-in theme</string>
+    <string name="need_any_helpcode">Available once %1$s, %2$s or %3$s is on</string>
+</resources>

@@ -44,10 +44,10 @@
 | `output` | 简繁表与地区、全半角、中英文间距 | 显示与上屏用的文字 |
 | `neural` | 神经模型的文件格式、推理与上下文缓存、结果什么时候还能用 | 换过顺序的词库词和迟到的整句，经 `arrangement` 送回；见〈神经模型〉 |
 | `query` | 没有自己的信息，是一次查询的只读快照：组合视图、选项、资源、当前时间、光标前文 | 快照 |
-| `types` | 没有自己的业务状态，只放跨模块传递的纯数据和枚举（候选、输入方案），以及候选来源的特性表 `candidate_source.h`；打分、去重、查表不放这里，只有一处例外：方案能力表 `types/scheme_traits.h`，因为同一层的 `output`、`modes` 也要问它，放进 `schemes/` 就引用不到 | 类型定义、`traits_of(scheme)`、`Source` 与每个来源的性质 |
+| `types` | 没有自己的业务状态，只放跨模块传递的纯数据和枚举（候选、输入方案），以及候选来源的特性表 `candidate_source.h`；打分、去重、查表不放这里，有两处例外：方案能力表 `types/scheme_traits.h`，因为同一层的 `output`、`modes` 也要问它，放进 `schemes/` 就引用不到；大写字母开头是否原样写下的判断在 `types/input.h`，因为 `pipeline` 与 `providers` 都要问它，它只用到这一层的输入模式 | 类型定义、`traits_of(scheme)`、`Source` 与每个来源的性质 |
 | `pipeline` | 主要是会话用到的调用顺序；还放着几样没归到各自模块的信息：单字母时全拼算不算词、混入来源各自的开关与取法、按方案怎样收尾 | 本地候选、辅助码切分、是否被模式接管、组合中按标点 |
 | `session` | 没有自己的规则，只按顺序调用上面的模块、执行按键动作 | 改组合、重查、版本号，以及各模块挂在会话上的状态 |
-| `capi/` | 每个模块一个文件，把对外操作接到会话和模块上；例外是回车时组合里留下什么，判断写在 `capi/english.cpp` | C API |
+| `capi/` | 每个模块一个文件，把对外操作接到会话和模块上；例外有两处：回车时组合里留下什么，判断写在 `capi/english.cpp`；组合要结束时剩下的字怎么办，判断写在 `capi/leave.cpp` | C API |
 
 ## 加一个对外操作
 
@@ -114,13 +114,13 @@ session
 
 键盘档神经模型在每一层各占一个自己的目录：引擎 `engine/src/neural`（公开头文件 `engine/include/msime/neural`）、JNI `app/src/main/cpp/jni/neural_jni.cpp`、应用 `neural` 包（原生声明在 `engine/neural` 子包）、测试 `tests/neural` 与应用测试的 `neural` 包、设置契约 `contracts/settings/neural.toml`。只有它能改的信息：模型文件格式、推理与上下文缓存、什么时候算和结果还能不能用。
 
-它只引用别人，别人不引用它：引擎层次表里它在最上层，应用包依赖表里没有别的包列它。引擎侧经 `arrangement` 的两个通用入口送回结果（换一组词库词的顺序、放一条迟到的整句），都带组合版本号。应用端唯一的装配点是 `app/src/main/resources/META-INF/services/` 下的两个登记文件，宿主经 `ServiceLoader` 找到它的 `KeyboardExtension` 与 `ResourceProvider`。没装模型时不排任务、不读前文、不调引擎。
+它只引用别人，别人不引用它：引擎层次表里它在最上层，应用包依赖表里没有别的包列它。引擎侧经 `arrangement` 的两个通用入口送回结果（换一组词库词的顺序、放一条迟到的整句），都带组合版本号。应用端唯一的装配点是 `app/src/main/resources/META-INF/services/` 下的三个登记文件，宿主经 `ServiceLoader` 找到它的 `KeyboardExtension`、`ResourceProvider` 与 `SettingAsset`。没装模型时不排任务、不读前文、不调引擎。
 
 要整件拿掉：
 
-1. 删 `engine/src/neural/`、`engine/include/msime/neural/`、`app/src/main/cpp/jni/neural_jni.cpp`、`app/src/main/java/app/msime/android/neural/`、`app/src/main/java/app/msime/android/engine/neural/`、`app/src/test/kotlin/app/msime/android/neural/`、`tests/neural/`、`app/src/test/resources/golden/jni/app.msime.android.engine.neural.NeuralNative.txt`、`app/src/main/resources/META-INF/services/` 下的两个文件、`contracts/settings/neural.toml`。
+1. 删 `engine/src/neural/`、`engine/include/msime/neural/`、`app/src/main/cpp/jni/neural_jni.cpp`、`app/src/main/java/app/msime/android/neural/`、`app/src/main/java/app/msime/android/engine/neural/`、`app/src/test/kotlin/app/msime/android/neural/`、`tests/neural/`、`app/src/test/resources/golden/jni/app.msime.android.engine.neural.NeuralNative.txt`、`app/src/main/resources/META-INF/services/` 下的三个文件、`contracts/settings/neural.toml`。
 2. `contracts/boundaries.toml` 删 `["neural"],` 与 `neural = [...]` 两行。
-3. `app/src/main/java/app/msime/android/settings/ui/StoredSettings.kt` 删 `followed` 里 `AssociationSentenceNeuralKeyboard` 那一项。
+3. `app/src/main/java/app/msime/android/settings/ui/StoredSettings.kt` 删 `followed` 里 `AssociationSentenceNeuralKeyboard` 那一项，`settings/SettingNeeds.kt` 删两个神经开关的条件与 `NEURAL_MODEL_ASSET`。
 4. `app/src/test/resources/golden/published-settings.txt` 删两个设置键的行。
 5. 运行 `python3 tools/generate_settings.py`。
 
@@ -132,7 +132,7 @@ session
 |---|---|---|
 | `ime` | 中英日模式、当前面板、临时大写 | `InputController` 是状态机；`EditorGateway` 是唯一写编辑框的地方；接线见〈输入服务〉 |
 | `engine` | 原生会话句柄和模型指针 | 唯一的 JNI 入口，只做转换；见〈原生指针与引擎选项〉 |
-| `settings` | 设置项的存储值 | 键名和默认值由契约生成，读设置传整个键（`read(SettingKeys.名字)`、`choose(SettingKeys.名字)`），键名与默认值分开手传过不了检查（写回或单取默认值不拦；默认值先存进别的变量或常量、用 import 别名省掉 `SettingKeys.`、经自写函数转手，这几种检查认不出，靠审查）；不引用页面，也不碰 `credentials`、`services`、`theme` |
+| `settings` | 设置项的存储值；每项设置要满足什么才起作用（`SettingNeeds`） | 键名和默认值由契约生成，读设置传整个键（`read(SettingKeys.名字)`、`choose(SettingKeys.名字)`），键名与默认值分开手传过不了检查（写回或单取默认值不拦；默认值先存进别的变量或常量、用 import 别名省掉 `SettingKeys.`、经自写函数转手，这几种检查认不出，靠审查）；不引用页面，也不碰 `credentials`、`services`、`theme` |
 | `settings.ui` | 设置页的页面构件与表单状态 | 含设置页的 Activity；要读写密钥、发起连接测试时只从这里调 |
 | `data` | 剪贴板历史、统计、文件导入导出、备份、按应用记忆的状态（`AppModeRepository`） | 每类数据一个仓库类 |
 | `privacy` | 当前输入框能不能留下记录 | `PrivacyGate` 判断，`RecordPermit` 是它发出的许可；不引用任何包 |
@@ -146,7 +146,7 @@ session
 | `handwriting` | 笔迹与识别器状态 | 识别器是接口，可以替换 |
 | `neural` | 神经推理的装配与排期 | 经 `ServiceLoader` 接入宿主；别的包不引用它 |
 | `keyboard`、`candidates`、`panels`、`home` | 只有自身的手势与滚动状态 | 视图：收状态、发动作 |
-| `skin` | 触屏皮肤设计的格式、本机有哪些皮肤、浅色与深色各用哪套、设计怎么画（`skin.paint`） | 设计是不可变数据；别的模块只经它的接口读写皮肤和选择；画法不认识键盘与面板；只引用 `settings` |
+| `skin` | 触屏皮肤设计的格式、本机有哪些皮肤、浅色与深色各用哪套、设计怎么画（`skin.paint`）、内置键盘主题各自的明暗与配色 | 设计是不可变数据；别的模块只经它的接口读写皮肤和选择；画法不认识键盘与面板；只引用 `settings` |
 | `theme` | 当前配色 | 视图从这里取色 |
 | `upgrade` | 旧版应用留在设备上的数据是什么格式、接过来了多少 | 唯一认识旧格式的地方；读出来交给各模块已有的导入接口 |
 | 根包 | 没有自己的信息 | 只放名字已被系统或用户桌面记住、不能改名的组件，逐个文件登记在 `contracts/boundaries.toml`；别的包不引用它 |
@@ -160,7 +160,7 @@ ime
       → engine、settings、credentials、net、theme
 
 settings.ui
-  → settings、credentials（只用 CredentialEditor）、services（只用测试连接）、theme
+  → settings、credentials（只用 CredentialEditor）、services（只用测试连接和润色地址的判断）、theme
 ```
 
 视图不引用 `ime`、`engine`、`services`；`services` 不引用视图。设置页不引用 `net`：「测试连接」调 `services` 提供的函数，拿回通过或失败类别。`home` 里的备份页和同步页可以引用 `services`：它们要调用同步服务。
@@ -237,6 +237,9 @@ settings.ui
 | 一种用户数据 | `engine/src/learning/` 或 `data` 的一个仓库类 | 落盘格式的版本与迁移；写用户输入的方法收 `RecordPermit` | 别处直接写文件 |
 | 一个设置项 | `contracts/settings/` | 用它的模块、设置页一行 | 手写键名或默认值 |
 | 一个联网服务商 | 对应 `services/` 子包里一个适配类 | 服务商登记表、设置契约 | `net`、别的服务商 |
+| 一种插件包 | `packs/PackKind.kt` 加一项，内容的读法在 `packs/` 一个文件 | 包格式与校验见 [plugin-packs.md](features/plugin-packs.md)；使用这种内容的模块 | 别的包种类 |
+| 一类旧版数据 | `upgrade/` 一个 `Legacy*.kt` | `upgrade/NoteKind.kt` 写带不过来时的提示；规格 [upgrade.md](features/upgrade.md) | 别的类别的读法、引擎 |
+| 一项备份内容 | `data/backup/` | 归档路径与清单；规格 [backup-and-sync.md](features/backup-and-sync.md)；老版本备份仍能导入 | 产生这份数据的模块的内部 |
 | 一个面板 | `panels` 一个类，实现 `KeyboardPanel` | 服务里 `panels.register` 一行（漏了 `RegisteredFeaturesTest` 红）；进菜单面板分页的加 `PanelTab` 一项；`ime` 的面板状态 | 别的面板、引擎 |
 
 长歪了的信号，出现一个就先停下来看结构：

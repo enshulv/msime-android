@@ -16,13 +16,15 @@ internal sealed interface ParsedManifest {
 internal object BackupManifest {
     private const val FORMAT = "metasequoia-user-data"
     private const val VERSION = 1
+    private const val VERSION_WITH_PACKS = 2
 
     fun encode(items: List<ManifestItem>): String {
         val array = JSONArray()
         for (item in items) {
             array.put(JSONObject().put("path", item.path).put("size", item.size).put("crc32", item.crc32))
         }
-        return JSONObject().put("format", FORMAT).put("version", VERSION).put("items", array).toString()
+        val version = if (items.any { BackupPaths.isPack(it.path) }) VERSION_WITH_PACKS else VERSION
+        return JSONObject().put("format", FORMAT).put("version", version).put("items", array).toString()
     }
 
     fun parse(text: String): ParsedManifest = try {
@@ -30,7 +32,7 @@ internal object BackupManifest {
         val version = root.getInt("version")
         when {
             root.getString("format") != FORMAT || version < VERSION -> refused(ArchiveProblem.UNKNOWN_FORMAT)
-            version > VERSION -> refused(ArchiveProblem.NEWER_VERSION)
+            version > VERSION_WITH_PACKS -> refused(ArchiveProblem.NEWER_VERSION)
             else -> ParsedManifest.Items(items(root.getJSONArray("items")))
         }
     } catch (e: JSONException) {

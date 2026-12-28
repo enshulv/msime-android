@@ -26,10 +26,11 @@ class BackupActivity : DataPage(R.string.backup_title) {
     }
 
     override fun build() {
-        val missing = BackupContent.entries - repository.contents(includeModels = true).toSet()
+        val missing = BackupContent.entries - repository.contents().toSet() - BackupContent.MODELS
         if (missing.isNotEmpty()) note(getString(R.string.backup_missing, contentNames(missing)))
         note(getString(R.string.backup_holds_skins))
-        note(getString(R.string.backup_without_packs))
+        note(getString(R.string.backup_holds_packs))
+        note(getString(R.string.backup_without_models))
         val files = card()
         action(files, R.string.backup_export) { pickDestination() }
         action(files, R.string.backup_import) { backupPicker.launch(ANY_TYPE) }
@@ -75,7 +76,7 @@ class BackupActivity : DataPage(R.string.backup_title) {
         R.string.backup_working,
         {
             try {
-                contentResolver.openOutputStream(destination, "wt")?.use { repository.export(it, false) }
+                contentResolver.openOutputStream(destination, "wt")?.use { repository.export(it) }
             } catch (e: IOException) {
                 null
             } catch (e: SecurityException) {

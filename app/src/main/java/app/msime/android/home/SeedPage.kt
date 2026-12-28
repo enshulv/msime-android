@@ -30,6 +30,7 @@ import app.msime.android.data.SeedSource
 import app.msime.android.data.WordKind
 import app.msime.android.data.seedImport
 import app.msime.android.data.sourceName
+import app.msime.android.settings.pageToast
 import app.msime.android.theme.Ui
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
@@ -39,7 +40,7 @@ private const val UNREAD = "…"
 class SeedPage(
     private val context: Context,
     private val repository: SeedRepository,
-    private val shown: (String) -> String,
+    private val shown: (String) -> CharSequence,
     private val pickFiles: () -> Unit,
     private val changed: () -> Unit
 ) {
@@ -282,6 +283,6 @@ class SeedPage(
     }
 
     private fun toast(text: String) {
-        Toast.makeText(context, shown(text), Toast.LENGTH_LONG).show()
+        context.pageToast(text, Toast.LENGTH_LONG)
     }
 }

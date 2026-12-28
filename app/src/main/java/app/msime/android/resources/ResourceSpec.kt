@@ -16,7 +16,8 @@ sealed interface Unpack {
 
     class Zip(val members: List<ZipMember>) : Unpack
 
-    class TarBz2(val fileNames: List<String>, val unpackedLimit: Long) : Unpack
+    class TarBz2(val fileNames: List<String>, val unpackedLimit: Long, val digests: Map<String, String> = emptyMap()) :
+        Unpack
 }
 
 enum class ImportRule { MATCHES_DIGEST, PASSES_CHECK }
@@ -56,6 +57,8 @@ sealed interface ResourceState {
     data class Unpacking(val done: Long, val total: Long) : ResourceState
 
     data class Installed(val version: String, val bytes: Long) : ResourceState
+
+    data object Unavailable : ResourceState
 }
 
 enum class InstallResult {

@@ -41,7 +41,10 @@ class PackKeySounds(
 ) : KeySamples {
     private var loaded: Loaded? = null
     private var closed = false
-    private var sent: Stamp? = null
+    private val store by lazy { PackStore.at(context.filesDir) }
+    private val sounds = Reread({ Stamp(store.chosenSound(), store.stamp(PackKind.SOUND)) }) { wanted ->
+        Chosen(wanted.id, wanted.id?.let { samples(store, it) }.orEmpty())
+    }
 
     private data class Stamp(val id: String?, val files: List<Triple<String, Long, Long>>)
 
@@ -49,19 +52,11 @@ class PackKeySounds(
 
     private class Loaded(val id: String, val pool: SamplePool, val samples: Map<SoundEvent, Int>)
 
-    fun refresh() = readPacks(::changed) { chosen -> if (chosen != null && !closed) use(chosen) }
+    fun refresh() = readPacks(sounds::changed) { chosen -> if (chosen != null && !closed) use(chosen) }
 
     fun release() {
         closed = true
         unload()
-    }
-
-    private fun changed(): Chosen? {
-        val store = PackStore.at(context.filesDir)
-        val wanted = Stamp(store.chosenSound(), store.stamp(PackKind.SOUND))
-        if (wanted == sent) return null
-        val id = wanted.id
-        return Chosen(id, id?.let { samples(store, it) }.orEmpty()).also { sent = wanted }
     }
 
     private fun use(chosen: Chosen) {

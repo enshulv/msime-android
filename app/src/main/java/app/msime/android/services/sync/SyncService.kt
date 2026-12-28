@@ -5,12 +5,14 @@ import app.msime.android.credentials.CredentialStatus
 import app.msime.android.data.backup.BackupContent
 import app.msime.android.data.backup.BackupRepository
 import app.msime.android.data.backup.DictionaryImport
+import app.msime.android.data.backup.ModelCounts
 import app.msime.android.data.backup.Restore
 import app.msime.android.data.backup.RestoreMode
 import app.msime.android.data.backup.Written
 import app.msime.android.net.Cancellation
 import app.msime.android.net.NetRequest
 import app.msime.android.net.NetResult
+import app.msime.android.services.ModelBackup
 import app.msime.android.services.SecretBindings
 import app.msime.android.services.SecretSave
 import app.msime.android.settings.SettingKeys
@@ -50,32 +52,59 @@ class SyncService internal constructor(
     private val deviceName: String,
     private val connect: (Cancellation) -> (NetRequest) -> NetResult,
     private val clock: () -> Long,
-    private val random: () -> Long
+    private val random: () -> Long,
+    private val models: ModelBackup? = null,
+    private val metered: () -> Boolean = { false }
 ) {
     private val running = AtomicReference<Cancellation?>(null)
     private val bindings = SecretBindings(credentials, settings)
 
     fun upload(automatic: Boolean = false): SyncOutcome<Written> {
         val outcome = operate(android = true) { store ->
-            scratch.withTemporaryFile { archive ->
-                val written = backup.write(archive, includeModels(), includeSkins())
-                    ?: return@withTemporaryFile SyncOutcome.LocalFailure
-                when (val result = directory(store).upload(archive, deviceName, snapshotsToKeep())) {
-                    UploadResult.Done -> SyncOutcome.Done(written)
-                    is UploadResult.ListStale -> SyncOutcome.ListStale(result.failure)
-                    is UploadResult.Failed -> SyncOutcome.Failed(result.failure)
-                }
-            }
+            val sent = uploadSnapshot(store)
+            if (sent !is SyncOutcome.Done || !includeModels()) return@operate sent
+            val failed = modelSync(store)?.upload(identity.id()) { !automatic || !metered() } ?: 0
+            SyncOutcome.Done(sent.value.copy(modelsFailed = failed))
         }
         if (automatic) remember(outcome)
-        if (outcome is SyncOutcome.Done) journal.clear()
+        if (outcome is SyncOutcome.Done) {
+            journal.clear()
+            if (automatic && outcome.value.modelsFailed > 0) {
+                journal.record(SyncFailure(clock(), modelFailure(outcome.value.modelsFailed)))
+            }
+        }
         return outcome
     }
+
+    private fun uploadSnapshot(store: RemoteStore): SyncOutcome<Written> = scratch.withTemporaryFile { archive ->
+        val written = backup.write(archive, includeSkins())
+            ?: return@withTemporaryFile SyncOutcome.LocalFailure
+        when (val result = directory(store).upload(archive, deviceName, snapshotsToKeep())) {
+            UploadResult.Done -> SyncOutcome.Done(written)
+            is UploadResult.ListStale -> SyncOutcome.ListStale(result.failure)
+            is UploadResult.Failed -> SyncOutcome.Failed(result.failure)
+        }
+    }
+
+    private fun modelSync(store: RemoteStore) =
+        models?.let { ModelSync(store, it, scratch, { running.get()?.cancelled == true }) }
 
     fun devices(): SyncOutcome<List<SyncDevice>> = operate(android = true) { directory(it).list().asOutcome() }
 
     fun restore(device: SyncDevice): SyncOutcome<Restore> = operate(android = true) { store ->
-        downloaded(directory(store)::fetch, device) { backup.restore(it, RestoreMode.SYNC) }
+        val outcome = downloaded(directory(store)::fetch, device) { backup.restore(it, RestoreMode.SYNC) }
+        val done = (outcome as? SyncOutcome.Done)?.value as? Restore.Done ?: return@operate outcome
+        val sync = modelSync(store) ?: return@operate outcome
+        var waiting = 0L
+        val carried = sync.restore(device.id) { bytes ->
+            if (metered()) waiting = bytes
+            waiting == 0L
+        }
+        SyncOutcome.Done(done.copy(models = done.models + carried, modelsWaiting = waiting))
+    }
+
+    fun restoreModels(device: SyncDevice): SyncOutcome<ModelCounts> = operate(android = true) { store ->
+        SyncOutcome.Done(modelSync(store)?.restore(device.id) ?: ModelCounts())
     }
 
     fun windowsDevices(): SyncOutcome<List<SyncDevice>> = operate(android = false) { catalog(it).list().asOutcome() }
@@ -93,7 +122,10 @@ class SyncService internal constructor(
 
     fun lastFailure(): SyncFailure? = journal.last()
 
-    fun contents(): List<BackupContent> = backup.contents(includeModels(), includeSkins())
+    fun contents(): List<BackupContent> = backup.contents(includeSkins(), includePacks = false) +
+        listOfNotNull(BackupContent.MODELS.takeIf { includeModels() })
+
+    fun modelBytes(): Long = models?.installedBytes() ?: 0
 
     private fun includeModels() = settings.read(SettingKeys.SyncIncludeModels)
 

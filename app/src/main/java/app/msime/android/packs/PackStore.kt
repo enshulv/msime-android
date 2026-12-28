@@ -4,10 +4,8 @@ import java.io.File
 import java.io.IOException
 import java.util.UUID
 
-private const val MOST_TABLES_ON = 16
 private const val INCOMING = ".incoming"
 private const val REPLACED = ".replaced-"
-private val TABLES = setOf(PackKind.COMMAND_TABLE, PackKind.PHRASE_TABLE)
 
 class UnreadablePack(val kind: PackKind, val id: String)
 
@@ -20,19 +18,12 @@ class LegacyChoice(
 )
 
 class PackStore(private val root: File, private val renaming: ((File, File) -> Boolean)? = null) {
-    private val state = PackStates(File(root, "state.json"))
+    internal val state = PackStates(File(root, "state.json"))
 
     inner class Staged internal constructor(val pack: Pack, val replaces: Boolean, private val directory: File) {
         fun commit() = synchronized(LOCK) {
             try {
-                val swapped = swapIn(directory, pack.kind, pack.id)
-                var recorded = false
-                try {
-                    state.update { it.decided.add(pack.key) }
-                    recorded = true
-                } finally {
-                    if (recorded) swapped.keep() else swapped.undo()
-                }
+                place(directory, pack.kind, pack.id) { it.decided.add(pack.key) }
             } finally {
                 discard()
             }
@@ -66,7 +57,9 @@ class PackStore(private val root: File, private val renaming: ((File, File) -> B
         }
     }
 
-    fun directory(kind: PackKind, id: String): File = File(File(root, kind.id), id)
+    fun directory(kind: PackKind, id: String): File = File(kindDirectory(kind), id)
+
+    internal fun kindDirectory(kind: PackKind): File = File(root, kind.id)
 
     fun listing(): PackListing = synchronized(LOCK) {
         recover()
@@ -111,16 +104,18 @@ class PackStore(private val root: File, private val renaming: ((File, File) -> B
 
     fun setEnabled(kind: PackKind, id: String, on: Boolean): Boolean = synchronized(LOCK) {
         val others = state.read().enabled[kind].orEmpty() - id
+        val only = kind.enabling == Enabling.ONE_AT_A_TIME
+        val most = kind.enabling.mostOn
         val next = when {
             !on -> others
-            kind == PackKind.SOUND -> listOf(id)
-            kind in TABLES && others.count { readable(kind, it) } >= MOST_TABLES_ON -> return false
+            only -> listOf(id)
+            most != null && others.count { readable(kind, it) } >= most -> return false
             else -> others + id
         }
         state.update {
             it.enabled[kind] = next
             it.decided.add(packKey(kind, id))
-            if (kind == PackKind.SOUND) it.decided.add(kind.id)
+            if (only) it.decided.add(kind.id)
         }
         true
     }
@@ -162,7 +157,7 @@ class PackStore(private val root: File, private val renaming: ((File, File) -> B
             }
         }
         state.update { record ->
-            for (kind in TABLES) {
+            for (kind in PackKind.values().filter { it.enabling == Enabling.UP_TO_SIXTEEN }) {
                 val new = arrived.filter { it.first == kind }.map { it.second }.toSet()
                 val joining = choice.enabled[kind].orEmpty().filter { it in new }
                 record.enabled[kind] = capped(kind, (record.enabled[kind].orEmpty() + joining).distinct())
@@ -190,11 +185,11 @@ class PackStore(private val root: File, private val renaming: ((File, File) -> B
         )
     }
 
-    private fun packDirectories(parent: File): List<File> = parent.listFiles().orEmpty()
+    internal fun packDirectories(parent: File): List<File> = parent.listFiles().orEmpty()
         .filter { it.isDirectory && !it.name.startsWith(".") }
         .sortedBy { it.name }
 
-    private fun load(kind: PackKind, directory: File): Pack? {
+    internal fun load(kind: PackKind, directory: File): Pack? {
         val pack = try {
             PackManifest.read(directory)
         } catch (error: PackException) {
@@ -214,6 +209,30 @@ class PackStore(private val root: File, private val renaming: ((File, File) -> B
         return directory
     }
 
+    internal fun <T> exclusively(action: () -> T): T = synchronized(LOCK) { action() }
+
+    internal fun bring(source: File, names: List<String>, kind: PackKind, id: String, record: (PackState) -> Unit) {
+        val directory = incoming()
+        try {
+            copyFiles(source, names, directory)
+            place(directory, kind, id, record)
+        } finally {
+            directory.deleteRecursively()
+            staging.remove(directory.name)
+        }
+    }
+
+    private fun place(staged: File, kind: PackKind, id: String, record: (PackState) -> Unit) {
+        val swapped = swapIn(staged, kind, id)
+        var recorded = false
+        try {
+            state.update(record)
+            recorded = true
+        } finally {
+            if (recorded) swapped.keep() else swapped.undo()
+        }
+    }
+
     private fun copy(source: File, kind: PackKind) {
         val directory = incoming()
         try {
@@ -227,11 +246,12 @@ class PackStore(private val root: File, private val renaming: ((File, File) -> B
 
     private fun move(from: File, to: File): Boolean = renaming?.invoke(from, to) ?: from.renameTo(to)
 
-    private fun readable(kind: PackKind, id: String): Boolean = load(kind, directory(kind, id)) != null
+    internal fun readable(kind: PackKind, id: String): Boolean = load(kind, directory(kind, id)) != null
 
     private fun capped(kind: PackKind, ids: List<String>): List<String> {
         var on = 0
-        return ids.filter { !readable(kind, it) || on++ < MOST_TABLES_ON }
+        val most = kind.enabling.mostOn ?: return ids
+        return ids.filter { !readable(kind, it) || on++ < most }
     }
 
     private inner class Swapped(private val target: File, private val replaced: File) {
@@ -270,7 +290,7 @@ class PackStore(private val root: File, private val renaming: ((File, File) -> B
         return Swapped(target, replaced)
     }
 
-    private fun recover() {
+    internal fun recover() {
         for (kind in PackKind.values()) {
             val parent = File(root, kind.id)
             for (left in parent.listFiles().orEmpty().filter { it.name.startsWith(REPLACED) }) {

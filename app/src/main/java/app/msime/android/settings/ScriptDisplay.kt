@@ -10,6 +10,11 @@ object ScriptDisplay {
 
     var loader: (() -> (String) -> String)? = null
 
+    fun shown(text: String): String {
+        val convert = converter ?: return text
+        return runCatching { convert(text) }.getOrDefault(text)
+    }
+
     private val waiting = mutableListOf<() -> Unit>()
     private var loading = false
 

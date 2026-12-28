@@ -6,13 +6,6 @@
     <string name="skins_dark">深色键盘</string>
     <string name="skins_built_in">内置配色</string>
     <string name="skins_follow">跟随键盘主题</string>
-    <string-array name="skins_preset_names">
-        <item>浅色</item>
-        <item>纸白</item>
-        <item>水杉</item>
-        <item>夜青</item>
-        <item>墨</item>
-    </string-array>
     <string name="skins_mine">我的皮肤</string>
     <string name="skins_none">还没有保存的皮肤</string>
     <string name="skins_more_label">更多</string>

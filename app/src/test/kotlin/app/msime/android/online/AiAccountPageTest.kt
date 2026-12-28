@@ -15,6 +15,8 @@ import app.msime.android.net.NetClient
 import app.msime.android.net.NetworkGate
 import app.msime.android.services.ConnectionTester
 import app.msime.android.services.ai.AiFixture
+import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.SettingsStore
 import java.util.concurrent.Executor
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
@@ -24,6 +26,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
@@ -104,6 +107,47 @@ class AiAccountPageTest {
         assertEquals("Bearer secret-7788", f.authorization(f.providers.current()!!))
         page.press("clear_token")
         assertFalse(f.providers.current()!!.authorized)
+    }
+
+    @Test
+    fun whatIsShownForOneProviderIsNotSavedUnderAnotherChosenElsewhere() {
+        val page = page()
+        page.pointCustomAtTheServer()
+        f.providers.select("openai")
+        page.field("endpoint").setText("${server.url}/v1/other")
+        page.field("model").setText("typed")
+        page.press("save")
+        assertEquals("https://api.openai.com/v1/chat/completions", f.providers.endpoint("openai"))
+        assertEquals("gpt-4o-mini", f.providers.model("openai"))
+        assertEquals("${server.url}/v1/chat/completions", f.providers.endpoint("custom"))
+        assertEquals("https://api.openai.com/v1/chat/completions", page.field("endpoint").text.toString())
+        assertEquals("gpt-4o-mini", page.field("model").text.toString())
+    }
+
+    @Test
+    fun aProviderThatIsNotOnThePageIsNotDeleted() {
+        val page = page()
+        val first = page.addProvider("甲")
+        val second = page.addProvider("乙")
+        f.providers.select(first)
+        page.press("remove")
+        assertEquals(listOf(first, second), f.providers.custom().map { it.id })
+        page.press("remove")
+        assertEquals(listOf(second), f.providers.custom().map { it.id })
+    }
+
+    @Test
+    fun comingBackShowsTheProviderChosenMeanwhile() {
+        val controller = Robolectric.buildActivity(AiAccountActivity::class.java).setup()
+        val activity = controller.get()
+        fun field(tag: String) = activity.window.decorView.findViewWithTag<EditText>(tag)
+        field("endpoint").setText("https://half.example/v1")
+
+        controller.pause().stop()
+        SettingsStore(activity).setString(SettingKeys.AiAssistantProvider.STORAGE, "openai")
+        controller.restart().resume()
+
+        assertEquals("https://api.openai.com/v1/chat/completions", field("endpoint").text.toString())
     }
 
     @Test

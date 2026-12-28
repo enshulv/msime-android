@@ -78,7 +78,9 @@ class BackupArchiveTest {
         assertEquals(ArchiveProblem.NO_MANIFEST, rejected(good, null))
         assertEquals(ArchiveProblem.UNKNOWN_FORMAT, rejected(good, manifest(good, format = "other")))
         assertEquals(ArchiveProblem.UNKNOWN_FORMAT, rejected(good, "not json"))
-        assertEquals(ArchiveProblem.NEWER_VERSION, rejected(good, manifest(good, version = 2)))
+        assertEquals(ArchiveProblem.NEWER_VERSION, rejected(good, manifest(good, version = 3)))
+        val carryingPacks = zip(good, manifest(good, version = 2))
+        assertTrue(BackupArchive().extract(carryingPacks, scratch()) is Extraction.Accepted)
     }
 
     @Test
@@ -127,6 +129,22 @@ class BackupArchiveTest {
         assertEquals(ArchiveProblem.TOO_LARGE, rejected(good, limits = BackupLimits(maxContent = 5)))
         assertTrue(open(good, limits = BackupLimits(maxContent = 200, maxTotal = 1000)) is Extraction.Accepted)
         assertEquals(ArchiveProblem.TOO_LARGE, rejected(good, limits = BackupLimits(maxContent = 200, maxTotal = 20)))
+    }
+
+    @Test
+    fun packsHaveTheirOwnLimitBesideTheContentLimit() {
+        val entries = mapOf("settings.json" to "{}", "packs/sound/tap/key.wav" to "z".repeat(1000))
+        assertTrue(open(entries, limits = BackupLimits(maxContent = 100, maxPacks = 1000)) is Extraction.Accepted)
+        assertEquals(ArchiveProblem.TOO_LARGE, rejected(entries, limits = BackupLimits(maxPacks = 999)))
+    }
+
+    @Test
+    fun aPackEntryMustSitInsideAPack() {
+        val pack = good + mapOf("packs/state.json" to "{}", "packs/sound/tap/plugin.toml" to "a")
+        assertTrue(open(pack) is Extraction.Accepted)
+        for (path in listOf("packs/stray", "packs/sound/stray", "packs/sound/tap/../../x")) {
+            assertEquals(path, ArchiveProblem.BAD_PATH, rejected(good + (path to "x")))
+        }
     }
 
     @Test

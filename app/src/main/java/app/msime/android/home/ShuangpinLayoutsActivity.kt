@@ -16,6 +16,7 @@ import app.msime.android.settings.LocalizedCatalog
 import app.msime.android.settings.SettingControl
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.pageToast
 import java.io.InputStream
 
 class ShuangpinLayoutsActivity : ImportedFilesActivity() {
@@ -115,7 +116,7 @@ class ShuangpinLayoutsActivity : ImportedFilesActivity() {
     }
 
     private fun retry(template: Int, name: String, problem: Int) {
-        Toast.makeText(this, problem, Toast.LENGTH_LONG).show()
+        pageToast(problem, Toast.LENGTH_LONG)
         nameNewLayout(template, name)
     }
 

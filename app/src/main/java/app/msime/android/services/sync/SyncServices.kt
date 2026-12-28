@@ -1,13 +1,16 @@
 package app.msime.android.services.sync
 
 import android.content.Context
+import android.net.ConnectivityManager
 import android.os.Build
 import app.msime.android.credentials.CredentialEditor
 import app.msime.android.credentials.CredentialVault
 import app.msime.android.data.backup.BackupScratch
 import app.msime.android.net.DiagnosticNetLog
 import app.msime.android.net.NetClient
+import app.msime.android.resources.optionalResources
 import app.msime.android.services.Backups
+import app.msime.android.services.ModelBackup
 import app.msime.android.services.NetworkNotices
 import app.msime.android.services.SecretBindings
 import app.msime.android.settings.SettingsStore
@@ -44,6 +47,7 @@ object SyncServices {
                 credentials = vault
             )
         val directory = File(context.filesDir, "sync")
+        val connectivity = context.getSystemService(ConnectivityManager::class.java)
         val random = SecureRandom()
         return SyncService(
             settings = settings,
@@ -55,7 +59,9 @@ object SyncServices {
             deviceName = Build.MODEL,
             connect = { cancellation -> { request -> client.execute(request, cancellation) } },
             clock = System::currentTimeMillis,
-            random = { random.nextInt(REVISION_BOUND).toLong() }
+            random = { random.nextInt(REVISION_BOUND).toLong() },
+            models = ModelBackup(optionalResources(context)),
+            metered = { connectivity.isActiveNetworkMetered }
         )
     }
 }

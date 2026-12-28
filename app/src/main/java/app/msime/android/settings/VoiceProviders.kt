@@ -15,7 +15,11 @@ enum class AsrProvider(val id: String, val endpoint: String, val model: String) 
     val cloud: Boolean get() = this != LOCAL
 
     val streaming: Boolean get() = this == DOUBAO || this == LOCAL
+
+    val takesLanguage: Boolean get() = this != LOCAL && this != DOUBAO && this != SILICONFLOW
 }
+
+const val LANGUAGE_AWARE_LOCAL_MODEL = "sense-voice-small"
 
 enum class PolishProvider(val id: String, val endpoint: String, val model: String) {
     DEEPSEEK("deepseek", "https://api.deepseek.com/chat/completions", "deepseek-v4-flash"),

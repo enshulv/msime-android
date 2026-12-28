@@ -4,16 +4,14 @@
  */
 package app.msime.android.community
 
+import app.msime.android.data.CommunitySource
 import app.msime.android.data.SeedRepository
 import app.msime.android.data.Tally
 import app.msime.android.data.seedReplyFrom
 import app.msime.android.data.sourceName
 import java.util.concurrent.Executor
 
-private const val SOURCE_MARK = "pack:community-"
 private const val PINYIN = "pinyin"
-private const val READY = 0
-private const val NOTHING = 1
 
 sealed interface DictionaryInstall {
     data class Installed(val tally: Tally) : DictionaryInstall
@@ -27,11 +25,7 @@ class SharedDictionaries(private val repository: () -> SeedRepository, private v
     DictionaryStore {
     override fun revisions(): Map<String, Long> = engine.onEngine {
         repository().use { open ->
-            open.listed().filter { it.format.startsWith(SOURCE_MARK) }.mapNotNull { source ->
-                val mark = source.format.removePrefix(SOURCE_MARK)
-                val revision = mark.substringAfterLast(':').toLongOrNull() ?: return@mapNotNull null
-                mark.substringBeforeLast(':') to revision
-            }.toMap()
+            open.listed().mapNotNull { CommunitySource.read(it.format) }.associate { it.work to it.revision }
         }
     }
 
@@ -67,9 +61,9 @@ class SharedDictionaries(private val repository: () -> SeedRepository, private v
         unreadable: Int
     ): DictionaryInstall {
         val reply = seedReplyFrom(read)
-        val stored = when (reply.status) {
-            READY -> commit(nameFor(work, open), "$SOURCE_MARK${work.id}:${work.revision}")
-            NOTHING -> true
+        val stored = when {
+            reply.ready -> commit(nameFor(work, open), CommunitySource(work.id, work.revision).mark)
+            reply.nothingNew -> true
             else -> false
         }
         if (!stored) return DictionaryInstall.Failed
@@ -77,6 +71,6 @@ class SharedDictionaries(private val repository: () -> SeedRepository, private v
     }
 
     private fun nameFor(work: ResourceWork, open: SeedRepository): String =
-        open.listed().firstOrNull { it.format.startsWith("$SOURCE_MARK${work.id}:") }?.name
+        open.listed().firstOrNull { CommunitySource.isOf(it.format, work.id) }?.name
             ?: sourceName(work.name, work.name)
 }

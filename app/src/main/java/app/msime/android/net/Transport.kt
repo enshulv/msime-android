@@ -4,6 +4,7 @@ import app.msime.android.settings.ProxyAddress
 import app.msime.android.settings.SettingsStore
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.InterruptedIOException
@@ -230,7 +231,7 @@ internal class Transport(private val settings: SettingsStore, private val userCe
         override fun writeTo(sink: BufferedSink) {
             val source = when (content) {
                 is NetBody.Bytes -> content.bytes.inputStream()
-                is NetBody.FromFile -> content.file.inputStream()
+                is NetBody.FromFile -> Watched(content.file.inputStream(), content.proceed)
             }
             source.use { copy(it, sink.outputStream(), meter, Long.MAX_VALUE) }
             complete = true
@@ -238,6 +239,22 @@ internal class Transport(private val settings: SettingsStore, private val userCe
 
         companion object {
             fun empty() = Upload(NetBody.Bytes(ByteArray(0), null), StallMeter(null))
+        }
+    }
+
+    private class Watched(source: InputStream, private val proceed: () -> Boolean) : FilterInputStream(source) {
+        private var unchecked = 0
+
+        override fun read(into: ByteArray, offset: Int, length: Int): Int {
+            if (unchecked <= 0) {
+                if (!proceed()) throw IOException("stopped")
+                unchecked = CHECK_EVERY
+            }
+            return super.read(into, offset, length).also { unchecked -= it.coerceAtLeast(0) }
+        }
+
+        private companion object {
+            const val CHECK_EVERY = 256 shl 10
         }
     }
 

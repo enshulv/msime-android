@@ -52,6 +52,7 @@ import app.msime.android.home.exportFileName
 import app.msime.android.home.phrasePreview
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.pageToast
 import app.msime.android.settings.read
 import app.msime.android.settings.ui.TraditionalDisplay
 import app.msime.android.theme.ThemeManager
@@ -604,6 +605,6 @@ class DictionaryActivity : AppCompatActivity() {
     }
 
     private fun toast(text: String) {
-        Toast.makeText(this, display.text(text), Toast.LENGTH_LONG).show()
+        pageToast(text, Toast.LENGTH_LONG)
     }
 }

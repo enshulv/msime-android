@@ -27,7 +27,9 @@ import app.msime.android.settings.ui.DocumentPage
 import app.msime.android.settings.ui.ExternalEntries
 import app.msime.android.settings.ui.ExternalEntry
 import app.msime.android.settings.ui.PageRow
+import app.msime.android.settings.ui.Prerequisites
 import app.msime.android.settings.ui.RestylingActivity
+import app.msime.android.settings.ui.SearchItem
 import app.msime.android.settings.ui.SettingRows
 import app.msime.android.settings.ui.SettingsPageModel
 import app.msime.android.settings.ui.SettingsSearch
@@ -48,6 +50,9 @@ class SettingsActivity : RestylingActivity() {
     private lateinit var external: List<ExternalEntry>
     private var importing: SettingEntry? = null
     private var status: SetupStatus? = null
+    private var rows: SettingRows? = null
+    private var searchAgain: (() -> Unit)? = null
+    private val prerequisites by lazy { Prerequisites(this) }
     private val prompts by lazy { ConsentPrompts(this, decorate = display::apply) }
 
     private val fontPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -113,6 +118,8 @@ class SettingsActivity : RestylingActivity() {
         super.onResume()
         prompts.refresh()
         status?.refresh()
+        rows?.refresh()
+        searchAgain?.invoke()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -149,17 +156,19 @@ class SettingsActivity : RestylingActivity() {
         list.orientation = LinearLayout.VERTICAL
         content.addView(list)
         showCategories(list)
+        fun fill() {
+            list.removeAllViews()
+            val query = field.text.toString()
+            if (query.isBlank()) showCategories(list) else showResults(list, query)
+            display.apply(list)
+        }
+        searchAgain = { if (field.text.isNotBlank()) fill() }
         field.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(text: CharSequence?, start: Int, count: Int, after: Int) = Unit
 
             override fun onTextChanged(text: CharSequence?, start: Int, before: Int, count: Int) = Unit
 
-            override fun afterTextChanged(text: Editable?) {
-                list.removeAllViews()
-                val query = text?.toString().orEmpty()
-                if (query.isBlank()) showCategories(list) else showResults(list, query)
-                display.apply(list)
-            }
+            override fun afterTextChanged(text: Editable?) = fill()
         })
     }
 
@@ -174,23 +183,33 @@ class SettingsActivity : RestylingActivity() {
 
     private fun showResults(list: LinearLayout, query: String) {
         val items = SettingsSearch.settings(LocalizedCatalog.entries(this)) + external.map { it.item }
-        val found = SettingsSearch.search(query, items, display::text)
+        val found = SettingsSearch.search(query, items) { pageText(it, display.enabled) }
         val card = Ui.card(this)
         val inner = card.getChildAt(0) as LinearLayout
         if (found.isEmpty()) {
             inner.addView(Ui.row(this, 0, getString(R.string.nothing_found), null, null, null))
         }
         for (item in found) {
-            inner.addView(
-                Ui.row(this, 0, item.title, titleOf(item.page), Ui.chevron(this)) {
-                    openPage(item.page, item.anchor)
-                }
-            )
+            inner.addView(resultRow(item))
         }
         list.addView(card)
     }
 
+    private fun resultRow(item: SearchItem): View {
+        val state = prerequisites.of(item.anchor)?.takeIf { it.stopped }
+        val place = titleOf(item.page)
+        val subtitle = state?.let { "$place\n${it.message}" } ?: place
+        val row = Ui.row(this, 0, item.title, subtitle, Ui.chevron(this)) { openPage(item.page, item.anchor) }
+        if (state != null) {
+            row.getChildAt(0).alpha = UNAVAILABLE_ALPHA
+            row.contentDescription =
+                display.text(getString(R.string.setting_unavailable, "${item.title} $place", state.message))
+        }
+        return row
+    }
+
     private fun buildPage(page: SettingPage) {
+        val anchor = intent.getStringExtra(EXTRA_ANCHOR)
         val rows = SettingRows(
             this,
             display,
@@ -199,9 +218,11 @@ class SettingsActivity : RestylingActivity() {
             ::changed,
             replacements = replacements(),
             notes = mapOf(SettingKeys.AndroidThemeSeed.KEY to ::seedReach),
-            prompts = prompts
+            prompts = prompts,
+            prerequisites = prerequisites,
+            revealed = anchor
         )
-        val anchor = intent.getStringExtra(EXTRA_ANCHOR)
+        this.rows = rows
         val about = AboutPage(this) { startActivity(documentIntent(it)) }
         val sections = SettingsPageModel.sections(page, external, LocalizedCatalog.entries(this))
         prompts.addRows(content)
@@ -313,6 +334,7 @@ class SettingsActivity : RestylingActivity() {
         const val EXTRA_DOCUMENT = "document"
         private const val STATE_IMPORTING = "importing"
         private const val HIGHLIGHT_MILLIS = 1500L
+        private const val UNAVAILABLE_ALPHA = 0.38f
         private val REDRAWN = setOf(
             SettingKeys.AndroidThemeAuto.KEY,
             SettingKeys.AndroidThemeSeed.KEY,

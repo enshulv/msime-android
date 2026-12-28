@@ -22,6 +22,7 @@ import app.msime.android.theme.pageContent
 
 class AiAccountActivity : AppCompatActivity() {
     private lateinit var client: NetClient
+    private lateinit var page: AiAccountPage
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,11 +45,16 @@ class AiAccountActivity : AppCompatActivity() {
             }
         }
         val tester = ConnectionTester(this)
-        val page = AiAccountPage(this, providers, client, tester, { show(waiting, notices) }, choose)
+        page = AiAccountPage(this, providers, client, tester, { show(waiting, notices) }, choose)
         val content = pageContent(getString(R.string.ai_account_title))
         content.addView(waiting)
         show(waiting, notices)
         content.addView(page.view)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        page.refresh()
     }
 
     private fun show(waiting: LinearLayout, notices: NetworkNotices) {

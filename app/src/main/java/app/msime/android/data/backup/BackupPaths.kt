@@ -13,6 +13,8 @@ internal object BackupPaths {
     const val DICTIONARY = "dictionary/"
     const val MODELS = "models/"
     const val SKINS = "skins/"
+    const val PACKS = "packs/"
+    private const val PACK_STATE = "${PACKS}state.json"
 
     private val dictionaries = listOf("quanpin", "wubi", "english", "quick").map { "$DICTIONARY$it.txt" }
 
@@ -23,11 +25,14 @@ internal object BackupPaths {
         path == SETTINGS || path == SNAPSHOT || path == TRANSLATIONS || path == STATISTICS -> true
         path in dictionaries -> true
         path.startsWith(SEEDS) -> path.removePrefix(SEEDS).let { '/' !in it && it.endsWith(".tsv") }
+        path.startsWith(PACKS) -> path == PACK_STATE || path.removePrefix(PACKS).split('/').size >= 3
         path.startsWith(SKINS) -> path.removePrefix(SKINS).let { '/' !in it && it.endsWith(".json") }
         else -> listOf(SHUANGPIN, HELPCODE, MODELS).any { path.startsWith(it) && path.length > it.length }
     }
 
     fun isModel(path: String): Boolean = path.startsWith(MODELS)
+
+    fun isPack(path: String): Boolean = path.startsWith(PACKS)
 
     fun isDictionary(path: String): Boolean = path.startsWith(DICTIONARY) && path.endsWith(".txt")
 }

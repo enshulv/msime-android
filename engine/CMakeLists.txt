@@ -25,7 +25,10 @@ endif()
 target_include_directories(msime_engine PUBLIC include PRIVATE src)
 find_package(Threads REQUIRED)
 target_link_libraries(msime_engine PUBLIC Threads::Threads)
-target_compile_options(msime_engine PRIVATE -Wall -Wextra -Wpedantic -Werror)
+add_library(msime_warnings INTERFACE)
+target_compile_options(msime_warnings INTERFACE -Wall -Wextra -Wpedantic -Werror
+    $<$<CXX_COMPILER_ID:GNU>:-Wunused-const-variable=1>)
+target_link_libraries(msime_engine PRIVATE msime_warnings)
 
 file(GLOB zinnia_sources CONFIGURE_DEPENDS src/handwriting/zinnia/*.cpp)
 set_source_files_properties(${zinnia_sources} PROPERTIES COMPILE_OPTIONS "-w")

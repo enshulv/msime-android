@@ -1,5 +1,6 @@
 #include "msime/learning/user_data.h"
 
+#include "learning/source_mark.h"
 #include "learning/store_files.h"
 #include "learning/user_journal.h"
 #include "msime/utf8.h"
@@ -12,14 +13,6 @@ namespace learning {
 namespace {
 
 constexpr const char *kPartialSuffix = ".tmp";
-constexpr const char *kPackFormat = "pack:";
-constexpr const char *kGoneFormat = "gone-";
-
-std::string pack_of(const std::string &format) {
-    if (format.rfind(kPackFormat, 0) != 0) return {};
-    return format.substr(0, format.rfind(':') + 1);
-}
-
 bool valid_name(const std::string &name) {
     return !name.empty() && is_plain_text(name) && utf8_char_count(name) <= UserData::kLongestSourceName;
 }
@@ -130,7 +123,7 @@ void UserData::rewrite_seed_index(const std::string &id) const {
 }
 
 bool UserData::pack_due(const std::string &format) const {
-    const std::string pack = pack_of(format);
+    const std::string pack = pack_marks_in(format);
     if (!journal_ || pack.empty()) return false;
     for (const auto &item : journal_->state().sources()) {
         const SourceRecord &source = item.second;
@@ -195,12 +188,12 @@ bool UserData::add_seed_source(const std::string &id, const std::string &name, c
     std::vector<Record> records;
     std::vector<std::string> replaced;
     bool on = false;
-    const std::string pack = pack_of(format);
+    const std::string pack = pack_marks_in(format);
     for (const SeedSource &other : seed_sources()) {
         if (pack.empty() || other.format.rfind(pack, 0) != 0) continue;
         SourceRecord old = *live_source(other.id);
         old.status = SourceStatus::Deleted;
-        old.format = kGoneFormat + old.format;
+        old.format = retired_mark(old.format);
         records.emplace_back(std::move(old));
         replaced.push_back(other.id);
         on = on || other.on;
@@ -258,9 +251,9 @@ bool UserData::retire_pack_source(
     const std::string &id,
     const std::function<bool(DictionaryKind, const std::string &key, const std::string &text)> &shipped) {
     const SourceRecord *source = live_source(id);
-    if (!source || pack_of(source->format).empty()) return false;
+    if (!source || pack_marks_in(source->format).empty()) return false;
     SourceRecord retired = *source;
-    retired.format = kGoneFormat + retired.format;
+    retired.format = retired_mark(retired.format);
     return drop_source(retired, shipped);
 }
 

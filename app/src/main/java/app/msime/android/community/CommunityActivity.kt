@@ -16,10 +16,10 @@ import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ListView
-import android.widget.Toast
 import app.msime.android.R
 import app.msime.android.data.Tally
 import app.msime.android.net.NetFeature
+import app.msime.android.settings.pageToast
 import app.msime.android.settings.ui.ConsentPrompts
 import app.msime.android.settings.ui.RestylingActivity
 import app.msime.android.settings.ui.TraditionalDisplay
@@ -267,11 +267,10 @@ class CommunityActivity : RestylingActivity() {
     }
 
     private fun say(text: String, button: Int = 0, pressed: () -> Unit = {}) {
-        val words = display.text(text)
-        val label = if (button == 0) "" else display.text(getString(button))
+        val label = if (button == 0) "" else getString(button)
         val listed = adapter.works.isNotEmpty()
-        above.say(if (listed) "" else words, if (listed) "" else label, pressed)
-        below.say(if (listed) words else "", if (listed) label else "", pressed)
+        above.say(if (listed) "" else text, if (listed) "" else label, pressed)
+        below.say(if (listed) text else "", if (listed) label else "", pressed)
     }
 
     private fun message(error: CommunityError): Int = when (error) {
@@ -391,7 +390,7 @@ class CommunityActivity : RestylingActivity() {
     }
 
     private fun toast(text: String) {
-        Toast.makeText(applicationContext, display.text(text), Toast.LENGTH_SHORT).show()
+        applicationContext.pageToast(text)
     }
 
     private inner class Rows : BaseAdapter() {

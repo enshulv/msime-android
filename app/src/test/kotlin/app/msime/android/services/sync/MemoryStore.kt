@@ -27,7 +27,7 @@ class MemoryStore {
             return Remote.Ok(Unit)
         }
 
-        override fun upload(path: String, source: File): Remote<Unit> {
+        override fun upload(path: String, source: File, proceed: () -> Boolean): Remote<Unit> {
             calls.add("put $path")
             if ("put $path" in failing || failing.any { it == "put-suffix" && path.endsWith(".json") }) {
                 return Remote.Failed(507, "full", FailureKind.REJECTED)

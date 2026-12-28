@@ -7,9 +7,9 @@ import java.util.zip.DataFormatException
 import java.util.zip.Inflater
 
 private const val LARGEST_ARCHIVE = 80L * 1024 * 1024
-private const val MOST_ENTRIES = 64
-private const val LARGEST_FILE = 16L * 1024 * 1024
-private const val LARGEST_TOTAL = 66L * 1024 * 1024
+internal const val MOST_ENTRIES = 64
+internal const val LARGEST_FILE = 16L * 1024 * 1024
+internal const val LARGEST_TOTAL = 66L * 1024 * 1024
 private const val EXTENSION = ".zip"
 
 private const val END_SIGNATURE = 0x06054b50

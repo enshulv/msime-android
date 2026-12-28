@@ -115,7 +115,7 @@ class Transcription(
         }
         if (config.model.isNotEmpty()) part("name=\"model\"", config.model.toByteArray())
         val language = LANGUAGES[config.language]
-        if (language != null && !siliconflow) part("name=\"language\"", language.toByteArray())
+        if (language != null && config.provider.takesLanguage) part("name=\"language\"", language.toByteArray())
         val audio = if (siliconflow) padded(pcm) else pcm
         part("name=\"file\"; filename=\"audio.wav\"\r\nContent-Type: audio/wav", wav(audio))
         body.write("--$boundary--\r\n".toByteArray())
