@@ -85,6 +85,9 @@ int msime_candidate_consumed(MsimeSession *session, int index);
 const char *msime_select(MsimeSession *session, int index);
 const char *msime_select_han(MsimeSession *session, int index, int last);
 const char *msime_commit_raw(MsimeSession *session);
+int msime_typed_capitals(MsimeSession *session);
+// Words picked from the front of the line that are still being composed; empty when there are none.
+const char *msime_picked_text(MsimeSession *session);
 const char *msime_space(MsimeSession *session);
 const char *msime_finish(MsimeSession *session);
 const char *msime_enter(MsimeSession *session);

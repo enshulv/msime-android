@@ -15,9 +15,20 @@ import org.robolectric.RuntimeEnvironment
 class MovedKeysTest {
     private val saved: List<Triple<String, String, Any>> = listOf(
         Triple("clipboard_enabled", "utility.clipboard_history", true),
-        Triple("appearance.tsf_preedit_style", "appearance.inline_preedit_style", "pinyin"),
+        Triple("appearance.inline_preedit_style", "appearance.field_preedit_style", "raw"),
+        Triple("appearance.tsf_preedit_style", "appearance.field_preedit_style", "pinyin"),
         Triple("opt_mixed_emoji", "general.emoji_mixed_input", true),
-        Triple("opt_mixed_kaomoji", "general.kaomoji_mixed_input", true)
+        Triple("opt_mixed_kaomoji", "general.kaomoji_mixed_input", true),
+        Triple(
+            "appearance.candidate_window_preedit_shuangpin_quanpin",
+            "appearance.candidate_window_preedit_full_pinyin",
+            false
+        ),
+        Triple("show_candidate_comment", "candidate_reading_note", true),
+        Triple("quanpin.autocorrect_transposition", "quanpin.autocorrect_swapped", false),
+        Triple("quanpin.autocorrect_neighbor", "quanpin.autocorrect_nearby", false),
+        Triple("quanpin.autocorrect_marker", "quanpin.autocorrect_mark", true),
+        Triple("input.smart_punctuation_space_convert", "input.smart_punctuation_space_to_english", true)
     )
 
     @Test
@@ -44,7 +55,7 @@ class MovedKeysTest {
         val prefs = context.getSharedPreferences(SettingsStore.PREFS, Context.MODE_PRIVATE)
         prefs.edit().clear()
             .putString("appearance.tsf_preedit_style", "pinyin")
-            .putString("appearance.inline_preedit_style", "empty")
+            .putString("appearance.field_preedit_style", "empty")
             .putBoolean("clipboard_enabled", false)
             .putBoolean("utility.clipboard_history", true)
             .commit()
@@ -52,7 +63,7 @@ class MovedKeysTest {
         SettingsStore(context)
 
         assertEquals(
-            mapOf("appearance.inline_preedit_style" to "pinyin", "utility.clipboard_history" to false),
+            mapOf("appearance.field_preedit_style" to "pinyin", "utility.clipboard_history" to false),
             prefs.all
         )
     }

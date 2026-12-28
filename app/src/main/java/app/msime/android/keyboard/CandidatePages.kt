@@ -54,8 +54,6 @@ class CandidatePages(
         return (index - first + 1).takeIf { it <= DIGITS }
     }
 
-    fun numberInList(index: Int): Int? = (index - unnumbered + 1).takeIf { it in 1..DIGITS }
-
     fun indexOnPage(page: Int, number: Int): Int? =
         (firstNumbered(page) + number - 1).takeIf { number >= 1 && it < end(page) }
 

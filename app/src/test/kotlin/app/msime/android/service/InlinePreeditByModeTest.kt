@@ -20,7 +20,7 @@ class InlinePreeditByModeTest {
         val edit = settingsPreferences().edit().clear()
             .putBoolean("keybindings.toggle_japanese_ctrl_shift_r", true)
             .putBoolean("utility.r_mode", true)
-        if (style != null) edit.putString("appearance.inline_preedit_style", style)
+        if (style != null) edit.putString("appearance.field_preedit_style", style)
         edit.commit()
         val harness = ServiceHarness()
         harness.compose()
