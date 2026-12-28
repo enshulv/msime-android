@@ -19,31 +19,31 @@ class PreeditStyleTest {
         PreeditStyle.read(settings).let { it.inline(mode, "nihao", "ni hao") to it.label(mode, "ni hao") }
 
     @Test
-    fun theFieldGetsTheTypedKeysAndTheBarTheSyllablesByDefault() {
-        assertEquals("nihao" to "ni hao", shown())
+    fun theFieldAndTheBarGetTheSyllablesByDefault() {
+        assertEquals("ni hao" to "ni hao", shown())
     }
 
     @Test
     fun eachPlaceHasItsOwnStyle() {
-        settings.setString("appearance.inline_preedit_style", "pinyin")
+        settings.setString("appearance.field_preedit_style", "pinyin")
         assertEquals("ni hao" to "ni hao", shown())
-        settings.setString("appearance.inline_preedit_style", "empty")
+        settings.setString("appearance.field_preedit_style", "empty")
         settings.setString("appearance.candidate_window_preedit_style", "empty")
         assertEquals("" to null, shown())
-        settings.setString("appearance.inline_preedit_style", "pinyin")
+        settings.setString("appearance.field_preedit_style", "pinyin")
         assertEquals("ni hao" to null, shown())
     }
 
     @Test
     fun unknownValuesReadAsTheDefault() {
-        settings.setString("appearance.inline_preedit_style", "nope")
+        settings.setString("appearance.field_preedit_style", "nope")
         settings.setString("appearance.candidate_window_preedit_style", "raw")
-        assertEquals("nihao" to "ni hao", shown())
+        assertEquals("ni hao" to "ni hao", shown())
     }
 
     @Test
     fun japaneseKeepsItsOwnDisplay() {
-        settings.setString("appearance.inline_preedit_style", "raw")
+        settings.setString("appearance.field_preedit_style", "raw")
         settings.setString("appearance.candidate_window_preedit_style", "empty")
         assertEquals("ni hao" to "ni hao", shown(MsimeEngine.MODE_JAPANESE))
     }

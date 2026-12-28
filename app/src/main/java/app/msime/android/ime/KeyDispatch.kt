@@ -81,7 +81,7 @@ class KeyDispatch(
 
             KeyAction.Space ->
                 if (gesture == KeyboardLayouts.ACTION_SWIPE_LEFT || gesture == KeyboardLayouts.ACTION_SWIPE_RIGHT) {
-                    input.swipeSpace(gesture == KeyboardLayouts.ACTION_SWIPE_RIGHT)
+                    if (!features.hearingSpace) input.swipeSpace(gesture == KeyboardLayouts.ACTION_SWIPE_RIGHT)
                 } else {
                     input.space()
                 }
@@ -94,8 +94,14 @@ class KeyDispatch(
 
             KeyAction.Language -> toggleLanguage()
 
-            KeyAction.Symbols -> screen.openPanel(PanelTab.SYMBOL)
+            KeyAction.Symbols, KeyAction.NumberPage -> screen.openPanel(PanelTab.SYMBOL)
+
+            KeyAction.Retype -> input.retype()
         }
+    }
+
+    override fun onHoldReleased(key: KeyboardLayouts.Key, cancelled: Boolean) {
+        if (key.action == KeyAction.Space) features.releaseSpace(cancelled)
     }
 
     override fun onHeightChanged() {
@@ -158,7 +164,7 @@ class KeyDispatch(
     }
 
     private fun holdFunction(key: KeyboardLayouts.Key): (() -> Unit)? = when (val pressed = key.action) {
-        KeyAction.Space -> menus::space
+        KeyAction.Space -> features::holdSpace
 
         KeyAction.Punctuation(',') -> menus::punctuation
 
@@ -176,19 +182,15 @@ class KeyDispatch(
 
         is KeyAction.Letter -> ({ input.literal(pressed.char.toString().uppercase(Locale.getDefault())) })
 
-        KeyAction.Delete -> ({})
+        KeyAction.Delete, KeyAction.Retype -> ({})
 
         else -> null
     }
 
     private fun menuActions() = KeyMenus.Actions(
-        { languages.mode == MsimeEngine.MODE_CHINESE },
-        ::toggleLanguage,
         screen::openClipboard,
         screen::openEmoji,
         screen::openSymbols,
-        screen::hideKeyboard,
-        screen::openSettings,
         screen::openDictionary,
         { input.punctuation(it) },
         { languages.mode == MsimeEngine.MODE_JAPANESE }
@@ -201,6 +203,5 @@ class KeyDispatch(
         preferences.applyMode()
         screen.applyKeyboardLayout()
         screen.update()
-        service.toast(service.getString(modeName(languages.mode)))
     }
 }
