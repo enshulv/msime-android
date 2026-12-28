@@ -3345,7 +3345,7 @@ object SettingCatalog {
         ),
         SettingEntry(
             key = "appearance.tsf_preedit_style",
-            storage = "appearance.inline_preedit_style",
+            storage = "appearance.field_preedit_style",
             title = "行内预编辑样式",
             scope = SettingScope.APP,
             control = SettingControl.Choice(
@@ -3364,7 +3364,7 @@ object SettingCatalog {
                     "拼音",
                     "不显示"
                 ),
-                default = "raw",
+                default = "pinyin",
                 prefixes = emptyList()
             ),
             page = SettingPage.APPEARANCE,

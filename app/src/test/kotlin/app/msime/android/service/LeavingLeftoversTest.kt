@@ -88,7 +88,7 @@ class LeavingLeftoversTest {
     private fun shuangpinShowingFullPinyin() {
         settingsPreferences().edit().putInt("chinese_scheme", ChineseScheme.SHUANGPIN.stored).commit()
         preference("input.shuangpin_preedit_mode", "quanpin")
-        preference("appearance.inline_preedit_style", "pinyin")
+        preference("appearance.field_preedit_style", "pinyin")
     }
 
     @Test
@@ -106,14 +106,14 @@ class LeavingLeftoversTest {
     @Test
     fun aFieldShowingShuangpinKeysIsLeftWithThemWhateverTheBarShows() {
         shuangpinShowingFullPinyin()
-        preference("appearance.inline_preedit_style", "raw")
+        preference("appearance.field_preedit_style", "raw")
         assertEquals("前nihc" to "前nihc", leftAfterHiding { type("nihc") })
     }
 
     @Test
     fun aNineKeyReadingOfTwoSyllablesIsLeftWithoutItsSeparator() {
         nineKeys()
-        preference("appearance.inline_preedit_style", "pinyin")
+        preference("appearance.field_preedit_style", "pinyin")
         assertEquals("前ni'hao" to "前nihao", leftAfterHiding { "64426".forEach { press(KeyAction.Digit(it)) } })
     }
 
@@ -132,14 +132,14 @@ class LeavingLeftoversTest {
 
     @Test
     fun aFieldWithoutInlinePreeditTakesTheLettersOnlyOnASwitch() {
-        preference("appearance.inline_preedit_style", "empty")
+        preference("appearance.field_preedit_style", "empty")
         assertEquals("前" to "前", leftAfterHiding { type("nihao") })
         assertEquals("前nihao", Editors.direct("前").afterSwitchingLanguage { type("nihao") })
     }
 
     @Test
     fun aFieldTheApplicationClearedWithoutSayingSoStaysEmpty() {
-        preference("appearance.inline_preedit_style", "pinyin")
+        preference("appearance.field_preedit_style", "pinyin")
         val field = Editors.direct()
         val keyboard = on(field)
         keyboard.type("nihao")
