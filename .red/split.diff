@@ -1,0 +1,681 @@
+diff --git a/app/src/main/java/app/msime/android/core/MsimeInputService.kt b/app/src/main/java/app/msime/android/core/MsimeInputService.kt
+index 4ae2266e5..9a7e18058 100644
+--- a/app/src/main/java/app/msime/android/core/MsimeInputService.kt
++++ b/app/src/main/java/app/msime/android/core/MsimeInputService.kt
+@@ -123,0 +124 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
++        features.add(screen.numberPage)
+diff --git a/app/src/main/java/app/msime/android/ime/ChromeSwipeSymbols.kt b/app/src/main/java/app/msime/android/ime/ChromeSwipeSymbols.kt
+index 39b880884..1c8ff1245 100644
+--- a/app/src/main/java/app/msime/android/ime/ChromeSwipeSymbols.kt
++++ b/app/src/main/java/app/msime/android/ime/ChromeSwipeSymbols.kt
+@@ -22 +22 @@ fun SettingsStore.showsChinesePunctuation(): Boolean =
+-private const val FACED_MARKS = ",.?![]/~;"
++private const val FACED_MARKS = ",.?![]/~;:()$\"\\"
+diff --git a/app/src/main/java/app/msime/android/ime/InputController.kt b/app/src/main/java/app/msime/android/ime/InputController.kt
+index cc1ade4fa..96e74f0e9 100644
+--- a/app/src/main/java/app/msime/android/ime/InputController.kt
++++ b/app/src/main/java/app/msime/android/ime/InputController.kt
+@@ -404 +404 @@ class InputController(
+-            erase()
++            if (action != KeyboardLayouts.ACTION_SWIPE_LEFT) erase()
+@@ -418 +418 @@ class InputController(
+-            key == KeyAction.Delete -> editor.deleteCharacter()
++            key == KeyAction.Delete && gesture != KeyboardLayouts.ACTION_SWIPE_LEFT -> editor.deleteCharacter()
+diff --git a/app/src/main/java/app/msime/android/ime/KeyDispatch.kt b/app/src/main/java/app/msime/android/ime/KeyDispatch.kt
+index 8c041adde..a54c6d752 100644
+--- a/app/src/main/java/app/msime/android/ime/KeyDispatch.kt
++++ b/app/src/main/java/app/msime/android/ime/KeyDispatch.kt
+@@ -36 +36 @@ class KeyDispatch(
+-    private val menus = KeyMenus({ screen.popup }, { screen.keyboard }, menuActions(), service::getString)
++    private val menus = KeyMenus({ screen.popup }, { screen.keyboard })
+@@ -47,0 +48 @@ class KeyDispatch(
++            if (pressed == KeyAction.NumberPage) return screen.showNumberPage()
+@@ -97,0 +99,2 @@ class KeyDispatch(
++
++            KeyAction.NumberPage -> screen.showNumberPage()
+@@ -100,0 +104,6 @@ class KeyDispatch(
++    override fun onRepeat(key: KeyboardLayouts.Key): Boolean {
++        val composed = engine()?.composing() == true
++        onKey(key, KeyboardLayouts.ACTION_TAP)
++        return !composed || engine()?.composing() == true
++    }
++
+@@ -167 +176 @@ class KeyDispatch(
+-        KeyAction.Punctuation(',') -> menus::punctuation
++        KeyAction.Punctuation(',') -> ({ screen.openPanel(PanelTab.EMOJI) })
+@@ -169 +178 @@ class KeyDispatch(
+-        KeyAction.Punctuation('.') -> menus::symbols
++        KeyAction.Punctuation('.') -> ({})
+@@ -188,9 +196,0 @@ class KeyDispatch(
+-    private fun menuActions() = KeyMenus.Actions(
+-        screen::openClipboard,
+-        screen::openEmoji,
+-        screen::openSymbols,
+-        screen::openDictionary,
+-        { input.punctuation(it) },
+-        { languages.mode == MsimeEngine.MODE_JAPANESE }
+-    )
+-
+diff --git a/app/src/main/java/app/msime/android/ime/KeyMenus.kt b/app/src/main/java/app/msime/android/ime/KeyMenus.kt
+index 18ee9fbe8..76ad14dfb 100644
+--- a/app/src/main/java/app/msime/android/ime/KeyMenus.kt
++++ b/app/src/main/java/app/msime/android/ime/KeyMenus.kt
+@@ -8 +7,0 @@ import android.view.View
+-import app.msime.android.R
+@@ -10,2 +8,0 @@ import app.msime.android.keyboard.KeyPopup
+-import app.msime.android.keyboard.KeyboardView
+-import app.msime.android.keyboard.PunctuationMarks
+@@ -13,50 +10,2 @@ import app.msime.android.keyboard.PunctuationMarks
+-class KeyMenus(
+-    private val popup: () -> KeyPopup?,
+-    private val anchor: () -> View?,
+-    private val actions: Actions,
+-    private val text: (Int) -> String
+-) {
+-    class Actions(
+-        val clipboard: () -> Unit,
+-        val emoji: () -> Unit,
+-        val symbols: () -> Unit,
+-        val dictionary: () -> Unit,
+-        val punctuate: (Char) -> Unit,
+-        val japanese: () -> Boolean
+-    )
+-
+-    fun punctuation() = unlessJapanese(
+-        KeyPopup.MenuItem(text(R.string.menu_emoji), actions.emoji),
+-        KeyPopup.MenuItem(text(R.string.menu_symbols), actions.symbols),
+-        KeyPopup.MenuItem(text(R.string.menu_clipboard), actions.clipboard),
+-        KeyPopup.MenuItem(text(R.string.menu_phrases), actions.dictionary)
+-    )
+-
+-    fun symbols() {
+-        val entries = arrayOf(
+-            KeyPopup.MenuItem(text(R.string.menu_symbols), actions.symbols),
+-            KeyPopup.MenuItem(text(R.string.menu_emoji), actions.emoji),
+-            KeyPopup.MenuItem(text(R.string.menu_clipboard), actions.clipboard)
+-        )
+-        if (actions.japanese()) return unlessJapanese(*entries)
+-        val typed = anchor() as? KeyboardView
+-        val marks = PunctuationMarks.BUBBLE.map { mark ->
+-            KeyPopup.MenuItem(typed?.bubbleFace(mark) ?: mark.toString()) { actions.punctuate(mark) }
+-        }
+-        show(marks + entries, BUBBLE_COLUMNS)
+-    }
+-
+-    private fun unlessJapanese(vararg items: KeyPopup.MenuItem) {
+-        if (!actions.japanese()) return show(*items)
+-        val typed = anchor() as? KeyboardView
+-        val marks = JAPANESE_MARKS.map { (face, mark) ->
+-            KeyPopup.MenuItem(typed?.markFace(mark) ?: face) { actions.punctuate(mark) }
+-        }
+-        show(*marks.toTypedArray())
+-    }
+-
+-    fun languages(items: List<KeyPopup.MenuItem>) = show(*items.toTypedArray())
+-
+-    private fun show(vararg items: KeyPopup.MenuItem) = show(items.asList(), 1)
+-
+-    private fun show(items: List<KeyPopup.MenuItem>, columns: Int) {
++class KeyMenus(private val popup: () -> KeyPopup?, private val anchor: () -> View?) {
++    fun languages(items: List<KeyPopup.MenuItem>) {
+@@ -65,6 +14 @@ class KeyMenus(
+-        target.showMenu(view, ArrayList(items), columns)
+-    }
+-
+-    private companion object {
+-        const val BUBBLE_COLUMNS = 7
+-        val JAPANESE_MARKS = listOf("？" to '?', "！" to '!', "「" to '[', "」" to ']', "・" to '/', "〜" to '~')
++        target.showMenu(view, ArrayList(items))
+diff --git a/app/src/main/java/app/msime/android/ime/KeyboardScreen.kt b/app/src/main/java/app/msime/android/ime/KeyboardScreen.kt
+index f090d869d..0190b32a9 100644
+--- a/app/src/main/java/app/msime/android/ime/KeyboardScreen.kt
++++ b/app/src/main/java/app/msime/android/ime/KeyboardScreen.kt
+@@ -68,0 +69,2 @@ class KeyboardScreen(
++    val numberPage = NumberPage()
++
+@@ -108 +110,4 @@ class KeyboardScreen(
+-        panels.attach(PanelHost.Views(toolbar!!, candidates, preeditChip, keyboard, expanded, container, menu))
++        val topStrip: View = root.findViewById(R.id.top_strip)
++        panels.attach(
++            PanelHost.Views(topStrip, toolbar!!, candidates, preeditChip, keyboard, expanded, container, menu)
++        )
+@@ -157 +162,3 @@ class KeyboardScreen(
+-                ?: layoutFor(languages.direct, languages.mode, keyboardType, zhuyin, settings, engine())
++                ?: numberPage.over(
++                    layoutFor(languages.direct, languages.mode, keyboardType, zhuyin, settings, engine())
++                )
+@@ -175,0 +183 @@ class KeyboardScreen(
++        numberPage.close()
+@@ -211,0 +220 @@ class KeyboardScreen(
++            if (composing) japanese().showReading(label)
+@@ -226,0 +236,6 @@ class KeyboardScreen(
++    fun showNumberPage() {
++        numberPage.open()
++        applyKeyboardLayout()
++        update()
++    }
++
+diff --git a/app/src/main/java/app/msime/android/ime/NumberPage.kt b/app/src/main/java/app/msime/android/ime/NumberPage.kt
+new file mode 100644
+index 000000000..69842a9f9
+--- /dev/null
++++ b/app/src/main/java/app/msime/android/ime/NumberPage.kt
+@@ -0,0 +1,31 @@
++/*
++ * SPDX-License-Identifier: LGPL-2.1-or-later
++ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
++ */
++package app.msime.android.ime
++
++import android.view.inputmethod.EditorInfo
++import app.msime.android.keyboard.KeyboardLayout
++
++class NumberPage : KeyboardFeature {
++    private var open = false
++
++    override fun inputStarted(info: EditorInfo?, restarting: Boolean) {
++        if (!restarting) open = false
++    }
++
++    override fun inputViewFinished() {
++        open = false
++    }
++
++    fun open() {
++        open = true
++    }
++
++    fun close() {
++        open = false
++    }
++
++    fun over(letters: KeyboardLayout): KeyboardLayout =
++        if (open) KeyboardLayout.NUMBER_PAGE.asTallAs(letters) else letters
++}
+diff --git a/app/src/main/java/app/msime/android/ime/PanelHost.kt b/app/src/main/java/app/msime/android/ime/PanelHost.kt
+index ed4c7954c..63daebae8 100644
+--- a/app/src/main/java/app/msime/android/ime/PanelHost.kt
++++ b/app/src/main/java/app/msime/android/ime/PanelHost.kt
+@@ -17,0 +18 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
++        val topStrip: View,
+@@ -36 +36,0 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
+-    private var expandedHeight = 0
+@@ -49 +48,0 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
+-        expandedHeight = views.expanded.layoutParams?.height ?: 0
+@@ -85,0 +85 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
++        visible(views.topStrip, shown.toolbar || shown.candidateBar)
+@@ -91 +91 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
+-        if (shown.expanded) resize(views.expanded, heightFor(views.keyboard, expandedHeight, false))
++        if (shown.expanded) resize(views.expanded, views.topStrip.layoutParams.height + keyboardHeight(views.keyboard))
+@@ -99,0 +100,2 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
++    private fun keyboardHeight(keyboard: View): Int = heightFor(keyboard, 0, followsKeyboard = true)
++
+diff --git a/app/src/main/java/app/msime/android/ime/Surface.kt b/app/src/main/java/app/msime/android/ime/Surface.kt
+index 5c3e8367f..85f2ce221 100644
+--- a/app/src/main/java/app/msime/android/ime/Surface.kt
++++ b/app/src/main/java/app/msime/android/ime/Surface.kt
+@@ -38 +38 @@ sealed interface Surface {
+-        this is Expanded -> Shown(toolbar = true, expanded = true)
++        this is Expanded -> Shown(preedit = composing, expanded = true)
+diff --git a/app/src/main/java/app/msime/android/keyboard/CandidateView.kt b/app/src/main/java/app/msime/android/keyboard/CandidateView.kt
+index 6c314c8c9..0069e82cb 100644
+--- a/app/src/main/java/app/msime/android/keyboard/CandidateView.kt
++++ b/app/src/main/java/app/msime/android/keyboard/CandidateView.kt
+@@ -45,0 +46 @@ class CandidateView : View {
++    private var colorChosen = 0
+@@ -202,0 +204 @@ class CandidateView : View {
++        colorChosen = chosenInk(pal)
+@@ -374 +376 @@ class CandidateView : View {
+-        expandRect.set(w - dp(44f), 0f, w, h)
++        expandRect.set(w - if (multiPage) dp(44f) else rightReserve, 0f, w, h)
+@@ -417,2 +418,0 @@ class CandidateView : View {
+-        val dividerHeight = dp(24f)
+-        val dividerTop = h / 2f - dividerHeight / 2f
+@@ -420 +419,0 @@ class CandidateView : View {
+-        val stroke = maxOf(1f, dp(0.7f))
+@@ -445,9 +443,0 @@ class CandidateView : View {
+-            if (i > 0) {
+-                canvas.drawRect(
+-                    left - stroke / 2f,
+-                    dividerTop,
+-                    left + stroke / 2f,
+-                    dividerTop + dividerHeight,
+-                    dividerPaint
+-                )
+-            }
+@@ -461 +451,2 @@ class CandidateView : View {
+-            textPaint.color = style.textColor(chosen, look?.takeIf { chosen }?.text ?: colorText)
++            val theme = if (chosen) look?.text ?: colorChosen else colorText
++            textPaint.color = style.textColor(chosen, theme)
+@@ -621 +612 @@ class CandidateView : View {
+-        const val CELL_PADDING_DP = 8f
++        const val CELL_PADDING_DP = 12f
+diff --git a/app/src/main/java/app/msime/android/keyboard/ChosenInk.kt b/app/src/main/java/app/msime/android/keyboard/ChosenInk.kt
+new file mode 100644
+index 000000000..e9efa25f2
+--- /dev/null
++++ b/app/src/main/java/app/msime/android/keyboard/ChosenInk.kt
+@@ -0,0 +1,18 @@
++/*
++ * SPDX-License-Identifier: LGPL-2.1-or-later
++ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
++ */
++package app.msime.android.keyboard
++
++import android.graphics.Color
++import androidx.core.graphics.ColorUtils
++import app.msime.android.theme.ThemeManager
++
++private const val READABLE = 3.0
++
++internal fun chosenInk(palette: ThemeManager.Palette): Int {
++    val window = ColorUtils.compositeColors(palette.backgroundColor, Color.BLACK)
++    val behind = ColorUtils.compositeColors(palette.barColor, ColorUtils.compositeColors(palette.keyboardColor, window))
++    val accent = ColorUtils.compositeColors(palette.accentKeyBackground, behind)
++    return if (ColorUtils.calculateContrast(accent, behind) >= READABLE) accent else palette.candidateText
++}
+diff --git a/app/src/main/java/app/msime/android/keyboard/ExpandedCandidateView.kt b/app/src/main/java/app/msime/android/keyboard/ExpandedCandidateView.kt
+index cab86c296..b8dce299b 100644
+--- a/app/src/main/java/app/msime/android/keyboard/ExpandedCandidateView.kt
++++ b/app/src/main/java/app/msime/android/keyboard/ExpandedCandidateView.kt
+@@ -49,0 +50 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
++    private var colorChosen = 0
+@@ -182,0 +184 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
++        colorChosen = chosenInk(pal)
+@@ -266 +268 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
+-        val height = if (sideways && asked) MeasureSpec.getSize(heightMeasureSpec) else Math.round(dp(264f))
++        val height = if (asked) MeasureSpec.getSize(heightMeasureSpec) else Math.round(dp(264f))
+@@ -390 +392,2 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
+-        textPaint.color = style.textColor(chosen, look?.takeIf { chosen }?.text ?: colorText)
++        val theme = if (chosen) look?.text ?: colorChosen else colorText
++        textPaint.color = style.textColor(chosen, theme)
+diff --git a/app/src/main/java/app/msime/android/keyboard/KeyAction.kt b/app/src/main/java/app/msime/android/keyboard/KeyAction.kt
+index a0177e4e8..ccc5bbe3f 100644
+--- a/app/src/main/java/app/msime/android/keyboard/KeyAction.kt
++++ b/app/src/main/java/app/msime/android/keyboard/KeyAction.kt
+@@ -54,0 +55,2 @@ sealed interface KeyAction {
++
++    data object NumberPage : KeyAction
+diff --git a/app/src/main/java/app/msime/android/keyboard/KeyAlternatives.kt b/app/src/main/java/app/msime/android/keyboard/KeyAlternatives.kt
+index 8d939fa1a..d76c433a0 100644
+--- a/app/src/main/java/app/msime/android/keyboard/KeyAlternatives.kt
++++ b/app/src/main/java/app/msime/android/keyboard/KeyAlternatives.kt
+@@ -18,0 +19,5 @@ class KeyAlternatives(val labels: Array<String>, val action: (String) -> KeyActi
++        fun marks(marks: List<Char>, face: (Char) -> String): KeyAlternatives {
++            val faces = marks.map(face)
++            return KeyAlternatives(faces.toTypedArray()) { chosen -> KeyAction.Punctuation(marks[faces.indexOf(chosen)]) }
++        }
++
+@@ -37,2 +42,5 @@ class KeyAlternatives(val labels: Array<String>, val action: (String) -> KeyActi
+-            val mark = printed.takeIf { (ChineseMarks.ascii(it) != null || it == "$") && it !in preset }
+-            val offered = preset.asList() + listOfNotNull(mark)
++            val first = listOfNotNull(
++                printed.takeIf { it.isNotEmpty() },
++                preset.firstOrNull { it.length == 1 && it[0].isUpperCase() }
++            )
++            val offered = first + preset.filterNot { it in first }
+@@ -52 +60 @@ class KeyAlternatives(val labels: Array<String>, val action: (String) -> KeyActi
+-            return KeyAlternatives((letters + digit.toString()).toTypedArray()) { label ->
++            return KeyAlternatives((listOf(digit.toString()) + letters).toTypedArray()) { label ->
+diff --git a/app/src/main/java/app/msime/android/keyboard/KeyPopup.kt b/app/src/main/java/app/msime/android/keyboard/KeyPopup.kt
+index baa0576c6..fe1b951fd 100644
+--- a/app/src/main/java/app/msime/android/keyboard/KeyPopup.kt
++++ b/app/src/main/java/app/msime/android/keyboard/KeyPopup.kt
+@@ -108,8 +108,7 @@ class KeyPopup(private val overlay: PopupLayer) {
+-        val overlayH = if (overlay.height > 0) overlay.height else 1920
+-        val width = maxOf(dp(ctx, 38f), Math.round(keyRectInOverlay.width()))
+-        val height = dp(ctx, 48f)
+-        val cx = keyRectInOverlay.centerX()
+-        var left = Math.round(cx - width / 2f)
+-        left = maxOf(dp(ctx, 2f), minOf(overlayW - width - dp(ctx, 2f), left))
+-        var top = Math.round(keyRectInOverlay.top) - height - dp(ctx, 4f)
+-        if (top < 0) top = minOf(overlayH - height, Math.round(keyRectInOverlay.bottom) + dp(ctx, 4f))
++        val width = maxOf(dp(ctx, PREVIEW_MIN_WIDTH_DP), Math.round(keyRectInOverlay.width()) + dp(ctx, 20f))
++        val gap = dp(ctx, 2f)
++        val bottom = Math.round(keyRectInOverlay.top) - gap
++        val least = Math.round(keyRectInOverlay.height())
++        val height = bottom.coerceIn(least, maxOf(least, dp(ctx, PREVIEW_HEIGHT_DP)))
++        var left = Math.round(keyRectInOverlay.centerX() - width / 2f)
++        left = maxOf(gap, minOf(overlayW - width - gap, left))
+@@ -118 +117 @@ class KeyPopup(private val overlay: PopupLayer) {
+-        lp.topMargin = maxOf(0, top)
++        lp.topMargin = maxOf(0, bottom - height)
+@@ -332 +331 @@ class KeyPopup(private val overlay: PopupLayer) {
+-            textPaint.textSize = sp(context, 23f)
++            textPaint.textSize = minOf(dp(context, PREVIEW_TEXT_DP).toFloat(), h * 0.62f)
+@@ -362,0 +362,10 @@ class KeyPopup(private val overlay: PopupLayer) {
++        private fun columnOrder(under: Int): List<Int> {
++            val rightward = under until columns
++            val leftward = under - 1 downTo 0
++            return if (triggerRect.centerX() * 2 <= this@KeyPopup.overlay.width) {
++                rightward + leftward
++            } else {
++                (under downTo 0) + (under + 1 until columns)
++            }
++        }
++
+@@ -367 +376,5 @@ class KeyPopup(private val overlay: PopupLayer) {
+-            columns = minOf(count, 6)
++            val pad = dp(context, 4f)
++            val host = this@KeyPopup.overlay
++            val overlayW = if (host.width > 0) host.width else 1080
++            val room = overlayW - pad * 4
++            columns = minOf(count, maxOf(1, room / dp(context, ALT_MIN_CELL_DP)))
+@@ -369 +382 @@ class KeyPopup(private val overlay: PopupLayer) {
+-            cellW = dp(context, 42f)
++            cellW = minOf(dp(context, 42f), room / columns)
+@@ -371 +383,0 @@ class KeyPopup(private val overlay: PopupLayer) {
+-            val pad = dp(context, 4f)
+@@ -374,3 +385,0 @@ class KeyPopup(private val overlay: PopupLayer) {
+-            val host = this@KeyPopup.overlay
+-            val overlayW = if (host.width > 0) host.width else 1080
+-            val overlayH = if (host.height > 0) host.height else 1920
+@@ -378 +387,3 @@ class KeyPopup(private val overlay: PopupLayer) {
+-            var left = Math.round(cx - popupW / 2f)
++            val rightHalf = cx * 2 > overlayW
++            val preferred = if (rightHalf) columns - 1 else 0
++            var left = Math.round(cx - cellW * (preferred + 0.5f)) - pad
+@@ -380,8 +391,4 @@ class KeyPopup(private val overlay: PopupLayer) {
+-            var top = Math.round(trigger.top) - popupH - pad
+-            if (top < 0) top = minOf(overlayH - popupH, Math.round(trigger.bottom) + pad)
+-            container.set(
+-                left.toFloat(),
+-                maxOf(0, top).toFloat(),
+-                (left + popupW).toFloat(),
+-                (maxOf(0, top) + popupH).toFloat()
+-            )
++            val top = maxOf(0, Math.round(trigger.top) - popupH - pad)
++            container.set(left.toFloat(), top.toFloat(), (left + popupW).toFloat(), (top + popupH).toFloat())
++            val under = ((cx - left - pad) / cellW).toInt().coerceIn(0, columns - 1)
++            val order = columnOrder(under)
+@@ -389,8 +396,4 @@ class KeyPopup(private val overlay: PopupLayer) {
+-            for (r in 0 until rows) {
+-                for (c in 0 until columns) {
+-                    val idx = r * columns + c
+-                    if (idx >= items.size) continue
+-                    val l = container.left + pad + c * cellW
+-                    val t = container.top + pad + r * cellH
+-                    cells.add(RectF(l, t, l + cellW, t + cellH))
+-                }
++            for (idx in 0 until count) {
++                val l = container.left + pad + order[idx % columns] * cellW
++                val t = container.top + pad + (rows - 1 - idx / columns) * cellH
++                cells.add(RectF(l, t, l + cellW, t + cellH))
+@@ -412 +415 @@ class KeyPopup(private val overlay: PopupLayer) {
+-                y < container.top - margin || y > container.bottom + margin
++                y < container.top - margin || y > maxOf(container.bottom, triggerRect.bottom) + margin
+@@ -416,2 +419,6 @@ class KeyPopup(private val overlay: PopupLayer) {
+-            for (i in cells.indices) {
+-                if (cells[i].contains(x, y)) return i
++            val row = y.coerceIn(container.top, container.bottom)
++            return cells.indices.minBy { index ->
++                val cell = cells[index]
++                val dx = maxOf(cell.left - x, x - cell.right, 0f)
++                val dy = maxOf(cell.top - row, row - cell.bottom, 0f)
++                dx * dx + dy * dy
+@@ -419,6 +425,0 @@ class KeyPopup(private val overlay: PopupLayer) {
+-            var col = Math.floor(((x - container.left - dp(context, 4f)) / cellW).toDouble()).toInt()
+-            var row = Math.floor(((y - container.top - dp(context, 4f)) / cellH).toDouble()).toInt()
+-            col = maxOf(0, minOf(columns - 1, col))
+-            row = maxOf(0, minOf(rows - 1, row))
+-            val idx = row * columns + col
+-            return minOf(idx, items.size - 1)
+@@ -463,0 +465,4 @@ class KeyPopup(private val overlay: PopupLayer) {
++        const val PREVIEW_MIN_WIDTH_DP = 56f
++        const val PREVIEW_HEIGHT_DP = 60f
++        const val PREVIEW_TEXT_DP = 34f
++        const val ALT_MIN_CELL_DP = 33f
+diff --git a/app/src/main/java/app/msime/android/keyboard/KeyboardLayout.kt b/app/src/main/java/app/msime/android/keyboard/KeyboardLayout.kt
+index a56932350..1f08cd804 100644
+--- a/app/src/main/java/app/msime/android/keyboard/KeyboardLayout.kt
++++ b/app/src/main/java/app/msime/android/keyboard/KeyboardLayout.kt
+@@ -16 +16,2 @@ class KeyboardLayout(
+-    val cornerHints: Boolean
++    val cornerHints: Boolean,
++    val marksOnEveryKey: Boolean = false
+@@ -17,0 +19,6 @@ class KeyboardLayout(
++    fun asTallAs(other: KeyboardLayout) = if (heightDp == other.heightDp) {
++        this
++    } else {
++        KeyboardLayout(rows, sideInsetDp, columnGapDp, rowGapDp, columns, other.heightDp, cornerHints, marksOnEveryKey)
++    }
++
+@@ -65,0 +73,4 @@ class KeyboardLayout(
++        val NUMBER_PAGE = weighted(ModeKeyboardRows::numberPage).let {
++            KeyboardLayout(it.rows, 5f, 4f, it.rowGapDp, 0, it.heightDp, false, marksOnEveryKey = true)
++        }
++
+diff --git a/app/src/main/java/app/msime/android/keyboard/KeyboardLayouts.kt b/app/src/main/java/app/msime/android/keyboard/KeyboardLayouts.kt
+index 4b03c9a53..4f8d3c369 100644
+--- a/app/src/main/java/app/msime/android/keyboard/KeyboardLayouts.kt
++++ b/app/src/main/java/app/msime/android/keyboard/KeyboardLayouts.kt
+@@ -79 +79 @@ object KeyboardLayouts {
+-                Key("?123", "", KeyAction.Symbols, 55f / 35f, true, "circle"),
++                Key("?123", "", KeyAction.NumberPage, 55f / 35f, true, "circle"),
+@@ -154 +154 @@ object KeyboardLayouts {
+-                Key("?123", "", KeyAction.Symbols, 1.4f, true, "circle"),
++                Key("?123", "", KeyAction.NumberPage, 1.4f, true, "circle"),
+@@ -182 +182 @@ object KeyboardLayouts {
+-            Key("?123", "", KeyAction.Symbols, 55f / 35f, true, "circle"),
++            Key("?123", "", KeyAction.NumberPage, 55f / 35f, true, "circle"),
+diff --git a/app/src/main/java/app/msime/android/keyboard/KeyboardView.kt b/app/src/main/java/app/msime/android/keyboard/KeyboardView.kt
+index c7d1a3ea9..b337ba620 100644
+--- a/app/src/main/java/app/msime/android/keyboard/KeyboardView.kt
++++ b/app/src/main/java/app/msime/android/keyboard/KeyboardView.kt
+@@ -44,0 +45,4 @@ class KeyboardView : View {
++        fun onRepeat(key: KeyboardLayouts.Key): Boolean {
++            onKey(key, KeyboardLayouts.ACTION_TAP)
++            return true
++        }
+@@ -106,0 +111 @@ class KeyboardView : View {
++    private var slidOnPopup = false
+@@ -172,2 +177 @@ class KeyboardView : View {
+-            listener?.onKey(key, KeyboardLayouts.ACTION_TAP)
+-            mainHandler.postDelayed(this, REPEAT_INTERVAL_MS)
++            if (listener?.onRepeat(key) != false) mainHandler.postDelayed(this, REPEAT_INTERVAL_MS)
+@@ -652,2 +656,16 @@ class KeyboardView : View {
+-    private fun offeredBy(key: KeyboardLayouts.Key): KeyAlternatives? =
+-        KeyAlternatives.of(key.action, key.alternates, key.subLabel, chinesePunctuation)?.shownAs(::typedForm)
++    private fun offeredBy(key: KeyboardLayouts.Key): KeyAlternatives? {
++        val japanese = layout === KeyboardLayout.ROMAJI || layout === KeyboardLayout.JIS
++        if (japanese && (key.action == KeyAction.Punctuation(',') || key.action == KeyAction.Punctuation('.'))) {
++            return KeyAlternatives.marks(PunctuationMarks.JAPANESE) { markFace(it) ?: PunctuationMarks.japaneseFace(it) }
++        }
++        if (key.action == KeyAction.Punctuation('.') && key.alternates.isEmpty()) {
++            return KeyAlternatives.marks(PunctuationMarks.BUBBLE, ::bubbleFace)
++        }
++        val printed = if (key.action is KeyAction.Letter) factorySymbol(key) else ""
++        return KeyAlternatives.of(key.action, key.alternates, printed, chinesePunctuation)?.shownAs(::typedForm)
++    }
++
++    private fun factorySymbol(key: KeyboardLayouts.Key): String {
++        val letter = (key.action as KeyAction.Letter).char.toString()
++        return swipeTable.entries[letter] ?: key.subLabel
++    }
+@@ -697,0 +716 @@ class KeyboardView : View {
++        slidOnPopup = false
+@@ -726 +745,3 @@ class KeyboardView : View {
+-            popup.onMove(popup.toOverlayX(rawX), popup.toOverlayY(rawY))
++            val slide = dp(POPUP_SLOP_DP)
++            if (Math.abs(x - downX) > slide || Math.abs(y - downY) > slide) slidOnPopup = true
++            if (slidOnPopup) popup.onMove(popup.toOverlayX(rawX), popup.toOverlayY(rawY))
+@@ -874 +895 @@ class KeyboardView : View {
+-        val marking = mark == ',' || mark == '.' || (mark == ';' && !composingChinese)
++        val marking = layout.marksOnEveryKey || mark == ',' || mark == '.' || (mark == ';' && !composingChinese)
+@@ -914 +935 @@ class KeyboardView : View {
+-            action is KeyAction.Direct || action is KeyAction.Group
++            action is KeyAction.Direct || action is KeyAction.Group || action is KeyAction.Literal
+@@ -917 +938,2 @@ class KeyboardView : View {
+-        KeyAction.Delete, KeyAction.Enter, KeyAction.Language, KeyAction.Symbols, KeyAction.ModeLetters -> false
++        KeyAction.Delete, KeyAction.Enter, KeyAction.Language, KeyAction.Symbols, KeyAction.ModeLetters,
++        KeyAction.NumberPage -> false
+@@ -968,0 +991 @@ class KeyboardView : View {
++        private const val POPUP_SLOP_DP = 8f
+diff --git a/app/src/main/java/app/msime/android/keyboard/ModeKeyboardRows.kt b/app/src/main/java/app/msime/android/keyboard/ModeKeyboardRows.kt
+index 9cfb0b12b..c800f0196 100644
+--- a/app/src/main/java/app/msime/android/keyboard/ModeKeyboardRows.kt
++++ b/app/src/main/java/app/msime/android/keyboard/ModeKeyboardRows.kt
+@@ -26,0 +27,16 @@ object ModeKeyboardRows {
++    fun numberPage(): List<List<Key>> = listOf(
++        "1234567890".map { literal(it.toString()) },
++        listOf(literal("-"), mark('/'), mark(':'), mark(';'), mark('('), mark(')'), mark('$'), literal("@")) +
++            listOf(mark('"'), literal("#")),
++        listOf(Key.fn("符", KeyAction.Symbols, 1.5f), mark('.'), mark(','), mark('\\'), mark('?'), mark('!')) +
++            listOf(direct("."), Key.icon("delete", KeyAction.Delete, 1.5f, true)),
++        listOf(
++            Key.fn("字母", KeyAction.ModeLetters, 1.5f),
++            literal("+"),
++            space(4f),
++            literal("="),
++            literal("%"),
++            Key.icon("enter", KeyAction.Enter, 1.5f, false)
++        )
++    )
++
+@@ -48,0 +65,4 @@ object ModeKeyboardRows {
++    private fun literal(label: String) = Key(label, KeyAction.Literal(label))
++
++    private fun mark(ascii: Char) = Key(ascii.toString(), KeyAction.Punctuation(ascii))
++
+diff --git a/app/src/main/java/app/msime/android/keyboard/PunctuationMarks.kt b/app/src/main/java/app/msime/android/keyboard/PunctuationMarks.kt
+index 085da061a..d547d1fa6 100644
+--- a/app/src/main/java/app/msime/android/keyboard/PunctuationMarks.kt
++++ b/app/src/main/java/app/msime/android/keyboard/PunctuationMarks.kt
+@@ -8 +8,7 @@ object PunctuationMarks {
+-    val BUBBLE = listOf('\\', '?', '!', ':', ';', '^', '_', '`', '<', '>', '"', '(', ')')
++    val BUBBLE = listOf('?', '!', ',', '\\', ':', ';', '^', '_', '"', '(', ')', '<')
++
++    val JAPANESE = listOf('?', '!', '[', ']', '/', '~')
++
++    private val JAPANESE_FACES = mapOf('?' to "？", '!' to "！", '[' to "「", ']' to "」", '/' to "・", '~' to "〜")
++
++    fun japaneseFace(mark: Char): String = JAPANESE_FACES[mark] ?: mark.toString()
+diff --git a/docs/features/android-shell.md b/docs/features/android-shell.md
+index d806c7f25..d7e3faa8a 100644
+--- a/docs/features/android-shell.md
++++ b/docs/features/android-shell.md
+@@ -238 +238 @@ Windows 的十五个分区并成九类。辅助码只有几行，放在方案旁
+-有长按功能的键做长按功能：字母键、九键的 2 到 9 与注音标点弹出备选或直接上屏大写，九键的 `1` 开符号面板，逗号、句号、语言键弹菜单，空格在语音就绪时按住录音（见 [toolbar-and-keyboard](toolbar-and-keyboard.md)〈按键的点击范围〉），回车开表情，假名键出按住字，删除连删。其余的键按住再松手，与点按相同。词库还在准备时，数字键盘的长按按点按处理。
++有长按功能的键做长按功能：字母键、九键的 2 到 9、句号与注音标点弹出备选，九键的 `1` 开符号面板，逗号开表情面板，语言键弹菜单，空格在语音就绪时按住录音（见 [toolbar-and-keyboard](toolbar-and-keyboard.md)〈按键的点击范围〉），回车开表情，假名键出按住字，删除连删。其余的键按住再松手，与点按相同。词库还在准备时，数字键盘的长按按点按处理。
+@@ -605 +605 @@ Windows 的悬浮工具栏、屏幕键盘、手写和语音窗口主题不单列
+-| 退格手势 | 长按；左滑 | 连删；清空组合或删一字 |
++| 退格手势 | 长按；左滑 | 连删；组字中清空组合，否则不动 |
+diff --git a/docs/features/toolbar-and-keyboard.md b/docs/features/toolbar-and-keyboard.md
+index f720adce2..934c6ad15 100644
+--- a/docs/features/toolbar-and-keyboard.md
++++ b/docs/features/toolbar-and-keyboard.md
+@@ -32 +32 @@
+-8. 选中项是键盘高亮的那一项，没有高亮时是首项；「选中候选文字颜色」跟着选中项。高亮项画底色；打开「选中候选底色」后没有高亮时首项画底色，任何时候只有一项带底色（手指按住的那一项另算）。
++8. 选中项是键盘高亮的那一项，没有高亮时是首项；「选中候选文字颜色」跟着选中项。高亮项画底色；打开「选中候选底色」后没有高亮时首项画底色，任何时候只有一项带底色（手指按住的那一项另算）。没设过候选文字颜色时，选中项的字用主题强调色；强调色在候选条上对比度不足 3 时仍用候选文字色。
+@@ -34 +34,3 @@
+-10. 系统字号放大时序号与注释保持默认大小。候选字可以放大到不压住注释、不小于默认字号为止，注释开着时同一排的汉字候选一样大，释义晚到也不变；含拉丁字母的候选上限更低，约 21dp，不影响同排汉字；展开格子的页码不随系统字号放大；序号显示时，大于或小于默认字号的格子两侧为序号留出位置。默认字号下的排版不变。展开的候选格子同样处理。
++10. 候选之间不画分隔线，靠间距分开。每格的点按范围是整个顶行高、相邻两格相接；只有一页时最后一格到展开键为止也相接。
++11. 展开候选时顶行不出现，拼写小条保留，展开网格占顶行加按键区的高度，输入法窗口高度不变。横屏时同样加上顶行。
++12. 系统字号放大时序号与注释保持默认大小。候选字可以放大到不压住注释、不小于默认字号为止，注释开着时同一排的汉字候选一样大，释义晚到也不变；含拉丁字母的候选上限更低，约 21dp，不影响同排汉字；展开格子的页码不随系统字号放大；序号显示时，大于或小于默认字号的格子两侧为序号留出位置。默认字号下的排版不变。展开的候选格子同样处理。
+@@ -41 +43,6 @@
+-4. 长按空格不弹菜单。语音输入已开启、权限与服务都就绪且没有在组字时，按住录音，松手结束，手势取消时丢弃；录音期间空格滑动不移光标。其余情况长按什么也不做，松手不上空格。中英切换在语言键，剪贴板、表情、符号、设置与收起键盘在功能菜单。
++4. 组字中按住删除键，删到组字清空就停；抬手再按才删正文。没在组字时按住照常连删。
++5. 长按字母弹一排备选，默认项在手指正上方：键角印的字符，其次大写，再是带音标的字母。松手上屏默认项，手指移出 8dp 后按位置换项。九键 2 到 9 默认是数字。键角没有字符时默认大写。键角自定义过的按自定义字符。14、18 键的组合键没有备选。
++6. 长按逗号键直接开表情面板。长按句号键弹一排常用标点（？！，、：；…… —— “” （）《），手指滑选、松手上屏。日语键盘的「、」「。」长按弹日语标点。
++7. 按键气泡比键面宽、高，整个在键的上方，首行放不下 60dp 时压低到贴住顶行上沿，不被切掉。首行左侧几个键的气泡在按住与停留期间会盖住顶行的候选。
++8. `?123` 打开数字与常用符号页：上面一行 1～0，下面是常用符号与标点，中文标点状态出中文标点。页上「符」开完整符号面板，「字母」回原键盘。打完数字留在这页；换输入框回字母键盘。页的高度与进来前的键盘相同。注音键盘的「符」键仍直接开符号面板。
++9. 长按空格不弹菜单。语音输入已开启、权限与服务都就绪且没有在组字时，按住录音，松手结束，手势取消时丢弃；录音期间空格滑动不移光标。其余情况长按什么也不做，松手不上空格。中英切换在语言键，剪贴板、表情、符号、设置与收起键盘在功能菜单。
+@@ -345,0 +353,2 @@
++组字中左滑退格清空整段组字；没在组字时左滑什么也不做。
++
+@@ -391 +400 @@
+-2. 展开候选没有顶行：左列是单字开关和页码，右列四等分为收起、删除、上一页、下一页。行数按高度取，每行不低于 43.5dp；列数按宽度取，每格不小于竖屏按所设列数分出的宽度。竖屏仍是 264dp。
++2. 展开候选没有顶行：左列是单字开关和页码，右列四等分为收起、删除、上一页、下一页。行数按高度取，每行不低于 43.5dp；列数按宽度取，每格不小于竖屏按所设列数分出的宽度。竖屏高度见〈候选条排版〉第 11 条。
+diff --git a/docs/features/unified-panel.md b/docs/features/unified-panel.md
+index 10212d400..a74a1c247 100644
+--- a/docs/features/unified-panel.md
++++ b/docs/features/unified-panel.md
+@@ -27,3 +27,3 @@
+-| 工具栏「表情」、菜单「表情」、长按菜单「表情」、长按回车 | 表情的第一个分类 |
+-| 菜单「符号」、长按菜单「符号」、长按九键 `1`、键盘上的符号键 | 符号的第一个分组 |
+-| 工具栏「剪贴板」、菜单「剪贴板」、长按菜单「剪贴板」 | 剪贴板 |
++| 工具栏「表情」、菜单「表情」、长按回车、长按逗号 | 表情的第一个分类 |
++| 菜单「符号」、长按九键 `1`、数字页与注音键盘的「符」键 | 符号的第一个分组 |
++| 工具栏「剪贴板」、菜单「剪贴板」 | 剪贴板 |
+diff --git a/tests/e2e/cases.py b/tests/e2e/cases.py
+index c8577a764..ac5551b73 100644
+--- a/tests/e2e/cases.py
++++ b/tests/e2e/cases.py
+@@ -114,2 +114,3 @@ CASES = [
+-         ("key", "symbols"), ("wait_text", "ABC"), ("shot", "symbols"), ("tap_text", "ABC"),
+-         ("wait_gone", "panel_container"),
++         ("key", "symbols"), ("layout", "numpage"), ("shot", "numbers"), ("key", "full"),
++         ("wait_text", "ABC"), ("shot", "symbols"), ("tap_text", "ABC"),
++         ("wait_gone", "panel_container"), ("key", "letters"), ("layout", "qwerty"),
+@@ -141,5 +142,5 @@ CASES = [
+-    case("longpress-letter-default", ("hold_key", "a"), expect("A", "")),
+-    case("longpress-letter-slide", ("alternate", "a", 11, 1), expect("â", ""), known_fail=ALT_POPUP),
+-    case("longpress-comma-menu", ("hold_key", ","), ("wait_text", "快捷短语"), ("shot", "menu"),
+-         ("tap_text", "符号"), ("wait_view", "panel_container"), expect("", "")),
+-    case("longpress-period-menu", ("hold_key", "."), ("wait_text", "剪贴板"), ("shot", "menu")),
++    case("longpress-letter-default", ("hold_key", "a"), expect("@", "")),
++    case("longpress-letter-slide", ("alternate", "a", 12, 2), expect("â", ""), known_fail=ALT_POPUP),
++    case("longpress-comma-emoji", ("hold_key", ","), ("wait_view", "panel_container"), ("wait_text", "ABC"),
++         ("shot", "emoji"), expect("", "")),
++    case("longpress-period-marks", ("hold_key", "."), expect("？", "")),
+diff --git a/tests/e2e/keyboard.py b/tests/e2e/keyboard.py
+index 307278c24..406b7869f 100644
+--- a/tests/e2e/keyboard.py
++++ b/tests/e2e/keyboard.py
+@@ -50 +50,8 @@ K18 = _grouped("q we rt y u io p", "a sd fg h jk l", "z xc v bn m")
+-LAYOUTS = {"qwerty": QWERTY, "nine": NINE, "zhuyin": ZHUYIN, "k14": K14, "k18": K18, "number": NUMBER}
++NUMBER_PAGE = [
++    _chars("1234567890"),
++    _chars("-/:;()$@\"#"),
++    [("full", 1.5)] + _chars(".,\\?!") + [("dot", 1.0), ("delete", 1.5)],
++    [("letters", 1.5), ("+", 1.0), ("space", 4.0), ("=", 1.0), ("%", 1.0), ("enter", 1.5)],
++]
++
++LAYOUTS = {"numpage": NUMBER_PAGE, "qwerty": QWERTY, "nine": NINE, "zhuyin": ZHUYIN, "k14": K14, "k18": K18, "number": NUMBER}
+@@ -75,0 +83,11 @@ def key_rects(layout, bounds, density):
++    if layout == "numpage":
++        side, hgap, vgap = dp(5), dp(4), dp(12)
++        row_height = (usable - vgap * (len(rows) - 1)) / len(rows)
++        for r, row in enumerate(rows):
++            inner = width - side * 2 - hgap * (len(row) - 1)
++            total = sum(w for _, w in row)
++            x, y = side, r * (row_height + vgap)
++            for name, weight in row:
++                out[name] = (x0 + x, y0 + y, x0 + x + inner * weight / total, y0 + y + row_height)
++                x += inner * weight / total + hgap
++        return out
+@@ -117,4 +135,4 @@ def alt_point(overlay, key, density, count, index):
+-    columns = min(count, 6)
+-    rows = (count + columns - 1) // columns
+-    cell, pad = 42 * density, 4 * density
+-    width, height = columns * cell + pad * 2, rows * cell + pad * 2
++    def dp(value):
++        return round(value * density)
++
++    pad = dp(4)
+@@ -122,5 +140,15 @@ def alt_point(overlay, key, density, count, index):
+-    key_center = (key[0] + key[2]) / 2 - overlay[0]
+-    left = max(pad, min(overlay_width - width - pad, round(key_center - width / 2)))
+-    top = round(key[1] - overlay[1]) - height - pad
+-    if top < 0:
+-        top = min(overlay[3] - overlay[1] - height, round(key[3] - overlay[1]) + pad)
++    room = overlay_width - pad * 4
++    columns = min(count, max(1, room // dp(33)))
++    rows = (count + columns - 1) // columns
++    cell_width, cell_height = min(dp(42), room // columns), dp(42)
++    width, height = columns * cell_width + pad * 2, rows * cell_height + pad * 2
++    center = (key[0] + key[2]) / 2 - overlay[0]
++    right_half = center * 2 > overlay_width
++    preferred = columns - 1 if right_half else 0
++    left = max(pad, min(overlay_width - width - pad, round(center - cell_width * (preferred + 0.5)) - pad))
++    top = max(0, round(key[1] - overlay[1]) - height - pad)
++    under = max(0, min(columns - 1, int((center - left - pad) // cell_width)))
++    if right_half:
++        order = list(range(under, -1, -1)) + list(range(under + 1, columns))
++    else:
++        order = list(range(under, columns)) + list(range(under - 1, -1, -1))
+@@ -128,2 +156,2 @@ def alt_point(overlay, key, density, count, index):
+-    return (overlay[0] + left + pad + (column + 0.5) * cell,
+-            overlay[1] + max(0, top) + pad + (row + 0.5) * cell)
++    return (overlay[0] + left + pad + (order[column] + 0.5) * cell_width,
++            overlay[1] + top + pad + (rows - 1 - row + 0.5) * cell_height)

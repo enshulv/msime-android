@@ -16,6 +16,11 @@ class KeyAlternatives(val labels: Array<String>, val action: (String) -> KeyActi
 
         private val CHINESE_COMPANIONS = mapOf("$" to "￥", "`" to "·")
 
+        fun marks(marks: List<Char>, face: (Char) -> String): KeyAlternatives {
+            val faces = marks.map(face)
+            return KeyAlternatives(faces.toTypedArray()) { chosen -> KeyAction.Punctuation(marks[faces.indexOf(chosen)]) }
+        }
+
         fun of(
             action: KeyAction,
             alternates: List<String> = emptyList(),
@@ -34,8 +39,11 @@ class KeyAlternatives(val labels: Array<String>, val action: (String) -> KeyActi
 
         private fun letter(preset: Array<String>?, printed: String, chinese: Boolean): KeyAlternatives? {
             if (preset == null) return null
-            val mark = printed.takeIf { (ChineseMarks.ascii(it) != null || it == "$") && it !in preset }
-            val offered = preset.asList() + listOfNotNull(mark)
+            val first = listOfNotNull(
+                printed.takeIf { it.isNotEmpty() },
+                preset.firstOrNull { it.length == 1 && it[0].isUpperCase() }
+            )
+            val offered = first + preset.filterNot { it in first }
             val companions = if (chinese) offered.mapNotNull(CHINESE_COMPANIONS::get) else emptyList()
             return literals((offered + companions).toTypedArray())
         }
@@ -49,7 +57,7 @@ class KeyAlternatives(val labels: Array<String>, val action: (String) -> KeyActi
             val index = NINE_KEY_DIGITS.indexOf(digit)
             if (index < 0) return null
             val letters = NINE_KEY_LETTERS[index].map(Char::toString)
-            return KeyAlternatives((letters + digit.toString()).toTypedArray()) { label ->
+            return KeyAlternatives((listOf(digit.toString()) + letters).toTypedArray()) { label ->
                 if (label in letters) KeyAction.Letter(label.single()) else KeyAction.Literal(label)
             }
         }

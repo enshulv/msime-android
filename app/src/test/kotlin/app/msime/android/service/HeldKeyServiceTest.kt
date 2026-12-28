@@ -175,7 +175,7 @@ class HeldKeyServiceTest {
     }
 
     @Test
-    fun theHeldSymbolsKeyOpensTheSymbols() = assertHoldIsATap(KeyAction.Symbols, chosen(SettingsStore.KEYBOARD_26))
+    fun theHeldSymbolsKeyOpensTheSymbols() = assertHoldIsATap(KeyAction.NumberPage, chosen(SettingsStore.KEYBOARD_26))
 
     @Test
     fun theSpaceOfAFieldKeypadHeldWhileTheDictionaryLoadsIsTyped() {
@@ -204,7 +204,7 @@ class HeldKeyServiceTest {
         }
         Thread.getAllStackTraces().keys.filter { it.name == "msime-init" }.forEach { it.join(30_000) }
         shadowOf(Looper.getMainLooper()).idle()
-        assertTrue(expected, expected.endsWith("A"))
+        assertTrue(expected, expected.endsWith("@"))
         assertEquals(expected, keyboard.screen)
     }
 

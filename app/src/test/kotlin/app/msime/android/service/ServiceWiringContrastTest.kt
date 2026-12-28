@@ -267,8 +267,8 @@ class ServiceWiringContrastTest {
                 "ng=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 2",
             "Punctuation(ascii=,) tap: screen=， raw= shown=toolbar+keys layout=qwerty shift=f" +
                 "alse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ，",
-            "Punctuation(ascii=,) long: screen= raw= shown=toolbar+keys layout=qwerty shift=f" +
-                "alse lang=0 popup=表情,符号,剪贴板,快捷短语 panelText=菜单,收起,最近使用,表情 edits=",
+            "Punctuation(ascii=,) long: screen= raw= shown=toolbar+panel layout=qwerty shift=false l" +
+                "ang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Punctuation(ascii=,) left: screen=， raw= shown=toolbar+keys layout=qwerty shift=" +
                 "false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ，",
             "Punctuation(ascii=,) right: screen=， raw= shown=toolbar+keys layout=qwerty shift" +
@@ -277,9 +277,8 @@ class ServiceWiringContrastTest {
                 "lse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ，",
             "Punctuation(ascii=.) tap: screen=。 raw= shown=toolbar+keys layout=qwerty shift=f" +
                 "alse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 。",
-            "Punctuation(ascii=.) long: screen= raw= shown=toolbar+keys layout=qwerty shift=f" +
-                "alse lang=0 popup=、,？,！,：,；,……,——,·,《,》,“”,（,）,符号,表情,剪贴板 panelText=菜单,收起,最近使用,表情" +
-                " edits=",
+            "Punctuation(ascii=.) long: screen= raw= shown=toolbar+keys layout=qwerty shift=false la" +
+                "ng=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Punctuation(ascii=.) left: screen=。 raw= shown=toolbar+keys layout=qwerty shift=" +
                 "false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 。",
             "Punctuation(ascii=.) right: screen=。 raw= shown=toolbar+keys layout=qwerty shift" +
@@ -369,7 +368,7 @@ class ServiceWiringContrastTest {
             "Space tap: screen=  raw= shown=toolbar+keys layout=qwerty shift=false lang=0 pop" +
                 "up= panelText=菜单,收起,最近使用,表情 edits=commitText  ",
             "Space long: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 pop" +
-                "up=切换为英文,剪贴板,表情,符号,收起键盘,设置 panelText=菜单,收起,最近使用,表情 edits=",
+                "up= panelText=菜单,收起,最近使用,表情 edits=",
             "Space left: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 pop" +
                 "up= panelText=菜单,收起,最近使用,表情 edits=key 21",
             "Space right: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 po" +
@@ -380,8 +379,8 @@ class ServiceWiringContrastTest {
                 "up= panelText=菜单,收起,最近使用,表情 edits=key 67",
             "Delete long: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 po" +
                 "pup= panelText=菜单,收起,最近使用,表情 edits=",
-            "Delete left: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 po" +
-                "pup= panelText=菜单,收起,最近使用,表情 edits=key 67",
+            "Delete left: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 popup= pa" +
+                "nelText=菜单,收起,最近使用,表情 edits=",
             "Delete right: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 p" +
                 "opup= panelText=菜单,收起,最近使用,表情 edits=key 67",
             "Delete up: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 popu" +
@@ -460,8 +459,8 @@ class ServiceWiringContrastTest {
                 "ang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你2",
             "Punctuation(ascii=,) tap: screen=你， raw= shown=toolbar+keys layout=qwerty shift=" +
                 "false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你，",
-            "Punctuation(ascii=,) long: screen=ni raw=ni shown=chip+bar+keys layout=qwerty sh" +
-                "ift=false lang=0 popup=表情,符号,剪贴板,快捷短语 panelText=菜单,收起,最近使用,表情 edits=",
+            "Punctuation(ascii=,) long: screen=ni raw=ni shown=toolbar+panel layout=qwerty shift=fal" +
+                "se lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Punctuation(ascii=,) left: screen=你， raw= shown=toolbar+keys layout=qwerty shift" +
                 "=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你，",
             "Punctuation(ascii=,) right: screen=你， raw= shown=toolbar+keys layout=qwerty shif" +
@@ -470,9 +469,8 @@ class ServiceWiringContrastTest {
                 "alse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你，",
             "Punctuation(ascii=.) tap: screen=你。 raw= shown=toolbar+keys layout=qwerty shift=" +
                 "false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你。",
-            "Punctuation(ascii=.) long: screen=ni raw=ni shown=chip+bar+keys layout=qwerty sh" +
-                "ift=false lang=0 popup=、,？,！,：,；,……,——,·,《,》,“”,（,）,符号,表情,剪贴板 panelText=菜单,收起,最近" +
-                "使用,表情 edits=",
+            "Punctuation(ascii=.) long: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=fal" +
+                "se lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Punctuation(ascii=.) left: screen=你。 raw= shown=toolbar+keys layout=qwerty shift" +
                 "=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你。",
             "Punctuation(ascii=.) right: screen=你。 raw= shown=toolbar+keys layout=qwerty shif" +
@@ -562,7 +560,7 @@ class ServiceWiringContrastTest {
             "Space tap: screen=你 raw= shown=toolbar+keys layout=qwerty shift=false lang=0 pop" +
                 "up= panelText=菜单,收起,最近使用,表情 edits=commitText 你",
             "Space long: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=false lang=" +
-                "0 popup=切换为英文,剪贴板,表情,符号,收起键盘,设置 panelText=菜单,收起,最近使用,表情 edits=",
+                "0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Space left: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=false lang=" +
                 "0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Space right: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=false lang" +
@@ -653,8 +651,8 @@ class ServiceWiringContrastTest {
                 "ng=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 2",
             "Punctuation(ascii=,) tap: screen=、 raw= shown=toolbar+keys layout=qwerty shift=f" +
                 "alse lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 、",
-            "Punctuation(ascii=,) long: screen= raw= shown=toolbar+keys layout=qwerty shift=f" +
-                "alse lang=2 popup=？,！,「,」,・,〜 panelText=菜单,收起,最近使用,表情 edits=",
+            "Punctuation(ascii=,) long: screen= raw= shown=toolbar+panel layout=qwerty shift=false l" +
+                "ang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Punctuation(ascii=,) left: screen=、 raw= shown=toolbar+keys layout=qwerty shift=" +
                 "false lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 、",
             "Punctuation(ascii=,) right: screen=、 raw= shown=toolbar+keys layout=qwerty shift" +
@@ -663,8 +661,8 @@ class ServiceWiringContrastTest {
                 "lse lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 、",
             "Punctuation(ascii=.) tap: screen=。 raw= shown=toolbar+keys layout=qwerty shift=f" +
                 "alse lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 。",
-            "Punctuation(ascii=.) long: screen= raw= shown=toolbar+keys layout=qwerty shift=f" +
-                "alse lang=2 popup=？,！,「,」,・,〜 panelText=菜单,收起,最近使用,表情 edits=",
+            "Punctuation(ascii=.) long: screen= raw= shown=toolbar+keys layout=qwerty shift=false la" +
+                "ng=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Punctuation(ascii=.) left: screen=。 raw= shown=toolbar+keys layout=qwerty shift=" +
                 "false lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 。",
             "Punctuation(ascii=.) right: screen=。 raw= shown=toolbar+keys layout=qwerty shift" +
@@ -753,8 +751,8 @@ class ServiceWiringContrastTest {
                 " popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Space tap: screen=  raw= shown=toolbar+keys layout=qwerty shift=false lang=2 pop" +
                 "up= panelText=菜单,收起,最近使用,表情 edits=commitText  ",
-            "Space long: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2 pop" +
-                "up=切换为中文,剪贴板,表情,符号,收起键盘,设置 panelText=菜单,收起,最近使用,表情 edits=",
+            "Space long: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2 popup= pan" +
+                "elText=菜单,收起,最近使用,表情 edits=",
             "Space left: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2 pop" +
                 "up= panelText=菜单,收起,最近使用,表情 edits=key 21",
             "Space right: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2 po" +
@@ -765,8 +763,8 @@ class ServiceWiringContrastTest {
                 "up= panelText=菜单,收起,最近使用,表情 edits=key 67",
             "Delete long: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2 po" +
                 "pup= panelText=菜单,收起,最近使用,表情 edits=",
-            "Delete left: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2 po" +
-                "pup= panelText=菜单,收起,最近使用,表情 edits=key 67",
+            "Delete left: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2 popup= pa" +
+                "nelText=菜单,收起,最近使用,表情 edits=",
             "Delete right: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2 p" +
                 "opup= panelText=菜单,收起,最近使用,表情 edits=key 67",
             "Delete up: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2 popu" +
@@ -879,8 +877,8 @@ class ServiceWiringContrastTest {
                 "opup= panelText=菜单,收起,最近使用,表情 edits="
         )
         val LIFE_EXPANDED = listOf(
-            "opened: screen=ni raw=ni shown=toolbar+expanded layout=qwerty shift=false lang=0" +
-                " popup= panelText=菜单,收起,最近使用,表情 edits=",
+            "opened: screen=ni raw=ni shown=chip+expanded layout=qwerty shift=false lang=0 popup= pa" +
+                "nelText=菜单,收起,最近使用,表情 edits=",
             "finish view: screen=ni raw= shown=chip+bar+keys layout=qwerty shift=false lang=0" +
                 " popup= panelText=菜单,收起,最近使用,表情 edits=",
             "start view restarting: screen=ni raw= shown=toolbar+keys layout=qwerty shift=fal" +
@@ -889,8 +887,8 @@ class ServiceWiringContrastTest {
                 "opup= panelText=菜单,收起,最近使用,表情 edits=",
             "start input: screen=ninini raw= shown=toolbar+keys layout=qwerty shift=false lang=" +
                 "0 popup= panelText=菜单,收起,最近使用,表情 edits=",
-            "trim memory: screen=nininini raw=ni shown=toolbar+expanded layout=qwerty shift=fal" +
-                "se lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+            "trim memory: screen=nininini raw=ni shown=chip+expanded layout=qwerty shift=false lang=" +
+                "0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "configuration: screen=nininini raw= shown=toolbar+keys layout=qwerty shift=false lang=0 po" +
                 "pup= panelText=菜单,收起,最近使用,表情 edits=",
             "selection moved: screen=nininini raw= shown=toolbar+keys layout=qwerty shift=false lang=0 " +
