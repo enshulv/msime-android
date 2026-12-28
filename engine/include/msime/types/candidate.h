@@ -33,6 +33,7 @@ struct Candidate {
     bool added = false;
     bool beyond_typed = false;
     bool spelled_out = false;
+    bool composed = false;
 };
 
 static_assert(!std::is_aggregate_v<Candidate>, "a Candidate is filled member by member, never by position");

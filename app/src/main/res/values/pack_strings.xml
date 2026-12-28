@@ -2,7 +2,6 @@
 <resources>
     <string name="packs_title">我的插件</string>
     <string name="packs_summary">导入和管理插件包</string>
-    <string name="section_packs_entry">插件</string>
     <string name="packs_import">导入插件包</string>
     <string name="packs_import_hint">选一个 .zip 文件</string>
     <string name="packs_empty">还没有插件包</string>

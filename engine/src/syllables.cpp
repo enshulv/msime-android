@@ -3,6 +3,8 @@
 #include "msime/utf8.h"
 
 #include <algorithm>
+#include <optional>
+#include <tuple>
 #include <unordered_map>
 #include <utility>
 
@@ -268,6 +270,92 @@ Segments split_partial_input(const std::string &pinyin, std::string *tail) {
     }
     if (tail) *tail = pinyin;
     return {};
+}
+
+namespace {
+
+struct LooseCost {
+    size_t stray = 0;
+    size_t unfinished = 0;
+    size_t pieces = 0;
+
+    bool operator<(const LooseCost &other) const {
+        return std::tie(stray, unfinished, pieces) < std::tie(other.stray, other.unfinished, other.pieces);
+    }
+};
+
+struct LooseState {
+    LooseCost cost;
+    std::vector<LooseCut> cuts;
+};
+
+bool starts_as_initial(char ch) {
+    return ch >= 'a' && ch <= 'z' && std::string_view("aeiouv").find(ch) == std::string_view::npos;
+}
+
+std::optional<LoosePiece::Kind> loose_kind(std::string_view piece, bool closes_chunk) {
+    const bool voiced = piece.find_first_of("aeiouv") != std::string_view::npos;
+    if (voiced && is_complete_syllable(piece)) return LoosePiece::Kind::Syllable;
+    const bool initial =
+        (piece.size() == 1 && starts_as_initial(piece.front())) || piece == "zh" || piece == "ch" || piece == "sh";
+    if (initial) return LoosePiece::Kind::Initial;
+    if (closes_chunk && is_pinyin_prefix(piece)) return LoosePiece::Kind::Unfinished;
+    return std::nullopt;
+}
+
+} // namespace
+
+std::vector<LooseCut> loose_segmentations(std::string_view input, size_t limit) {
+    constexpr size_t kLongest = 6;
+    const size_t length = input.size();
+    std::vector<std::optional<LooseState>> states(length + 1);
+    states[0] = LooseState{{}, {LooseCut{}}};
+    const auto reach = [&](size_t at, const LooseState &from, const LoosePiece *piece) {
+        LooseCost cost = from.cost;
+        if (piece) {
+            ++cost.pieces;
+            cost.stray += piece->kind == LoosePiece::Kind::Stray ? 1 : 0;
+            const bool unfinished =
+                piece->kind == LoosePiece::Kind::Initial || piece->kind == LoosePiece::Kind::Unfinished;
+            cost.unfinished += unfinished ? 1 : 0;
+        }
+        std::optional<LooseState> &held = states[at];
+        if (held && held->cost < cost) return;
+        if (!held || cost < held->cost) held = LooseState{cost, {}};
+        for (const LooseCut &cut : from.cuts) {
+            if (held->cuts.size() >= limit) break;
+            held->cuts.push_back(cut);
+            LooseCut &extended = held->cuts.back();
+            if (piece)
+                extended.push_back(*piece);
+            else if (!extended.empty())
+                extended.back().end = at;
+        }
+    };
+    for (size_t at = 0; at < length; ++at) {
+        if (!states[at]) continue;
+        const LooseState &from = *states[at];
+        if (input[at] == '\'') {
+            reach(at + 1, from, nullptr);
+            continue;
+        }
+        bool read = false;
+        for (size_t size = std::min(kLongest, length - at); size > 0; --size) {
+            const std::string_view text = input.substr(at, size);
+            if (text.find('\'') != std::string_view::npos) continue;
+            const bool closes = at + size == length || input[at + size] == '\'';
+            const auto kind = loose_kind(text, closes);
+            if (!kind) continue;
+            const LoosePiece piece{std::string(text), *kind, at + size};
+            reach(at + size, from, &piece);
+            read = true;
+        }
+        if (read) continue;
+        const LoosePiece stray{std::string(1, input[at]), LoosePiece::Kind::Stray, at + 1};
+        reach(at + 1, from, &stray);
+    }
+    if (!states[length]) return {};
+    return std::move(states[length]->cuts);
 }
 
 } // namespace msime

@@ -29,10 +29,12 @@ class ColumnFrameTest {
         frame.layout(0, 0, frame.measuredWidth, frame.measuredHeight)
     }
 
-    private fun leftmostKey(): Float {
+    private fun cells(): List<List<RectF>> {
         val field = KeyboardView::class.java.getDeclaredField("keyRects").also { it.isAccessible = true }
-        return (field.get(keyboard) as List<*>).flatMap { it as List<*> }.minOf { (it as RectF).left }
+        return (field.get(keyboard) as List<*>).map { row -> (row as List<*>).map { it as RectF } }
     }
+
+    private fun leftmostKey(): Float = cells().flatten().minOf { it.left }
 
     @Test
     fun theColumnTakesItsWidthFromTheKeysAndNotFromTheHeight() {
@@ -43,9 +45,20 @@ class ColumnFrameTest {
         frame.showsColumn = true
         lay()
         assertEquals(height, frame.measuredHeight)
-        assertEquals(150, column.width)
-        assertEquals(height, column.height)
-        assertTrue(leftmostKey() >= 150f)
+        assertEquals(150, column.right)
+        assertTrue("${column.height} of $height", column.height in height / 2 until height * 3 / 4)
+    }
+
+    @Test
+    fun theColumnStandsBesideThreeRowsAndTheBottomRowRunsUnderIt() {
+        keyboard.setLayout(KeyboardLayout.NINE_KEY)
+        frame.showsColumn = true
+        lay()
+        val cells = cells()
+        cells.dropLast(1).forEach { row -> assertTrue("${row.first()}", row.first().left >= 150f) }
+        assertTrue("${cells.last().first()}", cells.last().first().left < 150f)
+        assertTrue("${column.bottom} over ${cells.last().first().top}", column.bottom <= cells.last().first().top)
+        assertTrue("${column.top}", column.top <= cells.first().first().top + 10f)
     }
 
     @Test

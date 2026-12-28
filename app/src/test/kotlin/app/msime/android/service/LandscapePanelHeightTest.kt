@@ -98,9 +98,9 @@ class LandscapePanelHeightTest {
 
     @Test
     @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h891dp-mdpi")
-    fun theUprightPanelKeepsItsOwnHeight() {
+    fun theUprightPanelIsAsTallAsTheKeyboardToo() {
         val (keyboard, panel) = heightsWith(SettingsStore.KEYBOARD_26, 411)
         assertTrue("$keyboard", keyboard in 1 until 300)
-        assertEquals(300, panel)
+        assertEquals(keyboard, panel)
     }
 }
