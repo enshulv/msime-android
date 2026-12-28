@@ -118,7 +118,10 @@
                 android:value="data" />
             <meta-data
                 android:name="app.msime.android.settings.SECTION"
-                android:resource="@string/section_backup_entry" />
+                android:resource="@string/entry_section_privacy" />
+            <meta-data
+                android:name="app.msime.android.settings.ORDER"
+                android:value="70" />
         </activity>
 
         <receiver
@@ -152,7 +155,10 @@
                 android:value="data" />
             <meta-data
                 android:name="app.msime.android.settings.SECTION"
-                android:resource="@string/section_dictionary_entry" />
+                android:resource="@string/entry_section_dictionaries" />
+            <meta-data
+                android:name="app.msime.android.settings.ORDER"
+                android:value="-40" />
         </activity>
 
         <activity
@@ -168,7 +174,10 @@
                 android:value="about" />
             <meta-data
                 android:name="app.msime.android.settings.SECTION"
-                android:resource="@string/section_about_entry" />
+                android:resource="@string/entry_section_about" />
+            <meta-data
+                android:name="app.msime.android.settings.ORDER"
+                android:value="10" />
         </activity>
 
         <activity
@@ -184,7 +193,10 @@
                 android:value="data" />
             <meta-data
                 android:name="app.msime.android.settings.SECTION"
-                android:resource="@string/statistics_title" />
+                android:resource="@string/entry_section_privacy" />
+            <meta-data
+                android:name="app.msime.android.settings.ORDER"
+                android:value="60" />
         </activity>
 
         <activity
@@ -201,7 +213,10 @@
                 android:value="data" />
             <meta-data
                 android:name="app.msime.android.settings.SECTION"
-                android:resource="@string/resources_title" />
+                android:resource="@string/entry_section_dictionaries" />
+            <meta-data
+                android:name="app.msime.android.settings.ORDER"
+                android:value="-10" />
         </activity>
 
         <activity-alias
@@ -219,7 +234,13 @@
                 android:value="language" />
             <meta-data
                 android:name="app.msime.android.settings.SECTION"
-                android:resource="@string/section_japanese_entry" />
+                android:resource="@string/entry_section_schema" />
+            <meta-data
+                android:name="app.msime.android.settings.ORDER"
+                android:value="50" />
+            <meta-data
+                android:name="app.msime.android.settings.LEVEL"
+                android:value="advanced" />
         </activity-alias>
 
         <activity
@@ -235,7 +256,13 @@
                 android:value="data" />
             <meta-data
                 android:name="app.msime.android.settings.SECTION"
-                android:resource="@string/diagnostic_log_title" />
+                android:resource="@string/entry_section_addons" />
+            <meta-data
+                android:name="app.msime.android.settings.ORDER"
+                android:value="40" />
+            <meta-data
+                android:name="app.msime.android.settings.LEVEL"
+                android:value="advanced" />
         </activity>
 
         <activity
@@ -250,10 +277,16 @@
                 android:value="language" />
             <meta-data
                 android:name="app.msime.android.settings.SECTION"
-                android:value="Vim" />
+                android:resource="@string/entry_section_schema" />
             <meta-data
                 android:name="app.msime.android.settings.SYNONYMS"
                 android:value="vim" />
+            <meta-data
+                android:name="app.msime.android.settings.ORDER"
+                android:value="70" />
+            <meta-data
+                android:name="app.msime.android.settings.LEVEL"
+                android:value="advanced" />
         </activity>
 
         <activity
@@ -269,10 +302,13 @@
                 android:value="keyboard" />
             <meta-data
                 android:name="app.msime.android.settings.SECTION"
-                android:resource="@string/section_toolbar_entry" />
+                android:resource="@string/entry_section_gestures" />
             <meta-data
                 android:name="app.msime.android.settings.SYNONYMS"
                 android:resource="@string/synonyms_one_handed" />
+            <meta-data
+                android:name="app.msime.android.settings.ORDER"
+                android:value="70" />
         </activity>
 
         <activity
@@ -288,7 +324,13 @@
                 android:value="online" />
             <meta-data
                 android:name="app.msime.android.settings.SECTION"
-                android:resource="@string/section_credentials_entry" />
+                android:resource="@string/entry_section_network" />
+            <meta-data
+                android:name="app.msime.android.settings.ORDER"
+                android:value="170" />
+            <meta-data
+                android:name="app.msime.android.settings.LEVEL"
+                android:value="advanced" />
         </activity>
 
         <activity
@@ -304,7 +346,13 @@
                 android:value="keyboard" />
             <meta-data
                 android:name="app.msime.android.settings.SECTION"
-                android:resource="@string/section_gestures_entry" />
+                android:resource="@string/entry_section_keys" />
+            <meta-data
+                android:name="app.msime.android.settings.ORDER"
+                android:value="80" />
+            <meta-data
+                android:name="app.msime.android.settings.LEVEL"
+                android:value="advanced" />
         </activity>
 
         <activity
@@ -320,7 +368,13 @@
                 android:value="data" />
             <meta-data
                 android:name="app.msime.android.settings.SECTION"
-                android:resource="@string/section_dictionary_entry" />
+                android:resource="@string/entry_section_addons" />
+            <meta-data
+                android:name="app.msime.android.settings.ORDER"
+                android:value="30" />
+            <meta-data
+                android:name="app.msime.android.settings.LEVEL"
+                android:value="advanced" />
         </activity>
 
         <activity
@@ -336,7 +390,10 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
             <meta-data android:name="app.msime.android.settings.PAGE" android:value="online" />
-            <meta-data android:name="app.msime.android.settings.SECTION" android:resource="@string/section_ai_entry" />
+            <meta-data android:name="app.msime.android.settings.SECTION" android:resource="@string/entry_section_online" />
+            <meta-data
+                android:name="app.msime.android.settings.ORDER"
+                android:value="30" />
         </activity>
 
         <activity
@@ -352,10 +409,13 @@
                 android:value="appearance" />
             <meta-data
                 android:name="app.msime.android.settings.SECTION"
-                android:resource="@string/section_skins_entry" />
+                android:resource="@string/entry_section_theme" />
             <meta-data
                 android:name="app.msime.android.settings.SYNONYMS"
                 android:resource="@string/synonyms_skins" />
+            <meta-data
+                android:name="app.msime.android.settings.ORDER"
+                android:value="30" />
         </activity>
 
         <activity
@@ -371,10 +431,16 @@
                 android:value="language" />
             <meta-data
                 android:name="app.msime.android.settings.SECTION"
-                android:resource="@string/section_schema_entry" />
+                android:resource="@string/entry_section_schema" />
             <meta-data
                 android:name="app.msime.android.settings.SYNONYMS"
                 android:resource="@string/synonyms_layouts" />
+            <meta-data
+                android:name="app.msime.android.settings.ORDER"
+                android:value="60" />
+            <meta-data
+                android:name="app.msime.android.settings.LEVEL"
+                android:value="advanced" />
         </activity>
 
         <activity
@@ -395,13 +461,16 @@
                 android:value="language" />
             <meta-data
                 android:name="app.msime.android.settings.SECTION"
-                android:resource="@string/section_helpcode_entry" />
-            <meta-data
-                android:name="app.msime.android.settings.ORDER"
-                android:value="405" />
+                android:resource="@string/entry_section_helpcode" />
             <meta-data
                 android:name="app.msime.android.settings.SYNONYMS"
                 android:resource="@string/synonyms_tables" />
+            <meta-data
+                android:name="app.msime.android.settings.ORDER"
+                android:value="280" />
+            <meta-data
+                android:name="app.msime.android.settings.LEVEL"
+                android:value="advanced" />
         </activity>
 
         <activity
@@ -413,7 +482,13 @@
                 <action android:name="app.msime.android.action.SETTINGS_ENTRY" />
             </intent-filter>
             <meta-data android:name="app.msime.android.settings.PAGE" android:value="data" />
-            <meta-data android:name="app.msime.android.settings.SECTION" android:resource="@string/section_packs_entry" />
+            <meta-data android:name="app.msime.android.settings.SECTION" android:resource="@string/entry_section_addons" />
+            <meta-data
+                android:name="app.msime.android.settings.ORDER"
+                android:value="20" />
+            <meta-data
+                android:name="app.msime.android.settings.LEVEL"
+                android:value="advanced" />
         </activity>
 
         <activity
@@ -425,7 +500,10 @@
                 <action android:name="app.msime.android.action.SETTINGS_ENTRY" />
             </intent-filter>
             <meta-data android:name="app.msime.android.settings.PAGE" android:value="data" />
-            <meta-data android:name="app.msime.android.settings.SECTION" android:resource="@string/section_backup_entry" />
+            <meta-data android:name="app.msime.android.settings.SECTION" android:resource="@string/entry_section_dictionaries" />
+            <meta-data
+                android:name="app.msime.android.settings.ORDER"
+                android:value="-30" />
         </activity>
 
         <activity
@@ -437,7 +515,10 @@
                 <action android:name="app.msime.android.action.SETTINGS_ENTRY" />
             </intent-filter>
             <meta-data android:name="app.msime.android.settings.PAGE" android:value="data" />
-            <meta-data android:name="app.msime.android.settings.SECTION" android:resource="@string/section_backup_entry" />
+            <meta-data android:name="app.msime.android.settings.SECTION" android:resource="@string/entry_section_dictionaries" />
+            <meta-data
+                android:name="app.msime.android.settings.ORDER"
+                android:value="-20" />
         </activity>
 
         <service
@@ -458,7 +539,10 @@
                 android:value="voice" />
             <meta-data
                 android:name="app.msime.android.settings.SECTION"
-                android:resource="@string/section_voice" />
+                android:resource="@string/entry_section_voice" />
+            <meta-data
+                android:name="app.msime.android.settings.ORDER"
+                android:value="50" />
         </activity>
 
         <activity

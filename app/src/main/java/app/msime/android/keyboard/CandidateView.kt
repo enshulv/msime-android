@@ -43,6 +43,7 @@ class CandidateView : View {
     private var colorComment = 0
     private var colorDivider = 0
     private var colorArrow = 0
+    private var colorChosen = 0
     private var colorHighlight = 0
     private var colorBar = 0
 
@@ -91,7 +92,6 @@ class CandidateView : View {
             page == 0 && candidates.isNotEmpty() -> 0
             else -> -1
         }
-    private var showComment = true
     var comment: (MsimeEngine.Candidate) -> String = { it.annotation }
     var onPageChanged: () -> Unit = {}
     var unnumberedFirst = false
@@ -104,6 +104,7 @@ class CandidateView : View {
         set(value) {
             if (field == value) return
             field = value
+            split = null
             invalidate()
         }
     private var listener: Listener? = null
@@ -167,13 +168,11 @@ class CandidateView : View {
 
     private fun readSettings(context: Context) {
         val settings = SettingsStore(context)
-        showComment = settings.showCandidateComment()
     }
 
     fun label(slot: Int): String? {
         val index = pages.startOf(page) + slot
-        val number = if (numberByPage) pages.numberOnPage(page, index) else pages.numberInList(index)
-        return number?.toString()
+        return if (numberByPage) pages.numberOnPage(page, index)?.toString() else null
     }
 
     fun highlight(index: Int) {
@@ -200,6 +199,7 @@ class CandidateView : View {
         colorArrow = pal.candidateText
         colorHighlight = pal.keyPressHighlight
         colorBar = pal.barColor
+        colorChosen = chosenInk(pal)
         chosenLook = ChosenLook.of(context)
         dividerPaint.color = colorDivider
     }
@@ -257,7 +257,6 @@ class CandidateView : View {
         val count = minOf(pageSize, candidates.size - start)
         val usable = width - rightReserve(!fitsOnOnePage()) - leftReserve(page)
         var used = need(start)
-        if ((start until start + count).all { need(it) <= usable / count }) return count
         var length = 1
         while (length < count && used + need(start + length) <= usable) used += need(start + length++)
         return length
@@ -271,23 +270,20 @@ class CandidateView : View {
     private fun prepareText(index: Int): Float {
         val label = candidates[index].label
         textPaint.typeface = if (index == 0) mediumTypeface else regularTypeface
-        val length = label.codePointCount(0, label.length)
-        textPaint.textSize = minOf(sp(style.textSizeSp(length)), height * MAX_TEXT_ROW_SHARE)
-        val usual = dp(CandidateStyle().textSizeSp(length))
-        if (showComment) {
-            val baseline = commentBaseline()
-            val center = height / 2f - dp(6f)
-            textPaint.textSize = textPaint.sizeAboveReading(
-                deepestReference(label),
-                regularTypeface,
-                center,
-                commentPaint,
-                baseline,
-                dp(1f),
-                usual
-            )
-        }
-        if (abs(textPaint.textSize - usual) < 0.5f) return dp(CELL_PADDING_DP)
+        textPaint.textSize = minOf(sp(style.textSizeSp), height * MAX_TEXT_ROW_SHARE)
+        val usual = dp(CandidateStyle().textSizeSp)
+        val baseline = commentBaseline()
+        val center = height / 2f - dp(6f)
+        textPaint.textSize = textPaint.sizeAboveReading(
+            deepestReference(label),
+            regularTypeface,
+            center,
+            commentPaint,
+            baseline,
+            dp(1f),
+            usual
+        )
+        if (!numberByPage || abs(textPaint.textSize - usual) < 0.5f) return dp(CELL_PADDING_DP)
         labelPaint.textSize = resources.smallTextSize(9f)
         return 2 * (dp(4f) + labelPaint.measureText(WIDEST_NUMBER) + dp(1f))
     }
@@ -299,9 +295,7 @@ class CandidateView : View {
     }
 
     private fun cellWidths(start: Int, count: Int, usable: Float): FloatArray {
-        val equal = usable / count
         val needs = FloatArray(count) { need(start + it) }
-        if (needs.all { it <= equal }) return FloatArray(count) { equal }
         if (count == 1) return floatArrayOf(usable)
         val spare = maxOf(0f, usable - needs.sum()) / count
         return FloatArray(count) { needs[it] + spare }
@@ -375,7 +369,7 @@ class CandidateView : View {
         }
         leftArrow.set(0f, 0f, leftReserve, h)
         rightArrow.set(w - rightReserve, 0f, w - dp(44f), h)
-        expandRect.set(w - dp(44f), 0f, w, h)
+        expandRect.set(w - if (multiPage) dp(44f) else rightReserve, 0f, w, h)
         slots.clear()
 
         val chevronLeft = iconChevronLeft
@@ -408,7 +402,7 @@ class CandidateView : View {
             textPaint.textSize = sp(17f)
             val fm = textPaint.fontMetrics
             canvas.drawText(
-                preedit,
+                textPaint.keepingTail(preedit, w - rightReserve - leftReserve - dp(CELL_PADDING_DP)),
                 (leftReserve + w - rightReserve) / 2f,
                 h / 2f - (fm.ascent + fm.descent) / 2f,
                 textPaint
@@ -418,10 +412,7 @@ class CandidateView : View {
         val start = pages.startOf(page)
         val count = shown.size
         val widths = cellWidths(start, count, w - rightReserve - leftReserve)
-        val dividerHeight = dp(24f)
-        val dividerTop = h / 2f - dividerHeight / 2f
         val inset = (h - dp(ROW_DP)) / 2f
-        val stroke = maxOf(1f, dp(0.7f))
         var right = leftReserve
         for (i in 0 until count) {
             val allIndex = start + i
@@ -432,7 +423,7 @@ class CandidateView : View {
             val slot = RectF(left, 0f, right, h)
             slots.add(slot)
             val chosen = allIndex == pages.selected(highlighted)
-            val note = if (showComment && cellWidth > dp(48f)) comment(candidate) else ""
+            val note = if (cellWidth > dp(48f)) comment(candidate) else ""
             val hasComment = note.isNotEmpty()
             val look = chosenLook
             val touched = allIndex == pressedIndex || i == marked
@@ -446,15 +437,6 @@ class CandidateView : View {
                 paint.color = ColorUtils.compositeColors(colorHighlight, colorBar)
                 canvas.drawRect(slot, paint)
             }
-            if (i > 0) {
-                canvas.drawRect(
-                    left - stroke / 2f,
-                    dividerTop,
-                    left + stroke / 2f,
-                    dividerTop + dividerHeight,
-                    dividerPaint
-                )
-            }
             val number = label(i)
             if (number != null) {
                 labelPaint.color = colorLabel
@@ -462,14 +444,15 @@ class CandidateView : View {
                 labelPaint.textSize = resources.smallTextSize(9f)
                 canvas.drawText(number, left + dp(4f), inset + dp(15f), labelPaint)
             }
-            textPaint.color = style.textColor(chosen, look?.takeIf { chosen }?.text ?: colorText)
+            val theme = if (chosen) look?.text ?: colorChosen else colorText
+            textPaint.color = style.textColor(chosen, theme)
             val padding = prepareText(allIndex)
             if (look != null && chosen) textPaint.typeface = mediumTypeface
             val fm = textPaint.fontMetrics
             var cy = h / 2f - (fm.ascent + fm.descent) / 2f
             if (hasComment) cy -= dp(6f)
             val room = cellWidth - padding
-            val shownText = textPaint.fit(candidate.label, room, resources.smallTextSize(12f))
+            val shownText = textPaint.keepingTail(candidate.label, room)
             canvas.drawText(shownText, slot.centerX(), cy, textPaint)
             if (hasComment) {
                 commentPaint.color = colorComment
@@ -509,7 +492,7 @@ class CandidateView : View {
         val hidden = withheldFromSpeech(context, secretField)
         val words = slots.take(shownCandidates.size).mapIndexed { i, slot ->
             val candidate = shownCandidates[i]
-            val note = if (showComment) comment(candidate) else ""
+            val note = comment(candidate)
             val said = listOf(candidate.label, note).filter { it.isNotEmpty() }.joinToString("，")
             SpokenNode(
                 bounds = slot,
@@ -622,7 +605,7 @@ class CandidateView : View {
     private companion object {
         const val ROW_DP = 52f
         const val MAX_TEXT_ROW_SHARE = 0.65f
-        const val CELL_PADDING_DP = 8f
+        const val CELL_PADDING_DP = 12f
         const val MIN_CELL_DP = 49f
         const val WIDEST_NUMBER = "8"
     }
