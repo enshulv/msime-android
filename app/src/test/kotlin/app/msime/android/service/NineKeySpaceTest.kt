@@ -19,7 +19,7 @@ class NineKeySpaceTest {
     fun theNineKeySpaceTurnsChinesePunctuationIntoTheEnglishOne() {
         val keyboard = ServiceHarness()
         keyboard.press(KeyAction.Digit('1'))
-        keyboard.press(KeyAction.Digit('0'))
+        keyboard.press(KeyAction.Space)
         assertEquals(listOf("commitText ，", "delete 1", "commitText ,"), keyboard.edits)
     }
 
@@ -29,7 +29,7 @@ class NineKeySpaceTest {
         val field = Editors.direct()
         val keyboard = ServiceHarness(editor = field)
         keyboard.press(KeyAction.Digit('1'))
-        keyboard.press(KeyAction.Digit('0'))
+        keyboard.press(KeyAction.Space)
         keyboard.press(KeyAction.Digit('1'))
         assertEquals("，|", field.marked)
     }

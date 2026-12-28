@@ -2,11 +2,13 @@
 
 #include "arrangement/externals.h"
 #include "composition/composition.h"
+#include "learning/writing_memory.h"
 #include "modes/mode.h"
 #include "msime/output.h"
 #include "msime/providers/date_time.h"
 #include "msime/punctuation.h"
 #include "output/english_spacing.h"
+#include "pipeline/finish_composition.h"
 #include "pipeline/key_actions.h"
 #include "pipeline/learning_ops.h"
 #include "pipeline/local_candidates.h"
@@ -37,6 +39,18 @@ struct Session::Impl {
     learning::Shown offered() const { return pipeline::offered(shown, composition, local, clock()); }
     ModeContext mode_context() const { return {options, traits_of(options.scheme), resources.phrases}; }
     CompositionEdit editing() const { return japanese_edit(options, composition.view()); }
+
+    void learn(const std::vector<PickRecord> &picks) {
+        for (const PickRecord &pick : picks) {
+            SessionOptions now = options;
+            now.learning_enabled = now.learning_enabled && pick.learnable;
+            const auto permit = LearningPermit::when(now.learning_enabled);
+            if (!pick.by_character && learner.user && permit)
+                learning::remember_writing(*permit, *learner.user, pick.offered[pick.index], pick.writing);
+            learner.learn(now, resources, {pick.offered, pick.input, pick.now, pick.kana, pick.grid_slot}, pick.index,
+                          pick.by_character);
+        }
+    }
 
     void forget_candidates() {
         local.forget();
@@ -212,6 +226,10 @@ void Session::set_raw(const std::string &raw) {
 bool Session::backspace() {
     state<PunctuationPolicy>().interrupt();
     state<PunctuationPolicy>().forget_pairs();
+    if (impl_->composition.undo_pick()) {
+        requery();
+        return true;
+    }
     if (!impl_->scheme().erase_from(impl_->composition, impl_->options, impl_->editing())) return false;
     requery();
     return true;
@@ -237,26 +255,61 @@ void Session::requery() {
 
 std::string Session::select(size_t index, std::optional<HanEdge> edge) {
     Impl &state = *impl_;
-    const auto choice = this->state<ShownText>().choose(state.shown, index, edge, state.options, state.learner.user);
+    const auto choice = this->state<ShownText>().choose(state.shown, index, edge, state.options);
     if (choice.picked.text.empty() || edit([&](Composition &c) { return c.open_listing(choice.picked); })) return {};
     this->state<PunctuationPolicy>().interrupt();
-    state.learner.learn(state.options, state.resources, state.offered(), choice.word, edge.has_value());
-    if (auto span = state.scheme().revision(state.composition.view(), choice.written)) {
-        state.composition.fix(std::move(*span));
+    const learning::Shown offered = state.offered();
+    PickRecord record{{},
+                      offered.input,
+                      offered.now,
+                      offered.kana,
+                      offered.grid_slot,
+                      choice.word,
+                      choice.variant,
+                      edge.has_value(),
+                      state.options.learning_enabled};
+    const auto held = japanese_hold(state.options, state.composition.view());
+    const auto revised = state.scheme().revision(state.composition.view(), choice.written);
+    const int consumed = choice.picked.consumed_raw;
+    const auto dropped = static_cast<size_t>(choice.picked.dropped_tail);
+    const bool partial = !held && !revised && pipeline::holds_picks(state.options) && consumed > 0 &&
+                         static_cast<size_t>(consumed) + dropped < state.composition.raw().size();
+    if (partial) {
+        record.offered = state.shown;
+        state.composition.hold(choice.displayed, static_cast<size_t>(consumed), dropped, std::move(record));
         requery();
         return {};
     }
-    const auto held = japanese_hold(state.options, state.composition.view());
-    const std::string committed = state.composition.commit(choice.displayed, choice.picked.consumed_raw, held,
-                                                           static_cast<size_t>(choice.picked.dropped_tail));
+    const std::string earlier = release_picks();
+    record.offered = state.shown;
+    state.learn({std::move(record)});
+    if (revised) {
+        state.composition.fix(*revised);
+        requery();
+        return {};
+    }
+    const std::string committed = earlier + state.composition.commit(choice.displayed, choice.picked.consumed_raw, held,
+                                                                     static_cast<size_t>(choice.picked.dropped_tail));
     requery();
     return after_word(committed, state.options, choice.picked.spaced);
 }
 
+std::string Session::picked_text() const {
+    return impl_->composition.picked_text();
+}
+
+std::string Session::release_picks() {
+    const std::string text = picked_text();
+    impl_->learn(impl_->composition.take_picks());
+    return text;
+}
+
 std::string Session::commit_raw() {
-    std::string text = impl_->scheme().exclusive(impl_->options)
-                           ? joined(impl_->local.segments)
-                           : state<ShownText>().keyed(literal_of(impl_->options, impl_->composition), impl_->options);
+    const std::string earlier = release_picks();
+    std::string text =
+        impl_->scheme().exclusive(impl_->options)
+            ? joined(impl_->local.segments)
+            : earlier + state<ShownText>().keyed(literal_of(impl_->options, impl_->composition), impl_->options);
     clear_composition();
     return text;
 }
@@ -277,7 +330,7 @@ std::string Session::enter() {
 std::string Session::finish(SpaceAction action) {
     switch (action) {
     case SpaceAction::Idle: return state<ShownText>().keyed(" ", impl_->options);
-    case SpaceAction::SelectFirst: return select(0);
+    case SpaceAction::SelectFirst: return picked_text().empty() ? select(0) : pipeline::finish_composition(*this);
     case SpaceAction::CommitRaw: return commit_raw();
     case SpaceAction::Ignore: break;
     case SpaceAction::Append: return apply(' ', KeyAction::Accept).committed;

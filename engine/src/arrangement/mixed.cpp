@@ -85,6 +85,7 @@ void drop_guesses(MixedSources &sources, const MixedContext &context) {
     words.erase(std::remove_if(words.begin(), words.end(),
                                [&](const Candidate &c) {
                                    if (c.fixed_position > 0 || c.is_user) return false;
+                                   if (c.composed && !sources.latin.empty()) return true;
                                    const bool sentence = c.source == Source::Sentence;
                                    if (sentence && english_word) return true;
                                    return c.source.traits().certainty == Certainty::Guessed && latin.count(c.text) > 0;
