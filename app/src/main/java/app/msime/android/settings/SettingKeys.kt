@@ -882,11 +882,11 @@ object SettingKeys {
     }
 
     object AppearanceTsfPreeditStyle :
-        ChoiceSetting("appearance.inline_preedit_style", "raw", listOf("raw", "pinyin", "empty")) {
+        ChoiceSetting("appearance.field_preedit_style", "pinyin", listOf("raw", "pinyin", "empty")) {
         const val KEY = "appearance.tsf_preedit_style"
-        const val STORAGE = "appearance.inline_preedit_style"
-        const val MIGRATED_FROM = "appearance.tsf_preedit_style"
-        const val DEFAULT = "raw"
+        const val STORAGE = "appearance.field_preedit_style"
+        const val MIGRATED_FROM = "appearance.inline_preedit_style"
+        const val DEFAULT = "pinyin"
         val VALUES =
             listOf(
                 "raw",
