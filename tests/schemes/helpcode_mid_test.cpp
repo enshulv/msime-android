@@ -39,12 +39,14 @@ int main(int argc, char **argv) {
 
     type_keys(s, "ni`fhc");
     CHECK(position_of(s, "泥") < 0);
-    CHECK(std::string(msime_select(s, position_of(s, "拟"))) == "拟");
+    CHECK(std::string(msime_select(s, position_of(s, "拟"))).empty());
+    CHECK(std::string(msime_picked_text(s)) == "拟");
     CHECK(std::string(msime_raw(s)) == "hc");
     CHECK(!has_code(s));
 
     type_keys(s, "nihc`k");
-    CHECK(std::string(msime_select(s, position_of(s, "你"))) == "你");
+    CHECK(std::string(msime_select(s, position_of(s, "你"))).empty());
+    CHECK(std::string(msime_picked_text(s)) == "你");
     CHECK(std::string(msime_raw(s)) == "hc`k");
     CHECK(position_of(s, "号") >= 0);
     CHECK(position_of(s, "好") < 0);

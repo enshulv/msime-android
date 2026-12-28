@@ -48,6 +48,20 @@ class LegacySettingsTest {
     }
 
     @Test
+    fun theCandidateBarKeepsSpellingDoublePinyinAsTheOldAppDid() {
+        old.preferences("""{"scheme":"shuangpin"}""")
+
+        assertEquals(false, imported()["appearance.candidate_window_preedit_full_pinyin"])
+    }
+
+    @Test
+    fun theCandidateBarSpellsFullPinyinWhereTheOldAppDid() {
+        old.preferences("""{"shuangpin_preedit_uses_raw":false}""")
+
+        assertEquals(true, imported()["appearance.candidate_window_preedit_full_pinyin"])
+    }
+
+    @Test
     fun noInlinePreeditStyleComesFromTheOldApp() {
         old.preferences("""{"tsf_preedit_style":"pinyin"}""")
 

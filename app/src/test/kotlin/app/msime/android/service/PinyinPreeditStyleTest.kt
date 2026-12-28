@@ -17,7 +17,7 @@ import org.robolectric.annotation.Config
 class PinyinPreeditStyleTest {
     @Before
     fun chooseThePinyinStyle() {
-        settingsPreferences().edit().clear().putString("appearance.inline_preedit_style", "pinyin").commit()
+        settingsPreferences().edit().clear().putString("appearance.field_preedit_style", "pinyin").commit()
     }
 
     @Test
@@ -41,6 +41,6 @@ class PinyinPreeditStyleTest {
             keyboard.screen
         }
 
-        assertEquals(listOf("ni ha", "nih", "ni", "n", ""), shown)
+        assertEquals(listOf("ni ha", "ni h", "ni", "n", ""), shown)
     }
 }

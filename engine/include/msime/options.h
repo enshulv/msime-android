@@ -127,7 +127,7 @@ struct SessionOptions {
     bool smart_punctuation_direct_digit = false;
     bool smart_punctuation_direct_letter = false;
     bool smart_punctuation_repeat_to_chinese = false;
-    bool smart_punctuation_space_convert = true;
+    bool smart_punctuation_space_convert = false;
     bool wubi_code_hint = false;
     bool wubi_fifth_code_top_commit = true;
     bool wubi_four_code_auto_commit = true;
@@ -135,7 +135,7 @@ struct SessionOptions {
     WubiZMode wubi_z_mode = static_cast<WubiZMode>(0);
     bool autocorrect_deletion = false;
     bool autocorrect_insertion = false;
-    bool autocorrect_marker = true;
+    bool autocorrect_marker = false;
     bool autocorrect_neighbor = false;
     bool autocorrect_transposition = false;
     bool command_mode = false;
