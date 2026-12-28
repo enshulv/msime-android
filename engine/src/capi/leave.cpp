@@ -46,13 +46,29 @@ bool leaves_letters(MsimeSession *session) {
            !msime_zhuyin_active(session) && owner.reading().mode == '\0';
 }
 
+Left entered(MsimeSession *session) {
+    const bool whole = msime_zhuyin_active(session);
+    const std::string text = msime_enter(session);
+    return {text, whole && text.empty()};
+}
+
+std::string shown_letters(Session &owner) {
+    std::string letters = owner.preedit();
+    letters = unseparated(letters.substr(0, letters.find('|')));
+    owner.clear_composition();
+    return letters;
+}
+
+Left hardware_confirmed(MsimeSession *session);
+
 Left confirmed(MsimeSession *session) {
     Session &owner = session->session;
     if (!owner.composing()) return {{}, false, true};
-    const bool whole = msime_zhuyin_active(session);
-    const bool confirms_only = whole || owner.options().mode == InputMode::Japanese || owner.reading().mode != '\0';
-    const std::string text = msime_enter(session);
-    return {text, whole && text.empty(), !confirms_only};
+    const bool confirms_only =
+        msime_zhuyin_active(session) || owner.options().mode == InputMode::Japanese || owner.reading().mode != '\0';
+    if (confirms_only) return entered(session);
+    if (owner.composition().view().origin == CompositionOrigin::Grid) return {shown_letters(owner)};
+    return hardware_confirmed(session);
 }
 
 Left hardware_confirmed(MsimeSession *session) {
