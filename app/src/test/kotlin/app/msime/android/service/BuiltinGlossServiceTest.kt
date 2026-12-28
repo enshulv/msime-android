@@ -85,41 +85,41 @@ class BuiltinGlossServiceTest {
     @Test
     fun theChineseSwitchShowsTheShippedEnglishGloss() {
         switches(CHINESE to true)
-        chinese().settled("书架", "shujia bookshelf; bookcase")
+        chinese().settled("书架", "bookshelf; bookcase")
     }
 
     @Test
     fun nothingIsAddedWhileEverySwitchIsOff() {
-        assertEquals("shujia", chinese().lastingNoteOf("书架"))
+        assertEquals("", chinese().lastingNoteOf("书架"))
         assertEquals("", english().lastingNoteOf("applauds"))
     }
 
     @Test
     fun chineseSingleSenseKeepsTheFirstSense() {
         switches(CHINESE to true, CHINESE_SINGLE to true)
-        chinese().settled("书架", "shujia bookshelf")
+        chinese().settled("书架", "bookshelf")
     }
 
     @Test
     fun chinesePhoneticsBelongToTheShownTranslation() {
         switches(CHINESE_SOUND to true)
-        assertEquals("shujia", chinese().lastingNoteOf("书架"))
+        assertEquals("", chinese().lastingNoteOf("书架"))
         switches(CHINESE to true)
-        chinese().settled("书架", "shujia bookshelf; bookcase /ˈbʊkˌʃɛlf/")
+        chinese().settled("书架", "bookshelf; bookcase /ˈbʊkˌʃɛlf/")
     }
 
     @Test
     fun chinesePartOfSpeechIsShownWhileItsSwitchIsOn() {
         File(application.filesDir, "custom_translations.txt").writeText("书架\tn. shelf\n")
         switches(CHINESE to true)
-        chinese().settled("书架", "shujia n. shelf")
+        chinese().settled("书架", "n. shelf")
     }
 
     @Test
     fun chinesePartOfSpeechIsDroppedWhileItsSwitchIsOff() {
         File(application.filesDir, "custom_translations.txt").writeText("书架\tn. shelf\n")
         switches(CHINESE to true, CHINESE_POS to false)
-        chinese().settled("书架", "shujia shelf")
+        chinese().settled("书架", "shelf")
     }
 
     @Test
@@ -255,7 +255,7 @@ class BuiltinGlossServiceTest {
         fun readers() = Thread.getAllStackTraces().keys.filter { it.name == "msime-gloss" }.toSet()
         val before = readers()
         val harness = chinese()
-        harness.settled("书架", "shujia bookshelf; bookcase")
+        harness.settled("书架", "bookshelf; bookcase")
         val mine = readers() - before
         assertEquals(1, mine.size)
         harness.stop()
@@ -270,7 +270,7 @@ class BuiltinGlossServiceTest {
         listOf("chinese_gloss.msd", "english_gloss.msd", "english_phonetics.msd")
             .forEach { File(AssetInstaller.dictDir(application), it).delete() }
         harness.type("shujia")
-        assertEquals("shujia", harness.lastingNoteOf("书架"))
+        assertEquals("", harness.lastingNoteOf("书架"))
     }
 
     @Test

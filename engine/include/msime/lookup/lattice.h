@@ -27,6 +27,7 @@ struct DecodeOptions {
     CorrectionRules correction;
     bool correction_marker = true;
     bool allow_partial = true;
+    bool compose = true;
     size_t max_candidates = 80;
     bool exhaustive = false;
     std::function<bool(const std::string &, size_t)> accepts;

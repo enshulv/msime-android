@@ -21,7 +21,8 @@ int main(int argc, char **argv) {
         CHECK(prefix >= 0);
         if (prefix >= 0) {
             CHECK(msime_candidate_consumed(s, prefix) == 3);
-            CHECK(std::string(msime_select(s, prefix)) == "西");
+            CHECK(std::string(msime_select(s, prefix)).empty());
+            CHECK(std::string(msime_picked_text(s)) == "西");
             CHECK(std::string(msime_raw(s)) == "an");
         }
 

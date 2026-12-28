@@ -109,7 +109,7 @@
 - 之后是纠错词，最多 4 个。取词库里 4 个字母以上、与输入读音编码相同、编辑距离不超过 3 的单词。
 - 编辑距离小的在前，相同时词频高的在前，再按字母序。
 - 读音编码用 Phonex 算法。参照实现是 [talisman](https://github.com/Yomguithereal/talisman) 的 `phonex`（MIT），移植时保留版权声明。非字母忽略。
-- 纠错词带 `*` 标记。标记开关与全拼纠错共用 `quanpin.autocorrect_marker`。
+- 打开标记后纠错词带 `*`，出厂关。标记开关与全拼纠错共用 `quanpin.autocorrect_marker`。
 - 纠错词不参与调频、置顶、固定位置和删除。
 
 没有纠错词时只有原文。以下结果按现行随包词库和上述编码推算，实现后核对。
@@ -298,14 +298,14 @@ Windows 的空格键选高亮候选。安卓的空格键上屏敲的原文：手
 | `general.english_candidate_translations` | 布尔 | 关 | | 不标释义 |
 | `general.english_candidate_translation_show_pos` | 布尔 | 开 | | 只显示释义，不带词性 |
 | `general.english_candidate_translation_single_sense` | 布尔 | 关 | | 显示全部义项（内置词库每词至多两个） |
-| `quanpin.autocorrect_marker` | 布尔 | 开 | | 纠错词不带 `*` |
+| `quanpin.autocorrect_marker` | 布尔 | 安卓关 | | 纠错词不带 `*` |
 | `android.nine_key_english` | 布尔 | 开 | | 见九宫格规格。安卓现有键 `opt_nine_key_english` |
 
 `opt_english_mix` 和混输的几个键不影响英文状态。短语和纠错没有单独开关。
 
 ## 安卓形态
 
-- 设置页增加「英文输入」分组：补空格、回车学词、音标、释义、单义、词性。混输项放在「候选混输」分组。
+- 设置页增加「英文输入」分组：补空格、回车学词、音标、释义、单义、词性。混输项放在「候选与实用功能」页的「混入内容」分组。
 - 快捷键只对外接键盘生效，切换时给一条短提示。
 - 音标和释义显示在候选的注释位置，先音标后释义。过长时截断。
 - 英文状态的候选删除、置顶、固定沿用长按菜单。
