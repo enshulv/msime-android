@@ -10,13 +10,16 @@ secret = false
 title = "按键震动"
 title_en = "Vibrate on key press"
 page = "keyboard"
-section = "按键与手势"
-section_en = "Keys and gestures"
-order = 40
+section = "按键反馈"
+section_en = "Key feedback"
+order = 30
 labels = ["跟随系统", "开启", "关闭"]
 labels_en = ["Follow system", "On", "Off"]
 synonyms = ["振动"]
 synonyms_en = ["vibration", "haptics"]
+level = "basic"
+summary = "打字时是否震动"
+summary_en = "Vibrate while typing"
 
 [[setting]]
 key = "android.keep_uppercase"
@@ -30,9 +33,10 @@ title_en = "Keep caps lock"
 page = "keyboard"
 section = "按键与手势"
 section_en = "Keys and gestures"
-order = 90
-summary = "Shift 切换大写后保持，不自动复位"
-summary_en = "Stay in capitals after Shift switches case"
+order = 60
+summary = "按一次 Shift 后一直大写"
+summary_en = "Stay in capitals after one Shift press"
+level = "advanced"
 
 [[setting]]
 key = "android.long_press_delay"
@@ -48,9 +52,12 @@ title_en = "Long press delay"
 page = "keyboard"
 section = "按键与手势"
 section_en = "Keys and gestures"
-order = 60
+order = 40
 choices = [150, 250, 300, 450, 600]
 labels = ["150 ms", "250 ms", "300 ms", "450 ms", "600 ms"]
+level = "advanced"
+summary = "按多久算长按"
+summary_en = "How long counts as a long press"
 
 [[setting]]
 key = "android.popup_on_key_press"
@@ -62,11 +69,12 @@ secret = false
 title = "按键气泡"
 title_en = "Popup on key press"
 page = "keyboard"
-section = "按键与手势"
-section_en = "Keys and gestures"
-order = 30
-summary = "按下时在按键上方显示预览"
-summary_en = "Show a preview above the key while it is pressed"
+section = "按键反馈"
+section_en = "Key feedback"
+order = 50
+summary = "按下时在键上方显示放大的字"
+summary_en = "Shows an enlarged letter above the key"
+level = "basic"
 
 [[setting]]
 key = "android.sound_mode"
@@ -80,13 +88,16 @@ secret = false
 title = "按键音效"
 title_en = "Sound on key press"
 page = "keyboard"
-section = "按键与手势"
-section_en = "Keys and gestures"
-order = 50
+section = "按键反馈"
+section_en = "Key feedback"
+order = 40
 labels = ["跟随系统", "开启", "关闭"]
 labels_en = ["Follow system", "On", "Off"]
 synonyms = ["声音"]
 synonyms_en = ["sound"]
+level = "basic"
+summary = "打字时是否出声"
+summary_en = "Play a sound while typing"
 
 [[setting]]
 key = "android.sound_volume"
@@ -100,9 +111,12 @@ secret = false
 title = "按键音量"
 title_en = "Key sound volume"
 page = "keyboard"
-section = "按键与手势"
-section_en = "Keys and gestures"
-order = 200
+section = "按键反馈"
+section_en = "Key feedback"
+order = 10
+level = "advanced"
+summary = "0 表示跟随系统"
+summary_en = "0 follows the system"
 
 [[setting]]
 key = "android.space_swipe_cursor"
@@ -116,9 +130,10 @@ title_en = "Slide on the space bar to move the cursor"
 page = "keyboard"
 section = "按键与手势"
 section_en = "Keys and gestures"
-order = 80
+order = 50
 summary = "组字时左右翻页，空闲时移动光标"
 summary_en = "Pages candidates while composing, moves the cursor otherwise"
+level = "advanced"
 
 [[setting]]
 key = "android.swipe_symbol_direction"
@@ -132,13 +147,16 @@ secret = false
 title = "字母键滑动符号"
 title_en = "Swipe on letter keys for symbols"
 page = "keyboard"
-section = "按键与手势"
-section_en = "Keys and gestures"
-order = 70
+section = "手势与工具"
+section_en = "Gestures and tools"
+order = 60
 labels = ["关闭", "向下滑动", "向上滑动"]
 labels_en = ["Off", "Swipe down", "Swipe up"]
 synonyms = ["角标"]
 synonyms_en = ["corner symbols"]
+level = "basic"
+summary = "往哪个方向滑字母键能打出符号"
+summary_en = "Which swipe on a letter key types its symbol"
 
 [[setting]]
 key = "android.vibrate_amplitude"
@@ -152,9 +170,12 @@ secret = false
 title = "震动强度"
 title_en = "Vibration strength"
 page = "keyboard"
-section = "按键与手势"
-section_en = "Keys and gestures"
-order = 230
+section = "按键反馈"
+section_en = "Key feedback"
+order = 30
+level = "advanced"
+summary = "调节震动轻重"
+summary_en = "How strong the vibration is"
 
 [[setting]]
 key = "android.vibrate_long_ms"
@@ -168,11 +189,11 @@ secret = false
 title = "长按震动时长"
 title_en = "Long press vibration length"
 page = "keyboard"
-section = "按键与手势"
-section_en = "Keys and gestures"
-order = 220
+section = "按键反馈"
+section_en = "Key feedback"
 unit = "毫秒"
 unit_en = " ms"
+level = "search"
 
 [[setting]]
 key = "android.vibrate_ms"
@@ -186,8 +207,11 @@ secret = false
 title = "按键震动时长"
 title_en = "Key press vibration length"
 page = "keyboard"
-section = "按键与手势"
-section_en = "Keys and gestures"
-order = 210
+section = "按键反馈"
+section_en = "Key feedback"
+order = 20
 unit = "毫秒"
 unit_en = " ms"
+level = "advanced"
+summary = "0 表示跟随系统"
+summary_en = "0 follows the system"
