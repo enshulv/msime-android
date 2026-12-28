@@ -166,6 +166,25 @@ class ClipboardHistoryTest {
     }
 
     @Test
+    fun clearingFromThePanelKeepsThePinnedEntries() {
+        val history = history()
+        history.add(permit, "kept")
+        history.add(permit, "gone")
+        history.setPinned("kept", true)
+        history.clear(keepPinned = true)
+        assertEquals(listOf("kept"), history().entries())
+    }
+
+    @Test
+    fun clearingThatKeepsPinnedEntriesSeesWhatAnotherInstancePinned() {
+        val panel = history()
+        panel.add(permit, "kept")
+        history().setPinned("kept", true)
+        panel.clear(keepPinned = true)
+        assertEquals(listOf("kept"), history().entries())
+    }
+
+    @Test
     fun entryListIsACopy() {
         val history = history()
         history.add(permit, "a")

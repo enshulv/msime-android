@@ -9,8 +9,10 @@ int main(int argc, char **argv) {
             CHECK(msime_get_option_by_key(f.s, key, &out) == 1);
             return out;
         };
-        CHECK(value("input.wubi_mixed_pinyin") == 0);
-        CHECK(value("input.wubi_code_hint") == 0);
+        CHECK(value("input.wubi_mixed_pinyin") == 1);
+        CHECK(value("input.wubi_code_hint") == 1);
+        f.option("input.wubi_mixed_pinyin", 0);
+        f.option("input.wubi_code_hint", 0);
         CHECK(value("input.wubi_z_mode") == 0);
         CHECK(value("input.wubi_four_code_auto_commit") == 1);
         CHECK(value("input.wubi_fifth_code_top_commit") == 1);

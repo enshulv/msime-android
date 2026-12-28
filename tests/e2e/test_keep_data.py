@@ -292,16 +292,16 @@ class EveryWayOfLosingData(unittest.TestCase):
 
     def test_a_value_carried_to_its_new_key_is_not_lost(self):
         renamed = upgrade.renamed_keys()
-        self.assertEqual("general.emoji_mixed_input", renamed["opt_mixed_emoji"])
+        self.assertEqual("mixed_emoji", renamed["opt_mixed_emoji"])
         before = {"files": [], "databases": {}, "prefs": {"s.xml": {"opt_mixed_emoji": "true"}}}
-        kept = {"files": [], "databases": {}, "prefs": {"s.xml": {"general.emoji_mixed_input": "true"}}}
+        kept = {"files": [], "databases": {}, "prefs": {"s.xml": {"mixed_emoji": "true"}}}
         self.assertEqual([], upgrade.lost(before, kept, renamed))
-        changed = {"files": [], "databases": {}, "prefs": {"s.xml": {"general.emoji_mixed_input": "false"}}}
+        changed = {"files": [], "databases": {}, "prefs": {"s.xml": {"mixed_emoji": "false"}}}
         self.assertEqual(["opt_mixed_emoji"], [i["item"] for i in upgrade.lost(before, changed, renamed)])
         left = {"files": [], "databases": {}, "prefs": {"s.xml": {"opt_mixed_emoji": "true"}}}
         self.assertEqual(["opt_mixed_emoji"], [i["item"] for i in upgrade.lost(before, left, renamed)])
         self.assertEqual("utility.clipboard_history", renamed["clipboard_enabled"])
-        self.assertEqual("general.emoji_mixed_input", renamed["opt_mixed_emoji"])
+        self.assertEqual("mixed_emoji", renamed["opt_mixed_emoji"])
         before = {"files": [], "databases": {}, "prefs": {"s.xml": {"clipboard_enabled": "true"}}}
         kept = {"files": [], "databases": {}, "prefs": {"s.xml": {"utility.clipboard_history": "true"}}}
         self.assertEqual([], upgrade.lost(before, kept, renamed))

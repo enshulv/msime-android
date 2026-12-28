@@ -21,11 +21,14 @@ struct CorrectedReading {
     std::vector<int> offsets;
     int errors = 0;
     int cost = 0;
+    bool respaced = false;
 };
 
 void prepare_correction_tables();
 
 bool correction_tables_prepared();
+
+bool adjacent_keys(char first, char second);
 
 bool is_intentional_spelling(const std::string &input);
 

@@ -75,11 +75,11 @@ const ModelWords kPrefersCorrection = {{{"你", -1.0}, {"还", -1.0}, {"哦", -6
 void a_much_likelier_correction_of_legal_input_leads() {
     Decoder decoder(kLegal, kPrefersCorrection);
     const auto with = decoder.decode("nihaio");
-    CHECK(position(with, "你还") == 0);
+    CHECK(position(with, "你还") == 1);
     const Candidate *row = find(with, "你还");
     CHECK(row && row->marked && row->whole && row->consumed_raw == 6);
     CHECK(row && std::string(row->source) == source::kCorrection && row->key == "ni'hai");
-    CHECK(position(with, "你还哦") == 1);
+    CHECK(position(with, "你还哦") == 0);
 }
 
 void a_dictionary_word_for_the_typed_letters_stays_first() {
@@ -154,7 +154,31 @@ void a_long_sentence_may_abbreviate_syllables() {
 
 } // namespace
 
+const std::vector<DictionaryEntry> kShortReading = {{"ji", "记", 900000},        {"de", "得", 800000},
+                                                    {"dai", "带", 700000},       {"ji'de", "记得", 600000},
+                                                    {"jie'dai", "接待", 500000}, {"ni'hao", "你好", 500000}};
+
+const ModelWords kPrefersTheDroppedLetter = {{{"记", -6.0}, {"得", -6.0}, {"带", -6.0}, {"记得", -6.0}, {"接待", -1.0}},
+                                             {}};
+
+void a_word_needing_a_dropped_letter_waits_behind_the_complete_reading() {
+    Decoder decoder(kShortReading, kPrefersTheDroppedLetter);
+    const auto with = decoder.decode("jidedai");
+    CHECK(position(with, "记得带") == 0);
+    CHECK(position(with, "接待") == 1);
+}
+
+void letters_kept_as_typed_are_never_dropped() {
+    Decoder decoder(kShortReading, {});
+    CHECK(position(decoder.decode("nihaoo", false), "你好") >= 0);
+    decoder.options.compose = false;
+    CHECK(position(decoder.decode("nihaoo", false), "你好") < 0 ||
+          !find(decoder.decode("nihaoo", false), "你好")->respaced);
+}
+
 int main() {
+    a_word_needing_a_dropped_letter_waits_behind_the_complete_reading();
+    letters_kept_as_typed_are_never_dropped();
     a_much_likelier_correction_of_legal_input_leads();
     a_dictionary_word_for_the_typed_letters_stays_first();
     a_slightly_likelier_correction_is_not_offered();

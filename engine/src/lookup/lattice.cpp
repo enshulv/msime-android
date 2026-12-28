@@ -2,6 +2,7 @@
 
 #include "lookup/correction.h"
 #include "lookup/tolerance.h"
+#include "lookup/touch_sentence.h"
 #include "lookup/unfinished.h"
 #include "msime/lookup/fuzzy.h"
 #include "msime/lookup/rare_reading.h"
@@ -20,6 +21,7 @@ namespace msime {
 
 namespace {
 
+constexpr size_t kShortWordSyllables = 3;
 constexpr size_t kExhaustiveLimit = 512;
 constexpr size_t kZeroInitialWords = 8;
 
@@ -39,6 +41,7 @@ struct CandidateSink {
         auto found = index.find(candidate.text);
         if (found != index.end()) {
             Candidate &existing = out[found->second];
+            if (candidate.respaced && !existing.respaced && existing.whole) return;
             if (candidate.score > existing.score) existing = std::move(candidate);
             return;
         }
@@ -307,8 +310,9 @@ void compose_unfinished(CandidateSink &sink, const std::vector<LooseCut> &cuts, 
     if (!options.compose || options.accepts || options.exhaustive || cuts.empty() || !recognises_any(cuts.front())) {
         return;
     }
-    const bool covered = std::any_of(sink.out.begin(), sink.out.end(), [](const Candidate &candidate) {
-        return candidate.whole && candidate.source != Source::Raw;
+    const bool spelled = spells_syllables_and_initials(cuts.front());
+    const bool covered = std::any_of(sink.out.begin(), sink.out.end(), [&](const Candidate &candidate) {
+        return candidate.whole && !(spelled && candidate.source == Source::Correction);
     });
     std::vector<Candidate> leading;
     CandidateSink words{leading, {}, options};
@@ -425,20 +429,30 @@ std::vector<Candidate> decode_quanpin(const std::string &input, const Dictionary
     }
 
     for (auto &candidate : decode_corrections(input, dict, options)) sink.add(std::move(candidate));
-    yield_rare_abbreviations(out, input);
+    yield_rare_abbreviations(out, input, dict);
     mark_umlaut_spellings(out, input, options);
     if (options.model && options.correction.any()) {
         std::vector<Segments> typed;
         for (const auto &seg : segmentations) typed.push_back(seg.syllables);
         auto guess = typed.empty() ? tolerated_sentence(input, abbreviations_of(input, dict), out, dict, options)
                                    : likelier_correction(input, typed, out, dict, options);
-        if (guess) sink.add_over_partial(std::move(*guess));
+        if (guess && !is_vulgar(guess->text)) {
+            if (!typed.empty() && typed.front().size() > kShortWordSyllables) guess->respaced = false;
+            sink.add_over_partial(std::move(*guess));
+        }
     }
     if (segmentations.empty()) compose_unfinished(sink, loose_segmentations(input, kComposedCuts), dict, options, true);
 
     std::vector<Segments> complete;
     for (const auto &seg : segmentations) complete.push_back(seg.syllables);
     lift_completion(out, input, complete, dict, options);
+    yield_to_spelled_reading(out, input, dict);
+    lead_with_one_swap(out, input, dict, options);
+    if (auto row = neighbouring_key_sentence(input, out, dict, options)) {
+        lead_with_correction(out, std::move(*row), dict, false);
+    }
+    drop_vulgar_corrections(out);
+    keep_respaced_behind_the_spelled_reading(out, input);
 
     // Raw fallback: the literal input can always be committed.
     if (out.empty()) {

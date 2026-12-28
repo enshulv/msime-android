@@ -304,7 +304,7 @@ class BelowTheFold(unittest.TestCase):
 class OpeningTheDictionary(unittest.TestCase):
     def test_a_menu_entry_below_the_fold_is_scrolled_to(self):
         session = driver.Session(mock.Mock(), None, {})
-        pages = [["菜单", "收起", "中文标点"], ["菜单", "收起", "用户词库与短语"]]
+        pages = [["菜单", "收起", "中文标点"], ["菜单", "收起", "词库与短语"]]
 
         def dump():
             tree = ET.Element("displays")
@@ -317,8 +317,8 @@ class OpeningTheDictionary(unittest.TestCase):
         session.device.shell.side_effect = lambda command, **_: pages.pop(0) if command.startswith("input swipe") else ""
         tapped = []
         session._tap_node = lambda node: tapped.append(node.get("text"))
-        session.menu_item("用户词库与短语")
-        self.assertEqual(["用户词库与短语"], tapped)
+        session.menu_item("词库与短语")
+        self.assertEqual(["词库与短语"], tapped)
 
     def test_no_tab_is_chosen_before_the_dictionary_page_is_up(self):
         session = driver.Session(mock.Mock(), None, {})
@@ -333,7 +333,7 @@ class OpeningTheDictionary(unittest.TestCase):
         session.dictionary_tab = dictionary_tab
         with self.assertRaises(driver.Failure):
             session.add_phrase("bvbq", "phrase")
-        self.assertEqual([("wait", "用户词库与快捷短语"), ("tab", "快捷短语")], done)
+        self.assertEqual([("wait", "词库与短语"), ("tab", "快捷短语")], done)
 
 
 class TestPageInFront(unittest.TestCase):

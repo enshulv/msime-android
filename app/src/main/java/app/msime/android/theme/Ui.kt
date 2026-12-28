@@ -41,7 +41,7 @@ object Ui {
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
         )
-        lp.bottomMargin = dp(c, 12f)
+        lp.bottomMargin = dp(c, 8f)
         card.layoutParams = lp
         val inner = LinearLayout(c)
         inner.orientation = LinearLayout.VERTICAL
@@ -58,7 +58,7 @@ object Ui {
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
         tv.typeface = medium(c)
         tv.setTextColor(attrColor(c, com.google.android.material.R.attr.colorPrimary))
-        tv.setPadding(dp(c, 8f), dp(c, 14f), dp(c, 8f), dp(c, 6f))
+        tv.setPadding(dp(c, 8f), dp(c, 10f), dp(c, 8f), dp(c, 4f))
         return tv
     }
 
@@ -73,8 +73,8 @@ object Ui {
         val row = LinearLayout(c)
         row.orientation = LinearLayout.HORIZONTAL
         row.gravity = Gravity.CENTER_VERTICAL
-        row.minimumHeight = dp(c, 52f)
-        row.setPadding(0, dp(c, 6f), 0, dp(c, 6f))
+        row.minimumHeight = dp(c, 48f)
+        row.setPadding(0, dp(c, 4f), 0, dp(c, 4f))
         row.isClickable = true
         row.isFocusable = true
         val ripple = TypedValue()

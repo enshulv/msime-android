@@ -19,6 +19,13 @@ class PreeditStyleTest {
         PreeditStyle.read(settings).let { it.inline(mode, "nihao", "ni hao") to it.label(mode, "ni hao") }
 
     @Test
+    fun syllablesAreShownSeparatedByAnApostropheAndPickedWordsStayApart() {
+        assertEquals("ni'hao'shi'j", separatedSyllables("ni hao shi j"))
+        assertEquals("ni'hao", separatedSyllables("ni'hao"))
+        assertEquals("ni'hao AB", separatedSyllables("ni hao AB"))
+    }
+
+    @Test
     fun theFieldAndTheBarGetTheSyllablesByDefault() {
         assertEquals("ni hao" to "ni hao", shown())
     }

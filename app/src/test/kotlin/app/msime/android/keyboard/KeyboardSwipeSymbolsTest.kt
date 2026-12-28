@@ -77,7 +77,7 @@ class KeyboardSwipeSymbolsTest {
     @Test
     fun aSwipeWhileComposingChineseOffersTheMarkToTheEngine() {
         keyboard.setSwipeSymbols(SwipeTable(mapOf("a" to ";")), true, false)
-        keyboard.setComposingChinese(true)
+        keyboard.setSpelling(KeySpelling(composing = true, chinese = true))
         swipeDown('a')
         val swiped = typed.single() as KeyAction.Swiped
         assertEquals(";", swiped.symbol)

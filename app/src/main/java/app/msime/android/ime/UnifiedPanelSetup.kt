@@ -10,14 +10,15 @@ import app.msime.android.R
 import app.msime.android.clipboard.ClipboardHistory
 import app.msime.android.core.MsimeEngine
 import app.msime.android.data.GlyphFilter
+import app.msime.android.data.PhraseBook
 import app.msime.android.data.RecentItems
+import app.msime.android.dictionary.DictionaryActivity
 import app.msime.android.keyboard.KeyPopup
 import app.msime.android.packs.PackKind
 import app.msime.android.packs.PackStore
+import app.msime.android.privacy.DeviceLock
 import app.msime.android.privacy.PrivacyGate
 import app.msime.android.settings.SettingKeys
-import app.msime.android.settings.SettingPage
-import app.msime.android.settings.SettingsActivity
 import app.msime.android.settings.SettingsStore
 
 fun rememberRecent(context: Context, privacy: PrivacyGate, text: String) =
@@ -26,11 +27,8 @@ fun rememberRecent(context: Context, privacy: PrivacyGate, text: String) =
 fun unifiedPanel(
     service: Context,
     themed: () -> Context,
-    popup: () -> KeyPopup?,
-    settings: SettingsStore,
     privacy: PrivacyGate,
     languages: LanguageState,
-    clipboard: ClipboardHistory,
     engine: () -> MsimeEngine
 ): UnifiedPanelController {
     val recents = RecentItems(service)
@@ -45,9 +43,29 @@ fun unifiedPanel(
     val environment = object : UnifiedPanelController.Environment {
         override val context: Context get() = themed()
 
-        override fun popup() = popup.invoke()
-
         override fun copy(text: String) = service.copyToClipboard("item", text)
+
+        override fun notify(text: String) {
+            service.toast(text)
+        }
+    }
+    return UnifiedPanelController(environment, contents, recents, privacy::permit)
+}
+
+fun clipboardPanel(
+    service: Context,
+    themed: () -> Context,
+    popup: () -> KeyPopup?,
+    settings: SettingsStore,
+    privacy: PrivacyGate,
+    lock: DeviceLock,
+    history: ClipboardHistory,
+    engine: () -> MsimeEngine
+): ClipboardController {
+    val environment = object : ClipboardController.Environment {
+        override val context: Context get() = themed()
+
+        override fun popup() = popup.invoke()
 
         override fun notify(text: String) {
             service.toast(text)
@@ -57,12 +75,16 @@ fun unifiedPanel(
 
         override fun clipboardEnabled() = settings.clipboardEnabled()
 
-        override fun openClipboardSettings() = service.startActivity(
-            Intent(service, SettingsActivity::class.java)
-                .putExtra(SettingsActivity.EXTRA_PAGE, SettingPage.DATA.name)
-                .putExtra(SettingsActivity.EXTRA_ANCHOR, SettingKeys.UtilityClipboardHistory.KEY)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        override fun turnOnClipboard() = settings.setBool(SettingKeys.UtilityClipboardHistory.STORAGE, true)
+
+        override fun addPhrase() = service.startActivity(
+            Intent(service, DictionaryActivity::class.java)
+                .putExtra(DictionaryActivity.EXTRA_ADD_PHRASE, true)
+                .addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK or
+                        Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
+                )
         )
     }
-    return UnifiedPanelController(environment, contents, clipboard, recents, privacy::permit)
+    return ClipboardController(environment, history, { PhraseBook(engine()) }, lock, privacy::permit)
 }

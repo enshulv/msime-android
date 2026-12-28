@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="community_title">Community</string>
-    <string name="community_summary">Browse and get skins, dictionaries and phrases that others shared</string>
     <string name="community_tab_skins">Skins</string>
     <string name="community_tab_phrases">Phrases</string>
     <string name="community_search_hint">Search by name</string>

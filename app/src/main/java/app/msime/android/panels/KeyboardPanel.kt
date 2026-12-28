@@ -6,6 +6,7 @@ package app.msime.android.panels
 
 import android.view.KeyEvent
 import android.view.View
+import app.msime.android.R
 
 interface KeyboardPanel {
     interface Actions {
@@ -26,9 +27,12 @@ interface KeyboardPanel {
 
     val title: String
     val description: String
+    val icon: Int get() = R.drawable.ic_grid_4
     val view: View
 
     val listedInMenu: Boolean get() = true
+
+    val coversTopRow: Boolean get() = false
 
     fun available(): Boolean = true
 

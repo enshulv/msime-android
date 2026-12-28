@@ -139,7 +139,7 @@ def counted_kinds(before, after):
 
 
 def renamed_keys(contracts=Path(__file__).resolve().parents[2] / "contracts" / "settings"):
-    renamed = {}
+    renamed = {"opt_mixed_emoji": "mixed_emoji"}
     for path in sorted(contracts.glob("*.toml")):
         for setting in tomllib.loads(path.read_text(encoding="utf-8")).get("setting", []):
             old = setting.get("migrated_from")

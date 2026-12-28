@@ -107,6 +107,8 @@ class HandwritingFeatureTest {
 
     @Test
     fun theMenuItemFollowsTheSwitch() {
+        assertTrue(feature.available())
+        settings.setBool(SettingKeys.AndroidHandwritingEnabled.STORAGE, false)
         assertFalse(feature.available())
         settings.setBool(SettingKeys.AndroidHandwritingEnabled.STORAGE, true)
         assertTrue(feature.available())

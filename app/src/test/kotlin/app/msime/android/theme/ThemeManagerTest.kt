@@ -88,12 +88,12 @@ class ThemeManagerTest {
             stored({ ThemeManager.setKeyRadiusDp(context, it) }, "key_radius", -1, 25, 7)
         )
         assertEquals(
-            listOf<Any?>(0, 12),
-            stored({ ThemeManager.setKeyHMarginDp(context, it) }, "key_h_margin", -1, 13)
+            listOf<Any?>(-2, 12),
+            stored({ ThemeManager.setKeyHMarginDp(context, it) }, "key_h_margin", -3, 13)
         )
         assertEquals(
-            listOf<Any?>(0, 12),
-            stored({ ThemeManager.setKeyVMarginDp(context, it) }, "key_v_margin", -1, 13)
+            listOf<Any?>(-3, 12),
+            stored({ ThemeManager.setKeyVMarginDp(context, it) }, "key_v_margin", -4, 13)
         )
         assertEquals(
             listOf<Any?>(0, 60),

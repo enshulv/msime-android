@@ -4,6 +4,9 @@ class VoiceSettings(private val store: SettingsStore) {
     val enabled: Boolean
         get() = store.read(SettingKeys.VoiceInputVoiceInput)
 
+    val undecided: Boolean
+        get() = !store.raw().contains(SettingKeys.VoiceInputVoiceInput.STORAGE)
+
     val asrProvider: AsrProvider
         get() {
             val id = store.choose(SettingKeys.VoiceInputAsrProvider)

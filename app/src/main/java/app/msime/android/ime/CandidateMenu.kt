@@ -8,62 +8,35 @@ import app.msime.android.R
 import app.msime.android.engine.CandidateActions
 import app.msime.android.keyboard.KeyPopup
 import app.msime.android.privacy.RecordPermit
-import app.msime.android.settings.SettingKeys
-import app.msime.android.settings.SettingsStore
-import app.msime.android.settings.read
 
-class CandidateMenu(
-    private val actions: Actions,
-    private val settings: SettingsStore,
-    private val label: (Int) -> String
-) {
+class CandidateMenu(private val actions: Actions, private val label: (Int) -> String) {
     class Actions(
-        val chinese: () -> Boolean,
         val capabilities: (Int) -> CandidateActions,
         val fixedPosition: (Int) -> Int,
         val fix: (RecordPermit, String, Int) -> Unit,
-        val pin: (RecordPermit, String) -> Unit,
-        val delete: (RecordPermit, String) -> Unit,
-        val copy: (String) -> Unit,
-        val selectHan: (Int, Boolean) -> Unit
+        val delete: (RecordPermit, String) -> Unit
     )
 
-    fun items(index: Int, text: String, permit: RecordPermit?): ArrayList<KeyPopup.MenuItem> {
-        val items = ArrayList<KeyPopup.MenuItem>()
-        if (permit != null) addAdjustments(permit, items, index, text)
-        if (offersCharacters(text)) {
-            items.add(entry(R.string.candidate_first_character) { actions.selectHan(index, false) })
-            items.add(entry(R.string.candidate_last_character) { actions.selectHan(index, true) })
-        }
-        items.add(copy(text))
-        return items
-    }
-
-    private fun addAdjustments(permit: RecordPermit, items: MutableList<KeyPopup.MenuItem>, index: Int, text: String) {
+    fun items(index: Int, text: String, permit: RecordPermit?): List<KeyPopup.MenuItem> {
+        if (permit == null) return emptyList()
         val offered = actions.capabilities(index)
-        if (offered.pin) items.add(entry(R.string.candidate_pin) { actions.pin(permit, text) })
-        if (offered.fix) items.add(places(permit, index, text))
-        if (offered.delete) items.add(entry(R.string.candidate_delete) { actions.delete(permit, text) })
-        if (offered.forget) items.add(entry(R.string.candidate_forget) { actions.delete(permit, text) })
+        return listOfNotNull(
+            if (offered.fix) place(permit, index, text) else null,
+            if (offered.delete) entry(R.string.candidate_delete) { actions.delete(permit, text) } else null
+        )
     }
 
-    private fun places(permit: RecordPermit, index: Int, text: String): KeyPopup.MenuItem {
-        val current = actions.fixedPosition(index)
-        val choices = PLACES.map { place -> KeyPopup.MenuItem(place.toString()) { actions.fix(permit, text, place) } }
-        if (current == 0) return KeyPopup.MenuItem(label(R.string.candidate_fix), choices) {}
-        val release = entry(R.string.candidate_unfix) { actions.fix(permit, text, 0) }
-        return KeyPopup.MenuItem(label(R.string.candidate_fixed_at).format(current), choices + release) {}
-    }
-
-    fun copy(text: String): KeyPopup.MenuItem = entry(R.string.candidate_copy) { actions.copy(text) }
+    private fun place(permit: RecordPermit, index: Int, text: String): KeyPopup.MenuItem =
+        when (actions.fixedPosition(index)) {
+            UNFIXED -> entry(R.string.candidate_fix_first) { actions.fix(permit, text, FIRST) }
+            FIRST -> entry(R.string.candidate_unfix_first) { actions.fix(permit, text, UNFIXED) }
+            else -> entry(R.string.candidate_unfix) { actions.fix(permit, text, UNFIXED) }
+        }
 
     private fun entry(name: Int, action: () -> Unit) = KeyPopup.MenuItem(label(name), action)
 
-    private fun offersCharacters(text: String) = actions.chinese() &&
-        settings.read(SettingKeys.InputWordToCharacter) &&
-        text.codePoints().filter(Character::isIdeographic).count() >= 2
-
     private companion object {
-        val PLACES = 1..5
+        const val UNFIXED = 0
+        const val FIRST = 1
     }
 }

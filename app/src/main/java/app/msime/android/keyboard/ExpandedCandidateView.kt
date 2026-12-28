@@ -21,6 +21,7 @@ import android.os.Looper
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityNodeProvider
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
@@ -29,6 +30,7 @@ import app.msime.android.core.MsimeEngine
 import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 import kotlin.math.ceil
+import kotlin.math.hypot
 
 class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
     View(context, attrs) {
@@ -126,6 +128,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     private var pressedIndex = -1
     private var pressedButton = BUTTON_NONE
     private var downX = 0f
+    private var downY = 0f
     private var downRawX = 0f
     private var downRawY = 0f
     private var longPressFired = false
@@ -417,6 +420,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         nextRect.set(dp(4f) + btn * 2, 0f, dp(4f) + btn * 3, headerH)
         deleteRect.set(w - btn * 2 - dp(4f), 0f, w - btn - dp(4f), headerH)
         closeRect.set(w - btn - dp(4f), 0f, w - dp(4f), headerH)
+        hidePagingWithoutPages()
         drawButtons(canvas)
         val right = deleteRect.left - dp(4f)
         singleRect.set(right - btn * 1.4f, 0f, right, headerH)
@@ -441,11 +445,18 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         deleteRect.set(right, quarter, w, quarter * 2)
         prevRect.set(right, quarter * 2, w, quarter * 3)
         nextRect.set(right, quarter * 3, w, h)
+        hidePagingWithoutPages()
         drawButtons(canvas)
         singleRect.set(0f, 0f, left - line, maxOf(dp(TAPPABLE), h / 2f))
         drawSingleToggle(canvas)
         drawPageNumber(canvas, left / 2f, if (singleCharacters == null) h / 2f else h * 3f / 4f)
         return gridArea()
+    }
+
+    private fun hidePagingWithoutPages() {
+        if (pageCount > 1) return
+        prevRect.setEmpty()
+        nextRect.setEmpty()
     }
 
     private fun drawButtons(canvas: Canvas) {
@@ -457,6 +468,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     }
 
     private fun drawPageNumber(canvas: Canvas, x: Float, middle: Float) {
+        if (pageCount == 1) return
         textPaint.color = colorText
         textPaint.typeface = medium
         textPaint.textSize = resources.smallTextSize(13f)
@@ -483,7 +495,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     }
 
     private fun drawIcon(canvas: Canvas, drawable: Drawable?, area: RectF, color: Int) {
-        if (drawable == null) return
+        if (drawable == null || area.isEmpty) return
         val half = dp(11f)
         drawable.setTint(color)
         drawable.setBounds(
@@ -548,6 +560,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downX = x
+                downY = y
                 downRawX = event.rawX
                 downRawY = event.rawY
                 longPressFired = false
@@ -576,13 +589,23 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
                 return true
             }
 
+            MotionEvent.ACTION_MOVE -> {
+                if (hypot(x - downX, y - downY) > ViewConfiguration.get(context).scaledTouchSlop) {
+                    mainHandler.removeCallbacks(longPressRunnable)
+                }
+                return true
+            }
+
             MotionEvent.ACTION_UP -> {
                 mainHandler.removeCallbacks(longPressRunnable)
                 val dx = x - downX
-                if (Math.abs(dx) > width * 0.15f) {
-                    if (dx < 0 && page + 1 < pageCount) {
+                val dy = y - downY
+                val upright = Math.abs(dy) > Math.abs(dx)
+                val travel = if (upright) dy else dx
+                if (Math.abs(travel) > (if (upright) height else width) * SWIPE_SHARE) {
+                    if (travel < 0 && page + 1 < pageCount) {
                         turnTo(page + 1)
-                    } else if (dx > 0 && page > 0) {
+                    } else if (travel > 0 && page > 0) {
                         turnTo(page - 1)
                     }
                     pressedIndex = -1
@@ -632,6 +655,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
 
     private companion object {
         const val ROWS = 5
+        const val SWIPE_SHARE = 0.15f
         const val TAPPABLE = 43.5f
         const val PAGING_COLUMN = 56f
         const val KEY_COLUMN = 64f

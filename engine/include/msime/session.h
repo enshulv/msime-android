@@ -55,6 +55,7 @@ class Session {
 
     KeyResult input_letter(char letter);
     KeyResult input_letter_as_typed(char letter);
+    void land_next_letter(char near, uint8_t odds);
     KeyResult input_digit(char digit);
     CompositionReading reading() const;
     const std::vector<GridChoice> &grid_choices() const;

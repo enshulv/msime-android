@@ -50,12 +50,14 @@ class CandidateLargeFontTest {
         return drawn
     }
 
-    private fun strip(size: Int): List<Drawn> {
+    private fun strip110(size: Int): List<Drawn> = strip(size, 110)
+
+    private fun strip(size: Int, height: Int = 137): List<Drawn> {
         val view = CandidateView(context)
         view.style = CandidateStyle(fontSizeSp = size)
         view.numberByPage = true
         view.setCandidates("nihao", candidates())
-        return draw(view, 137)
+        return draw(view, height)
     }
 
     private fun grid(size: Int): List<Drawn> {
@@ -130,6 +132,18 @@ class CandidateLargeFontTest {
     }
 
     @Test
+    fun aCandidateThatFitsItsOwnCellIsNeverShortened() {
+        val long = listOf("测试一下", "测试记一下", "测试集一下", "测试", "侧室", "策", "测", "测试一下子就好了")
+        for (size in listOf(18, 20, 22, 24)) {
+            val view = CandidateView(context)
+            view.style = CandidateStyle(fontSizeSp = size)
+            view.setCandidates("ce", long.mapIndexed { index, text -> MsimeEngine.Candidate(text, "", "test", index) })
+            val shown = draw(view, 137).map { it.text }
+            assertTrue("$size $shown", shown.isNotEmpty() && shown.none { it.startsWith("…") })
+        }
+    }
+
+    @Test
     fun anEnglishCandidateLeavesTheHanSizesAlone() {
         val view = CandidateView(context)
         view.style = CandidateStyle(fontSizeSp = 28)
@@ -155,7 +169,7 @@ class CandidateLargeFontTest {
 
     @Test
     fun nothingInTheStripTouchesAtAnyFontSize() =
-        assertEquals("", everySetting(137, listOf(words.first(), "1", "nihao"), ::strip).joinToString("\n"))
+        assertEquals("", everySetting(110, listOf(words.first(), "1", "nihao"), ::strip110).joinToString("\n"))
 
     @Test
     fun nothingInTheExpandedGridTouchesAtAnyFontSize() =

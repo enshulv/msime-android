@@ -26,10 +26,13 @@ class VoiceInput(
     private val editor: () -> EditorFacts,
     private val permitted: () -> Boolean,
     private val askPermission: () -> Unit,
+    private val openSetup: () -> Unit,
     private val consented: () -> Boolean
 ) {
     val micVisible: Boolean
-        get() = editor().let { microphoneOffered(settings.enabled, it.password, it.composing) }
+        get() = editor().let {
+            microphoneOffered(settings.enabled || settings.undecided, it.password, it.composing)
+        }
 
     val ready: Boolean
         get() = voiceAccess(context()) is VoiceAccess.Allowed
@@ -61,6 +64,10 @@ class VoiceInput(
     }
 
     private fun start() {
+        if (settings.undecided) {
+            if (micVisible) openSetup()
+            return
+        }
         when (val access = voiceAccess(context())) {
             VoiceAccess.Hidden -> Unit
             VoiceAccess.NeedPermission -> askPermission()

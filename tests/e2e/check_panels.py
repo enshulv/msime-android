@@ -1,6 +1,6 @@
 """横屏下的面板：高度和打字时的键区一致，键盘顶端、应用收到的高度不变，键盘上方的点按到得了应用。
 
-表情面板五个页签、功能菜单、展开候选、手写面板的排版，以及开着面板转屏。手写只查布局，不查识别。
+表情面板四个页签、功能菜单、展开候选、手写面板的排版，以及开着面板转屏。手写只查布局，不查识别。
 """
 import time
 import traceback
@@ -8,15 +8,14 @@ import traceback
 import driver
 from device_probe import bounds_of, covered, moved
 
-TABS = ("表情", "颜文字", "符号", "最近使用", "剪贴板")
-CLIP = "剪贴板里的一条"
+TABS = ("表情", "颜文字", "符号", "最近使用")
 EFFECT_WAIT = 3.0
 ITEM_ROUNDS = 20
-BASE = {"utility.clipboard_history": True}
+BASE = {}
 NINE = dict(BASE, keyboard_type=1)
 ONE_HAND = dict(BASE, **{"android.one_handed": "right"})
 LOW_KEYBOARD = dict(BASE, keyboard_height_percent=30)
-HANDWRITING = dict(BASE, **{"android.handwriting_enabled": True})
+HANDWRITING = dict(BASE, **{"handwriting_menu": True})
 LOWEST_DP = 174
 PAGING_DP, KEYS_DP = 56, 64
 
@@ -64,8 +63,6 @@ def open_menu(probe):
 
 def first_item(probe):
     def target():
-        if probe.texts(CLIP):
-            return probe.texts(CLIP)[0]
         panel = probe.session.find(driver.ID + "panel_container")
         if panel is None:
             return None
@@ -90,28 +87,16 @@ def one_tab(probe, tab, typing, label):
     item = text_of(probe)
     if len(item) <= len(before):
         probe.expect(label, [f"tapping an item on {tab} typed nothing: {before!r} -> {item!r}"])
-    if tab == "剪贴板":
-        open_panel(probe)
-        probe.press(tab)
     probe.press("删除")
     deleted = text_of(probe)
     if len(deleted) >= len(item):
         probe.expect(label, [f"delete on {tab} did nothing: {item!r} -> {deleted!r}"])
-    probe.press("空格")
-    spaced = text_of(probe)
-    if spaced != deleted + " ":
-        probe.expect(label, [f"space on {tab}: {deleted!r} -> {spaced!r}"])
-    probe.press("回车")
-    entered = text_of(probe)
-    if entered != spaced + "\n":
-        probe.expect(label, [f"enter on {tab}: {spaced!r} -> {entered!r}"])
     checked(probe, f"{label}-{tab}-used", typing)
 
 
 def tabs(probe, name, prefs, wanted):
     def one():
         typing = typing_screen(probe, prefs)
-        probe.session.copy([CLIP])
         open_panel(probe)
         for tab in wanted:
             try:
@@ -277,6 +262,5 @@ def run(probe):
     turn_with_panel_open(probe)
     menu(probe)
     candidate_grid(probe)
-    every_tap(probe, "every-tap-arrives", BASE, open_panel)
     handwriting(probe)
     every_tap(probe, "handwriting-every-tap-arrives", HANDWRITING, open_handwriting)

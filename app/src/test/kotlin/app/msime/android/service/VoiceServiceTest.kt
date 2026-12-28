@@ -10,12 +10,17 @@ import app.msime.android.R
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.panels.ToolbarView
 import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.SettingPage
+import app.msime.android.settings.SettingsActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -35,8 +40,24 @@ class VoiceServiceTest {
     }
 
     @Test
-    fun theToolbarHasNoMicrophoneUntilVoiceInputIsOn() {
+    fun switchingVoiceInputOffTakesTheMicrophoneAway() {
+        settingsPreferences().edit().putBoolean(SettingKeys.VoiceInputVoiceInput.STORAGE, false).commit()
         assertFalse(ServiceHarness().microphoneShown())
+    }
+
+    @Test
+    fun beforeAnyChoiceTheMicrophoneLeadsToTheVoiceSettingsAndAsksForNothing() {
+        val keyboard = ServiceHarness()
+        assertTrue(keyboard.microphoneShown())
+
+        keyboard.buttons().single { it.contentDescription == application.getString(R.string.voice_mic) }
+            .performClick()
+
+        val opened = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
+        assertEquals(SettingsActivity::class.java.name, opened.component?.className)
+        assertEquals(SettingPage.VOICE.name, opened.getStringExtra(SettingsActivity.EXTRA_PAGE))
+        assertNull(shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity)
+        assertNull(settingsPreferences().all[SettingKeys.VoiceInputVoiceInput.STORAGE])
     }
 
     @Test

@@ -27,7 +27,7 @@ class NineKeySpaceTest {
     @Test
     fun theNineKeyCommaPressedAgainBringsTheChineseOneBack() {
         settingsPreferences().edit().putBoolean("input.smart_punctuation_space_to_english", true).commit()
-        settingsPreferences().edit().putBoolean("input.smart_punctuation_repeat_to_chinese", true).commit()
+        settingsPreferences().edit().putBoolean("repeat_punctuation_to_chinese", true).commit()
         val field = Editors.direct()
         val keyboard = ServiceHarness(editor = field)
         keyboard.press(KeyAction.Digit('1'))

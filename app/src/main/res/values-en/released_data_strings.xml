@@ -161,7 +161,7 @@
     <string name="released_gap_services">online services</string>
     <string name="released_gap_schemes">schemes and layouts</string>
     <string name="released_gap_other">other data</string>
-    <string name="released_data_phrases_in_candidates">They also appear among the candidates when you type their codes. You can turn off Quick phrases in candidates under Advanced settings on the Candidates &amp; utilities page.</string>
+    <string name="released_data_phrases_in_candidates">They also appear among the candidates when you type their codes. You can turn off Quick phrases in candidates on the Candidates &amp; utilities page.</string>
     <string name="released_data_phrases_setting">Setting for quick phrases in candidates</string>
     <string name="released_data_phrases_brought">Quick phrases brought over: %1$d. Open the function menu, then Shortcut modes, then Quick phrases, and type a code to list them.</string>
     <string name="released_data_phrases_common_code">Common phrases have the code cyy.</string>

@@ -141,8 +141,9 @@ def alt_point(overlay, key, density, count, index):
     pad = dp(4)
     overlay_width = overlay[2] - overlay[0]
     room = overlay_width - pad * 4
-    columns = min(count, max(1, room // dp(32)))
-    rows = (count + columns - 1) // columns
+    widest = max(1, room // dp(32))
+    rows = (count + widest - 1) // widest
+    columns = (count + rows - 1) // rows
     cell_width, cell_height = min(dp(42), room // columns), dp(42)
     width, height = columns * cell_width + pad * 2, rows * cell_height + pad * 2
     center = (key[0] + key[2]) / 2 - overlay[0]
@@ -151,10 +152,8 @@ def alt_point(overlay, key, density, count, index):
     left = max(pad, min(overlay_width - width - pad, round(center - cell_width * (preferred + 0.5)) - pad))
     top = max(0, round(key[1] - overlay[1]) - height - pad)
     under = max(0, min(columns - 1, int((center - left - pad) // cell_width)))
-    if right_half:
-        order = list(range(under, -1, -1)) + list(range(under + 1, columns))
-    else:
-        order = list(range(under, columns)) + list(range(under - 1, -1, -1))
+    inward = -1 if right_half else 1
+    order = sorted(range(columns), key=lambda at: (abs(at - under), 0 if (at - under) * inward > 0 else 1))
     row, column = divmod(index, columns)
     return (overlay[0] + left + pad + (order[column] + 0.5) * cell_width,
             overlay[1] + top + pad + (rows - 1 - row + 0.5) * cell_height)

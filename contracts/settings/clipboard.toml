@@ -11,12 +11,29 @@ title_en = "Clipboard history size"
 page = "data"
 section = "剪贴板与扩展"
 section_en = "Clipboard and add-ons"
-order = 10
+order = 20
 labels = ["50 条", "100 条", "200 条", "500 条", "1000 条"]
 labels_en = ["50 items", "100 items", "200 items", "500 items", "1000 items"]
 level = "advanced"
-summary = "最多记多少条"
-summary_en = "Most entries to keep"
+
+[[setting]]
+key = "android.clipboard_offer"
+storage = "android.clipboard_offer"
+type = "bool"
+default = true
+scope = "service"
+secret = false
+title = "显示刚复制的内容"
+title_en = "Show what you just copied"
+page = "data"
+section = "剪贴板与扩展"
+section_en = "Clipboard and add-ons"
+order = 15
+synonyms = ["复制", "粘贴"]
+synonyms_en = ["copy", "paste"]
+level = "basic"
+summary = "复制后 60 秒内出现在键盘上方，点一下粘贴"
+summary_en = "Appears above the keyboard for 60 seconds after copying; tap to paste"
 
 [[setting]]
 key = "utility.clipboard_history"
@@ -31,7 +48,7 @@ title_en = "Save clipboard history"
 page = "data"
 section = "隐私"
 section_en = "Privacy"
-order = 50
+order = 10
 synonyms = ["复制"]
 synonyms_en = ["copy"]
 level = "basic"

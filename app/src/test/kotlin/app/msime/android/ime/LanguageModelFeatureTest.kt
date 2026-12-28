@@ -9,6 +9,7 @@ import app.msime.android.resources.OptionalResources
 import app.msime.android.resources.ResourceFetcher
 import app.msime.android.resources.resourceCatalog
 import java.io.File
+import java.security.MessageDigest
 import java.util.Base64
 import java.util.concurrent.Executor
 import org.junit.After
@@ -87,6 +88,36 @@ class LanguageModelFeatureTest {
     fun anInstalledModelIsUsedFromTheStart() {
         source.installed = modelFile()
         LanguageModelFeature(engine, source, direct, direct)
+        assertEquals(listOf("它是一个很好的人"), sentences())
+    }
+
+    private fun shipped(): ShippedLanguageModel {
+        val bytes = Base64.getDecoder().decode(TINY_LANGUAGE_MODEL)
+        val digest = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+        return ShippedLanguageModel(folder.newFolder("shipped"), { digest.byteInputStream() }, { bytes.inputStream() })
+    }
+
+    @Test
+    fun theShippedModelServesUntilAnotherIsInstalledAndAgainAfterIt() {
+        val shipped = shipped()
+        val preferred = PreferredLanguageModel(source, shipped)
+        LanguageModelFeature(engine, preferred, direct, direct)
+        assertEquals(listOf("它是一个很好的人"), sentences())
+        assertEquals(shipped.file.path, preferred.path())
+
+        val own = modelFile()
+        source.change(own)
+        assertEquals(own, preferred.path())
+
+        source.change(null)
+        assertEquals(shipped.file.path, preferred.path())
+        assertEquals(listOf("它是一个很好的人"), sentences())
+    }
+
+    @Test
+    fun aDownloadedModelThatWillNotOpenGivesWayToTheShippedOne() {
+        source.installed = folder.newFile("broken.lm").apply { writeText("broken") }.path
+        LanguageModelFeature(engine, PreferredLanguageModel(source, shipped()), direct, direct)
         assertEquals(listOf("它是一个很好的人"), sentences())
     }
 

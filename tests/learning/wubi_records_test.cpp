@@ -5,6 +5,8 @@
 int main(int argc, char **argv) {
     {
         WubiFixture f(argc, argv, "records");
+        f.option("input.wubi_mixed_pinyin", 0);
+        f.option("input.wubi_code_hint", 0);
         const auto pick = [&f](const std::string &code, const std::string &text) {
             f.enter(code);
             const int at = f.find(text);

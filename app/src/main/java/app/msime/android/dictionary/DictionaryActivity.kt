@@ -32,6 +32,7 @@ import app.msime.android.R
 import app.msime.android.core.AssetInstaller
 import app.msime.android.core.MsimeEngine
 import app.msime.android.data.BundledDictionaries
+import app.msime.android.data.COMMON_PHRASE_CODE
 import app.msime.android.data.DictionaryEntry
 import app.msime.android.data.DictionaryRepository
 import app.msime.android.data.EntryError
@@ -126,6 +127,13 @@ class DictionaryActivity : AppCompatActivity() {
         buildPage(findViewById(R.id.dictionary_content))
         show(WordKind.PINYIN)
         display.apply(findViewById(android.R.id.content))
+        if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_ADD_PHRASE, false)) addCommonPhrase()
+    }
+
+    private fun addCommonPhrase() {
+        val bar = findViewById<TabLayout>(R.id.dictionary_tabs)
+        bar.selectTab(bar.getTabAt(tabs().indexOfFirst { it.first == WordKind.PHRASE }))
+        edit(null, COMMON_PHRASE_CODE).setOnDismissListener { finishAndRemoveTask() }
     }
 
     private fun openEngine() {
@@ -401,7 +409,7 @@ class DictionaryActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun edit(entry: DictionaryEntry?) {
+    private fun edit(entry: DictionaryEntry?, code: String = ""): AlertDialog {
         val column = LinearLayout(this)
         column.orientation = LinearLayout.VERTICAL
         column.setPadding(Ui.dp(this, 24f), 0, Ui.dp(this, 24f), 0)
@@ -426,7 +434,7 @@ class DictionaryActivity : AppCompatActivity() {
             WordKind.JAPANESE -> R.string.dictionary_field_japanese_reading
             else -> R.string.dictionary_field_code
         }
-        val reading = field(readingHint, entry?.key.orEmpty())
+        val reading = field(readingHint, entry?.key ?: code)
         if (kind == WordKind.PHRASE) {
             word.hint = getString(R.string.dictionary_field_phrase)
             word.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
@@ -470,6 +478,7 @@ class DictionaryActivity : AppCompatActivity() {
                 toast(messages.error(result.error, kind, result.characters, result.syllables))
             }
         }
+        return dialog
     }
 
     private fun confirmDelete(entry: DictionaryEntry) {
@@ -606,5 +615,9 @@ class DictionaryActivity : AppCompatActivity() {
 
     private fun toast(text: String) {
         pageToast(text, Toast.LENGTH_LONG)
+    }
+
+    companion object {
+        const val EXTRA_ADD_PHRASE = "add_phrase"
     }
 }

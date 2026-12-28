@@ -60,6 +60,10 @@ bool LanguageModel::loaded() const {
     return impl_->model != nullptr;
 }
 
+int LanguageModel::order() const {
+    return impl_->model ? impl_->model->Order() : 0;
+}
+
 void LanguageModel::on_guard(void (*report)()) {
     guard_report_ = report;
 }
@@ -137,6 +141,10 @@ bool LanguageModel::load(const std::string &) {
 
 bool LanguageModel::loaded() const {
     return false;
+}
+
+int LanguageModel::order() const {
+    return 0;
 }
 
 void LanguageModel::on_guard(void (*report)()) {

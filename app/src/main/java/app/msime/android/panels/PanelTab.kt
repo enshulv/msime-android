@@ -4,4 +4,4 @@
  */
 package app.msime.android.panels
 
-enum class PanelTab { RECENT, EMOJI, KAOMOJI, SYMBOL, CLIPBOARD }
+enum class PanelTab { RECENT, EMOJI, KAOMOJI, SYMBOL }

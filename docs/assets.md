@@ -74,11 +74,12 @@
 | 字体子集 | `pip install fonttools` 后 `python3 tools/subset_font.py`。GB2312 以外由系统字体回退，拆字表不进子集 |
 | `assets/opencc/` 的简繁词表与许可证 | `python3 tools/gen_opencc_tables.py`：按脚本里固定的提交号下载，逐个核对 SHA256 |
 | 辅助码表 | 仓内没有生成脚本 |
-| 整句语言模型 `sc.lm`（不随包，由用户下载或导入） | `python3 tools/dictionary/build_language_model.py sc.lm`；需要 `cmake`、`tar`、`zstd`，源语料是 libime 的 `lm_sc.arpa`（LGPL-2.1-or-later），版本与 SHA256 写在脚本里 |
+| 随包语言模型的裁剪档（可换到 `assets/model/sc.lm`） | `python3 tools/dictionary/build_language_model.py --tier small\|medium <输出>`：源语料同下一行；只留随包 `pinyin.msd` 里有的词（单字全留），n 元组按丢掉后相对熵增加最少的顺序裁剪并重算回退权重。`small` 是二元、量化 5 位，约 5 MB；`medium` 是三元、量化 7 位，约 19 MB；各档的词数与条数写在脚本里。换了 `pinyin.msd` 要重新生成。换档时把生成的文件放成 `sc.lm`，更新 `sc.lm.sha256` 与登记表里的两个校验值 |
+| 整句语言模型 `sc.lm`（随包在 `assets/model/`，另可下载或导入） | `python3 tools/dictionary/build_language_model.py sc.lm`；需要 `cmake`、`tar`、`zstd`，源语料是 libime 的 `lm_sc.arpa`（LGPL-2.1-or-later），版本与 SHA256 写在脚本里 |
 
 ## 可选资源：整句语言模型
 
-不随安装包，没装时整句按启发式打分。可在应用里下载，地址是 [chinese-ime-lm](https://github.com/metasequoiaime/chinese-ime-lm) 发布标签 `language-model-libime-20260629` 的附件 `sc.lm`；也可以从文件导入。
+安装包带一份（`assets/model/sc.lm`，旁边的 `sc.lm.sha256` 是它的校验值，换模型时两个文件一起换），键盘首次启动在后台解到 `noBackupFilesDir/shipped-model/`，解出前、解不出（空间不够、内容对不上）和不带模型文件的构建都按没有模型处理。用户下载或导入的模型优先于随包的。也可在应用里下载，地址是 [chinese-ime-lm](https://github.com/metasequoiaime/chinese-ime-lm) 发布标签 `language-model-libime-20260629` 的附件 `sc.lm`；也可以从文件导入。
 
 | 项 | 值 |
 |---|---|

@@ -32,4 +32,5 @@
     <string name="swipe_symbols_summary">Set the symbol each letter key swipes</string>
     <string name="one_handed_entry_note">Turn one-handed mode on from the menu, or add its button to the toolbar.</string>
     <string name="toolbar_edit_composing">Finish or clear what you are typing before editing the toolbar</string>
+    <string name="clip_offer_close">Dismiss</string>
 </resources>

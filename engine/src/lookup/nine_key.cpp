@@ -31,6 +31,7 @@ constexpr size_t kInitialsLimit = 64;
 constexpr size_t kInitialsReachWithCounts = 512;
 constexpr size_t kInitialCombinations = 1024;
 constexpr double kSentenceSyllableCost = 3.0;
+constexpr double kAlternativeMass = 1e-6;
 constexpr size_t kAnnotationLimit = 12;
 constexpr const char *kBadge = "〔Trigram〕";
 
@@ -382,7 +383,10 @@ void choose_with_model(Rows &rows, const GridReading &reading, const SessionOpti
         if (!path.tail_complete || canonical_head(path.syllables, count) != sentence.key) continue;
         const Shape shape{path.covered(), count, true, false, GridRowKind::Sentence};
         const double own = sentence.weight / 1000.0 - kSentenceSyllableCost * static_cast<double>(count);
-        rows.add(sentence.text, sentence.key, Source::Sentence, shape, sentence.weight, leading.value_or(own));
+        for (size_t place = 0; place < chosen.size(); ++place) {
+            const double mass = leading.value_or(own) - kAlternativeMass * static_cast<double>(place);
+            rows.add(chosen[place].text, sentence.key, Source::Sentence, shape, sentence.weight, mass);
+        }
         return;
     }
 }

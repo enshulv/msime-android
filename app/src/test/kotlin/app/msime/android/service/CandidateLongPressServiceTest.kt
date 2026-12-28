@@ -34,7 +34,7 @@ class CandidateLongPressServiceTest {
         rootView.all().filterIsInstance<TextView>().first { it.text.toString() == text }.performClick()
 
     @Test
-    fun theFirstCharacterComesFromThePressedCandidate() {
+    fun fixingFirstActsOnThePressedCandidate() {
         val harness = ServiceHarness()
         harness.type("shiji")
         val pressed = harness.engine.candidates().withIndex().first { (index, candidate) ->
@@ -42,8 +42,8 @@ class CandidateLongPressServiceTest {
         }
         harness.layOut()
         harness.keys.onCandidateLongPress(pressed.index, pressed.value.text, 10f, 10f)
-        harness.tap("上屏首字")
-        assertEquals(listOf(pressed.value.text.take(1)), harness.committed)
+        harness.tap("固首")
+        assertEquals(pressed.value.text, harness.engine.candidates()[0].text)
     }
 
     @Test

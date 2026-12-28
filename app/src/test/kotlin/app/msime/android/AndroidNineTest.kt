@@ -6,6 +6,7 @@ import app.msime.android.credentials.CredentialStore
 import app.msime.android.credentials.softwareCipher
 import app.msime.android.home.HomeActivity
 import app.msime.android.home.screen
+import app.msime.android.home.selectThisKeyboard
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.net.save
 import app.msime.android.service.ServiceHarness
@@ -42,6 +43,7 @@ class AndroidNineTest {
 
     @Test
     fun theHomeAndSettingsScreensOpen() {
+        selectThisKeyboard()
         val home = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
         assertTrue("设置" in home.screen())
 

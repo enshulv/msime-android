@@ -16,7 +16,6 @@ import app.msime.android.data.statistics.StatisticsStore
 import app.msime.android.data.statisticsExecutor
 import app.msime.android.editor.Editors
 import app.msime.android.keyboard.KeyAction
-import app.msime.android.panels.PanelTab
 import app.msime.android.settings.ChineseScheme
 import app.msime.android.settings.SettingsStore
 import java.io.File
@@ -135,9 +134,8 @@ class StatisticsWiringTest {
         switchOn("statistics.enabled")
         val keyboard = ServiceHarness()
         keyboard.type("nihao")
-        keyboard.press(KeyAction.Symbols)
-        keyboard.unified.show(PanelTab.CLIPBOARD)
-        keyboard.unified.onEntryTap("粘贴的内容")
+        keyboard.openClipboardPanel()
+        keyboard.clips.onCardTap("粘贴的内容")
         assertEquals(CharCounts(chinese = 2), recorded().chars)
         assertEquals(listOf("你好粘贴的内容"), keyboard.committed)
     }

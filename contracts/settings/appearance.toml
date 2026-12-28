@@ -12,13 +12,11 @@ title_en = "Columns in the expanded grid"
 page = "appearance"
 section = "候选条"
 section_en = "Candidate bar"
-order = 100
+order = 150
 choices = [3, 4, 5, 6]
 labels = ["3 列", "4 列", "5 列", "6 列"]
 labels_en = ["3 columns", "4 columns", "5 columns", "6 columns"]
 level = "advanced"
-summary = "候选全部展开时的列数"
-summary_en = "Columns when all candidates are shown"
 
 [[setting]]
 key = "android.show_candidate_comment"
@@ -33,7 +31,7 @@ title_en = "Pinyin under candidates"
 page = "appearance"
 section = "候选条"
 section_en = "Candidate bar"
-order = 110
+order = 160
 summary = "辅助码等别的小字随各自的开关"
 summary_en = "Other notes follow their own switches"
 level = "advanced"
@@ -52,7 +50,7 @@ default_reason = "安卓没有 Segoe UI，空值表示跟随中文字体"
 page = "appearance"
 section = "字体"
 section_en = "Fonts"
-order = 180
+order = 240
 editor = "font"
 level = "advanced"
 summary = "空着时跟随中文字体"
@@ -70,11 +68,9 @@ title_en = "Chinese font"
 page = "appearance"
 section = "字体"
 section_en = "Fonts"
-order = 170
+order = 230
 editor = "font"
 level = "advanced"
-summary = "换用系统或导入的字体"
-summary_en = "Use a system or imported font"
 
 [[setting]]
 key = "appearance.settings_traditional"
@@ -88,12 +84,10 @@ title_en = "Traditional Chinese in settings"
 page = "appearance"
 section = "主题"
 section_en = "Theme"
-order = 40
+order = 70
 synonyms = ["繁體", "正体"]
 synonyms_en = ["traditional"]
 level = "advanced"
-summary = "设置界面的文字显示成繁体"
-summary_en = "Show settings screens in traditional characters"
 
 [[setting]]
 key = "appearance.theme_mode"
@@ -114,8 +108,6 @@ labels_en = ["Follow system", "Light", "Dark"]
 synonyms = ["深色模式", "夜间"]
 synonyms_en = ["dark mode", "night"]
 level = "basic"
-summary = "跟随系统，或固定浅色、深色"
-summary_en = "Follow the system, or stay light or dark"
 
 [[setting]]
 key = "appearance.theme_settings"
@@ -130,12 +122,10 @@ title_en = "Settings light or dark"
 page = "appearance"
 section = "主题"
 section_en = "Theme"
-order = 10
+order = 40
 labels = ["跟随主题", "浅色", "深色"]
 labels_en = ["Follow theme", "Light", "Dark"]
 level = "advanced"
-summary = "只改设置界面的深浅色"
-summary_en = "Only changes the settings screens"
 
 [[setting]]
 key = "appearance.candidate_window_preedit_style"
@@ -150,12 +140,10 @@ title_en = "Pinyin on candidate bar"
 page = "appearance"
 section = "候选条"
 section_en = "Candidate bar"
-order = 150
+order = 200
 labels = ["显示拼音", "不显示"]
 labels_en = ["Show pinyin", "Hide"]
 level = "advanced"
-summary = "候选条上方是否显示拼音"
-summary_en = "Whether pinyin shows above the candidates"
 
 [[setting]]
 key = "appearance.tsf_preedit_style"
@@ -171,7 +159,7 @@ title_en = "Pinyin in the text field"
 page = "appearance"
 section = "文字"
 section_en = "Text"
-order = 60
+order = 90
 labels = ["按键原文", "拼音", "不显示"]
 labels_en = ["Typed keys", "Pinyin", "Hide"]
 level = "basic"

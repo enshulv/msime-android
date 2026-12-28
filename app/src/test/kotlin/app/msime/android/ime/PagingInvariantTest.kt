@@ -8,6 +8,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
+import android.os.Looper
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
@@ -18,6 +19,7 @@ import app.msime.android.engine.PagingGroup
 import app.msime.android.keyboard.CandidateView
 import app.msime.android.settings.SettingsStore
 import app.msime.android.testing.FakeContext
+import java.time.Duration
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -25,7 +27,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+
+private const val SPRING_FRAMES = 60
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-420dpi")
@@ -188,7 +193,7 @@ class PagingInvariantTest {
             words.add(text)
         }
 
-        override fun drawRect(rect: RectF, paint: Paint) {
+        override fun drawRoundRect(rect: RectF, rx: Float, ry: Float, paint: Paint) {
             backgrounds.add(RectF(rect))
         }
     }
@@ -201,6 +206,10 @@ class PagingInvariantTest {
             val event = MotionEvent.obtain(0, 0, action, x, 70f, 0)
             dispatchTouchEvent(event)
             event.recycle()
+        }
+        repeat(SPRING_FRAMES) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
+            computeScroll()
         }
     }
 

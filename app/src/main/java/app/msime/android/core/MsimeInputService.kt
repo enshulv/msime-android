@@ -15,8 +15,11 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import app.msime.android.data.AppModeRepository
 import app.msime.android.data.ClipboardCapture
-import app.msime.android.engine.zhuyinActive
 import app.msime.android.ime.CandidateLongPress
+import app.msime.android.ime.ClearRecovery
+import app.msime.android.ime.ClipOffer
+import app.msime.android.ime.ClipboardController
+import app.msime.android.ime.ClipboardLockFollower
 import app.msime.android.ime.ConsentHint
 import app.msime.android.ime.EditorGateway
 import app.msime.android.ime.EngineConfigurator
@@ -43,13 +46,14 @@ import app.msime.android.ime.UnifiedPanelController
 import app.msime.android.ime.VoiceHost
 import app.msime.android.ime.WindowInsetsRules
 import app.msime.android.ime.clipboardHistory
-import app.msime.android.ime.copyToClipboard
+import app.msime.android.ime.clipboardPanel
 import app.msime.android.ime.handwritingFeature
 import app.msime.android.ime.install
 import app.msime.android.ime.rememberRecent
 import app.msime.android.ime.toast
 import app.msime.android.ime.unifiedPanel
 import app.msime.android.input.InputFeedbacks
+import app.msime.android.privacy.DeviceLock
 import app.msime.android.privacy.PrivacyGate
 import app.msime.android.privacy.isPasswordField
 import app.msime.android.settings.SettingsStore
@@ -72,6 +76,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
     private lateinit var japanese: JapaneseSupport
     private lateinit var capture: ClipboardCapture
     private lateinit var unified: UnifiedPanelController
+    private lateinit var clips: ClipboardController
     private lateinit var screen: KeyboardScreen
     private lateinit var preferences: SettingsApplication
     private lateinit var keys: KeyDispatch
@@ -101,6 +106,10 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
         languages = LanguageState(settings, AppModeRepository.of(this)).apply { adoptLegacyChoice() }
         records = ServiceRecords(this, settings, privacy).also { it.started() }
         features.add(records, ConsentHint(this))
+        val lock = DeviceLock(this)
+        features.add(ClipOffer(this, privacy, lock, settings::clipboardOfferEnabled) { input.paste(it) })
+        val recovery = ClearRecovery(this, privacy::sensitive) { keys.onRecover() }
+        features.add(recovery)
         features.add(configurator)
         screen = KeyboardScreen(
             this,
@@ -115,7 +124,8 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
             { input },
             { chrome },
             { japanese },
-            { unified }
+            { unified },
+            { clips }
         )
         input = InputController({ liveEngine }, editor, languages, settings, records, privacy, screen)
         features.add(OnlineSuggestions(this, { liveEngine }, privacy, settings, screen::update) { languages.mode })
@@ -135,25 +145,17 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
             TranslationFeature(this, settings, privacy, input, { languages.mode }, screen::update) { liveEngine }
         features.add(translation)
         val editing = CandidateLongPress.Editing(
-            { languages.mode == MsimeEngine.MODE_CHINESE && !liveEngine.zhuyinActive() },
             { liveEngine },
-            input::selectHan,
-            ::copyToClipboard,
             screen::update
         )
-        val longPress = CandidateLongPress(this, { screen.popup }, privacy, translation, settings, editing)
-        features.add(longPress)
+        val longPress = CandidateLongPress(this, { screen.popup }, privacy, translation, editing)
         capture = ClipboardCapture(this, clipboard, settings, privacy::permit)
-        unified = unifiedPanel(
-            this,
-            { screen.themed ?: this },
-            { screen.popup },
-            settings,
-            privacy,
-            languages,
-            clipboard
-        ) { liveEngine }
+        val themed = { screen.themed ?: this }
+        unified = unifiedPanel(this, themed, privacy, languages) { liveEngine }
+        clips = clipboardPanel(this, themed, { screen.popup }, settings, privacy, lock, clipboard) { liveEngine }
+        features.add(ClipboardLockFollower(clips))
         panels.register(unified)
+        panels.register(clips)
         preferences = SettingsApplication(
             this,
             settings,
@@ -177,9 +179,10 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
             chrome,
             longPress,
             preferences,
-            screen
+            screen,
+            recovery
         )
-        capture.start { handler.post { unified.clipboardChanged() } }
+        capture.start { handler.post { clips.changed() } }
         engine?.let(load::start)
     }
 

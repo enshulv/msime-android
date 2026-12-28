@@ -13,9 +13,12 @@ import app.msime.android.R
 import app.msime.android.theme.ThemeManager
 import kotlin.math.abs
 
-private const val TEXT_START = 11f
+private const val TEXT_START = 16f
+private const val TEXT_SP = 15f
+private const val BASELINE_DP = 15.3f
 private const val ELLIPSIS = "…"
-private const val TEXT_SHARE = 0.68f
+private const val TEXT_END = 9f
+private const val TEXT_SHARE = 0.8f
 
 class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
     companion object {
@@ -27,6 +30,8 @@ class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSe
     private var text = ""
     private var caret: Int? = null
     var underlined = 0
+        private set
+    var swapped: List<Int> = emptyList()
         private set
     var onTap: ((Int) -> Unit)? = null
     var secretField = false
@@ -53,12 +58,13 @@ class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSe
         invalidate()
     }
 
-    fun setText(value: String?, caretAt: Int? = null, underline: Int = 0) {
+    fun setText(value: String?, caretAt: Int? = null, underline: Int = 0, swapped: List<Int> = emptyList()) {
         val next = value ?: ""
         val nextCaret = caretAt?.coerceIn(0, next.length)
         val nextUnderline = underline.coerceIn(0, next.length)
-        if (next == text && nextCaret == caret && nextUnderline == underlined) return
+        if (next == text && nextCaret == caret && nextUnderline == underlined && swapped == this.swapped) return
         underlined = nextUnderline
+        this.swapped = swapped
         text = next
         sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
         caret = nextCaret
@@ -87,9 +93,9 @@ class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSe
     @Suppress("DEPRECATION")
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val density = resources.displayMetrics.density
-        textPaint.textSize = minOf(13f * resources.displayMetrics.scaledDensity, ROW_DP * density * TEXT_SHARE)
+        textPaint.textSize = minOf(TEXT_SP * resources.displayMetrics.scaledDensity, ROW_DP * density * TEXT_SHARE)
         val textWidth = textPaint.measureText(text)
-        val natural = Math.ceil((textWidth + 25f * density).toDouble()).toInt()
+        val natural = Math.ceil((textWidth + (TEXT_START + TEXT_END) * density).toDouble()).toInt()
         val width = if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) {
             natural
         } else {
@@ -108,7 +114,7 @@ class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSe
         val h = height.toFloat()
         canvas.drawRect(0f, 0f, w, h, bgPaint)
         if (text.isEmpty()) return
-        val baseline = h / 2f - (textPaint.fontMetrics.ascent + textPaint.fontMetrics.descent) / 2f
+        val baseline = dp(BASELINE_DP)
         val from = shownFrom()
         val shown = shownText(from)
         canvas.drawText(shown, dp(TEXT_START), baseline, textPaint)
@@ -117,6 +123,13 @@ class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSe
                 dp(TEXT_START) +
                     textPaint.measureText(shown, 0, underlined - from + shown.length - (text.length - from))
             canvas.drawLine(dp(TEXT_START), h - dp(1.5f), end, h - dp(1.5f), textPaint)
+        }
+        val lead = shown.length - (text.length - from)
+        for (letter in swapped) {
+            if (letter < from || letter >= text.length) continue
+            val start = dp(TEXT_START) + textPaint.measureText(shown, 0, letter - from + lead)
+            val end = dp(TEXT_START) + textPaint.measureText(shown, 0, letter - from + lead + 1)
+            canvas.drawLine(start, h - dp(1.5f), end, h - dp(1.5f), textPaint)
         }
         val at = caret ?: return
         val x = dp(TEXT_START) + textPaint.measureText(shown, 0, at - from + shown.length - (text.length - from))
@@ -131,7 +144,7 @@ class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSe
         return true
     }
 
-    private fun room(): Float = width - dp(TEXT_START) * 2
+    private fun room(): Float = width - dp(TEXT_START + TEXT_END)
 
     private fun shownFrom(): Int {
         if (textPaint.measureText(text) <= room()) return 0

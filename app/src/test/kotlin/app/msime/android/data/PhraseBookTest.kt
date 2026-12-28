@@ -1,7 +1,10 @@
 package app.msime.android.data
 
+import android.text.InputType
 import app.msime.android.core.MsimeEngine
+import app.msime.android.privacy.PrivacyGate
 import app.msime.android.services.sync.scratch
+import app.msime.android.testing.permit
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -40,6 +43,35 @@ class PhraseBookTest {
     @Test
     fun aPhraseTheEngineWillNotTakeIsCountedAsRefused() {
         book { assertEquals(Tally(1, 0, 1), it.add("cyy", listOf("好的", "长".repeat(5000)))) }
+    }
+
+    @Test
+    fun aKeptPhraseIsReadBackAsItWasCopiedAndKeptOnce() {
+        book {
+            assertEquals(Kept.ADDED, it.keep(permit, "a\tb\n\\n"))
+            assertEquals(Kept.ALREADY, it.keep(permit, "a\tb\n\\n"))
+        }
+        book { assertEquals(listOf("a\tb\n\\n"), it.list("cyy")) }
+    }
+
+    @Test
+    fun nothingIsKeptWithoutACurrentPermit() {
+        val gate = PrivacyGate()
+        val issued = checkNotNull(gate.permit())
+        gate.onEditor(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD, 0)
+        book {
+            assertEquals(Kept.REFUSED, it.keep(issued, "口令"))
+            assertEquals(emptyList<String>(), it.list("cyy"))
+        }
+    }
+
+    @Test
+    fun aRemovedPhraseIsGone() {
+        book {
+            it.add("cyy", listOf("好的", "晚安"))
+            it.remove("cyy", "好的")
+            assertEquals(listOf("晚安"), it.list("cyy"))
+        }
     }
 
     @Test

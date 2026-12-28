@@ -235,6 +235,7 @@ bool pages_into_helpcodes(InputScheme scheme, const Resources &resources) {
 int bare_u_position(MsimeSession *s, InputScheme scheme) {
     msime_set_mode(s, 0);
     msime_set_scheme(s, static_cast<int>(scheme));
+    msime_set_option_by_key(s, "input.wubi_mixed_pinyin", 0);
     msime_clear(s);
     msime_input_letter(s, 'u');
     for (int i = 0; i < msime_candidate_count(s); ++i) {

@@ -99,9 +99,9 @@ class QuickModes(
 
     fun menuItem(menu: MenuPanel): MenuPanel.Item? {
         if (offered().isEmpty()) return null
-        return MenuPanel.Item(context.getString(R.string.quick_modes), context.getString(R.string.quick_modes_hint)) {
-            showModes(menu)
-        }
+        val title = context.getString(R.string.quick_modes)
+        val hint = context.getString(R.string.quick_modes_hint)
+        return MenuPanel.Item(title, hint, R.drawable.ic_material_search) { showModes(menu) }
     }
 
     private fun offered(): String {

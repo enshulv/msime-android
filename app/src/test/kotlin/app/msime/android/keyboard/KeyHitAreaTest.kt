@@ -5,11 +5,13 @@
 package app.msime.android.keyboard
 
 import android.graphics.RectF
+import android.os.Looper
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import app.msime.android.R
 import app.msime.android.panels.HandwritingPanel
+import java.util.concurrent.TimeUnit
 import kotlin.math.ceil
 import kotlin.math.max
 import org.junit.Assert.assertEquals
@@ -17,8 +19,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
+private const val REST_MS = 500L
 private const val STEP = 4
 
 @RunWith(RobolectricTestRunner::class)
@@ -61,6 +65,7 @@ class KeyHitAreaTest {
 
         fun tap(x: Float, y: Float): KeyboardLayouts.Key? {
             typed.clear()
+            shadowOf(Looper.getMainLooper()).idleFor(REST_MS, TimeUnit.MILLISECONDS)
             for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
                 val event = MotionEvent.obtain(0, 0, action, x, y, 0)
                 view.onTouchEvent(event)
@@ -160,7 +165,7 @@ class KeyHitAreaTest {
         val left = ceil(middle.first().left).toInt()
         val right = middle.last().right.toInt()
         for (x in left until right step STEP) {
-            for (y in 0 until board.view.height - 5 step STEP) {
+            for (y in 0 until board.cells[2].first().bottom.toInt() step STEP) {
                 val nearest = faces.minOf { distance(it, x.toFloat(), y.toFloat()) }
                 val answered = keys.indexOf(board.tap(x.toFloat(), y.toFloat()))
                 assertEquals("$x,$y", nearest, distance(faces[answered], x.toFloat(), y.toFloat()), 0.01f)

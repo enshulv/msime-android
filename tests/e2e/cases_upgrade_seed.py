@@ -14,7 +14,7 @@ CASES = [
            "appearance.tsf_preedit_style"),
           ("输入框里的拼音", "行内预编辑样式"), ("拼音", "按键原文"), "raw"),
          ("choose_switch", "CANDIDATES", "general.emoji_mixed_input",
-          ("general.emoji_mixed_input", "opt_mixed_emoji"), "true"),
+          ("mixed_emoji", "general.emoji_mixed_input", "opt_mixed_emoji"), "false"),
          ("choose_switch", "CANDIDATES", "general.kaomoji_mixed_input",
           ("general.kaomoji_mixed_input", "opt_mixed_kaomoji"), "true"),
          ("toggle_setting", "KEYBOARD", "android.popup_on_key_press", "popup_on_key_press", "false"),

@@ -1,11 +1,18 @@
 package app.msime.android.home
 
 import android.app.Activity
+import android.content.Context
 import android.content.DialogInterface
+import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.InputMethodInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import com.google.common.collect.ImmutableList
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowLooper
 
@@ -44,3 +51,20 @@ fun decline() {
 }
 
 fun dialogText(): String = requireNotNull(dialog()).window!!.decorView.texts().joinToString("\n")
+
+fun enableThisKeyboard() {
+    val application = RuntimeEnvironment.getApplication()
+    val manager = application.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+    val ours = InputMethodInfo(application.packageName, "MSIMEInputService", "msime", null)
+    shadowOf(manager).setEnabledInputMethodInfoList(ImmutableList.of(ours))
+}
+
+fun selectThisKeyboard() {
+    enableThisKeyboard()
+    val application = RuntimeEnvironment.getApplication()
+    Settings.Secure.putString(
+        application.contentResolver,
+        Settings.Secure.DEFAULT_INPUT_METHOD,
+        "${application.packageName}/.MSIMEInputService"
+    )
+}

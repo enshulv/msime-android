@@ -110,6 +110,11 @@ JNIEXPORT jlong JNICALL Java_app_msime_android_core_MsimeEngine_nativeCompositio
     return static_cast<jlong>(msime_composition_version(session_of(handle)));
 }
 
+JNIEXPORT void JNICALL Java_app_msime_android_core_MsimeEngine_nativeLandNextLetter(JNIEnv *, jobject, jlong handle,
+                                                                                    jchar near, jint odds) {
+    if (near <= 0x7f) msime_land_next_letter(session_of(handle), static_cast<char>(near), odds);
+}
+
 JNIEXPORT jstring JNICALL Java_app_msime_android_core_MsimeEngine_nativeInputLetter(JNIEnv *env, jobject, jlong handle,
                                                                                     jchar ch) {
     if (ch > 0x7f) return nullptr;

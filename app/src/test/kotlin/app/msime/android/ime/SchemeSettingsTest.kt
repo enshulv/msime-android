@@ -86,4 +86,24 @@ class SchemeSettingsTest {
         assertEquals(Preedit("nihc", "ni'hao"), choosePreedit("nihc", full, "shuangpin", true))
         assertEquals(Preedit("ni'hao", "ni'hao"), choosePreedit("nihc", full, "quanpin", false))
     }
+
+    @Test
+    fun swappedLettersMarksWhereTheReadingDiffersFromTheKeys() {
+        assertEquals(listOf(0, 8), swappedLetters("eomenjodian", "wo men ji dian", "wo'men'ji'dian"))
+        assertEquals(
+            emptyList<Int>(),
+            swappedLetters("mingtiaanzaoshang", "ming tian zao shang", "ming'tian'zao'shang")
+        )
+        assertEquals(listOf(0), swappedLetters("ningtianzzaoshang", "ming tian zao shang", "ming'tian'zao'shang"))
+        assertEquals(emptyList<Int>(), swappedLetters("nihao", "ni hao", "ni'hao"))
+        assertEquals(emptyList<Int>(), swappedLetters("nihc", "ni hc", "ni'hao"))
+        assertEquals(emptyList<Int>(), swappedLetters("NIhao", "ni hao", "ni'hao"))
+    }
+
+    @Test
+    fun swappedLettersAlignWithTheKeysStillBeingSpelledAfterAPick() {
+        val shown = Preedit("jo'dian", "ji'dian", swapped = listOf(1)).after("我们")
+        assertEquals(listOf(4), shown.swapped)
+        assertEquals(listOf(1), swappedLetters("womenjodian", "ji dian", "ji'dian"))
+    }
 }

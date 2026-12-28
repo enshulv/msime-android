@@ -35,12 +35,6 @@ class TranslationWiringTest {
 
     private fun ServiceHarness.comment() = bar.comment(bar.visibleCandidates().first())
 
-    private fun ServiceHarness.menu(label: Int) {
-        longPress.items(0, bar.visibleCandidates().first().text).single {
-            it.label == application.getString(label)
-        }.action()
-    }
-
     private fun ServiceHarness.hardware(code: Int, meta: Int = 0) =
         service.onKeyDown(code, KeyEvent(0, 0, KeyEvent.ACTION_DOWN, code, 0, meta))
 
@@ -75,9 +69,9 @@ class TranslationWiringTest {
     }
 
     @Test
-    fun theLongPressMenuCommitsTheOnlySenseAndEndsTheComposition() {
+    fun controlEnterCommitsTheOnlySenseAndEndsTheComposition() {
         val harness = harness("n. hi")
-        harness.menu(R.string.candidate_translate)
+        harness.controlEnter()
         assertEquals(listOf("hi"), harness.committed)
         assertFalse(harness.engine.composing())
     }
@@ -85,7 +79,7 @@ class TranslationWiringTest {
     @Test
     fun severalSensesReplaceTheCandidatesUntilOneIsPicked() {
         val harness = harness("hi; hello")
-        harness.menu(R.string.candidate_translate)
+        harness.controlEnter()
         assertEquals(listOf(back, "hi", "hello"), harness.listed)
         harness.keys.onCandidateSelected(2)
         assertEquals(listOf("hello"), harness.committed)
@@ -95,7 +89,7 @@ class TranslationWiringTest {
     @Test
     fun theBackEntryRestoresTheCandidates() {
         val harness = harness("hi; hello")
-        harness.menu(R.string.candidate_translate)
+        harness.controlEnter()
         harness.keys.onCandidateSelected(0)
         assertEquals("你好", harness.listed.first())
         assertTrue(harness.committed.isEmpty())
@@ -104,7 +98,7 @@ class TranslationWiringTest {
     @Test
     fun anyOtherKeyClosesTheSenseListAndStillActs() {
         val harness = harness("hi; hello")
-        harness.menu(R.string.candidate_translate)
+        harness.controlEnter()
         harness.press(KeyAction.Delete)
         assertEquals("niha", harness.engine.raw())
         assertFalse(back in harness.listed)

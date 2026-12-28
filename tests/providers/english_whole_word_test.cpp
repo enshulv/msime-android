@@ -31,6 +31,7 @@ int main(int argc, char **argv) {
         enter(s, "a");
         CHECK(place_of(s, "a") == -1);
 
+        CHECK(msime_set_option_by_key(s, "general.emoji_mixed_input", 0) == 1);
         enter(s, "me");
         CHECK(place_of(s, "me") == 5);
         CHECK(msime_set_option_by_key(s, "general.cn_en_mixed_input_min_chars", 1) == 1);

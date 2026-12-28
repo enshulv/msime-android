@@ -17,7 +17,7 @@ class MovedKeysTest {
         Triple("clipboard_enabled", "utility.clipboard_history", true),
         Triple("appearance.inline_preedit_style", "appearance.field_preedit_style", "raw"),
         Triple("appearance.tsf_preedit_style", "appearance.field_preedit_style", "pinyin"),
-        Triple("opt_mixed_emoji", "general.emoji_mixed_input", true),
+        Triple("opt_mixed_emoji", "mixed_emoji", true),
         Triple("opt_mixed_kaomoji", "general.kaomoji_mixed_input", true),
         Triple(
             "appearance.candidate_window_preedit_shuangpin_quanpin",
@@ -26,7 +26,20 @@ class MovedKeysTest {
         ),
         Triple("show_candidate_comment", "candidate_reading_note", true),
         Triple("quanpin.autocorrect_marker", "quanpin.autocorrect_mark", true),
+        Triple("quanpin.autocorrect_transposition", "quanpin.autocorrect_swapped", false),
+        Triple("quanpin.autocorrect_neighbor", "quanpin.autocorrect_nearby", false),
         Triple("input.smart_punctuation_space_convert", "input.smart_punctuation_space_to_english", true)
+    )
+
+    private val reopened = listOf(
+        "input.smart_punctuation_direct_digit" to "direct_digit_punctuation",
+        "input.smart_punctuation_repeat_to_chinese" to "repeat_punctuation_to_chinese",
+        "general.emoji_mixed_input" to "mixed_emoji",
+        "opt_mixed_emoji" to "mixed_emoji",
+        "quanpin.autocorrect_insertion" to "extra_letter_correction",
+        "input.wubi_mixed_pinyin" to "wubi_pinyin_mix",
+        "input.wubi_code_hint" to "wubi_hint_code",
+        "android.handwriting_enabled" to "handwriting_menu"
     )
 
     @Test
@@ -64,5 +77,23 @@ class MovedKeysTest {
             mapOf("appearance.field_preedit_style" to "pinyin", "utility.clipboard_history" to false),
             prefs.all
         )
+    }
+
+    @Test
+    fun aSwitchSavedBeforeItsDefaultChangedMovesOnceAsItWas() {
+        val context = RuntimeEnvironment.getApplication()
+        val prefs = context.getSharedPreferences(SettingsStore.PREFS, Context.MODE_PRIVATE)
+        for ((old, new) in reopened) {
+            for (chosen in listOf(true, false)) {
+                prefs.edit().clear().putBoolean(old, chosen).commit()
+
+                SettingsStore(context)
+                assertEquals(mapOf(new to chosen), prefs.all)
+
+                prefs.edit().putBoolean(new, !chosen).commit()
+                SettingsStore(context)
+                assertEquals(mapOf(new to !chosen), prefs.all)
+            }
+        }
     }
 }

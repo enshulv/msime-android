@@ -63,8 +63,9 @@ class VoiceInputTest {
     private var granted = true
     private var consented = true
     private var asked = 0
+    private var setups = 0
     private val voice by lazy {
-        VoiceInput(settings, services, session, { facts }, { granted }, { asked++ }, { consented })
+        VoiceInput(settings, services, session, { facts }, { granted }, { asked++ }, { setups++ }, { consented })
     }
 
     private fun switchOn() {
@@ -77,11 +78,40 @@ class VoiceInputTest {
 
     @Test
     fun nothingHappensWhileVoiceIsOff() {
+        net.settings.setBool(SettingKeys.VoiceInputVoiceInput.STORAGE, false)
         assertFalse(voice.micVisible)
         voice.micTapped()
         assertEquals(VoicePhase.IDLE, phase)
         assertNull(session.state.status)
         assertEquals(0, asked)
+        assertEquals(0, setups)
+    }
+
+    @Test
+    fun aSwitchNobodyHasSetOffersTheMicrophoneAndATapOnlyOpensItsSettings() {
+        assertTrue(voice.micVisible)
+        voice.micTapped()
+        voice.micHeld()
+        voice.micReleased(MicZone.NONE)
+        assertEquals(2, setups)
+        assertEquals(0, asked)
+        assertEquals(VoicePhase.IDLE, phase)
+        assertTrue(recorder.captures.isEmpty())
+        assertNull(session.state.status)
+        assertFalse(voice.ready)
+    }
+
+    @Test
+    fun aPasswordFieldOrACompositionWithholdsTheUnsetMicrophone() {
+        for (held in listOf(
+            EditorFacts(password = true, noLearning = false, composing = false),
+            EditorFacts(password = false, noLearning = false, composing = true)
+        )) {
+            facts = held
+            assertFalse(voice.micVisible)
+            voice.micTapped()
+        }
+        assertEquals(0, setups)
     }
 
     @Test

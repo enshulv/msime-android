@@ -22,6 +22,7 @@ class LanguageModel {
 
     bool load(const std::string &path);
     bool loaded() const;
+    int order() const;
 
     LanguageState sentence_start() const;
     double advance(const LanguageState &state, const std::string &word, LanguageState &next) const;

@@ -79,7 +79,7 @@ class PunctuationServiceTest {
     @Test
     fun aSpaceAfterAMarkRewritesItAndTheSameKeyBringsItBack() {
         setting(SPACE_TO_ENGLISH, true)
-        setting("input.smart_punctuation_repeat_to_chinese", true)
+        setting("repeat_punctuation_to_chinese", true)
         val field = Editors.direct()
         val keyboard = harness(field)
         keyboard.keys("nihao, ")
@@ -97,7 +97,7 @@ class PunctuationServiceTest {
 
     @Test
     fun aDigitBeforeTheKeyGivesTheEnglishMark() {
-        setting("input.smart_punctuation_direct_digit", true)
+        setting("direct_digit_punctuation", true)
         val field = Editors.direct()
         harness(field).keys("3.14")
         assertEquals("3.14|", field.marked)
@@ -136,7 +136,7 @@ class PunctuationServiceTest {
 
     @Test
     fun aFieldWithoutSuggestionsIsNeverRewritten() {
-        setting("input.smart_punctuation_direct_digit", true)
+        setting("direct_digit_punctuation", true)
         setting("input.chinese_ascii_spacing", true)
         val field = Editors.direct("abc")
         harness(field, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS).keys("nihao 3. ")

@@ -32,6 +32,7 @@ struct LeadingSpan {
 };
 
 std::vector<LeadingSpan> leading_spans(const LooseCut &cut, const Dictionary &dict, bool abbreviations);
+std::optional<LikelySentence> likely_reading(const LooseCut &cut, const Dictionary &dict, SentenceSearch &search);
 std::optional<Candidate> composed_sentence(const std::vector<LooseCut> &cuts, const Dictionary &dict,
                                            const DecodeOptions &options);
 void lift_completion(std::vector<Candidate> &out, const std::string &input, const std::vector<Segments> &typed,

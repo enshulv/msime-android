@@ -49,7 +49,7 @@ class DictionaryPage:
             self.dialog = False
 
     def page(self):
-        rows = [node(text="用户词库与快捷短语"), node(text="快捷短语"),
+        rows = [node(text="词库与短语"), node(text="快捷短语"),
                 node(desc="新增词条", bounds="[0,500][100,600]")]
         if self.saved:
             rows.append(node(text=f"{self.saved[1]}   [{self.saved[0]}]   ×1"))

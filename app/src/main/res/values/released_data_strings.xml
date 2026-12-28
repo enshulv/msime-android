@@ -171,7 +171,7 @@
     <string name="released_gap_services">在线服务</string>
     <string name="released_gap_schemes">输入方案与布局</string>
     <string name="released_gap_other">其他数据</string>
-    <string name="released_data_phrases_in_candidates">直接敲编码也会出现在候选里，不想要可以在「候选与实用功能」页的「高级设置」里关掉「快捷短语混入候选」。</string>
+    <string name="released_data_phrases_in_candidates">直接敲编码也会出现在候选里，不想要可以在「候选与实用功能」页里关掉「快捷短语混入候选」。</string>
     <string name="released_data_phrases_setting">快捷短语混入候选的设置</string>
     <string name="released_data_phrases_brought">带过来 %1$d 条快捷短语。从「功能菜单 → 快捷模式 → 快捷短语」进去，再打编码就能列出。</string>
     <string name="released_data_phrases_common_code">常用语的编码是 cyy。</string>

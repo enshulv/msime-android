@@ -24,7 +24,7 @@ class PinyinPreeditStyleTest {
     fun theFieldShowsSyllablesAndSpaceCommitsTheFirstWord() {
         val keyboard = ServiceHarness()
         keyboard.type("nihao")
-        assertEquals("ni hao", keyboard.screen)
+        assertEquals("ni'hao", keyboard.screen)
 
         keyboard.press(KeyAction.Space)
 
@@ -41,6 +41,6 @@ class PinyinPreeditStyleTest {
             keyboard.screen
         }
 
-        assertEquals(listOf("ni ha", "ni h", "ni", "n", ""), shown)
+        assertEquals(listOf("ni'ha", "ni'h", "ni", "n", ""), shown)
     }
 }

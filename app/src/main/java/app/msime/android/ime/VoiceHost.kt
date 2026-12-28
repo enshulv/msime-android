@@ -51,6 +51,7 @@ import app.msime.android.services.voice.mainLoopExecutor
 import app.msime.android.services.voice.mainLoopScheduler
 import app.msime.android.services.voice.voiceWorkers
 import app.msime.android.settings.NetworkConsent
+import app.msime.android.settings.SettingPage
 import app.msime.android.settings.SettingsActivity
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.VoiceSettings
@@ -108,6 +109,13 @@ class VoiceHost(
         ::facts,
         { context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED },
         { context.startActivity(MicPermissionActivity.intent(context)) },
+        {
+            context.startActivity(
+                Intent(context, SettingsActivity::class.java)
+                    .putExtra(SettingsActivity.EXTRA_PAGE, SettingPage.VOICE.name)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        },
         { !notices.pending(NetFeature.VOICE) }
     )
 
@@ -138,6 +146,7 @@ class VoiceHost(
     private var button: ImageButton? = null
     private var holding = false
     private var fromSpace = false
+    private var recordedForSpace = false
     private var panelShown = false
 
     override fun attached(root: View) {
@@ -224,15 +233,20 @@ class VoiceHost(
         if (session.state.phase == VoicePhase.RECORDING || !voice.ready) return
         fromSpace = true
         voice.micHeld()
+        recordedForSpace = hearingSpace
         render()
     }
 
-    override fun releaseSpace(cancelled: Boolean) {
+    override fun releaseSpace(cancelled: Boolean): Boolean {
         val heard = hearingSpace
+        val recorded = recordedForSpace
         fromSpace = false
-        if (!heard) return
-        voice.micReleased(if (cancelled) MicZone.CANCEL else MicZone.NONE)
-        render()
+        recordedForSpace = false
+        if (heard) {
+            voice.micReleased(if (cancelled) MicZone.CANCEL else MicZone.NONE)
+            render()
+        }
+        return recorded
     }
 
     override fun key(event: KeyEvent): Boolean {

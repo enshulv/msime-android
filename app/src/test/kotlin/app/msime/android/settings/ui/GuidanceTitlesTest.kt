@@ -3,8 +3,8 @@ package app.msime.android.settings.ui
 import android.content.Context
 import app.msime.android.R
 import app.msime.android.settings.SettingCatalog
-import app.msime.android.settings.SettingLevel
 import app.msime.android.settings.SettingPage
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -17,16 +17,16 @@ import org.robolectric.annotation.Config
 class GuidanceTitlesTest {
     private val context: Context = RuntimeEnvironment.getApplication()
 
-    private data class Place(val title: String, val page: SettingPage, val level: SettingLevel)
+    private data class Place(val title: String, val page: SettingPage)
 
     private fun setting(key: String): Place {
         val entry = SettingCatalog.entries.single { it.key == key }
-        return Place(entry.title, checkNotNull(entry.page), entry.level)
+        return Place(entry.title, checkNotNull(entry.page))
     }
 
     private fun entry(activity: String): Place {
         val item = ExternalEntries.load(context).single { it.item.anchor == activity }.item
-        return Place(item.title, item.page, item.level)
+        return Place(item.title, item.page)
     }
 
     private fun faq(question: String): String = listOf(R.array.faq_topics, R.array.help_topics)
@@ -65,8 +65,7 @@ class GuidanceTitlesTest {
                 assertTrue("$text: ${place.title}", place.title in text)
                 assertTrue("$text: ${pages[place.page.ordinal]}", pages[place.page.ordinal] in text)
             }
-            val advanced = places.any { it.level != SettingLevel.BASIC }
-            assertTrue(text, advanced == ("高级设置" in text))
+            assertFalse(text, "高级设置" in text)
         }
     }
 

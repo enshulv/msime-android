@@ -92,17 +92,17 @@ class SettingsPage(unittest.TestCase):
                 mock.patch.object(driver.time, "sleep", lambda s: None), \
                 mock.patch.object(driver, "TIMEOUT", 0):
             session(phone, directory).choose_switch(
-                "CANDIDATES", "general.emoji_mixed_input", ("general.emoji_mixed_input", "opt_mixed_emoji"), "true")
+                "CANDIDATES", "general.emoji_mixed_input", ("mixed_emoji", "general.emoji_mixed_input", "opt_mixed_emoji"), "true")
         return [c for c in phone.commands if "tap" in c]
 
     def test_a_switch_ends_up_on_whether_the_app_shipped_it_on_or_off(self):
-        for shipped, taps, key in (("true", 2, "opt_mixed_emoji"), ("false", 1, "general.emoji_mixed_input")):
+        for shipped, taps, key in (("true", 2, "opt_mixed_emoji"), ("false", 1, "mixed_emoji")):
             phone = flipping(shipped, shows=EMOJI_AT_THE_BOTTOM, key=key, tap_at="950 459")
             self.assertEqual(taps, len(self.choose_emoji(phone)), key)
             self.assertEqual("true", phone.stored, key)
 
     def test_a_row_near_the_page_bottom_is_not_taken_for_the_half_hidden_one_above(self):
-        phone = flipping("false", shows=EMOJI_AT_THE_BOTTOM, key="general.emoji_mixed_input", tap_at="950 459")
+        phone = flipping("false", shows=EMOJI_AT_THE_BOTTOM, key="mixed_emoji", tap_at="950 459")
         self.assertTrue(all(c.endswith("950 459") for c in self.choose_emoji(phone)))
 
     def test_a_tap_that_changed_another_setting_fails_and_names_it(self):

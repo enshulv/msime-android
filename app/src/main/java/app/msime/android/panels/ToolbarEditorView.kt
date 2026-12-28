@@ -5,6 +5,8 @@
 package app.msime.android.panels
 
 import android.content.Context
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.View
@@ -20,9 +22,11 @@ import app.msime.android.theme.paintSurface
 
 private const val ROW_DP = 52f
 private const val ACTION_DP = 48f
-private const val GRID_CELL_DP = 68f
-private const val GRID_COLUMNS = 4
+private const val GRID_CELL_DP = 56f
+private const val GRID_COLUMNS = 5
 private const val DIMMED = 0.38f
+private const val BLOCK_RADIUS_DP = 8f
+private const val BLOCK_INSET_DP = 3f
 
 class ToolbarEditorView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
     LinearLayout(context, attrs) {
@@ -105,6 +109,14 @@ class ToolbarEditorView @JvmOverloads constructor(context: Context, attrs: Attri
         }
     }
 
+    private fun onBarBlock() = InsetDrawable(
+        GradientDrawable().apply {
+            cornerRadius = Ui.dp(context, BLOCK_RADIUS_DP).toFloat()
+            setColor(ThemeManager.keyboardPalette(context).keyPressHighlight)
+        },
+        Ui.dp(context, BLOCK_INSET_DP)
+    )
+
     private fun gridCell(tool: ToolbarTool, shown: ToolbarOrder, tint: Int): View {
         val onBar = tool in shown.tools
         val name = context.getString(tool.title)
@@ -124,7 +136,7 @@ class ToolbarEditorView @JvmOverloads constructor(context: Context, attrs: Attri
             contentDescription = name
             isSelected = onBar
             alpha = if (!onBar && shown.full) DIMMED else 1f
-            if (onBar) setBackgroundColor(ThemeManager.keyboardPalette(context).keyPressHighlight)
+            if (onBar) background = onBarBlock()
             addView(icon)
             addView(label)
             setOnClickListener {

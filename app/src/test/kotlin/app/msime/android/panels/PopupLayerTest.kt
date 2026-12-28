@@ -57,6 +57,54 @@ class PopupLayerTest {
     private fun items(picked: MutableList<String> = mutableListOf()) =
         listOf("表情", "符号", "剪贴板", "快捷短语").map { name -> KeyPopup.MenuItem(name) { picked.add(name) } }
 
+    private fun chosenAt(key: RectF, items: Array<String>, x: Float, y: Float, ranked: Boolean = true): Int? {
+        popup.showAltKeyboard(key, items, ranked)
+        popup.onMove(x, y)
+        return popup.commitAlt()?.toInt()
+    }
+
+    @Test
+    fun theAlternatesAreRankedOutwardFromTheFinger() {
+        layout()
+        val items = Array(9) { "$it" }
+        for (key in listOf(RectF(210f, 300f, 300f, 430f), RectF(760f, 300f, 850f, 430f))) {
+            val nearest = HashMap<Int, Float>()
+            for (x in 0 until 1080) {
+                val item = chosenAt(key, items, x.toFloat(), key.centerY()) ?: continue
+                val distance = kotlin.math.abs(x - key.centerX())
+                nearest[item] = minOf(distance, nearest[item] ?: distance)
+            }
+
+            assertEquals(0, chosenAt(key, items, key.centerX(), key.centerY()))
+            assertEquals(items.indices.toList(), nearest.keys.sortedBy { nearest.getValue(it) })
+        }
+    }
+
+    @Test
+    fun aRowOfMarksKeepsItsReadingOrder() {
+        layout()
+        val items = Array(9) { "$it" }
+        val key = RectF(760f, 300f, 850f, 430f)
+        val across = (0 until 1080).mapNotNull { chosenAt(key, items, it.toFloat(), key.centerY(), ranked = false) }
+        val seen = across.distinct()
+
+        assertEquals(0, chosenAt(key, items, key.centerX(), key.centerY(), ranked = false))
+        assertEquals(1, seen.zipWithNext().count { (left, right) -> right != left - 1 })
+    }
+
+    @Test
+    @Config(qualifiers = "zh-rCN-w360dp-h800dp-480dpi")
+    fun alternatesThatDoNotFitOneRowSplitIntoTwoEvenOnes() {
+        layout()
+        val items = Array(12) { "$it" }
+        val key = RectF(500f, 600f, 590f, 730f)
+        val rows = (key.top.toInt() downTo 0 step 4).map { y ->
+            (0 until 1080 step 4).mapNotNull { x -> chosenAt(key, items, x.toFloat(), y.toFloat()) }.toSortedSet()
+        }.filter { it.isNotEmpty() }.distinct()
+
+        assertEquals(listOf((0..5).toSet(), (6..11).toSet()), rows)
+    }
+
     @Test
     fun theAlternateLetterBoxDoesNotStretchTheInputWindow() {
         val idle = layout()

@@ -12,7 +12,7 @@ class CandidateStyleTest {
 
     @Test
     fun theCandidateSizeFollowsOnlyTheSetting() =
-        assertEquals(listOf(20f, 28f), listOf(style, style.copy(fontSizeSp = 28)).map { it.textSizeSp })
+        assertEquals(listOf(21f, 29.4f), listOf(style, style.copy(fontSizeSp = 28)).map { it.textSizeSp })
 
     @Test
     fun theFirstCandidateColourFallsBackToTheOthersThenTheTheme() {

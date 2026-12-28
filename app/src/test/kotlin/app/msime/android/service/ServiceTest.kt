@@ -224,8 +224,8 @@ class ServiceTest {
     @Test
     fun wubiSettingsReachTheEngine() {
         setting("chinese_scheme", 2)
-        setting("input.wubi_mixed_pinyin", true)
-        setting("input.wubi_code_hint", true)
+        setting("wubi_pinyin_mix", true)
+        setting("wubi_hint_code", true)
         setting("input.wubi_four_code_auto_commit", false)
         setting("input.wubi_fifth_code_top_commit", false)
         setting("input.wubi_z_mode", "wildcard")

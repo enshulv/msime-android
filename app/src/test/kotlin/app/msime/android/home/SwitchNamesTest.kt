@@ -68,13 +68,11 @@ class SwitchNamesTest {
             DiagnosticLogActivity::class.java,
             VimAppsActivity::class.java
         ).map { it.simpleName to opened(it) }
-        val settings = SettingPage.values().flatMap { page -> listOf(page to false, page to true) }
-            .map { (page, advanced) ->
-                val intent = Intent(application, SettingsActivity::class.java)
-                    .putExtra(SettingsActivity.EXTRA_PAGE, page.name)
-                    .putExtra(SettingsActivity.EXTRA_ADVANCED, advanced)
-                page.name to opened(intent, SettingsActivity::class.java)
-            }
+        val settings = SettingPage.values().map { page ->
+            val intent = Intent(application, SettingsActivity::class.java)
+                .putExtra(SettingsActivity.EXTRA_PAGE, page.name)
+            page.name to opened(intent, SettingsActivity::class.java)
+        }
 
         assertTrue(pages.toString(), pages.all { it.second.isNotEmpty() })
         assertEquals(emptyList<String>(), (pages + settings).flatMap { unnamed(it.first, it.second) })

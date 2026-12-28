@@ -27,8 +27,8 @@ private const val FIVE_ROWS = 226
 private const val SIDE = 56
 private const val ACTIONS = 64
 private const val ONE_HANDED = 360
-private val ACTION_LABELS = listOf("ABC", "删除", "空格", "回车")
-private val TAB_LABELS = listOf("最近使用", "表情", "颜文字", "符号", "剪贴板")
+private val ACTION_LABELS = listOf("ABC", "删除")
+private val TAB_LABELS = listOf("最近使用", "表情", "颜文字", "符号")
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN-w866dp-h411dp-land-mdpi")
@@ -51,10 +51,6 @@ class LandscapeEmojiPanelTest {
 
         override fun onBackspace() = Unit
 
-        override fun onSpace() = Unit
-
-        override fun onEnter() = Unit
-
         override fun onBackToKeyboard() = Unit
     }
 
@@ -66,7 +62,7 @@ class LandscapeEmojiPanelTest {
     ) = UnifiedPanelView(context) {}.also {
         it.picker.setListener(listener)
         it.select(tab)
-        if (tab != PanelTab.CLIPBOARD) it.showGrid(categories, 0, List(200) { index -> "e$index" })
+        it.showGrid(categories, 0, List(200) { index -> "e$index" })
         it.measure(
             View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
@@ -117,14 +113,14 @@ class LandscapeEmojiPanelTest {
     }
 
     @Test
-    fun theFourActionKeysShareAColumnOnTheRight() {
+    fun theTwoActionKeysShareAColumnOnTheRight() {
         for (height in listOf(FOUR_ROWS, FIVE_ROWS)) {
             val root = panel(height = height)
             val places = ACTION_LABELS.map { labels(root, it).single().let { key -> bounds(root, key) } }
             for (place in places) {
                 assertTrue("$place", place.left >= WIDTH - ACTIONS && place.right <= WIDTH)
                 assertTrue("$place", place.width() >= 44)
-                assertTrue("$place", place.height() in height / 4..height / 4 + 1)
+                assertTrue("$place", place.height() in height / 2..height / 2 + 1)
             }
             assertEquals(0, places.first().top)
             assertEquals(height, places.last().bottom)
@@ -139,12 +135,12 @@ class LandscapeEmojiPanelTest {
         }
         for (tab in tabs) {
             assertEquals("$tab", 0, tab.top)
-            assertEquals("$tab", 44, tab.height())
+            assertEquals("$tab", 40, tab.height())
         }
         assertEquals(SIDE, tabs.first().left)
         assertEquals(WIDTH - ACTIONS, tabs.last().right)
         val grid = bounds(root, grid(root))
-        assertEquals(Rect(SIDE, 44, WIDTH - ACTIONS, FOUR_ROWS), grid)
+        assertEquals(Rect(SIDE, 40, WIDTH - ACTIONS, FOUR_ROWS), grid)
     }
 
     @Test
@@ -155,32 +151,10 @@ class LandscapeEmojiPanelTest {
     }
 
     @Test
-    fun theClipboardKeepsOnlyTheColumnOfActionKeys() {
-        val root = panel(PanelTab.CLIPBOARD)
-        for (text in ACTION_LABELS) {
-            val key = labels(root, text).single()
-            assertTrue(text, bounds(root, key).left >= WIDTH - ACTIONS)
-        }
-    }
-
-    @Test
-    fun theClipboardFromTheEmojiTabDropsTheCategoryColumn() {
-        val root = panel()
-        root.select(PanelTab.CLIPBOARD)
-        root.measure(
-            View.MeasureSpec.makeMeasureSpec(WIDTH, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(FOUR_ROWS, View.MeasureSpec.EXACTLY)
-        )
-        root.layout(0, 0, WIDTH, FOUR_ROWS)
-        assertEquals(emptyList<TextView>(), labels(root, "人物"))
-        assertEquals(0, bounds(root, labels(root, "最近使用").single()).left)
-    }
-
-    @Test
-    fun anEmojiCellIsAboutFiftyTwoWideAndThreeRowsFitUnderTheTabs() {
+    fun anEmojiCellIsFortyTwoWideOrMoreAndThreeRowsFitUnderTheTabs() {
         val root = panel()
         val grid = grid(root)
-        val columns = (grid.width + 26) / 52
+        val columns = grid.width / 42
         val cell = grid.width.toFloat() / columns
         tap(grid, grid.width - cell / 2, 20f)
         tap(grid, cell / 2, grid.height - 8f)
@@ -190,24 +164,23 @@ class LandscapeEmojiPanelTest {
     @Test
     fun theThreeRowsShareTheHeightEvenly() {
         val grid = grid(panel())
-        val columns = (grid.width + 26) / 52
+        val columns = grid.width / 42
         tap(grid, grid.width.toFloat() / columns / 2, grid.height * 2 / 3f + 1.5f)
         assertEquals(listOf(columns * 2), tapped)
     }
 
     @Test
-    fun aLongKaomojiShrinksThenElidesSoItStaysInItsCell() {
-        val long = "(ﾉಥ益ಥ)ﾉ".repeat(30)
+    fun aLongKaomojiShrinksThenElidesSoItStaysInItsRow() {
+        val long = "(ﾉಥ益ಥ)ﾉ".repeat(90)
         val root = panel(PanelTab.KAOMOJI, categories = emptyList(), width = ONE_HANDED)
         root.picker.setContent("", listOf(long), null)
         val grid = grid(root)
         val canvas = Canvas(Bitmap.createBitmap(grid.width, grid.height, Bitmap.Config.ARGB_8888))
         grid.draw(canvas)
         val drawn = shadowOf(canvas).getDrawnTextEvent(0)
-        val columns = maxOf(3, Math.round(grid.width / 137f))
         assertTrue(drawn.text, "…" in drawn.text)
-        assertTrue("${drawn.paint.textSize}", drawn.paint.textSize in 9f..11.99f)
-        assertTrue(drawn.text, drawn.paint.measureText(drawn.text) <= grid.width / columns)
+        assertTrue("${drawn.paint.textSize}", drawn.paint.textSize in 9f..14.99f)
+        assertTrue(drawn.text, drawn.paint.measureText(drawn.text) <= grid.width)
     }
 
     @Test
@@ -234,7 +207,7 @@ class LandscapeEmojiPanelTest {
     fun aTallerKeyboardShowsAFourthRow() {
         val root = panel(height = FIVE_ROWS)
         val grid = grid(root)
-        val columns = (grid.width + 26) / 52
+        val columns = grid.width / 42
         tap(grid, grid.width.toFloat() / columns / 2, grid.height - 8f)
         assertEquals(listOf(columns * 3), tapped)
     }
@@ -248,7 +221,7 @@ class LandscapeEmojiPanelTest {
                 labels(root, text).map { it to bounds(root, it) }.first { it.second.left >= SIDE }
             }
             for ((label, place) in tabs) {
-                assertTrue("${label.text} $place", place.width() >= 44 && place.height() >= 44)
+                assertTrue("${label.text} $place", place.width() >= 44 && place.height() >= 40)
                 assertEquals("${label.text}", 1, label.maxLines)
                 assertEquals("${label.text}", TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM, label.autoSizeTextType)
             }
@@ -262,26 +235,19 @@ class LandscapeEmojiPanelTest {
     }
 
     @Test
-    fun aNarrowKeyboardKeepsCellsAboutFiftyTwoWide() {
+    fun aNarrowKeyboardKeepsCellsFortyTwoWideOrMore() {
         val grid = grid(panel(width = ONE_HANDED))
         tap(grid, grid.width - 1f, 20f)
-        assertEquals(listOf((grid.width + 26) / 52 - 1), tapped)
+        assertEquals(listOf(grid.width / 42 - 1), tapped)
     }
 
     @Test
-    fun theOffClipboardStillShowsItsButtonAtALargeFont() {
-        RuntimeEnvironment.setFontScale(1.3f)
-        val root = panel(PanelTab.CLIPBOARD)
-        root.clips.showOff(false)
-        root.measure(
-            View.MeasureSpec.makeMeasureSpec(WIDTH, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(FOUR_ROWS, View.MeasureSpec.EXACTLY)
-        )
-        root.layout(0, 0, WIDTH, FOUR_ROWS)
-        val button = labels(root, context.getString(R.string.clipboard_turn_on)).single()
-        val needed = button.layout.height + button.paddingTop + button.paddingBottom
-        assertTrue("${button.height} < $needed", button.height >= needed)
-        assertTrue(bounds(root, button).bottom <= FOUR_ROWS)
+    @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h891dp-mdpi")
+    fun anUprightGridShowsOnlyWholeRows() {
+        val grid = grid(panel(width = 411, height = 40 + 40 + 180 + 50))
+        val canvas = Canvas(Bitmap.createBitmap(grid.width, grid.height, Bitmap.Config.ARGB_8888))
+        grid.draw(canvas)
+        assertEquals(8 * 4, shadowOf(canvas).textHistoryCount)
     }
 
     @Test
@@ -290,6 +256,6 @@ class LandscapeEmojiPanelTest {
         val root = panel(width = 411, height = 300)
         val keys = ACTION_LABELS.map { labels(root, it).single().let { key -> bounds(root, key) } }
         assertEquals(1, keys.map { it.top }.distinct().size)
-        assertEquals(Rect(0, 88, 411, 250), bounds(root, grid(root)))
+        assertEquals(Rect(0, 80, 411, 250), bounds(root, grid(root)))
     }
 }

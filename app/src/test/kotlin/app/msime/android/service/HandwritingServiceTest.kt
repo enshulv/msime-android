@@ -47,10 +47,10 @@ class HandwritingServiceTest {
     }
 
     @Test
-    fun theServiceOffersHandwritingOnlyWhileSwitchedOn() {
-        assertEquals(false, "手写" in menuPanels())
-        switchOn()
+    fun handwritingIsInTheMenuUntilSwitchedOff() {
         assertEquals(true, "手写" in menuPanels())
+        settingsPreferences().edit().putBoolean(SettingKeys.AndroidHandwritingEnabled.STORAGE, false).commit()
+        assertEquals(false, "手写" in menuPanels())
     }
 
     @Test

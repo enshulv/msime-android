@@ -14,6 +14,7 @@ class SettingsStore(context: Context) {
         carryOver(inline.KEY, inline.MIGRATED_FROM)
         carryOver(inline.MIGRATED_FROM, inline.STORAGE)
         val emoji = SettingKeys.GeneralEmojiMixedInput
+        carryOver("opt_mixed_emoji", emoji.MIGRATED_FROM)
         carryOver(emoji.MIGRATED_FROM, emoji.STORAGE)
         val kaomoji = SettingKeys.GeneralKaomojiMixedInput
         carryOver(kaomoji.MIGRATED_FROM, kaomoji.STORAGE)
@@ -25,6 +26,22 @@ class SettingsStore(context: Context) {
         carryOver(spaced.MIGRATED_FROM, spaced.STORAGE)
         val mark = SettingKeys.QuanpinAutocorrectMarker
         carryOver(mark.MIGRATED_FROM, mark.STORAGE)
+        val swapped = SettingKeys.QuanpinAutocorrectTransposition
+        carryOver(swapped.MIGRATED_FROM, swapped.STORAGE)
+        val nearby = SettingKeys.QuanpinAutocorrectNeighbor
+        carryOver(nearby.MIGRATED_FROM, nearby.STORAGE)
+        val digit = SettingKeys.InputSmartPunctuationDirectDigit
+        carryOver(digit.MIGRATED_FROM, digit.STORAGE)
+        val repeated = SettingKeys.InputSmartPunctuationRepeatToChinese
+        carryOver(repeated.MIGRATED_FROM, repeated.STORAGE)
+        val surplus = SettingKeys.QuanpinAutocorrectInsertion
+        carryOver(surplus.MIGRATED_FROM, surplus.STORAGE)
+        val wubiMix = SettingKeys.InputWubiMixedPinyin
+        carryOver(wubiMix.MIGRATED_FROM, wubiMix.STORAGE)
+        val wubiHint = SettingKeys.InputWubiCodeHint
+        carryOver(wubiHint.MIGRATED_FROM, wubiHint.STORAGE)
+        val handwriting = SettingKeys.AndroidHandwritingEnabled
+        carryOver(handwriting.MIGRATED_FROM, handwriting.STORAGE)
     }
 
     private fun carryOver(published: String, storage: String) {
@@ -77,6 +94,8 @@ class SettingsStore(context: Context) {
 
     fun clipboardEnabled(): Boolean = read(SettingKeys.UtilityClipboardHistory)
 
+    fun clipboardOfferEnabled(): Boolean = read(SettingKeys.AndroidClipboardOffer)
+
     fun clipboardLimit(): Int {
         val limit = read(SettingKeys.AndroidClipboardLimit)
         return if (limit in
@@ -91,6 +110,8 @@ class SettingsStore(context: Context) {
     fun quickPhraseEnabled(): Boolean = read(SettingKeys.UtilityQuickPhraseCandidates)
 
     fun popupOnKeyPress(): Boolean = read(SettingKeys.AndroidPopupOnKeyPress)
+
+    fun keyCornerHints(): Boolean = read(SettingKeys.AndroidKeyCornerHints)
 
     fun hapticMode(): Int = read(SettingKeys.AndroidHapticMode)
 

@@ -3,7 +3,9 @@ package app.msime.android.service
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import app.msime.android.R
 import app.msime.android.keyboard.KeyAction
+import app.msime.android.keyboard.TopArea
 import app.msime.android.settings.SettingsStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -24,7 +26,8 @@ class LandscapePanelHeightTest {
         rootView.layout(0, 0, width, rootView.measuredHeight)
     }
 
-    private fun ServiceHarness.panelHeight() = (unified.view.parent as View).layoutParams.height
+    private fun ServiceHarness.keyAreaHeight() = (unified.view.parent as View).layoutParams.height -
+        rootView.findViewById<TopArea>(R.id.top_area).fullHeight
 
     private fun heightsWith(keyboardType: Int, width: Int = 866): Pair<Int, Int> {
         SettingsStore(RuntimeEnvironment.getApplication()).setKeyboardType(keyboardType)
@@ -32,7 +35,7 @@ class LandscapePanelHeightTest {
         harness.layOut(width)
         val keyboard = harness.keyboardView.height
         harness.press(KeyAction.Symbols)
-        return keyboard to harness.panelHeight()
+        return keyboard to harness.keyAreaHeight()
     }
 
     @Test
@@ -54,23 +57,23 @@ class LandscapePanelHeightTest {
         val laidOut = heightsWith(SettingsStore.KEYBOARD_26).first
         val harness = ServiceHarness()
         harness.press(KeyAction.Symbols)
-        assertEquals(laidOut, harness.panelHeight())
+        assertEquals(laidOut, harness.keyAreaHeight())
     }
 
     @Test
-    fun aKeyboardSetLowKeepsTheActionKeysTappable() {
+    fun aKeyboardSetLowIsNotMadeTallerByThePanel() {
         SettingsStore(RuntimeEnvironment.getApplication()).setInt("keyboard_height_percent", 30)
         val (keyboard, panel) = heightsWith(SettingsStore.KEYBOARD_26)
         assertTrue("$keyboard", keyboard < 174)
-        assertEquals(174, panel)
+        assertEquals(keyboard, panel)
     }
 
     @Test
     @Config(sdk = [34], qualifiers = "zh-rCN-w640dp-h300dp-land-mdpi")
-    fun aShortScreenKeepsTheEditorRatherThanTheActionKeys() {
+    fun aShortScreenGetsNoTallerPanelEither() {
         SettingsStore(RuntimeEnvironment.getApplication()).setInt("keyboard_height_percent", 30)
-        val (_, panel) = heightsWith(SettingsStore.KEYBOARD_26, 640)
-        assertEquals(135, panel)
+        val (keyboard, panel) = heightsWith(SettingsStore.KEYBOARD_26, 640)
+        assertEquals(keyboard, panel)
     }
 
     private fun texts(view: View): List<TextView> = when {

@@ -28,49 +28,59 @@ class ChromeMenu(
         val chinesePunctuation = settings.showsChinesePunctuation()
         val fullWidth = settings.read(SettingKeys.AndroidFullWidth)
         val traditional = settings.read(SettingKeys.InputCharacterSet)
-        fun toggle(title: String, summary: String, tool: ToolbarTool) = MenuPanel.Item(title, summary) {
+        fun item(title: Int, hint: Int, icon: Int, label: Int = title, action: () -> Unit) =
+            MenuPanel.Item(text(title), text(hint), icon, text(label), action)
+        fun toggle(title: Int, hint: Int, tool: ToolbarTool, label: Int = title) = item(title, hint, tool.icon, label) {
             tools.use(tool)
             rebuild()
         }
         val before = listOf(
-            toggle(
-                text(
-                    if (chinesePunctuation) R.string.chrome_chinese_punctuation else R.string.chrome_english_punctuation
-                ),
-                text(R.string.chrome_punctuation_hint),
-                ToolbarTool.PUNCT
-            ),
-            toggle(
-                text(if (fullWidth) R.string.chrome_full_width else R.string.chrome_half_width),
-                text(R.string.chrome_width_hint),
-                ToolbarTool.WIDTH
-            ),
-            toggle(
-                text(if (traditional) R.string.chrome_traditional else R.string.chrome_simplified),
-                text(R.string.chrome_script_hint),
-                ToolbarTool.TRAD
-            ),
-            MenuPanel.Item(text(R.string.chrome_symbols), text(R.string.chrome_symbols_hint), host::openSymbols),
-            MenuPanel.Item(text(R.string.chrome_emoji), text(R.string.chrome_emoji_hint), host::openEmoji),
-            MenuPanel.Item(text(R.string.chrome_clipboard), text(R.string.chrome_clipboard_hint), host::openClipboard)
-        )
-        val after = listOf(
-            MenuPanel.Item(text(R.string.chrome_one_handed), text(R.string.chrome_one_handed_hint)) {
+            item(R.string.chrome_clipboard, R.string.chrome_clipboard_hint, R.drawable.ic_clipboard) {
+                host.openClipboard()
+            },
+            item(R.string.chrome_emoji, R.string.chrome_emoji_hint, R.drawable.ic_material_mood) { host.openEmoji() },
+            item(R.string.chrome_symbols, R.string.chrome_symbols_hint, R.drawable.ic_tool_symbols) {
+                host.openSymbols()
+            },
+            item(R.string.chrome_settings, R.string.chrome_settings_hint, R.drawable.ic_settings) {
+                host.openSettings()
+            },
+            item(R.string.chrome_one_handed, R.string.chrome_one_handed_hint, R.drawable.ic_tool_one_handed) {
                 host.closePanels()
                 tools.use(ToolbarTool.ONE_HANDED)
             },
-            MenuPanel.Item(
-                text(R.string.chrome_edit_toolbar),
-                text(R.string.chrome_edit_toolbar_hint),
-                toolbar::openEditor
+            toggle(
+                if (traditional) R.string.chrome_traditional else R.string.chrome_simplified,
+                R.string.chrome_script_hint,
+                ToolbarTool.TRAD,
+                if (traditional) R.string.chrome_traditional_label else R.string.chrome_simplified_label
             ),
-            MenuPanel.Item(
-                text(R.string.chrome_dictionary),
-                text(R.string.chrome_dictionary_hint),
-                host::openDictionary
+            toggle(
+                if (chinesePunctuation) R.string.chrome_chinese_punctuation else R.string.chrome_english_punctuation,
+                R.string.chrome_punctuation_hint,
+                ToolbarTool.PUNCT
             ),
-            MenuPanel.Item(text(R.string.chrome_settings), text(R.string.chrome_settings_hint), host::openSettings),
-            MenuPanel.Item(text(R.string.chrome_hide), text(R.string.chrome_hide_hint)) {
+            toggle(
+                if (fullWidth) R.string.chrome_full_width else R.string.chrome_half_width,
+                R.string.chrome_width_hint,
+                ToolbarTool.WIDTH,
+                if (fullWidth) R.string.chrome_full_width_on else R.string.chrome_half_width_on
+            )
+        )
+        val after = listOf(
+            item(
+                R.string.chrome_dictionary,
+                R.string.chrome_dictionary_hint,
+                R.drawable.ic_tool_dictionary,
+                R.string.chrome_dictionary_label
+            ) { host.openDictionary() },
+            item(
+                R.string.chrome_edit_toolbar,
+                R.string.chrome_edit_toolbar_hint,
+                R.drawable.ic_tool_edit,
+                R.string.chrome_edit_toolbar_label
+            ) { toolbar.openEditor() },
+            item(R.string.chrome_hide, R.string.chrome_hide_hint, R.drawable.ic_tool_hide) {
                 host.closePanels()
                 tools.use(ToolbarTool.HIDE)
             }
