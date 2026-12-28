@@ -133,8 +133,8 @@ er = "er"
 
 | 输入（小鹤） | 设置 | 行内 | 预编辑条 |
 |---|---|---|---|
-| `nihc` | 默认 | `nihc` | `nihc` |
-| `nihc` | 只开 `candidate_window_preedit_shuangpin_quanpin` | `nihc` | `ni'hao` |
+| `nihc` | 默认 | `nihc` | `ni'hao` |
+| `nihc` | 关掉 `candidate_window_preedit_shuangpin_quanpin` | `nihc` | `nihc` |
 | `nihc` | `shuangpin_preedit_mode = "quanpin"` | `ni'hao` | `ni'hao` |
 | `nihcu` | 预编辑条显示全拼 | 按行内设置 | `ni'hao'sh` |
 | `aayi` | 预编辑条显示全拼 | 按行内设置 | `a'yi` |
@@ -142,7 +142,7 @@ er = "er"
 
 规则：
 
-- 行内的取舍由预编辑样式在先决定：`appearance.tsf_preedit_style` 为默认的 `raw` 时，行内是原始按键，`shuangpin_preedit_mode = "quanpin"` 只改预编辑条；要在行内看到全拼，样式要选 `pinyin`。上表 `quanpin` 一行的行内值以样式选了 `pinyin` 为前提。
+- 行内的取舍由预编辑样式在先决定：`appearance.tsf_preedit_style` 为默认的 `pinyin` 时，行内按 `shuangpin_preedit_mode` 显示；样式选 `raw` 时，行内是原始按键，`shuangpin_preedit_mode = "quanpin"` 只改预编辑条。上表 `quanpin` 一行的行内值以默认样式为前提。
 - 全拼显示按音节用 `'` 分开。单独的尾键显示它代表的声母。
 - 拼不出音节的键对原样显示这两键，前后的音节照常转换。
 - 辅助码字母不参与转换，原样跟在所属音节后面，见 [helpcode.md](helpcode.md)〈预编辑与上屏〉。
@@ -164,7 +164,7 @@ er = "er"
 | `input.shuangpin_schema` | 枚举 | `"xiaohe"` | `xiaohe ziranma shoudao microsoft sogou ziguang zhinengabc guobiao pinyinjiajia` | 不认识的值按小鹤 |
 | `android.shuangpin_custom` | 字符串 | `""` | 空，或 `custom/<文件名>` | 空时用 `input.shuangpin_schema`；指向的方案不存在时按小鹤 |
 | `input.shuangpin_preedit_mode` | 字符串 | `"shuangpin"` | `shuangpin`、`quanpin` | `shuangpin` 时两处都显示原始按键 |
-| `appearance.candidate_window_preedit_shuangpin_quanpin` | 布尔 | `false` | | 关闭时预编辑条随 `shuangpin_preedit_mode` |
+| `appearance.candidate_window_preedit_shuangpin_quanpin` | 布尔 | `true`（Windows 为 `false`） | | 关闭时预编辑条随 `shuangpin_preedit_mode`。从旧版升级时照 `shuangpin_preedit_uses_raw` 写入 |
 
 `input.shuangpin_schema` 的存储键仍是已发布的 `shuangpin_scheme`，整数 0–8 依次对应上表九个内置名。`android.shuangpin_custom` 非空时，它指的自定义方案生效；选内置方案时清空它。
 

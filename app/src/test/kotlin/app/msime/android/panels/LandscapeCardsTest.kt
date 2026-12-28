@@ -2,6 +2,7 @@ package app.msime.android.panels
 
 import android.content.Context
 import android.graphics.Rect
+import android.graphics.drawable.InsetDrawable
 import android.view.ContextThemeWrapper
 import android.view.View
 import android.view.ViewGroup
@@ -44,7 +45,11 @@ class LandscapeCardsTest {
 
     private fun key(root: ViewGroup, label: String): Rect {
         val view = shown(root).filterIsInstance<TextView>().first { it.text.toString() == label }
-        return Rect(0, 0, view.width, view.height).also { root.offsetDescendantRectToMyCoords(view, it) }
+        val face = Rect(0, 0, view.width, view.height)
+        val inset = Rect()
+        (view.background as? InsetDrawable)?.getPadding(inset)
+        face.set(inset.left, inset.top, view.width - inset.right, view.height - inset.bottom)
+        return face.also { root.offsetDescendantRectToMyCoords(view, it) }
     }
 
     private fun assertTappable(root: ViewGroup, vararg labels: String) {

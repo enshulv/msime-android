@@ -39,7 +39,8 @@ int main(int argc, char **argv) {
             CHECK(index >= 0);
             if (index >= 0) {
                 std::string committed = msime_select(s, index);
-                CHECK(committed == "你好");
+                CHECK(committed.empty());
+                CHECK(std::string(msime_picked_text(s)) == "你好");
                 CHECK(std::string(msime_raw(s)) == "shijie");
             }
         }
