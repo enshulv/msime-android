@@ -118,6 +118,17 @@ class TraditionalPagesTest {
 
     @Test
     fun everySettingsSubPageAndDocumentIsShownConverted() {
+        val advanced = SettingPage.values().map { page ->
+            val intent = Intent(application, SettingsActivity::class.java)
+                .putExtra(SettingsActivity.EXTRA_PAGE, page.name)
+                .putExtra(SettingsActivity.EXTRA_ADVANCED, true)
+            val activity = Robolectric.buildActivity(SettingsActivity::class.java, intent).setup().get()
+            frame(activity.window.decorView)
+            "${page.name}: ${missed(activity.window.decorView).map { it.take(40) }}"
+                .takeIf { missed(activity.window.decorView).isNotEmpty() }
+        }.filterNotNull()
+        assertEquals(emptyList<String>(), advanced)
+
         val intents = SettingPage.values().map { SettingsActivity.EXTRA_PAGE to it.name } +
             listOf(DocumentPage.HELP, DocumentPage.FAQ, DocumentPage.LICENSES, DocumentPage.PRIVACY)
                 .map { SettingsActivity.EXTRA_DOCUMENT to it }

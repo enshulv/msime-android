@@ -84,76 +84,320 @@ object SettingCatalog {
 
     private fun chunk0(): List<SettingEntry> = listOf(
         SettingEntry(
-            key = "general.candidate_translations",
-            storage = "general.candidate_translations",
-            title = "中文候选译文",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.ONLINE,
-            section = "候选翻译",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = "false"
-        ),
-        SettingEntry(
-            key = "general.english_candidate_translations",
-            storage = "general.english_candidate_translations",
-            title = "英文候选释义",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.ONLINE,
-            section = "候选翻译",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = "false"
-        ),
-        SettingEntry(
-            key = "translation.provider",
-            storage = "translation.provider",
-            title = "中文候选在线翻译服务",
+            key = "android.clipboard_limit",
+            storage = "clipboard_limit",
+            title = "剪贴板历史容量",
             scope = SettingScope.SERVICE,
             control = SettingControl.Choice(
                 names = listOf(
-                    "none",
-                    "bilibili",
-                    "tencent",
-                    "aliyun",
-                    "niutrans",
-                    "custom",
-                    "ai"
+                    "50",
+                    "100",
+                    "200",
+                    "500",
+                    "1000"
                 ),
                 values = listOf(
-                    "none",
-                    "bilibili",
-                    "tencent",
-                    "aliyun",
-                    "niutrans",
-                    "custom",
-                    "ai"
+                    50,
+                    100,
+                    200,
+                    500,
+                    1000
                 ),
                 labels = listOf(
-                    "不在线翻译",
-                    "哔哩哔哩",
-                    "腾讯云",
-                    "阿里云",
-                    "小牛翻译",
-                    "自建接口",
-                    "AI 服务"
+                    "50 条",
+                    "100 条",
+                    "200 条",
+                    "500 条",
+                    "1000 条"
                 ),
-                default = "none",
+                default = 50,
                 prefixes = emptyList()
             ),
-            page = SettingPage.ONLINE,
-            section = "候选翻译",
-            summary = "选了在线服务后，需要翻译的候选会发给它",
+            page = SettingPage.DATA,
+            section = "剪贴板与扩展",
+            summary = "最多记多少条",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = "none"
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "android.jianpin",
+            storage = "opt_jianpin",
+            title = "简拼与混拼",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.CANDIDATES,
+            section = "打字",
+            summary = "只打声母也能出词，如 nh 出「你好」",
+            synonyms = listOf(
+                "首字母"
+            ),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "android.keyboard_type",
+            storage = "keyboard_type",
+            title = "键盘布局",
+            scope = SettingScope.APP,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "full",
+                    "nine",
+                    "fourteen",
+                    "eighteen"
+                ),
+                values = listOf(
+                    0,
+                    1,
+                    2,
+                    3
+                ),
+                labels = listOf(
+                    "26键",
+                    "九宫格",
+                    "14键",
+                    "18键"
+                ),
+                default = 0,
+                prefixes = emptyList()
+            ),
+            page = SettingPage.KEYBOARD,
+            section = "键盘",
+            summary = "26 键、九宫格或 14、18 键",
+            synonyms = listOf(
+                "九键"
+            ),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "android.sound_volume",
+            storage = "sound_volume",
+            title = "按键音量",
+            scope = SettingScope.APP,
+            control = SettingControl.Range(
+                min = 0L,
+                max = 100L,
+                default = 0L,
+                long = false,
+                extra = emptyList(),
+                choices = emptyList(),
+                labels = emptyList(),
+                step = 1,
+                unit = ""
+            ),
+            page = SettingPage.KEYBOARD,
+            section = "按键反馈",
+            summary = "0 表示跟随系统",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "appearance.theme_mode",
+            storage = "appearance.theme_mode",
+            title = "主题模式",
+            scope = SettingScope.APP,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "system",
+                    "light",
+                    "dark"
+                ),
+                values = listOf(
+                    "system",
+                    "light",
+                    "dark"
+                ),
+                labels = listOf(
+                    "跟随系统",
+                    "浅色",
+                    "深色"
+                ),
+                default = "system",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.APPEARANCE,
+            section = "主题",
+            summary = "跟随系统，或固定浅色、深色",
+            synonyms = listOf(
+                "深色模式",
+                "夜间"
+            ),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "appearance.theme_settings",
+            storage = "appearance.theme_settings",
+            title = "设置页深浅色",
+            scope = SettingScope.APP,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "follow",
+                    "light",
+                    "dark"
+                ),
+                values = listOf(
+                    "follow",
+                    "light",
+                    "dark"
+                ),
+                labels = listOf(
+                    "跟随主题",
+                    "浅色",
+                    "深色"
+                ),
+                default = "follow",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.APPEARANCE,
+            section = "主题",
+            summary = "只改设置界面的深浅色",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "association.sentence_wordlattice",
+            storage = "opt_sentence",
+            title = "整句输入",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.CANDIDATES,
+            section = "整句与补全",
+            summary = "一次打完一句，自动组句",
+            synonyms = listOf(
+                "整句"
+            ),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "general.candidate_arrow_navigation",
+            storage = "general.candidate_arrow_navigation",
+            title = "方向键移动候选",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.HARDWARE,
+            section = "选字与翻页",
+            summary = "用方向键移动高亮",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "general.cloud_candidates",
+            storage = "general.cloud_candidates",
+            title = "云候选",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.ONLINE,
+            section = "联网候选",
+            summary = "拼音发给 Google，多给一个候选",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "当前组合换算出的拼音或罗马字会发给 Google 输入工具接口。",
+            offline = "false",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "input.default_ime_mode",
+            storage = "input.default_ime_mode",
+            title = "默认中英文",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "chinese",
+                    "english"
+                ),
+                values = listOf(
+                    "chinese",
+                    "english"
+                ),
+                labels = listOf(
+                    "中文",
+                    "英文"
+                ),
+                default = "chinese",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.LANGUAGE,
+            section = "打字方案",
+            summary = "键盘弹出时先用中文还是英文",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "input.schema",
+            storage = "chinese_scheme",
+            title = "中文输入方案",
+            scope = SettingScope.APP,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "quanpin",
+                    "shuangpin",
+                    "wubi",
+                    "zhuyin"
+                ),
+                values = listOf(
+                    0,
+                    1,
+                    2,
+                    3
+                ),
+                labels = listOf(
+                    "全拼",
+                    "双拼",
+                    "五笔",
+                    "注音"
+                ),
+                default = 0,
+                prefixes = emptyList()
+            ),
+            page = SettingPage.LANGUAGE,
+            section = "打字方案",
+            summary = "选全拼、双拼、五笔或注音",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "keybindings.switch_language_shift",
+            storage = "keybindings.switch_language_shift",
+            title = "Shift 切换中英文",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.HARDWARE,
+            section = "常用按键",
+            summary = "单按 Shift 切换中英文",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
         ),
         SettingEntry(
             key = "translation.english_provider",
@@ -192,303 +436,28 @@ object SettingCatalog {
                 prefixes = emptyList()
             ),
             page = SettingPage.ONLINE,
-            section = "候选翻译",
-            summary = "选了在线服务后，需要翻译的候选会发给它",
+            section = "翻译",
+            summary = "本地没有释义时问哪个服务",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = "none"
+            offline = "none",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
-            key = "tencent_tmt.target_language",
-            storage = "tencent_tmt.target_language",
-            title = "中文候选目标语种",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "en",
-                    "fr",
-                    "ja",
-                    "es",
-                    "ru",
-                    "de",
-                    "ko",
-                    "th",
-                    "vi",
-                    "it"
-                ),
-                values = listOf(
-                    "en",
-                    "fr",
-                    "ja",
-                    "es",
-                    "ru",
-                    "de",
-                    "ko",
-                    "th",
-                    "vi",
-                    "it"
-                ),
-                labels = listOf(
-                    "英语",
-                    "法语",
-                    "日语",
-                    "西班牙语",
-                    "俄语",
-                    "德语",
-                    "韩语",
-                    "泰语",
-                    "越南语",
-                    "意大利语"
-                ),
-                default = "en",
-                prefixes = emptyList()
-            ),
-            page = SettingPage.ONLINE,
-            section = "候选翻译",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "translation.english_target_language",
-            storage = "translation.english_target_language",
-            title = "英文候选目标语种",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "zh",
-                    "fr",
-                    "ja",
-                    "es",
-                    "ru",
-                    "de",
-                    "ko",
-                    "th",
-                    "vi",
-                    "it"
-                ),
-                values = listOf(
-                    "zh",
-                    "fr",
-                    "ja",
-                    "es",
-                    "ru",
-                    "de",
-                    "ko",
-                    "th",
-                    "vi",
-                    "it"
-                ),
-                labels = listOf(
-                    "中文",
-                    "法语",
-                    "日语",
-                    "西班牙语",
-                    "俄语",
-                    "德语",
-                    "韩语",
-                    "泰语",
-                    "越南语",
-                    "意大利语"
-                ),
-                default = "zh",
-                prefixes = emptyList()
-            ),
-            page = SettingPage.ONLINE,
-            section = "候选翻译",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "android.jianpin",
-            storage = "opt_jianpin",
-            title = "简拼与混拼",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.CANDIDATES,
-            section = "拼音",
-            summary = "nh → 你好",
-            synonyms = listOf(
-                "首字母"
-            ),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "android.keyboard_type",
-            storage = "keyboard_type",
-            title = "键盘布局",
-            scope = SettingScope.APP,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "full",
-                    "nine",
-                    "fourteen",
-                    "eighteen"
-                ),
-                values = listOf(
-                    0,
-                    1,
-                    2,
-                    3
-                ),
-                labels = listOf(
-                    "26键",
-                    "九宫格",
-                    "14键",
-                    "18键"
-                ),
-                default = 0,
-                prefixes = emptyList()
-            ),
-            page = SettingPage.KEYBOARD,
-            section = "布局",
-            summary = "",
-            synonyms = listOf(
-                "九键"
-            ),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "appearance.theme_mode",
-            storage = "appearance.theme_mode",
-            title = "主题模式",
-            scope = SettingScope.APP,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "system",
-                    "light",
-                    "dark"
-                ),
-                values = listOf(
-                    "system",
-                    "light",
-                    "dark"
-                ),
-                labels = listOf(
-                    "跟随系统",
-                    "浅色",
-                    "深色"
-                ),
-                default = "system",
-                prefixes = emptyList()
-            ),
-            page = SettingPage.APPEARANCE,
-            section = "主题",
-            summary = "",
-            synonyms = listOf(
-                "深色模式",
-                "夜间"
-            ),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "general.candidate_translation_show_pos",
-            storage = "general.candidate_translation_show_pos",
-            title = "中文候选译文带词性",
+            key = "voice_input.start_sound",
+            storage = "voice_input.start_sound",
+            title = "开始录音提示音",
             scope = SettingScope.SERVICE,
             control = SettingControl.Switch(default = true),
-            page = SettingPage.ONLINE,
-            section = "翻译显示",
-            summary = "只影响带词性的译文，如自定义翻译、在线翻译和少数内置常用词释义；其余内置释义不带词性",
+            page = SettingPage.VOICE,
+            section = "录音",
+            summary = "开始时响一声",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "input.schema",
-            storage = "chinese_scheme",
-            title = "中文输入方案",
-            scope = SettingScope.APP,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "quanpin",
-                    "shuangpin",
-                    "wubi",
-                    "zhuyin"
-                ),
-                values = listOf(
-                    0,
-                    1,
-                    2,
-                    3
-                ),
-                labels = listOf(
-                    "全拼",
-                    "双拼",
-                    "五笔",
-                    "注音"
-                ),
-                default = 0,
-                prefixes = emptyList()
-            ),
-            page = SettingPage.LANGUAGE,
-            section = "输入方案",
-            summary = "26 键布局下的中文方案",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "network.proxy_mode",
-            storage = "network.proxy_mode",
-            title = "代理方式",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "system",
-                    "none",
-                    "custom"
-                ),
-                values = listOf(
-                    "system",
-                    "none",
-                    "custom"
-                ),
-                labels = listOf(
-                    "跟随系统",
-                    "直连",
-                    "自定义"
-                ),
-                default = "system",
-                prefixes = emptyList()
-            ),
-            page = SettingPage.ONLINE,
-            section = "代理",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "utility.clipboard_history",
-            storage = "utility.clipboard_history",
-            title = "记录剪贴板历史",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.DATA,
-            section = "剪贴板",
-            summary = "",
-            synonyms = listOf(
-                "复制"
-            ),
-            editor = "",
-            notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
             key = "voice_input.voice_input",
@@ -497,128 +466,33 @@ object SettingCatalog {
             scope = SettingScope.SERVICE,
             control = SettingControl.Switch(default = false),
             page = SettingPage.VOICE,
-            section = "语音",
-            summary = "",
+            section = "语音输入",
+            summary = "开启后可以说话打字",
             synonyms = emptyList(),
             editor = "",
             notice = "打开后，工具栏右端出现麦克风。只在你按下麦克风时录音。录音发给你选的识别服务商；开启文本润色时，识别出的文字再发给润色服务商。应用不保存录音。密码框里不能录音。",
-            offline = "false"
+            offline = "false",
+            level = SettingLevel.BASIC
         ),
         SettingEntry(
-            key = "general.candidate_translation_single_sense",
-            storage = "general.candidate_translation_single_sense",
-            title = "中文候选只显示第一义项",
+            key = "ai_assistant.enabled",
+            storage = "ai_assistant.enabled",
+            title = "AI 联想",
             scope = SettingScope.SERVICE,
             control = SettingControl.Switch(default = false),
             page = SettingPage.ONLINE,
-            section = "翻译显示",
-            summary = "",
+            section = "联网候选",
+            summary = "拼音和最近打的字发给 AI，补一个候选",
             synonyms = emptyList(),
             editor = "",
-            notice = "",
-            offline = ""
+            notice = "分好音节的拼音、本输入框里最近上屏的文字（最多 1024 字节）、提示词和候选数量会发给所选服务商；选择器服务商另外收到本地候选词。",
+            offline = "false",
+            level = SettingLevel.BASIC
         ),
-        SettingEntry(
-            key = "general.candidate_translation_phonetics",
-            storage = "general.candidate_translation_phonetics",
-            title = "中文候选译文带音标",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.ONLINE,
-            section = "翻译显示",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "general.english_candidate_translation_show_pos",
-            storage = "general.english_candidate_translation_show_pos",
-            title = "英文候选释义带词性",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.ONLINE,
-            section = "翻译显示",
-            summary = "只影响带词性的译文，如自定义翻译、在线翻译；内置释义不带词性",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "general.english_candidate_translation_single_sense",
-            storage = "general.english_candidate_translation_single_sense",
-            title = "英文候选只显示第一义项",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.ONLINE,
-            section = "翻译显示",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "general.english_candidate_phonetics",
-            storage = "general.english_candidate_phonetics",
-            title = "英文候选音标",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.ONLINE,
-            section = "翻译显示",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "android.clipboard_limit",
-            storage = "clipboard_limit",
-            title = "剪贴板历史容量",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "50",
-                    "100",
-                    "200",
-                    "500",
-                    "1000"
-                ),
-                values = listOf(
-                    50,
-                    100,
-                    200,
-                    500,
-                    1000
-                ),
-                labels = listOf(
-                    "50 条",
-                    "100 条",
-                    "200 条",
-                    "500 条",
-                    "1000 条"
-                ),
-                default = 50,
-                prefixes = emptyList()
-            ),
-            page = SettingPage.DATA,
-            section = "剪贴板",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        )
-    )
-
-    private fun chunk1(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "android.keyboard_height_percent",
             storage = "keyboard_height_percent",
-            title = "键盘高度百分比（0 为自动）",
+            title = "键盘高度",
             scope = SettingScope.APP,
             control = SettingControl.Range(
                 min = 0L,
@@ -646,775 +520,13 @@ object SettingCatalog {
                 unit = ""
             ),
             page = SettingPage.KEYBOARD,
-            section = "布局",
-            summary = "",
+            section = "键盘",
+            summary = "键盘占屏幕的高度，0 表示自动",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "appearance.theme_settings",
-            storage = "appearance.theme_settings",
-            title = "设置页主题",
-            scope = SettingScope.APP,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "follow",
-                    "light",
-                    "dark"
-                ),
-                values = listOf(
-                    "follow",
-                    "light",
-                    "dark"
-                ),
-                labels = listOf(
-                    "跟随主题",
-                    "浅色",
-                    "深色"
-                ),
-                default = "follow",
-                prefixes = emptyList()
-            ),
-            page = SettingPage.APPEARANCE,
-            section = "主题",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "association.sentence_wordlattice",
-            storage = "opt_sentence",
-            title = "整句输入（词格）",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.CANDIDATES,
-            section = "拼音",
-            summary = "",
-            synonyms = listOf(
-                "整句"
-            ),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "input.shuangpin_schema",
-            storage = "shuangpin_scheme",
-            title = "双拼方案",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "xiaohe",
-                    "ziranma",
-                    "shoudao",
-                    "microsoft",
-                    "sogou",
-                    "ziguang",
-                    "zhinengabc",
-                    "guobiao",
-                    "pinyinjiajia"
-                ),
-                values = listOf(
-                    0,
-                    1,
-                    2,
-                    3,
-                    4,
-                    5,
-                    6,
-                    7,
-                    8
-                ),
-                labels = listOf(
-                    "小鹤双拼",
-                    "自然码双拼",
-                    "首道双拼",
-                    "微软双拼",
-                    "搜狗双拼",
-                    "紫光双拼",
-                    "智能ABC双拼",
-                    "国标双拼",
-                    "拼音加加双拼"
-                ),
-                default = 0,
-                prefixes = emptyList()
-            ),
-            page = SettingPage.LANGUAGE,
-            section = "输入方案",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "network.proxy_server",
-            storage = "network.proxy_server",
-            title = "HTTP 代理地址（主机:端口）",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Text(default = ""),
-            page = SettingPage.ONLINE,
-            section = "代理",
-            summary = "仅在代理方式为自定义时使用",
-            synonyms = emptyList(),
-            editor = "proxy",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "tencent_tmt.secret_id",
-            storage = "",
-            title = "腾讯云 SecretId",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Secret,
-            page = SettingPage.ONLINE,
-            section = "翻译服务凭据",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.start_sound",
-            storage = "voice_input.start_sound",
-            title = "开始录音提示音",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.VOICE,
-            section = "语音",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "tencent_tmt.secret_key",
-            storage = "",
-            title = "腾讯云 SecretKey",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Secret,
-            page = SettingPage.ONLINE,
-            section = "翻译服务凭据",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "association.sentence_show_next_on_duplicate",
-            storage = "association.sentence_show_next_on_duplicate",
-            title = "整句重复时显示下一条",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.CANDIDATES,
-            section = "拼音",
-            summary = "整句与已有候选相同时改出下一条",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "tencent_tmt.region",
-            storage = "tencent_tmt.region",
-            title = "腾讯云地域",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Text(default = "ap-guangzhou"),
-            page = SettingPage.ONLINE,
-            section = "翻译服务凭据",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "aliyun_mt.secret_id",
-            storage = "",
-            title = "阿里云 AccessKey ID",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Secret,
-            page = SettingPage.ONLINE,
-            section = "翻译服务凭据",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "aliyun_mt.secret_key",
-            storage = "",
-            title = "阿里云 AccessKey Secret",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Secret,
-            page = SettingPage.ONLINE,
-            section = "翻译服务凭据",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "association.sentence_source_badge",
-            storage = "association.sentence_source_badge",
-            title = "整句来源标记",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.CANDIDATES,
-            section = "拼音",
-            summary = "在整句候选后标出来源",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "association.sentence_neural_keyboard",
-            storage = "association.sentence_neural_keyboard",
-            title = "神经整句",
-            scope = SettingScope.APP,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.CANDIDATES,
-            section = "拼音",
-            summary = "用本地神经模型从多条整句里挑一条",
-            synonyms = listOf(
-                "整句"
-            ),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "niutrans.app_id",
-            storage = "",
-            title = "小牛 App ID",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Secret,
-            page = SettingPage.ONLINE,
-            section = "翻译服务凭据",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "association.context_candidate_rerank",
-            storage = "association.context_candidate_rerank",
-            title = "按前文重排候选",
-            scope = SettingScope.APP,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.CANDIDATES,
-            section = "拼音",
-            summary = "本地神经模型按已输入的文字调整词库候选顺序",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "niutrans.apikey",
-            storage = "",
-            title = "小牛 API Key",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Secret,
-            page = SettingPage.ONLINE,
-            section = "翻译服务凭据",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "custom_translation.endpoint",
-            storage = "custom_translation.endpoint",
-            title = "自建翻译接口地址",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Text(default = ""),
-            page = SettingPage.ONLINE,
-            section = "翻译服务凭据",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "custom_translation.api_key",
-            storage = "",
-            title = "自建翻译密钥",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Secret,
-            page = SettingPage.ONLINE,
-            section = "翻译服务凭据",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "bilibili_translate.model",
-            storage = "bilibili_translate.model",
-            title = "哔哩哔哩翻译模型",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "Index-Translate-2B",
-                    "Index-Translate-9B",
-                    "Index-Translate-35B-A3B"
-                ),
-                values = listOf(
-                    "Index-Translate-2B",
-                    "Index-Translate-9B",
-                    "Index-Translate-35B-A3B"
-                ),
-                labels = listOf(
-                    "Index-Translate-2B",
-                    "Index-Translate-9B",
-                    "Index-Translate-35B-A3B"
-                ),
-                default = "Index-Translate-2B",
-                prefixes = emptyList()
-            ),
-            page = SettingPage.ONLINE,
-            section = "翻译服务凭据",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        )
-    )
-
-    private fun chunk2(): List<SettingEntry> = listOf(
-        SettingEntry(
-            key = "android.popup_on_key_press",
-            storage = "popup_on_key_press",
-            title = "按键气泡",
-            scope = SettingScope.APP,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.KEYBOARD,
-            section = "按键与手势",
-            summary = "按下时在按键上方显示预览",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "android.theme_auto",
-            storage = "theme_auto",
-            title = "跟随系统取色",
-            scope = SettingScope.APP,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.APPEARANCE,
-            section = "主题",
-            summary = "根据系统壁纸动态取色（Material You）",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "association.prefix_completion",
-            storage = "opt_prefix_completion",
-            title = "长词前缀补全",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.CANDIDATES,
-            section = "拼音",
-            summary = "",
-            synonyms = listOf(
-                "联想"
-            ),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "input.wubi_schema",
-            storage = "wubi_version",
-            title = "五笔版本",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "wubi86",
-                    "wubi98",
-                    "wubixsj"
-                ),
-                values = listOf(
-                    0,
-                    1,
-                    2
-                ),
-                labels = listOf(
-                    "五笔 86",
-                    "五笔 98",
-                    "新世纪五笔"
-                ),
-                default = 0,
-                prefixes = emptyList()
-            ),
-            page = SettingPage.LANGUAGE,
-            section = "输入方案",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.end_sound",
-            storage = "voice_input.end_sound",
-            title = "结束录音提示音",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.VOICE,
-            section = "语音",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "input.wubi_code_hint",
-            storage = "input.wubi_code_hint",
-            title = "五笔编码提示",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.LANGUAGE,
-            section = "输入方案",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "input.wubi_fifth_code_top_commit",
-            storage = "input.wubi_fifth_code_top_commit",
-            title = "第五码顶字上屏",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.LANGUAGE,
-            section = "输入方案",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "input.wubi_four_code_auto_commit",
-            storage = "input.wubi_four_code_auto_commit",
-            title = "四码唯一自动上屏",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.LANGUAGE,
-            section = "输入方案",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "input.wubi_mixed_pinyin",
-            storage = "input.wubi_mixed_pinyin",
-            title = "五笔拼音混输",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.LANGUAGE,
-            section = "输入方案",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "input.wubi_z_mode",
-            storage = "input.wubi_z_mode",
-            title = "五笔 z 键",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "off",
-                    "wildcard"
-                ),
-                values = listOf(
-                    "off",
-                    "wildcard"
-                ),
-                labels = listOf(
-                    "关闭",
-                    "通配符"
-                ),
-                default = "off",
-                prefixes = emptyList()
-            ),
-            page = SettingPage.LANGUAGE,
-            section = "输入方案",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "android.haptic_mode",
-            storage = "haptic_mode",
-            title = "按键震动",
-            scope = SettingScope.APP,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "follow_system",
-                    "enabled",
-                    "disabled"
-                ),
-                values = listOf(
-                    0,
-                    1,
-                    2
-                ),
-                labels = listOf(
-                    "跟随系统",
-                    "开启",
-                    "关闭"
-                ),
-                default = 0,
-                prefixes = emptyList()
-            ),
-            page = SettingPage.KEYBOARD,
-            section = "按键与手势",
-            summary = "",
-            synonyms = listOf(
-                "振动"
-            ),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "android.theme_seed",
-            storage = "theme_seed",
-            title = "手选主题色（ARGB）",
-            scope = SettingScope.APP,
-            control = SettingControl.Range(
-                min = -2147483648L,
-                max = 2147483647L,
-                default = -13735089L,
-                long = false,
-                extra = emptyList(),
-                choices = listOf(
-                    -13735089L,
-                    -15043608L,
-                    -10006364L,
-                    -4056997L,
-                    -5084672L,
-                    -16746133L,
-                    -10525848L,
-                    -5434281L
-                ),
-                labels = listOf(
-                    "水杉绿",
-                    "靛蓝",
-                    "紫藤",
-                    "樱花",
-                    "琥珀",
-                    "青碧",
-                    "石墨",
-                    "玫红"
-                ),
-                step = 1,
-                unit = ""
-            ),
-            page = SettingPage.APPEARANCE,
-            section = "主题",
-            summary = "",
-            synonyms = listOf(
-                "颜色",
-                "配色"
-            ),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "android.uppercase_literal",
-            storage = "opt_uppercase_literal",
-            title = "大写开头原样输入",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.CANDIDATES,
-            section = "拼音",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "input.japanese_schema",
-            storage = "input.japanese_schema",
-            title = "日语输入方式",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "romaji",
-                    "jis_kana"
-                ),
-                values = listOf(
-                    0,
-                    1
-                ),
-                labels = listOf(
-                    "罗马字",
-                    "JIS 假名"
-                ),
-                default = 0,
-                prefixes = emptyList()
-            ),
-            page = SettingPage.LANGUAGE,
-            section = "日语",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "input.mode",
-            storage = "japanese_mode",
-            title = "日语罗马音输入",
-            scope = SettingScope.APP,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "chinese",
-                    "japanese"
-                ),
-                values = listOf(
-                    false,
-                    true
-                ),
-                labels = listOf(
-                    "中文",
-                    "日语"
-                ),
-                default = false,
-                prefixes = emptyList()
-            ),
-            page = SettingPage.LANGUAGE,
-            section = "输入方案",
-            summary = "下载日语词典后出汉字候选，否则只出假名",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.hotkey_hold_space_lock",
-            storage = "voice_input.hotkey_hold_space_lock",
-            title = "按空格锁定录音",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.VOICE,
-            section = "语音",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "input.japanese_inline_style",
-            storage = "input.japanese_inline_style",
-            title = "日语行内预编辑样式",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "raw",
-                    "segmented",
-                    "kana"
-                ),
-                values = listOf(
-                    0,
-                    1,
-                    2
-                ),
-                labels = listOf(
-                    "键入字母",
-                    "分段",
-                    "假名"
-                ),
-                default = 2,
-                prefixes = emptyList()
-            ),
-            page = SettingPage.LANGUAGE,
-            section = "日语",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "input.japanese_candidate_style",
-            storage = "input.japanese_candidate_style",
-            title = "日语候选预编辑样式",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "raw",
-                    "segmented",
-                    "kana"
-                ),
-                values = listOf(
-                    0,
-                    1,
-                    2
-                ),
-                labels = listOf(
-                    "键入字母",
-                    "分段",
-                    "假名"
-                ),
-                default = 2,
-                prefixes = emptyList()
-            ),
-            page = SettingPage.LANGUAGE,
-            section = "日语",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "input.japanese_edit_by_kana",
-            storage = "input.japanese_edit_by_kana",
-            title = "日语按假名编辑",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.LANGUAGE,
-            section = "日语",
-            summary = "退格和移动光标按假名为单位",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.BASIC
         ),
         SettingEntry(
             key = "android.keyboard_theme",
@@ -1483,769 +595,255 @@ object SettingCatalog {
                 prefixes = emptyList()
             ),
             page = SettingPage.APPEARANCE,
-            section = "键盘主题",
+            section = "主题",
             summary = "在「我的皮肤」里单独选过时，以那里为准",
             synonyms = listOf(
                 "皮肤"
             ),
             editor = "",
             notice = "",
-            offline = ""
-        )
-    )
-
-    private fun chunk3(): List<SettingEntry> = listOf(
-        SettingEntry(
-            key = "android.learning",
-            storage = "opt_learning",
-            title = "选词调频与用户词库",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.CANDIDATES,
-            section = "学习",
-            summary = "",
-            synonyms = listOf(
-                "调频",
-                "记忆"
-            ),
-            editor = "",
-            notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.BASIC
         ),
         SettingEntry(
-            key = "android.sound_mode",
-            storage = "sound_mode",
-            title = "按键音效",
+            key = "android.theme_auto",
+            storage = "theme_auto",
+            title = "跟随壁纸取色",
             scope = SettingScope.APP,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "follow_system",
-                    "enabled",
-                    "disabled"
-                ),
-                values = listOf(
-                    0,
-                    1,
-                    2
-                ),
-                labels = listOf(
-                    "跟随系统",
-                    "开启",
-                    "关闭"
-                ),
-                default = 0,
-                prefixes = emptyList()
-            ),
-            page = SettingPage.KEYBOARD,
-            section = "按键与手势",
-            summary = "",
-            synonyms = listOf(
-                "声音"
-            ),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "utility.mixed_candidates",
-            storage = "utility.mixed_candidates",
-            title = "候选混输总开关",
-            scope = SettingScope.ENGINE,
             control = SettingControl.Switch(default = true),
-            page = SettingPage.CANDIDATES,
-            section = "候选混输",
-            summary = "关掉后英文、表情、符号、日期和快捷短语都不混进候选",
+            page = SettingPage.APPEARANCE,
+            section = "主题",
+            summary = "按系统壁纸给键盘配色",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
-            key = "voice_input.stream_inline_preedit",
-            storage = "voice_input.stream_inline_preedit",
-            title = "识别中文字写入输入框",
+            key = "android.vibrate_ms",
+            storage = "vibrate_ms",
+            title = "按键震动时长",
+            scope = SettingScope.APP,
+            control = SettingControl.Range(
+                min = 0L,
+                max = 100L,
+                default = 0L,
+                long = false,
+                extra = emptyList(),
+                choices = emptyList(),
+                labels = emptyList(),
+                step = 1,
+                unit = "毫秒"
+            ),
+            page = SettingPage.KEYBOARD,
+            section = "按键反馈",
+            summary = "0 表示跟随系统",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        )
+    )
+
+    private fun chunk1(): List<SettingEntry> = listOf(
+        SettingEntry(
+            key = "association.sentence_neural_keyboard",
+            storage = "association.sentence_neural_keyboard",
+            title = "智能组句",
+            scope = SettingScope.APP,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.CANDIDATES,
+            section = "整句与补全",
+            summary = "用手机上的模型挑更通顺的句子",
+            synonyms = listOf(
+                "整句"
+            ),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "general.paging_brackets",
+            storage = "general.paging_brackets",
+            title = "方括号翻页",
             scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.VOICE,
-            section = "语音",
-            summary = "只对流式识别有效",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "frequency_adjustment.mode",
-            storage = "frequency_mode",
-            title = "拼音、注音与英文调频方式",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "disabled",
-                    "pin",
-                    "halve",
-                    "linear",
-                    "promote"
-                ),
-                values = listOf(
-                    0,
-                    1,
-                    2,
-                    3,
-                    4
-                ),
-                labels = listOf(
-                    "关闭",
-                    "一次置顶",
-                    "折半",
-                    "线性",
-                    "一次置前"
-                ),
-                default = 4,
-                prefixes = emptyList()
-            ),
-            page = SettingPage.CANDIDATES,
-            section = "学习",
-            summary = "选过的词下次往前排多少。关闭：不变；一次置顶：排第一；折半：名次减半；线性：按步长前移；一次置前：前移一位，靠后的直接到第 5",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "frequency_adjustment.wubi_mode",
-            storage = "frequency_wubi_mode",
-            title = "五笔调频方式",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "disabled",
-                    "pin",
-                    "halve",
-                    "linear",
-                    "promote"
-                ),
-                values = listOf(
-                    0,
-                    1,
-                    2,
-                    3,
-                    4
-                ),
-                labels = listOf(
-                    "关闭",
-                    "一次置顶",
-                    "折半",
-                    "线性",
-                    "一次置前"
-                ),
-                default = 0,
-                prefixes = emptyList()
-            ),
-            page = SettingPage.CANDIDATES,
-            section = "学习",
-            summary = "默认关闭，五笔候选保持码表顺序",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "frequency_adjustment.japanese_mode",
-            storage = "frequency_japanese_mode",
-            title = "日文调频方式",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "disabled",
-                    "pin",
-                    "halve",
-                    "linear",
-                    "promote"
-                ),
-                values = listOf(
-                    0,
-                    1,
-                    2,
-                    3,
-                    4
-                ),
-                labels = listOf(
-                    "关闭",
-                    "一次置顶",
-                    "折半",
-                    "线性",
-                    "一次置前"
-                ),
-                default = 4,
-                prefixes = emptyList()
-            ),
-            page = SettingPage.CANDIDATES,
-            section = "学习",
-            summary = "选过的日文词下次往前排多少",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "frequency_adjustment.trigger_count",
-            storage = "frequency_trigger_count",
-            title = "触发次数",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Range(
-                min = 1L,
-                max = 10L,
-                default = 1L,
-                long = false,
-                extra = emptyList(),
-                choices = listOf(
-                    1L,
-                    2L,
-                    3L,
-                    4L,
-                    5L,
-                    6L
-                ),
-                labels = emptyList(),
-                step = 1,
-                unit = " 次"
-            ),
-            page = SettingPage.CANDIDATES,
-            section = "学习",
-            summary = "同一个词选够这么多次才往前排",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "frequency_adjustment.linear_step",
-            storage = "frequency_linear_step",
-            title = "线性步长",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Range(
-                min = 1L,
-                max = 10L,
-                default = 1L,
-                long = false,
-                extra = emptyList(),
-                choices = listOf(
-                    1L,
-                    2L,
-                    3L,
-                    4L,
-                    5L,
-                    6L
-                ),
-                labels = emptyList(),
-                step = 1,
-                unit = " 位"
-            ),
-            page = SettingPage.CANDIDATES,
-            section = "学习",
-            summary = "「线性」方式下每次往前排几位",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "android.fuzzy_rules",
-            storage = "fuzzy_rules",
-            title = "模糊音",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Flags(
-                labels = listOf(
-                    "z / zh",
-                    "c / ch",
-                    "s / sh",
-                    "n / l",
-                    "f / h",
-                    "r / l",
-                    "an / ang",
-                    "en / eng",
-                    "in / ing",
-                    "ian / iang",
-                    "uan / uang"
-                ),
-                default = 0
-            ),
-            page = SettingPage.LANGUAGE,
-            section = "模糊音",
-            summary = "",
-            synonyms = listOf(
-                "模糊拼音"
-            ),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "android.key_border",
-            storage = "key_border",
-            title = "按键边框",
-            scope = SettingScope.APP,
             control = SettingControl.Switch(default = false),
-            page = SettingPage.APPEARANCE,
-            section = "键盘主题",
-            summary = "为按键绘制边框 / 阴影；用自定义皮肤时不起作用",
+            page = SettingPage.HARDWARE,
+            section = "选字与翻页",
+            summary = "用 [ 和 ] 翻页",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
-            key = "android.long_press_delay",
-            storage = "long_press_delay",
-            title = "长按延迟",
-            scope = SettingScope.APP,
-            control = SettingControl.Range(
-                min = 100L,
-                max = 700L,
-                default = 300L,
-                long = false,
-                extra = emptyList(),
-                choices = listOf(
-                    150L,
-                    250L,
-                    300L,
-                    450L,
-                    600L
-                ),
-                labels = listOf(
-                    "150 ms",
-                    "250 ms",
-                    "300 ms",
-                    "450 ms",
-                    "600 ms"
-                ),
-                step = 1,
-                unit = ""
-            ),
-            page = SettingPage.KEYBOARD,
-            section = "按键与手势",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "general.cn_en_mixed_input",
-            storage = "opt_english_mix",
-            title = "英文候选混输",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.CANDIDATES,
-            section = "候选混输",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "general.cn_en_mixed_input_min_chars",
-            storage = "general.cn_en_mixed_input_min_chars",
-            title = "混输英文最少字母数",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Range(
-                min = 1L,
-                max = 8L,
-                default = 5L,
-                long = false,
-                extra = emptyList(),
-                choices = emptyList(),
-                labels = emptyList(),
-                step = 1,
-                unit = ""
-            ),
-            page = SettingPage.CANDIDATES,
-            section = "候选混输",
-            summary = "几个字母起补全英文词",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "general.cn_en_mixed_input_first_page_count",
-            storage = "general.cn_en_mixed_input_first_page_count",
-            title = "第一页英文候选数",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Range(
-                min = 1L,
-                max = 3L,
-                default = 1L,
-                long = false,
-                extra = emptyList(),
-                choices = emptyList(),
-                labels = emptyList(),
-                step = 1,
-                unit = ""
-            ),
-            page = SettingPage.CANDIDATES,
-            section = "候选混输",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "android.key_border_stroke",
-            storage = "key_border_stroke",
-            title = "按键描边",
-            scope = SettingScope.APP,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.APPEARANCE,
-            section = "键盘主题",
-            summary = "使用描边而非阴影；用自定义皮肤时不起作用",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "android.nine_key_english",
-            storage = "opt_nine_key_english",
-            title = "九键英文",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.CANDIDATES,
-            section = "候选混输",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "android.swipe_symbol_direction",
-            storage = "swipe_symbol_direction",
-            title = "字母键滑动符号",
-            scope = SettingScope.APP,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "off",
-                    "down",
-                    "up"
-                ),
-                values = listOf(
-                    0,
-                    1,
-                    2
-                ),
-                labels = listOf(
-                    "关闭",
-                    "向下滑动",
-                    "向上滑动"
-                ),
-                default = 1,
-                prefixes = emptyList()
-            ),
-            page = SettingPage.KEYBOARD,
-            section = "按键与手势",
-            summary = "",
-            synonyms = listOf(
-                "角标"
-            ),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "input.character_set",
-            storage = "opt_traditional",
-            title = "繁体输出",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "simplified",
-                    "traditional"
-                ),
-                values = listOf(
-                    false,
-                    true
-                ),
-                labels = listOf(
-                    "简体",
-                    "繁体"
-                ),
-                default = false,
-                prefixes = emptyList()
-            ),
-            page = SettingPage.LANGUAGE,
-            section = "标点与转换",
-            summary = "",
-            synonyms = listOf(
-                "繁简",
-                "繁體"
-            ),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "android.full_width",
-            storage = "opt_full_width",
-            title = "全角字符",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.LANGUAGE,
-            section = "标点与转换",
-            summary = "",
-            synonyms = listOf(
-                "半角"
-            ),
-            editor = "",
-            notice = "",
-            offline = ""
-        )
-    )
-
-    private fun chunk4(): List<SettingEntry> = listOf(
-        SettingEntry(
-            key = "android.key_radius",
-            storage = "key_radius",
-            title = "按键圆角（dp）",
-            scope = SettingScope.APP,
-            control = SettingControl.Range(
-                min = 0L,
-                max = 24L,
-                default = 6L,
-                long = false,
-                extra = emptyList(),
-                choices = listOf(
-                    0L,
-                    2L,
-                    4L,
-                    6L,
-                    8L,
-                    12L,
-                    16L
-                ),
-                labels = listOf(
-                    "0 dp",
-                    "2 dp",
-                    "4 dp",
-                    "6 dp",
-                    "8 dp",
-                    "12 dp",
-                    "16 dp"
-                ),
-                step = 1,
-                unit = ""
-            ),
-            page = SettingPage.APPEARANCE,
-            section = "键盘主题",
-            summary = "用自定义皮肤时不起作用",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "android.space_swipe_cursor",
-            storage = "space_swipe_cursor",
-            title = "空格滑动移动光标",
-            scope = SettingScope.APP,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.KEYBOARD,
-            section = "按键与手势",
-            summary = "组字时左右翻页，空闲时移动光标",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "general.emoji_mixed_input",
-            storage = "general.emoji_mixed_input",
-            title = "Emoji 混入候选",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.CANDIDATES,
-            section = "候选混输",
-            summary = "",
-            synonyms = listOf(
-                "表情"
-            ),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "android.chinese_punctuation",
-            storage = "opt_chinese_punctuation",
-            title = "中文标点",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.LANGUAGE,
-            section = "标点与转换",
-            summary = "",
-            synonyms = listOf(
-                "英文标点"
-            ),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "android.keep_uppercase",
-            storage = "keep_uppercase",
-            title = "大写锁定保持",
-            scope = SettingScope.APP,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.KEYBOARD,
-            section = "按键与手势",
-            summary = "Shift 切换大写后保持，不自动复位",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "android.key_h_margin",
-            storage = "key_h_margin",
-            title = "按键横向间距（dp）",
-            scope = SettingScope.APP,
-            control = SettingControl.Range(
-                min = 0L,
-                max = 12L,
-                default = 0L,
-                long = false,
-                extra = emptyList(),
-                choices = listOf(
-                    0L,
-                    2L,
-                    4L,
-                    6L
-                ),
-                labels = listOf(
-                    "0 dp",
-                    "2 dp",
-                    "4 dp",
-                    "6 dp"
-                ),
-                step = 1,
-                unit = ""
-            ),
-            page = SettingPage.APPEARANCE,
-            section = "键盘主题",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "general.kaomoji_mixed_input",
-            storage = "general.kaomoji_mixed_input",
-            title = "颜文字混入候选",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.CANDIDATES,
-            section = "候选混输",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "general.symbol_mixed_input",
-            storage = "general.symbol_mixed_input",
-            title = "符号混入候选",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.CANDIDATES,
-            section = "混输",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "android.key_v_margin",
-            storage = "key_v_margin",
-            title = "按键纵向间距（dp）",
-            scope = SettingScope.APP,
-            control = SettingControl.Range(
-                min = 0L,
-                max = 12L,
-                default = 0L,
-                long = false,
-                extra = emptyList(),
-                choices = listOf(
-                    0L,
-                    2L,
-                    4L,
-                    6L
-                ),
-                labels = listOf(
-                    "0 dp",
-                    "2 dp",
-                    "4 dp",
-                    "6 dp"
-                ),
-                step = 1,
-                unit = ""
-            ),
-            page = SettingPage.APPEARANCE,
-            section = "键盘主题",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "general.candidate_arrow_navigation",
-            storage = "general.candidate_arrow_navigation",
-            title = "方向键移动候选",
+            key = "general.paging_comma_period",
+            storage = "general.paging_comma_period",
+            title = "逗号句号翻页",
             scope = SettingScope.SERVICE,
             control = SettingControl.Switch(default = true),
             page = SettingPage.HARDWARE,
-            section = "候选选择与翻页",
-            summary = "",
+            section = "常用按键",
+            summary = "用 , 和 . 翻候选页",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.BASIC
         ),
         SettingEntry(
-            key = "input.paired_punctuation",
-            storage = "opt_paired_punctuation",
-            title = "成对标点补全",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.LANGUAGE,
-            section = "标点与转换",
-            summary = "",
-            synonyms = listOf(
-                "括号",
-                "引号"
+            key = "input.ime_mode_scope",
+            storage = "input.ime_mode_scope",
+            title = "中英文状态范围",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "app",
+                    "global"
+                ),
+                values = listOf(
+                    "app",
+                    "global"
+                ),
+                labels = listOf(
+                    "每个应用分别记",
+                    "全局共用"
+                ),
+                default = "global",
+                prefixes = emptyList()
             ),
+            page = SettingPage.LANGUAGE,
+            section = "打字方案",
+            summary = "每个应用分别记，还是所有应用共用",
+            synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
-            key = "utility.date_time_candidates",
-            storage = "opt_mixed_date_time",
-            title = "日期时间混入候选",
+            key = "input.shuangpin_schema",
+            storage = "shuangpin_scheme",
+            title = "双拼方案",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "xiaohe",
+                    "ziranma",
+                    "shoudao",
+                    "microsoft",
+                    "sogou",
+                    "ziguang",
+                    "zhinengabc",
+                    "guobiao",
+                    "pinyinjiajia"
+                ),
+                values = listOf(
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8
+                ),
+                labels = listOf(
+                    "小鹤双拼",
+                    "自然码双拼",
+                    "首道双拼",
+                    "微软双拼",
+                    "搜狗双拼",
+                    "紫光双拼",
+                    "智能ABC双拼",
+                    "国标双拼",
+                    "拼音加加双拼"
+                ),
+                default = 0,
+                prefixes = emptyList()
+            ),
+            page = SettingPage.LANGUAGE,
+            section = "打字方案",
+            summary = "选你习惯的双拼键位",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "quanpin.autocorrect_neighbor",
+            storage = "quanpin.autocorrect_nearby",
+            title = "纠错：按到相邻键",
             scope = SettingScope.ENGINE,
             control = SettingControl.Switch(default = true),
             page = SettingPage.CANDIDATES,
-            section = "候选混输",
-            summary = "rq / sj / xq",
+            section = "打字",
+            summary = "手指按偏了也能打对",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "tencent_tmt.target_language",
+            storage = "tencent_tmt.target_language",
+            title = "中文候选目标语种",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "en",
+                    "fr",
+                    "ja",
+                    "es",
+                    "ru",
+                    "de",
+                    "ko",
+                    "th",
+                    "vi",
+                    "it"
+                ),
+                values = listOf(
+                    "en",
+                    "fr",
+                    "ja",
+                    "es",
+                    "ru",
+                    "de",
+                    "ko",
+                    "th",
+                    "vi",
+                    "it"
+                ),
+                labels = listOf(
+                    "英语",
+                    "法语",
+                    "日语",
+                    "西班牙语",
+                    "俄语",
+                    "德语",
+                    "韩语",
+                    "泰语",
+                    "越南语",
+                    "意大利语"
+                ),
+                default = "en",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.ONLINE,
+            section = "翻译",
+            summary = "选目标语言",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
             key = "voice_input.asr_provider",
@@ -2287,26 +885,311 @@ object SettingCatalog {
                 prefixes = emptyList()
             ),
             page = SettingPage.VOICE,
-            section = "识别",
-            summary = "",
+            section = "语音输入",
+            summary = "手机本地识别，或选一家云服务",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = "local"
+            offline = "local",
+            level = SettingLevel.BASIC
         ),
         SettingEntry(
-            key = "utility.date_time_menu",
-            storage = "utility.date_time_menu",
-            title = "日期菜单入口",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.CANDIDATES,
-            section = "候选混输",
-            summary = "",
+            key = "voice_input.end_sound",
+            storage = "voice_input.end_sound",
+            title = "结束录音提示音",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.VOICE,
+            section = "录音",
+            summary = "结束时响一声",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "android.haptic_mode",
+            storage = "haptic_mode",
+            title = "按键震动",
+            scope = SettingScope.APP,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "follow_system",
+                    "enabled",
+                    "disabled"
+                ),
+                values = listOf(
+                    0,
+                    1,
+                    2
+                ),
+                labels = listOf(
+                    "跟随系统",
+                    "开启",
+                    "关闭"
+                ),
+                default = 0,
+                prefixes = emptyList()
+            ),
+            page = SettingPage.KEYBOARD,
+            section = "按键反馈",
+            summary = "打字时是否震动",
+            synonyms = listOf(
+                "振动"
+            ),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "android.theme_seed",
+            storage = "theme_seed",
+            title = "手选主题色",
+            scope = SettingScope.APP,
+            control = SettingControl.Range(
+                min = -2147483648L,
+                max = 2147483647L,
+                default = -13735089L,
+                long = false,
+                extra = emptyList(),
+                choices = listOf(
+                    -13735089L,
+                    -15043608L,
+                    -10006364L,
+                    -4056997L,
+                    -5084672L,
+                    -16746133L,
+                    -10525848L,
+                    -5434281L
+                ),
+                labels = listOf(
+                    "水杉绿",
+                    "靛蓝",
+                    "紫藤",
+                    "樱花",
+                    "琥珀",
+                    "青碧",
+                    "石墨",
+                    "玫红"
+                ),
+                step = 1,
+                unit = ""
+            ),
+            page = SettingPage.APPEARANCE,
+            section = "主题",
+            summary = "关掉壁纸取色后用这个颜色",
+            synonyms = listOf(
+                "颜色",
+                "配色"
+            ),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "android.vibrate_amplitude",
+            storage = "vibrate_amplitude",
+            title = "震动强度",
+            scope = SettingScope.APP,
+            control = SettingControl.Range(
+                min = 0L,
+                max = 255L,
+                default = 0L,
+                long = false,
+                extra = emptyList(),
+                choices = emptyList(),
+                labels = emptyList(),
+                step = 1,
+                unit = ""
+            ),
+            page = SettingPage.KEYBOARD,
+            section = "按键反馈",
+            summary = "调节震动轻重",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "association.context_candidate_rerank",
+            storage = "association.context_candidate_rerank",
+            title = "按前文重排候选",
+            scope = SettingScope.APP,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.CANDIDATES,
+            section = "整句与补全",
+            summary = "根据刚打的字调整候选顺序",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "general.paging_minus_equal",
+            storage = "general.paging_minus_equal",
+            title = "减号等号翻页",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.HARDWARE,
+            section = "常用按键",
+            summary = "用 - 和 = 翻候选页",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "general.paging_tab",
+            storage = "general.paging_tab",
+            title = "Tab 翻页",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.HARDWARE,
+            section = "选字与翻页",
+            summary = "用 Tab 翻页",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "input.shuangpin_preedit_mode",
+            storage = "input.shuangpin_preedit_mode",
+            title = "双拼拼写显示",
+            scope = SettingScope.APP,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "shuangpin",
+                    "quanpin"
+                ),
+                values = listOf(
+                    "shuangpin",
+                    "quanpin"
+                ),
+                labels = listOf(
+                    "双拼键位",
+                    "全拼"
+                ),
+                default = "shuangpin",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.LANGUAGE,
+            section = "打字方案",
+            summary = "拼写显示成你按的键，还是换成全拼",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "input.wubi_schema",
+            storage = "wubi_version",
+            title = "五笔版本",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "wubi86",
+                    "wubi98",
+                    "wubixsj"
+                ),
+                values = listOf(
+                    0,
+                    1,
+                    2
+                ),
+                labels = listOf(
+                    "五笔 86",
+                    "五笔 98",
+                    "新世纪五笔"
+                ),
+                default = 0,
+                prefixes = emptyList()
+            ),
+            page = SettingPage.LANGUAGE,
+            section = "打字方案",
+            summary = "选 86、98 或新世纪",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "quanpin.autocorrect_transposition",
+            storage = "quanpin.autocorrect_swapped",
+            title = "纠错：字母顺序颠倒",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.CANDIDATES,
+            section = "打字",
+            summary = "两个字母顺序反了也能认出",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "translation.english_target_language",
+            storage = "translation.english_target_language",
+            title = "英文候选目标语种",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "zh",
+                    "fr",
+                    "ja",
+                    "es",
+                    "ru",
+                    "de",
+                    "ko",
+                    "th",
+                    "vi",
+                    "it"
+                ),
+                values = listOf(
+                    "zh",
+                    "fr",
+                    "ja",
+                    "es",
+                    "ru",
+                    "de",
+                    "ko",
+                    "th",
+                    "vi",
+                    "it"
+                ),
+                labels = listOf(
+                    "中文",
+                    "法语",
+                    "日语",
+                    "西班牙语",
+                    "俄语",
+                    "德语",
+                    "韩语",
+                    "泰语",
+                    "越南语",
+                    "意大利语"
+                ),
+                default = "zh",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.ONLINE,
+            section = "翻译",
+            summary = "选目标语言",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
             key = "voice_input.local_asr_model",
@@ -2333,12 +1216,1387 @@ object SettingCatalog {
                 prefixes = emptyList()
             ),
             page = SettingPage.VOICE,
-            section = "识别",
-            summary = "",
+            section = "语音输入",
+            summary = "边说边出字，或说完一句出一句",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.BASIC
+        )
+    )
+
+    private fun chunk2(): List<SettingEntry> = listOf(
+        SettingEntry(
+            key = "voice_input.stream_inline_preedit",
+            storage = "voice_input.stream_inline_preedit",
+            title = "识别中文字写入输入框",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.VOICE,
+            section = "录音",
+            summary = "识别中的文字先显示在输入框，只对流式识别有效",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "android.fuzzy_rules",
+            storage = "fuzzy_rules",
+            title = "模糊音",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Flags(
+                labels = listOf(
+                    "z / zh",
+                    "c / ch",
+                    "s / sh",
+                    "n / l",
+                    "f / h",
+                    "r / l",
+                    "an / ang",
+                    "en / eng",
+                    "in / ing",
+                    "ian / iang",
+                    "uan / uang"
+                ),
+                default = 0
+            ),
+            page = SettingPage.LANGUAGE,
+            section = "打字习惯",
+            summary = "分不清的音（如 z 和 zh）都能打出来",
+            synonyms = listOf(
+                "模糊拼音"
+            ),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "android.key_border",
+            storage = "key_border",
+            title = "按键边框",
+            scope = SettingScope.APP,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.APPEARANCE,
+            section = "主题",
+            summary = "给按键加边框或阴影",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "android.learning",
+            storage = "opt_learning",
+            title = "记住常用词",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.CANDIDATES,
+            section = "打字",
+            summary = "常选的词往前排，新词记下来",
+            synonyms = listOf(
+                "调频",
+                "记忆"
+            ),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "android.long_press_delay",
+            storage = "long_press_delay",
+            title = "长按延迟",
+            scope = SettingScope.APP,
+            control = SettingControl.Range(
+                min = 100L,
+                max = 700L,
+                default = 300L,
+                long = false,
+                extra = emptyList(),
+                choices = listOf(
+                    150L,
+                    250L,
+                    300L,
+                    450L,
+                    600L
+                ),
+                labels = listOf(
+                    "150 ms",
+                    "250 ms",
+                    "300 ms",
+                    "450 ms",
+                    "600 ms"
+                ),
+                step = 1,
+                unit = ""
+            ),
+            page = SettingPage.KEYBOARD,
+            section = "按键与手势",
+            summary = "按多久算长按",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "android.sound_mode",
+            storage = "sound_mode",
+            title = "按键音效",
+            scope = SettingScope.APP,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "follow_system",
+                    "enabled",
+                    "disabled"
+                ),
+                values = listOf(
+                    0,
+                    1,
+                    2
+                ),
+                labels = listOf(
+                    "跟随系统",
+                    "开启",
+                    "关闭"
+                ),
+                default = 0,
+                prefixes = emptyList()
+            ),
+            page = SettingPage.KEYBOARD,
+            section = "按键反馈",
+            summary = "打字时是否出声",
+            synonyms = listOf(
+                "声音"
+            ),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "appearance.settings_traditional",
+            storage = "appearance.settings_traditional",
+            title = "设置页繁体显示",
+            scope = SettingScope.APP,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.APPEARANCE,
+            section = "主题",
+            summary = "设置界面的文字显示成繁体",
+            synonyms = listOf(
+                "繁體",
+                "正体"
+            ),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "association.prefix_completion",
+            storage = "opt_prefix_completion",
+            title = "长词补全",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.CANDIDATES,
+            section = "整句与补全",
+            summary = "打一部分就给出整个长词",
+            synonyms = listOf(
+                "联想"
+            ),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "general.candidate_translation_single_sense",
+            storage = "general.candidate_translation_single_sense",
+            title = "中文候选只显示第一义项",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.ONLINE,
+            section = "翻译",
+            summary = "译文只留第一个意思",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "general.candidate_translations",
+            storage = "general.candidate_translations",
+            title = "中文候选译文",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.ONLINE,
+            section = "候选翻译",
+            summary = "中文候选旁显示译文",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "false",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "general.paging_page_up_down",
+            storage = "general.paging_page_up_down",
+            title = "PageUp/PageDown 翻页",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.HARDWARE,
+            section = "选字与翻页",
+            summary = "用翻页键翻页",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "input.discard_spelling_on_blur",
+            storage = "input.discard_spelling_on_blur",
+            title = "切走时丢弃拼音",
+            scope = SettingScope.APP,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.LANGUAGE,
+            section = "打字方案",
+            summary = "离开输入框时删掉没选字的拼音；切走键盘时框里已显示的删不掉",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "voice_input.hotkey_hold_space_lock",
+            storage = "voice_input.hotkey_hold_space_lock",
+            title = "按空格锁定录音",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.VOICE,
+            section = "录音",
+            summary = "按住语音快捷键时按空格，松手继续录",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "voice_input.language",
+            storage = "voice_input.language",
+            title = "识别语言",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "zh-cn",
+                    "en",
+                    "auto"
+                ),
+                values = listOf(
+                    "zh-cn",
+                    "en",
+                    "auto"
+                ),
+                labels = listOf(
+                    "中文",
+                    "英文",
+                    "自动"
+                ),
+                default = "zh-cn",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.VOICE,
+            section = "语音输入",
+            summary = "中文、英文或自动",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "android.key_border_stroke",
+            storage = "key_border_stroke",
+            title = "按键描边",
+            scope = SettingScope.APP,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.APPEARANCE,
+            section = "按键",
+            summary = "边框画成线，不画阴影",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "android.popup_on_key_press",
+            storage = "popup_on_key_press",
+            title = "按键气泡",
+            scope = SettingScope.APP,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.KEYBOARD,
+            section = "按键反馈",
+            summary = "按下时在键上方显示放大的字",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "android.space_swipe_cursor",
+            storage = "space_swipe_cursor",
+            title = "空格滑动移动光标",
+            scope = SettingScope.APP,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.KEYBOARD,
+            section = "按键与手势",
+            summary = "组字时左右翻页，空闲时移动光标",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "appearance.font_size",
+            storage = "appearance.font_size",
+            title = "候选字大小",
+            scope = SettingScope.APP,
+            control = SettingControl.Range(
+                min = 14L,
+                max = 28L,
+                default = 20L,
+                long = false,
+                extra = emptyList(),
+                choices = emptyList(),
+                labels = emptyList(),
+                step = 1,
+                unit = "sp"
+            ),
+            page = SettingPage.APPEARANCE,
+            section = "文字",
+            summary = "候选字的字号",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "association.prefix_completion_min_chars",
+            storage = "association.prefix_completion_min_chars",
+            title = "长词补全起始字数",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Range(
+                min = 3L,
+                max = 8L,
+                default = 4L,
+                long = false,
+                extra = emptyList(),
+                choices = emptyList(),
+                labels = emptyList(),
+                step = 1,
+                unit = "字"
+            ),
+            page = SettingPage.CANDIDATES,
+            section = "整句与补全",
+            summary = "几个字以上的长词才补全",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "general.cn_en_mixed_input",
+            storage = "opt_english_mix",
+            title = "打中文时出英文",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.CANDIDATES,
+            section = "候选里混什么",
+            summary = "拼音对得上英文单词时一起给出",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        )
+    )
+
+    private fun chunk3(): List<SettingEntry> = listOf(
+        SettingEntry(
+            key = "general.english_candidate_translation_single_sense",
+            storage = "general.english_candidate_translation_single_sense",
+            title = "英文候选只显示第一义项",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.ONLINE,
+            section = "翻译",
+            summary = "释义只留第一个意思",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "general.english_candidate_translations",
+            storage = "general.english_candidate_translations",
+            title = "英文候选释义",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.ONLINE,
+            section = "候选翻译",
+            summary = "英文候选旁显示释义",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "false",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "input.character_set",
+            storage = "opt_traditional",
+            title = "繁体输出",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "simplified",
+                    "traditional"
+                ),
+                values = listOf(
+                    false,
+                    true
+                ),
+                labels = listOf(
+                    "简体",
+                    "繁体"
+                ),
+                default = false,
+                prefixes = emptyList()
+            ),
+            page = SettingPage.LANGUAGE,
+            section = "打字习惯",
+            summary = "打出来的字用简体还是繁体",
+            synonyms = listOf(
+                "繁简",
+                "繁體"
+            ),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "input.second_third_shift",
+            storage = "input.second_third_shift",
+            title = "Shift 选二三候选",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.HARDWARE,
+            section = "选字与翻页",
+            summary = "左右 Shift 选第二、第三个字",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "utility.clipboard_history",
+            storage = "utility.clipboard_history",
+            title = "记录剪贴板历史",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.DATA,
+            section = "隐私",
+            summary = "记下复制过的内容，方便再贴",
+            synonyms = listOf(
+                "复制"
+            ),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "voice_input.asr_endpoint",
+            storage = "voice_input.asr_endpoint",
+            title = "识别接口地址",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Text(default = "wss://openspeech.bytedance.com/api/v3/sauc/bigmodel_async"),
+            page = SettingPage.VOICE,
+            section = "识别接口",
+            summary = "一般不用改",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "android.chinese_punctuation",
+            storage = "opt_chinese_punctuation",
+            title = "中文标点",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.LANGUAGE,
+            section = "打字习惯",
+            summary = "开着时打中文用全角标点",
+            synonyms = listOf(
+                "英文标点"
+            ),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "android.keep_uppercase",
+            storage = "keep_uppercase",
+            title = "大写锁定保持",
+            scope = SettingScope.APP,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.KEYBOARD,
+            section = "按键与手势",
+            summary = "按一次 Shift 后一直大写",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "android.key_radius",
+            storage = "key_radius",
+            title = "按键圆角",
+            scope = SettingScope.APP,
+            control = SettingControl.Range(
+                min = 0L,
+                max = 24L,
+                default = 6L,
+                long = false,
+                extra = emptyList(),
+                choices = listOf(
+                    0L,
+                    2L,
+                    4L,
+                    6L,
+                    8L,
+                    12L,
+                    16L
+                ),
+                labels = listOf(
+                    "0 dp",
+                    "2 dp",
+                    "4 dp",
+                    "6 dp",
+                    "8 dp",
+                    "12 dp",
+                    "16 dp"
+                ),
+                step = 1,
+                unit = ""
+            ),
+            page = SettingPage.APPEARANCE,
+            section = "按键",
+            summary = "按键四角有多圆",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "android.swipe_symbol_direction",
+            storage = "swipe_symbol_direction",
+            title = "字母键滑动符号",
+            scope = SettingScope.APP,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "off",
+                    "down",
+                    "up"
+                ),
+                values = listOf(
+                    0,
+                    1,
+                    2
+                ),
+                labels = listOf(
+                    "关闭",
+                    "向下滑动",
+                    "向上滑动"
+                ),
+                default = 1,
+                prefixes = emptyList()
+            ),
+            page = SettingPage.KEYBOARD,
+            section = "手势与工具",
+            summary = "往哪个方向滑字母键能打出符号",
+            synonyms = listOf(
+                "角标"
+            ),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "android.uppercase_literal",
+            storage = "opt_uppercase_literal",
+            title = "大写开头原样输入",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.CANDIDATES,
+            section = "整句与补全",
+            summary = "首字母大写时首选原样字母",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "appearance.tsf_preedit_style",
+            storage = "appearance.inline_preedit_style",
+            title = "输入框里的拼音",
+            scope = SettingScope.APP,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "raw",
+                    "pinyin",
+                    "empty"
+                ),
+                values = listOf(
+                    "raw",
+                    "pinyin",
+                    "empty"
+                ),
+                labels = listOf(
+                    "按键原文",
+                    "拼音",
+                    "不显示"
+                ),
+                default = "raw",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.APPEARANCE,
+            section = "文字",
+            summary = "选字前输入框里显示什么",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "general.candidate_translation_phonetics",
+            storage = "general.candidate_translation_phonetics",
+            title = "中文候选译文带音标",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.ONLINE,
+            section = "翻译",
+            summary = "中文词的英译后带音标",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "general.emoji_mixed_input",
+            storage = "general.emoji_mixed_input",
+            title = "Emoji 混入候选",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.CANDIDATES,
+            section = "候选里混什么",
+            summary = "打字时候选里出现表情",
+            synonyms = listOf(
+                "表情"
+            ),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "input.second_third_ctrl",
+            storage = "input.second_third_ctrl",
+            title = "Ctrl 选二三候选",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.HARDWARE,
+            section = "选字与翻页",
+            summary = "左右 Ctrl 选第二、第三个字",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "translation.provider",
+            storage = "translation.provider",
+            title = "中文候选在线翻译服务",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "none",
+                    "bilibili",
+                    "tencent",
+                    "aliyun",
+                    "niutrans",
+                    "custom",
+                    "ai"
+                ),
+                values = listOf(
+                    "none",
+                    "bilibili",
+                    "tencent",
+                    "aliyun",
+                    "niutrans",
+                    "custom",
+                    "ai"
+                ),
+                labels = listOf(
+                    "不在线翻译",
+                    "哔哩哔哩",
+                    "腾讯云",
+                    "阿里云",
+                    "小牛翻译",
+                    "自建接口",
+                    "AI 服务"
+                ),
+                default = "none",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.ONLINE,
+            section = "候选翻译",
+            summary = "本地没有译文时问哪个服务",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "none",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "voice_input.asr_model",
+            storage = "voice_input.asr_model",
+            title = "识别模型",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Text(default = ""),
+            page = SettingPage.VOICE,
+            section = "识别接口",
+            summary = "空着用服务商默认",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "voice_input.asr_token_doubao",
+            storage = "",
+            title = "识别密钥（豆包）",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Secret,
+            page = SettingPage.VOICE,
+            section = "服务密钥",
+            summary = "在豆包控制台获取",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "android.candidate_swipe_paging",
+            storage = "android.candidate_swipe_paging",
+            title = "滑动候选条翻页",
+            scope = SettingScope.APP,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.KEYBOARD,
+            section = "按键与手势",
+            summary = "左右滑候选条翻页",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "android.key_h_margin",
+            storage = "key_h_margin",
+            title = "按键左右间距",
+            scope = SettingScope.APP,
+            control = SettingControl.Range(
+                min = 0L,
+                max = 12L,
+                default = 0L,
+                long = false,
+                extra = emptyList(),
+                choices = listOf(
+                    0L,
+                    2L,
+                    4L,
+                    6L
+                ),
+                labels = listOf(
+                    "0 dp",
+                    "2 dp",
+                    "4 dp",
+                    "6 dp"
+                ),
+                step = 1,
+                unit = ""
+            ),
+            page = SettingPage.APPEARANCE,
+            section = "按键",
+            summary = "键与键之间的左右空隙",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        )
+    )
+
+    private fun chunk4(): List<SettingEntry> = listOf(
+        SettingEntry(
+            key = "general.english_candidate_phonetics",
+            storage = "general.english_candidate_phonetics",
+            title = "英文候选音标",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.ONLINE,
+            section = "翻译",
+            summary = "英文候选显示音标",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "input.second_third_semicolon_quote",
+            storage = "input.second_third_semicolon_quote",
+            title = "分号与单引号选二三候选",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.HARDWARE,
+            section = "选字与翻页",
+            summary = "; 选第二个，' 选第三个",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "quanpin.autocorrect_deletion",
+            storage = "quanpin.autocorrect_deletion",
+            title = "纠错：漏敲字母",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.CANDIDATES,
+            section = "纠错",
+            summary = "少敲一个字母也能认出",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "tencent_tmt.secret_id",
+            storage = "",
+            title = "腾讯云 SecretId",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Secret,
+            page = SettingPage.ONLINE,
+            section = "翻译密钥",
+            summary = "腾讯云控制台里获取",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "voice_input.asr_token_openai",
+            storage = "",
+            title = "识别密钥（OpenAI）",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Secret,
+            page = SettingPage.VOICE,
+            section = "服务密钥",
+            summary = "在 OpenAI 控制台获取",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "voice_input.doubao_auth_mode",
+            storage = "voice_input.doubao_auth_mode",
+            title = "豆包鉴权方式",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "api_key",
+                    "legacy"
+                ),
+                values = listOf(
+                    "api_key",
+                    "legacy"
+                ),
+                labels = listOf(
+                    "API Key",
+                    "旧版 App ID 与 Token"
+                ),
+                default = "api_key",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.VOICE,
+            section = "豆包",
+            summary = "新版 API Key，或旧版 App ID",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "android.handwriting_enabled",
+            storage = "android.handwriting_enabled",
+            title = "手写输入",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.KEYBOARD,
+            section = "手势与工具",
+            summary = "开启后菜单里多一个手写",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "android.key_v_margin",
+            storage = "key_v_margin",
+            title = "按键上下间距",
+            scope = SettingScope.APP,
+            control = SettingControl.Range(
+                min = 0L,
+                max = 12L,
+                default = 0L,
+                long = false,
+                extra = emptyList(),
+                choices = listOf(
+                    0L,
+                    2L,
+                    4L,
+                    6L
+                ),
+                labels = listOf(
+                    "0 dp",
+                    "2 dp",
+                    "4 dp",
+                    "6 dp"
+                ),
+                step = 1,
+                unit = ""
+            ),
+            page = SettingPage.APPEARANCE,
+            section = "按键",
+            summary = "行与行之间的空隙",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "input.mode",
+            storage = "japanese_mode",
+            title = "日语罗马音输入",
+            scope = SettingScope.APP,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "chinese",
+                    "japanese"
+                ),
+                values = listOf(
+                    false,
+                    true
+                ),
+                labels = listOf(
+                    "中文",
+                    "日语"
+                ),
+                default = false,
+                prefixes = emptyList()
+            ),
+            page = SettingPage.LANGUAGE,
+            section = "日语",
+            summary = "开着时打罗马字出日语",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "input.quanpin_quote_selects_third",
+            storage = "input.quanpin_quote_selects_third",
+            title = "全拼单引号选第三候选",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.HARDWARE,
+            section = "选字与翻页",
+            summary = "全拼下 ' 选第三个字",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "quanpin.autocorrect_insertion",
+            storage = "quanpin.autocorrect_insertion",
+            title = "纠错：多敲字母",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.CANDIDATES,
+            section = "纠错",
+            summary = "多敲一个字母也能认出",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "tencent_tmt.region",
+            storage = "tencent_tmt.region",
+            title = "腾讯云地域",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Text(default = "ap-guangzhou"),
+            page = SettingPage.ONLINE,
+            section = "翻译",
+            summary = "出厂广州，一般不改",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "tencent_tmt.secret_key",
+            storage = "",
+            title = "腾讯云 SecretKey",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Secret,
+            page = SettingPage.ONLINE,
+            section = "翻译密钥",
+            summary = "SecretKey，与 SecretId 成对",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "voice_input.asr_app_key",
+            storage = "",
+            title = "豆包旧版 App ID",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Secret,
+            page = SettingPage.VOICE,
+            section = "豆包",
+            summary = "旧版鉴权才要填",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "voice_input.asr_token_siliconflow",
+            storage = "",
+            title = "识别密钥（SiliconFlow）",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Secret,
+            page = SettingPage.VOICE,
+            section = "服务密钥",
+            summary = "在 SiliconFlow 控制台获取",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "aliyun_mt.secret_id",
+            storage = "",
+            title = "阿里云 AccessKey ID",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Secret,
+            page = SettingPage.ONLINE,
+            section = "翻译密钥",
+            summary = "控制台里的 AccessKey ID",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "android.candidate_bar_height",
+            storage = "android.candidate_bar_height",
+            title = "候选条高度",
+            scope = SettingScope.APP,
+            control = SettingControl.Range(
+                min = 100L,
+                max = 200L,
+                default = 100L,
+                long = false,
+                extra = emptyList(),
+                choices = listOf(
+                    100L,
+                    125L,
+                    150L,
+                    175L,
+                    200L
+                ),
+                labels = emptyList(),
+                step = 1,
+                unit = "%"
+            ),
+            page = SettingPage.APPEARANCE,
+            section = "候选条",
+            summary = "按百分比调高或调低",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "android.handwriting_language",
+            storage = "android.handwriting_language",
+            title = "手写识别语言",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "zh-Hans",
+                    "en"
+                ),
+                values = listOf(
+                    "zh-Hans",
+                    "en"
+                ),
+                labels = listOf(
+                    "简体中文",
+                    "英文"
+                ),
+                default = "zh-Hans",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.KEYBOARD,
+            section = "手写",
+            summary = "认中文还是英文",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "bilibili_translate.model",
+            storage = "bilibili_translate.model",
+            title = "哔哩哔哩翻译模型",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "Index-Translate-2B",
+                    "Index-Translate-9B",
+                    "Index-Translate-35B-A3B"
+                ),
+                values = listOf(
+                    "Index-Translate-2B",
+                    "Index-Translate-9B",
+                    "Index-Translate-35B-A3B"
+                ),
+                labels = listOf(
+                    "Index-Translate-2B",
+                    "Index-Translate-9B",
+                    "Index-Translate-35B-A3B"
+                ),
+                default = "Index-Translate-2B",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.ONLINE,
+            section = "翻译",
+            summary = "越大越慢",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "input.japanese_schema",
+            storage = "input.japanese_schema",
+            title = "日语输入方式",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "romaji",
+                    "jis_kana"
+                ),
+                values = listOf(
+                    0,
+                    1
+                ),
+                labels = listOf(
+                    "罗马字",
+                    "JIS 假名"
+                ),
+                default = 0,
+                prefixes = emptyList()
+            ),
+            page = SettingPage.LANGUAGE,
+            section = "日语",
+            summary = "罗马字或 JIS 假名",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        )
+    )
+
+    private fun chunk5(): List<SettingEntry> = listOf(
+        SettingEntry(
+            key = "input.word_to_character",
+            storage = "input.word_to_character",
+            title = "以词定字",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.HARDWARE,
+            section = "选字与翻页",
+            summary = "从词里只上屏首字或末字",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "utility.mixed_candidates",
+            storage = "utility.mixed_candidates",
+            title = "候选混输总开关",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.CANDIDATES,
+            section = "混入内容",
+            summary = "关掉后英文、表情、符号、日期和快捷短语都不混进候选",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "voice_input.asr_resource_id",
+            storage = "voice_input.asr_resource_id",
+            title = "豆包资源 ID",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Text(default = "volc.seedasr.sauc.duration"),
+            page = SettingPage.VOICE,
+            section = "豆包",
+            summary = "对应你开通的计费资源",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "voice_input.asr_token_groq",
+            storage = "",
+            title = "识别密钥（Groq）",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Secret,
+            page = SettingPage.VOICE,
+            section = "服务密钥",
+            summary = "在 Groq 控制台获取",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "ai_assistant.candidate_position",
+            storage = "ai_assistant.candidate_position",
+            title = "AI 候选位置",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "page_end",
+                    "second"
+                ),
+                values = listOf(
+                    "page_end",
+                    "second"
+                ),
+                labels = listOf(
+                    "首页末位",
+                    "首选之后"
+                ),
+                default = "page_end",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.ONLINE,
+            section = "AI 联想",
+            summary = "首页末尾，或首选之后",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "aliyun_mt.secret_key",
+            storage = "",
+            title = "阿里云 AccessKey Secret",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Secret,
+            page = SettingPage.ONLINE,
+            section = "翻译密钥",
+            summary = "AccessKey Secret，与 ID 成对",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
         ),
         SettingEntry(
             key = "android.expanded_grid_columns",
@@ -2368,606 +2626,67 @@ object SettingCatalog {
             ),
             page = SettingPage.APPEARANCE,
             section = "候选条",
-            summary = "",
+            summary = "候选全部展开时的列数",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
-            key = "general.paging_comma_period",
-            storage = "general.paging_comma_period",
-            title = "逗号句号翻页",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.HARDWARE,
-            section = "候选选择与翻页",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "utility.quick_phrase_candidates",
-            storage = "quick_phrase_enabled",
-            title = "快捷短语混入候选",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.CANDIDATES,
-            section = "候选混输",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.language",
-            storage = "voice_input.language",
-            title = "识别语言",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "zh-cn",
-                    "en",
-                    "auto"
-                ),
-                values = listOf(
-                    "zh-cn",
-                    "en",
-                    "auto"
-                ),
-                labels = listOf(
-                    "中文",
-                    "英文",
-                    "自动"
-                ),
-                default = "zh-cn",
-                prefixes = emptyList()
-            ),
-            page = SettingPage.VOICE,
-            section = "识别",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "utility.quick_phrase_frequency",
-            storage = "utility.quick_phrase_frequency",
-            title = "快捷短语参与调频",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.CANDIDATES,
-            section = "候选混输",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        )
-    )
-
-    private fun chunk5(): List<SettingEntry> = listOf(
-        SettingEntry(
-            key = "android.show_candidate_comment",
-            storage = "show_candidate_comment",
-            title = "显示候选注释",
-            scope = SettingScope.APP,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.APPEARANCE,
-            section = "候选条",
-            summary = "在候选下方显示来源 / 辅助码等注释",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "general.paging_minus_equal",
-            storage = "general.paging_minus_equal",
-            title = "减号等号翻页",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.HARDWARE,
-            section = "候选选择与翻页",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "utility.v_mode",
-            storage = "opt_v_mode",
-            title = "数字与算式 V",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.CANDIDATES,
-            section = "快捷模式",
-            summary = "例 V123",
-            synonyms = listOf(
-                "计算器"
-            ),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.asr_endpoint",
-            storage = "voice_input.asr_endpoint",
-            title = "识别接口地址",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Text(default = "wss://openspeech.bytedance.com/api/v3/sauc/bigmodel_async"),
-            page = SettingPage.VOICE,
-            section = "识别",
-            summary = "换了服务商而没有改过时，用该服务商的默认地址",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "utility.quick_phrase",
-            storage = "utility.quick_phrase",
-            title = "快捷短语模式 K",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.CANDIDATES,
-            section = "快捷模式",
-            summary = "例 Kdz",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "appearance.font",
-            storage = "appearance.font",
-            title = "中文字体",
-            scope = SettingScope.APP,
-            control = SettingControl.Text(default = "Noto Sans SC"),
-            page = SettingPage.APPEARANCE,
-            section = "字体",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "font",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "general.paging_brackets",
-            storage = "general.paging_brackets",
-            title = "方括号翻页",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.HARDWARE,
-            section = "候选选择与翻页",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.asr_model",
-            storage = "voice_input.asr_model",
-            title = "识别模型",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Text(default = ""),
-            page = SettingPage.VOICE,
-            section = "识别",
-            summary = "留空用服务商默认",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "appearance.english_font",
-            storage = "appearance.english_font",
-            title = "英文字体",
-            scope = SettingScope.APP,
-            control = SettingControl.Text(default = ""),
-            page = SettingPage.APPEARANCE,
-            section = "字体",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "font",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "general.paging_tab",
-            storage = "general.paging_tab",
-            title = "Tab 翻页",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.HARDWARE,
-            section = "候选选择与翻页",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.asr_token_custom",
-            storage = "",
-            title = "识别密钥（自定义）",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Secret,
-            page = SettingPage.VOICE,
-            section = "识别",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.asr_token_doubao",
-            storage = "",
-            title = "识别密钥（豆包）",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Secret,
-            page = SettingPage.VOICE,
-            section = "识别",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.asr_token_groq",
-            storage = "",
-            title = "识别密钥（Groq）",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Secret,
-            page = SettingPage.VOICE,
-            section = "识别",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.asr_token_minimax",
-            storage = "",
-            title = "识别密钥（MiniMax）",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Secret,
-            page = SettingPage.VOICE,
-            section = "识别",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.asr_token_openai",
-            storage = "",
-            title = "识别密钥（OpenAI）",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Secret,
-            page = SettingPage.VOICE,
-            section = "识别",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.asr_token_siliconflow",
-            storage = "",
-            title = "识别密钥（SiliconFlow）",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Secret,
-            page = SettingPage.VOICE,
-            section = "识别",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.asr_token_zhipu",
-            storage = "",
-            title = "识别密钥（智谱）",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Secret,
-            page = SettingPage.VOICE,
-            section = "识别",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "appearance.settings_traditional",
-            storage = "appearance.settings_traditional",
-            title = "设置页繁体显示",
-            scope = SettingScope.APP,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.APPEARANCE,
-            section = "设置页",
-            summary = "",
-            synonyms = listOf(
-                "繁體",
-                "正体"
-            ),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "general.paging_page_up_down",
-            storage = "general.paging_page_up_down",
-            title = "PageUp/PageDown 翻页",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.HARDWARE,
-            section = "候选选择与翻页",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "input.second_third_shift",
-            storage = "input.second_third_shift",
-            title = "Shift 选二三候选",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.HARDWARE,
-            section = "候选选择与翻页",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        )
-    )
-
-    private fun chunk6(): List<SettingEntry> = listOf(
-        SettingEntry(
-            key = "input.second_third_ctrl",
-            storage = "input.second_third_ctrl",
-            title = "Ctrl 选二三候选",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.HARDWARE,
-            section = "候选选择与翻页",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "input.second_third_semicolon_quote",
-            storage = "input.second_third_semicolon_quote",
-            title = "分号与单引号选二三候选",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.HARDWARE,
-            section = "候选选择与翻页",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "input.quanpin_quote_selects_third",
-            storage = "input.quanpin_quote_selects_third",
-            title = "全拼单引号选第三候选",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.HARDWARE,
-            section = "候选选择与翻页",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "android.candidate_bar_height",
-            storage = "android.candidate_bar_height",
-            title = "候选栏高度百分比",
+            key = "android.handwriting_stroke_width",
+            storage = "android.handwriting_stroke_width",
+            title = "手写笔画粗细",
             scope = SettingScope.APP,
             control = SettingControl.Range(
-                min = 100L,
-                max = 200L,
-                default = 100L,
-                long = false,
-                extra = emptyList(),
-                choices = listOf(
-                    100L,
-                    125L,
-                    150L,
-                    175L,
-                    200L
-                ),
-                labels = emptyList(),
-                step = 1,
-                unit = "%"
-            ),
-            page = SettingPage.APPEARANCE,
-            section = "候选条",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "android.sound_volume",
-            storage = "sound_volume",
-            title = "按键音量",
-            scope = SettingScope.APP,
-            control = SettingControl.Range(
-                min = 0L,
-                max = 100L,
-                default = 0L,
+                min = 2L,
+                max = 12L,
+                default = 4L,
                 long = false,
                 extra = emptyList(),
                 choices = emptyList(),
                 labels = emptyList(),
                 step = 1,
-                unit = ""
+                unit = "dp"
             ),
             page = SettingPage.KEYBOARD,
-            section = "按键与手势",
-            summary = "",
+            section = "手写",
+            summary = "画出的线有多粗",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
-            key = "input.word_to_character",
-            storage = "input.word_to_character",
-            title = "以词定字",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.HARDWARE,
-            section = "候选选择与翻页",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "quanpin.autocorrect_neighbor",
-            storage = "quanpin.autocorrect_neighbor",
-            title = "纠错：按到相邻键",
+            key = "android.nine_key_english",
+            storage = "opt_nine_key_english",
+            title = "九键英文",
             scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
+            control = SettingControl.Switch(default = true),
             page = SettingPage.CANDIDATES,
-            section = "全拼纠错",
-            summary = "",
+            section = "混入内容",
+            summary = "九宫格打中文时也出英文词",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
-            key = "voice_input.doubao_auth_mode",
-            storage = "voice_input.doubao_auth_mode",
-            title = "豆包鉴权方式",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "api_key",
-                    "legacy"
-                ),
-                values = listOf(
-                    "api_key",
-                    "legacy"
-                ),
-                labels = listOf(
-                    "API Key",
-                    "旧版 App ID 与 Token"
-                ),
-                default = "api_key",
-                prefixes = emptyList()
-            ),
-            page = SettingPage.VOICE,
-            section = "豆包",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "android.vibrate_ms",
-            storage = "vibrate_ms",
-            title = "按键震动时长",
-            scope = SettingScope.APP,
-            control = SettingControl.Range(
-                min = 0L,
-                max = 100L,
-                default = 0L,
-                long = false,
-                extra = emptyList(),
-                choices = emptyList(),
-                labels = emptyList(),
-                step = 1,
-                unit = "毫秒"
-            ),
-            page = SettingPage.KEYBOARD,
-            section = "按键与手势",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "appearance.font_size",
-            storage = "appearance.font_size",
-            title = "候选字号（sp）",
-            scope = SettingScope.APP,
-            control = SettingControl.Range(
-                min = 14L,
-                max = 28L,
-                default = 20L,
-                long = false,
-                extra = emptyList(),
-                choices = emptyList(),
-                labels = emptyList(),
-                step = 1,
-                unit = "sp"
-            ),
-            page = SettingPage.APPEARANCE,
-            section = "候选条",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "input.shuangpin_preedit_mode",
-            storage = "input.shuangpin_preedit_mode",
-            title = "双拼预编辑",
-            scope = SettingScope.APP,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "shuangpin",
-                    "quanpin"
-                ),
-                values = listOf(
-                    "shuangpin",
-                    "quanpin"
-                ),
-                labels = listOf(
-                    "双拼键位",
-                    "全拼"
-                ),
-                default = "shuangpin",
-                prefixes = emptyList()
-            ),
+            key = "input.japanese_edit_by_kana",
+            storage = "input.japanese_edit_by_kana",
+            title = "按假名退格",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
             page = SettingPage.LANGUAGE,
-            section = "输入方案",
-            summary = "",
+            section = "日语",
+            summary = "退格和移动光标一次一个假名",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
             key = "input.word_to_character_keys",
@@ -2991,219 +2710,28 @@ object SettingCatalog {
                 prefixes = emptyList()
             ),
             page = SettingPage.HARDWARE,
-            section = "候选选择与翻页",
-            summary = "",
+            section = "选字与翻页",
+            summary = "用方括号或减号等号",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
-            key = "quanpin.autocorrect_transposition",
-            storage = "quanpin.autocorrect_transposition",
-            title = "纠错：字母顺序颠倒",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.CANDIDATES,
-            section = "全拼纠错",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.asr_app_key",
+            key = "voice_input.asr_token_zhipu",
             storage = "",
-            title = "豆包旧版 App ID",
+            title = "识别密钥（智谱）",
             scope = SettingScope.SERVICE,
             control = SettingControl.Secret,
             page = SettingPage.VOICE,
-            section = "豆包",
-            summary = "",
+            section = "服务密钥",
+            summary = "在智谱开放平台获取",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "android.vibrate_long_ms",
-            storage = "vibrate_long_ms",
-            title = "长按震动时长",
-            scope = SettingScope.APP,
-            control = SettingControl.Range(
-                min = 0L,
-                max = 100L,
-                default = 0L,
-                long = false,
-                extra = emptyList(),
-                choices = emptyList(),
-                labels = emptyList(),
-                step = 1,
-                unit = "毫秒"
-            ),
-            page = SettingPage.KEYBOARD,
-            section = "按键与手势",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "appearance.first_candidate_background",
-            storage = "appearance.first_candidate_background",
-            title = "选中候选底色",
-            scope = SettingScope.APP,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.APPEARANCE,
-            section = "候选条",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "input.default_ime_mode",
-            storage = "input.default_ime_mode",
-            title = "默认中英文",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "chinese",
-                    "english"
-                ),
-                values = listOf(
-                    "chinese",
-                    "english"
-                ),
-                labels = listOf(
-                    "中文",
-                    "英文"
-                ),
-                default = "chinese",
-                prefixes = emptyList()
-            ),
-            page = SettingPage.LANGUAGE,
-            section = "输入方案",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "quanpin.autocorrect_deletion",
-            storage = "quanpin.autocorrect_deletion",
-            title = "纠错：漏敲字母",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.CANDIDATES,
-            section = "全拼纠错",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.asr_resource_id",
-            storage = "voice_input.asr_resource_id",
-            title = "豆包资源 ID",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Text(default = "volc.seedasr.sauc.duration"),
-            page = SettingPage.VOICE,
-            section = "豆包",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "android.vibrate_amplitude",
-            storage = "vibrate_amplitude",
-            title = "震动强度",
-            scope = SettingScope.APP,
-            control = SettingControl.Range(
-                min = 0L,
-                max = 255L,
-                default = 0L,
-                long = false,
-                extra = emptyList(),
-                choices = emptyList(),
-                labels = emptyList(),
-                step = 1,
-                unit = ""
-            ),
-            page = SettingPage.KEYBOARD,
-            section = "按键与手势",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        )
-    )
-
-    private fun chunk7(): List<SettingEntry> = listOf(
-        SettingEntry(
-            key = "appearance.cand_text_color",
-            storage = "appearance.cand_text_color",
-            title = "候选文字颜色",
-            scope = SettingScope.APP,
-            control = SettingControl.Text(default = "auto"),
-            page = SettingPage.APPEARANCE,
-            section = "候选条",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "color",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "input.ime_mode_scope",
-            storage = "input.ime_mode_scope",
-            title = "中英文状态范围",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "app",
-                    "global"
-                ),
-                values = listOf(
-                    "app",
-                    "global"
-                ),
-                labels = listOf(
-                    "每个应用分别记",
-                    "全局共用"
-                ),
-                default = "global",
-                prefixes = emptyList()
-            ),
-            page = SettingPage.LANGUAGE,
-            section = "输入方案",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "quanpin.autocorrect_insertion",
-            storage = "quanpin.autocorrect_insertion",
-            title = "纠错：多敲字母",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.CANDIDATES,
-            section = "全拼纠错",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.BASIC
         ),
         SettingEntry(
             key = "voice_input.doubao_boosting_table_id",
@@ -3213,11 +2741,473 @@ object SettingCatalog {
             control = SettingControl.Text(default = ""),
             page = SettingPage.VOICE,
             section = "豆包",
-            summary = "",
+            summary = "控制台里建的热词表",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "ai_assistant.prompt_id",
+            storage = "ai_assistant.prompt_id",
+            title = "AI 提示词槽位",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "custom_1",
+                    "custom_2",
+                    "custom_3"
+                ),
+                values = listOf(
+                    "custom_1",
+                    "custom_2",
+                    "custom_3"
+                ),
+                labels = listOf(
+                    "槽位 1",
+                    "槽位 2",
+                    "槽位 3"
+                ),
+                default = "custom_1",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.ONLINE,
+            section = "AI 联想",
+            summary = "三个位置里选一个",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "android.show_candidate_comment",
+            storage = "candidate_reading_note",
+            title = "候选下方标拼音",
+            scope = SettingScope.APP,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.APPEARANCE,
+            section = "候选条",
+            summary = "辅助码等别的小字随各自的开关",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "general.cn_en_mixed_input_min_chars",
+            storage = "general.cn_en_mixed_input_min_chars",
+            title = "混输英文最少字母数",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Range(
+                min = 1L,
+                max = 8L,
+                default = 5L,
+                long = false,
+                extra = emptyList(),
+                choices = emptyList(),
+                labels = emptyList(),
+                step = 1,
+                unit = ""
+            ),
+            page = SettingPage.CANDIDATES,
+            section = "混入内容",
+            summary = "打够几个字母才补英文词",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "input.wubi_code_hint",
+            storage = "input.wubi_code_hint",
+            title = "五笔编码提示",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.LANGUAGE,
+            section = "五笔",
+            summary = "混输拼音时在候选上提示五笔编码",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "keybindings.switch_language_ctrl",
+            storage = "keybindings.switch_language_ctrl",
+            title = "Ctrl 切换中英文",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.HARDWARE,
+            section = "快捷键",
+            summary = "单按 Ctrl 切换中英文",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "niutrans.app_id",
+            storage = "",
+            title = "小牛 App ID",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Secret,
+            page = SettingPage.ONLINE,
+            section = "翻译密钥",
+            summary = "小牛翻译后台获取",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "voice_input.asr_token_minimax",
+            storage = "",
+            title = "识别密钥（MiniMax）",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Secret,
+            page = SettingPage.VOICE,
+            section = "服务密钥",
+            summary = "在 MiniMax 控制台获取",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        )
+    )
+
+    private fun chunk6(): List<SettingEntry> = listOf(
+        SettingEntry(
+            key = "voice_input.doubao_enable_punc",
+            storage = "voice_input.doubao_enable_punc",
+            title = "自动加标点",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.VOICE,
+            section = "豆包",
+            summary = "识别结果带标点",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "ai_assistant.prompt_custom_1",
+            storage = "ai_assistant.prompt_custom_1",
+            title = "AI 提示词 1",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Text(default = ""),
+            page = SettingPage.ONLINE,
+            section = "AI 联想",
+            summary = "空着用内置的",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "appearance.first_candidate_background",
+            storage = "appearance.first_candidate_background",
+            title = "选中候选底色",
+            scope = SettingScope.APP,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.APPEARANCE,
+            section = "候选条",
+            summary = "给第一个候选加底色",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "general.cn_en_mixed_input_first_page_count",
+            storage = "general.cn_en_mixed_input_first_page_count",
+            title = "第一页英文候选数",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Range(
+                min = 1L,
+                max = 3L,
+                default = 1L,
+                long = false,
+                extra = emptyList(),
+                choices = emptyList(),
+                labels = emptyList(),
+                step = 1,
+                unit = ""
+            ),
+            page = SettingPage.CANDIDATES,
+            section = "混入内容",
+            summary = "第一页最多放几个英文词",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "input.wubi_fifth_code_top_commit",
+            storage = "input.wubi_fifth_code_top_commit",
+            title = "第五码顶字上屏",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.LANGUAGE,
+            section = "五笔",
+            summary = "敲第五码时首选字自动上屏",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "keybindings.switch_language_ctrl_alt_space",
+            storage = "keybindings.switch_language_ctrl_alt_space",
+            title = "Ctrl+Alt+Space 切换中英文",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.HARDWARE,
+            section = "快捷键",
+            summary = "按 Ctrl+Alt+空格切换",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "niutrans.apikey",
+            storage = "",
+            title = "小牛 API Key",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Secret,
+            page = SettingPage.ONLINE,
+            section = "翻译密钥",
+            summary = "与 App ID 成对",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "voice_input.asr_token_custom",
+            storage = "",
+            title = "识别密钥（自定义）",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Secret,
+            page = SettingPage.VOICE,
+            section = "服务密钥",
+            summary = "你自己接口的密钥",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "voice_input.doubao_enable_itn",
+            storage = "voice_input.doubao_enable_itn",
+            title = "数字写成阿拉伯数",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.VOICE,
+            section = "豆包",
+            summary = "把「一百二十」写成 120",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "ai_assistant.prompt_custom_2",
+            storage = "ai_assistant.prompt_custom_2",
+            title = "AI 提示词 2",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Text(default = ""),
+            page = SettingPage.ONLINE,
+            section = "AI 联想",
+            summary = "空着用内置的",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "appearance.cand_text_color",
+            storage = "appearance.cand_text_color",
+            title = "候选文字颜色",
+            scope = SettingScope.APP,
+            control = SettingControl.Text(default = "auto"),
+            page = SettingPage.APPEARANCE,
+            section = "候选条",
+            summary = "改候选字的颜色",
+            synonyms = emptyList(),
+            editor = "color",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "custom_translation.endpoint",
+            storage = "custom_translation.endpoint",
+            title = "自建翻译接口地址",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Text(default = ""),
+            page = SettingPage.ONLINE,
+            section = "翻译密钥",
+            summary = "你自己的翻译接口",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "general.kaomoji_mixed_input",
+            storage = "general.kaomoji_mixed_input",
+            title = "颜文字混入候选",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.CANDIDATES,
+            section = "混入内容",
+            summary = "打字时候选里出现颜文字",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "input.wubi_four_code_auto_commit",
+            storage = "input.wubi_four_code_auto_commit",
+            title = "四码唯一自动上屏",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.LANGUAGE,
+            section = "五笔",
+            summary = "四码只有一个字时直接上屏",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "keybindings.language_switch_target",
+            storage = "keybindings.language_switch_target",
+            title = "语言切换目标",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "follow",
+                    "chinese_japanese"
+                ),
+                values = listOf(
+                    "follow",
+                    "chinese_japanese"
+                ),
+                labels = listOf(
+                    "跟随当前语言",
+                    "中文与日语之间"
+                ),
+                default = "follow",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.HARDWARE,
+            section = "快捷键",
+            summary = "跟随当前，或中文与日语之间",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "voice_input.polish_prompt_id",
+            storage = "voice_input.polish_prompt_id",
+            title = "润色提示词",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "cleanup",
+                    "faithful",
+                    "zh2en",
+                    "casual",
+                    "custom_1",
+                    "custom_2",
+                    "custom_3"
+                ),
+                values = listOf(
+                    "cleanup",
+                    "faithful",
+                    "zh2en",
+                    "casual",
+                    "custom_1",
+                    "custom_2",
+                    "custom_3"
+                ),
+                labels = listOf(
+                    "整理",
+                    "忠实",
+                    "中译英",
+                    "口语",
+                    "自定义 1",
+                    "自定义 2",
+                    "自定义 3"
+                ),
+                default = "cleanup",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.VOICE,
+            section = "润色细节",
+            summary = "整理、忠实、中译英或自定义",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "voice_input.polish_text",
+            storage = "voice_input.polish_text",
+            title = "文本润色",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.VOICE,
+            section = "润色",
+            summary = "把识别结果发给 AI 整理后上屏",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "开启后，识别出的文字会发给你选的润色服务商，返回整理后的文字再上屏。密码框里不使用。",
+            offline = "false",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "ai_assistant.prompt_custom_3",
+            storage = "ai_assistant.prompt_custom_3",
+            title = "AI 提示词 3",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Text(default = ""),
+            page = SettingPage.ONLINE,
+            section = "AI 联想",
+            summary = "空着用内置的",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
             key = "appearance.first_candidate_text_color",
@@ -3231,295 +3221,86 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "color",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
-            key = "quanpin.autocorrect_marker",
-            storage = "quanpin.autocorrect_marker",
-            title = "纠错候选加 * 标记",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.CANDIDATES,
-            section = "全拼纠错",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.doubao_enable_punc",
-            storage = "voice_input.doubao_enable_punc",
-            title = "标点预测",
+            key = "custom_translation.api_key",
+            storage = "",
+            title = "自建翻译密钥",
             scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.VOICE,
-            section = "豆包",
-            summary = "",
+            control = SettingControl.Secret,
+            page = SettingPage.ONLINE,
+            section = "翻译密钥",
+            summary = "接口不要密钥就空着",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "appearance.candidate_window_preedit_style",
-            storage = "appearance.candidate_window_preedit_style",
-            title = "候选条预编辑样式",
-            scope = SettingScope.APP,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "pinyin",
-                    "empty"
-                ),
-                values = listOf(
-                    "pinyin",
-                    "empty"
-                ),
-                labels = listOf(
-                    "显示拼音",
-                    "不显示"
-                ),
-                default = "pinyin",
-                prefixes = emptyList()
-            ),
-            page = SettingPage.APPEARANCE,
-            section = "候选条",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.doubao_enable_itn",
-            storage = "voice_input.doubao_enable_itn",
-            title = "数字格式化",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.VOICE,
-            section = "豆包",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "appearance.candidate_window_preedit_shuangpin_quanpin",
-            storage = "appearance.candidate_window_preedit_shuangpin_quanpin",
-            title = "预编辑条显示全拼",
-            scope = SettingScope.APP,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.APPEARANCE,
-            section = "候选条",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "input.discard_spelling_on_blur",
-            storage = "input.discard_spelling_on_blur",
-            title = "离开输入框时删掉未选词的拼音",
-            scope = SettingScope.APP,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.LANGUAGE,
-            section = "输入方案",
-            summary = "切走输入法时删不掉，框里显示的会留下",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.doubao_enable_ddc",
-            storage = "voice_input.doubao_enable_ddc",
-            title = "语义顺滑",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.VOICE,
-            section = "豆包",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "appearance.tsf_preedit_style",
-            storage = "appearance.inline_preedit_style",
-            title = "行内预编辑样式",
-            scope = SettingScope.APP,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "raw",
-                    "pinyin",
-                    "empty"
-                ),
-                values = listOf(
-                    "raw",
-                    "pinyin",
-                    "empty"
-                ),
-                labels = listOf(
-                    "按键原文",
-                    "拼音",
-                    "不显示"
-                ),
-                default = "raw",
-                prefixes = emptyList()
-            ),
-            page = SettingPage.APPEARANCE,
-            section = "候选条",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.doubao_enable_nonstream",
-            storage = "voice_input.doubao_enable_nonstream",
-            title = "二遍识别",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.VOICE,
-            section = "豆包",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "android.candidate_swipe_paging",
-            storage = "android.candidate_swipe_paging",
-            title = "滑动候选条翻页",
-            scope = SettingScope.APP,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.KEYBOARD,
-            section = "手势",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "association.prefix_completion_min_chars",
-            storage = "association.prefix_completion_min_chars",
-            title = "长词补全起始字数",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Range(
-                min = 3L,
-                max = 8L,
-                default = 4L,
-                long = false,
-                extra = emptyList(),
-                choices = emptyList(),
-                labels = emptyList(),
-                step = 1,
-                unit = "字"
-            ),
-            page = SettingPage.CANDIDATES,
-            section = "整句与联想",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "input.punctuation_lock",
-            storage = "input.punctuation_lock",
-            title = "标点锁定",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "follow",
-                    "chinese",
-                    "english"
-                ),
-                values = listOf(
-                    "follow",
-                    "chinese",
-                    "english"
-                ),
-                labels = listOf(
-                    "跟随中英文",
-                    "固定中文",
-                    "固定英文"
-                ),
-                default = "follow",
-                prefixes = emptyList()
-            ),
-            page = SettingPage.LANGUAGE,
-            section = "标点与转换",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "keybindings.switch_language_shift",
-            storage = "keybindings.switch_language_shift",
-            title = "Shift 切换中英文",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.HARDWARE,
-            section = "快捷键",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.polish_text",
-            storage = "voice_input.polish_text",
-            title = "文本润色",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.VOICE,
-            section = "润色",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "开启后，识别出的文字会发给你选的润色服务商，返回整理后的文字再上屏。密码框里不使用。",
-            offline = "false"
-        ),
-        SettingEntry(
-            key = "input.smart_punctuation",
-            storage = "input.smart_punctuation",
-            title = "智能标点",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.LANGUAGE,
-            section = "标点与转换",
-            summary = "按上下文决定中英文标点",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.BASIC
         )
     )
 
-    private fun chunk8(): List<SettingEntry> = listOf(
+    private fun chunk7(): List<SettingEntry> = listOf(
         SettingEntry(
-            key = "keybindings.switch_language_ctrl",
-            storage = "keybindings.switch_language_ctrl",
-            title = "Ctrl 切换中英文",
+            key = "general.symbol_mixed_input",
+            storage = "general.symbol_mixed_input",
+            title = "符号混入候选",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.CANDIDATES,
+            section = "混入内容",
+            summary = "打字时候选里出现符号",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "input.wubi_mixed_pinyin",
+            storage = "input.wubi_mixed_pinyin",
+            title = "五笔拼音混输",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.LANGUAGE,
+            section = "五笔",
+            summary = "不会拆的字直接打拼音",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "keybindings.toggle_japanese_ctrl_shift_r",
+            storage = "keybindings.toggle_japanese_ctrl_shift_r",
+            title = "Ctrl+Shift+R 切换中日文",
             scope = SettingScope.SERVICE,
             control = SettingControl.Switch(default = false),
             page = SettingPage.HARDWARE,
             section = "快捷键",
-            summary = "",
+            summary = "按 Ctrl+Shift+R 切换中日文",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "voice_input.polish_prompt_custom_1",
+            storage = "voice_input.polish_prompt_custom_1",
+            title = "润色自定义提示词 1",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Text(default = ""),
+            page = SettingPage.VOICE,
+            section = "润色细节",
+            summary = "自己写润色要求",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
             key = "voice_input.polish_provider",
@@ -3571,344 +3352,72 @@ object SettingCatalog {
             ),
             page = SettingPage.VOICE,
             section = "润色",
-            summary = "",
+            summary = "选用哪家 AI 整理文字",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.BASIC
         ),
         SettingEntry(
-            key = "input.smart_punctuation_direct_digit",
-            storage = "input.smart_punctuation_direct_digit",
-            title = "数字后直出英文标点",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.LANGUAGE,
-            section = "标点与转换",
-            summary = "紧跟数字时输出英文标点",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "keybindings.switch_language_ctrl_alt_space",
-            storage = "keybindings.switch_language_ctrl_alt_space",
-            title = "Ctrl+Alt+Space 切换中英文",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.HARDWARE,
-            section = "快捷键",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.polish_endpoint",
-            storage = "voice_input.polish_endpoint",
-            title = "润色接口地址",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Text(default = "https://api.deepseek.com/chat/completions"),
-            page = SettingPage.VOICE,
-            section = "润色",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.polish_token_custom",
-            storage = "",
-            title = "润色密钥（自定义）",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Secret,
-            page = SettingPage.VOICE,
-            section = "润色",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.polish_token_dashscope",
-            storage = "",
-            title = "润色密钥（阿里云百炼）",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Secret,
-            page = SettingPage.VOICE,
-            section = "润色",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.polish_token_deepseek",
-            storage = "",
-            title = "润色密钥（DeepSeek）",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Secret,
-            page = SettingPage.VOICE,
-            section = "润色",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.polish_token_groq",
-            storage = "",
-            title = "润色密钥（Groq）",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Secret,
-            page = SettingPage.VOICE,
-            section = "润色",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.polish_token_minimax",
-            storage = "",
-            title = "润色密钥（MiniMax）",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Secret,
-            page = SettingPage.VOICE,
-            section = "润色",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.polish_token_moonshot",
-            storage = "",
-            title = "润色密钥（Moonshot）",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Secret,
-            page = SettingPage.VOICE,
-            section = "润色",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.polish_token_openai",
-            storage = "",
-            title = "润色密钥（OpenAI）",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Secret,
-            page = SettingPage.VOICE,
-            section = "润色",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.polish_token_openrouter",
-            storage = "",
-            title = "润色密钥（OpenRouter）",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Secret,
-            page = SettingPage.VOICE,
-            section = "润色",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.polish_token_siliconflow",
-            storage = "",
-            title = "润色密钥（SiliconFlow）",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Secret,
-            page = SettingPage.VOICE,
-            section = "润色",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.polish_token_volcengine",
-            storage = "",
-            title = "润色密钥（火山方舟）",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Secret,
-            page = SettingPage.VOICE,
-            section = "润色",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.polish_token_zhipu",
-            storage = "",
-            title = "润色密钥（智谱）",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Secret,
-            page = SettingPage.VOICE,
-            section = "润色",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "input.smart_punctuation_direct_letter",
-            storage = "input.smart_punctuation_direct_letter",
-            title = "字母后直出英文标点",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.LANGUAGE,
-            section = "标点与转换",
-            summary = "紧跟字母时输出英文标点",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "keybindings.language_switch_target",
-            storage = "keybindings.language_switch_target",
-            title = "语言切换目标",
-            scope = SettingScope.SERVICE,
+            key = "appearance.candidate_window_preedit_style",
+            storage = "appearance.candidate_window_preedit_style",
+            title = "候选条上的拼音",
+            scope = SettingScope.APP,
             control = SettingControl.Choice(
                 names = listOf(
-                    "follow",
-                    "chinese_japanese"
+                    "pinyin",
+                    "empty"
                 ),
                 values = listOf(
-                    "follow",
-                    "chinese_japanese"
+                    "pinyin",
+                    "empty"
                 ),
                 labels = listOf(
-                    "跟随当前语言",
-                    "中文与日语之间"
+                    "显示拼音",
+                    "不显示"
                 ),
-                default = "follow",
+                default = "pinyin",
                 prefixes = emptyList()
             ),
-            page = SettingPage.HARDWARE,
-            section = "快捷键",
-            summary = "",
+            page = SettingPage.APPEARANCE,
+            section = "候选条",
+            summary = "候选条上方是否显示拼音",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
-            key = "voice_input.polish_model",
-            storage = "voice_input.polish_model",
-            title = "润色模型",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Text(default = "deepseek-v4-flash"),
-            page = SettingPage.VOICE,
-            section = "润色",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "input.smart_punctuation_repeat_to_chinese",
-            storage = "input.smart_punctuation_repeat_to_chinese",
-            title = "同键转回中文标点",
+            key = "input.wubi_z_mode",
+            storage = "input.wubi_z_mode",
+            title = "五笔 z 键",
             scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.LANGUAGE,
-            section = "标点与转换",
-            summary = "连按同一个标点键换回中文标点",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        )
-    )
-
-    private fun chunk9(): List<SettingEntry> = listOf(
-        SettingEntry(
-            key = "keybindings.toggle_japanese_ctrl_shift_r",
-            storage = "keybindings.toggle_japanese_ctrl_shift_r",
-            title = "Ctrl+Shift+R 切换中日文",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.HARDWARE,
-            section = "快捷键",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.polish_thinking",
-            storage = "voice_input.polish_thinking",
-            title = "润色思考强度",
-            scope = SettingScope.SERVICE,
             control = SettingControl.Choice(
                 names = listOf(
-                    "disabled",
-                    "low",
-                    "high",
-                    "max"
+                    "off",
+                    "wildcard"
                 ),
                 values = listOf(
-                    "disabled",
-                    "low",
-                    "high",
-                    "max"
+                    "off",
+                    "wildcard"
                 ),
                 labels = listOf(
                     "关闭",
-                    "低",
-                    "高",
-                    "最高"
+                    "通配符"
                 ),
-                default = "disabled",
+                default = "off",
                 prefixes = emptyList()
             ),
-            page = SettingPage.VOICE,
-            section = "润色",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "input.smart_punctuation_space_convert",
-            storage = "input.smart_punctuation_space_convert",
-            title = "中文标点后按空格转英文",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
             page = SettingPage.LANGUAGE,
-            section = "标点与转换",
-            summary = "中文标点后按空格换成英文标点",
+            section = "五笔",
+            summary = "把 z 当通配符代替忘记的码",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
             key = "keybindings.toggle_character_set_ctrl_shift_f",
@@ -3918,69 +3427,122 @@ object SettingCatalog {
             control = SettingControl.Switch(default = true),
             page = SettingPage.HARDWARE,
             section = "快捷键",
-            summary = "",
+            summary = "按 Ctrl+Shift+F 切换简繁",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
-            key = "voice_input.polish_prompt_id",
-            storage = "voice_input.polish_prompt_id",
-            title = "润色提示词",
+            key = "network.proxy_mode",
+            storage = "network.proxy_mode",
+            title = "代理方式",
             scope = SettingScope.SERVICE,
             control = SettingControl.Choice(
                 names = listOf(
-                    "cleanup",
-                    "faithful",
-                    "zh2en",
-                    "casual",
-                    "custom_1",
-                    "custom_2",
-                    "custom_3"
+                    "system",
+                    "none",
+                    "custom"
                 ),
                 values = listOf(
-                    "cleanup",
-                    "faithful",
-                    "zh2en",
-                    "casual",
-                    "custom_1",
-                    "custom_2",
-                    "custom_3"
+                    "system",
+                    "none",
+                    "custom"
                 ),
                 labels = listOf(
-                    "整理",
-                    "忠实",
-                    "中译英",
-                    "口语",
-                    "自定义 1",
-                    "自定义 2",
-                    "自定义 3"
+                    "跟随系统",
+                    "直连",
+                    "自定义"
                 ),
-                default = "cleanup",
+                default = "system",
                 prefixes = emptyList()
             ),
-            page = SettingPage.VOICE,
-            section = "润色",
-            summary = "",
+            page = SettingPage.ONLINE,
+            section = "网络与密钥",
+            summary = "跟随系统、直连或自定义",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
-            key = "input.enumeration_comma_slash",
-            storage = "input.enumeration_comma_slash",
-            title = "斜杠出顿号",
+            key = "utility.date_time_candidates",
+            storage = "opt_mixed_date_time",
+            title = "日期时间混入候选",
             scope = SettingScope.ENGINE,
             control = SettingControl.Switch(default = true),
-            page = SettingPage.LANGUAGE,
-            section = "标点与转换",
-            summary = "",
+            page = SettingPage.CANDIDATES,
+            section = "混入内容",
+            summary = "打 rq、sj、xq 出日期和时间",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "voice_input.polish_prompt_custom_2",
+            storage = "voice_input.polish_prompt_custom_2",
+            title = "润色自定义提示词 2",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Text(default = ""),
+            page = SettingPage.VOICE,
+            section = "润色细节",
+            summary = "自己写润色要求",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "voice_input.polish_token_deepseek",
+            storage = "",
+            title = "润色密钥（DeepSeek）",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Secret,
+            page = SettingPage.VOICE,
+            section = "润色",
+            summary = "在 DeepSeek 控制台获取",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "android.full_width",
+            storage = "opt_full_width",
+            title = "全角字符",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.LANGUAGE,
+            section = "标点与空格",
+            summary = "字母和数字按全角上屏",
+            synonyms = listOf(
+                "半角"
+            ),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "appearance.candidate_window_preedit_shuangpin_quanpin",
+            storage = "appearance.candidate_window_preedit_full_pinyin",
+            title = "候选条显示全拼",
+            scope = SettingScope.APP,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.APPEARANCE,
+            section = "候选条",
+            summary = "双拼时候选条上显示全拼",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
             key = "keybindings.toggle_english_candidates",
@@ -3990,39 +3552,147 @@ object SettingCatalog {
             control = SettingControl.Text(default = "Ctrl+Shift+KeyE"),
             page = SettingPage.HARDWARE,
             section = "快捷键",
-            summary = "",
+            summary = "按下后只出英文候选",
             synonyms = emptyList(),
             editor = "chord",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
-            key = "voice_input.polish_prompt_custom_1",
-            storage = "voice_input.polish_prompt_custom_1",
-            title = "润色自定义提示词 1",
+            key = "network.proxy_server",
+            storage = "network.proxy_server",
+            title = "代理地址",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Text(default = ""),
+            page = SettingPage.ONLINE,
+            section = "网络与密钥",
+            summary = "格式是主机:端口",
+            synonyms = emptyList(),
+            editor = "proxy",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "utility.quick_phrase_candidates",
+            storage = "quick_phrase_enabled",
+            title = "快捷短语混入候选",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.CANDIDATES,
+            section = "混入内容",
+            summary = "打短语编码时直接给出短语",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "voice_input.polish_prompt_custom_3",
+            storage = "voice_input.polish_prompt_custom_3",
+            title = "润色自定义提示词 3",
             scope = SettingScope.SERVICE,
             control = SettingControl.Text(default = ""),
             page = SettingPage.VOICE,
-            section = "润色",
-            summary = "",
+            section = "润色细节",
+            summary = "自己写润色要求",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
-            key = "input.enumeration_comma_backslash",
-            storage = "input.enumeration_comma_backslash",
-            title = "反斜杠出顿号",
+            key = "voice_input.polish_token_siliconflow",
+            storage = "",
+            title = "润色密钥（SiliconFlow）",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Secret,
+            page = SettingPage.VOICE,
+            section = "润色",
+            summary = "在 SiliconFlow 控制台获取",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "appearance.font",
+            storage = "appearance.font",
+            title = "中文字体",
+            scope = SettingScope.APP,
+            control = SettingControl.Text(default = "Noto Sans SC"),
+            page = SettingPage.APPEARANCE,
+            section = "字体",
+            summary = "换用系统或导入的字体",
+            synonyms = emptyList(),
+            editor = "font",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        )
+    )
+
+    private fun chunk8(): List<SettingEntry> = listOf(
+        SettingEntry(
+            key = "frequency_adjustment.mode",
+            storage = "frequency_mode",
+            title = "常用词怎么前移",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "disabled",
+                    "pin",
+                    "halve",
+                    "linear",
+                    "promote"
+                ),
+                values = listOf(
+                    0,
+                    1,
+                    2,
+                    3,
+                    4
+                ),
+                labels = listOf(
+                    "关闭",
+                    "一次置顶",
+                    "折半",
+                    "线性",
+                    "一次置前"
+                ),
+                default = 4,
+                prefixes = emptyList()
+            ),
+            page = SettingPage.CANDIDATES,
+            section = "学习",
+            summary = "选过的词下次往前排多少。关闭：不变；一次置顶：排第一；折半：名次减半；线性：按步长前移；一次置前：前移一位，靠后的直接到第 5",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "input.paired_punctuation",
+            storage = "opt_paired_punctuation",
+            title = "成对标点补全",
             scope = SettingScope.ENGINE,
             control = SettingControl.Switch(default = true),
             page = SettingPage.LANGUAGE,
-            section = "标点与转换",
-            summary = "",
-            synonyms = emptyList(),
+            section = "标点与空格",
+            summary = "打左引号、括号时补上右边",
+            synonyms = listOf(
+                "括号",
+                "引号"
+            ),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
             key = "keybindings.toggle_full_width",
@@ -4032,39 +3702,122 @@ object SettingCatalog {
             control = SettingControl.Text(default = "Ctrl+Shift+Space"),
             page = SettingPage.HARDWARE,
             section = "快捷键",
-            summary = "",
+            summary = "切换全角和半角",
             synonyms = emptyList(),
             editor = "chord",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
-            key = "voice_input.polish_prompt_custom_2",
-            storage = "voice_input.polish_prompt_custom_2",
-            title = "润色自定义提示词 2",
+            key = "voice_input.polish_endpoint",
+            storage = "voice_input.polish_endpoint",
+            title = "润色接口地址",
             scope = SettingScope.SERVICE,
-            control = SettingControl.Text(default = ""),
+            control = SettingControl.Text(default = "https://api.deepseek.com/chat/completions"),
+            page = SettingPage.VOICE,
+            section = "润色细节",
+            summary = "一般不用改",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "voice_input.polish_token_openai",
+            storage = "",
+            title = "润色密钥（OpenAI）",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Secret,
             page = SettingPage.VOICE,
             section = "润色",
-            summary = "",
+            summary = "在 OpenAI 控制台获取",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.BASIC
         ),
         SettingEntry(
-            key = "input.chinese_ascii_spacing",
-            storage = "input.chinese_ascii_spacing",
-            title = "中英文间自动加空格",
+            key = "appearance.english_font",
+            storage = "appearance.english_font",
+            title = "英文字体",
+            scope = SettingScope.APP,
+            control = SettingControl.Text(default = ""),
+            page = SettingPage.APPEARANCE,
+            section = "字体",
+            summary = "空着时跟随中文字体",
+            synonyms = emptyList(),
+            editor = "font",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "frequency_adjustment.trigger_count",
+            storage = "frequency_trigger_count",
+            title = "选几次才前移",
             scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.LANGUAGE,
-            section = "标点与转换",
-            summary = "上屏时在中文与英文、数字之间补空格",
+            control = SettingControl.Range(
+                min = 1L,
+                max = 10L,
+                default = 1L,
+                long = false,
+                extra = emptyList(),
+                choices = listOf(
+                    1L,
+                    2L,
+                    3L,
+                    4L,
+                    5L,
+                    6L
+                ),
+                labels = emptyList(),
+                step = 1,
+                unit = " 次"
+            ),
+            page = SettingPage.CANDIDATES,
+            section = "学习",
+            summary = "同一个词选够次数才提前",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "input.punctuation_lock",
+            storage = "input.punctuation_lock",
+            title = "标点锁定",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "follow",
+                    "chinese",
+                    "english"
+                ),
+                values = listOf(
+                    "follow",
+                    "chinese",
+                    "english"
+                ),
+                labels = listOf(
+                    "跟随中英文",
+                    "固定中文",
+                    "固定英文"
+                ),
+                default = "follow",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.LANGUAGE,
+            section = "标点与空格",
+            summary = "让标点不随中英文切换",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
             key = "keybindings.toggle_punctuation",
@@ -4074,39 +3827,96 @@ object SettingCatalog {
             control = SettingControl.Text(default = "Ctrl+Period"),
             page = SettingPage.HARDWARE,
             section = "快捷键",
-            summary = "",
+            summary = "切换中英文标点",
             synonyms = emptyList(),
             editor = "chord",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
-            key = "voice_input.polish_prompt_custom_3",
-            storage = "voice_input.polish_prompt_custom_3",
-            title = "润色自定义提示词 3",
+            key = "voice_input.polish_model",
+            storage = "voice_input.polish_model",
+            title = "润色模型",
             scope = SettingScope.SERVICE,
-            control = SettingControl.Text(default = ""),
+            control = SettingControl.Text(default = "deepseek-v4-flash"),
+            page = SettingPage.VOICE,
+            section = "润色细节",
+            summary = "使用服务商的哪个模型",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "voice_input.polish_token_groq",
+            storage = "",
+            title = "润色密钥（Groq）",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Secret,
             page = SettingPage.VOICE,
             section = "润色",
-            summary = "",
+            summary = "在 Groq 控制台获取",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.BASIC
         ),
         SettingEntry(
-            key = "input.chinese_ascii_spacing_within_word",
-            storage = "input.chinese_ascii_spacing_within_word",
-            title = "词条内部也加空格",
+            key = "frequency_adjustment.wubi_mode",
+            storage = "frequency_wubi_mode",
+            title = "五笔调频方式",
             scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.LANGUAGE,
-            section = "标点与转换",
-            summary = "同一个词条里的中英文之间也补空格",
+            control = SettingControl.Choice(
+                names = listOf(
+                    "disabled",
+                    "pin",
+                    "halve",
+                    "linear",
+                    "promote"
+                ),
+                values = listOf(
+                    0,
+                    1,
+                    2,
+                    3,
+                    4
+                ),
+                labels = listOf(
+                    "关闭",
+                    "一次置顶",
+                    "折半",
+                    "线性",
+                    "一次置前"
+                ),
+                default = 0,
+                prefixes = emptyList()
+            ),
+            page = SettingPage.CANDIDATES,
+            section = "学习",
+            summary = "默认关，保持码表顺序",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "input.smart_punctuation",
+            storage = "input.smart_punctuation",
+            title = "智能标点",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.LANGUAGE,
+            section = "标点与空格",
+            summary = "按前面的内容选中文或英文标点",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
             key = "keybindings.commit_pinyin_shift_enter",
@@ -4116,25 +3926,386 @@ object SettingCatalog {
             control = SettingControl.Switch(default = true),
             page = SettingPage.HARDWARE,
             section = "快捷键",
-            summary = "",
+            summary = "双拼时上屏全拼字母",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
-            key = "android.handwriting_enabled",
-            storage = "android.handwriting_enabled",
-            title = "手写输入",
+            key = "voice_input.polish_token_minimax",
+            storage = "",
+            title = "润色密钥（MiniMax）",
             scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.KEYBOARD,
-            section = "手写",
-            summary = "",
+            control = SettingControl.Secret,
+            page = SettingPage.VOICE,
+            section = "润色",
+            summary = "在 MiniMax 控制台获取",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "frequency_adjustment.japanese_mode",
+            storage = "frequency_japanese_mode",
+            title = "日文调频方式",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "disabled",
+                    "pin",
+                    "halve",
+                    "linear",
+                    "promote"
+                ),
+                values = listOf(
+                    0,
+                    1,
+                    2,
+                    3,
+                    4
+                ),
+                labels = listOf(
+                    "关闭",
+                    "一次置顶",
+                    "折半",
+                    "线性",
+                    "一次置前"
+                ),
+                default = 4,
+                prefixes = emptyList()
+            ),
+            page = SettingPage.CANDIDATES,
+            section = "学习",
+            summary = "选过的日语词下次提前多少",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "input.smart_punctuation_direct_digit",
+            storage = "input.smart_punctuation_direct_digit",
+            title = "数字后直出英文标点",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.LANGUAGE,
+            section = "标点与空格",
+            summary = "紧跟数字时出英文标点",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "voice_input.hotkey_ralt",
+            storage = "voice_input.hotkey_ralt",
+            title = "语音快捷键：右 Alt",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.HARDWARE,
+            section = "快捷键",
+            summary = "按右 Alt 开始语音",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "voice_input.polish_token_moonshot",
+            storage = "",
+            title = "润色密钥（Moonshot）",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Secret,
+            page = SettingPage.VOICE,
+            section = "润色",
+            summary = "在 Moonshot 控制台获取",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "input.smart_punctuation_direct_letter",
+            storage = "input.smart_punctuation_direct_letter",
+            title = "字母后直出英文标点",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.LANGUAGE,
+            section = "标点与空格",
+            summary = "紧跟字母时出英文标点",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        )
+    )
+
+    private fun chunk9(): List<SettingEntry> = listOf(
+        SettingEntry(
+            key = "utility.v_mode",
+            storage = "opt_v_mode",
+            title = "数字与算式 V",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.CANDIDATES,
+            section = "快捷模式",
+            summary = "按 V 开头，如 V123",
+            synonyms = listOf(
+                "计算器"
+            ),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "voice_input.hotkey_ctrl_f9",
+            storage = "voice_input.hotkey_ctrl_f9",
+            title = "语音快捷键：Ctrl+F9",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.HARDWARE,
+            section = "快捷键",
+            summary = "按 Ctrl+F9 开始语音",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "voice_input.polish_token_zhipu",
+            storage = "",
+            title = "润色密钥（智谱）",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Secret,
+            page = SettingPage.VOICE,
+            section = "润色",
+            summary = "在智谱控制台获取",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "input.smart_punctuation_repeat_to_chinese",
+            storage = "input.smart_punctuation_repeat_to_chinese",
+            title = "同键转回中文标点",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.LANGUAGE,
+            section = "标点与空格",
+            summary = "同一标点键连按两次换回中文",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "utility.quick_phrase",
+            storage = "utility.quick_phrase",
+            title = "快捷短语模式 K",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.CANDIDATES,
+            section = "快捷模式",
+            summary = "按 K 开头列出短语",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "voice_input.polish_token_dashscope",
+            storage = "",
+            title = "润色密钥（阿里云百炼）",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Secret,
+            page = SettingPage.VOICE,
+            section = "润色",
+            summary = "在阿里云百炼控制台获取",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "input.smart_punctuation_space_convert",
+            storage = "input.smart_punctuation_space_to_english",
+            title = "中文标点后按空格转英文",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.LANGUAGE,
+            section = "标点与空格",
+            summary = "中文标点后按空格换成英文标点",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "utility.command",
+            storage = "utility.command",
+            title = "指令模式 /",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.CANDIDATES,
+            section = "快捷模式",
+            summary = "空着时按 / 调出日期、时间等",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "voice_input.polish_token_volcengine",
+            storage = "",
+            title = "润色密钥（火山方舟）",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Secret,
+            page = SettingPage.VOICE,
+            section = "润色",
+            summary = "在火山方舟控制台获取",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "input.enumeration_comma_slash",
+            storage = "input.enumeration_comma_slash",
+            title = "斜杠出顿号",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.LANGUAGE,
+            section = "标点与空格",
+            summary = "中文状态按 / 出顿号",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "utility.date_time_mode",
+            storage = "utility.date_time_mode",
+            title = "日期时间模式 T",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.CANDIDATES,
+            section = "快捷模式",
+            summary = "按 T 开头输入日期时间",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "voice_input.polish_token_openrouter",
+            storage = "",
+            title = "润色密钥（OpenRouter）",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Secret,
+            page = SettingPage.VOICE,
+            section = "润色",
+            summary = "在 OpenRouter 控制台获取",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "input.enumeration_comma_backslash",
+            storage = "input.enumeration_comma_backslash",
+            title = "反斜杠出顿号",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.LANGUAGE,
+            section = "标点与空格",
+            summary = "中文状态按 \\ 出顿号",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "utility.symbol_mode",
+            storage = "utility.symbol_mode",
+            title = "符号模式 S",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.CANDIDATES,
+            section = "快捷模式",
+            summary = "按 S 开头查符号",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "voice_input.polish_token_custom",
+            storage = "",
+            title = "润色密钥（自定义）",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Secret,
+            page = SettingPage.VOICE,
+            section = "润色",
+            summary = "你自己接口的密钥",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "input.chinese_ascii_spacing",
+            storage = "input.chinese_ascii_spacing",
+            title = "中英文间自动加空格",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.LANGUAGE,
+            section = "标点与空格",
+            summary = "上屏时在中文和英文、数字间补空格",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "utility.emoji_mode",
+            storage = "utility.emoji_mode",
+            title = "Emoji 模式 E",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.CANDIDATES,
+            section = "快捷模式",
+            summary = "按 E 开头查表情",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
             key = "helpcode.quanpin_helpcode",
@@ -4144,64 +4315,42 @@ object SettingCatalog {
             control = SettingControl.Switch(default = false),
             page = SettingPage.LANGUAGE,
             section = "辅助码",
-            summary = "",
+            summary = "拼音后再敲字形码筛字",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
-            key = "android.handwriting_language",
-            storage = "android.handwriting_language",
-            title = "手写识别语言",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "zh-Hans",
-                    "en"
-                ),
-                values = listOf(
-                    "zh-Hans",
-                    "en"
-                ),
-                labels = listOf(
-                    "简体中文",
-                    "英文"
-                ),
-                default = "zh-Hans",
-                prefixes = emptyList()
-            ),
-            page = SettingPage.KEYBOARD,
-            section = "手写",
-            summary = "",
+            key = "utility.kaomoji_mode",
+            storage = "utility.kaomoji_mode",
+            title = "颜文字模式 M",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.CANDIDATES,
+            section = "快捷模式",
+            summary = "按 M 开头查颜文字",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
-            key = "android.handwriting_stroke_width",
-            storage = "android.handwriting_stroke_width",
-            title = "手写笔画宽度（dp）",
-            scope = SettingScope.APP,
-            control = SettingControl.Range(
-                min = 2L,
-                max = 12L,
-                default = 4L,
-                long = false,
-                extra = emptyList(),
-                choices = emptyList(),
-                labels = emptyList(),
-                step = 1,
-                unit = "dp"
-            ),
-            page = SettingPage.KEYBOARD,
-            section = "手写",
-            summary = "",
+            key = "utility.jianpin_mode",
+            storage = "utility.jianpin_mode",
+            title = "超级简拼模式 J",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.CANDIDATES,
+            section = "快捷模式",
+            summary = "双拼下按 J 开头只打声母",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         )
     )
 
@@ -4214,420 +4363,12 @@ object SettingCatalog {
             control = SettingControl.Switch(default = false),
             page = SettingPage.LANGUAGE,
             section = "辅助码",
-            summary = "",
+            summary = "候选旁标出辅助码",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "helpcode.shuangpin_helpcode",
-            storage = "helpcode.shuangpin_helpcode",
-            title = "双拼末尾辅助码",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.LANGUAGE,
-            section = "辅助码",
-            summary = "在双拼末尾再输辅助码筛选候选",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "helpcode.show_sp_helpcode_in_candidate_window",
-            storage = "helpcode.show_sp_helpcode_in_candidate_window",
-            title = "双拼候选显示辅助码",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.LANGUAGE,
-            section = "辅助码",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "helpcode.shuangpin_helpcode_direct",
-            storage = "helpcode.shuangpin_helpcode_direct",
-            title = "末尾辅助码紧跟音节",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.LANGUAGE,
-            section = "辅助码",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "helpcode.shuangpin_helpcode_trigger_uppercase",
-            storage = "helpcode.shuangpin_helpcode_trigger_uppercase",
-            title = "大写引导末尾辅助码",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.LANGUAGE,
-            section = "辅助码",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "helpcode.shuangpin_helpcode_trigger_semicolon",
-            storage = "helpcode.shuangpin_helpcode_trigger_semicolon",
-            title = "分号引导末尾辅助码",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.LANGUAGE,
-            section = "辅助码",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "helpcode.shuangpin_helpcode_trigger_backtick",
-            storage = "helpcode.shuangpin_helpcode_trigger_backtick",
-            title = "反引号引导末尾辅助码",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.LANGUAGE,
-            section = "辅助码",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "helpcode.shuangpin_mid_sentence_helpcode",
-            storage = "helpcode.shuangpin_mid_sentence_helpcode",
-            title = "双拼句中辅助码",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.LANGUAGE,
-            section = "辅助码",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.hotkey_ctrl_win",
-            storage = "voice_input.hotkey_ctrl_win",
-            title = "语音快捷键：Ctrl+Meta",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.HARDWARE,
-            section = "快捷键",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "helpcode.shuangpin_mid_sentence_helpcode_uppercase",
-            storage = "helpcode.shuangpin_mid_sentence_helpcode_uppercase",
-            title = "大写引导句中辅助码",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.LANGUAGE,
-            section = "辅助码",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.hotkey_ralt",
-            storage = "voice_input.hotkey_ralt",
-            title = "语音快捷键：右 Alt",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.HARDWARE,
-            section = "快捷键",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "helpcode.shuangpin_mid_sentence_helpcode_semicolon",
-            storage = "helpcode.shuangpin_mid_sentence_helpcode_semicolon",
-            title = "分号引导句中辅助码",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.LANGUAGE,
-            section = "辅助码",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.hotkey_rctrl_ralt",
-            storage = "voice_input.hotkey_rctrl_ralt",
-            title = "语音快捷键：右 Ctrl+右 Alt",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.HARDWARE,
-            section = "快捷键",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "helpcode.shuangpin_mid_sentence_helpcode_backtick",
-            storage = "helpcode.shuangpin_mid_sentence_helpcode_backtick",
-            title = "反引号引导句中辅助码",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.LANGUAGE,
-            section = "辅助码",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "voice_input.hotkey_ctrl_f9",
-            storage = "voice_input.hotkey_ctrl_f9",
-            title = "语音快捷键：Ctrl+F9",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.HARDWARE,
-            section = "快捷键",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "helpcode.shuangpin_direct_helpcode",
-            storage = "helpcode.shuangpin_direct_helpcode",
-            title = "双拼直接辅助码",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.LANGUAGE,
-            section = "辅助码",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "helpcode.shuangpin_direct_helpcode_slash",
-            storage = "helpcode.shuangpin_direct_helpcode_slash",
-            title = "斜杠结束两码",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.LANGUAGE,
-            section = "辅助码",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "helpcode.shuangpin_direct_helpcode_uppercase",
-            storage = "helpcode.shuangpin_direct_helpcode_uppercase",
-            title = "大写结束两码",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.LANGUAGE,
-            section = "辅助码",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "helpcode.shuangpin_direct_helpcode_end_trigger",
-            storage = "helpcode.shuangpin_direct_helpcode_end_trigger",
-            title = "直接辅助码尾部触发",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.LANGUAGE,
-            section = "辅助码",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "helpcode.paging_helpcode_comma_period",
-            storage = "helpcode.paging_helpcode_comma_period",
-            title = "逗号句号翻页后输入辅助码",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.LANGUAGE,
-            section = "辅助码",
-            summary = "外接键盘用这组键翻页后，敲的字母当辅助码",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        )
-    )
-
-    private fun chunk11(): List<SettingEntry> = listOf(
-        SettingEntry(
-            key = "helpcode.paging_helpcode_minus_equal",
-            storage = "helpcode.paging_helpcode_minus_equal",
-            title = "减号等号翻页后输入辅助码",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.LANGUAGE,
-            section = "辅助码",
-            summary = "外接键盘用这组键翻页后，敲的字母当辅助码",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "utility.command",
-            storage = "utility.command",
-            title = "指令模式 /",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.CANDIDATES,
-            section = "快捷模式",
-            summary = "组合为空时按 / 进指令：rq 日期、sj 时间、xq 星期，以及启用的指令表",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "helpcode.paging_helpcode_brackets",
-            storage = "helpcode.paging_helpcode_brackets",
-            title = "方括号翻页后输入辅助码",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.LANGUAGE,
-            section = "辅助码",
-            summary = "外接键盘用这组键翻页后，敲的字母当辅助码",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "utility.date_time_mode",
-            storage = "utility.date_time_mode",
-            title = "日期时间模式 T",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.CANDIDATES,
-            section = "快捷模式",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "helpcode.paging_helpcode_tab",
-            storage = "helpcode.paging_helpcode_tab",
-            title = "Tab 翻页后输入辅助码",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.LANGUAGE,
-            section = "辅助码",
-            summary = "外接键盘用这组键翻页后，敲的字母当辅助码",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "utility.symbol_mode",
-            storage = "utility.symbol_mode",
-            title = "符号模式 S",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.CANDIDATES,
-            section = "快捷模式",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "helpcode.paging_helpcode_page_up_down",
-            storage = "helpcode.paging_helpcode_page_up_down",
-            title = "PageUp PageDown 翻页后输入辅助码",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.LANGUAGE,
-            section = "辅助码",
-            summary = "外接键盘用这组键翻页后，敲的字母当辅助码",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "utility.emoji_mode",
-            storage = "utility.emoji_mode",
-            title = "Emoji 模式 E",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.CANDIDATES,
-            section = "快捷模式",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "utility.kaomoji_mode",
-            storage = "utility.kaomoji_mode",
-            title = "颜文字模式 M",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.CANDIDATES,
-            section = "快捷模式",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "utility.jianpin_mode",
-            storage = "utility.jianpin_mode",
-            title = "超级简拼模式 J",
-            scope = SettingScope.ENGINE,
-            control = SettingControl.Switch(default = true),
-            page = SettingPage.CANDIDATES,
-            section = "快捷模式",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
             key = "utility.radical_mode",
@@ -4637,11 +4378,27 @@ object SettingCatalog {
             control = SettingControl.Switch(default = true),
             page = SettingPage.CANDIDATES,
             section = "快捷模式",
-            summary = "",
+            summary = "按 U 开头，用部件拼生僻字",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "helpcode.shuangpin_helpcode",
+            storage = "helpcode.shuangpin_helpcode",
+            title = "双拼末尾辅助码",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.LANGUAGE,
+            section = "辅助码",
+            summary = "打完双拼后再敲字形码筛字",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
             key = "utility.y_mode",
@@ -4651,11 +4408,27 @@ object SettingCatalog {
             control = SettingControl.Switch(default = true),
             page = SettingPage.CANDIDATES,
             section = "快捷模式",
-            summary = "",
+            summary = "按 Y 开头临时打英文",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "helpcode.show_sp_helpcode_in_candidate_window",
+            storage = "helpcode.show_sp_helpcode_in_candidate_window",
+            title = "双拼候选显示辅助码",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.LANGUAGE,
+            section = "辅助码",
+            summary = "候选旁标出辅助码",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
             key = "utility.r_mode",
@@ -4665,11 +4438,27 @@ object SettingCatalog {
             control = SettingControl.Switch(default = false),
             page = SettingPage.CANDIDATES,
             section = "快捷模式",
-            summary = "从「快捷模式」菜单进临时日语，关掉「大写开头原样输入」后打大写 R 也进（日语状态下打大写 R 直接进临时中文）；没装日语词典时只出假名",
+            summary = "按 R 开头临时打日语",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "helpcode.shuangpin_helpcode_direct",
+            storage = "helpcode.shuangpin_helpcode_direct",
+            title = "末尾辅助码紧跟音节",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.LANGUAGE,
+            section = "辅助码",
+            summary = "不按引导键，直接接着敲辅助码",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
             key = "input.english_commit_with_space",
@@ -4679,11 +4468,27 @@ object SettingCatalog {
             control = SettingControl.Switch(default = true),
             page = SettingPage.CANDIDATES,
             section = "英文",
-            summary = "",
+            summary = "选中英文词时自动补空格",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "helpcode.shuangpin_helpcode_trigger_uppercase",
+            storage = "helpcode.shuangpin_helpcode_trigger_uppercase",
+            title = "大写引导末尾辅助码",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.LANGUAGE,
+            section = "辅助码",
+            summary = "敲大写字母开始末尾辅助码",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
             key = "input.enter_learns_english_word",
@@ -4693,12 +4498,166 @@ object SettingCatalog {
             control = SettingControl.Switch(default = true),
             page = SettingPage.CANDIDATES,
             section = "英文",
-            summary = "",
+            summary = "按回车上屏的英文词记下来",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
+        SettingEntry(
+            key = "helpcode.shuangpin_helpcode_trigger_semicolon",
+            storage = "helpcode.shuangpin_helpcode_trigger_semicolon",
+            title = "分号引导末尾辅助码",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.LANGUAGE,
+            section = "辅助码",
+            summary = "按分号开始末尾辅助码",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "helpcode.shuangpin_helpcode_trigger_backtick",
+            storage = "helpcode.shuangpin_helpcode_trigger_backtick",
+            title = "反引号引导末尾辅助码",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.LANGUAGE,
+            section = "辅助码",
+            summary = "按 ` 开始末尾辅助码",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "helpcode.shuangpin_mid_sentence_helpcode",
+            storage = "helpcode.shuangpin_mid_sentence_helpcode",
+            title = "双拼句中辅助码",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.LANGUAGE,
+            section = "辅助码",
+            summary = "长句中间的字也能加辅助码",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "helpcode.shuangpin_mid_sentence_helpcode_uppercase",
+            storage = "helpcode.shuangpin_mid_sentence_helpcode_uppercase",
+            title = "大写引导句中辅助码",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.LANGUAGE,
+            section = "辅助码",
+            summary = "敲大写字母开始句中辅助码",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "helpcode.shuangpin_mid_sentence_helpcode_semicolon",
+            storage = "helpcode.shuangpin_mid_sentence_helpcode_semicolon",
+            title = "分号引导句中辅助码",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.LANGUAGE,
+            section = "辅助码",
+            summary = "按分号开始句中辅助码",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "helpcode.shuangpin_mid_sentence_helpcode_backtick",
+            storage = "helpcode.shuangpin_mid_sentence_helpcode_backtick",
+            title = "反引号引导句中辅助码",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.LANGUAGE,
+            section = "辅助码",
+            summary = "按 ` 开始句中辅助码",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "helpcode.shuangpin_direct_helpcode",
+            storage = "helpcode.shuangpin_direct_helpcode",
+            title = "双拼直接辅助码",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.LANGUAGE,
+            section = "辅助码",
+            summary = "每个音节后直接敲辅助码",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "helpcode.shuangpin_direct_helpcode_slash",
+            storage = "helpcode.shuangpin_direct_helpcode_slash",
+            title = "斜杠结束两码",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.LANGUAGE,
+            section = "辅助码",
+            summary = "用 / 表示两位辅助码敲完",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "helpcode.shuangpin_direct_helpcode_uppercase",
+            storage = "helpcode.shuangpin_direct_helpcode_uppercase",
+            title = "大写结束两码",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.LANGUAGE,
+            section = "辅助码",
+            summary = "第二位用大写表示敲完",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
+            key = "helpcode.shuangpin_direct_helpcode_end_trigger",
+            storage = "helpcode.shuangpin_direct_helpcode_end_trigger",
+            title = "直接辅助码尾部触发",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.LANGUAGE,
+            section = "辅助码",
+            summary = "直接辅助码开着时句末也能按引导键",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        )
+    )
+
+    private fun chunk11(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "android.nine_key_precise",
             storage = "opt_nine_key_precise",
@@ -4707,11 +4666,12 @@ object SettingCatalog {
             control = SettingControl.Switch(default = false),
             page = SettingPage.LANGUAGE,
             section = "九宫格",
-            summary = "",
+            summary = "逐个选定每个数字代表的字母",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
             key = "android.grid_helpcode",
@@ -4721,11 +4681,12 @@ object SettingCatalog {
             control = SettingControl.Switch(default = false),
             page = SettingPage.LANGUAGE,
             section = "九宫格",
-            summary = "",
+            summary = "九宫格里也能用辅助码筛字",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
             key = "android.quanpin_helpcode_strict",
@@ -4735,11 +4696,12 @@ object SettingCatalog {
             control = SettingControl.Switch(default = false),
             page = SettingPage.LANGUAGE,
             section = "九宫格",
-            summary = "",
+            summary = "只留辅助码完全对上的字",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
             key = "ai_assistant.candidate_limit",
@@ -4768,53 +4730,8 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "ai_assistant.candidate_position",
-            storage = "ai_assistant.candidate_position",
-            title = "AI 候选位置",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "page_end",
-                    "second"
-                ),
-                values = listOf(
-                    "page_end",
-                    "second"
-                ),
-                labels = listOf(
-                    "首页末位",
-                    "首选之后"
-                ),
-                default = "page_end",
-                prefixes = emptyList()
-            ),
-            page = SettingPage.ONLINE,
-            section = "AI 联想",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        )
-    )
-
-    private fun chunk12(): List<SettingEntry> = listOf(
-        SettingEntry(
-            key = "ai_assistant.enabled",
-            storage = "ai_assistant.enabled",
-            title = "AI 联想",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Switch(default = false),
-            page = SettingPage.ONLINE,
-            section = "AI 联想",
-            summary = "把拼音和本输入框里最近上屏的文字发给所选服务商，补一个候选",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "分好音节的拼音、本输入框里最近上屏的文字（最多 1024 字节）、提示词和候选数量会发给所选服务商；选择器服务商另外收到本地候选词。",
-            offline = "false"
+            offline = "",
+            level = SettingLevel.SEARCH
         ),
         SettingEntry(
             key = "ai_assistant.endpoint_custom",
@@ -5042,7 +4959,8 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.SEARCH
         ),
         SettingEntry(
             key = "ai_assistant.model_custom",
@@ -5057,7 +4975,10 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        ),
+        )
+    )
+
+    private fun chunk12(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "ai_assistant.model_dashscope",
             storage = "ai_assistant.model_dashscope",
@@ -5099,10 +5020,7 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        )
-    )
-
-    private fun chunk13(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "ai_assistant.model_jev",
             storage = "ai_assistant.model_jev",
@@ -5230,80 +5148,6 @@ object SettingCatalog {
             offline = ""
         ),
         SettingEntry(
-            key = "ai_assistant.prompt_custom_1",
-            storage = "ai_assistant.prompt_custom_1",
-            title = "AI 自定义提示词 1（空串用内置默认）",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Text(default = ""),
-            page = SettingPage.ONLINE,
-            section = "AI 提示词",
-            summary = "留空用内置默认提示词",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "ai_assistant.prompt_custom_2",
-            storage = "ai_assistant.prompt_custom_2",
-            title = "AI 自定义提示词 2（空串用内置默认）",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Text(default = ""),
-            page = SettingPage.ONLINE,
-            section = "AI 提示词",
-            summary = "留空用内置默认提示词",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "ai_assistant.prompt_custom_3",
-            storage = "ai_assistant.prompt_custom_3",
-            title = "AI 自定义提示词 3（空串用内置默认）",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Text(default = ""),
-            page = SettingPage.ONLINE,
-            section = "AI 提示词",
-            summary = "留空用内置默认提示词",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
-            key = "ai_assistant.prompt_id",
-            storage = "ai_assistant.prompt_id",
-            title = "AI 提示词槽位",
-            scope = SettingScope.SERVICE,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "custom_1",
-                    "custom_2",
-                    "custom_3"
-                ),
-                values = listOf(
-                    "custom_1",
-                    "custom_2",
-                    "custom_3"
-                ),
-                labels = listOf(
-                    "槽位 1",
-                    "槽位 2",
-                    "槽位 3"
-                ),
-                default = "custom_1",
-                prefixes = emptyList()
-            ),
-            page = SettingPage.ONLINE,
-            section = "AI 提示词",
-            summary = "",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = ""
-        ),
-        SettingEntry(
             key = "ai_assistant.provider",
             storage = "ai_assistant.provider",
             title = "AI 服务商",
@@ -5350,7 +5194,8 @@ object SettingCatalog {
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.SEARCH
         ),
         SettingEntry(
             key = "ai_assistant.token_custom",
@@ -5421,10 +5266,7 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        )
-    )
-
-    private fun chunk14(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "ai_assistant.token_minimax",
             storage = "",
@@ -5438,7 +5280,10 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        ),
+        )
+    )
+
+    private fun chunk13(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "ai_assistant.token_moonshot",
             storage = "",
@@ -5822,6 +5667,31 @@ object SettingCatalog {
             offline = ""
         ),
         SettingEntry(
+            key = "android.vibrate_long_ms",
+            storage = "vibrate_long_ms",
+            title = "长按震动时长",
+            scope = SettingScope.APP,
+            control = SettingControl.Range(
+                min = 0L,
+                max = 100L,
+                default = 0L,
+                long = false,
+                extra = emptyList(),
+                choices = emptyList(),
+                labels = emptyList(),
+                step = 1,
+                unit = "毫秒"
+            ),
+            page = SettingPage.KEYBOARD,
+            section = "按键反馈",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.SEARCH
+        ),
+        SettingEntry(
             key = "appearance.candidate_ai_badge_style",
             storage = "appearance.candidate_ai_badge_style",
             title = "AI 候选徽标",
@@ -5843,30 +5713,94 @@ object SettingCatalog {
                 prefixes = emptyList()
             ),
             page = SettingPage.APPEARANCE,
-            section = "候选",
+            section = "候选条",
             summary = "",
             synonyms = emptyList(),
             editor = "",
             notice = "",
-            offline = ""
+            offline = "",
+            level = SettingLevel.SEARCH
         ),
         SettingEntry(
-            key = "general.cloud_candidates",
-            storage = "general.cloud_candidates",
-            title = "云候选",
-            scope = SettingScope.SERVICE,
+            key = "association.sentence_show_next_on_duplicate",
+            storage = "association.sentence_show_next_on_duplicate",
+            title = "整句重复时显示下一条",
+            scope = SettingScope.ENGINE,
             control = SettingControl.Switch(default = false),
-            page = SettingPage.ONLINE,
-            section = "云候选",
-            summary = "把当前拼音或罗马字发给 Google 输入工具，补一个候选",
+            page = SettingPage.CANDIDATES,
+            section = "整句与补全",
+            summary = "整句与已有候选相同时改出下一条",
             synonyms = emptyList(),
             editor = "",
-            notice = "当前组合换算出的拼音或罗马字会发给 Google 输入工具接口。",
-            offline = "false"
+            notice = "",
+            offline = "",
+            level = SettingLevel.SEARCH
         )
     )
 
-    private fun chunk15(): List<SettingEntry> = listOf(
+    private fun chunk14(): List<SettingEntry> = listOf(
+        SettingEntry(
+            key = "association.sentence_source_badge",
+            storage = "association.sentence_source_badge",
+            title = "整句来源标记",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.CANDIDATES,
+            section = "整句与补全",
+            summary = "在整句候选后标出来源",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.SEARCH
+        ),
+        SettingEntry(
+            key = "frequency_adjustment.linear_step",
+            storage = "frequency_linear_step",
+            title = "线性步长",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Range(
+                min = 1L,
+                max = 10L,
+                default = 1L,
+                long = false,
+                extra = emptyList(),
+                choices = listOf(
+                    1L,
+                    2L,
+                    3L,
+                    4L,
+                    5L,
+                    6L
+                ),
+                labels = emptyList(),
+                step = 1,
+                unit = " 位"
+            ),
+            page = SettingPage.CANDIDATES,
+            section = "学习",
+            summary = "「线性」方式下每次往前排几位",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.SEARCH
+        ),
+        SettingEntry(
+            key = "general.candidate_translation_show_pos",
+            storage = "general.candidate_translation_show_pos",
+            title = "中文候选译文带词性",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.ONLINE,
+            section = "翻译",
+            summary = "只影响带词性的译文，如自定义翻译、在线翻译和少数内置常用词释义；其余内置释义不带词性",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.SEARCH
+        ),
         SettingEntry(
             key = "general.diagnostic_log",
             storage = "general.diagnostic_log",
@@ -5880,6 +5814,96 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
+        ),
+        SettingEntry(
+            key = "general.english_candidate_translation_show_pos",
+            storage = "general.english_candidate_translation_show_pos",
+            title = "英文候选释义带词性",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.ONLINE,
+            section = "翻译",
+            summary = "只影响带词性的译文，如自定义翻译、在线翻译；内置释义不带词性",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.SEARCH
+        ),
+        SettingEntry(
+            key = "helpcode.paging_helpcode_brackets",
+            storage = "helpcode.paging_helpcode_brackets",
+            title = "方括号翻页后输入辅助码",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.LANGUAGE,
+            section = "辅助码",
+            summary = "外接键盘用这组键翻页后，敲的字母当辅助码",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.SEARCH
+        ),
+        SettingEntry(
+            key = "helpcode.paging_helpcode_comma_period",
+            storage = "helpcode.paging_helpcode_comma_period",
+            title = "逗号句号翻页后输入辅助码",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.LANGUAGE,
+            section = "辅助码",
+            summary = "外接键盘用这组键翻页后，敲的字母当辅助码",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.SEARCH
+        ),
+        SettingEntry(
+            key = "helpcode.paging_helpcode_minus_equal",
+            storage = "helpcode.paging_helpcode_minus_equal",
+            title = "减号等号翻页后输入辅助码",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.LANGUAGE,
+            section = "辅助码",
+            summary = "外接键盘用这组键翻页后，敲的字母当辅助码",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.SEARCH
+        ),
+        SettingEntry(
+            key = "helpcode.paging_helpcode_page_up_down",
+            storage = "helpcode.paging_helpcode_page_up_down",
+            title = "PageUp PageDown 翻页后输入辅助码",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.LANGUAGE,
+            section = "辅助码",
+            summary = "外接键盘用这组键翻页后，敲的字母当辅助码",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.SEARCH
+        ),
+        SettingEntry(
+            key = "helpcode.paging_helpcode_tab",
+            storage = "helpcode.paging_helpcode_tab",
+            title = "Tab 翻页后输入辅助码",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.LANGUAGE,
+            section = "辅助码",
+            summary = "外接键盘用这组键翻页后，敲的字母当辅助码",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.SEARCH
         ),
         SettingEntry(
             key = "helpcode.quanpin_helpcode_schema",
@@ -5968,6 +5992,54 @@ object SettingCatalog {
             offline = ""
         ),
         SettingEntry(
+            key = "input.chinese_ascii_spacing_within_word",
+            storage = "input.chinese_ascii_spacing_within_word",
+            title = "词条内部也加空格",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.LANGUAGE,
+            section = "标点与空格",
+            summary = "词条内部的中英文之间也补空格",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.SEARCH
+        ),
+        SettingEntry(
+            key = "input.japanese_candidate_style",
+            storage = "input.japanese_candidate_style",
+            title = "日语候选预编辑样式",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "raw",
+                    "segmented",
+                    "kana"
+                ),
+                values = listOf(
+                    0,
+                    1,
+                    2
+                ),
+                labels = listOf(
+                    "键入字母",
+                    "分段",
+                    "假名"
+                ),
+                default = 2,
+                prefixes = emptyList()
+            ),
+            page = SettingPage.LANGUAGE,
+            section = "日语",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.SEARCH
+        ),
+        SettingEntry(
             key = "input.japanese_dictionary_hinted",
             storage = "input.japanese_dictionary_hinted",
             title = "已提示过日语词典未安装",
@@ -5980,6 +6052,39 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
+        ),
+        SettingEntry(
+            key = "input.japanese_inline_style",
+            storage = "input.japanese_inline_style",
+            title = "日语行内预编辑样式",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "raw",
+                    "segmented",
+                    "kana"
+                ),
+                values = listOf(
+                    0,
+                    1,
+                    2
+                ),
+                labels = listOf(
+                    "键入字母",
+                    "分段",
+                    "假名"
+                ),
+                default = 2,
+                prefixes = emptyList()
+            ),
+            page = SettingPage.LANGUAGE,
+            section = "日语",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.SEARCH
         ),
         SettingEntry(
             key = "input.vim_mode_apps",
@@ -5996,6 +6101,21 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
+        ),
+        SettingEntry(
+            key = "quanpin.autocorrect_marker",
+            storage = "quanpin.autocorrect_marker",
+            title = "纠错候选加 * 标记",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.CANDIDATES,
+            section = "纠错",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.SEARCH
         ),
         SettingEntry(
             key = "statistics.enabled",
@@ -6048,7 +6168,10 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        ),
+        )
+    )
+
+    private fun chunk15(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "sync.auto_upload_minutes",
             storage = "sync.auto_upload_minutes",
@@ -6270,10 +6393,7 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        )
-    )
-
-    private fun chunk16(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "sync.webdav_password",
             storage = "",
@@ -6315,6 +6435,135 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
+        ),
+        SettingEntry(
+            key = "utility.date_time_menu",
+            storage = "utility.date_time_menu",
+            title = "日期菜单入口",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.CANDIDATES,
+            section = "混入内容",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.SEARCH
+        ),
+        SettingEntry(
+            key = "utility.quick_phrase_frequency",
+            storage = "utility.quick_phrase_frequency",
+            title = "快捷短语参与调频",
+            scope = SettingScope.ENGINE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.CANDIDATES,
+            section = "混入内容",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.SEARCH
+        ),
+        SettingEntry(
+            key = "voice_input.doubao_enable_ddc",
+            storage = "voice_input.doubao_enable_ddc",
+            title = "语义顺滑",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.VOICE,
+            section = "豆包",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.SEARCH
+        ),
+        SettingEntry(
+            key = "voice_input.doubao_enable_nonstream",
+            storage = "voice_input.doubao_enable_nonstream",
+            title = "二遍识别",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.VOICE,
+            section = "豆包",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.SEARCH
+        )
+    )
+
+    private fun chunk16(): List<SettingEntry> = listOf(
+        SettingEntry(
+            key = "voice_input.hotkey_ctrl_win",
+            storage = "voice_input.hotkey_ctrl_win",
+            title = "语音快捷键：Ctrl+Meta",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.HARDWARE,
+            section = "快捷键",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.SEARCH
+        ),
+        SettingEntry(
+            key = "voice_input.hotkey_rctrl_ralt",
+            storage = "voice_input.hotkey_rctrl_ralt",
+            title = "语音快捷键：右 Ctrl+右 Alt",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.HARDWARE,
+            section = "快捷键",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.SEARCH
+        ),
+        SettingEntry(
+            key = "voice_input.polish_thinking",
+            storage = "voice_input.polish_thinking",
+            title = "润色思考强度",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Choice(
+                names = listOf(
+                    "disabled",
+                    "low",
+                    "high",
+                    "max"
+                ),
+                values = listOf(
+                    "disabled",
+                    "low",
+                    "high",
+                    "max"
+                ),
+                labels = listOf(
+                    "关闭",
+                    "低",
+                    "高",
+                    "最高"
+                ),
+                default = "disabled",
+                prefixes = emptyList()
+            ),
+            page = SettingPage.VOICE,
+            section = "润色细节",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.SEARCH
         )
     )
 }
@@ -6360,7 +6609,7 @@ object SettingEnglish {
         "ai_assistant.candidate_position" to SettingNames(
             title = "AI candidate position",
             section = "AI suggestions",
-            summary = "",
+            summary = "End of the first page, or after the first candidate",
             synonyms = emptyList(),
             labels = listOf(
                 "End of the first page",
@@ -6371,8 +6620,8 @@ object SettingEnglish {
         ),
         "ai_assistant.enabled" to SettingNames(
             title = "AI suggestions",
-            section = "AI suggestions",
-            summary = "Send the pinyin and the text recently committed in this field to the chosen provider and add one candidate",
+            section = "Online candidates",
+            summary = "Sends pinyin and recent text to the AI for one more candidate",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -6392,27 +6641,27 @@ object SettingEnglish {
             notice = ""
         ),
         "ai_assistant.prompt_custom_1" to SettingNames(
-            title = "Custom AI prompt 1 (empty uses the built-in default)",
-            section = "AI prompts",
-            summary = "Leave empty to use the built-in prompt",
+            title = "AI prompt 1",
+            section = "AI suggestions",
+            summary = "Empty uses the built-in one",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
             notice = ""
         ),
         "ai_assistant.prompt_custom_2" to SettingNames(
-            title = "Custom AI prompt 2 (empty uses the built-in default)",
-            section = "AI prompts",
-            summary = "Leave empty to use the built-in prompt",
+            title = "AI prompt 2",
+            section = "AI suggestions",
+            summary = "Empty uses the built-in one",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
             notice = ""
         ),
         "ai_assistant.prompt_custom_3" to SettingNames(
-            title = "Custom AI prompt 3 (empty uses the built-in default)",
-            section = "AI prompts",
-            summary = "Leave empty to use the built-in prompt",
+            title = "AI prompt 3",
+            section = "AI suggestions",
+            summary = "Empty uses the built-in one",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -6420,8 +6669,8 @@ object SettingEnglish {
         ),
         "ai_assistant.prompt_id" to SettingNames(
             title = "AI prompt slot",
-            section = "AI prompts",
-            summary = "",
+            section = "AI suggestions",
+            summary = "Pick one of three slots",
             synonyms = emptyList(),
             labels = listOf(
                 "Slot 1",
@@ -6447,8 +6696,8 @@ object SettingEnglish {
         ),
         "aliyun_mt.secret_id" to SettingNames(
             title = "Alibaba Cloud AccessKey ID",
-            section = "Translation service credentials",
-            summary = "",
+            section = "Translation keys",
+            summary = "AccessKey ID from the console",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -6456,17 +6705,17 @@ object SettingEnglish {
         ),
         "aliyun_mt.secret_key" to SettingNames(
             title = "Alibaba Cloud AccessKey Secret",
-            section = "Translation service credentials",
-            summary = "",
+            section = "Translation keys",
+            summary = "AccessKey Secret, paired with the ID",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
             notice = ""
         ),
         "android.candidate_bar_height" to SettingNames(
-            title = "Candidate bar height percentage",
+            title = "Candidate bar height",
             section = "Candidate bar",
-            summary = "",
+            summary = "Taller or shorter, in percent",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "%",
@@ -6474,8 +6723,8 @@ object SettingEnglish {
         ),
         "android.candidate_swipe_paging" to SettingNames(
             title = "Swipe the candidate bar to page",
-            section = "Gestures",
-            summary = "",
+            section = "Keys and gestures",
+            summary = "Swipe the candidate bar to change pages",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -6483,8 +6732,8 @@ object SettingEnglish {
         ),
         "android.chinese_punctuation" to SettingNames(
             title = "Chinese punctuation",
-            section = "Punctuation and conversion",
-            summary = "",
+            section = "Typing preferences",
+            summary = "Full-width punctuation while typing Chinese",
             synonyms = listOf(
                 "English punctuation"
             ),
@@ -6494,8 +6743,8 @@ object SettingEnglish {
         ),
         "android.clipboard_limit" to SettingNames(
             title = "Clipboard history size",
-            section = "Clipboard",
-            summary = "",
+            section = "Clipboard and add-ons",
+            summary = "Most entries to keep",
             synonyms = emptyList(),
             labels = listOf(
                 "50 items",
@@ -6510,7 +6759,7 @@ object SettingEnglish {
         "android.expanded_grid_columns" to SettingNames(
             title = "Columns in the expanded grid",
             section = "Candidate bar",
-            summary = "",
+            summary = "Columns when all candidates are shown",
             synonyms = emptyList(),
             labels = listOf(
                 "3 columns",
@@ -6523,8 +6772,8 @@ object SettingEnglish {
         ),
         "android.full_width" to SettingNames(
             title = "Full-width characters",
-            section = "Punctuation and conversion",
-            summary = "",
+            section = "Punctuation and spacing",
+            summary = "Commit letters and digits full width",
             synonyms = listOf(
                 "half width"
             ),
@@ -6534,8 +6783,8 @@ object SettingEnglish {
         ),
         "android.fuzzy_rules" to SettingNames(
             title = "Fuzzy pinyin",
-            section = "Fuzzy pinyin",
-            summary = "",
+            section = "Typing preferences",
+            summary = "Type sounds you mix up, such as z and zh",
             synonyms = listOf(
                 "fuzzy matching"
             ),
@@ -6557,8 +6806,8 @@ object SettingEnglish {
         ),
         "android.grid_helpcode" to SettingNames(
             title = "Helpcode on the 9-key layout",
-            section = "9-key",
-            summary = "",
+            section = "Nine-key grid",
+            summary = "Filter by helpcode on the nine-key grid",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -6566,8 +6815,8 @@ object SettingEnglish {
         ),
         "android.handwriting_enabled" to SettingNames(
             title = "Handwriting input",
-            section = "Handwriting",
-            summary = "",
+            section = "Gestures and tools",
+            summary = "Adds handwriting to the menu",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -6579,7 +6828,7 @@ object SettingEnglish {
         "android.handwriting_language" to SettingNames(
             title = "Handwriting recognition language",
             section = "Handwriting",
-            summary = "",
+            summary = "Recognize Chinese or English",
             synonyms = emptyList(),
             labels = listOf(
                 "Simplified Chinese",
@@ -6589,9 +6838,9 @@ object SettingEnglish {
             notice = ""
         ),
         "android.handwriting_stroke_width" to SettingNames(
-            title = "Handwriting stroke width (dp)",
+            title = "Handwriting stroke thickness",
             section = "Handwriting",
-            summary = "",
+            summary = "Thickness of the drawn line",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "dp",
@@ -6599,8 +6848,8 @@ object SettingEnglish {
         ),
         "android.haptic_mode" to SettingNames(
             title = "Vibrate on key press",
-            section = "Keys and gestures",
-            summary = "",
+            section = "Key feedback",
+            summary = "Vibrate while typing",
             synonyms = listOf(
                 "vibration",
                 "haptics"
@@ -6615,8 +6864,8 @@ object SettingEnglish {
         ),
         "android.jianpin" to SettingNames(
             title = "Abbreviated and mixed pinyin",
-            section = "Pinyin",
-            summary = "nh → ni hao",
+            section = "Typing",
+            summary = "Initials alone give words, such as nh for ni hao",
             synonyms = listOf(
                 "initials"
             ),
@@ -6627,7 +6876,7 @@ object SettingEnglish {
         "android.keep_uppercase" to SettingNames(
             title = "Keep caps lock",
             section = "Keys and gestures",
-            summary = "Stay in capitals after Shift switches case",
+            summary = "Stay in capitals after one Shift press",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -6635,8 +6884,8 @@ object SettingEnglish {
         ),
         "android.key_border" to SettingNames(
             title = "Key borders",
-            section = "Keyboard theme",
-            summary = "Draw a border or shadow around keys; no effect with a custom skin",
+            section = "Theme",
+            summary = "Outline or shadow around keys",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -6644,17 +6893,17 @@ object SettingEnglish {
         ),
         "android.key_border_stroke" to SettingNames(
             title = "Outlined keys",
-            section = "Keyboard theme",
-            summary = "Use an outline instead of a shadow; no effect with a custom skin",
+            section = "Keys",
+            summary = "Draw a line instead of a shadow",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
             notice = ""
         ),
         "android.key_h_margin" to SettingNames(
-            title = "Horizontal key spacing (dp)",
-            section = "Keyboard theme",
-            summary = "",
+            title = "Key spacing, side to side",
+            section = "Keys",
+            summary = "Gap between keys in a row",
             synonyms = emptyList(),
             labels = listOf(
                 "0 dp",
@@ -6666,9 +6915,9 @@ object SettingEnglish {
             notice = ""
         ),
         "android.key_radius" to SettingNames(
-            title = "Key corner radius (dp)",
-            section = "Keyboard theme",
-            summary = "No effect with a custom skin",
+            title = "Key corner radius",
+            section = "Keys",
+            summary = "How rounded key corners are",
             synonyms = emptyList(),
             labels = listOf(
                 "0 dp",
@@ -6683,9 +6932,9 @@ object SettingEnglish {
             notice = ""
         ),
         "android.key_v_margin" to SettingNames(
-            title = "Vertical key spacing (dp)",
-            section = "Keyboard theme",
-            summary = "",
+            title = "Key spacing, up and down",
+            section = "Keys",
+            summary = "Gap between rows",
             synonyms = emptyList(),
             labels = listOf(
                 "0 dp",
@@ -6697,9 +6946,9 @@ object SettingEnglish {
             notice = ""
         ),
         "android.keyboard_height_percent" to SettingNames(
-            title = "Keyboard height percentage (0 is automatic)",
-            section = "Layout",
-            summary = "",
+            title = "Keyboard height",
+            section = "Keyboard",
+            summary = "Share of the screen the keyboard takes, 0 is automatic",
             synonyms = emptyList(),
             labels = listOf(
                 "Automatic",
@@ -6714,7 +6963,7 @@ object SettingEnglish {
         ),
         "android.keyboard_theme" to SettingNames(
             title = "Keyboard theme",
-            section = "Keyboard theme",
+            section = "Theme",
             summary = "A choice made under My skins comes first",
             synonyms = listOf(
                 "skin"
@@ -6743,8 +6992,8 @@ object SettingEnglish {
         ),
         "android.keyboard_type" to SettingNames(
             title = "Keyboard layout",
-            section = "Layout",
-            summary = "",
+            section = "Keyboard",
+            summary = "26 keys, nine keys, or 14 or 18 keys",
             synonyms = listOf(
                 "9-key",
                 "T9"
@@ -6759,9 +7008,9 @@ object SettingEnglish {
             notice = ""
         ),
         "android.learning" to SettingNames(
-            title = "Learn from choices and save to the user dictionary",
-            section = "Learning",
-            summary = "",
+            title = "Remember frequent words",
+            section = "Typing",
+            summary = "Moves frequent words forward and saves new ones",
             synonyms = listOf(
                 "ranking",
                 "memory"
@@ -6773,7 +7022,7 @@ object SettingEnglish {
         "android.long_press_delay" to SettingNames(
             title = "Long press delay",
             section = "Keys and gestures",
-            summary = "",
+            summary = "How long counts as a long press",
             synonyms = emptyList(),
             labels = listOf(
                 "150 ms",
@@ -6787,8 +7036,8 @@ object SettingEnglish {
         ),
         "android.nine_key_english" to SettingNames(
             title = "English on the 9-key layout",
-            section = "Mixed candidates",
-            summary = "",
+            section = "Mixed-in content",
+            summary = "Also offer English words on the nine-key grid",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -6796,8 +7045,8 @@ object SettingEnglish {
         ),
         "android.nine_key_precise" to SettingNames(
             title = "Exact spelling on the 9-key layout",
-            section = "9-key",
-            summary = "",
+            section = "Nine-key grid",
+            summary = "Pick the letter each digit stands for",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -6805,8 +7054,8 @@ object SettingEnglish {
         ),
         "android.popup_on_key_press" to SettingNames(
             title = "Popup on key press",
-            section = "Keys and gestures",
-            summary = "Show a preview above the key while it is pressed",
+            section = "Key feedback",
+            summary = "Shows an enlarged letter above the key",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -6814,17 +7063,17 @@ object SettingEnglish {
         ),
         "android.quanpin_helpcode_strict" to SettingNames(
             title = "Strict helpcode filtering on the 9-key layout",
-            section = "9-key",
-            summary = "",
+            section = "Nine-key grid",
+            summary = "Keep only exact helpcode matches",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
             notice = ""
         ),
         "android.show_candidate_comment" to SettingNames(
-            title = "Show candidate notes",
+            title = "Pinyin under candidates",
             section = "Candidate bar",
-            summary = "Show the source, helpcode and other notes under candidates",
+            summary = "Other notes follow their own switches",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -6835,8 +7084,8 @@ object SettingEnglish {
     private fun chunk2(): List<Pair<String, SettingNames>> = listOf(
         "android.sound_mode" to SettingNames(
             title = "Sound on key press",
-            section = "Keys and gestures",
-            summary = "",
+            section = "Key feedback",
+            summary = "Play a sound while typing",
             synonyms = listOf(
                 "sound"
             ),
@@ -6850,8 +7099,8 @@ object SettingEnglish {
         ),
         "android.sound_volume" to SettingNames(
             title = "Key sound volume",
-            section = "Keys and gestures",
-            summary = "",
+            section = "Key feedback",
+            summary = "0 follows the system",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -6868,8 +7117,8 @@ object SettingEnglish {
         ),
         "android.swipe_symbol_direction" to SettingNames(
             title = "Swipe on letter keys for symbols",
-            section = "Keys and gestures",
-            summary = "",
+            section = "Gestures and tools",
+            summary = "Which swipe on a letter key types its symbol",
             synonyms = listOf(
                 "corner symbols"
             ),
@@ -6882,18 +7131,18 @@ object SettingEnglish {
             notice = ""
         ),
         "android.theme_auto" to SettingNames(
-            title = "Use system colors",
+            title = "Colors from wallpaper",
             section = "Theme",
-            summary = "Take colors from the wallpaper (Material You)",
+            summary = "Colors the keyboard from the wallpaper",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
             notice = ""
         ),
         "android.theme_seed" to SettingNames(
-            title = "Accent color (ARGB)",
+            title = "Accent color",
             section = "Theme",
-            summary = "",
+            summary = "Used when wallpaper colors are off",
             synonyms = listOf(
                 "color",
                 "palette"
@@ -6913,8 +7162,8 @@ object SettingEnglish {
         ),
         "android.uppercase_literal" to SettingNames(
             title = "Keep input that starts with a capital",
-            section = "Pinyin",
-            summary = "",
+            section = "Sentences and completion",
+            summary = "A leading capital keeps the letters as typed first",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -6922,8 +7171,8 @@ object SettingEnglish {
         ),
         "android.vibrate_amplitude" to SettingNames(
             title = "Vibration strength",
-            section = "Keys and gestures",
-            summary = "",
+            section = "Key feedback",
+            summary = "How strong the vibration is",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -6931,7 +7180,7 @@ object SettingEnglish {
         ),
         "android.vibrate_long_ms" to SettingNames(
             title = "Long press vibration length",
-            section = "Keys and gestures",
+            section = "Key feedback",
             summary = "",
             synonyms = emptyList(),
             labels = emptyList(),
@@ -6940,8 +7189,8 @@ object SettingEnglish {
         ),
         "android.vibrate_ms" to SettingNames(
             title = "Key press vibration length",
-            section = "Keys and gestures",
-            summary = "",
+            section = "Key feedback",
+            summary = "0 follows the system",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = " ms",
@@ -6950,7 +7199,7 @@ object SettingEnglish {
         "appearance.cand_text_color" to SettingNames(
             title = "Candidate text color",
             section = "Candidate bar",
-            summary = "",
+            summary = "Color of candidate text",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -6958,7 +7207,7 @@ object SettingEnglish {
         ),
         "appearance.candidate_ai_badge_style" to SettingNames(
             title = "AI candidate badge",
-            section = "Candidates",
+            section = "Candidate bar",
             summary = "",
             synonyms = emptyList(),
             labels = listOf(
@@ -6969,18 +7218,18 @@ object SettingEnglish {
             notice = ""
         ),
         "appearance.candidate_window_preedit_shuangpin_quanpin" to SettingNames(
-            title = "Show full pinyin in the preedit bar",
+            title = "Full pinyin on candidate bar",
             section = "Candidate bar",
-            summary = "",
+            summary = "Show full pinyin in double pinyin",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
             notice = ""
         ),
         "appearance.candidate_window_preedit_style" to SettingNames(
-            title = "Preedit in the candidate bar",
+            title = "Pinyin on candidate bar",
             section = "Candidate bar",
-            summary = "",
+            summary = "Whether pinyin shows above the candidates",
             synonyms = emptyList(),
             labels = listOf(
                 "Show pinyin",
@@ -6992,7 +7241,7 @@ object SettingEnglish {
         "appearance.english_font" to SettingNames(
             title = "English font",
             section = "Fonts",
-            summary = "",
+            summary = "Empty follows the Chinese font",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7001,7 +7250,7 @@ object SettingEnglish {
         "appearance.first_candidate_background" to SettingNames(
             title = "Highlight behind the selected candidate",
             section = "Candidate bar",
-            summary = "",
+            summary = "Shade behind the first candidate",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7019,16 +7268,16 @@ object SettingEnglish {
         "appearance.font" to SettingNames(
             title = "Chinese font",
             section = "Fonts",
-            summary = "",
+            summary = "Use a system or imported font",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
             notice = ""
         ),
         "appearance.font_size" to SettingNames(
-            title = "Candidate font size (sp)",
-            section = "Candidate bar",
-            summary = "",
+            title = "Candidate text size",
+            section = "Text",
+            summary = "Text size of candidates",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "sp",
@@ -7036,8 +7285,8 @@ object SettingEnglish {
         ),
         "appearance.settings_traditional" to SettingNames(
             title = "Traditional Chinese in settings",
-            section = "Settings screen",
-            summary = "",
+            section = "Theme",
+            summary = "Show settings screens in traditional characters",
             synonyms = listOf(
                 "traditional"
             ),
@@ -7051,7 +7300,7 @@ object SettingEnglish {
         "appearance.theme_mode" to SettingNames(
             title = "Theme mode",
             section = "Theme",
-            summary = "",
+            summary = "Follow the system, or stay light or dark",
             synonyms = listOf(
                 "dark mode",
                 "night"
@@ -7065,9 +7314,9 @@ object SettingEnglish {
             notice = ""
         ),
         "appearance.theme_settings" to SettingNames(
-            title = "Settings screen theme",
+            title = "Settings light or dark",
             section = "Theme",
-            summary = "",
+            summary = "Only changes the settings screens",
             synonyms = emptyList(),
             labels = listOf(
                 "Follow theme",
@@ -7078,9 +7327,9 @@ object SettingEnglish {
             notice = ""
         ),
         "appearance.tsf_preedit_style" to SettingNames(
-            title = "Inline preedit",
-            section = "Candidate bar",
-            summary = "",
+            title = "Pinyin in the text field",
+            section = "Text",
+            summary = "What the text field shows before you pick",
             synonyms = emptyList(),
             labels = listOf(
                 "Typed keys",
@@ -7092,17 +7341,17 @@ object SettingEnglish {
         ),
         "association.context_candidate_rerank" to SettingNames(
             title = "Rank candidates by preceding text",
-            section = "Pinyin",
-            summary = "An on-device neural model reorders dictionary candidates using the text already typed",
+            section = "Sentences and completion",
+            summary = "Reorders candidates by what you just typed",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
             notice = ""
         ),
         "association.prefix_completion" to SettingNames(
-            title = "Complete long words",
-            section = "Pinyin",
-            summary = "",
+            title = "Long word completion",
+            section = "Sentences and completion",
+            summary = "Part of a long word offers the whole word",
             synonyms = listOf(
                 "predictions"
             ),
@@ -7112,17 +7361,17 @@ object SettingEnglish {
         ),
         "association.prefix_completion_min_chars" to SettingNames(
             title = "Characters before completing long words",
-            section = "Sentences and predictions",
-            summary = "",
+            section = "Sentences and completion",
+            summary = "Complete only words at least this long",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = " characters",
             notice = ""
         ),
         "association.sentence_neural_keyboard" to SettingNames(
-            title = "Neural sentence ranking",
-            section = "Pinyin",
-            summary = "Let an on-device neural model pick among the sentences",
+            title = "Smart sentences",
+            section = "Sentences and completion",
+            summary = "An on-device model picks a smoother sentence",
             synonyms = listOf(
                 "sentence"
             ),
@@ -7132,7 +7381,7 @@ object SettingEnglish {
         ),
         "association.sentence_show_next_on_duplicate" to SettingNames(
             title = "Show the next sentence when one repeats",
-            section = "Pinyin",
+            section = "Sentences and completion",
             summary = "Offer a different sentence when it matches an existing candidate",
             synonyms = emptyList(),
             labels = emptyList(),
@@ -7141,7 +7390,7 @@ object SettingEnglish {
         ),
         "association.sentence_source_badge" to SettingNames(
             title = "Mark sentence candidates",
-            section = "Pinyin",
+            section = "Sentences and completion",
             summary = "Show where a sentence candidate came from",
             synonyms = emptyList(),
             labels = emptyList(),
@@ -7149,9 +7398,9 @@ object SettingEnglish {
             notice = ""
         ),
         "association.sentence_wordlattice" to SettingNames(
-            title = "Sentence input (word lattice)",
-            section = "Pinyin",
-            summary = "",
+            title = "Sentence input",
+            section = "Sentences and completion",
+            summary = "Type a whole sentence at once",
             synonyms = listOf(
                 "sentence"
             ),
@@ -7161,8 +7410,8 @@ object SettingEnglish {
         ),
         "bilibili_translate.model" to SettingNames(
             title = "Bilibili translation model",
-            section = "Translation service credentials",
-            summary = "",
+            section = "Translation",
+            summary = "Larger is slower",
             synonyms = emptyList(),
             labels = listOf(
                 "Index-Translate-2B",
@@ -7174,8 +7423,8 @@ object SettingEnglish {
         ),
         "custom_translation.api_key" to SettingNames(
             title = "Self-hosted translation key",
-            section = "Translation service credentials",
-            summary = "",
+            section = "Translation keys",
+            summary = "Leave empty if the service needs none",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7183,8 +7432,8 @@ object SettingEnglish {
         ),
         "custom_translation.endpoint" to SettingNames(
             title = "Self-hosted translation endpoint",
-            section = "Translation service credentials",
-            summary = "",
+            section = "Translation keys",
+            summary = "Your own translation service",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7193,7 +7442,7 @@ object SettingEnglish {
         "frequency_adjustment.japanese_mode" to SettingNames(
             title = "Japanese ranking adjustment",
             section = "Learning",
-            summary = "How far a picked Japanese word moves up next time",
+            summary = "How far a picked Japanese word moves up",
             synonyms = emptyList(),
             labels = listOf(
                 "Off",
@@ -7215,7 +7464,7 @@ object SettingEnglish {
             notice = ""
         ),
         "frequency_adjustment.mode" to SettingNames(
-            title = "Ranking adjustment for pinyin, Zhuyin and English",
+            title = "How common words move up",
             section = "Learning",
             summary = "How far a picked word moves up next time. Off: no change; Move to top: first place; Halve the rank: half the position; Linear: forward by the step; One step forward: up one place, words further back jump to fifth",
             synonyms = emptyList(),
@@ -7230,9 +7479,9 @@ object SettingEnglish {
             notice = ""
         ),
         "frequency_adjustment.trigger_count" to SettingNames(
-            title = "Picks before moving",
+            title = "Picks before moving up",
             section = "Learning",
-            summary = "A word moves up only after it has been picked this many times",
+            summary = "A word moves up after this many picks",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = " times",
@@ -7241,7 +7490,7 @@ object SettingEnglish {
         "frequency_adjustment.wubi_mode" to SettingNames(
             title = "Wubi ranking adjustment",
             section = "Learning",
-            summary = "Off by default, so Wubi candidates keep the code table order",
+            summary = "Off by default, keeping code table order",
             synonyms = emptyList(),
             labels = listOf(
                 "Off",
@@ -7255,8 +7504,8 @@ object SettingEnglish {
         ),
         "general.candidate_arrow_navigation" to SettingNames(
             title = "Arrow keys move between candidates",
-            section = "Candidate selection and paging",
-            summary = "",
+            section = "Picking and paging",
+            summary = "Move the highlight with arrow keys",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7264,8 +7513,8 @@ object SettingEnglish {
         ),
         "general.candidate_translation_phonetics" to SettingNames(
             title = "Phonetics on translations of Chinese candidates",
-            section = "Translation display",
-            summary = "",
+            section = "Translation",
+            summary = "Phonetics after the English of a Chinese word",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7276,7 +7525,7 @@ object SettingEnglish {
     private fun chunk4(): List<Pair<String, SettingNames>> = listOf(
         "general.candidate_translation_show_pos" to SettingNames(
             title = "Part of speech on translations of Chinese candidates",
-            section = "Translation display",
+            section = "Translation",
             summary = "Only affects translations that carry a part of speech, such as custom and online ones and a few built-in common words; other built-in glosses have none",
             synonyms = emptyList(),
             labels = emptyList(),
@@ -7285,8 +7534,8 @@ object SettingEnglish {
         ),
         "general.candidate_translation_single_sense" to SettingNames(
             title = "Only the first sense for Chinese candidates",
-            section = "Translation display",
-            summary = "",
+            section = "Translation",
+            summary = "Show only the first meaning",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7295,7 +7544,7 @@ object SettingEnglish {
         "general.candidate_translations" to SettingNames(
             title = "Translations of Chinese candidates",
             section = "Candidate translation",
-            summary = "",
+            summary = "Show translations beside Chinese candidates",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7303,17 +7552,17 @@ object SettingEnglish {
         ),
         "general.cloud_candidates" to SettingNames(
             title = "Cloud candidates",
-            section = "Cloud candidates",
-            summary = "Send the current pinyin or romaji to Google Input Tools and add one candidate",
+            section = "Online candidates",
+            summary = "Sends pinyin to Google for one more candidate",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
             notice = "The pinyin or romaji of the current composition is sent to the Google Input Tools endpoint."
         ),
         "general.cn_en_mixed_input" to SettingNames(
-            title = "English in Chinese candidates",
-            section = "Mixed candidates",
-            summary = "",
+            title = "English while typing Chinese",
+            section = "What candidates include",
+            summary = "Offers English words that match the pinyin",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7321,8 +7570,8 @@ object SettingEnglish {
         ),
         "general.cn_en_mixed_input_first_page_count" to SettingNames(
             title = "English candidates on the first page",
-            section = "Mixed candidates",
-            summary = "",
+            section = "Mixed-in content",
+            summary = "Most English words on the first page",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7330,8 +7579,8 @@ object SettingEnglish {
         ),
         "general.cn_en_mixed_input_min_chars" to SettingNames(
             title = "Minimum letters for English candidates",
-            section = "Mixed candidates",
-            summary = "How many letters before English words are completed",
+            section = "Mixed-in content",
+            summary = "Letters needed before English words are offered",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7339,8 +7588,8 @@ object SettingEnglish {
         ),
         "general.emoji_mixed_input" to SettingNames(
             title = "Emoji in candidates",
-            section = "Mixed candidates",
-            summary = "",
+            section = "What candidates include",
+            summary = "Emoji appear among candidates",
             synonyms = listOf(
                 "smiley"
             ),
@@ -7350,8 +7599,8 @@ object SettingEnglish {
         ),
         "general.english_candidate_phonetics" to SettingNames(
             title = "Phonetics on English candidates",
-            section = "Translation display",
-            summary = "",
+            section = "Translation",
+            summary = "Show phonetics for English candidates",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7359,7 +7608,7 @@ object SettingEnglish {
         ),
         "general.english_candidate_translation_show_pos" to SettingNames(
             title = "Part of speech on English candidate glosses",
-            section = "Translation display",
+            section = "Translation",
             summary = "Only affects translations that carry a part of speech, such as custom and online ones; built-in glosses have none",
             synonyms = emptyList(),
             labels = emptyList(),
@@ -7368,8 +7617,8 @@ object SettingEnglish {
         ),
         "general.english_candidate_translation_single_sense" to SettingNames(
             title = "Only the first sense for English candidates",
-            section = "Translation display",
-            summary = "",
+            section = "Translation",
+            summary = "Show only the first meaning",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7378,7 +7627,7 @@ object SettingEnglish {
         "general.english_candidate_translations" to SettingNames(
             title = "Glosses for English candidates",
             section = "Candidate translation",
-            summary = "",
+            summary = "Show meanings beside English candidates",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7386,8 +7635,8 @@ object SettingEnglish {
         ),
         "general.kaomoji_mixed_input" to SettingNames(
             title = "Kaomoji in candidates",
-            section = "Mixed candidates",
-            summary = "",
+            section = "Mixed-in content",
+            summary = "Kaomoji appear among candidates",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7395,8 +7644,8 @@ object SettingEnglish {
         ),
         "general.paging_brackets" to SettingNames(
             title = "Page with [ and ]",
-            section = "Candidate selection and paging",
-            summary = "",
+            section = "Picking and paging",
+            summary = "Turn pages with [ and ]",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7404,8 +7653,8 @@ object SettingEnglish {
         ),
         "general.paging_comma_period" to SettingNames(
             title = "Page with comma and period",
-            section = "Candidate selection and paging",
-            summary = "",
+            section = "Common keys",
+            summary = "Turn candidate pages with , and .",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7413,8 +7662,8 @@ object SettingEnglish {
         ),
         "general.paging_minus_equal" to SettingNames(
             title = "Page with minus and equals",
-            section = "Candidate selection and paging",
-            summary = "",
+            section = "Common keys",
+            summary = "Turn candidate pages with - and =",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7422,8 +7671,8 @@ object SettingEnglish {
         ),
         "general.paging_page_up_down" to SettingNames(
             title = "Page with PageUp and PageDown",
-            section = "Candidate selection and paging",
-            summary = "",
+            section = "Picking and paging",
+            summary = "Turn pages with the page keys",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7431,8 +7680,8 @@ object SettingEnglish {
         ),
         "general.paging_tab" to SettingNames(
             title = "Page with Tab",
-            section = "Candidate selection and paging",
-            summary = "",
+            section = "Picking and paging",
+            summary = "Turn pages with Tab",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7440,8 +7689,8 @@ object SettingEnglish {
         ),
         "general.symbol_mixed_input" to SettingNames(
             title = "Symbols in candidates",
-            section = "Mixing",
-            summary = "",
+            section = "Mixed-in content",
+            summary = "Symbols appear among candidates",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7498,7 +7747,7 @@ object SettingEnglish {
         "helpcode.quanpin_helpcode" to SettingNames(
             title = "Full pinyin helpcode",
             section = "Helpcode",
-            summary = "",
+            summary = "Type shape codes after pinyin to filter",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7507,7 +7756,7 @@ object SettingEnglish {
         "helpcode.show_qp_helpcode_in_candidate_window" to SettingNames(
             title = "Show helpcodes on full pinyin candidates",
             section = "Helpcode",
-            summary = "",
+            summary = "Show helpcodes beside candidates",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7516,7 +7765,7 @@ object SettingEnglish {
         "helpcode.show_sp_helpcode_in_candidate_window" to SettingNames(
             title = "Show helpcodes on double pinyin candidates",
             section = "Helpcode",
-            summary = "",
+            summary = "Show helpcodes beside candidates",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7525,7 +7774,7 @@ object SettingEnglish {
         "helpcode.shuangpin_direct_helpcode" to SettingNames(
             title = "Direct helpcode for double pinyin",
             section = "Helpcode",
-            summary = "",
+            summary = "Type a helpcode after every syllable",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7534,7 +7783,7 @@ object SettingEnglish {
         "helpcode.shuangpin_direct_helpcode_end_trigger" to SettingNames(
             title = "Direct helpcode at the end of input",
             section = "Helpcode",
-            summary = "",
+            summary = "Lead keys also work at the end of a sentence",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7543,7 +7792,7 @@ object SettingEnglish {
         "helpcode.shuangpin_direct_helpcode_slash" to SettingNames(
             title = "Slash ends a two-letter helpcode",
             section = "Helpcode",
-            summary = "",
+            summary = "Use / to end a two-letter helpcode",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7552,7 +7801,7 @@ object SettingEnglish {
         "helpcode.shuangpin_direct_helpcode_uppercase" to SettingNames(
             title = "Capital ends a two-letter helpcode",
             section = "Helpcode",
-            summary = "",
+            summary = "A capital second letter ends the code",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7561,7 +7810,7 @@ object SettingEnglish {
         "helpcode.shuangpin_helpcode" to SettingNames(
             title = "Double pinyin trailing helpcode",
             section = "Helpcode",
-            summary = "Type a helpcode after the double pinyin to filter candidates",
+            summary = "Type shape codes after double pinyin to filter",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7570,7 +7819,7 @@ object SettingEnglish {
         "helpcode.shuangpin_helpcode_direct" to SettingNames(
             title = "Trailing helpcode right after the syllable",
             section = "Helpcode",
-            summary = "",
+            summary = "Type the helpcode straight on, without a lead key",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7579,7 +7828,7 @@ object SettingEnglish {
         "helpcode.shuangpin_helpcode_trigger_backtick" to SettingNames(
             title = "Backtick starts a trailing helpcode",
             section = "Helpcode",
-            summary = "",
+            summary = "Press ` to start the final helpcode",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7588,7 +7837,7 @@ object SettingEnglish {
         "helpcode.shuangpin_helpcode_trigger_semicolon" to SettingNames(
             title = "Semicolon starts a trailing helpcode",
             section = "Helpcode",
-            summary = "",
+            summary = "Press semicolon to start the final helpcode",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7597,7 +7846,7 @@ object SettingEnglish {
         "helpcode.shuangpin_helpcode_trigger_uppercase" to SettingNames(
             title = "Capital starts a trailing helpcode",
             section = "Helpcode",
-            summary = "",
+            summary = "Type a capital to start the final helpcode",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7606,7 +7855,7 @@ object SettingEnglish {
         "helpcode.shuangpin_mid_sentence_helpcode" to SettingNames(
             title = "Mid-sentence helpcode for double pinyin",
             section = "Helpcode",
-            summary = "",
+            summary = "Helpcodes for characters inside a long sentence",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7615,7 +7864,7 @@ object SettingEnglish {
         "helpcode.shuangpin_mid_sentence_helpcode_backtick" to SettingNames(
             title = "Backtick starts a mid-sentence helpcode",
             section = "Helpcode",
-            summary = "",
+            summary = "Press ` to start a mid-sentence helpcode",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7624,7 +7873,7 @@ object SettingEnglish {
         "helpcode.shuangpin_mid_sentence_helpcode_semicolon" to SettingNames(
             title = "Semicolon starts a mid-sentence helpcode",
             section = "Helpcode",
-            summary = "",
+            summary = "Press semicolon to start a mid-sentence helpcode",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7633,7 +7882,7 @@ object SettingEnglish {
         "helpcode.shuangpin_mid_sentence_helpcode_uppercase" to SettingNames(
             title = "Capital starts a mid-sentence helpcode",
             section = "Helpcode",
-            summary = "",
+            summary = "Type a capital to start a mid-sentence helpcode",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7644,8 +7893,8 @@ object SettingEnglish {
     private fun chunk6(): List<Pair<String, SettingNames>> = listOf(
         "input.character_set" to SettingNames(
             title = "Traditional Chinese output",
-            section = "Punctuation and conversion",
-            summary = "",
+            section = "Typing preferences",
+            summary = "Commit simplified or traditional characters",
             synonyms = listOf(
                 "simplified",
                 "traditional"
@@ -7659,8 +7908,8 @@ object SettingEnglish {
         ),
         "input.chinese_ascii_spacing" to SettingNames(
             title = "Add spaces between Chinese and English",
-            section = "Punctuation and conversion",
-            summary = "Add a space between Chinese and letters or digits when committing",
+            section = "Punctuation and spacing",
+            summary = "Adds spaces between Chinese and letters or digits",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7668,8 +7917,8 @@ object SettingEnglish {
         ),
         "input.chinese_ascii_spacing_within_word" to SettingNames(
             title = "Also add spaces inside a word",
-            section = "Punctuation and conversion",
-            summary = "Add the space between Chinese and English within one dictionary entry too",
+            section = "Punctuation and spacing",
+            summary = "Also inside a single word",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7677,8 +7926,8 @@ object SettingEnglish {
         ),
         "input.default_ime_mode" to SettingNames(
             title = "Default language",
-            section = "Input scheme",
-            summary = "",
+            section = "Typing scheme",
+            summary = "Chinese or English when the keyboard appears",
             synonyms = emptyList(),
             labels = listOf(
                 "Chinese",
@@ -7688,9 +7937,9 @@ object SettingEnglish {
             notice = ""
         ),
         "input.discard_spelling_on_blur" to SettingNames(
-            title = "Discard unfinished pinyin when leaving a text field",
-            section = "Input scheme",
-            summary = "Switching to another keyboard keeps what is already shown",
+            title = "Drop pinyin on leaving",
+            section = "Typing scheme",
+            summary = "Deletes unpicked pinyin when you leave a field. Text already shown stays if you switch keyboards",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7699,7 +7948,7 @@ object SettingEnglish {
         "input.english_commit_with_space" to SettingNames(
             title = "Add a space after an English word",
             section = "English",
-            summary = "",
+            summary = "Adds a space after a picked English word",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7708,7 +7957,7 @@ object SettingEnglish {
         "input.enter_learns_english_word" to SettingNames(
             title = "Learn English words committed with Enter",
             section = "English",
-            summary = "",
+            summary = "Remembers English words committed with Enter",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7716,8 +7965,8 @@ object SettingEnglish {
         ),
         "input.enumeration_comma_backslash" to SettingNames(
             title = "Backslash types an enumeration comma",
-            section = "Punctuation and conversion",
-            summary = "",
+            section = "Punctuation and spacing",
+            summary = "Backslash types the enumeration comma in Chinese",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7725,8 +7974,8 @@ object SettingEnglish {
         ),
         "input.enumeration_comma_slash" to SettingNames(
             title = "Slash types an enumeration comma",
-            section = "Punctuation and conversion",
-            summary = "",
+            section = "Punctuation and spacing",
+            summary = "Slash types the enumeration comma in Chinese",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7734,8 +7983,8 @@ object SettingEnglish {
         ),
         "input.ime_mode_scope" to SettingNames(
             title = "Remember Chinese or English",
-            section = "Input scheme",
-            summary = "",
+            section = "Typing scheme",
+            summary = "Remember per app, or share across apps",
             synonyms = emptyList(),
             labels = listOf(
                 "Per app",
@@ -7758,9 +8007,9 @@ object SettingEnglish {
             notice = ""
         ),
         "input.japanese_edit_by_kana" to SettingNames(
-            title = "Edit Japanese by kana",
+            title = "Delete kana by kana",
             section = "Japanese",
-            summary = "Backspace and cursor movement work kana by kana",
+            summary = "Backspace and cursor move one kana at a time",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7782,7 +8031,7 @@ object SettingEnglish {
         "input.japanese_schema" to SettingNames(
             title = "Japanese input method",
             section = "Japanese",
-            summary = "",
+            summary = "Romaji or JIS kana",
             synonyms = emptyList(),
             labels = listOf(
                 "Romaji",
@@ -7793,8 +8042,8 @@ object SettingEnglish {
         ),
         "input.mode" to SettingNames(
             title = "Japanese romaji input",
-            section = "Input scheme",
-            summary = "Kanji candidates need the Japanese dictionary; without it only kana",
+            section = "Japanese",
+            summary = "Type romaji to get Japanese",
             synonyms = emptyList(),
             labels = listOf(
                 "Chinese",
@@ -7805,8 +8054,8 @@ object SettingEnglish {
         ),
         "input.paired_punctuation" to SettingNames(
             title = "Complete paired punctuation",
-            section = "Punctuation and conversion",
-            summary = "",
+            section = "Punctuation and spacing",
+            summary = "Adds the closing quote or bracket",
             synonyms = listOf(
                 "brackets",
                 "quotes"
@@ -7817,8 +8066,8 @@ object SettingEnglish {
         ),
         "input.punctuation_lock" to SettingNames(
             title = "Punctuation lock",
-            section = "Punctuation and conversion",
-            summary = "",
+            section = "Punctuation and spacing",
+            summary = "Keep punctuation when switching languages",
             synonyms = emptyList(),
             labels = listOf(
                 "Follow language",
@@ -7830,8 +8079,8 @@ object SettingEnglish {
         ),
         "input.quanpin_quote_selects_third" to SettingNames(
             title = "Apostrophe picks the third candidate in full pinyin",
-            section = "Candidate selection and paging",
-            summary = "",
+            section = "Picking and paging",
+            summary = "In full pinyin, ' picks the third",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7839,8 +8088,8 @@ object SettingEnglish {
         ),
         "input.schema" to SettingNames(
             title = "Chinese input scheme",
-            section = "Input scheme",
-            summary = "The Chinese scheme on the 26-key layout",
+            section = "Typing scheme",
+            summary = "Full pinyin, double pinyin, Wubi or Zhuyin",
             synonyms = emptyList(),
             labels = listOf(
                 "Full pinyin",
@@ -7853,8 +8102,8 @@ object SettingEnglish {
         ),
         "input.second_third_ctrl" to SettingNames(
             title = "Ctrl picks the second and third candidates",
-            section = "Candidate selection and paging",
-            summary = "",
+            section = "Picking and paging",
+            summary = "Left or right Ctrl picks the second or third",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7865,8 +8114,8 @@ object SettingEnglish {
     private fun chunk7(): List<Pair<String, SettingNames>> = listOf(
         "input.second_third_semicolon_quote" to SettingNames(
             title = "Semicolon and apostrophe pick the second and third candidates",
-            section = "Candidate selection and paging",
-            summary = "",
+            section = "Picking and paging",
+            summary = "; picks the second, ' the third",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7874,17 +8123,17 @@ object SettingEnglish {
         ),
         "input.second_third_shift" to SettingNames(
             title = "Shift picks the second and third candidates",
-            section = "Candidate selection and paging",
-            summary = "",
+            section = "Picking and paging",
+            summary = "Left or right Shift picks the second or third",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
             notice = ""
         ),
         "input.shuangpin_preedit_mode" to SettingNames(
-            title = "Double pinyin preedit",
-            section = "Input scheme",
-            summary = "",
+            title = "Double pinyin spelling",
+            section = "Typing scheme",
+            summary = "Show the keys you pressed, or full pinyin",
             synonyms = emptyList(),
             labels = listOf(
                 "Keys typed",
@@ -7895,8 +8144,8 @@ object SettingEnglish {
         ),
         "input.shuangpin_schema" to SettingNames(
             title = "Double pinyin scheme",
-            section = "Input scheme",
-            summary = "",
+            section = "Typing scheme",
+            summary = "The double pinyin layout you know",
             synonyms = emptyList(),
             labels = listOf(
                 "Xiaohe",
@@ -7914,8 +8163,8 @@ object SettingEnglish {
         ),
         "input.smart_punctuation" to SettingNames(
             title = "Smart punctuation",
-            section = "Punctuation and conversion",
-            summary = "Choose Chinese or English punctuation from the context",
+            section = "Punctuation and spacing",
+            summary = "Choose Chinese or English marks from what precedes",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7923,8 +8172,8 @@ object SettingEnglish {
         ),
         "input.smart_punctuation_direct_digit" to SettingNames(
             title = "English punctuation after digits",
-            section = "Punctuation and conversion",
-            summary = "Type English punctuation right after a digit",
+            section = "Punctuation and spacing",
+            summary = "English marks right after a digit",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7932,8 +8181,8 @@ object SettingEnglish {
         ),
         "input.smart_punctuation_direct_letter" to SettingNames(
             title = "English punctuation after letters",
-            section = "Punctuation and conversion",
-            summary = "Type English punctuation right after a letter",
+            section = "Punctuation and spacing",
+            summary = "English marks right after a letter",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7941,8 +8190,8 @@ object SettingEnglish {
         ),
         "input.smart_punctuation_repeat_to_chinese" to SettingNames(
             title = "Repeat a key for Chinese punctuation",
-            section = "Punctuation and conversion",
-            summary = "Press the same punctuation key again to get the Chinese mark",
+            section = "Punctuation and spacing",
+            summary = "Press the same key twice for the Chinese mark",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7950,7 +8199,7 @@ object SettingEnglish {
         ),
         "input.smart_punctuation_space_convert" to SettingNames(
             title = "Space turns Chinese punctuation into English",
-            section = "Punctuation and conversion",
+            section = "Punctuation and spacing",
             summary = "Pressing space after a Chinese mark changes it to the English one",
             synonyms = emptyList(),
             labels = emptyList(),
@@ -7959,8 +8208,8 @@ object SettingEnglish {
         ),
         "input.word_to_character" to SettingNames(
             title = "Pick a character from a word",
-            section = "Candidate selection and paging",
-            summary = "",
+            section = "Picking and paging",
+            summary = "Commit only the first or last character of a word",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7968,8 +8217,8 @@ object SettingEnglish {
         ),
         "input.word_to_character_keys" to SettingNames(
             title = "Keys for picking a character",
-            section = "Candidate selection and paging",
-            summary = "",
+            section = "Picking and paging",
+            summary = "Brackets, or minus and equals",
             synonyms = emptyList(),
             labels = listOf(
                 "[ and ]",
@@ -7980,8 +8229,8 @@ object SettingEnglish {
         ),
         "input.wubi_code_hint" to SettingNames(
             title = "Wubi code hints",
-            section = "Input scheme",
-            summary = "",
+            section = "Wubi",
+            summary = "Shows Wubi codes on candidates in mixed input",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7989,8 +8238,8 @@ object SettingEnglish {
         ),
         "input.wubi_fifth_code_top_commit" to SettingNames(
             title = "Fifth key commits the first candidate",
-            section = "Input scheme",
-            summary = "",
+            section = "Wubi",
+            summary = "The fifth code commits the first candidate",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -7998,8 +8247,8 @@ object SettingEnglish {
         ),
         "input.wubi_four_code_auto_commit" to SettingNames(
             title = "Commit a unique four-key code",
-            section = "Input scheme",
-            summary = "",
+            section = "Wubi",
+            summary = "Commits when four codes match one character",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8007,8 +8256,8 @@ object SettingEnglish {
         ),
         "input.wubi_mixed_pinyin" to SettingNames(
             title = "Mix pinyin into Wubi",
-            section = "Input scheme",
-            summary = "",
+            section = "Wubi",
+            summary = "Type pinyin when you cannot split a character",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8016,8 +8265,8 @@ object SettingEnglish {
         ),
         "input.wubi_schema" to SettingNames(
             title = "Wubi version",
-            section = "Input scheme",
-            summary = "",
+            section = "Typing scheme",
+            summary = "86, 98 or New Century",
             synonyms = emptyList(),
             labels = listOf(
                 "Wubi 86",
@@ -8029,8 +8278,8 @@ object SettingEnglish {
         ),
         "input.wubi_z_mode" to SettingNames(
             title = "Wubi z key",
-            section = "Input scheme",
-            summary = "",
+            section = "Wubi",
+            summary = "Use z as a wildcard for a forgotten code",
             synonyms = emptyList(),
             labels = listOf(
                 "Off",
@@ -8041,8 +8290,8 @@ object SettingEnglish {
         ),
         "keybindings.commit_pinyin_shift_enter" to SettingNames(
             title = "Shift+Enter commits full pinyin",
-            section = "Keyboard shortcuts",
-            summary = "",
+            section = "Shortcuts",
+            summary = "In double pinyin, commit the full pinyin",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8050,8 +8299,8 @@ object SettingEnglish {
         ),
         "keybindings.language_switch_target" to SettingNames(
             title = "Languages the switch key cycles",
-            section = "Keyboard shortcuts",
-            summary = "",
+            section = "Shortcuts",
+            summary = "Follow the current one, or Chinese and Japanese",
             synonyms = emptyList(),
             labels = listOf(
                 "From the current language",
@@ -8062,8 +8311,8 @@ object SettingEnglish {
         ),
         "keybindings.switch_language_ctrl" to SettingNames(
             title = "Ctrl switches Chinese and English",
-            section = "Keyboard shortcuts",
-            summary = "",
+            section = "Shortcuts",
+            summary = "Tap Ctrl alone to switch Chinese and English",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8074,8 +8323,8 @@ object SettingEnglish {
     private fun chunk8(): List<Pair<String, SettingNames>> = listOf(
         "keybindings.switch_language_ctrl_alt_space" to SettingNames(
             title = "Ctrl+Alt+Space switches Chinese and English",
-            section = "Keyboard shortcuts",
-            summary = "",
+            section = "Shortcuts",
+            summary = "Switch with Ctrl+Alt+Space",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8083,8 +8332,8 @@ object SettingEnglish {
         ),
         "keybindings.switch_language_shift" to SettingNames(
             title = "Shift switches Chinese and English",
-            section = "Keyboard shortcuts",
-            summary = "",
+            section = "Common keys",
+            summary = "Tap Shift alone to switch Chinese and English",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8092,8 +8341,8 @@ object SettingEnglish {
         ),
         "keybindings.toggle_character_set_ctrl_shift_f" to SettingNames(
             title = "Ctrl+Shift+F switches Simplified and Traditional",
-            section = "Keyboard shortcuts",
-            summary = "",
+            section = "Shortcuts",
+            summary = "Switch scripts with Ctrl+Shift+F",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8101,8 +8350,8 @@ object SettingEnglish {
         ),
         "keybindings.toggle_english_candidates" to SettingNames(
             title = "Shortcut for English candidates",
-            section = "Keyboard shortcuts",
-            summary = "",
+            section = "Shortcuts",
+            summary = "Offer English candidates only",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8110,8 +8359,8 @@ object SettingEnglish {
         ),
         "keybindings.toggle_full_width" to SettingNames(
             title = "Shortcut for full and half width",
-            section = "Keyboard shortcuts",
-            summary = "",
+            section = "Shortcuts",
+            summary = "Switch full and half width",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8119,8 +8368,8 @@ object SettingEnglish {
         ),
         "keybindings.toggle_japanese_ctrl_shift_r" to SettingNames(
             title = "Ctrl+Shift+R switches Chinese and Japanese",
-            section = "Keyboard shortcuts",
-            summary = "",
+            section = "Shortcuts",
+            summary = "Switch Chinese and Japanese with Ctrl+Shift+R",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8128,8 +8377,8 @@ object SettingEnglish {
         ),
         "keybindings.toggle_punctuation" to SettingNames(
             title = "Shortcut for Chinese and English punctuation",
-            section = "Keyboard shortcuts",
-            summary = "",
+            section = "Shortcuts",
+            summary = "Switch Chinese and English punctuation",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8137,8 +8386,8 @@ object SettingEnglish {
         ),
         "network.proxy_mode" to SettingNames(
             title = "Proxy",
-            section = "Proxy",
-            summary = "",
+            section = "Network and keys",
+            summary = "Follow the system, direct or custom",
             synonyms = emptyList(),
             labels = listOf(
                 "Follow system",
@@ -8149,9 +8398,9 @@ object SettingEnglish {
             notice = ""
         ),
         "network.proxy_server" to SettingNames(
-            title = "HTTP proxy address (host:port)",
-            section = "Proxy",
-            summary = "Used only when the proxy is custom",
+            title = "Proxy address",
+            section = "Network and keys",
+            summary = "In the form host:port",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8159,8 +8408,8 @@ object SettingEnglish {
         ),
         "niutrans.apikey" to SettingNames(
             title = "Niutrans API Key",
-            section = "Translation service credentials",
-            summary = "",
+            section = "Translation keys",
+            summary = "Paired with the App ID",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8168,8 +8417,8 @@ object SettingEnglish {
         ),
         "niutrans.app_id" to SettingNames(
             title = "Niutrans App ID",
-            section = "Translation service credentials",
-            summary = "",
+            section = "Translation keys",
+            summary = "From the Niutrans console",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8177,8 +8426,8 @@ object SettingEnglish {
         ),
         "quanpin.autocorrect_deletion" to SettingNames(
             title = "Correct a missed letter",
-            section = "Full pinyin correction",
-            summary = "",
+            section = "Typo correction",
+            summary = "Recognize a missing letter",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8186,8 +8435,8 @@ object SettingEnglish {
         ),
         "quanpin.autocorrect_insertion" to SettingNames(
             title = "Correct an extra letter",
-            section = "Full pinyin correction",
-            summary = "",
+            section = "Typo correction",
+            summary = "Recognize an extra letter",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8195,7 +8444,7 @@ object SettingEnglish {
         ),
         "quanpin.autocorrect_marker" to SettingNames(
             title = "Mark corrected candidates with *",
-            section = "Full pinyin correction",
+            section = "Typo correction",
             summary = "",
             synonyms = emptyList(),
             labels = emptyList(),
@@ -8204,8 +8453,8 @@ object SettingEnglish {
         ),
         "quanpin.autocorrect_neighbor" to SettingNames(
             title = "Correct a neighboring key",
-            section = "Full pinyin correction",
-            summary = "",
+            section = "Typing",
+            summary = "Works even when a finger hits the next key",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8213,8 +8462,8 @@ object SettingEnglish {
         ),
         "quanpin.autocorrect_transposition" to SettingNames(
             title = "Correct swapped letters",
-            section = "Full pinyin correction",
-            summary = "",
+            section = "Typing",
+            summary = "Recognize two swapped letters",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8222,8 +8471,8 @@ object SettingEnglish {
         ),
         "tencent_tmt.region" to SettingNames(
             title = "Tencent Cloud region",
-            section = "Translation service credentials",
-            summary = "",
+            section = "Translation",
+            summary = "Guangzhou by default, rarely changed",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8231,8 +8480,8 @@ object SettingEnglish {
         ),
         "tencent_tmt.secret_id" to SettingNames(
             title = "Tencent Cloud SecretId",
-            section = "Translation service credentials",
-            summary = "",
+            section = "Translation keys",
+            summary = "From the Tencent Cloud console",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8240,8 +8489,8 @@ object SettingEnglish {
         ),
         "tencent_tmt.secret_key" to SettingNames(
             title = "Tencent Cloud SecretKey",
-            section = "Translation service credentials",
-            summary = "",
+            section = "Translation keys",
+            summary = "SecretKey, paired with the SecretId",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8249,8 +8498,8 @@ object SettingEnglish {
         ),
         "tencent_tmt.target_language" to SettingNames(
             title = "Target language for Chinese candidates",
-            section = "Candidate translation",
-            summary = "",
+            section = "Translation",
+            summary = "Language to translate into",
             synonyms = emptyList(),
             labels = listOf(
                 "English",
@@ -8272,8 +8521,8 @@ object SettingEnglish {
     private fun chunk9(): List<Pair<String, SettingNames>> = listOf(
         "translation.english_provider" to SettingNames(
             title = "Online translation service for English candidates",
-            section = "Candidate translation",
-            summary = "With an online service chosen, candidates that need translating are sent to it",
+            section = "Translation",
+            summary = "Who to ask when there is no local meaning",
             synonyms = emptyList(),
             labels = listOf(
                 "No online translation",
@@ -8289,8 +8538,8 @@ object SettingEnglish {
         ),
         "translation.english_target_language" to SettingNames(
             title = "Target language for English candidates",
-            section = "Candidate translation",
-            summary = "",
+            section = "Translation",
+            summary = "Language to translate into",
             synonyms = emptyList(),
             labels = listOf(
                 "Chinese",
@@ -8310,7 +8559,7 @@ object SettingEnglish {
         "translation.provider" to SettingNames(
             title = "Online translation service for Chinese candidates",
             section = "Candidate translation",
-            summary = "With an online service chosen, candidates that need translating are sent to it",
+            summary = "Who to ask when there is no local translation",
             synonyms = emptyList(),
             labels = listOf(
                 "No online translation",
@@ -8326,8 +8575,8 @@ object SettingEnglish {
         ),
         "utility.clipboard_history" to SettingNames(
             title = "Save clipboard history",
-            section = "Clipboard",
-            summary = "",
+            section = "Privacy",
+            summary = "Keeps what you copy so you can paste it again",
             synonyms = listOf(
                 "copy"
             ),
@@ -8337,8 +8586,8 @@ object SettingEnglish {
         ),
         "utility.command" to SettingNames(
             title = "Command mode /",
-            section = "Shortcut modes",
-            summary = "Press / on an empty composition for commands: rq date, sj time, xq weekday, and your enabled command tables",
+            section = "Quick modes",
+            summary = "Press / on an empty composition for date, time and more",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8346,8 +8595,8 @@ object SettingEnglish {
         ),
         "utility.date_time_candidates" to SettingNames(
             title = "Date and time in candidates",
-            section = "Mixed candidates",
-            summary = "rq / sj / xq",
+            section = "Mixed-in content",
+            summary = "Type rq, sj or xq for date and time",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8355,7 +8604,7 @@ object SettingEnglish {
         ),
         "utility.date_time_menu" to SettingNames(
             title = "Date menu",
-            section = "Mixed candidates",
+            section = "Mixed-in content",
             summary = "",
             synonyms = emptyList(),
             labels = emptyList(),
@@ -8364,8 +8613,8 @@ object SettingEnglish {
         ),
         "utility.date_time_mode" to SettingNames(
             title = "Date and time mode T",
-            section = "Shortcut modes",
-            summary = "",
+            section = "Quick modes",
+            summary = "Start with T to enter date and time",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8373,8 +8622,8 @@ object SettingEnglish {
         ),
         "utility.emoji_mode" to SettingNames(
             title = "Emoji mode E",
-            section = "Shortcut modes",
-            summary = "",
+            section = "Quick modes",
+            summary = "Start with E to look up emoji",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8382,8 +8631,8 @@ object SettingEnglish {
         ),
         "utility.jianpin_mode" to SettingNames(
             title = "Super abbreviation mode J",
-            section = "Shortcut modes",
-            summary = "",
+            section = "Quick modes",
+            summary = "In double pinyin, start with J to type initials only",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8391,8 +8640,8 @@ object SettingEnglish {
         ),
         "utility.kaomoji_mode" to SettingNames(
             title = "Kaomoji mode M",
-            section = "Shortcut modes",
-            summary = "",
+            section = "Quick modes",
+            summary = "Start with M to look up kaomoji",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8400,7 +8649,7 @@ object SettingEnglish {
         ),
         "utility.mixed_candidates" to SettingNames(
             title = "All mixed candidates",
-            section = "Mixed candidates",
+            section = "Mixed-in content",
             summary = "Turning this off keeps English, emoji, symbols, dates and quick phrases out of the candidates",
             synonyms = emptyList(),
             labels = emptyList(),
@@ -8409,8 +8658,8 @@ object SettingEnglish {
         ),
         "utility.quick_phrase" to SettingNames(
             title = "Quick phrase mode K",
-            section = "Shortcut modes",
-            summary = "For example Kdz",
+            section = "Quick modes",
+            summary = "Start with K to list phrases",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8418,8 +8667,8 @@ object SettingEnglish {
         ),
         "utility.quick_phrase_candidates" to SettingNames(
             title = "Quick phrases in candidates",
-            section = "Mixed candidates",
-            summary = "",
+            section = "Mixed-in content",
+            summary = "Typing a phrase code offers the phrase",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8427,7 +8676,7 @@ object SettingEnglish {
         ),
         "utility.quick_phrase_frequency" to SettingNames(
             title = "Rank quick phrases by use",
-            section = "Mixed candidates",
+            section = "Mixed-in content",
             summary = "",
             synonyms = emptyList(),
             labels = emptyList(),
@@ -8436,8 +8685,8 @@ object SettingEnglish {
         ),
         "utility.r_mode" to SettingNames(
             title = "Temporary Japanese mode R",
-            section = "Shortcut modes",
-            summary = "Start temporary Japanese from the Quick modes menu, or with uppercase R once 'Keep input that starts with a capital' is off (uppercase R in Japanese starts temporary Chinese); only kana until a Japanese dictionary is installed",
+            section = "Quick modes",
+            summary = "Start with R to type Japanese for a moment",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8445,8 +8694,8 @@ object SettingEnglish {
         ),
         "utility.radical_mode" to SettingNames(
             title = "Character components mode U",
-            section = "Shortcut modes",
-            summary = "",
+            section = "Quick modes",
+            summary = "Start with U to build rare characters from parts",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8454,8 +8703,8 @@ object SettingEnglish {
         ),
         "utility.symbol_mode" to SettingNames(
             title = "Symbol mode S",
-            section = "Shortcut modes",
-            summary = "",
+            section = "Quick modes",
+            summary = "Start with S to look up symbols",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8463,8 +8712,8 @@ object SettingEnglish {
         ),
         "utility.v_mode" to SettingNames(
             title = "Numbers and calculation mode V",
-            section = "Shortcut modes",
-            summary = "For example V123",
+            section = "Quick modes",
+            summary = "Start with V, for example V123",
             synonyms = listOf(
                 "calculator"
             ),
@@ -8474,8 +8723,8 @@ object SettingEnglish {
         ),
         "utility.y_mode" to SettingNames(
             title = "Temporary English mode Y",
-            section = "Shortcut modes",
-            summary = "",
+            section = "Quick modes",
+            summary = "Start with Y to type English for a moment",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8487,7 +8736,7 @@ object SettingEnglish {
         "voice_input.asr_app_key" to SettingNames(
             title = "Doubao legacy App ID",
             section = "Doubao",
-            summary = "",
+            summary = "Only for legacy sign-in",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8495,8 +8744,8 @@ object SettingEnglish {
         ),
         "voice_input.asr_endpoint" to SettingNames(
             title = "Recognition endpoint",
-            section = "Recognition",
-            summary = "The provider default is used if you switch providers without editing this",
+            section = "Recognition service",
+            summary = "Usually left as is",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8504,8 +8753,8 @@ object SettingEnglish {
         ),
         "voice_input.asr_model" to SettingNames(
             title = "Recognition model",
-            section = "Recognition",
-            summary = "Leave empty for the provider default",
+            section = "Recognition service",
+            summary = "Empty uses the provider default",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8513,8 +8762,8 @@ object SettingEnglish {
         ),
         "voice_input.asr_provider" to SettingNames(
             title = "Recognition provider",
-            section = "Recognition",
-            summary = "",
+            section = "Voice input",
+            summary = "On this device, or a cloud service",
             synonyms = emptyList(),
             labels = listOf(
                 "Doubao",
@@ -8532,7 +8781,7 @@ object SettingEnglish {
         "voice_input.asr_resource_id" to SettingNames(
             title = "Doubao resource ID",
             section = "Doubao",
-            summary = "",
+            summary = "The billing resource you enabled",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8540,8 +8789,8 @@ object SettingEnglish {
         ),
         "voice_input.asr_token_custom" to SettingNames(
             title = "Recognition key (custom)",
-            section = "Recognition",
-            summary = "",
+            section = "Service keys",
+            summary = "Key of your own service",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8549,8 +8798,8 @@ object SettingEnglish {
         ),
         "voice_input.asr_token_doubao" to SettingNames(
             title = "Recognition key (Doubao)",
-            section = "Recognition",
-            summary = "",
+            section = "Service keys",
+            summary = "From the Doubao console",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8558,8 +8807,8 @@ object SettingEnglish {
         ),
         "voice_input.asr_token_groq" to SettingNames(
             title = "Recognition key (Groq)",
-            section = "Recognition",
-            summary = "",
+            section = "Service keys",
+            summary = "From the Groq console",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8567,8 +8816,8 @@ object SettingEnglish {
         ),
         "voice_input.asr_token_minimax" to SettingNames(
             title = "Recognition key (MiniMax)",
-            section = "Recognition",
-            summary = "",
+            section = "Service keys",
+            summary = "From the MiniMax console",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8576,8 +8825,8 @@ object SettingEnglish {
         ),
         "voice_input.asr_token_openai" to SettingNames(
             title = "Recognition key (OpenAI)",
-            section = "Recognition",
-            summary = "",
+            section = "Service keys",
+            summary = "From the OpenAI console",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8585,8 +8834,8 @@ object SettingEnglish {
         ),
         "voice_input.asr_token_siliconflow" to SettingNames(
             title = "Recognition key (SiliconFlow)",
-            section = "Recognition",
-            summary = "",
+            section = "Service keys",
+            summary = "From the SiliconFlow console",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8594,8 +8843,8 @@ object SettingEnglish {
         ),
         "voice_input.asr_token_zhipu" to SettingNames(
             title = "Recognition key (Zhipu)",
-            section = "Recognition",
-            summary = "",
+            section = "Service keys",
+            summary = "From the Zhipu platform",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8604,7 +8853,7 @@ object SettingEnglish {
         "voice_input.doubao_auth_mode" to SettingNames(
             title = "Doubao authentication",
             section = "Doubao",
-            summary = "",
+            summary = "New API key, or legacy App ID",
             synonyms = emptyList(),
             labels = listOf(
                 "API Key",
@@ -8616,7 +8865,7 @@ object SettingEnglish {
         "voice_input.doubao_boosting_table_id" to SettingNames(
             title = "Hotword table ID",
             section = "Doubao",
-            summary = "",
+            summary = "Hotword table made in the console",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8632,9 +8881,9 @@ object SettingEnglish {
             notice = ""
         ),
         "voice_input.doubao_enable_itn" to SettingNames(
-            title = "Format numbers",
+            title = "Write numbers as digits",
             section = "Doubao",
-            summary = "",
+            summary = "Writes spoken numbers as digits",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8650,9 +8899,9 @@ object SettingEnglish {
             notice = ""
         ),
         "voice_input.doubao_enable_punc" to SettingNames(
-            title = "Predict punctuation",
+            title = "Add punctuation",
             section = "Doubao",
-            summary = "",
+            summary = "Results come with punctuation",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8660,8 +8909,8 @@ object SettingEnglish {
         ),
         "voice_input.end_sound" to SettingNames(
             title = "Sound when recording ends",
-            section = "Voice",
-            summary = "",
+            section = "Recording",
+            summary = "A sound when recording ends",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8669,8 +8918,8 @@ object SettingEnglish {
         ),
         "voice_input.hotkey_ctrl_f9" to SettingNames(
             title = "Voice shortcut: Ctrl+F9",
-            section = "Keyboard shortcuts",
-            summary = "",
+            section = "Shortcuts",
+            summary = "Press Ctrl+F9 to start voice input",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8681,7 +8930,7 @@ object SettingEnglish {
     private fun chunk11(): List<Pair<String, SettingNames>> = listOf(
         "voice_input.hotkey_ctrl_win" to SettingNames(
             title = "Voice shortcut: Ctrl+Meta",
-            section = "Keyboard shortcuts",
+            section = "Shortcuts",
             summary = "",
             synonyms = emptyList(),
             labels = emptyList(),
@@ -8690,8 +8939,8 @@ object SettingEnglish {
         ),
         "voice_input.hotkey_hold_space_lock" to SettingNames(
             title = "Press space to lock recording",
-            section = "Voice",
-            summary = "",
+            section = "Recording",
+            summary = "Press Space while holding the voice shortcut to keep recording",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8699,8 +8948,8 @@ object SettingEnglish {
         ),
         "voice_input.hotkey_ralt" to SettingNames(
             title = "Voice shortcut: Right Alt",
-            section = "Keyboard shortcuts",
-            summary = "",
+            section = "Shortcuts",
+            summary = "Press right Alt to start voice input",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8708,7 +8957,7 @@ object SettingEnglish {
         ),
         "voice_input.hotkey_rctrl_ralt" to SettingNames(
             title = "Voice shortcut: Right Ctrl+Right Alt",
-            section = "Keyboard shortcuts",
+            section = "Shortcuts",
             summary = "",
             synonyms = emptyList(),
             labels = emptyList(),
@@ -8717,8 +8966,8 @@ object SettingEnglish {
         ),
         "voice_input.language" to SettingNames(
             title = "Recognition language",
-            section = "Recognition",
-            summary = "",
+            section = "Voice input",
+            summary = "Chinese, English or automatic",
             synonyms = emptyList(),
             labels = listOf(
                 "Chinese",
@@ -8730,8 +8979,8 @@ object SettingEnglish {
         ),
         "voice_input.local_asr_model" to SettingNames(
             title = "On-device recognition model",
-            section = "Recognition",
-            summary = "",
+            section = "Voice input",
+            summary = "Text as you speak, or after each sentence",
             synonyms = emptyList(),
             labels = listOf(
                 "Chinese and English streaming (words appear as you speak)",
@@ -8743,8 +8992,8 @@ object SettingEnglish {
         ),
         "voice_input.polish_endpoint" to SettingNames(
             title = "Polishing endpoint",
-            section = "Text polishing",
-            summary = "",
+            section = "Polishing details",
+            summary = "Usually left as is",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8752,8 +9001,8 @@ object SettingEnglish {
         ),
         "voice_input.polish_model" to SettingNames(
             title = "Polishing model",
-            section = "Text polishing",
-            summary = "",
+            section = "Polishing details",
+            summary = "Which model of the provider",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8761,8 +9010,8 @@ object SettingEnglish {
         ),
         "voice_input.polish_prompt_custom_1" to SettingNames(
             title = "Custom polishing prompt 1",
-            section = "Text polishing",
-            summary = "",
+            section = "Polishing details",
+            summary = "Write your own polishing instructions",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8770,8 +9019,8 @@ object SettingEnglish {
         ),
         "voice_input.polish_prompt_custom_2" to SettingNames(
             title = "Custom polishing prompt 2",
-            section = "Text polishing",
-            summary = "",
+            section = "Polishing details",
+            summary = "Write your own polishing instructions",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8779,8 +9028,8 @@ object SettingEnglish {
         ),
         "voice_input.polish_prompt_custom_3" to SettingNames(
             title = "Custom polishing prompt 3",
-            section = "Text polishing",
-            summary = "",
+            section = "Polishing details",
+            summary = "Write your own polishing instructions",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8788,8 +9037,8 @@ object SettingEnglish {
         ),
         "voice_input.polish_prompt_id" to SettingNames(
             title = "Polishing prompt",
-            section = "Text polishing",
-            summary = "",
+            section = "Polishing details",
+            summary = "Tidy, faithful, to English, or custom",
             synonyms = emptyList(),
             labels = listOf(
                 "Tidy up",
@@ -8805,8 +9054,8 @@ object SettingEnglish {
         ),
         "voice_input.polish_provider" to SettingNames(
             title = "Polishing provider",
-            section = "Text polishing",
-            summary = "",
+            section = "Polishing",
+            summary = "Which AI tidies the text",
             synonyms = emptyList(),
             labels = listOf(
                 "DeepSeek",
@@ -8826,8 +9075,8 @@ object SettingEnglish {
         ),
         "voice_input.polish_text" to SettingNames(
             title = "Text polishing",
-            section = "Text polishing",
-            summary = "",
+            section = "Polishing",
+            summary = "Sends the result to AI to tidy it before typing",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8835,7 +9084,7 @@ object SettingEnglish {
         ),
         "voice_input.polish_thinking" to SettingNames(
             title = "Polishing reasoning effort",
-            section = "Text polishing",
+            section = "Polishing details",
             summary = "",
             synonyms = emptyList(),
             labels = listOf(
@@ -8849,8 +9098,8 @@ object SettingEnglish {
         ),
         "voice_input.polish_token_custom" to SettingNames(
             title = "Polishing key (custom)",
-            section = "Text polishing",
-            summary = "",
+            section = "Polishing",
+            summary = "Key of your own service",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8858,8 +9107,8 @@ object SettingEnglish {
         ),
         "voice_input.polish_token_dashscope" to SettingNames(
             title = "Polishing key (Alibaba Cloud Bailian)",
-            section = "Text polishing",
-            summary = "",
+            section = "Polishing",
+            summary = "From the Alibaba Cloud Model Studio console",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8867,8 +9116,8 @@ object SettingEnglish {
         ),
         "voice_input.polish_token_deepseek" to SettingNames(
             title = "Polishing key (DeepSeek)",
-            section = "Text polishing",
-            summary = "",
+            section = "Polishing",
+            summary = "From the DeepSeek console",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8876,8 +9125,8 @@ object SettingEnglish {
         ),
         "voice_input.polish_token_groq" to SettingNames(
             title = "Polishing key (Groq)",
-            section = "Text polishing",
-            summary = "",
+            section = "Polishing",
+            summary = "From the Groq console",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8885,8 +9134,8 @@ object SettingEnglish {
         ),
         "voice_input.polish_token_minimax" to SettingNames(
             title = "Polishing key (MiniMax)",
-            section = "Text polishing",
-            summary = "",
+            section = "Polishing",
+            summary = "From the MiniMax console",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8897,8 +9146,8 @@ object SettingEnglish {
     private fun chunk12(): List<Pair<String, SettingNames>> = listOf(
         "voice_input.polish_token_moonshot" to SettingNames(
             title = "Polishing key (Moonshot)",
-            section = "Text polishing",
-            summary = "",
+            section = "Polishing",
+            summary = "From the Moonshot console",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8906,8 +9155,8 @@ object SettingEnglish {
         ),
         "voice_input.polish_token_openai" to SettingNames(
             title = "Polishing key (OpenAI)",
-            section = "Text polishing",
-            summary = "",
+            section = "Polishing",
+            summary = "From the OpenAI console",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8915,8 +9164,8 @@ object SettingEnglish {
         ),
         "voice_input.polish_token_openrouter" to SettingNames(
             title = "Polishing key (OpenRouter)",
-            section = "Text polishing",
-            summary = "",
+            section = "Polishing",
+            summary = "From the OpenRouter console",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8924,8 +9173,8 @@ object SettingEnglish {
         ),
         "voice_input.polish_token_siliconflow" to SettingNames(
             title = "Polishing key (SiliconFlow)",
-            section = "Text polishing",
-            summary = "",
+            section = "Polishing",
+            summary = "From the SiliconFlow console",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8933,8 +9182,8 @@ object SettingEnglish {
         ),
         "voice_input.polish_token_volcengine" to SettingNames(
             title = "Polishing key (Volcengine Ark)",
-            section = "Text polishing",
-            summary = "",
+            section = "Polishing",
+            summary = "From the Volcano Ark console",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8942,8 +9191,8 @@ object SettingEnglish {
         ),
         "voice_input.polish_token_zhipu" to SettingNames(
             title = "Polishing key (Zhipu)",
-            section = "Text polishing",
-            summary = "",
+            section = "Polishing",
+            summary = "From the Zhipu console",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8951,8 +9200,8 @@ object SettingEnglish {
         ),
         "voice_input.start_sound" to SettingNames(
             title = "Sound when recording starts",
-            section = "Voice",
-            summary = "",
+            section = "Recording",
+            summary = "A sound when recording starts",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8960,8 +9209,8 @@ object SettingEnglish {
         ),
         "voice_input.stream_inline_preedit" to SettingNames(
             title = "Put recognized text into the field as you speak",
-            section = "Voice",
-            summary = "Streaming recognition only",
+            section = "Recording",
+            summary = "Shows words in the text field as you speak. Streaming recognition only",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
@@ -8969,8 +9218,8 @@ object SettingEnglish {
         ),
         "voice_input.voice_input" to SettingNames(
             title = "Voice input",
-            section = "Voice",
-            summary = "",
+            section = "Voice input",
+            summary = "Speak to type",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",

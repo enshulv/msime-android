@@ -16,6 +16,16 @@ class SettingsStore(context: Context) {
         carryOver(emoji.MIGRATED_FROM, emoji.STORAGE)
         val kaomoji = SettingKeys.GeneralKaomojiMixedInput
         carryOver(kaomoji.MIGRATED_FROM, kaomoji.STORAGE)
+        val fullPinyin = SettingKeys.AppearanceCandidateWindowPreeditShuangpinQuanpin
+        carryOver(fullPinyin.MIGRATED_FROM, fullPinyin.STORAGE)
+        val reading = SettingKeys.AndroidShowCandidateComment
+        carryOver(reading.MIGRATED_FROM, reading.STORAGE)
+        val spaced = SettingKeys.InputSmartPunctuationSpaceConvert
+        carryOver(spaced.MIGRATED_FROM, spaced.STORAGE)
+        val swapped = SettingKeys.QuanpinAutocorrectTransposition
+        carryOver(swapped.MIGRATED_FROM, swapped.STORAGE)
+        val nearby = SettingKeys.QuanpinAutocorrectNeighbor
+        carryOver(nearby.MIGRATED_FROM, nearby.STORAGE)
     }
 
     private fun carryOver(published: String, storage: String) {

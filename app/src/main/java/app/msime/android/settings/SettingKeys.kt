@@ -653,10 +653,11 @@ object SettingKeys {
         const val DEFAULT = false
     }
 
-    object AndroidShowCandidateComment : BooleanSetting("show_candidate_comment", true) {
+    object AndroidShowCandidateComment : BooleanSetting("candidate_reading_note", false) {
         const val KEY = "android.show_candidate_comment"
-        const val STORAGE = "show_candidate_comment"
-        const val DEFAULT = true
+        const val STORAGE = "candidate_reading_note"
+        const val MIGRATED_FROM = "show_candidate_comment"
+        const val DEFAULT = false
     }
 
     object AndroidShuangpinCustom : StringSetting("android.shuangpin_custom", "") {
@@ -797,10 +798,11 @@ object SettingKeys {
     }
 
     object AppearanceCandidateWindowPreeditShuangpinQuanpin :
-        BooleanSetting("appearance.candidate_window_preedit_shuangpin_quanpin", false) {
+        BooleanSetting("appearance.candidate_window_preedit_full_pinyin", true) {
         const val KEY = "appearance.candidate_window_preedit_shuangpin_quanpin"
-        const val STORAGE = "appearance.candidate_window_preedit_shuangpin_quanpin"
-        const val DEFAULT = false
+        const val STORAGE = "appearance.candidate_window_preedit_full_pinyin"
+        const val MIGRATED_FROM = "appearance.candidate_window_preedit_shuangpin_quanpin"
+        const val DEFAULT = true
     }
 
     object AppearanceCandidateWindowPreeditStyle :
@@ -1603,10 +1605,11 @@ object SettingKeys {
         const val DEFAULT = false
     }
 
-    object InputSmartPunctuationSpaceConvert : BooleanSetting("input.smart_punctuation_space_convert", true) {
+    object InputSmartPunctuationSpaceConvert : BooleanSetting("input.smart_punctuation_space_to_english", false) {
         const val KEY = "input.smart_punctuation_space_convert"
-        const val STORAGE = "input.smart_punctuation_space_convert"
-        const val DEFAULT = true
+        const val STORAGE = "input.smart_punctuation_space_to_english"
+        const val MIGRATED_FROM = "input.smart_punctuation_space_convert"
+        const val DEFAULT = false
     }
 
     object InputVimModeApps {
@@ -1790,16 +1793,18 @@ object SettingKeys {
         const val DEFAULT = true
     }
 
-    object QuanpinAutocorrectNeighbor : BooleanSetting("quanpin.autocorrect_neighbor", false) {
+    object QuanpinAutocorrectNeighbor : BooleanSetting("quanpin.autocorrect_nearby", true) {
         const val KEY = "quanpin.autocorrect_neighbor"
-        const val STORAGE = "quanpin.autocorrect_neighbor"
-        const val DEFAULT = false
+        const val STORAGE = "quanpin.autocorrect_nearby"
+        const val MIGRATED_FROM = "quanpin.autocorrect_neighbor"
+        const val DEFAULT = true
     }
 
-    object QuanpinAutocorrectTransposition : BooleanSetting("quanpin.autocorrect_transposition", false) {
+    object QuanpinAutocorrectTransposition : BooleanSetting("quanpin.autocorrect_swapped", true) {
         const val KEY = "quanpin.autocorrect_transposition"
-        const val STORAGE = "quanpin.autocorrect_transposition"
-        const val DEFAULT = false
+        const val STORAGE = "quanpin.autocorrect_swapped"
+        const val MIGRATED_FROM = "quanpin.autocorrect_transposition"
+        const val DEFAULT = true
     }
 
     object StatisticsEnabled : BooleanSetting("statistics.enabled", false) {
@@ -2891,8 +2896,8 @@ object EngineSettings {
             ),
             EngineSetting(
                 "input.smart_punctuation_space_convert",
-                "input.smart_punctuation_space_convert",
-                true
+                "input.smart_punctuation_space_to_english",
+                false
             ),
             EngineSetting(
                 "input.wubi_code_hint",
@@ -2937,13 +2942,13 @@ object EngineSettings {
             ),
             EngineSetting(
                 "quanpin.autocorrect_neighbor",
-                "quanpin.autocorrect_neighbor",
-                false
+                "quanpin.autocorrect_nearby",
+                true
             ),
             EngineSetting(
                 "quanpin.autocorrect_transposition",
-                "quanpin.autocorrect_transposition",
-                false
+                "quanpin.autocorrect_swapped",
+                true
             ),
             EngineSetting(
                 "utility.command",
