@@ -39,7 +39,7 @@ CLEAR_CODE, PAGE_DOWN = "clear", "KEYCODE_PAGE_DOWN"
 BY_HAND = {"words": 30, "common_phrases": 5}
 PICKS, PAGES = 8, 3
 # 旧版开关文字与本仓设置页文字的对应；比较时统一用旧版的文字
-SWITCHES = {"记忆新词": "选词调频与用户词库", "剪贴板历史": "记录剪贴板历史", "自动补全成对标点": "成对标点补全"}
+SWITCHES = {"记忆新词": "记住常用词", "剪贴板历史": "记录剪贴板历史", "自动补全成对标点": "成对标点补全"}
 
 
 class Ui:

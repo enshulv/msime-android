@@ -53,7 +53,8 @@ void keeps_the_rest_of_the_composition(int argc, char **argv) {
         }
     }
     CHECK(partial >= 0);
-    CHECK(std::string(msime_select_han(f.s, partial, 0)) == "中");
+    CHECK(std::string(msime_select_han(f.s, partial, 0)).empty());
+    CHECK(std::string(msime_picked_text(f.s)) == "中");
     CHECK(std::string(msime_raw(f.s)) == "guo");
 }
 

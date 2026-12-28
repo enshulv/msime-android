@@ -12,26 +12,31 @@ title_en = "Columns in the expanded grid"
 page = "appearance"
 section = "候选条"
 section_en = "Candidate bar"
-order = 110
+order = 100
 choices = [3, 4, 5, 6]
 labels = ["3 列", "4 列", "5 列", "6 列"]
 labels_en = ["3 columns", "4 columns", "5 columns", "6 columns"]
+level = "advanced"
+summary = "候选全部展开时的列数"
+summary_en = "Columns when all candidates are shown"
 
 [[setting]]
 key = "android.show_candidate_comment"
-storage = "show_candidate_comment"
+storage = "candidate_reading_note"
+migrated_from = "show_candidate_comment"
 type = "bool"
-default = true
+default = false
 scope = "app"
 secret = false
-title = "显示候选注释"
-title_en = "Show candidate notes"
+title = "候选下方标拼音"
+title_en = "Pinyin under candidates"
 page = "appearance"
 section = "候选条"
 section_en = "Candidate bar"
-order = 120
-summary = "在候选下方显示来源 / 辅助码等注释"
-summary_en = "Show the source, helpcode and other notes under candidates"
+order = 110
+summary = "辅助码等别的小字随各自的开关"
+summary_en = "Other notes follow their own switches"
+level = "advanced"
 
 [[setting]]
 key = "appearance.english_font"
@@ -47,8 +52,11 @@ default_reason = "安卓没有 Segoe UI，空值表示跟随中文字体"
 page = "appearance"
 section = "字体"
 section_en = "Fonts"
-order = 140
+order = 180
 editor = "font"
+level = "advanced"
+summary = "空着时跟随中文字体"
+summary_en = "Empty follows the Chinese font"
 
 [[setting]]
 key = "appearance.font"
@@ -62,8 +70,11 @@ title_en = "Chinese font"
 page = "appearance"
 section = "字体"
 section_en = "Fonts"
-order = 130
+order = 170
 editor = "font"
+level = "advanced"
+summary = "换用系统或导入的字体"
+summary_en = "Use a system or imported font"
 
 [[setting]]
 key = "appearance.settings_traditional"
@@ -75,11 +86,14 @@ secret = false
 title = "设置页繁体显示"
 title_en = "Traditional Chinese in settings"
 page = "appearance"
-section = "设置页"
-section_en = "Settings screen"
-order = 150
+section = "主题"
+section_en = "Theme"
+order = 40
 synonyms = ["繁體", "正体"]
 synonyms_en = ["traditional"]
+level = "advanced"
+summary = "设置界面的文字显示成繁体"
+summary_en = "Show settings screens in traditional characters"
 
 [[setting]]
 key = "appearance.theme_mode"
@@ -99,6 +113,9 @@ labels = ["跟随系统", "浅色", "深色"]
 labels_en = ["Follow system", "Light", "Dark"]
 synonyms = ["深色模式", "夜间"]
 synonyms_en = ["dark mode", "night"]
+level = "basic"
+summary = "跟随系统，或固定浅色、深色"
+summary_en = "Follow the system, or stay light or dark"
 
 [[setting]]
 key = "appearance.theme_settings"
@@ -108,14 +125,17 @@ default = "follow"
 values = ["follow", "light", "dark"]
 scope = "app"
 secret = false
-title = "设置页主题"
-title_en = "Settings screen theme"
+title = "设置页深浅色"
+title_en = "Settings light or dark"
 page = "appearance"
 section = "主题"
 section_en = "Theme"
-order = 20
+order = 10
 labels = ["跟随主题", "浅色", "深色"]
 labels_en = ["Follow theme", "Light", "Dark"]
+level = "advanced"
+summary = "只改设置界面的深浅色"
+summary_en = "Only changes the settings screens"
 
 [[setting]]
 key = "appearance.candidate_window_preedit_style"
@@ -125,29 +145,35 @@ default = "pinyin"
 values = ["pinyin", "empty"]
 scope = "app"
 secret = false
-title = "候选条预编辑样式"
-title_en = "Preedit in the candidate bar"
+title = "候选条上的拼音"
+title_en = "Pinyin on candidate bar"
 page = "appearance"
 section = "候选条"
 section_en = "Candidate bar"
-order = 250
+order = 150
 labels = ["显示拼音", "不显示"]
 labels_en = ["Show pinyin", "Hide"]
+level = "advanced"
+summary = "候选条上方是否显示拼音"
+summary_en = "Whether pinyin shows above the candidates"
 
 [[setting]]
 key = "appearance.tsf_preedit_style"
-storage = "appearance.inline_preedit_style"
-migrated_from = "appearance.tsf_preedit_style"
+storage = "appearance.field_preedit_style"
+migrated_from = "appearance.inline_preedit_style"
 type = "enum"
-default = "raw"
+default = "pinyin"
 values = ["raw", "pinyin", "empty"]
 scope = "app"
 secret = false
-title = "行内预编辑样式"
-title_en = "Inline preedit"
+title = "输入框里的拼音"
+title_en = "Pinyin in the text field"
 page = "appearance"
-section = "候选条"
-section_en = "Candidate bar"
-order = 270
+section = "文字"
+section_en = "Text"
+order = 60
 labels = ["按键原文", "拼音", "不显示"]
 labels_en = ["Typed keys", "Pinyin", "Hide"]
+level = "basic"
+summary = "选字前输入框里显示什么"
+summary_en = "What the text field shows before you pick"

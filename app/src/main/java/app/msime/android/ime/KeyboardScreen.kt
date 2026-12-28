@@ -66,6 +66,8 @@ class KeyboardScreen(
 
     val fieldKeypad = FieldKeypad()
 
+    val numberPage = NumberPage()
+
     var keyboardType = SettingsStore.KEYBOARD_26
         private set
     private var preeditStyle = PreeditStyle.read(settings)
@@ -105,7 +107,10 @@ class KeyboardScreen(
             update()
         }
         expanded.visibility = View.GONE
-        panels.attach(PanelHost.Views(toolbar!!, candidates, preeditChip, keyboard, expanded, container, menu))
+        val topStrip: View = root.findViewById(R.id.top_strip)
+        panels.attach(
+            PanelHost.Views(topStrip, toolbar!!, candidates, preeditChip, keyboard, expanded, container, menu)
+        )
 
         candidates.setListener(keys)
         keyboard.setListener(keys)
@@ -118,8 +123,7 @@ class KeyboardScreen(
     }
 
     fun computeInsets(outInsets: InputMethodService.Insets) {
-        val menuOpen = popup?.isMenuShowing == true
-        WindowInsetsRules.reportKeyboard(outInsets, preeditChip, root, menuOpen)
+        WindowInsetsRules.reportKeyboard(outInsets, root)
     }
 
     fun readLayoutChoice() {
@@ -136,7 +140,7 @@ class KeyboardScreen(
         val expanded = expanded
         if (expanded != null) {
             expanded.setColumns(settings.expandedGridColumns())
-            expanded.refreshColors(settings.showCandidateComment())
+            expanded.refreshColors()
         }
         popup?.refreshColors()
         chrome().apply()
@@ -150,11 +154,14 @@ class KeyboardScreen(
     fun applyKeyboardLayout() {
         val keyboard = keyboard ?: return
         keyboard.setEnterIcon(EditorTraits.enterIcon(service.currentInputEditorInfo))
+        keyboard.setNewlineAllowed(EditorTraits.takesNewline(service.currentInputEditorInfo?.inputType ?: 0))
         val zhuyin = ready() && engine()!!.zhuyinActive()
         keyboard.setLayout(
             quickModes.layout()
                 ?: fieldKeypad.layout()
-                ?: layoutFor(languages.direct, languages.mode, keyboardType, zhuyin, settings, engine())
+                ?: numberPage.over(
+                    layoutFor(languages.direct, languages.mode, keyboardType, zhuyin, settings, engine())
+                )
         )
         keyboard.setShiftActive(input().shiftOnce)
         keepPasswordFromSpeech(keyboard)
@@ -173,6 +180,7 @@ class KeyboardScreen(
     fun showLetters() {
         if (quickModes.layout() != null) return quickModes.showLetters()
         fieldKeypad.dismiss()
+        numberPage.close()
         applyKeyboardLayout()
         update()
     }
@@ -191,7 +199,8 @@ class KeyboardScreen(
         val preedit = shownPreedit(engine, settings)
         val composing = engine.composing()
         if (composing) {
-            editor.compose(preeditStyle.inline(languages.mode, preedit.keys, preedit.inline))
+            val inline = preeditStyle.inline(languages.mode, preedit.keys, preedit.inline)
+            editor.compose(inline.ifEmpty { preedit.picked })
         } else {
             editor.settleComposing()
         }
@@ -209,6 +218,7 @@ class KeyboardScreen(
             candidates.setCandidates("", panelCandidates(custom))
         } else if (surface is Surface.Expanded) {
             expanded!!.setCandidates(listed())
+            if (composing) japanese().showReading(label)
         } else if (surface == Surface.Keyboard) {
             val notice = notice()
             if (composing) {
@@ -222,6 +232,12 @@ class KeyboardScreen(
             keyboard?.setComposingChinese(composing && languages.mode == MsimeEngine.MODE_CHINESE)
         }
         render()
+    }
+
+    fun showNumberPage() {
+        numberPage.open()
+        applyKeyboardLayout()
+        update()
     }
 
     fun openSurface(surface: Surface) {

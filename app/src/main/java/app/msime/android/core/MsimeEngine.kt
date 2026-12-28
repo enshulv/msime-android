@@ -103,9 +103,7 @@ class MsimeEngine : AutoCloseable {
     fun promoteCandidate(version: Long, chosen: String, pool: List<String>): Boolean =
         submitCandidate(version, "jev", chosen, pool.joinToString(" "), PLACEMENT_PROMOTE)
 
-    fun newInput() {
-        leave(Departure.NEW_INPUT)
-    }
+    fun newInput(): String = leave(Departure.NEW_INPUT).text
 
     fun reading(): CompositionReading = withHandle {
         val version = nativeCompositionVersion(it)

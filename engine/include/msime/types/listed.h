@@ -19,6 +19,7 @@ struct Choice {
     Candidate picked;
     Candidate written;
     std::string displayed;
+    std::string variant = {};
 };
 
 } // namespace msime

@@ -22,7 +22,8 @@ static void split_and_rank() {
     CHECK_TEXT(preedit(s), "ni");
 
     typed(s, "64426");
-    CHECK_TEXT(std::string(msime_select(s, 2)), "你");
+    CHECK_TEXT(std::string(msime_select(s, 2)), "");
+    CHECK_TEXT(std::string(msime_picked_text(s)), "你");
     CHECK_TEXT(std::string(msime_raw(s)), "426");
     CHECK_TEXT(list(s, 1), "好");
 
@@ -36,7 +37,8 @@ static void split_and_rank() {
     CHECK(msime_input_letter(s, '\'') == 0);
     CHECK_TEXT(std::string(msime_raw(s)), "64'426'");
     typed(s, "64'426");
-    CHECK_TEXT(std::string(msime_select(s, 2)), "你");
+    CHECK_TEXT(std::string(msime_select(s, 2)), "");
+    CHECK_TEXT(std::string(msime_picked_text(s)), "你");
     CHECK_TEXT(std::string(msime_raw(s)), "426");
 
     msime_clear(s);
@@ -103,7 +105,8 @@ static void wrong_key_keeps_the_spelled_prefix() {
     MsimeSession *s = session.s;
 
     CHECK(typed(s, "6442677").rfind("你好", 0) == 0);
-    CHECK_TEXT(std::string(msime_select(s, 0)), "你好");
+    CHECK_TEXT(std::string(msime_select(s, 0)), "");
+    CHECK_TEXT(std::string(msime_picked_text(s)), "你好");
     CHECK_TEXT(std::string(msime_raw(s)), "77");
 }
 
