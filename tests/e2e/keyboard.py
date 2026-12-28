@@ -47,7 +47,14 @@ NUMBER = [
 K14 = _grouped("qw er ty ui op", "as df gh jk l", "zx cv bn m")
 K18 = _grouped("q we rt y u io p", "a sd fg h jk l", "z xc v bn m")
 
-LAYOUTS = {"qwerty": QWERTY, "nine": NINE, "zhuyin": ZHUYIN, "k14": K14, "k18": K18, "number": NUMBER}
+NUMBER_PAGE = [
+    _chars("1234567890"),
+    _chars("-/:;()$@\"#"),
+    [("full", 1.5)] + _chars(".,\\?!") + [("dot", 1.0), ("delete", 1.5)],
+    [("letters", 1.5), ("+", 1.0), ("space", 4.0), ("=", 1.0), ("%", 1.0), ("enter", 1.5)],
+]
+
+LAYOUTS = {"numpage": NUMBER_PAGE, "qwerty": QWERTY, "nine": NINE, "zhuyin": ZHUYIN, "k14": K14, "k18": K18, "number": NUMBER}
 
 
 def key_rects(layout, bounds, density):
@@ -73,6 +80,17 @@ def key_rects(layout, bounds, density):
                 x += unit * weight + hgap
         return out
     pad, vgap = dp(6), dp(10)
+    if layout == "numpage":
+        side, hgap, vgap = dp(5), dp(4), dp(12)
+        row_height = (usable - vgap * (len(rows) - 1)) / len(rows)
+        for r, row in enumerate(rows):
+            inner = width - side * 2 - hgap * (len(row) - 1)
+            total = sum(w for _, w in row)
+            x, y = side, r * (row_height + vgap)
+            for name, weight in row:
+                out[name] = (x0 + x, y0 + y, x0 + x + inner * weight / total, y0 + y + row_height)
+                x += inner * weight / total + hgap
+        return out
     row_height = (usable - vgap * (len(rows) - 1)) / len(rows)
     for r, row in enumerate(rows):
         inner = width - pad * 2 - pad * (len(row) - 1)
@@ -87,18 +105,6 @@ def key_rects(layout, bounds, density):
 
 def center(rect):
     return (rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2
-
-
-def candidate_point(bounds, density, index, page):
-    x0, y0, x1, y1 = bounds
-    width = x1 - x0
-    page_size = max(4, min(8, int((width - 47 * density) / (60 * density) + 0.5)))
-    if index >= page_size:
-        raise ValueError(f"slot {index} is outside a page of {page_size}")
-    y = (y0 + y1) / 2
-    left = 24 * density if page > 0 else 0
-    cell = (width - 68 * density - left) / page_size
-    return x0 + left + (index + 0.5) * cell, y
 
 
 def candidate_button(bounds, density, name):
@@ -126,19 +132,29 @@ def expanded_point(bounds, density, target, columns=4):
 
 
 def alt_point(overlay, key, density, count, index):
-    columns = min(count, 6)
-    rows = (count + columns - 1) // columns
-    cell, pad = 42 * density, 4 * density
-    width, height = columns * cell + pad * 2, rows * cell + pad * 2
+    def dp(value):
+        return round(value * density)
+
+    pad = dp(4)
     overlay_width = overlay[2] - overlay[0]
-    key_center = (key[0] + key[2]) / 2 - overlay[0]
-    left = max(pad, min(overlay_width - width - pad, round(key_center - width / 2)))
-    top = round(key[1] - overlay[1]) - height - pad
-    if top < 0:
-        top = min(overlay[3] - overlay[1] - height, round(key[3] - overlay[1]) + pad)
+    room = overlay_width - pad * 4
+    columns = min(count, max(1, room // dp(32)))
+    rows = (count + columns - 1) // columns
+    cell_width, cell_height = min(dp(42), room // columns), dp(42)
+    width, height = columns * cell_width + pad * 2, rows * cell_height + pad * 2
+    center = (key[0] + key[2]) / 2 - overlay[0]
+    right_half = center * 2 > overlay_width
+    preferred = columns - 1 if right_half else 0
+    left = max(pad, min(overlay_width - width - pad, round(center - cell_width * (preferred + 0.5)) - pad))
+    top = max(0, round(key[1] - overlay[1]) - height - pad)
+    under = max(0, min(columns - 1, int((center - left - pad) // cell_width)))
+    if right_half:
+        order = list(range(under, -1, -1)) + list(range(under + 1, columns))
+    else:
+        order = list(range(under, columns)) + list(range(under - 1, -1, -1))
     row, column = divmod(index, columns)
-    return (overlay[0] + left + pad + (column + 0.5) * cell,
-            overlay[1] + max(0, top) + pad + (row + 0.5) * cell)
+    return (overlay[0] + left + pad + (order[column] + 0.5) * cell_width,
+            overlay[1] + top + pad + (rows - 1 - row + 0.5) * cell_height)
 
 
 def picker_point(bounds, density, index, columns=6):

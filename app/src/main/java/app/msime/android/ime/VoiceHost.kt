@@ -137,6 +137,7 @@ class VoiceHost(
     private var toolbarView: ToolbarView? = null
     private var button: ImageButton? = null
     private var holding = false
+    private var fromSpace = false
     private var panelShown = false
 
     override fun attached(root: View) {
@@ -214,6 +215,24 @@ class VoiceHost(
 
     override fun selectionChanged(start: Int, end: Int, composingStart: Int, composingEnd: Int) {
         if (target.cursorLeft(start, end, composingStart, composingEnd)) session.cursorLeftPreedit()
+    }
+
+    override val hearingSpace: Boolean
+        get() = fromSpace && session.state.phase == VoicePhase.RECORDING
+
+    override fun holdSpace() {
+        if (session.state.phase == VoicePhase.RECORDING || !voice.ready) return
+        fromSpace = true
+        voice.micHeld()
+        render()
+    }
+
+    override fun releaseSpace(cancelled: Boolean) {
+        val heard = hearingSpace
+        fromSpace = false
+        if (!heard) return
+        voice.micReleased(if (cancelled) MicZone.CANCEL else MicZone.NONE)
+        render()
     }
 
     override fun key(event: KeyEvent): Boolean {
