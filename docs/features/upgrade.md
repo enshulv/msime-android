@@ -479,7 +479,6 @@ position = 2
 | 表情混输、颜文字混输 | `general.emoji_mixed_input`、`general.kaomoji_mixed_input` | 关 | 旧版偏好默认值的安卓取值；缺整段或缺键都是关 |
 | 剪贴板历史 | `utility.clipboard_history` | 关 | 旧版剪贴板默认值 |
 | 中英记忆范围 | `input.ime_mode_scope` | 按应用 | 旧版偏好默认值 |
-| 智能标点空格转换 | `input.smart_punctuation_space_convert` | 关 | 旧版偏好默认值 |
 | 字母键滑动方向 | `swipe_symbol_direction` | 上滑 | 旧版安卓本地设置默认值 |
 | 震动 | `haptic_mode` | 关 | 旧版按键反馈默认值 |
 | 按键声 | `sound_mode` | 开 | 旧版按键反馈默认值 |
@@ -688,7 +687,7 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 
 行内预编辑样式是上面规则的例外：出厂值不写，跟本应用的默认走。旧出厂样式带分词符号，切到别的输入框时会把它留在原处；旧安卓版也没有让用户选样式的地方，偏好里存着的样式值它并不读。
 
-用户在旧版把拼写改成只显示在候选栏的（`touch_spelling_position` 为 `candidate_bar`，或 `touch_spelling_editor_above_keyboard` 与 `touch_spelling_editor` 都开着，两者效果相同），写成行内样式「不显示」（`appearance.inline_preedit_style=empty`），同时把键盘上方的拼音标签写成显示（`appearance.candidate_window_preedit_style=pinyin`），保证打的拼音看得到。双拼的两个预编辑开关不映射到样式：`shuangpin_preedit_uses_raw` 存为 false 的写 `input.shuangpin_preedit_mode=quanpin`；「原始按键按音节分隔」那个开关本应用没有对应项，不搬（见〈接不过来的〉）。
+用户在旧版把拼写改成只显示在候选栏的（`touch_spelling_position` 为 `candidate_bar`，或 `touch_spelling_editor_above_keyboard` 与 `touch_spelling_editor` 都开着，两者效果相同），写成行内样式「不显示」（`appearance.field_preedit_style=empty`），同时把键盘上方的拼音标签写成显示（`appearance.candidate_window_preedit_style=pinyin`），保证打的拼音看得到。双拼的两个预编辑开关不映射到样式：`shuangpin_preedit_uses_raw` 存为 false 的写 `input.shuangpin_preedit_mode=quanpin`；键盘上方是否显示全拼照这个开关写（没存按 true，即显示原始按键）；「原始按键按音节分隔」那个开关本应用没有对应项，不搬（见〈接不过来的〉）。
 
 ### 升级后的提示卡片
 
@@ -835,7 +834,7 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 | `niutrans.app_id`、`.apikey` | 同名 |
 | `custom_translation.api_key` | 没有对应编号，不搬 |
 
-旧版配过翻译服务的，清单里写明本应用没有替用户选服务、到「设置 → 整句与联网」里选，没带过来的密钥另行列出。AI 辅助按下面〈AI 辅助〉搬。
+旧版配过翻译服务的，清单里写明本应用没有替用户选服务、到「联网与翻译」页打开译文后选服务，没带过来的密钥另行列出。AI 辅助按下面〈AI 辅助〉搬。
 
 #### AI 辅助
 

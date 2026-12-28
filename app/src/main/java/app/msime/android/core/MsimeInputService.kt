@@ -121,6 +121,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
         features.add(OnlineSuggestions(this, { liveEngine }, privacy, settings, screen::update) { languages.mode })
         features.add(input, input.gridKeyboard)
         features.add(quickModes, screen.fieldKeypad)
+        features.add(screen.numberPage)
         hardware = HardwareInput({ engine }, editor, languages, settings, input, hardwareSurface)
         chrome = KeyboardChrome(settings, { liveEngine }, screen) { panels.softKeys }
         japanese = JapaneseSupport(this, settings, { engine }, { languages.mode }, ::toast, screen::update)
@@ -219,7 +220,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
         InputFeedbacks.syncSystemPrefs(this)
         WindowInsetsRules.prepareForTyping(window?.window, screen.root)
         if (!hardwareSurface.keepingComposition) {
-            engine?.let { input.startOver() }
+            engine?.let { input.startOver(restarting) }
             if (load.ready) preferences.apply()
         }
         screen.hidePanel()
@@ -254,7 +255,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
         languages.enter(isPasswordField(inputType), restarting, privacy.permit(), attribute?.packageName)
         if (!hardwareSurface.keepingComposition) {
             hardware.start(attribute?.packageName)
-            engine?.let { input.startOver() }
+            engine?.let { input.startOver(restarting) }
         }
         preferences.applyMode()
         screen.update()
