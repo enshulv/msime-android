@@ -17,28 +17,12 @@ class KeyMenus(
     private val text: (Int) -> String
 ) {
     class Actions(
-        val chinese: () -> Boolean,
-        val toggleLanguage: () -> Unit,
         val clipboard: () -> Unit,
         val emoji: () -> Unit,
         val symbols: () -> Unit,
-        val hide: () -> Unit,
-        val settings: () -> Unit,
         val dictionary: () -> Unit,
         val punctuate: (Char) -> Unit,
         val japanese: () -> Boolean
-    )
-
-    fun space() = show(
-        KeyPopup.MenuItem(
-            text(if (actions.chinese()) R.string.menu_to_english else R.string.menu_to_chinese),
-            actions.toggleLanguage
-        ),
-        KeyPopup.MenuItem(text(R.string.menu_clipboard), actions.clipboard),
-        KeyPopup.MenuItem(text(R.string.menu_emoji), actions.emoji),
-        KeyPopup.MenuItem(text(R.string.menu_symbols), actions.symbols),
-        KeyPopup.MenuItem(text(R.string.menu_hide), actions.hide),
-        KeyPopup.MenuItem(text(R.string.menu_settings), actions.settings)
     )
 
     fun punctuation() = unlessJapanese(

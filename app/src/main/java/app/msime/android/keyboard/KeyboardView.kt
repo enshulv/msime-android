@@ -41,6 +41,7 @@ class KeyboardView : View {
     interface Listener {
         fun onKey(key: KeyboardLayouts.Key, action: Int)
         fun onHeightChanged()
+        fun onHoldReleased(key: KeyboardLayouts.Key, cancelled: Boolean) {}
     }
 
     private var colorBg = 0
@@ -141,7 +142,6 @@ class KeyboardView : View {
     private var keyboardHeightPercent = 0
 
     private var compactRows = false
-    private var rowReach = 0f
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private val longPressRunnable = Runnable {
@@ -366,7 +366,6 @@ class KeyboardView : View {
         val leading = w * leadingFraction
         compactRows = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val rowGapDp = if (compactRows) LANDSCAPE_ROW_GAP_DP else layout.rowGapDp
-        rowReach = if (compactRows) dp(rowGapDp) / 2f else 0f
         layout.place(rows, keyRects, w - leading, usableH, dp(1f), rowGapDp)
         for (row in keyRects) {
             for (cell in row) cell.offset(leading, 0f)
@@ -796,11 +795,11 @@ class KeyboardView : View {
             }
             return
         }
-        popup?.dismissPreview()
+        popup?.releasePreview()
         val listener = listener
         if (key == null || listener == null) return
         if (wasRepeating) return
-        if (longPress) return
+        if (longPress) return listener.onHoldReleased(key, false)
         if (swiped && key.action == KeyAction.Space) return
         if (swiped && swipe != -1) {
             val factory = SwipeSymbols.symbolFor(key, swipe, symbolSwipe())
@@ -814,6 +813,8 @@ class KeyboardView : View {
         pointer = NO_POINTER
         mainHandler.removeCallbacks(longPressRunnable)
         mainHandler.removeCallbacks(repeatRunnable)
+        if (longPressFired) pressedKey?.let { listener?.onHoldReleased(it, true) }
+        longPressFired = false
         pressedKey?.let { skin?.release(it, SystemClock.uptimeMillis()) }
         pressedKey = null
         pressedRect = null
@@ -943,14 +944,9 @@ class KeyboardView : View {
     }
 
     private fun keyAt(x: Float, y: Float): KeyboardLayouts.Key? {
-        for (r in keyRects.indices) {
-            for (c in keyRects[r].indices) {
-                val cell = keyRects[r][c]
-                val besideIt = x >= cell.left && x < cell.right
-                if (besideIt && y >= cell.top - rowReach && y < cell.bottom + rowReach) return rows[r][c]
-            }
-        }
-        return null
+        if (x < width * leadingFraction) return null
+        val faces = keyRects.map { row -> row.map { appearanceRect(it, RectF()) } }
+        return keyNearest(faces, x, y)?.let { rows[it.row][it.column] }
     }
 
     private fun dp(value: Float): Float = value * resources.displayMetrics.density
