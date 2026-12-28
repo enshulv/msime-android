@@ -415,6 +415,7 @@ class InputController(
     fun typedWithoutEngine(key: KeyAction, gesture: Int): Boolean {
         when {
             key is KeyAction.Direct -> editor.commit(key.char.toString())
+            key is KeyAction.Literal && gesture == KeyboardLayouts.ACTION_TAP -> editor.commit(key.text)
             key == KeyAction.Delete -> editor.deleteCharacter()
             gesture != KeyboardLayouts.ACTION_TAP -> return false
             key == KeyAction.Space -> editor.commit(" ")

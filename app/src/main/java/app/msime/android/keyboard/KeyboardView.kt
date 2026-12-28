@@ -41,6 +41,11 @@ class KeyboardView : View {
     interface Listener {
         fun onKey(key: KeyboardLayouts.Key, action: Int)
         fun onHeightChanged()
+        fun onHoldReleased(key: KeyboardLayouts.Key, cancelled: Boolean) {}
+        fun onRepeat(key: KeyboardLayouts.Key): Boolean {
+            onKey(key, KeyboardLayouts.ACTION_TAP)
+            return true
+        }
     }
 
     private var colorBg = 0
@@ -103,6 +108,7 @@ class KeyboardView : View {
     private var spaceAccum = 0f
     private var longPressFired = false
     private var repeating = false
+    private var slidOnPopup = false
     private var swiped = false
     private var swipeAction = -1
     private var shiftActive = false
@@ -141,7 +147,6 @@ class KeyboardView : View {
     private var keyboardHeightPercent = 0
 
     private var compactRows = false
-    private var rowReach = 0f
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private val longPressRunnable = Runnable {
@@ -169,8 +174,7 @@ class KeyboardView : View {
                 repeating = true
                 InputFeedbacks.haptic(this@KeyboardView, true)
             }
-            listener?.onKey(key, KeyboardLayouts.ACTION_TAP)
-            mainHandler.postDelayed(this, REPEAT_INTERVAL_MS)
+            if (listener?.onRepeat(key) != false) mainHandler.postDelayed(this, REPEAT_INTERVAL_MS)
         }
     }
 
@@ -366,7 +370,6 @@ class KeyboardView : View {
         val leading = w * leadingFraction
         compactRows = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val rowGapDp = if (compactRows) LANDSCAPE_ROW_GAP_DP else layout.rowGapDp
-        rowReach = if (compactRows) dp(rowGapDp) / 2f else 0f
         layout.place(rows, keyRects, w - leading, usableH, dp(1f), rowGapDp)
         for (row in keyRects) {
             for (cell in row) cell.offset(leading, 0f)
@@ -650,8 +653,18 @@ class KeyboardView : View {
         else -> R.string.key_spoken_enter
     }
 
-    private fun offeredBy(key: KeyboardLayouts.Key): KeyAlternatives? =
-        KeyAlternatives.of(key.action, key.alternates, key.subLabel, chinesePunctuation)?.shownAs(::typedForm)
+    private fun offeredBy(key: KeyboardLayouts.Key): KeyAlternatives? {
+        if (key.action == KeyAction.Punctuation('.') && key.alternates.isEmpty()) {
+            return KeyAlternatives.marks(PunctuationMarks.BUBBLE, ::bubbleFace)
+        }
+        val printed = if (key.action is KeyAction.Letter) factorySymbol(key) else ""
+        return KeyAlternatives.of(key.action, key.alternates, printed, chinesePunctuation)?.shownAs(::typedForm)
+    }
+
+    private fun factorySymbol(key: KeyboardLayouts.Key): String {
+        val letter = (key.action as KeyAction.Letter).char.toString()
+        return swipeTable.entries[letter] ?: key.subLabel
+    }
 
     private fun type(offered: KeyAlternatives, label: String) {
         listener?.onKey(
@@ -696,6 +709,7 @@ class KeyboardView : View {
         longPressFired = false
         repeating = false
         swiped = false
+        slidOnPopup = false
         swipeAction = -1
         pressedRect = null
         val key = keyAt(x, y)
@@ -724,7 +738,9 @@ class KeyboardView : View {
         val key = pressedKey ?: return
         val popup = keyPopup
         if (popup != null && popup.isAltShowing) {
-            popup.onMove(popup.toOverlayX(rawX), popup.toOverlayY(rawY))
+            val slide = dp(POPUP_SLOP_DP)
+            if (Math.abs(x - downX) > slide || Math.abs(y - downY) > slide) slidOnPopup = true
+            if (slidOnPopup) popup.onMove(popup.toOverlayX(rawX), popup.toOverlayY(rawY))
             return
         }
         val dx = x - downX
@@ -796,11 +812,11 @@ class KeyboardView : View {
             }
             return
         }
-        popup?.dismissPreview()
+        popup?.releasePreview()
         val listener = listener
         if (key == null || listener == null) return
         if (wasRepeating) return
-        if (longPress) return
+        if (longPress) return listener.onHoldReleased(key, false)
         if (swiped && key.action == KeyAction.Space) return
         if (swiped && swipe != -1) {
             val factory = SwipeSymbols.symbolFor(key, swipe, symbolSwipe())
@@ -814,6 +830,8 @@ class KeyboardView : View {
         pointer = NO_POINTER
         mainHandler.removeCallbacks(longPressRunnable)
         mainHandler.removeCallbacks(repeatRunnable)
+        if (longPressFired) pressedKey?.let { listener?.onHoldReleased(it, true) }
+        longPressFired = false
         pressedKey?.let { skin?.release(it, SystemClock.uptimeMillis()) }
         pressedKey = null
         pressedRect = null
@@ -870,7 +888,7 @@ class KeyboardView : View {
 
     private fun printed(key: KeyboardLayouts.Key): String {
         val mark = (key.action as? KeyAction.Punctuation)?.ascii
-        val marking = mark == ',' || mark == '.' || (mark == ';' && !composingChinese)
+        val marking = layout.marksOnEveryKey || mark == ',' || mark == '.' || (mark == ';' && !composingChinese)
         return mark?.takeIf { marking }?.let(::markFace) ?: key.label
     }
 
@@ -910,10 +928,11 @@ class KeyboardView : View {
     private fun printsSymbol(action: KeyAction): Boolean =
         action is KeyAction.Letter || action is KeyAction.Digit || action is KeyAction.Punctuation ||
             action is KeyAction.Zhuyin || action is KeyAction.Kana || action is KeyAction.Code ||
-            action is KeyAction.Direct || action is KeyAction.Group
+            action is KeyAction.Direct || action is KeyAction.Group || action is KeyAction.Literal
 
     private fun typesText(action: KeyAction): Boolean = when (action) {
-        KeyAction.Delete, KeyAction.Enter, KeyAction.Language, KeyAction.Symbols, KeyAction.ModeLetters -> false
+        KeyAction.Delete, KeyAction.Enter, KeyAction.Language, KeyAction.Symbols, KeyAction.ModeLetters,
+        KeyAction.NumberPage -> false
         KeyAction.Shift -> composingChinese
         else -> true
     }
@@ -943,14 +962,9 @@ class KeyboardView : View {
     }
 
     private fun keyAt(x: Float, y: Float): KeyboardLayouts.Key? {
-        for (r in keyRects.indices) {
-            for (c in keyRects[r].indices) {
-                val cell = keyRects[r][c]
-                val besideIt = x >= cell.left && x < cell.right
-                if (besideIt && y >= cell.top - rowReach && y < cell.bottom + rowReach) return rows[r][c]
-            }
-        }
-        return null
+        if (x < width * leadingFraction) return null
+        val faces = keyRects.map { row -> row.map { appearanceRect(it, RectF()) } }
+        return keyNearest(faces, x, y)?.let { rows[it.row][it.column] }
     }
 
     private fun dp(value: Float): Float = value * resources.displayMetrics.density
@@ -970,6 +984,7 @@ class KeyboardView : View {
         private const val OPAQUE = 255
         private const val LANDSCAPE_ROW_GAP_DP = 4f
         private const val SUB_LABEL_BASELINE_DP = 16f
+        private const val POPUP_SLOP_DP = 8f
         private const val TALL_LAYOUT_ROWS = 5
         internal const val LANDSCAPE_SHARE = 0.45f
         private const val LANDSCAPE_SHARE_TALL = 0.55f
