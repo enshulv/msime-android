@@ -16,6 +16,8 @@ class SettingsStore(context: Context) {
         carryOver(emoji.MIGRATED_FROM, emoji.STORAGE)
         val kaomoji = SettingKeys.GeneralKaomojiMixedInput
         carryOver(kaomoji.MIGRATED_FROM, kaomoji.STORAGE)
+        val fullPinyin = SettingKeys.AppearanceCandidateWindowPreeditShuangpinQuanpin
+        carryOver(fullPinyin.MIGRATED_FROM, fullPinyin.STORAGE)
     }
 
     private fun carryOver(published: String, storage: String) {

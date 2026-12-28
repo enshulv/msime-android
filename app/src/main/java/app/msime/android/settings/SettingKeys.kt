@@ -797,10 +797,11 @@ object SettingKeys {
     }
 
     object AppearanceCandidateWindowPreeditShuangpinQuanpin :
-        BooleanSetting("appearance.candidate_window_preedit_shuangpin_quanpin", false) {
+        BooleanSetting("appearance.candidate_window_preedit_full_pinyin", true) {
         const val KEY = "appearance.candidate_window_preedit_shuangpin_quanpin"
-        const val STORAGE = "appearance.candidate_window_preedit_shuangpin_quanpin"
-        const val DEFAULT = false
+        const val STORAGE = "appearance.candidate_window_preedit_full_pinyin"
+        const val MIGRATED_FROM = "appearance.candidate_window_preedit_shuangpin_quanpin"
+        const val DEFAULT = true
     }
 
     object AppearanceCandidateWindowPreeditStyle :

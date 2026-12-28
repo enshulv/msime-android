@@ -49,10 +49,13 @@ class Need(
     val about: List<String> = emptyList(),
     val effect: Effect = Effect.BLOCK,
     val options: Set<Any> = emptySet(),
+    val choice: String = "",
     val met: SettingFacts.() -> Boolean
 )
 
 object SettingNeeds {
+    private const val VOICE_CHECK_ENTRY = "app.msime.android.home.VoiceCheckActivity"
+    private const val AI_ACCOUNT_ENTRY = "app.msime.android.online.AiAccountActivity"
     private val direct = SettingKeys.HelpcodeShuangpinDirectHelpcode
     private val directSlash = SettingKeys.HelpcodeShuangpinDirectHelpcodeSlash
     private val directUppercase = SettingKeys.HelpcodeShuangpinDirectHelpcodeUppercase
@@ -77,7 +80,9 @@ object SettingNeeds {
     fun of(key: String): List<Need> = needs[key].orEmpty()
 
     private val needs: Map<String, List<Need>> by lazy {
-        appearance() + input() + helpcode() + paging() + candidates() + services()
+        val behind = behindFeatures()
+        val rest = appearance() + input() + helpcode() + paging() + candidates() + services()
+        (behind.keys + rest.keys).associateWith { behind[it].orEmpty() + rest[it].orEmpty() }
     }
 
     private fun appearance(): Map<String, List<Need>> {
@@ -98,10 +103,7 @@ object SettingNeeds {
             SettingKeys.AppearanceFirstCandidateBackground.KEY to skin,
             SettingKeys.AndroidVibrateAmplitude.KEY to listOf(
                 vibrating,
-                Need(
-                    R.string.need_vibration_duration,
-                    listOf(SettingKeys.AndroidVibrateMs.KEY, SettingKeys.AndroidVibrateLongMs.KEY)
-                ) {
+                Need(R.string.need_above_zero, listOf(SettingKeys.AndroidVibrateMs.KEY)) {
                     number(SettingKeys.AndroidVibrateMs) > 0 || number(SettingKeys.AndroidVibrateLongMs) > 0
                 }
             ),
@@ -311,6 +313,149 @@ object SettingNeeds {
             )
         )
     }
+
+    private fun behindFeatures(): Map<String, List<Need>> {
+        val shuangpin = scheme(ChineseScheme.SHUANGPIN, R.string.need_scheme_shuangpin, Effect.HIDE)
+        return voiceServices() + onlineServices() +
+            mapOf(SettingKeys.InputShuangpinSchema.KEY to listOf(shuangpin))
+    }
+
+    private fun voiceServices(): Map<String, List<Need>> {
+        val voice = SettingKeys.VoiceInputVoiceInput
+        val provider = SettingKeys.VoiceInputAsrProvider.KEY
+        val polishing = SettingKeys.VoiceInputPolishText
+        val polisher = SettingKeys.VoiceInputPolishProvider
+        val spoken = shownWhen(R.string.need_on, listOf(voice.storageKey())) { on(voice) }
+        val uploaded = listOf(
+            spoken,
+            shownWhen(R.string.need_cloud_recognizer, listOf(provider)) { recognizer.cloud }
+        )
+        val onDevice = listOf(
+            spoken,
+            shownWhen(R.string.need_chosen, listOf(provider), AsrProvider.LOCAL.id) { !recognizer.cloud }
+        )
+        val polished = listOf(spoken, shownWhen(R.string.need_on, listOf(polishing.storageKey())) { on(polishing) })
+        val doubao = listOf(
+            spoken,
+            shownWhen(R.string.need_chosen, listOf(provider), AsrProvider.DOUBAO.id) {
+                recognizer == AsrProvider.DOUBAO
+            }
+        )
+        val legacy = doubao + shownWhen(
+            R.string.need_chosen,
+            listOf(SettingKeys.VoiceInputDoubaoAuthMode.KEY),
+            SettingKeys.VoiceInputDoubaoAuthMode.VALUES[1]
+        ) { chosen(SettingKeys.VoiceInputDoubaoAuthMode) == SettingKeys.VoiceInputDoubaoAuthMode.VALUES[1] }
+        val recognizerKeys = AsrProvider.values().mapNotNull { wanted ->
+            val key = wanted.tokenKey() ?: return@mapNotNull null
+            key to listOf(
+                spoken,
+                shownWhen(R.string.need_chosen, listOf(provider), wanted.id) { recognizer == wanted }
+            )
+        }
+        val polisherKeys = PolishProvider.values().map { wanted ->
+            wanted.tokenKey() to polished + shownWhen(R.string.need_chosen, listOf(polisher.KEY), wanted.id) {
+                chosen(polisher) == wanted.id
+            }
+        }
+        return listOf(
+            SettingKeys.VoiceInputAsrProvider.KEY,
+            SettingKeys.VoiceInputLanguage.KEY,
+            polishing.storageKey(),
+            VOICE_CHECK_ENTRY
+        ).associateWith { listOf(spoken) } +
+            listOf(SettingKeys.VoiceInputAsrEndpoint.KEY, SettingKeys.VoiceInputAsrModel.KEY)
+                .associateWith { uploaded } +
+            mapOf(SettingKeys.VoiceInputLocalAsrModel.KEY to onDevice) +
+            listOf(
+                SettingKeys.VoiceInputDoubaoAuthMode.KEY,
+                SettingKeys.VoiceInputDoubaoBoostingTableId.KEY,
+                SettingKeys.VoiceInputDoubaoEnablePunc.KEY,
+                SettingKeys.VoiceInputDoubaoEnableItn.KEY,
+                SettingKeys.VoiceInputDoubaoEnableDdc.KEY,
+                SettingKeys.VoiceInputDoubaoEnableNonstream.KEY,
+                SettingKeys.VoiceInputAsrResourceId.KEY
+            ).associateWith { doubao } +
+            mapOf(SecretKeys.VoiceInputAsrAppKey.KEY to legacy) +
+            listOf(
+                polisher.KEY,
+                SettingKeys.VoiceInputPolishPromptId.KEY,
+                SettingKeys.VoiceInputPolishPromptCustom1.KEY,
+                SettingKeys.VoiceInputPolishPromptCustom2.KEY,
+                SettingKeys.VoiceInputPolishPromptCustom3.KEY,
+                SettingKeys.VoiceInputPolishEndpoint.KEY,
+                SettingKeys.VoiceInputPolishModel.KEY,
+                SettingKeys.VoiceInputPolishThinking.KEY
+            ).associateWith { polished } +
+            recognizerKeys + polisherKeys
+    }
+
+    private fun onlineServices(): Map<String, List<Need>> {
+        val chinese = SettingKeys.GeneralCandidateTranslations
+        val english = SettingKeys.GeneralEnglishCandidateTranslations
+        val suggesting = SettingKeys.AiAssistantEnabled
+        val chineseOn = shownWhen(R.string.need_on, listOf(chinese.storageKey())) { on(chinese) }
+        val englishOn = shownWhen(R.string.need_on, listOf(english.storageKey())) { on(english) }
+        val translating = shownWhen(R.string.need_on_either, listOf(chinese.storageKey(), english.storageKey())) {
+            on(chinese) || on(english)
+        }
+        fun served(provider: String) = listOf(
+            translating,
+            shownWhen(R.string.need_chosen, listOf(SettingKeys.TranslationProvider.KEY), provider) {
+                uses(provider)
+            }
+        )
+        val suggestions = shownWhen(R.string.need_on, listOf(suggesting.storageKey())) { on(suggesting) }
+        val account = shownWhen(R.string.need_on, listOf(suggesting.storageKey())) { on(suggesting) || uses("ai") }
+        return listOf(
+            SettingKeys.TranslationProvider.KEY,
+            SettingKeys.TencentTmtTargetLanguage.KEY,
+            SettingKeys.GeneralCandidateTranslationSingleSense.KEY,
+            SettingKeys.GeneralCandidateTranslationPhonetics.KEY,
+            SettingKeys.GeneralCandidateTranslationShowPos.KEY
+        ).associateWith { listOf(chineseOn) } +
+            listOf(
+                SettingKeys.TranslationEnglishProvider.KEY,
+                SettingKeys.TranslationEnglishTargetLanguage.KEY,
+                SettingKeys.GeneralEnglishCandidateTranslationSingleSense.KEY,
+                SettingKeys.GeneralEnglishCandidatePhonetics.KEY,
+                SettingKeys.GeneralEnglishCandidateTranslationShowPos.KEY
+            ).associateWith { listOf(englishOn) } +
+            listOf(
+                SecretKeys.TencentTmtSecretId.KEY,
+                SecretKeys.TencentTmtSecretKey.KEY,
+                SettingKeys.TencentTmtRegion.KEY
+            )
+                .associateWith { served("tencent") } +
+            listOf(SecretKeys.AliyunMtSecretId.KEY, SecretKeys.AliyunMtSecretKey.KEY)
+                .associateWith { served("aliyun") } +
+            listOf(SecretKeys.NiutransAppId.KEY, SecretKeys.NiutransApikey.KEY)
+                .associateWith { served("niutrans") } +
+            listOf(SettingKeys.CustomTranslationEndpoint.KEY, SecretKeys.CustomTranslationApiKey.KEY)
+                .associateWith { served("custom") } +
+            mapOf(SettingKeys.BilibiliTranslateModel.KEY to served("bilibili")) +
+            listOf(
+                SettingKeys.AiAssistantCandidatePosition.KEY,
+                SettingKeys.AiAssistantCandidateLimit.KEY,
+                SettingKeys.AiAssistantJsonMode.KEY,
+                SettingKeys.AiAssistantThinking.KEY,
+                SettingKeys.AiAssistantPromptId.KEY,
+                SettingKeys.AiAssistantPromptCustom1.KEY,
+                SettingKeys.AiAssistantPromptCustom2.KEY,
+                SettingKeys.AiAssistantPromptCustom3.KEY
+            ).associateWith { listOf(suggestions) } +
+            mapOf(AI_ACCOUNT_ENTRY to listOf(account))
+    }
+
+    private fun SettingFacts.uses(provider: String): Boolean =
+        (on(SettingKeys.GeneralCandidateTranslations) && chosen(SettingKeys.TranslationProvider) == provider) ||
+            (
+                on(SettingKeys.GeneralEnglishCandidateTranslations) &&
+                    chosen(SettingKeys.TranslationEnglishProvider) == provider
+                )
+
+    private fun shownWhen(reason: Int, about: List<String>, choice: String = "", met: SettingFacts.() -> Boolean) =
+        Need(reason, about, Effect.HIDE, choice = choice, met = met)
 
     private fun turnedOn(setting: BooleanSetting) = Need(R.string.need_on, listOf(setting.storageKey())) { on(setting) }
 
