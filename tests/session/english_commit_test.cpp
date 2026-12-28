@@ -153,6 +153,7 @@ int main(int argc, char **argv) {
     CHECK(msime_delete_candidate(s, "courage") == 0);
     CHECK(std::string(msime_select(s, index_of(s, "courage"))) == "courage ");
 
+    option(s, "quanpin.autocorrect_marker", 1);
     start(s, kEnglish, "kerrage");
     CHECK(msime_candidate_marked(s, index_of(s, "courage")) == 1);
     option(s, "quanpin.autocorrect_marker", 0);

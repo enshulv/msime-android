@@ -11,12 +11,8 @@ class CandidateStyleTest {
     private val style = CandidateStyle()
 
     @Test
-    fun longCandidatesShrinkAsTheyDidAtTheShippedSize() =
-        assertEquals(listOf(20f, 20f, 17f, 15f, 12f), listOf(1, 3, 4, 5, 9).map(style::textSizeSp))
-
-    @Test
-    fun theShrinkRatioFollowsTheChosenSize() =
-        assertEquals(listOf(28f, 23.8f), listOf(2, 4).map(style.copy(fontSizeSp = 28)::textSizeSp))
+    fun theCandidateSizeFollowsOnlyTheSetting() =
+        assertEquals(listOf(20f, 28f), listOf(style, style.copy(fontSizeSp = 28)).map { it.textSizeSp })
 
     @Test
     fun theFirstCandidateColourFallsBackToTheOthersThenTheTheme() {

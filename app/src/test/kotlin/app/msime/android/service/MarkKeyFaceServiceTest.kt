@@ -241,8 +241,14 @@ class MarkKeyFaceServiceTest {
     }
 
     private fun ServiceHarness.periodBubble(): List<String> {
-        press(KeyAction.Punctuation('.'), KeyboardLayouts.ACTION_LONG_PRESS)
-        return menu()
+        keyboardView.drawn()
+        val cell = cellOf(KeyAction.Punctuation('.'))
+        val event = MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, cell.centerX(), cell.centerY(), 0)
+        keyboardView.onTouchEvent(event)
+        event.recycle()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1000))
+        val items = KeyPopup::class.java.getDeclaredField("altItems").also { it.isAccessible = true }.get(keyPopup)
+        return (items as Array<*>).map { it as String }
     }
 
     @Test

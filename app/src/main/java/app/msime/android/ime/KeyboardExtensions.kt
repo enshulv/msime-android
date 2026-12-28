@@ -6,6 +6,7 @@ package app.msime.android.ime
 
 import android.content.Context
 import app.msime.android.core.MsimeEngine
+import app.msime.android.engine.pickedText
 import app.msime.android.privacy.PrivacyGate
 import app.msime.android.resources.optionalResources
 import java.util.ServiceLoader
@@ -41,7 +42,7 @@ fun KeyboardFeatures.install(
     val host = KeyboardHost(
         context,
         engine,
-        { committedContext(editor, privacy) },
+        { if (privacy.sensitive) "" else committedContext(editor, privacy) + engine.pickedText() },
         { panels.surface is Surface.Expanded || hardware.browsing },
         refresh
     )

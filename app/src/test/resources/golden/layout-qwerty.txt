@@ -26,7 +26,7 @@
 2 label=n|sub=!|code=letter:n|weight=1065353216|function=false|icon=
 2 label=m|sub=?|code=letter:m|weight=1065353216|function=false|icon=
 2 label=|sub=|code=delete|weight=1070146706|function=true|icon=delete
-3 label=?123|sub=|code=symbols|weight=1070146706|function=true|icon=circle
+3 label=?123|sub=|code=numbers|weight=1070146706|function=true|icon=circle
 3 label=，|sub=|code=punct:,|weight=1065353216|function=true|icon=emoji_comma
 3 label=|sub=|code=lang|weight=1065353216|function=false|icon=globe
 3 label=拼音|sub=|code=space|weight=1083149049|function=false|icon=

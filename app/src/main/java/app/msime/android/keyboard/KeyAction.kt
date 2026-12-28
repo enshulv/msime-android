@@ -52,4 +52,8 @@ sealed interface KeyAction {
     data object Language : KeyAction
 
     data object Symbols : KeyAction
+
+    data object NumberPage : KeyAction
+
+    data object Retype : KeyAction
 }

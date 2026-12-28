@@ -22,6 +22,7 @@ namespace {
 
 constexpr size_t kGridListLimit = 128;
 constexpr size_t kGridFirstPage = 6;
+constexpr size_t kSentenceRows = 3;
 constexpr size_t kFixedSyllableRows = 3;
 constexpr size_t kFirstPageKeptForWords = 2;
 constexpr size_t kCommonCharacterReach = 64;
@@ -328,6 +329,7 @@ std::vector<Candidate> arrange_grid(std::vector<GridRow> rows, const GridEnglish
     std::sort(initials.begin(), initials.end(), before);
     drop_repeated_text(syllables);
     std::vector<GridRow> sentences = take_sentences(syllables);
+    if (sentences.size() > kSentenceRows) sentences.resize(kSentenceRows);
     std::vector<GridRow> ordered = interleave_initials(std::move(syllables), std::move(initials), cuts, whole);
     put_behind_words(ordered, std::move(sentences));
     drop_repeated_text(ordered);

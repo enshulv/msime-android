@@ -41,11 +41,8 @@ class KeyboardHeightTest {
         assertEquals(measured(KeyboardLayout.QWERTY).rowHeight(), measured(KeyboardLayout.NINE_KEY).rowHeight(), 1f)
 
     @Test
-    fun nineKeyIsOneRowAndGapTallerThanQwerty() {
-        val density = context.resources.displayMetrics.density
-        val extra = measured(KeyboardLayout.NINE_KEY).measuredHeight - measured(KeyboardLayout.QWERTY).measuredHeight
-        assertEquals(54 * density, extra.toFloat(), 1f)
-    }
+    fun nineKeyIsAsTallAsQwerty() =
+        assertEquals(measured(KeyboardLayout.QWERTY).measuredHeight, measured(KeyboardLayout.NINE_KEY).measuredHeight)
 
     @Test
     fun zhuyinRowsAreAsTallAsQwertyRows() =
