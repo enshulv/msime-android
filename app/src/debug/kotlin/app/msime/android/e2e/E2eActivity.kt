@@ -389,6 +389,7 @@ function state() {
             WEB_PAGE to Field(TEXT),
             TWO_FIELDS to Field(TEXT),
             "search" to Field(TEXT, EditorInfo.IME_ACTION_SEARCH),
+            "send_line" to Field(TEXT, EditorInfo.IME_ACTION_SEND),
             "nolearn" to Field(TEXT, EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING),
             "short_message" to Field(TEXT or InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE),
             "email_subject" to Field(TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_SUBJECT),
