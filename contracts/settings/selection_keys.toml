@@ -10,9 +10,12 @@ title_en = "Apostrophe picks the third candidate in full pinyin"
 member = "quanpin_quote_selects_third"
 effect = "none"
 page = "hardware"
-section = "候选选择与翻页"
-section_en = "Candidate selection and paging"
-order = 190
+section = "选字与翻页"
+section_en = "Picking and paging"
+order = 80
+level = "advanced"
+summary = "全拼下 ' 选第三个字"
+summary_en = "In full pinyin, ' picks the third"
 
 [[setting]]
 key = "input.second_third_ctrl"
@@ -24,9 +27,12 @@ secret = false
 title = "Ctrl 选二三候选"
 title_en = "Ctrl picks the second and third candidates"
 page = "hardware"
-section = "候选选择与翻页"
-section_en = "Candidate selection and paging"
-order = 170
+section = "选字与翻页"
+section_en = "Picking and paging"
+order = 60
+level = "advanced"
+summary = "左右 Ctrl 选第二、第三个字"
+summary_en = "Left or right Ctrl picks the second or third"
 
 [[setting]]
 key = "input.second_third_semicolon_quote"
@@ -38,9 +44,12 @@ secret = false
 title = "分号与单引号选二三候选"
 title_en = "Semicolon and apostrophe pick the second and third candidates"
 page = "hardware"
-section = "候选选择与翻页"
-section_en = "Candidate selection and paging"
-order = 180
+section = "选字与翻页"
+section_en = "Picking and paging"
+order = 70
+level = "advanced"
+summary = "; 选第二个，' 选第三个"
+summary_en = "; picks the second, ' the third"
 
 [[setting]]
 key = "input.second_third_shift"
@@ -52,9 +61,12 @@ secret = false
 title = "Shift 选二三候选"
 title_en = "Shift picks the second and third candidates"
 page = "hardware"
-section = "候选选择与翻页"
-section_en = "Candidate selection and paging"
-order = 160
+section = "选字与翻页"
+section_en = "Picking and paging"
+order = 50
+level = "advanced"
+summary = "左右 Shift 选第二、第三个字"
+summary_en = "Left or right Shift picks the second or third"
 
 [[setting]]
 key = "input.word_to_character"
@@ -66,9 +78,12 @@ secret = false
 title = "以词定字"
 title_en = "Pick a character from a word"
 page = "hardware"
-section = "候选选择与翻页"
-section_en = "Candidate selection and paging"
-order = 200
+section = "选字与翻页"
+section_en = "Picking and paging"
+order = 90
+level = "advanced"
+summary = "从词里只上屏首字或末字"
+summary_en = "Commit only the first or last character of a word"
 
 [[setting]]
 key = "input.word_to_character_keys"
@@ -81,8 +96,11 @@ secret = false
 title = "以词定字按键"
 title_en = "Keys for picking a character"
 page = "hardware"
-section = "候选选择与翻页"
-section_en = "Candidate selection and paging"
-order = 210
+section = "选字与翻页"
+section_en = "Picking and paging"
+order = 100
 labels = ["[ 和 ]", "- 和 ="]
 labels_en = ["[ and ]", "- and ="]
+level = "advanced"
+summary = "用方括号或减号等号"
+summary_en = "Brackets, or minus and equals"

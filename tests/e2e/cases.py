@@ -56,6 +56,9 @@ def walk_settings(session):
     for page in SETTINGS_PAGES:
         session.open_settings(page)
         session.walk_screens(f"settings-{page.lower()}")
+        if page != "ABOUT":
+            session.open_settings(page, advanced=True)
+            session.walk_screens(f"settings-{page.lower()}-advanced")
 
 
 
