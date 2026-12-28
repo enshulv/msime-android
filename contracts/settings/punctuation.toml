@@ -10,9 +10,12 @@ title = "反斜杠出顿号"
 title_en = "Backslash types an enumeration comma"
 member = "enumeration_comma_backslash"
 page = "language"
-section = "标点与转换"
-section_en = "Punctuation and conversion"
-order = 370
+section = "标点与空格"
+section_en = "Punctuation and spacing"
+order = 250
+level = "advanced"
+summary = "中文状态按 \\ 出顿号"
+summary_en = "Backslash types the enumeration comma in Chinese"
 
 [[setting]]
 key = "input.enumeration_comma_slash"
@@ -26,9 +29,12 @@ title = "斜杠出顿号"
 title_en = "Slash types an enumeration comma"
 member = "enumeration_comma_slash"
 page = "language"
-section = "标点与转换"
-section_en = "Punctuation and conversion"
-order = 360
+section = "标点与空格"
+section_en = "Punctuation and spacing"
+order = 240
+level = "advanced"
+summary = "中文状态按 / 出顿号"
+summary_en = "Slash types the enumeration comma in Chinese"
 
 [[setting]]
 key = "input.punctuation_lock"
@@ -44,11 +50,14 @@ title_en = "Punctuation lock"
 member = "punctuation_lock"
 cpp_type = "PunctuationLock"
 page = "language"
-section = "标点与转换"
-section_en = "Punctuation and conversion"
-order = 300
+section = "标点与空格"
+section_en = "Punctuation and spacing"
+order = 180
 labels = ["跟随中英文", "固定中文", "固定英文"]
 labels_en = ["Follow language", "Always Chinese", "Always English"]
+level = "advanced"
+summary = "让标点不随中英文切换"
+summary_en = "Keep punctuation when switching languages"
 
 [[setting]]
 key = "input.smart_punctuation"
@@ -65,11 +74,12 @@ title = "智能标点"
 title_en = "Smart punctuation"
 member = "smart_punctuation"
 page = "language"
-section = "标点与转换"
-section_en = "Punctuation and conversion"
-order = 310
-summary = "按上下文决定中英文标点"
-summary_en = "Choose Chinese or English punctuation from the context"
+section = "标点与空格"
+section_en = "Punctuation and spacing"
+order = 190
+summary = "按前面的内容选中文或英文标点"
+summary_en = "Choose Chinese or English marks from what precedes"
+level = "advanced"
 
 [[setting]]
 key = "input.smart_punctuation_direct_digit"
@@ -83,11 +93,12 @@ title = "数字后直出英文标点"
 title_en = "English punctuation after digits"
 member = "smart_punctuation_direct_digit"
 page = "language"
-section = "标点与转换"
-section_en = "Punctuation and conversion"
-order = 320
-summary = "紧跟数字时输出英文标点"
-summary_en = "Type English punctuation right after a digit"
+section = "标点与空格"
+section_en = "Punctuation and spacing"
+order = 200
+summary = "紧跟数字时出英文标点"
+summary_en = "English marks right after a digit"
+level = "advanced"
 
 [[setting]]
 key = "input.smart_punctuation_direct_letter"
@@ -101,11 +112,12 @@ title = "字母后直出英文标点"
 title_en = "English punctuation after letters"
 member = "smart_punctuation_direct_letter"
 page = "language"
-section = "标点与转换"
-section_en = "Punctuation and conversion"
-order = 330
-summary = "紧跟字母时输出英文标点"
-summary_en = "Type English punctuation right after a letter"
+section = "标点与空格"
+section_en = "Punctuation and spacing"
+order = 210
+summary = "紧跟字母时出英文标点"
+summary_en = "English marks right after a letter"
+level = "advanced"
 
 [[setting]]
 key = "input.smart_punctuation_repeat_to_chinese"
@@ -119,11 +131,12 @@ title = "同键转回中文标点"
 title_en = "Repeat a key for Chinese punctuation"
 member = "smart_punctuation_repeat_to_chinese"
 page = "language"
-section = "标点与转换"
-section_en = "Punctuation and conversion"
-order = 340
-summary = "连按同一个标点键换回中文标点"
-summary_en = "Press the same punctuation key again to get the Chinese mark"
+section = "标点与空格"
+section_en = "Punctuation and spacing"
+order = 220
+summary = "同一标点键连按两次换回中文"
+summary_en = "Press the same key twice for the Chinese mark"
+level = "advanced"
 
 [[setting]]
 key = "input.smart_punctuation_space_convert"
@@ -139,11 +152,12 @@ title = "中文标点后按空格转英文"
 title_en = "Space turns Chinese punctuation into English"
 member = "smart_punctuation_space_convert"
 page = "language"
-section = "标点与转换"
-section_en = "Punctuation and conversion"
-order = 350
+section = "标点与空格"
+section_en = "Punctuation and spacing"
+order = 230
 summary = "中文标点后按空格换成英文标点"
 summary_en = "Pressing space after a Chinese mark changes it to the English one"
+level = "advanced"
 
 [[setting]]
 key = "input.discard_spelling_on_blur"
@@ -152,11 +166,12 @@ type = "bool"
 default = false
 scope = "app"
 secret = false
-title = "离开输入框时删掉未选词的拼音"
-title_en = "Discard unfinished pinyin when leaving a text field"
+title = "切走时丢弃拼音"
+title_en = "Drop pinyin on leaving"
 page = "language"
-section = "输入方案"
-section_en = "Input scheme"
-order = 260
-summary = "切走输入法时删不掉，框里显示的会留下"
-summary_en = "Switching to another keyboard keeps what is already shown"
+section = "打字方案"
+section_en = "Typing scheme"
+order = 40
+summary = "离开输入框时删掉没选字的拼音；切走键盘时框里已显示的删不掉"
+summary_en = "Deletes unpicked pinyin when you leave a field. Text already shown stays if you switch keyboards"
+level = "advanced"

@@ -1,13 +1,18 @@
 package app.msime.android.upgrade
 
 import android.content.Context
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
 import app.msime.android.R
 import app.msime.android.engine.enterMode
+import app.msime.android.ime.ReleasedDataActivity
 import app.msime.android.ime.offersPhraseSwitch
 import app.msime.android.ime.phraseNotes
 import app.msime.android.service.ServiceHarness
 import app.msime.android.service.engineOrNull
 import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.SettingsActivity
 import java.io.ByteArrayOutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -16,8 +21,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 
 private const val APART = """{"mixed_input":{"quick_phrase":false}}"""
 private const val PHRASE = "示例路 2 号"
@@ -126,6 +133,26 @@ class LegacyPhraseSwitchTest {
         assertTrue(said(R.string.released_data_phrases_in_candidates) in notes())
         assertTrue(said(R.string.released_data_phrases_common_code) in notes())
         assertEquals(context.getString(R.string.released_data_phrases_brought, 2), notes().first())
+    }
+
+    private fun labelled(view: View, label: String): View? = when {
+        view is TextView && view.text.toString() == label -> view
+        view is ViewGroup -> (0 until view.childCount).firstNotNullOfOrNull { labelled(view.getChildAt(it), label) }
+        else -> null
+    }
+
+    @Test
+    fun theSwitchOfferedOnTheOldDataPageOpensOnTheSettingsPageThatHasIt() {
+        apart("quanpin")
+        coded()
+        upgraded()
+        val screen = Robolectric.buildActivity(ReleasedDataActivity::class.java).setup().get()
+
+        labelled(screen.window.decorView, said(R.string.released_data_phrases_setting))!!.performClick()
+
+        val opened = shadowOf(screen).nextStartedActivity
+        assertEquals("CANDIDATES", opened.getStringExtra(SettingsActivity.EXTRA_PAGE))
+        assertEquals(SettingKeys.UtilityQuickPhraseCandidates.KEY, opened.getStringExtra(SettingsActivity.EXTRA_ANCHOR))
     }
 
     @Test

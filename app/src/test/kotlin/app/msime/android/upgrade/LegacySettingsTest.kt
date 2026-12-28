@@ -48,6 +48,17 @@ class LegacySettingsTest {
     }
 
     @Test
+    fun theCandidateBarKeepsSpellingDoublePinyinAsTheOldAppDid() {
+        val bar = "appearance.candidate_window_preedit_full_pinyin"
+
+        old.preferences("""{"scheme":"shuangpin"}""")
+        assertEquals(false, imported()[bar])
+
+        old.preferences("""{"shuangpin_preedit_uses_raw":false}""")
+        assertEquals(true, imported()[bar])
+    }
+
+    @Test
     fun noInlinePreeditStyleComesFromTheOldApp() {
         old.preferences("""{"tsf_preedit_style":"pinyin"}""")
 

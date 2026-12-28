@@ -597,9 +597,11 @@ class Session:
             self.device.shell(f"input swipe {x} {y0 + height * 3 // 4} {x} {y0 + height // 4} 400")
         raise Failure(f"text {text}", "on the screen", "not found after scrolling")
 
-    def open_settings(self, page, anchor=None):
+    def open_settings(self, page, anchor=None, advanced=False):
         d = self.device
         at = f" --es anchor {anchor}" if anchor else ""
+        if advanced:
+            at += " --ez advanced true"
         if not d.become_root():
             raise Failure("adb root", "root", "this device cannot run adbd as root")
         d.shell(f"am start -W -f 0x10008000 -n {SETTINGS} --es page {page}{at}")

@@ -23,6 +23,7 @@ import app.msime.android.neural.NEURAL_MODEL
 import app.msime.android.neural.NEURAL_MODEL_FILE
 import app.msime.android.settings.SettingCatalog
 import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.SettingLevel
 import app.msime.android.settings.SettingNeeds
 import app.msime.android.settings.SettingPage
 import app.msime.android.settings.SettingsActivity
@@ -82,6 +83,8 @@ class SettingNeedsTest {
         val uppercase = SettingKeys.HelpcodeShuangpinDirectHelpcodeUppercase.KEY
         val scheme = SettingKeys.InputSchema.KEY
         val provider = SettingKeys.VoiceInputAsrProvider.KEY
+        val voiced = SettingKeys.VoiceInputVoiceInput.KEY to true
+        val polishing = SettingKeys.VoiceInputPolishText.KEY to true
         val border = SettingKeys.AndroidKeyBorder.KEY
         val quoting = SettingKeys.InputSecondThirdSemicolonQuote.KEY
         val spacing = SettingKeys.InputChineseAsciiSpacing.KEY
@@ -196,40 +199,51 @@ class SettingNeedsTest {
             SettingKeys.FrequencyAdjustmentJapaneseMode.KEY to 0
         )
         val unlearned = listOf(
-            Case(SettingKeys.FrequencyAdjustmentJapaneseMode.KEY, mapOf(learning), "选词调频与用户词库", emptyMap()),
-            Case(wubiRanking, mapOf(scheme to WUBI, learning), "选词调频与用户词库", mapOf(scheme to WUBI)),
+            Case(SettingKeys.FrequencyAdjustmentJapaneseMode.KEY, mapOf(learning), "记住常用词", emptyMap()),
+            Case(wubiRanking, mapOf(scheme to WUBI, learning), "记住常用词", mapOf(scheme to WUBI)),
             Case(trigger, unranked, "关闭", unranked + (wubiRanking to 1))
         )
         val polish = SettingKeys.VoiceInputPolishEndpoint.KEY
         val addresses = listOf(
             Case(
                 SettingKeys.VoiceInputPolishThinking.KEY,
-                mapOf(polish to "api.openai.com/v1/chat/completions"),
+                mapOf(voiced, polishing, polish to "api.openai.com/v1/chat/completions"),
                 "DeepSeek",
-                mapOf(polish to "api.deepseek.com/chat/completions")
+                mapOf(voiced, polishing, polish to "api.deepseek.com/chat/completions")
             )
         )
         val grouped = codeHint + commentedHelpcodes + paged + unlearned + addresses + skinned + mixed
         return grouped + overridden + triggers + midTriggers + wubi + muted + fifthCode + listOf(
             Case(SettingKeys.AndroidKeyBorderStroke.KEY, emptyMap(), "按键边框", mapOf(on(border))),
             Case(vibration, emptyMap(), "按键震动时长", mapOf(SettingKeys.AndroidVibrateMs.KEY to 20)),
-            Case(vibration, emptyMap(), "长按震动时长", mapOf(SettingKeys.AndroidVibrateLongMs.KEY to 20)),
-            Case(language, emptyMap(), "自动判断语言", mapOf(provider to "openai")),
-            Case(language, mapOf(provider to "siliconflow"), "自动判断语言", mapOf(provider to "groq")),
-            Case(language, mapOf(provider to "doubao"), "自动判断语言", mapOf(provider to "zhipu")),
+            Case(vibration, emptyMap(), "按键震动时长", mapOf(SettingKeys.AndroidVibrateLongMs.KEY to 20)),
+            Case(language, mapOf(voiced), "自动判断语言", mapOf(voiced, provider to "openai")),
+            Case(language, mapOf(voiced, provider to "siliconflow"), "自动判断语言", mapOf(voiced, provider to "groq")),
+            Case(language, mapOf(voiced, provider to "doubao"), "自动判断语言", mapOf(voiced, provider to "zhipu")),
             Case(
                 language,
-                mapOf(SettingKeys.VoiceInputLocalAsrModel.KEY to "x-asr-zh-en-offline"),
+                mapOf(voiced, SettingKeys.VoiceInputLocalAsrModel.KEY to "x-asr-zh-en-offline"),
                 "自动判断语言",
-                mapOf(provider to "custom")
+                mapOf(voiced, provider to "custom")
             ),
-            Case(SettingKeys.VoiceInputAsrModel.KEY, emptyMap(), "整段上传", mapOf(provider to "openai")),
-            Case(SettingKeys.VoiceInputAsrModel.KEY, mapOf(provider to "doubao"), "整段上传", mapOf(provider to "minimax")),
+            Case(
+                SettingKeys.VoiceInputAsrModel.KEY,
+                mapOf(voiced, provider to "doubao"),
+                "整段上传",
+                mapOf(voiced, provider to "openai")
+            ),
+            Case(
+                SettingKeys.VoiceInputAsrModel.KEY,
+                mapOf(voiced),
+                "云端服务",
+                mapOf(voiced, provider to "minimax"),
+                hidden = true
+            ),
             Case(
                 SettingKeys.VoiceInputPolishThinking.KEY,
-                mapOf(SettingKeys.VoiceInputPolishEndpoint.KEY to "https://deepseek.com.example.org/v1"),
+                mapOf(voiced, polishing, polish to "https://deepseek.com.example.org/v1"),
                 "DeepSeek",
-                mapOf(SettingKeys.VoiceInputPolishEndpoint.KEY to "https://api.deepseek.com/v1")
+                mapOf(voiced, polishing, polish to "https://api.deepseek.com/v1")
             ),
             Case(preedit, emptyMap(), "双拼", mapOf(scheme to SHUANGPIN)),
             Case(
@@ -298,7 +312,13 @@ class SettingNeedsTest {
                 mapOf(SettingKeys.FrequencyAdjustmentJapaneseMode.KEY to LINEAR),
                 hidden = true
             ),
-            Case(SettingKeys.GeneralCandidateTranslationPhonetics.KEY, emptyMap(), "中文候选译文", mapOf(on(translations))),
+            Case(
+                SettingKeys.GeneralCandidateTranslationPhonetics.KEY,
+                emptyMap(),
+                "中文候选译文",
+                mapOf(on(translations)),
+                hidden = true
+            ),
             Case(
                 SettingKeys.GeneralCandidateTranslationPhonetics.KEY,
                 mapOf(on(translations), SettingKeys.TencentTmtTargetLanguage.KEY to "fr"),
@@ -333,14 +353,22 @@ class SettingNeedsTest {
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
-    private fun screen(page: String?, anchor: String? = null): ActivityController<SettingsActivity> {
+    private fun screen(
+        page: String?,
+        anchor: String? = null,
+        advanced: Boolean = false
+    ): ActivityController<SettingsActivity> {
         val intent = Intent(app, SettingsActivity::class.java)
         if (page != null) intent.putExtra(SettingsActivity.EXTRA_PAGE, page)
         if (anchor != null) intent.putExtra(SettingsActivity.EXTRA_ANCHOR, anchor)
+        if (advanced) intent.putExtra(SettingsActivity.EXTRA_ADVANCED, true)
         return Robolectric.buildActivity(SettingsActivity::class.java, intent).setup().also { idle() }
     }
 
-    private fun page(key: String) = screen(entries.getValue(key).page!!.name)
+    private fun page(key: String): ActivityController<SettingsActivity> {
+        val entry = entries.getValue(key)
+        return screen(entry.page!!.name, advanced = entry.level != SettingLevel.BASIC)
+    }
 
     private fun ActivityController<SettingsActivity>.root(): View = get().window.decorView
 
@@ -714,13 +742,17 @@ class SettingNeedsTest {
             SettingKeys.TencentTmtTargetLanguage.KEY to SettingKeys.TranslationProvider.KEY,
             SettingKeys.TranslationEnglishTargetLanguage.KEY to SettingKeys.TranslationEnglishProvider.KEY
         )
+        val translating = mapOf(
+            SettingKeys.GeneralCandidateTranslations.KEY to true,
+            SettingKeys.GeneralEnglishCandidateTranslations.KEY to true
+        )
         for ((target, provider) in targets) {
-            arrange(emptyMap())
+            arrange(translating)
             val screen = page(target)
             assertTrue(screen.row(target).said, "在线翻译服务" in screen.row(target).said)
             assertEquals(listOf(0), choices(screen, target).usable())
 
-            arrange(mapOf(provider to "bilibili"))
+            arrange(translating + (provider to "bilibili"))
             val online = page(target)
 
             assertEquals("", online.row(target).said)
@@ -767,7 +799,7 @@ class SettingNeedsTest {
     @Test
     fun comingBackToThePageShowsWhatChangedElsewhere() {
         val language = SettingKeys.VoiceInputLanguage.KEY
-        arrange(emptyMap())
+        arrange(mapOf(SettingKeys.VoiceInputVoiceInput.KEY to true))
         val screen = page(language)
         assertFalse(screen.row(language).control.isEnabled)
         SettingsStore(app).setString(SettingKeys.VoiceInputAsrProvider.STORAGE, "openai")

@@ -37,9 +37,9 @@
 | `ai_assistant.model_siliconflow` | 空 |  | AI 模型：siliconflow |  |
 | `ai_assistant.model_volcengine` | 空 |  | AI 模型：volcengine |  |
 | `ai_assistant.model_zhipu` | 空 |  | AI 模型：zhipu |  |
-| `ai_assistant.prompt_custom_1` | 空 |  | AI 自定义提示词 1（空串用内置默认） | [cloud-and-ai](features/cloud-and-ai.md) |
-| `ai_assistant.prompt_custom_2` | 空 |  | AI 自定义提示词 2（空串用内置默认） |  |
-| `ai_assistant.prompt_custom_3` | 空 |  | AI 自定义提示词 3（空串用内置默认） |  |
+| `ai_assistant.prompt_custom_1` | 空 |  | AI 提示词 1 | [cloud-and-ai](features/cloud-and-ai.md) |
+| `ai_assistant.prompt_custom_2` | 空 |  | AI 提示词 2 |  |
+| `ai_assistant.prompt_custom_3` | 空 |  | AI 提示词 3 |  |
 | `ai_assistant.prompt_id` | custom_1 | custom_1, custom_2, custom_3 | AI 提示词槽位 | [cloud-and-ai](features/cloud-and-ai.md) |
 | `ai_assistant.provider` | deepseek |  | AI 服务商 | [cloud-and-ai](features/cloud-and-ai.md) |
 | `ai_assistant.thinking` | disabled | disabled, low, high, max | AI 思考强度 | [cloud-and-ai](features/cloud-and-ai.md) |
@@ -57,7 +57,7 @@
 | `ai_assistant.token_zhipu` |  |  | AI 密钥：zhipu |  |
 | `aliyun_mt.secret_id` |  |  | 阿里云 AccessKey ID | [translation](features/translation.md) |
 | `aliyun_mt.secret_key` |  |  | 阿里云 AccessKey Secret | [upgrade](features/upgrade.md) |
-| `android.candidate_bar_height` | 100 | 100 到 200 | 候选栏高度百分比 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `android.candidate_bar_height` | 100 | 100 到 200 | 候选条高度 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.candidate_swipe_paging` | 开 |  | 滑动候选条翻页 | [android-shell](features/android-shell.md) |
 | `android.chinese_punctuation` | 开 |  | 中文标点 | [punctuation](features/punctuation.md) |
 | `android.clipboard_limit` | 50 | 50, 100, 200, 500, 1000 | 剪贴板历史容量 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
@@ -68,7 +68,7 @@
 | `android.grid_helpcode` | 关 |  | 九宫格辅助码 | [nine-key](features/nine-key.md) |
 | `android.handwriting_enabled` | 关 |  | 手写输入 | [handwriting](features/handwriting.md) |
 | `android.handwriting_language` | zh-Hans | zh-Hans, en | 手写识别语言 | [handwriting](features/handwriting.md) |
-| `android.handwriting_stroke_width` | 4 | 2 到 12 | 手写笔画宽度（dp） | [handwriting](features/handwriting.md) |
+| `android.handwriting_stroke_width` | 4 | 2 到 12 | 手写笔画粗细 | [handwriting](features/handwriting.md) |
 | `android.haptic_mode` | follow_system | follow_system, enabled, disabled | 按键震动 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.helpcode_enabled` | 开 |  | 引擎辅助码开关 |  |
 | `android.helpcode_scheme` | off | off, ziranma, xiaohe, lantian, shouyou2_0, shouyouplus, jiajia | 辅助码 | [helpcode](features/helpcode.md) |
@@ -78,15 +78,15 @@
 | `android.key_border` | 关 |  | 按键边框 | [android-shell](features/android-shell.md) |
 | `android.key_border_stroke` | 关 |  | 按键描边 | [android-shell](features/android-shell.md) |
 | `android.key_grid` | nine | nine, fourteen, eighteen | 格键盘布局 |  |
-| `android.key_h_margin` | 0 | 0 到 12 | 按键横向间距（dp） | [android-shell](features/android-shell.md) |
-| `android.key_radius` | 6 | 0 到 24 | 按键圆角（dp） | [android-shell](features/android-shell.md) |
-| `android.key_v_margin` | 0 | 0 到 12 | 按键纵向间距（dp） | [android-shell](features/android-shell.md) |
-| `android.keyboard_height_percent` | 0 | 0 到 60 | 键盘高度百分比（0 为自动） | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `android.key_h_margin` | 0 | 0 到 12 | 按键左右间距 | [android-shell](features/android-shell.md) |
+| `android.key_radius` | 6 | 0 到 24 | 按键圆角 | [android-shell](features/android-shell.md) |
+| `android.key_v_margin` | 0 | 0 到 12 | 按键上下间距 | [android-shell](features/android-shell.md) |
+| `android.keyboard_height_percent` | 0 | 0 到 60 | 键盘高度 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.keyboard_skin_dark` | 空 |  | 深色键盘用的皮肤 | [skins](features/skins.md) |
 | `android.keyboard_skin_light` | 空 |  | 浅色键盘用的皮肤 | [skins](features/skins.md) |
 | `android.keyboard_theme` | auto | auto, material_light, material_dark, pixel_light, pixel_dark, nord_dark, amoled_black, transparent_dark, xuanzhi_light, yangliu_light, qiugui_light, dailan_dark, shuishan, light, paper, night, ink | 键盘主题 | [android-shell](features/android-shell.md) |
 | `android.keyboard_type` | full | full, nine, fourteen, eighteen | 键盘布局 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
-| `android.learning` | 开 |  | 选词调频与用户词库 | [learning](features/learning.md) |
+| `android.learning` | 开 |  | 记住常用词 | [learning](features/learning.md) |
 | `android.long_press_delay` | 300 | 100 到 700 | 长按延迟 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.nine_key_english` | 开 |  | 九键英文 | [english](features/english.md) |
 | `android.nine_key_precise` | 关 |  | 九键精确拼写 | [nine-key](features/nine-key.md) |
@@ -100,8 +100,8 @@
 | `android.sound_volume` | 0 | 0 到 100 | 按键音量 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.space_swipe_cursor` | 开 |  | 空格滑动移动光标 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.swipe_symbol_direction` | down | off, down, up | 字母键滑动符号 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
-| `android.theme_auto` | 开 |  | 跟随系统取色 | [android-shell](features/android-shell.md) |
-| `android.theme_seed` | -13735089 | -2147483648 到 2147483647 | 手选主题色（ARGB） | [android-shell](features/android-shell.md) |
+| `android.theme_auto` | 开 |  | 跟随壁纸取色 | [android-shell](features/android-shell.md) |
+| `android.theme_seed` | -13735089 | -2147483648 到 2147483647 | 手选主题色 | [android-shell](features/android-shell.md) |
 | `android.toolbar_items` | settings, trad, clipboard, emoji | settings, trad, clipboard, emoji, symbols, punct, width, one_handed, dictionary, hide, ai | 工具栏项 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.uppercase_literal` | 开 |  | 大写开头原样输入 | [local-modes](features/local-modes.md) |
 | `android.vibrate_amplitude` | 0 | 0 到 255 | 震动强度 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
@@ -109,31 +109,31 @@
 | `android.vibrate_ms` | 0 | 0 到 100 | 按键震动时长 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `appearance.cand_text_color` | auto |  | 候选文字颜色 | [android-shell](features/android-shell.md) |
 | `appearance.candidate_ai_badge_style` | robot | robot, whale | AI 候选徽标 | [cloud-and-ai](features/cloud-and-ai.md) |
-| `appearance.candidate_window_preedit_shuangpin_quanpin` | 关 |  | 预编辑条显示全拼 | [android-shell](features/android-shell.md) |
-| `appearance.candidate_window_preedit_style` | pinyin | pinyin, empty | 候选条预编辑样式 | [android-shell](features/android-shell.md) |
+| `appearance.candidate_window_preedit_shuangpin_quanpin` | 开 |  | 候选条显示全拼 | [android-shell](features/android-shell.md) |
+| `appearance.candidate_window_preedit_style` | pinyin | pinyin, empty | 候选条上的拼音 | [android-shell](features/android-shell.md) |
 | `appearance.english_font` | 空 |  | 英文字体 | [android-shell](features/android-shell.md) |
 | `appearance.first_candidate_background` | 关 |  | 选中候选底色 | [android-shell](features/android-shell.md) |
 | `appearance.first_candidate_text_color` | auto |  | 选中候选文字颜色 | [android-shell](features/android-shell.md) |
 | `appearance.font` | Noto Sans SC |  | 中文字体 | [android-shell](features/android-shell.md) |
-| `appearance.font_size` | 20 | 14 到 28 | 候选字号（sp） | [android-shell](features/android-shell.md) |
+| `appearance.font_size` | 20 | 14 到 28 | 候选字大小 | [android-shell](features/android-shell.md) |
 | `appearance.settings_traditional` | 关 |  | 设置页繁体显示 | [updates-and-help](features/updates-and-help.md) |
 | `appearance.theme_mode` | system | system, light, dark | 主题模式 | [android-shell](features/android-shell.md) |
-| `appearance.theme_settings` | follow | follow, light, dark | 设置页主题 | [android-shell](features/android-shell.md) |
-| `appearance.tsf_preedit_style` | raw | raw, pinyin, empty | 行内预编辑样式 | [android-shell](features/android-shell.md) |
+| `appearance.theme_settings` | follow | follow, light, dark | 设置页深浅色 | [android-shell](features/android-shell.md) |
+| `appearance.tsf_preedit_style` | raw | raw, pinyin, empty | 输入框里的拼音 | [android-shell](features/android-shell.md) |
 | `association.context_candidate_rerank` | 关 |  | 按前文重排候选 | [quanpin](features/quanpin.md) |
-| `association.prefix_completion` | 开 |  | 长词前缀补全 | [quanpin](features/quanpin.md) |
+| `association.prefix_completion` | 开 |  | 长词补全 | [quanpin](features/quanpin.md) |
 | `association.prefix_completion_min_chars` | 4 | 3 到 8 | 长词补全起始字数 | [quanpin](features/quanpin.md) |
-| `association.sentence_neural_keyboard` | 开 |  | 神经整句 | [quanpin](features/quanpin.md) |
+| `association.sentence_neural_keyboard` | 开 |  | 智能组句 | [quanpin](features/quanpin.md) |
 | `association.sentence_show_next_on_duplicate` | 关 |  | 整句重复时显示下一条 | [quanpin](features/quanpin.md) |
 | `association.sentence_source_badge` | 关 |  | 整句来源标记 | [quanpin](features/quanpin.md) |
-| `association.sentence_wordlattice` | 开 |  | 整句输入（词格） | [japanese](features/japanese.md) |
+| `association.sentence_wordlattice` | 开 |  | 整句输入 | [japanese](features/japanese.md) |
 | `bilibili_translate.model` | Index-Translate-2B | Index-Translate-2B, Index-Translate-9B, Index-Translate-35B-A3B | 哔哩哔哩翻译模型 | [translation](features/translation.md) |
 | `custom_translation.api_key` |  |  | 自建翻译密钥 | [translation](features/translation.md) |
 | `custom_translation.endpoint` | 空 |  | 自建翻译接口地址 | [translation](features/translation.md) |
 | `frequency_adjustment.japanese_mode` | promote | disabled, pin, halve, linear, promote | 日文调频方式 | [japanese](features/japanese.md) |
 | `frequency_adjustment.linear_step` | 1 | 1 到 10 | 线性步长 | [japanese](features/japanese.md) |
-| `frequency_adjustment.mode` | promote | disabled, pin, halve, linear, promote | 拼音、注音与英文调频方式 | [learning](features/learning.md) |
-| `frequency_adjustment.trigger_count` | 1 | 1 到 10 | 触发次数 | [japanese](features/japanese.md) |
+| `frequency_adjustment.mode` | promote | disabled, pin, halve, linear, promote | 常用词怎么前移 | [learning](features/learning.md) |
+| `frequency_adjustment.trigger_count` | 1 | 1 到 10 | 选几次才前移 | [japanese](features/japanese.md) |
 | `frequency_adjustment.wubi_mode` | disabled | disabled, pin, halve, linear, promote | 五笔调频方式 | [learning](features/learning.md) |
 | `general.candidate_arrow_navigation` | 开 |  | 方向键移动候选 | [android-shell](features/android-shell.md) |
 | `general.candidate_translation_phonetics` | 关 |  | 中文候选译文带音标 | [translation](features/translation.md) |
@@ -141,7 +141,7 @@
 | `general.candidate_translation_single_sense` | 关 |  | 中文候选只显示第一义项 | [translation](features/translation.md) |
 | `general.candidate_translations` | 关 |  | 中文候选译文 | [translation](features/translation.md) |
 | `general.cloud_candidates` | 关 |  | 云候选 | [cloud-and-ai](features/cloud-and-ai.md) |
-| `general.cn_en_mixed_input` | 开 |  | 英文候选混输 | [english](features/english.md) |
+| `general.cn_en_mixed_input` | 开 |  | 打中文时出英文 | [english](features/english.md) |
 | `general.cn_en_mixed_input_first_page_count` | 1 | 1 到 3 | 第一页英文候选数 | [english](features/english.md) |
 | `general.cn_en_mixed_input_min_chars` | 5 | 1 到 8 | 混输英文最少字母数 | [english](features/english.md) |
 | `general.diagnostic_log` | 关 |  | 诊断日志 | [statistics](features/statistics.md) |
@@ -184,7 +184,7 @@
 | `input.chinese_ascii_spacing` | 关 |  | 中英文间自动加空格 | [text-output](features/text-output.md) |
 | `input.chinese_ascii_spacing_within_word` | 关 |  | 词条内部也加空格 | [text-output](features/text-output.md) |
 | `input.default_ime_mode` | chinese | chinese, english | 默认中英文 | [android-shell](features/android-shell.md) |
-| `input.discard_spelling_on_blur` | 关 |  | 离开输入框时删掉未选词的拼音 | [punctuation](features/punctuation.md) |
+| `input.discard_spelling_on_blur` | 关 |  | 切走时丢弃拼音 | [punctuation](features/punctuation.md) |
 | `input.english_commit_with_space` | 开 |  | 英文上屏后补空格 | [english](features/english.md) |
 | `input.enter_learns_english_word` | 开 |  | 回车记住英文词 | [english](features/english.md) |
 | `input.enumeration_comma_backslash` | 开 |  | 反斜杠出顿号 | [punctuation](features/punctuation.md) |
@@ -192,7 +192,7 @@
 | `input.ime_mode_scope` | global | app, global | 中英文状态范围 | [android-shell](features/android-shell.md) |
 | `input.japanese_candidate_style` | kana | raw, segmented, kana | 日语候选预编辑样式 | [japanese](features/japanese.md) |
 | `input.japanese_dictionary_hinted` | 关 |  | 已提示过日语词典未安装 |  |
-| `input.japanese_edit_by_kana` | 开 |  | 日语按假名编辑 | [japanese](features/japanese.md) |
+| `input.japanese_edit_by_kana` | 开 |  | 按假名退格 | [japanese](features/japanese.md) |
 | `input.japanese_inline_style` | kana | raw, segmented, kana | 日语行内预编辑样式 | [japanese](features/japanese.md) |
 | `input.japanese_schema` | romaji | romaji, jis_kana | 日语输入方式 | [japanese](features/japanese.md) |
 | `input.mode` | chinese | chinese, japanese | 日语罗马音输入 | [android-shell](features/android-shell.md) |
@@ -203,7 +203,7 @@
 | `input.second_third_ctrl` | 关 |  | Ctrl 选二三候选 | [quanpin](features/quanpin.md) |
 | `input.second_third_semicolon_quote` | 关 |  | 分号与单引号选二三候选 | [quanpin](features/quanpin.md) |
 | `input.second_third_shift` | 关 |  | Shift 选二三候选 | [quanpin](features/quanpin.md) |
-| `input.shuangpin_preedit_mode` | shuangpin | shuangpin, quanpin | 双拼预编辑 | [android-shell](features/android-shell.md) |
+| `input.shuangpin_preedit_mode` | shuangpin | shuangpin, quanpin | 双拼拼写显示 | [android-shell](features/android-shell.md) |
 | `input.shuangpin_schema` | xiaohe | xiaohe, ziranma, shoudao, microsoft, sogou, ziguang, zhinengabc, guobiao, pinyinjiajia | 双拼方案 | [shuangpin](features/shuangpin.md) |
 | `input.smart_punctuation` | 开 |  | 智能标点 | [punctuation](features/punctuation.md) |
 | `input.smart_punctuation_direct_digit` | 关 |  | 数字后直出英文标点 | [punctuation](features/punctuation.md) |
@@ -230,7 +230,7 @@
 | `keybindings.toggle_japanese_ctrl_shift_r` | 关 |  | Ctrl+Shift+R 切换中日文 | [android-shell](features/android-shell.md) |
 | `keybindings.toggle_punctuation` | Ctrl+Period |  | 中英标点快捷键 | [android-shell](features/android-shell.md) |
 | `network.proxy_mode` | system | system, none, custom | 代理方式 | [network](features/network.md) |
-| `network.proxy_server` | 空 |  | HTTP 代理地址（主机:端口） | [network](features/network.md) |
+| `network.proxy_server` | 空 |  | 代理地址 | [network](features/network.md) |
 | `niutrans.apikey` |  |  | 小牛 API Key |  |
 | `niutrans.app_id` |  |  | 小牛 App ID | [translation](features/translation.md) |
 | `quanpin.autocorrect_deletion` | 关 |  | 纠错：漏敲字母 | [quanpin](features/quanpin.md) |
@@ -295,9 +295,9 @@
 | `voice_input.doubao_auth_mode` | api_key | api_key, legacy | 豆包鉴权方式 |  |
 | `voice_input.doubao_boosting_table_id` | 空 |  | 热词表 ID |  |
 | `voice_input.doubao_enable_ddc` | 关 |  | 语义顺滑 |  |
-| `voice_input.doubao_enable_itn` | 开 |  | 数字格式化 |  |
+| `voice_input.doubao_enable_itn` | 开 |  | 数字写成阿拉伯数 |  |
 | `voice_input.doubao_enable_nonstream` | 关 |  | 二遍识别 |  |
-| `voice_input.doubao_enable_punc` | 开 |  | 标点预测 |  |
+| `voice_input.doubao_enable_punc` | 开 |  | 自动加标点 |  |
 | `voice_input.end_sound` | 开 |  | 结束录音提示音 |  |
 | `voice_input.hotkey_ctrl_f9` | 开 |  | 语音快捷键：Ctrl+F9 |  |
 | `voice_input.hotkey_ctrl_win` | 关 |  | 语音快捷键：Ctrl+Meta |  |

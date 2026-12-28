@@ -17,7 +17,12 @@ class MovedKeysTest {
         Triple("clipboard_enabled", "utility.clipboard_history", true),
         Triple("appearance.tsf_preedit_style", "appearance.inline_preedit_style", "pinyin"),
         Triple("opt_mixed_emoji", "general.emoji_mixed_input", true),
-        Triple("opt_mixed_kaomoji", "general.kaomoji_mixed_input", true)
+        Triple("opt_mixed_kaomoji", "general.kaomoji_mixed_input", true),
+        Triple(
+            "appearance.candidate_window_preedit_shuangpin_quanpin",
+            "appearance.candidate_window_preedit_full_pinyin",
+            false
+        )
     )
 
     @Test
