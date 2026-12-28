@@ -112,11 +112,12 @@ static void single_characters_only() {
 
     typed(s, "6464426");
     CHECK(msime_grid_single_characters(s, 1) == 1);
-    CHECK_TEXT(std::string(msime_select(s, 0)), "你");
+    CHECK_TEXT(std::string(msime_select(s, 0)), "");
+    CHECK_TEXT(std::string(msime_picked_text(s)), "你");
     CHECK(msime_composing(s) == 1);
     CHECK_TEXT(list(s), "你 | 米");
-    CHECK_TEXT(std::string(msime_select(s, 0)), "你");
-    CHECK_TEXT(std::string(msime_select(s, 0)), "好");
+    CHECK_TEXT(std::string(msime_select(s, 0)), "");
+    CHECK_TEXT(std::string(msime_select(s, 0)), "你你好");
     CHECK(msime_composing(s) == 0);
     CHECK_TEXT(typed(s, "64426"), "你好 | 米好 | 你 | 米 | ogham");
 }

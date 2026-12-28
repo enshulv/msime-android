@@ -7,14 +7,17 @@ scope = "engine"
 effect = "none"
 secret = false
 windows_default = true
-title = "英文候选混输"
-title_en = "English in Chinese candidates"
+title = "打中文时出英文"
+title_en = "English while typing Chinese"
 member = "english_enabled"
 option_id = 4
 page = "candidates"
-section = "候选混输"
-section_en = "Mixed candidates"
-order = 60
+section = "候选里混什么"
+section_en = "What candidates include"
+order = 50
+level = "basic"
+summary = "拼音对得上英文单词时一起给出"
+summary_en = "Offers English words that match the pinyin"
 
 [[setting]]
 key = "general.emoji_mixed_input"
@@ -30,11 +33,14 @@ title_en = "Emoji in candidates"
 member = "mixed_emoji"
 option_id = 5
 page = "candidates"
-section = "候选混输"
-section_en = "Mixed candidates"
-order = 80
+section = "候选里混什么"
+section_en = "What candidates include"
+order = 60
 synonyms = ["表情"]
 synonyms_en = ["smiley"]
+level = "basic"
+summary = "打字时候选里出现表情"
+summary_en = "Emoji appear among candidates"
 
 [[setting]]
 key = "general.kaomoji_mixed_input"
@@ -50,9 +56,12 @@ title_en = "Kaomoji in candidates"
 member = "mixed_kaomoji"
 option_id = 6
 page = "candidates"
-section = "候选混输"
-section_en = "Mixed candidates"
-order = 90
+section = "混入内容"
+section_en = "Mixed-in content"
+order = 130
+level = "advanced"
+summary = "打字时候选里出现颜文字"
+summary_en = "Kaomoji appear among candidates"
 
 [[setting]]
 key = "utility.date_time_candidates"
@@ -68,10 +77,12 @@ title_en = "Date and time in candidates"
 member = "mixed_date_time"
 option_id = 7
 page = "candidates"
-section = "候选混输"
-section_en = "Mixed candidates"
-order = 100
-summary = "rq / sj / xq"
+section = "混入内容"
+section_en = "Mixed-in content"
+order = 150
+summary = "打 rq、sj、xq 出日期和时间"
+level = "advanced"
+summary_en = "Type rq, sj or xq for date and time"
 
 [[setting]]
 key = "utility.command"
@@ -86,10 +97,11 @@ title_en = "Command mode /"
 member = "command_mode"
 page = "candidates"
 section = "快捷模式"
-section_en = "Shortcut modes"
-order = 590
-summary = "组合为空时按 / 进指令：rq 日期、sj 时间、xq 星期，以及启用的指令表"
-summary_en = "Press / on an empty composition for commands: rq date, sj time, xq weekday, and your enabled command tables"
+section_en = "Quick modes"
+order = 230
+summary = "空着时按 / 调出日期、时间等"
+summary_en = "Press / on an empty composition for date, time and more"
+level = "advanced"
 
 [[setting]]
 key = "utility.date_time_mode"
@@ -104,8 +116,11 @@ title_en = "Date and time mode T"
 member = "date_time_mode"
 page = "candidates"
 section = "快捷模式"
-section_en = "Shortcut modes"
-order = 600
+section_en = "Quick modes"
+order = 240
+level = "advanced"
+summary = "按 T 开头输入日期时间"
+summary_en = "Start with T to enter date and time"
 
 [[setting]]
 key = "utility.emoji_mode"
@@ -120,8 +135,11 @@ title_en = "Emoji mode E"
 member = "emoji_mode"
 page = "candidates"
 section = "快捷模式"
-section_en = "Shortcut modes"
-order = 620
+section_en = "Quick modes"
+order = 260
+level = "advanced"
+summary = "按 E 开头查表情"
+summary_en = "Start with E to look up emoji"
 
 [[setting]]
 key = "utility.jianpin_mode"
@@ -136,8 +154,11 @@ title_en = "Super abbreviation mode J"
 member = "jianpin_mode"
 page = "candidates"
 section = "快捷模式"
-section_en = "Shortcut modes"
-order = 640
+section_en = "Quick modes"
+order = 280
+level = "advanced"
+summary = "双拼下按 J 开头只打声母"
+summary_en = "In double pinyin, start with J to type initials only"
 
 [[setting]]
 key = "utility.kaomoji_mode"
@@ -152,8 +173,11 @@ title_en = "Kaomoji mode M"
 member = "kaomoji_mode"
 page = "candidates"
 section = "快捷模式"
-section_en = "Shortcut modes"
-order = 630
+section_en = "Quick modes"
+order = 270
+level = "advanced"
+summary = "按 M 开头查颜文字"
+summary_en = "Start with M to look up kaomoji"
 
 [[setting]]
 key = "utility.quick_phrase"
@@ -168,10 +192,11 @@ title_en = "Quick phrase mode K"
 member = "quick_phrase"
 page = "candidates"
 section = "快捷模式"
-section_en = "Shortcut modes"
-order = 121
-summary = "例 Kdz"
-summary_en = "For example Kdz"
+section_en = "Quick modes"
+order = 220
+summary = "按 K 开头列出短语"
+summary_en = "Start with K to list phrases"
+level = "advanced"
 
 [[setting]]
 key = "utility.quick_phrase_candidates"
@@ -187,9 +212,12 @@ title_en = "Quick phrases in candidates"
 member = "mixed_quick_phrases"
 option_id = 8
 page = "candidates"
-section = "候选混输"
-section_en = "Mixed candidates"
-order = 110
+section = "混入内容"
+section_en = "Mixed-in content"
+order = 160
+level = "advanced"
+summary = "打短语编码时直接给出短语"
+summary_en = "Typing a phrase code offers the phrase"
 
 [[setting]]
 key = "utility.quick_phrase_frequency"
@@ -204,9 +232,9 @@ title = "快捷短语参与调频"
 title_en = "Rank quick phrases by use"
 member = "quick_phrase_frequency"
 page = "candidates"
-section = "候选混输"
-section_en = "Mixed candidates"
-order = 111
+section = "混入内容"
+section_en = "Mixed-in content"
+level = "search"
 
 [[setting]]
 key = "utility.r_mode"
@@ -224,10 +252,11 @@ title_en = "Temporary Japanese mode R"
 member = "r_mode"
 page = "candidates"
 section = "快捷模式"
-section_en = "Shortcut modes"
-order = 680
-summary = "从「快捷模式」菜单进临时日语，关掉「大写开头原样输入」后打大写 R 也进（日语状态下打大写 R 直接进临时中文）；没装日语词典时只出假名"
-summary_en = "Start temporary Japanese from the Quick modes menu, or with uppercase R once 'Keep input that starts with a capital' is off (uppercase R in Japanese starts temporary Chinese); only kana until a Japanese dictionary is installed"
+section_en = "Quick modes"
+order = 310
+summary = "按 R 开头临时打日语"
+summary_en = "Start with R to type Japanese for a moment"
+level = "advanced"
 
 [[setting]]
 key = "utility.radical_mode"
@@ -242,8 +271,11 @@ title_en = "Character components mode U"
 member = "radical_mode"
 page = "candidates"
 section = "快捷模式"
-section_en = "Shortcut modes"
-order = 660
+section_en = "Quick modes"
+order = 290
+level = "advanced"
+summary = "按 U 开头，用部件拼生僻字"
+summary_en = "Start with U to build rare characters from parts"
 
 [[setting]]
 key = "utility.symbol_mode"
@@ -258,8 +290,11 @@ title_en = "Symbol mode S"
 member = "symbol_mode"
 page = "candidates"
 section = "快捷模式"
-section_en = "Shortcut modes"
-order = 610
+section_en = "Quick modes"
+order = 250
+level = "advanced"
+summary = "按 S 开头查符号"
+summary_en = "Start with S to look up symbols"
 
 [[setting]]
 key = "utility.v_mode"
@@ -276,12 +311,13 @@ member = "v_mode_enabled"
 option_id = 9
 page = "candidates"
 section = "快捷模式"
-section_en = "Shortcut modes"
-order = 120
-summary = "例 V123"
-summary_en = "For example V123"
+section_en = "Quick modes"
+order = 210
+summary = "按 V 开头，如 V123"
+summary_en = "Start with V, for example V123"
 synonyms = ["计算器"]
 synonyms_en = ["calculator"]
+level = "advanced"
 
 [[setting]]
 key = "utility.y_mode"
@@ -296,8 +332,11 @@ title_en = "Temporary English mode Y"
 member = "y_mode"
 page = "candidates"
 section = "快捷模式"
-section_en = "Shortcut modes"
-order = 670
+section_en = "Quick modes"
+order = 300
+level = "advanced"
+summary = "按 Y 开头临时打英文"
+summary_en = "Start with Y to type English for a moment"
 
 [[setting]]
 key = "utility.mixed_candidates"
@@ -313,9 +352,10 @@ summary_en = "Turning this off keeps English, emoji, symbols, dates and quick ph
 title_en = "All mixed candidates"
 member = "mixed_candidates"
 page = "candidates"
-section = "候选混输"
-section_en = "Mixed candidates"
-order = 50
+section = "混入内容"
+section_en = "Mixed-in content"
+order = 90
+level = "advanced"
 
 [[setting]]
 key = "general.cn_en_mixed_input_min_chars"
@@ -329,14 +369,15 @@ scope = "engine"
 effect = "none"
 secret = false
 title = "混输英文最少字母数"
-summary = "几个字母起补全英文词"
-summary_en = "How many letters before English words are completed"
+summary = "打够几个字母才补英文词"
+summary_en = "Letters needed before English words are offered"
 title_en = "Minimum letters for English candidates"
 member = "cn_en_mixed_input_min_chars"
 page = "candidates"
-section = "候选混输"
-section_en = "Mixed candidates"
-order = 61
+section = "混入内容"
+section_en = "Mixed-in content"
+order = 110
+level = "advanced"
 
 [[setting]]
 key = "general.cn_en_mixed_input_first_page_count"
@@ -353,9 +394,12 @@ title = "第一页英文候选数"
 title_en = "English candidates on the first page"
 member = "cn_en_mixed_input_first_page_count"
 page = "candidates"
-section = "候选混输"
-section_en = "Mixed candidates"
-order = 62
+section = "混入内容"
+section_en = "Mixed-in content"
+order = 120
+level = "advanced"
+summary = "第一页最多放几个英文词"
+summary_en = "Most English words on the first page"
 
 [[setting]]
 key = "utility.date_time_menu"
@@ -369,9 +413,9 @@ title = "日期菜单入口"
 title_en = "Date menu"
 member = "date_time_menu"
 page = "candidates"
-section = "候选混输"
-section_en = "Mixed candidates"
-order = 105
+section = "混入内容"
+section_en = "Mixed-in content"
+level = "search"
 
 [[setting]]
 key = "general.symbol_mixed_input"
@@ -385,6 +429,9 @@ title = "符号混入候选"
 title_en = "Symbols in candidates"
 member = "symbol_mixed_input"
 page = "candidates"
-section = "混输"
-section_en = "Mixing"
-order = 95
+section = "混入内容"
+section_en = "Mixed-in content"
+order = 140
+level = "advanced"
+summary = "打字时候选里出现符号"
+summary_en = "Symbols appear among candidates"

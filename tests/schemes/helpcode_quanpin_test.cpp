@@ -57,7 +57,8 @@ int main(int argc, char **argv) {
     CHECK(position_of(s, "阿依") < 0);
     type_keys(s, "ayiEK");
     CHECK(all_candidates(s) == std::vector<std::string>{"阿"});
-    CHECK(std::string(msime_select(s, 0)) == "阿");
+    CHECK(std::string(msime_select(s, 0)).empty());
+    CHECK(std::string(msime_picked_text(s)) == "阿");
     CHECK(std::string(msime_raw(s)) == "yi");
     CHECK(!has_code(s));
 

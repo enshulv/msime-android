@@ -151,6 +151,7 @@ class StopWhileShownTest {
     fun aGridKeyboardLeavesItsReadingWithoutSyllableSeparators() {
         val spellings = layouts.filter { it.name in setOf("nine", "fourteen", "eighteen") }.map { layout ->
             layout.choose()
+            settingsPreferences().edit().putString("appearance.field_preedit_style", "raw").commit()
             val harness = ServiceHarness()
             layout.compose(harness)
             val more = when (layout.name) {

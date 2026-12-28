@@ -61,6 +61,6 @@ class TraditionalStartupTest {
         }
         val texts = descendants(open().window.decorView).filterIsInstance<TextView>().map { it.text.toString() }
             .toList()
-        assertTrue(texts.toString(), texts.any { "詞庫" in it })
+        assertTrue(texts.toString(), texts.any { "簡拼" in it })
     }
 }

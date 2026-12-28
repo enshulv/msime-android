@@ -40,10 +40,10 @@ class ExpandedCommentTest {
     }
 
     @Test
-    fun theExpandedGridHidesCommentsWhenTheyAreTurnedOff() {
+    fun theExpandedGridDrawsOnlyTheNoteItIsGiven() {
         val view = ExpandedCandidateView(context)
         assertEquals(true, "hao" in drawnByTheGrid(view))
-        view.refreshColors(commentShown = false)
+        view.comment = { "" }
         assertEquals(false, "hao" in drawnByTheGrid(view))
     }
 }

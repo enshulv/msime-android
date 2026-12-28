@@ -69,7 +69,11 @@ class ChromeMenu(
                 text(R.string.chrome_dictionary_hint),
                 host::openDictionary
             ),
-            MenuPanel.Item(text(R.string.chrome_settings), text(R.string.chrome_settings_hint), host::openSettings)
+            MenuPanel.Item(text(R.string.chrome_settings), text(R.string.chrome_settings_hint), host::openSettings),
+            MenuPanel.Item(text(R.string.chrome_hide), text(R.string.chrome_hide_hint)) {
+                host.closePanels()
+                tools.use(ToolbarTool.HIDE)
+            }
         )
         return before + panels + after
     }

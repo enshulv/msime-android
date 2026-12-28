@@ -41,16 +41,16 @@ int main(int argc, char **argv) {
 
     for (const auto end : {msime_finish, msime_enter}) {
         start(s, kChinese, "nihao");
-        CHECK(std::string(msime_select(s, index_of(s, "你"))) == "你");
+        CHECK(std::string(msime_select(s, index_of(s, "你"))).empty());
         const std::string rest = msime_candidate_text(s, 0);
-        CHECK(ended(s, end) == rest);
+        CHECK(ended(s, end) == "你" + rest);
     }
 
     start(s, kChinese, "nihaov");
-    CHECK(punctuated(s, ',') == "nihaov,");
+    CHECK(punctuated(s, ',') == "你好v,");
     for (const auto end : {msime_finish, msime_enter}) {
         start(s, kChinese, "nihaov");
-        CHECK(ended(s, end) == "nihaov");
+        CHECK(ended(s, end) == "你好v");
     }
 
     for (const std::string typed : {"iPhone", "zhongV", "nihaoVV"}) {

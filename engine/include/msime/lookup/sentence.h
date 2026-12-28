@@ -13,6 +13,8 @@
 
 namespace msime {
 
+inline constexpr const char *kSentenceBadge = "〔Trigram〕";
+
 struct SpanWord {
     std::string text;
     std::string key;
@@ -36,6 +38,7 @@ class SentenceSearch {
     std::vector<Candidate> settle(const std::function<bool(const std::string &)> &listed) const;
     std::optional<LikelySentence> most_likely(const Segments &syllables);
     std::optional<LikelySentence> most_likely(size_t length, const SpanWords &words);
+    std::optional<LikelySentence> compose(size_t length, const SpanWords &words);
     bool timed_out() const;
     std::vector<RankedSentence> ranked(size_t limit) const;
 

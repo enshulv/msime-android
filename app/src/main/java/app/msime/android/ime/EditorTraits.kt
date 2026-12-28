@@ -41,6 +41,9 @@ object EditorTraits {
         }
     }
 
+    fun takesNewline(inputType: Int): Boolean = inputType and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_TEXT &&
+        inputType and (InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_IME_MULTI_LINE) != 0
+
     fun isNumeric(inputType: Int): Boolean {
         val type = inputType and InputType.TYPE_MASK_CLASS
         return type == InputType.TYPE_CLASS_NUMBER ||

@@ -63,7 +63,7 @@ class SlideThenHoldTest {
     private fun hold() = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(HELD_MS))
 
     @Test
-    fun holdingAfterSwipingDeleteLeftDeletesOnlyWhatTheSwipeDeletes() {
+    fun holdingAfterSwipingDeleteLeftWithNothingSpelledDeletesNothing() {
         val field = Editors.direct("abcdef")
         val delete = press(field, KeyAction.Delete)
 
@@ -71,7 +71,7 @@ class SlideThenHoldTest {
         hold()
         delete.up(-PAST_THE_SLOP)
 
-        assertEquals("abcde", field.text)
+        assertEquals("abcdef", field.text)
     }
 
     @Test
@@ -84,7 +84,7 @@ class SlideThenHoldTest {
         hold()
         delete.up()
 
-        assertEquals("abcde", field.text)
+        assertEquals("abcdef", field.text)
     }
 
     @Test

@@ -25,6 +25,7 @@ struct External {
 };
 
 void rank_candidates(std::vector<Candidate> &candidates, size_t limit);
+void list_longer_words_first(std::vector<Candidate> &candidates);
 
 void limit_list(std::vector<Candidate> &candidates, size_t limit);
 

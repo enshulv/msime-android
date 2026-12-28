@@ -51,9 +51,11 @@ class EnglishSettingsTest {
     private fun chineseOn(
         type: Class<out Activity>,
         page: SettingPage? = null,
-        document: String? = null
+        document: String? = null,
+        advanced: Boolean = false
     ): List<String> {
         val intent = Intent(context, type)
+        if (advanced) intent.putExtra(SettingsActivity.EXTRA_ADVANCED, true)
         if (page != null) intent.putExtra(SettingsActivity.EXTRA_PAGE, page.name)
         if (document != null) intent.putExtra(SettingsActivity.EXTRA_DOCUMENT, document)
         val screen = Robolectric.buildActivity(type, intent).setup().get()
@@ -64,7 +66,8 @@ class EnglishSettingsTest {
 
     @Test
     fun noPageShowsChineseInEnglish() {
-        val settings = (listOf(null) + SettingPage.values()).flatMap { chineseOn(SettingsActivity::class.java, it) }
+        val settings = (listOf(null) + SettingPage.values()).flatMap { chineseOn(SettingsActivity::class.java, it) } +
+            SettingPage.values().flatMap { chineseOn(SettingsActivity::class.java, it, advanced = true) }
         val others = listOf(
             HomeActivity::class.java,
             DictionaryActivity::class.java,
