@@ -16,6 +16,7 @@ import app.msime.android.home.SubPageActivity
 import app.msime.android.settings.LocalizedCatalog
 import app.msime.android.settings.SettingControl
 import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.SettingPage
 import app.msime.android.settings.SettingsActivity
 import app.msime.android.settings.closeReleasedNotice
 import app.msime.android.settings.pageToast
@@ -112,6 +113,7 @@ class ReleasedDataActivity : SubPageActivity() {
             button(R.string.released_data_phrases_setting) {
                 startActivity(
                     Intent(this, SettingsActivity::class.java)
+                        .putExtra(SettingsActivity.EXTRA_PAGE, SettingPage.CANDIDATES.name)
                         .putExtra(SettingsActivity.EXTRA_ANCHOR, SettingKeys.UtilityQuickPhraseCandidates.KEY)
                 )
             }

@@ -9,7 +9,6 @@ import android.view.KeyEvent
 import app.msime.android.data.RecentItems
 import app.msime.android.editor.Editors
 import app.msime.android.engine.convertText
-import app.msime.android.keyboard.ExpandedCandidateView
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayouts
 import app.msime.android.settings.SettingKeys
@@ -207,6 +206,7 @@ class ServiceTest {
 
     @Test
     fun spaceAfterChinesePunctuationTurnsItIntoTheEnglishOne() {
+        setting("input.smart_punctuation_space_to_english", true)
         val keyboard = ServiceHarness()
         keyboard.press(KeyAction.Punctuation(','))
         keyboard.press(KeyAction.Space)
@@ -246,14 +246,5 @@ class ServiceTest {
         val keyboard = ServiceHarness()
         keyboard.type("eedc")
         assertEquals(listOf("朋友"), keyboard.committed)
-    }
-
-    @Test
-    fun theExpandedGridIsToldWhenCommentsAreTurnedOff() {
-        setting(SettingKeys.AndroidShowCandidateComment.STORAGE, false)
-        val keyboard = ServiceHarness()
-        val grid = keyboard.expandedView
-        val shown = ExpandedCandidateView::class.java.getDeclaredField("showComment").also { it.isAccessible = true }
-        assertEquals(false, shown.get(grid))
     }
 }

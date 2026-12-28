@@ -55,7 +55,6 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
 
     private var regular: Typeface = Typeface.DEFAULT
     private var medium: Typeface = Typeface.DEFAULT_BOLD
-    private var showComment = true
     private var iconPrev: Drawable? = null
     private var iconNext: Drawable? = null
     private var iconDelete: Drawable? = null
@@ -152,8 +151,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         subPaint.typeface = regular
     }
 
-    fun refreshColors(commentShown: Boolean = showComment) {
-        showComment = commentShown
+    fun refreshColors() {
         applyPalette(context)
         linePaint.color = colorDivider
         headerPaint.color = colorBar
@@ -313,24 +311,22 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
                 textSize = 16f
             }
             textPaint.textSize = minOf(sp(style.scaledSp(textSize)), cellH * MAX_TEXT_CELL_SHARE)
-            val note = if (showComment) comment(candidate) else ""
+            val note = comment(candidate)
             val hasComment = note.isNotEmpty()
             subPaint.typeface = regular
             subPaint.textSize = resources.smallTextSize(9f)
             val noteBaseline = cell.bottom - dp(5f)
-            if (showComment) {
-                val center = cell.centerY() - dp(6f)
-                textPaint.textSize =
-                    textPaint.sizeAboveReading(
-                        deepestReference(candidate.label),
-                        regular,
-                        center,
-                        subPaint,
-                        noteBaseline,
-                        dp(1f),
-                        dp(textSize)
-                    )
-            }
+            val center = cell.centerY() - dp(6f)
+            textPaint.textSize =
+                textPaint.sizeAboveReading(
+                    deepestReference(candidate.label),
+                    regular,
+                    center,
+                    subPaint,
+                    noteBaseline,
+                    dp(1f),
+                    dp(textSize)
+                )
             val tfm = textPaint.fontMetrics
             var cy = cell.centerY() - (tfm.ascent + tfm.descent) / 2f
             if (hasComment) cy -= dp(6f)
@@ -443,7 +439,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         val hidden = withheldFromSpeech(context, secretField)
         val words = cells.zip(cellIndices).mapNotNull { (cell, index) ->
             val candidate = candidates.getOrNull(index) ?: return@mapNotNull null
-            val note = if (showComment) comment(candidate) else ""
+            val note = comment(candidate)
             val said = listOf(candidate.label, note).filter { it.isNotEmpty() }.joinToString("，")
             SpokenNode(
                 bounds = cell,

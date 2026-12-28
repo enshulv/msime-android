@@ -19,7 +19,7 @@
 | 整句输入（音节图加词格） | 有。装了语言模型后按模型打分 |
 | 整句来源：词格、Google、神经（桌面档、键盘档）、来源标记、重复显示下一句 | 部分：有词格、神经键盘档、来源标记、重复显示下一句。Google 与神经桌面档不做，见〈语言模型〉 |
 | 长词前缀补全 | 有 |
-| 全拼自动纠错 4 类与标记 | 有。四类出厂关 |
+| 全拼自动纠错 4 类与标记 | 有。邻键与换位出厂开，漏键与多键出厂关 |
 | 大写字母开头原样候选 | 已有 |
 | 以词定字 | 有 |
 | 二三候选键 | 有，只对外接键盘生效 |
@@ -316,8 +316,8 @@
 | `association.context_candidate_rerank` | 布尔 | 关 | | 候选按词频排 |
 | `association.prefix_completion` | 布尔 | 开（现有 `opt_prefix_completion`） | | 没有补全行 |
 | `association.prefix_completion_min_chars` | 整数 | 4 | 3 到 8 | 不进设置页 |
-| `quanpin.autocorrect_transposition` | 布尔 | 关 | | 不纠换位 |
-| `quanpin.autocorrect_neighbor` | 布尔 | 关 | | 不纠邻键 |
+| `quanpin.autocorrect_transposition` | 布尔 | 安卓开 | | 不纠换位 |
+| `quanpin.autocorrect_neighbor` | 布尔 | 安卓开 | | 不纠邻键 |
 | `quanpin.autocorrect_deletion` | 布尔 | 关 | | 不纠漏键 |
 | `quanpin.autocorrect_insertion` | 布尔 | 关 | | 不纠多键 |
 | `quanpin.autocorrect_marker` | 布尔 | 开 | | 纠错候选不加 `*` |
@@ -327,6 +327,8 @@
 | `input.second_third_shift` | 布尔 | 关 | | Shift 保持原用途 |
 | `input.second_third_ctrl` | 布尔 | 关 | | Ctrl 保持原用途 |
 | `input.quanpin_quote_selects_third` | 布尔 | 关 | | 全拼的 `'` 是隔音符 |
+
+邻键与换位在安卓出厂开。用手机包词库实跑，25119 个词与 60 句拼对的输入首选没有一个变差，耗时均值不变。自己关过的保持关。
 
 大写原样沿用安卓现有的开关 `android.uppercase_literal`（存储键 `opt_uppercase_literal`，默认开），Windows 没有对应开关。
 

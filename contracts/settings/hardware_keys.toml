@@ -8,9 +8,12 @@ secret = false
 title = "方向键移动候选"
 title_en = "Arrow keys move between candidates"
 page = "hardware"
-section = "候选选择与翻页"
-section_en = "Candidate selection and paging"
-order = 100
+section = "选字与翻页"
+section_en = "Picking and paging"
+order = 10
+level = "advanced"
+summary = "用方向键移动高亮"
+summary_en = "Move the highlight with arrow keys"
 
 [[setting]]
 key = "general.paging_brackets"
@@ -22,9 +25,12 @@ secret = false
 title = "方括号翻页"
 title_en = "Page with [ and ]"
 page = "hardware"
-section = "候选选择与翻页"
-section_en = "Candidate selection and paging"
-order = 130
+section = "选字与翻页"
+section_en = "Picking and paging"
+order = 20
+level = "advanced"
+summary = "用 [ 和 ] 翻页"
+summary_en = "Turn pages with [ and ]"
 
 [[setting]]
 key = "general.paging_comma_period"
@@ -36,9 +42,12 @@ secret = false
 title = "逗号句号翻页"
 title_en = "Page with comma and period"
 page = "hardware"
-section = "候选选择与翻页"
-section_en = "Candidate selection and paging"
-order = 110
+section = "常用按键"
+section_en = "Common keys"
+order = 20
+level = "basic"
+summary = "用 , 和 . 翻候选页"
+summary_en = "Turn candidate pages with , and ."
 
 [[setting]]
 key = "general.paging_minus_equal"
@@ -50,9 +59,12 @@ secret = false
 title = "减号等号翻页"
 title_en = "Page with minus and equals"
 page = "hardware"
-section = "候选选择与翻页"
-section_en = "Candidate selection and paging"
-order = 120
+section = "常用按键"
+section_en = "Common keys"
+order = 30
+level = "basic"
+summary = "用 - 和 = 翻候选页"
+summary_en = "Turn candidate pages with - and ="
 
 [[setting]]
 key = "general.paging_page_up_down"
@@ -64,9 +76,12 @@ secret = false
 title = "PageUp/PageDown 翻页"
 title_en = "Page with PageUp and PageDown"
 page = "hardware"
-section = "候选选择与翻页"
-section_en = "Candidate selection and paging"
-order = 150
+section = "选字与翻页"
+section_en = "Picking and paging"
+order = 40
+level = "advanced"
+summary = "用翻页键翻页"
+summary_en = "Turn pages with the page keys"
 
 [[setting]]
 key = "general.paging_tab"
@@ -78,9 +93,12 @@ secret = false
 title = "Tab 翻页"
 title_en = "Page with Tab"
 page = "hardware"
-section = "候选选择与翻页"
-section_en = "Candidate selection and paging"
-order = 140
+section = "选字与翻页"
+section_en = "Picking and paging"
+order = 30
+level = "advanced"
+summary = "用 Tab 翻页"
+summary_en = "Turn pages with Tab"
 
 [[setting]]
 key = "keybindings.commit_pinyin_shift_enter"
@@ -93,8 +111,11 @@ title = "Shift+回车上屏全拼"
 title_en = "Shift+Enter commits full pinyin"
 page = "hardware"
 section = "快捷键"
-section_en = "Keyboard shortcuts"
-order = 390
+section_en = "Shortcuts"
+order = 190
+level = "advanced"
+summary = "双拼时上屏全拼字母"
+summary_en = "In double pinyin, commit the full pinyin"
 
 [[setting]]
 key = "keybindings.language_switch_target"
@@ -108,10 +129,13 @@ title = "语言切换目标"
 title_en = "Languages the switch key cycles"
 page = "hardware"
 section = "快捷键"
-section_en = "Keyboard shortcuts"
-order = 330
+section_en = "Shortcuts"
+order = 130
 labels = ["跟随当前语言", "中文与日语之间"]
 labels_en = ["From the current language", "Between Chinese and Japanese"]
+level = "advanced"
+summary = "跟随当前，或中文与日语之间"
+summary_en = "Follow the current one, or Chinese and Japanese"
 
 [[setting]]
 key = "keybindings.switch_language_ctrl"
@@ -124,8 +148,11 @@ title = "Ctrl 切换中英文"
 title_en = "Ctrl switches Chinese and English"
 page = "hardware"
 section = "快捷键"
-section_en = "Keyboard shortcuts"
-order = 310
+section_en = "Shortcuts"
+order = 110
+level = "advanced"
+summary = "单按 Ctrl 切换中英文"
+summary_en = "Tap Ctrl alone to switch Chinese and English"
 
 [[setting]]
 key = "keybindings.switch_language_ctrl_alt_space"
@@ -138,8 +165,11 @@ title = "Ctrl+Alt+Space 切换中英文"
 title_en = "Ctrl+Alt+Space switches Chinese and English"
 page = "hardware"
 section = "快捷键"
-section_en = "Keyboard shortcuts"
-order = 320
+section_en = "Shortcuts"
+order = 120
+level = "advanced"
+summary = "按 Ctrl+Alt+空格切换"
+summary_en = "Switch with Ctrl+Alt+Space"
 
 [[setting]]
 key = "keybindings.switch_language_shift"
@@ -151,9 +181,12 @@ secret = false
 title = "Shift 切换中英文"
 title_en = "Shift switches Chinese and English"
 page = "hardware"
-section = "快捷键"
-section_en = "Keyboard shortcuts"
-order = 300
+section = "常用按键"
+section_en = "Common keys"
+order = 10
+level = "basic"
+summary = "单按 Shift 切换中英文"
+summary_en = "Tap Shift alone to switch Chinese and English"
 
 [[setting]]
 key = "keybindings.toggle_character_set_ctrl_shift_f"
@@ -166,8 +199,11 @@ title = "Ctrl+Shift+F 切换简繁"
 title_en = "Ctrl+Shift+F switches Simplified and Traditional"
 page = "hardware"
 section = "快捷键"
-section_en = "Keyboard shortcuts"
-order = 350
+section_en = "Shortcuts"
+order = 150
+level = "advanced"
+summary = "按 Ctrl+Shift+F 切换简繁"
+summary_en = "Switch scripts with Ctrl+Shift+F"
 
 [[setting]]
 key = "keybindings.toggle_english_candidates"
@@ -180,9 +216,12 @@ title = "英文候选模式快捷键"
 title_en = "Shortcut for English candidates"
 page = "hardware"
 section = "快捷键"
-section_en = "Keyboard shortcuts"
-order = 360
+section_en = "Shortcuts"
+order = 160
 editor = "chord"
+level = "advanced"
+summary = "按下后只出英文候选"
+summary_en = "Offer English candidates only"
 
 [[setting]]
 key = "keybindings.toggle_full_width"
@@ -195,9 +234,12 @@ title = "全半角快捷键"
 title_en = "Shortcut for full and half width"
 page = "hardware"
 section = "快捷键"
-section_en = "Keyboard shortcuts"
-order = 370
+section_en = "Shortcuts"
+order = 170
 editor = "chord"
+level = "advanced"
+summary = "切换全角和半角"
+summary_en = "Switch full and half width"
 
 [[setting]]
 key = "keybindings.toggle_japanese_ctrl_shift_r"
@@ -210,8 +252,11 @@ title = "Ctrl+Shift+R 切换中日文"
 title_en = "Ctrl+Shift+R switches Chinese and Japanese"
 page = "hardware"
 section = "快捷键"
-section_en = "Keyboard shortcuts"
-order = 340
+section_en = "Shortcuts"
+order = 140
+level = "advanced"
+summary = "按 Ctrl+Shift+R 切换中日文"
+summary_en = "Switch Chinese and Japanese with Ctrl+Shift+R"
 
 [[setting]]
 key = "keybindings.toggle_punctuation"
@@ -224,6 +269,9 @@ title = "中英标点快捷键"
 title_en = "Shortcut for Chinese and English punctuation"
 page = "hardware"
 section = "快捷键"
-section_en = "Keyboard shortcuts"
-order = 380
+section_en = "Shortcuts"
+order = 180
 editor = "chord"
+level = "advanced"
+summary = "切换中英文标点"
+summary_en = "Switch Chinese and English punctuation"
