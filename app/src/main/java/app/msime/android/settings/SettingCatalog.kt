@@ -3364,7 +3364,7 @@ object SettingCatalog {
                     "拼音",
                     "不显示"
                 ),
-                default = "raw",
+                default = "pinyin",
                 prefixes = emptyList()
             ),
             page = SettingPage.APPEARANCE,

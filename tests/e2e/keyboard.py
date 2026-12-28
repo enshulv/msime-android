@@ -89,18 +89,6 @@ def center(rect):
     return (rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2
 
 
-def candidate_point(bounds, density, index, page):
-    x0, y0, x1, y1 = bounds
-    width = x1 - x0
-    page_size = max(4, min(8, int((width - 47 * density) / (60 * density) + 0.5)))
-    if index >= page_size:
-        raise ValueError(f"slot {index} is outside a page of {page_size}")
-    y = (y0 + y1) / 2
-    left = 24 * density if page > 0 else 0
-    cell = (width - 68 * density - left) / page_size
-    return x0 + left + (index + 0.5) * cell, y
-
-
 def candidate_button(bounds, density, name):
     x0, y0, x1, y1 = bounds
     x = {"prev": x0 + 12 * density, "next": x1 - 56 * density, "expand": x1 - 22 * density}[name]

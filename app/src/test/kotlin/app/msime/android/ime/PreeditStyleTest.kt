@@ -19,8 +19,8 @@ class PreeditStyleTest {
         PreeditStyle.read(settings).let { it.inline(mode, "nihao", "ni hao") to it.label(mode, "ni hao") }
 
     @Test
-    fun theFieldGetsTheTypedKeysAndTheBarTheSyllablesByDefault() {
-        assertEquals("nihao" to "ni hao", shown())
+    fun theFieldAndTheBarGetTheSyllablesByDefault() {
+        assertEquals("ni hao" to "ni hao", shown())
     }
 
     @Test
@@ -38,7 +38,7 @@ class PreeditStyleTest {
     fun unknownValuesReadAsTheDefault() {
         settings.setString("appearance.inline_preedit_style", "nope")
         settings.setString("appearance.candidate_window_preedit_style", "raw")
-        assertEquals("nihao" to "ni hao", shown())
+        assertEquals("ni hao" to "ni hao", shown())
     }
 
     @Test
