@@ -31,8 +31,6 @@ import org.robolectric.annotation.Config
 
 private const val WIDTH = 1080
 private const val SCREEN = 2400
-private const val CHIP_WIDTH = 200
-private const val CHIP_HEIGHT = 60
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-420dpi")
@@ -120,20 +118,22 @@ class TallInputWindowTest {
     }
 
     @Test
-    fun theSpellingTabRowIsNotReportedAsKeyboard() {
+    fun spellingNeitherRaisesTheKeyboardNorCoversTheApp() {
         showForTyping()
         layOutTheWindow()
-        harness.preeditChip.visibility = View.VISIBLE
-        harness.preeditChip.layout(0, 0, CHIP_WIDTH, CHIP_HEIGHT)
+        val idle = harness.rootView.height
+
+        harness.type("ni")
+        layOutTheWindow()
         val at = IntArray(2)
         harness.rootView.getLocationInWindow(at)
-
         val insets = Insets()
         harness.service.onComputeInsets(insets)
 
-        assertEquals(at[1] + CHIP_HEIGHT, insets.contentTopInsets)
-        assertEquals(at[1] + CHIP_HEIGHT, insets.visibleTopInsets)
-        assertEquals(Insets.TOUCHABLE_INSETS_REGION, insets.touchableInsets)
+        assertEquals(View.VISIBLE, harness.preeditChip.visibility)
+        assertEquals(idle, harness.rootView.height)
+        assertEquals(at[1], insets.contentTopInsets)
+        assertEquals(Insets.TOUCHABLE_INSETS_CONTENT, insets.touchableInsets)
     }
 
     @Test

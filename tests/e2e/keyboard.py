@@ -16,12 +16,14 @@ QWERTY = [
     _row(("symbols", WIDE), (",", 1.0), ("lang", 1.0), ("space", 157 / 35), (".", 1.0), ("enter", WIDE)),
 ]
 
+NINE_SIDE = 0.8
+NINE_COLUMN = 0.15
+
 NINE = [
-    _chars("123"),
-    _chars("456"),
-    _chars("789"),
-    _row(("lang2", 1.2), ("0", 1.0), ("delete", 1.2)),
-    _row(("symbols", 1.4), ("lang", 1.0), ("space", 3.2), (".", 1.0), ("enter", 1.4)),
+    _chars("123") + [("delete", NINE_SIDE)],
+    _chars("456") + [("retype", NINE_SIDE)],
+    _chars("789") + [("0", NINE_SIDE)],
+    _row(("symbols", 1.0), ("numbers", 1.0), ("space", 2.55), ("lang", 1.0), ("enter", 1.2)),
 ]
 
 ZHUYIN = [
@@ -72,12 +74,13 @@ def key_rects(layout, bounds, density):
                 out[name] = (x0 + x, y0 + y, x0 + x + unit * weight, y0 + y + row_height)
                 x += unit * weight + hgap
         return out
-    pad, vgap = dp(6), dp(10)
+    pad, vgap = dp(6), dp(12 if layout == "nine" else 10)
     row_height = (usable - vgap * (len(rows) - 1)) / len(rows)
     for r, row in enumerate(rows):
-        inner = width - pad * 2 - pad * (len(row) - 1)
+        start = width * NINE_COLUMN if layout == "nine" and r < len(rows) - 1 else 0
+        inner = width - start - pad * 2 - pad * (len(row) - 1)
         total = sum(w for _, w in row)
-        x, y = pad, r * (row_height + vgap)
+        x, y = start + pad, r * (row_height + vgap)
         for name, weight in row:
             key_width = inner * weight / total
             out[name] = (x0 + x, y0 + y, x0 + x + key_width, y0 + y + row_height)
@@ -87,18 +90,6 @@ def key_rects(layout, bounds, density):
 
 def center(rect):
     return (rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2
-
-
-def candidate_point(bounds, density, index, page):
-    x0, y0, x1, y1 = bounds
-    width = x1 - x0
-    page_size = max(4, min(8, int((width - 47 * density) / (60 * density) + 0.5)))
-    if index >= page_size:
-        raise ValueError(f"slot {index} is outside a page of {page_size}")
-    y = (y0 + y1) / 2
-    left = 24 * density if page > 0 else 0
-    cell = (width - 68 * density - left) / page_size
-    return x0 + left + (index + 0.5) * cell, y
 
 
 def candidate_button(bounds, density, name):
