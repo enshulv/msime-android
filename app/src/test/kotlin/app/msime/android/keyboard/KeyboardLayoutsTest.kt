@@ -35,6 +35,8 @@ class KeyboardLayoutsTest {
         KeyAction.Shift -> "shift"
         KeyAction.Language -> "lang"
         KeyAction.Symbols -> "symbols"
+        KeyAction.NumberPage -> "number-page"
+        KeyAction.Retype -> "retype"
     }
 
     private fun describe(rows: List<List<KeyboardLayouts.Key>>) =

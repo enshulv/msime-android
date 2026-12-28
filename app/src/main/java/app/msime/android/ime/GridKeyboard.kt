@@ -20,17 +20,22 @@ import app.msime.android.keyboard.ReadingColumn
 
 private val IDLE_MARKS = listOf("，", "。", "？", "！", "：", "、")
 
-class GridColumn(val shown: Boolean, val items: List<String>) {
+class GridColumn(val shown: Boolean, val items: List<String>, val picks: List<Int> = items.indices.toList()) {
     companion object {
         private val HIDDEN = GridColumn(false, emptyList())
 
         fun of(nine: Boolean, chinese: Boolean, composing: Boolean, helpcode: Boolean, choices: () -> List<String>) =
             when {
                 !chinese -> HIDDEN
-                nine -> GridColumn(true, if (composing) choices() else IDLE_MARKS)
+                nine -> if (composing) syllables(choices()) else GridColumn(true, IDLE_MARKS)
                 composing && helpcode -> choices().let { GridColumn(it.isNotEmpty(), it) }
                 else -> HIDDEN
             }
+
+        private fun syllables(choices: List<String>): GridColumn {
+            val picks = choices.indices.filter { choices[it].all(Char::isLowerCase) }
+            return GridColumn(true, picks.map(choices::get), picks)
+        }
     }
 }
 
@@ -50,6 +55,7 @@ class GridKeyboard(
 
     private var views: Views? = null
     private var idle = true
+    private var picks: List<Int> = emptyList()
     private var singleCharacters = false
 
     override fun attached(root: View) {
@@ -80,12 +86,13 @@ class GridKeyboard(
         if (!composing) singleCharacters = false
         current.expanded.singleCharacters = if (composing && chinese()) singleCharacters else null
         current.frame.showsColumn = content.shown
+        picks = content.picks
         current.column.show(content.items.map { ReadingColumn.Item(it, it) })
         if (composing) showCaret(current.chip)
     }
 
     private fun pick(index: Int) {
-        if (idle) input.commit(IDLE_MARKS.getOrNull(index)) else input.chooseReading(index)
+        if (idle) input.commit(IDLE_MARKS.getOrNull(index)) else input.chooseReading(picks[index])
     }
 
     private fun hookTaps(current: Views) {

@@ -222,7 +222,7 @@ class InputController(
     fun digit(digit: Char, action: Int) {
         val swipedUp = action == KeyboardLayouts.ACTION_SWIPE_UP
         when {
-            digit == '0' -> if (swipedUp) literal("0") else space()
+            digit == '0' -> if (swipedUp || !engine().composing()) literal("0") else space()
 
             swipedUp -> literal(digit.toString())
 
@@ -430,6 +430,15 @@ class InputController(
         if (before == null) return forgetRecords()
         engine().punctuationDeleted(before)
         written()
+    }
+
+    fun retype() {
+        if (engine().composing()) {
+            engine().leave(Departure.CANCELLED)
+            host.refresh()
+        } else if (EditorTraits.takesNewline(editor.inputType)) {
+            commit("\n")
+        }
     }
 
     fun enter() {
