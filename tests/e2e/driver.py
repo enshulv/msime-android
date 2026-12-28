@@ -141,6 +141,9 @@ def wait_for(what, probe, timeout=TIMEOUT):
         time.sleep(0.05)
 
 
+CANDIDATE_BUTTONS = ("上一页", "下一页", "展开候选")
+
+
 def _bounds(node):
     return tuple(map(int, re.findall(r"-?\d+", node.get("bounds"))))
 
@@ -227,7 +230,6 @@ class Session:
         self.shot_dir = shot_dir
         self.prefs = prefs
         self.nonce = ""
-        self.page = 0
         self._nodes = {}
         self.layout = "qwerty"
         if prefs.get("keyboard_type", 0) != 0:
@@ -289,7 +291,6 @@ class Session:
     def start_page(self, field):
         self.nonce = uuid.uuid4().hex[:12]
         self._nodes = {}
-        self.page = 0
         for _ in range(3):
             self.device.shell(f"am start -W -f 0x10008000 -n {self.component} --es field {field} --es nonce {self.nonce}")
             top = self.device.shell("dumpsys activity activities | grep topResumedActivity", check=False)
@@ -442,7 +443,6 @@ class Session:
                 after = self.result()
             if before and after and not before["preedit"] and after["preedit"]:
                 rects = keyboard.key_rects(self.layout, self.bounds("keyboard_view", refresh=True), self.density())
-        self.page = 0
 
     def hold(self, point, move_to=None, shot=None, seconds=LONG_PRESS_SECONDS):
         x, y = (int(v) for v in point)
@@ -463,7 +463,16 @@ class Session:
         self.hold((x, y), move_to=(x + dx * distance, y + dy * distance), seconds=0)
 
     def candidate(self, index, long_press=False):
-        point = keyboard.candidate_point(self.bounds("candidate_view"), self.density(), index, self.page)
+        def cell():
+            strip = self.find(ID + "candidate_view", tree=self.dump())
+            if strip is None:
+                return None
+            cells = sorted(_bounds(node) for node in strip.iter("node")
+                           if node is not strip and node.get("content-desc") not in CANDIDATE_BUTTONS)
+            return cells[index] if index < len(cells) else None
+
+        x0, y0, x1, y1 = wait_for(f"candidate {index}", cell)
+        point = ((x0 + x1) / 2, (y0 + y1) / 2)
         self.hold(point) if long_press else self.tap_xy(point)
 
     def candidate_edge(self):
@@ -472,7 +481,6 @@ class Session:
 
     def candidate_button(self, name):
         self.tap_xy(keyboard.candidate_button(self.bounds("candidate_view"), self.density(), name))
-        self.page += {"next": 1, "prev": -1}.get(name, 0)
 
     def expanded(self, target, long_press=False):
         point = keyboard.expanded_point(self.bounds("expanded_container"), self.density(), target)
