@@ -18,6 +18,8 @@ import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import app.msime.android.R
 import app.msime.android.theme.ThemeManager
+import kotlin.math.ceil
+import kotlin.math.floor
 
 class ReadingColumn @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
     ScrollView(context, attrs) {
@@ -27,6 +29,12 @@ class ReadingColumn @JvmOverloads constructor(context: Context, attrs: Attribute
     private var shown: List<String> = emptyList()
     var onPick: (Int) -> Unit = {}
     var secretField = false
+    var cornerRadiusPx = 0f
+        set(value) {
+            if (field == value) return
+            field = value
+            refreshColors()
+        }
 
     private val speech = object : AccessibilityDelegate() {
         private val withheld get() = withheldFromSpeech(context, secretField)
@@ -86,9 +94,10 @@ class ReadingColumn @JvmOverloads constructor(context: Context, attrs: Attribute
     private fun fitItems(columnHeight: Int) {
         val usual = usualItemHeight()
         val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        itemHeight = if (landscape && columnHeight > 0) {
-            val inView = maxOf(1, Math.round(columnHeight.toFloat() / usual))
-            minOf(usual, columnHeight / inView)
+        itemHeight = if (columnHeight > 0 && list.childCount * usual > columnHeight) {
+            val fitting = columnHeight.toFloat() / usual
+            val whole = maxOf(1, (if (landscape) ceil(fitting) else floor(fitting + NEARLY_WHOLE)).toInt())
+            columnHeight / whole
         } else {
             usual
         }
@@ -105,14 +114,16 @@ class ReadingColumn @JvmOverloads constructor(context: Context, attrs: Attribute
     fun refreshColors() {
         val palette = ThemeManager.keyboardPalette(context)
         val design = ThemeManager.keyboardSkin(context)
-        if (design == null) {
-            setBackgroundColor(palette.altKeyBackground)
-        } else {
-            background = GradientDrawable().apply {
+        background = GradientDrawable().apply {
+            if (design == null) {
+                setColor(palette.altKeyBackground)
+                cornerRadius = cornerRadiusPx
+            } else {
                 setColor(ColorUtils.setAlphaComponent(palette.keyBackground, TRACK_ALPHA))
                 cornerRadius = design.cornerRadius.toFloat() * resources.displayMetrics.density
             }
         }
+        clipToOutline = true
         applyTextColor()
     }
 
@@ -125,5 +136,6 @@ class ReadingColumn @JvmOverloads constructor(context: Context, attrs: Attribute
         const val ITEM_HEIGHT_DP = 44f
         const val TEXT_SP = 17f
         const val TRACK_ALPHA = 0x80
+        const val NEARLY_WHOLE = 0.1f
     }
 }
