@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
@@ -76,9 +77,9 @@ class HandwritingPanel(context: Context, strokeWidthDp: Int = 4) : LinearLayout(
         writing.addView(notice, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.CENTER))
 
         val side = column()
-        side.addView(backspaceKey(), keyParams(vertical = true))
-        side.addView(key(R.string.handwriting_clear) { listener?.onClear() }, keyParams(vertical = true))
-        side.addView(key(R.string.handwriting_enter) { listener?.onEnter() }, keyParams(vertical = true))
+        side.addView(backspaceKey().flush(), keyParams(vertical = true))
+        side.addView(key(R.string.handwriting_clear) { listener?.onClear() }.flush(), keyParams(vertical = true))
+        side.addView(key(R.string.handwriting_enter) { listener?.onEnter() }.flush(), keyParams(vertical = true))
 
         val sideways = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val upper = if (sideways) column() else LinearLayout(context)
@@ -94,12 +95,12 @@ class HandwritingPanel(context: Context, strokeWidthDp: Int = 4) : LinearLayout(
         }
 
         val bottom = LinearLayout(context)
-        bottom.addView(key(R.string.handwriting_keyboard) { listener?.onKeyboard() }, keyParams(weight = 1.5f))
-        bottom.addView(punctuationKey("，", ','), keyParams())
-        bottom.addView(key(R.string.handwriting_space) { listener?.onSpace() }, keyParams(weight = 3f))
-        bottom.addView(punctuationKey("。", '.'), keyParams())
-        bottom.addView(punctuationKey("？", '?'), keyParams())
-        bottom.addView(punctuationKey("！", '!'), keyParams())
+        bottom.addView(key(R.string.handwriting_keyboard) { listener?.onKeyboard() }.flush(), keyParams(weight = 1.5f))
+        bottom.addView(punctuationKey("，", ',').flush(), keyParams())
+        bottom.addView(key(R.string.handwriting_space) { listener?.onSpace() }.flush(), keyParams(weight = 3f))
+        bottom.addView(punctuationKey("。", '.').flush(), keyParams())
+        bottom.addView(punctuationKey("？", '?').flush(), keyParams())
+        bottom.addView(punctuationKey("！", '!').flush(), keyParams())
         (if (sideways) upper else this).addView(bottom, LayoutParams(MATCH, dp(52)))
     }
 
@@ -214,16 +215,23 @@ class HandwritingPanel(context: Context, strokeWidthDp: Int = 4) : LinearLayout(
         return view
     }
 
-    private fun keyParams(weight: Float = 1f, vertical: Boolean = false): LayoutParams {
-        val params = if (vertical) LayoutParams(MATCH, 0, weight) else LayoutParams(0, MATCH, weight)
-        params.setMargins(dp(2), dp(2), dp(2), dp(2))
-        return params
+    private fun TextView.flush(): TextView {
+        val gap = dp(KEY_GAP)
+        background = InsetDrawable(background, gap)
+        setPadding(dp(8) + gap, gap, dp(8) + gap, gap)
+        minWidth = dp(48) + gap * 2
+        minHeight = dp(48) + gap * 2
+        return this
     }
+
+    private fun keyParams(weight: Float = 1f, vertical: Boolean = false): LayoutParams =
+        if (vertical) LayoutParams(MATCH, 0, weight) else LayoutParams(0, MATCH, weight)
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).roundToInt()
 
     private companion object {
         const val MATCH = LayoutParams.MATCH_PARENT
+        const val KEY_GAP = 2
         const val WRAP = LayoutParams.WRAP_CONTENT
     }
 }

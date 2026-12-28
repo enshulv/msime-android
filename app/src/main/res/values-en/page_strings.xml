@@ -20,10 +20,6 @@
     <string name="home_try_hint">Tap here to try the keyboard</string>
     <string name="home_start">Get started</string>
     <string name="home_overview">Full and double pinyin, 9, 14 and 18 keys, Wubi and Zhuyin\nType just the initials or a whole sentence at once; words you use are remembered\nClipboard, symbols, emoji and quick phrases, plus dates, times and sums\n\nTips:\nlong-press a letter for symbols, or swipe it down for the one in its corner;\nlong-press a candidate to pin, delete or copy it; tap ⌄ for more candidates;\nlong-press comma, space or enter for more; swipe space to page or move the cursor.</string>
-    <string name="section_toolbar_entry">Toolbar</string>
-    <string name="section_gestures_entry">Gestures</string>
-    <string name="section_schema_entry">Input scheme</string>
-    <string name="section_helpcode_entry">Helpcode</string>
     <string name="synonyms_one_handed">one-handed</string>
     <string name="synonyms_layouts">double pinyin layout</string>
     <string name="synonyms_tables">full pinyin helpcode,double pinyin helpcode,custom helpcode,code table</string>
@@ -42,4 +38,22 @@
     <string name="setup_enable">Enable it</string>
     <string name="setup_not_current">Enabled, but another keyboard is in use.</string>
     <string name="setup_switch">Switch keyboard</string>
+    <string name="advanced_settings">Advanced settings</string>
+    <string name="place_advanced">%1$s › Advanced settings</string>
+    <plurals name="advanced_count">
+        <item quantity="one">%d setting</item>
+        <item quantity="other">%d settings</item>
+    </plurals>
+    <string name="entry_section_dictionaries">Dictionaries and backup</string>
+    <string name="entry_section_privacy">Privacy</string>
+    <string name="entry_section_addons">Clipboard and add-ons</string>
+    <string name="entry_section_schema">Typing scheme</string>
+    <string name="entry_section_helpcode">Helpcode</string>
+    <string name="entry_section_gestures">Gestures and tools</string>
+    <string name="entry_section_keys">Keys and gestures</string>
+    <string name="entry_section_theme">Theme</string>
+    <string name="entry_section_online">Online candidates</string>
+    <string name="entry_section_network">Network and keys</string>
+    <string name="entry_section_voice">Voice input</string>
+    <string name="entry_section_about">About</string>
 </resources>

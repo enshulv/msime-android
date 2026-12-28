@@ -2,7 +2,6 @@
 <resources>
     <string name="packs_title">My plugins</string>
     <string name="packs_summary">Import and manage plugin packs</string>
-    <string name="section_packs_entry">Plugins</string>
     <string name="packs_import">Import a plugin pack</string>
     <string name="packs_import_hint">Choose a .zip file</string>
     <string name="packs_empty">No plugin packs yet</string>

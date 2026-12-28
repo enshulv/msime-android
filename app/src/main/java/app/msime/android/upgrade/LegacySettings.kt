@@ -278,9 +278,9 @@ private class Translation(
         }
         values[SettingKeys.AndroidOneHanded.STORAGE] = android.text("platform.android.one_handed", "off")
         spellingPlace()
-        if (!preferences.flag("shuangpin_preedit_uses_raw", true)) {
-            values[SettingKeys.InputShuangpinPreeditMode.STORAGE] = "quanpin"
-        }
+        val rawKeys = preferences.flag("shuangpin_preedit_uses_raw", true)
+        if (!rawKeys) values[SettingKeys.InputShuangpinPreeditMode.STORAGE] = "quanpin"
+        values[SettingKeys.AppearanceCandidateWindowPreeditShuangpinQuanpin.STORAGE] = !rawKeys
     }
 
     private fun spellingPlace() {

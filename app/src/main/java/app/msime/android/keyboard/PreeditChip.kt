@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
@@ -15,12 +14,19 @@ import app.msime.android.theme.ThemeManager
 import kotlin.math.abs
 
 private const val TEXT_START = 11f
+private const val ELLIPSIS = "…"
 
 class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
+    companion object {
+        const val ROW_DP = 16f
+    }
+
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var text = ""
     private var caret: Int? = null
+    var underlined = 0
+        private set
     var onTap: ((Int) -> Unit)? = null
     var secretField = false
 
@@ -33,6 +39,7 @@ class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSe
         bgPaint.color = pal.barColor
         textPaint.color = pal.candidateText
         textPaint.textAlign = Paint.Align.LEFT
+        textPaint.strokeWidth = resources.displayMetrics.density
         textPaint.typeface = ThemeManager.keyboardTypeface(context, false)
     }
 
@@ -45,10 +52,12 @@ class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSe
         invalidate()
     }
 
-    fun setText(value: String?, caretAt: Int? = null) {
+    fun setText(value: String?, caretAt: Int? = null, underline: Int = 0) {
         val next = value ?: ""
         val nextCaret = caretAt?.coerceIn(0, next.length)
-        if (next == text && nextCaret == caret) return
+        val nextUnderline = underline.coerceIn(0, next.length)
+        if (next == text && nextCaret == caret && nextUnderline == underlined) return
+        underlined = nextUnderline
         text = next
         sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
         caret = nextCaret
@@ -77,10 +86,15 @@ class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSe
     @Suppress("DEPRECATION")
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val density = resources.displayMetrics.density
-        textPaint.textSize = 15f * resources.displayMetrics.scaledDensity
+        textPaint.textSize = minOf(13f * resources.displayMetrics.scaledDensity, ROW_DP * density * 0.85f)
         val textWidth = textPaint.measureText(text)
-        val width = Math.ceil((textWidth + 25f * density).toDouble()).toInt()
-        val height = Math.round(24f * density)
+        val natural = Math.ceil((textWidth + 25f * density).toDouble()).toInt()
+        val width = if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) {
+            natural
+        } else {
+            MeasureSpec.getSize(widthMeasureSpec)
+        }
+        val height = Math.round(ROW_DP * density)
         setMeasuredDimension(
             MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY)
@@ -91,18 +105,21 @@ class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSe
         super.onDraw(canvas)
         val w = width.toFloat()
         val h = height.toFloat()
-        val radius = dp(8f)
-        val rect = RectF(0f, 0f, w + radius, h + radius)
-        canvas.save()
-        canvas.clipRect(0f, 0f, w, h)
-        canvas.drawRoundRect(rect, radius, radius, bgPaint)
-        canvas.restore()
+        canvas.drawRect(0f, 0f, w, h, bgPaint)
         if (text.isEmpty()) return
         val baseline = h / 2f - (textPaint.fontMetrics.ascent + textPaint.fontMetrics.descent) / 2f
-        canvas.drawText(text, dp(TEXT_START), baseline, textPaint)
+        val from = shownFrom()
+        val shown = shownText(from)
+        canvas.drawText(shown, dp(TEXT_START), baseline, textPaint)
+        if (underlined > from) {
+            val end =
+                dp(TEXT_START) +
+                    textPaint.measureText(shown, 0, underlined - from + shown.length - (text.length - from))
+            canvas.drawLine(dp(TEXT_START), h - dp(1.5f), end, h - dp(1.5f), textPaint)
+        }
         val at = caret ?: return
-        val x = dp(TEXT_START) + textPaint.measureText(text, 0, at)
-        canvas.drawRect(x, dp(4f), x + dp(1.5f), h - dp(4f), textPaint)
+        val x = dp(TEXT_START) + textPaint.measureText(shown, 0, at - from + shown.length - (text.length - from))
+        canvas.drawRect(x, dp(2f), x + dp(1.5f), h - dp(2f), textPaint)
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -113,9 +130,22 @@ class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSe
         return true
     }
 
+    private fun room(): Float = width - dp(TEXT_START) * 2
+
+    private fun shownFrom(): Int {
+        if (textPaint.measureText(text) <= room()) return 0
+        val tail = textPaint.tailStart(text, room() - textPaint.measureText(ELLIPSIS))
+        return minOf(tail, caret ?: tail)
+    }
+
+    private fun shownText(from: Int): String = if (from == 0) text else ELLIPSIS + text.substring(from)
+
     private fun indexAt(x: Float): Int {
         val target = x - dp(TEXT_START)
-        return (0..text.length).minBy { abs(textPaint.measureText(text, 0, it) - target) }
+        val from = shownFrom()
+        val shown = shownText(from)
+        val lead = shown.length - (text.length - from)
+        return (from..text.length).minBy { abs(textPaint.measureText(shown, 0, it - from + lead) - target) }
     }
 
     private fun dp(value: Float): Float = value * resources.displayMetrics.density
