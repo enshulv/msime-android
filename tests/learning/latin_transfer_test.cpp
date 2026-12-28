@@ -47,5 +47,10 @@ int main(int argc, char **argv) {
         CHECK(listed.find("T恤\tt'xu\t10\n") != std::string::npos);
         CHECK(imported(fixture.s, "水杉\tshui'shan\t5\n").substr(0, 6) == "1\t0\t0\n");
     }
+    {
+        Fixture fixture(argc, argv, "latin_transfer_reasons");
+        const std::string listed = imported(fixture.s, "3D打印\t\n恤T\tt xu\tx\nT恤\tk xu\nA方案\tafangan\n");
+        CHECK(listed == "1\t0\t0\n2\t3\t恤T\tt xu\tx\n1\t21\t3D打印\t\n3\t22\tT恤\tk xu\n4\t23\tA方案\tafangan");
+    }
     return report();
 }

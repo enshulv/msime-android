@@ -104,22 +104,6 @@ struct Alignment {
     }
 };
 
-std::string_view trimmed(std::string_view text) {
-    while (!text.empty() && (text.back() == '\r' || text.back() == ' ')) text.remove_suffix(1);
-    while (!text.empty() && text.front() == ' ') text.remove_prefix(1);
-    return text;
-}
-
-std::optional<long long> as_number(std::string_view text) {
-    if (text.empty() || text.size() > 18) return std::nullopt;
-    long long value = 0;
-    for (const char ch : text) {
-        if (ch < '0' || ch > '9') return std::nullopt;
-        value = value * 10 + (ch - '0');
-    }
-    return value;
-}
-
 } // namespace
 
 LatinReading read_latin_word(const std::string &word, const std::string &typed) {
@@ -148,32 +132,6 @@ LatinReading annotate_latin_word(const std::string &word, const HanziReading &re
         at = end;
     }
     return read_latin_word(word, typed);
-}
-
-std::vector<LatinImportLine> parse_latin_import(std::string_view content) {
-    std::vector<LatinImportLine> out;
-    bool in_header = false;
-    size_t number = 0;
-    while (!content.empty()) {
-        const size_t end = content.find('\n');
-        const std::string_view line = trimmed(content.substr(0, end));
-        content.remove_prefix(end == std::string_view::npos ? content.size() : end + 1);
-        ++number;
-        if (line == "---" || line == "...") {
-            in_header = line == "---";
-            continue;
-        }
-        if (in_header || line.empty() || line.front() == '#') continue;
-        LatinImportLine parsed;
-        parsed.number = number;
-        std::vector<std::string> fields = split(std::string(line), '\t');
-        fields.resize(3);
-        parsed.word = std::string(trimmed(fields[0]));
-        parsed.reading = std::string(trimmed(fields[1]));
-        parsed.weight = as_number(trimmed(fields[2]));
-        out.push_back(std::move(parsed));
-    }
-    return out;
 }
 
 std::vector<int> ranked_weights(const std::vector<std::optional<long long>> &frequencies) {

@@ -153,23 +153,9 @@ int msime_input_letter(MsimeSession *session, char ch) {
 
 int msime_input_letter_as_typed(MsimeSession *session, char ch) {
     if (!session) return 0;
-    Session &owner = session->session;
-    const bool starts = !owner.composing() && ch >= 'A' && ch <= 'Z' && owner.options().mode == InputMode::Chinese &&
-                        owner.options().uppercase_literal;
-    if (starts) {
-        owner.edit([](Composition &held) {
-            held.open_as_typed();
-            return false;
-        });
-    }
-    const int accepted = msime_input_letter(session, ch);
-    if (starts && !owner.composing()) {
-        owner.edit([](Composition &held) {
-            held.clear();
-            return false;
-        });
-    }
-    return accepted;
+    KeyResult result = session->session.input_letter_as_typed(ch);
+    session->key_commit = std::move(result.committed);
+    return result.accepted ? 1 : 0;
 }
 
 int msime_input_digit(MsimeSession *session, char digit) {

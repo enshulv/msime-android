@@ -21,7 +21,7 @@ std::vector<const WordItem *> chosen_words(const UserDictionary *user, const Dic
     std::vector<const WordItem *> out;
     if (!user) return out;
     for (const UserWord *chosen : user->with_prefix(DictionaryKind::English, letters)) {
-        if (chosen->deleted || chosen->origin != learning::Origin::Learned) continue;
+        if (!chosen->learned()) continue;
         for (const auto *item : words.lookup(chosen->key)) {
             if (item->value == chosen->value) out.push_back(item);
         }

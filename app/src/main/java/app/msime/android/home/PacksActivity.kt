@@ -12,6 +12,7 @@ import app.msime.android.R
 import app.msime.android.data.dataExecutor
 import app.msime.android.packs.BUILT_IN_SOUNDS
 import app.msime.android.packs.Pack
+import app.msime.android.packs.PackContent
 import app.msime.android.packs.PackKind
 import app.msime.android.packs.PackStore
 import app.msime.android.packs.UnreadablePack
@@ -104,7 +105,9 @@ class PacksActivity : AppCompatActivity() {
 
             else -> emptyList()
         }
-        return (listOf(kind) + states.map(::getString)).joinToString(" · ")
+        val skipped = (pack.content as? PackContent.Helpcode)?.skipped?.takeIf { it > 0 }
+            ?.let { getString(R.string.packs_helpcode_skipped, it) }
+        return (listOf(kind) + states.map(::getString) + listOfNotNull(skipped)).joinToString(" · ")
     }
 
     private fun open(pack: Pack, listed: List<Pack>) {

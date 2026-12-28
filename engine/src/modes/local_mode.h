@@ -16,6 +16,7 @@ class LocalMode : public Mode {
                                      const std::vector<Candidate> &candidates) const final;
     std::optional<SpaceAction> enter(const ModeContext &context, const CompositionView &composition,
                                      const std::vector<Candidate> &candidates) const final;
+    bool releases(const ModeContext &context, const CompositionView &composition, char ch) const final;
     Guide guide() const final { return guide_; }
     bool offered(const ModeContext &context) const final;
     bool engaged(const ModeContext &context, const CompositionView &composition) const final;
@@ -30,6 +31,7 @@ class LocalMode : public Mode {
     virtual bool english() const { return false; }
     virtual bool lists_bare() const { return false; }
     virtual bool owns(std::string_view) const { return true; }
+    virtual bool gives_up(std::string_view, char) const { return false; }
     virtual bool takes(const ModeContext &context, std::string_view code, char ch) const;
     virtual std::optional<size_t> choose(std::string_view code, const std::vector<Candidate> &candidates,
                                          char ch) const;

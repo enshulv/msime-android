@@ -29,8 +29,7 @@ constexpr double kCompleteRatio = 6.0;
 constexpr double kEnglishScale = 0.25;
 
 bool only_added(const UserWord &word) {
-    return word.origin == learning::Origin::Added &&
-           word.weight <= UserDictionary::kAddedWeight * learning::kWeightUnit;
+    return word.added() && word.weight <= UserDictionary::kAddedWeight * learning::kWeightUnit;
 }
 
 void boost_learned(GridRow &row, const UserDictionary *user) {
@@ -133,8 +132,8 @@ void keep_words_on_first_page(std::vector<GridRow> &rows) {
 }
 
 bool is_pinned(const GridRow &row, const UserDictionary *user) {
-    const UserWord *word = user ? user->find(DictionaryKind::Pinyin, row.candidate.key, row.candidate.text) : nullptr;
-    return word && !word->deleted && word->sentence.pinned();
+    const UserWord *word = user ? user->live(DictionaryKind::Pinyin, row.candidate.key, row.candidate.text) : nullptr;
+    return word && word->sentence.pinned();
 }
 
 void lead_with_the_typed_syllable(std::vector<GridRow> &rows, size_t whole, const Dictionary &dictionary,

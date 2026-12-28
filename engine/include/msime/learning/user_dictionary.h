@@ -16,6 +16,7 @@
 #include <optional>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace msime {
@@ -35,6 +36,11 @@ struct UserWord {
     int64_t time = 0;
     bool deleted = false;
     SentenceWeight sentence = {};
+
+    bool learned() const { return learning::traits_of(origin).learned; }
+    bool added() const { return learning::traits_of(origin).added; }
+    bool temporary() const { return learning::traits_of(origin).temporary; }
+    bool offered_alone() const { return !learned() || sentence.pinned(); }
 };
 
 int64_t effective_weight(const UserWord &word, int32_t dictionary_weight);
@@ -80,13 +86,16 @@ class UserDictionary {
     std::vector<learning::EntryId> used_ids() const;
 
     const UserWord *find(DictionaryKind kind, const std::string &key, const std::string &value) const;
+    const UserWord *live(DictionaryKind kind, const std::string &key, const std::string &value) const;
     int64_t effective(DictionaryKind kind, const std::string &key, const std::string &value,
                       int32_t dictionary_weight) const;
     bool deleted(DictionaryKind kind, const std::string &key, const std::string &value) const;
-    bool has_deletions() const { return deletions_ > 0; }
     std::vector<const UserWord *> at_key(DictionaryKind kind, const std::string &key) const;
     std::vector<const UserWord *> at_jp(DictionaryKind kind, const std::string &jp) const;
     std::vector<const UserWord *> with_prefix(DictionaryKind kind, const std::string &prefix) const;
+    std::vector<const UserWord *> records_at_key(DictionaryKind kind, const std::string &key) const;
+    std::vector<const UserWord *> records_at_jp(DictionaryKind kind, const std::string &jp) const;
+    std::vector<const UserWord *> records_with_prefix(DictionaryKind kind, const std::string &prefix) const;
 
     int64_t count(const learning::Context &context, const std::string &key, const std::string &value) const;
     int64_t fixed_position(const learning::Context &context, const std::string &key, const std::string &value) const;
@@ -109,10 +118,9 @@ class UserDictionary {
     bool empty() const { return listed().empty(); }
     const UserWord &at(size_t index) const { return *listed()[index]; }
 
-    // Pinyin records at an exact key, initials or key prefix.
+    // Pinyin records at an exact key or initials.
     std::vector<const UserWord *> lookup(const std::string &key) const { return at_key(DictionaryKind::Pinyin, key); }
     std::vector<const UserWord *> lookup_jp(const std::string &jp) const { return at_jp(DictionaryKind::Pinyin, jp); }
-    std::vector<const UserWord *> lookup_prefix(const std::string &prefix, size_t limit = 24) const;
 
   private:
     using Buckets = std::map<std::string, std::vector<const UserWord *>>;
@@ -120,6 +128,8 @@ class UserDictionary {
     const learning::UserState &state() const;
     void refresh(const learning::EntryId &id);
     void index(std::unique_ptr<UserWord> word);
+    void count_deletion(const UserWord &word);
+    void forget_deletion(const UserWord &word);
     const std::vector<const UserWord *> &listed() const;
 
     learning::UserJournal *journal_;
@@ -132,7 +142,7 @@ class UserDictionary {
     Buckets by_key_;
     Buckets by_jp_;
     int64_t oldest_temporary_ = 0;
-    size_t deletions_ = 0;
+    std::unordered_multiset<std::string> deletions_;
     uint64_t revision_ = 1;
     mutable std::vector<const UserWord *> listed_;
     mutable uint64_t listed_revision_ = 0;

@@ -4,7 +4,7 @@
  */
 package app.msime.android.home
 
-import app.msime.android.data.custom.CustomFiles
+import app.msime.android.data.custom.helpcodeTables
 import app.msime.android.packs.Pack
 import app.msime.android.packs.PackContent
 import app.msime.android.packs.PackStore
@@ -13,7 +13,7 @@ import app.msime.android.settings.HelpcodeUse
 import java.io.File
 
 class PackHelpcode(private val filesDir: File, private val choice: CustomSchemeChoice) {
-    private val custom = CustomFiles(File(filesDir, "helpcode/custom"), "txt")
+    private val custom = helpcodeTables(filesDir)
 
     fun table(pack: Pack): ByteArray {
         val content = pack.content as PackContent.Helpcode
@@ -29,7 +29,7 @@ class PackHelpcode(private val filesDir: File, private val choice: CustomSchemeC
     }
 
     fun use(pack: Pack, use: HelpcodeUse): Boolean {
-        if (!custom.write(pack.id, table(pack))) return false
+        if (!custom.put(pack.id, table(pack))) return false
         choice.useTable(use, selection(pack.id))
         return true
     }
@@ -39,10 +39,10 @@ class PackHelpcode(private val filesDir: File, private val choice: CustomSchemeC
     }
 
     fun refresh(pack: Pack, old: ByteArray) {
-        if (holds(pack.id, old)) custom.write(pack.id, table(pack))
+        if (holds(pack.id, old)) custom.put(pack.id, table(pack))
     }
 
-    private fun holds(id: String, table: ByteArray): Boolean = custom.read(id)?.contentEquals(table) == true
+    private fun holds(id: String, table: ByteArray): Boolean = custom.export(id)?.contentEquals(table) == true
 
     private fun selection(id: String): String = CustomSchemeChoice.PREFIX + id
 }

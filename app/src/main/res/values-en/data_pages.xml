@@ -124,6 +124,7 @@
     <string name="section_credentials_entry">Keys</string>
     <string name="content_skins">skins</string>
     <string name="backup_step_skins">skins</string>
+    <string name="backup_without_packs">A backup does not include the packs under My plugins.</string>
     <string name="backup_holds_skins">A backup holds every skin under My skins, with its photo.</string>
     <string name="backup_exported_without_skins">Exported, but %1$d skins could not be read and are not in the backup.</string>
     <string name="backup_skins_unread">%1$d skins could not be read and were not added.</string>

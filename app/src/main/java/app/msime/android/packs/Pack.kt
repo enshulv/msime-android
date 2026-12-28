@@ -39,7 +39,7 @@ sealed interface PackContent {
 
     class PhraseList(val phrases: List<PackPhrase>) : PackContent
 
-    class Helpcode(val table: String) : PackContent
+    class Helpcode(val table: String, val skipped: Int) : PackContent
 
     class Wordbook(val file: String) : PackContent
 

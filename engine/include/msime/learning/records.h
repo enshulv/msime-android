@@ -36,6 +36,23 @@ struct Context {
 
 enum class Origin { Learned, Added, Edited, Temporary };
 
+struct OriginTraits {
+    bool learned = false;
+    bool added = false;
+    bool listed = false;
+    bool temporary = false;
+};
+
+constexpr OriginTraits traits_of(Origin origin) {
+    switch (origin) {
+    case Origin::Learned: return {true, false, false, false};
+    case Origin::Added: return {false, true, true, false};
+    case Origin::Edited: return {false, false, true, false};
+    case Origin::Temporary: return {false, false, false, true};
+    }
+    return {};
+}
+
 enum class SourceStatus { On, Off, Deleted };
 
 struct EntryRecord {

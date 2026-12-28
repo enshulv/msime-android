@@ -15,10 +15,8 @@ constexpr size_t kMaxWordSyllables = 6;
 constexpr size_t kHeuristicWords = 2;
 constexpr size_t kAlternatives = 4;
 constexpr size_t kModelWords = 8;
-constexpr size_t kModelUserWords = 4;
 constexpr size_t kBeam = 8;
 constexpr double kWeightTieBreak = 1e-4;
-constexpr double kUserWordBonus = 0.5;
 constexpr double kForeignWordBonus = 0.5;
 constexpr double kSyllableBonus = 2.0;
 constexpr double kWordCost = 9.0;
@@ -32,13 +30,11 @@ struct Path {
     int words = 0;
     LanguageState state;
     std::string key;
-    size_t singles = 0;
 };
 
 struct Word {
     std::string text;
     double weight;
-    bool user;
     double rare_penalty;
     std::string key;
     bool foreign = false;
@@ -51,17 +47,13 @@ double weight_score(double weight) {
 double heuristic_score(const Word &word) {
     const double chars = static_cast<double>(utf8_char_count(word.text));
     double score = weight_score(word.weight) + kSyllableBonus * chars - kWordCost;
-    if (word.user) score += 1.5;
     score += word.rare_penalty;
     return score;
 }
 
 void keep(std::vector<Path> &paths, Path path, size_t limit, bool same_state) {
     for (auto found = paths.begin(); found != paths.end(); ++found) {
-        if (found->text != path.text || found->singles != path.singles ||
-            (same_state && !(found->state == path.state))) {
-            continue;
-        }
+        if (found->text != path.text || (same_state && !(found->state == path.state))) continue;
         if (path.score <= found->score) return;
         paths.erase(found);
         break;
@@ -69,16 +61,6 @@ void keep(std::vector<Path> &paths, Path path, size_t limit, bool same_state) {
     const auto after = std::find_if(paths.begin(), paths.end(), [&](const Path &p) { return p.score < path.score; });
     paths.insert(after, std::move(path));
     if (paths.size() > limit) paths.pop_back();
-}
-
-std::string joined_key(const std::string &head, const std::string &tail) {
-    return head.empty() ? tail : head + "'" + tail;
-}
-
-std::string canonical_syllables(const Segments &syllables, size_t first) {
-    Segments tail;
-    for (size_t i = first; i < syllables.size(); ++i) tail.push_back(canonical_umlaut(syllables[i]));
-    return join_key(tail);
 }
 
 struct Sentence {
@@ -91,7 +73,6 @@ struct Sentence {
 
 struct SentenceSearch::Impl {
     const Dictionary &dict;
-    const UserDictionary &user;
     bool show_next;
     double bonus;
     bool badge;
@@ -101,34 +82,16 @@ struct SentenceSearch::Impl {
     std::function<bool(const std::string &, size_t)> accepts;
     std::chrono::steady_clock::time_point deadline;
     size_t work_left;
-    bool withdraws;
     bool expired = false;
     std::vector<std::vector<Sentence>> heuristic;
     std::vector<Sentence> modelled;
 
-    Impl(const Dictionary &d, const UserDictionary &u, const DecodeOptions &options)
-        : dict(d), user(u), show_next(options.sentence_show_next), bonus(options.sentence_bonus),
-          badge(options.sentence_badge), alternatives(options.sentence_alternatives),
+    Impl(const Dictionary &d, const DecodeOptions &options)
+        : dict(d), show_next(options.sentence_show_next), bonus(options.sentence_bonus), badge(options.sentence_badge),
+          alternatives(options.sentence_alternatives),
           model(options.model && options.model->loaded() ? options.model : nullptr), clock(options.clock),
-          accepts(options.accepts), work_left(options.sentence_work_limit), withdraws(d.withdraws_words()) {
+          accepts(options.accepts), work_left(options.sentence_work_limit) {
         if (model) deadline = clock() + kGuard;
-    }
-
-    bool extends(const Path &from, const Word &word, Path &next) const {
-        if (!withdraws) return true;
-        next.key = joined_key(from.key, word.key);
-        next.singles = utf8_char_count(word.text) == 1 ? from.singles + 1 : 0;
-        return next.singles < 2 || !spells_withdrawn(next);
-    }
-
-    bool spells_withdrawn(const Path &path) const {
-        const std::u32string characters = utf8_to_utf32(path.text);
-        const Segments syllables = split_key(path.key);
-        for (size_t count = 2; count <= path.singles && count <= syllables.size(); ++count) {
-            const std::string text = utf32_to_utf8(characters.substr(characters.size() - count));
-            if (dict.withdrawn(canonical_syllables(syllables, syllables.size() - count), text)) return true;
-        }
-        return false;
     }
 
     template <typename Spans, typename Extend>
@@ -150,8 +113,7 @@ struct SentenceSearch::Impl {
         return join_key(Segments(first, first + static_cast<std::ptrdiff_t>(word.cells)));
     }
 
-    std::vector<Word> words_of(const Segments &syllables, size_t first, size_t count, size_t word_limit,
-                               size_t user_limit) const {
+    std::vector<Word> words_of(const Segments &syllables, size_t first, size_t count, size_t word_limit) const {
         Segments span;
         for (size_t i = first; i < first + count; ++i) span.push_back(canonical_umlaut(syllables[i]));
         const std::string key = join_key(span);
@@ -166,19 +128,7 @@ struct SentenceSearch::Impl {
             if (accepts && !accepts(item.value, first)) continue;
             const double rare =
                 rare_reading_penalty(utf8_char_count(item.value), item.sentence_weight(), dict.syllable_weight(key));
-            out.push_back({item.value, item.sentence_weight(), false, rare, key});
-            ++taken;
-        }
-        taken = 0;
-        const auto &user_items = user.lookup(key);
-        for (size_t k = 0; k < user_items.size() && taken < user_limit; ++k) {
-            if (accepts && !accepts(user_items[k]->value, first)) continue;
-            const UserWord &own = *user_items[k];
-            if (own.sentence.pinned() && own.origin == learning::Origin::Learned) continue;
-            out.push_back(
-                {own.value,
-                 static_cast<double>(own.sentence.pinned() ? own.sentence.weight_before_pin() : own.weight) * 8.0, true,
-                 0, key});
+            out.push_back({item.value, item.sentence_weight(), rare, key});
             ++taken;
         }
         return out;
@@ -187,31 +137,31 @@ struct SentenceSearch::Impl {
     template <typename Spans> std::vector<Path> model_walk(size_t length, Spans spans) {
         Path start;
         start.state = model->sentence_start();
-        return walk(length, start, spans, [&](const std::vector<Path> &from, std::vector<Path> &to, const Word &word) {
+        size_t limit = std::max(kBeam, alternatives);
+        const auto extend = [&](const std::vector<Path> &from, std::vector<Path> &to, const Word &word) {
             if (out_of_time()) return;
             double bias = kWeightTieBreak * weight_score(word.weight) + word.rare_penalty;
-            if (word.user) bias += kUserWordBonus;
             if (word.foreign && !model->knows(word.text)) bias += kForeignWordBonus;
             const size_t extended = std::min(from.size(), std::max<size_t>(work_left, 1));
             work_left -= std::min(work_left, extended);
             for (size_t i = 0; i < extended; ++i) {
                 const Path &path = from[i];
-                Path next{0, path.text + word.text, path.words + 1, {}, joined_key(path.key, word.key)};
-                if (!extends(path, word, next)) continue;
+                Path next{0,
+                          path.text + word.text,
+                          path.words + 1,
+                          {},
+                          path.key.empty() ? word.key : path.key + "'" + word.key};
                 next.score = path.score + advance(path.state, word, next.state) + bias;
-                keep(to, std::move(next), std::max(kBeam, alternatives), true);
+                keep(to, std::move(next), limit, true);
             }
-        });
-    }
-
-    static void keep_distinct(std::vector<Path> &paths, size_t limit) {
-        std::vector<Path> distinct;
-        for (auto &path : paths) {
-            const bool listed =
-                std::any_of(distinct.begin(), distinct.end(), [&](const Path &held) { return held.text == path.text; });
-            if (!listed && distinct.size() < limit) distinct.push_back(std::move(path));
-        }
-        paths = std::move(distinct);
+        };
+        return offered(
+            limit,
+            [&](size_t held) {
+                limit = held;
+                return walk(length, start, spans, extend);
+            },
+            [&](const Path &path) { return dict.withdrawn(path.key, path.text); });
     }
 
     bool out_of_time() {
@@ -220,6 +170,21 @@ struct SentenceSearch::Impl {
             model->report_guard();
         }
         return expired;
+    }
+
+    template <typename Walk, typename Deleted>
+    static std::vector<Path> offered(size_t limit, const Walk &walk_holding, const Deleted &deleted) {
+        for (size_t held = limit;;) {
+            std::vector<Path> paths = walk_holding(held);
+            const size_t found = paths.size();
+            paths.erase(std::remove_if(paths.begin(), paths.end(), deleted), paths.end());
+            const size_t removed = found - paths.size();
+            if (removed == 0 || paths.size() >= limit || found < held) {
+                if (paths.size() > limit) paths.resize(limit);
+                return paths;
+            }
+            held += removed;
+        }
     }
 
     std::optional<LikelySentence> best(const std::vector<Path> &paths) const {
@@ -261,34 +226,34 @@ struct SentenceSearch::Impl {
         const std::string key = join_key(syllables);
         const size_t words = alternatives ? kModelWords : kHeuristicWords;
         const size_t kept = std::max(show_next ? kAlternatives : 1, alternatives);
-        const auto words_at = [&](size_t first, size_t count, size_t word_limit, size_t user_limit) {
-            std::vector<Word> out = words_of(syllables, first, count, word_limit, user_limit);
+        const auto words_at = [&](size_t first, size_t count, size_t word_limit) {
+            std::vector<Word> out = words_of(syllables, first, count, word_limit);
             for (const auto &word : extra) {
                 if (word.start != first || word.cells != count) continue;
-                out.push_back({word.text, static_cast<double>(word.weight), false, 0, cells_of(syllables, word), true});
+                out.push_back({word.text, static_cast<double>(word.weight), 0, cells_of(syllables, word), true});
             }
             return out;
         };
-        const size_t held = withdraws ? std::max(kBeam, kept) : kept;
-        auto plain = walk(
-            syllables.size(), Path{},
-            [&](size_t first, size_t count) { return words_at(first, count, words, kHeuristicWords); },
-            [&](const std::vector<Path> &from, std::vector<Path> &to, const Word &word) {
-                const double score = heuristic_score(word);
-                for (const auto &path : from) {
-                    Path next{path.score + score, path.text + word.text, path.words + 1, {}, {}};
-                    if (extends(path, word, next)) keep(to, std::move(next), held, false);
-                }
-            });
+        const auto plain = offered(
+            kept,
+            [&](size_t held) {
+                return walk(
+                    syllables.size(), Path{}, [&](size_t first, size_t count) { return words_at(first, count, words); },
+                    [&](const std::vector<Path> &from, std::vector<Path> &to, const Word &word) {
+                        const double score = heuristic_score(word);
+                        for (const auto &path : from) {
+                            keep(to, {path.score + score, path.text + word.text, path.words + 1, {}, {}}, held, false);
+                        }
+                    });
+            },
+            [&](const Path &path) { return dict.withdrawn(key, path.text); });
         if (plain.empty()) return;
-        if (withdraws) keep_distinct(plain, kept);
         const double rank = plain.front().score + kSentenceLevel + bonus;
         heuristic.push_back(sentences(plain, key, rank, raw_length));
 
         if (!model || expired) return;
-        const auto scored = model_walk(syllables.size(), [&](size_t first, size_t count) {
-            return words_at(first, count, kModelWords, kModelUserWords);
-        });
+        const auto scored = model_walk(syllables.size(),
+                                       [&](size_t first, size_t count) { return words_at(first, count, kModelWords); });
         for (auto &sentence : sentences(scored, key, rank, raw_length)) modelled.push_back(std::move(sentence));
     }
 
@@ -344,8 +309,8 @@ struct SentenceSearch::Impl {
     }
 };
 
-SentenceSearch::SentenceSearch(const Dictionary &dict, const UserDictionary &user, const DecodeOptions &options)
-    : impl_(std::make_unique<Impl>(dict, user, options)) {}
+SentenceSearch::SentenceSearch(const Dictionary &dict, const DecodeOptions &options)
+    : impl_(std::make_unique<Impl>(dict, options)) {}
 
 SentenceSearch::~SentenceSearch() = default;
 
@@ -356,7 +321,7 @@ void SentenceSearch::add(const Segments &syllables, int raw_length, const std::v
 std::optional<LikelySentence> SentenceSearch::most_likely(const Segments &syllables) {
     if (!impl_->model || impl_->expired) return std::nullopt;
     return impl_->best(impl_->model_walk(syllables.size(), [&](size_t first, size_t count) {
-        return impl_->words_of(syllables, first, count, kModelWords, kModelUserWords);
+        return impl_->words_of(syllables, first, count, kModelWords);
     }));
 }
 
@@ -365,7 +330,7 @@ std::optional<LikelySentence> SentenceSearch::most_likely(size_t length, const S
     return impl_->best(impl_->model_walk(length, [&](size_t first, size_t count) {
         std::vector<Word> out;
         for (auto &word : words(first, count))
-            out.push_back({std::move(word.text), word.weight, word.user, 0, std::move(word.key)});
+            out.push_back({std::move(word.text), word.weight, 0, std::move(word.key)});
         return out;
     }));
 }

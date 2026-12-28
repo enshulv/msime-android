@@ -13,7 +13,6 @@ namespace msime {
 class LanguageModel;
 
 std::vector<GridRow> grid_rows(const GridReading &reading, const SessionOptions &options, const Dictionary &dictionary,
-                               const UserDictionary &user, const LanguageModel *model = nullptr,
-                               const UserDictionary *personal = nullptr);
+                               const LanguageModel *model = nullptr, const UserDictionary *personal = nullptr);
 
 } // namespace msime

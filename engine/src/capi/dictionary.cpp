@@ -60,7 +60,14 @@ std::string outcome_line(EntryError error, size_t characters = 0, size_t syllabl
 }
 
 EntryError latin_error(LatinError error) {
-    return error == LatinError::None ? EntryError::None : EntryError::IncompletePinyin;
+    switch (error) {
+    case LatinError::None: return EntryError::None;
+    case LatinError::BadWord: return EntryError::LettersWord;
+    case LatinError::Mismatch: return EntryError::LettersReading;
+    case LatinError::Ambiguous: return EntryError::LettersAmbiguous;
+    case LatinError::NoReading: return EntryError::UnknownHan;
+    }
+    return EntryError::LettersReading;
 }
 
 PinyinReadings readings_in(const Dictionary &pinyin) {

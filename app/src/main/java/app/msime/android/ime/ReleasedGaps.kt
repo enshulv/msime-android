@@ -15,47 +15,10 @@ import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.read
 import app.msime.android.upgrade.Category
 import app.msime.android.upgrade.LegacyUpgrade
+import app.msime.android.upgrade.NoteKind
 import app.msime.android.upgrade.SecretSaver
 import app.msime.android.upgrade.UpgradeRunner
 import app.msime.android.upgrade.releasedUpgrade
-
-private const val KEPT_OFF = "kept_off:"
-
-private val GROUPS = mapOf(
-    R.string.released_data_settings to listOf("broken_file", "old_settings_unreadable"),
-    R.string.released_gap_keys to listOf("secret", "service_key", "custom_translation", "ai_key_unplaced"),
-    R.string.released_gap_habits to
-        listOf("habits", "ranked_far", "typo", "selection_counts", "words_unranked"),
-    R.string.released_data_words to listOf("words_skipped", "skipped", "batch_skipped", "english", "cantonese"),
-    R.string.released_data_clipboard to
-        listOf("clipboard_withheld", "clipboard_off", "clipboard_skipped", "clipboard_categories", "guest_clipboard"),
-    R.string.released_gap_looks to listOf("looks", "skins_skipped", "imported_skins", "backup_skins"),
-    R.string.released_gap_wordbooks to listOf("wordbooks", "progress"),
-    R.string.released_data_common to listOf("notes", "categories"),
-    R.string.released_data_statistics to listOf("statistics", "statistics_auth"),
-    R.string.released_data_phrases to
-        listOf(
-            "shuangpin_copies_owed",
-            "phrase_slots",
-            "positions_unconverted",
-            "broken_phrase_table",
-            "packs_off",
-            "phrase_tables_merged"
-        ),
-    R.string.released_gap_account to listOf("account", "guest_mode"),
-    R.string.released_gap_services to listOf("asr", "polish", "feature", "translation_ai"),
-    R.string.released_gap_schemes to
-        listOf(
-            "scheme",
-            "keyboard",
-            "fuzzy",
-            "shuangpin",
-            "helpcode",
-            "nine_key_custom",
-            "nine_key_symbols",
-            "broken_helpcode_pack"
-        )
-)
 
 internal fun releasedUpgradeHere(context: Context): LegacyUpgrade {
     val secrets = SecretSaver { id, oldAddress, secret ->
@@ -71,17 +34,14 @@ internal fun releasedGapsOf(context: Context): ReleasedGaps {
         return if (UpgradeRunner.running) ReleasedGaps.Pending else ReleasedGaps.Known(emptyList())
     }
     val entries = LocalizedCatalog.entries(context)
-    val (switches, others) = upgrade.unsupported().sorted().partition { it.startsWith(KEPT_OFF) }
+    val listed = upgrade.unsupported().filter(NoteKind.Companion::isShown).sorted()
+    val (switches, others) = listed.partition { NoteKind.of(it) == NoteKind.KEPT_OFF }
     val switched = switches.map { item ->
-        val storage = item.removePrefix(KEPT_OFF).substringBefore('@')
+        val storage = item.substringAfter(':').substringBefore('@')
         entries.first { it.storage == storage }.title
     }
     val failed = upgrade.failures().keys.sorted().map { context.getString(categoryName(it)) }
-    val missing = others.map { item ->
-        val kind = item.substringBefore(':')
-        val group = GROUPS.entries.firstOrNull { kind in it.value }?.key ?: R.string.released_gap_other
-        context.getString(group)
-    }
+    val missing = others.map { item -> context.getString(NoteKind.of(item)?.group ?: R.string.released_gap_other) }
     val notes = phraseNotes(context, upgrade) + translationNotes(context, upgrade)
     return ReleasedGaps.Known((switched + failed + missing).distinct(), notes)
 }

@@ -17,8 +17,6 @@ namespace msime {
 
 namespace {
 
-const UserDictionary none;
-
 constexpr size_t kMaxCandidates = 96;
 
 DecodeOptions decode_options(const SessionOptions &options) {
@@ -155,14 +153,14 @@ std::vector<CandidateGroup> Lookup::find(const Query &query, const Reading &read
     case Reading::Kind::None: break;
     case Reading::Kind::Pinyin:
         if (!resources.dictionary) break;
-        return single(decode_quanpin(reading.input, pinyin(), none, options));
+        return single(decode_quanpin(reading.input, pinyin(), options));
     case Reading::Kind::Syllables:
         if (!resources.dictionary) break;
         if (!reading.spelled.empty()) {
-            return single(decode_spelled(reading.spelled, reading.zero_initials, pinyin(), none, options));
+            return single(decode_spelled(reading.spelled, reading.zero_initials, pinyin(), options));
         }
         return single(decode_readings(reading.syllables, {reading.partial, reading.partial_spelling},
-                                      reading.keys_per_syllable, pinyin(), none, options));
+                                      reading.keys_per_syllable, pinyin(), options));
     case Reading::Kind::Grid: break;
     case Reading::Kind::Code: {
         if (!resources.wubi) break;
@@ -186,15 +184,15 @@ SentenceChoices Lookup::sentence_choices(const Query &query, const Reading &read
         const Dictionary &bound = pinyin_.bind(*dict, user, DictionaryKind::Pinyin);
         options.model = dict->language_model();
         options.sentence_alternatives = limit;
-        SentenceSearch search(bound, none, options);
+        SentenceSearch search(bound, options);
         options.sentences = &search;
         if (reading.kind == Reading::Kind::Pinyin) {
-            decode_quanpin(reading.input, bound, none, options);
+            decode_quanpin(reading.input, bound, options);
         } else if (!reading.spelled.empty()) {
-            decode_spelled(reading.spelled, reading.zero_initials, bound, none, options);
+            decode_spelled(reading.spelled, reading.zero_initials, bound, options);
         } else {
             decode_readings(reading.syllables, {reading.partial, reading.partial_spelling}, reading.keys_per_syllable,
-                            bound, none, options);
+                            bound, options);
         }
         return search.ranked(limit);
     };
@@ -215,7 +213,7 @@ SentenceChoices Lookup::grid_sentence_choices(const Query &query, const GridRead
         const Dictionary &bound = pinyin_.bind(*dict, user, DictionaryKind::Pinyin);
         options.model = dict->language_model();
         options.sentence_alternatives = limit;
-        SentenceSearch search(bound, none, options);
+        SentenceSearch search(bound, options);
         for (const auto &path : paths) search.add(path, 0);
         return search.ranked(limit);
     };
@@ -226,7 +224,7 @@ std::optional<Candidate> Lookup::latin_sentence(const Query &query, const LatinP
     if (!query.options.sentence_enabled || !resources.dictionary) return std::nullopt;
     DecodeOptions options = decode_options(query.options);
     options.model = resources.dictionary->language_model();
-    SentenceSearch search(pinyin_.bind(*resources.dictionary, resources.user, DictionaryKind::Pinyin), none, options);
+    SentenceSearch search(pinyin_.bind(*resources.dictionary, resources.user, DictionaryKind::Pinyin), options);
     search.add(path.syllables, static_cast<int>(query.composition.keys.size()), path.words);
     auto found = search.settle([](const std::string &) { return false; });
     if (found.empty()) return std::nullopt;
@@ -250,7 +248,7 @@ Lookup::GridFound Lookup::find_grid(const Query &query, const GridReading &readi
     retained_grid_ = query.options.grid;
     if (!free_form || reading.codes.size() <= 1) {
         return {grid_rows(reading, query.options,
-                          pinyin_.bind(*query.resources.dictionary, query.resources.user, DictionaryKind::Pinyin), none,
+                          pinyin_.bind(*query.resources.dictionary, query.resources.user, DictionaryKind::Pinyin),
                           query.resources.dictionary->language_model(), query.resources.user),
                 grid_sentence_choices(query, reading)};
     }
@@ -261,7 +259,7 @@ Lookup::GridFound Lookup::find_grid(const Query &query, const GridReading &readi
     keep(query.options.grid, extended, previous, segment);
     std::vector<GridRow> rows =
         grid_rows(extended, query.options,
-                  pinyin_.bind(*query.resources.dictionary, query.resources.user, DictionaryKind::Pinyin), none,
+                  pinyin_.bind(*query.resources.dictionary, query.resources.user, DictionaryKind::Pinyin),
                   query.resources.dictionary->language_model(), query.resources.user);
     retained_[reading.codes + '/' + reading.precise] = leading_readings(rows, reading.codes.size(), previous);
     return {std::move(rows), grid_sentence_choices(query, extended)};
@@ -287,7 +285,7 @@ Lookup::Readings Lookup::readings_after(const Query &query, const GridReading &r
     SessionOptions options = query.options;
     options.jianpin_enabled = false;
     const auto rows = grid_rows(
-        prefix, options, pinyin_.bind(*query.resources.dictionary, query.resources.user, DictionaryKind::Pinyin), none);
+        prefix, options, pinyin_.bind(*query.resources.dictionary, query.resources.user, DictionaryKind::Pinyin));
     Readings readings = leading_readings(rows, keys, previous);
     retained_.emplace(cached, readings);
     return readings;

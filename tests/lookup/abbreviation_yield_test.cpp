@@ -17,11 +17,10 @@ std::vector<std::string> ranked(const std::string &input, std::vector<Dictionary
     Dictionary dict;
     CHECK(dict.load("abbreviation_yield.dict"));
     std::remove("abbreviation_yield.dict");
-    UserDictionary user;
     DecodeOptions options;
     options.correction.neighbor = true;
     options.correction.deletion = true;
-    std::vector<Candidate> found = decode_quanpin(input, dict, user, options);
+    std::vector<Candidate> found = decode_quanpin(input, dict, options);
     std::stable_sort(found.begin(), found.end(), [](const Candidate &a, const Candidate &b) {
         if (a.whole != b.whole) return a.whole > b.whole;
         return a.score > b.score;

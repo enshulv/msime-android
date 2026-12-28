@@ -23,8 +23,8 @@ std::optional<PickedWord> personal_word(InputScheme scheme, const UserDictionary
     const bool grid = traits.grid_keys;
     const Tally tally = candidate.source.traits().tally;
     if (tally == Tally::Never || (tally == Tally::GridOnly && !grid)) return std::nullopt;
-    const UserWord *known = user.find(DictionaryKind::Pinyin, candidate.key, text);
-    if (!grid && known && known->origin == Origin::Temporary && utf8_char_count(text) >= 3) {
+    const UserWord *known = user.live(DictionaryKind::Pinyin, candidate.key, text);
+    if (!grid && known && known->temporary() && utf8_char_count(text) >= 3) {
         return std::nullopt;
     }
     return PickedWord{candidate.key, text};

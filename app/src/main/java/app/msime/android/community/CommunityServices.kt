@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.Looper
 import app.msime.android.credentials.CredentialEditor
 import app.msime.android.credentials.CredentialVault
+import app.msime.android.data.COMMON_PHRASE_CODE
 import app.msime.android.data.PhraseBook
 import app.msime.android.data.Tally
 import app.msime.android.data.backup.mainEngineThread
@@ -24,7 +25,6 @@ import app.msime.android.skin.SkinLibrary
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
 
-private const val PHRASE_CODE = "cyy"
 private const val MOST_PHRASES_AT_ONCE = 50
 private const val MOST_CHARACTERS_AT_ONCE = 8_000
 
@@ -47,12 +47,12 @@ internal fun phraseBatches(texts: List<String>): List<List<String>> {
 }
 
 internal class InstalledPhrases(private val context: Context, private val engine: Executor) : PhraseStore {
-    override fun texts(): Set<String> = withBook { book -> engine.onEngine { book.texts(PHRASE_CODE) } }
+    override fun texts(): Set<String> = withBook { book -> engine.onEngine { book.texts(COMMON_PHRASE_CODE) } }
 
     override fun add(texts: List<String>): Tally? = withBook { book ->
         var total = Tally(0, 0, 0)
         for (batch in phraseBatches(texts)) {
-            val written = engine.onEngine { book.add(PHRASE_CODE, batch) } ?: return@withBook null
+            val written = engine.onEngine { book.add(COMMON_PHRASE_CODE, batch) } ?: return@withBook null
             total = Tally(total.added + written.added, total.present + written.present, total.refused + written.refused)
         }
         total

@@ -25,6 +25,7 @@ object UpgradeRunner {
     ) {
         if (running) return
         upgrade.forgiveAfterUpdate()
+        upgrade.settleHelpcodeCopies()
         if (!upgrade.pending()) return
         upgrade.reopenFailed()
         running = true

@@ -34,7 +34,7 @@ constexpr size_t kPhraseLimit = 1000;
 RecordedWords recorded_words(const UserDictionary *user, const std::string &typed) {
     RecordedWords out;
     if (!user) return out;
-    for (const UserWord *word : user->with_prefix(DictionaryKind::English, to_lower_ascii(typed))) {
+    for (const UserWord *word : user->records_with_prefix(DictionaryKind::English, to_lower_ascii(typed))) {
         out.emplace(word->key, word->value);
     }
     return out;

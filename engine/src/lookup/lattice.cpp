@@ -263,42 +263,17 @@ void add_dict_matches(CandidateSink &sink, const std::vector<const WordItem *> &
     }
 }
 
-void add_user_matches(CandidateSink &sink, const std::vector<const UserWord *> &items, const std::string &key,
-                      int consumed, bool whole, size_t limit) {
-    size_t count = 0;
-    limit = sink.widen(limit);
-    for (const auto *item : items) {
-        if (!sink.accepts(item->value, 0)) continue;
-        double score = std::log10(static_cast<double>(item->weight) * 8.0 + 1.0) + 4.5 + (whole ? 20.0 : 0.0);
-        Candidate row;
-        row.text = item->value;
-        row.key = key;
-        row.source = Source::User;
-        row.score = score;
-        row.consumed_raw = consumed;
-        row.whole = whole;
-        row.weight = static_cast<int32_t>(item->weight);
-        row.is_user = true;
-        sink.add(std::move(row));
-        if (++count >= limit) break;
-    }
-}
-
 void add_prefix_candidates(CandidateSink &sink, const std::string &prefix_key, int consumed, bool whole,
-                           const Dictionary &dict, const UserDictionary &user, Source source_name, double base_bonus,
-                           size_t limit) {
+                           const Dictionary &dict, Source source_name, double base_bonus, size_t limit) {
     auto dict_items = dict.lookup_raw_prefix(prefix_key, sink.widen(limit));
     add_dict_matches(sink, dict_items, prefix_key, source_name, base_bonus + (whole ? 2.0 : 0.0), consumed, whole,
                      limit);
-    auto user_items = user.lookup_prefix(prefix_key, sink.widen(limit));
-    add_user_matches(sink, user_items, prefix_key, consumed, whole, limit);
 }
 
 void add_exact_and_fuzzy(CandidateSink &sink, const Segmentation &seg, int raw_length, const Dictionary &dict,
-                         const UserDictionary &user, const DecodeOptions &options) {
+                         const DecodeOptions &options) {
     std::string key = canonical_join(seg.syllables);
     add_dict_matches(sink, dict.lookup(key), key, Source::Quanpin, 25.0, raw_length, true, 24);
-    add_user_matches(sink, user.lookup(key), key, raw_length, true, 16);
 
     if (options.fuzzy_rules != 0) {
         auto variants = fuzzy_segment_variants(seg.syllables, options.fuzzy_rules, 16);
@@ -310,15 +285,13 @@ void add_exact_and_fuzzy(CandidateSink &sink, const Segmentation &seg, int raw_l
     }
 }
 
-void add_partial_word_candidates(CandidateSink &sink, const Segmentation &seg, const Dictionary &dict,
-                                 const UserDictionary &user) {
+void add_partial_word_candidates(CandidateSink &sink, const Segmentation &seg, const Dictionary &dict) {
     const size_t n = seg.syllables.size();
     for (size_t k = 1; k < n; ++k) {
         Segments prefix(seg.syllables.begin(), seg.syllables.begin() + k);
         std::string key = canonical_join(prefix);
         int consumed = seg.offsets[k - 1];
         add_dict_matches(sink, dict.lookup(key), key, Source::Quanpin, 1.2, consumed, false, 6);
-        add_user_matches(sink, user.lookup(key), key, consumed, false, 4);
     }
 }
 
@@ -348,14 +321,14 @@ std::vector<SpanWord> words_for_tokens(const Dictionary &dict, const Tokenizatio
     if (abbreviated) {
         for (const auto *item : dict.lookup_jp(initials)) {
             if (!word_matches_tokens(item->key, tokens)) continue;
-            out.push_back({item->value, item->key, item->sentence_weight(), false});
+            out.push_back({item->value, item->key, item->sentence_weight()});
             if (out.size() >= kAbbreviationWords) break;
         }
         return out;
     }
     const std::string key = canonical_join(typed);
     for (const auto &item : dict.lookup(key)) {
-        out.push_back({item->value, key, item->sentence_weight(), false});
+        out.push_back({item->value, key, item->sentence_weight()});
         if (out.size() >= kAbbreviationWords) break;
     }
     return out;
@@ -406,19 +379,17 @@ std::vector<Abbreviation> abbreviations_of(const std::string &input, const Dicti
 
 } // namespace
 
-std::optional<Candidate> decode_sentence(const std::vector<std::string> &syllables, const Dictionary &dict,
-                                         const UserDictionary &user) {
+std::optional<Candidate> decode_sentence(const std::vector<std::string> &syllables, const Dictionary &dict) {
     DecodeOptions options;
     options.sentence_bonus = 0.0;
-    SentenceSearch search(dict, user, options);
+    SentenceSearch search(dict, options);
     search.add(syllables, 0);
     auto found = search.settle([](const std::string &) { return false; });
     if (found.empty()) return std::nullopt;
     return std::move(found.front());
 }
 
-std::vector<Candidate> decode_quanpin(const std::string &input, const Dictionary &dict, const UserDictionary &user,
-                                      const DecodeOptions &options) {
+std::vector<Candidate> decode_quanpin(const std::string &input, const Dictionary &dict, const DecodeOptions &options) {
     std::vector<Candidate> out;
     if (input.empty()) return out;
     CandidateSink sink{out, {}, options};
@@ -427,11 +398,11 @@ std::vector<Candidate> decode_quanpin(const std::string &input, const Dictionary
     auto segmentations = segment_input(input);
 
     if (!segmentations.empty()) {
-        SentenceSearch own_sentences(dict, user, options);
+        SentenceSearch own_sentences(dict, options);
         SentenceSearch &sentences = options.sentences ? *options.sentences : own_sentences;
         for (const auto &seg : segmentations) {
-            add_exact_and_fuzzy(sink, seg, raw_length, dict, user, options);
-            add_partial_word_candidates(sink, seg, dict, user);
+            add_exact_and_fuzzy(sink, seg, raw_length, dict, options);
+            add_partial_word_candidates(sink, seg, dict);
             if (options.sentence_enabled) sentences.add(seg.syllables, raw_length);
         }
         if (!options.sentences) settle_sentences(sink, own_sentences);
@@ -454,22 +425,6 @@ std::vector<Candidate> decode_quanpin(const std::string &input, const Dictionary
                 row.weight = item->total_weight();
                 sink.add(std::move(row));
             }
-            const auto &user_items = user.lookup_jp(jp);
-            size_t user_taken = 0;
-            for (const auto *item : user_items) {
-                if (!word_matches_tokens(item->key, tokenization)) continue;
-                double score = std::log10(static_cast<double>(item->weight) * 8.0 + 1.0) + 24.0;
-                Candidate row;
-                row.text = item->value;
-                row.key = item->key;
-                row.source = Source::User;
-                row.score = score;
-                row.consumed_raw = raw_length;
-                row.weight = static_cast<int32_t>(item->weight);
-                row.is_user = true;
-                sink.add(std::move(row));
-                if (++user_taken >= 8) break;
-            }
         }
     }
 
@@ -480,34 +435,32 @@ std::vector<Candidate> decode_quanpin(const std::string &input, const Dictionary
         if (!tail.empty()) {
             std::string head_key = canonical_join(head);
             std::string prefix = head_key.empty() ? tail : head_key + "'" + tail;
-            add_prefix_candidates(sink, prefix, raw_length, true, dict, user, Source::Prefix, 23.2, 24);
+            add_prefix_candidates(sink, prefix, raw_length, true, dict, Source::Prefix, 23.2, 24);
             // Fuzzy variants of the completed head.
             if (options.fuzzy_rules != 0 && !head.empty()) {
                 auto variants = fuzzy_segment_variants(head, options.fuzzy_rules, 8);
                 for (const auto &variant : variants) {
                     std::string vkey = canonical_join(variant);
                     if (vkey == head_key) continue;
-                    add_prefix_candidates(sink, vkey + "'" + tail, raw_length, true, dict, user, Source::Fuzzy, 21.5,
-                                          8);
+                    add_prefix_candidates(sink, vkey + "'" + tail, raw_length, true, dict, Source::Fuzzy, 21.5, 8);
                 }
             }
             if (!head.empty()) {
                 int head_raw = 0;
                 for (const auto &syl : head) head_raw += static_cast<int>(syl.size());
                 add_dict_matches(sink, dict.lookup(head_key), head_key, Source::Quanpin, 3.0, head_raw, false, 8);
-                add_user_matches(sink, user.lookup(head_key), head_key, head_raw, false, 4);
             }
         }
     }
 
-    for (auto &candidate : decode_corrections(input, dict, user, options)) sink.add(std::move(candidate));
+    for (auto &candidate : decode_corrections(input, dict, options)) sink.add(std::move(candidate));
     yield_rare_abbreviations(out, input);
     mark_umlaut_spellings(out, input, options);
     if (options.model && options.correction.any()) {
         std::vector<Segments> typed;
         for (const auto &seg : segmentations) typed.push_back(seg.syllables);
-        auto guess = typed.empty() ? tolerated_sentence(input, abbreviations_of(input, dict), out, dict, user, options)
-                                   : likelier_correction(input, typed, out, dict, user, options);
+        auto guess = typed.empty() ? tolerated_sentence(input, abbreviations_of(input, dict), out, dict, options)
+                                   : likelier_correction(input, typed, out, dict, options);
         if (guess) sink.add_over_partial(std::move(*guess));
     }
 
@@ -527,14 +480,12 @@ std::vector<Candidate> decode_quanpin(const std::string &input, const Dictionary
 namespace {
 
 std::vector<Candidate> zero_initial_words(const std::vector<std::string> &syllables, int raw_length,
-                                          const Dictionary &dict, const UserDictionary &user,
-                                          const DecodeOptions &options) {
+                                          const Dictionary &dict, const DecodeOptions &options) {
     std::vector<Candidate> out;
     CandidateSink sink{out, {}, options};
     for (const auto &syllable : syllables) {
         const std::string key = canonical_umlaut(syllable);
         add_dict_matches(sink, dict.lookup(key), key, Source::Quanpin, 0.0, raw_length, true, kZeroInitialWords);
-        add_user_matches(sink, user.lookup(key), key, raw_length, true, kZeroInitialWords);
     }
     out.erase(std::remove_if(out.begin(), out.end(), [](const Candidate &c) { return utf8_char_count(c.text) != 1; }),
               out.end());
@@ -548,7 +499,7 @@ std::vector<Candidate> zero_initial_words(const std::vector<std::string> &syllab
 namespace {
 
 std::vector<Candidate> spelled_words(const std::vector<SpelledKeys> &spelled, const Dictionary &dict,
-                                     const UserDictionary &user, const DecodeOptions &options) {
+                                     const DecodeOptions &options) {
     std::string spelling;
     std::unordered_map<int, int> keys_at;
     int keys = 0;
@@ -558,7 +509,7 @@ std::vector<Candidate> spelled_words(const std::vector<SpelledKeys> &spelled, co
         keys_at[static_cast<int>(spelling.size())] = keys;
     }
     std::vector<Candidate> out;
-    for (auto &word : decode_quanpin(spelling, dict, user, options)) {
+    for (auto &word : decode_quanpin(spelling, dict, options)) {
         const auto ends = keys_at.find(word.consumed_raw);
         if (word.source == Source::Raw || ends == keys_at.end()) continue;
         word.consumed_raw = ends->second;
@@ -571,20 +522,20 @@ std::vector<Candidate> spelled_words(const std::vector<SpelledKeys> &spelled, co
 
 std::vector<Candidate> decode_spelled(const std::vector<SpelledKeys> &spelled,
                                       const std::vector<std::string> &zero_initials, const Dictionary &dict,
-                                      const UserDictionary &user, const DecodeOptions &options) {
+                                      const DecodeOptions &options) {
     DecodeOptions uncorrected = options;
     uncorrected.correction = {};
-    std::vector<Candidate> words = spelled_words(spelled, dict, user, uncorrected);
+    std::vector<Candidate> words = spelled_words(spelled, dict, uncorrected);
     const auto syllables_end =
         std::find_if(spelled.begin(), spelled.end(), [](const SpelledKeys &piece) { return piece.keys == 1; });
     if (words.empty() && syllables_end != spelled.begin() && syllables_end != spelled.end()) {
-        words = spelled_words({spelled.begin(), syllables_end}, dict, user, uncorrected);
+        words = spelled_words({spelled.begin(), syllables_end}, dict, uncorrected);
     }
     const int keys = std::accumulate(spelled.begin(), spelled.end(), 0,
                                      [](int sum, const SpelledKeys &piece) { return sum + piece.keys; });
     double top = 0.0;
     for (const auto &word : words) top = std::max(top, word.score);
-    std::vector<Candidate> out = zero_initial_words(zero_initials, keys, dict, user, uncorrected);
+    std::vector<Candidate> out = zero_initial_words(zero_initials, keys, dict, uncorrected);
     for (size_t i = 0; i < out.size(); ++i) out[i].score = top + static_cast<double>(out.size() - i);
     std::unordered_set<std::string> listed;
     for (const auto &candidate : out) listed.insert(candidate.text);
@@ -596,13 +547,13 @@ std::vector<Candidate> decode_spelled(const std::vector<SpelledKeys> &spelled,
 
 std::vector<Candidate> decode_readings(const std::vector<std::vector<std::string>> &readings,
                                        const PartialTail &partial, int units_per_syllable, const Dictionary &dict,
-                                       const UserDictionary &user, const DecodeOptions &options) {
+                                       const DecodeOptions &options) {
     const std::string &partial_tail = partial.typed;
     const std::string &tail_spelling = partial.spelled.empty() ? partial.typed : partial.spelled;
     std::vector<Candidate> out;
     CandidateSink sink{out, {}, options};
     bool any_reading = false;
-    SentenceSearch own_sentences(dict, user, options);
+    SentenceSearch own_sentences(dict, options);
     SentenceSearch &sentences = options.sentences ? *options.sentences : own_sentences;
 
     for (const auto &reading : readings) {
@@ -617,19 +568,18 @@ std::vector<Candidate> decode_readings(const std::vector<std::vector<std::string
         }
         const int raw_length = offset + static_cast<int>(partial_tail.size());
         if (partial_tail.empty()) {
-            add_exact_and_fuzzy(sink, seg, raw_length, dict, user, options);
-            add_partial_word_candidates(sink, seg, dict, user);
+            add_exact_and_fuzzy(sink, seg, raw_length, dict, options);
+            add_partial_word_candidates(sink, seg, dict);
             if (options.sentence_enabled) sentences.add(seg.syllables, raw_length);
         } else {
             // Unfinished last syllable: lookup by raw key prefix.
             std::string head_key = canonical_join(reading);
             std::string prefix = head_key + "'" + tail_spelling;
-            add_prefix_candidates(sink, prefix, raw_length, true, dict, user, Source::Prefix, 23.2, 24);
+            add_prefix_candidates(sink, prefix, raw_length, true, dict, Source::Prefix, 23.2, 24);
             if (!options.fuzzy_rules) {
                 // nothing extra
             }
             add_dict_matches(sink, dict.lookup(head_key), head_key, Source::Quanpin, 3.0, offset, false, 8);
-            add_user_matches(sink, user.lookup(head_key), head_key, offset, false, 4);
         }
     }
 
@@ -637,8 +587,8 @@ std::vector<Candidate> decode_readings(const std::vector<std::vector<std::string
 
     if (!any_reading && !partial_tail.empty()) {
         // Single key typed: look up by that key as an initial.
-        add_prefix_candidates(sink, partial_tail, static_cast<int>(partial_tail.size()), true, dict, user,
-                              Source::Prefix, 23.2, 24);
+        add_prefix_candidates(sink, partial_tail, static_cast<int>(partial_tail.size()), true, dict, Source::Prefix,
+                              23.2, 24);
     }
 
     if (out.empty()) {

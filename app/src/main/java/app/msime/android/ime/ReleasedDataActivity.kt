@@ -24,6 +24,8 @@ import app.msime.android.upgrade.CRASHED
 import app.msime.android.upgrade.Category
 import app.msime.android.upgrade.ImportResult
 import app.msime.android.upgrade.LegacyUpgrade
+import app.msime.android.upgrade.NoteKind
+import app.msime.android.upgrade.NoteWording
 import app.msime.android.upgrade.Opening
 import app.msime.android.upgrade.UpgradeGate
 import app.msime.android.upgrade.UpgradeRunner
@@ -36,58 +38,6 @@ import java.io.IOException
 
 private const val LARGEST_FILE = 64 * 1024 * 1024
 private const val RETRY_MILLIS = 500L
-
-private val COUNTED = mapOf(
-    "wordbooks" to R.string.released_data_wordbooks,
-    "progress" to R.string.released_data_progress,
-    "skins_skipped" to R.string.released_data_skins_skipped,
-    "imported_skins" to R.string.released_data_imported_skins,
-    "replies" to R.string.released_data_replies,
-    "plugins" to R.string.released_data_plugins,
-    "mentions" to R.string.released_data_mentions,
-    "habits" to R.string.released_data_habits,
-    "ranked_far" to R.string.released_data_ranked_far,
-    "builtin_words" to R.string.released_data_builtin_words,
-    "typo" to R.string.released_data_typo,
-    "selection_counts" to R.string.released_data_selection_counts,
-    "phrase_slots" to R.string.released_data_phrase_slots,
-    "batch_skipped" to R.string.released_data_batch_skipped,
-    "positions_unconverted" to R.string.released_data_positions_unconverted,
-    "service_key" to R.string.released_data_service_key,
-    "webdav_unused" to R.string.released_data_webdav_unused,
-    "guest_clipboard" to R.string.released_data_guest_clipboard,
-    "clipboard_withheld" to R.string.released_data_clipboard_withheld,
-    "clipboard_off" to R.string.released_data_clipboard_off,
-    "clipboard_categories" to R.string.released_data_clipboard_categories,
-    "voice_models" to R.string.released_data_voice_models,
-    "broken_phrase_table" to R.string.released_data_broken_phrase_table,
-    "packs_off" to R.string.released_data_packs_off,
-    "phrase_tables_merged" to R.string.released_data_phrase_tables_merged,
-    "broken_collection" to R.string.released_data_broken_collection,
-    "broken_helpcode_pack" to R.string.released_data_broken_helpcode_pack,
-    "nine_key_symbols" to R.string.released_data_nine_key_symbols,
-    "pending_restore" to R.string.released_data_pending_restore,
-    "corrupt_backup" to R.string.released_data_corrupt_backup,
-    "other_files" to R.string.released_data_other_files
-)
-
-private val PLAIN = mapOf(
-    "looks" to R.string.released_data_looks,
-    "clocks" to R.string.released_data_clocks,
-    "custom_translation" to R.string.released_data_custom_translation,
-    "ai_key_carried" to R.string.released_data_ai_key,
-    "translation_ai" to R.string.released_data_translation_ai,
-    "ai_key_unplaced" to R.string.released_data_ai_key_unplaced,
-    "nine_key_custom" to R.string.released_data_nine_key_custom,
-    "account" to R.string.released_data_account,
-    "guest_mode" to R.string.released_data_guest_mode,
-    "statistics_auth" to R.string.released_data_statistics_auth,
-    "snapshot_requests" to R.string.released_data_snapshot_requests,
-    "layout_needs_editing" to R.string.released_data_layout_needs_editing,
-    "webdav_remote" to R.string.released_data_webdav_remote,
-    "old_settings_unreadable" to R.string.released_data_old_settings_unreadable,
-    "shuangpin_copies_owed" to R.string.released_data_shuangpin_owed
-)
 
 private val STATISTICS_NAMES = mapOf(
     "selections" to R.string.released_data_stat_selections,
@@ -140,7 +90,7 @@ class ReleasedDataActivity : SubPageActivity() {
         }
         if (released) upgradeRecords(this).closeReleasedNotice()
         val failed = upgrade.failures().keys
-        val missing = upgrade.unsupported().sorted().map { describe(upgrade, it) }
+        val missing = upgrade.unsupported().filter(NoteKind.Companion::isShown).sorted().map(::describe).distinct()
         if (!released) {
             line(getString(R.string.released_data_none))
             line(getString(R.string.released_data_how_to_export))
@@ -153,8 +103,8 @@ class ReleasedDataActivity : SubPageActivity() {
         val notCarried = upgrade.failures().map { (category, reason) -> failure(upgrade, category, reason) } + missing
         for (category in unforsaken) line(failure(upgrade, category, upgrade.failures().getValue(category)))
         for (item in missing) line(item)
-        val notices = upgrade.notices().filterNot { it.startsWith("phrases_") || it.startsWith("translation_entries:") }
-        for (notice in notices.sorted()) line(describe(upgrade, notice))
+        val notices = upgrade.notices().filter(NoteKind.Companion::isShown)
+        for (notice in notices.sorted().map(::describe).distinct()) line(notice)
         for (note in phraseNotes(this, upgrade) + translationNotes(this, upgrade)) line(note)
         if (offersPhraseSwitch(this, upgrade)) {
             button(R.string.released_data_phrases_setting) {
@@ -170,7 +120,7 @@ class ReleasedDataActivity : SubPageActivity() {
                 show()
             }
         }
-        if (upgrade.unsupported().any { it.startsWith("clipboard_withheld:") }) {
+        if (upgrade.unsupported().any { NoteKind.of(it) == NoteKind.CLIPBOARD_WITHHELD }) {
             button(R.string.released_data_bring_clipboard) {
                 upgrade.bringClipboard()
                 show()
@@ -323,44 +273,18 @@ class ReleasedDataActivity : SubPageActivity() {
         if (!isDestroyed) show()
     }
 
-    private fun describe(upgrade: LegacyUpgrade, item: String): String {
-        val kind = item.substringBefore(':')
+    private fun describe(item: String): String {
         val raw = item.substringAfter(':')
         val detail = if (raw == "?") getString(R.string.released_data_uncounted) else raw
-        COUNTED[kind]?.let { return getString(it, detail) }
-        PLAIN[item.removeSuffix(":?")]?.let { return getString(it) }
-        return when {
-            kind == "statistics" -> getString(R.string.released_data_statistics_reset, statisticNames(detail))
-            item == "broken_file:android-settings.json" -> getString(R.string.released_data_broken_device, detail)
-            item == "broken_file:CustomSkins/library.json" -> getString(R.string.released_data_broken_skins)
-            kind == "broken_file" -> getString(R.string.released_data_broken_file, detail)
-            item == "feature:translation" -> getString(R.string.released_data_translation)
-            item == "feature:ai" -> getString(R.string.released_data_ai)
-            kind == "words_skipped" -> getString(R.string.released_data_words_skipped, detail)
-            kind == "words_unranked" -> getString(R.string.released_data_words_unranked, detail)
-            kind == "clipboard_skipped" -> getString(R.string.released_data_clipboard_skipped, detail)
-            item == "backup:partial" -> getString(R.string.released_data_partial)
-            item == "edition:japanese" -> getString(R.string.released_data_japanese_words)
-            item == "edition:zhuyin" -> getString(R.string.released_data_zhuyin_words)
-            item == "edition:vietnamese" -> getString(R.string.released_data_vietnamese)
-            item == "edition:tibetan" -> getString(R.string.released_data_tibetan)
-            kind == "skipped" -> getString(R.string.released_data_skipped, detail)
-            kind == "backup_skins" -> getString(R.string.released_data_backup_skins, detail)
-            kind == "backup_skins_brought" -> getString(R.string.released_data_backup_skins_brought, detail)
-            kind == "notes" -> getString(R.string.released_data_notes, detail)
-            kind == "categories" -> getString(R.string.released_data_categories, detail)
-            kind == "collections" -> getString(R.string.released_data_collections, detail)
-            kind == "cantonese" -> getString(R.string.released_data_cantonese, detail)
-            kind == "english" -> getString(R.string.released_data_english, detail)
-            kind == "scheme" -> getString(R.string.released_data_scheme, detail)
-            kind == "keyboard" -> getString(R.string.released_data_keyboard, detail)
-            kind == "fuzzy" -> getString(R.string.released_data_fuzzy, detail)
-            kind == "shuangpin" -> getString(R.string.released_data_shuangpin)
-            kind == "helpcode" -> getString(R.string.released_data_helpcode, detail)
-            kind == "kept_off" -> keptOff(detail)
-            kind == "asr" -> getString(R.string.released_data_asr, detail)
-            kind == "polish" -> getString(R.string.released_data_polish, detail)
-            else -> getString(R.string.released_data_secret, detail)
+        return when (val wording = NoteKind.of(item)?.wording) {
+            is NoteWording.Message -> getString(wording.text, detail)
+
+            NoteWording.StatisticsReset ->
+                getString(R.string.released_data_statistics_reset, statisticNames(detail))
+
+            NoteWording.KeptOff -> keptOff(detail)
+
+            NoteWording.Unshown, null -> getString(R.string.released_data_unexplained)
         }
     }
 

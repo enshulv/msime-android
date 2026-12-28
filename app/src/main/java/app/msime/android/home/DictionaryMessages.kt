@@ -39,6 +39,9 @@ class DictionaryMessages(private val context: Context) {
                 EntryError.WUBI_CODE_MISSING -> R.string.dictionary_error_wubi_missing
                 EntryError.JAPANESE_READING -> R.string.dictionary_error_japanese_reading
                 EntryError.TOO_LONG -> R.string.dictionary_error_too_long
+                EntryError.LETTERS_WORD -> R.string.dictionary_error_letters_word
+                EntryError.LETTERS_READING -> R.string.dictionary_error_letters_reading
+                EntryError.LETTERS_AMBIGUOUS -> R.string.dictionary_error_letters_ambiguous
                 EntryError.NONE, EntryError.FORMAT, EntryError.WRITE_FAILED -> R.string.dictionary_error_write
             }
         )

@@ -12,10 +12,6 @@ bool heavier(const WordItem *a, const WordItem *b) {
     return a->value < b->value;
 }
 
-bool stands_alone(const UserWord &word) {
-    return word.origin != learning::Origin::Learned || word.sentence.pinned();
-}
-
 std::string spelled(const std::string &key, const std::string &text) {
     return key + '\t' + text;
 }
@@ -78,9 +74,9 @@ std::vector<const WordItem *> LearnedDictionary::merge(const std::vector<const W
     }
     for (const auto &item : pending) {
         const UserWord &word = *item.second;
-        if (word.deleted || !stands_alone(word)) continue;
+        if (word.deleted || !word.offered_alone()) continue;
         items_.push_back(WordItem{word.key, word.jp, word.value, 0, 0, word.weight});
-        items_.back().added = word.origin == learning::Origin::Added || word.sentence.pinned();
+        items_.back().added = word.added() || word.sentence.pinned();
         items_.back().sentence = word.sentence;
         out.push_back(&items_.back());
     }
@@ -99,18 +95,19 @@ const std::vector<const WordItem *> &LearnedDictionary::cached(Cache &cache, con
 }
 
 const std::vector<const WordItem *> &LearnedDictionary::lookup(const std::string &key) const {
-    return cached(by_key_, key, base_->lookup(key), user_->seeds().at_key(kind_, key), user_->at_key(kind_, key));
+    return cached(by_key_, key, base_->lookup(key), user_->seeds().at_key(kind_, key),
+                  user_->records_at_key(kind_, key));
 }
 
 const std::vector<const WordItem *> &LearnedDictionary::lookup_jp(const std::string &jp) const {
-    return cached(by_jp_, jp, base_->lookup_jp(jp), user_->seeds().at_jp(kind_, jp), user_->at_jp(kind_, jp));
+    return cached(by_jp_, jp, base_->lookup_jp(jp), user_->seeds().at_jp(kind_, jp), user_->records_at_jp(kind_, jp));
 }
 
 std::vector<const WordItem *>
 LearnedDictionary::merge_prefix(const std::string &prefix, size_t limit,
                                 std::vector<const WordItem *> (Dictionary::*find)(const std::string &, size_t) const,
                                 const std::string &wanted) const {
-    const std::vector<const UserWord *> words = user_->with_prefix(kind_, wanted);
+    const std::vector<const UserWord *> words = user_->records_with_prefix(kind_, wanted);
     if (words.empty() && !user_->seeds().has_prefix(kind_, wanted)) return (base_->*find)(prefix, limit);
     const std::string slot = std::to_string(limit) + (wanted == prefix ? 'r' : 's') + prefix;
     const auto found = by_prefix_.find(slot);
@@ -130,8 +127,7 @@ LearnedDictionary::merge_prefix(const std::string &prefix, size_t limit,
 bool LearnedDictionary::has_prefix(const std::string &prefix) const {
     if (base_->has_prefix(prefix) || user_->seeds().has_prefix(kind_, prefix)) return true;
     const std::vector<const UserWord *> words = user_->with_prefix(kind_, prefix);
-    return std::any_of(words.begin(), words.end(),
-                       [](const UserWord *word) { return !word->deleted && stands_alone(*word); });
+    return std::any_of(words.begin(), words.end(), [](const UserWord *word) { return word->offered_alone(); });
 }
 
 std::vector<const WordItem *> LearnedDictionary::lookup_prefix(const std::string &key, size_t limit) const {

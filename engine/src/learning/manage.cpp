@@ -51,13 +51,13 @@ std::optional<BuiltinEntry> builtin_entry(const Builtin &builtin, const EntryId 
 }
 
 bool left_by_a_seed_word(const UserDictionary &user, const UserWord &word) {
-    return word.origin == Origin::Learned && user.has_seed_sources() &&
+    return word.learned() && user.has_seed_sources() &&
            (!word.sentence.pinned() || user.holds_seed(word.kind, word.key, word.value));
 }
 
 bool present(const UserDictionary &user, const Builtin &builtin, const EntryId &id) {
     const UserWord *word = user.find(id.kind, id.key, id.text);
-    if (word && (word->deleted || word->origin == Origin::Temporary)) return false;
+    if (word && (word->deleted || word->temporary())) return false;
     if (word && !left_by_a_seed_word(user, *word)) return true;
     return builtin_entry(builtin, id).has_value();
 }
@@ -66,7 +66,7 @@ std::vector<Found> user_listed(const UserDictionary &user, DictionaryKind kind) 
     std::vector<Found> found;
     for (const DictionaryKind each : listed_kinds(kind)) {
         for (const UserWord *word : user.with_prefix(each, "")) {
-            if (word->deleted || (word->origin != Origin::Added && word->origin != Origin::Edited)) continue;
+            if (!traits_of(word->origin).listed) continue;
             found.push_back({{each, word->key, word->value, whole_units(word->weight)}, word->time, false});
         }
     }
@@ -99,7 +99,7 @@ std::vector<Found> matches(const UserDictionary &user, const Builtin &builtin, D
         builtin.each_with_prefix(kind, wanted, take_builtin);
     }
     for (const UserWord *word : user.with_prefix(kind, kind == DictionaryKind::Latin ? std::string() : wanted)) {
-        if (word->deleted || word->origin == Origin::Temporary || !accepts(word->key)) continue;
+        if (word->temporary() || !accepts(word->key)) continue;
         if (left_by_a_seed_word(user, *word)) continue;
         if (!found.count({word->key, word->value})) take(word->key, word->value, whole_units(word->weight));
     }
@@ -286,8 +286,8 @@ EntryError edit_entry(UserDictionary &user, const Builtin &builtin, const EntryI
                       int64_t now) {
     if (!present(user, builtin, old)) return EntryError::Missing;
     const EntryId id{old.kind, draft.key, draft.text};
-    const UserWord *word = user.find(old.kind, old.key, old.text);
-    const bool added_by_user = word && word->origin == Origin::Added;
+    const UserWord *word = user.live(old.kind, old.key, old.text);
+    const bool added_by_user = word && word->added();
     const int64_t current =
         word ? whole_units(word->weight) : static_cast<int64_t>(builtin_entry(builtin, old)->weight);
     const int64_t weight = draft.weight.value_or(current);
@@ -336,8 +336,8 @@ std::vector<WordRow> exported_words(const UserDictionary &user, const Builtin &b
     const bool adjusted_too = kind == DictionaryKind::Pinyin;
     std::vector<WordRow> rows;
     for (const UserWord *word : user.with_prefix(kind, "")) {
-        if (word->deleted || word->origin == Origin::Temporary) continue;
-        if (!adjusted_too && word->origin != Origin::Added) continue;
+        if (word->temporary()) continue;
+        if (!adjusted_too && !word->added()) continue;
         if (kind == DictionaryKind::Pinyin && utf8_char_count(word->value) < kExportedPinyinCharacters) continue;
         const EntryId id{kind, word->key, word->value};
         const auto shipped = builtin_entry(builtin, id);

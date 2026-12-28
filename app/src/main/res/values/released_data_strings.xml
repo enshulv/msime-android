@@ -26,6 +26,7 @@
     <string name="released_data_paused">“%1$s”连续 %2$d 次没有导入成功，已暂停自动重试，可以点「再试一次」</string>
     <string name="released_data_asr">没有语音识别服务 %1$s</string>
     <string name="released_data_polish">没有润色服务 %1$s，或地址对不上</string>
+    <string name="released_data_unexplained">有一项旧数据没有带过来，旧数据还留着</string>
     <string name="released_data_secret">密钥需要重新填写：%1$s</string>
     <string name="released_data_translation">旧版配过翻译服务：本应用没有替你选服务，要用请到「设置 → 整句与联网」里选；没带过来的密钥另有一行写明要重新填写</string>
     <string name="released_data_ai">旧版选的 AI 服务商本应用没有，原来的配置仍在旧文件里；要用请到「设置 → 整句与联网」里打开「AI 联想」，再到同页的「AI 服务商与密钥」里另选一家</string>

@@ -15,7 +15,6 @@ std::chrono::steady_clock::time_point frozen_clock() {
 
 struct Decoder {
     Dictionary dict;
-    UserDictionary user;
     LanguageModel model;
     DecodeOptions options;
 
@@ -34,7 +33,7 @@ struct Decoder {
     std::vector<Candidate> decode(const std::string &input, bool with_model = true) {
         DecodeOptions used = options;
         used.model = with_model ? &model : nullptr;
-        std::vector<Candidate> out = decode_quanpin(input, dict, user, used);
+        std::vector<Candidate> out = decode_quanpin(input, dict, used);
         std::stable_sort(out.begin(), out.end(), [](const Candidate &a, const Candidate &b) {
             if (a.whole != b.whole) return a.whole > b.whole;
             return a.score > b.score;

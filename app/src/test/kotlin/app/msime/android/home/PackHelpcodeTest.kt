@@ -99,6 +99,14 @@ class PackHelpcodeTest {
     }
 
     @Test
+    fun thePageSaysHowManyLinesOfATableWereSkipped() {
+        install("好=hz\n写坏的一行\n又一行\n")
+        val activity = Robolectric.buildActivity(PacksActivity::class.java).setup().get()
+
+        assertTrue(activity.screen().toString(), "辅助码表 · 跳过 2 行" in activity.screen())
+    }
+
+    @Test
     fun thePageOffersBothSchemesAndSaysWhichUsesTheTable() {
         install("好=hz\n")
         val activity = Robolectric.buildActivity(PacksActivity::class.java).setup().get()

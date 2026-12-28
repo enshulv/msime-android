@@ -106,7 +106,7 @@ Editing edit(const std::string &keys) {
 bool known_syllable(const Resources &resources, const std::string &reading) {
     if (!resources.zhuyin || !resources.zhuyin->loaded()) return true;
     if (!resources.zhuyin->lookup(reading).empty()) return true;
-    return resources.user && !resources.user->at_key(DictionaryKind::Zhuyin, reading).empty();
+    return resources.user && !resources.user->records_at_key(DictionaryKind::Zhuyin, reading).empty();
 }
 
 bool is_symbol_stroke(const KeyStroke &stroke) {

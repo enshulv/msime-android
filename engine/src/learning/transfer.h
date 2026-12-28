@@ -36,6 +36,9 @@ enum class EntryError {
     WubiCodeMissing,
     JapaneseReading,
     TooLong,
+    LettersWord,
+    LettersReading,
+    LettersAmbiguous,
 };
 
 struct ImportRow {

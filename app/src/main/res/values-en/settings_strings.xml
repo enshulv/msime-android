@@ -84,8 +84,7 @@
         <item>How do I import a skin?|Open my skins under appearance settings and import a JSON file exported by this app or by the old release. On that page pick Light keyboard or Dark keyboard, then tap a skin; the keyboard wears it the next time it opens.</item>
         <item>Why are there no candidates in a password field?|Password fields switch to English and commit directly: nothing is composed, learnt or recorded. You can still switch to Chinese for that field only.</item>
         <item>How do I back up and move to a new phone?|Open backup and restore under dictionary and data settings, export a backup file and import it on the new phone. Keys are not included and must be entered again.</item>
-        <item>The keyboard does not show up or types nothing. What first?|Check on the home page that both setup rows still show a tick, and tap the one that does not. Then try another text field and restart the phone.</item>
-        <item>Keyboard not appearing after an update?|Go to the home screen (or another app), come back and tap the text box. Locking and unlocking your phone also works.</item>
+        <item>Keyboard not showing, blank, or typing nothing?|Tap the text box. If that does not help, press Back to close the keyboard and tap again. If you have just updated this keyboard, go to the home screen, come back and tap the text box. If it still does not work, check on the home page that both setup rows show a tick, tap the one that does not, and restart the phone last.</item>
         <item>Where do I report a problem?|The about and feedback settings link to the issue tracker, the QQ group and the Telegram group. Copy the diagnostics there first and paste them with your report.</item>
     </string-array>
 </resources>

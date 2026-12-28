@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import app.msime.android.R
+import app.msime.android.settings.ReleasedGaps
 import app.msime.android.settings.upgradeRecords
 import app.msime.android.upgrade.Category
 import app.msime.android.upgrade.UpgradeRunner
@@ -176,5 +177,26 @@ class ReleasedDataStateTest {
         settle(failed = setOf(Category.WORDS))
 
         assertTrue(context.getString(R.string.released_data_retry) in open().shown())
+    }
+
+    @Test
+    fun anItemThisAppDoesNotKnowIsNotCalledAKey() {
+        settle(unsupported = setOf("never_written:1", "never_written_either", "disabled_phrases:3"))
+
+        val shown = texts(open().window.decorView)
+
+        assertTrue(shown.none { "密钥" in it })
+        assertTrue(shown.count { it == "有一项旧数据没有带过来，旧数据还留着" } == 1)
+    }
+
+    @Test
+    fun aRetiredRecordThatKeepsNothingIsNotMentioned() {
+        settle(unsupported = setOf("theme", "phrase_positions:2"))
+
+        val shown = texts(open().window.decorView)
+
+        assertTrue(context.getString(R.string.released_data_all) in shown)
+        assertTrue(shown.none { "密钥" in it })
+        assertTrue(releasedGapsOf(context) == ReleasedGaps.Known(emptyList()))
     }
 }
