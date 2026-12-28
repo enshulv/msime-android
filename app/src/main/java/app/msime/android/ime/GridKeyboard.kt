@@ -11,6 +11,7 @@ import app.msime.android.core.MsimeEngine
 import app.msime.android.engine.gridCaret
 import app.msime.android.engine.gridChoices
 import app.msime.android.engine.gridSpelling
+import app.msime.android.engine.pickedText
 import app.msime.android.keyboard.ColumnFrame
 import app.msime.android.keyboard.ExpandedCandidateView
 import app.msime.android.keyboard.KeyboardLayout
@@ -96,14 +97,19 @@ class GridKeyboard(
     }
 
     private fun showCaret(chip: PreeditChip) {
-        val reading = chip.getText()
-        chip.setText(reading, readingOffsetForCaret(reading, engine().gridSpelling(), engine().gridCaret()))
+        val shown = chip.getText()
+        val start = readingStart()
+        val caret = readingOffsetForCaret(shown.drop(start), engine().gridSpelling(), engine().gridCaret())
+        chip.setText(shown, start + caret)
     }
 
     private fun tapReading(offset: Int) {
-        val reading = views?.chip?.getText() ?: return
-        input.moveCaret(caretForReadingTap(reading, offset, engine().gridSpelling()))
+        val shown = views?.chip?.getText() ?: return
+        val start = readingStart()
+        input.moveCaret(caretForReadingTap(shown.drop(start), offset - start, engine().gridSpelling()))
     }
+
+    private fun readingStart(): Int = engine().pickedText().let { if (it.isEmpty()) 0 else it.length + 1 }
 
     private fun composingGrid(): Boolean {
         val layout = views?.keyboard?.shownLayout ?: return false

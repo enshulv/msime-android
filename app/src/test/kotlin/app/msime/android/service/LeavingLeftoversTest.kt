@@ -10,6 +10,7 @@ import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -232,7 +233,7 @@ class LeavingLeftoversTest {
     }
 
     @Test
-    fun hardwareEnterOnNineKeysCommitsEveryWordAndLeavesTheKeyToTheField() {
+    fun hardwareEnterOnNineKeysCommitsTheReadingAndKeepsTheKey() {
         nineKeys()
         val field = Editors.direct()
         val keyboard = on(field)
@@ -242,8 +243,8 @@ class LeavingLeftoversTest {
         val taken = keyboard.service.onKeyDown(KeyEvent.KEYCODE_ENTER, down)
 
         assertFalse(keyboard.engine.composing())
-        assertEquals("你好", field.text)
-        assertFalse(taken)
+        assertEquals("nihao", field.text)
+        assertTrue(taken)
     }
 
     @Test

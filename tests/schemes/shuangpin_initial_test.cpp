@@ -126,7 +126,8 @@ void syllables_before_unmatched_initials_still_give_words(MsimeSession *s) {
     type_keys(s, "nihcbz");
     CHECK(top(s) == "你好");
     CHECK(all_candidates(s).back() == "nihcbz");
-    CHECK(std::string(msime_select(s, position_of(s, "你好"))) == "你好");
+    CHECK(std::string(msime_select(s, position_of(s, "你好"))).empty());
+    CHECK(std::string(msime_picked_text(s)) == "你好");
     CHECK(std::string(msime_raw(s)) == "bz");
 }
 

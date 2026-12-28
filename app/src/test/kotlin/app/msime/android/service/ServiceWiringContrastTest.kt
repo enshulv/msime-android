@@ -579,16 +579,16 @@ class ServiceWiringContrastTest {
                 "0 popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Delete up: screen=n raw=n shown=chip+bar+keys layout=qwerty shift=false lang=0 p" +
                 "opup= panelText=菜单,收起,最近使用,表情 edits=",
-            "Enter tap: screen=你\\n raw= shown=toolbar+keys layout=qwerty shift=false lang=0 p" +
-                "opup= panelText=菜单,收起,最近使用,表情 edits=commitText 你,key 66",
+            "Enter tap: screen=ni raw= shown=toolbar+keys layout=qwerty shift=false lang=0 popup= panel" +
+                "Text=菜单,收起,最近使用,表情 edits=commitText ni",
             "Enter long: screen=ni raw=ni shown=toolbar+panel layout=qwerty shift=false lang=" +
                 "0 popup= panelText=菜单,收起,最近使用,表情 edits=",
-            "Enter left: screen=你\\n raw= shown=toolbar+keys layout=qwerty shift=false lang=0 " +
-                "popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你,key 66",
-            "Enter right: screen=你\\n raw= shown=toolbar+keys layout=qwerty shift=false lang=0" +
-                " popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你,key 66",
-            "Enter up: screen=你\\n raw= shown=toolbar+keys layout=qwerty shift=false lang=0 po" +
-                "pup= panelText=菜单,收起,最近使用,表情 edits=commitText 你,key 66",
+            "Enter left: screen=ni raw= shown=toolbar+keys layout=qwerty shift=false lang=0 popup= pane" +
+                "lText=菜单,收起,最近使用,表情 edits=commitText ni",
+            "Enter right: screen=ni raw= shown=toolbar+keys layout=qwerty shift=false lang=0 popup= pan" +
+                "elText=菜单,收起,最近使用,表情 edits=commitText ni",
+            "Enter up: screen=ni raw= shown=toolbar+keys layout=qwerty shift=false lang=0 popup= panelT" +
+                "ext=菜单,收起,最近使用,表情 edits=commitText ni",
             "Shift tap: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=true lang=0 " +
                 "popup= panelText=菜单,收起,最近使用,表情 edits=",
             "Shift long: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=true lang=0" +

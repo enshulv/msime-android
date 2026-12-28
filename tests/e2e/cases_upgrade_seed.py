@@ -17,6 +17,6 @@ CASES = [
          ("choose_switch", "CANDIDATES", "general.kaomoji_mixed_input",
           ("general.kaomoji_mixed_input", "opt_mixed_kaomoji"), "true"),
          ("toggle_setting", "KEYBOARD", "android.popup_on_key_press", "popup_on_key_press", "false"),
-         ("toggle_setting", "LANGUAGE", "input.japanese_edit_by_kana", "input.japanese_edit_by_kana", "false"),
+         ("toggle_setting", "LANGUAGE", "input.wubi_code_hint", "input.wubi_code_hint", "true"),
          ("field", "text"), keep_files=True),
 ]
