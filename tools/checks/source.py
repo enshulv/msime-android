@@ -78,3 +78,9 @@ def tokens(source):
 
 def line_of(text, offset):
     return text.count("\n", 0, offset) + 1
+
+
+def char_literals(source):
+    for match in _TOKEN.finditer(source):
+        if match.lastgroup == "char":
+            yield match.start(), match.group()

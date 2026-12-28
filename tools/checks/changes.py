@@ -1,6 +1,6 @@
 import re
 
-from checks import gradle, ratchet, scope, source
+from checks import file_length, gradle, ratchet, scope, source
 from checks.repo import Comparison, GitError
 
 _PRODUCT = ("engine/src/", "engine/include/", "app/src/main/")
@@ -19,6 +19,7 @@ def check(repo, base, report):
     _note_expected(changes, report)
     _check_tests(repo, comparison, changes, report)
     ratchet.check(repo, comparison, changes, report)
+    file_length.check(repo, comparison, changes, report)
 
 
 def _note_new_dependencies(repo, comparison, report):

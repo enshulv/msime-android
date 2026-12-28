@@ -1,6 +1,6 @@
 import re
 
-SERVICE = "app/src/main/java/app/msime/android/core/MsimeInputService"
+SERVICES = tuple("app/src/main/java/app/msime/android/%s/MsimeInputService" % package for package in ("core", "ime"))
 DISPATCH = "app/src/main/java/app/msime/android/ime/KeyDispatch.kt"
 
 _RULES = (
@@ -16,8 +16,11 @@ def check(repo, report):
     if not repo.exists(DISPATCH):
         report.add("service-wiring", DISPATCH, "按键分派模块不在了",
                    "分派留在这个文件；要改名，同时改 tools/checks/service_wiring.py 里的路径")
+    if not any(repo.exists(service + ".kt") for service in SERVICES):
+        report.add("service-wiring", SERVICES[0] + ".kt", "找不到输入服务，这条检查没有东西可查",
+                   "服务搬走或改名了，把新位置写进 tools/checks/service_wiring.py 的 SERVICES")
     for path in repo.files():
-        if not (path.startswith(SERVICE) and path.endswith(".kt")):
+        if not (path.startswith(SERVICES) and path.endswith(".kt")):
             continue
         for number, line in enumerate(repo.text(path).splitlines(), 1):
             if line.startswith("import "):

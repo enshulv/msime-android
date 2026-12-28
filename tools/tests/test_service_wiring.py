@@ -44,6 +44,19 @@ class ServiceWiringTest(RepoTest):
         os.rename(os.path.join(self.root, DISPATCH), os.path.join(self.root, JAVA + "ime/Keys.kt"))
         self.assertBlocked("service-wiring", "按键分派模块不在了")
 
+    def move_service(self, target):
+        os.makedirs(os.path.dirname(os.path.join(self.root, target)), exist_ok=True)
+        os.replace(os.path.join(self.root, JAVA + SERVICE), os.path.join(self.root, target))
+
+    def test_the_service_is_still_checked_after_moving_to_ime(self):
+        self.service("fun limit() = settings.clipboardLimit()")
+        self.move_service(JAVA + "ime/MsimeInputService.kt")
+        self.assertBlocked("service-wiring", "读设置")
+
+    def test_a_service_that_cannot_be_found_is_blocked(self):
+        self.move_service(JAVA + "ime/InputService.kt")
+        self.assertBlocked("service-wiring", "tools/checks/service_wiring.py")
+
 
 if __name__ == "__main__":
     unittest.main()
