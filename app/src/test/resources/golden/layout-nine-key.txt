@@ -10,7 +10,7 @@
 3 label=词|sub=|code=lang|weight=1067030938|function=true|icon=
 3 label=0|sub=空格|code=nine:0|weight=1065353216|function=false|icon=
 3 label=|sub=|code=delete|weight=1067030938|function=true|icon=delete
-4 label=?123|sub=|code=symbols|weight=1068708659|function=true|icon=circle
+4 label=?123|sub=|code=numbers|weight=1068708659|function=true|icon=circle
 4 label=|sub=|code=lang|weight=1065353216|function=false|icon=globe
 4 label=空格|sub=|code=space|weight=1078774989|function=false|icon=
 4 label=。|sub=|code=punct:.|weight=1065353216|function=true|icon=

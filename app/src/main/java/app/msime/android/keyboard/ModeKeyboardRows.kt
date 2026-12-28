@@ -24,6 +24,22 @@ object ModeKeyboardRows {
         listOf(space(), enter())
     )
 
+    fun numberPage(): List<List<Key>> = listOf(
+        "1234567890".map { literal(it.toString()) },
+        listOf(literal("-"), mark('/'), mark(':'), mark(';'), mark('('), mark(')'), mark('$'), literal("@")) +
+            listOf(mark('"'), literal("#")),
+        listOf(Key.fn("符", KeyAction.Symbols, 1.5f), mark('.'), mark(','), mark('\\'), mark('?'), mark('!')) +
+            listOf(direct("."), Key.icon("delete", KeyAction.Delete, 1.5f, true)),
+        listOf(
+            Key.fn("字母", KeyAction.ModeLetters, 1.5f),
+            literal("+"),
+            space(4f),
+            literal("="),
+            literal("%"),
+            Key.icon("enter", KeyAction.Enter, 1.5f, false)
+        )
+    )
+
     fun fieldNumber(): List<List<Key>> = listOf(
         listOf(direct("1"), direct("2"), direct("3"), delete()),
         listOf(direct("4"), direct("5"), direct("6"), direct("-")),
@@ -45,6 +61,10 @@ object ModeKeyboardRows {
     private fun code(label: String) = Key(label, KeyAction.Code(label.single()))
 
     private fun direct(label: String) = Key(label, KeyAction.Direct(label.single()))
+
+    private fun literal(label: String) = Key(label, KeyAction.Literal(label))
+
+    private fun mark(ascii: Char) = Key(ascii.toString(), KeyAction.Punctuation(ascii))
 
     private fun letters() = Key.fn("字母", KeyAction.ModeLetters, 1f)
 
