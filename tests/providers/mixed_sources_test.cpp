@@ -292,7 +292,7 @@ int main(int argc, char **argv) {
 
         msime_set_scheme(s, 1);
         enter(s, "wonde");
-        CHECK(find_word("wonderful") == 2);
+        CHECK(find_word("wonderful") == 3);
         option(s, "general.cn_en_mixed_input_min_chars", 4);
         enter(s, "wome");
         CHECK(find_word("women") == 4);

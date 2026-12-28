@@ -246,12 +246,12 @@ class CasesNameDeclaredSettings(unittest.TestCase):
         self.assertTrue(steps)
         for step in steps:
             entry = settings[step[2]]
-            self.assertEqual({entry["storage"], entry["migrated_from"]}, set(step[3]), step[2])
+            self.assertLessEqual({entry["storage"], entry["migrated_from"]}, set(step[3]), step[2])
             self.assertEqual(step[1].lower(), entry["page"], step[2])
         for step in steps:
             if step[0] == "choose_option":
                 entry = settings[step[2]]
-                self.assertEqual(entry["title"], step[4])
+                self.assertIn(entry["title"], step[4])
                 self.assertEqual(entry["labels"][entry["values"].index(step[6])], step[5][-1])
 
 

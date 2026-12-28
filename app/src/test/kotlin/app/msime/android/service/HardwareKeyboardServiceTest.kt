@@ -27,6 +27,7 @@ import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -337,12 +338,11 @@ class HardwareKeyboardServiceTest {
     }
 
     @Test
-    fun theSoftKeyboardKeepsItsRunningNumbers() {
+    fun theSoftKeyboardShowsNoNumbers() {
         val harness = ServiceHarness()
         harness.keys("sh")
         harness.type("i")
-        harness.strip.nextPage()
-        assertEquals("${harness.strip.pageLength + 1}", harness.strip.label(0))
+        assertNull(harness.strip.label(0))
     }
 
     @Test

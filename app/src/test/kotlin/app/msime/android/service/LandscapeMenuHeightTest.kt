@@ -4,6 +4,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import app.msime.android.ime.Surface
+import app.msime.android.keyboard.KeyAction
 import app.msime.android.settings.SettingsStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -13,6 +14,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
+private const val TOP_ROW = 72
 private const val UPRIGHT = "zh-rCN-w411dp-h891dp-mdpi"
 
 @RunWith(RobolectricTestRunner::class)
@@ -52,9 +54,9 @@ class LandscapeMenuHeightTest {
     }
 
     @Test
-    fun theExpandedCandidatesAreAsTallAsTheKeyboard() {
+    fun theExpandedCandidatesTakeTheTopRowAndTheKeyboard() {
         val (harness, keyboard) = opened()
-        assertEquals(keyboard, harness.expandedHeight())
+        assertEquals(TOP_ROW + keyboard, harness.expandedHeight())
     }
 
     @Test
@@ -62,15 +64,24 @@ class LandscapeMenuHeightTest {
         SettingsStore(application).setInt("keyboard_height_percent", 30)
         val (harness, _) = opened()
         assertEquals(174, harness.menuHeight())
-        assertEquals(174, harness.expandedHeight())
+        assertEquals(TOP_ROW + 174, harness.expandedHeight())
     }
 
     @Test
     @Config(sdk = [34], qualifiers = UPRIGHT)
-    fun theUprightMenuAndCandidatesKeepTheirHeights() {
-        val (harness, _) = opened(411)
-        assertEquals(300, harness.menuHeight())
-        assertEquals(264, harness.expandedHeight())
+    fun theUprightMenuAndCandidatesAreAsTallAsTheKeyboard() {
+        val (harness, keyboard) = opened(411)
+        assertEquals(keyboard, harness.menuHeight())
+        assertEquals(TOP_ROW + keyboard, harness.expandedHeight())
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = UPRIGHT)
+    fun theUprightSymbolPanelOfTheNineKeysIsAsTallAsTheKeyboard() {
+        SettingsStore(application).setInt("keyboard_type", SettingsStore.KEYBOARD_9)
+        val (harness, keyboard) = opened(411)
+        harness.press(KeyAction.Symbols)
+        assertEquals(keyboard, (harness.menuPanel.parent as View).layoutParams.height)
     }
 
     private fun texts(view: View): List<TextView> = when {

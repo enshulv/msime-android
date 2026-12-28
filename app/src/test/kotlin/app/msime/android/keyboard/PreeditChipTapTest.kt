@@ -58,6 +58,13 @@ class PreeditChipTapTest {
     }
 
     @Test
+    fun theReadingRunsTheWholeWidthOfTheKeyColumn() {
+        chip.setText("ni")
+        chip.measure(MeasureSpec.makeMeasureSpec(1080, MeasureSpec.AT_MOST), MeasureSpec.UNSPECIFIED)
+        assertEquals(1080, chip.measuredWidth)
+    }
+
+    @Test
     fun aTapOnADrawnCaretPositionReportsThatPosition() {
         val carets = carets()
         show(0)

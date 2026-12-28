@@ -43,6 +43,17 @@ void one_key_keeps_the_order_by_weight() {
     CHECK_TEXT(typed(session.s, "3"), "的 | 额");
 }
 
+void a_letter_picked_on_a_shared_key_is_not_a_typed_capital() {
+    grid_fixture::Session session("grid_exact_capital", words());
+    msime_set_grid(session.s, 1);
+    CHECK(msime_input_letter(session.s, 'D') == 1);
+    CHECK(msime_typed_capitals(session.s) == 0);
+    msime_clear(session.s);
+    msime_set_scheme(session.s, 0);
+    CHECK(msime_input_letter(session.s, 'D') == 1);
+    CHECK(msime_typed_capitals(session.s) == 1);
+}
+
 struct Shipped {
     int grid;
     const char *keys, *wanted;
@@ -76,6 +87,7 @@ int main(int argc, char **argv) {
     the_common_characters_of_the_typed_syllable_lead_and_a_word_keeps_its_place();
     a_whole_word_of_several_syllables_keeps_the_order_by_weight();
     one_key_keeps_the_order_by_weight();
+    a_letter_picked_on_a_shared_key_is_not_a_typed_capital();
     common_characters_reach_the_first_page(argc > 1 ? argv[1] : "../../app/src/main/assets/dict");
     return report();
 }

@@ -24,7 +24,10 @@ effect = "none"
 page = "language"
 section = "辅助码"
 section_en = "Helpcode"
-order = 400
+order = 270
+level = "advanced"
+summary = "拼音后再敲字形码筛字"
+summary_en = "Type shape codes after pinyin to filter"
 
 [[setting]]
 key = "helpcode.quanpin_helpcode_schema"
@@ -52,7 +55,10 @@ effect = "none"
 page = "language"
 section = "辅助码"
 section_en = "Helpcode"
-order = 420
+order = 290
+level = "advanced"
+summary = "候选旁标出辅助码"
+summary_en = "Show helpcodes beside candidates"
 
 [[setting]]
 key = "helpcode.shuangpin_helpcode"
@@ -68,9 +74,10 @@ effect = "none"
 page = "language"
 section = "辅助码"
 section_en = "Helpcode"
-order = 430
-summary = "在双拼末尾再输辅助码筛选候选"
-summary_en = "Type a helpcode after the double pinyin to filter candidates"
+order = 300
+summary = "打完双拼后再敲字形码筛字"
+summary_en = "Type shape codes after double pinyin to filter"
+level = "advanced"
 
 [[setting]]
 key = "helpcode.shuangpin_helpcode_schema"
@@ -98,7 +105,10 @@ effect = "none"
 page = "language"
 section = "辅助码"
 section_en = "Helpcode"
-order = 450
+order = 310
+level = "advanced"
+summary = "候选旁标出辅助码"
+summary_en = "Show helpcodes beside candidates"
 
 [[setting]]
 key = "helpcode.shuangpin_helpcode_direct"
@@ -114,7 +124,10 @@ effect = "none"
 page = "language"
 section = "辅助码"
 section_en = "Helpcode"
-order = 460
+order = 320
+level = "advanced"
+summary = "不按引导键，直接接着敲辅助码"
+summary_en = "Type the helpcode straight on, without a lead key"
 
 [[setting]]
 key = "helpcode.shuangpin_helpcode_trigger_backtick"
@@ -130,7 +143,10 @@ effect = "none"
 page = "language"
 section = "辅助码"
 section_en = "Helpcode"
-order = 490
+order = 350
+level = "advanced"
+summary = "按 ` 开始末尾辅助码"
+summary_en = "Press ` to start the final helpcode"
 
 [[setting]]
 key = "helpcode.shuangpin_helpcode_trigger_semicolon"
@@ -146,7 +162,10 @@ effect = "none"
 page = "language"
 section = "辅助码"
 section_en = "Helpcode"
-order = 480
+order = 340
+level = "advanced"
+summary = "按分号开始末尾辅助码"
+summary_en = "Press semicolon to start the final helpcode"
 
 [[setting]]
 key = "helpcode.shuangpin_helpcode_trigger_uppercase"
@@ -162,7 +181,10 @@ effect = "none"
 page = "language"
 section = "辅助码"
 section_en = "Helpcode"
-order = 470
+order = 330
+level = "advanced"
+summary = "敲大写字母开始末尾辅助码"
+summary_en = "Type a capital to start the final helpcode"
 
 [[setting]]
 key = "helpcode.shuangpin_mid_sentence_helpcode"
@@ -178,7 +200,10 @@ effect = "none"
 page = "language"
 section = "辅助码"
 section_en = "Helpcode"
-order = 500
+order = 360
+level = "advanced"
+summary = "长句中间的字也能加辅助码"
+summary_en = "Helpcodes for characters inside a long sentence"
 
 [[setting]]
 key = "helpcode.shuangpin_mid_sentence_helpcode_backtick"
@@ -194,7 +219,10 @@ effect = "none"
 page = "language"
 section = "辅助码"
 section_en = "Helpcode"
-order = 530
+order = 390
+level = "advanced"
+summary = "按 ` 开始句中辅助码"
+summary_en = "Press ` to start a mid-sentence helpcode"
 
 [[setting]]
 key = "helpcode.shuangpin_mid_sentence_helpcode_semicolon"
@@ -210,7 +238,10 @@ effect = "none"
 page = "language"
 section = "辅助码"
 section_en = "Helpcode"
-order = 520
+order = 380
+level = "advanced"
+summary = "按分号开始句中辅助码"
+summary_en = "Press semicolon to start a mid-sentence helpcode"
 
 [[setting]]
 key = "helpcode.shuangpin_mid_sentence_helpcode_uppercase"
@@ -226,7 +257,10 @@ effect = "none"
 page = "language"
 section = "辅助码"
 section_en = "Helpcode"
-order = 510
+order = 370
+level = "advanced"
+summary = "敲大写字母开始句中辅助码"
+summary_en = "Type a capital to start a mid-sentence helpcode"
 
 [[setting]]
 key = "helpcode.shuangpin_direct_helpcode"
@@ -242,7 +276,10 @@ effect = "none"
 page = "language"
 section = "辅助码"
 section_en = "Helpcode"
-order = 540
+order = 400
+level = "advanced"
+summary = "每个音节后直接敲辅助码"
+summary_en = "Type a helpcode after every syllable"
 
 [[setting]]
 key = "helpcode.shuangpin_direct_helpcode_slash"
@@ -258,7 +295,10 @@ effect = "none"
 page = "language"
 section = "辅助码"
 section_en = "Helpcode"
-order = 550
+order = 410
+level = "advanced"
+summary = "用 / 表示两位辅助码敲完"
+summary_en = "Use / to end a two-letter helpcode"
 
 [[setting]]
 key = "helpcode.shuangpin_direct_helpcode_uppercase"
@@ -274,7 +314,10 @@ effect = "none"
 page = "language"
 section = "辅助码"
 section_en = "Helpcode"
-order = 560
+order = 420
+level = "advanced"
+summary = "第二位用大写表示敲完"
+summary_en = "A capital second letter ends the code"
 
 [[setting]]
 key = "helpcode.shuangpin_direct_helpcode_end_trigger"
@@ -290,7 +333,10 @@ effect = "none"
 page = "language"
 section = "辅助码"
 section_en = "Helpcode"
-order = 570
+order = 430
+level = "advanced"
+summary = "直接辅助码开着时句末也能按引导键"
+summary_en = "Lead keys also work at the end of a sentence"
 
 [[setting]]
 key = "helpcode.paging_helpcode_minus_equal"
@@ -306,9 +352,9 @@ effect = "none"
 page = "language"
 section = "辅助码"
 section_en = "Helpcode"
-order = 590
 summary = "外接键盘用这组键翻页后，敲的字母当辅助码"
 summary_en = "After paging with these keys on a physical keyboard, the letters you type are helpcodes"
+level = "search"
 
 [[setting]]
 key = "helpcode.paging_helpcode_comma_period"
@@ -324,9 +370,9 @@ effect = "none"
 page = "language"
 section = "辅助码"
 section_en = "Helpcode"
-order = 580
 summary = "外接键盘用这组键翻页后，敲的字母当辅助码"
 summary_en = "After paging with these keys on a physical keyboard, the letters you type are helpcodes"
+level = "search"
 
 [[setting]]
 key = "helpcode.paging_helpcode_brackets"
@@ -342,9 +388,9 @@ effect = "none"
 page = "language"
 section = "辅助码"
 section_en = "Helpcode"
-order = 600
 summary = "外接键盘用这组键翻页后，敲的字母当辅助码"
 summary_en = "After paging with these keys on a physical keyboard, the letters you type are helpcodes"
+level = "search"
 
 [[setting]]
 key = "helpcode.paging_helpcode_tab"
@@ -360,9 +406,9 @@ effect = "none"
 page = "language"
 section = "辅助码"
 section_en = "Helpcode"
-order = 610
 summary = "外接键盘用这组键翻页后，敲的字母当辅助码"
 summary_en = "After paging with these keys on a physical keyboard, the letters you type are helpcodes"
+level = "search"
 
 [[setting]]
 key = "helpcode.paging_helpcode_page_up_down"
@@ -378,6 +424,6 @@ effect = "none"
 page = "language"
 section = "辅助码"
 section_en = "Helpcode"
-order = 620
 summary = "外接键盘用这组键翻页后，敲的字母当辅助码"
 summary_en = "After paging with these keys on a physical keyboard, the letters you type are helpcodes"
+level = "search"

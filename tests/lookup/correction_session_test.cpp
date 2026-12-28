@@ -10,6 +10,7 @@ constexpr const char *kKinds[] = {"quanpin.autocorrect_transposition", "quanpin.
                                   "quanpin.autocorrect_deletion", "quanpin.autocorrect_insertion"};
 
 void enable(MsimeSession *s, bool transposition, bool neighbor, bool deletion, bool insertion) {
+    CHECK(msime_set_option_by_key(s, "quanpin.autocorrect_marker", 1) == 1);
     const bool on[] = {transposition, neighbor, deletion, insertion};
     for (int i = 0; i < 4; ++i) CHECK(msime_set_option_by_key(s, kKinds[i], on[i] ? 1 : 0) == 1);
 }
@@ -95,7 +96,8 @@ void selecting_consumes_the_typed_letters_and_adds_no_user_word(MsimeSession *s)
     if (prefix > 0) {
         CHECK(msime_candidate_marked(s, prefix) == 0);
         CHECK(msime_candidate_consumed(s, prefix) == 4);
-        CHECK(std::string(msime_select(s, prefix)) == "中");
+        CHECK(std::string(msime_select(s, prefix)).empty());
+        CHECK(std::string(msime_picked_text(s)) == "中");
         CHECK(std::string(msime_raw(s)) == "guo");
     }
     msime_user_remove_word(s, "中");
