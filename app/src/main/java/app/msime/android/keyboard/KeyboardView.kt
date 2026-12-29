@@ -39,7 +39,7 @@ import java.util.Locale
 
 private const val ENTER_WORD_SP = 16f
 
-private enum class ClearReach(val arm: Float, val keep: Float) {
+private enum class SlideReach(val arm: Float, val keep: Float) {
     HELD(12f, 8f),
     SLID(36f, 24f)
 }
@@ -58,7 +58,7 @@ class KeyboardView : View {
         fun canClear(spellingOnly: Boolean): Boolean = false
         fun onClear(spellingOnly: Boolean) {}
         fun canRecover(): Boolean = false
-        fun onRecover(): Boolean = false
+        fun onRecover() {}
     }
 
     private var colorBg = 0
@@ -128,8 +128,12 @@ class KeyboardView : View {
     private var repeating = false
     private var clearsSpelling = false
     private var clearArmed = false
-    private var clearReach = ClearReach.HELD
-    private var slideTried = false
+    private var undoArmed = false
+    private var slideReach = SlideReach.HELD
+    private var clearTried = false
+    private var undoTried = false
+    private var offersClear = false
+    private var offersUndo = false
     private var slidUp = false
     private var fingerX = 0f
     private var fingerY = 0f
@@ -210,14 +214,25 @@ class KeyboardView : View {
             val key = pressedKey
             if (key == null || key.action != KeyAction.Delete) return
             if (!repeating) {
+                if (!clearShowing && listener?.canRecover() == true && holdForUndo()) return
                 repeating = true
                 InputFeedbacks.haptic(this@KeyboardView, true)
-                offerClear()
-                if (clearShowing && raised > dp(clearReach.keep)) slidUp = true
+                offerSlide(undo = false)
+                if (clearShowing && raised > dp(slideReach.keep)) slidUp = true
             }
-            if (clearArmed || slidUp) return
+            if (clearArmed || undoArmed || slidUp) return
             if (listener?.onRepeat(key) != false) mainHandler.postDelayed(this, repeatInterval())
         }
+    }
+
+    private fun holdForUndo(): Boolean {
+        InputFeedbacks.haptic(this, true)
+        offerSlide(undo = true)
+        if (!clearShowing) return false
+        if (listener?.canClear(clearsSpelling) == true) {
+            mainHandler.postDelayed(repeatRunnable, longPressDelay.toLong())
+        }
+        return true
     }
 
     private var listener: Listener? = null
@@ -765,7 +780,7 @@ class KeyboardView : View {
             },
             selected = key.action == KeyAction.Shift && shiftActive && !spelling.separates,
             actions = if (key.action == KeyAction.Delete) {
-                listOf(context.getString(R.string.clear_action) to ::clearAll)
+                deleteActions()
             } else {
                 alternatives?.labels.orEmpty().map { label -> label to { type(alternatives!!, label) } }
             },
@@ -776,7 +791,24 @@ class KeyboardView : View {
     private fun clearAll() {
         val listener = listener ?: return
         val spellingOnly = listener.spellingHeld()
-        if (listener.canClear(spellingOnly)) listener.onClear(spellingOnly)
+        if (listener.canClear(spellingOnly)) clear(listener, spellingOnly)
+    }
+
+    private fun deleteActions(): List<Pair<String, () -> Unit>> {
+        val clear = context.getString(R.string.clear_action) to ::clearAll
+        if (listener?.canRecover() != true) return listOf(clear)
+        return listOf(clear, context.getString(R.string.undo_by_sliding) to ::undo)
+    }
+
+    private fun clear(listener: Listener, spellingOnly: Boolean) {
+        listener.onClear(spellingOnly)
+        spoken.changed()
+        if (listener.canRecover()) announceForAccessibility(context.getString(R.string.clear_undo_spoken))
+    }
+
+    private fun undo() {
+        listener?.onRecover()
+        spoken.changed()
     }
 
     private fun spokenName(key: KeyboardLayouts.Key): String {
@@ -893,8 +925,9 @@ class KeyboardView : View {
         slidOnPopup = false
         swipeAction = -1
         slidUp = false
-        clearReach = ClearReach.HELD
-        slideTried = false
+        slideReach = SlideReach.HELD
+        clearTried = false
+        undoTried = false
         repeats = 0
         fingerX = x
         fingerY = y
@@ -939,8 +972,8 @@ class KeyboardView : View {
         }
         fingerX = x
         fingerY = y
-        if (slidTowardsClear(key, x - downX)) offerClearToSlide()
-        if (clearShowing && raised > dp(clearReach.keep)) {
+        openBySliding(key, x - downX)
+        if (clearShowing && slidPastKeep()) {
             slidUp = true
             mainHandler.removeCallbacks(repeatRunnable)
         }
@@ -968,7 +1001,6 @@ class KeyboardView : View {
             }
             return
         }
-        if (holdYieldsToRecovery(key, dx, dy)) mainHandler.removeCallbacks(repeatRunnable)
         if (!swiped) {
             if (Math.abs(dx) > slop || Math.abs(dy) > slop) {
                 mainHandler.removeCallbacks(longPressRunnable)
@@ -976,7 +1008,7 @@ class KeyboardView : View {
             }
             swipeIntent(key.action, dx / dp(1f), dy / dp(1f))?.let { follow(key, it) }
         }
-        if (clearShowing) aimClear()
+        if (clearShowing) aimSlide()
     }
 
     private fun follow(key: KeyboardLayouts.Key, intent: Int) {
@@ -998,51 +1030,61 @@ class KeyboardView : View {
     private fun repeatInterval(): Long =
         if (clearShowing && repeats++ < SLOW_REPEATS) SLOW_REPEAT_INTERVAL_MS else REPEAT_INTERVAL_MS
 
-    private fun slidTowardsClear(key: KeyboardLayouts.Key, across: Float): Boolean =
-        key.action == KeyAction.Delete && !repeating && !slideTried &&
-            raised > dp(CLEAR_SLIDE_OPEN_DP) && raised >= Math.abs(across)
-
-    private fun offerClearToSlide() {
-        slideTried = true
-        clearReach = ClearReach.SLID
-        offerClear()
+    private fun openBySliding(key: KeyboardLayouts.Key, across: Float) {
+        if (key.action != KeyAction.Delete || repeating) return
+        val up = !clearTried && slidFar(raised, across)
+        val down = !undoTried && slidFar(-raised, across)
+        if (!up && !down) return
+        if (up) clearTried = true else undoTried = true
+        if (clearShowing) return
+        if (down && listener?.canRecover() != true) return
+        slideReach = SlideReach.SLID
+        offerSlide(undo = true)
         if (!clearShowing) return
         slidUp = true
         mainHandler.removeCallbacks(repeatRunnable)
     }
 
-    private fun holdYieldsToRecovery(key: KeyboardLayouts.Key, dx: Float, dy: Float): Boolean =
-        key.action == KeyAction.Delete && !repeating && dy > dp(SWIPE_SLOP_DP) && dy >= Math.abs(dx) * 2 &&
-            listener?.canRecover() == true
+    private fun slidFar(distance: Float, across: Float): Boolean =
+        distance > dp(SLIDE_OPEN_DP) && distance >= Math.abs(across)
 
-    private fun recovered(key: KeyboardLayouts.Key, listener: Listener): Boolean = key.action == KeyAction.Delete &&
-        isDeleteDownSwipe((fingerX - downX) / dp(1f), (fingerY - downY) / dp(1f)) &&
-        listener.onRecover()
+    private fun slidPastKeep(): Boolean =
+        offersClear && raised > dp(slideReach.keep) || offersUndo && -raised > dp(slideReach.keep)
 
-    private fun offerClear() {
+    private fun offerSlide(undo: Boolean) {
         val popup = keyPopup ?: return
         val rect = pressedRect ?: return
-        if (listener?.canClear(clearsSpelling) != true) return
+        val listener = listener ?: return
+        offersClear = listener.canClear(clearsSpelling)
+        offersUndo = undo && listener.canRecover()
+        clearArmed = false
+        undoArmed = false
+        if (!offersClear && !offersUndo) return popup.dismissClear()
         popup.dismissPreview()
-        popup.showClear(overlayRect(popup, rect))
-        announceForAccessibility(context.getString(R.string.clear_by_sliding))
+        popup.showSlide(overlayRect(popup, rect), offersClear, offersUndo)
+        if (offersClear) announceForAccessibility(context.getString(R.string.clear_by_sliding))
+        if (offersUndo) announceForAccessibility(context.getString(R.string.undo_by_sliding))
     }
 
-    private fun aimClear() {
+    private fun aimSlide() {
         val popup = keyPopup ?: return
-        val aimed = raised > dp(if (clearArmed) clearReach.keep else clearReach.arm)
-        if (aimed == clearArmed) return
-        clearArmed = aimed
-        popup.armClear(aimed)
-        if (!aimed) return
+        val clear = offersClear && raised > dp(if (clearArmed) slideReach.keep else slideReach.arm)
+        val undo = offersUndo && -raised > dp(if (undoArmed) slideReach.keep else slideReach.arm)
+        if (clear == clearArmed && undo == undoArmed) return
+        clearArmed = clear
+        undoArmed = undo
+        popup.armSlide(clear, undo)
+        if (!clear && !undo) return
         slidUp = true
         mainHandler.removeCallbacks(repeatRunnable)
         InputFeedbacks.haptic(this, true)
-        announceForAccessibility(context.getString(R.string.clear_on_release))
+        val spoken = if (clear) R.string.clear_on_release else R.string.undo_on_release
+        announceForAccessibility(context.getString(spoken))
     }
 
     private fun withdrawClear() {
         clearArmed = false
+        undoArmed = false
         keyPopup?.dismissClear()
     }
 
@@ -1062,7 +1104,9 @@ class KeyboardView : View {
         val swipe = swipeAction
         val longPress = longPressFired
         val wasRepeating = repeating
-        val clears = clearArmed && clearShowing
+        val windowed = clearShowing
+        val clears = clearArmed && windowed
+        val undoes = undoArmed && windowed
         withdrawClear()
         key?.let { skin?.release(it, SystemClock.uptimeMillis()) }
         pressedKey = null
@@ -1081,9 +1125,9 @@ class KeyboardView : View {
         popup?.releasePreview()
         val listener = listener
         if (key == null || listener == null) return
-        if (clears) return listener.onClear(clearsSpelling)
-        if (wasRepeating || slidUp) return
-        if (!swiped && recovered(key, listener)) return
+        if (clears) return clear(listener, clearsSpelling)
+        if (undoes) return undo()
+        if (wasRepeating || slidUp || windowed) return
         if (longPress) {
             if (!listener.onHoldReleased(key, false) && !swiped) listener.onKey(key, KeyboardLayouts.ACTION_TAP)
             return
@@ -1275,7 +1319,7 @@ class KeyboardView : View {
         private const val NO_POINTER = -1
         private const val KEY_FACE_MAX_FONT_SCALE = 1.1f
         private const val FAST_TYPING_MS = 400L
-        private const val CLEAR_SLIDE_OPEN_DP = 12f
+        private const val SLIDE_OPEN_DP = 12f
         private const val SLOW_REPEAT_INTERVAL_MS = 150L
         private const val SLOW_REPEATS = 6
         private const val BOTTOM_INSET_DP = 5f
