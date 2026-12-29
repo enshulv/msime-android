@@ -305,7 +305,7 @@ class KeyboardScreen(
     override fun marksChanged() = panels.marksChanged()
 
     override fun showShift(active: Boolean) {
-        keyboard!!.setShiftActive(active)
+        keyboard?.setShiftActive(active)
     }
 
     override fun turnCandidatePage(right: Boolean) {
