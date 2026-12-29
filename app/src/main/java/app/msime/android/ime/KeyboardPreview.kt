@@ -7,6 +7,10 @@ package app.msime.android.ime
 import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
@@ -29,11 +33,15 @@ import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.ToolbarSettings
 import app.msime.android.settings.read
 import app.msime.android.settings.ui.SettingsPreview
+import app.msime.android.theme.Ui
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
-private const val UPRIGHT_ROOM_SHARE = 0.65f
-private const val SIDEWAYS_ROOM_SHARE = 0.4f
+private const val SCREEN_SHARE = 1f / 3
+private const val ROOM_SHARE = 0.5f
 private const val SMALLEST_DP = 96f
+private const val INSET_DP = 10f
+private const val KEYBOARD_CORNER_DP = 12f
 private const val KEYBOARD_PADDING_DP = 5f
 
 class KeyboardPreview(context: Context, attrs: AttributeSet?) :
@@ -44,6 +52,15 @@ class KeyboardPreview(context: Context, attrs: AttributeSet?) :
     private val pending = HashMap<String, Int>()
     private var drawn: Drawn? = null
     private var reserved = 0
+    private val inset = Ui.dp(context, INSET_DP)
+    private val corner = Ui.dp(context, KEYBOARD_CORNER_DP).toFloat()
+    private val shown = RectF()
+    private val outline = Path()
+    private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = Ui.dp(context, 1f).toFloat()
+        color = Ui.attrColor(context, com.google.android.material.R.attr.colorOutlineVariant)
+    }
 
     init {
         contentDescription = context.getString(R.string.keyboard_preview)
@@ -147,32 +164,51 @@ class KeyboardPreview(context: Context, attrs: AttributeSet?) :
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val root = drawn?.root ?: return setMeasuredDimension(width, 0)
+        val screen = resources.displayMetrics
         root.measure(
-            MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(screen.widthPixels, MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
         )
         val room = if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED) {
-            resources.displayMetrics.heightPixels
+            screen.heightPixels
         } else {
             MeasureSpec.getSize(heightMeasureSpec)
         }
-        val upright = resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE
-        val allowed = (room * if (upright) UPRIGHT_ROOM_SHARE else SIDEWAYS_ROOM_SHARE).toInt()
-        val wanted = if (upright) minOf(allowed, reserved) else allowed
-        setMeasuredDimension(width, if (allowed < SMALLEST_DP * resources.displayMetrics.density) 0 else wanted)
+        val allowed = minOf(screen.heightPixels * SCREEN_SHARE, room * ROOM_SHARE).toInt()
+        val tallest = if (reserved > 0) reserved else root.measuredHeight
+        val wanted = ceil(tallest * widestScale(width, root)).toInt() + 2 * inset
+        val folded = allowed < SMALLEST_DP * screen.density
+        setMeasuredDimension(width, if (folded) 0 else minOf(allowed, wanted))
     }
+
+    private fun widestScale(width: Int, root: View): Float =
+        minOf(1f, (width - 2 * inset).toFloat() / root.measuredWidth)
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         val root = drawn?.root ?: return
         val natural = root.measuredHeight
         root.layout(0, 0, root.measuredWidth, natural)
-        val scale = if (natural == 0) 1f else minOf(1f, height.toFloat() / natural)
+        val tallestFitting = (height - 2 * inset).coerceAtLeast(0).toFloat() / natural.coerceAtLeast(1)
+        val scale = minOf(widestScale(width, root), tallestFitting)
         root.pivotX = 0f
         root.pivotY = 0f
         root.scaleX = scale
         root.scaleY = scale
         root.translationX = (width - root.measuredWidth * scale) / 2f
-        root.translationY = height - natural * scale
+        root.translationY = (height - natural * scale) / 2f
+        shown.set(0f, 0f, root.measuredWidth * scale, natural * scale)
+        shown.offset(root.translationX, root.translationY)
+        outline.rewind()
+        outline.addRoundRect(shown, corner, corner, Path.Direction.CW)
+    }
+
+    override fun dispatchDraw(canvas: Canvas) {
+        if (shown.isEmpty) return
+        val saved = canvas.save()
+        canvas.clipPath(outline)
+        super.dispatchDraw(canvas)
+        canvas.restoreToCount(saved)
+        canvas.drawPath(outline, edge)
     }
 
     override fun onInterceptTouchEvent(event: MotionEvent): Boolean = true

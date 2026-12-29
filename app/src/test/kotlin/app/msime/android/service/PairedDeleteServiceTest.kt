@@ -42,12 +42,30 @@ class PairedDeleteServiceTest {
     }
 
     @Test
-    fun deletingTheOpeningMarkStillForgetsThePair() {
+    fun deletingInsideTheEmptyPairTakesBothMarksAndForgetsIt() {
         val keyboard = ServiceHarness(editor = field)
         keyboard.keys("(")
         keyboard.delete()
         keyboard.keys(")")
-        assertEquals("）|）", field.marked)
+        assertEquals("）|", field.marked)
+    }
+
+    @Test
+    fun deletingInAnEmptyPairThatWasAlreadyThereTakesOnlyTheOpeningMark() {
+        val own = Editors.direct("（）", 1)
+        val keyboard = ServiceHarness(editor = own)
+        keyboard.delete()
+        assertEquals("|）", own.marked)
+    }
+
+    @Test
+    fun anEmptyPairReachedByMovingTheCursorLosesOnlyTheOpeningMark() {
+        val own = Editors.direct("（）")
+        val keyboard = ServiceHarness(editor = own)
+        keyboard.keys("(")
+        keyboard.tapAt(1)
+        keyboard.delete()
+        assertEquals("|）（）", own.marked)
     }
 
     @Test

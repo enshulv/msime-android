@@ -102,6 +102,7 @@
 | `android.sound_volume` | 0 | 0 到 100 | 按键音量 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.space_swipe_cursor` | 开 |  | 空格滑动移动光标 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.swipe_symbol_direction` | down | off, down, up | 字母键滑动符号 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `android.symbol_number_keys` | separate | separate, combined | 符号和数字键 |  |
 | `android.theme_auto` | 开 |  | 跟随壁纸取色 | [android-shell](features/android-shell.md) |
 | `android.theme_seed` | -13735089 | -2147483648 到 2147483647 | 手选主题色 | [android-shell](features/android-shell.md) |
 | `android.toolbar_items` | settings, trad, clipboard, emoji | settings, trad, clipboard, emoji, symbols, punct, width, one_handed, dictionary, hide, ai | 工具栏项 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |

@@ -166,6 +166,26 @@ synonyms_en = ["corner symbols"]
 level = "basic"
 
 [[setting]]
+key = "android.symbol_number_keys"
+storage = "android.symbol_number_keys"
+type = "enum"
+default = "separate"
+values = ["separate", "combined"]
+scope = "app"
+secret = false
+title = "符号和数字键"
+title_en = "Symbol and number keys"
+page = "keyboard"
+section = "按键与手势"
+section_en = "Keys and gestures"
+order = 95
+labels = ["分开", "合在一起"]
+labels_en = ["Separate", "Combined"]
+synonyms = ["123", "符号键", "数字键盘"]
+synonyms_en = ["symbols", "numbers"]
+level = "basic"
+
+[[setting]]
 key = "android.vibrate_amplitude"
 storage = "vibrate_amplitude"
 type = "int"
