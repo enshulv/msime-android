@@ -110,7 +110,7 @@ CASES = [
     case("smoke-panels",
          ("toolbar", "emoji"), ("wait_text", "ABC"), ("shot", "emoji"), ("picker", 0), expect("😀", ""), ("tap_text", "ABC"),
          ("wait_gone", "panel_container"),
-         ("key", "symbols"), ("layout", "numpage"), ("shot", "numbers"), ("key", "full"),
+         ("key", "numbers"), ("layout", "numgrid"), ("shot", "numbers"), ("key", "symbols"),
          ("wait_text", "ABC"), ("shot", "symbols"), ("tap_text", "ABC"),
          ("wait_gone", "panel_container"), ("key", "letters"), ("layout", "qwerty"),
          ("toolbar", "clipboard"), ("wait_view", "panel_container"), ("shot", "clipboard"),

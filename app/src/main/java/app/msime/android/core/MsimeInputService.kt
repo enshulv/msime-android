@@ -83,7 +83,9 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
 
     private val privacy = PrivacyGate()
     private val editor = EditorGateway({ currentInputConnection }, { currentInputEditorInfo }) { features.wrote(it) }
-    private val panels = PanelHost(InputPanelActions({ input }, { screen.update() }, { screen.hidePanel() }))
+    private val panels = PanelHost(
+        InputPanelActions({ input }, { screen.update() }, { screen.hidePanel() }, { screen.leaveSymbols() })
+    )
     private val features = KeyboardFeatures()
     private val quickModes =
         QuickModes(

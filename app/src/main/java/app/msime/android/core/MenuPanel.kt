@@ -9,6 +9,7 @@ package app.msime.android.core
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.Gravity
@@ -29,6 +30,7 @@ class MenuPanel(context: Context) : LinearLayout(context) {
         @JvmField val subtitle: String?,
         @JvmField val icon: Int = 0,
         @JvmField val label: String = title,
+        @JvmField val drawing: Drawable? = null,
         @JvmField val action: () -> Unit
     )
 
@@ -147,7 +149,7 @@ class MenuPanel(context: Context) : LinearLayout(context) {
     fun setItems(items: List<Item>?) {
         grid.removeAllViews()
         if (items == null) return
-        tiles = items.isNotEmpty() && items.all { it.icon != 0 }
+        tiles = items.isNotEmpty() && items.all { it.icon != 0 || it.drawing != null }
         if (tiles) return addTiles(items)
         grid.columnCount = FEWEST_COLUMNS
         val edge = dp(if (sideways) 4f else 8f)
@@ -206,7 +208,7 @@ class MenuPanel(context: Context) : LinearLayout(context) {
                 ?: item.title
 
             val icon = ImageView(context)
-            icon.setImageResource(item.icon)
+            item.drawing?.let(icon::setImageDrawable) ?: icon.setImageResource(item.icon)
             icon.setColorFilter(colorText)
             tile.addView(icon, LinearLayout.LayoutParams(dp(20f), dp(20f)))
 

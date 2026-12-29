@@ -7,10 +7,12 @@ package app.msime.android.ime
 import android.content.Context
 import app.msime.android.R
 import app.msime.android.core.MenuPanel
+import app.msime.android.home.toolStates
+import app.msime.android.panels.ToolDrawable
 import app.msime.android.panels.ToolbarTool
-import app.msime.android.settings.SettingKeys
+import app.msime.android.panels.face
 import app.msime.android.settings.SettingsStore
-import app.msime.android.settings.read
+import app.msime.android.settings.ToolbarSettings
 
 class ChromeMenu(
     private val settings: SettingsStore,
@@ -25,27 +27,31 @@ class ChromeMenu(
     }
 
     fun items(rebuild: () -> Unit, panels: List<MenuPanel.Item>): List<MenuPanel.Item> {
-        val chinesePunctuation = settings.showsChinesePunctuation()
-        val fullWidth = settings.read(SettingKeys.AndroidFullWidth)
-        val traditional = settings.read(SettingKeys.InputCharacterSet)
+        val states = ToolbarSettings(settings).toolStates()
+        val chinesePunctuation = states.chinesePunctuation
+        val fullWidth = states.fullWidth
+        val traditional = states.traditional
         fun item(title: Int, hint: Int, icon: Int, label: Int = title, action: () -> Unit) =
-            MenuPanel.Item(text(title), text(hint), icon, text(label), action)
-        fun toggle(title: Int, hint: Int, tool: ToolbarTool, label: Int = title) = item(title, hint, tool.icon, label) {
+            MenuPanel.Item(text(title), text(hint), icon, text(label), action = action)
+        fun drawing(tool: ToolbarTool) = ToolDrawable(checkNotNull(context), tool.face(states).icon)
+        fun item(title: Int, hint: Int, tool: ToolbarTool, label: Int = title, action: () -> Unit) =
+            MenuPanel.Item(text(title), text(hint), label = text(label), drawing = drawing(tool), action = action)
+        fun toggle(title: Int, hint: Int, tool: ToolbarTool, label: Int = title) = item(title, hint, tool, label) {
             tools.use(tool)
             rebuild()
         }
         val before = listOf(
-            item(R.string.chrome_clipboard, R.string.chrome_clipboard_hint, R.drawable.ic_clipboard) {
+            item(R.string.chrome_clipboard, R.string.chrome_clipboard_hint, ToolbarTool.CLIPBOARD) {
                 host.openClipboard()
             },
-            item(R.string.chrome_emoji, R.string.chrome_emoji_hint, R.drawable.ic_material_mood) { host.openEmoji() },
-            item(R.string.chrome_symbols, R.string.chrome_symbols_hint, R.drawable.ic_tool_symbols) {
+            item(R.string.chrome_emoji, R.string.chrome_emoji_hint, ToolbarTool.EMOJI) { host.openEmoji() },
+            item(R.string.chrome_symbols, R.string.chrome_symbols_hint, ToolbarTool.SYMBOLS) {
                 host.openSymbols()
             },
-            item(R.string.chrome_settings, R.string.chrome_settings_hint, R.drawable.ic_settings) {
+            item(R.string.chrome_settings, R.string.chrome_settings_hint, ToolbarTool.SETTINGS) {
                 host.openSettings()
             },
-            item(R.string.chrome_one_handed, R.string.chrome_one_handed_hint, R.drawable.ic_tool_one_handed) {
+            item(R.string.chrome_one_handed, R.string.chrome_one_handed_hint, ToolbarTool.ONE_HANDED) {
                 host.closePanels()
                 tools.use(ToolbarTool.ONE_HANDED)
             },
@@ -71,7 +77,7 @@ class ChromeMenu(
             item(
                 R.string.chrome_dictionary,
                 R.string.chrome_dictionary_hint,
-                R.drawable.ic_tool_dictionary,
+                ToolbarTool.DICTIONARY,
                 R.string.chrome_dictionary_label
             ) { host.openDictionary() },
             item(
@@ -80,7 +86,7 @@ class ChromeMenu(
                 R.drawable.ic_tool_edit,
                 R.string.chrome_edit_toolbar_label
             ) { toolbar.openEditor() },
-            item(R.string.chrome_hide, R.string.chrome_hide_hint, R.drawable.ic_tool_hide) {
+            item(R.string.chrome_hide, R.string.chrome_hide_hint, ToolbarTool.HIDE) {
                 host.closePanels()
                 tools.use(ToolbarTool.HIDE)
             }
