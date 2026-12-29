@@ -57,7 +57,7 @@ class UnifiedPanelWiringTest {
         harness.unified.onItemTap(0, "。")
         assertEquals(listOf("。"), harness.committed)
         assertEquals(listOf("。"), recents)
-        assertEquals(View.VISIBLE, harness.areaShown())
+        assertEquals(View.GONE, harness.areaShown())
     }
 
     @Test

@@ -61,6 +61,7 @@ class KeyDispatch(
             if (held) gesture = KeyboardLayouts.ACTION_TAP
             if (pressed == KeyAction.ModeLetters) return screen.showLetters()
             if (pressed == KeyAction.NumberPage) return screen.showNumberPage()
+            if (pressed == KeyAction.NumberGrid) return screen.showNumberGrid()
             if (screen.fieldKeypad.layout() != null && input.typedWithoutEngine(pressed, gesture)) return
             if (!load().holds(key, gesture)) input.typedWithoutEngine(pressed, gesture)
             screen.update()
@@ -70,6 +71,7 @@ class KeyDispatch(
         val ownHold = if (held) holdFunction(key) else null
         if (held && ownHold == null) gesture = KeyboardLayouts.ACTION_TAP
         input.keyDown(pressed, gesture)
+        if (!leavesUndo(pressed)) recovery.take()
         features.softKey()
         if (ownHold != null) {
             holdingSpace = pressed == KeyAction.Space
@@ -121,9 +123,24 @@ class KeyDispatch(
 
             KeyAction.NumberPage -> screen.showNumberPage()
 
+            KeyAction.NumberGrid -> screen.showNumberGrid()
+
+            KeyAction.SymbolLock -> screen.toggleSymbolLock()
+
             KeyAction.Retype -> if (!input.retype()) screen.openPanel(PanelTab.EMOJI)
         }
+        if (action == KeyboardLayouts.ACTION_TAP && screen.numberPage.leavesAfter(pressed)) screen.leaveSymbols()
+        input.followShift()
     }
+
+    private fun leavesUndo(pressed: KeyAction): Boolean = when (pressed) {
+        KeyAction.Shift -> true
+        KeyAction.Delete -> nothingToDelete()
+        else -> false
+    }
+
+    private fun nothingToDelete(): Boolean =
+        recovery.offered != null && engine()?.composing() == false && !input.canClear(false)
 
     override fun onRepeat(key: KeyboardLayouts.Key): Boolean {
         val composed = engine()?.composing() == true
@@ -140,24 +157,24 @@ class KeyDispatch(
         val earlier = recovery.take()
         hardware.softKey()
         features.softKey()
+        val cursorBefore = recovery.cursorNow()
         val wiped = input.clear(spellingOnly)
         if (!wiped.emptied) service.toast(service.getString(R.string.clear_all_incomplete))
         screen.followExpanded()
-        wiped.removed?.let { recovery.keep(it.following(earlier)) }
+        wiped.removed?.let { recovery.keep(it.following(earlier), cursorBefore) }
     }
 
-    override fun canRecover(): Boolean = recovery.available
+    override fun canRecover(): Boolean = engine() != null && ready() && recovery.offered?.let(input::canRecover) == true
 
-    override fun onRecover(): Boolean {
-        if (engine() == null || !ready()) return false
-        val cleared = recovery.offered ?: return false
+    override fun onRecover() {
+        if (engine() == null || !ready()) return
+        val cleared = recovery.offered ?: return
         hardware.softKey()
         if (input.recover(cleared)) {
             recovery.take()
             features.softKey()
             screen.followExpanded()
         }
-        return true
     }
 
     override fun onHoldReleased(key: KeyboardLayouts.Key, cancelled: Boolean): Boolean {
@@ -190,6 +207,7 @@ class KeyDispatch(
     override fun onExpand() = screen.expand()
 
     override fun onBackspace() {
+        if (!nothingToDelete()) recovery.take()
         features.softKey()
         if (panels.backspace()) return
         input.delete(KeyboardLayouts.ACTION_TAP)
@@ -203,7 +221,8 @@ class KeyDispatch(
         if (event != null && (panels.key(event) || features.key(event))) return hardware.claimedElsewhere()
         val back = keyCode == KeyEvent.KEYCODE_BACK
         val closedMenu = screen.popup?.dismissMenu() == true
-        if (back && (closedMenu || chrome.toolbar.closeEditor() || hardware.dismissLayer())) return true
+        val closedLayer = closedMenu || chrome.toolbar.closeEditor() || chrome.adjust.cancel()
+        if (back && (closedLayer || hardware.dismissLayer())) return true
         return if (event != null && hardware.keyDown(event)) true else null
     }
 
@@ -229,9 +248,7 @@ class KeyDispatch(
     private fun holdFunction(key: KeyboardLayouts.Key): (() -> Unit)? = when (val pressed = key.action) {
         KeyAction.Space -> features::holdSpace
 
-        KeyAction.Punctuation(',') -> ({ screen.openPanel(PanelTab.EMOJI) })
-
-        KeyAction.Punctuation('.') -> ({})
+        KeyAction.Punctuation(','), KeyAction.Punctuation('.') -> ({})
 
         KeyAction.Enter -> ({ screen.openPanel(PanelTab.EMOJI) })
 

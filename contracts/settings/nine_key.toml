@@ -1,4 +1,13 @@
 [[setting]]
+key = "android.nine_key_marks"
+storage = "android.nine_key_marks"
+type = "string"
+default = ""
+scope = "app"
+secret = false
+title = "九宫格左侧符号"
+
+[[setting]]
 key = "android.nine_key_english"
 storage = "opt_nine_key_english"
 type = "bool"

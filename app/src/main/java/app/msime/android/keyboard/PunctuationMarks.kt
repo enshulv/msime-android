@@ -7,6 +7,8 @@ package app.msime.android.keyboard
 object PunctuationMarks {
     val BUBBLE = listOf('?', '!', ',', '\\', ':', ';', '^', '_', '"', '(', ')')
 
+    val COMMA = listOf(',', '.', '?', '!', '\\', ';', ':')
+
     val JAPANESE = listOf('?', '!', '[', ']', '/', '~')
 
     private val JAPANESE_FACES = mapOf('?' to "？", '!' to "！", '[' to "「", ']' to "」", '/' to "・", '~' to "〜")
