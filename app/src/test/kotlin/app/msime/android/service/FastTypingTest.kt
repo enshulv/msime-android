@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.service
@@ -145,7 +145,7 @@ class FastTypingTest {
         val first = harness.engine.candidates().first().text
         val comma = cell(KeyAction.Punctuation(','))
 
-        tap(letter('z').centerX(), comma.top + comma.height() * 0.2f)
+        tap(comma.centerX(), comma.top + comma.height() * 0.2f)
 
         assertTrue(field.text.toString().startsWith(first))
     }

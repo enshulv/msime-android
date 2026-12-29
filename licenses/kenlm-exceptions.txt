@@ -1,4 +1,4 @@
-KenLM 整体按 LGPL-2.1-or-later 发布（全文见 LICENSE）。下面这几部分按它们自己的条文。
+KenLM 整体按 LGPL-2.1-or-later 发布（全文见 LGPL-2.1.txt）。下面这几部分按它们自己的条文。
 util/murmur_hash.cc 是公有领域代码，不要求附条文。
 
 ================

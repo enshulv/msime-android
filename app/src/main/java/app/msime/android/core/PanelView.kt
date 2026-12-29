@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: LGPL-2.1-or-later AND GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2021-2026 Fcitx5 for Android Contributors
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  *
@@ -13,6 +13,7 @@ package app.msime.android.core
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.PointF
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -30,6 +31,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import app.msime.android.R
+import app.msime.android.keyboard.InkCentred
 import app.msime.android.keyboard.fit
 import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
@@ -44,6 +46,7 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         fun onTabSelected(index: Int)
         fun onBackspace()
         fun onBackToKeyboard()
+        fun onToggleLock() {}
     }
 
     private var colorBg = 0
@@ -65,6 +68,7 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
     val actionKeys: View get() = actionBar
     private var listener: Listener? = null
     private var selectedTab = 0
+    private var lock: Boolean? = null
 
     init {
         applyPalette(context)
@@ -99,19 +103,35 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
     private fun buildActionBar() {
         actionBar.removeAllViews()
         addActionButton("ABC", 1f) { listener?.onBackToKeyboard() }
-        if (!sideways) actionBar.addView(View(context), LinearLayout.LayoutParams(0, 0, KEY_GAP))
+        val gap = if (lock == null) KEY_GAP else KEY_GAP_BESIDE_LOCK
+        lock?.let { locked ->
+            if (!sideways) actionBar.addView(View(context), LinearLayout.LayoutParams(0, 0, gap))
+            val button = addActionButton(context.getString(R.string.key_face_lock), 1f) { listener?.onToggleLock() }
+            button.isSelected = locked
+            if (locked) button.setTextColor(colorBg).also { button.background = actionFace(colorText) }
+        }
+        if (!sideways) actionBar.addView(View(context), LinearLayout.LayoutParams(0, 0, gap))
         addActionButton(context.getString(R.string.panel_delete), 1f) { listener?.onBackspace() }
     }
 
-    private fun addActionButton(label: String, weight: Float, action: () -> Unit) {
+    fun setLock(locked: Boolean?) {
+        if (lock == locked) return
+        lock = locked
+        buildActionBar()
+    }
+
+    private fun actionFace(color: Int) = pill(color, dp(8f)).let {
+        if (sideways) InsetDrawable(it, 0, dp(2f), 0, dp(2f)) else it
+    }
+
+    private fun addActionButton(label: String, weight: Float, action: () -> Unit): TextView {
         val tv = TextView(context)
         tv.text = label
         tv.setTextColor(colorKeyText)
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
         tv.typeface = medium
         tv.gravity = Gravity.CENTER
-        val face = pill(colorKey, dp(8f))
-        tv.background = if (sideways) InsetDrawable(face, 0, dp(2f), 0, dp(2f)) else face
+        tv.background = actionFace(colorKey)
         tv.setOnClickListener { action() }
         val lp = if (sideways) {
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
@@ -120,6 +140,7 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         }
         lp.setMargins(dp(4f), 0, dp(4f), 0)
         actionBar.addView(tv, lp)
+        return tv
     }
 
     fun setListener(listener: Listener?) {
@@ -239,6 +260,7 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         const val TEXT_GAP = 16f
         const val NAME_HEIGHT = 40f
         const val KEY_GAP = 3f
+        const val KEY_GAP_BESIDE_LOCK = 1f
         const val NAME = 14
         const val SMALLEST_NAME = 9
     }
@@ -408,7 +430,12 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
                 }
                 textPaint.textSize = item.size
                 val fm = textPaint.fontMetrics
-                canvas.drawText(item.shown, cell.centerX(), cell.centerY() - (fm.ascent + fm.descent) / 2f, textPaint)
+                val at = if (InkCentred.applies(item.shown)) {
+                    InkCentred.place(textPaint, item.shown, cell.centerX(), cell.centerY())
+                } else {
+                    PointF(cell.centerX(), cell.centerY() - (fm.ascent + fm.descent) / 2f)
+                }
+                canvas.drawText(item.shown, at.x, at.y, textPaint)
             }
             val pages = pageCount()
             if (pages > 1) {

@@ -85,11 +85,15 @@ class SettingPagesTest {
     @Test
     fun aPageListsEverySettingAndEntryThatBelongsToIt() {
         everySettingApplies()
+        SettingsStore(app).setString(SettingKeys.VoiceInputAsrProvider.STORAGE, "openai")
         val external = ExternalEntries.load(app)
 
         for (page in SettingPage.entries) {
             val screen = open(page)
-            val settings = SettingCatalog.entries.filter { it.page == page }.map { it.key }
+            val prerequisites = Prerequisites(app)
+            val settings = SettingCatalog.entries.filter { it.page == page }
+                .filterNot { prerequisites.of(it).hidden }
+                .map { it.key }
 
             assertEquals(page.name, settings.sorted(), screen.rows().sorted())
             val shown = screen.texts()
@@ -109,7 +113,7 @@ class SettingPagesTest {
             SettingPage.KEYBOARD to listOf("键盘", "按键反馈", "按键与手势", "手写"),
             SettingPage.APPEARANCE to listOf("大小与间距", "主题", "文字", "按键", "候选条", "字体"),
             SettingPage.VOICE to
-                listOf("语音输入", "服务密钥", "润色", "录音", "识别接口", "豆包", "润色细节"),
+                listOf("语音输入", "润色", "录音", "识别接口", "豆包", "润色细节"),
             SettingPage.ONLINE to listOf("联网候选", "候选翻译", "翻译密钥", "翻译", "AI 联想", "网络与密钥"),
             SettingPage.DATA to listOf("词库与备份", "隐私", "剪贴板与扩展"),
             SettingPage.HARDWARE to listOf("常用按键", "选字与翻页", "快捷键")
@@ -140,13 +144,14 @@ class SettingPagesTest {
 
     @Test
     fun theServicesCanBeSetUpBeforeVoiceInputIsTurnedOn() {
+        SettingsStore(app).setString(SettingKeys.VoiceInputAsrProvider.STORAGE, "openai")
+        SettingsStore(app).setBool(SettingKeys.VoiceInputPolishText.STORAGE, true)
+        SettingsStore(app).setString(SettingKeys.VoiceInputPolishProvider.STORAGE, "openai")
         val screen = open(SettingPage.VOICE)
 
         assertTrue(screen.usable(SettingKeys.VoiceInputVoiceInput.KEY))
         assertTrue(screen.usable(SettingKeys.VoiceInputAsrProvider.KEY))
-        assertTrue(screen.usable(SecretKeys.VoiceInputAsrAppKey.KEY))
         assertTrue(screen.usable("voice_input.asr_token_openai"))
-        assertTrue(screen.usable("voice_input.asr_token_groq"))
         assertTrue(screen.usable("voice_input.polish_token_openai"))
         assertTrue("测试配置与查询模型" in screen.texts())
     }

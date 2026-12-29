@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.ime
@@ -46,6 +46,10 @@ class ToolbarLongPressTest {
         override fun openEmoji() = Unit
 
         override fun openSymbols() = Unit
+
+        override fun openKeyboardSwitcher() = Unit
+
+        override fun restyle() = Unit
 
         override fun closePanels() = Unit
 

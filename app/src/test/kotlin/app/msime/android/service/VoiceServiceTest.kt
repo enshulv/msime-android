@@ -1,11 +1,13 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.service
 
 import android.text.InputType
 import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
 import app.msime.android.R
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.panels.ToolbarView
@@ -51,6 +53,14 @@ class VoiceServiceTest {
         assertTrue(keyboard.microphoneShown())
 
         keyboard.buttons().single { it.contentDescription == application.getString(R.string.voice_mic) }
+            .performClick()
+        assertNull(shadowOf(RuntimeEnvironment.getApplication()).peekNextStartedActivity())
+        fun views(view: View): Sequence<View> = sequence {
+            yield(view)
+            if (view is ViewGroup) for (i in 0 until view.childCount) yieldAll(views(view.getChildAt(i)))
+        }
+        views(keyboard.rootView).filterIsInstance<TextView>()
+            .single { it.text.toString() == application.getString(R.string.voice_turn_on) }
             .performClick()
 
         val opened = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity

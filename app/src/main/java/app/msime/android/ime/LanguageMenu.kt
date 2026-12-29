@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.ime
@@ -11,7 +11,8 @@ import app.msime.android.core.MsimeEngine
 import app.msime.android.keyboard.KeyPopup
 import app.msime.android.keyboard.KeyboardView
 
-fun KeyboardView.showLanguage(mode: Int) = setLanguage(spaceLabel(mode), languageBadge(mode))
+fun KeyboardView.showLanguage(mode: Int) =
+    setLanguage(spaceLabel(mode), languageBadge(mode), mode == MsimeEngine.MODE_CHINESE)
 
 fun languageMenu(context: Context, choose: (Int) -> Unit): List<KeyPopup.MenuItem> {
     val languages = listOf(

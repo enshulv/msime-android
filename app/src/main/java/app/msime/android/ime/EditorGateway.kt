@@ -1,10 +1,11 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.ime
 
 import android.icu.text.BreakIterator
+import android.text.InputType
 import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.ExtractedTextRequest
@@ -47,6 +48,22 @@ class EditorGateway(
         return true
     }
 
+    fun replaceBefore(count: Int, text: String): Boolean {
+        val target = connection() ?: return false
+        target.beginBatchEdit()
+        target.deleteSurroundingText(count, 0)
+        val committed = commit(text)
+        target.endBatchEdit()
+        return committed
+    }
+
+    fun wantsCapital(composing: Boolean): Boolean {
+        val type = inputType
+        if (!EditorTraits.takesAutoCapital(type)) return false
+        if (composing) return type and InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS != 0
+        return (connection()?.getCursorCapsMode(type) ?: 0) != 0
+    }
+
     fun commitPair(opening: String, closing: String): Boolean {
         val target = connection() ?: return false
         target.beginBatchEdit()
@@ -57,6 +74,13 @@ class EditorGateway(
         written = opening
         onCommitted(opening + closing)
         return true
+    }
+
+    fun selected(): String = connection()?.getSelectedText(0)?.toString().orEmpty()
+
+    fun deleteAround(before: Int, after: Int) {
+        written = null
+        connection()?.deleteSurroundingText(before, after)
     }
 
     fun stepOver() {

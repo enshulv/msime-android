@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.panels
@@ -14,6 +14,7 @@ import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.ImageView
 import app.msime.android.R
+import app.msime.android.keyboard.OneHanded
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 import kotlin.math.roundToInt
@@ -35,26 +36,47 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
     private var flagged: ImageButton? = null
     private val activePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var activeTint: Int? = null
+    private var baseTint = 0
+    private var stateful = emptyList<Pair<ToolbarTool, ImageButton>>()
+
+    val tools: List<ToolbarTool> get() = stateful.map { it.first }
 
     init {
         setWillNotDraw(false)
     }
 
-    fun show(tools: List<ToolbarTool>, tint: Int, active: Set<ToolbarTool>) {
+    fun show(tools: List<ToolbarTool>, tint: Int, states: ToolStates) {
         removeAllViews()
         activePaint.color = ThemeManager.toolbarActiveColor(context)
         val design = ThemeManager.keyboardSkin(context)
         activeTint = design?.let { ThemeManager.keyboardPalette(context).activeBackground }
-        addButton(R.drawable.ic_grid_4, R.string.tool_menu, tint) { listener?.onMenu() }
-        tools.forEach { tool ->
-            val button = addButton(tool.icon, tool.title, tint) { listener?.onTool(tool) }
-            button.isSelected = tool in active
-            if (button.isSelected) activeTint?.let(button::setColorFilter)
-        }
+        baseTint = tint
+        val menu = addButton(tint) { listener?.onMenu() }
+        menu.setImageResource(R.drawable.ic_grid_4)
+        menu.contentDescription = context.getString(R.string.tool_menu)
+        stateful = tools.map { tool -> tool to addButton(tint) { listener?.onTool(tool) } }
+        update(states)
         listOfNotNull(flagged, pinned).forEach {
             it.setColorFilter(tint, PorterDuff.Mode.SRC_IN)
             addView(it)
         }
+    }
+
+    fun update(states: ToolStates) {
+        stateful.forEach { (tool, button) -> wear(button, tool, states) }
+        invalidate()
+    }
+
+    private fun wear(button: ImageButton, tool: ToolbarTool, states: ToolStates) {
+        button.contentDescription = tool.spoken(context, states)
+        button.isSelected = tool == ToolbarTool.ONE_HANDED && states.oneHanded != OneHanded.OFF
+        button.setColorFilter(activeTint?.takeIf { button.isSelected } ?: baseTint, PorterDuff.Mode.SRC_IN)
+        val icon = tool.face(states).icon
+        val worn = button.drawable as? ToolDrawable
+        if (worn?.icon == icon) return
+        val next = ToolDrawable(context, icon)
+        button.setImageDrawable(next)
+        worn?.let(next::swapFrom)
     }
 
     fun pin(button: ImageButton?) {
@@ -76,11 +98,9 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         addView(button, childCount - listOfNotNull(pinned).size)
     }
 
-    private fun addButton(icon: Int, title: Int, tint: Int, onClick: () -> Unit): ImageButton {
+    private fun addButton(tint: Int, onClick: () -> Unit): ImageButton {
         val button = ImageButton(context)
-        button.setImageResource(icon)
         button.setColorFilter(tint, PorterDuff.Mode.SRC_IN)
-        button.contentDescription = context.getString(title)
         button.scaleType = ImageView.ScaleType.CENTER
         button.setBackgroundResource(android.R.drawable.list_selector_background)
         button.setOnClickListener { onClick() }

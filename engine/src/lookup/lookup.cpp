@@ -169,6 +169,7 @@ std::vector<CandidateGroup> Lookup::find(const Query &query, const Reading &read
             const auto landings = query.landings ? query.landings->under(reading.input) : std::vector<KeyLanding>{};
             options.landings = &landings;
             options.slips = &slips_;
+            options.repairs = &repairs_;
             options.kept_as_typed = query.kept_as_typed;
             return single(decode_quanpin(reading.input, pinyin(), options));
         }

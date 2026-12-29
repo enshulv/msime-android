@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.keyboard
@@ -23,6 +23,7 @@ import app.msime.android.R
 import app.msime.android.core.MenuPanel
 import app.msime.android.core.MsimeEngine
 import app.msime.android.ime.SkinSurfaces
+import app.msime.android.panels.ToolStates
 import app.msime.android.panels.ToolbarEditorView
 import app.msime.android.panels.ToolbarOrder
 import app.msime.android.panels.ToolbarRules
@@ -234,7 +235,7 @@ class SkinnedKeyboardTest {
         val tint = ThemeManager.keyboardPalette(context).icon
         val toolbar = ToolbarView(context)
 
-        toolbar.show(listOf(ToolbarTool.EMOJI), tint, emptySet())
+        toolbar.show(listOf(ToolbarTool.EMOJI), tint, ToolStates())
 
         val button = toolbar.getChildAt(0) as ImageView
         assertEquals(PorterDuffColorFilter(tint, PorterDuff.Mode.SRC_IN), button.colorFilter)

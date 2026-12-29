@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.panels
@@ -11,6 +11,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import app.msime.android.R
+import app.msime.android.keyboard.OneHanded
 import app.msime.android.settings.SettingKeys
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -74,7 +75,7 @@ class ToolbarViewTest {
                 taps.add("edit")
             }
         }
-        show(ToolbarOrder.of(rules.factory, rules).tools, 0xFF000000.toInt(), emptySet())
+        show(ToolbarOrder.of(rules.factory, rules).tools, 0xFF000000.toInt(), ToolStates())
         screen.setContentView(this)
         place(411, 52)
     }
@@ -96,7 +97,7 @@ class ToolbarViewTest {
 
     @Test
     fun anActiveToolIsMarked() {
-        bar.show(listOf(ToolbarTool.ONE_HANDED), 0xFF000000.toInt(), setOf(ToolbarTool.ONE_HANDED))
+        bar.show(listOf(ToolbarTool.ONE_HANDED), 0xFF000000.toInt(), ToolStates(oneHanded = OneHanded.RIGHT))
         assertTrue(bar.getChildAt(1).isSelected)
     }
 }

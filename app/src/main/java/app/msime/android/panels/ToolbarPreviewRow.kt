@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.panels
@@ -8,6 +8,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.MotionEvent
@@ -45,6 +46,7 @@ internal class ToolbarPreviewRow(
 
     private var tools: List<ToolbarTool> = emptyList()
     private var press: Press? = null
+    private var states = ToolStates()
     private var accent = 0
     private var onAccent = 0
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
@@ -54,25 +56,28 @@ internal class ToolbarPreviewRow(
         setWillNotDraw(false)
     }
 
-    fun show(shown: List<ToolbarTool>) {
+    fun show(shown: List<ToolbarTool>, current: ToolStates) {
         press = null
         tools = shown
+        states = current
         removeAllViews()
         val palette = ThemeManager.keyboardPalette(context)
         accent = palette.accentKeyBackground
         onAccent = palette.accentKeyText
-        addView(cell(R.drawable.ic_grid_4, context.getString(R.string.tool_menu), palette.candidateText))
+        val grid = checkNotNull(context.getDrawable(R.drawable.ic_grid_4))
+        addView(cell(grid, context.getString(R.string.tool_menu), palette.candidateText))
         shown.forEach { tool ->
             val name = context.getString(tool.title)
-            val view = cell(tool.icon, context.getString(R.string.toolbar_item_on_bar, name), palette.candidateText)
+            val icon = ToolDrawable(context, tool.face(states).icon)
+            val view = cell(icon, context.getString(R.string.toolbar_item_on_bar, name), palette.candidateText)
             view.accessibilityDelegate = actions(tool)
             addView(view)
         }
     }
 
-    private fun cell(icon: Int, description: String, tint: Int): ImageView {
+    private fun cell(icon: Drawable, description: String, tint: Int): ImageView {
         val view = ImageView(context)
-        view.setImageResource(icon)
+        view.setImageDrawable(icon)
         view.setColorFilter(tint)
         view.scaleType = ImageView.ScaleType.CENTER
         view.contentDescription = description
@@ -221,7 +226,7 @@ internal class ToolbarPreviewRow(
     fun cancelDrag() {
         val dragged = press?.dragging == true
         press = null
-        if (dragged) show(tools).also { requestLayout() }
+        if (dragged) show(tools, states).also { requestLayout() }
     }
 
     override fun onDetachedFromWindow() {

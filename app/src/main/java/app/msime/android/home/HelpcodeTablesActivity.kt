@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.home
@@ -25,15 +25,15 @@ class HelpcodeTablesActivity : ImportedFilesActivity() {
         rows.removeAllViews()
         val tables = library.list()
         val labels = resources.getStringArray(R.array.custom_builtin_tables)
-        val all = SettingKeys.HelpcodeQuanpinHelpcodeSchema.VALUES.zip(labels) +
-            tables.map { CustomSchemeChoice.PREFIX + it.name to it.displayName }
+        val builtin = SettingKeys.HelpcodeQuanpinHelpcodeSchema.VALUES - CustomSchemeChoice.WITHDRAWN_TABLES.toSet()
+        val all = builtin.zip(labels) + tables.map { CustomSchemeChoice.PREFIX + it.name to it.displayName }
         for (use in HelpcodeUse.values()) {
             val title = when (use) {
                 HelpcodeUse.QUANPIN -> R.string.custom_table_quanpin
                 HelpcodeUse.SHUANGPIN -> R.string.custom_table_shuangpin
             }
-            val current = choice.table(use)
-            val shown = all.firstOrNull { it.first == current }?.second ?: getString(R.string.custom_table_missing)
+            val current = choice.tableName(use)
+            val shown = all.firstOrNull { it.first == current }?.second ?: unavailable(choice.table(use))
             row(getString(title), shown) {
                 choose(
                     getString(title),
@@ -51,6 +51,13 @@ class HelpcodeTablesActivity : ImportedFilesActivity() {
         row(getString(R.string.custom_import), getString(R.string.custom_table_format)) { pickFile() }
     }
 
+    private fun unavailable(stored: String): String {
+        val withdrawn = CustomSchemeChoice.WITHDRAWN_TABLES.indexOf(stored)
+        if (withdrawn < 0) return getString(R.string.custom_table_missing)
+        val label = resources.getStringArray(R.array.custom_withdrawn_tables)[withdrawn]
+        return getString(R.string.custom_table_withdrawn, label, "$stored.txt")
+    }
+
     private fun open(table: TableEntry) {
         choose(
             table.displayName,
@@ -62,8 +69,13 @@ class HelpcodeTablesActivity : ImportedFilesActivity() {
     }
 
     private fun delete(table: TableEntry) {
-        val used = HelpcodeUse.values().any { choice.table(it) == CustomSchemeChoice.PREFIX + table.name }
-        val message = if (used) R.string.custom_table_delete_used else R.string.custom_delete_confirm
+        val value = CustomSchemeChoice.PREFIX + table.name
+        val used = HelpcodeUse.values().filter { choice.tableName(it) == value }
+        val message = when {
+            used.isEmpty() -> R.string.custom_delete_confirm
+            used.all { choice.table(it) != value } -> R.string.custom_table_delete_used_none
+            else -> R.string.custom_table_delete_used
+        }
         confirm(getString(message, table.displayName)) {
             if (library.delete(table.name)) choice.forgetTable(table.name)
             refresh()

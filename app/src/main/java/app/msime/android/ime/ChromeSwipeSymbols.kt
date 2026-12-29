@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.ime
@@ -10,14 +10,12 @@ import app.msime.android.core.MsimeEngine
 import app.msime.android.engine.typesPinyinLetters
 import app.msime.android.keyboard.KeyboardView
 import app.msime.android.keyboard.SwipeTable
-import app.msime.android.settings.PunctuationLock
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.ToolbarSettings
 import app.msime.android.settings.read
 
-fun SettingsStore.showsChinesePunctuation(): Boolean =
-    PunctuationLock.of(this).chinese(read(SettingKeys.AndroidChinesePunctuation))
+fun SettingsStore.showsChinesePunctuation(): Boolean = ToolbarSettings(this).chinesePunctuation()
 
 private const val FACED_MARKS = ",.?![]/~;:()$\"\\"
 
