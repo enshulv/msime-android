@@ -72,7 +72,7 @@ msime-android/
 - 注音（大千键盘，`zhuyin.msd` 约 19 万条）
 - 日文：罗马音与 JIS 假名直输。日语词典需另外下载或导入，没装时只出假名
 - 英文：独立的英文状态，补全、拼写纠错、自动补空格、音标与释义。短语词库需另外下载或导入
-- 辅助码：自然码、小鹤、蓝天小雨点、首右 2.0、首右 Plus、拼音加加，可导入自定义码表；支持单码、双码、句中辅助码
+- 辅助码：自然码、小鹤、蓝天小雨点、首右 2.0，可导入自定义码表；支持单码、双码、句中辅助码
 - 本地快捷模式：快捷短语、日期时间、拆字、emoji、颜文字、符号、超级简拼、临时英文、临时日语、数字与算式、指令（`/` 引导，默认关闭）
 
 **候选与学习**
@@ -215,6 +215,16 @@ bash gradlew assembleDebug   # 输出 app/build/outputs/apk/debug/app-debug.apk
 NDK 构建由 `app/src/main/cpp/CMakeLists.txt` 驱动：引擎按 `engine/CMakeLists.txt` 编译，与 `jni_bridge.cpp` 和 `jni` 目录下的源文件
 链接成 `libmsime.so`，ABI 为 `arm64-v8a`、`armeabi-v7a`、`x86_64`，最低系统版本 Android 9（API 28）。
 本地语音识别用的 sherpa-onnx 由 Gradle 按固定版本下载并校验。
+
+试用包（`assembleTrial`）和 `release` 同一套配置，不可调试，只在应用编号后缀 `.dev`、名字、图标和签名上不同，只带 `arm64-v8a`，
+产物在 `app/build/outputs/apk/trial/`。
+
+设了下面四个环境变量时用它们签名，没设就出未签名包：`MSIME_SIGNING_STORE`（钥匙文件）、
+`MSIME_SIGNING_STORE_PASSWORD`、`MSIME_SIGNING_KEY_ALIAS`、`MSIME_SIGNING_KEY_PASSWORD`。
+每次用同一把钥匙，后一个包才能覆盖安装前一个。版本号取 `MSIME_VERSION_CODE`，
+要比上一个包大。
+
+`bash tests/e2e/trial.sh` 用一次性钥匙编两个 x86_64 试用包，在模拟器上核覆盖安装后数据还在，并跑冒烟用例。
 
 ### 2.1 在模拟器上运行（x86_64）
 

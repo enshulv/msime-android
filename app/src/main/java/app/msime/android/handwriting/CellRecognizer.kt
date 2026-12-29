@@ -5,6 +5,8 @@ private const val TOUCHING_GAP = 0.05f
 private const val JOINED_WIDTH = 1.2f
 private const val OVERLONG_WIDTH = 1.4f
 private const val MAX_CELLS = 8
+private const val APART_GAP = 0.1f
+private const val APART_LENGTH = 0.5f
 
 class CellRecognizer(private val single: HandwritingRecognizer) : HandwritingRecognizer by single {
     override fun offer(language: HandwritingLanguage) = single.offer(language)
@@ -23,7 +25,18 @@ class CellRecognizer(private val single: HandwritingRecognizer) : HandwritingRec
             result.texts.filter { it.isNotEmpty() }
         }
         if (readings.any { it.isEmpty() }) return single.recognize(request)
-        return Recognition.Candidates(combine(readings))
+        val whole = single.recognize(request) as? Recognition.Candidates
+        return Recognition.Candidates(rank(whole?.texts.orEmpty(), combine(readings), standApart(cells)))
+    }
+
+    private fun rank(whole: List<String>, strings: List<String>, apart: Boolean): List<String> {
+        val ranked = if (apart) {
+            strings.take(1) + whole.take(1) + strings.subList(1, minOf(4, strings.size)) +
+                whole.drop(1).take(1) + strings.drop(4)
+        } else {
+            whole.take(1) + strings.take(1) + whole.drop(1)
+        }
+        return ranked.distinct().take(MAX_CANDIDATES)
     }
 
     private fun combine(readings: List<List<String>>): List<String> {
@@ -39,26 +52,47 @@ class CellRecognizer(private val single: HandwritingRecognizer) : HandwritingRec
     }
 }
 
-private class Span(val start: Float, val end: Float, val strokes: List<Stroke>) {
+private class Span(val start: Float, val end: Float, val written: List<Int>) {
     val length get() = end - start
 
-    fun join(other: Span) = Span(minOf(start, other.start), maxOf(end, other.end), strokes + other.strokes)
+    fun join(other: Span) = Span(minOf(start, other.start), maxOf(end, other.end), written + other.written)
 }
 
 private fun cellsOf(strokes: List<Stroke>): List<List<Stroke>> {
     val points = strokes.flatten()
     if (points.isEmpty()) return listOf(strokes)
-    val width = points.maxOf { it.x } - points.minOf { it.x }
-    val height = points.maxOf { it.y } - points.minOf { it.y }
-    val size = minOf(width, height)
-    if (maxOf(width, height) < LINE_RATIO * size) return listOf(strokes)
+    val size = shortSide(points)
+    if (longSide(points) < LINE_RATIO * size) return listOf(strokes)
 
-    val along: (InkPoint) -> Float = if (width >= height) InkPoint::x else InkPoint::y
-    val spans = strokes.map { Span(it.minOf(along), it.maxOf(along), listOf(it)) }.sortedBy { it.start }
+    val along = axisOf(points)
+    val spans = strokes.indices.map { spanOf(strokes, it, along) }.sortedBy { it.start }
     val parts = joinNeighbours(spans) { current, next -> next.start - current.end <= TOUCHING_GAP * size }
     val cells = joinNeighbours(parts) { current, next -> current.join(next).length <= JOINED_WIDTH * size }
-    return cells.flatMap { cut(it, size) }.map { it.strokes }
+    return cells.flatMap { cut(strokes, it, size) }.map { cell -> cell.written.sorted().map(strokes::get) }
 }
+
+private fun standApart(cells: List<List<Stroke>>): Boolean {
+    val points = cells.flatten().flatten()
+    val size = shortSide(points)
+    val along = axisOf(points)
+    val extents = cells.map { cell -> cell.flatten().let { it.minOf(along) to it.maxOf(along) } }
+    return extents.all { (start, end) -> end - start >= APART_LENGTH * size } &&
+        extents.zipWithNext().all { (current, next) -> next.first - current.second >= APART_GAP * size }
+}
+
+private fun width(points: List<InkPoint>) = points.maxOf { it.x } - points.minOf { it.x }
+
+private fun height(points: List<InkPoint>) = points.maxOf { it.y } - points.minOf { it.y }
+
+private fun shortSide(points: List<InkPoint>) = minOf(width(points), height(points))
+
+private fun longSide(points: List<InkPoint>) = maxOf(width(points), height(points))
+
+private fun axisOf(points: List<InkPoint>): (InkPoint) -> Float =
+    if (width(points) >= height(points)) InkPoint::x else InkPoint::y
+
+private fun spanOf(strokes: List<Stroke>, index: Int, along: (InkPoint) -> Float) =
+    Span(strokes[index].minOf(along), strokes[index].maxOf(along), listOf(index))
 
 private fun joinNeighbours(spans: List<Span>, belong: (Span, Span) -> Boolean): List<Span> {
     val joined = mutableListOf<Span>()
@@ -69,18 +103,14 @@ private fun joinNeighbours(spans: List<Span>, belong: (Span, Span) -> Boolean): 
     return joined
 }
 
-private fun cut(cell: Span, size: Float): List<Span> {
-    if (cell.length <= OVERLONG_WIDTH * size || cell.strokes.size < 2 || size <= 0f) return listOf(cell)
-    val vertical = cell.strokes.flatten().let { points ->
-        points.maxOf { it.y } - points.minOf { it.y } > points.maxOf { it.x } - points.minOf { it.x }
-    }
-    val along: (InkPoint) -> Float = if (vertical) InkPoint::y else InkPoint::x
-    fun span(stroke: Stroke) = Span(stroke.minOf(along), stroke.maxOf(along), listOf(stroke))
-    val ordered = cell.strokes.map(::span).sortedBy { it.start + it.end }
+private fun cut(strokes: List<Stroke>, cell: Span, size: Float): List<Span> {
+    if (cell.length <= OVERLONG_WIDTH * size || cell.written.size < 2 || size <= 0f) return listOf(cell)
+    val along = axisOf(cell.written.flatMap(strokes::get))
+    val ordered = cell.written.map { spanOf(strokes, it, along) }.sortedBy { it.start + it.end }
     val widest = (1 until ordered.size).maxBy {
         ordered[it].start + ordered[it].end - ordered[it - 1].start - ordered[it - 1].end
     }
     return listOf(ordered.take(widest), ordered.drop(widest)).flatMap { half ->
-        cut(half.reduce(Span::join), size)
+        cut(strokes, half.reduce(Span::join), size)
     }
 }

@@ -1,16 +1,15 @@
 package app.msime.android.home
 
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
-import android.provider.Settings
 import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import app.msime.android.R
 import app.msime.android.data.dataExecutor
-import app.msime.android.packs.BUILT_IN_SOUNDS
 import app.msime.android.packs.Enabling
 import app.msime.android.packs.Pack
 import app.msime.android.packs.PackContent
@@ -21,6 +20,8 @@ import app.msime.android.packs.UnreadablePack
 import app.msime.android.settings.CustomSchemeChoice
 import app.msime.android.settings.HelpcodeUse
 import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.SettingPage
+import app.msime.android.settings.SettingsActivity
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.pageToast
 import app.msime.android.settings.read
@@ -30,14 +31,6 @@ import app.msime.android.theme.pageContent
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.File
 import java.io.IOException
-
-private val BUILT_IN_NAMES = listOf(
-    R.string.packs_sound_default,
-    R.string.packs_sound_typewriter,
-    R.string.packs_sound_bubble,
-    R.string.packs_sound_8bit,
-    R.string.packs_sound_woodblock
-)
 
 class PacksActivity : AppCompatActivity() {
     private lateinit var rows: LinearLayout
@@ -71,11 +64,8 @@ class PacksActivity : AppCompatActivity() {
                 refresh()
             }
         }
-        val sounds = sounds(listing.packs)
-        val chosen = sounds.firstOrNull { it.first == store.chosenSound() }?.second
-        row(getString(R.string.packs_kind_sound), chosen ?: getString(R.string.packs_sound_system)) {
-            chooseSound(sounds)
-        }
+        val chosen = keySounds(listing.packs).firstOrNull { it.first == store.chosenSound() }?.second
+        row(getString(R.string.packs_kind_sound), chosen ?: getString(R.string.packs_sound_system)) { chooseSound() }
         row(getString(R.string.packs_import), getString(R.string.packs_import_hint)) { opener.launch(arrayOf("*/*")) }
         if (listing.unused > 0) note(rows, getString(R.string.packs_unused, listing.unused))
         for (broken in listing.unreadable) {
@@ -112,7 +102,9 @@ class PacksActivity : AppCompatActivity() {
 
     private fun open(pack: Pack, listed: List<Pack>) {
         val actions = ArrayList<Pair<Int, () -> Unit>>()
-        if (pack.kind.enabling != Enabling.NEVER) {
+        if (pack.kind == PackKind.SOUND) {
+            actions.add(R.string.packs_choose_sound to { chooseSound() })
+        } else if (pack.kind.enabling != Enabling.NEVER) {
             val on = store.isEnabled(pack.kind, pack.id)
             actions.add((if (on) R.string.packs_disable else R.string.packs_enable) to { turn(pack, !on) })
         }
@@ -135,38 +127,16 @@ class PacksActivity : AppCompatActivity() {
         writing {
             if (!store.setEnabled(pack.kind, pack.id, on)) {
                 pageToast(R.string.packs_table_full, Toast.LENGTH_LONG)
-            } else if (on && pack.kind == PackKind.SOUND) {
-                makeAudible()
             }
         }
     }
 
-    private fun sounds(packs: List<Pack>): List<Pair<String, String>> =
-        BUILT_IN_SOUNDS.zip(BUILT_IN_NAMES.map(::getString)) +
-            packs.filter { it.kind == PackKind.SOUND }.map { it.id to it.name }
-
-    private fun chooseSound(sounds: List<Pair<String, String>>) {
-        val labels = listOf(getString(R.string.packs_sound_system)) + sounds.map { it.second }
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.packs_kind_sound)
-            .setItems(labels.toTypedArray()) { _, which ->
-                writing {
-                    if (which == 0) {
-                        store.chosenSound()?.let { store.setEnabled(PackKind.SOUND, it, false) }
-                    } else {
-                        store.setEnabled(PackKind.SOUND, sounds[which - 1].first, true)
-                        makeAudible()
-                    }
-                }
-            }
-            .show()
-    }
-
-    private fun makeAudible() {
-        val mode = settings.soundMode()
-        val system = Settings.System.getInt(contentResolver, Settings.System.SOUND_EFFECTS_ENABLED, 1) == 1
-        if (mode == SettingsStore.FEEDBACK_ENABLED || (mode == SettingsStore.FEEDBACK_FOLLOW_SYSTEM && system)) return
-        settings.setInt(SettingKeys.AndroidSoundMode.STORAGE, SettingsStore.FEEDBACK_ENABLED)
+    private fun chooseSound() {
+        startActivity(
+            Intent(this, SettingsActivity::class.java)
+                .putExtra(SettingsActivity.EXTRA_PAGE, SettingPage.KEYBOARD.name)
+                .putExtra(SettingsActivity.EXTRA_ANCHOR, SettingKeys.AndroidSoundMode.KEY)
+        )
     }
 
     private fun use(pack: Pack, use: HelpcodeUse) {
@@ -304,7 +274,9 @@ class PacksActivity : AppCompatActivity() {
         val dialog = MaterialAlertDialogBuilder(this)
             .setMessage(getString(R.string.packs_imported, pack.name))
             .setNegativeButton(R.string.close, null)
-        if (pack.kind.enabling != Enabling.NEVER && !store.isEnabled(pack.kind, pack.id)) {
+        if (pack.kind == PackKind.SOUND) {
+            dialog.setPositiveButton(R.string.packs_choose_sound) { _, _ -> chooseSound() }
+        } else if (pack.kind.enabling != Enabling.NEVER && !store.isEnabled(pack.kind, pack.id)) {
             dialog.setPositiveButton(R.string.packs_enable) { _, _ -> turn(pack, true) }
         }
         dialog.show()
