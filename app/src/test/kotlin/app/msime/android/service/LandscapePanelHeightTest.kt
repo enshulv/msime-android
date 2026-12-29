@@ -90,6 +90,7 @@ class LandscapePanelHeightTest {
     fun theKeysInTheSideColumnDeleteAndGoBack() {
         val harness = ServiceHarness()
         harness.press(KeyAction.Symbols)
+        harness.unified.onToggleLock()
         harness.unified.onItemTap(0, "。")
         harness.edits.clear()
         harness.panelKey("删除")

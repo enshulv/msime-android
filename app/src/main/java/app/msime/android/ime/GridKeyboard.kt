@@ -18,9 +18,10 @@ import app.msime.android.keyboard.KeyboardLayout
 import app.msime.android.keyboard.KeyboardView
 import app.msime.android.keyboard.PreeditChip
 import app.msime.android.keyboard.ReadingColumn
+import app.msime.android.settings.NineKeyMarks
 
-private val CHINESE_MARKS = listOf("，", "。", "？", "！", "：", "、")
 private val ENGLISH_MARKS = listOf(",", ".", "?", "!", ":", "'")
+private val OPERATORS = listOf("%", "/", "-", "+", "*", "=", "(", ")", ":", ",", "~", "#", "￥", "^")
 
 class GridColumn(
     val shown: Boolean,
@@ -31,13 +32,21 @@ class GridColumn(
     companion object {
         private val HIDDEN = GridColumn(false, emptyList())
 
-        fun of(nine: Boolean, chinese: Boolean, composing: Boolean, helpcode: Boolean, choices: () -> List<String>) =
-            when {
-                !chinese -> if (nine) marks(ENGLISH_MARKS) else HIDDEN
-                nine -> if (composing) syllables(choices()) else marks(CHINESE_MARKS)
-                composing && helpcode -> choices().let { GridColumn(it.isNotEmpty(), it) }
-                else -> HIDDEN
-            }
+        val OPERATOR_COLUMN = GridColumn(true, OPERATORS, marks = true)
+
+        fun of(
+            nine: Boolean,
+            chinese: Boolean,
+            composing: Boolean,
+            helpcode: Boolean,
+            chineseMarks: () -> List<String> = { NineKeyMarks.DEFAULT },
+            choices: () -> List<String>
+        ) = when {
+            !chinese -> if (nine) marks(ENGLISH_MARKS) else HIDDEN
+            nine -> if (composing) syllables(choices()) else marks(chineseMarks())
+            composing && helpcode -> choices().let { GridColumn(it.isNotEmpty(), it) }
+            else -> HIDDEN
+        }
 
         private fun marks(marks: List<String>) = GridColumn(true, marks, marks = true)
 
@@ -51,6 +60,7 @@ class GridColumn(
 class GridKeyboard(
     private val engine: () -> MsimeEngine,
     private val input: InputController,
+    private val chineseMarks: () -> List<String>,
     private val chinese: () -> Boolean
 ) : KeyboardFeature {
     private class Views(root: View) {
@@ -86,13 +96,18 @@ class GridKeyboard(
         val layout = current.keyboard.shownLayout
         val grid = isGrid(layout)
         val composing = grid && engine().composing()
-        val content = GridColumn.of(
-            nine = layout === KeyboardLayout.NINE_KEY,
-            chinese = grid && chinese(),
-            composing = composing,
-            helpcode = composing && '|' in engine().preedit(),
-            choices = { engine().gridChoices() }
-        )
+        val content = if (layout.operatorColumn) {
+            GridColumn.OPERATOR_COLUMN
+        } else {
+            GridColumn.of(
+                nine = layout === KeyboardLayout.NINE_KEY,
+                chinese = grid && chinese(),
+                composing = composing,
+                helpcode = composing && '|' in engine().preedit(),
+                chineseMarks = chineseMarks,
+                choices = { engine().gridChoices() }
+            )
+        }
         if (!composing) singleCharacters = false
         current.expanded.singleCharacters = if (composing && chinese()) singleCharacters else null
         current.frame.showsColumn = content.shown
@@ -100,7 +115,16 @@ class GridKeyboard(
         picks = content.picks
         items = content.items
         if (!composing) locked = emptyList()
-        current.column.show(content.items.map { ReadingColumn.Item(it, it) })
+        current.column.show(
+            content.items.map {
+                ReadingColumn.Item(
+                    it,
+                    it,
+                    shrinks =
+                        content.marks && it.codePointCount(0, it.length) > 1
+                )
+            }
+        )
         if (composing) showCaret(current.chip)
     }
 
@@ -112,7 +136,10 @@ class GridKeyboard(
     }
 
     private fun pick(index: Int) {
-        if (marks) return input.commit(items.getOrNull(index))
+        if (marks) {
+            items.getOrNull(index)?.let(input::symbol)
+            return
+        }
         if (views?.keyboard?.shownLayout === KeyboardLayout.NINE_KEY) lock(items[index])
         input.chooseReading(picks[index])
     }

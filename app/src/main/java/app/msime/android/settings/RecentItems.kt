@@ -25,6 +25,8 @@ class RecentItems(private val context: Context) {
         prefs.edit().putString(kind, items.joinToString(SEPARATOR)).apply()
     }
 
+    fun clear() = prefs.edit().clear().apply()
+
     fun persist(): Boolean = prefs.edit().commit()
 
     private companion object {

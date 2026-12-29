@@ -5,34 +5,20 @@
 package app.msime.android.ime
 
 import android.content.Context
-import android.media.AudioAttributes
-import android.media.SoundPool
 import app.msime.android.keyboard.KeySamples
 import app.msime.android.keyboard.SoundEffect
-import app.msime.android.packs.BUILT_IN_SOUNDS
 import app.msime.android.packs.DEFAULT_SOUND
 import app.msime.android.packs.PackContent
 import app.msime.android.packs.PackKind
 import app.msime.android.packs.PackStore
+import app.msime.android.packs.SampleFile
+import app.msime.android.packs.SamplePool
 import app.msime.android.packs.SoundEvent
-import java.io.File
-import java.io.IOException
+import app.msime.android.packs.SystemSamplePool
+import app.msime.android.packs.soundFiles
 
-private const val VOICES = 4
 private const val DEFAULT_VOLUME = 50
 private const val FULL_VOLUME = 100f
-
-sealed interface SampleFile {
-    class Asset(val path: String) : SampleFile
-
-    class Stored(val file: File) : SampleFile
-}
-
-interface SamplePool {
-    fun load(sample: SampleFile): Int
-    fun play(sample: Int, volume: Float): Boolean
-    fun release()
-}
 
 class PackKeySounds(
     private val context: Context,
@@ -43,7 +29,7 @@ class PackKeySounds(
     private var closed = false
     private val store by lazy { PackStore.at(context.filesDir) }
     private val sounds = Reread({ Stamp(store.chosenSound(), store.stamp(PackKind.SOUND)) }) { wanted ->
-        Chosen(wanted.id, wanted.id?.let { samples(store, it) }.orEmpty())
+        Chosen(wanted.id, wanted.id?.let { soundFiles(store, it, SoundEffect.values().map(::event)) }.orEmpty())
     }
 
     private data class Stamp(val id: String?, val files: List<Triple<String, Long, Long>>)
@@ -95,45 +81,4 @@ class PackKeySounds(
         is SampleFile.Asset -> sample.path
         is SampleFile.Stored -> sample.file.path
     }
-
-    private fun samples(store: PackStore, id: String): Map<SoundEvent, SampleFile> {
-        val played = SoundEffect.values().map(::event)
-        if (id in BUILT_IN_SOUNDS) {
-            return played.associateWith {
-                val name = if (it == SoundEvent.DEFAULT) "key" else it.id
-                SampleFile.Asset("sounds/$id/$name.wav")
-            }
-        }
-        val pack = store.installed(PackKind.SOUND).firstOrNull { it.id == id }
-        val samples = (pack?.content as? PackContent.KeySounds)?.samples.orEmpty()
-        val directory = store.directory(PackKind.SOUND, id)
-        return samples.filterKeys(played::contains).mapValues { SampleFile.Stored(File(directory, it.value)) }
-    }
-}
-
-private class SystemSamplePool(private val context: Context) : SamplePool {
-    private val pool = SoundPool.Builder()
-        .setMaxStreams(VOICES)
-        .setAudioAttributes(
-            AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .build()
-        )
-        .build()
-
-    override fun load(sample: SampleFile): Int = try {
-        when (sample) {
-            is SampleFile.Asset -> context.assets.openFd(sample.path).use { pool.load(it, 1) }
-            is SampleFile.Stored -> pool.load(sample.file.path, 1)
-        }
-    } catch (e: IOException) {
-        0
-    } catch (e: RuntimeException) {
-        0
-    }
-
-    override fun play(sample: Int, volume: Float): Boolean = pool.play(sample, volume, volume, 0, 0, 1f) != 0
-
-    override fun release() = pool.release()
 }

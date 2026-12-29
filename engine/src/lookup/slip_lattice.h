@@ -19,6 +19,7 @@ struct SlippedReading {
     bool tail_slipped = false;
     int evidence = kAsLikelyAsTyped;
     int edits = 0;
+    bool repaired = false;
 };
 
 class SlipLattice {

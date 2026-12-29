@@ -1,4 +1,21 @@
 [[setting]]
+key = "android.double_space_period"
+storage = "android.double_space_period"
+type = "bool"
+default = false
+scope = "app"
+secret = false
+title = "双击空格输入句号"
+title_en = "Double space types a period"
+page = "language"
+section = "标点与空格"
+section_en = "Punctuation and spacing"
+order = 225
+summary = "文字后连按两下空格，打出句号"
+summary_en = "Tap space twice after a word for a period"
+level = "basic"
+
+[[setting]]
 key = "input.enumeration_comma_backslash"
 storage = "input.enumeration_comma_backslash"
 type = "bool"

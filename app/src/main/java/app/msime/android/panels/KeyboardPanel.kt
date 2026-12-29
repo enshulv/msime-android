@@ -16,6 +16,8 @@ interface KeyboardPanel {
 
         fun close()
 
+        fun returnToLetters() = close()
+
         fun delete()
 
         fun space()
