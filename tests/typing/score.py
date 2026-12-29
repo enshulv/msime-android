@@ -65,6 +65,9 @@ def main():
     results = run(harness, doc, options.pinyin or os.path.join(options.dict, "pinyin.msd"),
                   options.english or os.path.join(options.dict, "english.msd"), options.model, not options.no_landing)
     report.finish(doc["cases"], report.outcomes(doc["cases"], results), options.out, options.against)
+    outside = sum(case.get("device_only", False) for case in doc["cases"])
+    if outside:
+        print(f"\n其中 {outside} 句有触点在字母区外，评分按字母读，结果偏乐观")
 
 
 if __name__ == "__main__":

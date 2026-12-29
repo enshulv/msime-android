@@ -11,4 +11,23 @@
     <string name="voice_querying">Fetching…</string>
     <string name="voice_models_found">%1$d models</string>
     <string name="voice_model_chosen">Now using %1$s</string>
+    <string name="voice_not_set_up">Voice input is off</string>
+    <string name="voice_permission_missing">Microphone permission is missing</string>
+    <string name="voice_turn_on">Turn on</string>
+    <string name="voice_allow_microphone">Allow microphone</string>
+    <string name="voice_download_model">Download model</string>
+    <string name="voice_ready">Ready to use</string>
+    <string name="voice_ready_when_on">Turn on the switch above to use it</string>
+    <string name="voice_model_missing">The speech model is not downloaded yet (%1$s)</string>
+    <string name="voice_model_downloading">Downloading %1$s / %2$s</string>
+    <string name="voice_model_unpacking">Unpacking %1$d%%</string>
+    <string name="voice_model_retry">Retry</string>
+    <string name="voice_model_confirm_title">Download speech model</string>
+    <string name="voice_model_confirm_body">About %1$s. It stays on this phone and recognition works offline.</string>
+    <string name="voice_model_later">Not now</string>
+    <string name="voice_model_licence">%1$s · %2$s</string>
+    <string name="voice_key_missing">The API key is not filled in</string>
+    <string name="voice_endpoint_missing_status">The endpoint is not filled in</string>
+    <string name="voice_consent_missing">Going online is not confirmed yet</string>
+    <string name="voice_consent_confirm">Review</string>
 </resources>
