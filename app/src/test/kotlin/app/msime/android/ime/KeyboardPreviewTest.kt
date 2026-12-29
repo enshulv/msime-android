@@ -25,6 +25,7 @@ import app.msime.android.settings.SettingPage
 import app.msime.android.settings.SettingsActivity
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.ui.SettingsPreview
+import com.google.android.material.card.MaterialCardView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -178,6 +179,21 @@ class KeyboardPreviewTest {
     }
 
     @Test
+    fun theBottomLiftRaisesThePictureWhileHeld() {
+        open()
+        fun drawnHeight(): Int {
+            settle()
+            return preview().getChildAt(0).height
+        }
+        show(emptyMap())
+        val before = drawnHeight()
+        show(mapOf("android.keyboard_bottom_lift" to 60))
+        val raised = drawnHeight() - before
+        assertEquals(60 * screen.resources.displayMetrics.density, raised.toFloat(), 1f)
+        assertFalse(stored.contains("android.keyboard_bottom_lift"))
+    }
+
+    @Test
     fun everyOtherAppearanceChangeShowsOnceStored() {
         open()
         val changes = listOf<SharedPreferences.Editor.() -> Unit>(
@@ -223,6 +239,107 @@ class KeyboardPreviewTest {
         show(mapOf("keyboard_height_percent" to 25))
         settle()
         assertEquals(held, preview().height)
+    }
+
+    private fun dp(value: Float) = value * screen.resources.displayMetrics.density
+
+    private fun screenHeight() = screen.resources.displayMetrics.heightPixels
+
+    private fun keyboardBounds(): RectF {
+        val root = preview().getChildAt(0)
+        val left = root.translationX
+        val top = root.translationY
+        return RectF(left, top, left + root.width * root.scaleX, top + root.height * root.scaleY)
+    }
+
+    private fun assertKeyboardInsideCard() {
+        val keyboard = keyboardBounds()
+        assertTrue("$keyboard", keyboard.left >= dp(8f) - 1)
+        assertTrue("$keyboard", keyboard.right <= preview().width - dp(8f) + 1)
+        assertTrue("$keyboard", keyboard.top >= dp(8f) - 1)
+        assertTrue("$keyboard", keyboard.bottom <= preview().height - dp(8f) + 1)
+        assertEquals("$keyboard", keyboard.left, preview().width - keyboard.right, 1.5f)
+        assertEquals("$keyboard", keyboard.top, preview().height - keyboard.bottom, 1.5f)
+    }
+
+    private fun settleScreen() = settle(screen.resources.displayMetrics.widthPixels, screenHeight())
+
+    @Test
+    fun itIsACardLinedUpWithTheSettingsCardsBelow() {
+        open()
+        settleScreen()
+        val content = screen.findViewById<ViewGroup>(R.id.settings_content)
+        val card = descendants(content).filterIsInstance<MaterialCardView>().first()
+        val scroll = content.parent as ScrollView
+        assertNotNull(preview().background)
+        assertEquals(scroll.left + content.left + card.left, preview().left)
+        assertEquals(card.width, preview().width)
+        val toolbar = screen.findViewById<View>(R.id.toolbar)
+        assertTrue("${preview().top - toolbar.bottom}", preview().top - toolbar.bottom <= dp(8f))
+    }
+
+    @Test
+    fun theKeyboardSitsInTheMiddleOfTheCardAndFillsIt() {
+        open()
+        settleScreen()
+        assertKeyboardInsideCard()
+        assertTrue(preview().height <= screenHeight() / 3)
+        assertTrue("${keyboardBounds()} ${preview().height}", keyboardBounds().height() >= preview().height * 0.75f)
+    }
+
+    @Test
+    fun theKeyboardKeepsItsProportionsWhenItGrows() {
+        open()
+        settleScreen()
+        val before = keyboardBounds().let { it.height() / it.width() }
+        show(mapOf("keyboard_height_percent" to 45))
+        settleScreen()
+        val root = preview().getChildAt(0)
+        assertEquals(root.scaleX, root.scaleY, 0f)
+        assertTrue(keyboardBounds().let { it.height() / it.width() } > before)
+        assertKeyboardInsideCard()
+    }
+
+    @Test
+    fun theSmallestAndOneHandedKeyboardsStayInsideTheCard() {
+        stored.edit().putString("android.one_handed", "left").commit()
+        open()
+        settleScreen()
+        assertKeyboardInsideCard()
+        show(mapOf("keyboard_height_percent" to 25, "appearance.font_size" to 14))
+        settleScreen()
+        assertKeyboardInsideCard()
+    }
+
+    @Test
+    fun aLargeSystemFontStaysInsideTheCard() {
+        RuntimeEnvironment.setFontScale(2f)
+        open()
+        settleScreen()
+        assertKeyboardInsideCard()
+        assertTrue(preview().height <= screenHeight() / 3)
+    }
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land")
+    fun aSidewaysPhoneKeepsMostOfTheScreenForTheSettings() {
+        open()
+        settleScreen()
+        assertTrue(preview().height > 0)
+        assertTrue(preview().height <= screenHeight() / 3)
+        assertKeyboardInsideCard()
+        val scroll = screen.findViewById<View>(R.id.settings_scroll)
+        assertTrue("${scroll.height}", scroll.height >= screenHeight() * 0.45f)
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h533dp")
+    fun aSmallPhoneKeepsMostOfTheScreenForTheSettings() {
+        open()
+        settleScreen()
+        assertTrue(preview().height <= screenHeight() / 3)
+        val scroll = screen.findViewById<View>(R.id.settings_scroll)
+        assertTrue("${scroll.height}", scroll.height >= screenHeight() * 0.45f)
     }
 
     @Test
