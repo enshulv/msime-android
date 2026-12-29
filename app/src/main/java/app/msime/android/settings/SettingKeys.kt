@@ -267,6 +267,12 @@ object SettingKeys {
         fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
     }
 
+    object AndroidAutoCapitalize : BooleanSetting("android.auto_capitalize", false) {
+        const val KEY = "android.auto_capitalize"
+        const val STORAGE = "android.auto_capitalize"
+        const val DEFAULT = false
+    }
+
     object AndroidCandidateBarHeight : IntSetting("android.candidate_bar_height", 100) {
         const val KEY = "android.candidate_bar_height"
         const val STORAGE = "android.candidate_bar_height"
@@ -305,6 +311,12 @@ object SettingKeys {
         const val KEY = "android.clipboard_offer"
         const val STORAGE = "android.clipboard_offer"
         const val DEFAULT = true
+    }
+
+    object AndroidDoubleSpacePeriod : BooleanSetting("android.double_space_period", false) {
+        const val KEY = "android.double_space_period"
+        const val STORAGE = "android.double_space_period"
+        const val DEFAULT = false
     }
 
     object AndroidEngineScheme : IntSetting("", 0) {
@@ -597,6 +609,12 @@ object SettingKeys {
         const val KEY = "android.nine_key_english"
         const val STORAGE = "opt_nine_key_english"
         const val DEFAULT = true
+    }
+
+    object AndroidNineKeyMarks : StringSetting("android.nine_key_marks", "") {
+        const val KEY = "android.nine_key_marks"
+        const val STORAGE = "android.nine_key_marks"
+        const val DEFAULT = ""
     }
 
     object AndroidNineKeyPrecise : BooleanSetting("opt_nine_key_precise", false) {

@@ -123,6 +123,7 @@ class KeyDispatch(
 
             KeyAction.Retype -> if (!input.retype()) screen.openPanel(PanelTab.EMOJI)
         }
+        input.followShift()
     }
 
     override fun onRepeat(key: KeyboardLayouts.Key): Boolean {

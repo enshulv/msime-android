@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_sound_tone">Key tone</string>
+    <string name="key_sound_muted">Turn on key sound to hear it while typing</string>
+    <string name="packs_choose_sound">Choose tone</string>
+    <string name="nine_marks_title">Symbols beside the 9-key layout</string>
+    <string name="nine_marks_summary">Add, remove and reorder the symbols left of the 9-key layout</string>
+    <string name="nine_marks_hint">New symbol, up to 4 characters</string>
+    <string name="nine_marks_add">Add</string>
+    <string name="nine_marks_restore">Reset</string>
+    <string name="nine_marks_delete">Delete %1$s</string>
+    <string name="nine_marks_drag">Drag %1$s to reorder</string>
+    <string name="nine_marks_move_up">Move up</string>
+    <string name="nine_marks_move_down">Move down</string>
+    <string name="nine_marks_too_long">Up to 4 characters</string>
+    <string name="nine_marks_repeated">That symbol is already there</string>
+    <string name="nine_marks_full">Up to 20 symbols</string>
+    <string name="nine_marks_last">Keep at least one symbol</string>
+</resources>
