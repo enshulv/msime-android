@@ -9,19 +9,22 @@ import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.view.View
 import android.view.Window
+import android.view.WindowManager
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.WindowCompat
 import app.msime.android.R
 import app.msime.android.skin.opaque
 import app.msime.android.skin.paint.Backdrop
 import app.msime.android.skin.paint.SkinPhotos
 import app.msime.android.theme.ThemeManager
 
-class SkinSurfaces {
-    private var plainNavigationBar: Int? = null
+private const val LIGHT_SURFACE = 0.5
 
+class SkinSurfaces {
     fun apply(root: View, window: Window?) {
         val context = root.context
         val design = ThemeManager.keyboardSkin(context)
@@ -40,20 +43,17 @@ class SkinSurfaces {
             column.background = null
             frame.background = Backdrop(design, context.resources.displayMetrics.density)
         }
-        root.background = solid?.let { BottomPadding(root, it) }
-        navigationBar(window, solid)
+        root.background = BottomPadding(root, plain)
+        window?.let { navigationBar(it, plain) }
     }
 
-    private fun navigationBar(window: Window?, solid: Int?) {
-        val target = window ?: return
+    private fun navigationBar(window: Window, color: Int) {
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
         @Suppress("DEPRECATION")
-        if (solid != null) {
-            if (plainNavigationBar == null) plainNavigationBar = target.navigationBarColor
-            target.navigationBarColor = solid
-        } else {
-            plainNavigationBar?.let { target.navigationBarColor = it }
-            plainNavigationBar = null
-        }
+        window.navigationBarColor = color
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightNavigationBars =
+            ColorUtils.calculateLuminance(color) > LIGHT_SURFACE
     }
 }
 

@@ -165,7 +165,13 @@ std::vector<CandidateGroup> Lookup::find(const Query &query, const Reading &read
     case Reading::Kind::None: break;
     case Reading::Kind::Pinyin:
         if (!resources.dictionary) break;
-        return single(decode_quanpin(reading.input, pinyin(), options));
+        {
+            const auto landings = query.landings ? query.landings->under(reading.input) : std::vector<KeyLanding>{};
+            options.landings = &landings;
+            options.slips = &slips_;
+            options.kept_as_typed = query.kept_as_typed;
+            return single(decode_quanpin(reading.input, pinyin(), options));
+        }
     case Reading::Kind::Syllables:
         if (!resources.dictionary) break;
         if (!reading.spelled.empty()) {

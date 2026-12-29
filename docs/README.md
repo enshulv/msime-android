@@ -30,7 +30,7 @@
 | [features/japanese.md](features/japanese.md) | 日文输入 |
 | [features/english.md](features/english.md) | 英文输入 |
 | [features/local-modes.md](features/local-modes.md) | 本地快捷模式与日期时间 |
-| [features/unified-panel.md](features/unified-panel.md) | 表情、颜文字、符号、剪贴板、最近使用的统一面板 |
+| [features/unified-panel.md](features/unified-panel.md) | 表情、颜文字、符号、最近使用的统一面板与剪贴板面板 |
 | [features/mixed-candidates.md](features/mixed-candidates.md) | 候选混输与排位 |
 | [features/learning.md](features/learning.md) | 调频与用户词学习 |
 | [features/dictionary-management.md](features/dictionary-management.md) | 词库与数据管理 |

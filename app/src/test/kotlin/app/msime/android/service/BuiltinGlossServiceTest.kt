@@ -6,17 +6,12 @@ package app.msime.android.service
 
 import android.os.Looper
 import android.text.InputType
-import android.view.View
-import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
-import android.widget.TextView
-import app.msime.android.R
 import app.msime.android.core.AssetInstaller
 import app.msime.android.engine.Departure
 import app.msime.android.engine.leave
 import app.msime.android.ime.ShippedGlosses
 import app.msime.android.keyboard.KeyAction
-import app.msime.android.panels.PopupLayer
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -166,14 +161,6 @@ class BuiltinGlossServiceTest {
         english().settled("applauds", "喝彩")
     }
 
-    @Test
-    fun lookingAWordUpNeedsNoSwitch() {
-        val harness = chinese()
-        val menu = harness.longPress
-        val label = application.getString(R.string.candidate_look_up)
-        assertTrue(settling(true) { menu.items(harness.indexOf("书架"), "书架").any { it.label == label } })
-    }
-
     private fun part(owner: Any, name: String): Any =
         owner.javaClass.getDeclaredField(name).also { it.isAccessible = true }.get(owner)!!
 
@@ -187,17 +174,6 @@ class BuiltinGlossServiceTest {
 
     private fun ServiceHarness.settleAll() = repeat(10) { idle() }
 
-    private fun ServiceHarness.shownMenu(): List<String> {
-        val popup = keyPopup
-        val overlay = part(popup, "overlay") as ViewGroup
-        fun labels(view: View): List<String> = when (view) {
-            is TextView -> listOf(view.text.toString())
-            is ViewGroup -> (0 until view.childCount).flatMap { labels(view.getChildAt(it)) }
-            else -> emptyList()
-        }
-        return if (overlay is PopupLayer && overlay.isMenuOpen) labels(overlay) else emptyList()
-    }
-
     @Test
     fun noTableIsReadWhileEverySwitchIsOff() {
         val harness = chinese()
@@ -207,18 +183,6 @@ class BuiltinGlossServiceTest {
         harness.type("appl")
         harness.settleAll()
         assertEquals(emptyList<String>(), harness.openedTables())
-    }
-
-    @Test
-    fun theLongPressMenuOpensAtOnceAndGainsTheLookUpWhenItIsFound() {
-        val harness = chinese()
-        harness.settleAll()
-        val lookUp = application.getString(R.string.candidate_look_up)
-        val copy = application.getString(R.string.candidate_copy)
-        harness.longPress.show(harness.indexOf("书架"), "书架", harness.candidateStrip, 0, 0)
-        assertTrue(copy in harness.shownMenu())
-        assertFalse(lookUp in harness.shownMenu())
-        assertTrue(settling(true) { lookUp in harness.shownMenu() })
     }
 
     @Test

@@ -28,6 +28,8 @@ private const val PANEL_HEIGHT = 280
 private const val REACHABLE = 44
 private const val READABLE = 4.5
 
+private val CARD = ClipboardPanel.Card("甲", pinned = false, selected = false)
+
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h891dp-mdpi")
 class ReachableControlsTest {
@@ -66,18 +68,32 @@ class ReachableControlsTest {
 
     @Test
     fun theEmojiPanelTabsAndBottomKeysAreTallEnoughToTap() {
-        assertReachable(emojiPanel(), "最近使用", "表情", "人物", "ABC", "删除", "空格", "回车")
+        val panel = emojiPanel()
+        assertReachable(panel, "ABC", "删除")
+        for (name in listOf("最近使用", "表情", "人物")) {
+            val view = label(panel, name)
+            assertTrue("$name ${view.width}x${view.height}", view.height >= 40 && view.width >= REACHABLE)
+        }
     }
 
     @Test
-    fun theClipboardBottomKeysAndCollapseAreTallEnoughToTap() {
-        assertReachable(laidOut(ClipboardPanel(context)), "ABC", "删除", "空格", "回车", "收起", "清空")
+    fun theClipboardHeaderIsTallEnoughToTap() {
+        val panel = ClipboardPanel(context)
+        panel.show(
+            ClipboardPanel.Page(
+                ClipboardPanel.Tab.HISTORY,
+                ClipboardPanel.Content.Cards(listOf(CARD)),
+                manageable = true
+            )
+        )
+        assertReachable(laidOut(panel), "剪贴板", "常用语", "管理", "甲")
     }
 
     @Test
     fun theButtonThatTurnsTheClipboardOnIsNotCutAtALargeFont() {
         RuntimeEnvironment.setFontScale(1.3f)
-        val panel = ClipboardPanel(context).also { it.showOff(false) }
+        val panel = ClipboardPanel(context)
+        panel.show(ClipboardPanel.Page(ClipboardPanel.Tab.HISTORY, ClipboardPanel.Content.Off, manageable = false))
         laidOut(panel, 190)
         val button = label(panel, context.getString(R.string.clipboard_turn_on))
         val needed = button.layout.height + button.paddingTop + button.paddingBottom

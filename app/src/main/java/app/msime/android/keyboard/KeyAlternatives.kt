@@ -4,10 +4,10 @@
  */
 package app.msime.android.keyboard
 
-class KeyAlternatives(val labels: Array<String>, val action: (String) -> KeyAction) {
+class KeyAlternatives(val labels: Array<String>, val ranked: Boolean = false, val action: (String) -> KeyAction) {
     fun shownAs(face: (String) -> String): KeyAlternatives {
         val faces = labels.map(face)
-        return KeyAlternatives(faces.toTypedArray()) { chosen -> action(labels[faces.indexOf(chosen)]) }
+        return KeyAlternatives(faces.toTypedArray(), ranked) { chosen -> action(labels[faces.indexOf(chosen)]) }
     }
 
     companion object {
@@ -47,12 +47,12 @@ class KeyAlternatives(val labels: Array<String>, val action: (String) -> KeyActi
             )
             val offered = first + preset.filterNot { it in first }
             val companions = if (chinese) offered.mapNotNull(CHINESE_COMPANIONS::get) else emptyList()
-            return literals((offered + companions).toTypedArray())
+            return literals((offered + companions).toTypedArray(), ranked = true)
         }
 
-        private fun literals(preset: Array<String>?): KeyAlternatives? {
+        private fun literals(preset: Array<String>?, ranked: Boolean = false): KeyAlternatives? {
             if (preset == null || preset.isEmpty()) return null
-            return KeyAlternatives(preset) { KeyAction.Literal(it) }
+            return KeyAlternatives(preset, ranked) { KeyAction.Literal(it) }
         }
 
         private fun exactLetters(digit: Char): KeyAlternatives? {

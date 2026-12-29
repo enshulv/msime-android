@@ -10,7 +10,6 @@ import app.msime.android.R
 import app.msime.android.ime.Stroke
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.settings.ChineseScheme
-import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -171,13 +170,10 @@ class ZhuyinServiceTest {
     }
 
     @Test
-    fun aZhuyinCandidateMenuOffersNoSingleCharacters() {
-        settingsPreferences().edit().putBoolean(SettingKeys.InputWordToCharacter.STORAGE, true).commit()
+    fun aZhuyinCandidateMenuOffersNoFixedPlace() {
         val keyboard = ServiceHarness()
         keyboard.zhuyin("su3cl3")
         val labels = keyboard.longPress.items(1, keyboard.engine.candidates()[1].text).map { it.label }
-        val single = listOf(R.string.candidate_first_character, R.string.candidate_last_character)
-        assertFalse(labels.toString(), single.any { keyboard.service.getString(it) in labels })
-        assertTrue(labels.toString(), keyboard.service.getString(R.string.candidate_copy) in labels)
+        assertFalse(labels.toString(), keyboard.service.getString(R.string.candidate_fix_first) in labels)
     }
 }

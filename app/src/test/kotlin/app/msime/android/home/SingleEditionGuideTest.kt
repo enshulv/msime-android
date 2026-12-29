@@ -18,6 +18,8 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.w3c.dom.Element
 
+private const val IMPORT = "导入旧版数据"
+
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN")
 class SingleEditionGuideTest {
@@ -30,48 +32,63 @@ class SingleEditionGuideTest {
 
     private fun HomeActivity.guide(): String = screen().joinToString("\n")
 
-    @Test
-    fun nothingIsSaidWithoutAnOldEdition() {
-        assertFalse("去导入" in open().screen())
+    private fun HomeActivity.offered(): Boolean = IMPORT in screen()
+
+    private fun explained(): String {
+        val home = open()
+        home.tap(IMPORT)
+        return dialogText()
     }
 
     @Test
-    fun theGuideNamesTheInstalledEditionAndSaysHowToBringItsDataOver() {
+    fun nothingIsSaidWithoutAnOldEdition() {
+        assertFalse(open().offered())
+        selectThisKeyboard()
+        assertFalse(open().offered())
+    }
+
+    @Test
+    fun anOldEditionAddsOneLineAndTheExplanationWaitsBehindIt() {
         install("app.msime.android.wubi")
 
-        val screen = open()
+        for (ready in listOf(false, true)) {
+            if (ready) selectThisKeyboard()
+            val home = open()
 
-        assertTrue("去导入" in screen.screen())
-        assertTrue("知道了" in screen.screen())
-        assertTrue("五笔版" in screen.guide())
-        assertTrue("导出备份" in screen.guide())
-        assertTrue("卸载" in screen.guide())
-        assertFalse("学过的词带不过来" in screen.guide())
+            assertTrue(home.offered())
+            assertFalse("导出备份" in home.guide())
+
+            home.tap(IMPORT)
+            val words = dialogText()
+            assertTrue(words, "五笔版" in words && "导出备份" in words && "卸载" in words)
+            assertFalse(words, "学过的词带不过来" in words)
+        }
     }
 
     @Test
     fun aJapaneseEditionIsToldThatLearnedWordsStayBehind() {
         install("app.msime.android.japanese")
 
-        assertTrue("学过的词带不过来" in open().guide())
+        assertTrue("学过的词带不过来" in explained())
     }
 
     @Test
     fun aVietnameseEditionIsToldThereIsNoSuchLanguageHere() {
         install("app.msime.android.vietnamese")
 
-        assertTrue("本应用没有这种语言" in open().guide())
+        assertTrue("本应用没有这种语言" in explained())
     }
 
     @Test
     fun aClosedGuideStaysClosed() {
         install("app.msime.android.wubi")
-        val screen = open()
+        val home = open()
+        home.tap(IMPORT)
 
-        screen.tap("知道了")
+        decline()
 
-        assertFalse("去导入" in screen.screen())
-        assertFalse("去导入" in open().screen())
+        assertFalse(home.offered())
+        assertFalse(open().offered())
     }
 
     @Test
@@ -80,24 +97,25 @@ class SingleEditionGuideTest {
         install("app.msime.android.zhuyin")
         upgradeRecords(app).markEditionImported(ReleasedEdition.WUBI)
 
-        val screen = open()
+        val words = explained()
 
-        assertTrue("注音版" in screen.guide())
-        assertFalse("五笔版" in screen.guide())
+        assertTrue(words, "注音版" in words)
+        assertFalse(words, "五笔版" in words)
 
         upgradeRecords(app).markEditionImported(ReleasedEdition.ZHUYIN)
 
-        assertFalse("去导入" in open().screen())
+        assertFalse(open().offered())
     }
 
     @Test
-    fun theImportButtonOpensTheOldDataPage() {
+    fun goingOnFromTheExplanationOpensTheOldDataPage() {
         install("app.msime.android.pinyin")
-        val screen = open()
+        val home = open()
+        home.tap(IMPORT)
 
-        screen.tap("去导入")
+        confirm()
 
-        val intent = shadowOf(screen).nextStartedActivity
+        val intent = shadowOf(home).nextStartedActivity
         assertEquals(app.packageName, intent.`package`)
         assertEquals(
             "app.msime.android.ime.ReleasedDataActivity",

@@ -17,7 +17,7 @@ anqr [anqr|anqr] 7 404c6e20338b48a0 ~ 安全/quanpin/anquan/4 ~ 按/quanpin/an/2
 anq [anq|anq] 32 4330f2eaca04c3bb ~ 安全/prefix/anq/3 ~ 安全性/prefix/anq/3 ~ 安全的/prefix/anq/3 ~ 安全感/prefix/anq/3 ~ 安全问题/prefix/anq/3 ~ 安崎/prefix/anq/3 ~ 安全带/prefix/anq/3 ~ 安全座椅/prefix/anq/3
 ulpb [ulpb|ulpb] 7 38d1895f827f452f ~ 双品/sentence//4 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
 ulp [ulp|ulp] 10 c5b27172dd3a36f2 ~ 双排/prefix/shuangp/3 ~ 双拼饭/prefix/shuangp/3 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
-lvse [lvse|lvse] 9 b20528261092d5e4 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 🟢/emoji//4 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
+lvse [lvse|lvse] 8 0381e6e5e2e45397 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 🟢/emoji//4 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
 lvs [lvs|lvs] 32 e4ff3e2d4c06e5d0 ~ 绿色/prefix/lvs/3 ~ 律师/prefix/lvs/3 ~ 绿色的/prefix/lvs/3 ~ 律师事务/prefix/lvs/3 ~ 律所/prefix/lvs/3 ~ 绿树/prefix/lvs/3 ~ 绿色能源/prefix/lvs/3 ~ 旅社/prefix/lvs/3
 erqp [erqp|erqp] 7 f923e9e13a6f3b6b ~ 而且/quanpin/erqie/4 ~ 而/quanpin/er/2 ~ 儿/quanpin/er/2 ~ 二/quanpin/er/2 ~ 贰/quanpin/er/2 ~ 尔/quanpin/er/2 ~ 耳/quanpin/er/2
 erq [erq|erq] 32 53faac6bc3b6e1be ~ 而且/prefix/erq/3 ~ 而且是/prefix/erq/3 ~ 而且还/prefix/erq/3 ~ 而且在/prefix/erq/3 ~ 而去/prefix/erq/3 ~ 而且这个/prefix/erq/3 ~ 而且也/prefix/erq/3 ~ 而且还是/prefix/erq/3
@@ -49,11 +49,11 @@ uv [uv|uv] 17 107ad8fa35d008b8 ~ 谁/quanpin/shui/2 ~ 水/quanpin/shui/2 ~ 睡/q
 nihcu [nihcu|nihcu] 12 8ee907afd96bba60 ~ 你好是/prefix/nihaosh/5 ~ 你好/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2
 ## type uijp
 u [u|u] 25 c2150a7681201df9 ~ 是/prefix/sh/1 ~ 上/prefix/sh/1 ~ 说/prefix/sh/1 ~ 时间/prefix/sh/1 ~ 甚至/prefix/sh/1 ~ 使用/prefix/sh/1 ~ 数据/prefix/sh/1 ~ 设计/prefix/sh/1
-i [ui|ui] 34 7d480859f6dd5355 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ ⑩/symbol//2 ~ UI/english//2 ~ 💩/emoji//2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2
+i [ui|ui] 31 560e3d5dd80d9181 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ ⑩/symbol//2 ~ UI/english//2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2
 j [uij|uij] 32 0d6463fd77a7a11a ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
 p [uijp|uijp] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
 < [uij|uij] 32 0d6463fd77a7a11a ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
-< [ui|ui] 34 7d480859f6dd5355 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ ⑩/symbol//2 ~ UI/english//2 ~ 💩/emoji//2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2
+< [ui|ui] 31 560e3d5dd80d9181 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ ⑩/symbol//2 ~ UI/english//2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2
 < [u|u] 25 c2150a7681201df9 ~ 是/prefix/sh/1 ~ 上/prefix/sh/1 ~ 说/prefix/sh/1 ~ 时间/prefix/sh/1 ~ 甚至/prefix/sh/1 ~ 使用/prefix/sh/1 ~ 数据/prefix/sh/1 ~ 设计/prefix/sh/1
 < [|] 0 14650fb0739d0383
 <empty 0
@@ -118,7 +118,7 @@ anqr [anqr|anqr] 7 404c6e20338b48a0 ~ 安全/quanpin/anquan/4 ~ 按/quanpin/an/2
 anq [anq|anq] 32 4330f2eaca04c3bb ~ 安全/prefix/anq/3 ~ 安全性/prefix/anq/3 ~ 安全的/prefix/anq/3 ~ 安全感/prefix/anq/3 ~ 安全问题/prefix/anq/3 ~ 安崎/prefix/anq/3 ~ 安全带/prefix/anq/3 ~ 安全座椅/prefix/anq/3
 udpn [udpn|udpn] 7 38d1895f827f452f ~ 双品/sentence//4 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
 udp [udp|udp] 12 94a86a43218a0b3a ~ 双排/prefix/shuangp/3 ~ UDP/english//3 ~ 双拼饭/prefix/shuangp/3 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ U盾/latin//3 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2
-lvse [lvse|lvse] 9 b20528261092d5e4 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 🟢/emoji//4 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
+lvse [lvse|lvse] 8 0381e6e5e2e45397 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 🟢/emoji//4 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
 lvs [lvs|lvs] 32 e4ff3e2d4c06e5d0 ~ 绿色/prefix/lvs/3 ~ 律师/prefix/lvs/3 ~ 绿色的/prefix/lvs/3 ~ 律师事务/prefix/lvs/3 ~ 律所/prefix/lvs/3 ~ 绿树/prefix/lvs/3 ~ 绿色能源/prefix/lvs/3 ~ 旅社/prefix/lvs/3
 erqx [erqx|erqx] 7 f923e9e13a6f3b6b ~ 而且/quanpin/erqie/4 ~ 而/quanpin/er/2 ~ 儿/quanpin/er/2 ~ 二/quanpin/er/2 ~ 贰/quanpin/er/2 ~ 尔/quanpin/er/2 ~ 耳/quanpin/er/2
 erq [erq|erq] 32 53faac6bc3b6e1be ~ 而且/prefix/erq/3 ~ 而且是/prefix/erq/3 ~ 而且还/prefix/erq/3 ~ 而且在/prefix/erq/3 ~ 而去/prefix/erq/3 ~ 而且这个/prefix/erq/3 ~ 而且也/prefix/erq/3 ~ 而且还是/prefix/erq/3
@@ -150,11 +150,11 @@ uv [uv|uv] 17 107ad8fa35d008b8 ~ 谁/quanpin/shui/2 ~ 水/quanpin/shui/2 ~ 睡/q
 nihku [nihku|nihku] 12 511637e7d8e72938 ~ 你好是/prefix/nihaosh/5 ~ 你好/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2
 ## type uijx
 u [u|u] 25 c2150a7681201df9 ~ 是/prefix/sh/1 ~ 上/prefix/sh/1 ~ 说/prefix/sh/1 ~ 时间/prefix/sh/1 ~ 甚至/prefix/sh/1 ~ 使用/prefix/sh/1 ~ 数据/prefix/sh/1 ~ 设计/prefix/sh/1
-i [ui|ui] 34 7d480859f6dd5355 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ ⑩/symbol//2 ~ UI/english//2 ~ 💩/emoji//2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2
+i [ui|ui] 31 560e3d5dd80d9181 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ ⑩/symbol//2 ~ UI/english//2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2
 j [uij|uij] 32 0d6463fd77a7a11a ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
 x [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
 < [uij|uij] 32 0d6463fd77a7a11a ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
-< [ui|ui] 34 7d480859f6dd5355 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ ⑩/symbol//2 ~ UI/english//2 ~ 💩/emoji//2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2
+< [ui|ui] 31 560e3d5dd80d9181 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ ⑩/symbol//2 ~ UI/english//2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2
 < [u|u] 25 c2150a7681201df9 ~ 是/prefix/sh/1 ~ 上/prefix/sh/1 ~ 说/prefix/sh/1 ~ 时间/prefix/sh/1 ~ 甚至/prefix/sh/1 ~ 使用/prefix/sh/1 ~ 数据/prefix/sh/1 ~ 设计/prefix/sh/1
 < [|] 0 14650fb0739d0383
 <empty 0
@@ -219,7 +219,7 @@ anqt [anqt|anqt] 7 404c6e20338b48a0 ~ 安全/quanpin/anquan/4 ~ 按/quanpin/an/2
 anq [anq|anq] 32 4330f2eaca04c3bb ~ 安全/prefix/anq/3 ~ 安全性/prefix/anq/3 ~ 安全的/prefix/anq/3 ~ 安全感/prefix/anq/3 ~ 安全问题/prefix/anq/3 ~ 安崎/prefix/anq/3 ~ 安全带/prefix/anq/3 ~ 安全座椅/prefix/anq/3
 expc [expc|expc] 7 38d1895f827f452f ~ 双品/sentence//4 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
 exp [exp|exp] 11 5acb328b9093981e ~ 双排/prefix/shuangp/3 ~ exp/english//3 ~ 双拼饭/prefix/shuangp/3 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2
-lvse [lvse|lvse] 9 b20528261092d5e4 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 🟢/emoji//4 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
+lvse [lvse|lvse] 8 0381e6e5e2e45397 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 🟢/emoji//4 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
 lvs [lvs|lvs] 32 e4ff3e2d4c06e5d0 ~ 绿色/prefix/lvs/3 ~ 律师/prefix/lvs/3 ~ 绿色的/prefix/lvs/3 ~ 律师事务/prefix/lvs/3 ~ 律所/prefix/lvs/3 ~ 绿树/prefix/lvs/3 ~ 绿色能源/prefix/lvs/3 ~ 旅社/prefix/lvs/3
 erqr [erqr|erqr] 7 f923e9e13a6f3b6b ~ 而且/quanpin/erqie/4 ~ 而/quanpin/er/2 ~ 儿/quanpin/er/2 ~ 二/quanpin/er/2 ~ 贰/quanpin/er/2 ~ 尔/quanpin/er/2 ~ 耳/quanpin/er/2
 erq [erq|erq] 32 53faac6bc3b6e1be ~ 而且/prefix/erq/3 ~ 而且是/prefix/erq/3 ~ 而且还/prefix/erq/3 ~ 而且在/prefix/erq/3 ~ 而去/prefix/erq/3 ~ 而且这个/prefix/erq/3 ~ 而且也/prefix/erq/3 ~ 而且还是/prefix/erq/3
@@ -251,11 +251,11 @@ uv [uv|uv] 1 1918017e181dfa54 ~ uv/raw//2
 nihde [nihde|nihde] 12 c83eefbcd3960a97 ~ 你好是/prefix/nihaosh/5 ~ 你好/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2
 ## type eijr
 e [e|e] 25 7f90b9a9bf8641ca ~ 而/quanpin/er/1 ~ 嗯/quanpin/en/1 ~ 儿/quanpin/er/1 ~ 二/quanpin/er/1 ~ 恩/quanpin/en/1 ~ 摁/quanpin/en/1 ~ 贰/quanpin/er/1 ~ 尔/quanpin/er/1
-i [ei|ei] 33 2c50349c6f412405 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ 💩/emoji//2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2
+i [ei|ei] 30 68a8ae5dc9853811 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2 ~ 式/quanpin/shi/2
 j [eij|eij] 32 0d6463fd77a7a11a ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
 r [eijr|eijr] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
 < [eij|eij] 32 0d6463fd77a7a11a ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
-< [ei|ei] 33 2c50349c6f412405 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ 💩/emoji//2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2
+< [ei|ei] 30 68a8ae5dc9853811 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2 ~ 式/quanpin/shi/2
 < [e|e] 25 7f90b9a9bf8641ca ~ 而/quanpin/er/1 ~ 嗯/quanpin/en/1 ~ 儿/quanpin/er/1 ~ 二/quanpin/er/1 ~ 恩/quanpin/en/1 ~ 摁/quanpin/en/1 ~ 贰/quanpin/er/1 ~ 尔/quanpin/er/1
 < [|] 0 14650fb0739d0383
 <empty 0
@@ -320,7 +320,7 @@ ojqr [ojqr|ojqr] 7 404c6e20338b48a0 ~ 安全/quanpin/anquan/4 ~ 按/quanpin/an/2
 ojq [ojq|ojq] 32 4330f2eaca04c3bb ~ 安全/prefix/anq/3 ~ 安全性/prefix/anq/3 ~ 安全的/prefix/anq/3 ~ 安全感/prefix/anq/3 ~ 安全问题/prefix/anq/3 ~ 安崎/prefix/anq/3 ~ 安全带/prefix/anq/3 ~ 安全座椅/prefix/anq/3
 udpn [udpn|udpn] 7 38d1895f827f452f ~ 双品/sentence//4 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
 udp [udp|udp] 12 94a86a43218a0b3a ~ 双排/prefix/shuangp/3 ~ UDP/english//3 ~ 双拼饭/prefix/shuangp/3 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ U盾/latin//3 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2
-lyse [lyse|lyse] 9 b20528261092d5e4 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 🟢/emoji//4 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
+lyse [lyse|lyse] 8 0381e6e5e2e45397 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 🟢/emoji//4 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
 lys [lys|lys] 32 e4ff3e2d4c06e5d0 ~ 绿色/prefix/lvs/3 ~ 律师/prefix/lvs/3 ~ 绿色的/prefix/lvs/3 ~ 律师事务/prefix/lvs/3 ~ 律所/prefix/lvs/3 ~ 绿树/prefix/lvs/3 ~ 绿色能源/prefix/lvs/3 ~ 旅社/prefix/lvs/3
 orqx [orqx|orqx] 7 f923e9e13a6f3b6b ~ 而且/quanpin/erqie/4 ~ 而/quanpin/er/2 ~ 儿/quanpin/er/2 ~ 二/quanpin/er/2 ~ 贰/quanpin/er/2 ~ 尔/quanpin/er/2 ~ 耳/quanpin/er/2
 orq [orq|orq] 32 53faac6bc3b6e1be ~ 而且/prefix/erq/3 ~ 而且是/prefix/erq/3 ~ 而且还/prefix/erq/3 ~ 而且在/prefix/erq/3 ~ 而去/prefix/erq/3 ~ 而且这个/prefix/erq/3 ~ 而且也/prefix/erq/3 ~ 而且还是/prefix/erq/3
@@ -352,11 +352,11 @@ uv [uv|uv] 17 107ad8fa35d008b8 ~ 谁/quanpin/shui/2 ~ 水/quanpin/shui/2 ~ 睡/q
 nihku [nihku|nihku] 12 511637e7d8e72938 ~ 你好是/prefix/nihaosh/5 ~ 你好/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2
 ## type uijx
 u [u|u] 25 c2150a7681201df9 ~ 是/prefix/sh/1 ~ 上/prefix/sh/1 ~ 说/prefix/sh/1 ~ 时间/prefix/sh/1 ~ 甚至/prefix/sh/1 ~ 使用/prefix/sh/1 ~ 数据/prefix/sh/1 ~ 设计/prefix/sh/1
-i [ui|ui] 34 7d480859f6dd5355 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ ⑩/symbol//2 ~ UI/english//2 ~ 💩/emoji//2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2
+i [ui|ui] 31 560e3d5dd80d9181 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ ⑩/symbol//2 ~ UI/english//2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2
 j [uij|uij] 32 0d6463fd77a7a11a ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
 x [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
 < [uij|uij] 32 0d6463fd77a7a11a ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
-< [ui|ui] 34 7d480859f6dd5355 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ ⑩/symbol//2 ~ UI/english//2 ~ 💩/emoji//2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2
+< [ui|ui] 31 560e3d5dd80d9181 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ ⑩/symbol//2 ~ UI/english//2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2
 < [u|u] 25 c2150a7681201df9 ~ 是/prefix/sh/1 ~ 上/prefix/sh/1 ~ 说/prefix/sh/1 ~ 时间/prefix/sh/1 ~ 甚至/prefix/sh/1 ~ 使用/prefix/sh/1 ~ 数据/prefix/sh/1 ~ 设计/prefix/sh/1
 < [|] 0 14650fb0739d0383
 <empty 0
@@ -421,7 +421,7 @@ ojqr [ojqr|ojqr] 7 404c6e20338b48a0 ~ 安全/quanpin/anquan/4 ~ 按/quanpin/an/2
 ojq [ojq|ojq] 32 4330f2eaca04c3bb ~ 安全/prefix/anq/3 ~ 安全性/prefix/anq/3 ~ 安全的/prefix/anq/3 ~ 安全感/prefix/anq/3 ~ 安全问题/prefix/anq/3 ~ 安崎/prefix/anq/3 ~ 安全带/prefix/anq/3 ~ 安全座椅/prefix/anq/3
 udpn [udpn|udpn] 7 38d1895f827f452f ~ 双品/sentence//4 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
 udp [udp|udp] 12 94a86a43218a0b3a ~ 双排/prefix/shuangp/3 ~ UDP/english//3 ~ 双拼饭/prefix/shuangp/3 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ U盾/latin//3 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2
-lyse [lyse|lyse] 9 b20528261092d5e4 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 🟢/emoji//4 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
+lyse [lyse|lyse] 8 0381e6e5e2e45397 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 🟢/emoji//4 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
 lys [lys|lys] 32 e4ff3e2d4c06e5d0 ~ 绿色/prefix/lvs/3 ~ 律师/prefix/lvs/3 ~ 绿色的/prefix/lvs/3 ~ 律师事务/prefix/lvs/3 ~ 律所/prefix/lvs/3 ~ 绿树/prefix/lvs/3 ~ 绿色能源/prefix/lvs/3 ~ 旅社/prefix/lvs/3
 orqx [orqx|orqx] 7 f923e9e13a6f3b6b ~ 而且/quanpin/erqie/4 ~ 而/quanpin/er/2 ~ 儿/quanpin/er/2 ~ 二/quanpin/er/2 ~ 贰/quanpin/er/2 ~ 尔/quanpin/er/2 ~ 耳/quanpin/er/2
 orq [orq|orq] 32 53faac6bc3b6e1be ~ 而且/prefix/erq/3 ~ 而且是/prefix/erq/3 ~ 而且还/prefix/erq/3 ~ 而且在/prefix/erq/3 ~ 而去/prefix/erq/3 ~ 而且这个/prefix/erq/3 ~ 而且也/prefix/erq/3 ~ 而且还是/prefix/erq/3
@@ -453,11 +453,11 @@ uv [uv|uv] 17 107ad8fa35d008b8 ~ 谁/quanpin/shui/2 ~ 水/quanpin/shui/2 ~ 睡/q
 nihku [nihku|nihku] 12 511637e7d8e72938 ~ 你好是/prefix/nihaosh/5 ~ 你好/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2
 ## type uijx
 u [u|u] 25 c2150a7681201df9 ~ 是/prefix/sh/1 ~ 上/prefix/sh/1 ~ 说/prefix/sh/1 ~ 时间/prefix/sh/1 ~ 甚至/prefix/sh/1 ~ 使用/prefix/sh/1 ~ 数据/prefix/sh/1 ~ 设计/prefix/sh/1
-i [ui|ui] 34 7d480859f6dd5355 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ ⑩/symbol//2 ~ UI/english//2 ~ 💩/emoji//2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2
+i [ui|ui] 31 560e3d5dd80d9181 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ ⑩/symbol//2 ~ UI/english//2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2
 j [uij|uij] 32 0d6463fd77a7a11a ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
 x [uijx|uijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
 < [uij|uij] 32 0d6463fd77a7a11a ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
-< [ui|ui] 34 7d480859f6dd5355 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ ⑩/symbol//2 ~ UI/english//2 ~ 💩/emoji//2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2
+< [ui|ui] 31 560e3d5dd80d9181 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ ⑩/symbol//2 ~ UI/english//2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2
 < [u|u] 25 c2150a7681201df9 ~ 是/prefix/sh/1 ~ 上/prefix/sh/1 ~ 说/prefix/sh/1 ~ 时间/prefix/sh/1 ~ 甚至/prefix/sh/1 ~ 使用/prefix/sh/1 ~ 数据/prefix/sh/1 ~ 设计/prefix/sh/1
 < [|] 0 14650fb0739d0383
 <empty 0
@@ -522,7 +522,7 @@ orql [orql|orql] 7 404c6e20338b48a0 ~ 安全/quanpin/anquan/4 ~ 按/quanpin/an/2
 orq [orq|orq] 32 4330f2eaca04c3bb ~ 安全/prefix/anq/3 ~ 安全性/prefix/anq/3 ~ 安全的/prefix/anq/3 ~ 安全感/prefix/anq/3 ~ 安全问题/prefix/anq/3 ~ 安崎/prefix/anq/3 ~ 安全带/prefix/anq/3 ~ 安全座椅/prefix/anq/3
 igpy [igpy|igpy] 7 38d1895f827f452f ~ 双品/sentence//4 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
 igp [igp|igp] 10 c5b27172dd3a36f2 ~ 双排/prefix/shuangp/3 ~ 双拼饭/prefix/shuangp/3 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
-lvse [lvse|lvse] 9 b20528261092d5e4 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 🟢/emoji//4 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
+lvse [lvse|lvse] 8 0381e6e5e2e45397 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 🟢/emoji//4 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
 lvs [lvs|lvs] 32 e4ff3e2d4c06e5d0 ~ 绿色/prefix/lvs/3 ~ 律师/prefix/lvs/3 ~ 绿色的/prefix/lvs/3 ~ 律师事务/prefix/lvs/3 ~ 律所/prefix/lvs/3 ~ 绿树/prefix/lvs/3 ~ 绿色能源/prefix/lvs/3 ~ 旅社/prefix/lvs/3
 ojqd [ojqd|ojqd] 7 f923e9e13a6f3b6b ~ 而且/quanpin/erqie/4 ~ 而/quanpin/er/2 ~ 儿/quanpin/er/2 ~ 二/quanpin/er/2 ~ 贰/quanpin/er/2 ~ 尔/quanpin/er/2 ~ 耳/quanpin/er/2
 ojq [ojq|ojq] 32 53faac6bc3b6e1be ~ 而且/prefix/erq/3 ~ 而且是/prefix/erq/3 ~ 而且还/prefix/erq/3 ~ 而且在/prefix/erq/3 ~ 而去/prefix/erq/3 ~ 而且这个/prefix/erq/3 ~ 而且也/prefix/erq/3 ~ 而且还是/prefix/erq/3
@@ -554,11 +554,11 @@ uv [uv|uv] 1 1918017e181dfa54 ~ uv/raw//2
 nihqi [nihqi|nihqi] 12 1fee903e78aadafe ~ 你好是/prefix/nihaosh/5 ~ 你好/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2
 ## type iijd
 i [i|i] 25 a62de3102fc7582d ~ 是/prefix/sh/1 ~ 上/prefix/sh/1 ~ 说/prefix/sh/1 ~ 时间/prefix/sh/1 ~ 甚至/prefix/sh/1 ~ 使用/prefix/sh/1 ~ 数据/prefix/sh/1 ~ 设计/prefix/sh/1
-i [ii|ii] 33 f2f7bc130486dcc1 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ ⑩/symbol//2 ~ 💩/emoji//2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2
+i [ii|ii] 30 559d765f2cfa00e5 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ ⑩/symbol//2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2
 j [iij|iij] 32 0d6463fd77a7a11a ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
 d [iijd|iijd] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
 < [iij|iij] 32 0d6463fd77a7a11a ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
-< [ii|ii] 33 f2f7bc130486dcc1 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ ⑩/symbol//2 ~ 💩/emoji//2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2
+< [ii|ii] 30 559d765f2cfa00e5 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ ⑩/symbol//2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2
 < [i|i] 25 a62de3102fc7582d ~ 是/prefix/sh/1 ~ 上/prefix/sh/1 ~ 说/prefix/sh/1 ~ 时间/prefix/sh/1 ~ 甚至/prefix/sh/1 ~ 使用/prefix/sh/1 ~ 数据/prefix/sh/1 ~ 设计/prefix/sh/1
 < [|] 0 14650fb0739d0383
 <empty 0
@@ -623,7 +623,7 @@ ojqp [ojqp|ojqp] 7 404c6e20338b48a0 ~ 安全/quanpin/anquan/4 ~ 按/quanpin/an/2
 ojq [ojq|ojq] 32 4330f2eaca04c3bb ~ 安全/prefix/anq/3 ~ 安全性/prefix/anq/3 ~ 安全的/prefix/anq/3 ~ 安全感/prefix/anq/3 ~ 安全问题/prefix/anq/3 ~ 安崎/prefix/anq/3 ~ 安全带/prefix/anq/3 ~ 安全座椅/prefix/anq/3
 vtpc [vtpc|vtpc] 7 38d1895f827f452f ~ 双品/sentence//4 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
 vtp [vtp|vtp] 10 c5b27172dd3a36f2 ~ 双排/prefix/shuangp/3 ~ 双拼饭/prefix/shuangp/3 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
-lvse [lvse|lvse] 9 b20528261092d5e4 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 🟢/emoji//4 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
+lvse [lvse|lvse] 8 0381e6e5e2e45397 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 🟢/emoji//4 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
 lvs [lvs|lvs] 32 e4ff3e2d4c06e5d0 ~ 绿色/prefix/lvs/3 ~ 律师/prefix/lvs/3 ~ 绿色的/prefix/lvs/3 ~ 律师事务/prefix/lvs/3 ~ 律所/prefix/lvs/3 ~ 绿树/prefix/lvs/3 ~ 绿色能源/prefix/lvs/3 ~ 旅社/prefix/lvs/3
 orqx [orqx|orqx] 7 f923e9e13a6f3b6b ~ 而且/quanpin/erqie/4 ~ 而/quanpin/er/2 ~ 儿/quanpin/er/2 ~ 二/quanpin/er/2 ~ 贰/quanpin/er/2 ~ 尔/quanpin/er/2 ~ 耳/quanpin/er/2
 orq [orq|orq] 32 53faac6bc3b6e1be ~ 而且/prefix/erq/3 ~ 而且是/prefix/erq/3 ~ 而且还/prefix/erq/3 ~ 而且在/prefix/erq/3 ~ 而去/prefix/erq/3 ~ 而且这个/prefix/erq/3 ~ 而且也/prefix/erq/3 ~ 而且还是/prefix/erq/3
@@ -648,18 +648,18 @@ a [a|a] 25 cef520622e40125e ~ 这个/prefix/zh/1 ~ 中/prefix/zh/1 ~ 这/prefix/
 b [b|b] 25 e50cca421a33cddd ~ 把/prefix/b/1 ~ 吧/prefix/b/1 ~ 被/prefix/b/1 ~ 比如/prefix/b/1 ~ 爸/prefix/b/1 ~ 不是/prefix/b/1 ~ 不过/prefix/b/1 ~ 比/prefix/b/1
 e [e|e] 25 04767df618bdffc3 ~ 产品/prefix/ch/1 ~ 除了/prefix/ch/1 ~ 成为/prefix/ch/1 ~ 出现/prefix/ch/1 ~ 产生/prefix/ch/1 ~ 出来/prefix/ch/1 ~ 超过/prefix/ch/1 ~ 吃/prefix/ch/1
 o [o|o] 24 cb397f06735de7ab ~ 哦/prefix/o/1 ~ 欧洲/prefix/o/1 ~ 偶尔/prefix/o/1 ~ 欧美/prefix/o/1 ~ 偶像/prefix/o/1 ~ 欧元/prefix/o/1 ~ 欧冠/prefix/o/1 ~ 偶然/prefix/o/1
-bz [bz|bz] 28 f2773a510a65c458 ~ 表/quanpin/biao/2 ~ 标/quanpin/biao/2 ~ 飙/quanpin/biao/2 ~ 彪/quanpin/biao/2 ~ 镖/quanpin/biao/2 ~ ⌚/emoji//2 ~ 婊/quanpin/biao/2 ~ 裱/quanpin/biao/2
+bz [bz|bz] 27 56446458ec68f42a ~ 表/quanpin/biao/2 ~ 标/quanpin/biao/2 ~ 飙/quanpin/biao/2 ~ 彪/quanpin/biao/2 ~ 镖/quanpin/biao/2 ~ 婊/quanpin/biao/2 ~ 裱/quanpin/biao/2 ~ 飚/quanpin/biao/2
 bzu [bzu|bzu] 9 394c4f67989a8383 ~ 表/quanpin/biao/2 ~ 标/quanpin/biao/2 ~ 飙/quanpin/biao/2 ~ 彪/quanpin/biao/2 ~ 镖/quanpin/biao/2 ~ B组/latin//3 ~ 婊/quanpin/biao/2 ~ 裱/quanpin/biao/2
 nihkbz [nihkbz|nihkbz] 11 90aa264447394dd6 ~ 你好表/sentence//6 ~ 你好/quanpin/nihao/4 ~ 你号/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2
 uv [uv|uv] 1 1918017e181dfa54 ~ uv/raw//2
 nihkv [nihkv|nihkv] 12 5ccb3c1f2c6d3479 ~ 你好是/prefix/nihaosh/5 ~ 你好/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2
 ## type vijx
 v [v|v] 25 dfe597f0b8e7ef28 ~ 是/prefix/sh/1 ~ 上/prefix/sh/1 ~ 说/prefix/sh/1 ~ 时间/prefix/sh/1 ~ 甚至/prefix/sh/1 ~ 使用/prefix/sh/1 ~ 数据/prefix/sh/1 ~ 设计/prefix/sh/1
-i [vi|vi] 33 f2f7bc130486dcc1 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ ⑩/symbol//2 ~ 💩/emoji//2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2
+i [vi|vi] 30 559d765f2cfa00e5 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ ⑩/symbol//2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2
 j [vij|vij] 32 0d6463fd77a7a11a ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
 x [vijx|vijx] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
 < [vij|vij] 32 0d6463fd77a7a11a ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
-< [vi|vi] 33 f2f7bc130486dcc1 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ ⑩/symbol//2 ~ 💩/emoji//2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2
+< [vi|vi] 30 559d765f2cfa00e5 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ ⑩/symbol//2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2
 < [v|v] 25 dfe597f0b8e7ef28 ~ 是/prefix/sh/1 ~ 上/prefix/sh/1 ~ 说/prefix/sh/1 ~ 时间/prefix/sh/1 ~ 甚至/prefix/sh/1 ~ 使用/prefix/sh/1 ~ 数据/prefix/sh/1 ~ 设计/prefix/sh/1
 < [|] 0 14650fb0739d0383
 <empty 0
@@ -724,7 +724,7 @@ afqw [afqw|afqw] 7 404c6e20338b48a0 ~ 安全/quanpin/anquan/4 ~ 按/quanpin/an/2
 afq [afq|afq] 32 4330f2eaca04c3bb ~ 安全/prefix/anq/3 ~ 安全性/prefix/anq/3 ~ 安全的/prefix/anq/3 ~ 安全感/prefix/anq/3 ~ 安全问题/prefix/anq/3 ~ 安崎/prefix/anq/3 ~ 安全带/prefix/anq/3 ~ 安全座椅/prefix/anq/3
 unpl [unpl|unpl] 7 38d1895f827f452f ~ 双品/sentence//4 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
 unp [unp|unp] 10 c5b27172dd3a36f2 ~ 双排/prefix/shuangp/3 ~ 双拼饭/prefix/shuangp/3 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
-lvse [lvse|lvse] 9 b20528261092d5e4 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 🟢/emoji//4 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
+lvse [lvse|lvse] 8 0381e6e5e2e45397 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 🟢/emoji//4 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
 lvs [lvs|lvs] 32 e4ff3e2d4c06e5d0 ~ 绿色/prefix/lvs/3 ~ 律师/prefix/lvs/3 ~ 绿色的/prefix/lvs/3 ~ 律师事务/prefix/lvs/3 ~ 律所/prefix/lvs/3 ~ 绿树/prefix/lvs/3 ~ 绿色能源/prefix/lvs/3 ~ 旅社/prefix/lvs/3
 alqt [alqt|alqt] 7 f923e9e13a6f3b6b ~ 而且/quanpin/erqie/4 ~ 而/quanpin/er/2 ~ 儿/quanpin/er/2 ~ 二/quanpin/er/2 ~ 贰/quanpin/er/2 ~ 尔/quanpin/er/2 ~ 耳/quanpin/er/2
 alq [alq|alq] 32 53faac6bc3b6e1be ~ 而且/prefix/erq/3 ~ 而且是/prefix/erq/3 ~ 而且还/prefix/erq/3 ~ 而且在/prefix/erq/3 ~ 而去/prefix/erq/3 ~ 而且这个/prefix/erq/3 ~ 而且也/prefix/erq/3 ~ 而且还是/prefix/erq/3
@@ -756,11 +756,11 @@ uv [uv|uv] 17 107ad8fa35d008b8 ~ 谁/quanpin/shui/2 ~ 水/quanpin/shui/2 ~ 睡/q
 nihcu [nihcu|nihcu] 12 8ee907afd96bba60 ~ 你好是/prefix/nihaosh/5 ~ 你好/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2
 ## type uijt
 u [u|u] 25 c2150a7681201df9 ~ 是/prefix/sh/1 ~ 上/prefix/sh/1 ~ 说/prefix/sh/1 ~ 时间/prefix/sh/1 ~ 甚至/prefix/sh/1 ~ 使用/prefix/sh/1 ~ 数据/prefix/sh/1 ~ 设计/prefix/sh/1
-i [ui|ui] 34 7d480859f6dd5355 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ ⑩/symbol//2 ~ UI/english//2 ~ 💩/emoji//2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2
+i [ui|ui] 31 560e3d5dd80d9181 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ ⑩/symbol//2 ~ UI/english//2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2
 j [uij|uij] 32 0d6463fd77a7a11a ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
 t [uijt|uijt] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
 < [uij|uij] 32 0d6463fd77a7a11a ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
-< [ui|ui] 34 7d480859f6dd5355 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ ⑩/symbol//2 ~ UI/english//2 ~ 💩/emoji//2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2
+< [ui|ui] 31 560e3d5dd80d9181 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ ⑩/symbol//2 ~ UI/english//2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2
 < [u|u] 25 c2150a7681201df9 ~ 是/prefix/sh/1 ~ 上/prefix/sh/1 ~ 说/prefix/sh/1 ~ 时间/prefix/sh/1 ~ 甚至/prefix/sh/1 ~ 使用/prefix/sh/1 ~ 数据/prefix/sh/1 ~ 设计/prefix/sh/1
 < [|] 0 14650fb0739d0383
 <empty 0
@@ -825,7 +825,7 @@ afqc [afqc|afqc] 7 404c6e20338b48a0 ~ 安全/quanpin/anquan/4 ~ 按/quanpin/an/2
 afq [afq|afq] 32 4330f2eaca04c3bb ~ 安全/prefix/anq/3 ~ 安全性/prefix/anq/3 ~ 安全的/prefix/anq/3 ~ 安全感/prefix/anq/3 ~ 安全问题/prefix/anq/3 ~ 安崎/prefix/anq/3 ~ 安全带/prefix/anq/3 ~ 安全座椅/prefix/anq/3
 ihpl [ihpl|ihpl] 7 38d1895f827f452f ~ 双品/sentence//4 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
 ihp [ihp|ihp] 10 c5b27172dd3a36f2 ~ 双排/prefix/shuangp/3 ~ 双拼饭/prefix/shuangp/3 ~ 双/quanpin/shuang/2 ~ 爽/quanpin/shuang/2 ~ 霜/quanpin/shuang/2 ~ 孀/quanpin/shuang/2 ~ 礵/quanpin/shuang/2 ~ 骦/quanpin/shuang/2
-lvse [lvse|lvse] 9 b20528261092d5e4 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 🟢/emoji//4 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
+lvse [lvse|lvse] 8 0381e6e5e2e45397 ~ 绿色/quanpin/lvse/4 ~ 率/quanpin/lv/2 ~ 旅/quanpin/lv/2 ~ 律/quanpin/lv/2 ~ 虑/quanpin/lv/2 ~ 🟢/emoji//4 ~ 绿/quanpin/lv/2 ~ 屡/quanpin/lv/2
 lvs [lvs|lvs] 32 e4ff3e2d4c06e5d0 ~ 绿色/prefix/lvs/3 ~ 律师/prefix/lvs/3 ~ 绿色的/prefix/lvs/3 ~ 律师事务/prefix/lvs/3 ~ 律所/prefix/lvs/3 ~ 绿树/prefix/lvs/3 ~ 绿色能源/prefix/lvs/3 ~ 旅社/prefix/lvs/3
 eqqm [eqqm|eqqm] 7 f923e9e13a6f3b6b ~ 而且/quanpin/erqie/4 ~ 而/quanpin/er/2 ~ 儿/quanpin/er/2 ~ 二/quanpin/er/2 ~ 贰/quanpin/er/2 ~ 尔/quanpin/er/2 ~ 耳/quanpin/er/2
 eqq [eqq|eqq] 32 53faac6bc3b6e1be ~ 而且/prefix/erq/3 ~ 而且是/prefix/erq/3 ~ 而且还/prefix/erq/3 ~ 而且在/prefix/erq/3 ~ 而去/prefix/erq/3 ~ 而且这个/prefix/erq/3 ~ 而且也/prefix/erq/3 ~ 而且还是/prefix/erq/3
@@ -857,11 +857,11 @@ uv [uv|uv] 19 3d378ef81229063f ~ 吹/quanpin/chui/2 ~ 垂/quanpin/chui/2 ~ 锤/q
 nihdi [nihdi|nihdi] 12 1236c3214e8bf5c3 ~ 你好是/prefix/nihaosh/5 ~ 你好/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2
 ## type iijm
 i [i|i] 25 a62de3102fc7582d ~ 是/prefix/sh/1 ~ 上/prefix/sh/1 ~ 说/prefix/sh/1 ~ 时间/prefix/sh/1 ~ 甚至/prefix/sh/1 ~ 使用/prefix/sh/1 ~ 数据/prefix/sh/1 ~ 设计/prefix/sh/1
-i [ii|ii] 33 f2f7bc130486dcc1 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ ⑩/symbol//2 ~ 💩/emoji//2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2
+i [ii|ii] 30 559d765f2cfa00e5 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ ⑩/symbol//2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2
 j [iij|iij] 32 0d6463fd77a7a11a ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
 m [iijm|iijm] 10 f75af9d6e24fc285 ~ 世界/quanpin/shijie/4 ~ 时节/quanpin/shijie/4 ~ 师姐/quanpin/shijie/4 ~ 视界/quanpin/shijie/4 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2
 < [iij|iij] 32 0d6463fd77a7a11a ~ 时间/prefix/shij/3 ~ 世界/prefix/shij/3 ~ 实际上/prefix/shij/3 ~ 实际/prefix/shij/3 ~ 事件/prefix/shij/3 ~ 世纪/prefix/shij/3 ~ 视角/prefix/shij/3 ~ 实践/prefix/shij/3
-< [ii|ii] 33 f2f7bc130486dcc1 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ ⑩/symbol//2 ~ 💩/emoji//2 ~ 拾/quanpin/shi/2 ~ 使/quanpin/shi/2
+< [ii|ii] 30 559d765f2cfa00e5 ~ 是/quanpin/shi/2 ~ 时/quanpin/shi/2 ~ 十/quanpin/shi/2 ~ 事/quanpin/shi/2 ~ 拾/quanpin/shi/2 ~ ⑩/symbol//2 ~ 使/quanpin/shi/2 ~ 市/quanpin/shi/2
 < [i|i] 25 a62de3102fc7582d ~ 是/prefix/sh/1 ~ 上/prefix/sh/1 ~ 说/prefix/sh/1 ~ 时间/prefix/sh/1 ~ 甚至/prefix/sh/1 ~ 使用/prefix/sh/1 ~ 数据/prefix/sh/1 ~ 设计/prefix/sh/1
 < [|] 0 14650fb0739d0383
 <empty 0

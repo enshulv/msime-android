@@ -8,7 +8,6 @@ import android.app.Activity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import app.msime.android.clipboard.ClipboardHistory
 import app.msime.android.core.PanelView
 import app.msime.android.data.RecentItems
 import app.msime.android.packs.Pack
@@ -34,11 +33,9 @@ import org.robolectric.annotation.Config
 class UnifiedPanelControllerTest {
     private val calls = mutableListOf<String>()
     private var recording = true
-    private var keepingClips = true
     private var emojiCategories = listOf("表情", "人物")
 
     private val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
-    private val history = ClipboardHistory(activity).also { it.clear() }
     private val recents = RecentItems(activity)
 
     private val tables = object : PickerTables {
@@ -86,8 +83,6 @@ class UnifiedPanelControllerTest {
     private val environment = object : UnifiedPanelController.Environment {
         override val context = activity
 
-        override fun popup() = null
-
         override fun copy(text: String) {
             calls.add("copy $text")
         }
@@ -95,18 +90,10 @@ class UnifiedPanelControllerTest {
         override fun notify(text: String) {
             calls.add("notify $text")
         }
-
-        override fun clipboardLimit() = 50
-
-        override fun clipboardEnabled() = keepingClips
-
-        override fun openClipboardSettings() {
-            calls.add("open clipboard settings")
-        }
     }
 
     private val controller =
-        UnifiedPanelController(environment, PanelContents(tables, recents) { true }, history, recents) {
+        UnifiedPanelController(environment, PanelContents(tables, recents) { true }, recents) {
             permit.takeIf { recording }
         }
     private val view get() = controller.view as UnifiedPanelView
@@ -137,12 +124,10 @@ class UnifiedPanelControllerTest {
     }
 
     @Test
-    fun theFiveTabsAreInAFixedOrder() {
+    fun theFourTabsAreInAFixedOrderAndTheClipboardIsNotAmongThem() {
         open(PanelTab.EMOJI)
-        assertEquals(
-            listOf("最近使用", "表情", "颜文字", "符号", "剪贴板"),
-            labels().take(5)
-        )
+        assertEquals(listOf("最近使用", "表情", "颜文字", "符号"), labels().take(4))
+        assertFalse("剪贴板" in labels())
     }
 
     @Test
@@ -224,101 +209,28 @@ class UnifiedPanelControllerTest {
     }
 
     @Test
-    fun aClipboardEntryIsPastedAndThePanelCloses() {
-        history.add(permit, "hello")
-        open(PanelTab.CLIPBOARD)
-        assertEquals(true, "hello" in labels())
-        click("hello")
-        assertEquals(listOf("paste hello", "close"), calls)
-        assertEquals(emptyList<String>(), recents.list())
-    }
-
-    @Test
-    fun clearingAndNewCopiesShowAtOnce() {
-        history.add(permit, "one")
-        open(PanelTab.CLIPBOARD)
-        history.add(permit, "two")
-        controller.clipboardChanged()
-        assertEquals(true, "two" in labels())
-        click("清空")
-        assertEquals(emptyList<String>(), history.entries())
-        assertEquals(false, "one" in labels())
-    }
-
-    @Test
     fun theBottomRowActsOnTheEditor() {
         open(PanelTab.EMOJI)
-        click("删除")
-        click("空格")
-        click("回车")
-        click("ABC")
-        assertEquals(listOf("delete", "space", "enter", "close"), calls)
-    }
-
-    @Test
-    fun theClipboardTabHasTheSameBottomRow() {
-        open(PanelTab.CLIPBOARD)
         click("删除")
         click("ABC")
         assertEquals(listOf("delete", "close"), calls)
     }
 
     @Test
+    fun theOnlyKeysAreBackToLettersAndDelete() {
+        open(PanelTab.EMOJI)
+        assertFalse("空格" in labels())
+        assertFalse("回车" in labels())
+    }
+
+    @Test
+    fun itAsksForTheToolbarRow() {
+        assertTrue(controller.coversTopRow)
+    }
+
+    @Test
     fun itStaysOutOfTheMenuListBecauseTheMenuHasItsOwnEntries() {
         assertEquals(false, controller.listedInMenu)
-    }
-
-    private fun shownTexts(root: View): List<TextView> = when {
-        root.visibility != View.VISIBLE -> emptyList()
-        root is TextView -> listOf(root)
-        root is ViewGroup -> (0 until root.childCount).flatMap { shownTexts(root.getChildAt(it)) }
-        else -> emptyList()
-    }
-
-    private fun clipboardTab(): List<TextView> {
-        val controller =
-            UnifiedPanelController(environment, PanelContents(tables, recents) { true }, history, recents) { permit }
-        controller.show(PanelTab.CLIPBOARD)
-        controller.opened(actions)
-        return shownTexts(controller.view)
-    }
-
-    @Test
-    fun theClipboardTabSaysRecordingIsOffAndLeadsToTheSetting() {
-        history.add(permit, "之前复制的")
-        keepingClips = false
-
-        val shown = clipboardTab()
-
-        assertTrue(shown.any { it.text.toString() == "剪贴板历史没有打开" })
-        assertFalse(shown.any { it.text.toString() == "之前复制的" })
-        shown.single { it.text.toString() == "去打开" }.performClick()
-        assertEquals(listOf("open clipboard settings"), calls)
-    }
-
-    @Test
-    fun theClipboardTabWithRecordingOnOffersNoSwitch() {
-        history.add(permit, "之前复制的")
-
-        val shown = clipboardTab()
-
-        assertTrue(shown.any { it.text.toString() == "之前复制的" })
-        assertFalse(shown.any { it.text.toString() == "去打开" })
-    }
-
-    @Test
-    fun historyLeftFromBeforeCanStillBeClearedWhileRecordingIsOff() {
-        history.add(permit, "之前复制的")
-        keepingClips = false
-        val controller =
-            UnifiedPanelController(environment, PanelContents(tables, recents) { true }, history, recents) { permit }
-        controller.show(PanelTab.CLIPBOARD)
-        controller.opened(actions)
-
-        shownTexts(controller.view).single { it.text.toString() == "清空" }.performClick()
-
-        assertEquals(emptyList<String>(), history.entries())
-        assertFalse(shownTexts(controller.view).any { it.text.toString() == "清空" })
     }
 
     @Test
@@ -335,7 +247,7 @@ class UnifiedPanelControllerTest {
             PackContent.SymbolSet(listOf(SymbolGroup(SymbolTab.SYMBOLS, "箭头", null, listOf("→"))))
         )
         val contents = PanelContents(tables, recents, { use -> arrive = { use(listOf(pack)) } }) { true }
-        val late = UnifiedPanelController(environment, contents, history, recents) { permit }
+        val late = UnifiedPanelController(environment, contents, recents) { permit }
         late.show(PanelTab.SYMBOL)
         late.opened(actions)
         val shown = late.view as UnifiedPanelView
@@ -362,7 +274,7 @@ class UnifiedPanelControllerTest {
         var installed = listOf(long)
         var arrive: (() -> Unit)? = null
         val contents = PanelContents(tables, recents, { use -> arrive = { use(installed) } }) { true }
-        val late = UnifiedPanelController(environment, contents, history, recents) { permit }
+        val late = UnifiedPanelController(environment, contents, recents) { permit }
         late.show(PanelTab.SYMBOL)
         late.opened(actions)
         requireNotNull(arrive).invoke()

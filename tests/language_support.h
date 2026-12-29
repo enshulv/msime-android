@@ -33,15 +33,19 @@ inline void write_dictionary(const std::string &path, const std::vector<Dictiona
 struct ModelWords {
     std::vector<std::pair<std::string, double>> unigrams;
     std::vector<std::pair<std::string, double>> bigrams;
+    std::vector<std::pair<std::string, double>> trigrams = {};
 };
 
 inline void write_arpa(const std::string &path, const ModelWords &words) {
     std::ofstream out(path, std::ios::binary);
-    out << "\\data\\\nngram 1=" << words.unigrams.size() + 3 << "\nngram 2=" << words.bigrams.size() + 1
-        << "\n\n\\1-grams:\n-5.0\t<unk>\n-99\t<s>\t0.0\n-1.0\t</s>\n";
+    out << "\\data\\\nngram 1=" << words.unigrams.size() + 3 << "\nngram 2=" << words.bigrams.size() + 1;
+    if (!words.trigrams.empty()) out << "\nngram 3=" << words.trigrams.size();
+    out << "\n\n\\1-grams:\n-5.0\t<unk>\n-99\t<s>\t0.0\n-1.0\t</s>\n";
     for (const auto &word : words.unigrams) out << word.second << "\t" << word.first << "\t0.0\n";
     out << "\n\\2-grams:\n-1.0\t<s> </s>\n";
     for (const auto &pair : words.bigrams) out << pair.second << "\t" << pair.first << "\n";
+    if (!words.trigrams.empty()) out << "\n\\3-grams:\n";
+    for (const auto &triple : words.trigrams) out << triple.second << "\t" << triple.first << "\n";
     out << "\n\\end\\\n";
 }
 

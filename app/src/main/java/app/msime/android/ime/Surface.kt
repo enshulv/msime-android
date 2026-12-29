@@ -37,6 +37,8 @@ sealed interface Surface {
 
         this is Expanded -> Shown(preedit = composing, expanded = true)
 
+        isPanel && custom?.coversTopRow == true -> Shown(panel = this)
+
         isPanel -> {
             val listed = custom?.candidates()?.isNotEmpty() == true
             Shown(toolbar = !listed, candidateBar = listed, panel = this)

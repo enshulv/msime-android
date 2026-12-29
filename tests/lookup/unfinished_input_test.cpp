@@ -140,8 +140,10 @@ int main(int argc, char **argv) {
         CHECK(std::string(msime_preedit(s)) == "wo men mi g n tian");
 
         msime_clear(s);
+        CHECK(msime_set_option_by_key(s, "quanpin.autocorrect_insertion", 0) == 1);
         type_letters(s, "nihaoi");
         CHECK(std::string(msime_preedit(s)) == "ni hao i");
+        CHECK(msime_set_option_by_key(s, "quanpin.autocorrect_insertion", 1) == 1);
 
         msime_clear(s);
         type_letters(s, "womenmingtianyiqiq");

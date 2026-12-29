@@ -8,6 +8,7 @@
     <string name="key_spoken_send">发送</string>
     <string name="key_spoken_next">下一项</string>
     <string name="key_spoken_go">前往</string>
+    <string name="key_spoken_done">完成</string>
     <string name="key_spoken_space">空格</string>
     <string name="key_spoken_space_in">空格，%1$s</string>
     <string name="key_spoken_language">切换中英文，当前%1$s</string>

@@ -23,7 +23,6 @@ import app.msime.android.neural.NEURAL_MODEL
 import app.msime.android.neural.NEURAL_MODEL_FILE
 import app.msime.android.settings.SettingCatalog
 import app.msime.android.settings.SettingKeys
-import app.msime.android.settings.SettingLevel
 import app.msime.android.settings.SettingNeeds
 import app.msime.android.settings.SettingPage
 import app.msime.android.settings.SettingsActivity
@@ -83,8 +82,6 @@ class SettingNeedsTest {
         val uppercase = SettingKeys.HelpcodeShuangpinDirectHelpcodeUppercase.KEY
         val scheme = SettingKeys.InputSchema.KEY
         val provider = SettingKeys.VoiceInputAsrProvider.KEY
-        val voiced = SettingKeys.VoiceInputVoiceInput.KEY to true
-        val polishing = SettingKeys.VoiceInputPolishText.KEY to true
         val border = SettingKeys.AndroidKeyBorder.KEY
         val quoting = SettingKeys.InputSecondThirdSemicolonQuote.KEY
         val spacing = SettingKeys.InputChineseAsciiSpacing.KEY
@@ -147,16 +144,17 @@ class SettingNeedsTest {
         }
         val fifth = SettingKeys.InputWubiFifthCodeTopCommit.KEY
         val pinyinMixed = on(SettingKeys.InputWubiMixedPinyin.KEY)
+        val pinyinAlone = off(SettingKeys.InputWubiMixedPinyin.KEY)
         val fifthCode = listOf(
             Case(fifth, emptyMap(), "五笔", mapOf(scheme to WUBI, pinyinMixed), hidden = true),
-            Case(fifth, mapOf(scheme to WUBI), "五笔拼音混输", mapOf(scheme to WUBI, pinyinMixed))
+            Case(fifth, mapOf(scheme to WUBI, pinyinAlone), "五笔拼音混输", mapOf(scheme to WUBI, pinyinMixed))
         )
         val language = SettingKeys.VoiceInputLanguage.KEY
         val preedit = SettingKeys.AppearanceCandidateWindowPreeditShuangpinQuanpin.KEY
         val hint = SettingKeys.InputWubiCodeHint.KEY
         val codeHint = listOf(
             Case(hint, emptyMap(), "五笔", mapOf(scheme to WUBI, pinyinMixed), hidden = true),
-            Case(hint, mapOf(scheme to WUBI), "五笔拼音混输", mapOf(scheme to WUBI, pinyinMixed))
+            Case(hint, mapOf(scheme to WUBI, pinyinAlone), "五笔拼音混输", mapOf(scheme to WUBI, pinyinMixed))
         )
         val quanpinCodes = on(SettingKeys.HelpcodeQuanpinHelpcode.KEY)
         val qpShown = SettingKeys.HelpcodeShowQpHelpcodeInCandidateWindow.KEY
@@ -198,43 +196,32 @@ class SettingNeedsTest {
         val addresses = listOf(
             Case(
                 SettingKeys.VoiceInputPolishThinking.KEY,
-                mapOf(voiced, polishing, polish to "api.openai.com/v1/chat/completions"),
+                mapOf(polish to "api.openai.com/v1/chat/completions"),
                 "DeepSeek",
-                mapOf(voiced, polishing, polish to "api.deepseek.com/chat/completions")
+                mapOf(polish to "api.deepseek.com/chat/completions")
             )
         )
         val grouped = codeHint + commentedHelpcodes + paged + unlearned + addresses + skinned + mixed
         return grouped + overridden + triggers + midTriggers + wubi + muted + fifthCode + listOf(
             Case(SettingKeys.AndroidKeyBorderStroke.KEY, emptyMap(), "按键边框", mapOf(on(border))),
             Case(vibration, emptyMap(), "按键震动时长", mapOf(SettingKeys.AndroidVibrateMs.KEY to 20)),
-            Case(vibration, emptyMap(), "按键震动时长", mapOf(SettingKeys.AndroidVibrateLongMs.KEY to 20)),
-            Case(language, mapOf(voiced), "自动判断语言", mapOf(voiced, provider to "openai")),
-            Case(language, mapOf(voiced, provider to "siliconflow"), "自动判断语言", mapOf(voiced, provider to "groq")),
-            Case(language, mapOf(voiced, provider to "doubao"), "自动判断语言", mapOf(voiced, provider to "zhipu")),
+            Case(vibration, emptyMap(), "长按震动时长", mapOf(SettingKeys.AndroidVibrateLongMs.KEY to 20)),
+            Case(language, emptyMap(), "自动判断语言", mapOf(provider to "openai")),
+            Case(language, mapOf(provider to "siliconflow"), "自动判断语言", mapOf(provider to "groq")),
+            Case(language, mapOf(provider to "doubao"), "自动判断语言", mapOf(provider to "zhipu")),
             Case(
                 language,
-                mapOf(voiced, SettingKeys.VoiceInputLocalAsrModel.KEY to "x-asr-zh-en-offline"),
+                mapOf(SettingKeys.VoiceInputLocalAsrModel.KEY to "x-asr-zh-en-offline"),
                 "自动判断语言",
-                mapOf(voiced, provider to "custom")
+                mapOf(provider to "custom")
             ),
-            Case(
-                SettingKeys.VoiceInputAsrModel.KEY,
-                mapOf(voiced, provider to "doubao"),
-                "整段上传",
-                mapOf(voiced, provider to "openai")
-            ),
-            Case(
-                SettingKeys.VoiceInputAsrModel.KEY,
-                mapOf(voiced),
-                "云端服务",
-                mapOf(voiced, provider to "minimax"),
-                hidden = true
-            ),
+            Case(SettingKeys.VoiceInputAsrModel.KEY, emptyMap(), "整段上传", mapOf(provider to "openai")),
+            Case(SettingKeys.VoiceInputAsrModel.KEY, mapOf(provider to "doubao"), "整段上传", mapOf(provider to "minimax")),
             Case(
                 SettingKeys.VoiceInputPolishThinking.KEY,
-                mapOf(voiced, polishing, polish to "https://deepseek.com.example.org/v1"),
+                mapOf(SettingKeys.VoiceInputPolishEndpoint.KEY to "https://deepseek.com.example.org/v1"),
                 "DeepSeek",
-                mapOf(voiced, polishing, polish to "https://api.deepseek.com/v1")
+                mapOf(SettingKeys.VoiceInputPolishEndpoint.KEY to "https://api.deepseek.com/v1")
             ),
             Case(preedit, emptyMap(), "双拼", mapOf(scheme to SHUANGPIN)),
             Case(
@@ -303,13 +290,7 @@ class SettingNeedsTest {
                 mapOf(SettingKeys.FrequencyAdjustmentJapaneseMode.KEY to LINEAR),
                 hidden = true
             ),
-            Case(
-                SettingKeys.GeneralCandidateTranslationPhonetics.KEY,
-                emptyMap(),
-                "中文候选译文",
-                mapOf(on(translations)),
-                hidden = true
-            ),
+            Case(SettingKeys.GeneralCandidateTranslationPhonetics.KEY, emptyMap(), "中文候选译文", mapOf(on(translations))),
             Case(
                 SettingKeys.GeneralCandidateTranslationPhonetics.KEY,
                 mapOf(on(translations), SettingKeys.TencentTmtTargetLanguage.KEY to "fr"),
@@ -344,23 +325,14 @@ class SettingNeedsTest {
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
-    private fun screen(
-        page: String?,
-        anchor: String? = null,
-        advanced: Boolean = false
-    ): ActivityController<SettingsActivity> {
+    private fun screen(page: String?, anchor: String? = null): ActivityController<SettingsActivity> {
         val intent = Intent(app, SettingsActivity::class.java)
         if (page != null) intent.putExtra(SettingsActivity.EXTRA_PAGE, page)
         if (anchor != null) intent.putExtra(SettingsActivity.EXTRA_ANCHOR, anchor)
-        if (advanced) intent.putExtra(SettingsActivity.EXTRA_ADVANCED, true)
         return Robolectric.buildActivity(SettingsActivity::class.java, intent).setup().also { idle() }
     }
 
-    private fun page(key: String): ActivityController<SettingsActivity> {
-        val entry = entries.getValue(key)
-        val anchor = key.takeIf { entry.level == SettingLevel.SEARCH }
-        return screen(entry.page!!.name, anchor, advanced = entry.level != SettingLevel.BASIC)
-    }
+    private fun page(key: String) = screen(entries.getValue(key).page!!.name)
 
     private fun ActivityController<SettingsActivity>.root(): View = get().window.decorView
 
@@ -429,19 +401,21 @@ class SettingNeedsTest {
         val prerequisites = Prerequisites(app)
         val facts = Prerequisites.factsOf(app)
         var explained = 0
-        for (entry in SettingCatalog.entries.filter { it.page != null }) {
-            val state = prerequisites.of(entry)
-            val unmet = SettingNeeds.of(entry.key).any { !it.met(facts) }
-            assertEquals(entry.key, unmet, state.message.isNotEmpty())
-            if (!unmet) continue
-            val screen = page(entry.key)
-            val row = screen.row(entry.key)
-            if (state.hidden && entry.level != SettingLevel.SEARCH) {
-                assertEquals(entry.key, View.GONE, row.holder.visibility)
-            } else {
-                assertEquals(entry.key, state.message, row.said)
+        for (page in SettingPage.entries) {
+            val screen = screen(page.name)
+            for (entry in SettingCatalog.entries.filter { it.page == page }) {
+                val state = prerequisites.of(entry)
+                val unmet = SettingNeeds.of(entry.key).any { !it.met(facts) }
+                assertEquals(entry.key, unmet, state.message.isNotEmpty())
+                if (!unmet) continue
+                val row = screen.row(entry.key)
+                if (state.hidden) {
+                    assertEquals(entry.key, View.GONE, row.holder.visibility)
+                } else {
+                    assertEquals(entry.key, state.message, row.said)
+                }
+                explained++
             }
-            explained++
             screen.pause().stop().destroy()
         }
 
@@ -600,41 +574,41 @@ class SettingNeedsTest {
 
     @Test
     fun changingThePrerequisiteOnTheSamePageTakesEffectAtOnceAndKeepsTheStoredValue() {
-        val mixed = SettingKeys.InputWubiMixedPinyin
-        val hint = SettingKeys.InputWubiCodeHint
-        arrange(mapOf(SettingKeys.InputSchema.KEY to WUBI, on(hint.KEY)))
-        val screen = page(mixed.KEY)
-        assertFalse(screen.row(hint.KEY).toggle().isEnabled)
-        assertTrue(screen.row(hint.KEY).toggle().isChecked)
+        val border = SettingKeys.AndroidKeyBorder
+        val stroke = SettingKeys.AndroidKeyBorderStroke
+        arrange(mapOf(on(stroke.KEY)))
+        val screen = page(border.KEY)
+        assertFalse(screen.row(stroke.KEY).toggle().isEnabled)
+        assertTrue(screen.row(stroke.KEY).toggle().isChecked)
 
-        screen.row(mixed.KEY).tap()
-        assertTrue(screen.row(hint.KEY).control.isEnabled)
-        assertEquals("", screen.row(hint.KEY).said)
+        screen.row(border.KEY).tap()
+        assertTrue(screen.row(stroke.KEY).control.isEnabled)
+        assertEquals("", screen.row(stroke.KEY).said)
 
-        screen.row(mixed.KEY).tap()
-        screen.row(hint.KEY).tap()
+        screen.row(border.KEY).tap()
+        screen.row(stroke.KEY).tap()
 
-        assertFalse(screen.row(hint.KEY).control.isEnabled)
-        assertTrue(screen.row(hint.KEY).toggle().isChecked)
-        assertTrue(SettingsStore(app).getBool(hint.STORAGE, false))
+        assertFalse(screen.row(stroke.KEY).control.isEnabled)
+        assertTrue(screen.row(stroke.KEY).toggle().isChecked)
+        assertTrue(SettingsStore(app).getBool(stroke.STORAGE, false))
     }
 
     @Test
     fun aScreenReaderHearsThatTheRowIsUnavailableAndWhy() {
-        val hint = SettingKeys.InputWubiCodeHint.KEY
-        arrange(mapOf(SettingKeys.InputSchema.KEY to WUBI))
-        val screen = page(hint)
-        val row = screen.row(hint)
+        val stroke = SettingKeys.AndroidKeyBorderStroke.KEY
+        arrange(emptyMap())
+        val screen = page(stroke)
+        val row = screen.row(stroke)
         for (target in listOf(row.control, row.toggle())) {
             assertFalse(target.isEnabled)
             val heard = target.contentDescription.toString()
-            assertTrue(heard, "五笔编码提示" in heard && "不可用" in heard && row.said in heard)
+            assertTrue(heard, "按键描边" in heard && "不可用" in heard && row.said in heard)
         }
 
-        screen.row(SettingKeys.InputWubiMixedPinyin.KEY).tap()
+        screen.row(SettingKeys.AndroidKeyBorder.KEY).tap()
 
         assertNull(row.control.contentDescription)
-        assertEquals("五笔编码提示", row.toggle().contentDescription.toString())
+        assertEquals("按键描边", row.toggle().contentDescription.toString())
     }
 
     @Test
@@ -718,11 +692,10 @@ class SettingNeedsTest {
         idle()
         assertFalse(SettingsStore(app).raw().contains(keys.STORAGE))
 
-        SettingsStore(app).setBool(SettingKeys.GeneralPagingMinusEqual.STORAGE, false)
-        val reopened = page(keys.KEY)
+        screen.row(SettingKeys.GeneralPagingMinusEqual.KEY).tap()
 
-        assertEquals("", reopened.row(keys.KEY).said)
-        shadowOf(choices(reopened, keys.KEY)).performItemClick(1)
+        assertEquals("", screen.row(keys.KEY).said)
+        shadowOf(choices(screen, keys.KEY)).performItemClick(1)
         idle()
         assertEquals("minus_equal", SettingsStore(app).getString(keys.STORAGE, null))
     }
@@ -733,17 +706,13 @@ class SettingNeedsTest {
             SettingKeys.TencentTmtTargetLanguage.KEY to SettingKeys.TranslationProvider.KEY,
             SettingKeys.TranslationEnglishTargetLanguage.KEY to SettingKeys.TranslationEnglishProvider.KEY
         )
-        val translating = mapOf(
-            SettingKeys.GeneralCandidateTranslations.KEY to true,
-            SettingKeys.GeneralEnglishCandidateTranslations.KEY to true
-        )
         for ((target, provider) in targets) {
-            arrange(translating)
+            arrange(emptyMap())
             val screen = page(target)
             assertTrue(screen.row(target).said, "在线翻译服务" in screen.row(target).said)
             assertEquals(listOf(0), choices(screen, target).usable())
 
-            arrange(translating + (provider to "bilibili"))
+            arrange(mapOf(provider to "bilibili"))
             val online = page(target)
 
             assertEquals("", online.row(target).said)
@@ -790,7 +759,7 @@ class SettingNeedsTest {
     @Test
     fun comingBackToThePageShowsWhatChangedElsewhere() {
         val language = SettingKeys.VoiceInputLanguage.KEY
-        arrange(mapOf(SettingKeys.VoiceInputVoiceInput.KEY to true))
+        arrange(emptyMap())
         val screen = page(language)
         assertFalse(screen.row(language).control.isEnabled)
         SettingsStore(app).setString(SettingKeys.VoiceInputAsrProvider.STORAGE, "openai")

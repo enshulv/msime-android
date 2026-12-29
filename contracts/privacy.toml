@@ -304,6 +304,11 @@ file = "services/ModelBackup"
 functions = ["pack", "unpack", "restore"]
 why = "把装好的模型与词典打包上传、从备份或远端恢复时解开安装：写的不是输入内容"
 
+[[exempt]]
+file = "ime/ShippedLanguageModel"
+functions = ["install"]
+why = "把安装包自带的语言模型解到应用私有目录，写的不是输入内容"
+
 [[exempt_package]]
 package = "upgrade"
 why = "搬旧版已经存下的数据，收不到新输入；经手旧剪贴板、旧用户词和密钥：联网与取密钥明文另有检查拦，整包登记的包不许用日志"

@@ -74,13 +74,13 @@ class JapaneseSupport(
         watch = null
     }
 
-    fun showReading(label: String?) {
+    fun showReading(label: String?, swapped: List<Int> = emptyList()) {
         val target = chip ?: return
         val current = engine()
         if (mode() == MsimeEngine.MODE_JAPANESE && current != null) {
             target.setText(current.candidatePreedit(), current.candidateCaret())
         } else if (label != null) {
-            target.setText(label)
+            target.setText(label, swapped = swapped)
         }
     }
 

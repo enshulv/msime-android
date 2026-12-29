@@ -267,16 +267,16 @@
 | `input.paired_punctuation` | 布尔 | 开 | | 只出按下的那一半。安卓现有键 `opt_paired_punctuation` |
 | `input.smart_punctuation` | 布尔 | 关；安卓开 | | 四个子项都不起作用 |
 | `input.smart_punctuation_space_convert` | 布尔 | 关 | | 空格照常插入 |
-| `input.smart_punctuation_direct_digit` | 布尔 | 关 | | 数字后出中文标点 |
+| `input.smart_punctuation_direct_digit` | 布尔 | 开 | | 数字后出中文标点 |
 | `input.smart_punctuation_direct_letter` | 布尔 | 关 | | 字母后出中文标点 |
-| `input.smart_punctuation_repeat_to_chinese` | 布尔 | 关 | | 再按同键插入一个新标点 |
+| `input.smart_punctuation_repeat_to_chinese` | 布尔 | 开 | | 再按同键插入一个新标点 |
 | `input.enumeration_comma_backslash` | 布尔 | 开 | | `\` 原样 |
 | `input.enumeration_comma_slash` | 布尔 | 开 | | `/` 原样 |
 | `input.punctuation_lock` | 枚举 | `follow` | `follow`、`chinese`、`english` | 无关闭值 |
 | `input.discard_spelling_on_blur` | 布尔 | 关 | | 拼音留在原处 |
 | `android.chinese_punctuation` | 布尔 | 开 | | 中英标点开关；关时中文输入出英文标点。安卓现有键 `opt_chinese_punctuation` |
 
-总开关在安卓上默认开，0.11.0 出厂就是开。「按空格转换」默认关：用户打完中文标点再按空格，要的通常是空格，标点保持原样。
+总开关在安卓上默认开，0.11.0 出厂就是开。「按空格转换」默认关：用户打完中文标点再按空格，要的通常是空格，标点保持原样。「数字后直出英文标点」和「同键转回中文标点」默认开：数字后的点和冒号多半是小数与时刻，判错时同一个键再按一次就换回中文标点。Windows 两项默认关。
 
 ## 安卓形态
 

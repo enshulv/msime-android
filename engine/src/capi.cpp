@@ -152,6 +152,12 @@ int msime_input_letter(MsimeSession *session, char ch) {
     return result.accepted ? 1 : 0;
 }
 
+void msime_land_next_letter(MsimeSession *session, char near, int odds) {
+    if (!session) return;
+    const int bounded = std::clamp(odds, 0, static_cast<int>(kAsLikelyAsTyped));
+    session->session.land_next_letter(near, static_cast<uint8_t>(bounded));
+}
+
 int msime_input_letter_as_typed(MsimeSession *session, char ch) {
     if (!session) return 0;
     KeyResult result = session->session.input_letter_as_typed(ch);

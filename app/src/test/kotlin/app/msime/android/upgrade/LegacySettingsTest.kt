@@ -401,7 +401,7 @@ class LegacySettingsTest {
         val settings = imported()
 
         assertEquals(true, settings["quanpin.autocorrect_deletion"])
-        assertEquals(true, settings["quanpin.autocorrect_insertion"])
+        assertEquals(true, settings["extra_letter_correction"])
     }
 
     @Test
@@ -411,7 +411,7 @@ class LegacySettingsTest {
         val settings = imported()
 
         assertEquals(false, settings["quanpin.autocorrect_deletion"])
-        assertEquals(false, settings["quanpin.autocorrect_insertion"])
+        assertEquals(false, settings["extra_letter_correction"])
     }
 
     @Test

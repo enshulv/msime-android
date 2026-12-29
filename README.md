@@ -144,7 +144,7 @@ msime-android/
 - 统一用 `SchemeTonalSpot`（Material Color Utilities）生成 M3 色调方案：Activity 通过
   `DynamicColors.applyToActivityIfAvailable(content-based seed)` 应用，键盘/候选条/面板由同一方案派生
   （面板 = neutral tone 93/12，字母键 = 100/17，功能键 = primary tone 90/25，文字 = 10/90，提示 = neutralVariant 30/80）
-- 首页、设置、词库页是 Gboard 式紧凑列表：小号分区标题 + 20dp 圆角卡片 + 图标行（图标/标题/副标题/箭头）
+- 设置、词库页是紧凑列表：小号分区标题 + 20dp 圆角卡片 + 行（标题/按需的说明/箭头）
   + MaterialSwitch + 分段按钮 + 紧凑 Chip
 - 输入法在系统「屏幕键盘」中归类为 **中文（简体）**（单一 zh_CN 子类型）
 - 应用图标：水杉树矢量自适应图标
@@ -168,7 +168,7 @@ msime-android/
 - 密码输入框自动切英文；回车键按 EditorInfo 动作显示搜索 / 发送 / 下一项图标
 - 按键反馈：音效与震动可设为「跟随系统 / 开启 / 关闭」，支持震动时长、振幅、音效音量
 - 键盘外观：17 套键盘主题（跟随 Material You / Material Light·Dark / Pixel Light·Dark / Nord Dark / AMOLED 黑 / 透明深色 / 宣纸 / 杨柳青 / 秋桂 / 黛蓝 / 水杉 / 浅色 / 纸白 / 夜青 / 墨）、按键边框与描边、圆角、横纵间距、键盘高度百分比
-- 首页为启用 / 选择输入法状态检查清单；设置页按分类进子页，带搜索，可用繁体显示
+- 首页在键盘可用前只有一个启用 / 切换按钮，可用后是试打框和常用入口；设置页按分类进子页，带搜索，可用繁体显示
 
 ## 构建
 

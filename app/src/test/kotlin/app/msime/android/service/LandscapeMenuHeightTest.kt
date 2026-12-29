@@ -14,7 +14,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
-private const val TOP_ROW = 72
+private const val TOP_ROW = 62
+private const val LOWEST = 173
 private const val UPRIGHT = "zh-rCN-w411dp-h891dp-mdpi"
 
 @RunWith(RobolectricTestRunner::class)
@@ -41,10 +42,12 @@ class LandscapeMenuHeightTest {
         return (menuPanel.parent as View).layoutParams.height
     }
 
-    private fun ServiceHarness.expandedHeight(): Int {
+    private fun ServiceHarness.windowWhileExpanded(width: Int = 866): Int {
         type("shi")
         openSurface(Surface.Expanded(null))
-        return expandedView.layoutParams.height
+        layOut(width)
+        assertTrue(expandedView.height > 0)
+        return rootView.measuredHeight
     }
 
     @Test
@@ -55,33 +58,36 @@ class LandscapeMenuHeightTest {
 
     @Test
     fun theExpandedCandidatesTakeTheTopRowAndTheKeyboard() {
-        val (harness, keyboard) = opened()
-        assertEquals(TOP_ROW + keyboard, harness.expandedHeight())
+        val (harness, _) = opened()
+        val idle = harness.rootView.measuredHeight
+        assertEquals(idle, harness.windowWhileExpanded())
     }
 
     @Test
     fun aKeyboardSetLowStillGivesTheMenuAndTheCandidatesRoomToTap() {
         SettingsStore(application).setInt("keyboard_height_percent", 30)
-        val (harness, _) = opened()
-        assertEquals(174, harness.menuHeight())
-        assertEquals(TOP_ROW + 174, harness.expandedHeight())
+        val (harness, keyboard) = opened()
+        val top = harness.rootView.measuredHeight - keyboard
+        assertEquals(LOWEST, harness.menuHeight())
+        assertEquals(top + LOWEST, harness.windowWhileExpanded())
     }
 
     @Test
     @Config(sdk = [34], qualifiers = UPRIGHT)
     fun theUprightMenuAndCandidatesAreAsTallAsTheKeyboard() {
         val (harness, keyboard) = opened(411)
+        val idle = harness.rootView.measuredHeight
         assertEquals(keyboard, harness.menuHeight())
-        assertEquals(TOP_ROW + keyboard, harness.expandedHeight())
+        assertEquals(idle, harness.windowWhileExpanded(411))
     }
 
     @Test
     @Config(sdk = [34], qualifiers = UPRIGHT)
-    fun theUprightSymbolPanelOfTheNineKeysIsAsTallAsTheKeyboard() {
+    fun theUprightSymbolPanelOfTheNineKeysTakesTheTopRowAndTheKeyboard() {
         SettingsStore(application).setInt("keyboard_type", SettingsStore.KEYBOARD_9)
         val (harness, keyboard) = opened(411)
         harness.press(KeyAction.Symbols)
-        assertEquals(keyboard, (harness.menuPanel.parent as View).layoutParams.height)
+        assertEquals(TOP_ROW + keyboard, (harness.menuPanel.parent as View).layoutParams.height)
     }
 
     private fun texts(view: View): List<TextView> = when {
@@ -106,7 +112,7 @@ class LandscapeMenuHeightTest {
     @Test
     @Config(sdk = [34], qualifiers = UPRIGHT)
     fun uprightHandwritingKeepsTheKeyboardHeightOnEveryRefresh() {
-        SettingsStore(application).setBool("android.handwriting_enabled", true)
+        SettingsStore(application).setBool("handwriting_menu", true)
         val (harness, keyboard) = opened(411)
         assertTrue("$keyboard", keyboard in 1 until 300)
         assertEquals(List(3) { keyboard }, harness.handwritingHeights(411))

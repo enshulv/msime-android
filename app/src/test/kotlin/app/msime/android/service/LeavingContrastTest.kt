@@ -186,27 +186,27 @@ class LeavingContrastTest {
 
     private companion object {
         val FULL_PINYIN = listOf(
-            "mark: ni hao -> 你好，",
-            "hardware mark: ni hao -> 你好！",
-            "enter: ni hao -> nihao",
-            "hardware enter: ni hao -> nihao",
-            "hardware shift enter: ni hao -> nihao",
-            "space: ni hao -> 你好",
-            "hardware space: ni hao -> 你好",
-            "symbol: ni hao -> 你好★",
-            "paste: ni hao -> 你好P",
-            "replace: ni hao -> T",
-            "literal: ni hao -> 你好Q",
-            "language key: ni hao -> nihao",
-            "japanese shortcut: ni hao -> nihao",
-            "shift tap: ni hao -> nihao",
-            "keyboard hidden: ni hao -> nihao",
-            "keyboard hidden discarding: ni hao -> ",
-            "cursor moved: ni hao -> nihao",
-            "new input: ni hao -> nihao",
-            "back key: ni hao -> nihao",
-            "escape: ni hao -> ",
-            "swipe delete: ni hao -> "
+            "mark: ni'hao -> 你好，",
+            "hardware mark: ni'hao -> 你好！",
+            "enter: ni'hao -> nihao",
+            "hardware enter: ni'hao -> nihao",
+            "hardware shift enter: ni'hao -> nihao",
+            "space: ni'hao -> 你好",
+            "hardware space: ni'hao -> 你好",
+            "symbol: ni'hao -> 你好★",
+            "paste: ni'hao -> 你好P",
+            "replace: ni'hao -> T",
+            "literal: ni'hao -> 你好Q",
+            "language key: ni'hao -> nihao",
+            "japanese shortcut: ni'hao -> nihao",
+            "shift tap: ni'hao -> nihao",
+            "keyboard hidden: ni'hao -> nihao",
+            "keyboard hidden discarding: ni'hao -> ",
+            "cursor moved: ni'hao -> nihao",
+            "new input: ni'hao -> nihao",
+            "back key: ni'hao -> nihao",
+            "escape: ni'hao -> ",
+            "swipe delete: ni'hao -> "
         )
         val CHOSEN_PREFIX = listOf(
             "mark: 你 hao -> 你好，",
@@ -416,7 +416,7 @@ class LeavingContrastTest {
             "swipe delete: ok -> "
         )
         val CALCULATOR_MODE = listOf(
-            "mark: V12 -> V12，",
+            "mark: V12 -> V12,",
             "hardware mark: V12 -> V12！",
             "enter: V12 -> V12",
             "hardware enter: V12 -> V12",

@@ -41,7 +41,7 @@ object DocumentPage {
     private fun paragraphs(context: Context, document: String): List<Pair<String, String>> = when (document) {
         HELP -> pairs(context, R.array.help_topics)
         FAQ -> pairs(context, R.array.faq_topics)
-        LICENSES -> licenses(context)
+        LICENSES -> listOf("" to context.getString(R.string.home_licenses_message)) + licenses(context)
         else -> pairs(context, R.array.privacy_topics)
     }
 

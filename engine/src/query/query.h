@@ -9,6 +9,10 @@
 #include "msime/resources/japanese_dictionary.h"
 #include "msime/types/local.h"
 #include "msime/types/scheme_traits.h"
+#include "query/landing_trail.h"
+
+#include <string>
+#include <unordered_set>
 
 #include <string>
 
@@ -42,6 +46,8 @@ struct Query {
     SchemeTraits traits;
     const Resources &resources;
     LocalDateTime now;
+    const LandingTrail *landings = nullptr;
+    const std::unordered_set<std::string> *kept_as_typed = nullptr;
 };
 
 inline const HelpcodeTable *helpcode_table(const Query &query) {

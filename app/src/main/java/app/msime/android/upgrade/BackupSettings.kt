@@ -80,19 +80,19 @@ private fun Source.input(name: String, value: Any) {
         "input.chinese_punctuation" ->
             preference("chinese_punctuation", value, SettingKeys.AndroidChinesePunctuation.STORAGE)
 
-        SettingKeys.InputSmartPunctuation.STORAGE ->
+        SettingKeys.InputSmartPunctuation.KEY ->
             preference("smart_punctuation", value, SettingKeys.InputSmartPunctuation.STORAGE)
 
         SettingKeys.InputPairedPunctuation.KEY ->
             preference("paired_punctuation", value, SettingKeys.InputPairedPunctuation.STORAGE)
 
-        SettingKeys.InputWubiCodeHint.STORAGE ->
+        SettingKeys.InputWubiCodeHint.KEY ->
             preference("wubi_code_hint", value, SettingKeys.InputWubiCodeHint.STORAGE)
 
         "input.wubi_auto_commit_unique" ->
             preference("wubi_auto_commit_unique", value, SettingKeys.InputWubiFourCodeAutoCommit.STORAGE)
 
-        SettingKeys.InputWubiFifthCodeTopCommit.STORAGE ->
+        SettingKeys.InputWubiFifthCodeTopCommit.KEY ->
             preference("wubi_fifth_code_top_commit", value, SettingKeys.InputWubiFifthCodeTopCommit.STORAGE)
     }
 }

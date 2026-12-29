@@ -304,7 +304,7 @@ class BelowTheFold(unittest.TestCase):
 class OpeningTheDictionary(unittest.TestCase):
     def test_a_menu_entry_below_the_fold_is_scrolled_to(self):
         session = driver.Session(mock.Mock(), None, {})
-        pages = [["菜单", "收起", "中文标点"], ["菜单", "收起", "用户词库与短语"]]
+        pages = [["菜单", "收起", "中文标点"], ["菜单", "收起", "词库与短语"]]
 
         def dump():
             tree = ET.Element("displays")
@@ -317,14 +317,26 @@ class OpeningTheDictionary(unittest.TestCase):
         session.device.shell.side_effect = lambda command, **_: pages.pop(0) if command.startswith("input swipe") else ""
         tapped = []
         session._tap_node = lambda node: tapped.append(node.get("text"))
-        session.menu_item("用户词库与短语")
+        session.menu_item("词库与短语")
+        self.assertEqual(["词库与短语"], tapped)
+
+    def test_the_entry_is_found_under_the_name_the_older_app_gives_it(self):
+        session = driver.Session(mock.Mock(), None, {})
+        tree = ET.Element("displays")
+        for text in ("收起", "用户词库与短语"):
+            ET.SubElement(tree, "node", package=driver.PACKAGE, text=text, bounds="[0,0][1000,2000]")
+        session.toolbar = lambda name: None
+        session.dump = lambda: tree
+        tapped = []
+        session._tap_node = lambda node: tapped.append(node.get("text"))
+        session.menu_item(*driver.DICTIONARY_ENTRY)
         self.assertEqual(["用户词库与短语"], tapped)
 
     def test_no_tab_is_chosen_before_the_dictionary_page_is_up(self):
         session = driver.Session(mock.Mock(), None, {})
         done = []
-        session.menu_item = lambda text: None
-        session.wait_text = lambda text: done.append(("wait", text))
+        session.menu_item = lambda *texts: None
+        session.add_entry_button = lambda: done.append("page") or ET.Element("node")
 
         def dictionary_tab(label):
             done.append(("tab", label))
@@ -333,7 +345,7 @@ class OpeningTheDictionary(unittest.TestCase):
         session.dictionary_tab = dictionary_tab
         with self.assertRaises(driver.Failure):
             session.add_phrase("bvbq", "phrase")
-        self.assertEqual([("wait", "用户词库与快捷短语"), ("tab", "快捷短语")], done)
+        self.assertEqual(["page", ("tab", "快捷短语")], done)
 
 
 class TestPageInFront(unittest.TestCase):

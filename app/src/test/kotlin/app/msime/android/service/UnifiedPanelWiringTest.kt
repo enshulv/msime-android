@@ -4,18 +4,21 @@
  */
 package app.msime.android.service
 
+import android.content.Intent
 import android.text.InputType
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import app.msime.android.R
 import app.msime.android.clipboard.ClipboardHistory
+import app.msime.android.clipboard.ClipboardPanel
 import app.msime.android.data.RecentItems
+import app.msime.android.dictionary.DictionaryActivity
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayouts
-import app.msime.android.panels.PanelTab
 import app.msime.android.panels.UnifiedPanelView
-import app.msime.android.settings.SettingsActivity
+import app.msime.android.settings.SettingsStore
 import app.msime.android.testing.permit
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -94,28 +97,87 @@ class UnifiedPanelWiringTest {
         assertEquals(true, "key ${KeyEvent.KEYCODE_DEL}" in harness.edits)
     }
 
-    @Test
-    fun aClipboardEntryIsPastedAndTheKeyboardComesBack() {
-        val harness = ServiceHarness()
-        ClipboardHistory(application).add(permit, "copied text")
-        harness.press(KeyAction.Symbols)
-        harness.unified.show(PanelTab.CLIPBOARD)
-        harness.unified.onEntryTap("copied text")
-        assertEquals(listOf("copied text"), harness.committed)
-        assertEquals(View.GONE, harness.areaShown())
+    private fun ServiceHarness.clipboard() = clips.view as ClipboardPanel
+
+    private fun ServiceHarness.laidOut(): View {
+        val width = View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY)
+        val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        rootView.measure(width, free)
+        rootView.layout(0, 0, rootView.measuredWidth, rootView.measuredHeight)
+        return rootView.findViewById(R.id.panel_root)
     }
 
     @Test
-    fun theOffNoticeOfTheClipboardTabOpensTheSwitch() {
+    fun aClipboardEntryIsPastedAndTheKeyboardComesBack() {
+        ClipboardHistory(application).add(permit, "copied text")
         val harness = ServiceHarness()
-        harness.press(KeyAction.Symbols)
-        harness.unified.show(PanelTab.CLIPBOARD)
+        harness.openClipboardPanel()
+        harness.clips.onCardTap("copied text")
+        assertEquals(listOf("copied text"), harness.committed)
+        assertEquals(View.GONE, (harness.clipboard().parent as View).visibility)
+    }
 
-        texts(harness.panel()).single { it.text.toString() == "去打开" }.performClick()
+    @Test
+    fun theClipboardTakesTheToolbarRowWithoutChangingTheHeight() {
+        val harness = ServiceHarness()
+        val typing = harness.laidOut().height
+        harness.openClipboardPanel()
+        val opened = harness.laidOut().height
+        assertEquals(typing, opened)
+        assertEquals(View.GONE, harness.rootView.findViewById<View>(R.id.top_strip).visibility)
+        assertEquals(opened, harness.clipboard().height)
+    }
+
+    @Test
+    fun theEmojiPanelTakesTheToolbarRowWithoutChangingTheHeight() {
+        val harness = ServiceHarness()
+        val typing = harness.laidOut().height
+        harness.press(KeyAction.Symbols)
+        val opened = harness.laidOut().height
+        assertEquals(typing, opened)
+        assertEquals(View.GONE, harness.rootView.findViewById<View>(R.id.top_strip).visibility)
+        assertEquals(opened, harness.panel().height)
+    }
+
+    @Test
+    fun theToolbarRowComesBackWithTheKeyboard() {
+        val harness = ServiceHarness()
+        harness.openClipboardPanel()
+        harness.clips.onBack()
+        assertEquals(View.VISIBLE, harness.rootView.findViewById<View>(R.id.top_strip).visibility)
+    }
+
+    @Test
+    fun aPasswordFieldShowsNoneOfTheHistory() {
+        ClipboardHistory(application).add(permit, "copied text")
+        val harness = ServiceHarness(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        harness.openClipboardPanel()
+        assertEquals(emptyList<TextView>(), texts(harness.clipboard()).filter { it.text.toString() == "copied text" })
+    }
+
+    @Test
+    fun theOffNoticeOfTheClipboardTurnsTheHistoryOnInPlace() {
+        val harness = ServiceHarness()
+        harness.openClipboardPanel()
+
+        texts(harness.clipboard()).single { it.text.toString() == "打开" }.performClick()
+
+        assertEquals(true, SettingsStore(RuntimeEnvironment.getApplication()).clipboardEnabled())
+        assertEquals(null, shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity)
+    }
+
+    @Test
+    fun addingAPhraseFromTheEmptyListOpensTheDictionaryForIt() {
+        val harness = ServiceHarness()
+        harness.openClipboardPanel()
+        texts(harness.clipboard()).single { it.text.toString() == "常用语" }.performClick()
+
+        texts(harness.clipboard()).single { it.text.toString() == "添加" }.performClick()
 
         val opened = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
-        assertEquals(SettingsActivity::class.java.name, opened.component?.className)
-        assertEquals("DATA", opened.getStringExtra(SettingsActivity.EXTRA_PAGE))
-        assertEquals("utility.clipboard_history", opened.getStringExtra(SettingsActivity.EXTRA_ANCHOR))
+        assertEquals(DictionaryActivity::class.java.name, opened.component?.className)
+        assertEquals(true, opened.getBooleanExtra(DictionaryActivity.EXTRA_ADD_PHRASE, false))
+        val ownTask = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK
+        assertEquals(ownTask, opened.flags and ownTask)
     }
 }

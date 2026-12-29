@@ -28,6 +28,8 @@ class RegisteredFeaturesTest {
         listOf(
             "ServiceRecords",
             "ConsentHint",
+            "ClipOffer",
+            "ClearRecovery",
             "EngineConfigurator",
             "OnlineSuggestions",
             "InputController",
@@ -38,7 +40,7 @@ class RegisteredFeaturesTest {
             "JapaneseSupport",
             "VoiceHost",
             "TranslationFeature",
-            "CandidateLongPress",
+            "ClipboardLockFollower",
             "EnglishPhrasesFeature",
             "LanguageModelFeature",
             "NeuralFeature"
@@ -47,8 +49,10 @@ class RegisteredFeaturesTest {
     )
 
     @Test
-    fun panelsAreListedInTheOrderTheyWereRegistered() =
-        assertEquals(listOf("HandwritingFeature", "UnifiedPanelController"), inOrder({ panelHost }, "registered"))
+    fun panelsAreListedInTheOrderTheyWereRegistered() = assertEquals(
+        listOf("HandwritingFeature", "UnifiedPanelController", "ClipboardController"),
+        inOrder({ panelHost }, "registered")
+    )
 
     @Test
     fun everyKeyboardExtensionIsListedForTheServiceLoader() {

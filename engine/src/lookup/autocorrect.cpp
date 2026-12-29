@@ -27,6 +27,8 @@ struct Typo {
 
 using TypoTable = std::unordered_map<std::string, std::vector<Typo>>;
 
+} // namespace
+
 bool adjacent_keys(char first, char second) {
     struct Position {
         int row;
@@ -50,6 +52,8 @@ bool adjacent_keys(char first, char second) {
     if (rows == 0) return columns == 2;
     return rows == 1 && columns < 2;
 }
+
+namespace {
 
 void add_typo(TypoTable &table, const std::string &typed, const std::string &syllable, Kind kind) {
     if (typed.size() < kMinTypoLength || is_complete_syllable(typed)) return;
@@ -133,6 +137,7 @@ struct Step {
     size_t length;
     int errors;
     int cost;
+    bool respaced;
 };
 
 std::vector<Step> steps_at(const std::string &input, size_t at, const CorrectionRules &rules, bool substitute) {
@@ -142,7 +147,7 @@ std::vector<Step> steps_at(const std::string &input, size_t at, const Correction
         const std::string piece = input.substr(at, length);
         const auto literal = complete.find(piece);
         if (literal != complete.end()) {
-            out.push_back({&*literal, length, 0, 0});
+            out.push_back({&*literal, length, 0, 0, false});
             continue;
         }
         const size_t first = out.size();
@@ -151,12 +156,15 @@ std::vector<Step> steps_at(const std::string &input, size_t at, const Correction
             if (found == table.end()) return;
             for (const auto &typo : found->second) {
                 if (!enabled(rules, typo.kind)) continue;
+                const bool respaced = typo.kind == kDeletion || typo.kind == kInsertion;
                 const auto same = std::find_if(out.begin() + static_cast<std::ptrdiff_t>(first), out.end(),
                                                [&](const Step &step) { return step.syllable == typo.syllable; });
-                if (same == out.end())
-                    out.push_back({typo.syllable, length, 1, kCost[typo.kind]});
-                else
+                if (same == out.end()) {
+                    out.push_back({typo.syllable, length, 1, kCost[typo.kind], respaced});
+                } else {
                     same->cost = std::min(same->cost, kCost[typo.kind]);
+                    same->respaced = same->respaced && respaced;
+                }
             }
         };
         collect(typos());
@@ -215,6 +223,7 @@ std::vector<CorrectedReading> search(const std::string &input, const CorrectionR
         for (const auto *step : path.steps) {
             offset += static_cast<int>(step->length);
             reading.syllables.push_back(*step->syllable);
+            reading.respaced = reading.respaced || step->respaced;
             reading.offsets.push_back(offset);
         }
         out.push_back(std::move(reading));

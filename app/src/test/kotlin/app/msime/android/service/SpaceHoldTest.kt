@@ -45,20 +45,20 @@ class SpaceHoldTest {
     }
 
     @Test
-    fun holdingSpaceWithoutVoiceDoesNothing() {
+    fun holdingSpaceWithoutVoiceTypesTheSpace() {
         val harness = ServiceHarness()
         harness.holdSpace()
         assertEquals(emptyList<String>(), harness.menu())
-        assertEquals("", harness.screen)
+        assertEquals(listOf(" "), harness.committed)
     }
 
     @Test
-    fun holdingSpaceWhileComposingCommitsNothing() {
+    fun holdingSpaceWhileComposingPicksTheFirstWord() {
         val harness = ServiceHarness()
         harness.type("ni")
+        val first = harness.engine.candidates().first().text
         harness.holdSpace()
-        assertEquals(emptyList<String>(), harness.committed)
-        assertEquals("ni", harness.engine.raw())
+        assertEquals(listOf(first), harness.committed)
     }
 
     @Test

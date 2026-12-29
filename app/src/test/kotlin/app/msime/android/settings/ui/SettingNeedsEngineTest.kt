@@ -95,7 +95,7 @@ class SettingNeedsEngineTest {
     @Test
     fun theCodeHintIsReadOnlyWhilePinyinIsMixedIn() = assertReadAsDeclared(
         SettingKeys.InputWubiCodeHint.KEY,
-        mapOf(wubi),
+        mapOf(wubi, mixedPinyin to false),
         mapOf(wubi, mixedPinyin to true),
         false to true
     ) { it.type("ni") }
@@ -103,7 +103,7 @@ class SettingNeedsEngineTest {
     @Test
     fun theFifthCodeSwitchIsReadOnlyWhilePinyinIsMixedIn() = assertReadAsDeclared(
         SettingKeys.InputWubiFifthCodeTopCommit.KEY,
-        mapOf(wubi),
+        mapOf(wubi, mixedPinyin to false),
         mapOf(wubi, mixedPinyin to true),
         false to true
     ) { it.type("aaaaa") }

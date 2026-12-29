@@ -1,10 +1,14 @@
 #include "language_support.h"
 
 #include "msime/lookup/lattice.h"
+#include "msime/lookup/nine_key.h"
+#include "msime/lookup/sentence.h"
 #include "msime/resources/language_model.h"
+#include "msime/utf8.h"
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 
 using namespace msime;
 
@@ -223,7 +227,124 @@ void long_input_stays_within_bounds() {
     decoder.options.clock = frozen_clock;
     std::string input;
     for (int i = 0; i < 16; ++i) input += "woxiangni";
-    CHECK(sentences(decoder.decode(input, true)).size() == 1);
+    const size_t rows = sentences(decoder.decode(input, true)).size();
+    CHECK(rows >= 1 && rows <= 3);
+}
+
+const std::vector<DictionaryEntry> kHomophones = {
+    {"wo", "我", 900000}, {"wo", "窝", 800000}, {"xiang", "想", 800000}, {"xiang", "向", 300000},
+    {"ni", "你", 900000}, {"ni", "泥", 800000}, {"men", "们", 900000},   {"men", "门", 800000}};
+
+size_t differing_characters(const std::string &first, const std::string &second) {
+    const std::u32string a = utf8_to_utf32(first);
+    const std::u32string b = utf8_to_utf32(second);
+    if (a.size() != b.size()) return std::max(a.size(), b.size());
+    size_t different = 0;
+    for (size_t i = 0; i < a.size(); ++i) different += a[i] != b[i];
+    return different;
+}
+
+void a_common_word_outweighs_a_slight_preference_of_the_model() {
+    const std::vector<DictionaryEntry> words = {{"wo", "我", 900000}, {"wo", "窝", 5000}, {"xiang", "想", 800000}};
+    const ModelWords slight = {{{"我", -2.0}, {"窝", -1.8}, {"想", -2.0}}, {}};
+    CHECK(only_sentence(Decoder(words, slight).decode("woxiang", true)) == "我想");
+
+    const ModelWords strong = {{{"我", -4.0}, {"窝", -0.1}, {"想", -2.0}}, {}};
+    CHECK(only_sentence(Decoder(words, strong).decode("woxiang", true)) == "窝想");
+}
+
+void a_bigram_model_leans_on_the_dictionary_more_than_a_trigram_model() {
+    const std::vector<DictionaryEntry> words = {{"wo", "我", 900000}, {"wo", "窝", 5000}, {"xiang", "想", 800000}};
+    ModelWords model = {{{"我", -3.3}, {"窝", -2.0}, {"想", -2.0}, {"他", -2.0}}, {{"他 他", -0.5}}};
+    CHECK(only_sentence(Decoder(words, model).decode("woxiang", true)) == "我想");
+
+    model.trigrams = {{"他 他 他", -0.5}};
+    CHECK(only_sentence(Decoder(words, model).decode("woxiang", true)) == "窝想");
+}
+
+LikelySentence composed(Decoder &decoder, bool with_model) {
+    DecodeOptions used = decoder.options;
+    used.model = with_model ? &decoder.model : nullptr;
+    SentenceSearch search(decoder.dict, used);
+    const auto found = search.compose(2, [](size_t first, size_t count) {
+        std::vector<SpanWord> words;
+        if (count != 1) return words;
+        if (first == 0) return std::vector<SpanWord>{{"我", "wo", 900000}, {"窝", "wo", 5000}};
+        return std::vector<SpanWord>{{"想", "xiang", 800000}};
+    });
+    CHECK(found.has_value());
+    return found.value_or(LikelySentence{});
+}
+
+void a_small_model_words_a_composed_reading_and_a_trigram_model_also_scores_it() {
+    ModelWords words = {{{"我", -4.0}, {"窝", -0.1}, {"想", -2.0}, {"他", -2.0}}, {{"他 他", -0.5}}};
+    Decoder bigram(kWords, words);
+    CHECK(composed(bigram, false).text == "我想");
+    CHECK(composed(bigram, true).text == "窝想");
+    CHECK(composed(bigram, true).score == composed(bigram, false).score);
+
+    const ModelWords slight = {{{"我", -2.0}, {"窝", -1.8}, {"想", -2.0}, {"他", -2.0}}, {{"他 他", -0.5}}};
+    Decoder barely(kWords, slight);
+    CHECK(composed(barely, true).text == "我想");
+
+    words.trigrams = {{"他 他 他", -0.5}};
+    Decoder trigram(kWords, words);
+    CHECK(composed(trigram, true).text == "窝想");
+    ModelWords surer = words;
+    surer.unigrams[1].second += 0.05;
+    Decoder confident(kWords, surer);
+    CHECK(composed(confident, true).text == "窝想");
+    CHECK(std::abs(composed(confident, true).score - composed(trigram, true).score - 0.05) < 1e-4);
+}
+
+void a_close_homophone_sentence_follows_the_first_one() {
+    const ModelWords model = {
+        {{"我", -1.0}, {"想", -2.0}, {"向", -2.2}, {"你", -1.0}, {"泥", -6.0}, {"们", -1.0}, {"门", -6.0}}, {}};
+    Decoder decoder(kHomophones, model);
+    const auto found = sentences(decoder.decode("woxiangnimen", true));
+    CHECK(found.size() == 2);
+    CHECK(found.size() == 2 && found[0].text == "我想你们" && found[1].text == "我向你们");
+    CHECK(found.size() == 2 && found[0].score > found[1].score);
+
+    CHECK(sentences(decoder.decode("woxiangnimen", false)).size() == 1);
+    CHECK(sentences(decoder.decode("woxiangni", true)).size() == 1);
+}
+
+void offered_sentences_differ_in_at_most_two_characters() {
+    const ModelWords flat = {{{"我", -2.0},
+                              {"窝", -2.0},
+                              {"想", -2.0},
+                              {"向", -2.0},
+                              {"你", -2.0},
+                              {"泥", -2.0},
+                              {"们", -2.0},
+                              {"门", -2.0}},
+                             {}};
+    Decoder decoder(kHomophones, flat);
+    const auto found = sentences(decoder.decode("woxiangnimen", true));
+    CHECK(found.size() == 3);
+    for (size_t i = 1; i < found.size(); ++i) {
+        CHECK(differing_characters(found.front().text, found[i].text) <= 2);
+        CHECK(found[i].text != found.front().text);
+        CHECK(found[i].score < found[i - 1].score);
+    }
+}
+
+void the_nine_key_grid_offers_the_close_homophone_after_the_first_one() {
+    const ModelWords model = {
+        {{"我", -1.0}, {"想", -2.0}, {"向", -2.2}, {"你", -1.0}, {"泥", -6.0}, {"们", -1.0}, {"门", -6.0}}, {}};
+    Decoder decoder(kHomophones, model);
+    GridReading reading;
+    reading.codes = "969426464636";
+    reading.precise = std::string(reading.codes.size(), '\0');
+    for (size_t raw = 0; raw <= reading.codes.size(); ++raw) reading.consumed_raw.push_back(raw);
+    reading.typed_length = reading.codes.size();
+    reading.paths = {{{"wo", "xiang", "ni", "men"}, true}};
+    std::vector<std::string> offered;
+    for (const auto &row : grid_rows(reading, SessionOptions{}, decoder.dict, &decoder.model)) {
+        if (row.kind == GridRowKind::Sentence) offered.push_back(row.candidate.text);
+    }
+    CHECK((offered == std::vector<std::string>{"我想你们", "我向你们"}));
 }
 
 } // namespace
@@ -244,5 +365,11 @@ int main() {
     an_unloaded_model_changes_nothing();
     sentences_still_need_two_complete_syllables();
     long_input_stays_within_bounds();
+    a_common_word_outweighs_a_slight_preference_of_the_model();
+    a_bigram_model_leans_on_the_dictionary_more_than_a_trigram_model();
+    a_small_model_words_a_composed_reading_and_a_trigram_model_also_scores_it();
+    a_close_homophone_sentence_follows_the_first_one();
+    offered_sentences_differ_in_at_most_two_characters();
+    the_nine_key_grid_offers_the_close_homophone_after_the_first_one();
     return report();
 }

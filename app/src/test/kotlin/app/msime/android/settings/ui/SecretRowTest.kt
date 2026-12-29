@@ -19,10 +19,8 @@ import app.msime.android.net.belongsTo
 import app.msime.android.net.save
 import app.msime.android.settings.SettingControl
 import app.msime.android.settings.SettingEntry
-import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingScope
 import app.msime.android.settings.SettingsActivity
-import app.msime.android.settings.SettingsStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -58,8 +56,6 @@ class SecretRowTest {
     )
 
     private fun row(): View {
-        SettingsStore(activity).setBool(SettingKeys.GeneralCandidateTranslations.STORAGE, true)
-        SettingsStore(activity).setString(SettingKeys.TranslationProvider.STORAGE, "niutrans")
         val rows = SettingRows(activity, TraditionalDisplay(activity), emptyMap(), {}, {}) { store }
         return rows.add(LinearLayout(activity), entry)
     }

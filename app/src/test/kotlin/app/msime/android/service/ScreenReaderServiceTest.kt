@@ -65,6 +65,12 @@ class ScreenReaderServiceTest {
 
         fun id(name: String): Int = ids.firstOrNull { name(it) == name } ?: error("$name not in $names")
 
+        fun turnForward() = provider.performAction(
+            AccessibilityNodeProvider.HOST_VIEW_ID,
+            AccessibilityNodeInfo.ACTION_SCROLL_FORWARD,
+            null
+        )
+
         fun doubleTap(id: Int) = provider.performAction(id, AccessibilityNodeInfo.ACTION_CLICK, null)
 
         fun click(name: String) = provider.performAction(id(name), AccessibilityNodeInfo.ACTION_CLICK, null)
@@ -256,10 +262,9 @@ class ScreenReaderServiceTest {
     @Test
     fun aWordHeardBeforeThePageTurnedIsNotReplaced() {
         val (keyboard, spoken) = composingStrip()
-        val next = spoken.id("下一页")
         val id = spoken.words(keyboard)[1]
         val heard = spoken.name(id)
-        spoken.doubleTap(next)
+        spoken.turnForward()
         drawn(spoken.view)
         keyboard.assertNothingElseIsTyped(heard) { spoken.doubleTap(id) }
     }
@@ -267,11 +272,10 @@ class ScreenReaderServiceTest {
     @Test
     fun theNextPageButtonKeepsTurningThePage() {
         val (keyboard, spoken) = composingStrip()
-        val next = spoken.id("下一页")
-        spoken.doubleTap(next)
+        spoken.turnForward()
         drawn(spoken.view)
         val second = keyboard.candidateStrip.visibleCandidates().map { it.label }
-        assertTrue(spoken.doubleTap(next))
+        assertTrue(spoken.turnForward())
         drawn(spoken.view)
         assertNotEquals(second, keyboard.candidateStrip.visibleCandidates().map { it.label })
         assertEquals(emptyList<String>(), keyboard.committed)
@@ -375,7 +379,7 @@ class ScreenReaderServiceTest {
         val id = spoken.words(keyboard)[1]
         spoken.provider.performAction(id, AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
         val sent = sentBy(spoken.view)
-        spoken.doubleTap(spoken.id("下一页"))
+        spoken.turnForward()
         drawn(spoken.view)
         val types = sent.map { it.eventType }
         assertTrue(types.toString(), AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED in types)
@@ -432,7 +436,7 @@ class ScreenReaderServiceTest {
         val spoken = drawn(keyboard.keyboardView)
         assertTrue(spoken.names.toString(), spoken.names.none { it.startsWith("空格") })
         val labels = spoken.ids.flatMap { id -> spoken.node(id).actionList.mapNotNull { it.label?.toString() } }
-        assertEquals(emptyList<String>(), labels)
+        assertEquals(listOf("清空"), labels)
     }
 
     @Test

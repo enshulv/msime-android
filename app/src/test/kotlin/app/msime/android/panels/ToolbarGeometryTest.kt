@@ -11,15 +11,30 @@ class ToolbarGeometryTest {
     private val five = ToolbarGeometry(411f, 5, 1f)
 
     @Test
-    fun theEndIconsStayWhereTheyWereAndTheRestAreEven() =
-        assertEquals(listOf(23f, 114.25f, 205.5f, 296.75f, 388f), (0 until 5).map(five::center))
+    fun theIconsAreAFixedSlotApartFromTheStart() =
+        assertEquals(listOf(23f, 81f, 139f, 197f, 255f), (0 until 5).map(five::center))
 
     @Test
-    fun cellsMeetHalfwayAndTheEndsReachTheEdges() {
+    fun cellsMeetHalfwayAndTheFirstReachesTheEdge() {
         assertEquals(0f, five.left(0))
-        assertEquals(68.625f, five.right(0))
-        assertEquals(68.625f, five.left(1))
-        assertEquals(411f, five.right(4))
+        assertEquals(52f, five.right(0))
+        assertEquals(52f, five.left(1))
+        assertEquals(284f, five.right(4))
+    }
+
+    @Test
+    fun aRowThatDoesNotFitIsSqueezedBetweenTheSameEnds() {
+        val narrow = ToolbarGeometry(320f, 7, 1f)
+        assertEquals(23f, narrow.center(0))
+        assertEquals(297f, narrow.center(6), 0.01f)
+    }
+
+    @Test
+    fun thePinnedButtonsStayAtTheEnd() {
+        val pinned = ToolbarGeometry(411f, 7, 1f, trailing = 2)
+        assertEquals(listOf(23f, 81f, 139f, 197f, 255f, 330f, 388f), (0 until 7).map(pinned::center))
+        assertEquals(301f, pinned.left(5))
+        assertEquals(411f, pinned.right(6))
     }
 
     @Test
@@ -34,7 +49,7 @@ class ToolbarGeometryTest {
     fun aDragLandsOnTheNearestToolSlotAndNeverOnTheMenu() {
         assertEquals(1, five.dropSlot(-50f))
         assertEquals(1, five.dropSlot(23f))
-        assertEquals(2, five.dropSlot(200f))
+        assertEquals(2, five.dropSlot(140f))
         assertEquals(4, five.dropSlot(999f))
     }
 }

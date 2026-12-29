@@ -11,6 +11,7 @@ import app.msime.android.keyboard.ExpandedCandidateView
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.PreeditChip
 import app.msime.android.keyboard.ReadingColumn
+import app.msime.android.panels.UnifiedPanelView
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import org.junit.Assert.assertEquals
@@ -79,10 +80,11 @@ class GridColumnWiringTest {
     }
 
     @Test
-    fun theSameKeyDoesNothingInASingleLineField() {
+    fun theSameKeyOpensTheEmojiPanelInASingleLineField() {
         val keyboard = nineKeys()
         keyboard.press(KeyAction.Retype)
         assertEquals(emptyList<String>(), keyboard.committed)
+        assertEquals(View.VISIBLE, ((keyboard.unified.view as UnifiedPanelView).parent as View).visibility)
     }
 
     @Test

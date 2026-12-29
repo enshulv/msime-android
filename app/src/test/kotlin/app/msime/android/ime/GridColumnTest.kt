@@ -41,8 +41,10 @@ class GridColumnTest {
     }
 
     @Test
-    fun englishHasNoColumn() {
-        assertFalse(column(chinese = false).shown)
+    fun englishKeepsTheNineKeyColumnWithEnglishMarks() {
+        assertEquals(listOf(",", ".", "?", "!", ":", "'"), column(chinese = false).items)
+        assertTrue(column(chinese = false).shown)
+        assertFalse(column(nine = false, chinese = false).shown)
     }
 
     @Test

@@ -26,6 +26,7 @@ import app.msime.android.editor.Editors
 import app.msime.android.editor.InputClient
 import app.msime.android.editor.TextEditorModel
 import app.msime.android.ime.CandidateLongPress
+import app.msime.android.ime.ClipboardController
 import app.msime.android.ime.EngineLoad
 import app.msime.android.ime.HardwareController
 import app.msime.android.ime.HardwareInput
@@ -122,6 +123,10 @@ class ServiceHarness(
     }
 
     private var connected = true
+
+    var refusesCommits = false
+
+    var swallowsCommits = false
 
     fun stop() {
         editor.connection.finishComposingText()
@@ -230,6 +235,9 @@ class ServiceHarness(
         owner.javaClass.getDeclaredField(name).also { it.isAccessible = true }.set(owner, null)
 
     val unified: UnifiedPanelController get() = field("unified") as UnifiedPanelController
+    val clips: ClipboardController get() = field("clips") as ClipboardController
+    fun openClipboardPanel() = ui.openClipboard()
+
     val input: InputController get() = field("input") as InputController
 
     val languageMode: Int get() = (field("languages") as LanguageState).mode
@@ -280,6 +288,8 @@ class ServiceHarness(
 
         override fun commitText(text: CharSequence, newCursorPosition: Int): Boolean {
             edits.add("commitText $text")
+            if (refusesCommits) return false
+            if (swallowsCommits) return true
             return !connected || super.commitText(text, newCursorPosition)
         }
 

@@ -84,14 +84,6 @@ class PagesFollowTheThemeTest {
     }
 
     @Test
-    fun theSectionTitleTakesTheAccentOfTheTheme() {
-        val start = recoloured.getString(R.string.home_start)
-        val title = views(home()).filterIsInstance<TextView>().single { it.text.toString() == start }
-
-        assertEquals(recoloured.themed(androidx.appcompat.R.attr.colorPrimary), title.currentTextColor)
-    }
-
-    @Test
     fun theSystemBarsTakeTheSurfaceOfTheTheme() {
         assertEquals(
             recoloured.themed(MaterialR.attr.colorSurface),

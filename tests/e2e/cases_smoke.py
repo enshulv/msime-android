@@ -37,8 +37,8 @@ def digit_picks_what_the_bar_shows_second(session):
 def the_typed_letters_stay(session):
     def left_once():
         shown = session.result()
-        return shown and shown["preedit"] == "" and shown["committed"].replace(" ", "") == "nihao"
-    driver.wait_for("nihao left in the field once, spaced or not", left_once)
+        return shown and shown["preedit"] == "" and shown["committed"].replace("'", "") == "nihao"
+    driver.wait_for("nihao left in the field once, divided or not", left_once)
 
 
 HALF_TYPED = (("type", "nihao"), expect(""))
@@ -46,8 +46,8 @@ OTHER_APP = ("shell", "am start -W -a android.settings.SETTINGS")
 BACK_TO_PAGE = ("shell", f"am start -W -f 0x10200000 -n {driver.PAGE}")
 
 CASES = [
-    case("smoke-pinyin", ("type", "nihao"), expect("", "ni hao"), ("key", "space"), expect("你好", "")),
-    case("smoke-leaving-for-another-field", *HALF_TYPED, ("tap_text", "second"), expect("ni hao", ""),
+    case("smoke-pinyin", ("type", "nihao"), expect("", "ni'hao"), ("key", "space"), expect("你好", "")),
+    case("smoke-leaving-for-another-field", *HALF_TYPED, ("tap_text", "second"), expect("ni'hao", ""),
          field="two_fields"),
     case("smoke-leaving-mixed-letters-for-another-field", ("type", "mark"), expect(""), ("tap_text", "second"),
          expect("mark", ""), field="two_fields"),
@@ -65,11 +65,11 @@ CASES = [
     hardware_case("smoke-hardware-pinyin",
                   ("wait_gone", "keyboard_view"),
                   hardware("text ni"), expect("", "ni"), ("wait_view", "candidate_view"), ("shot", "half-typed"),
-                  hardware("text hao"), expect("", "ni hao"), hardware("keyevent KEYCODE_SPACE"),
+                  hardware("text hao"), expect("", "ni'hao"), hardware("keyevent KEYCODE_SPACE"),
                   expect("你好", "")),
     hardware_case("smoke-hardware-brings-the-window-back",
                   ("keyboard", True), hardware("keyevent KEYCODE_BACK"), ("keyboard", False),
-                  hardware("text nihao"), ("keyboard", True), expect("", "ni hao"),
+                  hardware("text nihao"), ("keyboard", True), expect("", "ni'hao"),
                   hardware("keyevent KEYCODE_SPACE"), expect("你好", "")),
     hardware_case("smoke-hardware-digit-selects", ("call", digit_picks_what_the_bar_shows_second),
                   field=TEXT_WITHOUT_LEARNING),

@@ -6,6 +6,7 @@ package app.msime.android.ime
 
 import android.text.InputType
 import android.view.inputmethod.EditorInfo
+import app.msime.android.R
 import app.msime.android.privacy.isPasswordField
 
 enum class TextPolicy { FULL, NO_REWRITE, LITERAL }
@@ -59,6 +60,15 @@ object EditorTraits {
         if (imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0) return null
         val action = imeOptions and EditorInfo.IME_MASK_ACTION
         return action.takeIf { it != EditorInfo.IME_ACTION_NONE && it != EditorInfo.IME_ACTION_UNSPECIFIED }
+    }
+
+    fun enterWord(info: EditorInfo?): Int? = when (info?.let { enterAction(it.imeOptions) }) {
+        EditorInfo.IME_ACTION_SEARCH -> R.string.key_spoken_search
+        EditorInfo.IME_ACTION_SEND -> R.string.key_spoken_send
+        EditorInfo.IME_ACTION_GO -> R.string.key_spoken_go
+        EditorInfo.IME_ACTION_DONE -> R.string.key_spoken_done
+        EditorInfo.IME_ACTION_NEXT -> R.string.key_spoken_next
+        else -> null
     }
 
     fun enterIcon(info: EditorInfo?): String = info?.let { enterIcon(it.inputType, it.imeOptions) } ?: "enter"

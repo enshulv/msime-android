@@ -46,8 +46,8 @@ class ToolbarServiceTest {
         toolbar().all().mapNotNull { it.contentDescription?.toString() }
 
     @Test
-    fun theShippedToolbarHasTheSameFiveButtons() {
-        assertEquals(listOf("功能菜单", "设置", "简繁", "剪贴板", "表情"), ServiceHarness().buttons())
+    fun theShippedToolbarHasFiveButtonsAndTheMicrophone() {
+        assertEquals(listOf("功能菜单", "设置", "简繁", "剪贴板", "表情", "语音输入"), ServiceHarness().buttons())
     }
 
     @Test
@@ -55,7 +55,7 @@ class ToolbarServiceTest {
         val harness = ServiceHarness()
         settingsPreferences().edit().putString("android.toolbar_items", "hide,width").commit()
         harness.restart()
-        assertEquals(listOf("功能菜单", "收起键盘", "全半角"), harness.buttons())
+        assertEquals(listOf("功能菜单", "收起键盘", "全半角", "语音输入"), harness.buttons())
     }
 
     @Test
@@ -73,15 +73,30 @@ class ToolbarServiceTest {
     }
 
     @Test
+    fun theOneHandedButtonWorksWhileTheFunctionMenuIsOpen() {
+        settingsPreferences().edit().putString("android.toolbar_items", "one_handed").commit()
+        val harness = ServiceHarness()
+        harness.layOut()
+        harness.openMenuPanel()
+        harness.layOut()
+        harness.button("单手模式").performClick()
+        harness.layOut()
+        assertEquals(349, harness.menuPanel.width)
+        harness.button("单手模式").performClick()
+        harness.layOut()
+        assertEquals(411, harness.menuPanel.width)
+    }
+
+    @Test
     fun theTopRowFollowsTheHeightSetting() {
         settingsPreferences().edit().putInt("android.candidate_bar_height", 150).commit()
         val harness = ServiceHarness()
         harness.layOut()
-        assertEquals(98, harness.root().findViewById<View>(R.id.top_area).height)
+        assertEquals(83, harness.root().findViewById<View>(R.id.top_area).height)
         harness.type("ni")
         harness.layOut()
-        assertEquals(78, harness.root().findViewById<View>(R.id.top_strip).height)
-        assertEquals(98, harness.root().findViewById<View>(R.id.top_area).height)
+        assertEquals(63, harness.root().findViewById<View>(R.id.top_strip).height)
+        assertEquals(83, harness.root().findViewById<View>(R.id.top_area).height)
     }
 
     @Test

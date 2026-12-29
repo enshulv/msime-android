@@ -13,6 +13,7 @@
 | 模拟器冒烟 | 装得上、三种输入打得出字、外接键盘能打字、不崩溃；给了基线时再查升级后数据还在 | `bash tests/e2e/smoke.sh --base origin/main` | 一次构建，再加启动模拟器和几个用例 | 界面、按键流程、随包资源 |
 | 端到端 | 在设备上从软键盘打字，编辑框里出现什么；系统回调的先后 | `bash tests/e2e/batch.sh <APK> <结果目录>` | 随用例数增长，默认文件有 80 条 | `app/` 的界面、按键流程、服务生命周期 |
 | 设备验收 | 键盘高度、窗口位置、横屏面板、转屏之后停在哪里 | `tests/e2e/device_checks.py`，见 [tests/e2e/README.md](../tests/e2e/README.md#横屏键盘高度与窗口位置) | 全部跑完几十分钟 | 键盘窗口、键盘高度、inset、横屏布局、面板高度、服务生命周期；发版前 |
+| 触屏打字评测 | 落点偏了之后整句还认不认得出、两个版本谁好谁坏；只出数字，不判红绿 | `python3 tests/typing/score.py`，见 [tests/typing/README.md](../tests/typing/README.md) | 一分钟上下 | 按需：改了候选排序、整句或落点纠错 |
 | 手工 | 外观、手感、真实应用里的行为 | 技能 [verify-on-device](../.agents/skills/verify-on-device/SKILL.md) | | 改了界面或权限 |
 | 完整闸门 | 检查、格式、引擎测试、内存检查、覆盖率、单元测试、APK、lint | `tools/gate.sh` | 半小时上下 | 推送前 |
 

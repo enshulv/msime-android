@@ -271,7 +271,7 @@ object SettingKeys {
         const val KEY = "android.candidate_bar_height"
         const val STORAGE = "android.candidate_bar_height"
         const val DEFAULT = 100
-        const val MIN = 100
+        const val MIN = 80
         const val MAX = 200
     }
 
@@ -299,6 +299,12 @@ object SettingKeys {
                 500,
                 1000
             )
+    }
+
+    object AndroidClipboardOffer : BooleanSetting("android.clipboard_offer", true) {
+        const val KEY = "android.clipboard_offer"
+        const val STORAGE = "android.clipboard_offer"
+        const val DEFAULT = true
     }
 
     object AndroidEngineScheme : IntSetting("", 0) {
@@ -344,10 +350,11 @@ object SettingKeys {
         const val DEFAULT = false
     }
 
-    object AndroidHandwritingEnabled : BooleanSetting("android.handwriting_enabled", false) {
+    object AndroidHandwritingEnabled : BooleanSetting("handwriting_menu", true) {
         const val KEY = "android.handwriting_enabled"
-        const val STORAGE = "android.handwriting_enabled"
-        const val DEFAULT = false
+        const val STORAGE = "handwriting_menu"
+        const val MIGRATED_FROM = "android.handwriting_enabled"
+        const val DEFAULT = true
     }
 
     object AndroidHandwritingLanguage :
@@ -445,6 +452,12 @@ object SettingKeys {
         const val DEFAULT = false
     }
 
+    object AndroidKeyCornerHints : BooleanSetting("android.key_corner_hints", false) {
+        const val KEY = "android.key_corner_hints"
+        const val STORAGE = "android.key_corner_hints"
+        const val DEFAULT = false
+    }
+
     object AndroidKeyGrid : IntSetting("", 0) {
         const val KEY = "android.key_grid"
         const val STORAGE = ""
@@ -462,7 +475,7 @@ object SettingKeys {
         const val KEY = "android.key_h_margin"
         const val STORAGE = "key_h_margin"
         const val DEFAULT = 0
-        const val MIN = 0
+        const val MIN = -2
         const val MAX = 12
     }
 
@@ -478,7 +491,7 @@ object SettingKeys {
         const val KEY = "android.key_v_margin"
         const val STORAGE = "key_v_margin"
         const val DEFAULT = 0
-        const val MIN = 0
+        const val MIN = -3
         const val MAX = 12
     }
 
@@ -1093,11 +1106,11 @@ object SettingKeys {
         const val DEFAULT = false
     }
 
-    object GeneralEmojiMixedInput : BooleanSetting("general.emoji_mixed_input", false) {
+    object GeneralEmojiMixedInput : BooleanSetting("mixed_emoji", true) {
         const val KEY = "general.emoji_mixed_input"
-        const val STORAGE = "general.emoji_mixed_input"
-        const val MIGRATED_FROM = "opt_mixed_emoji"
-        const val DEFAULT = false
+        const val STORAGE = "mixed_emoji"
+        const val MIGRATED_FROM = "general.emoji_mixed_input"
+        const val DEFAULT = true
     }
 
     object GeneralEnglishCandidatePhonetics : BooleanSetting("general.english_candidate_phonetics", false) {
@@ -1587,10 +1600,11 @@ object SettingKeys {
         const val DEFAULT = true
     }
 
-    object InputSmartPunctuationDirectDigit : BooleanSetting("input.smart_punctuation_direct_digit", false) {
+    object InputSmartPunctuationDirectDigit : BooleanSetting("direct_digit_punctuation", true) {
         const val KEY = "input.smart_punctuation_direct_digit"
-        const val STORAGE = "input.smart_punctuation_direct_digit"
-        const val DEFAULT = false
+        const val STORAGE = "direct_digit_punctuation"
+        const val MIGRATED_FROM = "input.smart_punctuation_direct_digit"
+        const val DEFAULT = true
     }
 
     object InputSmartPunctuationDirectLetter : BooleanSetting("input.smart_punctuation_direct_letter", false) {
@@ -1599,10 +1613,11 @@ object SettingKeys {
         const val DEFAULT = false
     }
 
-    object InputSmartPunctuationRepeatToChinese : BooleanSetting("input.smart_punctuation_repeat_to_chinese", false) {
+    object InputSmartPunctuationRepeatToChinese : BooleanSetting("repeat_punctuation_to_chinese", true) {
         const val KEY = "input.smart_punctuation_repeat_to_chinese"
-        const val STORAGE = "input.smart_punctuation_repeat_to_chinese"
-        const val DEFAULT = false
+        const val STORAGE = "repeat_punctuation_to_chinese"
+        const val MIGRATED_FROM = "input.smart_punctuation_repeat_to_chinese"
+        const val DEFAULT = true
     }
 
     object InputSmartPunctuationSpaceConvert : BooleanSetting("input.smart_punctuation_space_to_english", false) {
@@ -1638,10 +1653,11 @@ object SettingKeys {
         fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
     }
 
-    object InputWubiCodeHint : BooleanSetting("input.wubi_code_hint", false) {
+    object InputWubiCodeHint : BooleanSetting("wubi_hint_code", true) {
         const val KEY = "input.wubi_code_hint"
-        const val STORAGE = "input.wubi_code_hint"
-        const val DEFAULT = false
+        const val STORAGE = "wubi_hint_code"
+        const val MIGRATED_FROM = "input.wubi_code_hint"
+        const val DEFAULT = true
     }
 
     object InputWubiFifthCodeTopCommit : BooleanSetting("input.wubi_fifth_code_top_commit", true) {
@@ -1656,10 +1672,11 @@ object SettingKeys {
         const val DEFAULT = true
     }
 
-    object InputWubiMixedPinyin : BooleanSetting("input.wubi_mixed_pinyin", false) {
+    object InputWubiMixedPinyin : BooleanSetting("wubi_pinyin_mix", true) {
         const val KEY = "input.wubi_mixed_pinyin"
-        const val STORAGE = "input.wubi_mixed_pinyin"
-        const val DEFAULT = false
+        const val STORAGE = "wubi_pinyin_mix"
+        const val MIGRATED_FROM = "input.wubi_mixed_pinyin"
+        const val DEFAULT = true
     }
 
     object InputWubiSchema : IntSetting("wubi_version", 0) {
@@ -1781,10 +1798,11 @@ object SettingKeys {
         const val DEFAULT = false
     }
 
-    object QuanpinAutocorrectInsertion : BooleanSetting("quanpin.autocorrect_insertion", false) {
+    object QuanpinAutocorrectInsertion : BooleanSetting("extra_letter_correction", true) {
         const val KEY = "quanpin.autocorrect_insertion"
-        const val STORAGE = "quanpin.autocorrect_insertion"
-        const val DEFAULT = false
+        const val STORAGE = "extra_letter_correction"
+        const val MIGRATED_FROM = "quanpin.autocorrect_insertion"
+        const val DEFAULT = true
     }
 
     object QuanpinAutocorrectMarker : BooleanSetting("quanpin.autocorrect_mark", false) {
@@ -1794,16 +1812,18 @@ object SettingKeys {
         const val DEFAULT = false
     }
 
-    object QuanpinAutocorrectNeighbor : BooleanSetting("quanpin.autocorrect_neighbor", false) {
+    object QuanpinAutocorrectNeighbor : BooleanSetting("quanpin.autocorrect_nearby", true) {
         const val KEY = "quanpin.autocorrect_neighbor"
-        const val STORAGE = "quanpin.autocorrect_neighbor"
-        const val DEFAULT = false
+        const val STORAGE = "quanpin.autocorrect_nearby"
+        const val MIGRATED_FROM = "quanpin.autocorrect_neighbor"
+        const val DEFAULT = true
     }
 
-    object QuanpinAutocorrectTransposition : BooleanSetting("quanpin.autocorrect_transposition", false) {
+    object QuanpinAutocorrectTransposition : BooleanSetting("quanpin.autocorrect_swapped", true) {
         const val KEY = "quanpin.autocorrect_transposition"
-        const val STORAGE = "quanpin.autocorrect_transposition"
-        const val DEFAULT = false
+        const val STORAGE = "quanpin.autocorrect_swapped"
+        const val MIGRATED_FROM = "quanpin.autocorrect_transposition"
+        const val DEFAULT = true
     }
 
     object StatisticsEnabled : BooleanSetting("statistics.enabled", false) {
@@ -2689,8 +2709,8 @@ object EngineSettings {
             ),
             EngineSetting(
                 "general.emoji_mixed_input",
-                "general.emoji_mixed_input",
-                false
+                "mixed_emoji",
+                true
             ),
             EngineSetting(
                 "general.kaomoji_mixed_input",
@@ -2880,8 +2900,8 @@ object EngineSettings {
             ),
             EngineSetting(
                 "input.smart_punctuation_direct_digit",
-                "input.smart_punctuation_direct_digit",
-                false
+                "direct_digit_punctuation",
+                true
             ),
             EngineSetting(
                 "input.smart_punctuation_direct_letter",
@@ -2890,8 +2910,8 @@ object EngineSettings {
             ),
             EngineSetting(
                 "input.smart_punctuation_repeat_to_chinese",
-                "input.smart_punctuation_repeat_to_chinese",
-                false
+                "repeat_punctuation_to_chinese",
+                true
             ),
             EngineSetting(
                 "input.smart_punctuation_space_convert",
@@ -2900,8 +2920,8 @@ object EngineSettings {
             ),
             EngineSetting(
                 "input.wubi_code_hint",
-                "input.wubi_code_hint",
-                false
+                "wubi_hint_code",
+                true
             ),
             EngineSetting(
                 "input.wubi_fifth_code_top_commit",
@@ -2915,8 +2935,8 @@ object EngineSettings {
             ),
             EngineSetting(
                 "input.wubi_mixed_pinyin",
-                "input.wubi_mixed_pinyin",
-                false
+                "wubi_pinyin_mix",
+                true
             ),
             EngineSetting(
                 "input.wubi_z_mode",
@@ -2931,8 +2951,8 @@ object EngineSettings {
             ),
             EngineSetting(
                 "quanpin.autocorrect_insertion",
-                "quanpin.autocorrect_insertion",
-                false
+                "extra_letter_correction",
+                true
             ),
             EngineSetting(
                 "quanpin.autocorrect_marker",
@@ -2941,13 +2961,13 @@ object EngineSettings {
             ),
             EngineSetting(
                 "quanpin.autocorrect_neighbor",
-                "quanpin.autocorrect_neighbor",
-                false
+                "quanpin.autocorrect_nearby",
+                true
             ),
             EngineSetting(
                 "quanpin.autocorrect_transposition",
-                "quanpin.autocorrect_transposition",
-                false
+                "quanpin.autocorrect_swapped",
+                true
             ),
             EngineSetting(
                 "utility.command",

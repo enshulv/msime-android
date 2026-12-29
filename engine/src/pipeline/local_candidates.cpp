@@ -6,6 +6,7 @@
 #include "arrangement/helpcode.h"
 #include "learning/mix_memory.h"
 #include "msime/date_formats.h"
+#include "msime/lookup/autocorrect.h"
 #include "msime/lookup/latin_path.h"
 #include "msime/lookup/wubi.h"
 #include "msime/syllables.h"
@@ -19,6 +20,7 @@
 #include "providers/providers.h"
 
 #include <limits>
+#include <optional>
 
 #include <algorithm>
 
@@ -65,6 +67,18 @@ std::string spelled_preedit(const std::vector<Candidate> &candidates, std::strin
         return candidate.spelling.empty() ? preedit : candidate.spelling;
     }
     return preedit;
+}
+
+std::optional<std::string> neighbouring_key_reading(const std::vector<Candidate> &candidates, const std::string &keys) {
+    if (candidates.empty() || !candidates.front().whole) return std::nullopt;
+    const Segments syllables = split_key(candidates.front().key);
+    std::string letters;
+    for (const auto &syllable : syllables) letters += syllable;
+    const bool swapped = letters != keys &&
+                         std::equal(letters.begin(), letters.end(), keys.begin(), keys.end(),
+                                    [](char read, char typed) { return read == typed || adjacent_keys(read, typed); });
+    if (!swapped) return std::nullopt;
+    return join_key(syllables, ' ');
 }
 
 std::string read_as_first(const std::vector<Candidate> &candidates, const std::string &keys, std::string preedit) {
@@ -404,6 +418,7 @@ std::string preedit(const LocalCandidates &local, const std::vector<Candidate> &
     if (auto taken = modes.preedit(context, composition)) return *taken;
     std::string typed = schemes.preedit(options, composition, local.helpcode, full_pinyin);
     if (traits_of(options.scheme).full_pinyin && options.mode == InputMode::Chinese && !local.helpcode.active()) {
+        if (auto swapped = neighbouring_key_reading(shown, composition.keys)) return joined(local.segments) + *swapped;
         const std::string read = read_as_first(shown, composition.keys, std::move(typed));
         return joined(local.segments) + keeping_typed_marks(spelled_preedit(shown, read), composition.keys);
     }

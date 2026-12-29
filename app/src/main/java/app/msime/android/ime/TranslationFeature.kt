@@ -26,7 +26,6 @@ import app.msime.android.keyboard.CandidateView
 import app.msime.android.keyboard.ExpandedCandidateView
 import app.msime.android.net.DiagnosticNetLog
 import app.msime.android.net.NetClient
-import app.msime.android.net.NetFeature
 import app.msime.android.privacy.PrivacyGate
 import app.msime.android.resources.optionalResources
 import app.msime.android.services.NetworkNotices
@@ -98,19 +97,11 @@ class TranslationFeature(
     private var expanded: ExpandedCandidateView? = null
     private var candidates: List<MsimeEngine.Candidate> = emptyList()
 
-    var onAnswer: (() -> Unit)? = null
-
     val enabled: Boolean
         get() = settings.translationPreferences().let { it.chineseOn || it.englishOn }
 
     val choosingSense: Boolean
         get() = commit.choosing != null
-
-    fun hasDictionaryEntry(candidate: MsimeEngine.Candidate) = translator.hasDictionaryEntry(candidate.visible())
-
-    fun dictionaryEntry(candidate: MsimeEngine.Candidate) = translator.dictionaryEntry(candidate.visible())
-
-    fun lookingUp(candidate: MsimeEngine.Candidate) = translator.lookingUp(candidate.visible())
 
     fun candidate(index: Int): MsimeEngine.Candidate? = candidates.getOrNull(index)
 
@@ -197,13 +188,11 @@ class TranslationFeature(
     private fun glossArrived() {
         viewUpdated()
         redraw()
-        onAnswer?.invoke()
     }
 
     private fun leave() {
         commit.dismiss()
         candidates = emptyList()
-        onAnswer = null
         glosses.forget()
         client.cancelInput()
         translator.show(emptyList())

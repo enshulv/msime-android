@@ -32,9 +32,8 @@ int main(int argc, char **argv) {
         MsimeSession *s = fixture.s;
         msime_set_fixed_time(s, 2026, 3, 7, 9, 5, 4, 6);
         enter(s, "weixiao");
-        CHECK(count_source(s, "emoji") == 0);
+        CHECK(count_source(s, "emoji") == 1);
         CHECK(count_source(s, "kaomoji") == 0);
-        msime_set_option_by_key(s, "general.emoji_mixed_input", 1);
         msime_set_option_by_key(s, "general.kaomoji_mixed_input", 1);
 
         enter(s, "alph");
@@ -54,7 +53,7 @@ int main(int argc, char **argv) {
         CHECK(count_source(s, "emoji") == 0);
         enter(s, "weixiao");
         CHECK(has_candidate(s, "😊"));
-        CHECK(count_source(s, "emoji") <= 3);
+        CHECK(count_source(s, "emoji") == 1);
         CHECK(find(s, "😊") == 5);
         enter(s, "w");
         CHECK(count_source(s, "emoji") == 0);
@@ -251,6 +250,7 @@ int main(int argc, char **argv) {
         enter(s, "wifi");
         CHECK(find_word("wifi") == 0);
         CHECK(std::string(msime_select(s, 0)) == "WiFi");
+        option(s, "general.emoji_mixed_input", 0);
         enter(s, "shi");
         for (int i = 0; i < 6; ++i) CHECK(std::string(msime_candidate_source(s, i)) != "emoji");
         enter(s, "nihao");
@@ -258,6 +258,10 @@ int main(int argc, char **argv) {
         option(s, "general.emoji_mixed_input", 1);
         enter(s, "nihao");
         CHECK(has_candidate(s, "👋"));
+        for (const char *syllable : {"shi", "wo", "xie"}) {
+            enter(s, syllable);
+            CHECK(count_source(s, "emoji") == 0);
+        }
         option(s, "general.emoji_mixed_input", 0);
 
         for (const char *word : {"tong", "fang", "time", "like", "game"}) {
@@ -318,6 +322,7 @@ int main(int argc, char **argv) {
     {
         Fixture fixture(argc, argv, "mixed_sources_positions");
         MsimeSession *s = fixture.s;
+        option(s, "general.emoji_mixed_input", 0);
         enter(s, "like");
         const int held = find(s, "like");
         CHECK(held == 5);

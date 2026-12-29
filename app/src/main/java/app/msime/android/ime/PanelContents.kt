@@ -62,7 +62,7 @@ class PanelContents(
         PanelTab.KAOMOJI ->
             if (packKaomoji.isEmpty()) emptyList() else listOf(kaomojiTitle) + packKaomoji.map { it.title }
 
-        PanelTab.RECENT, PanelTab.CLIPBOARD -> emptyList()
+        PanelTab.RECENT -> emptyList()
     }
 
     fun items(tab: PanelTab, category: Int): List<String> = when (tab) {
@@ -73,8 +73,6 @@ class PanelContents(
 
         PanelTab.KAOMOJI ->
             if (category == 0) kaomoji else packItems(packKaomoji, category - 1)
-
-        PanelTab.CLIPBOARD -> emptyList()
     }
 
     private fun tableItems(tab: PanelTab, category: Int): List<String> {

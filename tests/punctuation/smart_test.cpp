@@ -209,12 +209,14 @@ int main() {
         field.left = "A";
         field.press(':');
         CHECK(field.left == "A:");
+        field.options.smart_punctuation_direct_digit = false;
         field.left = "3";
         field.press(':');
         CHECK(field.left == "3：");
     }
     {
         Field field;
+        field.options.smart_punctuation_direct_digit = false;
         field.left = "3";
         field.press('.');
         CHECK(field.left == "3。");
@@ -263,6 +265,7 @@ int main() {
     }
     {
         Field field;
+        field.options.smart_punctuation_repeat_to_chinese = false;
         field.press(',');
         field.space();
         field.press(',');

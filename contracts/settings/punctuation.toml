@@ -12,10 +12,8 @@ member = "enumeration_comma_backslash"
 page = "language"
 section = "标点与空格"
 section_en = "Punctuation and spacing"
-order = 250
+order = 300
 level = "advanced"
-summary = "中文状态按 \\ 出顿号"
-summary_en = "Backslash types the enumeration comma in Chinese"
 
 [[setting]]
 key = "input.enumeration_comma_slash"
@@ -31,10 +29,8 @@ member = "enumeration_comma_slash"
 page = "language"
 section = "标点与空格"
 section_en = "Punctuation and spacing"
-order = 240
+order = 290
 level = "advanced"
-summary = "中文状态按 / 出顿号"
-summary_en = "Slash types the enumeration comma in Chinese"
 
 [[setting]]
 key = "input.punctuation_lock"
@@ -52,7 +48,7 @@ cpp_type = "PunctuationLock"
 page = "language"
 section = "标点与空格"
 section_en = "Punctuation and spacing"
-order = 180
+order = 230
 labels = ["跟随中英文", "固定中文", "固定英文"]
 labels_en = ["Follow language", "Always Chinese", "Always English"]
 level = "advanced"
@@ -76,17 +72,20 @@ member = "smart_punctuation"
 page = "language"
 section = "标点与空格"
 section_en = "Punctuation and spacing"
-order = 190
+order = 240
 summary = "按前面的内容选中文或英文标点"
 summary_en = "Choose Chinese or English marks from what precedes"
 level = "advanced"
 
 [[setting]]
 key = "input.smart_punctuation_direct_digit"
-storage = "input.smart_punctuation_direct_digit"
+storage = "direct_digit_punctuation"
+migrated_from = "input.smart_punctuation_direct_digit"
 type = "bool"
 effect = "none"
-default = false
+default = true
+windows_default = false
+default_reason = "触屏上数字后的点和冒号多半是小数与时刻，出厂直接给英文标点"
 scope = "engine"
 secret = false
 title = "数字后直出英文标点"
@@ -95,9 +94,7 @@ member = "smart_punctuation_direct_digit"
 page = "language"
 section = "标点与空格"
 section_en = "Punctuation and spacing"
-order = 200
-summary = "紧跟数字时出英文标点"
-summary_en = "English marks right after a digit"
+order = 250
 level = "advanced"
 
 [[setting]]
@@ -114,17 +111,18 @@ member = "smart_punctuation_direct_letter"
 page = "language"
 section = "标点与空格"
 section_en = "Punctuation and spacing"
-order = 210
-summary = "紧跟字母时出英文标点"
-summary_en = "English marks right after a letter"
+order = 260
 level = "advanced"
 
 [[setting]]
 key = "input.smart_punctuation_repeat_to_chinese"
-storage = "input.smart_punctuation_repeat_to_chinese"
+storage = "repeat_punctuation_to_chinese"
+migrated_from = "input.smart_punctuation_repeat_to_chinese"
 type = "bool"
 effect = "none"
-default = false
+default = true
+windows_default = false
+default_reason = "数字后直出英文标点出厂开着，判错时要能原地按一次换回中文标点"
 scope = "engine"
 secret = false
 title = "同键转回中文标点"
@@ -133,7 +131,7 @@ member = "smart_punctuation_repeat_to_chinese"
 page = "language"
 section = "标点与空格"
 section_en = "Punctuation and spacing"
-order = 220
+order = 270
 summary = "同一标点键连按两次换回中文"
 summary_en = "Press the same key twice for the Chinese mark"
 level = "advanced"
@@ -153,9 +151,7 @@ member = "smart_punctuation_space_convert"
 page = "language"
 section = "标点与空格"
 section_en = "Punctuation and spacing"
-order = 230
-summary = "中文标点后按空格换成英文标点"
-summary_en = "Pressing space after a Chinese mark changes it to the English one"
+order = 280
 level = "advanced"
 
 [[setting]]
@@ -170,7 +166,7 @@ title_en = "Drop pinyin on leaving"
 page = "language"
 section = "打字方案"
 section_en = "Typing scheme"
-order = 40
+order = 70
 summary = "离开输入框时删掉没选字的拼音；切走键盘时框里已显示的删不掉"
 summary_en = "Deletes unpicked pinyin when you leave a field. Text already shown stays if you switch keyboards"
 level = "advanced"

@@ -13,9 +13,52 @@ import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.read
 import java.io.File
 
-data class Preedit(val inline: String, val bar: String, val keys: String = "", val picked: String = "") {
-    fun after(words: String): Preedit =
-        if (words.isEmpty()) this else Preedit("$words $inline", "$words $bar", "$words $inline", words)
+data class Preedit(
+    val inline: String,
+    val bar: String,
+    val keys: String = "",
+    val picked: String = "",
+    val swapped: List<Int> = emptyList()
+) {
+    fun after(words: String): Preedit = if (words.isEmpty()) {
+        this
+    } else {
+        Preedit("$words $inline", "$words $bar", "$words $inline", words, swapped.map { it + words.length + 1 })
+    }
+}
+
+private const val MOST_DROPPED_KEYS = 2
+
+fun swappedLetters(raw: String, reading: String, shown: String): List<Int> {
+    fun Char.isKey() = this in 'a'..'z' || this in 'A'..'Z'
+    val read = reading.filter { it.isKey() }
+    if (shown.filter { it.isKey() } != read) return emptyList()
+    val typed = raw.filter { it.isKey() }.takeLast(read.length + MOST_DROPPED_KEYS)
+    if (typed.length < read.length) return emptyList()
+    val changed = changedLetters(typed, read)
+    return shown.indices.filter { shown[it].isKey() }.filterIndexed { at, _ -> at in changed }
+}
+
+private fun changedLetters(typed: String, read: String): Set<Int> {
+    fun differ(at: Int, key: Int) = if (read[at - 1].equals(typed[key - 1], ignoreCase = true)) 0 else 1
+    val cost = Array(read.length + 1) { IntArray(typed.length + 1) }
+    for (at in 1..read.length) {
+        cost[at][0] = read.length + typed.length
+        for (key in 1..typed.length) {
+            cost[at][key] = minOf(cost[at - 1][key - 1] + differ(at, key), cost[at][key - 1] + 1)
+        }
+    }
+    val changed = mutableSetOf<Int>()
+    var at = read.length
+    var key = typed.length
+    while (at > 0 && key > 0) {
+        if (cost[at][key] == cost[at - 1][key - 1] + differ(at, key)) {
+            if (differ(at, key) == 1) changed.add(at - 1)
+            at--
+        }
+        key--
+    }
+    return changed
 }
 
 fun choosePreedit(typed: String, full: () -> String, mode: String, barShowsFull: Boolean): Preedit {
@@ -24,6 +67,10 @@ fun choosePreedit(typed: String, full: () -> String, mode: String, barShowsFull:
     val spelled = if (barFull) full() else typed
     return Preedit(if (inlineFull) spelled else typed, spelled)
 }
+
+private val SYLLABLE_GAP = Regex("(?<=[a-z']) (?=[a-z])")
+
+fun separatedSyllables(reading: String): String = reading.replace(SYLLABLE_GAP, "'")
 
 fun shownPreedit(engine: MsimeEngine, settings: SettingsStore): Preedit {
     val mode = SettingKeys.InputShuangpinPreeditMode
@@ -37,8 +84,20 @@ fun shownPreedit(engine: MsimeEngine, settings: SettingsStore): Preedit {
     val ownDisplay = engine.activeMode() != null || engine.zhuyinActive()
     val keys = typedKeys(settings, ownDisplay, engine.raw(), engine.preedit())
     val capitals = !ownDisplay && engine.typedCapitals()
+    fun asShown(text: String) = when {
+        ownDisplay -> text
+        capitals -> text.replace(" ", "")
+        else -> separatedSyllables(text)
+    }
     fun asTyped(text: String) = if (capitals) text.replace(" ", "") else text
-    return shown.copy(inline = asTyped(shown.inline), keys = asTyped(keys)).after(engine.pickedText())
+    val line = asShown(shown.bar)
+    val swapped = if (ownDisplay || settings.keyboardType() in GRID_KEYBOARDS) {
+        emptyList()
+    } else {
+        swappedLetters(engine.raw(), engine.preedit(), line)
+    }
+    return shown.copy(inline = asShown(shown.inline), bar = line, keys = asTyped(keys), swapped = swapped)
+        .after(engine.pickedText())
 }
 
 class SchemeSettings(val quanpinTable: String, val shuangpinTable: String, val layoutId: String, val layout: String?) {

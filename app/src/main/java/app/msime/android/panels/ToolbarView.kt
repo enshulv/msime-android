@@ -72,6 +72,7 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         flagged = button
         if (button == null) return
         button.scaleType = ImageView.ScaleType.CENTER
+        button.editsOnLongPress()
         addView(button, childCount - listOfNotNull(pinned).size)
     }
 
@@ -83,15 +84,24 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         button.scaleType = ImageView.ScaleType.CENTER
         button.setBackgroundResource(android.R.drawable.list_selector_background)
         button.setOnClickListener { onClick() }
-        button.setOnLongClickListener {
-            listener?.onEdit()
-            true
-        }
+        button.editsOnLongPress()
         addView(button)
         return button
     }
 
-    private fun geometry(width: Int) = ToolbarGeometry(width.toFloat(), childCount, resources.displayMetrics.density)
+    private fun View.editsOnLongPress() {
+        setOnLongClickListener {
+            listener?.onEdit()
+            true
+        }
+    }
+
+    private fun geometry(width: Int) = ToolbarGeometry(
+        width.toFloat(),
+        childCount,
+        resources.displayMetrics.density,
+        trailing = listOfNotNull(flagged, pinned).size
+    )
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)

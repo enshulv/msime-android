@@ -8,6 +8,7 @@
     <string name="key_spoken_send">Send</string>
     <string name="key_spoken_next">Next</string>
     <string name="key_spoken_go">Go</string>
+    <string name="key_spoken_done">Done</string>
     <string name="key_spoken_space">Space</string>
     <string name="key_spoken_space_in">Space, %1$s</string>
     <string name="key_spoken_language">Switch language, now %1$s</string>

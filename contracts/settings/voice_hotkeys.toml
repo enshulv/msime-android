@@ -10,10 +10,8 @@ title_en = "Voice shortcut: Ctrl+F9"
 page = "hardware"
 section = "快捷键"
 section_en = "Shortcuts"
-order = 210
+order = 240
 level = "advanced"
-summary = "按 Ctrl+F9 开始语音"
-summary_en = "Press Ctrl+F9 to start voice input"
 
 [[setting]]
 key = "voice_input.hotkey_ctrl_win"
@@ -27,6 +25,7 @@ title_en = "Voice shortcut: Ctrl+Meta"
 page = "hardware"
 section = "快捷键"
 section_en = "Shortcuts"
+order = 250
 level = "search"
 
 [[setting]]
@@ -41,10 +40,8 @@ title_en = "Voice shortcut: Right Alt"
 page = "hardware"
 section = "快捷键"
 section_en = "Shortcuts"
-order = 200
+order = 230
 level = "advanced"
-summary = "按右 Alt 开始语音"
-summary_en = "Press right Alt to start voice input"
 
 [[setting]]
 key = "voice_input.hotkey_rctrl_ralt"
@@ -58,4 +55,5 @@ title_en = "Voice shortcut: Right Ctrl+Right Alt"
 page = "hardware"
 section = "快捷键"
 section_en = "Shortcuts"
+order = 260
 level = "search"

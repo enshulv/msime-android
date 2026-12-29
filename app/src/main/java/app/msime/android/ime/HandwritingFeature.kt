@@ -81,6 +81,7 @@ class HandwritingFeature(
 
     override val title: String get() = context.getString(R.string.handwriting_title)
     override val description: String get() = context.getString(R.string.handwriting_description)
+    override val icon: Int get() = R.drawable.ic_tool_handwriting
     override val view: View get() = holder
 
     override fun available(): Boolean = preferences.enabled

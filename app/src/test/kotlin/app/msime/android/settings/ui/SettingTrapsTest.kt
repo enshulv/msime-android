@@ -31,10 +31,8 @@ class SettingTrapsTest {
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
-    private fun screen(page: String, advanced: Boolean = false): View {
-        val intent = Intent(app, SettingsActivity::class.java)
-            .putExtra(SettingsActivity.EXTRA_PAGE, page)
-            .putExtra(SettingsActivity.EXTRA_ADVANCED, advanced)
+    private fun screen(page: String): View {
+        val intent = Intent(app, SettingsActivity::class.java).putExtra(SettingsActivity.EXTRA_PAGE, page)
         val screen = Robolectric.buildActivity(SettingsActivity::class.java, intent).setup().get()
         idle()
         return screen.window.decorView
@@ -56,7 +54,7 @@ class SettingTrapsTest {
         val store = SettingsStore(app)
         store.setBool(SettingKeys.HelpcodeShuangpinHelpcode.STORAGE, true)
         store.setBool(SettingKeys.HelpcodeShuangpinHelpcodeDirect.STORAGE, false)
-        val screen = screen("LANGUAGE", advanced = true)
+        val screen = screen("LANGUAGE")
 
         rowTitled(screen, "分号引导末尾辅助码").performClick()
         idle()
@@ -67,7 +65,6 @@ class SettingTrapsTest {
 
     @Test
     fun aRecognizerThatDetectsTheLanguageOffersNoChoiceOfOne() {
-        SettingsStore(app).setBool(SettingKeys.VoiceInputVoiceInput.STORAGE, true)
         val screen = screen("VOICE")
         ShadowDialog.reset()
 

@@ -4,6 +4,8 @@ int main(int argc, char **argv) {
     {
         WubiFixture f(argc, argv, "wubi_mixed");
 
+        f.option("input.wubi_mixed_pinyin", 0);
+        f.option("input.wubi_code_hint", 0);
         f.enter("nihao");
         CHECK(f.only_raw("nihao"));
         f.option("input.wubi_mixed_pinyin", 1);

@@ -40,7 +40,7 @@ class PanelContentsTest {
     fun onlyEmojiAndSymbolsHaveASecondRow() {
         assertEquals(listOf("表情", "人物"), contents.categories(PanelTab.EMOJI))
         assertEquals(listOf("常用"), contents.categories(PanelTab.SYMBOL))
-        for (tab in listOf(PanelTab.RECENT, PanelTab.KAOMOJI, PanelTab.CLIPBOARD)) {
+        for (tab in listOf(PanelTab.RECENT, PanelTab.KAOMOJI)) {
             assertEquals(emptyList<String>(), contents.categories(tab))
         }
     }
@@ -55,7 +55,6 @@ class PanelContentsTest {
         assertEquals(listOf("👍"), contents.items(PanelTab.EMOJI, 1))
         assertEquals(listOf("(>_<)"), contents.items(PanelTab.KAOMOJI, 0))
         assertEquals(listOf("，"), contents.items(PanelTab.SYMBOL, 0))
-        assertEquals(emptyList<String>(), contents.items(PanelTab.CLIPBOARD, 0))
     }
 
     @Test

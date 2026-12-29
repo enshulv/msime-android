@@ -121,7 +121,7 @@ void place(std::vector<Candidate> &out, Candidate row, size_t at) {
     for (const auto &candidate : out) {
         if (!candidate.whole) continue;
         if (candidate.text == row.text) {
-            own = candidate.score;
+            if (!candidate.respaced) own = candidate.score;
         } else {
             ahead.push_back(candidate.score);
         }
@@ -298,18 +298,22 @@ std::vector<LeadingSpan> leading_spans(const LooseCut &cut, const Dictionary &di
     return out;
 }
 
+std::optional<LikelySentence> likely_reading(const LooseCut &cut, const Dictionary &dict, SentenceSearch &search) {
+    return search.compose(cut.size(), [&](size_t first, size_t count) {
+        if (!has_stray(cut, first, count)) return words_for_tokens(dict, tokens_of(cut, first, count));
+        std::vector<SpanWord> letter;
+        if (count == 1) letter.push_back({cut[first].text, cut[first].text, 0});
+        return letter;
+    });
+}
+
 std::optional<Candidate> composed_sentence(const std::vector<LooseCut> &cuts, const Dictionary &dict,
                                            const DecodeOptions &options) {
     std::optional<LikelySentence> best;
     const LooseCut *read = nullptr;
     SentenceSearch search(dict, options);
     for (const auto &cut : cuts) {
-        auto found = search.compose(cut.size(), [&](size_t first, size_t count) {
-            if (!has_stray(cut, first, count)) return words_for_tokens(dict, tokens_of(cut, first, count));
-            std::vector<SpanWord> letter;
-            if (count == 1) letter.push_back({cut[first].text, cut[first].text, 0});
-            return letter;
-        });
+        auto found = likely_reading(cut, dict, search);
         if (found && (!best || found->score > best->score)) {
             best = std::move(found);
             read = &cut;

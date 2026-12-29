@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="setting_pages">
-        <item>语言与输入</item>
+        <item>打字</item>
         <item>候选与实用功能</item>
         <item>键盘</item>
         <item>外观</item>
@@ -54,11 +54,12 @@
     <string name="privacy">隐私与联网</string>
     <string name="component">许可：%1$s\n来源：%2$s</string>
     <string-array name="help_topics">
-        <item>启用并切换到本输入法|打开本应用首页，按「启用输入法」在系统设置里启用「水杉输入法」，再按「选择输入法」切换过来。</item>
+        <item>启用并切换到本输入法|打开本应用首页，按「启用键盘」在系统设置里启用「水杉输入法」，回来后在弹出的键盘列表里选它；没弹出就按「切换键盘」。</item>
         <item>切换中英文|按键盘上的语言键。</item>
-        <item>选择方案|设置 → 语言与输入 → 中文输入方案；双拼和五笔在下面另选具体版本。</item>
+        <item>选择方案|设置 → 打字 → 中文输入方案；双拼和五笔在下面另选具体版本。</item>
         <item>长按候选|长按候选条或展开网格里的候选，可以置顶、固定到指定位置、删除、复制。</item>
         <item>备份数据|用户词库和快捷短语在「词库与数据」里导出和导入。</item>
+        <item>按键小技巧|长按字母键选符号，下滑字母键直接打出角上的符号。长按逗号、空格或回车有更多操作；在空格上左右滑动可以翻页或移动光标。点候选栏的 ⌄ 看更多候选。</item>
     </string-array>
     <string-array name="privacy_topics">
         <item>总原则|每个联网功能出厂关闭，逐项开启。密码框和无痕输入框里不发任何请求。网络不通时本地输入照常。</item>
@@ -74,16 +75,55 @@
     <string name="seed_keyboard_only">这台手机上页面不能换色，手选颜色只用在键盘上。</string>
     <string name="faq">常见问题</string>
     <string-array name="faq_topics">
-        <item>怎么启用并切换到本键盘？|打开本应用首页，按「启用输入法」在系统设置里打开「水杉输入法」，回来后按「选择输入法」切换过去。两项都打上勾就好了。</item>
-        <item>升级以后，旧的词、快捷短语和设置在哪？|首次启动时自动搬过来，词和快捷短语在首页「用户词库与快捷短语」里看。接过来了什么、还差什么，在设置的「词库与数据」里的「旧版数据」；会向外发送内容的开关不会自动打开。</item>
+        <item>怎么启用并切换到本键盘？|打开本应用首页，按「启用键盘」在系统设置里打开「水杉输入法」，回来后在弹出的键盘列表里选它；没弹出就按「切换键盘」。首页出现试打框就好了。</item>
+        <item>升级以后，旧的词、快捷短语和设置在哪？|首次启动时自动搬过来，词和快捷短语在首页「词库与短语」里看。接过来了什么、还差什么，在设置的「词库与数据」里的「旧版数据」；会向外发送内容的开关不会自动打开。</item>
         <item>它会联网吗？怎么开联网功能？|联网功能出厂全部关闭，要自己逐项打开，位置在设置的「联网与翻译」「语音」和「词库与数据」。检查更新和下载词典、模型只在你点按钮时联网，送出什么见「隐私与联网」。</item>
-        <item>首字母打大写，为什么第一个候选是原样的字母？|方便打人名、缩写和英文词，中文候选排在它后面。不需要时在「候选与实用功能」页的「高级设置」里关掉「大写开头原样输入」。</item>
-        <item>九宫格怎么打英文？|按键盘上的语言键切到英文，直接按数字键组词，空格上屏首选。中文状态下要不要混出英文，由「候选与实用功能」页「高级设置」里的「九键英文」决定。</item>
-        <item>怎么导入词库？|在首页进「用户词库与快捷短语」，从右上角菜单选「导入文件」。只有词语没有读音的清单，在拼音页签选「导入词语（自动注音）」。</item>
+        <item>首字母打大写，为什么第一个候选是原样的字母？|方便打人名、缩写和英文词，中文候选排在它后面。不需要时在「候选与实用功能」页里关掉「大写开头原样输入」。</item>
+        <item>九宫格怎么打英文？|按键盘上的语言键切到英文，直接按数字键组词，空格上屏首选。中文状态下要不要混出英文，由「候选与实用功能」页里的「九键英文」决定。</item>
+        <item>怎么导入词库？|在首页进「词库与短语」，从右上角菜单选「导入文件」。只有词语没有读音的清单，在拼音页签选「导入词语（自动注音）」。</item>
         <item>怎么导入皮肤？|在设置的「外观」里进「我的皮肤」，按「导入皮肤文件」，支持本应用和旧版导出的 JSON。在页上分别选「浅色键盘」或「深色键盘」，再点一套皮肤，下次弹出键盘时就换上。</item>
         <item>密码框里为什么没有候选？|密码框自动切到英文直接上屏，不组字、不学习、不记录。确实要打中文时可以手动切换，只在这个输入框有效。</item>
         <item>怎么备份，换手机时怎么搬过去？|在设置的「词库与数据」里进「备份与恢复」，按「导出备份」存成文件，到新手机上按「导入备份」。密钥不在备份里，要重新填写。</item>
-        <item>键盘没出来、位置是空白的，或者打不出字？|先点一下输入框。还不行，按返回键收起键盘，再点一下。刚更新过输入法的，回到桌面，再回来点输入框。仍然不行，回到首页看「启用输入法」和「选择输入法」是否都打着勾，没打勾的点它重做，最后再重启手机。</item>
+        <item>键盘没出来、位置是空白的，或者打不出字？|先点一下输入框。还不行，按返回键收起键盘，再点一下。刚更新过输入法的，回到桌面，再回来点输入框。仍然不行，回到首页：只要还看到「启用键盘」或「切换键盘」按钮，就按它重做；最后再重启手机。</item>
         <item>去哪里反馈问题？|在设置的「关于与反馈」里有「问题与建议」「QQ 交流群」和「Telegram 群组」。先按「复制诊断信息」，反馈时一起贴上。</item>
+    </string-array>
+    <string name="slider_reset">恢复默认</string>
+    <string name="slider_gap_usual">默认间距</string>
+    <string name="slider_gap_narrower">收窄 %1$d dp</string>
+    <string name="slider_gap_wider">加宽 %1$d dp</string>
+    <string name="slider_radius_usual">默认圆角 · %1$d dp</string>
+    <string name="slider_radius_squarer">偏方 · %1$d dp</string>
+    <string name="slider_radius_rounder">偏圆 · %1$d dp</string>
+    <string name="slider_text_usual">标准 · %1$d sp</string>
+    <string name="slider_text_smaller">偏小 · %1$d sp</string>
+    <string name="slider_text_larger">偏大 · %1$d sp</string>
+    <string name="slider_bar_usual">标准高度</string>
+    <string name="slider_bar_shorter">矮一些 · %1$d%%</string>
+    <string name="slider_bar_taller">高一些 · %1$d%%</string>
+    <string name="slider_height_automatic">自动</string>
+    <string name="slider_height_shorter">比自动矮 · %1$d%%</string>
+    <string name="slider_height_taller">比自动高 · %1$d%%</string>
+    <string name="slider_height_same">%1$d%%</string>
+    <string name="slider_end_small">小</string>
+    <string name="slider_middle">默认</string>
+    <string name="slider_end_large">大</string>
+    <string name="slider_follow_system">跟随系统</string>
+    <string name="slider_end_short">短</string>
+    <string name="slider_end_long">长</string>
+    <string name="slider_volume">音量 %1$d%%</string>
+    <string name="slider_strength">强度 %1$d</string>
+    <string name="slider_milliseconds">%1$d 毫秒</string>
+    <string name="slider_delay_usual">默认 · %1$d 毫秒</string>
+    <string name="slider_delay_shorter">偏短 · %1$d 毫秒</string>
+    <string name="slider_delay_longer">偏长 · %1$d 毫秒</string>
+    <string name="keyboard_preview">键盘预览</string>
+    <string name="keyboard_preview_spelling">shui\'shan</string>
+    <string-array name="keyboard_preview_candidates">
+        <item>水杉</item>
+        <item>水山</item>
+        <item>谁</item>
+        <item>水</item>
+        <item>睡</item>
+        <item>说</item>
     </string-array>
 </resources>

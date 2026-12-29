@@ -3,21 +3,19 @@ key = "android.candidate_bar_height"
 storage = "android.candidate_bar_height"
 type = "int"
 default = 100
-min = 100
+min = 80
 max = 200
 scope = "app"
 secret = false
 title = "候选条高度"
 title_en = "Candidate bar height"
 page = "appearance"
-section = "候选条"
-section_en = "Candidate bar"
-order = 90
+section = "大小与间距"
+section_en = "Size and spacing"
+order = 3
 unit = "%"
-choices = [100, 125, 150, 175, 200]
+step = 5
 level = "advanced"
-summary = "按百分比调高或调低"
-summary_en = "Taller or shorter, in percent"
 
 [[setting]]
 key = "android.one_handed"

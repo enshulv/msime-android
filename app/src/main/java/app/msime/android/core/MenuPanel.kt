@@ -15,6 +15,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.GridLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -23,7 +24,13 @@ import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.paintPanel
 
 class MenuPanel(context: Context) : LinearLayout(context) {
-    class Item(@JvmField val title: String, @JvmField val subtitle: String?, @JvmField val action: () -> Unit)
+    class Item(
+        @JvmField val title: String,
+        @JvmField val subtitle: String?,
+        @JvmField val icon: Int = 0,
+        @JvmField val label: String = title,
+        @JvmField val action: () -> Unit
+    )
 
     private var colorBg = 0
     private var colorText = 0
@@ -40,6 +47,7 @@ class MenuPanel(context: Context) : LinearLayout(context) {
     private val scroll: ScrollView
     private val grid: GridLayout
     private var onClose: (() -> Unit)? = null
+    private var tiles = false
 
     init {
         applyPalette(context)
@@ -86,13 +94,29 @@ class MenuPanel(context: Context) : LinearLayout(context) {
         get() = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        if (sideways) fitColumns(MeasureSpec.getSize(widthMeasureSpec))
+        fitColumns(MeasureSpec.getSize(widthMeasureSpec))
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
     private fun fitColumns(width: Int) {
-        val columns = maxOf(FEWEST_COLUMNS, width / dp(SIDEWAYS_CARD_WIDTH))
-        if (grid.columnCount != columns) grid.columnCount = columns
+        val columns = when {
+            !tiles -> if (sideways) maxOf(FEWEST_COLUMNS, width / dp(SIDEWAYS_CARD_WIDTH)) else FEWEST_COLUMNS
+            sideways -> maxOf(TILE_COLUMNS, width / dp(SIDEWAYS_TILE_WIDTH))
+            width < dp(NARROW_WIDTH) -> NARROW_TILE_COLUMNS
+            else -> TILE_COLUMNS
+        }
+        if (grid.columnCount != columns) reflow(columns)
+    }
+
+    private fun reflow(columns: Int) {
+        for (index in 0 until grid.childCount) {
+            val child = grid.getChildAt(index)
+            val placed = child.layoutParams as GridLayout.LayoutParams
+            placed.rowSpec = GridLayout.spec(GridLayout.UNDEFINED)
+            placed.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+            child.layoutParams = placed
+        }
+        grid.columnCount = columns
     }
 
     fun setOnClose(onClose: (() -> Unit)?) {
@@ -123,6 +147,9 @@ class MenuPanel(context: Context) : LinearLayout(context) {
     fun setItems(items: List<Item>?) {
         grid.removeAllViews()
         if (items == null) return
+        tiles = items.isNotEmpty() && items.all { it.icon != 0 }
+        if (tiles) return addTiles(items)
+        grid.columnCount = FEWEST_COLUMNS
         val edge = dp(if (sideways) 4f else 8f)
         val margin = dp(if (sideways) 2f else 4f)
         val inset = dp(if (sideways) 2f else 8f)
@@ -135,10 +162,7 @@ class MenuPanel(context: Context) : LinearLayout(context) {
             card.gravity = Gravity.CENTER_VERTICAL
             card.setPadding(dp(14f), inset, dp(14f), inset)
             card.minimumHeight = cardHeight
-            val bg = GradientDrawable()
-            bg.setColor(colorCard)
-            bg.cornerRadius = dp(12f).toFloat()
-            card.background = bg
+            card.background = rounded()
             card.isClickable = true
             card.isFocusable = true
 
@@ -161,13 +185,57 @@ class MenuPanel(context: Context) : LinearLayout(context) {
             }
             card.setOnClickListener { item.action() }
 
-            val lp = GridLayout.LayoutParams()
-            lp.width = 0
-            lp.height = ViewGroup.LayoutParams.WRAP_CONTENT
-            lp.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
-            lp.setMargins(margin, margin, margin, margin)
-            grid.addView(card, lp)
+            place(card, margin)
         }
+    }
+
+    private fun addTiles(items: List<Item>) {
+        val margin = dp(2f)
+        grid.setPadding(dp(6f), if (sideways) margin else dp(6f), dp(6f), if (sideways) margin else dp(6f))
+        for (item in items) {
+            val tile = LinearLayout(context)
+            tile.orientation = VERTICAL
+            tile.gravity = Gravity.CENTER
+            tile.setPadding(margin, margin, margin, margin)
+            tile.minimumHeight = dp(if (sideways) 44f else 52f)
+            tile.background = rounded()
+            tile.isClickable = true
+            tile.isFocusable = true
+            tile.contentDescription = item.subtitle?.takeIf { it.isNotEmpty() }
+                ?.let { context.getString(R.string.menu_spoken, item.title, it) }
+                ?: item.title
+
+            val icon = ImageView(context)
+            icon.setImageResource(item.icon)
+            icon.setColorFilter(colorText)
+            tile.addView(icon, LinearLayout.LayoutParams(dp(20f), dp(20f)))
+
+            val name = TextView(context)
+            name.text = item.label
+            name.setTextColor(colorText)
+            name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            name.typeface = regular
+            name.gravity = Gravity.CENTER
+            name.includeFontPadding = false
+            name.maxLines = 2
+            tile.addView(name)
+            tile.setOnClickListener { item.action() }
+            place(tile, margin)
+        }
+    }
+
+    private fun rounded() = GradientDrawable().apply {
+        setColor(colorCard)
+        cornerRadius = dp(12f).toFloat()
+    }
+
+    private fun place(view: View, margin: Int) {
+        val lp = GridLayout.LayoutParams()
+        lp.width = 0
+        lp.height = ViewGroup.LayoutParams.WRAP_CONTENT
+        lp.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+        lp.setMargins(margin, margin, margin, margin)
+        grid.addView(view, lp)
     }
 
     private fun dp(value: Float): Int = Math.round(value * resources.displayMetrics.density)
@@ -175,5 +243,9 @@ class MenuPanel(context: Context) : LinearLayout(context) {
     private companion object {
         const val FEWEST_COLUMNS = 2
         const val SIDEWAYS_CARD_WIDTH = 200f
+        const val SIDEWAYS_TILE_WIDTH = 96f
+        const val NARROW_WIDTH = 360f
+        const val NARROW_TILE_COLUMNS = 4
+        const val TILE_COLUMNS = 5
     }
 }

@@ -6,7 +6,7 @@
  * Emoji / symbol picker adapted from fcitx5-android input/picker/
  * PickerLayout.kt, PickerTabsUi.kt, PickerPageUi.kt, PickerPaginationUi.kt.
  * Rewritten in Java as a self-contained panel with tabs, paged grid, swipe
- * paging and an embedded action row (ABC / delete / space / return).
+ * paging and an embedded action row (ABC / delete).
  */
 package app.msime.android.core
 
@@ -34,6 +34,7 @@ import app.msime.android.keyboard.fit
 import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.paintPanel
+import kotlin.math.ceil
 
 class PanelView(context: Context, private val sideways: Boolean = false) : LinearLayout(context) {
     interface Listener {
@@ -42,8 +43,6 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         fun onClose()
         fun onTabSelected(index: Int)
         fun onBackspace()
-        fun onSpace()
-        fun onEnter()
         fun onBackToKeyboard()
     }
 
@@ -80,7 +79,9 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         tabBar.gravity = Gravity.CENTER_VERTICAL
         if (!sideways) tabBar.setPadding(dp(6f), 0, dp(6f), 0)
         tabScroll.addView(tabBar)
-        if (!sideways) addView(tabScroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44f)))
+        if (!sideways) {
+            addView(tabScroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(NAME_HEIGHT)))
+        }
 
         pageView = PickerPageView(context)
         addView(pageView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -97,10 +98,9 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
 
     private fun buildActionBar() {
         actionBar.removeAllViews()
-        addActionButton("ABC", 1.1f) { listener?.onBackToKeyboard() }
-        addActionButton(context.getString(R.string.panel_delete), 1.2f) { listener?.onBackspace() }
-        addActionButton(context.getString(R.string.panel_space), 2.6f) { listener?.onSpace() }
-        addActionButton(context.getString(R.string.panel_enter), 1.2f) { listener?.onEnter() }
+        addActionButton("ABC", 1f) { listener?.onBackToKeyboard() }
+        if (!sideways) actionBar.addView(View(context), LinearLayout.LayoutParams(0, 0, KEY_GAP))
+        addActionButton(context.getString(R.string.panel_delete), 1f) { listener?.onBackspace() }
     }
 
     private fun addActionButton(label: String, weight: Float, action: () -> Unit) {
@@ -148,10 +148,6 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         medium = ThemeManager.keyboardTypeface(context, true)
     }
 
-    fun setPageColumns(columns: Int) {
-        pageView.setColumns(columns)
-    }
-
     fun setTabs(names: List<String>?, selected: Int) {
         tabViews.clear()
         tabBar.removeAllViews()
@@ -165,9 +161,10 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
             tab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             tab.gravity = Gravity.CENTER
             val side = if (sideways) dp(2f) else dp(12f)
-            tab.setPadding(side, dp(8f), side, dp(8f))
+            val above = if (sideways) dp(8f) else dp(4f)
+            tab.setPadding(side, above, side, above)
             tab.isSingleLine = true
-            tab.minHeight = dp(44f)
+            tab.minHeight = dp(if (sideways) 44f else NAME_HEIGHT)
             tab.minWidth = dp(44f)
             if (sideways) shrinkToFit(tab)
             tab.setOnClickListener {
@@ -228,13 +225,33 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
     }
 
     private companion object {
-        const val CELL = 52f
+        const val LEAST_CELL = 42f
+        const val MOST_UPRIGHT_COLUMNS = 8
+        const val WANTED_ROWS = 4
+        const val ROW = 46f
+        const val LEAST_ROW = 34f
+        const val PAGE_BAR = 6f
+        const val GLYPH = 24f
+        const val GLYPH_SHARE = 0.7f
+        const val GLYPH_GAP = 4f
+        const val TEXT = 15f
+        const val TEXT_SHARE = 0.5f
+        const val TEXT_GAP = 16f
+        const val NAME_HEIGHT = 40f
+        const val KEY_GAP = 3f
         const val NAME = 14
         const val SMALLEST_NAME = 9
-        const val FEWEST_COLUMNS = 3
-        const val WIDE_CELL = 137f
-        const val WIDE_ENTRY_COLUMNS = 3
     }
+
+    private class Placed(
+        val index: Int,
+        val page: Int,
+        val row: Int,
+        val column: Int,
+        val span: Int,
+        val size: Float,
+        val shown: String
+    )
 
     private inner class PickerPageView(context: Context) : View(context) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -245,11 +262,10 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         private val notes = ArrayList<String>()
         private val cells = ArrayList<RectF>()
         private val cellIndices = ArrayList<Int>()
-        private var columns = 6
-        private var wanted = 6
-        private var rows = 4
+        private var placed: List<Placed>? = null
+        private var columns = MOST_UPRIGHT_COLUMNS
+        private var rows = WANTED_ROWS
         private var page = 0
-        private var pageSize = 24
         private var pressedIndex = -1
         private var downX = 0f
         private var longPressFired = false
@@ -271,13 +287,7 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         fun refreshColors() {
             linePaint.color = colorDivider
             indicatorPaint.color = colorText
-            invalidate()
-        }
-
-        fun setColumns(columns: Int) {
-            wanted = maxOf(FEWEST_COLUMNS, minOf(10, columns))
-            fitColumns(width)
-            recomputePageSize()
+            placed = null
             invalidate()
         }
 
@@ -287,6 +297,7 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
             if (entries != null) items.addAll(entries)
             if (annotations != null) notes.addAll(annotations)
             page = 0
+            placed = null
             invalidate()
         }
 
@@ -299,50 +310,91 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
             invalidate()
         }
 
-        fun pageCount(): Int = maxOf(1, (items.size + pageSize - 1) / pageSize)
+        fun pageCount(): Int = (arranged().lastOrNull()?.page ?: 0) + 1
 
         override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
             super.onSizeChanged(w, h, oldw, oldh)
-            rows = maxOf(1, Math.round((h - dp(6f)) / dp(46f)))
-            fitColumns(w)
-            recomputePageSize()
+            placed = null
         }
 
-        private fun fitColumns(w: Int) {
-            columns = if (sideways && w > 0) {
-                val cell = if (wanted <= WIDE_ENTRY_COLUMNS) WIDE_CELL else CELL
-                maxOf(FEWEST_COLUMNS, Math.round(w / dp(cell)))
-            } else {
-                wanted
+        private fun arranged(): List<Placed> = placed ?: arrange().also {
+            placed = it
+            if (page > (it.lastOrNull()?.page ?: 0)) page = 0
+        }
+
+        private fun arrange(): List<Placed> {
+            measureGrid()
+            textPaint.typeface = regular
+            val result = ArrayList<Placed>(items.size)
+            var sheet = 0
+            var row = 0
+            var column = 0
+            for ((index, text) in items.withIndex()) {
+                val (span, size, shown) = if (width == 0) Triple(1, sp(GLYPH), text) else sized(text)
+                if (column + span > columns) {
+                    column = 0
+                    row++
+                }
+                if (row >= rows) {
+                    row = 0
+                    sheet++
+                }
+                result.add(Placed(index, sheet, row, column, span, size, shown))
+                column += span
             }
+            return result
         }
 
-        private fun recomputePageSize() {
-            pageSize = maxOf(1, columns * rows)
-            if (page * pageSize >= items.size) page = 0
+        private fun measureGrid() {
+            if (width == 0 || height == 0) {
+                columns = MOST_UPRIGHT_COLUMNS
+                rows = WANTED_ROWS
+                return
+            }
+            val fitting = (width / dp(LEAST_CELL)).toInt()
+            columns = maxOf(1, if (sideways) fitting else minOf(MOST_UPRIGHT_COLUMNS, fitting))
+            val room = height - dp(PAGE_BAR)
+            val fitted = if (sideways) {
+                (room / dp(LEAST_CELL)).toInt()
+            } else {
+                maxOf((room / dp(ROW)).toInt(), minOf(WANTED_ROWS, (room / dp(LEAST_ROW)).toInt()))
+            }
+            rows = maxOf(1, fitted)
+        }
+
+        private fun rowHeight(): Float = minOf(dp(ROW), (height - dp(PAGE_BAR)) / rows)
+
+        private fun sized(text: String): Triple<Int, Float, String> {
+            val cell = width.toFloat() / columns
+            val glyph = minOf(sp(GLYPH), rowHeight() * GLYPH_SHARE)
+            textPaint.textSize = glyph
+            if (textPaint.measureText(text) <= cell - dp(GLYPH_GAP)) return Triple(1, glyph, text)
+            textPaint.textSize = minOf(sp(TEXT), rowHeight() * TEXT_SHARE)
+            val span = ceil((textPaint.measureText(text) + dp(TEXT_GAP)) / cell).toInt().coerceIn(1, columns)
+            val shown = textPaint.fit(text, span * cell - dp(TEXT_GAP) / 2, sp(SMALLEST_NAME.toFloat()))
+            return Triple(span, textPaint.textSize, shown)
         }
 
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
             val w = width.toFloat()
             val h = height.toFloat()
+            val all = arranged()
             val cellW = w / columns
-            val cellH = if (sideways) minOf(dp(46f), h / rows) else dp(46f)
-            val gridH = rows * cellH
-            val top = maxOf(0f, (h - gridH - dp(6f)) / 2f)
+            val cellH = rowHeight()
+            val top = maxOf(0f, (h - rows * cellH - dp(PAGE_BAR)) / 2f)
             cells.clear()
             cellIndices.clear()
-            val start = page * pageSize
-            val end = minOf(items.size, start + pageSize)
             textPaint.typeface = regular
-            for (i in start until end) {
-                val local = i - start
-                val row = local / columns
-                val col = local % columns
-                val cell = RectF(col * cellW, top + row * cellH, (col + 1) * cellW, top + (row + 1) * cellH)
+            textPaint.color = colorText
+            for (item in all) {
+                if (item.page != page) continue
+                val left = item.column * cellW
+                val upper = top + item.row * cellH
+                val cell = RectF(left, upper, left + item.span * cellW, upper + cellH)
                 cells.add(cell)
-                cellIndices.add(i)
-                if (i == pressedIndex) {
+                cellIndices.add(item.index)
+                if (item.index == pressedIndex) {
                     paint.color = colorKey
                     canvas.drawRoundRect(
                         cell.left + dp(2f),
@@ -354,21 +406,9 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
                         paint
                     )
                 }
-                val text = items[i]
-                textPaint.color = colorText
-                var size = 24f
-                val len = text.codePointCount(0, text.length)
-                if (len >= 5) {
-                    size = 12f
-                } else if (len >= 3) {
-                    size = 15f
-                } else if (len == 2) {
-                    size = 19f
-                }
-                textPaint.textSize = sp(size)
+                textPaint.textSize = item.size
                 val fm = textPaint.fontMetrics
-                val shown = if (sideways) textPaint.fit(text, cellW - dp(4f), sp(SMALLEST_NAME.toFloat())) else text
-                canvas.drawText(shown, cell.centerX(), cell.centerY() - (fm.ascent + fm.descent) / 2f, textPaint)
+                canvas.drawText(item.shown, cell.centerX(), cell.centerY() - (fm.ascent + fm.descent) / 2f, textPaint)
             }
             val pages = pageCount()
             if (pages > 1) {

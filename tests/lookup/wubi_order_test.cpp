@@ -3,6 +3,8 @@
 int main(int argc, char **argv) {
     {
         WubiFixture f(argc, argv, "wubi_order");
+        f.option("input.wubi_mixed_pinyin", 0);
+        f.option("input.wubi_code_hint", 0);
 
         f.enter("k");
         CHECK(join_candidates(f.s, 7) == "中 | 口 | 呀 | 啊 | 吧 | 嘎 | 中国");

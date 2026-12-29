@@ -476,13 +476,27 @@ position = 2
 
 | 设置 | 写入的存储键 | 旧版出厂值 | 依据 |
 |---|---|---|---|
-| 表情混输、颜文字混输 | `general.emoji_mixed_input`、`general.kaomoji_mixed_input` | 关 | 旧版偏好默认值的安卓取值；缺整段或缺键都是关 |
+| 表情混输、颜文字混输 | `mixed_emoji`、`general.kaomoji_mixed_input` | 关 | 旧版偏好默认值的安卓取值；缺整段或缺键都是关 |
 | 剪贴板历史 | `utility.clipboard_history` | 关 | 旧版剪贴板默认值 |
 | 中英记忆范围 | `input.ime_mode_scope` | 按应用 | 旧版偏好默认值 |
 | 字母键滑动方向 | `swipe_symbol_direction` | 上滑 | 旧版安卓本地设置默认值 |
 | 震动 | `haptic_mode` | 关 | 旧版按键反馈默认值 |
 | 按键声 | `sound_mode` | 开 | 旧版按键反馈默认值 |
 | 全拼辅助码 | `helpcode.quanpin_helpcode`、`helpcode.quanpin_helpcode_schema`、`helpcode.show_qp_helpcode_in_candidate_window` | 开、自然码、候选里不显示 | 旧版偏好默认值。引擎只在拼音后面跟大写字母（或用翻页键取码）时用辅助码，全小写输入不受影响；词库里权重最高的 500 个拼音串，开着与关着首选完全相同（实测） |
+
+### 默认值改开的设置换了存储键
+
+下面七项的默认值从关改成开。已发布设置的默认值不能原地改，所以各换一个存储键；设置的键（设置导入导出用的名字）不变。打开设置存储时，旧存储键里存过的值（开、关都算）原样搬到新键并删掉旧键，之后用户再改只写新键；没存过的走新默认。旧版升级播种写的也是新键。
+
+| 旧存储键 | 新存储键 |
+|---|---|
+| `input.smart_punctuation_direct_digit` | `direct_digit_punctuation` |
+| `input.smart_punctuation_repeat_to_chinese` | `repeat_punctuation_to_chinese` |
+| `general.emoji_mixed_input`（更早是 `opt_mixed_emoji`） | `mixed_emoji` |
+| `quanpin.autocorrect_insertion` | `extra_letter_correction` |
+| `input.wubi_mixed_pinyin` | `wubi_pinyin_mix` |
+| `input.wubi_code_hint` | `wubi_hint_code` |
+| `android.handwriting_enabled` | `handwriting_menu` |
 
 ### 会向外发送内容的开关
 
@@ -506,10 +520,10 @@ position = 2
 | `shuangpin_custom_profile` | `shuangpin/custom/` 下的方案文件 | 见〈自定义双拼方案〉 |
 | `touch_keyboard_layout`（`twenty_six_key`） | `keyboard_type` | `twenty_six_key` 0、`nine_key` 1、`fourteen_key` 2、`eighteen_key` 3。`nine_key_shuangpin`、`handwriting` 取 0 并列出 |
 | `wubi_profile`（`wubi86`） | `wubi_version` | `wubi86` 0、`wubi98` 1、`wubixsj` 2 |
-| `wubi_code_hint`（true） | `input.wubi_code_hint` | 原值 |
+| `wubi_code_hint`（true） | `wubi_hint_code` | 原值 |
 | `wubi_auto_commit_unique`（true） | `input.wubi_four_code_auto_commit` | 原值 |
 | `wubi_fifth_code_top_commit`（true） | `input.wubi_fifth_code_top_commit` | 原值 |
-| `wubi_mixed_pinyin`（false） | `input.wubi_mixed_pinyin` | 原值 |
+| `wubi_mixed_pinyin`（false） | `wubi_pinyin_mix` | 原值 |
 | `wubi_z_wildcard`（false） | `input.wubi_z_mode` | true 为 `wildcard`，false 为 `off` |
 | `default_ime_mode`（`chinese`） | `input.default_ime_mode` | 字符串原值 |
 | `ime_mode_scope`（`app`） | `input.ime_mode_scope` | 字符串原值 |
@@ -551,7 +565,7 @@ position = 2
 | `quanpin.autocorrect_transposition`（true） | `quanpin.autocorrect_transposition` | 原值 |
 | `quanpin.autocorrect_neighbor`（true） | `quanpin.autocorrect_neighbor` | 原值 |
 | `quanpin.autocorrect_missing`（见下） | `quanpin.autocorrect_deletion` | 原值 |
-| `quanpin.autocorrect_extra`（见下） | `quanpin.autocorrect_insertion` | 原值 |
+| `quanpin.autocorrect_extra`（见下） | `extra_letter_correction` | 原值 |
 
 这两个键缺失时，旧版取「`autocorrect_transposition` 或 `autocorrect_neighbor` 为 true」。两个都是默认值时，缺键就是开。
 
@@ -569,7 +583,7 @@ position = 2
 | `mixed_input.english`（true） | `opt_english_mix` | 原值 |
 | `mixed_input.minimum_prefix`（5） | `general.cn_en_mixed_input_min_chars` | 原值，夹到 1 到 8 |
 | `mixed_input.first_page_count`（1） | `general.cn_en_mixed_input_first_page_count` | 原值，夹到 1 到 3 |
-| `mixed_input.emoji`（false） | `general.emoji_mixed_input` | 原值 |
+| `mixed_input.emoji`（false） | `mixed_emoji` | 原值 |
 | `mixed_input.kaomoji`（false） | `general.kaomoji_mixed_input` | 原值 |
 | `mixed_input.symbols`（true） | `general.symbol_mixed_input` | 原值 |
 | `mixed_input.quick_phrase` | 不写 | 见〈快捷短语混入候选与其他旧默认〉 |
@@ -605,14 +619,13 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 
 | 项 | 旧默认 → 本应用默认 | 取 |
 |---|---|---|
-| 五笔编码提示 `wubi_code_hint` | 开 → 关 | 旧值 |
-| 全拼纠错四项 | 开 → 关 | 旧值 |
+| 全拼纠错：漏敲一个字母 | 开 → 关 | 旧值 |
 | 中英状态范围 `ime_mode_scope` | 按应用 → 全局 | 旧值 |
 | 五笔调频方式 | promote → 关 | 旧值 |
-| 表情、颜文字、临时日语模式 | 开 → 关 | 旧值 |
+| 颜文字、临时日语模式 | 开 → 关 | 旧值 |
 | 全拼辅助码 | 开 → 关 | 旧值 |
-| 智能标点的重复转中文、数字后直出、字母后直出 | 开 → 关 | 旧值 |
-| 智能标点空格转换 | 关 → 开 | 旧值 |
+| 智能标点的字母后直出 | 开 → 关 | 旧值 |
+| 五笔混打拼音 | 关 → 开 | 旧值 |
 | 下滑符号方向 | 上 → 下 | 旧值 |
 | 按键声、震动 | 开、关 → 跟随系统 | 旧值 |
 | 语音输入 | 开 → 关 | 旧值，仍经联网开关的既有判断 |
@@ -654,7 +667,7 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 | `character_width`（`halfwidth`） | `opt_full_width` | `fullwidth` 为 true |
 | `punctuation_lock`（`follow`） | `input.punctuation_lock` | 字符串原值 |
 | `smart_punctuation`（true） | `input.smart_punctuation` | 原值 |
-| `smart_punctuation_repeat`（true） | `input.smart_punctuation_repeat_to_chinese` | 原值 |
+| `smart_punctuation_repeat`（true） | `repeat_punctuation_to_chinese` | 原值 |
 | `smart_punctuation_space_convert`（false） | `input.smart_punctuation_space_convert` | 原值 |
 | `smart_punctuation_direct_digit`（true）、`_letter`（true） | 同名加 `input.` 前缀 | 原值 |
 | `traditional_chinese_output`（false） | `opt_traditional` | 布尔原值 |
@@ -1249,7 +1262,7 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 
 本应用的清单用 `<queries>` 逐个声明上面六个应用编号，不申请查询全部应用的权限。单独版本只靠这六条；清单另有一条启动器查询供别处用。
 
-出现条件（同时满足）：打开应用主界面时查到六个里至少装着一个；这条引导没被关掉过。只出现在应用界面，不在键盘里，不发通知，不自动读任何东西。
+出现条件（同时满足）：打开应用主界面时查到六个里至少装着一个；这条引导没被关掉过。只出现在应用界面，不在键盘里，不发通知，不自动读任何东西。首页只多一行「导入旧版数据」，下面的文案和两个按钮在点开这一行后的对话框里。
 
 文案要点：
 

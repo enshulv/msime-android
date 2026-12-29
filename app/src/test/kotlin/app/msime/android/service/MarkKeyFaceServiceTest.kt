@@ -26,6 +26,7 @@ import app.msime.android.settings.SettingKeys
 import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -92,6 +93,9 @@ class MarkKeyFaceServiceTest {
         val items = KeyPopup::class.java.getDeclaredField("altItems").also { it.isAccessible = true }.get(keyPopup)
         return (items as Array<*>).map { it as String }
     }
+
+    @Before
+    fun drawTheCornerHints() = put(SettingKeys.AndroidKeyCornerHints.STORAGE, true)
 
     private fun fullWidthEnglishMarks() {
         punctuationOff()

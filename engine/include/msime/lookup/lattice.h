@@ -4,6 +4,7 @@
 #include "msime/lookup/autocorrect.h"
 #include "msime/resources/dictionary.h"
 #include "msime/types/candidate.h"
+#include "msime/types/key_landing.h"
 #include "msime/types/reading.h"
 
 #include <chrono>
@@ -11,12 +12,14 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <unordered_set>
 #include <vector>
 
 namespace msime {
 
 class LanguageModel;
 class SentenceSearch;
+class SlipLattice;
 
 using SentenceClock = std::chrono::steady_clock::time_point (*)();
 
@@ -39,6 +42,9 @@ struct DecodeOptions {
     SentenceClock clock = &std::chrono::steady_clock::now;
     size_t sentence_work_limit = 4000;
     SentenceSearch *sentences = nullptr;
+    const std::vector<KeyLanding> *landings = nullptr;
+    SlipLattice *slips = nullptr;
+    const std::unordered_set<std::string> *kept_as_typed = nullptr;
 };
 
 struct PartialTail {

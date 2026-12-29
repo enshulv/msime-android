@@ -79,13 +79,13 @@ class LandscapeRowsTest {
     }
 
     @Test
-    fun theLetterRowsTakeTheHeightTheGapsGaveUp() = assertRows(KeyboardLayout.QWERTY, 0.45f)
+    fun theLetterRowsTakeTheHeightTheGapsGaveUp() = assertRows(KeyboardLayout.QWERTY, 0.42f)
 
     @Test
-    fun theNineKeyRowsTakeTheHeightTheGapsGaveUp() = assertRows(KeyboardLayout.NINE_KEY, 0.45f)
+    fun theNineKeyRowsTakeTheHeightTheGapsGaveUp() = assertRows(KeyboardLayout.NINE_KEY, 0.42f)
 
     @Test
-    fun theZhuyinRowsTakeTheHeightTheGapsGaveUp() = assertRows(KeyboardLayout.ZHUYIN, 0.55f)
+    fun theZhuyinRowsTakeTheHeightTheGapsGaveUp() = assertRows(KeyboardLayout.ZHUYIN, 0.5f)
 
     @Test
     fun noTouchBetweenTwoRowsIsLost() {

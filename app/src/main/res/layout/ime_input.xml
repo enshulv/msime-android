@@ -38,10 +38,10 @@
 
                     <!-- Single top row: candidates while composing, toolbar icons
                          when idle or when the candidate strip's chevron expands the toolbar. -->
-                    <FrameLayout
+                    <app.msime.android.keyboard.TopStripFrame
                         android:id="@+id/top_strip"
                         android:layout_width="match_parent"
-                        android:layout_height="52dp">
+                        android:layout_height="42dp">
 
                         <app.msime.android.keyboard.CandidateView
                             android:id="@+id/candidate_view"
@@ -52,7 +52,36 @@
                             android:id="@+id/toolbar"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent" />
-                    </FrameLayout>
+
+                        <LinearLayout
+                            android:id="@+id/clip_offer"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="horizontal"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:id="@+id/clip_offer_text"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="1"
+                                android:background="?android:attr/selectableItemBackground"
+                                android:ellipsize="end"
+                                android:gravity="center_vertical"
+                                android:paddingStart="16dp"
+                                android:paddingEnd="8dp"
+                                android:singleLine="true"
+                                android:textSize="16sp" />
+
+                            <ImageButton
+                                android:id="@+id/clip_offer_close"
+                                android:layout_width="48dp"
+                                android:layout_height="match_parent"
+                                android:background="?android:attr/selectableItemBackgroundBorderless"
+                                android:contentDescription="@string/clip_offer_close"
+                                android:src="@drawable/ic_close" />
+                        </LinearLayout>
+                    </app.msime.android.keyboard.TopStripFrame>
                 </app.msime.android.keyboard.TopArea>
 
                 <FrameLayout

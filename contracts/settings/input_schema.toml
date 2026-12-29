@@ -18,8 +18,6 @@ labels_en = ["26-key", "9-key", "14-key", "18-key"]
 synonyms = ["九键"]
 synonyms_en = ["9-key", "T9"]
 level = "basic"
-summary = "26 键、九宫格或 14、18 键"
-summary_en = "26 keys, nine keys, or 14 or 18 keys"
 
 [[setting]]
 key = "input.schema"
@@ -38,8 +36,6 @@ section_en = "Typing scheme"
 order = 10
 labels = ["全拼", "双拼", "五笔", "注音"]
 labels_en = ["Full pinyin", "Double pinyin", "Wubi", "Zhuyin"]
-summary = "选全拼、双拼、五笔或注音"
-summary_en = "Full pinyin, double pinyin, Wubi or Zhuyin"
 level = "basic"
 
 [[setting]]
@@ -63,14 +59,15 @@ order = 20
 labels = ["小鹤双拼", "自然码双拼", "首道双拼", "微软双拼", "搜狗双拼", "紫光双拼", "智能ABC双拼", "国标双拼", "拼音加加双拼"]
 labels_en = ["Xiaohe", "Ziranma", "Shoudao", "Microsoft", "Sogou", "Ziguang", "Zhineng ABC", "Guobiao", "Pinyin Jiajia"]
 level = "basic"
-summary = "选你习惯的双拼键位"
-summary_en = "The double pinyin layout you know"
 
 [[setting]]
 key = "input.wubi_code_hint"
-storage = "input.wubi_code_hint"
+storage = "wubi_hint_code"
+migrated_from = "input.wubi_code_hint"
 type = "bool"
-default = false
+default = true
+windows_default = false
+default_reason = "拼音混输出厂开着，候选上标出五笔编码顺手学拆字"
 scope = "engine"
 effect = "requery"
 secret = false
@@ -80,7 +77,7 @@ member = "wubi_code_hint"
 page = "language"
 section = "五笔"
 section_en = "Wubi"
-order = 110
+order = 160
 level = "advanced"
 summary = "混输拼音时在候选上提示五笔编码"
 summary_en = "Shows Wubi codes on candidates in mixed input"
@@ -99,7 +96,7 @@ member = "wubi_fifth_code_top_commit"
 page = "language"
 section = "五笔"
 section_en = "Wubi"
-order = 120
+order = 170
 level = "advanced"
 summary = "敲第五码时首选字自动上屏"
 summary_en = "The fifth code commits the first candidate"
@@ -118,16 +115,19 @@ member = "wubi_four_code_auto_commit"
 page = "language"
 section = "五笔"
 section_en = "Wubi"
-order = 130
+order = 180
 level = "advanced"
 summary = "四码只有一个字时直接上屏"
 summary_en = "Commits when four codes match one character"
 
 [[setting]]
 key = "input.wubi_mixed_pinyin"
-storage = "input.wubi_mixed_pinyin"
+storage = "wubi_pinyin_mix"
+migrated_from = "input.wubi_mixed_pinyin"
 type = "bool"
-default = false
+default = true
+windows_default = false
+default_reason = "不会拆的字直接打拼音；五笔有码时首选和自动上屏不变"
 scope = "engine"
 effect = "requery"
 secret = false
@@ -137,7 +137,7 @@ member = "wubi_mixed_pinyin"
 page = "language"
 section = "五笔"
 section_en = "Wubi"
-order = 140
+order = 190
 level = "advanced"
 summary = "不会拆的字直接打拼音"
 summary_en = "Type pinyin when you cannot split a character"
@@ -160,8 +160,6 @@ order = 30
 labels = ["五笔 86", "五笔 98", "新世纪五笔"]
 labels_en = ["Wubi 86", "Wubi 98", "New Century Wubi"]
 level = "basic"
-summary = "选 86、98 或新世纪"
-summary_en = "86, 98 or New Century"
 
 [[setting]]
 key = "input.wubi_z_mode"
@@ -179,7 +177,7 @@ cpp_type = "WubiZMode"
 page = "language"
 section = "五笔"
 section_en = "Wubi"
-order = 150
+order = 200
 labels = ["关闭", "通配符"]
 labels_en = ["Off", "Wildcard"]
 level = "advanced"

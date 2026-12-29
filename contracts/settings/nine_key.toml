@@ -13,10 +13,8 @@ option_id = 16
 page = "candidates"
 section = "混入内容"
 section_en = "Mixed-in content"
-order = 100
+order = 190
 level = "advanced"
-summary = "九宫格打中文时也出英文词"
-summary_en = "Also offer English words on the nine-key grid"
 
 [[setting]]
 key = "android.nine_key_precise"
@@ -32,7 +30,7 @@ member = "nine_key_precise"
 page = "language"
 section = "九宫格"
 section_en = "Nine-key grid"
-order = 440
+order = 540
 level = "advanced"
 summary = "逐个选定每个数字代表的字母"
 summary_en = "Pick the letter each digit stands for"
@@ -51,10 +49,8 @@ member = "grid_helpcode"
 page = "language"
 section = "九宫格"
 section_en = "Nine-key grid"
-order = 450
+order = 550
 level = "advanced"
-summary = "九宫格里也能用辅助码筛字"
-summary_en = "Filter by helpcode on the nine-key grid"
 
 [[setting]]
 key = "android.quanpin_helpcode_strict"
@@ -70,7 +66,7 @@ member = "quanpin_helpcode_strict"
 page = "language"
 section = "九宫格"
 section_en = "Nine-key grid"
-order = 460
+order = 560
 level = "advanced"
 summary = "只留辅助码完全对上的字"
 summary_en = "Keep only exact helpcode matches"

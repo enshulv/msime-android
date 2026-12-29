@@ -67,7 +67,7 @@ class ChosenFontTest {
     fun thePanelTitlesTakeANewFontWhenTheyRefresh() {
         val clips = ClipboardPanel(context)
         val menu = MenuPanel(context)
-        val labels = listOf(label(clips, "titleView"), label(clips, "emptyView"), label(menu, "titleView"))
+        val labels = listOf(label(clips, "noticeView"), label(menu, "titleView"))
         SettingsStore(context).setString("appearance.font", "system")
         val before = labels.map { it.typeface }
         clips.refreshColors()

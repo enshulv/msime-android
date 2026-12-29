@@ -158,14 +158,14 @@ class TwoThumbTest {
     }
 
     @Test
-    fun aFingerArrivingMidSwipeLetsTheSwipeFinishFirst() {
+    fun aFingerArrivingMidSwipeEndsTheFirstKeyAsATap() {
         val swiping = press(letter('q'))
         move(swiping, 0f, 40f)
         val next = press(letter('a'))
         move(swiping, 0f, 10f)
         lift(swiping)
         lift(next)
-        assertEquals(tapped(KeyAction.Literal("1"), letter('a')), typed)
+        assertEquals(tapped(letter('q'), letter('a')), typed)
     }
 
     @Test

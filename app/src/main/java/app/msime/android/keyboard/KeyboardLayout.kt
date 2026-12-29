@@ -32,10 +32,11 @@ class KeyboardLayout(
         height: Float,
         density: Float,
         gapBetweenRowsDp: Float = rowGapDp,
-        leading: Float = 0f
+        leading: Float = 0f,
+        gapBetweenColumnsDp: Float = columnGapDp
     ) {
         val side = sideInsetDp * density
-        val columnGap = columnGapDp * density
+        val columnGap = gapBetweenColumnsDp * density
         val rowGap = gapBetweenRowsDp * density
         val rowHeight = rowHeight(rows.size, height, rowGap)
         for (r in rows.indices) {

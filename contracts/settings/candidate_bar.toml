@@ -10,10 +10,8 @@ title_en = "Swipe the candidate bar to page"
 page = "keyboard"
 section = "按键与手势"
 section_en = "Keys and gestures"
-order = 70
+order = 150
 level = "advanced"
-summary = "左右滑候选条翻页"
-summary_en = "Swipe the candidate bar to change pages"
 
 [[setting]]
 key = "appearance.cand_text_color"
@@ -27,11 +25,9 @@ title_en = "Candidate text color"
 page = "appearance"
 section = "候选条"
 section_en = "Candidate bar"
-order = 130
+order = 180
 editor = "color"
 level = "advanced"
-summary = "改候选字的颜色"
-summary_en = "Color of candidate text"
 
 [[setting]]
 key = "appearance.first_candidate_background"
@@ -47,10 +43,8 @@ title_en = "Highlight behind the selected candidate"
 page = "appearance"
 section = "候选条"
 section_en = "Candidate bar"
-order = 120
+order = 170
 level = "advanced"
-summary = "给第一个候选加底色"
-summary_en = "Shade behind the first candidate"
 
 [[setting]]
 key = "appearance.first_candidate_text_color"
@@ -64,7 +58,7 @@ title_en = "Selected candidate text color"
 page = "appearance"
 section = "候选条"
 section_en = "Candidate bar"
-order = 140
+order = 190
 summary = "选「跟随主题」时用候选文字颜色"
 summary_en = "When following the theme, the candidate text color is used"
 editor = "color"
@@ -84,10 +78,8 @@ default_reason = "单位是 sp，手机屏幕上 18 偏小"
 title = "候选字大小"
 title_en = "Candidate text size"
 page = "appearance"
-section = "文字"
-section_en = "Text"
-order = 50
+section = "大小与间距"
+section_en = "Size and spacing"
+order = 2
 unit = "sp"
 level = "basic"
-summary = "候选字的字号"
-summary_en = "Text size of candidates"
