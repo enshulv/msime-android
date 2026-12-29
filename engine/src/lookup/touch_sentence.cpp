@@ -1,6 +1,7 @@
 #include "lookup/touch_sentence.h"
 
 #include "lookup/correction.h"
+#include "lookup/repair_lattice.h"
 #include "lookup/slip_lattice.h"
 #include "lookup/unfinished.h"
 #include "msime/lookup/autocorrect.h"
@@ -16,6 +17,9 @@ namespace msime {
 namespace {
 
 constexpr size_t kShortest = 8;
+constexpr size_t kShortestRepaired = 6;
+constexpr std::ptrdiff_t kFewestSpelledSyllables = 2;
+constexpr size_t kFewestRepairedSyllables = 2;
 constexpr size_t kLongest = 64;
 constexpr size_t kTypedCuts = 3;
 constexpr std::ptrdiff_t kAbbreviatedLetters = 2;
@@ -37,6 +41,15 @@ std::optional<double> typed_guess(const std::string &input, const SlipLattice &l
 double bare_pieces(const LooseCut &cut) {
     return static_cast<double>(std::count_if(
         cut.begin(), cut.end(), [](const LoosePiece &piece) { return piece.kind != LoosePiece::Kind::Syllable; }));
+}
+
+double huddled_pieces(const LooseCut &cut) {
+    double out = 0;
+    for (size_t i = 0; i < cut.size(); ++i) {
+        const auto spelled = [&](size_t at) { return cut[at].kind == LoosePiece::Kind::Syllable; };
+        if (!spelled(i) && ((i > 0 && !spelled(i - 1)) || (i + 1 < cut.size() && !spelled(i + 1)))) out += 1;
+    }
+    return out;
 }
 
 std::vector<LooseCut> still_typing(const std::string &input) {
@@ -85,16 +98,40 @@ bool spells_toward_a_word(const std::string &input, const std::vector<LooseCut> 
     return false;
 }
 
-bool passes_over_a_whole_word(const std::string &sentence, const std::vector<Candidate> &listed,
-                              const Dictionary &dict) {
+bool is_listed_word(const Candidate &candidate, const Dictionary &dict) {
+    const auto &words = dict.lookup(candidate.key);
+    return std::any_of(words.begin(), words.end(), [&](const WordItem *word) { return word->value == candidate.text; });
+}
+
+bool one_slip_apart(const std::string &meant, const std::string &typed) {
+    if (meant.size() + 1 < typed.size() || typed.size() + 1 < meant.size()) return false;
+    size_t same = 0;
+    while (same < meant.size() && same < typed.size() && meant[same] == typed[same]) ++same;
+    const auto rest_matches = [&](size_t meant_from, size_t typed_from) {
+        return meant.compare(std::min(meant_from, meant.size()), std::string::npos, typed,
+                             std::min(typed_from, typed.size()), std::string::npos) == 0;
+    };
+    if (meant.size() > typed.size()) return rest_matches(same + 1, same);
+    if (meant.size() < typed.size()) return rest_matches(same, same + 1);
+    if (rest_matches(same + 1, same + 1)) return true;
+    return same + 1 < meant.size() && meant[same] == typed[same + 1] && meant[same + 1] == typed[same] &&
+           rest_matches(same + 2, same + 2);
+}
+
+std::string letters_of(const std::string &key) {
+    std::string letters = key;
+    letters.erase(std::remove(letters.begin(), letters.end(), '\''), letters.end());
+    return letters;
+}
+
+bool passes_over_a_whole_word(const std::string &sentence, const std::vector<Candidate> &listed, const Dictionary &dict,
+                              const std::string &input, bool scattered) {
     bool held_back = false;
     for (const Candidate &candidate : listed) {
-        if (!candidate.whole) continue;
-        const auto &words = dict.lookup(candidate.key);
-        if (std::none_of(words.begin(), words.end(),
-                         [&](const WordItem *word) { return word->value == candidate.text; })) {
-            continue;
-        }
+        const bool far_off = scattered && candidate.source.kind() == Source::Correction &&
+                             !one_slip_apart(letters_of(candidate.key), input);
+        if (!candidate.whole || far_off) continue;
+        if (!is_listed_word(candidate, dict)) continue;
         if (candidate.text == sentence) return false;
         held_back = true;
     }
@@ -104,10 +141,17 @@ bool passes_over_a_whole_word(const std::string &sentence, const std::vector<Can
 bool settled_by_word_correction(const std::vector<Candidate> &listed, const std::string &input) {
     return std::any_of(listed.begin(), listed.end(), [&](const Candidate &candidate) {
         if (!candidate.whole || candidate.source.kind() != Source::Correction) return false;
-        std::string letters = candidate.key;
-        letters.erase(std::remove(letters.begin(), letters.end(), '\''), letters.end());
+        const std::string letters = letters_of(candidate.key);
         if (letters.size() != input.size()) return letters.size() > input.size();
         return std::is_permutation(letters.begin(), letters.end(), input.begin());
+    });
+}
+
+bool already_read_one_slip_away(const std::vector<Candidate> &listed, const std::string &input,
+                                const Dictionary &dict) {
+    return std::any_of(listed.begin(), listed.end(), [&](const Candidate &candidate) {
+        return candidate.whole && candidate.source.kind() == Source::Correction && is_listed_word(candidate, dict) &&
+               one_slip_apart(letters_of(candidate.key), input);
     });
 }
 
@@ -131,6 +175,16 @@ bool abbreviates_on_purpose(const LooseCut &cut) {
     return run != cut.end() && std::count_if(cut.begin(), cut.end(), bare) == kAbbreviatedLetters;
 }
 
+bool bare(const LoosePiece &piece) {
+    return piece.kind != LoosePiece::Kind::Syllable;
+}
+
+bool scattered(const LooseCut &cut) {
+    return !cut.empty() && std::any_of(cut.begin(), cut.end() - 1, bare) &&
+           std::count_if(cut.begin(), cut.end(), [](const LoosePiece &piece) { return !bare(piece); }) >=
+               kFewestSpelledSyllables;
+}
+
 struct Doubt {
     double bare_cost = 0;
     double margin = 0;
@@ -141,14 +195,20 @@ struct Doubt {
 constexpr Doubt kAsTypedTrusted{2.5, 0.75, 5.0, true};
 constexpr Doubt kTouchedNear{2.0, 0.75, 0.0, false};
 constexpr Doubt kEdited{4.0, 0.0, 4.0, true};
+constexpr Doubt kRepaired{4.0, 0.0, 4.0, false};
 constexpr size_t kFewestEditedSyllables = 4;
 constexpr size_t kShortestTwiceEdited = 12;
 constexpr double kEditLead = 1.5;
+constexpr double kRepairLead = 1.0;
+constexpr double kHuddledCost = 4.0;
+constexpr double kLengthBonus = 1.0;
+constexpr double kAbbreviationCost = 7.0;
 constexpr int kTouchedNearOdds = 5;
 constexpr size_t kBriefSyllables = 4;
 constexpr double kBriefCleanMargin = 1.5;
 
 Doubt doubt(const SlippedReading &reading, bool by_touch) {
+    if (reading.repaired) return kRepaired;
     if (reading.edits > 0) return kEdited;
     return by_touch && reading.evidence >= kTouchedNearOdds ? kTouchedNear : kAsTypedTrusted;
 }
@@ -156,12 +216,15 @@ Doubt doubt(const SlippedReading &reading, bool by_touch) {
 struct TypedReading {
     double score = 0;
     double bare = 0;
+    double huddled = 0;
 };
 
 void read_as_typed(std::vector<TypedReading> &out, const std::vector<LooseCut> &cuts, const Dictionary &dict,
                    SentenceSearch &search) {
     for (const LooseCut &cut : cuts) {
-        if (const auto sentence = likely_reading(cut, dict, search)) out.push_back({sentence->score, bare_pieces(cut)});
+        if (const auto sentence = likely_reading(cut, dict, search)) {
+            out.push_back({sentence->score, bare_pieces(cut), huddled_pieces(cut)});
+        }
     }
 }
 
@@ -176,23 +239,44 @@ struct SwappedSentence {
     const SlippedReading *reading = nullptr;
 };
 
+double regardless_of_length(const SwappedSentence &one) {
+    return one.sentence.score - one.reading->cost - kLengthBonus * static_cast<double>(one.reading->syllables.size());
+}
+
+double best_as_typed_for_repair(const std::vector<TypedReading> &readings) {
+    double best = -std::numeric_limits<double>::infinity();
+    for (const TypedReading &reading : readings) {
+        best = std::max(best, reading.score - kHuddledCost * reading.huddled);
+    }
+    return best;
+}
+
 const SwappedSentence *clearly_ahead(const std::vector<SwappedSentence> &swapped,
                                      const std::vector<TypedReading> &typed, bool clean, bool by_touch) {
     double unedited = -std::numeric_limits<double>::infinity();
     for (const SwappedSentence &one : swapped) {
-        if (one.reading->edits == 0) unedited = std::max(unedited, one.sentence.score - one.reading->cost);
+        if (one.reading->edits == 0 && !one.reading->repaired)
+            unedited = std::max(unedited, one.sentence.score - one.reading->cost);
     }
     const SwappedSentence *best = nullptr;
     const SwappedSentence *best_edit = nullptr;
     double ahead = 0;
     double edit_score = unedited + kEditLead;
+    const SwappedSentence *best_repair = nullptr;
+    double repair_score = 0;
     for (const SwappedSentence &one : swapped) {
         const Doubt held = doubt(*one.reading, by_touch);
         const bool brief = one.reading->syllables.size() <= kBriefSyllables;
         const double spelt = clean ? std::max(held.clean_margin, brief ? kBriefCleanMargin : 0.0) : 0.0;
         const double score = one.sentence.score - one.reading->cost;
-        const double lead = score - best_as_typed(typed, held.bare_cost) - held.margin - spelt;
-        if (one.reading->edits == 0) {
+        const double lead = one.reading->repaired ? score - best_as_typed_for_repair(typed) - held.margin - spelt
+                                                  : score - best_as_typed(typed, held.bare_cost) - held.margin - spelt;
+        if (one.reading->repaired) {
+            if (lead > 0 && (!best_repair || regardless_of_length(one) > repair_score)) {
+                repair_score = regardless_of_length(one);
+                best_repair = &one;
+            }
+        } else if (one.reading->edits == 0) {
             if (lead <= ahead) continue;
             ahead = lead;
             best = &one;
@@ -201,7 +285,10 @@ const SwappedSentence *clearly_ahead(const std::vector<SwappedSentence> &swapped
             best_edit = &one;
         }
     }
-    return best_edit ? best_edit : best;
+    const SwappedSentence *chosen = best_edit ? best_edit : best;
+    if (!best_repair) return chosen;
+    if (chosen && regardless_of_length(*chosen) + kRepairLead >= repair_score) return chosen;
+    return best_repair;
 }
 
 } // namespace
@@ -209,7 +296,7 @@ const SwappedSentence *clearly_ahead(const std::vector<SwappedSentence> &swapped
 std::optional<Candidate> neighbouring_key_sentence(const std::string &input, const std::vector<Candidate> &listed,
                                                    const Dictionary &dict, const DecodeOptions &options) {
     if (!options.correction.neighbor || !options.sentence_enabled || !options.compose || options.accepts ||
-        options.exhaustive || input.size() < kShortest || input.size() > kLongest ||
+        options.exhaustive || input.size() < kShortestRepaired || input.size() > kLongest ||
         input.find('\'') != std::string::npos || (options.kept_as_typed && options.kept_as_typed->count(input))) {
         return std::nullopt;
     }
@@ -226,6 +313,23 @@ std::optional<Candidate> neighbouring_key_sentence(const std::string &input, con
         }
     }
     const bool by_touch = lattice.by_touch();
+    const auto cuts = loose_segmentations(input, kTypedCuts);
+    if (cuts.empty()) return std::nullopt;
+    const bool spread = by_touch && scattered(cuts.front());
+    if (input.size() < kShortest) readings.clear();
+    if (spread) {
+        if (spells_toward_a_word(input, cuts, dict)) return std::nullopt;
+        if (!abbreviates_on_purpose(cuts.front()) && !settled_by_word_correction(listed, input) &&
+            !already_read_one_slip_away(listed, input, dict) && options.repairs) {
+            for (SlippedReading &reading : options.repairs->follow(input, options.landings, dict)) {
+                if (reading.syllables.size() < kFewestRepairedSyllables) continue;
+                if (mostly_abbreviated(cuts.front()) || abbreviates_apart(cuts.front())) {
+                    reading.cost += kAbbreviationCost;
+                }
+                readings.push_back(std::move(reading));
+            }
+        }
+    }
     if (readings.empty()) return std::nullopt;
     const std::optional<double> guess = typed_guess(input, lattice);
     if (guess && std::none_of(readings.begin(), readings.end(), [&](const SlippedReading &reading) {
@@ -234,11 +338,10 @@ std::optional<Candidate> neighbouring_key_sentence(const std::string &input, con
         return std::nullopt;
     }
 
-    const auto cuts = loose_segmentations(input, kTypedCuts);
-    if (cuts.empty() || spells_toward_a_word(input, cuts, dict)) return std::nullopt;
+    if (!spread && spells_toward_a_word(input, cuts, dict)) return std::nullopt;
     SentenceSearch search(dict, options);
     std::vector<TypedReading> typed;
-    read_as_typed(typed, cuts, dict, search);
+    read_as_typed(typed, spread ? std::vector<LooseCut>{cuts.front()} : cuts, dict, search);
     if (typed.empty()) return std::nullopt;
     const bool clean = bare_pieces(cuts.front()) == 0;
     const bool ends_bare = !cuts.front().empty() && cuts.front().back().kind != LoosePiece::Kind::Syllable;
@@ -250,21 +353,25 @@ std::optional<Candidate> neighbouring_key_sentence(const std::string &input, con
     std::vector<SwappedSentence> swapped;
     for (const SlippedReading &reading : readings) {
         const Doubt held = doubt(reading, by_touch);
-        const bool settled = reading.edits > 0 ? spelled_out_elsewhere : already_settled;
+        const bool settled = !reading.repaired && reading.edits > 0 ? spelled_out_elsewhere : already_settled;
         if (held.keeps_tail && (settled || ((ends_bare || reading.edits > 0) && reading.tail_slipped))) continue;
         if (auto sentence = likely_reading(reading.cut, dict, search)) swapped.push_back({*sentence, &reading});
     }
-    if (!clearly_ahead(swapped, typed, clean, by_touch)) return std::nullopt;
-    read_as_typed(typed, still_typing(input), dict, search);
     const SwappedSentence *best = clearly_ahead(swapped, typed, clean, by_touch);
-    if (!best || search.timed_out() || passes_over_a_whole_word(best->sentence.text, listed, dict)) return std::nullopt;
+    if (!best) return std::nullopt;
+    if (!best->reading->repaired) {
+        read_as_typed(typed, still_typing(input), dict, search);
+        best = clearly_ahead(swapped, typed, clean, by_touch);
+    }
+    if (!best || search.timed_out() || passes_over_a_whole_word(best->sentence.text, listed, dict, input, spread))
+        return std::nullopt;
 
     CorrectedReading corrected;
     corrected.syllables = best->reading->syllables;
     corrected.offsets = best->reading->offsets;
     corrected.errors = 1;
     Candidate row = corrected_candidate(input, corrected, best->sentence.text, best->sentence.key, options);
-    if (best->reading->edits > 0) row.spelling = join_key(best->reading->syllables, ' ');
+    if (best->reading->edits > 0 || best->reading->repaired) row.spelling = join_key(best->reading->syllables, ' ');
     return row;
 }
 
