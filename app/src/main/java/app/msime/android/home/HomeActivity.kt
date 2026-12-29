@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: LGPL-2.1-or-later AND GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  * Setup checklist layout adapted from fcitx5-android ui/setup/SetupFragment.kt.
  */

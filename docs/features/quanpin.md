@@ -515,7 +515,7 @@ Windows 的 `sentence_google`、`sentence_neural_desktop`、`sentence_collocatio
 
 - 模型与格式说明来自 [chinese-ime-lm](https://github.com/metasequoiaime/chinese-ime-lm)。仓库根许可是 GPL-3.0，`reference/` 参考实现与发布的权重标为 Apache-2.0。推理只依据 `reference/` 自写 C++，带 NEON 与标量两条路径。格式文档 `docs/format.md` 在 `reference/` 之外，能否据以实现由仓库所有者确认。
 - 只在后台线程跑，结果按外部候选送回。
-- Apache-2.0 的代码并入 LGPL-2.1-or-later 的作品时，分发需按 LGPL-3 行使「或更高版本」。首次发布前由仓库所有者确认。
+- Apache-2.0 与本仓的 GPL-3.0-only 许可相容。
 
 ### 耗时预算
 
