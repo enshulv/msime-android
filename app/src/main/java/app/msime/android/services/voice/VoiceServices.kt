@@ -1,5 +1,6 @@
 package app.msime.android.services.voice
 
+import android.content.Context
 import app.msime.android.credentials.CredentialEditor
 import app.msime.android.credentials.CredentialStatus
 import app.msime.android.net.NetClient
@@ -13,6 +14,11 @@ import app.msime.android.settings.tokenKey
 import java.util.concurrent.Executor
 
 private const val UPLOAD_LIMIT_SECONDS = 600L
+
+fun voiceKeyMissing(context: Context, provider: AsrProvider): Boolean {
+    val key = provider.tokenKey() ?: return false
+    return CredentialEditor.open(context).status(key) !is CredentialStatus.Filled
+}
 
 class VoiceServices(
     private val settings: VoiceSettings,

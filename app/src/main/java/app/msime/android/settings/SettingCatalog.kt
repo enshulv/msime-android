@@ -858,7 +858,10 @@ object SettingCatalog {
             page = SettingPage.VOICE,
             section = "语音输入",
             summary = "边说边出字，或说完一句出一句",
-            synonyms = emptyList(),
+            synonyms = listOf(
+                "语音模型",
+                "下载"
+            ),
             editor = "",
             notice = "",
             offline = "",
@@ -8940,7 +8943,10 @@ object SettingEnglish {
             title = "On-device recognition model",
             section = "Voice input",
             summary = "Text as you speak, or after each sentence",
-            synonyms = emptyList(),
+            synonyms = listOf(
+                "voice model",
+                "download"
+            ),
             labels = listOf(
                 "Chinese and English streaming (words appear as you speak)",
                 "Chinese and English sentences (one sentence at a time)",
