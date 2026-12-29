@@ -168,6 +168,7 @@ class KeyboardScreen(
                     layoutFor(languages.direct, languages.mode, keyboardType, zhuyin, settings, engine())
                 )
         )
+        keyboard.symbolsLocked = numberPage.locked
         keyboard.setShiftActive(input().shiftOnce)
         keepPasswordFromSpeech(keyboard)
         chrome().swipe.applyFor(keyboardType, languages.mode, editor.policy == TextPolicy.LITERAL)
@@ -242,6 +243,23 @@ class KeyboardScreen(
 
     fun showNumberPage() {
         numberPage.open()
+        applyKeyboardLayout()
+        update()
+    }
+
+    fun showNumberGrid() {
+        numberPage.openDigits()
+        applyKeyboardLayout()
+        update()
+    }
+
+    fun toggleSymbolLock() {
+        numberPage.toggleLock()
+        keyboard?.symbolsLocked = numberPage.locked
+    }
+
+    fun leaveSymbols() {
+        numberPage.close()
         applyKeyboardLayout()
         update()
     }

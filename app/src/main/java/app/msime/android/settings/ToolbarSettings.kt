@@ -4,6 +4,7 @@
  */
 package app.msime.android.settings
 
+import android.content.SharedPreferences
 import org.json.JSONException
 import org.json.JSONObject
 
@@ -19,6 +20,29 @@ class ToolbarSettings(private val store: SettingsStore) {
     fun oneHanded(): String = store.choose(SettingKeys.AndroidOneHanded)
 
     fun setOneHanded(value: String) = store.setString(SettingKeys.AndroidOneHanded.STORAGE, value)
+
+    fun traditional(): Boolean = store.read(SettingKeys.InputCharacterSet)
+
+    fun chinesePunctuation(): Boolean =
+        PunctuationLock.of(store).chinese(store.read(SettingKeys.AndroidChinesePunctuation))
+
+    fun fullWidth(): Boolean = store.read(SettingKeys.AndroidFullWidth)
+
+    fun watch(changed: () -> Unit): AutoCloseable {
+        val shown = setOf(
+            SettingKeys.AndroidToolbarItems.STORAGE,
+            SettingKeys.InputCharacterSet.STORAGE,
+            SettingKeys.AndroidChinesePunctuation.STORAGE,
+            SettingKeys.InputPunctuationLock.STORAGE,
+            SettingKeys.AndroidFullWidth.STORAGE,
+            SettingKeys.AndroidOneHanded.STORAGE
+        )
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == null || key in shown) changed()
+        }
+        store.raw().registerOnSharedPreferenceChangeListener(listener)
+        return AutoCloseable { store.raw().unregisterOnSharedPreferenceChangeListener(listener) }
+    }
 
     fun toolbarItems(): List<String> {
         val value = store.getString(SettingKeys.AndroidToolbarItems.STORAGE, null)

@@ -61,6 +61,7 @@ class KeyDispatch(
             if (held) gesture = KeyboardLayouts.ACTION_TAP
             if (pressed == KeyAction.ModeLetters) return screen.showLetters()
             if (pressed == KeyAction.NumberPage) return screen.showNumberPage()
+            if (pressed == KeyAction.NumberGrid) return screen.showNumberGrid()
             if (screen.fieldKeypad.layout() != null && input.typedWithoutEngine(pressed, gesture)) return
             if (!load().holds(key, gesture)) input.typedWithoutEngine(pressed, gesture)
             screen.update()
@@ -121,8 +122,13 @@ class KeyDispatch(
 
             KeyAction.NumberPage -> screen.showNumberPage()
 
+            KeyAction.NumberGrid -> screen.showNumberGrid()
+
+            KeyAction.SymbolLock -> screen.toggleSymbolLock()
+
             KeyAction.Retype -> if (!input.retype()) screen.openPanel(PanelTab.EMOJI)
         }
+        if (action == KeyboardLayouts.ACTION_TAP && screen.numberPage.leavesAfter(pressed)) screen.leaveSymbols()
     }
 
     override fun onRepeat(key: KeyboardLayouts.Key): Boolean {
@@ -228,8 +234,6 @@ class KeyDispatch(
 
     private fun holdFunction(key: KeyboardLayouts.Key): (() -> Unit)? = when (val pressed = key.action) {
         KeyAction.Space -> features::holdSpace
-
-        KeyAction.Punctuation(',') -> ({ screen.openPanel(PanelTab.EMOJI) })
 
         KeyAction.Punctuation('.') -> ({})
 
