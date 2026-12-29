@@ -105,6 +105,7 @@ class KeyboardView : View {
     private val keyRects = ArrayList<List<RectF>>()
 
     private var pointer = NO_POINTER
+    private val strays = StrayTouches(resources.displayMetrics.density)
     private var pressedKey: KeyboardLayouts.Key? = null
 
     var leadingFraction = 0f
@@ -858,12 +859,12 @@ class KeyboardView : View {
         val index = event.actionIndex
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
-                if (clearShowing) cancelPress() else release(interrupted = true)
-                pointer = event.getPointerId(index)
-                press(event.getX(index), event.getY(index))
+                if (event.actionMasked == MotionEvent.ACTION_DOWN) strays.forget()
+                arrive(event.getPointerId(index), contactAt(event, index))
             }
 
             MotionEvent.ACTION_MOVE -> {
+                slideWithheld(event)
                 val moved = event.findPointerIndex(pointer)
                 if (moved >= 0) {
                     val x = event.getX(moved)
@@ -873,13 +874,92 @@ class KeyboardView : View {
             }
 
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP ->
-                if (event.getPointerId(index) == pointer) release()
+                lift(event.getPointerId(index), contactAt(event, index))
 
-            MotionEvent.ACTION_CANCEL -> cancelPress()
+            MotionEvent.ACTION_CANCEL -> {
+                strays.forget()
+                cancelPress()
+            }
 
             else -> return super.onTouchEvent(event)
         }
         return true
+    }
+
+    internal fun strayAbove(touch: Contact): Boolean =
+        strays.strayAbove(touch, pointer != NO_POINTER && targetOf(pressedKey) == TouchTarget.TYPING)
+
+    private fun arrive(id: Int, touch: Contact) {
+        strays.withheld?.let { if (strays.precedes(it.contact, touch)) typeWithheld() }
+        val target = targetOf(keyAt(touch.x, touch.y))
+        when (strays.arrive(touch, target, pointer != NO_POINTER, swiped, width.toFloat())) {
+            Arrival.IGNORE -> return
+
+            Arrival.WITHHOLD -> strays.withhold(id, touch)
+
+            Arrival.REPLACE -> {
+                cancelPress()
+                take(id, touch)
+            }
+
+            Arrival.PRESS -> {
+                interrupt()
+                take(id, touch)
+            }
+        }
+    }
+
+    private fun interrupt() {
+        if (clearShowing) cancelPress() else release(interrupted = true)
+    }
+
+    private fun take(id: Int, touch: Contact) {
+        pointer = id
+        press(touch.x, touch.y)
+        strays.press(touch, targetOf(pressedKey))
+    }
+
+    private fun lift(id: Int, touch: Contact) {
+        val withheld = strays.withheld
+        if (withheld != null && withheld.pointer == id) {
+            if (strays.rested(withheld.contact, touch.time)) strays.takeWithheld() else typeWithheld()
+        }
+        strays.lift(touch)
+        if (id != pointer) return
+        if (!swiped && strays.grazed(touch.time)) cancelPress() else release()
+    }
+
+    private fun typeWithheld() {
+        val touch = strays.takeWithheld()?.contact ?: return
+        if (strays.pressedBefore(touch)) interrupt()
+        val key = keyAt(touch.x, touch.y) ?: return
+        val listener = listener ?: return
+        if (key.action is KeyAction.Letter) lastLetterAt = SystemClock.uptimeMillis()
+        strays.typedWithheld(touch)
+        InputFeedbacks.haptic(this, false)
+        InputFeedbacks.sound(context, soundEffectFor(key))
+        landingOn(rows, keyRects, key, touch.x, touch.y)?.let(listener::onLanding)
+        listener.onKey(acting(key), KeyboardLayouts.ACTION_TAP)
+    }
+
+    private fun slideWithheld(event: MotionEvent) {
+        val withheld = strays.withheld ?: return
+        val index = event.findPointerIndex(withheld.pointer)
+        if (index < 0) return
+        val slop = dp(SWIPE_SLOP_DP)
+        val across = event.getX(index) - withheld.contact.x
+        val down = event.getY(index) - withheld.contact.y
+        if (Math.abs(across) <= slop && Math.abs(down) <= slop) return
+        strays.takeWithheld()
+        interrupt()
+        take(withheld.pointer, withheld.contact)
+    }
+
+    private fun targetOf(key: KeyboardLayouts.Key?): TouchTarget = when {
+        key == null -> TouchTarget.OTHER
+        key.action == KeyAction.Delete || key.action == KeyAction.Enter -> TouchTarget.GUARDED
+        printsSymbol(key.action) -> TouchTarget.TYPING
+        else -> TouchTarget.OTHER
     }
 
     private fun press(x: Float, y: Float) {
@@ -1056,6 +1136,7 @@ class KeyboardView : View {
     private fun release(interrupted: Boolean = false) {
         if (pointer == NO_POINTER) return
         pointer = NO_POINTER
+        strays.committed()
         mainHandler.removeCallbacks(longPressRunnable)
         mainHandler.removeCallbacks(repeatRunnable)
         val key = pressedKey
