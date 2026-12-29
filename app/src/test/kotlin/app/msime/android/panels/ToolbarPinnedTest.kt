@@ -22,7 +22,7 @@ class ToolbarPinnedTest {
     private val toolbar = ToolbarView(context)
     private val pinned = ImageButton(context)
 
-    private fun show(vararg tools: ToolbarTool) = toolbar.show(tools.toList(), Color.BLACK, emptySet())
+    private fun show(vararg tools: ToolbarTool) = toolbar.show(tools.toList(), Color.BLACK, ToolStates())
 
     private fun edges(): List<Pair<Int, Int>> {
         toolbar.measure(

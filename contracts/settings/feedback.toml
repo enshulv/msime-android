@@ -105,8 +105,8 @@ section_en = "Key feedback"
 order = 40
 labels = ["跟随系统", "开启", "关闭"]
 labels_en = ["Follow system", "On", "Off"]
-synonyms = ["声音"]
-synonyms_en = ["sound"]
+synonyms = ["声音", "音色"]
+synonyms_en = ["sound", "tone"]
 level = "basic"
 
 [[setting]]

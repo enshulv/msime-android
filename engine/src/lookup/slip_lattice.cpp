@@ -1,7 +1,7 @@
 #include "lookup/slip_lattice.h"
 
+#include "lookup/lattice_words.h"
 #include "msime/lookup/autocorrect.h"
-#include "msime/utf8.h"
 
 #include <algorithm>
 #include <cmath>
@@ -11,11 +11,8 @@ namespace msime {
 
 namespace {
 
-constexpr size_t kLongestSyllable = 6;
 constexpr int kLongestWord = 6;
 constexpr size_t kPaths = 3;
-constexpr double kSyllableBonus = 2.0;
-constexpr double kWordCost = 9.0;
 constexpr double kBlindSlipCost = 2.5;
 constexpr double kUnsettledTailCost = 1.5;
 constexpr uint8_t kLeastOdds = 1;
@@ -42,10 +39,6 @@ const std::string &keys_beside(char key) {
     return key >= 'a' && key <= 'z' ? beside[static_cast<size_t>(key - 'a')] : none;
 }
 
-bool spoken(const std::string &piece) {
-    return piece.find_first_of("aeiouv") != std::string::npos && is_complete_syllable(piece);
-}
-
 struct SyllableKey {
     size_t start = 0;
     std::string syllable;
@@ -63,7 +56,7 @@ bool brushed(const std::string &letters, size_t at) {
 }
 
 void offer_edit(std::vector<SyllableKey> &out, size_t start, const std::string &piece, double cost) {
-    if (piece.size() < 2 || !spoken(piece)) return;
+    if (piece.size() < 2 || !spoken_syllable(piece)) return;
     for (SyllableKey &held : out) {
         if (held.start != start || held.syllable != piece) continue;
         if (held.edits > 0 && cost < held.cost) held.cost = cost;
@@ -104,7 +97,7 @@ void touched_slips(const std::vector<KeyLanding> &landings, size_t start, std::s
             next.slips += 1;
             next.cost += kTouchSlipCost - std::log10(static_cast<double>(landing.odds[i]) / kAsLikelyAsTyped);
             next.evidence = std::min(next.evidence, static_cast<int>(landing.odds[i]));
-            if (spoken(piece)) {
+            if (spoken_syllable(piece)) {
                 out.push_back(next);
                 out.back().syllable = piece;
             }
@@ -119,7 +112,7 @@ void blind_slips(size_t start, std::string &piece, std::vector<SyllableKey> &out
         const char typed = piece[at];
         for (const char meant : keys_beside(typed)) {
             piece[at] = meant;
-            if (spoken(piece)) out.push_back({start, piece, 1, kBlindSlipCost, 0});
+            if (spoken_syllable(piece)) out.push_back({start, piece, 1, kBlindSlipCost, 0});
         }
         piece[at] = typed;
     }
@@ -131,7 +124,7 @@ std::vector<SyllableKey> syllables_ending_at(const std::string &letters, size_t 
     for (size_t length = 1; length <= std::min(kLongestSyllable, end); ++length) {
         const size_t start = end - length;
         std::string piece = letters.substr(start, length);
-        if (spoken(piece)) out.push_back({start, piece});
+        if (spoken_syllable(piece)) out.push_back({start, piece});
         if (touched) {
             touched_slips(landings, start, piece, 0, {start, {}}, out);
         } else {
@@ -140,11 +133,6 @@ std::vector<SyllableKey> syllables_ending_at(const std::string &letters, size_t 
     }
     edited_syllables(letters, end, out);
     return out;
-}
-
-double word_score(const WordItem &item) {
-    return std::log10(std::max(item.sentence_weight(), 0.0) + 1.0) +
-           kSyllableBonus * static_cast<double>(utf8_char_count(item.value)) - kWordCost;
 }
 
 template <typename Step> void keep(std::vector<Step> &steps, const Step &step) {
@@ -166,12 +154,12 @@ void SlipLattice::follow(const std::string &letters, const std::vector<KeyLandin
     const bool by_touch =
         std::any_of(touched.begin(), touched.end(), [](const KeyLanding &one) { return !one.empty(); });
     size_t kept = 0;
-    if (dict_ == &dict && revision_ == dict.revision() && by_touch == by_touch_) {
+    if (dict_ == &dict && revision_ == dict.contents() && by_touch == by_touch_) {
         const size_t shared = std::min(letters.size(), letters_.size());
         while (kept < shared && letters[kept] == letters_[kept] && same_landing(touched[kept], landings_[kept])) ++kept;
     }
     dict_ = &dict;
-    revision_ = dict.revision();
+    revision_ = dict.contents();
     letters_ = letters;
     by_touch_ = by_touch;
     landings_ = std::move(touched);
@@ -223,7 +211,7 @@ void SlipLattice::extend(size_t end, const Dictionary &dict) {
         const Chain &chain = column.chains[index];
         if (chain.edits == 0) continue;
         const auto &items = dict.lookup(chain.key);
-        if (!items.empty()) edited_chains.emplace_back(word_score(*items.front()) - chain.cost, index);
+        if (!items.empty()) edited_chains.emplace_back(lattice_word_score(*items.front()) - chain.cost, index);
     }
     const size_t most_edited = kEditedChains;
     std::vector<bool> dropped(column.chains.size(), false);
@@ -251,7 +239,7 @@ void SlipLattice::extend(size_t end, const Dictionary &dict) {
         }
         const auto &items = dict.lookup(chain.key);
         if (items.empty()) continue;
-        const double score = word_score(*items.front()) - chain.cost;
+        const double score = lattice_word_score(*items.front()) - chain.cost;
         const int changed = chain.slips > 0 ? 1 : 0;
         for (int lane = 0; lane < static_cast<int>(kLanes); ++lane) {
             const int slips = lane % 2;
