@@ -15,13 +15,15 @@ class KeyboardLayout(
     val heightDp: Float,
     val cornerHints: Boolean,
     val columnRows: Int = Int.MAX_VALUE,
-    val marksOnEveryKey: Boolean = false
+    val marksOnEveryKey: Boolean = false,
+    val operatorColumn: Boolean = false
 ) {
     fun asTallAs(other: KeyboardLayout) = if (heightDp == other.heightDp) {
         this
     } else {
         KeyboardLayout(
-            rows, sideInsetDp, columnGapDp, rowGapDp, columns, other.heightDp, cornerHints, columnRows, marksOnEveryKey
+            rows, sideInsetDp, columnGapDp, rowGapDp, columns, other.heightDp, cornerHints, columnRows,
+            marksOnEveryKey, operatorColumn
         )
     }
 
@@ -86,6 +88,12 @@ class KeyboardLayout(
 
         val NUMBER_PAGE = weighted(ModeKeyboardRows::numberPage).let {
             KeyboardLayout(it.rows, 5f, 4f, it.rowGapDp, 0, it.heightDp, false, marksOnEveryKey = true)
+        }
+
+        val NUMBER_GRID = weighted(ModeKeyboardRows::numberGrid).let {
+            KeyboardLayout(
+                it.rows, 6f, 6f, it.rowGapDp, 0, it.heightDp, false, columnRows = 3, operatorColumn = true
+            )
         }
 
         val FIELD_NUMBER = weighted(ModeKeyboardRows::fieldNumber)

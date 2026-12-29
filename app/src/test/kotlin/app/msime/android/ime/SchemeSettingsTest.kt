@@ -50,6 +50,29 @@ class SchemeSettingsTest {
     }
 
     @Test
+    fun aTableNoLongerShippedLoadsNothingEvenWithAnOldCopyOnTheDevice() {
+        prefs.values["helpcode.quanpin_helpcode"] = true
+        prefs.values["helpcode.shuangpin_helpcode"] = true
+        prefs.values["helpcode.quanpin_helpcode_schema"] = "jiajia"
+        prefs.values["helpcode.shuangpin_helpcode_schema"] = "shouyouplus"
+        file("helpcode/jiajia.txt", "啊=ab\n")
+        file("helpcode/shouyouplus.txt", "啊=ab\n")
+        val settings = read()
+        assertEquals("", settings.quanpinTable)
+        assertEquals("", settings.shuangpinTable)
+        assertEquals("jiajia", prefs.values["helpcode.quanpin_helpcode_schema"])
+        assertEquals("shouyouplus", prefs.values["helpcode.shuangpin_helpcode_schema"])
+    }
+
+    @Test
+    fun anImportedTableWithTheSameNameTakesOverFromOneNoLongerShipped() {
+        prefs.values["helpcode.quanpin_helpcode"] = true
+        prefs.values["helpcode.quanpin_helpcode_schema"] = "jiajia"
+        val mine = file("helpcode/custom/jiajia.txt", "啊=ab\n")
+        assertEquals(mine.path, read().quanpinTable)
+    }
+
+    @Test
     fun replacingATableUnderTheSameNameChangesItsVersion() {
         prefs.values["helpcode.quanpin_helpcode"] = true
         prefs.values["helpcode.quanpin_helpcode_schema"] = "custom/mine"
