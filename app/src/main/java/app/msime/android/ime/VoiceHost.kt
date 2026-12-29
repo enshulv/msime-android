@@ -43,6 +43,7 @@ import app.msime.android.services.voice.Recorder
 import app.msime.android.services.voice.Scheduler
 import app.msime.android.services.voice.TextConverter
 import app.msime.android.services.voice.VoicePhase
+import app.msime.android.services.voice.VoiceProblem
 import app.msime.android.services.voice.VoiceServices
 import app.msime.android.services.voice.VoiceSession
 import app.msime.android.services.voice.local.LocalVoice
@@ -51,10 +52,12 @@ import app.msime.android.services.voice.mainLoopExecutor
 import app.msime.android.services.voice.mainLoopScheduler
 import app.msime.android.services.voice.voiceWorkers
 import app.msime.android.settings.NetworkConsent
+import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingPage
 import app.msime.android.settings.SettingsActivity
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.VoiceSettings
+import app.msime.android.settings.tokenKey
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 import java.util.concurrent.Executor
@@ -109,13 +112,7 @@ class VoiceHost(
         ::facts,
         { context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED },
         { context.startActivity(MicPermissionActivity.intent(context)) },
-        {
-            context.startActivity(
-                Intent(context, SettingsActivity::class.java)
-                    .putExtra(SettingsActivity.EXTRA_PAGE, SettingPage.VOICE.name)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            )
-        },
+        ::openVoiceSettings,
         { !notices.pending(NetFeature.VOICE) }
     )
 
@@ -146,7 +143,7 @@ class VoiceHost(
     private var button: ImageButton? = null
     private var holding = false
     private var fromSpace = false
-    private var recordedForSpace = false
+    private var spaceTaken = false
     private var panelShown = false
 
     override fun attached(root: View) {
@@ -160,11 +157,7 @@ class VoiceHost(
 
             override fun onDone() = session.finish()
 
-            override fun onOpenSettings() {
-                context.startActivity(
-                    Intent(context, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                )
-            }
+            override fun onOpenSettings() = voice.followHint()
         }
         keys.addView(
             panelView,
@@ -205,7 +198,10 @@ class VoiceHost(
     }
 
     override fun inputStarted(info: EditorInfo?, restarting: Boolean) {
-        if (!restarting) dropShortcuts()
+        if (!restarting) {
+            dropShortcuts()
+            session.dismissStatus()
+        }
         privacy.onEditor(info?.inputType ?: 0, info?.imeOptions ?: 0)
         target.editorStarted(restarting)
         refresh()
@@ -220,6 +216,7 @@ class VoiceHost(
         hotkeys.reset()
         target.hidden()
         session.keyboardHidden()
+        session.dismissStatus()
     }
 
     override fun selectionChanged(start: Int, end: Int, composingStart: Int, composingEnd: Int) {
@@ -230,23 +227,22 @@ class VoiceHost(
         get() = fromSpace && session.state.phase == VoicePhase.RECORDING
 
     override fun holdSpace() {
-        if (session.state.phase == VoicePhase.RECORDING || !voice.ready) return
+        if (session.state.phase == VoicePhase.RECORDING) return
         fromSpace = true
-        voice.micHeld()
-        recordedForSpace = hearingSpace
+        spaceTaken = voice.spaceHeld()
         render()
     }
 
     override fun releaseSpace(cancelled: Boolean): Boolean {
         val heard = hearingSpace
-        val recorded = recordedForSpace
+        val taken = spaceTaken
         fromSpace = false
-        recordedForSpace = false
+        spaceTaken = false
         if (heard) {
             voice.micReleased(if (cancelled) MicZone.CANCEL else MicZone.NONE)
             render()
         }
-        return recorded
+        return taken
     }
 
     override fun key(event: KeyEvent): Boolean {
@@ -284,6 +280,26 @@ class VoiceHost(
         client.cancelAll()
         context.unregisterComponentCallbacks(memoryWatch)
         local.close()
+    }
+
+    private fun openVoiceSettings(problem: VoiceProblem) {
+        val intent = Intent(context, SettingsActivity::class.java)
+            .putExtra(SettingsActivity.EXTRA_PAGE, SettingPage.VOICE.name)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        when (problem) {
+            VoiceProblem.NOT_SET_UP -> intent.putExtra(
+                SettingsActivity.EXTRA_ANCHOR,
+                SettingKeys.VoiceInputVoiceInput.KEY
+            )
+
+            VoiceProblem.LOCAL_UNAVAILABLE -> intent.putExtra(SettingsActivity.EXTRA_VOICE_DOWNLOAD, true)
+
+            VoiceProblem.TOKEN_MISSING ->
+                intent.putExtra(SettingsActivity.EXTRA_ANCHOR, settings.asrProvider.tokenKey())
+
+            else -> Unit
+        }
+        context.startActivity(intent)
     }
 
     private fun refresh() {
@@ -335,7 +351,7 @@ class VoiceHost(
             panelShown = false
             return
         }
-        val opening = !panelShown && state.phase == VoicePhase.RECORDING
+        val opening = !panelShown
         panelShown = true
         if (opening) closePanels()
         view.render(model)
@@ -355,11 +371,11 @@ class VoiceHost(
         override val spaceLocks: Boolean
             get() = settings.holdLock
 
-        override fun hold() = voice.micHeld()
+        override fun hold() = voice.shortcutHeld()
 
         override fun release() = voice.micReleased(MicZone.NONE)
 
-        override fun toggle() = voice.micTapped()
+        override fun toggle() = voice.shortcutTapped()
 
         override fun lock() = session.lock()
 
