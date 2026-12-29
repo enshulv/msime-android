@@ -13,7 +13,7 @@ QWERTY = [
     _chars("qwertyuiop"),
     _chars("asdfghjkl"),
     [("shift", WIDE)] + _chars("zxcvbnm") + [("delete", WIDE)],
-    _row(("symbols", WIDE), (",", 1.0), ("lang", 1.0), ("space", 157 / 35), (".", 1.0), ("enter", WIDE)),
+    _row(("symbols", 1.2), ("numbers", 1.2), (",", 0.9), ("space", 3.93), (".", 0.9), ("lang", 1.0), ("enter", 1.5)),
 ]
 
 NINE_SIDE = 0.8
@@ -53,10 +53,18 @@ NUMBER_PAGE = [
     _chars("1234567890"),
     _chars("-/:;()$@\"#"),
     [("full", 1.5)] + _chars(".,\\?!") + [("dot", 1.0), ("delete", 1.5)],
-    [("letters", 1.5), ("+", 1.0), ("space", 4.0), ("=", 1.0), ("%", 1.0), ("enter", 1.5)],
+    [("letters", 1.2), ("numbers", 1.0), ("+", 1.0), ("space", 2.6), ("=", 1.0), ("%", 1.0), ("lock", 1.0),
+     ("enter", 1.2)],
 ]
 
-LAYOUTS = {"numpage": NUMBER_PAGE, "qwerty": QWERTY, "nine": NINE, "zhuyin": ZHUYIN, "k14": K14, "k18": K18, "number": NUMBER}
+NUMBER_GRID = [
+    _chars("123") + [("delete", NINE_SIDE)],
+    _chars("456") + [(".", NINE_SIDE)],
+    _chars("789") + [("@", NINE_SIDE)],
+    _row(("symbols", 1.0), ("letters", 1.0), ("0", 1.0), ("space", 1.2), ("enter", 1.0)),
+]
+
+LAYOUTS = {"numpage": NUMBER_PAGE, "numgrid": NUMBER_GRID, "qwerty": QWERTY, "nine": NINE, "zhuyin": ZHUYIN, "k14": K14, "k18": K18, "number": NUMBER}
 
 
 def key_rects(layout, bounds, density):
@@ -81,7 +89,8 @@ def key_rects(layout, bounds, density):
                 out[name] = (x0 + x, y0 + y, x0 + x + unit * weight, y0 + y + row_height)
                 x += unit * weight + hgap
         return out
-    pad, vgap = dp(6), dp(12 if layout == "nine" else 10)
+    column = layout in ("nine", "numgrid")
+    pad, vgap = dp(6), dp(12 if column else 10)
     if layout == "numpage":
         side, hgap, vgap = dp(5), dp(4), dp(12)
         row_height = (usable - vgap * (len(rows) - 1)) / len(rows)
@@ -95,7 +104,7 @@ def key_rects(layout, bounds, density):
         return out
     row_height = (usable - vgap * (len(rows) - 1)) / len(rows)
     for r, row in enumerate(rows):
-        start = width * NINE_COLUMN if layout == "nine" and r < len(rows) - 1 else 0
+        start = width * NINE_COLUMN if column and r < len(rows) - 1 else 0
         inner = width - start - pad * 2 - pad * (len(row) - 1)
         total = sum(w for _, w in row)
         x, y = start + pad, r * (row_height + vgap)
