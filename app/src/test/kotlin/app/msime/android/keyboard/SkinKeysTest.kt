@@ -43,7 +43,7 @@ class SkinKeysTest {
 
     @Test
     fun functionKeysAreOpaque() {
-        listOf("shift", "delete", "?123", "globe").forEach {
+        listOf("shift", "delete", "符", "123", "globe").forEach {
             assertEquals(it, SkinKey(function, foreground), faceOf(it))
         }
     }

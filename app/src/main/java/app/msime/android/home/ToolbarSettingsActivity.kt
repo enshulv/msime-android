@@ -18,6 +18,13 @@ import app.msime.android.settings.pageToast
 import app.msime.android.theme.Ui
 
 class ToolbarSettingsActivity : SubPageActivity() {
+    private var shown: ToolbarEditorView? = null
+
+    override fun onResume() {
+        super.onResume()
+        shown?.update(ToolbarSettings(SettingsStore(this)).toolStates())
+    }
+
     override fun content(): View {
         val settings = ToolbarSettings(SettingsStore(this))
         val rules = ToolbarRules(SettingKeys.AndroidToolbarItems.DEFAULT, SettingKeys.AndroidToolbarItems.MAX_ITEMS)
@@ -31,7 +38,8 @@ class ToolbarSettingsActivity : SubPageActivity() {
 
             override fun onDone() = finish()
         }
-        editor.show(ToolbarOrder.of(settings.toolbarItems(), rules))
+        editor.show(ToolbarOrder.of(settings.toolbarItems(), rules), settings.toolStates())
+        shown = editor
         val note = TextView(this)
         note.setText(R.string.one_handed_entry_note)
         val padding = Ui.dp(this, 16f)

@@ -3,6 +3,8 @@ package app.msime.android.services.voice
 import app.msime.android.settings.AsrProvider
 
 enum class VoiceProblem(val opensSettings: Boolean = false) {
+    NOT_SET_UP(opensSettings = true),
+    PERMISSION_MISSING(opensSettings = true),
     CLOUD_BLOCKED,
     NEEDS_CONSENT(opensSettings = true),
     TOKEN_MISSING(opensSettings = true),

@@ -88,17 +88,19 @@ class VoiceInputTest {
     }
 
     @Test
-    fun aSwitchNobodyHasSetOffersTheMicrophoneAndATapOnlyOpensItsSettings() {
+    fun aSwitchNobodyHasSetOffersTheMicrophoneAndATapOnlyExplainsAndLeadsToItsSettings() {
         assertTrue(voice.micVisible)
         voice.micTapped()
         voice.micHeld()
         voice.micReleased(MicZone.NONE)
-        assertEquals(2, setups)
+        assertEquals(VoiceStatus.Problem(VoiceProblem.NOT_SET_UP), session.state.status)
+        assertEquals(0, setups)
+        voice.followHint()
+        assertEquals(1, setups)
         assertEquals(0, asked)
         assertEquals(VoicePhase.IDLE, phase)
         assertTrue(recorder.captures.isEmpty())
         assertNull(session.state.status)
-        assertFalse(voice.ready)
     }
 
     @Test
@@ -128,10 +130,13 @@ class VoiceInputTest {
     }
 
     @Test
-    fun aMissingPermissionStartsTheFlowAndRecordsNothing() {
+    fun aMissingPermissionIsSaidAndItsButtonStartsTheFlowAndRecordsNothing() {
         switchOn()
         granted = false
         voice.micTapped()
+        assertEquals(VoiceStatus.Problem(VoiceProblem.PERMISSION_MISSING), session.state.status)
+        assertEquals(0, asked)
+        voice.followHint()
         assertEquals(1, asked)
         assertEquals(VoicePhase.IDLE, phase)
         assertTrue(recorder.captures.isEmpty())

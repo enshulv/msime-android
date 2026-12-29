@@ -118,10 +118,21 @@
                         android:layout_height="264dp"
                         android:visibility="gone" />
                 </FrameLayout>
+
+                <app.msime.android.keyboard.LiftSpace
+                    android:id="@+id/lift_space"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
             </LinearLayout>
 
             <app.msime.android.panels.ToolbarEditorView
                 android:id="@+id/toolbar_editor"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone" />
+
+            <app.msime.android.panels.KeyboardAdjustView
+                android:id="@+id/keyboard_adjust"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:visibility="gone" />
