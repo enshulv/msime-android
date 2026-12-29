@@ -1,0 +1,24 @@
+name: branch-check
+on:
+  push:
+    branches: ["check/**"]
+permissions:
+  contents: read
+jobs:
+  heavy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@94baf225fe0a508e581a564467443d0e2379123b
+      - run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "cmake;3.22.1" >/dev/null
+      - run: |
+          set +e; echo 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 | base64 -d | gunzip | git apply -R && rm app/src/main/java/app/msime/android/keyboard/StrayTouch.kt app/src/test/kotlin/app/msime/android/keyboard/Stray*Test.kt && git status --short | head; bash gradlew testDebugUnitTest --tests app.msime.android.service.SpaceHoldTest --tests app.msime.android.service.TypingSlipTest --continue --console=plain >/tmp/b.log 2>&1; grep -E 'FAILED|tests completed|BUILD|^e:' /tmp/b.log; true

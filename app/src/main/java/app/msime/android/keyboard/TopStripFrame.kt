@@ -19,12 +19,22 @@ class TopStripFrame @JvmOverloads constructor(context: Context, attrs: Attribute
     FrameLayout(context, attrs) {
     var below: KeyboardView? = null
     private var passing = false
+    private var touchedDown: Contact? = null
+    private var swallowing = false
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         val target = below ?: return super.dispatchTouchEvent(event)
         val starting = event.actionMasked == MotionEvent.ACTION_DOWN
         if (starting) passing = shownInLayout(target) && event.y >= height - foot(target)
         if (passing) return passOn(event, target)
+        if (starting) {
+            touchedDown = contactAt(event, 0)
+            swallowing = strayBeside(target)
+        }
+        if (swallowing) return true
+        if (event.actionMasked == MotionEvent.ACTION_UP && strayBeside(target)) {
+            event.action = MotionEvent.ACTION_CANCEL
+        }
         val handled = super.dispatchTouchEvent(event)
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> target.fingerRestingAbove = handled
@@ -32,6 +42,8 @@ class TopStripFrame @JvmOverloads constructor(context: Context, attrs: Attribute
         }
         return handled
     }
+
+    private fun strayBeside(target: KeyboardView): Boolean = touchedDown?.let(target::strayAbove) == true
 
     private fun foot(target: KeyboardView): Float {
         val density = resources.displayMetrics.density
