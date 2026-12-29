@@ -141,3 +141,9 @@ keys = [
     "android.keyboard_skin_dark",
     "android.keyboard_skin_light",
 ]
+
+[[hidden]]
+reason = "固定开启，不在设置页列出；以前存过的关闭值照读"
+keys = [
+    "input.paired_punctuation",
+]

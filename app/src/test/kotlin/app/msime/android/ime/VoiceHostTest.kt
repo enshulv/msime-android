@@ -180,6 +180,7 @@ class VoiceHostTest {
         startTyping()
         assertNull(shadowOf(application).peekNextStartedActivity())
         microphone().performClick()
+        descendants(root).filterIsInstance<TextView>().first { it.text.toString() == "允许录音" }.performClick()
         assertEquals(
             "app.msime.android.home.MicPermissionActivity",
             shadowOf(application).nextStartedActivity.component?.className

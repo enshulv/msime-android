@@ -78,6 +78,7 @@ class InputController(
     }
 
     private val watch = CursorWatch()
+    private val pairs = PairedMarks()
     private var recording = false
     private var closed = false
 
@@ -251,6 +252,7 @@ class InputController(
             return
         }
         if (ascii == COMMAND_GUIDE && enteredCommands()) return
+        if (!engine().composing() && steppedOver(pairs.closingsTypedBy(ascii))) return
         val drained = if (whole) composer.drain() else ""
         engine().writePunctuationAssist(
             smart = policy == TextPolicy.FULL && smartPunctuationWanted(),
@@ -288,7 +290,37 @@ class InputController(
         if (text == COMMAND_GUIDE.toString() && editor.policy != TextPolicy.LITERAL && enteredCommands()) return
         val mark = chineseKeyboardMark(text)
         if (mark != null) return punctuation(mark)
-        commit(if (editor.policy == TextPolicy.LITERAL) text else engine().keyedText(text))
+        symbol(if (editor.policy == TextPolicy.LITERAL) text else engine().keyedText(text))
+    }
+
+    fun symbol(text: String) {
+        if (!pairsHere()) return commit(text)
+        if (!engine().composing() && steppedOver(listOf(text))) return
+        val drawn = pairs.drawnPair(text)
+        val opening = drawn?.first ?: text
+        val closing = drawn?.second ?: pairs.closingFor(text, editor.textBefore(1)) ?: return commit(text)
+        val selected = editor.selected()
+        if (selected.isNotEmpty()) return commit(opening + selected + closing)
+        if (editor.textAfter(1) == null) return commit(text)
+        disarm()
+        val composing = engine().composing()
+        val prefix = composer.drain()
+        editor.commitPair(spaced(prefix) + opening, closing)
+        pairs.opened(closing)
+        recording = true
+        written()
+        refreshAfterDrain(composing, prefix)
+    }
+
+    private fun pairsHere(): Boolean = pairingWanted() && editor.policy != TextPolicy.LITERAL
+
+    private fun steppedOver(closings: List<String>): Boolean {
+        if (!pairsHere() || !pairs.steps(closings, editor.textAfter(1))) return false
+        disarm()
+        editor.stepOver()
+        engine().forgetPunctuationPairs()
+        written()
+        return true
     }
 
     private fun chineseKeyboardMark(text: String): Char? {
@@ -300,7 +332,7 @@ class InputController(
 
     fun picked(text: String) {
         if (text.singleOrNull()?.let(::endsAddressSpelling) == true) return
-        if (!offered(text)) commit(text)
+        if (!offered(text)) symbol(text)
     }
 
     fun swiped(swipe: KeyAction.Swiped, modeCode: Char?) {
@@ -491,10 +523,22 @@ class InputController(
 
     private fun erase() {
         forgetTyping()
-        val before = if (editor.deleteCharacter()) editor.textBefore(PAIR_CONTEXT) else null
+        val opening = emptyPairOpening()
+        val deleted = if (opening > 0) {
+            editor.deleteAround(opening, opening)
+            true
+        } else {
+            editor.deleteCharacter()
+        }
+        val before = if (deleted) editor.textBefore(PAIR_CONTEXT) else null
         if (before == null) return forgetRecords()
         engine().punctuationDeleted(before)
         written()
+    }
+
+    private fun emptyPairOpening(): Int {
+        if (!pairsHere() || editor.selected().isNotEmpty()) return 0
+        return pairs.emptyAround(editor.textBefore(2), editor.textAfter(1))
     }
 
     fun retype(): Boolean {
@@ -551,15 +595,30 @@ class InputController(
             if (edit.replaces.isNotEmpty()) editor.deleteBefore(edit.replaces.length)
             val insert = drained + edit.insert
             val text = if (composing || drained.isNotEmpty()) spaced(insert) else insert
-            if (edit.closing.isNotEmpty()) {
-                editor.commitPair(text, edit.closing)
-            } else if (text.isNotEmpty()) {
-                editor.commit(text)
-            }
+            write(text, closingOf(edit, text))
         }
         recording = true
         written()
         if (composing) host.refresh()
+    }
+
+    private fun closingOf(edit: PunctuationEdit, text: String): String {
+        if (edit.closing.isNotEmpty()) return edit.closing
+        if (!pairsHere() || edit.replaces.isNotEmpty() || text.isEmpty()) return ""
+        if (editor.textAfter(1) == null) return ""
+        return pairs.closingFor(text, editor.textBefore(1)).orEmpty()
+    }
+
+    private fun write(text: String, closing: String) {
+        val selected = if (closing.isEmpty()) "" else editor.selected()
+        if (selected.isNotEmpty()) {
+            editor.commit(text + selected + closing)
+        } else if (closing.isNotEmpty()) {
+            editor.commitPair(text, closing)
+            pairs.opened(closing)
+        } else if (text.isNotEmpty()) {
+            editor.commit(text)
+        }
     }
 
     private fun smartPunctuationWanted(): Boolean = settings.read(SettingKeys.InputSmartPunctuation)
@@ -627,6 +686,7 @@ class InputController(
         recording = false
         watch.clear()
         forgetTyping()
+        pairs.forget()
         engine().forgetPunctuationPairs()
     }
 

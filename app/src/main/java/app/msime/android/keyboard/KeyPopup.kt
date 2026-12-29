@@ -13,6 +13,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.PointF
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -360,7 +361,12 @@ class KeyPopup(private val overlay: PopupLayer) {
             textPaint.textSize = minOf(dp(context, PREVIEW_TEXT_DP).toFloat(), h * 0.62f)
             val fm = textPaint.fontMetrics
             val cy = h / 2f - (fm.ascent + fm.descent) / 2f
-            canvas.drawText(main, w / 2f, cy, textPaint)
+            if (InkCentred.applies(main)) {
+                val at = InkCentred.place(textPaint, main, w / 2f, h / 2f)
+                canvas.drawText(main, at.x, at.y, textPaint)
+            } else {
+                canvas.drawText(main, w / 2f, cy, textPaint)
+            }
             if (sub.isNotEmpty() && main.length == 1) {
                 subPaint.color = colorAltText
                 subPaint.textAlign = Paint.Align.RIGHT
@@ -482,12 +488,12 @@ class KeyPopup(private val overlay: PopupLayer) {
                 }
                 textPaint.color = if (active) colorActiveFg else colorPopupText
                 val fm = textPaint.fontMetrics
-                canvas.drawText(
-                    items[i],
-                    cell.centerX(),
-                    cell.centerY() - (fm.ascent + fm.descent) / 2f,
-                    textPaint
-                )
+                val at = if (InkCentred.applies(items[i])) {
+                    InkCentred.place(textPaint, items[i], cell.centerX(), cell.centerY())
+                } else {
+                    PointF(cell.centerX(), cell.centerY() - (fm.ascent + fm.descent) / 2f)
+                }
+                canvas.drawText(items[i], at.x, at.y, textPaint)
                 i++
             }
         }
