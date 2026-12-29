@@ -185,6 +185,13 @@ class KeyboardView : View {
     private var cursorQuietUntil = 0L
     private var keyboardHeightPercent = 0
 
+    var draggedHeight: Int? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            requestLayout()
+        }
+
     private var compactRows = false
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -433,12 +440,9 @@ class KeyboardView : View {
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
-        val height = if (keyboardHeightPercent > 0) {
-            val screenH = resources.displayMetrics.heightPixels
-            Math.round(screenH * keyboardHeightPercent / 100f)
-        } else {
-            fitToScreen(Math.round(dp(layout.heightDp) + dp(BOTTOM_INSET_DP)))
-        }
+        val chosen = draggedHeight
+            ?: Math.round(resources.displayMetrics.heightPixels * keyboardHeightPercent / 100f)
+        val height = if (chosen > 0) chosen else fitToScreen(Math.round(dp(layout.heightDp) + dp(BOTTOM_INSET_DP)))
         setMeasuredDimension(width, height)
     }
 

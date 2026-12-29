@@ -495,6 +495,14 @@ object SettingKeys {
         const val MAX = 12
     }
 
+    object AndroidKeyboardBottomLift : IntSetting("android.keyboard_bottom_lift", 0) {
+        const val KEY = "android.keyboard_bottom_lift"
+        const val STORAGE = "android.keyboard_bottom_lift"
+        const val DEFAULT = 0
+        const val MIN = 0
+        const val MAX = 60
+    }
+
     object AndroidKeyboardHeightPercent : IntSetting("keyboard_height_percent", 0) {
         const val KEY = "android.keyboard_height_percent"
         const val STORAGE = "keyboard_height_percent"
@@ -756,7 +764,9 @@ object SettingKeys {
                 "one_handed",
                 "dictionary",
                 "hide",
-                "ai"
+                "ai",
+                "keyboard",
+                "resize"
             )
         const val MAX_ITEMS = 6
     }

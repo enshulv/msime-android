@@ -44,7 +44,8 @@ class KeyboardScreen(
     private val chrome: () -> KeyboardChrome,
     private val japanese: () -> JapaneseSupport,
     private val unified: () -> UnifiedPanelController,
-    private val clips: () -> ClipboardController
+    private val clips: () -> ClipboardController,
+    private val switcher: () -> KeyboardSwitcher
 ) : InputController.Host,
     KeyboardChrome.Host {
     var root: FrameLayout? = null
@@ -134,7 +135,7 @@ class KeyboardScreen(
         preeditStyle = PreeditStyle.read(settings)
     }
 
-    fun restyle() {
+    override fun restyle() {
         keyboard?.refreshColors()
         candidates?.refreshColors()
         preeditChip?.refreshColors()
@@ -259,6 +260,7 @@ class KeyboardScreen(
 
     fun hidePanel() {
         chrome().toolbar.closeEditor()
+        chrome().adjust.cancel()
         panels.show(Surface.Keyboard)
         render()
         popup?.dismissAll()
@@ -321,6 +323,12 @@ class KeyboardScreen(
         if (!ready()) return
         openSurface(Surface.Menu)
         rebuildMenu()
+    }
+
+    override fun openKeyboardSwitcher() {
+        if (!ready()) return
+        openSurface(Surface.Menu)
+        menuPanel?.setItems(switcher().items(), R.string.tool_keyboards)
     }
 
     override fun openSettings() = service.startScreen(SettingsActivity::class.java)
