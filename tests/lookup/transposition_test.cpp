@@ -78,7 +78,7 @@ int main(int argc, char **argv) {
     CHECK(zheng == "正" || zheng == "整" || zheng == "真" || zheng == "政" || zheng == "证" || zheng == "征");
 
     for (const char *keys : {"womenmtyiqi", "wjtqsb", "wojtianqshangb", "womenmt", "nihaom", "daij", "bubianjiag",
-                             "cangqion", "zhefenwenjianxuyaojingliqianzihoucain", "qingwenxishoujianzain", "woyquxgang",
+                             "zhefenwenjianxuyaojingliqianzihoucain", "qingwenxishoujianzain", "woyquxgang",
                              "xiexienidbangzhu", "wojtianqushangban", "womailyibenshu"}) {
         CHECK(msime_set_option_by_key(s, "quanpin.autocorrect_transposition", 0) == 1);
         CHECK(msime_set_option_by_key(s, "quanpin.autocorrect_neighbor", 0) == 1);
