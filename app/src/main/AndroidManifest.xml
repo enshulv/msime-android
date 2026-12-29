@@ -341,6 +341,25 @@
         </activity>
 
         <activity
+            android:name=".home.NineKeyMarksActivity"
+            android:exported="false"
+            android:label="@string/nine_marks_title"
+            android:description="@string/nine_marks_summary">
+            <intent-filter>
+                <action android:name="app.msime.android.action.SETTINGS_ENTRY" />
+            </intent-filter>
+            <meta-data
+                android:name="app.msime.android.settings.PAGE"
+                android:value="keyboard" />
+            <meta-data
+                android:name="app.msime.android.settings.SECTION"
+                android:resource="@string/entry_section_keys" />
+            <meta-data
+                android:name="app.msime.android.settings.ORDER"
+                android:value="85" />
+        </activity>
+
+        <activity
             android:name=".home.TranslationFileActivity"
             android:exported="false"
             android:label="@string/custom_translation_title"

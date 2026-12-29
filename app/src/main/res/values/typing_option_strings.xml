@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_sound_tone">按键音色</string>
+    <string name="key_sound_muted">打开按键音效后，打字时才会响</string>
+    <string name="packs_choose_sound">去选音色</string>
+    <string name="nine_marks_title">九宫格左侧符号</string>
+    <string name="nine_marks_summary">增删、排序九宫格左侧的常用符号</string>
+    <string name="nine_marks_hint">新符号，最多 4 个字符</string>
+    <string name="nine_marks_add">添加</string>
+    <string name="nine_marks_restore">恢复默认</string>
+    <string name="nine_marks_delete">删除 %1$s</string>
+    <string name="nine_marks_drag">拖动 %1$s 排序</string>
+    <string name="nine_marks_move_up">上移</string>
+    <string name="nine_marks_move_down">下移</string>
+    <string name="nine_marks_too_long">最多 4 个字符</string>
+    <string name="nine_marks_repeated">已经有这个符号了</string>
+    <string name="nine_marks_full">最多 20 个</string>
+    <string name="nine_marks_last">至少留一个符号</string>
+</resources>

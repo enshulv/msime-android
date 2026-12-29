@@ -18,8 +18,8 @@ import app.msime.android.keyboard.KeyboardLayout
 import app.msime.android.keyboard.KeyboardView
 import app.msime.android.keyboard.PreeditChip
 import app.msime.android.keyboard.ReadingColumn
+import app.msime.android.settings.NineKeyMarks
 
-private val CHINESE_MARKS = listOf("，", "。", "？", "！", "：", "、")
 private val ENGLISH_MARKS = listOf(",", ".", "?", "!", ":", "'")
 
 class GridColumn(
@@ -31,13 +31,19 @@ class GridColumn(
     companion object {
         private val HIDDEN = GridColumn(false, emptyList())
 
-        fun of(nine: Boolean, chinese: Boolean, composing: Boolean, helpcode: Boolean, choices: () -> List<String>) =
-            when {
-                !chinese -> if (nine) marks(ENGLISH_MARKS) else HIDDEN
-                nine -> if (composing) syllables(choices()) else marks(CHINESE_MARKS)
-                composing && helpcode -> choices().let { GridColumn(it.isNotEmpty(), it) }
-                else -> HIDDEN
-            }
+        fun of(
+            nine: Boolean,
+            chinese: Boolean,
+            composing: Boolean,
+            helpcode: Boolean,
+            chineseMarks: () -> List<String> = { NineKeyMarks.DEFAULT },
+            choices: () -> List<String>
+        ) = when {
+            !chinese -> if (nine) marks(ENGLISH_MARKS) else HIDDEN
+            nine -> if (composing) syllables(choices()) else marks(chineseMarks())
+            composing && helpcode -> choices().let { GridColumn(it.isNotEmpty(), it) }
+            else -> HIDDEN
+        }
 
         private fun marks(marks: List<String>) = GridColumn(true, marks, marks = true)
 
@@ -51,6 +57,7 @@ class GridColumn(
 class GridKeyboard(
     private val engine: () -> MsimeEngine,
     private val input: InputController,
+    private val chineseMarks: () -> List<String>,
     private val chinese: () -> Boolean
 ) : KeyboardFeature {
     private class Views(root: View) {
@@ -91,6 +98,7 @@ class GridKeyboard(
             chinese = grid && chinese(),
             composing = composing,
             helpcode = composing && '|' in engine().preedit(),
+            chineseMarks = chineseMarks,
             choices = { engine().gridChoices() }
         )
         if (!composing) singleCharacters = false
@@ -100,7 +108,16 @@ class GridKeyboard(
         picks = content.picks
         items = content.items
         if (!composing) locked = emptyList()
-        current.column.show(content.items.map { ReadingColumn.Item(it, it) })
+        current.column.show(
+            content.items.map {
+                ReadingColumn.Item(
+                    it,
+                    it,
+                    shrinks =
+                        content.marks && it.codePointCount(0, it.length) > 1
+                )
+            }
+        )
         if (composing) showCaret(current.chip)
     }
 

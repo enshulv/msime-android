@@ -18,6 +18,12 @@ keys = [
 ]
 
 [[hidden]]
+reason = "在九宫格左侧符号页设置"
+keys = [
+    "android.nine_key_marks",
+]
+
+[[hidden]]
 reason = "在滑动符号页设置"
 keys = [
     "android.pinyin_swipe_symbols",
