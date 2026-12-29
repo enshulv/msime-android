@@ -22,7 +22,9 @@ data class VoicePanelModel(
     val lockOffered: Boolean = false,
     val showCancel: Boolean = false,
     val showDone: Boolean = false,
-    val showSettings: Boolean = false
+    val showSettings: Boolean = false,
+    val cancelLabel: Int = R.string.voice_cancel,
+    val settingsLabel: Int = R.string.voice_open_settings
 )
 
 private const val TOUCH_DP = 48f
@@ -110,9 +112,12 @@ class VoicePanelView(context: Context) : LinearLayout(context) {
         status.text = model.status
         heard.text = model.text
         if (model.showDone) wave.push(model.level) else wave.reset()
+        wave.shown(!model.showSettings)
         lockMark.shown(model.locked)
         cancelZone.shown(model.holding)
         lockZone.shown(model.holding && model.lockOffered)
+        cancel.setText(model.cancelLabel)
+        settings.setText(model.settingsLabel)
         cancel.shown(model.showCancel)
         done.shown(model.showDone)
         settings.shown(model.showSettings)
