@@ -38,6 +38,9 @@ fun unifiedPanel(
         recents,
         { use -> readPacks({ packs.enabled(PackKind.SYMBOL_SET) }, use) },
         service.getString(R.string.panel_tab_kaomoji),
+        CommonSymbols(service.getString(R.string.panel_common_symbols)) {
+            languages.mode == MsimeEngine.MODE_CHINESE && SettingsStore(service).showsChinesePunctuation()
+        },
         GlyphFilter::displayable
     )
     val environment = object : UnifiedPanelController.Environment {

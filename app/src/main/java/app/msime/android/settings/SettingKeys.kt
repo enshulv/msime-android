@@ -719,6 +719,19 @@ object SettingKeys {
         fun read(stored: Int): Int = if (stored in VALUES.indices) stored else DEFAULT
     }
 
+    object AndroidSymbolNumberKeys :
+        ChoiceSetting("android.symbol_number_keys", "separate", listOf("separate", "combined")) {
+        const val KEY = "android.symbol_number_keys"
+        const val STORAGE = "android.symbol_number_keys"
+        const val DEFAULT = "separate"
+        val VALUES =
+            listOf(
+                "separate",
+                "combined"
+            )
+        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
+    }
+
     object AndroidThemeAuto : BooleanSetting("theme_auto", true) {
         const val KEY = "android.theme_auto"
         const val STORAGE = "theme_auto"

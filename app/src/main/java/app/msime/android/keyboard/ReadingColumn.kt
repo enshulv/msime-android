@@ -6,6 +6,7 @@ package app.msime.android.keyboard
 
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Canvas
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.Gravity
@@ -70,7 +71,7 @@ class ReadingColumn @JvmOverloads constructor(context: Context, attrs: Attribute
         shown = labels
         list.removeAllViews()
         items.forEachIndexed { index, item ->
-            val view = TextView(context)
+            val view = InkCentredText(context)
             view.text = item.label
             view.contentDescription = item.description
             view.accessibilityDelegate = speech
@@ -137,5 +138,15 @@ class ReadingColumn @JvmOverloads constructor(context: Context, attrs: Attribute
         const val TEXT_SP = 17f
         const val TRACK_ALPHA = 0x80
         const val NEARLY_WHOLE = 0.1f
+    }
+}
+
+private class InkCentredText(context: Context) : TextView(context) {
+    override fun onDraw(canvas: Canvas) {
+        val shown = text.toString()
+        if (!InkCentred.applies(shown)) return super.onDraw(canvas)
+        paint.color = currentTextColor
+        val at = InkCentred.place(paint, shown, width / 2f, height / 2f)
+        canvas.drawText(shown, at.x, at.y, paint)
     }
 }

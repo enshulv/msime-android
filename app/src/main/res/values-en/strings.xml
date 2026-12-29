@@ -53,7 +53,7 @@
     <string name="voice_endpoint_missing">The service address is empty</string>
     <string name="voice_local_load_failed">The on-device model could not be loaded; download it again</string>
     <string name="voice_local_failed">On-device recognition failed; try again</string>
-    <string name="voice_local_unavailable">The on-device model is not installed; download it or choose a voice service</string>
+    <string name="voice_local_unavailable">The speech model is not downloaded yet</string>
     <string name="voice_finish_composing">Finish the current input first</string>
     <string name="voice_capture_failed">Recording was interrupted, try again</string>
     <string name="voice_mic_busy">The microphone is in use</string>
@@ -153,6 +153,9 @@
     <string name="dictionary_format_letters">word[&lt;Tab&gt;reading[&lt;Tab&gt;weight]]</string>
     <string name="dictionary_format_phrases">code&lt;Tab&gt;text[&lt;Tab&gt;weight]</string>
     <string name="key_face_separator">Split</string>
+    <string name="key_face_back">Back</string>
+    <string name="key_face_confirm">Done</string>
+    <string name="key_face_lock">Lock</string>
     <string name="key_face_retype">Clear</string>
     <string name="key_face_newline">Return</string>
     <string name="key_face_emoji">Emoji</string>

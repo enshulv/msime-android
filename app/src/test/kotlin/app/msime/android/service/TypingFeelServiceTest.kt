@@ -46,11 +46,12 @@ class TypingFeelServiceTest {
     @Test
     fun theNumberPageStaysUpUntilLettersAreAskedFor() {
         for (type in 0..3) {
-            settingsPreferences().edit().clear().putInt(SettingKeys.AndroidKeyboardType.STORAGE, type).commit()
+            settingsPreferences().edit().clear().putInt(SettingKeys.AndroidKeyboardType.STORAGE, type)
+                .putString(SettingKeys.AndroidSymbolNumberKeys.STORAGE, "combined").commit()
             val harness = ServiceHarness()
             val letters = harness.keyboardView.shownLayout
 
-            harness.pressLabelled(KeyAction.NumberPage)
+            harness.press(KeyAction.NumberPage)
 
             assertEquals("1234567890", harness.keys().take(10).joinToString("") { it.label })
             assertEquals(letters.heightDp, harness.keyboardView.shownLayout.heightDp, 0f)
@@ -80,13 +81,13 @@ class TypingFeelServiceTest {
     }
 
     @Test
-    fun holdingTheCommaOpensTheEmojiPanel() {
+    fun holdingTheCommaOpensNoPanelAndTypesNothing() {
         val harness = ServiceHarness()
 
         harness.press(KeyAction.Punctuation(','), KeyboardLayouts.ACTION_LONG_PRESS)
 
         val panel = harness.unified.view as UnifiedPanelView
-        assertEquals(View.VISIBLE, (panel.parent as View).visibility)
+        assertEquals(View.GONE, (panel.parent as View).visibility)
         assertEquals(emptyList<String>(), harness.menu())
         assertEquals("", harness.committed.joinToString(""))
     }
