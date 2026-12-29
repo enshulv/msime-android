@@ -28,12 +28,9 @@
 | `assets/dict/wubi98.msd` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变 | unknown |
 | `assets/dict/wubixsj.msd` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变 | unknown |
 | `assets/dict/zhuyin.msd` | tools/dictionary; msime-seed-dicts c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e; sources/zhuyin/mcbopomofo-supplement.txt@6f299a0bb4e5, sources/zhuyin/phrase.occ@dcd11597090b, sources/zhuyin/tsi.csv@c889a1ac3ae1, sources/zhuyin/word.csv@da55b8e599c1 | BSD AND LGPL-2.1-or-later AND MIT |
-| `assets/helpcode/NOTICE-jiajia.md` | 随码表一起带入的说明文件；仓内没有记录这份文字本身的许可 | unknown |
 | `assets/helpcode/NOTICE.md` | 随码表一起带入的说明文件；仓内没有记录这份文字本身的许可 | unknown |
-| `assets/helpcode/jiajia.txt` | app/src/main/assets/helpcode/NOTICE-jiajia.md：部分条目来自商业软件安装包，未获再分发授权 | unknown |
 | `assets/helpcode/lantian.txt` | app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权 | unknown |
 | `assets/helpcode/shouyou2_0.txt` | app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权 | unknown |
-| `assets/helpcode/shouyouplus.txt` | app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权 | unknown |
 | `assets/helpcode/xiaohe.txt` | app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权 | unknown |
 | `assets/helpcode/ziranma.txt` | app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权 | unknown |
 | `assets/opencc/CJK_Compatibility_Ideographs.txt` | https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c937471844d8 的 data/dictionary/CJK_Compatibility_Ideographs.txt，原样收录 | Apache-2.0 |
@@ -46,6 +43,8 @@
 | `assets/opencc/TSCharacters.txt` | https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c937471844d8 的 data/dictionary/TSCharacters.txt，原样收录 | Apache-2.0 |
 | `assets/opencc/TWVariants.txt` | https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c937471844d8 的 data/dictionary/TWVariants.txt，原样收录 | Apache-2.0 |
 | `assets/opencc/TWVariantsPhrases.txt` | https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c937471844d8 的 data/dictionary/TWVariantsPhrases.txt，原样收录 | Apache-2.0 |
+| `res/font/figtree_medium.ttf` | google/fonts 提交 979fa3c1cbe8271f2e435dc57a78d35e46944159 的 ofl/figtree/Figtree[wght].ttf（SHA256 26ad3db9b31ff7dde67a91ff515d022d2f495cd506590699cf264f0bfe6fb714），取 500 字重，只留 ASCII 与 Latin-1 | OFL-1.1 |
+| `res/font/figtree_regular.ttf` | google/fonts 提交 979fa3c1cbe8271f2e435dc57a78d35e46944159 的 ofl/figtree/Figtree[wght].ttf（SHA256 26ad3db9b31ff7dde67a91ff515d022d2f495cd506590699cf264f0bfe6fb714），取 400 字重，只留 ASCII 与 Latin-1 | OFL-1.1 |
 | `res/font/noto_sans_sc_medium.ttf` | NOTICE.md 与 tools/subset_font.py：Google Fonts 的 Noto Sans SC 子集 | OFL-1.1 |
 | `res/font/noto_sans_sc_regular.ttf` | NOTICE.md 与 tools/subset_font.py：Google Fonts 的 Noto Sans SC 子集 | OFL-1.1 |
 
@@ -72,6 +71,7 @@
 | `NOTICE.md` 的词库署名段 | `python3 tools/dictionary/notice.py`，从 `contracts/assets.toml` 的 `credits` 生成；关于页读同一份登记表 |
 | 表情、颜文字、符号表 | `python3 tools/build_dict.py <MSIME-Windows/MetasequoiaImeDict/out> <临时目录>`，只取其中的 `.tsv` |
 | 字体子集 | `pip install fonttools` 后 `python3 tools/subset_font.py`。GB2312 以外由系统字体回退，拆字表不进子集 |
+| 按键字母字体（Figtree） | 从上表记录的提交下载 `Figtree[wght].ttf`，用 fontTools 的 `varLib.instancer` 取 400、500 两个字重，`subset` 只留 U+0020 到 U+007E 与 U+00A0 到 U+00FF（除 U+00B7） |
 | `assets/opencc/` 的简繁词表与许可证 | `python3 tools/gen_opencc_tables.py`：按脚本里固定的提交号下载，逐个核对 SHA256 |
 | 辅助码表 | 仓内没有生成脚本 |
 | 随包语言模型的裁剪档（可换到 `assets/model/sc.lm`） | `python3 tools/dictionary/build_language_model.py --tier small\|medium <输出>`：源语料同下一行；只留随包 `pinyin.msd` 里有的词（单字全留），n 元组按丢掉后相对熵增加最少的顺序裁剪并重算回退权重。`small` 是二元、量化 5 位，约 5 MB；`medium` 是三元、量化 7 位，约 19 MB；各档的词数与条数写在脚本里。换了 `pinyin.msd` 要重新生成。换档时把生成的文件放成 `sc.lm`，更新 `sc.lm.sha256` 与登记表里的两个校验值 |

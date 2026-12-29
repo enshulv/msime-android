@@ -51,6 +51,7 @@ class Dictionary {
     const std::string &name() const { return name_; }
     virtual bool loaded() const { return packed_.is_open(); }
     virtual uint64_t revision() const { return revision_; }
+    virtual uint64_t contents() const { return contents_; }
     void use_language_model(std::shared_ptr<const LanguageModel> model) { language_model_ = std::move(model); }
     const LanguageModel *language_model() const { return language_model_.get(); }
     void use_phrases(std::shared_ptr<const EnglishPhrases> phrases) { phrases_ = std::move(phrases); }
@@ -97,6 +98,7 @@ class Dictionary {
     std::shared_ptr<const PackPhrases> pack_phrases_;
     std::shared_ptr<const PackCommands> pack_commands_;
     mutable uint64_t revision_ = 0;
+    uint64_t contents_ = 0;
     resources::PackedDictionary packed_;
     mutable std::deque<WordItem> items_;
     mutable std::deque<WordItem> initial_items_;

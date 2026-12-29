@@ -6,6 +6,7 @@ package app.msime.android.panels
 
 import android.graphics.Color
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageButton
 import app.msime.android.R
 import org.junit.Assert.assertEquals
@@ -22,44 +23,50 @@ class ToolbarPinnedTest {
     private val toolbar = ToolbarView(context)
     private val pinned = ImageButton(context)
 
-    private fun show(vararg tools: ToolbarTool) = toolbar.show(tools.toList(), Color.BLACK, emptySet())
+    private fun show(vararg tools: ToolbarTool) = toolbar.show(tools.toList(), Color.BLACK, ToolStates())
 
-    private fun edges(): List<Pair<Int, Int>> {
+    private fun buttons(): List<View> {
         toolbar.measure(
             View.MeasureSpec.makeMeasureSpec(411, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(40, View.MeasureSpec.EXACTLY)
+            View.MeasureSpec.makeMeasureSpec(48, View.MeasureSpec.EXACTLY)
         )
-        toolbar.layout(0, 0, 411, 40)
-        return (0 until toolbar.childCount).map(toolbar::getChildAt)
-            .map { it.left to it.right }
+        toolbar.layout(0, 0, 411, 48)
+        fun all(view: View): List<View> {
+            val group = view as? ViewGroup ?: return listOf(view)
+            return listOf(view) + (0 until group.childCount).flatMap { all(group.getChildAt(it)) }
+        }
+        return all(toolbar).filterIsInstance<ImageButton>()
     }
 
     @Test
-    fun thePinnedButtonStaysRightmostWhateverToolsAreShown() {
+    fun thePinnedButtonFollowsTheToolsAheadOfTheFold() {
         show(ToolbarTool.SETTINGS)
         toolbar.pin(pinned)
-        show(ToolbarTool.HIDE, ToolbarTool.WIDTH)
-        assertEquals(pinned, toolbar.getChildAt(toolbar.childCount - 1))
-        assertEquals(4, toolbar.childCount)
-        assertEquals(411, edges().last().second)
+        show(ToolbarTool.EMOJI, ToolbarTool.WIDTH)
+        val shown = buttons()
+        assertEquals(5, shown.size)
+        assertEquals(pinned, shown[3])
+        assertEquals(context.getString(R.string.tool_hide), shown.last().contentDescription)
     }
 
     @Test
     fun unpinningLeavesTheToolsWhereTheyWere() {
         show(ToolbarTool.SETTINGS, ToolbarTool.EMOJI)
-        val alone = edges()
+        val alone = buttons().map { it.left to it.right }
         toolbar.pin(pinned)
         toolbar.pin(null)
         show(ToolbarTool.SETTINGS, ToolbarTool.EMOJI)
-        assertEquals(alone, edges())
+        assertEquals(alone, buttons().map { it.left to it.right })
     }
 
     @Test
     fun pinningAgainReplacesTheEarlierButton() {
         show()
-        toolbar.pin(ImageButton(context))
+        val earlier = ImageButton(context)
+        toolbar.pin(earlier)
         toolbar.pin(pinned)
-        assertEquals(2, toolbar.childCount)
-        assertEquals(pinned, toolbar.getChildAt(1))
+        val shown = buttons()
+        assertEquals(3, shown.size)
+        assertEquals(pinned, shown[1])
     }
 }

@@ -11,6 +11,7 @@ import app.msime.android.core.MsimeEngine
 import app.msime.android.keyboard.CandidateStyle
 import app.msime.android.keyboard.CandidateView
 import app.msime.android.keyboard.ExpandedCandidateView
+import app.msime.android.keyboard.LiftSpace
 import app.msime.android.keyboard.TopArea
 import app.msime.android.keyboard.TopRowHeight
 import app.msime.android.panels.ToolbarEditorView
@@ -38,10 +39,15 @@ class KeyboardChrome(
         fun openDictionary()
 
         fun openClipboard()
+        fun openPhrases() = openClipboard()
 
         fun openEmoji()
 
         fun openSymbols()
+
+        fun openKeyboardSwitcher()
+
+        fun restyle()
 
         fun closePanels()
 
@@ -52,12 +58,14 @@ class KeyboardChrome(
 
     private val toolbarSettings = ToolbarSettings(settings)
     private val styleSettings = CandidateStyleSettings(settings)
+    private val styleStore = settings
     private var root: View? = null
 
     val swipe = ChromeSwipeSymbols(settings, engine, host)
-    val oneHanded = ChromeOneHanded(toolbarSettings) { toolbar.show() }
-    val tools: ChromeTools = ChromeTools(settings, engine, host, swipe, oneHanded)
-    val toolbar: ChromeToolbar = ChromeToolbar(toolbarSettings, engine, host, softKeys, oneHanded, tools::use)
+    val oneHanded = ChromeOneHanded(toolbarSettings) { toolbar.follow() }
+    val adjust = ChromeAdjust(settings, engine, host, softKeys)
+    val tools: ChromeTools = ChromeTools(settings, engine, host, swipe, oneHanded, adjust::open) { toolbar.shows(it) }
+    val toolbar: ChromeToolbar = ChromeToolbar(toolbarSettings, engine, host, softKeys, tools::use)
     val menu = ChromeMenu(settings, host, tools, toolbar)
 
     fun attach(root: View) {
@@ -67,6 +75,7 @@ class KeyboardChrome(
         tools.attach(root.context)
         menu.attach(root.context)
         toolbar.attach(root)
+        adjust.attach(root)
         apply()
     }
 
@@ -74,6 +83,7 @@ class KeyboardChrome(
         val current = root ?: return
         applyRowHeight(current)
         applyCandidateStyle(current)
+        current.findViewById<LiftSpace>(R.id.lift_space).liftDp = liftDp(styleStore)
         oneHanded.apply()
         toolbar.show()
         host.toolbarBuilt(current.findViewById(R.id.toolbar))

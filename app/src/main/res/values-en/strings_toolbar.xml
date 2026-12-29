@@ -10,6 +10,8 @@
     <string name="tool_width">Character width</string>
     <string name="tool_one_handed">One-handed</string>
     <string name="tool_dictionary">Dictionary</string>
+    <string name="tool_phrases">Phrases</string>
+    <string name="tool_voice">Voice</string>
     <string name="tool_hide">Hide keyboard</string>
     <string name="toolbar_editor_title">Edit toolbar</string>
     <string name="toolbar_restore">Reset</string>
@@ -33,4 +35,7 @@
     <string name="one_handed_entry_note">Turn one-handed mode on from the menu, or add its button to the toolbar.</string>
     <string name="toolbar_edit_composing">Finish or clear what you are typing before editing the toolbar</string>
     <string name="clip_offer_close">Dismiss</string>
+    <string name="tool_state_off">Off</string>
+    <string name="tool_state_left">Left</string>
+    <string name="tool_state_right">Right</string>
 </resources>

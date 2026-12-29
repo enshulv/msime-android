@@ -6,6 +6,9 @@ package app.msime.android.service
 
 import android.text.InputType
 import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageButton
+import android.widget.TextView
 import app.msime.android.R
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.panels.ToolbarView
@@ -29,7 +32,12 @@ class VoiceServiceTest {
     private fun ServiceHarness.toolbar(): ToolbarView = rootView.findViewById(R.id.toolbar)
 
     private fun ServiceHarness.buttons(): List<View> =
-        toolbar().let { bar -> (0 until bar.childCount).map(bar::getChildAt) }
+        toolbar().let { bar -> bar.all().filterIsInstance<ImageButton>() }
+
+    private fun View.all(): List<View> {
+        val group = this as? ViewGroup ?: return listOf(this)
+        return listOf(this) + (0 until group.childCount).flatMap { group.getChildAt(it).all() }
+    }
 
     private fun ServiceHarness.microphoneShown(): Boolean = buttons().any {
         it.contentDescription == application.getString(R.string.voice_mic) && it.visibility == View.VISIBLE
@@ -52,6 +60,14 @@ class VoiceServiceTest {
 
         keyboard.buttons().single { it.contentDescription == application.getString(R.string.voice_mic) }
             .performClick()
+        assertNull(shadowOf(RuntimeEnvironment.getApplication()).peekNextStartedActivity())
+        fun views(view: View): Sequence<View> = sequence {
+            yield(view)
+            if (view is ViewGroup) for (i in 0 until view.childCount) yieldAll(views(view.getChildAt(i)))
+        }
+        views(keyboard.rootView).filterIsInstance<TextView>()
+            .single { it.text.toString() == application.getString(R.string.voice_turn_on) }
+            .performClick()
 
         val opened = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
         assertEquals(SettingsActivity::class.java.name, opened.component?.className)
@@ -65,11 +81,12 @@ class VoiceServiceTest {
         switchVoiceOn()
         val keyboard = ServiceHarness()
         assertTrue(keyboard.microphoneShown())
-        settingsPreferences().edit().putString("android.toolbar_items", "hide,width").commit()
+        settingsPreferences().edit().putString("android.toolbar_tools", "hide,width").commit()
         keyboard.service.onStartInputView(keyboard.service.currentInputEditorInfo, false)
         val names = keyboard.buttons().map { it.contentDescription.toString() }
         assertEquals(4, names.size)
         assertEquals(application.getString(R.string.voice_mic), names.last())
+        assertEquals("收起键盘", names[1])
         assertTrue(keyboard.microphoneShown())
     }
 

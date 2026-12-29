@@ -11,6 +11,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import app.msime.android.R
+import app.msime.android.keyboard.OneHanded
 import app.msime.android.settings.SettingKeys
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -22,7 +23,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
-private val rules = ToolbarRules(SettingKeys.AndroidToolbarItems.DEFAULT, SettingKeys.AndroidToolbarItems.MAX_ITEMS)
+private val rules =
+    ToolbarRules(listOf("settings", "trad", "clipboard", "emoji"), SettingKeys.AndroidToolbarItems.MAX_ITEMS)
 
 private fun context() = RuntimeEnvironment.getApplication().also { it.setTheme(R.style.Theme_Msime) }
 
@@ -74,7 +76,7 @@ class ToolbarViewTest {
                 taps.add("edit")
             }
         }
-        show(ToolbarOrder.of(rules.factory, rules).tools, 0xFF000000.toInt(), emptySet())
+        show(ToolbarOrder.of(rules.factory, rules).tools, 0xFF000000.toInt(), ToolStates())
         screen.setContentView(this)
         place(411, 52)
     }
@@ -82,22 +84,22 @@ class ToolbarViewTest {
     @Test
     fun theWholeCellIsTappable() {
         bar.tapAt(1f, 1f)
-        bar.tapAt(70f, 51f)
-        bar.tapAt(280f, 1f)
-        assertEquals(listOf("menu", "settings", "emoji"), taps)
+        bar.tapAt(47f, 51f)
+        bar.tapAt(410f, 1f)
+        assertEquals(listOf("menu", "settings", "hide"), taps)
     }
 
     @Test
     fun longPressingAnyButtonAsksToEdit() {
-        bar.getChildAt(0).performLongClick()
-        bar.getChildAt(3).performLongClick()
+        bar.described("功能菜单").performLongClick()
+        bar.described("剪贴板").performLongClick()
         assertEquals(listOf("edit", "edit"), taps)
     }
 
     @Test
     fun anActiveToolIsMarked() {
-        bar.show(listOf(ToolbarTool.ONE_HANDED), 0xFF000000.toInt(), setOf(ToolbarTool.ONE_HANDED))
-        assertTrue(bar.getChildAt(1).isSelected)
+        bar.show(listOf(ToolbarTool.ONE_HANDED), 0xFF000000.toInt(), ToolStates(oneHanded = OneHanded.RIGHT))
+        assertTrue(bar.described("单手模式，靠右").isSelected)
     }
 }
 

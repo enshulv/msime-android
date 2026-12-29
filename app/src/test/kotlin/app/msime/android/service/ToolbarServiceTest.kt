@@ -40,27 +40,31 @@ class ToolbarServiceTest {
 
     private fun ServiceHarness.toolbar(): ToolbarView = root().findViewById(R.id.toolbar)
 
-    private fun ServiceHarness.button(name: String): View = toolbar().all().first { it.contentDescription == name }
+    private fun ServiceHarness.button(name: String): View = toolbar().all().first {
+        it.contentDescription?.toString()?.substringBefore('，') ==
+            name
+    }
 
     private fun ServiceHarness.buttons(): List<String> =
         toolbar().all().mapNotNull { it.contentDescription?.toString() }
 
     @Test
-    fun theShippedToolbarHasFiveButtonsAndTheMicrophone() {
-        assertEquals(listOf("功能菜单", "设置", "简繁", "剪贴板", "表情", "语音输入"), ServiceHarness().buttons())
+    fun theShippedToolbarReadsFourToolsThenTheMicrophoneAndTheFold() {
+        val shipped = listOf("功能菜单", "剪贴板", "表情", "常用语", "简繁，简体", "语音输入", "收起键盘")
+        assertEquals(shipped, ServiceHarness().buttons())
     }
 
     @Test
     fun theStoredToolbarIsShownAfterRestartingTheField() {
         val harness = ServiceHarness()
-        settingsPreferences().edit().putString("android.toolbar_items", "hide,width").commit()
+        settingsPreferences().edit().putString("android.toolbar_tools", "hide,width").commit()
         harness.restart()
-        assertEquals(listOf("功能菜单", "收起键盘", "全半角", "语音输入"), harness.buttons())
+        assertEquals(listOf("功能菜单", "收起键盘", "全半角，半角", "语音输入"), harness.buttons())
     }
 
     @Test
     fun theOneHandedButtonNarrowsTheKeyboardAndAgainRestoresIt() {
-        settingsPreferences().edit().putString("android.toolbar_items", "one_handed").commit()
+        settingsPreferences().edit().putString("android.toolbar_tools", "one_handed").commit()
         val harness = ServiceHarness()
         harness.button("单手模式").performClick()
         val frame: OneHandedFrame = harness.root().findViewById(R.id.one_handed_frame)
@@ -74,7 +78,7 @@ class ToolbarServiceTest {
 
     @Test
     fun theOneHandedButtonWorksWhileTheFunctionMenuIsOpen() {
-        settingsPreferences().edit().putString("android.toolbar_items", "one_handed").commit()
+        settingsPreferences().edit().putString("android.toolbar_tools", "one_handed").commit()
         val harness = ServiceHarness()
         harness.layOut()
         harness.openMenuPanel()
@@ -104,7 +108,7 @@ class ToolbarServiceTest {
         val harness = ServiceHarness()
         harness.layOut()
         val height = harness.root().height
-        harness.button("设置").performLongClick()
+        harness.button("剪贴板").performLongClick()
         harness.layOut()
         val editor: View = harness.root().findViewById(R.id.toolbar_editor)
         assertEquals(View.VISIBLE, editor.visibility)
@@ -118,7 +122,7 @@ class ToolbarServiceTest {
         val harness = ServiceHarness()
         harness.type("ni")
         harness.layOut()
-        harness.button("设置").performLongClick()
+        harness.button("剪贴板").performLongClick()
         assertEquals(View.GONE, harness.root().findViewById<View>(R.id.toolbar_editor).visibility)
         assertEquals("先上屏或清掉正在输入的内容，再编辑工具栏", ShadowToast.getTextOfLatestToast())
     }

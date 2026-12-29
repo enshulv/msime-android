@@ -47,6 +47,10 @@ class ToolbarLongPressTest {
 
         override fun openSymbols() = Unit
 
+        override fun openKeyboardSwitcher() = Unit
+
+        override fun restyle() = Unit
+
         override fun closePanels() = Unit
 
         override fun hideKeyboard() = Unit
@@ -57,7 +61,7 @@ class ToolbarLongPressTest {
     }
 
     private fun longPressToolbar() {
-        root.findViewById<ToolbarView>(R.id.toolbar).getChildAt(1).performLongClick()
+        root.findViewById<ToolbarView>(R.id.toolbar).getChildAt(0).performLongClick()
     }
 
     private fun opened() = shadowOf(activity).nextStartedActivity?.component?.className

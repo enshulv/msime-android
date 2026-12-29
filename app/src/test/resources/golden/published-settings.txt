@@ -35,18 +35,24 @@ ai_assistant.prompt_custom_3
 ai_assistant.prompt_id custom_1 custom_1,custom_2,custom_3
 ai_assistant.provider deepseek
 ai_assistant.thinking disabled disabled,low,high,max
+android.auto_capitalize false
 android.candidate_bar_height 100
 android.candidate_swipe_paging true
 android.clipboard_offer true
+android.double_space_period false
 android.handwriting_language zh-Hans zh-Hans,en
 android.handwriting_stroke_width 4
 android.key_corner_hints false
+android.key_corner_radius 4
+android.keyboard_bottom_lift 0
 android.keyboard_skin_dark 
 android.keyboard_skin_light 
+android.nine_key_marks 
 android.one_handed off off,left,right
 android.pinyin_swipe_symbols {}
 android.shuangpin_custom 
-android.toolbar_items [settings, trad, clipboard, emoji]
+android.symbol_number_keys separate separate,combined
+android.toolbar_tools [clipboard, emoji, phrases, trad]
 appearance.cand_text_color auto
 appearance.candidate_ai_badge_style robot robot,whale
 appearance.candidate_window_preedit_full_pinyin true
@@ -159,7 +165,6 @@ keep_uppercase false
 key_border false
 key_border_stroke false
 key_h_margin 0
-key_radius 6
 key_v_margin 0
 keybindings.commit_pinyin_shift_enter true
 keybindings.language_switch_target follow follow,chinese_japanese

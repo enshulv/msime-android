@@ -267,6 +267,12 @@ object SettingKeys {
         fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
     }
 
+    object AndroidAutoCapitalize : BooleanSetting("android.auto_capitalize", false) {
+        const val KEY = "android.auto_capitalize"
+        const val STORAGE = "android.auto_capitalize"
+        const val DEFAULT = false
+    }
+
     object AndroidCandidateBarHeight : IntSetting("android.candidate_bar_height", 100) {
         const val KEY = "android.candidate_bar_height"
         const val STORAGE = "android.candidate_bar_height"
@@ -305,6 +311,12 @@ object SettingKeys {
         const val KEY = "android.clipboard_offer"
         const val STORAGE = "android.clipboard_offer"
         const val DEFAULT = true
+    }
+
+    object AndroidDoubleSpacePeriod : BooleanSetting("android.double_space_period", false) {
+        const val KEY = "android.double_space_period"
+        const val STORAGE = "android.double_space_period"
+        const val DEFAULT = false
     }
 
     object AndroidEngineScheme : IntSetting("", 0) {
@@ -479,10 +491,11 @@ object SettingKeys {
         const val MAX = 12
     }
 
-    object AndroidKeyRadius : IntSetting("key_radius", 6) {
+    object AndroidKeyRadius : IntSetting("android.key_corner_radius", 4) {
         const val KEY = "android.key_radius"
-        const val STORAGE = "key_radius"
-        const val DEFAULT = 6
+        const val STORAGE = "android.key_corner_radius"
+        const val MIGRATED_FROM = "key_radius"
+        const val DEFAULT = 4
         const val MIN = 0
         const val MAX = 24
     }
@@ -493,6 +506,14 @@ object SettingKeys {
         const val DEFAULT = 0
         const val MIN = -3
         const val MAX = 12
+    }
+
+    object AndroidKeyboardBottomLift : IntSetting("android.keyboard_bottom_lift", 0) {
+        const val KEY = "android.keyboard_bottom_lift"
+        const val STORAGE = "android.keyboard_bottom_lift"
+        const val DEFAULT = 0
+        const val MIN = 0
+        const val MAX = 60
     }
 
     object AndroidKeyboardHeightPercent : IntSetting("keyboard_height_percent", 0) {
@@ -597,6 +618,12 @@ object SettingKeys {
         const val KEY = "android.nine_key_english"
         const val STORAGE = "opt_nine_key_english"
         const val DEFAULT = true
+    }
+
+    object AndroidNineKeyMarks : StringSetting("android.nine_key_marks", "") {
+        const val KEY = "android.nine_key_marks"
+        const val STORAGE = "android.nine_key_marks"
+        const val DEFAULT = ""
     }
 
     object AndroidNineKeyPrecise : BooleanSetting("opt_nine_key_precise", false) {
@@ -719,6 +746,19 @@ object SettingKeys {
         fun read(stored: Int): Int = if (stored in VALUES.indices) stored else DEFAULT
     }
 
+    object AndroidSymbolNumberKeys :
+        ChoiceSetting("android.symbol_number_keys", "separate", listOf("separate", "combined")) {
+        const val KEY = "android.symbol_number_keys"
+        const val STORAGE = "android.symbol_number_keys"
+        const val DEFAULT = "separate"
+        val VALUES =
+            listOf(
+                "separate",
+                "combined"
+            )
+        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
+    }
+
     object AndroidThemeAuto : BooleanSetting("theme_auto", true) {
         const val KEY = "android.theme_auto"
         const val STORAGE = "theme_auto"
@@ -735,13 +775,14 @@ object SettingKeys {
 
     object AndroidToolbarItems {
         const val KEY = "android.toolbar_items"
-        const val STORAGE = "android.toolbar_items"
+        const val STORAGE = "android.toolbar_tools"
+        const val MIGRATED_FROM = "android.toolbar_items"
         val DEFAULT =
             listOf(
-                "settings",
-                "trad",
                 "clipboard",
-                "emoji"
+                "emoji",
+                "phrases",
+                "trad"
             )
         const val SEPARATOR = ","
         val ITEMS =
@@ -750,13 +791,16 @@ object SettingKeys {
                 "trad",
                 "clipboard",
                 "emoji",
+                "phrases",
                 "symbols",
                 "punct",
                 "width",
                 "one_handed",
                 "dictionary",
                 "hide",
-                "ai"
+                "ai",
+                "keyboard",
+                "resize"
             )
         const val MAX_ITEMS = 6
     }

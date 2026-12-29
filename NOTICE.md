@@ -248,6 +248,7 @@ THE SOFTWARE.
 ### 字体与图标
 
 - **Noto Sans SC**：SIL Open Font License 1.1（Google / Adobe）。
+- **Figtree**：SIL Open Font License 1.1，Copyright 2022 The Figtree Project Authors（https://github.com/erikdkennedy/figtree）。随包的是按键用的西文子集，不单独出售。来源 google/fonts 提交 `979fa3c1cbe8271f2e435dc57a78d35e46944159` 的 `ofl/figtree`。
 - **Material Icons**：Apache License 2.0（Google）。
 - **Material Color Utilities**：Apache License 2.0（Google，通过 Material Components 引入）。
 
@@ -257,21 +258,18 @@ THE SOFTWARE.
 
 ## 辅助码表（随包分发，本仓许可不覆盖）
 
-安装包带六套辅助码表，在 `app/src/main/assets/helpcode/`：
+安装包带四套辅助码表，在 `app/src/main/assets/helpcode/`：
 
 | 文件 | 方案 | 来源与权利归属 |
 | --- | --- | --- |
 | `lantian.txt` | 蓝天小雨点 | 权利归方案作者 |
 | `ziranma.txt` | 自然码 | 整理自 [copperay/ZRM_Aux-code](https://github.com/copperay/ZRM_Aux-code)，上游未声明许可 |
 | `shouyou2_0.txt` | 首右 2.0 | 权利归方案作者 |
-| `shouyouplus.txt` | 首右 plus | 权利归方案作者 |
 | `xiaohe.txt` | 小鹤形码 | 权利归小鹤方案作者 |
-| `jiajia.txt` | 拼音加加 | 一部分条目来自该商业软件安装包内的数据表，其余由公开拆字数据生成 |
 
-这些表没有取得明确的再分发授权，本仓许可不覆盖它们。来源细节与限制见同目录的 `app/src/main/assets/helpcode/NOTICE.md` 和 `app/src/main/assets/helpcode/NOTICE-jiajia.md`，许可页里也能读到。
+这些表没有取得明确的再分发授权，本仓许可不覆盖它们。来源细节与限制见同目录的 `app/src/main/assets/helpcode/NOTICE.md`，许可页里也能读到。
 
-<!-- 不在本仓：ENGINE-NOTICE.md -->
-两份说明是随数据搬来的原文，里面的文件名与路径是原仓库的：它提到的 `ENGINE-NOTICE.md` 即这里的 `NOTICE.md`，`jiajia_helpcode.txt` 即这里的 `jiajia.txt`，它说的资源清单 `HELPCODES` 在本仓对应这个目录里的文件与设置项「全拼辅助码方案」「双拼辅助码方案」的候选值（`SettingCatalog.kt`）；五笔 86 的辅助码表不在本仓。
+这份说明随数据搬来，里面的文件名与路径是原仓库的；五笔 86 的辅助码表不在本仓。
 
 ## 测试依赖（不进安装包）
 

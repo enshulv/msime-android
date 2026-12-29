@@ -54,7 +54,7 @@ class InputViewLifecycleTest {
 
     @Test
     fun hidingTheKeyboardClosesTheToolbarEditor() {
-        button("设置").performLongClick()
+        button("剪贴板").performLongClick()
         val editor: View = root.findViewById(R.id.toolbar_editor)
         assertEquals(View.VISIBLE, editor.visibility)
         hideTheKeyboard()

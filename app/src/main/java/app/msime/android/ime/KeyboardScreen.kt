@@ -44,7 +44,8 @@ class KeyboardScreen(
     private val chrome: () -> KeyboardChrome,
     private val japanese: () -> JapaneseSupport,
     private val unified: () -> UnifiedPanelController,
-    private val clips: () -> ClipboardController
+    private val clips: () -> ClipboardController,
+    private val switcher: () -> KeyboardSwitcher
 ) : InputController.Host,
     KeyboardChrome.Host {
     var root: FrameLayout? = null
@@ -134,7 +135,7 @@ class KeyboardScreen(
         preeditStyle = PreeditStyle.read(settings)
     }
 
-    fun restyle() {
+    override fun restyle() {
         keyboard?.refreshColors()
         candidates?.refreshColors()
         preeditChip?.refreshColors()
@@ -152,7 +153,8 @@ class KeyboardScreen(
     }
 
     fun showLanguage() {
-        keyboard?.showLanguage(languages.mode)
+        val view = keyboard ?: return
+        view.showLanguage(languages.mode, spaceName(languages.mode, settings))
     }
 
     fun applyKeyboardLayout() {
@@ -168,6 +170,7 @@ class KeyboardScreen(
                     layoutFor(languages.direct, languages.mode, keyboardType, zhuyin, settings, engine())
                 )
         )
+        keyboard.symbolsLocked = numberPage.locked
         keyboard.setShiftActive(input().shiftOnce)
         keepPasswordFromSpeech(keyboard)
         chrome().swipe.applyFor(keyboardType, languages.mode, editor.policy == TextPolicy.LITERAL)
@@ -246,6 +249,23 @@ class KeyboardScreen(
         update()
     }
 
+    fun showNumberGrid() {
+        numberPage.openDigits()
+        applyKeyboardLayout()
+        update()
+    }
+
+    fun toggleSymbolLock() {
+        numberPage.toggleLock()
+        keyboard?.symbolsLocked = numberPage.locked
+    }
+
+    fun leaveSymbols() {
+        numberPage.close()
+        applyKeyboardLayout()
+        update()
+    }
+
     fun openSurface(surface: Surface) {
         panels.show(surface)
         render()
@@ -259,6 +279,7 @@ class KeyboardScreen(
 
     fun hidePanel() {
         chrome().toolbar.closeEditor()
+        chrome().adjust.cancel()
         panels.show(Surface.Keyboard)
         render()
         popup?.dismissAll()
@@ -305,7 +326,7 @@ class KeyboardScreen(
     override fun marksChanged() = panels.marksChanged()
 
     override fun showShift(active: Boolean) {
-        keyboard!!.setShiftActive(active)
+        keyboard?.setShiftActive(active)
     }
 
     override fun turnCandidatePage(right: Boolean) {
@@ -323,12 +344,24 @@ class KeyboardScreen(
         rebuildMenu()
     }
 
+    override fun openKeyboardSwitcher() {
+        if (!ready()) return
+        openSurface(Surface.Menu)
+        menuPanel?.setItems(switcher().items(), R.string.tool_keyboards)
+    }
+
     override fun openSettings() = service.startScreen(SettingsActivity::class.java)
 
     override fun openDictionary() = service.startScreen(DictionaryActivity::class.java)
 
     override fun openClipboard() {
         if (ready()) openSurface(Surface.Custom(clips()))
+    }
+
+    override fun openPhrases() {
+        if (!ready()) return
+        openSurface(Surface.Custom(clips()))
+        clips().showPhrases()
     }
 
     override fun openEmoji() = openPanel(PanelTab.EMOJI)

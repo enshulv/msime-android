@@ -11,6 +11,8 @@
     <string name="tool_one_handed">单手模式</string>
     <string name="tool_dictionary">词库与短语</string>
     <string name="tool_hide">收起键盘</string>
+    <string name="tool_phrases">常用语</string>
+    <string name="tool_voice">语音</string>
     <string name="toolbar_editor_title">编辑工具栏</string>
     <string name="toolbar_restore">恢复默认</string>
     <string name="toolbar_done">完成</string>
@@ -33,4 +35,12 @@
     <string name="one_handed_entry_note">单手模式有两个开关入口：功能菜单里的「单手模式」，或把「单手模式」按钮加到工具栏。</string>
     <string name="toolbar_edit_composing">先上屏或清掉正在输入的内容，再编辑工具栏</string>
     <string name="clip_offer_close">关闭</string>
+    <string name="tool_glyph_simplified" translatable="false">简</string>
+    <string name="tool_glyph_traditional" translatable="false">繁</string>
+    <string name="tool_glyph_phrases" translatable="false">常</string>
+    <string name="tool_glyph_full_width" translatable="false">全</string>
+    <string name="tool_glyph_half_width" translatable="false">半</string>
+    <string name="tool_state_off">已关闭</string>
+    <string name="tool_state_left">靠左</string>
+    <string name="tool_state_right">靠右</string>
 </resources>

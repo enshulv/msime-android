@@ -13,6 +13,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.PointF
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -39,6 +40,7 @@ class KeyPopup(private val overlay: PopupLayer) {
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val subPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var regular: Typeface? = null
+    private var cornerDp = 0
     private var medium: Typeface? = null
 
     private var colorPopupBg = 0
@@ -81,6 +83,7 @@ class KeyPopup(private val overlay: PopupLayer) {
         bgPaint.color = colorPopupBg
         textPaint.color = colorPopupText
         subPaint.color = colorAltText
+        cornerDp = ThemeManager.keyRadiusDp(ctx)
         regular = ThemeManager.keyboardTypeface(ctx, false)
         medium = ThemeManager.keyboardTypeface(ctx, true)
         if (regular != null) {
@@ -90,6 +93,8 @@ class KeyPopup(private val overlay: PopupLayer) {
         dismissPreview()
         dismissAlt()
     }
+
+    private fun keyCorner(context: Context): Float = dp(context, cornerDp.toFloat()).toFloat()
 
     fun showPreview(keyRectInOverlay: RectF, main: String?, sub: String?) {
         dismissAlt()
@@ -126,42 +131,64 @@ class KeyPopup(private val overlay: PopupLayer) {
     }
 
     private var clearView: TextView? = null
+    private var clearLine: String? = null
+    private var undoLine: String? = null
 
     val isClearShowing: Boolean
         get() = clearView?.visibility == View.VISIBLE
 
-    fun showClear(keyRectInOverlay: RectF) {
+    fun showSlide(keyRectInOverlay: RectF, clear: Boolean, undo: Boolean) {
         val ctx = overlay.context
         val view = clearView ?: TextView(ctx).also {
             clearView = it
             it.gravity = Gravity.CENTER
-            it.setText(R.string.clear_by_sliding)
             it.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             it.elevation = dp(ctx, 4f).toFloat()
             overlay.addView(it)
         }
         view.typeface = medium ?: Typeface.DEFAULT_BOLD
+        clearLine = if (clear) "$UP_ARROW ${ctx.getString(R.string.clear_by_sliding)}" else null
+        undoLine = if (undo) "$DOWN_ARROW ${ctx.getString(R.string.undo_by_sliding)}" else null
+        armSlide(clear = false, undo = false)
         val gap = dp(ctx, 4f)
         val overlayW = if (overlay.width > 0) overlay.width else ctx.resources.displayMetrics.widthPixels
-        val width = maxOf(dp(ctx, CLEAR_WIDTH_DP), Math.round(keyRectInOverlay.width() * 2))
-        val height = dp(ctx, CLEAR_HEIGHT_DP)
+        val lines = listOfNotNull(clearLine, undoLine)
+        val widest = Math.round(lines.maxOfOrNull(view.paint::measureText) ?: 0f) + dp(ctx, 24f)
+        val width = maxOf(dp(ctx, CLEAR_WIDTH_DP), Math.round(keyRectInOverlay.width() * 2), widest)
+            .coerceAtMost(overlayW - gap * 2)
+        val height = maxOf(dp(ctx, CLEAR_HEIGHT_DP), view.lineHeight * lines.size + dp(ctx, 12f))
         val left = Math.round(keyRectInOverlay.centerX() - width / 2f).coerceIn(gap, maxOf(gap, overlayW - width - gap))
         val top = maxOf(0, Math.round(keyRectInOverlay.top) - height - gap)
         view.layoutParams = FrameLayout.LayoutParams(width, height).also {
             it.leftMargin = left
             it.topMargin = top
         }
-        armClear(false)
         view.visibility = View.VISIBLE
     }
 
-    fun armClear(armed: Boolean) {
+    fun armSlide(clear: Boolean, undo: Boolean) {
         val view = clearView ?: return
-        view.background = GradientDrawable().also {
-            it.setColor(if (armed) CLEAR_ARMED_COLOR else colorPopupBg)
-            it.cornerRadius = dp(view.context, 8f).toFloat()
+        val fill = when {
+            clear -> CLEAR_ARMED_COLOR
+            undo -> colorActiveBg
+            else -> colorPopupBg
         }
-        view.setTextColor(if (armed) Color.WHITE else colorPopupText)
+        view.text = when {
+            clear -> clearLine
+            undo -> undoLine
+            else -> listOfNotNull(clearLine, undoLine).joinToString("\n")
+        }
+        view.background = GradientDrawable().also {
+            it.setColor(fill)
+            it.cornerRadius = keyCorner(view.context)
+        }
+        view.setTextColor(
+            when {
+                clear -> Color.WHITE
+                undo -> colorActiveFg
+                else -> colorPopupText
+            }
+        )
     }
 
     fun dismissClear() {
@@ -254,7 +281,7 @@ class KeyPopup(private val overlay: PopupLayer) {
         }
         val bg = GradientDrawable()
         bg.setColor(colorPopupBg)
-        bg.cornerRadius = dp(ctx, 12f).toFloat()
+        bg.cornerRadius = keyCorner(ctx)
         val padV = dp(ctx, 4f)
         list.setPadding(dp(ctx, 4f), padV, dp(ctx, 4f), padV)
         for (item in items) {
@@ -348,7 +375,7 @@ class KeyPopup(private val overlay: PopupLayer) {
             super.onDraw(canvas)
             val w = width.toFloat()
             val h = height.toFloat()
-            val radius = dp(context, 8f).toFloat()
+            val radius = keyCorner(context)
             bgPaint.color = colorPopupBg
             bgPaint.setShadowLayer(dp(context, 2f).toFloat(), 0f, dp(context, 1f).toFloat(), 0x40000000)
             canvas.drawRoundRect(RectF(0f, 0f, w, h), radius, radius, bgPaint)
@@ -360,7 +387,12 @@ class KeyPopup(private val overlay: PopupLayer) {
             textPaint.textSize = minOf(dp(context, PREVIEW_TEXT_DP).toFloat(), h * 0.62f)
             val fm = textPaint.fontMetrics
             val cy = h / 2f - (fm.ascent + fm.descent) / 2f
-            canvas.drawText(main, w / 2f, cy, textPaint)
+            if (InkCentred.applies(main)) {
+                val at = InkCentred.place(textPaint, main, w / 2f, h / 2f)
+                canvas.drawText(main, at.x, at.y, textPaint)
+            } else {
+                canvas.drawText(main, w / 2f, cy, textPaint)
+            }
             if (sub.isNotEmpty() && main.length == 1) {
                 subPaint.color = colorAltText
                 subPaint.textAlign = Paint.Align.RIGHT
@@ -461,7 +493,7 @@ class KeyPopup(private val overlay: PopupLayer) {
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
             if (items.isEmpty()) return
-            val radius = dp(context, 8f).toFloat()
+            val radius = keyCorner(context)
             val design = skin
             val corner = if (design == null) radius else dp(context, SKIN_BOX_RADIUS_DP).toFloat()
             bgPaint.color = if (design == null) colorPopupBg else design.background.opaque()
@@ -482,12 +514,12 @@ class KeyPopup(private val overlay: PopupLayer) {
                 }
                 textPaint.color = if (active) colorActiveFg else colorPopupText
                 val fm = textPaint.fontMetrics
-                canvas.drawText(
-                    items[i],
-                    cell.centerX(),
-                    cell.centerY() - (fm.ascent + fm.descent) / 2f,
-                    textPaint
-                )
+                val at = if (InkCentred.applies(items[i])) {
+                    InkCentred.place(textPaint, items[i], cell.centerX(), cell.centerY())
+                } else {
+                    PointF(cell.centerX(), cell.centerY() - (fm.ascent + fm.descent) / 2f)
+                }
+                canvas.drawText(items[i], at.x, at.y, textPaint)
                 i++
             }
         }
@@ -501,6 +533,8 @@ class KeyPopup(private val overlay: PopupLayer) {
         const val ALT_MIN_CELL_DP = 32f
         const val CLEAR_WIDTH_DP = 112f
         const val CLEAR_HEIGHT_DP = 44f
+        const val UP_ARROW = "↑"
+        const val DOWN_ARROW = "↓"
         const val CLEAR_ARMED_COLOR = 0xFFC62828.toInt()
         const val OUTSIDE_CANCEL = -2
         const val RING_COLOR = 0x14000000

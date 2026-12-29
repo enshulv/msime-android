@@ -31,8 +31,11 @@ import app.msime.android.net.NetClient
 import app.msime.android.net.NetFeature
 import app.msime.android.panels.MicPress
 import app.msime.android.panels.MicZone
+import app.msime.android.panels.ToolDrawable
+import app.msime.android.panels.ToolIcon
 import app.msime.android.panels.ToolbarView
 import app.msime.android.panels.VoiceCardView
+import app.msime.android.panels.VoiceHintView
 import app.msime.android.panels.VoicePanelView
 import app.msime.android.privacy.PrivacyGate
 import app.msime.android.privacy.isPasswordField
@@ -43,6 +46,7 @@ import app.msime.android.services.voice.Recorder
 import app.msime.android.services.voice.Scheduler
 import app.msime.android.services.voice.TextConverter
 import app.msime.android.services.voice.VoicePhase
+import app.msime.android.services.voice.VoiceProblem
 import app.msime.android.services.voice.VoiceServices
 import app.msime.android.services.voice.VoiceSession
 import app.msime.android.services.voice.local.LocalVoice
@@ -51,10 +55,12 @@ import app.msime.android.services.voice.mainLoopExecutor
 import app.msime.android.services.voice.mainLoopScheduler
 import app.msime.android.services.voice.voiceWorkers
 import app.msime.android.settings.NetworkConsent
+import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingPage
 import app.msime.android.settings.SettingsActivity
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.VoiceSettings
+import app.msime.android.settings.tokenKey
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 import java.util.concurrent.Executor
@@ -109,13 +115,7 @@ class VoiceHost(
         ::facts,
         { context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED },
         { context.startActivity(MicPermissionActivity.intent(context)) },
-        {
-            context.startActivity(
-                Intent(context, SettingsActivity::class.java)
-                    .putExtra(SettingsActivity.EXTRA_PAGE, SettingPage.VOICE.name)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            )
-        },
+        ::openVoiceSettings,
         { !notices.pending(NetFeature.VOICE) }
     )
 
@@ -142,11 +142,14 @@ class VoiceHost(
 
     private var panel: VoicePanelView? = null
     private var card: VoiceCardView? = null
+    private var hint: VoiceHintView? = null
     private var toolbarView: ToolbarView? = null
     private var button: ImageButton? = null
     private var holding = false
     private var fromSpace = false
-    private var recordedForSpace = false
+    private var spaceTaken = false
+    private var spaceHint = false
+    private var heldSpaceTapDue = false
     private var panelShown = false
 
     override fun attached(root: View) {
@@ -160,11 +163,7 @@ class VoiceHost(
 
             override fun onDone() = session.finish()
 
-            override fun onOpenSettings() {
-                context.startActivity(
-                    Intent(context, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                )
-            }
+            override fun onOpenSettings() = voice.followHint()
         }
         keys.addView(
             panelView,
@@ -174,6 +173,11 @@ class VoiceHost(
         cardView.onCopy = ::copy
         cardView.onClose = session::dismissCard
         column.addView(cardView, 0)
+        val hintView = VoiceHintView(root.context)
+        hintView.onAction = voice::followHint
+        hintView.onClose = session::cancel
+        column.addView(hintView, 1)
+        hint = hintView
         panel = panelView
         card = cardView
         panelShown = false
@@ -184,8 +188,8 @@ class VoiceHost(
     override fun toolbarBuilt(toolbar: ViewGroup) {
         val themed = toolbar.context
         val mic = ImageButton(themed)
-        mic.setImageResource(R.drawable.ic_mic)
-        mic.setColorFilter(ThemeManager.keyboardPalette(themed).icon, PorterDuff.Mode.SRC_IN)
+        mic.setImageDrawable(ToolDrawable(themed, ToolIcon.Word(R.string.tool_voice)))
+        mic.setColorFilter(ThemeManager.keyboardPalette(themed).candidateComment, PorterDuff.Mode.SRC_IN)
         mic.setBackgroundResource(android.R.drawable.list_selector_background)
         mic.contentDescription = themed.getString(R.string.voice_mic)
         mic.setOnClickListener { voice.micTapped() }
@@ -205,7 +209,10 @@ class VoiceHost(
     }
 
     override fun inputStarted(info: EditorInfo?, restarting: Boolean) {
-        if (!restarting) dropShortcuts()
+        if (!restarting) {
+            dropShortcuts()
+            session.dismissStatus()
+        }
         privacy.onEditor(info?.inputType ?: 0, info?.imeOptions ?: 0)
         target.editorStarted(restarting)
         refresh()
@@ -220,6 +227,7 @@ class VoiceHost(
         hotkeys.reset()
         target.hidden()
         session.keyboardHidden()
+        session.dismissStatus()
     }
 
     override fun selectionChanged(start: Int, end: Int, composingStart: Int, composingEnd: Int) {
@@ -230,28 +238,42 @@ class VoiceHost(
         get() = fromSpace && session.state.phase == VoicePhase.RECORDING
 
     override fun holdSpace() {
-        if (session.state.phase == VoicePhase.RECORDING || !voice.ready) return
+        if (session.state.phase == VoicePhase.RECORDING) return
         fromSpace = true
-        voice.micHeld()
-        recordedForSpace = hearingSpace
+        spaceHint = true
+        heldSpaceTapDue = false
+        spaceTaken = voice.spaceHeld()
+        if (spaceTaken) spaceHint = false
         render()
     }
 
     override fun releaseSpace(cancelled: Boolean): Boolean {
         val heard = hearingSpace
-        val recorded = recordedForSpace
+        val taken = spaceTaken
         fromSpace = false
-        recordedForSpace = false
-        if (heard) {
-            voice.micReleased(if (cancelled) MicZone.CANCEL else MicZone.NONE)
-            render()
+        spaceTaken = false
+        if (heard) voice.micReleased(if (cancelled) MicZone.CANCEL else MicZone.NONE)
+        render()
+        heldSpaceTapDue = !taken && !cancelled && spaceHint
+        return taken
+    }
+
+    override fun softKey() {
+        if (heldSpaceTapDue) {
+            heldSpaceTapDue = false
+            return
         }
-        return recorded
+        dismissSpaceHint()
+    }
+
+    private fun dismissSpaceHint() {
+        if (spaceHint) session.dismissStatus()
     }
 
     override fun key(event: KeyEvent): Boolean {
         if (event.keyCode == KeyEvent.KEYCODE_BACK) return voice.backPressed()
         if (shortcut(event)) return true
+        if (event.unicodeChar != 0 || event.keyCode in EDITING_KEYS) dismissSpaceHint()
         if (event.unicodeChar != 0) session.keyTyped()
         return false
     }
@@ -284,6 +306,26 @@ class VoiceHost(
         client.cancelAll()
         context.unregisterComponentCallbacks(memoryWatch)
         local.close()
+    }
+
+    private fun openVoiceSettings(problem: VoiceProblem) {
+        val intent = Intent(context, SettingsActivity::class.java)
+            .putExtra(SettingsActivity.EXTRA_PAGE, SettingPage.VOICE.name)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        when (problem) {
+            VoiceProblem.NOT_SET_UP -> intent.putExtra(
+                SettingsActivity.EXTRA_ANCHOR,
+                SettingKeys.VoiceInputVoiceInput.KEY
+            )
+
+            VoiceProblem.LOCAL_UNAVAILABLE -> intent.putExtra(SettingsActivity.EXTRA_VOICE_DOWNLOAD, true)
+
+            VoiceProblem.TOKEN_MISSING ->
+                intent.putExtra(SettingsActivity.EXTRA_ANCHOR, settings.asrProvider.tokenKey())
+
+            else -> Unit
+        }
+        context.startActivity(intent)
     }
 
     private fun refresh() {
@@ -327,15 +369,18 @@ class VoiceHost(
 
     private fun render() {
         val state = session.state
+        if (state.status == null && !fromSpace) spaceHint = false
         card?.render(state.card)
-        val view = panel ?: return
         val model = voicePanelModel(state, holding, settings.holdLock) { context.getString(it) }
-        if (model == null) {
+        val beside = spaceHint && state.phase == VoicePhase.IDLE
+        hint?.render(model.takeIf { beside })
+        val view = panel ?: return
+        if (model == null || beside) {
             view.visibility = View.GONE
             panelShown = false
             return
         }
-        val opening = !panelShown && state.phase == VoicePhase.RECORDING
+        val opening = !panelShown
         panelShown = true
         if (opening) closePanels()
         view.render(model)
@@ -355,11 +400,11 @@ class VoiceHost(
         override val spaceLocks: Boolean
             get() = settings.holdLock
 
-        override fun hold() = voice.micHeld()
+        override fun hold() = voice.shortcutHeld()
 
         override fun release() = voice.micReleased(MicZone.NONE)
 
-        override fun toggle() = voice.micTapped()
+        override fun toggle() = voice.shortcutTapped()
 
         override fun lock() = session.lock()
 
@@ -368,5 +413,11 @@ class VoiceHost(
 
     private companion object {
         const val TRAVEL_DP = 48f
+        val EDITING_KEYS = setOf(
+            KeyEvent.KEYCODE_DEL,
+            KeyEvent.KEYCODE_FORWARD_DEL,
+            KeyEvent.KEYCODE_ENTER,
+            KeyEvent.KEYCODE_NUMPAD_ENTER
+        )
     }
 }

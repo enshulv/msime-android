@@ -240,7 +240,10 @@ class MarkKeyFaceServiceTest {
     }
 
     private fun ServiceHarness.tool(description: String) {
-        everyView(rootView.findViewById<ToolbarView>(R.id.toolbar)).first { it.contentDescription == description }
+        everyView(rootView.findViewById<ToolbarView>(R.id.toolbar)).first {
+            it.contentDescription?.toString()?.substringBefore('，') ==
+                description
+        }
             .performClick()
     }
 
@@ -307,7 +310,7 @@ class MarkKeyFaceServiceTest {
 
     @Test
     fun theFacesFollowThePunctuationButton() {
-        put("android.toolbar_items", "punct")
+        put("android.toolbar_tools", "punct")
         val keyboard = ServiceHarness()
         keyboard.tool("中英标点")
         keyboard.facesAndTyped(",.")
@@ -417,7 +420,7 @@ class MarkKeyFaceServiceTest {
 
     @Test
     fun theHandwritingKeysFollowTheToolbarPunctuationSwitch() {
-        put("android.toolbar_items", "punct")
+        put("android.toolbar_tools", "punct")
         val (keyboard, writing) = handwriting()
         assertTrue(writing.shows("，"))
         keyboard.tool("中英标点")

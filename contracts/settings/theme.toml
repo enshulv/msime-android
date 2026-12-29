@@ -46,14 +46,15 @@ title_en = "Key spacing, side to side"
 page = "appearance"
 section = "大小与间距"
 section_en = "Size and spacing"
-order = 4
+order = 5
 level = "advanced"
 
 [[setting]]
 key = "android.key_radius"
-storage = "key_radius"
+storage = "android.key_corner_radius"
+migrated_from = "key_radius"
 type = "int"
-default = 6
+default = 4
 min = 0
 max = 24
 scope = "app"
@@ -63,7 +64,7 @@ title_en = "Key corner radius"
 page = "appearance"
 section = "大小与间距"
 section_en = "Size and spacing"
-order = 6
+order = 7
 level = "advanced"
 
 [[setting]]
@@ -80,8 +81,27 @@ title_en = "Key spacing, up and down"
 page = "appearance"
 section = "大小与间距"
 section_en = "Size and spacing"
-order = 5
+order = 6
 level = "advanced"
+
+[[setting]]
+key = "android.keyboard_bottom_lift"
+storage = "android.keyboard_bottom_lift"
+type = "int"
+default = 0
+min = 0
+max = 60
+scope = "app"
+secret = false
+title = "底部抬高"
+title_en = "Raise from the bottom"
+page = "appearance"
+section = "大小与间距"
+section_en = "Size and spacing"
+order = 2
+unit = "dp"
+step = 2
+level = "basic"
 
 [[setting]]
 key = "android.keyboard_height_percent"
