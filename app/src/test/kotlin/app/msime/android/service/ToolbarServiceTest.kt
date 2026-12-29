@@ -40,14 +40,17 @@ class ToolbarServiceTest {
 
     private fun ServiceHarness.toolbar(): ToolbarView = root().findViewById(R.id.toolbar)
 
-    private fun ServiceHarness.button(name: String): View = toolbar().all().first { it.contentDescription == name }
+    private fun ServiceHarness.button(name: String): View = toolbar().all().first {
+        it.contentDescription?.toString()?.substringBefore('，') ==
+            name
+    }
 
     private fun ServiceHarness.buttons(): List<String> =
         toolbar().all().mapNotNull { it.contentDescription?.toString() }
 
     @Test
     fun theShippedToolbarHasFiveButtonsAndTheMicrophone() {
-        assertEquals(listOf("功能菜单", "设置", "简繁", "剪贴板", "表情", "语音输入"), ServiceHarness().buttons())
+        assertEquals(listOf("功能菜单", "设置", "简繁，简体", "剪贴板", "表情", "语音输入"), ServiceHarness().buttons())
     }
 
     @Test
@@ -55,7 +58,7 @@ class ToolbarServiceTest {
         val harness = ServiceHarness()
         settingsPreferences().edit().putString("android.toolbar_items", "hide,width").commit()
         harness.restart()
-        assertEquals(listOf("功能菜单", "收起键盘", "全半角", "语音输入"), harness.buttons())
+        assertEquals(listOf("功能菜单", "收起键盘", "全半角，半角", "语音输入"), harness.buttons())
     }
 
     @Test
