@@ -145,7 +145,7 @@ class FastTypingTest {
         val first = harness.engine.candidates().first().text
         val comma = cell(KeyAction.Punctuation(','))
 
-        tap(letter('z').centerX(), comma.top + comma.height() * 0.2f)
+        tap(comma.centerX(), comma.top + comma.height() * 0.2f)
 
         assertTrue(field.text.toString().startsWith(first))
     }

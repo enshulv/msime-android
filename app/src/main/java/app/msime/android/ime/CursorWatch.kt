@@ -9,9 +9,11 @@ class CursorWatch {
     private var arrived = false
 
     fun wrote(cursor: Int?) {
+        arrived = arrived && cursor != null && cursor == expected
         expected = cursor
-        arrived = false
     }
+
+    fun restsAt(cursor: Int?): Boolean = cursor != null && cursor == expected
 
     fun clear() = wrote(null)
 
