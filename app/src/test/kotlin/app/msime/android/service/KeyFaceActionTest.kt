@@ -143,7 +143,7 @@ class KeyFaceActionTest {
         val idle = harness.spokenEnter()
 
         harness.type("ni")
-        assertEquals("回车", harness.spokenEnter())
+        assertEquals("确定", harness.spokenEnter())
         assertEquals("发送", idle)
 
         harness.press(KeyAction.Delete)

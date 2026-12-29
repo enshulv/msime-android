@@ -55,5 +55,9 @@ sealed interface KeyAction {
 
     data object NumberPage : KeyAction
 
+    data object NumberGrid : KeyAction
+
+    data object SymbolLock : KeyAction
+
     data object Retype : KeyAction
 }
