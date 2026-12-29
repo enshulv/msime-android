@@ -37,4 +37,5 @@
     <string name="need_wubi_mixed">关着%1$s时第五码总是顶字上屏，打开它后可用</string>
     <string name="note_skin_one_side">浅色和深色键盘里有一侧用着自定义皮肤，本项只对用内置主题的那一侧起作用</string>
     <string name="need_any_helpcode">打开%1$s、%2$s或%3$s后可用</string>
+    <string name="need_voice_provider">%1$s选这一家时要填</string>
 </resources>

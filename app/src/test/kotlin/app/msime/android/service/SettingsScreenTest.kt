@@ -254,6 +254,7 @@ class SettingsScreenTest {
                 "DictionaryActivity",
                 "UpdateActivity",
                 "PacksActivity",
+                "NineKeyMarksActivity",
                 "StatisticsActivity",
                 "OptionalResourcesActivity",
                 "JapaneseDictionaryEntry",
