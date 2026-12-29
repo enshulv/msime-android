@@ -23,7 +23,7 @@
 ## 硬规则
 
 - 引擎用 C++17，Android 端用 Kotlin。不新增 Java 文件，不引入 Rust。〔检查：language〕
-- 不复制其他仓库的源码。移植照 `docs/features/` 的行为规格重新实现，理由见[决策记录](.agents/notes/implemented/build-release/移植按行为规格重写.md)。〔靠评审〕
+- 移植默认照 `docs/features/` 的行为规格实现。直接搬源码时，来源许可要与 GPL-3.0-only 相容，保留版权与许可声明并在 `NOTICE.md` 登记，见[决策记录](.agents/notes/implemented/build-release/改用GPL-3.0.md)。〔靠评审〕
 - 每份信息只有一个模块能改，归属表在 [docs/architecture.md](docs/architecture.md)。要改别的模块的状态，调用它的接口。〔检查：dependency、api、growth〕
 - 设置项只在 `contracts/settings/` 定义，两边的键名、默认值、范围由它生成。不手改生成文件。〔检查：settings〕
 - 会联网的功能默认关闭，失败时本地输入不受影响。密钥只经凭据模块存取。〔靠评审〕

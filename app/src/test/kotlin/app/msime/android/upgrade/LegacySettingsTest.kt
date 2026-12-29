@@ -250,6 +250,16 @@ class LegacySettingsTest {
         }
     )
 
+    @Test
+    fun aTableNoLongerShippedIsCarriedOverByName() {
+        val settings = imported {
+            preferences("""{"quanpin_helpcode":{"schema":"jiajia"},"shuangpin_helpcode":{"schema":"shouyouplus"}}""")
+        }
+
+        assertEquals("jiajia", settings[SettingKeys.HelpcodeQuanpinHelpcodeSchema.STORAGE])
+        assertEquals("shouyouplus", settings[SettingKeys.HelpcodeShuangpinHelpcodeSchema.STORAGE])
+    }
+
     private fun imported(fill: LegacyFixture.() -> Unit): Map<String, Any?> {
         val fixture = LegacyFixture()
         try {

@@ -83,14 +83,14 @@
   },
   "chinese-gloss-words": {
    "local": "tools/dictionary/chinese_gloss_words.tsv",
-   "sha256": "a70b353349282898f6d85ae2ef9311e2481e3a3d4f459cbe4ba23477940d192a",
-   "license": "LGPL-2.1-or-later",
+   "sha256": "97e5f219bef6a1f20225fbd59c62c93c6764da8b6aa6835cc30ae4535dc9e365",
+   "license": "GPL-3.0-only",
    "credit": "中文常用词的英文释义：本项目编写"
   },
   "english-gloss-words": {
    "local": "tools/dictionary/english_gloss_words.tsv",
-   "sha256": "60e7491af16c2cc5d8d7f724033cf68df218e0cb8ea4f3d657895046c400201e",
-   "license": "LGPL-2.1-or-later",
+   "sha256": "a163f678629d01e6d52bbb1f3578c8f7d059c04c589b8eeb42b962eaa5b7cb86",
+   "license": "GPL-3.0-only",
    "credit": "英文常用词的中文释义：本项目编写"
   },
   "custom-translations": {

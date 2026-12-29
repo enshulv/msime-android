@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.settings.ui
@@ -26,6 +26,7 @@ object SettingSliders {
         SettingKeys.AndroidKeyVMargin.KEY,
         SettingKeys.AndroidKeyRadius.KEY,
         SettingKeys.AndroidKeyboardHeightPercent.KEY,
+        SettingKeys.AndroidKeyboardBottomLift.KEY,
         SettingKeys.AndroidCandidateBarHeight.KEY,
         SettingKeys.AndroidSoundVolume.KEY,
         SettingKeys.AndroidVibrateAmplitude.KEY,
@@ -37,6 +38,7 @@ object SettingSliders {
     private val resizingThePreview = setOf(
         SettingKeys.AppearanceFontSize.KEY,
         SettingKeys.AndroidKeyboardHeightPercent.KEY,
+        SettingKeys.AndroidKeyboardBottomLift.KEY,
         SettingKeys.AndroidCandidateBarHeight.KEY
     )
 
@@ -58,6 +60,9 @@ object SettingSliders {
         SettingKeys.AndroidVibrateMs.KEY, SettingKeys.AndroidVibrateLongMs.KEY ->
             ScaleNames(R.string.slider_follow_system, null, R.string.slider_end_long)
 
+        SettingKeys.AndroidKeyboardBottomLift.KEY ->
+            ScaleNames(R.string.slider_end_none, null, R.string.slider_end_large)
+
         SettingKeys.AndroidLongPressDelay.KEY ->
             ScaleNames(R.string.slider_end_short, R.string.slider_middle, R.string.slider_end_long)
 
@@ -65,7 +70,7 @@ object SettingSliders {
     }
 
     fun scale(entry: SettingEntry, control: SettingControl.Range, automaticHeight: () -> Int): SliderScale {
-        if (entry.key in followingTheSystem) {
+        if (entry.key in followingTheSystem || entry.key == SettingKeys.AndroidKeyboardBottomLift.KEY) {
             return SliderScale(control.min, control.default, control.max, control.step.toLong(), start = 0)
         }
         if (entry.key != SettingKeys.AndroidKeyboardHeightPercent.KEY) {
@@ -81,6 +86,12 @@ object SettingSliders {
         val shortest = minOf(SHORTEST_HEIGHT_PERCENT.toLong(), automatic - SHORTER_THAN_AUTOMATIC).coerceAtLeast(1)
         val tallest = minOf(control.max, (automatic * TALLEST_OVER_AUTOMATIC_PERCENT + 50) / 100)
         return SliderScale(shortest, automatic, tallest, control.step.toLong(), neutral = control.default)
+    }
+
+    fun heightRange(automaticHeight: () -> Int): IntRange {
+        val entry = SettingCatalog.entries.first { it.key == SettingKeys.AndroidKeyboardHeightPercent.KEY }
+        val scale = scale(entry, entry.control as SettingControl.Range, automaticHeight)
+        return scale.valueAt(0).toInt()..scale.valueAt(SliderScale.MAX).toInt()
     }
 
     fun tallestPreview(automaticHeight: () -> Int): Map<String, Int> = SettingCatalog.entries
@@ -134,6 +145,12 @@ object SettingSliders {
 
             SettingKeys.AndroidVibrateMs.KEY, SettingKeys.AndroidVibrateLongMs.KEY ->
                 context.getString(R.string.slider_milliseconds, number)
+
+            SettingKeys.AndroidKeyboardBottomLift.KEY -> if (side == 0) {
+                context.getString(R.string.slider_lift_none)
+            } else {
+                context.getString(R.string.slider_lift, number)
+            }
 
             SettingKeys.AndroidLongPressDelay.KEY -> context.getString(
                 pick(R.string.slider_delay_shorter, R.string.slider_delay_usual, R.string.slider_delay_longer),

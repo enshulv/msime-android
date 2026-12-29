@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.service
@@ -175,7 +175,7 @@ class HeldKeyServiceTest {
     }
 
     @Test
-    fun theHeldSymbolsKeyOpensTheSymbols() = assertHoldIsATap(KeyAction.NumberPage, chosen(SettingsStore.KEYBOARD_26))
+    fun theHeldSymbolsKeyOpensTheSymbols() = assertHoldIsATap(KeyAction.Symbols, chosen(SettingsStore.KEYBOARD_26))
 
     @Test
     fun theSpaceOfAFieldKeypadHeldWhileTheDictionaryLoadsIsTyped() {

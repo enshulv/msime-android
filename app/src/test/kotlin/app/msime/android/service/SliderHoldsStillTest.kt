@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.service
@@ -167,15 +167,24 @@ class SliderHoldsStillTest {
         assertTrue("$ratio", ratio > 1.2f && ratio < 1.4f)
     }
 
+    private fun assertWholeKeyboardIsInsideTheCard(position: String) {
+        val card = screen.findViewById<ViewGroup>(R.id.settings_preview)
+        val keyboard = card.getChildAt(0)
+        assertEquals(position, keyboard.scaleX, keyboard.scaleY, 0f)
+        assertTrue("$position ${keyboard.scaleX}", keyboard.scaleX > 0.5f && keyboard.scaleX < 1f)
+        assertTrue(position, keyboard.translationX > 0f && keyboard.translationY > 0f)
+        assertTrue(position, keyboard.translationX + keyboard.width * keyboard.scaleX < card.width)
+    }
+
     @Test
-    fun everySliderPositionIsShownFullWidthOnAnUprightPhone() {
+    fun everySliderPositionKeepsTheWholeKeyboardInsideThePreviewCard() {
         open()
         for (key in listOf(HEIGHT, "android.candidate_bar_height", "appearance.font_size")) {
-            dragTo(key, SliderScale.MAX)
-            assertEquals(key, 1f, previewScale(), 0.001f)
+            for (progress in listOf(0, SliderScale.MIDDLE, SliderScale.MAX)) {
+                dragTo(key, progress)
+                assertWholeKeyboardIsInsideTheCard("$key at $progress")
+            }
         }
-        dragTo(HEIGHT, 0)
-        assertEquals(1f, previewScale(), 0.001f)
     }
 
     @Test

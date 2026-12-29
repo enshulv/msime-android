@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: LGPL-2.1-or-later AND GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2021-2026 Fcitx5 for Android Contributors
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  * Long-press alternate key presets adapted from fcitx5-android PopupPreset.kt.
@@ -74,16 +74,7 @@ object KeyboardLayouts {
         row3.add(Key.icon("delete", KeyAction.Delete, 55f / 35f, true))
         rows.add(row3)
 
-        rows.add(
-            row(
-                Key("?123", "", KeyAction.NumberPage, 55f / 35f, true, "circle"),
-                Key("，", "", KeyAction.Punctuation(','), 1f, true, "emoji_comma"),
-                Key.icon("globe", KeyAction.Language, 1f, false),
-                Key("拼音", "", KeyAction.Space, 157f / 35f, false, ""),
-                Key("。", "", KeyAction.Punctuation('.'), 1f, true, ""),
-                Key.icon("enter", KeyAction.Enter, 55f / 35f, false)
-            )
-        )
+        rows.add(bottomRow())
         return rows
     }
 
@@ -142,7 +133,7 @@ object KeyboardLayouts {
         ),
         row(
             symbolsKey(1f),
-            Key.fn("123", KeyAction.NumberPage, 1f),
+            Key.fn("123", KeyAction.NumberGrid, 1f),
             Key("空格", "", KeyAction.Space, 2.55f, false, ""),
             Key.icon("globe", KeyAction.Language, 1f, false),
             Key.icon("enter", KeyAction.Enter, 1.2f, false)
@@ -166,19 +157,43 @@ object KeyboardLayouts {
         middle.map(::group),
         listOf(Key.fn("分词", KeyAction.Separator, 55f / 35f)) + low.map(::group) +
             Key.icon("delete", KeyAction.Delete, 55f / 35f, true),
-        row(
-            Key("?123", "", KeyAction.NumberPage, 55f / 35f, true, "circle"),
-            Key("，", "", KeyAction.Punctuation(','), 1f, true, "emoji_comma"),
-            Key.icon("globe", KeyAction.Language, 1f, false),
-            Key("拼音", "", KeyAction.Space, 157f / 35f, false, ""),
-            Key("。", "", KeyAction.Punctuation('.'), 1f, true, ""),
-            Key.icon("enter", KeyAction.Enter, 55f / 35f, false)
-        )
+        bottomRow()
     )
+
+    private fun bottomRow(): List<Key> = row(
+        symbolsKey(TOGGLE_WEIGHT),
+        Key.fn("123", KeyAction.NumberGrid, TOGGLE_WEIGHT),
+        Key("，", "", KeyAction.Punctuation(','), MARK_WEIGHT, true, ""),
+        Key("拼音", "", KeyAction.Space, SPACE_WEIGHT, false, ""),
+        Key("。", "", KeyAction.Punctuation('.'), MARK_WEIGHT, true, ""),
+        Key.icon("globe", KeyAction.Language, 1f, false),
+        Key.icon("enter", KeyAction.Enter, ENTER_WEIGHT, false)
+    )
+
+    fun combined(rows: List<List<Key>>): List<List<Key>> {
+        val last = rows.lastOrNull() ?: return rows
+        val symbols = last.firstOrNull { it.action == KeyAction.Symbols } ?: return rows
+        val digits = last.firstOrNull { it.action == KeyAction.NumberGrid } ?: return rows
+        val freed = symbols.weight + digits.weight - COMBINED_WEIGHT
+        val joined = last.mapNotNull { key ->
+            when (key.action) {
+                KeyAction.Symbols -> Key("?123", "", KeyAction.NumberPage, COMBINED_WEIGHT, true, "circle")
+                KeyAction.NumberGrid -> null
+                KeyAction.Space -> Key(key.label, key.subLabel, key.action, key.weight + freed, key.function, key.icon)
+                else -> key
+            }
+        }
+        return rows.dropLast(1) + listOf(joined)
+    }
 
     private fun group(letters: String): Key = Key(letters, KeyAction.Group(letters))
 
     private const val NINE_SIDE_WEIGHT = 0.8f
+    private const val TOGGLE_WEIGHT = 1.2f
+    private const val MARK_WEIGHT = 0.9f
+    private const val SPACE_WEIGHT = 3.93f
+    private const val ENTER_WEIGHT = 1.5f
+    private const val COMBINED_WEIGHT = 55f / 35f
 
     private val ZHUYIN_ROWS = arrayOf(
         "1" to "ㄅ", "2" to "ㄉ", "3" to "ˇ", "4" to "ˋ", "5" to "ㄓ", "6" to "ˊ",

@@ -9,7 +9,7 @@
 
 > **界面规范**：UI 风格尽可能参考 **Gboard** 与 **fcitx5-android**，坚持简洁优雅；键盘、候选条、面板与设置页复用统一组件，不堆砌控件和弹窗。
 >
-> **开源协议**：本项目以 **LGPL-2.1-or-later** 发布（见 `LICENSE`）。
+> **开源协议**：本项目以 **GPL-3.0-only** 发布（见 `LICENSE`）。
 > 界面与交互壳层参考/改编自 [fcitx5-android](https://github.com/fcitx5-android/fcitx5-android)
 > （LGPL-2.1-or-later，Copyright 2021-2026 Fcitx5 for Android Contributors），
 > 仅使用其 Android 壳层设计，**核心输入算法全部为本项目自有 C++ 引擎**。
@@ -72,7 +72,7 @@ msime-android/
 - 注音（大千键盘，`zhuyin.msd` 约 19 万条）
 - 日文：罗马音与 JIS 假名直输。日语词典需另外下载或导入，没装时只出假名
 - 英文：独立的英文状态，补全、拼写纠错、自动补空格、音标与释义。短语词库需另外下载或导入
-- 辅助码：自然码、小鹤、蓝天小雨点、首右 2.0、首右 Plus、拼音加加，可导入自定义码表；支持单码、双码、句中辅助码
+- 辅助码：自然码、小鹤、蓝天小雨点、首右 2.0，可导入自定义码表；支持单码、双码、句中辅助码
 - 本地快捷模式：快捷短语、日期时间、拆字、emoji、颜文字、符号、超级简拼、临时英文、临时日语、数字与算式、指令（`/` 引导，默认关闭）
 
 **候选与学习**
@@ -194,7 +194,7 @@ NDK 由 Gradle 在首次构建时自动下载。
 
 ### 1. 重新生成词库（可选，已随仓库提供）
 
-随包的拼音、英文和五笔词库（`pinyin.msd`、`english.msd`、`wubi86.msd`、`wubi98.msd`、`wubixsj.msd`）是旧版从 MSIME-Windows 的 SQLite 词库导出的文件，上游与许可没有记录（登记为 unknown）。
+随包的拼音、英文和五笔词库（`pinyin.msd`、`english.msd`、`wubi86.msd`、`wubi98.msd`、`wubixsj.msd`）是旧版从 MSIME-Windows 的 SQLite 词库导出的文件。来源、许可与没有查清的部分见 [NOTICE.md](NOTICE.md)；其中 `wubixsj.msd` 仍登记为 unknown。
 
 其余词库由 `tools/dictionary/` 从锁定来源生成：同组织仓库 [`msime-seed-dicts`](https://github.com/metasequoiaime/msime-seed-dicts)
 加 `tools/dictionary/sources.lock.json` 里按 SHA256 锁定的上游文件。各上游词库保留各自许可与署名。
@@ -215,6 +215,16 @@ bash gradlew assembleDebug   # 输出 app/build/outputs/apk/debug/app-debug.apk
 NDK 构建由 `app/src/main/cpp/CMakeLists.txt` 驱动：引擎按 `engine/CMakeLists.txt` 编译，与 `jni_bridge.cpp` 和 `jni` 目录下的源文件
 链接成 `libmsime.so`，ABI 为 `arm64-v8a`、`armeabi-v7a`、`x86_64`，最低系统版本 Android 9（API 28）。
 本地语音识别用的 sherpa-onnx 由 Gradle 按固定版本下载并校验。
+
+试用包（`assembleTrial`）和 `release` 同一套配置，不可调试，只在应用编号后缀 `.dev`、名字、图标和签名上不同，只带 `arm64-v8a`，
+产物在 `app/build/outputs/apk/trial/`。
+
+设了下面四个环境变量时用它们签名，没设就出未签名包：`MSIME_SIGNING_STORE`（钥匙文件）、
+`MSIME_SIGNING_STORE_PASSWORD`、`MSIME_SIGNING_KEY_ALIAS`、`MSIME_SIGNING_KEY_PASSWORD`。
+每次用同一把钥匙，后一个包才能覆盖安装前一个。版本号取 `MSIME_VERSION_CODE`，
+要比上一个包大。
+
+`bash tests/e2e/trial.sh` 用一次性钥匙编两个 x86_64 试用包，在模拟器上核覆盖安装后数据还在，并跑冒烟用例。
 
 ### 2.1 在模拟器上运行（x86_64）
 
@@ -274,10 +284,11 @@ bash tests/run_tests.sh
 
 ## 开源协议与致谢
 
-- 本项目：**LGPL-2.1-or-later**（`LICENSE`）。
+- 本项目：**GPL-3.0-only**（`LICENSE`）。此前按 LGPL-2.1-or-later 发布的版本仍按当时的许可提供。
 - 壳层参考/改编自 **fcitx5-android**（LGPL-2.1-or-later，Copyright 2021-2026 Fcitx5 for Android Contributors），
-  参考源码清单见 `NOTICE.md`；其许可证全文见 `LICENSE-fcitx5-android-LGPL-2.1.txt`。
-- 核心算法来自自有项目 `../msime`（Rust）与 `../MSIME-Windows`（C++），由本仓库 C++ 引擎实现；
+  参考源码清单见 `NOTICE.md`；其许可证全文见 `LICENSE-fcitx5-android-LGPL-2.1.txt`。改编文件的标识写法见 `NOTICE.md`。
+- 核心算法来自自有项目 `../msime`（Rust）与 `../MSIME-Windows`（C++），由本仓库 C++ 引擎实现；引擎中移植自 `../msime` 的部分
+  在上游按 MPL-2.0 发布，见 `NOTICE.md`；
   剪贴板历史的置顶 / 排序 / 容量 / 文本校验策略移植自 `../msime`。
 - 字体 Noto Sans SC（SIL OFL 1.1）、图标 Material Icons（Apache-2.0）。
-- 通过 APK 获取本软件时，可向分发者索取对应源码以遵守 LGPL-2.1 第 6 条要求。
+- 通过 APK 获取本软件时，可按 GPL-3.0 第 6 节从 https://github.com/metasequoiaime/msime-android 取得对应源码，也可以向分发者索取。

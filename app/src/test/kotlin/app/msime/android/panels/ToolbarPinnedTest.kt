@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.panels
@@ -22,7 +22,7 @@ class ToolbarPinnedTest {
     private val toolbar = ToolbarView(context)
     private val pinned = ImageButton(context)
 
-    private fun show(vararg tools: ToolbarTool) = toolbar.show(tools.toList(), Color.BLACK, emptySet())
+    private fun show(vararg tools: ToolbarTool) = toolbar.show(tools.toList(), Color.BLACK, ToolStates())
 
     private fun edges(): List<Pair<Int, Int>> {
         toolbar.measure(

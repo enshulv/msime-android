@@ -260,7 +260,7 @@
 
 ## 数据
 
-三版码表都随包，是旧版从 MSIME-Windows 的 SQLite 词库导出的文件，上游与许可没有记录（登记为 unknown），每版截到 90,000 条。下表是补齐时要用的源表，取自 `msime-seed-dicts` 固定提交 `c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e`，尚未随包。
+三版码表都随包，是旧版从 MSIME-Windows 的 SQLite 词库导出的文件，来源与许可见 [NOTICE.md](../../NOTICE.md)（新世纪的 `wubixsj.msd` 仍登记为 unknown），每版截到 90,000 条。下表是补齐时要用的源表，取自 `msime-seed-dicts` 固定提交 `c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e`，尚未随包。
 
 | 版本 | 源文件（`sources/wubi/`） | 不重复的「词、编码」对 | 源文件许可 |
 |---|---|---|---|
@@ -272,7 +272,7 @@
 - 现行导出脚本把每版截到 90,000 条、每个编码 10 条。两个上限都要去掉，一个词都不丢。
 - 按现行文件格式估算，每版约 20 MB（现在约 1.8 MB）。现行加载方式把整张表建在内存里，要先量内存和加载时间；超出预算时改成按编码索引的磁盘格式。
 - 同一编码内的名次：源表带权重的照权重；`wubi98.txt` 和 fcitx 表没有权重列，按文件行序。
-- 各源许可与署名照 `msime-seed-dicts/NOTICE.md` 登记进 `contracts/assets.toml`。本仓是 LGPL-2.1-or-later，GPL-3.0 数据能否随包分发要由仓库所有者确认。
+- 各源许可与署名照 `msime-seed-dicts/NOTICE.md` 登记进 `contracts/assets.toml`。本仓是 GPL-3.0-only，GPL-3.0 与 GPL-3.0-or-later 的数据与它许可相容。
 - 编码提示需要按词反查编码，加载后建索引即可，不另带文件。
 
 ## 怎么拆着做

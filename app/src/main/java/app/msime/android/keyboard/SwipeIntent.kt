@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.keyboard
@@ -9,11 +9,7 @@ import kotlin.math.abs
 internal const val SWIPE_SLOP_DP = 16f
 private const val LETTER_REACH_DP = 28f
 private const val DELETE_LEFT_REACH_DP = 40f
-private const val DELETE_DOWN_REACH_DP = 28f
 private const val STEEPNESS = 2f
-
-internal fun isDeleteDownSwipe(dxDp: Float, dyDp: Float): Boolean =
-    dyDp >= DELETE_DOWN_REACH_DP && dyDp >= abs(dxDp) * STEEPNESS
 
 internal fun swipeIntent(action: KeyAction, dxDp: Float, dyDp: Float): Int? {
     val across = abs(dxDp)

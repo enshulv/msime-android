@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.ime
@@ -32,6 +32,7 @@ class UnifiedPanelController(
     private var tab = PanelTab.EMOJI
     private var category = 0
     private var actions: KeyboardPanel.Actions? = null
+    private var locked = false
 
     private var created: UnifiedPanelView? = null
 
@@ -68,6 +69,7 @@ class UnifiedPanelController(
 
     override fun closed() {
         actions = null
+        locked = false
     }
 
     private fun createView(): UnifiedPanelView = UnifiedPanelView(environment.context, ::show).also {
@@ -80,7 +82,10 @@ class UnifiedPanelController(
         showGrid()
     }
 
-    private fun showGrid() = panel.showGrid(contents.categories(tab), category, contents.items(tab, category))
+    private fun showGrid() {
+        panel.picker.setLock(locked.takeIf { tab == PanelTab.SYMBOL })
+        panel.showGrid(contents.categories(tab), category, contents.items(tab, category))
+    }
 
     override fun onTabSelected(index: Int) {
         category = index
@@ -88,8 +93,16 @@ class UnifiedPanelController(
     }
 
     override fun onItemTap(index: Int, text: String) {
+        val symbol = tab == PanelTab.SYMBOL
+        val actions = actions
         actions?.commit(text)
-        permit()?.let { recents.record(it, text) }
+        permit()?.let { if (symbol) recents.recordSymbol(it, text) else recents.record(it, text) }
+        if (symbol && !locked) actions?.returnToLetters()
+    }
+
+    override fun onToggleLock() {
+        locked = !locked
+        panel.picker.setLock(locked)
     }
 
     override fun onItemLongPress(index: Int, text: String) {

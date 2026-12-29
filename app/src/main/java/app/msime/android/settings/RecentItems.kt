@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.settings
@@ -24,6 +24,8 @@ class RecentItems(private val context: Context) {
         val items = (list(kind) + older).filter { it.isNotEmpty() }.distinct().take(LIMIT)
         prefs.edit().putString(kind, items.joinToString(SEPARATOR)).apply()
     }
+
+    fun clear() = prefs.edit().clear().apply()
 
     fun persist(): Boolean = prefs.edit().commit()
 

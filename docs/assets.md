@@ -10,30 +10,27 @@
 
 | 文件 | 来源依据 | 许可 |
 |---|---|---|
-| `assets/dict/emoji.tsv` | tools/build_dict.py 的 export_local_tables（从 MSIME-Windows 的 others.db 导出）；仓内没有记录该库的上游与许可 | unknown |
-| `assets/dict/emoji_catalog.tsv` | tools/build_dict.py 的 export_local_tables（从 MSIME-Windows 的 others.db 导出）；仓内没有记录该库的上游与许可 | unknown |
-| `assets/dict/chinese_gloss.msd` | tools/dictionary; msime-seed-dicts c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e; tools/dictionary/chinese_gloss_words.tsv@a70b35334928, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/ecdict.csv@1a6947e04785, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/LICENSE@f8552dd246f6 | LGPL-2.1-or-later AND MIT |
-| `assets/dict/english_gloss.msd` | tools/dictionary; msime-seed-dicts c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e; tools/dictionary/english_gloss_words.tsv@60e7491af16c, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/ecdict.csv@1a6947e04785, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/LICENSE@f8552dd246f6, sources/english/scowl-words.txt@14abbd44db14, https://downloads.sourceforge.net/wordlist/scowl-2020.12.07.tar.gz@5587667caa20 | LGPL-2.1-or-later AND MIT AND SCOWL |
+| `assets/dict/emoji.tsv` | 中文关键词取自 rime-ice 的 others/emoji-map.txt，英文名称取自 Unicode emoji-test.txt 与 CLDR，读音取自 python-pinyin 与 pinyin-data；改动：整理成表情表后由 tools/build_dict.py 导出成按键查表情的 TSV。按内容核对，当年取用的确切上游提交没有记录 | GPL-3.0 AND Unicode-3.0 AND MIT |
+| `assets/dict/emoji_catalog.tsv` | 表情码位来自 Unicode；改动：tools/build_dict.py 只导出表情、分类、次序。分类与次序的原始出处没有查到 | Unicode-3.0 |
+| `assets/dict/chinese_gloss.msd` | tools/dictionary; msime-seed-dicts c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e; tools/dictionary/chinese_gloss_words.tsv@97e5f219bef6, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/ecdict.csv@1a6947e04785, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/LICENSE@f8552dd246f6 | GPL-3.0-only AND MIT |
+| `assets/dict/english_gloss.msd` | tools/dictionary; msime-seed-dicts c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e; tools/dictionary/english_gloss_words.tsv@a163f678629d, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/ecdict.csv@1a6947e04785, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/LICENSE@f8552dd246f6, sources/english/scowl-words.txt@14abbd44db14, https://downloads.sourceforge.net/wordlist/scowl-2020.12.07.tar.gz@5587667caa20 | GPL-3.0-only AND MIT AND SCOWL |
 | `assets/dict/english_phonetics.msd` | tools/dictionary; msime-seed-dicts c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e; https://raw.githubusercontent.com/cmusphinx/cmudict/74790861f652b15e4ac49015a90074ad62a27690/cmudict.dict@81917843c7f4, https://raw.githubusercontent.com/cmusphinx/cmudict/74790861f652b15e4ac49015a90074ad62a27690/LICENSE@bd4ce8e44170, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/ecdict.csv@1a6947e04785, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/LICENSE@f8552dd246f6, sources/english/scowl-words.txt@14abbd44db14, https://downloads.sourceforge.net/wordlist/scowl-2020.12.07.tar.gz@5587667caa20 | BSD-2-Clause AND MIT AND SCOWL |
-| `assets/dict/english.msd` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变 | unknown |
-| `assets/dict/kaomoji.tsv` | tools/build_dict.py 的 export_local_tables（从 MSIME-Windows 的 others.db 导出）；仓内没有记录该库的上游与许可 | unknown |
+| `assets/dict/english.msd` | rime-ice 英文词表、SCOWL 与 msime-dictionary 人工词条，经 tools/build_dict.py 与 tools/dictionary/convert.py 打包。词频数值取自 Google 1/3 million 词频表（norvig.com/ngrams），这份词频数据没有查到再分发授权 | GPL-3.0 AND SCOWL |
+| `assets/dict/kaomoji.tsv` | aoguai/rime_kaomoji_dict 的颜文字表；改动：整理后由 tools/build_dict.py 导出成按键查颜文字的 TSV。按内容核对，当年取用的确切上游提交没有记录 | MIT |
 | `assets/dict/letters.msd` | tools/dictionary; msime-seed-dicts c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e; https://raw.githubusercontent.com/amzxyz/rime_wanxiang/0ea19e29e4d6db65727bb934376adb6ca90e7246/LICENSE@9e5f1b3c610b, https://raw.githubusercontent.com/amzxyz/rime_wanxiang/0ea19e29e4d6db65727bb934376adb6ca90e7246/dicts/mixed.dict.yaml@7ec2f90c4ee9 | CC-BY-4.0 |
-| `assets/dict/pinyin.msd` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变 | unknown |
+| `assets/dict/pinyin.msd` | metasequoiaime/msime-dictionary 的拼音基础词库（万象 rime-wanxiang-data 6b31773 与 rime-ice 差集）与人工词条；改动：读音去声调、ü 记作 v、合并、截取，经 tools/build_dict.py 与 tools/dictionary/convert.py 打包。按内容核对，当年打包用的确切提交没有记录。其中有 1427 个词按来源标记归在 rime-ice 一侧，但在有记录的上游 rime-ice 提交（9e66b07、927e1cf）里查不到，来历没有查清 | CC-BY-4.0 AND GPL-3.0 |
 | `assets/dict/radical.tsv` | tools/build_mode_tables.py：kfcd/chaizi 的部件表、mozillazg/pinyin-data 的读音，字频取本仓拼音词库 | CC-BY-3.0 AND MIT |
-| `assets/dict/sensitive_words.txt` | 本项目自写，只影响九宫格首页的排位（features/nine-key.md 4.10 第 7 步），不删词 | LGPL-2.1-or-later |
+| `assets/dict/sensitive_words.txt` | 本项目自写，只影响九宫格首页的排位（features/nine-key.md 4.10 第 7 步），不删词 | GPL-3.0-only |
 | `assets/dict/symbol_codes.tsv` | tools/build_mode_tables.py：msime-seed-dicts 的 sources/symbols/（万象符号表、typst/codex 符号名、symbol-names.tsv） | CC-BY-4.0 AND LGPL-3.0-only AND Apache-2.0 AND MPL-2.0 |
-| `assets/dict/symbols.tsv` | tools/build_dict.py 的 export_local_tables（从 MSIME-Windows 的 others.db 导出）；仓内没有记录该库的上游与许可 | unknown |
+| `assets/dict/symbols.tsv` | amzxyz/rime-wanxiang v18.0.16（提交 7ab73ee）的 wanxiang_symbols.yaml，最初部分来自 rime/rime-prelude；改动：只取符号分组、剔除显示不出的字符、换成按拼音取键、加一行「￥」 | CC-BY-4.0 AND LGPL-3.0-only |
 | `assets/dict/syllable_frequency.tsv` | tools/dictionary：Unicode Unihan 16.0.0 的 kHanyuPinlu 读音频次 | Unicode-3.0 |
-| `assets/dict/wubi86.msd` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变 | unknown |
-| `assets/dict/wubi98.msd` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变 | unknown |
-| `assets/dict/wubixsj.msd` | tools/build_dict.py（从 MSIME-Windows 的 SQLite 词库导出）；README.md 写明各上游词库保留各自许可，仓内没有记录本文件由哪些上游构成；再经 tools/dictionary/convert.py 换成打包格式，内容不变 | unknown |
+| `assets/dict/wubi86.msd` | KyleBing/rime-wubi86-jidian（按内容核对到提交 28f19e3，取用时 Apache-2.0）与 msime-dictionary 生成的补充词组表；改动：msime-dictionary 修订了上游 6 处，再按编码截取、打包 | Apache-2.0 AND GPL-3.0 |
+| `assets/dict/wubi98.msd` | yanhuacuo/98wubi-tables（按内容核对到提交 6b8b6fb）；改动：按编码截取、打包 | Unlicense |
+| `assets/dict/wubixsj.msd` | 单字编码取自 byujiang/wubi06_rime（提交 fc1cedb；仓库标 GPL-3.0，由转载者给出），词组由 msime-dictionary 生成；单字编码没有查到权利人的再分发授权 | unknown |
 | `assets/dict/zhuyin.msd` | tools/dictionary; msime-seed-dicts c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e; sources/zhuyin/mcbopomofo-supplement.txt@6f299a0bb4e5, sources/zhuyin/phrase.occ@dcd11597090b, sources/zhuyin/tsi.csv@c889a1ac3ae1, sources/zhuyin/word.csv@da55b8e599c1 | BSD AND LGPL-2.1-or-later AND MIT |
-| `assets/helpcode/NOTICE-jiajia.md` | 随码表一起带入的说明文件；仓内没有记录这份文字本身的许可 | unknown |
 | `assets/helpcode/NOTICE.md` | 随码表一起带入的说明文件；仓内没有记录这份文字本身的许可 | unknown |
-| `assets/helpcode/jiajia.txt` | app/src/main/assets/helpcode/NOTICE-jiajia.md：部分条目来自商业软件安装包，未获再分发授权 | unknown |
 | `assets/helpcode/lantian.txt` | app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权 | unknown |
 | `assets/helpcode/shouyou2_0.txt` | app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权 | unknown |
-| `assets/helpcode/shouyouplus.txt` | app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权 | unknown |
 | `assets/helpcode/xiaohe.txt` | app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权 | unknown |
 | `assets/helpcode/ziranma.txt` | app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权 | unknown |
 | `assets/opencc/CJK_Compatibility_Ideographs.txt` | https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c937471844d8 的 data/dictionary/CJK_Compatibility_Ideographs.txt，原样收录 | Apache-2.0 |
