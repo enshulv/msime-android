@@ -33,6 +33,7 @@ import app.msime.android.ime.KeyDispatch
 import app.msime.android.ime.KeyboardChrome
 import app.msime.android.ime.KeyboardFeatures
 import app.msime.android.ime.KeyboardScreen
+import app.msime.android.ime.KeyboardSwitcher
 import app.msime.android.ime.LanguageState
 import app.msime.android.ime.OnlineSuggestions
 import app.msime.android.ime.PanelHost
@@ -83,7 +84,9 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
 
     private val privacy = PrivacyGate()
     private val editor = EditorGateway({ currentInputConnection }, { currentInputEditorInfo }) { features.wrote(it) }
-    private val panels = PanelHost(InputPanelActions({ input }, { screen.update() }, { screen.hidePanel() }))
+    private val panels = PanelHost(
+        InputPanelActions({ input }, { screen.update() }, { screen.hidePanel() }, { screen.leaveSymbols() })
+    )
     private val features = KeyboardFeatures()
     private val quickModes =
         QuickModes(
@@ -98,6 +101,10 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
         )
     private val handler = Handler(Looper.getMainLooper())
 
+    private val switcher by lazy {
+        KeyboardSwitcher(this, settings, languages, panels, { input }, { hardware }, { preferences }, { screen })
+    }
+
     override fun onCreate() {
         super.onCreate()
         settings = SettingsStore(this)
@@ -108,7 +115,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
         features.add(records, ConsentHint(this))
         val lock = DeviceLock(this)
         features.add(ClipOffer(this, privacy, lock, settings::clipboardOfferEnabled) { input.paste(it) })
-        val recovery = ClearRecovery(this, privacy::sensitive) { keys.onRecover() }
+        val recovery = ClearRecovery(privacy::sensitive, editor::cursor)
         features.add(recovery)
         features.add(configurator)
         screen = KeyboardScreen(
@@ -125,7 +132,8 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
             { chrome },
             { japanese },
             { unified },
-            { clips }
+            { clips },
+            { switcher }
         )
         input = InputController({ liveEngine }, editor, languages, settings, records, privacy, screen)
         features.add(OnlineSuggestions(this, { liveEngine }, privacy, settings, screen::update) { languages.mode })
@@ -220,6 +228,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        screen.abandonTouchesExceptTyping()
         InputFeedbacks.syncSystemPrefs(this)
         WindowInsetsRules.prepareForTyping(window?.window, screen.root)
         if (!hardwareSurface.keepingComposition) {
@@ -235,10 +244,16 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
+        if (finishingInput) screen.abandonTouchesExceptTyping() else screen.abandonTouches()
         if (load.ready) engine?.saveUserDictionary()
         screen.hidePanel()
         features.inputViewFinished()
         super.onFinishInputView(finishingInput)
+    }
+
+    override fun onWindowHidden() {
+        screen.abandonTouches()
+        super.onWindowHidden()
     }
 
     override fun onTrimMemory(level: Int) {
@@ -249,6 +264,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
 
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
+        screen.abandonTouchesExceptTyping()
         features.inputStarted(attribute, restarting)
         val inputType = attribute?.inputType ?: 0
         privacy.onEditor(inputType, attribute?.imeOptions ?: 0)
