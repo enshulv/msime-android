@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tool_keyboards">切换键盘</string>
+    <string name="tool_resize">调整键盘</string>
+    <string name="chrome_keyboards_hint">换布局和输入方案</string>
+    <string name="chrome_resize_hint">拖动调整高低</string>
+    <string name="keyboard_current">%1$s，当前</string>
+    <string name="adjust_height">键盘高度</string>
+    <string name="adjust_lift">底部抬高</string>
+    <string name="adjust_taller">调高</string>
+    <string name="adjust_shorter">调低</string>
+    <string name="adjust_composing">先上屏或清掉正在输入的内容，再调整键盘</string>
+    <string name="slider_end_none">无</string>
+    <string name="slider_lift_none">不抬高</string>
+    <string name="slider_lift">抬高 %1$d dp</string>
+    <string name="keyboard_glyph_shuangpin" translatable="false">双</string>
+    <string name="keyboard_glyph_wubi" translatable="false">五</string>
+    <string name="keyboard_glyph_zhuyin" translatable="false">注</string>
+</resources>

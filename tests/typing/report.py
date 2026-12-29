@@ -4,7 +4,7 @@ import statistics
 
 import keys
 
-KINDS = ("无错", "落到别的键", "extra", "omit", "swap")
+KINDS = ("无错", "落到别的键", "extra", "omit", "swap", "neighbor", "ghost")
 
 
 def load(path):
