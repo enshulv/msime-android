@@ -47,6 +47,10 @@ class ToolbarLongPressTest {
 
         override fun openSymbols() = Unit
 
+        override fun openKeyboardSwitcher() = Unit
+
+        override fun restyle() = Unit
+
         override fun closePanels() = Unit
 
         override fun hideKeyboard() = Unit

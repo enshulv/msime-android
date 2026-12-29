@@ -1,4 +1,21 @@
 [[setting]]
+key = "android.auto_capitalize"
+storage = "android.auto_capitalize"
+type = "bool"
+default = false
+scope = "app"
+secret = false
+title = "首字母自动大写"
+title_en = "Auto-capitalize"
+page = "candidates"
+section = "英文"
+section_en = "English"
+order = 430
+summary = "打英文时，在输入框要求大写的地方自动大写"
+summary_en = "Capitalizes English where the text field asks for it"
+level = "basic"
+
+[[setting]]
 key = "input.english_commit_with_space"
 storage = "input.english_commit_with_space"
 type = "bool"

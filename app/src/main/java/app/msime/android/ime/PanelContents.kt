@@ -23,11 +23,23 @@ interface PickerTables {
     fun symbols(group: Int): List<String>
 }
 
+private val CHINESE_COMMON = listOf(
+    "，", "。", "？", "！", "、", "：", "；", "……", "“”", "‘’", "（）", "《》", "【】", "「」", "——", "～",
+    "·", "@", "#", "￥", "%", "&", "*", "+", "-", "=", "/", "_", "……", "『』", "〔〕", "|"
+)
+private val ENGLISH_COMMON = listOf(
+    ",", ".", "?", "!", "'", "\"", ":", ";", "()", "[]", "{}", "<", ">", "-", "_", "+",
+    "=", "@", "#", "$", "%", "&", "*", "/", "\\", "|", "~", "...", "^", "`"
+)
+
+class CommonSymbols(val title: String, val chinese: () -> Boolean)
+
 class PanelContents(
     private val tables: PickerTables,
     private val recents: RecentItems,
     private val symbolSets: ((List<Pack>) -> Unit) -> Unit = {},
     private val kaomojiTitle: String = "",
+    private val common: CommonSymbols? = null,
     private val displayable: (String) -> Boolean
 ) {
     private data class Category(val title: String, val items: List<String>)
@@ -57,7 +69,8 @@ class PanelContents(
     fun categories(tab: PanelTab): List<String> = when (tab) {
         PanelTab.EMOJI -> tables.emojiCategories()
 
-        PanelTab.SYMBOL -> tables.symbolGroups() + packSymbols.map { it.title }
+        PanelTab.SYMBOL ->
+            listOfNotNull(common?.title) + tables.symbolGroups() + packSymbols.map { it.title }
 
         PanelTab.KAOMOJI ->
             if (packKaomoji.isEmpty()) emptyList() else listOf(kaomojiTitle) + packKaomoji.map { it.title }
@@ -77,9 +90,16 @@ class PanelContents(
 
     private fun tableItems(tab: PanelTab, category: Int): List<String> {
         if (tab == PanelTab.EMOJI) return tables.emoji(category).filter(displayable)
+        common?.let { if (category == 0) return commonItems(it) }
+        val group = if (common == null) category else category - 1
         val builtIn = tables.symbolGroups().size
-        if (category >= builtIn) return packItems(packSymbols, category - builtIn)
-        return tables.symbols(category).filter(displayable)
+        if (group >= builtIn) return packItems(packSymbols, group - builtIn)
+        return tables.symbols(group).filter(displayable)
+    }
+
+    private fun commonItems(common: CommonSymbols): List<String> {
+        val usual = if (common.chinese()) CHINESE_COMMON else ENGLISH_COMMON
+        return (recents.symbols() + usual).distinct().filter(displayable)
     }
 
     private fun packItems(categories: List<Category>, index: Int): List<String> =

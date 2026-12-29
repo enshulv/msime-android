@@ -51,6 +51,23 @@ class HelpcodeRestoreTest {
         assertEquals(changed, chosen())
     }
 
+    @Test
+    fun aBackupNamingTablesNoLongerShippedRestoresWithTheOtherChoices() {
+        upgradedPhoneWithChangedHelpcodes()
+        prefs.edit()
+            .putString(SettingKeys.HelpcodeQuanpinHelpcodeSchema.STORAGE, "jiajia")
+            .putString(SettingKeys.HelpcodeShuangpinHelpcodeSchema.STORAGE, "shouyouplus")
+            .commit()
+        val backup = SettingsTransfer(store, { it() }).export()
+        prefs.edit().clear().commit()
+
+        SettingsTransfer(store, { it() }).restore(backup)
+        migrateHelpcodeSettings(prefs)
+
+        assertEquals(listOf<Any?>(false, "shouyouplus", true), chosen())
+        assertEquals("jiajia", prefs.all[SettingKeys.HelpcodeQuanpinHelpcodeSchema.STORAGE])
+    }
+
     private fun effective() = listOf<Any?>(
         prefs.getBoolean(
             SettingKeys.HelpcodeQuanpinHelpcode.STORAGE,

@@ -7,6 +7,7 @@ package app.msime.android.ime
 import android.os.SystemClock
 import android.text.InputType
 import android.view.KeyEvent
+import android.view.ViewConfiguration
 import android.view.inputmethod.EditorInfo
 import app.msime.android.core.MsimeEngine
 import app.msime.android.engine.Departure
@@ -35,6 +36,7 @@ import app.msime.android.keyboard.KeyboardLayouts
 import app.msime.android.keyboard.Landing
 import app.msime.android.keyboard.halfWidthOf
 import app.msime.android.privacy.PrivacyGate
+import app.msime.android.settings.NineKeyMarks
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.read
@@ -43,6 +45,7 @@ private const val AMOUNT_KEY = '$'
 private const val ASCII_END = 128
 private val VISIBLE_ASCII = '!'..'~'
 private const val COMMAND_GUIDE = '/'
+private const val DOUBLE_SPACE_TAPS = 2L
 
 class InputController(
     private val engine: () -> MsimeEngine,
@@ -68,34 +71,49 @@ class InputController(
         fun committed(text: String)
     }
 
-    var shiftOnce = false
-        private set
+    private val shift = ShiftState(settings::keepUppercase, ::wantsCapital)
+
+    val shiftOnce: Boolean get() = shift.active
+
+    private val doubleSpace = DoubleSpacePeriod(
+        editor,
+        SystemClock::uptimeMillis,
+        ViewConfiguration.getDoubleTapTimeout() * DOUBLE_SPACE_TAPS
+    )
 
     var onKeyLimit: () -> Unit = {}
 
     val gridKeyboard: KeyboardFeature by lazy {
-        GridKeyboard(engine, this) { languages.mode == MsimeEngine.MODE_CHINESE }
+        GridKeyboard(engine, this, NineKeyMarks(settings)::read) { languages.mode == MsimeEngine.MODE_CHINESE }
     }
 
     private val watch = CursorWatch()
+    private val pairs = PairedMarks()
     private var recording = false
     private var closed = false
 
     private val composer = Composer({ engine().composing() }) { engine().leave(Departure.TEXT_INSERTED).text }
 
     override fun inputStarted(info: EditorInfo?, restarting: Boolean) {
-        if (!closed && !restarting) forgetRecords()
+        if (closed || restarting) return
+        forgetRecords()
+        shift.newField()
+        doubleSpace.forget()
     }
 
     override fun inputViewFinished() {
         if (closed) return
         leaveSpelling()
         forgetRecords()
+        doubleSpace.forget()
         records.flush()
     }
 
+    override fun viewUpdated() = followShift()
+
     override fun selectionChanged(start: Int, end: Int, composingStart: Int, composingEnd: Int) {
         if (closed) return
+        followShift()
         if (!engine().composing()) {
             when {
                 watch.selects(start, end) -> forgetTyping()
@@ -124,6 +142,7 @@ class InputController(
     fun keyDown(key: KeyAction, gesture: Int) {
         val continues = KeyboardLayouts.isSpaceTap(key, gesture) || KeyboardLayouts.isMarkTap(key, gesture)
         if (!continues) disarm()
+        if (!KeyboardLayouts.isSpaceTap(key, gesture) && key != KeyAction.Delete) doubleSpace.forget()
     }
 
     fun disarm() {
@@ -131,20 +150,26 @@ class InputController(
     }
 
     fun toggleShift() {
-        shiftOnce = !shiftOnce
-        host.showShift(shiftOnce)
+        shift.toggle()
+        host.showShift(shift.active)
     }
+
+    fun followShift() = showingShift(shift::follow)
+
+    private fun showingShift(change: () -> Unit) {
+        val before = shift.active
+        change()
+        if (shift.active != before) host.showShift(shift.active)
+    }
+
+    private fun wantsCapital(): Boolean = !closed && settings.read(SettingKeys.AndroidAutoCapitalize) &&
+        languages.mode == MsimeEngine.MODE_ENGLISH && editor.wantsCapital(engine().composing())
 
     fun letter(letter: Char, touched: Landing? = null) {
         records.letterKey()
         var typed = letter
-        if (shiftOnce) {
-            typed = typed.uppercaseChar()
-            if (!settings.keepUppercase()) {
-                shiftOnce = false
-                host.showShift(false)
-            }
-        }
+        followShift()
+        showingShift { if (shift.take()) typed = typed.uppercaseChar() }
         if (languages.direct || (languages.mode == MsimeEngine.MODE_CHINESE && host.pinyinMissing)) {
             commit(typed.toString())
         } else {
@@ -156,10 +181,9 @@ class InputController(
     fun kana(key: KeyAction.Kana, action: Int) {
         if (key.tap.code < ASCII_END) return letter(key.typed(action))
         var typed = key.typed(action)
-        if (shiftOnce) {
+        if (shift.active) {
             typed = key.held
-            shiftOnce = false
-            host.showShift(false)
+            showingShift(shift::release)
         }
         val mark = JisKana.asciiMark(typed)
         when {
@@ -251,6 +275,7 @@ class InputController(
             return
         }
         if (ascii == COMMAND_GUIDE && enteredCommands()) return
+        if (!engine().composing() && steppedOver(pairs.closingsTypedBy(ascii))) return
         val drained = if (whole) composer.drain() else ""
         engine().writePunctuationAssist(
             smart = policy == TextPolicy.FULL && smartPunctuationWanted(),
@@ -288,7 +313,37 @@ class InputController(
         if (text == COMMAND_GUIDE.toString() && editor.policy != TextPolicy.LITERAL && enteredCommands()) return
         val mark = chineseKeyboardMark(text)
         if (mark != null) return punctuation(mark)
-        commit(if (editor.policy == TextPolicy.LITERAL) text else engine().keyedText(text))
+        symbol(if (editor.policy == TextPolicy.LITERAL) text else engine().keyedText(text))
+    }
+
+    fun symbol(text: String) {
+        if (!pairsHere()) return commit(text)
+        if (!engine().composing() && steppedOver(listOf(text))) return
+        val drawn = pairs.drawnPair(text)
+        val opening = drawn?.first ?: text
+        val closing = drawn?.second ?: pairs.closingFor(text, editor.textBefore(1)) ?: return commit(text)
+        val selected = editor.selected()
+        if (selected.isNotEmpty()) return commit(opening + selected + closing)
+        if (editor.textAfter(1) == null) return commit(text)
+        disarm()
+        val composing = engine().composing()
+        val prefix = composer.drain()
+        editor.commitPair(spaced(prefix) + opening, closing)
+        pairs.opened(closing)
+        recording = true
+        written()
+        refreshAfterDrain(composing, prefix)
+    }
+
+    private fun pairsHere(): Boolean = pairingWanted() && editor.policy != TextPolicy.LITERAL
+
+    private fun steppedOver(closings: List<String>): Boolean {
+        if (!pairsHere() || !pairs.steps(closings, editor.textAfter(1))) return false
+        disarm()
+        editor.stepOver()
+        engine().forgetPunctuationPairs()
+        written()
+        return true
     }
 
     private fun chineseKeyboardMark(text: String): Char? {
@@ -300,7 +355,7 @@ class InputController(
 
     fun picked(text: String) {
         if (text.singleOrNull()?.let(::endsAddressSpelling) == true) return
-        if (!offered(text)) commit(text)
+        if (!offered(text)) symbol(text)
     }
 
     fun swiped(swipe: KeyAction.Swiped, modeCode: Char?) {
@@ -328,6 +383,7 @@ class InputController(
     fun commit(text: String?) {
         if (text.isNullOrEmpty()) return
         disarm()
+        doubleSpace.forget()
         val composing = engine().composing()
         val prefix = composer.drain()
         editor.commit(spaced(prefix) + text)
@@ -338,6 +394,7 @@ class InputController(
     fun paste(text: String) {
         if (text.isEmpty()) return
         disarm()
+        doubleSpace.forget()
         val composing = engine().composing()
         val prefix = composer.drain()
         editor.paste(spaced(prefix), text)
@@ -384,6 +441,26 @@ class InputController(
     }
 
     fun space() {
+        val period = periodMark()
+        if (period != null && !engine().composing() && doubleSpace.replace(period)) {
+            engine().interruptPunctuation()
+            written()
+            return
+        }
+        typeSpace()
+        if (period != null) doubleSpace.spaced() else doubleSpace.forget()
+    }
+
+    private fun periodMark(): String? {
+        if (!settings.read(SettingKeys.AndroidDoubleSpacePeriod) || editor.policy != TextPolicy.FULL) return null
+        return when (languages.mode) {
+            MsimeEngine.MODE_CHINESE -> if (settings.showsChinesePunctuation()) "。" else ". "
+            MsimeEngine.MODE_ENGLISH -> ". "
+            else -> null
+        }
+    }
+
+    private fun typeSpace() {
         if (engine().composing()) {
             commitFromEngine(engine().spaceChoosing { recordSelection(0) })
             host.refresh()
@@ -422,7 +499,8 @@ class InputController(
     fun delete(action: Int) {
         if (closed) return
         if (!engine().composing()) {
-            if (action != KeyboardLayouts.ACTION_SWIPE_LEFT) erase()
+            if (action == KeyboardLayouts.ACTION_SWIPE_LEFT) return
+            if (doubleSpace.undo()) written() else erase()
             return
         }
         if (action == KeyboardLayouts.ACTION_SWIPE_LEFT) {
@@ -455,12 +533,15 @@ class InputController(
         return wiped
     }
 
+    fun canRecover(cleared: Cleared): Boolean = !closed && !engine().composing() &&
+        (cleared !is Cleared.Text || editor.stillWhereCleared(cleared))
+
     fun recover(cleared: Cleared): Boolean {
-        if (closed || engine().composing()) return false
+        if (!canRecover(cleared)) return false
         forgetTyping()
         when (cleared) {
             is Cleared.Text -> {
-                if (!editor.stillWhereCleared(cleared) || !editor.putBack(cleared)) return false
+                if (!editor.putBack(cleared)) return false
                 cleared.spelling?.let(::spellAgain)
             }
 
@@ -491,10 +572,22 @@ class InputController(
 
     private fun erase() {
         forgetTyping()
-        val before = if (editor.deleteCharacter()) editor.textBefore(PAIR_CONTEXT) else null
+        val opening = emptyPairOpening()
+        val deleted = if (opening > 0) {
+            editor.deleteAround(opening, opening)
+            true
+        } else {
+            editor.deleteCharacter()
+        }
+        val before = if (deleted) editor.textBefore(PAIR_CONTEXT) else null
         if (before == null) return forgetRecords()
         engine().punctuationDeleted(before)
         written()
+    }
+
+    private fun emptyPairOpening(): Int {
+        if (!pairsHere() || editor.selected().isNotEmpty()) return 0
+        return pairs.emptyAround(editor.textBefore(2), editor.textAfter(1))
     }
 
     fun retype(): Boolean {
@@ -551,15 +644,30 @@ class InputController(
             if (edit.replaces.isNotEmpty()) editor.deleteBefore(edit.replaces.length)
             val insert = drained + edit.insert
             val text = if (composing || drained.isNotEmpty()) spaced(insert) else insert
-            if (edit.closing.isNotEmpty()) {
-                editor.commitPair(text, edit.closing)
-            } else if (text.isNotEmpty()) {
-                editor.commit(text)
-            }
+            write(text, closingOf(edit, text))
         }
         recording = true
         written()
         if (composing) host.refresh()
+    }
+
+    private fun closingOf(edit: PunctuationEdit, text: String): String {
+        if (edit.closing.isNotEmpty()) return edit.closing
+        if (!pairsHere() || edit.replaces.isNotEmpty() || text.isEmpty()) return ""
+        if (editor.textAfter(1) == null) return ""
+        return pairs.closingFor(text, editor.textBefore(1)).orEmpty()
+    }
+
+    private fun write(text: String, closing: String) {
+        val selected = if (closing.isEmpty()) "" else editor.selected()
+        if (selected.isNotEmpty()) {
+            editor.commit(text + selected + closing)
+        } else if (closing.isNotEmpty()) {
+            editor.commitPair(text, closing)
+            pairs.opened(closing)
+        } else if (text.isNotEmpty()) {
+            editor.commit(text)
+        }
     }
 
     private fun smartPunctuationWanted(): Boolean = settings.read(SettingKeys.InputSmartPunctuation)
@@ -627,6 +735,7 @@ class InputController(
         recording = false
         watch.clear()
         forgetTyping()
+        pairs.forget()
         engine().forgetPunctuationPairs()
     }
 
