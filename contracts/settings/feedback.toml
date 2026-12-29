@@ -105,8 +105,8 @@ section_en = "Key feedback"
 order = 40
 labels = ["跟随系统", "开启", "关闭"]
 labels_en = ["Follow system", "On", "Off"]
-synonyms = ["声音"]
-synonyms_en = ["sound"]
+synonyms = ["声音", "音色"]
+synonyms_en = ["sound", "tone"]
 level = "basic"
 
 [[setting]]
@@ -163,6 +163,26 @@ labels = ["关闭", "向下滑动", "向上滑动"]
 labels_en = ["Off", "Swipe down", "Swipe up"]
 synonyms = ["角标"]
 synonyms_en = ["corner symbols"]
+level = "basic"
+
+[[setting]]
+key = "android.symbol_number_keys"
+storage = "android.symbol_number_keys"
+type = "enum"
+default = "separate"
+values = ["separate", "combined"]
+scope = "app"
+secret = false
+title = "符号和数字键"
+title_en = "Symbol and number keys"
+page = "keyboard"
+section = "按键与手势"
+section_en = "Keys and gestures"
+order = 95
+labels = ["分开", "合在一起"]
+labels_en = ["Separate", "Combined"]
+synonyms = ["123", "符号键", "数字键盘"]
+synonyms_en = ["symbols", "numbers"]
 level = "basic"
 
 [[setting]]

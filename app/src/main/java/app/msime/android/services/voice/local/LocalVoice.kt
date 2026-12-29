@@ -46,7 +46,7 @@ class LocalVoice(
 
     private fun files(model: LocalAsrModel): Pair<File, File?>? {
         val directory = installed.directory(model.id) ?: return null
-        if (model.kind == ModelKind.STREAMING) return directory to null
+        if (!model.needsDetector) return directory to null
         val detector = installed.directory(SPEECH_DETECTOR) ?: return null
         return directory to File(detector, SPEECH_DETECTOR_FILE)
     }
