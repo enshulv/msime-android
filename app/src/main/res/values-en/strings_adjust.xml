@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tool_keyboards">Keyboards</string>
+    <string name="tool_resize">Resize</string>
+    <string name="chrome_keyboards_hint">Change layout or scheme</string>
+    <string name="chrome_resize_hint">Drag to resize</string>
+    <string name="keyboard_current">%1$s, current</string>
+    <string name="adjust_height">Keyboard height</string>
+    <string name="adjust_lift">Raise from the bottom</string>
+    <string name="adjust_taller">Taller</string>
+    <string name="adjust_shorter">Shorter</string>
+    <string name="adjust_composing">Finish or clear what you are typing before resizing</string>
+    <string name="slider_end_none">None</string>
+    <string name="slider_lift_none">Not raised</string>
+    <string name="slider_lift">Raised %1$d dp</string>
+</resources>
