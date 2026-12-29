@@ -70,6 +70,7 @@ class KeyDispatch(
         val ownHold = if (held) holdFunction(key) else null
         if (held && ownHold == null) gesture = KeyboardLayouts.ACTION_TAP
         input.keyDown(pressed, gesture)
+        if (!leavesUndo(pressed)) recovery.take()
         features.softKey()
         if (ownHold != null) {
             holdingSpace = pressed == KeyAction.Space
@@ -125,6 +126,15 @@ class KeyDispatch(
         }
     }
 
+    private fun leavesUndo(pressed: KeyAction): Boolean = when (pressed) {
+        KeyAction.Shift -> true
+        KeyAction.Delete -> nothingToDelete()
+        else -> false
+    }
+
+    private fun nothingToDelete(): Boolean =
+        recovery.offered != null && engine()?.composing() == false && !input.canClear(false)
+
     override fun onRepeat(key: KeyboardLayouts.Key): Boolean {
         val composed = engine()?.composing() == true
         onKey(key, KeyboardLayouts.ACTION_TAP)
@@ -140,24 +150,24 @@ class KeyDispatch(
         val earlier = recovery.take()
         hardware.softKey()
         features.softKey()
+        val cursorBefore = recovery.cursorNow()
         val wiped = input.clear(spellingOnly)
         if (!wiped.emptied) service.toast(service.getString(R.string.clear_all_incomplete))
         screen.followExpanded()
-        wiped.removed?.let { recovery.keep(it.following(earlier)) }
+        wiped.removed?.let { recovery.keep(it.following(earlier), cursorBefore) }
     }
 
-    override fun canRecover(): Boolean = recovery.available
+    override fun canRecover(): Boolean = engine() != null && ready() && recovery.offered?.let(input::canRecover) == true
 
-    override fun onRecover(): Boolean {
-        if (engine() == null || !ready()) return false
-        val cleared = recovery.offered ?: return false
+    override fun onRecover() {
+        if (engine() == null || !ready()) return
+        val cleared = recovery.offered ?: return
         hardware.softKey()
         if (input.recover(cleared)) {
             recovery.take()
             features.softKey()
             screen.followExpanded()
         }
-        return true
     }
 
     override fun onHoldReleased(key: KeyboardLayouts.Key, cancelled: Boolean): Boolean {
@@ -190,6 +200,7 @@ class KeyDispatch(
     override fun onExpand() = screen.expand()
 
     override fun onBackspace() {
+        if (!nothingToDelete()) recovery.take()
         features.softKey()
         if (panels.backspace()) return
         input.delete(KeyboardLayouts.ACTION_TAP)

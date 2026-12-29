@@ -53,7 +53,7 @@
     <string name="voice_endpoint_missing">接口地址为空</string>
     <string name="voice_local_load_failed">本地识别模型加载失败，请重新下载模型</string>
     <string name="voice_local_failed">本地识别出错，请重试</string>
-    <string name="voice_local_unavailable">本地识别模型未安装，请下载模型或选择语音服务商</string>
+    <string name="voice_local_unavailable">语音识别模型还没下载</string>
     <string name="voice_finish_composing">先完成当前输入</string>
     <string name="voice_capture_failed">录音中断，请重试</string>
     <string name="voice_mic_busy">麦克风被占用</string>
@@ -160,5 +160,7 @@
     <string name="clear_on_release">松手清空</string>
     <string name="clear_action">清空</string>
     <string name="clear_all_incomplete">没能全部清空</string>
-    <string name="clear_recover_hint">下滑删除键可找回</string>
+    <string name="undo_by_sliding">下滑撤回</string>
+    <string name="undo_on_release">松手撤回</string>
+    <string name="clear_undo_spoken">已清空，下滑删除键可撤回</string>
 </resources>
