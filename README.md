@@ -217,7 +217,11 @@ NDK 构建由 `app/src/main/cpp/CMakeLists.txt` 驱动：引擎按 `engine/CMake
 本地语音识别用的 sherpa-onnx 由 Gradle 按固定版本下载并校验。
 
 试用包（`assembleTrial`）和 `release` 同一套配置，不可调试，只在应用编号后缀 `.dev`、名字、图标和签名上不同，只带 `arm64-v8a`，
-产物在 `app/build/outputs/apk/trial/`。
+产物在 `app/build/outputs/apk/trial/`。要按时间自动取版本号并连校验值一起取出来：
+
+```bash
+bash tools/trial_apk.sh <输出目录>   # 出 APK 与 .sha256
+```
 
 设了下面四个环境变量时用它们签名，没设就出未签名包：`MSIME_SIGNING_STORE`（钥匙文件）、
 `MSIME_SIGNING_STORE_PASSWORD`、`MSIME_SIGNING_KEY_ALIAS`、`MSIME_SIGNING_KEY_PASSWORD`。
