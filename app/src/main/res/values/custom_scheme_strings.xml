@@ -43,14 +43,18 @@
     <string name="custom_table_shuangpin">双拼辅助码用</string>
     <string name="custom_table_missing">文件不见了，现在按蓝天小雨点</string>
     <string name="custom_table_format">txt、yaml、yml，一行一个「字=码」</string>
+    <string name="custom_table_withdrawn">「%1$s」码表不再随应用提供，现在没有辅助码。点这里换一套，或导入 %2$s</string>
+    <string name="custom_table_delete_used_none">%1$s 正在使用，删除后没有辅助码。删除？</string>
+    <string-array name="custom_withdrawn_tables">
+        <item>首右 Plus</item>
+        <item>拼音加加</item>
+    </string-array>
     <string name="custom_table_delete_used">%1$s 正在使用，删除后回到蓝天小雨点。删除？</string>
     <string-array name="custom_builtin_tables">
         <item>自然码</item>
         <item>小鹤</item>
         <item>蓝天小雨点</item>
         <item>首右 2.0</item>
-        <item>首右 Plus</item>
-        <item>拼音加加</item>
     </string-array>
     <item name="custom_layout_text" type="id" />
     <string name="custom_layout_in_use">自定义：%1$s</string>

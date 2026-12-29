@@ -21,6 +21,7 @@ import androidx.appcompat.app.AlertDialog
 import app.msime.android.R
 import app.msime.android.neural.NEURAL_MODEL
 import app.msime.android.neural.NEURAL_MODEL_FILE
+import app.msime.android.settings.SecretKeys
 import app.msime.android.settings.SettingCatalog
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingNeeds
@@ -206,6 +207,15 @@ class SettingNeedsTest {
             Case(SettingKeys.AndroidKeyBorderStroke.KEY, emptyMap(), "按键边框", mapOf(on(border))),
             Case(vibration, emptyMap(), "按键震动时长", mapOf(SettingKeys.AndroidVibrateMs.KEY to 20)),
             Case(vibration, emptyMap(), "长按震动时长", mapOf(SettingKeys.AndroidVibrateLongMs.KEY to 20)),
+            Case("voice_input.asr_token_groq", emptyMap(), "识别服务商", mapOf(provider to "groq"), hidden = true),
+            Case(SecretKeys.VoiceInputAsrAppKey.KEY, emptyMap(), "识别服务商", mapOf(provider to "doubao"), hidden = true),
+            Case(
+                "voice_input.polish_token_groq",
+                mapOf(SettingKeys.VoiceInputPolishProvider.KEY to "groq"),
+                "文本润色",
+                mapOf(on(SettingKeys.VoiceInputPolishText.KEY), SettingKeys.VoiceInputPolishProvider.KEY to "groq"),
+                hidden = true
+            ),
             Case(language, emptyMap(), "自动判断语言", mapOf(provider to "openai")),
             Case(language, mapOf(provider to "siliconflow"), "自动判断语言", mapOf(provider to "groq")),
             Case(language, mapOf(provider to "doubao"), "自动判断语言", mapOf(provider to "zhipu")),
