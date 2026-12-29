@@ -36,6 +36,8 @@ class KeyboardLayoutsTest {
         KeyAction.Language -> "lang"
         KeyAction.Symbols -> "symbols"
         KeyAction.NumberPage -> "numbers"
+        KeyAction.NumberGrid -> "number-grid"
+        KeyAction.SymbolLock -> "symbol-lock"
         KeyAction.Retype -> "retype"
     }
 

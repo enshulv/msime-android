@@ -8,6 +8,8 @@ import android.graphics.RectF
 import android.os.Looper
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
 import app.msime.android.R
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayouts
@@ -23,7 +25,9 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h800dp-mdpi")
 class SpaceHoldTest {
-    private fun ServiceHarness.holdSpace() {
+    private fun ServiceHarness.holdSpace() = touch(KeyAction.Space, held = true)
+
+    private fun ServiceHarness.touch(wanted: KeyAction, held: Boolean = false) {
         val keyboard = keyboardView
         keyboard.measure(
             View.MeasureSpec.makeMeasureSpec(411, View.MeasureSpec.EXACTLY),
@@ -33,14 +37,14 @@ class SpaceHoldTest {
         fun field(name: String) =
             KeyboardView::class.java.getDeclaredField(name).also { it.isAccessible = true }.get(keyboard) as List<*>
         val rows = field("rows").map { it as List<*> }
-        val row = rows.indexOfFirst { line -> line.any { (it as KeyboardLayouts.Key).action == KeyAction.Space } }
-        val column = rows[row].indexOfFirst { (it as KeyboardLayouts.Key).action == KeyAction.Space }
+        val row = rows.indexOfFirst { line -> line.any { (it as KeyboardLayouts.Key).action == wanted } }
+        val column = rows[row].indexOfFirst { (it as KeyboardLayouts.Key).action == wanted }
         val cell = (field("keyRects")[row] as List<*>)[column] as RectF
         for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
             val event = MotionEvent.obtain(0, 0, action, cell.centerX(), cell.centerY(), 0)
             keyboard.onTouchEvent(event)
             event.recycle()
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1000))
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(if (held) 1000 else 50))
         }
     }
 
@@ -61,14 +65,48 @@ class SpaceHoldTest {
         assertEquals(listOf(first), harness.committed)
     }
 
+    private fun ServiceHarness.says(text: String): Boolean {
+        fun found(view: View): Boolean {
+            if (view.visibility != View.VISIBLE) return false
+            if (view is TextView && view.text.toString() == text) return true
+            return view is ViewGroup && (0 until view.childCount).any { found(view.getChildAt(it)) }
+        }
+        return found(rootView)
+    }
+
+    @Test
+    fun theVoiceHintStaysAfterTheSpaceAndTheNextKeyClosesItAndStillWorks() {
+        val hint = application.getString(R.string.voice_not_set_up)
+        val keys = listOf(
+            KeyAction.Letter('n'),
+            KeyAction.Punctuation(','),
+            KeyAction.Space,
+            KeyAction.Delete,
+            KeyAction.Enter
+        )
+        for (key in keys) {
+            val harness = ServiceHarness()
+            harness.holdSpace()
+            assertEquals("$key", true, harness.says(hint))
+            assertEquals("$key", listOf(" "), harness.committed)
+            val before = harness.edits.toList()
+
+            harness.touch(key)
+
+            assertEquals("$key", false, harness.says(hint))
+            val typed = if (key is KeyAction.Letter) harness.engine.composing() else harness.edits != before
+            assertEquals("$key", true, typed)
+        }
+    }
+
     @Test
     fun theFunctionMenuCanStillHideTheKeyboard() {
         val harness = ServiceHarness()
         harness.openMenuPanel()
         val texts = mutableListOf<String>()
         fun walk(view: View) {
-            if (view is android.widget.TextView) texts.add(view.text.toString())
-            if (view is android.view.ViewGroup) for (i in 0 until view.childCount) walk(view.getChildAt(i))
+            if (view is TextView) texts.add(view.text.toString())
+            if (view is ViewGroup) for (i in 0 until view.childCount) walk(view.getChildAt(i))
         }
         walk(harness.menuPanel)
         for (label in listOf(

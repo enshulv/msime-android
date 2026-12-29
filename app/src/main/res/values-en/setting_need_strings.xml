@@ -37,4 +37,5 @@
     <string name="need_wubi_mixed">With %1$s off the fifth code always commits. Available once it is on</string>
     <string name="note_skin_one_side">One of the light and dark keyboards uses a custom skin. This only affects the one with a built-in theme</string>
     <string name="need_any_helpcode">Available once %1$s, %2$s or %3$s is on</string>
+    <string name="need_voice_provider">Needed when this service is chosen in %1$s</string>
 </resources>

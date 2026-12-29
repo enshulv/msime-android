@@ -129,8 +129,35 @@ class VoiceHostTest {
         host.holdSpace()
         assertTrue(host.hearingSpace)
 
-        host.releaseSpace(cancelled = false)
+        assertTrue(host.releaseSpace(cancelled = false))
         assertFalse(host.hearingSpace)
+    }
+
+    @Test
+    fun holdingSpaceWithTheMicrophoneTakenElsewhereSaysSoAndStillTypesTheSpace() {
+        switchOn()
+        allowMicrophone()
+        recorder.broken = true
+        startTyping()
+
+        host.holdSpace()
+
+        assertFalse(host.hearingSpace)
+        assertTrue(visibleText().toString(), application.getString(R.string.voice_capture_failed) in visibleText())
+        assertFalse(host.releaseSpace(cancelled = false))
+    }
+
+    @Test
+    fun aKeyDuringARecordingFromSpaceLeavesTheRecordingAlone() {
+        switchOn()
+        allowMicrophone()
+        startTyping()
+        host.holdSpace()
+
+        host.softKey()
+
+        assertTrue(host.hearingSpace)
+        assertTrue(host.releaseSpace(cancelled = false))
     }
 
     @Test
@@ -180,6 +207,7 @@ class VoiceHostTest {
         startTyping()
         assertNull(shadowOf(application).peekNextStartedActivity())
         microphone().performClick()
+        descendants(root).filterIsInstance<TextView>().first { it.text.toString() == "允许录音" }.performClick()
         assertEquals(
             "app.msime.android.home.MicPermissionActivity",
             shadowOf(application).nextStartedActivity.component?.className
