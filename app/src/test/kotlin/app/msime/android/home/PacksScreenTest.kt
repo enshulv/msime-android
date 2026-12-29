@@ -14,6 +14,7 @@ import app.msime.android.packs.phraseManifest
 import app.msime.android.packs.symbolManifest
 import app.msime.android.packs.writeZip
 import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.SettingsActivity
 import app.msime.android.settings.SettingsStore
 import java.io.File
 import java.util.concurrent.CountDownLatch
@@ -101,22 +102,17 @@ class PacksScreenTest {
     }
 
     @Test
-    fun aKeySoundPackIsChosenFromOneListWithTheBuiltInOnes() {
-        val settings = SettingsStore(RuntimeEnvironment.getApplication())
-        settings.setInt(SettingKeys.AndroidSoundMode.STORAGE, SettingsStore.FEEDBACK_DISABLED)
+    fun theKeySoundRowNamesTheChoiceAndOpensWhereItIsMade() {
+        PackStore.at(filesDir).setEnabled(PackKind.SOUND, "msime-typewriter", true)
         val activity = page()
-        assertTrue(activity.screen().toString(), "系统按键音" in activity.screen())
+        assertTrue(activity.screen().toString(), "打字机" in activity.screen())
 
         activity.tap("按键音效")
-        choose("打字机")
 
-        assertEquals("msime-typewriter", PackStore.at(filesDir).chosenSound())
-        assertEquals(SettingsStore.FEEDBACK_ENABLED, settings.soundMode())
-
-        activity.tap("按键音效")
-        choose("系统按键音")
-
-        assertNull(PackStore.at(filesDir).chosenSound())
+        val opened = requireNotNull(shadowOf(activity).nextStartedActivity)
+        assertEquals("KEYBOARD", opened.getStringExtra(SettingsActivity.EXTRA_PAGE))
+        assertEquals(SettingKeys.AndroidSoundMode.KEY, opened.getStringExtra(SettingsActivity.EXTRA_ANCHOR))
+        assertNull(dialog())
     }
 
     @Test
