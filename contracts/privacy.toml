@@ -175,6 +175,11 @@ functions = ["accept", "forget"]
 why = "使用者同意过的联网去向"
 
 [[exempt]]
+file = "settings/NineKeyMarks"
+functions = ["write", "restore"]
+why = "设置页里用户给九宫格左侧选的符号"
+
+[[exempt]]
 file = "settings/SettingsActivity"
 functions = ["<顶层>"]
 why = "设置页写设置项"

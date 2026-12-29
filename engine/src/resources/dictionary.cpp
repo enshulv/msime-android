@@ -42,6 +42,7 @@ bool lowercase_letters(std::string_view code) {
 bool Dictionary::load(const std::string &path) {
     name_ = path.substr(path.find_last_of("/\\") + 1);
     ++revision_;
+    ++contents_;
     items_.clear();
     by_key_.clear();
     by_jp_.clear();

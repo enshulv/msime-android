@@ -57,11 +57,13 @@
 | `ai_assistant.token_zhipu` |  |  | AI 密钥：zhipu |  |
 | `aliyun_mt.secret_id` |  |  | 阿里云 AccessKey ID | [translation](features/translation.md) |
 | `aliyun_mt.secret_key` |  |  | 阿里云 AccessKey Secret | [upgrade](features/upgrade.md) |
+| `android.auto_capitalize` | 关 |  | 首字母自动大写 | [english](features/english.md) |
 | `android.candidate_bar_height` | 100 | 80 到 200 | 候选条高度 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.candidate_swipe_paging` | 开 |  | 滑动候选条翻页 | [android-shell](features/android-shell.md) |
 | `android.chinese_punctuation` | 开 |  | 中文标点 | [punctuation](features/punctuation.md) |
 | `android.clipboard_limit` | 50 | 50, 100, 200, 500, 1000 | 剪贴板历史容量 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.clipboard_offer` | 开 |  | 显示刚复制的内容 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `android.double_space_period` | 关 |  | 双击空格输入句号 | [punctuation](features/punctuation.md) |
 | `android.engine_scheme` | quanpin | quanpin, shuangpin, ninekey, wubi, zhuyin | 引擎输入方案 |  |
 | `android.expanded_grid_columns` | 4 | 3 到 6 | 展开候选列数 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.full_width` | 关 |  | 全角字符 | [text-output](features/text-output.md) |
@@ -91,6 +93,7 @@
 | `android.learning` | 开 |  | 记住常用词 | [learning](features/learning.md) |
 | `android.long_press_delay` | 300 | 100 到 700 | 长按延迟 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.nine_key_english` | 开 |  | 九键英文 | [english](features/english.md) |
+| `android.nine_key_marks` | 空 |  | 九宫格左侧符号 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.nine_key_precise` | 关 |  | 九键精确拼写 | [nine-key](features/nine-key.md) |
 | `android.one_handed` | off | off, left, right | 单手模式 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.pinyin_swipe_symbols` | 空 |  | 拼音键盘自定义滑动符号 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |

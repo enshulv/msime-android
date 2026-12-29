@@ -7,6 +7,7 @@ package app.msime.android.ime
 import android.os.SystemClock
 import android.text.InputType
 import android.view.KeyEvent
+import android.view.ViewConfiguration
 import android.view.inputmethod.EditorInfo
 import app.msime.android.core.MsimeEngine
 import app.msime.android.engine.Departure
@@ -35,6 +36,7 @@ import app.msime.android.keyboard.KeyboardLayouts
 import app.msime.android.keyboard.Landing
 import app.msime.android.keyboard.halfWidthOf
 import app.msime.android.privacy.PrivacyGate
+import app.msime.android.settings.NineKeyMarks
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.read
@@ -43,6 +45,7 @@ private const val AMOUNT_KEY = '$'
 private const val ASCII_END = 128
 private val VISIBLE_ASCII = '!'..'~'
 private const val COMMAND_GUIDE = '/'
+private const val DOUBLE_SPACE_TAPS = 2L
 
 class InputController(
     private val engine: () -> MsimeEngine,
@@ -68,13 +71,20 @@ class InputController(
         fun committed(text: String)
     }
 
-    var shiftOnce = false
-        private set
+    private val shift = ShiftState(settings::keepUppercase, ::wantsCapital)
+
+    val shiftOnce: Boolean get() = shift.active
+
+    private val doubleSpace = DoubleSpacePeriod(
+        editor,
+        SystemClock::uptimeMillis,
+        ViewConfiguration.getDoubleTapTimeout() * DOUBLE_SPACE_TAPS
+    )
 
     var onKeyLimit: () -> Unit = {}
 
     val gridKeyboard: KeyboardFeature by lazy {
-        GridKeyboard(engine, this) { languages.mode == MsimeEngine.MODE_CHINESE }
+        GridKeyboard(engine, this, NineKeyMarks(settings)::read) { languages.mode == MsimeEngine.MODE_CHINESE }
     }
 
     private val watch = CursorWatch()
@@ -84,18 +94,25 @@ class InputController(
     private val composer = Composer({ engine().composing() }) { engine().leave(Departure.TEXT_INSERTED).text }
 
     override fun inputStarted(info: EditorInfo?, restarting: Boolean) {
-        if (!closed && !restarting) forgetRecords()
+        if (closed || restarting) return
+        forgetRecords()
+        shift.newField()
+        doubleSpace.forget()
     }
 
     override fun inputViewFinished() {
         if (closed) return
         leaveSpelling()
         forgetRecords()
+        doubleSpace.forget()
         records.flush()
     }
 
+    override fun viewUpdated() = followShift()
+
     override fun selectionChanged(start: Int, end: Int, composingStart: Int, composingEnd: Int) {
         if (closed) return
+        followShift()
         if (!engine().composing()) {
             when {
                 watch.selects(start, end) -> forgetTyping()
@@ -124,6 +141,7 @@ class InputController(
     fun keyDown(key: KeyAction, gesture: Int) {
         val continues = KeyboardLayouts.isSpaceTap(key, gesture) || KeyboardLayouts.isMarkTap(key, gesture)
         if (!continues) disarm()
+        if (!KeyboardLayouts.isSpaceTap(key, gesture) && key != KeyAction.Delete) doubleSpace.forget()
     }
 
     fun disarm() {
@@ -131,20 +149,26 @@ class InputController(
     }
 
     fun toggleShift() {
-        shiftOnce = !shiftOnce
-        host.showShift(shiftOnce)
+        shift.toggle()
+        host.showShift(shift.active)
     }
+
+    fun followShift() = showingShift(shift::follow)
+
+    private fun showingShift(change: () -> Unit) {
+        val before = shift.active
+        change()
+        if (shift.active != before) host.showShift(shift.active)
+    }
+
+    private fun wantsCapital(): Boolean = !closed && settings.read(SettingKeys.AndroidAutoCapitalize) &&
+        languages.mode == MsimeEngine.MODE_ENGLISH && editor.wantsCapital(engine().composing())
 
     fun letter(letter: Char, touched: Landing? = null) {
         records.letterKey()
         var typed = letter
-        if (shiftOnce) {
-            typed = typed.uppercaseChar()
-            if (!settings.keepUppercase()) {
-                shiftOnce = false
-                host.showShift(false)
-            }
-        }
+        followShift()
+        showingShift { if (shift.take()) typed = typed.uppercaseChar() }
         if (languages.direct || (languages.mode == MsimeEngine.MODE_CHINESE && host.pinyinMissing)) {
             commit(typed.toString())
         } else {
@@ -156,10 +180,9 @@ class InputController(
     fun kana(key: KeyAction.Kana, action: Int) {
         if (key.tap.code < ASCII_END) return letter(key.typed(action))
         var typed = key.typed(action)
-        if (shiftOnce) {
+        if (shift.active) {
             typed = key.held
-            shiftOnce = false
-            host.showShift(false)
+            showingShift(shift::release)
         }
         val mark = JisKana.asciiMark(typed)
         when {
@@ -328,6 +351,7 @@ class InputController(
     fun commit(text: String?) {
         if (text.isNullOrEmpty()) return
         disarm()
+        doubleSpace.forget()
         val composing = engine().composing()
         val prefix = composer.drain()
         editor.commit(spaced(prefix) + text)
@@ -338,6 +362,7 @@ class InputController(
     fun paste(text: String) {
         if (text.isEmpty()) return
         disarm()
+        doubleSpace.forget()
         val composing = engine().composing()
         val prefix = composer.drain()
         editor.paste(spaced(prefix), text)
@@ -384,6 +409,26 @@ class InputController(
     }
 
     fun space() {
+        val period = periodMark()
+        if (period != null && !engine().composing() && doubleSpace.replace(period)) {
+            engine().interruptPunctuation()
+            written()
+            return
+        }
+        typeSpace()
+        if (period != null) doubleSpace.spaced() else doubleSpace.forget()
+    }
+
+    private fun periodMark(): String? {
+        if (!settings.read(SettingKeys.AndroidDoubleSpacePeriod) || editor.policy != TextPolicy.FULL) return null
+        return when (languages.mode) {
+            MsimeEngine.MODE_CHINESE -> if (settings.showsChinesePunctuation()) "。" else ". "
+            MsimeEngine.MODE_ENGLISH -> ". "
+            else -> null
+        }
+    }
+
+    private fun typeSpace() {
         if (engine().composing()) {
             commitFromEngine(engine().spaceChoosing { recordSelection(0) })
             host.refresh()
@@ -422,7 +467,8 @@ class InputController(
     fun delete(action: Int) {
         if (closed) return
         if (!engine().composing()) {
-            if (action != KeyboardLayouts.ACTION_SWIPE_LEFT) erase()
+            if (action == KeyboardLayouts.ACTION_SWIPE_LEFT) return
+            if (doubleSpace.undo()) written() else erase()
             return
         }
         if (action == KeyboardLayouts.ACTION_SWIPE_LEFT) {
