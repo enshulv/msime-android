@@ -9,6 +9,8 @@ fun VoiceStatus.text(words: (Int) -> String, rejected: (VoiceStatus.Rejected) ->
 }
 
 fun problemText(problem: VoiceProblem): Int = when (problem) {
+    VoiceProblem.NOT_SET_UP -> R.string.voice_not_set_up
+    VoiceProblem.PERMISSION_MISSING -> R.string.voice_permission_missing
     VoiceProblem.CLOUD_BLOCKED -> R.string.voice_cloud_blocked
     VoiceProblem.NEEDS_CONSENT -> R.string.consent_needed
     VoiceProblem.TOKEN_MISSING -> R.string.voice_token_missing

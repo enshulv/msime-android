@@ -42,6 +42,8 @@ class CustomSchemeChoice(private val settings: SettingsStore) {
         settings.setString(storage, schema)
     }
 
+    fun tableName(use: HelpcodeUse): String = table(use).let { if (it in WITHDRAWN_TABLES) PREFIX + it else it }
+
     fun forgetTable(name: String) {
         HelpcodeUse.values()
             .filter { table(it) == PREFIX + name }
@@ -51,5 +53,6 @@ class CustomSchemeChoice(private val settings: SettingsStore) {
     companion object {
         const val PREFIX = "custom/"
         const val FALLBACK_TABLE = "lantian"
+        val WITHDRAWN_TABLES = listOf("shouyouplus", "jiajia")
     }
 }
