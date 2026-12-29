@@ -24,7 +24,10 @@ class PunctuationLockToolbarTest {
 
     private fun ServiceHarness.button(name: String): View {
         val root = rootView
-        return root.findViewById<ToolbarView>(R.id.toolbar).all().first { it.contentDescription == name }
+        return root.findViewById<ToolbarView>(R.id.toolbar).all().first {
+            it.contentDescription?.toString()?.substringBefore('，') ==
+                name
+        }
     }
 
     @Test
