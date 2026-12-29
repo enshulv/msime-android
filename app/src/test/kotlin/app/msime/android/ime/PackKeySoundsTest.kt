@@ -4,6 +4,8 @@ import app.msime.android.keyboard.SoundEffect
 import app.msime.android.packs.BUILT_IN_SOUNDS
 import app.msime.android.packs.PackKind
 import app.msime.android.packs.PackStore
+import app.msime.android.packs.SampleFile
+import app.msime.android.packs.SamplePool
 import app.msime.android.packs.manifest
 import app.msime.android.packs.wave
 import java.io.File
