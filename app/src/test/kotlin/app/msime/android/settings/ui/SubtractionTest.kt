@@ -22,7 +22,8 @@ private const val LICENCE_STATEMENT = "水杉输入法（msime-android）以 GPL
     "源代码：https://github.com/metasequoiaime/msime-android\n\n" +
     "界面与交互参考/改编自 fcitx5-android（LGPL-2.1-or-later，Copyright 2021-2026 Fcitx5 for Android Contributors），" +
     "仅使用其 Android 壳层设计；本项目对改编文件的改动按 GPL-3.0-only 发布。\n\n" +
-    "输入引擎用 C++ 编写，算法移植自 MSIME-Windows 与 msime（GPL-3.0）。\n\n详见仓库 LICENSE 与 NOTICE.md。"
+    "输入引擎用 C++ 编写，算法移植自 MSIME-Windows（GPL-3.0）与 msime。移植自 msime 引擎的部分在上游按 MPL-2.0 发布" +
+    "（没有附加 Exhibit B），随本应用按 GPL-3.0 分发。\n\n详见仓库 LICENSE 与 NOTICE.md。"
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN")

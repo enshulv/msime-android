@@ -10,7 +10,7 @@
 
 ## 理由
 
-引擎移植自 MSIME-Windows 与 msime 两个按 GPL-3.0 发布的仓库，随包数据里也有按 GPL-3.0 发布的部分。LGPL-2.1 第 3 条允许把 LGPL 代码按 GPL 分发，所以改编自 fcitx5-android 的部分可以和它们一起按 GPL-3.0 分发。
+引擎移植自 MSIME-Windows（GPL-3.0）与 msime（仓库 GPL-3.0-only，引擎目录 `crates/engine` 为 MPL-2.0）。该目录没有附加 Exhibit B，依 MPL-2.0 第 3.3 节可以并入 GPL-3.0 分发，这些部分同时仍可按 MPL-2.0 取得。随包数据里也有按 GPL-3.0 发布的部分。LGPL-2.1 第 3 条允许把 LGPL 代码按 GPL 分发，所以改编自 fcitx5-android 的部分可以和它们一起按 GPL-3.0 分发。
 
 用 `only` 而不是 `or-later`，是为了和两个来源仓一致。
 

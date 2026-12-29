@@ -194,7 +194,7 @@ NDK 由 Gradle 在首次构建时自动下载。
 
 ### 1. 重新生成词库（可选，已随仓库提供）
 
-随包的拼音、英文和五笔词库（`pinyin.msd`、`english.msd`、`wubi86.msd`、`wubi98.msd`、`wubixsj.msd`）是旧版从 MSIME-Windows 的 SQLite 词库导出的文件，上游与许可没有记录（登记为 unknown）。
+随包的拼音、英文和五笔词库（`pinyin.msd`、`english.msd`、`wubi86.msd`、`wubi98.msd`、`wubixsj.msd`）是旧版从 MSIME-Windows 的 SQLite 词库导出的文件。来源、许可与没有查清的部分见 [NOTICE.md](NOTICE.md)；其中 `wubixsj.msd` 仍登记为 unknown。
 
 其余词库由 `tools/dictionary/` 从锁定来源生成：同组织仓库 [`msime-seed-dicts`](https://github.com/metasequoiaime/msime-seed-dicts)
 加 `tools/dictionary/sources.lock.json` 里按 SHA256 锁定的上游文件。各上游词库保留各自许可与署名。
@@ -287,7 +287,8 @@ bash tests/run_tests.sh
 - 本项目：**GPL-3.0-only**（`LICENSE`）。此前按 LGPL-2.1-or-later 发布的版本仍按当时的许可提供。
 - 壳层参考/改编自 **fcitx5-android**（LGPL-2.1-or-later，Copyright 2021-2026 Fcitx5 for Android Contributors），
   参考源码清单见 `NOTICE.md`；其许可证全文见 `LICENSE-fcitx5-android-LGPL-2.1.txt`。改编文件的标识写法见 `NOTICE.md`。
-- 核心算法来自自有项目 `../msime`（Rust）与 `../MSIME-Windows`（C++），由本仓库 C++ 引擎实现；
+- 核心算法来自自有项目 `../msime`（Rust）与 `../MSIME-Windows`（C++），由本仓库 C++ 引擎实现；引擎中移植自 `../msime` 的部分
+  在上游按 MPL-2.0 发布，见 `NOTICE.md`；
   剪贴板历史的置顶 / 排序 / 容量 / 文本校验策略移植自 `../msime`。
 - 字体 Noto Sans SC（SIL OFL 1.1）、图标 Material Icons（Apache-2.0）。
 - 通过 APK 获取本软件时，可按 GPL-3.0 第 6 节从 https://github.com/metasequoiaime/msime-android 取得对应源码，也可以向分发者索取。

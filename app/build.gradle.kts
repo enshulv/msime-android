@@ -245,7 +245,7 @@ androidComponents.onVariants { variant ->
     val task = tasks.register<NoticesTask>("copy${variant.name.replaceFirstChar(Char::uppercase)}Notices") {
         notices.from(
             rootProject.file("LICENSE"),
-            rootProject.file("LICENSE-fcitx5-android-LGPL-2.1.txt"),
+            rootProject.file("licenses/LGPL-2.1.txt"),
             rootProject.file("NOTICE.md"),
             rootProject.file("licenses/Apache-2.0.txt"),
             rootProject.file("licenses/OFL-1.1.txt"),

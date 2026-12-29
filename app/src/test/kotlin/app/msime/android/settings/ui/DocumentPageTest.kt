@@ -66,6 +66,7 @@ class DocumentPageTest {
         val statement = licencePage().first()
 
         assertTrue("released under GPL-3.0-only" in statement)
+        assertTrue("under MPL-2.0" in statement)
         assertTrue("https://github.com/metasequoiaime/msime-android" in statement)
     }
 
