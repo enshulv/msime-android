@@ -68,6 +68,20 @@ class Committed(unittest.TestCase):
                         self.assertIn(path, shipped)
                         self.assertTrue(os.path.isfile(os.path.join(ROOT, path)), path)
 
+    def test_each_gnu_license_points_at_its_own_text(self):
+        titles = {
+            "GPL-3.0": ("GNU GENERAL PUBLIC LICENSE", "Version 3"),
+            "GPL-3.0-only": ("GNU GENERAL PUBLIC LICENSE", "Version 3"),
+            "GPL-3.0-or-later": ("GNU GENERAL PUBLIC LICENSE", "Version 3"),
+            "LGPL-2.1-or-later": ("GNU LESSER GENERAL PUBLIC LICENSE", "Version 2.1"),
+        }
+        for license_name, (title, version) in titles.items():
+            with self.subTest(license=license_name):
+                self.assertIn(license_name, notice.LICENSE_TEXTS)
+                head = read(notice.LICENSE_TEXTS[license_name][0])[:200]
+                self.assertIn(title, head)
+                self.assertIn(version, head)
+
     def test_the_permission_notices_name_their_holders(self):
         text = read("licenses/dictionary-data.txt")
         for holder in (

@@ -4,7 +4,7 @@
     <string name="home_enable">Enable keyboard</string>
     <string name="home_settings">Settings</string>
     <string name="home_dictionary">Dictionary and phrases</string>
-    <string name="home_licenses_message">msime-android is released under LGPL-2.1-or-later.\n\nThe interface and interaction are adapted from fcitx5-android (LGPL-2.1-or-later, Copyright 2021-2026 Fcitx5 for Android Contributors). Only its Android shell design is used; the input engine is this project\'s own C++ code.\n\nSee LICENSE and NOTICE.md in the repository.</string>
+    <string name="home_licenses_message">msime-android is released under GPL-3.0-only; the full text is further down this page.\nSource code: https://github.com/metasequoiaime/msime-android\n\nThe interface and interaction are adapted from fcitx5-android (LGPL-2.1-or-later, Copyright 2021-2026 Fcitx5 for Android Contributors). Only its Android shell design is used; this project\'s changes to the adapted files are under GPL-3.0-only.\n\nThe input engine is written in C++, with algorithms ported from MSIME-Windows and msime (GPL-3.0).\n\nSee LICENSE and NOTICE.md in the repository.</string>
     <string name="home_appearance">Appearance</string>
     <string name="home_typing">Typing</string>
     <string name="home_community">Skin community</string>

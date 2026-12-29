@@ -28,7 +28,7 @@ license = "CC-BY-3.0 AND MIT"
 path = "app/src/main/assets/dict/sensitive_words.txt"
 sha256 = "fb025a8c68549732b4413c82c4d9711b6590cde7e7daf9596e00c31fcd5ac9f1"
 source = "本项目自写：九宫格首页排位用的词表"
-license = "LGPL-2.1-or-later"
+license = "GPL-3.0-only"
 
 [[asset]]
 path = "app/src/main/assets/dict/symbol_codes.tsv"
@@ -193,43 +193,43 @@ license = "Apache-2.0"
 path = "tests/resources/english_after.msd"
 sha256 = "4000d9ee8f08e0aa63a26548ab1faa08abfae98a708a07129373fb28c0ceea95"
 source = "tools/dictionary/fixture.py 生成的测试数据"
-license = "LGPL-2.1-or-later"
+license = "GPL-3.0-only"
 
 [[asset]]
 path = "tests/resources/english_before.msd"
 sha256 = "4fcccaddeb356f4db1e571e26f907e1c98853857dff81213161f20c67cd162e2"
 source = "tools/dictionary/fixture.py 生成的测试数据"
-license = "LGPL-2.1-or-later"
+license = "GPL-3.0-only"
 
 [[asset]]
 path = "tests/resources/fixture.msd"
 sha256 = "5cc10a13df770d24ce320ca4b9b8a967cdb649a2f5b314b45737cdbf3373b3e4"
 source = "tools/dictionary/fixture.py 生成的测试数据"
-license = "LGPL-2.1-or-later"
+license = "GPL-3.0-only"
 
 [[asset]]
 path = "tests/resources/phrases_fixture.msd"
 sha256 = "44afbfafa99c943ec8a89e9c210a20f002378746b13acc38fc8564d78018fddb"
 source = "tools/dictionary/fixture.py 生成的测试数据"
-license = "LGPL-2.1-or-later"
+license = "GPL-3.0-only"
 
 [[asset]]
 path = "tests/resources/wubi86_fixture.msd"
 sha256 = "bb344c3bae621cfc571d525c2329c934a42753e0d6cf8b34ab994d784fc99c36"
 source = "tools/dictionary/fixture.py 生成的测试数据"
-license = "LGPL-2.1-or-later"
+license = "GPL-3.0-only"
 
 [[asset]]
 path = "tests/resources/wubi98_fixture.msd"
 sha256 = "744efe9ec43bbf9b1c71de4ebdc6c0c637ccd0c6fada659701a5f4d85aebaf2f"
 source = "tools/dictionary/fixture.py 生成的测试数据"
-license = "LGPL-2.1-or-later"
+license = "GPL-3.0-only"
 
 [[asset]]
 path = "tests/resources/wubi_many_fixture.msd"
 sha256 = "6a066da187225dbc9bd55bdf2610757787e597501a8772f09531188aeb35283e"
 source = "tools/dictionary/fixture.py 生成的测试数据"
-license = "LGPL-2.1-or-later"
+license = "GPL-3.0-only"
 
 [[asset]]
 path = "app/src/main/assets/dict/english_phonetics.msd"
@@ -243,8 +243,8 @@ credits = ["CMUdict：cmusphinx/cmudict @7479086，BSD-2-Clause，Copyright (C) 
 [[asset]]
 path = "app/src/main/assets/dict/english_gloss.msd"
 sha256 = "09c10c9a1e48cba239f1f84a09e9f759c1fd69a01c08b9ce8a3a4d23386acde9"
-source = "tools/dictionary; msime-seed-dicts c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e; tools/dictionary/english_gloss_words.tsv@60e7491af16c, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/ecdict.csv@1a6947e04785, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/LICENSE@f8552dd246f6, sources/english/scowl-words.txt@14abbd44db14, https://downloads.sourceforge.net/wordlist/scowl-2020.12.07.tar.gz@5587667caa20"
-license = "LGPL-2.1-or-later AND MIT AND SCOWL"
+source = "tools/dictionary; msime-seed-dicts c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e; tools/dictionary/english_gloss_words.tsv@a163f678629d, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/ecdict.csv@1a6947e04785, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/LICENSE@f8552dd246f6, sources/english/scowl-words.txt@14abbd44db14, https://downloads.sourceforge.net/wordlist/scowl-2020.12.07.tar.gz@5587667caa20"
+license = "GPL-3.0-only AND MIT AND SCOWL"
 entries = 127149
 bytes = 3474455
 credits = ["ECDICT：skywind3000/ECDICT @bc015ed，MIT，Copyright (c) 2025 Linwei", "SCOWL，Copyright 2000-2018 Kevin Atkinson。Permission to use, copy, modify, distribute, and sell any part of SCOWL, or word lists created from it, is hereby granted without fee, provided that the above copyright notice appears in all copies and that both the above copyright notice and this notice appear in supporting documentation. Kevin Atkinson makes no representations about the suitability of this database for any purpose. It is provided \"as is\" without express or implied warranty.", "SCOWL，Copyright 2000-2026 Kevin Atkinson。Permission to use, copy, modify, distribute, and sell any part of SCOWL, or word lists created from it, is hereby granted without fee, provided that the above copyright notice appears in all copies and that both the above copyright notice and this notice appear in supporting documentation. Kevin Atkinson makes no representations about the suitability of this database for any purpose. It is provided \"as is\" without express or implied warranty.", "英文常用词的中文释义：本项目编写"]
@@ -252,8 +252,8 @@ credits = ["ECDICT：skywind3000/ECDICT @bc015ed，MIT，Copyright (c) 2025 Linw
 [[asset]]
 path = "app/src/main/assets/dict/chinese_gloss.msd"
 sha256 = "5589d7593d74d518fbab3e31eb70776771bf7de5750ed4b8cadd7991339897c8"
-source = "tools/dictionary; msime-seed-dicts c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e; tools/dictionary/chinese_gloss_words.tsv@a70b35334928, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/ecdict.csv@1a6947e04785, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/LICENSE@f8552dd246f6"
-license = "LGPL-2.1-or-later AND MIT"
+source = "tools/dictionary; msime-seed-dicts c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e; tools/dictionary/chinese_gloss_words.tsv@97e5f219bef6, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/ecdict.csv@1a6947e04785, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/LICENSE@f8552dd246f6"
+license = "GPL-3.0-only AND MIT"
 entries = 29410
 bytes = 587742
 credits = ["ECDICT：skywind3000/ECDICT @bc015ed，MIT，Copyright (c) 2025 Linwei", "中文常用词的英文释义：本项目编写"]

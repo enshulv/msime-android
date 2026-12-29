@@ -111,7 +111,7 @@ libchewing-data（LGPL-2.1-or-later）—— zhuyin.msd
 
 Copyright (c) 2025 libchewing Core Team
 SPDX-License-Identifier: LGPL-2.1-or-later
-LGPL-2.1 全文见随包的 LICENSE。
+LGPL-2.1 全文见随包的 LICENSE-fcitx5-android-LGPL-2.1.txt。
 
 ========================================================================
 ECDICT（MIT）—— english_gloss.msd、chinese_gloss.msd
