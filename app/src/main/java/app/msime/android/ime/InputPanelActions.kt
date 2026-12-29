@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.ime
@@ -10,7 +10,8 @@ import app.msime.android.panels.KeyboardPanel
 class InputPanelActions(
     private val input: () -> InputController,
     private val update: () -> Unit,
-    private val hide: () -> Unit
+    private val hide: () -> Unit,
+    private val letters: () -> Unit = {}
 ) : KeyboardPanel.Actions {
     override fun refresh() = update()
 
@@ -19,6 +20,11 @@ class InputPanelActions(
     override fun close() {
         hide()
         update()
+    }
+
+    override fun returnToLetters() {
+        hide()
+        letters()
     }
 
     override fun delete() = input().delete(KeyboardLayouts.ACTION_TAP)

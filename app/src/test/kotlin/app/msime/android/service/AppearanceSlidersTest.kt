@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.service
@@ -247,6 +247,20 @@ class AppearanceSlidersTest {
         assertTrue(stored.getInt("keyboard_height_percent", -1) in 1 until 30)
         drag(HEIGHT, SliderScale.MAX)
         assertTrue(stored.getInt("keyboard_height_percent", -1) in 34..40)
+    }
+
+    @Test
+    fun theBottomLiftStartsAtNoneAndGoesToSixty() {
+        open()
+        val lift = "android.keyboard_bottom_lift"
+        assertEquals(0, bar(lift).progress)
+        assertNull(reset(lift))
+        assertEquals("不抬高", said(lift))
+        drag(lift, SliderScale.MAX)
+        assertEquals(60, stored.getInt(lift, -1))
+        assertEquals("抬高 60 dp", said(lift))
+        val order = descendants(screen.findViewById(android.R.id.content)).mapNotNull { it.tag as? String }.toList()
+        assertEquals(listOf(HEIGHT, lift, "appearance.font_size"), order.filter { it.startsWith("a") }.take(3))
     }
 
     @Test

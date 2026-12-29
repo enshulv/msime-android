@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.keyboard
@@ -33,6 +33,15 @@ class LandingTest {
         val odds = at(100f)
         assertTrue(odds.getValue('h') < 5)
         assertEquals(odds['h'], odds['k'])
+    }
+
+    @Test
+    fun theGapDrawnBetweenKeysDoesNotChangeHowLikelyTheNeighboursAre() {
+        val gap = 6f
+        val drawn = listOf(cells[0].map { RectF(it.left + gap / 2, it.top, it.right - gap / 2, it.bottom) })
+        for (x in listOf(84f, 90f, 100f, 115f)) {
+            assertEquals(landingOn(rows, cells, rows[0][2], x, 29f), landingOn(rows, drawn, rows[0][2], x, 29f))
+        }
     }
 
     @Test

@@ -111,7 +111,7 @@ libchewing-data（LGPL-2.1-or-later）—— zhuyin.msd
 
 Copyright (c) 2025 libchewing Core Team
 SPDX-License-Identifier: LGPL-2.1-or-later
-LGPL-2.1 全文见随包的 LICENSE。
+LGPL-2.1 全文见随包的 LICENSE-fcitx5-android-LGPL-2.1.txt。
 
 ========================================================================
 ECDICT（MIT）—— english_gloss.msd、chinese_gloss.msd
@@ -241,3 +241,134 @@ Except as contained in this notice, the name of a copyright holder shall
 not be used in advertising or otherwise to promote the sale, use or other
 dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
+
+========================================================================
+rime-ice（GPL-3.0）—— pinyin.msd、english.msd、emoji.tsv
+出处：https://github.com/iDvel/rime-ice
+========================================================================
+
+作者 iDvel 与 rime-ice 贡献者。GPL-3.0 全文见随包的 GPL-3.0.txt。对应源见 NOTICE.md。
+
+========================================================================
+万象拼音词库数据（CC BY 4.0）—— pinyin.msd
+出处：https://github.com/amzxyz/rime-wanxiang-data
+========================================================================
+
+作者 amzxyz。改动：读音去声调、ü 记作 v、合并、截取。
+许可条文：https://creativecommons.org/licenses/by/4.0/legalcode
+上游按原样提供，不作任何担保（许可第 5 节）。
+
+========================================================================
+万象符号表（CC BY 4.0）与 rime-prelude（LGPL-3.0）—— symbols.tsv
+出处：https://github.com/amzxyz/rime-wanxiang 、https://github.com/rime/rime-prelude
+========================================================================
+
+作者 amzxyz 与 Rime 开发者。改动：只取符号分组、剔除显示不出的字符、换成按拼音取键、加一行「￥」。
+CC BY 4.0 条文：https://creativecommons.org/licenses/by/4.0/legalcode
+LGPL-3.0 全文见随包的 LGPL-3.0.txt 与 GPL-3.0.txt。
+
+========================================================================
+KyleBing/rime-wubi86-jidian（Apache-2.0）—— wubi86.msd
+出处：https://github.com/KyleBing/rime-wubi86-jidian/blob/28f19e3affdabb37d11d38f457c7a08a4694b226/LICENSE
+========================================================================
+
+全文见随包的 Apache-2.0.txt。上游的许可文件没有写版权人姓名。
+改动：msime-dictionary 修订了 6 处，打包时按编码截取。
+
+========================================================================
+98wubi-tables（Unlicense）—— wubi98.msd
+出处：https://github.com/yanhuacuo/98wubi-tables/blob/6b8b6fb9d3c34e0d5e3b17211e1f1c100e7eb697/LICENSE
+========================================================================
+
+This is free and unencumbered software released into the public domain.
+
+Anyone is free to copy, modify, publish, use, compile, sell, or
+distribute this software, either in source code form or as a compiled
+binary, for any purpose, commercial or non-commercial, and by any
+means.
+
+In jurisdictions that recognize copyright laws, the author or authors
+of this software dedicate any and all copyright interest in the
+software to the public domain. We make this dedication for the benefit
+of the public at large and to the detriment of our heirs and
+successors. We intend this dedication to be an overt act of
+relinquishment in perpetuity of all present and future rights to this
+software under copyright law.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+For more information, please refer to <https://unlicense.org>
+
+========================================================================
+rime_kaomoji_dict（MIT）—— kaomoji.tsv
+出处：https://github.com/aoguai/rime_kaomoji_dict/blob/master/LICENSE
+========================================================================
+
+MIT License
+
+Copyright (c) 2023 aoguai
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+========================================================================
+python-pinyin（MIT）—— emoji.tsv 的读音
+出处：https://github.com/mozillazg/python-pinyin/blob/master/LICENSE.txt
+========================================================================
+
+The MIT License (MIT)
+
+Copyright (c) 2016 mozillazg, 闲耘 <hotoo.cn@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+========================================================================
+Unicode emoji-test 与 CLDR（Unicode License V3）—— emoji.tsv、emoji_catalog.tsv
+出处：https://www.unicode.org/license.txt
+========================================================================
+
+版权行 Copyright © 1991-2026 Unicode, Inc.；条文与上面 Unicode Unihan 一节相同。
+
+========================================================================
+SCOWL —— english.msd 的词表
+出处：https://github.com/en-wl/wordlist/blob/7e99edab8e32f9f9ea2b15f249ca8d4d67237410/Copyright
+========================================================================
+
+版权行与条文：SCOWL，Copyright 2000-2026 Kevin Atkinson。条文与上面 SCOWL 一节相同。

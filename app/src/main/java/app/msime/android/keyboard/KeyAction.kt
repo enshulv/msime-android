@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.keyboard
@@ -54,6 +54,10 @@ sealed interface KeyAction {
     data object Symbols : KeyAction
 
     data object NumberPage : KeyAction
+
+    data object NumberGrid : KeyAction
+
+    data object SymbolLock : KeyAction
 
     data object Retype : KeyAction
 }

@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: LGPL-2.1-or-later AND GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  * Settings sections adapted from fcitx5-android ui/main/settings/behavior/ *.
  */
@@ -19,7 +19,10 @@ import android.widget.ScrollView
 import androidx.activity.result.contract.ActivityResultContracts
 import app.msime.android.R
 import app.msime.android.home.ClipboardSwitch
+import app.msime.android.home.KeySoundChooser
 import app.msime.android.home.SetupStatus
+import app.msime.android.home.VoiceCheckActivity
+import app.msime.android.home.VoiceReadiness
 import app.msime.android.settings.ui.AboutPage
 import app.msime.android.settings.ui.ChordRules
 import app.msime.android.settings.ui.ConsentPrompts
@@ -55,7 +58,9 @@ class SettingsActivity : RestylingActivity() {
     private var status: SetupStatus? = null
     private var rows: SettingRows? = null
     private var preview: SettingsPreview? = null
+    private var keySounds: KeySoundChooser? = null
     private var searchAgain: (() -> Unit)? = null
+    private var voice: VoiceReadiness? = null
     private val prerequisites by lazy { Prerequisites(this) }
     private val prompts by lazy { ConsentPrompts(this, decorate = display::apply) }
 
@@ -110,6 +115,7 @@ class SettingsActivity : RestylingActivity() {
             else -> buildCategories()
         }
         display.apply(content)
+        if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_VOICE_DOWNLOAD, false)) voice?.offerDownload()
         if (page == SettingPage.APPEARANCE) showPreview()
         if (display.enabled) ScriptDisplay.prepare { if (!isDestroyed) recreate() }
     }
@@ -124,13 +130,18 @@ class SettingsActivity : RestylingActivity() {
         prompts.refresh()
         status?.refresh()
         rows?.refresh()
+        voice?.render()
         preview?.show(emptyMap())
+        keySounds?.refresh()
         searchAgain?.invoke()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) status?.refresh()
+        if (hasFocus) {
+            status?.refresh()
+            voice?.render()
+        }
     }
 
     private fun showPreview() {
@@ -257,9 +268,10 @@ class SettingsActivity : RestylingActivity() {
             tryOut = { key, from -> keyboardPreview().tryOut(key, from) }
         )
         this.rows = rows
+        if (page == SettingPage.VOICE) voice = voiceReadiness()
         val about = AboutPage(this) { startActivity(documentIntent(it)) }
         val sections = SettingsPageModel.sections(page, external, LocalizedCatalog.entries(this))
-        prompts.addRows(content)
+        prompts.addRows(content, granted = { voice?.render() })
         var target: View? = null
         fun add(title: String, extra: (LinearLayout) -> Unit = {}) {
             val header = Ui.sectionHeader(this, title)
@@ -271,7 +283,14 @@ class SettingsActivity : RestylingActivity() {
                     is PageRow.Setting -> rows.add(card, row.entry) to row.entry.key
                     is PageRow.External -> addExternal(card, row.entry) to row.entry.item.anchor
                 }
+                if (key == SettingKeys.VoiceInputVoiceInput.KEY) voice?.let { card.addView(it.view) }
+                if (key == VoiceCheckActivity::class.java.name && key != anchor) {
+                    collapsing.add {
+                        view.visibility = if (voice?.offersCheck == false) View.GONE else View.VISIBLE
+                    }
+                }
                 if (key == anchor) target = view
+                if (key == SettingKeys.AndroidSoundMode.KEY) addKeySounds(card)
             }
             collapsing.add {
                 val shown = (0 until card.childCount).any { card.getChildAt(it).visibility == View.VISIBLE }
@@ -290,8 +309,21 @@ class SettingsActivity : RestylingActivity() {
         }
         for ((title, extra) in fixed) add(title, extra)
         for (section in sections) if (fixed.none { it.first == section.title }) add(section.title)
+        voice?.let { collapsing.add(0, it::render) }
         collapsing.forEach { it() }
         target?.let(::highlight)
+    }
+
+    private fun voiceReadiness(): VoiceReadiness {
+        val switch = LocalizedCatalog.entries(this).first { it.key == SettingKeys.VoiceInputVoiceInput.KEY }
+        return VoiceReadiness(this, display, prompts, switch.notice)
+    }
+
+    private fun addKeySounds(card: LinearLayout) {
+        val chooser = KeySoundChooser(this)
+        card.addView(chooser.view)
+        chooser.refresh()
+        keySounds = chooser
     }
 
     private fun addExternal(card: LinearLayout, entry: ExternalEntry): View {
@@ -321,6 +353,10 @@ class SettingsActivity : RestylingActivity() {
         Intent(this, SettingsActivity::class.java).putExtra(EXTRA_DOCUMENT, document)
 
     private fun rules(): Map<String, WriteRule> = ChordRules.rules(this, dialogs) + mapOf(
+        SettingKeys.VoiceInputVoiceInput.KEY to WriteRule { value, _, apply ->
+            if (value == true) voice?.turnedOn()
+            apply()
+        },
         SettingKeys.UtilityClipboardHistory.KEY to WriteRule { value, revert, apply ->
             val clipboard = ClipboardSwitch(this)
             val lost = if (value == true) 0 else clipboard.entriesLostByDisabling()
@@ -366,6 +402,7 @@ class SettingsActivity : RestylingActivity() {
     }
 
     private fun changed(entry: SettingEntry) {
+        keySounds?.refresh()
         if (entry.key in REDRAWN) recreate() else preview?.show(emptyMap())
     }
 
@@ -373,6 +410,7 @@ class SettingsActivity : RestylingActivity() {
         const val EXTRA_PAGE = "page"
         const val EXTRA_ANCHOR = "anchor"
         const val EXTRA_DOCUMENT = "document"
+        const val EXTRA_VOICE_DOWNLOAD = "voice_download"
         private const val STATE_IMPORTING = "importing"
         private const val HIGHLIGHT_MILLIS = 1500L
         private const val UNAVAILABLE_ALPHA = 0.38f

@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.service
@@ -143,7 +143,7 @@ class KeyFaceActionTest {
         val idle = harness.spokenEnter()
 
         harness.type("ni")
-        assertEquals("回车", harness.spokenEnter())
+        assertEquals("确定", harness.spokenEnter())
         assertEquals("发送", idle)
 
         harness.press(KeyAction.Delete)

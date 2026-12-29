@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.service
@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import app.msime.android.R
 import app.msime.android.panels.ToolbarView
+import app.msime.android.settings.SettingKeys
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -24,7 +25,10 @@ class PunctuationLockToolbarTest {
 
     private fun ServiceHarness.button(name: String): View {
         val root = rootView
-        return root.findViewById<ToolbarView>(R.id.toolbar).all().first { it.contentDescription == name }
+        return root.findViewById<ToolbarView>(R.id.toolbar).all().first {
+            it.contentDescription?.toString()?.substringBefore('，') ==
+                name
+        }
     }
 
     @Test
@@ -32,11 +36,11 @@ class PunctuationLockToolbarTest {
         settingsPreferences().edit()
             .putString("android.toolbar_items", "punct")
             .putString("input.punctuation_lock", "english")
-            .putBoolean("android.chinese_punctuation", true)
+            .putBoolean(SettingKeys.AndroidChinesePunctuation.STORAGE, true)
             .commit()
         val harness = ServiceHarness()
         harness.button("中英标点").performClick()
         assertEquals("标点已锁定", ShadowToast.getTextOfLatestToast())
-        assertTrue(settingsPreferences().getBoolean("android.chinese_punctuation", false))
+        assertTrue(settingsPreferences().getBoolean(SettingKeys.AndroidChinesePunctuation.STORAGE, false))
     }
 }

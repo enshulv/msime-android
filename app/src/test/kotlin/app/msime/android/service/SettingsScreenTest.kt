@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.service
@@ -254,6 +254,7 @@ class SettingsScreenTest {
                 "DictionaryActivity",
                 "UpdateActivity",
                 "PacksActivity",
+                "NineKeyMarksActivity",
                 "StatisticsActivity",
                 "OptionalResourcesActivity",
                 "JapaneseDictionaryEntry",

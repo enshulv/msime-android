@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.keyboard
@@ -31,14 +31,31 @@ object ModeKeyboardRows {
         listOf(KeyboardLayouts.symbolsKey(1.5f), mark('.'), mark(','), mark('\\'), mark('?'), mark('!')) +
             listOf(direct("."), Key.icon("delete", KeyAction.Delete, 1.5f, true)),
         listOf(
-            letters(1.5f),
+            letters(1.2f),
+            Key.fn("123", KeyAction.NumberGrid, 1f),
             literal("+"),
-            space(4f),
+            space(2.6f),
             literal("="),
             literal("%"),
-            Key.icon("enter", KeyAction.Enter, 1.5f, false)
+            Key.fn("", KeyAction.SymbolLock, 1f),
+            Key.icon("enter", KeyAction.Enter, 1.2f, false)
         )
     )
+
+    fun numberGrid(): List<List<Key>> = listOf(
+        listOf(direct("1"), direct("2"), direct("3"), Key.icon("delete", KeyAction.Delete, GRID_SIDE_WEIGHT, true)),
+        listOf(direct("4"), direct("5"), direct("6"), side(".")),
+        listOf(direct("7"), direct("8"), direct("9"), side("@")),
+        listOf(
+            KeyboardLayouts.symbolsKey(1f),
+            Key.fn("", KeyAction.ModeLetters, 1f),
+            direct("0"),
+            space(1.2f),
+            enter()
+        )
+    )
+
+    private fun side(label: String) = Key(label, "", KeyAction.Direct(label.single()), GRID_SIDE_WEIGHT, true)
 
     fun fieldNumber(): List<List<Key>> = listOf(
         listOf(direct("1"), direct("2"), direct("3"), delete()),
@@ -73,4 +90,6 @@ object ModeKeyboardRows {
     private fun delete() = Key.icon("delete", KeyAction.Delete, 1f, true)
 
     private fun enter() = Key.icon("enter", KeyAction.Enter, 1f, false)
+
+    private const val GRID_SIDE_WEIGHT = 0.8f
 }

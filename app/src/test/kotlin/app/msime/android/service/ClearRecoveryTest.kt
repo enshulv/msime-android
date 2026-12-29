@@ -1,17 +1,18 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.service
 
-import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.graphics.RectF
+import android.graphics.drawable.GradientDrawable
 import android.os.Looper
 import android.text.InputType
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityManager
 import android.view.inputmethod.EditorInfo
 import android.widget.TextView
 import app.msime.android.R
@@ -20,6 +21,8 @@ import app.msime.android.editor.Editors
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayouts
 import app.msime.android.keyboard.KeyboardView
+import app.msime.android.keyboard.SpokenNode
+import app.msime.android.theme.ThemeManager
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -27,10 +30,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
-private const val HINT = "下滑删除键可找回"
+private const val UNDO = "↓ 下滑撤回"
+private const val CLEAR = "↑ 上滑清空"
+private const val SPOKEN = "已清空，下滑删除键可撤回"
+private const val HOLD = 450L
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h800dp-mdpi")
@@ -64,15 +71,31 @@ class ClearRecoveryTest {
             event.recycle()
         }
 
+        fun down() = send(MotionEvent.ACTION_DOWN, 0f, 0f)
+
+        fun move(dy: Float, dx: Float = 0f) = send(MotionEvent.ACTION_MOVE, dx, dy)
+
+        fun up() = send(MotionEvent.ACTION_UP, 0f, 0f)
+
+        fun hold(millis: Long = HOLD) = shadowOf(Looper.getMainLooper()).idleFor(millis, TimeUnit.MILLISECONDS)
+
         fun swipe(dy: Float, dx: Float = 0f) {
-            send(MotionEvent.ACTION_DOWN, 0f, 0f)
-            send(MotionEvent.ACTION_MOVE, dx, dy)
-            send(MotionEvent.ACTION_UP, dx, dy)
+            down()
+            move(dy, dx)
+            up()
+            shadowOf(Looper.getMainLooper()).idle()
         }
 
         fun clear() = swipe(-60f)
 
-        fun recover() = swipe(32f)
+        fun recover() = swipe(50f)
+
+        @Suppress("UNCHECKED_CAST")
+        fun actions(): List<Pair<String, () -> Unit>> {
+            val method = KeyboardView::class.java.getDeclaredMethod("spokenKeys").also { it.isAccessible = true }
+            val nodes = method.invoke(view) as List<SpokenNode>
+            return nodes.map { it.actions }.single { actions -> actions.any { it.first == "清空" } }
+        }
     }
 
     private fun later(millis: Long) = shadowOf(Looper.getMainLooper()).idleFor(millis, TimeUnit.MILLISECONDS)
@@ -91,10 +114,23 @@ class ClearRecoveryTest {
         return (0 until group.childCount).map { group.getChildAt(it) }
     }
 
-    private fun hint(finger: Finger): TextView? {
+    private fun window(finger: Finger): TextView? {
         val root = generateSequence<View>(finger.harness.keyboardView) { it.parent as? View }.last()
-        return views(root.findViewById(R.id.top_strip)).filterIsInstance<TextView>()
-            .firstOrNull { it.text.toString() == HINT }
+        return views(root.findViewById(R.id.popup_overlay)).filterIsInstance<TextView>()
+            .firstOrNull { it.visibility == View.VISIBLE && ('↑' in it.text || '↓' in it.text) }
+    }
+
+    private fun label(finger: Finger): String? = window(finger)?.text?.toString()
+
+    private fun fill(finger: Finger): Int? = (window(finger)?.background as GradientDrawable?)?.color?.defaultColor
+
+    private fun accent(finger: Finger): Int =
+        ThemeManager.keyboardPalette(finger.harness.keyboardView.context).activeBackground
+
+    private fun looked(finger: Finger): String? {
+        finger.down()
+        finger.hold()
+        return label(finger).also { finger.up() }
     }
 
     @Test
@@ -121,18 +157,21 @@ class ClearRecoveryTest {
     }
 
     @Test
-    fun aCursorMovedElsewhereNeitherGetsTheTextBackNorLosesACharacter() {
+    fun movingTheCursorGivesUpTheOldTextEvenWhenItComesBack() {
         val field = Editors.direct("abcdef", at = 2)
         val finger = cleared(field, left = "cdef")
-        field.select(3, 3)
+        fun cursorAt(at: Int) {
+            field.select(at, at)
+            finger.harness.service.onUpdateSelection(at, at, at, at, -1, -1)
+        }
+        cursorAt(0)
+        cursorAt(3)
+        cursorAt(0)
 
+        assertEquals(null, looked(finger))
         finger.recover()
-        finger.recover()
+
         assertEquals("cdef", field.text)
-
-        field.select(0, 0)
-        finger.recover()
-        assertEquals("abcdef", field.text)
     }
 
     @Test
@@ -140,7 +179,7 @@ class ClearRecoveryTest {
         val field = Editors.direct("字".repeat(70_000))
         val finger = cleared(field)
 
-        assertTrue(hint(finger) == null)
+        assertEquals(null, looked(finger))
         finger.recover()
 
         assertEquals("", field.text)
@@ -199,7 +238,8 @@ class ClearRecoveryTest {
         val finger = Finger(harness)
         finger.clear()
         assertEquals("", field.text)
-        assertTrue(hint(finger) == null)
+        assertEquals(null, looked(finger))
+        assertTrue(finger.actions().none { it.first == "下滑撤回" })
 
         finger.recover()
 
@@ -289,26 +329,22 @@ class ClearRecoveryTest {
     }
 
     @Test
-    fun theOldTextIsKeptForAMinute() {
-        val kept = Editors.direct("abcdef")
-        val first = cleared(kept)
-        later(59_000)
-        first.recover()
-        assertEquals("abcdef", kept.text)
+    fun theOldTextIsKeptHoweverLongNothingElseHappens() {
+        val field = Editors.direct("abcdef")
+        val finger = cleared(field)
+        later(600_000)
 
-        val dropped = Editors.direct("abcdef")
-        val second = cleared(dropped)
-        later(61_000)
-        second.recover()
-        assertEquals("", dropped.text)
+        finger.recover()
+
+        assertEquals("abcdef", field.text)
     }
 
     @Test
-    fun aShortOrSlantedSwipeDownRecoversNothing() {
+    fun aSwipeTooSlantedToCountRecoversNothing() {
         val field = Editors.direct("abcdef")
         val finger = cleared(field)
 
-        finger.swipe(32f, dx = 20f)
+        finger.swipe(32f, dx = 40f)
 
         assertEquals("", field.text)
     }
@@ -324,31 +360,264 @@ class ClearRecoveryTest {
     }
 
     @Test
-    fun theFirstTwoClearsSaySoAndTappingThatRecovers() {
-        val field = Editors.direct("abcdef")
-        val finger = cleared(field)
-        val first = hint(finger)!!
+    fun nothingPopsUpAfterAClear() {
+        val finger = cleared(Editors.direct("abcdef"))
 
-        first.performClick()
-
-        assertEquals("abcdef", field.text)
-        assertTrue(hint(finger) == null)
-        finger.clear()
-        assertTrue(hint(finger) != null)
-        later(5_100)
-        assertTrue(hint(finger) == null)
-        finger.recover()
-        assertEquals("abcdef", field.text)
-        finger.clear()
-        assertTrue(hint(finger) == null)
+        assertEquals(null, label(finger))
+        later(1_000)
+        assertEquals(null, label(finger))
     }
 
     @Test
-    fun typingTakesTheLineAway() {
-        val finger = cleared(Editors.direct("abcdef"))
+    fun holdingDeleteShowsOnlyTheUndoLineAndLettingGoChangesNothing() {
+        val field = Editors.direct("abcdef")
+        val finger = cleared(field)
 
-        finger.harness.press(KeyAction.Letter('n'))
+        finger.down()
+        assertEquals(null, label(finger))
+        finger.hold()
+        assertEquals(UNDO, label(finger))
+        finger.hold(5_000)
+        assertEquals(UNDO, label(finger))
+        finger.up()
 
-        assertTrue(hint(finger) == null)
+        assertEquals(null, label(finger))
+        assertEquals("", field.text)
+        finger.recover()
+        assertEquals("abcdef", field.text)
+    }
+
+    @Test
+    fun slidingDownAfterTheHoldColoursTheWindowAndReleaseUndoes() {
+        val field = Editors.direct("abcdef")
+        val finger = cleared(field)
+        finger.down()
+        finger.hold()
+        val plain = fill(finger)
+
+        finger.move(11f)
+        assertEquals(plain, fill(finger))
+        finger.move(13f)
+        assertEquals(accent(finger), fill(finger))
+        finger.move(9f)
+        assertEquals(accent(finger), fill(finger))
+        finger.up()
+
+        assertEquals("abcdef", field.text)
+        assertEquals(null, label(finger))
+    }
+
+    @Test
+    fun slidingBackBeforeLettingGoUndoesNothing() {
+        val field = Editors.direct("abcdef")
+        val finger = cleared(field)
+        finger.down()
+        finger.hold()
+        val plain = fill(finger)
+        finger.move(30f)
+        finger.move(4f)
+        assertEquals(plain, fill(finger))
+        finger.up()
+
+        assertEquals("", field.text)
+        assertEquals(UNDO, looked(finger))
+    }
+
+    @Test
+    fun slidingDownWithoutHoldingOpensTheWindowFirst() {
+        val field = Editors.direct("abcdef")
+        val finger = cleared(field)
+
+        finger.down()
+        finger.move(14f)
+        assertEquals(UNDO, label(finger))
+        finger.hold(3_000)
+        finger.up()
+        assertEquals("", field.text)
+
+        finger.down()
+        finger.move(14f)
+        val plain = fill(finger)
+        finger.move(35f)
+        assertEquals(plain, fill(finger))
+        finger.move(37f)
+        assertEquals(accent(finger), fill(finger))
+        finger.move(26f)
+        assertEquals(accent(finger), fill(finger))
+        finger.move(22f)
+        assertEquals(plain, fill(finger))
+        finger.move(40f)
+        finger.up()
+
+        assertEquals("abcdef", field.text)
+    }
+
+    private fun spellingClearedAfter(text: String): Pair<EditorModel, Finger> {
+        val field = Editors.direct(text)
+        val harness = ServiceHarness(editor = field)
+        harness.type("nihao")
+        val finger = Finger(harness)
+        finger.clear()
+        assertFalse(harness.engine.composing())
+        return field to finger
+    }
+
+    @Test
+    fun withTextBeforeTheCursorBothDirectionsAreOffered() {
+        val (field, finger) = spellingClearedAfter("正文")
+
+        assertEquals("$CLEAR\n$UNDO", looked(finger))
+        assertEquals("正文", field.text)
+        assertFalse(finger.harness.engine.composing())
+
+        finger.down()
+        finger.hold()
+        finger.move(30f)
+        assertEquals(UNDO, label(finger))
+        finger.up()
+        assertEquals("nihao", finger.harness.engine.raw())
+    }
+
+    @Test
+    fun slidingUpFromTheUndoWindowStillClears() {
+        val (field, finger) = spellingClearedAfter("正文")
+
+        finger.down()
+        finger.hold()
+        finger.move(-20f)
+        assertEquals(CLEAR, label(finger))
+        finger.up()
+
+        assertEquals("", field.text)
+    }
+
+    @Test
+    fun holdingOnWithTextBeforeTheCursorStillDeletesIt() {
+        val (field, finger) = spellingClearedAfter("abcdefgh")
+
+        finger.down()
+        finger.hold(HOLD)
+        assertEquals("abcdefgh", field.text)
+        finger.hold(1_000)
+        assertTrue(field.text, field.text.length < 8)
+        assertEquals(CLEAR, label(finger))
+        finger.up()
+        later(100)
+
+        assertEquals(CLEAR, looked(finger))
+    }
+
+    @Test
+    fun typingLeavesNoUndoWindow() {
+        val field = Editors.direct("abcdef")
+        val finger = cleared(field)
+        finger.harness.press(KeyAction.Direct('1'))
+        later(100)
+
+        assertEquals(CLEAR, looked(finger))
+    }
+
+    private fun gives(field: EditorModel, finger: Finger, after: String) {
+        finger.recover()
+        assertEquals(after, field.text)
+    }
+
+    @Test
+    fun aShortDeleteOnTheEmptiedFieldAndShiftLeaveTheUndo() {
+        val field = Editors.direct("abcdef")
+        val finger = cleared(field)
+
+        finger.down()
+        finger.up()
+        finger.harness.press(KeyAction.Delete)
+        finger.harness.press(KeyAction.Shift)
+        finger.harness.press(KeyAction.Shift)
+        later(300_000)
+
+        gives(field, finger, "abcdef")
+    }
+
+    @Test
+    fun movingTheCursorWithTheSpaceBarGivesUpTheUndo() {
+        val (_, finger) = spellingClearedAfter("正文")
+
+        finger.harness.press(KeyAction.Space, KeyboardLayouts.ACTION_SWIPE_LEFT)
+        later(100)
+
+        assertEquals(CLEAR, looked(finger))
+    }
+
+    @Test
+    fun itIsUndoneOnlyOnce() {
+        val field = Editors.direct("abcdef")
+        val finger = cleared(field)
+        gives(field, finger, "abcdef")
+        later(100)
+
+        assertEquals(CLEAR, looked(finger))
+    }
+
+    @Test
+    fun whatRepeatedDeletingRemovedCannotBeUndone() {
+        val field = Editors.direct("abcdefgh")
+        val finger = Finger(ServiceHarness(editor = field))
+        finger.down()
+        finger.hold(10_000)
+        finger.up()
+        later(100)
+        assertEquals("", field.text)
+
+        assertEquals(null, looked(finger))
+    }
+
+    @Test
+    fun clearingAfterRepeatedDeletingGivesBackOnlyWhatTheClearTook() {
+        val field = Editors.direct("x".repeat(200))
+        val finger = Finger(ServiceHarness(editor = field))
+        finger.down()
+        finger.hold(1_000)
+        val left = field.text
+        finger.move(-60f)
+        finger.up()
+        later(100)
+        assertEquals("", field.text)
+
+        gives(field, finger, left)
+        assertTrue(left.length in 1..199)
+    }
+
+    private val app get() = RuntimeEnvironment.getApplication()
+
+    private fun announcements(view: View): List<String> {
+        shadowOf(app.getSystemService(AccessibilityManager::class.java)).setEnabled(true)
+        val heard = mutableListOf<String>()
+        (view.parent as View).accessibilityDelegate = object : View.AccessibilityDelegate() {
+            override fun onRequestSendAccessibilityEvent(
+                host: ViewGroup,
+                child: View,
+                event: AccessibilityEvent
+            ): Boolean {
+                if (event.eventType == AccessibilityEvent.TYPE_ANNOUNCEMENT) heard.add(event.text.joinToString(""))
+                return false
+            }
+        }
+        return heard
+    }
+
+    @Test
+    fun aScreenReaderHearsOfTheUndoAndCanRunIt() {
+        val field = Editors.direct("abcdef")
+        val finger = Finger(ServiceHarness(editor = field))
+        val heard = announcements(finger.harness.keyboardView)
+        assertEquals(listOf("清空"), finger.actions().map { it.first })
+
+        finger.actions().single { it.first == "清空" }.second()
+        later(100)
+        assertTrue(heard.toString(), SPOKEN in heard)
+
+        finger.actions().single { it.first == "下滑撤回" }.second()
+        later(100)
+        assertEquals("abcdef", field.text)
+        assertEquals(listOf("清空"), finger.actions().map { it.first })
     }
 }

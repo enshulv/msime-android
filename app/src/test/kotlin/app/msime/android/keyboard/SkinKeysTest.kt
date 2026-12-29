@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.keyboard
@@ -43,7 +43,7 @@ class SkinKeysTest {
 
     @Test
     fun functionKeysAreOpaque() {
-        listOf("shift", "delete", "?123", "globe").forEach {
+        listOf("shift", "delete", "符", "123", "globe").forEach {
             assertEquals(it, SkinKey(function, foreground), faceOf(it))
         }
     }

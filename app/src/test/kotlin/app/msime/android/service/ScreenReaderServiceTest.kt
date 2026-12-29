@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.service
@@ -96,7 +96,7 @@ class ScreenReaderServiceTest {
     @Test
     fun everyKeyIsANodeNamedByItsFaceOrItsChineseName() {
         val names = drawn(english().keyboardView).names
-        assertEquals(34, names.size)
+        assertEquals(35, names.size)
         for (name in listOf("q", "m", ",", ".", "上档", "删除", "回车", "符号与数字")) {
             assertTrue("$name in $names", name in names)
         }

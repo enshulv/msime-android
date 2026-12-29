@@ -301,7 +301,7 @@ Windows 各服务段里的 `enabled` 布尔是旧配置兼容项，安卓不设�
 | 英译中释义（常用词改写） | ECDICT 首义不是常用义的高频词 | 本项目编写，`tools/dictionary/english_gloss_words.tsv`，整条替换 | 随包 |
 | 中译英释义（基础） | 中文候选 | 从 ECDICT 反推：只认每行释义打头的那个中文词；英文词要在词频前 20000，缩写、屈折形式、单字母、外来语和俚语不算；每个中文词至多两个，义项靠前者优先、同位置取更常用者 | 随包 |
 | 中译英释义（常用词补充） | 常用词里反推不到或反推得不对的 | 本项目编写，`tools/dictionary/chinese_gloss_words.tsv`，整条替换反推结果，每词至多两个带词性的义项 | 随包 |
-| 中译英释义（扩充） | 覆盖更多中文词 | `msime-seed-dicts` 的 `sources/cn-en/`，GPL-3.0；约 91 万行、32 MB 原文 | 许可裁定前不带 |
+| 中译英释义（扩充） | 覆盖更多中文词 | `msime-seed-dicts` 的 `sources/cn-en/`，GPL-3.0；约 91 万行、32 MB 原文 | 不带；许可与本仓相容，是否收录另定 |
 | 音标 | 音标显示 | 从 [CMUdict](https://github.com/cmusphinx/cmudict)（BSD-2-Clause）自行转成 IPA；收词范围同英译中释义 | 随包 |
 
 - `msime-seed-dicts` 现成的音标文件是 GPL-3.0，不直接用。

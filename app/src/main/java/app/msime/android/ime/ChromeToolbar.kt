@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.ime
@@ -8,7 +8,7 @@ import android.view.View
 import app.msime.android.R
 import app.msime.android.core.MsimeEngine
 import app.msime.android.home.ToolbarSettingsActivity
-import app.msime.android.keyboard.OneHanded
+import app.msime.android.home.toolStates
 import app.msime.android.panels.ToolbarEditorView
 import app.msime.android.panels.ToolbarOrder
 import app.msime.android.panels.ToolbarRules
@@ -23,7 +23,6 @@ class ChromeToolbar(
     private val engine: () -> MsimeEngine,
     private val host: KeyboardChrome.Host,
     private val softKeys: () -> Boolean,
-    private val oneHanded: ChromeOneHanded,
     private val use: (ToolbarTool) -> Unit
 ) {
     private class Views(root: View) {
@@ -35,10 +34,13 @@ class ChromeToolbar(
     private val rules =
         ToolbarRules(SettingKeys.AndroidToolbarItems.DEFAULT, SettingKeys.AndroidToolbarItems.MAX_ITEMS)
     private var views: Views? = null
+    private var watching: AutoCloseable? = null
 
     fun attach(root: View) {
         val attached = Views(root)
         views = attached
+        watching?.close()
+        watching = settings.watch(::follow)
         attached.toolbar.listener = object : ToolbarView.Listener {
             override fun onMenu() = host.openMenu()
 
@@ -67,8 +69,21 @@ class ChromeToolbar(
         current.toolbar.show(
             order().tools,
             ThemeManager.keyboardPalette(current.toolbar.context).icon,
-            if (oneHanded.mode == OneHanded.OFF) emptySet() else setOf(ToolbarTool.ONE_HANDED)
+            settings.toolStates()
         )
+    }
+
+    fun shows(tool: ToolbarTool): Boolean {
+        val toolbar = views?.toolbar ?: return false
+        return toolbar.isShown && tool in toolbar.tools
+    }
+
+    fun follow() {
+        val current = views ?: return
+        if (order().tools != current.toolbar.tools) return show()
+        val states = settings.toolStates()
+        current.toolbar.update(states)
+        current.editor.update(states)
     }
 
     fun openEditor() {
@@ -80,7 +95,7 @@ class ChromeToolbar(
             return
         }
         host.closePanels()
-        current.editor.show(order())
+        current.editor.show(order(), settings.toolStates())
         current.panelRoot.visibility = View.INVISIBLE
         current.editor.visibility = View.VISIBLE
     }

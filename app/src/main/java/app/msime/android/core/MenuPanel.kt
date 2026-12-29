@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  *
  * Full-page menu shown in place of the keyboard area (toolbar grid button).
@@ -9,6 +9,7 @@ package app.msime.android.core
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.Gravity
@@ -29,6 +30,8 @@ class MenuPanel(context: Context) : LinearLayout(context) {
         @JvmField val subtitle: String?,
         @JvmField val icon: Int = 0,
         @JvmField val label: String = title,
+        @JvmField val drawing: Drawable? = null,
+        @JvmField val chosen: Boolean = false,
         @JvmField val action: () -> Unit
     )
 
@@ -144,10 +147,11 @@ class MenuPanel(context: Context) : LinearLayout(context) {
         medium = ThemeManager.keyboardTypeface(context, true)
     }
 
-    fun setItems(items: List<Item>?) {
+    fun setItems(items: List<Item>?, heading: Int = R.string.menu_panel_title) {
+        titleView.setText(heading)
         grid.removeAllViews()
         if (items == null) return
-        tiles = items.isNotEmpty() && items.all { it.icon != 0 }
+        tiles = items.isNotEmpty() && items.all { it.icon != 0 || it.drawing != null }
         if (tiles) return addTiles(items)
         grid.columnCount = FEWEST_COLUMNS
         val edge = dp(if (sideways) 4f else 8f)
@@ -201,12 +205,18 @@ class MenuPanel(context: Context) : LinearLayout(context) {
             tile.background = rounded()
             tile.isClickable = true
             tile.isFocusable = true
-            tile.contentDescription = item.subtitle?.takeIf { it.isNotEmpty() }
+            val spoken = item.subtitle?.takeIf { it.isNotEmpty() }
                 ?.let { context.getString(R.string.menu_spoken, item.title, it) }
                 ?: item.title
+            tile.contentDescription =
+                if (item.chosen) context.getString(R.string.keyboard_current, spoken) else spoken
+            if (item.chosen) {
+                tile.isSelected = true
+                tile.background = rounded().apply { setStroke(dp(CHOSEN_RIM), colorAccent) }
+            }
 
             val icon = ImageView(context)
-            icon.setImageResource(item.icon)
+            item.drawing?.let(icon::setImageDrawable) ?: icon.setImageResource(item.icon)
             icon.setColorFilter(colorText)
             tile.addView(icon, LinearLayout.LayoutParams(dp(20f), dp(20f)))
 
@@ -241,6 +251,7 @@ class MenuPanel(context: Context) : LinearLayout(context) {
     private fun dp(value: Float): Int = Math.round(value * resources.displayMetrics.density)
 
     private companion object {
+        const val CHOSEN_RIM = 2f
         const val FEWEST_COLUMNS = 2
         const val SIDEWAYS_CARD_WIDTH = 200f
         const val SIDEWAYS_TILE_WIDTH = 96f

@@ -1,5 +1,5 @@
 /*
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: GPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
  */
 package app.msime.android.ime
@@ -8,11 +8,14 @@ import android.content.Context
 import android.content.Intent
 import app.msime.android.R
 import app.msime.android.core.MsimeEngine
+import app.msime.android.home.toolStates
+import app.msime.android.panels.ToolStates
 import app.msime.android.panels.ToolbarTool
 import app.msime.android.settings.BooleanSetting
 import app.msime.android.settings.PunctuationLock
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.ToolbarSettings
 import app.msime.android.settings.read
 
 private const val ACTION_AI_ACCOUNT = "app.msime.android.action.AI_ACCOUNT"
@@ -22,7 +25,9 @@ class ChromeTools(
     private val engine: () -> MsimeEngine,
     private val host: KeyboardChrome.Host,
     private val swipe: ChromeSwipeSymbols,
-    private val oneHanded: ChromeOneHanded
+    private val oneHanded: ChromeOneHanded,
+    private val adjust: () -> Unit,
+    private val onBar: (ToolbarTool) -> Boolean
 ) {
     private var context: Context? = null
 
@@ -31,11 +36,35 @@ class ChromeTools(
     }
 
     fun shortcut(action: String) {
-        when (action) {
-            "trad" -> use(ToolbarTool.TRAD)
-            "punct" -> use(ToolbarTool.PUNCT)
-            "width" -> use(ToolbarTool.WIDTH)
+        val tool = when (action) {
+            "trad" -> ToolbarTool.TRAD
+            "punct" -> ToolbarTool.PUNCT
+            "width" -> ToolbarTool.WIDTH
+            else -> return
         }
+        val before = states()
+        use(tool)
+        val after = states()
+        if (after != before && !onBar(tool)) announce(tool, after)
+    }
+
+    private fun states() = ToolbarSettings(settings).toolStates()
+
+    private fun announce(tool: ToolbarTool, states: ToolStates) = when (tool) {
+        ToolbarTool.TRAD -> notice(if (states.traditional) R.string.chrome_traditional else R.string.chrome_simplified)
+
+        ToolbarTool.WIDTH ->
+            notice(if (states.fullWidth) R.string.chrome_full_width_on else R.string.chrome_half_width_on)
+
+        ToolbarTool.PUNCT -> notice(
+            if (states.chinesePunctuation) {
+                R.string.chrome_chinese_punctuation
+            } else {
+                R.string.chrome_english_punctuation
+            }
+        )
+
+        else -> Unit
     }
 
     fun use(tool: ToolbarTool) {
@@ -56,10 +85,13 @@ class ChromeTools(
 
             ToolbarTool.ONE_HANDED -> oneHanded.toggle()
 
+            ToolbarTool.KEYBOARD -> host.openKeyboardSwitcher()
+
+            ToolbarTool.RESIZE -> adjust()
+
             ToolbarTool.TRAD -> {
                 val on = flip(SettingKeys.InputCharacterSet)
                 engine().writeTraditional(on)
-                notice(if (on) R.string.chrome_traditional else R.string.chrome_simplified)
                 host.refresh()
             }
 
@@ -68,7 +100,6 @@ class ChromeTools(
             ToolbarTool.WIDTH -> {
                 val on = flip(SettingKeys.AndroidFullWidth)
                 engine().writeFullWidth(on)
-                notice(if (on) R.string.chrome_full_width_on else R.string.chrome_half_width_on)
                 swipe.refresh()
             }
         }
@@ -81,7 +112,6 @@ class ChromeTools(
         }
         val on = flip(SettingKeys.AndroidChinesePunctuation)
         engine().writeChinesePunctuation(on)
-        notice(if (on) R.string.chrome_chinese_punctuation else R.string.chrome_english_punctuation)
         swipe.refresh()
     }
 
