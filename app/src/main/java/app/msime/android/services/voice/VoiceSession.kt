@@ -108,6 +108,8 @@ class VoiceSession(
         current.diverted = true
     }
 
+    fun dismissStatus() = clearStatus()
+
     fun dismissCard() {
         show(state.copy(card = null))
     }

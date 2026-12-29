@@ -3,6 +3,7 @@ package app.msime.android.home
 import android.net.Uri
 import androidx.activity.result.contract.ActivityResultContracts
 import app.msime.android.R
+import app.msime.android.data.RecentItems
 import app.msime.android.data.backup.BackupContent
 import app.msime.android.data.backup.BackupRepository
 import app.msime.android.data.backup.BackupScratch
@@ -50,6 +51,7 @@ class BackupActivity : DataPage(R.string.backup_title) {
                 ask(getString(R.string.clear_confirm)) {
                     ask(getString(R.string.clear_confirm_again)) {
                         val cleared = repository.clearUserData()
+                        RecentItems(this).clear()
                         report(getString(if (cleared) R.string.clear_done else R.string.clear_incomplete))
                     }
                 }
