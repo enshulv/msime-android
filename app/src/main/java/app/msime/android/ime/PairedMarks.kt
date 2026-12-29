@@ -1,0 +1,72 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2025-2026 msime-android contributors
+ */
+package app.msime.android.ime
+
+import app.msime.android.keyboard.fullWidthOf
+
+private const val MOST_PENDING = 16
+private const val SAME_KEY_QUOTES = "\"'"
+
+class PairedMarks {
+    private val pending = ArrayList<String>()
+
+    fun opened(closing: String) {
+        pending.add(closing)
+        if (pending.size > MOST_PENDING) pending.removeAt(0)
+    }
+
+    fun forget() = pending.clear()
+
+    fun removed(text: String) {
+        if (PAIRS.any { it.value in pending && it.key in text }) forget()
+    }
+
+    fun steps(typed: Iterable<String>, after: String?): Boolean {
+        val closing = pending.lastOrNull() ?: return false
+        if (closing !in typed || after?.startsWith(closing) != true) return false
+        pending.removeAt(pending.lastIndex)
+        return true
+    }
+
+    fun emptyAround(before: String?, after: String?): Int {
+        val opening = PAIRS.entries.firstOrNull { before?.endsWith(it.key) == true && after?.startsWith(it.value) == true }
+        return opening?.key?.length ?: 0
+    }
+
+    fun closingFor(text: String, before: String?): String? {
+        val opening = text.takeLast(1)
+        val closing = PAIRS[opening] ?: return null
+        val preceding = text.dropLast(1).ifEmpty { before.orEmpty() }.lastOrNull()
+        if (opening.single() in SAME_KEY_QUOTES && preceding != null && preceding.isAsciiLetter()) return null
+        return closing
+    }
+
+    fun drawnPair(text: String): Pair<String, String>? {
+        if (text.length != 2) return null
+        val opening = text.take(1)
+        return (opening to text.drop(1)).takeIf { PAIRS[opening] == it.second }
+    }
+
+    fun closingsTypedBy(ascii: Char): List<String> =
+        KEYED_CLOSINGS[ascii].orEmpty() + ascii.toString() + fullWidthOf(ascii).toString()
+
+    private fun Char.isAsciiLetter() = this in 'a'..'z' || this in 'A'..'Z'
+
+    private companion object {
+        val PAIRS = mapOf(
+            "（" to "）", "【" to "】", "《" to "》", "〈" to "〉", "「" to "」", "『" to "』", "“" to "”", "‘" to "’",
+            "〔" to "〕", "｛" to "｝", "［" to "］",
+            "(" to ")", "[" to "]", "{" to "}", "\"" to "\"", "'" to "'"
+        )
+        val KEYED_CLOSINGS = mapOf(
+            '"' to listOf("”"),
+            '\'' to listOf("’"),
+            ')' to listOf("）"),
+            ']' to listOf("】", "」"),
+            '>' to listOf("》", "〉"),
+            '}' to listOf("}", "｝", "』")
+        )
+    }
+}

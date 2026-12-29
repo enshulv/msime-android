@@ -6,8 +6,10 @@ package app.msime.android.keyboard
 
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Canvas
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.accessibility.AccessibilityEvent
@@ -23,7 +25,7 @@ import kotlin.math.floor
 
 class ReadingColumn @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
     ScrollView(context, attrs) {
-    class Item(val label: String, val description: String)
+    class Item(val label: String, val description: String, val shrinks: Boolean = false)
 
     private val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private var shown: List<String> = emptyList()
@@ -70,12 +72,13 @@ class ReadingColumn @JvmOverloads constructor(context: Context, attrs: Attribute
         shown = labels
         list.removeAllViews()
         items.forEachIndexed { index, item ->
-            val view = TextView(context)
+            val view = InkCentredText(context)
             view.text = item.label
             view.contentDescription = item.description
             view.accessibilityDelegate = speech
             view.gravity = Gravity.CENTER
             view.textSize = TEXT_SP
+            if (item.shrinks) shrinkToFit(view)
             view.typeface = ThemeManager.keyboardTypeface(context, false)
             view.isClickable = true
             view.isFocusable = true
@@ -84,6 +87,16 @@ class ReadingColumn @JvmOverloads constructor(context: Context, attrs: Attribute
         }
         applyTextColor()
         scrollTo(0, 0)
+    }
+
+    private fun shrinkToFit(view: TextView) {
+        view.maxLines = 1
+        view.setAutoSizeTextTypeUniformWithConfiguration(
+            SMALLEST_TEXT_SP,
+            TEXT_SP.toInt(),
+            1,
+            TypedValue.COMPLEX_UNIT_SP
+        )
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -135,7 +148,18 @@ class ReadingColumn @JvmOverloads constructor(context: Context, attrs: Attribute
     private companion object {
         const val ITEM_HEIGHT_DP = 44f
         const val TEXT_SP = 17f
+        const val SMALLEST_TEXT_SP = 8
         const val TRACK_ALPHA = 0x80
         const val NEARLY_WHOLE = 0.1f
+    }
+}
+
+private class InkCentredText(context: Context) : TextView(context) {
+    override fun onDraw(canvas: Canvas) {
+        val shown = text.toString()
+        if (!InkCentred.applies(shown)) return super.onDraw(canvas)
+        paint.color = currentTextColor
+        val at = InkCentred.place(paint, shown, width / 2f, height / 2f)
+        canvas.drawText(shown, at.x, at.y, paint)
     }
 }

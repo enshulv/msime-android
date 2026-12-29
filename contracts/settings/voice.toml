@@ -88,6 +88,8 @@ labels_en = ["Chinese and English streaming (words appear as you speak)", "Chine
 level = "basic"
 summary = "边说边出字，或说完一句出一句"
 summary_en = "Text as you speak, or after each sentence"
+synonyms = ["语音模型", "下载"]
+synonyms_en = ["voice model", "download"]
 
 [[setting]]
 key = "voice_input.asr_resource_id"
