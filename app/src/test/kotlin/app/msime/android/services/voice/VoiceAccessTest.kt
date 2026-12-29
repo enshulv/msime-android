@@ -63,10 +63,12 @@ class VoiceAccessTest {
     }
 
     @Test
-    fun onlyTheNoticesThatSettingsCanFixLinkThere() {
+    fun onlyTheNoticesWithSomethingToDoCarryAButton() {
         val linked = VoiceProblem.values().filter { it.opensSettings }.toSet()
         assertEquals(
             setOf(
+                VoiceProblem.NOT_SET_UP,
+                VoiceProblem.PERMISSION_MISSING,
                 VoiceProblem.NEEDS_CONSENT,
                 VoiceProblem.TOKEN_MISSING,
                 VoiceProblem.KEY_ORIGIN,

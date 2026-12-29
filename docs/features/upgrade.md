@@ -648,7 +648,7 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 | `…modes.direct_helpcode`（false） | `helpcode.shuangpin_direct_helpcode` |
 | `…modes.direct_helpcode_slash`（true）、`_uppercase`（false） | `helpcode.shuangpin_direct_helpcode_` 加同名后缀 |
 
-码表名两边同名：`ziranma`、`xiaohe`、`lantian`、`shouyou2_0`、`shouyouplus`、`jiajia`、`custom/<文件名>`。旧值 `wubi86` 本应用没有，不写并列出。
+码表名两边同名：`ziranma`、`xiaohe`、`lantian`、`shouyou2_0`、`shouyouplus`、`jiajia`、`custom/<文件名>`。旧值 `wubi86` 本应用没有，不写并列出。`shouyouplus`、`jiajia` 照原名写入，这两套码表不再随包，行为见 [helpcode](helpcode.md) 的「不再随包的码表」。
 
 不要写 `helpcode_scheme`：本应用会用它覆盖上面这些键。
 
