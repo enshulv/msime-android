@@ -5,6 +5,7 @@
 package app.msime.android.ime
 
 import android.icu.text.BreakIterator
+import android.text.InputType
 import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.ExtractedTextRequest
@@ -45,6 +46,22 @@ class EditorGateway(
         written = text
         onCommitted(text)
         return true
+    }
+
+    fun replaceBefore(count: Int, text: String): Boolean {
+        val target = connection() ?: return false
+        target.beginBatchEdit()
+        target.deleteSurroundingText(count, 0)
+        val committed = commit(text)
+        target.endBatchEdit()
+        return committed
+    }
+
+    fun wantsCapital(composing: Boolean): Boolean {
+        val type = inputType
+        if (!EditorTraits.takesAutoCapital(type)) return false
+        if (composing) return type and InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS != 0
+        return (connection()?.getCursorCapsMode(type) ?: 0) != 0
     }
 
     fun commitPair(opening: String, closing: String): Boolean {
