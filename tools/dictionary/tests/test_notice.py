@@ -68,6 +68,17 @@ class Committed(unittest.TestCase):
                         self.assertIn(path, shipped)
                         self.assertTrue(os.path.isfile(os.path.join(ROOT, path)), path)
 
+    def test_every_shipped_file_with_a_known_license_is_named_in_the_notice_file(self):
+        text = read("NOTICE.md")
+        shipped = [a["path"] for a in tomllib.loads(read("contracts/assets.toml"))["asset"]
+                   if a["path"].startswith("app/src/main/") and a["license"] != "unknown"]
+        directories = ("app/src/main/assets/opencc/", "app/src/main/assets/sounds/")
+        unnamed = [path for path in shipped
+                   if path.rsplit("/", 1)[-1] not in text
+                   and not any(path.startswith(d) and d in text for d in directories)]
+        self.assertTrue(shipped)
+        self.assertEqual([], unnamed, "在 NOTICE.md 点名这些文件，或在 assets.toml 加 credits 后跑 tools/dictionary/notice.py")
+
     def test_each_gnu_license_points_at_its_own_text(self):
         titles = {
             "GPL-3.0": ("GNU GENERAL PUBLIC LICENSE", "Version 3"),

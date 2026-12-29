@@ -10,7 +10,7 @@
 全文见仓库根目录的 `LICENSE`。第三方代码与数据按各自的许可，逐项见下。此前按 LGPL-2.1-or-later
 发布的版本仍按当时的许可提供。
 
-源文件头的 `SPDX-License-Identifier` 按两类写：
+源文件头的 `SPDX-License-Identifier` 按两类写，没有文件头的按根目录 `LICENSE`：
 
 - 本项目编写的文件：`GPL-3.0-only`。
 - 改编自 fcitx5-android 的文件：`LGPL-2.1-or-later AND GPL-3.0-only`。上游部分的版权行、改编说明与
@@ -26,13 +26,15 @@
 - 版权：Copyright 2021-2026 Fcitx5 for Android Contributors
 - 使用方式：**仅移植/改写其 Android 输入法壳层（UI 与交互）**，不包含其 C++/JNI 引擎、
   fcitx5 框架与词库算法。核心输入算法（音节切分、词库、整句、九宫格、双拼、五笔、注音、
-  辅助码、模糊音、学习、标点策略等）均为本仓库自有 C++ 引擎实现（移植自按 GPL-3.0 发布的 `../msime` 与
-  `../MSIME-Windows`）。
+  辅助码、模糊音、学习、标点策略等）均为本仓库自有 C++ 引擎实现（移植自 `../msime` 与 `../MSIME-Windows`，
+  各自的许可见下）。
 
 参考/改写的壳层模块（对应文件均带有 SPDX 版权头）：
 
 | 本仓库文件 | fcitx5-android 参考源码 |
 |---|---|
+| `app/.../core/MsimeInputService.kt` | 壳层交互模型（见文件头） |
+| `app/.../keyboard/KeyboardLayouts.kt` | `PopupPreset.kt` |
 | `app/.../theme/ThemeManager.kt`、`app/.../skin/BuiltInTheme.kt` | `data/theme/Theme.kt`、`ThemePreset.kt`、`ThemePrefs.kt` |
 | `app/.../input/InputFeedbacks.kt` | `data/InputFeedbacks.kt` |
 | `app/.../keyboard/KeyPopup.kt` | `input/popup/PopupComponent.kt`、`PopupEntryUi.kt`、`PopupKeyboardUi.kt`、`PopupMenuUi.kt`、`PopupPreset.kt` |
@@ -44,12 +46,14 @@
 | `app/.../settings/SettingsActivity.kt` | `ui/main/settings/behavior/*.kt`、`theme/ThemeSettingsFragment.kt` |
 | `app/.../home/HomeActivity.kt` | `ui/setup/SetupActivity.kt`、`SetupFragment.kt`、`ui/main/MainFragment.kt` |
 
-LGPL-2.1 许可证全文见 `LICENSE-fcitx5-android-LGPL-2.1.txt`。
+LGPL-2.1 许可证全文见 `licenses/LGPL-2.1.txt`。
 
 ### msime（自有上游项目）
 
 - 路径：`../msime`（Rust 跨平台版，本项目作者自有）
-- 许可：GPL-3.0
+- 许可：仓库整体 GPL-3.0-only；引擎目录 `crates/engine` 按 MPL-2.0 发布。引擎中移植自 msime 的部分来自该目录，
+  该目录的许可文件没有附加 Exhibit B（「与次级许可不兼容」声明），依 MPL-2.0 第 3.3 节随本仓按 GPL-3.0 分发，
+  这些部分同时仍可按 MPL-2.0 取得，全文见 `licenses/MPL-2.0.txt`。MSIME-Windows 按 GPL-3.0 发布。
 - 使用方式：核心算法移植（C++ 重写），以及剪贴板历史规范化 / 固定 / 容量上限策略
   （`crates/client-core/src/clipboard.rs`）移植到 `ClipboardHistory.kt`。
 
@@ -73,32 +77,76 @@ LGPL-3.0（连同它补充的 GPL-3.0）、MPL-2.0 与 pinyin-data 的 MIT 许�
 
 下表由 `contracts/assets.toml` 生成（`python tools/dictionary/notice.py`），不要手改标记之间的内容。
 各许可的版权行、授权条文与出处在随包的 `licenses/dictionary-data.txt`，GPL-3.0 全文在 `licenses/GPL-3.0.txt`，
-LGPL-2.1 全文在 `LICENSE-fcitx5-android-LGPL-2.1.txt`，Apache-2.0 全文在 `licenses/Apache-2.0.txt`。许可记为 unknown 的词库能否分发尚待仓库所有者确认。
+LGPL-2.1 全文在 `licenses/LGPL-2.1.txt`，Apache-2.0 全文在 `licenses/Apache-2.0.txt`，LGPL-3.0 全文在 `licenses/LGPL-3.0.txt`。许可记为 unknown 的资源能否分发尚待仓库所有者确认。
 
 <!-- dictionary-credits:begin -->
 - CMUdict：cmusphinx/cmudict @7479086，BSD-2-Clause，Copyright (C) 1993-2015 Carnegie Mellon University
   用于：english_phonetics.msd
 - ECDICT：skywind3000/ECDICT @bc015ed，MIT，Copyright (c) 2025 Linwei
   用于：chinese_gloss.msd、english_gloss.msd、english_phonetics.msd
+- KyleBing/rime-wubi86-jidian（https://github.com/KyleBing/rime-wubi86-jidian），Apache-2.0；改动：修订 6 处、按编码截取
+  用于：wubi86.msd
 - SCOWL，Copyright 2000-2018 Kevin Atkinson。Permission to use, copy, modify, distribute, and sell any part of SCOWL, or word lists created from it, is hereby granted without fee, provided that the above copyright notice appears in all copies and that both the above copyright notice and this notice appear in supporting documentation. Kevin Atkinson makes no representations about the suitability of this database for any purpose. It is provided "as is" without express or implied warranty.
   用于：english_gloss.msd、english_phonetics.msd
 - SCOWL，Copyright 2000-2026 Kevin Atkinson。Permission to use, copy, modify, distribute, and sell any part of SCOWL, or word lists created from it, is hereby granted without fee, provided that the above copyright notice appears in all copies and that both the above copyright notice and this notice appear in supporting documentation. Kevin Atkinson makes no representations about the suitability of this database for any purpose. It is provided "as is" without express or implied warranty.
-  用于：english_gloss.msd、english_phonetics.msd
+  用于：english.msd、english_gloss.msd、english_phonetics.msd
 - Unicode Unihan 16.0.0，Unicode License V3
   用于：syllable_frequency.tsv
+- Unicode emoji-test 与 CLDR，Copyright © 1991-2026 Unicode, Inc.，Unicode License V3
+  用于：emoji.tsv、emoji_catalog.tsv
+- aoguai/rime_kaomoji_dict（https://github.com/aoguai/rime_kaomoji_dict），MIT，Copyright (c) 2023 aoguai
+  用于：kaomoji.tsv
+- iDvel/rime-ice（https://github.com/iDvel/rime-ice），GPL-3.0
+  用于：emoji.tsv、english.msd、pinyin.msd
 - libchewing-data @c44e81a，Copyright (c) 2025 libchewing Core Team，LGPL-2.1-or-later
   用于：zhuyin.msd
+- mozillazg/python-pinyin（https://github.com/mozillazg/python-pinyin），MIT，Copyright (c) 2016 mozillazg, 闲耘
+  用于：emoji.tsv
 - openvanilla/McBopomofo @be6564a phrase.occ，MIT
   用于：zhuyin.msd
 - openvanilla/McBopomofo @be6564a（多字词表源自 BSD 授权的 libtabe，含修改）
   用于：zhuyin.msd
+- rime/rime-prelude（https://github.com/rime/rime-prelude），LGPL-3.0
+  用于：symbols.tsv
+- yanhuacuo/98wubi-tables（https://github.com/yanhuacuo/98wubi-tables），Unlicense
+  用于：wubi98.msd
 - 万象拼音混合词库：amzxyz/rime_wanxiang @0ea19e2 dicts/mixed.dict.yaml，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；改动：只取含字母与汉字的词，读音去声调并把字母拆开
   用于：letters.msd
+- 万象拼音词库数据：amzxyz/rime-wanxiang-data（https://github.com/amzxyz/rime-wanxiang-data），作者 amzxyz，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；改动：读音去声调、合并、截取
+  用于：pinyin.msd
+- 万象符号表：amzxyz/rime-wanxiang（https://github.com/amzxyz/rime-wanxiang），CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）
+  用于：symbols.tsv
 - 中文常用词的英文释义：本项目编写
   用于：chinese_gloss.msd
+- 五笔补充词组表：metasequoiaime/msime-dictionary（https://github.com/metasequoiaime/msime-dictionary），GPL-3.0
+  用于：wubi86.msd
 - 英文常用词的中文释义：本项目编写
   用于：english_gloss.msd
 <!-- dictionary-credits:end -->
+
+### GPL 词库的对应源与没有查清的部分
+
+`pinyin.msd`、`english.msd`、`wubi86.msd`、`wubixsj.msd`、`emoji.tsv` 含 GPL-3.0 来源的数据。四份词库对应的文本词表在
+[metasequoiaime/msime-dictionary](https://github.com/metasequoiaime/msime-dictionary)（按内容核对所用的提交 `0c6b6be863cb47e1ab7410d6a27da691888dc015`），
+文本词表要先建成 SQLite 词库（现行脚本在 MSIME-Windows 的 `scripts/dictionary_build`），之后的导出与打包脚本是本仓的 `tools/build_dict.py` 与 `tools/dictionary/convert.py`。当年打包用的确切提交没有记录，
+上面的提交是按内容核对得到的，不保证逐字节重建出同一份。
+`emoji.tsv` 的整理表在 [metasequoiaime/msime](https://github.com/metasequoiaime/msime) 的 `resources/dictionary-sources/emoji/`。
+
+下面几项没有查到再分发授权或出处：
+
+- `lantian.txt`、`ziranma.txt`、`shouyou2_0.txt`、`xiaohe.txt` 四份辅助码表。
+- `wubixsj.msd` 的单字编码。
+- `english.msd` 的词频数值（取自 Google 1/3 million 词频表）。
+- `emoji_catalog.tsv` 的分类与次序。
+- `pinyin.msd` 里有 1427 个词按来源标记归在 rime-ice 一侧，但在有记录的上游 rime-ice 提交（9e66b07、927e1cf）里查不到，来历没有查清。
+
+### 其他随包数据文件
+
+- `radical.tsv`：拆字部件与读音，来源见上面「快捷模式的数据表」。
+- `symbol_codes.tsv`：符号编码，来源见上面「快捷模式的数据表」。
+- `sensitive_words.txt`：本项目编写。
+- `noto_sans_sc_regular.ttf`、`noto_sans_sc_medium.ttf`：Noto Sans SC 子集，OFL-1.1（`licenses/OFL-1.1.txt`）。
+- `sc.lm` 与校验和 `sc.lm.sha256`：见下面「整句语言模型」。
 
 ### 日语词典数据
 
@@ -151,7 +199,7 @@ ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ### 整句语言模型（libime 语料）
 
 - 项目：https://github.com/fcitx/libime
-- 版权：© 2022-2026 CSSlayer；协议：LGPL-2.1-or-later（全文见 `LICENSE-fcitx5-android-LGPL-2.1.txt`，随安装包分发）
+- 版权：© 2022-2026 CSSlayer；协议：LGPL-2.1-or-later（全文见 `licenses/LGPL-2.1.txt`，随安装包分发）
 - 来源：上游发布的 `lm_sc.arpa-20260629.tar.zst`（SHA-256 `06808333b9173e5374cf2cb5afc12d08f5625bf9abb536489cac376fc05f2e7f`）
 - 改动：安装包里的 `assets/model/sc.lm` 由其中的 ARPA 文本转成量化的 KenLM 二进制。体积较小的档另经裁剪：只保留随包拼音词库里有的词，按相对熵删去信息量最少的 n 元组并重算回退权重。生成脚本 `tools/dictionary/build_language_model.py`随源码提供，随包用的是哪一档见 `contracts/assets.toml` 里这个文件的来源说明
 
@@ -161,7 +209,7 @@ ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 - 固定提交：`4cb443e60b7bf2c0ddf3c745378f76cb59e254e5`
 - 协议：LGPL-2.1-or-later；上游的许可说明与 LGPL-3.0、GPL-3.0 原文留在 `engine/third_party/kenlm/` 目录下
 - 使用方式：带入查询部分（`lm/`、`util/`），放在 `engine/third_party/kenlm/`，只为消除 UndefinedBehaviorSanitizer 报的对齐错误改了三个文件（2026-12-25、26）：`util/murmur_hash.cc` 读键在所有架构上都走 `memcpy`（哈希值不变），`util/bit_packing.hh` 的非对齐读写在所有架构上都走 `memcpy`，`lm/binary_format.cc` 写文件头里的计数走 `memcpy`；另带 `lm/build_binary_main.cc` 供模型生成脚本使用。
-- 链接方式与替换：KenLM 从源码编译、静态链接进引擎原生库。完整源码在本仓，改动 `engine/third_party/kenlm/` 后用仓内的 Gradle 构建即可得到带自己版本 KenLM 的安装包。LGPL-2.1 全文见 `LICENSE-fcitx5-android-LGPL-2.1.txt`，随安装包分发。
+- 链接方式与替换：KenLM 从源码编译、静态链接进引擎原生库。完整源码在本仓，改动 `engine/third_party/kenlm/` 后用仓内的 Gradle 构建即可得到带自己版本 KenLM 的安装包。LGPL-2.1 全文见 `licenses/LGPL-2.1.txt`，随安装包分发。
 - 其中按自身许可的部分：`util/double-conversion/`（BSD-3-Clause）、`util/integer_to_string.*`（MIT 与 BSD）、
   `util/string_piece.*`（BSD-3-Clause）、`util/murmur_hash.cc`（公有领域）；条文在 `licenses/kenlm-exceptions.txt`。
 
