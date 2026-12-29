@@ -31,6 +31,8 @@ class SettingFacts(
 
     val localModel: String get() = voice.localModel
 
+    val polisher: PolishProvider get() = voice.polishProvider
+
     val polishesWithDeepSeek: Boolean get() = deepSeek(voice.polishEndpoint)
 
     fun on(setting: BooleanSetting): Boolean = store.read(setting)
@@ -77,7 +79,7 @@ object SettingNeeds {
     fun of(key: String): List<Need> = needs[key].orEmpty()
 
     private val needs: Map<String, List<Need>> by lazy {
-        appearance() + input() + helpcode() + paging() + candidates() + services()
+        appearance() + input() + helpcode() + paging() + candidates() + services() + voiceKeys()
     }
 
     private fun appearance(): Map<String, List<Need>> {
@@ -310,6 +312,29 @@ object SettingNeeds {
             )
         )
     }
+
+    private fun voiceKeys(): Map<String, List<Need>> {
+        val recognition = AsrProvider.values().mapNotNull { provider ->
+            provider.tokenKey()?.let { it to listOf(recognizedBy(provider)) }
+        }
+        val polishing = PolishProvider.values().map { provider ->
+            provider.tokenKey() to listOf(
+                Need(R.string.need_on, listOf(SettingKeys.VoiceInputPolishText.KEY), Effect.HIDE) {
+                    on(SettingKeys.VoiceInputPolishText)
+                },
+                Need(R.string.need_voice_provider, listOf(SettingKeys.VoiceInputPolishProvider.KEY), Effect.HIDE) {
+                    polisher == provider
+                }
+            )
+        }
+        val app = SecretKeys.VoiceInputAsrAppKey.KEY to listOf(recognizedBy(AsrProvider.DOUBAO))
+        return (recognition + polishing + app).toMap()
+    }
+
+    private fun recognizedBy(provider: AsrProvider) =
+        Need(R.string.need_voice_provider, listOf(SettingKeys.VoiceInputAsrProvider.KEY), Effect.HIDE) {
+            recognizer == provider
+        }
 
     private fun turnedOn(setting: BooleanSetting) = Need(R.string.need_on, listOf(setting.storageKey())) { on(setting) }
 

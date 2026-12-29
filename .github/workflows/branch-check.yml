@@ -1,0 +1,24 @@
+name: branch-check
+on:
+  push:
+    branches: ["check/**"]
+permissions:
+  contents: read
+jobs:
+  heavy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@94baf225fe0a508e581a564467443d0e2379123b
+      - run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "cmake;3.22.1" >/dev/null
+      - run: |
+          bash gradlew testDebugUnitTest --tests '*ClearRecoveryTest' --tests '*DeleteSlideClearTest' --tests '*SlideThenHoldTest' --tests '*ScreenReaderServiceTest' --tests '*HeldKeyServiceTest' --tests '*HeldFeelServiceTest' --tests '*KeyFeedback*' --tests '*KeyboardSwipeSymbols*' --tests '*FirstRowClaimTest' --tests '*FastTypingTest' --tests '*HomePagesTest' --tests '*PublishedSettings*' --tests '*ZzShots279Test' --continue --console=plain -i > fr.log 2>&1; code=$?; grep -E '^ *PNG |FAILED|tests completed|BUILD|^e:|AssertionError|Exception:|at app.msime.*Test' fr.log; grep -v 'PNG ' fr.log | tail -60; exit $code

@@ -53,7 +53,7 @@
     <string name="voice_endpoint_missing">The service address is empty</string>
     <string name="voice_local_load_failed">The on-device model could not be loaded; download it again</string>
     <string name="voice_local_failed">On-device recognition failed; try again</string>
-    <string name="voice_local_unavailable">The on-device model is not installed; download it or choose a voice service</string>
+    <string name="voice_local_unavailable">The speech model is not downloaded yet</string>
     <string name="voice_finish_composing">Finish the current input first</string>
     <string name="voice_capture_failed">Recording was interrupted, try again</string>
     <string name="voice_mic_busy">The microphone is in use</string>
@@ -160,5 +160,7 @@
     <string name="clear_on_release">Release to clear</string>
     <string name="clear_action">Clear all</string>
     <string name="clear_all_incomplete">Could not clear everything</string>
-    <string name="clear_recover_hint">Swipe down on delete to restore</string>
+    <string name="undo_by_sliding">Slide down to undo</string>
+    <string name="undo_on_release">Release to undo</string>
+    <string name="clear_undo_spoken">Cleared. Slide down on delete to undo</string>
 </resources>

@@ -108,7 +108,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
         features.add(records, ConsentHint(this))
         val lock = DeviceLock(this)
         features.add(ClipOffer(this, privacy, lock, settings::clipboardOfferEnabled) { input.paste(it) })
-        val recovery = ClearRecovery(this, privacy::sensitive) { keys.onRecover() }
+        val recovery = ClearRecovery(privacy::sensitive, editor::cursor)
         features.add(recovery)
         features.add(configurator)
         screen = KeyboardScreen(

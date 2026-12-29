@@ -126,42 +126,64 @@ class KeyPopup(private val overlay: PopupLayer) {
     }
 
     private var clearView: TextView? = null
+    private var clearLine: String? = null
+    private var undoLine: String? = null
 
     val isClearShowing: Boolean
         get() = clearView?.visibility == View.VISIBLE
 
-    fun showClear(keyRectInOverlay: RectF) {
+    fun showSlide(keyRectInOverlay: RectF, clear: Boolean, undo: Boolean) {
         val ctx = overlay.context
         val view = clearView ?: TextView(ctx).also {
             clearView = it
             it.gravity = Gravity.CENTER
-            it.setText(R.string.clear_by_sliding)
             it.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             it.elevation = dp(ctx, 4f).toFloat()
             overlay.addView(it)
         }
         view.typeface = medium ?: Typeface.DEFAULT_BOLD
+        clearLine = if (clear) "$UP_ARROW ${ctx.getString(R.string.clear_by_sliding)}" else null
+        undoLine = if (undo) "$DOWN_ARROW ${ctx.getString(R.string.undo_by_sliding)}" else null
+        armSlide(clear = false, undo = false)
         val gap = dp(ctx, 4f)
         val overlayW = if (overlay.width > 0) overlay.width else ctx.resources.displayMetrics.widthPixels
-        val width = maxOf(dp(ctx, CLEAR_WIDTH_DP), Math.round(keyRectInOverlay.width() * 2))
-        val height = dp(ctx, CLEAR_HEIGHT_DP)
+        val lines = listOfNotNull(clearLine, undoLine)
+        val widest = Math.round(lines.maxOfOrNull(view.paint::measureText) ?: 0f) + dp(ctx, 24f)
+        val width = maxOf(dp(ctx, CLEAR_WIDTH_DP), Math.round(keyRectInOverlay.width() * 2), widest)
+            .coerceAtMost(overlayW - gap * 2)
+        val height = maxOf(dp(ctx, CLEAR_HEIGHT_DP), view.lineHeight * lines.size + dp(ctx, 12f))
         val left = Math.round(keyRectInOverlay.centerX() - width / 2f).coerceIn(gap, maxOf(gap, overlayW - width - gap))
         val top = maxOf(0, Math.round(keyRectInOverlay.top) - height - gap)
         view.layoutParams = FrameLayout.LayoutParams(width, height).also {
             it.leftMargin = left
             it.topMargin = top
         }
-        armClear(false)
         view.visibility = View.VISIBLE
     }
 
-    fun armClear(armed: Boolean) {
+    fun armSlide(clear: Boolean, undo: Boolean) {
         val view = clearView ?: return
+        val fill = when {
+            clear -> CLEAR_ARMED_COLOR
+            undo -> colorActiveBg
+            else -> colorPopupBg
+        }
+        view.text = when {
+            clear -> clearLine
+            undo -> undoLine
+            else -> listOfNotNull(clearLine, undoLine).joinToString("\n")
+        }
         view.background = GradientDrawable().also {
-            it.setColor(if (armed) CLEAR_ARMED_COLOR else colorPopupBg)
+            it.setColor(fill)
             it.cornerRadius = dp(view.context, 8f).toFloat()
         }
-        view.setTextColor(if (armed) Color.WHITE else colorPopupText)
+        view.setTextColor(
+            when {
+                clear -> Color.WHITE
+                undo -> colorActiveFg
+                else -> colorPopupText
+            }
+        )
     }
 
     fun dismissClear() {
@@ -501,6 +523,8 @@ class KeyPopup(private val overlay: PopupLayer) {
         const val ALT_MIN_CELL_DP = 32f
         const val CLEAR_WIDTH_DP = 112f
         const val CLEAR_HEIGHT_DP = 44f
+        const val UP_ARROW = "↑"
+        const val DOWN_ARROW = "↓"
         const val CLEAR_ARMED_COLOR = 0xFFC62828.toInt()
         const val OUTSIDE_CANCEL = -2
         const val RING_COLOR = 0x14000000

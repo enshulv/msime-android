@@ -455,12 +455,15 @@ class InputController(
         return wiped
     }
 
+    fun canRecover(cleared: Cleared): Boolean = !closed && !engine().composing() &&
+        (cleared !is Cleared.Text || editor.stillWhereCleared(cleared))
+
     fun recover(cleared: Cleared): Boolean {
-        if (closed || engine().composing()) return false
+        if (!canRecover(cleared)) return false
         forgetTyping()
         when (cleared) {
             is Cleared.Text -> {
-                if (!editor.stillWhereCleared(cleared) || !editor.putBack(cleared)) return false
+                if (!editor.putBack(cleared)) return false
                 cleared.spelling?.let(::spellAgain)
             }
 
