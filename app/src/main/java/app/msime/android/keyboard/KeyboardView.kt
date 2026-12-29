@@ -32,14 +32,17 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import app.msime.android.R
 import app.msime.android.input.InputFeedbacks
+import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
+import app.msime.android.settings.choose
+import app.msime.android.settings.read
 import app.msime.android.skin.SkinDesign
 import app.msime.android.theme.ThemeManager
 import java.util.Locale
 
 private const val ENTER_WORD_SP = 16f
 
-private enum class ClearReach(val arm: Float, val keep: Float) {
+private enum class SlideReach(val arm: Float, val keep: Float) {
     HELD(12f, 8f),
     SLID(36f, 24f)
 }
@@ -58,7 +61,7 @@ class KeyboardView : View {
         fun canClear(spellingOnly: Boolean): Boolean = false
         fun onClear(spellingOnly: Boolean) {}
         fun canRecover(): Boolean = false
-        fun onRecover(): Boolean = false
+        fun onRecover() {}
     }
 
     private var colorBg = 0
@@ -94,7 +97,6 @@ class KeyboardView : View {
     private var iconSearch: Drawable? = null
     private var iconArrow: Drawable? = null
     private var iconGlobe: Drawable? = null
-    private var iconMood: Drawable? = null
 
     private var enterIcon = "enter"
     private var enterIsSearch = false
@@ -105,6 +107,7 @@ class KeyboardView : View {
     private val keyRects = ArrayList<List<RectF>>()
 
     private var pointer = NO_POINTER
+    private val strays = StrayTouches(resources.displayMetrics.density)
     private var pressedKey: KeyboardLayouts.Key? = null
 
     var leadingFraction = 0f
@@ -128,8 +131,12 @@ class KeyboardView : View {
     private var repeating = false
     private var clearsSpelling = false
     private var clearArmed = false
-    private var clearReach = ClearReach.HELD
-    private var slideTried = false
+    private var undoArmed = false
+    private var slideReach = SlideReach.HELD
+    private var clearTried = false
+    private var undoTried = false
+    private var offersClear = false
+    private var offersUndo = false
     private var slidUp = false
     private var fingerX = 0f
     private var fingerY = 0f
@@ -140,6 +147,14 @@ class KeyboardView : View {
     private var swiped = false
     private var swipeAction = -1
     private var shiftActive = false
+    private var capitalLetters = false
+    var symbolsLocked = false
+        set(value) {
+            if (field == value) return
+            field = value
+            spoken.changed()
+            invalidate()
+        }
     private var languageLabel = "拼音"
     var languageBadge = "中"
         private set
@@ -185,6 +200,13 @@ class KeyboardView : View {
     private var cursorQuietUntil = 0L
     private var keyboardHeightPercent = 0
 
+    var draggedHeight: Int? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            requestLayout()
+        }
+
     private var compactRows = false
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -210,14 +232,25 @@ class KeyboardView : View {
             val key = pressedKey
             if (key == null || key.action != KeyAction.Delete) return
             if (!repeating) {
+                if (!clearShowing && listener?.canRecover() == true && holdForUndo()) return
                 repeating = true
                 InputFeedbacks.haptic(this@KeyboardView, true)
-                offerClear()
-                if (clearShowing && raised > dp(clearReach.keep)) slidUp = true
+                offerSlide(undo = false)
+                if (clearShowing && raised > dp(slideReach.keep)) slidUp = true
             }
-            if (clearArmed || slidUp) return
+            if (clearArmed || undoArmed || slidUp) return
             if (listener?.onRepeat(key) != false) mainHandler.postDelayed(this, repeatInterval())
         }
+    }
+
+    private fun holdForUndo(): Boolean {
+        InputFeedbacks.haptic(this, true)
+        offerSlide(undo = true)
+        if (!clearShowing) return false
+        if (listener?.canClear(clearsSpelling) == true) {
+            mainHandler.postDelayed(repeatRunnable, longPressDelay.toLong())
+        }
+        return true
     }
 
     private var listener: Listener? = null
@@ -246,7 +279,6 @@ class KeyboardView : View {
         iconSearch = ContextCompat.getDrawable(context, R.drawable.ic_material_search)
         iconArrow = ContextCompat.getDrawable(context, R.drawable.ic_material_arrow_forward)
         iconGlobe = ContextCompat.getDrawable(context, R.drawable.ic_material_language)
-        iconMood = ContextCompat.getDrawable(context, R.drawable.ic_material_mood)
     }
 
     private fun loadFonts(context: Context) {
@@ -339,8 +371,9 @@ class KeyboardView : View {
         popup?.refreshColors()
     }
 
-    fun setLanguage(space: String, badge: String) {
-        if (space != languageLabel || badge != languageBadge) {
+    fun setLanguage(space: String, badge: String, capitals: Boolean = false) {
+        if (space != languageLabel || badge != languageBadge || capitals != capitalLetters) {
+            capitalLetters = capitals
             languageLabel = space
             languageBadge = badge
             spoken.changed()
@@ -400,6 +433,23 @@ class KeyboardView : View {
         super.onDetachedFromWindow()
     }
 
+    fun holdsTyping(): Boolean = pressingTypingKey() || strays.withheld != null
+
+    fun abandonOtherPresses() {
+        if (pointer != NO_POINTER && !pressingTypingKey()) cancelPress()
+    }
+
+    private fun pressingTypingKey(): Boolean {
+        if (pointer == NO_POINTER || longPressFired || repeating || clearShowing) return false
+        val action = pressedKey?.action ?: return false
+        return action != KeyAction.Delete && action != KeyAction.Enter
+    }
+
+    fun abandonPress() {
+        strays.forget()
+        if (pointer != NO_POINTER) cancelPress()
+    }
+
     private fun abandonClear() {
         if (clearShowing) cancelPress()
     }
@@ -408,7 +458,12 @@ class KeyboardView : View {
         abandonClear()
         this.layout = layout
         skin?.forgetMotions()
-        rows = layout.rows()
+        val given = layout.rows()
+        rows = if (settings.choose(SettingKeys.AndroidSymbolNumberKeys) == "combined") {
+            KeyboardLayouts.combined(given)
+        } else {
+            given
+        }
         keyRects.clear()
         for (row in rows) {
             keyRects.add(List(row.size) { RectF() })
@@ -433,12 +488,9 @@ class KeyboardView : View {
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
-        val height = if (keyboardHeightPercent > 0) {
-            val screenH = resources.displayMetrics.heightPixels
-            Math.round(screenH * keyboardHeightPercent / 100f)
-        } else {
-            fitToScreen(Math.round(dp(layout.heightDp) + dp(BOTTOM_INSET_DP)))
-        }
+        val chosen = draggedHeight
+            ?: Math.round(resources.displayMetrics.heightPixels * keyboardHeightPercent / 100f)
+        val height = if (chosen > 0) chosen else fitToScreen(Math.round(dp(layout.heightDp) + dp(BOTTOM_INSET_DP)))
         setMeasuredDimension(width, height)
     }
 
@@ -508,7 +560,9 @@ class KeyboardView : View {
     }
 
     private fun drawFace(canvas: Canvas, key: KeyboardLayouts.Key, drawRect: RectF) {
-        val pressed = key === pressedKey
+        val pressed = key === pressedKey ||
+            (key.action == KeyAction.Shift && shiftActive && capitalLetters && !spelling.separates) ||
+            (key.action == KeyAction.SymbolLock && symbolsLocked)
         val circle = "circle" == key.icon
         val isEnter = key.action == KeyAction.Enter
         val isSpace = key.action == KeyAction.Space
@@ -564,10 +618,6 @@ class KeyboardView : View {
             colorText
         }
 
-        if ("emoji_comma" == key.icon) {
-            drawEmojiComma(canvas, drawRect, printed(key), if (skin == null) colorFnText else colorSub, functionText)
-            return
-        }
         if ("shift" == key.icon && spelling.separates) {
             drawCentred(canvas, separatorFace(), drawRect, functionText, 16f)
             return
@@ -580,9 +630,9 @@ class KeyboardView : View {
             drawLetterGroup(canvas, key, drawRect, textColor)
             return
         }
-        val word = if (isEnter) shownWord() else null
+        val word = if (isEnter) faceWord() else null
         if (word != null) {
-            val ink = skinned?.ink ?: colorOnAction
+            val ink = skinned?.ink ?: if (shownWord() != null) colorOnAction else colorOnAccent
             drawCentred(canvas, context.getString(word), drawRect, ink, ENTER_WORD_SP)
             return
         }
@@ -603,9 +653,9 @@ class KeyboardView : View {
         val cx = drawRect.centerX()
         val cy = drawRect.centerY()
         var label = printed(key)
-        if (isSpace) label = languageLabel
+        if (isSpace && !layout.operatorColumn) label = languageLabel
         if (namesLanguage(key)) label = languageBadge
-        if (shiftActive) label = shifted(key.action, label)
+        if (capitalised(key.action)) label = shifted(key.action, label)
         if (cornerHints && key.subLabel.isNotEmpty() && key.action is KeyAction.Letter) {
             subPaint.color = colorSub
             subPaint.typeface = regularTypeface
@@ -627,6 +677,8 @@ class KeyboardView : View {
             var textSize = 26f
             if (key.action == KeyAction.Digit('0')) {
                 textSize = 22f
+            } else if (key.action == KeyAction.SymbolLock) {
+                textSize = 14f
             } else if ("?123" == key.label) {
                 textSize = 18f
             } else if (isSpace) {
@@ -683,35 +735,21 @@ class KeyboardView : View {
     )
 
     private fun drawLabel(canvas: Canvas, label: String, x: Float, baseline: Float, ink: Paint) {
-        skin?.label(canvas, label, x, baseline, ink) ?: canvas.drawText(label, x, baseline, ink)
+        var across = x
+        var down = baseline
+        if (InkCentred.applies(label)) {
+            val metrics = ink.fontMetrics
+            val at = InkCentred.place(ink, label, x, baseline + (metrics.ascent + metrics.descent) / 2f)
+            across = at.x
+            down = at.y
+        }
+        skin?.label(canvas, label, across, down, ink) ?: canvas.drawText(label, across, down, ink)
     }
 
     private fun drawCorner(canvas: Canvas, symbol: String, rect: RectF) {
         val x = rect.right - dp(6f)
         val baseline = rect.top + dp(14f)
         skin?.corner(canvas, symbol, x, baseline, subPaint) ?: canvas.drawText(symbol, x, baseline, subPaint)
-    }
-
-    private fun drawEmojiComma(canvas: Canvas, rect: RectF, mark: String, moodColor: Int, markColor: Int) {
-        val mood = iconMood
-        if (mood != null) {
-            val size = dp(18f)
-            val cx = rect.centerX()
-            val cy = rect.top + dp(17f)
-            mood.setTint(moodColor)
-            mood.setBounds(
-                Math.round(cx - size / 2),
-                Math.round(cy - size / 2),
-                Math.round(cx + size / 2),
-                Math.round(cy + size / 2)
-            )
-            mood.draw(canvas)
-        }
-        textPaint.color = markColor
-        textPaint.typeface = regularTypeface
-        textPaint.textSize = sp(18f)
-        val fm = textPaint.fontMetrics
-        drawLabel(canvas, mark, rect.centerX(), rect.bottom - dp(8f) - fm.descent, textPaint)
     }
 
     private fun drawIcon(canvas: Canvas, icon: String, rect: RectF, color: Int) {
@@ -763,9 +801,10 @@ class KeyboardView : View {
             } else {
                 null
             },
-            selected = key.action == KeyAction.Shift && shiftActive && !spelling.separates,
+            selected = (key.action == KeyAction.Shift && shiftActive && !spelling.separates) ||
+                (key.action == KeyAction.SymbolLock && symbolsLocked),
             actions = if (key.action == KeyAction.Delete) {
-                listOf(context.getString(R.string.clear_action) to ::clearAll)
+                deleteActions()
             } else {
                 alternatives?.labels.orEmpty().map { label -> label to { type(alternatives!!, label) } }
             },
@@ -776,7 +815,24 @@ class KeyboardView : View {
     private fun clearAll() {
         val listener = listener ?: return
         val spellingOnly = listener.spellingHeld()
-        if (listener.canClear(spellingOnly)) listener.onClear(spellingOnly)
+        if (listener.canClear(spellingOnly)) clear(listener, spellingOnly)
+    }
+
+    private fun deleteActions(): List<Pair<String, () -> Unit>> {
+        val clear = context.getString(R.string.clear_action) to ::clearAll
+        if (listener?.canRecover() != true) return listOf(clear)
+        return listOf(clear, context.getString(R.string.undo_by_sliding) to ::undo)
+    }
+
+    private fun clear(listener: Listener, spellingOnly: Boolean) {
+        listener.onClear(spellingOnly)
+        spoken.changed()
+        if (listener.canRecover()) announceForAccessibility(context.getString(R.string.clear_undo_spoken))
+    }
+
+    private fun undo() {
+        listener?.onRecover()
+        spoken.changed()
     }
 
     private fun spokenName(key: KeyboardLayouts.Key): String {
@@ -800,7 +856,8 @@ class KeyboardView : View {
 
             key.label == "?123" || key.action == KeyAction.Symbols -> words.getString(R.string.key_spoken_symbols)
 
-            key.action == KeyAction.NumberPage -> words.getString(R.string.key_spoken_numbers)
+            key.action == KeyAction.NumberPage || key.action == KeyAction.NumberGrid ->
+                words.getString(R.string.key_spoken_numbers)
 
             key.action == KeyAction.Retype -> retypeFace()
 
@@ -820,7 +877,12 @@ class KeyboardView : View {
 
     private fun shownWord(): Int? = enterWord.takeUnless { spelling.confirms }
 
-    private fun spokenEnter(): Int = shownWord() ?: when (shownEnter()) {
+    private fun faceWord(): Int? =
+        shownWord() ?: R.string.key_face_confirm.takeIf { spelling.confirms && spelling.chinese }
+
+    private fun capitalised(action: KeyAction): Boolean = shiftActive || (capitalLetters && action is KeyAction.Letter)
+
+    private fun spokenEnter(): Int = faceWord() ?: when (shownEnter()) {
         "search" -> R.string.key_spoken_search
         "send" -> R.string.key_spoken_send
         "next" -> R.string.key_spoken_next
@@ -837,6 +899,10 @@ class KeyboardView : View {
         }
         if (key.action == KeyAction.Punctuation('.') && key.alternates.isEmpty()) {
             return KeyAlternatives.marks(PunctuationMarks.BUBBLE, ::bubbleFace)
+        }
+        if (key.action == KeyAction.Punctuation(',') && key.alternates.isEmpty()) {
+            val offered = PunctuationMarks.COMMA.filter { showsChineseMarks || it != '\\' }
+            return KeyAlternatives.marks(offered, ::bubbleFace)
         }
         val printed = if (key.action is KeyAction.Letter) factorySymbol(key) else ""
         return KeyAlternatives.of(key.action, key.alternates, printed, chinesePunctuation)?.shownAs(::typedForm)
@@ -858,12 +924,12 @@ class KeyboardView : View {
         val index = event.actionIndex
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
-                if (clearShowing) cancelPress() else release(interrupted = true)
-                pointer = event.getPointerId(index)
-                press(event.getX(index), event.getY(index))
+                if (event.actionMasked == MotionEvent.ACTION_DOWN) strays.forget()
+                arrive(event.getPointerId(index), contactAt(event, index))
             }
 
             MotionEvent.ACTION_MOVE -> {
+                slideWithheld(event)
                 val moved = event.findPointerIndex(pointer)
                 if (moved >= 0) {
                     val x = event.getX(moved)
@@ -873,13 +939,92 @@ class KeyboardView : View {
             }
 
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP ->
-                if (event.getPointerId(index) == pointer) release()
+                lift(event.getPointerId(index), contactAt(event, index))
 
-            MotionEvent.ACTION_CANCEL -> cancelPress()
+            MotionEvent.ACTION_CANCEL -> {
+                strays.forget()
+                cancelPress()
+            }
 
             else -> return super.onTouchEvent(event)
         }
         return true
+    }
+
+    internal fun strayAbove(touch: Contact): Boolean =
+        strays.strayAbove(touch, pointer != NO_POINTER && targetOf(pressedKey) == TouchTarget.TYPING)
+
+    private fun arrive(id: Int, touch: Contact) {
+        strays.withheld?.let { if (strays.precedes(it.contact, touch)) typeWithheld() }
+        val target = targetOf(keyAt(touch.x, touch.y))
+        when (strays.arrive(touch, target, pointer != NO_POINTER, swiped, width.toFloat())) {
+            Arrival.IGNORE -> return
+
+            Arrival.WITHHOLD -> strays.withhold(id, touch)
+
+            Arrival.REPLACE -> {
+                cancelPress()
+                take(id, touch)
+            }
+
+            Arrival.PRESS -> {
+                interrupt()
+                take(id, touch)
+            }
+        }
+    }
+
+    private fun interrupt() {
+        if (clearShowing) cancelPress() else release(interrupted = true)
+    }
+
+    private fun take(id: Int, touch: Contact) {
+        pointer = id
+        press(touch.x, touch.y)
+        strays.press(touch, targetOf(pressedKey))
+    }
+
+    private fun lift(id: Int, touch: Contact) {
+        val withheld = strays.withheld
+        if (withheld != null && withheld.pointer == id) {
+            if (strays.rested(withheld.contact, touch.time)) strays.takeWithheld() else typeWithheld()
+        }
+        strays.lift(touch)
+        if (id != pointer) return
+        if (!swiped && strays.grazed(touch.time)) cancelPress() else release()
+    }
+
+    private fun typeWithheld() {
+        val touch = strays.takeWithheld()?.contact ?: return
+        if (strays.pressedBefore(touch)) interrupt()
+        val key = keyAt(touch.x, touch.y) ?: return
+        val listener = listener ?: return
+        if (key.action is KeyAction.Letter) lastLetterAt = SystemClock.uptimeMillis()
+        strays.typedWithheld(touch)
+        InputFeedbacks.haptic(this, false)
+        InputFeedbacks.sound(context, soundEffectFor(key))
+        landingOn(rows, keyRects, key, touch.x, touch.y)?.let(listener::onLanding)
+        listener.onKey(acting(key), KeyboardLayouts.ACTION_TAP)
+    }
+
+    private fun slideWithheld(event: MotionEvent) {
+        val withheld = strays.withheld ?: return
+        val index = event.findPointerIndex(withheld.pointer)
+        if (index < 0) return
+        val slop = dp(SWIPE_SLOP_DP)
+        val across = event.getX(index) - withheld.contact.x
+        val down = event.getY(index) - withheld.contact.y
+        if (Math.abs(across) <= slop && Math.abs(down) <= slop) return
+        strays.takeWithheld()
+        interrupt()
+        take(withheld.pointer, withheld.contact)
+    }
+
+    private fun targetOf(key: KeyboardLayouts.Key?): TouchTarget = when {
+        key == null -> TouchTarget.OTHER
+        key.action == KeyAction.Delete || key.action == KeyAction.Enter -> TouchTarget.GUARDED
+        printsSymbol(key.action) -> TouchTarget.TYPING
+        else -> TouchTarget.OTHER
     }
 
     private fun press(x: Float, y: Float) {
@@ -893,8 +1038,9 @@ class KeyboardView : View {
         slidOnPopup = false
         swipeAction = -1
         slidUp = false
-        clearReach = ClearReach.HELD
-        slideTried = false
+        slideReach = SlideReach.HELD
+        clearTried = false
+        undoTried = false
         repeats = 0
         fingerX = x
         fingerY = y
@@ -915,7 +1061,7 @@ class KeyboardView : View {
                 if (namesLetters(key)) {
                     popup.showPreview(overlayRect(popup, rect), letterFace(key), key.label)
                 } else {
-                    popup.showPreview(overlayRect(popup, rect), displayLabel(key), cornerSymbol(key))
+                    popup.showPreview(overlayRect(popup, rect), previewLabel(key), cornerSymbol(key))
                 }
             }
         }
@@ -939,8 +1085,8 @@ class KeyboardView : View {
         }
         fingerX = x
         fingerY = y
-        if (slidTowardsClear(key, x - downX)) offerClearToSlide()
-        if (clearShowing && raised > dp(clearReach.keep)) {
+        openBySliding(key, x - downX)
+        if (clearShowing && slidPastKeep()) {
             slidUp = true
             mainHandler.removeCallbacks(repeatRunnable)
         }
@@ -968,7 +1114,6 @@ class KeyboardView : View {
             }
             return
         }
-        if (holdYieldsToRecovery(key, dx, dy)) mainHandler.removeCallbacks(repeatRunnable)
         if (!swiped) {
             if (Math.abs(dx) > slop || Math.abs(dy) > slop) {
                 mainHandler.removeCallbacks(longPressRunnable)
@@ -976,7 +1121,7 @@ class KeyboardView : View {
             }
             swipeIntent(key.action, dx / dp(1f), dy / dp(1f))?.let { follow(key, it) }
         }
-        if (clearShowing) aimClear()
+        if (clearShowing) aimSlide()
     }
 
     private fun follow(key: KeyboardLayouts.Key, intent: Int) {
@@ -998,51 +1143,61 @@ class KeyboardView : View {
     private fun repeatInterval(): Long =
         if (clearShowing && repeats++ < SLOW_REPEATS) SLOW_REPEAT_INTERVAL_MS else REPEAT_INTERVAL_MS
 
-    private fun slidTowardsClear(key: KeyboardLayouts.Key, across: Float): Boolean =
-        key.action == KeyAction.Delete && !repeating && !slideTried &&
-            raised > dp(CLEAR_SLIDE_OPEN_DP) && raised >= Math.abs(across)
-
-    private fun offerClearToSlide() {
-        slideTried = true
-        clearReach = ClearReach.SLID
-        offerClear()
+    private fun openBySliding(key: KeyboardLayouts.Key, across: Float) {
+        if (key.action != KeyAction.Delete || repeating) return
+        val up = !clearTried && slidFar(raised, across)
+        val down = !undoTried && slidFar(-raised, across)
+        if (!up && !down) return
+        if (up) clearTried = true else undoTried = true
+        if (clearShowing) return
+        if (down && listener?.canRecover() != true) return
+        slideReach = SlideReach.SLID
+        offerSlide(undo = true)
         if (!clearShowing) return
         slidUp = true
         mainHandler.removeCallbacks(repeatRunnable)
     }
 
-    private fun holdYieldsToRecovery(key: KeyboardLayouts.Key, dx: Float, dy: Float): Boolean =
-        key.action == KeyAction.Delete && !repeating && dy > dp(SWIPE_SLOP_DP) && dy >= Math.abs(dx) * 2 &&
-            listener?.canRecover() == true
+    private fun slidFar(distance: Float, across: Float): Boolean =
+        distance > dp(SLIDE_OPEN_DP) && distance >= Math.abs(across)
 
-    private fun recovered(key: KeyboardLayouts.Key, listener: Listener): Boolean = key.action == KeyAction.Delete &&
-        isDeleteDownSwipe((fingerX - downX) / dp(1f), (fingerY - downY) / dp(1f)) &&
-        listener.onRecover()
+    private fun slidPastKeep(): Boolean =
+        (offersClear && raised > dp(slideReach.keep)) || (offersUndo && -raised > dp(slideReach.keep))
 
-    private fun offerClear() {
+    private fun offerSlide(undo: Boolean) {
         val popup = keyPopup ?: return
         val rect = pressedRect ?: return
-        if (listener?.canClear(clearsSpelling) != true) return
+        val listener = listener ?: return
+        offersClear = listener.canClear(clearsSpelling)
+        offersUndo = undo && listener.canRecover()
+        clearArmed = false
+        undoArmed = false
+        if (!offersClear && !offersUndo) return popup.dismissClear()
         popup.dismissPreview()
-        popup.showClear(overlayRect(popup, rect))
-        announceForAccessibility(context.getString(R.string.clear_by_sliding))
+        popup.showSlide(overlayRect(popup, rect), offersClear, offersUndo)
+        if (offersClear) announceForAccessibility(context.getString(R.string.clear_by_sliding))
+        if (offersUndo) announceForAccessibility(context.getString(R.string.undo_by_sliding))
     }
 
-    private fun aimClear() {
+    private fun aimSlide() {
         val popup = keyPopup ?: return
-        val aimed = raised > dp(if (clearArmed) clearReach.keep else clearReach.arm)
-        if (aimed == clearArmed) return
-        clearArmed = aimed
-        popup.armClear(aimed)
-        if (!aimed) return
+        val clear = offersClear && raised > dp(if (clearArmed) slideReach.keep else slideReach.arm)
+        val undo = offersUndo && -raised > dp(if (undoArmed) slideReach.keep else slideReach.arm)
+        if (clear == clearArmed && undo == undoArmed) return
+        clearArmed = clear
+        undoArmed = undo
+        popup.armSlide(clear, undo)
+        if (!clear && !undo) return
         slidUp = true
         mainHandler.removeCallbacks(repeatRunnable)
         InputFeedbacks.haptic(this, true)
-        announceForAccessibility(context.getString(R.string.clear_on_release))
+        val spoken = if (clear) R.string.clear_on_release else R.string.undo_on_release
+        announceForAccessibility(context.getString(spoken))
     }
 
     private fun withdrawClear() {
         clearArmed = false
+        undoArmed = false
         keyPopup?.dismissClear()
     }
 
@@ -1056,13 +1211,16 @@ class KeyboardView : View {
     private fun release(interrupted: Boolean = false) {
         if (pointer == NO_POINTER) return
         pointer = NO_POINTER
+        strays.committed()
         mainHandler.removeCallbacks(longPressRunnable)
         mainHandler.removeCallbacks(repeatRunnable)
         val key = pressedKey
         val swipe = swipeAction
         val longPress = longPressFired
         val wasRepeating = repeating
-        val clears = clearArmed && clearShowing
+        val windowed = clearShowing
+        val clears = clearArmed && windowed
+        val undoes = undoArmed && windowed
         withdrawClear()
         key?.let { skin?.release(it, SystemClock.uptimeMillis()) }
         pressedKey = null
@@ -1081,9 +1239,9 @@ class KeyboardView : View {
         popup?.releasePreview()
         val listener = listener
         if (key == null || listener == null) return
-        if (clears) return listener.onClear(clearsSpelling)
-        if (wasRepeating || slidUp) return
-        if (!swiped && recovered(key, listener)) return
+        if (clears) return clear(listener, clearsSpelling)
+        if (undoes) return undo()
+        if (wasRepeating || slidUp || windowed) return
         if (longPress) {
             if (!listener.onHoldReleased(key, false) && !swiped) listener.onKey(key, KeyboardLayouts.ACTION_TAP)
             return
@@ -1160,6 +1318,10 @@ class KeyboardView : View {
     }
 
     private fun printed(key: KeyboardLayouts.Key): String {
+        if (key.action == KeyAction.SymbolLock) return context.getString(R.string.key_face_lock)
+        if (key.action == KeyAction.ModeLetters && layout.operatorColumn) {
+            return context.getString(R.string.key_face_back)
+        }
         if (key.action == KeyAction.Separator && !composingChinese) return bubbleFace('\'')
         val mark = (key.action as? KeyAction.Punctuation)?.ascii
         val marking = layout.marksOnEveryKey || mark == ',' || mark == '.' || (mark == ';' && !composingChinese)
@@ -1182,6 +1344,9 @@ class KeyboardView : View {
         if (namesLanguage(key)) return languageBadge
         return if (shiftActive) shifted(key.action, printed(key)) else printed(key)
     }
+
+    private fun previewLabel(key: KeyboardLayouts.Key): String =
+        if (capitalised(key.action)) shifted(key.action, displayLabel(key)) else displayLabel(key)
 
     private fun shifted(action: KeyAction, label: String): String = when {
         action is KeyAction.Letter -> label.uppercase(Locale.getDefault())
@@ -1206,7 +1371,7 @@ class KeyboardView : View {
 
     private fun typesText(action: KeyAction): Boolean = when (action) {
         KeyAction.Delete, KeyAction.Enter, KeyAction.Language, KeyAction.Symbols, KeyAction.ModeLetters,
-        KeyAction.NumberPage, KeyAction.Retype -> false
+        KeyAction.NumberPage, KeyAction.NumberGrid, KeyAction.SymbolLock, KeyAction.Retype -> false
 
         KeyAction.Shift -> spelling.separates
 
@@ -1275,7 +1440,7 @@ class KeyboardView : View {
         private const val NO_POINTER = -1
         private const val KEY_FACE_MAX_FONT_SCALE = 1.1f
         private const val FAST_TYPING_MS = 400L
-        private const val CLEAR_SLIDE_OPEN_DP = 12f
+        private const val SLIDE_OPEN_DP = 12f
         private const val SLOW_REPEAT_INTERVAL_MS = 150L
         private const val SLOW_REPEATS = 6
         private const val BOTTOM_INSET_DP = 5f
