@@ -20,6 +20,7 @@ namespace msime {
 class LanguageModel;
 class SentenceSearch;
 class SlipLattice;
+class RepairLattice;
 
 using SentenceClock = std::chrono::steady_clock::time_point (*)();
 
@@ -44,6 +45,7 @@ struct DecodeOptions {
     SentenceSearch *sentences = nullptr;
     const std::vector<KeyLanding> *landings = nullptr;
     SlipLattice *slips = nullptr;
+    RepairLattice *repairs = nullptr;
     const std::unordered_set<std::string> *kept_as_typed = nullptr;
 };
 
