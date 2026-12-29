@@ -8,6 +8,7 @@ import app.msime.android.engine.preeditFull
 import app.msime.android.engine.typedCapitals
 import app.msime.android.engine.zhuyinActive
 import app.msime.android.settings.BooleanSetting
+import app.msime.android.settings.CustomSchemeChoice
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.read
@@ -141,9 +142,11 @@ class SchemeSettings(val quanpinTable: String, val shuangpinTable: String, val l
 
         private fun table(filesDir: File, schema: String): String {
             val directory = File(filesDir, "helpcode")
-            if (!schema.startsWith(CUSTOM)) return File(directory, "$schema.txt").path
-            val custom = customName(schema)?.let { File(directory, "$CUSTOM$it.txt") }?.takeIf { it.isFile }
-            return (custom ?: File(directory, "$FALLBACK_TABLE.txt")).path
+            val withdrawn = schema in CustomSchemeChoice.WITHDRAWN_TABLES
+            val wanted = if (withdrawn) CUSTOM + schema else schema
+            if (!wanted.startsWith(CUSTOM)) return File(directory, "$wanted.txt").path
+            val custom = customName(wanted)?.let { File(directory, "$CUSTOM$it.txt") }?.takeIf { it.isFile }
+            return custom?.path ?: if (withdrawn) "" else File(directory, "$FALLBACK_TABLE.txt").path
         }
 
         private fun layout(filesDir: File, id: String): String? {
