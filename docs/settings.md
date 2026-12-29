@@ -83,6 +83,7 @@
 | `android.key_h_margin` | 0 | -2 到 12 | 按键左右间距 | [android-shell](features/android-shell.md) |
 | `android.key_radius` | 6 | 0 到 24 | 按键圆角 | [android-shell](features/android-shell.md) |
 | `android.key_v_margin` | 0 | -3 到 12 | 按键上下间距 | [android-shell](features/android-shell.md) |
+| `android.keyboard_bottom_lift` | 0 | 0 到 60 | 底部抬高 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.keyboard_height_percent` | 0 | 0 到 60 | 键盘高度 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.keyboard_skin_dark` | 空 |  | 深色键盘用的皮肤 | [skins](features/skins.md) |
 | `android.keyboard_skin_light` | 空 |  | 浅色键盘用的皮肤 | [skins](features/skins.md) |
@@ -104,7 +105,7 @@
 | `android.swipe_symbol_direction` | down | off, down, up | 字母键滑动符号 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.theme_auto` | 开 |  | 跟随壁纸取色 | [android-shell](features/android-shell.md) |
 | `android.theme_seed` | -13735089 | -2147483648 到 2147483647 | 手选主题色 | [android-shell](features/android-shell.md) |
-| `android.toolbar_items` | settings, trad, clipboard, emoji | settings, trad, clipboard, emoji, symbols, punct, width, one_handed, dictionary, hide, ai | 工具栏项 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `android.toolbar_items` | settings, trad, clipboard, emoji | settings, trad, clipboard, emoji, symbols, punct, width, one_handed, dictionary, hide, ai, keyboard, resize | 工具栏项 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.uppercase_literal` | 开 |  | 大写开头原样输入 | [local-modes](features/local-modes.md) |
 | `android.vibrate_amplitude` | 0 | 0 到 255 | 震动强度 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.vibrate_long_ms` | 0 | 0 到 100 | 长按震动时长 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |

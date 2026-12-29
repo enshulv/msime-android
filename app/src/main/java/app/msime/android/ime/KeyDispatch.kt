@@ -203,7 +203,8 @@ class KeyDispatch(
         if (event != null && (panels.key(event) || features.key(event))) return hardware.claimedElsewhere()
         val back = keyCode == KeyEvent.KEYCODE_BACK
         val closedMenu = screen.popup?.dismissMenu() == true
-        if (back && (closedMenu || chrome.toolbar.closeEditor() || hardware.dismissLayer())) return true
+        val closedLayer = closedMenu || chrome.toolbar.closeEditor() || chrome.adjust.cancel()
+        if (back && (closedLayer || hardware.dismissLayer())) return true
         return if (event != null && hardware.keyDown(event)) true else null
     }
 
