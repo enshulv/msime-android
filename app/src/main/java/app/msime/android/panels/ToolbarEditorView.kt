@@ -39,6 +39,7 @@ class ToolbarEditorView @JvmOverloads constructor(context: Context, attrs: Attri
 
     var listener: Listener? = null
     private var order: ToolbarOrder? = null
+    private var states = ToolStates()
 
     var rowHeight = Ui.dp(context, ROW_DP)
         set(value) {
@@ -74,20 +75,26 @@ class ToolbarEditorView @JvmOverloads constructor(context: Context, attrs: Attri
         addView(ScrollView(context).apply { addView(grid) }, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
     }
 
-    fun show(shown: ToolbarOrder) {
+    fun update(current: ToolStates) {
+        if (current == states) return
+        order?.let { show(it, current) } ?: run { states = current }
+    }
+
+    fun show(shown: ToolbarOrder, current: ToolStates = states) {
         order = shown
+        states = current
         val palette = ThemeManager.keyboardPalette(context)
         paintSurface(palette.keyboardColor)
         val tint = palette.candidateText
         listOf(heading, restore, done).forEach { it.setTextColor(tint) }
-        preview.show(shown.tools)
+        preview.show(shown.tools, states)
         grid.removeAllViews()
         ToolbarTool.entries.forEach { grid.addView(gridCell(it, shown, tint)) }
     }
 
     private fun commit(changed: ToolbarOrder) {
         if (changed.ids == order?.ids) {
-            order?.let(::show)
+            order?.let { show(it) }
             return
         }
         show(changed)
@@ -121,7 +128,7 @@ class ToolbarEditorView @JvmOverloads constructor(context: Context, attrs: Attri
         val onBar = tool in shown.tools
         val name = context.getString(tool.title)
         val icon = ImageView(context).apply {
-            setImageResource(tool.icon)
+            setImageDrawable(ToolDrawable(context, tool.face(states).icon))
             setColorFilter(tint)
         }
         val label = TextView(context).apply {

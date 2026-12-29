@@ -175,7 +175,7 @@ class HeldKeyServiceTest {
     }
 
     @Test
-    fun theHeldSymbolsKeyOpensTheSymbols() = assertHoldIsATap(KeyAction.NumberPage, chosen(SettingsStore.KEYBOARD_26))
+    fun theHeldSymbolsKeyOpensTheSymbols() = assertHoldIsATap(KeyAction.Symbols, chosen(SettingsStore.KEYBOARD_26))
 
     @Test
     fun theSpaceOfAFieldKeypadHeldWhileTheDictionaryLoadsIsTyped() {
