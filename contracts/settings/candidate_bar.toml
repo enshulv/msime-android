@@ -80,6 +80,6 @@ title_en = "Candidate text size"
 page = "appearance"
 section = "大小与间距"
 section_en = "Size and spacing"
-order = 2
+order = 3
 unit = "sp"
 level = "basic"

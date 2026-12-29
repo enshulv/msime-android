@@ -30,6 +30,14 @@ class CursorWatchTest {
     }
 
     @Test
+    fun aWriteThatLeavesTheArrivedCursorInPlaceStillSeesTheNextMove() {
+        watch.wrote(4)
+        watch.moved(4, 4)
+        watch.wrote(4)
+        assertTrue(watch.moved(1, 1))
+    }
+
+    @Test
     fun anEditorThatDoesNotReportItsCursorIsNeverAMove() {
         watch.wrote(null)
         assertFalse(watch.moved(2, 2))
