@@ -281,8 +281,8 @@ why = "调试包里的端到端测试页写自己的状态档"
 
 [[exempt]]
 file = "settings/RecentItems"
-functions = ["adopt", "persist"]
-why = "搬旧版已经存下的数据，不含新输入"
+functions = ["adopt", "persist", "clear"]
+why = "搬旧版已经存下的数据，以及清除学习记录时删掉最近使用列表：不含新输入"
 
 [[exempt]]
 file = "home/SkinBackup"

@@ -59,6 +59,13 @@ class EditorGateway(
         return true
     }
 
+    fun selected(): String = connection()?.getSelectedText(0)?.toString().orEmpty()
+
+    fun deleteAround(before: Int, after: Int) {
+        written = null
+        connection()?.deleteSurroundingText(before, after)
+    }
+
     fun stepOver() {
         val target = connection() ?: return
         val closing = textAfter(1)
