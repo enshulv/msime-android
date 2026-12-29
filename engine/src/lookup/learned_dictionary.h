@@ -18,6 +18,7 @@ class LearnedDictionary : public Dictionary {
         return user_->deleted(kind_, key, text);
     }
     uint64_t revision() const override { return base_->revision(); }
+    uint64_t contents() const override { return (base_->contents() << 32) + user_revision_; }
     const std::vector<const WordItem *> &lookup(const std::string &key) const override;
     const std::vector<const WordItem *> &lookup_jp(const std::string &jp) const override;
     const std::vector<const WordItem *> &heaviest_jp(const std::string &jp) const override;

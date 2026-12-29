@@ -1,4 +1,4 @@
-max_unknown = 17
+max_unknown = 14
 
 [[asset]]
 path = "app/src/main/assets/dict/emoji.tsv"
@@ -43,21 +43,9 @@ source = "tools/build_dict.py 的 export_local_tables（从 MSIME-Windows 的 ot
 license = "unknown"
 
 [[asset]]
-path = "app/src/main/assets/helpcode/NOTICE-jiajia.md"
-sha256 = "e5ec6e55efc12df78a794d97765a47694937bf5bcc317197a4867e8bcd1b108c"
-source = "随码表一起带入的说明文件；仓内没有记录这份文字本身的许可"
-license = "unknown"
-
-[[asset]]
 path = "app/src/main/assets/helpcode/NOTICE.md"
-sha256 = "a09450c963771747a9078ac193ac485f04b510d6974f60de754367b197bf31d7"
+sha256 = "d7f750b8fbe95aa309d5a1daf759433b6ec24aa6273e7c60f1b5485aa5ab9427"
 source = "随码表一起带入的说明文件；仓内没有记录这份文字本身的许可"
-license = "unknown"
-
-[[asset]]
-path = "app/src/main/assets/helpcode/jiajia.txt"
-sha256 = "657cc28534087c3e0efba856a0d02e9f476d59b3213263beff517b5c676aad99"
-source = "app/src/main/assets/helpcode/NOTICE-jiajia.md：部分条目来自商业软件安装包，未获再分发授权"
 license = "unknown"
 
 [[asset]]
@@ -69,12 +57,6 @@ license = "unknown"
 [[asset]]
 path = "app/src/main/assets/helpcode/shouyou2_0.txt"
 sha256 = "8683d8374a1d5e5201615de1ca65402fb7f745fa7bbcef98fc01edac9d40375a"
-source = "app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权"
-license = "unknown"
-
-[[asset]]
-path = "app/src/main/assets/helpcode/shouyouplus.txt"
-sha256 = "3b683a4fd2efe18a38f73c4c19a610c33ac39727c4dfa0618f2df567ce7f42ae"
 source = "app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权"
 license = "unknown"
 

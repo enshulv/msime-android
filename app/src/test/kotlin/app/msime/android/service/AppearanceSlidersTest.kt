@@ -250,6 +250,20 @@ class AppearanceSlidersTest {
     }
 
     @Test
+    fun theBottomLiftStartsAtNoneAndGoesToSixty() {
+        open()
+        val lift = "android.keyboard_bottom_lift"
+        assertEquals(0, bar(lift).progress)
+        assertNull(reset(lift))
+        assertEquals("不抬高", said(lift))
+        drag(lift, SliderScale.MAX)
+        assertEquals(60, stored.getInt(lift, -1))
+        assertEquals("抬高 60 dp", said(lift))
+        val order = descendants(screen.findViewById(android.R.id.content)).mapNotNull { it.tag as? String }.toList()
+        assertEquals(listOf(HEIGHT, lift, "appearance.font_size"), order.filter { it.startsWith("a") }.take(3))
+    }
+
+    @Test
     fun theValuesAreReadBackWhenThePageComesBack() {
         open()
         stored.edit().putInt("key_radius", 0).commit()

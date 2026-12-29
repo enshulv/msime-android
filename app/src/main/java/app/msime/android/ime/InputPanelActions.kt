@@ -10,7 +10,8 @@ import app.msime.android.panels.KeyboardPanel
 class InputPanelActions(
     private val input: () -> InputController,
     private val update: () -> Unit,
-    private val hide: () -> Unit
+    private val hide: () -> Unit,
+    private val letters: () -> Unit = {}
 ) : KeyboardPanel.Actions {
     override fun refresh() = update()
 
@@ -19,6 +20,11 @@ class InputPanelActions(
     override fun close() {
         hide()
         update()
+    }
+
+    override fun returnToLetters() {
+        hide()
+        letters()
     }
 
     override fun delete() = input().delete(KeyboardLayouts.ACTION_TAP)
