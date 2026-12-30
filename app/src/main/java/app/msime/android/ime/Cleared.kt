@@ -15,4 +15,6 @@ sealed interface Cleared {
     class Spelling(val picked: String, val keys: String) : Cleared
 }
 
-class Wiped(val emptied: Boolean, val removed: Cleared?)
+class Recovered(val unconfirmed: Cleared.Text?)
+
+class Wiped(val spelling: Cleared.Spelling?, val sweep: ClearSweep?)

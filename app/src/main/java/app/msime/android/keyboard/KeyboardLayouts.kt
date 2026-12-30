@@ -135,7 +135,7 @@ object KeyboardLayouts {
             symbolsKey(1f),
             Key.fn("123", KeyAction.NumberGrid, 1f),
             Key("空格", "", KeyAction.Space, 2.55f, false, ""),
-            Key.icon("globe", KeyAction.Language, 1f, false),
+            Key.icon("globe", KeyAction.Language, 1f, true),
             Key.icon("enter", KeyAction.Enter, 1.2f, false)
         )
     )
@@ -166,7 +166,7 @@ object KeyboardLayouts {
         Key("，", "", KeyAction.Punctuation(','), MARK_WEIGHT, true, ""),
         Key("拼音", "", KeyAction.Space, SPACE_WEIGHT, false, ""),
         Key("。", "", KeyAction.Punctuation('.'), MARK_WEIGHT, true, ""),
-        Key.icon("globe", KeyAction.Language, 1f, false),
+        Key.icon("globe", KeyAction.Language, LANG_WEIGHT, true),
         Key.icon("enter", KeyAction.Enter, ENTER_WEIGHT, false)
     )
 
@@ -191,7 +191,8 @@ object KeyboardLayouts {
     private const val NINE_SIDE_WEIGHT = 0.8f
     private const val TOGGLE_WEIGHT = 1.2f
     private const val MARK_WEIGHT = 0.9f
-    private const val SPACE_WEIGHT = 3.93f
+    private const val LANG_WEIGHT = 1.28f
+    private const val SPACE_WEIGHT = 3.65f
     private const val ENTER_WEIGHT = 1.5f
     private const val COMBINED_WEIGHT = 55f / 35f
 

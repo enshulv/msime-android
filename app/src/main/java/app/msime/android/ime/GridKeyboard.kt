@@ -13,7 +13,6 @@ import app.msime.android.engine.gridChoices
 import app.msime.android.engine.gridSpelling
 import app.msime.android.engine.pickedText
 import app.msime.android.keyboard.ColumnFrame
-import app.msime.android.keyboard.ExpandedCandidateView
 import app.msime.android.keyboard.KeyboardLayout
 import app.msime.android.keyboard.KeyboardView
 import app.msime.android.keyboard.PreeditChip
@@ -68,7 +67,6 @@ class GridKeyboard(
         val column: ReadingColumn = root.findViewById(R.id.reading_column)
         val keyboard: KeyboardView = root.findViewById(R.id.keyboard_view)
         val chip: PreeditChip = root.findViewById(R.id.preedit_chip)
-        val expanded: ExpandedCandidateView = root.findViewById(R.id.expanded_container)
         var tapsHooked = false
     }
 
@@ -77,16 +75,11 @@ class GridKeyboard(
     private var picks: List<Int> = emptyList()
     private var items: List<String> = emptyList()
     private var locked: List<String> = emptyList()
-    private var singleCharacters = false
 
     override fun attached(root: View) {
         val attached = Views(root)
         views = attached
         attached.column.onPick = ::pick
-        attached.expanded.onSingleCharacters = { only ->
-            singleCharacters = only
-            input.showSingleCharacters(only)
-        }
         input.onKeyLimit = { Toast.makeText(root.context, R.string.grid_key_limit, Toast.LENGTH_SHORT).show() }
     }
 
@@ -108,8 +101,6 @@ class GridKeyboard(
                 choices = { engine().gridChoices() }
             )
         }
-        if (!composing) singleCharacters = false
-        current.expanded.singleCharacters = if (composing && chinese()) singleCharacters else null
         current.frame.showsColumn = content.shown
         marks = content.marks
         picks = content.picks
