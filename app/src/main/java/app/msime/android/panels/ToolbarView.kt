@@ -34,6 +34,7 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
     var listener: Listener? = null
     private var pinned: ImageButton? = null
     private var flagged: ImageButton? = null
+    private var fold: ImageButton? = null
     private val activePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var activeTint: Int? = null
     private var baseTint = 0
@@ -60,6 +61,14 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
             it.setColorFilter(tint, PorterDuff.Mode.SRC_IN)
             addView(it)
         }
+        fold = if (ToolbarTool.HIDE in tools) null else addFold(tint)
+    }
+
+    private fun addFold(tint: Int): ImageButton {
+        val button = addButton(tint) { listener?.onTool(ToolbarTool.HIDE) }
+        button.setImageResource(R.drawable.ic_material_expand_more)
+        button.contentDescription = context.getString(R.string.tool_hide)
+        return button
     }
 
     fun update(states: ToolStates) {
@@ -85,7 +94,7 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         pinned = button
         if (button == null) return
         button.scaleType = ImageView.ScaleType.CENTER
-        addView(button)
+        addView(button, childCount - listOfNotNull(fold).size)
     }
 
     fun flag(button: ImageButton?) {
@@ -95,7 +104,7 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         if (button == null) return
         button.scaleType = ImageView.ScaleType.CENTER
         button.editsOnLongPress()
-        addView(button, childCount - listOfNotNull(pinned).size)
+        addView(button, childCount - listOfNotNull(pinned, fold).size)
     }
 
     private fun addButton(tint: Int, onClick: () -> Unit): ImageButton {
@@ -120,7 +129,7 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         width.toFloat(),
         childCount,
         resources.displayMetrics.density,
-        trailing = listOfNotNull(flagged, pinned).size
+        trailing = listOfNotNull(flagged, pinned, fold).size
     )
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

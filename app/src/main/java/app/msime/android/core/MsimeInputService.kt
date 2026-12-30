@@ -13,6 +13,7 @@ import android.os.Looper
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import app.msime.android.R
 import app.msime.android.data.AppModeRepository
 import app.msime.android.data.ClipboardCapture
 import app.msime.android.ime.CandidateLongPress
@@ -46,6 +47,7 @@ import app.msime.android.ime.TranslationFeature
 import app.msime.android.ime.UnifiedPanelController
 import app.msime.android.ime.VoiceHost
 import app.msime.android.ime.WindowInsetsRules
+import app.msime.android.ime.WubiTableHint
 import app.msime.android.ime.clipboardHistory
 import app.msime.android.ime.clipboardPanel
 import app.msime.android.ime.handwritingFeature
@@ -115,9 +117,12 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
         features.add(records, ConsentHint(this))
         val lock = DeviceLock(this)
         features.add(ClipOffer(this, privacy, lock, settings::clipboardOfferEnabled) { input.paste(it) })
-        val recovery = ClearRecovery(privacy::sensitive, editor::cursor)
+        val recovery = ClearRecovery(privacy::sensitive, editor::cursor, handler) {
+            toast(getString(R.string.clear_all_incomplete))
+        }
         features.add(recovery)
         features.add(configurator)
+        features.add(WubiTableHint(this) { configurator.missingWubiTable })
         screen = KeyboardScreen(
             this,
             settings,
@@ -138,6 +143,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
         input = InputController({ liveEngine }, editor, languages, settings, records, privacy, screen)
         features.add(OnlineSuggestions(this, { liveEngine }, privacy, settings, screen::update) { languages.mode })
         features.add(input, input.gridKeyboard)
+        features.add(input.singleCharacterToggle)
         features.add(quickModes, screen.fieldKeypad)
         features.add(screen.numberPage)
         hardware = HardwareInput({ engine }, editor, languages, settings, input, hardwareSurface)
@@ -240,6 +246,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
         screen.popup?.dismissAll()
         screen.applyKeyboardLayout()
         screen.update()
+        features.inputViewStarted()
         engine?.let(load::retry)
     }
 
@@ -265,6 +272,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
         screen.abandonTouchesExceptTyping()
+        editor.forgetReadAhead()
         features.inputStarted(attribute, restarting)
         val inputType = attribute?.inputType ?: 0
         privacy.onEditor(inputType, attribute?.imeOptions ?: 0)
@@ -300,6 +308,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
         candidatesEnd: Int
     ) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        editor.forgetReadAhead()
         features.selectionChanged(newSelStart, newSelEnd, candidatesStart, candidatesEnd)
     }
 

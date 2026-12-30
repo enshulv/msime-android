@@ -9,7 +9,6 @@ extern "C" {
 int msime_grid_choice_count(MsimeSession *session);
 const char *msime_grid_choice_text(MsimeSession *session, int index);
 const char *msime_grid_choose(MsimeSession *session, int index);
-int msime_grid_single_characters(MsimeSession *session, int only);
 const char *msime_grid_spelled(MsimeSession *session);
 int msime_grid_caret(MsimeSession *session);
 int msime_grid_move_caret(MsimeSession *session, int position);

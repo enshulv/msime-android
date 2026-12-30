@@ -10,50 +10,82 @@
   "pinyin-1": {
    "seed": "sources/pinyin-next/base/1-chars.txt",
    "sha256": "774003cde83afc3ebf370a566cab309de98366e855b79fd747bd6bbc546e94db",
-   "license": "unknown",
-   "credit": "拼音基础词库 msime-seed-dicts sources/pinyin-next/base：该仓没有记录来源与许可（待仓库所有者确认）"
+   "license": "CC-BY-4.0 AND GPL-3.0",
+   "credit": [
+    "万象拼音词库数据：amzxyz/rime-wanxiang-data @6b31773（https://github.com/amzxyz/rime-wanxiang-data），作者 amzxyz，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；作过修改：读音去声调、ü 记作 v、合并、按权重截取",
+    "雾凇拼音：iDvel/rime-ice @9e66b07、927e1cf（https://github.com/iDvel/rime-ice），作者 iDvel 与贡献者，GPL-3.0；作过修改：读音去声调、ü 记作 v、合并、按权重截取",
+    "雾凇自述的来源（照其词库文件头）：华宇野风系统词库、清华大学开源词库 THUOCL、现代汉语常用词表、腾讯词向量、通用规范汉字表拼音索引（维基词典）、25 亿字语料汉字字频表、简化字八股文 rime-essay-simp；参考《现代汉语词典》《通用规范汉字字典》《现代汉语规范词典》《同义词词林》《新华成语大词典》"
+   ]
   },
   "pinyin-2": {
    "seed": "sources/pinyin-next/base/2-chars.txt",
    "sha256": "45f0b718a9a6ecb404ea8595129ee4ef46afc02ef44456057ea90fad58689449",
-   "license": "unknown",
-   "credit": "拼音基础词库 msime-seed-dicts sources/pinyin-next/base：该仓没有记录来源与许可（待仓库所有者确认）"
+   "license": "CC-BY-4.0 AND GPL-3.0",
+   "credit": [
+    "万象拼音词库数据：amzxyz/rime-wanxiang-data @6b31773（https://github.com/amzxyz/rime-wanxiang-data），作者 amzxyz，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；作过修改：读音去声调、ü 记作 v、合并、按权重截取",
+    "雾凇拼音：iDvel/rime-ice @9e66b07、927e1cf（https://github.com/iDvel/rime-ice），作者 iDvel 与贡献者，GPL-3.0；作过修改：读音去声调、ü 记作 v、合并、按权重截取",
+    "雾凇自述的来源（照其词库文件头）：华宇野风系统词库、清华大学开源词库 THUOCL、现代汉语常用词表、腾讯词向量、通用规范汉字表拼音索引（维基词典）、25 亿字语料汉字字频表、简化字八股文 rime-essay-simp；参考《现代汉语词典》《通用规范汉字字典》《现代汉语规范词典》《同义词词林》《新华成语大词典》"
+   ]
   },
   "pinyin-3": {
    "seed": "sources/pinyin-next/base/3-chars.txt",
    "sha256": "a22fafc70eab1cdda84096c73f9543a93fe60ab441a17565aa23e9529da882ff",
-   "license": "unknown",
-   "credit": "拼音基础词库 msime-seed-dicts sources/pinyin-next/base：该仓没有记录来源与许可（待仓库所有者确认）"
+   "license": "CC-BY-4.0 AND GPL-3.0",
+   "credit": [
+    "万象拼音词库数据：amzxyz/rime-wanxiang-data @6b31773（https://github.com/amzxyz/rime-wanxiang-data），作者 amzxyz，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；作过修改：读音去声调、ü 记作 v、合并、按权重截取",
+    "雾凇拼音：iDvel/rime-ice @9e66b07、927e1cf（https://github.com/iDvel/rime-ice），作者 iDvel 与贡献者，GPL-3.0；作过修改：读音去声调、ü 记作 v、合并、按权重截取",
+    "雾凇自述的来源（照其词库文件头）：华宇野风系统词库、清华大学开源词库 THUOCL、现代汉语常用词表、腾讯词向量、通用规范汉字表拼音索引（维基词典）、25 亿字语料汉字字频表、简化字八股文 rime-essay-simp；参考《现代汉语词典》《通用规范汉字字典》《现代汉语规范词典》《同义词词林》《新华成语大词典》"
+   ]
   },
   "pinyin-4": {
    "seed": "sources/pinyin-next/base/4-chars.txt",
    "sha256": "f5dc63c71c1e6727c12c4baad613c99d10cc75a7c4a91cecaba76af361c06b56",
-   "license": "unknown",
-   "credit": "拼音基础词库 msime-seed-dicts sources/pinyin-next/base：该仓没有记录来源与许可（待仓库所有者确认）"
+   "license": "CC-BY-4.0 AND GPL-3.0",
+   "credit": [
+    "万象拼音词库数据：amzxyz/rime-wanxiang-data @6b31773（https://github.com/amzxyz/rime-wanxiang-data），作者 amzxyz，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；作过修改：读音去声调、ü 记作 v、合并、按权重截取",
+    "雾凇拼音：iDvel/rime-ice @9e66b07、927e1cf（https://github.com/iDvel/rime-ice），作者 iDvel 与贡献者，GPL-3.0；作过修改：读音去声调、ü 记作 v、合并、按权重截取",
+    "雾凇自述的来源（照其词库文件头）：华宇野风系统词库、清华大学开源词库 THUOCL、现代汉语常用词表、腾讯词向量、通用规范汉字表拼音索引（维基词典）、25 亿字语料汉字字频表、简化字八股文 rime-essay-simp；参考《现代汉语词典》《通用规范汉字字典》《现代汉语规范词典》《同义词词林》《新华成语大词典》"
+   ]
   },
   "pinyin-5": {
    "seed": "sources/pinyin-next/base/5-chars.txt",
    "sha256": "aac8bc0815f26cdb3ac3e1c61c7f6886cf0bd3717b648139a7fb2333896ae76e",
-   "license": "unknown",
-   "credit": "拼音基础词库 msime-seed-dicts sources/pinyin-next/base：该仓没有记录来源与许可（待仓库所有者确认）"
+   "license": "CC-BY-4.0 AND GPL-3.0",
+   "credit": [
+    "万象拼音词库数据：amzxyz/rime-wanxiang-data @6b31773（https://github.com/amzxyz/rime-wanxiang-data），作者 amzxyz，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；作过修改：读音去声调、ü 记作 v、合并、按权重截取",
+    "雾凇拼音：iDvel/rime-ice @9e66b07、927e1cf（https://github.com/iDvel/rime-ice），作者 iDvel 与贡献者，GPL-3.0；作过修改：读音去声调、ü 记作 v、合并、按权重截取",
+    "雾凇自述的来源（照其词库文件头）：华宇野风系统词库、清华大学开源词库 THUOCL、现代汉语常用词表、腾讯词向量、通用规范汉字表拼音索引（维基词典）、25 亿字语料汉字字频表、简化字八股文 rime-essay-simp；参考《现代汉语词典》《通用规范汉字字典》《现代汉语规范词典》《同义词词林》《新华成语大词典》"
+   ]
   },
   "pinyin-6": {
    "seed": "sources/pinyin-next/base/6-chars.txt",
    "sha256": "735cc0e3886415fdcbfa83121817794da9677d25629b0475742e614403968058",
-   "license": "unknown",
-   "credit": "拼音基础词库 msime-seed-dicts sources/pinyin-next/base：该仓没有记录来源与许可（待仓库所有者确认）"
+   "license": "CC-BY-4.0 AND GPL-3.0",
+   "credit": [
+    "万象拼音词库数据：amzxyz/rime-wanxiang-data @6b31773（https://github.com/amzxyz/rime-wanxiang-data），作者 amzxyz，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；作过修改：读音去声调、ü 记作 v、合并、按权重截取",
+    "雾凇拼音：iDvel/rime-ice @9e66b07、927e1cf（https://github.com/iDvel/rime-ice），作者 iDvel 与贡献者，GPL-3.0；作过修改：读音去声调、ü 记作 v、合并、按权重截取",
+    "雾凇自述的来源（照其词库文件头）：华宇野风系统词库、清华大学开源词库 THUOCL、现代汉语常用词表、腾讯词向量、通用规范汉字表拼音索引（维基词典）、25 亿字语料汉字字频表、简化字八股文 rime-essay-simp；参考《现代汉语词典》《通用规范汉字字典》《现代汉语规范词典》《同义词词林》《新华成语大词典》"
+   ]
   },
   "pinyin-7": {
    "seed": "sources/pinyin-next/base/7-chars.txt",
    "sha256": "83e8bb1afb574a132f14d34d8fd6f68568cbc619653abcc317b59e02c6d5d925",
-   "license": "unknown",
-   "credit": "拼音基础词库 msime-seed-dicts sources/pinyin-next/base：该仓没有记录来源与许可（待仓库所有者确认）"
+   "license": "CC-BY-4.0 AND GPL-3.0",
+   "credit": [
+    "万象拼音词库数据：amzxyz/rime-wanxiang-data @6b31773（https://github.com/amzxyz/rime-wanxiang-data），作者 amzxyz，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；作过修改：读音去声调、ü 记作 v、合并、按权重截取",
+    "雾凇拼音：iDvel/rime-ice @9e66b07、927e1cf（https://github.com/iDvel/rime-ice），作者 iDvel 与贡献者，GPL-3.0；作过修改：读音去声调、ü 记作 v、合并、按权重截取",
+    "雾凇自述的来源（照其词库文件头）：华宇野风系统词库、清华大学开源词库 THUOCL、现代汉语常用词表、腾讯词向量、通用规范汉字表拼音索引（维基词典）、25 亿字语料汉字字频表、简化字八股文 rime-essay-simp；参考《现代汉语词典》《通用规范汉字字典》《现代汉语规范词典》《同义词词林》《新华成语大词典》"
+   ]
   },
   "pinyin-8plus": {
    "seed": "sources/pinyin-next/base/8plus-chars.txt",
    "sha256": "35d6c16902ec9d9e8330d36a57936e687884e0b7ca52e61abc560146ab8c8f3a",
-   "license": "unknown",
-   "credit": "拼音基础词库 msime-seed-dicts sources/pinyin-next/base：该仓没有记录来源与许可（待仓库所有者确认）"
+   "license": "CC-BY-4.0 AND GPL-3.0",
+   "credit": [
+    "万象拼音词库数据：amzxyz/rime-wanxiang-data @6b31773（https://github.com/amzxyz/rime-wanxiang-data），作者 amzxyz，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；作过修改：读音去声调、ü 记作 v、合并、按权重截取",
+    "雾凇拼音：iDvel/rime-ice @9e66b07、927e1cf（https://github.com/iDvel/rime-ice），作者 iDvel 与贡献者，GPL-3.0；作过修改：读音去声调、ü 记作 v、合并、按权重截取",
+    "雾凇自述的来源（照其词库文件头）：华宇野风系统词库、清华大学开源词库 THUOCL、现代汉语常用词表、腾讯词向量、通用规范汉字表拼音索引（维基词典）、25 亿字语料汉字字频表、简化字八股文 rime-essay-simp；参考《现代汉语词典》《通用规范汉字字典》《现代汉语规范词典》《同义词词林》《新华成语大词典》"
+   ]
   },
   "wanxiang-mixed": {
    "url": "https://raw.githubusercontent.com/amzxyz/rime_wanxiang/0ea19e29e4d6db65727bb934376adb6ca90e7246/dicts/mixed.dict.yaml",
@@ -72,14 +104,14 @@
   "custom-words": {
    "seed": "custom/words.txt",
    "sha256": "12a6e63380e7afc87aa3166fdd46c510ce02c2d76117a6b11befe6c523297fff",
-   "license": "unknown",
-   "credit": "人工词条 msime-seed-dicts custom/words.txt：种子仓未单列许可"
+   "license": "GPL-3.0",
+   "credit": "人工词条 msime-seed-dicts custom/words.txt（https://github.com/metasequoiaime/msime-seed-dicts），GPL-3.0"
   },
   "custom-english": {
    "seed": "custom/english.txt",
    "sha256": "ec33dd77fc826808020ec984b5bedbf8b58e6fa978566b4f7d9a53b1f0798b75",
-   "license": "unknown",
-   "credit": "人工英文词条 msime-seed-dicts custom/english.txt：种子仓未单列许可"
+   "license": "GPL-3.0",
+   "credit": "人工英文词条 msime-seed-dicts custom/english.txt（https://github.com/metasequoiaime/msime-seed-dicts），GPL-3.0"
   },
   "chinese-gloss-words": {
    "local": "tools/dictionary/chinese_gloss_words.tsv",
@@ -127,23 +159,7 @@
    "seed": "sources/wubi/wubi98.txt",
    "sha256": "1b5a4c22eddae08d8e0e6aa8f926f92d45d6cdaa591e5cee0e8aad29271da1cc",
    "license": "Unlicense",
-   "credit": "98 五笔原表：yanhuacuo/98wubi-tables @6b8b6fb，Unlicense"
-  },
-  "wubi98-fcitx": {
-   "seed": "sources/wubi/wubi98-fcitx.txt",
-   "sha256": "608fff32eb69e46731e40c542ec39c8b3f12a62a243669d5a82196968eed7dd3",
-   "license": "GPL-3.0-or-later",
-   "credit": "98 五笔：fcitx/fcitx5-table-extra @dbc7154，GPL-3.0-or-later",
-   "gpl": true,
-   "shipped": true
-  },
-  "wubi98-supplement": {
-   "seed": "sources/wubi/wubi98-supplement.txt",
-   "sha256": "3794dccc9d936ed0ed320128c148666b787e0a678242f2df00564d9aea48496c",
-   "license": "GPL-3.0",
-   "credit": "98 五笔词组补充表：msime-seed-dicts 生成，GPL-3.0",
-   "gpl": true,
-   "shipped": true
+   "credit": "yanhuacuo/98wubi-tables（https://github.com/yanhuacuo/98wubi-tables）@6b8b6fb，Unlicense"
   },
   "wubixsj-byujiang": {
    "seed": "sources/wubi/wubixsj-byujiang.txt",
@@ -291,10 +307,24 @@
   "published-pinyin": {
    "url": "https://raw.githubusercontent.com/metasequoiaime/msime-android/cf3cc602d5715ccea5546a4810f0d5a7d4aa359b/app/src/main/assets/dict/pinyin.dict",
    "sha256": "78265c0550445b1e37d2b09ec534f36b7c142377d396f9a1334f7d600d2e14b2",
-   "license": "unknown",
-   "credit": "现有词保留清单取自本仓提交 cf3cc60 的 pinyin.dict（从 MSIME-Windows 的 SQLite 词库导出）；仓内没有记录它由哪些上游构成",
+   "license": "CC-BY-4.0 AND GPL-3.0",
+   "credit": [
+    "万象拼音词库数据：amzxyz/rime-wanxiang-data @6b31773（https://github.com/amzxyz/rime-wanxiang-data），作者 amzxyz，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；作过修改：读音去声调、ü 记作 v、合并、按权重截取",
+    "雾凇拼音：iDvel/rime-ice @9e66b07、927e1cf（https://github.com/iDvel/rime-ice），作者 iDvel 与贡献者，GPL-3.0；作过修改：读音去声调、ü 记作 v、合并、按权重截取"
+   ],
    "file": "published-pinyin.dict"
+  },
+  "published-wubi98": {
+   "url": "https://raw.githubusercontent.com/metasequoiaime/msime-android/cf3cc602d5715ccea5546a4810f0d5a7d4aa359b/app/src/main/assets/dict/wubi98.dict",
+   "sha256": "3472dc7c653cc24ec7bac2c7c24ebae469325148729c22a103308c39bd9ed3f2",
+   "license": "Unlicense",
+   "credit": "yanhuacuo/98wubi-tables（https://github.com/yanhuacuo/98wubi-tables）@6b8b6fb，Unlicense",
+   "file": "published-wubi98.dict"
   }
  },
- "pinyin_weight_above": 100
+ "pinyin_weight_above": 100,
+ "notes": {
+  "pinyin.msd": "从以前发布的版本取现有词条作保留清单；万象与雾凇的许可声明到汇编者这一层为止，底层语料没有逐项的授权记录；按以前发布的版本核对，有 2,808 条（词＋读音）在两家的上游原件里查不到，其中中文 1,586 条在 pinyin.msd 里，含字母的 1,222 条里 letters.msd 没有的 29 条留在其中",
+  "wubi98.msd": "以前发布的 90,000 条原样保留，另从同一份原表补进《通用规范汉字表》一级字（取自 Unihan kTGH）缺的编码"
+ }
 }

@@ -57,6 +57,7 @@ class VoiceInputTest {
         FakeScheduler(),
         { it },
         {},
+        {},
         {}
     )
     private var facts = EditorFacts(password = false, noLearning = false, composing = false)

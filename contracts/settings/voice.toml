@@ -716,6 +716,23 @@ order = 250
 level = "advanced"
 
 [[setting]]
+key = "voice_input.start_vibration"
+storage = "voice_input.start_vibration"
+type = "bool"
+default = true
+scope = "service"
+secret = false
+title = "开始录音时震动"
+title_en = "Vibrate when recording starts"
+page = "voice"
+section = "录音"
+section_en = "Recording"
+order = 265
+summary = "轻震一下，与按键震动分开设置"
+summary_en = "One short buzz, separate from key vibration"
+level = "advanced"
+
+[[setting]]
 key = "voice_input.stream_inline_preedit"
 storage = "voice_input.stream_inline_preedit"
 type = "bool"

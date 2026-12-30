@@ -41,7 +41,7 @@ class SettingsApplication(
         applyEditor(service.currentInputEditorInfo?.inputType ?: 0)
         clipboard.setLimit(settings.clipboardLimit())
         applyMode()
-        screen.restyle()
+        screen.restyleIfChanged()
     }
 
     fun reapply() {

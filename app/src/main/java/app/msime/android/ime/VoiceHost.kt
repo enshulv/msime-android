@@ -26,6 +26,7 @@ import app.msime.android.credentials.CredentialEditor
 import app.msime.android.credentials.CredentialVault
 import app.msime.android.engine.convertText
 import app.msime.android.home.MicPermissionActivity
+import app.msime.android.input.InputFeedbacks
 import app.msime.android.net.DiagnosticNetLog
 import app.msime.android.net.NetClient
 import app.msime.android.net.NetFeature
@@ -42,6 +43,7 @@ import app.msime.android.services.voice.CuePlayer
 import app.msime.android.services.voice.MicrophoneRecorder
 import app.msime.android.services.voice.Recorder
 import app.msime.android.services.voice.Scheduler
+import app.msime.android.services.voice.StartVibration
 import app.msime.android.services.voice.TextConverter
 import app.msime.android.services.voice.VoicePhase
 import app.msime.android.services.voice.VoiceProblem
@@ -105,7 +107,9 @@ class VoiceHost(
     )
     private val target = VoiceEditorTarget(editor)
     private val session =
-        VoiceSession(recorder, target, main, scheduler, converter, CuePlayer(scheduler)) { render() }
+        VoiceSession(recorder, target, main, scheduler, converter, CuePlayer(scheduler), ::recordingStarted) {
+            render()
+        }
     private val voice = VoiceInput(
         settings,
         VoiceServices(settings, credentials, client, background, scheduler, local),
@@ -116,6 +120,8 @@ class VoiceHost(
         ::openVoiceSettings,
         { !notices.pending(NetFeature.VOICE) }
     )
+
+    private val startVibration = StartVibration(context)
 
     private val memoryWatch = MemoryPressure(local::memoryTight)
 
@@ -221,6 +227,8 @@ class VoiceHost(
         refresh()
     }
 
+    override fun inputViewStarted() = refresh()
+
     override fun inputViewFinished() {
         hotkeys.reset()
         target.hidden()
@@ -304,6 +312,11 @@ class VoiceHost(
         client.cancelAll()
         context.unregisterComponentCallbacks(memoryWatch)
         local.close()
+    }
+
+    private fun recordingStarted() {
+        val alreadyFelt = fromSpace && InputFeedbacks.longPressVibrates()
+        if (!alreadyFelt) startVibration()
     }
 
     private fun openVoiceSettings(problem: VoiceProblem) {

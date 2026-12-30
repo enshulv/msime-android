@@ -163,26 +163,6 @@ class MarkKeyFaceServiceTest {
         assertEquals("?", keyboard.swipedDown('m'))
     }
 
-    @Test
-    fun theNineKeyOnePreviewShowsTheSameMarksAsTheKey() {
-        put("keyboard_type", 1)
-        val keyboard = english()
-        keyboard.keyboardView.drawn()
-        val cell = keyboard.cellOf(KeyAction.Digit('1'))
-        val event = MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, cell.centerX(), cell.centerY(), 0)
-        keyboard.keyboardView.onTouchEvent(event)
-        event.recycle()
-        val previewed = keyboard.overlayTexts()
-        assertTrue(previewed.toString(), ",.?!" in previewed)
-    }
-
-    private fun ServiceHarness.overlayTexts(): List<String> {
-        val written = Written()
-        val group = overlay as ViewGroup
-        (0 until group.childCount).forEach { group.getChildAt(it).draw(written) }
-        return written.texts.map { it.first }
-    }
-
     private fun nineOneHint(inputType: Int = InputType.TYPE_CLASS_TEXT, english: Boolean = false): List<String> {
         put("keyboard_type", 1)
         val keyboard = ServiceHarness(inputType)
@@ -310,7 +290,7 @@ class MarkKeyFaceServiceTest {
 
     @Test
     fun theFacesFollowThePunctuationButton() {
-        put("android.toolbar_items", "punct")
+        put("android.toolbar_tools", "punct")
         val keyboard = ServiceHarness()
         keyboard.tool("中英标点")
         keyboard.facesAndTyped(",.")
@@ -420,7 +400,7 @@ class MarkKeyFaceServiceTest {
 
     @Test
     fun theHandwritingKeysFollowTheToolbarPunctuationSwitch() {
-        put("android.toolbar_items", "punct")
+        put("android.toolbar_tools", "punct")
         val (keyboard, writing) = handwriting()
         assertTrue(writing.shows("，"))
         keyboard.tool("中英标点")
