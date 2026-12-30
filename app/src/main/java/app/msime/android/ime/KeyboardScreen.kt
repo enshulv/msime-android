@@ -137,6 +137,13 @@ class KeyboardScreen(
         preeditStyle = PreeditStyle.read(settings)
     }
 
+    private var styled: Appearance? = null
+
+    fun restyleIfChanged() {
+        val shown = root ?: return restyle()
+        if (appearanceOf(shown, settings) != styled) restyle()
+    }
+
     override fun restyle() {
         keyboard?.refreshColors()
         candidates?.refreshColors()
@@ -152,10 +159,12 @@ class KeyboardScreen(
         popup?.refreshColors()
         chrome().apply()
         root?.let { surfaces.apply(it, service.window?.window) }
+        styled = root?.let { appearanceOf(it, settings) }
     }
 
     fun showLanguage() {
-        keyboard?.showLanguage(languages.mode)
+        val view = keyboard ?: return
+        view.showLanguage(languages.mode, spaceName(languages.mode, settings))
     }
 
     fun applyKeyboardLayout() {
@@ -173,6 +182,7 @@ class KeyboardScreen(
         )
         keyboard.symbolsLocked = numberPage.locked
         keyboard.setShiftActive(input().shiftOnce)
+        keyboard.shiftLocked = input().shiftLocked
         keepPasswordFromSpeech(keyboard)
         chrome().swipe.applyFor(keyboardType, languages.mode, editor.policy == TextPolicy.LITERAL)
     }
@@ -343,6 +353,7 @@ class KeyboardScreen(
 
     override fun showShift(active: Boolean) {
         keyboard?.setShiftActive(active)
+        keyboard?.shiftLocked = input().shiftLocked
     }
 
     override fun turnCandidatePage(right: Boolean) {
@@ -372,6 +383,12 @@ class KeyboardScreen(
 
     override fun openClipboard() {
         if (ready()) openSurface(Surface.Custom(clips()))
+    }
+
+    override fun openPhrases() {
+        if (!ready()) return
+        openSurface(Surface.Custom(clips()))
+        clips().showPhrases()
     }
 
     override fun openEmoji() = openPanel(PanelTab.EMOJI)

@@ -20,6 +20,8 @@ interface KeyboardPanel {
 
         fun delete()
 
+        fun punctuate(ascii: Char) = commit(ascii.toString())
+
         fun space()
 
         fun enter()

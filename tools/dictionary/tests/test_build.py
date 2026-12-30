@@ -141,6 +141,64 @@ class Build(unittest.TestCase):
         self.work.build()
         self.assertEqual(self.work.texts(), ["你好"])
 
+    def cached(self, name, text):
+        self.work.lock["inputs"][name] = {
+            "url": "https://example.invalid/" + name,
+            "sha256": put(os.path.join(self.work.cache, name), text),
+            "license": "MIT",
+            "credit": "credit of " + name,
+        }
+
+    def publish(self, entries):
+        published = os.path.join(self.work.cache, "published.dict")
+        legacy.write(published, entries)
+        with open(published, "rb") as source:
+            digest = hashlib.sha256(source.read()).hexdigest()
+        self.work.lock["inputs"]["published"] = {
+            "url": "https://example.invalid/published.dict",
+            "sha256": digest,
+            "license": "MIT",
+            "credit": "credit of published",
+        }
+        self.work.assets = [build.Asset("small.msd", "pinyin", {"base": ["words"], "published": ["published"], "letters": ["spelled"]})]
+
+    def test_published_letter_words_stay_only_when_the_letter_dictionary_lacks_them(self):
+        self.cached("words", "奔驰A级\tben'chi'a'ji\t5\n卡拉OK\tka'la'o'k\t500\n新款A型\txin'kuan'a'xing\t500\n")
+        self.cached("spelled", "卡拉OK\tka'la'o'k\t5\n")
+        self.publish([
+            packed.Entry("ben'chi'a'ji", "奔驰A级", 5, 0, None),
+            packed.Entry("lei'ke'sa'si'e's", "雷克萨斯ES", 5, 0, None),
+            packed.Entry("ka'la'o'k", "卡拉OK", 5, 0, None),
+        ])
+        self.work.lock["pinyin_weight_above"] = 100
+        self.work.save()
+        self.work.build()
+        self.assertEqual(self.work.texts(), ["奔驰A级", "雷克萨斯ES"])
+
+    def test_a_published_word_that_neither_dictionary_holds_stops_the_build(self):
+        self.cached("words", "你好\tni'hao\t5\n")
+        self.cached("spelled", "卡拉OK\tka'la'o'k\t5\n")
+        self.publish([packed.Entry("ni'hao", "你好", 5, 0, None), packed.Entry("ni'men", "你们", 5, 0, None)])
+        self.work.save()
+        with self.assertRaisesRegex(build.LockError, "你们"):
+            self.work.build()
+
+    def test_compound_licences_and_several_credits_are_each_listed_once(self):
+        import tomllib
+
+        inputs = self.work.lock["inputs"]
+        inputs["pinyin.txt"].update(license="CC-BY-4.0 AND GPL-3.0", credit=["credit of a", "credit of b"])
+        inputs["shipped.txt"].update(license="GPL-3.0", credit="credit of b")
+        self.work.lock["notes"] = {"small.msd": "note on small"}
+        self.work.save()
+        self.work.build()
+        with open(os.path.join(self.work.out, "assets.toml"), "rb") as source:
+            registry = {a["path"].rsplit("/", 1)[-1]: a for a in tomllib.load(source)["asset"]}
+        self.assertEqual(registry["small.msd"]["license"], "CC-BY-4.0 AND GPL-3.0")
+        self.assertEqual(registry["small.msd"]["credits"], ["credit of a", "credit of b"])
+        self.assertTrue(registry["small.msd"]["source"].endswith("；note on small"))
+        self.assertNotIn("note on small", registry["later.msd"]["source"])
+
     def test_changed_seed_file_stops_the_build(self):
         put(os.path.join(self.work.seed, "pinyin.txt"), "甲\tjia\t1\n")
         with self.assertRaisesRegex(build.LockError, "pinyin.txt"):

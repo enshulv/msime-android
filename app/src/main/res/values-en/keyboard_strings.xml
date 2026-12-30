@@ -73,6 +73,7 @@
     <string name="clipboard_phrase_refused">Not saved: too long, or the dictionary cannot be written</string>
     <string name="clipboard_pinned">Pinned · %1$s</string>
     <string name="candidates_none">No candidates</string>
+    <string name="candidates_all">All</string>
     <string name="candidates_single">Single</string>
     <string name="quick_modes">Quick modes</string>
     <string name="quick_modes_hint">Date, math…</string>

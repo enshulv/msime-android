@@ -138,4 +138,24 @@ class PanelContentsTest {
         assertEquals(emptyList<String>(), packed.categories(PanelTab.KAOMOJI))
         assertEquals(listOf("(>_<)"), packed.items(PanelTab.KAOMOJI, 0))
     }
+
+    @Test
+    fun theUsualMarksKeepTheirPlacesAheadOfWhatWasUsed() {
+        recents.recordSymbol(permit, "。")
+        recents.recordSymbol(permit, "※")
+        for ((chinese, row) in listOf(
+            true to listOf("，", "。", "？", "！", "、", "：", "；", "……"),
+            false to listOf(",", ".", "?", "!", "'", "\"", ":", ";")
+        )) {
+            val common = PanelContents(tables, recents, common = CommonSymbols("常用", { chinese })) { true }
+
+            val items = common.items(PanelTab.SYMBOL, 0)
+
+            assertEquals(row, items.take(row.size))
+            assertEquals("※", items[row.size])
+            assertEquals(items.distinct(), items)
+            assertEquals(true, common.isCommon(PanelTab.SYMBOL, 0))
+            assertEquals(false, common.isCommon(PanelTab.SYMBOL, 1))
+        }
+    }
 }

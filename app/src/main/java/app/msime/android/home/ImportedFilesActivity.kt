@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import app.msime.android.R
@@ -54,6 +55,19 @@ abstract class ImportedFilesActivity : AppCompatActivity() {
 
     protected fun heading(text: String) {
         rows.addView(Ui.sectionHeader(this, text))
+    }
+
+    protected fun explain(title: String, text: String) {
+        heading(title)
+        rows.addView(
+            TextView(this).apply {
+                this.text = text
+                textSize = 12f
+                typeface = Ui.regular(context)
+                setTextColor(Ui.attrColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant))
+                setPadding(Ui.dp(context, 8f), 0, Ui.dp(context, 8f), 0)
+            }
+        )
     }
 
     protected fun row(title: String, subtitle: String?, onClick: () -> Unit) {

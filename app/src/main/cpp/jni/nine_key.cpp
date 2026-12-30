@@ -32,9 +32,4 @@ JNIEXPORT jboolean JNICALL Java_app_msime_android_engine_NineKeyNative_moveCaret
     return msime_grid_move_caret(session_of(handle), position) ? JNI_TRUE : JNI_FALSE;
 }
 
-JNIEXPORT jboolean JNICALL Java_app_msime_android_engine_NineKeyNative_singleCharacters(JNIEnv *, jclass, jlong handle,
-                                                                                        jboolean only) {
-    return msime_grid_single_characters(session_of(handle), only) ? JNI_TRUE : JNI_FALSE;
-}
-
 } // extern "C"

@@ -204,7 +204,7 @@ class SettingNeedsTest {
         )
         val grouped = codeHint + commentedHelpcodes + paged + unlearned + addresses + skinned + mixed
         return grouped + overridden + triggers + midTriggers + wubi + muted + fifthCode + listOf(
-            Case(SettingKeys.AndroidKeyBorderStroke.KEY, emptyMap(), "按键边框", mapOf(on(border))),
+            Case(SettingKeys.AndroidKeyBorderStroke.KEY, mapOf(off(border)), "按键边框", mapOf(on(border))),
             Case(vibration, emptyMap(), "按键震动时长", mapOf(SettingKeys.AndroidVibrateMs.KEY to 20)),
             Case(vibration, emptyMap(), "长按震动时长", mapOf(SettingKeys.AndroidVibrateLongMs.KEY to 20)),
             Case("voice_input.asr_token_groq", emptyMap(), "识别服务商", mapOf(provider to "groq"), hidden = true),
@@ -586,7 +586,7 @@ class SettingNeedsTest {
     fun changingThePrerequisiteOnTheSamePageTakesEffectAtOnceAndKeepsTheStoredValue() {
         val border = SettingKeys.AndroidKeyBorder
         val stroke = SettingKeys.AndroidKeyBorderStroke
-        arrange(mapOf(on(stroke.KEY)))
+        arrange(mapOf(on(stroke.KEY), off(border.KEY)))
         val screen = page(border.KEY)
         assertFalse(screen.row(stroke.KEY).toggle().isEnabled)
         assertTrue(screen.row(stroke.KEY).toggle().isChecked)
@@ -606,7 +606,7 @@ class SettingNeedsTest {
     @Test
     fun aScreenReaderHearsThatTheRowIsUnavailableAndWhy() {
         val stroke = SettingKeys.AndroidKeyBorderStroke.KEY
-        arrange(emptyMap())
+        arrange(mapOf(off(SettingKeys.AndroidKeyBorder.KEY)))
         val screen = page(stroke)
         val row = screen.row(stroke)
         for (target in listOf(row.control, row.toggle())) {
@@ -752,7 +752,7 @@ class SettingNeedsTest {
 
     @Test
     fun aSearchResultStopsSayingUnavailableOnceTheUserComesBack() {
-        arrange(emptyMap())
+        arrange(mapOf(off(SettingKeys.AndroidKeyBorder.KEY)))
         val screen = screen(null)
         screen.get().findViewById<EditText>(R.id.settings_search).setText("按键描边")
         idle()

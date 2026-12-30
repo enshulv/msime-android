@@ -29,8 +29,7 @@ class ClipboardHistory(context: Context) {
     fun setLimit(limit: Int) {
         refresh()
         this.limit = if (limit > 0) limit else DEFAULT_LIMIT
-        trim()
-        save()
+        if (trim()) save()
     }
 
     fun limit(): Int = limit
@@ -99,12 +98,15 @@ class ClipboardHistory(context: Context) {
         }
     }
 
-    private fun trim() {
+    private fun trim(): Boolean {
+        var removed = false
         while (entries.size > limit) {
             val removeIndex = entries.indexOfLast { !it.pinned }
             if (removeIndex < 0) break
             entries.removeAt(removeIndex)
+            removed = true
         }
+        return removed
     }
 
     fun add(permit: RecordPermit, text: String?): Boolean {
