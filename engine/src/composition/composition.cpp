@@ -125,7 +125,7 @@ bool Composition::erase_unit(size_t unit, const CompositionEdit &edit) {
         body.erase(unit, 1);
     }
     replace_keys(head + body);
-    if (raw_.empty()) clear();
+    if (empty()) clear();
     return true;
 }
 
@@ -155,7 +155,7 @@ bool Composition::remove_last(const CompositionEdit &edit) {
     if (units == 0) {
         raw_.pop_back();
         if (!display_raw_.empty()) display_raw_.pop_back();
-        if (raw_.empty()) clear();
+        if (empty()) clear();
         touch();
         return true;
     }
@@ -226,7 +226,9 @@ bool Composition::pick_helpcode(const GridChoice &choice) {
 
 void Composition::show_single_characters(bool only) {
     single_characters_ = only && !raw_.empty();
+    const bool picked = just_picked_;
     touch();
+    just_picked_ = picked;
 }
 
 void Composition::place_caret(size_t position) {
@@ -318,7 +320,12 @@ bool Composition::grid_remove_last() {
 }
 
 void Composition::end_grid_if_no_codes() {
-    if (raw_.find_first_not_of('\'') == std::string::npos) clear();
+    if (raw_.find_first_not_of('\'') != std::string::npos) return;
+    if (!holds_picks()) return clear();
+    raw_.clear();
+    display_raw_.clear();
+    caret_.reset();
+    grid_ = {};
 }
 
 bool Composition::grid_remove_next() {
@@ -418,6 +425,7 @@ void Composition::hold(const std::string &text, size_t consumed, size_t dropped_
     held.remaining = typed();
     chosen_.push_back({text, std::move(keys), std::move(held)});
     chosen_text_ += text;
+    just_picked_ = true;
 }
 
 bool Composition::undo_pick() {
@@ -512,6 +520,7 @@ void Composition::clear() {
     segmented_ = false;
     paged_ = 0;
     single_characters_ = false;
+    appends_characters_ = false;
     raw_.clear();
     display_raw_.clear();
     fixed_.clear();

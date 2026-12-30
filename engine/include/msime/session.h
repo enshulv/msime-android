@@ -58,6 +58,7 @@ class Session {
     void land_next_letter(char near, uint8_t odds);
     KeyResult input_digit(char digit);
     bool offers_single_characters() const;
+    void append_characters(bool on);
     CompositionReading reading() const;
     const std::vector<GridChoice> &grid_choices() const;
     void use_scheme(InputScheme slot, std::unique_ptr<Scheme> scheme);

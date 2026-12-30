@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import app.msime.android.R
 import app.msime.android.core.MsimeEngine
 import org.junit.Assert.assertEquals
@@ -88,6 +89,24 @@ class SingleCharacterScrollTest {
         assertEquals(listOf(0), picked)
         tap(GRID_TOP + ROW / 2)
         assertTrue(picked.toString(), picked.last() in listOf(12, 16))
+    }
+
+    @Test
+    fun aTapThatSlidesALittlePicksTheCellItStartedOn() {
+        val now = SystemClock.uptimeMillis()
+        val from = GRID_TOP + ROW / 2
+        val up = ViewConfiguration.get(context).scaledTouchSlop + 1f
+        listOf(
+            Triple(MotionEvent.ACTION_DOWN, from, now),
+            Triple(MotionEvent.ACTION_MOVE, from - up, now + 60),
+            Triple(MotionEvent.ACTION_UP, from - up, now + 60)
+        ).forEach { (action, y, at) ->
+            val event = MotionEvent.obtain(now, at, action, 50f, y, 0)
+            view.onTouchEvent(event)
+            event.recycle()
+        }
+
+        assertEquals(listOf(0), picked)
     }
 
     @Test

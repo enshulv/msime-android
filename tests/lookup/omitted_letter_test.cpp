@@ -81,12 +81,13 @@ struct Full {
     const char *letters;
     const char *first;
     const char *text;
+    const char *rest;
 };
 
 constexpr Full kSpelledKeyForKey[] = {
-    {"tainanle", "太", "太难了"},
-    {"zhendejiade", "真", "真的假的"},
-    {"buhaoyisi", "不", "不好意思"},
+    {"tainanle", "太", "太难了", "nanle"},
+    {"zhendejiade", "真", "真的假的", "dejiade"},
+    {"buhaoyisi", "不", "不好意思", "haoyisi"},
 };
 
 int index_of_text(MsimeSession *s, const std::string &text) {
@@ -96,32 +97,46 @@ int index_of_text(MsimeSession *s, const std::string &text) {
     return -1;
 }
 
-void single_characters_only_where_the_keys_are_spelled_one_for_one(MsimeSession *s) {
+void the_first_character_takes(MsimeSession *s, const std::string &sentence, const std::string &first,
+                               const std::string &rest) {
+    CHECK(std::string(msime_candidate_text(s, 0)) == sentence);
+    CHECK(msime_offers_single_characters(s) == 1);
+    CHECK(msime_show_single_characters(s, 1) == 1);
+    const int at = index_of_text(s, first);
+    CHECK(at >= 0);
+    msime_select(s, at);
+    CHECK(std::string(msime_picked_text(s)) == first);
+    CHECK(std::string(msime_raw(s)) == rest);
+}
+
+void single_characters_take_the_keys_the_first_syllable_was_typed_with(MsimeSession *s) {
     for (const Touched &one : kLetterLeftOut) {
         const std::string letters = one.letters;
-        if (letters != "tinanle" && letters != "yudiankun" && letters != "zendejiade") continue;
-        CHECK(type_with_landings(s, one.letters, one.near) == one.text);
-        CHECK(msime_offers_single_characters(s) == 0);
+        const char *first = letters == "tinanle"      ? "太"
+                            : letters == "yudiankun"  ? "有"
+                            : letters == "zendejiade" ? "真"
+                                                      : nullptr;
+        if (!first) continue;
+        type_with_landings(s, one.letters, one.near);
+        const char *rest = letters == "tinanle" ? "nanle" : letters == "yudiankun" ? "diankun" : "dejiade";
+        the_first_character_takes(s, one.text, first, rest);
     }
     msime_clear(s);
     type_letters(s, "mmingtianzaoshang");
-    CHECK(std::string(msime_candidate_text(s, 0)) == "明天早上");
-    CHECK(msime_offers_single_characters(s) == 0);
+    the_first_character_takes(s, "明天早上", "明", "tianzaoshang");
     for (const Full &one : kSpelledKeyForKey) {
         msime_clear(s);
         type_letters(s, one.letters);
-        CHECK(std::string(msime_candidate_text(s, 0)) == one.text);
-        CHECK(msime_offers_single_characters(s) == 1);
-        CHECK(msime_show_single_characters(s, 1) == 1);
-        const int at = index_of_text(s, one.first);
-        CHECK(at >= 0);
-        msime_select(s, at);
-        CHECK(std::string(msime_space(s)) == one.text);
+        the_first_character_takes(s, one.text, one.first, one.rest);
     }
     msime_clear(s);
     type_letters(s, "cesjiyixia");
-    CHECK(std::string(msime_candidate_text(s, 0)) == "测试一下");
-    CHECK(msime_offers_single_characters(s) == 1);
+    the_first_character_takes(s, "测试一下", "测", "sjiyixia");
+    for (const char *keys : {"nv", "lv", "nvren", "lvse"}) {
+        msime_clear(s);
+        type_letters(s, keys);
+        CHECK(msime_offers_single_characters(s) == 1);
+    }
 }
 
 } // namespace
@@ -154,6 +169,6 @@ int main(int argc, char **argv) {
         type_letters(s, one.letters);
         CHECK(std::string(msime_candidate_text(s, 0)) != one.text);
     }
-    single_characters_only_where_the_keys_are_spelled_one_for_one(s);
+    single_characters_take_the_keys_the_first_syllable_was_typed_with(s);
     return report();
 }

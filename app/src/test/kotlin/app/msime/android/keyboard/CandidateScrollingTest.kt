@@ -10,6 +10,7 @@ import android.graphics.Paint
 import android.os.Looper
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityNodeInfo
 import app.msime.android.R
 import app.msime.android.core.MsimeEngine
@@ -175,6 +176,52 @@ class CandidateScrollingTest {
         settle()
 
         assertEquals(1, settles)
+    }
+
+    private val pastTheSystemSlop = ViewConfiguration.get(context).scaledTouchSlop + 1f
+
+    private fun slide(from: Float, to: Float, millis: Long, restedFor: Long = 0) {
+        listOf(
+            Triple(MotionEvent.ACTION_DOWN, from, 0L),
+            Triple(MotionEvent.ACTION_MOVE, to, millis),
+            Triple(MotionEvent.ACTION_MOVE, to, millis + restedFor),
+            Triple(MotionEvent.ACTION_UP, to, millis + restedFor)
+        ).forEach { (action, x, at) ->
+            val event = MotionEvent.obtain(0, at, action, x, 20f, 0)
+            view.dispatchTouchEvent(event)
+            event.recycle()
+        }
+    }
+
+    @Test
+    fun aTapThatSlidesALittleStillChooses() {
+        drawn()
+
+        slide(50f, 50f + pastTheSystemSlop, 60)
+
+        assertEquals(listOf(0), picked)
+    }
+
+    @Test
+    fun aQuickSwipeScrollsAndChoosesNothing() {
+        val before = drawn().lefts.getValue(words[2])
+
+        slide(300f, 260f, 40)
+        settle()
+
+        assertTrue(drawn().lefts.getValue(words[2]) <= before - 40f)
+        assertEquals(emptyList<Int>(), picked)
+    }
+
+    @Test
+    fun aSlowShortDragStillMovesTheWords() {
+        val before = drawn().lefts.getValue(words[2])
+
+        slide(300f, 300f - pastTheSystemSlop, 300, restedFor = 500)
+        settle()
+
+        assertEquals(before - pastTheSystemSlop, drawn().lefts.getValue(words[2]), 1.5f)
+        assertEquals(emptyList<Int>(), picked)
     }
 
     @Test

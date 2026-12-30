@@ -13,6 +13,7 @@ import app.msime.android.core.MsimeEngine
 import app.msime.android.engine.Departure
 import app.msime.android.engine.PunctuationEdit
 import app.msime.android.engine.activeMode
+import app.msime.android.engine.appendCharacters
 import app.msime.android.engine.chooseGridReading
 import app.msime.android.engine.discardComposition
 import app.msime.android.engine.forgetPunctuationPairs
@@ -163,6 +164,8 @@ class InputController(
         if (!closed) engine().interruptPunctuation()
     }
 
+    val shiftLocked: Boolean get() = shift.locked
+
     fun toggleShift() {
         shift.toggle()
         host.showShift(shift.active)
@@ -244,6 +247,11 @@ class InputController(
 
     fun moveCaret(position: Int) {
         engine().moveGridCaret(position)
+        host.refresh()
+    }
+
+    fun appendCharacters(on: Boolean) {
+        engine().appendCharacters(on)
         host.refresh()
     }
 

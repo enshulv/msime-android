@@ -755,7 +755,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         scroll.track(event)
         if (!scroll.dragging) {
             val travel = event.y - downY
-            if (Math.abs(travel) <= scroll.slop) return
+            if (!scroll.drags(travel, event.eventTime - event.downTime)) return
             mainHandler.removeCallbacks(longPressRunnable)
             pressedIndex = -1
             scroll.beginDrag(downY + Math.copySign(scroll.slop.toFloat(), travel))

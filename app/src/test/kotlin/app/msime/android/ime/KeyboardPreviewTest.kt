@@ -160,7 +160,7 @@ class KeyboardPreviewTest {
     fun everySliderChangesThePictureWhileHeldWithoutBeingWritten() {
         open()
         val changes = mapOf(
-            "android.key_corner_radius" to 20,
+            "android.key_radius" to 20,
             "key_h_margin" to 6,
             "key_v_margin" to 6,
             "appearance.font_size" to 28,
@@ -198,8 +198,8 @@ class KeyboardPreviewTest {
         open()
         val changes = listOf<SharedPreferences.Editor.() -> Unit>(
             { putString("keyboard_theme", "nord_dark") },
-            { putBoolean("key_border", true) },
             { putBoolean("key_border_stroke", true) },
+            { putBoolean("android.key_border", false) },
             { putString("appearance.cand_text_color", "#FF0000") }
         )
         for (change in changes) {

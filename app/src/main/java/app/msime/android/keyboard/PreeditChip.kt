@@ -15,14 +15,14 @@ import kotlin.math.abs
 
 private const val TEXT_START = 16f
 private const val TEXT_SP = 15f
-private const val BASELINE_DP = 15.3f
+private const val BASELINE_DP = 17.3f
 private const val ELLIPSIS = "…"
 private const val TEXT_END = 9f
 private const val TEXT_SHARE = 0.8f
 
 class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
     companion object {
-        const val ROW_DP = 20f
+        const val ROW_DP = 22f
     }
 
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)

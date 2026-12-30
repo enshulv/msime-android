@@ -41,7 +41,7 @@
                     <app.msime.android.keyboard.TopStripFrame
                         android:id="@+id/top_strip"
                         android:layout_width="match_parent"
-                        android:layout_height="42dp">
+                        android:layout_height="44dp">
 
                         <app.msime.android.keyboard.CandidateView
                             android:id="@+id/candidate_view"

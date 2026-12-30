@@ -471,10 +471,6 @@ class CandidateView : View {
         val cy = (if (hasComment) h / 2f - dp(COMMENT_LIFT_DP) else middle) - (fm.ascent + fm.descent) / 2f
         val shownText = textPaint.keepingTail(candidate.label, cellWidth - padding + ROUNDING)
         canvas.drawText(shownText, slot.centerX(), cy, textPaint)
-        if (look == null) {
-            val half = dp(DIVIDER_HALF_DP)
-            canvas.drawLine(right, middle - half, right, middle + half, dividerPaint)
-        }
         if (hasComment) {
             commentPaint.color = colorComment
             val baseline = commentBaseline()
@@ -577,7 +573,7 @@ class CandidateView : View {
             }
 
             MotionEvent.ACTION_MOVE -> {
-                if (!scroll.dragging && draggedFarEnough(x)) startDragging()
+                if (!scroll.dragging && draggedFarEnough(event)) startDragging()
                 if (scroll.dragging) {
                     scroll.dragTo(x)
                     split = null
@@ -587,7 +583,7 @@ class CandidateView : View {
 
             MotionEvent.ACTION_UP -> {
                 mainHandler.removeCallbacks(longPressRunnable)
-                if (!scroll.dragging && draggedFarEnough(x)) {
+                if (!scroll.dragging && draggedFarEnough(event)) {
                     startDragging()
                     scroll.dragTo(x)
                 }
@@ -611,9 +607,9 @@ class CandidateView : View {
         return super.onTouchEvent(event)
     }
 
-    private fun draggedFarEnough(x: Float): Boolean =
+    private fun draggedFarEnough(event: MotionEvent): Boolean =
         style.swipePaging && candidates.isNotEmpty() && !expandRect.contains(downX, 0f) &&
-            !longPressFired && abs(x - downX) > scroll.slop
+            !longPressFired && scroll.drags(event.x - downX, event.eventTime - event.downTime)
 
     private fun startDragging() {
         mainHandler.removeCallbacks(longPressRunnable)
@@ -630,7 +626,8 @@ class CandidateView : View {
         if (longPressFired || abs(x - downX) > width * SWIPE_SHARE) return
         val listener = listener ?: return
         if (expandRect.contains(x, y)) return listener.onExpand()
-        val index = slotAt(x, y)
+        val stayed = y >= -scroll.slop && y <= height + scroll.slop
+        val index = if (pressed in candidates.indices && stayed) pressed else slotAt(x, y)
         if (index >= 0) {
             listener.onCandidateSelected(index)
         } else if (pressed < 0 && candidates.isEmpty() && preedit.isNotEmpty()) {
@@ -646,17 +643,16 @@ class CandidateView : View {
     private companion object {
         const val ROW_DP = TopRowHeight.BASE_DP
         const val MAX_TEXT_ROW_SHARE = 0.8f
-        const val START_INSET_DP = 6f
-        const val CELL_PADDING_DP = 20f
-        const val LIFT_DP = 3f
+        const val START_INSET_DP = 3.5f
+        const val CELL_PADDING_DP = 25f
+        const val LIFT_DP = 4f
         const val BOX_DP = 33f
         const val BOX_RADIUS_DP = 5f
-        const val COMMENT_LIFT_DP = 7f
-        const val COMMENT_BOTTOM_DP = 4f
+        const val COMMENT_LIFT_DP = 8f
+        const val COMMENT_BOTTOM_DP = 6f
         const val COMMENT_PADDING_DP = 6f
         const val COMMENT_BOX_INSET_DP = 2f
         const val EXPAND_DP = 47f
-        const val DIVIDER_HALF_DP = 10f
         const val DEFAULT_LENGTH = 6
         const val SWIPE_SHARE = 0.12f
         const val ROUNDING = 0.5f
