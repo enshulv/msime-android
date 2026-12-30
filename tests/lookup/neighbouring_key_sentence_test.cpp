@@ -1,7 +1,7 @@
 #include "language_support.h"
 #include "lookup/touch_sentence.h"
-#include "msime/capi/scheme.h"
 #include "msime/capi/language_model.h"
+#include "msime/capi/scheme.h"
 #include "msime/resources/language_model.h"
 #include "support.h"
 
