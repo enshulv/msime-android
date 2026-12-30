@@ -329,6 +329,7 @@ class KeyboardView : View {
         enterWord = source.enterWord
         enterIsSearch = source.enterIsSearch
         standsIn = true
+        leadingFraction = if (source.layout.standsOnColumns) source.leadingFraction else 0f
         setLayout(source.layout.onlyRow(row))
         draggedHeight = Math.round(cell.height() + dp(BOTTOM_INSET_DP))
         return true
@@ -570,6 +571,11 @@ class KeyboardView : View {
         val cells = keyRects.flatten()
         widestHMarginPx = WIDEST_INSET_SHARE * (cells.minOfOrNull { it.width() } ?: 0f)
         widestVMarginPx = WIDEST_INSET_SHARE * (cells.minOfOrNull { it.height() } ?: 0f)
+        if (leadingFraction > 0f && layout.standsOnColumns) {
+            keyRects.lastOrNull()?.firstOrNull()?.let {
+                it.right = w * leadingFraction + keyHMarginPx
+            }
+        }
         columnReach = if (layout.columnRows >= rows.size) h.toFloat() else layout.columnReach(rows.size, usableH, gap)
     }
 
