@@ -150,7 +150,7 @@ class EmojiGridTest {
     fun aTallerKeyboardShowsMoreRows() {
         val grid = grid(panel(height = 420))
         val rows = rows(places(grid))
-        assertEquals(6, rows.size)
+        assertEquals(5, rows.size)
         assertWholeRows(grid, rows)
     }
 

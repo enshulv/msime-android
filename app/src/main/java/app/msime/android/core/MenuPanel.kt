@@ -39,6 +39,7 @@ class MenuPanel(context: Context) : LinearLayout(context) {
     private var colorText = 0
     private var colorHint = 0
     private var colorAccent = 0
+    private var colorOnAccent = 0
     private var colorCard = 0
     private var colorDivider = 0
     private var regular: Typeface = Typeface.DEFAULT
@@ -60,24 +61,25 @@ class MenuPanel(context: Context) : LinearLayout(context) {
         val header = LinearLayout(context)
         header.orientation = HORIZONTAL
         header.gravity = Gravity.CENTER_VERTICAL
-        header.setPadding(dp(14f), 0, dp(8f), 0)
+        header.setPadding(dp(16f), 0, dp(8f), 0)
         titleView = TextView(context)
         titleView.text = context.getString(R.string.menu_panel_title)
         titleView.setTextColor(colorText)
-        titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+        titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f)
         titleView.typeface = medium
         header.addView(titleView, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         closeView = TextView(context)
         closeView.text = context.getString(R.string.panel_collapse)
         closeView.setTextColor(colorAccent)
-        closeView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-        closeView.setPadding(dp(10f), 0, dp(10f), 0)
+        closeView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        closeView.typeface = medium
+        closeView.setPadding(dp(12f), 0, dp(12f), 0)
         closeView.gravity = Gravity.CENTER
         closeView.minWidth = dp(48f)
         closeView.minHeight = dp(44f)
         closeView.setOnClickListener { onClose?.invoke() }
         header.addView(closeView)
-        addView(header, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44f)))
+        addView(header, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52f)))
 
         divider = View(context)
         divider.setBackgroundColor(colorDivider)
@@ -141,7 +143,8 @@ class MenuPanel(context: Context) : LinearLayout(context) {
         colorText = pal.keyText
         colorHint = pal.candidateComment
         colorAccent = pal.activeBackground
-        colorCard = pal.clipboardEntry
+        colorOnAccent = pal.activeForeground
+        colorCard = pal.keyBackground
         colorDivider = pal.divider
         regular = ThemeManager.keyboardTypeface(context, false)
         medium = ThemeManager.keyboardTypeface(context, true)
@@ -195,14 +198,13 @@ class MenuPanel(context: Context) : LinearLayout(context) {
 
     private fun addTiles(items: List<Item>) {
         val margin = dp(2f)
-        grid.setPadding(dp(6f), if (sideways) margin else dp(6f), dp(6f), if (sideways) margin else dp(6f))
+        grid.setPadding(dp(4f), if (sideways) margin else dp(6f), dp(4f), if (sideways) margin else dp(6f))
         for (item in items) {
             val tile = LinearLayout(context)
             tile.orientation = VERTICAL
-            tile.gravity = Gravity.CENTER
+            tile.gravity = Gravity.CENTER_HORIZONTAL
             tile.setPadding(margin, margin, margin, margin)
-            tile.minimumHeight = dp(if (sideways) 44f else 52f)
-            tile.background = rounded()
+            tile.minimumHeight = dp(if (sideways) 44f else 56f)
             tile.isClickable = true
             tile.isFocusable = true
             val spoken = item.subtitle?.takeIf { it.isNotEmpty() }
@@ -210,33 +212,50 @@ class MenuPanel(context: Context) : LinearLayout(context) {
                 ?: item.title
             tile.contentDescription =
                 if (item.chosen) context.getString(R.string.keyboard_current, spoken) else spoken
-            if (item.chosen) {
-                tile.isSelected = true
-                tile.background = rounded().apply { setStroke(dp(CHOSEN_RIM), colorAccent) }
-            }
+            if (item.chosen) tile.isSelected = true
 
             val icon = ImageView(context)
             item.drawing?.let(icon::setImageDrawable) ?: icon.setImageResource(item.icon)
             icon.setColorFilter(colorText)
-            tile.addView(icon, LinearLayout.LayoutParams(dp(20f), dp(20f)))
+            icon.scaleType = ImageView.ScaleType.CENTER
+            icon.setPadding(dp(7f), dp(7f), dp(7f), dp(7f))
+            icon.background = rounded().apply {
+                if (item.chosen) {
+                    setColor(colorAccent)
+                    setStroke(0, colorAccent)
+                }
+            }
+            val iconParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(if (sideways) 30f else 42f)
+            )
+            tile.addView(icon, iconParams)
+            if (item.chosen) icon.setColorFilter(onChosenInk())
 
             val name = TextView(context)
             name.text = item.label
-            name.setTextColor(colorText)
-            name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            name.setTextColor(colorHint)
+            name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
             name.typeface = regular
             name.gravity = Gravity.CENTER
             name.includeFontPadding = false
-            name.maxLines = 2
-            tile.addView(name)
+            name.maxLines = 1
+            val nameParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            nameParams.topMargin = dp(4f)
+            tile.addView(name, nameParams)
             tile.setOnClickListener { item.action() }
             place(tile, margin)
         }
     }
 
+    private fun onChosenInk(): Int = colorOnAccent
+
     private fun rounded() = GradientDrawable().apply {
         setColor(colorCard)
-        cornerRadius = dp(12f).toFloat()
+        cornerRadius = dp(14f).toFloat()
     }
 
     private fun place(view: View, margin: Int) {
@@ -256,7 +275,7 @@ class MenuPanel(context: Context) : LinearLayout(context) {
         const val SIDEWAYS_CARD_WIDTH = 200f
         const val SIDEWAYS_TILE_WIDTH = 96f
         const val NARROW_WIDTH = 360f
-        const val NARROW_TILE_COLUMNS = 4
-        const val TILE_COLUMNS = 5
+        const val NARROW_TILE_COLUMNS = 3
+        const val TILE_COLUMNS = 4
     }
 }

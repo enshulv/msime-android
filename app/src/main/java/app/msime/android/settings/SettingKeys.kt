@@ -465,10 +465,10 @@ object SettingKeys {
         const val DEFAULT = false
     }
 
-    object AndroidKeyCornerHints : BooleanSetting("android.key_corner_hints", false) {
+    object AndroidKeyCornerHints : BooleanSetting("android.key_corner_hints", true) {
         const val KEY = "android.key_corner_hints"
         const val STORAGE = "android.key_corner_hints"
-        const val DEFAULT = false
+        const val DEFAULT = true
     }
 
     object AndroidKeyGrid : IntSetting("", 0) {
@@ -748,10 +748,10 @@ object SettingKeys {
     }
 
     object AndroidSymbolNumberKeys :
-        ChoiceSetting("android.symbol_number_keys", "separate", listOf("separate", "combined")) {
+        ChoiceSetting("android.symbol_number_keys", "combined", listOf("separate", "combined")) {
         const val KEY = "android.symbol_number_keys"
         const val STORAGE = "android.symbol_number_keys"
-        const val DEFAULT = "separate"
+        const val DEFAULT = "combined"
         val VALUES =
             listOf(
                 "separate",
@@ -780,10 +780,8 @@ object SettingKeys {
         const val MIGRATED_FROM = "android.toolbar_items"
         val DEFAULT =
             listOf(
-                "clipboard",
-                "emoji",
-                "phrases",
-                "trad"
+                "settings",
+                "clipboard"
             )
         const val SEPARATOR = ","
         val ITEMS =

@@ -29,6 +29,7 @@ class UnifiedPanelView(context: Context, onTab: (PanelTab) -> Unit) : LinearLayo
             gravity = Gravity.CENTER
             isSingleLine = true
             setTextSize(TypedValue.COMPLEX_UNIT_SP, TITLE.toFloat())
+            minWidth = dp(44)
             setOnClickListener { onTab(tab) }
         }
     }
@@ -40,10 +41,18 @@ class UnifiedPanelView(context: Context, onTab: (PanelTab) -> Unit) : LinearLayo
         column.orientation = VERTICAL
         for (view in tabViews.values) {
             val share = if (sideways) maxOf(SHORT_TITLE, view.text.length) else 1
-            tabs.addView(view, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, share.toFloat()))
+            tabs.addView(view, LinearLayout.LayoutParams(0, dp(TAB_HEIGHT_BUTTON), share.toFloat()))
             if (sideways) shrinkToFit(view)
         }
-        column.addView(tabs, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(TAB_HEIGHT)))
+        tabs.gravity = Gravity.CENTER_VERTICAL
+        if (!sideways) tabs.setPadding(dp(8), 0, dp(8), 0)
+        column.addView(
+            tabs,
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                dp(if (sideways) TAB_HEIGHT_BUTTON else TAB_HEIGHT)
+            )
+        )
         notice.gravity = Gravity.CENTER
         notice.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
         val content = FrameLayout(context)
@@ -99,10 +108,21 @@ class UnifiedPanelView(context: Context, onTab: (PanelTab) -> Unit) : LinearLayo
     private fun styleTabs() {
         val palette = ThemeManager.keyboardPalette(context)
         for ((tab, view) in tabViews) {
-            view.isSelected = tab == selected
-            view.setTextColor(if (tab == selected) palette.activeBackground else palette.candidateText)
-            view.typeface = ThemeManager.keyboardTypeface(context, tab == selected)
+            val chosen = tab == selected
+            view.isSelected = chosen
+            view.setTextColor(if (chosen) palette.candidateText else palette.candidateComment)
+            view.typeface = ThemeManager.keyboardTypeface(context, chosen)
+            view.background = if (chosen) {
+                rounded(palette.altKeyBackground, TAB_RADIUS_DP)
+            } else {
+                null
+            }
         }
+    }
+
+    private fun rounded(color: Int, radiusDp: Int) = android.graphics.drawable.GradientDrawable().apply {
+        setColor(color)
+        cornerRadius = dp(radiusDp).toFloat()
     }
 
     private fun title(tab: PanelTab): Int = when (tab) {
@@ -120,7 +140,9 @@ class UnifiedPanelView(context: Context, onTab: (PanelTab) -> Unit) : LinearLayo
     private fun dp(value: Int): Int = Math.round(value * resources.displayMetrics.density)
 
     private companion object {
-        const val TAB_HEIGHT = 40
+        const val TAB_HEIGHT = 52
+        const val TAB_HEIGHT_BUTTON = 40
+        const val TAB_RADIUS_DP = 17
         const val TITLE = 14
         const val SMALLEST_TITLE = 10
         const val SHORT_TITLE = 3

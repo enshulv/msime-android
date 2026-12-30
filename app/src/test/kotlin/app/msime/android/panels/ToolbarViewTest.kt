@@ -85,15 +85,17 @@ class ToolbarViewTest {
     fun theWholeCellIsTappable() {
         bar.tapAt(1f, 1f)
         bar.tapAt(70f, 51f)
-        bar.tapAt(280f, 1f)
-        bar.tapAt(410f, 1f)
-        assertEquals(listOf("menu", "settings", "emoji", "hide"), taps)
+        bar.tapAt(200f, 1f)
+        bar.tapAt(405f, 1f)
+        assertEquals(listOf("emoji", "settings", "clipboard", "menu"), taps)
     }
 
     @Test
-    fun aToolbarThatAlreadyHidesTheKeyboardGetsNoSecondFold() {
+    fun theEmojiButtonIsFixedAndTheMoreButtonClosesTheRow() {
         bar.show(listOf(ToolbarTool.HIDE), 0xFF000000.toInt(), ToolStates())
-        assertEquals(2, bar.childCount)
+        assertEquals(3, bar.childCount)
+        assertEquals("表情", bar.getChildAt(0).contentDescription)
+        assertEquals("功能菜单", bar.getChildAt(2).contentDescription)
     }
 
     @Test

@@ -47,7 +47,12 @@ class VoiceReadiness(
 
     init {
         view.orientation = LinearLayout.VERTICAL
-        view.setPadding(0, 0, 0, Ui.dp(activity, 4f))
+        view.setPadding(
+            Ui.dp(activity, 18f),
+            Ui.dp(activity, 10f),
+            Ui.dp(activity, 18f),
+            Ui.dp(activity, 14f)
+        )
         status.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         bar.max = 100
         button.setOnClickListener { action() }

@@ -27,3 +27,6 @@ tools/NotoSansSC*.ttf
 
 __pycache__/
 .kotlin/
+
+# SpecRune local workflow data
+.specrune/

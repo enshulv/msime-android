@@ -175,7 +175,10 @@ class HeldKeyServiceTest {
     }
 
     @Test
-    fun theHeldSymbolsKeyOpensTheSymbols() = assertHoldIsATap(KeyAction.Symbols, chosen(SettingsStore.KEYBOARD_26))
+    fun theHeldSymbolsKeyOpensTheSymbols() {
+        settingsPreferences().edit().putString(SettingKeys.AndroidSymbolNumberKeys.STORAGE, "separate").commit()
+        assertHoldIsATap(KeyAction.Symbols) { ServiceHarness() }
+    }
 
     @Test
     fun theSpaceOfAFieldKeypadHeldWhileTheDictionaryLoadsIsTyped() {

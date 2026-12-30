@@ -11,6 +11,131 @@
         <item>外接键盘与快捷键</item>
         <item>关于与反馈</item>
     </string-array>
+    <string-array name="setting_page_summaries">
+        <item>全拼、双拼、五笔与默认语言</item>
+        <item>简拼、整句、混输与快捷短语</item>
+        <item>布局、高度、工具栏与手势</item>
+        <item>主题、候选条与字体</item>
+        <item>识别、润色与录音</item>
+        <item>云候选、AI 联想与翻译</item>
+        <item>词库、剪贴板、统计与同步</item>
+        <item>快捷键与翻页键</item>
+        <item>版本、许可与帮助</item>
+    </string-array>
+    <string name="settings_group_input">输入</string>
+    <string name="settings_group_personal">个性化</string>
+    <string name="settings_group_tools">工具</string>
+    <string name="settings_group_data">数据</string>
+    <string name="settings_group_support">支持</string>
+    <string name="settings_group_other">其他</string>
+    <string name="search_clear">清除</string>
+    <string name="design_page_input">输入</string>
+    <string name="design_page_input_summary">默认语言、调频、标点与默认状态</string>
+    <string name="design_page_helpcode">辅助码</string>
+    <string name="design_page_helpcode_summary">双拼与全拼辅助码</string>
+    <string name="design_page_ai">整句与云候选</string>
+    <string name="design_page_ai_summary">整句、云候选与 AI 联想</string>
+    <string name="design_page_translation">翻译与英文候选</string>
+    <string name="design_page_translation_summary">中英候选翻译与服务密钥</string>
+    <string name="design_page_shortcut">快捷键</string>
+    <string name="design_page_shortcut_summary">手势、按键与外接键盘</string>
+    <string name="design_page_dict">词库</string>
+    <string name="design_page_dict_summary">词库、种子词库与导入导出</string>
+    <string name="design_page_appearance">外观</string>
+    <string name="design_page_appearance_summary">主题、候选条与字体</string>
+    <string name="design_page_skin">皮肤</string>
+    <string name="design_page_skin_summary">键盘皮肤与配色</string>
+    <string name="design_page_toolbar">工具栏</string>
+    <string name="design_page_toolbar_summary">工具栏工具与顺序</string>
+    <string name="design_page_voice">语音输入</string>
+    <string name="design_page_voice_summary">识别、润色与录音</string>
+    <string name="design_page_screenkb">屏幕键盘</string>
+    <string name="design_page_screenkb_summary">布局、尺寸、按键与反馈</string>
+    <string name="design_page_handwriting">手写识别板</string>
+    <string name="design_page_handwriting_summary">语言、笔迹与粗细</string>
+    <string name="design_page_tools">实用功能</string>
+    <string name="design_page_tools_summary">剪贴板、候选混输与快捷输入</string>
+    <string name="design_page_stats">统计</string>
+    <string name="design_page_stats_summary">输入字数、速度与活跃日历</string>
+    <string name="design_page_sync">数据同步</string>
+    <string name="design_page_sync_summary">上传快照与按设备恢复</string>
+    <string name="design_page_help">帮助</string>
+    <string name="design_page_help_summary">快速上手与基本功能</string>
+    <string name="design_page_about">关于</string>
+    <string name="design_page_about_summary">版本、许可与隐私</string>
+    <string name="design_page_feedback">反馈</string>
+    <string name="design_page_feedback_summary">GitHub、QQ 群与 Telegram</string>
+    <string name="design_page_advanced">高级</string>
+    <string name="design_page_advanced_summary">代理、用户数据与日志</string>
+    <string name="design_section_default_state">默认状态</string>
+    <string name="design_section_smart_punctuation">智能标点</string>
+    <string name="design_section_fuzzy">模糊音</string>
+    <string name="design_section_wubi">五笔</string>
+    <string name="design_section_pinyin">拼音</string>
+    <string name="design_section_candidates">候选操作</string>
+    <string name="design_section_space_punct">空格与标点</string>
+    <string name="design_section_japanese">日语</string>
+    <string name="design_count_items">%1$d 项</string>
+    <string name="design_count_groups">%1$d 组</string>
+    <string name="design_off">关闭</string>
+    <string name="design_scheme_language">输入语言</string>
+    <string name="design_schemes_title">输入方案</string>
+    <string name="design_typo_swap">乱序纠错</string>
+    <string name="design_typo_neighbor">邻键纠错</string>
+    <string name="design_typo_deletion">漏字纠错</string>
+    <string name="design_typo_insertion">多字纠错</string>
+    <string name="design_fuzzy_initial">声母</string>
+    <string name="design_fuzzy_final">韵母</string>
+    <string name="design_section_theme">主题</string>
+    <string name="design_section_candidate_bar">候选栏</string>
+    <string name="design_section_preedit">预编辑</string>
+    <string name="design_section_keyboard">键盘</string>
+    <string name="design_section_sentence">整句</string>
+    <string name="design_section_candidate_opt">候选优化</string>
+    <string name="design_section_cloud">云候选</string>
+    <string name="design_section_ai_assistant">AI 联想</string>
+    <string name="design_section_cn_candidates">中文候选</string>
+    <string name="design_section_en_candidates">英文候选</string>
+    <string name="design_section_translation_services">服务与密钥</string>
+    <string name="design_section_voice_service">识别服务</string>
+    <string name="design_section_voice_doubao">豆包识别选项</string>
+    <string name="design_section_voice_polish">文本润色</string>
+    <string name="design_section_voice_recording">录音</string>
+    <string name="design_section_layout">布局</string>
+    <string name="design_section_size">尺寸</string>
+    <string name="design_section_keys">按键</string>
+    <string name="design_section_nine_key">九键</string>
+    <string name="design_section_feedback">反馈</string>
+    <string name="design_section_handwriting">识别</string>
+    <string name="design_section_strokes">笔迹</string>
+    <string name="design_section_hardware">外接键盘</string>
+    <string name="design_section_hardware_select">外接键盘选词</string>
+    <string name="design_page_typo">输入纠错</string>
+    <string name="design_page_typo_summary">乱序、邻键、漏字与多字纠错</string>
+    <string name="design_page_fuzzy">模糊音</string>
+    <string name="design_page_fuzzy_summary">分不清的声母和韵母</string>
+    <string-array name="design_scheme_samples">
+        <item>nihao</item>
+        <item>nihc</item>
+        <item>wqvb</item>
+        <item>ㄋㄧˇ</item>
+    </string-array>
+    <string name="design_section_frequency">候选词调频</string>
+    <string name="design_section_helpcode_shuangpin">双拼</string>
+    <string name="design_section_helpcode_quanpin">全拼</string>
+    <string name="design_section_helpcode_paging">翻页</string>
+    <string name="design_section_helpcode_custom">自定义辅助码</string>
+    <string name="design_section_gesture">手势</string>
+    <string name="design_section_clipboard">剪贴板</string>
+    <string name="design_section_mixed">候选混输</string>
+    <string name="design_section_quick">快捷输入</string>
+    <string name="design_section_default_ime">默认输入法</string>
+    <string name="design_section_help_basic">基本功能</string>
+    <string name="design_section_user_data">用户数据</string>
+    <string name="design_section_logs">日志</string>
+    <string name="design_action_default_ime">设为默认</string>
+    <string name="design_action_system_settings">系统设置</string>
+    <string name="design_section_dict_manage">词库管理</string>
     <string name="back">返回</string>
     <string name="search_settings">搜索设置</string>
     <string name="nothing_found">没有找到</string>

@@ -13,6 +13,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
 import android.widget.TextView
 import app.msime.android.R
+import app.msime.android.theme.Design
 import app.msime.android.theme.Ui
 
 internal enum class SetupState { NOT_ENABLED, NOT_CURRENT, READY }
@@ -63,10 +64,17 @@ internal class SetupStatus(
     private fun show(message: Int, label: Int, action: () -> Unit) {
         val card = Ui.card(activity)
         val column = card.getChildAt(0) as LinearLayout
+        column.setPadding(
+            Ui.dp(activity, Design.ROW_INSET_DP),
+            Ui.dp(activity, 14f),
+            Ui.dp(activity, Design.ROW_INSET_DP),
+            Ui.dp(activity, 16f)
+        )
         val text = TextView(activity)
         text.setText(message)
         text.typeface = Ui.medium(activity)
-        text.setPadding(0, Ui.dp(activity, 6f), 0, Ui.dp(activity, 6f))
+        text.setTextColor(Design.colors(activity).onSurface)
+        text.setPadding(0, 0, 0, Ui.dp(activity, 10f))
         column.addView(text)
         val button = Ui.button(activity, activity.getString(label), false)
         button.setOnClickListener { action() }

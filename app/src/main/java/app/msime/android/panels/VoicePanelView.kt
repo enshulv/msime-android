@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.graphics.drawable.GradientDrawable
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -62,7 +63,7 @@ class VoicePanelView(context: Context) : LinearLayout(context) {
     var listener: Listener? = null
 
     private val palette = ThemeManager.keyboardPalette(context)
-    private val status = voiceLabel(context, palette.keyText, 15f)
+    private val status = voiceLabel(context, palette.candidateComment, 14f)
     private val wave = VoiceWaveView(context, palette.activeBackground)
     private val heard = voiceLabel(context, palette.keyText, 17f)
     private val lockMark = voiceLabel(context, palette.activeBackground, 13f)
@@ -81,6 +82,13 @@ class VoicePanelView(context: Context) : LinearLayout(context) {
         setPadding(pad, pad, pad, pad)
         lockMark.setText(R.string.voice_locked)
         status.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        done.background = GradientDrawable().apply {
+            setColor(palette.activeBackground)
+            cornerRadius = Ui.dp(context, 24f).toFloat()
+        }
+        done.setTextColor(palette.activeForeground)
+        cancel.setTextColor(palette.candidateComment)
+        settings.setTextColor(palette.candidateComment)
         val actions = LinearLayout(context)
         actions.gravity = Gravity.CENTER
         actions.addView(cancel)

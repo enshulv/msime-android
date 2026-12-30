@@ -21,6 +21,9 @@ import kotlin.math.roundToInt
 
 private const val ACTIVE_BLOCK_DP = 36f
 private const val ACTIVE_RADIUS_DP = 10f
+private const val EMOJI_BLOCK_DP = 32f
+private const val SEPARATOR_WIDTH_DP = 1.5f
+private const val SEPARATOR_HEIGHT_DP = 23f
 
 class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
     ViewGroup(context, attrs) {
@@ -34,8 +37,11 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
     var listener: Listener? = null
     private var pinned: ImageButton? = null
     private var flagged: ImageButton? = null
-    private var fold: ImageButton? = null
+    private var menu: ImageButton? = null
+    private var emoji: ImageButton? = null
     private val activePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val emojiPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val separatorPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var activeTint: Int? = null
     private var baseTint = 0
     private var stateful = emptyList<Pair<ToolbarTool, ImageButton>>()
@@ -47,28 +53,39 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
     }
 
     fun show(tools: List<ToolbarTool>, tint: Int, states: ToolStates) {
-        removeAllViews()
+        val palette = ThemeManager.keyboardPalette(context)
         activePaint.color = ThemeManager.toolbarActiveColor(context)
+        emojiPaint.color = palette.altKeyBackground
+        separatorPaint.color = palette.divider
+        separatorPaint.strokeWidth = Ui.dp(context, SEPARATOR_WIDTH_DP).toFloat()
         val design = ThemeManager.keyboardSkin(context)
         activeTint = design?.let { ThemeManager.keyboardPalette(context).activeBackground }
         baseTint = tint
-        val menu = addButton(tint) { listener?.onMenu() }
-        menu.setImageResource(R.drawable.ic_grid_4)
-        menu.contentDescription = context.getString(R.string.tool_menu)
-        stateful = tools.map { tool -> tool to addButton(tint) { listener?.onTool(tool) } }
+        val fixed = addButton(tint) { listener?.onTool(ToolbarTool.EMOJI) }
+        fixed.setImageDrawable(ToolDrawable(context, ToolbarTool.EMOJI.face(states).icon))
+        fixed.contentDescription = context.getString(R.string.tool_emoji)
+        emoji = fixed
+        stateful = tools.filter { it != ToolbarTool.EMOJI }.map { tool ->
+            tool to addButton(tint) { listener?.onTool(tool) }
+        }
         update(states)
+        val over = addButton(tint) { listener?.onMenu() }
+        over.setImageResource(R.drawable.ic_material_more_horiz)
+        over.contentDescription = context.getString(R.string.tool_menu)
+        menu = over
         listOfNotNull(flagged, pinned).forEach {
             it.setColorFilter(tint, PorterDuff.Mode.SRC_IN)
-            addView(it)
         }
-        fold = if (ToolbarTool.HIDE in tools) null else addFold(tint)
+        arrange()
     }
 
-    private fun addFold(tint: Int): ImageButton {
-        val button = addButton(tint) { listener?.onTool(ToolbarTool.HIDE) }
-        button.setImageResource(R.drawable.ic_material_expand_more)
-        button.contentDescription = context.getString(R.string.tool_hide)
-        return button
+    private fun arrange() {
+        removeAllViews()
+        emoji?.let(::addView)
+        stateful.forEach { addView(it.second) }
+        flagged?.let(::addView)
+        menu?.let(::addView)
+        pinned?.let(::addView)
     }
 
     fun update(states: ToolStates) {
@@ -90,21 +107,19 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
 
     fun pin(button: ImageButton?) {
         if (button === pinned) return
-        pinned?.let(::removeView)
         pinned = button
         if (button == null) return
         button.scaleType = ImageView.ScaleType.CENTER
-        addView(button, childCount - listOfNotNull(fold).size)
+        arrange()
     }
 
     fun flag(button: ImageButton?) {
         if (button === flagged) return
-        flagged?.let(::removeView)
         flagged = button
         if (button == null) return
         button.scaleType = ImageView.ScaleType.CENTER
         button.editsOnLongPress()
-        addView(button, childCount - listOfNotNull(pinned, fold).size)
+        arrange()
     }
 
     private fun addButton(tint: Int, onClick: () -> Unit): ImageButton {
@@ -114,7 +129,6 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         button.setBackgroundResource(android.R.drawable.list_selector_background)
         button.setOnClickListener { onClick() }
         button.editsOnLongPress()
-        addView(button)
         return button
     }
 
@@ -125,11 +139,13 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         }
     }
 
+    private fun trailingCount(): Int = listOfNotNull(flagged, menu, pinned).size
+
     private fun geometry(width: Int) = ToolbarGeometry(
         width.toFloat(),
         childCount,
         resources.displayMetrics.density,
-        trailing = listOfNotNull(flagged, pinned, fold).size
+        trailing = trailingCount()
     )
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -162,11 +178,24 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         val cells = geometry(width)
         val half = Ui.dp(context, ACTIVE_BLOCK_DP) / 2f
         val radius = Ui.dp(context, ACTIVE_RADIUS_DP).toFloat()
-        for (slot in 0 until childCount) {
+        val emojiHalf = Ui.dp(context, EMOJI_BLOCK_DP) / 2f
+        if (childCount > 0) {
+            val x = cells.center(0)
+            val y = height / 2f
+            canvas.drawRoundRect(x - emojiHalf, y - emojiHalf, x + emojiHalf, y + emojiHalf, emojiHalf, emojiHalf, emojiPaint)
+        }
+        for (slot in 1 until childCount) {
             if (!getChildAt(slot).isSelected) continue
             val x = cells.center(slot)
             val y = height / 2f
             canvas.drawRoundRect(x - half, y - half, x + half, y + half, radius, radius, activePaint)
+        }
+        val leading = childCount - trailingCount()
+        if (leading > 0 && leading < childCount) {
+            val x = (cells.center(leading - 1) + cells.center(leading)) / 2f
+            val halfH = Ui.dp(context, SEPARATOR_HEIGHT_DP) / 2f
+            val y = height / 2f
+            canvas.drawLine(x, y - halfH, x, y + halfH, separatorPaint)
         }
         super.dispatchDraw(canvas)
     }

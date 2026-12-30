@@ -64,8 +64,8 @@ internal class ToolbarPreviewRow(
         val palette = ThemeManager.keyboardPalette(context)
         accent = palette.accentKeyBackground
         onAccent = palette.accentKeyText
-        val grid = checkNotNull(context.getDrawable(R.drawable.ic_grid_4))
-        addView(cell(grid, context.getString(R.string.tool_menu), palette.candidateText))
+        val face = ToolDrawable(context, ToolbarTool.EMOJI.face(states).icon)
+        addView(cell(face, context.getString(R.string.tool_emoji), palette.candidateText))
         shown.forEach { tool ->
             val name = context.getString(tool.title)
             val icon = ToolDrawable(context, tool.face(states).icon)

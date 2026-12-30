@@ -42,7 +42,7 @@ class ToolbarSettingsActivityTest {
         val screen = Robolectric.buildActivity(ToolbarSettingsActivity::class.java).setup().get()
         screen.window.decorView.all().first { it.contentDescription == "单手模式" }.performClick()
         assertEquals(
-            listOf("clipboard", "emoji", "phrases", "trad", "one_handed"),
+            listOf("settings", "clipboard", "one_handed"),
             ToolbarSettings(SettingsStore(screen)).toolbarItems()
         )
     }
@@ -56,10 +56,10 @@ class ToolbarSettingsActivityTest {
             .filterIsInstance<ToolIcon.Glyph>()
             .map { screen.getString(it.text) }
             .filter { it != "半" }
-        assertEquals(listOf("简", "简"), scripts())
+        assertEquals(listOf("简"), scripts())
         controller.pause()
         SettingsStore(screen).setBool(SettingKeys.InputCharacterSet.STORAGE, true)
         controller.resume()
-        assertEquals(listOf("繁", "繁"), scripts())
+        assertEquals(listOf("繁"), scripts())
     }
 }

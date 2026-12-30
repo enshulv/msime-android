@@ -7,6 +7,7 @@ package app.msime.android.home
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.ViewGroup
+import android.widget.CompoundButton
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -29,14 +30,13 @@ import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 import app.msime.android.theme.pageContent
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.materialswitch.MaterialSwitch
 import java.time.LocalDate
 import kotlin.math.roundToInt
 
 class StatisticsActivity : AppCompatActivity() {
     private lateinit var settings: SettingsStore
     private lateinit var store: StatisticsStore
-    private lateinit var switch: MaterialSwitch
+    private lateinit var switch: CompoundButton
     private lateinit var body: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -209,7 +209,12 @@ class StatisticsActivity : AppCompatActivity() {
                 }
                 .show()
         }
-        cleanup.addView(clear)
+        val clearParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        clearParams.setMargins(0, Ui.dp(this, 8f), 0, Ui.dp(this, 14f))
+        cleanup.addView(clear, clearParams)
     }
 
     private fun section(title: Int): LinearLayout {

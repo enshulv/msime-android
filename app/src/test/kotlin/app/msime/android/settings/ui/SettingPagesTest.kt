@@ -199,7 +199,7 @@ class SettingPagesTest {
         val home = open(null)
         home.findViewById<EditText>(R.id.settings_search).setText("长按震动时长")
         idle()
-        assertTrue(home.texts().toString(), "键盘" in home.texts())
+        assertTrue(home.texts().toString(), "屏幕键盘" in home.texts())
         assertEquals(emptyList<String>(), home.texts().filter { "高级" in it })
 
         val screen = open(SettingPage.KEYBOARD, anchor = SettingKeys.AndroidVibrateLongMs.KEY)

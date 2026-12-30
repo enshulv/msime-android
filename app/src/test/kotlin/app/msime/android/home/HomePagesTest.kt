@@ -1,20 +1,14 @@
 package app.msime.android.home
 
-import android.content.Intent
 import android.content.pm.PackageInfo
 import android.os.Bundle
 import android.provider.Settings
+import android.view.Gravity
 import android.view.View
-import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
+import android.util.TypedValue
 import android.widget.EditText
 import app.msime.android.R
-import app.msime.android.community.CommunityActivity
-import app.msime.android.dictionary.DictionaryActivity
-import app.msime.android.settings.HomeHints
-import app.msime.android.settings.SettingKeys
-import app.msime.android.settings.SettingsActivity
-import app.msime.android.settings.SettingsStore
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -32,8 +26,15 @@ import org.robolectric.shadows.ShadowLooper
 
 private const val ENABLE = "启用键盘"
 private const val SWITCH = "切换键盘"
-private const val HINT = "下滑字母打符号"
-private val ROWS = listOf("外观", "打字", "词库与短语", "皮肤社区", "设置")
+private val CHAT = listOf(
+    "周末看树",
+    "3 人",
+    "今天 9:32",
+    "苏小凡Channel",
+    "水杉红了，周六去林大走走？",
+    "杉杉",
+    "九点新庄站集合怎么样"
+)
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h891dp-420dpi", shadows = [PickerRecorder::class])
@@ -149,18 +150,46 @@ class HomePagesTest {
         controller.windowFocusChanged(true)
         ShadowLooper.idleMainLooper()
 
-        assertTrue("${controller.get().words()}", controller.get().words().containsAll(ROWS))
+        assertTrue("${controller.get().words()}", controller.get().words().containsAll(CHAT))
     }
 
     @Test
-    fun theReadyPageSaysItsNameOnceAndListsBareRows() {
+    fun theReadyPageIsTheDesignChatWithTheTestInput() {
         selectThisKeyboard()
-        HomeHints(app).swipeHintDone()
 
         val home = open()
+        val words = home.words()
 
-        assertEquals(listOf("水杉输入法") + ROWS, home.words())
-        assertEquals("试打", (home.test().parent.parent as com.google.android.material.textfield.TextInputLayout).hint)
+        for (line in CHAT) assertTrue(words.toString(), line in words)
+        assertEquals("消息", home.test().hint?.toString())
+    }
+
+    @Test
+    fun theChatPlaceholderUsesBodyTypeCentersAndStaysWhileFocusedEmpty() {
+        selectThisKeyboard()
+        val home = open()
+        val field = home.test()
+        assertEquals("消息", field.hint?.toString())
+        val expected = TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_SP,
+            15.5f,
+            home.resources.displayMetrics
+        )
+        assertEquals(expected, field.textSize, 0.01f)
+        assertEquals(Gravity.CENTER_VERTICAL, field.gravity and Gravity.VERTICAL_GRAVITY_MASK)
+
+        field.requestFocus()
+        ShadowLooper.idleMainLooper()
+        assertTrue(field.isFocused)
+        assertEquals("消息", field.hint?.toString())
+        assertTrue(field.isCursorVisible)
+        assertTrue(field.text.isNullOrEmpty())
+
+        field.setText("你好")
+        ShadowLooper.idleMainLooper()
+        field.setText("")
+        ShadowLooper.idleMainLooper()
+        assertEquals("消息", field.hint?.toString())
     }
 
     @Test
@@ -173,34 +202,25 @@ class HomePagesTest {
     }
 
     @Test
-    fun eachRowOpensItsPage() {
+    fun theChatHeaderHasNoSettingsButton() {
         selectThisKeyboard()
-        val expected = mapOf(
-            "外观" to (SettingsActivity::class.java to "APPEARANCE"),
-            "打字" to (SettingsActivity::class.java to "LANGUAGE"),
-            "词库与短语" to (DictionaryActivity::class.java to null),
-            "皮肤社区" to (CommunityActivity::class.java to null),
-            "设置" to (SettingsActivity::class.java to null)
-        )
-        for ((row, target) in expected) {
-            val home = open()
-            home.tap(row)
-            val intent: Intent = shadowOf(home).nextStartedActivity
-            assertEquals(row, target.first.name, intent.component?.className)
-            assertEquals(row, target.second, intent.getStringExtra(SettingsActivity.EXTRA_PAGE))
-        }
+        val home = open()
+        val toolbar = home.findViewById<com.google.android.material.appbar.MaterialToolbar>(R.id.toolbar)
+        assertEquals(0, toolbar.menu.size())
     }
 
     @Test
-    fun anOldEditionAddsOnlyOneRowAfterTheOthers() {
+    fun anOldEditionAddsOnlyOneLineToEitherPage() {
         shadowOf(app.packageManager).installPackage(PackageInfo().apply { packageName = "app.msime.android.wubi" })
 
-        assertEquals(listOf(ENABLE, "导入旧版数据"), open().words())
+        val setup = open().words()
+        assertEquals(1, setup.count { it == "导入旧版数据" })
+        assertTrue(ENABLE in setup)
 
         selectThisKeyboard()
-        HomeHints(app).swipeHintDone()
-
-        assertEquals(listOf("水杉输入法") + ROWS + "导入旧版数据", open().words())
+        val ready = open().words()
+        assertEquals(1, ready.count { it == "导入旧版数据" })
+        for (line in CHAT) assertTrue(ready.toString(), line in ready)
     }
 
     @Test
@@ -237,43 +257,6 @@ class HomePagesTest {
 
         assertTrue(controller.get().test().isFocused)
         assertTrue(controller.get().keyboardRequested())
-    }
-
-    @Test
-    fun theSwipeHintStaysUntilItIsClosedAndThenNeverComesBack() {
-        selectThisKeyboard()
-        assertTrue(HINT in open().words())
-        val home = open()
-
-        val close = home.findViewById<View>(R.id.swipe_hint_close)
-        assertEquals("关闭", close.contentDescription)
-        close.performClick()
-
-        assertFalse(HINT in home.words())
-        assertFalse(HINT in open().words())
-    }
-
-    @Test
-    fun theSwipeHintGoesOnceTheGestureHasBeenUsed() {
-        selectThisKeyboard()
-        val controller = start()
-        assertTrue(HINT in controller.get().words())
-
-        HomeHints(app).swipeHintDone()
-        controller.windowFocusChanged(false)
-        controller.windowFocusChanged(true)
-        ShadowLooper.idleMainLooper()
-
-        assertFalse(HINT in controller.get().words())
-    }
-
-    @Test
-    fun theSwipeHintIsNotShownWhenSwipingDownTypesNoSymbol() {
-        selectThisKeyboard()
-        for (direction in listOf(SettingsStore.SWIPE_SYMBOL_UP, SettingsStore.SWIPE_SYMBOL_NONE)) {
-            SettingsStore(app).setInt(SettingKeys.AndroidSwipeSymbolDirection.STORAGE, direction)
-            assertFalse("$direction", HINT in open().words())
-        }
     }
 
     @Test

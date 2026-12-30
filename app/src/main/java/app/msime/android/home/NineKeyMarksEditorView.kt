@@ -110,6 +110,13 @@ class NineKeyMarksEditorView(context: Context, private val marks: NineKeyMarks) 
     private fun row(index: Int, mark: String, count: Int): View {
         val row = LinearLayout(context)
         row.gravity = Gravity.CENTER_VERTICAL
+        row.setPadding(
+            Ui.dp(context, 18f),
+            Ui.dp(context, 10f),
+            Ui.dp(context, 18f),
+            Ui.dp(context, 10f)
+        )
+        row.minimumHeight = Ui.dp(context, 60f)
         val handle = TextView(context).apply {
             text = "≡"
             textSize = TEXT_SP

@@ -19,13 +19,13 @@ import app.msime.android.credentials.CredentialVault
 import app.msime.android.credentials.softwareCipher
 import app.msime.android.data.openPhraseBook
 import app.msime.android.data.openSeedRepository
-import app.msime.android.home.HomeActivity
-import app.msime.android.home.selectThisKeyboard
+import app.msime.android.home.SkinsActivity
 import app.msime.android.net.Exchange
 import app.msime.android.net.FakeServer
 import app.msime.android.net.NetFeature
 import app.msime.android.net.NetworkGate
 import app.msime.android.services.NetworkNotices
+import app.msime.android.settings.SettingsActivity
 import app.msime.android.skin.Look
 import app.msime.android.skin.SkinChoice
 import app.msime.android.skin.SkinLibrary
@@ -323,12 +323,22 @@ class CommunityActivityTest {
     }
 
     @Test
-    fun theHomePageLeadsHere() {
-        selectThisKeyboard()
-        val home = Robolectric.buildActivity(HomeActivity::class.java).setup().visible().get()
-        val content: View = home.findViewById(android.R.id.content)
+    fun theSkinPageLeadsHere() {
+        val skins = Robolectric.buildActivity(SkinsActivity::class.java).setup().visible().get()
+        val content: View = skins.findViewById(android.R.id.content)
+        await { views(content).any { it is TextView && it.text.toString() == "皮肤社区" } }
         val title = views(content).filterIsInstance<TextView>().first { it.text.toString() == "皮肤社区" }
         generateSequence(title as View) { it.parent as? View }.first { it.hasOnClickListeners() }.performClick()
-        assertEquals(CommunityActivity::class.java.name, shadowOf(home).nextStartedActivity.component?.className)
+        assertEquals(CommunityActivity::class.java.name, shadowOf(skins).nextStartedActivity.component?.className)
+    }
+
+    @Test
+    fun theSettingsHomeHasASkinEntryThatOpensTheSkinPage() {
+        val settings = Robolectric.buildActivity(SettingsActivity::class.java).setup().visible().get()
+        val content: View = settings.findViewById(android.R.id.content)
+        val title = views(content).filterIsInstance<TextView>().first { it.text.toString() == "皮肤" }
+        generateSequence(title as View) { it.parent as? View }.first { it.hasOnClickListeners() }.performClick()
+        val intent = shadowOf(settings).nextStartedActivity
+        assertEquals(SkinsActivity::class.java.name, intent?.component?.className)
     }
 }

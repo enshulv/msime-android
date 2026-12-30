@@ -47,7 +47,7 @@
     <string name="load_no_space">Storage full. Free space, then reopen the keyboard</string>
     <string name="load_dictionary_failed">Dictionaries not ready. Reopen the keyboard to retry</string>
     <string name="load_user_data_unreadable">Learned words cannot be read. The files are kept and unused for now</string>
-    <string name="menu_panel_title">Menu</string>
+    <string name="menu_panel_title">Tools</string>
     <string name="panel_collapse">Close</string>
     <string name="clipboard_title">Clipboard</string>
     <string name="clipboard_clear">Clear</string>

@@ -47,7 +47,7 @@
     <string name="load_no_space">空间不足，请清理后重开键盘</string>
     <string name="load_dictionary_failed">词库没装好，重开键盘会再试</string>
     <string name="load_user_data_unreadable">学习记录读不出来，原文件已保留，本次不使用</string>
-    <string name="menu_panel_title">菜单</string>
+    <string name="menu_panel_title">工具</string>
     <string name="panel_collapse">收起</string>
     <string name="clipboard_title">剪贴板</string>
     <string name="clipboard_clear">清空</string>

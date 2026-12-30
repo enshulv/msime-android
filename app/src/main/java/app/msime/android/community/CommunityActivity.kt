@@ -92,8 +92,10 @@ class CommunityActivity : RestylingActivity() {
         page.orientation = LinearLayout.VERTICAL
         page.fitsSystemWindows = true
         val bar = MaterialToolbar(this)
+        bar.setTitleTextAppearance(this, app.msime.android.R.style.TextAppearance_Msime_Toolbar)
+        bar.elevation = 0f
         bar.setTitle(R.string.community_title)
-        bar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material)
+        bar.setNavigationIcon(app.msime.android.R.drawable.ic_design_arrow_back)
         bar.setNavigationOnClickListener { finish() }
         stop = bar.menu.add(0, R.id.community_stop, 0, R.string.community_stop)
         stop.setOnMenuItemClickListener {

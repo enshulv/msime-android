@@ -8,7 +8,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 object TopRowHeight {
-    const val BASE_DP = 44f
+    const val BASE_DP = 52f
     private const val MAX_ADDED_WINDOW_SHARE = 0.17f
 
     fun pixels(percent: Int, windowHeight: Int, density: Float): Int {

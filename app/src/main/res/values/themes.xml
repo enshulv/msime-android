@@ -34,16 +34,18 @@
         <item name="colorSurfaceInverse">@color/md_inverse_surface</item>
         <item name="colorOnSurfaceInverse">@color/md_inverse_on_surface</item>
         <item name="colorPrimaryInverse">@color/md_inverse_primary</item>
-        <item name="android:colorBackground">@color/md_surface</item>
+        <item name="android:colorBackground">@color/page_bg</item>
+        <item name="android:windowBackground">@color/page_bg</item>
         <item name="colorOnBackground">@color/md_on_surface</item>
         <item name="fontFamily">@font/noto_sans_sc_regular</item>
         <item name="android:fontFamily">@font/noto_sans_sc_regular</item>
-        <item name="android:statusBarColor">?attr/colorSurface</item>
-        <item name="android:navigationBarColor">?attr/colorSurface</item>
+        <item name="android:statusBarColor">@color/page_bg</item>
+        <item name="android:navigationBarColor">@color/page_bg</item>
         <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
         <item name="android:windowLightNavigationBar">@bool/light_system_bars</item>
         <item name="toolbarStyle">@style/MsimeToolbarBase</item>
         <item name="actionOverflowButtonStyle">@style/MsimeOverflow</item>
+        <item name="materialButtonStyle">@style/Widget.Msime.Button</item>
     </style>
 
     <!-- IME service theme: transparent window so the preedit tab row above the
@@ -57,6 +59,42 @@
 
     <style name="MsimeToolbarBase" parent="Widget.Material3.Toolbar">
         <item name="navigationContentDescription">@string/back</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="titleTextAppearance">@style/TextAppearance.Msime.Toolbar</item>
+        <item name="navigationIconTint">?attr/colorOnSurface</item>
+        <item name="contentInsetStart">8dp</item>
+        <item name="contentInsetEnd">8dp</item>
+        <item name="contentInsetStartWithNavigation">4dp</item>
+        <item name="titleMarginStart">4dp</item>
+        <item name="android:background">?attr/colorSurface</item>
+        <item name="android:elevation">0dp</item>
+        <item name="titleTextColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="TextAppearance.Msime.Toolbar" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">18sp</item>
+        <item name="android:fontFamily">@font/noto_sans_sc_medium</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="TextAppearance.Msime.ChatSubtitle" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">@font/noto_sans_sc_regular</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="TextAppearance.Msime.ChatTitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">@font/noto_sans_sc_medium</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="TextAppearance.Msime.Brand" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:textSize">27sp</item>
+        <item name="android:fontFamily">@font/noto_sans_sc_medium</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:letterSpacing">0.01</item>
     </style>
 
     <style name="MsimeOverflow" parent="Widget.AppCompat.ActionButton.Overflow">
@@ -64,22 +102,34 @@
     </style>
 
     <style name="MsimeToolbar" parent="MsimeToolbarBase">
-        <item name="android:background">?attr/colorSurface</item>
+        <item name="android:background">@color/page_bg</item>
         <item name="titleTextColor">?attr/colorOnSurface</item>
         <item name="navigationIconTint">?attr/colorOnSurface</item>
     </style>
 
+    <style name="Widget.Msime.Button" parent="Widget.Material3.Button">
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">@font/noto_sans_sc_medium</item>
+        <item name="android:minHeight">38dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="cornerRadius">19dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
     <style name="MsimeCard" parent="Widget.Material3.CardView.Outlined">
-        <item name="cardBackgroundColor">?attr/colorSurfaceContainerLow</item>
-        <item name="cardCornerRadius">20dp</item>
+        <item name="cardBackgroundColor">@color/page_card</item>
+        <item name="cardCornerRadius">22dp</item>
         <item name="cardElevation">0dp</item>
-        <item name="contentPadding">16dp</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="contentPadding">0dp</item>
     </style>
 
     <style name="MsimeSectionTitle" parent="">
         <item name="android:textSize">13sp</item>
         <item name="android:textColor">?attr/colorPrimary</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:letterSpacing">0.04</item>
+        <item name="android:fontFamily">@font/noto_sans_sc_medium</item>
     </style>
 </resources>

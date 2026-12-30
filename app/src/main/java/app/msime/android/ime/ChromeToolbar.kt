@@ -67,7 +67,7 @@ class ChromeToolbar(
     fun show() {
         val current = views ?: return
         current.toolbar.show(
-            order().tools,
+            tools(),
             ThemeManager.keyboardPalette(current.toolbar.context).icon,
             settings.toolStates()
         )
@@ -80,7 +80,7 @@ class ChromeToolbar(
 
     fun follow() {
         val current = views ?: return
-        if (order().tools != current.toolbar.tools) return show()
+        if (tools() != current.toolbar.tools) return show()
         val states = settings.toolStates()
         current.toolbar.update(states)
         current.editor.update(states)
@@ -107,6 +107,8 @@ class ChromeToolbar(
         current.panelRoot.visibility = View.VISIBLE
         return true
     }
+
+    private fun tools(): List<ToolbarTool> = order().tools.filter { it != ToolbarTool.EMOJI }
 
     private fun order() = ToolbarOrder.of(settings.toolbarItems(), rules)
 }

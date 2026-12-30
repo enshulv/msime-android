@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.format.Formatter
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -98,7 +99,14 @@ class OptionalResourcesActivity : AppCompatActivity() {
         }
         val delete = button(R.string.resources_delete) { confirmDelete(spec) }
         val licence = button(R.string.resources_licence) { showLicence(spec) }
-        listOf(download, cancel, import, delete, licence).forEach(rows::addView)
+        listOf(download, cancel, import, delete, licence).forEach { button ->
+            val params = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            params.setMargins(0, Ui.dp(this, 4f), 0, Ui.dp(this, 4f))
+            rows.addView(button, params)
+        }
         refreshers.add {
             val state = store.state(spec.id)
             status.text = describe(state)
