@@ -93,7 +93,7 @@ class KeyboardView : View {
 
     private var regularTypeface: Typeface = Typeface.DEFAULT
     private var mediumTypeface: Typeface = Typeface.DEFAULT_BOLD
-    private var iconShift: Drawable? = null
+    private val shiftDrawings = HashMap<Int, Drawable?>()
     private var iconDelete: Drawable? = null
     private var iconEnter: Drawable? = null
     private var iconSearch: Drawable? = null
@@ -277,7 +277,6 @@ class KeyboardView : View {
         textPaint.textAlign = Paint.Align.CENTER
         subPaint.textAlign = Paint.Align.CENTER
         loadFonts(context)
-        iconShift = ContextCompat.getDrawable(context, R.drawable.ic_material_arrow_upward)
         iconDelete = ContextCompat.getDrawable(context, R.drawable.ic_material_backspace)
         iconEnter = ContextCompat.getDrawable(context, R.drawable.ic_material_keyboard_return)
         iconSearch = ContextCompat.getDrawable(context, R.drawable.ic_material_search)
@@ -308,6 +307,29 @@ class KeyboardView : View {
         spaceSwipeCursor = settings.spaceSwipeCursor()
         longPressDelay = settings.longPressDelay()
         keyboardHeightPercent = ThemeManager.keyboardHeightPercent(context)
+    }
+
+    fun standInForBottomRow(
+        source: KeyboardView,
+        substitute: (List<KeyboardLayouts.Key>) -> List<KeyboardLayouts.Key>?
+    ): Boolean {
+        val row = source.rows.lastOrNull()?.let(substitute) ?: return false
+        val cell = source.keyRects.lastOrNull()?.firstOrNull() ?: return false
+        if (cell.height() <= 0f) return false
+        chinesePunctuation = source.chinesePunctuation
+        fullWidth = source.fullWidth
+        swipeTable = source.swipeTable
+        capitalLetters = source.capitalLetters
+        languageLabel = source.languageLabel
+        languageBadge = source.languageBadge
+        otherLanguageBadge = source.otherLanguageBadge
+        newlineAllowed = source.newlineAllowed
+        enterIcon = source.enterIcon
+        enterWord = source.enterWord
+        enterIsSearch = source.enterIsSearch
+        setLayout(source.layout.onlyRow(row))
+        draggedHeight = Math.round(cell.height() + dp(BOTTOM_INSET_DP))
+        return true
     }
 
     fun setSwipeSymbols(table: SwipeTable, chinesePunctuation: Boolean, fullWidth: Boolean) {
@@ -344,13 +366,21 @@ class KeyboardView : View {
         colorOnAction = pal.activeForeground
         colorText = pal.keyText
         useSkin(ThemeManager.keyboardSkin(context))
+        if (skin == null) deepenFunctionKeys(pal)
         colorSub = if (skin == null) pal.altKeyText else pal.candidateComment
-        colorFnText = pal.altKeyText
+        colorFnText = if (skin == null) FunctionFace.ink(colorFn, pal) else pal.altKeyText
         colorIcon = pal.keyText
         colorKeyShadow = borderColour(pal)
         colorSpace = pal.spaceBar
         colorSpacePressed = ColorUtils.compositeColors(pal.keyPressHighlight, pal.spaceBar)
         subPaint.color = colorSub
+    }
+
+    private fun deepenFunctionKeys(pal: ThemeManager.Palette) {
+        colorFn = FunctionFace.of(pal.altKeyBackground, pal)
+        colorFnPressed = ColorUtils.compositeColors(pal.keyPressHighlight, colorFn)
+        colorAccent = FunctionFace.of(pal.accentKeyBackground, pal)
+        colorAccentPressed = ColorUtils.compositeColors(pal.keyPressHighlight, colorAccent)
     }
 
     private fun borderColour(pal: ThemeManager.Palette): Int {
@@ -413,7 +443,7 @@ class KeyboardView : View {
             Math.round(dp(layout.sideInsetDp) + keyHMarginPx),
             Math.round(keyVMarginPx),
             right,
-            Math.round(reach - keyVMarginPx)
+            Math.round(reach - keyVMarginPx + faceGrowth())
         )
     }
 
@@ -488,6 +518,21 @@ class KeyboardView : View {
         }
     }
 
+    var shiftLocked = false
+        set(value) {
+            if (field == value) return
+            field = value
+            spoken.changed()
+            invalidate()
+        }
+
+    internal val shiftGlyph: Int
+        get() = when {
+            !shiftActive -> R.drawable.ic_material_shift
+            shiftLocked -> R.drawable.ic_material_shift_lock
+            else -> R.drawable.ic_material_shift_on
+        }
+
     fun setShiftActive(active: Boolean) {
         shiftActive = active
         spoken.changed()
@@ -543,6 +588,17 @@ class KeyboardView : View {
         return out
     }
 
+    private fun faceRect(cell: RectF, out: RectF): RectF {
+        appearanceRect(cell, out)
+        out.bottom += faceGrowth()
+        return out
+    }
+
+    private fun faceGrowth(): Float {
+        if (skin != null) return 0f
+        return (rowGap() - dp(LANDSCAPE_ROW_GAP_DP)).coerceIn(0f, dp(FACE_GROWTH_DP))
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val drawRect = RectF()
@@ -550,7 +606,7 @@ class KeyboardView : View {
         for (r in rows.indices) {
             for (c in rows[r].indices) {
                 val key = rows[r][c]
-                appearanceRect(keyRects[r][c], drawRect)
+                faceRect(keyRects[r][c], drawRect)
                 val saved = canvas.save()
                 skin?.pose(canvas, key, drawRect, now)
                 drawKey(canvas, key, drawRect)
@@ -569,7 +625,7 @@ class KeyboardView : View {
 
     private fun drawFace(canvas: Canvas, key: KeyboardLayouts.Key, drawRect: RectF) {
         val pressed = key === pressedKey ||
-            (key.action == KeyAction.Shift && shiftActive && capitalLetters && !spelling.separates) ||
+            (key.action == KeyAction.Shift && shiftActive && !spelling.separates) ||
             (key.action == KeyAction.SymbolLock && symbolsLocked)
         val radius = keyRadiusPx
         val bgColor = faceColour(key, pressed)
@@ -594,12 +650,14 @@ class KeyboardView : View {
             if (pressed) colorAccentPressed else colorAccent
         } else if (isSpace) {
             if (pressed) colorSpacePressed else colorSpace
-        } else if (key.function) {
+        } else if (functionFaced(key)) {
             if (pressed) colorFnPressed else colorFn
         } else {
             if (pressed) colorKeyPressed else colorKey
         }
     }
+
+    private fun functionFaced(key: KeyboardLayouts.Key) = key.function && key.action !is KeyAction.Punctuation
 
     private fun drawShadow(canvas: Canvas, face: RectF, radius: Float, faceColour: Int) {
         val saved = canvas.save()
@@ -609,7 +667,8 @@ class KeyboardView : View {
             canvas.clipOutPath(facePath)
         }
         paint.color = colorKeyShadow
-        canvas.drawRoundRect(face.left, face.top + dp(1f), face.right, face.bottom + dp(1f), radius, radius, paint)
+        val drop = dp(SHADOW_DP)
+        canvas.drawRoundRect(face.left, face.top + drop, face.right, face.bottom + drop, radius, radius, paint)
         canvas.restoreToCount(saved)
     }
 
@@ -632,7 +691,7 @@ class KeyboardView : View {
         val functionText = skinned?.ink ?: colorFnText
         val textColor = skinned?.ink ?: if (circle || isEnter) {
             colorOnAccent
-        } else if (key.function) {
+        } else if (functionFaced(key)) {
             colorFnText
         } else {
             colorText
@@ -784,7 +843,7 @@ class KeyboardView : View {
 
     private fun drawIcon(canvas: Canvas, icon: String, rect: RectF, color: Int) {
         val drawable = when (icon) {
-            "shift" -> iconShift
+            "shift" -> shiftDrawings.getOrPut(shiftGlyph) { ContextCompat.getDrawable(context, shiftGlyph) }
             "delete" -> iconDelete
             "enter" -> iconEnter
             "search" -> iconSearch
@@ -866,6 +925,13 @@ class KeyboardView : View {
         spoken.changed()
     }
 
+    private fun spokenShift(): Int = when {
+        spelling.separates -> R.string.key_spoken_separator
+        !shiftActive -> R.string.key_spoken_shift
+        shiftLocked -> R.string.key_spoken_shift_locked
+        else -> R.string.key_spoken_shift_once
+    }
+
     private fun spokenName(key: KeyboardLayouts.Key): String {
         val words = context
         return when {
@@ -873,9 +939,7 @@ class KeyboardView : View {
 
             key.action == KeyAction.Enter -> words.getString(spokenEnter())
 
-            key.action == KeyAction.Shift -> words.getString(
-                if (spelling.separates) R.string.key_spoken_separator else R.string.key_spoken_shift
-            )
+            key.action == KeyAction.Shift -> words.getString(spokenShift())
 
             key.action == KeyAction.Space -> if (languageLabel == words.getString(R.string.key_spoken_space)) {
                 languageLabel
@@ -1424,7 +1488,7 @@ class KeyboardView : View {
             for (c in rows[r].indices) {
                 if (rows[r][c] === key) {
                     val out = RectF()
-                    appearanceRect(keyRects[r][c], out)
+                    faceRect(keyRects[r][c], out)
                     return out
                 }
             }
@@ -1488,6 +1552,8 @@ class KeyboardView : View {
         private const val SLOW_REPEAT_INTERVAL_MS = 150L
         private const val SLOW_REPEATS = 6
         private const val BOTTOM_INSET_DP = 5f
+        private const val SHADOW_DP = 1.7f
+        private const val FACE_GROWTH_DP = 2f
         private const val BORDER_ALPHA = 0x47
         private const val BORDER_CONTRAST = 1.4
         private const val OPAQUE = 255

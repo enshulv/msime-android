@@ -163,6 +163,8 @@ class InputController(
         if (!closed) engine().interruptPunctuation()
     }
 
+    val shiftLocked: Boolean get() = shift.locked
+
     fun toggleShift() {
         shift.toggle()
         host.showShift(shift.active)

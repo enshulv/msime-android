@@ -32,6 +32,8 @@ private val ENGLISH_COMMON = listOf(
     "=", "@", "#", "$", "%", "&", "*", "/", "\\", "|", "~", "...", "^", "`"
 )
 
+private const val NEAREST_ROW = 8
+
 class CommonSymbols(val title: String, val chinese: () -> Boolean)
 
 class PanelContents(
@@ -97,9 +99,11 @@ class PanelContents(
         return tables.symbols(group).filter(displayable)
     }
 
+    fun isCommon(tab: PanelTab, category: Int): Boolean = tab == PanelTab.SYMBOL && common != null && category == 0
+
     private fun commonItems(common: CommonSymbols): List<String> {
         val usual = if (common.chinese()) CHINESE_COMMON else ENGLISH_COMMON
-        return (recents.symbols() + usual).distinct().filter(displayable)
+        return (usual.take(NEAREST_ROW) + recents.symbols() + usual).distinct().filter(displayable)
     }
 
     private fun packItems(categories: List<Category>, index: Int): List<String> =
