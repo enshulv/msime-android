@@ -632,7 +632,7 @@ void group_other(Replay &replay) {
 
 void group_helpcode(Replay &replay) {
     const Options base;
-    for (const char *table : {"ziranma", "xiaohe", "lantian", "shouyou2_0"}) {
+    for (const char *table : {"ziranma", "xiaohe", "shouyou2_0"}) {
         replay.helpcode(table);
         replay.begin(std::string("helpcode ") + table, base);
         for (const char *input : {"aE", "aEK", "ayiE", "nihaoR", "nihaoRN", "shijieS", "niR", "liE", "zhongguoK", "aZZ",

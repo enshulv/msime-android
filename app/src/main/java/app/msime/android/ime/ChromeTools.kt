@@ -81,6 +81,8 @@ class ChromeTools(
 
             ToolbarTool.SYMBOLS -> host.openSymbols()
 
+            ToolbarTool.PHRASES -> host.openPhrases()
+
             ToolbarTool.HIDE -> host.hideKeyboard()
 
             ToolbarTool.ONE_HANDED -> oneHanded.toggle()

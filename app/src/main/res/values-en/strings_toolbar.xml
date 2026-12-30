@@ -10,6 +10,7 @@
     <string name="tool_width">Character width</string>
     <string name="tool_one_handed">One-handed</string>
     <string name="tool_dictionary">Dictionary</string>
+    <string name="tool_phrases">Phrases</string>
     <string name="tool_hide">Hide keyboard</string>
     <string name="toolbar_editor_title">Edit toolbar</string>
     <string name="toolbar_restore">Reset</string>

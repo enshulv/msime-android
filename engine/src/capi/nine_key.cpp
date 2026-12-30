@@ -59,14 +59,6 @@ const char *msime_grid_choose(MsimeSession *session, int index) {
     return session->buffer.c_str();
 }
 
-int msime_grid_single_characters(MsimeSession *session, int only) {
-    if (!session) return 0;
-    return session->session.edit(
-               [&](Composition &composition) { return composition.show_single_characters(only != 0); })
-               ? 1
-               : 0;
-}
-
 const char *msime_grid_spelled(MsimeSession *session) {
     if (!session) return "";
     session->buffer = session->session.composition().spelled();

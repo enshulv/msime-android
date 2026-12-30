@@ -52,7 +52,7 @@ class CustomSchemeChoice(private val settings: SettingsStore) {
 
     companion object {
         const val PREFIX = "custom/"
-        const val FALLBACK_TABLE = "lantian"
-        val WITHDRAWN_TABLES = listOf("shouyouplus", "jiajia")
+        const val FALLBACK_TABLE = "ziranma"
+        val WITHDRAWN_TABLES = listOf("shouyouplus", "jiajia", "lantian")
     }
 }

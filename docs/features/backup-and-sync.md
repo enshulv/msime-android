@@ -30,6 +30,7 @@
 | `userdata/seeds/<来源 id>.tsv` | 种子词库 |
 | `custom_translations.txt` | 自定义翻译文件 |
 | `shuangpin/custom/`、`helpcode/custom/` 下的文件 | 自定义双拼与辅助码方案 |
+| `wubi/custom/` 下的 `wubi86.msd`、`wubi98.msd`、`wubixsj.msd` | 导入的五笔码表 |
 | `stats.json` | 输入统计的按日行、按时行和「升级前累计」，见 [statistics.md](statistics.md) |
 | `dictionary/quanpin.txt`、`wubi.txt`、`english.txt`、`quick.txt` | 词库导出格式的文本 |
 | `models/<资源标识>/<文件名>` | 只在旧版备份里出现，现在任何备份和快照都不写。读到时按〈模型与词典〉安装 |
