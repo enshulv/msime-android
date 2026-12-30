@@ -103,6 +103,11 @@ class ClipboardController(
         return true
     }
 
+    fun showPhrases() {
+        tab = ClipboardPanel.Tab.PHRASES
+        render()
+    }
+
     fun refreshColors() {
         created?.refreshColors()
     }

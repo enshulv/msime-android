@@ -19,7 +19,8 @@ private const val PER_SECOND = 1000
 internal class CandidateScroll(
     private val view: View,
     private val furthest: (reach: Float) -> Float,
-    private val settled: () -> Unit
+    private val settled: () -> Unit,
+    private val vertical: Boolean = false
 ) {
     var offset = 0f
         private set
@@ -77,7 +78,7 @@ internal class CandidateScroll(
         dragging = false
         val speed = velocity?.run {
             computeCurrentVelocity(PER_SECOND, configuration.scaledMaximumFlingVelocity.toFloat())
-            -xVelocity
+            -(if (vertical) yVelocity else xVelocity)
         } ?: 0f
         forgetVelocity()
         if (abs(speed) >= configuration.scaledMinimumFlingVelocity && inBounds()) fling(speed) else rest()

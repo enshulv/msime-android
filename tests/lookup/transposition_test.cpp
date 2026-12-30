@@ -1,5 +1,6 @@
 #include "language_support.h"
 
+#include "msime/capi/language_model.h"
 #include "msime/lookup/lattice.h"
 
 #include <algorithm>
@@ -67,6 +68,9 @@ void a_typed_abbreviation_word_stays_ahead_of_the_swap() {
 int main(int argc, char **argv) {
     Fixture fixture(argc, argv, "transposition");
     MsimeSession *s = fixture.s;
+    MsimeLanguageModel *model = msime_language_model_open((fixture.dict_dir + "/../model/sc.lm").c_str());
+    CHECK(model);
+    msime_set_language_model(s, model);
     CHECK(msime_set_option_by_key(s, "quanpin.autocorrect_transposition", 1) == 1);
     CHECK(msime_set_option_by_key(s, "quanpin.autocorrect_neighbor", 1) == 1);
 

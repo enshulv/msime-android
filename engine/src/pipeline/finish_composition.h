@@ -74,6 +74,12 @@ template <class Typing> std::string finish_word_by_word(Typing &typing, size_t h
     const bool nine_key = traits_of(typing.options().scheme).grid_keys;
     std::string committed;
     while (typing.composing()) {
+        if (highlight == 0 && typing.composition().single_characters()) {
+            typing.edit([](Composition &held) {
+                held.show_single_characters(false);
+                return true;
+            });
+        }
         const auto &offered = typing.candidates();
         if (nine_key && !offered.empty() && offered.front().source == Source::Raw) break;
         const auto part = take_candidate(typing, highlight);

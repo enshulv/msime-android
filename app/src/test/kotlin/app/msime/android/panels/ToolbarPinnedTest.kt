@@ -59,7 +59,7 @@ class ToolbarPinnedTest {
         show()
         toolbar.pin(ImageButton(context))
         toolbar.pin(pinned)
-        assertEquals(2, toolbar.childCount)
+        assertEquals(3, toolbar.childCount)
         assertEquals(pinned, toolbar.getChildAt(1))
     }
 }

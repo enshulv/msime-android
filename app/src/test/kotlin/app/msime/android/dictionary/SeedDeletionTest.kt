@@ -34,7 +34,7 @@ private const val WAIT_STEPS = 1000
 private const val WAIT_STEP_MILLIS = 10L
 private const val SOURCE = "demo"
 private const val TOWER = "水杉塔"
-private const val GROVE = "水杉林"
+private const val GROVE = "水杉廊"
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h891dp-420dpi")

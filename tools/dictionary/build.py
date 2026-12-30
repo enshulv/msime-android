@@ -67,8 +67,12 @@ def _csv_rows(context, role):
             yield from csv.DictReader(source)
 
 
+def _published(context):
+    return [entry for path in context.paths.get("published", []) for entry in legacy.read(path)]
+
+
 def _tier(context):
-    published = [entry for path in context.paths.get("published", []) for entry in legacy.read(path)]
+    published = _published(context)
     return {
         "weight_above": context.lock["pinyin_weight_above"],
         "keep": frozenset((entry.code, entry.text) for entry in published),
@@ -84,12 +88,30 @@ def _lexicon(context, **tier):
 
 
 def _build_pinyin(context):
-    return pinyin.records(
+    tier = _tier(context)
+    spelled = {(r.code, r.text) for r in letters.records(_chain(context, "letters"))} if "letters" in context.paths else set()
+    unspelled = [
+        entry for entry in _published(context)
+        if pinyin.has_latin_letter(entry.text) and (entry.code.replace("'", ""), entry.text) not in spelled
+    ]
+    records = pinyin.records(
         *_all(context, "base"),
+        ["%s\t%s\t%d" % (entry.text, entry.code, entry.weight) for entry in unspelled],
         pins=context.pins,
         initial_pins=context.initial_pins,
-        **_tier(context),
+        latin=frozenset((entry.code, entry.text) for entry in unspelled),
+        **tier,
     )
+    found = {(r.code, r.text) for r in records}
+    missing = sorted(
+        (code, word) for code, word in tier["keep"] - found if (code.replace("'", ""), word) not in spelled
+    )
+    if missing:
+        raise LockError(
+            "%d published words are in neither dictionary, first %s"
+            % (len(missing), ", ".join("%s %s" % key for key in missing[:40]))
+        )
+    return records
 
 
 def _build_letters(context):
@@ -101,7 +123,11 @@ def _build_wubi86(context):
 
 
 def _build_wubi98(context):
-    return wubi.records(ordered=_all(context, "table"), weighted=_all(context, "supplement"), pins=context.pins)
+    shipped = [entry for path in context.paths["published"] for entry in legacy.read(path)]
+    characters = set()
+    for path in context.paths["common"]:
+        characters.update(wubi.common_characters(_zip_member(path, "Unihan_OtherMappings.txt")))
+    return wubi.completion(shipped, _chain(context, "table"), characters)
 
 
 def _build_wubixsj(context):
@@ -214,10 +240,10 @@ CLEAN_ONLY = ("scowl", "ecdict")
 SEED_ONLY = ("seed_words",)
 
 ASSETS = [
-    Asset("pinyin.msd", "pinyin", {"base": PINYIN_BASE, "published": ["published-pinyin"]}),
+    Asset("pinyin.msd", "pinyin", {"base": PINYIN_BASE, "published": ["published-pinyin"], "letters": ["wanxiang-mixed"]}),
     Asset("letters.msd", "letters", {"letters": ["wanxiang-mixed"], "notice": ["wanxiang-license"]}),
     Asset("wubi86.msd", "wubi86", {"table": ["wubi86-jidian"], "supplement": ["wubi86-supplement"]}),
-    Asset("wubi98.msd", "wubi98", {"table": ["wubi98", "wubi98-fcitx"], "supplement": ["wubi98-supplement"]}),
+    Asset("wubi98.msd", "wubi98", {"published": ["published-wubi98"], "table": ["wubi98"], "common": ["unihan"]}),
     Asset("wubixsj.msd", "wubixsj", {"table": ["wubixsj-byujiang"], "supplement": ["wubixsj-supplement"]}),
     Asset("zhuyin.msd", "zhuyin", {"counted": ["tsi", "zhuyin-word"], "uncounted": ["mcbopomofo"], "occurrences": ["phrase-occ"]}),
     Asset("english.msd", "english", ENGLISH_ROLES),
@@ -329,6 +355,10 @@ def _entry_count(path):
     return sum(1 for _ in common.data_lines(common.lines(path)))
 
 
+def _credits(item):
+    return item["credit"] if isinstance(item["credit"], list) else [item["credit"]]
+
+
 def _registry_path(relative):
     return relative if "/" in relative else BUNDLED_PREFIX + relative
 
@@ -338,7 +368,7 @@ def _toml_string(value):
 
 
 def _combined_license(licenses):
-    found = sorted(set(licenses))
+    found = sorted({part for license_name in licenses for part in license_name.split(" AND ")})
     return "unknown" if "unknown" in found else " AND ".join(found)
 
 
@@ -403,15 +433,17 @@ def run(lock_path, seed, cache, out, assets=ASSETS, pins_path=PINS, jobs=None):
         for input_id, item in zip(used, inputs):
             origin = item.get("seed") or item.get("local") or item["url"]
             described.append("%s@%s" % (origin, item["sha256"][:12]))
+        note = lock.get("notes", {}).get(asset.name)
         rows.append(
             {
                 "path": _registry_path(_relative(asset)),
                 "sha256": _sha256(target),
-                "source": "tools/dictionary; msime-seed-dicts %s; %s" % (lock["seed"]["commit"], ", ".join(described)),
+                "source": "tools/dictionary; msime-seed-dicts %s; %s%s"
+                % (lock["seed"]["commit"], ", ".join(described), "；" + note if note else ""),
                 "license": _combined_license(item["license"] for item in inputs),
                 "entries": _entry_count(target),
                 "bytes": os.path.getsize(target),
-                "credits": sorted({item["credit"] for item in inputs}),
+                "credits": sorted({credit for item in inputs for credit in _credits(item)}),
             }
         )
     _write_text(os.path.join(out, REGISTRY), _registry_text(rows))

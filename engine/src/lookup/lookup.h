@@ -28,6 +28,7 @@ struct LookupFilter {
 
 class Lookup {
   public:
+    const Dictionary &pinyin_words(const Query &query);
     std::vector<CandidateGroup> find(const Query &query, const Reading &reading, const LookupFilter *filter = nullptr);
     SentenceChoices sentence_choices(const Query &query, const Reading &reading);
     std::optional<Candidate> latin_sentence(const Query &query, const LatinPath &path);
