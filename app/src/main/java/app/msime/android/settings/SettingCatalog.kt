@@ -6265,7 +6265,7 @@ object SettingCatalog {
                     "shouyouplus",
                     "jiajia"
                 ),
-                default = "lantian",
+                default = "ziranma",
                 prefixes = listOf(
                     "custom/"
                 )

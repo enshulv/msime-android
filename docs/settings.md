@@ -179,7 +179,7 @@
 | `helpcode.shuangpin_direct_helpcode_uppercase` | 关 |  | 大写结束两码 |  |
 | `helpcode.shuangpin_helpcode` | 关 |  | 双拼末尾辅助码 | [upgrade](features/upgrade.md) |
 | `helpcode.shuangpin_helpcode_direct` | 开 |  | 末尾辅助码紧跟音节 | [upgrade](features/upgrade.md) |
-| `helpcode.shuangpin_helpcode_schema` | lantian | ziranma, xiaohe, lantian, shouyou2_0, shouyouplus, jiajia | 双拼辅助码方案 | [upgrade](features/upgrade.md) |
+| `helpcode.shuangpin_helpcode_schema` | ziranma | ziranma, xiaohe, lantian, shouyou2_0, shouyouplus, jiajia | 双拼辅助码方案 | [upgrade](features/upgrade.md) |
 | `helpcode.shuangpin_helpcode_trigger_backtick` | 关 |  | 反引号引导末尾辅助码 |  |
 | `helpcode.shuangpin_helpcode_trigger_semicolon` | 开 |  | 分号引导末尾辅助码 |  |
 | `helpcode.shuangpin_helpcode_trigger_uppercase` | 关 |  | 大写引导末尾辅助码 |  |

@@ -1338,10 +1338,11 @@ object SettingKeys {
         const val DEFAULT = true
     }
 
-    object HelpcodeShuangpinHelpcodeSchema : StringSetting("helpcode.shuangpin_helpcode_schema", "lantian") {
+    object HelpcodeShuangpinHelpcodeSchema : StringSetting("helpcode.shuangpin_helpcode_schema", "ziranma") {
         const val KEY = "helpcode.shuangpin_helpcode_schema"
         const val STORAGE = "helpcode.shuangpin_helpcode_schema"
-        const val DEFAULT = "lantian"
+        const val MIGRATED_FROM = "helpcode.shuangpin_helpcode_schema"
+        const val DEFAULT = "ziranma"
         val VALUES =
             listOf(
                 "ziranma",

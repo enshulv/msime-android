@@ -2,17 +2,17 @@
 aE [a_E|ae] 25 5430f350c6ac1372 ~ 阿/quanpin/a/2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 按/jianpin//2 ~ 安/jianpin//2
 aEK [a_EK|aek] 1 ec2a4d6307352277 ~ 阿/quanpin/a/3
 ayiE [a_yi_E|ayie] 20 a2c69c5d5e2d96b7 ~ 阿姨/quanpin/ayi/4 ~ 阿依/quanpin/ayi/4 ~ 阿以/quanpin/ayi/4 ~ 阿义/quanpin/ayi/4 ~ 阿忆/quanpin/ayi/4 ~ 阿/quanpin/a/1 ~ 安逸/jianpin//4 ~ 爱意/jianpin//4
-nihaoR [ni_hao_R|nihaor] 84 4fc5ecb58927da34 ~ 你好/quanpin/nihao/6 ~ 你号/quanpin/nihao/6 ~ 你/quanpin/ni/2 ~ 倪/quanpin/ni/2 ~ 伲/quanpin/ni/2 ~ 伱/quanpin/ni/2 ~ 儞/quanpin/ni/2 ~ 儗/quanpin/ni/2
-nihaoRN [ni_hao_RN|nihaorn] 4 c789ec7c53fd9287 ~ 你好/quanpin/nihao/7 ~ 伲/quanpin/ni/2 ~ 伱/quanpin/ni/2 ~ 臡/quanpin/ni/2
+nihaoR [ni_hao_R|nihaor] 84 1f3668de8a2e4114 ~ 你好/quanpin/nihao/6 ~ 你号/quanpin/nihao/6 ~ 你/quanpin/ni/2 ~ 倪/quanpin/ni/2 ~ 伲/quanpin/ni/2 ~ 伱/quanpin/ni/2 ~ 儞/quanpin/ni/2 ~ 儗/quanpin/ni/2
+nihaoRN [ni_hao_RN|nihaorn] 5 84cf655ca2faf9aa ~ 你好/quanpin/nihao/7 ~ 伲/quanpin/ni/2 ~ 伱/quanpin/ni/2 ~ 臡/quanpin/ni/2 ~ 孴/quanpin/ni/2
 shijieS [shi_jie_S|shijies] 96 d59b03d70c5738e6 ~ 世纪/quanpin/shiji/5 ~ 市级/quanpin/shiji/5 ~ 诗/quanpin/shi/3 ~ 十级/quanpin/shiji/5 ~ 实绩/quanpin/shiji/5 ~ 侍/quanpin/shi/3 ~ 恃/quanpin/shi/3 ~ 邿/quanpin/shi/3
-niR [ni_R|nir] 80 2be062bc6238a098 ~ 你/quanpin/ni/3 ~ 倪/quanpin/ni/3 ~ 伲/quanpin/ni/3 ~ 伱/quanpin/ni/3 ~ 儞/quanpin/ni/3 ~ 儗/quanpin/ni/3 ~ 臡/quanpin/ni/3 ~ 匿/quanpin/ni/3
+niR [ni_R|nir] 80 dcbe0bc86400212e ~ 你/quanpin/ni/3 ~ 倪/quanpin/ni/3 ~ 伲/quanpin/ni/3 ~ 伱/quanpin/ni/3 ~ 儞/quanpin/ni/3 ~ 儗/quanpin/ni/3 ~ 臡/quanpin/ni/3 ~ 孴/quanpin/ni/3
 liE [li_E|lie] 84 35b77ddac956c9fe ~ 郦/quanpin/li/3 ~ 里/quanpin/li/3 ~ 离/quanpin/li/3 ~ 理/quanpin/li/3 ~ 力/quanpin/li/3 ~ lie/english//3 ~ 利/quanpin/li/3 ~ 梨/quanpin/li/3
-zhongguoK [zhong_guo_K|zhongguok] 66 2dca91c349fd44d6 ~ 喠/quanpin/zhong/5 ~ 中国/quanpin/zhongguo/9 ~ 种过/quanpin/zhongguo/9 ~ 重过/quanpin/zhongguo/9 ~ 种果/quanpin/zhongguo/9 ~ 在红果/jianpin//9 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5
+zhongguoK [zhong_guo_K|zhongguok] 66 5f0fa4b46b9261fe ~ 中国/quanpin/zhongguo/9 ~ 中/quanpin/zhong/5 ~ 中古/quanpin/zhonggu/7 ~ 中谷/quanpin/zhonggu/7 ~ 喠/quanpin/zhong/5 ~ 种过/quanpin/zhongguo/9 ~ 重过/quanpin/zhongguo/9 ~ 种果/quanpin/zhongguo/9
 aZZ [a_ZZ|azz] 1 ed0e2c6a831e8bdf ~ aZZ/raw//3
-EK [e_K|ek] 91 349767256454418c ~ EK/raw//2 ~ 呃/quanpin/e/2 ~ 噁/quanpin/e/2 ~ 囮/quanpin/e/2 ~ 咢/quanpin/e/2 ~ 哦/quanpin/e/2 ~ 咹/quanpin/e/2 ~ 嗯/jianpin//2
+EK [e_K|ek] 91 286fe0237172031c ~ EK/raw//2 ~ 呃/quanpin/e/2 ~ 噁/quanpin/e/2 ~ 囮/quanpin/e/2 ~ 咢/quanpin/e/2 ~ 哦/quanpin/e/2 ~ 咹/quanpin/e/2 ~ 嗯/jianpin//2
 NiHao [ni_hao|nihao] 15 7bda2cc1c1944a00 ~ NiHao/raw//5 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
 aEKX [a_e_KX|aekx] 1 9fc0ab344bbf1b87 ~ 嗄/quanpin/a/1
-xianR [xian_R|xianr] 96 85ce3fe378185d74 ~ 仙/quanpin/xian/5 ~ 衔/quanpin/xian/5 ~ 伭/quanpin/xian/5 ~ 僊/quanpin/xian/5 ~ 侠女/jianpin//5 ~ 徙/quanpin/xi/2 ~ 僖/quanpin/xi/2 ~ 険/quanpin/xian/5
+xianR [xian_R|xianr] 96 8c752d1890e5b263 ~ 仙/quanpin/xian/5 ~ 伭/quanpin/xian/5 ~ 僊/quanpin/xian/5 ~ 侠女/jianpin//5 ~ 僖/quanpin/xi/2 ~ 険/quanpin/xian/5 ~ 喜爱你/jianpin//5 ~ 西安年/jianpin//5
 ## helpcode xiaohe
 aE [a_E|ae] 25 afe0c9c6432d73b0 ~ 阿/quanpin/a/2 ~ 癌/jianpin//2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 按/jianpin//2
 aEK [a_EK|aek] 1 ec2a4d6307352277 ~ 阿/quanpin/a/3
@@ -28,21 +28,6 @@ EK [e_K|ek] 91 faeb960a82ce546e ~ EK/raw//2 ~ 呃/quanpin/e/2 ~ 鄂/quanpin/e/2 
 NiHao [ni_hao|nihao] 15 7bda2cc1c1944a00 ~ NiHao/raw//5 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
 aEKX [a_e_KX|aekx] 1 f8ee7d32ad027fec ~ aEKX/raw//4
 xianR [xian_R|xianr] 96 58caa67522440cbb ~ 仙/quanpin/xian/5 ~ 伭/quanpin/xian/5 ~ 侠女/jianpin//5 ~ 僖/quanpin/xi/2 ~ 翕/quanpin/xi/2 ~ 歙/quanpin/xi/2 ~ 贤/quanpin/xian/5 ~ 羡/quanpin/xian/5
-## helpcode lantian
-aE [a_E|ae] 25 afe0c9c6432d73b0 ~ 阿/quanpin/a/2 ~ 癌/jianpin//2 ~ 啊/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 按/jianpin//2
-aEK [a_EK|aek] 1 ec2a4d6307352277 ~ 阿/quanpin/a/3
-ayiE [a_yi_E|ayie] 20 a2c69c5d5e2d96b7 ~ 阿姨/quanpin/ayi/4 ~ 阿依/quanpin/ayi/4 ~ 阿以/quanpin/ayi/4 ~ 阿义/quanpin/ayi/4 ~ 阿忆/quanpin/ayi/4 ~ 阿/quanpin/a/1 ~ 安逸/jianpin//4 ~ 爱意/jianpin//4
-nihaoR [ni_hao_R|nihaor] 84 d217bece1cdb68b6 ~ 你好/quanpin/nihao/6 ~ 你号/quanpin/nihao/6 ~ 你/quanpin/ni/2 ~ 倪/quanpin/ni/2 ~ 伲/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 薿/quanpin/ni/2 ~ 疑/quanpin/ni/2
-nihaoRN [ni_hao_RN|nihaorn] 1 0085c65ae607c5b5 ~ 你好/quanpin/nihao/7
-shijieS [shi_jie_S|shijies] 96 3243ee8a8c0865fd ~ 世纪/quanpin/shiji/5 ~ 市级/quanpin/shiji/5 ~ 十级/quanpin/shiji/5 ~ 实绩/quanpin/shiji/5 ~ 师级/quanpin/shiji/5 ~ 世界/quanpin/shijie/7 ~ 时节/quanpin/shijie/7 ~ 师姐/quanpin/shijie/7
-niR [ni_R|nir] 80 230e9b3c89adbbbe ~ 你/quanpin/ni/3 ~ 倪/quanpin/ni/3 ~ 伲/quanpin/ni/3 ~ 拟/quanpin/ni/3 ~ 薿/quanpin/ni/3 ~ 疑/quanpin/ni/3 ~ 泥/quanpin/ni/3 ~ 腻/quanpin/ni/3
-liE [li_E|lie] 84 35b77ddac956c9fe ~ 郦/quanpin/li/3 ~ 里/quanpin/li/3 ~ 离/quanpin/li/3 ~ 理/quanpin/li/3 ~ 力/quanpin/li/3 ~ lie/english//3 ~ 利/quanpin/li/3 ~ 梨/quanpin/li/3
-zhongguoK [zhong_guo_K|zhongguok] 66 069e458d058cdec6 ~ 中国/quanpin/zhongguo/9 ~ 忠骨/quanpin/zhonggu/7 ~ 种过/quanpin/zhongguo/9 ~ 重过/quanpin/zhongguo/9 ~ 种果/quanpin/zhongguo/9 ~ 在红果/jianpin//9 ~ 中/quanpin/zhong/5 ~ 种/quanpin/zhong/5
-aZZ [a_ZZ|azz] 1 ed0e2c6a831e8bdf ~ aZZ/raw//3
-EK [e_K|ek] 91 f6424ac599ff05d2 ~ EK/raw//2 ~ 呃/quanpin/e/2 ~ 颚/quanpin/e/2 ~ 𫫇/quanpin/e/2 ~ 哦/quanpin/e/2 ~ 嗯/jianpin//2 ~ 阿/quanpin/e/2 ~ 鄂/quanpin/e/2
-NiHao [ni_hao|nihao] 15 7bda2cc1c1944a00 ~ NiHao/raw//5 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
-aEKX [a_e_KX|aekx] 1 f8ee7d32ad027fec ~ aEKX/raw//4
-xianR [xian_R|xianr] 96 1fd0454f2594686d ~ 仙/quanpin/xian/5 ~ 衔/quanpin/xian/5 ~ 伭/quanpin/xian/5 ~ 侠女/jianpin//5 ~ 徙/quanpin/xi/2 ~ 僖/quanpin/xi/2 ~ 翕/quanpin/xi/2 ~ 歙/quanpin/xi/2
 ## helpcode shouyou2_0
 aE [a_E|ae] 25 b180daa0676ae086 ~ 啊/quanpin/a/2 ~ 阿/quanpin/a/2 ~ 锕/quanpin/a/2 ~ 嗄/quanpin/a/2 ~ 腌/quanpin/a/2 ~ 吖/quanpin/a/2 ~ 按/jianpin//2 ~ 安/jianpin//2
 aEK [a_EK|aek] 1 9462ce946e3d5fe3 ~ aEK/raw//3
@@ -86,7 +71,7 @@ i [ni|ni] 27 cf68e5f612407231 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpi
 h [ni_h|nih] 45 847a1b11186088d5 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3 ~ 你还要/prefix/nih/3
 a [ni_ha|niha] 18 835ab366177d44a4 ~ 你好/prefix/nihao/4 ~ 你会爱/jianpin//4 ~ 你还爱/jianpin//4 ~ 你很爱/jianpin//4 ~ 你会按/jianpin//4 ~ 你好爱/jianpin//4 ~ 腻害啊/jianpin//4 ~ 你好啊/jianpin//4
 o [ni_hao|nihao] 14 c6c8d5a3eade86a6 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 你/quanpin/ni/2 ~ 👋/emoji//5 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2
-R [ni_hao_R|nihaor] 84 4fc5ecb58927da34 ~ 你好/quanpin/nihao/6 ~ 你号/quanpin/nihao/6 ~ 你/quanpin/ni/2 ~ 倪/quanpin/ni/2 ~ 伲/quanpin/ni/2 ~ 伱/quanpin/ni/2 ~ 儞/quanpin/ni/2 ~ 儗/quanpin/ni/2
+R [ni_hao_R|nihaor] 84 1f3668de8a2e4114 ~ 你好/quanpin/nihao/6 ~ 你号/quanpin/nihao/6 ~ 你/quanpin/ni/2 ~ 倪/quanpin/ni/2 ~ 伲/quanpin/ni/2 ~ 伱/quanpin/ni/2 ~ 儞/quanpin/ni/2 ~ 儗/quanpin/ni/2
 commit_raw => nihaoR
   [|] 0 14650fb0739d0383
 v [v|v] 1 8b3114d869fc5a18 ~ v/raw//1

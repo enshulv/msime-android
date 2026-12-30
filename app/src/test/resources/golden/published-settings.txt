@@ -122,7 +122,7 @@ helpcode.shuangpin_direct_helpcode_slash true
 helpcode.shuangpin_direct_helpcode_uppercase false
 helpcode.shuangpin_helpcode false
 helpcode.shuangpin_helpcode_direct true
-helpcode.shuangpin_helpcode_schema lantian ziranma,xiaohe,lantian,shouyou2_0,shouyouplus,jiajia
+helpcode.shuangpin_helpcode_schema ziranma ziranma,xiaohe,lantian,shouyou2_0,shouyouplus,jiajia
 helpcode.shuangpin_helpcode_trigger_backtick false
 helpcode.shuangpin_helpcode_trigger_semicolon true
 helpcode.shuangpin_helpcode_trigger_uppercase false

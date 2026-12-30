@@ -18,21 +18,19 @@
 | `assets/dict/english.msd` | rime-ice 英文词表、SCOWL 与 msime-dictionary 人工词条，经 tools/build_dict.py 与 tools/dictionary/convert.py 打包。词频数值取自 Google 1/3 million 词频表（norvig.com/ngrams），这份词频数据没有查到再分发授权 | GPL-3.0 AND SCOWL |
 | `assets/dict/kaomoji.tsv` | aoguai/rime_kaomoji_dict 的颜文字表；改动：整理后由 tools/build_dict.py 导出成按键查颜文字的 TSV。按内容核对，当年取用的确切上游提交没有记录 | MIT |
 | `assets/dict/letters.msd` | tools/dictionary; msime-seed-dicts c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e; https://raw.githubusercontent.com/amzxyz/rime_wanxiang/0ea19e29e4d6db65727bb934376adb6ca90e7246/LICENSE@9e5f1b3c610b, https://raw.githubusercontent.com/amzxyz/rime_wanxiang/0ea19e29e4d6db65727bb934376adb6ca90e7246/dicts/mixed.dict.yaml@7ec2f90c4ee9 | CC-BY-4.0 |
-| `assets/dict/pinyin.msd` | metasequoiaime/msime-dictionary 的拼音基础词库（万象 rime-wanxiang-data 6b31773 与 rime-ice 差集）与人工词条；改动：读音去声调、ü 记作 v、合并、截取，经 tools/build_dict.py 与 tools/dictionary/convert.py 打包。按内容核对，当年打包用的确切提交没有记录。其中有 1427 个词按来源标记归在 rime-ice 一侧，但在有记录的上游 rime-ice 提交（9e66b07、927e1cf）里查不到，来历没有查清 | CC-BY-4.0 AND GPL-3.0 |
+| `assets/dict/pinyin.msd` | `tools/dictionary/` 从锁定来源生成（逐个来源与提交见 `contracts/assets.toml`）：msime-seed-dicts 的人工词条、万象与雾凇的词库；改动：读音去声调、ü 记作 v、合并、按权重截取。按以前发布的版本核对，有 1,586 条中文词在万象与雾凇的上游原件里查不到，来历没有查清 | CC-BY-4.0 AND GPL-3.0 |
 | `assets/dict/radical.tsv` | tools/build_mode_tables.py：kfcd/chaizi 的部件表、mozillazg/pinyin-data 的读音，字频取本仓拼音词库 | CC-BY-3.0 AND MIT |
 | `assets/dict/sensitive_words.txt` | 本项目自写，只影响九宫格首页的排位（features/nine-key.md 4.10 第 7 步），不删词 | GPL-3.0-only |
 | `assets/dict/symbol_codes.tsv` | tools/build_mode_tables.py：msime-seed-dicts 的 sources/symbols/（万象符号表、typst/codex 符号名、symbol-names.tsv） | CC-BY-4.0 AND LGPL-3.0-only AND Apache-2.0 AND MPL-2.0 |
 | `assets/dict/symbols.tsv` | amzxyz/rime-wanxiang v18.0.16（提交 7ab73ee）的 wanxiang_symbols.yaml，最初部分来自 rime/rime-prelude；改动：只取符号分组、剔除显示不出的字符、换成按拼音取键、加一行「￥」 | CC-BY-4.0 AND LGPL-3.0-only |
 | `assets/dict/syllable_frequency.tsv` | tools/dictionary：Unicode Unihan 16.0.0 的 kHanyuPinlu 读音频次 | Unicode-3.0 |
 | `assets/dict/wubi86.msd` | KyleBing/rime-wubi86-jidian（按内容核对到提交 28f19e3，取用时 Apache-2.0）与 msime-dictionary 生成的补充词组表；改动：msime-dictionary 修订了上游 6 处，再按编码截取、打包 | Apache-2.0 AND GPL-3.0 |
-| `assets/dict/wubi98.msd` | yanhuacuo/98wubi-tables（按内容核对到提交 6b8b6fb）；改动：按编码截取、打包 | Unlicense |
-| `assets/dict/wubixsj.msd` | 单字编码取自 byujiang/wubi06_rime（提交 fc1cedb；仓库标 GPL-3.0，由转载者给出），词组由 msime-dictionary 生成；单字编码没有查到权利人的再分发授权 | unknown |
+| `assets/dict/wubi98.msd` | yanhuacuo/98wubi-tables（按内容核对到提交 6b8b6fb）与 Unicode Unihan 16.0.0；改动：按编码截取、打包，并从同一份原表补进《通用规范汉字表》一级字缺的编码 | Unicode-3.0 AND Unlicense |
+| `assets/dict/wubixsj.msd` | 单字编码取自 byujiang/wubi06_rime（提交 fc1cedb；仓库标 GPL-3.0，由转载者给出），词组由 msime-dictionary 生成；GPL-3.0 许可由转载者给出，没有查到单字编码原作者的许可声明 | GPL-3.0 |
 | `assets/dict/zhuyin.msd` | tools/dictionary; msime-seed-dicts c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e; sources/zhuyin/mcbopomofo-supplement.txt@6f299a0bb4e5, sources/zhuyin/phrase.occ@dcd11597090b, sources/zhuyin/tsi.csv@c889a1ac3ae1, sources/zhuyin/word.csv@da55b8e599c1 | BSD AND LGPL-2.1-or-later AND MIT |
-| `assets/helpcode/NOTICE.md` | 随码表一起带入的说明文件；仓内没有记录这份文字本身的许可 | unknown |
-| `assets/helpcode/lantian.txt` | app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权 | unknown |
-| `assets/helpcode/shouyou2_0.txt` | app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权 | unknown |
-| `assets/helpcode/xiaohe.txt` | app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权 | unknown |
-| `assets/helpcode/ziranma.txt` | app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权 | unknown |
+| `assets/helpcode/shouyou2_0.txt` | amzxyz/rime-wanxiang `5d9b3a973c` 的 `custom/aux_code.csv`「首右」列，经 `tools/dictionary/helpcode.py` 生成，作过修改（含裁去未收的字） | CC-BY-4.0 |
+| `assets/helpcode/xiaohe.txt` | amzxyz/rime-wanxiang `5d9b3a973c` 的 `custom/aux_code.csv`「野鹤」列，经 `tools/dictionary/helpcode.py` 生成，作过修改（含裁去未收的字） | CC-BY-4.0 |
+| `assets/helpcode/ziranma.txt` | amzxyz/rime-wanxiang `5d9b3a973c` 的 `custom/aux_code.csv`「自然码」列，经 `tools/dictionary/helpcode.py` 生成，作过修改（含裁去未收的字） | CC-BY-4.0 |
 | `assets/opencc/CJK_Compatibility_Ideographs.txt` | https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c937471844d8 的 data/dictionary/CJK_Compatibility_Ideographs.txt，原样收录 | Apache-2.0 |
 | `assets/opencc/HKVariants.txt` | https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c937471844d8 的 data/dictionary/HKVariants.txt，原样收录 | Apache-2.0 |
 | `assets/opencc/HKVariantsPhrases.txt` | https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c937471844d8 的 data/dictionary/HKVariantsPhrases.txt，原样收录 | Apache-2.0 |
@@ -60,7 +58,7 @@
 
 ## 许可不明的资源
 
-`unknown` 表示仓库里查不到能确定许可的依据。`max_unknown` 是这类条目的上限，只许调低：新资源要先查清来源和许可。对外分发前要逐项确认或移除，辅助码表的限制见 [helpcode/NOTICE.md](../app/src/main/assets/helpcode/NOTICE.md)。
+`unknown` 表示仓库里查不到能确定许可的依据。`max_unknown` 是这类条目的上限，只许调低：新资源要先查清来源和许可。对外分发前要逐项确认或移除。
 
 ## 重建
 
@@ -73,7 +71,7 @@
 | 字体子集 | `pip install fonttools` 后 `python3 tools/subset_font.py`。GB2312 以外由系统字体回退，拆字表不进子集 |
 | 按键字母字体（Figtree） | 从上表记录的提交下载 `Figtree[wght].ttf`，用 fontTools 的 `varLib.instancer` 取 400、500 两个字重，`subset` 只留 U+0020 到 U+007E 与 U+00A0 到 U+00FF（除 U+00B7） |
 | `assets/opencc/` 的简繁词表与许可证 | `python3 tools/gen_opencc_tables.py`：按脚本里固定的提交号下载，逐个核对 SHA256 |
-| 辅助码表 | 仓内没有生成脚本 |
+| 辅助码表 | 下载锁定提交的 `aux_code.csv` 后 `python3 tools/dictionary/helpcode.py <aux_code.csv>`，写入 `app/src/main/assets/helpcode/` |
 | 随包语言模型的裁剪档（可换到 `assets/model/sc.lm`） | `python3 tools/dictionary/build_language_model.py --tier small\|medium <输出>`：源语料同下一行；只留随包 `pinyin.msd` 里有的词（单字全留），n 元组按丢掉后相对熵增加最少的顺序裁剪并重算回退权重。`small` 是二元、量化 5 位，约 5 MB；`medium` 是三元、量化 7 位，约 23 MB；各档的词数与条数写在脚本里。换了 `pinyin.msd` 要重新生成。换档时把生成的文件放成 `sc.lm`，更新 `sc.lm.sha256` 与登记表里的两个校验值 |
 | 整句语言模型 `sc.lm`（随包在 `assets/model/`，另可下载或导入） | `python3 tools/dictionary/build_language_model.py sc.lm`；需要 `cmake`、`tar`、`zstd`，源语料是 libime 的 `lm_sc.arpa`（LGPL-2.1-or-later），版本与 SHA256 写在脚本里 |
 

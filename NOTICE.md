@@ -110,18 +110,26 @@ LGPL-2.1 全文在 `licenses/LGPL-2.1.txt`，Apache-2.0 全文在 `licenses/Apac
   用于：symbols.tsv
 - yanhuacuo/98wubi-tables（https://github.com/yanhuacuo/98wubi-tables）@6b8b6fb，Unlicense
   用于：wubi98.msd
+- 万象小鹤辅助码：amzxyz/rime-wanxiang @5d9b3a9 custom/aux_code.csv（https://github.com/amzxyz/rime-wanxiang），作者 amzxyz，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；作过修改：只保留编码，裁去未收的字。编码方案属于原作者，作者提出要求就移除
+  用于：xiaohe.txt
 - 万象拼音混合词库：amzxyz/rime_wanxiang @0ea19e2 dicts/mixed.dict.yaml，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；改动：只取含字母与汉字的词，读音去声调并把字母拆开
   用于：letters.msd、pinyin.msd
 - 万象拼音词库数据：amzxyz/rime-wanxiang-data @6b31773（https://github.com/amzxyz/rime-wanxiang-data），作者 amzxyz，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；作过修改：读音去声调、ü 记作 v、合并、按权重截取
   用于：pinyin.msd
 - 万象符号表：amzxyz/rime-wanxiang（https://github.com/amzxyz/rime-wanxiang），CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）
   用于：symbols.tsv
+- 万象自然码辅助码：amzxyz/rime-wanxiang @5d9b3a9 custom/aux_code.csv（https://github.com/amzxyz/rime-wanxiang），作者 amzxyz，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；作过修改：只保留编码，裁去未收的字。编码方案属于原作者，作者提出要求就移除
+  用于：ziranma.txt
+- 万象首右 2.0 辅助码：amzxyz/rime-wanxiang @5d9b3a9 custom/aux_code.csv（https://github.com/amzxyz/rime-wanxiang），作者 amzxyz，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；作过修改：只保留编码，裁去未收的字。编码方案属于原作者，作者提出要求就移除
+  用于：shouyou2_0.txt
 - 中文常用词的英文释义：本项目编写
   用于：chinese_gloss.msd
 - 五笔补充词组表：metasequoiaime/msime-dictionary（https://github.com/metasequoiaime/msime-dictionary），GPL-3.0
   用于：wubi86.msd
 - 人工词条 msime-seed-dicts custom/words.txt（https://github.com/metasequoiaime/msime-seed-dicts），GPL-3.0
   用于：pinyin.msd
+- 新世纪五笔：单字编码取自 byujiang/wubi06_rime @fc1cedb（https://github.com/byujiang/wubi06_rime），仓库标 GPL-3.0；许可由转载者给出，没有查到原作者声明。词组由 msime-dictionary 生成，GPL-3.0
+  用于：wubixsj.msd
 - 英文常用词的中文释义：本项目编写
   用于：english_gloss.msd
 - 雾凇拼音：iDvel/rime-ice @9e66b07、927e1cf（https://github.com/iDvel/rime-ice），作者 iDvel 与贡献者，GPL-3.0；作过修改：读音去声调、ü 记作 v、合并、按权重截取
@@ -149,8 +157,7 @@ LGPL-2.1 全文在 `licenses/LGPL-2.1.txt`，Apache-2.0 全文在 `licenses/Apac
 
 下面几项没有查到再分发授权或出处：
 
-- `lantian.txt`、`ziranma.txt`、`shouyou2_0.txt`、`xiaohe.txt` 四份辅助码表。
-- `wubixsj.msd` 的单字编码。
+- `wubixsj.msd` 的单字编码：GPL-3.0 许可由转载者（byujiang/wubi06_rime）给出，没有查到原作者声明。
 - `english.msd` 的词频数值（取自 Google 1/3 million 词频表）。
 - `emoji_catalog.tsv` 的分类与次序。
 - `pinyin.msd`：万象与雾凇的许可声明到汇编者这一层为止，底层语料没有逐项的授权记录。
@@ -330,20 +337,19 @@ THE SOFTWARE.
 
 `app/src/main/assets/sounds/` 下五套按键音效（清脆键盘、打字机、气泡、8 位游戏机、木鱼）的 `.wav` 样本取自水杉输入法旧版内置的按键音效包，作者为水杉输入法，随包清单声明 CC0-1.0。
 
-## 辅助码表（随包分发，本仓许可不覆盖）
+## 辅助码表
 
-安装包带四套辅助码表，在 `app/src/main/assets/helpcode/`：
+安装包带三套辅助码表，在 `app/src/main/assets/helpcode/`。三套都由 `tools/dictionary/helpcode.py` 从万象
+[amzxyz/rime-wanxiang](https://github.com/amzxyz/rime-wanxiang)@`5d9b3a973c` 的 `custom/aux_code.csv` 生成，作者 amzxyz，
+CC BY 4.0（全文在 `licenses/CC-BY-4.0.txt`），作过修改：只保留编码、去掉部件说明，一个字的几种编码并列，裁去未收的字（收字范围同本仓此前版本）。
 
-| 文件 | 方案 | 来源与权利归属 |
+| 文件 | 方案 | 取自的列 |
 | --- | --- | --- |
-| `lantian.txt` | 蓝天小雨点 | 权利归方案作者 |
-| `ziranma.txt` | 自然码 | 整理自 [copperay/ZRM_Aux-code](https://github.com/copperay/ZRM_Aux-code)，上游未声明许可 |
-| `shouyou2_0.txt` | 首右 2.0 | 权利归方案作者 |
-| `xiaohe.txt` | 小鹤形码 | 权利归小鹤方案作者 |
+| `ziranma.txt` | 自然码 | 「自然码」 |
+| `xiaohe.txt` | 小鹤形码 | 「野鹤」 |
+| `shouyou2_0.txt` | 首右 2.0 | 「首右」 |
 
-这些表没有取得明确的再分发授权，本仓许可不覆盖它们。来源细节与限制见同目录的 `app/src/main/assets/helpcode/NOTICE.md`，许可页里也能读到。
-
-这份说明随数据搬来，里面的文件名与路径是原仓库的；五笔 86 的辅助码表不在本仓。
+编码方案属于各自的原作者；作者提出要求就移除对应的表。
 
 ## 测试依赖（不进安装包）
 

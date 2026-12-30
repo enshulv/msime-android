@@ -1,4 +1,4 @@
-max_unknown = 6
+max_unknown = 0
 
 [[asset]]
 path = "app/src/main/assets/dict/emoji.tsv"
@@ -47,34 +47,25 @@ license = "CC-BY-4.0 AND LGPL-3.0-only"
 credits = ["万象符号表：amzxyz/rime-wanxiang（https://github.com/amzxyz/rime-wanxiang），CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）", "rime/rime-prelude（https://github.com/rime/rime-prelude），LGPL-3.0"]
 
 [[asset]]
-path = "app/src/main/assets/helpcode/NOTICE.md"
-sha256 = "d7f750b8fbe95aa309d5a1daf759433b6ec24aa6273e7c60f1b5485aa5ab9427"
-source = "随码表一起带入的说明文件；仓内没有记录这份文字本身的许可"
-license = "unknown"
-
-[[asset]]
-path = "app/src/main/assets/helpcode/lantian.txt"
-sha256 = "f1b9affcd4920ed3af0812bbba0267a429926c79c0a7ae7c59d86a46eeb72296"
-source = "app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权"
-license = "unknown"
-
-[[asset]]
 path = "app/src/main/assets/helpcode/shouyou2_0.txt"
-sha256 = "8683d8374a1d5e5201615de1ca65402fb7f745fa7bbcef98fc01edac9d40375a"
-source = "app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权"
-license = "unknown"
+sha256 = "fb2419cbeb255ce3e7e9dd3aee542c8f31ede5593b0e8ffb0fefccf39d576616"
+source = "https://github.com/amzxyz/rime-wanxiang 提交 5d9b3a973c8ed64465bafb2154d6dc4f919315cf 的 custom/aux_code.csv「首右」列，经 tools/dictionary/helpcode.py 生成；作过修改：只保留编码、去掉部件说明，一个字的几种编码用 | 隔开、裁去未收的字（收字范围同本仓此前版本）。编码方案属于原作者，作者提出要求就移除"
+license = "CC-BY-4.0"
+credits = ["万象首右 2.0 辅助码：amzxyz/rime-wanxiang @5d9b3a9 custom/aux_code.csv（https://github.com/amzxyz/rime-wanxiang），作者 amzxyz，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；作过修改：只保留编码，裁去未收的字。编码方案属于原作者，作者提出要求就移除"]
 
 [[asset]]
 path = "app/src/main/assets/helpcode/xiaohe.txt"
-sha256 = "e89d0c07e31cb39f2da9c17529bebf60cff6c5b01d33a2ace2ce916666203173"
-source = "app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权"
-license = "unknown"
+sha256 = "878a7efa472edc10f136e908b6edbbde4c15ec213f8812d284e4e7a5b1b68704"
+source = "https://github.com/amzxyz/rime-wanxiang 提交 5d9b3a973c8ed64465bafb2154d6dc4f919315cf 的 custom/aux_code.csv「野鹤」列，经 tools/dictionary/helpcode.py 生成；作过修改：只保留编码、去掉部件说明，一个字的几种编码用 | 隔开、裁去未收的字（收字范围同本仓此前版本）。编码方案属于原作者，作者提出要求就移除"
+license = "CC-BY-4.0"
+credits = ["万象小鹤辅助码：amzxyz/rime-wanxiang @5d9b3a9 custom/aux_code.csv（https://github.com/amzxyz/rime-wanxiang），作者 amzxyz，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；作过修改：只保留编码，裁去未收的字。编码方案属于原作者，作者提出要求就移除"]
 
 [[asset]]
 path = "app/src/main/assets/helpcode/ziranma.txt"
-sha256 = "e93ccc178465cbfdeb1e825eb1502fa779995566e95c6c109f6e81f4d2d98764"
-source = "app/src/main/assets/helpcode/NOTICE.md：没有任何一项拿到明确的再分发授权"
-license = "unknown"
+sha256 = "1bf4a7e60444100db5570a3c10964b90bb98c9acf565480f375013ccae210b1f"
+source = "https://github.com/amzxyz/rime-wanxiang 提交 5d9b3a973c8ed64465bafb2154d6dc4f919315cf 的 custom/aux_code.csv「自然码」列，经 tools/dictionary/helpcode.py 生成；作过修改：只保留编码、去掉部件说明，一个字的几种编码用 | 隔开、裁去未收的字（收字范围同本仓此前版本）。编码方案属于原作者，作者提出要求就移除"
+license = "CC-BY-4.0"
+credits = ["万象自然码辅助码：amzxyz/rime-wanxiang @5d9b3a9 custom/aux_code.csv（https://github.com/amzxyz/rime-wanxiang），作者 amzxyz，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；作过修改：只保留编码，裁去未收的字。编码方案属于原作者，作者提出要求就移除"]
 
 [[asset]]
 path = "app/src/main/assets/opencc/CJK_Compatibility_Ideographs.txt"
@@ -188,8 +179,9 @@ credits = ["Unicode Unihan 16.0.0，Unicode License V3", "yanhuacuo/98wubi-table
 [[asset]]
 path = "app/src/main/assets/dict/wubixsj.msd"
 sha256 = "8e87d6b1e4a16a03994ff6bfea6b52823c351f142f02a272fba21a39984df811"
-source = "单字编码取自 byujiang/wubi06_rime（提交 fc1cedb；仓库标 GPL-3.0，由转载者给出），词组由 msime-dictionary 生成；单字编码没有查到权利人的再分发授权"
-license = "unknown"
+source = "单字编码取自 byujiang/wubi06_rime（提交 fc1cedb；仓库标 GPL-3.0，由转载者给出），词组由 msime-dictionary 生成；GPL-3.0 许可由转载者给出，没有查到单字编码原作者的许可声明"
+license = "GPL-3.0"
+credits = ["新世纪五笔：单字编码取自 byujiang/wubi06_rime @fc1cedb（https://github.com/byujiang/wubi06_rime），仓库标 GPL-3.0；许可由转载者给出，没有查到原作者声明。词组由 msime-dictionary 生成，GPL-3.0"]
 
 [[asset]]
 path = "app/src/main/assets/dict/zhuyin.msd"
