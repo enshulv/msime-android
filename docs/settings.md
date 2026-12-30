@@ -334,5 +334,6 @@
 | `voice_input.polish_token_volcengine` |  |  | 润色密钥（火山方舟） |  |
 | `voice_input.polish_token_zhipu` |  |  | 润色密钥（智谱） |  |
 | `voice_input.start_sound` | 开 |  | 开始录音提示音 |  |
+| `voice_input.start_vibration` | 开 |  | 开始录音时震动 |  |
 | `voice_input.stream_inline_preedit` | 开 |  | 识别中文字写入输入框 |  |
 | `voice_input.voice_input` | 关 |  | 语音输入 | [upgrade](features/upgrade.md) |

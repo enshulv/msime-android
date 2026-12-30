@@ -2460,6 +2460,12 @@ object SettingKeys {
         const val DEFAULT = true
     }
 
+    object VoiceInputStartVibration : BooleanSetting("voice_input.start_vibration", true) {
+        const val KEY = "voice_input.start_vibration"
+        const val STORAGE = "voice_input.start_vibration"
+        const val DEFAULT = true
+    }
+
     object VoiceInputStreamInlinePreedit : BooleanSetting("voice_input.stream_inline_preedit", true) {
         const val KEY = "voice_input.stream_inline_preedit"
         const val STORAGE = "voice_input.stream_inline_preedit"
