@@ -56,7 +56,6 @@ GridReading parse(KeyGrid grid, const CompositionView &composition) {
     reading.typed_length = reading.consumed_raw.back();
     for (const auto &lock : composition.grid.locks) reading.locked.push_back(lock.syllable);
     reading.initial = composition.grid.initial;
-    reading.single_only = composition.grid.single_only;
     const GridHelpcode &helpcode = composition.grid.helpcode;
     for (size_t i = 0; i < helpcode.keys.size(); ++i) reading.helpcode.push_back(helpcode_letters(grid, helpcode, i));
     return reading;

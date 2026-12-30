@@ -9,7 +9,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-private val rules = ToolbarRules(SettingKeys.AndroidToolbarItems.DEFAULT, SettingKeys.AndroidToolbarItems.MAX_ITEMS)
+private val rules =
+    ToolbarRules(listOf("settings", "trad", "clipboard", "emoji"), SettingKeys.AndroidToolbarItems.MAX_ITEMS)
 
 class ToolbarOrderTest {
     private fun order(vararg ids: String) = ToolbarOrder.of(ids.toList(), rules)

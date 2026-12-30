@@ -57,6 +57,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val headerPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
+    private var corner = 0f
     private var regular: Typeface = Typeface.DEFAULT
     private var medium: Typeface = Typeface.DEFAULT_BOLD
     private var iconPrev: Drawable? = null
@@ -100,7 +101,13 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     var singleCharacters: Boolean? = null
         set(value) {
             if (field == value) return
+            val scrolled = field == true
             field = value
+            if (scrolled || value == true) {
+                page = 0
+                scroll.jumpTo(0f)
+            }
+            spoken.changed()
             invalidate()
         }
     var onSingleCharacters: (Boolean) -> Unit = {}
@@ -110,6 +117,10 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
             fitted.clear()
             invalidate()
         }
+
+    private val scrolling: Boolean
+        get() = singleCharacters == true
+    private val scroll = CandidateScroll(this, { furthestScroll() }, {}, vertical = true)
 
     private val spoken = SpokenNodes(this, ::spokenCells)
     var secretField = false
@@ -121,6 +132,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     private val nextRect = RectF()
     private val deleteRect = RectF()
     private val closeRect = RectF()
+    private val allRect = RectF()
     private val singleRect = RectF()
     private val cells = ArrayList<RectF>()
     private val cellIndices = ArrayList<Int>()
@@ -132,6 +144,8 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     private var downRawX = 0f
     private var downRawY = 0f
     private var longPressFired = false
+    private var touchingGrid = false
+    private var stoppedCoasting = false
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val longPressRunnable = Runnable {
@@ -175,6 +189,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
 
     private fun applyPalette(context: Context) {
         val pal = ThemeManager.keyboardPalette(context)
+        corner = dp(ThemeManager.keyRadiusDp(context).toFloat())
         colorBg = pal.keyboardColor
         colorBar = pal.barColor
         colorText = pal.candidateText
@@ -216,12 +231,14 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         super.onSizeChanged(w, h, oldw, oldh)
         updatePageSize()
         if (pages.start(page) == null) page = 0
+        scrollToPage()
     }
 
     fun setCandidates(list: List<MsimeEngine.Candidate>?) {
         if (list?.map { it.text } != candidates.map { it.text }) {
             highlighted = -1
             page = 0
+            scroll.jumpTo(0f)
         }
         candidates = list ?: ArrayList()
         fitted.clear()
@@ -233,12 +250,41 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     fun highlight(index: Int) {
         highlighted = index
         page = pages.pageOf(index)
+        scrollToPage()
         invalidate()
     }
 
     private fun turnTo(target: Int) {
         page = target
+        scrollToPage()
         invalidate()
+    }
+
+    private fun rowHeight(): Float = gridArea().height() / shownRows
+
+    private fun furthestScroll(): Float {
+        val rows = (candidates.size + shownColumns - 1) / shownColumns
+        return maxOf(0f, rows * rowHeight() - gridArea().height())
+    }
+
+    private fun scrollToPage() {
+        if (!scrolling || height == 0) return
+        scroll.jumpTo(minOf(page * shownRows * rowHeight(), furthestScroll()))
+    }
+
+    private fun pageFromScroll() {
+        val furthest = furthestScroll()
+        page = if (furthest > 0f && scroll.offset >= furthest - 1f) {
+            pageCount - 1
+        } else {
+            ((scroll.offset + 1f) / (shownRows * rowHeight())).toInt().coerceIn(0, pageCount - 1)
+        }
+    }
+
+    override fun computeScroll() {
+        if (!scrolling || height == 0) return
+        scroll.advance()
+        pageFromScroll()
     }
 
     private val wheel = WheelPaging()
@@ -254,6 +300,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     fun resetPage() {
         page = 0
         highlighted = -1
+        scroll.jumpTo(0f)
         invalidate()
     }
 
@@ -293,7 +340,24 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
             )
             return
         }
+        if (scrolling) drawScrolled(canvas, grid) else drawPage(canvas, grid)
+    }
+
+    private fun drawPage(canvas: Canvas, grid: RectF) {
         for (tile in tilesFrom(pages.startOf(page), grid)) drawTile(canvas, tile, grid)
+    }
+
+    private fun drawScrolled(canvas: Canvas, grid: RectF) {
+        val rowHeight = grid.height() / shownRows
+        val above = (scroll.offset / rowHeight).toInt().coerceAtLeast(0)
+        val shifted = RectF(grid)
+        shifted.offset(0f, above * rowHeight - scroll.offset)
+        canvas.save()
+        canvas.clipRect(grid)
+        for (tile in tilesFrom(above * shownColumns, shifted, shownRows + 1)) drawTile(canvas, tile, shifted)
+        canvas.restore()
+        cells.forEach { it.top = it.top.coerceIn(grid.top, grid.bottom) }
+        cells.forEach { it.bottom = it.bottom.coerceIn(grid.top, grid.bottom) }
     }
 
     private fun gridArea(): RectF = if (sideways) {
@@ -302,10 +366,10 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         RectF(0f, dp(HEADER) + maxOf(1f, dp(1f)), width.toFloat(), height.toFloat())
     }
 
-    private fun tilesFrom(start: Int, grid: RectF): List<Tile> {
+    private fun tilesFrom(start: Int, grid: RectF, rows: Int = shownRows): List<Tile> {
         val cellW = grid.width() / shownColumns
         val cellH = grid.height() / shownRows
-        return flowTiles(start, candidates.size, shownColumns, shownRows) { sizeOf(it, cellW, cellH) }
+        return flowTiles(start, candidates.size, shownColumns, rows) { sizeOf(it, cellW, cellH) }
     }
 
     private fun prepareText(index: Int, cellH: Float) {
@@ -386,6 +450,10 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
             paint.color = ColorUtils.compositeColors(colorHighlight, colorBg)
             canvas.drawRect(cell, paint)
         }
+        if (look == null && tile.column + tile.size.columns < shownColumns) {
+            val half = dp(SEPARATOR_HALF_DP)
+            canvas.drawRect(cell.right - dp(1f), cell.centerY() - half, cell.right, cell.centerY() + half, linePaint)
+        }
         val note = comment(candidate)
         prepareText(i, cellH)
         val theme = if (chosen) look?.text ?: colorChosen else colorText
@@ -423,8 +491,10 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         hidePagingWithoutPages()
         drawButtons(canvas)
         val right = deleteRect.left - dp(4f)
-        singleRect.set(right - btn * 1.4f, 0f, right, headerH)
-        drawSingleToggle(canvas)
+        val segment = minOf(dp(SEGMENT), (right - dp(4f) - btn * 3) / 2f)
+        singleRect.set(right - segment, 0f, right, headerH)
+        allRect.set(right - segment * 2, 0f, right - segment, headerH)
+        drawSwitch(canvas, vertical = false)
         drawPageNumber(canvas, dp(4f) + btn * 1.5f, headerH / 2f)
         return gridArea()
     }
@@ -447,9 +517,11 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         nextRect.set(right, quarter * 3, w, h)
         hidePagingWithoutPages()
         drawButtons(canvas)
-        singleRect.set(0f, 0f, left - line, maxOf(dp(TAPPABLE), h / 2f))
-        drawSingleToggle(canvas)
-        drawPageNumber(canvas, left / 2f, if (singleCharacters == null) h / 2f else h * 3f / 4f)
+        val segment = maxOf(dp(TAPPABLE), h / 3f)
+        allRect.set(0f, 0f, left - line, segment)
+        singleRect.set(0f, segment, left - line, segment * 2)
+        drawSwitch(canvas, vertical = true)
+        drawPageNumber(canvas, left / 2f, if (singleCharacters == null) h / 2f else (segment * 2 + h) / 2f)
         return gridArea()
     }
 
@@ -476,22 +548,37 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         canvas.drawText("${page + 1} / $pageCount", x, middle - (fm.ascent + fm.descent) / 2f, textPaint)
     }
 
-    private fun drawSingleToggle(canvas: Canvas) {
-        val active = singleCharacters
-        if (active == null) {
+    private fun drawSwitch(canvas: Canvas, vertical: Boolean) {
+        val single = singleCharacters
+        if (single == null) {
+            allRect.setEmpty()
             singleRect.setEmpty()
             return
         }
-        if (active) {
-            paint.color = ColorUtils.compositeColors(colorHighlight, colorBar)
-            canvas.drawRoundRect(singleRect, dp(8f), dp(8f), paint)
-        }
-        textPaint.color = colorText
-        textPaint.typeface = if (active) medium else regular
+        val track = RectF(allRect)
+        track.union(singleRect)
+        track.inset(dp(if (vertical) 6f else 0f), dp(if (vertical) 3f else 7f))
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = maxOf(1f, dp(1f))
+        paint.color = colorDivider
+        canvas.drawRoundRect(track, corner, corner, paint)
+        paint.style = Paint.Style.FILL
+        val chosen = RectF(if (single) singleRect else allRect)
+        chosen.intersect(track)
+        chosen.inset(dp(2f), dp(2f))
+        paint.color = ColorUtils.compositeColors(colorHighlight, colorBar)
+        canvas.drawRoundRect(chosen, corner, corner, paint)
+        drawSegment(canvas, allRect, R.string.candidates_all, !single)
+        drawSegment(canvas, singleRect, R.string.candidates_single, single)
+    }
+
+    private fun drawSegment(canvas: Canvas, area: RectF, name: Int, chosen: Boolean) {
+        textPaint.color = if (chosen) colorText else colorComment
+        textPaint.typeface = if (chosen) medium else regular
         textPaint.textSize = sp(14f)
-        val label = textPaint.fit(context.getString(R.string.candidates_single), singleRect.width(), sp(10f))
+        val label = textPaint.fit(context.getString(name), area.width() - dp(CELL_PADDING), sp(10f))
         val fm = textPaint.fontMetrics
-        canvas.drawText(label, singleRect.centerX(), singleRect.centerY() - (fm.ascent + fm.descent) / 2f, textPaint)
+        canvas.drawText(label, area.centerX(), area.centerY() - (fm.ascent + fm.descent) / 2f, textPaint)
     }
 
     private fun drawIcon(canvas: Canvas, drawable: Drawable?, area: RectF, color: Int) {
@@ -515,7 +602,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     private fun spokenCells(): List<SpokenNode> {
         val hidden = withheldFromSpeech(context, secretField)
         val words = cells.zip(cellIndices).mapNotNull { (cell, index) ->
-            val candidate = candidates.getOrNull(index) ?: return@mapNotNull null
+            val candidate = candidates.getOrNull(index)?.takeUnless { cell.isEmpty } ?: return@mapNotNull null
             val note = comment(candidate)
             val said = listOf(candidate.label, note).filter { it.isNotEmpty() }.joinToString("，")
             SpokenNode(
@@ -530,9 +617,8 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         val buttons = listOfNotNull(
             button(prevRect, page > 0, R.string.candidates_spoken_previous) { turnTo(page - 1) },
             button(nextRect, page + 1 < pageCount, R.string.candidates_spoken_next) { turnTo(page + 1) },
-            button(singleRect, true, R.string.candidates_single, singleCharacters == true) {
-                onSingleCharacters(singleCharacters != true)
-            },
+            button(allRect, true, R.string.candidates_all, singleCharacters == false) { choose(false) },
+            button(singleRect, true, R.string.candidates_single, singleCharacters == true) { choose(true) },
             button(deleteRect, true, R.string.key_spoken_delete) { listener?.onBackspace() },
             button(closeRect, true, R.string.candidates_spoken_collapse) { listener?.onClose() }
         )
@@ -547,6 +633,10 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         press: () -> Unit
     ): SpokenNode? = SpokenNode(area, context.getString(name), press, selected = selected)
         .takeIf { shown && !area.isEmpty }
+
+    private fun choose(single: Boolean) {
+        if (singleCharacters != single) onSingleCharacters(single)
+    }
 
     private fun pressLong(index: Int, cell: RectF) {
         val origin = IntArray(2).also(::getLocationOnScreen)
@@ -564,6 +654,9 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
                 downRawX = event.rawX
                 downRawY = event.rawY
                 longPressFired = false
+                stoppedCoasting = scrolling && scroll.stop()
+                touchingGrid = scrolling && gridArea().contains(x, y)
+                if (touchingGrid) scroll.track(event)
                 pressedIndex = -1
                 pressedButton = BUTTON_NONE
                 if (prevRect.contains(x, y)) {
@@ -574,9 +667,11 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
                     pressedButton = BUTTON_DELETE
                 } else if (closeRect.contains(x, y)) {
                     pressedButton = BUTTON_CLOSE
+                } else if (allRect.contains(x, y)) {
+                    pressedButton = BUTTON_ALL
                 } else if (singleRect.contains(x, y)) {
                     pressedButton = BUTTON_SINGLE
-                } else {
+                } else if (!stoppedCoasting) {
                     for (i in cells.indices) {
                         if (cells[i].contains(x, y)) {
                             pressedIndex = cellIndices[i]
@@ -590,6 +685,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
             }
 
             MotionEvent.ACTION_MOVE -> {
+                if (touchingGrid) drag(event)
                 if (hypot(x - downX, y - downY) > ViewConfiguration.get(context).scaledTouchSlop) {
                     mainHandler.removeCallbacks(longPressRunnable)
                 }
@@ -598,11 +694,15 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
 
             MotionEvent.ACTION_UP -> {
                 mainHandler.removeCallbacks(longPressRunnable)
+                if (touchingGrid && (scroll.dragging || stoppedCoasting)) {
+                    endDrag()
+                    return true
+                }
                 val dx = x - downX
                 val dy = y - downY
                 val upright = Math.abs(dy) > Math.abs(dx)
                 val travel = if (upright) dy else dx
-                if (Math.abs(travel) > (if (upright) height else width) * SWIPE_SHARE) {
+                if (!touchingGrid && Math.abs(travel) > (if (upright) height else width) * SWIPE_SHARE) {
                     if (travel < 0 && page + 1 < pageCount) {
                         turnTo(page + 1)
                     } else if (travel > 0 && page > 0) {
@@ -629,8 +729,10 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
                     listener?.onBackspace()
                 } else if (button == BUTTON_CLOSE) {
                     listener?.onClose()
+                } else if (button == BUTTON_ALL) {
+                    choose(false)
                 } else if (button == BUTTON_SINGLE) {
-                    onSingleCharacters(singleCharacters != true)
+                    choose(true)
                 } else if (idx >= 0) {
                     listener?.onCandidateSelected(idx)
                 }
@@ -639,6 +741,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
 
             MotionEvent.ACTION_CANCEL -> {
                 mainHandler.removeCallbacks(longPressRunnable)
+                if (touchingGrid) endDrag()
                 pressedIndex = -1
                 pressedButton = BUTTON_NONE
                 invalidate()
@@ -646,6 +749,25 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
             }
         }
         return super.onTouchEvent(event)
+    }
+
+    private fun drag(event: MotionEvent) {
+        scroll.track(event)
+        if (!scroll.dragging) {
+            val travel = event.y - downY
+            if (!scroll.drags(travel, event.eventTime - event.downTime)) return
+            mainHandler.removeCallbacks(longPressRunnable)
+            pressedIndex = -1
+            scroll.beginDrag(downY + Math.copySign(scroll.slop.toFloat(), travel))
+        }
+        scroll.dragTo(event.y)
+        pageFromScroll()
+    }
+
+    private fun endDrag() {
+        pressedIndex = -1
+        if (scroll.dragging) scroll.release() else scroll.rest()
+        invalidate()
     }
 
     private fun dp(value: Float): Float = value * resources.displayMetrics.density
@@ -663,6 +785,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         const val MAX_TEXT_CELL_SHARE = 0.65f
         const val HEADER = 42f
         const val TEXT_SP = 18f
+        const val SEPARATOR_HALF_DP = 10f
         const val CELL_PADDING = 8f
         const val NOTE_ROOM = 11f
         const val BUTTON_NONE = 0
@@ -671,5 +794,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         const val BUTTON_DELETE = 3
         const val BUTTON_CLOSE = 4
         const val BUTTON_SINGLE = 5
+        const val BUTTON_ALL = 6
+        const val SEGMENT = 52f
     }
 }

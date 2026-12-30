@@ -41,19 +41,19 @@
     <string name="custom_layout_delete_used">%1$s is in use; deleting it goes back to Xiaohe. Delete?</string>
     <string name="custom_table_quanpin">Full pinyin helpcodes use</string>
     <string name="custom_table_shuangpin">Double pinyin helpcodes use</string>
-    <string name="custom_table_missing">The file is gone; Lantian is used instead</string>
+    <string name="custom_table_missing">The file is gone; Ziranma is used instead</string>
     <string name="custom_table_format">txt, yaml or yml, one character=code per line</string>
     <string name="custom_table_withdrawn">%1$s no longer comes with the app, so there are no helpcodes now. Tap to pick another, or import %2$s</string>
     <string name="custom_table_delete_used_none">%1$s is in use; deleting it leaves no helpcodes. Delete?</string>
     <string-array name="custom_withdrawn_tables">
         <item>Shouyou Plus</item>
         <item>Pinyin Jiajia</item>
+        <item>Lantian</item>
     </string-array>
-    <string name="custom_table_delete_used">%1$s is in use; deleting it goes back to Lantian. Delete?</string>
+    <string name="custom_table_delete_used">%1$s is in use; deleting it goes back to Ziranma. Delete?</string>
     <string-array name="custom_builtin_tables">
         <item>Ziranma</item>
         <item>Xiaohe</item>
-        <item>Lantian</item>
         <item>Shouyou 2.0</item>
     </string-array>
     <string name="custom_layout_in_use">Custom: %1$s</string>

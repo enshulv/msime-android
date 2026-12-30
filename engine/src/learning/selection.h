@@ -36,6 +36,7 @@ struct Shown {
     int64_t now = 0;
     std::string kana{};
     std::string grid_slot{};
+    bool holds_places = true;
 
     const std::string &slot() const { return grid_slot.empty() ? input : grid_slot; }
 };

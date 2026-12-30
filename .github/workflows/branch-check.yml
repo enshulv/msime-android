@@ -1,0 +1,24 @@
+name: branch-check
+on:
+  push:
+    branches: ["check/**"]
+permissions:
+  contents: read
+jobs:
+  heavy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@94baf225fe0a508e581a564467443d0e2379123b
+      - run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "cmake;3.22.1" >/dev/null
+      - run: |
+          export ORG_GRADLE_PROJECT_testForks=4; rc=0; bash gradlew testDebugUnitTest --tests app.msime.android.keyboard.CandidateLookTest --tests app.msime.android.keyboard.CandidateBarGeometryTest --tests app.msime.android.keyboard.TopRowHeightTest --tests app.msime.android.keyboard.CandidateViewTest --tests app.msime.android.keyboard.CandidateStripTest --tests app.msime.android.keyboard.CandidateScrollingTest --tests app.msime.android.keyboard.CandidateLargeFontTest --tests app.msime.android.keyboard.CandidatePagesTest --tests app.msime.android.keyboard.ChosenFontTest --tests app.msime.android.keyboard.SkinnedKeyboardTest --tests app.msime.android.keyboard.PreeditChipTapTest --tests app.msime.android.keyboard.SingleCharacterScrollTest --tests app.msime.android.keyboard.SingleCharacterToggleTest --tests app.msime.android.keyboard.ExpandedPagingTest --tests app.msime.android.keyboard.StrayTouchTest --tests app.msime.android.keyboard.KeyHitAreaTest --tests app.msime.android.service.CandidateTapTest --tests app.msime.android.service.FirstRowClaimTest --tests app.msime.android.service.LandscapeTopRowTest --tests app.msime.android.service.TallInputWindowTest --tests app.msime.android.service.ToolbarServiceTest --tests app.msime.android.service.ServiceWiringContrastTest --tests app.msime.android.theme.ChineseThemesTest --tests app.msime.android.theme.SkinPaletteTest --tests app.msime.android.ime.KeyboardPreviewTest  --tests 'app.msime.android.service.ZzTapReplay*' --console=plain --continue || rc=$?; for f in app/build/zz-taps-*.txt; do sed 's/^/TAPSR /' $f; echo; done; shots=0; bash gradlew testDebugUnitTest --tests app.msime.android.service.ZzLookShotTest --console=plain || shots=$?; cat app/build/test-results/testDebugUnitTest/*ZzLookShot*.xml | grep -o 'SHOT [a-z]* [A-Za-z0-9+/=]*'; lint=0; bash gradlew lintDebug --console=plain -q || lint=$?; echo lint=$lint tests=$rc shots=$shots; exit $rc
