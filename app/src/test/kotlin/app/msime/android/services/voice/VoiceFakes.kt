@@ -120,6 +120,7 @@ class SessionHarness {
     val target = FakeTarget()
     val scheduler = FakeScheduler()
     val cues = mutableListOf<Cue>()
+    var vibrations = 0
     var traditional = false
     val session = VoiceSession(
         recorder = recorder,
@@ -128,6 +129,7 @@ class SessionHarness {
         scheduler = scheduler,
         converter = { if (traditional) it.replace('软', '軟').replace('开', '開') else it },
         cue = { cues.add(it) },
+        vibrate = { vibrations++ },
         onChange = {}
     )
 
@@ -139,7 +141,8 @@ class SessionHarness {
         inline: Boolean = true,
         maxSeconds: Int? = null,
         startCue: Boolean = true,
-        endCue: Boolean = true
+        endCue: Boolean = true,
+        startVibration: Boolean = true
     ) = session.start(
         RecordingPlan(
             recognizer = recognizer,
@@ -148,7 +151,8 @@ class SessionHarness {
             inlinePreedit = inline,
             maxBytes = maxSeconds?.let { it * BYTES_PER_SECOND.toLong() },
             startCue = startCue,
-            endCue = endCue
+            endCue = endCue,
+            startVibration = startVibration
         )
     )
 

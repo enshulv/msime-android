@@ -3879,6 +3879,21 @@ object SettingCatalog {
             level = SettingLevel.SEARCH
         ),
         SettingEntry(
+            key = "voice_input.start_vibration",
+            storage = "voice_input.start_vibration",
+            title = "开始录音时震动",
+            scope = SettingScope.SERVICE,
+            control = SettingControl.Switch(default = true),
+            page = SettingPage.VOICE,
+            section = "录音",
+            summary = "轻震一下，与按键震动分开设置",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
+        ),
+        SettingEntry(
             key = "ai_assistant.prompt_custom_1",
             storage = "ai_assistant.prompt_custom_1",
             title = "AI 提示词 1",
@@ -3907,7 +3922,10 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.ADVANCED
-        ),
+        )
+    )
+
+    private fun chunk9(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "utility.quick_phrase_frequency",
             storage = "utility.quick_phrase_frequency",
@@ -3922,10 +3940,7 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.SEARCH
-        )
-    )
-
-    private fun chunk9(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "voice_input.stream_inline_preedit",
             storage = "voice_input.stream_inline_preedit",
@@ -4385,7 +4400,10 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.SEARCH
-        ),
+        )
+    )
+
+    private fun chunk10(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "input.chinese_ascii_spacing_within_word",
             storage = "input.chinese_ascii_spacing_within_word",
@@ -4400,10 +4418,7 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.SEARCH
-        )
-    )
-
-    private fun chunk10(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "voice_input.asr_app_key",
             storage = "",
@@ -4708,7 +4723,10 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.ADVANCED
-        ),
+        )
+    )
+
+    private fun chunk11(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "utility.emoji_mode",
             storage = "utility.emoji_mode",
@@ -4723,10 +4741,7 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.ADVANCED
-        )
-    )
-
-    private fun chunk11(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "voice_input.doubao_enable_nonstream",
             storage = "voice_input.doubao_enable_nonstream",
@@ -5041,7 +5056,10 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.ADVANCED
-        ),
+        )
+    )
+
+    private fun chunk12(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "voice_input.polish_model",
             storage = "voice_input.polish_model",
@@ -5056,10 +5074,7 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.ADVANCED
-        )
-    )
-
-    private fun chunk12(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "helpcode.shuangpin_direct_helpcode",
             storage = "helpcode.shuangpin_direct_helpcode",
@@ -5360,7 +5375,10 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        ),
+        )
+    )
+
+    private fun chunk13(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "ai_assistant.endpoint_minimax",
             storage = "ai_assistant.endpoint_minimax",
@@ -5374,10 +5392,7 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        )
-    )
-
-    private fun chunk13(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "ai_assistant.endpoint_moonshot",
             storage = "ai_assistant.endpoint_moonshot",
@@ -5643,7 +5658,10 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        ),
+        )
+    )
+
+    private fun chunk14(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "ai_assistant.model_volcengine",
             storage = "ai_assistant.model_volcengine",
@@ -5657,10 +5675,7 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        )
-    )
-
-    private fun chunk14(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "ai_assistant.model_zhipu",
             storage = "ai_assistant.model_zhipu",
@@ -6016,7 +6031,10 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        ),
+        )
+    )
+
+    private fun chunk15(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "android.keyboard_skin_dark",
             storage = "android.keyboard_skin_dark",
@@ -6030,10 +6048,7 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        )
-    )
-
-    private fun chunk15(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "android.keyboard_skin_light",
             storage = "android.keyboard_skin_light",
@@ -6473,7 +6488,10 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        ),
+        )
+    )
+
+    private fun chunk16(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "sync.keep_snapshots",
             storage = "sync.keep_snapshots",
@@ -6497,10 +6515,7 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        )
-    )
-
-    private fun chunk16(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "sync.s3_access_key",
             storage = "",
@@ -9304,6 +9319,15 @@ object SettingEnglish {
             title = "Sound when recording starts",
             section = "Recording",
             summary = "",
+            synonyms = emptyList(),
+            labels = emptyList(),
+            unit = "",
+            notice = ""
+        ),
+        "voice_input.start_vibration" to SettingNames(
+            title = "Vibrate when recording starts",
+            section = "Recording",
+            summary = "One short buzz, separate from key vibration",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",

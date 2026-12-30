@@ -22,6 +22,7 @@ class VoiceSettingsTest {
         assertEquals("cleanup", voice.promptId)
         assertTrue(voice.startSound)
         assertTrue(voice.endSound)
+        assertTrue(voice.startVibration)
         assertTrue(voice.inlinePreedit)
         assertTrue(voice.holdLock)
         assertNull(voice.doubaoAuthMode)
