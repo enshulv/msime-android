@@ -54,6 +54,7 @@ android.pinyin_swipe_symbols {}
 android.shuangpin_custom 
 android.symbol_number_keys separate separate,combined
 android.toolbar_tools [clipboard, emoji, phrases, trad]
+android.voice_start_vibration true
 appearance.cand_text_color auto
 appearance.candidate_ai_badge_style robot robot,whale
 appearance.candidate_window_preedit_full_pinyin true

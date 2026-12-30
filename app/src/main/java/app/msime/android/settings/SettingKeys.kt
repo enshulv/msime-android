@@ -836,6 +836,12 @@ object SettingKeys {
         const val MAX = 100
     }
 
+    object AndroidVoiceStartVibration : BooleanSetting("android.voice_start_vibration", true) {
+        const val KEY = "android.voice_start_vibration"
+        const val STORAGE = "android.voice_start_vibration"
+        const val DEFAULT = true
+    }
+
     object AppearanceCandTextColor : StringSetting("appearance.cand_text_color", "auto") {
         const val KEY = "appearance.cand_text_color"
         const val STORAGE = "appearance.cand_text_color"

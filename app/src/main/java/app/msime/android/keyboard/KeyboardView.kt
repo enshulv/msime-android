@@ -50,6 +50,8 @@ private enum class SlideReach(val arm: Float, val keep: Float) {
 class KeyboardView : View {
     interface Listener {
         fun onKey(key: KeyboardLayouts.Key, action: Int)
+
+        fun holdWasFelt(): Boolean = false
         fun onHeightChanged()
         fun onLanding(landing: Landing) {}
         fun onHoldReleased(key: KeyboardLayouts.Key, cancelled: Boolean): Boolean = true
@@ -218,7 +220,8 @@ class KeyboardView : View {
     private val longPressRunnable = Runnable {
         val key = pressedKey ?: return@Runnable
         longPressFired = true
-        InputFeedbacks.haptic(this@KeyboardView, true)
+        val answersLater = key.action == KeyAction.Space
+        if (!answersLater) InputFeedbacks.haptic(this@KeyboardView, true)
         val offered = offeredBy(key)
         val popup = keyPopup
         val rect = pressedRect
@@ -230,6 +233,7 @@ class KeyboardView : View {
             if (key.action !is KeyAction.Letter) popup?.dismissPreview()
             listener?.onKey(key, KeyboardLayouts.ACTION_LONG_PRESS)
         }
+        if (answersLater && listener?.holdWasFelt() != true) InputFeedbacks.haptic(this@KeyboardView, true)
     }
 
     private val repeatRunnable = object : Runnable {

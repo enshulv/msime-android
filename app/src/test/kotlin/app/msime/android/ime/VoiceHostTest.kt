@@ -1,5 +1,6 @@
 package app.msime.android.ime
 
+import android.os.Vibrator
 import android.text.InputType
 import android.view.ContextThemeWrapper
 import android.view.KeyEvent
@@ -13,6 +14,7 @@ import app.msime.android.R
 import app.msime.android.credentials.CredentialStore
 import app.msime.android.credentials.CredentialVault
 import app.msime.android.credentials.SecretCipher
+import app.msime.android.input.InputFeedbacks
 import app.msime.android.net.NetFeature
 import app.msime.android.net.save
 import app.msime.android.panels.ToolbarView
@@ -339,6 +341,74 @@ class VoiceHostTest {
         assertFalse(recorder.last.stopped)
         host.deviceRemoved(KEYBOARD)
         assertTrue(recorder.last.stopped)
+    }
+
+    private fun vibratedFor() = shadowOf(application.getSystemService(Vibrator::class.java)).milliseconds
+
+    private fun keyboardVibration(mode: Int) {
+        settings.setInt(SettingKeys.AndroidHapticMode.STORAGE, mode)
+        InputFeedbacks.init(application)
+    }
+
+    @Test
+    fun aRecordingStartedByTheMicrophoneVibratesEvenWithKeyVibrationOff() {
+        keyboardVibration(SettingsStore.FEEDBACK_DISABLED)
+        ready()
+        microphone().performClick()
+        assertEquals(30L, vibratedFor())
+    }
+
+    @Test
+    fun aRecordingStartedByAShortcutVibrates() {
+        keyboardVibration(SettingsStore.FEEDBACK_ENABLED)
+        ready()
+        press(KeyEvent.KEYCODE_ALT_RIGHT)
+        assertEquals(30L, vibratedFor())
+    }
+
+    @Test
+    fun theStartVibrationCanBeSwitchedOff() {
+        settings.setBool(SettingKeys.AndroidVoiceStartVibration.STORAGE, false)
+        ready()
+        microphone().performClick()
+        assertEquals(1, recorder.captures.size)
+        assertEquals(0L, vibratedFor())
+    }
+
+    @Test
+    fun withoutThePermissionNothingVibrates() {
+        switchOn()
+        startTyping()
+        microphone().performClick()
+        assertEquals(0L, vibratedFor())
+    }
+
+    @Test
+    fun holdingSpaceVibratesForItselfAndTakesTheKeysPlace() {
+        keyboardVibration(SettingsStore.FEEDBACK_ENABLED)
+        ready()
+        host.holdSpace()
+        assertEquals(30L, vibratedFor())
+        assertTrue(host.spaceHoldFelt)
+    }
+
+    @Test
+    fun holdingSpaceWithTheStartVibrationOffLeavesTheKeyToAnswer() {
+        settings.setBool(SettingKeys.AndroidVoiceStartVibration.STORAGE, false)
+        ready()
+        host.holdSpace()
+        assertTrue(host.hearingSpace)
+        assertFalse(host.spaceHoldFelt)
+    }
+
+    @Test
+    fun aHoldThatRecordsNothingLeavesTheKeyToAnswer() {
+        ready()
+        host.holdSpace()
+        host.releaseSpace(cancelled = true)
+        recorder.broken = true
+        host.holdSpace()
+        assertFalse(host.spaceHoldFelt)
     }
 
     private companion object {

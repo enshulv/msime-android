@@ -42,6 +42,7 @@ import app.msime.android.services.voice.CuePlayer
 import app.msime.android.services.voice.MicrophoneRecorder
 import app.msime.android.services.voice.Recorder
 import app.msime.android.services.voice.Scheduler
+import app.msime.android.services.voice.StartVibration
 import app.msime.android.services.voice.TextConverter
 import app.msime.android.services.voice.VoicePhase
 import app.msime.android.services.voice.VoiceProblem
@@ -105,7 +106,9 @@ class VoiceHost(
     )
     private val target = VoiceEditorTarget(editor)
     private val session =
-        VoiceSession(recorder, target, main, scheduler, converter, CuePlayer(scheduler)) { render() }
+        VoiceSession(recorder, target, main, scheduler, converter, CuePlayer(scheduler), ::recordingStarted) {
+            render()
+        }
     private val voice = VoiceInput(
         settings,
         VoiceServices(settings, credentials, client, background, scheduler, local),
@@ -116,6 +119,8 @@ class VoiceHost(
         ::openVoiceSettings,
         { !notices.pending(NetFeature.VOICE) }
     )
+
+    private val startVibration = StartVibration(context)
 
     private val memoryWatch = MemoryPressure(local::memoryTight)
 
@@ -237,7 +242,11 @@ class VoiceHost(
     override val hearingSpace: Boolean
         get() = fromSpace && session.state.phase == VoicePhase.RECORDING
 
+    override var spaceHoldFelt = false
+        private set
+
     override fun holdSpace() {
+        spaceHoldFelt = false
         if (session.state.phase == VoicePhase.RECORDING) return
         fromSpace = true
         spaceHint = true
@@ -306,6 +315,11 @@ class VoiceHost(
         client.cancelAll()
         context.unregisterComponentCallbacks(memoryWatch)
         local.close()
+    }
+
+    private fun recordingStarted() {
+        startVibration()
+        if (fromSpace) spaceHoldFelt = true
     }
 
     private fun openVoiceSettings(problem: VoiceProblem) {

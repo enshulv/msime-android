@@ -45,6 +45,8 @@ class KeyDispatch(
 
     private var landing: Landing? = null
 
+    override fun holdWasFelt(): Boolean = holdingSpace && features.spaceHoldFelt
+
     override fun onLanding(landing: Landing) {
         this.landing = landing
     }
