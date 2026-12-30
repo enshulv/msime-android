@@ -154,10 +154,11 @@ class VoiceHostTest {
     fun holdingSpaceWithTheMicrophoneTakenElsewhereSaysSoAndStillTypesTheSpace() {
         switchOn()
         allowMicrophone()
-        recorder.broken = true
         startTyping()
 
         host.holdSpace()
+        recorder.end(CaptureEnd.FAILED)
+        shadowOf(Looper.getMainLooper()).idle()
 
         assertFalse(host.hearingSpace)
         assertTrue(visibleText().toString(), application.getString(R.string.voice_capture_failed) in visibleText())
@@ -421,7 +422,7 @@ class VoiceHostTest {
         ready()
         host.holdSpace()
         host.releaseSpace(cancelled = true)
-        recorder.broken = true
+        shadowOf(application).denyPermissions(android.Manifest.permission.RECORD_AUDIO)
         host.holdSpace()
         assertFalse(host.spaceHoldFelt)
     }
@@ -435,6 +436,24 @@ class VoiceHostTest {
     }
 
     private fun recognizing() = "识别中" in visibleText()
+
+    private fun microphoneWaits(millis: Long) {
+        ready()
+        microphone().send(MotionEvent.ACTION_DOWN, 500f, 500f)
+        scheduler.advance(millis - 1)
+        assertEquals(0, recorder.captures.size)
+        scheduler.advance(1)
+        assertEquals(1, recorder.captures.size)
+    }
+
+    @Test
+    fun theMicrophoneRecordsAfterTheKeyboardsOwnLongPress() = microphoneWaits(300)
+
+    @Test
+    fun theMicrophoneFollowsTheLongPressSetting() {
+        settings.setInt(SettingKeys.AndroidLongPressDelay.STORAGE, 600)
+        microphoneWaits(600)
+    }
 
     private fun holdTheMicrophone(): View {
         ready()
@@ -588,6 +607,16 @@ class VoiceHostTest {
         keyboard.send(MotionEvent.ACTION_UP, at.first, at.second - dp(50f))
         assertTrue(recorder.last.stopped)
         assertFalse(recognizing())
+        assertEquals(0, spaceTyped)
+    }
+
+    @Test
+    fun aSelectedWindowTypesNoSpaceWhenTheMicrophoneCouldNotBeOpened() {
+        val (keyboard, at) = holdTheSpaceBar()
+        keyboard.send(MotionEvent.ACTION_MOVE, at.first, at.second - dp(50f))
+        recorder.end(CaptureEnd.FAILED)
+        shadowOf(Looper.getMainLooper()).idle()
+        keyboard.send(MotionEvent.ACTION_UP, at.first, at.second - dp(50f))
         assertEquals(0, spaceTyped)
     }
 

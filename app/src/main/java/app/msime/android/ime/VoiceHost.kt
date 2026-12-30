@@ -14,7 +14,6 @@ import android.inputmethodservice.InputMethodService
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
-import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
@@ -203,11 +202,13 @@ class VoiceHost(
         mic.setBackgroundResource(android.R.drawable.list_selector_background)
         mic.contentDescription = themed.getString(R.string.voice_mic)
         mic.setOnClickListener { voice.micTapped() }
-        val press = micPress(mic)
+        var press = micPress(mic)
         mic.setOnTouchListener { _, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     micDownX = event.rawX
+                    press.cancel()
+                    press = micPress(mic)
                     press.down(event.rawX, event.rawY)
                 }
 
@@ -366,7 +367,7 @@ class VoiceHost(
     }
 
     private fun micPress(anchor: View) = MicPress(
-        ViewConfiguration.getLongPressTimeout(),
+        store.longPressDelay(),
         Ui.dp(anchor.context, TRAVEL_DP).toFloat(),
         { millis, action -> scheduler.after(millis.toLong(), action) },
         object : MicPress.Listener {
@@ -416,6 +417,10 @@ class VoiceHost(
 
     private fun render() {
         val state = session.state
+        if (spaceTaken && session.microphoneFailed) {
+            spaceTaken = false
+            spaceHint = true
+        }
         if (state.status == null && !fromSpace) spaceHint = false
         card?.render(state.card)
         val model = voicePanelModel(state, holding || hearingSpace) { context.getString(it) }

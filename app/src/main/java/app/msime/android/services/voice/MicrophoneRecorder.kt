@@ -10,19 +10,36 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import java.util.concurrent.Executor
 
-private class MicrophoneSource(private val record: AudioRecord) : PcmSource {
+private class MicrophoneSource : PcmSource {
     @Volatile
     override var silenced = false
         private set
 
-    private val stopWatching: () -> Unit =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) watchSilencing(record) { silenced = it } else ({})
+    private var record: AudioRecord? = null
+    private var stopWatching: () -> Unit = {}
 
-    override fun read(buffer: ByteArray): Int = record.read(buffer, 0, buffer.size)
+    override fun read(buffer: ByteArray): Int =
+        record?.read(buffer, 0, buffer.size) ?: AudioRecord.ERROR_INVALID_OPERATION
 
     override fun release() {
         stopWatching()
-        record.release()
+        record?.release()
+    }
+
+    @SuppressLint("MissingPermission")
+    override fun open(): Boolean {
+        val opening = AudioRecord(
+            MediaRecorder.AudioSource.VOICE_RECOGNITION,
+            SAMPLE_RATE,
+            AudioFormat.CHANNEL_IN_MONO,
+            AudioFormat.ENCODING_PCM_16BIT,
+            BYTES_PER_SECOND
+        )
+        record = opening
+        opening.startRecording()
+        if (opening.recordingState != AudioRecord.RECORDSTATE_RECORDING) return false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) stopWatching = watchSilencing(opening) { silenced = it }
+        return true
     }
 }
 
@@ -38,30 +55,8 @@ private fun watchSilencing(record: AudioRecord, report: (Boolean) -> Unit): () -
 }
 
 class MicrophoneRecorder : Recorder {
-    @SuppressLint("MissingPermission")
-    override fun start(sink: CaptureSink): Capture? {
-        val record = try {
-            AudioRecord(
-                MediaRecorder.AudioSource.VOICE_RECOGNITION,
-                SAMPLE_RATE,
-                AudioFormat.CHANNEL_IN_MONO,
-                AudioFormat.ENCODING_PCM_16BIT,
-                BYTES_PER_SECOND
-            )
-        } catch (e: Exception) {
-            return null
-        }
-        try {
-            record.startRecording()
-        } catch (e: IllegalStateException) {
-            record.release()
-            return null
-        }
-        if (record.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
-            record.release()
-            return null
-        }
-        val loop = CaptureLoop(MicrophoneSource(record), sink)
+    override fun start(sink: CaptureSink): Capture {
+        val loop = CaptureLoop(MicrophoneSource(), sink)
         Thread(loop, "msime-voice").start()
         return loop
     }

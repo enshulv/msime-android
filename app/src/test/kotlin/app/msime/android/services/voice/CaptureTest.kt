@@ -52,6 +52,31 @@ class CaptureTest {
     }
 
     @Test
+    fun aCaptureStoppedBeforeItRunsNeverTouchesTheMicrophone() {
+        val source = Source(mutableListOf({ 4 }))
+        val capture = CaptureLoop(source, sink)
+        capture.stop()
+        capture.run()
+        assertEquals(0, audio.size)
+        assertEquals(listOf(CaptureEnd.STOPPED), ends)
+    }
+
+    @Test
+    fun aMicrophoneThatFailsAfterTheStopIsNoFailure() {
+        lateinit var capture: CaptureLoop
+        val source = Source(
+            mutableListOf({
+                capture.stop()
+                -3
+            })
+        )
+        capture = CaptureLoop(source, sink)
+        capture.run()
+        assertEquals(listOf(CaptureEnd.STOPPED), ends)
+        assertTrue(source.released)
+    }
+
+    @Test
     fun aReadErrorFails() {
         val source = Source(mutableListOf({ -3 }))
         CaptureLoop(source, sink).run()
