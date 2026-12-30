@@ -260,7 +260,7 @@
 
 ## 数据
 
-三版码表都随包，是旧版从 MSIME-Windows 的 SQLite 词库导出的文件，来源与许可见 [NOTICE.md](../../NOTICE.md)（新世纪的 `wubixsj.msd` 仍登记为 unknown），每版截到 90,000 条。下表是补齐时要用的源表，取自 `msime-seed-dicts` 固定提交 `c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e`，尚未随包。
+三版码表都随包，是旧版从 MSIME-Windows 的 SQLite 词库导出的文件，来源与许可见 [NOTICE.md](../../NOTICE.md)（新世纪的 `wubixsj.msd` 仍登记为 unknown），旧版导出时每版截到 90,000 条。98 版随包的文件另补进《通用规范汉字表》一级字缺的编码，共 90,706 条。下表是整套补齐时要用的源表，取自 `msime-seed-dicts` 固定提交 `c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e`，尚未随包。
 
 | 版本 | 源文件（`sources/wubi/`） | 不重复的「词、编码」对 | 源文件许可 |
 |---|---|---|---|

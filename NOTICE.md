@@ -91,13 +91,13 @@ LGPL-2.1 全文在 `licenses/LGPL-2.1.txt`，Apache-2.0 全文在 `licenses/Apac
 - SCOWL，Copyright 2000-2026 Kevin Atkinson。Permission to use, copy, modify, distribute, and sell any part of SCOWL, or word lists created from it, is hereby granted without fee, provided that the above copyright notice appears in all copies and that both the above copyright notice and this notice appear in supporting documentation. Kevin Atkinson makes no representations about the suitability of this database for any purpose. It is provided "as is" without express or implied warranty.
   用于：english.msd、english_gloss.msd、english_phonetics.msd
 - Unicode Unihan 16.0.0，Unicode License V3
-  用于：syllable_frequency.tsv
+  用于：syllable_frequency.tsv、wubi98.msd
 - Unicode emoji-test 与 CLDR，Copyright © 1991-2026 Unicode, Inc.，Unicode License V3
   用于：emoji.tsv、emoji_catalog.tsv
 - aoguai/rime_kaomoji_dict（https://github.com/aoguai/rime_kaomoji_dict），MIT，Copyright (c) 2023 aoguai
   用于：kaomoji.tsv
 - iDvel/rime-ice（https://github.com/iDvel/rime-ice），GPL-3.0
-  用于：emoji.tsv、english.msd、pinyin.msd
+  用于：emoji.tsv、english.msd
 - libchewing-data @c44e81a，Copyright (c) 2025 libchewing Core Team，LGPL-2.1-or-later
   用于：zhuyin.msd
 - mozillazg/python-pinyin（https://github.com/mozillazg/python-pinyin），MIT，Copyright (c) 2016 mozillazg, 闲耘
@@ -108,11 +108,11 @@ LGPL-2.1 全文在 `licenses/LGPL-2.1.txt`，Apache-2.0 全文在 `licenses/Apac
   用于：zhuyin.msd
 - rime/rime-prelude（https://github.com/rime/rime-prelude），LGPL-3.0
   用于：symbols.tsv
-- yanhuacuo/98wubi-tables（https://github.com/yanhuacuo/98wubi-tables），Unlicense
+- yanhuacuo/98wubi-tables（https://github.com/yanhuacuo/98wubi-tables）@6b8b6fb，Unlicense
   用于：wubi98.msd
 - 万象拼音混合词库：amzxyz/rime_wanxiang @0ea19e2 dicts/mixed.dict.yaml，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；改动：只取含字母与汉字的词，读音去声调并把字母拆开
-  用于：letters.msd
-- 万象拼音词库数据：amzxyz/rime-wanxiang-data（https://github.com/amzxyz/rime-wanxiang-data），作者 amzxyz，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；改动：读音去声调、合并、截取
+  用于：letters.msd、pinyin.msd
+- 万象拼音词库数据：amzxyz/rime-wanxiang-data @6b31773（https://github.com/amzxyz/rime-wanxiang-data），作者 amzxyz，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；作过修改：读音去声调、ü 记作 v、合并、按权重截取
   用于：pinyin.msd
 - 万象符号表：amzxyz/rime-wanxiang（https://github.com/amzxyz/rime-wanxiang），CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）
   用于：symbols.tsv
@@ -120,13 +120,28 @@ LGPL-2.1 全文在 `licenses/LGPL-2.1.txt`，Apache-2.0 全文在 `licenses/Apac
   用于：chinese_gloss.msd
 - 五笔补充词组表：metasequoiaime/msime-dictionary（https://github.com/metasequoiaime/msime-dictionary），GPL-3.0
   用于：wubi86.msd
+- 人工词条 msime-seed-dicts custom/words.txt（https://github.com/metasequoiaime/msime-seed-dicts），GPL-3.0
+  用于：pinyin.msd
 - 英文常用词的中文释义：本项目编写
   用于：english_gloss.msd
+- 雾凇拼音：iDvel/rime-ice @9e66b07、927e1cf（https://github.com/iDvel/rime-ice），作者 iDvel 与贡献者，GPL-3.0；作过修改：读音去声调、ü 记作 v、合并、按权重截取
+  用于：pinyin.msd
+- 雾凇自述的来源（照其词库文件头）：华宇野风系统词库、清华大学开源词库 THUOCL、现代汉语常用词表、腾讯词向量、通用规范汉字表拼音索引（维基词典）、25 亿字语料汉字字频表、简化字八股文 rime-essay-simp；参考《现代汉语词典》《通用规范汉字字典》《现代汉语规范词典》《同义词词林》《新华成语大词典》
+  用于：pinyin.msd
 <!-- dictionary-credits:end -->
 
 ### GPL 词库的对应源与没有查清的部分
 
-`pinyin.msd`、`english.msd`、`wubi86.msd`、`wubixsj.msd`、`emoji.tsv` 含 GPL-3.0 来源的数据。四份词库对应的文本词表在
+`pinyin.msd`、`english.msd`、`wubi86.msd`、`wubixsj.msd`、`emoji.tsv` 含 GPL-3.0 来源的数据。
+
+`pinyin.msd` 的对应源是 [metasequoiaime/msime-seed-dicts](https://github.com/metasequoiaime/msime-seed-dicts) 提交 `c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e` 的
+`sources/pinyin-next/base/` 与 `custom/words.txt`，由本仓的 `tools/dictionary/build.py` 生成。其中的数据来自两家：
+万象拼音词库数据（amzxyz，[rime-wanxiang-data](https://github.com/amzxyz/rime-wanxiang-data) 提交 `6b317736a8`，CC BY 4.0，全文在 `licenses/CC-BY-4.0.txt`）
+与雾凇拼音（iDvel，[rime-ice](https://github.com/iDvel/rime-ice) 提交 `9e66b07`、`927e1cf`，GPL-3.0），两者都作过修改。
+雾凇自述的各个来源列在下表与 `licenses/dictionary-data.txt`。
+`wubi98.msd` 是以前发布版本的 90,000 条，另从 yanhuacuo/98wubi-tables 的原表补进《通用规范汉字表》一级字缺的编码。
+
+`english.msd`、`wubi86.msd`、`wubixsj.msd` 对应的文本词表在
 [metasequoiaime/msime-dictionary](https://github.com/metasequoiaime/msime-dictionary)（按内容核对所用的提交 `0c6b6be863cb47e1ab7410d6a27da691888dc015`），
 文本词表要先建成 SQLite 词库（现行脚本在 MSIME-Windows 的 `scripts/dictionary_build`），之后的导出与打包脚本是本仓的 `tools/build_dict.py` 与 `tools/dictionary/convert.py`。当年打包用的确切提交没有记录，
 上面的提交是按内容核对得到的，不保证逐字节重建出同一份。
@@ -138,7 +153,8 @@ LGPL-2.1 全文在 `licenses/LGPL-2.1.txt`，Apache-2.0 全文在 `licenses/Apac
 - `wubixsj.msd` 的单字编码。
 - `english.msd` 的词频数值（取自 Google 1/3 million 词频表）。
 - `emoji_catalog.tsv` 的分类与次序。
-- `pinyin.msd` 里有 1427 个词按来源标记归在 rime-ice 一侧，但在有记录的上游 rime-ice 提交（9e66b07、927e1cf）里查不到，来历没有查清。
+- `pinyin.msd`：万象与雾凇的许可声明到汇编者这一层为止，底层语料没有逐项的授权记录。
+- 按以前发布的版本核对，有 2,808 条词条（词加读音）在万象与雾凇的上游原件里查不到。其中中文 1,586 条在 `pinyin.msd` 里，含字母的 1,222 条里，`letters.msd` 没有的 29 条留在 `pinyin.msd`。
 
 ### 其他随包数据文件
 

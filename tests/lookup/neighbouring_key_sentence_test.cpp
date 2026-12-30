@@ -1,6 +1,7 @@
 #include "language_support.h"
 #include "lookup/touch_sentence.h"
 #include "msime/capi/scheme.h"
+#include "msime/capi/language_model.h"
 #include "msime/resources/language_model.h"
 #include "support.h"
 
@@ -178,15 +179,19 @@ int main(int argc, char **argv) {
 
     CHECK(msime_set_option_by_key(s, "quanpin.autocorrect_deletion", 0) == 1);
     CHECK(msime_set_option_by_key(s, "quanpin.autocorrect_insertion", 0) == 1);
-    for (const char *edited : {"mingtiaanzaoshang", "mingtianzzaoshang"}) {
+    MsimeLanguageModel *bundled = msime_language_model_open((fixture.dict_dir + "/../model/sc.lm").c_str());
+    CHECK(bundled);
+    msime_set_language_model(s, bundled);
+    for (const char *edited : {"mingttianzaoshang", "mingtianzzaoshang"}) {
         CHECK(typed(s, edited) == "明天早上");
         CHECK(std::string(msime_preedit(s)) == "ming tian zao shang");
         CHECK(std::string(msime_raw(s)) == edited);
     }
+    msime_set_language_model(s, nullptr);
     CHECK(typed(s, "mingitanzaoshang") == "明天早上");
     CHECK(typed(s, "mingtianzaoshang") == "明天早上");
     correct_with(s, 0);
-    CHECK(typed(s, "mingtiaanzaoshang") != "明天早上");
+    CHECK(typed(s, "mingttianzaoshang") != "明天早上");
     correct_with(s, 1);
 
     correct_with(s, 0);

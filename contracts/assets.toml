@@ -162,10 +162,12 @@ license = "OFL-1.1"
 
 [[asset]]
 path = "app/src/main/assets/dict/pinyin.msd"
-sha256 = "a72b31f094567a6f36b591e103ce277ba471205ff160f292a14f06c8fbed7132"
-source = "metasequoiaime/msime-dictionary 的拼音基础词库（万象 rime-wanxiang-data 6b31773 与 rime-ice 差集）与人工词条；改动：读音去声调、ü 记作 v、合并、截取，经 tools/build_dict.py 与 tools/dictionary/convert.py 打包。按内容核对，当年打包用的确切提交没有记录。其中有 1427 个词按来源标记归在 rime-ice 一侧，但在有记录的上游 rime-ice 提交（9e66b07、927e1cf）里查不到，来历没有查清"
+sha256 = "e9e68e5f24f286541ec91360b2cbb0475857d2551c65bc952aa7f7c75564b7fc"
+source = "tools/dictionary; msime-seed-dicts c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e; custom/words.txt@12a6e63380e7, sources/pinyin-next/base/1-chars.txt@774003cde83a, sources/pinyin-next/base/2-chars.txt@45f0b718a9a6, sources/pinyin-next/base/3-chars.txt@a22fafc70eab, sources/pinyin-next/base/4-chars.txt@f5dc63c71c1e, sources/pinyin-next/base/5-chars.txt@aac8bc0815f2, sources/pinyin-next/base/6-chars.txt@735cc0e38864, sources/pinyin-next/base/7-chars.txt@83e8bb1afb57, sources/pinyin-next/base/8plus-chars.txt@35d6c16902ec, https://raw.githubusercontent.com/metasequoiaime/msime-android/cf3cc602d5715ccea5546a4810f0d5a7d4aa359b/app/src/main/assets/dict/pinyin.dict@78265c055044, https://raw.githubusercontent.com/amzxyz/rime_wanxiang/0ea19e29e4d6db65727bb934376adb6ca90e7246/dicts/mixed.dict.yaml@7ec2f90c4ee9；从以前发布的版本取现有词条作保留清单；万象与雾凇的许可声明到汇编者这一层为止，底层语料没有逐项的授权记录；按以前发布的版本核对，有 2,808 条（词＋读音）在两家的上游原件里查不到，其中中文 1,586 条在 pinyin.msd 里，含字母的 1,222 条里 letters.msd 没有的 29 条留在其中"
 license = "CC-BY-4.0 AND GPL-3.0"
-credits = ["万象拼音词库数据：amzxyz/rime-wanxiang-data（https://github.com/amzxyz/rime-wanxiang-data），作者 amzxyz，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；改动：读音去声调、合并、截取", "iDvel/rime-ice（https://github.com/iDvel/rime-ice），GPL-3.0"]
+entries = 1256625
+bytes = 33859571
+credits = ["万象拼音混合词库：amzxyz/rime_wanxiang @0ea19e2 dicts/mixed.dict.yaml，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；改动：只取含字母与汉字的词，读音去声调并把字母拆开", "万象拼音词库数据：amzxyz/rime-wanxiang-data @6b31773（https://github.com/amzxyz/rime-wanxiang-data），作者 amzxyz，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；作过修改：读音去声调、ü 记作 v、合并、按权重截取", "人工词条 msime-seed-dicts custom/words.txt（https://github.com/metasequoiaime/msime-seed-dicts），GPL-3.0", "雾凇拼音：iDvel/rime-ice @9e66b07、927e1cf（https://github.com/iDvel/rime-ice），作者 iDvel 与贡献者，GPL-3.0；作过修改：读音去声调、ü 记作 v、合并、按权重截取", "雾凇自述的来源（照其词库文件头）：华宇野风系统词库、清华大学开源词库 THUOCL、现代汉语常用词表、腾讯词向量、通用规范汉字表拼音索引（维基词典）、25 亿字语料汉字字频表、简化字八股文 rime-essay-simp；参考《现代汉语词典》《通用规范汉字字典》《现代汉语规范词典》《同义词词林》《新华成语大词典》"]
 
 [[asset]]
 path = "app/src/main/assets/dict/wubi86.msd"
@@ -176,10 +178,12 @@ credits = ["KyleBing/rime-wubi86-jidian（https://github.com/KyleBing/rime-wubi8
 
 [[asset]]
 path = "app/src/main/assets/dict/wubi98.msd"
-sha256 = "64718104a69e74dde77c846f20d107ad81260469dea471b632ab798ac091c00e"
-source = "yanhuacuo/98wubi-tables（按内容核对到提交 6b8b6fb）；改动：按编码截取、打包"
-license = "Unlicense"
-credits = ["yanhuacuo/98wubi-tables（https://github.com/yanhuacuo/98wubi-tables），Unlicense"]
+sha256 = "dee3d31a20bbd787eafa27ea7064ca2a7ee9531b0e74e0b086b4fcfadffa64c5"
+source = "tools/dictionary; msime-seed-dicts c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e; https://raw.githubusercontent.com/metasequoiaime/msime-android/cf3cc602d5715ccea5546a4810f0d5a7d4aa359b/app/src/main/assets/dict/wubi98.dict@3472dc7c653c, https://www.unicode.org/Public/16.0.0/ucd/Unihan.zip@b8f000df69de, sources/wubi/wubi98.txt@1b5a4c22edda；以前发布的 90,000 条原样保留，另从同一份原表补进《通用规范汉字表》一级字（取自 Unihan kTGH）缺的编码"
+license = "Unicode-3.0 AND Unlicense"
+entries = 90706
+bytes = 1502638
+credits = ["Unicode Unihan 16.0.0，Unicode License V3", "yanhuacuo/98wubi-tables（https://github.com/yanhuacuo/98wubi-tables）@6b8b6fb，Unlicense"]
 
 [[asset]]
 path = "app/src/main/assets/dict/wubixsj.msd"
@@ -263,7 +267,7 @@ credits = ["CMUdict：cmusphinx/cmudict @7479086，BSD-2-Clause，Copyright (C) 
 [[asset]]
 path = "app/src/main/assets/dict/english_gloss.msd"
 sha256 = "09c10c9a1e48cba239f1f84a09e9f759c1fd69a01c08b9ce8a3a4d23386acde9"
-source = "tools/dictionary; msime-seed-dicts c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e; tools/dictionary/english_gloss_words.tsv@a163f678629d, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/ecdict.csv@1a6947e04785, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/LICENSE@f8552dd246f6, sources/english/scowl-words.txt@14abbd44db14, https://downloads.sourceforge.net/wordlist/scowl-2020.12.07.tar.gz@5587667caa20"
+source = "tools/dictionary; msime-seed-dicts c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e; https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/ecdict.csv@1a6947e04785, https://raw.githubusercontent.com/skywind3000/ECDICT/bc015ed2e24a7abef49fc6dbbb7fe32c1dadaf8b/LICENSE@f8552dd246f6, tools/dictionary/english_gloss_words.tsv@a163f678629d, sources/english/scowl-words.txt@14abbd44db14, https://downloads.sourceforge.net/wordlist/scowl-2020.12.07.tar.gz@5587667caa20"
 license = "GPL-3.0-only AND MIT AND SCOWL"
 entries = 127149
 bytes = 3474455
@@ -418,12 +422,12 @@ license = "CC0-1.0"
 
 [[asset]]
 path = "app/src/main/assets/model/sc.lm"
-sha256 = "71c898a14eee92c34141a2ed2530f2e6469dc5881c3f0422d97edc799b3dd476"
+sha256 = "71583d86bd3de9670fd0b401f4556cf4f4752dab249eaf60df94d190367f4fd1"
 source = "tools/dictionary/build_language_model.py --tier medium：libime 的 lm_sc.arpa-20260629.tar.zst（SHA256 06808333b9173e5374cf2cb5afc12d08f5625bf9abb536489cac376fc05f2e7f），只留随包拼音词库里的词、按相对熵裁剪后经 KenLM 转换"
 license = "LGPL-2.1-or-later"
 
 [[asset]]
 path = "app/src/main/assets/model/sc.lm.sha256"
-sha256 = "8323bf2e00fdaa0a3525fa2f7237c457b65d715015e056490639fa44bd6a3510"
+sha256 = "d1d6e1af4e53776c84f12710bed1e6f8c13ff868f126c1b6977e833bbb2f1ecc"
 source = "同目录 sc.lm 的 SHA256，换模型时一起换"
 license = "LGPL-2.1-or-later"

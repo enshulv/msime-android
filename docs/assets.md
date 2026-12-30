@@ -66,7 +66,7 @@
 
 | 资源 | 命令 |
 |---|---|
-| 词库（`.msd` 与 `syllable_frequency.tsv`） | `python3 tools/dictionary/fetch.py` 后 `python3 tools/dictionary/build.py --seed <msime-seed-dicts> --out <仓外目录>`，把随包的文件拷进 `app/src/main/assets/dict/`，再用 `python3 tools/dictionary/verify_bundled.py --out <仓外目录>` 比对；理由见[决策记录](../.agents/notes/implemented/data-config/词库由脚本从锁定来源生成.md)。拼音、英文和五笔词库是旧版导出的文件，不由这条命令生成，拷贝时不要覆盖它们，比对时也不比它们；它们的内容由 `tools/dictionary/tests/test_content.py` 守住。 |
+| 词库（`.msd` 与 `syllable_frequency.tsv`） | `python3 tools/dictionary/fetch.py` 后 `python3 tools/dictionary/build.py --seed <msime-seed-dicts> --out <仓外目录>`，把随包的文件拷进 `app/src/main/assets/dict/`，再用 `python3 tools/dictionary/verify_bundled.py --out <仓外目录>` 比对；理由见[决策记录](../.agents/notes/implemented/data-config/词库由脚本从锁定来源生成.md)。英文、86 与新世纪五笔词库是旧版导出的文件，不由这条命令生成，拷贝时不要覆盖它们，比对时也不比它们；它们的内容由 `tools/dictionary/tests/test_content.py` 守住。`pinyin.msd` 由这条命令按全量生成；`wubi98.msd` 是旧版那份加上《通用规范汉字表》一级字缺的编码。 |
 | 按需下载的专业词库（`pack-*.msd`） | `python3 tools/dictionary/packs.py --seed <msime-seed-dicts> --out <仓外目录>`。按目录分为 disciplines（专业类与高职专科）、works（影视书籍动漫）、places-brands（品牌与地理）、names（人名）四包；种子里的权重一律换成 10（种子权重取自没有许可记录的拼音基础词库）。不收：`人类/通用`、`其他`、`自媒体`（词或权重取自许可不明的来源）、`学校`（校名名单与网页抄录，没有许可声明） |
 | `NOTICE.md` 的词库署名段 | `python3 tools/dictionary/notice.py`，从 `contracts/assets.toml` 的 `credits` 生成；关于页读同一份登记表 |
 | 表情、颜文字、符号表 | `python3 tools/build_dict.py <MSIME-Windows/MetasequoiaImeDict/out> <临时目录>`，只取其中的 `.tsv` |
@@ -74,7 +74,7 @@
 | 按键字母字体（Figtree） | 从上表记录的提交下载 `Figtree[wght].ttf`，用 fontTools 的 `varLib.instancer` 取 400、500 两个字重，`subset` 只留 U+0020 到 U+007E 与 U+00A0 到 U+00FF（除 U+00B7） |
 | `assets/opencc/` 的简繁词表与许可证 | `python3 tools/gen_opencc_tables.py`：按脚本里固定的提交号下载，逐个核对 SHA256 |
 | 辅助码表 | 仓内没有生成脚本 |
-| 随包语言模型的裁剪档（可换到 `assets/model/sc.lm`） | `python3 tools/dictionary/build_language_model.py --tier small\|medium <输出>`：源语料同下一行；只留随包 `pinyin.msd` 里有的词（单字全留），n 元组按丢掉后相对熵增加最少的顺序裁剪并重算回退权重。`small` 是二元、量化 5 位，约 5 MB；`medium` 是三元、量化 7 位，约 19 MB；各档的词数与条数写在脚本里。换了 `pinyin.msd` 要重新生成。换档时把生成的文件放成 `sc.lm`，更新 `sc.lm.sha256` 与登记表里的两个校验值 |
+| 随包语言模型的裁剪档（可换到 `assets/model/sc.lm`） | `python3 tools/dictionary/build_language_model.py --tier small\|medium <输出>`：源语料同下一行；只留随包 `pinyin.msd` 里有的词（单字全留），n 元组按丢掉后相对熵增加最少的顺序裁剪并重算回退权重。`small` 是二元、量化 5 位，约 5 MB；`medium` 是三元、量化 7 位，约 23 MB；各档的词数与条数写在脚本里。换了 `pinyin.msd` 要重新生成。换档时把生成的文件放成 `sc.lm`，更新 `sc.lm.sha256` 与登记表里的两个校验值 |
 | 整句语言模型 `sc.lm`（随包在 `assets/model/`，另可下载或导入） | `python3 tools/dictionary/build_language_model.py sc.lm`；需要 `cmake`、`tar`、`zstd`，源语料是 libime 的 `lm_sc.arpa`（LGPL-2.1-or-later），版本与 SHA256 写在脚本里 |
 
 ## 可选资源：整句语言模型
