@@ -43,6 +43,9 @@ class FontLibrary(
     fun choices(): List<String> =
         directory.listFiles().orEmpty().map { it.name }.filter(::isFontName).sorted().map { PREFIX + it }
 
+    fun stamp(): List<String> =
+        directory.listFiles().orEmpty().map { "${it.name} ${it.length()} ${it.lastModified()}" }.sorted()
+
     private fun isFontName(name: String): Boolean =
         !name.startsWith(".") && (name.endsWith(".ttf", true) || name.endsWith(".otf", true))
 

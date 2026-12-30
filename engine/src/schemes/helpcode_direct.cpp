@@ -61,8 +61,9 @@ class Segmenter {
     bool has_code(const std::vector<std::string> &syllables, const std::string &prefix) const {
         for (const auto &syllable : syllables) {
             for (const auto *item : typing_.dictionary->lookup(canonical_umlaut(syllable))) {
-                if (utf8_char_count(item->value) == 1 && starts_with(typing_.table.code_of(item->value), prefix)) {
-                    return true;
+                if (utf8_char_count(item->value) != 1) continue;
+                for (const std::string &code : typing_.table.codes_of(item->value)) {
+                    if (starts_with(code, prefix)) return true;
                 }
             }
         }
