@@ -267,6 +267,7 @@ class SettingsScreenTest {
                 "AiAccountActivity",
                 "ShuangpinLayoutsActivity",
                 "HelpcodeTablesActivity",
+                "WubiTablesActivity",
                 "BackupActivity",
                 "SyncActivity",
                 "VoiceCheckActivity",

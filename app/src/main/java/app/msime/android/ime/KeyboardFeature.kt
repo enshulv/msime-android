@@ -17,6 +17,8 @@ interface KeyboardFeature {
 
     fun inputStarted(info: EditorInfo?, restarting: Boolean) {}
 
+    fun inputViewStarted() {}
+
     fun inputViewFinished() {}
 
     fun selectionChanged(start: Int, end: Int, composingStart: Int, composingEnd: Int) {}
@@ -63,6 +65,8 @@ class KeyboardFeatures {
     fun toolbarBuilt(toolbar: ViewGroup) = features.forEach { it.toolbarBuilt(toolbar) }
 
     fun inputStarted(info: EditorInfo?, restarting: Boolean) = features.forEach { it.inputStarted(info, restarting) }
+
+    fun inputViewStarted() = features.forEach { it.inputViewStarted() }
 
     fun inputViewFinished() = features.forEach { it.inputViewFinished() }
 

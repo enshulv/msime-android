@@ -118,7 +118,7 @@ void a_letter_replaces_the_last_lock(MsimeSession *s) {
 
 void emptying_the_composition_ends_the_single_filter(MsimeSession *s) {
     clear(s, "64");
-    CHECK(msime_grid_single_characters(s, 1) == 1);
+    CHECK(msime_show_single_characters(s, 1) == 1);
     msime_backspace(s);
     msime_backspace(s);
     CHECK(msime_composing(s) == 0);
@@ -126,7 +126,7 @@ void emptying_the_composition_ends_the_single_filter(MsimeSession *s) {
     CHECK(candidate(s, "你好") >= 0);
 
     clear(s, "64");
-    CHECK(msime_grid_single_characters(s, 1) == 1);
+    CHECK(msime_show_single_characters(s, 1) == 1);
     CHECK(msime_grid_move_caret(s, 0) == 1);
     CHECK(msime_grid_delete_next(s) == 1);
     CHECK(msime_grid_delete_next(s) == 1);
@@ -172,7 +172,7 @@ void one_random_step(MsimeSession *s, std::mt19937 &random) {
         const int count = msime_grid_choice_count(s);
         if (count > 0) msime_grid_choose(s, static_cast<int>(pick(random, static_cast<size_t>(count))));
     } else {
-        msime_grid_single_characters(s, static_cast<int>(pick(random, 2)));
+        msime_show_single_characters(s, static_cast<int>(pick(random, 2)));
     }
 }
 

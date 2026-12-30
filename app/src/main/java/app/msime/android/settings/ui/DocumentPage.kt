@@ -13,7 +13,6 @@ object DocumentPage {
     const val PRIVACY = "privacy"
 
     private const val DIRECTORY = "notices"
-    private const val TABLES = "helpcode"
     private const val REGISTRY = "assets.toml"
     private val COMMENT = Regex("""(?s)<!--.*?-->\s*""")
     private val BLANK_LINES = Regex("""\n\s*\n""")
@@ -55,7 +54,6 @@ object DocumentPage {
 
     private fun licenses(context: Context): List<Pair<String, String>> {
         val files = context.assets.list(DIRECTORY).orEmpty().sorted()
-        val tableNotices = context.assets.list(TABLES).orEmpty().filter { it.endsWith(".md") }.sorted()
         fun open(path: String) = context.assets.open(path).bufferedReader().use { it.readText() }
         fun read(name: String) = open("$DIRECTORY/$name")
         val components = if (REGISTRY in files) {
@@ -63,8 +61,7 @@ object DocumentPage {
         } else {
             emptyList()
         }
-        val paths = (files - REGISTRY).map { it to "$DIRECTORY/$it" } +
-            tableNotices.map { "$TABLES/$it" to "$TABLES/$it" }
+        val paths = (files - REGISTRY).map { it to "$DIRECTORY/$it" }
         val texts = paths.flatMap { (name, path) ->
             pieces(open(path).replace(COMMENT, "")).mapIndexed { index, piece ->
                 (if (index == 0) name else "") to piece

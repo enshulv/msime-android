@@ -11,7 +11,7 @@ LICENSE_TEXTS = {
     "Apache-2.0": ("licenses/Apache-2.0.txt",),
     "BSD": (DATA,),
     "BSD-2-Clause": (DATA,),
-    "CC-BY-4.0": (DATA,),
+    "CC-BY-4.0": ("licenses/CC-BY-4.0.txt", DATA),
     "GPL-3.0": ("licenses/GPL-3.0.txt",),
     "GPL-3.0-only": ("licenses/GPL-3.0.txt",),
     "GPL-3.0-or-later": ("licenses/GPL-3.0.txt",),

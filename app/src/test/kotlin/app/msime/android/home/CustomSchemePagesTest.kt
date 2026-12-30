@@ -106,7 +106,7 @@ class CustomSchemePagesTest {
             val (page, choices) = tablePageFor(schema)
             val row = page.single { "不再随应用提供" in it }
             assertTrue(row, name in row && "$schema.txt" in row)
-            assertEquals(listOf("自然码", "小鹤", "蓝天小雨点", "首右 2.0"), choices)
+            assertEquals(listOf("自然码", "小鹤", "首右 2.0"), choices)
         }
     }
 
@@ -117,7 +117,7 @@ class CustomSchemePagesTest {
         val (page, choices) = tablePageFor("jiajia")
         assertEquals(emptyList<String>(), page.filter { "不再随应用提供" in it })
         assertEquals(2, page.count { it == "我的码表" })
-        assertEquals(listOf("自然码", "小鹤", "蓝天小雨点", "首右 2.0", "我的码表"), choices)
+        assertEquals(listOf("自然码", "小鹤", "首右 2.0", "我的码表"), choices)
     }
 
     @Test

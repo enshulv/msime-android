@@ -31,21 +31,27 @@ class SkinKeysTest {
     private fun faceOf(label: String, shifted: Boolean = false): SkinKey {
         val keys = KeyboardLayouts.qwerty().flatten()
         val key = keys.first { it.label == label || it.icon == label }
-        return skinKey(design, key, shifted)
+        return skinKey(design, key, shifted, besideMarks = true)
     }
 
     @Test
-    fun lettersSpaceAndTheBottomRowMarksTakeTheKeyOpacity() {
-        listOf("q", "拼音", "，", "。").forEach {
+    fun lettersSpaceTheBottomRowMarksAndTheLanguageKeyTakeTheKeyOpacity() {
+        listOf("q", "拼音", "，", "。", "globe").forEach {
             assertEquals(it, SkinKey(letter, foreground), faceOf(it))
         }
     }
 
     @Test
     fun functionKeysAreOpaque() {
-        listOf("shift", "delete", "符", "123", "globe").forEach {
+        listOf("shift", "delete", "符", "123").forEach {
             assertEquals(it, SkinKey(function, foreground), faceOf(it))
         }
+    }
+
+    @Test
+    fun aLanguageKeyWithNoMarksBesideItStaysOpaqueLikeTheSymbolKeys() {
+        val language = KeyboardLayouts.nineKey().flatten().first { it.action == KeyAction.Language }
+        assertEquals(SkinKey(function, foreground), skinKey(design, language, false, besideMarks = false))
     }
 
     @Test

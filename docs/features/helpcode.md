@@ -90,6 +90,8 @@
 | 呵 | `kk` | 蒿 | `cg` | 实 | `bt` |
 | 是 | `op` | 时 | `oc` | 事 | `aa` |
 
+内置的自然码表取自万象 `aux_code.csv` 的「自然码」列（`tools/dictionary/helpcode.py` 生成，来源与许可见 `contracts/assets.toml`）。三张内置表只收本仓此前版本各自收过的字（字表在 `tools/dictionary/helpcode_characters/`）：源表收字多一倍以上，全收会让冷僻字、繁体字在辅助码匹配时排到常用字前面。上表只列每个字的第一种码；一个字有几种码时任一种都认，例如 是 `op`、`ov`。
+
 例子里的相对顺序以现有词库的权重序为准：`a` 是 啊、阿、锕、嗄、吖、呵。具体首屏顺序还受用户词影响，写测试时用空的用户词库。
 
 ## 全拼（Q）
@@ -340,10 +342,10 @@ S1 单码比全拼多一组。末尾那个字母也可能是下一个音节的�
 | 键 | 类型 | 默认 | 范围 | 关闭时 |
 |---|---|---|---|---|
 | `quanpin_helpcode` | 布尔 | `false` | | 全拼的大写字母按拼音读 |
-| `quanpin_helpcode_schema` | 字符串 | `"ziranma"` | 内置四套或 `custom/<文件名>`，另见下文「不再随包的码表」 | |
+| `quanpin_helpcode_schema` | 字符串 | `"ziranma"` | 内置三套或 `custom/<文件名>`，另见下文「不再随包的码表」 | |
 | `show_qp_helpcode_in_candidate_window` | 布尔 | `false` | | 不显示 |
 | `shuangpin_helpcode` | 布尔 | `false` | | S1、S2 不生效 |
-| `shuangpin_helpcode_schema` | 字符串 | `"lantian"` | 同全拼 | 供 S、M、D、P 共用 |
+| `shuangpin_helpcode_schema` | 字符串 | `"ziranma"` | 同全拼 | 供 S、M、D、P 共用 |
 | `show_sp_helpcode_in_candidate_window` | 布尔 | `true` | | 不显示 |
 | `shuangpin_helpcode_direct` | 布尔 | `true` | | 改用引导键（S2） |
 | `shuangpin_helpcode_trigger_backtick` | 布尔 | `false` | | 反引号不是末尾引导键 |
@@ -363,7 +365,7 @@ S1 单码比全拼多一组。末尾那个字母也可能是下一个音节的�
 | `paging_helpcode_tab` | 布尔 | `false` | | Tab、Shift+Tab 同上 |
 | `paging_helpcode_page_up_down` | 布尔 | `false` | | PageUp、PageDown 同上 |
 
-`schema` 指向的自定义方案不存在时，按 `lantian` 工作。
+`schema` 指向的自定义方案不存在时，按 `ziranma` 工作。
 
 设置之间的约束：
 
@@ -379,11 +381,11 @@ S1 单码比全拼多一组。末尾那个字母也可能是下一个音节的�
 
 ### 不再随包的码表
 
-`shouyouplus` 与 `jiajia` 两套码表没有再分发授权（`jiajia` 还有一部分取自商业软件安装包），安装包不带。两个值仍然是合法的存储值：设置、备份、同步与旧版升级照样读写，不改成别的方案。
+`shouyouplus`、`jiajia` 与 `lantian` 三套码表不随包：前两套没有再分发授权（`jiajia` 还有一部分取自商业软件安装包），蓝天小雨点没有查到社区在用的公开来源。三个值仍然是合法的存储值：设置、备份、同步与旧版升级照样读写，不改成别的方案。双拼辅助码的默认值是 `ziranma`；旧版默认是蓝天小雨点，从旧版升级、没有改过它的用户照旧写入 `lantian`。
 
 - 导入过同名码表（`helpcode/custom/<方案名>.txt`）时用导入的那一张。
 - 没有导入时不加载任何码表，辅助码等同关闭；装过旧版本的手机上留着的内置副本也不读。
-- 「辅助码表」页不把这两项列为可选；选着它们的那一行写明码表不再随应用提供，可以换一套或导入同名文件。
+- 「辅助码表」页不把这三项列为可选；选着它们的那一行写明码表不再随应用提供，可以换一套或导入同名文件。
 
 ### 升级迁移写的键与新默认值
 
@@ -391,7 +393,7 @@ S1 单码比全拼多一组。末尾那个字母也可能是下一个音节的�
 
 | 键 | 新默认 | 升级前的行为 | 处理 |
 |---|---|---|---|
-| `quanpin_helpcode`、`shuangpin_helpcode`、两个 `_schema` | 关、`ziranma`、`lantian` | 由 `helpcode_scheme` 决定 | 写 |
+| `quanpin_helpcode`、`shuangpin_helpcode`、两个 `_schema` | 关、`ziranma`、`ziranma` | 由 `helpcode_scheme` 决定 | 写 |
 | `shuangpin_helpcode_direct` | `true` | 只认大写 | 写 `false` |
 | `shuangpin_helpcode_trigger_semicolon` | `true` | `;` 是分号或次选 | 写 `false` |
 | `shuangpin_helpcode_trigger_uppercase` | `false` | 认大写 | 写 `true` |
@@ -455,6 +457,7 @@ S1 单码比全拼多一组。末尾那个字母也可能是下一个音节的�
 | 规则 | 说明 |
 |---|---|
 | 字与码 | `=` 前是字，`=` 后取前两个字符。只认小写 `a`–`z`，不符合的行跳过 |
+| 一个字几种码 | `=` 后整段是用 `\|` 隔开的若干编码（每个 1–2 个小写字母）时，这个字认其中任何一个；候选旁只显示第一个。两码要出自同一个编码才算两码全中。例：`一=aa\|ah` |
 | 注释 | 行首 `#` 是注释 |
 | 重复的字 | 后一行覆盖前一行 |
 | 名称 | 只读文件开头注释块里的 `name`、`name_en`。冒号半角全角都行。缺一个用另一个，都缺用文件名 |
@@ -467,7 +470,7 @@ S1 单码比全拼多一组。末尾那个字母也可能是下一个音节的�
 | 导入后一行都没收到 | 拒绝，不保存 |
 | 导入同名方案 | 问用户覆盖还是改名 |
 | 导出 | 原样写出 |
-| 删除正在使用的方案 | 确认后删除，回到 `lantian` |
+| 删除正在使用的方案 | 确认后删除，回到 `ziranma` |
 
 导入导出走系统文件选择器。上限 5 MiB（本项目上限）。
 
@@ -475,10 +478,10 @@ S1 单码比全拼多一组。末尾那个字母也可能是下一个音节的�
 
 | 资源 | 体积 | 方式 |
 |---|---|---|
-| 四套内置码表 | 合计约 400 KiB | 现已随包 |
+| 三套内置码表 | 合计约 358 KiB | 现已随包 |
 | 自定义码表 | 每套几十到几百 KiB | 用户导入 |
 
-四套内置码表都没有取得再分发授权，各项许可登记在 `contracts/assets.toml`。移除内置码表时功能不变：方案列表只剩用户导入的项，没有可用码表时辅助码等同关闭。
+三套内置码表由万象 `aux_code.csv` 生成（CC BY 4.0，作过修改），编码方案属于原作者，作者提出要求就移除；登记在 `contracts/assets.toml`。移除内置码表时功能不变：方案列表只剩用户导入的项，没有可用码表时辅助码等同关闭。
 
 ## 怎么拆着做
 
