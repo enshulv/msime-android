@@ -36,17 +36,15 @@ fun otherLanguageBadge(mode: Int): String? = when (mode) {
     else -> languageBadge(MsimeEngine.MODE_CHINESE)
 }
 
-class SpaceName(val full: String, val short: String = full)
-
-fun spaceName(mode: Int, settings: SettingsStore): SpaceName {
-    if (mode != MsimeEngine.MODE_CHINESE) return SpaceName(spaceLabel(mode))
+fun spaceName(mode: Int, settings: SettingsStore): String {
+    if (mode != MsimeEngine.MODE_CHINESE) return spaceLabel(mode)
     val option = KeyboardOption.chosen(settings)
-    val scheme = option.scheme ?: return SpaceName(spaceLabel(mode))
-    if (option == KeyboardOption.FULL) return SpaceName(spaceLabel(mode))
+    val scheme = option.scheme ?: return spaceLabel(mode)
+    if (option == KeyboardOption.FULL) return spaceLabel(mode)
     val family = choiceLabel(SettingKeys.InputSchema.KEY, scheme.stored)
-    if (option != KeyboardOption.SHUANGPIN) return SpaceName(family)
-    if (CustomSchemeChoice(settings).customLayout() != null) return SpaceName(family)
-    return SpaceName(choiceLabel(SettingKeys.InputShuangpinSchema.KEY, settings.shuangpinScheme()), family)
+    if (option != KeyboardOption.SHUANGPIN) return family
+    if (CustomSchemeChoice(settings).customLayout() != null) return family
+    return choiceLabel(SettingKeys.InputShuangpinSchema.KEY, settings.shuangpinScheme())
 }
 
 private fun choiceLabel(key: String, index: Int): String {

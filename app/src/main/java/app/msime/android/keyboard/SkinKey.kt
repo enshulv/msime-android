@@ -20,7 +20,9 @@ internal fun skinKey(design: SkinDesign, key: KeyboardLayouts.Key, shiftLit: Boo
         key.action == KeyAction.Shift && shiftLit ->
             SkinKey(KeyFace.letter(design), design.accent.opaque())
 
-        typesText(key) || besideMarks && key.action == KeyAction.Language -> SkinKey(KeyFace.letter(design), foreground)
+        typesText(
+            key
+        ) || (besideMarks && key.action == KeyAction.Language) -> SkinKey(KeyFace.letter(design), foreground)
 
         else -> SkinKey(KeyFace.function(design), foreground)
     }

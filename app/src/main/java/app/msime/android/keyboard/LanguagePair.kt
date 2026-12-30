@@ -95,6 +95,3 @@ internal class LanguagePair(private val redraw: () -> Unit) {
 
     class Scale(val density: Float, val sp: Float)
 }
-
-internal fun fittingLabel(full: String, short: String, room: Float, measure: (String) -> Float): String =
-    if (measure(full) <= room) full else short

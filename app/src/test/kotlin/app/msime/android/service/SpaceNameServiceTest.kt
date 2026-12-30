@@ -6,11 +6,14 @@ package app.msime.android.service
 
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.text.InputType
 import android.view.View
 import app.msime.android.keyboard.KeyAction
-import app.msime.android.keyboard.fittingLabel
+import app.msime.android.keyboard.KeyboardLayouts
+import app.msime.android.keyboard.KeyboardView
+import app.msime.android.keyboard.SpokenNode
 import app.msime.android.settings.SettingsStore
-import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -43,52 +46,81 @@ class SpaceNameServiceTest {
         return ServiceHarness()
     }
 
-    private fun assertSpaceSays(expected: String, harness: ServiceHarness) {
+    @Suppress("UNCHECKED_CAST")
+    private fun ServiceHarness.spoken(): List<String> {
+        val method = KeyboardView::class.java.getDeclaredMethod("spokenKeys").also { it.isAccessible = true }
+        return (method.invoke(keyboardView) as List<SpokenNode>).map { it.name }
+    }
+
+    private fun assertBlankSpaceIsSpoken(expected: String, harness: ServiceHarness) {
         val words = harness.words()
-        assertTrue("$expected in $words", expected in words)
+        assertFalse("$expected in $words", expected in words)
+        assertFalse("空格 in $words", "空格" in words)
+        val spoken = harness.spoken()
+        assertTrue("$expected in $spoken", spoken.any { expected in it })
+    }
+
+    private fun assertGridSpaceIsBlank(harness: ServiceHarness) {
+        val words = harness.words()
+        assertFalse("空格 in $words", "空格" in words)
+        assertFalse("拼音 in $words", "拼音" in words)
+        val spoken = harness.spoken()
+        assertTrue("$spoken", spoken.any { it.startsWith("空格") })
     }
 
     @Test
-    fun fullPinyinIsNamed() = assertSpaceSays("拼音", typing(0))
+    fun fullPinyinIsOnlySpoken() = assertBlankSpaceIsSpoken("拼音", typing(0))
 
     @Test
-    fun doublePinyinNamesItsScheme() = assertSpaceSays("小鹤双拼", typing(1))
+    fun doublePinyinSchemeIsOnlySpoken() = assertBlankSpaceIsSpoken("小鹤双拼", typing(1))
 
     @Test
-    fun wubiIsNamed() = assertSpaceSays("五笔", typing(2))
+    fun wubiIsOnlySpoken() = assertBlankSpaceIsSpoken("五笔", typing(2))
 
     @Test
-    fun zhuyinIsNamed() = assertSpaceSays("注音", typing(3))
+    fun zhuyinIsOnlySpoken() = assertBlankSpaceIsSpoken("注音", typing(3))
 
     @Test
-    fun englishIsNamed() {
+    fun englishIsOnlySpoken() {
         val harness = typing(2)
         harness.press(KeyAction.Language)
-        assertSpaceSays("English", harness)
+        assertBlankSpaceIsSpoken("English", harness)
     }
 
     @Test
-    fun japaneseIsNamed() {
+    fun japaneseIsOnlySpoken() {
         val harness = typing(2)
-        harness.press(KeyAction.Language, app.msime.android.keyboard.KeyboardLayouts.ACTION_LONG_PRESS)
+        harness.press(KeyAction.Language, KeyboardLayouts.ACTION_LONG_PRESS)
         harness.choose("日文")
-        assertSpaceSays("日本語", harness)
+        assertBlankSpaceIsSpoken("日本語", harness)
     }
 
     @Test
-    fun aChangeOfSchemeShowsAtOnce() {
+    fun aChangeOfSchemeIsSpokenAtOnce() {
         val harness = typing(0)
         harness.words()
         harness.press(KeyAction.Language)
         SettingsStore(application).setChineseScheme(2)
         harness.press(KeyAction.Language)
-        assertSpaceSays("五笔", harness)
+        assertBlankSpaceIsSpoken("五笔", harness)
     }
 
     @Test
-    fun aNameWiderThanTheSpaceBarIsShortened() {
-        val perLetter = { text: String -> text.length * 10f }
-        assertEquals("小鹤双拼", fittingLabel("小鹤双拼", "双拼", 40f, perLetter))
-        assertEquals("双拼", fittingLabel("小鹤双拼", "双拼", 39f, perLetter))
+    fun theNineKeySpaceIsBlank() {
+        SettingsStore(application).setKeyboardType(SettingsStore.KEYBOARD_9)
+        assertBlankSpaceIsSpoken("拼音", typing(0))
     }
+
+    @Test
+    fun theNumberGridSpaceIsBlank() {
+        val harness = typing(0)
+        harness.press(KeyAction.NumberGrid)
+        assertGridSpaceIsBlank(harness)
+    }
+
+    @Test
+    fun theNumberFieldSpaceIsBlank() = assertGridSpaceIsBlank(ServiceHarness(InputType.TYPE_CLASS_NUMBER))
+
+    @Test
+    fun thePhoneFieldSpaceIsBlank() = assertGridSpaceIsBlank(ServiceHarness(InputType.TYPE_CLASS_PHONE))
 }

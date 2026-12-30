@@ -38,8 +38,16 @@ internal class SkinDrawing(val design: SkinDesign, private val density: Float) {
         canvas.scale(pose.scale, pose.scale, rect.centerX(), rect.centerY())
     }
 
-    fun key(canvas: Canvas, key: KeyboardLayouts.Key, rect: RectF, shiftLit: Boolean, besideMarks: Boolean): SkinKey {
-        val skinned = skinKey(design, key, shiftLit, besideMarks)
+    fun key(
+        canvas: Canvas,
+        key: KeyboardLayouts.Key,
+        rect: RectF,
+        shiftLit: Boolean,
+        besideMarks: Boolean,
+        held: Boolean = false
+    ): SkinKey {
+        val worn = skinKey(design, key, shiftLit, besideMarks)
+        val skinned = if (held) worn.copy(face = worn.face.held()) else worn
         cell.set(rect)
         art.draw(canvas, cell, skinned.face)
         art.face(cell, rect)
