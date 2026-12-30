@@ -5,6 +5,7 @@
 package app.msime.android.ime
 
 import android.icu.text.BreakIterator
+import android.os.Build
 import android.text.InputType
 import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
@@ -334,8 +335,17 @@ class EditorGateway(
         return committed.substring(committed.offsetByCodePoints(committed.length, -kept))
     }
 
-    fun cursor(): Int? = connection()?.getExtractedText(ExtractedTextRequest(), 0)
-        ?.let { it.startOffset + it.selectionStart }
+    fun cursor(): Int? {
+        val target = connection() ?: return null
+        return placedCursor(target)
+            ?: target.getExtractedText(ExtractedTextRequest(), 0)?.let { it.startOffset + it.selectionStart }
+    }
+
+    private fun placedCursor(target: InputConnection): Int? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
+        val around = target.getSurroundingText(0, 0, 0) ?: return null
+        return if (around.offset < 0) null else around.offset + around.selectionStart
+    }
 
     fun moveLeft() = tap(KeyEvent.KEYCODE_DPAD_LEFT)
 

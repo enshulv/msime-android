@@ -18,6 +18,7 @@ import android.view.inputmethod.ExtractedText
 import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputConnectionWrapper
+import android.view.inputmethod.SurroundingText
 import android.widget.TextView
 import app.msime.android.MSIMEInputService
 import app.msime.android.R
@@ -140,6 +141,10 @@ class ServiceHarness(
         traffic.add("read $call")
         return answer()
     }
+
+    val reads = mutableListOf<String>()
+
+    var hidesTextAfter = false
 
     fun stop() {
         editor.connection.finishComposingText()
@@ -294,18 +299,33 @@ class ServiceHarness(
     private fun hardwareSurface() = (field("hardwareSurface\$delegate") as Lazy<*>).value as ServiceHardwareSurface
 
     private fun logged(target: InputConnection): InputConnection = object : InputConnectionWrapper(target, false) {
-        override fun getTextBeforeCursor(n: Int, flags: Int): CharSequence? =
-            read("before") { super.getTextBeforeCursor(minOf(n, longestRead), flags) }
+        override fun getTextBeforeCursor(n: Int, flags: Int): CharSequence? {
+            reads.add("before $n")
+            return read("before") { super.getTextBeforeCursor(minOf(n, longestRead), flags) }
+        }
 
-        override fun getTextAfterCursor(n: Int, flags: Int): CharSequence? =
-            read("after") { super.getTextAfterCursor(n, flags) }
+        override fun getTextAfterCursor(n: Int, flags: Int): CharSequence? {
+            reads.add("after $n")
+            if (hidesTextAfter) return null
+            return read("after") { super.getTextAfterCursor(n, flags) }
+        }
 
-        override fun getSelectedText(flags: Int): CharSequence? = read("selected") { super.getSelectedText(flags) }
+        override fun getSelectedText(flags: Int): CharSequence? {
+            reads.add("selected")
+            return read("selected") { super.getSelectedText(flags) }
+        }
 
         override fun getCursorCapsMode(reqModes: Int): Int = read("caps") { super.getCursorCapsMode(reqModes) }
 
-        override fun getExtractedText(request: ExtractedTextRequest, flags: Int): ExtractedText? =
-            read("extracted") { super.getExtractedText(request, flags) }
+        override fun getSurroundingText(beforeLength: Int, afterLength: Int, flags: Int): SurroundingText? {
+            reads.add("surrounding $beforeLength $afterLength")
+            return read("surrounding") { super.getSurroundingText(beforeLength, afterLength, flags) }
+        }
+
+        override fun getExtractedText(request: ExtractedTextRequest, flags: Int): ExtractedText? {
+            reads.add("whole")
+            return read("extracted") { super.getExtractedText(request, flags) }
+        }
 
         override fun setComposingRegion(start: Int, end: Int): Boolean =
             !connected || super.setComposingRegion(start, end)

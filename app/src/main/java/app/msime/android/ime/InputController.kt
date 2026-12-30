@@ -90,6 +90,7 @@ class InputController(
     private val watch = CursorWatch()
     private val pairs = PairedMarks()
     private var recording = false
+    private var engineMayHoldPairs = false
     private var closed = false
     private var fieldId = 0
 
@@ -288,7 +289,7 @@ class InputController(
         if (ascii == COMMAND_GUIDE && enteredCommands()) return
         if (!engine().composing()) {
             if (steppedOver(pairs.closingsTypedBy(ascii))) return
-            if (pairsHere() && !untouchedSinceWritten()) engine().forgetPunctuationPairs()
+            if (engineMayHoldPairs && pairsHere() && !untouchedSinceWritten()) forgetEnginePairs()
         }
         val drained = if (whole) composer.drain() else ""
         engine().writePunctuationAssist(
@@ -309,6 +310,7 @@ class InputController(
             SystemClock.elapsedRealtime(),
             highlight
         )
+        if (edit.closing.isNotEmpty()) engineMayHoldPairs = true
         apply(edit, composing, drained)
         if (leading != null && edit.insert.startsWith(leading)) host.committed(leading)
         if (drained.isNotEmpty()) host.committed(drained)
@@ -364,10 +366,11 @@ class InputController(
     private fun untouchedSinceWritten(): Boolean = editor.selected().isEmpty() && watch.restsAt(editor.cursor())
 
     private fun steppedOver(closings: List<String>): Boolean {
-        if (!pairsHere() || !untouchedSinceWritten() || !pairs.steps(closings, editor.textAfter(1))) return false
+        if (!pairs.awaiting || !pairsHere() || !untouchedSinceWritten()) return false
+        if (!pairs.steps(closings, editor.textAfter(1))) return false
         disarm()
         editor.stepOver()
-        engine().forgetPunctuationPairs()
+        forgetEnginePairs()
         written()
         return true
     }
@@ -621,14 +624,16 @@ class InputController(
         } else {
             editor.deleteCharacter()
         }
-        val before = if (deleted) editor.textBefore(PAIR_CONTEXT) else null
-        if (before == null) return forgetRecords()
-        engine().punctuationDeleted(before)
+        if (!deleted) return forgetRecords()
+        if (engineMayHoldPairs) {
+            val before = editor.textBefore(PAIR_CONTEXT) ?: return forgetRecords()
+            engine().punctuationDeleted(before)
+        }
         written()
     }
 
     private fun emptyPairOpening(): Int {
-        if (!pairsHere() || !untouchedSinceWritten()) return 0
+        if (!pairs.awaiting || !pairsHere() || !untouchedSinceWritten()) return 0
         return pairs.emptyAround(editor.textBefore(2), editor.textAfter(1))
     }
 
@@ -786,7 +791,12 @@ class InputController(
 
     private fun forgetPairs() {
         pairs.forget()
+        forgetEnginePairs()
+    }
+
+    private fun forgetEnginePairs() {
         engine().forgetPunctuationPairs()
+        engineMayHoldPairs = false
     }
 
     private fun forgetTyping() {
