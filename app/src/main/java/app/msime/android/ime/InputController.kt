@@ -103,6 +103,7 @@ class InputController(
         val sameField = info?.fieldId == fieldId
         fieldId = info?.fieldId ?: 0
         if (restarting) {
+            if (!sameField) shift.startOver()
             if (!sameField || !watch.restsAt(editor.cursor())) {
                 forgetPairs()
                 doubleSpace.forget()
@@ -110,13 +111,14 @@ class InputController(
             return
         }
         forgetRecords()
-        shift.newField()
+        shift.startOver()
         doubleSpace.forget()
     }
 
     override fun inputViewFinished() {
         if (closed) return
         leaveSpelling()
+        shift.startOver()
         forgetRecords()
         doubleSpace.forget()
         records.flush()
@@ -162,6 +164,8 @@ class InputController(
     fun disarm() {
         if (!closed) engine().interruptPunctuation()
     }
+
+    val shiftLocked: Boolean get() = shift.locked
 
     fun toggleShift() {
         shift.toggle()
@@ -432,7 +436,10 @@ class InputController(
         refreshAfterDrain(composing, prefix)
     }
 
-    fun leaveForSwitch() = leaveSpelling(Departure.INPUT_SWITCHED)
+    fun leaveForSwitch() {
+        leaveSpelling(Departure.INPUT_SWITCHED)
+        showingShift(shift::startOver)
+    }
 
     fun startOver(restarting: Boolean) {
         if (editor.composingHere) leaveForSwitch()

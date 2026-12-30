@@ -68,9 +68,9 @@ class ThemeManagerTest {
         assertEquals(0xFF2E6B4F.toInt(), ThemeManager.manualSeed(context))
         assertEquals("auto", ThemeManager.keyboardTheme(context))
         assertEquals(0, ThemeManager.keyboardThemeIndex(context))
-        assertEquals(false, ThemeManager.keyBorder(context))
+        assertEquals(true, ThemeManager.keyBorder(context))
         assertEquals(false, ThemeManager.keyBorderStroke(context))
-        assertEquals(4, ThemeManager.keyRadiusDp(context))
+        assertEquals(6, ThemeManager.keyRadiusDp(context))
         assertEquals(0, ThemeManager.keyHMarginDp(context))
         assertEquals(0, ThemeManager.keyVMarginDp(context))
         assertEquals(0, ThemeManager.keyboardHeightPercent(context))
@@ -85,7 +85,7 @@ class ThemeManagerTest {
         }
         assertEquals(
             listOf<Any?>(0, 24, 7),
-            stored({ ThemeManager.setKeyRadiusDp(context, it) }, "android.key_corner_radius", -1, 25, 7)
+            stored({ ThemeManager.setKeyRadiusDp(context, it) }, "android.key_radius", -1, 25, 7)
         )
         assertEquals(
             listOf<Any?>(-2, 12),
@@ -112,7 +112,7 @@ class ThemeManagerTest {
             mapOf<String, Any>(
                 "theme_auto" to false,
                 "theme_seed" to 5,
-                "key_border" to true,
+                "android.key_border" to true,
                 "key_border_stroke" to true,
                 "keyboard_theme" to "nord_dark"
             ),
@@ -122,7 +122,7 @@ class ThemeManagerTest {
         assertEquals(5, ThemeManager.keyboardThemeIndex(context))
         values["keyboard_theme"] = "unknown"
         assertEquals(0, ThemeManager.keyboardThemeIndex(context))
-        values["android.key_corner_radius"] = 99
+        values["android.key_radius"] = 99
         assertEquals(99, ThemeManager.keyRadiusDp(context))
     }
 

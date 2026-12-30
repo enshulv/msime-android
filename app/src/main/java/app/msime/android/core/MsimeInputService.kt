@@ -165,7 +165,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
         val longPress = CandidateLongPress(this, { screen.popup }, privacy, translation, editing)
         capture = ClipboardCapture(this, clipboard, settings, privacy::permit)
         val themed = { screen.themed ?: this }
-        unified = unifiedPanel(this, themed, privacy, languages) { liveEngine }
+        unified = unifiedPanel(this, themed, privacy, languages, { screen.keyboard }) { liveEngine }
         clips = clipboardPanel(this, themed, { screen.popup }, settings, privacy, lock, clipboard) { liveEngine }
         features.add(ClipboardLockFollower(clips))
         panels.register(unified)
