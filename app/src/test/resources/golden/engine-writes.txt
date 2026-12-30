@@ -556,7 +556,7 @@ text android.shuangpin_custom
 -36 key helpcode.shuangpin_direct_helpcode 0
 +36 key helpcode.shuangpin_direct_helpcode 1
 -94 shuangpinTable 
-+94 shuangpinTable <files>/helpcode/lantian.txt
++94 shuangpinTable <files>/helpcode/ziranma.txt
 ## apply helpcode.shuangpin_direct_helpcode=false
 ## apply helpcode.shuangpin_direct_helpcode_end_trigger=true
 -37 key helpcode.shuangpin_direct_helpcode_end_trigger 0
@@ -574,7 +574,7 @@ text android.shuangpin_custom
 -40 key helpcode.shuangpin_helpcode 0
 +40 key helpcode.shuangpin_helpcode 1
 -94 shuangpinTable 
-+94 shuangpinTable <files>/helpcode/lantian.txt
++94 shuangpinTable <files>/helpcode/ziranma.txt
 ## apply helpcode.shuangpin_helpcode=false
 ## apply helpcode.shuangpin_helpcode_direct=true
 ## apply helpcode.shuangpin_helpcode_direct=false
@@ -596,7 +596,7 @@ text android.shuangpin_custom
 -45 key helpcode.shuangpin_mid_sentence_helpcode 0
 +45 key helpcode.shuangpin_mid_sentence_helpcode 1
 -94 shuangpinTable 
-+94 shuangpinTable <files>/helpcode/lantian.txt
++94 shuangpinTable <files>/helpcode/ziranma.txt
 ## apply helpcode.shuangpin_mid_sentence_helpcode=false
 ## apply helpcode.shuangpin_mid_sentence_helpcode_backtick=true
 ## apply helpcode.shuangpin_mid_sentence_helpcode_backtick=false
@@ -837,19 +837,19 @@ text android.shuangpin_custom
 -40 key helpcode.shuangpin_helpcode 0
 +40 key helpcode.shuangpin_helpcode 1
 -94 shuangpinTable 
-+94 shuangpinTable <files>/helpcode/lantian.txt
++94 shuangpinTable <files>/helpcode/ziranma.txt
 ## tables helpcode.shuangpin_helpcode=false
 ## tables helpcode.shuangpin_mid_sentence_helpcode=true
 -45 key helpcode.shuangpin_mid_sentence_helpcode 0
 +45 key helpcode.shuangpin_mid_sentence_helpcode 1
 -94 shuangpinTable 
-+94 shuangpinTable <files>/helpcode/lantian.txt
++94 shuangpinTable <files>/helpcode/ziranma.txt
 ## tables helpcode.shuangpin_mid_sentence_helpcode=false
 ## tables helpcode.shuangpin_direct_helpcode=true
 -36 key helpcode.shuangpin_direct_helpcode 0
 +36 key helpcode.shuangpin_direct_helpcode 1
 -94 shuangpinTable 
-+94 shuangpinTable <files>/helpcode/lantian.txt
++94 shuangpinTable <files>/helpcode/ziranma.txt
 ## tables helpcode.shuangpin_direct_helpcode=false
 ## layout custom/mine
 -95 text android.shuangpin_custom 

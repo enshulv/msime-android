@@ -8,6 +8,13 @@ class SettingsStore(context: Context) {
         DefaultingPreferences(context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE))
 
     init {
+        val radius = SettingKeys.AndroidKeyRadius
+        carryOver("key_radius", radius.STORAGE)
+        carryOver(radius.MIGRATED_FROM, radius.STORAGE)
+        val border = SettingKeys.AndroidKeyBorder
+        carryOver(border.MIGRATED_FROM, border.STORAGE)
+        val tools = SettingKeys.AndroidToolbarItems
+        carryOver(tools.MIGRATED_FROM, tools.STORAGE)
         val clipboard = SettingKeys.UtilityClipboardHistory
         carryOver(clipboard.MIGRATED_FROM, clipboard.STORAGE)
         val inline = SettingKeys.AppearanceTsfPreeditStyle
@@ -49,6 +56,7 @@ class SettingsStore(context: Context) {
         val edit = prefs.edit().remove(published)
         when (val saved = prefs.all[published]) {
             is Boolean -> edit.putBoolean(storage, saved)
+            is Int -> edit.putInt(storage, saved)
             is String -> edit.putString(storage, saved)
         }
         edit.apply()

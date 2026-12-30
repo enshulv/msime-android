@@ -110,6 +110,7 @@ class GridColumnWiringTest {
     fun theSingleCharacterFilterNarrowsTheCandidates() {
         val keyboard = nineKeys()
         keyboard.digits("64426")
+        keyboard.keys.onExpand()
         val expanded = keyboard.root.findViewById<ExpandedCandidateView>(R.id.expanded_container)
         assertEquals(false, expanded.singleCharacters)
         expanded.onSingleCharacters(true)

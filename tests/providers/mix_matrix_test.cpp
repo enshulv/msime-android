@@ -94,14 +94,14 @@ std::vector<std::string> observe(int argc, char **argv) {
         if (layout.grid >= 0) {
             for (const char *keys : {"riqi", "weixiao", "yx"}) {
                 cell(s, layout, keys);
-                msime_grid_single_characters(s, 1);
+                msime_show_single_characters(s, 1);
                 std::string out;
                 for (int i = 0; i < msime_candidate_count(s); ++i) {
                     const std::string source = msime_candidate_source(s, i);
                     if (kMixed.count(source)) out += " " + std::to_string(i) + "=" + source;
                 }
                 lines.push_back(std::string(layout.name) + " single " + keys + ":" + out);
-                msime_grid_single_characters(s, 0);
+                msime_show_single_characters(s, 0);
             }
         }
     }

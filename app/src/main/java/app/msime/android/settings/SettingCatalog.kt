@@ -235,7 +235,7 @@ object SettingCatalog {
         ),
         SettingEntry(
             key = "android.key_radius",
-            storage = "key_radius",
+            storage = "android.key_radius",
             title = "按键圆角",
             scope = SettingScope.APP,
             control = SettingControl.Range(
@@ -765,10 +765,10 @@ object SettingCatalog {
         ),
         SettingEntry(
             key = "android.key_border",
-            storage = "key_border",
+            storage = "android.key_border",
             title = "按键边框",
             scope = SettingScope.APP,
-            control = SettingControl.Switch(default = false),
+            control = SettingControl.Switch(default = true),
             page = SettingPage.APPEARANCE,
             section = "主题",
             summary = "给按键加边框或阴影",
@@ -6126,7 +6126,7 @@ object SettingCatalog {
         ),
         SettingEntry(
             key = "android.toolbar_items",
-            storage = "android.toolbar_items",
+            storage = "android.toolbar_tools",
             title = "工具栏项",
             scope = SettingScope.APP,
             control = SettingControl.Selection(
@@ -6135,6 +6135,7 @@ object SettingCatalog {
                     "trad",
                     "clipboard",
                     "emoji",
+                    "phrases",
                     "symbols",
                     "punct",
                     "width",
@@ -6150,6 +6151,7 @@ object SettingCatalog {
                     "trad",
                     "clipboard",
                     "emoji",
+                    "phrases",
                     "symbols",
                     "punct",
                     "width",
@@ -6161,10 +6163,10 @@ object SettingCatalog {
                     "resize"
                 ),
                 default = listOf(
-                    "settings",
-                    "trad",
                     "clipboard",
-                    "emoji"
+                    "emoji",
+                    "phrases",
+                    "trad"
                 ),
                 max = 6
             ),
@@ -6263,7 +6265,7 @@ object SettingCatalog {
                     "shouyouplus",
                     "jiajia"
                 ),
-                default = "lantian",
+                default = "ziranma",
                 prefixes = listOf(
                     "custom/"
                 )

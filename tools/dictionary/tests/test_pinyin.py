@@ -37,6 +37,10 @@ class Pinyin(unittest.TestCase):
             [("en", "嗯", 7), ("en'heng", "嗯哼", 2), ("eng", "嗯", 4), ("m", "呒", 1), ("me", "呒", 1), ("n", "嗯", 7), ("n'heng", "嗯哼", 2), ("ng", "嗯", 4)],
         )
 
+    def test_a_listed_letter_word_keeps_only_the_reading_it_was_listed_with(self):
+        got = pinyin.records(["NX系\tn'x'xi\t5"], latin=frozenset({("n'x'xi", "NX系")}))
+        self.assertEqual([r.code for r in got], ["n'x'xi"])
+
     def test_pinned_first_choice_outranks_heavier_and_alphabetically_earlier_words(self):
         got = pinyin.records(["甲\tjia\t9", "乙\tjia\t1"], pins={("jia", "乙")})
         self.assertEqual(ranked(got, "jia"), ["乙", "甲"])

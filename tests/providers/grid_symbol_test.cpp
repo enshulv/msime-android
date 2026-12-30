@@ -44,7 +44,7 @@ int main() {
         CHECK(position(s, "◆") == -1);
 
         typed(s, "64");
-        CHECK(msime_grid_single_characters(s, 1) == 1);
+        CHECK(msime_show_single_characters(s, 1) == 1);
         CHECK(position(s, "◆") == -1);
 
         option(s, "general.symbol_mixed_input", 0);
