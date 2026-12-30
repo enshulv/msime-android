@@ -243,6 +243,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
         screen.popup?.dismissAll()
         screen.applyKeyboardLayout()
         screen.update()
+        features.inputViewStarted()
         engine?.let(load::retry)
     }
 

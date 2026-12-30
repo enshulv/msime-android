@@ -137,6 +137,13 @@ class KeyboardScreen(
         preeditStyle = PreeditStyle.read(settings)
     }
 
+    private var styled: Appearance? = null
+
+    fun restyleIfChanged() {
+        val shown = root ?: return restyle()
+        if (appearanceOf(shown, settings) != styled) restyle()
+    }
+
     override fun restyle() {
         keyboard?.refreshColors()
         candidates?.refreshColors()
@@ -152,6 +159,7 @@ class KeyboardScreen(
         popup?.refreshColors()
         chrome().apply()
         root?.let { surfaces.apply(it, service.window?.window) }
+        styled = root?.let { appearanceOf(it, settings) }
     }
 
     fun showLanguage() {
