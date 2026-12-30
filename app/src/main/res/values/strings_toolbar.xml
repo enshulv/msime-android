@@ -11,6 +11,7 @@
     <string name="tool_one_handed">单手模式</string>
     <string name="tool_dictionary">词库与短语</string>
     <string name="tool_hide">收起键盘</string>
+    <string name="tool_phrases">常用语</string>
     <string name="toolbar_editor_title">编辑工具栏</string>
     <string name="toolbar_restore">恢复默认</string>
     <string name="toolbar_done">完成</string>

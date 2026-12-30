@@ -4,6 +4,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+import packed
 import wubi
 
 
@@ -35,6 +36,16 @@ class Wubi(unittest.TestCase):
     def test_fcitx_header_is_not_read_as_entries(self):
         got = wubi.records(ordered=[["KeyCode=ab", "Length=4", "[Rule]", "e2=p11+p12", "[Data]", "a 工"]])
         self.assertEqual([(r.code, r.text) for r in got], [("a", "工")])
+
+
+    def test_completion_keeps_the_shipped_table_and_adds_only_missing_codes_of_common_characters(self):
+        shipped = [packed.Entry("wg", "他", 7, 0, None), packed.Entry("wg", "仈", 3, 0, None)]
+        original = ["仈\twg", "他\twg", "但\twg", "但\twjg", "㑃\twx", "但是\twj"]
+        got = wubi.completion(shipped, original, {"他", "但"})
+        self.assertEqual(
+            sorted((r.code, r.text, r.weight) for r in got),
+            [("wg", "仈", 3), ("wg", "他", 7), ("wg", "但", 10), ("wjg", "但", 10)],
+        )
 
 
 if __name__ == "__main__":

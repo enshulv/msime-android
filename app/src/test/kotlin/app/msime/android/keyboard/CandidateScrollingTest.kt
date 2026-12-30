@@ -177,6 +177,49 @@ class CandidateScrollingTest {
         assertEquals(1, settles)
     }
 
+    private fun slide(from: Float, to: Float, millis: Long) {
+        listOf(
+            Triple(MotionEvent.ACTION_DOWN, from, 0L),
+            Triple(MotionEvent.ACTION_MOVE, to, millis),
+            Triple(MotionEvent.ACTION_UP, to, millis)
+        ).forEach { (action, x, at) ->
+            val event = MotionEvent.obtain(0, at, action, x, 20f, 0)
+            view.dispatchTouchEvent(event)
+            event.recycle()
+        }
+    }
+
+    @Test
+    fun aTapThatSlidesALittleStillChooses() {
+        drawn()
+
+        slide(50f, 64f, 60)
+
+        assertEquals(listOf(0), picked)
+    }
+
+    @Test
+    fun aQuickSwipeScrollsAndChoosesNothing() {
+        val before = drawn().lefts.getValue(words[2])
+
+        slide(300f, 260f, 40)
+        settle()
+
+        assertTrue(drawn().lefts.getValue(words[2]) <= before - 40f)
+        assertEquals(emptyList<Int>(), picked)
+    }
+
+    @Test
+    fun aSlowShortDragStillMovesTheWords() {
+        val before = drawn().lefts.getValue(words[2])
+
+        slide(300f, 288f, 300)
+        settle()
+
+        assertEquals(before - 12f, drawn().lefts.getValue(words[2]), 1.5f)
+        assertEquals(emptyList<Int>(), picked)
+    }
+
     @Test
     fun aScreenReaderCanTurnToTheWordsFurtherOn() {
         val first = view.visibleCandidates().map { it.label }

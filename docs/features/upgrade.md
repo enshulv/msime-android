@@ -639,7 +639,7 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 | `quanpin_helpcode.show_in_candidate_window`（false） | `helpcode.show_qp_helpcode_in_candidate_window` |
 | `quanpin_helpcode.strict_filter`（false） | `opt_quanpin_helpcode_strict` |
 | `shuangpin_helpcode.enabled`（false） | `helpcode.shuangpin_helpcode` |
-| `shuangpin_helpcode.schema`（`lantian`） | `helpcode.shuangpin_helpcode_schema` |
+| `shuangpin_helpcode.schema`（蓝天小雨点，本应用不随包） | `helpcode.shuangpin_helpcode_schema` |
 | `shuangpin_helpcode.show_in_candidate_window`（true） | `helpcode.show_sp_helpcode_in_candidate_window` |
 | `shuangpin_helpcode.modes.direct`（true） | `helpcode.shuangpin_helpcode_direct` |
 | `…modes.trigger_backtick`（false）、`trigger_semicolon`（true）、`trigger_uppercase`（false） | `helpcode.shuangpin_helpcode_trigger_` 加同名后缀 |
@@ -648,7 +648,7 @@ K 模式本应用也有：功能菜单 → 快捷模式 → 快捷短语，与�
 | `…modes.direct_helpcode`（false） | `helpcode.shuangpin_direct_helpcode` |
 | `…modes.direct_helpcode_slash`（true）、`_uppercase`（false） | `helpcode.shuangpin_direct_helpcode_` 加同名后缀 |
 
-码表名两边同名：`ziranma`、`xiaohe`、`lantian`、`shouyou2_0`、`shouyouplus`、`jiajia`、`custom/<文件名>`。旧值 `wubi86` 本应用没有，不写并列出。`shouyouplus`、`jiajia` 照原名写入，这两套码表不再随包，行为见 [helpcode](helpcode.md) 的「不再随包的码表」。
+码表名两边同名：`ziranma`、`xiaohe`、`lantian`、`shouyou2_0`、`shouyouplus`、`jiajia`、`custom/<文件名>`。旧值 `wubi86` 本应用没有，不写并列出。`lantian`、`shouyouplus`、`jiajia` 照原名写入，这三套码表不随包，行为见 [helpcode](helpcode.md) 的「不再随包的码表」。
 
 不要写 `helpcode_scheme`：本应用会用它覆盖上面这些键。
 

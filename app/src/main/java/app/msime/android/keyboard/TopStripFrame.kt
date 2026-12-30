@@ -14,6 +14,7 @@ import kotlin.math.max
 
 private const val STRIP_FOOT_DP = 8f
 private const val ICON_HALF_REACH_DP = 20f
+private const val CONTINUOUS_TYPING_MS = 250L
 
 class TopStripFrame @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
     FrameLayout(context, attrs) {
@@ -48,7 +49,8 @@ class TopStripFrame @JvmOverloads constructor(context: Context, attrs: Attribute
     private fun foot(target: KeyboardView): Float {
         val density = resources.displayMetrics.density
         val candidates = findViewById<View>(R.id.candidate_view)?.visibility == VISIBLE
-        val spare = if (candidates) STRIP_FOOT_DP else height / density / 2 - ICON_HALF_REACH_DP
+        if (candidates) return target.reachAbove(CONTINUOUS_TYPING_MS)
+        val spare = height / density / 2 - ICON_HALF_REACH_DP
         return max(target.reachAbove(), spare.coerceIn(0f, STRIP_FOOT_DP) * density)
     }
 

@@ -7,10 +7,11 @@ package app.msime.android.theme
 import androidx.core.graphics.ColorUtils
 import app.msime.android.skin.SkinDesign
 import app.msime.android.skin.opaque
+import app.msime.android.skin.paint.isLightColour
+import app.msime.android.skin.paint.pressShade
 
 private const val SECONDARY_ALPHA = 0x99
 private const val DIVIDER_ALPHA = 0x1F
-private const val LIGHT_LUMINANCE = 0.179
 private const val STANDS_OUT = 1.2
 
 internal object SkinPalette {
@@ -20,7 +21,7 @@ internal object SkinPalette {
         val text = design.keyForeground.opaque()
         val faded = ColorUtils.setAlphaComponent(text, SECONDARY_ALPHA)
         val accent = design.accent.opaque()
-        val pressed = if (isLight(design.keyBackground)) 0x1F000000 else 0x33FFFFFF
+        val pressed = pressShade(design.keyBackground)
         return ThemeManager.Palette().apply {
             backgroundColor = background
             barColor = background
@@ -68,7 +69,5 @@ internal object SkinPalette {
         return if (lost) design.accent.opaque() to on(design.accent) else key to design.keyForeground.opaque()
     }
 
-    fun on(color: Int): Int = (if (isLight(color)) 0x000000 else 0xFFFFFF).opaque()
-
-    private fun isLight(color: Int): Boolean = ColorUtils.calculateLuminance(color.opaque()) > LIGHT_LUMINANCE
+    fun on(color: Int): Int = (if (isLightColour(color)) 0x000000 else 0xFFFFFF).opaque()
 }
