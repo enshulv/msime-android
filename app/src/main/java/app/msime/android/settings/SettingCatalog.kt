@@ -2349,7 +2349,7 @@ object SettingCatalog {
             control = SettingControl.Switch(default = false),
             page = SettingPage.KEYBOARD,
             section = "按键与手势",
-            summary = "按一次 Shift 后一直大写",
+            summary = "按一下 Shift 就锁定大写；关着时按两下锁定",
             synonyms = emptyList(),
             editor = "",
             notice = "",
@@ -6982,7 +6982,7 @@ object SettingEnglish {
         "android.keep_uppercase" to SettingNames(
             title = "Keep caps lock",
             section = "Keys and gestures",
-            summary = "Stay in capitals after one Shift press",
+            summary = "One Shift press locks capitals; when off, press twice to lock",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",

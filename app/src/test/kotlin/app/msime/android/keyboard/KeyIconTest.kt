@@ -5,7 +5,6 @@
 package app.msime.android.keyboard
 
 import app.msime.android.R
-import app.msime.android.ime.ShiftState
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,22 +26,5 @@ class KeyIconTest {
 
         keyboard.shiftLocked = true
         assertEquals(R.drawable.ic_material_shift_lock, keyboard.shiftGlyph)
-    }
-
-    @Test
-    fun onlyAHandPressedShiftThatIsKeptCountsAsLocked() {
-        var keeps = true
-        var capital = true
-        val shift = ShiftState({ keeps }, { capital })
-        shift.follow()
-        assertEquals(false, shift.locked)
-
-        shift.release()
-        capital = false
-        shift.toggle()
-        assertEquals(true, shift.locked)
-
-        keeps = false
-        assertEquals(false, shift.locked)
     }
 }

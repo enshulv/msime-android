@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="key_spoken_shift">Shift</string>
+    <string name="key_spoken_shift_once">Shift, next letter capital</string>
+    <string name="key_spoken_shift_locked">Shift, caps lock</string>
     <string name="key_spoken_separator">Syllable separator</string>
     <string name="key_spoken_delete">Delete</string>
     <string name="key_spoken_enter">Enter</string>

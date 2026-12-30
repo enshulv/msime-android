@@ -499,6 +499,7 @@ class KeyboardView : View {
         set(value) {
             if (field == value) return
             field = value
+            spoken.changed()
             invalidate()
         }
 
@@ -601,7 +602,7 @@ class KeyboardView : View {
 
     private fun drawFace(canvas: Canvas, key: KeyboardLayouts.Key, drawRect: RectF) {
         val pressed = key === pressedKey ||
-            (key.action == KeyAction.Shift && shiftActive && capitalLetters && !spelling.separates) ||
+            (key.action == KeyAction.Shift && shiftActive && !spelling.separates) ||
             (key.action == KeyAction.SymbolLock && symbolsLocked)
         val radius = keyRadiusPx
         val bgColor = faceColour(key, pressed)
@@ -901,6 +902,13 @@ class KeyboardView : View {
         spoken.changed()
     }
 
+    private fun spokenShift(): Int = when {
+        spelling.separates -> R.string.key_spoken_separator
+        !shiftActive -> R.string.key_spoken_shift
+        shiftLocked -> R.string.key_spoken_shift_locked
+        else -> R.string.key_spoken_shift_once
+    }
+
     private fun spokenName(key: KeyboardLayouts.Key): String {
         val words = context
         return when {
@@ -908,9 +916,7 @@ class KeyboardView : View {
 
             key.action == KeyAction.Enter -> words.getString(spokenEnter())
 
-            key.action == KeyAction.Shift -> words.getString(
-                if (spelling.separates) R.string.key_spoken_separator else R.string.key_spoken_shift
-            )
+            key.action == KeyAction.Shift -> words.getString(spokenShift())
 
             key.action == KeyAction.Space -> if (languageLabel == words.getString(R.string.key_spoken_space)) {
                 languageLabel
