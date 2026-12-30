@@ -13,6 +13,7 @@ import app.msime.android.core.MsimeEngine
 import app.msime.android.engine.Departure
 import app.msime.android.engine.PunctuationEdit
 import app.msime.android.engine.activeMode
+import app.msime.android.engine.appendCharacters
 import app.msime.android.engine.chooseGridReading
 import app.msime.android.engine.discardComposition
 import app.msime.android.engine.forgetPunctuationPairs
@@ -103,6 +104,7 @@ class InputController(
         val sameField = info?.fieldId == fieldId
         fieldId = info?.fieldId ?: 0
         if (restarting) {
+            if (!sameField) shift.startOver()
             if (!sameField || !watch.restsAt(editor.cursor())) {
                 forgetPairs()
                 doubleSpace.forget()
@@ -110,13 +112,14 @@ class InputController(
             return
         }
         forgetRecords()
-        shift.newField()
+        shift.startOver()
         doubleSpace.forget()
     }
 
     override fun inputViewFinished() {
         if (closed) return
         leaveSpelling()
+        shift.startOver()
         forgetRecords()
         doubleSpace.forget()
         records.flush()
@@ -162,6 +165,8 @@ class InputController(
     fun disarm() {
         if (!closed) engine().interruptPunctuation()
     }
+
+    val shiftLocked: Boolean get() = shift.locked
 
     fun toggleShift() {
         shift.toggle()
@@ -244,6 +249,11 @@ class InputController(
 
     fun moveCaret(position: Int) {
         engine().moveGridCaret(position)
+        host.refresh()
+    }
+
+    fun appendCharacters(on: Boolean) {
+        engine().appendCharacters(on)
         host.refresh()
     }
 
@@ -432,7 +442,10 @@ class InputController(
         refreshAfterDrain(composing, prefix)
     }
 
-    fun leaveForSwitch() = leaveSpelling(Departure.INPUT_SWITCHED)
+    fun leaveForSwitch() {
+        leaveSpelling(Departure.INPUT_SWITCHED)
+        showingShift(shift::startOver)
+    }
 
     fun startOver(restarting: Boolean) {
         if (editor.composingHere) leaveForSwitch()

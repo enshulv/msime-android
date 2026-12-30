@@ -172,6 +172,8 @@ SingleCharacterNative = [
     "offered",
     "shown",
     "show",
+    "append",
+    "appends",
 ]
 OutputNative = [
     "nativeUseConverter",

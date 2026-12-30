@@ -190,14 +190,29 @@ class TypingSlipTest {
         }
     }
 
-    @Test
-    fun theFootOfTheCandidateStripBelongsToTheFirstLetterRow() {
-        harness.type("ni")
-        val x = 20f
+    private fun typeAndRest(millis: Long) {
+        harness.type("n")
+        stroke(letter('i'))
+        shadowOf(Looper.getMainLooper()).idleFor(millis, TimeUnit.MILLISECONDS)
+    }
 
-        strip(x, fromBottom = 3f)
+    @Test
+    fun theFootOfTheCandidateStripBelongsToTheFirstLetterRowWhileTyping() {
+        typeAndRest(200)
+
+        strip(20f, fromBottom = 3f)
 
         assertEquals("niq", harness.engine.raw())
+    }
+
+    @Test
+    fun theFootOfTheCandidateStripPicksAfterAPause() {
+        typeAndRest(300)
+        val first = harness.engine.candidates().first().text
+
+        strip(20f, fromBottom = 3f)
+
+        assertEquals(first, field.text)
     }
 
     @Test

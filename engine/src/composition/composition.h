@@ -63,7 +63,9 @@ class Composition {
     }
     const std::string &raw() const { return raw_; }
     std::string literal() const { return chosen_text_ + typed(); }
-    bool empty() const { return raw_.empty(); }
+    bool empty() const { return raw_.empty() && !holds_picks(); }
+    bool holds_picks() const { return !chosen_.empty() && chosen_.back().held.has_value(); }
+    bool just_picked() const { return just_picked_; }
     uint64_t version() const { return version_; }
 
     void append(char ch, const CompositionEdit &edit = {});
@@ -86,6 +88,7 @@ class Composition {
     std::vector<PickRecord> take_picks();
     void clear();
     void touch() {
+        just_picked_ = false;
         listing_.clear();
         version_ = next_version();
     }
@@ -110,6 +113,8 @@ class Composition {
     size_t grid_caret() const { return caret_ ? *caret_ : raw_.size(); }
     bool type_helpcode(char ch);
     bool pick_helpcode(const GridChoice &choice);
+    void append_characters(bool on) { appends_characters_ = on; }
+    bool appends_characters() const { return appends_characters_; }
     void show_single_characters(bool only);
     bool single_characters() const { return single_characters_; }
     bool lock_reading(const GridChoice &choice);
@@ -163,6 +168,8 @@ class Composition {
     uint64_t version_ = next_version();
     int paged_ = 0;
     bool single_characters_ = false;
+    bool just_picked_ = false;
+    bool appends_characters_ = false;
     CompositionOrigin origin_ = CompositionOrigin::Spelled;
 };
 

@@ -19,7 +19,6 @@ data class VoicePanelModel(
     val level: Float = 0f,
     val locked: Boolean = false,
     val holding: Boolean = false,
-    val lockOffered: Boolean = false,
     val showCancel: Boolean = false,
     val showDone: Boolean = false,
     val showSettings: Boolean = false,
@@ -67,8 +66,6 @@ class VoicePanelView(context: Context) : LinearLayout(context) {
     private val wave = VoiceWaveView(context, palette.activeBackground)
     private val heard = voiceLabel(context, palette.keyText, 17f)
     private val lockMark = voiceLabel(context, palette.activeBackground, 13f)
-    private val cancelZone = voiceLabel(context, palette.candidateComment, 13f)
-    private val lockZone = voiceLabel(context, palette.candidateComment, 13f)
     private val cancel = voiceButton(context, palette.activeBackground, R.string.voice_cancel) { listener?.onCancel() }
     private val done = voiceButton(context, palette.activeBackground, R.string.voice_done) { listener?.onDone() }
     private val settings = voiceButton(context, palette.activeBackground, R.string.voice_open_settings) {
@@ -83,29 +80,24 @@ class VoicePanelView(context: Context) : LinearLayout(context) {
         val pad = Ui.dp(context, if (sideways) 6f else 12f)
         setPadding(pad, pad, pad, pad)
         lockMark.setText(R.string.voice_locked)
-        cancelZone.setText(R.string.voice_slide_cancel)
-        lockZone.setText(R.string.voice_slide_lock)
         status.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         val actions = LinearLayout(context)
         actions.gravity = Gravity.CENTER
         actions.addView(cancel)
         actions.addView(settings)
         actions.addView(done)
-        if (!sideways) addView(lockZone)
         addView(status)
         if (!sideways) addView(lockMark)
         addView(wave, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(context, if (sideways) 32f else 64f)))
         addView(heard, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-        if (sideways) flank(actions) else addView(cancelZone)
+        if (sideways) flank(actions)
         addView(actions, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
 
     private fun flank(actions: LinearLayout) {
         val gap = Ui.dp(context, 16f)
-        for (hint in listOf(cancelZone, lockMark, lockZone)) hint.setPadding(gap, 0, gap, 0)
-        actions.addView(cancelZone, 0)
+        lockMark.setPadding(gap, 0, gap, 0)
         actions.addView(lockMark)
-        actions.addView(lockZone)
     }
 
     fun render(model: VoicePanelModel) {
@@ -114,12 +106,10 @@ class VoicePanelView(context: Context) : LinearLayout(context) {
         if (model.showDone) wave.push(model.level) else wave.reset()
         wave.shown(!model.showSettings)
         lockMark.shown(model.locked)
-        cancelZone.shown(model.holding)
-        lockZone.shown(model.holding && model.lockOffered)
         cancel.setText(model.cancelLabel)
         settings.setText(model.settingsLabel)
-        cancel.shown(model.showCancel)
-        done.shown(model.showDone)
+        cancel.shown(model.showCancel && !model.holding)
+        done.shown(model.showDone && !model.holding)
         settings.shown(model.showSettings)
     }
 }

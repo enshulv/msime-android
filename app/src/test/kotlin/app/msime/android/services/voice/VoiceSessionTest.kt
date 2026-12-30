@@ -402,6 +402,54 @@ class VoiceSessionTest {
     }
 
     @Test
+    fun aStartedRecordingVibratesOnceAndEndingOrCancellingItDoesNot() {
+        voice.dictate("好")
+        assertEquals(1, voice.vibrations)
+        voice.start(startCue = false)
+        session.lock()
+        session.cancel()
+        assertEquals(2, voice.vibrations)
+    }
+
+    @Test
+    fun theStartVibrationHasItsOwnSwitch() {
+        voice.start(startVibration = false)
+        assertEquals(listOf(Cue.START), voice.cues)
+        assertEquals(0, voice.vibrations)
+    }
+
+    @Test
+    fun aRecordingThatNeverStartsDoesNotVibrate() {
+        voice.recorder.broken = true
+        voice.start()
+        assertEquals(0, voice.vibrations)
+    }
+
+    @Test
+    fun whileHeldTheTextWaitsForTheFingerToLift() {
+        voice.start()
+        session.hold()
+        voice.recorder.speak(1.0)
+        voice.recorder.end()
+        voice.recognizer.last.sink.final("好", false)
+        assertEquals(emptyList<String>(), voice.target.committed)
+        session.letGo()
+        assertEquals(listOf("好"), voice.target.committed)
+    }
+
+    @Test
+    fun cancellingAHeldRecordingThatAlreadyHasItsTextCommitsNothing() {
+        voice.start()
+        session.hold()
+        voice.recorder.speak(1.0)
+        voice.recognizer.last.sink.final("好", false)
+        session.cancel()
+        session.letGo()
+        assertEquals(emptyList<String>(), voice.target.committed)
+        assertEquals(VoicePhase.IDLE, voice.state.phase)
+    }
+
+    @Test
     fun lockingOnlyAppliesToARecording() {
         session.lock()
         assertFalse(voice.state.locked)

@@ -452,10 +452,11 @@ object SettingKeys {
         const val DEFAULT = false
     }
 
-    object AndroidKeyBorder : BooleanSetting("key_border", false) {
+    object AndroidKeyBorder : BooleanSetting("android.key_border", true) {
         const val KEY = "android.key_border"
-        const val STORAGE = "key_border"
-        const val DEFAULT = false
+        const val STORAGE = "android.key_border"
+        const val MIGRATED_FROM = "key_border"
+        const val DEFAULT = true
     }
 
     object AndroidKeyBorderStroke : BooleanSetting("key_border_stroke", false) {
@@ -491,11 +492,11 @@ object SettingKeys {
         const val MAX = 12
     }
 
-    object AndroidKeyRadius : IntSetting("android.key_corner_radius", 4) {
+    object AndroidKeyRadius : IntSetting("android.key_radius", 6) {
         const val KEY = "android.key_radius"
-        const val STORAGE = "android.key_corner_radius"
-        const val MIGRATED_FROM = "key_radius"
-        const val DEFAULT = 4
+        const val STORAGE = "android.key_radius"
+        const val MIGRATED_FROM = "android.key_corner_radius"
+        const val DEFAULT = 6
         const val MIN = 0
         const val MAX = 24
     }
@@ -833,6 +834,12 @@ object SettingKeys {
         const val DEFAULT = 0
         const val MIN = 0
         const val MAX = 100
+    }
+
+    object AndroidVoiceStartVibration : BooleanSetting("android.voice_start_vibration", true) {
+        const val KEY = "android.voice_start_vibration"
+        const val STORAGE = "android.voice_start_vibration"
+        const val DEFAULT = true
     }
 
     object AppearanceCandTextColor : StringSetting("appearance.cand_text_color", "auto") {

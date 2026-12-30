@@ -17,16 +17,32 @@ class KeyboardLayout(
     val columnRows: Int = Int.MAX_VALUE,
     val marksOnEveryKey: Boolean = false,
     val operatorColumn: Boolean = false,
-    val bubbles: Boolean = true
+    val bubbles: Boolean = true,
+    private val footColumns: List<Float>? = null
 ) {
+    val standsOnColumns: Boolean get() = footColumns != null
+
     fun asTallAs(other: KeyboardLayout) = if (heightDp == other.heightDp) {
         this
     } else {
         KeyboardLayout(
             rows, sideInsetDp, columnGapDp, rowGapDp, columns, other.heightDp, cornerHints, columnRows,
-            marksOnEveryKey, operatorColumn, bubbles
+            marksOnEveryKey, operatorColumn, bubbles, footColumns
         )
     }
+
+    fun onlyRow(keys: List<KeyboardLayouts.Key>) = KeyboardLayout(
+        { listOf(keys) },
+        sideInsetDp,
+        columnGapDp,
+        rowGapDp,
+        columns,
+        heightDp,
+        false,
+        columnRows = if (standsOnColumns) 0 else Int.MAX_VALUE,
+        bubbles = false,
+        footColumns = footColumns
+    )
 
     fun place(
         rows: List<List<KeyboardLayouts.Key>>,
@@ -45,6 +61,11 @@ class KeyboardLayout(
         for (r in rows.indices) {
             val row = rows[r]
             val y = r * (rowHeight + rowGap)
+            val foot = if (r == rows.lastIndex) under(row, width, side, columnGap, leading) else null
+            if (foot != null) {
+                for (c in row.indices) cells[r][c].set(foot[c].first, y, foot[c].second, y + rowHeight)
+                continue
+            }
             val start = if (r < columnRows) leading else 0f
             val room = width - start
             val unit = if (columns > 0) (room - side * 2 - columnGap * (columns - 1)) / columns else 0f
@@ -59,6 +80,35 @@ class KeyboardLayout(
                 cells[r][c].set(x, y, x + keyWidth, y + rowHeight)
                 x += keyWidth + columnGap
             }
+        }
+    }
+
+    private fun under(
+        row: List<KeyboardLayouts.Key>,
+        width: Float,
+        side: Float,
+        gap: Float,
+        leading: Float
+    ): List<Pair<Float, Float>>? {
+        val weights = footColumns ?: return null
+        val inner = width - leading - side * 2 - gap * (weights.size - 1)
+        val total = weights.sum()
+        var x = leading + side
+        val above = weights.map { weight ->
+            val left = x
+            val right = left + inner * weight / total
+            x = right + gap
+            left to right
+        }
+        val columns = if (leading > 0f) listOf(side to leading) + above else above
+        val spare = columns.size - row.size
+        if (spare < 0) return null
+        val widest = row.indices.maxBy { row[it].weight }
+        var next = 0
+        return row.indices.map { index ->
+            val first = next
+            next += if (index == widest) 1 + spare else 1
+            columns[first].first to columns[next - 1].second
         }
     }
 
@@ -94,7 +144,7 @@ class KeyboardLayout(
         val NUMBER_GRID = weighted(ModeKeyboardRows::numberGrid).let {
             KeyboardLayout(
                 it.rows, 6f, 6f, it.rowGapDp, 0, it.heightDp, false, columnRows = 3, operatorColumn = true,
-                bubbles = false
+                bubbles = false, footColumns = columnsOf(it.rows)
             )
         }
 
@@ -113,7 +163,7 @@ class KeyboardLayout(
         private fun weighted(rows: () -> List<List<KeyboardLayouts.Key>>) = standardRows(rows, 5f, 12f, 0, false)
 
         private fun keypad(rows: () -> List<List<KeyboardLayouts.Key>>) =
-            standardRows(rows, 5f, 12f, 0, false, bubbles = false)
+            standardRows(rows, 5f, 12f, 0, false, bubbles = false, onColumns = true)
 
         private fun compact(rows: () -> List<List<KeyboardLayouts.Key>>) = standardRows(rows, 6f, 10f, 0, false)
 
@@ -124,14 +174,17 @@ class KeyboardLayout(
             columns: Int,
             cornerHints: Boolean,
             columnRows: Int = Int.MAX_VALUE,
-            bubbles: Boolean = true
+            bubbles: Boolean = true,
+            onColumns: Boolean = false
         ): KeyboardLayout {
             val count = rows().size
             val heightDp = count * ROW_HEIGHT_DP + (count - 1) * rowGapDp
             return KeyboardLayout(
                 rows, sideInsetDp, 6f, rowGapDp, columns, heightDp, cornerHints, columnRows,
-                bubbles = bubbles
+                bubbles = bubbles, footColumns = if (onColumns) columnsOf(rows) else null
             )
         }
+
+        private fun columnsOf(rows: () -> List<List<KeyboardLayouts.Key>>) = rows().first().map { it.weight }
     }
 }

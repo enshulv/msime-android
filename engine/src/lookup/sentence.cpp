@@ -31,10 +31,7 @@ constexpr double kForeignWordBonus = 0.5;
 constexpr double kSyllableBonus = 2.0;
 constexpr double kWordCost = 9.0;
 constexpr double kSentenceLevel = 7.0;
-#ifndef MSIME_SENTENCE_GUARD_MS
-#define MSIME_SENTENCE_GUARD_MS 100
-#endif
-constexpr std::chrono::milliseconds kGuard{MSIME_SENTENCE_GUARD_MS};
+constexpr std::chrono::milliseconds kGuard{100};
 
 struct Path {
     double score = 0;

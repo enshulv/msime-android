@@ -44,25 +44,65 @@ CharacterSlot spelled_by(const std::string &typed, const std::string &keys, size
     return slot;
 }
 
+constexpr size_t kBoundarySwapped = static_cast<size_t>(-1);
+
 std::string letters_only(const std::string &text) {
     std::string out = to_lower_ascii(text);
     out.erase(std::remove_if(out.begin(), out.end(), [](char ch) { return ch == '\'' || ch == ' '; }), out.end());
     return out;
 }
 
-bool keys_swapped_at(const std::string &spelled, const std::string &typed, size_t at) {
-    return at + 1 < spelled.size() && spelled[at] == typed[at + 1] && spelled[at + 1] == typed[at];
+std::string plain_umlaut(std::string line) {
+    for (size_t at = line.find("ü"); at != std::string::npos; at = line.find("ü", at)) {
+        line.replace(at, std::string("ü").size(), "v");
+    }
+    return line;
 }
 
-bool spelled_key_for_key(const std::string &line, const std::string &keys) {
-    const std::string spelled = letters_only(line);
-    const std::string typed = letters_only(keys);
-    if (spelled.size() != typed.size()) return false;
-    for (size_t at = 0; at < spelled.size(); ++at) {
-        if (spelled[at] == typed[at]) continue;
-        if (keys_swapped_at(spelled, typed, at) || !adjacent_keys(spelled[at], typed[at])) return false;
+std::vector<size_t> typed_through(const std::string &spelled, const std::string &typed) {
+    const size_t rows = spelled.size() + 1;
+    const size_t columns = typed.size() + 1;
+    const auto swapped = [&](size_t i, size_t j) {
+        return i > 1 && j > 1 && spelled[i - 1] == typed[j - 2] && spelled[i - 2] == typed[j - 1] &&
+               spelled[i - 1] != spelled[i - 2];
+    };
+    const auto substitution = [&](size_t i, size_t j) {
+        if (spelled[i - 1] == typed[j - 1]) return 0;
+        return adjacent_keys(spelled[i - 1], typed[j - 1]) ? 2 : 4;
+    };
+    std::vector<int> cost(rows * columns, 0);
+    const auto at = [&](size_t i, size_t j) -> int & { return cost[i * columns + j]; };
+    for (size_t i = 0; i < rows; ++i) {
+        for (size_t j = 0; j < columns; ++j) {
+            if (i == 0 || j == 0) {
+                at(i, j) = static_cast<int>(i + j) * 2;
+                continue;
+            }
+            int best = std::min({at(i - 1, j - 1) + substitution(i, j), at(i - 1, j) + 2, at(i, j - 1) + 2});
+            if (swapped(i, j)) best = std::min(best, at(i - 2, j - 2) + 2);
+            at(i, j) = best;
+        }
     }
-    return true;
+    std::vector<size_t> through(rows, kBoundarySwapped);
+    size_t i = spelled.size();
+    size_t j = typed.size();
+    through[i] = j;
+    while (i > 0) {
+        if (swapped(i, j) && at(i, j) == at(i - 2, j - 2) + 2) {
+            i -= 2;
+            j -= 2;
+        } else if (j > 0 && at(i, j) == at(i - 1, j - 1) + substitution(i, j)) {
+            --i;
+            --j;
+        } else if (j > 0 && at(i, j) == at(i, j - 1) + 2) {
+            --j;
+            continue;
+        } else {
+            --i;
+        }
+        through[i] = j;
+    }
+    return through;
 }
 
 std::string first_piece(const std::string &line) {
@@ -115,9 +155,12 @@ CharacterSlot character_slot(const LocalCandidates &local, const Query &query, c
     }
     const Reading reading = scheme.read(query, local.pinyin);
     if (reading.kind == Reading::Kind::Pinyin) {
-        if (!spelled_key_for_key(spelled_line, composition.keys)) return {};
-        const std::string piece = first_piece(spelled_line);
-        return spelled_by(piece, composition.keys, piece.size());
+        const std::string line = plain_umlaut(spelled_line);
+        const std::string piece = first_piece(line);
+        const std::vector<size_t> through = typed_through(letters_only(line), letters_only(composition.keys));
+        const size_t typed = through[letters_only(piece).size()];
+        if (typed == kBoundarySwapped) return {};
+        return spelled_by(piece, composition.keys, typed);
     }
     if (reading.kind == Reading::Kind::Syllables) return first_of_pairs(reading, composition.keys);
     return {};
@@ -164,6 +207,15 @@ std::vector<Candidate> character_candidates(const CharacterSlot &slot, const Que
         out.push_back(std::move(candidate));
     }
     return out;
+}
+
+void append_characters(std::vector<Candidate> &shown, const CharacterSlot &slot, const Query &query,
+                       const Dictionary &dictionary) {
+    std::unordered_set<std::string> listed;
+    for (const Candidate &candidate : shown) listed.insert(candidate.text);
+    for (Candidate &character : character_candidates(slot, query, dictionary)) {
+        if (listed.count(character.text) == 0) shown.push_back(std::move(character));
+    }
 }
 
 } // namespace pipeline

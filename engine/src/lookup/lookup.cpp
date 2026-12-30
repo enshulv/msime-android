@@ -19,8 +19,10 @@ namespace {
 
 constexpr size_t kMaxCandidates = 96;
 
-DecodeOptions decode_options(const SessionOptions &options) {
+DecodeOptions decode_options(const Query &query) {
+    const SessionOptions &options = query.options;
     DecodeOptions out;
+    out.clock = query.resources.sentence_clock;
     out.fuzzy_rules = options.fuzzy_rules;
     out.jianpin_enabled = options.jianpin_enabled;
     out.sentence_enabled = options.sentence_enabled;
@@ -155,7 +157,7 @@ const Dictionary &Lookup::pinyin_words(const Query &query) {
 
 std::vector<CandidateGroup> Lookup::find(const Query &query, const Reading &reading, const LookupFilter *filter) {
     const Resources &resources = query.resources;
-    DecodeOptions options = decode_options(query.options);
+    DecodeOptions options = decode_options(query);
     if (filter) {
         options.accepts = filter->accepts;
         options.exhaustive = filter->exhaustive;
@@ -201,7 +203,7 @@ SentenceChoices Lookup::sentence_choices(const Query &query, const Reading &read
     const UserDictionary *user = query.resources.user;
     const bool spelled = reading.kind == Reading::Kind::Pinyin || reading.kind == Reading::Kind::Syllables;
     if (!dict || !spelled) return {};
-    DecodeOptions options = decode_options(query.options);
+    DecodeOptions options = decode_options(query);
     options.sentence_enabled = true;
     return [this, dict, user, options, reading](size_t limit) mutable -> std::vector<RankedSentence> {
         const Dictionary &bound = pinyin_.bind(*dict, user, DictionaryKind::Pinyin);
@@ -230,7 +232,7 @@ SentenceChoices Lookup::grid_sentence_choices(const Query &query, const GridRead
     for (const auto &path : reading.paths) {
         if (path.tail_complete) paths.push_back(path.syllables);
     }
-    DecodeOptions options = decode_options(query.options);
+    DecodeOptions options = decode_options(query);
     options.sentence_enabled = true;
     return [this, dict, user, options, paths](size_t limit) mutable -> std::vector<RankedSentence> {
         const Dictionary &bound = pinyin_.bind(*dict, user, DictionaryKind::Pinyin);
@@ -245,7 +247,7 @@ SentenceChoices Lookup::grid_sentence_choices(const Query &query, const GridRead
 std::optional<Candidate> Lookup::latin_sentence(const Query &query, const LatinPath &path) {
     const Resources &resources = query.resources;
     if (!query.options.sentence_enabled || !resources.dictionary) return std::nullopt;
-    DecodeOptions options = decode_options(query.options);
+    DecodeOptions options = decode_options(query);
     options.model = resources.dictionary->language_model();
     SentenceSearch search(pinyin_.bind(*resources.dictionary, resources.user, DictionaryKind::Pinyin), options);
     search.add(path.syllables, static_cast<int>(query.composition.keys.size()), path.words);
@@ -272,7 +274,8 @@ Lookup::GridFound Lookup::find_grid(const Query &query, const GridReading &readi
     if (!free_form || reading.codes.size() <= 1) {
         return {grid_rows(reading, query.options,
                           pinyin_.bind(*query.resources.dictionary, query.resources.user, DictionaryKind::Pinyin),
-                          query.resources.dictionary->language_model(), query.resources.user),
+                          query.resources.dictionary->language_model(), query.resources.user,
+                          query.resources.sentence_clock),
                 grid_sentence_choices(query, reading)};
     }
 
@@ -283,7 +286,7 @@ Lookup::GridFound Lookup::find_grid(const Query &query, const GridReading &readi
     std::vector<GridRow> rows =
         grid_rows(extended, query.options,
                   pinyin_.bind(*query.resources.dictionary, query.resources.user, DictionaryKind::Pinyin),
-                  query.resources.dictionary->language_model(), query.resources.user);
+                  query.resources.dictionary->language_model(), query.resources.user, query.resources.sentence_clock);
     retained_[reading.codes + '/' + reading.precise] = leading_readings(rows, reading.codes.size(), previous);
     return {std::move(rows), grid_sentence_choices(query, extended)};
 }

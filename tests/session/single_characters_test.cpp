@@ -2,6 +2,10 @@
 
 #include "msime/capi/nine_key.h"
 
+#include <algorithm>
+#include <set>
+#include <vector>
+
 namespace {
 
 using grid_fixture::type;
@@ -214,6 +218,141 @@ void a_character_picked_often_moves_up() {
     CHECK(std::string(msime_candidate_text(t.s, 2)) != "逆");
 }
 
+std::vector<std::string> all_listed(MsimeSession *s) {
+    std::vector<std::string> out;
+    for (int i = 0; i < msime_candidate_count(s); ++i) out.emplace_back(msime_candidate_text(s, i));
+    return out;
+}
+
+void the_expanded_list_holds_every_character_the_single_list_holds() {
+    const struct {
+        const char *name;
+        int scheme;
+        const char *keys;
+        const char *rest;
+    } lines[] = {{"sentence", kQuanpin, "yiyang", "yang"},
+                 {"syllable", kQuanpin, "yi", ""},
+                 {"pairs", kShuangpin, "yiyi", "yi"},
+                 {"digits", kNineKey, "949264", "9264"}};
+    for (const auto &line : lines) {
+        Typing t(std::string("superset_") + line.name, line.scheme);
+        t.line(line.keys);
+        const std::vector<std::string> before = all_listed(t.s);
+        CHECK(msime_append_characters(t.s, 1) == 1);
+        const std::vector<std::string> whole = all_listed(t.s);
+        CHECK(whole.size() >= before.size());
+        CHECK(std::equal(before.begin(), before.end(), whole.begin()));
+        CHECK(std::set<std::string>(whole.begin(), whole.end()).size() == whole.size());
+
+        CHECK(msime_show_single_characters(t.s, 1) == 1);
+        const std::vector<std::string> singles = all_listed(t.s);
+        CHECK(singles.size() == static_cast<size_t>(kRareCharacters));
+        CHECK(std::all_of(singles.begin(), singles.end(), [&](const std::string &character) {
+            return std::find(whole.begin(), whole.end(), character) != whole.end();
+        }));
+        CHECK(msime_show_single_characters(t.s, 0) == 1);
+        CHECK(all_listed(t.s) == whole);
+
+        const std::string last = whole.back();
+        msime_select(t.s, static_cast<int>(whole.size()) - 1);
+        if (*line.rest) {
+            CHECK_TEXT(std::string(msime_picked_text(t.s)), last);
+            CHECK_TEXT(std::string(msime_raw(t.s)), line.rest);
+        } else {
+            CHECK(msime_composing(t.s) == 0);
+        }
+
+        t.line(line.keys);
+        CHECK(all_listed(t.s).size() == before.size());
+    }
+}
+
+void pick_text(MsimeSession *s, const std::string &text) {
+    for (int at = 0; at < msime_candidate_count(s); ++at) {
+        if (text != msime_candidate_text(s, at)) continue;
+        msime_select(s, at);
+        return;
+    }
+    CHECK(false);
+}
+
+void delete_gives(MsimeSession *s, const std::string &picked, const std::string &rest) {
+    CHECK(msime_backspace(s) == 1);
+    CHECK_TEXT(std::string(msime_picked_text(s)), picked);
+    CHECK_TEXT(std::string(msime_raw(s)), rest);
+}
+
+void delete_takes_only_the_latest_pick_then_letters_then_earlier_picks() {
+    Typing t("delete", kQuanpin);
+    t.line("nihaonimen");
+    msime_show_single_characters(t.s, 1);
+    pick_text(t.s, "拟");
+    pick_text(t.s, "号");
+    delete_gives(t.s, "拟", "haonimen");
+    for (const char *rest : {"haonime", "haonim", "haoni", "haon", "hao", "ha", "h", ""}) delete_gives(t.s, "拟", rest);
+    CHECK(msime_composing(t.s) == 1);
+    CHECK(msime_candidate_count(t.s) == 0);
+    delete_gives(t.s, "", "ni");
+    delete_gives(t.s, "", "n");
+    delete_gives(t.s, "", "");
+    CHECK(msime_composing(t.s) == 0);
+}
+
+void a_pick_after_deleting_is_the_one_the_next_delete_takes() {
+    Typing t("repick", kQuanpin);
+    t.line("nihaonimen");
+    msime_show_single_characters(t.s, 1);
+    pick_text(t.s, "拟");
+    pick_text(t.s, "号");
+    delete_gives(t.s, "拟", "haonimen");
+    delete_gives(t.s, "拟", "haonime");
+    pick_text(t.s, "好");
+    delete_gives(t.s, "拟", "haonime");
+    delete_gives(t.s, "拟", "haonim");
+}
+
+void a_word_pick_follows_the_same_delete_rule_and_the_kept_picks_commit() {
+    Typing t("word", kQuanpin);
+    t.line("nihaonimen");
+    pick_text(t.s, "你好");
+    delete_gives(t.s, "", "nihaonimen");
+    pick_text(t.s, "你好");
+    pick_text(t.s, "你");
+    delete_gives(t.s, "你好", "nimen");
+    for (const char *rest : {"nime", "nim", "ni", "n", ""}) delete_gives(t.s, "你好", rest);
+    CHECK_TEXT(std::string(msime_space(t.s)), "你好");
+    CHECK(msime_composing(t.s) == 0);
+
+    t.line("nihao");
+    msime_show_single_characters(t.s, 1);
+    pick_text(t.s, "拟");
+    delete_gives(t.s, "", "nihao");
+    pick_text(t.s, "拟");
+    type(t.s, "n");
+    delete_gives(t.s, "拟", "hao");
+}
+
+void double_pinyin_and_nine_keys_delete_the_same_way() {
+    Typing pairs("delete_pairs", kShuangpin);
+    pairs.line("nihcni");
+    msime_show_single_characters(pairs.s, 1);
+    pick_text(pairs.s, "拟");
+    pick_text(pairs.s, "号");
+    delete_gives(pairs.s, "拟", "hcni");
+    for (const char *rest : {"hcn", "hc", "h", ""}) delete_gives(pairs.s, "拟", rest);
+    delete_gives(pairs.s, "", "ni");
+
+    Typing grid("delete_grid", kNineKey);
+    grid.line("6442664");
+    msime_show_single_characters(grid.s, 1);
+    pick_text(grid.s, "拟");
+    pick_text(grid.s, "号");
+    delete_gives(grid.s, "拟", "42664");
+    for (const char *rest : {"4266", "426", "42", "4", ""}) delete_gives(grid.s, "拟", rest);
+    CHECK(msime_composing(grid.s) == 1);
+    delete_gives(grid.s, "", "64");
+}
+
 } // namespace
 
 int main() {
@@ -227,5 +366,10 @@ int main() {
     offered_only_where_the_line_reads_as_pinyin();
     a_new_line_lists_everything_again();
     a_character_picked_often_moves_up();
+    delete_takes_only_the_latest_pick_then_letters_then_earlier_picks();
+    a_pick_after_deleting_is_the_one_the_next_delete_takes();
+    a_word_pick_follows_the_same_delete_rule_and_the_kept_picks_commit();
+    double_pinyin_and_nine_keys_delete_the_same_way();
+    the_expanded_list_holds_every_character_the_single_list_holds();
     return report();
 }

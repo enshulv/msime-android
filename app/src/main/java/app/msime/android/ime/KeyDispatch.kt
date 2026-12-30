@@ -45,6 +45,8 @@ class KeyDispatch(
 
     private var landing: Landing? = null
 
+    override fun holdWasFelt(): Boolean = holdingSpace && features.spaceHoldFelt
+
     override fun onLanding(landing: Landing) {
         this.landing = landing
     }
@@ -182,6 +184,8 @@ class KeyDispatch(
         features.softKey()
         screen.followExpanded()
     }
+
+    override fun canCancelHold(): Boolean = holdingSpace && features.hearingSpace
 
     override fun onHoldReleased(key: KeyboardLayouts.Key, cancelled: Boolean): Boolean {
         if (key.action != KeyAction.Space || !holdingSpace) return true
