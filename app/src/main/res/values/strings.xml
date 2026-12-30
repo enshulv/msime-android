@@ -39,8 +39,8 @@
     <string name="voice_recognizing">识别中</string>
     <string name="voice_polishing">润色中</string>
     <string name="voice_locked">已锁定</string>
-    <string name="voice_slide_cancel">左滑取消</string>
-    <string name="voice_slide_lock">上滑锁定</string>
+    <string name="voice_slide_up_cancel">松手结束，上滑取消</string>
+    <string name="voice_release_cancel">松手取消</string>
     <string name="voice_cancel">取消</string>
     <string name="voice_done">完成</string>
     <string name="voice_open_settings">去设置</string>
