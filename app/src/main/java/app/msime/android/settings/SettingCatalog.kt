@@ -235,13 +235,13 @@ object SettingCatalog {
         ),
         SettingEntry(
             key = "android.key_radius",
-            storage = "android.key_corner_radius",
+            storage = "android.key_radius",
             title = "按键圆角",
             scope = SettingScope.APP,
             control = SettingControl.Range(
                 min = 0L,
                 max = 24L,
-                default = 4L,
+                default = 6L,
                 long = false,
                 extra = emptyList(),
                 choices = emptyList(),
@@ -765,10 +765,10 @@ object SettingCatalog {
         ),
         SettingEntry(
             key = "android.key_border",
-            storage = "key_border",
+            storage = "android.key_border",
             title = "按键边框",
             scope = SettingScope.APP,
-            control = SettingControl.Switch(default = false),
+            control = SettingControl.Switch(default = true),
             page = SettingPage.APPEARANCE,
             section = "主题",
             summary = "给按键加边框或阴影",

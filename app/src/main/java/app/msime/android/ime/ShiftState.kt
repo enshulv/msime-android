@@ -10,6 +10,8 @@ class ShiftState(private val keeps: () -> Boolean, private val wantsCapital: () 
 
     val active: Boolean get() = chosen ?: automatic
 
+    val locked: Boolean get() = chosen == true && keeps()
+
     fun toggle() {
         chosen = !active
     }
