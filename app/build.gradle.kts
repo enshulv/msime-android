@@ -254,6 +254,7 @@ androidComponents.onVariants { variant ->
             rootProject.file("licenses/MPL-2.0.txt"),
             rootProject.file("licenses/MIT-pinyin-data.txt"),
             rootProject.file("licenses/dictionary-data.txt"),
+            rootProject.file("licenses/CC-BY-4.0.txt"),
             rootProject.file("licenses/MIT-onnxruntime.txt"),
             rootProject.file("licenses/onnxruntime-third-party.txt"),
             rootProject.file("licenses/speech-libraries.txt"),

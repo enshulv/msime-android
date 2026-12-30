@@ -1,8 +1,9 @@
 [[setting]]
 key = "android.key_border"
-storage = "key_border"
+storage = "android.key_border"
+migrated_from = "key_border"
 type = "bool"
-default = false
+default = true
 scope = "app"
 secret = false
 title = "按键边框"
@@ -51,7 +52,8 @@ level = "advanced"
 
 [[setting]]
 key = "android.key_radius"
-storage = "key_radius"
+storage = "android.key_radius"
+migrated_from = "android.key_corner_radius"
 type = "int"
 default = 6
 min = 0

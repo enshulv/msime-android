@@ -2,6 +2,7 @@ import common
 import packed
 
 STEP = 10
+COMMON_CHARACTERS = 3500
 
 
 def _ordered_pairs(source):
@@ -26,6 +27,13 @@ def single_characters(source):
     return ["%s\t%s" % (row[0], row[1]) for row in singles]
 
 
+def common_characters(source):
+    for line in common.data_lines(source):
+        point, field, value = line.split("\t")
+        if field == "kTGH" and any(int(each.split(":")[1]) <= COMMON_CHARACTERS for each in value.split()):
+            yield chr(int(point[2:], 16))
+
+
 def records(ordered=(), weighted=(), pins=frozenset()):
     by_code = {}
     for source in ordered:
@@ -44,4 +52,14 @@ def records(ordered=(), weighted=(), pins=frozenset()):
     return [
         packed.Record(code, text, weight, priority=0 if (code, text) in pins else 1)
         for (code, text), weight in found.items()
+    ]
+
+
+def completion(shipped, original, characters):
+    present = {(entry.code, entry.text) for entry in shipped}
+    kept = [packed.Record(entry.code, entry.text, entry.weight) for entry in shipped]
+    return kept + [
+        record
+        for record in records(ordered=[original])
+        if record.text in characters and (record.code, record.text) not in present
     ]

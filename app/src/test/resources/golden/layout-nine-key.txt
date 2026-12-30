@@ -13,5 +13,5 @@
 3 label=符|sub=|code=symbols|weight=1065353216|function=true|icon=
 3 label=123|sub=|code=number-grid|weight=1065353216|function=true|icon=
 3 label=空格|sub=|code=space|weight=1076048691|function=false|icon=
-3 label=|sub=|code=lang|weight=1065353216|function=false|icon=globe
+3 label=|sub=|code=lang|weight=1065353216|function=true|icon=globe
 3 label=|sub=|code=enter|weight=1067030938|function=false|icon=enter

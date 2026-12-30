@@ -37,7 +37,6 @@ struct GridState {
     char initial = 0;
     size_t initial_length = 0;
     GridHelpcode helpcode;
-    bool single_only = false;
 };
 
 enum class GridChoiceKind { Syllable, Letter, Digit, Helpcode };
@@ -64,7 +63,6 @@ struct GridReading {
     std::vector<std::string> locked;
     char initial = 0;
     bool spelled_only = false;
-    bool single_only = false;
     bool whole_only = false;
     std::vector<std::string> helpcode;
 };

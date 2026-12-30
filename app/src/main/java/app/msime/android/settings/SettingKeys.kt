@@ -452,10 +452,11 @@ object SettingKeys {
         const val DEFAULT = false
     }
 
-    object AndroidKeyBorder : BooleanSetting("key_border", false) {
+    object AndroidKeyBorder : BooleanSetting("android.key_border", true) {
         const val KEY = "android.key_border"
-        const val STORAGE = "key_border"
-        const val DEFAULT = false
+        const val STORAGE = "android.key_border"
+        const val MIGRATED_FROM = "key_border"
+        const val DEFAULT = true
     }
 
     object AndroidKeyBorderStroke : BooleanSetting("key_border_stroke", false) {
@@ -491,9 +492,10 @@ object SettingKeys {
         const val MAX = 12
     }
 
-    object AndroidKeyRadius : IntSetting("key_radius", 6) {
+    object AndroidKeyRadius : IntSetting("android.key_radius", 6) {
         const val KEY = "android.key_radius"
-        const val STORAGE = "key_radius"
+        const val STORAGE = "android.key_radius"
+        const val MIGRATED_FROM = "android.key_corner_radius"
         const val DEFAULT = 6
         const val MIN = 0
         const val MAX = 24
@@ -774,13 +776,14 @@ object SettingKeys {
 
     object AndroidToolbarItems {
         const val KEY = "android.toolbar_items"
-        const val STORAGE = "android.toolbar_items"
+        const val STORAGE = "android.toolbar_tools"
+        const val MIGRATED_FROM = "android.toolbar_items"
         val DEFAULT =
             listOf(
-                "settings",
-                "trad",
                 "clipboard",
-                "emoji"
+                "emoji",
+                "phrases",
+                "trad"
             )
         const val SEPARATOR = ","
         val ITEMS =
@@ -789,6 +792,7 @@ object SettingKeys {
                 "trad",
                 "clipboard",
                 "emoji",
+                "phrases",
                 "symbols",
                 "punct",
                 "width",
@@ -1335,10 +1339,11 @@ object SettingKeys {
         const val DEFAULT = true
     }
 
-    object HelpcodeShuangpinHelpcodeSchema : StringSetting("helpcode.shuangpin_helpcode_schema", "lantian") {
+    object HelpcodeShuangpinHelpcodeSchema : StringSetting("helpcode.shuangpin_helpcode_schema", "ziranma") {
         const val KEY = "helpcode.shuangpin_helpcode_schema"
         const val STORAGE = "helpcode.shuangpin_helpcode_schema"
-        const val DEFAULT = "lantian"
+        const val MIGRATED_FROM = "helpcode.shuangpin_helpcode_schema"
+        const val DEFAULT = "ziranma"
         val VALUES =
             listOf(
                 "ziranma",

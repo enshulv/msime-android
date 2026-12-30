@@ -43,7 +43,7 @@ class ToolbarStateServiceTest {
 
     private fun ServiceHarness.icon(name: String) = (button(name).drawable as ToolDrawable).icon
 
-    private fun store(tools: String) = settingsPreferences().edit().putString("android.toolbar_items", tools).commit()
+    private fun store(tools: String) = settingsPreferences().edit().putString("android.toolbar_tools", tools).commit()
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 

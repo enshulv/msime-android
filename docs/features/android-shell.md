@@ -570,9 +570,9 @@ Windows 的悬浮工具栏、屏幕键盘、手写和语音窗口主题不单列
 | `android.theme_auto` | 布尔 | 开 | | 开时跟随系统取色；Android 12 以下用默认种子色。关时用 `android.theme_seed` |
 | `android.theme_seed` | 整数（ARGB） | `0xFF2E6B4F`（水杉绿） | 设置页给水杉绿、靛蓝、紫藤、樱花、琥珀、青碧、石墨、玫红 | 点色块同时关掉 `android.theme_auto` |
 | `android.keyboard_theme` | 枚举 | `auto` | `auto`、`material_light`、`material_dark`、`pixel_light`、`pixel_dark`、`nord_dark`、`amoled_black`、`transparent_dark`、`xuanzhi_light`、`yangliu_light`、`qiugui_light`、`dailan_dark`、`shuishan`、`light`、`paper`、`night`、`ink` | |
-| `android.key_border` | 布尔 | 关 | | 关时按键不画边框和阴影。开时用主题的阴影色；阴影色与键盘底的对比度不到 1.4 时改用 28% 不透明度的按键文字色。半透明的键面下面不垫阴影，阴影只画在键面之外 |
+| `android.key_border` | 布尔 | 开 | | 关时按键不画边框和阴影。开时用主题的阴影色；阴影色与键盘底的对比度不到 1.4 时改用 28% 不透明度的按键文字色。半透明的键面下面不垫阴影，阴影只画在键面之外 |
 | `android.key_border_stroke` | 布尔 | 关 | | 开时用描边代替阴影 |
-| `android.key_radius` | 整数（dp） | 6 | 0–24 | 设置页是滑块，默认值在正中 |
+| `android.key_radius` | 整数（dp） | 6 | 0–24 | 设置页是滑块 |
 | `android.key_h_margin`、`android.key_v_margin` | 整数（dp） | 0 | 横向 −2–12，纵向 −3–12 | 按键横向、纵向的额外内缩，每个键两侧各加这么多；负值收窄行列之间的缝（键面之间至少留 1dp）。正值画的时候封顶：每边内缩不超过当前布局最窄格子宽（高）的 15%，键帽宽、高都不小于格子的七成，存的值不改，点按区域不变。设置页是滑块，默认值在正中，按缝的变化量显示；右端只到横向 5、纵向 7，存过更大的值时滑块停在最右，不动它就不改写 |
 
 ## 安卓形态

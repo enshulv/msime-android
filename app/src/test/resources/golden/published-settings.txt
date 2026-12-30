@@ -42,7 +42,9 @@ android.clipboard_offer true
 android.double_space_period false
 android.handwriting_language zh-Hans zh-Hans,en
 android.handwriting_stroke_width 4
+android.key_border true
 android.key_corner_hints false
+android.key_radius 6
 android.keyboard_bottom_lift 0
 android.keyboard_skin_dark 
 android.keyboard_skin_light 
@@ -51,7 +53,7 @@ android.one_handed off off,left,right
 android.pinyin_swipe_symbols {}
 android.shuangpin_custom 
 android.symbol_number_keys separate separate,combined
-android.toolbar_items [settings, trad, clipboard, emoji]
+android.toolbar_tools [clipboard, emoji, phrases, trad]
 appearance.cand_text_color auto
 appearance.candidate_ai_badge_style robot robot,whale
 appearance.candidate_window_preedit_full_pinyin true
@@ -121,7 +123,7 @@ helpcode.shuangpin_direct_helpcode_slash true
 helpcode.shuangpin_direct_helpcode_uppercase false
 helpcode.shuangpin_helpcode false
 helpcode.shuangpin_helpcode_direct true
-helpcode.shuangpin_helpcode_schema lantian ziranma,xiaohe,lantian,shouyou2_0,shouyouplus,jiajia
+helpcode.shuangpin_helpcode_schema ziranma ziranma,xiaohe,lantian,shouyou2_0,shouyouplus,jiajia
 helpcode.shuangpin_helpcode_trigger_backtick false
 helpcode.shuangpin_helpcode_trigger_semicolon true
 helpcode.shuangpin_helpcode_trigger_uppercase false
@@ -161,10 +163,8 @@ input.wubi_four_code_auto_commit true
 input.wubi_z_mode off off,wildcard
 japanese_mode false chinese,japanese
 keep_uppercase false
-key_border false
 key_border_stroke false
 key_h_margin 0
-key_radius 6
 key_v_margin 0
 keybindings.commit_pinyin_shift_enter true
 keybindings.language_switch_target follow follow,chinese_japanese
