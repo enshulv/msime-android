@@ -30,35 +30,37 @@ class SingleCharacterToggleTest {
         view.draw(Canvas(Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)))
     }
 
-    private fun toggle(): RectF {
-        val field = ExpandedCandidateView::class.java.getDeclaredField("singleRect").also { it.isAccessible = true }
+    private fun segment(name: String): RectF {
+        val field = ExpandedCandidateView::class.java.getDeclaredField(name).also { it.isAccessible = true }
         return field.get(view) as RectF
     }
 
-    private fun tap(x: Float, y: Float) {
+    private fun tap(area: RectF) {
         for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
-            view.onTouchEvent(MotionEvent.obtain(0, 0, action, x, y, 0))
+            view.onTouchEvent(MotionEvent.obtain(0, 0, action, area.centerX(), area.centerY(), 0))
         }
     }
 
     @Test
-    fun theToggleOnlyExistsWhenAFilterCanApply() {
+    fun theSwitchOnlyExistsWhenAFilterCanApply() {
         draw()
-        assertTrue(toggle().isEmpty)
+        assertTrue(segment("allRect").isEmpty && segment("singleRect").isEmpty)
         view.singleCharacters = false
         draw()
-        assertTrue(!toggle().isEmpty)
+        assertTrue(!segment("allRect").isEmpty && !segment("singleRect").isEmpty)
     }
 
     @Test
-    fun tappingItAsksForTheOtherState() {
+    fun eachSideAsksForItsOwnStateAndTheOneInUseAsksNothing() {
         view.onSingleCharacters = { asked.add(it) }
         view.singleCharacters = false
         draw()
-        tap(toggle().centerX(), toggle().centerY())
+        tap(segment("allRect"))
+        tap(segment("singleRect"))
         view.singleCharacters = true
         draw()
-        tap(toggle().centerX(), toggle().centerY())
+        tap(segment("singleRect"))
+        tap(segment("allRect"))
         assertEquals(listOf(true, false), asked)
     }
 }

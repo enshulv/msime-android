@@ -187,8 +187,11 @@ class BackupRepository(
             emptyList()
         }
         return single + listOf(BackupPaths.SHUANGPIN, BackupPaths.HELPCODE)
-            .flatMap { filesUnder(File(locations.files, it), it) }
+            .flatMap { filesUnder(File(locations.files, it), it) } + wubiTables(locations.files)
     }
+
+    private fun wubiTables(root: File): List<BackupFile> =
+        filesUnder(File(root, BackupPaths.WUBI), BackupPaths.WUBI).filter { BackupPaths.isWubiTable(it.path) }
 
     private fun filesUnder(root: File, prefix: String): List<BackupFile> = root.walk()
         .filter { it.isFile }
@@ -275,6 +278,7 @@ class BackupRepository(
     private fun restoreFiles(staging: File, mode: RestoreMode): Boolean {
         val custom = listOf(BackupPaths.SHUANGPIN, BackupPaths.HELPCODE)
             .flatMap { prefix -> filesUnder(File(staging, prefix), prefix) }
+            .plus(wubiTables(staging))
             .map { it to File(locations.files, it.path) }
         val translations = File(staging, BackupPaths.TRANSLATIONS)
         val single = if (translations.isFile) {

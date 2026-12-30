@@ -239,6 +239,23 @@ int msime_candidate_consumed(MsimeSession *session, int index) {
     return word ? word->consumed_raw : 0;
 }
 
+int msime_offers_single_characters(MsimeSession *session) {
+    return session && session->session.offers_single_characters() ? 1 : 0;
+}
+
+int msime_show_single_characters(MsimeSession *session, int only) {
+    if (!session || !session->session.composing()) return 0;
+    session->session.edit([&](Composition &composition) {
+        composition.show_single_characters(only != 0);
+        return true;
+    });
+    return 1;
+}
+
+int msime_shows_single_characters(MsimeSession *session) {
+    return session && session->session.composition().single_characters() ? 1 : 0;
+}
+
 const char *msime_select(MsimeSession *session, int index) {
     if (!session) return "";
     session->buffer = session->session.select(static_cast<size_t>(index));

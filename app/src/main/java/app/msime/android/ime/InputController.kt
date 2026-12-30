@@ -83,6 +83,8 @@ class InputController(
 
     var onKeyLimit: () -> Unit = {}
 
+    val singleCharacterToggle: KeyboardFeature by lazy { SingleCharacterToggle(engine, this) }
+
     val gridKeyboard: KeyboardFeature by lazy {
         GridKeyboard(engine, this, NineKeyMarks(settings)::read) { languages.mode == MsimeEngine.MODE_CHINESE }
     }
@@ -90,6 +92,7 @@ class InputController(
     private val watch = CursorWatch()
     private val pairs = PairedMarks()
     private var recording = false
+    private var engineMayHoldPairs = false
     private var closed = false
     private var fieldId = 0
 
@@ -159,6 +162,8 @@ class InputController(
     fun disarm() {
         if (!closed) engine().interruptPunctuation()
     }
+
+    val shiftLocked: Boolean get() = shift.locked
 
     fun toggleShift() {
         shift.toggle()
@@ -288,7 +293,7 @@ class InputController(
         if (ascii == COMMAND_GUIDE && enteredCommands()) return
         if (!engine().composing()) {
             if (steppedOver(pairs.closingsTypedBy(ascii))) return
-            if (pairsHere() && !untouchedSinceWritten()) engine().forgetPunctuationPairs()
+            if (engineMayHoldPairs && pairsHere() && !untouchedSinceWritten()) forgetEnginePairs()
         }
         val drained = if (whole) composer.drain() else ""
         engine().writePunctuationAssist(
@@ -309,6 +314,7 @@ class InputController(
             SystemClock.elapsedRealtime(),
             highlight
         )
+        if (edit.closing.isNotEmpty()) engineMayHoldPairs = true
         apply(edit, composing, drained)
         if (leading != null && edit.insert.startsWith(leading)) host.committed(leading)
         if (drained.isNotEmpty()) host.committed(drained)
@@ -364,10 +370,11 @@ class InputController(
     private fun untouchedSinceWritten(): Boolean = editor.selected().isEmpty() && watch.restsAt(editor.cursor())
 
     private fun steppedOver(closings: List<String>): Boolean {
-        if (!pairsHere() || !untouchedSinceWritten() || !pairs.steps(closings, editor.textAfter(1))) return false
+        if (!pairs.awaiting || !pairsHere() || !untouchedSinceWritten()) return false
+        if (!pairs.steps(closings, editor.textAfter(1))) return false
         disarm()
         editor.stepOver()
-        engine().forgetPunctuationPairs()
+        forgetEnginePairs()
         written()
         return true
     }
@@ -543,38 +550,54 @@ class InputController(
         else -> editor.hasTextBefore()
     }
 
-    fun clear(spellingOnly: Boolean): Wiped {
-        if (!canClear(spellingOnly)) return Wiped(true, null)
-        var spelling: Cleared? = null
+    fun forgetReadAhead() = editor.forgetReadAhead()
+
+    fun readAheadOfClear() {
+        if (!closed && editor.inputType != InputType.TYPE_NULL && !engine().composing()) editor.readAhead()
+    }
+
+    fun clear(spellingOnly: Boolean): Wiped? {
+        if (closed || editor.inputType == InputType.TYPE_NULL || (spellingOnly && !engine().composing())) return null
+        var spelling: Cleared.Spelling? = null
         if (engine().composing()) {
             spelling = Cleared.Spelling(engine().pickedText(), engine().raw())
             engine().discardComposition()
             host.refresh()
         }
-        if (spellingOnly) return Wiped(true, spelling)
+        if (spellingOnly) return Wiped(spelling, null)
         forgetTyping()
-        val wiped = editor.clearBefore()
+        val taken = editor.clearBefore()
+        if (taken == null && spelling == null) return null
         forgetRecords()
         host.refresh()
-        return wiped
+        return Wiped(null, taken?.let { ClearSweep(editor, it) })
     }
 
     fun canRecover(cleared: Cleared): Boolean = !closed && !engine().composing() &&
         (cleared !is Cleared.Text || editor.stillWhereCleared(cleared))
 
-    fun recover(cleared: Cleared): Boolean {
-        if (!canRecover(cleared)) return false
+    fun arrived(cleared: Cleared.Text): Boolean = editor.arrived(cleared)
+
+    fun recover(cleared: Cleared): Recovered? {
+        if (!canRecover(cleared)) return null
         forgetTyping()
+        var unconfirmed: Cleared.Text? = null
         when (cleared) {
             is Cleared.Text -> {
-                if (!editor.putBack(cleared)) return false
-                cleared.spelling?.let(::spellAgain)
+                if (!editor.putBack(cleared)) return null
+                val spelling = cleared.spelling
+                if (spelling == null) {
+                    unconfirmed = cleared
+                } else {
+                    if (!editor.arrived(cleared)) return null
+                    spellAgain(spelling)
+                }
             }
 
             is Cleared.Spelling -> spellAgain(cleared)
         }
         host.refresh()
-        return true
+        return Recovered(unconfirmed)
     }
 
     private fun spellAgain(spelling: Cleared.Spelling) {
@@ -605,14 +628,16 @@ class InputController(
         } else {
             editor.deleteCharacter()
         }
-        val before = if (deleted) editor.textBefore(PAIR_CONTEXT) else null
-        if (before == null) return forgetRecords()
-        engine().punctuationDeleted(before)
+        if (!deleted) return forgetRecords()
+        if (engineMayHoldPairs) {
+            val before = editor.textBefore(PAIR_CONTEXT) ?: return forgetRecords()
+            engine().punctuationDeleted(before)
+        }
         written()
     }
 
     private fun emptyPairOpening(): Int {
-        if (!pairsHere() || !untouchedSinceWritten()) return 0
+        if (!pairs.awaiting || !pairsHere() || !untouchedSinceWritten()) return 0
         return pairs.emptyAround(editor.textBefore(2), editor.textAfter(1))
     }
 
@@ -770,7 +795,12 @@ class InputController(
 
     private fun forgetPairs() {
         pairs.forget()
+        forgetEnginePairs()
+    }
+
+    private fun forgetEnginePairs() {
         engine().forgetPunctuationPairs()
+        engineMayHoldPairs = false
     }
 
     private fun forgetTyping() {

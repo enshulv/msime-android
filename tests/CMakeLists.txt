@@ -8,6 +8,7 @@ option(MSIME_SANITIZE "Build with AddressSanitizer and UndefinedBehaviorSanitize
 if(MSIME_SANITIZE)
     add_compile_options(-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -g)
     add_link_options(-fsanitize=address,undefined)
+    add_compile_definitions(MSIME_SENTENCE_GUARD_MS=900 MSIME_SAMPLED_RATES)
 endif()
 
 add_subdirectory(../engine engine)

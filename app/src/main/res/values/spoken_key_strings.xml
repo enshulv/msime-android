@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="key_spoken_shift">上档</string>
+    <string name="key_spoken_shift_once">上档，下一个字母大写</string>
+    <string name="key_spoken_shift_locked">上档，大写锁定</string>
     <string name="key_spoken_separator">分词</string>
     <string name="key_spoken_delete">删除</string>
     <string name="key_spoken_enter">回车</string>

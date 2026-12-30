@@ -9,13 +9,11 @@ import app.msime.android.data.diagnostics.diagnosticLog
 import java.io.File
 
 object BundledDictionaries {
-    private val wubiFiles = listOf("wubi86.msd", "wubi98.msd", "wubixsj.msd")
-
     fun pinyin(context: Context): File = file(context, "pinyin.msd")
 
-    fun wubiVersion(stored: Int): Int = if (stored in wubiFiles.indices) stored else 0
+    fun wubiVersion(stored: Int): Int = if (stored in WubiTables.versions) stored else 0
 
-    fun wubi(context: Context, version: Int): File = file(context, wubiFiles[wubiVersion(version)])
+    fun wubi(context: Context, version: Int): File = WubiTables(context.filesDir).table(wubiVersion(version))
 
     fun open(engine: MsimeEngine, context: Context): Boolean {
         AssetInstaller.installIfNeeded(context)
@@ -31,7 +29,7 @@ object BundledDictionaries {
     fun loadWubi(engine: MsimeEngine, context: Context, version: Int): Boolean {
         val wubi = wubi(context, version)
         val opened = engine.loadWubi(wubi.absolutePath)
-        require(engine, context, wubi, opened)
+        if (WubiTables(context.filesDir).expected(wubiVersion(version))) require(engine, context, wubi, opened)
         return opened
     }
 

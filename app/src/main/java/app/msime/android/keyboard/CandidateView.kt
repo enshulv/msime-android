@@ -418,10 +418,6 @@ class CandidateView : View {
             index++
         }
         canvas.restore()
-        val more = index < candidates.size || row.right(index - 1) - scroll.offset > right
-        if (chosenLook == null && more) {
-            canvas.drawLine(right, middle - dp(DIVIDER_HALF_DP), right, middle + dp(DIVIDER_HALF_DP), dividerPaint)
-        }
     }
 
     private fun drawExpand(canvas: Canvas, middle: Float) {
@@ -475,6 +471,10 @@ class CandidateView : View {
         val cy = (if (hasComment) h / 2f - dp(COMMENT_LIFT_DP) else middle) - (fm.ascent + fm.descent) / 2f
         val shownText = textPaint.keepingTail(candidate.label, cellWidth - padding + ROUNDING)
         canvas.drawText(shownText, slot.centerX(), cy, textPaint)
+        if (look == null) {
+            val half = dp(DIVIDER_HALF_DP)
+            canvas.drawLine(right, middle - half, right, middle + half, dividerPaint)
+        }
         if (hasComment) {
             commentPaint.color = colorComment
             val baseline = commentBaseline()
