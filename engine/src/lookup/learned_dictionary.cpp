@@ -16,6 +16,20 @@ std::string spelled(const std::string &key, const std::string &text) {
     return key + '\t' + text;
 }
 
+bool spells_a_letter_word(const std::string &text) {
+    const auto letter = [](char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); };
+    const auto wide = [](char c) { return static_cast<unsigned char>(c) >= 0x80; };
+    return std::any_of(text.begin(), text.end(), letter) && std::any_of(text.begin(), text.end(), wide);
+}
+
+bool remembered_without_an_entry(const UserWord &word) {
+    return word.learned() && !word.offered_alone() && spells_a_letter_word(word.value);
+}
+
+bool offered_without_an_entry(const UserWord &word) {
+    return word.offered_alone() || remembered_without_an_entry(word);
+}
+
 } // namespace
 
 const Dictionary &LearnedDictionary::bind(const Dictionary &base, const UserDictionary *user, DictionaryKind kind) {
@@ -74,8 +88,12 @@ std::vector<const WordItem *> LearnedDictionary::merge(const std::vector<const W
     }
     for (const auto &item : pending) {
         const UserWord &word = *item.second;
-        if (word.deleted || !word.offered_alone()) continue;
+        if (word.deleted || !offered_without_an_entry(word)) continue;
         items_.push_back(WordItem{word.key, word.jp, word.value, 0, 0, word.weight});
+        if (remembered_without_an_entry(word)) {
+            items_.back().weight = static_cast<int32_t>(word.dictionary_weight / learning::kWeightUnit);
+            items_.back().effective = effective_weight(word, items_.back().weight);
+        }
         items_.back().added = word.added() || word.sentence.pinned();
         items_.back().sentence = word.sentence;
         out.push_back(&items_.back());
@@ -134,7 +152,8 @@ LearnedDictionary::merge_prefix(const std::string &prefix, size_t limit,
 bool LearnedDictionary::has_prefix(const std::string &prefix) const {
     if (base_->has_prefix(prefix) || user_->seeds().has_prefix(kind_, prefix)) return true;
     const std::vector<const UserWord *> words = user_->with_prefix(kind_, prefix);
-    return std::any_of(words.begin(), words.end(), [](const UserWord *word) { return word->offered_alone(); });
+    return std::any_of(words.begin(), words.end(),
+                       [](const UserWord *word) { return offered_without_an_entry(*word); });
 }
 
 std::vector<const WordItem *> LearnedDictionary::lookup_prefix(const std::string &key, size_t limit) const {
