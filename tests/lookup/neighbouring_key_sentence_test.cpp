@@ -110,6 +110,7 @@ void a_word_correction_that_drops_a_letter_leaves_the_sentence_open(const std::s
 
 int main(int argc, char **argv) {
     Fixture fixture(argc, argv, "neighbouring_key_sentence");
+    stop_sentence_clock(fixture.s);
     MsimeSession *s = fixture.s;
     a_key_is_only_swapped_while_the_model_scores_every_reading(fixture.dict_dir);
     a_word_correction_that_drops_a_letter_leaves_the_sentence_open(fixture.dict_dir);

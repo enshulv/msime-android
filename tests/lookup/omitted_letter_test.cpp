@@ -143,6 +143,7 @@ void single_characters_take_the_keys_the_first_syllable_was_typed_with(MsimeSess
 
 int main(int argc, char **argv) {
     Fixture fixture(argc, argv, "omitted_letter");
+    stop_sentence_clock(fixture.s);
     MsimeSession *s = fixture.s;
     CHECK(msime_set_option_by_key(s, "quanpin.autocorrect_neighbor", 1) == 1);
     MsimeLanguageModel *model = msime_language_model_open((fixture.dict_dir + "/../model/sc.lm").c_str());

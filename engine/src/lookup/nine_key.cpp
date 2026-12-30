@@ -220,7 +220,7 @@ LooseCut cut_of(const GridPath &path, const GridReading &reading, KeyGrid grid) 
 }
 
 void compose_whole(Rows &rows, const GridReading &reading, const SessionOptions &options, const Dictionary &dictionary,
-                   const LanguageModel *model) {
+                   const LanguageModel *model, SentenceClock clock) {
     const size_t keys = reading.typed_codes.size();
     const auto &listed = rows.listed();
     const bool covered =
@@ -238,6 +238,7 @@ void compose_whole(Rows &rows, const GridReading &reading, const SessionOptions 
     if (cuts.empty()) return;
     DecodeOptions decode;
     decode.model = model;
+    decode.clock = clock;
     decode.sentence_bonus = 0.0;
     const auto sentence = composed_sentence(cuts, dictionary, decode);
     if (!sentence) return;
@@ -352,9 +353,10 @@ void complete_last_word(Rows &rows, const GridReading &reading, const Dictionary
 }
 
 void choose_with_model(Rows &rows, const GridReading &reading, const SessionOptions &options,
-                       const Dictionary &dictionary, const LanguageModel &model) {
+                       const Dictionary &dictionary, const LanguageModel &model, SentenceClock clock) {
     DecodeOptions decode;
     decode.model = &model;
+    decode.clock = clock;
     decode.sentence_show_next = options.sentence_show_next_on_duplicate;
     decode.sentence_bonus = 0.0;
     SentenceSearch search(dictionary, decode);
@@ -456,7 +458,7 @@ void add_initials(Rows &rows, const GridReading &reading, KeyGrid grid, const Di
 } // namespace
 
 std::vector<GridRow> grid_rows(const GridReading &reading, const SessionOptions &options, const Dictionary &dictionary,
-                               const LanguageModel *model, const UserDictionary *personal) {
+                               const LanguageModel *model, const UserDictionary *personal, SentenceClock clock) {
     Rows rows(reading, dictionary);
     size_t locked_codes = 0;
     for (const auto &syllable : reading.locked) locked_codes += syllable.size();
@@ -467,13 +469,13 @@ std::vector<GridRow> grid_rows(const GridReading &reading, const SessionOptions 
         if (options.fuzzy_rules != 0 && i < kFuzzyPaths) add_fuzzy(rows, path, reading.locked, options.fuzzy_rules);
     }
     if (options.sentence_enabled && model && model->loaded())
-        choose_with_model(rows, reading, options, dictionary, *model);
+        choose_with_model(rows, reading, options, dictionary, *model, clock);
     for (const auto &head : reading.heads) {
         rows.words(canonical_umlaut(head), Shape{head.size(), 1, true, false, GridRowKind::Word}, kWordsPerHead);
     }
     if (options.jianpin_enabled) add_initials(rows, reading, options.grid, dictionary, personal);
     if (options.sentence_enabled) {
-        compose_whole(rows, reading, options, dictionary, model);
+        compose_whole(rows, reading, options, dictionary, model, clock);
         complete_last_word(rows, reading, dictionary);
     }
     if (options.sentence_source_badge) {

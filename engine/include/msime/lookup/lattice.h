@@ -6,6 +6,7 @@
 #include "msime/types/candidate.h"
 #include "msime/types/key_landing.h"
 #include "msime/types/reading.h"
+#include "msime/types/sentence_clock.h"
 
 #include <chrono>
 #include <cstdint>
@@ -21,8 +22,6 @@ class LanguageModel;
 class SentenceSearch;
 class SlipLattice;
 class RepairLattice;
-
-using SentenceClock = std::chrono::steady_clock::time_point (*)();
 
 struct DecodeOptions {
     uint32_t fuzzy_rules = 0;

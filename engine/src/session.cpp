@@ -143,6 +143,9 @@ const SessionOptions &Session::options() const {
 void Session::set_fixed_time(const LocalDateTime &time) {
     impl_->fixed_time = time;
 }
+void Session::set_sentence_clock(SentenceClock clock) {
+    impl_->resources.sentence_clock = clock;
+}
 LocalDateTime Session::now() const {
     return impl_->clock();
 }

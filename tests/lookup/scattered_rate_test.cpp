@@ -12,11 +12,6 @@ namespace {
 constexpr int kMostScattered = 13;
 constexpr int kFewestRight = 104;
 constexpr int kSentences = 176;
-#ifdef MSIME_SAMPLED_RATES
-constexpr int kEvery = 20;
-#else
-constexpr int kEvery = 1;
-#endif
 
 int bare_pieces(const std::string &preedit) {
     std::istringstream pieces(preedit);
@@ -43,6 +38,7 @@ void type_with_landings(MsimeSession *s, const std::string &letters, const std::
 
 int main(int argc, char **argv) {
     Fixture fixture(argc, argv, "scattered_rate");
+    stop_sentence_clock(fixture.s);
     MsimeSession *s = fixture.s;
     CHECK(msime_set_option_by_key(s, "quanpin.autocorrect_neighbor", 1) == 1);
     MsimeLanguageModel *model = msime_language_model_open((fixture.dict_dir + "/../model/sc.lm").c_str());
@@ -52,11 +48,10 @@ int main(int argc, char **argv) {
     std::ifstream cases(std::string(MSIME_FIXTURE_DIR) + "/scattered/touches.tsv");
     std::string line;
     int read = 0;
-    int typed = 0;
     int scattered = 0;
     int right = 0;
     while (std::getline(cases, line)) {
-        if (read++ % kEvery != 0) continue;
+        ++read;
         std::istringstream fields(line);
         std::string profile, text, letters, near;
         std::getline(fields, profile, '\t');
@@ -64,16 +59,12 @@ int main(int argc, char **argv) {
         std::getline(fields, letters, '\t');
         std::getline(fields, near, '\t');
         type_with_landings(s, letters, near);
-        ++typed;
         scattered += bare_pieces(msime_preedit(s)) >= 2;
         right += msime_candidate_count(s) > 0 && text == msime_candidate_text(s, 0);
     }
-    std::printf("typed %d scattered %d right %d\n", typed, scattered, right);
+    std::printf("typed %d scattered %d right %d\n", read, scattered, right);
     CHECK(read == kSentences);
-    CHECK(typed == (kSentences + kEvery - 1) / kEvery);
-    if (kEvery == 1) {
-        CHECK(scattered <= kMostScattered);
-        CHECK(right >= kFewestRight);
-    }
+    CHECK(scattered <= kMostScattered);
+    CHECK(right >= kFewestRight);
     return report();
 }
