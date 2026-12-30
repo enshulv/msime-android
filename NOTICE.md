@@ -330,7 +330,11 @@ THE SOFTWARE.
 
 - **Noto Sans SC**：SIL Open Font License 1.1（Google / Adobe）。
 - **Figtree**：SIL Open Font License 1.1，Copyright 2022 The Figtree Project Authors（https://github.com/erikdkennedy/figtree）。随包的是按键用的西文子集，不单独出售。来源 google/fonts 提交 `979fa3c1cbe8271f2e435dc57a78d35e46944159` 的 `ofl/figtree`。
-- **Material Icons**：Apache License 2.0（Google）。
+- **Material Icons**：Apache License 2.0（Google）。界面图标在 `app/src/main/res/drawable/`，按路径坐标与上游图标比对后分三类。
+  - 图形照原样（括号里是上游图标名）：`ic_clipboard`（content_paste）、`ic_close`、`ic_consent_needed`（error）、`ic_material_arrow_forward`、`ic_material_backspace`、`ic_material_chevron_left`、`ic_material_chevron_right`、`ic_material_expand_more`（keyboard_arrow_down）、`ic_material_keyboard_return`、`ic_material_language`、`ic_material_mood`、`ic_material_search`、`ic_mic`、`ic_settings`、`ic_tool_dictionary`（menu_book）、`ic_tool_edit`、`ic_tool_handwriting`（brush）、`ic_tool_hide`（keyboard_hide）、`ic_tool_keyboard`、`ic_tool_one_handed`（pan_tool）、`ic_tool_one_handed_exit`（open_in_full）、`ic_tool_symbols`（emoji_symbols）。
+  - 改过：`ic_material_arrow_upward`（arrow_upward 下面加一条横线，作上档键）、`ic_tool_resize`（height 上下各加一条横线）、`ic_tool_one_handed_off`（pan_tool 改为描边轮廓并缩到九成）。
+  - 自画或来源未查清（在比对过的上游图标里没有对上）：`ic_grid_4`、`ic_more_vertical`、`ic_tool_ai`、`ic_tool_phrases`、`ic_tool_punct`、`ic_tool_punct_latin`。
+- **应用图标**（`ic_launcher`、`ic_launcher_foreground` 与对应的启动器图标、夜间版本）：不属于上述图标库，由 fanlusky 贡献到本仓（#122），按仓库贡献收录。
 - **Material Color Utilities**：Apache License 2.0（Google，通过 Material Components 引入）。
 
 ### 按键音效样本
