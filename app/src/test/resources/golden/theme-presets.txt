@@ -30,7 +30,7 @@ theme_seed
 keyboard_theme
 key_border
 key_border_stroke
-key_radius
+android.key_corner_radius
 key_h_margin
 key_v_margin
 keyboard_height_percent

@@ -83,6 +83,10 @@ const char *msime_candidate_annotation(MsimeSession *session, int index);
 const char *msime_candidate_source(MsimeSession *session, int index);
 int msime_candidate_consumed(MsimeSession *session, int index);
 
+int msime_offers_single_characters(MsimeSession *session);
+int msime_show_single_characters(MsimeSession *session, int only);
+int msime_shows_single_characters(MsimeSession *session);
+
 const char *msime_select(MsimeSession *session, int index);
 const char *msime_select_han(MsimeSession *session, int index, int last);
 const char *msime_commit_raw(MsimeSession *session);

@@ -83,7 +83,7 @@
 | `android.key_corner_hints` | 关 |  | 键面显示符号 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.key_grid` | nine | nine, fourteen, eighteen | 格键盘布局 |  |
 | `android.key_h_margin` | 0 | -2 到 12 | 按键左右间距 | [android-shell](features/android-shell.md) |
-| `android.key_radius` | 6 | 0 到 24 | 按键圆角 | [android-shell](features/android-shell.md) |
+| `android.key_radius` | 4 | 0 到 24 | 按键圆角 | [android-shell](features/android-shell.md) |
 | `android.key_v_margin` | 0 | -3 到 12 | 按键上下间距 | [android-shell](features/android-shell.md) |
 | `android.keyboard_bottom_lift` | 0 | 0 到 60 | 底部抬高 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.keyboard_height_percent` | 0 | 0 到 60 | 键盘高度 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
@@ -109,7 +109,7 @@
 | `android.symbol_number_keys` | separate | separate, combined | 符号和数字键 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.theme_auto` | 开 |  | 跟随壁纸取色 | [android-shell](features/android-shell.md) |
 | `android.theme_seed` | -13735089 | -2147483648 到 2147483647 | 手选主题色 | [android-shell](features/android-shell.md) |
-| `android.toolbar_items` | settings, trad, clipboard, emoji | settings, trad, clipboard, emoji, symbols, punct, width, one_handed, dictionary, hide, ai, keyboard, resize | 工具栏项 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `android.toolbar_items` | clipboard, emoji, phrases, trad | settings, trad, clipboard, emoji, phrases, symbols, punct, width, one_handed, dictionary, hide, ai, keyboard, resize | 工具栏项 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.uppercase_literal` | 开 |  | 大写开头原样输入 | [local-modes](features/local-modes.md) |
 | `android.vibrate_amplitude` | 0 | 0 到 255 | 震动强度 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.vibrate_long_ms` | 0 | 0 到 100 | 长按震动时长 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
@@ -179,7 +179,7 @@
 | `helpcode.shuangpin_direct_helpcode_uppercase` | 关 |  | 大写结束两码 |  |
 | `helpcode.shuangpin_helpcode` | 关 |  | 双拼末尾辅助码 | [upgrade](features/upgrade.md) |
 | `helpcode.shuangpin_helpcode_direct` | 开 |  | 末尾辅助码紧跟音节 | [upgrade](features/upgrade.md) |
-| `helpcode.shuangpin_helpcode_schema` | lantian | ziranma, xiaohe, lantian, shouyou2_0, shouyouplus, jiajia | 双拼辅助码方案 | [upgrade](features/upgrade.md) |
+| `helpcode.shuangpin_helpcode_schema` | ziranma | ziranma, xiaohe, lantian, shouyou2_0, shouyouplus, jiajia | 双拼辅助码方案 | [upgrade](features/upgrade.md) |
 | `helpcode.shuangpin_helpcode_trigger_backtick` | 关 |  | 反引号引导末尾辅助码 |  |
 | `helpcode.shuangpin_helpcode_trigger_semicolon` | 开 |  | 分号引导末尾辅助码 |  |
 | `helpcode.shuangpin_helpcode_trigger_uppercase` | 关 |  | 大写引导末尾辅助码 |  |
@@ -334,5 +334,6 @@
 | `voice_input.polish_token_volcengine` |  |  | 润色密钥（火山方舟） |  |
 | `voice_input.polish_token_zhipu` |  |  | 润色密钥（智谱） |  |
 | `voice_input.start_sound` | 开 |  | 开始录音提示音 |  |
+| `voice_input.start_vibration` | 开 |  | 开始录音时震动 |  |
 | `voice_input.stream_inline_preedit` | 开 |  | 识别中文字写入输入框 |  |
 | `voice_input.voice_input` | 关 |  | 语音输入 | [upgrade](features/upgrade.md) |

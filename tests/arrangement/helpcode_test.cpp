@@ -41,5 +41,27 @@ int main(int argc, char **argv) {
             type_letters(s, "aE");
         }
     }
+    {
+        Fixture fixture(argc, argv, "helpcode_common_words");
+        MsimeSession *s = fixture.s;
+        const std::string tables = std::string(fixture.dict_dir) + "/../helpcode/";
+        CHECK(msime_set_option_by_key(s, "helpcode.quanpin_helpcode", 1) == 1);
+        CHECK(msime_set_helpcode(s, (tables + "xiaohe.txt").c_str()) == 1);
+        msime_clear(s);
+        type_letters(s, "zhongguoK");
+        CHECK(std::string(msime_candidate_text(s, 0)) == "中国");
+        msime_clear(s);
+        type_letters(s, "niR");
+        const auto rank = [s](const std::string &text) {
+            const int count = msime_candidate_count(s);
+            for (int i = 0; i < count; ++i) {
+                if (text == msime_candidate_text(s, i)) return i;
+            }
+            return count;
+        };
+        CHECK(rank("拟") < msime_candidate_count(s));
+        for (const char *rare : {"擬", "儗", "懝"})
+            CHECK(rank("拟") < rank(rare) || rank(rare) == msime_candidate_count(s));
+    }
     return report();
 }

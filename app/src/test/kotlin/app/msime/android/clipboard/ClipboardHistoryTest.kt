@@ -202,4 +202,19 @@ class ClipboardHistoryTest {
         assertEquals(emptyList<String>(), keyboard.entries())
         assertEquals(emptyList<String>(), ClipboardHistory(context).entries())
     }
+
+    @Test
+    fun aLimitThatDropsNothingDoesNotRewriteTheHistory() {
+        seed("T\t1\tolder", "T\t2\tnewer")
+        val stored = values[key]
+        history().setLimit(50)
+        assertEquals(stored, values[key])
+    }
+
+    @Test
+    fun aLimitThatDropsEntriesIsWrittenBack() {
+        seed("T\t2\tnewer", "T\t1\tolder")
+        history().setLimit(1)
+        assertEquals(listOf("T\t2\tnewer"), storedRecords())
+    }
 }

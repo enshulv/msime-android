@@ -402,6 +402,30 @@ class VoiceSessionTest {
     }
 
     @Test
+    fun aStartedRecordingVibratesOnceAndEndingOrCancellingItDoesNot() {
+        voice.dictate("好")
+        assertEquals(1, voice.vibrations)
+        voice.start(startCue = false)
+        session.lock()
+        session.cancel()
+        assertEquals(2, voice.vibrations)
+    }
+
+    @Test
+    fun theStartVibrationHasItsOwnSwitch() {
+        voice.start(startVibration = false)
+        assertEquals(listOf(Cue.START), voice.cues)
+        assertEquals(0, voice.vibrations)
+    }
+
+    @Test
+    fun aRecordingThatNeverStartsDoesNotVibrate() {
+        voice.recorder.broken = true
+        voice.start()
+        assertEquals(0, voice.vibrations)
+    }
+
+    @Test
     fun lockingOnlyAppliesToARecording() {
         session.lock()
         assertFalse(voice.state.locked)

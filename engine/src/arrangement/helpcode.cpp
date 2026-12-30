@@ -33,21 +33,30 @@ bool code_at(const std::string &code, size_t position, char expected) {
     return code.size() > position && code[position] == expected;
 }
 
-bool fits_character(const std::string &owned, const std::string &wanted) {
-    return owned.compare(0, wanted.size(), wanted) == 0;
+template <class Fits> bool any_code(const std::vector<std::string> &codes, Fits fits) {
+    return std::any_of(codes.begin(), codes.end(), fits);
+}
+
+bool any_has(const std::vector<std::string> &codes, size_t position, char expected) {
+    return any_code(codes, [&](const std::string &code) { return code_at(code, position, expected); });
+}
+
+bool fits_character(const std::vector<std::string> &owned, const std::string &wanted) {
+    return any_code(owned, [&](const std::string &code) { return code.compare(0, wanted.size(), wanted) == 0; });
 }
 
 int group_of(const HelpcodeTable &table, const std::string &code, bool prefer_second,
              const std::vector<std::string> &characters) {
-    const std::string &first = table.code_of(characters.front());
-    const std::string &last = table.code_of(characters.back());
+    const auto &first = table.codes_of(characters.front());
+    const auto &last = table.codes_of(characters.back());
     const bool single = characters.size() == 1;
     if (code.size() > 1) {
-        const bool fits = single ? first == code : code_at(first, 0, code[0]) && code_at(last, 0, code[1]);
+        const bool fits = single ? any_code(first, [&](const std::string &owned) { return owned == code; })
+                                 : any_has(first, 0, code[0]) && any_has(last, 0, code[1]);
         return fits ? kPreferred : kUnmatched;
     }
-    const bool leading = code_at(first, 0, code[0]);
-    const bool trailing = single ? code_at(first, 1, code[0]) : code_at(last, 0, code[0]);
+    const bool leading = any_has(first, 0, code[0]);
+    const bool trailing = single ? any_has(first, 1, code[0]) : any_has(last, 0, code[0]);
     if (prefer_second ? trailing : leading) return kPreferred;
     return (prefer_second ? leading : trailing) ? kOther : kUnmatched;
 }
@@ -73,7 +82,7 @@ bool helpcode_fits_syllables(const HelpcodeTable &table, const std::vector<std::
     if (characters.size() != utf8_char_count(text)) return true;
     for (size_t i = 0; i < characters.size() && first_syllable + i < codes.size(); ++i) {
         const std::string &wanted = codes[first_syllable + i];
-        if (!wanted.empty() && !fits_character(table.code_of(characters[i]), wanted)) return false;
+        if (!wanted.empty() && !fits_character(table.codes_of(characters[i]), wanted)) return false;
     }
     return true;
 }

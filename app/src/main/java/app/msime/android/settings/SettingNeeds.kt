@@ -14,6 +14,7 @@ interface SettingAsset {
 }
 
 const val NEURAL_MODEL_ASSET = "neural-model"
+const val WUBI_TABLE_ASSET = "wubi-table"
 
 class SettingFacts(
     private val store: SettingsStore,
@@ -136,7 +137,9 @@ object SettingNeeds {
         val shuangpinHelping = Need(R.string.need_any_helpcode, shuangpinHelpcodes.map { it.storageKey() }) {
             shuangpinHelpcodes.any { on(it) }
         }
+        val tabled = Need(R.string.need_wubi_table, effect = Effect.NOTE) { installed(WUBI_TABLE_ASSET) }
         return wubiKeys.associateWith { listOf(wubi) } + mapOf(
+            SettingKeys.InputWubiSchema.KEY to listOf(wubi, tabled),
             SettingKeys.InputWubiCodeHint.KEY to listOf(wubi, withPinyinMixed(R.string.need_on)),
             SettingKeys.InputWubiFifthCodeTopCommit.KEY to listOf(wubi, withPinyinMixed(R.string.need_wubi_mixed)),
             SettingKeys.FrequencyAdjustmentWubiMode.KEY to listOf(wubi, turnedOn(SettingKeys.AndroidLearning)),

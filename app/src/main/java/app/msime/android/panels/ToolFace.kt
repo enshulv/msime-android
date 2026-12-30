@@ -36,6 +36,8 @@ fun ToolbarTool.face(states: ToolStates): ToolFace = when (this) {
 
     ToolbarTool.EMOJI -> image(R.drawable.ic_material_mood)
 
+    ToolbarTool.PHRASES -> image(R.drawable.ic_tool_phrases)
+
     ToolbarTool.SYMBOLS -> image(R.drawable.ic_tool_symbols)
 
     ToolbarTool.PUNCT -> if (states.chinesePunctuation) {

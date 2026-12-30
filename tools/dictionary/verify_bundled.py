@@ -11,7 +11,7 @@ import build
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 FIELDS = ("sha256", "source", "license", "entries", "bytes", "credits")
 PUBLISHED_ONLY = tuple(build.BUNDLED_PREFIX + name + ".msd"
-                       for name in ("pinyin", "english", "wubi86", "wubi98", "wubixsj"))
+                       for name in ("english", "wubi86", "wubixsj"))
 
 
 def rows(path):

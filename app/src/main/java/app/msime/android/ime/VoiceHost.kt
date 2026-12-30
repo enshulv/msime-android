@@ -105,7 +105,7 @@ class VoiceHost(
     )
     private val target = VoiceEditorTarget(editor)
     private val session =
-        VoiceSession(recorder, target, main, scheduler, converter, CuePlayer(scheduler)) { render() }
+        VoiceSession(recorder, target, main, scheduler, converter, CuePlayer(scheduler), {}) { render() }
     private val voice = VoiceInput(
         settings,
         VoiceServices(settings, credentials, client, background, scheduler, local),
@@ -220,6 +220,8 @@ class VoiceHost(
         target.shown()
         refresh()
     }
+
+    override fun inputViewStarted() = refresh()
 
     override fun inputViewFinished() {
         hotkeys.reset()
