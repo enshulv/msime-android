@@ -224,11 +224,9 @@ bool Composition::pick_helpcode(const GridChoice &choice) {
     return true;
 }
 
-bool Composition::show_single_characters(bool only) {
-    if (raw_.empty()) return false;
-    grid_.single_only = only;
+void Composition::show_single_characters(bool only) {
+    single_characters_ = only && !raw_.empty();
     touch();
-    return true;
 }
 
 void Composition::place_caret(size_t position) {
@@ -439,10 +437,8 @@ bool Composition::undo_pick() {
 }
 
 void Composition::restore_grid(const Held &held, size_t units, bool untouched) {
-    const bool single_only = grid_.single_only;
     if (untouched) {
         grid_ = held.grid;
-        grid_.single_only = single_only;
         return;
     }
     std::vector<ReadingLock> locks;
@@ -515,6 +511,7 @@ void Composition::consume(size_t units, size_t dropped_tail) {
 void Composition::clear() {
     segmented_ = false;
     paged_ = 0;
+    single_characters_ = false;
     raw_.clear();
     display_raw_.clear();
     fixed_.clear();

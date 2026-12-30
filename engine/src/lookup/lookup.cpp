@@ -149,6 +149,10 @@ void Lookup::complete(const Query &query, const Reading &reading, const Candidat
     if (longer) candidates.push_back(std::move(*longer));
 }
 
+const Dictionary &Lookup::pinyin_words(const Query &query) {
+    return pinyin_.bind(*query.resources.dictionary, query.resources.user, DictionaryKind::Pinyin);
+}
+
 std::vector<CandidateGroup> Lookup::find(const Query &query, const Reading &reading, const LookupFilter *filter) {
     const Resources &resources = query.resources;
     DecodeOptions options = decode_options(query.options);
@@ -220,7 +224,7 @@ SentenceChoices Lookup::sentence_choices(const Query &query, const Reading &read
 SentenceChoices Lookup::grid_sentence_choices(const Query &query, const GridReading &reading) {
     const Dictionary *dict = query.resources.dictionary;
     const UserDictionary *user = query.resources.user;
-    const bool narrowed = reading.single_only || !reading.helpcode.empty();
+    const bool narrowed = !reading.helpcode.empty();
     if (!dict || narrowed) return {};
     std::vector<Segments> paths;
     for (const auto &path : reading.paths) {

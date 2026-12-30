@@ -64,21 +64,21 @@ aaaa [aaaa|aaaa] 4 8df1c5ae4c23d9ba ~ 工/wubi/五笔/4 ~ 藏匿/wubi/五笔/4 ~
 aaad [aaad|aaad] 1 ebfa18895cc7cc5a ~ aaad/raw//4
 g [g|g] 50 1eaa28c33ba0cffa ~ 一/wubi/五笔/1 ~ 王/wubi/五笔/1 ~ 开/wubi/五笔/1 ~ 击/wubi/五笔/1 ~ 到/wubi/五笔/1 ~ 天/wubi/五笔/1 ~ 表/wubi/五笔/1 ~ 于/wubi/五笔/1
 gg [gg|gg] 50 54f9badb4fe4e037 ~ 五/wubi/五笔/2 ~ 球/wubi/五笔/2 ~ 珷/wubi/五笔/2 ~ 琶/wubi/五笔/2 ~ 琢/wubi/五笔/2 ~ 玗/wubi/五笔/2 ~ 王/wubi/五笔/2 ~ 替/wubi/五笔/2
-wq [wq|wq] 34 5b716897ae0cdfbd ~ 你/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2 ~ 你来/wubi/五笔/2 ~ 低频/wubi/五笔/2 ~ 低潮/wubi/五笔/2 ~ 佻/wubi/五笔/2
+wq [wq|wq] 37 a10059c17bcd1117 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 您/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 侈/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2
 wqvb [|] 0 14650fb0739d0383
 khlg [khlg|khlg] 5 49eda11f06dabae3 ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4 ~ 贵国/wubi/五笔/4 ~ 跳车/wubi/五笔/4
 zzzz [zzzz|zzzz] 1 0aad81a621eeb5f9 ~ zzzz/raw//4
 yyyy [yyyy|yyyy] 3 627cd8e4ac00a335 ~ 言/wubi/五笔/4 ~ 方言/wubi/五笔/4 ~ 文言/wubi/五笔/4
 trnt [|] 0 14650fb0739d0383
 Aa [aa|aa] 50 e17302aa56484889 ~ 式/wubi/五笔/2 ~ 藏/wubi/五笔/2 ~ 工/wubi/五笔/2 ~ 匿/wubi/五笔/2 ~ 蘜/wubi/五笔/2 ~ 芽/wubi/五笔/2 ~ 剗/wubi/五笔/2 ~ 戒/wubi/五笔/2
-v12 [v|v] 50 f35a17493cd80d4b ~ 发/wubi/五笔/1 ~ 既/wubi/五笔/1 ~ 好/wubi/五笔/1 ~ 妈/wubi/五笔/1 ~ 姑/wubi/五笔/1 ~ 姐/wubi/五笔/1 ~ 寻/wubi/五笔/1 ~ 建/wubi/五笔/1
+v12 [v|v] 50 933eaabbe799f97e ~ 发/wubi/五笔/1 ~ 女/wubi/五笔/1 ~ 既/wubi/五笔/1 ~ 好/wubi/五笔/1 ~ 妈/wubi/五笔/1 ~ 姑/wubi/五笔/1 ~ 姐/wubi/五笔/1 ~ 寻/wubi/五笔/1
 rq [rq|rq] 50 7c6baafab59d69c7 ~ 换/wubi/五笔/2 ~ 抱/wubi/五笔/2 ~ 抵/wubi/五笔/2 ~ 抑/wubi/五笔/2 ~ 鬼/wubi/五笔/2 ~ 掐/wubi/五笔/2 ~ 撸/wubi/五笔/2 ~ 挑/wubi/五笔/2
 nihao [nihao|nihao] 1 6b4efb65608d0989 ~ nihao/raw//5
 date [|] 0 14650fb0739d0383
 ## type wq
-w [w|w] 50 785fff202498df7d ~ 人/wubi/五笔/1 ~ 代/wubi/五笔/1 ~ 他/wubi/五笔/1 ~ 公/wubi/五笔/1 ~ 估/wubi/五笔/1 ~ 佣/wubi/五笔/1 ~ 什/wubi/五笔/1 ~ 全/wubi/五笔/1
-q [wq|wq] 34 5b716897ae0cdfbd ~ 你/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2 ~ 你来/wubi/五笔/2 ~ 低频/wubi/五笔/2 ~ 低潮/wubi/五笔/2 ~ 佻/wubi/五笔/2
-< [w|w] 50 785fff202498df7d ~ 人/wubi/五笔/1 ~ 代/wubi/五笔/1 ~ 他/wubi/五笔/1 ~ 公/wubi/五笔/1 ~ 估/wubi/五笔/1 ~ 佣/wubi/五笔/1 ~ 什/wubi/五笔/1 ~ 全/wubi/五笔/1
+w [w|w] 50 4bb539df8f676356 ~ 人/wubi/五笔/1 ~ 几/wubi/五笔/1 ~ 代/wubi/五笔/1 ~ 他/wubi/五笔/1 ~ 公/wubi/五笔/1 ~ 估/wubi/五笔/1 ~ 佣/wubi/五笔/1 ~ 什/wubi/五笔/1
+q [wq|wq] 37 a10059c17bcd1117 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 您/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 侈/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2
+< [w|w] 50 4bb539df8f676356 ~ 人/wubi/五笔/1 ~ 几/wubi/五笔/1 ~ 代/wubi/五笔/1 ~ 他/wubi/五笔/1 ~ 公/wubi/五笔/1 ~ 估/wubi/五笔/1 ~ 佣/wubi/五笔/1 ~ 什/wubi/五笔/1
 < [|] 0 14650fb0739d0383
 <empty 0
 ## partial khlg
@@ -88,28 +88,28 @@ select 0 => 中国
 user
 khlg [khlg|khlg] 5 49eda11f06dabae3 ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/4 ~ 跑车/wubi/五笔/4 ~ 贵国/wubi/五笔/4 ~ 跳车/wubi/五笔/4
 ## learn wq
-wq [wq|wq] 34 5b716897ae0cdfbd ~ 你/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2 ~ 你来/wubi/五笔/2 ~ 低频/wubi/五笔/2 ~ 低潮/wubi/五笔/2 ~ 佻/wubi/五笔/2
-select 2 => 你老
+wq [wq|wq] 37 a10059c17bcd1117 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 您/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 侈/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2
+select 2 => 仰
   [|] 0 14650fb0739d0383
 user
-wq [wq|wq] 34 5b716897ae0cdfbd ~ 你/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2 ~ 你来/wubi/五笔/2 ~ 低频/wubi/五笔/2 ~ 低潮/wubi/五笔/2 ~ 佻/wubi/五笔/2
-pin 仰天 => 1
-  [wq|wq] 34 5b716897ae0cdfbd ~ 你/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2 ~ 你来/wubi/五笔/2 ~ 低频/wubi/五笔/2 ~ 低潮/wubi/五笔/2 ~ 佻/wubi/五笔/2
-wq [wq|wq] 34 5b716897ae0cdfbd ~ 你/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2 ~ 你来/wubi/五笔/2 ~ 低频/wubi/五笔/2 ~ 低潮/wubi/五笔/2 ~ 佻/wubi/五笔/2
+wq [wq|wq] 37 a10059c17bcd1117 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 您/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 侈/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2
+pin 您 => 1
+  [wq|wq] 37 a10059c17bcd1117 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 您/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 侈/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2
+wq [wq|wq] 37 a10059c17bcd1117 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 您/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 侈/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2
 delete 你 => 0
-  [wq|wq] 34 5b716897ae0cdfbd ~ 你/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2 ~ 你来/wubi/五笔/2 ~ 低频/wubi/五笔/2 ~ 低潮/wubi/五笔/2 ~ 佻/wubi/五笔/2
-wq [wq|wq] 34 5b716897ae0cdfbd ~ 你/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2 ~ 你来/wubi/五笔/2 ~ 低频/wubi/五笔/2 ~ 低潮/wubi/五笔/2 ~ 佻/wubi/五笔/2
-delete 仰 => 0
-  [wq|wq] 34 5b716897ae0cdfbd ~ 你/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2 ~ 你来/wubi/五笔/2 ~ 低频/wubi/五笔/2 ~ 低潮/wubi/五笔/2 ~ 佻/wubi/五笔/2
+  [wq|wq] 37 a10059c17bcd1117 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 您/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 侈/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2
+wq [wq|wq] 37 a10059c17bcd1117 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 您/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 侈/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2
+delete 低 => 0
+  [wq|wq] 37 a10059c17bcd1117 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 您/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 侈/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2
 select 99 => 
-  [wq|wq] 34 5b716897ae0cdfbd ~ 你/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2 ~ 你来/wubi/五笔/2 ~ 低频/wubi/五笔/2 ~ 低潮/wubi/五笔/2 ~ 佻/wubi/五笔/2
+  [wq|wq] 37 a10059c17bcd1117 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 您/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 侈/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2
 ## space wq
 space => _
   [|] 0 14650fb0739d0383
-wq [wq|wq] 34 5b716897ae0cdfbd ~ 你/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2 ~ 你来/wubi/五笔/2 ~ 低频/wubi/五笔/2 ~ 低潮/wubi/五笔/2 ~ 佻/wubi/五笔/2
+wq [wq|wq] 37 a10059c17bcd1117 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 您/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 侈/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2
 space => 你
   [|] 0 14650fb0739d0383
-wq [wq|wq] 34 5b716897ae0cdfbd ~ 你/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2 ~ 你来/wubi/五笔/2 ~ 低频/wubi/五笔/2 ~ 低潮/wubi/五笔/2 ~ 佻/wubi/五笔/2
+wq [wq|wq] 37 a10059c17bcd1117 ~ 你/wubi/五笔/2 ~ 低/wubi/五笔/2 ~ 仰/wubi/五笔/2 ~ 您/wubi/五笔/2 ~ 像/wubi/五笔/2 ~ 侈/wubi/五笔/2 ~ 你老/wubi/五笔/2 ~ 仰天/wubi/五笔/2
 commit_raw => wq
   [|] 0 14650fb0739d0383
 commit_raw => 

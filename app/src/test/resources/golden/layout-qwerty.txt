@@ -29,7 +29,7 @@
 3 label=符|sub=|code=symbols|weight=1067030938|function=true|icon=
 3 label=123|sub=|code=number-grid|weight=1067030938|function=true|icon=
 3 label=，|sub=|code=punct:,|weight=1063675494|function=true|icon=
-3 label=拼音|sub=|code=space|weight=1081836831|function=false|icon=
+3 label=拼音|sub=|code=space|weight=1080662426|function=false|icon=
 3 label=。|sub=|code=punct:.|weight=1063675494|function=true|icon=
-3 label=|sub=|code=lang|weight=1065353216|function=false|icon=globe
+3 label=|sub=|code=lang|weight=1067702026|function=true|icon=globe
 3 label=|sub=|code=enter|weight=1069547520|function=false|icon=enter

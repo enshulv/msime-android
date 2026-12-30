@@ -42,10 +42,10 @@ constexpr Touched kTouched[] = {
      "f3,h1,t0;c68,z0,v0;b40,m0,v0;s10,f0,e0;r12,w0,t0;n4,v1,h0;s1,z0,q0;m6,b1,j0;v20,h3,f2;x0,s0,a0;g10,b0,j0;i6,y1,"
      "j0",
      "感谢你的帮助"},
-    {"ndyjianhenzhongyao",
-     "j9,m2,b2;s68,x2,z1;u68,h5,g0;k4,h1,n0;o15,u0,k0;s18,z0,w0;m8,j1,b1;u23,j20,y2;w68,r0,q0;b68,m0,v0;x6,s0,d0;u16,"
-     "j9,y4;i5,p1,k0;b18,m0,j0;h4,v1,f1;u38,t0,h0;s52,z1,d0;i50,k0,p0",
-     "你的意见很重要"},
+    {"ndjianyihenzhongyao",
+     "b4,m1,j0;f68,r0,s0;k11,h0,i0;o36,u0,p0;s68,z0,d0;b4,m1,j0;t68,g6,h0;o36,u0,p0;j25,b20,n5;r12,w0,t0;"
+     "b4,m1,j0;x1,s0,a0;j25,b20,n5;i5,p1,k0;b4,m1,j0;f24,v3,c1;t68,g6,h0;s68,z0,d0;i5,p1,k0",
+     "你的建议很重要"},
     {"wyjxiabanle",
      "e57,s2,q0;t68,u0,r0;h68,n1,b1;z6,c1,d0;o68,u0,p0;s3,w0,q0;n68,v0,h0;s4,z0,w0;b68,m0,v0;p0,k0,o0;w3,r2,q0",
      "我已经下班了"},
