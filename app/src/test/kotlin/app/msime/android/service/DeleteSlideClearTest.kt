@@ -85,6 +85,8 @@ class DeleteSlideClearTest {
 
         fun up() = send(MotionEvent.ACTION_UP, key.centerX(), key.top - WINDOW_ABOVE_KEY)
 
+        fun upBelow(by: Float) = send(MotionEvent.ACTION_UP, key.centerX(), key.centerY() + by)
+
         fun cancel() = send(MotionEvent.ACTION_CANCEL, key.centerX(), key.top - WINDOW_ABOVE_KEY)
 
         fun secondFinger() {
@@ -459,6 +461,25 @@ class DeleteSlideClearTest {
 
         assertTrue(left.isNotEmpty())
         assertEquals(left, field.text)
+    }
+
+    private fun leftAfterSlidingDown(by: Float): Int {
+        val field = Editors.direct("x".repeat(20))
+        val finger = finger(field)
+        finger.down()
+        finger.raise(-by)
+        finger.upBelow(by)
+        return field.text.length
+    }
+
+    @Test
+    fun slidingDownWithNothingToTakeBackDeletesNothing() {
+        assertEquals(20, leftAfterSlidingDown(40f))
+    }
+
+    @Test
+    fun aTapThatDriftsDownStillDeletes() {
+        assertEquals(19, leftAfterSlidingDown(20f))
     }
 
     @Test

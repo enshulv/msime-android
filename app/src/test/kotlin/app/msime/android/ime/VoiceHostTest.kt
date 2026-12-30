@@ -436,6 +436,24 @@ class VoiceHostTest {
 
     private fun recognizing() = "识别中" in visibleText()
 
+    private fun microphoneWaits(millis: Long) {
+        ready()
+        microphone().send(MotionEvent.ACTION_DOWN, 500f, 500f)
+        scheduler.advance(millis - 1)
+        assertEquals(0, recorder.captures.size)
+        scheduler.advance(1)
+        assertEquals(1, recorder.captures.size)
+    }
+
+    @Test
+    fun theMicrophoneRecordsAfterTheKeyboardsOwnLongPress() = microphoneWaits(300)
+
+    @Test
+    fun theMicrophoneFollowsTheLongPressSetting() {
+        settings.setInt(SettingKeys.AndroidLongPressDelay.STORAGE, 600)
+        microphoneWaits(600)
+    }
+
     private fun holdTheMicrophone(): View {
         ready()
         val mic = microphone()

@@ -1371,6 +1371,7 @@ class KeyboardView : View {
         }
         if (undoes) return undo()
         if (wasRepeating || slidUp || windowed) return
+        if (key.action == KeyAction.Delete && -raised > dp(SlideReach.SLID.arm)) return
         if (longPress) {
             if (!listener.onHoldReleased(key, abandoned) && !swiped) listener.onKey(key, KeyboardLayouts.ACTION_TAP)
             return
