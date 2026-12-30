@@ -258,12 +258,6 @@ void filter_by_helpcode(std::vector<Candidate> &candidates, const HelpcodeTable 
     for (auto &entry : kept) candidates.push_back(std::move(entry.second));
 }
 
-void keep_single_characters(std::vector<Candidate> &candidates) {
-    candidates.erase(std::remove_if(candidates.begin(), candidates.end(),
-                                    [](const Candidate &c) { return utf8_to_utf32(c.text).size() != 1; }),
-                     candidates.end());
-}
-
 void follow_words_with_dates(std::vector<Candidate> &candidates, const std::vector<GridDates> &dates, int consumed) {
     for (const auto &date : dates) {
         const auto word =
@@ -359,10 +353,8 @@ std::vector<Candidate> arrange_grid(std::vector<GridRow> rows, const GridEnglish
     candidates.reserve(ordered.size() + english.offers.size());
     for (auto &row : ordered) candidates.push_back(std::move(row.candidate));
     const int length = static_cast<int>(query.composition.keys.size());
-    const bool narrowed =
-        !reading.locked.empty() || reading.initial || reading.single_only || !reading.helpcode.empty();
+    const bool narrowed = !reading.locked.empty() || reading.initial || !reading.helpcode.empty();
     if (!narrowed) seat_english(candidates, english, query);
-    if (reading.single_only) keep_single_characters(candidates);
     const HelpcodeTable *table = query.resources.helpcode.quanpin;
     if (!reading.helpcode.empty() && table && table->loaded()) {
         filter_by_helpcode(candidates, *table, reading.helpcode, query.options.quanpin_helpcode_strict);

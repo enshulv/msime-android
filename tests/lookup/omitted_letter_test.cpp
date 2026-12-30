@@ -77,6 +77,53 @@ constexpr Touched kShortenedOnPurpose[] = {
      ""},
 };
 
+struct Full {
+    const char *letters;
+    const char *first;
+    const char *text;
+};
+
+constexpr Full kSpelledKeyForKey[] = {
+    {"tainanle", "太", "太难了"},
+    {"zhendejiade", "真", "真的假的"},
+    {"buhaoyisi", "不", "不好意思"},
+};
+
+int index_of_text(MsimeSession *s, const std::string &text) {
+    for (int at = 0; at < msime_candidate_count(s); ++at) {
+        if (text == msime_candidate_text(s, at)) return at;
+    }
+    return -1;
+}
+
+void single_characters_only_where_the_keys_are_spelled_one_for_one(MsimeSession *s) {
+    for (const Touched &one : kLetterLeftOut) {
+        const std::string letters = one.letters;
+        if (letters != "tinanle" && letters != "yudiankun" && letters != "zendejiade") continue;
+        CHECK(type_with_landings(s, one.letters, one.near) == one.text);
+        CHECK(msime_offers_single_characters(s) == 0);
+    }
+    msime_clear(s);
+    type_letters(s, "mmingtianzaoshang");
+    CHECK(std::string(msime_candidate_text(s, 0)) == "明天早上");
+    CHECK(msime_offers_single_characters(s) == 0);
+    for (const Full &one : kSpelledKeyForKey) {
+        msime_clear(s);
+        type_letters(s, one.letters);
+        CHECK(std::string(msime_candidate_text(s, 0)) == one.text);
+        CHECK(msime_offers_single_characters(s) == 1);
+        CHECK(msime_show_single_characters(s, 1) == 1);
+        const int at = index_of_text(s, one.first);
+        CHECK(at >= 0);
+        msime_select(s, at);
+        CHECK(std::string(msime_space(s)) == one.text);
+    }
+    msime_clear(s);
+    type_letters(s, "cesjiyixia");
+    CHECK(std::string(msime_candidate_text(s, 0)) == "测试一下");
+    CHECK(msime_offers_single_characters(s) == 1);
+}
+
 } // namespace
 
 int main(int argc, char **argv) {
@@ -107,5 +154,6 @@ int main(int argc, char **argv) {
         type_letters(s, one.letters);
         CHECK(std::string(msime_candidate_text(s, 0)) != one.text);
     }
+    single_characters_only_where_the_keys_are_spelled_one_for_one(s);
     return report();
 }

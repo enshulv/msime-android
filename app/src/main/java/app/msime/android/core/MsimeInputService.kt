@@ -143,6 +143,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
         input = InputController({ liveEngine }, editor, languages, settings, records, privacy, screen)
         features.add(OnlineSuggestions(this, { liveEngine }, privacy, settings, screen::update) { languages.mode })
         features.add(input, input.gridKeyboard)
+        features.add(input.singleCharacterToggle)
         features.add(quickModes, screen.fieldKeypad)
         features.add(screen.numberPage)
         hardware = HardwareInput({ engine }, editor, languages, settings, input, hardwareSurface)

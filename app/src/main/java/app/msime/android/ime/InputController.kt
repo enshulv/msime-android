@@ -83,6 +83,8 @@ class InputController(
 
     var onKeyLimit: () -> Unit = {}
 
+    val singleCharacterToggle: KeyboardFeature by lazy { SingleCharacterToggle(engine, this) }
+
     val gridKeyboard: KeyboardFeature by lazy {
         GridKeyboard(engine, this, NineKeyMarks(settings)::read) { languages.mode == MsimeEngine.MODE_CHINESE }
     }

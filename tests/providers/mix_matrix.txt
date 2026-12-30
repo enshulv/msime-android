@@ -498,9 +498,9 @@
 9 short-english haha: 1=english:haha/4 5=emoji:😄/4
 9 short-english kaixin: 5=emoji:😄/6
 9 short-english jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7
-9 single riqi: 0=raw
+9 single riqi:
 9 single weixiao:
-9 single yx: 0=raw
+9 single yx:
 14 on riqi: 0=phrase:纪念日/4 2=datetime:2026年3月7日/4 3=datetime:2026-03-07/4 4=datetime:2026/03/07/4
 14 on shijian: 1=datetime:09:05/7 2=datetime:09:05:04/7 3=datetime:0905/7 5=emoji:⌚/7
 14 on xingqi: 2=datetime:星期六/6 3=datetime:Saturday/6 4=datetime:Sat/6
@@ -753,7 +753,7 @@
 14 short-english jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7
 14 single riqi:
 14 single weixiao:
-14 single yx: 0=raw
+14 single yx:
 18 on riqi: 0=phrase:纪念日/4 2=datetime:2026年3月7日/4 3=datetime:2026-03-07/4 4=datetime:2026/03/07/4 44=kaomoji:<(=· ·)L☆ ．．．..○ 冂/4
 18 on shijian: 1=datetime:09:05/7 2=datetime:09:05:04/7 3=datetime:0905/7 5=emoji:⌚/7
 18 on xingqi: 1=datetime:星期六/6 2=datetime:Saturday/6 3=datetime:Sat/6
@@ -1006,4 +1006,4 @@
 18 short-english jiantou: 4=symbol:→/7 5=emoji:💇‍♂️/7
 18 single riqi:
 18 single weixiao:
-18 single yx: 0=raw
+18 single yx:

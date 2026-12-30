@@ -13,6 +13,7 @@
 #include "pipeline/learning_ops.h"
 #include "query/japanese_input.h"
 #include "schemes/traits_under_test.h"
+#include <functional>
 #include <iostream>
 
 using namespace msime;
@@ -180,6 +181,7 @@ struct ScriptedTyping {
         return "N'I";
     }
     void clear_composition() { pending = false; }
+    bool edit(const std::function<bool(Composition &)> &change) { return change(typed); }
 };
 
 std::string finished(InputScheme scheme) {

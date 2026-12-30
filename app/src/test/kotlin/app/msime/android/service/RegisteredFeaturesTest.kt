@@ -35,6 +35,7 @@ class RegisteredFeaturesTest {
             "OnlineSuggestions",
             "InputController",
             "GridKeyboard",
+            "SingleCharacterToggle",
             "QuickModes",
             "FieldKeypad",
             "NumberPage",
