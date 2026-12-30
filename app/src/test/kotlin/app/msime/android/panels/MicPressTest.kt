@@ -8,7 +8,7 @@ class MicPressTest {
     private var held: (() -> Unit)? = null
 
     private val press = MicPress(
-        holdMillis = 300,
+        holdMillis = { 300 },
         travel = 40f,
         schedule = { millis, action ->
             assertEquals(300, millis)

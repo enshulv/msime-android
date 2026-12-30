@@ -5,7 +5,7 @@ import kotlin.math.abs
 enum class MicZone { NONE, CANCEL }
 
 class MicPress(
-    private val holdMillis: Int,
+    private val holdMillis: () -> Int,
     private val travel: Float,
     private val schedule: (Int, () -> Unit) -> () -> Unit,
     private val listener: Listener
@@ -31,7 +31,7 @@ class MicPress(
         startX = x
         startY = y
         pressed = true
-        pending = schedule(holdMillis) {
+        pending = schedule(holdMillis()) {
             pending = null
             holding = true
             listener.holdStarted()

@@ -14,7 +14,6 @@ import android.inputmethodservice.InputMethodService
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
-import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
@@ -366,7 +365,7 @@ class VoiceHost(
     }
 
     private fun micPress(anchor: View) = MicPress(
-        ViewConfiguration.getLongPressTimeout(),
+        store::longPressDelay,
         Ui.dp(anchor.context, TRAVEL_DP).toFloat(),
         { millis, action -> scheduler.after(millis.toLong(), action) },
         object : MicPress.Listener {
