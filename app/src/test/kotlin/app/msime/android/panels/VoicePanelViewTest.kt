@@ -61,13 +61,15 @@ class VoicePanelViewTest {
     }
 
     @Test
-    fun theZonesAppearWhileHoldingAndTheLockOnceLocked() {
-        panel.render(VoicePanelModel(status = "正在听", holding = true, lockOffered = true))
-        assertEquals(listOf("上滑锁定", "正在听", "左滑取消"), shown(panel))
-        panel.render(VoicePanelModel(status = "正在听", holding = true))
-        assertEquals(listOf("正在听", "左滑取消"), shown(panel))
+    fun theLockShowsOnceTheRecordingIsLocked() {
         panel.render(VoicePanelModel(status = "正在听", locked = true))
         assertEquals(listOf("正在听", "已锁定"), shown(panel))
+    }
+
+    @Test
+    fun theButtonsAreLeftOutWhileAFingerIsHoldingTheRecording() {
+        panel.render(VoicePanelModel(status = "正在听", holding = true, showCancel = true, showDone = true))
+        assertEquals(listOf("正在听"), shown(panel))
     }
 
     @Test

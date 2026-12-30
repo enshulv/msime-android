@@ -114,6 +114,7 @@
 | `android.vibrate_amplitude` | 0 | 0 到 255 | 震动强度 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.vibrate_long_ms` | 0 | 0 到 100 | 长按震动时长 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.vibrate_ms` | 0 | 0 到 100 | 按键震动时长 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `android.voice_start_vibration` | 开 |  | 开始录音时震动 | [voice](features/voice.md) |
 | `appearance.cand_text_color` | auto |  | 候选文字颜色 | [android-shell](features/android-shell.md) |
 | `appearance.candidate_ai_badge_style` | robot | robot, whale | AI 候选徽标 | [cloud-and-ai](features/cloud-and-ai.md) |
 | `appearance.candidate_window_preedit_shuangpin_quanpin` | 开 |  | 候选条显示全拼 | [android-shell](features/android-shell.md) |

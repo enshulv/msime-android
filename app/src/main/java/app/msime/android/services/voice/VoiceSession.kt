@@ -30,7 +30,8 @@ class RecordingPlan(
     val inlinePreedit: Boolean,
     val maxBytes: Long?,
     val startCue: Boolean,
-    val endCue: Boolean
+    val endCue: Boolean,
+    val startVibration: Boolean
 )
 
 class VoiceSession(
@@ -40,6 +41,7 @@ class VoiceSession(
     private val scheduler: Scheduler,
     private val converter: TextConverter,
     private val cue: (Cue) -> Unit,
+    private val vibrate: () -> Unit,
     private val onChange: (VoiceState) -> Unit
 ) {
     var state = VoiceState()
@@ -60,12 +62,25 @@ class VoiceSession(
             return
         }
         if (plan.startCue) cue(Cue.START)
+        if (plan.startVibration) vibrate()
         show(state.copy(phase = VoicePhase.RECORDING, card = null))
     }
 
     fun finish() {
         val current = run ?: return
         if (state.phase == VoicePhase.RECORDING) stopRecording(current)
+    }
+
+    fun hold() {
+        run?.held = true
+    }
+
+    fun letGo() {
+        val current = run ?: return
+        current.held = false
+        val waiting = current.waiting ?: return
+        current.waiting = null
+        deliver(current, waiting)
     }
 
     fun lock() {
@@ -221,6 +236,10 @@ class VoiceSession(
     }
 
     private fun deliver(current: Run, text: String) {
+        if (current.held) {
+            current.waiting = text
+            return
+        }
         run = null
         var card = state.card
         if (text.isBlank()) {
@@ -278,6 +297,8 @@ class VoiceSession(
         var written: String? = null
         var diverted = false
         var incomplete = false
+        var held = false
+        var waiting: String? = null
 
         val audio = object : CaptureSink {
             override fun audio(pcm: ByteArray) = post { hear(this@Run, pcm) }

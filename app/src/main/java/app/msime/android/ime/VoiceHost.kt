@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.PorterDuff
+import android.graphics.RectF
 import android.hardware.input.InputManager
 import android.inputmethodservice.InputMethodService
 import android.view.KeyEvent
@@ -26,6 +27,8 @@ import app.msime.android.credentials.CredentialEditor
 import app.msime.android.credentials.CredentialVault
 import app.msime.android.engine.convertText
 import app.msime.android.home.MicPermissionActivity
+import app.msime.android.keyboard.CancelSlide
+import app.msime.android.keyboard.KeyPopup
 import app.msime.android.net.DiagnosticNetLog
 import app.msime.android.net.NetClient
 import app.msime.android.net.NetFeature
@@ -42,6 +45,7 @@ import app.msime.android.services.voice.CuePlayer
 import app.msime.android.services.voice.MicrophoneRecorder
 import app.msime.android.services.voice.Recorder
 import app.msime.android.services.voice.Scheduler
+import app.msime.android.services.voice.StartVibration
 import app.msime.android.services.voice.TextConverter
 import app.msime.android.services.voice.VoicePhase
 import app.msime.android.services.voice.VoiceProblem
@@ -105,7 +109,9 @@ class VoiceHost(
     )
     private val target = VoiceEditorTarget(editor)
     private val session =
-        VoiceSession(recorder, target, main, scheduler, converter, CuePlayer(scheduler)) { render() }
+        VoiceSession(recorder, target, main, scheduler, converter, CuePlayer(scheduler), ::recordingStarted) {
+            render()
+        }
     private val voice = VoiceInput(
         settings,
         VoiceServices(settings, credentials, client, background, scheduler, local),
@@ -116,6 +122,8 @@ class VoiceHost(
         ::openVoiceSettings,
         { !notices.pending(NetFeature.VOICE) }
     )
+
+    private val startVibration = StartVibration(context)
 
     private val memoryWatch = MemoryPressure(local::memoryTight)
 
@@ -142,8 +150,10 @@ class VoiceHost(
     private var card: VoiceCardView? = null
     private var hint: VoiceHintView? = null
     private var toolbarView: ToolbarView? = null
+    private var micCancel: CancelSlide? = null
     private var button: ImageButton? = null
     private var holding = false
+    private var micDownX = 0f
     private var fromSpace = false
     private var spaceTaken = false
     private var spaceHint = false
@@ -176,6 +186,8 @@ class VoiceHost(
         hintView.onClose = session::cancel
         column.addView(hintView, 1)
         hint = hintView
+        val popup = KeyPopup(root.findViewById(R.id.popup_overlay))
+        micCancel = CancelSlide(root) { popup }
         panel = panelView
         card = cardView
         panelShown = false
@@ -194,9 +206,15 @@ class VoiceHost(
         val press = micPress(mic)
         mic.setOnTouchListener { _, event ->
             when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> press.down(event.rawX, event.rawY)
+                MotionEvent.ACTION_DOWN -> {
+                    micDownX = event.rawX
+                    press.down(event.rawX, event.rawY)
+                }
+
                 MotionEvent.ACTION_MOVE -> press.move(event.rawX, event.rawY)
+
                 MotionEvent.ACTION_UP -> press.up(event.rawX, event.rawY)
+
                 MotionEvent.ACTION_CANCEL -> press.cancel()
             }
             true
@@ -225,6 +243,7 @@ class VoiceHost(
 
     override fun inputViewFinished() {
         hotkeys.reset()
+        micCancel?.finish()
         target.hidden()
         session.keyboardHidden()
         session.dismissStatus()
@@ -235,15 +254,22 @@ class VoiceHost(
     }
 
     override val hearingSpace: Boolean
-        get() = fromSpace && session.state.phase == VoicePhase.RECORDING
+        get() = fromSpace && spaceTaken && session.state.phase != VoicePhase.IDLE
+
+    override var spaceHoldFelt = false
+        private set
 
     override fun holdSpace() {
+        spaceHoldFelt = false
         if (session.state.phase == VoicePhase.RECORDING) return
         fromSpace = true
         spaceHint = true
         heldSpaceTapDue = false
         spaceTaken = voice.spaceHeld()
-        if (spaceTaken) spaceHint = false
+        if (spaceTaken) {
+            spaceHint = false
+            session.hold()
+        }
         render()
     }
 
@@ -253,6 +279,7 @@ class VoiceHost(
         fromSpace = false
         spaceTaken = false
         if (heard) voice.micReleased(if (cancelled) MicZone.CANCEL else MicZone.NONE)
+        session.letGo()
         render()
         heldSpaceTapDue = !taken && !cancelled && spaceHint
         return taken
@@ -308,6 +335,11 @@ class VoiceHost(
         local.close()
     }
 
+    private fun recordingStarted() {
+        startVibration()
+        if (fromSpace) spaceHoldFelt = true
+    }
+
     private fun openVoiceSettings(problem: VoiceProblem) {
         val intent = Intent(context, SettingsActivity::class.java)
             .putExtra(SettingsActivity.EXTRA_PAGE, SettingPage.VOICE.name)
@@ -345,18 +377,33 @@ class VoiceHost(
             override fun holdStarted() {
                 holding = true
                 voice.micHeld()
+                session.hold()
                 render()
             }
 
-            override fun moved(zone: MicZone) = Unit
+            override fun dragged(raised: Float, across: Float) {
+                val pending = session.state.phase != VoicePhase.IDLE
+                val slide = micCancel ?: return
+                if (slide.showing || pending) slide.follow({ popup -> anchorOf(anchor, popup) }, raised, across)
+            }
 
             override fun released(zone: MicZone) {
                 holding = false
-                voice.micReleased(zone)
+                val abandoned = micCancel?.finish() == true
+                voice.micReleased(if (abandoned) MicZone.CANCEL else zone)
+                session.letGo()
                 render()
             }
         }
     )
+
+    private fun anchorOf(view: View, popup: KeyPopup): RectF {
+        val at = IntArray(2)
+        view.getLocationOnScreen(at)
+        val pressed = popup.toOverlayX(micDownX)
+        val top = popup.toOverlayY(at[1].toFloat())
+        return RectF(pressed, top, pressed, top + view.height)
+    }
 
     private fun facts(): EditorFacts {
         val current = info()
@@ -371,7 +418,7 @@ class VoiceHost(
         val state = session.state
         if (state.status == null && !fromSpace) spaceHint = false
         card?.render(state.card)
-        val model = voicePanelModel(state, holding, settings.holdLock) { context.getString(it) }
+        val model = voicePanelModel(state, holding || hearingSpace) { context.getString(it) }
         val beside = spaceHint && state.phase == VoicePhase.IDLE
         hint?.render(model.takeIf { beside })
         val view = panel ?: return
