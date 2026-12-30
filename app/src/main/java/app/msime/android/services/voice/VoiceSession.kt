@@ -47,20 +47,20 @@ class VoiceSession(
     var state = VoiceState()
         private set
 
+    var microphoneFailed = false
+        private set
+
     private var run: Run? = null
     private var cancelStatusTimer: (() -> Unit)? = null
 
     fun start(plan: RecordingPlan) {
         cancel()
-        val current = Run(plan)
+        microphoneFailed = false
+        val current = Run(plan, state.card)
         run = current
         current.recognition = plan.recognizer.open(current.results)
         if (run !== current) return
         current.capture = recorder.start(current.audio)
-        if (current.capture == null) {
-            fail(current, VoiceStatus.Problem(VoiceProblem.CAPTURE_FAILED))
-            return
-        }
         if (plan.startCue) cue(Cue.START)
         if (plan.startVibration) vibrate()
         show(state.copy(phase = VoicePhase.RECORDING, card = null))
@@ -187,6 +187,8 @@ class VoiceSession(
         if (current.captureDone) return
         current.captureDone = true
         if (end == CaptureEnd.FAILED) {
+            microphoneFailed = current.bytes == 0L
+            if (microphoneFailed) show(state.copy(card = current.earlierCard))
             fail(current, VoiceStatus.Problem(VoiceProblem.CAPTURE_FAILED))
             return
         }
@@ -286,7 +288,7 @@ class VoiceSession(
         onChange(next)
     }
 
-    private inner class Run(val plan: RecordingPlan) {
+    private inner class Run(val plan: RecordingPlan, val earlierCard: String?) {
         var capture: Capture? = null
         var recognition: Recognition? = null
         var cancelPolish: (() -> Unit)? = null

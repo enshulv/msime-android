@@ -417,6 +417,10 @@ class VoiceHost(
 
     private fun render() {
         val state = session.state
+        if (spaceTaken && session.microphoneFailed) {
+            spaceTaken = false
+            spaceHint = true
+        }
         if (state.status == null && !fromSpace) spaceHint = false
         card?.render(state.card)
         val model = voicePanelModel(state, holding || hearingSpace) { context.getString(it) }
