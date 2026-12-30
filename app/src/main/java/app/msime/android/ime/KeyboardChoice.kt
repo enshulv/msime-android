@@ -6,6 +6,11 @@ package app.msime.android.ime
 
 import app.msime.android.R
 import app.msime.android.core.MsimeEngine
+import app.msime.android.settings.CustomSchemeChoice
+import app.msime.android.settings.SettingCatalog
+import app.msime.android.settings.SettingControl
+import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.SettingsStore
 
 fun modeName(mode: Int): Int = when (mode) {
     MsimeEngine.MODE_CHINESE -> R.string.mode_chinese
@@ -23,4 +28,27 @@ fun spaceLabel(mode: Int): String = when (mode) {
     MsimeEngine.MODE_CHINESE -> "拼音"
     MsimeEngine.MODE_JAPANESE -> "日本語"
     else -> "English"
+}
+
+fun otherLanguageBadge(mode: Int): String? = when (mode) {
+    MsimeEngine.MODE_CHINESE -> languageBadge(MsimeEngine.MODE_ENGLISH)
+    MsimeEngine.MODE_JAPANESE -> null
+    else -> languageBadge(MsimeEngine.MODE_CHINESE)
+}
+
+fun spaceName(mode: Int, settings: SettingsStore): String {
+    if (mode != MsimeEngine.MODE_CHINESE) return spaceLabel(mode)
+    val option = KeyboardOption.chosen(settings)
+    val scheme = option.scheme ?: return spaceLabel(mode)
+    if (option == KeyboardOption.FULL) return spaceLabel(mode)
+    val family = choiceLabel(SettingKeys.InputSchema.KEY, scheme.stored)
+    if (option != KeyboardOption.SHUANGPIN) return family
+    if (CustomSchemeChoice(settings).customLayout() != null) return family
+    return choiceLabel(SettingKeys.InputShuangpinSchema.KEY, settings.shuangpinScheme())
+}
+
+private fun choiceLabel(key: String, index: Int): String {
+    val control = SettingCatalog.entries.first { it.key == key }.control
+    val labels = (control as SettingControl.Choice).labels
+    return labels.getOrElse(index) { labels.first() }
 }

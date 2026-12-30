@@ -12,6 +12,8 @@ private const val SAME_KEY_QUOTES = "\"'"
 class PairedMarks {
     private val pending = ArrayList<String>()
 
+    val awaiting: Boolean get() = pending.isNotEmpty()
+
     fun opened(closing: String) {
         pending.add(closing)
         if (pending.size > MOST_PENDING) pending.removeAt(0)

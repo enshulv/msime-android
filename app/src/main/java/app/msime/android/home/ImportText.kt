@@ -6,6 +6,7 @@ package app.msime.android.home
 
 import android.content.res.Resources
 import app.msime.android.R
+import app.msime.android.data.TableProblem
 import app.msime.android.data.custom.ImportDetail
 import app.msime.android.data.custom.ImportProblem
 import app.msime.android.data.custom.LayoutErrorCode
@@ -13,6 +14,8 @@ import app.msime.android.data.custom.LayoutErrorCode
 private const val LISTED_LINES = 8
 
 fun Resources.describe(detail: ImportDetail): String = when (detail) {
+    is ImportDetail.CodeTableStored -> codeTableStored(detail)
+
     is ImportDetail.TableStored ->
         getString(R.string.custom_table_stored, detail.characters, detail.skippedLines)
 
@@ -31,6 +34,7 @@ fun Resources.describe(problem: ImportProblem): String = when (problem) {
     ImportProblem.WriteFailed -> getString(R.string.custom_write_failed)
     ImportProblem.LayoutTooLarge -> getString(R.string.custom_layout_too_large)
     ImportProblem.LayoutUnreadable -> getString(R.string.custom_unreadable)
+    is ImportProblem.CodeTable -> getString(codeTableProblem(problem.problem))
     is ImportProblem.NoTableLine -> nothingUsable(problem.badLines, R.string.custom_no_table_line)
     is ImportProblem.NoTranslationLine -> nothingUsable(problem.badLines, R.string.custom_no_translation_line)
     is ImportProblem.Layout -> layoutError(problem.code, problem.args)
@@ -62,6 +66,30 @@ private fun Resources.layoutError(code: LayoutErrorCode, args: List<String>): St
     }
     if (code != LayoutErrorCode.FINALS_MISSING) return getString(text, *args.toTypedArray())
     return getString(text, args.joinToString(getString(R.string.list_separator)))
+}
+
+private fun Resources.codeTableStored(detail: ImportDetail.CodeTableStored): String {
+    val name = getString(WUBI_TABLE_NAMES[detail.version])
+    val skipped = if (detail.skippedLines == 0) {
+        null
+    } else {
+        val count = getString(R.string.wubi_table_stored_skipped, detail.skippedLines)
+        if (detail.badLines.isEmpty()) count else count + "\n" + listed(detail.badLines)
+    }
+    return listOfNotNull(
+        getString(R.string.wubi_table_stored, name, detail.entries),
+        skipped,
+        getString(R.string.wubi_table_stored_choose).takeUnless { detail.inUse }
+    ).joinToString("\n")
+}
+
+private fun codeTableProblem(problem: TableProblem): Int = when (problem) {
+    TableProblem.NOT_UTF8 -> R.string.wubi_table_not_utf8
+    TableProblem.TOO_LARGE -> R.string.wubi_table_too_large
+    TableProblem.NO_ENTRIES -> R.string.wubi_table_empty
+    TableProblem.NOT_A_CODE_TABLE -> R.string.wubi_table_not_a_table
+    TableProblem.UNREADABLE -> R.string.custom_unreadable
+    TableProblem.WRITE_FAILED, TableProblem.NONE -> R.string.custom_write_failed
 }
 
 private fun Resources.nothingUsable(bad: List<Int>, explained: Int): String =

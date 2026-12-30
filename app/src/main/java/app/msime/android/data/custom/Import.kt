@@ -4,6 +4,7 @@
  */
 package app.msime.android.data.custom
 
+import app.msime.android.data.TableProblem
 import java.io.IOException
 import java.io.InputStream
 
@@ -11,6 +12,14 @@ sealed interface ImportDetail {
     data class TableStored(val characters: Int, val skippedLines: Int) : ImportDetail
 
     data class TranslationsStored(val summary: TranslationSummary) : ImportDetail
+
+    data class CodeTableStored(
+        val version: Int,
+        val entries: Int,
+        val skippedLines: Int,
+        val badLines: List<Int>,
+        val inUse: Boolean
+    ) : ImportDetail
 }
 
 sealed interface ImportProblem {
@@ -21,6 +30,8 @@ sealed interface ImportProblem {
     object LayoutUnreadable : ImportProblem
 
     data class NoTableLine(val badLines: List<Int>) : ImportProblem
+
+    data class CodeTable(val problem: TableProblem) : ImportProblem
 
     data class NoTranslationLine(val badLines: List<Int>) : ImportProblem
 

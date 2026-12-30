@@ -40,6 +40,11 @@ functions = ["bind", "rebind"]
 why = "设置页填的密钥"
 
 [[exempt]]
+file = "data/WubiTables"
+functions = ["import"]
+why = "导入使用者自己挑的码表文件，不是在输入框里打的内容"
+
+[[exempt]]
 file = "data/AssetSync"
 functions = ["install"]
 why = "安装包自带的资源"

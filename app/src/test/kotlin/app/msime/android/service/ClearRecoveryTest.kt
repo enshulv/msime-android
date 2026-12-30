@@ -18,6 +18,7 @@ import android.widget.TextView
 import app.msime.android.R
 import app.msime.android.editor.EditorModel
 import app.msime.android.editor.Editors
+import app.msime.android.editor.TextEditorModel
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayouts
 import app.msime.android.keyboard.KeyboardView
@@ -33,6 +34,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
 
 private const val UNDO = "↓ 下滑撤回"
 private const val CLEAR = "↑ 上滑清空"
@@ -584,6 +586,235 @@ class ClearRecoveryTest {
 
         gives(field, finger, left)
         assertTrue(left.length in 1..199)
+    }
+
+    private fun readsOf(harness: ServiceHarness) = harness.traffic.filter { it.startsWith("read ") }
+
+    private fun after(harness: ServiceHarness, call: String) =
+        harness.traffic.drop(harness.traffic.indexOfFirst { it == call } + 1).filter { it.startsWith("read ") }
+
+    private fun releasedAfterSliding(finger: Finger) {
+        finger.down()
+        finger.move(-60f)
+        finger.harness.traffic.clear()
+        finger.up()
+    }
+
+    @Test
+    fun lettingGoReadsAtMostThreeTimesAndNeverAfterTheDelete() {
+        val field = Editors.direct("甲".repeat(30_000))
+        val finger = Finger(ServiceHarness(editor = field))
+
+        releasedAfterSliding(finger)
+
+        assertEquals("", field.text)
+        assertTrue(finger.harness.traffic.toString(), readsOf(finger.harness).size <= 3)
+        assertEquals(emptyList<String>(), after(finger.harness, "write delete"))
+    }
+
+    private fun armed(finger: Finger) {
+        finger.down()
+        finger.move(-60f)
+        finger.hold(1)
+        finger.harness.traffic.clear()
+    }
+
+    @Test
+    fun onceTheTextWasReadWhileTheWindowTurnedRedLettingGoOnlyGlancesAtTheCursor() {
+        val field = Editors.direct("甲".repeat(30_000))
+        val finger = Finger(ServiceHarness(editor = field))
+        armed(finger)
+
+        finger.up()
+
+        assertEquals("", field.text)
+        assertEquals(listOf("read before"), readsOf(finger.harness))
+        finger.recover()
+        assertEquals("甲".repeat(30_000), field.text)
+    }
+
+    @Test
+    fun textTheApplicationAddsAfterTheReadIsReadAgain() {
+        val field = Editors.direct("abcdef")
+        val finger = Finger(ServiceHarness(editor = field))
+        armed(finger)
+        field.connection.commitText("gh", 1)
+        finger.harness.reportCursor()
+
+        finger.up()
+
+        assertEquals("", field.text)
+        finger.recover()
+        assertEquals("abcdefgh", field.text)
+    }
+
+    private fun replace(field: TextEditorModel, text: String) {
+        field.connection.setSelection(0, field.text.length)
+        field.connection.commitText(text, 1)
+    }
+
+    @Test
+    fun aFieldTheApplicationEmptiedBeforeLettingGoIsLeftAloneAndNothingIsOfferedBack() {
+        val field = Editors.direct("abcdef")
+        val finger = Finger(ServiceHarness(editor = field))
+        armed(finger)
+        replace(field, "")
+
+        finger.up()
+        finger.recover()
+
+        assertEquals("", field.text)
+    }
+
+    @Test
+    fun textSwappedUnderTheFingerIsWhatComesBack() {
+        val field = Editors.direct("abcdef")
+        val finger = Finger(ServiceHarness(editor = field))
+        armed(finger)
+        replace(field, "uvwxyz")
+
+        finger.up()
+        assertEquals("", field.text)
+        finger.recover()
+
+        assertEquals("uvwxyz", field.text)
+    }
+
+    @Test
+    fun slidingBackThrowsTheEarlyReadAway() {
+        val field = Editors.direct("abcdef")
+        val finger = Finger(ServiceHarness(editor = field))
+        armed(finger)
+        finger.move(0f)
+        finger.up()
+        assertEquals("abcdef", field.text)
+        replace(field, "ghabcdef")
+
+        finger.clear()
+        finger.recover()
+
+        assertEquals("ghabcdef", field.text)
+    }
+
+    @Test
+    fun theScreenReaderActionReadsNoMoreThanTheGesture() {
+        val field = Editors.direct("abcdef")
+        val finger = Finger(ServiceHarness(editor = field))
+        val clear = finger.actions().single { it.first == "清空" }.second
+        finger.harness.traffic.clear()
+
+        clear()
+
+        assertEquals("", field.text)
+        assertTrue(finger.harness.traffic.toString(), readsOf(finger.harness).size <= 3)
+        assertEquals(emptyList<String>(), after(finger.harness, "write delete"))
+    }
+
+    @Test
+    fun aFieldThatHandsOutItsTextInPiecesIsStillEmptiedAndGivenBackWhole() {
+        val text = "甲".repeat(9000) + "乙".repeat(9000)
+        val field = Editors.direct(text)
+        val harness = ServiceHarness(editor = field)
+        harness.longestRead = 4096
+        val finger = Finger(harness)
+
+        finger.clear()
+        harness.reportCursor()
+        later(2_000)
+
+        assertEquals("", field.text)
+        finger.recover()
+        later(100)
+        assertEquals(text, field.text)
+    }
+
+    @Test
+    fun whatIsTypedRightAfterClearingIsNeverSweptAway() {
+        val field = Editors.direct("甲".repeat(9000))
+        val harness = ServiceHarness(editor = field)
+        harness.longestRead = 4096
+        val finger = Finger(harness)
+        finger.clear()
+
+        harness.press(KeyAction.Direct('1'))
+        later(2_000)
+
+        assertEquals("甲".repeat(9000 - 4096) + "1", field.text)
+        assertEquals(null, ShadowToast.getTextOfLatestToast())
+    }
+
+    @Test
+    fun movingTheCursorBeforeTheFollowUpLeavesTheRestAlone() {
+        val field = Editors.direct("甲".repeat(9000) + "尾")
+        field.select(9000, 9000)
+        val harness = ServiceHarness(editor = field)
+        harness.longestRead = 4096
+        val finger = Finger(harness)
+        finger.clear()
+
+        harness.tapAt(100)
+        later(2_000)
+
+        assertEquals(9000 - 4096 + 1, field.text.length)
+        assertEquals(null, ShadowToast.getTextOfLatestToast())
+    }
+
+    @Test
+    fun anotherFieldBeforeTheFollowUpLeavesTheRestAlone() {
+        val field = Editors.direct("甲".repeat(9000))
+        val harness = ServiceHarness(editor = field)
+        harness.longestRead = 4096
+        val finger = Finger(harness)
+        finger.clear()
+
+        harness.enterField(InputType.TYPE_CLASS_TEXT)
+        later(2_000)
+
+        assertEquals(9000 - 4096, field.text.length)
+    }
+
+    @Test
+    fun aFieldThatIgnoresTheDeleteSaysSoLaterAndOffersNoUndo() {
+        val field = Editors.direct("abcdef")
+        val harness = ServiceHarness(editor = field)
+        harness.ignoresDeletes = true
+        val finger = Finger(harness)
+
+        finger.clear()
+        assertEquals(null, ShadowToast.getTextOfLatestToast())
+        later(2_000)
+
+        assertEquals("没能全部清空", ShadowToast.getTextOfLatestToast())
+        assertEquals("abcdef", field.text)
+        assertTrue(finger.actions().none { it.first == "下滑撤回" })
+    }
+
+    @Test
+    fun puttingTheTextBackDoesNotWaitForTheFieldAfterwards() {
+        val field = Editors.direct("甲".repeat(30_000))
+        val finger = cleared(field)
+        later(100)
+        finger.down()
+        finger.move(50f)
+        finger.harness.traffic.clear()
+
+        finger.up()
+
+        assertEquals("甲".repeat(30_000), field.text)
+        assertTrue(finger.harness.traffic.toString(), readsOf(finger.harness).size <= 3)
+        assertEquals(emptyList<String>(), after(finger.harness, "write commit"))
+    }
+
+    @Test
+    fun clearingAnEmptiedFieldAgainKeepsTheUndo() {
+        val field = Editors.direct("abcdef")
+        val finger = cleared(field)
+        later(100)
+
+        finger.actions().single { it.first == "清空" }.second()
+        finger.recover()
+
+        assertEquals("abcdef", field.text)
     }
 
     private val app get() = RuntimeEnvironment.getApplication()

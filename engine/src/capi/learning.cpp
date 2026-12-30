@@ -17,7 +17,9 @@ int64_t now(const Session &session) {
 }
 
 learning::Shown shown_by(const Session &session) {
-    return {session.candidates(), session.raw(), now(session), session.reading().kana, session.reading().grid_slot};
+    const bool ranked_line = !session.composition().single_characters();
+    return {session.candidates(),        session.raw(), now(session), session.reading().kana,
+            session.reading().grid_slot, ranked_line};
 }
 
 std::string stored_word(Session &session, const std::string &displayed) {
