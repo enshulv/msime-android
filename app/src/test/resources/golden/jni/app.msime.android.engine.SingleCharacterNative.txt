@@ -1,0 +1,3 @@
+offered (J)Z static=true
+show (JZ)Z static=true
+shown (J)Z static=true

@@ -73,10 +73,9 @@ class DocumentPageTest {
     @Test
     fun whereTheHelpCodeTablesComeFromCanBeReadOnTheLicencePage() {
         val shown = words(licencePage().joinToString("\n"))
-        val texts = File("src/main/assets/helpcode").listFiles().orEmpty().filter { it.extension == "md" }
-
-        assertTrue(texts.isNotEmpty())
-        assertEquals(emptyList<String>(), texts.filterNot { words(it.readText()) in shown }.map { it.name })
+        for (scheme in listOf("自然码辅助码", "小鹤辅助码", "首右 2.0 辅助码")) {
+            assertTrue(scheme, words("万象$scheme：amzxyz/rime-wanxiang") in shown)
+        }
     }
 
     @Test

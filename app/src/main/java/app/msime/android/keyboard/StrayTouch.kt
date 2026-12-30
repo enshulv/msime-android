@@ -31,9 +31,6 @@ private const val EDGE_DP = 28f
 private const val PALM_APART_DP = 120f
 private const val PALM_LEAD_MS = 60L
 private const val PALM_DWELL_MS = 80L
-private const val GRAZE_REACH_DP = 50f
-private const val GRAZE_GAP_MS = 40L
-private const val GRAZE_MS = 30L
 private const val TYPING_INSTANT_MS = 100L
 private const val ROLLOVER_MS = 60L
 private const val LARGE = 1.4f
@@ -50,7 +47,6 @@ internal class StrayTouches(private val density: Float) {
     private var samples = 0
     private var pressed: Contact? = null
     private var pressedTarget = TouchTarget.OTHER
-    private var followsLift = false
     private var lifted: Contact? = null
     private var typedAt = LONG_AGO
 
@@ -83,7 +79,6 @@ internal class StrayTouches(private val density: Float) {
     }
 
     fun press(touch: Contact, target: TouchTarget) {
-        followsLift = lifted?.let { justLifted(touch, GRAZE_GAP_MS) && apart(touch, it) <= dp(GRAZE_REACH_DP) } == true
         pressed = touch
         pressedTarget = target
         if (target == TouchTarget.TYPING) typedAt = touch.time
@@ -96,11 +91,6 @@ internal class StrayTouches(private val density: Float) {
 
     fun lift(touch: Contact) {
         lifted = touch
-    }
-
-    fun grazed(upTime: Long): Boolean {
-        val touch = pressed ?: return false
-        return followsLift && upTime - touch.time < GRAZE_MS
     }
 
     fun withhold(pointer: Int, touch: Contact) {

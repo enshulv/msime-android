@@ -11,6 +11,7 @@ enum class ToolbarTool(val id: String, val title: Int) {
     TRAD("trad", R.string.tool_traditional),
     CLIPBOARD("clipboard", R.string.tool_clipboard),
     EMOJI("emoji", R.string.tool_emoji),
+    PHRASES("phrases", R.string.tool_phrases),
     SYMBOLS("symbols", R.string.tool_symbols),
     PUNCT("punct", R.string.tool_punctuation),
     WIDTH("width", R.string.tool_width),
