@@ -8,6 +8,7 @@
 |---|---|
 | `touches.py` | 从题目（拼音和想要的字）生成落点，给引擎评分和设备放键用 |
 | `score.py` | 把落点喂给宿主编译的引擎，按档报首选正确、前三正确、单键耗时 |
+| `kept.py` | 改引擎纠错后查打对的句子没有被改坏：混打简拼与整句打全两组，每份发行词库各比一次 |
 | `device.py` | 把落点放到设备上当前的输入法，读回编辑框，报首选正确 |
 | `scenarios.py` | 生成一套场景：各键盘的基本场景、操作场景、注入场景 |
 | `longrun.py` | 长剧本：一个有固定偏向的人连打几千到几万键，途中处境变化 |
@@ -57,6 +58,17 @@ python3 tests/typing/score.py touches.json --repo <另一棵源码树> --against
 ```
 
 后一条命令照常出表，再列出首选由错变对和由对变错的句子。两次必须用同一份 `touches.json`，否则拒绝对照。
+
+### 打对的句子不许变错
+
+改整句纠错、换键或补字母之后跑一遍。`--before` 是改动前的源码树，`--assets` 给发行用的每一份词库（随包一份、发行版一份），只给一份时脚本报错，确实只有一份时加 `--one-dictionary`。
+
+```bash
+python3 tests/typing/kept.py --before <改动前的源码树> \
+    --assets app/src/main/assets --assets <另一棵树>/app/src/main/assets
+```
+
+两组题目各按四档落点散布放键（0 是全部点在键中心）：`mixed.tsv` 是整句里夹简拼的打法，打全的句子取自 `sentences.tsv` 与 `phrases-zh.tsv`。任何一句由对变错就逐句列出并以 1 退出。
 
 ### 在设备上放键
 
