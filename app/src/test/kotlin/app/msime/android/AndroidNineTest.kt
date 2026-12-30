@@ -45,7 +45,7 @@ class AndroidNineTest {
     fun theHomeAndSettingsScreensOpen() {
         selectThisKeyboard()
         val home = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
-        assertTrue("设置" in home.screen())
+        assertTrue("周末看树" in home.screen())
 
         val settings = Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
         assertTrue(settings.screen().isNotEmpty())

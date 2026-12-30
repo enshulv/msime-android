@@ -16,6 +16,7 @@ import android.graphics.Typeface
 import android.os.Build
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.graphics.ColorUtils
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.choose
@@ -25,8 +26,9 @@ import app.msime.android.skin.Look
 import app.msime.android.skin.SkinChoice
 import app.msime.android.skin.SkinDesign
 import app.msime.android.skin.ThemeColors
+import com.google.android.material.color.ColorResourcesOverride
 import com.google.android.material.color.DynamicColors
-import com.google.android.material.color.DynamicColorsOptions
+import com.google.android.material.color.MaterialColorUtilitiesHelper
 import com.google.android.material.color.utilities.DynamicScheme
 import com.google.android.material.color.utilities.Hct
 import com.google.android.material.color.utilities.MaterialDynamicColors
@@ -320,43 +322,48 @@ object ThemeManager {
         val s = scheme(context)
         val m = MaterialDynamicColors()
         val dark = isDark(context)
-        val n = s.neutralPalette
-        val nv = s.neutralVariantPalette
-        val p = s.primaryPalette
         val pal = Palette()
-        pal.backgroundColor = n.tone(if (dark) 12 else 93)
-        pal.barColor = n.tone(if (dark) 12 else 93)
-        pal.keyboardColor = n.tone(if (dark) 12 else 93)
-        pal.keyBackground = if (dark) n.tone(17) else n.tone(100)
-        pal.keyText = if (dark) n.tone(90) else n.tone(10)
-        pal.candidateText = if (dark) n.tone(90) else n.tone(10)
-        pal.candidateLabel = if (dark) n.tone(80) else n.tone(30)
-        pal.candidateComment = if (dark) nv.tone(80) else nv.tone(30)
-        pal.altKeyBackground = if (dark) p.tone(25) else p.tone(90)
-        pal.altKeyText = if (dark) n.tone(90) else n.tone(10)
-        pal.accentKeyBackground = if (dark) p.tone(30) else p.tone(90)
-        pal.accentKeyText = if (dark) n.tone(90) else n.tone(10)
+        val panel = if (dark) 0xFF1E1F25.toInt() else 0xFFEEEDF4.toInt()
+        val key = if (dark) 0xFF38393F.toInt() else 0xFFFFFFFF.toInt()
+        val keyPressed = if (dark) 0xFF404659.toInt() else 0xFFDCE2F9.toInt()
+        val fn = if (dark) 0xFF404659.toInt() else 0xFFDCE2F9.toInt()
+        val fnPressed = if (dark) 0xFF4F5670.toInt() else 0xFFC7D0F0.toInt()
+        val text = if (dark) 0xFFE2E2E9.toInt() else 0xFF1A1B20.toInt()
+        val sub = if (dark) 0xFFC5C6D0.toInt() else 0xFF44464F.toInt()
+        val divider = if (dark) 0xFF44464F.toInt() else 0xFFC4C7C5.toInt()
+        pal.backgroundColor = panel
+        pal.barColor = panel
+        pal.keyboardColor = panel
+        pal.keyBackground = key
+        pal.keyText = text
+        pal.candidateText = text
+        pal.candidateLabel = sub
+        pal.candidateComment = sub
+        pal.altKeyBackground = fn
+        pal.altKeyText = text
+        pal.accentKeyBackground = fn
+        pal.accentKeyText = text
         pal.keyPressHighlight = if (dark) 0x33FFFFFF else 0x1F000000
         pal.keyShadow = 0x00000000
-        pal.popupBackground = if (dark) n.tone(22) else n.tone(98)
-        pal.popupText = if (dark) n.tone(90) else n.tone(10)
-        pal.spaceBar = if (dark) n.tone(17) else n.tone(100)
-        pal.divider = if (dark) nv.tone(30) else nv.tone(80)
-        pal.clipboardEntry = if (dark) n.tone(17) else n.tone(100)
+        pal.popupBackground = if (dark) 0xFF2B2D35.toInt() else 0xFFFFFFFF.toInt()
+        pal.popupText = text
+        pal.spaceBar = key
+        pal.divider = divider
+        pal.clipboardEntry = key
         pal.activeBackground = m.primary().getArgb(s)
         pal.activeForeground = m.onPrimary().getArgb(s)
-        pal.keyBorderColor = pal.divider
-
-        pal.panelBg = pal.keyboardColor
-        pal.key = pal.keyBackground
-        pal.keyPressed = if (dark) p.tone(30) else p.tone(90)
-        pal.fn = pal.altKeyBackground
-        pal.fnPressed = if (dark) p.tone(35) else p.tone(80)
-        pal.text = pal.keyText
-        pal.hint = pal.candidateComment
-        pal.icon = pal.keyText
+        pal.keyBorderColor = divider
+        pal.panelBg = panel
+        pal.key = key
+        pal.keyPressed = keyPressed
+        pal.fn = fn
+        pal.fnPressed = fnPressed
+        pal.text = text
+        pal.hint = sub
+        pal.icon = text
         return pal
     }
+
 
     internal fun builtin(id: String): Palette? = BuiltInTheme.of(id)?.let(::painted)
 
@@ -402,25 +409,26 @@ object ThemeManager {
 
         p.panelBg = p.keyboardColor
         p.key = p.keyBackground
-        p.keyPressed = p.altKeyBackground
+        p.keyPressed = ColorUtils.compositeColors(p.keyPressHighlight, p.keyBackground)
         p.fn = p.altKeyBackground
-        p.fnPressed = p.accentKeyBackground
+        p.fnPressed = ColorUtils.compositeColors(p.keyPressHighlight, p.altKeyBackground)
         p.text = p.keyText
         p.hint = p.candidateComment
         p.icon = p.keyText
         return p
     }
 
+
     fun activityStyle(context: Context): String = "${nightModeOfSettingsPages(context)} ${seed(context)}"
 
+    @Suppress("RestrictedApi")
     fun applyToActivity(activity: Activity) {
         (activity as? AppCompatActivity)?.delegate?.localNightMode = nightModeOfSettingsPages(activity)
         if (Build.VERSION.SDK_INT >= 31) {
             try {
-                val options = DynamicColorsOptions.Builder()
-                    .setContentBasedSource(seed(activity))
-                    .build()
-                DynamicColors.applyToActivityIfAvailable(activity, options)
+                val scheme = scheme(activity)
+                val values = MaterialColorUtilitiesHelper.createColorResourcesIdsToColorValues(scheme)
+                ColorResourcesOverride.getInstance()?.applyIfPossible(activity, values)
             } catch (ignored: Throwable) {
             }
         }

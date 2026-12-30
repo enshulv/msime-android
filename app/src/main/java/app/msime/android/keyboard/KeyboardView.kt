@@ -105,6 +105,7 @@ class KeyboardView : View {
     private var iconSearch: Drawable? = null
     private var iconArrow: Drawable? = null
     private var iconGlobe: Drawable? = null
+    private var iconMood: Drawable? = null
 
     private var enterIcon = "enter"
     private var enterIsSearch = false
@@ -292,6 +293,7 @@ class KeyboardView : View {
         iconSearch = ContextCompat.getDrawable(context, R.drawable.ic_material_search)
         iconArrow = ContextCompat.getDrawable(context, R.drawable.ic_material_arrow_forward)
         iconGlobe = ContextCompat.getDrawable(context, R.drawable.ic_material_language)
+        iconMood = ContextCompat.getDrawable(context, R.drawable.ic_material_mood)
     }
 
     private fun loadFonts(context: Context) {
@@ -367,11 +369,11 @@ class KeyboardView : View {
         val pal = ThemeManager.keyboardPalette(context)
         colorBg = pal.keyboardColor
         colorKey = pal.keyBackground
-        colorKeyPressed = ColorUtils.compositeColors(pal.keyPressHighlight, pal.keyBackground)
+        colorKeyPressed = pal.keyPressed
         colorFn = pal.altKeyBackground
-        colorFnPressed = ColorUtils.compositeColors(pal.keyPressHighlight, pal.altKeyBackground)
+        colorFnPressed = pal.fnPressed
         colorAccent = pal.accentKeyBackground
-        colorAccentPressed = ColorUtils.compositeColors(pal.keyPressHighlight, pal.accentKeyBackground)
+        colorAccentPressed = pal.fnPressed
         colorOnAccent = pal.accentKeyText
         colorAction = pal.activeBackground
         colorActionPressed = ColorUtils.compositeColors(pal.keyPressHighlight, pal.activeBackground)
@@ -384,7 +386,7 @@ class KeyboardView : View {
         colorIcon = pal.keyText
         colorKeyShadow = borderColour(pal)
         colorSpace = pal.spaceBar
-        colorSpacePressed = ColorUtils.compositeColors(pal.keyPressHighlight, pal.spaceBar)
+        colorSpacePressed = pal.keyPressed
         subPaint.color = colorSub
     }
 
@@ -704,7 +706,10 @@ class KeyboardView : View {
             held = !layout.bubbles && key === pressedKey
         )
         if (skin == null) drawFace(canvas, key, drawRect)
-        if (isSpace) return
+        if (isSpace) {
+            if (skin == null && showsSpaceLabel()) drawCentred(canvas, languageLabel, drawRect, colorText, 13f)
+            return
+        }
         val functionText = skinned?.ink ?: colorFnText
         val textColor = skinned?.ink ?: if (circle || isEnter) {
             colorOnAccent
@@ -732,7 +737,7 @@ class KeyboardView : View {
             drawCentred(canvas, context.getString(word), drawRect, ink, ENTER_WORD_SP)
             return
         }
-        if (key.icon.isNotEmpty() && !circle && !namesLanguage(key)) {
+        if (key.icon.isNotEmpty() && !circle && (!namesLanguage(key) || key.icon == "globe")) {
             val icon = if (isEnter) shownEnter() else key.icon
             val iconColor = skinned?.ink ?: if (circle || isEnter) {
                 colorOnAccent
@@ -742,6 +747,10 @@ class KeyboardView : View {
                 colorIcon
             }
             drawIcon(canvas, icon, drawRect, iconColor)
+            return
+        }
+        if (skin == null && showsMoodComma(key)) {
+            drawMoodComma(canvas, drawRect, textColor)
             return
         }
         textPaint.color = textColor
@@ -798,6 +807,38 @@ class KeyboardView : View {
             val fm = textPaint.fontMetrics
             drawLabel(canvas, label, cx, cy - (fm.ascent + fm.descent) / 2f, textPaint)
         }
+    }
+
+    private fun showsSpaceLabel(): Boolean = when (layout) {
+        KeyboardLayout.NUMBER_GRID, KeyboardLayout.NUMBER_PAGE, KeyboardLayout.NUMBERS,
+        KeyboardLayout.DATE_TIME, KeyboardLayout.FIELD_NUMBER, KeyboardLayout.FIELD_PHONE,
+        KeyboardLayout.FIELD_DATETIME -> false
+        else -> true
+    }
+
+    private fun showsMoodComma(key: KeyboardLayouts.Key): Boolean =
+        key.action == KeyAction.Punctuation(',') && key.label == "，" && key.function
+
+    private fun drawMoodComma(canvas: Canvas, rect: RectF, ink: Int) {
+        val cx = rect.centerX()
+        val size = dp(18f)
+        val top = rect.top + dp(9f)
+        iconMood?.let {
+            it.setTint(ink)
+            it.setBounds(
+                Math.round(cx - size / 2f),
+                Math.round(top),
+                Math.round(cx + size / 2f),
+                Math.round(top + size)
+            )
+            it.draw(canvas)
+        }
+        textPaint.color = ink
+        textPaint.typeface = regularTypeface
+        textPaint.textSize = sp(18f)
+        val fm = textPaint.fontMetrics
+        val cy = rect.top + dp(33f)
+        drawLabel(canvas, "，", cx, cy - (fm.ascent + fm.descent) / 2f, textPaint)
     }
 
     private fun drawCentred(canvas: Canvas, label: String, rect: RectF, ink: Int, size: Float) {
@@ -1567,7 +1608,7 @@ class KeyboardView : View {
     }
 
     companion object {
-        private const val LETTER_SP = 23.5f
+        private const val LETTER_SP = 26f
         private const val HINTED_LETTER_SP = 22f
         private const val MARK_SP = 24f
         private const val ASCII_END = 128

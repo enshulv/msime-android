@@ -5,6 +5,7 @@
 package app.msime.android.home
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.net.Uri
@@ -18,6 +19,7 @@ import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import app.msime.android.R
+import app.msime.android.community.CommunityActivity
 import app.msime.android.data.dataExecutor
 import app.msime.android.settings.LocalizedCatalog
 import app.msime.android.settings.SettingControl
@@ -140,6 +142,11 @@ class SkinsActivity : AppCompatActivity() {
         rows.addView(
             Ui.row(this, 0, getString(R.string.skins_import), getString(R.string.skins_import_summary), null) {
                 opener.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
+            }
+        )
+        rows.addView(
+            Ui.row(this, 0, getString(R.string.home_community), null, Ui.chevron(this)) {
+                startActivity(Intent(this, CommunityActivity::class.java))
             }
         )
     }

@@ -54,7 +54,7 @@ class SpaceNameServiceTest {
 
     private fun assertBlankSpaceIsSpoken(expected: String, harness: ServiceHarness) {
         val words = harness.words()
-        assertFalse("$expected in $words", expected in words)
+        assertTrue("$expected in $words", expected in words)
         assertFalse("空格 in $words", "空格" in words)
         val spoken = harness.spoken()
         assertTrue("$expected in $spoken", spoken.any { expected in it })
@@ -106,7 +106,7 @@ class SpaceNameServiceTest {
     }
 
     @Test
-    fun theNineKeySpaceIsBlank() {
+    fun theNineKeySpaceShowsItsLabel() {
         SettingsStore(application).setKeyboardType(SettingsStore.KEYBOARD_9)
         assertBlankSpaceIsSpoken("拼音", typing(0))
     }

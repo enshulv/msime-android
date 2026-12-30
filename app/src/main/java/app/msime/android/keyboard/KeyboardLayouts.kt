@@ -174,6 +174,25 @@ object KeyboardLayouts {
         val last = rows.lastOrNull() ?: return rows
         val symbols = last.firstOrNull { it.action == KeyAction.Symbols } ?: return rows
         val digits = last.firstOrNull { it.action == KeyAction.NumberGrid } ?: return rows
+        val space = last.firstOrNull { it.action == KeyAction.Space }
+        val comma = last.firstOrNull { it.action == KeyAction.Punctuation(',') }
+        val period = last.firstOrNull { it.action == KeyAction.Punctuation('.') }
+        val globe = last.firstOrNull { it.action == KeyAction.Language }
+        val enter = last.firstOrNull { it.action == KeyAction.Enter }
+        if (comma != null && period != null && globe != null && enter != null && space != null) {
+            val edge = 55f / 35f
+            val total = last.sumOf { it.weight.toDouble() }.toFloat()
+            val spaceWeight = total - edge * 2 - 3f
+            val joined = listOf(
+                Key("?123", "", KeyAction.NumberPage, edge, true, "circle"),
+                Key(comma.label, comma.subLabel, comma.action, 1f, comma.function, comma.icon),
+                Key.icon("globe", KeyAction.Language, 1f, globe.function),
+                Key(space.label, space.subLabel, space.action, spaceWeight, space.function, space.icon),
+                Key(period.label, period.subLabel, period.action, 1f, period.function, period.icon),
+                Key.icon("enter", KeyAction.Enter, edge, enter.function)
+            )
+            return rows.dropLast(1) + listOf(joined)
+        }
         val freed = symbols.weight + digits.weight - COMBINED_WEIGHT
         val joined = last.mapNotNull { key ->
             when (key.action) {

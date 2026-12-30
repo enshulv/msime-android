@@ -51,14 +51,16 @@ class ToolbarServiceTest {
         toolbar().all().mapNotNull { it.contentDescription?.toString() }
 
     @Test
-    fun theShippedToolbarHasFourToolsThenTheMicrophoneAndTheFold() {
-        val shipped = listOf("功能菜单", "剪贴板", "表情", "常用语", "简繁，简体", "语音输入", "收起键盘")
+    fun theShippedToolbarStartsWithEmojiAndEndsWithMoreAndTheMicrophone() {
+        val shipped = listOf("表情", "设置", "剪贴板", "功能菜单", "语音输入")
         assertEquals(shipped, ServiceHarness().buttons())
     }
 
     @Test
     fun thePhrasesButtonOpensThePhrases() {
         val harness = ServiceHarness()
+        settingsPreferences().edit().putString("android.toolbar_tools", "phrases").commit()
+        harness.restart()
         harness.layOut()
         harness.button("常用语").performClick()
         val shown = harness.root().all().filterIsInstance<TextView>().map { it.text.toString() }
@@ -70,7 +72,7 @@ class ToolbarServiceTest {
         val harness = ServiceHarness()
         settingsPreferences().edit().putString("android.toolbar_tools", "hide,width").commit()
         harness.restart()
-        assertEquals(listOf("功能菜单", "收起键盘", "全半角，半角", "语音输入"), harness.buttons())
+        assertEquals(listOf("表情", "收起键盘", "全半角，半角", "功能菜单", "语音输入"), harness.buttons())
     }
 
     @Test
@@ -107,11 +109,11 @@ class ToolbarServiceTest {
         settingsPreferences().edit().putInt("android.candidate_bar_height", 150).commit()
         val harness = ServiceHarness()
         harness.layOut()
-        assertEquals(88, harness.root().findViewById<View>(R.id.top_area).height)
+        assertEquals(100, harness.root().findViewById<View>(R.id.top_area).height)
         harness.type("ni")
         harness.layOut()
-        assertEquals(66, harness.root().findViewById<View>(R.id.top_strip).height)
-        assertEquals(88, harness.root().findViewById<View>(R.id.top_area).height)
+        assertEquals(78, harness.root().findViewById<View>(R.id.top_strip).height)
+        assertEquals(100, harness.root().findViewById<View>(R.id.top_area).height)
     }
 
     @Test

@@ -15,7 +15,7 @@ import android.graphics.drawable.Drawable
 import android.view.animation.DecelerateInterpolator
 import app.msime.android.theme.Ui
 
-private const val SIZE_DP = 24f
+private const val SIZE_DP = 22f
 private const val SWAP_MILLIS = 140L
 private const val SWAP_FROM_SCALE = 0.6f
 private const val GLYPH_SHARE = 0.8f

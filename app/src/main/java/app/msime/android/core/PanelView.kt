@@ -193,7 +193,7 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         colorBg = pal.keyboardColor
         colorText = pal.candidateText
         colorDivider = pal.divider
-        colorTabInactive = (colorText and 0x00FFFFFF) or 0xCC000000.toInt()
+        colorTabInactive = pal.candidateComment
         val themed = ThemeManager.keyboardSkin(context) == null
         colorKey = if (themed) FunctionFace.of(pal.altKeyBackground, pal) else pal.altKeyBackground
         colorKeyText = if (themed) FunctionFace.ink(colorKey, pal) else pal.altKeyText
@@ -252,9 +252,14 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         for (i in tabViews.indices) {
             val tab = tabViews[i]
             val marked = selected?.takeIf { i == selectedTab }
-            tab.setTextColor(marked?.second ?: if (i == selectedTab) colorText else colorTabInactive)
-            tab.typeface = if (i == selectedTab) medium else regular
-            tab.background = marked?.let { pill(it.first, dp(8f)) }
+            val chosen = i == selectedTab
+            tab.setTextColor(marked?.second ?: if (chosen) colorKeyText else colorTabInactive)
+            tab.typeface = if (chosen) medium else regular
+            tab.background = when {
+                marked != null -> pill(marked.first, dp(17f))
+                chosen -> pill(colorKey, dp(17f))
+                else -> null
+            }
         }
     }
 

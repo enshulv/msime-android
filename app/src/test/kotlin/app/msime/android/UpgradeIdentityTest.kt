@@ -93,7 +93,7 @@ class UpgradeIdentityTest {
         val declared = launchers(PackageManager.MATCH_DISABLED_COMPONENTS)
 
         assertEquals(RELEASED_ALIASES.toSet(), declared.map { it.name }.toSet())
-        assertEquals(setOf("app.msime.android.home.HomeActivity"), declared.map { it.targetActivity }.toSet())
+        assertEquals(setOf("app.msime.android.settings.SettingsActivity"), declared.map { it.targetActivity }.toSet())
         assertEquals(listOf("app.msime.android.MainActivityClassic"), launchers(0).map { it.name })
     }
 
@@ -110,7 +110,7 @@ class UpgradeIdentityTest {
 
     @Test
     fun aDisabledHomeScreenIsRestoredAfterTheUpgrade() {
-        val home = "app.msime.android.home.HomeActivity"
+        val home = "app.msime.android.settings.SettingsActivity"
         setState(home, PackageManager.COMPONENT_ENABLED_STATE_DISABLED)
 
         PackageReplacedReceiver().onReceive(context, Intent(Intent.ACTION_MY_PACKAGE_REPLACED))
@@ -123,7 +123,7 @@ class UpgradeIdentityTest {
 
     @Test
     fun otherBroadcastsChangeNothing() {
-        val home = "app.msime.android.home.HomeActivity"
+        val home = "app.msime.android.settings.SettingsActivity"
         setState(home, PackageManager.COMPONENT_ENABLED_STATE_DISABLED)
 
         PackageReplacedReceiver().onReceive(context, Intent(Intent.ACTION_BOOT_COMPLETED))

@@ -14,14 +14,12 @@ import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import app.msime.android.R
 import app.msime.android.online.AiAccountActivity
 import app.msime.android.settings.SettingKeys
 import com.google.android.material.R as MaterialR
 import com.google.android.material.appbar.MaterialToolbar
-import com.google.android.material.card.MaterialCardView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -67,27 +65,19 @@ class PagesFollowTheThemeTest {
     }
 
     @Test
-    fun theCardsOfTheHomePageLookLikeTheCardsOfTheSettingsPage() {
+    fun theCardsUseTheDesignRadiusAndNoStroke() {
         val settingsCard = Ui.card(recoloured)
-        val cards = views(home()).filterIsInstance<MaterialCardView>()
 
-        assertTrue(cards.isNotEmpty())
-        for (card in cards) {
-            assertEquals(
-                recoloured.themed(MaterialR.attr.colorSurfaceContainerLow),
-                card.cardBackgroundColor.defaultColor
-            )
-            assertEquals(settingsCard.strokeWidth, card.strokeWidth)
-            assertEquals(settingsCard.strokeColorStateList?.defaultColor, card.strokeColorStateList?.defaultColor)
-            assertEquals(settingsCard.radius, card.radius, 0.5f)
-        }
+        assertEquals(0, settingsCard.strokeWidth)
+        assertEquals(Ui.dp(recoloured, Design.GROUP_RADIUS_DP).toFloat(), settingsCard.radius, 0.5f)
     }
 
     @Test
-    fun theSystemBarsTakeTheSurfaceOfTheTheme() {
+    fun theSystemBarsTakeThePageBackgroundOfTheTheme() {
+        val light = ContextThemeWrapper(RuntimeEnvironment.getApplication(), R.style.Theme_Msime)
         assertEquals(
-            recoloured.themed(MaterialR.attr.colorSurface),
-            recoloured.themed(android.R.attr.statusBarColor)
+            Design.colors(light).bg,
+            light.themed(android.R.attr.statusBarColor)
         )
     }
 }

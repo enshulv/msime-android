@@ -41,8 +41,8 @@ class KeyFaceFontScaleTest {
 
     @Test
     fun keyFacesStopGrowingBeforeTheyFillTheKey() {
-        assertEquals(23.5f, sizes(1f).getValue("w"), 0.1f)
-        assertEquals(25.85f, sizes(1.3f).getValue("w"), 0.1f)
-        assertEquals(25.85f, sizes(2f).getValue("w"), 0.1f)
+        assertEquals(26f, sizes(1f).getValue("w"), 0.1f)
+        assertEquals(28.6f, sizes(1.3f).getValue("w"), 0.1f)
+        assertEquals(28.6f, sizes(2f).getValue("w"), 0.1f)
     }
 }

@@ -13,7 +13,6 @@ import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.InsetDrawable
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
@@ -66,10 +65,15 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
 
     private var colorBg = 0
     private var colorEntry = 0
+    private var colorCard = 0
+    private var colorPinned = 0
+    private var colorOnPinned = 0
     private var colorText = 0
     private var colorHint = 0
     private var colorAccent = 0
     private var colorOnAccent = 0
+    private var colorKey = 0
+    private var colorKeyText = 0
     private var regular: Typeface = Typeface.DEFAULT
     private var medium: Typeface = Typeface.DEFAULT_BOLD
 
@@ -208,11 +212,16 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
     private fun applyColors() {
         val palette = ThemeManager.keyboardPalette(context)
         colorBg = palette.keyboardColor
-        colorEntry = palette.clipboardEntry
+        colorEntry = palette.keyBackground
+        colorCard = palette.keyBackground
+        colorPinned = palette.primaryContainer
+        colorOnPinned = palette.onPrimaryContainer
         colorText = palette.keyText
         colorHint = palette.candidateComment
         colorAccent = palette.activeBackground
         colorOnAccent = palette.activeForeground
+        colorKey = palette.altKeyBackground
+        colorKeyText = palette.altKeyText
         regular = ThemeManager.keyboardTypeface(context, false)
         medium = ThemeManager.keyboardTypeface(context, true)
 
@@ -222,7 +231,7 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
             view.setTextColor(colorText)
             view.typeface = medium
         }
-        segments.background = pill(colorEntry, TOUCH / 2f)
+        segments.background = null
         noticeView.setTextColor(colorHint)
         noticeView.typeface = regular
         turnOnView.setTextColor(colorOnAccent)
@@ -265,9 +274,9 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
         for ((tab, view) in segmentViews) {
             val chosen = tab == page.tab
             view.isSelected = chosen
-            view.setTextColor(if (chosen) colorOnAccent else colorText)
+            view.setTextColor(if (chosen) colorKeyText else colorHint)
             view.typeface = if (chosen) medium else regular
-            view.background = if (chosen) InsetDrawable(pill(colorAccent, TOUCH / 2f), dp(4f)) else null
+            view.background = if (chosen) pill(colorEntry, 17f) else null
             view.setPadding(dp(SEGMENT_SIDE), 0, dp(SEGMENT_SIDE), 0)
         }
     }
@@ -290,18 +299,18 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
     private fun row(card: Card, selecting: Boolean): View {
         val row = LinearLayout(context)
         row.gravity = Gravity.CENTER_VERTICAL
-        row.background = face(card.selected)
+        row.background = face(card.pinned, card.selected)
 
         val body = TextView(context)
         body.text = if (card.pinned) context.getString(R.string.clipboard_pinned, card.text) else card.text
-        body.setTextColor(colorText)
+        body.setTextColor(if (card.pinned) colorOnPinned else colorText)
         body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
         body.typeface = regular
         body.maxLines = 2
         body.ellipsize = TextUtils.TruncateAt.END
         body.gravity = Gravity.CENTER_VERTICAL
         body.minHeight = dp(CARD_HEIGHT)
-        body.setPadding(dp(12f), dp(8f), if (selecting) dp(12f) else 0, dp(8f))
+        body.setPadding(dp(13f), dp(10f), if (selecting) dp(13f) else 0, dp(10f))
         body.isSelected = card.selected
         body.setOnClickListener { listener?.onCardTap(card.text) }
         body.setOnLongClickListener {
@@ -322,12 +331,12 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
         return row
     }
 
-    private fun face(selected: Boolean): Drawable = pill(colorEntry, 10f).apply {
+    private fun face(pinned: Boolean, selected: Boolean): Drawable = pill(if (pinned) colorPinned else colorCard, 16f).apply {
         if (selected) setStroke(dp(2f), colorAccent)
     }
 
     private fun cardPlace() = LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        .apply { setMargins(0, dp(3f), 0, dp(3f)) }
+        .apply { setMargins(dp(2f), dp(4f), dp(2f), dp(4f)) }
 
     private fun pill(color: Int, radius: Float) = GradientDrawable().apply {
         setColor(color)
@@ -350,7 +359,7 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
     private fun dp(value: Int): Int = dp(value.toFloat())
 
     private companion object {
-        const val HEADER_HEIGHT = 48f
+        const val HEADER_HEIGHT = 52f
         const val HEADER_SP = 14f
         const val TOUCH = 44
         const val SEGMENT_SIDE = 14f

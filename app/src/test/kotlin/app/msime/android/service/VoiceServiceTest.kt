@@ -78,7 +78,7 @@ class VoiceServiceTest {
         settingsPreferences().edit().putString("android.toolbar_tools", "hide,width").commit()
         keyboard.service.onStartInputView(keyboard.service.currentInputEditorInfo, false)
         val names = keyboard.buttons().map { it.contentDescription.toString() }
-        assertEquals(4, names.size)
+        assertEquals(5, names.size)
         assertEquals(application.getString(R.string.voice_mic), names.last())
         assertTrue(keyboard.microphoneShown())
     }

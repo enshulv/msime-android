@@ -20,7 +20,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 private const val WIDTH = 390
-private const val STRIP = 44
+private const val STRIP = 52
 private const val SPELLING = 22
 
 private val LONG = "测".repeat(60)
@@ -71,7 +71,7 @@ class CandidateBarGeometryTest {
     }
 
     @Test
-    fun theSpellingAndTheCandidatesTogetherTakeSixtySixDp() {
+    fun theSpellingAndTheCandidatesTogetherTakeSeventyFourDp() {
         assertEquals(STRIP, TopRowHeight.pixels(100, 848, 1f))
         assertEquals(SPELLING, PreeditChip.ROW_DP.toInt())
     }
@@ -136,6 +136,6 @@ class CandidateBarGeometryTest {
         assertEquals(word.left - 12.5f, box.left, 1f)
         assertEquals(word.left + word.width + 12.5f, box.right, 1f)
         assertEquals(33f, box.height(), 1f)
-        assertTrue("$box", box.top >= 0f && STRIP - box.bottom in 8f..11f)
+        assertTrue("$box", box.top >= 0f && STRIP - box.bottom in 13f..14f)
     }
 }

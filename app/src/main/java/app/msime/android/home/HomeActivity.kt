@@ -5,23 +5,29 @@
  */
 package app.msime.android.home
 
+import android.content.Context
 import android.content.Intent
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.ColorFilter
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.InputMethodManager
+import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import androidx.core.content.ContextCompat
 import app.msime.android.R
-import app.msime.android.community.CommunityActivity
-import app.msime.android.dictionary.DictionaryActivity
 import app.msime.android.settings.HomeHints
-import app.msime.android.settings.SettingPage
-import app.msime.android.settings.SettingsActivity
 import app.msime.android.settings.ui.RestylingActivity
 import app.msime.android.settings.ui.TraditionalDisplay
-import app.msime.android.theme.Ui
+import app.msime.android.theme.Design
+import app.msime.android.theme.DesignColors
 import com.google.android.material.appbar.MaterialToolbar
-import com.google.android.material.button.MaterialButton
+import kotlin.math.roundToInt
 
 private const val STATE_AWAITING_ENABLE = "awaiting_enable"
 
@@ -34,7 +40,6 @@ class HomeActivity : RestylingActivity() {
     private val lookAgain = Runnable { refresh() }
     private var shown: SetupState? = null
     private var awaitingEnable = false
-    private var watching: AutoCloseable? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,15 +48,35 @@ class HomeActivity : RestylingActivity() {
         notices = findViewById(R.id.home_notices)
         legacy = findViewById(R.id.home_legacy)
         setupLegacy = findViewById(R.id.setup_legacy)
-        findViewById<MaterialToolbar>(R.id.toolbar).setTitle(R.string.app_name)
-        findViewById<MaterialButton>(R.id.setup_button).setOnClickListener { advanceSetup() }
-        findViewById<View>(R.id.swipe_hint_close).setOnClickListener { hints.swipeHintDone() }
-        addPages(findViewById(R.id.home_rows))
+        val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
+        val colors = Design.colors(this)
+        if (colors.light) toolbar.logo = LightAvatar(this, colors)
+        toolbar.setNavigationIcon(R.drawable.ic_design_arrow_back)
+        toolbar.setNavigationOnClickListener { finish() }
+        findViewById<Button>(R.id.setup_button).setOnClickListener { advanceSetup() }
+        bindComposer()
+        findViewById<View>(R.id.composer_emoji).setOnClickListener {
+            findViewById<EditText>(R.id.test_input).requestFocus()
+            getSystemService(InputMethodManager::class.java)?.showSoftInput(
+                findViewById<EditText>(R.id.test_input),
+                InputMethodManager.SHOW_IMPLICIT
+            )
+        }
     }
 
-    override fun onStart() {
-        super.onStart()
-        watching = hints.observeSwipeHint(::showHint)
+    private fun bindComposer() {
+        val field = findViewById<EditText>(R.id.test_input)
+        field.hint = getString(R.string.design_chat_placeholder)
+        field.isCursorVisible = true
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val cursor = ContextCompat.getDrawable(this, R.drawable.design_cursor)?.mutate()
+            cursor?.setTint(Design.colors(this).primary)
+            field.textCursorDrawable = cursor
+        }
+        val message = findViewById<android.widget.TextView>(R.id.message_text1)
+        val message2 = findViewById<android.widget.TextView>(R.id.message_text2)
+        app.msime.android.theme.DesignRows.lineHeight(message, 15f, 1.45f)
+        app.msime.android.theme.DesignRows.lineHeight(message2, 15f, 1.45f)
     }
 
     override fun onResume() {
@@ -80,12 +105,6 @@ class HomeActivity : RestylingActivity() {
         super.onPause()
     }
 
-    override fun onStop() {
-        watching?.close()
-        watching = null
-        super.onStop()
-    }
-
     private fun advanceSetup() {
         if (setupState() == SetupState.NOT_ENABLED) {
             awaitingEnable = true
@@ -102,21 +121,25 @@ class HomeActivity : RestylingActivity() {
         findViewById<View>(R.id.toolbar).visibility = if (ready) View.VISIBLE else View.GONE
         findViewById<View>(R.id.setup_page).visibility = if (ready) View.GONE else View.VISIBLE
         findViewById<View>(R.id.ready_page).visibility = if (ready) View.VISIBLE else View.GONE
-        findViewById<MaterialButton>(R.id.setup_button).setText(
+        findViewById<Button>(R.id.setup_button).setText(
             if (state == SetupState.NOT_ENABLED) R.string.home_enable else R.string.setup_switch
         )
+        val colors = Design.colors(this)
+        if (ready) {
+            toolbarVisibility(colors)
+        }
         notices.removeCallbacks(lookAgain)
         notices.removeAllViews()
         if (ready) ReleasedNoticeCard(this, lookAgain).addTo(notices)
         legacy.removeAllViews()
         setupLegacy.removeAllViews()
         SingleEditionGuide(this, ::refresh).addTo(if (ready) legacy else setupLegacy)
-        showHint()
         display.apply(findViewById(android.R.id.content))
     }
 
-    private fun showHint() {
-        findViewById<View>(R.id.swipe_hint).visibility = if (hints.showsSwipeHint()) View.VISIBLE else View.GONE
+    private fun toolbarVisibility(colors: app.msime.android.theme.DesignColors) {
+        findViewById<View>(R.id.toolbar).setBackgroundColor(colors.surface)
+        findViewById<View>(R.id.ready_page).setBackgroundColor(colors.surface)
     }
 
     private fun tryOut() {
@@ -127,19 +150,50 @@ class HomeActivity : RestylingActivity() {
             getSystemService(InputMethodManager::class.java)?.showSoftInput(field, InputMethodManager.SHOW_IMPLICIT)
         }
     }
+}
 
-    private fun addPages(rows: LinearLayout) {
-        page(rows, R.string.home_appearance) { settings(SettingPage.APPEARANCE) }
-        page(rows, R.string.home_typing) { settings(SettingPage.LANGUAGE) }
-        page(rows, R.string.home_dictionary) { Intent(this, DictionaryActivity::class.java) }
-        page(rows, R.string.home_community) { Intent(this, CommunityActivity::class.java) }
-        page(rows, R.string.home_settings) { Intent(this, SettingsActivity::class.java) }
+internal class LightAvatar(context: Context, colors: DesignColors) : Drawable() {
+    private val density = context.resources.displayMetrics.density
+    private val plate = GradientDrawable().apply {
+        shape = GradientDrawable.OVAL
+        setColor(Color.WHITE)
+        setStroke(density.roundToInt(), colors.outlineVariant)
+    }
+    private val logo = ContextCompat.getDrawable(context, R.drawable.ic_design_logo)?.mutate()
+    internal val plateColor: Int get() = plate.color?.defaultColor ?: 0
+
+    override fun draw(canvas: Canvas) {
+        val rect = bounds
+        plate.setBounds(rect)
+        plate.draw(canvas)
+        val mark = logo ?: return
+        val height = (22f * density).roundToInt()
+        val width = (height * 896f / 1266f).roundToInt()
+        val cx = rect.exactCenterX()
+        val cy = rect.exactCenterY()
+        mark.setBounds(
+            (cx - width / 2f).roundToInt(),
+            (cy - height / 2f).roundToInt(),
+            (cx + width / 2f).roundToInt(),
+            (cy + height / 2f).roundToInt()
+        )
+        mark.draw(canvas)
     }
 
-    private fun settings(page: SettingPage): Intent =
-        Intent(this, SettingsActivity::class.java).putExtra(SettingsActivity.EXTRA_PAGE, page.name)
+    override fun getIntrinsicWidth(): Int = (36f * density).roundToInt()
 
-    private fun page(rows: LinearLayout, title: Int, target: () -> Intent) {
-        rows.addView(Ui.row(this, 0, getString(title), null, Ui.chevron(this)) { startActivity(target()) })
+    override fun getIntrinsicHeight(): Int = (36f * density).roundToInt()
+
+    override fun setAlpha(alpha: Int) {
+        plate.alpha = alpha
+        logo?.alpha = alpha
     }
+
+    override fun setColorFilter(colorFilter: ColorFilter?) {
+        plate.colorFilter = colorFilter
+        logo?.colorFilter = colorFilter
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSLUCENT
 }

@@ -11,6 +11,131 @@
         <item>Physical keyboard &amp; shortcuts</item>
         <item>About &amp; feedback</item>
     </string-array>
+    <string-array name="setting_page_summaries">
+        <item>Pinyin, Shuangpin, Wubi and defaults</item>
+        <item>Abbreviations, sentences, mixing and phrases</item>
+        <item>Layout, height, toolbar and gestures</item>
+        <item>Theme, candidate bar and fonts</item>
+        <item>Recognition, polishing and recording</item>
+        <item>Cloud, AI suggestions and translation</item>
+        <item>Dictionaries, clipboard, stats and sync</item>
+        <item>Shortcuts and paging keys</item>
+        <item>Version, licences and help</item>
+    </string-array>
+    <string name="settings_group_input">Input</string>
+    <string name="settings_group_personal">Personalization</string>
+    <string name="settings_group_tools">Tools</string>
+    <string name="settings_group_data">Data</string>
+    <string name="settings_group_support">Support</string>
+    <string name="settings_group_other">Other</string>
+    <string name="search_clear">Clear</string>
+    <string name="design_page_input">Input</string>
+    <string name="design_page_input_summary">Default language, frequency, punctuation and state</string>
+    <string name="design_page_helpcode">Helpcode</string>
+    <string name="design_page_helpcode_summary">Shuangpin and Quanpin helpcode</string>
+    <string name="design_page_ai">Sentences &amp; cloud</string>
+    <string name="design_page_ai_summary">Sentences, cloud candidates and AI suggestions</string>
+    <string name="design_page_translation">Translation &amp; English</string>
+    <string name="design_page_translation_summary">Chinese/English candidate translation and keys</string>
+    <string name="design_page_shortcut">Shortcuts</string>
+    <string name="design_page_shortcut_summary">Gestures, keys and physical keyboard</string>
+    <string name="design_page_dict">Dictionaries</string>
+    <string name="design_page_dict_summary">Dictionaries, seed dictionary and import/export</string>
+    <string name="design_page_appearance">Appearance</string>
+    <string name="design_page_appearance_summary">Theme, candidate bar and fonts</string>
+    <string name="design_page_skin">Skins</string>
+    <string name="design_page_skin_summary">Keyboard skins and colours</string>
+    <string name="design_page_toolbar">Toolbar</string>
+    <string name="design_page_toolbar_summary">Toolbar tools and order</string>
+    <string name="design_page_voice">Voice input</string>
+    <string name="design_page_voice_summary">Recognition, polishing and recording</string>
+    <string name="design_page_screenkb">On-screen keyboard</string>
+    <string name="design_page_screenkb_summary">Layout, size, keys and feedback</string>
+    <string name="design_page_handwriting">Handwriting board</string>
+    <string name="design_page_handwriting_summary">Language, ink and stroke width</string>
+    <string name="design_page_tools">Utilities</string>
+    <string name="design_page_tools_summary">Clipboard, mixed candidates and quick input</string>
+    <string name="design_page_stats">Statistics</string>
+    <string name="design_page_stats_summary">Characters, speed and activity calendar</string>
+    <string name="design_page_sync">Data sync</string>
+    <string name="design_page_sync_summary">Upload snapshots and restore by device</string>
+    <string name="design_page_help">Help</string>
+    <string name="design_page_help_summary">Getting started and basics</string>
+    <string name="design_page_about">About</string>
+    <string name="design_page_about_summary">Version, licences and privacy</string>
+    <string name="design_page_feedback">Feedback</string>
+    <string name="design_page_feedback_summary">GitHub, QQ group and Telegram</string>
+    <string name="design_page_advanced">Advanced</string>
+    <string name="design_page_advanced_summary">Proxy, user data and logs</string>
+    <string name="design_section_default_state">Default state</string>
+    <string name="design_section_smart_punctuation">Smart punctuation</string>
+    <string name="design_section_fuzzy">Fuzzy pinyin</string>
+    <string name="design_section_wubi">Wubi</string>
+    <string name="design_section_pinyin">Pinyin</string>
+    <string name="design_section_candidates">Candidate actions</string>
+    <string name="design_section_space_punct">Spacing and punctuation</string>
+    <string name="design_section_japanese">Japanese</string>
+    <string name="design_count_items">%1$d items</string>
+    <string name="design_count_groups">%1$d groups</string>
+    <string name="design_off">Off</string>
+    <string name="design_scheme_language">Input language</string>
+    <string name="design_schemes_title">Input schemes</string>
+    <string name="design_typo_swap">Out-of-order correction</string>
+    <string name="design_typo_neighbor">Nearby-key correction</string>
+    <string name="design_typo_deletion">Missing-letter correction</string>
+    <string name="design_typo_insertion">Extra-letter correction</string>
+    <string name="design_fuzzy_initial">Initials</string>
+    <string name="design_fuzzy_final">Finals</string>
+    <string name="design_section_theme">Theme</string>
+    <string name="design_section_candidate_bar">Candidate bar</string>
+    <string name="design_section_preedit">Pre-edit</string>
+    <string name="design_section_keyboard">Keyboard</string>
+    <string name="design_section_sentence">Sentences</string>
+    <string name="design_section_candidate_opt">Candidate tuning</string>
+    <string name="design_section_cloud">Cloud candidates</string>
+    <string name="design_section_ai_assistant">AI suggestions</string>
+    <string name="design_section_cn_candidates">Chinese candidates</string>
+    <string name="design_section_en_candidates">English candidates</string>
+    <string name="design_section_translation_services">Services and keys</string>
+    <string name="design_section_voice_service">Recognition service</string>
+    <string name="design_section_voice_doubao">Doubao options</string>
+    <string name="design_section_voice_polish">Text polishing</string>
+    <string name="design_section_voice_recording">Recording</string>
+    <string name="design_section_layout">Layout</string>
+    <string name="design_section_size">Size</string>
+    <string name="design_section_keys">Keys</string>
+    <string name="design_section_nine_key">Nine-key</string>
+    <string name="design_section_feedback">Feedback</string>
+    <string name="design_section_handwriting">Recognition</string>
+    <string name="design_section_strokes">Strokes</string>
+    <string name="design_section_hardware">Hardware keyboard</string>
+    <string name="design_section_hardware_select">Hardware candidate selection</string>
+    <string name="design_page_typo">Typo correction</string>
+    <string name="design_page_typo_summary">Out-of-order, nearby-key, missing and extra letters</string>
+    <string name="design_page_fuzzy">Fuzzy pinyin</string>
+    <string name="design_page_fuzzy_summary">Initials and finals that are easy to mix up</string>
+    <string-array name="design_scheme_samples">
+        <item>nihao</item>
+        <item>nihc</item>
+        <item>wqvb</item>
+        <item>ㄋㄧˇ</item>
+    </string-array>
+    <string name="design_section_frequency">Candidate frequency</string>
+    <string name="design_section_helpcode_shuangpin">Shuangpin</string>
+    <string name="design_section_helpcode_quanpin">Quanpin</string>
+    <string name="design_section_helpcode_paging">Paging</string>
+    <string name="design_section_helpcode_custom">Custom helpcode</string>
+    <string name="design_section_gesture">Gestures</string>
+    <string name="design_section_clipboard">Clipboard</string>
+    <string name="design_section_mixed">Mixed candidates</string>
+    <string name="design_section_quick">Quick input</string>
+    <string name="design_section_default_ime">Default keyboard</string>
+    <string name="design_section_help_basic">Basic features</string>
+    <string name="design_section_user_data">User data</string>
+    <string name="design_section_logs">Logs</string>
+    <string name="design_action_default_ime">Set as default</string>
+    <string name="design_action_system_settings">System settings</string>
+    <string name="design_section_dict_manage">Dictionary management</string>
     <string name="back">Back</string>
     <string name="search_settings">Search settings</string>
     <string name="nothing_found">No results</string>

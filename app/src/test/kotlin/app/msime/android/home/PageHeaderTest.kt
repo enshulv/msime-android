@@ -24,7 +24,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34])
 class PageHeaderTest {
     private val withoutBack = mapOf(
-        HomeActivity::class.java.name to "桌面图标打开的首页，没有上一页可回"
+        app.msime.android.settings.SettingsActivity::class.java.name to "桌面图标打开的首页，没有上一页可回"
     )
     private val withoutPage = mapOf(
         MicPermissionActivity::class.java.name to "透明页，只弹系统的麦克风授权框",

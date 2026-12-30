@@ -9,7 +9,6 @@ import android.app.Application
 import android.content.Intent
 import android.os.Bundle
 import android.os.Looper
-import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import android.widget.SeekBar
@@ -73,15 +72,14 @@ class SliderColourTest {
         val bar = descendants(row).filterIsInstance<SeekBar>().single()
         val card = Ui.attrColor(screen, com.google.android.material.R.attr.colorSurfaceContainerLow)
         val accent = Ui.attrColor(screen, androidx.appcompat.R.attr.colorPrimary)
+        val ahead = Ui.attrColor(screen, com.google.android.material.R.attr.colorSecondaryContainer)
         assertEquals(accent, bar.thumbTintList?.defaultColor)
         assertEquals(accent, bar.progressTintList?.defaultColor)
-        val faded = TypedValue().also { screen.theme.resolveAttribute(android.R.attr.disabledAlpha, it, true) }.float
-        val track = bar.progressBackgroundTintList!!.defaultColor
-        val drawn = ColorUtils.compositeColors(ColorUtils.setAlphaComponent(track, (faded * 255).toInt()), card)
+        assertEquals(ahead, bar.progressBackgroundTintList?.defaultColor)
         val passed = ColorUtils.calculateContrast(accent, card)
-        val ahead = ColorUtils.calculateContrast(drawn, card)
+        val remaining = ColorUtils.calculateContrast(ahead, card)
         assertTrue("passed $passed", passed >= 3.0)
-        assertTrue("ahead $ahead", ahead >= 1.2 && ahead < passed)
+        assertTrue("ahead $remaining", remaining >= 1.2 && remaining < passed)
     }
 
     @Test

@@ -38,6 +38,12 @@ internal class ReleasedNoticeCard(private val activity: Activity, private val ch
     private fun card(names: List<String>, notes: List<String>): View {
         val card = Ui.card(activity)
         val column = card.getChildAt(0) as LinearLayout
+        column.setPadding(
+            Ui.dp(activity, 18f),
+            Ui.dp(activity, 14f),
+            Ui.dp(activity, 18f),
+            Ui.dp(activity, 16f)
+        )
         val named = names.take(NAMED).joinToString(activity.getString(R.string.released_notice_separator))
         val all = if (names.size > NAMED) {
             activity.getString(R.string.released_notice_more, named, names.size)
@@ -47,15 +53,19 @@ internal class ReleasedNoticeCard(private val activity: Activity, private val ch
         val text = TextView(activity)
         val missing = activity.getString(R.string.released_notice, all).takeIf { names.isNotEmpty() }
         text.text = (listOfNotNull(missing) + notes).joinToString("\n")
-        val side = Ui.dp(activity, 8f)
-        text.setPadding(side, side, side, 0)
+        text.setPadding(0, 0, 0, Ui.dp(activity, 8f))
         column.addView(text)
         val close = Ui.button(activity, activity.getString(R.string.released_notice_close), false)
         close.setOnClickListener {
             records.closeReleasedNotice()
             changed.run()
         }
-        column.addView(close)
+        val closeParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        closeParams.topMargin = Ui.dp(activity, 8f)
+        column.addView(close, closeParams)
         card.setOnClickListener {
             activity.startActivity(Intent(IMPORT_RELEASED_DATA).setPackage(activity.packageName))
         }

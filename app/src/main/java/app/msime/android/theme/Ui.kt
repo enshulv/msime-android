@@ -1,8 +1,10 @@
 package app.msime.android.theme
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -16,7 +18,6 @@ import app.msime.android.R
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
-import com.google.android.material.materialswitch.MaterialSwitch
 
 private const val VALUE_SHARE = 0.5f
 
@@ -25,42 +26,31 @@ object Ui {
 
     fun attrColor(c: Context, attr: Int): Int = MaterialColors.getColor(c, attr, "Ui")
 
-    fun regular(c: Context): Typeface = ResourcesCompat.getFont(c, R.font.noto_sans_sc_regular) ?: Typeface.DEFAULT
+    private val regularTypeface = java.util.concurrent.atomic.AtomicReference<Typeface>()
+    private val mediumTypeface = java.util.concurrent.atomic.AtomicReference<Typeface>()
 
-    fun medium(c: Context): Typeface = ResourcesCompat.getFont(c, R.font.noto_sans_sc_medium) ?: Typeface.DEFAULT_BOLD
+    fun regular(c: Context): Typeface =
+        regularTypeface.get() ?: (ResourcesCompat.getFont(c, R.font.noto_sans_sc_regular) ?: Typeface.DEFAULT)
+            .also(regularTypeface::set)
 
-    fun card(c: Context): MaterialCardView {
-        val card = MaterialCardView(c)
-        card.setCardBackgroundColor(
-            attrColor(c, com.google.android.material.R.attr.colorSurfaceContainerLow)
-        )
-        card.radius = dp(c, 20f).toFloat()
-        card.cardElevation = 0f
-        card.setContentPadding(dp(c, 16f), dp(c, 6f), dp(c, 16f), dp(c, 6f))
-        val lp = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
-        lp.bottomMargin = dp(c, 8f)
-        card.layoutParams = lp
-        val inner = LinearLayout(c)
-        inner.orientation = LinearLayout.VERTICAL
-        card.addView(
-            inner,
-            ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        )
-        return card
-    }
+    fun medium(c: Context): Typeface =
+        mediumTypeface.get() ?: (ResourcesCompat.getFont(c, R.font.noto_sans_sc_medium) ?: Typeface.DEFAULT_BOLD)
+            .also(mediumTypeface::set)
 
-    fun sectionHeader(c: Context, text: String): TextView {
-        val tv = TextView(c)
-        tv.text = text
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-        tv.typeface = medium(c)
-        tv.setTextColor(attrColor(c, com.google.android.material.R.attr.colorPrimary))
-        tv.setPadding(dp(c, 8f), dp(c, 10f), dp(c, 8f), dp(c, 4f))
-        return tv
-    }
+    fun card(c: Context): MaterialCardView = DesignRows.card(c)
+
+    fun sectionHeader(c: Context, text: String): TextView = DesignRows.sectionHeader(c, text)
+
+    fun bigTitle(c: Context, text: String): TextView = DesignRows.bigTitle(c, text)
+
+    fun navRow(
+        c: Context,
+        iconRes: Int,
+        title: String,
+        subtitle: String?,
+        value: String?,
+        onClick: View.OnClickListener?
+    ): LinearLayout = DesignRows.navRow(c, iconRes, title, subtitle, value, onClick)
 
     fun row(
         c: Context,
@@ -69,78 +59,15 @@ object Ui {
         subtitle: String?,
         trailing: View?,
         onClick: View.OnClickListener?
-    ): LinearLayout {
-        val row = LinearLayout(c)
-        row.orientation = LinearLayout.HORIZONTAL
-        row.gravity = Gravity.CENTER_VERTICAL
-        row.minimumHeight = dp(c, 48f)
-        row.setPadding(0, dp(c, 4f), 0, dp(c, 4f))
-        row.isClickable = true
-        row.isFocusable = true
-        val ripple = TypedValue()
-        if (c.theme.resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)) {
-            row.setBackgroundResource(ripple.resourceId)
-        }
-        if (iconRes != 0) {
-            val icon = ImageView(c)
-            icon.setImageResource(iconRes)
-            icon.setColorFilter(
-                attrColor(c, com.google.android.material.R.attr.colorOnSurfaceVariant)
-            )
-            val ilp = LinearLayout.LayoutParams(dp(c, 22f), dp(c, 22f))
-            ilp.setMargins(0, 0, dp(c, 14f), 0)
-            row.addView(icon, ilp)
-        }
-        val texts = LinearLayout(c)
-        texts.orientation = LinearLayout.VERTICAL
-        val titleView = TextView(c)
-        titleView.text = title
-        titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-        titleView.typeface = regular(c)
-        titleView.setTextColor(attrColor(c, com.google.android.material.R.attr.colorOnSurface))
-        texts.addView(titleView)
-        if (!subtitle.isNullOrEmpty()) {
-            val sub = TextView(c)
-            sub.text = subtitle
-            sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-            sub.typeface = regular(c)
-            sub.setTextColor(
-                attrColor(c, com.google.android.material.R.attr.colorOnSurfaceVariant)
-            )
-            texts.addView(sub)
-        }
-        row.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        if (trailing is CompoundButton) trailing.contentDescription = title
-        if (trailing != null) {
-            row.addView(
-                trailing,
-                LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                ).apply { marginStart = dp(c, 12f) }
-            )
-        }
-        if (onClick != null) row.setOnClickListener(onClick)
-        return row
-    }
+    ): LinearLayout = DesignRows.row(c, iconRes, title, subtitle, trailing, onClick)
 
-    fun chevron(c: Context): ImageView {
-        val chevron = ImageView(c)
-        chevron.setImageResource(R.drawable.ic_material_chevron_right)
-        chevron.setColorFilter(
-            attrColor(c, com.google.android.material.R.attr.colorOnSurfaceVariant)
-        )
-        return chevron
-    }
+    fun chevron(c: Context): ImageView = DesignRows.endIcon(c, R.drawable.ic_design_chevron_right)
 
-    fun switchView(c: Context): MaterialSwitch {
-        val sw = MaterialSwitch(c)
-        sw.layoutParams = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
-        return sw
-    }
+    fun dropdown(c: Context): ImageView = DesignRows.endIcon(c, R.drawable.ic_design_arrow_drop_down)
+
+    fun editIcon(c: Context): ImageView = DesignRows.endIcon(c, R.drawable.ic_design_edit)
+
+    fun switchView(c: Context): CompoundButton = DesignSwitch(c)
 
     fun switchRow(
         c: Context,
@@ -152,50 +79,104 @@ object Ui {
         val sw = switchView(c)
         sw.isChecked = checked
         sw.setOnCheckedChangeListener { _, isChecked -> onChange(isChecked) }
-        val row = row(c, 0, title, subtitle, sw, null)
+        val row = DesignRows.row(c, 0, title, subtitle, sw, null)
         row.setOnClickListener { sw.toggle() }
         return row
     }
 
-    fun valueRow(parent: LinearLayout, c: Context, title: String, value: String, onClick: (() -> Unit)?): TextView {
+    fun valueRow(
+        parent: LinearLayout,
+        c: Context,
+        title: String,
+        value: String,
+        onClick: (() -> Unit)?
+    ): TextView = valueRow(parent, c, title, value, R.drawable.ic_design_arrow_drop_down, onClick)
+
+    fun valueRow(
+        parent: LinearLayout,
+        c: Context,
+        title: String,
+        value: String,
+        endIcon: Int,
+        onClick: (() -> Unit)? = null
+    ): TextView {
+        val colors = Design.colors(c)
+        val row = LinearLayout(c)
+        row.orientation = LinearLayout.HORIZONTAL
+        row.gravity = Gravity.CENTER_VERTICAL
+        row.minimumHeight = dp(c, Design.ROW_MIN_HEIGHT_DP)
+        row.setPadding(
+            dp(c, Design.ROW_INSET_DP),
+            dp(c, Design.ROW_VERTICAL_DP),
+            dp(c, Design.ROW_INSET_DP),
+            dp(c, Design.ROW_VERTICAL_DP)
+        )
+        val texts = LinearLayout(c)
+        texts.orientation = LinearLayout.VERTICAL
+        val titleView = TextView(c)
+        titleView.text = title
+        titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, Design.ROW_TITLE_SP)
+        titleView.typeface = regular(c)
+        titleView.setTextColor(colors.onSurface)
+        titleView.includeFontPadding = false
+        DesignRows.lineHeight(titleView, Design.ROW_TITLE_SP, 1.4f)
+        texts.addView(titleView)
         val valueView = TextView(c)
         valueView.text = value
-        valueView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        valueView.setTextSize(TypedValue.COMPLEX_UNIT_SP, Design.SUPPORTING_SP)
         valueView.typeface = regular(c)
-        valueView.setTextColor(attrColor(c, com.google.android.material.R.attr.colorPrimary))
-        valueView.gravity = Gravity.END
+        valueView.setTextColor(colors.onSurfaceVariant)
+        valueView.includeFontPadding = false
+        DesignRows.lineHeight(valueView, Design.SUPPORTING_SP, 1.45f)
+        valueView.maxLines = 1
+        valueView.ellipsize = TextUtils.TruncateAt.END
         valueView.maxWidth = (c.resources.displayMetrics.widthPixels * VALUE_SHARE).toInt()
-        val trailing = LinearLayout(c)
-        trailing.orientation = LinearLayout.HORIZONTAL
-        trailing.gravity = Gravity.CENTER_VERTICAL
-        trailing.addView(valueView)
-        val chevron = chevron(c)
-        val clp = LinearLayout.LayoutParams(dp(c, 20f), dp(c, 20f))
-        clp.setMargins(dp(c, 2f), 0, 0, 0)
-        trailing.addView(chevron, clp)
-        val listener = if (onClick != null) View.OnClickListener { onClick() } else null
-        val row = row(c, 0, title, null, trailing, listener)
-        parent.addView(row)
+        val valueParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        valueParams.topMargin = dp(c, 1f)
+        texts.addView(valueView, valueParams)
+        row.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(DesignRows.endIcon(c, endIcon))
+        if (onClick != null) {
+            row.isClickable = true
+            row.isFocusable = true
+            row.background = Design.ripple(c, DesignRows.pressedTint(c), Design.ROW_RADIUS_DP)
+            row.setOnClickListener { onClick() }
+        }
+        parent.addView(
+            row,
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        )
         return valueView
     }
 
     fun button(c: Context, text: String, outlined: Boolean): MaterialButton {
-        val b = MaterialButton(
-            c,
-            null,
-            if (outlined) {
-                com.google.android.material.R.attr.materialButtonOutlinedStyle
-            } else {
-                com.google.android.material.R.attr.materialButtonStyle
-            }
-        )
+        val colors = Design.colors(c)
+        val b = MaterialButton(c)
         b.text = text
         b.isAllCaps = false
-        b.typeface = regular(c)
-        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-        b.minHeight = dp(c, 44f)
-        b.insetTop = dp(c, 4f)
-        b.insetBottom = dp(c, 4f)
+        b.typeface = medium(c)
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, Design.BUTTON_TEXT_SP)
+        b.setTextColor(if (outlined) colors.onSecondaryContainer else colors.onPrimary)
+        b.backgroundTintList = ColorStateList.valueOf(if (outlined) colors.secondaryContainer else colors.primary)
+        b.cornerRadius = dp(c, Design.BUTTON_RADIUS_DP)
+        b.insetTop = 0
+        b.insetBottom = 0
+        b.minHeight = dp(c, Design.BUTTON_HEIGHT_DP)
+        b.minimumHeight = dp(c, Design.BUTTON_HEIGHT_DP)
+        b.minimumWidth = 0
+        b.minWidth = 0
+        b.setPadding(
+            dp(c, Design.BUTTON_PADDING_DP),
+            0,
+            dp(c, Design.BUTTON_PADDING_DP),
+            0
+        )
         return b
     }
 

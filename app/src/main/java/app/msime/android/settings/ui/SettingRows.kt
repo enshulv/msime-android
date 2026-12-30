@@ -23,13 +23,17 @@ import app.msime.android.settings.ProxyAddress
 import app.msime.android.settings.SettingCatalog
 import app.msime.android.settings.SettingControl
 import app.msime.android.settings.SettingEntry
+import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingNeeds
 import app.msime.android.settings.SettingsStore
+import app.msime.android.theme.Design
+import app.msime.android.theme.DesignRows
+import app.msime.android.theme.DesignSegmented
 import app.msime.android.theme.FontLibrary
 import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
-import com.google.android.material.chip.Chip
+import app.msime.android.theme.designChip
 import com.google.android.material.chip.ChipGroup
 
 fun interface WriteRule {
@@ -58,6 +62,7 @@ class SettingRows(
     private val gated = mutableListOf<Gated>()
     private var syncing = false
     private val sliders = mutableListOf<SliderRow>()
+    private val segments = mutableListOf<Pair<DesignSegmented, () -> Int>>()
 
     private class Gated(
         val entry: SettingEntry,
@@ -67,6 +72,10 @@ class SettingRows(
         val descriptions: Map<View, CharSequence?>
     )
 
+    fun change(entry: SettingEntry, value: Any, after: () -> Unit = {}) {
+        write(entry, value, after = after)
+    }
+
     fun refresh() {
         syncing = true
         for (row in gated) {
@@ -75,6 +84,7 @@ class SettingRows(
         }
         syncing = false
         sliders.forEach(SliderRow::sync)
+        segments.forEach { (view, current) -> view.select(current()) }
         gated.forEach(::render)
         refreshed()
     }
@@ -102,6 +112,10 @@ class SettingRows(
         }
         val holder = LinearLayout(context)
         holder.orientation = LinearLayout.VERTICAL
+        holder.layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
         holder.tag = entry.key
         holder.addView(row)
         val reason = caption("")
@@ -215,26 +229,45 @@ class SettingRows(
         return (0 until view.childCount).firstNotNullOfOrNull { descendant(view.getChildAt(it)) }
     }
 
-    private fun value(entry: SettingEntry, shown: () -> String, onClick: (refresh: () -> Unit) -> Unit): View {
+    private fun value(
+        entry: SettingEntry,
+        shown: () -> String,
+        endIcon: Int = R.drawable.ic_design_arrow_drop_down,
+        onClick: (refresh: () -> Unit) -> Unit
+    ): View {
         val holder = LinearLayout(context)
         holder.orientation = LinearLayout.VERTICAL
+        holder.layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
         var label: TextView? = null
         val refresh = { label?.text = display.text(shown()) }
-        label = Ui.valueRow(holder, context, entry.title, shown()) { if (!stopped(entry)) onClick(refresh) }
-        val note = notes[entry.key]?.invoke() ?: entry.summary
-        if (note.isNotEmpty()) holder.addView(caption(note))
+        label = Ui.valueRow(holder, context, entry.title, shown(), endIcon) {
+            if (!stopped(entry)) onClick(refresh)
+        }
+        val note = notes[entry.key]?.invoke()
+        if (!note.isNullOrEmpty()) holder.addView(caption(note))
         return holder
     }
 
     private fun caption(text: String): TextView {
         val view = TextView(context)
         view.text = text
-        view.textSize = 12f
+        view.textSize = Design.SUPPORTING_SP
         view.typeface = Ui.regular(context)
+        view.setTextColor(Ui.attrColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant))
+        view.setPadding(
+            Ui.dp(context, Design.ROW_INSET_DP),
+            Ui.dp(context, 2f),
+            Ui.dp(context, Design.ROW_INSET_DP),
+            Ui.dp(context, 6f)
+        )
         return view
     }
 
     private fun choice(entry: SettingEntry, control: SettingControl.Choice): View {
+        if (entry.key in SEGMENTED) return segment(entry, control)
         if (control.values.all { it is Boolean }) return switch(entry)
         fun index() = control.values.indexOf(StoredSettings.read(preferences, entry))
         fun replacement() = replacements[entry.key]?.invoke()
@@ -250,6 +283,44 @@ class SettingRows(
                 write(entry, control.values[which], after = refresh)
             }
         }
+    }
+
+    private fun segment(entry: SettingEntry, control: SettingControl.Choice): View {
+        val colors = Design.colors(context)
+        val holder = LinearLayout(context)
+        holder.orientation = LinearLayout.VERTICAL
+        holder.layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        holder.setPadding(
+            Ui.dp(context, Design.ROW_INSET_DP),
+            Ui.dp(context, Design.ROW_COLUMN_VERTICAL_DP),
+            Ui.dp(context, Design.ROW_INSET_DP),
+            Ui.dp(context, Design.ROW_COLUMN_VERTICAL_DP)
+        )
+        if (entry.title.isNotEmpty()) {
+            val title = TextView(context)
+            title.text = entry.title
+            title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, Design.ROW_TITLE_SP)
+            title.typeface = Ui.regular(context)
+            title.setTextColor(colors.onSurface)
+            title.includeFontPadding = false
+            holder.addView(title)
+        }
+        fun index() = control.values.indexOf(StoredSettings.read(preferences, entry)).coerceAtLeast(0)
+        val view = DesignSegmented(context)
+        view.show(control.labels, index()) { which ->
+            write(entry, control.values[which], after = { view.select(which) })
+        }
+        val params = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        params.topMargin = Ui.dp(context, 10f)
+        holder.addView(view, params)
+        segments.add(view to ::index)
+        return holder
     }
 
     private fun range(entry: SettingEntry, control: SettingControl.Range): View {
@@ -294,25 +365,42 @@ class SettingRows(
     }
 
     private fun flags(entry: SettingEntry, control: SettingControl.Flags): View {
+        val colors = Design.colors(context)
         val holder = LinearLayout(context)
         holder.orientation = LinearLayout.VERTICAL
-        holder.addView(Ui.row(context, 0, entry.title, entry.summary, null, null))
+        holder.minimumHeight = Ui.dp(context, Design.ROW_MIN_HEIGHT_DP)
+        holder.setPadding(
+            Ui.dp(context, Design.ROW_INSET_DP),
+            Ui.dp(context, Design.ROW_COLUMN_VERTICAL_DP),
+            Ui.dp(context, Design.ROW_INSET_DP),
+            Ui.dp(context, Design.ROW_COLUMN_VERTICAL_DP)
+        )
+        val title = TextView(context)
+        title.text = entry.title
+        title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, Design.ROW_TITLE_SP)
+        title.typeface = Ui.regular(context)
+        title.setTextColor(colors.onSurface)
+        title.includeFontPadding = false
+        DesignRows.lineHeight(title, Design.ROW_TITLE_SP, 1.4f)
+        holder.addView(title)
         val group = ChipGroup(context)
-        group.chipSpacingHorizontal = Ui.dp(context, 6f)
+        group.chipSpacingHorizontal = Ui.dp(context, 8f)
+        group.chipSpacingVertical = Ui.dp(context, 8f)
+        val groupParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        groupParams.topMargin = Ui.dp(context, 10f)
+        holder.addView(group, groupParams)
         control.labels.forEachIndexed { index, label ->
             val bit = 1 shl index
-            val chip = Chip(context)
-            chip.text = label
-            chip.typeface = Ui.regular(context)
-            chip.isCheckable = true
-            chip.isChecked = (StoredSettings.read(preferences, entry) as Int) and bit != 0
-            chip.setOnCheckedChangeListener { _, checked ->
+            val chosen = (StoredSettings.read(preferences, entry) as Int) and bit != 0
+            val chip = designChip(context, label, chosen) { checked ->
                 val bits = StoredSettings.read(preferences, entry) as Int
                 write(entry, if (checked) bits or bit else bits and bit.inv())
             }
             group.addView(chip)
         }
-        holder.addView(group)
         return holder
     }
 
@@ -334,7 +422,8 @@ class SettingRows(
 
     private fun freeText(entry: SettingEntry, accept: (String) -> String?): View {
         fun current() = StoredSettings.read(preferences, entry) as String
-        return value(entry, { current().ifEmpty { context.getString(R.string.not_set) } }) { refresh ->
+        val shown = { current().ifEmpty { context.getString(R.string.not_set) } }
+        return value(entry, shown, R.drawable.ic_design_edit) { refresh ->
             dialogs.text(entry.title, current()) { typed ->
                 val accepted = accept(typed)
                 if (accepted == null) {
@@ -465,5 +554,15 @@ class SettingRows(
     private companion object {
         const val AUTO_COLOR = "auto"
         const val UNAVAILABLE_ALPHA = 0.38f
+        val SEGMENTED = setOf(
+            SettingKeys.AppearanceThemeMode.KEY,
+            SettingKeys.AppearanceThemeSettings.KEY,
+            SettingKeys.AppearanceCandidateWindowPreeditStyle.KEY,
+            SettingKeys.AppearanceTsfPreeditStyle.KEY,
+            SettingKeys.InputCharacterSet.KEY,
+            SettingKeys.InputDefaultImeMode.KEY,
+            SettingKeys.InputImeModeScope.KEY,
+            SettingKeys.InputPunctuationLock.KEY
+        )
     }
 }

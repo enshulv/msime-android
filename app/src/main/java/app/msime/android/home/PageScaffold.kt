@@ -18,7 +18,8 @@ internal fun AppCompatActivity.note(parent: LinearLayout, message: String): View
     val text = TextView(this)
     text.text = message
     text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-    text.setPadding(0, Ui.dp(this, 6f), 0, Ui.dp(this, 6f))
+    val side = if (parent.parent is com.google.android.material.card.MaterialCardView) Ui.dp(this, 18f) else 0
+    text.setPadding(side, Ui.dp(this, 6f), side, Ui.dp(this, 6f))
     parent.addView(text)
     return text
 }

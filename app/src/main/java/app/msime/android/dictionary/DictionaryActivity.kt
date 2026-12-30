@@ -6,12 +6,15 @@ package app.msime.android.dictionary
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.Menu
 import android.view.View
@@ -21,6 +24,7 @@ import android.widget.ArrayAdapter
 import android.widget.CheckedTextView
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
@@ -28,6 +32,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.graphics.ColorUtils
 import app.msime.android.R
 import app.msime.android.core.AssetInstaller
 import app.msime.android.core.MsimeEngine
@@ -56,13 +61,12 @@ import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.pageToast
 import app.msime.android.settings.read
 import app.msime.android.settings.ui.TraditionalDisplay
+import app.msime.android.theme.Design
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.tabs.TabLayout
-import java.io.File
 import java.io.IOException
 
 private const val BYTE_ORDER_MARK = "\uFEFF"
@@ -81,6 +85,7 @@ class DictionaryActivity : AppCompatActivity() {
     private lateinit var display: TraditionalDisplay
     private lateinit var toolbar: MaterialToolbar
     private lateinit var search: EditText
+    private var titlePrepared = false
     private lateinit var count: TextView
     private lateinit var listView: ListView
     private lateinit var adapter: ArrayAdapter<DictionaryEntry>
@@ -121,7 +126,14 @@ class DictionaryActivity : AppCompatActivity() {
         ThemeManager.applyToActivity(this)
         setContentView(R.layout.activity_dictionary)
         toolbar = findViewById(R.id.toolbar)
-        toolbar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material)
+        val colors = Design.colors(this)
+        findViewById<View>(android.R.id.content).setBackgroundColor(colors.bg)
+        (findViewById<View>(R.id.dictionary_content).parent as View).setBackgroundColor(colors.bg)
+        toolbar.setBackgroundColor(colors.bg)
+        toolbar.elevation = 0f
+        window.statusBarColor = colors.bg
+        window.navigationBarColor = colors.bg
+        toolbar.setNavigationIcon(app.msime.android.R.drawable.ic_design_arrow_back)
         toolbar.setNavigationOnClickListener { navigateUp() }
         buildSeeds()
         buildPage(findViewById(R.id.dictionary_content))
@@ -151,6 +163,64 @@ class DictionaryActivity : AppCompatActivity() {
         BundledDictionaries.loadWubi(engine, this, wubiVersion)
     }
 
+    private fun styleTabs(bar: TabLayout) {
+        val colors = Design.colors(this)
+        bar.setSelectedTabIndicatorColor(Color.TRANSPARENT)
+        bar.setTabTextColors(colors.onSecondaryContainer, colors.onPrimary)
+        bar.setBackgroundColor(Color.TRANSPARENT)
+        bar.setPadding(0, Ui.dp(this, 6f), 0, Ui.dp(this, 6f))
+        bar.clipToPadding = false
+        val row = bar.getChildAt(0) as? ViewGroup ?: return
+        for (index in 0 until row.childCount) {
+            val tab = row.getChildAt(index)
+            tab.minimumHeight = Ui.dp(this, 34f)
+            tab.setPadding(Ui.dp(this, 14f), 0, Ui.dp(this, 14f), 0)
+            val params = tab.layoutParams as? ViewGroup.MarginLayoutParams
+            if (params != null) {
+                params.setMargins(Ui.dp(this, 2f), 0, Ui.dp(this, 2f), 0)
+                tab.layoutParams = params
+            }
+            textViews(tab).forEach { view ->
+                view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                view.typeface = Ui.medium(this)
+            }
+        }
+    }
+
+    private fun refreshTabs(bar: TabLayout) {
+        val colors = Design.colors(this)
+        val row = bar.getChildAt(0) as? ViewGroup ?: return
+        for (index in 0 until row.childCount) {
+            val selected = index == bar.selectedTabPosition
+            row.getChildAt(index).background = Design.rounded(
+                this,
+                if (selected) colors.primary else colors.secondaryContainer,
+                17f
+            )
+        }
+    }
+
+    private fun textViews(view: View): Sequence<TextView> = sequence {
+        if (view is TextView) yield(view)
+        if (view is ViewGroup) {
+            for (index in 0 until view.childCount) yieldAll(textViews(view.getChildAt(index)))
+        }
+    }
+
+    private fun paintBarTitle(scrolled: Boolean) {
+        val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
+        val title = textViews(toolbar).firstOrNull { it.text == toolbar.title } ?: return
+        val colors = Design.colors(this)
+        if (!titlePrepared) {
+            titlePrepared = true
+            title.alpha = 0f
+            title.translationY = Ui.dp(this, 8f).toFloat()
+        }
+        title.alpha = if (scrolled) 1f else 0f
+        title.translationY = if (scrolled) 0f else Ui.dp(this, 8f).toFloat()
+        toolbar.setBackgroundColor(if (scrolled) colors.surfaceContainerHigh else colors.bg)
+    }
+
     private fun tabs(): List<Pair<WordKind, String>> = listOf(
         WordKind.PINYIN to getString(R.string.dictionary_tab_pinyin),
         WordKind.entries[WordKind.WUBI86.ordinal + wubiVersion] to
@@ -175,42 +245,86 @@ class DictionaryActivity : AppCompatActivity() {
             notice.typeface = Ui.regular(this)
             notice.text = display.text(getString(R.string.dictionary_unimported_lines, unimported))
         }
+        val colors = Design.colors(this)
+        container.addView(Ui.bigTitle(this, getString(R.string.dictionary_title)), 0)
         val shown = tabs()
         val bar = findViewById<TabLayout>(R.id.dictionary_tabs)
         shown.forEach { bar.addTab(bar.newTab().setText(display.text(it.second))) }
         bar.addTab(bar.newTab().setText(display.text(getString(R.string.dictionary_tab_seeds))))
+        styleTabs(bar)
+        bar.post {
+            styleTabs(bar)
+            refreshTabs(bar)
+        }
         bar.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {
+                refreshTabs(bar)
                 val chosen = shown.getOrNull(tab.position)?.first
                 if (chosen == null) showSeeds() else show(chosen)
+                paintBarTitle(false)
             }
 
-            override fun onTabUnselected(tab: TabLayout.Tab) = Unit
+            override fun onTabUnselected(tab: TabLayout.Tab) {
+                refreshTabs(bar)
+            }
 
             override fun onTabReselected(tab: TabLayout.Tab) = Unit
         })
+        refreshTabs(bar)
         words = LinearLayout(this)
         words.orientation = LinearLayout.VERTICAL
         container.addView(words, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         container.addView(seeds.view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         seeds.view.visibility = View.GONE
+        val searchCard = LinearLayout(this)
+        searchCard.orientation = LinearLayout.HORIZONTAL
+        searchCard.gravity = Gravity.CENTER_VERTICAL
+        searchCard.background = Design.rounded(this, colors.card, Design.GROUP_RADIUS_DP)
+        searchCard.setPadding(Ui.dp(this, 18f), 0, Ui.dp(this, 18f), 0)
+        val searchIcon = ImageView(this)
+        searchIcon.setImageResource(R.drawable.ic_design_search)
+        searchIcon.setColorFilter(colors.onSurfaceVariant)
+        val searchIconSize = Ui.dp(this, 21f)
+        val searchIconParams = LinearLayout.LayoutParams(searchIconSize, searchIconSize)
+        searchIconParams.marginEnd = Ui.dp(this, 12f)
+        searchCard.addView(searchIcon, searchIconParams)
         search = EditText(this)
         search.hint = getString(R.string.dictionary_search_hint)
         search.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        search.background = null
+        search.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+        search.typeface = Ui.regular(this)
+        search.setTextColor(colors.onSurface)
+        search.setHintTextColor(colors.onSurfaceVariant)
+        search.setPadding(0, 0, 0, 0)
+        search.includeFontPadding = false
         search.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(text: CharSequence, start: Int, count: Int, after: Int) = Unit
 
-            override fun onTextChanged(text: CharSequence, start: Int, before: Int, count: Int) = Unit
+            override fun onTextChanged(text: CharSequence, start: Int, before: Int, after: Int) = Unit
 
             override fun afterTextChanged(text: Editable) = runSearch()
         })
-        words.addView(search)
+        searchCard.addView(search, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+        val searchParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            Ui.dp(this, 54f)
+        )
+        searchParams.bottomMargin = Ui.dp(this, 8f)
+        words.addView(searchCard, searchParams)
         count = TextView(this)
         count.typeface = Ui.regular(this)
+        count.setTextSize(TypedValue.COMPLEX_UNIT_SP, Design.SUPPORTING_SP)
+        count.setTextColor(colors.onSurfaceVariant)
+        count.setPadding(Ui.dp(this, 6f), Ui.dp(this, 6f), Ui.dp(this, 6f), Ui.dp(this, 6f))
         words.addView(count)
 
         val frame = FrameLayout(this)
         listView = ListView(this)
+        listView.divider = ColorDrawable(colors.bg)
+        listView.dividerHeight = Ui.dp(this, Design.ROW_GAP_DP)
+        listView.background = Design.rounded(this, colors.card, Design.GROUP_RADIUS_DP)
+        listView.clipToOutline = true
         adapter = rows()
         listView.adapter = adapter
         listView.setOnItemClickListener { _, _, position, _ -> tapped(entries.entries[position]) }
@@ -225,32 +339,66 @@ class DictionaryActivity : AppCompatActivity() {
 
             override fun onScroll(view: AbsListView, first: Int, visible: Int, total: Int) {
                 if (total > 0 && first + visible >= total && entries.loadMore()) render()
+                val scrolled = first > 0 || (view.childCount > 0 && view.getChildAt(0).top < 0)
+                paintBarTitle(scrolled)
             }
         })
         frame.addView(listView)
-        val add = FloatingActionButton(this)
-        add.setImageResource(android.R.drawable.ic_input_add)
-        add.contentDescription = getString(R.string.dictionary_add)
+        val add = LinearLayout(this)
+        add.orientation = LinearLayout.HORIZONTAL
+        add.gravity = Gravity.CENTER_VERTICAL
+        add.setPadding(Ui.dp(this, 17f), 0, Ui.dp(this, 20f), 0)
+        val fabShape = Design.rounded(this, colors.primaryContainer, 18f)
+        add.background = Design.ripple(
+            this,
+            ColorUtils.setAlphaComponent(colors.onPrimaryContainer, 0x1C),
+            18f,
+            fabShape
+        )
+        add.elevation = Ui.dp(this, 6f).toFloat()
+        val addIcon = ImageView(this)
+        addIcon.setImageResource(R.drawable.ic_design_add)
+        addIcon.setColorFilter(colors.onPrimaryContainer)
+        val addIconSize = Ui.dp(this, 24f)
+        add.addView(addIcon, LinearLayout.LayoutParams(addIconSize, addIconSize))
+        val addLabel = TextView(this)
+        addLabel.text = getString(R.string.dictionary_add)
+        addLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f)
+        addLabel.typeface = Ui.medium(this)
+        addLabel.setTextColor(colors.onPrimaryContainer)
+        addLabel.includeFontPadding = false
+        val addLabelParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        addLabelParams.marginStart = Ui.dp(this, 10f)
+        add.addView(addLabel, addLabelParams)
+        add.contentDescription = addLabel.text
         add.setOnClickListener { edit(null) }
         val corner = FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
+            Ui.dp(this, Design.FAB_HEIGHT_DP),
             Gravity.BOTTOM or Gravity.END
         )
-        corner.setMargins(0, 0, Ui.dp(this, 8f), Ui.dp(this, 8f))
+        corner.setMargins(0, 0, Ui.dp(this, 4f), Ui.dp(this, 18f))
         frame.addView(add, corner)
         words.addView(frame, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        paintBarTitle(false)
     }
 
     private fun rows() = object : ArrayAdapter<DictionaryEntry>(this, android.R.layout.simple_list_item_1) {
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
             val row = convertView as CheckedTextView? ?: CheckedTextView(context).also {
-                it.minHeight = Ui.dp(context, 48f)
+                it.minHeight = Ui.dp(context, Design.ROW_MIN_HEIGHT_DP)
                 it.gravity = Gravity.CENTER_VERTICAL
-                it.setPadding(0, Ui.dp(context, 8f), 0, Ui.dp(context, 8f))
-                it.setTextColor(
-                    Ui.attrColor(context, com.google.android.material.R.attr.colorOnSurface)
+                it.setPadding(
+                    Ui.dp(context, Design.ROW_INSET_DP),
+                    Ui.dp(context, Design.ROW_VERTICAL_DP),
+                    Ui.dp(context, Design.ROW_INSET_DP),
+                    Ui.dp(context, Design.ROW_VERTICAL_DP)
                 )
+                it.setTextSize(TypedValue.COMPLEX_UNIT_SP, Design.ROW_TITLE_SP)
+                it.setTextColor(Design.colors(context).onSurface)
             }
             val entry = getItem(position)!!
             val mark = if (entry.kind == WordKind.ZHUYIN) {
