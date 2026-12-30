@@ -219,14 +219,23 @@ bool holds(const std::string &letters, const std::string &code, size_t position)
 }
 
 int helpcode_tier(const HelpcodeTable &table, const std::vector<std::string> &slots, const std::u32string &text) {
-    const std::string &first = table.code_of(utf32_to_utf8(std::u32string(1, text.front())));
-    const std::string &last = table.code_of(utf32_to_utf8(std::u32string(1, text.back())));
+    const auto &first = table.codes_of(utf32_to_utf8(std::u32string(1, text.front())));
+    const auto &last = table.codes_of(utf32_to_utf8(std::u32string(1, text.back())));
     const bool single = text.size() == 1;
-    const std::string &second = single ? first : last;
-    const size_t second_at = single ? 1 : 0;
-    if (slots.size() > 1) return holds(slots[0], first, 0) && holds(slots[1], second, second_at) ? 0 : 2;
-    if (holds(slots[0], first, 0)) return 0;
-    return holds(slots[0], second, second_at) ? 1 : 2;
+    const auto any = [](const std::vector<std::string> &codes, const auto &fits) {
+        return std::any_of(codes.begin(), codes.end(), fits);
+    };
+    const auto leads = [&](const std::string &code) { return holds(slots[0], code, 0); };
+    const auto follows = [&](const std::string &code) { return holds(slots[0], code, single ? 1 : 0); };
+    if (slots.size() > 1) {
+        const bool fits =
+            single ? any(first,
+                         [&](const std::string &code) { return holds(slots[0], code, 0) && holds(slots[1], code, 1); })
+                   : any(first, leads) && any(last, [&](const std::string &code) { return holds(slots[1], code, 0); });
+        return fits ? 0 : 2;
+    }
+    if (any(first, leads)) return 0;
+    return any(single ? first : last, follows) ? 1 : 2;
 }
 
 void filter_by_helpcode(std::vector<Candidate> &candidates, const HelpcodeTable &table,
