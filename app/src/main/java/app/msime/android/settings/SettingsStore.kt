@@ -9,7 +9,10 @@ class SettingsStore(context: Context) {
 
     init {
         val radius = SettingKeys.AndroidKeyRadius
+        carryOver("key_radius", radius.STORAGE)
         carryOver(radius.MIGRATED_FROM, radius.STORAGE)
+        val border = SettingKeys.AndroidKeyBorder
+        carryOver(border.MIGRATED_FROM, border.STORAGE)
         val tools = SettingKeys.AndroidToolbarItems
         carryOver(tools.MIGRATED_FROM, tools.STORAGE)
         val clipboard = SettingKeys.UtilityClipboardHistory

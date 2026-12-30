@@ -182,6 +182,7 @@ class KeyboardScreen(
         )
         keyboard.symbolsLocked = numberPage.locked
         keyboard.setShiftActive(input().shiftOnce)
+        keyboard.shiftLocked = input().shiftLocked
         keepPasswordFromSpeech(keyboard)
         chrome().swipe.applyFor(keyboardType, languages.mode, editor.policy == TextPolicy.LITERAL)
     }
@@ -352,6 +353,7 @@ class KeyboardScreen(
 
     override fun showShift(active: Boolean) {
         keyboard?.setShiftActive(active)
+        keyboard?.shiftLocked = input().shiftLocked
     }
 
     override fun turnCandidatePage(right: Boolean) {
