@@ -166,8 +166,12 @@ NineKeyNative = [
     "caret",
     "moveCaret",
     "deleteNext",
-    "singleCharacters",
     "commitAll",
+]
+SingleCharacterNative = [
+    "offered",
+    "shown",
+    "show",
 ]
 OutputNative = [
     "nativeUseConverter",

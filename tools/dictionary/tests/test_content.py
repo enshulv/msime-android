@@ -13,10 +13,8 @@ import packed
 ASSETS = os.path.join(HERE, "..", "..", "..", "app", "src", "main", "assets", "dict")
 
 PUBLISHED = {
-    "pinyin": "d434274778f90e4fcd75a2d57619ecd01fd65f3c3b07135dfc30469b9fff7bb5",
     "english": "05806e5bba0b80df7ce491b22a40e014f995d45e0528ab8ca864ec5c52eca8a5",
     "wubi86": "80f336226664c16d0de96cb54218903c30413425543265b3f7d8609cc88647da",
-    "wubi98": "456166a40f3ad1a31e52e7c632e04f70f74428362f2f1335c05fdde9823d2927",
     "wubixsj": "e231200678c29795572166f210cbacc96c0b92713a20caacbf619041cf10e5c7",
 }
 
@@ -36,6 +34,16 @@ class Content(unittest.TestCase):
         for name, expected in PUBLISHED.items():
             with self.subTest(name):
                 self.assertEqual(convert.new_digest(os.path.join(ASSETS, name + ".msd")), expected)
+
+    def test_the_bundled_tables_hold_the_phrases_and_characters_the_earlier_release_lacked(self):
+        for name, wanted in (
+            ("pinyin", {("na'yi'jia", "哪一家"), ("wan'dian'liao", "晚点聊"), ("zhe'zhen", "这阵"), ("zhu'jiao", "主角"), ("guan'ka", "关卡")}),
+            ("wubi98", {("wjg", "但"), ("vbn", "她"), ("wfc", "会")}),
+        ):
+            with self.subTest(name):
+                entries = packed.read(os.path.join(ASSETS, name + ".msd"))
+                found = {(e.code, e.text) for e in entries if (e.code, e.text) in wanted}
+                self.assertEqual(wanted - found, set())
 
     def test_repacking_keeps_codes_initials_weights_and_order(self):
         rows = [("ni'hao", "nh", "拟好", 20), ("nan'hai", "nh", "男孩", 700), ("ni'hao", "nh", "你好", 500),

@@ -23,7 +23,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
-private val rules = ToolbarRules(SettingKeys.AndroidToolbarItems.DEFAULT, SettingKeys.AndroidToolbarItems.MAX_ITEMS)
+private val rules =
+    ToolbarRules(listOf("settings", "trad", "clipboard", "emoji"), SettingKeys.AndroidToolbarItems.MAX_ITEMS)
 
 private fun context() = RuntimeEnvironment.getApplication().also { it.setTheme(R.style.Theme_Msime) }
 
@@ -85,7 +86,14 @@ class ToolbarViewTest {
         bar.tapAt(1f, 1f)
         bar.tapAt(70f, 51f)
         bar.tapAt(280f, 1f)
-        assertEquals(listOf("menu", "settings", "emoji"), taps)
+        bar.tapAt(410f, 1f)
+        assertEquals(listOf("menu", "settings", "emoji", "hide"), taps)
+    }
+
+    @Test
+    fun aToolbarThatAlreadyHidesTheKeyboardGetsNoSecondFold() {
+        bar.show(listOf(ToolbarTool.HIDE), 0xFF000000.toInt(), ToolStates())
+        assertEquals(2, bar.childCount)
     }
 
     @Test
