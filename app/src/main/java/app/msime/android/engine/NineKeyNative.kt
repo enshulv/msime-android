@@ -12,8 +12,6 @@ private object NineKeyNative {
     @JvmStatic external fun caret(handle: Long): Int
 
     @JvmStatic external fun moveCaret(handle: Long, position: Int): Boolean
-
-    @JvmStatic external fun singleCharacters(handle: Long, only: Boolean): Boolean
 }
 
 fun MsimeEngine.gridChoices(): List<String> = withHandle { NineKeyNative.choices(it).asList() }
@@ -25,5 +23,3 @@ fun MsimeEngine.gridSpelling(): String = withHandle { NineKeyNative.spelled(it) 
 fun MsimeEngine.gridCaret(): Int = withHandle { NineKeyNative.caret(it) }
 
 fun MsimeEngine.moveGridCaret(position: Int): Boolean = withHandle { NineKeyNative.moveCaret(it, position) }
-
-fun MsimeEngine.showSingleCharacters(only: Boolean): Boolean = withHandle { NineKeyNative.singleCharacters(it, only) }

@@ -39,6 +39,7 @@ class KeyboardChrome(
         fun openDictionary()
 
         fun openClipboard()
+        fun openPhrases() = openClipboard()
 
         fun openEmoji()
 

@@ -107,7 +107,7 @@ class SchemeSettings(val quanpinTable: String, val shuangpinTable: String, val l
 
     companion object {
         private const val CUSTOM = "custom/"
-        private const val FALLBACK_TABLE = "lantian"
+        private const val FALLBACK_TABLE = "ziranma"
         private const val MAX_LAYOUT_BYTES = 64 * 1024
 
         fun read(prefs: SharedPreferences, filesDir: File): SchemeSettings {

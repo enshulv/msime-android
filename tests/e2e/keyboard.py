@@ -13,7 +13,7 @@ QWERTY = [
     _chars("qwertyuiop"),
     _chars("asdfghjkl"),
     [("shift", WIDE)] + _chars("zxcvbnm") + [("delete", WIDE)],
-    _row(("symbols", 1.2), ("numbers", 1.2), (",", 0.9), ("space", 3.93), (".", 0.9), ("lang", 1.0), ("enter", 1.5)),
+    _row(("symbols", 1.2), ("numbers", 1.2), (",", 0.9), ("space", 3.65), (".", 0.9), ("lang", 1.28), ("enter", 1.5)),
 ]
 
 NINE_SIDE = 0.8

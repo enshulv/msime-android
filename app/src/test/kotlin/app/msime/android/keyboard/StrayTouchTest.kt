@@ -423,9 +423,9 @@ class StrayTouchTest {
     }
 
     @Test
-    fun aGrazeRightAfterLiftingTypesNothing() {
+    fun aBounceRightAfterLiftingIsTypedToo() {
         brushAfter(gap = 15, lasting = 18)
-        assertEquals(tapped(letter('s'), letter('f')), typed)
+        assertEquals(tapped(letter('s'), letter('f'), letter('f')), typed)
     }
 
     @Test
@@ -583,5 +583,48 @@ class StrayTouchTest {
         typed.clear()
         tap(letter('f'))
         assertEquals(tapped(letter('f')), typed)
+    }
+
+    private fun quickTapAfter(first: Char, then: Char, gap: Long, lasting: Long) {
+        warmUp()
+        val held = press(letter(first))
+        rest(70)
+        lift(held)
+        rest(gap)
+        val quick = press(letter(then))
+        rest(lasting)
+        lift(quick)
+    }
+
+    private fun everyQuickTapTypes(then: Char) {
+        for (gap in longArrayOf(5, 15, 30, 50)) {
+            for (lasting in longArrayOf(5, 18, 30)) {
+                quickTapAfter('f', then, gap, lasting)
+                assertEquals("gap $gap lasting $lasting", tapped(letter('f'), letter(then)), typed)
+                rest(1000)
+                typed.clear()
+            }
+        }
+    }
+
+    @Test
+    fun aQuickTapOnTheKeyBesideTheOneJustLiftedIsTyped() = everyQuickTapTypes('g')
+
+    @Test
+    fun aQuickSecondTapOnTheSameKeyIsTyped() = everyQuickTapTypes('f')
+
+    @Test
+    fun aQuickTapJustOverTheBorderOfTheKeyJustLiftedIsTyped() {
+        warmUp()
+        val left = place(letter('f'))
+        val right = place(letter('g'))
+        val first = touch(left.right - 4f, left.centerY())
+        rest(70)
+        lift(first)
+        rest(15)
+        val quick = touch(right.left + 4f, right.centerY())
+        rest(18)
+        lift(quick)
+        assertEquals(tapped(letter('f'), letter('g')), typed)
     }
 }

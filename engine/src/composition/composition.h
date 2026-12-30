@@ -110,7 +110,8 @@ class Composition {
     size_t grid_caret() const { return caret_ ? *caret_ : raw_.size(); }
     bool type_helpcode(char ch);
     bool pick_helpcode(const GridChoice &choice);
-    bool show_single_characters(bool only);
+    void show_single_characters(bool only);
+    bool single_characters() const { return single_characters_; }
     bool lock_reading(const GridChoice &choice);
     bool narrow_initial(const GridChoice &choice);
     std::string take_key(const GridChoice &choice);
@@ -161,6 +162,7 @@ class Composition {
     std::string listing_;
     uint64_t version_ = next_version();
     int paged_ = 0;
+    bool single_characters_ = false;
     CompositionOrigin origin_ = CompositionOrigin::Spelled;
 };
 

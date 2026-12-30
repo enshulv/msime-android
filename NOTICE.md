@@ -91,13 +91,13 @@ LGPL-2.1 全文在 `licenses/LGPL-2.1.txt`，Apache-2.0 全文在 `licenses/Apac
 - SCOWL，Copyright 2000-2026 Kevin Atkinson。Permission to use, copy, modify, distribute, and sell any part of SCOWL, or word lists created from it, is hereby granted without fee, provided that the above copyright notice appears in all copies and that both the above copyright notice and this notice appear in supporting documentation. Kevin Atkinson makes no representations about the suitability of this database for any purpose. It is provided "as is" without express or implied warranty.
   用于：english.msd、english_gloss.msd、english_phonetics.msd
 - Unicode Unihan 16.0.0，Unicode License V3
-  用于：syllable_frequency.tsv
+  用于：syllable_frequency.tsv、wubi98.msd
 - Unicode emoji-test 与 CLDR，Copyright © 1991-2026 Unicode, Inc.，Unicode License V3
   用于：emoji.tsv、emoji_catalog.tsv
 - aoguai/rime_kaomoji_dict（https://github.com/aoguai/rime_kaomoji_dict），MIT，Copyright (c) 2023 aoguai
   用于：kaomoji.tsv
 - iDvel/rime-ice（https://github.com/iDvel/rime-ice），GPL-3.0
-  用于：emoji.tsv、english.msd、pinyin.msd
+  用于：emoji.tsv、english.msd
 - libchewing-data @c44e81a，Copyright (c) 2025 libchewing Core Team，LGPL-2.1-or-later
   用于：zhuyin.msd
 - mozillazg/python-pinyin（https://github.com/mozillazg/python-pinyin），MIT，Copyright (c) 2016 mozillazg, 闲耘
@@ -108,25 +108,48 @@ LGPL-2.1 全文在 `licenses/LGPL-2.1.txt`，Apache-2.0 全文在 `licenses/Apac
   用于：zhuyin.msd
 - rime/rime-prelude（https://github.com/rime/rime-prelude），LGPL-3.0
   用于：symbols.tsv
-- yanhuacuo/98wubi-tables（https://github.com/yanhuacuo/98wubi-tables），Unlicense
+- yanhuacuo/98wubi-tables（https://github.com/yanhuacuo/98wubi-tables）@6b8b6fb，Unlicense
   用于：wubi98.msd
+- 万象小鹤辅助码：amzxyz/rime-wanxiang @5d9b3a9 custom/aux_code.csv（https://github.com/amzxyz/rime-wanxiang），作者 amzxyz，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；作过修改：只保留编码，裁去未收的字。编码方案属于原作者，作者提出要求就移除
+  用于：xiaohe.txt
 - 万象拼音混合词库：amzxyz/rime_wanxiang @0ea19e2 dicts/mixed.dict.yaml，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；改动：只取含字母与汉字的词，读音去声调并把字母拆开
-  用于：letters.msd
-- 万象拼音词库数据：amzxyz/rime-wanxiang-data（https://github.com/amzxyz/rime-wanxiang-data），作者 amzxyz，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；改动：读音去声调、合并、截取
+  用于：letters.msd、pinyin.msd
+- 万象拼音词库数据：amzxyz/rime-wanxiang-data @6b31773（https://github.com/amzxyz/rime-wanxiang-data），作者 amzxyz，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；作过修改：读音去声调、ü 记作 v、合并、按权重截取
   用于：pinyin.msd
 - 万象符号表：amzxyz/rime-wanxiang（https://github.com/amzxyz/rime-wanxiang），CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）
   用于：symbols.tsv
+- 万象自然码辅助码：amzxyz/rime-wanxiang @5d9b3a9 custom/aux_code.csv（https://github.com/amzxyz/rime-wanxiang），作者 amzxyz，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；作过修改：只保留编码，裁去未收的字。编码方案属于原作者，作者提出要求就移除
+  用于：ziranma.txt
+- 万象首右 2.0 辅助码：amzxyz/rime-wanxiang @5d9b3a9 custom/aux_code.csv（https://github.com/amzxyz/rime-wanxiang），作者 amzxyz，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）；作过修改：只保留编码，裁去未收的字。编码方案属于原作者，作者提出要求就移除
+  用于：shouyou2_0.txt
 - 中文常用词的英文释义：本项目编写
   用于：chinese_gloss.msd
 - 五笔补充词组表：metasequoiaime/msime-dictionary（https://github.com/metasequoiaime/msime-dictionary），GPL-3.0
   用于：wubi86.msd
+- 人工词条 msime-seed-dicts custom/words.txt（https://github.com/metasequoiaime/msime-seed-dicts），GPL-3.0
+  用于：pinyin.msd
+- 新世纪五笔：单字编码取自 byujiang/wubi06_rime @fc1cedb（https://github.com/byujiang/wubi06_rime），仓库标 GPL-3.0；许可由转载者给出，没有查到原作者声明。词组由 msime-dictionary 生成，GPL-3.0
+  用于：wubixsj.msd
 - 英文常用词的中文释义：本项目编写
   用于：english_gloss.msd
+- 雾凇拼音：iDvel/rime-ice @9e66b07、927e1cf（https://github.com/iDvel/rime-ice），作者 iDvel 与贡献者，GPL-3.0；作过修改：读音去声调、ü 记作 v、合并、按权重截取
+  用于：pinyin.msd
+- 雾凇自述的来源（照其词库文件头）：华宇野风系统词库、清华大学开源词库 THUOCL、现代汉语常用词表、腾讯词向量、通用规范汉字表拼音索引（维基词典）、25 亿字语料汉字字频表、简化字八股文 rime-essay-simp；参考《现代汉语词典》《通用规范汉字字典》《现代汉语规范词典》《同义词词林》《新华成语大词典》
+  用于：pinyin.msd
 <!-- dictionary-credits:end -->
 
 ### GPL 词库的对应源与没有查清的部分
 
-`pinyin.msd`、`english.msd`、`wubi86.msd`、`wubixsj.msd`、`emoji.tsv` 含 GPL-3.0 来源的数据。四份词库对应的文本词表在
+`pinyin.msd`、`english.msd`、`wubi86.msd`、`wubixsj.msd`、`emoji.tsv` 含 GPL-3.0 来源的数据。
+
+`pinyin.msd` 的对应源是 [metasequoiaime/msime-seed-dicts](https://github.com/metasequoiaime/msime-seed-dicts) 提交 `c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e` 的
+`sources/pinyin-next/base/` 与 `custom/words.txt`，由本仓的 `tools/dictionary/build.py` 生成。其中的数据来自两家：
+万象拼音词库数据（amzxyz，[rime-wanxiang-data](https://github.com/amzxyz/rime-wanxiang-data) 提交 `6b317736a8`，CC BY 4.0，全文在 `licenses/CC-BY-4.0.txt`）
+与雾凇拼音（iDvel，[rime-ice](https://github.com/iDvel/rime-ice) 提交 `9e66b07`、`927e1cf`，GPL-3.0），两者都作过修改。
+雾凇自述的各个来源列在下表与 `licenses/dictionary-data.txt`。
+`wubi98.msd` 是以前发布版本的 90,000 条，另从 yanhuacuo/98wubi-tables 的原表补进《通用规范汉字表》一级字缺的编码。
+
+`english.msd`、`wubi86.msd`、`wubixsj.msd` 对应的文本词表在
 [metasequoiaime/msime-dictionary](https://github.com/metasequoiaime/msime-dictionary)（按内容核对所用的提交 `0c6b6be863cb47e1ab7410d6a27da691888dc015`），
 文本词表要先建成 SQLite 词库（现行脚本在 MSIME-Windows 的 `scripts/dictionary_build`），之后的导出与打包脚本是本仓的 `tools/build_dict.py` 与 `tools/dictionary/convert.py`。当年打包用的确切提交没有记录，
 上面的提交是按内容核对得到的，不保证逐字节重建出同一份。
@@ -134,11 +157,11 @@ LGPL-2.1 全文在 `licenses/LGPL-2.1.txt`，Apache-2.0 全文在 `licenses/Apac
 
 下面几项没有查到再分发授权或出处：
 
-- `lantian.txt`、`ziranma.txt`、`shouyou2_0.txt`、`xiaohe.txt` 四份辅助码表。
-- `wubixsj.msd` 的单字编码。
+- `wubixsj.msd` 的单字编码：GPL-3.0 许可由转载者（byujiang/wubi06_rime）给出，没有查到原作者声明。
 - `english.msd` 的词频数值（取自 Google 1/3 million 词频表）。
 - `emoji_catalog.tsv` 的分类与次序。
-- `pinyin.msd` 里有 1427 个词按来源标记归在 rime-ice 一侧，但在有记录的上游 rime-ice 提交（9e66b07、927e1cf）里查不到，来历没有查清。
+- `pinyin.msd`：万象与雾凇的许可声明到汇编者这一层为止，底层语料没有逐项的授权记录。
+- 按以前发布的版本核对，有 2,808 条词条（词加读音）在万象与雾凇的上游原件里查不到。其中中文 1,586 条在 `pinyin.msd` 里，含字母的 1,222 条里，`letters.msd` 没有的 29 条留在 `pinyin.msd`。
 
 ### 其他随包数据文件
 
@@ -146,6 +169,7 @@ LGPL-2.1 全文在 `licenses/LGPL-2.1.txt`，Apache-2.0 全文在 `licenses/Apac
 - `symbol_codes.tsv`：符号编码，来源见上面「快捷模式的数据表」。
 - `sensitive_words.txt`：本项目编写。
 - `noto_sans_sc_regular.ttf`、`noto_sans_sc_medium.ttf`：Noto Sans SC 子集，OFL-1.1（`licenses/OFL-1.1.txt`）。
+- `figtree_regular.ttf`、`figtree_medium.ttf`：Figtree 的西文子集，OFL-1.1（`licenses/OFL-1.1.txt`）。
 - `sc.lm` 与校验和 `sc.lm.sha256`：见下面「整句语言模型」。
 
 ### 日语词典数据
@@ -305,27 +329,31 @@ THE SOFTWARE.
 ### 字体与图标
 
 - **Noto Sans SC**：SIL Open Font License 1.1（Google / Adobe）。
-- **Material Icons**：Apache License 2.0（Google）。
+- **Figtree**：SIL Open Font License 1.1，Copyright 2022 The Figtree Project Authors（https://github.com/erikdkennedy/figtree）。随包的是按键用的西文子集，不单独出售。来源 google/fonts 提交 `979fa3c1cbe8271f2e435dc57a78d35e46944159` 的 `ofl/figtree`。
+- **Material Icons**：Apache License 2.0（Google）。界面图标在 `app/src/main/res/drawable/`，按路径坐标与上游图标比对后分三类。
+  - 图形照原样（括号里是上游图标名）：`ic_clipboard`（content_paste）、`ic_close`、`ic_consent_needed`（error）、`ic_material_arrow_forward`、`ic_material_backspace`、`ic_material_chevron_left`、`ic_material_chevron_right`、`ic_material_expand_more`（keyboard_arrow_down）、`ic_material_keyboard_return`、`ic_material_language`、`ic_material_mood`、`ic_material_search`、`ic_mic`、`ic_settings`、`ic_tool_dictionary`（menu_book）、`ic_tool_edit`、`ic_tool_handwriting`（brush）、`ic_tool_hide`（keyboard_hide）、`ic_tool_keyboard`、`ic_tool_one_handed`（pan_tool）、`ic_tool_one_handed_exit`（open_in_full）、`ic_tool_symbols`（emoji_symbols）。
+  - 改过：`ic_material_arrow_upward`（arrow_upward 下面加一条横线，作上档键）、`ic_tool_resize`（height 上下各加一条横线）、`ic_tool_one_handed_off`（pan_tool 改为描边轮廓并缩到九成）。
+  - 自画或来源未查清（在比对过的上游图标里没有对上）：`ic_grid_4`、`ic_more_vertical`、`ic_tool_ai`、`ic_tool_phrases`、`ic_tool_punct`、`ic_tool_punct_latin`。
+- **应用图标**（`ic_launcher`、`ic_launcher_foreground` 与对应的启动器图标、夜间版本）：不属于上述图标库，由 fanlusky 贡献到本仓（#122），按仓库贡献收录。
 - **Material Color Utilities**：Apache License 2.0（Google，通过 Material Components 引入）。
 
 ### 按键音效样本
 
 `app/src/main/assets/sounds/` 下五套按键音效（清脆键盘、打字机、气泡、8 位游戏机、木鱼）的 `.wav` 样本取自水杉输入法旧版内置的按键音效包，作者为水杉输入法，随包清单声明 CC0-1.0。
 
-## 辅助码表（随包分发，本仓许可不覆盖）
+## 辅助码表
 
-安装包带四套辅助码表，在 `app/src/main/assets/helpcode/`：
+安装包带三套辅助码表，在 `app/src/main/assets/helpcode/`。三套都由 `tools/dictionary/helpcode.py` 从万象
+[amzxyz/rime-wanxiang](https://github.com/amzxyz/rime-wanxiang)@`5d9b3a973c` 的 `custom/aux_code.csv` 生成，作者 amzxyz，
+CC BY 4.0（全文在 `licenses/CC-BY-4.0.txt`），作过修改：只保留编码、去掉部件说明，一个字的几种编码并列，裁去未收的字（收字范围同本仓此前版本）。
 
-| 文件 | 方案 | 来源与权利归属 |
+| 文件 | 方案 | 取自的列 |
 | --- | --- | --- |
-| `lantian.txt` | 蓝天小雨点 | 权利归方案作者 |
-| `ziranma.txt` | 自然码 | 整理自 [copperay/ZRM_Aux-code](https://github.com/copperay/ZRM_Aux-code)，上游未声明许可 |
-| `shouyou2_0.txt` | 首右 2.0 | 权利归方案作者 |
-| `xiaohe.txt` | 小鹤形码 | 权利归小鹤方案作者 |
+| `ziranma.txt` | 自然码 | 「自然码」 |
+| `xiaohe.txt` | 小鹤形码 | 「野鹤」 |
+| `shouyou2_0.txt` | 首右 2.0 | 「首右」 |
 
-这些表没有取得明确的再分发授权，本仓许可不覆盖它们。来源细节与限制见同目录的 `app/src/main/assets/helpcode/NOTICE.md`，许可页里也能读到。
-
-这份说明随数据搬来，里面的文件名与路径是原仓库的；五笔 86 的辅助码表不在本仓。
+编码方案属于各自的原作者；作者提出要求就移除对应的表。
 
 ## 测试依赖（不进安装包）
 
