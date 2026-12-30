@@ -39,7 +39,7 @@ class GridKeyPressTest {
         val fills = mutableListOf<Any>()
 
         override fun drawRoundRect(rect: RectF, rx: Float, ry: Float, paint: Paint) {
-            if (abs(rect.centerX() - cell.centerX()) < 1f && abs(rect.centerY() - cell.centerY()) < 1f) {
+            if (abs(rect.centerX() - cell.centerX()) < 1f && abs(rect.top - cell.top) < 1f) {
                 fills.add(paint.color)
             }
         }

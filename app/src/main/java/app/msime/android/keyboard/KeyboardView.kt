@@ -93,7 +93,7 @@ class KeyboardView : View {
 
     private var regularTypeface: Typeface = Typeface.DEFAULT
     private var mediumTypeface: Typeface = Typeface.DEFAULT_BOLD
-    private var iconShift: Drawable? = null
+    private val shiftDrawings = HashMap<Int, Drawable?>()
     private var iconDelete: Drawable? = null
     private var iconEnter: Drawable? = null
     private var iconSearch: Drawable? = null
@@ -277,7 +277,6 @@ class KeyboardView : View {
         textPaint.textAlign = Paint.Align.CENTER
         subPaint.textAlign = Paint.Align.CENTER
         loadFonts(context)
-        iconShift = ContextCompat.getDrawable(context, R.drawable.ic_material_arrow_upward)
         iconDelete = ContextCompat.getDrawable(context, R.drawable.ic_material_backspace)
         iconEnter = ContextCompat.getDrawable(context, R.drawable.ic_material_keyboard_return)
         iconSearch = ContextCompat.getDrawable(context, R.drawable.ic_material_search)
@@ -344,13 +343,21 @@ class KeyboardView : View {
         colorOnAction = pal.activeForeground
         colorText = pal.keyText
         useSkin(ThemeManager.keyboardSkin(context))
+        if (skin == null) deepenFunctionKeys(pal)
         colorSub = if (skin == null) pal.altKeyText else pal.candidateComment
-        colorFnText = pal.altKeyText
+        colorFnText = if (skin == null) FunctionFace.ink(colorFn, pal) else pal.altKeyText
         colorIcon = pal.keyText
         colorKeyShadow = borderColour(pal)
         colorSpace = pal.spaceBar
         colorSpacePressed = ColorUtils.compositeColors(pal.keyPressHighlight, pal.spaceBar)
         subPaint.color = colorSub
+    }
+
+    private fun deepenFunctionKeys(pal: ThemeManager.Palette) {
+        colorFn = FunctionFace.of(pal.altKeyBackground, pal)
+        colorFnPressed = ColorUtils.compositeColors(pal.keyPressHighlight, colorFn)
+        colorAccent = FunctionFace.of(pal.accentKeyBackground, pal)
+        colorAccentPressed = ColorUtils.compositeColors(pal.keyPressHighlight, colorAccent)
     }
 
     private fun borderColour(pal: ThemeManager.Palette): Int {
@@ -413,7 +420,7 @@ class KeyboardView : View {
             Math.round(dp(layout.sideInsetDp) + keyHMarginPx),
             Math.round(keyVMarginPx),
             right,
-            Math.round(reach - keyVMarginPx)
+            Math.round(reach - keyVMarginPx + faceGrowth())
         )
     }
 
@@ -488,6 +495,20 @@ class KeyboardView : View {
         }
     }
 
+    var shiftLocked = false
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+
+    internal val shiftGlyph: Int
+        get() = when {
+            !shiftActive -> R.drawable.ic_material_shift
+            shiftLocked -> R.drawable.ic_material_shift_lock
+            else -> R.drawable.ic_material_shift_on
+        }
+
     fun setShiftActive(active: Boolean) {
         shiftActive = active
         spoken.changed()
@@ -543,6 +564,17 @@ class KeyboardView : View {
         return out
     }
 
+    private fun faceRect(cell: RectF, out: RectF): RectF {
+        appearanceRect(cell, out)
+        out.bottom += faceGrowth()
+        return out
+    }
+
+    private fun faceGrowth(): Float {
+        if (skin != null) return 0f
+        return (rowGap() - dp(LANDSCAPE_ROW_GAP_DP)).coerceIn(0f, dp(FACE_GROWTH_DP))
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val drawRect = RectF()
@@ -550,7 +582,7 @@ class KeyboardView : View {
         for (r in rows.indices) {
             for (c in rows[r].indices) {
                 val key = rows[r][c]
-                appearanceRect(keyRects[r][c], drawRect)
+                faceRect(keyRects[r][c], drawRect)
                 val saved = canvas.save()
                 skin?.pose(canvas, key, drawRect, now)
                 drawKey(canvas, key, drawRect)
@@ -594,12 +626,14 @@ class KeyboardView : View {
             if (pressed) colorAccentPressed else colorAccent
         } else if (isSpace) {
             if (pressed) colorSpacePressed else colorSpace
-        } else if (key.function) {
+        } else if (functionFaced(key)) {
             if (pressed) colorFnPressed else colorFn
         } else {
             if (pressed) colorKeyPressed else colorKey
         }
     }
+
+    private fun functionFaced(key: KeyboardLayouts.Key) = key.function && key.action !is KeyAction.Punctuation
 
     private fun drawShadow(canvas: Canvas, face: RectF, radius: Float, faceColour: Int) {
         val saved = canvas.save()
@@ -609,7 +643,8 @@ class KeyboardView : View {
             canvas.clipOutPath(facePath)
         }
         paint.color = colorKeyShadow
-        canvas.drawRoundRect(face.left, face.top + dp(1f), face.right, face.bottom + dp(1f), radius, radius, paint)
+        val drop = dp(SHADOW_DP)
+        canvas.drawRoundRect(face.left, face.top + drop, face.right, face.bottom + drop, radius, radius, paint)
         canvas.restoreToCount(saved)
     }
 
@@ -632,7 +667,7 @@ class KeyboardView : View {
         val functionText = skinned?.ink ?: colorFnText
         val textColor = skinned?.ink ?: if (circle || isEnter) {
             colorOnAccent
-        } else if (key.function) {
+        } else if (functionFaced(key)) {
             colorFnText
         } else {
             colorText
@@ -784,7 +819,7 @@ class KeyboardView : View {
 
     private fun drawIcon(canvas: Canvas, icon: String, rect: RectF, color: Int) {
         val drawable = when (icon) {
-            "shift" -> iconShift
+            "shift" -> shiftDrawings.getOrPut(shiftGlyph) { ContextCompat.getDrawable(context, shiftGlyph) }
             "delete" -> iconDelete
             "enter" -> iconEnter
             "search" -> iconSearch
@@ -1424,7 +1459,7 @@ class KeyboardView : View {
             for (c in rows[r].indices) {
                 if (rows[r][c] === key) {
                     val out = RectF()
-                    appearanceRect(keyRects[r][c], out)
+                    faceRect(keyRects[r][c], out)
                     return out
                 }
             }
@@ -1487,6 +1522,8 @@ class KeyboardView : View {
         private const val SLOW_REPEAT_INTERVAL_MS = 150L
         private const val SLOW_REPEATS = 6
         private const val BOTTOM_INSET_DP = 5f
+        private const val SHADOW_DP = 1.7f
+        private const val FACE_GROWTH_DP = 2f
         private const val BORDER_ALPHA = 0x47
         private const val BORDER_CONTRAST = 1.4
         private const val OPAQUE = 255
