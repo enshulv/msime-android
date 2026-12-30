@@ -7,6 +7,7 @@ import android.widget.TextView
 import app.msime.android.R
 import app.msime.android.engine.enterMode
 import app.msime.android.ime.ReleasedDataActivity
+import app.msime.android.ime.awaitPacks
 import app.msime.android.ime.offersPhraseSwitch
 import app.msime.android.ime.phraseNotes
 import app.msime.android.service.ServiceHarness
@@ -46,6 +47,7 @@ class LegacyPhraseSwitchTest {
 
     private fun offered(keys: String): List<String> {
         val keyboard = ServiceHarness()
+        awaitPacks()
         keyboard.type(keys)
         return keyboard.service.engineOrNull!!.candidates().map { it.text }.take(9)
     }
