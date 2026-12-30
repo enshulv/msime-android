@@ -160,31 +160,15 @@ class VoiceInputTest {
     }
 
     @Test
-    fun releasingAHoldFinishesLocksOrCancels() {
+    fun releasingAHoldFinishesOrCancels() {
         switchOn()
         voice.micHeld()
         voice.micReleased(MicZone.NONE)
         assertEquals(VoicePhase.RECOGNIZING, phase)
 
         voice.micHeld()
-        voice.micReleased(MicZone.LOCK)
-        assertEquals(VoicePhase.RECORDING, phase)
-        assertTrue(session.state.locked)
-        voice.micTapped()
-        assertEquals(VoicePhase.RECOGNIZING, phase)
-
-        voice.micHeld()
         voice.micReleased(MicZone.CANCEL)
         assertEquals(VoicePhase.IDLE, phase)
-    }
-
-    @Test
-    fun withLockingOffSlidingUpJustFinishes() {
-        switchOn()
-        net.settings.setBool(SettingKeys.VoiceInputHotkeyHoldSpaceLock.STORAGE, false)
-        voice.micHeld()
-        voice.micReleased(MicZone.LOCK)
-        assertEquals(VoicePhase.RECOGNIZING, phase)
     }
 
     @Test
@@ -252,14 +236,17 @@ class VoiceInputTest {
 
     @Test
     fun thePanelShowsEachPhaseAndTheCard() {
-        fun model(state: VoiceState, holding: Boolean = false) = voicePanelModel(state, holding, true) { "s$it" }
+        fun model(state: VoiceState, holding: Boolean = false) = voicePanelModel(state, holding) { "s$it" }
         assertNull(model(VoiceState()))
         assertNull(model(VoiceState(card = "x")))
         val recording = requireNotNull(model(VoiceState(VoicePhase.RECORDING, text = "今", level = 0.5f)))
         assertEquals("s${R.string.voice_listening}", recording.status)
         assertEquals("今", recording.text)
         assertTrue(recording.showDone && recording.showCancel && !recording.showSettings)
-        assertTrue(requireNotNull(model(VoiceState(VoicePhase.RECORDING), holding = true)).holding)
+        assertEquals(
+            "s${R.string.voice_slide_up_cancel}",
+            model(VoiceState(VoicePhase.RECORDING), holding = true)?.status
+        )
         val recognizing = requireNotNull(model(VoiceState(VoicePhase.RECOGNIZING)))
         assertEquals("s${R.string.voice_recognizing}", recognizing.status)
         assertTrue(recognizing.showCancel && !recognizing.showDone)

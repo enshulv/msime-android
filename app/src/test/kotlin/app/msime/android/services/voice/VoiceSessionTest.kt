@@ -426,6 +426,30 @@ class VoiceSessionTest {
     }
 
     @Test
+    fun whileHeldTheTextWaitsForTheFingerToLift() {
+        voice.start()
+        session.hold()
+        voice.recorder.speak(1.0)
+        voice.recorder.end()
+        voice.recognizer.last.sink.final("好", false)
+        assertEquals(emptyList<String>(), voice.target.committed)
+        session.letGo()
+        assertEquals(listOf("好"), voice.target.committed)
+    }
+
+    @Test
+    fun cancellingAHeldRecordingThatAlreadyHasItsTextCommitsNothing() {
+        voice.start()
+        session.hold()
+        voice.recorder.speak(1.0)
+        voice.recognizer.last.sink.final("好", false)
+        session.cancel()
+        session.letGo()
+        assertEquals(emptyList<String>(), voice.target.committed)
+        assertEquals(VoicePhase.IDLE, voice.state.phase)
+    }
+
+    @Test
     fun lockingOnlyAppliesToARecording() {
         session.lock()
         assertFalse(voice.state.locked)

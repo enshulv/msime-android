@@ -71,6 +71,18 @@ class VoiceSession(
         if (state.phase == VoicePhase.RECORDING) stopRecording(current)
     }
 
+    fun hold() {
+        run?.held = true
+    }
+
+    fun letGo() {
+        val current = run ?: return
+        current.held = false
+        val waiting = current.waiting ?: return
+        current.waiting = null
+        deliver(current, waiting)
+    }
+
     fun lock() {
         if (state.phase == VoicePhase.RECORDING) show(state.copy(locked = true))
     }
@@ -224,6 +236,10 @@ class VoiceSession(
     }
 
     private fun deliver(current: Run, text: String) {
+        if (current.held) {
+            current.waiting = text
+            return
+        }
         run = null
         var card = state.card
         if (text.isBlank()) {
@@ -281,6 +297,8 @@ class VoiceSession(
         var written: String? = null
         var diverted = false
         var incomplete = false
+        var held = false
+        var waiting: String? = null
 
         val audio = object : CaptureSink {
             override fun audio(pcm: ByteArray) = post { hear(this@Run, pcm) }
