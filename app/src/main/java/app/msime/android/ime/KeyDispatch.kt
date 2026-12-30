@@ -183,6 +183,8 @@ class KeyDispatch(
         screen.followExpanded()
     }
 
+    override fun canCancelHold(): Boolean = holdingSpace && features.hearingSpace
+
     override fun onHoldReleased(key: KeyboardLayouts.Key, cancelled: Boolean): Boolean {
         if (key.action != KeyAction.Space || !holdingSpace) return true
         holdingSpace = false

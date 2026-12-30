@@ -278,6 +278,7 @@ voice_input.polish_provider deepseek deepseek,siliconflow,openai,groq,minimax,mo
 voice_input.polish_text false
 voice_input.polish_thinking disabled disabled,low,high,max
 voice_input.start_sound true
+voice_input.start_vibration true
 voice_input.stream_inline_preedit true
 voice_input.voice_input false
 wubi_hint_code true

@@ -42,7 +42,9 @@ import java.util.Locale
 
 private const val ENTER_WORD_SP = 16f
 
-private enum class SlideReach(val arm: Float, val keep: Float) {
+internal const val SLIDE_OPEN_DP = 12f
+
+internal enum class SlideReach(val arm: Float, val keep: Float) {
     HELD(12f, 8f),
     SLID(36f, 24f)
 }
@@ -53,6 +55,8 @@ class KeyboardView : View {
         fun onHeightChanged()
         fun onLanding(landing: Landing) {}
         fun onHoldReleased(key: KeyboardLayouts.Key, cancelled: Boolean): Boolean = true
+
+        fun canCancelHold(): Boolean = false
         fun onRepeat(key: KeyboardLayouts.Key): Boolean {
             onKey(key, KeyboardLayouts.ACTION_TAP)
             return true
@@ -183,6 +187,7 @@ class KeyboardView : View {
     val skinDesign: SkinDesign? get() = skin?.design
 
     private var keyPopup: KeyPopup? = null
+    private val cancelSlide = CancelSlide(this) { keyPopup }
     private lateinit var settings: SettingsStore
 
     private var keyRadiusPx = 0f
@@ -1124,6 +1129,7 @@ class KeyboardView : View {
         val dx = x - downX
         val dy = y - downY
         val slop = dp(SWIPE_SLOP_DP)
+        if (longPressFired && key.action == KeyAction.Space) aimCancel(dx)
         if (key.action == KeyAction.Space && spaceSwipeCursor) {
             if (Math.abs(dx) > slop && Math.abs(dx) > Math.abs(dy)) {
                 mainHandler.removeCallbacks(longPressRunnable)
@@ -1153,6 +1159,11 @@ class KeyboardView : View {
             swipeIntent(key.action, dx / dp(1f), dy / dp(1f))?.let { follow(key, it) }
         }
         if (clearShowing) aimSlide()
+    }
+
+    private fun aimCancel(across: Float) {
+        if (!cancelSlide.showing && listener?.canCancelHold() != true) return
+        cancelSlide.follow({ popup -> pressedRect?.let { overlayRect(popup, it) } }, raised, across)
     }
 
     private fun follow(key: KeyboardLayouts.Key, intent: Int) {
@@ -1251,6 +1262,7 @@ class KeyboardView : View {
         val swipe = swipeAction
         val longPress = longPressFired
         val wasRepeating = repeating
+        val abandoned = cancelSlide.finish()
         val windowed = clearShowing
         val clears = clearArmed && windowed
         val undoes = undoArmed && windowed
@@ -1280,7 +1292,7 @@ class KeyboardView : View {
         if (undoes) return undo()
         if (wasRepeating || slidUp || windowed) return
         if (longPress) {
-            if (!listener.onHoldReleased(key, false) && !swiped) listener.onKey(key, KeyboardLayouts.ACTION_TAP)
+            if (!listener.onHoldReleased(key, abandoned) && !swiped) listener.onKey(key, KeyboardLayouts.ACTION_TAP)
             return
         }
         if (swiped && key.action == KeyAction.Space) return
@@ -1484,7 +1496,6 @@ class KeyboardView : View {
         private const val NO_POINTER = -1
         private const val KEY_FACE_MAX_FONT_SCALE = 1.1f
         private const val FAST_TYPING_MS = 400L
-        private const val SLIDE_OPEN_DP = 12f
         private const val SLOW_REPEAT_INTERVAL_MS = 150L
         private const val SLOW_REPEATS = 6
         private const val BOTTOM_INSET_DP = 5f

@@ -2,7 +2,7 @@ package app.msime.android.panels
 
 import kotlin.math.abs
 
-enum class MicZone { NONE, LOCK, CANCEL }
+enum class MicZone { NONE, CANCEL }
 
 class MicPress(
     private val holdMillis: Int,
@@ -15,7 +15,7 @@ class MicPress(
 
         fun holdStarted()
 
-        fun moved(zone: MicZone)
+        fun dragged(raised: Float, across: Float)
 
         fun released(zone: MicZone)
     }
@@ -25,14 +25,12 @@ class MicPress(
     private var pending: (() -> Unit)? = null
     private var holding = false
     private var pressed = false
-    private var zone = MicZone.NONE
 
     fun down(x: Float, y: Float) {
         cancel()
         startX = x
         startY = y
         pressed = true
-        zone = MicZone.NONE
         pending = schedule(holdMillis) {
             pending = null
             holding = true
@@ -41,12 +39,8 @@ class MicPress(
     }
 
     fun move(x: Float, y: Float) {
-        val next = zoneAt(x, y)
         if (holding) {
-            if (next != zone) {
-                zone = next
-                listener.moved(next)
-            }
+            listener.dragged(startY - y, x - startX)
         } else if (abs(x - startX) >= travel || abs(y - startY) >= travel) {
             forget()
         }
@@ -76,10 +70,6 @@ class MicPress(
     private fun zoneAt(x: Float, y: Float): MicZone {
         val left = startX - x
         val up = startY - y
-        return when {
-            left >= travel && left >= up -> MicZone.CANCEL
-            up >= travel -> MicZone.LOCK
-            else -> MicZone.NONE
-        }
+        return if (left >= travel && left >= up) MicZone.CANCEL else MicZone.NONE
     }
 }
