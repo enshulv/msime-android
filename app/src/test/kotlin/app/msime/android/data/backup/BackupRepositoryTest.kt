@@ -467,4 +467,16 @@ class BackupRepositoryTest {
         assertTrue(result is Restore.Done)
         assertEquals("甲", target.values["a.text"])
     }
+
+    @Test
+    fun importedWubiTablesGoWithTheBackupButNotTheirHalfWrittenCopies() {
+        val device = source()
+        device.files.put("wubi/custom/wubi98.msd", "w")
+        device.files.put("wubi/custom/wubixsj.msd.tmp", "half")
+        val archive = device.export()
+        assertEquals(setOf("wubi/custom/wubi98.msd"), names(archive).filter { it.startsWith("wubi/") }.toSet())
+        val target = Device()
+        target.repository.restore(archive, RestoreMode.FILE)
+        assertEquals("w", target.files.resolve("wubi/custom/wubi98.msd").readText())
+    }
 }

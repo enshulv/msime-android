@@ -31,6 +31,7 @@ class RegisteredFeaturesTest {
             "ClipOffer",
             "ClearRecovery",
             "EngineConfigurator",
+            "WubiTableHint",
             "OnlineSuggestions",
             "InputController",
             "GridKeyboard",

@@ -47,6 +47,7 @@ import app.msime.android.ime.TranslationFeature
 import app.msime.android.ime.UnifiedPanelController
 import app.msime.android.ime.VoiceHost
 import app.msime.android.ime.WindowInsetsRules
+import app.msime.android.ime.WubiTableHint
 import app.msime.android.ime.clipboardHistory
 import app.msime.android.ime.clipboardPanel
 import app.msime.android.ime.handwritingFeature
@@ -121,6 +122,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
         }
         features.add(recovery)
         features.add(configurator)
+        features.add(WubiTableHint(this) { configurator.missingWubiTable })
         screen = KeyboardScreen(
             this,
             settings,
