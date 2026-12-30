@@ -110,7 +110,7 @@ class CandidateScrollingTest {
         drag(300f, 220f)
         settle()
 
-        assertEquals(before - 80f, drawn().lefts.getValue(words[2]), 1.5f)
+        assertEquals(before - 62f, drawn().lefts.getValue(words[2]), 1.5f)
         assertEquals(emptyList<Int>(), picked)
         assertTrue(view.browsing)
     }
@@ -175,6 +175,73 @@ class CandidateScrollingTest {
         settle()
 
         assertEquals(1, settles)
+    }
+
+    private fun slide(from: Float, to: Float, millis: Long, restedFor: Long = 0) {
+        listOf(
+            Triple(MotionEvent.ACTION_DOWN, from, 0L),
+            Triple(MotionEvent.ACTION_MOVE, to, millis),
+            Triple(MotionEvent.ACTION_MOVE, to, millis + restedFor),
+            Triple(MotionEvent.ACTION_UP, to, millis + restedFor)
+        ).forEach { (action, x, at) ->
+            val event = MotionEvent.obtain(0, at, action, x, 20f, 0)
+            view.dispatchTouchEvent(event)
+            event.recycle()
+        }
+    }
+
+    @Test
+    fun aSlowPressThatStaysWithinEighteenDpChooses() {
+        drawn()
+
+        slide(50f, 67f, 100, restedFor = 300)
+
+        assertEquals(listOf(0), picked)
+    }
+
+    @Test
+    fun aPressThatGoesPastEighteenDpScrollsFromThereAndChoosesNothing() {
+        val before = drawn().lefts.getValue(words[2])
+
+        slide(300f, 281f, 100, restedFor = 300)
+        settle()
+
+        assertEquals(before - 1f, drawn().lefts.getValue(words[2]), 0.5f)
+        assertEquals(emptyList<Int>(), picked)
+    }
+
+    @Test
+    fun aQuickSwipeScrollsAndChoosesNothing() {
+        val before = drawn().lefts.getValue(words[2])
+
+        slide(300f, 260f, 40)
+        settle()
+
+        assertEquals(before - 22f, drawn().lefts.getValue(words[2]), 1.5f)
+        assertEquals(emptyList<Int>(), picked)
+    }
+
+    private fun pressThenReplace(next: List<String>) {
+        view.setCandidates("ci", candidates(listOf("甲", "乙", "丙")))
+        drawn()
+        touch(MotionEvent.ACTION_DOWN to 20f)
+        view.setCandidates("ci", candidates(next))
+        drawn()
+        touch(MotionEvent.ACTION_UP to 20f)
+    }
+
+    @Test
+    fun aWordThatMovesWhileItIsHeldIsStillTheOneChosen() {
+        pressThenReplace(listOf("丙", "乙", "甲"))
+
+        assertEquals(listOf(2), picked)
+    }
+
+    @Test
+    fun aWordThatLeavesWhileItIsHeldChoosesNothing() {
+        pressThenReplace(listOf("丁", "戊", "己"))
+
+        assertEquals(emptyList<Int>(), picked)
     }
 
     @Test

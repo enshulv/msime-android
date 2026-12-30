@@ -1447,21 +1447,20 @@ class KeyboardView : View {
         if (x < width * leadingFraction && y < columnReach) return null
         val faces = keyRects.map { row -> row.map { appearanceRect(it, RectF()) } }
         val resting = keyNearest(faces, x, y)?.let { rows[it.row][it.column] }
-        if (!typingFast) return resting
+        if (!typedWithin(FAST_TYPING_MS)) return resting
         val claimed = letterClaiming(faces, rows.map { row -> row.map(::isLetter) }, x, y)
         return claimed?.let { rows[it.row][it.column] } ?: resting
     }
 
     private fun isLetter(key: KeyboardLayouts.Key): Boolean = key.action is KeyAction.Letter
 
-    private val typingFast: Boolean
-        get() {
-            val last = lastLetterAt ?: return false
-            return !fingerRestingAbove && SystemClock.uptimeMillis() - last < FAST_TYPING_MS
-        }
+    private fun typedWithin(millis: Long): Boolean {
+        val last = lastLetterAt ?: return false
+        return !fingerRestingAbove && SystemClock.uptimeMillis() - last < millis
+    }
 
-    fun reachAbove(): Float {
-        if (!typingFast) return 0f
+    fun reachAbove(typedWithinMillis: Long = FAST_TYPING_MS): Float {
+        if (!typedWithin(typedWithinMillis)) return 0f
         val first = keyRects.firstOrNull()?.firstOrNull() ?: return 0f
         return appearanceRect(first, RectF()).height() * FIRST_ROW_CLAIM
     }
