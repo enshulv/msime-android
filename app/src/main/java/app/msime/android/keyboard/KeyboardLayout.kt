@@ -28,6 +28,17 @@ class KeyboardLayout(
         )
     }
 
+    fun onlyRow(keys: List<KeyboardLayouts.Key>) = KeyboardLayout(
+        { listOf(keys) },
+        sideInsetDp,
+        columnGapDp,
+        rowGapDp,
+        columns,
+        heightDp,
+        false,
+        bubbles = false
+    )
+
     fun place(
         rows: List<List<KeyboardLayouts.Key>>,
         cells: List<List<RectF>>,
