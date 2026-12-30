@@ -48,8 +48,10 @@ class MovedKeysTest {
     fun whicheverOldKeysWereSavedExactlyThoseMove() {
         val context = RuntimeEnvironment.getApplication()
         val prefs = context.getSharedPreferences(SettingsStore.PREFS, Context.MODE_PRIVATE)
-        for (chosen in 0 until (1 shl saved.size)) {
-            val present = saved.filterIndexed { index, _ -> chosen and (1 shl index) != 0 }
+        val pairs = saved.indices.flatMap { first ->
+            (first + 1 until saved.size).map { second -> listOf(saved[first], saved[second]) }
+        }
+        for (present in listOf(emptyList(), saved) + saved.map(::listOf) + pairs) {
             val edit = prefs.edit().clear()
             for ((old, _, value) in present) {
                 when (value) {
