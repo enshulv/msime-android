@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wubi_tables_title">Wubi code tables</string>
+    <string name="wubi_tables_summary">Import or delete your own Wubi code tables</string>
+    <string name="synonyms_wubi_tables">import table,new century,86,98,dict.yaml</string>
+    <string name="wubi_table_86">Wubi 86</string>
+    <string name="wubi_table_98">Wubi 98</string>
+    <string name="wubi_table_new_century">New Century</string>
+    <string name="wubi_table_imported">Your imported table. Tap to replace it or restore the built-in one</string>
+    <string name="wubi_table_shipped">Built-in table. Tap to import your own</string>
+    <string name="wubi_table_none">No table yet. Tap to import one</string>
+    <string name="wubi_table_import">Import a table file</string>
+    <string name="wubi_table_delete">Delete the imported table</string>
+    <string name="wubi_table_delete_to_shipped">Delete the imported %1$s table? The built-in one is used again.</string>
+    <string name="wubi_table_delete_to_none">Delete the imported %1$s table? This version then types no Wubi. Learned words are kept.</string>
+    <string name="wubi_table_importing">Importing…</string>
+    <string name="wubi_table_format_title">Supported files</string>
+    <string name="wubi_table_format">txt or yaml in UTF-8. One “word Tab code”, “code Tab word” or “code word word” per line, frequencies optional.</string>
+    <string name="wubi_table_stored">%1$s: %2$d entries</string>
+    <string name="wubi_table_stored_skipped">%1$d lines skipped</string>
+    <string name="wubi_table_stored_choose">You are using another version. Switch “Wubi version” to use this one.</string>
+    <string name="wubi_table_not_utf8">The file is not UTF-8</string>
+    <string name="wubi_table_too_large">The table is too large (64 MB and 2,000,000 entries at most)</string>
+    <string name="wubi_table_empty">The file holds no table entries</string>
+    <string name="wubi_table_not_a_table">This does not look like a Wubi table: most lines have no code of 1–4 letters</string>
+    <string name="need_wubi_table">This version has no table yet. Import one under “Wubi code tables”; pinyin is typed until then.</string>
+    <string name="wubi_hint_missing">%1$s Wubi needs a code table</string>
+    <string name="wubi_hint_action">Import</string>
+    <string name="wubi_hint_close">Got it</string>
+</resources>

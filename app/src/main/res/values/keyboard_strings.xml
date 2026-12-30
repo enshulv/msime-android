@@ -73,6 +73,7 @@
     <string name="clipboard_phrase_refused">没有存上：内容太长或词库写不进去</string>
     <string name="clipboard_pinned">置顶 · %1$s</string>
     <string name="candidates_none">暂无候选</string>
+    <string name="candidates_all">全部</string>
     <string name="candidates_single">单字</string>
     <string name="quick_modes">快捷模式</string>
     <string name="quick_modes_hint">日期 · 拆字 · 符号 · 算式…</string>

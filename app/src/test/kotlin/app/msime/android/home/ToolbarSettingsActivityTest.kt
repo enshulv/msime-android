@@ -42,7 +42,7 @@ class ToolbarSettingsActivityTest {
         val screen = Robolectric.buildActivity(ToolbarSettingsActivity::class.java).setup().get()
         screen.window.decorView.all().first { it.contentDescription == "单手模式" }.performClick()
         assertEquals(
-            listOf("settings", "trad", "clipboard", "emoji", "one_handed"),
+            listOf("clipboard", "emoji", "phrases", "trad", "one_handed"),
             ToolbarSettings(SettingsStore(screen)).toolbarItems()
         )
     }

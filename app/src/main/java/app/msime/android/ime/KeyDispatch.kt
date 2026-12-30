@@ -152,17 +152,23 @@ class KeyDispatch(
 
     override fun canClear(spellingOnly: Boolean): Boolean = engine() != null && ready() && input.canClear(spellingOnly)
 
-    override fun onClear(spellingOnly: Boolean) {
-        if (!canClear(spellingOnly)) return
-        val earlier = recovery.take()
+    override fun onClear(spellingOnly: Boolean): Boolean {
+        if (engine() == null || !ready()) return false
+        val earlier = recovery.offered
         hardware.softKey()
         features.softKey()
-        val cursorBefore = recovery.cursorNow()
-        val wiped = input.clear(spellingOnly)
-        if (!wiped.emptied) service.toast(service.getString(R.string.clear_all_incomplete))
+        val wiped = input.clear(spellingOnly) ?: return false
         screen.followExpanded()
-        wiped.removed?.let { recovery.keep(it.following(earlier), cursorBefore) }
+        recovery.cleared(wiped, earlier)
+        return true
     }
+
+    override fun onClearArmed(armed: Boolean) {
+        if (!armed) return input.forgetReadAhead()
+        if (engine() != null && ready()) input.readAheadOfClear()
+    }
+
+    override fun recoverOffered(): Boolean = recovery.offered != null
 
     override fun canRecover(): Boolean = engine() != null && ready() && recovery.offered?.let(input::canRecover) == true
 
@@ -170,12 +176,14 @@ class KeyDispatch(
         if (engine() == null || !ready()) return
         val cleared = recovery.offered ?: return
         hardware.softKey()
-        if (input.recover(cleared)) {
-            recovery.take()
-            features.softKey()
-            screen.followExpanded()
-        }
+        val recovered = input.recover(cleared) ?: return
+        val unconfirmed = recovered.unconfirmed
+        if (unconfirmed == null) recovery.take() else recovery.confirm { input.arrived(unconfirmed) }
+        features.softKey()
+        screen.followExpanded()
     }
+
+    override fun canCancelHold(): Boolean = holdingSpace && features.hearingSpace
 
     override fun onHoldReleased(key: KeyboardLayouts.Key, cancelled: Boolean): Boolean {
         if (key.action != KeyAction.Space || !holdingSpace) return true

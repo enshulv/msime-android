@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wubi_tables_title">五笔码表</string>
+    <string name="wubi_tables_summary">导入、删除自己的五笔码表</string>
+    <string name="synonyms_wubi_tables">导入码表,新世纪,86,98,dict.yaml</string>
+    <string name="wubi_table_86">86 版</string>
+    <string name="wubi_table_98">98 版</string>
+    <string name="wubi_table_new_century">新世纪</string>
+    <string name="wubi_table_imported">用导入的码表，点这里更换或恢复内置</string>
+    <string name="wubi_table_shipped">内置码表，点这里导入自己的</string>
+    <string name="wubi_table_none">没有码表，点这里导入</string>
+    <string name="wubi_table_import">导入码表文件</string>
+    <string name="wubi_table_delete">删除导入的码表</string>
+    <string name="wubi_table_delete_to_shipped">删除导入的 %1$s 码表？之后改用内置码表。</string>
+    <string name="wubi_table_delete_to_none">删除导入的 %1$s 码表？之后这个版本打不出五笔字，学过的词会保留。</string>
+    <string name="wubi_table_importing">正在导入…</string>
+    <string name="wubi_table_format_title">支持的文件</string>
+    <string name="wubi_table_format">txt、yaml，UTF-8 编码。每行「词 Tab 码」「码 Tab 词」或「码 词 词」，可带词频。</string>
+    <string name="wubi_table_stored">%1$s：收了 %2$d 条</string>
+    <string name="wubi_table_stored_skipped">跳过 %1$d 行</string>
+    <string name="wubi_table_stored_choose">现在用的不是这个版本，要用它请在「五笔版本」里切换。</string>
+    <string name="wubi_table_not_utf8">文件不是 UTF-8 编码</string>
+    <string name="wubi_table_too_large">码表太大（上限 64 MB、200 万条）</string>
+    <string name="wubi_table_empty">文件里没有码表内容</string>
+    <string name="wubi_table_not_a_table">这不像五笔码表：多数行读不出 1–4 个字母的编码</string>
+    <string name="need_wubi_table">这个版本还没有码表，请先在「五笔码表」里导入；导入前按拼音打字。</string>
+    <string name="wubi_hint_missing">%1$s五笔需要导入码表</string>
+    <string name="wubi_hint_action">导入</string>
+    <string name="wubi_hint_close">知道了</string>
+</resources>

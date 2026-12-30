@@ -59,6 +59,9 @@ class VoiceSettings(private val store: SettingsStore) {
     val endSound: Boolean
         get() = store.read(SettingKeys.VoiceInputEndSound)
 
+    val startVibration: Boolean
+        get() = store.read(SettingKeys.VoiceInputStartVibration)
+
     val inlinePreedit: Boolean
         get() = store.read(SettingKeys.VoiceInputStreamInlinePreedit)
 

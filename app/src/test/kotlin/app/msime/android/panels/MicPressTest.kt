@@ -24,8 +24,8 @@ class MicPressTest {
                 events.add("hold")
             }
 
-            override fun moved(zone: MicZone) {
-                events.add("move $zone")
+            override fun dragged(raised: Float, across: Float) {
+                events.add("drag $raised $across")
             }
 
             override fun released(zone: MicZone) {
@@ -53,13 +53,12 @@ class MicPressTest {
     }
 
     @Test
-    fun slidingUpOrLeftPicksAZoneByTheLongerAxis() {
+    fun onlyASlideToTheLeftPicksTheCancelZone() {
         for ((dx, dy, zone) in listOf(
-            Triple(0f, -40f, MicZone.LOCK),
+            Triple(0f, -40f, MicZone.NONE),
             Triple(-40f, 0f, MicZone.CANCEL),
             Triple(-50f, -45f, MicZone.CANCEL),
-            Triple(-45f, -50f, MicZone.LOCK),
-            Triple(0f, -39f, MicZone.NONE),
+            Triple(-45f, -50f, MicZone.NONE),
             Triple(60f, 0f, MicZone.NONE),
             Triple(0f, 60f, MicZone.NONE)
         )) {
@@ -72,14 +71,12 @@ class MicPressTest {
     }
 
     @Test
-    fun movingReportsOnlyChangesOfZone() {
+    fun aHeldFingerReportsHowFarItHasRisenAndStrayed() {
         press.down(100f, 100f)
+        press.move(101f, 99f)
         hold()
-        press.move(100f, 90f)
-        press.move(100f, 40f)
-        press.move(100f, 30f)
-        press.move(100f, 100f)
-        assertEquals(listOf("hold", "move LOCK", "move NONE"), events)
+        press.move(110f, 40f)
+        assertEquals(listOf("hold", "drag 60.0 10.0"), events)
     }
 
     @Test

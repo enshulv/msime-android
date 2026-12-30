@@ -40,6 +40,7 @@ class KeyPopup(private val overlay: PopupLayer) {
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val subPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var regular: Typeface? = null
+    private var cornerDp = 0
     private var medium: Typeface? = null
 
     private var colorPopupBg = 0
@@ -82,6 +83,7 @@ class KeyPopup(private val overlay: PopupLayer) {
         bgPaint.color = colorPopupBg
         textPaint.color = colorPopupText
         subPaint.color = colorAltText
+        cornerDp = ThemeManager.keyRadiusDp(ctx)
         regular = ThemeManager.keyboardTypeface(ctx, false)
         medium = ThemeManager.keyboardTypeface(ctx, true)
         if (regular != null) {
@@ -91,6 +93,8 @@ class KeyPopup(private val overlay: PopupLayer) {
         dismissPreview()
         dismissAlt()
     }
+
+    private fun keyCorner(context: Context): Float = dp(context, cornerDp.toFloat()).toFloat()
 
     fun showPreview(keyRectInOverlay: RectF, main: String?, sub: String?) {
         dismissAlt()
@@ -130,10 +134,34 @@ class KeyPopup(private val overlay: PopupLayer) {
     private var clearLine: String? = null
     private var undoLine: String? = null
 
+    private var cancelling = false
+
+    private val slideVisible: Boolean get() = clearView?.visibility == View.VISIBLE
+
     val isClearShowing: Boolean
-        get() = clearView?.visibility == View.VISIBLE
+        get() = slideVisible && !cancelling
+
+    val isCancelShowing: Boolean
+        get() = slideVisible && cancelling
 
     fun showSlide(keyRectInOverlay: RectF, clear: Boolean, undo: Boolean) {
+        val ctx = overlay.context
+        cancelling = false
+        present(
+            keyRectInOverlay,
+            up = if (clear) "$UP_ARROW ${ctx.getString(R.string.clear_by_sliding)}" else null,
+            down = if (undo) "$DOWN_ARROW ${ctx.getString(R.string.undo_by_sliding)}" else null,
+            widthOfKeys = 2
+        )
+    }
+
+    fun showCancel(anchorInOverlay: RectF) {
+        cancelling = true
+        val line = "$UP_ARROW ${overlay.context.getString(R.string.voice_cancel)}"
+        present(anchorInOverlay, up = line, down = null, widthOfKeys = 0)
+    }
+
+    private fun present(keyRectInOverlay: RectF, up: String?, down: String?, widthOfKeys: Int) {
         val ctx = overlay.context
         val view = clearView ?: TextView(ctx).also {
             clearView = it
@@ -143,18 +171,19 @@ class KeyPopup(private val overlay: PopupLayer) {
             overlay.addView(it)
         }
         view.typeface = medium ?: Typeface.DEFAULT_BOLD
-        clearLine = if (clear) "$UP_ARROW ${ctx.getString(R.string.clear_by_sliding)}" else null
-        undoLine = if (undo) "$DOWN_ARROW ${ctx.getString(R.string.undo_by_sliding)}" else null
+        clearLine = up
+        undoLine = down
         armSlide(clear = false, undo = false)
         val gap = dp(ctx, 4f)
         val overlayW = if (overlay.width > 0) overlay.width else ctx.resources.displayMetrics.widthPixels
         val lines = listOfNotNull(clearLine, undoLine)
         val widest = Math.round(lines.maxOfOrNull(view.paint::measureText) ?: 0f) + dp(ctx, 24f)
-        val width = maxOf(dp(ctx, CLEAR_WIDTH_DP), Math.round(keyRectInOverlay.width() * 2), widest)
+        val width = maxOf(dp(ctx, CLEAR_WIDTH_DP), Math.round(keyRectInOverlay.width() * widthOfKeys), widest)
             .coerceAtMost(overlayW - gap * 2)
         val height = maxOf(dp(ctx, CLEAR_HEIGHT_DP), view.lineHeight * lines.size + dp(ctx, 12f))
         val left = Math.round(keyRectInOverlay.centerX() - width / 2f).coerceIn(gap, maxOf(gap, overlayW - width - gap))
-        val top = maxOf(0, Math.round(keyRectInOverlay.top) - height - gap)
+        val above = Math.round(keyRectInOverlay.top) - height - gap
+        val top = if (above < 0 && cancelling) Math.round(keyRectInOverlay.bottom) + gap else maxOf(0, above)
         view.layoutParams = FrameLayout.LayoutParams(width, height).also {
             it.leftMargin = left
             it.topMargin = top
@@ -176,7 +205,7 @@ class KeyPopup(private val overlay: PopupLayer) {
         }
         view.background = GradientDrawable().also {
             it.setColor(fill)
-            it.cornerRadius = dp(view.context, 8f).toFloat()
+            it.cornerRadius = keyCorner(view.context)
         }
         view.setTextColor(
             when {
@@ -277,7 +306,7 @@ class KeyPopup(private val overlay: PopupLayer) {
         }
         val bg = GradientDrawable()
         bg.setColor(colorPopupBg)
-        bg.cornerRadius = dp(ctx, 12f).toFloat()
+        bg.cornerRadius = keyCorner(ctx)
         val padV = dp(ctx, 4f)
         list.setPadding(dp(ctx, 4f), padV, dp(ctx, 4f), padV)
         for (item in items) {
@@ -371,7 +400,7 @@ class KeyPopup(private val overlay: PopupLayer) {
             super.onDraw(canvas)
             val w = width.toFloat()
             val h = height.toFloat()
-            val radius = dp(context, 8f).toFloat()
+            val radius = keyCorner(context)
             bgPaint.color = colorPopupBg
             bgPaint.setShadowLayer(dp(context, 2f).toFloat(), 0f, dp(context, 1f).toFloat(), 0x40000000)
             canvas.drawRoundRect(RectF(0f, 0f, w, h), radius, radius, bgPaint)
@@ -489,7 +518,7 @@ class KeyPopup(private val overlay: PopupLayer) {
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
             if (items.isEmpty()) return
-            val radius = dp(context, 8f).toFloat()
+            val radius = keyCorner(context)
             val design = skin
             val corner = if (design == null) radius else dp(context, SKIN_BOX_RADIUS_DP).toFloat()
             bgPaint.color = if (design == null) colorPopupBg else design.background.opaque()

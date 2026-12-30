@@ -101,21 +101,21 @@ static void single_characters_only() {
     MsimeSession *s = session.s;
 
     typed(s, "64426");
-    CHECK(msime_grid_single_characters(s, 1) == 1);
-    CHECK_TEXT(list(s), "你 | 米");
+    CHECK(msime_show_single_characters(s, 1) == 1);
+    CHECK_TEXT(list(s), "你");
     typed(s, "64426");
     CHECK_TEXT(list(s, 1), "你好");
 
-    CHECK(msime_grid_single_characters(s, 1) == 1);
-    CHECK(msime_grid_single_characters(s, 0) == 1);
+    CHECK(msime_show_single_characters(s, 1) == 1);
+    CHECK(msime_show_single_characters(s, 0) == 1);
     CHECK_TEXT(list(s), "你好 | 米好 | 你 | 米 | ogham");
 
     typed(s, "6464426");
-    CHECK(msime_grid_single_characters(s, 1) == 1);
+    CHECK(msime_show_single_characters(s, 1) == 1);
     CHECK_TEXT(std::string(msime_select(s, 0)), "");
     CHECK_TEXT(std::string(msime_picked_text(s)), "你");
     CHECK(msime_composing(s) == 1);
-    CHECK_TEXT(list(s), "你 | 米");
+    CHECK_TEXT(list(s), "你");
     CHECK_TEXT(std::string(msime_select(s, 0)), "");
     CHECK_TEXT(std::string(msime_select(s, 0)), "你你好");
     CHECK(msime_composing(s) == 0);

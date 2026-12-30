@@ -4,26 +4,40 @@
  */
 package app.msime.android.ime
 
+import android.os.Handler
 import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
 
-class ClearRecovery(private val sensitive: () -> Boolean, private val cursor: () -> Int?) : KeyboardFeature {
+private const val FIRST_CHECK_MILLIS = 60L
+private const val NEXT_CHECK_MILLIS = 16L
+
+class ClearRecovery(
+    private val sensitive: () -> Boolean,
+    private val cursor: () -> Int?,
+    private val handler: Handler,
+    private val incomplete: () -> Unit
+) : KeyboardFeature {
     private val watch = CursorWatch()
     private var held: Cleared? = null
     private var reported: Int? = null
+    private var check: Runnable? = null
 
     val offered: Cleared? get() = held
 
-    fun cursorNow(): Int? = cursor()
-
-    fun keep(cleared: Cleared, cursorBefore: Int?) {
+    fun cleared(wiped: Wiped, earlier: Cleared?) {
         forget()
-        if (sensitive()) return
-        held = cleared
-        val rests = cursor() ?: return
-        watch.wrote(rests)
-        if (rests == cursorBefore || rests == reported) watch.moved(rests, rests)
+        val sweep = wiped.sweep
+        if (sweep == null) {
+            keep(wiped.spelling ?: return)
+            later(FIRST_CHECK_MILLIS, ::settle)
+            return
+        }
+        keep(sweep.removed()?.following(earlier))
+        rest(0)
+        later(FIRST_CHECK_MILLIS) { follow(sweep, earlier) }
     }
+
+    fun confirm(arrived: () -> Boolean) = later(FIRST_CHECK_MILLIS) { if (arrived()) forget() }
 
     fun take(): Cleared? = held.also { forget() }
 
@@ -48,7 +62,47 @@ class ClearRecovery(private val sensitive: () -> Boolean, private val cursor: ()
 
     override fun destroyed() = forget()
 
+    private fun keep(cleared: Cleared?) {
+        held = cleared.takeUnless { sensitive() }
+    }
+
+    private fun follow(sweep: ClearSweep, earlier: Cleared?) {
+        when (sweep.step()) {
+            ClearSweep.Progress.MORE -> {
+                if (held != null) keep(sweep.removed()?.following(earlier))
+                later(NEXT_CHECK_MILLIS) { follow(sweep, earlier) }
+            }
+
+            ClearSweep.Progress.DONE -> settle()
+
+            ClearSweep.Progress.STUCK -> {
+                forget()
+                incomplete()
+            }
+
+            ClearSweep.Progress.INTERRUPTED -> Unit
+        }
+    }
+
+    private fun settle() {
+        if (held != null) rest(cursor() ?: return)
+    }
+
+    private fun rest(position: Int) {
+        watch.wrote(position)
+        if (position == reported) watch.moved(position, position)
+    }
+
+    private fun later(millis: Long, action: () -> Unit) {
+        check?.let(handler::removeCallbacks)
+        val next = Runnable(action)
+        check = next
+        handler.postDelayed(next, millis)
+    }
+
     private fun forget() {
+        check?.let(handler::removeCallbacks)
+        check = null
         held = null
         watch.clear()
     }

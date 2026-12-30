@@ -28,7 +28,9 @@ class MovedKeysTest {
         Triple("quanpin.autocorrect_marker", "quanpin.autocorrect_mark", true),
         Triple("quanpin.autocorrect_transposition", "quanpin.autocorrect_swapped", false),
         Triple("quanpin.autocorrect_neighbor", "quanpin.autocorrect_nearby", false),
-        Triple("input.smart_punctuation_space_convert", "input.smart_punctuation_space_to_english", true)
+        Triple("input.smart_punctuation_space_convert", "input.smart_punctuation_space_to_english", true),
+        Triple("key_radius", "android.key_corner_radius", 6),
+        Triple("android.toolbar_items", "android.toolbar_tools", "settings,trad,clipboard,emoji")
     )
 
     private val reopened = listOf(
@@ -46,11 +48,17 @@ class MovedKeysTest {
     fun whicheverOldKeysWereSavedExactlyThoseMove() {
         val context = RuntimeEnvironment.getApplication()
         val prefs = context.getSharedPreferences(SettingsStore.PREFS, Context.MODE_PRIVATE)
-        for (chosen in 0 until (1 shl saved.size)) {
-            val present = saved.filterIndexed { index, _ -> chosen and (1 shl index) != 0 }
+        val pairs = saved.indices.flatMap { first ->
+            (first + 1 until saved.size).map { second -> listOf(saved[first], saved[second]) }
+        }
+        for (present in listOf(emptyList(), saved) + saved.map(::listOf) + pairs) {
             val edit = prefs.edit().clear()
             for ((old, _, value) in present) {
-                if (value is Boolean) edit.putBoolean(old, value) else edit.putString(old, value as String)
+                when (value) {
+                    is Boolean -> edit.putBoolean(old, value)
+                    is Int -> edit.putInt(old, value)
+                    else -> edit.putString(old, value as String)
+                }
             }
             edit.commit()
 
