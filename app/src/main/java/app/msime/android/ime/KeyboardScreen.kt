@@ -155,7 +155,8 @@ class KeyboardScreen(
     }
 
     fun showLanguage() {
-        keyboard?.showLanguage(languages.mode)
+        val view = keyboard ?: return
+        view.showLanguage(languages.mode, spaceName(languages.mode, settings))
     }
 
     fun applyKeyboardLayout() {
@@ -372,6 +373,12 @@ class KeyboardScreen(
 
     override fun openClipboard() {
         if (ready()) openSurface(Surface.Custom(clips()))
+    }
+
+    override fun openPhrases() {
+        if (!ready()) return
+        openSurface(Surface.Custom(clips()))
+        clips().showPhrases()
     }
 
     override fun openEmoji() = openPanel(PanelTab.EMOJI)

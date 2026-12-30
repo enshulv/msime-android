@@ -146,6 +146,7 @@ LGPL-2.1 全文在 `licenses/LGPL-2.1.txt`，Apache-2.0 全文在 `licenses/Apac
 - `symbol_codes.tsv`：符号编码，来源见上面「快捷模式的数据表」。
 - `sensitive_words.txt`：本项目编写。
 - `noto_sans_sc_regular.ttf`、`noto_sans_sc_medium.ttf`：Noto Sans SC 子集，OFL-1.1（`licenses/OFL-1.1.txt`）。
+- `figtree_regular.ttf`、`figtree_medium.ttf`：Figtree 的西文子集，OFL-1.1（`licenses/OFL-1.1.txt`）。
 - `sc.lm` 与校验和 `sc.lm.sha256`：见下面「整句语言模型」。
 
 ### 日语词典数据
@@ -305,6 +306,7 @@ THE SOFTWARE.
 ### 字体与图标
 
 - **Noto Sans SC**：SIL Open Font License 1.1（Google / Adobe）。
+- **Figtree**：SIL Open Font License 1.1，Copyright 2022 The Figtree Project Authors（https://github.com/erikdkennedy/figtree）。随包的是按键用的西文子集，不单独出售。来源 google/fonts 提交 `979fa3c1cbe8271f2e435dc57a78d35e46944159` 的 `ofl/figtree`。
 - **Material Icons**：Apache License 2.0（Google）。
 - **Material Color Utilities**：Apache License 2.0（Google，通过 Material Components 引入）。
 

@@ -160,7 +160,7 @@ class KeyboardPreviewTest {
     fun everySliderChangesThePictureWhileHeldWithoutBeingWritten() {
         open()
         val changes = mapOf(
-            "key_radius" to 20,
+            "android.key_corner_radius" to 20,
             "key_h_margin" to 6,
             "key_v_margin" to 6,
             "appearance.font_size" to 28,

@@ -57,6 +57,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val headerPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
+    private var corner = 0f
     private var regular: Typeface = Typeface.DEFAULT
     private var medium: Typeface = Typeface.DEFAULT_BOLD
     private var iconPrev: Drawable? = null
@@ -175,6 +176,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
 
     private fun applyPalette(context: Context) {
         val pal = ThemeManager.keyboardPalette(context)
+        corner = dp(ThemeManager.keyRadiusDp(context).toFloat())
         colorBg = pal.keyboardColor
         colorBar = pal.barColor
         colorText = pal.candidateText
@@ -386,6 +388,10 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
             paint.color = ColorUtils.compositeColors(colorHighlight, colorBg)
             canvas.drawRect(cell, paint)
         }
+        if (look == null && tile.column + tile.size.columns < shownColumns) {
+            val half = dp(SEPARATOR_HALF_DP)
+            canvas.drawRect(cell.right - dp(1f), cell.centerY() - half, cell.right, cell.centerY() + half, linePaint)
+        }
         val note = comment(candidate)
         prepareText(i, cellH)
         val theme = if (chosen) look?.text ?: colorChosen else colorText
@@ -484,7 +490,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         }
         if (active) {
             paint.color = ColorUtils.compositeColors(colorHighlight, colorBar)
-            canvas.drawRoundRect(singleRect, dp(8f), dp(8f), paint)
+            canvas.drawRoundRect(singleRect, corner, corner, paint)
         }
         textPaint.color = colorText
         textPaint.typeface = if (active) medium else regular
@@ -663,6 +669,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         const val MAX_TEXT_CELL_SHARE = 0.65f
         const val HEADER = 42f
         const val TEXT_SP = 18f
+        const val SEPARATOR_HALF_DP = 10f
         const val CELL_PADDING = 8f
         const val NOTE_ROOM = 11f
         const val BUTTON_NONE = 0

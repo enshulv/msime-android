@@ -11,7 +11,7 @@ import app.msime.android.theme.SkinPalette
 
 internal data class SkinKey(val face: KeyFace, val ink: Int)
 
-internal fun skinKey(design: SkinDesign, key: KeyboardLayouts.Key, shiftLit: Boolean): SkinKey {
+internal fun skinKey(design: SkinDesign, key: KeyboardLayouts.Key, shiftLit: Boolean, besideMarks: Boolean): SkinKey {
     val foreground = design.keyForeground.opaque()
     return when {
         key.action == KeyAction.Enter ->
@@ -20,7 +20,7 @@ internal fun skinKey(design: SkinDesign, key: KeyboardLayouts.Key, shiftLit: Boo
         key.action == KeyAction.Shift && shiftLit ->
             SkinKey(KeyFace.letter(design), design.accent.opaque())
 
-        typesText(key) -> SkinKey(KeyFace.letter(design), foreground)
+        typesText(key) || besideMarks && key.action == KeyAction.Language -> SkinKey(KeyFace.letter(design), foreground)
 
         else -> SkinKey(KeyFace.function(design), foreground)
     }
@@ -29,6 +29,5 @@ internal fun skinKey(design: SkinDesign, key: KeyboardLayouts.Key, shiftLit: Boo
 private fun typesText(key: KeyboardLayouts.Key): Boolean = when (key.action) {
     KeyAction.Space -> true
     is KeyAction.Punctuation -> true
-    KeyAction.Language -> false
     else -> !key.function
 }
