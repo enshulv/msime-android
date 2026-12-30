@@ -373,7 +373,7 @@ bool fix_listed(UserDictionary &user, const Shown &shown, const std::string &tex
         return true;
     }
     const EntryId id = id_of(shown, *index);
-    if (!can_fix(ability_of(shown.candidates[*index].source), id.kind)) return false;
+    if (!shown.holds_places || !can_fix(ability_of(shown.candidates[*index].source), id.kind)) return false;
     const Context context{id.kind, shown.slot()};
     if (position == 0 && user.fixed_position(context, id.key, id.text) == 0) return false;
     user.commit({FixRecord{context, id.key, id.text, position}});
@@ -389,7 +389,7 @@ int actions_on(const UserDictionary &user, const Shown &shown, size_t index) {
     const EntryId id = id_of(shown, index);
     int actions = 0;
     if (ability && pins(ability->memory) && fixed_position_of(user, shown, index) == 0) actions |= kPin;
-    if (can_fix(ability, id.kind)) actions |= kFix;
+    if (shown.holds_places && can_fix(ability, id.kind)) actions |= kFix;
     if (!ability || (!deletes(ability->memory) && !candidate.is_user) || kana_form(candidate)) return actions;
     if (id.kind == DictionaryKind::Japanese || !single_character(id)) return actions | kDelete;
     if (user.live(id.kind, id.key, id.text)) actions |= kForget;

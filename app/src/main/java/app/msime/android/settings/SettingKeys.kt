@@ -491,10 +491,11 @@ object SettingKeys {
         const val MAX = 12
     }
 
-    object AndroidKeyRadius : IntSetting("key_radius", 6) {
+    object AndroidKeyRadius : IntSetting("android.key_corner_radius", 4) {
         const val KEY = "android.key_radius"
-        const val STORAGE = "key_radius"
-        const val DEFAULT = 6
+        const val STORAGE = "android.key_corner_radius"
+        const val MIGRATED_FROM = "key_radius"
+        const val DEFAULT = 4
         const val MIN = 0
         const val MAX = 24
     }
@@ -774,13 +775,14 @@ object SettingKeys {
 
     object AndroidToolbarItems {
         const val KEY = "android.toolbar_items"
-        const val STORAGE = "android.toolbar_items"
+        const val STORAGE = "android.toolbar_tools"
+        const val MIGRATED_FROM = "android.toolbar_items"
         val DEFAULT =
             listOf(
-                "settings",
-                "trad",
                 "clipboard",
-                "emoji"
+                "emoji",
+                "phrases",
+                "trad"
             )
         const val SEPARATOR = ","
         val ITEMS =
@@ -789,6 +791,7 @@ object SettingKeys {
                 "trad",
                 "clipboard",
                 "emoji",
+                "phrases",
                 "symbols",
                 "punct",
                 "width",
@@ -1335,10 +1338,11 @@ object SettingKeys {
         const val DEFAULT = true
     }
 
-    object HelpcodeShuangpinHelpcodeSchema : StringSetting("helpcode.shuangpin_helpcode_schema", "lantian") {
+    object HelpcodeShuangpinHelpcodeSchema : StringSetting("helpcode.shuangpin_helpcode_schema", "ziranma") {
         const val KEY = "helpcode.shuangpin_helpcode_schema"
         const val STORAGE = "helpcode.shuangpin_helpcode_schema"
-        const val DEFAULT = "lantian"
+        const val MIGRATED_FROM = "helpcode.shuangpin_helpcode_schema"
+        const val DEFAULT = "ziranma"
         val VALUES =
             listOf(
                 "ziranma",
@@ -2453,6 +2457,12 @@ object SettingKeys {
     object VoiceInputStartSound : BooleanSetting("voice_input.start_sound", true) {
         const val KEY = "voice_input.start_sound"
         const val STORAGE = "voice_input.start_sound"
+        const val DEFAULT = true
+    }
+
+    object VoiceInputStartVibration : BooleanSetting("voice_input.start_vibration", true) {
+        const val KEY = "voice_input.start_vibration"
+        const val STORAGE = "voice_input.start_vibration"
         const val DEFAULT = true
     }
 

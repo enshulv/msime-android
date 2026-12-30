@@ -42,7 +42,9 @@ import java.util.Locale
 
 private const val ENTER_WORD_SP = 16f
 
-private enum class SlideReach(val arm: Float, val keep: Float) {
+internal const val SLIDE_OPEN_DP = 12f
+
+internal enum class SlideReach(val arm: Float, val keep: Float) {
     HELD(12f, 8f),
     SLID(36f, 24f)
 }
@@ -53,13 +55,17 @@ class KeyboardView : View {
         fun onHeightChanged()
         fun onLanding(landing: Landing) {}
         fun onHoldReleased(key: KeyboardLayouts.Key, cancelled: Boolean): Boolean = true
+
+        fun canCancelHold(): Boolean = false
         fun onRepeat(key: KeyboardLayouts.Key): Boolean {
             onKey(key, KeyboardLayouts.ACTION_TAP)
             return true
         }
         fun spellingHeld(): Boolean = false
         fun canClear(spellingOnly: Boolean): Boolean = false
-        fun onClear(spellingOnly: Boolean) {}
+        fun onClear(spellingOnly: Boolean): Boolean = false
+        fun recoverOffered(): Boolean = false
+        fun onClearArmed(armed: Boolean) {}
         fun canRecover(): Boolean = false
         fun onRecover() {}
     }
@@ -158,7 +164,9 @@ class KeyboardView : View {
     private var languageLabel = "拼音"
     var languageBadge = "中"
         private set
+    private var otherLanguageBadge: String? = null
     private var spelling = KeySpelling()
+    private val languagePair = LanguagePair { invalidate() }
     private val composingChinese get() = spelling.chinese
     private val separatorKey = KeyboardLayouts.Key.fn("分词", KeyAction.Separator, 1f)
     private var newlineAllowed = false
@@ -179,6 +187,7 @@ class KeyboardView : View {
     val skinDesign: SkinDesign? get() = skin?.design
 
     private var keyPopup: KeyPopup? = null
+    private val cancelSlide = CancelSlide(this) { keyPopup }
     private lateinit var settings: SettingsStore
 
     private var keyRadiusPx = 0f
@@ -371,11 +380,15 @@ class KeyboardView : View {
         popup?.refreshColors()
     }
 
-    fun setLanguage(space: String, badge: String, capitals: Boolean = false) {
-        if (space != languageLabel || badge != languageBadge || capitals != capitalLetters) {
+    fun setLanguage(space: String, badge: String, capitals: Boolean = false, other: String? = null) {
+        if (space != languageLabel || badge != languageBadge || capitals != capitalLetters ||
+            other != otherLanguageBadge
+        ) {
             capitalLetters = capitals
             languageLabel = space
+            if (badge != languageBadge) languagePair.changed(otherLanguageBadge, badge)
             languageBadge = badge
+            otherLanguageBadge = other
             spoken.changed()
             invalidate()
         }
@@ -563,11 +576,24 @@ class KeyboardView : View {
         val pressed = key === pressedKey ||
             (key.action == KeyAction.Shift && shiftActive && capitalLetters && !spelling.separates) ||
             (key.action == KeyAction.SymbolLock && symbolsLocked)
+        val radius = keyRadiusPx
+        val bgColor = faceColour(key, pressed)
+        if (keyBorder && !keyBorderStroke) drawShadow(canvas, drawRect, radius, bgColor)
+        paint.color = bgColor
+        canvas.drawRoundRect(drawRect, radius, radius, paint)
+        if (keyBorder && keyBorderStroke) {
+            strokePaint.style = Paint.Style.STROKE
+            strokePaint.strokeWidth = maxOf(1f, dp(1f))
+            strokePaint.color = colorKeyShadow
+            canvas.drawRoundRect(drawRect, radius, radius, strokePaint)
+        }
+    }
+
+    private fun faceColour(key: KeyboardLayouts.Key, pressed: Boolean = false): Int {
         val circle = "circle" == key.icon
         val isEnter = key.action == KeyAction.Enter
         val isSpace = key.action == KeyAction.Space
-        val radius = keyRadiusPx
-        val bgColor = if (isEnter && shownWord() != null) {
+        return if (isEnter && shownWord() != null) {
             if (pressed) colorActionPressed else colorAction
         } else if (circle || isEnter) {
             if (pressed) colorAccentPressed else colorAccent
@@ -577,15 +603,6 @@ class KeyboardView : View {
             if (pressed) colorFnPressed else colorFn
         } else {
             if (pressed) colorKeyPressed else colorKey
-        }
-        if (keyBorder && !keyBorderStroke) drawShadow(canvas, drawRect, radius, bgColor)
-        paint.color = bgColor
-        canvas.drawRoundRect(drawRect, radius, radius, paint)
-        if (keyBorder && keyBorderStroke) {
-            strokePaint.style = Paint.Style.STROKE
-            strokePaint.strokeWidth = maxOf(1f, dp(1f))
-            strokePaint.color = colorKeyShadow
-            canvas.drawRoundRect(drawRect, radius, radius, strokePaint)
         }
     }
 
@@ -607,8 +624,16 @@ class KeyboardView : View {
         val isEnter = key.action == KeyAction.Enter
         val isSpace = key.action == KeyAction.Space
         val skin = skin
-        val skinned = skin?.key(canvas, key, drawRect, shiftActive && !spelling.separates)
+        val skinned = skin?.key(
+            canvas,
+            key,
+            drawRect,
+            shiftActive && !spelling.separates,
+            marksBesideLanguage(),
+            held = !layout.bubbles && key === pressedKey
+        )
         if (skin == null) drawFace(canvas, key, drawRect)
+        if (isSpace) return
         val functionText = skinned?.ink ?: colorFnText
         val textColor = skinned?.ink ?: if (circle || isEnter) {
             colorOnAccent
@@ -648,12 +673,22 @@ class KeyboardView : View {
             drawIcon(canvas, icon, drawRect, iconColor)
             return
         }
-        textPaint.color = if (skin != null && isSpace) colorSub else textColor
+        textPaint.color = textColor
         textPaint.typeface = regularTypeface
         val cx = drawRect.centerX()
         val cy = drawRect.centerY()
+        val otherBadge = otherLanguageBadge
+        if (namesLanguage(key) && otherBadge != null) {
+            val behind = ThemeManager.keyboardPalette(context).keyboardColor
+            val face = skinned?.face?.let { ColorUtils.setAlphaComponent(it.color, (it.opacity * OPAQUE).toInt()) }
+                ?: faceColour(key)
+            textPaint.typeface = regularTypeface
+            val inks = textColor to faintInk(textColor, face, behind)
+            val scale = LanguagePair.Scale(resources.displayMetrics.density, sp(1f))
+            languagePair.draw(canvas, textPaint, drawRect, languageBadge to otherBadge, inks, scale)
+            return
+        }
         var label = printed(key)
-        if (isSpace && !layout.operatorColumn) label = languageLabel
         if (namesLanguage(key)) label = languageBadge
         if (capitalised(key.action)) label = shifted(key.action, label)
         if (cornerHints && key.subLabel.isNotEmpty() && key.action is KeyAction.Letter) {
@@ -661,7 +696,7 @@ class KeyboardView : View {
             subPaint.typeface = regularTypeface
             subPaint.textSize = sp(11f)
             if (keyCornerHints) drawCorner(canvas, cornerSymbol(key), drawRect)
-            textPaint.textSize = sp(26f)
+            textPaint.textSize = sp(LETTER_SP)
             val fm = textPaint.fontMetrics
             drawLabel(canvas, label, cx, cy - (fm.ascent + fm.descent) / 2f, textPaint)
         } else if (!cornerHints && key.subLabel.isNotEmpty() && !key.function) {
@@ -669,20 +704,20 @@ class KeyboardView : View {
             subPaint.typeface = regularTypeface
             subPaint.textSize = sp(10f)
             val lift = labelLift(drawRect.height())
-            textPaint.textSize = sp(24f)
+            textPaint.textSize = sp(HINTED_LETTER_SP)
             val fm = textPaint.fontMetrics
             drawLabel(canvas, label, cx, cy - dp(5f) - lift - (fm.ascent + fm.descent) / 2f, textPaint)
             drawLabel(canvas, hint(key), cx, cy + dp(SUB_LABEL_BASELINE_DP) - lift, subPaint)
         } else {
-            var textSize = 26f
+            var textSize = LETTER_SP
             if (key.action == KeyAction.Digit('0')) {
-                textSize = 22f
+                textSize = 20f
             } else if (key.action == KeyAction.SymbolLock) {
                 textSize = 14f
             } else if ("?123" == key.label) {
                 textSize = 18f
-            } else if (isSpace) {
-                textSize = 13f
+            } else if (key.action is KeyAction.Punctuation && label.length == 1) {
+                textSize = MARK_SP
             } else if (key.function || namesLanguage(key)) {
                 textSize = 18f
             } else if (label.length > 2) {
@@ -708,7 +743,7 @@ class KeyboardView : View {
         subPaint.textSize = sp(11f)
         drawCorner(canvas, key.label, rect)
         val size = when {
-            key.action != KeyAction.Digit('1') -> 20f
+            key.action != KeyAction.Digit('1') -> 18f
             composingChinese -> 18f
             else -> 16f
         }
@@ -814,8 +849,7 @@ class KeyboardView : View {
 
     private fun clearAll() {
         val listener = listener ?: return
-        val spellingOnly = listener.spellingHeld()
-        if (listener.canClear(spellingOnly)) clear(listener, spellingOnly)
+        clear(listener, listener.spellingHeld())
     }
 
     private fun deleteActions(): List<Pair<String, () -> Unit>> {
@@ -825,9 +859,11 @@ class KeyboardView : View {
     }
 
     private fun clear(listener: Listener, spellingOnly: Boolean) {
-        listener.onClear(spellingOnly)
+        val cleared = listener.onClear(spellingOnly)
         spoken.changed()
-        if (listener.canRecover()) announceForAccessibility(context.getString(R.string.clear_undo_spoken))
+        if (cleared && listener.recoverOffered()) {
+            announceForAccessibility(context.getString(R.string.clear_undo_spoken))
+        }
     }
 
     private fun undo() {
@@ -991,7 +1027,7 @@ class KeyboardView : View {
         }
         strays.lift(touch)
         if (id != pointer) return
-        if (!swiped && strays.grazed(touch.time)) cancelPress() else release()
+        release()
     }
 
     private fun typeWithheld() {
@@ -1057,7 +1093,7 @@ class KeyboardView : View {
         val popup = keyPopup
         val rect = pressedRect
         if (popup != null && rect != null && popupOnKeyPress) {
-            if (printsSymbol(key.action)) {
+            if (popsPreview(key)) {
                 if (namesLetters(key)) {
                     popup.showPreview(overlayRect(popup, rect), letterFace(key), key.label)
                 } else {
@@ -1093,6 +1129,7 @@ class KeyboardView : View {
         val dx = x - downX
         val dy = y - downY
         val slop = dp(SWIPE_SLOP_DP)
+        if (longPressFired && key.action == KeyAction.Space) aimCancel(dx)
         if (key.action == KeyAction.Space && spaceSwipeCursor) {
             if (Math.abs(dx) > slop && Math.abs(dx) > Math.abs(dy)) {
                 mainHandler.removeCallbacks(longPressRunnable)
@@ -1122,6 +1159,11 @@ class KeyboardView : View {
             swipeIntent(key.action, dx / dp(1f), dy / dp(1f))?.let { follow(key, it) }
         }
         if (clearShowing) aimSlide()
+    }
+
+    private fun aimCancel(across: Float) {
+        if (!cancelSlide.showing && listener?.canCancelHold() != true) return
+        cancelSlide.follow({ popup -> pressedRect?.let { overlayRect(popup, it) } }, raised, across)
     }
 
     private fun follow(key: KeyboardLayouts.Key, intent: Int) {
@@ -1187,6 +1229,8 @@ class KeyboardView : View {
         clearArmed = clear
         undoArmed = undo
         popup.armSlide(clear, undo)
+        if (clear) mainHandler.post { if (clearArmed) listener?.onClearArmed(true) }
+        if (!clear) listener?.onClearArmed(false)
         if (!clear && !undo) return
         slidUp = true
         mainHandler.removeCallbacks(repeatRunnable)
@@ -1218,10 +1262,12 @@ class KeyboardView : View {
         val swipe = swipeAction
         val longPress = longPressFired
         val wasRepeating = repeating
+        val abandoned = cancelSlide.finish()
         val windowed = clearShowing
         val clears = clearArmed && windowed
         val undoes = undoArmed && windowed
         withdrawClear()
+        if (!clears) listener?.onClearArmed(false)
         key?.let { skin?.release(it, SystemClock.uptimeMillis()) }
         pressedKey = null
         pressedRect = null
@@ -1239,11 +1285,14 @@ class KeyboardView : View {
         popup?.releasePreview()
         val listener = listener
         if (key == null || listener == null) return
-        if (clears) return clear(listener, clearsSpelling)
+        if (clears) {
+            InputFeedbacks.haptic(this, true)
+            return clear(listener, clearsSpelling)
+        }
         if (undoes) return undo()
         if (wasRepeating || slidUp || windowed) return
         if (longPress) {
-            if (!listener.onHoldReleased(key, false) && !swiped) listener.onKey(key, KeyboardLayouts.ACTION_TAP)
+            if (!listener.onHoldReleased(key, abandoned) && !swiped) listener.onKey(key, KeyboardLayouts.ACTION_TAP)
             return
         }
         if (swiped && key.action == KeyAction.Space) return
@@ -1354,6 +1403,8 @@ class KeyboardView : View {
         else -> label
     }
 
+    private fun marksBesideLanguage(): Boolean = rows.lastOrNull()?.any { it.action is KeyAction.Punctuation } == true
+
     private fun namesLanguage(key: KeyboardLayouts.Key): Boolean =
         key.action == KeyAction.Language && (key.icon == "globe" || key.label == "中/英")
 
@@ -1363,6 +1414,8 @@ class KeyboardView : View {
         if (key.action == KeyAction.Enter) return SoundEffect.RETURN
         return SoundEffect.STANDARD
     }
+
+    private fun popsPreview(key: KeyboardLayouts.Key): Boolean = layout.bubbles && printsSymbol(key.action)
 
     private fun printsSymbol(action: KeyAction): Boolean =
         action is KeyAction.Letter || action is KeyAction.Digit || action is KeyAction.Punctuation ||
@@ -1433,6 +1486,9 @@ class KeyboardView : View {
     }
 
     companion object {
+        private const val LETTER_SP = 23.5f
+        private const val HINTED_LETTER_SP = 22f
+        private const val MARK_SP = 24f
         private const val ASCII_END = 128
         private const val NINE_ONE_MARKS = ",.?!"
         const val REPEAT_INTERVAL_MS = 50L
@@ -1440,7 +1496,6 @@ class KeyboardView : View {
         private const val NO_POINTER = -1
         private const val KEY_FACE_MAX_FONT_SCALE = 1.1f
         private const val FAST_TYPING_MS = 400L
-        private const val SLIDE_OPEN_DP = 12f
         private const val SLOW_REPEAT_INTERVAL_MS = 150L
         private const val SLOW_REPEATS = 6
         private const val BOTTOM_INSET_DP = 5f

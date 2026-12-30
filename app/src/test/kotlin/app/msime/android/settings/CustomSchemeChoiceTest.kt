@@ -37,7 +37,7 @@ class CustomSchemeChoiceTest {
         choice.useTable(HelpcodeUse.QUANPIN, "custom/mine")
         choice.useTable(HelpcodeUse.SHUANGPIN, "xiaohe")
         choice.forgetTable("mine")
-        assertEquals("lantian", choice.table(HelpcodeUse.QUANPIN))
+        assertEquals("ziranma", choice.table(HelpcodeUse.QUANPIN))
         assertEquals("xiaohe", choice.table(HelpcodeUse.SHUANGPIN))
     }
 }

@@ -22,7 +22,7 @@ class ToolbarSettingsTest {
     fun nothingStoredKeepsTheShippedKeyboard() {
         assertEquals(100, settings.candidateBarHeightPercent())
         assertEquals("off", settings.oneHanded())
-        assertEquals(listOf("settings", "trad", "clipboard", "emoji"), settings.toolbarItems())
+        assertEquals(listOf("clipboard", "emoji", "phrases", "trad"), settings.toolbarItems())
         assertEquals(emptyMap<String, String>(), settings.pinyinSwipeSymbols())
     }
 
@@ -47,11 +47,11 @@ class ToolbarSettingsTest {
 
     @Test
     fun damagedValuesFallBackWithoutCrashing() {
-        values["android.toolbar_items"] = 7
+        values["android.toolbar_tools"] = 7
         values["android.candidate_bar_height"] = "tall"
         values["android.one_handed"] = true
         values["android.pinyin_swipe_symbols"] = "not json"
-        assertEquals(listOf("settings", "trad", "clipboard", "emoji"), settings.toolbarItems())
+        assertEquals(listOf("clipboard", "emoji", "phrases", "trad"), settings.toolbarItems())
         assertEquals(100, settings.candidateBarHeightPercent())
         assertEquals("off", settings.oneHanded())
         assertEquals(emptyMap<String, String>(), settings.pinyinSwipeSymbols())

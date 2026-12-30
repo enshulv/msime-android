@@ -36,6 +36,8 @@ class ConsentHint(private val context: Context) : KeyboardFeature {
 
     override fun inputStarted(info: EditorInfo?, restarting: Boolean) = refresh()
 
+    override fun inputViewStarted() = refresh()
+
     private fun refresh() {
         toolbarView?.flag(button?.takeIf { notices.pending().isNotEmpty() })
     }

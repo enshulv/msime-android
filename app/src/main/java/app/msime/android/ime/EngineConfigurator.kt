@@ -10,6 +10,7 @@ import android.os.Looper
 import app.msime.android.core.AssetInstaller
 import app.msime.android.core.MsimeEngine
 import app.msime.android.data.BundledDictionaries
+import app.msime.android.data.WubiTables
 import app.msime.android.engine.EngineScheme
 import app.msime.android.engine.loadConversionTables
 import app.msime.android.engine.loadShuangpinLayout
@@ -35,7 +36,9 @@ class EngineConfigurator(
     private val onConversionReady: () -> Unit
 ) : KeyboardFeature {
     private var appliedScheme: Pair<EngineScheme, Int>? = null
-    private var loadedWubiVersion = -1
+    private var loadedWubi: Triple<String, Long, Long>? = null
+    var missingWubiTable: Int? = null
+        private set
     private var conversionRequested = false
     private var loadedTables: List<Triple<String, Long, Long>>? = null
     private var loadedLayout: Pair<String, String?>? = null
@@ -59,8 +62,23 @@ class EngineConfigurator(
         false
     }
 
+    private fun chosenWubiVersion(): Int = BundledDictionaries.wubiVersion(settings.read(SettingKeys.InputWubiSchema))
+
+    private fun typePinyinMeanwhile(engine: MsimeEngine) {
+        engine.setOptionByKey(SettingKeys.InputWubiMixedPinyin.KEY, 1)
+    }
+
+    private fun loadChosenWubi(engine: MsimeEngine) {
+        val version = chosenWubiVersion()
+        val table = BundledDictionaries.wubi(context, version)
+        val wanted = Triple(table.path, table.lastModified(), table.length())
+        if (wanted == loadedWubi) return
+        val expected = WubiTables(context.filesDir).expected(version)
+        if (wubiLoaded(engine, version) || !expected) loadedWubi = wanted
+    }
+
     fun forgetLoaded() {
-        loadedWubiVersion = -1
+        loadedWubi = null
         conversionRequested = false
         loadedTables = null
         loadedLayout = null
@@ -74,10 +92,7 @@ class EngineConfigurator(
         var grid = MsimeEngine.GRID_NINE_KEY
         if (keyboardType == SettingsStore.KEYBOARD_26) {
             scheme = fullKeyboardScheme(settings)
-            if (scheme.loadsCodeTable) {
-                val version = settings.read(SettingKeys.InputWubiSchema)
-                if (version != loadedWubiVersion && wubiLoaded(engine, version)) loadedWubiVersion = version
-            }
+            if (scheme.loadsCodeTable) loadChosenWubi(engine)
         } else {
             scheme = EngineScheme.NINE_KEY
             if (keyboardType == SettingsStore.KEYBOARD_14) {
@@ -93,6 +108,9 @@ class EngineConfigurator(
         engine.setGrid(grid)
         applyStored(engine)
         applySchemeSettings(engine)
+        missingWubiTable =
+            chosenWubiVersion().takeIf { scheme.loadsCodeTable && !WubiTables(context.filesDir).available(it) }
+        if (missingWubiTable != null) typePinyinMeanwhile(engine)
         applyPackPhrases(engine)
     }
 

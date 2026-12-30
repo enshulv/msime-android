@@ -48,6 +48,14 @@ object InputFeedbacks {
         }
     }
 
+    fun longPressVibrates(): Boolean = settings?.let(::hapticsOn) == true
+
+    private fun hapticsOn(s: SettingsStore): Boolean {
+        val mode = s.hapticMode()
+        if (mode == SettingsStore.FEEDBACK_DISABLED) return false
+        return mode != SettingsStore.FEEDBACK_FOLLOW_SYSTEM || systemHapticFeedback
+    }
+
     fun haptic(view: View?, longPress: Boolean) {
         val s = settings ?: return
         val duration = if (longPress) s.vibrateLongMs() else s.vibrateMs()
@@ -64,10 +72,8 @@ object InputFeedbacks {
 
     @Suppress("DEPRECATION")
     private fun vibrate(view: View?, s: SettingsStore, duration: Int, constant: Int) {
-        if (view == null) return
+        if (view == null || !hapticsOn(s)) return
         val mode = s.hapticMode()
-        if (mode == SettingsStore.FEEDBACK_DISABLED) return
-        if (mode == SettingsStore.FEEDBACK_FOLLOW_SYSTEM && !systemHapticFeedback) return
 
         val context = view.context
         val amplitude = s.vibrateAmplitude()
