@@ -352,13 +352,13 @@ class ClearRecoveryTest {
     }
 
     @Test
-    fun withNothingToRecoverASwipeDownIsATap() {
+    fun withNothingToRecoverASwipeDownChangesNothing() {
         val field = Editors.direct("abcdef")
         val finger = Finger(ServiceHarness(editor = field))
 
         finger.recover()
 
-        assertEquals("abcde", field.text)
+        assertEquals("abcdef", field.text)
     }
 
     @Test

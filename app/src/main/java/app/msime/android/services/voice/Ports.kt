@@ -16,7 +16,7 @@ interface Capture {
 }
 
 interface Recorder {
-    fun start(sink: CaptureSink): Capture?
+    fun start(sink: CaptureSink): Capture
 }
 
 interface RecognitionSink {

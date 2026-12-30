@@ -11,11 +11,10 @@ class FakeCapture(val sink: CaptureSink) : Capture {
 }
 
 class FakeRecorder : Recorder {
-    var broken = false
     val captures = mutableListOf<FakeCapture>()
     val last: FakeCapture get() = captures.last()
 
-    override fun start(sink: CaptureSink): Capture? = if (broken) null else FakeCapture(sink).also { captures.add(it) }
+    override fun start(sink: CaptureSink): Capture = FakeCapture(sink).also { captures.add(it) }
 
     fun speak(seconds: Double, sample: Int = 1000) {
         val pcm = ByteArray((seconds * BYTES_PER_SECOND).toInt()) {

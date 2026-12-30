@@ -159,6 +159,19 @@ class VoiceSessionTest {
     }
 
     @Test
+    fun aMicrophoneThatCannotBeOpenedKeepsTheEarlierCard() {
+        voice.start()
+        voice.recorder.speak(1.0)
+        session.finish()
+        voice.recorder.end()
+        voice.target.editor = null
+        voice.recognizer.last.sink.final("好", false)
+        voice.start()
+        voice.recorder.end(CaptureEnd.FAILED)
+        assertEquals("好", voice.state.card)
+    }
+
+    @Test
     fun theCardCanBeClosed() {
         voice.start()
         voice.recorder.speak(1.0)
@@ -217,12 +230,11 @@ class VoiceSessionTest {
 
     @Test
     fun aMicrophoneThatCannotBeOpenedIsReported() {
-        voice.recorder.broken = true
         voice.start()
+        voice.recorder.end(CaptureEnd.FAILED)
         assertEquals(VoicePhase.IDLE, voice.state.phase)
         assertEquals(VoiceStatus.Problem(VoiceProblem.CAPTURE_FAILED), voice.state.status)
         assertTrue(voice.recognizer.runs.all { it.cancelled })
-        assertEquals(emptyList<Cue>(), voice.cues)
     }
 
     @Test
@@ -415,13 +427,6 @@ class VoiceSessionTest {
     fun theStartVibrationHasItsOwnSwitch() {
         voice.start(startVibration = false)
         assertEquals(listOf(Cue.START), voice.cues)
-        assertEquals(0, voice.vibrations)
-    }
-
-    @Test
-    fun aRecordingThatNeverStartsDoesNotVibrate() {
-        voice.recorder.broken = true
-        voice.start()
         assertEquals(0, voice.vibrations)
     }
 
