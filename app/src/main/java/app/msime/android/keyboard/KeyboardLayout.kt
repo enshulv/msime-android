@@ -16,14 +16,15 @@ class KeyboardLayout(
     val cornerHints: Boolean,
     val columnRows: Int = Int.MAX_VALUE,
     val marksOnEveryKey: Boolean = false,
-    val operatorColumn: Boolean = false
+    val operatorColumn: Boolean = false,
+    val bubbles: Boolean = true
 ) {
     fun asTallAs(other: KeyboardLayout) = if (heightDp == other.heightDp) {
         this
     } else {
         KeyboardLayout(
             rows, sideInsetDp, columnGapDp, rowGapDp, columns, other.heightDp, cornerHints, columnRows,
-            marksOnEveryKey, operatorColumn
+            marksOnEveryKey, operatorColumn, bubbles
         )
     }
 
@@ -78,7 +79,7 @@ class KeyboardLayout(
 
         val JIS = KeyboardLayout(KeyboardLayouts::jis, 4f, 3f, 8f, 12, 270f, false)
 
-        val NINE_KEY = standardRows(KeyboardLayouts::nineKey, 6f, 12f, 0, false, columnRows = 3)
+        val NINE_KEY = standardRows(KeyboardLayouts::nineKey, 6f, 12f, 0, false, columnRows = 3, bubbles = false)
 
         val ZHUYIN = compact(KeyboardLayouts::zhuyin)
 
@@ -92,15 +93,16 @@ class KeyboardLayout(
 
         val NUMBER_GRID = weighted(ModeKeyboardRows::numberGrid).let {
             KeyboardLayout(
-                it.rows, 6f, 6f, it.rowGapDp, 0, it.heightDp, false, columnRows = 3, operatorColumn = true
+                it.rows, 6f, 6f, it.rowGapDp, 0, it.heightDp, false, columnRows = 3, operatorColumn = true,
+                bubbles = false
             )
         }
 
-        val FIELD_NUMBER = weighted(ModeKeyboardRows::fieldNumber)
+        val FIELD_NUMBER = keypad(ModeKeyboardRows::fieldNumber)
 
-        val FIELD_PHONE = weighted(ModeKeyboardRows::fieldPhone)
+        val FIELD_PHONE = keypad(ModeKeyboardRows::fieldPhone)
 
-        val FIELD_DATETIME = weighted(ModeKeyboardRows::fieldDateTime)
+        val FIELD_DATETIME = keypad(ModeKeyboardRows::fieldDateTime)
 
         val FOURTEEN_KEY = weighted(KeyboardLayouts::fourteenKey)
 
@@ -110,6 +112,9 @@ class KeyboardLayout(
 
         private fun weighted(rows: () -> List<List<KeyboardLayouts.Key>>) = standardRows(rows, 5f, 12f, 0, false)
 
+        private fun keypad(rows: () -> List<List<KeyboardLayouts.Key>>) =
+            standardRows(rows, 5f, 12f, 0, false, bubbles = false)
+
         private fun compact(rows: () -> List<List<KeyboardLayouts.Key>>) = standardRows(rows, 6f, 10f, 0, false)
 
         private fun standardRows(
@@ -118,11 +123,15 @@ class KeyboardLayout(
             rowGapDp: Float,
             columns: Int,
             cornerHints: Boolean,
-            columnRows: Int = Int.MAX_VALUE
+            columnRows: Int = Int.MAX_VALUE,
+            bubbles: Boolean = true
         ): KeyboardLayout {
             val count = rows().size
             val heightDp = count * ROW_HEIGHT_DP + (count - 1) * rowGapDp
-            return KeyboardLayout(rows, sideInsetDp, 6f, rowGapDp, columns, heightDp, cornerHints, columnRows)
+            return KeyboardLayout(
+                rows, sideInsetDp, 6f, rowGapDp, columns, heightDp, cornerHints, columnRows,
+                bubbles = bubbles
+            )
         }
     }
 }

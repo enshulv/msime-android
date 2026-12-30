@@ -17,7 +17,7 @@ class RepairLattice {
     static constexpr size_t kLanes = (kRepairedKeys + 1) * (kRewrittenLetters + 1);
 
     std::vector<SlippedReading> follow(const std::string &letters, const std::vector<KeyLanding> *landings,
-                                       const Dictionary &dict);
+                                       const Dictionary &dict, bool restores_anywhere);
 
   private:
     struct Chain {
@@ -59,6 +59,7 @@ class RepairLattice {
     void prune(std::vector<Chain> &chains, const Dictionary &dict);
 
     const Dictionary *dict_ = nullptr;
+    bool restores_anywhere_ = false;
     std::unordered_map<std::string, KnownKey> keys_;
     uint64_t revision_ = 0;
     std::string letters_;
