@@ -5,23 +5,31 @@
 package app.msime.android.ime
 
 class ShiftState(private val keeps: () -> Boolean, private val wantsCapital: () -> Boolean) {
-    private var chosen: Boolean? = null
+    private enum class Pressed { OFF, ONCE, LOCKED }
+
+    private var pressed: Pressed? = null
     private var automatic = false
 
-    val active: Boolean get() = chosen ?: automatic
+    val active: Boolean get() = pressed?.let { it != Pressed.OFF } ?: automatic
+
+    val locked: Boolean get() = pressed == Pressed.LOCKED
 
     fun toggle() {
-        chosen = !active
+        pressed = when {
+            !active -> if (keeps()) Pressed.LOCKED else Pressed.ONCE
+            pressed == Pressed.ONCE -> Pressed.LOCKED
+            else -> Pressed.OFF
+        }
     }
 
     fun take(): Boolean {
         val capital = active
-        if (!(chosen == true && keeps())) release()
+        if (!locked) release()
         return capital
     }
 
     fun release() {
-        chosen = null
+        pressed = null
         automatic = false
     }
 
@@ -30,6 +38,6 @@ class ShiftState(private val keeps: () -> Boolean, private val wantsCapital: () 
     }
 
     fun newField() {
-        if (chosen == false) chosen = null
+        if (pressed == Pressed.OFF) pressed = null
     }
 }

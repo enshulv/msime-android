@@ -107,7 +107,7 @@ class AppearanceSlidersTest {
 
     @Test
     fun theScaleShowsSmallDefaultAndLargeAndNoNumbers() {
-        stored.edit().putInt("android.key_corner_radius", 12).putInt("android.candidate_bar_height", 150).commit()
+        stored.edit().putInt("android.key_radius", 12).putInt("android.candidate_bar_height", 150).commit()
         open()
         for (key in APPEARANCE_SLIDERS) {
             val shown = texts(key)
@@ -141,10 +141,10 @@ class AppearanceSlidersTest {
         val bar = bar("android.key_radius")
         begin(bar)
         move(bar, SliderScale.MAX)
-        assertFalse(stored.contains("android.key_corner_radius"))
+        assertFalse(stored.contains("android.key_radius"))
         assertTrue(said("android.key_radius").contains("24"))
         end(bar)
-        assertEquals(24, stored.getInt("android.key_corner_radius", -1))
+        assertEquals(24, stored.getInt("android.key_radius", -1))
     }
 
     @Test
@@ -155,7 +155,7 @@ class AppearanceSlidersTest {
         move(bar, SliderScale.MAX)
         move(bar, SliderScale.MIDDLE)
         end(bar)
-        assertFalse(stored.contains("android.key_corner_radius"))
+        assertFalse(stored.contains("android.key_radius"))
     }
 
     @Test
@@ -185,12 +185,12 @@ class AppearanceSlidersTest {
 
     @Test
     fun theRestoreButtonAppearsAwayFromTheDefaultAndPutsItBack() {
-        stored.edit().putInt("android.key_corner_radius", 12).commit()
+        stored.edit().putInt("android.key_radius", 12).commit()
         open()
         val button = reset("android.key_radius")!!
         button.performClick()
         shadowOf(Looper.getMainLooper()).idle()
-        assertEquals(4, stored.getInt("android.key_corner_radius", -1))
+        assertEquals(6, stored.getInt("android.key_radius", -1))
         assertEquals(SliderScale.MIDDLE, bar("android.key_radius").progress)
         assertNull(reset("android.key_radius"))
     }
@@ -217,7 +217,7 @@ class AppearanceSlidersTest {
 
     @Test
     fun arrivingAtTheDefaultSnapsAndTicks() {
-        stored.edit().putInt("android.key_corner_radius", 12).commit()
+        stored.edit().putInt("android.key_radius", 12).commit()
         open()
         val bar = bar("android.key_radius")
         begin(bar)
@@ -229,7 +229,7 @@ class AppearanceSlidersTest {
     @Test
     fun theAppsVibrationSwitchSilencesTheTick() {
         stored.edit().putInt(
-            "android.key_corner_radius",
+            "android.key_radius",
             12
         ).putInt("haptic_mode", SettingsStore.FEEDBACK_DISABLED).commit()
         open()
@@ -269,7 +269,7 @@ class AppearanceSlidersTest {
     @Test
     fun theValuesAreReadBackWhenThePageComesBack() {
         open()
-        stored.edit().putInt("android.key_corner_radius", 0).commit()
+        stored.edit().putInt("android.key_radius", 0).commit()
         screen.javaClass.getDeclaredMethod("onResume").apply { isAccessible = true }.invoke(screen)
         assertEquals(0, bar("android.key_radius").progress)
     }
@@ -277,7 +277,7 @@ class AppearanceSlidersTest {
     private fun storageOf(key: String) = when (key) {
         "android.key_h_margin" -> "key_h_margin"
         "android.key_v_margin" -> "key_v_margin"
-        "android.key_radius" -> "android.key_corner_radius"
+        "android.key_radius" -> "android.key_radius"
         else -> key
     }
 

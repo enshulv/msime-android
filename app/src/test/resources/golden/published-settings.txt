@@ -42,8 +42,9 @@ android.clipboard_offer true
 android.double_space_period false
 android.handwriting_language zh-Hans zh-Hans,en
 android.handwriting_stroke_width 4
+android.key_border true
 android.key_corner_hints false
-android.key_corner_radius 4
+android.key_radius 6
 android.keyboard_bottom_lift 0
 android.keyboard_skin_dark 
 android.keyboard_skin_light 
@@ -162,7 +163,6 @@ input.wubi_four_code_auto_commit true
 input.wubi_z_mode off off,wildcard
 japanese_mode false chinese,japanese
 keep_uppercase false
-key_border false
 key_border_stroke false
 key_h_margin 0
 key_v_margin 0

@@ -31,7 +31,12 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import app.msime.android.R
+import app.msime.android.keyboard.FunctionFace
 import app.msime.android.keyboard.InkCentred
+import app.msime.android.keyboard.KeyAction
+import app.msime.android.keyboard.KeyboardLayouts
+import app.msime.android.keyboard.KeyboardView
+import app.msime.android.keyboard.PanelBottomRow
 import app.msime.android.keyboard.fit
 import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
@@ -47,6 +52,9 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         fun onBackspace()
         fun onBackToKeyboard()
         fun onToggleLock() {}
+        fun onPunctuation(ascii: Char) {}
+        fun onSpace() {}
+        fun onEnter() {}
     }
 
     private var colorBg = 0
@@ -64,6 +72,8 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
     private val tabViews = ArrayList<TextView>()
     private val pageView: PickerPageView
     private val actionBar: LinearLayout
+    private val bottomRow = KeyboardView(context)
+    private var bottomRowStands = false
     val categories: View get() = tabScroll
     val actionKeys: View get() = actionBar
     private var listener: Listener? = null
@@ -96,6 +106,9 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
             actionBar.setPadding(dp(6f), dp(2f), dp(6f), dp(4f))
             actionBar.gravity = Gravity.CENTER_VERTICAL
             addView(actionBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50f)))
+            bottomRow.visibility = View.GONE
+            bottomRow.setListener(BottomRowKeys())
+            addView(bottomRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, WRAP))
         }
         buildActionBar()
     }
@@ -118,6 +131,24 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         if (lock == locked) return
         lock = locked
         buildActionBar()
+        showBottom()
+    }
+
+    fun followKeys(source: KeyboardView?) {
+        if (sideways) return
+        val back = context.getString(R.string.key_face_back)
+        bottomRowStands = source != null &&
+            bottomRow.standInForBottomRow(source) { PanelBottomRow.from(it, back) }
+        showBottom()
+    }
+
+    private fun showBottom() {
+        if (sideways) return
+        val locked = lock
+        val asKeys = bottomRowStands && locked != null
+        bottomRow.symbolsLocked = locked == true
+        bottomRow.visibility = if (asKeys) View.VISIBLE else View.GONE
+        actionBar.visibility = if (asKeys) View.GONE else View.VISIBLE
     }
 
     private fun actionFace(color: Int) = pill(color, dp(8f)).let {
@@ -151,6 +182,7 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         applyPalette(context)
         paintPanel(colorBg)
         buildActionBar()
+        bottomRow.refreshColors()
         updateTabColors()
         pageView.refreshColors()
         invalidate()
@@ -162,8 +194,9 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         colorText = pal.candidateText
         colorDivider = pal.divider
         colorTabInactive = (colorText and 0x00FFFFFF) or 0xCC000000.toInt()
-        colorKey = pal.altKeyBackground
-        colorKeyText = pal.altKeyText
+        val themed = ThemeManager.keyboardSkin(context) == null
+        colorKey = if (themed) FunctionFace.of(pal.altKeyBackground, pal) else pal.altKeyBackground
+        colorKeyText = if (themed) FunctionFace.ink(colorKey, pal) else pal.altKeyText
         selected = ThemeManager.selectedTab(context)
         regular = ThemeManager.keyboardTypeface(context, false)
         medium = ThemeManager.keyboardTypeface(context, true)
@@ -226,7 +259,8 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
     }
 
     @Suppress("UNUSED_PARAMETER")
-    fun setContent(title: String, entries: List<String>?, notes: List<String>?) {
+    fun setContent(title: String, entries: List<String>?, notes: List<String>?, fromBottom: Boolean = false) {
+        pageView.fromBottom = fromBottom
         pageView.setItems(entries, notes)
     }
 
@@ -235,6 +269,24 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
     var page: Int
         get() = pageView.shownPage
         set(value) = pageView.turnTo(value)
+
+    private inner class BottomRowKeys : KeyboardView.Listener {
+        override fun onKey(key: KeyboardLayouts.Key, action: Int) {
+            if (action != KeyboardLayouts.ACTION_TAP && action != KeyboardLayouts.ACTION_LONG_PRESS) return
+            val listener = listener ?: return
+            when (val pressed = key.action) {
+                KeyAction.ModeLetters -> listener.onBackToKeyboard()
+                KeyAction.SymbolLock -> listener.onToggleLock()
+                KeyAction.Delete -> listener.onBackspace()
+                KeyAction.Space -> listener.onSpace()
+                KeyAction.Enter -> listener.onEnter()
+                is KeyAction.Punctuation -> listener.onPunctuation(pressed.ascii)
+                else -> Unit
+            }
+        }
+
+        override fun onHeightChanged() {}
+    }
 
     private fun dp(value: Float): Int = Math.round(value * resources.displayMetrics.density)
 
@@ -246,6 +298,7 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
     }
 
     private companion object {
+        const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
         const val LEAST_CELL = 42f
         const val MOST_UPRIGHT_COLUMNS = 8
         const val WANTED_ROWS = 4
@@ -285,6 +338,7 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         private val cells = ArrayList<RectF>()
         private val cellIndices = ArrayList<Int>()
         private var placed: List<Placed>? = null
+        var fromBottom = false
         private var columns = MOST_UPRIGHT_COLUMNS
         private var rows = WANTED_ROWS
         private var page = 0
@@ -361,7 +415,7 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
                     row = 0
                     sheet++
                 }
-                result.add(Placed(index, sheet, row, column, span, size, shown))
+                result.add(Placed(index, sheet, if (fromBottom) rows - 1 - row else row, column, span, size, shown))
                 column += span
             }
             return result
@@ -404,7 +458,8 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
             val all = arranged()
             val cellW = w / columns
             val cellH = rowHeight()
-            val top = maxOf(0f, (h - rows * cellH - dp(PAGE_BAR)) / 2f)
+            val spare = h - rows * cellH - dp(PAGE_BAR)
+            val top = maxOf(0f, if (fromBottom) spare else spare / 2f)
             cells.clear()
             cellIndices.clear()
             textPaint.typeface = regular

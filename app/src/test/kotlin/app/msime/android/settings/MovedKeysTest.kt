@@ -29,7 +29,7 @@ class MovedKeysTest {
         Triple("quanpin.autocorrect_transposition", "quanpin.autocorrect_swapped", false),
         Triple("quanpin.autocorrect_neighbor", "quanpin.autocorrect_nearby", false),
         Triple("input.smart_punctuation_space_convert", "input.smart_punctuation_space_to_english", true),
-        Triple("key_radius", "android.key_corner_radius", 6),
+        Triple("key_radius", "android.key_radius", 6),
         Triple("android.toolbar_items", "android.toolbar_tools", "settings,trad,clipboard,emoji")
     )
 
@@ -41,7 +41,8 @@ class MovedKeysTest {
         "quanpin.autocorrect_insertion" to "extra_letter_correction",
         "input.wubi_mixed_pinyin" to "wubi_pinyin_mix",
         "input.wubi_code_hint" to "wubi_hint_code",
-        "android.handwriting_enabled" to "handwriting_menu"
+        "android.handwriting_enabled" to "handwriting_menu",
+        "key_border" to "android.key_border"
     )
 
     @Test
@@ -102,6 +103,24 @@ class MovedKeysTest {
                 SettingsStore(context)
                 assertEquals(mapOf(new to !chosen), prefs.all)
             }
+        }
+    }
+
+    @Test
+    fun aRadiusSavedBeforeItsDefaultChangedKeepsTheNewestChoice() {
+        val context = RuntimeEnvironment.getApplication()
+        val prefs = context.getSharedPreferences(SettingsStore.PREFS, Context.MODE_PRIVATE)
+        for ((saved, kept) in listOf(
+            mapOf("android.key_corner_radius" to 4) to 4,
+            mapOf("key_radius" to 9, "android.key_corner_radius" to 4) to 4
+        )) {
+            val edit = prefs.edit().clear()
+            saved.forEach { (key, value) -> edit.putInt(key, value) }
+            edit.commit()
+
+            SettingsStore(context)
+
+            assertEquals(mapOf("android.key_radius" to kept), prefs.all)
         }
     }
 }
