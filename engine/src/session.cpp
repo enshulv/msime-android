@@ -79,10 +79,12 @@ struct Session::Impl {
     void publish(const arrangement::ExternalList &externals) {
         words_behind_characters.clear();
         shown = pipeline::present(local, externals, composition, scheme(), options);
-        if (!composition.single_characters()) return;
+        if (!composition.single_characters() && !composition.appends_characters()) return;
         const pipeline::CharacterSlot slot = character_slot();
         if (slot.empty()) return;
         const Query asked = query();
+        if (!composition.single_characters())
+            return pipeline::append_characters(shown, slot, asked, lookup.pinyin_words(asked));
         std::vector<Candidate> characters = pipeline::character_candidates(slot, asked, lookup.pinyin_words(asked));
         if (characters.empty()) return;
         words_behind_characters = std::move(shown);
@@ -198,6 +200,13 @@ bool Session::offers_single_characters() const {
     return !impl_->character_slot().empty();
 }
 
+void Session::append_characters(bool on) {
+    edit([&](Composition &composition) {
+        composition.append_characters(on);
+        return true;
+    });
+}
+
 CompositionReading Session::reading() const {
     const uint64_t version = impl_->composition.version();
     if (impl_->composition.empty()) return {{}, false, false, version};
@@ -267,7 +276,8 @@ void Session::set_raw(const std::string &raw) {
 bool Session::backspace() {
     state<PunctuationPolicy>().interrupt();
     state<PunctuationPolicy>().forget_pairs();
-    if (impl_->composition.undo_pick()) {
+    Composition &composition = impl_->composition;
+    if ((composition.just_picked() || composition.raw().empty()) && composition.undo_pick()) {
         requery();
         return true;
     }
@@ -291,7 +301,10 @@ void Session::refresh() {
 void Session::requery() {
     impl_->forget_candidates();
     impl_->landings.follow(impl_->composition.raw());
-    if (impl_->composition.empty()) return;
+    if (impl_->composition.raw().empty()) {
+        impl_->local = {};
+        return;
+    }
     impl_->find_local();
     republish();
 }
@@ -360,6 +373,7 @@ std::string Session::commit_raw() {
 }
 
 std::string Session::space() {
+    if (composing() && impl_->composition.raw().empty()) return commit_raw();
     const CompositionView composition = impl_->composition.view();
     auto action = impl_->modes.space(impl_->mode_context(), composition, impl_->shown);
     if (!action) action = impl_->scheme().space(composition, impl_->shown);
@@ -368,6 +382,7 @@ std::string Session::space() {
 }
 
 std::string Session::enter() {
+    if (composing() && impl_->composition.raw().empty()) return commit_raw();
     const auto action = impl_->modes.enter(impl_->mode_context(), impl_->composition.view(), impl_->shown);
     return action ? finish(*action) : space();
 }

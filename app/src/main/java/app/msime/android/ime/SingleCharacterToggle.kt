@@ -7,6 +7,7 @@ package app.msime.android.ime
 import android.view.View
 import app.msime.android.R
 import app.msime.android.core.MsimeEngine
+import app.msime.android.engine.appendsCharacters
 import app.msime.android.engine.offersSingleCharacters
 import app.msime.android.engine.showsSingleCharacters
 import app.msime.android.keyboard.ExpandedCandidateView
@@ -24,6 +25,11 @@ class SingleCharacterToggle(private val engine: () -> MsimeEngine, private val i
     override fun viewUpdated() {
         val grid = expanded ?: return
         val composing = engine().composing()
+        val open = grid.visibility == View.VISIBLE
+        if (composing && engine().appendsCharacters() != open) {
+            input.appendCharacters(open)
+            return
+        }
         val shown = composing && engine().showsSingleCharacters()
         if (grid.visibility != View.VISIBLE) {
             grid.singleCharacters = null

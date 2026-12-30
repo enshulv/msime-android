@@ -1,3 +1,5 @@
+append (JZ)Z static=true
+appends (J)Z static=true
 offered (J)Z static=true
 show (JZ)Z static=true
 shown (J)Z static=true

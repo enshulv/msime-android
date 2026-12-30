@@ -109,19 +109,23 @@ void backspace_returns_one_pick_at_a_time(MsimeSession *s) {
     CHECK(raw(s) == "haoshijie");
     CHECK(listed(s) == second);
     CHECK(msime_backspace(s) == 1);
-    CHECK(picked(s) == "");
-    CHECK(raw(s) == "nihaoshijie");
-    CHECK(listed(s) == first);
+    CHECK(picked(s) == "你");
+    CHECK(raw(s) == "haoshiji");
+    while (!raw(s).empty()) msime_backspace(s);
+    CHECK(picked(s) == "你");
     CHECK(msime_backspace(s) == 1);
-    CHECK(raw(s) == "nihaoshiji");
+    CHECK(picked(s) == "");
+    CHECK(raw(s) == "ni");
 }
 
-void a_pick_is_returned_before_letters_typed_after_it(MsimeSession *s) {
+void letters_typed_after_a_pick_are_deleted_before_it_is_returned(MsimeSession *s) {
     hold(s);
+    const std::string kept = picked(s);
+    const std::string left = raw(s);
     msime_input_letter(s, 'a');
     CHECK(msime_backspace(s) == 1);
-    CHECK(picked(s) == "");
-    CHECK(raw(s) == "nihaoshijiea");
+    CHECK(picked(s) == kept);
+    CHECK(raw(s) == left);
 }
 
 void every_departure_keeps_the_picked_words(MsimeSession *s) {
@@ -147,6 +151,28 @@ void every_departure_keeps_the_picked_words(MsimeSession *s) {
         hold(s);
         CHECK(leave(s, departure).text == "你好");
     }
+}
+
+void hold_picks_only(MsimeSession *s) {
+    hold(s);
+    msime_input_letter(s, 'a');
+    while (!raw(s).empty()) msime_backspace(s);
+    CHECK(picked(s) == "你好");
+    CHECK(msime_composing(s) == 1);
+}
+
+void a_line_with_only_picks_left_commits_them_on_every_way_out(MsimeSession *s) {
+    for (const Departure departure :
+         {Departure::InputSwitched, Departure::FieldLeft, Departure::Confirmed, Departure::HardwareConfirmed,
+          Departure::FullPinyinRequested, Departure::SoftKeyboardTookOver, Departure::TextInserted,
+          Departure::Cancelled, Departure::NewInput, Departure::Replaced}) {
+        hold_picks_only(s);
+        CHECK(leave(s, departure).text == "你好");
+    }
+    hold_picks_only(s);
+    CHECK(msime_punctuation_press(s, ',', "", "", 0, 0) == 1);
+    CHECK(std::string(msime_edit_insert(s)) == "你好，");
+    CHECK(msime_composing(s) == 0);
 }
 
 void enter_commits_the_letters_and_keeps_the_key(MsimeSession *s) {
@@ -270,8 +296,9 @@ int main(int argc, char **argv) {
     a_partial_pick_stays_in_the_composition(s);
     a_whole_pick_commits_at_once(s);
     backspace_returns_one_pick_at_a_time(s);
-    a_pick_is_returned_before_letters_typed_after_it(s);
+    letters_typed_after_a_pick_are_deleted_before_it_is_returned(s);
     every_departure_keeps_the_picked_words(s);
+    a_line_with_only_picks_left_commits_them_on_every_way_out(s);
     enter_commits_the_letters_and_keeps_the_key(s);
     space_and_punctuation_commit_the_whole_line(s);
     a_pick_of_one_character_of_a_word_is_held(s);
