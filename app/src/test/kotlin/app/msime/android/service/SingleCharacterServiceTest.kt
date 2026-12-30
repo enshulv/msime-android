@@ -36,7 +36,8 @@ class SingleCharacterServiceTest {
         keyboard.grid().onSingleCharacters(true)
         assertEquals(true, keyboard.grid().singleCharacters)
         val characters = keyboard.listed()
-        assertTrue(characters.size.toString(), characters.size > everything.count { it.isOneCharacter() })
+        assertTrue(everything.containsAll(characters))
+        assertEquals(everything.distinct(), everything)
         assertTrue(characters.all { it.isOneCharacter() })
         keyboard.grid().onSingleCharacters(false)
         assertEquals(everything, keyboard.listed())
@@ -54,6 +55,41 @@ class SingleCharacterServiceTest {
         assertEquals(View.VISIBLE, keyboard.grid().visibility)
         keyboard.keys.onCandidateSelected(0)
         assertEquals(listOf(first + "好"), keyboard.committed)
+    }
+
+    @Test
+    fun onlyTheExpandedListCarriesTheRestOfTheCharacters() {
+        val keyboard = ServiceHarness()
+        keyboard.type("yiding")
+        val bar = keyboard.listed()
+        keyboard.keys.onExpand()
+        val expanded = keyboard.listed()
+        assertTrue(expanded.size.toString(), expanded.size > bar.size)
+        assertEquals(bar, expanded.take(bar.size))
+        keyboard.keys.onClose()
+        assertEquals(bar, keyboard.listed())
+    }
+
+    @Test
+    fun deletingAfterPicksKeepsTheEarlierCharactersUntilThePinyinIsGone() {
+        val keyboard = expandedLine("nihao")
+        keyboard.grid().onSingleCharacters(true)
+        val first = keyboard.listed()[1]
+        keyboard.keys.onCandidateSelected(1)
+        keyboard.keys.onClose()
+        keyboard.press(KeyAction.Delete)
+        assertEquals("", keyboard.engine.pickedText())
+        keyboard.keys.onExpand()
+        keyboard.grid().onSingleCharacters(true)
+        keyboard.keys.onCandidateSelected(1)
+        keyboard.type("n")
+        keyboard.press(KeyAction.Delete)
+        repeat(3) { keyboard.press(KeyAction.Delete) }
+        assertEquals(first, keyboard.engine.pickedText())
+        assertEquals("", keyboard.engine.raw())
+        assertTrue(keyboard.engine.composing())
+        keyboard.press(KeyAction.Space)
+        assertEquals(listOf(first), keyboard.committed)
     }
 
     @Test

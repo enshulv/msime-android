@@ -130,7 +130,7 @@ class ReadingColumn @JvmOverloads constructor(context: Context, attrs: Attribute
         val design = ThemeManager.keyboardSkin(context)
         background = GradientDrawable().apply {
             if (design == null) {
-                setColor(palette.altKeyBackground)
+                setColor(FunctionFace.of(palette.altKeyBackground, palette))
                 cornerRadius = cornerRadiusPx
             } else {
                 setColor(ColorUtils.setAlphaComponent(palette.keyBackground, TRACK_ALPHA))

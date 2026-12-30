@@ -78,12 +78,12 @@
 | `android.input_mode` | chinese | chinese, english, japanese | 引擎输入语言 |  |
 | `android.jianpin` | 开 |  | 简拼与混拼 | [japanese](features/japanese.md) |
 | `android.keep_uppercase` | 关 |  | 大写锁定保持 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
-| `android.key_border` | 关 |  | 按键边框 | [android-shell](features/android-shell.md) |
+| `android.key_border` | 开 |  | 按键边框 | [android-shell](features/android-shell.md) |
 | `android.key_border_stroke` | 关 |  | 按键描边 | [android-shell](features/android-shell.md) |
 | `android.key_corner_hints` | 关 |  | 键面显示符号 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.key_grid` | nine | nine, fourteen, eighteen | 格键盘布局 |  |
 | `android.key_h_margin` | 0 | -2 到 12 | 按键左右间距 | [android-shell](features/android-shell.md) |
-| `android.key_radius` | 4 | 0 到 24 | 按键圆角 | [android-shell](features/android-shell.md) |
+| `android.key_radius` | 6 | 0 到 24 | 按键圆角 | [android-shell](features/android-shell.md) |
 | `android.key_v_margin` | 0 | -3 到 12 | 按键上下间距 | [android-shell](features/android-shell.md) |
 | `android.keyboard_bottom_lift` | 0 | 0 到 60 | 底部抬高 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.keyboard_height_percent` | 0 | 0 到 60 | 键盘高度 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
@@ -114,6 +114,7 @@
 | `android.vibrate_amplitude` | 0 | 0 到 255 | 震动强度 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.vibrate_long_ms` | 0 | 0 到 100 | 长按震动时长 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.vibrate_ms` | 0 | 0 到 100 | 按键震动时长 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `android.voice_start_vibration` | 开 |  | 开始录音时震动 | [voice](features/voice.md) |
 | `appearance.cand_text_color` | auto |  | 候选文字颜色 | [android-shell](features/android-shell.md) |
 | `appearance.candidate_ai_badge_style` | robot | robot, whale | AI 候选徽标 | [cloud-and-ai](features/cloud-and-ai.md) |
 | `appearance.candidate_window_preedit_shuangpin_quanpin` | 开 |  | 候选条显示全拼 | [android-shell](features/android-shell.md) |

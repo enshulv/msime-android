@@ -43,7 +43,8 @@ class VoiceServices(
             inlinePreedit = settings.inlinePreedit,
             maxBytes = if (provider.streaming) null else UPLOAD_LIMIT_SECONDS * BYTES_PER_SECOND,
             startCue = settings.startSound,
-            endCue = settings.endSound
+            endCue = settings.endSound,
+            startVibration = settings.startVibration
         )
     }
 

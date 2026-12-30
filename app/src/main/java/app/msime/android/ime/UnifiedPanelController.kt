@@ -9,6 +9,7 @@ import android.view.View
 import app.msime.android.R
 import app.msime.android.core.PanelView
 import app.msime.android.data.RecentItems
+import app.msime.android.keyboard.KeyboardView
 import app.msime.android.panels.KeyboardPanel
 import app.msime.android.panels.PanelTab
 import app.msime.android.panels.UnifiedPanelView
@@ -27,6 +28,8 @@ class UnifiedPanelController(
         fun copy(text: String)
 
         fun notify(text: String)
+
+        val keys: KeyboardView? get() = null
     }
 
     private var tab = PanelTab.EMOJI
@@ -79,12 +82,18 @@ class UnifiedPanelController(
 
     private fun render() {
         panel.select(tab)
+        panel.picker.followKeys(environment.keys)
         showGrid()
     }
 
     private fun showGrid() {
         panel.picker.setLock(locked.takeIf { tab == PanelTab.SYMBOL })
-        panel.showGrid(contents.categories(tab), category, contents.items(tab, category))
+        panel.showGrid(
+            contents.categories(tab),
+            category,
+            contents.items(tab, category),
+            contents.isCommon(tab, category)
+        )
     }
 
     override fun onTabSelected(index: Int) {
@@ -112,6 +121,20 @@ class UnifiedPanelController(
 
     override fun onBackspace() {
         actions?.delete()
+    }
+
+    override fun onPunctuation(ascii: Char) {
+        val actions = actions ?: return
+        actions.punctuate(ascii)
+        if (!locked) actions.returnToLetters()
+    }
+
+    override fun onSpace() {
+        actions?.space()
+    }
+
+    override fun onEnter() {
+        actions?.enter()
     }
 
     override fun onClose() {

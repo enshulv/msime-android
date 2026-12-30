@@ -91,6 +91,7 @@ void a_word_added_or_removed_midway_is_seen_at_once(MsimeSession *s) {
 
 int main(int argc, char **argv) {
     Fixture fixture(argc, argv, "kept_abbreviation");
+    stop_sentence_clock(fixture.s);
     MsimeSession *s = fixture.s;
     CHECK(msime_set_option_by_key(s, "quanpin.autocorrect_neighbor", 1) == 1);
     MsimeLanguageModel *model = msime_language_model_open((fixture.dict_dir + "/../model/sc.lm").c_str());

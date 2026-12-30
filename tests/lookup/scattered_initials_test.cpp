@@ -120,6 +120,7 @@ void every_behaviour_holds(MsimeSession *s, bool modelled) {
 
 int main(int argc, char **argv) {
     Fixture fixture(argc, argv, "scattered_initials");
+    stop_sentence_clock(fixture.s);
     MsimeSession *s = fixture.s;
     CHECK(msime_set_option_by_key(s, "quanpin.autocorrect_neighbor", 1) == 1);
     every_behaviour_holds(s, false);

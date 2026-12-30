@@ -60,7 +60,7 @@ class CandidateViewTest {
 
     @Test
     fun theStripIsAsTallAsItsRow() {
-        assertEquals(42, strip(null).measuredHeight)
+        assertEquals(44, strip(null).measuredHeight)
         assertEquals(78, strip(78).measuredHeight)
     }
 

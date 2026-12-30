@@ -256,6 +256,16 @@ int msime_shows_single_characters(MsimeSession *session) {
     return session && session->session.composition().single_characters() ? 1 : 0;
 }
 
+int msime_append_characters(MsimeSession *session, int on) {
+    if (!session || !session->session.composing()) return 0;
+    session->session.append_characters(on != 0);
+    return 1;
+}
+
+int msime_appends_characters(MsimeSession *session) {
+    return session && session->session.composition().appends_characters() ? 1 : 0;
+}
+
 const char *msime_select(MsimeSession *session, int index) {
     if (!session) return "";
     session->buffer = session->session.select(static_cast<size_t>(index));

@@ -37,6 +37,7 @@ std::string type_with_landings(MsimeSession *s, const std::string &letters, cons
 
 int main(int argc, char **argv) {
     Fixture fixture(argc, argv, "boundary_touch");
+    stop_sentence_clock(fixture.s);
     MsimeSession *s = fixture.s;
     CHECK(msime_set_option_by_key(s, "quanpin.autocorrect_neighbor", 1) == 1);
     MsimeLanguageModel *model = msime_language_model_open((fixture.dict_dir + "/../model/sc.lm").c_str());

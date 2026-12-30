@@ -17,7 +17,8 @@ private const val SPELLING_WIDTH_SHARE = 0.4f
 
 class TopArea @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : LinearLayout(context, attrs) {
     private val sidewaysExtra =
-        ((SIDEWAYS_BASE_DP - TopRowHeight.BASE_DP) * resources.displayMetrics.density).roundToInt()
+        (SIDEWAYS_BASE_DP * resources.displayMetrics.density).toInt() -
+            (TopRowHeight.BASE_DP * resources.displayMetrics.density).roundToInt()
     private val spellingHeight = (PreeditChip.ROW_DP * resources.displayMetrics.density).roundToInt()
 
     var rowHeight = (TopRowHeight.BASE_DP * resources.displayMetrics.density).roundToInt()

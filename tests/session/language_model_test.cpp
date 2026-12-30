@@ -13,6 +13,11 @@ std::string sentence_of(MsimeSession *s) {
     return out;
 }
 
+std::chrono::steady_clock::time_point running_out_clock() {
+    static int seconds = 0;
+    return std::chrono::steady_clock::time_point(std::chrono::seconds(++seconds));
+}
+
 std::string typed(MsimeSession *s, const std::string &letters) {
     msime_clear(s);
     type_letters(s, letters);
@@ -64,6 +69,24 @@ int main() {
     msime_set_language_model(s, model);
     typed(s, "woxiangni");
     CHECK(sentence_of(s) == "窝象泥;");
+
+    s->session.set_sentence_clock(&running_out_clock);
+    typed(s, "woxiangni");
+    CHECK(sentence_of(s).find("窝象泥") == std::string::npos);
+    msime_set_scheme(s, 2);
+    typed_digits(s, "96"
+                    "94264"
+                    "64");
+    CHECK(sentence_of(s).find("窝象泥") == std::string::npos);
+    stop_sentence_clock(s);
+    typed_digits(s, "96"
+                    "94264"
+                    "64");
+    CHECK(sentence_of(s).find("窝象泥") == 0);
+    msime_set_scheme(s, 0);
+    typed(s, "woxiangni");
+    CHECK(sentence_of(s) == "窝象泥;");
+
     CHECK(msime_set_option_by_key(s, "association.sentence_source_badge", 1) == 1);
     typed(s, "woxiangni");
     CHECK(sentence_of(s) == "窝象泥〔Trigram〕;");

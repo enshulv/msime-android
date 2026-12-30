@@ -137,7 +137,9 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     private val cells = ArrayList<RectF>()
     private val cellIndices = ArrayList<Int>()
 
-    private var pressedIndex = -1
+    private var held: PressedCandidate? = null
+    private val pressedIndex: Int
+        get() = held?.indexIn(candidates.size) { candidates[it].text } ?: -1
     private var pressedButton = BUTTON_NONE
     private var downX = 0f
     private var downY = 0f
@@ -150,9 +152,10 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
     private val mainHandler = Handler(Looper.getMainLooper())
     private val longPressRunnable = Runnable {
         val listener = listener
-        if (pressedIndex >= 0 && pressedIndex < candidates.size && listener != null) {
+        val index = pressedIndex
+        if (index >= 0 && listener != null) {
             longPressFired = true
-            listener.onCandidateLongPress(pressedIndex, candidates[pressedIndex].text, downRawX, downRawY)
+            listener.onCandidateLongPress(index, candidates[index].text, downRawX, downRawY)
         }
     }
 
@@ -657,7 +660,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
                 stoppedCoasting = scrolling && scroll.stop()
                 touchingGrid = scrolling && gridArea().contains(x, y)
                 if (touchingGrid) scroll.track(event)
-                pressedIndex = -1
+                held = null
                 pressedButton = BUTTON_NONE
                 if (prevRect.contains(x, y)) {
                     pressedButton = BUTTON_PREV
@@ -674,7 +677,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
                 } else if (!stoppedCoasting) {
                     for (i in cells.indices) {
                         if (cells[i].contains(x, y)) {
-                            pressedIndex = cellIndices[i]
+                            held = cellIndices[i].let { PressedCandidate.at(it, candidates.getOrNull(it)?.text) }
                             mainHandler.postDelayed(longPressRunnable, 450)
                             break
                         }
@@ -708,7 +711,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
                     } else if (travel > 0 && page > 0) {
                         turnTo(page - 1)
                     }
-                    pressedIndex = -1
+                    held = null
                     pressedButton = BUTTON_NONE
                     invalidate()
                     return true
@@ -716,7 +719,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
                 val button = pressedButton
                 val idx = pressedIndex
                 pressedButton = BUTTON_NONE
-                pressedIndex = -1
+                held = null
                 invalidate()
                 if (longPressFired) return true
                 if (button == BUTTON_PREV) {
@@ -742,7 +745,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
             MotionEvent.ACTION_CANCEL -> {
                 mainHandler.removeCallbacks(longPressRunnable)
                 if (touchingGrid) endDrag()
-                pressedIndex = -1
+                held = null
                 pressedButton = BUTTON_NONE
                 invalidate()
                 return true
@@ -755,17 +758,17 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         scroll.track(event)
         if (!scroll.dragging) {
             val travel = event.y - downY
-            if (Math.abs(travel) <= scroll.slop) return
+            if (!scroll.drags(travel)) return
             mainHandler.removeCallbacks(longPressRunnable)
-            pressedIndex = -1
-            scroll.beginDrag(downY + Math.copySign(scroll.slop.toFloat(), travel))
+            held = null
+            scroll.beginDrag(scroll.dragOrigin(downY, event.y))
         }
         scroll.dragTo(event.y)
         pageFromScroll()
     }
 
     private fun endDrag() {
-        pressedIndex = -1
+        held = null
         if (scroll.dragging) scroll.release() else scroll.rest()
         invalidate()
     }

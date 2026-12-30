@@ -11,6 +11,7 @@
 #include "msime/types/grid_reading.h"
 #include "msime/types/key_result.h"
 #include "msime/types/local.h"
+#include "msime/types/sentence_clock.h"
 #include "msime/types/space_action.h"
 
 #include <cstdint>
@@ -45,6 +46,7 @@ class Session {
     bool set_option(std::string_view key, int value);
     const SessionOptions &options() const;
     void set_fixed_time(const LocalDateTime &time);
+    void set_sentence_clock(SentenceClock clock);
     LocalDateTime now() const;
     void set_platform(const PlatformServices *platform);
 
@@ -58,6 +60,7 @@ class Session {
     void land_next_letter(char near, uint8_t odds);
     KeyResult input_digit(char digit);
     bool offers_single_characters() const;
+    void append_characters(bool on);
     CompositionReading reading() const;
     const std::vector<GridChoice> &grid_choices() const;
     void use_scheme(InputScheme slot, std::unique_ptr<Scheme> scheme);

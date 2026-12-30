@@ -9,6 +9,7 @@
 #include "msime/resources/japanese_dictionary.h"
 #include "msime/types/local.h"
 #include "msime/types/scheme_traits.h"
+#include "msime/types/sentence_clock.h"
 #include "query/landing_trail.h"
 
 #include <string>
@@ -28,6 +29,7 @@ struct Resources {
     const QuickPhrases *phrases = nullptr;
     const PlatformServices *platform = nullptr;
     const JapaneseDictionary *japanese = nullptr;
+    SentenceClock sentence_clock = &std::chrono::steady_clock::now;
 
     void trim_word_caches() const {
         for (const Dictionary *table : {dictionary, english, wubi, zhuyin}) {

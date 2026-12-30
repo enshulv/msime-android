@@ -70,6 +70,7 @@ class KeyFeedbackTest {
 
     private val typed = mutableListOf<KeyAction>()
     private val gestures = mutableListOf<Int>()
+    private var holdAnswered = false
 
     private val listener = object : KeyboardView.Listener {
         override fun onKey(key: KeyboardLayouts.Key, action: Int) {
@@ -78,6 +79,8 @@ class KeyFeedbackTest {
         }
 
         override fun onHeightChanged() = Unit
+
+        override fun holdWasFelt() = holdAnswered
     }
 
     private val context = RuntimeEnvironment.getApplication()
@@ -167,6 +170,27 @@ class KeyFeedbackTest {
 
         assertEquals(listOf(AudioManager.FX_KEYPRESS_STANDARD), SoundRecorder.played)
         assertEquals(VIBRATE_MS.toLong(), vibratedFor())
+    }
+
+    @Test
+    fun aHeldSpaceThatAnswersForItselfGetsNoLongPressVibration() {
+        val keyboard = keyboard(SettingsStore.FEEDBACK_ENABLED, vibrateMs = 0, vibrateLongMs = VIBRATE_LONG_MS)
+        holdAnswered = true
+
+        keyboard.down(KeyAction.Space)
+        hold(LONG_PRESS_MS + 1)
+
+        assertEquals(0L, vibratedFor())
+    }
+
+    @Test
+    fun aHeldSpaceThatDoesNotAnswerKeepsItsLongPressVibration() {
+        val keyboard = keyboard(SettingsStore.FEEDBACK_ENABLED, vibrateMs = 0, vibrateLongMs = VIBRATE_LONG_MS)
+
+        keyboard.down(KeyAction.Space)
+        hold(LONG_PRESS_MS + 1)
+
+        assertEquals(VIBRATE_LONG_MS.toLong(), vibratedFor())
     }
 
     @Test

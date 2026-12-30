@@ -58,8 +58,7 @@ class VoiceInput(
 
     fun micReleased(zone: MicZone) {
         when {
-            zone == MicZone.CANCEL -> if (session.state.phase == VoicePhase.RECORDING) session.cancel()
-            zone == MicZone.LOCK && settings.holdLock -> session.lock()
+            zone == MicZone.CANCEL -> if (session.state.phase != VoicePhase.IDLE) session.cancel()
             else -> session.finish()
         }
     }
@@ -116,18 +115,13 @@ class VoiceInput(
     }
 }
 
-fun voicePanelModel(
-    state: VoiceState,
-    holding: Boolean,
-    lockOffered: Boolean,
-    words: (Int) -> String
-): VoicePanelModel? {
+fun voicePanelModel(state: VoiceState, holding: Boolean, words: (Int) -> String): VoicePanelModel? {
     val status = state.status
     val problem = (status as? VoiceStatus.Problem)?.problem
     val message = status?.text(words) { describeRejection(words, it.reason, it.status, it.code) }
     val phase = when (state.phase) {
         VoicePhase.IDLE -> null
-        VoicePhase.RECORDING -> words(R.string.voice_listening)
+        VoicePhase.RECORDING -> words(if (holding) R.string.voice_slide_up_cancel else R.string.voice_listening)
         VoicePhase.RECOGNIZING -> words(R.string.voice_recognizing)
         VoicePhase.POLISHING -> words(R.string.voice_polishing)
     }
@@ -138,8 +132,7 @@ fun voicePanelModel(
         text = state.text,
         level = state.level,
         locked = state.locked,
-        holding = holding && recording,
-        lockOffered = lockOffered,
+        holding = holding && recording && !state.locked,
         showCancel = phase != null || actionable,
         showDone = recording,
         showSettings = actionable,

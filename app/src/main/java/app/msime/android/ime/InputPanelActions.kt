@@ -29,6 +29,8 @@ class InputPanelActions(
 
     override fun delete() = input().delete(KeyboardLayouts.ACTION_TAP)
 
+    override fun punctuate(ascii: Char) = input().punctuation(ascii)
+
     override fun space() = input().space()
 
     override fun enter() = input().enter()

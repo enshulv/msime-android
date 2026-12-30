@@ -84,10 +84,60 @@ class SingleCharacterScrollTest {
     fun draggingScrollsByRowsWithoutPickingAndTheTapAfterItPicksWhatIsThere() {
         tap(GRID_TOP + ROW / 2)
         assertEquals(listOf(0), picked)
-        dragUp(ROW * 3 + view.resources.displayMetrics.density * 8)
+        dragUp(ROW * 3 + view.resources.displayMetrics.density * 18)
         assertEquals(listOf(0), picked)
         tap(GRID_TOP + ROW / 2)
         assertTrue(picked.toString(), picked.last() in listOf(12, 16))
+    }
+
+    private fun slideUp(distance: Float) {
+        val now = SystemClock.uptimeMillis()
+        val from = GRID_TOP + ROW / 2
+        listOf(
+            Triple(MotionEvent.ACTION_DOWN, from, now),
+            Triple(MotionEvent.ACTION_MOVE, from - distance, now + 100),
+            Triple(MotionEvent.ACTION_UP, from - distance, now + 400)
+        ).forEach { (action, y, at) ->
+            val event = MotionEvent.obtain(now, at, action, 50f, y, 0)
+            view.onTouchEvent(event)
+            event.recycle()
+        }
+    }
+
+    @Test
+    fun aSlowPressThatStaysWithinEighteenDpPicksTheCellItStartedOn() {
+        slideUp(17f)
+
+        assertEquals(listOf(0), picked)
+    }
+
+    @Test
+    fun aPressThatGoesPastEighteenDpScrollsAndPicksNothing() {
+        slideUp(19f)
+
+        assertEquals(emptyList<Int>(), picked)
+    }
+
+    private fun pressThenReplace(next: (List<MsimeEngine.Candidate>) -> List<MsimeEngine.Candidate>) {
+        val now = SystemClock.uptimeMillis()
+        touch(MotionEvent.ACTION_DOWN, GRID_TOP + ROW / 2, now)
+        view.setCandidates(next(characters(200)))
+        draw()
+        touch(MotionEvent.ACTION_UP, GRID_TOP + ROW / 2, now)
+    }
+
+    @Test
+    fun aCharacterThatMovesWhileItIsHeldIsStillTheOnePicked() {
+        pressThenReplace { it.reversed() }
+
+        assertEquals(listOf(199), picked)
+    }
+
+    @Test
+    fun aCharacterThatLeavesWhileItIsHeldPicksNothing() {
+        pressThenReplace { it.drop(1) }
+
+        assertEquals(emptyList<Int>(), picked)
     }
 
     @Test

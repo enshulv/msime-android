@@ -67,6 +67,7 @@ void a_typed_abbreviation_word_stays_ahead_of_the_swap() {
 
 int main(int argc, char **argv) {
     Fixture fixture(argc, argv, "transposition");
+    stop_sentence_clock(fixture.s);
     MsimeSession *s = fixture.s;
     MsimeLanguageModel *model = msime_language_model_open((fixture.dict_dir + "/../model/sc.lm").c_str());
     CHECK(model);

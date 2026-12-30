@@ -94,18 +94,12 @@ class LandscapeCardsTest {
     fun theVoiceButtonsStayInsideTheKeyArea() {
         assertTappable(voice(listening), "取消", "完成")
         assertTappable(voice(listening.copy(locked = true)), "取消", "完成")
-        assertTappable(voice(listening.copy(holding = true, lockOffered = true)), "取消", "完成")
     }
 
     @Test
-    fun whatIsHeardStaysOnScreenWhileTheHoldingHintsShow() {
-        val panel = voice(listening.copy(holding = true, lockOffered = true))
-        val heard = key(panel, "今天")
+    fun whatIsHeardStaysOnScreenWhileRecording() {
+        val heard = key(voice(listening.copy(locked = true)), "今天")
         assertTrue("$heard", heard.height() >= 20)
-        for (label in arrayOf("左滑取消", "上滑锁定")) {
-            val hint = key(panel, label)
-            assertTrue("$label $hint", hint.height() > 0 && hint.bottom <= LOW && hint.right <= WIDE)
-        }
     }
 
     private fun menu(width: Int, height: Int): Pair<GridLayout, ScrollView> {

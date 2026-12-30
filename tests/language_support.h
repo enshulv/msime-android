@@ -1,16 +1,26 @@
 #pragma once
 
+#include "capi/handle.h"
 #include "msd_writer.h"
 #include "support.h"
 
 #include "lm/model.hh"
 
+#include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <fstream>
 #include <string>
 #include <utility>
 #include <vector>
+
+inline std::chrono::steady_clock::time_point stopped_clock() {
+    return {};
+}
+
+inline void stop_sentence_clock(MsimeSession *s) {
+    s->session.set_sentence_clock(&stopped_clock);
+}
 
 struct DictionaryEntry {
     std::string key;

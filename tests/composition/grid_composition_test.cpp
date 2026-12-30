@@ -61,8 +61,8 @@ void partial_commit_returns_the_caret_to_the_end(MsimeSession *s) {
     type(s, "4");
     CHECK_TEXT(spelled(s), "4264");
     CHECK(msime_backspace(s) == 1);
-    CHECK_TEXT(std::string(msime_picked_text(s)), "");
-    CHECK_TEXT(spelled(s), "644264");
+    CHECK_TEXT(std::string(msime_picked_text(s)), "你");
+    CHECK_TEXT(spelled(s), "426");
 }
 
 void undoing_a_padded_lock_keeps_the_later_cut(MsimeSession *s) {
