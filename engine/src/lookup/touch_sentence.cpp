@@ -194,6 +194,7 @@ struct Doubt {
 
 constexpr Doubt kAsTypedTrusted{2.5, 0.75, 5.0, true};
 constexpr Doubt kTouchedNear{2.0, 0.75, 0.0, false};
+constexpr Doubt kAtTheEdge{2.0, 0.0, 0.0, false};
 constexpr Doubt kEdited{4.0, 0.0, 4.0, true};
 constexpr Doubt kRepaired{4.0, 0.0, 4.0, false};
 constexpr size_t kFewestEditedSyllables = 4;
@@ -205,12 +206,18 @@ constexpr double kLengthBonus = 1.0;
 constexpr double kAbbreviationCost = 7.0;
 constexpr double kRestoreLead = 4.0;
 constexpr int kTouchedNearOdds = 5;
+constexpr int kEdgeOdds = 40;
 constexpr size_t kBriefSyllables = 4;
 constexpr double kBriefCleanMargin = 1.5;
 
-Doubt doubt(const SlippedReading &reading, bool by_touch) {
+bool landed_at_the_edge(const SlippedReading &reading, bool by_touch, bool clean) {
+    return !clean && by_touch && !reading.repaired && reading.edits == 0 && reading.evidence >= kEdgeOdds;
+}
+
+Doubt doubt(const SlippedReading &reading, bool by_touch, bool clean) {
     if (reading.repaired) return kRepaired;
     if (reading.edits > 0) return kEdited;
+    if (landed_at_the_edge(reading, by_touch, clean)) return kAtTheEdge;
     return by_touch && reading.evidence >= kTouchedNearOdds ? kTouchedNear : kAsTypedTrusted;
 }
 
@@ -278,7 +285,7 @@ const SwappedSentence *clearly_ahead(const std::vector<SwappedSentence> &swapped
     const SwappedSentence *best_repair = nullptr;
     double repair_score = 0;
     for (const SwappedSentence &one : swapped) {
-        const Doubt held = doubt(*one.reading, by_touch);
+        const Doubt held = doubt(*one.reading, by_touch, clean);
         const bool brief = one.reading->syllables.size() <= kBriefSyllables;
         const double spelt = clean ? std::max(held.clean_margin, brief ? kBriefCleanMargin : 0.0) : 0.0;
         const double score = one.sentence.score - one.reading->cost;
@@ -330,7 +337,14 @@ std::optional<Candidate> neighbouring_key_sentence(const std::string &input, con
     const auto cuts = loose_segmentations(input, kTypedCuts);
     if (cuts.empty()) return std::nullopt;
     const bool spread = by_touch && scattered(cuts.front());
-    if (input.size() < kShortest) readings.clear();
+    const bool clean = bare_pieces(cuts.front()) == 0;
+    if (input.size() < kShortest) {
+        readings.erase(std::remove_if(readings.begin(), readings.end(),
+                                      [&](const SlippedReading &reading) {
+                                          return !landed_at_the_edge(reading, by_touch, clean);
+                                      }),
+                       readings.end());
+    }
     if (spread) {
         if (spells_toward_a_word(input, cuts, dict)) return std::nullopt;
         if (!abbreviates_on_purpose(cuts.front()) && !settled_by_word_correction(listed, input) &&
@@ -354,7 +368,7 @@ std::optional<Candidate> neighbouring_key_sentence(const std::string &input, con
     const std::optional<double> guess = typed_guess(input, lattice);
     if (guess) {
         const auto worth_composing = [&](const SlippedReading &reading) {
-            return reading.weight > *guess + doubt(reading, by_touch).margin - kWorthRescoring;
+            return reading.weight > *guess + doubt(reading, by_touch, clean).margin - kWorthRescoring;
         };
         const auto restored = [&](const SlippedReading &reading) { return !spread && reading.repaired; };
         if (std::none_of(readings.begin(), readings.end(), [&](const SlippedReading &reading) {
@@ -372,7 +386,6 @@ std::optional<Candidate> neighbouring_key_sentence(const std::string &input, con
     std::vector<TypedReading> typed;
     read_as_typed(typed, spread ? std::vector<LooseCut>{cuts.front()} : cuts, dict, search);
     if (typed.empty()) return std::nullopt;
-    const bool clean = bare_pieces(cuts.front()) == 0;
     const bool ends_bare = !cuts.front().empty() && cuts.front().back().kind != LoosePiece::Kind::Syllable;
 
     const bool already_settled = abbreviates_on_purpose(cuts.front()) || settled_by_word_correction(listed, input);
@@ -381,7 +394,7 @@ std::optional<Candidate> neighbouring_key_sentence(const std::string &input, con
 
     std::vector<SwappedSentence> swapped;
     for (const SlippedReading &reading : readings) {
-        const Doubt held = doubt(reading, by_touch);
+        const Doubt held = doubt(reading, by_touch, clean);
         const bool settled = !reading.repaired && reading.edits > 0 ? spelled_out_elsewhere : already_settled;
         if (held.keeps_tail && (settled || ((ends_bare || reading.edits > 0) && reading.tail_slipped))) continue;
         if (auto sentence = likely_reading(reading.cut, dict, search)) swapped.push_back({*sentence, &reading});
