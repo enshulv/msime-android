@@ -10,6 +10,7 @@ import android.view.inputmethod.ExtractedText
 import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputConnectionWrapper
+import android.view.inputmethod.SurroundingText
 
 class RemoteConnection(target: InputConnection, private val wire: Wire) : InputConnectionWrapper(target, true) {
     interface Wire {
@@ -105,6 +106,12 @@ class RemoteConnection(target: InputConnection, private val wire: Wire) : InputC
         wire.read()
         if (!wire.readable) return 0
         return super.getCursorCapsMode(reqModes)
+    }
+
+    override fun getSurroundingText(beforeLength: Int, afterLength: Int, flags: Int): SurroundingText? {
+        wire.read()
+        if (!wire.readable) return null
+        return super.getSurroundingText(beforeLength, afterLength, flags)
     }
 
     override fun getExtractedText(request: ExtractedTextRequest, flags: Int): ExtractedText? {

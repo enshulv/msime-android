@@ -235,13 +235,13 @@ object SettingCatalog {
         ),
         SettingEntry(
             key = "android.key_radius",
-            storage = "key_radius",
+            storage = "android.key_corner_radius",
             title = "按键圆角",
             scope = SettingScope.APP,
             control = SettingControl.Range(
                 min = 0L,
                 max = 24L,
-                default = 6L,
+                default = 4L,
                 long = false,
                 extra = emptyList(),
                 choices = emptyList(),
@@ -6126,7 +6126,7 @@ object SettingCatalog {
         ),
         SettingEntry(
             key = "android.toolbar_items",
-            storage = "android.toolbar_items",
+            storage = "android.toolbar_tools",
             title = "工具栏项",
             scope = SettingScope.APP,
             control = SettingControl.Selection(
@@ -6135,6 +6135,7 @@ object SettingCatalog {
                     "trad",
                     "clipboard",
                     "emoji",
+                    "phrases",
                     "symbols",
                     "punct",
                     "width",
@@ -6150,6 +6151,7 @@ object SettingCatalog {
                     "trad",
                     "clipboard",
                     "emoji",
+                    "phrases",
                     "symbols",
                     "punct",
                     "width",
@@ -6161,10 +6163,10 @@ object SettingCatalog {
                     "resize"
                 ),
                 default = listOf(
-                    "settings",
-                    "trad",
                     "clipboard",
-                    "emoji"
+                    "emoji",
+                    "phrases",
+                    "trad"
                 ),
                 max = 6
             ),
@@ -6263,7 +6265,7 @@ object SettingCatalog {
                     "shouyouplus",
                     "jiajia"
                 ),
-                default = "lantian",
+                default = "ziranma",
                 prefixes = listOf(
                     "custom/"
                 )

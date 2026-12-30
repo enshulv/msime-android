@@ -8,6 +8,7 @@
 #include "msime/providers/date_time.h"
 #include "msime/punctuation.h"
 #include "output/english_spacing.h"
+#include "pipeline/character_candidates.h"
 #include "pipeline/finish_composition.h"
 #include "pipeline/key_actions.h"
 #include "pipeline/learning_ops.h"
@@ -31,6 +32,7 @@ struct Session::Impl {
     std::unordered_set<std::string> kept_as_typed;
     pipeline::LocalCandidates local;
     std::vector<Candidate> shown;
+    std::vector<Candidate> words_behind_characters;
     std::unordered_map<std::type_index, std::shared_ptr<void>> slots;
     std::optional<LocalDateTime> fixed_time;
     ModeSet modes;
@@ -58,12 +60,33 @@ struct Session::Impl {
     void forget_candidates() {
         local.forget();
         shown.clear();
+        words_behind_characters.clear();
         if (composition.empty()) learner.pieces.reset();
     }
 
     Scheme &scheme() const { return schemes.of(options.scheme); }
+    Query query() const { return {composition.view(), options, traits_of(options.scheme), resources, clock()}; }
+    const std::vector<Candidate> &words() const {
+        return words_behind_characters.empty() ? shown : words_behind_characters;
+    }
+    std::string spelled_line(bool full_pinyin) const {
+        return pipeline::preedit(local, words(), modes, schemes, options, composition.view(), full_pinyin);
+    }
+    pipeline::CharacterSlot character_slot() const {
+        if (composition.empty() || !resources.dictionary) return {};
+        return pipeline::character_slot(local, query(), scheme(), spelled_line(false));
+    }
     void publish(const arrangement::ExternalList &externals) {
+        words_behind_characters.clear();
         shown = pipeline::present(local, externals, composition, scheme(), options);
+        if (!composition.single_characters()) return;
+        const pipeline::CharacterSlot slot = character_slot();
+        if (slot.empty()) return;
+        const Query asked = query();
+        std::vector<Candidate> characters = pipeline::character_candidates(slot, asked, lookup.pinyin_words(asked));
+        if (characters.empty()) return;
+        words_behind_characters = std::move(shown);
+        shown = std::move(characters);
     }
     void keep_as_typed_over_a_correction(const Candidate *taken) {
         if (shown.empty() || shown.front().source.kind() != Source::Correction || !shown.front().whole) return;
@@ -168,8 +191,11 @@ void Session::set_grid(KeyGrid grid) {
 
 std::string Session::preedit(bool full_pinyin) const {
     if (impl_->composition.empty()) return {};
-    return pipeline::preedit(impl_->local, impl_->shown, impl_->modes, impl_->schemes, impl_->options,
-                             impl_->composition.view(), full_pinyin);
+    return impl_->spelled_line(full_pinyin);
+}
+
+bool Session::offers_single_characters() const {
+    return !impl_->character_slot().empty();
 }
 
 CompositionReading Session::reading() const {

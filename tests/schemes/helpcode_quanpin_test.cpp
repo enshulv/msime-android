@@ -113,5 +113,18 @@ int main(int argc, char **argv) {
     CHECK(std::string(msime_candidate_annotation(s, position_of(s, "阿姨"))) == "(EN)");
     type_keys(s, "ayimen");
     CHECK(std::string(msime_candidate_annotation(s, position_of(s, "阿姨们"))) == "(ER)");
+    const std::string many = write_table("helpcode_quanpin_many", "阿=ek\n啊=ka\n锕=ja|ek\n呵=kk|av\n姨=ny\n");
+    CHECK(msime_set_helpcode(s, many.c_str()) == 1);
+    type_keys(s, "aEK");
+    CHECK((all_candidates(s) == std::vector<std::string>{"阿", "锕"}));
+    type_keys(s, "aJA");
+    CHECK((all_candidates(s) == std::vector<std::string>{"锕"}));
+    CHECK(std::string(msime_candidate_annotation(s, 0)) == "(JA)");
+    type_keys(s, "aEA");
+    CHECK(all_candidates(s).empty() || top(s) == "aEA");
+    type_keys(s, "aA");
+    CHECK(before(s, "呵", "阿"));
+    CHECK(before(s, "啊", "阿"));
+
     return report();
 }

@@ -76,7 +76,7 @@ std::vector<arrangement::GridDates> grid_dates(const Query &query, const std::st
 arrangement::GridMixed gather_grid_mixed(const Query &query, const GridReading &reading,
                                          const std::vector<Candidate> &candidates) {
     arrangement::GridMixed mixed;
-    const bool narrowed = reading.initial || reading.single_only || !reading.helpcode.empty();
+    const bool narrowed = reading.initial || !reading.helpcode.empty();
     const size_t keys = reading.codes.size();
     if (narrowed || !query.options.mixed_candidates || keys == 0) return mixed;
     mixed.dates = grid_dates(query, reading.codes);
@@ -130,7 +130,7 @@ void find_grid(const Query &query, const Scheme &scheme, const Reading &reading,
     std::vector<Candidate> words = arrangement::arrange_grid(std::move(rows), english, query, reading.grid);
     arrangement::apply_learned(words, query.resources.user);
     const GridReading &grid = reading.grid;
-    if (grid.locked.empty() && !grid.initial && !grid.single_only && grid.helpcode.empty()) {
+    if (grid.locked.empty() && !grid.initial && grid.helpcode.empty()) {
         complete_first(query, reading, lookup, words);
     }
     const arrangement::GridMixed mixed = gather_grid_mixed(query, reading.grid, words);

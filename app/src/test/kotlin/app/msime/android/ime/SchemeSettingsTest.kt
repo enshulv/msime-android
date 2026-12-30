@@ -37,16 +37,34 @@ class SchemeSettingsTest {
         prefs.values["helpcode.shuangpin_mid_sentence_helpcode"] = true
         val settings = read()
         assertEquals(File(folder.root, "helpcode/ziranma.txt").path, settings.quanpinTable)
-        assertEquals(File(folder.root, "helpcode/lantian.txt").path, settings.shuangpinTable)
+        assertEquals(File(folder.root, "helpcode/ziranma.txt").path, settings.shuangpinTable)
     }
 
     @Test
-    fun aCustomTableThatIsGoneFallsBackToLantian() {
+    fun aCustomTableThatIsGoneFallsBackToZiranma() {
         prefs.values["helpcode.quanpin_helpcode"] = true
         prefs.values["helpcode.quanpin_helpcode_schema"] = "custom/mine"
-        assertEquals(File(folder.root, "helpcode/lantian.txt").path, read().quanpinTable)
+        assertEquals(File(folder.root, "helpcode/ziranma.txt").path, read().quanpinTable)
         val mine = file("helpcode/custom/mine.txt", "啊=ab\n")
         assertEquals(mine.path, read().quanpinTable)
+    }
+
+    @Test
+    fun aStoredShuangpinTableSurvivesTheChangedDefault() {
+        prefs.values["helpcode.shuangpin_helpcode"] = true
+        prefs.values["helpcode.shuangpin_helpcode_schema"] = "xiaohe"
+        assertEquals(File(folder.root, "helpcode/xiaohe.txt").path, read().shuangpinTable)
+        assertEquals("xiaohe", prefs.values["helpcode.shuangpin_helpcode_schema"])
+    }
+
+    @Test
+    fun aStoredLantianLoadsNothingUnlessATableOfThatNameWasImported() {
+        prefs.values["helpcode.shuangpin_helpcode"] = true
+        prefs.values["helpcode.shuangpin_helpcode_schema"] = "lantian"
+        file("helpcode/lantian.txt", "啊=ab\n")
+        assertEquals("", read().shuangpinTable)
+        val mine = file("helpcode/custom/lantian.txt", "啊=ab\n")
+        assertEquals(mine.path, read().shuangpinTable)
     }
 
     @Test
