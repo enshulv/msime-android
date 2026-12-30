@@ -35,6 +35,8 @@ interface KeyboardFeature {
 
     val hearingSpace: Boolean get() = false
 
+    val spaceHoldFelt: Boolean get() = false
+
     fun holdSpace() {}
 
     fun releaseSpace(cancelled: Boolean): Boolean = false
@@ -84,6 +86,8 @@ class KeyboardFeatures {
     fun softKey() = features.forEach { it.softKey() }
 
     val hearingSpace: Boolean get() = features.any { it.hearingSpace }
+
+    val spaceHoldFelt: Boolean get() = features.any { it.spaceHoldFelt }
 
     fun holdSpace() = features.forEach { it.holdSpace() }
 
