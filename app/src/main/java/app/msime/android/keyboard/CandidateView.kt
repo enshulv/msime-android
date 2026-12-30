@@ -122,7 +122,9 @@ class CandidateView : View {
             remeasure()
         }
     private var listener: Listener? = null
-    private var pressedIndex = -1
+    private var held: PressedCandidate? = null
+    private val pressedIndex: Int
+        get() = held?.indexIn(candidates.size) { candidates[it].text } ?: -1
     private var downX = 0f
     private var downRawX = 0f
     private var downRawY = 0f
@@ -141,9 +143,10 @@ class CandidateView : View {
     private val mainHandler = Handler(Looper.getMainLooper())
     private val longPressRunnable = Runnable {
         val listener = listener
-        if (pressedIndex >= 0 && pressedIndex < candidates.size && listener != null) {
+        val index = pressedIndex
+        if (index >= 0 && listener != null) {
             longPressFired = true
-            listener.onCandidateLongPress(pressedIndex, candidates[pressedIndex].text, downRawX, downRawY)
+            listener.onCandidateLongPress(index, candidates[index].text, downRawX, downRawY)
         }
     }
 
@@ -245,7 +248,7 @@ class CandidateView : View {
     }
 
     val browsing: Boolean
-        get() = anchor > 0 || scroll.offset > 0f || scroll.dragging || pressedIndex >= 0
+        get() = anchor > 0 || scroll.offset > 0f || scroll.dragging || held != null
 
     val pageCount: Int
         get() = maxOf(1, pages.count)
@@ -570,14 +573,21 @@ class CandidateView : View {
                 downRawY = event.rawY
                 longPressFired = false
                 stoppedCoasting = scroll.stop()
-                pressedIndex = if (stoppedCoasting || expandRect.contains(x, y)) -1 else slotAt(x, y)
+                held =
+                    if (stoppedCoasting ||
+                        expandRect.contains(x, y)
+                    ) {
+                        null
+                    } else {
+                        slotAt(x, y).let { PressedCandidate.at(it, candidates.getOrNull(it)?.text) }
+                    }
                 if (pressedIndex >= 0) mainHandler.postDelayed(longPressRunnable, 450)
                 invalidate()
                 return true
             }
 
             MotionEvent.ACTION_MOVE -> {
-                if (!scroll.dragging && draggedFarEnough(x)) startDragging()
+                if (!scroll.dragging && draggedFarEnough(event)) startDragging(x)
                 if (scroll.dragging) {
                     scroll.dragTo(x)
                     split = null
@@ -587,8 +597,8 @@ class CandidateView : View {
 
             MotionEvent.ACTION_UP -> {
                 mainHandler.removeCallbacks(longPressRunnable)
-                if (!scroll.dragging && draggedFarEnough(x)) {
-                    startDragging()
+                if (!scroll.dragging && draggedFarEnough(event)) {
+                    startDragging(x)
                     scroll.dragTo(x)
                 }
                 if (scroll.dragging) {
@@ -602,7 +612,7 @@ class CandidateView : View {
 
             MotionEvent.ACTION_CANCEL -> {
                 mainHandler.removeCallbacks(longPressRunnable)
-                pressedIndex = -1
+                held = null
                 scroll.release()
                 invalidate()
                 return true
@@ -611,29 +621,31 @@ class CandidateView : View {
         return super.onTouchEvent(event)
     }
 
-    private fun draggedFarEnough(x: Float): Boolean =
+    private fun draggedFarEnough(event: MotionEvent): Boolean =
         style.swipePaging && candidates.isNotEmpty() && !expandRect.contains(downX, 0f) &&
-            !longPressFired && abs(x - downX) > scroll.slop
+            !longPressFired && scroll.drags(event.x - downX)
 
-    private fun startDragging() {
+    private fun startDragging(x: Float) {
         mainHandler.removeCallbacks(longPressRunnable)
-        pressedIndex = -1
+        held = null
         parent?.requestDisallowInterceptTouchEvent(true)
-        scroll.beginDrag(downX)
+        scroll.beginDrag(scroll.dragOrigin(downX, x))
     }
 
     private fun release(x: Float, y: Float) {
-        val pressed = pressedIndex
-        pressedIndex = -1
+        val pressed = held
+        held = null
         invalidate()
         if (stoppedCoasting) return scroll.rest()
         if (longPressFired || abs(x - downX) > width * SWIPE_SHARE) return
         val listener = listener ?: return
         if (expandRect.contains(x, y)) return listener.onExpand()
-        val index = slotAt(x, y)
+        val stayed = y >= -scroll.slop && y <= height + scroll.slop
+        val kept = pressed?.takeIf { stayed }
+        val index = kept?.indexIn(candidates.size) { candidates[it].text } ?: slotAt(x, y)
         if (index >= 0) {
             listener.onCandidateSelected(index)
-        } else if (pressed < 0 && candidates.isEmpty() && preedit.isNotEmpty()) {
+        } else if (pressed == null && candidates.isEmpty() && preedit.isNotEmpty()) {
             listener.onExpand()
         }
     }

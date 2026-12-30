@@ -11,10 +11,12 @@ import android.view.ViewConfiguration
 import android.widget.OverScroller
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.math.withSign
 
 private const val RESISTANCE = 0.4f
 private const val OVERSHOOT_DP = 32f
 private const val PER_SECOND = 1000
+private const val TAP_SLIP_DP = 18f
 
 internal class CandidateScroll(
     private val view: View,
@@ -34,6 +36,11 @@ internal class CandidateScroll(
     private val configuration = ViewConfiguration.get(view.context)
 
     val slop = configuration.scaledTouchSlop
+    private val tapSlip = TAP_SLIP_DP * view.resources.displayMetrics.density
+
+    fun drags(travel: Float): Boolean = abs(travel) > tapSlip
+
+    fun dragOrigin(down: Float, now: Float): Float = down + tapSlip.withSign(now - down)
 
     fun track(event: MotionEvent) {
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
