@@ -122,7 +122,7 @@ class KeyboardPreview(context: Context, attrs: AttributeSet?) :
         candidates.refreshColors()
         chip.refreshColors()
         keyboard.setLayout(layoutFor(false, MsimeEngine.MODE_CHINESE, settings.keyboardType(), false))
-        keyboard.showLanguage(MsimeEngine.MODE_CHINESE)
+        keyboard.showLanguage(MsimeEngine.MODE_CHINESE, spaceName(MsimeEngine.MODE_CHINESE, settings))
         current.chrome.apply()
         swipeSymbols(settings, keyboard)
         SkinSurfaces().apply(root, null)

@@ -42,6 +42,7 @@ struct RepairedSyllable {
 struct Typed {
     const std::string &letters;
     const std::vector<KeyLanding> &landings;
+    bool restores_anywhere = false;
 };
 
 bool strayed(const KeyLanding &landing) {
@@ -92,7 +93,7 @@ bool strayed_beside(const Typed &typed, size_t gap) {
 void restore_letters(const Typed &typed, size_t start, const std::string &piece, std::vector<RepairedSyllable> &out) {
     if (piece.size() >= kLongestSyllable) return;
     for (size_t at = 0; at <= piece.size(); ++at) {
-        if (!strayed_beside(typed, start + at)) continue;
+        if (!typed.restores_anywhere && !strayed_beside(typed, start + at)) continue;
         for (char letter = 'a'; letter <= 'z'; ++letter) {
             std::string whole = piece;
             whole.insert(at, 1, letter);
@@ -158,12 +159,12 @@ bool same_landing(const KeyLanding &a, const KeyLanding &b) {
 } // namespace
 
 std::vector<SlippedReading> RepairLattice::follow(const std::string &letters, const std::vector<KeyLanding> *landings,
-                                                  const Dictionary &dict) {
+                                                  const Dictionary &dict, bool restores_anywhere) {
     std::vector<KeyLanding> touched =
         landings && landings->size() == letters.size() ? *landings : std::vector<KeyLanding>(letters.size());
     if (dict_ != &dict || revision_ != dict.contents() || keys_.size() > kRememberedKeys) keys_.clear();
     size_t kept = 0;
-    if (dict_ == &dict && revision_ == dict.contents()) {
+    if (dict_ == &dict && revision_ == dict.contents() && restores_anywhere_ == restores_anywhere) {
         const size_t shared = std::min(letters.size(), letters_.size());
         while (kept < shared && letters[kept] == letters_[kept] && same_landing(touched[kept], landings_[kept])) {
             ++kept;
@@ -173,6 +174,7 @@ std::vector<SlippedReading> RepairLattice::follow(const std::string &letters, co
     revision_ = dict.contents();
     letters_ = letters;
     landings_ = std::move(touched);
+    restores_anywhere_ = restores_anywhere;
     columns_.resize(kept + 1);
     columns_.front().best = {};
     columns_.front().best[0] = {Step{}};
@@ -231,7 +233,7 @@ void RepairLattice::prune(std::vector<Chain> &chains, const Dictionary &dict) {
 }
 
 void RepairLattice::chain_up(size_t end, const Dictionary &dict) {
-    const Typed typed{letters_, landings_};
+    const Typed typed{letters_, landings_, restores_anywhere_};
     Column &column = columns_[end];
     const auto add = [&](Chain chain) {
         if (chain.cost <= kLargestWordCost && known(chain.key, dict).starts) column.chains.push_back(std::move(chain));

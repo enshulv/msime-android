@@ -105,6 +105,7 @@ class LandscapeExpandedTest {
         grid.singleCharacters = false
         grid.onSingleCharacters = { asked.add(it) }
         grid.tap(SIDE / 2, 22f)
+        grid.tap(SIDE / 2, 80f)
         assertEquals(listOf(true), asked)
         assertEquals(emptyList<String>(), heard)
     }

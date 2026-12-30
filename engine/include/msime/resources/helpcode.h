@@ -6,19 +6,17 @@
 
 namespace msime {
 
-// Shape-code (辅助码) table: one character -> 1-2 letter code, e.g. 阿=ek.
-// The tables come from MSIME-Windows resources/helpcodes (lantian, ziranma,
-// shouyou2_0, xiaohe); see assets/helpcode/NOTICE.md.
 class HelpcodeTable {
   public:
     bool load(const std::string &path);
     bool loaded() const { return loaded_; }
     const std::string &code_of(const std::string &character) const;
+    const std::vector<std::string> &codes_of(const std::string &character) const;
     size_t size() const { return codes_.size(); }
 
   private:
     bool loaded_ = false;
-    std::unordered_map<std::string, std::string> codes_;
+    std::unordered_map<std::string, std::vector<std::string>> codes_;
 };
 
 struct HelpcodeTables {
