@@ -1022,7 +1022,7 @@ class KeyboardView : View {
         }
         strays.lift(touch)
         if (id != pointer) return
-        if (!swiped && strays.grazed(touch.time)) cancelPress() else release()
+        release()
     }
 
     private fun typeWithheld() {
