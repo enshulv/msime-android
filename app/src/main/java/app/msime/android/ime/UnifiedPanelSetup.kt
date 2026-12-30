@@ -14,6 +14,7 @@ import app.msime.android.data.PhraseBook
 import app.msime.android.data.RecentItems
 import app.msime.android.dictionary.DictionaryActivity
 import app.msime.android.keyboard.KeyPopup
+import app.msime.android.keyboard.KeyboardView
 import app.msime.android.packs.PackKind
 import app.msime.android.packs.PackStore
 import app.msime.android.privacy.DeviceLock
@@ -29,6 +30,7 @@ fun unifiedPanel(
     themed: () -> Context,
     privacy: PrivacyGate,
     languages: LanguageState,
+    keyboard: () -> KeyboardView?,
     engine: () -> MsimeEngine
 ): UnifiedPanelController {
     val recents = RecentItems(service)
@@ -45,6 +47,8 @@ fun unifiedPanel(
     )
     val environment = object : UnifiedPanelController.Environment {
         override val context: Context get() = themed()
+
+        override val keys: KeyboardView? get() = keyboard()
 
         override fun copy(text: String) = service.copyToClipboard("item", text)
 

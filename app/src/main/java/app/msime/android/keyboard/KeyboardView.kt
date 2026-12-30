@@ -150,6 +150,7 @@ class KeyboardView : View {
     private var swipeAction = -1
     private var shiftActive = false
     private var capitalLetters = false
+    private var standsIn = false
     var symbolsLocked = false
         set(value) {
             if (field == value) return
@@ -307,6 +308,30 @@ class KeyboardView : View {
         spaceSwipeCursor = settings.spaceSwipeCursor()
         longPressDelay = settings.longPressDelay()
         keyboardHeightPercent = ThemeManager.keyboardHeightPercent(context)
+    }
+
+    fun standInForBottomRow(
+        source: KeyboardView,
+        substitute: (List<KeyboardLayouts.Key>) -> List<KeyboardLayouts.Key>?
+    ): Boolean {
+        val row = source.rows.lastOrNull()?.let(substitute) ?: return false
+        val cell = source.keyRects.lastOrNull()?.firstOrNull() ?: return false
+        if (cell.height() <= 0f) return false
+        chinesePunctuation = source.chinesePunctuation
+        fullWidth = source.fullWidth
+        swipeTable = source.swipeTable
+        capitalLetters = source.capitalLetters
+        languageLabel = source.languageLabel
+        languageBadge = source.languageBadge
+        otherLanguageBadge = source.otherLanguageBadge
+        newlineAllowed = source.newlineAllowed
+        enterIcon = source.enterIcon
+        enterWord = source.enterWord
+        enterIsSearch = source.enterIsSearch
+        standsIn = true
+        setLayout(source.layout.onlyRow(row))
+        draggedHeight = Math.round(cell.height() + dp(BOTTOM_INSET_DP))
+        return true
     }
 
     fun setSwipeSymbols(table: SwipeTable, chinesePunctuation: Boolean, fullWidth: Boolean) {
@@ -743,7 +768,7 @@ class KeyboardView : View {
             var textSize = LETTER_SP
             if (key.action == KeyAction.Digit('0')) {
                 textSize = 20f
-            } else if (key.action == KeyAction.SymbolLock) {
+            } else if (key.action == KeyAction.SymbolLock || (standsIn && key.action == KeyAction.ModeLetters)) {
                 textSize = 14f
             } else if ("?123" == key.label) {
                 textSize = 18f
