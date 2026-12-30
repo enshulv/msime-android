@@ -14,6 +14,8 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.ExtractedText
+import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputConnectionWrapper
 import android.widget.TextView
@@ -127,6 +129,17 @@ class ServiceHarness(
     var refusesCommits = false
 
     var swallowsCommits = false
+
+    var ignoresDeletes = false
+
+    var longestRead = Int.MAX_VALUE
+
+    val traffic = mutableListOf<String>()
+
+    private fun <T> read(call: String, answer: () -> T): T {
+        traffic.add("read $call")
+        return answer()
+    }
 
     fun stop() {
         editor.connection.finishComposingText()
@@ -281,6 +294,19 @@ class ServiceHarness(
     private fun hardwareSurface() = (field("hardwareSurface\$delegate") as Lazy<*>).value as ServiceHardwareSurface
 
     private fun logged(target: InputConnection): InputConnection = object : InputConnectionWrapper(target, false) {
+        override fun getTextBeforeCursor(n: Int, flags: Int): CharSequence? =
+            read("before") { super.getTextBeforeCursor(minOf(n, longestRead), flags) }
+
+        override fun getTextAfterCursor(n: Int, flags: Int): CharSequence? =
+            read("after") { super.getTextAfterCursor(n, flags) }
+
+        override fun getSelectedText(flags: Int): CharSequence? = read("selected") { super.getSelectedText(flags) }
+
+        override fun getCursorCapsMode(reqModes: Int): Int = read("caps") { super.getCursorCapsMode(reqModes) }
+
+        override fun getExtractedText(request: ExtractedTextRequest, flags: Int): ExtractedText? =
+            read("extracted") { super.getExtractedText(request, flags) }
+
         override fun setComposingRegion(start: Int, end: Int): Boolean =
             !connected || super.setComposingRegion(start, end)
 
@@ -288,6 +314,7 @@ class ServiceHarness(
 
         override fun commitText(text: CharSequence, newCursorPosition: Int): Boolean {
             edits.add("commitText $text")
+            traffic.add("write commit")
             if (refusesCommits) return false
             if (swallowsCommits) return true
             return !connected || super.commitText(text, newCursorPosition)
@@ -300,7 +327,8 @@ class ServiceHarness(
 
         override fun deleteSurroundingText(beforeLength: Int, afterLength: Int): Boolean {
             edits.add("delete $beforeLength")
-            return !connected || super.deleteSurroundingText(beforeLength, afterLength)
+            traffic.add("write delete")
+            return !connected || ignoresDeletes || super.deleteSurroundingText(beforeLength, afterLength)
         }
 
         override fun sendKeyEvent(event: KeyEvent): Boolean {

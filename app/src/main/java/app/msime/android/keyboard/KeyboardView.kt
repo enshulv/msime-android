@@ -59,7 +59,9 @@ class KeyboardView : View {
         }
         fun spellingHeld(): Boolean = false
         fun canClear(spellingOnly: Boolean): Boolean = false
-        fun onClear(spellingOnly: Boolean) {}
+        fun onClear(spellingOnly: Boolean): Boolean = false
+        fun recoverOffered(): Boolean = false
+        fun onClearArmed(armed: Boolean) {}
         fun canRecover(): Boolean = false
         fun onRecover() {}
     }
@@ -842,8 +844,7 @@ class KeyboardView : View {
 
     private fun clearAll() {
         val listener = listener ?: return
-        val spellingOnly = listener.spellingHeld()
-        if (listener.canClear(spellingOnly)) clear(listener, spellingOnly)
+        clear(listener, listener.spellingHeld())
     }
 
     private fun deleteActions(): List<Pair<String, () -> Unit>> {
@@ -853,9 +854,11 @@ class KeyboardView : View {
     }
 
     private fun clear(listener: Listener, spellingOnly: Boolean) {
-        listener.onClear(spellingOnly)
+        val cleared = listener.onClear(spellingOnly)
         spoken.changed()
-        if (listener.canRecover()) announceForAccessibility(context.getString(R.string.clear_undo_spoken))
+        if (cleared && listener.recoverOffered()) {
+            announceForAccessibility(context.getString(R.string.clear_undo_spoken))
+        }
     }
 
     private fun undo() {
@@ -1215,6 +1218,8 @@ class KeyboardView : View {
         clearArmed = clear
         undoArmed = undo
         popup.armSlide(clear, undo)
+        if (clear) mainHandler.post { if (clearArmed) listener?.onClearArmed(true) }
+        if (!clear) listener?.onClearArmed(false)
         if (!clear && !undo) return
         slidUp = true
         mainHandler.removeCallbacks(repeatRunnable)
@@ -1250,6 +1255,7 @@ class KeyboardView : View {
         val clears = clearArmed && windowed
         val undoes = undoArmed && windowed
         withdrawClear()
+        if (!clears) listener?.onClearArmed(false)
         key?.let { skin?.release(it, SystemClock.uptimeMillis()) }
         pressedKey = null
         pressedRect = null
@@ -1267,7 +1273,10 @@ class KeyboardView : View {
         popup?.releasePreview()
         val listener = listener
         if (key == null || listener == null) return
-        if (clears) return clear(listener, clearsSpelling)
+        if (clears) {
+            InputFeedbacks.haptic(this, true)
+            return clear(listener, clearsSpelling)
+        }
         if (undoes) return undo()
         if (wasRepeating || slidUp || windowed) return
         if (longPress) {

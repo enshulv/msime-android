@@ -543,38 +543,54 @@ class InputController(
         else -> editor.hasTextBefore()
     }
 
-    fun clear(spellingOnly: Boolean): Wiped {
-        if (!canClear(spellingOnly)) return Wiped(true, null)
-        var spelling: Cleared? = null
+    fun forgetReadAhead() = editor.forgetReadAhead()
+
+    fun readAheadOfClear() {
+        if (!closed && editor.inputType != InputType.TYPE_NULL && !engine().composing()) editor.readAhead()
+    }
+
+    fun clear(spellingOnly: Boolean): Wiped? {
+        if (closed || editor.inputType == InputType.TYPE_NULL || (spellingOnly && !engine().composing())) return null
+        var spelling: Cleared.Spelling? = null
         if (engine().composing()) {
             spelling = Cleared.Spelling(engine().pickedText(), engine().raw())
             engine().discardComposition()
             host.refresh()
         }
-        if (spellingOnly) return Wiped(true, spelling)
+        if (spellingOnly) return Wiped(spelling, null)
         forgetTyping()
-        val wiped = editor.clearBefore()
+        val taken = editor.clearBefore()
+        if (taken == null && spelling == null) return null
         forgetRecords()
         host.refresh()
-        return wiped
+        return Wiped(null, taken?.let { ClearSweep(editor, it) })
     }
 
     fun canRecover(cleared: Cleared): Boolean = !closed && !engine().composing() &&
         (cleared !is Cleared.Text || editor.stillWhereCleared(cleared))
 
-    fun recover(cleared: Cleared): Boolean {
-        if (!canRecover(cleared)) return false
+    fun arrived(cleared: Cleared.Text): Boolean = editor.arrived(cleared)
+
+    fun recover(cleared: Cleared): Recovered? {
+        if (!canRecover(cleared)) return null
         forgetTyping()
+        var unconfirmed: Cleared.Text? = null
         when (cleared) {
             is Cleared.Text -> {
-                if (!editor.putBack(cleared)) return false
-                cleared.spelling?.let(::spellAgain)
+                if (!editor.putBack(cleared)) return null
+                val spelling = cleared.spelling
+                if (spelling == null) {
+                    unconfirmed = cleared
+                } else {
+                    if (!editor.arrived(cleared)) return null
+                    spellAgain(spelling)
+                }
             }
 
             is Cleared.Spelling -> spellAgain(cleared)
         }
         host.refresh()
-        return true
+        return Recovered(unconfirmed)
     }
 
     private fun spellAgain(spelling: Cleared.Spelling) {
