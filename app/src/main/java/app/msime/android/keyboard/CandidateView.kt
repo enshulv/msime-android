@@ -474,10 +474,6 @@ class CandidateView : View {
         val cy = (if (hasComment) h / 2f - dp(COMMENT_LIFT_DP) else middle) - (fm.ascent + fm.descent) / 2f
         val shownText = textPaint.keepingTail(candidate.label, cellWidth - padding + ROUNDING)
         canvas.drawText(shownText, slot.centerX(), cy, textPaint)
-        if (look == null) {
-            val half = dp(DIVIDER_HALF_DP)
-            canvas.drawLine(right, middle - half, right, middle + half, dividerPaint)
-        }
         if (hasComment) {
             commentPaint.color = colorComment
             val baseline = commentBaseline()
@@ -658,17 +654,16 @@ class CandidateView : View {
     private companion object {
         const val ROW_DP = TopRowHeight.BASE_DP
         const val MAX_TEXT_ROW_SHARE = 0.8f
-        const val START_INSET_DP = 6f
-        const val CELL_PADDING_DP = 20f
-        const val LIFT_DP = 3f
+        const val START_INSET_DP = 3.5f
+        const val CELL_PADDING_DP = 25f
+        const val LIFT_DP = 4f
         const val BOX_DP = 33f
         const val BOX_RADIUS_DP = 5f
-        const val COMMENT_LIFT_DP = 7f
-        const val COMMENT_BOTTOM_DP = 4f
+        const val COMMENT_LIFT_DP = 8f
+        const val COMMENT_BOTTOM_DP = 6f
         const val COMMENT_PADDING_DP = 6f
         const val COMMENT_BOX_INSET_DP = 2f
         const val EXPAND_DP = 47f
-        const val DIVIDER_HALF_DP = 10f
         const val DEFAULT_LENGTH = 6
         const val SWIPE_SHARE = 0.12f
         const val ROUNDING = 0.5f
