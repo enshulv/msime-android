@@ -11,8 +11,12 @@ import app.msime.android.core.MsimeEngine
 import app.msime.android.keyboard.KeyPopup
 import app.msime.android.keyboard.KeyboardView
 
-fun KeyboardView.showLanguage(mode: Int) =
-    setLanguage(spaceLabel(mode), languageBadge(mode), mode == MsimeEngine.MODE_CHINESE)
+fun KeyboardView.showLanguage(mode: Int, space: String = spaceLabel(mode)) = setLanguage(
+    space,
+    languageBadge(mode),
+    mode == MsimeEngine.MODE_CHINESE,
+    otherLanguageBadge(mode)
+)
 
 fun languageMenu(context: Context, choose: (Int) -> Unit): List<KeyPopup.MenuItem> {
     val languages = listOf(

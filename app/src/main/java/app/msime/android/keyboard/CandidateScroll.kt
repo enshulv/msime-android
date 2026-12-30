@@ -15,11 +15,14 @@ import kotlin.math.roundToInt
 private const val RESISTANCE = 0.4f
 private const val OVERSHOOT_DP = 32f
 private const val PER_SECOND = 1000
+private const val TAP_SLIP_DP = 18f
+private const val TAP_MS = 150L
 
 internal class CandidateScroll(
     private val view: View,
     private val furthest: (reach: Float) -> Float,
-    private val settled: () -> Unit
+    private val settled: () -> Unit,
+    private val vertical: Boolean = false
 ) {
     var offset = 0f
         private set
@@ -33,6 +36,9 @@ internal class CandidateScroll(
     private val configuration = ViewConfiguration.get(view.context)
 
     val slop = configuration.scaledTouchSlop
+    private val tapSlip = TAP_SLIP_DP * view.resources.displayMetrics.density
+
+    fun drags(travel: Float, heldFor: Long): Boolean = abs(travel) > slop && (abs(travel) > tapSlip || heldFor > TAP_MS)
 
     fun track(event: MotionEvent) {
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
@@ -77,7 +83,7 @@ internal class CandidateScroll(
         dragging = false
         val speed = velocity?.run {
             computeCurrentVelocity(PER_SECOND, configuration.scaledMaximumFlingVelocity.toFloat())
-            -xVelocity
+            -(if (vertical) yVelocity else xVelocity)
         } ?: 0f
         forgetVelocity()
         if (abs(speed) >= configuration.scaledMinimumFlingVelocity && inBounds()) fling(speed) else rest()

@@ -20,8 +20,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 private const val WIDTH = 390
-private const val STRIP = 42
-private const val SPELLING = 20
+private const val STRIP = 44
+private const val SPELLING = 22
 
 private val LONG = "测".repeat(60)
 private val LONGER = "试".repeat(80)
@@ -71,7 +71,7 @@ class CandidateBarGeometryTest {
     }
 
     @Test
-    fun theSpellingAndTheCandidatesTogetherTakeSixtyTwoDp() {
+    fun theSpellingAndTheCandidatesTogetherTakeSixtySixDp() {
         assertEquals(STRIP, TopRowHeight.pixels(100, 848, 1f))
         assertEquals(SPELLING, PreeditChip.ROW_DP.toInt())
     }
@@ -81,7 +81,7 @@ class CandidateBarGeometryTest {
         val drawn = spelling()
 
         assertEquals(15f, drawn.size, 0.1f)
-        assertTrue("${drawn.baseline}", drawn.baseline in 14f..16f)
+        assertTrue("${drawn.baseline}", drawn.baseline in 16f..18f)
     }
 
     @Test
@@ -100,7 +100,7 @@ class CandidateBarGeometryTest {
     fun candidatesArePackedFromTheStartWithAFixedSpacing() {
         val (first, second) = strip(LONG, LONGER).record(STRIP).texts
 
-        assertEquals(first.left + first.width + 20f, second.left, 1f)
+        assertEquals(first.left + first.width + 25f, second.left, 1f)
     }
 
     @Test
@@ -133,9 +133,9 @@ class CandidateBarGeometryTest {
         val box = recording.boxes.single()
         val word = recording.texts.first()
 
-        assertEquals(word.left - 10f, box.left, 1f)
-        assertEquals(word.left + word.width + 10f, box.right, 1f)
+        assertEquals(word.left - 12.5f, box.left, 1f)
+        assertEquals(word.left + word.width + 12.5f, box.right, 1f)
         assertEquals(33f, box.height(), 1f)
-        assertTrue("$box", box.top >= 0f && STRIP - box.bottom in 6f..9f)
+        assertTrue("$box", box.top >= 0f && STRIP - box.bottom in 8f..11f)
     }
 }

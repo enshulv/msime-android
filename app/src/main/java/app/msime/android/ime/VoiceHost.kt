@@ -221,6 +221,8 @@ class VoiceHost(
         refresh()
     }
 
+    override fun inputViewStarted() = refresh()
+
     override fun inputViewFinished() {
         hotkeys.reset()
         target.hidden()
