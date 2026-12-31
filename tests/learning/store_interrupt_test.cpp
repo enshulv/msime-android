@@ -1,5 +1,7 @@
 #include "store_support.h"
 
+#include <algorithm>
+
 using namespace store_test;
 
 namespace {

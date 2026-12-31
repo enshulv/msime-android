@@ -3,6 +3,7 @@
 #include "msime/resources/language_model.h"
 
 #include <cmath>
+#include <iterator>
 
 using msime::LanguageModel;
 using msime::LanguageState;

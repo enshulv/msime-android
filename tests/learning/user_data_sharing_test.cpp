@@ -144,7 +144,7 @@ void a_failed_opening_lets_the_waiting_one_through() {
 
     bool threw = false;
     try {
-        failing.get();
+        static_cast<void>(failing.get());
     } catch (const std::runtime_error &) {
         threw = true;
     }

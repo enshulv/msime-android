@@ -19,6 +19,7 @@
 #include "providers/latin.h"
 #include "providers/providers.h"
 
+#include <iterator>
 #include <limits>
 #include <optional>
 
