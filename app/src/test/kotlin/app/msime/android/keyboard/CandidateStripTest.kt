@@ -37,6 +37,21 @@ class CandidateStripTest {
         }
     }
 
+    @Test
+    fun aGlossThatDoesNotFitBesideTheCodeIsShownWithoutIt() {
+        val strip = CandidateView(context)
+        fun noted(note: String): List<String> {
+            strip.setCandidates("ni'hao", listOf(MsimeEngine.Candidate("你好", note, "test", 0)))
+            strip.sized(170)
+            return strip.record().map { it.text }
+        }
+
+        assertTrue("${noted("(RN)")}", "(RN)" in noted("(RN)"))
+        assertTrue("${noted("(RN) hi")}", "(RN) hi" in noted("(RN) hi"))
+        val crowded = noted("(RN) int. " + "hello ".repeat(60))
+        assertTrue("$crowded", crowded.none { "(" in it } && crowded.any { it.startsWith("int") })
+    }
+
     private val long = "这".repeat(360)
 
     private fun candidates(vararg texts: String) =

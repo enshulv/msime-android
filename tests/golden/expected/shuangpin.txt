@@ -95,10 +95,10 @@ commit_raw =>
 ## shuangpin helpcode 0
 a [a|a] 24 74d7592cb952fd3e ~ 啊/prefix/(kK)/1 ~ 按照/prefix/(fO)/1 ~ 按/prefix/(fN)/1 ~ 安/prefix/(bN)/1 ~ 哎/prefix/(kX)/1 ~ 案/prefix/(bM)/1 ~ 案例/prefix/(bR)/1 ~ 安排/prefix/(bF)/1
 a [aa|aa] 16 030a247e07de87c5 ~ 啊/quanpin/(kK)/2 ~ 阿/quanpin/(eK)/2 ~ 锕/quanpin/(jK)/2 ~ 嗄/quanpin/(kW)/2 ~ 腌/quanpin/(oD)/2 ~ AA/english//2 ~ 吖/quanpin/(kY)/2 ~ 呵/quanpin/(kK)/2
-E [aaE|aae] 35 8ae4a4e572fd4deb ~ 阿/quanpin/(eK)/3 ~ 阿尔法/prefix/(eD)/3 ~ 阿尔/prefix/(eD)/3 ~ 阿尔伯特/prefix/(eN)/3 ~ 阿尔斯通/prefix/(eZ)/3 ~ 阿尔维斯/prefix/(eQ)/3 ~ 阿尔法狗/prefix/(eQ)/3 ~ 阿尔特塔/prefix/(eT)/3
+E [aaE|aae] 35 cff782ff790bfe22 ~ 阿/quanpin/(eK)/3 ~ 阿尔法/prefix/(eD)/3 ~ 阿尔/prefix/(eD)/3 ~ 阿尔伯特/prefix/(eN)/3 ~ 阿尔斯通/prefix/(eZ)/3 ~ 阿尔维斯/prefix/(eQ)/3 ~ 阿尔法狗/prefix/(eQ)/3 ~ 阿尔特塔/prefix/(eT)/3
 K [aaEK|aaek] 1 45d45e0ee7c2235f ~ aaEK/raw//4
-nihcR [nihcR|nihcr] 85 2c95035a6798d01e ~ 拟/quanpin/(fR)/2 ~ 腻/quanpin/(oR)/2 ~ 薿/quanpin/(cR)/2 ~ 疑/quanpin/(bR)/2 ~ 氼/quanpin/(uR)/2 ~ 你好/quanpin/(rN)/5 ~ 你号/quanpin/(rK)/5 ~ 你/quanpin/(rX)/2
-niR [niR|nir] 96 84d7c8da6d1e72d6 ~ 拟/quanpin/(fR)/3 ~ 腻/quanpin/(oR)/3 ~ 薿/quanpin/(cR)/3 ~ 疑/quanpin/(bR)/3 ~ 氼/quanpin/(uR)/3 ~ 你/quanpin/(rX)/3 ~ 倪/quanpin/(rE)/3 ~ 伲/quanpin/(rB)/3
+nihcR [nihcR|nihcr] 85 b429458a04330f62 ~ 拟/quanpin/(fR)/2 ~ 腻/quanpin/(oR)/2 ~ 薿/quanpin/(cR)/2 ~ 疑/quanpin/(bR)/2 ~ 氼/quanpin/(uR)/2 ~ 你好/quanpin/(rN)/5 ~ 你号/quanpin/(rK)/5 ~ 你/quanpin/(rX)/2
+niR [niR|nir] 96 bf81f98c58c90dbb ~ 拟/quanpin/(fR)/3 ~ 腻/quanpin/(oR)/3 ~ 薿/quanpin/(cR)/3 ~ 疑/quanpin/(bR)/3 ~ 氼/quanpin/(uR)/3 ~ 你/quanpin/(rX)/3 ~ 倪/quanpin/(rE)/3 ~ 伲/quanpin/(rB)/3
 ## shuangpin 1
 nihk [nihk|nihk] 14 6f57a0f4d94e153c ~ 你好/quanpin/nihao/4 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 👋/emoji//4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2
 nih [nih|nih] 35 59f1f734f850cbe0 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3 ~ 你还要/prefix/nih/3
@@ -196,10 +196,10 @@ commit_raw =>
 ## shuangpin helpcode 1
 a [a|a] 24 74d7592cb952fd3e ~ 啊/prefix/(kK)/1 ~ 按照/prefix/(fO)/1 ~ 按/prefix/(fN)/1 ~ 安/prefix/(bN)/1 ~ 哎/prefix/(kX)/1 ~ 案/prefix/(bM)/1 ~ 案例/prefix/(bR)/1 ~ 安排/prefix/(bF)/1
 a [aa|aa] 16 030a247e07de87c5 ~ 啊/quanpin/(kK)/2 ~ 阿/quanpin/(eK)/2 ~ 锕/quanpin/(jK)/2 ~ 嗄/quanpin/(kW)/2 ~ 腌/quanpin/(oD)/2 ~ AA/english//2 ~ 吖/quanpin/(kY)/2 ~ 呵/quanpin/(kK)/2
-E [aaE|aae] 35 8ae4a4e572fd4deb ~ 阿/quanpin/(eK)/3 ~ 阿尔法/prefix/(eD)/3 ~ 阿尔/prefix/(eD)/3 ~ 阿尔伯特/prefix/(eN)/3 ~ 阿尔斯通/prefix/(eZ)/3 ~ 阿尔维斯/prefix/(eQ)/3 ~ 阿尔法狗/prefix/(eQ)/3 ~ 阿尔特塔/prefix/(eT)/3
+E [aaE|aae] 35 cff782ff790bfe22 ~ 阿/quanpin/(eK)/3 ~ 阿尔法/prefix/(eD)/3 ~ 阿尔/prefix/(eD)/3 ~ 阿尔伯特/prefix/(eN)/3 ~ 阿尔斯通/prefix/(eZ)/3 ~ 阿尔维斯/prefix/(eQ)/3 ~ 阿尔法狗/prefix/(eQ)/3 ~ 阿尔特塔/prefix/(eT)/3
 K [aaEK|aaek] 1 45d45e0ee7c2235f ~ aaEK/raw//4
-nihkR [nihkR|nihkr] 85 2c95035a6798d01e ~ 拟/quanpin/(fR)/2 ~ 腻/quanpin/(oR)/2 ~ 薿/quanpin/(cR)/2 ~ 疑/quanpin/(bR)/2 ~ 氼/quanpin/(uR)/2 ~ 你好/quanpin/(rN)/5 ~ 你号/quanpin/(rK)/5 ~ 你/quanpin/(rX)/2
-niR [niR|nir] 96 84d7c8da6d1e72d6 ~ 拟/quanpin/(fR)/3 ~ 腻/quanpin/(oR)/3 ~ 薿/quanpin/(cR)/3 ~ 疑/quanpin/(bR)/3 ~ 氼/quanpin/(uR)/3 ~ 你/quanpin/(rX)/3 ~ 倪/quanpin/(rE)/3 ~ 伲/quanpin/(rB)/3
+nihkR [nihkR|nihkr] 85 b429458a04330f62 ~ 拟/quanpin/(fR)/2 ~ 腻/quanpin/(oR)/2 ~ 薿/quanpin/(cR)/2 ~ 疑/quanpin/(bR)/2 ~ 氼/quanpin/(uR)/2 ~ 你好/quanpin/(rN)/5 ~ 你号/quanpin/(rK)/5 ~ 你/quanpin/(rX)/2
+niR [niR|nir] 96 bf81f98c58c90dbb ~ 拟/quanpin/(fR)/3 ~ 腻/quanpin/(oR)/3 ~ 薿/quanpin/(cR)/3 ~ 疑/quanpin/(bR)/3 ~ 氼/quanpin/(uR)/3 ~ 你/quanpin/(rX)/3 ~ 倪/quanpin/(rE)/3 ~ 伲/quanpin/(rB)/3
 ## shuangpin 2
 nihd [nihd|nihd] 14 6f57a0f4d94e153c ~ 你好/quanpin/nihao/4 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 👋/emoji//4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2
 nih [nih|nih] 35 59f1f734f850cbe0 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3 ~ 你还要/prefix/nih/3
@@ -297,10 +297,10 @@ commit_raw =>
 ## shuangpin helpcode 2
 a [a|a] 24 74d7592cb952fd3e ~ 啊/prefix/(kK)/1 ~ 按照/prefix/(fO)/1 ~ 按/prefix/(fN)/1 ~ 安/prefix/(bN)/1 ~ 哎/prefix/(kX)/1 ~ 案/prefix/(bM)/1 ~ 案例/prefix/(bR)/1 ~ 安排/prefix/(bF)/1
 a [aa|aa] 16 030a247e07de87c5 ~ 啊/quanpin/(kK)/2 ~ 阿/quanpin/(eK)/2 ~ 锕/quanpin/(jK)/2 ~ 嗄/quanpin/(kW)/2 ~ 腌/quanpin/(oD)/2 ~ AA/english//2 ~ 吖/quanpin/(kY)/2 ~ 呵/quanpin/(kK)/2
-E [aaE|aae] 35 49946363a5f0072c ~ 阿/quanpin/(eK)/3 ~ 啊什么/prefix/(kP)/3 ~ 阿水/prefix/(eL)/3 ~ 阿山/prefix/(eL)/3 ~ 阿生/prefix/(eP)/3 ~ 阿市/prefix/(eW)/3 ~ 阿胜/prefix/(eO)/3 ~ 阿婶/prefix/(eN)/3
+E [aaE|aae] 35 7c86ae5a79ae71f5 ~ 阿/quanpin/(eK)/3 ~ 啊什么/prefix/(kP)/3 ~ 阿水/prefix/(eL)/3 ~ 阿山/prefix/(eL)/3 ~ 阿生/prefix/(eP)/3 ~ 阿市/prefix/(eW)/3 ~ 阿胜/prefix/(eO)/3 ~ 阿婶/prefix/(eN)/3
 K [aaEK|aaek] 1 45d45e0ee7c2235f ~ aaEK/raw//4
-nihdR [nihdR|nihdr] 85 2c95035a6798d01e ~ 拟/quanpin/(fR)/2 ~ 腻/quanpin/(oR)/2 ~ 薿/quanpin/(cR)/2 ~ 疑/quanpin/(bR)/2 ~ 氼/quanpin/(uR)/2 ~ 你好/quanpin/(rN)/5 ~ 你号/quanpin/(rK)/5 ~ 你/quanpin/(rX)/2
-niR [niR|nir] 96 84d7c8da6d1e72d6 ~ 拟/quanpin/(fR)/3 ~ 腻/quanpin/(oR)/3 ~ 薿/quanpin/(cR)/3 ~ 疑/quanpin/(bR)/3 ~ 氼/quanpin/(uR)/3 ~ 你/quanpin/(rX)/3 ~ 倪/quanpin/(rE)/3 ~ 伲/quanpin/(rB)/3
+nihdR [nihdR|nihdr] 85 b429458a04330f62 ~ 拟/quanpin/(fR)/2 ~ 腻/quanpin/(oR)/2 ~ 薿/quanpin/(cR)/2 ~ 疑/quanpin/(bR)/2 ~ 氼/quanpin/(uR)/2 ~ 你好/quanpin/(rN)/5 ~ 你号/quanpin/(rK)/5 ~ 你/quanpin/(rX)/2
+niR [niR|nir] 96 bf81f98c58c90dbb ~ 拟/quanpin/(fR)/3 ~ 腻/quanpin/(oR)/3 ~ 薿/quanpin/(cR)/3 ~ 疑/quanpin/(bR)/3 ~ 氼/quanpin/(uR)/3 ~ 你/quanpin/(rX)/3 ~ 倪/quanpin/(rE)/3 ~ 伲/quanpin/(rB)/3
 ## shuangpin 3
 nihk [nihk|nihk] 14 6f57a0f4d94e153c ~ 你好/quanpin/nihao/4 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 👋/emoji//4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2
 nih [nih|nih] 35 59f1f734f850cbe0 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3 ~ 你还要/prefix/nih/3
@@ -398,10 +398,10 @@ commit_raw =>
 ## shuangpin helpcode 3
 o [o|o] 24 de8f20b631e2d4ee ~ 哦/prefix/(kW)/1 ~ 欧洲/prefix/(kD)/1 ~ 偶尔/prefix/(rD)/1 ~ 欧美/prefix/(kY)/1 ~ 偶像/prefix/(rR)/1 ~ 欧元/prefix/(kE)/1 ~ 欧冠/prefix/(kB)/1 ~ 偶然/prefix/(rP)/1
 a [oa|oa] 11 719cb16944f74f66 ~ 啊/quanpin/(kK)/2 ~ 阿/quanpin/(eK)/2 ~ 锕/quanpin/(jK)/2 ~ 嗄/quanpin/(kW)/2 ~ 腌/quanpin/(oD)/2 ~ 吖/quanpin/(kY)/2 ~ 呵/quanpin/(kK)/2 ~ 錒/quanpin/a/2
-E [oaE|oae] 35 8ae4a4e572fd4deb ~ 阿/quanpin/(eK)/3 ~ 阿尔法/prefix/(eD)/3 ~ 阿尔/prefix/(eD)/3 ~ 阿尔伯特/prefix/(eN)/3 ~ 阿尔斯通/prefix/(eZ)/3 ~ 阿尔维斯/prefix/(eQ)/3 ~ 阿尔法狗/prefix/(eQ)/3 ~ 阿尔特塔/prefix/(eT)/3
+E [oaE|oae] 35 cff782ff790bfe22 ~ 阿/quanpin/(eK)/3 ~ 阿尔法/prefix/(eD)/3 ~ 阿尔/prefix/(eD)/3 ~ 阿尔伯特/prefix/(eN)/3 ~ 阿尔斯通/prefix/(eZ)/3 ~ 阿尔维斯/prefix/(eQ)/3 ~ 阿尔法狗/prefix/(eQ)/3 ~ 阿尔特塔/prefix/(eT)/3
 K [oaEK|oaek] 1 f957f0b9fdadd355 ~ oaEK/raw//4
-nihkR [nihkR|nihkr] 85 2c95035a6798d01e ~ 拟/quanpin/(fR)/2 ~ 腻/quanpin/(oR)/2 ~ 薿/quanpin/(cR)/2 ~ 疑/quanpin/(bR)/2 ~ 氼/quanpin/(uR)/2 ~ 你好/quanpin/(rN)/5 ~ 你号/quanpin/(rK)/5 ~ 你/quanpin/(rX)/2
-niR [niR|nir] 96 84d7c8da6d1e72d6 ~ 拟/quanpin/(fR)/3 ~ 腻/quanpin/(oR)/3 ~ 薿/quanpin/(cR)/3 ~ 疑/quanpin/(bR)/3 ~ 氼/quanpin/(uR)/3 ~ 你/quanpin/(rX)/3 ~ 倪/quanpin/(rE)/3 ~ 伲/quanpin/(rB)/3
+nihkR [nihkR|nihkr] 85 b429458a04330f62 ~ 拟/quanpin/(fR)/2 ~ 腻/quanpin/(oR)/2 ~ 薿/quanpin/(cR)/2 ~ 疑/quanpin/(bR)/2 ~ 氼/quanpin/(uR)/2 ~ 你好/quanpin/(rN)/5 ~ 你号/quanpin/(rK)/5 ~ 你/quanpin/(rX)/2
+niR [niR|nir] 96 bf81f98c58c90dbb ~ 拟/quanpin/(fR)/3 ~ 腻/quanpin/(oR)/3 ~ 薿/quanpin/(cR)/3 ~ 疑/quanpin/(bR)/3 ~ 氼/quanpin/(uR)/3 ~ 你/quanpin/(rX)/3 ~ 倪/quanpin/(rE)/3 ~ 伲/quanpin/(rB)/3
 ## shuangpin 4
 nihk [nihk|nihk] 14 6f57a0f4d94e153c ~ 你好/quanpin/nihao/4 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 👋/emoji//4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2
 nih [nih|nih] 35 59f1f734f850cbe0 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3 ~ 你还要/prefix/nih/3
@@ -499,10 +499,10 @@ commit_raw =>
 ## shuangpin helpcode 4
 o [o|o] 24 de8f20b631e2d4ee ~ 哦/prefix/(kW)/1 ~ 欧洲/prefix/(kD)/1 ~ 偶尔/prefix/(rD)/1 ~ 欧美/prefix/(kY)/1 ~ 偶像/prefix/(rR)/1 ~ 欧元/prefix/(kE)/1 ~ 欧冠/prefix/(kB)/1 ~ 偶然/prefix/(rP)/1
 a [oa|oa] 11 719cb16944f74f66 ~ 啊/quanpin/(kK)/2 ~ 阿/quanpin/(eK)/2 ~ 锕/quanpin/(jK)/2 ~ 嗄/quanpin/(kW)/2 ~ 腌/quanpin/(oD)/2 ~ 吖/quanpin/(kY)/2 ~ 呵/quanpin/(kK)/2 ~ 錒/quanpin/a/2
-E [oaE|oae] 35 8ae4a4e572fd4deb ~ 阿/quanpin/(eK)/3 ~ 阿尔法/prefix/(eD)/3 ~ 阿尔/prefix/(eD)/3 ~ 阿尔伯特/prefix/(eN)/3 ~ 阿尔斯通/prefix/(eZ)/3 ~ 阿尔维斯/prefix/(eQ)/3 ~ 阿尔法狗/prefix/(eQ)/3 ~ 阿尔特塔/prefix/(eT)/3
+E [oaE|oae] 35 cff782ff790bfe22 ~ 阿/quanpin/(eK)/3 ~ 阿尔法/prefix/(eD)/3 ~ 阿尔/prefix/(eD)/3 ~ 阿尔伯特/prefix/(eN)/3 ~ 阿尔斯通/prefix/(eZ)/3 ~ 阿尔维斯/prefix/(eQ)/3 ~ 阿尔法狗/prefix/(eQ)/3 ~ 阿尔特塔/prefix/(eT)/3
 K [oaEK|oaek] 1 f957f0b9fdadd355 ~ oaEK/raw//4
-nihkR [nihkR|nihkr] 85 2c95035a6798d01e ~ 拟/quanpin/(fR)/2 ~ 腻/quanpin/(oR)/2 ~ 薿/quanpin/(cR)/2 ~ 疑/quanpin/(bR)/2 ~ 氼/quanpin/(uR)/2 ~ 你好/quanpin/(rN)/5 ~ 你号/quanpin/(rK)/5 ~ 你/quanpin/(rX)/2
-niR [niR|nir] 96 84d7c8da6d1e72d6 ~ 拟/quanpin/(fR)/3 ~ 腻/quanpin/(oR)/3 ~ 薿/quanpin/(cR)/3 ~ 疑/quanpin/(bR)/3 ~ 氼/quanpin/(uR)/3 ~ 你/quanpin/(rX)/3 ~ 倪/quanpin/(rE)/3 ~ 伲/quanpin/(rB)/3
+nihkR [nihkR|nihkr] 85 b429458a04330f62 ~ 拟/quanpin/(fR)/2 ~ 腻/quanpin/(oR)/2 ~ 薿/quanpin/(cR)/2 ~ 疑/quanpin/(bR)/2 ~ 氼/quanpin/(uR)/2 ~ 你好/quanpin/(rN)/5 ~ 你号/quanpin/(rK)/5 ~ 你/quanpin/(rX)/2
+niR [niR|nir] 96 bf81f98c58c90dbb ~ 拟/quanpin/(fR)/3 ~ 腻/quanpin/(oR)/3 ~ 薿/quanpin/(cR)/3 ~ 疑/quanpin/(bR)/3 ~ 氼/quanpin/(uR)/3 ~ 你/quanpin/(rX)/3 ~ 倪/quanpin/(rE)/3 ~ 伲/quanpin/(rB)/3
 ## shuangpin 5
 nihq [nihq|nihq] 14 6f57a0f4d94e153c ~ 你好/quanpin/nihao/4 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 👋/emoji//4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2
 nih [nih|nih] 35 59f1f734f850cbe0 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3 ~ 你还要/prefix/nih/3
@@ -600,10 +600,10 @@ commit_raw =>
 ## shuangpin helpcode 5
 o [o|o] 24 de8f20b631e2d4ee ~ 哦/prefix/(kW)/1 ~ 欧洲/prefix/(kD)/1 ~ 偶尔/prefix/(rD)/1 ~ 欧美/prefix/(kY)/1 ~ 偶像/prefix/(rR)/1 ~ 欧元/prefix/(kE)/1 ~ 欧冠/prefix/(kB)/1 ~ 偶然/prefix/(rP)/1
 a [oa|oa] 11 719cb16944f74f66 ~ 啊/quanpin/(kK)/2 ~ 阿/quanpin/(eK)/2 ~ 锕/quanpin/(jK)/2 ~ 嗄/quanpin/(kW)/2 ~ 腌/quanpin/(oD)/2 ~ 吖/quanpin/(kY)/2 ~ 呵/quanpin/(kK)/2 ~ 錒/quanpin/a/2
-E [oaE|oae] 35 8ae4a4e572fd4deb ~ 阿/quanpin/(eK)/3 ~ 阿尔法/prefix/(eD)/3 ~ 阿尔/prefix/(eD)/3 ~ 阿尔伯特/prefix/(eN)/3 ~ 阿尔斯通/prefix/(eZ)/3 ~ 阿尔维斯/prefix/(eQ)/3 ~ 阿尔法狗/prefix/(eQ)/3 ~ 阿尔特塔/prefix/(eT)/3
+E [oaE|oae] 35 cff782ff790bfe22 ~ 阿/quanpin/(eK)/3 ~ 阿尔法/prefix/(eD)/3 ~ 阿尔/prefix/(eD)/3 ~ 阿尔伯特/prefix/(eN)/3 ~ 阿尔斯通/prefix/(eZ)/3 ~ 阿尔维斯/prefix/(eQ)/3 ~ 阿尔法狗/prefix/(eQ)/3 ~ 阿尔特塔/prefix/(eT)/3
 K [oaEK|oaek] 1 f957f0b9fdadd355 ~ oaEK/raw//4
-nihqR [nihqR|nihqr] 85 2c95035a6798d01e ~ 拟/quanpin/(fR)/2 ~ 腻/quanpin/(oR)/2 ~ 薿/quanpin/(cR)/2 ~ 疑/quanpin/(bR)/2 ~ 氼/quanpin/(uR)/2 ~ 你好/quanpin/(rN)/5 ~ 你号/quanpin/(rK)/5 ~ 你/quanpin/(rX)/2
-niR [niR|nir] 96 84d7c8da6d1e72d6 ~ 拟/quanpin/(fR)/3 ~ 腻/quanpin/(oR)/3 ~ 薿/quanpin/(cR)/3 ~ 疑/quanpin/(bR)/3 ~ 氼/quanpin/(uR)/3 ~ 你/quanpin/(rX)/3 ~ 倪/quanpin/(rE)/3 ~ 伲/quanpin/(rB)/3
+nihqR [nihqR|nihqr] 85 b429458a04330f62 ~ 拟/quanpin/(fR)/2 ~ 腻/quanpin/(oR)/2 ~ 薿/quanpin/(cR)/2 ~ 疑/quanpin/(bR)/2 ~ 氼/quanpin/(uR)/2 ~ 你好/quanpin/(rN)/5 ~ 你号/quanpin/(rK)/5 ~ 你/quanpin/(rX)/2
+niR [niR|nir] 96 bf81f98c58c90dbb ~ 拟/quanpin/(fR)/3 ~ 腻/quanpin/(oR)/3 ~ 薿/quanpin/(cR)/3 ~ 疑/quanpin/(bR)/3 ~ 氼/quanpin/(uR)/3 ~ 你/quanpin/(rX)/3 ~ 倪/quanpin/(rE)/3 ~ 伲/quanpin/(rB)/3
 ## shuangpin 6
 nihk [nihk|nihk] 14 6f57a0f4d94e153c ~ 你好/quanpin/nihao/4 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 👋/emoji//4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2
 nih [nih|nih] 35 59f1f734f850cbe0 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3 ~ 你还要/prefix/nih/3
@@ -701,10 +701,10 @@ commit_raw =>
 ## shuangpin helpcode 6
 o [o|o] 24 de8f20b631e2d4ee ~ 哦/prefix/(kW)/1 ~ 欧洲/prefix/(kD)/1 ~ 偶尔/prefix/(rD)/1 ~ 欧美/prefix/(kY)/1 ~ 偶像/prefix/(rR)/1 ~ 欧元/prefix/(kE)/1 ~ 欧冠/prefix/(kB)/1 ~ 偶然/prefix/(rP)/1
 a [oa|oa] 11 719cb16944f74f66 ~ 啊/quanpin/(kK)/2 ~ 阿/quanpin/(eK)/2 ~ 锕/quanpin/(jK)/2 ~ 嗄/quanpin/(kW)/2 ~ 腌/quanpin/(oD)/2 ~ 吖/quanpin/(kY)/2 ~ 呵/quanpin/(kK)/2 ~ 錒/quanpin/a/2
-E [oaE|oae] 35 33027ca8b06ff0c0 ~ 阿/quanpin/(eK)/3 ~ 阿城/prefix/(eT)/3 ~ 阿春/prefix/(eF)/3 ~ 阿成/prefix/(eW)/3 ~ 阿川/prefix/(eP)/3 ~ 阿诚/prefix/(eY)/3 ~ 阿超/prefix/(eT)/3 ~ 阿彻/prefix/(eI)/3
+E [oaE|oae] 35 31fb9f2433143fe9 ~ 阿/quanpin/(eK)/3 ~ 阿城/prefix/(eT)/3 ~ 阿春/prefix/(eF)/3 ~ 阿成/prefix/(eW)/3 ~ 阿川/prefix/(eP)/3 ~ 阿诚/prefix/(eY)/3 ~ 阿超/prefix/(eT)/3 ~ 阿彻/prefix/(eI)/3
 K [oaEK|oaek] 1 f957f0b9fdadd355 ~ oaEK/raw//4
-nihkR [nihkR|nihkr] 85 2c95035a6798d01e ~ 拟/quanpin/(fR)/2 ~ 腻/quanpin/(oR)/2 ~ 薿/quanpin/(cR)/2 ~ 疑/quanpin/(bR)/2 ~ 氼/quanpin/(uR)/2 ~ 你好/quanpin/(rN)/5 ~ 你号/quanpin/(rK)/5 ~ 你/quanpin/(rX)/2
-niR [niR|nir] 96 84d7c8da6d1e72d6 ~ 拟/quanpin/(fR)/3 ~ 腻/quanpin/(oR)/3 ~ 薿/quanpin/(cR)/3 ~ 疑/quanpin/(bR)/3 ~ 氼/quanpin/(uR)/3 ~ 你/quanpin/(rX)/3 ~ 倪/quanpin/(rE)/3 ~ 伲/quanpin/(rB)/3
+nihkR [nihkR|nihkr] 85 b429458a04330f62 ~ 拟/quanpin/(fR)/2 ~ 腻/quanpin/(oR)/2 ~ 薿/quanpin/(cR)/2 ~ 疑/quanpin/(bR)/2 ~ 氼/quanpin/(uR)/2 ~ 你好/quanpin/(rN)/5 ~ 你号/quanpin/(rK)/5 ~ 你/quanpin/(rX)/2
+niR [niR|nir] 96 bf81f98c58c90dbb ~ 拟/quanpin/(fR)/3 ~ 腻/quanpin/(oR)/3 ~ 薿/quanpin/(cR)/3 ~ 疑/quanpin/(bR)/3 ~ 氼/quanpin/(uR)/3 ~ 你/quanpin/(rX)/3 ~ 倪/quanpin/(rE)/3 ~ 伲/quanpin/(rB)/3
 ## shuangpin 7
 nihc [nihc|nihc] 14 6f57a0f4d94e153c ~ 你好/quanpin/nihao/4 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 👋/emoji//4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2
 nih [nih|nih] 35 59f1f734f850cbe0 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3 ~ 你还要/prefix/nih/3
@@ -802,10 +802,10 @@ commit_raw =>
 ## shuangpin helpcode 7
 a [a|a] 24 74d7592cb952fd3e ~ 啊/prefix/(kK)/1 ~ 按照/prefix/(fO)/1 ~ 按/prefix/(fN)/1 ~ 安/prefix/(bN)/1 ~ 哎/prefix/(kX)/1 ~ 案/prefix/(bM)/1 ~ 案例/prefix/(bR)/1 ~ 安排/prefix/(bF)/1
 a [aa|aa] 16 030a247e07de87c5 ~ 啊/quanpin/(kK)/2 ~ 阿/quanpin/(eK)/2 ~ 锕/quanpin/(jK)/2 ~ 嗄/quanpin/(kW)/2 ~ 腌/quanpin/(oD)/2 ~ AA/english//2 ~ 吖/quanpin/(kY)/2 ~ 呵/quanpin/(kK)/2
-E [aaE|aae] 35 8ae4a4e572fd4deb ~ 阿/quanpin/(eK)/3 ~ 阿尔法/prefix/(eD)/3 ~ 阿尔/prefix/(eD)/3 ~ 阿尔伯特/prefix/(eN)/3 ~ 阿尔斯通/prefix/(eZ)/3 ~ 阿尔维斯/prefix/(eQ)/3 ~ 阿尔法狗/prefix/(eQ)/3 ~ 阿尔特塔/prefix/(eT)/3
+E [aaE|aae] 35 cff782ff790bfe22 ~ 阿/quanpin/(eK)/3 ~ 阿尔法/prefix/(eD)/3 ~ 阿尔/prefix/(eD)/3 ~ 阿尔伯特/prefix/(eN)/3 ~ 阿尔斯通/prefix/(eZ)/3 ~ 阿尔维斯/prefix/(eQ)/3 ~ 阿尔法狗/prefix/(eQ)/3 ~ 阿尔特塔/prefix/(eT)/3
 K [aaEK|aaek] 1 45d45e0ee7c2235f ~ aaEK/raw//4
-nihcR [nihcR|nihcr] 85 2c95035a6798d01e ~ 拟/quanpin/(fR)/2 ~ 腻/quanpin/(oR)/2 ~ 薿/quanpin/(cR)/2 ~ 疑/quanpin/(bR)/2 ~ 氼/quanpin/(uR)/2 ~ 你好/quanpin/(rN)/5 ~ 你号/quanpin/(rK)/5 ~ 你/quanpin/(rX)/2
-niR [niR|nir] 96 84d7c8da6d1e72d6 ~ 拟/quanpin/(fR)/3 ~ 腻/quanpin/(oR)/3 ~ 薿/quanpin/(cR)/3 ~ 疑/quanpin/(bR)/3 ~ 氼/quanpin/(uR)/3 ~ 你/quanpin/(rX)/3 ~ 倪/quanpin/(rE)/3 ~ 伲/quanpin/(rB)/3
+nihcR [nihcR|nihcr] 85 b429458a04330f62 ~ 拟/quanpin/(fR)/2 ~ 腻/quanpin/(oR)/2 ~ 薿/quanpin/(cR)/2 ~ 疑/quanpin/(bR)/2 ~ 氼/quanpin/(uR)/2 ~ 你好/quanpin/(rN)/5 ~ 你号/quanpin/(rK)/5 ~ 你/quanpin/(rX)/2
+niR [niR|nir] 96 bf81f98c58c90dbb ~ 拟/quanpin/(fR)/3 ~ 腻/quanpin/(oR)/3 ~ 薿/quanpin/(cR)/3 ~ 疑/quanpin/(bR)/3 ~ 氼/quanpin/(uR)/3 ~ 你/quanpin/(rX)/3 ~ 倪/quanpin/(rE)/3 ~ 伲/quanpin/(rB)/3
 ## shuangpin 8
 nihd [nihd|nihd] 14 6f57a0f4d94e153c ~ 你好/quanpin/nihao/4 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 你/quanpin/ni/2 ~ 👋/emoji//4 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2
 nih [nih|nih] 35 59f1f734f850cbe0 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3 ~ 你还要/prefix/nih/3
@@ -903,7 +903,7 @@ commit_raw =>
 ## shuangpin helpcode 8
 a [a|a] 24 74d7592cb952fd3e ~ 啊/prefix/(kK)/1 ~ 按照/prefix/(fO)/1 ~ 按/prefix/(fN)/1 ~ 安/prefix/(bN)/1 ~ 哎/prefix/(kX)/1 ~ 案/prefix/(bM)/1 ~ 案例/prefix/(bR)/1 ~ 安排/prefix/(bF)/1
 a [aa|aa] 16 030a247e07de87c5 ~ 啊/quanpin/(kK)/2 ~ 阿/quanpin/(eK)/2 ~ 锕/quanpin/(jK)/2 ~ 嗄/quanpin/(kW)/2 ~ 腌/quanpin/(oD)/2 ~ AA/english//2 ~ 吖/quanpin/(kY)/2 ~ 呵/quanpin/(kK)/2
-E [aaE|aae] 35 8ae4a4e572fd4deb ~ 阿/quanpin/(eK)/3 ~ 阿尔法/prefix/(eD)/3 ~ 阿尔/prefix/(eD)/3 ~ 阿尔伯特/prefix/(eN)/3 ~ 阿尔斯通/prefix/(eZ)/3 ~ 阿尔维斯/prefix/(eQ)/3 ~ 阿尔法狗/prefix/(eQ)/3 ~ 阿尔特塔/prefix/(eT)/3
+E [aaE|aae] 35 cff782ff790bfe22 ~ 阿/quanpin/(eK)/3 ~ 阿尔法/prefix/(eD)/3 ~ 阿尔/prefix/(eD)/3 ~ 阿尔伯特/prefix/(eN)/3 ~ 阿尔斯通/prefix/(eZ)/3 ~ 阿尔维斯/prefix/(eQ)/3 ~ 阿尔法狗/prefix/(eQ)/3 ~ 阿尔特塔/prefix/(eT)/3
 K [aaEK|aaek] 1 45d45e0ee7c2235f ~ aaEK/raw//4
-nihdR [nihdR|nihdr] 85 2c95035a6798d01e ~ 拟/quanpin/(fR)/2 ~ 腻/quanpin/(oR)/2 ~ 薿/quanpin/(cR)/2 ~ 疑/quanpin/(bR)/2 ~ 氼/quanpin/(uR)/2 ~ 你好/quanpin/(rN)/5 ~ 你号/quanpin/(rK)/5 ~ 你/quanpin/(rX)/2
-niR [niR|nir] 96 84d7c8da6d1e72d6 ~ 拟/quanpin/(fR)/3 ~ 腻/quanpin/(oR)/3 ~ 薿/quanpin/(cR)/3 ~ 疑/quanpin/(bR)/3 ~ 氼/quanpin/(uR)/3 ~ 你/quanpin/(rX)/3 ~ 倪/quanpin/(rE)/3 ~ 伲/quanpin/(rB)/3
+nihdR [nihdR|nihdr] 85 b429458a04330f62 ~ 拟/quanpin/(fR)/2 ~ 腻/quanpin/(oR)/2 ~ 薿/quanpin/(cR)/2 ~ 疑/quanpin/(bR)/2 ~ 氼/quanpin/(uR)/2 ~ 你好/quanpin/(rN)/5 ~ 你号/quanpin/(rK)/5 ~ 你/quanpin/(rX)/2
+niR [niR|nir] 96 bf81f98c58c90dbb ~ 拟/quanpin/(fR)/3 ~ 腻/quanpin/(oR)/3 ~ 薿/quanpin/(cR)/3 ~ 疑/quanpin/(bR)/3 ~ 氼/quanpin/(uR)/3 ~ 你/quanpin/(rX)/3 ~ 倪/quanpin/(rE)/3 ~ 伲/quanpin/(rB)/3

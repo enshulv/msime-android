@@ -52,6 +52,32 @@ int main(int argc, char **argv) {
     CHECK(std::string(msime_select(s, static_cast<size_t>(position_of(s, "阿")))) == "阿");
     CHECK(msime_composing(s) == 0);
 
+    type_keys(s, "nihcm");
+    CHECK(position_of(s, "你好") >= 0);
+    CHECK(std::string(msime_select(s, position_of(s, "你好"))) == "你好");
+    CHECK(msime_composing(s) == 0);
+    for (const char *keys : {"nihcm", "nihcK"}) {
+        type_keys(s, keys);
+        CHECK(std::string(msime_select(s, position_of(s, "拟"))).empty());
+        CHECK(std::string(msime_raw(s)) == "hc");
+        CHECK(!has_code(s));
+        msime_backspace(s);
+        CHECK(std::string(msime_preedit(s)) == keys);
+    }
+
+    for (const char key : {';', '`', '/'}) {
+        for (const char *keys : {"nihc", "nihcr", "nihcR", "nihcrK"}) {
+            type_keys(s, keys);
+            CHECK(msime_input_letter(s, key) == 0);
+        }
+    }
+    msime_set_shuangpin(s, 3);
+    type_keys(s, "nihk");
+    CHECK(msime_input_letter(s, ';') == 0);
+    type_keys(s, "n;");
+    CHECK(syllable(s, 0) == "ning");
+    msime_set_shuangpin(s, 0);
+
     turn_on(s, {"helpcode.shuangpin_helpcode_direct"}, 0);
     type_keys(s, "aaE");
     CHECK(!has_code(s));
@@ -70,6 +96,15 @@ int main(int argc, char **argv) {
     type_keys(s, "nihc;rkni");
     CHECK(!has_code(s));
     CHECK(msime_reading_count(s) == 3);
+    CHECK(msime_input_letter(s, ';') == 1);
+    CHECK(msime_input_letter(s, 'f') == 1);
+    CHECK(has_code(s));
+    CHECK(msime_reading_count(s) == 3);
+    CHECK(before(s, "拟", "你"));
+    for (const char *keys : {"nihc;", "nihc;r", "nihc;rk"}) {
+        type_keys(s, keys);
+        CHECK(msime_input_letter(s, ';') == 0);
+    }
 
     type_keys(s, "aa");
     CHECK(msime_input_letter(s, '`') == 0);
@@ -93,6 +128,9 @@ int main(int argc, char **argv) {
     type_keys(s, "nihcc");
     CHECK(!has_code(s));
     CHECK(msime_reading_count(s) == 3);
+    type_keys(s, "nihcRkN");
+    CHECK(!has_code(s));
+    CHECK(msime_reading_count(s) == 3);
 
     type_keys(s, "aayiEk");
     CHECK(std::string(msime_select(s, position_of(s, "阿"))).empty());
@@ -108,6 +146,7 @@ int main(int argc, char **argv) {
     CHECK(syllable(s, 0) == "ning");
     type_keys(s, "nihk;f");
     CHECK(before(s, "拟好", "你好"));
+    CHECK(msime_input_letter(s, ';') == 0);
 
     msime_set_shuangpin(s, 0);
     turn_on(s, {"helpcode.shuangpin_helpcode_direct"});
