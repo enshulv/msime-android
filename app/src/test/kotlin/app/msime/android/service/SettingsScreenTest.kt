@@ -149,7 +149,8 @@ class SettingsScreenTest {
         for (query in listOf("开始录音时震动", "检查更新", "自定义双拼方案")) {
             open()
             search(query)
-            assertFalse("$query: ${texts()}", "没有找到" in texts())
+            val rows = views().filter { it is TextView && it !is EditText }.map { (it as TextView).text.toString() }
+            assertTrue("$query: ${texts()}", query in rows.toList())
         }
         for ((anchor, shown) in listOf("input.japanese_schema" to "日语", "input.wubi_z_mode" to "五笔")) {
             val intent = Intent(application, SettingsActivity::class.java)

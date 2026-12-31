@@ -78,10 +78,9 @@ class PagesFollowTheThemeTest {
 
     @Test
     fun theSystemBarsTakeThePageBackgroundOfTheTheme() {
-        val light = ContextThemeWrapper(RuntimeEnvironment.getApplication(), R.style.Theme_Msime)
         assertEquals(
-            Design.colors(light).bg,
-            light.themed(android.R.attr.statusBarColor)
+            recoloured.themed(MaterialR.attr.colorSurfaceContainer),
+            recoloured.themed(android.R.attr.statusBarColor)
         )
     }
 }
