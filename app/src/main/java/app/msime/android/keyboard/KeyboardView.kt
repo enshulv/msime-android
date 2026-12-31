@@ -926,8 +926,9 @@ class KeyboardView : View {
     }
 
     private fun drawCorner(canvas: Canvas, symbol: String, rect: RectF) {
-        val x = rect.right - dp(6f)
-        val baseline = rect.top + dp(14f)
+        subPaint.getTextBounds(symbol, 0, symbol.length, ink)
+        val x = rect.right - dp(CORNER_INSET_DP) - ink.right + subPaint.measureText(symbol) / 2f
+        val baseline = rect.top + dp(CORNER_BASELINE_DP)
         skin?.corner(canvas, symbol, x, baseline, subPaint) ?: canvas.drawText(symbol, x, baseline, subPaint)
     }
 
@@ -1646,6 +1647,8 @@ class KeyboardView : View {
 
     companion object {
         private const val LETTER_SP = 26f
+        private const val CORNER_INSET_DP = 5f
+        private const val CORNER_BASELINE_DP = 14.5f
         private const val HINTED_LETTER_SP = 22f
         private const val MARK_SP = 24f
         private const val SPACE_NAME_SP = 13f
