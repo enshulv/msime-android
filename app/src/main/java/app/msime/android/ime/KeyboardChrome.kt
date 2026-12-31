@@ -95,7 +95,8 @@ class KeyboardChrome(
             toolbarSettings.candidateBarHeightPercent(),
             metrics.heightPixels,
             metrics.density,
-            root.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+            root.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE,
+            notesUnderCandidates(styleStore)
         )
         val strip: View = root.findViewById(R.id.top_strip)
         strip.layoutParams = strip.layoutParams.apply { height = rowHeight }

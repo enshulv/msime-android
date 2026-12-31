@@ -286,10 +286,13 @@ class CandidateView : View {
         return 2 * (dp(4f) + labelPaint.measureText(WIDEST_NUMBER) + dp(1f))
     }
 
+    private fun commentBottom(): Float =
+        dp(COMMENT_BOTTOM_DP) + ((height - dp(ROW_DP)) * COMMENT_ROOM_SHARE).coerceIn(0f, dp(COMMENT_BOTTOM_DP))
+
     private fun commentBaseline(): Float {
         commentPaint.typeface = regularTypeface
         commentPaint.textSize = resources.smallTextSize(9f)
-        return height - dp(COMMENT_BOTTOM_DP) - commentPaint.fontMetrics.descent
+        return height - commentBottom() - commentPaint.fontMetrics.descent
     }
 
     private fun cellWidth(index: Int): Float = minOf(need(index), viewport - dp(START_INSET_DP))
@@ -662,6 +665,7 @@ class CandidateView : View {
         const val BOX_RADIUS_DP = 5f
         const val COMMENT_LIFT_DP = 8f
         const val COMMENT_BOTTOM_DP = 6f
+        const val COMMENT_ROOM_SHARE = 0.25f
         const val COMMENT_PADDING_DP = 6f
         const val COMMENT_BOX_INSET_DP = 2f
         const val EXPAND_DP = 47f
