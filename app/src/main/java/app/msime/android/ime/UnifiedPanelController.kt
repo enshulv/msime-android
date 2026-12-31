@@ -19,6 +19,7 @@ class UnifiedPanelController(
     private val environment: Environment,
     private val contents: PanelContents,
     private val recents: RecentItems,
+    val search: PanelSearch? = null,
     private val permit: () -> RecordPermit?
 ) : KeyboardPanel,
     PanelView.Listener {
@@ -87,7 +88,7 @@ class UnifiedPanelController(
     }
 
     private fun showGrid() {
-        panel.picker.setLock(locked.takeIf { tab == PanelTab.SYMBOL })
+        showKeys()
         panel.showGrid(
             contents.categories(tab),
             category,
@@ -105,13 +106,24 @@ class UnifiedPanelController(
         val symbol = tab == PanelTab.SYMBOL
         val actions = actions
         actions?.commit(text)
-        permit()?.let { if (symbol) recents.recordSymbol(it, text) else recents.record(it, text) }
+        recents.remember(permit(), tab, text)
         if (symbol && !locked) actions?.returnToLetters()
     }
 
-    override fun onToggleLock() {
-        locked = !locked
-        panel.picker.setLock(locked)
+    override fun onToggleLock() = lock(!locked)
+
+    fun lock(on: Boolean) {
+        locked = on
+        showKeys()
+    }
+
+    private fun showKeys() {
+        val searchable = search != null && tab != PanelTab.RECENT
+        panel.picker.setKeys(locked.takeIf { tab == PanelTab.SYMBOL }, searchable)
+    }
+
+    override fun onSearch() {
+        search?.start(tab, locked)
     }
 
     override fun onItemLongPress(index: Int, text: String) {
@@ -142,4 +154,9 @@ class UnifiedPanelController(
     }
 
     override fun onBackToKeyboard() = onClose()
+}
+
+internal fun RecentItems.remember(permit: RecordPermit?, tab: PanelTab, text: String) {
+    if (permit == null) return
+    if (tab == PanelTab.SYMBOL) recordSymbol(permit, text) else record(permit, text)
 }

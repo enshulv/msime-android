@@ -13,10 +13,15 @@ import app.msime.android.data.GlyphFilter
 import app.msime.android.data.PhraseBook
 import app.msime.android.data.RecentItems
 import app.msime.android.dictionary.DictionaryActivity
+import app.msime.android.engine.PanelFind
+import app.msime.android.engine.panelSearch
+import app.msime.android.engine.takesSemicolon
 import app.msime.android.keyboard.KeyPopup
 import app.msime.android.keyboard.KeyboardView
 import app.msime.android.packs.PackKind
 import app.msime.android.packs.PackStore
+import app.msime.android.panels.KeyboardPanel
+import app.msime.android.panels.PanelTab
 import app.msime.android.privacy.DeviceLock
 import app.msime.android.privacy.PrivacyGate
 import app.msime.android.settings.SettingKeys
@@ -30,7 +35,7 @@ fun unifiedPanel(
     themed: () -> Context,
     privacy: PrivacyGate,
     languages: LanguageState,
-    keyboard: () -> KeyboardView?,
+    screen: () -> KeyboardScreen,
     engine: () -> MsimeEngine
 ): UnifiedPanelController {
     val recents = RecentItems(service)
@@ -48,7 +53,7 @@ fun unifiedPanel(
     val environment = object : UnifiedPanelController.Environment {
         override val context: Context get() = themed()
 
-        override val keys: KeyboardView? get() = keyboard()
+        override val keys: KeyboardView? get() = screen().keyboard
 
         override fun copy(text: String) = service.copyToClipboard("item", text)
 
@@ -56,8 +61,38 @@ fun unifiedPanel(
             service.toast(text)
         }
     }
-    return UnifiedPanelController(environment, contents, recents, privacy::permit)
+    val search = PanelSearch(searching(themed, screen, engine), contents) { tab, text ->
+        recents.remember(privacy.permit(), tab, text)
+    }
+    return UnifiedPanelController(environment, contents, recents, search, privacy::permit)
 }
+
+private const val MOST_FOUND = 60
+
+private fun searching(themed: () -> Context, screen: () -> KeyboardScreen, engine: () -> MsimeEngine) =
+    object : PanelSearch.Environment {
+        override val context: Context get() = themed()
+
+        override val popup: KeyPopup? get() = screen().popup
+
+        override val keys: KeyboardView? get() = screen().keyboard
+
+        override val takesSemicolon: Boolean get() = engine().takesSemicolon()
+
+        override fun find(tab: PanelTab, typed: String): List<PanelFind> {
+            val group = when (tab) {
+                PanelTab.EMOJI -> 'E'
+                PanelTab.KAOMOJI -> 'M'
+                PanelTab.SYMBOL -> 'S'
+                PanelTab.RECENT -> return emptyList()
+            }
+            return engine().panelSearch(group, typed, MOST_FOUND)
+        }
+
+        override fun open(panel: KeyboardPanel) = screen().openSurface(Surface.Custom(panel))
+
+        override fun back(tab: PanelTab, locked: Boolean) = screen().backFromSearch(tab, locked)
+    }
 
 fun clipboardPanel(
     service: Context,

@@ -2,8 +2,13 @@
 
 #include "capi/handle.h"
 #include "composition/composition.h"
+#include "modes/panel_search.h"
 
 namespace {
+
+struct PanelFound {
+    std::vector<msime::PanelHit> items;
+};
 
 msime::PlatformServices &platform_of(MsimeSession *session) {
     auto &platform = session->session.state<msime::PlatformServices>();
@@ -57,6 +62,32 @@ int msime_listing_open(MsimeSession *session) {
 
 int msime_close_listing(MsimeSession *session) {
     return session && session->session.edit([](msime::Composition &held) { return held.close_listing(); }) ? 1 : 0;
+}
+
+int msime_panel_search(MsimeSession *session, char group, const char *code, int limit) {
+    if (!session) return 0;
+    auto &found = session->session.state<PanelFound>().items;
+    found = msime::panel_search(session->session.options(), static_cast<msime::Guide>(group), code ? code : "",
+                                limit > 0 ? static_cast<size_t>(limit) : 0);
+    return static_cast<int>(found.size());
+}
+
+const char *msime_panel_search_item(MsimeSession *session, int index) {
+    if (!session) return "";
+    const auto &found = session->session.state<PanelFound>().items;
+    return index >= 0 && static_cast<size_t>(index) < found.size() ? found[index].text.c_str() : "";
+}
+
+const char *msime_panel_search_name(MsimeSession *session, int index) {
+    if (!session) return "";
+    const auto &found = session->session.state<PanelFound>().items;
+    return index >= 0 && static_cast<size_t>(index) < found.size() ? found[index].name.c_str() : "";
+}
+
+int msime_panel_search_akin(MsimeSession *session, int index) {
+    if (!session) return 0;
+    const auto &found = session->session.state<PanelFound>().items;
+    return index >= 0 && static_cast<size_t>(index) < found.size() && found[index].akin ? 1 : 0;
 }
 
 } // extern "C"

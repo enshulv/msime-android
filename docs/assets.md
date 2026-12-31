@@ -19,6 +19,7 @@
 | `assets/dict/kaomoji.tsv` | aoguai/rime_kaomoji_dict 的颜文字表；改动：整理后由 tools/build_dict.py 导出成按键查颜文字的 TSV。按内容核对，当年取用的确切上游提交没有记录 | MIT |
 | `assets/dict/letters.msd` | tools/dictionary; msime-seed-dicts c8fbcc844cd2ad486ad8726edd6f5156bb9eb74e; https://raw.githubusercontent.com/amzxyz/rime_wanxiang/0ea19e29e4d6db65727bb934376adb6ca90e7246/LICENSE@9e5f1b3c610b, https://raw.githubusercontent.com/amzxyz/rime_wanxiang/0ea19e29e4d6db65727bb934376adb6ca90e7246/dicts/mixed.dict.yaml@7ec2f90c4ee9 | CC-BY-4.0 |
 | `assets/dict/pinyin.msd` | `tools/dictionary/` 从锁定来源生成（逐个来源与提交见 `contracts/assets.toml`）：msime-seed-dicts 的人工词条、万象与雾凇的词库；改动：读音去声调、ü 记作 v、合并、按权重截取。按以前发布的版本核对，有 1,586 条中文词在万象与雾凇的上游原件里查不到，来历没有查清 | CC-BY-4.0 AND GPL-3.0 |
+| `assets/dict/panel_names.tsv` | 本仓自写：面板搜索用的常用符号名称、拼音、英文别名、照样子打的写法与同族。列依次是大类（E 表情、M 颜文字、S 符号）、字、名称、拼音、英文、写法、同族 | GPL-3.0-only |
 | `assets/dict/radical.tsv` | tools/build_mode_tables.py：kfcd/chaizi 的部件表、mozillazg/pinyin-data 的读音，字频取本仓拼音词库 | CC-BY-3.0 AND MIT |
 | `assets/dict/sensitive_words.txt` | 本项目自写，只影响九宫格首页的排位（features/nine-key.md 4.10 第 7 步），不删词 | GPL-3.0-only |
 | `assets/dict/symbol_codes.tsv` | tools/build_mode_tables.py：msime-seed-dicts 的 sources/symbols/（万象符号表、typst/codex 符号名、symbol-names.tsv） | CC-BY-4.0 AND LGPL-3.0-only AND Apache-2.0 AND MPL-2.0 |

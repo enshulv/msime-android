@@ -60,4 +60,6 @@ sealed interface KeyAction {
     data object SymbolLock : KeyAction
 
     data object Retype : KeyAction
+
+    data object PanelSearch : KeyAction
 }

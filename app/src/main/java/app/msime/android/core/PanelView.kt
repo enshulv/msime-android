@@ -52,6 +52,7 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         fun onBackspace()
         fun onBackToKeyboard()
         fun onToggleLock() {}
+        fun onSearch() {}
         fun onPunctuation(ascii: Char) {}
         fun onSpace() {}
         fun onEnter() {}
@@ -79,6 +80,7 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
     private var listener: Listener? = null
     private var selectedTab = 0
     private var lock: Boolean? = null
+    private var searches = false
 
     init {
         applyPalette(context)
@@ -116,7 +118,7 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
     private fun buildActionBar() {
         actionBar.removeAllViews()
         addActionButton("ABC", 1f) { listener?.onBackToKeyboard() }
-        val gap = if (lock == null) KEY_GAP else KEY_GAP_BESIDE_LOCK
+        val gap = if (lock == null && !searches) KEY_GAP else KEY_GAP_BESIDE_LOCK
         lock?.let { locked ->
             if (!sideways) actionBar.addView(View(context), LinearLayout.LayoutParams(0, 0, gap))
             val button = addActionButton(context.getString(R.string.key_face_lock), 1f) { listener?.onToggleLock() }
@@ -124,12 +126,17 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
             if (locked) button.setTextColor(colorBg).also { button.background = actionFace(colorText) }
         }
         if (!sideways) actionBar.addView(View(context), LinearLayout.LayoutParams(0, 0, gap))
+        if (searches) {
+            addActionButton(context.getString(R.string.panel_search), 1f) { listener?.onSearch() }
+            if (!sideways) actionBar.addView(View(context), LinearLayout.LayoutParams(0, 0, gap))
+        }
         addActionButton(context.getString(R.string.panel_delete), 1f) { listener?.onBackspace() }
     }
 
-    fun setLock(locked: Boolean?) {
-        if (lock == locked) return
+    fun setKeys(locked: Boolean?, searchable: Boolean) {
+        if (lock == locked && searches == searchable) return
         lock = locked
+        searches = searchable
         buildActionBar()
         showBottom()
     }
@@ -292,6 +299,7 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
             when (val pressed = key.action) {
                 KeyAction.ModeLetters -> listener.onBackToKeyboard()
                 KeyAction.SymbolLock -> listener.onToggleLock()
+                KeyAction.PanelSearch -> listener.onSearch()
                 KeyAction.Delete -> listener.onBackspace()
                 KeyAction.Space -> listener.onSpace()
                 KeyAction.Enter -> listener.onEnter()

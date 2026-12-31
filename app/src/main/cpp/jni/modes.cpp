@@ -121,6 +121,26 @@ JNIEXPORT jboolean JNICALL Java_app_msime_android_engine_ModesNative_nativeClose
     return msime_close_listing(session_of(handle)) ? JNI_TRUE : JNI_FALSE;
 }
 
+JNIEXPORT jobjectArray JNICALL Java_app_msime_android_engine_ModesNative_nativePanelSearch(JNIEnv *env, jclass,
+                                                                                           jlong handle, jchar group,
+                                                                                           jstring code, jint limit) {
+    const std::string typed = jstring_to_utf8(env, code);
+    const int count = msime_panel_search(session_of(handle), static_cast<char>(group), typed.c_str(), limit);
+    jclass string_class = env->FindClass("java/lang/String");
+    jobjectArray found = env->NewObjectArray(count * 3, string_class, nullptr);
+    const auto put = [&](int at, const char *text) {
+        jstring value = utf8_to_jstring(env, text);
+        env->SetObjectArrayElement(found, at, value);
+        env->DeleteLocalRef(value);
+    };
+    for (int i = 0; i < count; ++i) {
+        put(i * 3, msime_panel_search_item(session_of(handle), i));
+        put(i * 3 + 1, msime_panel_search_name(session_of(handle), i));
+        put(i * 3 + 2, msime_panel_search_akin(session_of(handle), i) ? "akin" : "");
+    }
+    return found;
+}
+
 JNIEXPORT jint JNICALL Java_app_msime_android_engine_ModesNative_nativeActiveMode(JNIEnv *, jclass, jlong handle) {
     return msime_active_mode(session_of(handle));
 }

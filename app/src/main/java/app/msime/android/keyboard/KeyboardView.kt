@@ -1105,6 +1105,8 @@ class KeyboardView : View {
             key.action == KeyAction.NumberPage || key.action == KeyAction.NumberGrid ->
                 words.getString(R.string.key_spoken_numbers)
 
+            key.action == KeyAction.PanelSearch -> words.getString(R.string.panel_search)
+
             key.action == KeyAction.Retype -> retypeFace()
 
             key.action == KeyAction.Digit('1') && composingChinese && namesLetters(key) ->
@@ -1725,7 +1727,8 @@ class KeyboardView : View {
 
     private fun typesText(action: KeyAction): Boolean = when (action) {
         KeyAction.Delete, KeyAction.Enter, KeyAction.Language, KeyAction.Symbols, KeyAction.ModeLetters,
-        KeyAction.NumberPage, KeyAction.NumberGrid, KeyAction.SymbolLock, KeyAction.Retype -> false
+        KeyAction.NumberPage, KeyAction.NumberGrid, KeyAction.SymbolLock, KeyAction.Retype,
+        KeyAction.PanelSearch -> false
 
         KeyAction.Shift -> spelling.separates
 

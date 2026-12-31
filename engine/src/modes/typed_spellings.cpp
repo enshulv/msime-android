@@ -32,7 +32,7 @@ std::vector<std::string> open_pinyin_of(const SessionOptions &options, std::stri
     for (const auto &[name, key] : shuangpin_profile(options.shuangpin).initials) {
         if (key == decoded.partial_key && name.size() > 1) initial = name;
     }
-    if (decoded.readings.empty()) return {initial};
+    if (decoded.readings.empty()) return code == decoded.partial_key ? std::vector{initial} : out;
     for (const auto &reading : decoded.readings) out.push_back(join(reading, "") + initial);
     return out;
 }

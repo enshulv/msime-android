@@ -39,6 +39,7 @@ class KeyboardLayoutsTest {
         KeyAction.NumberGrid -> "number-grid"
         KeyAction.SymbolLock -> "symbol-lock"
         KeyAction.Retype -> "retype"
+        KeyAction.PanelSearch -> "panel-search"
     }
 
     private fun describe(rows: List<List<KeyboardLayouts.Key>>) =
