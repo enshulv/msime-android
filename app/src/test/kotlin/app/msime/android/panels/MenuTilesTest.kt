@@ -50,22 +50,25 @@ class MenuTilesTest {
 
     private fun MenuPanel.grid() = scroll().getChildAt(0) as GridLayout
 
-    private fun assertOneScreen(panel: MenuPanel) {
+    private fun assertEveryTileReachable(panel: MenuPanel) {
         val grid = panel.grid()
+        val scroll = panel.scroll()
         assertEquals(EVERY_ENTRY, grid.childCount)
-        assertTrue("${grid.height} ${panel.scroll().height}", grid.height <= panel.scroll().height)
+        scroll.scrollTo(0, grid.height)
+        val last = grid.getChildAt(EVERY_ENTRY - 1)
+        assertTrue("${last.bottom} ${scroll.scrollY} ${scroll.height}", last.bottom - scroll.scrollY <= scroll.height)
         for (i in 0 until grid.childCount) {
             val tile = grid.getChildAt(i)
-            assertTrue("${tile.width}x${tile.height}", tile.width >= 44 && tile.height >= 43)
+            assertTrue("${tile.width}x${tile.height}", tile.width >= 44 && tile.height >= 56)
         }
     }
 
     @Test
-    fun anUprightMenuIsFiveColumnsOfIconsAndShortNamesOnOneScreen() {
+    fun anUprightMenuIsFourColumnsOfIconsAndShortNamesAndScrollsToTheLast() {
         val panel = menu(360, 216 + 44)
 
-        assertEquals(5, panel.grid().columnCount)
-        assertOneScreen(panel)
+        assertEquals(4, panel.grid().columnCount)
+        assertEveryTileReachable(panel)
         val tile = panel.grid().getChildAt(0)
         assertEquals(1, views(tile).filterIsInstance<ImageView>().count())
         assertEquals(listOf("短名0"), views(tile).filterIsInstance<TextView>().map { it.text.toString() }.toList())

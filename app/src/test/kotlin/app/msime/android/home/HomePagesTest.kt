@@ -3,12 +3,13 @@ package app.msime.android.home
 import android.content.pm.PackageInfo
 import android.os.Bundle
 import android.provider.Settings
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.inputmethod.InputMethodManager
-import android.util.TypedValue
 import android.widget.EditText
 import app.msime.android.R
+import kotlin.math.roundToInt
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -175,7 +176,7 @@ class HomePagesTest {
             15.5f,
             home.resources.displayMetrics
         )
-        assertEquals(expected, field.textSize, 0.01f)
+        assertEquals(expected.roundToInt().toFloat(), field.textSize, 0.01f)
         assertEquals(Gravity.CENTER_VERTICAL, field.gravity and Gravity.VERTICAL_GRAVITY_MASK)
 
         field.requestFocus()

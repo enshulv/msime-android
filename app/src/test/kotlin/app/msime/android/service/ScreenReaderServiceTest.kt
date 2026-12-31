@@ -32,6 +32,7 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -45,6 +46,11 @@ private const val ID_SEARCH_LIMIT = 20_000
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h800dp-mdpi")
 class ScreenReaderServiceTest {
+    @Before
+    fun theFunctionRowHasSeparateSymbolAndNumberKeys() {
+        settingsPreferences().edit().putString(SettingKeys.AndroidSymbolNumberKeys.STORAGE, "separate").commit()
+    }
+
     private class Spoken(val view: View) {
         val provider: AccessibilityNodeProvider = checkNotNull(view.accessibilityNodeProvider) { "no nodes" }
 

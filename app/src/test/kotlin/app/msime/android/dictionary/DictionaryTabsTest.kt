@@ -37,13 +37,13 @@ private fun TabLayout.tab(index: Int): View = getTabAt(index)!!.view
 @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h891dp-420dpi")
 class DictionaryTabsTest {
     @Test
-    fun theBarRunsFromOneEdgeOfTheScreenToTheOther() {
+    fun theBarSpansThePageBetweenItsSideInsets() {
         val bar = tabBar()
         val at = IntArray(2)
         bar.getLocationInWindow(at)
 
-        assertEquals(0, at[0])
-        assertEquals(bar.resources.displayMetrics.widthPixels, bar.width)
+        assertEquals(bar.dp(16), at[0])
+        assertEquals(bar.resources.displayMetrics.widthPixels - 2 * bar.dp(16), bar.width)
     }
 
     @Test
@@ -57,14 +57,14 @@ class DictionaryTabsTest {
     fun theScrollPositionOfTheBarIsNotRestored() = assertFalse(tabBar().isSaveEnabled)
 
     @Test
-    fun everyTabIsNarrowOnItsSidesAndStillEasyToHit() {
+    fun everyTabIsAPillWithFourteenDpSidesAndStillEasyToHit() {
         val bar = tabBar()
 
         assertEquals(7, bar.tabCount)
         for (index in 0 until bar.tabCount) {
             val tab = bar.tab(index)
-            assertEquals(bar.dp(5), tab.paddingStart)
-            assertEquals(bar.dp(5), tab.paddingEnd)
+            assertEquals(bar.dp(14), tab.paddingStart)
+            assertEquals(bar.dp(14), tab.paddingEnd)
             assertTrue("tab $index is ${tab.width} wide", tab.width >= bar.dp(44))
             assertTrue("tab $index is ${tab.height} tall", tab.height >= bar.dp(48))
         }

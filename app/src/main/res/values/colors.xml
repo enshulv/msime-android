@@ -34,8 +34,6 @@
     <color name="md_inverse_surface">#2D322F</color>
     <color name="md_inverse_on_surface">#EDF2EF</color>
     <color name="md_inverse_primary">#A0D5B9</color>
-    <color name="page_bg">#EAEFEC</color>
-    <color name="page_card">#FFFFFF</color>
     <!-- Gboard real-device tokens (Xiaomi 12S Pro, light) -->
     <color name="kb_bg">#EEEDF4</color>
     <color name="kb_sub">#44464F</color>
