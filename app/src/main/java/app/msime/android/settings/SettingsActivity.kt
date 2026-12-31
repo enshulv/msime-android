@@ -951,7 +951,8 @@ class SettingsActivity : RestylingActivity() {
             }
             val targetEntry = entries.getValue(key)
             val control = choice(key)
-            val current = stored(key)
+            val custom = if (schemaIndex() == 1) customLayoutName() else null
+            val current = if (custom == null) stored(key) else null
             for (index in control.values.indices) {
                 var chipRef: Chip? = null
                 val chip = designChip(this, control.labels[index], control.values[index] == current) { checked ->
@@ -964,11 +965,17 @@ class SettingsActivity : RestylingActivity() {
                 chipRef = chip
                 chipGroup.addView(chip)
             }
+            if (custom != null) {
+                var chipRef: Chip? = null
+                val chip = designChip(this, custom, true) { checked -> if (!checked) chipRef?.isChecked = true }
+                chipRef = chip
+                chipGroup.addView(chip)
+            }
         }
         var lastSchemeSignature: String? = null
         fun refreshSchemes() {
             val signature = "${japanese()}|${schemaIndex()}|${stored(SettingKeys.InputShuangpinSchema.KEY)}|" +
-                "${stored(SettingKeys.AndroidKeyboardType.KEY)}"
+                "${stored(SettingKeys.AndroidKeyboardType.KEY)}|${customLayoutName()}"
             if (signature == lastSchemeSignature) return
             lastSchemeSignature = signature
             schemes.visibility = if (japanese()) View.GONE else View.VISIBLE
