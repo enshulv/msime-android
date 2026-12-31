@@ -8,10 +8,12 @@ import android.view.View
 import app.msime.android.R
 import app.msime.android.keyboard.OneHanded
 import app.msime.android.keyboard.OneHandedFrame
+import app.msime.android.keyboard.SpellingRow
 import app.msime.android.settings.ToolbarSettings
 
 class ChromeOneHanded(private val settings: ToolbarSettings, private val changed: () -> Unit) {
     private var frame: OneHandedFrame? = null
+    private var spelling: SpellingRow? = null
 
     val mode: OneHanded
         get() = OneHanded.of(settings.oneHanded())
@@ -19,6 +21,7 @@ class ChromeOneHanded(private val settings: ToolbarSettings, private val changed
     fun attach(root: View) {
         val frame: OneHandedFrame = root.findViewById(R.id.one_handed_frame)
         this.frame = frame
+        spelling = root.findViewById(R.id.spelling_row)
         frame.onChange = ::set
     }
 
@@ -26,6 +29,7 @@ class ChromeOneHanded(private val settings: ToolbarSettings, private val changed
 
     fun apply() {
         frame?.mode = mode
+        spelling?.mode = mode
     }
 
     private fun set(next: OneHanded) {

@@ -30,7 +30,7 @@ class LandscapeTopRowTest {
         root.layout(0, 0, 2400, root.measuredHeight)
     }
 
-    private val window: Int get() = view(R.id.top_area).height + harness.keyboardView.height
+    private val window: Int get() = view(R.id.top_strip).height + harness.keyboardView.height
 
     private val tallest = (411 * 2.625f * 0.62f).toInt() - 100
 
@@ -38,16 +38,15 @@ class LandscapeTopRowTest {
     fun theTopRowStaysOneRowWhileSpelling() {
         layOut()
         val idle = window
-        assertEquals(116f, view(R.id.top_area).height.toFloat(), 2f)
+        assertEquals(116f, view(R.id.top_strip).height.toFloat(), 1f)
 
         harness.type("nihao")
         layOut()
 
         assertEquals(idle, window)
         val spelling = view(R.id.preedit_chip)
-        assertTrue(spelling.visibility == View.VISIBLE && spelling.width > 0)
-        assertTrue(spelling.right <= view(R.id.top_strip).left)
-        assertTrue("${view(R.id.top_strip).width}", view(R.id.top_strip).width >= 2400 * 0.6f)
+        assertTrue("${spelling.width}", spelling.visibility == View.VISIBLE && spelling.width in 1 until 600)
+        assertEquals(2400, view(R.id.top_strip).width)
     }
 
     @Test

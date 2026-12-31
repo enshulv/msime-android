@@ -7,6 +7,7 @@ package app.msime.android.service
 import android.app.Activity
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.Rect
 import android.inputmethodservice.InputMethodService.Insets
 import android.os.Looper
 import android.util.TypedValue
@@ -19,6 +20,8 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowManager
 import android.widget.FrameLayout
 import app.msime.android.R
+import app.msime.android.ime.WindowInsetsRules
+import app.msime.android.panels.PopupLayer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -37,6 +40,7 @@ private const val SCREEN = 2400
 class TallInputWindowTest {
     private val harness = ServiceHarness()
     private val window = harness.service.window.window!!
+    private val keyboard: View get() = harness.rootView.findViewById(R.id.one_handed_frame)
     private val area: View get() = window.findViewById(android.R.id.inputArea)
 
     private fun assertFillsTheScreen() {
@@ -110,13 +114,13 @@ class TallInputWindowTest {
         showForTyping()
         layOutTheWindow()
         val at = IntArray(2)
-        harness.rootView.getLocationInWindow(at)
+        keyboard.getLocationInWindow(at)
 
         val insets = Insets()
         harness.service.onComputeInsets(insets)
 
         assertTrue(at[1] > SCREEN / 3)
-        assertEquals(SCREEN, at[1] + harness.rootView.height)
+        assertEquals(SCREEN, at[1] + keyboard.height)
         assertEquals(at[1], insets.contentTopInsets)
         assertEquals(at[1], insets.visibleTopInsets)
         assertEquals(Insets.TOUCHABLE_INSETS_CONTENT, insets.touchableInsets)
@@ -126,20 +130,63 @@ class TallInputWindowTest {
     fun spellingNeitherRaisesTheKeyboardNorCoversTheApp() {
         showForTyping()
         layOutTheWindow()
-        val idle = harness.rootView.height
+        val idle = keyboard.height
 
         harness.type("ni")
         shadowOf(Looper.getMainLooper()).idle()
         relayOutTheWindow()
         val at = IntArray(2)
-        harness.rootView.getLocationInWindow(at)
+        keyboard.getLocationInWindow(at)
         val insets = Insets()
         harness.service.onComputeInsets(insets)
 
         assertEquals(View.VISIBLE, harness.preeditChip.visibility)
-        assertEquals(idle, harness.rootView.height)
+        assertEquals(idle, keyboard.height)
         assertEquals(at[1], insets.contentTopInsets)
-        assertEquals(Insets.TOUCHABLE_INSETS_CONTENT, insets.touchableInsets)
+        assertEquals(at[1], insets.visibleTopInsets)
+    }
+
+    @Test
+    fun onlyTheLabelTakesTouchesAboveTheKeyboard() {
+        showForTyping()
+        layOutTheWindow()
+        harness.type("ni")
+        shadowOf(Looper.getMainLooper()).idle()
+        relayOutTheWindow()
+        val insets = Insets()
+        harness.service.onComputeInsets(insets)
+        val (keys, label) = WindowInsetsRules.touchableAreas(harness.rootView)
+
+        assertEquals(Insets.TOUCHABLE_INSETS_REGION, insets.touchableInsets)
+        assertEquals(Rect(0, insets.contentTopInsets, WIDTH, SCREEN), keys)
+        assertEquals(keys.top, label.bottom)
+        assertEquals(harness.preeditChip.width, label.width())
+        assertTrue("$label", label.left == 0 && label.width() < WIDTH / 4)
+    }
+
+    @Test
+    fun anOpenMenuTakesTouchesOverTheWholeInputView() {
+        showForTyping()
+        layOutTheWindow()
+        val before = Insets().also(harness.service::onComputeInsets).contentTopInsets
+        val popups: PopupLayer = harness.rootView.findViewById(R.id.popup_overlay)
+        for (spelling in listOf("", "ni")) {
+            harness.type(spelling)
+            shadowOf(Looper.getMainLooper()).idle()
+            popups.openMenu(View(application), 0, 0, 40)
+            relayOutTheWindow()
+            val insets = Insets()
+            harness.service.onComputeInsets(insets)
+
+            assertEquals(Insets.TOUCHABLE_INSETS_REGION, insets.touchableInsets)
+            assertEquals(before, insets.contentTopInsets)
+            assertTrue(
+                WindowInsetsRules.touchableAreas(harness.rootView).any {
+                    it.height() == harness.rootView.height
+                }
+            )
+            popups.closeMenu()
+        }
     }
 
     @Test

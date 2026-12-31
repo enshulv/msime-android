@@ -11,7 +11,6 @@ import android.view.ViewGroup
 import app.msime.android.keyboard.CandidateView
 import app.msime.android.keyboard.ExpandedCandidateView
 import app.msime.android.keyboard.KeyboardView
-import app.msime.android.keyboard.TopArea
 import app.msime.android.panels.KeyboardPanel
 
 class PanelHost(private val actions: KeyboardPanel.Actions) {
@@ -88,7 +87,7 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
         visible(views.expanded, shown.expanded)
         visible(views.container, shown.panel != null)
         if (shown.expanded) {
-            resize(views.expanded, heightBesideSpelling(views.topStrip) + keyboardHeight(views.keyboard))
+            resize(views.expanded, topRowHeight(views.topStrip) + keyboardHeight(views.keyboard))
         }
         val panel = shown.panel ?: return preeditChanged
         visible(views.menu, panel == Surface.Menu)
@@ -102,11 +101,7 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
         return preeditChanged
     }
 
-    private fun topRowHeight(topStrip: View): Int =
-        (topStrip.parent as? TopArea)?.fullHeight ?: topStrip.layoutParams.height
-
-    private fun heightBesideSpelling(topStrip: View): Int =
-        (topStrip.parent as? TopArea)?.heightBesideSpelling ?: topStrip.layoutParams.height
+    private fun topRowHeight(topStrip: View): Int = topStrip.layoutParams.height
 
     private fun keyboardHeight(keyboard: View): Int {
         val sideways = keyboard.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE

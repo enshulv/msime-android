@@ -5,7 +5,6 @@ import android.view.ViewGroup
 import android.widget.TextView
 import app.msime.android.R
 import app.msime.android.keyboard.KeyAction
-import app.msime.android.keyboard.TopArea
 import app.msime.android.settings.SettingsStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -27,7 +26,7 @@ class LandscapePanelHeightTest {
     }
 
     private fun ServiceHarness.keyAreaHeight() = (unified.view.parent as View).layoutParams.height -
-        rootView.findViewById<TopArea>(R.id.top_area).fullHeight
+        rootView.findViewById<View>(R.id.top_strip).layoutParams.height
 
     private fun heightsWith(keyboardType: Int, width: Int = 866): Pair<Int, Int> {
         SettingsStore(RuntimeEnvironment.getApplication()).setKeyboardType(keyboardType)

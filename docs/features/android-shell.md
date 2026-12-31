@@ -438,7 +438,7 @@
 | `nihc` | 小鹤双拼，`pinyin`，转全拼关 | `nihc` |
 | `nihc` | 小鹤双拼，`pinyin`，转全拼开 | `ni'hao` |
 
-分词之间用撇号，与拼音行一致（见 [toolbar-and-keyboard.md](toolbar-and-keyboard.md)〈面板与预编辑标签的高度〉）。引擎给的读音是空格分隔的，显示时替换。
+分词之间用撇号，与键盘上方的预编辑标签一致（见 [toolbar-and-keyboard.md](toolbar-and-keyboard.md)〈面板与预编辑标签的高度〉）。引擎给的读音是空格分隔的，显示时替换。
 
 ### 候选长按菜单
 

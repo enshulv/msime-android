@@ -43,6 +43,7 @@ private const val ROOM_SHARE = 0.5f
 private const val SMALLEST_DP = 96f
 private const val INSET_DP = 10f
 private const val KEYBOARD_CORNER_DP = 12f
+private const val CORNER_VALUES = 8
 
 class KeyboardPreview(context: Context, attrs: AttributeSet?) :
     ViewGroup(context, attrs),
@@ -195,10 +196,27 @@ class KeyboardPreview(context: Context, attrs: AttributeSet?) :
         root.scaleY = scale
         root.translationX = (width - root.measuredWidth * scale) / 2f
         root.translationY = (height - natural * scale) / 2f
-        shown.set(0f, 0f, root.measuredWidth * scale, natural * scale)
+        val above: View = root.findViewById(R.id.spelling_row)
+        shown.set(0f, above.height * scale, root.measuredWidth * scale, natural * scale)
         shown.offset(root.translationX, root.translationY)
+        traceOutline(root.findViewById(R.id.preedit_chip), scale)
+    }
+
+    private fun traceOutline(label: View, scale: Float) {
         outline.rewind()
-        outline.addRoundRect(shown, corner, corner, Path.Direction.CW)
+        val radii = FloatArray(CORNER_VALUES) { corner }
+        if (label.visibility == GONE) {
+            outline.addRoundRect(shown, radii, Path.Direction.CW)
+            return
+        }
+        radii.fill(0f, 0, 2)
+        outline.addRoundRect(shown, radii, Path.Direction.CW)
+        val tab = RectF(shown.left, shown.top - label.height * scale, shown.left + label.width * scale, shown.top)
+        val round = PreeditChip.CORNER_DP * resources.displayMetrics.density * scale
+        val tabOutline = Path().apply {
+            addRoundRect(tab, floatArrayOf(0f, 0f, round, round, 0f, 0f, 0f, 0f), Path.Direction.CW)
+        }
+        outline.op(tabOutline, Path.Op.UNION)
     }
 
     override fun dispatchDraw(canvas: Canvas) {

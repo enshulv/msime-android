@@ -109,11 +109,10 @@ class ToolbarServiceTest {
         settingsPreferences().edit().putInt("android.candidate_bar_height", 150).commit()
         val harness = ServiceHarness()
         harness.layOut()
-        assertEquals(100, harness.root().findViewById<View>(R.id.top_area).height)
+        assertEquals(78, harness.root().findViewById<View>(R.id.top_strip).height)
         harness.type("ni")
         harness.layOut()
         assertEquals(78, harness.root().findViewById<View>(R.id.top_strip).height)
-        assertEquals(100, harness.root().findViewById<View>(R.id.top_area).height)
     }
 
     @Test

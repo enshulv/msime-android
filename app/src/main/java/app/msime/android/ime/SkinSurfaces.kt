@@ -17,6 +17,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.WindowCompat
 import app.msime.android.R
+import app.msime.android.keyboard.PreeditChip
 import app.msime.android.skin.opaque
 import app.msime.android.skin.paint.Backdrop
 import app.msime.android.skin.paint.SkinPhotos
@@ -44,6 +45,8 @@ class SkinSurfaces {
             frame.background = Backdrop(design, context.resources.displayMetrics.density)
         }
         root.background = BottomPadding(root, plain)
+        val bar = ThemeManager.keyboardPalette(context).barColor
+        root.findViewById<PreeditChip>(R.id.preedit_chip).ground = ColorUtils.compositeColors(bar, plain)
         window?.let { navigationBar(it, plain) }
     }
 
