@@ -24,11 +24,11 @@ sealed interface ToolIcon {
 data class ToolFace(val icon: ToolIcon, val state: Int? = null)
 
 fun ToolbarTool.face(states: ToolStates): ToolFace = when (this) {
-    ToolbarTool.TRANSLATE -> image(R.drawable.ic_design_translate)
+    ToolbarTool.TRANSLATE -> image(R.drawable.ic_material_translate)
 
-    ToolbarTool.SKIN -> image(R.drawable.ic_design_palette)
+    ToolbarTool.SKIN -> image(R.drawable.ic_material_palette)
 
-    ToolbarTool.SETTINGS -> image(R.drawable.ic_design_settings)
+    ToolbarTool.SETTINGS -> image(R.drawable.ic_material_settings)
 
     ToolbarTool.TRAD -> if (states.traditional) {
         glyph(R.string.tool_glyph_traditional, R.string.chrome_traditional_label)

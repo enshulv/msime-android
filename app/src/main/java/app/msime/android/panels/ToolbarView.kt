@@ -21,8 +21,8 @@ import kotlin.math.roundToInt
 
 private const val ACTIVE_BLOCK_DP = 36f
 private const val ACTIVE_RADIUS_DP = 10f
-private const val SEPARATOR_WIDTH_DP = 2f
-private const val SEPARATOR_HEIGHT_DP = 23f
+private const val SEPARATOR_WIDTH_DP = 1f
+private const val SEPARATOR_HEIGHT_DP = 22f
 
 class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
     ViewGroup(context, attrs) {
@@ -67,7 +67,7 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         }
         update(states)
         val over = addButton(tint) { listener?.onMenu() }
-        over.setImageResource(R.drawable.ic_design_more_horiz)
+        over.setImageResource(R.drawable.ic_material_more_horiz)
         over.contentDescription = context.getString(R.string.tool_menu)
         menu = over
         listOfNotNull(flagged, pinned).forEach {

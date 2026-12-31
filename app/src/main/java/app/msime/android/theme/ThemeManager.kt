@@ -370,7 +370,7 @@ object ThemeManager {
         pal.fnPressed = fnPressed
         pal.text = text
         pal.hint = sub
-        pal.icon = text
+        pal.icon = if (dark) text else 0xFF303031.toInt()
         return pal
     }
 
