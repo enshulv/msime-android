@@ -26,4 +26,12 @@
     <string name="resources_result_download_too_large">The file is larger than expected, the download was stopped</string>
     <string name="resources_result_busy">The previous download or import is still running</string>
     <string name="resources_result_storage">Could not read or write the file</string>
+    <string name="resources_size">Size</string>
+    <string name="resources_version">Version</string>
+    <string name="resources_credit">Licence %1$s\nCredit %2$s\nSource %3$s</string>
+    <string name="resources_ready">Downloaded · %1$s used</string>
+    <string name="resources_section_sentence">Sentence models</string>
+    <string name="resources_section_speech">Offline speech</string>
+    <string name="resources_section_handwriting">Handwriting</string>
+    <string name="resources_section_dictionary">Dictionaries</string>
 </resources>

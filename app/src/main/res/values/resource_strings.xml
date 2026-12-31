@@ -26,4 +26,12 @@
     <string name="resources_result_download_too_large">文件比预期大，已停止下载</string>
     <string name="resources_result_busy">正在处理上一次下载或导入</string>
     <string name="resources_result_storage">读写文件失败</string>
+    <string name="resources_size">大小</string>
+    <string name="resources_version">版本</string>
+    <string name="resources_credit">许可 %1$s\n署名 %2$s\n来源 %3$s</string>
+    <string name="resources_ready">已下载 · 占用 %1$s</string>
+    <string name="resources_section_sentence">整句模型</string>
+    <string name="resources_section_speech">离线语音</string>
+    <string name="resources_section_handwriting">手写识别</string>
+    <string name="resources_section_dictionary">词典</string>
 </resources>
