@@ -512,7 +512,8 @@ class KeyboardView : View {
         this.layout = layout
         skin?.forgetMotions()
         val given = layout.rows()
-        rows = if (settings.choose(SettingKeys.AndroidSymbolNumberKeys) == "combined") {
+        val joins = !standsIn && layout != KeyboardLayout.NINE_KEY
+        rows = if (joins && settings.choose(SettingKeys.AndroidSymbolNumberKeys) == "combined") {
             KeyboardLayouts.combined(given)
         } else {
             given
