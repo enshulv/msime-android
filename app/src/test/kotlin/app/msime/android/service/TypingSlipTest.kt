@@ -165,12 +165,12 @@ class TypingSlipTest {
     }
 
     @Test
-    fun aClearLeftSwipeStillDropsTheSpelling() {
+    fun aClearLeftSwipeTakesAsManyLettersAsItIsLong() {
         harness.type("nihao")
 
         stroke(cell(KeyAction.Delete), dx = -45f, dy = 6f)
 
-        assertFalse(harness.engine.composing())
+        assertEquals("ni", harness.engine.raw())
     }
 
     private fun strip(dx: Float, fromBottom: Float) {

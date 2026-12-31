@@ -89,6 +89,21 @@ class EditorGateway(
         return true
     }
 
+    val target: Any? get() = connection()
+
+    fun styledBefore(count: Int): CharSequence? =
+        connection()?.getTextBeforeCursor(count, InputConnection.GET_TEXT_WITH_STYLES)
+
+    fun deleteText(length: Int): Boolean {
+        written = null
+        return writing()?.deleteSurroundingText(length, 0) == true
+    }
+
+    fun putText(text: CharSequence): Boolean {
+        written = null
+        return writing()?.commitText(text, 1) == true
+    }
+
     fun selected(): String = connection()?.getSelectedText(0)?.toString().orEmpty()
 
     fun deleteAround(before: Int, after: Int) {

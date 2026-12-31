@@ -67,6 +67,9 @@ class Session {
     void use_scheme(InputScheme slot, std::unique_ptr<Scheme> scheme);
     void set_raw(const std::string &raw);
     bool backspace();
+    size_t begin_peel();
+    bool peel(size_t keys);
+    void end_peel();
     void clear_composition();
 
     void refresh();

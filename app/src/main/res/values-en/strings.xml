@@ -169,6 +169,7 @@
     <string name="key_face_retype">Clear</string>
     <string name="key_face_newline">Return</string>
     <string name="key_face_emoji">Emoji</string>
+    <string name="erase_sliding">Slide left to delete, right to restore, lift to apply</string>
     <string name="clear_by_sliding">Slide up to clear</string>
     <string name="clear_on_release">Release to clear</string>
     <string name="clear_action">Clear all</string>

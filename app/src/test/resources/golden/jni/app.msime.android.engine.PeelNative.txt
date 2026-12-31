@@ -1,0 +1,3 @@
+begin (J)I static=true
+end (J)V static=true
+peel (JI)Z static=true

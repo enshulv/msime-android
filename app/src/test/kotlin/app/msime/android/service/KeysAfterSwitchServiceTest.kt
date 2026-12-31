@@ -154,8 +154,8 @@ class KeysAfterSwitchServiceTest {
     private fun ServiceHarness.key(action: KeyAction): Spot =
         cell(action).let { within(keyboardView, it.centerX(), it.centerY()) }
 
-    private fun ServiceHarness.send(action: Int, spot: Spot, size: Float = TIP, dy: Float = 0f) =
-        send(action, listOf(0 to Spot(spot.x, spot.y + dy)), size)
+    private fun ServiceHarness.send(action: Int, spot: Spot, size: Float = TIP, dx: Float = 0f, dy: Float = 0f) =
+        send(action, listOf(0 to Spot(spot.x + dx, spot.y + dy)), size)
 
     private fun ServiceHarness.send(action: Int, fingers: List<Pair<Int, Spot>>, size: Float = TIP) {
         val properties = Array(fingers.size) { i -> MotionEvent.PointerProperties().also { it.id = fingers[i].first } }
@@ -310,10 +310,11 @@ class KeysAfterSwitchServiceTest {
     @Test
     fun deletingByHoldingStopsAtTheNewField() {
         val (harness, field) = shown("abcdefghij")
+        harness.selectText(8, 10)
         val spot = harness.key(KeyAction.Delete)
         harness.send(MotionEvent.ACTION_DOWN, spot)
         later(600)
-        assertTrue(field.text.length < 10)
+        assertTrue(field.text.length < 8)
         field.replace("另一个框")
         harness.newInput()
         later(1000)
@@ -321,6 +322,36 @@ class KeysAfterSwitchServiceTest {
         later(1000)
         assertEquals("另一个框", field.text)
     }
+
+    private fun sliderHeld(direct: Boolean) {
+        val (harness, field) = shown("abcdef")
+        val spot = harness.key(KeyAction.Delete)
+        val cell = harness.cell(KeyAction.Delete)
+        fun finger(action: Int, dx: Float = 0f) {
+            if (direct) {
+                harness.keyboardView.onTouchEvent(
+                    MotionEvent.obtain(0, 0, action, cell.centerX() + dx, cell.centerY(), 0)
+                )
+            } else {
+                harness.send(action, spot, dx = dx)
+            }
+        }
+        finger(MotionEvent.ACTION_DOWN)
+        finger(MotionEvent.ACTION_MOVE, -40f)
+        finger(MotionEvent.ACTION_MOVE, -120f)
+        assertTrue(field.text.length < 6)
+        field.replace("另一个框")
+        harness.newInput()
+        finger(MotionEvent.ACTION_UP, -120f)
+        later(3000)
+        assertEquals("另一个框", field.text)
+    }
+
+    @Test
+    fun theSliderHeldAcrossANewInputDeletesNothing() = sliderHeld(direct = false)
+
+    @Test
+    fun theKeysDropTheirOwnPressToo() = sliderHeld(direct = true)
 
     private fun undoWindowHeld(direct: Boolean) {
         val (harness, field) = shown("abcdef")
@@ -354,7 +385,7 @@ class KeysAfterSwitchServiceTest {
     fun theUndoWindowHeldAcrossANewInputDeletesNothing() = undoWindowHeld(direct = false)
 
     @Test
-    fun theKeysDropTheirOwnPressToo() = undoWindowHeld(direct = true)
+    fun theKeysDropTheirOwnUndoWindowToo() = undoWindowHeld(direct = true)
 
     private fun restingAtTheEdge(leave: (ServiceHarness) -> Unit): ServiceHarness {
         val (harness, _) = shown()

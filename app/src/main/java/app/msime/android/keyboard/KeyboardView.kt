@@ -21,6 +21,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -39,6 +40,7 @@ import app.msime.android.settings.read
 import app.msime.android.skin.SkinDesign
 import app.msime.android.theme.ThemeManager
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 private const val FUNCTION_WORD_SP = 15f
@@ -72,6 +74,9 @@ class KeyboardView : View {
         fun onClear(spellingOnly: Boolean): Boolean = false
         fun recoverOffered(): Boolean = false
         fun onClearArmed(armed: Boolean) {}
+        fun eraseBegins(): EraseStops? = null
+        fun eraseTo(count: Int): Boolean = false
+        fun eraseEnds(cancelled: Boolean) {}
         fun canRecover(): Boolean = false
         fun onRecover() {}
     }
@@ -157,6 +162,8 @@ class KeyboardView : View {
     private var fingerX = 0f
     private var fingerY = 0f
     private var repeats = 0
+    private var eraseAsked = false
+    private var brushedAt = 0L
     private var lastLetterAt: Long? = null
     var fingerRestingAbove = false
     private var slidOnPopup = false
@@ -239,6 +246,8 @@ class KeyboardView : View {
     private var compactRows = false
     private val mainHandler = Handler(Looper.getMainLooper())
 
+    private val ruler = EraseRuler(resources.displayMetrics.density, mainHandler, RulerHost())
+
     private val longPressRunnable = Runnable {
         val key = pressedKey ?: return@Runnable
         longPressFired = true
@@ -264,6 +273,7 @@ class KeyboardView : View {
             if (key == null || key.action != KeyAction.Delete) return
             if (!repeating) {
                 if (!clearShowing && listener?.canRecover() == true && holdForUndo()) return
+                if (!slidUp && !undoArmed && openRuler(fingerX, held = true)) return offerSlide(undo = false)
                 repeating = true
                 InputFeedbacks.haptic(this@KeyboardView, true)
                 offerSlide(undo = false)
@@ -499,6 +509,11 @@ class KeyboardView : View {
         if (visibility != VISIBLE) abandonClear()
     }
 
+    override fun onVisibilityChanged(changedView: View, visibility: Int) {
+        super.onVisibilityChanged(changedView, visibility)
+        if (!isShown) abandonClear()
+    }
+
     override fun onDetachedFromWindow() {
         abandonClear()
         super.onDetachedFromWindow()
@@ -511,7 +526,7 @@ class KeyboardView : View {
     }
 
     private fun pressingTypingKey(): Boolean {
-        if (pointer == NO_POINTER || longPressFired || repeating || clearShowing) return false
+        if (pointer == NO_POINTER || longPressFired || repeating || ruler.open || clearShowing) return false
         val action = pressedKey?.action ?: return false
         return action != KeyAction.Delete && action != KeyAction.Enter
     }
@@ -522,7 +537,7 @@ class KeyboardView : View {
     }
 
     private fun abandonClear() {
-        if (clearShowing) cancelPress()
+        if (ruler.open || clearShowing) cancelPress()
     }
 
     fun setLayout(layout: KeyboardLayout) {
@@ -608,6 +623,15 @@ class KeyboardView : View {
             }
         }
         columnReach = if (layout.columnRows >= rows.size) h.toFloat() else layout.columnReach(rows.size, usableH, gap)
+        keepBackGestureOffDelete()
+    }
+
+    private fun keepBackGestureOffDelete() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        systemGestureExclusionRects = rows.zip(keyRects).flatMap { (keys, cells) ->
+            keys.zip(cells).filter { (key, _) -> key.action == KeyAction.Delete }
+                .map { (_, cell) -> Rect().also(cell::roundOut) }
+        }
     }
 
     private fun rowGap(): Float {
@@ -662,6 +686,7 @@ class KeyboardView : View {
                 canvas.restoreToCount(saved)
             }
         }
+        drawRuler(canvas, now)
         val skin = skin ?: return
         skin.halos(canvas, now, strokePaint, colorAccent, ::findRect)
         if (skin.moving(now)) postInvalidateOnAnimation()
@@ -1200,7 +1225,7 @@ class KeyboardView : View {
     }
 
     private fun interrupt() {
-        if (clearShowing) cancelPress() else release(interrupted = true)
+        if (!brushed && (ruler.open || clearShowing)) cancelPress() else release(interrupted = true)
     }
 
     private fun take(id: Int, touch: Contact) {
@@ -1267,6 +1292,8 @@ class KeyboardView : View {
         clearTried = false
         undoTried = false
         repeats = 0
+        eraseAsked = false
+        brushedAt = 0L
         fingerX = x
         fingerY = y
         pressedRect = null
@@ -1310,13 +1337,14 @@ class KeyboardView : View {
         }
         fingerX = x
         fingerY = y
-        openBySliding(key, x - downX)
+        val dx = x - downX
+        val dy = y - downY
+        openBySliding(key, dx)
+        if (key.action == KeyAction.Delete && slideRuler(x, dx, dy)) return
         if (clearShowing && slidPastKeep()) {
             slidUp = true
             mainHandler.removeCallbacks(repeatRunnable)
         }
-        val dx = x - downX
-        val dy = y - downY
         val slop = dp(SWIPE_SLOP_DP)
         if (longPressFired && key.action == KeyAction.Space) aimCancel(dx)
         if (key.action == KeyAction.Space && spaceSwipeCursor) {
@@ -1379,7 +1407,7 @@ class KeyboardView : View {
         if (clearShowing && repeats++ < SLOW_REPEATS) SLOW_REPEAT_INTERVAL_MS else REPEAT_INTERVAL_MS
 
     private fun openBySliding(key: KeyboardLayouts.Key, across: Float) {
-        if (key.action != KeyAction.Delete || repeating) return
+        if (key.action != KeyAction.Delete || repeating || ruler.open) return
         val up = !clearTried && slidFar(raised, across)
         val down = !undoTried && slidFar(-raised, across)
         if (!up && !down) return
@@ -1438,8 +1466,78 @@ class KeyboardView : View {
         keyPopup?.dismissClear()
     }
 
+    private fun openRuler(from: Float, held: Boolean): Boolean {
+        if (eraseAsked) return false
+        eraseAsked = true
+        val key = pressedKey ?: return false
+        val own = pressedRect ?: return false
+        val row = keysBeside(key, own) ?: return false
+        val stops = listener?.eraseBegins() ?: return false
+        mainHandler.removeCallbacks(repeatRunnable)
+        ruler.open(row, own, stops, from, SystemClock.uptimeMillis())
+        keyPopup?.dismissPreview()
+        swiped = true
+        InputFeedbacks.haptic(this, held)
+        announceForAccessibility(context.getString(R.string.erase_sliding))
+        invalidate()
+        return true
+    }
+
+    private fun keysBeside(key: KeyboardLayouts.Key, own: RectF): RectF? {
+        val row = keyRects.getOrNull(rows.indexOfFirst { key in it }) ?: return null
+        val alike = row.map { faceRect(it, RectF()) }
+            .filter { abs(it.top - own.top) < 1f && abs(it.height() - own.height()) < 1f }
+        val left = minOf(own.left - own.width(), alike.minOf { it.left })
+        return RectF(left, own.top, own.right, own.bottom + dp(SHADOW_DP))
+    }
+
+    private fun slideRuler(x: Float, across: Float, along: Float): Boolean {
+        if (!ruler.open && !repeating && !slidUp && ruler.wants(across, along) && openRuler(downX, held = false)) {
+            brushedAt = SystemClock.uptimeMillis()
+        }
+        if (!ruler.open) return false
+        if (clearShowing && raised > abs(across)) {
+            if (slidPastKeep()) closeRuler(cancelled = true)
+            return false
+        }
+        ruler.moveTo(x)
+        if (!ruler.untouched || -across > dp(SLIDE_OPEN_DP)) withdrawClear()
+        invalidate()
+        return true
+    }
+
+    private fun closeRuler(cancelled: Boolean): Boolean {
+        if (!ruler.open) return false
+        ruler.close(SystemClock.uptimeMillis())
+        listener?.eraseEnds(cancelled)
+        return true
+    }
+
+    private inner class RulerHost : EraseRuler.Host {
+        override fun eraseTo(count: Int): Boolean = listener?.eraseTo(count) == true
+
+        override fun eraseMoved() {
+            invalidate()
+            tickCursor()
+        }
+    }
+
+    private fun drawRuler(canvas: Canvas, now: Long) {
+        if (!ruler.visible) return
+        val moving = ruler.moving(now, ValueAnimator.areAnimatorsEnabled())
+        val behind = ColorUtils.compositeColors(ThemeManager.keyboardPalette(context).keyboardColor, Color.WHITE)
+        val track = ColorUtils.compositeColors(colorFn, behind)
+        val colours = EraseRuler.Colours(track, colorFnText, colorAction, colorOnAction)
+        ruler.draw(canvas, paint, keyRadiusPx, colours, iconDelete, if (moving) now else Long.MAX_VALUE / 2)
+        if (moving) postInvalidateOnAnimation()
+    }
+
     private fun stepCursor(key: KeyboardLayouts.Key, direction: Int) {
         listener?.onKey(key, direction)
+        tickCursor()
+    }
+
+    private fun tickCursor() {
         val now = SystemClock.uptimeMillis()
         if (now < cursorQuietUntil) return
         cursorQuietUntil = now + InputFeedbacks.cursorTick(this) + CURSOR_QUIET_MS
@@ -1461,6 +1559,8 @@ class KeyboardView : View {
         val undoes = undoArmed && windowed
         withdrawClear()
         if (!clears) listener?.onClearArmed(false)
+        val brushed = brushed
+        val erased = closeRuler(cancelled = brushed) && !brushed
         key?.let { skin?.release(it, SystemClock.uptimeMillis()) }
         pressedKey = null
         pressedRect = null
@@ -1483,7 +1583,7 @@ class KeyboardView : View {
             return clear(listener, clearsSpelling)
         }
         if (undoes) return undo()
-        if (wasRepeating || slidUp || windowed) return
+        if (wasRepeating || slidUp || windowed || erased) return
         if (key.action == KeyAction.Delete && -raised > dp(SlideReach.SLID.arm)) return
         if (longPress) {
             val taken = listener.onHoldReleased(key, abandoned) || abandoned
@@ -1491,7 +1591,7 @@ class KeyboardView : View {
             return
         }
         if (swiped && key.action == KeyAction.Space) return
-        if (swiped && swipe != -1 && !(interrupted && key.action is KeyAction.Letter)) {
+        if (!brushed && swiped && swipe != -1 && !(interrupted && key.action is KeyAction.Letter)) {
             val factory = SwipeSymbols.symbolFor(key, swipe, symbolSwipe())
             if (factory == null || !typeSwipeSymbol(listener, key, swipe, factory)) listener.onKey(acting(key), swipe)
         } else {
@@ -1499,6 +1599,9 @@ class KeyboardView : View {
             listener.onKey(acting(key), KeyboardLayouts.ACTION_TAP)
         }
     }
+
+    private val brushed: Boolean
+        get() = ruler.open && ruler.reached < dp(CLEAR_SLIDE_DP) && SystemClock.uptimeMillis() - brushedAt < BRUSH_MS
 
     private fun cancelPress() {
         pointer = NO_POINTER
@@ -1511,6 +1614,7 @@ class KeyboardView : View {
         pressedRect = null
         repeating = false
         withdrawClear()
+        closeRuler(cancelled = true)
         keyPopup?.dismissAlt()
         keyPopup?.dismissPreview()
         invalidate()
@@ -1694,6 +1798,8 @@ class KeyboardView : View {
         private const val SPACE_MIC_ALPHA = 0xA6
         private const val MARK_SP = 24f
         private const val LOW_MARK_SP = 18f
+        private const val BRUSH_MS = 350L
+        private const val CLEAR_SLIDE_DP = 40f
         private const val LOW_MARKS = "，。、"
         private const val ASCII_END = 128
         private const val NINE_ONE_MARKS = ",.?!"

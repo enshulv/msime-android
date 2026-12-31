@@ -9,6 +9,7 @@ import android.os.Looper
 import android.view.MotionEvent
 import android.view.View
 import app.msime.android.data.GlyphFilter
+import app.msime.android.engine.enterMode
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayouts
 import app.msime.android.keyboard.KeyboardView
@@ -17,6 +18,7 @@ import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -69,11 +71,26 @@ class HeldFeelServiceTest {
     }
 
     @Test
-    fun holdingDeleteWhileSpellingStopsWhenTheSpellingIsGone() {
+    fun holdingDeleteOnASpellingWaitsForTheFingerToSlide() {
         val harness = ServiceHarness()
         harness.writeAWord()
         val written = harness.screen
         harness.type("zhongguo")
+
+        harness.hold(KeyAction.Delete, LONG_ENOUGH)
+
+        assertEquals("zhongguo", harness.engine.raw())
+        assertEquals(written + "zhong'guo", harness.screen)
+    }
+
+    @Test
+    fun holdingDeleteInAQuickModeStopsWhenWhatWasTypedIsGone() {
+        val harness = ServiceHarness()
+        harness.writeAWord()
+        val written = harness.screen
+        assertTrue(harness.engine.enterMode('V'))
+        harness.type("12")
+        assertNotEquals("", harness.engine.raw())
 
         harness.hold(KeyAction.Delete, LONG_ENOUGH)
 
