@@ -45,14 +45,18 @@ class SubtractionTest {
 
     @Test
     fun theSettingsHomeListsThePagesByHowOftenTheyAreNeeded() {
-        val names = context.resources.getStringArray(R.array.setting_pages).toSet()
-
-        val listed = shown(Intent(context, SettingsActivity::class.java)).filter { it in names }
-
-        assertEquals(
-            listOf("打字", "键盘", "外观", "候选与实用功能", "词库与数据", "语音", "联网与翻译", "外接键盘与快捷键", "关于与反馈"),
-            listed
+        val pages = listOf(
+            "输入", "输入", "辅助码", "整句与云候选", "翻译与英文候选", "快捷键", "词库",
+            "个性化", "外观", "皮肤", "工具栏",
+            "工具", "语音输入", "屏幕键盘", "手写识别板", "实用功能",
+            "数据", "统计", "数据同步",
+            "支持", "帮助", "关于", "反馈",
+            "其他", "高级"
         )
+
+        val listed = shown(Intent(context, SettingsActivity::class.java)).filter { it in pages }
+
+        assertEquals(pages, listed)
     }
 
     @Test

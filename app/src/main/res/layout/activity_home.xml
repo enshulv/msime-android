@@ -190,7 +190,7 @@
                         android:contentDescription="@null"
                         android:alpha="0.8"
                         android:src="@drawable/ic_design_frond"
-                        android:tint="?attr/colorOnTertiaryContainer" />
+                        app:tint="?attr/colorOnTertiaryContainer" />
                 </LinearLayout>
 
                 <LinearLayout

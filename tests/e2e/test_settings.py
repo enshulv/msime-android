@@ -136,6 +136,12 @@ class SettingsPage(unittest.TestCase):
     def test_the_switch_in_the_row_of_the_setting_is_the_one_tapped(self):
         self.assertEqual(["950 350"], [c[-7:] for c in self.toggle(flipping("true")) if "tap" in c])
 
+    def test_a_switch_of_either_class_name_is_found_in_its_row(self):
+        for kind in ("Switch", "CompoundButton"):
+            phone = flipping("true", shows=screen(
+                node("TextView", 330, 370, "记录剪贴板历史"), node(kind, 300, 400)))
+            self.assertEqual(["950 350"], [c[-7:] for c in self.toggle(phone) if "tap" in c], kind)
+
     def test_a_tap_that_stored_nothing_fails(self):
         with self.assertRaises(driver.Failure) as raised:
             self.toggle(Phone(stored="true"))
@@ -146,6 +152,30 @@ class SettingsPage(unittest.TestCase):
         with self.assertRaises(driver.Failure):
             self.toggle(phone)
         self.assertFalse([c for c in phone.commands if c.startswith("input tap")])
+
+
+class UnderTheKeyboardPreview(unittest.TestCase):
+    def test_a_row_behind_the_preview_is_brought_out_from_under_it_before_it_is_used(self):
+        def page(top):
+            return screen(
+                node("FrameLayout", 100, 2000),
+                node("TextView", top, top + 50, "输入框里的拼音"),
+                f'<node package="{driver.PACKAGE}" class="android.widget.FrameLayout" text="" '
+                'content-desc="键盘预览" bounds="[0,100][500,900]" />')
+        phone = Phone(shows=page(400))
+        shell = phone.shell
+
+        def scrolled(command, data=None, check=True):
+            if command.startswith("input swipe"):
+                phone.shows = page(1200)
+            return shell(command, data, check)
+        phone.shell = scrolled
+        with tempfile.TemporaryDirectory() as directory:
+            found = session(phone, directory).scroll_to("输入框里的拼音")
+        self.assertEqual("[0,1200][500,1250]", found.get("bounds"))
+        swipe = next(c for c in phone.commands if c.startswith("input swipe")).split()
+        self.assertGreater(int(swipe[3]), 900)
+        self.assertGreater(int(swipe[5]), int(swipe[3]))
 
 
 class Adbd:

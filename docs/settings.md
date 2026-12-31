@@ -68,6 +68,7 @@
 | `android.expanded_grid_columns` | 4 | 3 到 6 | 展开候选列数 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.full_width` | 关 |  | 全角字符 | [text-output](features/text-output.md) |
 | `android.fuzzy_rules` | 0 | 0 到 2047 | 模糊音 | [japanese](features/japanese.md) |
+| `android.fuzzy_rules_remembered` | 0 | 0 到 2047 | 关掉前的模糊音规则 | [quanpin](features/quanpin.md) |
 | `android.grid_helpcode` | 关 |  | 九宫格辅助码 | [nine-key](features/nine-key.md) |
 | `android.handwriting_enabled` | 开 |  | 手写输入 | [handwriting](features/handwriting.md) |
 | `android.handwriting_language` | zh-Hans | zh-Hans, en | 手写识别语言 | [handwriting](features/handwriting.md) |
@@ -80,7 +81,7 @@
 | `android.keep_uppercase` | 关 |  | 大写锁定保持 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.key_border` | 开 |  | 按键边框 | [android-shell](features/android-shell.md) |
 | `android.key_border_stroke` | 关 |  | 按键描边 | [android-shell](features/android-shell.md) |
-| `android.key_corner_hints` | 开 |  | 键面显示符号 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `android.key_corner_hints` | 关 |  | 键面显示符号 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.key_grid` | nine | nine, fourteen, eighteen | 格键盘布局 |  |
 | `android.key_h_margin` | 0 | -2 到 12 | 按键左右间距 | [android-shell](features/android-shell.md) |
 | `android.key_radius` | 6 | 0 到 24 | 按键圆角 | [android-shell](features/android-shell.md) |
@@ -106,10 +107,10 @@
 | `android.sound_volume` | 0 | 0 到 100 | 按键音量 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.space_swipe_cursor` | 开 |  | 空格滑动移动光标 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.swipe_symbol_direction` | down | off, down, up | 字母键滑动符号 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
-| `android.symbol_number_keys` | combined | separate, combined | 符号和数字键 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `android.symbol_number_keys` | separate | separate, combined | 符号和数字键 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.theme_auto` | 开 |  | 跟随壁纸取色 | [android-shell](features/android-shell.md) |
 | `android.theme_seed` | -13735089 | -2147483648 到 2147483647 | 手选主题色 | [android-shell](features/android-shell.md) |
-| `android.toolbar_items` | settings, clipboard | settings, trad, clipboard, emoji, phrases, symbols, punct, width, one_handed, dictionary, hide, ai, keyboard, resize | 工具栏项 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `android.toolbar_items` | clipboard, emoji, phrases, trad | settings, trad, clipboard, emoji, phrases, symbols, punct, width, one_handed, dictionary, hide, ai, keyboard, resize | 工具栏项 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.uppercase_literal` | 开 |  | 大写开头原样输入 | [local-modes](features/local-modes.md) |
 | `android.vibrate_amplitude` | 0 | 0 到 255 | 震动强度 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.vibrate_long_ms` | 0 | 0 到 100 | 长按震动时长 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |

@@ -52,7 +52,7 @@ class ToolbarServiceTest {
 
     @Test
     fun theShippedToolbarStartsWithEmojiAndEndsWithMoreAndTheMicrophone() {
-        val shipped = listOf("表情", "设置", "剪贴板", "功能菜单", "语音输入")
+        val shipped = listOf("表情", "剪贴板", "常用语", "简繁，简体", "功能菜单", "语音输入")
         assertEquals(shipped, ServiceHarness().buttons())
     }
 

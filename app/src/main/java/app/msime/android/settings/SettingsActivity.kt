@@ -29,6 +29,7 @@ import app.msime.android.home.ClipboardSwitch
 import app.msime.android.home.HomeActivity
 import app.msime.android.home.KeySoundChooser
 import app.msime.android.home.SetupStatus
+import app.msime.android.home.UpgradeNotices
 import app.msime.android.home.VoiceCheckActivity
 import app.msime.android.home.VoiceReadiness
 import app.msime.android.home.openKeyboardList
@@ -62,6 +63,8 @@ import app.msime.android.theme.FontImport
 import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
+import app.msime.android.theme.announceAsButton
+import app.msime.android.theme.announceAsChoice
 import app.msime.android.theme.designChip
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.chip.Chip
@@ -85,6 +88,7 @@ class SettingsActivity : RestylingActivity() {
     private var searchClear: View? = null
     private var heroPlace: (() -> Unit)? = null
     private var design: DesignPage? = null
+    private var upgrade: UpgradeNotices? = null
     private val prerequisites by lazy { Prerequisites(this) }
     private val prompts by lazy { ConsentPrompts(this, decorate = display::apply) }
 
@@ -167,11 +171,17 @@ class SettingsActivity : RestylingActivity() {
         super.onResume()
         prompts.refresh()
         status?.refresh()
+        upgrade?.refresh()
         rows?.refresh()
         voice?.render()
         preview?.show(emptyMap())
         keySounds?.refresh()
         searchAgain?.invoke()
+    }
+
+    override fun onPause() {
+        upgrade?.stop()
+        super.onPause()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -245,6 +255,9 @@ class SettingsActivity : RestylingActivity() {
         slot.orientation = LinearLayout.VERTICAL
         content.addView(slot)
         status = SetupStatus(this, slot, display::apply).also { it.refresh() }
+        val notices = UpgradeNotices(this, display::apply)
+        upgrade = notices
+        content.addView(notices.top)
         prompts.addRows(content)
         val field = EditText(this)
         field.id = R.id.settings_search
@@ -254,6 +267,7 @@ class SettingsActivity : RestylingActivity() {
         val list = LinearLayout(this)
         list.orientation = LinearLayout.VERTICAL
         content.addView(list)
+        content.addView(notices.bottom)
         showCategories(list)
         fun fill() {
             list.removeAllViews()
@@ -261,6 +275,7 @@ class SettingsActivity : RestylingActivity() {
             val query = if (finds(typed)) typed else withoutComposing(field.text)
             val blank = query.isBlank()
             if (blank) showCategories(list) else showResults(list, query)
+            notices.bottom.visibility = if (blank) View.VISIBLE else View.GONE
             searchClear?.visibility = if (field.text.isNullOrEmpty()) View.GONE else View.VISIBLE
             fab?.visibility = if (field.text.isNullOrEmpty()) View.VISIBLE else View.GONE
             display.apply(list)
@@ -427,6 +442,7 @@ class SettingsActivity : RestylingActivity() {
         button.isClickable = true
         button.isFocusable = true
         button.contentDescription = label.text
+        button.announceAsButton()
         button.setOnClickListener { startActivity(Intent(this, HomeActivity::class.java)) }
         root.addView(button)
         fab = button
@@ -477,8 +493,11 @@ class SettingsActivity : RestylingActivity() {
     }
 
     private fun pageForItem(item: SearchItem, externalByAnchor: Map<String, ExternalEntry>): DesignPage? =
-        if (item.anchor in externalByAnchor) DesignPages.pageOfExternal(item.anchor)
-        else DesignPages.pageOfKey(item.anchor)
+        if (item.anchor in externalByAnchor) {
+            DesignPages.pageOfExternal(item.anchor)
+        } else {
+            DesignPages.pageOfKey(item.anchor)
+        }
 
     private fun showResults(list: LinearLayout, query: String) {
         val found = matches(query)
@@ -496,8 +515,10 @@ class SettingsActivity : RestylingActivity() {
         for ((page, items) in grouped) {
             val header = DesignRows.hitHeader(this, page.iconRes, getString(page.titleRes)) { openDesign(page) }
             val card = Ui.card(this)
-            if (!first) card.layoutParams = (card.layoutParams as LinearLayout.LayoutParams).apply {
-                topMargin = Ui.dp(this@SettingsActivity, 12f)
+            if (!first) {
+                card.layoutParams = (card.layoutParams as LinearLayout.LayoutParams).apply {
+                    topMargin = Ui.dp(this@SettingsActivity, 12f)
+                }
             }
             first = false
             val inner = card.getChildAt(0) as LinearLayout
@@ -748,9 +769,9 @@ class SettingsActivity : RestylingActivity() {
         fun stored(key: String): Any = StoredSettings.read(SettingsStore(this).raw(), entries.getValue(key))
         fun choice(key: String): SettingControl.Choice = entries.getValue(key).control as SettingControl.Choice
         fun japanese(): Boolean = stored(SettingKeys.InputMode.KEY) == true
-        fun schemaIndex(): Int =
-            choice(SettingKeys.InputSchema.KEY).values.indexOf(stored(SettingKeys.InputSchema.KEY))
-                .coerceAtLeast(0)
+        fun sought(vararg keys: String): Boolean = anchor in keys
+        fun schemaIndex(): Int = choice(SettingKeys.InputSchema.KEY).values.indexOf(stored(SettingKeys.InputSchema.KEY))
+            .coerceAtLeast(0)
         var target: View? = null
         fun addSetting(card: LinearLayout, key: String): View {
             val view = rows.add(card, entries.getValue(key))
@@ -850,6 +871,8 @@ class SettingsActivity : RestylingActivity() {
                 cell.setPadding(Ui.dp(this, 4f), Ui.dp(this, 10f), Ui.dp(this, 4f), Ui.dp(this, 10f))
                 cell.isClickable = true
                 cell.isFocusable = true
+                cell.isSelected = selected
+                cell.announceAsChoice()
                 val shape = if (selected) {
                     Design.rounded(this, colors.primaryContainer, 14f)
                 } else {
@@ -870,8 +893,11 @@ class SettingsActivity : RestylingActivity() {
                 sample.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
                 sample.typeface = Ui.regular(this)
                 sample.setTextColor(
-                    if (selected) ColorUtils.setAlphaComponent(colors.onPrimaryContainer, 204)
-                    else colors.onSurfaceVariant
+                    if (selected) {
+                        ColorUtils.setAlphaComponent(colors.onPrimaryContainer, 204)
+                    } else {
+                        colors.onSurfaceVariant
+                    }
                 )
                 sample.includeFontPadding = false
                 sample.gravity = Gravity.CENTER_HORIZONTAL
@@ -901,14 +927,16 @@ class SettingsActivity : RestylingActivity() {
         }
         fun fillChips() {
             chipGroup.removeAllViews()
-            val key = when (schemaIndex()) {
+            val shown = if (sought(SettingKeys.InputShuangpinSchema.KEY)) 1 else schemaIndex()
+            val key = when (shown) {
                 1 -> SettingKeys.InputShuangpinSchema.KEY
                 0 -> SettingKeys.AndroidKeyboardType.KEY
                 else -> return
             }
             val targetEntry = entries.getValue(key)
             val control = choice(key)
-            val current = stored(key)
+            val custom = if (shown == 1) customLayoutName() else null
+            val current = if (custom == null) stored(key) else null
             for (index in control.values.indices) {
                 var chipRef: Chip? = null
                 val chip = designChip(this, control.labels[index], control.values[index] == current) { checked ->
@@ -921,14 +949,21 @@ class SettingsActivity : RestylingActivity() {
                 chipRef = chip
                 chipGroup.addView(chip)
             }
+            if (custom != null) {
+                var chipRef: Chip? = null
+                val chip = designChip(this, custom, true) { checked -> if (!checked) chipRef?.isChecked = true }
+                chipRef = chip
+                chipGroup.addView(chip)
+            }
         }
         var lastSchemeSignature: String? = null
         fun refreshSchemes() {
             val signature = "${japanese()}|${schemaIndex()}|${stored(SettingKeys.InputShuangpinSchema.KEY)}|" +
-                "${stored(SettingKeys.AndroidKeyboardType.KEY)}"
+                "${stored(SettingKeys.AndroidKeyboardType.KEY)}|${customLayoutName()}"
             if (signature == lastSchemeSignature) return
             lastSchemeSignature = signature
-            schemes.visibility = if (japanese()) View.GONE else View.VISIBLE
+            val asked = sought(SettingKeys.InputSchema.KEY, SettingKeys.InputShuangpinSchema.KEY)
+            schemes.visibility = if (japanese() && !asked) View.GONE else View.VISIBLE
             fillSchemes()
             fillChips()
         }
@@ -937,21 +972,32 @@ class SettingsActivity : RestylingActivity() {
             refreshSchemes()
         }
 
+        external.firstOrNull { it.item.anchor == DesignPages.SHUANGPIN_LAYOUTS }?.let { entry ->
+            val layouts = externalRow(top, entry)
+            if (entry.item.anchor == anchor) target = layouts
+            collapsing.add {
+                val usable = !japanese() && schemaIndex() == 1
+                layouts.visibility = if (usable || sought(entry.item.anchor)) View.VISIBLE else View.GONE
+            }
+        }
+
+        val wubiKeys = arrayOf(
+            SettingKeys.InputWubiSchema.KEY,
+            SettingKeys.InputWubiMixedPinyin.KEY,
+            SettingKeys.InputWubiCodeHint.KEY,
+            SettingKeys.InputWubiZMode.KEY,
+            SettingKeys.InputWubiFourCodeAutoCommit.KEY,
+            SettingKeys.InputWubiFifthCodeTopCommit.KEY,
+            SettingKeys.FrequencyAdjustmentWubiMode.KEY
+        )
+        val wubiTables = "app.msime.android.home.WubiTablesActivity"
         val wubiCard = addDesignSection(
             R.string.design_section_wubi,
             collapsing,
-            { !japanese() && schemaIndex() == 2 }
+            { (!japanese() && schemaIndex() == 2) || sought(*wubiKeys, wubiTables) }
         ) { card ->
-            for (key in listOf(
-                SettingKeys.InputWubiSchema.KEY,
-                SettingKeys.InputWubiMixedPinyin.KEY,
-                SettingKeys.InputWubiCodeHint.KEY,
-                SettingKeys.InputWubiZMode.KEY,
-                SettingKeys.InputWubiFourCodeAutoCommit.KEY,
-                SettingKeys.InputWubiFifthCodeTopCommit.KEY,
-                SettingKeys.FrequencyAdjustmentWubiMode.KEY
-            )) addSetting(card, key)
-            addExternal(card, "app.msime.android.home.WubiTablesActivity")
+            for (key in wubiKeys) addSetting(card, key)
+            addExternal(card, wubiTables)
         }
         wubiCard.tag = "wubi"
 
@@ -996,7 +1042,9 @@ class SettingsActivity : RestylingActivity() {
                 SettingKeys.FrequencyAdjustmentTriggerCount.KEY,
                 SettingKeys.FrequencyAdjustmentLinearStep.KEY,
                 SettingKeys.AndroidLearning.KEY
-            )) addSetting(card, key)
+            )) {
+                addSetting(card, key)
+            }
         }
 
         addDesignSection(R.string.design_section_candidates, collapsing, { true }) { card ->
@@ -1005,7 +1053,9 @@ class SettingsActivity : RestylingActivity() {
             addSetting(card, SettingKeys.AndroidJianpin.KEY)
             val preedit = addSetting(card, SettingKeys.InputShuangpinPreeditMode.KEY)
             collapsing.add {
-                preedit.visibility = if (schemaIndex() == 1 && !japanese()) View.VISIBLE else View.GONE
+                val usable = schemaIndex() == 1 && !japanese()
+                val asked = sought(SettingKeys.InputShuangpinPreeditMode.KEY)
+                preedit.visibility = if (usable || asked) View.VISIBLE else View.GONE
             }
         }
 
@@ -1019,7 +1069,9 @@ class SettingsActivity : RestylingActivity() {
                 SettingKeys.AndroidFullWidth.KEY,
                 SettingKeys.InputEnumerationCommaSlash.KEY,
                 SettingKeys.InputEnumerationCommaBackslash.KEY
-            )) addSetting(card, key)
+            )) {
+                addSetting(card, key)
+            }
         }
 
         addDesignSection(R.string.design_section_smart_punctuation, collapsing, { true }) { card ->
@@ -1029,7 +1081,9 @@ class SettingsActivity : RestylingActivity() {
                 SettingKeys.InputSmartPunctuationRepeatToChinese.KEY,
                 SettingKeys.InputSmartPunctuationDirectDigit.KEY,
                 SettingKeys.InputSmartPunctuationDirectLetter.KEY
-            )) addSetting(card, key)
+            )) {
+                addSetting(card, key)
+            }
         }
 
         addDesignSection(R.string.design_section_default_state, collapsing, { true }) { card ->
@@ -1037,19 +1091,27 @@ class SettingsActivity : RestylingActivity() {
                 SettingKeys.InputDefaultImeMode.KEY,
                 SettingKeys.InputImeModeScope.KEY,
                 SettingKeys.InputCharacterSet.KEY
-            )) addSetting(card, key)
+            )) {
+                addSetting(card, key)
+            }
         }
 
-        addDesignSection(R.string.design_section_japanese, collapsing, { japanese() }) { card ->
-            for (key in listOf(
-                SettingKeys.InputJapaneseSchema.KEY,
-                SettingKeys.InputJapaneseEditByKana.KEY,
-                SettingKeys.InputJapaneseCandidateStyle.KEY,
-                SettingKeys.InputJapaneseInlineStyle.KEY,
-                SettingKeys.InputJapaneseDictionaryHinted.KEY,
-                SettingKeys.FrequencyAdjustmentJapaneseMode.KEY
-            )) addSetting(card, key)
-            addExternal(card, "app.msime.android.home.JapaneseDictionaryEntry")
+        val japaneseKeys = arrayOf(
+            SettingKeys.InputJapaneseSchema.KEY,
+            SettingKeys.InputJapaneseEditByKana.KEY,
+            SettingKeys.InputJapaneseCandidateStyle.KEY,
+            SettingKeys.InputJapaneseInlineStyle.KEY,
+            SettingKeys.InputJapaneseDictionaryHinted.KEY,
+            SettingKeys.FrequencyAdjustmentJapaneseMode.KEY
+        )
+        val japaneseDictionary = "app.msime.android.home.JapaneseDictionaryEntry"
+        addDesignSection(
+            R.string.design_section_japanese,
+            collapsing,
+            { japanese() || sought(*japaneseKeys, japaneseDictionary) }
+        ) { card ->
+            for (key in japaneseKeys) addSetting(card, key)
+            addExternal(card, japaneseDictionary)
         }
 
         if (anchor == SettingKeys.InputSchema.KEY || anchor == SettingKeys.InputShuangpinSchema.KEY) {
@@ -1113,7 +1175,17 @@ class SettingsActivity : RestylingActivity() {
         val top = topOuter.getChildAt(0) as LinearLayout
         val switch = Ui.switchView(this)
         val switchListener = CompoundButton.OnCheckedChangeListener { _, on ->
-            rows.change(entry, if (on) DEFAULT_FUZZY_RULES else 0)
+            val store = SettingsStore(this)
+            if (on) {
+                val remembered = store.read(SettingKeys.AndroidFuzzyRulesRemembered)
+                rows.change(entry, if (remembered != 0) remembered else DEFAULT_FUZZY_RULES)
+            } else {
+                store.setInt(
+                    SettingKeys.AndroidFuzzyRulesRemembered.STORAGE,
+                    StoredSettings.read(store.raw(), entry) as Int
+                )
+                rows.change(entry, 0)
+            }
         }
         switch.isChecked = (StoredSettings.read(SettingsStore(this).raw(), entry) as Int) != 0
         switch.setOnCheckedChangeListener(switchListener)
@@ -1321,7 +1393,9 @@ class SettingsActivity : RestylingActivity() {
             val offset = android.graphics.Rect()
             view.getDrawingRect(offset)
             scroll.offsetDescendantRectToMyCoords(view, offset)
-            scroll.smoothScrollTo(0, offset.top)
+            var top = offset.top
+            if (heroPlace != null) top -= findViewById<View>(R.id.settings_preview).height + Ui.dp(this, 16f)
+            scroll.smoothScrollTo(0, top)
         }
     }
 
