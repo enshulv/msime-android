@@ -136,6 +136,12 @@ class SettingsPage(unittest.TestCase):
     def test_the_switch_in_the_row_of_the_setting_is_the_one_tapped(self):
         self.assertEqual(["950 350"], [c[-7:] for c in self.toggle(flipping("true")) if "tap" in c])
 
+    def test_a_switch_of_either_class_name_is_found_in_its_row(self):
+        for kind in ("Switch", "CompoundButton"):
+            phone = flipping("true", shows=screen(
+                node("TextView", 330, 370, "记录剪贴板历史"), node(kind, 300, 400)))
+            self.assertEqual(["950 350"], [c[-7:] for c in self.toggle(phone) if "tap" in c], kind)
+
     def test_a_tap_that_stored_nothing_fails(self):
         with self.assertRaises(driver.Failure) as raised:
             self.toggle(Phone(stored="true"))

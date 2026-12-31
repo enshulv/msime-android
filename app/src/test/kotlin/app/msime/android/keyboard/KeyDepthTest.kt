@@ -22,6 +22,7 @@ import app.msime.android.skin.SkinLibrary
 import app.msime.android.theme.ThemeManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -31,6 +32,13 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h800dp-mdpi")
 class KeyDepthTest {
+    @Before
+    fun theFunctionRowHasSeparateSymbolAndNumberKeys() {
+        SettingsStore(
+            RuntimeEnvironment.getApplication()
+        ).raw().edit().putString(SettingKeys.AndroidSymbolNumberKeys.STORAGE, "separate").commit()
+    }
+
     private val context get() = RuntimeEnvironment.getApplication()
 
     private class Drawn(val colour: Int, val rect: RectF, val radius: Float)

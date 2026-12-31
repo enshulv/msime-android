@@ -41,27 +41,27 @@ class KeyCornerHintsTest {
         return drawn
     }
 
-    private fun hide() {
-        SettingsStore(context).setBool(SettingKeys.AndroidKeyCornerHints.STORAGE, false)
+    private fun show() {
+        SettingsStore(context).setBool(SettingKeys.AndroidKeyCornerHints.STORAGE, true)
     }
 
     private fun digits(layout: KeyboardLayout) = texts(layout).filter { it.length == 1 && it[0].isDigit() }
 
     @Test
-    fun letterKeysCarryTheirSymbolsByDefaultAndHideWhenAsked() {
-        assertEquals(10, digits(KeyboardLayout.QWERTY).size)
+    fun letterKeysCarryNoSymbolUntilAsked() {
+        assertEquals(emptyList<String>(), digits(KeyboardLayout.QWERTY))
         assertTrue("q" in texts(KeyboardLayout.QWERTY))
 
-        hide()
+        show()
 
-        assertEquals(emptyList<String>(), digits(KeyboardLayout.QWERTY))
+        assertEquals(10, digits(KeyboardLayout.QWERTY).size)
     }
 
     @Test
     fun theNineKeyKeepsItsNumbers() {
         val before = texts(KeyboardLayout.NINE_KEY)
 
-        hide()
+        show()
 
         assertEquals(before, texts(KeyboardLayout.NINE_KEY))
         assertTrue("$before", "2" in before && "9" in before)

@@ -17,11 +17,14 @@ import app.msime.android.keyboard.KeyboardView
 import app.msime.android.panels.KeyboardPanel
 import app.msime.android.panels.PanelTab
 import app.msime.android.privacy.RecordPermit
+import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.SettingsStore
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -29,6 +32,8 @@ import org.robolectric.annotation.Config
 class SymbolPageKeysTest {
     private val activity = Robolectric.buildActivity(android.app.Activity::class.java).setup().get()
     private val calls = mutableListOf<String>()
+    private val separateKeys = SettingsStore(RuntimeEnvironment.getApplication()).raw()
+        .edit().putString(SettingKeys.AndroidSymbolNumberKeys.STORAGE, "separate").commit()
 
     private val letters = KeyboardView(activity).apply {
         setLayout(KeyboardLayout.QWERTY)

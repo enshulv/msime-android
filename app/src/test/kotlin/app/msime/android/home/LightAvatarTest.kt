@@ -2,6 +2,8 @@ package app.msime.android.home
 
 import android.content.Context
 import android.graphics.Color
+import android.view.ContextThemeWrapper
+import app.msime.android.R
 import app.msime.android.theme.Design
 import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
@@ -14,7 +16,7 @@ import org.robolectric.RuntimeEnvironment
 class LightAvatarTest {
     @Test
     fun lightAvatarDrawsLogoOnWhitePlate() {
-        val context = RuntimeEnvironment.getApplication()
+        val context = ContextThemeWrapper(RuntimeEnvironment.getApplication(), R.style.Theme_Msime)
         val avatar = LightAvatar(context, Design.colors(context))
         assertEquals(Color.WHITE, avatar.plateColor)
         val expected = (36f * context.resources.displayMetrics.density).roundToInt()
