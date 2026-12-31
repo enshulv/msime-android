@@ -62,4 +62,20 @@ class ToolbarPinnedTest {
         assertEquals(3, toolbar.childCount)
         assertEquals(pinned, toolbar.getChildAt(2))
     }
+
+    @Test
+    fun takingThePinnedAndFlaggedButtonsAwayLeavesNeitherBehind() {
+        val toolbar = ToolbarView(context)
+        val pinned = ImageButton(context)
+        val flagged = ImageButton(context)
+        toolbar.show(listOf(ToolbarTool.WIDTH), 0xFF000000.toInt(), ToolStates())
+        toolbar.pin(pinned)
+        toolbar.flag(flagged)
+        toolbar.pin(null)
+        toolbar.flag(null)
+
+        assertEquals(3, toolbar.childCount)
+        assertEquals(null, pinned.parent)
+        assertEquals(null, flagged.parent)
+    }
 }

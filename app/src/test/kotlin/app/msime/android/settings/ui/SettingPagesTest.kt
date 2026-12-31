@@ -16,6 +16,7 @@ import app.msime.android.settings.SettingPage
 import app.msime.android.settings.SettingsActivity
 import app.msime.android.settings.SettingsStore
 import com.google.android.material.appbar.MaterialToolbar
+import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -80,6 +81,21 @@ class SettingPagesTest {
     private fun everySettingApplies() {
         SettingsStore(app).setInt(SettingKeys.InputSchema.STORAGE, WUBI)
         SettingsStore(app).setInt(SettingKeys.FrequencyAdjustmentMode.STORAGE, LINEAR)
+    }
+
+    @Test
+    @Config(qualifiers = "zh-rCN-w411dp-h891dp-420dpi")
+    fun aRowOpenedOnThePageWithThePreviewIsNotHiddenBehindIt() {
+        val key = SettingKeys.AppearanceTsfPreeditStyle.KEY
+        val screen = open(SettingPage.APPEARANCE, key)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        fun top(view: View) = IntArray(2).also(view::getLocationInWindow)[1]
+        val preview = screen.findViewById<View>(R.id.settings_preview)
+
+        val row = top(screen.holder(key))
+
+        assertTrue("$row ${top(preview) + preview.height}", row >= top(preview) + preview.height)
+        assertTrue("$row", row < screen.window.decorView.height)
     }
 
     @Test

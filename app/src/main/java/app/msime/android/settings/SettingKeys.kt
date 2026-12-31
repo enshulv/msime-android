@@ -356,6 +356,14 @@ object SettingKeys {
         const val MAX = 2047
     }
 
+    object AndroidFuzzyRulesRemembered : IntSetting("android.fuzzy_rules_remembered", 0) {
+        const val KEY = "android.fuzzy_rules_remembered"
+        const val STORAGE = "android.fuzzy_rules_remembered"
+        const val DEFAULT = 0
+        const val MIN = 0
+        const val MAX = 2047
+    }
+
     object AndroidGridHelpcode : BooleanSetting("opt_grid_helpcode", false) {
         const val KEY = "android.grid_helpcode"
         const val STORAGE = "opt_grid_helpcode"
@@ -465,10 +473,10 @@ object SettingKeys {
         const val DEFAULT = false
     }
 
-    object AndroidKeyCornerHints : BooleanSetting("android.key_corner_hints", true) {
+    object AndroidKeyCornerHints : BooleanSetting("android.key_corner_hints", false) {
         const val KEY = "android.key_corner_hints"
         const val STORAGE = "android.key_corner_hints"
-        const val DEFAULT = true
+        const val DEFAULT = false
     }
 
     object AndroidKeyGrid : IntSetting("", 0) {
@@ -748,10 +756,10 @@ object SettingKeys {
     }
 
     object AndroidSymbolNumberKeys :
-        ChoiceSetting("android.symbol_number_keys", "combined", listOf("separate", "combined")) {
+        ChoiceSetting("android.symbol_number_keys", "separate", listOf("separate", "combined")) {
         const val KEY = "android.symbol_number_keys"
         const val STORAGE = "android.symbol_number_keys"
-        const val DEFAULT = "combined"
+        const val DEFAULT = "separate"
         val VALUES =
             listOf(
                 "separate",
@@ -780,8 +788,10 @@ object SettingKeys {
         const val MIGRATED_FROM = "android.toolbar_items"
         val DEFAULT =
             listOf(
-                "settings",
-                "clipboard"
+                "clipboard",
+                "emoji",
+                "phrases",
+                "trad"
             )
         const val SEPARATOR = ","
         val ITEMS =
