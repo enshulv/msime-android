@@ -14,6 +14,7 @@ import android.view.Gravity
 import android.view.animation.PathInterpolator
 import android.widget.CompoundButton
 import android.widget.LinearLayout
+import android.widget.Switch
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
@@ -38,6 +39,8 @@ class DesignSwitch @JvmOverloads constructor(context: Context, attrs: AttributeS
         setWillNotDraw(false)
         buttonDrawable = null
     }
+
+    override fun getAccessibilityClassName(): CharSequence = Switch::class.java.name
 
     override fun setChecked(checked: Boolean) {
         val changed = checked != isChecked

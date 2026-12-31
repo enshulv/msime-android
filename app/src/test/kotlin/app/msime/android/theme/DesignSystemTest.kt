@@ -122,6 +122,11 @@ class DesignComponentsTest {
     }
 
     @Test
+    fun aScreenReaderHearsTheDesignSwitchAsASwitch() {
+        assertEquals("android.widget.Switch", DesignSwitch(context).accessibilityClassName)
+    }
+
+    @Test
     fun aSectionHeaderIsThirteenSpMediumPrimary() {
         val header = Ui.sectionHeader(context, "分组")
         assertEquals(Ui.attrColor(context, MaterialR.attr.colorPrimary), header.currentTextColor)
