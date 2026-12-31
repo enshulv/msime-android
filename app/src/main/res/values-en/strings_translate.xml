@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="translate_close">Close translation</string>
+    <string name="translate_swap">Swap languages</string>
+    <string name="translate_clear">Clear</string>
+    <string name="translate_retry">Retry</string>
+    <string name="translate_hint">Type here to translate</string>
+    <string name="translate_from">From %1$s</string>
+    <string name="translate_to">To %1$s</string>
+    <string name="translate_source_title">Translate from</string>
+    <string name="translate_target_title">Translate to</string>
+    <string name="translate_auto">Detect language</string>
+    <string name="translate_detected">%1$s · detected</string>
+    <string name="translate_not_here">Translation is not available in this field</string>
+    <string name="translate_offer">What you type in the translate box is sent to %1$s (%2$s), and the translation goes into the text field.</string>
+    <string name="translate_offer_proxy">" Via proxy %1$s."</string>
+    <string name="translate_unready">%1$s is not set up yet. Add its key or address in Settings.</string>
+    <string name="translate_decline">No thanks</string>
+    <string name="translate_other">Change service</string>
+    <string name="translate_accept">Turn on</string>
+    <string name="translate_settings">Open settings</string>
+    <string name="language_zh">Chinese</string>
+    <string name="language_en">English</string>
+    <string name="language_ja">Japanese</string>
+    <string name="language_ko">Korean</string>
+    <string name="language_fr">French</string>
+    <string name="language_de">German</string>
+    <string name="language_es">Spanish</string>
+    <string name="language_ru">Russian</string>
+    <string name="language_it">Italian</string>
+    <string name="language_th">Thai</string>
+    <string name="language_vi">Vietnamese</string>
+    <string name="translate_by_bilibili">Bilibili</string>
+    <string name="translate_by_tencent">Tencent Translate</string>
+    <string name="translate_by_aliyun">Alibaba Translate</string>
+    <string name="translate_by_niutrans">NiuTrans</string>
+    <string name="translate_by_custom">Your custom service</string>
+    <string name="translate_by_ai">Your AI service</string>
+</resources>

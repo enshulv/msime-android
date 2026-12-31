@@ -130,7 +130,7 @@ session
 
 | 包 | 只有它能改的信息 | 说明 |
 |---|---|---|
-| `ime` | 中英日模式、当前面板、临时大写 | `InputController` 是状态机；`EditorGateway` 是唯一写编辑框的地方；接线见〈输入服务〉 |
+| `ime` | 中英日模式、当前面板、临时大写、翻译框的原文与译文 | `InputController` 是状态机；`EditorGateway` 是唯一写编辑框的地方，翻译框开着时由 `TranslateBox` 让它改写到框里；接线见〈输入服务〉 |
 | `engine` | 原生会话句柄和模型指针 | 唯一的 JNI 入口，只做转换；见〈原生指针与引擎选项〉 |
 | `settings` | 设置项的存储值；每项设置要满足什么才起作用（`SettingNeeds`） | 键名和默认值由契约生成，读设置传整个键（`read(SettingKeys.名字)`、`choose(SettingKeys.名字)`），键名与默认值分开手传过不了检查（写回或单取默认值不拦；默认值先存进别的变量或常量、用 import 别名省掉 `SettingKeys.`、经自写函数转手，这几种检查认不出，靠审查）；不引用页面，也不碰 `credentials`、`services`、`theme` |
 | `settings.ui` | 设置页的页面构件与表单状态 | 含设置页的 Activity；要读写密钥、发起连接测试时只从这里调 |

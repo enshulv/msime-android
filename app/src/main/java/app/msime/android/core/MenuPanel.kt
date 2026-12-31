@@ -199,13 +199,14 @@ class MenuPanel(context: Context) : LinearLayout(context) {
             card.gravity = Gravity.CENTER_VERTICAL
             card.setPadding(dp(14f), inset, dp(14f), inset)
             card.minimumHeight = cardHeight
-            card.background = rounded()
+            card.background = rounded().apply { if (item.chosen) setColor(colorAccent) }
+            card.isSelected = item.chosen
             card.isClickable = true
             card.isFocusable = true
 
             val title = TextView(context)
             title.text = item.title
-            title.setTextColor(colorText)
+            title.setTextColor(if (item.chosen) colorOnAccent else colorText)
             title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             title.typeface = medium
             title.isSingleLine = true

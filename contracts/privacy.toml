@@ -30,6 +30,11 @@ functions = ["importUserDictionary", "importQuickPhrases", "saveUserDictionary",
 why = "启动时导入旧词库与快捷短语、落盘已学到的内容、词库管理页的增删"
 
 [[exempt]]
+file = "ime/TranslateLanguages"
+functions = ["from", "to", "swap"]
+why = "翻译框选的两种语言，只写语言代号"
+
+[[exempt]]
 file = "ime/EngineStartup"
 functions = ["load"]
 why = "启动时装载词库、导入旧快捷短语"

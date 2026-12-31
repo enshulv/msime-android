@@ -8,15 +8,17 @@ import android.icu.text.BreakIterator
 import android.os.Build
 import android.text.InputType
 import android.view.KeyEvent
+import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
+import android.view.inputmethod.InputConnectionWrapper
 
 private const val SPELLING_SEPARATORS = "' "
 
 class EditorGateway(
-    private val connection: () -> InputConnection?,
-    private val info: () -> EditorInfo?,
+    private val appConnection: () -> InputConnection?,
+    private val appInfo: () -> EditorInfo?,
     private val onCommitted: (String) -> Unit = {}
 ) {
     private var composingLength = 0
@@ -27,6 +29,40 @@ class EditorGateway(
 
     var writes = 0
         private set
+
+    interface OwnField {
+        val view: View
+        val info: EditorInfo
+
+        fun act(): Boolean
+
+        fun pressed(event: KeyEvent): Boolean
+    }
+
+    private class Inside(val field: OwnField, app: () -> InputConnection?) {
+        val connection = object : InputConnectionWrapper(field.view.onCreateInputConnection(EditorInfo()), true) {
+            override fun performEditorAction(action: Int): Boolean =
+                field.act() || app()?.performEditorAction(action) == true
+
+            override fun sendKeyEvent(event: KeyEvent): Boolean =
+                field.pressed(event) || app()?.sendKeyEvent(event) == true
+        }
+    }
+
+    private var inside: Inside? = null
+
+    val ownField: Boolean get() = inside != null
+
+    val info: EditorInfo? get() = inside?.field?.info ?: appInfo()
+
+    fun moveInto(field: OwnField?) {
+        composingLength = 0
+        written = null
+        ahead = null
+        inside = field?.let { Inside(it, appConnection) }
+    }
+
+    private fun connection(): InputConnection? = inside?.connection ?: appConnection()
 
     class Taken(val before: String, val selected: String, val following: String)
 
@@ -47,7 +83,7 @@ class EditorGateway(
         get() = connection() != null
 
     val inputType: Int
-        get() = info()?.inputType ?: 0
+        get() = info?.inputType ?: 0
 
     val policy: TextPolicy
         get() = EditorTraits.textPolicy(inputType)
@@ -369,7 +405,7 @@ class EditorGateway(
     fun enter() {
         written = null
         val target = writing() ?: return
-        val action = EditorTraits.enterAction(info()?.imeOptions ?: EditorInfo.IME_ACTION_NONE)
+        val action = EditorTraits.enterAction(info?.imeOptions ?: EditorInfo.IME_ACTION_NONE)
         if (action != null) {
             target.performEditorAction(action)
         } else {

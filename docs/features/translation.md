@@ -1,11 +1,12 @@
-# 候选翻译
+# 翻译
 
-管辖代码：`app/src/main/java/app/msime/android/services/translation/`、`app/src/main/java/app/msime/android/ime/TranslationFeature.kt`、`app/src/main/java/app/msime/android/ime/TranslationCommit.kt`、`app/src/main/java/app/msime/android/ime/ShippedGlosses.kt`、`app/src/main/java/app/msime/android/data/CustomTranslations.kt`、`app/src/main/java/app/msime/android/home/TranslationFileActivity.kt`、`engine/src/capi/gloss.cpp`
+管辖代码：`app/src/main/java/app/msime/android/services/translation/`、`app/src/main/java/app/msime/android/ime/TranslationFeature.kt`、`app/src/main/java/app/msime/android/ime/TranslationCommit.kt`、`app/src/main/java/app/msime/android/ime/TranslateBox.kt`、`app/src/main/java/app/msime/android/panels/TranslateBoxView.kt`、`app/src/main/java/app/msime/android/ime/ShippedGlosses.kt`、`app/src/main/java/app/msime/android/data/CustomTranslations.kt`、`app/src/main/java/app/msime/android/home/TranslationFileActivity.kt`、`engine/src/capi/gloss.cpp`
 
 <!-- 不在本仓：show_pos single_sense -->
 <!-- 不在本仓：Response.TargetTextList -->
 
 在候选旁显示中文与外语互译：先查本机词库，查不到时可交给在线服务。
+整句翻译在工具栏的「翻译」里，边打边译，见第 16 节〈翻译框〉。
 超时、取消、代理、凭据、日志、敏感输入框见 [network.md](network.md)。
 自定义翻译文件的导入与管理见 [dictionary-management.md](dictionary-management.md)。
 
@@ -161,7 +162,7 @@
 ### 7.1 哔哩哔哩
 
 - 地址 `https://index-translate.bilibili.com/v1/chat/completions`，不需要凭据，不发鉴权头。
-- OpenAI 兼容请求体：`model`、一条 `user` 消息、`temperature` 0、`max_tokens` 128、`stream` false、`chat_template_kwargs = {"enable_thinking": false}`。
+- OpenAI 兼容请求体：`model`、一条 `user` 消息、`temperature` 0、`max_tokens` 128（原文超过 40 个字符时取字符数的 4 倍，至多 2048）、`stream` false、`chat_template_kwargs = {"enable_thinking": false}`。
 - 消息内容是一句中文指令，写明源语言和目标语言的中文名、要求只输出译文，空一行后接原词。
 - 模型 `Index-Translate-2B`、`Index-Translate-9B`、`Index-Translate-35B-A3B`；不认识的值按 2B。
 - 译文是 `choices[0].message.content` 去首尾空白。
@@ -268,6 +269,10 @@
 | `niutrans.app_id`、`apikey` | 机密 | 空 | | 小牛不发请求 |
 | `custom_translation.endpoint` | 文本 | 空 | | 自建不发请求 |
 | `custom_translation.api_key` | 机密 | 空 | | 不发鉴权头 |
+| `android.translate_box` | 布尔 | 关 | | 点「翻译」先显示说明，什么都不发 |
+| `android.translate_box_provider` | 枚举 | `bilibili` | 第 7 节各服务，没有 `none` | |
+| `android.translate_box_source` | 枚举 | `auto` | `auto` 与第 7 节语种代码 | |
+| `android.translate_box_target` | 枚举 | `en` | 第 7 节语种代码 | |
 | `bilibili_translate.model` | 枚举 | `Index-Translate-2B` | 第 7.1 节三项 | |
 
 默认服务改为 `none`：翻译开关本身是本机功能，打开它不应带出联网。Windows 的默认值让打开翻译即向哔哩哔哩发送候选词。
@@ -336,3 +341,66 @@ Windows 各服务段里的 `enabled` 布尔是旧配置兼容项，安卓不设�
 | 4 | 上屏译文与义项列表、长按项 | `ime`、`candidates` | 2 |
 | 5 | 在线公共部分：批次、缓存、退避 | `services/translation` | 2，network |
 | 6 | 各服务适配，一家一个改动 | `services/translation` | 5；AI 一项依赖 AI 设置 |
+
+## 16. 翻译框
+
+点工具栏的「翻译」，顶行上方展开翻译框；字打进翻译框，译文写进应用的输入框。交互照 Gboard 的「翻译」：选两种语言、打字、边打边看到译文、确认。
+
+### 打开与关闭
+
+1. 普通文字输入框里，点「翻译」展开两行：第一行是返回箭头、源语言、互换、目标语言；第二行是翻译框。候选条、工具栏和按键照旧在下面。横屏并成一行。
+2. 密码框、不留个性化记录的输入框、数字电话日期框、直接收按键的应用里点「翻译」，只提示「这个输入框里不能翻译」，不展开。
+3. 再点一次「翻译」、点返回箭头、按系统返回键，都是关闭。已经写进应用的译文留下，还没译的原文丢弃。
+4. 收起键盘、换到别的输入框也关闭，译文同样留下，等待中的请求取消。应用重新开始同一个输入框的输入、旋转屏幕时不关，原文还在。
+   - 网页常让几个输入框共用一个编号，所以重新开始时还要核对：输入框的编号、名字、提示语没变，光标前仍是已写的译文；还没写过译文时，光标前后的文字与先前一样。有一样对不上就关闭。
+   - 应用把消息发出去、清空了输入框，还没确认的原文不带进下一条。翻译框本来就空着时不关，可以接着打下一句。
+   - 打开、关闭翻译框时没说完的语音按换了输入框处理，识别结果不会写到另一边。
+5. 打开时应用里正在组的字先照切换输入法的规则收尾，再开始往翻译框里打。
+
+### 第一次用
+
+`android.translate_box` 关着，或没有当前去处的确认记录时，展开的不是翻译框，是一段说明：打的字会发给哪家服务、哪个地址，下面三个按钮「不用了」「换一家」「开启」。这时打字照旧进应用，不发任何请求。
+
+- 「开启」同时打开开关、记下确认，说明原地换成翻译框。
+- 「换一家」打开设置的翻译页。
+- 说明显示期间去处变了，按新去处重新显示，不记确认。确认记录与候选翻译分开：同意发候选词，不等于同意发整句。
+- 服务缺密钥、缺地址时，说明换成「还没填好」，只有「不用了」「去设置」。
+
+### 打字
+
+1. 翻译框开着时，键盘写的一切都进翻译框：候选上屏、标点、表情、粘贴、语音、删除、空格移光标、滑动删除。拼音直接显示在翻译框里，不另出预编辑标签。
+2. 只译已经上屏的字，正在组的拼音不译。英文状态下正在打的词一起译。
+3. 停下 400 毫秒后送出整段原文。译文带下划线写进应用，新译文整段换掉旧的；原文删空，译文也清空。一次回来的结果若已经不对应当前原文，丢弃。
+4. 点翻译框里的字可以移动光标。右端的叉清空原文和还没确认的译文。
+5. 回车键在翻译框有字时写「完成」：译文去掉下划线留在应用里，翻译框清空，接着打下一句。译文还没回来时按下，等它回来再确认；这时又打了字，确认作废。
+6. 翻译框不参加系统的拼写检查。空着时，回车和退格交给应用，与没开翻译时一样。
+7. 用户在应用里点到别处时，当前译文就地确认，翻译框清空，下一句从新位置写起。
+
+| 翻译框里 | 目标 | 应用里 |
+|---|---|---|
+| 打 `nihao`，还没选词 | 英语 | 没有变化 |
+| 选「你好」，停 400 毫秒 | 英语 | `Hello`，带下划线 |
+| 接着打「世界」 | 英语 | 整段换成 `Hello world` |
+| 按「完成」 | 英语 | `Hello world`，下划线去掉，翻译框空 |
+
+### 语言
+
+- 语种与第 7 节相同。点语言名，键盘区换成语种列表，当前的一项用主题色；返回回到按键。源语言多一项「自动检测」，是默认值。
+- 自动检测在本机按文字判断：有假名是日语，谚文是韩语，泰文是泰语，西里尔字母是俄语，汉字是中文，带越南语专用字母是越南语，其余拉丁字母算英语。认出来后写成「中文 · 自动」。法语、德语、西班牙语、意大利语与英语分不开，要自己选。
+- 原文语言与目标相同，或整段没有文字（只有数字、标点、表情）时，原样写进应用，不发请求；手选了源语言也一样。
+- 选的语言与另一边相同时，两边互换。
+- 互换：源语言是自动检测的，用认出的那种；还没认出时，目标是中文就用英语，否则用中文。已有译文时，译文换进翻译框当新的原文。
+- 两种语言记住，下次打开还是它们。
+
+### 失败
+
+- 请求期间翻译框右端转圈，应用里旧译文不动。
+- 失败、超时、断网时右端换成「重试」，点它或继续打字会再送一次。原文、已写进应用的译文和本地输入都不受影响。
+- 译文只在内存里记最近 32 段，关闭翻译框即清掉；不进译文缓存文件，不进日志。
+
+### 已知限制
+
+- 哔哩哔哩等服务没有流式返回，译文一次整段换。
+- 翻译框一段最多 1000 个字，超出的打不进去。
+- 有的应用收到文字会立刻改写自己的内容，译文下划线会消失；下一次写入前核对光标前的字，对得上就整段换掉，对不上就从光标处接着写，不删应用的字。
+- 两个都空着、编号与提示语也相同的输入框分不出来，在译文写出来之前从一个跳到另一个，译文会写进后一个。

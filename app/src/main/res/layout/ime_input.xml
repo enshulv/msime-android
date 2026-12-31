@@ -36,6 +36,12 @@
                 android:background="@color/kb_bg"
                 android:orientation="vertical">
 
+                <FrameLayout
+                    android:id="@+id/translate_box"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+
                 <!-- Single top row: candidates while composing, toolbar icons
                      when idle or when the candidate strip's chevron expands the toolbar. -->
                 <app.msime.android.keyboard.TopStripFrame

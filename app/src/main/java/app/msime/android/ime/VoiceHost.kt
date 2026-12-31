@@ -187,6 +187,12 @@ class VoiceHost(
         refresh()
     }
 
+    fun targetChanging() {
+        dropShortcuts()
+        session.dismissStatus()
+        target.editorStarted(restarting = false)
+    }
+
     override fun viewUpdated() {
         target.shown()
         refresh()

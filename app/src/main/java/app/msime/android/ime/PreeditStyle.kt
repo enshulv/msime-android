@@ -29,6 +29,8 @@ data class PreeditStyle(private val inlineStyle: String, private val labelStyle:
         private const val RAW = "raw"
         private const val EMPTY = "empty"
 
+        val IN_OWN_FIELD = PreeditStyle("pinyin", EMPTY)
+
         fun read(settings: SettingsStore) = PreeditStyle(
             settings.choose(SettingKeys.AppearanceTsfPreeditStyle),
             settings.choose(SettingKeys.AppearanceCandidateWindowPreeditStyle)
