@@ -73,7 +73,7 @@ CI 用两个并行的 `unit` 作业跑应用单元测试，各跑约一半测试
 | 引擎访问 | 在持锁取到的句柄之外调 `external`、带出句柄；`ime/EngineConfigurator.kt` 之外写引擎选项；带句柄的 `external` 没在 `contracts/engine_access.toml` 登记 | engine-access | `tools/check.py` |
 | 按名字判断输入方案 | Android 端代码拿 `EngineScheme.X`、`ChineseScheme.X` 做 `==`、`!=`、`when` 分支、集合成员，或按名字导入取值；生成的换算文件 `ime/SchemeNumbers` 除外。只是选定某个方案（缺省、九宫格）不算 | `api` | `tools/check.py` |
 | 设置键名 | `app/src/main` 的 Kotlin 里手写契约键名、存储键名或 `opt_` 开头的字面量；外部格式的字段名在 `contracts/boundaries.toml` 的 `[[external_name]]` 登记 | `settings` | `tools/check.py` |
-| 已发布的设置 | 相对基线，存储键不见了，或类型、`stored_as`、默认值、枚举已有取值变了。新的一项写 `migrated_from` 并带迁移测试时放行 | `settings-ratchet` | `tools/check.py --base <基线>` |
+| 已发布的设置 | 相对基线，存储键不见了，或类型、`stored_as`、默认值、枚举已有取值变了。新的一项写 `migrated_from` 并带迁移测试时放行。改回发布过的值也放行：类型与默认值都和离基线最近的发布标签（`preview-<数字>` 或 `v<数字>` 开头，且是基线的祖先；同样近的有几个时要全部一致）里的那一项相同；本地没拉全标签时认的是更早的发布版，先 `git fetch --tags` | `settings-ratchet` | `tools/check.py --base <基线>` |
 | 代码位置 | 代码文件不在 `contracts/boundaries.toml` 登记的根目录里；`package` 与目录不一致 | `location` | `tools/check.py` |
 | 构建依赖 | Gradle 模块、插件、仓库、依赖、下载地址没登记在 `contracts/dependencies.toml`，或在固定的块之外声明 | `dependency-registry` | `tools/check.py` |
 | 依赖声明 | 打进安装包的直接依赖没在 `NOTICE.md` 写出 `group:artifact` 坐标；带 `UPSTREAM.md` 的外来源码目录没在 `NOTICE.md` 出现 | `notice` | `tools/check.py` |

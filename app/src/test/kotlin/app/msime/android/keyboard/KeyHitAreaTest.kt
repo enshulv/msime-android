@@ -11,10 +11,13 @@ import android.view.View
 import android.view.ViewGroup
 import app.msime.android.R
 import app.msime.android.panels.HandwritingPanel
+import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.SettingsStore
 import java.util.concurrent.TimeUnit
 import kotlin.math.ceil
 import kotlin.math.max
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -28,6 +31,13 @@ private const val STEP = 4
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h800dp-mdpi")
 class KeyHitAreaTest {
+    @Before
+    fun theFunctionRowHasSeparateSymbolAndNumberKeys() {
+        SettingsStore(
+            RuntimeEnvironment.getApplication()
+        ).raw().edit().putString(SettingKeys.AndroidSymbolNumberKeys.STORAGE, "separate").commit()
+    }
+
     private val layouts = mapOf(
         "qwerty" to KeyboardLayout.QWERTY,
         "semicolon" to KeyboardLayout.QWERTY_SEMICOLON,

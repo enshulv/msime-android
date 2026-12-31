@@ -153,6 +153,7 @@ def _bounds(node):
 
 
 FORMER_TITLES = {"input.japanese_edit_by_kana": ("日语按假名编辑",)}
+SWITCH_CLASSES = ("android.widget.Switch", "android.widget.CompoundButton")
 DICTIONARY_ENTRY = ("词库与短语", "用户词库与短语")
 
 
@@ -635,7 +636,7 @@ class Session:
         tree = self.dump()
         label = next((node for node in (self.find(text=title, tree=tree) for title in titles) if node is not None), None)
         switches = [n for n in tree.iter("node")
-                    if n.get("package") == PACKAGE and n.get("class") == "android.widget.Switch"]
+                    if n.get("package") == PACKAGE and n.get("class") in SWITCH_CLASSES]
         if label is None or not switches:
             return None
         height = lambda n: _bounds(n)[3] - _bounds(n)[1]

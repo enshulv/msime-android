@@ -174,7 +174,6 @@ class DictionaryActivity : AppCompatActivity() {
         for (index in 0 until row.childCount) {
             val tab = row.getChildAt(index)
             tab.minimumHeight = Ui.dp(this, 34f)
-            tab.setPadding(Ui.dp(this, 14f), 0, Ui.dp(this, 14f), 0)
             val params = tab.layoutParams as? ViewGroup.MarginLayoutParams
             if (params != null) {
                 params.setMargins(Ui.dp(this, 2f), 0, Ui.dp(this, 2f), 0)

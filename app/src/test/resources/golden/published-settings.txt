@@ -40,10 +40,11 @@ android.candidate_bar_height 100
 android.candidate_swipe_paging true
 android.clipboard_offer true
 android.double_space_period false
+android.fuzzy_rules_remembered 0
 android.handwriting_language zh-Hans zh-Hans,en
 android.handwriting_stroke_width 4
 android.key_border true
-android.key_corner_hints true
+android.key_corner_hints false
 android.key_radius 6
 android.keyboard_bottom_lift 0
 android.keyboard_skin_dark 
@@ -52,8 +53,8 @@ android.nine_key_marks
 android.one_handed off off,left,right
 android.pinyin_swipe_symbols {}
 android.shuangpin_custom 
-android.symbol_number_keys combined separate,combined
-android.toolbar_tools [settings, clipboard]
+android.symbol_number_keys separate separate,combined
+android.toolbar_tools [clipboard, emoji, phrases, trad]
 android.voice_start_vibration true
 appearance.cand_text_color auto
 appearance.candidate_ai_badge_style robot robot,whale

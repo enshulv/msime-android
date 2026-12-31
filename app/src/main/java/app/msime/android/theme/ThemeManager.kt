@@ -12,6 +12,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.Configuration
+import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Build
 import androidx.appcompat.app.AppCompatActivity
@@ -40,6 +41,8 @@ object ThemeManager {
     const val KB_THEME_AUTO = "auto"
 
     private const val TOOLBAR_ACTIVE_ALPHA = 0x24
+    private const val MUTED_INK_STEPS = 100
+    private const val READABLE_CONTRAST = 4.5
 
     const val DEFAULT_SEED: Int = SettingKeys.AndroidThemeSeed.DEFAULT
 
@@ -82,6 +85,15 @@ object ThemeManager {
             Configuration.UI_MODE_NIGHT_YES
     )
 
+    private fun settingsPagesDark(context: Context): Boolean = when (nightModeOfSettingsPages(context)) {
+        AppCompatDelegate.MODE_NIGHT_NO -> false
+
+        AppCompatDelegate.MODE_NIGHT_YES -> true
+
+        else -> (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+    }
+
     private fun nightModeOfSettingsPages(context: Context): Int {
         val settingsTheme = SettingKeys.AppearanceThemeSettings.read(
             prefs(context).getString(SettingKeys.AppearanceThemeSettings.STORAGE, null)
@@ -104,7 +116,8 @@ object ThemeManager {
         return DEFAULT_SEED
     }
 
-    fun scheme(context: Context): DynamicScheme = SchemeTonalSpot(Hct.fromInt(seed(context)), isDark(context), 0.0)
+    fun scheme(context: Context, dark: Boolean = isDark(context)): DynamicScheme =
+        SchemeTonalSpot(Hct.fromInt(seed(context)), dark, 0.0)
 
     fun keyboardTheme(context: Context): String = prefs(context).choose(SettingKeys.AndroidKeyboardTheme)
 
@@ -298,6 +311,18 @@ object ThemeManager {
         return builtin(id) ?: materialYouPalette(context)
     }
 
+    fun mutedInk(palette: Palette): Int {
+        val window = ColorUtils.compositeColors(palette.backgroundColor, Color.BLACK)
+        val behind = ColorUtils.compositeColors(palette.keyboardColor, window)
+        return (0..MUTED_INK_STEPS).asSequence()
+            .map {
+                ColorUtils.blendARGB(palette.candidateComment, palette.candidateText, it.toFloat() / MUTED_INK_STEPS)
+            }
+            .firstOrNull {
+                ColorUtils.calculateContrast(ColorUtils.compositeColors(it, behind), behind) >= READABLE_CONTRAST
+            } ?: palette.candidateText
+    }
+
     fun selectedTab(context: Context): Pair<Int, Int>? = keyboardSkin(context)?.let(SkinPalette::selectedTab)
 
     fun releasedBackground(context: Context): Int? {
@@ -364,7 +389,6 @@ object ThemeManager {
         return pal
     }
 
-
     internal fun builtin(id: String): Palette? = BuiltInTheme.of(id)?.let(::painted)
 
     private fun painted(theme: BuiltInTheme): Palette = when (val colors = theme.colors) {
@@ -418,7 +442,6 @@ object ThemeManager {
         return p
     }
 
-
     fun activityStyle(context: Context): String = "${nightModeOfSettingsPages(context)} ${seed(context)}"
 
     @Suppress("RestrictedApi")
@@ -426,7 +449,7 @@ object ThemeManager {
         (activity as? AppCompatActivity)?.delegate?.localNightMode = nightModeOfSettingsPages(activity)
         if (Build.VERSION.SDK_INT >= 31) {
             try {
-                val scheme = scheme(activity)
+                val scheme = scheme(activity, settingsPagesDark(activity))
                 val values = MaterialColorUtilitiesHelper.createColorResourcesIdsToColorValues(scheme)
                 ColorResourcesOverride.getInstance()?.applyIfPossible(activity, values)
             } catch (ignored: Throwable) {

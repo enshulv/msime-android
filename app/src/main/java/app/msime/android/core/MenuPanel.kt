@@ -141,7 +141,7 @@ class MenuPanel(context: Context) : LinearLayout(context) {
         val pal = ThemeManager.keyboardPalette(context)
         colorBg = pal.keyboardColor
         colorText = pal.keyText
-        colorHint = pal.candidateComment
+        colorHint = ThemeManager.mutedInk(pal)
         colorAccent = pal.activeBackground
         colorOnAccent = pal.activeForeground
         colorCard = pal.keyBackground

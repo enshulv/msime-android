@@ -1,7 +1,9 @@
 package app.msime.android.home
 
+import android.app.Activity
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
 import app.msime.android.ime.ReleasedDataActivity
 import app.msime.android.settings.upgradeRecords
@@ -10,7 +12,6 @@ import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -22,6 +23,8 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 private const val VOICE_OFF = "kept_off:voice_input.voice_input@openai"
+
+private const val CARD = "从旧版升级过来"
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN")
@@ -51,11 +54,13 @@ class ReleasedNoticeTest {
         editor.putStringSet("unsupported", missing.toSet()).commit()
     }
 
-    private fun open() = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
+    private fun open() = openFromLauncher()
 
-    private fun HomeActivity.text(): String = screen().joinToString("\n")
+    private fun Activity.text(): String = screen().joinToString("\n")
 
-    private fun HomeActivity.press(text: String) {
+    private fun Activity.card(): String = screen().firstOrNull { it.startsWith(CARD) }.orEmpty()
+
+    private fun Activity.press(text: String) {
         var view: View = find(findViewById(android.R.id.content)) { text in it }!!
         while (!view.hasOnClickListeners()) view = view.parent as View
         view.performClick()
@@ -73,8 +78,8 @@ class ReleasedNoticeTest {
 
         val home = open()
 
-        assertTrue("语音输入" in home.text())
-        home.press("语音输入")
+        assertTrue("语音输入" in home.card())
+        home.press(CARD)
         assertEquals(
             ReleasedDataActivity::class.java.name,
             shadowOf(home).nextStartedActivity.resolveActivity(app.packageManager)?.className
@@ -82,10 +87,18 @@ class ReleasedNoticeTest {
     }
 
     @Test
+    fun theCardShowsBeforeTheKeyboardIsEnabled() {
+        shadowOf(app.getSystemService(InputMethodManager::class.java)).setEnabledInputMethodInfoList(emptyList())
+        upgraded(VOICE_OFF)
+
+        assertTrue("语音输入" in open().card())
+    }
+
+    @Test
     fun dataThatDidNotComeOverIsNamed() {
         upgraded("looks", failed = Category.WORDS)
 
-        val text = open().text()
+        val text = open().card()
 
         assertTrue("用户词" in text)
         assertTrue("主题与皮肤" in text)
@@ -95,7 +108,7 @@ class ReleasedNoticeTest {
     fun onlyThreeThingsAreNamed() {
         upgraded(VOICE_OFF, "looks", "account", "wordbooks:2", failed = Category.WORDS)
 
-        val text = open().text()
+        val text = open().card()
 
         assertTrue("语音输入、用户词、" in text)
         assertTrue("等 5 项" in text)
@@ -105,14 +118,14 @@ class ReleasedNoticeTest {
     fun anUpgradeThatBroughtEverythingSaysNothing() {
         upgraded()
 
-        assertFalse("旧版" in open().text())
+        assertEquals("", open().card())
     }
 
     @Test
     fun aFreshInstallNeverSeesTheCard() {
         records(VOICE_OFF)
 
-        assertFalse("语音输入" in open().text())
+        assertEquals("", open().card())
     }
 
     @Test
@@ -122,8 +135,8 @@ class ReleasedNoticeTest {
 
         home.press("知道了")
 
-        assertFalse("语音输入" in home.text())
-        assertFalse("语音输入" in open().text())
+        assertEquals("", home.card())
+        assertEquals("", open().card())
     }
 
     @Test
@@ -132,7 +145,7 @@ class ReleasedNoticeTest {
 
         Robolectric.buildActivity(ReleasedDataActivity::class.java).setup()
 
-        assertNull(find(open().findViewById(android.R.id.content)) { "语音输入" in it })
+        assertEquals("", open().card())
     }
 
     @Test
@@ -140,6 +153,6 @@ class ReleasedNoticeTest {
     fun theCardUsesTheLanguageOfTheScreen() {
         upgraded(VOICE_OFF)
 
-        assertTrue("Voice input" in open().text())
+        assertTrue("Voice input" in open().screen().first { it.startsWith("Upgraded from the old version") })
     }
 }

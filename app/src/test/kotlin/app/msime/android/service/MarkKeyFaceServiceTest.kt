@@ -280,6 +280,12 @@ class MarkKeyFaceServiceTest {
     }
 
     @Test
+    fun theCommaThatSharesTheBottomRowWithSymbolsShowsWhatItTypes() {
+        put("android.symbol_number_keys", "combined")
+        ServiceHarness(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI).facesAndTyped(",.")
+    }
+
+    @Test
     fun theFacesFollowTheFieldThatIsEntered() {
         val keyboard = ServiceHarness()
         keyboard.enterField(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
