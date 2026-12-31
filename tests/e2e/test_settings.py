@@ -154,6 +154,30 @@ class SettingsPage(unittest.TestCase):
         self.assertFalse([c for c in phone.commands if c.startswith("input tap")])
 
 
+class UnderTheKeyboardPreview(unittest.TestCase):
+    def test_a_row_behind_the_preview_is_brought_out_from_under_it_before_it_is_used(self):
+        def page(top):
+            return screen(
+                node("FrameLayout", 100, 2000),
+                node("TextView", top, top + 50, "输入框里的拼音"),
+                f'<node package="{driver.PACKAGE}" class="android.widget.FrameLayout" text="" '
+                'content-desc="键盘预览" bounds="[0,100][500,900]" />')
+        phone = Phone(shows=page(400))
+        shell = phone.shell
+
+        def scrolled(command, data=None, check=True):
+            if command.startswith("input swipe"):
+                phone.shows = page(1200)
+            return shell(command, data, check)
+        phone.shell = scrolled
+        with tempfile.TemporaryDirectory() as directory:
+            found = session(phone, directory).scroll_to("输入框里的拼音")
+        self.assertEqual("[0,1200][500,1250]", found.get("bounds"))
+        swipe = next(c for c in phone.commands if c.startswith("input swipe")).split()
+        self.assertGreater(int(swipe[3]), 900)
+        self.assertGreater(int(swipe[5]), int(swipe[3]))
+
+
 class Adbd:
     def __init__(self, *uids, refuses=False):
         self.uids, self.refuses, self.commands = list(uids), refuses, []

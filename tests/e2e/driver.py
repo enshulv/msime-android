@@ -154,6 +154,7 @@ def _bounds(node):
 
 FORMER_TITLES = {"input.japanese_edit_by_kana": ("日语按假名编辑",)}
 SWITCH_CLASSES = ("android.widget.Switch", "android.widget.CompoundButton")
+PREVIEW = "键盘预览"
 DICTIONARY_ENTRY = ("词库与短语", "用户词库与短语")
 
 
@@ -600,17 +601,29 @@ class Session:
         if not check(actual):
             raise Failure(f"stored {name}", description, actual)
 
+    def _preview_bottom(self, tree):
+        for node in tree.iter("node"):
+            if node.get("package") == PACKAGE and node.get("content-desc") == PREVIEW:
+                return _bounds(node)[3]
+        return 0
+
     def scroll_to(self, *texts):
         for _ in range(20):
             tree = self.dump()
             found = [node for node in (self.find(text=text, tree=tree) for text in texts) if node is not None]
-            if found:
+            covered = self._preview_bottom(tree)
+            if found and _bounds(found[0])[1] >= covered:
                 return found[0]
             page = self.find(tree=tree)
             if page is None:
                 continue
             x0, y0, x1, y1 = _bounds(page)
             x, height = x0 + (x1 - x0) // 50, y1 - y0
+            if found:
+                start = covered + 20
+                end = min(y1 - 20, start + max(covered - _bounds(found[0])[1] + 40, 200))
+                self.device.shell(f"input swipe {x} {start} {x} {end} 600")
+                continue
             self.device.shell(f"input swipe {x} {y0 + height * 3 // 4} {x} {y0 + height // 4} 400")
         raise Failure("text " + " / ".join(texts), "on the screen", "not found after scrolling")
 

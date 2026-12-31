@@ -1393,7 +1393,9 @@ class SettingsActivity : RestylingActivity() {
             val offset = android.graphics.Rect()
             view.getDrawingRect(offset)
             scroll.offsetDescendantRectToMyCoords(view, offset)
-            scroll.smoothScrollTo(0, offset.top)
+            var top = offset.top
+            if (heroPlace != null) top -= findViewById<View>(R.id.settings_preview).height + Ui.dp(this, 16f)
+            scroll.smoothScrollTo(0, top)
         }
     }
 
