@@ -99,6 +99,18 @@ void rechoosing_a_padded_lock_after_a_partial_commit_drops_its_padding(MsimeSess
     CHECK_TEXT(spelled(s), "ming");
 }
 
+void deleting_the_only_code_between_cuts_keeps_one_cut(MsimeSession *s) {
+    for (bool backwards : {false, true}) {
+        clear(s, "426'4'6");
+        CHECK(msime_grid_move_caret(s, backwards ? 5 : 4) == 1);
+        CHECK((backwards ? msime_backspace(s) : msime_grid_delete_next(s)) == 1);
+        CHECK_TEXT(spelled(s), "426'6");
+        CHECK(msime_grid_caret(s) == 4);
+        type(s, "2");
+        CHECK_TEXT(spelled(s), "426'26");
+    }
+}
+
 void a_stray_key_does_not_break_a_lock(MsimeSession *s) {
     clear(s, "64");
     choose(s, "mi");
@@ -206,6 +218,7 @@ int main() {
     undoing_a_padded_lock_keeps_the_later_cut(s);
     undoing_a_lock_never_doubles_a_cut(s);
     rechoosing_a_padded_lock_after_a_partial_commit_drops_its_padding(s);
+    deleting_the_only_code_between_cuts_keeps_one_cut(s);
     a_stray_key_does_not_break_a_lock(s);
     a_letter_replaces_the_last_lock(s);
     emptying_the_composition_ends_the_single_filter(s);
