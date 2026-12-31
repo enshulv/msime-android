@@ -443,7 +443,7 @@ object SettingCatalog {
             summary = "开启后可以说话打字",
             synonyms = emptyList(),
             editor = "",
-            notice = "打开后，工具栏右端出现麦克风。只在你按下麦克风时录音。录音发给你选的识别服务商；开启文本润色时，识别出的文字再发给润色服务商。应用不保存录音。密码框里不能录音。",
+            notice = "打开后，空格键上出现麦克风图标，长按空格说话。只在你长按空格或按下语音快捷键时录音。录音发给你选的识别服务商；开启文本润色时，识别出的文字再发给润色服务商。应用不保存录音。密码框里不能录音。",
             offline = "false",
             level = SettingLevel.BASIC
         ),
@@ -9377,7 +9377,7 @@ object SettingEnglish {
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
-            notice = "When on, a microphone appears at the right end of the toolbar. Audio is recorded only when you tap it. The recording is sent to the recognition provider you choose; with text polishing on, the recognized text is also sent to the polishing provider. The app does not keep recordings. Recording is unavailable in password fields."
+            notice = "When on, a microphone icon appears on the space bar; hold the space bar to speak. Audio is recorded only when you hold the space bar or press the voice shortcut. The recording is sent to the recognition provider you choose; with text polishing on, the recognized text is also sent to the polishing provider. The app does not keep recordings. Recording is unavailable in password fields."
         )
     )
 }

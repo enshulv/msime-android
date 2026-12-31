@@ -35,8 +35,7 @@ class PageSummaries(private val context: Context) {
         return joined(language, context.getString(R.string.summary_ranking, label(adjusted)))
     }
 
-    private fun toolCount(): Int = ToolbarSettings(store).toolbarItems().toSet()
-        .intersect(SettingKeys.AndroidToolbarItems.ITEMS.toSet()).size
+    private fun toolCount(): Int = ToolbarSettings(store).placedTools()
 
     private fun helpcode(): String {
         val shuangpin = listOf(

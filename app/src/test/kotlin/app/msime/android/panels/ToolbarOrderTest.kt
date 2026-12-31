@@ -5,12 +5,13 @@
 package app.msime.android.panels
 
 import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.ToolbarSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 private val rules =
-    ToolbarRules(listOf("settings", "trad", "clipboard", "emoji"), SettingKeys.AndroidToolbarItems.MAX_ITEMS)
+    ToolbarRules(listOf("settings", "trad", "clipboard", "skin"), SettingKeys.AndroidToolbarItems.MAX_ITEMS)
 
 class ToolbarOrderTest {
     private fun order(vararg ids: String) = ToolbarOrder.of(ids.toList(), rules)
@@ -22,29 +23,41 @@ class ToolbarOrderTest {
 
     @Test
     fun unknownRepeatedAndSurplusIdsAreSkipped() {
-        assertEquals(listOf("emoji", "hide"), order("emoji", "nope", "emoji", "hide").ids)
+        assertEquals(listOf("skin", "width"), order("skin", "nope", "skin", "width").ids)
         assertEquals(
-            listOf("settings", "trad", "clipboard", "emoji", "symbols", "punct"),
-            order("settings", "trad", "clipboard", "emoji", "symbols", "punct", "width", "hide").ids
+            listOf("settings", "trad", "clipboard", "skin", "symbols", "punct"),
+            order("settings", "trad", "clipboard", "skin", "symbols", "punct", "width", "ai").ids
+        )
+    }
+
+    @Test
+    fun theButtonsThatAreAlwaysThereTakeNoPlace() {
+        assertEquals(
+            listOf("skin", "width", "trad", "punct", "symbols", "ai"),
+            order("emoji", "skin", "hide", "width", "trad", "punct", "symbols", "ai").ids
+        )
+        assertEquals(
+            ToolbarSettings.ALWAYS_SHOWN,
+            (ToolbarTool.entries - ToolbarTool.arrangeable.toSet()).map { it.id }.toSet()
         )
     }
 
     @Test
     fun movingAToolReordersTheOthers() {
-        assertEquals(listOf("emoji", "settings", "trad", "clipboard"), factory.move(ToolbarTool.EMOJI, 0).ids)
-        assertEquals(listOf("trad", "clipboard", "emoji", "settings"), factory.move(ToolbarTool.SETTINGS, 99).ids)
+        assertEquals(listOf("skin", "settings", "trad", "clipboard"), factory.move(ToolbarTool.SKIN, 0).ids)
+        assertEquals(listOf("trad", "clipboard", "skin", "settings"), factory.move(ToolbarTool.SETTINGS, 99).ids)
     }
 
     @Test
     fun togglingRemovesOrAppends() {
-        assertEquals(listOf("settings", "clipboard", "emoji"), factory.toggle(ToolbarTool.TRAD)!!.ids)
+        assertEquals(listOf("settings", "clipboard", "skin"), factory.toggle(ToolbarTool.TRAD)!!.ids)
         assertEquals(rules.factory + "one_handed", factory.toggle(ToolbarTool.ONE_HANDED)!!.ids)
     }
 
     @Test
     fun aFullBarRefusesAnotherToolButStillRemoves() {
-        val full = order("settings", "trad", "clipboard", "emoji", "symbols", "punct")
-        assertNull(full.toggle(ToolbarTool.HIDE))
+        val full = order("settings", "trad", "clipboard", "skin", "symbols", "punct")
+        assertNull(full.toggle(ToolbarTool.WIDTH))
         assertEquals(5, full.toggle(ToolbarTool.PUNCT)!!.ids.size)
     }
 }

@@ -187,6 +187,8 @@ class KeyDispatch(
         screen.followExpanded()
     }
 
+    override fun onTalk() = features.talk()
+
     override fun canCancelHold(): Boolean = holdingSpace && features.hearingSpace
 
     override fun onHoldReleased(key: KeyboardLayouts.Key, cancelled: Boolean): Boolean {

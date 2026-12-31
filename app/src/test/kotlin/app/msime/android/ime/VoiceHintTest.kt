@@ -13,7 +13,6 @@ import app.msime.android.R
 import app.msime.android.credentials.CredentialStore
 import app.msime.android.credentials.CredentialVault
 import app.msime.android.credentials.SecretCipher
-import app.msime.android.panels.ToolbarView
 import app.msime.android.panels.VoicePanelView
 import app.msime.android.services.voice.FakeRecorder
 import app.msime.android.services.voice.FakeScheduler
@@ -74,8 +73,6 @@ class VoiceHintTest {
         )
     }
 
-    private val toolbar = ToolbarView(context)
-
     private val root by lazy {
         LayoutInflater.from(context).inflate(R.layout.ime_input, null).also { host.attached(it) }
     }
@@ -97,7 +94,6 @@ class VoiceHintTest {
     private fun started() = shadowOf(application).nextStartedActivity
 
     private fun startTyping() {
-        host.toolbarBuilt(toolbar)
         root
         host.inputStarted(info, false)
     }
@@ -230,9 +226,18 @@ class VoiceHintTest {
     }
 
     @Test
-    fun tappingTheMicrophoneSaysTheSameThings() {
+    fun talkingDuringACompositionBeforeAnyChoiceIsStillAnswered() {
         startTyping()
-        descendants(toolbar).single { it.contentDescription == "语音输入" }.performClick()
+        composing = true
+        host.talk()
+
+        assertTrue(said().toString(), "语音输入还没开启" in said())
+    }
+
+    @Test
+    fun talkingWithoutHoldingSaysTheSameThings() {
+        startTyping()
+        host.talk()
 
         assertTrue(said().toString(), "语音输入还没开启" in said())
         assertNull(started())
@@ -243,7 +248,7 @@ class VoiceHintTest {
         .single()
         .visibility == View.VISIBLE
 
-    private fun tapMicrophone() = descendants(toolbar).single { it.contentDescription == "语音输入" }.performClick()
+    private fun talk() = host.talk()
 
     @Test
     fun theSpaceHintLeavesTheKeysUncovered() {
@@ -291,9 +296,9 @@ class VoiceHintTest {
     }
 
     @Test
-    fun theMicrophoneHintStillCoversTheKeysAndStaysThroughAKey() {
+    fun theHintWithoutAHoldStillCoversTheKeysAndStaysThroughAKey() {
         startTyping()
-        tapMicrophone()
+        talk()
 
         host.softKey()
 
@@ -302,22 +307,22 @@ class VoiceHintTest {
     }
 
     @Test
-    fun theMicrophoneAfterAClosedSpaceHintUsesThePanelAgain() {
+    fun talkingAfterAClosedSpaceHintUsesThePanelAgain() {
         startTyping()
         holdAndRelease()
         tap("关闭")
 
-        tapMicrophone()
+        talk()
 
         assertTrue(panelCoversTheKeys())
     }
 
     @Test
-    fun theMicrophoneOverASpaceHintUsesThePanel() {
+    fun talkingOverASpaceHintUsesThePanel() {
         startTyping()
         holdAndRelease()
 
-        tapMicrophone()
+        talk()
 
         assertTrue(panelCoversTheKeys())
         assertEquals(1, said().count { it == "语音输入还没开启" })
@@ -330,7 +335,7 @@ class VoiceHintTest {
         scheduler.advance(7_000)
         host.releaseSpace(cancelled = false)
 
-        tapMicrophone()
+        talk()
 
         assertTrue(panelCoversTheKeys())
     }

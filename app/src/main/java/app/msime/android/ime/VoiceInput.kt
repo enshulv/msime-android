@@ -29,10 +29,8 @@ class VoiceInput(
     private val openSetup: (VoiceProblem) -> Unit,
     private val consented: () -> Boolean
 ) {
-    val micVisible: Boolean
-        get() = editor().let {
-            microphoneOffered(settings.enabled || settings.undecided, it.password, it.composing)
-        }
+    val spaceTalks: Boolean
+        get() = microphoneOffered(settings.enabled || settings.undecided, editor().password)
 
     fun micTapped() = toggle(::explain)
 
@@ -87,7 +85,7 @@ class VoiceInput(
 
     private fun start(unpermitted: () -> Unit) {
         if (settings.undecided) {
-            if (micVisible) session.refuse(VoiceProblem.NOT_SET_UP)
+            if (spaceTalks) session.refuse(VoiceProblem.NOT_SET_UP)
             return
         }
         when (val access = voiceAccess(context())) {

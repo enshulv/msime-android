@@ -24,7 +24,11 @@ enum class ToolbarTool(val id: String, val title: Int) {
     TRANSLATE("translate", R.string.tool_translate),
     SKIN("skin", R.string.design_page_skin);
 
+    val fixed: Boolean get() = this == EMOJI || this == HIDE
+
     companion object {
+        val arrangeable = entries.filterNot { it.fixed }
+
         fun of(id: String): ToolbarTool? = entries.firstOrNull { it.id == id }
     }
 }

@@ -12,7 +12,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
-import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -117,7 +116,7 @@ class ToolbarArranger(
         list.removeAllViews()
         order.tools.forEach { list.addView(row(it)) }
         spare.removeAllViews()
-        ToolbarTool.entries.filterNot { it in order.tools }.forEach { spare.addView(chip(it)) }
+        ToolbarTool.arrangeable.filterNot { it in order.tools }.forEach { spare.addView(chip(it)) }
         val changed = order.ids != order.restored().ids
         restore.visibility = if (changed) View.VISIBLE else View.GONE
         spare.setPadding(
@@ -131,11 +130,6 @@ class ToolbarArranger(
     private fun showPreview() {
         val palette = ThemeManager.keyboardPalette(context)
         val bar = ToolbarView(context)
-        val microphone = ImageButton(context)
-        microphone.setImageResource(R.drawable.ic_mic)
-        microphone.setColorFilter(palette.candidateText)
-        microphone.setBackgroundResource(0)
-        bar.pin(microphone)
         bar.show(order.tools, palette.candidateText, states)
         val cover = View(context)
         cover.isClickable = true

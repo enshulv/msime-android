@@ -24,7 +24,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 private val rules =
-    ToolbarRules(listOf("settings", "trad", "clipboard", "emoji"), SettingKeys.AndroidToolbarItems.MAX_ITEMS)
+    ToolbarRules(listOf("settings", "trad", "clipboard", "skin"), SettingKeys.AndroidToolbarItems.MAX_ITEMS)
 
 private fun context() = RuntimeEnvironment.getApplication().also { it.setTheme(R.style.Theme_Msime) }
 
@@ -87,22 +87,23 @@ class ToolbarViewTest {
         bar.tapAt(70f, 51f)
         bar.tapAt(200f, 1f)
         bar.tapAt(405f, 1f)
-        assertEquals(listOf("emoji", "settings", "clipboard", "menu"), taps)
+        bar.tapAt(320f, 1f)
+        assertEquals(listOf("emoji", "settings", "clipboard", "hide", "menu"), taps)
     }
 
     @Test
-    fun theEmojiButtonIsFixedAndTheMoreButtonClosesTheRow() {
-        bar.show(listOf(ToolbarTool.HIDE), 0xFF000000.toInt(), ToolStates())
-        assertEquals(3, bar.childCount)
-        assertEquals("表情", bar.getChildAt(0).contentDescription)
-        assertEquals("功能菜单", bar.getChildAt(2).contentDescription)
+    fun emojiOpensTheRowAndMoreAndHideCloseItWhateverIsStored() {
+        bar.show(listOf(ToolbarTool.HIDE, ToolbarTool.EMOJI, ToolbarTool.SKIN), 0xFF000000.toInt(), ToolStates())
+        val names = (0 until bar.childCount).map { bar.getChildAt(it).contentDescription }
+        assertEquals(listOf("表情", "皮肤", "功能菜单", "收起键盘"), names)
     }
 
     @Test
     fun longPressingAnyButtonAsksToEdit() {
         bar.getChildAt(0).performLongClick()
         bar.getChildAt(3).performLongClick()
-        assertEquals(listOf("edit", "edit"), taps)
+        bar.getChildAt(bar.childCount - 1).performLongClick()
+        assertEquals(listOf("edit", "edit", "edit"), taps)
     }
 
     @Test
@@ -147,17 +148,17 @@ class ToolbarEditorViewTest {
     }
 
     @Test
-    fun draggingEmojiBeforeSettingsSavesTheNewOrder() {
+    fun draggingSkinBeforeSettingsSavesTheNewOrder() {
         drag(255f, 81f)
-        assertEquals(listOf(listOf("emoji", "settings", "trad", "clipboard")), saved)
+        assertEquals(listOf(listOf("skin", "settings", "trad", "clipboard")), saved)
     }
 
     @Test
     fun droppingOutsideTheRowLandsOnTheNearestEnd() {
         drag(81f, -40f, 300f)
-        assertEquals(listOf(listOf("settings", "trad", "clipboard", "emoji")), saved.ifEmpty { listOf(rules.factory) })
+        assertEquals(listOf(listOf("settings", "trad", "clipboard", "skin")), saved.ifEmpty { listOf(rules.factory) })
         drag(81f, 900f, 300f)
-        assertEquals(listOf("trad", "clipboard", "emoji", "settings"), saved.last())
+        assertEquals(listOf("trad", "clipboard", "skin", "settings"), saved.last())
     }
 
     @Test
@@ -177,7 +178,7 @@ class ToolbarEditorViewTest {
     @Test
     fun tappingTheMinusBadgeRemovesThatTool() {
         preview.tapAt(139f + 14f, 12f)
-        assertEquals(listOf(listOf("settings", "clipboard", "emoji")), saved)
+        assertEquals(listOf(listOf("settings", "clipboard", "skin")), saved)
     }
 
     @Test
@@ -189,11 +190,11 @@ class ToolbarEditorViewTest {
     @Test
     fun theGridAddsRemovesAndRefusesWhenFull() {
         editor.described("单手模式").performClick()
-        editor.described("收起键盘").performClick()
+        editor.described("全半角").performClick()
         editor.described("符号").performClick()
-        assertEquals(rules.factory + listOf("one_handed", "hide"), saved.last())
+        assertEquals(rules.factory + listOf("one_handed", "width"), saved.last())
         assertEquals(1, full)
-        editor.described("收起键盘").performClick()
+        editor.described("全半角").performClick()
         assertEquals(rules.factory + "one_handed", saved.last())
     }
 
@@ -243,11 +244,11 @@ class ToolbarEditorViewTest {
             cell.performAccessibilityAction(action.id, null)
             editor.place(411, 352)
         }
-        act("表情", "左移")
-        assertEquals(listOf("settings", "trad", "emoji", "clipboard"), saved.last())
+        act("皮肤", "左移")
+        assertEquals(listOf("settings", "trad", "skin", "clipboard"), saved.last())
         act("设置", "右移")
-        assertEquals(listOf("trad", "settings", "emoji", "clipboard"), saved.last())
-        act("表情", "移除")
+        assertEquals(listOf("trad", "settings", "skin", "clipboard"), saved.last())
+        act("皮肤", "移除")
         assertEquals(listOf("trad", "settings", "clipboard"), saved.last())
     }
 }

@@ -1,24 +1,18 @@
 package app.msime.android.ime
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.PorterDuff
-import android.graphics.RectF
 import android.hardware.input.InputManager
 import android.inputmethodservice.InputMethodService
 import android.view.KeyEvent
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
-import android.widget.ImageButton
-import android.widget.ImageView
 import android.widget.LinearLayout
 import app.msime.android.R
 import app.msime.android.core.MsimeEngine
@@ -26,14 +20,11 @@ import app.msime.android.credentials.CredentialEditor
 import app.msime.android.credentials.CredentialVault
 import app.msime.android.engine.convertText
 import app.msime.android.home.MicPermissionActivity
-import app.msime.android.keyboard.CancelSlide
-import app.msime.android.keyboard.KeyPopup
+import app.msime.android.keyboard.KeyboardView
 import app.msime.android.net.DiagnosticNetLog
 import app.msime.android.net.NetClient
 import app.msime.android.net.NetFeature
-import app.msime.android.panels.MicPress
 import app.msime.android.panels.MicZone
-import app.msime.android.panels.ToolbarView
 import app.msime.android.panels.VoiceCardView
 import app.msime.android.panels.VoiceHintView
 import app.msime.android.panels.VoicePanelView
@@ -61,8 +52,6 @@ import app.msime.android.settings.SettingsActivity
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.VoiceSettings
 import app.msime.android.settings.tokenKey
-import app.msime.android.theme.ThemeManager
-import app.msime.android.theme.Ui
 import java.util.concurrent.Executor
 
 class VoiceHost(
@@ -147,11 +136,7 @@ class VoiceHost(
     private var panel: VoicePanelView? = null
     private var card: VoiceCardView? = null
     private var hint: VoiceHintView? = null
-    private var toolbarView: ToolbarView? = null
-    private var micCancel: CancelSlide? = null
-    private var button: ImageButton? = null
-    private var holding = false
-    private var micDownX = 0f
+    private var keyboard: KeyboardView? = null
     private var fromSpace = false
     private var spaceTaken = false
     private var spaceHint = false
@@ -184,44 +169,12 @@ class VoiceHost(
         hintView.onClose = session::cancel
         column.addView(hintView, 1)
         hint = hintView
-        val popup = KeyPopup(root.findViewById(R.id.popup_overlay))
-        micCancel = CancelSlide(root) { popup }
+        keyboard = root.findViewById(R.id.keyboard_view)
         panel = panelView
         card = cardView
         panelShown = false
-        render()
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
-    override fun toolbarBuilt(toolbar: ViewGroup) {
-        val themed = toolbar.context
-        val mic = ImageButton(themed)
-        mic.setImageResource(R.drawable.ic_mic)
-        mic.setColorFilter(ThemeManager.keyboardPalette(themed).icon, PorterDuff.Mode.SRC_IN)
-        mic.setBackgroundResource(android.R.drawable.list_selector_background)
-        mic.contentDescription = themed.getString(R.string.voice_mic)
-        mic.setOnClickListener { voice.micTapped() }
-        var press = micPress(mic)
-        mic.setOnTouchListener { _, event ->
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    micDownX = event.rawX
-                    press.cancel()
-                    press = micPress(mic)
-                    press.down(event.rawX, event.rawY)
-                }
-
-                MotionEvent.ACTION_MOVE -> press.move(event.rawX, event.rawY)
-
-                MotionEvent.ACTION_UP -> press.up(event.rawX, event.rawY)
-
-                MotionEvent.ACTION_CANCEL -> press.cancel()
-            }
-            true
-        }
-        toolbarView = toolbar as ToolbarView
-        button = mic
         refresh()
+        render()
     }
 
     override fun inputStarted(info: EditorInfo?, restarting: Boolean) {
@@ -243,7 +196,6 @@ class VoiceHost(
 
     override fun inputViewFinished() {
         hotkeys.reset()
-        micCancel?.finish()
         target.hidden()
         session.keyboardHidden()
         session.dismissStatus()
@@ -272,6 +224,8 @@ class VoiceHost(
         }
         render()
     }
+
+    override fun talk() = voice.micTapped()
 
     override fun releaseSpace(cancelled: Boolean): Boolean {
         val heard = hearingSpace
@@ -361,48 +315,8 @@ class VoiceHost(
     }
 
     private fun refresh() {
-        toolbarView?.pin(button.takeIf { voice.micVisible })
+        keyboard?.talksOnSpace = voice.spaceTalks
         voice.settingsChanged()
-    }
-
-    private fun micPress(anchor: View) = MicPress(
-        store.longPressDelay(),
-        Ui.dp(anchor.context, TRAVEL_DP).toFloat(),
-        { millis, action -> scheduler.after(millis.toLong(), action) },
-        object : MicPress.Listener {
-            override fun tapped() {
-                anchor.performClick()
-            }
-
-            override fun holdStarted() {
-                holding = true
-                voice.micHeld()
-                session.hold()
-                render()
-            }
-
-            override fun dragged(raised: Float, across: Float) {
-                val pending = session.state.phase != VoicePhase.IDLE
-                val slide = micCancel ?: return
-                if (slide.showing || pending) slide.follow({ popup -> anchorOf(anchor, popup) }, raised, across)
-            }
-
-            override fun released(zone: MicZone) {
-                holding = false
-                val abandoned = micCancel?.finish() == true
-                voice.micReleased(if (abandoned) MicZone.CANCEL else zone)
-                session.letGo()
-                render()
-            }
-        }
-    )
-
-    private fun anchorOf(view: View, popup: KeyPopup): RectF {
-        val at = IntArray(2)
-        view.getLocationOnScreen(at)
-        val pressed = popup.toOverlayX(micDownX)
-        val top = popup.toOverlayY(at[1].toFloat())
-        return RectF(pressed, top, pressed, top + view.height)
     }
 
     private fun facts(): EditorFacts {
@@ -422,7 +336,7 @@ class VoiceHost(
         }
         if (state.status == null && !fromSpace) spaceHint = false
         card?.render(state.card)
-        val model = voicePanelModel(state, holding || hearingSpace) { context.getString(it) }
+        val model = voicePanelModel(state, hearingSpace) { context.getString(it) }
         val beside = spaceHint && state.phase == VoicePhase.IDLE
         hint?.render(model.takeIf { beside })
         val view = panel ?: return
@@ -463,7 +377,6 @@ class VoiceHost(
     }
 
     private companion object {
-        const val TRAVEL_DP = 48f
         val EDITING_KEYS = setOf(
             KeyEvent.KEYCODE_DEL,
             KeyEvent.KEYCODE_FORWARD_DEL,

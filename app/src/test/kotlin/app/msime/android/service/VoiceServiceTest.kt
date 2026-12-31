@@ -7,10 +7,11 @@ package app.msime.android.service
 import android.text.InputType
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityNodeProvider
 import android.widget.TextView
 import app.msime.android.R
 import app.msime.android.keyboard.KeyAction
-import app.msime.android.panels.ToolbarView
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsActivity
 import org.junit.Assert.assertEquals
@@ -24,16 +25,34 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
+private const val ID_SEARCH_LIMIT = 20_000
+
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h800dp-mdpi")
 class VoiceServiceTest {
-    private fun ServiceHarness.toolbar(): ToolbarView = rootView.findViewById(R.id.toolbar)
+    private fun ServiceHarness.spaceNode(): Pair<Int, AccessibilityNodeInfo> {
+        val view: View = keyboardView
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(411, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(300, View.MeasureSpec.AT_MOST)
+        )
+        view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+        val provider = view.accessibilityNodeProvider
+        provider.createAccessibilityNodeInfo(AccessibilityNodeProvider.HOST_VIEW_ID)
+        return (0 until ID_SEARCH_LIMIT).firstNotNullOf { id ->
+            provider.createAccessibilityNodeInfo(id)
+                ?.takeIf { it.contentDescription.startsWith("空格") }
+                ?.let { id to it }
+        }
+    }
 
-    private fun ServiceHarness.buttons(): List<View> =
-        toolbar().let { bar -> (0 until bar.childCount).map(bar::getChildAt) }
+    private fun ServiceHarness.offered(): String? = spaceNode().second.actionList
+        .single { it.id == AccessibilityNodeInfo.ACTION_LONG_CLICK }
+        .label?.toString()
 
-    private fun ServiceHarness.microphoneShown(): Boolean = buttons().any {
-        it.contentDescription == application.getString(R.string.voice_mic) && it.visibility == View.VISIBLE
+    private fun ServiceHarness.talk() {
+        val space = spaceNode().first
+        keyboardView.accessibilityNodeProvider.performAction(space, AccessibilityNodeInfo.ACTION_LONG_CLICK, null)
     }
 
     private fun switchVoiceOn() {
@@ -41,18 +60,20 @@ class VoiceServiceTest {
     }
 
     @Test
-    fun switchingVoiceInputOffTakesTheMicrophoneAway() {
+    fun switchingVoiceInputOffTakesTheMicrophoneOffTheSpaceBar() {
         settingsPreferences().edit().putBoolean(SettingKeys.VoiceInputVoiceInput.STORAGE, false).commit()
-        assertFalse(ServiceHarness().microphoneShown())
+        val keyboard = ServiceHarness()
+        assertFalse(keyboard.keyboardView.talksOnSpace)
+        assertNull(keyboard.offered())
     }
 
     @Test
-    fun beforeAnyChoiceTheMicrophoneLeadsToTheVoiceSettingsAndAsksForNothing() {
+    fun beforeAnyChoiceTheSpaceBarLeadsToTheVoiceSettingsAndAsksForNothing() {
         val keyboard = ServiceHarness()
-        assertTrue(keyboard.microphoneShown())
+        assertTrue(keyboard.keyboardView.talksOnSpace)
+        assertEquals("语音输入", keyboard.offered())
 
-        keyboard.buttons().single { it.contentDescription == application.getString(R.string.voice_mic) }
-            .performClick()
+        keyboard.talk()
         assertNull(shadowOf(RuntimeEnvironment.getApplication()).peekNextStartedActivity())
         fun views(view: View): Sequence<View> = sequence {
             yield(view)
@@ -70,32 +91,19 @@ class VoiceServiceTest {
     }
 
     @Test
-    fun theMicrophoneIsTheLastButtonAndEditingTheToolbarKeepsItThere() {
-        switchVoiceOn()
-        val keyboard = ServiceHarness()
-        assertTrue(keyboard.microphoneShown())
-        settingsPreferences().edit().putString(SettingKeys.AndroidToolbarItems.STORAGE, "hide,width").commit()
-        keyboard.service.onStartInputView(keyboard.service.currentInputEditorInfo, false)
-        val names = keyboard.buttons().map { it.contentDescription.toString() }
-        assertEquals(5, names.size)
-        assertEquals(application.getString(R.string.voice_mic), names.last())
-        assertTrue(keyboard.microphoneShown())
-    }
-
-    @Test
     fun aPasswordFieldHidesTheMicrophone() {
         switchVoiceOn()
         val password = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-        assertFalse(ServiceHarness(password).microphoneShown())
+        assertFalse(ServiceHarness(password).keyboardView.talksOnSpace)
     }
 
     @Test
-    fun composingHidesTheMicrophoneUntilTheWordIsCommitted() {
+    fun composingLeavesTheMicrophoneWhereItIs() {
         switchVoiceOn()
         val keyboard = ServiceHarness()
         keyboard.type("ni")
-        assertFalse(keyboard.microphoneShown())
+        assertTrue(keyboard.keyboardView.talksOnSpace)
         keyboard.press(KeyAction.Space)
-        assertTrue(keyboard.microphoneShown())
+        assertTrue(keyboard.keyboardView.talksOnSpace)
     }
 }

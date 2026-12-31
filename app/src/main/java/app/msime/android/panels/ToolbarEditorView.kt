@@ -89,7 +89,7 @@ class ToolbarEditorView @JvmOverloads constructor(context: Context, attrs: Attri
         listOf(heading, restore, done).forEach { it.setTextColor(tint) }
         preview.show(shown.tools, states)
         grid.removeAllViews()
-        ToolbarTool.entries.forEach { grid.addView(gridCell(it, shown, tint)) }
+        ToolbarTool.arrangeable.forEach { grid.addView(gridCell(it, shown, tint)) }
     }
 
     private fun commit(changed: ToolbarOrder) {

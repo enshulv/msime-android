@@ -44,6 +44,9 @@ class ToolbarSettings(private val store: SettingsStore) {
         return AutoCloseable { store.raw().unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
+    fun placedTools(): Int = toolbarItems().toSet()
+        .intersect(SettingKeys.AndroidToolbarItems.ITEMS.toSet() - ALWAYS_SHOWN).size
+
     fun toolbarItems(): List<String> {
         val value = store.getString(SettingKeys.AndroidToolbarItems.STORAGE, null)
             ?: return SettingKeys.AndroidToolbarItems.DEFAULT
@@ -73,4 +76,8 @@ class ToolbarSettings(private val store: SettingsStore) {
         SettingKeys.AndroidPinyinSwipeSymbols.STORAGE,
         JSONObject(symbols).toString()
     )
+
+    companion object {
+        val ALWAYS_SHOWN = setOf("emoji", "hide")
+    }
 }

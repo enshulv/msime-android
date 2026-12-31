@@ -39,6 +39,7 @@ import app.msime.android.settings.read
 import app.msime.android.skin.SkinDesign
 import app.msime.android.theme.ThemeManager
 import java.util.Locale
+import kotlin.math.roundToInt
 
 private const val ENTER_WORD_SP = 16f
 
@@ -60,6 +61,7 @@ class KeyboardView : View {
         fun onHoldReleased(key: KeyboardLayouts.Key, cancelled: Boolean): Boolean = true
 
         fun canCancelHold(): Boolean = false
+        fun onTalk() {}
         fun onRepeat(key: KeyboardLayouts.Key): Boolean {
             onKey(key, KeyboardLayouts.ACTION_TAP)
             return true
@@ -97,6 +99,7 @@ class KeyboardView : View {
     private val subPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val facePath = Path()
+    private val ink = Rect()
 
     private var regularTypeface: Typeface = Typeface.DEFAULT
     private var mediumTypeface: Typeface = Typeface.DEFAULT_BOLD
@@ -107,6 +110,7 @@ class KeyboardView : View {
     private var iconArrow: Drawable? = null
     private var iconGlobe: Drawable? = null
     private var iconMood: Drawable? = null
+    private var iconMic: Drawable? = null
 
     private var enterIcon = "enter"
     private var enterIsSearch = false
@@ -161,6 +165,13 @@ class KeyboardView : View {
     private var capitalLetters = false
     private var standsIn = false
     var symbolsLocked = false
+        set(value) {
+            if (field == value) return
+            field = value
+            spoken.changed()
+            invalidate()
+        }
+    var talksOnSpace = false
         set(value) {
             if (field == value) return
             field = value
@@ -295,6 +306,7 @@ class KeyboardView : View {
         iconSearch = ContextCompat.getDrawable(context, R.drawable.ic_material_search)
         iconArrow = ContextCompat.getDrawable(context, R.drawable.ic_material_arrow_forward)
         iconGlobe = ContextCompat.getDrawable(context, R.drawable.ic_material_language)
+        iconMic = ContextCompat.getDrawable(context, R.drawable.ic_mic)
         iconMood = ContextCompat.getDrawable(context, R.drawable.ic_material_mood)
     }
 
@@ -710,7 +722,7 @@ class KeyboardView : View {
         )
         if (skin == null) drawFace(canvas, key, drawRect)
         if (isSpace) {
-            if (skin == null && showsSpaceLabel()) drawCentred(canvas, languageLabel, drawRect, colorText, 13f)
+            if (showsSpaceLabel()) drawSpace(canvas, drawRect, skinned?.ink)
             return
         }
         val functionText = skinned?.ink ?: colorFnText
@@ -818,6 +830,29 @@ class KeyboardView : View {
         KeyboardLayout.FIELD_DATETIME -> false
 
         else -> true
+    }
+
+    private fun drawSpace(canvas: Canvas, rect: RectF, skinInk: Int?) {
+        val label = if (skin == null) languageLabel else ""
+        textPaint.typeface = regularTypeface
+        textPaint.textSize = sp(SPACE_NAME_SP)
+        val name = textPaint.measureText(label)
+        val icon = dp(SPACE_MIC_DP)
+        val gap = if (label.isEmpty()) 0f else dp(SPACE_MIC_GAP_DP)
+        val group = icon + gap + name
+        val mic = iconMic?.takeIf { talksOnSpace && group + 2 * dp(SPACE_INSET_DP) <= rect.width() }
+        if (label.isNotEmpty()) {
+            val shift = if (mic == null) 0f else icon + gap
+            textPaint.color = colorText
+            textPaint.getTextBounds(label, 0, 1, ink)
+            drawLabel(canvas, label, rect.centerX() + shift / 2f, rect.centerY() - ink.exactCenterY(), textPaint)
+        }
+        if (mic == null) return
+        val left = rect.centerX() - group / 2f
+        val top = rect.centerY() - icon * MIC_GLYPH_MIDDLE
+        mic.setTint(ColorUtils.setAlphaComponent(skinInk ?: colorText, SPACE_MIC_ALPHA))
+        mic.setBounds(left.roundToInt(), top.roundToInt(), (left + icon).roundToInt(), (top + icon).roundToInt())
+        mic.draw(canvas)
     }
 
     private fun showsMoodComma(key: KeyboardLayouts.Key): Boolean =
@@ -935,16 +970,20 @@ class KeyboardView : View {
         val secret = hidden && typesText(key.action)
         val alternatives = if (secret) null else offeredBy(key)
         val said = spokenName(key)
+        val talks = key.action == KeyAction.Space && talksOnSpace
         val longPressable = !secret && alternatives == null && key.action != KeyAction.Delete
         return SpokenNode(
             bounds = cell,
             name = if (secret) context.getString(R.string.key_spoken_hidden) else said,
             click = { listener?.onKey(acting(key), KeyboardLayouts.ACTION_TAP) },
-            longClick = if (longPressable) {
+            longClick = if (talks) {
+                { listener?.onTalk() }
+            } else if (longPressable) {
                 { listener?.onKey(key, KeyboardLayouts.ACTION_LONG_PRESS) }
             } else {
                 null
             },
+            longClickName = if (talks) context.getString(R.string.voice_mic) else null,
             selected = (key.action == KeyAction.Shift && shiftActive && !spelling.separates) ||
                 (key.action == KeyAction.SymbolLock && symbolsLocked),
             actions = if (key.action == KeyAction.Delete) {
@@ -952,7 +991,7 @@ class KeyboardView : View {
             } else {
                 alternatives?.labels.orEmpty().map { label -> label to { type(alternatives!!, label) } }
             },
-            content = listOf(key.action, said, alternatives?.labels.orEmpty().toList())
+            content = listOf(key.action, talks, said, alternatives?.labels.orEmpty().toList())
         )
     }
 
@@ -1609,6 +1648,12 @@ class KeyboardView : View {
         private const val LETTER_SP = 26f
         private const val HINTED_LETTER_SP = 22f
         private const val MARK_SP = 24f
+        private const val SPACE_NAME_SP = 13f
+        private const val SPACE_MIC_DP = 15f
+        private const val SPACE_MIC_GAP_DP = 4f
+        private const val SPACE_INSET_DP = 6f
+        private const val MIC_GLYPH_MIDDLE = 11.5f / 24f
+        private const val SPACE_MIC_ALPHA = 0xA6
         private const val LOW_MARK_SP = 18f
         private const val LOW_MARKS = "，。、"
         private const val ASCII_END = 128

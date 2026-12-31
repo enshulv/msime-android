@@ -35,6 +35,7 @@ class ToolIconFamilyTest {
         }
         val fixed = listOf(
             "menu" to viewport(R.drawable.ic_material_more_horiz),
+            "hide" to viewport(R.drawable.ic_material_expand_more),
             "voice" to viewport(R.drawable.ic_mic)
         )
         assertEquals(emptyList<Pair<String, Float>>(), (tools + fixed).filter { it.second != 24f })

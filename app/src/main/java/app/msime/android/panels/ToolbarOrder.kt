@@ -27,7 +27,11 @@ class ToolbarOrder private constructor(val tools: List<ToolbarTool>, private val
     fun restored(): ToolbarOrder = of(rules.factory, rules)
 
     companion object {
-        fun of(ids: List<String>, rules: ToolbarRules): ToolbarOrder =
-            ToolbarOrder(ids.mapNotNull(ToolbarTool::of).distinct().take(rules.capacity), rules)
+        fun of(ids: List<String>, rules: ToolbarRules): ToolbarOrder = ToolbarOrder(
+            ids.mapNotNull(ToolbarTool::of).filter {
+                it in ToolbarTool.arrangeable
+            }.distinct().take(rules.capacity),
+            rules
+        )
     }
 }
