@@ -356,6 +356,14 @@ object SettingKeys {
         const val MAX = 2047
     }
 
+    object AndroidFuzzyRulesRemembered : IntSetting("android.fuzzy_rules_remembered", 0) {
+        const val KEY = "android.fuzzy_rules_remembered"
+        const val STORAGE = "android.fuzzy_rules_remembered"
+        const val DEFAULT = 0
+        const val MIN = 0
+        const val MAX = 2047
+    }
+
     object AndroidGridHelpcode : BooleanSetting("opt_grid_helpcode", false) {
         const val KEY = "android.grid_helpcode"
         const val STORAGE = "opt_grid_helpcode"
