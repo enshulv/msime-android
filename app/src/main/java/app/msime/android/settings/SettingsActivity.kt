@@ -63,6 +63,8 @@ import app.msime.android.theme.FontImport
 import app.msime.android.theme.Fonts
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
+import app.msime.android.theme.announceAsButton
+import app.msime.android.theme.announceAsChoice
 import app.msime.android.theme.designChip
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.chip.Chip
@@ -440,6 +442,7 @@ class SettingsActivity : RestylingActivity() {
         button.isClickable = true
         button.isFocusable = true
         button.contentDescription = label.text
+        button.announceAsButton()
         button.setOnClickListener { startActivity(Intent(this, HomeActivity::class.java)) }
         root.addView(button)
         fab = button
@@ -868,6 +871,8 @@ class SettingsActivity : RestylingActivity() {
                 cell.setPadding(Ui.dp(this, 4f), Ui.dp(this, 10f), Ui.dp(this, 4f), Ui.dp(this, 10f))
                 cell.isClickable = true
                 cell.isFocusable = true
+                cell.isSelected = selected
+                cell.announceAsChoice()
                 val shape = if (selected) {
                     Design.rounded(this, colors.primaryContainer, 14f)
                 } else {

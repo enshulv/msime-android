@@ -11,9 +11,13 @@ import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import android.view.animation.PathInterpolator
+import android.widget.Button
 import android.widget.CompoundButton
 import android.widget.LinearLayout
+import android.widget.RadioButton
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
@@ -38,6 +42,8 @@ class DesignSwitch @JvmOverloads constructor(context: Context, attrs: AttributeS
         setWillNotDraw(false)
         buttonDrawable = null
     }
+
+    override fun getAccessibilityClassName(): CharSequence = "android.widget.Switch"
 
     override fun setChecked(checked: Boolean) {
         val changed = checked != isChecked
@@ -143,6 +149,7 @@ class DesignSegmented @JvmOverloads constructor(context: Context, attrs: Attribu
             item.isClickable = true
             item.isFocusable = true
             item.setOnClickListener { choose(index) }
+            item.announceAsChoice()
             val lines = LinearLayout.LayoutParams(0, height, 1f)
             if (index > 0) lines.marginStart = Ui.dp(context, 2f)
             addView(item, lines)
@@ -170,6 +177,7 @@ class DesignSegmented @JvmOverloads constructor(context: Context, attrs: Attribu
         for (index in 0 until childCount) {
             val item = getChildAt(index) as TextView
             val checked = index == selected
+            item.isSelected = checked
             val shape = segmentShape(colors, index, checked)
             item.background = Design.ripple(context, pressedTint(colors), null, shape)
             item.setTextColor(if (checked) colors.onPrimary else colors.onSecondaryContainer)
@@ -194,6 +202,26 @@ class DesignSegmented @JvmOverloads constructor(context: Context, attrs: Attribu
 
     companion object {
         fun pressedTint(colors: DesignColors): Int = ColorUtils.setAlphaComponent(colors.onSurface, 0x1C)
+    }
+}
+
+internal fun View.announceAsChoice() {
+    accessibilityDelegate = object : View.AccessibilityDelegate() {
+        override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+            super.onInitializeAccessibilityNodeInfo(host, info)
+            info.className = RadioButton::class.java.name
+            info.isCheckable = true
+            info.isChecked = host.isSelected
+        }
+    }
+}
+
+internal fun View.announceAsButton() {
+    accessibilityDelegate = object : View.AccessibilityDelegate() {
+        override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+            super.onInitializeAccessibilityNodeInfo(host, info)
+            info.className = Button::class.java.name
+        }
     }
 }
 
