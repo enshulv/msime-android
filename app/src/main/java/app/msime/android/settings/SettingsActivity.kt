@@ -1163,7 +1163,17 @@ class SettingsActivity : RestylingActivity() {
         val top = topOuter.getChildAt(0) as LinearLayout
         val switch = Ui.switchView(this)
         val switchListener = CompoundButton.OnCheckedChangeListener { _, on ->
-            rows.change(entry, if (on) DEFAULT_FUZZY_RULES else 0)
+            val store = SettingsStore(this)
+            if (on) {
+                val remembered = store.read(SettingKeys.AndroidFuzzyRulesRemembered)
+                rows.change(entry, if (remembered != 0) remembered else DEFAULT_FUZZY_RULES)
+            } else {
+                store.setInt(
+                    SettingKeys.AndroidFuzzyRulesRemembered.STORAGE,
+                    StoredSettings.read(store.raw(), entry) as Int
+                )
+                rows.change(entry, 0)
+            }
         }
         switch.isChecked = (StoredSettings.read(SettingsStore(this).raw(), entry) as Int) != 0
         switch.setOnCheckedChangeListener(switchListener)

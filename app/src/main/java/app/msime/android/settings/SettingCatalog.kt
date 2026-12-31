@@ -5911,6 +5911,30 @@ object SettingCatalog {
             offline = ""
         ),
         SettingEntry(
+            key = "android.fuzzy_rules_remembered",
+            storage = "android.fuzzy_rules_remembered",
+            title = "关掉前的模糊音规则",
+            scope = SettingScope.APP,
+            control = SettingControl.Range(
+                min = 0L,
+                max = 2047L,
+                default = 0L,
+                long = false,
+                extra = emptyList(),
+                choices = emptyList(),
+                labels = emptyList(),
+                step = 1,
+                unit = ""
+            ),
+            page = null,
+            section = "",
+            summary = "",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = ""
+        ),
+        SettingEntry(
             key = "android.helpcode_enabled",
             storage = "",
             title = "引擎辅助码开关",
@@ -5999,7 +6023,10 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        ),
+        )
+    )
+
+    private fun chunk15(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "android.key_grid",
             storage = "",
@@ -6031,10 +6058,7 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        )
-    )
-
-    private fun chunk15(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "android.keyboard_skin_dark",
             storage = "android.keyboard_skin_dark",
@@ -6472,7 +6496,10 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        ),
+        )
+    )
+
+    private fun chunk16(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "sync.include_skins",
             storage = "sync.include_skins",
@@ -6486,10 +6513,7 @@ object SettingCatalog {
             editor = "",
             notice = "",
             offline = ""
-        )
-    )
-
-    private fun chunk16(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "sync.keep_snapshots",
             storage = "sync.keep_snapshots",
