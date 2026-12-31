@@ -32,6 +32,8 @@ import app.msime.android.theme.Design
 import app.msime.android.theme.Ui
 import com.google.android.material.button.MaterialButton
 
+private const val HEADER_TOP_DP = 2f
+
 class ScaleNames(val start: Int, val middle: Int?, val end: Int)
 
 private class DesignSeekThumb(private val context: Context) : Drawable() {
@@ -131,7 +133,7 @@ class SliderRow(
         layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
         setPadding(
             Ui.dp(context, Design.ROW_INSET_DP),
-            Ui.dp(context, Design.ROW_COLUMN_VERTICAL_DP),
+            Ui.dp(context, HEADER_TOP_DP),
             Ui.dp(context, Design.ROW_INSET_DP),
             Ui.dp(context, Design.ROW_COLUMN_VERTICAL_DP)
         )
@@ -156,7 +158,6 @@ class SliderRow(
             }
         })
         val barParams = LayoutParams(LayoutParams.MATCH_PARENT, Ui.dp(context, Design.SLIDER_HEIGHT_DP))
-        barParams.topMargin = Ui.dp(context, 10f)
         addView(bar, barParams)
         addView(scaleNames(context), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         sync()
@@ -185,7 +186,7 @@ class SliderRow(
     private fun header(context: Context): View {
         val header = LinearLayout(context)
         header.gravity = Gravity.CENTER_VERTICAL
-        header.minimumHeight = Ui.dp(context, 24f)
+        header.minimumHeight = Ui.dp(context, Design.TOUCH_TARGET_DP)
         val name = TextView(context)
         name.text = display.text(title)
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, Design.ROW_TITLE_SP)
@@ -205,7 +206,7 @@ class SliderRow(
         restore.insetBottom = 0
         restore.minWidth = 0
         restore.minimumWidth = 0
-        restore.minimumHeight = 0
+        restore.minHeight = Ui.dp(context, Design.TOUCH_TARGET_DP)
         restore.setPadding(Ui.dp(context, 8f), 0, 0, 0)
         restore.setOnClickListener {
             commit(default)
@@ -272,7 +273,7 @@ class SliderRow(
 
     private fun describe(shown: Long) {
         val said = display.text(words(shown))
-        restore.visibility = if (shown == default) View.GONE else View.VISIBLE
+        restore.visibility = if (shown == default) View.INVISIBLE else View.VISIBLE
         value.set(said)
         val name = listOf(title, summary).filter { it.isNotEmpty() }.joinToString("，") { display.text(it) }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
