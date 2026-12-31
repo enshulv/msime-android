@@ -32,12 +32,14 @@ import com.google.android.material.appbar.MaterialToolbar
 import kotlin.math.roundToInt
 
 private const val STATE_AWAITING_ENABLE = "awaiting_enable"
+private const val STATE_GREETED = "greeted"
 
 class HomeActivity : RestylingActivity() {
     private lateinit var notices: LinearLayout
     private lateinit var legacy: LinearLayout
     private lateinit var setupLegacy: LinearLayout
     private val hints by lazy { HomeHints(this) }
+    private var greeted = false
     private val display by lazy { TraditionalDisplay(this) }
     private val lookAgain = Runnable { refresh() }
     private var shown: SetupState? = null
@@ -47,6 +49,7 @@ class HomeActivity : RestylingActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_home)
+        greeted = savedInstanceState?.getBoolean(STATE_GREETED) == true
         awaitingEnable = savedInstanceState?.getBoolean(STATE_AWAITING_ENABLE) == true
         notices = findViewById(R.id.home_notices)
         legacy = findViewById(R.id.home_legacy)
@@ -110,6 +113,7 @@ class HomeActivity : RestylingActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(STATE_AWAITING_ENABLE, awaitingEnable)
+        outState.putBoolean(STATE_GREETED, greeted)
     }
 
     override fun onPause() {
@@ -168,7 +172,8 @@ class HomeActivity : RestylingActivity() {
     }
 
     private fun tryOut() {
-        if (!hints.takeFirstTry()) return
+        if (greeted) return
+        greeted = true
         val field = findViewById<EditText>(R.id.test_input)
         field.requestFocus()
         field.post {

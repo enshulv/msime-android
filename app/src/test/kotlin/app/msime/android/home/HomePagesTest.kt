@@ -255,7 +255,7 @@ class HomePagesTest {
     }
 
     @Test
-    fun theFirstReadyVisitPutsTheCursorInTheFieldAndAsksForTheKeyboard() {
+    fun everyVisitPutsTheCursorInTheFieldAndAsksForTheKeyboardOnce() {
         selectThisKeyboard()
         val first = start()
         first.windowFocusChanged(true)
@@ -266,17 +266,20 @@ class HomePagesTest {
 
         app.getSystemService(InputMethodManager::class.java)
             .hideSoftInputFromWindow(first.get().test().windowToken, 0)
+        first.leaveAndReturn()
+        assertFalse("a keyboard put away stays away", first.get().keyboardRequested())
+
         first.pause().stop().destroy()
         val second = start()
         second.windowFocusChanged(true)
         ShadowLooper.idleMainLooper()
 
-        assertFalse(second.get().test().isFocused)
-        assertFalse(second.get().keyboardRequested())
+        assertTrue(second.get().test().isFocused)
+        assertTrue(second.get().keyboardRequested())
     }
 
     @Test
-    fun aVisitBeforeTheKeyboardIsReadyDoesNotSpendTheFirstOne() {
+    fun aVisitThatStartsBeforeTheKeyboardIsReadyAsksOnceItIs() {
         enableThisKeyboard()
         val controller = start()
         assertFalse(controller.get().keyboardRequested())
