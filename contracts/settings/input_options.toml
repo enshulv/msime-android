@@ -65,6 +65,17 @@ summary = "分不清的音（如 z 和 zh）都能打出来"
 summary_en = "Type sounds you mix up, such as z and zh"
 
 [[setting]]
+key = "android.fuzzy_rules_remembered"
+storage = "android.fuzzy_rules_remembered"
+type = "int"
+default = 0
+min = 0
+max = 2047
+scope = "app"
+secret = false
+title = "关掉前的模糊音规则"
+
+[[setting]]
 key = "android.jianpin"
 storage = "opt_jianpin"
 type = "bool"

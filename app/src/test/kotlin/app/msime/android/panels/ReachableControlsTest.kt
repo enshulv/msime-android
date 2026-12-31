@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import app.msime.android.R
 import app.msime.android.clipboard.ClipboardPanel
 import app.msime.android.core.MenuPanel
@@ -146,6 +147,28 @@ class ReachableControlsTest {
     @Test
     @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h891dp-night-mdpi")
     fun anUnselectedCategoryNameIsReadableInTheDark() = assertInactiveCategoryReadable()
+
+    private fun assertMenuTileNamesReadable() {
+        val failures = ThemeManager.KEYBOARD_THEME_IDS.mapNotNull { id ->
+            ThemeManager.setKeyboardTheme(context, id)
+            val panel = MenuPanel(context)
+            panel.setItems(listOf(MenuPanel.Item("完整名字", "说明", R.drawable.ic_settings, "短名") {}))
+            val palette = ThemeManager.keyboardPalette(panel.context)
+            val window = ColorUtils.compositeColors(palette.backgroundColor, Color.BLACK)
+            val behind = ColorUtils.compositeColors(palette.keyboardColor, window)
+            val ink = ColorUtils.compositeColors(label(panel, "短名").currentTextColor, behind)
+            val ratio = ColorUtils.calculateContrast(ink, behind)
+            "$id $ratio".takeIf { ratio < READABLE }
+        }
+        assertEquals(emptyList<String>(), failures)
+    }
+
+    @Test
+    fun theNamesUnderTheMenuTilesAreReadableInTheLight() = assertMenuTileNamesReadable()
+
+    @Test
+    @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h891dp-night-mdpi")
+    fun theNamesUnderTheMenuTilesAreReadableInTheDark() = assertMenuTileNamesReadable()
 
     @Test
     fun theBackArrowOfAPageHasAName() {
