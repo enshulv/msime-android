@@ -29,6 +29,7 @@ import app.msime.android.home.ClipboardSwitch
 import app.msime.android.home.HomeActivity
 import app.msime.android.home.KeySoundChooser
 import app.msime.android.home.SetupStatus
+import app.msime.android.home.UpgradeNotices
 import app.msime.android.home.VoiceCheckActivity
 import app.msime.android.home.VoiceReadiness
 import app.msime.android.home.openKeyboardList
@@ -86,6 +87,7 @@ class SettingsActivity : RestylingActivity() {
     private var heroPlace: (() -> Unit)? = null
     private var heroCover: () -> Int = { 0 }
     private var design: DesignPage? = null
+    private var upgrade: UpgradeNotices? = null
     private val prerequisites by lazy { Prerequisites(this) }
     private val prompts by lazy { ConsentPrompts(this, decorate = display::apply) }
 
@@ -168,11 +170,17 @@ class SettingsActivity : RestylingActivity() {
         super.onResume()
         prompts.refresh()
         status?.refresh()
+        upgrade?.refresh()
         rows?.refresh()
         voice?.render()
         preview?.show(emptyMap())
         keySounds?.refresh()
         searchAgain?.invoke()
+    }
+
+    override fun onPause() {
+        upgrade?.stop()
+        super.onPause()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -249,6 +257,9 @@ class SettingsActivity : RestylingActivity() {
         slot.orientation = LinearLayout.VERTICAL
         content.addView(slot)
         status = SetupStatus(this, slot, display::apply).also { it.refresh() }
+        val notices = UpgradeNotices(this, display::apply)
+        upgrade = notices
+        content.addView(notices.top)
         prompts.addRows(content)
         val field = EditText(this)
         field.id = R.id.settings_search
@@ -269,6 +280,7 @@ class SettingsActivity : RestylingActivity() {
         val list = LinearLayout(this)
         list.orientation = LinearLayout.VERTICAL
         content.addView(list)
+        content.addView(notices.bottom)
         showCategories(list)
         fun fill() {
             list.removeAllViews()
@@ -276,6 +288,7 @@ class SettingsActivity : RestylingActivity() {
             val query = if (finds(typed)) typed else withoutComposing(field.text)
             val blank = query.isBlank()
             if (blank) showCategories(list) else showResults(list, query)
+            notices.bottom.visibility = if (blank) View.VISIBLE else View.GONE
             searchClear?.visibility = if (field.text.isNullOrEmpty()) View.GONE else View.VISIBLE
             fab?.visibility = if (field.text.isNullOrEmpty()) View.VISIBLE else View.GONE
             display.apply(list)
