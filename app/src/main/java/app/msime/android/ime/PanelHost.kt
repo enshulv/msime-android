@@ -93,10 +93,10 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
         val panel = shown.panel ?: return preeditChanged
         visible(views.menu, panel == Surface.Menu)
         for (extra in registered) visible(extra.view, extra === panel.custom)
-        val height = if (panel.custom?.coversTopRow == true) {
-            topRowHeight(views.topStrip) + heightOf(views.keyboard)
-        } else {
-            keyboardHeight(views.keyboard)
+        val height = when {
+            panel == Surface.Menu -> topRowHeight(views.topStrip) + keyboardHeight(views.keyboard)
+            panel.coversTopRow -> topRowHeight(views.topStrip) + heightOf(views.keyboard)
+            else -> keyboardHeight(views.keyboard)
         }
         resize(views.container, height)
         return preeditChanged

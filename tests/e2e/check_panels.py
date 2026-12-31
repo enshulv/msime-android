@@ -24,10 +24,10 @@ def typing_screen(probe, prefs):
     probe.fresh(prefs, landscape=True)
     probe.focus_editor()
     keys = probe.box("keyboard_view")
-    return dict(probe.settled("typing"), keys=keys)
+    return dict(probe.settled("typing"), keys=keys, top=probe.box("toolbar")[1])
 
 
-def checked(probe, label, typing, view="panel_container"):
+def checked(probe, label, typing, view="panel_container", over_top_row=False):
     now = probe.settled(label)
     panel = probe.node(view)
     probe.session.shot(label)
@@ -35,9 +35,9 @@ def checked(probe, label, typing, view="panel_container"):
     if not panel:
         probe.expect(label, ["the panel is not open"])
         return
-    if (panel[1], panel[3]) != (typing["keys"][1], typing["keys"][3]):
-        probe.expect(label, [f"panel spans {panel[1]}..{panel[3]}, "
-                             f"the key area {typing['keys'][1]}..{typing['keys'][3]}"])
+    wanted = (typing["top"] if over_top_row else typing["keys"][1], typing["keys"][3])
+    if (panel[1], panel[3]) != wanted:
+        probe.expect(label, [f"panel spans {panel[1]}..{panel[3]}, wanted {wanted[0]}..{wanted[1]}"])
     probe.expect(label, moved(typing, now))
     probe.expect(label, probe.taps_pass())
 
@@ -173,8 +173,8 @@ def menu(probe):
     def plain():
         typing = typing_screen(probe, BASE)
         open_menu(probe)
-        checked(probe, "menu", typing)
-        probe.press("收起")
+        checked(probe, "menu", typing, over_top_row=True)
+        probe.session.tap_description("返回")
         keys_back(probe, typing, "menu")
 
     def low():
@@ -183,7 +183,7 @@ def menu(probe):
         panel, now = probe.box("panel_container"), probe.settled("menu-low")
         probe.session.shot("menu-low")
         lowest = round(LOWEST_DP * probe.state()["density"])
-        wanted = max(lowest, typing["keys"][3] - typing["keys"][1])
+        wanted = max(lowest, typing["keys"][3] - typing["keys"][1]) + typing["keys"][1] - typing["top"]
         if panel[3] - panel[1] != wanted:
             probe.expect("menu-low", [f"panel is {panel[3] - panel[1]}px high, wanted {wanted}px"])
         probe.expect("menu-low", covered(now))

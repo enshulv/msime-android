@@ -304,7 +304,7 @@ class BelowTheFold(unittest.TestCase):
 class OpeningTheDictionary(unittest.TestCase):
     def test_a_menu_entry_below_the_fold_is_scrolled_to(self):
         session = driver.Session(mock.Mock(), None, {})
-        pages = [["菜单", "收起", "中文标点"], ["菜单", "收起", "词库与短语"]]
+        pages = [["工具", "中文标点"], ["工具", "词库与短语"]]
 
         def dump():
             tree = ET.Element("displays")

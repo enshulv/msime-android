@@ -18,18 +18,14 @@
     <string name="chrome_one_handed">单手模式</string>
     <string name="chrome_one_handed_hint">键盘收窄靠向一侧</string>
     <string name="chrome_edit_toolbar">编辑工具栏</string>
-    <string name="chrome_edit_toolbar_hint">选择并排列工具栏按钮</string>
     <string name="chrome_dictionary">用户词库与短语</string>
     <string name="chrome_dictionary_hint">管理词条与快捷短语</string>
     <string name="chrome_settings">设置</string>
     <string name="chrome_settings_hint">布局 · 主题 · 键盘交互 · 模糊音</string>
-    <string name="chrome_hide">收起键盘</string>
-    <string name="chrome_hide_hint">点任意输入框可重新唤起</string>
     <string name="menu_spoken">%1$s，%2$s</string>
     <string name="chrome_traditional_label">繁体</string>
     <string name="chrome_simplified_label">简体</string>
     <string name="chrome_dictionary_label">词库与短语</string>
-    <string name="chrome_edit_toolbar_label">工具栏</string>
     <string name="chrome_full_width_on">全角</string>
     <string name="chrome_half_width_on">半角</string>
     <string name="punctuation_locked">标点已锁定</string>
@@ -48,7 +44,6 @@
     <string name="load_dictionary_failed">词库没装好，重开键盘会再试</string>
     <string name="load_user_data_unreadable">学习记录读不出来，原文件已保留，本次不使用</string>
     <string name="menu_panel_title">工具</string>
-    <string name="panel_collapse">收起</string>
     <string name="clipboard_title">剪贴板</string>
     <string name="clipboard_clear">清空</string>
     <string name="clipboard_off">打开后会在本机记下复制的内容</string>

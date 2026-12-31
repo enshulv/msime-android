@@ -90,7 +90,7 @@ class ToolbarServiceTest {
     }
 
     @Test
-    fun theOneHandedButtonWorksWhileTheFunctionMenuIsOpen() {
+    fun theFunctionMenuNarrowsWithTheKeyboard() {
         settingsPreferences().edit().putString("android.toolbar_order", "one_handed").commit()
         val harness = ServiceHarness()
         harness.layOut()

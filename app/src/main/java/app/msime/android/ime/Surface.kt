@@ -25,6 +25,9 @@ sealed interface Surface {
     val isPanel: Boolean
         get() = this != Keyboard && this !is Expanded
 
+    val coversTopRow: Boolean
+        get() = this == Menu || (this is Custom && panel.coversTopRow)
+
     fun settle(composing: Boolean): Surface = when {
         this !is Expanded -> this
         over == null -> if (composing) this else Keyboard
@@ -37,7 +40,7 @@ sealed interface Surface {
 
         this is Expanded -> Shown(preedit = composing, expanded = true)
 
-        isPanel && custom?.coversTopRow == true -> Shown(panel = this)
+        coversTopRow -> Shown(panel = this)
 
         isPanel -> {
             val listed = custom?.candidates()?.isNotEmpty() == true

@@ -100,7 +100,7 @@ class SpaceHoldTest {
     }
 
     @Test
-    fun theFunctionMenuCanStillHideTheKeyboard() {
+    fun theFunctionMenuStillOffersTheEverydayPanels() {
         val harness = ServiceHarness()
         harness.openMenuPanel()
         val texts = mutableListOf<String>()
@@ -113,8 +113,7 @@ class SpaceHoldTest {
             R.string.chrome_clipboard,
             R.string.chrome_emoji,
             R.string.chrome_symbols,
-            R.string.chrome_settings,
-            R.string.chrome_hide
+            R.string.chrome_settings
         )) {
             val wanted = application.getString(label)
             assertEquals(wanted, true, wanted in texts)
