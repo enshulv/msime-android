@@ -115,10 +115,8 @@ class DesignSwitch @JvmOverloads constructor(context: Context, attrs: AttributeS
     }
 }
 
-class DesignSegmented @JvmOverloads constructor(
-    context: Context,
-    attrs: AttributeSet? = null
-) : LinearLayout(context, attrs) {
+class DesignSegmented @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
+    LinearLayout(context, attrs) {
     private var labels: List<String> = emptyList()
     private var selected = 0
     private var listener: ((Int) -> Unit)? = null
@@ -199,12 +197,7 @@ class DesignSegmented @JvmOverloads constructor(
     }
 }
 
-internal fun designChip(
-    context: Context,
-    label: String,
-    checked: Boolean,
-    onChecked: (Boolean) -> Unit
-): Chip {
+internal fun designChip(context: Context, label: String, checked: Boolean, onChecked: (Boolean) -> Unit): Chip {
     val colors = Design.colors(context)
     val chip = Chip(context)
     chip.text = label

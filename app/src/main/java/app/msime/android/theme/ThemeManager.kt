@@ -364,7 +364,6 @@ object ThemeManager {
         return pal
     }
 
-
     internal fun builtin(id: String): Palette? = BuiltInTheme.of(id)?.let(::painted)
 
     private fun painted(theme: BuiltInTheme): Palette = when (val colors = theme.colors) {
@@ -417,7 +416,6 @@ object ThemeManager {
         p.icon = p.keyText
         return p
     }
-
 
     fun activityStyle(context: Context): String = "${nightModeOfSettingsPages(context)} ${seed(context)}"
 

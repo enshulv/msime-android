@@ -297,7 +297,6 @@ class SettingsDesignTest {
         assertEquals(1f, barTitle.alpha, 0.01f)
     }
 
-
     private fun openDesign(id: String): SettingsActivity {
         SettingsStore(app).raw().edit().clear().commit()
         val intent = Intent(app, SettingsActivity::class.java)

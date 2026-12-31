@@ -477,8 +477,11 @@ class SettingsActivity : RestylingActivity() {
     }
 
     private fun pageForItem(item: SearchItem, externalByAnchor: Map<String, ExternalEntry>): DesignPage? =
-        if (item.anchor in externalByAnchor) DesignPages.pageOfExternal(item.anchor)
-        else DesignPages.pageOfKey(item.anchor)
+        if (item.anchor in externalByAnchor) {
+            DesignPages.pageOfExternal(item.anchor)
+        } else {
+            DesignPages.pageOfKey(item.anchor)
+        }
 
     private fun showResults(list: LinearLayout, query: String) {
         val found = matches(query)
@@ -496,8 +499,10 @@ class SettingsActivity : RestylingActivity() {
         for ((page, items) in grouped) {
             val header = DesignRows.hitHeader(this, page.iconRes, getString(page.titleRes)) { openDesign(page) }
             val card = Ui.card(this)
-            if (!first) card.layoutParams = (card.layoutParams as LinearLayout.LayoutParams).apply {
-                topMargin = Ui.dp(this@SettingsActivity, 12f)
+            if (!first) {
+                card.layoutParams = (card.layoutParams as LinearLayout.LayoutParams).apply {
+                    topMargin = Ui.dp(this@SettingsActivity, 12f)
+                }
             }
             first = false
             val inner = card.getChildAt(0) as LinearLayout
@@ -748,9 +753,8 @@ class SettingsActivity : RestylingActivity() {
         fun stored(key: String): Any = StoredSettings.read(SettingsStore(this).raw(), entries.getValue(key))
         fun choice(key: String): SettingControl.Choice = entries.getValue(key).control as SettingControl.Choice
         fun japanese(): Boolean = stored(SettingKeys.InputMode.KEY) == true
-        fun schemaIndex(): Int =
-            choice(SettingKeys.InputSchema.KEY).values.indexOf(stored(SettingKeys.InputSchema.KEY))
-                .coerceAtLeast(0)
+        fun schemaIndex(): Int = choice(SettingKeys.InputSchema.KEY).values.indexOf(stored(SettingKeys.InputSchema.KEY))
+            .coerceAtLeast(0)
         var target: View? = null
         fun addSetting(card: LinearLayout, key: String): View {
             val view = rows.add(card, entries.getValue(key))
@@ -870,8 +874,11 @@ class SettingsActivity : RestylingActivity() {
                 sample.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
                 sample.typeface = Ui.regular(this)
                 sample.setTextColor(
-                    if (selected) ColorUtils.setAlphaComponent(colors.onPrimaryContainer, 204)
-                    else colors.onSurfaceVariant
+                    if (selected) {
+                        ColorUtils.setAlphaComponent(colors.onPrimaryContainer, 204)
+                    } else {
+                        colors.onSurfaceVariant
+                    }
                 )
                 sample.includeFontPadding = false
                 sample.gravity = Gravity.CENTER_HORIZONTAL
@@ -950,7 +957,9 @@ class SettingsActivity : RestylingActivity() {
                 SettingKeys.InputWubiFourCodeAutoCommit.KEY,
                 SettingKeys.InputWubiFifthCodeTopCommit.KEY,
                 SettingKeys.FrequencyAdjustmentWubiMode.KEY
-            )) addSetting(card, key)
+            )) {
+                addSetting(card, key)
+            }
             addExternal(card, "app.msime.android.home.WubiTablesActivity")
         }
         wubiCard.tag = "wubi"
@@ -996,7 +1005,9 @@ class SettingsActivity : RestylingActivity() {
                 SettingKeys.FrequencyAdjustmentTriggerCount.KEY,
                 SettingKeys.FrequencyAdjustmentLinearStep.KEY,
                 SettingKeys.AndroidLearning.KEY
-            )) addSetting(card, key)
+            )) {
+                addSetting(card, key)
+            }
         }
 
         addDesignSection(R.string.design_section_candidates, collapsing, { true }) { card ->
@@ -1019,7 +1030,9 @@ class SettingsActivity : RestylingActivity() {
                 SettingKeys.AndroidFullWidth.KEY,
                 SettingKeys.InputEnumerationCommaSlash.KEY,
                 SettingKeys.InputEnumerationCommaBackslash.KEY
-            )) addSetting(card, key)
+            )) {
+                addSetting(card, key)
+            }
         }
 
         addDesignSection(R.string.design_section_smart_punctuation, collapsing, { true }) { card ->
@@ -1029,7 +1042,9 @@ class SettingsActivity : RestylingActivity() {
                 SettingKeys.InputSmartPunctuationRepeatToChinese.KEY,
                 SettingKeys.InputSmartPunctuationDirectDigit.KEY,
                 SettingKeys.InputSmartPunctuationDirectLetter.KEY
-            )) addSetting(card, key)
+            )) {
+                addSetting(card, key)
+            }
         }
 
         addDesignSection(R.string.design_section_default_state, collapsing, { true }) { card ->
@@ -1037,7 +1052,9 @@ class SettingsActivity : RestylingActivity() {
                 SettingKeys.InputDefaultImeMode.KEY,
                 SettingKeys.InputImeModeScope.KEY,
                 SettingKeys.InputCharacterSet.KEY
-            )) addSetting(card, key)
+            )) {
+                addSetting(card, key)
+            }
         }
 
         addDesignSection(R.string.design_section_japanese, collapsing, { japanese() }) { card ->
@@ -1048,7 +1065,9 @@ class SettingsActivity : RestylingActivity() {
                 SettingKeys.InputJapaneseInlineStyle.KEY,
                 SettingKeys.InputJapaneseDictionaryHinted.KEY,
                 SettingKeys.FrequencyAdjustmentJapaneseMode.KEY
-            )) addSetting(card, key)
+            )) {
+                addSetting(card, key)
+            }
             addExternal(card, "app.msime.android.home.JapaneseDictionaryEntry")
         }
 

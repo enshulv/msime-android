@@ -182,7 +182,15 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         if (childCount > 0) {
             val x = cells.center(0)
             val y = height / 2f
-            canvas.drawRoundRect(x - emojiHalf, y - emojiHalf, x + emojiHalf, y + emojiHalf, emojiHalf, emojiHalf, emojiPaint)
+            canvas.drawRoundRect(
+                x - emojiHalf,
+                y - emojiHalf,
+                x + emojiHalf,
+                y + emojiHalf,
+                emojiHalf,
+                emojiHalf,
+                emojiPaint
+            )
         }
         for (slot in 1 until childCount) {
             if (!getChildAt(slot).isSelected) continue

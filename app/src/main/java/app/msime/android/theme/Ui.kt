@@ -84,13 +84,8 @@ object Ui {
         return row
     }
 
-    fun valueRow(
-        parent: LinearLayout,
-        c: Context,
-        title: String,
-        value: String,
-        onClick: (() -> Unit)?
-    ): TextView = valueRow(parent, c, title, value, R.drawable.ic_design_arrow_drop_down, onClick)
+    fun valueRow(parent: LinearLayout, c: Context, title: String, value: String, onClick: (() -> Unit)?): TextView =
+        valueRow(parent, c, title, value, R.drawable.ic_design_arrow_drop_down, onClick)
 
     fun valueRow(
         parent: LinearLayout,

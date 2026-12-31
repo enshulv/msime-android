@@ -813,6 +813,7 @@ class KeyboardView : View {
         KeyboardLayout.NUMBER_GRID, KeyboardLayout.NUMBER_PAGE, KeyboardLayout.NUMBERS,
         KeyboardLayout.DATE_TIME, KeyboardLayout.FIELD_NUMBER, KeyboardLayout.FIELD_PHONE,
         KeyboardLayout.FIELD_DATETIME -> false
+
         else -> true
     }
 

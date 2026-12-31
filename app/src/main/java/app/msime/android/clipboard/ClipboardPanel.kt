@@ -331,9 +331,10 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
         return row
     }
 
-    private fun face(pinned: Boolean, selected: Boolean): Drawable = pill(if (pinned) colorPinned else colorCard, 16f).apply {
-        if (selected) setStroke(dp(2f), colorAccent)
-    }
+    private fun face(pinned: Boolean, selected: Boolean): Drawable =
+        pill(if (pinned) colorPinned else colorCard, 16f).apply {
+            if (selected) setStroke(dp(2f), colorAccent)
+        }
 
     private fun cardPlace() = LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         .apply { setMargins(dp(2f), dp(4f), dp(2f), dp(4f)) }
