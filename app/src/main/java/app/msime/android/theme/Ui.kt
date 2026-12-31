@@ -160,12 +160,13 @@ object Ui {
         b.setTextColor(if (outlined) colors.onSecondaryContainer else colors.onPrimary)
         b.backgroundTintList = ColorStateList.valueOf(if (outlined) colors.secondaryContainer else colors.primary)
         b.cornerRadius = dp(c, Design.BUTTON_RADIUS_DP)
-        b.insetTop = 0
-        b.insetBottom = 0
-        b.minHeight = dp(c, Design.BUTTON_HEIGHT_DP)
-        b.minimumHeight = dp(c, Design.BUTTON_HEIGHT_DP)
-        b.minimumWidth = 0
-        b.minWidth = 0
+        val inset = dp(c, (Design.TOUCH_TARGET_DP - Design.BUTTON_HEIGHT_DP) / 2f)
+        b.insetTop = inset
+        b.insetBottom = inset
+        b.minHeight = dp(c, Design.TOUCH_TARGET_DP)
+        b.minimumHeight = dp(c, Design.TOUCH_TARGET_DP)
+        b.minimumWidth = dp(c, Design.TOUCH_TARGET_DP)
+        b.minWidth = dp(c, Design.TOUCH_TARGET_DP)
         b.setPadding(
             dp(c, Design.BUTTON_PADDING_DP),
             0,

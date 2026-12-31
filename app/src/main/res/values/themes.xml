@@ -115,13 +115,13 @@
     <style name="Widget.Msime.Button" parent="Widget.Material3.Button">
         <item name="android:textSize">14sp</item>
         <item name="android:fontFamily">@font/noto_sans_sc_medium</item>
-        <item name="android:minHeight">38dp</item>
-        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">48dp</item>
         <item name="android:paddingStart">20dp</item>
         <item name="android:paddingEnd">20dp</item>
         <item name="cornerRadius">19dp</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetTop">5dp</item>
+        <item name="android:insetBottom">5dp</item>
     </style>
 
     <style name="MsimeCard" parent="Widget.Material3.CardView.Outlined">

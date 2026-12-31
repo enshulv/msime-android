@@ -82,6 +82,7 @@ object Design {
     const val CHIP_PADDING_DP = 13f
 
     const val BUTTON_HEIGHT_DP = 38f
+    const val TOUCH_TARGET_DP = 48f
     const val BUTTON_RADIUS_DP = 19f
     const val BUTTON_PADDING_DP = 20f
     const val BUTTON_TEXT_SP = 14f

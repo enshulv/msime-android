@@ -116,6 +116,19 @@ class DesignSystemTest {
         assertFalse(Design.colors(dark).light)
     }
 
+    @Test
+    fun aButtonIsAFullTouchTargetHoweverShortItsName() {
+        val button = Ui.button(light, "好", false)
+        val unbounded = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        button.measure(unbounded, unbounded)
+        val target = (48 * light.resources.displayMetrics.density).toInt()
+
+        assertTrue(
+            "${button.measuredWidth}x${button.measuredHeight} < $target",
+            button.measuredWidth >= target && button.measuredHeight >= target
+        )
+    }
+
     private fun themed(attribute: Int) = Ui.attrColor(light, attribute)
 }
 
