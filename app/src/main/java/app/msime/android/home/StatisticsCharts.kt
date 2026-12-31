@@ -8,6 +8,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
 import app.msime.android.R
@@ -28,7 +29,7 @@ class HeatCalendarView(context: Context, private val cells: List<HeatCell>, priv
     private var touched: HeatCell? = null
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        setMeasuredDimension((leading + cells.size + 6) / 7 * step, 7 * step)
+        setMeasuredDimension((leading + cells.size + 6) / 7 * step - gap, 7 * step - gap)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -59,7 +60,12 @@ class HeatCalendarView(context: Context, private val cells: List<HeatCell>, priv
 @SuppressLint("ViewConstructor")
 class HourBarsView(context: Context, private val chars: List<Long>) : View(context) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val label = Ui.dp(context, 14f)
+    private val labelGap = Ui.dp(context, 6f).toFloat()
+    private val ink = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Ui.attrColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant)
+        textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 11f, context.resources.displayMetrics)
+        textAlign = Paint.Align.CENTER
+    }
 
     init {
         contentDescription = chars.withIndex()
@@ -71,15 +77,14 @@ class HourBarsView(context: Context, private val chars: List<Long>) : View(conte
 
     override fun onDraw(canvas: Canvas) {
         val slot = width.toFloat() / chars.size
-        val floor = (height - label).toFloat()
+        val baseline = height - ink.fontMetrics.descent
+        val floor = baseline + ink.fontMetrics.ascent - labelGap
         val max = chars.maxOrNull()?.takeIf { it > 0 } ?: 1
         chars.forEachIndexed { hour, value ->
             paint.color = if (value == 0L) empty(context) else primary(context)
             val top = floor - maxOf(Ui.dp(context, 2f).toFloat(), floor * value / max)
             canvas.drawRect(hour * slot + slot * 0.15f, top, (hour + 1) * slot - slot * 0.15f, floor, paint)
         }
-        paint.color = primary(context)
-        paint.textSize = label * 0.8f
-        for (hour in listOf(0, 6, 12, 18)) canvas.drawText("$hour", hour * slot, height.toFloat(), paint)
+        for (hour in listOf(0, 6, 12, 18)) canvas.drawText("$hour", (hour + 0.5f) * slot, baseline, ink)
     }
 }
