@@ -120,6 +120,8 @@ void apply_direct_tail(const ShuangpinTyping &typing, const HelpcodeRules &rules
     if (scan.at[n - 1] + 1 != typed.size() || scan.at[n - length] + length != typed.size()) return;
     const std::string base = pinyin.substr(0, n - length);
     if (!shuangpin_complete(typing.profile, base)) return;
+    const auto &marks = scan.reading.marks;
+    if (!marks.empty() && marks.back().at == base.size()) return;
 
     std::string code = pinyin.substr(n - length);
     if (!std::all_of(code.begin(), code.end(), is_ascii_letter)) return;

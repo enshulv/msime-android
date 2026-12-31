@@ -67,6 +67,15 @@ int main(int argc, char **argv) {
 
     type_keys(s, "niFhc");
     CHECK(!has_code(s));
+    turn_on(s, {"helpcode.shuangpin_helpcode"});
+    type_keys(s, "ni`fh");
+    CHECK(position_of(s, "拟") >= 0);
+    CHECK(std::string(msime_select(s, position_of(s, "拟"))).empty());
+    CHECK(std::string(msime_raw(s)) == "h");
+    type_keys(s, "ni`rhK");
+    CHECK(position_of(s, "你") >= 0);
+    turn_on(s, {"helpcode.shuangpin_helpcode"}, 0);
+
     turn_on(s, {"helpcode.shuangpin_mid_sentence_helpcode_uppercase"});
     type_keys(s, "niFhc");
     CHECK(position_of(s, "拟好") >= 0);
