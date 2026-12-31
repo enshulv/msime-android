@@ -120,6 +120,7 @@ void apply_direct_tail(const ShuangpinTyping &typing, const HelpcodeRules &rules
     if (!shuangpin_complete(typing.profile, base)) return;
 
     std::string code = pinyin.substr(n - length);
+    if (!std::all_of(code.begin(), code.end(), is_ascii_letter)) return;
     if (length == 2) {
         const bool first_upper = is_upper(typed[typed.size() - 2]);
         if (!first_upper && !is_upper(typed.back())) return;

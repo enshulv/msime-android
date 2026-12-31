@@ -52,6 +52,19 @@ int main(int argc, char **argv) {
     CHECK(std::string(msime_select(s, static_cast<size_t>(position_of(s, "阿")))) == "阿");
     CHECK(msime_composing(s) == 0);
 
+    for (const char key : {';', '`', '/'}) {
+        for (const char *keys : {"nihc", "nihcr", "nihcR", "nihcrK"}) {
+            type_keys(s, keys);
+            CHECK(msime_input_letter(s, key) == 0);
+        }
+    }
+    msime_set_shuangpin(s, 3);
+    type_keys(s, "nihk");
+    CHECK(msime_input_letter(s, ';') == 0);
+    type_keys(s, "n;");
+    CHECK(syllable(s, 0) == "ning");
+    msime_set_shuangpin(s, 0);
+
     turn_on(s, {"helpcode.shuangpin_helpcode_direct"}, 0);
     type_keys(s, "aaE");
     CHECK(!has_code(s));
