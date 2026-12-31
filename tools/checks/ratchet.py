@@ -1,9 +1,11 @@
+import functools
 import tomllib
 from xml.etree import ElementTree
 
-from checks import scope
+from checks import releases, scope
 from checks.assets import CONTRACT as ASSETS
 from checks.layout import CONTRACT as BOUNDARIES
+from checks.repo import Comparison, GitError
 from checks.settings_contract import CONTRACT as SETTINGS
 
 LINT = "app/lint.xml"
@@ -211,6 +213,25 @@ def _settings(texts):
     return found
 
 
+def _settings_at(snapshot):
+    texts = [snapshot.before(p) for p in snapshot.listing(SETTINGS) if p.endswith(".toml")]
+    return {} if None in texts else _settings(texts)
+
+
+def _published_settings(repo, comparison):
+    try:
+        return {ref.removeprefix("refs/tags/"): _settings_at(Comparison(repo, ref))
+                for ref in releases.nearest(repo, comparison.commit)}
+    except (GitError, OSError, ValueError):
+        return {}
+
+
+def _same_as_published(setting, name, published):
+    return bool(published) and all(
+        name in settings and all(repr(settings[name].get(f)) == repr(setting.get(f)) for f in ("type", "default"))
+        for settings in published.values())
+
+
 def _check_settings(repo, comparison, changes, report):
     old = _settings(comparison.before(p) for p in comparison.listing(SETTINGS))
     if not old:
@@ -218,9 +239,13 @@ def _check_settings(repo, comparison, changes, report):
     current = _settings(repo.text(p) for p in repo.under(SETTINGS) if p.endswith(".toml"))
     migrated = {s["migrated_from"]: s for s in current.values() if "migrated_from" in s}
     tests = [repo.text(p) for _, _, p in changes if p.startswith(scope.TEST_ROOTS) and repo.exists(p)]
+    published = functools.cache(lambda: _published_settings(repo, comparison))
     for name, setting in old.items():
         now = current.get(name)
         differences = _differences(setting, now)
+        if differences and now is not None and _same_as_published(now, name, published()):
+            report.note("%s 和发布版 %s 一致，放行类型与默认值相对基线的改动" % (name, "、".join(published())))
+            differences = _differences(setting, now, restored=True)
         if not differences:
             continue
         if name in migrated:
@@ -232,16 +257,17 @@ def _check_settings(repo, comparison, changes, report):
                    "保持原样；确实要变时，在新的那一项写 migrated_from = \"%s\" 并带迁移测试" % name)
 
 
-def _differences(old, new):
+def _differences(old, new, restored=False):
     if new is None:
         return ["的存储键不见了"]
     found = []
-    for field in ("type", "default"):
+    for field in () if restored else ("type", "default"):
         if old.get(field) != new.get(field):
             found.append("%s 从 %r 改成 %r" % (field, old.get(field), new.get(field)))
     if old.get("stored_as", "string") != new.get("stored_as", "string"):
         found.append("改了 stored_as")
     values = old.get("values", [])
-    if old.get("type") == "enum" and new.get("values", [])[:len(values)] != values:
+    still_enum = new.get("type") == "enum" or not restored
+    if old.get("type") == "enum" and still_enum and new.get("values", [])[:len(values)] != values:
         found.append("枚举已有取值被删掉或换了顺序")
     return found

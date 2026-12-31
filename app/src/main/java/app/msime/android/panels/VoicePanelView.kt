@@ -2,10 +2,10 @@ package app.msime.android.panels
 
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
-import android.graphics.drawable.GradientDrawable
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -63,7 +63,7 @@ class VoicePanelView(context: Context) : LinearLayout(context) {
     var listener: Listener? = null
 
     private val palette = ThemeManager.keyboardPalette(context)
-    private val status = voiceLabel(context, palette.candidateComment, 14f)
+    private val status = voiceLabel(context, ThemeManager.mutedInk(palette), 14f)
     private val wave = VoiceWaveView(context, palette.activeBackground)
     private val heard = voiceLabel(context, palette.keyText, 17f)
     private val lockMark = voiceLabel(context, palette.activeBackground, 13f)
@@ -87,8 +87,8 @@ class VoicePanelView(context: Context) : LinearLayout(context) {
             cornerRadius = Ui.dp(context, 24f).toFloat()
         }
         done.setTextColor(palette.activeForeground)
-        cancel.setTextColor(palette.candidateComment)
-        settings.setTextColor(palette.candidateComment)
+        cancel.setTextColor(ThemeManager.mutedInk(palette))
+        settings.setTextColor(ThemeManager.mutedInk(palette))
         val actions = LinearLayout(context)
         actions.gravity = Gravity.CENTER
         actions.addView(cancel)

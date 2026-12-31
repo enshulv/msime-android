@@ -10,6 +10,8 @@ import android.graphics.RectF
 import android.view.MotionEvent
 import android.view.View
 import app.msime.android.R
+import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.SettingsStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -25,6 +27,8 @@ private val SPELLING_PINYIN = KeySpelling(composing = true, chinese = true, sepa
 class NineKeyFaceTest {
     private val context = RuntimeEnvironment.getApplication().also { it.setTheme(R.style.Theme_Msime) }
     private val typed = mutableListOf<KeyAction>()
+    private val separateKeys = SettingsStore(RuntimeEnvironment.getApplication()).raw()
+        .edit().putString(SettingKeys.AndroidSymbolNumberKeys.STORAGE, "separate").commit()
     private val view = KeyboardView(context).also {
         it.setLayout(KeyboardLayout.NINE_KEY)
         it.setListener(object : KeyboardView.Listener {

@@ -4,11 +4,7 @@ import app.msime.android.R
 import app.msime.android.settings.SecretKeys
 import app.msime.android.settings.SettingKeys
 
-data class DesignSection(
-    val titleRes: Int?,
-    val keys: List<String>,
-    val extras: List<String> = emptyList()
-)
+data class DesignSection(val titleRes: Int?, val keys: List<String>, val extras: List<String> = emptyList())
 
 enum class DesignKind { SETTINGS, OPEN, HELP, ABOUT, FEEDBACK }
 
@@ -29,7 +25,7 @@ object DesignPages {
     const val SKIN_TARGET = "app.msime.android.home.SkinsActivity"
     const val TOOLBAR_TARGET = "app.msime.android.home.ToolbarSettingsActivity"
 
-    private const val SHUANGPIN_LAYOUTS = "app.msime.android.home.ShuangpinLayoutsActivity"
+    const val SHUANGPIN_LAYOUTS = "app.msime.android.home.ShuangpinLayoutsActivity"
     private const val WUBI_TABLES = "app.msime.android.home.WubiTablesActivity"
     private const val JAPANESE_DICTIONARY = "app.msime.android.home.JapaneseDictionaryEntry"
     private const val HELPCODE_TABLES = "app.msime.android.home.HelpcodeTablesActivity"
@@ -49,8 +45,7 @@ object DesignPages {
 
     const val UPDATE_EXTRA = UPDATE
 
-    private fun auto(keys: List<String>, extras: List<String> = emptyList()) =
-        DesignSection(null, keys, extras)
+    private fun auto(keys: List<String>, extras: List<String> = emptyList()) = DesignSection(null, keys, extras)
 
     private fun titled(titleRes: Int, keys: List<String>, extras: List<String> = emptyList()) =
         DesignSection(titleRes, keys, extras)
@@ -205,14 +200,14 @@ object DesignPages {
                     SettingKeys.HelpcodeShuangpinDirectHelpcode.KEY,
                     SettingKeys.HelpcodeShuangpinDirectHelpcodeSlash.KEY,
                     SettingKeys.HelpcodeShuangpinDirectHelpcodeUppercase.KEY,
-                    SettingKeys.HelpcodeShuangpinDirectHelpcodeEndTrigger.KEY,
+                    SettingKeys.HelpcodeShuangpinDirectHelpcodeEndTrigger.KEY
                 )
             ),
             titled(
                 R.string.design_section_helpcode_quanpin,
                 listOf(
                     SettingKeys.HelpcodeQuanpinHelpcode.KEY,
-                    SettingKeys.HelpcodeShowQpHelpcodeInCandidateWindow.KEY,
+                    SettingKeys.HelpcodeShowQpHelpcodeInCandidateWindow.KEY
                 )
             ),
             titled(
@@ -222,10 +217,10 @@ object DesignPages {
                     SettingKeys.HelpcodePagingHelpcodeCommaPeriod.KEY,
                     SettingKeys.HelpcodePagingHelpcodeMinusEqual.KEY,
                     SettingKeys.HelpcodePagingHelpcodePageUpDown.KEY,
-                    SettingKeys.HelpcodePagingHelpcodeTab.KEY,
+                    SettingKeys.HelpcodePagingHelpcodeTab.KEY
                 )
             ),
-            extra(R.string.design_section_helpcode_custom, HELPCODE_TABLES),
+            extra(R.string.design_section_helpcode_custom, HELPCODE_TABLES)
         )
     )
     private val ai =
@@ -277,7 +272,7 @@ object DesignPages {
                     )
                 )
         )
-        private val translation =
+    private val translation =
         DesignPage(
             "translation",
             R.string.design_page_translation,
@@ -328,7 +323,7 @@ object DesignPages {
                     )
                 )
         )
-        private val shortcut =
+    private val shortcut =
         DesignPage(
             "shortcut",
             R.string.design_page_shortcut,
@@ -384,13 +379,13 @@ object DesignPages {
                     )
                 )
         )
-        private val dict = DesignPage(
+    private val dict = DesignPage(
         "dict",
         R.string.design_page_dict,
         R.drawable.ic_design_menu_book,
         R.string.design_page_dict_summary,
         DesignKind.OPEN,
-        target = DICT_TARGET,
+        target = DICT_TARGET
     )
     private val appearance =
         DesignPage(
@@ -446,13 +441,13 @@ object DesignPages {
                     )
                 )
         )
-        private val skin = DesignPage(
+    private val skin = DesignPage(
         "skin",
         R.string.design_page_skin,
         R.drawable.ic_design_checkroom,
         R.string.design_page_skin_summary,
         DesignKind.OPEN,
-        target = SKIN_TARGET,
+        target = SKIN_TARGET
     )
     private val toolbar = DesignPage(
         "toolbar",
@@ -460,7 +455,7 @@ object DesignPages {
         R.drawable.ic_design_bottom_navigation,
         R.string.design_page_toolbar_summary,
         DesignKind.OPEN,
-        target = TOOLBAR_TARGET,
+        target = TOOLBAR_TARGET
     )
     private val voice =
         DesignPage(
@@ -539,12 +534,13 @@ object DesignPages {
                         listOf(
                             SettingKeys.VoiceInputStartSound.KEY,
                             SettingKeys.VoiceInputEndSound.KEY,
+                            SettingKeys.AndroidVoiceStartVibration.KEY,
                             SettingKeys.VoiceInputStreamInlinePreedit.KEY
                         )
                     )
                 )
         )
-        private val screenkb =
+    private val screenkb =
         DesignPage(
             "screenkb",
             R.string.design_page_screenkb,
@@ -600,7 +596,7 @@ object DesignPages {
                     )
                 )
         )
-        private val handwriting =
+    private val handwriting =
         DesignPage(
             "handwriting",
             R.string.design_page_handwriting,
@@ -622,7 +618,7 @@ object DesignPages {
                     )
                 )
         )
-        private val tools = DesignPage(
+    private val tools = DesignPage(
         "tools",
         R.string.design_page_tools,
         R.drawable.ic_design_construction,
@@ -634,7 +630,7 @@ object DesignPages {
                 listOf(
                     SettingKeys.UtilityClipboardHistory.KEY,
                     SettingKeys.AndroidClipboardOffer.KEY,
-                    SettingKeys.AndroidClipboardLimit.KEY,
+                    SettingKeys.AndroidClipboardLimit.KEY
                 )
             ),
             titled(
@@ -651,7 +647,7 @@ object DesignPages {
                     SettingKeys.UtilityDateTimeCandidates.KEY,
                     SettingKeys.UtilityQuickPhraseCandidates.KEY,
                     SettingKeys.UtilityDateTimeMenu.KEY,
-                    SettingKeys.UtilityQuickPhraseFrequency.KEY,
+                    SettingKeys.UtilityQuickPhraseFrequency.KEY
                 )
             ),
             titled(
@@ -667,9 +663,9 @@ object DesignPages {
                     SettingKeys.UtilityJianpinMode.KEY,
                     SettingKeys.UtilityRadicalMode.KEY,
                     SettingKeys.UtilityYMode.KEY,
-                    SettingKeys.UtilityRMode.KEY,
+                    SettingKeys.UtilityRMode.KEY
                 )
-            ),
+            )
         )
     )
     private val stats = DesignPage(
@@ -678,7 +674,7 @@ object DesignPages {
         R.drawable.ic_design_monitoring,
         R.string.design_page_stats_summary,
         DesignKind.OPEN,
-        target = STATS_TARGET,
+        target = STATS_TARGET
     )
     private val sync = DesignPage(
         "sync",
@@ -686,14 +682,14 @@ object DesignPages {
         R.drawable.ic_design_sync,
         R.string.design_page_sync_summary,
         DesignKind.OPEN,
-        target = SYNC_TARGET,
+        target = SYNC_TARGET
     )
     private val help = DesignPage(
         "help",
         R.string.design_page_help,
         R.drawable.ic_design_help,
         R.string.design_page_help_summary,
-        DesignKind.HELP,
+        DesignKind.HELP
     )
     private val about = DesignPage(
         "about",
@@ -701,13 +697,14 @@ object DesignPages {
         R.drawable.ic_design_info,
         R.string.design_page_about_summary,
         DesignKind.ABOUT,
+        target = UPDATE
     )
     private val feedback = DesignPage(
         "feedback",
         R.string.design_page_feedback,
         R.drawable.ic_design_rate_review,
         R.string.design_page_feedback_summary,
-        DesignKind.FEEDBACK,
+        DesignKind.FEEDBACK
     )
     private val advanced = DesignPage(
         "advanced",
@@ -716,7 +713,7 @@ object DesignPages {
         R.string.design_page_advanced_summary,
         DesignKind.SETTINGS,
         sections = listOf(
-            extra(R.string.design_section_default_ime, ),
+            extra(R.string.design_section_default_ime),
             auto(
                 listOf(SettingKeys.NetworkProxyMode.KEY, SettingKeys.NetworkProxyServer.KEY),
                 listOf(CREDENTIAL_RESET)
@@ -726,7 +723,7 @@ object DesignPages {
                 R.string.design_section_logs,
                 listOf(SettingKeys.GeneralDiagnosticLog.KEY),
                 listOf(DIAGNOSTIC_LOG)
-            ),
+            )
         )
     )
 
@@ -750,14 +747,16 @@ object DesignPages {
 
     private val details: List<DesignPage> = listOf(typo, fuzzy)
 
-    fun of(id: String?): DesignPage? =
-        if (id == null) null else (all + details).firstOrNull { it.id == id }
+    fun of(id: String?): DesignPage? = if (id == null) null else (all + details).firstOrNull { it.id == id }
 
     fun pageOfKey(key: String?): DesignPage? =
         if (key == null) null else (all + details).firstOrNull { page -> page.sections.any { key in it.keys } }
 
-    fun pageOfExternal(anchor: String?): DesignPage? =
-        if (anchor == null) null else all.firstOrNull { page ->
+    fun pageOfExternal(anchor: String?): DesignPage? = if (anchor == null) {
+        null
+    } else {
+        all.firstOrNull { page ->
             page.target == anchor || page.sections.any { anchor in it.extras }
         }
+    }
 }
