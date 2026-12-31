@@ -221,6 +221,8 @@ class KeyboardView : View {
     private var keyBorderStroke = false
     private var popupOnKeyPress = true
     private var keyCornerHints = false
+    private var lettersUpper = false
+    private var nineLettersUpper = true
     private var swipeSymbolDirection = SettingsStore.SWIPE_SYMBOL_DOWN
     private var spaceSwipeCursor = true
     private var longPressDelay = 300
@@ -330,6 +332,8 @@ class KeyboardView : View {
         keyBorderStroke = ThemeManager.keyBorderStroke(context)
         popupOnKeyPress = settings.popupOnKeyPress()
         keyCornerHints = settings.keyCornerHints()
+        lettersUpper = settings.letterKeysUpper()
+        nineLettersUpper = settings.nineKeyLettersUpper()
         swipeSymbolDirection = settings.swipeSymbolDirection()
         spaceSwipeCursor = settings.spaceSwipeCursor()
         longPressDelay = settings.longPressDelay()
@@ -919,8 +923,11 @@ class KeyboardView : View {
         !layout.cornerHints && key.action is KeyAction.Digit && key.subLabel.isNotEmpty()
 
     private fun letterFace(key: KeyboardLayouts.Key): String = when {
-        key.action != KeyAction.Digit('1') -> key.subLabel.uppercase(Locale.ROOT)
+        key.action != KeyAction.Digit('1') ->
+            if (nineLettersUpper) key.subLabel.uppercase(Locale.ROOT) else key.subLabel
+
         composingChinese -> separatorFace()
+
         else -> hint(key)
     }
 
@@ -1084,7 +1091,11 @@ class KeyboardView : View {
     private fun faceWord(): Int? =
         shownWord() ?: R.string.key_face_confirm.takeIf { spelling.confirms && spelling.chinese }
 
-    private fun capitalised(action: KeyAction): Boolean = shiftActive || (capitalLetters && action is KeyAction.Letter)
+    private fun capitalised(action: KeyAction): Boolean = shiftActive || when (action) {
+        is KeyAction.Letter -> capitalLetters || lettersUpper
+        is KeyAction.Group -> lettersUpper
+        else -> false
+    }
 
     private fun spokenEnter(): Int = faceWord() ?: when (shownEnter()) {
         "search" -> R.string.key_spoken_search
@@ -1573,7 +1584,8 @@ class KeyboardView : View {
         if (capitalised(key.action)) shifted(key.action, displayLabel(key)) else displayLabel(key)
 
     private fun shifted(action: KeyAction, label: String): String = when {
-        action is KeyAction.Letter -> label.uppercase(Locale.getDefault())
+        action is KeyAction.Letter -> label.uppercase(Locale.ROOT)
+        action is KeyAction.Group && lettersUpper -> label.uppercase(Locale.ROOT)
         action is KeyAction.Kana && action.tap.code >= ASCII_END -> action.held.toString()
         else -> label
     }

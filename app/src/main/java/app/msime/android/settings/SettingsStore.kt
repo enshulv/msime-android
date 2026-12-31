@@ -122,6 +122,10 @@ class SettingsStore(context: Context) {
 
     fun keyCornerHints(): Boolean = read(SettingKeys.AndroidKeyCornerHints)
 
+    fun letterKeysUpper(): Boolean = choose(SettingKeys.AndroidLetterKeyCase) == UPPER
+
+    fun nineKeyLettersUpper(): Boolean = choose(SettingKeys.AndroidNineKeyLetterCase) == UPPER
+
     fun hapticMode(): Int = read(SettingKeys.AndroidHapticMode)
 
     fun soundMode(): Int = read(SettingKeys.AndroidSoundMode)
@@ -185,6 +189,7 @@ class SettingsStore(context: Context) {
     }
 
     companion object {
+        private const val UPPER = "upper"
         const val PREFS = "msime_settings"
 
         const val KEYBOARD_26 = 0

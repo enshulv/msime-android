@@ -93,8 +93,10 @@
 | `android.keyboard_theme` | auto | auto, material_light, material_dark, pixel_light, pixel_dark, nord_dark, amoled_black, transparent_dark, xuanzhi_light, yangliu_light, qiugui_light, dailan_dark, shuishan, light, paper, night, ink | 键盘主题 | [android-shell](features/android-shell.md) |
 | `android.keyboard_type` | full | full, nine, fourteen, eighteen | 键盘布局 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.learning` | 开 |  | 记住常用词 | [learning](features/learning.md) |
+| `android.letter_key_case` | lower | lower, upper | 字母键显示 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.long_press_delay` | 300 | 100 到 700 | 长按延迟 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.nine_key_english` | 开 |  | 九键英文 | [english](features/english.md) |
+| `android.nine_key_letter_case` | upper | upper, lower | 九宫格字母显示 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.nine_key_marks` | 空 |  | 九宫格左侧符号 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.nine_key_precise` | 关 |  | 九键精确拼写 | [nine-key](features/nine-key.md) |
 | `android.one_handed` | off | off, left, right | 单手模式 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
