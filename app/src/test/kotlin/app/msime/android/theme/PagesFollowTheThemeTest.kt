@@ -20,6 +20,8 @@ import app.msime.android.online.AiAccountActivity
 import app.msime.android.settings.SettingKeys
 import com.google.android.material.R as MaterialR
 import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.color.MaterialColorUtilitiesHelper
+import com.google.android.material.color.utilities.DynamicScheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -30,6 +32,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowBuild
 import org.robolectric.util.ReflectionHelpers
 
@@ -82,9 +86,43 @@ class PagesFollowTheThemeTest {
     }
 }
 
+@Implements(MaterialColorUtilitiesHelper::class)
+class ShadowChosenScheme {
+    companion object {
+        val dark = mutableListOf<Boolean>()
+
+        @JvmStatic
+        @Implementation
+        fun createColorResourcesIdsToColorValues(scheme: DynamicScheme): Map<Int, Int> {
+            dark.add(scheme.isDark)
+            return emptyMap()
+        }
+    }
+}
+
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h891dp-notnight-420dpi")
 class AiAccountPageFollowsTheThemeSettingTest {
+    @Test
+    @Config(
+        sdk = [34],
+        qualifiers = "zh-rCN-w411dp-h891dp-notnight-420dpi",
+        shadows = [ShadowChosenScheme::class],
+        instrumentedPackages = ["com.google.android.material.color"]
+    )
+    fun lightSettingsPagesAreColouredLightUnderADarkKeyboardTheme() {
+        val application = RuntimeEnvironment.getApplication()
+        ThemeManager.prefs(application).edit()
+            .putString(SettingKeys.AppearanceThemeMode.STORAGE, "dark")
+            .putString(SettingKeys.AppearanceThemeSettings.STORAGE, "light")
+            .commit()
+        ShadowChosenScheme.dark.clear()
+
+        Robolectric.buildActivity(AiAccountActivity::class.java).setup()
+
+        assertEquals(setOf(false), ShadowChosenScheme.dark.toSet())
+    }
+
     @Test
     fun aDarkThemeChosenInTheSettingsReachesTheAiAccountPage() {
         val application = RuntimeEnvironment.getApplication()
