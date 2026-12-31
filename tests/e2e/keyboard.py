@@ -13,6 +13,10 @@ QWERTY = [
     _chars("qwertyuiop"),
     _chars("asdfghjkl"),
     [("shift", WIDE)] + _chars("zxcvbnm") + [("delete", WIDE)],
+    _row(("numpage", WIDE), (",", 1.0), ("lang", 1.0), ("space", 10.63 - WIDE * 2 - 3), (".", 1.0), ("enter", WIDE)),
+]
+
+QWERTY_SEPARATE = QWERTY[:3] + [
     _row(("symbols", 1.2), ("numbers", 1.2), (",", 0.9), ("space", 3.65), (".", 0.9), ("lang", 1.28), ("enter", 1.5)),
 ]
 
@@ -64,7 +68,8 @@ NUMBER_GRID = [
     _row(("symbols", 1.0), ("letters", 1.0), ("0", 1.0), ("space", 1.2), ("enter", 1.0)),
 ]
 
-LAYOUTS = {"numpage": NUMBER_PAGE, "numgrid": NUMBER_GRID, "qwerty": QWERTY, "nine": NINE, "zhuyin": ZHUYIN, "k14": K14, "k18": K18, "number": NUMBER}
+LAYOUTS = {"numpage": NUMBER_PAGE, "numgrid": NUMBER_GRID, "qwerty": QWERTY,
+           "qwerty-separate": QWERTY_SEPARATE, "nine": NINE, "zhuyin": ZHUYIN, "k14": K14, "k18": K18, "number": NUMBER}
 
 
 def key_rects(layout, bounds, density):
@@ -77,7 +82,7 @@ def key_rects(layout, bounds, density):
     usable = height - dp(5)
     rows = LAYOUTS[layout]
     out = {}
-    if layout == "qwerty":
+    if layout in ("qwerty", "qwerty-separate"):
         side, hgap, vgap = dp(5), dp(6), dp(12)
         unit = (width - side * 2 - hgap * 9) / 10
         row_height = (usable - vgap * 3) / 4

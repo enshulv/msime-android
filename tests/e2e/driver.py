@@ -239,7 +239,7 @@ class Session:
         self.prefs = prefs
         self.nonce = ""
         self._nodes = {}
-        self.layout = "qwerty"
+        self.use_layout("qwerty")
         if prefs.get("keyboard_type", 0) != 0:
             self.layout = {1: "nine"}[prefs["keyboard_type"]]
         elif prefs.get("chinese_scheme", 0) == 3:
@@ -355,7 +355,8 @@ class Session:
         return wait_for("text committed to the editor", settled)
 
     def use_layout(self, name):
-        self.layout = name
+        separate = self.prefs.get("android.symbol_number_keys") == "separate"
+        self.layout = "qwerty-separate" if name == "qwerty" and separate else name
         self._nodes = {}
 
 
@@ -520,6 +521,13 @@ class Session:
     def _tap_node(self, node):
         x0, y0, x1, y1 = _bounds(node)
         self.tap_xy(((x0 + x1) / 2, (y0 + y1) / 2))
+
+    def tap_description(self, description):
+        def target():
+            return next((node for node in self.dump().iter("node")
+                         if node.get("package") == PACKAGE and node.get("content-desc") == description), None)
+        self._tap_node(wait_for(f"view described as {description}", target))
+        self._nodes = {}
 
     def tap_text(self, text):
         self._tap_node(wait_for(f"view with text {text}", lambda: self.find(text=text)))
