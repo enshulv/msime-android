@@ -23,6 +23,10 @@ internal fun Paint.fit(text: String, maxWidth: Float, minSize: Float): String {
     return elided(points, low)
 }
 
+private val leadingCode = Regex("^\\([A-Za-z]{1,2}\\) (?=.)")
+
+internal fun String.withoutCode(): String = replaceFirst(leadingCode, "")
+
 private fun elided(points: IntArray, kept: Int): String {
     val head = (kept + 1) / 2
     val tail = kept - head

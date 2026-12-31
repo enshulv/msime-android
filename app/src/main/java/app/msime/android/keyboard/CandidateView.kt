@@ -477,7 +477,9 @@ class CandidateView : View {
         if (hasComment) {
             commentPaint.color = colorComment
             val baseline = commentBaseline()
-            val fitted = commentPaint.fit(note, cellWidth - dp(COMMENT_PADDING_DP), commentPaint.textSize)
+            val room = cellWidth - dp(COMMENT_PADDING_DP)
+            val words = if (commentPaint.measureText(note) <= room) note else note.withoutCode()
+            val fitted = commentPaint.fit(words, room, commentPaint.textSize)
             canvas.drawText(fitted, slot.centerX(), baseline, commentPaint)
         }
     }
