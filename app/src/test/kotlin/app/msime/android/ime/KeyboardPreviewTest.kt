@@ -275,10 +275,16 @@ class KeyboardPreviewTest {
         assertEquals(scroll.left + content.left + card.left, preview().left)
         assertEquals(card.width, preview().width)
         val toolbar = screen.findViewById<View>(R.id.toolbar)
-        val previewAt = IntArray(2).also { preview().getLocationInWindow(it) }
-        val toolbarAt = IntArray(2).also { toolbar.getLocationInWindow(it) }
-        val gap = previewAt[1] - (toolbarAt[1] + toolbar.height)
-        assertTrue("$gap", gap >= 0 && gap <= dp(80f))
+        fun gap(): Int {
+            val previewAt = IntArray(2).also { preview().getLocationInWindow(it) }
+            val toolbarAt = IntArray(2).also { toolbar.getLocationInWindow(it) }
+            return previewAt[1] - (toolbarAt[1] + toolbar.height)
+        }
+        val title = content.getChildAt(0)
+        assertTrue("${gap()} ${title.bottom}", gap() - title.bottom in 0..dp(8f).toInt())
+        scroll.scrollTo(0, title.bottom + dp(40f).toInt())
+        settle()
+        assertTrue("${gap()}", gap() in 0..dp(8f).toInt())
     }
 
     @Test

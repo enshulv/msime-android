@@ -45,14 +45,14 @@ class SubtractionTest {
 
     @Test
     fun theSettingsHomeListsThePagesByHowOftenTheyAreNeeded() {
-        val names = context.resources.getStringArray(R.array.setting_pages).toSet()
+        val pages = DesignPages.groups().flatMap { (caption, pages) -> listOf(caption) + pages.map { it.titleRes } }
+            .map(context::getString)
 
-        val listed = shown(Intent(context, SettingsActivity::class.java)).filter { it in names }
+        val listed = shown(Intent(context, SettingsActivity::class.java)).filter { it in pages }
 
-        assertEquals(
-            listOf("打字", "键盘", "外观", "候选与实用功能", "词库与数据", "语音", "联网与翻译", "外接键盘与快捷键", "关于与反馈"),
-            listed
-        )
+        assertEquals(6, DesignPages.groups().size)
+        assertEquals(19, DesignPages.groups().sumOf { it.second.size })
+        assertEquals(pages, listed)
     }
 
     @Test

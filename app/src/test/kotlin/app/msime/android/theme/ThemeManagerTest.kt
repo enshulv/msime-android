@@ -10,7 +10,11 @@ import java.lang.reflect.Modifier
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 
+@RunWith(RobolectricTestRunner::class)
 class ThemeManagerTest {
     private val context = FakeContext()
     private val values get() = context.preferences("msime_settings").values
@@ -31,9 +35,10 @@ class ThemeManagerTest {
 
     @Test
     fun builtinKeyboardPalettesMatchGolden() {
+        val application = RuntimeEnvironment.getApplication()
         val dump = ThemeManager.KEYBOARD_THEME_IDS.drop(1).joinToString("") { id ->
-            ThemeManager.setKeyboardTheme(context, id)
-            "$id\n" + describe(ThemeManager.keyboardPalette(context))
+            ThemeManager.setKeyboardTheme(application, id)
+            "$id\n" + describe(ThemeManager.keyboardPalette(application))
         }
         assertMatchesGolden("keyboard-palettes", dump)
     }

@@ -4,6 +4,7 @@
  */
 package app.msime.android.service
 
+import android.app.Activity
 import android.graphics.Canvas
 import android.graphics.RectF
 import android.os.Looper
@@ -18,6 +19,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -34,6 +36,7 @@ class FastTypingTest {
     private val strip: View
 
     init {
+        Robolectric.buildActivity(Activity::class.java).setup().visible().get().setContentView(harness.rootView)
         layOut()
         strip = harness.candidateStrip.parent as View
     }

@@ -49,7 +49,7 @@ private fun Context.sp(value: Float): Float =
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h891dp-420dpi")
-class DesignTokensTest {
+class DesignSystemTest {
     private val app: Context = RuntimeEnvironment.getApplication()
     private val light: Context = ContextThemeWrapper(app, R.style.Theme_Msime)
 
@@ -77,8 +77,8 @@ class DesignTokensTest {
         assertTrue(colors.light)
         assertEquals(Ui.attrColor(light, MaterialR.attr.colorSurfaceContainer), colors.bg)
         assertEquals(Ui.attrColor(light, MaterialR.attr.colorSurfaceContainerLowest), colors.card)
-        assertEquals(0xFFEAEFEC.toInt(), app.getColor(R.color.page_bg))
-        assertEquals(0xFFFFFFFF.toInt(), app.getColor(R.color.page_card))
+        assertEquals(0xFFEAEFEC.toInt(), colors.bg)
+        assertEquals(0xFFFFFFFF.toInt(), colors.card)
         assertEquals(0xFF296D4F.toInt(), app.getColor(R.color.md_primary))
     }
 
