@@ -91,6 +91,16 @@ class DesignSystemTest {
         assertEquals(Ui.attrColor(dark, MaterialR.attr.colorSurfaceDim), colors.bg)
         assertEquals(Ui.attrColor(dark, MaterialR.attr.colorSurfaceContainerHigh), colors.card)
     }
+
+    @Test
+    fun theColoursOfADarkPageAreNotTheOnesRememberedFromALightOne() {
+        val before = Design.colors(light)
+        RuntimeEnvironment.setQualifiers("+night")
+        val dark = ContextThemeWrapper(app, R.style.Theme_Msime)
+
+        assertTrue(before.light)
+        assertFalse(Design.colors(dark).light)
+    }
 }
 
 @RunWith(RobolectricTestRunner::class)
