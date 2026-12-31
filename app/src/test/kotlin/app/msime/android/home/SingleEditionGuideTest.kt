@@ -1,5 +1,6 @@
 package app.msime.android.home
 
+import android.app.Activity
 import android.content.pm.PackageInfo
 import app.msime.android.settings.ReleasedEdition
 import app.msime.android.settings.markEditionImported
@@ -28,11 +29,11 @@ class SingleEditionGuideTest {
     private fun install(name: String) = shadowOf(app.packageManager)
         .installPackage(PackageInfo().apply { packageName = name })
 
-    private fun open() = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
+    private fun open() = openFromLauncher()
 
-    private fun HomeActivity.guide(): String = screen().joinToString("\n")
+    private fun Activity.guide(): String = screen().joinToString("\n")
 
-    private fun HomeActivity.offered(): Boolean = IMPORT in screen()
+    private fun Activity.offered(): Boolean = IMPORT in screen()
 
     private fun explained(): String {
         val home = open()
@@ -77,6 +78,27 @@ class SingleEditionGuideTest {
         install("app.msime.android.vietnamese")
 
         assertTrue("本应用没有这种语言" in explained())
+    }
+
+    @Test
+    fun aGuideClosedOnTheLauncherPageStaysClosedOnTheTryItPage() {
+        install("app.msime.android.wubi")
+        selectThisKeyboard()
+        open().tap(IMPORT)
+
+        decline()
+
+        assertFalse(Robolectric.buildActivity(HomeActivity::class.java).setup().get().offered())
+    }
+
+    @Test
+    fun theImportLineStandsApartFromTheGroupAboveIt() {
+        install("app.msime.android.wubi")
+
+        val home = open()
+
+        val gap = home.cardAround(IMPORT).topOnPage - home.cardAround("高级").bottomOnPage
+        assertEquals(home.groupGap(), gap)
     }
 
     @Test

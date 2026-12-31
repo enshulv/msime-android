@@ -51,6 +51,10 @@ class KeyDispatch(
         this.landing = landing
     }
 
+    override fun onSymbolSwiped() {
+        if (engine() != null) hints.swipeHintDone()
+    }
+
     override fun onKey(key: KeyboardLayouts.Key, action: Int) {
         val touched = landing
         landing = null
@@ -95,10 +99,8 @@ class KeyDispatch(
 
             is KeyAction.Literal -> input.literal(pressed.text)
 
-            is KeyAction.Swiped -> {
-                hints.swipeHintDone()
-                input.swiped(pressed, quickModes.swipedCode(pressed.key, pressed.gesture))
-            }
+            is KeyAction.Swiped ->
+                if (input.swiped(pressed, quickModes.swipedCode(pressed.key, pressed.gesture))) hints.swipeHintDone()
 
             is KeyAction.Code -> input.code(pressed.char)
 

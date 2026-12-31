@@ -55,6 +55,7 @@ class KeyboardView : View {
 
         fun holdWasFelt(): Boolean = false
         fun onHeightChanged()
+        fun onSymbolSwiped() {}
         fun onLanding(landing: Landing) {}
         fun onHoldReleased(key: KeyboardLayouts.Key, cancelled: Boolean): Boolean = true
 
@@ -1457,6 +1458,7 @@ class KeyboardView : View {
         }
         val sent = if (composingChinese) KeyAction.Swiped(key, swipe, symbolOf(output)) else typed
         listener.onKey(KeyboardLayouts.Key("", "", sent, 1f, false), KeyboardLayouts.ACTION_TAP)
+        if (!composingChinese) listener.onSymbolSwiped()
         return true
     }
 

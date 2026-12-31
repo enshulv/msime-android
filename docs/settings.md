@@ -68,6 +68,7 @@
 | `android.expanded_grid_columns` | 4 | 3 到 6 | 展开候选列数 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.full_width` | 关 |  | 全角字符 | [text-output](features/text-output.md) |
 | `android.fuzzy_rules` | 0 | 0 到 2047 | 模糊音 | [japanese](features/japanese.md) |
+| `android.fuzzy_rules_remembered` | 0 | 0 到 2047 | 关掉前的模糊音规则 | [quanpin](features/quanpin.md) |
 | `android.grid_helpcode` | 关 |  | 九宫格辅助码 | [nine-key](features/nine-key.md) |
 | `android.handwriting_enabled` | 开 |  | 手写输入 | [handwriting](features/handwriting.md) |
 | `android.handwriting_language` | zh-Hans | zh-Hans, en | 手写识别语言 | [handwriting](features/handwriting.md) |
