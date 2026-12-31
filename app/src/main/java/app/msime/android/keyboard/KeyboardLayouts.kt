@@ -57,7 +57,7 @@ object KeyboardLayouts {
         rows.add(row1)
 
         val mid = arrayOf("a", "s", "d", "f", "g", "h", "j", "k", "l")
-        val midHints = arrayOf("@", "#", "$", "-", "&", "-", "+", "(", ")")
+        val midHints = arrayOf("@", "#", "$", "-", "&", "*", "+", "(", ")")
         val row2 = ArrayList<Key>()
         for (i in mid.indices) {
             row2.add(Key(mid[i], midHints[i], KeyAction.Letter(mid[i].single()), 1f, false, ""))
@@ -65,7 +65,7 @@ object KeyboardLayouts {
         rows.add(row2)
 
         val low = arrayOf("z", "x", "c", "v", "b", "n", "m")
-        val lowHints = arrayOf("`", "\"", ".", ":", ";", "!", "?")
+        val lowHints = arrayOf("`", "\"", "\\", ":", ";", "!", "?")
         val row3 = ArrayList<Key>()
         row3.add(Key.icon("shift", KeyAction.Shift, 55f / 35f, true))
         for (i in low.indices) {

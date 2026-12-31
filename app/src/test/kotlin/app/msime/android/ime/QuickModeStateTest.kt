@@ -42,6 +42,7 @@ class QuickModeStateTest {
     fun swipedHintsBecomeCodeOnlyInNumberModes() {
         assertEquals('1', QuickModeState.codeFor('V', "1"))
         assertEquals(':', QuickModeState.codeFor('T', ":"))
+        assertEquals('.', QuickModeState.codeFor('V', "\\"))
         assertNull(QuickModeState.codeFor('E', "1"))
         assertNull(QuickModeState.codeFor('V', "#"))
         assertNull(QuickModeState.codeFor(null, "1"))
