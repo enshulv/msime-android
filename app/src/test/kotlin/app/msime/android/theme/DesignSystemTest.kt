@@ -72,6 +72,15 @@ class DesignTokensTest {
     }
 
     @Test
+    fun changingThemeInPlaceRefreshesThePageAndTextTogether() {
+        assertTrue(Design.colors(light).light)
+        light.theme.applyStyle(MaterialR.style.ThemeOverlay_Material3_Dark, true)
+        val colors = Design.colors(light)
+        assertEquals(Ui.attrColor(light, MaterialR.attr.colorSurface), colors.surface)
+        assertEquals(Ui.attrColor(light, MaterialR.attr.colorOnSurface), colors.onSurface)
+    }
+
+    @Test
     fun lightPagesUseTheContainerBackgroundAndWhiteCards() {
         val colors = Design.colors(light)
         assertTrue(colors.light)
@@ -207,7 +216,7 @@ class DesignComponentsTest {
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h891dp-420dpi")
-class SettingsDesignTest {
+class DesignSystemTest {
     private val app = RuntimeEnvironment.getApplication()
 
     private fun open(page: SettingPage? = null, anchor: String? = null): SettingsActivity {
@@ -296,7 +305,6 @@ class SettingsDesignTest {
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(1f, barTitle.alpha, 0.01f)
     }
-
 
     private fun openDesign(id: String): SettingsActivity {
         SettingsStore(app).raw().edit().clear().commit()

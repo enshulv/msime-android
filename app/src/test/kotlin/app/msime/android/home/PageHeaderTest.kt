@@ -72,6 +72,20 @@ class PageHeaderTest {
     }
 
     @Test
+    @Config(qualifiers = "w411dp-h891dp-mdpi")
+    fun secondarySettingsPagesStartWithTheLargeHeading() {
+        val pages =
+            listOf(StatisticsActivity::class.java, SkinsActivity::class.java, ToolbarSettingsActivity::class.java)
+        for (page in pages) {
+            val activity = open(page.name)
+            val all = views(activity.window.decorView)
+            val title = all.filterIsInstance<Toolbar>().first().title
+            val headings = all.filterIsInstance<android.widget.TextView>().filter { it.text == title }
+            assertTrue(page.name, headings.any { it.textSize >= 30f * activity.resources.displayMetrics.density })
+        }
+    }
+
+    @Test
     fun everyDeclaredPageHasATitleBarWithAWayBack() {
         val pages = declared()
         assertTrue("manifest lists no activities", pages.size > withoutBack.size)

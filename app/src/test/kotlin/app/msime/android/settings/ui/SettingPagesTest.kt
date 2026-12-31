@@ -195,11 +195,56 @@ class SettingPagesTest {
     }
 
     @Test
+    fun homeSearchRemainsVisibleWhileBrowsingLowerGroups() {
+        val home = open(null)
+        val scroll = home.findViewById<android.widget.ScrollView>(R.id.settings_scroll)
+        scroll.measure(
+            View.MeasureSpec.makeMeasureSpec(411, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(620, View.MeasureSpec.EXACTLY)
+        )
+        scroll.layout(0, 0, 411, 620)
+        scroll.scrollTo(0, 900)
+        idle()
+        val bar = home.findViewById<EditText>(R.id.settings_search).parent as View
+        var top = 0f
+        var view = bar
+        while (view !== scroll) {
+            top += view.y
+            view = view.parent as View
+        }
+        assertEquals(scroll.scrollY.toFloat(), top, 1f)
+    }
+
+    @Test
+    fun tappingTheSearchIconFocusesTheField() {
+        val home = open(null)
+        val field = home.findViewById<EditText>(R.id.settings_search)
+        val bar = field.parent as ViewGroup
+        field.clearFocus()
+        val idleBackground = bar.background
+        bar.getChildAt(0).performClick()
+        assertTrue(field.hasFocus())
+        assertTrue(idleBackground !== bar.background)
+    }
+
+    @Test
+    fun keyboardSectionsBelongToAppearanceAndOldLinksStillOpenIt() {
+        val home = open(null)
+        assertFalse("屏幕键盘" in home.texts())
+        val appearance = requireNotNull(DesignPages.of("appearance"))
+        assertEquals(appearance, DesignPages.of("screenkb"))
+        assertEquals(
+            listOf("布局", "尺寸", "按键", "九键", "反馈"),
+            appearance.sections.takeLast(5).map { app.getString(requireNotNull(it.titleRes)) }
+        )
+    }
+
+    @Test
     fun aSearchResultNamesOnlyItsPageAndLeadsToTheRow() {
         val home = open(null)
         home.findViewById<EditText>(R.id.settings_search).setText("长按震动时长")
         idle()
-        assertTrue(home.texts().toString(), "屏幕键盘" in home.texts())
+        assertTrue(home.texts().toString(), "外观" in home.texts())
         assertEquals(emptyList<String>(), home.texts().filter { "高级" in it })
 
         val screen = open(SettingPage.KEYBOARD, anchor = SettingKeys.AndroidVibrateLongMs.KEY)
