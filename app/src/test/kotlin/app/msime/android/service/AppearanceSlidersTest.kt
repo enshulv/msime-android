@@ -124,6 +124,9 @@ class AppearanceSlidersTest {
             "android.key_h_margin" to (-2 to 5),
             "android.key_v_margin" to (-3 to 7),
             "android.key_radius" to (0 to 24),
+            "android.key_size" to (80 to 110),
+            "android.key_letter_size" to (70 to 130),
+            "android.key_label_size" to (70 to 130),
             "android.candidate_bar_height" to (80 to 150)
         )
         for ((key, range) in ends) {
@@ -289,7 +292,10 @@ class AppearanceSlidersTest {
             "android.candidate_bar_height",
             "android.key_h_margin",
             "android.key_v_margin",
-            "android.key_radius"
+            "android.key_radius",
+            "android.key_size",
+            "android.key_letter_size",
+            "android.key_label_size"
         )
     }
 }

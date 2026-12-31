@@ -51,6 +51,48 @@ order = 5
 level = "advanced"
 
 [[setting]]
+key = "android.key_label_size"
+storage = "android.key_label_size"
+type = "int"
+default = 100
+min = 70
+max = 130
+step = 5
+unit = "%"
+scope = "app"
+secret = false
+title = "符号与功能键大小"
+title_en = "Symbol and function key size"
+page = "appearance"
+section = "大小与间距"
+section_en = "Size and spacing"
+order = 10
+synonyms = ["符号大小", "图标大小", "功能键字号", "键角符号"]
+synonyms_en = ["symbol size", "icon size", "function key text"]
+level = "basic"
+
+[[setting]]
+key = "android.key_letter_size"
+storage = "android.key_letter_size"
+type = "int"
+default = 100
+min = 70
+max = 130
+step = 5
+unit = "%"
+scope = "app"
+secret = false
+title = "字母大小"
+title_en = "Letter size"
+page = "appearance"
+section = "大小与间距"
+section_en = "Size and spacing"
+order = 9
+synonyms = ["字母字号", "键面字号", "按键文字", "26 键"]
+synonyms_en = ["key text size", "letter font size"]
+level = "basic"
+
+[[setting]]
 key = "android.key_radius"
 storage = "android.key_radius"
 migrated_from = "android.key_corner_radius"
@@ -67,6 +109,27 @@ section = "大小与间距"
 section_en = "Size and spacing"
 order = 7
 level = "advanced"
+
+[[setting]]
+key = "android.key_size"
+storage = "android.key_size"
+type = "int"
+default = 100
+min = 80
+max = 110
+step = 2
+unit = "%"
+scope = "app"
+secret = false
+title = "按键大小"
+title_en = "Key size"
+page = "appearance"
+section = "大小与间距"
+section_en = "Size and spacing"
+order = 8
+synonyms = ["按键颗粒", "键帽大小", "键面大小"]
+synonyms_en = ["keycap size", "bigger keys"]
+level = "basic"
 
 [[setting]]
 key = "android.key_v_margin"

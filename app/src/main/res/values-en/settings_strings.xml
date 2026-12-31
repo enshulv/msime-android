@@ -220,6 +220,9 @@
     <string name="slider_text_usual">Standard · %1$d sp</string>
     <string name="slider_text_smaller">Smaller · %1$d sp</string>
     <string name="slider_text_larger">Larger · %1$d sp</string>
+    <string name="slider_size_usual">Standard size</string>
+    <string name="slider_size_smaller">Smaller · %1$d%%</string>
+    <string name="slider_size_larger">Larger · %1$d%%</string>
     <string name="slider_bar_usual">Standard height</string>
     <string name="slider_bar_shorter">Shorter · %1$d%%</string>
     <string name="slider_bar_taller">Taller · %1$d%%</string>

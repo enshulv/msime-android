@@ -84,7 +84,10 @@
 | `android.key_corner_hints` | 开 |  | 键面显示符号 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.key_grid` | nine | nine, fourteen, eighteen | 格键盘布局 |  |
 | `android.key_h_margin` | 0 | -2 到 12 | 按键左右间距 | [android-shell](features/android-shell.md) |
+| `android.key_label_size` | 100 | 70 到 130 | 符号与功能键大小 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `android.key_letter_size` | 100 | 70 到 130 | 字母大小 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.key_radius` | 6 | 0 到 24 | 按键圆角 | [android-shell](features/android-shell.md) |
+| `android.key_size` | 100 | 80 到 110 | 按键大小 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.key_v_margin` | 0 | -3 到 12 | 按键上下间距 | [android-shell](features/android-shell.md) |
 | `android.keyboard_bottom_lift` | 0 | 0 到 60 | 底部抬高 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.keyboard_height_percent` | 0 | 0 到 60 | 键盘高度 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |

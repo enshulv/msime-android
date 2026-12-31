@@ -457,6 +457,9 @@ object DesignPages {
                         R.string.design_section_size,
                         listOf(
                             SettingKeys.AndroidKeyboardHeightPercent.KEY,
+                            SettingKeys.AndroidKeySize.KEY,
+                            SettingKeys.AndroidKeyLetterSize.KEY,
+                            SettingKeys.AndroidKeyLabelSize.KEY,
                             SettingKeys.AndroidKeyHMargin.KEY,
                             SettingKeys.AndroidKeyVMargin.KEY,
                             SettingKeys.AndroidKeyboardBottomLift.KEY

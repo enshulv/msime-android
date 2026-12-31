@@ -220,6 +220,9 @@
     <string name="slider_text_usual">标准 · %1$d sp</string>
     <string name="slider_text_smaller">偏小 · %1$d sp</string>
     <string name="slider_text_larger">偏大 · %1$d sp</string>
+    <string name="slider_size_usual">标准大小</string>
+    <string name="slider_size_smaller">小一些 · %1$d%%</string>
+    <string name="slider_size_larger">大一些 · %1$d%%</string>
     <string name="slider_bar_usual">标准高度</string>
     <string name="slider_bar_shorter">矮一些 · %1$d%%</string>
     <string name="slider_bar_taller">高一些 · %1$d%%</string>
