@@ -13,9 +13,6 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import app.msime.android.R
 import app.msime.android.core.MsimeEngine
-import app.msime.android.credentials.CredentialEditor
-import app.msime.android.credentials.CredentialStatus
-import app.msime.android.credentials.CredentialVault
 import app.msime.android.data.CustomTranslations
 import app.msime.android.data.SourceUse
 import app.msime.android.data.isSpelledReading
@@ -24,26 +21,17 @@ import app.msime.android.engine.loadsCodeTable
 import app.msime.android.engine.simplifiedText
 import app.msime.android.keyboard.CandidateView
 import app.msime.android.keyboard.ExpandedCandidateView
-import app.msime.android.net.DiagnosticNetLog
-import app.msime.android.net.NetClient
 import app.msime.android.privacy.PrivacyGate
 import app.msime.android.resources.optionalResources
-import app.msime.android.services.NetworkNotices
-import app.msime.android.services.ai.AiProviders
-import app.msime.android.services.translation.AiTranslationTarget
 import app.msime.android.services.translation.CandidateTranslator
 import app.msime.android.services.translation.OnlineTranslator
-import app.msime.android.services.translation.Scheduled
-import app.msime.android.services.translation.Scheduler
 import app.msime.android.services.translation.TranslationCache
-import app.msime.android.services.translation.TranslationServices
 import app.msime.android.services.translation.VisibleCandidate
 import app.msime.android.services.translation.translationPreferences
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.read
 import java.io.File
-import java.util.UUID
 import java.util.concurrent.Executors
 
 class TranslationFeature(
@@ -57,26 +45,13 @@ class TranslationFeature(
 ) : KeyboardFeature {
     private val handler = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor()
-    private val credentials = CredentialEditor.open(context)
-    private val client = NetClient(
-        settings,
-        NetworkNotices.gate(context, settings) { privacy.sensitive },
-        context.mainExecutor,
-        DiagnosticNetLog.of(context),
-        credentials = CredentialVault.open(context)
-    )
-    private val services = TranslationServices(
-        preferences = { settings.translationPreferences() },
-        account = { (credentials.status(it) as? CredentialStatus.Filled)?.lastFour },
-        ai = ::aiTarget,
-        epochMillis = System::currentTimeMillis,
-        nonce = { UUID.randomUUID().toString() }
-    )
+    private val client = translationClient(context, settings, privacy)
+    private val services = translationServices(context, settings)
     private val online = OnlineTranslator(
         services = services,
         send = client::send,
         cache = TranslationCache(File(context.noBackupFilesDir, TranslationCache.FILE_NAME), io = io),
-        scheduler = scheduler(),
+        scheduler = handler.asScheduler(),
         clock = SystemClock::elapsedRealtime,
         onUpdated = ::redraw
     )
@@ -219,19 +194,9 @@ class TranslationFeature(
         return if (traditional) engine().simplifiedText(text) else text
     }
 
-    private fun aiTarget(): AiTranslationTarget? = AiProviders(settings, credentials).translationTarget()?.let {
-        AiTranslationTarget(it.provider, it.address, it.headers, it.body, it.secrets)
-    }
-
     private fun redraw() {
         bar?.invalidate()
         expanded?.invalidate()
-    }
-
-    private fun scheduler() = Scheduler { delayMillis, task ->
-        val run = Runnable { task() }
-        handler.postDelayed(run, delayMillis)
-        Scheduled { handler.removeCallbacks(run) }
     }
 
     private fun MsimeEngine.Candidate.visible() = VisibleCandidate(text, source)

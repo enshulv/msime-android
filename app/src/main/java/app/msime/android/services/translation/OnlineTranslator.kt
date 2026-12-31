@@ -118,7 +118,7 @@ class OnlineTranslator(
             }
             var learned = false
             chunk.forEachIndexed { index, key ->
-                val translation = clean(translations?.getOrNull(index))
+                val translation = tidied(translations?.getOrNull(index))
                 if (translation == null) {
                     fail(key)
                 } else {
@@ -138,13 +138,6 @@ class OnlineTranslator(
         }
     }
 
-    private fun clean(translation: String?): String? {
-        if (translation == null || !wellFormed(translation)) return null
-        return translation.replace(WHITESPACE, " ").trim().ifEmpty { null }
-    }
-
-    private fun wellFormed(text: String): Boolean = text.codePoints().noneMatch { it == 0xFFFD || it in 0xD800..0xDFFF }
-
     private companion object {
         const val DEBOUNCE_MILLIS = 500L
         const val CONNECT_MILLIS = 2_500L
@@ -153,6 +146,5 @@ class OnlineTranslator(
         const val BACKOFF_LIMIT = 4096
         const val BACKOFF_CEILING_MILLIS = 480_000L
         val BACKOFF_MILLIS = listOf(15_000L, 30_000L, 60_000L, 120_000L, 240_000L)
-        val WHITESPACE = Regex("[\\s\\u00A0\\u3000]+")
     }
 }
