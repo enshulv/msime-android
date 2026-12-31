@@ -800,7 +800,7 @@ class KeyboardView : View {
             } else if ("?123" == key.label) {
                 textSize = 18f
             } else if (key.action is KeyAction.Punctuation && label.length == 1) {
-                textSize = if (label == "。") LETTER_SP else MARK_SP
+                textSize = if (label in LOW_MARKS) LOW_MARK_SP else MARK_SP
             } else if (key.function || namesLanguage(key)) {
                 textSize = 18f
             } else if (label.length > 2) {
@@ -826,7 +826,7 @@ class KeyboardView : View {
     private fun drawMoodComma(canvas: Canvas, rect: RectF, ink: Int, label: String) {
         val cx = rect.centerX()
         val size = dp(18f)
-        val top = rect.top + dp(9.5f)
+        val top = rect.centerY() - dp(15.5f)
         iconMood?.let {
             it.setTint(ink)
             it.setBounds(
@@ -839,9 +839,9 @@ class KeyboardView : View {
         }
         textPaint.color = ink
         textPaint.typeface = regularTypeface
-        textPaint.textSize = sp(18f)
+        textPaint.textSize = sp(LOW_MARK_SP)
         val fm = textPaint.fontMetrics
-        val cy = rect.top + dp(32.5f)
+        val cy = rect.centerY() + dp(7.5f)
         drawLabel(canvas, label, cx, cy - (fm.ascent + fm.descent) / 2f, textPaint)
     }
 
@@ -886,15 +886,8 @@ class KeyboardView : View {
     )
 
     private fun drawLabel(canvas: Canvas, label: String, x: Float, baseline: Float, ink: Paint) {
-        var across = x
-        var down = baseline
-        if (InkCentred.applies(label)) {
-            val metrics = ink.fontMetrics
-            val at = InkCentred.place(ink, label, x, baseline + (metrics.ascent + metrics.descent) / 2f)
-            across = at.x
-            down = at.y
-        }
-        skin?.label(canvas, label, across, down, ink) ?: canvas.drawText(label, across, down, ink)
+        val across = if (InkCentred.applies(label)) InkCentred.place(ink, label, x, baseline).x else x
+        skin?.label(canvas, label, across, baseline, ink) ?: canvas.drawText(label, across, baseline, ink)
     }
 
     private fun drawCorner(canvas: Canvas, symbol: String, rect: RectF) {
@@ -1616,6 +1609,8 @@ class KeyboardView : View {
         private const val LETTER_SP = 26f
         private const val HINTED_LETTER_SP = 22f
         private const val MARK_SP = 24f
+        private const val LOW_MARK_SP = 18f
+        private const val LOW_MARKS = "，。、"
         private const val ASCII_END = 128
         private const val NINE_ONE_MARKS = ",.?!"
         const val REPEAT_INTERVAL_MS = 50L

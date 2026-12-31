@@ -40,8 +40,8 @@ class KeyFaceFontScaleTest {
     }
 
     @Test
-    fun fullStopMatchesTheLetterSize() {
-        assertEquals(26f, sizes(1f).getValue("。"), 0.1f)
+    fun theFullStopIsAsSmallAsTheCommaUnderTheFace() {
+        assertEquals(listOf(18f, 18f), listOf("。", "，").map(sizes(1f)::getValue))
     }
 
     @Test
