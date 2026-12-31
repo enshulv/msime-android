@@ -115,6 +115,14 @@ class SliderHoldsStillTest {
     }
 
     @Test
+    fun aRowKeepsItsHeightWhenItsResetButtonAppears() {
+        open()
+        val before = row(HEIGHT).height
+        dragTo(HEIGHT, SliderScale.MAX)
+        assertEquals(before, row(HEIGHT).height)
+    }
+
+    @Test
     fun switchingThePreeditRowDoesNotResizeThePreview() {
         open()
         val before = screen.findViewById<View>(R.id.settings_preview).height
