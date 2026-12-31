@@ -127,6 +127,7 @@ class KeyboardView : View {
             invalidate()
         }
 
+    internal val shownRows: List<List<KeyboardLayouts.Key>> get() = rows
     val shownLayout: KeyboardLayout
         get() = layout
     private var alternatives: KeyAlternatives? = null
