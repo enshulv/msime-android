@@ -12,7 +12,7 @@ khlg [khlg|khlg] 3 9161c883511ded0a ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/
 zzzz [zzzz|zzzz] 1 0aad81a621eeb5f9 ~ zzzz/raw//4
 yyyy [yyyy|yyyy] 3 627cd8e4ac00a335 ~ 言/wubi/五笔/4 ~ 方言/wubi/五笔/4 ~ 文言/wubi/五笔/4
 trnt [trnt|trnt] 2 3de4ae3986d21ad6 ~ 我/wubi/五笔/4 ~ 特性/wubi/五笔/4
-Aa [aa|aa] 50 2616646f61f216de ~ 式/wubi/五笔/2 ~ 戒/wubi/五笔/2 ~ 工/wubi/五笔/2 ~ 葚/wubi/五笔/2 ~ 苷/wubi/五笔/2 ~ 芽/wubi/五笔/2 ~ 苣/wubi/五笔/2 ~ 戔/wubi/五笔/2
+Aa [Aa|aa] 50 2616646f61f216de ~ 式/wubi/五笔/2 ~ 戒/wubi/五笔/2 ~ 工/wubi/五笔/2 ~ 葚/wubi/五笔/2 ~ 苷/wubi/五笔/2 ~ 芽/wubi/五笔/2 ~ 苣/wubi/五笔/2 ~ 戔/wubi/五笔/2
 v12 [v|v] 50 e99fc75c60accd48 ~ 发/wubi/五笔/1 ~ 女/wubi/五笔/1 ~ 毁/wubi/五笔/1 ~ 好/wubi/五笔/1 ~ 妈/wubi/五笔/1 ~ 姑/wubi/五笔/1 ~ 奶/wubi/五笔/1 ~ 寻/wubi/五笔/1
 rq [rq|rq] 50 caec99e6f24bcbea ~ 换/wubi/五笔/2 ~ 抵/wubi/五笔/2 ~ 抑/wubi/五笔/2 ~ 鬼/wubi/五笔/2 ~ 撸/wubi/五笔/2 ~ 拘/wubi/五笔/2 ~ 抱/wubi/五笔/2 ~ 掬/wubi/五笔/2
 nihao [nihao|nihao] 1 6b4efb65608d0989 ~ nihao/raw//5
@@ -70,7 +70,7 @@ khlg [khlg|khlg] 5 49eda11f06dabae3 ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/
 zzzz [zzzz|zzzz] 1 0aad81a621eeb5f9 ~ zzzz/raw//4
 yyyy [yyyy|yyyy] 3 627cd8e4ac00a335 ~ 言/wubi/五笔/4 ~ 方言/wubi/五笔/4 ~ 文言/wubi/五笔/4
 trnt [|] 0 14650fb0739d0383
-Aa [aa|aa] 50 e17302aa56484889 ~ 式/wubi/五笔/2 ~ 藏/wubi/五笔/2 ~ 工/wubi/五笔/2 ~ 匿/wubi/五笔/2 ~ 蘜/wubi/五笔/2 ~ 芽/wubi/五笔/2 ~ 剗/wubi/五笔/2 ~ 戒/wubi/五笔/2
+Aa [Aa|aa] 50 e17302aa56484889 ~ 式/wubi/五笔/2 ~ 藏/wubi/五笔/2 ~ 工/wubi/五笔/2 ~ 匿/wubi/五笔/2 ~ 蘜/wubi/五笔/2 ~ 芽/wubi/五笔/2 ~ 剗/wubi/五笔/2 ~ 戒/wubi/五笔/2
 v12 [v|v] 50 933eaabbe799f97e ~ 发/wubi/五笔/1 ~ 女/wubi/五笔/1 ~ 既/wubi/五笔/1 ~ 好/wubi/五笔/1 ~ 妈/wubi/五笔/1 ~ 姑/wubi/五笔/1 ~ 姐/wubi/五笔/1 ~ 寻/wubi/五笔/1
 rq [rq|rq] 50 7c6baafab59d69c7 ~ 换/wubi/五笔/2 ~ 抱/wubi/五笔/2 ~ 抵/wubi/五笔/2 ~ 抑/wubi/五笔/2 ~ 鬼/wubi/五笔/2 ~ 掐/wubi/五笔/2 ~ 撸/wubi/五笔/2 ~ 挑/wubi/五笔/2
 nihao [nihao|nihao] 1 6b4efb65608d0989 ~ nihao/raw//5
@@ -128,7 +128,7 @@ khlg [khlg|khlg] 3 9161c883511ded0a ~ 中国/wubi/五笔/4 ~ 跨国/wubi/五笔/
 zzzz [zzzz|zzzz] 1 0aad81a621eeb5f9 ~ zzzz/raw//4
 yyyy [yyyy|yyyy] 3 e7f7c395ae36f071 ~ 方言/wubi/五笔/4 ~ 文言/wubi/五笔/4 ~ 言/wubi/五笔/4
 trnt [trnt|trnt] 1 065c9960c15b8df5 ~ trnt/raw//4
-Aa [aa|aa] 50 cd2b3a5811783179 ~ 工/wubi/五笔/2 ~ 式/wubi/五笔/2 ~ 匞/wubi/五笔/2 ~ 芽/wubi/五笔/2 ~ 戒/wubi/五笔/2 ~ 戔/wubi/五笔/2 ~ 葡萄牙队/wubi/五笔/2 ~ 苦苣苔/wubi/五笔/2
+Aa [Aa|aa] 50 cd2b3a5811783179 ~ 工/wubi/五笔/2 ~ 式/wubi/五笔/2 ~ 匞/wubi/五笔/2 ~ 芽/wubi/五笔/2 ~ 戒/wubi/五笔/2 ~ 戔/wubi/五笔/2 ~ 葡萄牙队/wubi/五笔/2 ~ 苦苣苔/wubi/五笔/2
 v12 [v|v] 50 a151c818b9997aa2 ~ 发/wubi/五笔/1 ~ 女/wubi/五笔/1 ~ 媒/wubi/五笔/1 ~ 好/wubi/五笔/1 ~ 即/wubi/五笔/1 ~ 姑/wubi/五笔/1 ~ 退/wubi/五笔/1 ~ 寻/wubi/五笔/1
 rq [rq|rq] 50 0f2da3066df4059c ~ 换/wubi/五笔/2 ~ 抵/wubi/五笔/2 ~ 抑/wubi/五笔/2 ~ 鬼/wubi/五笔/2 ~ 掐/wubi/五笔/2 ~ 捦/wubi/五笔/2 ~ 挑/wubi/五笔/2 ~ 挽/wubi/五笔/2
 nihao [nihao|nihao] 1 6b4efb65608d0989 ~ nihao/raw//5

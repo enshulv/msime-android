@@ -60,6 +60,8 @@ std::vector<Candidate> arranged(const MixedInput &mixed, arrangement::MixedSourc
 std::string preedit(const LocalCandidates &local, const std::vector<Candidate> &shown, const ModeSet &modes,
                     const SchemeSet &schemes, const SessionOptions &options, const CompositionView &composition,
                     PreeditForm form);
+std::string in_typed_case(std::string line, const LocalCandidates &local, const SessionOptions &options,
+                          const CompositionView &composition);
 CompositionReading read_composition(const LocalCandidates &local, const Scheme &scheme, const SessionOptions &options,
                                     uint64_t version);
 

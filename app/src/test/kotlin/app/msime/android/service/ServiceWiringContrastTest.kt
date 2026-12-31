@@ -319,9 +319,9 @@ class ServiceWiringContrastTest {
                 "alse lang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=",
             "Group(letters=abc) long: screen=a raw=a shown=chip+bar+keys layout=qwerty shift=" +
                 "false lang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=",
-            "Group(letters=abc) left: screen=a raw=a shown=chip+bar+keys layout=qwerty shift=" +
+            "Group(letters=abc) left: screen=A raw=a shown=chip+bar+keys layout=qwerty shift=" +
                 "false lang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=",
-            "Group(letters=abc) right: screen=c raw=c shown=chip+bar+keys layout=qwerty shift" +
+            "Group(letters=abc) right: screen=C raw=c shown=chip+bar+keys layout=qwerty shift" +
                 "=false lang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=",
             "Group(letters=abc) up: screen=a raw=a shown=chip+bar+keys layout=qwerty shift=fa" +
                 "lse lang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=",
@@ -347,7 +347,7 @@ class ServiceWiringContrastTest {
                 "g=0 popup= panelText=工具,最近使用,表情,颜文字 edits=",
             "Kana(tap=a, held=A) tap: screen=a raw=a shown=chip+bar+keys layout=qwerty shift=" +
                 "false lang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=",
-            "Kana(tap=a, held=A) long: screen=a raw=a shown=chip+bar+keys layout=qwerty shift" +
+            "Kana(tap=a, held=A) long: screen=A raw=a shown=chip+bar+keys layout=qwerty shift" +
                 "=false lang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=",
             "Kana(tap=a, held=A) left: screen=a raw=a shown=chip+bar+keys layout=qwerty shift" +
                 "=false lang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=",
@@ -511,9 +511,9 @@ class ServiceWiringContrastTest {
                 "ift=false lang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=",
             "Group(letters=abc) long: screen=ni'a raw=nia shown=chip+bar+keys layout=qwerty s" +
                 "hift=false lang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=",
-            "Group(letters=abc) left: screen=nia raw=nia shown=chip+bar+keys layout=qwerty s" +
-                "hift=false lang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=",
-            "Group(letters=abc) right: screen=nic raw=nic shown=chip+bar+keys layout=qwerty s" +
+            "Group(letters=abc) left: screen=niA raw=nia shown=chip+bar+keys layout=qwerty sh" +
+                "ift=false lang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=",
+            "Group(letters=abc) right: screen=niC raw=nic shown=chip+bar+keys layout=qwerty s" +
                 "hift=false lang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=",
             "Group(letters=abc) up: screen=ni'a raw=nia shown=chip+bar+keys layout=qwerty shi" +
                 "ft=false lang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=",
@@ -539,8 +539,8 @@ class ServiceWiringContrastTest {
                 "e lang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=",
             "Kana(tap=a, held=A) tap: screen=ni'a raw=nia shown=chip+bar+keys layout=qwerty s" +
                 "hift=false lang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=",
-            "Kana(tap=a, held=A) long: screen=nia raw=nia shown=chip+bar+keys layout=qwerty " +
-                "shift=false lang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=",
+            "Kana(tap=a, held=A) long: screen=niA raw=nia shown=chip+bar+keys layout=qwerty s" +
+                "hift=false lang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=",
             "Kana(tap=a, held=A) left: screen=ni'a raw=nia shown=chip+bar+keys layout=qwerty " +
                 "shift=false lang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=",
             "Kana(tap=a, held=A) right: screen=ni'a raw=nia shown=chip+bar+keys layout=qwerty" +

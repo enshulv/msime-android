@@ -208,7 +208,7 @@ void Session::set_grid(KeyGrid grid) {
 
 std::string Session::preedit(PreeditForm form) const {
     if (impl_->composition.empty()) return {};
-    return impl_->spelled_line(form);
+    return pipeline::in_typed_case(impl_->spelled_line(form), impl_->local, impl_->options, impl_->composition.view());
 }
 
 bool Session::offers_single_characters() const {

@@ -227,31 +227,31 @@ vvv [v_v_v|vvv] 1 28c025f78e72c82e ~ vvv/raw//3
 space => vvv
   [|] 0 14650fb0739d0383
 ## each aE
-aE [a_e|ae] 16 672bcd3b1d28f3e0 ~ 艾尔/jianpin//2 ~ 阿尔/jianpin//2 ~ 埃尔/jianpin//2 ~ 挨饿/jianpin//2 ~ 爱儿/jianpin//2 ~ 阿二/jianpin//2 ~ 艾蛾/jianpin//2 ~ 啊嗯/jianpin//2
+aE [aE|ae] 16 672bcd3b1d28f3e0 ~ 艾尔/jianpin//2 ~ 阿尔/jianpin//2 ~ 埃尔/jianpin//2 ~ 挨饿/jianpin//2 ~ 爱儿/jianpin//2 ~ 阿二/jianpin//2 ~ 艾蛾/jianpin//2 ~ 啊嗯/jianpin//2
 space => 艾尔
   [|] 0 14650fb0739d0383
 ## each aEK
-aEK [a_e_k|aek] 1 36c0ca777336f1a0 ~ 爱尔康/jianpin//3
+aEK [aEK|aek] 1 36c0ca777336f1a0 ~ 爱尔康/jianpin//3
 space => 爱尔康
   [|] 0 14650fb0739d0383
 ## each ayiE
-ayiE [a_yi_e|ayie] 12 e0f0d9e8e5857eea ~ 啊一饿/sentence//4 ~ 阿姨/quanpin/ayi/3 ~ 阿依/quanpin/ayi/3 ~ 啊/quanpin/a/1 ~ 阿/quanpin/a/1 ~ 锕/quanpin/a/1 ~ 嗄/quanpin/a/1 ~ 腌/quanpin/a/1
+ayiE [ayiE|ayie] 12 e0f0d9e8e5857eea ~ 啊一饿/sentence//4 ~ 阿姨/quanpin/ayi/3 ~ 阿依/quanpin/ayi/3 ~ 啊/quanpin/a/1 ~ 阿/quanpin/a/1 ~ 锕/quanpin/a/1 ~ 嗄/quanpin/a/1 ~ 腌/quanpin/a/1
 space => 啊一饿
   [|] 0 14650fb0739d0383
 ## each Nihao
-Nihao [ni_hao|nihao] 15 ebe3b7e111aaab20 ~ Nihao/raw//5 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
+Nihao [Nihao|nihao] 15 ebe3b7e111aaab20 ~ Nihao/raw//5 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
 space => Nihao
   [|] 0 14650fb0739d0383
 ## each NIHAO
-NIHAO [ni_hao|nihao] 15 c250e6cecd849560 ~ NIHAO/raw//5 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
+NIHAO [NIHAO|nihao] 15 c250e6cecd849560 ~ NIHAO/raw//5 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
 space => NIHAO
   [|] 0 14650fb0739d0383
 ## each Abc
-Abc [abc|abc] 11 b4841bf82e50abbe ~ Abc/raw//3 ~ 爱彼此/jianpin//3 ~ ABC/english//3 ~ 按保存/jianpin//3 ~ 按不出/jianpin//3 ~ 🔤/emoji//3 ~ 按本次/jianpin//3 ~ 熬白菜/jianpin//3
+Abc [Abc|abc] 11 b4841bf82e50abbe ~ Abc/raw//3 ~ 爱彼此/jianpin//3 ~ ABC/english//3 ~ 按保存/jianpin//3 ~ 按不出/jianpin//3 ~ 🔤/emoji//3 ~ 按本次/jianpin//3 ~ 熬白菜/jianpin//3
 space => Abc
   [|] 0 14650fb0739d0383
 ## each iPhone
-iPhone [i_p_h_o_ne|iphone] 2 4711895a3fd9108d ~ iPhone/raw//6 ~ iPhone手机/latin//6
+iPhone [iPhone|iphone] 2 4711895a3fd9108d ~ iPhone/raw//6 ~ iPhone手机/latin//6
 space => iPhone
   [|] 0 14650fb0739d0383
 ## type shijie
@@ -472,15 +472,15 @@ j [r_q_s_j|rqsj] 25 3c28ba894c2cabcb ~ 让全世界/jianpin//4 ~ 2026年3月7日
 < [|] 0 14650fb0739d0383
 <empty 0
 ## type Nihao
-N [n|n] 25 37ae90cbf9eee07b ~ N/raw//1 ~ 你/prefix/n/1 ~ 年/prefix/n/1 ~ 呢/prefix/n/1 ~ 能/prefix/n/1 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1
-i [ni|ni] 28 91496f41b0615788 ~ Ni/raw//2 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2
-h [ni_h|nih] 46 f63985edf5156415 ~ Nih/raw//3 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3
-a [ni_ha|niha] 18 1150bcddc1f3dfd9 ~ Niha/raw//4 ~ 你会爱/jianpin//4 ~ 你还爱/jianpin//4 ~ 你很爱/jianpin//4 ~ 你会按/jianpin//4 ~ 你好爱/jianpin//4 ~ 腻害啊/jianpin//4 ~ 你好啊/jianpin//4
-o [ni_hao|nihao] 15 ebe3b7e111aaab20 ~ Nihao/raw//5 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
-< [ni_ha|niha] 18 1150bcddc1f3dfd9 ~ Niha/raw//4 ~ 你会爱/jianpin//4 ~ 你还爱/jianpin//4 ~ 你很爱/jianpin//4 ~ 你会按/jianpin//4 ~ 你好爱/jianpin//4 ~ 腻害啊/jianpin//4 ~ 你好啊/jianpin//4
-< [ni_h|nih] 46 f63985edf5156415 ~ Nih/raw//3 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3
-< [ni|ni] 28 91496f41b0615788 ~ Ni/raw//2 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2
-< [n|n] 25 37ae90cbf9eee07b ~ N/raw//1 ~ 你/prefix/n/1 ~ 年/prefix/n/1 ~ 呢/prefix/n/1 ~ 能/prefix/n/1 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1
+N [N|n] 25 37ae90cbf9eee07b ~ N/raw//1 ~ 你/prefix/n/1 ~ 年/prefix/n/1 ~ 呢/prefix/n/1 ~ 能/prefix/n/1 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1
+i [Ni|ni] 28 91496f41b0615788 ~ Ni/raw//2 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2
+h [Nih|nih] 46 f63985edf5156415 ~ Nih/raw//3 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3
+a [Niha|niha] 18 1150bcddc1f3dfd9 ~ Niha/raw//4 ~ 你会爱/jianpin//4 ~ 你还爱/jianpin//4 ~ 你很爱/jianpin//4 ~ 你会按/jianpin//4 ~ 你好爱/jianpin//4 ~ 腻害啊/jianpin//4 ~ 你好啊/jianpin//4
+o [Nihao|nihao] 15 ebe3b7e111aaab20 ~ Nihao/raw//5 ~ 你好/quanpin/nihao/5 ~ 你号/quanpin/nihao/5 ~ 拟好/quanpin/nihao/5 ~ 泥蒿/quanpin/nihao/5 ~ 👋/emoji//5 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2
+< [Niha|niha] 18 1150bcddc1f3dfd9 ~ Niha/raw//4 ~ 你会爱/jianpin//4 ~ 你还爱/jianpin//4 ~ 你很爱/jianpin//4 ~ 你会按/jianpin//4 ~ 你好爱/jianpin//4 ~ 腻害啊/jianpin//4 ~ 你好啊/jianpin//4
+< [Nih|nih] 46 f63985edf5156415 ~ Nih/raw//3 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3
+< [Ni|ni] 28 91496f41b0615788 ~ Ni/raw//2 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2
+< [N|n] 25 37ae90cbf9eee07b ~ N/raw//1 ~ 你/prefix/n/1 ~ 年/prefix/n/1 ~ 呢/prefix/n/1 ~ 能/prefix/n/1 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1
 < [|] 0 14650fb0739d0383
 <empty 0
 ## type xi'an

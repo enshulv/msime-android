@@ -1,5 +1,18 @@
 #include "helpcode_support.h"
 
+namespace {
+
+std::string lines_of(MsimeSession *session, const char *keys) {
+    msime_clear(session);
+    for (const char *key = keys; *key; ++key) msime_input_letter_as_typed(session, *key);
+    std::string out = has_code(session) ? "code " : "";
+    out += std::string(msime_preedit(session)) + " " + msime_preedit_split(session);
+    out += std::string(" ") + msime_preedit_full(session);
+    return out;
+}
+
+} // namespace
+
 int main(int argc, char **argv) {
     Fixture fixture(argc, argv, "helpcode_direct");
     MsimeSession *s = fixture.s;
@@ -23,6 +36,15 @@ int main(int argc, char **argv) {
     CHECK(has_code(s));
     msime_backspace(s);
     CHECK(position_of(s, "是") >= 0);
+
+    CHECK(lines_of(s, "UIA") == "code UIA UIA UIA");
+    CHECK(lines_of(s, "UiA") == "code UiA UiA UiA");
+    msime_clear(s);
+    for (const char key : std::string("UIAUI")) {
+        msime_input_letter_as_typed(s, key);
+        CHECK(std::string(msime_preedit(s)).find_first_of("abcdefghijklmnopqrstuvwxyz \'") == std::string::npos);
+    }
+    CHECK(lines_of(s, "uiA") == "code uiA uiA shiA");
 
     type_keys(s, "uio");
     CHECK(position_of(s, "是") >= 0);

@@ -7,7 +7,7 @@ int main(int argc, char **argv) {
         CHECK(jp.pinyin.load(dict_dir + "/pinyin.msd"));
         jp.type("Rka");
         CHECK(jp.index_of("か") < 0);
-        CHECK(jp.session.preedit().find('R') == std::string::npos);
+        CHECK_TEXT(jp.session.preedit(), "Rka");
         CHECK(jp.session.available_modes().find('R') == std::string::npos);
     }
     {
