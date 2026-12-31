@@ -84,6 +84,7 @@ class SettingsActivity : RestylingActivity() {
     private var fab: View? = null
     private var searchClear: View? = null
     private var heroPlace: (() -> Unit)? = null
+    private var heroCover: () -> Int = { 0 }
     private var design: DesignPage? = null
     private val prerequisites by lazy { Prerequisites(this) }
     private val prompts by lazy { ConsentPrompts(this, decorate = display::apply) }
@@ -1317,6 +1318,7 @@ class SettingsActivity : RestylingActivity() {
                 backdrop.requestLayout()
             }
         }
+        heroCover = { spacer.layoutParams.height }
         heroPlace = {
             updateSpacer()
             place()
@@ -1362,7 +1364,7 @@ class SettingsActivity : RestylingActivity() {
             val offset = android.graphics.Rect()
             view.getDrawingRect(offset)
             scroll.offsetDescendantRectToMyCoords(view, offset)
-            scroll.smoothScrollTo(0, offset.top)
+            scroll.smoothScrollTo(0, offset.top - heroCover())
         }
     }
 

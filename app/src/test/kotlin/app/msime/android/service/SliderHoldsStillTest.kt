@@ -17,6 +17,7 @@ import app.msime.android.settings.SettingPage
 import app.msime.android.settings.SettingsActivity
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.ui.SliderScale
+import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -112,6 +113,24 @@ class SliderHoldsStillTest {
     fun theOtherSlidersThatResizeThePreviewStayToo() {
         open()
         for (key in listOf("android.candidate_bar_height", "appearance.font_size")) assertStaysUnderTheFinger(key)
+    }
+
+    @Test
+    fun aSettingOpenedFromTheSearchStandsBelowThePreview() {
+        for (key in listOf("appearance.tsf_preedit_style", "android.key_radius")) {
+            val intent = Intent(application, SettingsActivity::class.java)
+                .putExtra(SettingsActivity.EXTRA_DESIGN_PAGE, "appearance")
+                .putExtra(SettingsActivity.EXTRA_ANCHOR, key)
+            screen = Robolectric.buildActivity(SettingsActivity::class.java, intent).setup().visible().get()
+            settle()
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+            screen.findViewById<ScrollView>(R.id.settings_scroll).computeScroll()
+            settle()
+            val preview = screen.findViewById<View>(R.id.settings_preview)
+            val lowest = place(preview)[1] + preview.height
+            val gap = (place(row(key))[1] - lowest) / screen.resources.displayMetrics.density
+            assertTrue("$key $gap", gap in 0f..40f)
+        }
     }
 
     @Test
