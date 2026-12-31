@@ -789,6 +789,7 @@ class SettingsActivity : RestylingActivity() {
         fun stored(key: String): Any = StoredSettings.read(SettingsStore(this).raw(), entries.getValue(key))
         fun choice(key: String): SettingControl.Choice = entries.getValue(key).control as SettingControl.Choice
         fun japanese(): Boolean = stored(SettingKeys.InputMode.KEY) == true
+        fun sought(vararg keys: String): Boolean = anchor in keys
         fun schemaIndex(): Int = choice(SettingKeys.InputSchema.KEY).values.indexOf(stored(SettingKeys.InputSchema.KEY))
             .coerceAtLeast(0)
         var target: View? = null
@@ -944,14 +945,15 @@ class SettingsActivity : RestylingActivity() {
         }
         fun fillChips() {
             chipGroup.removeAllViews()
-            val key = when (schemaIndex()) {
+            val shown = if (sought(SettingKeys.InputShuangpinSchema.KEY)) 1 else schemaIndex()
+            val key = when (shown) {
                 1 -> SettingKeys.InputShuangpinSchema.KEY
                 0 -> SettingKeys.AndroidKeyboardType.KEY
                 else -> return
             }
             val targetEntry = entries.getValue(key)
             val control = choice(key)
-            val custom = if (schemaIndex() == 1) customLayoutName() else null
+            val custom = if (shown == 1) customLayoutName() else null
             val current = if (custom == null) stored(key) else null
             for (index in control.values.indices) {
                 var chipRef: Chip? = null
@@ -978,7 +980,8 @@ class SettingsActivity : RestylingActivity() {
                 "${stored(SettingKeys.AndroidKeyboardType.KEY)}|${customLayoutName()}"
             if (signature == lastSchemeSignature) return
             lastSchemeSignature = signature
-            schemes.visibility = if (japanese()) View.GONE else View.VISIBLE
+            val asked = sought(SettingKeys.InputSchema.KEY, SettingKeys.InputShuangpinSchema.KEY)
+            schemes.visibility = if (japanese() && !asked) View.GONE else View.VISIBLE
             fillSchemes()
             fillChips()
         }
@@ -987,23 +990,32 @@ class SettingsActivity : RestylingActivity() {
             refreshSchemes()
         }
 
+        external.firstOrNull { it.item.anchor == DesignPages.SHUANGPIN_LAYOUTS }?.let { entry ->
+            val layouts = externalRow(top, entry)
+            if (entry.item.anchor == anchor) target = layouts
+            collapsing.add {
+                val usable = !japanese() && schemaIndex() == 1
+                layouts.visibility = if (usable || sought(entry.item.anchor)) View.VISIBLE else View.GONE
+            }
+        }
+
+        val wubiKeys = arrayOf(
+            SettingKeys.InputWubiSchema.KEY,
+            SettingKeys.InputWubiMixedPinyin.KEY,
+            SettingKeys.InputWubiCodeHint.KEY,
+            SettingKeys.InputWubiZMode.KEY,
+            SettingKeys.InputWubiFourCodeAutoCommit.KEY,
+            SettingKeys.InputWubiFifthCodeTopCommit.KEY,
+            SettingKeys.FrequencyAdjustmentWubiMode.KEY
+        )
+        val wubiTables = "app.msime.android.home.WubiTablesActivity"
         val wubiCard = addDesignSection(
             R.string.design_section_wubi,
             collapsing,
-            { !japanese() && schemaIndex() == 2 }
+            { (!japanese() && schemaIndex() == 2) || sought(*wubiKeys, wubiTables) }
         ) { card ->
-            for (key in listOf(
-                SettingKeys.InputWubiSchema.KEY,
-                SettingKeys.InputWubiMixedPinyin.KEY,
-                SettingKeys.InputWubiCodeHint.KEY,
-                SettingKeys.InputWubiZMode.KEY,
-                SettingKeys.InputWubiFourCodeAutoCommit.KEY,
-                SettingKeys.InputWubiFifthCodeTopCommit.KEY,
-                SettingKeys.FrequencyAdjustmentWubiMode.KEY
-            )) {
-                addSetting(card, key)
-            }
-            addExternal(card, "app.msime.android.home.WubiTablesActivity")
+            for (key in wubiKeys) addSetting(card, key)
+            addExternal(card, wubiTables)
         }
         wubiCard.tag = "wubi"
 
@@ -1059,7 +1071,9 @@ class SettingsActivity : RestylingActivity() {
             addSetting(card, SettingKeys.AndroidJianpin.KEY)
             val preedit = addSetting(card, SettingKeys.InputShuangpinPreeditMode.KEY)
             collapsing.add {
-                preedit.visibility = if (schemaIndex() == 1 && !japanese()) View.VISIBLE else View.GONE
+                val usable = schemaIndex() == 1 && !japanese()
+                val asked = sought(SettingKeys.InputShuangpinPreeditMode.KEY)
+                preedit.visibility = if (usable || asked) View.VISIBLE else View.GONE
             }
         }
 
@@ -1100,18 +1114,22 @@ class SettingsActivity : RestylingActivity() {
             }
         }
 
-        addDesignSection(R.string.design_section_japanese, collapsing, { japanese() }) { card ->
-            for (key in listOf(
-                SettingKeys.InputJapaneseSchema.KEY,
-                SettingKeys.InputJapaneseEditByKana.KEY,
-                SettingKeys.InputJapaneseCandidateStyle.KEY,
-                SettingKeys.InputJapaneseInlineStyle.KEY,
-                SettingKeys.InputJapaneseDictionaryHinted.KEY,
-                SettingKeys.FrequencyAdjustmentJapaneseMode.KEY
-            )) {
-                addSetting(card, key)
-            }
-            addExternal(card, "app.msime.android.home.JapaneseDictionaryEntry")
+        val japaneseKeys = arrayOf(
+            SettingKeys.InputJapaneseSchema.KEY,
+            SettingKeys.InputJapaneseEditByKana.KEY,
+            SettingKeys.InputJapaneseCandidateStyle.KEY,
+            SettingKeys.InputJapaneseInlineStyle.KEY,
+            SettingKeys.InputJapaneseDictionaryHinted.KEY,
+            SettingKeys.FrequencyAdjustmentJapaneseMode.KEY
+        )
+        val japaneseDictionary = "app.msime.android.home.JapaneseDictionaryEntry"
+        addDesignSection(
+            R.string.design_section_japanese,
+            collapsing,
+            { japanese() || sought(*japaneseKeys, japaneseDictionary) }
+        ) { card ->
+            for (key in japaneseKeys) addSetting(card, key)
+            addExternal(card, japaneseDictionary)
         }
 
         if (anchor == SettingKeys.InputSchema.KEY || anchor == SettingKeys.InputShuangpinSchema.KEY) {
