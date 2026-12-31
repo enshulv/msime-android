@@ -10,9 +10,9 @@ import android.net.Uri
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
+import android.widget.CompoundButton
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.widget.SwitchCompat
 import app.msime.android.R
 import app.msime.android.dictionary.DictionaryActivity
 import com.google.android.material.button.MaterialButton
@@ -62,7 +62,7 @@ class SeedDictionaryWiringTest {
 
         assertTrue(WORD in candidatesFor(TYPED))
 
-        views(screen).filterIsInstance<SwitchCompat>().single().isChecked = false
+        views(screen).filterIsInstance<CompoundButton>().single().isChecked = false
         assertFalse(WORD in candidatesFor(TYPED))
     }
 
@@ -82,7 +82,7 @@ class SeedDictionaryWiringTest {
         await { "成功导入 1 条" in dialogText() }
 
         openSeeds(rebuilt)
-        assertEquals(1, views(rebuilt).filterIsInstance<SwitchCompat>().size)
+        assertEquals(1, views(rebuilt).filterIsInstance<CompoundButton>().size)
     }
 
     private fun candidatesFor(typed: String): List<String> {

@@ -25,6 +25,7 @@ import app.msime.android.settings.SettingKeys
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -38,6 +39,11 @@ private const val PAD = 90f
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h800dp-mdpi")
 class KeysAfterSwitchServiceTest {
+    @Before
+    fun theScriptSwitchIsOnTheToolbar() {
+        settingsPreferences().edit().putString("android.toolbar_tools", "clipboard,emoji,phrases,trad").commit()
+    }
+
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
     private fun later(millis: Long) = shadowOf(Looper.getMainLooper()).idleFor(millis, TimeUnit.MILLISECONDS)

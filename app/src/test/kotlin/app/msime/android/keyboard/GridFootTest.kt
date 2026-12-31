@@ -11,8 +11,11 @@ import android.graphics.RectF
 import android.view.MotionEvent
 import android.view.View
 import app.msime.android.R
+import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.SettingsStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -26,6 +29,13 @@ private const val SIDEWAYS = 891
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h891dp-mdpi")
 class GridFootTest {
+    @Before
+    fun theFunctionRowHasSeparateSymbolAndNumberKeys() {
+        SettingsStore(
+            RuntimeEnvironment.getApplication()
+        ).raw().edit().putString(SettingKeys.AndroidSymbolNumberKeys.STORAGE, "separate").commit()
+    }
+
     private val context = RuntimeEnvironment.getApplication().also { it.setTheme(R.style.Theme_Msime) }
 
     private class Board(val frame: ColumnFrame, val keys: KeyboardView, val column: ReadingColumn)
