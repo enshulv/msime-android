@@ -267,8 +267,8 @@ class ServiceWiringContrastTest {
                 "ng=0 popup= panelText=工具,最近使用,表情,颜文字 edits=commitText 2",
             "Punctuation(ascii=,) tap: screen=， raw= shown=toolbar+keys layout=qwerty shift=f" +
                 "alse lang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=commitText ，",
-            "Punctuation(ascii=,) long: screen= raw= shown=toolbar+keys layout=qwerty shift=false la" +
-                "ng=0 popup= panelText=工具,最近使用,表情,颜文字 edits=",
+            "Punctuation(ascii=,) long: screen=， raw= shown=toolbar+keys layout=qwerty shift=" +
+                "false lang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=commitText ，",
             "Punctuation(ascii=,) left: screen=， raw= shown=toolbar+keys layout=qwerty shift=" +
                 "false lang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=commitText ，",
             "Punctuation(ascii=,) right: screen=， raw= shown=toolbar+keys layout=qwerty shift" +
@@ -459,8 +459,8 @@ class ServiceWiringContrastTest {
                 "ang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=commitText 你2",
             "Punctuation(ascii=,) tap: screen=你， raw= shown=toolbar+keys layout=qwerty shift=" +
                 "false lang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=commitText 你，",
-            "Punctuation(ascii=,) long: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=fal" +
-                "se lang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=",
+            "Punctuation(ascii=,) long: screen=你， raw= shown=toolbar+keys layout=qwerty shift" +
+                "=false lang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=commitText 你，",
             "Punctuation(ascii=,) left: screen=你， raw= shown=toolbar+keys layout=qwerty shift" +
                 "=false lang=0 popup= panelText=工具,最近使用,表情,颜文字 edits=commitText 你，",
             "Punctuation(ascii=,) right: screen=你， raw= shown=toolbar+keys layout=qwerty shif" +
@@ -651,8 +651,8 @@ class ServiceWiringContrastTest {
                 "ng=2 popup= panelText=工具,最近使用,表情,颜文字 edits=commitText 2",
             "Punctuation(ascii=,) tap: screen=、 raw= shown=toolbar+keys layout=qwerty shift=f" +
                 "alse lang=2 popup= panelText=工具,最近使用,表情,颜文字 edits=commitText 、",
-            "Punctuation(ascii=,) long: screen= raw= shown=toolbar+keys layout=qwerty shift=false la" +
-                "ng=2 popup= panelText=工具,最近使用,表情,颜文字 edits=",
+            "Punctuation(ascii=,) long: screen=、 raw= shown=toolbar+keys layout=qwerty shift=" +
+                "false lang=2 popup= panelText=工具,最近使用,表情,颜文字 edits=commitText 、",
             "Punctuation(ascii=,) left: screen=、 raw= shown=toolbar+keys layout=qwerty shift=" +
                 "false lang=2 popup= panelText=工具,最近使用,表情,颜文字 edits=commitText 、",
             "Punctuation(ascii=,) right: screen=、 raw= shown=toolbar+keys layout=qwerty shift" +

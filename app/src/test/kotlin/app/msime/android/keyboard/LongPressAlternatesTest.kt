@@ -35,20 +35,20 @@ class LongPressAlternatesTest {
         event.recycle()
     }
 
-    private fun commaPosition(pressed: MutableList<KeyAction>): Pair<Float, Float> {
+    private fun fullStopPosition(pressed: MutableList<KeyAction>): Pair<Float, Float> {
         for (y in keyboard.height - 1 downTo 0 step 20) {
             for (x in 0 until keyboard.width step 20) {
                 pressed.clear()
                 touch(MotionEvent.ACTION_DOWN, x.toFloat(), y.toFloat())
                 touch(MotionEvent.ACTION_UP, x.toFloat(), y.toFloat())
-                if (pressed == listOf<KeyAction>(KeyAction.Punctuation(','))) return x.toFloat() to y.toFloat()
+                if (pressed == listOf<KeyAction>(KeyAction.Punctuation('.'))) return x.toFloat() to y.toFloat()
             }
         }
-        throw AssertionError("no comma key")
+        throw AssertionError("no full stop key")
     }
 
     @Test
-    fun holdingTheZhuyinCommaOffersItsOtherMarks() {
+    fun holdingTheZhuyinFullStopOffersItsOtherMarks() {
         keyboard.setLayout(KeyboardLayout.ZHUYIN)
         root.measure(
             View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
@@ -65,7 +65,7 @@ class LongPressAlternatesTest {
 
             override fun onHeightChanged() = Unit
         })
-        val (x, y) = commaPosition(pressed)
+        val (x, y) = fullStopPosition(pressed)
         touch(MotionEvent.ACTION_DOWN, x, y)
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(600))
         assertTrue(popup.isAltShowing)

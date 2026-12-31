@@ -33,6 +33,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import app.msime.android.R
 import app.msime.android.input.InputFeedbacks
+import app.msime.android.panels.ToolbarTool
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.choose
@@ -270,7 +271,7 @@ class KeyboardView : View {
         if (offered != null && popup != null && rect != null) {
             alternatives = offered
             popup.dismissPreview()
-            popup.showAltKeyboard(overlayRect(popup, rect), offered.labels, offered.ranked)
+            popup.showAltKeyboard(overlayRect(popup, rect), offered.labels, offered.ranked, offered.icons)
         } else {
             if (key.action !is KeyAction.Letter) popup?.dismissPreview()
             listener?.onKey(key, KeyboardLayouts.ACTION_LONG_PRESS)
@@ -1253,10 +1254,7 @@ class KeyboardView : View {
         if (key.action == KeyAction.Punctuation('.') && key.alternates.isEmpty()) {
             return KeyAlternatives.marks(PunctuationMarks.BUBBLE, ::bubbleFace)
         }
-        if (key.action == KeyAction.Punctuation(',') && key.alternates.isEmpty()) {
-            val offered = PunctuationMarks.COMMA.filter { showsChineseMarks || it != '\\' }
-            return KeyAlternatives.marks(offered, ::bubbleFace)
-        }
+        if (showsMoodComma(key)) return KeyAlternatives.tools(COMMA_TOOLS) { context.getString(it.title) }
         val printed = if (key.action is KeyAction.Letter) factorySymbol(key) else ""
         return KeyAlternatives.of(key.action, key.alternates, printed, chinesePunctuation)?.shownAs(::typedForm)
     }
@@ -1922,6 +1920,11 @@ class KeyboardView : View {
         private const val LOW_MARK_SP = 18f
         private const val BRUSH_MS = 350L
         private const val CLEAR_SLIDE_DP = 40f
+        private val COMMA_TOOLS = linkedMapOf(
+            ToolbarTool.ONE_HANDED to R.drawable.ic_tool_one_handed_off,
+            ToolbarTool.EMOJI to R.drawable.ic_material_mood,
+            ToolbarTool.SETTINGS to R.drawable.ic_material_settings
+        )
         private const val LOW_MARKS = "，。、"
         private const val ASCII_END = 128
         private const val NINE_ONE_MARKS = ",.?!"

@@ -477,3 +477,9 @@ path = "docs/features/images/key-bubble.png"
 sha256 = "872d116867448047c2b617c0afd1bd67c0a1deb8e875706e51786ad75b1954a4"
 source = "本项目界面在 Android 模拟器上的截图，仅用于界面对照"
 license = "GPL-3.0-only"
+
+[[asset]]
+path = "docs/features/images/comma-menu.png"
+sha256 = "3991756bb3a3181203cfd5287305544286c083ec179e68589c0691a0a38b3ed7"
+source = "本项目界面在 Android 模拟器上的截图，仅用于界面对照"
+license = "GPL-3.0-only"

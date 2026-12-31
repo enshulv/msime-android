@@ -81,7 +81,7 @@ class TypingFeelServiceTest {
     }
 
     @Test
-    fun holdingTheCommaOpensNoPanelAndTypesNothing() {
+    fun holdingACommaWithoutAMenuTypesItAndOpensNoPanel() {
         val harness = ServiceHarness()
 
         harness.press(KeyAction.Punctuation(','), KeyboardLayouts.ACTION_LONG_PRESS)
@@ -89,7 +89,7 @@ class TypingFeelServiceTest {
         val panel = harness.unified.view as UnifiedPanelView
         assertEquals(View.GONE, (panel.parent as View).visibility)
         assertEquals(emptyList<String>(), harness.menu())
-        assertEquals("", harness.committed.joinToString(""))
+        assertEquals("，", harness.committed.joinToString(""))
     }
 
     private fun ServiceHarness.windowHeight(): Int {

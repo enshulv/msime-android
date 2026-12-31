@@ -27,6 +27,7 @@ import app.msime.android.keyboard.TopStripFrame
 import app.msime.android.panels.KeyboardPanel
 import app.msime.android.panels.PanelTab
 import app.msime.android.panels.PopupLayer
+import app.msime.android.panels.ToolbarTool
 import app.msime.android.panels.ToolbarView
 import app.msime.android.privacy.isPasswordField
 import app.msime.android.settings.SettingsActivity
@@ -398,6 +399,8 @@ class KeyboardScreen(
         openSurface(Surface.Custom(clips()))
         clips().showPhrases()
     }
+
+    fun useTool(tool: ToolbarTool) = chrome().tools.use(tool)
 
     override fun openEmoji() = openPanel(PanelTab.EMOJI)
 

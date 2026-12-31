@@ -28,6 +28,7 @@ class KeyboardLayoutsTest {
         is KeyAction.Code -> "code:${action.char}"
         is KeyAction.Direct -> "direct:${action.char}"
         is KeyAction.Swiped -> "swiped:${action.symbol}"
+        is KeyAction.Tool -> "tool:${action.tool.id}"
         KeyAction.ModeLetters -> "mode-letters"
         KeyAction.Space -> "space"
         KeyAction.Delete -> "delete"
