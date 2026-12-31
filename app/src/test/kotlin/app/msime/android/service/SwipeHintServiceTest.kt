@@ -1,8 +1,9 @@
 package app.msime.android.service
 
-import app.msime.android.keyboard.KeyAction
-import app.msime.android.keyboard.KeyboardLayouts
+import android.text.InputType
+import app.msime.android.persona.Fingers
 import app.msime.android.settings.HomeHints
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -11,22 +12,59 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
+private const val URI = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "zh-rCN")
+@Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h800dp-mdpi")
 class SwipeHintServiceTest {
-    private val application get() = RuntimeEnvironment.getApplication()
+    private fun hintShown() = HomeHints(RuntimeEnvironment.getApplication()).showsSwipeHint()
+
+    private fun ServiceHarness.fingers() = Fingers({ keyboardView })
 
     @Test
-    fun aSymbolSwipedOnALetterRetiresTheHintAndOrdinaryTypingDoesNot() {
+    fun aSymbolSwipedWithNothingBeingSpelledRetiresTheHint() {
         val keyboard = ServiceHarness()
+        keyboard.fingers().tap("n")
+        keyboard.fingers().tap("space")
+        assertTrue(hintShown())
 
-        keyboard.type("ni")
-        keyboard.press(KeyAction.Space)
-        assertTrue(HomeHints(application).showsSwipeHint())
+        keyboard.fingers().swipe("q", up = false)
 
-        val letter = KeyboardLayouts.Key("q", KeyAction.Letter('q'))
-        keyboard.press(KeyAction.Swiped(letter, KeyboardLayouts.ACTION_SWIPE_DOWN, "1"))
+        assertEquals("1", keyboard.committed.last())
+        assertFalse(hintShown())
+    }
 
-        assertFalse(HomeHints(application).showsSwipeHint())
+    @Test
+    fun aSymbolSwipedOnTheEnglishKeyboardRetiresTheHint() {
+        val keyboard = ServiceHarness()
+        keyboard.fingers().tap("lang")
+
+        keyboard.fingers().swipe("q", up = false)
+
+        assertEquals("1", keyboard.committed.last())
+        assertFalse(hintShown())
+    }
+
+    @Test
+    fun aSymbolSwipedWhileSpellingRetiresTheHint() {
+        val keyboard = ServiceHarness(URI)
+        repeat(3) { keyboard.fingers().tap("w") }
+        assertTrue(keyboard.engine.composing())
+
+        keyboard.fingers().swipe("a", up = false)
+
+        assertEquals(listOf("www", "@"), keyboard.committed)
+        assertFalse(hintShown())
+    }
+
+    @Test
+    fun aSwipeWhileSpellingThatTypesTheLetterLeavesTheHint() {
+        val keyboard = ServiceHarness()
+        keyboard.fingers().tap("n")
+
+        keyboard.fingers().swipe("i", up = false)
+
+        assertEquals("ni", keyboard.engine.preedit())
+        assertTrue(hintShown())
     }
 }

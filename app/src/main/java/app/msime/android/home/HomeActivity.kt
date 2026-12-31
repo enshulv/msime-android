@@ -40,6 +40,7 @@ class HomeActivity : RestylingActivity() {
     private val lookAgain = Runnable { refresh() }
     private var shown: SetupState? = null
     private var awaitingEnable = false
+    private var watching: AutoCloseable? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,6 +56,7 @@ class HomeActivity : RestylingActivity() {
         toolbar.setNavigationOnClickListener { finish() }
         findViewById<Button>(R.id.setup_button).setOnClickListener { advanceSetup() }
         bindComposer()
+        findViewById<View>(R.id.swipe_hint_close).setOnClickListener { hints.swipeHintDone() }
         findViewById<View>(R.id.composer_emoji).setOnClickListener {
             findViewById<EditText>(R.id.test_input).requestFocus()
             getSystemService(InputMethodManager::class.java)?.showSoftInput(
@@ -81,6 +83,11 @@ class HomeActivity : RestylingActivity() {
         app.msime.android.theme.DesignRows.lineHeight(message2, 15f, 1.45f)
     }
 
+    override fun onStart() {
+        super.onStart()
+        watching = hints.observeSwipeHint(::showHint)
+    }
+
     override fun onResume() {
         super.onResume()
         refresh()
@@ -105,6 +112,12 @@ class HomeActivity : RestylingActivity() {
     override fun onPause() {
         notices.removeCallbacks(lookAgain)
         super.onPause()
+    }
+
+    override fun onStop() {
+        watching?.close()
+        watching = null
+        super.onStop()
     }
 
     private fun advanceSetup() {
@@ -136,7 +149,12 @@ class HomeActivity : RestylingActivity() {
         legacy.removeAllViews()
         setupLegacy.removeAllViews()
         SingleEditionGuide(this, ::refresh).addTo(if (ready) legacy else setupLegacy)
+        showHint()
         display.apply(findViewById(android.R.id.content))
+    }
+
+    private fun showHint() {
+        findViewById<View>(R.id.swipe_hint).visibility = if (hints.showsSwipeHint()) View.VISIBLE else View.GONE
     }
 
     private fun toolbarVisibility(colors: app.msime.android.theme.DesignColors) {
