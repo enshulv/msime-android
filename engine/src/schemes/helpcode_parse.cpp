@@ -44,7 +44,9 @@ class Scanner {
   private:
     bool at_boundary() const {
         const size_t length = scan_.reading.pinyin.size();
-        return readable_ && length > 0 && length % 2 == 0;
+        const auto &marks = scan_.reading.marks;
+        const bool coded = !marks.empty() && marks.back().at == length;
+        return readable_ && length > 0 && length % 2 == 0 && !coded;
     }
 
     void push(size_t i) {
@@ -82,21 +84,21 @@ class Scanner {
         size_t end = uppercase ? i : i + 1;
         if (end < keys_.size() && is_ascii_letter(keys_[end])) code.push_back(keys_[end++]);
         if (!code.empty() && end < keys_.size() && is_upper(typed_[end])) code.push_back(keys_[end++]);
-        std::string &slot = scan_.reading.syllable_codes.back();
-        if (slot.empty()) slot = code;
+        scan_.reading.syllable_codes.back() = code;
         mark(i, end);
         return end;
     }
 
     size_t tail_segment(size_t i, bool uppercase) {
         const size_t first = uppercase ? i : i + 1;
-        const bool letters = std::all_of(keys_.begin() + first, keys_.end(), is_ascii_letter);
-        if (letters && keys_.size() - first <= kCodeLength) {
+        const auto stop = std::find_if_not(keys_.begin() + first, keys_.end(), is_ascii_letter);
+        const size_t letters = static_cast<size_t>(stop - keys_.begin()) - first;
+        if (stop == keys_.end() && letters <= kCodeLength) {
             scan_.tail_code = keys_.substr(first);
             keep(i, keys_.size());
             return keys_.size();
         }
-        const size_t end = std::min(keys_.size(), first + (letters ? kCodeLength : 0));
+        const size_t end = first + std::min(letters, kCodeLength);
         mark(i, end);
         return end;
     }
