@@ -471,3 +471,9 @@ path = "docs/features/images/key-size.png"
 sha256 = "990628568e63cbb209b1f663a8ac7fbedd35d19a6e545c395c2989aaa77fc4c4"
 source = "本项目界面在 Android 模拟器上的截图，仅用于界面对照"
 license = "GPL-3.0-only"
+
+[[asset]]
+path = "docs/features/images/key-bubble.png"
+sha256 = "872d116867448047c2b617c0afd1bd67c0a1deb8e875706e51786ad75b1954a4"
+source = "本项目界面在 Android 模拟器上的截图，仅用于界面对照"
+license = "GPL-3.0-only"

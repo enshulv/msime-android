@@ -38,14 +38,12 @@ class KeyPopup(private val overlay: PopupLayer) {
 
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val subPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var regular: Typeface? = null
     private var cornerDp = 0
     private var medium: Typeface? = null
 
     private var colorPopupBg = 0
     private var colorPopupText = 0
-    private var colorAltText = 0
     private var colorActiveBg = 0
     private var colorActiveFg = 0
     private var colorDivider = 0
@@ -74,21 +72,17 @@ class KeyPopup(private val overlay: PopupLayer) {
         val pal = ThemeManager.keyboardPalette(ctx)
         colorPopupBg = pal.popupBackground
         colorPopupText = pal.popupText
-        colorAltText = pal.altKeyText
         colorActiveBg = pal.activeBackground
         colorActiveFg = pal.activeForeground
         colorDivider = pal.divider
         skin = ThemeManager.keyboardSkin(ctx)
-        if (skin != null) colorAltText = pal.candidateComment
         bgPaint.color = colorPopupBg
         textPaint.color = colorPopupText
-        subPaint.color = colorAltText
         cornerDp = ThemeManager.keyRadiusDp(ctx)
         regular = ThemeManager.keyboardTypeface(ctx, false)
         medium = ThemeManager.keyboardTypeface(ctx, true)
         if (regular != null) {
             textPaint.typeface = regular
-            subPaint.typeface = regular
         }
         dismissPreview()
         dismissAlt()
@@ -96,7 +90,7 @@ class KeyPopup(private val overlay: PopupLayer) {
 
     private fun keyCorner(context: Context): Float = dp(context, cornerDp.toFloat()).toFloat()
 
-    fun showPreview(keyRectInOverlay: RectF, main: String?, sub: String?) {
+    fun showPreview(keyRectInOverlay: RectF, main: String) {
         dismissAlt()
         previewView?.removeCallbacks(hidePreview)
         val ctx = overlay.context
@@ -104,7 +98,7 @@ class KeyPopup(private val overlay: PopupLayer) {
             previewView = it
             overlay.addView(it)
         }
-        preview.setContent(main ?: "", sub ?: "")
+        preview.setContent(main)
         val overlayW = if (overlay.width > 0) overlay.width else 1080
         val width = maxOf(dp(ctx, PREVIEW_MIN_WIDTH_DP), Math.round(keyRectInOverlay.width()) + dp(ctx, 20f))
         val gap = dp(ctx, 2f)
@@ -391,15 +385,13 @@ class KeyPopup(private val overlay: PopupLayer) {
 
     private inner class PreviewView(context: Context) : View(context) {
         private var main = ""
-        private var sub = ""
 
         init {
             setLayerType(LAYER_TYPE_SOFTWARE, null)
         }
 
-        fun setContent(main: String, sub: String) {
+        fun setContent(main: String) {
             this.main = main
-            this.sub = sub
         }
 
         override fun onDraw(canvas: Canvas) {
@@ -423,12 +415,6 @@ class KeyPopup(private val overlay: PopupLayer) {
                 canvas.drawText(main, at.x, at.y, textPaint)
             } else {
                 canvas.drawText(main, w / 2f, cy, textPaint)
-            }
-            if (sub.isNotEmpty() && main.length == 1) {
-                subPaint.color = colorAltText
-                subPaint.textAlign = Paint.Align.RIGHT
-                subPaint.textSize = sp(context, 11f)
-                canvas.drawText(sub, w - dp(context, 6f), dp(context, 14f).toFloat(), subPaint)
             }
         }
     }
