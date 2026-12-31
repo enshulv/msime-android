@@ -109,7 +109,7 @@
 | `android.symbol_number_keys` | combined | separate, combined | 符号和数字键 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.theme_auto` | 开 |  | 跟随壁纸取色 | [android-shell](features/android-shell.md) |
 | `android.theme_seed` | -13735089 | -2147483648 到 2147483647 | 手选主题色 | [android-shell](features/android-shell.md) |
-| `android.toolbar_items` | settings, clipboard | settings, trad, clipboard, emoji, phrases, symbols, punct, width, one_handed, dictionary, hide, ai, keyboard, resize | 工具栏项 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `android.toolbar_items` | settings, translate, skin, clipboard | settings, trad, clipboard, emoji, phrases, symbols, punct, width, one_handed, dictionary, hide, ai, keyboard, resize, translate, skin | 工具栏项 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.uppercase_literal` | 开 |  | 大写开头原样输入 | [local-modes](features/local-modes.md) |
 | `android.vibrate_amplitude` | 0 | 0 到 255 | 震动强度 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.vibrate_long_ms` | 0 | 0 到 100 | 长按震动时长 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |

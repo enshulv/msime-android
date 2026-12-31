@@ -6141,7 +6141,7 @@ object SettingCatalog {
         ),
         SettingEntry(
             key = "android.toolbar_items",
-            storage = "android.toolbar_tools",
+            storage = "android.toolbar_order",
             title = "工具栏项",
             scope = SettingScope.APP,
             control = SettingControl.Selection(
@@ -6159,7 +6159,9 @@ object SettingCatalog {
                     "hide",
                     "ai",
                     "keyboard",
-                    "resize"
+                    "resize",
+                    "translate",
+                    "skin"
                 ),
                 labels = listOf(
                     "settings",
@@ -6175,10 +6177,14 @@ object SettingCatalog {
                     "hide",
                     "ai",
                     "keyboard",
-                    "resize"
+                    "resize",
+                    "translate",
+                    "skin"
                 ),
                 default = listOf(
                     "settings",
+                    "translate",
+                    "skin",
                     "clipboard"
                 ),
                 max = 6

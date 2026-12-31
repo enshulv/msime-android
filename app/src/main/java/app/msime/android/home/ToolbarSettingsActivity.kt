@@ -18,6 +18,7 @@ import app.msime.android.settings.pageToast
 import app.msime.android.theme.Ui
 
 class ToolbarSettingsActivity : SubPageActivity() {
+    override val showLargeTitle = true
     private var shown: ToolbarEditorView? = null
 
     override fun onResume() {

@@ -127,6 +127,7 @@ class KeyboardView : View {
             invalidate()
         }
 
+    internal val shownRows: List<List<KeyboardLayouts.Key>> get() = rows
     val shownLayout: KeyboardLayout
         get() = layout
     private var alternatives: KeyAlternatives? = null
@@ -511,7 +512,8 @@ class KeyboardView : View {
         this.layout = layout
         skin?.forgetMotions()
         val given = layout.rows()
-        rows = if (settings.choose(SettingKeys.AndroidSymbolNumberKeys) == "combined") {
+        val joins = !standsIn && layout != KeyboardLayout.NINE_KEY
+        rows = if (joins && settings.choose(SettingKeys.AndroidSymbolNumberKeys) == "combined") {
             KeyboardLayouts.combined(given)
         } else {
             given
@@ -750,7 +752,7 @@ class KeyboardView : View {
             return
         }
         if (skin == null && showsMoodComma(key)) {
-            drawMoodComma(canvas, drawRect, textColor)
+            drawMoodComma(canvas, drawRect, textColor, printed(key))
             return
         }
         textPaint.color = textColor
@@ -797,7 +799,7 @@ class KeyboardView : View {
             } else if ("?123" == key.label) {
                 textSize = 18f
             } else if (key.action is KeyAction.Punctuation && label.length == 1) {
-                textSize = MARK_SP
+                textSize = if (label == "。") LETTER_SP else MARK_SP
             } else if (key.function || namesLanguage(key)) {
                 textSize = 18f
             } else if (label.length > 2) {
@@ -813,16 +815,17 @@ class KeyboardView : View {
         KeyboardLayout.NUMBER_GRID, KeyboardLayout.NUMBER_PAGE, KeyboardLayout.NUMBERS,
         KeyboardLayout.DATE_TIME, KeyboardLayout.FIELD_NUMBER, KeyboardLayout.FIELD_PHONE,
         KeyboardLayout.FIELD_DATETIME -> false
+
         else -> true
     }
 
     private fun showsMoodComma(key: KeyboardLayouts.Key): Boolean =
         key.action == KeyAction.Punctuation(',') && key.label == "，" && key.function
 
-    private fun drawMoodComma(canvas: Canvas, rect: RectF, ink: Int) {
+    private fun drawMoodComma(canvas: Canvas, rect: RectF, ink: Int, label: String) {
         val cx = rect.centerX()
         val size = dp(18f)
-        val top = rect.top + dp(9f)
+        val top = rect.top + dp(9.5f)
         iconMood?.let {
             it.setTint(ink)
             it.setBounds(
@@ -837,8 +840,8 @@ class KeyboardView : View {
         textPaint.typeface = regularTypeface
         textPaint.textSize = sp(18f)
         val fm = textPaint.fontMetrics
-        val cy = rect.top + dp(33f)
-        drawLabel(canvas, "，", cx, cy - (fm.ascent + fm.descent) / 2f, textPaint)
+        val cy = rect.top + dp(32.5f)
+        drawLabel(canvas, label, cx, cy - (fm.ascent + fm.descent) / 2f, textPaint)
     }
 
     private fun drawCentred(canvas: Canvas, label: String, rect: RectF, ink: Int, size: Float) {

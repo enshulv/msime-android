@@ -10,6 +10,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.text.InputType
 import android.view.View
+import android.view.accessibility.AccessibilityNodeProvider
 import app.msime.android.R
 import app.msime.android.editor.Framework
 import app.msime.android.editor.TextEditorModel
@@ -51,9 +52,11 @@ class ShiftCycleServiceTest {
 
     private fun ServiceHarness.shiftName(): String {
         val provider = keyboard.accessibilityNodeProvider
-        val names = (0 until 1000).mapNotNull {
-            provider.createAccessibilityNodeInfo(it)?.contentDescription?.toString()
-        }
+        val host = checkNotNull(provider.createAccessibilityNodeInfo(AccessibilityNodeProvider.HOST_VIEW_ID))
+        val names = generateSequence(0) { it + 1 }.take(NODE_SEARCH_LIMIT)
+            .mapNotNull { provider.createAccessibilityNodeInfo(it)?.contentDescription?.toString() }
+            .take(host.childCount)
+            .toList()
         val offered = listOf("上档", "上档，下一个字母大写", "上档，大写锁定")
         return names.single { it in offered }
     }
@@ -186,6 +189,7 @@ class ShiftCycleServiceTest {
     }
 
     private companion object {
+        const val NODE_SEARCH_LIMIT = 1_000_000
         const val SENTENCES = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
     }
 }

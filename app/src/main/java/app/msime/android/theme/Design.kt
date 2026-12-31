@@ -117,19 +117,7 @@ object Design {
     val PRESSED_ALPHA = 0x1C
     val PRESSED_TINT: Int = Color.argb(PRESSED_ALPHA, 255, 255, 255)
 
-    private val colorCache = java.util.Collections.synchronizedMap(
-        java.util.WeakHashMap<android.content.res.Resources.Theme, DesignColors>()
-    )
-
     fun colors(c: Context): DesignColors {
-        val theme = c.theme
-        colorCache[theme]?.let { return it }
-        val computed = computeColors(c)
-        colorCache[theme] = computed
-        return computed
-    }
-
-    private fun computeColors(c: Context): DesignColors {
         val surface = Ui.attrColor(c, MaterialR.attr.colorSurface)
         val light = ColorUtils.calculateLuminance(surface) > 0.5
         val containerLowest = Ui.attrColor(c, MaterialR.attr.colorSurfaceContainerLowest)

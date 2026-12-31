@@ -17,7 +17,7 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
+import android.widget.Button
 import app.msime.android.R
 import app.msime.android.core.MsimeEngine
 import app.msime.android.input.InputFeedbacks
@@ -33,6 +33,8 @@ import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.ToolbarSettings
 import app.msime.android.settings.read
 import app.msime.android.settings.ui.SettingsPreview
+import app.msime.android.skin.Look
+import app.msime.android.skin.SkinPreviewContext
 import app.msime.android.theme.Ui
 import kotlin.math.ceil
 
@@ -97,12 +99,18 @@ class KeyboardPreview(context: Context, attrs: AttributeSet?) :
         }
     }
 
-    private fun build(): Drawn {
+    override fun showSkin(dark: Boolean, selected: Look.Design?) {
+        if (drawn == null) drawn = build(dark, selected)
+        show(emptyMap())
+    }
+
+    private fun build(dark: Boolean? = null, selected: Look.Design? = null): Drawn {
         val configuration = Configuration(resources.configuration)
         val system = Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         configuration.uiMode = configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv() or system
-        val readOnly = PreviewSettingsContext(context.createConfigurationContext(configuration), pending)
-        val themed = ContextThemeWrapper(readOnly, R.style.Theme_Msime)
+        val readOnly = PreviewSettingsContext(context.createConfigurationContext(configuration), pending, dark)
+        val source = if (dark == null) readOnly else SkinPreviewContext(readOnly, selected)
+        val themed = ContextThemeWrapper(source, R.style.Theme_Msime)
         val root = LayoutInflater.from(themed).inflate(R.layout.ime_input, this, false)
         root.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         addView(root)
@@ -204,12 +212,9 @@ class KeyboardPreview(context: Context, attrs: AttributeSet?) :
 
     override fun onInterceptTouchEvent(event: MotionEvent): Boolean = true
 
-    @Suppress("ClickableViewAccessibility")
-    override fun onTouchEvent(event: MotionEvent): Boolean = true
-
     override fun onInterceptHoverEvent(event: MotionEvent): Boolean = true
 
-    override fun getAccessibilityClassName(): CharSequence = ImageView::class.java.name
+    override fun getAccessibilityClassName(): CharSequence = Button::class.java.name
 
     private object NoHost : KeyboardChrome.Host {
         override fun ready() = false

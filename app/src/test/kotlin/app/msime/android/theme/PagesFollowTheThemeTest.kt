@@ -163,7 +163,7 @@ class DarkPageContrastTest {
 private fun assertNothingFallsBackToTheLibraryColours() {
     val application = RuntimeEnvironment.getApplication()
     val app = ContextThemeWrapper(application, R.style.Theme_Msime)
-    assertEquals(application.getColor(R.color.md_surface), app.themed(android.R.attr.colorBackground))
+    assertEquals(application.getColor(R.color.page_bg), app.themed(android.R.attr.colorBackground))
     val library = ContextThemeWrapper(application, MaterialR.style.Theme_Material3_DayNight_NoActionBar)
     val roles = listOf(
         android.R.attr.colorBackground,

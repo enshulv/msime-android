@@ -63,7 +63,7 @@ class HeldKeyServiceTest {
 
     private fun ServiceHarness.touch(wanted: KeyAction, millis: Long) {
         val cells = cells()
-        val rows = keyboardView.shownLayout.rows()
+        val rows = keyboardView.shownRows
         val row = rows.indexOfFirst { keys -> keys.any { it.action == wanted } }
         val rect = cells[row][rows[row].indexOfFirst { it.action == wanted }]
         fun send(action: Int) {

@@ -113,7 +113,14 @@ class UnifiedPanelView(context: Context, onTab: (PanelTab) -> Unit) : LinearLayo
             view.setTextColor(if (chosen) palette.candidateText else palette.candidateComment)
             view.typeface = ThemeManager.keyboardTypeface(context, chosen)
             view.background = if (chosen) {
-                rounded(palette.altKeyBackground, TAB_RADIUS_DP)
+                val inset = dp((TAB_HEIGHT_BUTTON - TAB_RADIUS_DP * 2) / 2)
+                android.graphics.drawable.InsetDrawable(
+                    rounded(palette.altKeyBackground, TAB_RADIUS_DP),
+                    0,
+                    inset,
+                    0,
+                    inset
+                )
             } else {
                 null
             }

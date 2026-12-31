@@ -317,8 +317,10 @@ class SkinLibrary(private val directory: File, private val clock: () -> Long = S
         revision++
     }
 
-    private fun stamp(file: File) =
-        Stamp(revision, listOf(index.lastModified(), index.length(), file.lastModified(), file.length()))
+    private fun stamp(file: File): Stamp {
+        onStamp()
+        return Stamp(revision, listOf(index.lastModified(), index.length(), file.lastModified(), file.length()))
+    }
 
     private fun mark(content: String): String = MessageDigest.getInstance("SHA-256")
         .digest(content.toByteArray())
@@ -329,6 +331,7 @@ class SkinLibrary(private val directory: File, private val clock: () -> Long = S
         const val DIRECTORY = "keyboard_skins"
 
         internal var onRead: () -> Unit = {}
+        internal var onStamp: () -> Unit = {}
         private val LOCK = Any()
         private var revision = 0L
         private val inUse = object : LinkedHashMap<Pair<String, String>, InUse>(CACHED_IN_USE, 1f, true) {

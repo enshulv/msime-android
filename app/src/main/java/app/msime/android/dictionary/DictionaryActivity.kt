@@ -173,8 +173,8 @@ class DictionaryActivity : AppCompatActivity() {
         val row = bar.getChildAt(0) as? ViewGroup ?: return
         for (index in 0 until row.childCount) {
             val tab = row.getChildAt(index)
-            tab.minimumHeight = Ui.dp(this, 34f)
-            tab.setPadding(Ui.dp(this, 14f), 0, Ui.dp(this, 14f), 0)
+            tab.minimumHeight = Ui.dp(this, 48f)
+            tab.minimumWidth = Ui.dp(this, 44f)
             val params = tab.layoutParams as? ViewGroup.MarginLayoutParams
             if (params != null) {
                 params.setMargins(Ui.dp(this, 2f), 0, Ui.dp(this, 2f), 0)
@@ -192,11 +192,15 @@ class DictionaryActivity : AppCompatActivity() {
         val row = bar.getChildAt(0) as? ViewGroup ?: return
         for (index in 0 until row.childCount) {
             val selected = index == bar.selectedTabPosition
-            row.getChildAt(index).background = Design.rounded(
+            val pill = Design.rounded(
                 this,
                 if (selected) colors.primary else colors.secondaryContainer,
                 17f
             )
+            val inset = Ui.dp(this, 7f)
+            val tab = row.getChildAt(index)
+            tab.background = android.graphics.drawable.InsetDrawable(pill, 0, inset, 0, inset)
+            tab.setPadding(Ui.dp(this, 14f), 0, Ui.dp(this, 14f), 0)
         }
     }
 

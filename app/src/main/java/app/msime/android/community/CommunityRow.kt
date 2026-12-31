@@ -81,6 +81,8 @@ internal class CommunityRow(context: Context) : LinearLayout(context) {
         foot.gravity = Gravity.CENTER_VERTICAL
         foot.addView(words, LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         button.minHeight = Ui.dp(context, 48f)
+        button.minimumHeight = button.minHeight
+        button.minWidth = Ui.dp(context, 48f)
         foot.addView(
             button,
             LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)

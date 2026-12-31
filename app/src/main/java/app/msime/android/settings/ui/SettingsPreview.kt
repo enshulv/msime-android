@@ -5,9 +5,12 @@
 package app.msime.android.settings.ui
 
 import android.view.View
+import app.msime.android.skin.Look
 
 interface SettingsPreview {
     fun show(pending: Map<String, Int>)
+
+    fun showSkin(dark: Boolean, selected: Look.Design?)
 
     fun reserve(tallest: Map<String, Int>)
 

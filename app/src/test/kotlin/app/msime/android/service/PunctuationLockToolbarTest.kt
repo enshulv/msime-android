@@ -34,7 +34,7 @@ class PunctuationLockToolbarTest {
     @Test
     fun theLockedPunctuationButtonSaysSoAndChangesNothing() {
         settingsPreferences().edit()
-            .putString("android.toolbar_tools", "punct")
+            .putString(SettingKeys.AndroidToolbarItems.STORAGE, "punct")
             .putString("input.punctuation_lock", "english")
             .putBoolean(SettingKeys.AndroidChinesePunctuation.STORAGE, true)
             .commit()

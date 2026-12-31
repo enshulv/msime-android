@@ -95,8 +95,10 @@ class ScreenReaderServiceTest {
 
     @Test
     fun everyKeyIsANodeNamedByItsFaceOrItsChineseName() {
-        val names = drawn(english().keyboardView).names
-        assertEquals(35, names.size)
+        val keyboard = english().keyboardView
+        val names = drawn(keyboard).names
+        assertEquals(34, names.size)
+        assertEquals(keyboard.shownRows.sumOf { it.size }, names.size)
         for (name in listOf("q", "m", ",", ".", "上档", "删除", "回车", "符号与数字")) {
             assertTrue("$name in $names", name in names)
         }

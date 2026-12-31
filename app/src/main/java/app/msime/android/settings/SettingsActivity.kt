@@ -84,6 +84,7 @@ class SettingsActivity : RestylingActivity() {
     private var fab: View? = null
     private var searchClear: View? = null
     private var heroPlace: (() -> Unit)? = null
+    private var heroCover: () -> Int = { 0 }
     private var design: DesignPage? = null
     private val prerequisites by lazy { Prerequisites(this) }
     private val prompts by lazy { ConsentPrompts(this, decorate = display::apply) }
@@ -154,7 +155,7 @@ class SettingsActivity : RestylingActivity() {
         watchToolbar(toolbar, document != null, page != null || chosen != null)
         display.apply(content)
         if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_VOICE_DOWNLOAD, false)) voice?.offerDownload()
-        if (page == SettingPage.APPEARANCE || chosen?.id == "appearance" || chosen?.id == "screenkb") showPreview()
+        if (page == SettingPage.APPEARANCE || chosen?.id == "appearance") showPreview()
         if (display.enabled) ScriptDisplay.prepare { if (!isDestroyed) recreate() }
     }
 
@@ -215,7 +216,10 @@ class SettingsActivity : RestylingActivity() {
     }
 
     private fun showPreview() {
-        findViewById<View>(R.id.settings_preview).visibility = View.VISIBLE
+        findViewById<View>(R.id.settings_preview).apply {
+            visibility = View.VISIBLE
+            setOnClickListener { startActivity(Intent(this@SettingsActivity, HomeActivity::class.java)) }
+        }
         preview = keyboardPreview().also {
             it.reserve(SettingSliders.tallestPreview(it::automaticHeightPercent))
             it.show(emptyMap())
@@ -250,7 +254,18 @@ class SettingsActivity : RestylingActivity() {
         field.id = R.id.settings_search
         field.hint = display.text(getString(R.string.search_settings))
         field.isSingleLine = true
-        content.addView(searchBar(field))
+        val search = FrameLayout(this)
+        search.setBackgroundColor(Design.colors(this).bg)
+        search.translationZ = Ui.dp(this, 1f).toFloat()
+        search.outlineProvider = null
+        search.addView(searchBar(field))
+        content.addView(search)
+        val scroll = findViewById<ScrollView>(R.id.settings_scroll)
+        fun pinSearch() {
+            search.translationY = (scroll.scrollY - search.top).coerceAtLeast(0).toFloat()
+        }
+        search.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> pinSearch() }
+        heroPlace = ::pinSearch
         val list = LinearLayout(this)
         list.orientation = LinearLayout.VERTICAL
         content.addView(list)
@@ -334,21 +349,29 @@ class SettingsActivity : RestylingActivity() {
         row.orientation = LinearLayout.HORIZONTAL
         row.gravity = Gravity.CENTER_VERTICAL
         row.minimumHeight = Ui.dp(this, Design.SEARCH_HEIGHT_DP)
-        row.background = Design.rounded(this, colors.surfaceContainerHigh, Design.SEARCH_RADIUS_DP)
+        val idle = Design.rounded(this, colors.surfaceContainerHigh, Design.SEARCH_RADIUS_DP)
+        val focused = Design.stroked(this, colors.surfaceContainerHigh, Design.SEARCH_RADIUS_DP, 2f, colors.primary)
+        row.background = idle
+        field.setOnFocusChangeListener { _, active -> row.background = if (active) focused else idle }
         row.setPadding(
             Ui.dp(this, 18f),
             0,
             Ui.dp(this, 5f),
             0
         )
-        val params = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
+        val params = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
             Ui.dp(this, Design.SEARCH_HEIGHT_DP)
         )
         params.bottomMargin = Ui.dp(this, 8f)
         row.layoutParams = params
         val search = ImageView(this)
         search.setImageResource(R.drawable.ic_design_search)
+        search.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        search.setOnClickListener {
+            field.requestFocus()
+            getSystemService(android.view.inputmethod.InputMethodManager::class.java)?.showSoftInput(field, 0)
+        }
         search.setColorFilter(colors.onSurfaceVariant)
         val iconSize = Ui.dp(this, 22f)
         val iconParams = LinearLayout.LayoutParams(iconSize, iconSize)
@@ -477,8 +500,11 @@ class SettingsActivity : RestylingActivity() {
     }
 
     private fun pageForItem(item: SearchItem, externalByAnchor: Map<String, ExternalEntry>): DesignPage? =
-        if (item.anchor in externalByAnchor) DesignPages.pageOfExternal(item.anchor)
-        else DesignPages.pageOfKey(item.anchor)
+        if (item.anchor in externalByAnchor) {
+            DesignPages.pageOfExternal(item.anchor)
+        } else {
+            DesignPages.pageOfKey(item.anchor)
+        }
 
     private fun showResults(list: LinearLayout, query: String) {
         val found = matches(query)
@@ -496,8 +522,10 @@ class SettingsActivity : RestylingActivity() {
         for ((page, items) in grouped) {
             val header = DesignRows.hitHeader(this, page.iconRes, getString(page.titleRes)) { openDesign(page) }
             val card = Ui.card(this)
-            if (!first) card.layoutParams = (card.layoutParams as LinearLayout.LayoutParams).apply {
-                topMargin = Ui.dp(this@SettingsActivity, 12f)
+            if (!first) {
+                card.layoutParams = (card.layoutParams as LinearLayout.LayoutParams).apply {
+                    topMargin = Ui.dp(this@SettingsActivity, 12f)
+                }
             }
             first = false
             val inner = card.getChildAt(0) as LinearLayout
@@ -627,7 +655,7 @@ class SettingsActivity : RestylingActivity() {
         anchor: String?,
         collapsing: MutableList<() -> Unit>
     ): View? {
-        if (design.id == "appearance" || design.id == "screenkb") hero(titleHolder)
+        if (design.id == "appearance") hero(titleHolder)
         val rows = createRows(collapsing, anchor)
         if (design.id == "voice") voice = voiceReadiness()
         prompts.addRows(content, granted = { voice?.render() })
@@ -748,9 +776,8 @@ class SettingsActivity : RestylingActivity() {
         fun stored(key: String): Any = StoredSettings.read(SettingsStore(this).raw(), entries.getValue(key))
         fun choice(key: String): SettingControl.Choice = entries.getValue(key).control as SettingControl.Choice
         fun japanese(): Boolean = stored(SettingKeys.InputMode.KEY) == true
-        fun schemaIndex(): Int =
-            choice(SettingKeys.InputSchema.KEY).values.indexOf(stored(SettingKeys.InputSchema.KEY))
-                .coerceAtLeast(0)
+        fun schemaIndex(): Int = choice(SettingKeys.InputSchema.KEY).values.indexOf(stored(SettingKeys.InputSchema.KEY))
+            .coerceAtLeast(0)
         var target: View? = null
         fun addSetting(card: LinearLayout, key: String): View {
             val view = rows.add(card, entries.getValue(key))
@@ -870,8 +897,11 @@ class SettingsActivity : RestylingActivity() {
                 sample.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
                 sample.typeface = Ui.regular(this)
                 sample.setTextColor(
-                    if (selected) ColorUtils.setAlphaComponent(colors.onPrimaryContainer, 204)
-                    else colors.onSurfaceVariant
+                    if (selected) {
+                        ColorUtils.setAlphaComponent(colors.onPrimaryContainer, 204)
+                    } else {
+                        colors.onSurfaceVariant
+                    }
                 )
                 sample.includeFontPadding = false
                 sample.gravity = Gravity.CENTER_HORIZONTAL
@@ -950,7 +980,9 @@ class SettingsActivity : RestylingActivity() {
                 SettingKeys.InputWubiFourCodeAutoCommit.KEY,
                 SettingKeys.InputWubiFifthCodeTopCommit.KEY,
                 SettingKeys.FrequencyAdjustmentWubiMode.KEY
-            )) addSetting(card, key)
+            )) {
+                addSetting(card, key)
+            }
             addExternal(card, "app.msime.android.home.WubiTablesActivity")
         }
         wubiCard.tag = "wubi"
@@ -996,7 +1028,9 @@ class SettingsActivity : RestylingActivity() {
                 SettingKeys.FrequencyAdjustmentTriggerCount.KEY,
                 SettingKeys.FrequencyAdjustmentLinearStep.KEY,
                 SettingKeys.AndroidLearning.KEY
-            )) addSetting(card, key)
+            )) {
+                addSetting(card, key)
+            }
         }
 
         addDesignSection(R.string.design_section_candidates, collapsing, { true }) { card ->
@@ -1019,7 +1053,9 @@ class SettingsActivity : RestylingActivity() {
                 SettingKeys.AndroidFullWidth.KEY,
                 SettingKeys.InputEnumerationCommaSlash.KEY,
                 SettingKeys.InputEnumerationCommaBackslash.KEY
-            )) addSetting(card, key)
+            )) {
+                addSetting(card, key)
+            }
         }
 
         addDesignSection(R.string.design_section_smart_punctuation, collapsing, { true }) { card ->
@@ -1029,7 +1065,9 @@ class SettingsActivity : RestylingActivity() {
                 SettingKeys.InputSmartPunctuationRepeatToChinese.KEY,
                 SettingKeys.InputSmartPunctuationDirectDigit.KEY,
                 SettingKeys.InputSmartPunctuationDirectLetter.KEY
-            )) addSetting(card, key)
+            )) {
+                addSetting(card, key)
+            }
         }
 
         addDesignSection(R.string.design_section_default_state, collapsing, { true }) { card ->
@@ -1037,7 +1075,9 @@ class SettingsActivity : RestylingActivity() {
                 SettingKeys.InputDefaultImeMode.KEY,
                 SettingKeys.InputImeModeScope.KEY,
                 SettingKeys.InputCharacterSet.KEY
-            )) addSetting(card, key)
+            )) {
+                addSetting(card, key)
+            }
         }
 
         addDesignSection(R.string.design_section_japanese, collapsing, { japanese() }) { card ->
@@ -1048,7 +1088,9 @@ class SettingsActivity : RestylingActivity() {
                 SettingKeys.InputJapaneseInlineStyle.KEY,
                 SettingKeys.InputJapaneseDictionaryHinted.KEY,
                 SettingKeys.FrequencyAdjustmentJapaneseMode.KEY
-            )) addSetting(card, key)
+            )) {
+                addSetting(card, key)
+            }
             addExternal(card, "app.msime.android.home.JapaneseDictionaryEntry")
         }
 
@@ -1276,6 +1318,7 @@ class SettingsActivity : RestylingActivity() {
                 backdrop.requestLayout()
             }
         }
+        heroCover = { spacer.layoutParams.height }
         heroPlace = {
             updateSpacer()
             place()
@@ -1321,7 +1364,7 @@ class SettingsActivity : RestylingActivity() {
             val offset = android.graphics.Rect()
             view.getDrawingRect(offset)
             scroll.offsetDescendantRectToMyCoords(view, offset)
-            scroll.smoothScrollTo(0, offset.top)
+            scroll.smoothScrollTo(0, offset.top - heroCover())
         }
     }
 

@@ -117,6 +117,76 @@ class SkinsActivityTest {
     }
 
     @Test
+    fun aPendingModeSwitchCannotSaveAnOldTileToTheOtherMode() {
+        val screen = open()
+        screen.press("浅色键盘")
+        val busy = CountDownLatch(1)
+        dataExecutor.execute { busy.await(10, TimeUnit.SECONDS) }
+        try {
+            screen.tap("深色键盘")
+            if ("纸白" in screen.texts()) screen.tap("纸白")
+            assertNull(choice.picked(true))
+        } finally {
+            busy.countDown()
+            settle()
+        }
+    }
+
+    @Test
+    fun openingWithACustomSkinChecksFileMetadataOffTheUiThread() {
+        val design = SkinDesign(accent = 0xFF)
+        val id = requireNotNull(library.save("蓝", design))
+        choice.choose(false, Look.Design(id, design))
+        val reads = CopyOnWriteArrayList<Looper?>()
+        SkinLibrary.onStamp = { reads.add(Looper.myLooper()) }
+        try {
+            open()
+            assertTrue(reads.isNotEmpty())
+            assertTrue(reads.none { it == Looper.getMainLooper() })
+        } finally {
+            SkinLibrary.onStamp = {}
+        }
+    }
+
+    @Test
+    fun theGridOffersTheExistingThemesForEachMode() {
+        val screen = open()
+        screen.press("浅色键盘")
+        screen.press("宣纸")
+        assertEquals(Look.Theme("xuanzhi_light"), choice.chosen(false))
+        screen.press("深色键盘")
+        screen.press("墨")
+        assertEquals(Look.Theme("ink"), choice.chosen(true))
+        assertEquals(Look.Theme("xuanzhi_light"), choice.chosen(false))
+    }
+
+    @Test
+    fun lightSkinChoicesShareARowAndShowTheirKeyboardColours() {
+        val screen = open()
+        screen.press("浅色键盘")
+        val names = all(screen.findViewById(android.R.id.content)).filterIsInstance<TextView>()
+        val paper = names.first { it.text == "纸白" }
+        val light = names.first { it.text == "浅色" }
+        assertTrue(paper.parent === light.parent)
+        assertTrue(paper.compoundDrawables[1] != null)
+        assertTrue(light.compoundDrawables[1] != null)
+    }
+
+    @Test
+    fun skinPreviewShowsTheSelectedModeAndOpensPractice() {
+        val screen = open()
+        fun preview() = screen.findViewById<ViewGroup>(R.id.settings_preview)
+        screen.press(screen.getString(R.string.skins_dark))
+        settle()
+        assertTrue(ThemeManager.isDark(preview().getChildAt(0).context))
+        screen.press(screen.getString(R.string.skins_light))
+        settle()
+        assertFalse(ThemeManager.isDark(preview().getChildAt(0).context))
+        preview().performClick()
+        assertEquals(HomeActivity::class.java.name, shadowOf(screen).nextStartedActivity.component?.className)
+    }
+
+    @Test
     fun anEmptyLibrarySaysSoAndStillOffersImport() {
         val texts = open().texts()
 
@@ -275,10 +345,16 @@ class SkinsActivityTest {
             fun held() = previews.withIndex().filter { it.value.shown != null }.map { it.index }
 
             assertEquals(60, previews.size)
+            val first = page.views().first { it.background === previews.first() }
+            val scroll = page.views().filterIsInstance<ScrollView>().first { first in all(it) }
+            val rect = android.graphics.Rect()
+            first.getDrawingRect(rect)
+            scroll.offsetDescendantRectToMyCoords(first, rect)
+            scroll.scrollTo(0, rect.top)
+            drawn()
             val atTop = held()
             assertTrue("$atTop", atTop.size in 1..8)
 
-            val scroll = page.views().filterIsInstance<ScrollView>().single()
             scroll.scrollTo(0, scroll.getChildAt(0).height)
             drawn()
             val atBottom = held()

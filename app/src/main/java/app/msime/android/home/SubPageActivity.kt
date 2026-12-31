@@ -11,9 +11,12 @@ import android.widget.LinearLayout
 import androidx.appcompat.app.AppCompatActivity
 import app.msime.android.theme.Design
 import app.msime.android.theme.ThemeManager
+import app.msime.android.theme.Ui
 import com.google.android.material.appbar.MaterialToolbar
 
 abstract class SubPageActivity : AppCompatActivity() {
+    protected open val showLargeTitle = false
+
     protected abstract fun content(): View
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -34,6 +37,14 @@ abstract class SubPageActivity : AppCompatActivity() {
         page.setBackgroundColor(colors.bg)
         page.fitsSystemWindows = true
         page.addView(bar)
+        if (showLargeTitle && resources.configuration.screenHeightDp >= 600) {
+            bar.setTitleTextColor(android.graphics.Color.TRANSPARENT)
+            val heading = Ui.bigTitle(this, title.toString())
+            val inset = Ui.dp(this, Design.PAGE_INSET_DP)
+            heading.setPadding(inset, 0, inset, 0)
+            heading.isAccessibilityHeading = true
+            page.addView(heading)
+        }
         page.addView(content(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(page)
     }

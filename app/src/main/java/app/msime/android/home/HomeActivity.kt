@@ -67,6 +67,8 @@ class HomeActivity : RestylingActivity() {
     private fun bindComposer() {
         val field = findViewById<EditText>(R.id.test_input)
         field.hint = getString(R.string.design_chat_placeholder)
+        field.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15.5f)
+        bindPracticeMessages(field)
         field.isCursorVisible = true
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val cursor = ContextCompat.getDrawable(this, R.drawable.design_cursor)?.mutate()

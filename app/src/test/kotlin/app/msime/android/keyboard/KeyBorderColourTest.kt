@@ -82,7 +82,7 @@ class KeyBorderColourTest {
 
     private val looks = listOf(ThemeManager.KB_THEME_AUTO) + BuiltInTheme.entries.map { it.id }
 
-    private val keys get() = KeyboardLayout.QWERTY.rows().sumOf { it.size }
+    private val keys get() = KeyboardLayouts.combined(KeyboardLayout.QWERTY.rows()).sumOf { it.size }
 
     @Test
     fun theBorderAndItsStrokeStandOutFromTheKeyboardOnEveryBuiltInTheme() {

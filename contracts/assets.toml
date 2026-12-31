@@ -423,3 +423,15 @@ path = "app/src/main/assets/model/sc.lm.sha256"
 sha256 = "d1d6e1af4e53776c84f12710bed1e6f8c13ff868f126c1b6977e833bbb2f1ecc"
 source = "同目录 sc.lm 的 SHA256，换模型时一起换"
 license = "LGPL-2.1-or-later"
+
+[[asset]]
+path = "docs/features/images/skin-preview-after.png"
+sha256 = "c6a3f2c5d7b0c1d10a3e5c4055dfa3c95ad934329f7fa0bbe17fc8b46fb78fba"
+source = "本项目皮肤页在 Android 14 模拟器上的截图，仅用于界面对照"
+license = "GPL-3.0-only"
+
+[[asset]]
+path = "docs/features/images/skin-preview-before.png"
+sha256 = "9c7ec80e8dcad13812324626d4110084f1191ae1fbf40044ada56674c0236688"
+source = "本项目皮肤页在 Android 14 模拟器上的截图，仅用于界面对照"
+license = "GPL-3.0-only"

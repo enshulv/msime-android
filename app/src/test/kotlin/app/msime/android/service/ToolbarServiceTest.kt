@@ -52,14 +52,14 @@ class ToolbarServiceTest {
 
     @Test
     fun theShippedToolbarStartsWithEmojiAndEndsWithMoreAndTheMicrophone() {
-        val shipped = listOf("表情", "设置", "剪贴板", "功能菜单", "语音输入")
+        val shipped = listOf("表情", "设置", "翻译", "皮肤", "剪贴板", "功能菜单", "语音输入")
         assertEquals(shipped, ServiceHarness().buttons())
     }
 
     @Test
     fun thePhrasesButtonOpensThePhrases() {
         val harness = ServiceHarness()
-        settingsPreferences().edit().putString("android.toolbar_tools", "phrases").commit()
+        settingsPreferences().edit().putString("android.toolbar_order", "phrases").commit()
         harness.restart()
         harness.layOut()
         harness.button("常用语").performClick()
@@ -70,14 +70,14 @@ class ToolbarServiceTest {
     @Test
     fun theStoredToolbarIsShownAfterRestartingTheField() {
         val harness = ServiceHarness()
-        settingsPreferences().edit().putString("android.toolbar_tools", "hide,width").commit()
+        settingsPreferences().edit().putString("android.toolbar_order", "hide,width").commit()
         harness.restart()
         assertEquals(listOf("表情", "收起键盘", "全半角，半角", "功能菜单", "语音输入"), harness.buttons())
     }
 
     @Test
     fun theOneHandedButtonNarrowsTheKeyboardAndAgainRestoresIt() {
-        settingsPreferences().edit().putString("android.toolbar_tools", "one_handed").commit()
+        settingsPreferences().edit().putString("android.toolbar_order", "one_handed").commit()
         val harness = ServiceHarness()
         harness.button("单手模式").performClick()
         val frame: OneHandedFrame = harness.root().findViewById(R.id.one_handed_frame)
@@ -91,7 +91,7 @@ class ToolbarServiceTest {
 
     @Test
     fun theOneHandedButtonWorksWhileTheFunctionMenuIsOpen() {
-        settingsPreferences().edit().putString("android.toolbar_tools", "one_handed").commit()
+        settingsPreferences().edit().putString("android.toolbar_order", "one_handed").commit()
         val harness = ServiceHarness()
         harness.layOut()
         harness.openMenuPanel()

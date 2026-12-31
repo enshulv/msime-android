@@ -14,6 +14,7 @@ import android.view.Gravity
 import android.view.animation.PathInterpolator
 import android.widget.CompoundButton
 import android.widget.LinearLayout
+import android.widget.Switch
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
@@ -38,6 +39,8 @@ class DesignSwitch @JvmOverloads constructor(context: Context, attrs: AttributeS
         setWillNotDraw(false)
         buttonDrawable = null
     }
+
+    override fun getAccessibilityClassName(): CharSequence = Switch::class.java.name
 
     override fun setChecked(checked: Boolean) {
         val changed = checked != isChecked
@@ -115,10 +118,8 @@ class DesignSwitch @JvmOverloads constructor(context: Context, attrs: AttributeS
     }
 }
 
-class DesignSegmented @JvmOverloads constructor(
-    context: Context,
-    attrs: AttributeSet? = null
-) : LinearLayout(context, attrs) {
+class DesignSegmented @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
+    LinearLayout(context, attrs) {
     private var labels: List<String> = emptyList()
     private var selected = 0
     private var listener: ((Int) -> Unit)? = null
@@ -199,12 +200,7 @@ class DesignSegmented @JvmOverloads constructor(
     }
 }
 
-internal fun designChip(
-    context: Context,
-    label: String,
-    checked: Boolean,
-    onChecked: (Boolean) -> Unit
-): Chip {
+internal fun designChip(context: Context, label: String, checked: Boolean, onChecked: (Boolean) -> Unit): Chip {
     val colors = Design.colors(context)
     val chip = Chip(context)
     chip.text = label
