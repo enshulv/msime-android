@@ -1,6 +1,7 @@
 #pragma once
 
 #include "lookup/english_correction.h"
+#include "lookup/grid_slip_lattice.h"
 #include "lookup/learned_dictionary.h"
 #include "lookup/repair_lattice.h"
 #include "lookup/slip_lattice.h"
@@ -46,6 +47,7 @@ class Lookup {
   private:
     using Readings = std::vector<std::vector<std::string>>;
 
+    void mend_grid(const Query &query, const GridReading &reading, std::vector<GridRow> &rows);
     SentenceChoices grid_sentence_choices(const Query &query, const GridReading &reading);
     Readings readings_after(const Query &query, const GridReading &reading, size_t keys, const Segment &segment);
 
@@ -56,6 +58,7 @@ class Lookup {
     size_t corrected_size_ = 0;
     SlipLattice slips_;
     RepairLattice repairs_;
+    GridSlipLattice grid_slips_;
     mutable LearnedDictionary pinyin_;
     mutable LearnedDictionary wubi_;
     mutable LearnedDictionary zhuyin_;

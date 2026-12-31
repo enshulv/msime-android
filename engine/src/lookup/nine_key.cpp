@@ -226,15 +226,7 @@ void compose_whole(Rows &rows, const GridReading &reading, const SessionOptions 
     const bool covered =
         std::any_of(listed.begin(), listed.end(), [keys](const GridRow &row) { return row.covered == keys; });
     if (keys == 0 || covered) return;
-    std::vector<LooseCut> cuts;
-    if (reading.spelled.covered() == keys) cuts.push_back(cut_of(reading.spelled, reading, options.grid));
-    for (const auto &path : reading.paths) {
-        if (cuts.size() >= kComposedPaths) break;
-        if (path.covered() == keys) cuts.push_back(cut_of(path, reading, options.grid));
-    }
-    if (!options.jianpin_enabled) {
-        cuts.erase(std::remove_if(cuts.begin(), cuts.end(), abbreviates_inside), cuts.end());
-    }
+    const std::vector<LooseCut> cuts = whole_grid_cuts(reading, options);
     if (cuts.empty()) return;
     DecodeOptions decode;
     decode.model = model;
@@ -456,6 +448,20 @@ void add_initials(Rows &rows, const GridReading &reading, KeyGrid grid, const Di
 }
 
 } // namespace
+
+std::vector<LooseCut> whole_grid_cuts(const GridReading &reading, const SessionOptions &options) {
+    const size_t keys = reading.typed_codes.size();
+    std::vector<LooseCut> cuts;
+    if (reading.spelled.covered() == keys) cuts.push_back(cut_of(reading.spelled, reading, options.grid));
+    for (const auto &path : reading.paths) {
+        if (cuts.size() >= kComposedPaths) break;
+        if (path.covered() == keys) cuts.push_back(cut_of(path, reading, options.grid));
+    }
+    if (!options.jianpin_enabled) {
+        cuts.erase(std::remove_if(cuts.begin(), cuts.end(), abbreviates_inside), cuts.end());
+    }
+    return cuts;
+}
 
 std::vector<GridRow> grid_rows(const GridReading &reading, const SessionOptions &options, const Dictionary &dictionary,
                                const LanguageModel *model, const UserDictionary *personal, SentenceClock clock) {

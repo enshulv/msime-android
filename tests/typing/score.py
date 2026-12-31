@@ -23,8 +23,8 @@ def build(repo, jobs):
     return os.path.join(out, "typing_harness")
 
 
-def line(case, aspect, landing):
-    letters, evidence = keys.read(case["strokes"], aspect)
+def line(case, aspect, landing, board="qwerty"):
+    letters, evidence = keys.read(case["strokes"], aspect, board)
     if not landing:
         return letters
     return letters + "\t" + ";".join(",".join(f"{key}{odds}" for key, odds in near) for near in evidence)
@@ -32,7 +32,8 @@ def line(case, aspect, landing):
 
 def run(harness, doc, pinyin, english, model, landing):
     aspect = doc["key_mm"][1] / doc["key_mm"][0]
-    typed = "".join(line(case, aspect, landing) + "\n" for case in doc["cases"])
+    board = doc.get("board", "qwerty")
+    typed = "".join(line(case, aspect, landing, board) + "\n" for case in doc["cases"])
     memory = "/dev/shm" if os.path.isdir("/dev/shm") else None
     with tempfile.TemporaryDirectory(dir=memory) as user:
         command = [harness, pinyin, english, user] + ([model] if model else [])

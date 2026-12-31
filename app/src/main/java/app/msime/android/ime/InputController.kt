@@ -192,9 +192,13 @@ class InputController(
         if (languages.direct || (languages.mode == MsimeEngine.MODE_CHINESE && host.pinyinMissing)) {
             commit(typed.toString())
         } else {
-            touched?.neighbours?.forEach { engine().landNextLetter(it.key, it.odds) }
+            land(touched)
             take(engine().inputLetterAsTyped(typed))
         }
+    }
+
+    private fun land(touched: Landing?) {
+        touched?.neighbours?.forEach { engine().landNextLetter(it.key, it.odds) }
     }
 
     fun kana(key: KeyAction.Kana, action: Int) {
@@ -229,16 +233,17 @@ class InputController(
 
     private fun holdsOnlyAModeGuide() = engine().activeMode() != null && engine().raw().length == 1
 
-    fun grid(key: KeyAction.Grid, gesture: Int) {
+    fun grid(key: KeyAction.Grid, gesture: Int, touched: Landing? = null) {
         when (key) {
-            is KeyAction.Group -> group(key, gesture)
+            is KeyAction.Group -> group(key, gesture, touched)
             KeyAction.Separator -> separator()
         }
     }
 
-    private fun group(key: KeyAction.Group, gesture: Int) {
+    private fun group(key: KeyAction.Group, gesture: Int, touched: Landing?) {
         records.letterKey()
         if (gesture == KeyboardLayouts.ACTION_SWIPE_UP) take(engine().inputLetter(HELPCODE_SEPARATOR))
+        land(touched)
         takeGridKey(engine().inputLetter(key.typed(gesture)))
     }
 
@@ -272,7 +277,7 @@ class InputController(
         if (engine().composing()) take(engine().inputLetter('\'')) else punctuation('\'')
     }
 
-    fun digit(digit: Char, action: Int) {
+    fun digit(digit: Char, action: Int, touched: Landing? = null) {
         val swipedUp = action == KeyboardLayouts.ACTION_SWIPE_UP
         when {
             digit == '0' -> if (swipedUp || !engine().composing()) literal("0") else space()
@@ -285,6 +290,7 @@ class InputController(
 
             else -> {
                 records.letterKey()
+                land(touched)
                 takeGridKey(engine().inputDigit(digit))
             }
         }

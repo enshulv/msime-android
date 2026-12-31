@@ -49,4 +49,50 @@ class LandingTest {
         val delete = KeyboardLayouts.Key("", "", KeyAction.Delete, 1f, false)
         assertNull(landingOn(listOf(rows[0] + delete), listOf(cells[0] + RectF()), delete, 0f, 0f))
     }
+
+    private fun grid(vararg actions: KeyAction) = listOf(actions.map { KeyboardLayouts.Key("", it, 1f, false) })
+
+    private fun landedOn(rows: List<List<KeyboardLayouts.Key>>, pressed: Int, x: Float): Map<Char, Int>? {
+        val cells = listOf(List(rows[0].size) { RectF(it * 80f, 0f, (it + 1) * 80f, 58f) })
+        return landingOn(rows, cells, rows[0][pressed], x, 29f)?.neighbours?.associate { it.key to it.odds }
+    }
+
+    @Test
+    fun aNineKeyReportsTheDigitsBesideIt() {
+        val keys = grid(KeyAction.Digit('4'), KeyAction.Digit('5'), KeyAction.Digit('6'), KeyAction.Delete)
+        val odds = landedOn(keys, 1, 80f)!!
+        assertEquals(100, odds['4'])
+        assertEquals(setOf('4', '6'), odds.keys)
+    }
+
+    @Test
+    fun theDigitsThatSpellNothingAreNotNeighbours() {
+        val keys = grid(KeyAction.Digit('1'), KeyAction.Digit('2'), KeyAction.Digit('3'), KeyAction.Digit('0'))
+        assertEquals(setOf('3'), landedOn(keys, 1, 120f)!!.keys)
+        assertNull(landedOn(keys, 0, 40f))
+        assertNull(landedOn(keys, 3, 280f))
+    }
+
+    @Test
+    fun aGroupedKeyReportsTheCodesBesideIt() {
+        val keys = grid(KeyAction.Group("df"), KeyAction.Group("gh"), KeyAction.Group("jk"), KeyAction.Separator)
+        val odds = landedOn(keys, 1, 160f)!!
+        assertEquals(100, odds['j'])
+        assertEquals(setOf('d', 'j'), odds.keys)
+    }
+
+    @Test
+    fun theCentreOfAWideShortNineKeyDoesNotSuggestTheRowsAboutIt() {
+        val keys = listOf("123", "456", "789").map { row ->
+            row.map { KeyboardLayouts.Key("", KeyAction.Digit(it), 1f, false) }
+        }
+        for (height in listOf(58f, 36f, 24f, 16f)) {
+            val cells = List(3) { r -> List(3) { RectF(it * 100f, r * height, (it + 1) * 100f, (r + 1) * height) } }
+            val centre = cells[1][1]
+            val odds = landingOn(keys, cells, keys[1][1], centre.centerX(), centre.centerY())!!.neighbours
+            assertTrue(odds.all { it.odds < 5 })
+            val border = landingOn(keys, cells, keys[1][1], centre.centerX(), centre.bottom)!!.neighbours
+            assertEquals(100, border.first { it.key == '8' }.odds)
+        }
+    }
 }

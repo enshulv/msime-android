@@ -1,6 +1,7 @@
 #include "lookup/lookup.h"
 
 #include "lookup/completion.h"
+#include "lookup/grid_slips.h"
 #include "msime/lookup/lattice.h"
 #include "msime/lookup/retention.h"
 #include "msime/lookup/sentence.h"
@@ -272,11 +273,12 @@ Lookup::GridFound Lookup::find_grid(const Query &query, const GridReading &readi
     if (retained_grid_ != query.options.grid || reading.codes.size() <= 1) retained_.clear();
     retained_grid_ = query.options.grid;
     if (!free_form || reading.codes.size() <= 1) {
-        return {grid_rows(reading, query.options,
-                          pinyin_.bind(*query.resources.dictionary, query.resources.user, DictionaryKind::Pinyin),
-                          query.resources.dictionary->language_model(), query.resources.user,
-                          query.resources.sentence_clock),
-                grid_sentence_choices(query, reading)};
+        std::vector<GridRow> rows = grid_rows(
+            reading, query.options,
+            pinyin_.bind(*query.resources.dictionary, query.resources.user, DictionaryKind::Pinyin),
+            query.resources.dictionary->language_model(), query.resources.user, query.resources.sentence_clock);
+        mend_grid(query, reading, rows);
+        return {std::move(rows), grid_sentence_choices(query, reading)};
     }
 
     Readings previous;
@@ -288,7 +290,26 @@ Lookup::GridFound Lookup::find_grid(const Query &query, const GridReading &readi
                   pinyin_.bind(*query.resources.dictionary, query.resources.user, DictionaryKind::Pinyin),
                   query.resources.dictionary->language_model(), query.resources.user, query.resources.sentence_clock);
     retained_[reading.codes + '/' + reading.precise] = leading_readings(rows, reading.codes.size(), previous);
+    mend_grid(query, reading, rows);
     return {std::move(rows), grid_sentence_choices(query, extended)};
+}
+
+void Lookup::mend_grid(const Query &query, const GridReading &reading, std::vector<GridRow> &rows) {
+    if (!query.landings) return;
+    const std::string &raw = query.composition.keys;
+    const std::vector<KeyLanding> under = query.landings->under(raw);
+    if (under.size() != raw.size()) return;
+    std::vector<KeyLanding> landings;
+    for (size_t i = 0; i < raw.size(); ++i) {
+        if (raw[i] != '\'') landings.push_back(under[i]);
+    }
+    auto mended =
+        mended_grid_row({reading, landings}, rows, query.options,
+                        pinyin_.bind(*query.resources.dictionary, query.resources.user, DictionaryKind::Pinyin),
+                        query.resources.dictionary->language_model(), query.resources.sentence_clock, grid_slips_);
+    if (!mended) return;
+    if (query.options.sentence_source_badge) mended->candidate.annotation = kSentenceBadge;
+    rows.push_back(std::move(*mended));
 }
 
 Lookup::Readings Lookup::readings_after(const Query &query, const GridReading &reading, size_t keys,

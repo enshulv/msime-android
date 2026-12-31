@@ -28,6 +28,8 @@ int main(int argc, char **argv) {
         std::istringstream evidence(tab == std::string::npos ? std::string() : line.substr(tab + 1));
         msime_clear(session);
         msime_clear_user_data(session);
+        const bool grid = !letters.empty() && letters.front() >= '2' && letters.front() <= '9';
+        msime_set_scheme(session, grid ? 2 : 0);
         int count = 0;
         std::string times;
         for (char letter : letters) {
@@ -37,7 +39,11 @@ int main(int argc, char **argv) {
             std::string one;
             while (std::getline(each, one, ',')) msime_land_next_letter(session, one[0], std::stoi(one.substr(1)));
             const auto start = std::chrono::steady_clock::now();
-            msime_input_letter_as_typed(session, letter);
+            if (grid) {
+                msime_input_digit(session, letter);
+            } else {
+                msime_input_letter_as_typed(session, letter);
+            }
             count = msime_candidate_count(session);
             if (count) msime_candidate_text(session, 0);
             const std::chrono::duration<double, std::milli> spent = std::chrono::steady_clock::now() - start;

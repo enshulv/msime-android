@@ -14,8 +14,9 @@ def load(path):
 
 def strayed(case):
     for stroke in case["strokes"]:
-        cx, cy = keys.CENTERS[stroke["key"]]
-        if keys.landed(cx + stroke["dx"], cy + stroke["dy"]) != stroke["key"]:
+        centers = keys.NINE_CENTERS if stroke["key"] in keys.NINE_CENTERS else keys.CENTERS
+        cx, cy = centers[stroke["key"]]
+        if keys.landed(cx + stroke["dx"], cy + stroke["dy"], centers) != stroke["key"]:
             return True
     return False
 
