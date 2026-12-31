@@ -14,6 +14,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
@@ -25,6 +26,7 @@ import app.msime.android.settings.LocalizedCatalog
 import app.msime.android.settings.SettingControl
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.pageToast
+import app.msime.android.settings.ui.SettingsPreview
 import app.msime.android.skin.BuiltInTheme
 import app.msime.android.skin.ImportOutcome
 import app.msime.android.skin.Look
@@ -36,6 +38,7 @@ import app.msime.android.skin.SkinEntry
 import app.msime.android.skin.SkinLibrary
 import app.msime.android.skin.paint.SkinPhotos
 import app.msime.android.skin.paint.SkinPreview
+import app.msime.android.theme.Design
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 import app.msime.android.theme.pageContent
@@ -63,6 +66,7 @@ class SkinsActivity : AppCompatActivity() {
     private lateinit var rows: LinearLayout
     private var dark = false
     private var picks = 0
+    private var loadVersion = 0
     private var exporting: String? = null
     private val previews = HashMap<SkinEntry, LazyPreview>()
     private val cards = ArrayList<Pair<View, LazyPreview>>()
@@ -84,9 +88,8 @@ class SkinsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         dark = savedInstanceState?.getBoolean(SHOWN_DARK) ?: ThemeManager.isDark(this)
         exporting = savedInstanceState?.getString(SKIN_TO_EXPORT)
-        rows = pageContent(title.toString())
+        rows = pageContent(getString(R.string.design_page_skin), ::showVisible)
         rows.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> showVisible() }
-        (rows.parent as View).setOnScrollChangeListener { _, _, _, _, _ -> showVisible() }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -112,13 +115,16 @@ class SkinsActivity : AppCompatActivity() {
         }
     }
 
-    private fun show() {
+    private fun show(switching: Boolean = false) {
         val shownDark = dark
-        if (rows.childCount == 0) render(emptyList(), choice.themePicked(shownDark), loading = true)
+        val version = ++loadVersion
+        if (rows.childCount == 0 || switching) render(emptyList(), choice.themePicked(shownDark), loading = true)
         dataExecutor.execute {
             val skins = library.list()
             val picked = choice.picked(shownDark)
-            runOnUiThread { if (!isFinishing && !isDestroyed && shownDark == dark) render(skins, picked) }
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed && version == loadVersion) render(skins, picked)
+            }
         }
     }
 
@@ -126,14 +132,16 @@ class SkinsActivity : AppCompatActivity() {
         cards.forEach { it.second.release() }
         cards.clear()
         rows.removeAllViews()
+        if (!loading) {
+            val preview = layoutInflater.inflate(R.layout.skin_keyboard_preview, rows, false)
+            (preview as SettingsPreview).showSkin(dark, picked as? Look.Design)
+            preview.setOnClickListener { startActivity(Intent(this, HomeActivity::class.java)) }
+            rows.addView(preview)
+        }
         rows.addView(modeSwitch())
         rows.addView(Ui.sectionHeader(this, getString(R.string.skins_built_in)))
         option(getString(R.string.skins_follow), picked == null && !loading) { choice.choose(dark, null) }
-        val names = themeNames()
-        for (theme in BuiltInTheme.entries.filter { it.released && it.dark == dark }) {
-            val look = Look.Theme(theme.id)
-            option(names.getValue(theme.id), picked == look) { choice.choose(dark, look) }
-        }
+        rows.addView(presets(picked))
         rows.addView(Ui.sectionHeader(this, getString(R.string.skins_mine)))
         if (skins.isEmpty() && !loading) {
             rows.addView(Ui.row(this, 0, getString(R.string.skins_none), null, null, null))
@@ -149,6 +157,46 @@ class SkinsActivity : AppCompatActivity() {
                 startActivity(Intent(this, CommunityActivity::class.java))
             }
         )
+    }
+
+    private fun presets(picked: Look?): View {
+        val grid = GridLayout(this)
+        grid.columnCount = if (resources.configuration.screenWidthDp < 360) 3 else 4
+        val names = themeNames()
+        val colors = Design.colors(this)
+        val gap = Ui.dp(this, 5f)
+        for (theme in BuiltInTheme.entries.filter { it.dark == dark }) {
+            val look = Look.Theme(theme.id)
+            val selected = look == picked
+            val tile = TextView(this)
+            tile.text = (if (selected) SELECTED else "") + names.getValue(theme.id)
+            tile.gravity = Gravity.CENTER
+            tile.textSize = 12.5f
+            tile.typeface = Ui.medium(this)
+            tile.setTextColor(if (selected) colors.primary else colors.onSurface)
+            tile.isSelected = selected
+            tile.compoundDrawablePadding = Ui.dp(this, 6f)
+            val palette = requireNotNull(ThemeManager.builtin(theme.id))
+            val edge = if (selected) colors.primary else colors.outlineVariant
+            val sample = PresetThumbnail(palette, edge, selected)
+            val size = Ui.dp(this, if (grid.columnCount == 3) 68f else 78f)
+            sample.setBounds(0, 0, size, (size / 1.22f).toInt())
+            tile.setCompoundDrawables(null, sample, null, null)
+            tile.setOnClickListener {
+                picks++
+                choice.choose(dark, look)
+                show()
+            }
+            grid.addView(
+                tile,
+                GridLayout.LayoutParams().apply {
+                    width = 0
+                    columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                    setMargins(gap, gap, gap, Ui.dp(this@SkinsActivity, 9f))
+                }
+            )
+        }
+        return grid
     }
 
     private fun themeNames(): Map<Any, String> {
@@ -167,8 +215,10 @@ class SkinsActivity : AppCompatActivity() {
             button.isCheckable = true
             group.addView(button)
             button.setOnClickListener {
-                dark = forDark
-                show()
+                if (dark != forDark) {
+                    dark = forDark
+                    show(switching = true)
+                }
             }
             button to forDark
         }

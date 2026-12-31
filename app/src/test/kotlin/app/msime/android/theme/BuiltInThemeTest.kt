@@ -121,13 +121,33 @@ class BuiltInThemeTest {
     }
 
     @Test
-    fun theSkinsPageOffersTheReleasedColoursOfTheModeInOrder() {
-        assertOffered(listOf("浅色", "纸白"), listOf("水杉", "夜青", "墨"))
+    fun theSkinsPageOffersAllColoursOfTheModeInOrder() {
+        assertOffered(
+            listOf("Material Light", "Pixel Light", "宣纸", "杨柳青", "秋桂", "浅色", "纸白"),
+            listOf(
+                "Material Dark", "Pixel Dark", "Nord Dark",
+                "AMOLED 黑", "透明深色", "黛蓝", "水杉", "夜青", "墨"
+            )
+        )
     }
 
     @Test
     @Config(qualifiers = "en-rUS")
     fun theSkinsPageNamesThemInEnglish() {
-        assertOffered(listOf("Light", "Paper white"), listOf("Metasequoia", "Night teal", "Ink"))
+        assertOffered(
+            listOf(
+                "Material Light",
+                "Pixel Light",
+                "Xuan paper",
+                "Yangliuqing",
+                "Autumn osmanthus",
+                "Light",
+                "Paper white"
+            ),
+            listOf(
+                "Material Dark", "Pixel Dark", "Nord Dark",
+                "AMOLED black", "Transparent dark", "Indigo", "Metasequoia", "Night teal", "Ink"
+            )
+        )
     }
 }
