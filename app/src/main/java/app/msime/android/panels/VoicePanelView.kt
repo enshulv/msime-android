@@ -2,10 +2,10 @@ package app.msime.android.panels
 
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
-import android.graphics.drawable.GradientDrawable
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -28,6 +28,10 @@ data class VoicePanelModel(
 )
 
 private const val TOUCH_DP = 48f
+private const val WAVE_DP = 80f
+private const val SIDEWAYS_WAVE_DP = 32f
+private const val CAPTIONED_WAVE_DP = 40f
+private const val THUMB_DP = 56f
 
 internal fun voiceLabel(context: Context, color: Int, sizeSp: Float): TextView = TextView(context).apply {
     setTextColor(color)
@@ -73,11 +77,13 @@ class VoicePanelView(context: Context) : LinearLayout(context) {
         listener?.onOpenSettings()
     }
 
+    private val stage = LinearLayout(context)
+    private val sideways = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
     init {
         orientation = VERTICAL
         gravity = Gravity.CENTER
         paintSurface(palette.keyboardColor)
-        val sideways = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val pad = Ui.dp(context, if (sideways) 6f else 12f)
         setPadding(pad, pad, pad, pad)
         lockMark.setText(R.string.voice_locked)
@@ -96,8 +102,11 @@ class VoicePanelView(context: Context) : LinearLayout(context) {
         actions.addView(done)
         addView(status)
         if (!sideways) addView(lockMark)
-        addView(wave, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(context, if (sideways) 32f else 64f)))
-        addView(heard, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        stage.orientation = VERTICAL
+        stage.gravity = Gravity.CENTER
+        stage.addView(wave, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, waveHeight(captioned = false)))
+        stage.addView(heard, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        addView(stage, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         if (sideways) flank(actions)
         addView(actions, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
@@ -108,9 +117,29 @@ class VoicePanelView(context: Context) : LinearLayout(context) {
         actions.addView(lockMark)
     }
 
+    private fun waveHeight(captioned: Boolean): Int = Ui.dp(
+        context,
+        when {
+            sideways -> SIDEWAYS_WAVE_DP
+            captioned -> CAPTIONED_WAVE_DP
+            else -> WAVE_DP
+        }
+    )
+
+    private fun shapeWave(captioned: Boolean) {
+        val wanted = waveHeight(captioned)
+        if (wave.layoutParams.height == wanted) return
+        wave.layoutParams = wave.layoutParams.also { it.height = wanted }
+    }
+
     fun render(model: VoicePanelModel) {
         status.text = model.status
         heard.text = model.text
+        heard.shown(model.text.isNotEmpty())
+        shapeWave(captioned = model.text.isNotEmpty())
+        heard.post { heard.bringPointIntoView(heard.length()) }
+        val under = if (model.holding && !sideways) Ui.dp(context, THUMB_DP) else 0
+        if (stage.paddingBottom != under) stage.setPadding(0, 0, 0, under)
         if (model.showDone) wave.push(model.level) else wave.reset()
         wave.shown(!model.showSettings)
         lockMark.shown(model.locked)

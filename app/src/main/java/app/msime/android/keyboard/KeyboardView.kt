@@ -1481,7 +1481,7 @@ class KeyboardView : View {
     private fun aimCancel(across: Float) {
         if (!cancelSlide.showing && listener?.canCancelHold() != true) return
         cancelSlide.follow(
-            { popup -> pressedRect?.let { overlayRect(popup, RectF(downX, it.top, downX, it.bottom)) } },
+            { popup -> pressedRect?.let { overlayRect(popup, RectF(width / 2f, it.top, width / 2f, it.bottom)) } },
             raised,
             across
         )

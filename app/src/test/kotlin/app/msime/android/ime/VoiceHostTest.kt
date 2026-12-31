@@ -11,6 +11,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
+import android.widget.FrameLayout
 import android.widget.TextView
 import app.msime.android.R
 import app.msime.android.credentials.CredentialStore
@@ -493,6 +494,19 @@ class VoiceHostTest {
             }
         }
         error("no space")
+    }
+
+    @Test
+    fun theCancelWindowIsInTheMiddleOfTheKeyboardWhereverTheFingerIs() {
+        val (keyboard, at) = holdTheSpaceBar()
+        keyboard.send(MotionEvent.ACTION_MOVE, at.first, at.second - dp(50f))
+        val overlay = root.findViewById<PopupLayer>(R.id.popup_overlay)
+        val place = (0 until overlay.childCount).map(overlay::getChildAt)
+            .first { (it as? TextView)?.text?.contains("取消") == true }
+            .layoutParams as FrameLayout.LayoutParams
+
+        assertEquals(keyboard.width / 2f, place.leftMargin + place.width / 2f, 1f)
+        assertTrue(kotlin.math.abs(at.first - keyboard.width / 2f) > dp(2f))
     }
 
     @Test
