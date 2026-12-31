@@ -112,9 +112,9 @@ class SettingsScreenTest {
     fun theFirstScreenListsOnlyTheCategories() {
         open()
         val shown = texts()
-        assertTrue(shown.toString(), shown.containsAll(listOf("打字", "键盘", "外观", "关于与反馈")))
+        assertTrue(shown.toString(), shown.containsAll(listOf("输入", "外观", "皮肤", "工具栏", "关于", "反馈")))
         assertFalse("双拼方案" in shown)
-        assertTrue("语音" in shown)
+        assertTrue("语音输入" in shown)
         assertFalse("识别服务商" in shown)
     }
 
@@ -136,7 +136,7 @@ class SettingsScreenTest {
         assertTrue("双拼方案" in texts())
         click("双拼方案")
         val started = shadowOf(screen).nextStartedActivity
-        assertEquals(SettingPage.LANGUAGE.name, started.getStringExtra(SettingsActivity.EXTRA_PAGE))
+        assertEquals("input", started.getStringExtra(SettingsActivity.EXTRA_DESIGN_PAGE))
         assertEquals("input.shuangpin_schema", started.getStringExtra(SettingsActivity.EXTRA_ANCHOR))
     }
 
@@ -146,7 +146,7 @@ class SettingsScreenTest {
         search("abcxyz")
         assertTrue("没有找到" in texts())
         search("")
-        assertTrue("打字" in texts())
+        assertTrue("输入" in texts() && "外观" in texts())
         assertFalse("没有找到" in texts())
     }
 
@@ -155,7 +155,7 @@ class SettingsScreenTest {
         open(SettingPage.CANDIDATES)
         flip("记住常用词")
         open(SettingPage.LANGUAGE)
-        flip("繁体输出")
+        click("繁体")
         assertFalse(settingsPreferences().getBoolean("opt_learning", true))
         assertTrue(settingsPreferences().getBoolean("opt_traditional", false))
     }

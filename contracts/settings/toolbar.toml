@@ -40,11 +40,11 @@ title = "拼音键盘自定义滑动符号"
 
 [[setting]]
 key = "android.toolbar_items"
-storage = "android.toolbar_tools"
-migrated_from = "android.toolbar_items"
+storage = "android.toolbar_order"
+migrated_from = "android.toolbar_tools"
 type = "string_list"
-default = ["settings", "clipboard"]
-items = ["settings", "trad", "clipboard", "emoji", "phrases", "symbols", "punct", "width", "one_handed", "dictionary", "hide", "ai", "keyboard", "resize"]
+default = ["settings", "translate", "skin", "clipboard"]
+items = ["settings", "trad", "clipboard", "emoji", "phrases", "symbols", "punct", "width", "one_handed", "dictionary", "hide", "ai", "keyboard", "resize", "translate", "skin"]
 max_items = 6
 scope = "app"
 secret = false

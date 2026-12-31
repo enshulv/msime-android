@@ -83,11 +83,11 @@ class KeyDispatch(
             is KeyAction.Letter -> quickModes.swipedCode(key, gesture)?.let(input::code)
                 ?: input.letter(pressed.char, touched)
 
-            is KeyAction.Digit -> input.digit(pressed.digit, gesture)
+            is KeyAction.Digit -> input.digit(pressed.digit, gesture, touched)
 
             is KeyAction.Punctuation -> input.punctuation(pressed.ascii)
 
-            is KeyAction.Grid -> input.grid(pressed, gesture)
+            is KeyAction.Grid -> input.grid(pressed, gesture, touched)
 
             is KeyAction.Zhuyin -> input.zhuyin(pressed.code)
 

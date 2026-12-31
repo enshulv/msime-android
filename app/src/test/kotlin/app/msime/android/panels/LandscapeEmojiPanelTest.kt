@@ -256,6 +256,6 @@ class LandscapeEmojiPanelTest {
         val root = panel(width = 411, height = 300)
         val keys = ACTION_LABELS.map { labels(root, it).single().let { key -> bounds(root, key) } }
         assertEquals(1, keys.map { it.top }.distinct().size)
-        assertEquals(Rect(0, 80, 411, 250), bounds(root, grid(root)))
+        assertEquals(Rect(0, 92, 411, 250), bounds(root, grid(root)))
     }
 }

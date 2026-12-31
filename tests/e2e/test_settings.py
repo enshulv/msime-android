@@ -76,6 +76,30 @@ class Phone:
         return True
 
 
+class CoveredPhone(Phone):
+    def __init__(self, described):
+        super().__init__(stored="pinyin", key="preedit")
+        self.described, self.row = described, 200
+
+    def shell(self, command, data=None, check=True):
+        if command.startswith("input swipe"):
+            start, end = (int(command.split()[i]) for i in (3, 5))
+            self.row += end - start
+        self.shows = screen(
+            node("TextView", self.row, self.row + 50, "输入框里的拼音"),
+            node("TextView", self.row + 60, self.row + 110, "按键原文"),
+            f'<node package="{driver.PACKAGE}" content-desc="{self.described}" bounds="[0,100][1000,900]" />')
+        return super().shell(command, data, check)
+
+    def tapped(self, on_target):
+        y = int(self.commands[-1].split()[-1])
+        if y > 900 and self.row + 60 <= y <= self.row + 110:
+            self.stored = "raw"
+
+    def run_as(self, command, data=None, check=True):
+        return f"<map><string name='{self.key}'>{self.stored}</string></map>"
+
+
 def flipping(stored, **shown):
     phone = Phone(stored=stored, **shown)
     phone.flips = True
@@ -104,6 +128,21 @@ class SettingsPage(unittest.TestCase):
     def test_a_row_near_the_page_bottom_is_not_taken_for_the_half_hidden_one_above(self):
         phone = flipping("false", shows=EMOJI_AT_THE_BOTTOM, key="mixed_emoji", tap_at="950 459")
         self.assertTrue(all(c.endswith("950 459") for c in self.choose_emoji(phone)))
+
+    def test_a_switch_of_the_new_design_is_found_too(self):
+        rows = EMOJI_AT_THE_BOTTOM.replace("android.widget.Switch", "android.widget.CompoundButton")
+        phone = flipping("false", shows=rows, key="mixed_emoji", tap_at="950 459")
+        self.assertEqual(1, len(self.choose_emoji(phone)))
+
+    def test_an_option_under_the_floating_preview_is_brought_out_before_it_is_tapped(self):
+        for described in ("键盘预览", "键盘预览，试一试"):
+            phone = CoveredPhone(described)
+            with tempfile.TemporaryDirectory() as directory, \
+                    mock.patch.object(driver.time, "sleep", lambda s: None), \
+                    mock.patch.object(driver, "TIMEOUT", 0):
+                session(phone, directory).choose_option(
+                    "APPEARANCE", "appearance.tsf_preedit_style", ("preedit",), ("输入框里的拼音",), ("按键原文",), "raw")
+            self.assertEqual("raw", phone.stored, described)
 
     def test_a_tap_that_changed_another_setting_fails_and_names_it(self):
         phone = flipping("false", shows=EMOJI_AT_THE_BOTTOM, key="nine_key_english", tap_at="950 459")

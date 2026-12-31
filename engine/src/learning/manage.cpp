@@ -4,6 +4,7 @@
 #include "msime/utf8.h"
 
 #include <algorithm>
+#include <iterator>
 #include <limits>
 #include <map>
 #include <set>

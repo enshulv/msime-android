@@ -19,6 +19,7 @@
 #include "providers/latin.h"
 #include "providers/providers.h"
 
+#include <iterator>
 #include <limits>
 #include <optional>
 
@@ -336,6 +337,14 @@ LocalCandidates find_local(const Query &query, const ModeSet &modes, const Schem
         arrangement::apply_learned(helpcoded.literal, query.resources.user);
         arrangement::order_by_helpcode(found, local.helpcode, *helpcode_table(query), std::move(helpcoded.literal));
         if (found.size() > arrangement::kListLimit) found.resize(arrangement::kListLimit);
+    }
+    if (!coded) {
+        if (auto mended = lookup.mended_pairs(query, scheme.slip_codes(query.options), found, reading.spelled)) {
+            found.erase(
+                std::remove_if(found.begin(), found.end(), [&](const Candidate &c) { return c.text == mended->text; }),
+                found.end());
+            found.insert(found.begin(), std::move(*mended));
+        }
     }
     show_helpcodes(query, found);
 

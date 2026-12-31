@@ -14,6 +14,7 @@ class SettingsStore(context: Context) {
         val border = SettingKeys.AndroidKeyBorder
         carryOver(border.MIGRATED_FROM, border.STORAGE)
         val tools = SettingKeys.AndroidToolbarItems
+        carryOver(tools.KEY, tools.MIGRATED_FROM)
         carryOver(tools.MIGRATED_FROM, tools.STORAGE)
         val clipboard = SettingKeys.UtilityClipboardHistory
         carryOver(clipboard.MIGRATED_FROM, clipboard.STORAGE)

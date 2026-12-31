@@ -5,6 +5,8 @@
 
 #include <chrono>
 
+#include <algorithm>
+
 using namespace msime;
 
 namespace {

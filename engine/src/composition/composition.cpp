@@ -251,8 +251,11 @@ void Composition::grid_append(char ch) {
 
 void Composition::erase(size_t position) {
     unlock_past(position);
-    raw_.erase(position, 1);
-    if (position < display_raw_.size()) display_raw_.erase(position, 1);
+    const bool joins_cuts =
+        position > 0 && position + 1 < raw_.size() && raw_[position - 1] == '\'' && raw_[position + 1] == '\'';
+    const size_t count = joins_cuts ? 2 : 1;
+    raw_.erase(position, count);
+    if (position < display_raw_.size()) display_raw_.erase(position, count);
     if (grid_.initial && raw_.size() < grid_.initial_length) grid_.initial_length = raw_.size();
     const size_t locked = grid_.locks.empty() ? 0 : end_of(grid_.locks.back());
     if (raw_.size() <= locked) grid_.initial = 0;
@@ -382,8 +385,10 @@ bool Composition::narrow_initial(const GridChoice &choice) {
 
 std::string Composition::take_key(const GridChoice &choice) {
     const size_t at = grid_caret();
+    const size_t before = raw_.size();
     erase(choice.start);
-    place_caret(at > choice.start ? at - 1 : at);
+    const size_t removed = before - raw_.size();
+    place_caret(at > choice.start ? at - std::min(at - choice.start, removed) : at);
     end_grid_if_no_codes();
     touch();
     return choice.text;

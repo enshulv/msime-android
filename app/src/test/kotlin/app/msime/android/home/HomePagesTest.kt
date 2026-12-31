@@ -3,10 +3,10 @@ package app.msime.android.home
 import android.content.pm.PackageInfo
 import android.os.Bundle
 import android.provider.Settings
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.inputmethod.InputMethodManager
-import android.util.TypedValue
 import android.widget.EditText
 import app.msime.android.R
 import org.junit.After
@@ -71,6 +71,31 @@ class HomePagesTest {
         shadowOf(getSystemService(InputMethodManager::class.java)).isSoftInputVisible
 
     private fun HomeActivity.started(): String? = shadowOf(this).nextStartedActivity?.component?.className
+
+    @Test
+    fun practiceMessagesStayInThePageAndKeepTheEditorReady() {
+        selectThisKeyboard()
+        val home = open()
+        val field = home.test()
+        val send = home.findViewById<View>(R.id.composer_send)
+        val messages = home.findViewById<android.view.ViewGroup>(R.id.messages)
+        val initial = messages.childCount
+        field.setText(" ")
+        assertFalse(send.isEnabled)
+        val sample = home.getString(R.string.design_chat_placeholder)
+        repeat(31) {
+            field.setText(sample)
+            assertTrue(send.isEnabled)
+            send.performClick()
+        }
+        assertEquals(initial + 30, messages.childCount)
+        val last = messages.getChildAt(messages.childCount - 1) as android.widget.TextView
+        assertEquals(sample, last.text.toString())
+        assertTrue(field.text.isEmpty())
+        assertTrue(field.hasFocus())
+        assertFalse(send.isEnabled)
+        assertEquals(null, home.started())
+    }
 
     @Test
     fun aKeyboardThatIsNotEnabledLeavesOnlyOneButton() {

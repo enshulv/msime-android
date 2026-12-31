@@ -290,7 +290,7 @@ class MarkKeyFaceServiceTest {
 
     @Test
     fun theFacesFollowThePunctuationButton() {
-        put("android.toolbar_tools", "punct")
+        put(SettingKeys.AndroidToolbarItems.STORAGE, "punct")
         val keyboard = ServiceHarness()
         keyboard.tool("中英标点")
         keyboard.facesAndTyped(",.")
@@ -400,7 +400,7 @@ class MarkKeyFaceServiceTest {
 
     @Test
     fun theHandwritingKeysFollowTheToolbarPunctuationSwitch() {
-        put("android.toolbar_tools", "punct")
+        put(SettingKeys.AndroidToolbarItems.STORAGE, "punct")
         val (keyboard, writing) = handwriting()
         assertTrue(writing.shows("，"))
         keyboard.tool("中英标点")

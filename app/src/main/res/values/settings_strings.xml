@@ -49,8 +49,6 @@
     <string name="design_page_toolbar_summary">工具栏工具与顺序</string>
     <string name="design_page_voice">语音输入</string>
     <string name="design_page_voice_summary">识别、润色与录音</string>
-    <string name="design_page_screenkb">屏幕键盘</string>
-    <string name="design_page_screenkb_summary">布局、尺寸、按键与反馈</string>
     <string name="design_page_handwriting">手写识别板</string>
     <string name="design_page_handwriting_summary">语言、笔迹与粗细</string>
     <string name="design_page_tools">实用功能</string>
@@ -241,7 +239,7 @@
     <string name="slider_delay_usual">默认 · %1$d 毫秒</string>
     <string name="slider_delay_shorter">偏短 · %1$d 毫秒</string>
     <string name="slider_delay_longer">偏长 · %1$d 毫秒</string>
-    <string name="keyboard_preview">键盘预览</string>
+    <string name="keyboard_preview">键盘预览，试一试</string>
     <string name="keyboard_preview_spelling">shui\'shan</string>
     <string-array name="keyboard_preview_candidates">
         <item>水杉</item>

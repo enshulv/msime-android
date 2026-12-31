@@ -26,6 +26,20 @@ CodeTable code_table(const ShuangpinProfile &profile) {
     return table;
 }
 
+std::shared_ptr<const CodeBook> code_book(const ShuangpinProfile &profile) {
+    auto book = std::make_shared<CodeBook>();
+    book->keys = kPairKeys;
+    book->width = kKeysPerSyllable;
+    for (const char first : kPairKeys) {
+        for (const char second : kPairKeys) {
+            const std::string pair{first, second};
+            std::vector<std::string> syllables = shuangpin_decode_pair(profile, pair);
+            if (!syllables.empty()) book->syllables.emplace(pair, std::move(syllables));
+        }
+    }
+    return book;
+}
+
 std::vector<std::string> spell(const ShuangpinProfile &profile, const std::string &pinyin) {
     std::vector<std::string> out;
     for (size_t i = 0; i + 1 < pinyin.size(); i += kKeysPerSyllable) {
@@ -125,6 +139,17 @@ class ShuangpinSchemeInput : public Scheme {
         return false;
     }
 
+    std::shared_ptr<const CodeBook> slip_codes(const SessionOptions &options) const override {
+        const ShuangpinProfile &profile = profile_of(options);
+        if (book_ && profile.initials == book_of_.initials && profile.finals == book_of_.finals &&
+            profile.zero_initials == book_of_.zero_initials && profile.former_ve_key == book_of_.former_ve_key) {
+            return book_;
+        }
+        book_of_ = profile;
+        book_ = code_book(profile);
+        return book_;
+    }
+
     std::vector<std::string> codes_of(const std::string &syllable, const SessionOptions &options) const override {
         const std::pair<ShuangpinScheme, std::string> wanted{options.shuangpin, options.shuangpin_custom};
         if (table_of_ != wanted || table_.empty()) {
@@ -213,6 +238,8 @@ class ShuangpinSchemeInput : public Scheme {
     ShuangpinSources sources_;
     mutable CodeTable table_;
     mutable std::pair<ShuangpinScheme, std::string> table_of_{ShuangpinScheme::Xiaohe, {}};
+    mutable ShuangpinProfile book_of_;
+    mutable std::shared_ptr<const CodeBook> book_;
 };
 
 } // namespace

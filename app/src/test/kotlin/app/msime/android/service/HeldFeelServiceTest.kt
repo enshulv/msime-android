@@ -48,7 +48,7 @@ class HeldFeelServiceTest {
         )
         view.layout(0, 0, view.measuredWidth, view.measuredHeight)
         val cells = KeyboardView::class.java.getDeclaredField("keyRects").also { it.isAccessible = true }.get(view)
-        val rows = view.shownLayout.rows()
+        val rows = view.shownRows
         val row = rows.indexOfFirst { keys -> keys.any { it.action == wanted } }
         val column = rows[row].indexOfFirst { it.action == wanted }
         val rect = ((cells as List<*>)[row] as List<*>)[column] as RectF

@@ -5,6 +5,7 @@
 package app.msime.android.skin
 
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.SharedPreferences
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
@@ -18,6 +19,10 @@ sealed interface Look {
 
 private const val THEME = "theme:"
 private const val DESIGN = "design:"
+
+internal class SkinPreviewContext(base: Context, val selected: Look.Design?) : ContextWrapper(base) {
+    override fun getApplicationContext(): Context = this
+}
 
 class SkinChoice(private val settings: SharedPreferences, private val design: (String) -> SkinDesign?) {
     fun chosen(dark: Boolean): Look = picked(dark) ?: Look.Theme(settings.choose(SettingKeys.AndroidKeyboardTheme))
@@ -94,7 +99,15 @@ class SkinChoice(private val settings: SharedPreferences, private val design: (S
     }
 
     companion object {
-        fun of(context: Context): SkinChoice =
-            SkinChoice(SettingsStore(context).raw()) { SkinLibrary.of(context).current(it) }
+        fun of(context: Context): SkinChoice {
+            val app = context.applicationContext
+            return SkinChoice(SettingsStore(context).raw()) { id ->
+                if (app is SkinPreviewContext) {
+                    app.selected?.takeIf { it.id == id }?.design
+                } else {
+                    SkinLibrary.of(context).current(id)
+                }
+            }
+        }
     }
 }

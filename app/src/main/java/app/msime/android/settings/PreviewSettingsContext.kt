@@ -8,17 +8,31 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.SharedPreferences
 
-class PreviewSettingsContext(base: Context, private val pending: Map<String, Int>) : ContextWrapper(base) {
+class PreviewSettingsContext(base: Context, private val pending: Map<String, Int>, private val dark: Boolean? = null) :
+    ContextWrapper(base) {
     override fun getApplicationContext(): Context = this
 
-    override fun getSharedPreferences(name: String, mode: Int): SharedPreferences =
-        Unsaved(super.getSharedPreferences(name, mode), if (name == SettingsStore.PREFS) pending else emptyMap())
+    override fun getSharedPreferences(name: String, mode: Int): SharedPreferences = Unsaved(
+        super.getSharedPreferences(name, mode),
+        if (name == SettingsStore.PREFS) pending else emptyMap(),
+        dark.takeIf { name == SettingsStore.PREFS }
+    )
 
-    private class Unsaved(private val stored: SharedPreferences, private val pending: Map<String, Int>) :
-        SharedPreferences by stored {
+    private class Unsaved(
+        private val stored: SharedPreferences,
+        private val pending: Map<String, Int>,
+        private val dark: Boolean?
+    ) : SharedPreferences by stored {
         override fun getAll(): Map<String, *> = stored.all + pending
 
         override fun contains(key: String): Boolean = key in pending || stored.contains(key)
+
+        override fun getString(key: String, defValue: String?): String? =
+            if (key == SettingKeys.AppearanceThemeMode.STORAGE && dark != null) {
+                if (dark) "dark" else "light"
+            } else {
+                stored.getString(key, defValue)
+            }
 
         override fun getInt(key: String, defValue: Int): Int = pending[key] ?: stored.getInt(key, defValue)
 

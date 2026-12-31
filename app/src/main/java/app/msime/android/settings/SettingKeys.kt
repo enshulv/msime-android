@@ -776,11 +776,13 @@ object SettingKeys {
 
     object AndroidToolbarItems {
         const val KEY = "android.toolbar_items"
-        const val STORAGE = "android.toolbar_tools"
-        const val MIGRATED_FROM = "android.toolbar_items"
+        const val STORAGE = "android.toolbar_order"
+        const val MIGRATED_FROM = "android.toolbar_tools"
         val DEFAULT =
             listOf(
                 "settings",
+                "translate",
+                "skin",
                 "clipboard"
             )
         const val SEPARATOR = ","
@@ -799,7 +801,9 @@ object SettingKeys {
                 "hide",
                 "ai",
                 "keyboard",
-                "resize"
+                "resize",
+                "translate",
+                "skin"
             )
         const val MAX_ITEMS = 6
     }

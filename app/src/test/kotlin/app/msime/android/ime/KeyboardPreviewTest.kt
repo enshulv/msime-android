@@ -15,7 +15,7 @@ import android.os.Looper
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
+import android.widget.Button
 import android.widget.ScrollView
 import app.msime.android.R
 import app.msime.android.keyboard.CandidateView
@@ -346,7 +346,7 @@ class KeyboardPreviewTest {
     }
 
     @Test
-    fun touchingItDoesNothing() {
+    fun tappingOpensPracticeWithoutTypingOrChangingSettings() {
         open()
         settle()
         val before = stored.all.toMap()
@@ -362,16 +362,17 @@ class KeyboardPreviewTest {
         }
         idle()
         assertFalse(reached)
+        assertEquals("app.msime.android.home.HomeActivity", shadowOf(screen).nextStartedActivity.component?.className)
         assertEquals(before, stored.all.toMap())
     }
 
     @Test
-    fun aScreenReaderMeetsItAsOnePicture() {
+    fun aScreenReaderMeetsItAsOneButton() {
         open()
         settle()
         val info = preview().createAccessibilityNodeInfo()
-        assertEquals("键盘预览", info.contentDescription.toString())
-        assertEquals(ImageView::class.java.name, info.className.toString())
+        assertEquals("键盘预览，试一试", info.contentDescription.toString())
+        assertEquals(Button::class.java.name, info.className.toString())
         assertEquals(
             View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS,
             preview().getChildAt(0).importantForAccessibility

@@ -30,7 +30,8 @@ class MovedKeysTest {
         Triple("quanpin.autocorrect_neighbor", "quanpin.autocorrect_nearby", false),
         Triple("input.smart_punctuation_space_convert", "input.smart_punctuation_space_to_english", true),
         Triple("key_radius", "android.key_radius", 6),
-        Triple("android.toolbar_items", "android.toolbar_tools", "settings,trad,clipboard,emoji")
+        Triple("android.toolbar_items", "android.toolbar_order", "settings,trad,clipboard,emoji"),
+        Triple("android.toolbar_tools", "android.toolbar_order", "settings,trad,clipboard,emoji")
     )
 
     private val reopened = listOf(
@@ -67,6 +68,16 @@ class MovedKeysTest {
 
             assertEquals(present.associate { (_, new, value) -> new to value }, prefs.all)
         }
+    }
+
+    @Test
+    fun explicitlyEmptyToolbarSurvivesTheNewFactoryOrder() {
+        val context = RuntimeEnvironment.getApplication()
+        val prefs = context.getSharedPreferences(SettingsStore.PREFS, Context.MODE_PRIVATE)
+        prefs.edit().clear().putString("android.toolbar_tools", "").commit()
+        val toolbar = ToolbarSettings(SettingsStore(context))
+        assertEquals(emptyList<String>(), toolbar.toolbarItems())
+        assertEquals(mapOf("android.toolbar_order" to ""), prefs.all)
     }
 
     @Test

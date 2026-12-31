@@ -2,6 +2,7 @@
 
 #include "msime/resources/shuangpin_layouts.h"
 #include "msime/types/candidate.h"
+#include "msime/types/code_book.h"
 #include "msime/types/composition_reading.h"
 #include "msime/types/grid_reading.h"
 #include "msime/types/helpcode_split.h"
@@ -45,6 +46,7 @@ class Scheme {
     virtual Reading read(const Query &query, const std::string &pinyin) const = 0;
     virtual bool completes(const std::string &, const SessionOptions &) const { return false; }
     virtual bool readable(const std::string &, const SessionOptions &) const { return false; }
+    virtual std::shared_ptr<const CodeBook> slip_codes(const SessionOptions &) const { return nullptr; }
     virtual std::vector<std::string> codes_of(const std::string &, const SessionOptions &) const { return {}; }
     virtual std::string full_spelling(const std::string &, const SessionOptions &) const { return {}; }
     virtual std::vector<Syllable> syllables(const std::string &, const SessionOptions &) const { return {}; }

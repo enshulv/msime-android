@@ -193,8 +193,18 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         colorBg = pal.keyboardColor
         colorText = pal.candidateText
         colorDivider = pal.divider
-        colorTabInactive = pal.candidateComment
         val themed = ThemeManager.keyboardSkin(context) == null
+        colorTabInactive = if (themed &&
+            androidx.core.graphics.ColorUtils.calculateContrast(
+                pal.candidateComment,
+                pal.keyboardColor or android.graphics.Color.BLACK
+            ) <
+            4.5
+        ) {
+            pal.candidateText
+        } else {
+            pal.candidateComment
+        }
         colorKey = if (themed) FunctionFace.of(pal.altKeyBackground, pal) else pal.altKeyBackground
         colorKeyText = if (themed) FunctionFace.ink(colorKey, pal) else pal.altKeyText
         selected = ThemeManager.selectedTab(context)

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tool_menu">功能菜单</string>
+    <string name="tool_translate">翻译</string>
     <string name="tool_settings">设置</string>
     <string name="tool_traditional">简繁</string>
     <string name="tool_clipboard">剪贴板</string>

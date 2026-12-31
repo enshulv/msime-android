@@ -60,6 +60,12 @@ class ReachableControlsTest {
         }
     }
 
+    private fun assertPill(view: View) {
+        val padding = android.graphics.Rect()
+        view.background.getPadding(padding)
+        assertEquals(34, view.height - padding.top - padding.bottom)
+    }
+
     private fun emojiPanel() = UnifiedPanelView(context) {}.also {
         it.select(PanelTab.EMOJI)
         it.showGrid(listOf("表情", "人物"), 0, listOf("a"))
@@ -69,6 +75,7 @@ class ReachableControlsTest {
     @Test
     fun theEmojiPanelTabsAndBottomKeysAreTallEnoughToTap() {
         val panel = emojiPanel()
+        assertPill(label(panel, "表情"))
         assertReachable(panel, "ABC", "删除")
         for (name in listOf("最近使用", "表情", "人物")) {
             val view = label(panel, name)
@@ -87,6 +94,7 @@ class ReachableControlsTest {
             )
         )
         assertReachable(laidOut(panel), "剪贴板", "常用语", "管理", "甲")
+        assertPill(label(panel, "剪贴板"))
     }
 
     @Test

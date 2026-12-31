@@ -6,6 +6,7 @@
 #include <functional>
 #include <map>
 #include <unordered_set>
+#include <utility>
 
 namespace msime {
 namespace arrangement {
@@ -48,9 +49,17 @@ void list_longer_words_first(std::vector<Candidate> &candidates) {
     const auto partial = std::stable_partition(candidates.begin(), candidates.end(),
                                                [](const Candidate &candidate) { return candidate.whole; });
     std::map<int, size_t, std::greater<>> listed;
-    const auto rest = std::stable_partition(partial, candidates.end(), [&](const Candidate &candidate) {
-        return utf8_char_count(candidate.text) > 1 && listed[candidate.consumed_raw]++ < kWordsPerLength;
-    });
+    std::vector<Candidate> deferred;
+    auto rest = partial;
+    for (auto it = partial; it != candidates.end(); ++it) {
+        if (utf8_char_count(it->text) > 1 && listed[it->consumed_raw]++ < kWordsPerLength) {
+            if (rest != it) *rest = std::move(*it);
+            ++rest;
+        } else {
+            deferred.push_back(std::move(*it));
+        }
+    }
+    std::move(deferred.begin(), deferred.end(), rest);
     std::stable_sort(partial, rest,
                      [](const Candidate &a, const Candidate &b) { return a.consumed_raw > b.consumed_raw; });
 }

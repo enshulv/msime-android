@@ -272,7 +272,7 @@ class SliderRow(
 
     private fun describe(shown: Long) {
         val said = display.text(words(shown))
-        restore.visibility = if (shown == default) View.GONE else View.VISIBLE
+        restore.visibility = if (shown == default) View.INVISIBLE else View.VISIBLE
         value.set(said)
         val name = listOf(title, summary).filter { it.isNotEmpty() }.joinToString("，") { display.text(it) }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

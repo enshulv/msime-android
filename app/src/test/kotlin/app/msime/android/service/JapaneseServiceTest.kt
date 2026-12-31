@@ -162,7 +162,7 @@ class JapaneseServiceTest {
         fun field(name: String) = KeyboardView::class.java.getDeclaredField(name)
             .also { it.isAccessible = true }
             .get(keyboard) as List<*>
-        val rows = keyboard.shownLayout.rows()
+        val rows = keyboard.shownRows
         val row = rows.indexOfFirst { keys -> keys.any { it.action == action } }
         val column = rows[row].indexOfFirst { it.action == action }
         val cell = (field("keyRects")[row] as List<*>)[column] as RectF

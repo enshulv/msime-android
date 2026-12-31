@@ -49,8 +49,6 @@
     <string name="design_page_toolbar_summary">Toolbar tools and order</string>
     <string name="design_page_voice">Voice input</string>
     <string name="design_page_voice_summary">Recognition, polishing and recording</string>
-    <string name="design_page_screenkb">On-screen keyboard</string>
-    <string name="design_page_screenkb_summary">Layout, size, keys and feedback</string>
     <string name="design_page_handwriting">Handwriting board</string>
     <string name="design_page_handwriting_summary">Language, ink and stroke width</string>
     <string name="design_page_tools">Utilities</string>
@@ -241,7 +239,7 @@
     <string name="slider_delay_usual">Default · %1$d ms</string>
     <string name="slider_delay_shorter">Shorter · %1$d ms</string>
     <string name="slider_delay_longer">Longer · %1$d ms</string>
-    <string name="keyboard_preview">Keyboard preview</string>
+    <string name="keyboard_preview">Keyboard preview, try typing</string>
     <string name="keyboard_preview_spelling">shui\'shan</string>
     <string-array name="keyboard_preview_candidates">
         <item>水杉</item>

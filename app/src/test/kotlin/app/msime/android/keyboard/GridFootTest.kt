@@ -11,6 +11,8 @@ import android.graphics.RectF
 import android.view.MotionEvent
 import android.view.View
 import app.msime.android.R
+import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.SettingsStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -121,11 +123,23 @@ class GridFootTest {
     }
 
     @Test
+    fun theNineKeyKeepsItsSymbolAndNumberKeysWhateverTheSettingSays() {
+        val stored = SettingsStore(context).raw()
+        for (choice in listOf("combined", "separate")) {
+            stored.edit().putString(SettingKeys.AndroidSymbolNumberKeys.STORAGE, choice).commit()
+            val view = KeyboardView(context).apply { setLayout(KeyboardLayout.NINE_KEY) }
+            assertEquals(choice, listOf("符", "123"), view.shownRows.last().take(2).map { it.label })
+        }
+    }
+
+    @Test
     fun theNineKeyKeepsSpaceTheWidestKey() {
-        for (rows in listOf(KeyboardLayouts.nineKey(), KeyboardLayouts.combined(KeyboardLayouts.nineKey()))) {
+        for (combined in listOf(false, true)) {
+            val base = KeyboardLayouts.nineKey()
+            val rows = if (combined) KeyboardLayouts.combined(base) else base
             val board = board(KeyboardLayout.NINE_KEY, UPRIGHT, true)
             val stand = KeyboardView(context)
-            val keys = if (rows == KeyboardLayouts.nineKey()) {
+            val keys = if (!combined) {
                 board.keys
             } else {
                 stand.standInForBottomRow(board.keys) { rows.last() }

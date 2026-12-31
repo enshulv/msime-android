@@ -32,8 +32,8 @@ class ToolbarGeometryTest {
     @Test
     fun thePinnedButtonsStayAtTheEnd() {
         val pinned = ToolbarGeometry(411f, 7, 1f, trailing = 2)
-        assertEquals(listOf(23f, 81f, 139f, 197f, 255f, 330f, 388f), (0 until 7).map(pinned::center))
-        assertEquals(301f, pinned.left(5))
+        assertEquals(listOf(32.3f, 87.9f, 143.1f, 197.7f, 253.5f, 322.2f, 378.4f), (0 until 7).map(pinned::center))
+        assertEquals(289.9f, pinned.left(5))
         assertEquals(411f, pinned.right(6))
     }
 

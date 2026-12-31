@@ -50,7 +50,6 @@ class ToolbarPinnedTest {
         val alone = edges()
         toolbar.pin(pinned)
         toolbar.pin(null)
-        show(ToolbarTool.SETTINGS, ToolbarTool.EMOJI)
         assertEquals(alone, edges())
     }
 

@@ -58,7 +58,7 @@ class KeyDepthTest {
         return calls
     }
 
-    private val keys = KeyboardLayout.QWERTY.rows().flatten()
+    private val keys = KeyboardLayouts.combined(KeyboardLayout.QWERTY.rows()).flatten()
 
     private fun faces(calls: List<Drawn>) = calls.chunked(2).map { it.last() }
 
@@ -147,7 +147,7 @@ class KeyDepthTest {
         for (look in looks) {
             SkinChoice.of(context).choose(false, Look.Theme(look))
             val calls = drawn(keyboard())
-            for (name in listOf("符", "123")) {
+            for (name in listOf("?123", "")) {
                 val colour = face(calls, name).colour
                 assertTrue("$look $name ${contrast(colour)}", contrast(colour) >= 1.25)
             }
@@ -157,7 +157,7 @@ class KeyDepthTest {
     @Test
     @Config(qualifiers = "+night")
     fun functionKeysStandApartFromTheBoardInTheDarkToo() {
-        val colour = face(drawn(keyboard()), "符").colour
+        val colour = face(drawn(keyboard()), "?123").colour
 
         assertTrue("${contrast(colour)}", contrast(colour) >= 1.25)
     }

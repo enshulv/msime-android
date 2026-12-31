@@ -396,6 +396,7 @@ class KeysAfterSwitchServiceTest {
 
     @Test
     fun aToolbarButtonHeldAcrossANewInputDoesNothing() {
+        settingsPreferences().edit().putString(SettingKeys.AndroidToolbarItems.STORAGE, "trad").commit()
         val (harness, _) = shown()
         val bar = harness.rootView.findViewById<ToolbarView>(R.id.toolbar)
         val button = harness.named(bar, "简繁")
