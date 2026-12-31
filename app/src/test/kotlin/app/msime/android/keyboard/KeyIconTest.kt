@@ -19,12 +19,12 @@ class KeyIconTest {
 
     @Test
     fun shiftLooksDifferentWhenOffOnAndLocked() {
-        assertEquals(R.drawable.ic_material_shift, keyboard.shiftGlyph)
+        assertEquals(R.drawable.ic_key_shift, keyboard.shiftGlyph)
 
         keyboard.setShiftActive(true)
-        assertEquals(R.drawable.ic_material_shift_on, keyboard.shiftGlyph)
+        assertEquals(R.drawable.ic_key_shift_on, keyboard.shiftGlyph)
 
         keyboard.shiftLocked = true
-        assertEquals(R.drawable.ic_material_shift_lock, keyboard.shiftGlyph)
+        assertEquals(R.drawable.ic_key_shift_lock, keyboard.shiftGlyph)
     }
 }

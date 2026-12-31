@@ -290,7 +290,7 @@ class KeyboardView : View {
         textPaint.textAlign = Paint.Align.CENTER
         subPaint.textAlign = Paint.Align.CENTER
         loadFonts(context)
-        iconDelete = ContextCompat.getDrawable(context, R.drawable.ic_material_backspace)
+        iconDelete = ContextCompat.getDrawable(context, R.drawable.ic_key_backspace)
         iconEnter = ContextCompat.getDrawable(context, R.drawable.ic_material_keyboard_return)
         iconSearch = ContextCompat.getDrawable(context, R.drawable.ic_material_search)
         iconArrow = ContextCompat.getDrawable(context, R.drawable.ic_material_arrow_forward)
@@ -545,9 +545,9 @@ class KeyboardView : View {
 
     internal val shiftGlyph: Int
         get() = when {
-            !shiftActive -> R.drawable.ic_material_shift
-            shiftLocked -> R.drawable.ic_material_shift_lock
-            else -> R.drawable.ic_material_shift_on
+            !shiftActive -> R.drawable.ic_key_shift
+            shiftLocked -> R.drawable.ic_key_shift_lock
+            else -> R.drawable.ic_key_shift_on
         }
 
     fun setShiftActive(active: Boolean) {
