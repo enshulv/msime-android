@@ -112,8 +112,6 @@ class PanelContents(
         return tables.symbols(group).filter(displayable)
     }
 
-    fun isCommon(tab: PanelTab, category: Int): Boolean = tab == PanelTab.SYMBOL && common != null && category == 0
-
     private fun commonItems(common: CommonSymbols): List<String> {
         val usual = if (common.chinese()) CHINESE_COMMON else ENGLISH_COMMON
         return (usual.take(NEAREST_ROW) + recents.symbols() + usual).distinct().filter(displayable)

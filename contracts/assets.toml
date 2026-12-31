@@ -453,3 +453,9 @@ path = "docs/features/images/delete-slide.png"
 sha256 = "1472f2bb646343843a4d9a0e488e0cc0090b80dabf74de824b262e22528d17b5"
 source = "本项目界面在 Android 模拟器上的截图，仅用于界面对照"
 license = "GPL-3.0-only"
+
+[[asset]]
+path = "docs/features/images/emoji-panel.png"
+sha256 = "b1aff798280e4658708bc8cfa4befa74c0a51763711937bf52ea3219df23a7ce"
+source = "本项目界面在 Android 模拟器上的截图，仅用于界面对照"
+license = "GPL-3.0-only"

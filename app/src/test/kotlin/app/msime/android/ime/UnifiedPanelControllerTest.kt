@@ -258,8 +258,16 @@ class UnifiedPanelControllerTest {
         assertTrue(texts(shown).any { it.text.toString() == "甲包" })
     }
 
+    private fun lay(view: View) {
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(411, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(293, View.MeasureSpec.EXACTLY)
+        )
+        view.layout(0, 0, 411, 293)
+    }
+
     @Test
-    fun symbolPacksThatChangeWhileThePanelIsOpenKeepThePage() {
+    fun symbolPacksThatChangeWhileThePanelIsOpenKeepThePlace() {
         fun pack(id: String, name: String, items: List<String>) = Pack(
             PackKind.SYMBOL_SET,
             id,
@@ -282,11 +290,13 @@ class UnifiedPanelControllerTest {
         val shown = late.view as UnifiedPanelView
         late.opened(actions)
         installed = listOf(long, pack("b", "龟包", listOf("→")))
-        shown.picker.page = 1
+        lay(shown)
+        shown.picker.scrolled = 90
 
         requireNotNull(arrive).invoke()
 
         assertTrue(texts(shown).any { it.text.toString() == "龟包" })
-        assertEquals(1, shown.picker.page)
+        lay(shown)
+        assertEquals(90, shown.picker.scrolled)
     }
 }

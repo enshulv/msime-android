@@ -173,10 +173,7 @@ def alt_point(overlay, key, density, count, index):
             overlay[1] + top + pad + (rows - 1 - row + 0.5) * cell_height)
 
 
-def picker_point(bounds, density, index, columns=6):
-    x0, y0, x1, y1 = bounds
-    cell_height = 46 * density
-    rows = max(1, int((y1 - y0 - 6 * density) / cell_height + 0.5))
-    top = max(0, (y1 - y0 - rows * cell_height - 6 * density) / 2)
+def picker_point(bounds, density, index, columns=8):
+    x0, y0, x1, _ = bounds
     row, column = divmod(index, columns)
-    return x0 + (column + 0.5) * (x1 - x0) / columns, y0 + top + (row + 0.5) * cell_height
+    return x0 + (column + 0.5) * (x1 - x0) / columns, y0 + (row + 0.5) * 44 * density

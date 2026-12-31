@@ -80,17 +80,17 @@ class UnifiedPanelView(context: Context, onTab: (PanelTab) -> Unit) : LinearLayo
         styleTabs()
     }
 
-    fun showGrid(categories: List<String>, category: Int, items: List<String>, fromBottom: Boolean = false) {
+    fun showGrid(categories: List<String>, category: Int, items: List<String>) {
         picker.setTabs(categories.ifEmpty { null }, category)
-        picker.setContent(context.getString(title(selected)), items, null, fromBottom)
+        picker.setContent(context.getString(title(selected)), items, null)
         notice.setText(if (selected == PanelTab.RECENT) R.string.panel_recent_empty else R.string.panel_empty)
         notice.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
     }
 
-    fun keepingPage(redraw: () -> Unit) {
-        val page = picker.page
+    fun keepingPlace(redraw: () -> Unit) {
+        val scrolled = picker.scrolled
         redraw()
-        picker.page = page
+        picker.scrolled = scrolled
     }
 
     fun refreshColors() {

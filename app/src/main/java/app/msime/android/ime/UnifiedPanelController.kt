@@ -67,7 +67,7 @@ class UnifiedPanelController(
         this.actions = actions
         render()
         contents.refresh {
-            if (this.actions != null) panel.keepingPage(::showGrid)
+            if (this.actions != null) panel.keepingPlace(::showGrid)
         }
     }
 
@@ -92,8 +92,7 @@ class UnifiedPanelController(
         panel.showGrid(
             contents.categories(tab),
             category,
-            contents.items(tab, category),
-            contents.isCommon(tab, category)
+            contents.items(tab, category)
         )
     }
 

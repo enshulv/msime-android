@@ -154,8 +154,6 @@ class PanelContentsTest {
             assertEquals(row, items.take(row.size))
             assertEquals("※", items[row.size])
             assertEquals(items.distinct(), items)
-            assertEquals(true, common.isCommon(PanelTab.SYMBOL, 0))
-            assertEquals(false, common.isCommon(PanelTab.SYMBOL, 1))
         }
     }
 }
