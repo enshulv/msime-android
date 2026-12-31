@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Msime" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Base.Theme.Msime" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="msimePageBackground">?attr/colorSurfaceContainer</item>
+        <item name="msimeCardBackground">?attr/colorSurfaceContainerLowest</item>
+    </style>
+
+    <style name="Theme.Msime" parent="Base.Theme.Msime">
         <item name="viewInflaterClass">app.msime.android.settings.ui.DisplayViewInflater</item>
         <item name="colorPrimary">@color/md_primary</item>
         <item name="colorOnPrimary">@color/md_on_primary</item>
@@ -34,13 +39,13 @@
         <item name="colorSurfaceInverse">@color/md_inverse_surface</item>
         <item name="colorOnSurfaceInverse">@color/md_inverse_on_surface</item>
         <item name="colorPrimaryInverse">@color/md_inverse_primary</item>
-        <item name="android:colorBackground">@color/page_bg</item>
-        <item name="android:windowBackground">@color/page_bg</item>
+        <item name="android:colorBackground">?attr/msimePageBackground</item>
+        <item name="android:windowBackground">?attr/msimePageBackground</item>
         <item name="colorOnBackground">@color/md_on_surface</item>
         <item name="fontFamily">@font/noto_sans_sc_regular</item>
         <item name="android:fontFamily">@font/noto_sans_sc_regular</item>
-        <item name="android:statusBarColor">@color/page_bg</item>
-        <item name="android:navigationBarColor">@color/page_bg</item>
+        <item name="android:statusBarColor">?attr/msimePageBackground</item>
+        <item name="android:navigationBarColor">?attr/msimePageBackground</item>
         <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
         <item name="android:windowLightNavigationBar">@bool/light_system_bars</item>
         <item name="toolbarStyle">@style/MsimeToolbarBase</item>
@@ -102,7 +107,7 @@
     </style>
 
     <style name="MsimeToolbar" parent="MsimeToolbarBase">
-        <item name="android:background">@color/page_bg</item>
+        <item name="android:background">?attr/msimePageBackground</item>
         <item name="titleTextColor">?attr/colorOnSurface</item>
         <item name="navigationIconTint">?attr/colorOnSurface</item>
     </style>
@@ -120,7 +125,7 @@
     </style>
 
     <style name="MsimeCard" parent="Widget.Material3.CardView.Outlined">
-        <item name="cardBackgroundColor">@color/page_card</item>
+        <item name="cardBackgroundColor">?attr/msimeCardBackground</item>
         <item name="cardCornerRadius">22dp</item>
         <item name="cardElevation">0dp</item>
         <item name="strokeWidth">0dp</item>

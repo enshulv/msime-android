@@ -61,7 +61,7 @@ class PagesFollowTheThemeTest {
     fun theTitleBarTakesItsColoursFromTheTheme() {
         val bar = views(home()).filterIsInstance<MaterialToolbar>().single()
 
-        assertEquals(recoloured.themed(MaterialR.attr.colorSurface), bar.backgroundColour())
+        assertEquals(recoloured.themed(MaterialR.attr.colorSurfaceContainer), bar.backgroundColour())
     }
 
     @Test
@@ -160,10 +160,10 @@ class DarkPageContrastTest {
     fun theColoursGeneratedFromAChosenSeedAreReadable() = assertGeneratedPageColoursAreReadable()
 }
 
-private fun assertNothingFallsBackToTheLibraryColours() {
+private fun assertNothingFallsBackToTheLibraryColours(background: Int) {
     val application = RuntimeEnvironment.getApplication()
     val app = ContextThemeWrapper(application, R.style.Theme_Msime)
-    assertEquals(application.getColor(R.color.md_surface), app.themed(android.R.attr.colorBackground))
+    assertEquals(application.getColor(background), app.themed(android.R.attr.colorBackground))
     val library = ContextThemeWrapper(application, MaterialR.style.Theme_Material3_DayNight_NoActionBar)
     val roles = listOf(
         android.R.attr.colorBackground,
@@ -182,7 +182,8 @@ private fun assertNothingFallsBackToTheLibraryColours() {
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-notnight-420dpi")
 class LightPageBackgroundTest {
     @Test
-    fun thePageBackgroundIsTheSurfaceOfTheApp() = assertNothingFallsBackToTheLibraryColours()
+    fun thePageBackgroundIsTheSurfaceOfTheApp() =
+        assertNothingFallsBackToTheLibraryColours(R.color.md_surface_container)
 
     @Test
     fun aPhoneThatCanRecolourItsPagesGivesTheKeyboardTheSystemAccentToo() {
@@ -211,5 +212,5 @@ class LightPageBackgroundTest {
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-night-420dpi")
 class DarkPageBackgroundTest {
     @Test
-    fun thePageBackgroundIsTheSurfaceOfTheApp() = assertNothingFallsBackToTheLibraryColours()
+    fun thePageBackgroundIsTheSurfaceOfTheApp() = assertNothingFallsBackToTheLibraryColours(R.color.md_surface_dim)
 }

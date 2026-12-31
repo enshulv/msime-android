@@ -6,6 +6,7 @@ package app.msime.android.theme
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.GradientDrawable
 import android.os.Looper
 import android.util.TypedValue
 import android.view.ContextThemeWrapper
@@ -93,6 +94,19 @@ class DesignSystemTest {
     }
 
     @Test
+    @Config(sdk = [34], qualifiers = "night")
+    fun theNightThemePaintsThePageRolesOfTheDarkScheme() {
+        val page = Ui.attrColor(light, MaterialR.attr.colorSurfaceDim)
+
+        assertEquals(page, themed(android.R.attr.colorBackground))
+        assertEquals(page, themed(android.R.attr.statusBarColor))
+        assertEquals(
+            Ui.attrColor(light, MaterialR.attr.colorSurfaceContainerHigh),
+            (light.getDrawable(R.drawable.settings_preview_card) as GradientDrawable).color?.defaultColor
+        )
+    }
+
+    @Test
     fun theColoursOfADarkPageAreNotTheOnesRememberedFromALightOne() {
         val before = Design.colors(light)
         RuntimeEnvironment.setQualifiers("+night")
@@ -101,6 +115,8 @@ class DesignSystemTest {
         assertTrue(before.light)
         assertFalse(Design.colors(dark).light)
     }
+
+    private fun themed(attribute: Int) = Ui.attrColor(light, attribute)
 }
 
 @RunWith(RobolectricTestRunner::class)
