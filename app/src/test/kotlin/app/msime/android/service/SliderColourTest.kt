@@ -17,6 +17,7 @@ import androidx.core.graphics.ColorUtils
 import app.msime.android.R
 import app.msime.android.settings.SettingPage
 import app.msime.android.settings.SettingsActivity
+import app.msime.android.theme.Design
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 import org.junit.Assert.assertEquals
@@ -70,7 +71,7 @@ class SliderColourTest {
         }
         val row = descendants(screen.findViewById(android.R.id.content)).first { it.tag == "android.key_radius" }
         val bar = descendants(row).filterIsInstance<SeekBar>().single()
-        val card = Ui.attrColor(screen, com.google.android.material.R.attr.colorSurfaceContainerLow)
+        val card = Design.colors(screen).card
         val accent = Ui.attrColor(screen, androidx.appcompat.R.attr.colorPrimary)
         val ahead = Ui.attrColor(screen, com.google.android.material.R.attr.colorSecondaryContainer)
         assertEquals(accent, bar.thumbTintList?.defaultColor)
