@@ -818,7 +818,7 @@ class KeyboardView : View {
     }
 
     private fun showsMoodComma(key: KeyboardLayouts.Key): Boolean =
-        key.action == KeyAction.Punctuation(',') && key.label == "，" && key.function
+        key.action == KeyAction.Punctuation(',') && printed(key) == "，" && key.function
 
     private fun drawMoodComma(canvas: Canvas, rect: RectF, ink: Int) {
         val cx = rect.centerX()
