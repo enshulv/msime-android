@@ -9,6 +9,9 @@ import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import app.msime.android.R
+import app.msime.android.settings.HomeHints
+import app.msime.android.settings.SettingKeys
+import app.msime.android.settings.SettingsStore
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -26,6 +29,7 @@ import org.robolectric.shadows.ShadowLooper
 
 private const val ENABLE = "启用键盘"
 private const val SWITCH = "切换键盘"
+private const val HINT = "下滑字母打符号"
 private val CHAT = listOf(
     "周末看树",
     "3 人",
@@ -282,6 +286,56 @@ class HomePagesTest {
 
         assertTrue(controller.get().test().isFocused)
         assertTrue(controller.get().keyboardRequested())
+    }
+
+    @Test
+    fun theSwipeHintStaysUntilItIsClosedAndThenNeverComesBack() {
+        selectThisKeyboard()
+        assertTrue(HINT in open().words())
+        val home = open()
+
+        val close = home.findViewById<View>(R.id.swipe_hint_close)
+        assertEquals("关闭", close.contentDescription)
+        close.performClick()
+
+        assertFalse(HINT in home.words())
+        assertFalse(HINT in open().words())
+    }
+
+    @Test
+    fun theSwipeHintGoesOnceTheGestureHasBeenUsed() {
+        selectThisKeyboard()
+        val controller = start()
+        assertTrue(HINT in controller.get().words())
+
+        HomeHints(app).swipeHintDone()
+        controller.windowFocusChanged(false)
+        controller.windowFocusChanged(true)
+        ShadowLooper.idleMainLooper()
+
+        assertFalse(HINT in controller.get().words())
+    }
+
+    @Test
+    fun theSwipeHintIsNotShownWhenSwipingDownTypesNoSymbol() {
+        selectThisKeyboard()
+        for (direction in listOf(SettingsStore.SWIPE_SYMBOL_UP, SettingsStore.SWIPE_SYMBOL_NONE)) {
+            SettingsStore(app).setInt(SettingKeys.AndroidSwipeSymbolDirection.STORAGE, direction)
+            assertFalse("$direction", HINT in open().words())
+        }
+    }
+
+    @Test
+    fun theSwipeHintSitsBetweenTheMessagesAndTheComposer() {
+        selectThisKeyboard()
+
+        val home = open()
+
+        val hint = home.findViewById<View>(R.id.swipe_hint)
+        assertTrue(hint.isShown)
+        assertTrue(hint.height > 0)
+        assertTrue(home.findViewById<View>(R.id.message_scroll).bottom <= hint.top)
+        assertTrue(hint.bottom <= home.findViewById<View>(R.id.composer).top)
     }
 
     @Test

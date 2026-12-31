@@ -510,6 +510,7 @@ Windows 的 `sentence_google`、`sentence_neural_desktop`、`sentence_collocatio
 | 键 | 类型 | 默认 | 范围 | 关闭时的行为 |
 |---|---|---|---|---|
 | `android.fuzzy_rules` | 整数（位集） | 0 | 0–2047 | 某位为 0 时不做那一项模糊匹配 |
+| `android.fuzzy_rules_remembered` | 整数（位集） | 0 | 0–2047 | 设置页的模糊音总开关关掉时记下当时的规则，再打开时写回；为 0 时打开用默认三组。不直接影响匹配 |
 
 存储键是已发布的 `fuzzy_rules`。位从低到高与 Windows 的 11 个开关一一对应。Windows 另有总开关 `input.fuzzy_pinyin`，互通时这样换算：
 

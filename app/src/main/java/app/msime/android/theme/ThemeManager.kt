@@ -82,6 +82,15 @@ object ThemeManager {
             Configuration.UI_MODE_NIGHT_YES
     )
 
+    private fun settingsPagesDark(context: Context): Boolean = when (nightModeOfSettingsPages(context)) {
+        AppCompatDelegate.MODE_NIGHT_NO -> false
+
+        AppCompatDelegate.MODE_NIGHT_YES -> true
+
+        else -> (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+    }
+
     private fun nightModeOfSettingsPages(context: Context): Int {
         val settingsTheme = SettingKeys.AppearanceThemeSettings.read(
             prefs(context).getString(SettingKeys.AppearanceThemeSettings.STORAGE, null)
@@ -104,7 +113,8 @@ object ThemeManager {
         return DEFAULT_SEED
     }
 
-    fun scheme(context: Context): DynamicScheme = SchemeTonalSpot(Hct.fromInt(seed(context)), isDark(context), 0.0)
+    fun scheme(context: Context, dark: Boolean = isDark(context)): DynamicScheme =
+        SchemeTonalSpot(Hct.fromInt(seed(context)), dark, 0.0)
 
     fun keyboardTheme(context: Context): String = prefs(context).choose(SettingKeys.AndroidKeyboardTheme)
 
@@ -364,7 +374,6 @@ object ThemeManager {
         return pal
     }
 
-
     internal fun builtin(id: String): Palette? = BuiltInTheme.of(id)?.let(::painted)
 
     private fun painted(theme: BuiltInTheme): Palette = when (val colors = theme.colors) {
@@ -418,7 +427,6 @@ object ThemeManager {
         return p
     }
 
-
     fun activityStyle(context: Context): String = "${nightModeOfSettingsPages(context)} ${seed(context)}"
 
     @Suppress("RestrictedApi")
@@ -426,7 +434,7 @@ object ThemeManager {
         (activity as? AppCompatActivity)?.delegate?.localNightMode = nightModeOfSettingsPages(activity)
         if (Build.VERSION.SDK_INT >= 31) {
             try {
-                val scheme = scheme(activity)
+                val scheme = scheme(activity, false)
                 val values = MaterialColorUtilitiesHelper.createColorResourcesIdsToColorValues(scheme)
                 ColorResourcesOverride.getInstance()?.applyIfPossible(activity, values)
             } catch (ignored: Throwable) {
