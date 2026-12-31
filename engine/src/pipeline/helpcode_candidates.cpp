@@ -106,8 +106,8 @@ HelpcodeCandidates find_with_helpcode(const Query &query, const Scheme &scheme, 
     const std::string unfiltered;
     for (const auto &reading : split.literal) {
         const LookupFilter filter = filter_for(*table, reading, unfiltered);
-        append(out.literal, lookup.find(query, scheme.read(query, reading.pinyin), &filter), reading, raw_length,
-               false);
+        append(out.literal, lookup.find(query, scheme.read(query, reading.pinyin), &filter), split.readings.front(),
+               raw_length, true);
     }
     return out;
 }
