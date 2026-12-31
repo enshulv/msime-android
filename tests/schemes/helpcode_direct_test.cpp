@@ -63,6 +63,15 @@ int main(int argc, char **argv) {
     turn_on(s, {"helpcode.shuangpin_direct_helpcode_uppercase"});
     type_keys(s, "uiaA");
     CHECK(word_candidates(s) == std::vector<std::string>{"事"});
+    type_keys(s, "uiAA");
+    CHECK(top(s) == "事");
+    CHECK(position_of(s, "是啊") == 1);
+    type_keys(s, "niRE");
+    CHECK(top(s) == "你");
+    CHECK(has_code(s));
+    type_keys(s, "niREhc");
+    CHECK(top(s) == "你好");
+    CHECK(position_of(s, "你热好") > 0);
     turn_on(s, {"helpcode.shuangpin_direct_helpcode_uppercase"}, 0);
 
     type_keys(s, "nih");

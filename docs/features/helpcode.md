@@ -3,6 +3,7 @@
 管辖代码：`engine/src/schemes/helpcode*`、`engine/src/resources/helpcode_table.cpp`
 
 <!-- 不在本仓：niF -->
+<!-- 不在本仓：nihaoRma -->
 
 辅助码是在拼音之后追加的形码字母，用来调整或筛选汉字候选。本页规定全拼和双拼的全部辅助码行为，对应 issue #1 的 1.5。九宫格的辅助码归九宫格规格。
 
@@ -225,8 +226,8 @@ S1 单码比全拼多一组。末尾那个字母也可能是下一个音节的�
 | 单声母 | `u` | 只在整串没有别的切法走得通时成立 |
 
 - 辅码写法只在「这个读音下确实有字的辅码以它开头」时成立。否则那个字母按拼音读。
-- 辅码不分大小写。例外是开着大写结束时：大写字母只当四码的第二位。这样切不通时退回不分大小写。
-- 有多种切法时，由整句分数决定取哪一种。
+- 辅码不分大小写。例外是开着大写结束时：大写字母只当四码的第二位。这样切不通时退回不分大小写，这时两码都大写的四码写法仍然成立，而且排在按两个音节读的前面：`niREhc` 首选「你好」，`uiAA` 首选「事」、第二个是「是啊」。
+- 有多种切法时，首选取整句分数最高的切法。其他切法的候选排在后面，不丢掉；Windows 只留分数最高的那一种切法。
 - 带辅码的音节按辅码筛选。不带辅码的输入与关闭本功能时结果完全相同。
 - `/` 只在它前面是「两键音节加两个字母」时进组合，否则照常是标点。
 - 用不上的 `/` 和 `;` 当音节分隔，整串照常出候选。
@@ -237,11 +238,11 @@ S1 单码比全拼多一组。末尾那个字母也可能是下一个音节的�
 |---|---|
 | `uia` | 只出第一码是 `a` 的 shi 字（事、十、石、世） |
 | `uio` | 只出第一码是 `o` 的字（是、时 等） |
-| `uiop` | 首选 是（`op`）。`op` 不是音节，四码不用结束符也成立（待核） |
-| `uioc` | 首选 时（`oc`）（待核） |
+| `uiop` | 首选 是（`op`）。`op` 不是音节，四码不用结束符也成立 |
+| `uioc` | 首选 时（`oc`） |
 | `uiaa` | `ui'aa` 走得通，按两个音节读 |
 | `uiaa/` | 只出 `aa` 的单字 |
-| `uiauib` | 首选 事实（待核：依赖整句打分） |
+| `uiauib` | 首选 事实，其次 史实；关着整句词格时也一样 |
 | `uiauib` 后选单字 事 | 剩 `uib`，仍按 `b` 筛 |
 | `uia` 后退格 | 与输入 `ui` 相同 |
 
@@ -346,10 +347,10 @@ S1 单码比全拼多一组。末尾那个字母也可能是下一个音节的�
 
 | 键 | 类型 | 默认 | 范围 | 关闭时 |
 |---|---|---|---|---|
-| `quanpin_helpcode` | 布尔 | `false` | | 全拼的大写字母按拼音读 |
+| `quanpin_helpcode` | 布尔 | `true` | | 全拼的大写字母按拼音读 |
 | `quanpin_helpcode_schema` | 字符串 | `"ziranma"` | 内置三套或 `custom/<文件名>`，另见下文「不再随包的码表」 | |
-| `show_qp_helpcode_in_candidate_window` | 布尔 | `false` | | 不显示 |
-| `shuangpin_helpcode` | 布尔 | `false` | | S1、S2 不生效 |
+| `show_qp_helpcode_in_candidate_window` | 布尔 | `true` | | 不显示 |
+| `shuangpin_helpcode` | 布尔 | `true` | | S1、S2 不生效 |
 | `shuangpin_helpcode_schema` | 字符串 | `"ziranma"` | 同全拼 | 供 S、M、D、P 共用 |
 | `show_sp_helpcode_in_candidate_window` | 布尔 | `true` | | 不显示 |
 | `shuangpin_helpcode_direct` | 布尔 | `true` | | 改用引导键（S2） |
@@ -370,6 +371,8 @@ S1 单码比全拼多一组。末尾那个字母也可能是下一个音节的�
 | `paging_helpcode_tab` | 布尔 | `false` | | Tab、Shift+Tab 同上 |
 | `paging_helpcode_page_up_down` | 布尔 | `false` | | PageUp、PageDown 同上 |
 
+`quanpin_helpcode`、`show_qp_helpcode_in_candidate_window`、`shuangpin_helpcode` 三项原来默认关，改开时换了存储键，依次是 `quanpin_helpcode_on`、`quanpin_helpcode_shown`、`shuangpin_helpcode_on`。旧存储键里存过的开和关都原样搬过来，没存过的走新默认，见 [upgrade.md](upgrade.md)〈默认值改开的设置换了存储键〉。
+
 `schema` 指向的自定义方案不存在时，按 `ziranma` 工作。
 
 设置之间的约束：
@@ -382,7 +385,7 @@ S1 单码比全拼多一组。末尾那个字母也可能是下一个音节的�
 - 直接辅助码的两种结束方式至少留一个。两个都是 `false` 时按 `/`。
 - S2 的引导键至少留一个。设置页不允许关掉最后一个；存着的三个值都是 `false` 时仍按分号引导，页上写明。
 
-安卓已发布的设置 `helpcode_scheme`（契约键 `android.helpcode_scheme`，只用于升级迁移）是一个整数：0 关闭，1–6 依次为自然码、小鹤、蓝天小雨点、首右 2.0、首右 Plus、拼音加加。升级时，非 0 值同时开启全拼和双拼辅助码，两个方案键都设成对应值；同时把 `shuangpin_helpcode_direct` 和 `shuangpin_helpcode_trigger_semicolon` 设为 `false`、`shuangpin_helpcode_trigger_uppercase` 设为 `true`，双拼仍然只认大写辅码，音节后的 `;` 仍然是分号，和升级前一样。0 值按上表默认。只有这些辅助码键一个都不存在时才按旧值写：任何一个已经存在（用户改过、备份恢复或同步带来），旧值不再覆盖它们。同步不写入等于出厂默认的值，所以同步从不带来旧键 `android.helpcode_scheme`。按旧值写只在应用进程启动时做一次，早于任何页面读写设置，键盘与设置页共用这一次；已经选过旧方案的手机每次启动多读一次旧键和一个新键。
+安卓已发布的设置 `helpcode_scheme`（契约键 `android.helpcode_scheme`，只用于升级迁移）是一个整数：0 关闭，1–6 依次为自然码、小鹤、蓝天小雨点、首右 2.0、首右 Plus、拼音加加。升级时，非 0 值同时开启全拼和双拼辅助码，两个方案键都设成对应值；同时把 `shuangpin_helpcode_direct` 和 `shuangpin_helpcode_trigger_semicolon` 设为 `false`、`shuangpin_helpcode_trigger_uppercase` 设为 `true`，双拼仍然只认大写辅码，音节后的 `;` 仍然是分号，和升级前一样。存着 0 是用户关着辅助码：全拼、双拼两个开关里没存过的写成关，不随新默认打开；没存过这个旧键的按上表默认。非 0 值只有在这些辅助码键一个都不存在时才写：任何一个已经存在（用户改过、备份恢复或同步带来），旧值不再覆盖它们。同步不写入等于出厂默认的值，所以同步从不带来旧键 `android.helpcode_scheme`。按旧值写只在应用进程启动时做一次，早于任何页面读写设置，键盘与设置页共用这一次；已经选过旧方案的手机每次启动多读一次旧键和一个新键。
 
 ### 不再随包的码表
 
@@ -398,7 +401,7 @@ S1 单码比全拼多一组。末尾那个字母也可能是下一个音节的�
 
 | 键 | 新默认 | 升级前的行为 | 处理 |
 |---|---|---|---|
-| `quanpin_helpcode`、`shuangpin_helpcode`、两个 `_schema` | 关、`ziranma`、`ziranma` | 由 `helpcode_scheme` 决定 | 写 |
+| `quanpin_helpcode`、`shuangpin_helpcode`、两个 `_schema` | 开、开、`ziranma`、`ziranma` | 由 `helpcode_scheme` 决定 | 写；旧值 0 时两个开关写 `false` |
 | `shuangpin_helpcode_direct` | `true` | 只认大写 | 写 `false` |
 | `shuangpin_helpcode_trigger_semicolon` | `true` | `;` 是分号或次选 | 写 `false` |
 | `shuangpin_helpcode_trigger_uppercase` | `false` | 认大写 | 写 `true` |
@@ -407,7 +410,7 @@ S1 单码比全拼多一组。末尾那个字母也可能是下一个音节的�
 | `shuangpin_direct_helpcode` 及其三个子键 | 关 | 没有直接辅助码 | 同上 |
 | 五个 `paging_helpcode_*` | `false` | 没有翻页辅码 | 默认即旧行为 |
 | `quanpin_helpcode_strict` | `false` | 一码只提前、两码过滤 | 默认即旧行为 |
-| `show_qp_helpcode_in_candidate_window`、`show_sp_helpcode_in_candidate_window` | 关、开 | 只给匹配上的候选标“辅” | 只影响显示，不写 |
+| `show_qp_helpcode_in_candidate_window`、`show_sp_helpcode_in_candidate_window` | 开、开 | 只给匹配上的候选标“辅” | 只影响显示，不写 |
 | `opt_grid_helpcode` | `false` | 九宫格打不出大写辅码 | 默认即旧行为 |
 | `statistics.enabled`（旧计数搬进统计库时） | 见设置表 | 计过数 | 有旧计数且没存过时写 `true` |
 | `english_mode`（日语用户） | 按 `default_ime_mode` | 日语开着就停在日语 | 只在存过 `english_mode` 时改为 `false`，记 `language_choice_adopted` |
@@ -435,6 +438,19 @@ S1 单码比全拼多一组。末尾那个字母也可能是下一个音节的�
 - 设置单独一页「辅助码」，全拼、双拼各一节。
 - 双拼节用两个单选代替一串开关：末尾（关、紧跟式、引导键式）和句中（关、直接紧跟式、引导键式）。引导键分配和结束方式只在需要时展开。
 - 翻页键触发的开关放在外接键盘相关的子节。
+
+## 与 Windows 有意不同的地方
+
+| 情况 | Windows | 安卓 | 理由 |
+|---|---|---|---|
+| 双拼里敲 `'` | 收，当音节分隔 | 不收 | 双拼两键一音节，隔音符只用于全拼，见 [quanpin.md](quanpin.md) |
+| 码表一字多码（`一=aa\|ah`） | 只取前两个字符 | 任一种都认 | 导入的码表有这种写法 |
+| 码表缺失 | 仍按辅码切分，候选一个也不匹配 | 当作关闭 | 坏码表不能让人打不出字 |
+| 末尾引导键一个都没勾 | 没有引导键 | 按分号 | 避免开着功能却无法触发，页上写明 |
+| 直接辅助码开大写结束、两码都大写（`uiAA`） | 按整句分，首选 是啊 | 首选 事，是啊 第二 | 两码都敲成大写更像在敲辅码；两种读法都在前两位 |
+| 大写归句中时的 `nihcrK` | 设置页说不可用，引擎仍按双码筛 | 不可用 | 照设置页的说明 |
+| 全拼句中夹大写（`nihaoRma`） | 照样给前几个音节的词 | 只剩原样 | 含大写的串不造句，见 [quanpin.md](quanpin.md) |
+| 云候选、AI 联想旁的辅码 | 显示 | 不显示 | 还没做 |
 
 ## 边界与失败
 
