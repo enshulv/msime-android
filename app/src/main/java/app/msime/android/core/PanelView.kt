@@ -323,6 +323,7 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         const val GLYPH = 24f
         const val GLYPH_SHARE = 0.7f
         const val GLYPH_GAP = 4f
+        const val PAIR_LEAST_SHARE = 0.75f
         const val TEXT = 15f
         const val TEXT_SHARE = 0.5f
         const val TEXT_GAP = 16f
@@ -459,7 +460,12 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
             val cell = width.toFloat() / columns
             val glyph = minOf(sp(GLYPH), rowHeight() * GLYPH_SHARE)
             textPaint.textSize = glyph
-            if (textPaint.measureText(text) <= cell - dp(GLYPH_GAP)) return Triple(1, glyph, text)
+            val wide = textPaint.measureText(text)
+            val room = cell - dp(GLYPH_GAP)
+            if (wide <= room) return Triple(1, glyph, text)
+            if (InkCentred.applies(text) && wide * PAIR_LEAST_SHARE <= room) {
+                return Triple(1, glyph * room / wide, text)
+            }
             textPaint.textSize = minOf(sp(TEXT), rowHeight() * TEXT_SHARE)
             val span = ceil((textPaint.measureText(text) + dp(TEXT_GAP)) / cell).toInt().coerceIn(1, columns)
             val shown = textPaint.fit(text, span * cell - dp(TEXT_GAP) / 2, sp(SMALLEST_NAME.toFloat()))

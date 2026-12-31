@@ -41,7 +41,8 @@ import app.msime.android.theme.ThemeManager
 import java.util.Locale
 import kotlin.math.roundToInt
 
-private const val ENTER_WORD_SP = 16f
+private const val FUNCTION_WORD_SP = 15f
+private const val FUNCTION_LATIN_SP = 16f
 
 internal const val SLIDE_OPEN_DP = 12f
 
@@ -739,7 +740,7 @@ class KeyboardView : View {
             return
         }
         if (key.action == KeyAction.Retype) {
-            drawCentred(canvas, retypeFace(), drawRect, functionText, 16f)
+            drawFunctionWord(canvas, retypeFace(), drawRect, functionText)
             return
         }
         if (namesLetters(key)) {
@@ -749,7 +750,7 @@ class KeyboardView : View {
         val word = if (isEnter) faceWord() else null
         if (word != null) {
             val ink = skinned?.ink ?: if (shownWord() != null) colorOnAction else colorOnAccent
-            drawCentred(canvas, context.getString(word), drawRect, ink, ENTER_WORD_SP)
+            drawFunctionWord(canvas, context.getString(word), drawRect, ink)
             return
         }
         if (key.icon.isNotEmpty() && !circle && (!namesLanguage(key) || key.icon == "globe")) {
@@ -803,14 +804,12 @@ class KeyboardView : View {
             val fm = textPaint.fontMetrics
             drawLabel(canvas, label, cx, cy - dp(5f) - lift - (fm.ascent + fm.descent) / 2f, textPaint)
             drawLabel(canvas, hint(key), cx, cy + dp(SUB_LABEL_BASELINE_DP) - lift, subPaint)
+        } else if (key.function && namesAnAction(key.action) && label.any(Char::isLetterOrDigit)) {
+            drawFunctionWord(canvas, label, drawRect, textColor)
         } else {
-            var textSize = LETTER_SP
+            var textSize = if (key.action is KeyAction.Letter) LETTER_SP else MARK_SP
             if (key.action == KeyAction.Digit('0')) {
                 textSize = 20f
-            } else if (key.action == KeyAction.SymbolLock || (standsIn && key.action == KeyAction.ModeLetters)) {
-                textSize = 14f
-            } else if ("?123" == key.label) {
-                textSize = 18f
             } else if (key.action is KeyAction.Punctuation && label.length == 1) {
                 textSize = if (label in LOW_MARKS) LOW_MARK_SP else MARK_SP
             } else if (key.function || namesLanguage(key)) {
@@ -880,9 +879,24 @@ class KeyboardView : View {
         drawLabel(canvas, label, cx, cy - (fm.ascent + fm.descent) / 2f, textPaint)
     }
 
-    private fun drawCentred(canvas: Canvas, label: String, rect: RectF, ink: Int, size: Float) {
+    private fun namesAnAction(action: KeyAction): Boolean =
+        action !is KeyAction.Punctuation && action !is KeyAction.Digit && action != KeyAction.Language
+
+    private fun drawFunctionWord(canvas: Canvas, label: String, rect: RectF, ink: Int) {
+        val size = if (label.all { it.code < ASCII_END }) FUNCTION_LATIN_SP else FUNCTION_WORD_SP
+        drawCentred(canvas, label, rect, ink, size, mediumTypeface)
+    }
+
+    private fun drawCentred(
+        canvas: Canvas,
+        label: String,
+        rect: RectF,
+        ink: Int,
+        size: Float,
+        face: Typeface = regularTypeface
+    ) {
         textPaint.color = ink
-        textPaint.typeface = regularTypeface
+        textPaint.typeface = face
         textPaint.textSize = sp(size)
         val fm = textPaint.fontMetrics
         drawLabel(canvas, label, rect.centerX(), rect.centerY() - (fm.ascent + fm.descent) / 2f, textPaint)
@@ -1650,13 +1664,13 @@ class KeyboardView : View {
         private const val CORNER_INSET_DP = 5f
         private const val CORNER_BASELINE_DP = 14.5f
         private const val HINTED_LETTER_SP = 22f
-        private const val MARK_SP = 24f
         private const val SPACE_NAME_SP = 13f
         private const val SPACE_MIC_DP = 15f
         private const val SPACE_MIC_GAP_DP = 4f
         private const val SPACE_INSET_DP = 6f
         private const val MIC_GLYPH_MIDDLE = 11.5f / 24f
         private const val SPACE_MIC_ALPHA = 0xA6
+        private const val MARK_SP = 24f
         private const val LOW_MARK_SP = 18f
         private const val LOW_MARKS = "，。、"
         private const val ASCII_END = 128
