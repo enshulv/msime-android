@@ -14,7 +14,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
-private const val TOP_ROW = 66
+private const val TOP_ROW = 74
 private const val LOWEST = 173
 private const val UPRIGHT = "zh-rCN-w411dp-h891dp-mdpi"
 

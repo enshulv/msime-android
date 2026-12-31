@@ -110,7 +110,7 @@ class UnifiedPanelView(context: Context, onTab: (PanelTab) -> Unit) : LinearLayo
         for ((tab, view) in tabViews) {
             val chosen = tab == selected
             view.isSelected = chosen
-            view.setTextColor(if (chosen) palette.candidateText else palette.candidateComment)
+            view.setTextColor(if (chosen) palette.candidateText else ThemeManager.mutedInk(palette))
             view.typeface = ThemeManager.keyboardTypeface(context, chosen)
             view.background = if (chosen) {
                 rounded(palette.altKeyBackground, TAB_RADIUS_DP)

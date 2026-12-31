@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import com.google.android.material.chip.Chip
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -60,5 +61,26 @@ class SchemeRowTest {
 
         assertNull(choice.customLayout())
         assertTrue(texts(row(screen)).toString(), "小鹤双拼" in texts(row(screen)))
+    }
+
+    @Test
+    fun theInputPageShowsTheCustomLayoutAndOneTapOnABuiltInOneReplacesIt() {
+        val store = SettingsStore(app)
+        store.setInt(SettingKeys.InputSchema.STORAGE, 1)
+        val choice = CustomSchemeChoice(store)
+        choice.useLayout("mine")
+        val intent = Intent(app, SettingsActivity::class.java)
+            .putExtra(SettingsActivity.EXTRA_DESIGN_PAGE, "input")
+        val screen = Robolectric.buildActivity(SettingsActivity::class.java, intent).setup().visible().get()
+        idle()
+        fun chips() = descendants(screen.window.decorView).filterIsInstance<Chip>().toList()
+        fun chosen() = chips().filter { it.isChecked }.map { it.text.toString() }
+
+        assertEquals(listOf("自定义：mine"), chosen())
+        chips().first { it.text.toString() == "小鹤双拼" }.performClick()
+        idle()
+
+        assertNull(choice.customLayout())
+        assertEquals(listOf("小鹤双拼"), chosen())
     }
 }

@@ -17,6 +17,7 @@ import app.msime.android.settings.SettingKeys
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -31,6 +32,11 @@ private val traditional = ToolStates(traditional = true)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h800dp-mdpi")
 class ToolbarStateServiceTest {
+    @Before
+    fun theScriptSwitchIsOnTheToolbar() {
+        settingsPreferences().edit().putString("android.toolbar_tools", "clipboard,emoji,phrases,trad").commit()
+    }
+
     private fun View.all(): List<View> = listOf(this) +
         (this as? ViewGroup)?.let { g -> (0 until g.childCount).flatMap { g.getChildAt(it).all() } }.orEmpty()
 

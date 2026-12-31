@@ -236,667 +236,667 @@ class ServiceWiringContrastTest {
     private companion object {
         val IDLE = listOf(
             "Letter(char=n) tap: screen=n raw=n shown=chip+bar+keys layout=qwerty shift=false" +
-                " lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                " lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Letter(char=n) long: screen=N raw= shown=toolbar+keys layout=qwerty shift=false " +
-                "lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText N",
+                "lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText N",
             "Letter(char=n) left: screen=n raw=n shown=chip+bar+keys layout=qwerty shift=fals" +
-                "e lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "e lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Letter(char=n) right: screen=n raw=n shown=chip+bar+keys layout=qwerty shift=fal" +
-                "se lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "se lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Letter(char=n) up: screen=n raw=n shown=chip+bar+keys layout=qwerty shift=false " +
-                "lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Digit(digit=1) tap: screen=， raw= shown=toolbar+keys layout=qwerty shift=false l" +
-                "ang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ，",
+                "ang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText ，",
             "Digit(digit=1) long: screen= raw= shown=panel layout=qwerty shift=false " +
-                "lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Digit(digit=1) left: screen=， raw= shown=toolbar+keys layout=qwerty shift=false " +
-                "lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ，",
+                "lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText ，",
             "Digit(digit=1) right: screen=， raw= shown=toolbar+keys layout=qwerty shift=false" +
-                " lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ，",
+                " lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText ，",
             "Digit(digit=1) up: screen=1 raw= shown=toolbar+keys layout=qwerty shift=false la" +
-                "ng=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 1",
+                "ng=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 1",
             "Digit(digit=2) tap: screen= raw= shown=toolbar+keys layout=qwerty shift=false la" +
-                "ng=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "ng=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Digit(digit=2) long: screen= raw= shown=toolbar+keys layout=qwerty shift=false l" +
-                "ang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "ang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Digit(digit=2) left: screen= raw= shown=toolbar+keys layout=qwerty shift=false l" +
-                "ang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "ang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Digit(digit=2) right: screen= raw= shown=toolbar+keys layout=qwerty shift=false " +
-                "lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Digit(digit=2) up: screen=2 raw= shown=toolbar+keys layout=qwerty shift=false la" +
-                "ng=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 2",
+                "ng=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 2",
             "Punctuation(ascii=,) tap: screen=， raw= shown=toolbar+keys layout=qwerty shift=f" +
-                "alse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ，",
+                "alse lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText ，",
             "Punctuation(ascii=,) long: screen= raw= shown=toolbar+keys layout=qwerty shift=false la" +
-                "ng=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "ng=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Punctuation(ascii=,) left: screen=， raw= shown=toolbar+keys layout=qwerty shift=" +
-                "false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ，",
+                "false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText ，",
             "Punctuation(ascii=,) right: screen=， raw= shown=toolbar+keys layout=qwerty shift" +
-                "=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ，",
+                "=false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText ，",
             "Punctuation(ascii=,) up: screen=， raw= shown=toolbar+keys layout=qwerty shift=fa" +
-                "lse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ，",
+                "lse lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText ，",
             "Punctuation(ascii=.) tap: screen=。 raw= shown=toolbar+keys layout=qwerty shift=f" +
-                "alse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 。",
+                "alse lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 。",
             "Punctuation(ascii=.) long: screen= raw= shown=toolbar+keys layout=qwerty shift=false la" +
-                "ng=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "ng=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Punctuation(ascii=.) left: screen=。 raw= shown=toolbar+keys layout=qwerty shift=" +
-                "false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 。",
+                "false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 。",
             "Punctuation(ascii=.) right: screen=。 raw= shown=toolbar+keys layout=qwerty shift" +
-                "=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 。",
+                "=false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 。",
             "Punctuation(ascii=.) up: screen=。 raw= shown=toolbar+keys layout=qwerty shift=fa" +
-                "lse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 。",
+                "lse lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 。",
             "Punctuation(ascii=?) tap: screen=？ raw= shown=toolbar+keys layout=qwerty shift=f" +
-                "alse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ？",
+                "alse lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText ？",
             "Punctuation(ascii=?) long: screen=？ raw= shown=toolbar+keys layout=qwerty shift=" +
-                "false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ？",
+                "false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText ？",
             "Punctuation(ascii=?) left: screen=？ raw= shown=toolbar+keys layout=qwerty shift=" +
-                "false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ？",
+                "false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText ？",
             "Punctuation(ascii=?) right: screen=？ raw= shown=toolbar+keys layout=qwerty shift" +
-                "=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ？",
+                "=false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText ？",
             "Punctuation(ascii=?) up: screen=？ raw= shown=toolbar+keys layout=qwerty shift=fa" +
-                "lse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ？",
+                "lse lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText ？",
             "Literal(text=@) tap: screen=@ raw= shown=toolbar+keys layout=qwerty shift=false " +
-                "lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText @",
+                "lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText @",
             "Literal(text=@) long: screen=@ raw= shown=toolbar+keys layout=qwerty shift=false" +
-                " lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText @",
+                " lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText @",
             "Literal(text=@) left: screen=@ raw= shown=toolbar+keys layout=qwerty shift=false" +
-                " lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText @",
+                " lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText @",
             "Literal(text=@) right: screen=@ raw= shown=toolbar+keys layout=qwerty shift=fals" +
-                "e lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText @",
+                "e lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText @",
             "Literal(text=@) up: screen=@ raw= shown=toolbar+keys layout=qwerty shift=false l" +
-                "ang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText @",
+                "ang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText @",
             "Code(char=e) tap: screen=e raw=e shown=chip+bar+keys layout=qwerty shift=false l" +
-                "ang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "ang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Code(char=e) long: screen=e raw=e shown=chip+bar+keys layout=qwerty shift=false " +
-                "lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Code(char=e) left: screen=e raw=e shown=chip+bar+keys layout=qwerty shift=false " +
-                "lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Code(char=e) right: screen=e raw=e shown=chip+bar+keys layout=qwerty shift=false" +
-                " lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                " lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Code(char=e) up: screen=e raw=e shown=chip+bar+keys layout=qwerty shift=false la" +
-                "ng=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "ng=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Group(letters=abc) tap: screen=a raw=a shown=chip+bar+keys layout=qwerty shift=f" +
-                "alse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "alse lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Group(letters=abc) long: screen=a raw=a shown=chip+bar+keys layout=qwerty shift=" +
-                "false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Group(letters=abc) left: screen=a raw=a shown=chip+bar+keys layout=qwerty shift=" +
-                "false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Group(letters=abc) right: screen=c raw=c shown=chip+bar+keys layout=qwerty shift" +
-                "=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "=false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Group(letters=abc) up: screen=a raw=a shown=chip+bar+keys layout=qwerty shift=fa" +
-                "lse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "lse lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Separator tap: screen=‘ raw= shown=toolbar+keys layout=qwerty shift=false lang=0" +
-                " popup= panelText=菜单,收起,最近使用,表情 edits=commitText ‘",
+                " popup= panelText=工具,收起,最近使用,表情 edits=commitText ‘",
             "Separator long: screen=‘ raw= shown=toolbar+keys layout=qwerty shift=false lang=" +
-                "0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ‘",
+                "0 popup= panelText=工具,收起,最近使用,表情 edits=commitText ‘",
             "Separator left: screen=‘ raw= shown=toolbar+keys layout=qwerty shift=false lang=" +
-                "0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ‘",
+                "0 popup= panelText=工具,收起,最近使用,表情 edits=commitText ‘",
             "Separator right: screen=‘ raw= shown=toolbar+keys layout=qwerty shift=false lang" +
-                "=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ‘",
+                "=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText ‘",
             "Separator up: screen=‘ raw= shown=toolbar+keys layout=qwerty shift=false lang=0 " +
-                "popup= panelText=菜单,收起,最近使用,表情 edits=commitText ‘",
+                "popup= panelText=工具,收起,最近使用,表情 edits=commitText ‘",
             "Zhuyin(code=1) tap: screen= raw= shown=toolbar+keys layout=qwerty shift=false la" +
-                "ng=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "ng=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Zhuyin(code=1) long: screen= raw= shown=toolbar+keys layout=qwerty shift=false l" +
-                "ang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "ang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Zhuyin(code=1) left: screen= raw= shown=toolbar+keys layout=qwerty shift=false l" +
-                "ang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "ang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Zhuyin(code=1) right: screen= raw= shown=toolbar+keys layout=qwerty shift=false " +
-                "lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Zhuyin(code=1) up: screen= raw= shown=toolbar+keys layout=qwerty shift=false lan" +
-                "g=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "g=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Kana(tap=a, held=A) tap: screen=a raw=a shown=chip+bar+keys layout=qwerty shift=" +
-                "false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Kana(tap=a, held=A) long: screen=a raw=a shown=chip+bar+keys layout=qwerty shift" +
-                "=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "=false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Kana(tap=a, held=A) left: screen=a raw=a shown=chip+bar+keys layout=qwerty shift" +
-                "=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "=false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Kana(tap=a, held=A) right: screen=a raw=a shown=chip+bar+keys layout=qwerty shif" +
-                "t=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "t=false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Kana(tap=a, held=A) up: screen=a raw=a shown=chip+bar+keys layout=qwerty shift=f" +
-                "alse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "alse lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "ModeLetters tap: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=" +
-                "0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "ModeLetters long: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang" +
-                "=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "ModeLetters left: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang" +
-                "=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "ModeLetters right: screen= raw= shown=toolbar+keys layout=qwerty shift=false lan" +
-                "g=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "g=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "ModeLetters up: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0" +
-                " popup= panelText=菜单,收起,最近使用,表情 edits=",
+                " popup= panelText=工具,收起,最近使用,表情 edits=",
             "Space tap: screen=  raw= shown=toolbar+keys layout=qwerty shift=false lang=0 pop" +
-                "up= panelText=菜单,收起,最近使用,表情 edits=commitText  ",
+                "up= panelText=工具,收起,最近使用,表情 edits=commitText  ",
             "Space long: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 pop" +
-                "up= panelText=菜单,收起,最近使用,表情 edits=",
+                "up= panelText=工具,收起,最近使用,表情 edits=",
             "Space left: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 pop" +
-                "up= panelText=菜单,收起,最近使用,表情 edits=key 21",
+                "up= panelText=工具,收起,最近使用,表情 edits=key 21",
             "Space right: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 po" +
-                "pup= panelText=菜单,收起,最近使用,表情 edits=key 22",
+                "pup= panelText=工具,收起,最近使用,表情 edits=key 22",
             "Space up: screen=  raw= shown=toolbar+keys layout=qwerty shift=false lang=0 popu" +
-                "p= panelText=菜单,收起,最近使用,表情 edits=commitText  ",
+                "p= panelText=工具,收起,最近使用,表情 edits=commitText  ",
             "Delete tap: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 pop" +
-                "up= panelText=菜单,收起,最近使用,表情 edits=key 67",
+                "up= panelText=工具,收起,最近使用,表情 edits=key 67",
             "Delete long: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 po" +
-                "pup= panelText=菜单,收起,最近使用,表情 edits=",
+                "pup= panelText=工具,收起,最近使用,表情 edits=",
             "Delete left: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 popup= pa" +
-                "nelText=菜单,收起,最近使用,表情 edits=",
+                "nelText=工具,收起,最近使用,表情 edits=",
             "Delete right: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 p" +
-                "opup= panelText=菜单,收起,最近使用,表情 edits=key 67",
+                "opup= panelText=工具,收起,最近使用,表情 edits=key 67",
             "Delete up: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 popu" +
-                "p= panelText=菜单,收起,最近使用,表情 edits=key 67",
+                "p= panelText=工具,收起,最近使用,表情 edits=key 67",
             "Enter tap: screen=\\n raw= shown=toolbar+keys layout=qwerty shift=false lang=0 po" +
-                "pup= panelText=菜单,收起,最近使用,表情 edits=key 66",
+                "pup= panelText=工具,收起,最近使用,表情 edits=key 66",
             "Enter long: screen= raw= shown=panel layout=qwerty shift=false lang=0 po" +
-                "pup= panelText=菜单,收起,最近使用,表情 edits=",
+                "pup= panelText=工具,收起,最近使用,表情 edits=",
             "Enter left: screen=\\n raw= shown=toolbar+keys layout=qwerty shift=false lang=0 p" +
-                "opup= panelText=菜单,收起,最近使用,表情 edits=key 66",
+                "opup= panelText=工具,收起,最近使用,表情 edits=key 66",
             "Enter right: screen=\\n raw= shown=toolbar+keys layout=qwerty shift=false lang=0 " +
-                "popup= panelText=菜单,收起,最近使用,表情 edits=key 66",
+                "popup= panelText=工具,收起,最近使用,表情 edits=key 66",
             "Enter up: screen=\\n raw= shown=toolbar+keys layout=qwerty shift=false lang=0 pop" +
-                "up= panelText=菜单,收起,最近使用,表情 edits=key 66",
+                "up= panelText=工具,收起,最近使用,表情 edits=key 66",
             "Shift tap: screen= raw= shown=toolbar+keys layout=qwerty shift=true lang=0 popup" +
-                "= panelText=菜单,收起,最近使用,表情 edits=",
+                "= panelText=工具,收起,最近使用,表情 edits=",
             "Shift long: screen= raw= shown=toolbar+keys layout=qwerty shift=true lang=0 popu" +
-                "p= panelText=菜单,收起,最近使用,表情 edits=",
+                "p= panelText=工具,收起,最近使用,表情 edits=",
             "Shift left: screen= raw= shown=toolbar+keys layout=qwerty shift=true lang=0 popu" +
-                "p= panelText=菜单,收起,最近使用,表情 edits=",
+                "p= panelText=工具,收起,最近使用,表情 edits=",
             "Shift right: screen= raw= shown=toolbar+keys layout=qwerty shift=true lang=0 pop" +
-                "up= panelText=菜单,收起,最近使用,表情 edits=",
+                "up= panelText=工具,收起,最近使用,表情 edits=",
             "Shift up: screen= raw= shown=toolbar+keys layout=qwerty shift=true lang=0 popup=" +
-                " panelText=菜单,收起,最近使用,表情 edits=",
+                " panelText=工具,收起,最近使用,表情 edits=",
             "Language tap: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=1 p" +
-                "opup= panelText=菜单,收起,最近使用,表情 edits=",
+                "opup= panelText=工具,收起,最近使用,表情 edits=",
             "Language long: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 " +
-                "popup=中文,日文,英文,切换输入法 panelText=菜单,收起,最近使用,表情 edits=",
+                "popup=中文,日文,英文,切换输入法 panelText=工具,收起,最近使用,表情 edits=",
             "Language left: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=1 " +
-                "popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "popup= panelText=工具,收起,最近使用,表情 edits=",
             "Language right: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=1" +
-                " popup= panelText=菜单,收起,最近使用,表情 edits=",
+                " popup= panelText=工具,收起,最近使用,表情 edits=",
             "Language up: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=1 po" +
-                "pup= panelText=菜单,收起,最近使用,表情 edits=",
+                "pup= panelText=工具,收起,最近使用,表情 edits=",
             "Symbols tap: screen= raw= shown=panel layout=qwerty shift=false lang=0 p" +
-                "opup= panelText=菜单,收起,最近使用,表情 edits=",
+                "opup= panelText=工具,收起,最近使用,表情 edits=",
             "Symbols long: screen= raw= shown=panel layout=qwerty shift=false lang=0 " +
-                "popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "popup= panelText=工具,收起,最近使用,表情 edits=",
             "Symbols left: screen= raw= shown=panel layout=qwerty shift=false lang=0 " +
-                "popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "popup= panelText=工具,收起,最近使用,表情 edits=",
             "Symbols right: screen= raw= shown=panel layout=qwerty shift=false lang=0" +
-                " popup= panelText=菜单,收起,最近使用,表情 edits=",
+                " popup= panelText=工具,收起,最近使用,表情 edits=",
             "Symbols up: screen= raw= shown=panel layout=qwerty shift=false lang=0 po" +
-                "pup= panelText=菜单,收起,最近使用,表情 edits="
+                "pup= panelText=工具,收起,最近使用,表情 edits="
         )
         val COMPOSING = listOf(
             "Letter(char=n) tap: screen=nin raw=nin shown=chip+bar+keys layout=qwerty shift=f" +
-                "alse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "alse lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Letter(char=n) long: screen=你N raw= shown=toolbar+keys layout=qwerty shift=false" +
-                " lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你N",
+                " lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 你N",
             "Letter(char=n) left: screen=nin raw=nin shown=chip+bar+keys layout=qwerty shift=" +
-                "false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Letter(char=n) right: screen=nin raw=nin shown=chip+bar+keys layout=qwerty shift" +
-                "=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "=false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Letter(char=n) up: screen=nin raw=nin shown=chip+bar+keys layout=qwerty shift=fa" +
-                "lse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "lse lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Digit(digit=1) tap: screen=ni' raw=ni' shown=chip+bar+keys layout=qwerty shift=f" +
-                "alse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "alse lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Digit(digit=1) long: screen=ni raw=ni shown=panel layout=qwerty shift=fa" +
-                "lse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "lse lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Digit(digit=1) left: screen=ni' raw=ni' shown=chip+bar+keys layout=qwerty shift=" +
-                "false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Digit(digit=1) right: screen=ni' raw=ni' shown=chip+bar+keys layout=qwerty shift" +
-                "=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "=false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Digit(digit=1) up: screen=你1 raw= shown=toolbar+keys layout=qwerty shift=false l" +
-                "ang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你1",
+                "ang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 你1",
             "Digit(digit=2) tap: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=fal" +
-                "se lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "se lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Digit(digit=2) long: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=fa" +
-                "lse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "lse lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Digit(digit=2) left: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=fa" +
-                "lse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "lse lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Digit(digit=2) right: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=f" +
-                "alse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "alse lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Digit(digit=2) up: screen=你2 raw= shown=toolbar+keys layout=qwerty shift=false l" +
-                "ang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你2",
+                "ang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 你2",
             "Punctuation(ascii=,) tap: screen=你， raw= shown=toolbar+keys layout=qwerty shift=" +
-                "false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你，",
+                "false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 你，",
             "Punctuation(ascii=,) long: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=fal" +
-                "se lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "se lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Punctuation(ascii=,) left: screen=你， raw= shown=toolbar+keys layout=qwerty shift" +
-                "=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你，",
+                "=false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 你，",
             "Punctuation(ascii=,) right: screen=你， raw= shown=toolbar+keys layout=qwerty shif" +
-                "t=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你，",
+                "t=false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 你，",
             "Punctuation(ascii=,) up: screen=你， raw= shown=toolbar+keys layout=qwerty shift=f" +
-                "alse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你，",
+                "alse lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 你，",
             "Punctuation(ascii=.) tap: screen=你。 raw= shown=toolbar+keys layout=qwerty shift=" +
-                "false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你。",
+                "false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 你。",
             "Punctuation(ascii=.) long: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=fal" +
-                "se lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "se lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Punctuation(ascii=.) left: screen=你。 raw= shown=toolbar+keys layout=qwerty shift" +
-                "=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你。",
+                "=false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 你。",
             "Punctuation(ascii=.) right: screen=你。 raw= shown=toolbar+keys layout=qwerty shif" +
-                "t=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你。",
+                "t=false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 你。",
             "Punctuation(ascii=.) up: screen=你。 raw= shown=toolbar+keys layout=qwerty shift=f" +
-                "alse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你。",
+                "alse lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 你。",
             "Punctuation(ascii=?) tap: screen=你？ raw= shown=toolbar+keys layout=qwerty shift=" +
-                "false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你？",
+                "false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 你？",
             "Punctuation(ascii=?) long: screen=你？ raw= shown=toolbar+keys layout=qwerty shift" +
-                "=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你？",
+                "=false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 你？",
             "Punctuation(ascii=?) left: screen=你？ raw= shown=toolbar+keys layout=qwerty shift" +
-                "=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你？",
+                "=false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 你？",
             "Punctuation(ascii=?) right: screen=你？ raw= shown=toolbar+keys layout=qwerty shif" +
-                "t=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你？",
+                "t=false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 你？",
             "Punctuation(ascii=?) up: screen=你？ raw= shown=toolbar+keys layout=qwerty shift=f" +
-                "alse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你？",
+                "alse lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 你？",
             "Literal(text=@) tap: screen=你@ raw= shown=toolbar+keys layout=qwerty shift=false" +
-                " lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你@",
+                " lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 你@",
             "Literal(text=@) long: screen=你@ raw= shown=toolbar+keys layout=qwerty shift=fals" +
-                "e lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你@",
+                "e lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 你@",
             "Literal(text=@) left: screen=你@ raw= shown=toolbar+keys layout=qwerty shift=fals" +
-                "e lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你@",
+                "e lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 你@",
             "Literal(text=@) right: screen=你@ raw= shown=toolbar+keys layout=qwerty shift=fal" +
-                "se lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你@",
+                "se lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 你@",
             "Literal(text=@) up: screen=你@ raw= shown=toolbar+keys layout=qwerty shift=false " +
-                "lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 你@",
+                "lang=0 popup= panelText=工具,收起,最近使用,表情 edits=commitText 你@",
             "Code(char=e) tap: screen=nie raw=nie shown=chip+bar+keys layout=qwerty shift=fal" +
-                "se lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "se lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Code(char=e) long: screen=nie raw=nie shown=chip+bar+keys layout=qwerty shift=fa" +
-                "lse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "lse lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Code(char=e) left: screen=nie raw=nie shown=chip+bar+keys layout=qwerty shift=fa" +
-                "lse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "lse lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Code(char=e) right: screen=nie raw=nie shown=chip+bar+keys layout=qwerty shift=f" +
-                "alse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "alse lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Code(char=e) up: screen=nie raw=nie shown=chip+bar+keys layout=qwerty shift=fals" +
-                "e lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "e lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Group(letters=abc) tap: screen=ni'a raw=nia shown=chip+bar+keys layout=qwerty sh" +
-                "ift=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "ift=false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Group(letters=abc) long: screen=ni'a raw=nia shown=chip+bar+keys layout=qwerty s" +
-                "hift=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "hift=false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Group(letters=abc) left: screen=nia raw=nia shown=chip+bar+keys layout=qwerty s" +
-                "hift=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "hift=false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Group(letters=abc) right: screen=nic raw=nic shown=chip+bar+keys layout=qwerty s" +
-                "hift=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "hift=false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Group(letters=abc) up: screen=ni'a raw=nia shown=chip+bar+keys layout=qwerty shi" +
-                "ft=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "ft=false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Separator tap: screen=ni' raw=ni' shown=chip+bar+keys layout=qwerty shift=false " +
-                "lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Separator long: screen=ni' raw=ni' shown=chip+bar+keys layout=qwerty shift=false" +
-                " lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                " lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Separator left: screen=ni' raw=ni' shown=chip+bar+keys layout=qwerty shift=false" +
-                " lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                " lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Separator right: screen=ni' raw=ni' shown=chip+bar+keys layout=qwerty shift=fals" +
-                "e lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "e lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Separator up: screen=ni' raw=ni' shown=chip+bar+keys layout=qwerty shift=false l" +
-                "ang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "ang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Zhuyin(code=1) tap: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=fal" +
-                "se lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "se lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Zhuyin(code=1) long: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=fa" +
-                "lse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "lse lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Zhuyin(code=1) left: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=fa" +
-                "lse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "lse lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Zhuyin(code=1) right: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=f" +
-                "alse lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "alse lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Zhuyin(code=1) up: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=fals" +
-                "e lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "e lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Kana(tap=a, held=A) tap: screen=ni'a raw=nia shown=chip+bar+keys layout=qwerty s" +
-                "hift=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "hift=false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Kana(tap=a, held=A) long: screen=nia raw=nia shown=chip+bar+keys layout=qwerty " +
-                "shift=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "shift=false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Kana(tap=a, held=A) left: screen=ni'a raw=nia shown=chip+bar+keys layout=qwerty " +
-                "shift=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "shift=false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Kana(tap=a, held=A) right: screen=ni'a raw=nia shown=chip+bar+keys layout=qwerty" +
-                " shift=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                " shift=false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Kana(tap=a, held=A) up: screen=ni'a raw=nia shown=chip+bar+keys layout=qwerty sh" +
-                "ift=false lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "ift=false lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "ModeLetters tap: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=false " +
-                "lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "ModeLetters long: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=false" +
-                " lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                " lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "ModeLetters left: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=false" +
-                " lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                " lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "ModeLetters right: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=fals" +
-                "e lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "e lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "ModeLetters up: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=false l" +
-                "ang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "ang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Space tap: screen=你 raw= shown=toolbar+keys layout=qwerty shift=false lang=0 pop" +
-                "up= panelText=菜单,收起,最近使用,表情 edits=commitText 你",
+                "up= panelText=工具,收起,最近使用,表情 edits=commitText 你",
             "Space long: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=false lang=" +
-                "0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Space left: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=false lang=" +
-                "0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Space right: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=false lang" +
-                "=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Space up: screen=你 raw= shown=toolbar+keys layout=qwerty shift=false lang=0 popu" +
-                "p= panelText=菜单,收起,最近使用,表情 edits=commitText 你",
+                "p= panelText=工具,收起,最近使用,表情 edits=commitText 你",
             "Delete tap: screen=n raw=n shown=chip+bar+keys layout=qwerty shift=false lang=0 " +
-                "popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "popup= panelText=工具,收起,最近使用,表情 edits=",
             "Delete long: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=false lang" +
-                "=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Delete left: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 po" +
-                "pup= panelText=菜单,收起,最近使用,表情 edits=",
+                "pup= panelText=工具,收起,最近使用,表情 edits=",
             "Delete right: screen=n raw=n shown=chip+bar+keys layout=qwerty shift=false lang=" +
-                "0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Delete up: screen=n raw=n shown=chip+bar+keys layout=qwerty shift=false lang=0 p" +
-                "opup= panelText=菜单,收起,最近使用,表情 edits=",
+                "opup= panelText=工具,收起,最近使用,表情 edits=",
             "Enter tap: screen=ni raw= shown=toolbar+keys layout=qwerty shift=false lang=0 popup= panel" +
-                "Text=菜单,收起,最近使用,表情 edits=commitText ni",
+                "Text=工具,收起,最近使用,表情 edits=commitText ni",
             "Enter long: screen=ni raw=ni shown=panel layout=qwerty shift=false lang=" +
-                "0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Enter left: screen=ni raw= shown=toolbar+keys layout=qwerty shift=false lang=0 popup= pane" +
-                "lText=菜单,收起,最近使用,表情 edits=commitText ni",
+                "lText=工具,收起,最近使用,表情 edits=commitText ni",
             "Enter right: screen=ni raw= shown=toolbar+keys layout=qwerty shift=false lang=0 popup= pan" +
-                "elText=菜单,收起,最近使用,表情 edits=commitText ni",
+                "elText=工具,收起,最近使用,表情 edits=commitText ni",
             "Enter up: screen=ni raw= shown=toolbar+keys layout=qwerty shift=false lang=0 popup= panelT" +
-                "ext=菜单,收起,最近使用,表情 edits=commitText ni",
+                "ext=工具,收起,最近使用,表情 edits=commitText ni",
             "Shift tap: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=true lang=0 " +
-                "popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "popup= panelText=工具,收起,最近使用,表情 edits=",
             "Shift long: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=true lang=0" +
-                " popup= panelText=菜单,收起,最近使用,表情 edits=",
+                " popup= panelText=工具,收起,最近使用,表情 edits=",
             "Shift left: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=true lang=0" +
-                " popup= panelText=菜单,收起,最近使用,表情 edits=",
+                " popup= panelText=工具,收起,最近使用,表情 edits=",
             "Shift right: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=true lang=" +
-                "0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Shift up: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=true lang=0 p" +
-                "opup= panelText=菜单,收起,最近使用,表情 edits=",
+                "opup= panelText=工具,收起,最近使用,表情 edits=",
             "Language tap: screen=ni raw= shown=toolbar+keys layout=qwerty shift=false lang=1" +
-                " popup= panelText=菜单,收起,最近使用,表情 edits=",
+                " popup= panelText=工具,收起,最近使用,表情 edits=",
             "Language long: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=false la" +
-                "ng=0 popup=中文,日文,英文,切换输入法 panelText=菜单,收起,最近使用,表情 edits=",
+                "ng=0 popup=中文,日文,英文,切换输入法 panelText=工具,收起,最近使用,表情 edits=",
             "Language left: screen=ni raw= shown=toolbar+keys layout=qwerty shift=false lang=" +
-                "1 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "1 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Language right: screen=ni raw= shown=toolbar+keys layout=qwerty shift=false lang" +
-                "=1 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "=1 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Language up: screen=ni raw= shown=toolbar+keys layout=qwerty shift=false lang=1 " +
-                "popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "popup= panelText=工具,收起,最近使用,表情 edits=",
             "Symbols tap: screen=ni raw=ni shown=panel layout=qwerty shift=false lang" +
-                "=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Symbols long: screen=ni raw=ni shown=panel layout=qwerty shift=false lan" +
-                "g=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "g=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Symbols left: screen=ni raw=ni shown=panel layout=qwerty shift=false lan" +
-                "g=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "g=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Symbols right: screen=ni raw=ni shown=panel layout=qwerty shift=false la" +
-                "ng=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "ng=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Symbols up: screen=ni raw=ni shown=panel layout=qwerty shift=false lang=" +
-                "0 popup= panelText=菜单,收起,最近使用,表情 edits="
+                "0 popup= panelText=工具,收起,最近使用,表情 edits="
         )
         val JAPANESE = listOf(
             "Letter(char=n) tap: screen=n raw=n shown=chip+bar+keys layout=qwerty shift=false" +
-                " lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                " lang=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Letter(char=n) long: screen=N raw= shown=toolbar+keys layout=qwerty shift=false " +
-                "lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText N",
+                "lang=2 popup= panelText=工具,收起,最近使用,表情 edits=commitText N",
             "Letter(char=n) left: screen=n raw=n shown=chip+bar+keys layout=qwerty shift=fals" +
-                "e lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "e lang=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Letter(char=n) right: screen=n raw=n shown=chip+bar+keys layout=qwerty shift=fal" +
-                "se lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "se lang=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Letter(char=n) up: screen=n raw=n shown=chip+bar+keys layout=qwerty shift=false " +
-                "lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "lang=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Digit(digit=1) tap: screen=、 raw= shown=toolbar+keys layout=qwerty shift=false l" +
-                "ang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 、",
+                "ang=2 popup= panelText=工具,收起,最近使用,表情 edits=commitText 、",
             "Digit(digit=1) long: screen= raw= shown=panel layout=qwerty shift=false " +
-                "lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "lang=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Digit(digit=1) left: screen=、 raw= shown=toolbar+keys layout=qwerty shift=false " +
-                "lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 、",
+                "lang=2 popup= panelText=工具,收起,最近使用,表情 edits=commitText 、",
             "Digit(digit=1) right: screen=、 raw= shown=toolbar+keys layout=qwerty shift=false" +
-                " lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 、",
+                " lang=2 popup= panelText=工具,收起,最近使用,表情 edits=commitText 、",
             "Digit(digit=1) up: screen=1 raw= shown=toolbar+keys layout=qwerty shift=false la" +
-                "ng=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 1",
+                "ng=2 popup= panelText=工具,收起,最近使用,表情 edits=commitText 1",
             "Digit(digit=2) tap: screen= raw= shown=toolbar+keys layout=qwerty shift=false la" +
-                "ng=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "ng=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Digit(digit=2) long: screen= raw= shown=toolbar+keys layout=qwerty shift=false l" +
-                "ang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "ang=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Digit(digit=2) left: screen= raw= shown=toolbar+keys layout=qwerty shift=false l" +
-                "ang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "ang=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Digit(digit=2) right: screen= raw= shown=toolbar+keys layout=qwerty shift=false " +
-                "lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "lang=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Digit(digit=2) up: screen=2 raw= shown=toolbar+keys layout=qwerty shift=false la" +
-                "ng=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 2",
+                "ng=2 popup= panelText=工具,收起,最近使用,表情 edits=commitText 2",
             "Punctuation(ascii=,) tap: screen=、 raw= shown=toolbar+keys layout=qwerty shift=f" +
-                "alse lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 、",
+                "alse lang=2 popup= panelText=工具,收起,最近使用,表情 edits=commitText 、",
             "Punctuation(ascii=,) long: screen= raw= shown=toolbar+keys layout=qwerty shift=false la" +
-                "ng=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "ng=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Punctuation(ascii=,) left: screen=、 raw= shown=toolbar+keys layout=qwerty shift=" +
-                "false lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 、",
+                "false lang=2 popup= panelText=工具,收起,最近使用,表情 edits=commitText 、",
             "Punctuation(ascii=,) right: screen=、 raw= shown=toolbar+keys layout=qwerty shift" +
-                "=false lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 、",
+                "=false lang=2 popup= panelText=工具,收起,最近使用,表情 edits=commitText 、",
             "Punctuation(ascii=,) up: screen=、 raw= shown=toolbar+keys layout=qwerty shift=fa" +
-                "lse lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 、",
+                "lse lang=2 popup= panelText=工具,收起,最近使用,表情 edits=commitText 、",
             "Punctuation(ascii=.) tap: screen=。 raw= shown=toolbar+keys layout=qwerty shift=f" +
-                "alse lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 。",
+                "alse lang=2 popup= panelText=工具,收起,最近使用,表情 edits=commitText 。",
             "Punctuation(ascii=.) long: screen= raw= shown=toolbar+keys layout=qwerty shift=false la" +
-                "ng=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "ng=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Punctuation(ascii=.) left: screen=。 raw= shown=toolbar+keys layout=qwerty shift=" +
-                "false lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 。",
+                "false lang=2 popup= panelText=工具,收起,最近使用,表情 edits=commitText 。",
             "Punctuation(ascii=.) right: screen=。 raw= shown=toolbar+keys layout=qwerty shift" +
-                "=false lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 。",
+                "=false lang=2 popup= panelText=工具,收起,最近使用,表情 edits=commitText 。",
             "Punctuation(ascii=.) up: screen=。 raw= shown=toolbar+keys layout=qwerty shift=fa" +
-                "lse lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText 。",
+                "lse lang=2 popup= panelText=工具,收起,最近使用,表情 edits=commitText 。",
             "Punctuation(ascii=?) tap: screen=？ raw= shown=toolbar+keys layout=qwerty shift=f" +
-                "alse lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ？",
+                "alse lang=2 popup= panelText=工具,收起,最近使用,表情 edits=commitText ？",
             "Punctuation(ascii=?) long: screen=？ raw= shown=toolbar+keys layout=qwerty shift=" +
-                "false lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ？",
+                "false lang=2 popup= panelText=工具,收起,最近使用,表情 edits=commitText ？",
             "Punctuation(ascii=?) left: screen=？ raw= shown=toolbar+keys layout=qwerty shift=" +
-                "false lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ？",
+                "false lang=2 popup= panelText=工具,收起,最近使用,表情 edits=commitText ？",
             "Punctuation(ascii=?) right: screen=？ raw= shown=toolbar+keys layout=qwerty shift" +
-                "=false lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ？",
+                "=false lang=2 popup= panelText=工具,收起,最近使用,表情 edits=commitText ？",
             "Punctuation(ascii=?) up: screen=？ raw= shown=toolbar+keys layout=qwerty shift=fa" +
-                "lse lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText ？",
+                "lse lang=2 popup= panelText=工具,收起,最近使用,表情 edits=commitText ？",
             "Literal(text=@) tap: screen=@ raw= shown=toolbar+keys layout=qwerty shift=false " +
-                "lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText @",
+                "lang=2 popup= panelText=工具,收起,最近使用,表情 edits=commitText @",
             "Literal(text=@) long: screen=@ raw= shown=toolbar+keys layout=qwerty shift=false" +
-                " lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText @",
+                " lang=2 popup= panelText=工具,收起,最近使用,表情 edits=commitText @",
             "Literal(text=@) left: screen=@ raw= shown=toolbar+keys layout=qwerty shift=false" +
-                " lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText @",
+                " lang=2 popup= panelText=工具,收起,最近使用,表情 edits=commitText @",
             "Literal(text=@) right: screen=@ raw= shown=toolbar+keys layout=qwerty shift=fals" +
-                "e lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText @",
+                "e lang=2 popup= panelText=工具,收起,最近使用,表情 edits=commitText @",
             "Literal(text=@) up: screen=@ raw= shown=toolbar+keys layout=qwerty shift=false l" +
-                "ang=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText @",
+                "ang=2 popup= panelText=工具,收起,最近使用,表情 edits=commitText @",
             "Code(char=e) tap: screen=え raw=e shown=chip+bar+keys layout=qwerty shift=false l" +
-                "ang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "ang=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Code(char=e) long: screen=え raw=e shown=chip+bar+keys layout=qwerty shift=false " +
-                "lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "lang=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Code(char=e) left: screen=え raw=e shown=chip+bar+keys layout=qwerty shift=false " +
-                "lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "lang=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Code(char=e) right: screen=え raw=e shown=chip+bar+keys layout=qwerty shift=false" +
-                " lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                " lang=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Code(char=e) up: screen=え raw=e shown=chip+bar+keys layout=qwerty shift=false la" +
-                "ng=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "ng=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Group(letters=abc) tap: screen=あ raw=a shown=chip+bar+keys layout=qwerty shift=f" +
-                "alse lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "alse lang=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Group(letters=abc) long: screen=あ raw=a shown=chip+bar+keys layout=qwerty shift=" +
-                "false lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "false lang=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Group(letters=abc) left: screen=あ raw=a shown=chip+bar+keys layout=qwerty shift=" +
-                "false lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "false lang=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Group(letters=abc) right: screen=C raw=c shown=chip+bar+keys layout=qwerty shift" +
-                "=false lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "=false lang=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Group(letters=abc) up: screen=あ raw=a shown=chip+bar+keys layout=qwerty shift=fa" +
-                "lse lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "lse lang=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Separator tap: screen=' raw= shown=toolbar+keys layout=qwerty shift=false lang=2" +
-                " popup= panelText=菜单,收起,最近使用,表情 edits=commitText '",
+                " popup= panelText=工具,收起,最近使用,表情 edits=commitText '",
             "Separator long: screen=' raw= shown=toolbar+keys layout=qwerty shift=false lang=" +
-                "2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText '",
+                "2 popup= panelText=工具,收起,最近使用,表情 edits=commitText '",
             "Separator left: screen=' raw= shown=toolbar+keys layout=qwerty shift=false lang=" +
-                "2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText '",
+                "2 popup= panelText=工具,收起,最近使用,表情 edits=commitText '",
             "Separator right: screen=' raw= shown=toolbar+keys layout=qwerty shift=false lang" +
-                "=2 popup= panelText=菜单,收起,最近使用,表情 edits=commitText '",
+                "=2 popup= panelText=工具,收起,最近使用,表情 edits=commitText '",
             "Separator up: screen=' raw= shown=toolbar+keys layout=qwerty shift=false lang=2 " +
-                "popup= panelText=菜单,收起,最近使用,表情 edits=commitText '",
+                "popup= panelText=工具,收起,最近使用,表情 edits=commitText '",
             "Zhuyin(code=1) tap: screen= raw= shown=toolbar+keys layout=qwerty shift=false la" +
-                "ng=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "ng=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Zhuyin(code=1) long: screen= raw= shown=toolbar+keys layout=qwerty shift=false l" +
-                "ang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "ang=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Zhuyin(code=1) left: screen= raw= shown=toolbar+keys layout=qwerty shift=false l" +
-                "ang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "ang=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Zhuyin(code=1) right: screen= raw= shown=toolbar+keys layout=qwerty shift=false " +
-                "lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "lang=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Zhuyin(code=1) up: screen= raw= shown=toolbar+keys layout=qwerty shift=false lan" +
-                "g=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "g=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Kana(tap=a, held=A) tap: screen=あ raw=a shown=chip+bar+keys layout=qwerty shift=" +
-                "false lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "false lang=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Kana(tap=a, held=A) long: screen=あ raw=a shown=chip+bar+keys layout=qwerty shift" +
-                "=false lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "=false lang=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Kana(tap=a, held=A) left: screen=あ raw=a shown=chip+bar+keys layout=qwerty shift" +
-                "=false lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "=false lang=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Kana(tap=a, held=A) right: screen=あ raw=a shown=chip+bar+keys layout=qwerty shif" +
-                "t=false lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "t=false lang=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "Kana(tap=a, held=A) up: screen=あ raw=a shown=chip+bar+keys layout=qwerty shift=f" +
-                "alse lang=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "alse lang=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "ModeLetters tap: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=" +
-                "2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "ModeLetters long: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang" +
-                "=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "ModeLetters left: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang" +
-                "=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "ModeLetters right: screen= raw= shown=toolbar+keys layout=qwerty shift=false lan" +
-                "g=2 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "g=2 popup= panelText=工具,收起,最近使用,表情 edits=",
             "ModeLetters up: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2" +
-                " popup= panelText=菜单,收起,最近使用,表情 edits=",
+                " popup= panelText=工具,收起,最近使用,表情 edits=",
             "Space tap: screen=  raw= shown=toolbar+keys layout=qwerty shift=false lang=2 pop" +
-                "up= panelText=菜单,收起,最近使用,表情 edits=commitText  ",
+                "up= panelText=工具,收起,最近使用,表情 edits=commitText  ",
             "Space long: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2 popup= pan" +
-                "elText=菜单,收起,最近使用,表情 edits=",
+                "elText=工具,收起,最近使用,表情 edits=",
             "Space left: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2 pop" +
-                "up= panelText=菜单,收起,最近使用,表情 edits=key 21",
+                "up= panelText=工具,收起,最近使用,表情 edits=key 21",
             "Space right: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2 po" +
-                "pup= panelText=菜单,收起,最近使用,表情 edits=key 22",
+                "pup= panelText=工具,收起,最近使用,表情 edits=key 22",
             "Space up: screen=  raw= shown=toolbar+keys layout=qwerty shift=false lang=2 popu" +
-                "p= panelText=菜单,收起,最近使用,表情 edits=commitText  ",
+                "p= panelText=工具,收起,最近使用,表情 edits=commitText  ",
             "Delete tap: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2 pop" +
-                "up= panelText=菜单,收起,最近使用,表情 edits=key 67",
+                "up= panelText=工具,收起,最近使用,表情 edits=key 67",
             "Delete long: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2 po" +
-                "pup= panelText=菜单,收起,最近使用,表情 edits=",
+                "pup= panelText=工具,收起,最近使用,表情 edits=",
             "Delete left: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2 popup= pa" +
-                "nelText=菜单,收起,最近使用,表情 edits=",
+                "nelText=工具,收起,最近使用,表情 edits=",
             "Delete right: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2 p" +
-                "opup= panelText=菜单,收起,最近使用,表情 edits=key 67",
+                "opup= panelText=工具,收起,最近使用,表情 edits=key 67",
             "Delete up: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2 popu" +
-                "p= panelText=菜单,收起,最近使用,表情 edits=key 67",
+                "p= panelText=工具,收起,最近使用,表情 edits=key 67",
             "Enter tap: screen=\\n raw= shown=toolbar+keys layout=qwerty shift=false lang=2 po" +
-                "pup= panelText=菜单,收起,最近使用,表情 edits=key 66",
+                "pup= panelText=工具,收起,最近使用,表情 edits=key 66",
             "Enter long: screen= raw= shown=panel layout=qwerty shift=false lang=2 po" +
-                "pup= panelText=菜单,收起,最近使用,表情 edits=",
+                "pup= panelText=工具,收起,最近使用,表情 edits=",
             "Enter left: screen=\\n raw= shown=toolbar+keys layout=qwerty shift=false lang=2 p" +
-                "opup= panelText=菜单,收起,最近使用,表情 edits=key 66",
+                "opup= panelText=工具,收起,最近使用,表情 edits=key 66",
             "Enter right: screen=\\n raw= shown=toolbar+keys layout=qwerty shift=false lang=2 " +
-                "popup= panelText=菜单,收起,最近使用,表情 edits=key 66",
+                "popup= panelText=工具,收起,最近使用,表情 edits=key 66",
             "Enter up: screen=\\n raw= shown=toolbar+keys layout=qwerty shift=false lang=2 pop" +
-                "up= panelText=菜单,收起,最近使用,表情 edits=key 66",
+                "up= panelText=工具,收起,最近使用,表情 edits=key 66",
             "Shift tap: screen= raw= shown=toolbar+keys layout=qwerty shift=true lang=2 popup" +
-                "= panelText=菜单,收起,最近使用,表情 edits=",
+                "= panelText=工具,收起,最近使用,表情 edits=",
             "Shift long: screen= raw= shown=toolbar+keys layout=qwerty shift=true lang=2 popu" +
-                "p= panelText=菜单,收起,最近使用,表情 edits=",
+                "p= panelText=工具,收起,最近使用,表情 edits=",
             "Shift left: screen= raw= shown=toolbar+keys layout=qwerty shift=true lang=2 popu" +
-                "p= panelText=菜单,收起,最近使用,表情 edits=",
+                "p= panelText=工具,收起,最近使用,表情 edits=",
             "Shift right: screen= raw= shown=toolbar+keys layout=qwerty shift=true lang=2 pop" +
-                "up= panelText=菜单,收起,最近使用,表情 edits=",
+                "up= panelText=工具,收起,最近使用,表情 edits=",
             "Shift up: screen= raw= shown=toolbar+keys layout=qwerty shift=true lang=2 popup=" +
-                " panelText=菜单,收起,最近使用,表情 edits=",
+                " panelText=工具,收起,最近使用,表情 edits=",
             "Language tap: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=1 p" +
-                "opup= panelText=菜单,收起,最近使用,表情 edits=",
+                "opup= panelText=工具,收起,最近使用,表情 edits=",
             "Language long: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2 " +
-                "popup=中文,日文,英文,切换输入法 panelText=菜单,收起,最近使用,表情 edits=",
+                "popup=中文,日文,英文,切换输入法 panelText=工具,收起,最近使用,表情 edits=",
             "Language left: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=1 " +
-                "popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "popup= panelText=工具,收起,最近使用,表情 edits=",
             "Language right: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=1" +
-                " popup= panelText=菜单,收起,最近使用,表情 edits=",
+                " popup= panelText=工具,收起,最近使用,表情 edits=",
             "Language up: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=1 po" +
-                "pup= panelText=菜单,收起,最近使用,表情 edits=",
+                "pup= panelText=工具,收起,最近使用,表情 edits=",
             "Symbols tap: screen= raw= shown=panel layout=qwerty shift=false lang=2 p" +
-                "opup= panelText=菜单,收起,最近使用,表情 edits=",
+                "opup= panelText=工具,收起,最近使用,表情 edits=",
             "Symbols long: screen= raw= shown=panel layout=qwerty shift=false lang=2 " +
-                "popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "popup= panelText=工具,收起,最近使用,表情 edits=",
             "Symbols left: screen= raw= shown=panel layout=qwerty shift=false lang=2 " +
-                "popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "popup= panelText=工具,收起,最近使用,表情 edits=",
             "Symbols right: screen= raw= shown=panel layout=qwerty shift=false lang=2" +
-                " popup= panelText=菜单,收起,最近使用,表情 edits=",
+                " popup= panelText=工具,收起,最近使用,表情 edits=",
             "Symbols up: screen= raw= shown=panel layout=qwerty shift=false lang=2 po" +
-                "pup= panelText=菜单,收起,最近使用,表情 edits="
+                "pup= panelText=工具,收起,最近使用,表情 edits="
         )
         val LIFE_COMPOSING = listOf(
             "opened: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=false lang=0 po" +
-                "pup= panelText=菜单,收起,最近使用,表情 edits=",
+                "pup= panelText=工具,收起,最近使用,表情 edits=",
             "finish view: screen=ni raw= shown=chip+bar+keys layout=qwerty shift=false lang=0" +
-                " popup= panelText=菜单,收起,最近使用,表情 edits=",
+                " popup= panelText=工具,收起,最近使用,表情 edits=",
             "start view restarting: screen=ni raw= shown=toolbar+keys layout=qwerty shift=fal" +
-                "se lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "se lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "start view: screen=nini raw= shown=toolbar+keys layout=qwerty shift=false lang=0 p" +
-                "opup= panelText=菜单,收起,最近使用,表情 edits=",
+                "opup= panelText=工具,收起,最近使用,表情 edits=",
             "start input: screen=ninini raw= shown=toolbar+keys layout=qwerty shift=false lang=" +
-                "0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "trim memory: screen=nininini raw=ni shown=chip+bar+keys layout=qwerty shift=false " +
-                "lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "configuration: screen=nininini raw= shown=toolbar+keys layout=qwerty shift=false lang=0 po" +
-                "pup= panelText=菜单,收起,最近使用,表情 edits=",
+                "pup= panelText=工具,收起,最近使用,表情 edits=",
             "selection moved: screen=nininini raw= shown=toolbar+keys layout=qwerty shift=false lang=0 " +
-                "popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "popup= panelText=工具,收起,最近使用,表情 edits=",
             "finish input: screen=nininini raw= shown=toolbar+keys layout=qwerty shift=false lang=0 pop" +
-                "up= panelText=菜单,收起,最近使用,表情 edits=",
+                "up= panelText=工具,收起,最近使用,表情 edits=",
             "rebuild view: screen=nininini raw= shown=toolbar+keys layout=qwerty shift=false lang=0 pop" +
-                "up= panelText=菜单,收起,最近使用,表情 edits="
+                "up= panelText=工具,收起,最近使用,表情 edits="
         )
         val LIFE_MENU = listOf(
             "opened: screen= raw= shown=toolbar+panel layout=qwerty shift=false lang=0 popup=" +
-                " panelText=菜单,收起,剪贴板,表情 edits=",
+                " panelText=工具,收起,剪贴板,表情 edits=",
             "finish view: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 po" +
-                "pup= panelText=菜单,收起,剪贴板,表情 edits=",
+                "pup= panelText=工具,收起,剪贴板,表情 edits=",
             "start view restarting: screen= raw= shown=toolbar+keys layout=qwerty shift=false" +
-                " lang=0 popup= panelText=菜单,收起,剪贴板,表情 edits=",
+                " lang=0 popup= panelText=工具,收起,剪贴板,表情 edits=",
             "start view: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 pop" +
-                "up= panelText=菜单,收起,剪贴板,表情 edits=",
+                "up= panelText=工具,收起,剪贴板,表情 edits=",
             "start input: screen= raw= shown=toolbar+panel layout=qwerty shift=false lang=0 p" +
-                "opup= panelText=菜单,收起,剪贴板,表情 edits=",
+                "opup= panelText=工具,收起,剪贴板,表情 edits=",
             "trim memory: screen= raw= shown=toolbar+panel layout=qwerty shift=false lang=0 p" +
-                "opup= panelText=菜单,收起,剪贴板,表情 edits=",
+                "opup= panelText=工具,收起,剪贴板,表情 edits=",
             "configuration: screen= raw= shown=toolbar+panel layout=qwerty shift=false lang=0" +
-                " popup= panelText=菜单,收起,剪贴板,表情 edits=",
+                " popup= panelText=工具,收起,剪贴板,表情 edits=",
             "selection moved: screen= raw= shown=toolbar+panel layout=qwerty shift=false lang" +
-                "=0 popup= panelText=菜单,收起,剪贴板,表情 edits=",
+                "=0 popup= panelText=工具,收起,剪贴板,表情 edits=",
             "finish input: screen= raw= shown=toolbar+panel layout=qwerty shift=false lang=0 " +
-                "popup= panelText=菜单,收起,剪贴板,表情 edits=",
+                "popup= panelText=工具,收起,剪贴板,表情 edits=",
             "rebuild view: screen= raw= shown=toolbar+panel layout=qwerty shift=false lang=0 " +
-                "popup= panelText=菜单,收起,最近使用,表情 edits="
+                "popup= panelText=工具,收起,最近使用,表情 edits="
         )
         val LIFE_PANEL = listOf(
             "opened: screen= raw= shown=panel layout=qwerty shift=false lang=0 popup=" +
-                " panelText=菜单,收起,最近使用,表情 edits=",
+                " panelText=工具,收起,最近使用,表情 edits=",
             "finish view: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 po" +
-                "pup= panelText=菜单,收起,最近使用,表情 edits=",
+                "pup= panelText=工具,收起,最近使用,表情 edits=",
             "start view restarting: screen= raw= shown=toolbar+keys layout=qwerty shift=false" +
-                " lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                " lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "start view: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 pop" +
-                "up= panelText=菜单,收起,最近使用,表情 edits=",
+                "up= panelText=工具,收起,最近使用,表情 edits=",
             "start input: screen= raw= shown=panel layout=qwerty shift=false lang=0 p" +
-                "opup= panelText=菜单,收起,最近使用,表情 edits=",
+                "opup= panelText=工具,收起,最近使用,表情 edits=",
             "trim memory: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 po" +
-                "pup= panelText=菜单,收起,最近使用,表情 edits=",
+                "pup= panelText=工具,收起,最近使用,表情 edits=",
             "configuration: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 " +
-                "popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "popup= panelText=工具,收起,最近使用,表情 edits=",
             "selection moved: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=" +
-                "0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "finish input: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 p" +
-                "opup= panelText=菜单,收起,最近使用,表情 edits=",
+                "opup= panelText=工具,收起,最近使用,表情 edits=",
             "rebuild view: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 p" +
-                "opup= panelText=菜单,收起,最近使用,表情 edits="
+                "opup= panelText=工具,收起,最近使用,表情 edits="
         )
         val LIFE_EXPANDED = listOf(
             "opened: screen=ni raw=ni shown=chip+expanded layout=qwerty shift=false lang=0 popup= pa" +
-                "nelText=菜单,收起,最近使用,表情 edits=",
+                "nelText=工具,收起,最近使用,表情 edits=",
             "finish view: screen=ni raw= shown=chip+bar+keys layout=qwerty shift=false lang=0" +
-                " popup= panelText=菜单,收起,最近使用,表情 edits=",
+                " popup= panelText=工具,收起,最近使用,表情 edits=",
             "start view restarting: screen=ni raw= shown=toolbar+keys layout=qwerty shift=fal" +
-                "se lang=0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "se lang=0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "start view: screen=nini raw= shown=toolbar+keys layout=qwerty shift=false lang=0 p" +
-                "opup= panelText=菜单,收起,最近使用,表情 edits=",
+                "opup= panelText=工具,收起,最近使用,表情 edits=",
             "start input: screen=ninini raw= shown=toolbar+keys layout=qwerty shift=false lang=" +
-                "0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "trim memory: screen=nininini raw=ni shown=chip+expanded layout=qwerty shift=false lang=" +
-                "0 popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "0 popup= panelText=工具,收起,最近使用,表情 edits=",
             "configuration: screen=nininini raw= shown=toolbar+keys layout=qwerty shift=false lang=0 po" +
-                "pup= panelText=菜单,收起,最近使用,表情 edits=",
+                "pup= panelText=工具,收起,最近使用,表情 edits=",
             "selection moved: screen=nininini raw= shown=toolbar+keys layout=qwerty shift=false lang=0 " +
-                "popup= panelText=菜单,收起,最近使用,表情 edits=",
+                "popup= panelText=工具,收起,最近使用,表情 edits=",
             "finish input: screen=nininini raw= shown=toolbar+keys layout=qwerty shift=false lang=0 pop" +
-                "up= panelText=菜单,收起,最近使用,表情 edits=",
+                "up= panelText=工具,收起,最近使用,表情 edits=",
             "rebuild view: screen=nininini raw= shown=toolbar+keys layout=qwerty shift=false lang=0 pop" +
-                "up= panelText=菜单,收起,最近使用,表情 edits="
+                "up= panelText=工具,收起,最近使用,表情 edits="
         )
         val AFTER_DESTROY = listOf(
             "start input: ok edits=",

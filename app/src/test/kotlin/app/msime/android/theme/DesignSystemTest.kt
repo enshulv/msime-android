@@ -6,6 +6,7 @@ package app.msime.android.theme
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.GradientDrawable
 import android.os.Looper
 import android.util.TypedValue
 import android.view.ContextThemeWrapper
@@ -49,7 +50,7 @@ private fun Context.sp(value: Float): Float =
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h891dp-420dpi")
-class DesignTokensTest {
+class DesignSystemTest {
     private val app: Context = RuntimeEnvironment.getApplication()
     private val light: Context = ContextThemeWrapper(app, R.style.Theme_Msime)
 
@@ -77,8 +78,8 @@ class DesignTokensTest {
         assertTrue(colors.light)
         assertEquals(Ui.attrColor(light, MaterialR.attr.colorSurfaceContainer), colors.bg)
         assertEquals(Ui.attrColor(light, MaterialR.attr.colorSurfaceContainerLowest), colors.card)
-        assertEquals(0xFFEAEFEC.toInt(), app.getColor(R.color.page_bg))
-        assertEquals(0xFFFFFFFF.toInt(), app.getColor(R.color.page_card))
+        assertEquals(0xFFEAEFEC.toInt(), colors.bg)
+        assertEquals(0xFFFFFFFF.toInt(), colors.card)
         assertEquals(0xFF296D4F.toInt(), app.getColor(R.color.md_primary))
     }
 
@@ -91,6 +92,44 @@ class DesignTokensTest {
         assertEquals(Ui.attrColor(dark, MaterialR.attr.colorSurfaceDim), colors.bg)
         assertEquals(Ui.attrColor(dark, MaterialR.attr.colorSurfaceContainerHigh), colors.card)
     }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "night")
+    fun theNightThemePaintsThePageRolesOfTheDarkScheme() {
+        val page = Ui.attrColor(light, MaterialR.attr.colorSurfaceDim)
+
+        assertEquals(page, themed(android.R.attr.colorBackground))
+        assertEquals(page, themed(android.R.attr.statusBarColor))
+        assertEquals(
+            Ui.attrColor(light, MaterialR.attr.colorSurfaceContainerHigh),
+            (light.getDrawable(R.drawable.settings_preview_card) as GradientDrawable).color?.defaultColor
+        )
+    }
+
+    @Test
+    fun theColoursOfADarkPageAreNotTheOnesRememberedFromALightOne() {
+        val before = Design.colors(light)
+        RuntimeEnvironment.setQualifiers("+night")
+        val dark = ContextThemeWrapper(app, R.style.Theme_Msime)
+
+        assertTrue(before.light)
+        assertFalse(Design.colors(dark).light)
+    }
+
+    @Test
+    fun aButtonIsAFullTouchTargetHoweverShortItsName() {
+        val button = Ui.button(light, "好", false)
+        val unbounded = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        button.measure(unbounded, unbounded)
+        val target = (48 * light.resources.displayMetrics.density).toInt()
+
+        assertTrue(
+            "${button.measuredWidth}x${button.measuredHeight} < $target",
+            button.measuredWidth >= target && button.measuredHeight >= target
+        )
+    }
+
+    private fun themed(attribute: Int) = Ui.attrColor(light, attribute)
 }
 
 @RunWith(RobolectricTestRunner::class)
@@ -296,7 +335,6 @@ class SettingsDesignTest {
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(1f, barTitle.alpha, 0.01f)
     }
-
 
     private fun openDesign(id: String): SettingsActivity {
         SettingsStore(app).raw().edit().clear().commit()

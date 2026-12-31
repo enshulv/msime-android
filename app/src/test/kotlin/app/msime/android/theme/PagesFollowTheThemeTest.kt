@@ -20,6 +20,8 @@ import app.msime.android.online.AiAccountActivity
 import app.msime.android.settings.SettingKeys
 import com.google.android.material.R as MaterialR
 import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.color.MaterialColorUtilitiesHelper
+import com.google.android.material.color.utilities.DynamicScheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -30,6 +32,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowBuild
 import org.robolectric.util.ReflectionHelpers
 
@@ -61,7 +65,7 @@ class PagesFollowTheThemeTest {
     fun theTitleBarTakesItsColoursFromTheTheme() {
         val bar = views(home()).filterIsInstance<MaterialToolbar>().single()
 
-        assertEquals(recoloured.themed(MaterialR.attr.colorSurface), bar.backgroundColour())
+        assertEquals(recoloured.themed(MaterialR.attr.colorSurfaceContainer), bar.backgroundColour())
     }
 
     @Test
@@ -74,17 +78,50 @@ class PagesFollowTheThemeTest {
 
     @Test
     fun theSystemBarsTakeThePageBackgroundOfTheTheme() {
-        val light = ContextThemeWrapper(RuntimeEnvironment.getApplication(), R.style.Theme_Msime)
         assertEquals(
-            Design.colors(light).bg,
-            light.themed(android.R.attr.statusBarColor)
+            recoloured.themed(MaterialR.attr.colorSurfaceContainer),
+            recoloured.themed(android.R.attr.statusBarColor)
         )
+    }
+}
+
+@Implements(MaterialColorUtilitiesHelper::class)
+class ShadowChosenScheme {
+    companion object {
+        val dark = mutableListOf<Boolean>()
+
+        @JvmStatic
+        @Implementation
+        fun createColorResourcesIdsToColorValues(scheme: DynamicScheme): Map<Int, Int> {
+            dark.add(scheme.isDark)
+            return emptyMap()
+        }
     }
 }
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h891dp-notnight-420dpi")
 class AiAccountPageFollowsTheThemeSettingTest {
+    @Test
+    @Config(
+        sdk = [34],
+        qualifiers = "zh-rCN-w411dp-h891dp-notnight-420dpi",
+        shadows = [ShadowChosenScheme::class],
+        instrumentedPackages = ["com.google.android.material.color"]
+    )
+    fun lightSettingsPagesAreColouredLightUnderADarkKeyboardTheme() {
+        val application = RuntimeEnvironment.getApplication()
+        ThemeManager.prefs(application).edit()
+            .putString(SettingKeys.AppearanceThemeMode.STORAGE, "dark")
+            .putString(SettingKeys.AppearanceThemeSettings.STORAGE, "light")
+            .commit()
+        ShadowChosenScheme.dark.clear()
+
+        Robolectric.buildActivity(AiAccountActivity::class.java).setup()
+
+        assertEquals(setOf(false), ShadowChosenScheme.dark.toSet())
+    }
+
     @Test
     fun aDarkThemeChosenInTheSettingsReachesTheAiAccountPage() {
         val application = RuntimeEnvironment.getApplication()
@@ -160,10 +197,10 @@ class DarkPageContrastTest {
     fun theColoursGeneratedFromAChosenSeedAreReadable() = assertGeneratedPageColoursAreReadable()
 }
 
-private fun assertNothingFallsBackToTheLibraryColours() {
+private fun assertNothingFallsBackToTheLibraryColours(background: Int) {
     val application = RuntimeEnvironment.getApplication()
     val app = ContextThemeWrapper(application, R.style.Theme_Msime)
-    assertEquals(application.getColor(R.color.md_surface), app.themed(android.R.attr.colorBackground))
+    assertEquals(application.getColor(background), app.themed(android.R.attr.colorBackground))
     val library = ContextThemeWrapper(application, MaterialR.style.Theme_Material3_DayNight_NoActionBar)
     val roles = listOf(
         android.R.attr.colorBackground,
@@ -182,7 +219,8 @@ private fun assertNothingFallsBackToTheLibraryColours() {
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-notnight-420dpi")
 class LightPageBackgroundTest {
     @Test
-    fun thePageBackgroundIsTheSurfaceOfTheApp() = assertNothingFallsBackToTheLibraryColours()
+    fun thePageBackgroundIsTheSurfaceOfTheApp() =
+        assertNothingFallsBackToTheLibraryColours(R.color.md_surface_container)
 
     @Test
     fun aPhoneThatCanRecolourItsPagesGivesTheKeyboardTheSystemAccentToo() {
@@ -211,5 +249,5 @@ class LightPageBackgroundTest {
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-night-420dpi")
 class DarkPageBackgroundTest {
     @Test
-    fun thePageBackgroundIsTheSurfaceOfTheApp() = assertNothingFallsBackToTheLibraryColours()
+    fun thePageBackgroundIsTheSurfaceOfTheApp() = assertNothingFallsBackToTheLibraryColours(R.color.md_surface_dim)
 }

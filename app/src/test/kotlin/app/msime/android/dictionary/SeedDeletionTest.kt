@@ -11,9 +11,9 @@ import android.net.Uri
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
+import android.widget.CompoundButton
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.widget.SwitchCompat
 import app.msime.android.R
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
@@ -82,13 +82,13 @@ class SeedDeletionTest {
         press(chooseDelete(), DialogInterface.BUTTON_POSITIVE)
 
         assertTrue(texts().toString(), screen.getString(R.string.seed_none) in texts())
-        assertTrue(views().filterIsInstance<SwitchCompat>().isEmpty())
+        assertTrue(views().filterIsInstance<CompoundButton>().isEmpty())
         assertEquals(emptySet<String>(), rows())
     }
 
     @Test
     fun aSwitchedOffDictionaryCanStillBeDeleted() {
-        views().filterIsInstance<SwitchCompat>().single().isChecked = false
+        views().filterIsInstance<CompoundButton>().single().isChecked = false
         idle()
         openSource()
 

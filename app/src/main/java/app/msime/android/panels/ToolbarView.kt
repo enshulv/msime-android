@@ -108,17 +108,15 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
     fun pin(button: ImageButton?) {
         if (button === pinned) return
         pinned = button
-        if (button == null) return
-        button.scaleType = ImageView.ScaleType.CENTER
+        button?.scaleType = ImageView.ScaleType.CENTER
         arrange()
     }
 
     fun flag(button: ImageButton?) {
         if (button === flagged) return
         flagged = button
-        if (button == null) return
-        button.scaleType = ImageView.ScaleType.CENTER
-        button.editsOnLongPress()
+        button?.scaleType = ImageView.ScaleType.CENTER
+        button?.editsOnLongPress()
         arrange()
     }
 
@@ -182,7 +180,15 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         if (childCount > 0) {
             val x = cells.center(0)
             val y = height / 2f
-            canvas.drawRoundRect(x - emojiHalf, y - emojiHalf, x + emojiHalf, y + emojiHalf, emojiHalf, emojiHalf, emojiPaint)
+            canvas.drawRoundRect(
+                x - emojiHalf,
+                y - emojiHalf,
+                x + emojiHalf,
+                y + emojiHalf,
+                emojiHalf,
+                emojiHalf,
+                emojiPaint
+            )
         }
         for (slot in 1 until childCount) {
             if (!getChildAt(slot).isSelected) continue

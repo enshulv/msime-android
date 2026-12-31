@@ -7,6 +7,7 @@ package app.msime.android.keyboard
 import android.graphics.RectF
 import android.view.View
 import app.msime.android.R
+import app.msime.android.settings.SettingsStore
 import app.msime.android.testing.assertMatchesGolden
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,6 +38,7 @@ class KeyboardGeometryTest {
 
     @Test
     fun keyCellsMatchGolden() {
+        SettingsStore(context).raw().edit().putString("android.symbol_number_keys", "combined").commit()
         val dump = listOf(
             0 to KeyboardLayout.QWERTY,
             1 to KeyboardLayout.NINE_KEY,
