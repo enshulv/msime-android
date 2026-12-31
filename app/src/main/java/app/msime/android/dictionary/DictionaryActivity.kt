@@ -165,7 +165,7 @@ class DictionaryActivity : AppCompatActivity() {
 
     private fun styleTabs(bar: TabLayout) {
         val colors = Design.colors(this)
-        bar.setSelectedTabIndicatorColor(Color.TRANSPARENT)
+        bar.setSelectedTabIndicator(null)
         bar.setTabTextColors(colors.onSecondaryContainer, colors.onPrimary)
         bar.setBackgroundColor(Color.TRANSPARENT)
         bar.setPadding(0, Ui.dp(this, 6f), 0, Ui.dp(this, 6f))
@@ -250,7 +250,7 @@ class DictionaryActivity : AppCompatActivity() {
             notice.text = display.text(getString(R.string.dictionary_unimported_lines, unimported))
         }
         val colors = Design.colors(this)
-        container.addView(Ui.bigTitle(this, getString(R.string.dictionary_title)), 0)
+        container.addView(Ui.bigTitle(this, getString(R.string.design_page_dict)), 0)
         val shown = tabs()
         val bar = findViewById<TabLayout>(R.id.dictionary_tabs)
         shown.forEach { bar.addTab(bar.newTab().setText(display.text(it.second))) }
@@ -347,7 +347,10 @@ class DictionaryActivity : AppCompatActivity() {
                 paintBarTitle(scrolled)
             }
         })
-        frame.addView(listView)
+        frame.addView(
+            listView,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        )
         val add = LinearLayout(this)
         add.orientation = LinearLayout.HORIZONTAL
         add.gravity = Gravity.CENTER_VERTICAL
@@ -450,7 +453,7 @@ class DictionaryActivity : AppCompatActivity() {
         entries.clearSelection()
         words.visibility = View.GONE
         seeds.view.visibility = View.VISIBLE
-        toolbar.title = getString(R.string.dictionary_title)
+        toolbar.title = getString(R.string.design_page_dict)
         seeds.refresh()
     }
 
@@ -484,6 +487,7 @@ class DictionaryActivity : AppCompatActivity() {
         adapter.clear()
         adapter.addAll(entries.entries)
         adapter.notifyDataSetChanged()
+        listView.visibility = if (adapter.isEmpty) View.GONE else View.VISIBLE
         val rejection = entries.rejection
         count.text = display.text(
             when {
@@ -496,7 +500,7 @@ class DictionaryActivity : AppCompatActivity() {
         toolbar.title = if (selecting) {
             getString(R.string.dictionary_selected, entries.selected.size)
         } else {
-            getString(R.string.dictionary_title)
+            getString(R.string.design_page_dict)
         }
         rebuildMenu(toolbar.menu)
     }

@@ -82,6 +82,25 @@ class DataPagesTest {
     }
 
     @Test
+    fun theSyncPageKeepsTestingWithTheConnectionAndUploadingWithTheSnapshots() {
+        assertFalse(context.getString(R.string.sync_section_connection) in sync().screen())
+        preferences.edit().putString("sync.backend", "webdav").commit()
+        val screen = sync().screen()
+        val order = listOf(
+            R.string.design_page_sync,
+            R.string.sync_section_connection,
+            R.string.sync_webdav_url,
+            R.string.sync_test,
+            R.string.sync_section_snapshots,
+            R.string.sync_upload,
+            R.string.sync_interval
+        ).map { screen.indexOf(context.getString(it)) }
+
+        assertTrue("$order $screen", -1 !in order)
+        assertEquals(order.sorted(), order)
+    }
+
+    @Test
     fun theModelSwitchSaysHowMuchTheInstalledModelsTake() {
         Class.forName("app.msime.android.resources.AppResourcesKt").getDeclaredField("shared")
             .apply { isAccessible = true }

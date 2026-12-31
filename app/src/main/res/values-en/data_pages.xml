@@ -2,7 +2,7 @@
 <resources>
     <string name="backup_title">Backup and restore</string>
     <string name="backup_summary">Export, import and reset settings</string>
-    <string name="sync_title">Sync</string>
+    <string name="sync_title">Data sync</string>
     <string name="sync_summary">WebDAV and S3 compatible storage</string>
     <string name="backup_export">Export backup</string>
     <string name="backup_import">Import backup</string>
@@ -151,4 +151,6 @@
     <string name="sync_models_downloading">Downloading models and dictionaries…</string>
     <string name="backup_models_done">Models and dictionaries are downloaded and installed.</string>
     <string name="sync_last_models_failure">Last automatic upload (%1$s): settings and words were uploaded; %2$d models or dictionaries were not.</string>
+    <string name="sync_section_connection">Connection</string>
+    <string name="sync_section_snapshots">Snapshots</string>
 </resources>

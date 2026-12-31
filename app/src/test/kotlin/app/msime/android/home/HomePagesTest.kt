@@ -37,9 +37,9 @@ private val CHAT = listOf(
     "3 人",
     "今天 9:32",
     "苏小凡Channel",
-    "水杉红了，周六去林大走走？",
+    "水杉红了，周六去水杉园走走？",
     "杉杉",
-    "九点新庄站集合怎么样"
+    "九点广华站集合怎么样"
 )
 
 @RunWith(RobolectricTestRunner::class)

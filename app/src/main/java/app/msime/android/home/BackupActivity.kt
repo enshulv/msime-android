@@ -33,8 +33,8 @@ class BackupActivity : DataPage(R.string.backup_title) {
         note(getString(R.string.backup_holds_packs))
         note(getString(R.string.backup_without_models))
         val files = card()
-        action(files, R.string.backup_export) { pickDestination() }
-        action(files, R.string.backup_import) { backupPicker.launch(ANY_TYPE) }
+        action(files, R.string.backup_export, R.drawable.ic_design_upload) { pickDestination() }
+        action(files, R.string.backup_import, R.drawable.ic_design_download) { backupPicker.launch(ANY_TYPE) }
         if (repository.importsDictionaries) {
             action(files, R.string.backup_import_windows) { windowsPicker.launch(ANY_TYPE) }
             action(files, R.string.backup_import_windows_sync) { listWindowsDevices() }

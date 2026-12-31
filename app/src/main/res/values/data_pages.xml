@@ -2,7 +2,7 @@
 <resources>
     <string name="backup_title">备份与恢复</string>
     <string name="backup_summary">导出、导入、恢复默认设置</string>
-    <string name="sync_title">同步</string>
+    <string name="sync_title">数据同步</string>
     <string name="sync_summary">WebDAV 与 S3 兼容存储</string>
     <string name="backup_export">导出备份</string>
     <string name="backup_import">导入备份</string>
@@ -151,4 +151,6 @@
     <string name="sync_models_downloading">正在下载模型和词典…</string>
     <string name="backup_models_done">模型和词典已经下载装好。</string>
     <string name="sync_last_models_failure">上次自动上传（%1$s）：设置和词库已经上传，有 %2$d 项模型或词典没传上去。</string>
+    <string name="sync_section_connection">连接</string>
+    <string name="sync_section_snapshots">快照</string>
 </resources>
