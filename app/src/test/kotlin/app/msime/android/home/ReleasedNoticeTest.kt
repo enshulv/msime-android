@@ -5,6 +5,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
+import app.msime.android.R
 import app.msime.android.ime.ReleasedDataActivity
 import app.msime.android.settings.upgradeRecords
 import app.msime.android.upgrade.Category
@@ -84,6 +85,19 @@ class ReleasedNoticeTest {
             ReleasedDataActivity::class.java.name,
             shadowOf(home).nextStartedActivity.resolveActivity(app.packageManager)?.className
         )
+    }
+
+    @Test
+    fun theCardStandsApartFromWhatIsAboveAndBelowIt() {
+        upgraded(VOICE_OFF)
+
+        val home = open()
+
+        val words = home.screen().first { it.startsWith(CARD) }
+        val card = home.cardAround(words)
+        val search = home.findViewById<View>(R.id.settings_search).parent as View
+        assertEquals(home.groupGap(), card.topOnPage - (card.parent as View).topOnPage)
+        assertEquals(home.groupGap(), search.topOnPage - card.bottomOnPage)
     }
 
     @Test

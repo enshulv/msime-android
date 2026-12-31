@@ -92,6 +92,16 @@ class SingleEditionGuideTest {
     }
 
     @Test
+    fun theImportLineStandsApartFromTheGroupAboveIt() {
+        install("app.msime.android.wubi")
+
+        val home = open()
+
+        val gap = home.cardAround(IMPORT).topOnPage - home.cardAround("高级").bottomOnPage
+        assertEquals(home.groupGap(), gap)
+    }
+
+    @Test
     fun aClosedGuideStaysClosed() {
         install("app.msime.android.wubi")
         val home = open()

@@ -11,6 +11,9 @@ import android.view.inputmethod.InputMethodInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import app.msime.android.theme.Design
+import app.msime.android.theme.Ui
+import com.google.android.material.card.MaterialCardView
 import com.google.common.collect.ImmutableList
 import org.robolectric.Robolectric
 import org.robolectric.RuntimeEnvironment
@@ -36,6 +39,19 @@ fun View.texts(): List<String> = buildList {
     if (this@texts is TextView) add(text.toString())
     if (this@texts is ViewGroup) for (index in 0 until childCount) addAll(getChildAt(index).texts())
 }
+
+fun Activity.cardAround(words: String): View {
+    var view = requireNotNull(window.decorView.find(words)) { "no $words on screen: ${screen()}" }
+    while (view !is MaterialCardView) view = view.parent as View
+    return view
+}
+
+val View.topOnPage: Int
+    get() = generateSequence(this) { it.parent as? View }.takeWhile { it.id != android.R.id.content }.sumOf { it.top }
+
+val View.bottomOnPage: Int get() = topOnPage + height
+
+fun Activity.groupGap(): Int = Ui.dp(this, Design.SECTION_TOP_DP)
 
 fun Activity.screen(): List<String> = window.decorView.texts()
 

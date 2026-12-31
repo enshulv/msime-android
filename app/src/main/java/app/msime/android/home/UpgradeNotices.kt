@@ -7,6 +7,7 @@ package app.msime.android.home
 import android.app.Activity
 import android.view.View
 import android.widget.LinearLayout
+import app.msime.android.theme.Design
 import app.msime.android.theme.Ui
 
 internal class UpgradeNotices(private val activity: Activity, private val decorate: (View) -> Unit) {
@@ -25,6 +26,18 @@ internal class UpgradeNotices(private val activity: Activity, private val decora
         if (rows.childCount > 0) bottom.addView(card)
         decorate(top)
         decorate(bottom)
+        spaceFromGroups()
+    }
+
+    private fun spaceFromGroups() {
+        val gap = Ui.dp(activity, Design.SECTION_TOP_DP)
+        for (column in listOf(top, bottom)) {
+            for (index in 0 until column.childCount) {
+                val params = column.getChildAt(index).layoutParams as LinearLayout.LayoutParams
+                params.topMargin = gap
+                if (column === top) params.bottomMargin = gap
+            }
+        }
     }
 
     fun stop() {
