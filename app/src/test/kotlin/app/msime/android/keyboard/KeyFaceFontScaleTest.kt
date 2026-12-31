@@ -40,6 +40,11 @@ class KeyFaceFontScaleTest {
     }
 
     @Test
+    fun fullStopMatchesTheLetterSize() {
+        assertEquals(26f, sizes(1f).getValue("。"), 0.1f)
+    }
+
+    @Test
     fun keyFacesStopGrowingBeforeTheyFillTheKey() {
         assertEquals(26f, sizes(1f).getValue("w"), 0.1f)
         assertEquals(28.6f, sizes(1.3f).getValue("w"), 0.1f)
