@@ -220,7 +220,8 @@ internal fun designChip(context: Context, label: String, checked: Boolean, onChe
     chip.chipEndPadding = Ui.dp(context, Design.CHIP_PADDING_DP).toFloat()
     chip.textStartPadding = 0f
     chip.textEndPadding = 0f
-    chip.iconStartPadding = Ui.dp(context, 5f).toFloat()
+    chip.iconStartPadding = 0f
+    chip.iconEndPadding = Ui.dp(context, 5f).toFloat()
     chip.chipStrokeWidth = Ui.dp(context, 1f).toFloat()
     chip.chipStrokeColor = ColorStateList(
         arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
@@ -228,7 +229,7 @@ internal fun designChip(context: Context, label: String, checked: Boolean, onChe
     )
     chip.chipBackgroundColor = ColorStateList(
         arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-        intArrayOf(colors.secondaryContainer, Color.TRANSPARENT)
+        intArrayOf(colors.secondaryContainer, colors.card)
     )
     chip.setTextColor(
         ColorStateList(

@@ -28,7 +28,7 @@ fun ToolbarTool.face(states: ToolStates): ToolFace = when (this) {
 
     ToolbarTool.SKIN -> image(R.drawable.ic_design_palette)
 
-    ToolbarTool.SETTINGS -> image(R.drawable.ic_settings)
+    ToolbarTool.SETTINGS -> image(R.drawable.ic_design_settings)
 
     ToolbarTool.TRAD -> if (states.traditional) {
         glyph(R.string.tool_glyph_traditional, R.string.chrome_traditional_label)

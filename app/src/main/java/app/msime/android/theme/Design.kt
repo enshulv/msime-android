@@ -41,6 +41,7 @@ class DesignColors(
 
 object Design {
     const val PAGE_INSET_DP = 16f
+    const val PAGE_BOTTOM_DP = 44f
     const val APP_BAR_HEIGHT_DP = 56f
     const val ROW_MIN_HEIGHT_DP = 60f
     const val NAV_ROW_HEIGHT_DP = 66f
@@ -80,6 +81,15 @@ object Design {
     const val CHIP_HEIGHT_DP = 32f
     const val CHIP_RADIUS_DP = 9f
     const val CHIP_PADDING_DP = 13f
+    const val CHIP_GAP_DP = 8f
+    const val CHIP_TOUCH_GAP_DP = 2f
+    const val BLOCK_GAP_DP = 10f
+
+    const val KEY_CAP_HEIGHT_DP = 24f
+    const val KEY_CAP_RADIUS_DP = 7f
+    const val KEY_CAP_INSET_DP = 7f
+    const val KEY_CAP_GAP_DP = 4f
+    const val KEY_CAP_SP = 12f
 
     const val BUTTON_HEIGHT_DP = 38f
     const val BUTTON_RADIUS_DP = 19f
