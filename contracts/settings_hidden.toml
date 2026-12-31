@@ -153,3 +153,9 @@ reason = "固定开启，不在设置页列出；以前存过的关闭值照读"
 keys = [
     "input.paired_punctuation",
 ]
+
+[[hidden]]
+reason = "模糊音总开关关掉时由应用记住"
+keys = [
+    "android.fuzzy_rules_remembered",
+]
