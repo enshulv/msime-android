@@ -12,6 +12,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.Configuration
+import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Build
 import androidx.appcompat.app.AppCompatActivity
@@ -40,6 +41,8 @@ object ThemeManager {
     const val KB_THEME_AUTO = "auto"
 
     private const val TOOLBAR_ACTIVE_ALPHA = 0x24
+    private const val MUTED_INK_STEPS = 100
+    private const val READABLE_CONTRAST = 4.5
 
     const val DEFAULT_SEED: Int = SettingKeys.AndroidThemeSeed.DEFAULT
 
@@ -296,6 +299,18 @@ object ThemeManager {
             is Look.Theme -> look.id
         }
         return builtin(id) ?: materialYouPalette(context)
+    }
+
+    fun mutedInk(palette: Palette): Int {
+        val window = ColorUtils.compositeColors(palette.backgroundColor, Color.BLACK)
+        val behind = ColorUtils.compositeColors(palette.keyboardColor, window)
+        return (0..MUTED_INK_STEPS).asSequence()
+            .map {
+                ColorUtils.blendARGB(palette.candidateComment, palette.candidateText, it.toFloat() / MUTED_INK_STEPS)
+            }
+            .firstOrNull {
+                ColorUtils.calculateContrast(ColorUtils.compositeColors(it, behind), behind) >= READABLE_CONTRAST
+            } ?: palette.candidateText
     }
 
     fun selectedTab(context: Context): Pair<Int, Int>? = keyboardSkin(context)?.let(SkinPalette::selectedTab)
