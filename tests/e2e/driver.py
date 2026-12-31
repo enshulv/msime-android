@@ -105,6 +105,10 @@ class Device:
         return self.shell(f"run-as {PACKAGE} sh -c {quoted}", data=data, check=check)
 
 
+KEYBOARD_PREVIEWS = ("键盘预览", "键盘预览，试一试")
+SWITCH_CLASSES = ("android.widget.Switch", "android.widget.CompoundButton")
+
+
 def keyboard_of(listed, package=PACKAGE):
     return next((name for name in listed.split() if name.startswith(package + "/")), None)
 
@@ -523,10 +527,7 @@ class Session:
         self.tap_xy(((x0 + x1) / 2, (y0 + y1) / 2))
 
     def tap_description(self, description):
-        def target():
-            return next((node for node in self.dump().iter("node")
-                         if node.get("package") == PACKAGE and node.get("content-desc") == description), None)
-        self._tap_node(wait_for(f"view described as {description}", target))
+        self._tap_node(wait_for(f"view described as {description}", lambda: self.find_described(description)))
         self._nodes = {}
 
     def tap_text(self, text):
@@ -621,6 +622,24 @@ class Session:
             self.device.shell(f"input swipe {x} {y0 + height * 3 // 4} {x} {y0 + height // 4} 400")
         raise Failure("text " + " / ".join(texts), "on the screen", "not found after scrolling")
 
+    def _clear_of_preview(self, *texts):
+        for _ in range(10):
+            node = self.scroll_to(*texts)
+            preview = self.find_described(*KEYBOARD_PREVIEWS)
+            if preview is None:
+                return node
+            x0, _, x1, bottom = _bounds(preview)
+            top = _bounds(node)[1]
+            if top >= bottom:
+                return node
+            x, start = x0 + (x1 - x0) // 50, bottom + 50
+            self.device.shell(f"input swipe {x} {start} {x} {start + bottom - top + 100} 800")
+        raise Failure("text " + " / ".join(texts), "below the keyboard preview", "still covered")
+
+    def find_described(self, *descriptions):
+        return next((node for node in self.dump().iter("node")
+                     if node.get("package") == PACKAGE and node.get("content-desc") in descriptions), None)
+
     def open_settings(self, page, anchor=None):
         d = self.device
         at = f" --es anchor {anchor}" if anchor else ""
@@ -643,7 +662,7 @@ class Session:
         tree = self.dump()
         label = next((node for node in (self.find(text=title, tree=tree) for title in titles) if node is not None), None)
         switches = [n for n in tree.iter("node")
-                    if n.get("package") == PACKAGE and n.get("class") == "android.widget.Switch"]
+                    if n.get("package") == PACKAGE and n.get("class") in SWITCH_CLASSES]
         if label is None or not switches:
             return None
         height = lambda n: _bounds(n)[3] - _bounds(n)[1]
@@ -685,7 +704,7 @@ class Session:
         self.open_settings(page, anchor)
         time.sleep(2)
         for label in labels:
-            self._tap_node(self.scroll_to(*titles))
+            self._tap_node(self._clear_of_preview(*titles))
             self._nodes = {}
             self.tap_text(label)
             time.sleep(2)
