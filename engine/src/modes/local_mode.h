@@ -1,6 +1,7 @@
 #pragma once
 
 #include "modes/mode.h"
+#include "modes/typed_spellings.h"
 
 #include <string_view>
 
@@ -38,10 +39,7 @@ class LocalMode : public Mode {
     virtual SpaceAction confirm(const std::vector<Candidate> &) const { return SpaceAction::CommitRaw; }
     virtual void find(const Query &query, std::string_view code, std::vector<Candidate> &out) const = 0;
 
-    struct Spellings {
-        std::vector<std::string> all;
-        std::vector<std::string> preferred;
-    };
+    using Spellings = TypedSpellings;
 
     static std::vector<std::string> full_pinyin(const Query &query, std::string_view code);
     static std::vector<std::string> open_pinyin(const Query &query, std::string_view code);
