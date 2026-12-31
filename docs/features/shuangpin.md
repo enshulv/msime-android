@@ -147,21 +147,23 @@ er = "er"
 
 ### 预编辑
 
-两处显示拼音串：编辑框里的组合文本（下称行内），键盘上方的预编辑条。两处各由一个设置决定显示原始按键还是全拼。
+两处显示预编辑：编辑框里的组合文本（下称行内），键盘上方的预编辑条。每处由两个设置决定：样式（原始按键、拼音分词、不显示）和「双拼显示全拼」开关，两处互不影响。
 
-| 输入（小鹤） | 设置 | 行内 | 预编辑条 |
+| 输入（小鹤） | 样式 | 显示全拼关 | 显示全拼开 |
 |---|---|---|---|
-| `nihc` | 默认 | `nihc` | `ni'hao` |
-| `nihc` | 关掉 `candidate_window_preedit_shuangpin_quanpin` | `nihc` | `nihc` |
-| `nihc` | `shuangpin_preedit_mode = "quanpin"` | `ni'hao` | `ni'hao` |
-| `nihcu` | 预编辑条显示全拼 | 按行内设置 | `ni'hao'sh` |
-| `aayi` | 预编辑条显示全拼 | 按行内设置 | `a'yi` |
-| `uiui` | 预编辑条显示全拼 | 按行内设置 | `shi'shi` |
+| `nihc` | 原始按键 `raw` | `nihc` | `nihao` |
+| `nihc` | 拼音分词 `pinyin` | `ni'hc` | `ni'hao` |
+| `nihc` | 不显示 `empty` | 空 | 空 |
+| `nihcu` | 拼音分词 | `ni'hc'u` | `ni'hao'sh` |
+| `aayi` | 拼音分词 | `aa'yi` | `a'yi` |
+| `uiui` | 拼音分词 | `ui'ui` | `shi'shi` |
 
 规则：
 
-- 行内的取舍由预编辑样式在先决定：`appearance.tsf_preedit_style` 为默认的 `pinyin` 时，行内按 `shuangpin_preedit_mode` 显示；样式选 `raw` 时，行内是原始按键，`shuangpin_preedit_mode = "quanpin"` 只改预编辑条。上表 `quanpin` 一行的行内值以默认样式为前提。
-- 全拼显示按音节用 `'` 分开。单独的尾键显示它代表的声母。
+- 行内的开关是 `appearance.tsf_preedit_shuangpin_quanpin`（默认关），预编辑条的是 `appearance.candidate_window_preedit_shuangpin_quanpin`（默认开）。设置页只在选了双拼时显示这两行。
+<!-- 不在本仓：input.shuangpin_preedit_mode -->
+- 以前的 `input.shuangpin_preedit_mode` 一项管两处，升级时拆开：存的是 `quanpin` 的，两个开关都打开；其中行内样式选了「原始按键」的，行内开关关着，看到的与升级前相同。恢复或同步来的旧备份照同样的办法拆开。
+- 拼音分词按音节用 `'` 分开：显示全拼时分的是拼音，不显示全拼时分的是按键，每两键一个音节，与 Windows、macOS 相同。原始按键不分。单独的尾键显示它代表的声母。
 - 拼不出音节的键对原样显示这两键，前后的音节照常转换。
 - 辅助码字母不参与转换，原样跟在所属音节后面，见 [helpcode.md](helpcode.md)〈预编辑与上屏〉。
 - 转换只改显示。回车上屏原文时，上屏的是原始按键。
@@ -181,8 +183,8 @@ er = "er"
 |---|---|---|---|---|
 | `input.shuangpin_schema` | 枚举 | `"xiaohe"` | `xiaohe ziranma shoudao microsoft sogou ziguang zhinengabc guobiao pinyinjiajia` | 不认识的值按小鹤 |
 | `android.shuangpin_custom` | 字符串 | `""` | 空，或 `custom/<文件名>` | 空时用 `input.shuangpin_schema`；指向的方案不存在时按小鹤 |
-| `input.shuangpin_preedit_mode` | 字符串 | `"shuangpin"` | `shuangpin`、`quanpin` | `shuangpin` 时两处都显示原始按键 |
-| `appearance.candidate_window_preedit_shuangpin_quanpin` | 布尔 | `true`（Windows 为 `false`） | | 关闭时预编辑条随 `shuangpin_preedit_mode`。从旧版升级时照 `shuangpin_preedit_uses_raw` 写入 |
+| `appearance.tsf_preedit_shuangpin_quanpin` | 布尔 | `false` | | 关闭时行内显示双拼按键。从旧版升级时照 `shuangpin_preedit_uses_raw` 写入 |
+| `appearance.candidate_window_preedit_shuangpin_quanpin` | 布尔 | `true`（Windows 为 `false`） | | 关闭时预编辑条显示双拼按键。从旧版升级时照 `shuangpin_preedit_uses_raw` 写入 |
 
 `input.shuangpin_schema` 的存储键仍是已发布的 `shuangpin_scheme`，整数 0–8 依次对应上表九个内置名。`android.shuangpin_custom` 非空时，它指的自定义方案生效；选内置方案时清空它。
 

@@ -18,8 +18,12 @@ data class PreeditStyle(private val inlineStyle: String, private val labelStyle:
         else -> preedit
     }
 
-    fun label(mode: Int, preedit: String): String? =
-        preedit.takeUnless { mode != MsimeEngine.MODE_JAPANESE && labelStyle == EMPTY }
+    fun label(mode: Int, raw: String, preedit: String): String? = when {
+        mode == MsimeEngine.MODE_JAPANESE -> preedit
+        labelStyle == RAW && mode == MsimeEngine.MODE_CHINESE -> raw
+        labelStyle == EMPTY -> null
+        else -> preedit
+    }
 
     companion object {
         private const val RAW = "raw"
@@ -40,7 +44,7 @@ fun typedKeys(settings: SettingsStore, ownDisplay: Boolean, raw: String, preedit
     else -> withTypedCase(raw, preedit)
 }
 
-private const val SEPARATOR = '\''
+internal const val SEPARATOR = '\''
 
 private fun withTypedSeparators(raw: String, preedit: String): String {
     val typedAfter = HashSet<Int>()

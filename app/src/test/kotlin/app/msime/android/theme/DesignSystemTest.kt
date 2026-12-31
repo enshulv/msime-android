@@ -206,10 +206,10 @@ class DesignComponentsTest {
         shadowOf(Looper.getMainLooper()).idle()
         val segment = descendants(screen.findViewById(android.R.id.content))
             .filterIsInstance<DesignSegmented>()
-            .single { descendants(it).any { view -> view is TextView && view.text.toString() == "按键原文" } }
+            .first { descendants(it).any { view -> view is TextView && view.text.toString() == "原始按键" } }
         shadowOf(Looper.getMainLooper()).idle()
         assertNull(ShadowDialog.getLatestDialog())
-        (segment.getChildAt(0) as TextView).performClick()
+        descendants(segment).first { it is TextView && it.text.toString() == "原始按键" }.performClick()
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(
             "raw",

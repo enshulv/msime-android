@@ -56,8 +56,7 @@ class HelpcodeSettingsScreenTest {
             "方括号翻页后输入辅助码",
             "Tab 翻页后输入辅助码",
             "PageUp PageDown 翻页后输入辅助码",
-            "自定义双拼方案",
-            "双拼拼写显示"
+            "自定义双拼方案"
         )
         for (title in once) assertEquals(title, 1, shown.count { it == title })
         for (gone in listOf("全拼辅助码方案", "双拼辅助码方案")) assertEquals(gone, 0, shown.count { it == gone })

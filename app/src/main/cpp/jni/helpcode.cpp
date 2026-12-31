@@ -27,6 +27,10 @@ JNIEXPORT jstring JNICALL Java_app_msime_android_engine_HelpcodeNative_preeditFu
     return utf8_to_jstring(env, msime_preedit_full(session_of(handle)));
 }
 
+JNIEXPORT jstring JNICALL Java_app_msime_android_engine_HelpcodeNative_preeditSplit(JNIEnv *env, jclass, jlong handle) {
+    return utf8_to_jstring(env, msime_preedit_split(session_of(handle)));
+}
+
 JNIEXPORT jboolean JNICALL Java_app_msime_android_engine_HelpcodeNative_inputPagedHelpcode(JNIEnv *, jclass,
                                                                                            jlong handle, jchar letter,
                                                                                            jint group) {

@@ -11,6 +11,7 @@
 #include "msime/types/grid_reading.h"
 #include "msime/types/key_result.h"
 #include "msime/types/local.h"
+#include "msime/types/preedit_form.h"
 #include "msime/types/sentence_clock.h"
 #include "msime/types/space_action.h"
 
@@ -53,7 +54,7 @@ class Session {
     bool composing() const;
     const std::string &raw() const;
     uint64_t composition_version() const;
-    std::string preedit(bool full_pinyin = false) const;
+    std::string preedit(PreeditForm form = PreeditForm::Keys) const;
 
     KeyResult input_letter(char letter);
     KeyResult input_letter_as_typed(char letter);

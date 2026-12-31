@@ -59,7 +59,7 @@ std::vector<Candidate> arranged(const MixedInput &mixed, arrangement::MixedSourc
 
 std::string preedit(const LocalCandidates &local, const std::vector<Candidate> &shown, const ModeSet &modes,
                     const SchemeSet &schemes, const SessionOptions &options, const CompositionView &composition,
-                    bool full_pinyin);
+                    PreeditForm form);
 CompositionReading read_composition(const LocalCandidates &local, const Scheme &scheme, const SessionOptions &options,
                                     uint64_t version);
 

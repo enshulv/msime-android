@@ -28,6 +28,7 @@ class SettingsStore(context: Context) {
         carryOver(kaomoji.MIGRATED_FROM, kaomoji.STORAGE)
         val fullPinyin = SettingKeys.AppearanceCandidateWindowPreeditShuangpinQuanpin
         carryOver(fullPinyin.MIGRATED_FROM, fullPinyin.STORAGE)
+        separateShuangpinSpelling()
         val reading = SettingKeys.AndroidShowCandidateComment
         carryOver(reading.MIGRATED_FROM, reading.STORAGE)
         val spaced = SettingKeys.InputSmartPunctuationSpaceConvert
@@ -50,6 +51,18 @@ class SettingsStore(context: Context) {
         carryOver(wubiHint.MIGRATED_FROM, wubiHint.STORAGE)
         val handwriting = SettingKeys.AndroidHandwritingEnabled
         carryOver(handwriting.MIGRATED_FROM, handwriting.STORAGE)
+    }
+
+    private fun separateShuangpinSpelling() {
+        val field = SettingKeys.AppearanceTsfPreeditShuangpinQuanpin
+        val published = prefs.getString(field.MIGRATED_FROM, null) ?: return
+        val edit = prefs.edit().remove(field.MIGRATED_FROM)
+        if (published == "quanpin") {
+            val style = SettingKeys.AppearanceTsfPreeditStyle
+            edit.putBoolean(field.STORAGE, prefs.getString(style.STORAGE, style.DEFAULT) != "raw")
+            edit.putBoolean(SettingKeys.AppearanceCandidateWindowPreeditShuangpinQuanpin.STORAGE, true)
+        }
+        edit.apply()
     }
 
     private fun carryOver(published: String, storage: String) {

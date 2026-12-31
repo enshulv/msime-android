@@ -16,6 +16,7 @@ int main(int argc, char **argv) {
     CHECK(has_code(s));
     CHECK(std::string(msime_preedit(s)) == "ni`fhc");
     CHECK(std::string(msime_preedit_full(s)) == "ni`f'hao");
+    CHECK(std::string(msime_preedit_split(s)) == "ni`f'hc");
 
     for (const char *keys : {"ni`rhc", "ni`rEhc"}) {
         type_keys(s, keys);

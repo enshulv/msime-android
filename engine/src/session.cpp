@@ -69,12 +69,12 @@ struct Session::Impl {
     const std::vector<Candidate> &words() const {
         return words_behind_characters.empty() ? shown : words_behind_characters;
     }
-    std::string spelled_line(bool full_pinyin) const {
-        return pipeline::preedit(local, words(), modes, schemes, options, composition.view(), full_pinyin);
+    std::string spelled_line(PreeditForm form) const {
+        return pipeline::preedit(local, words(), modes, schemes, options, composition.view(), form);
     }
     pipeline::CharacterSlot character_slot() const {
         if (composition.empty() || !resources.dictionary) return {};
-        return pipeline::character_slot(local, query(), scheme(), spelled_line(false));
+        return pipeline::character_slot(local, query(), scheme(), spelled_line(PreeditForm::Keys));
     }
     void publish(const arrangement::ExternalList &externals) {
         words_behind_characters.clear();
@@ -194,9 +194,9 @@ void Session::set_grid(KeyGrid grid) {
     refresh();
 }
 
-std::string Session::preedit(bool full_pinyin) const {
+std::string Session::preedit(PreeditForm form) const {
     if (impl_->composition.empty()) return {};
-    return impl_->spelled_line(full_pinyin);
+    return impl_->spelled_line(form);
 }
 
 bool Session::offers_single_characters() const {

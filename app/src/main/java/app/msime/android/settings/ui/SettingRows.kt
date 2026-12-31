@@ -337,10 +337,11 @@ class SettingRows(
             title.includeFontPadding = false
             holder.addView(title)
         }
-        fun index() = control.values.indexOf(StoredSettings.read(preferences, entry)).coerceAtLeast(0)
+        val order = control.values.indices.sortedBy { control.values[it] != TYPED_KEYS }
+        fun index() = order.indexOf(control.values.indexOf(StoredSettings.read(preferences, entry)).coerceAtLeast(0))
         val view = DesignSegmented(context)
-        view.show(control.labels, index()) { which ->
-            write(entry, control.values[which], after = { view.select(which) })
+        view.show(order.map(control.labels::get), index()) { which ->
+            write(entry, control.values[order[which]], after = { view.select(which) })
         }
         val params = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
@@ -592,6 +593,7 @@ class SettingRows(
 
     private companion object {
         const val AUTO_COLOR = "auto"
+        const val TYPED_KEYS = "raw"
         const val UNAVAILABLE_ALPHA = 0.38f
         val SEGMENTED = setOf(
             SettingKeys.AppearanceThemeMode.KEY,

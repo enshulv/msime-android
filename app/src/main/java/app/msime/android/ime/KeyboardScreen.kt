@@ -227,7 +227,8 @@ class KeyboardScreen(
         if (candidates == null) return
         if (!composing) candidates.resetPage()
 
-        val label = preeditStyle.label(languages.mode, preedit.bar)
+        val label = preeditStyle.label(languages.mode, preedit.barKeys, preedit.bar)
+        val swapped = if (label == preedit.bar) preedit.swapped else emptyList()
         panels.spelled(engine.raw())
         panels.labelled = label != null
         panels.show(panels.surface.settle(composing))
@@ -238,13 +239,14 @@ class KeyboardScreen(
             candidates.setCandidates("", panelCandidates(custom))
         } else if (surface is Surface.Expanded) {
             expanded!!.setCandidates(listed())
-            if (composing) japanese().showReading(label, preedit.swapped)
+            if (composing) japanese().showReading(label, swapped)
         } else if (surface == Surface.Keyboard) {
             val notice = notice()
             if (composing) {
-                japanese().showReading(label, preedit.swapped)
+                japanese().showReading(label, swapped)
                 val listed = listed()
-                val header = if (listed.isEmpty() && notice != null) "${preedit.bar}  $notice" else preedit.bar
+                val spelling = label ?: preedit.bar
+                val header = if (listed.isEmpty() && notice != null) "$spelling  $notice" else spelling
                 candidates.setCandidates(header, listed, engine.zhuyinActive())
             } else if (notice != null) {
                 candidates.setCandidates(notice, ArrayList())

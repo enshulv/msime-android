@@ -88,7 +88,7 @@ class LeavingLeftoversTest {
 
     private fun shuangpinShowingFullPinyin() {
         settingsPreferences().edit().putInt("chinese_scheme", ChineseScheme.SHUANGPIN.stored).commit()
-        preference("input.shuangpin_preedit_mode", "quanpin")
+        settingsPreferences().edit().putBoolean("appearance.tsf_preedit_shuangpin_quanpin", true).commit()
         preference("appearance.field_preedit_style", "pinyin")
     }
 
@@ -105,9 +105,11 @@ class LeavingLeftoversTest {
     }
 
     @Test
-    fun aFieldShowingShuangpinKeysIsLeftWithThemWhateverTheBarShows() {
+    fun aFieldIsLeftWithTheFormItShowsWhateverTheBarShows() {
         shuangpinShowingFullPinyin()
         preference("appearance.field_preedit_style", "raw")
+        assertEquals("前nihao" to "前nihao", leftAfterHiding { type("nihc") })
+        settingsPreferences().edit().putBoolean("appearance.tsf_preedit_shuangpin_quanpin", false).commit()
         assertEquals("前nihc" to "前nihc", leftAfterHiding { type("nihc") })
     }
 

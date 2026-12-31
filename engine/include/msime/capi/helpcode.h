@@ -16,6 +16,7 @@ const char *msime_shuangpin_layout_error(MsimeSession *session, int index);
 const char *msime_shuangpin_layout_template(MsimeSession *session, int scheme_index);
 
 const char *msime_preedit_full(MsimeSession *session);
+const char *msime_preedit_split(MsimeSession *session);
 
 // Returns 1 when the session types shuangpin with a layout where `;` is a final.
 int msime_shuangpin_takes_semicolon(MsimeSession *session);

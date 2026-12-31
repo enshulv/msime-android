@@ -706,7 +706,8 @@ class Session:
         for label in labels:
             self._tap_node(self._clear_of_preview(*titles))
             self._nodes = {}
-            self.tap_text(label)
+            self._tap_node(self.scroll_to(*((label,) if isinstance(label, str) else label)))
+            self._nodes = {}
             time.sleep(2)
         wait_for(f"{wanted} stored for {anchor}", lambda: self._stored(storages) == wanted)
         self._expect_stored(anchor, storages, wanted)

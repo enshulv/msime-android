@@ -123,9 +123,9 @@ class SchemeSettingsTest {
     @Test
     fun preeditShowsFullPinyinWhereAsked() {
         val full = { "ni'hao" }
-        assertEquals(Preedit("nihc", "nihc"), choosePreedit("nihc", full, "shuangpin", false))
-        assertEquals(Preedit("nihc", "ni'hao"), choosePreedit("nihc", full, "shuangpin", true))
-        assertEquals(Preedit("ni'hao", "ni'hao"), choosePreedit("nihc", full, "quanpin", false))
+        assertEquals(Preedit("nihc", "nihc"), choosePreedit("nihc", full, false, false))
+        assertEquals(Preedit("nihc", "ni'hao"), choosePreedit("nihc", full, false, true))
+        assertEquals(Preedit("ni'hao", "nihc"), choosePreedit("nihc", full, true, false))
     }
 
     @Test

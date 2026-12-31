@@ -23,7 +23,6 @@
     <string name="need_punctuation_follow">%1$s选「跟随中英文」时可用</string>
     <string name="need_scheme_shuangpin">%1$s选「双拼」时可用</string>
     <string name="need_scheme_wubi">%1$s选「五笔」时可用</string>
-    <string name="need_preedit_shuangpin">%1$s选「全拼」时预编辑条已经显示全拼</string>
     <string name="need_learning_mode">调频方式全部是「关闭」时不起作用，先打开一种</string>
     <string name="need_linear_mode">任一调频方式选「线性」时可用</string>
     <string name="need_paging_brackets">方括号现在是翻页键，以词定字用不了「[ 和 ]」。关掉%1$s后可用</string>

@@ -150,7 +150,7 @@ class KeyboardPreview(context: Context, attrs: AttributeSet?) :
 
     private fun sample(settings: SettingsStore, chip: PreeditChip, candidates: CandidateView) {
         val spelling = resources.getString(R.string.keyboard_preview_spelling)
-        val label = PreeditStyle.read(settings).label(MsimeEngine.MODE_CHINESE, spelling)
+        val label = PreeditStyle.read(settings).label(MsimeEngine.MODE_CHINESE, spelling.replace("'", ""), spelling)
         chip.setText(label)
         chip.visibility = if (label == null) GONE else VISIBLE
         val words = resources.getStringArray(R.array.keyboard_preview_candidates)

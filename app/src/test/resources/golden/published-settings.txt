@@ -61,7 +61,7 @@ android.voice_start_vibration true
 appearance.cand_text_color auto
 appearance.candidate_ai_badge_style robot robot,whale
 appearance.candidate_window_preedit_full_pinyin true
-appearance.candidate_window_preedit_style pinyin pinyin,empty
+appearance.candidate_window_preedit_style pinyin pinyin,empty,raw
 appearance.english_font 
 appearance.field_preedit_style pinyin raw,pinyin,empty
 appearance.first_candidate_background false
@@ -71,6 +71,7 @@ appearance.font_size 20
 appearance.settings_traditional false
 appearance.theme_mode system system,light,dark
 appearance.theme_settings follow follow,light,dark
+appearance.tsf_preedit_shuangpin_quanpin false
 association.context_candidate_rerank false
 association.prefix_completion_min_chars 4
 association.sentence_neural_keyboard true
@@ -155,7 +156,6 @@ input.quanpin_quote_selects_third false
 input.second_third_ctrl false
 input.second_third_semicolon_quote false
 input.second_third_shift false
-input.shuangpin_preedit_mode shuangpin shuangpin,quanpin
 input.smart_punctuation true
 input.smart_punctuation_direct_letter false
 input.smart_punctuation_space_to_english false

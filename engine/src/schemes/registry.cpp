@@ -60,9 +60,14 @@ Scheme &SchemeSet::of(InputScheme scheme) const {
 }
 
 std::string SchemeSet::preedit(const SessionOptions &options, const CompositionView &composition,
-                               const HelpcodeSplit &split, bool full_pinyin) const {
+                               const HelpcodeSplit &split, PreeditForm form) const {
     const Scheme &scheme = of(options.scheme);
-    return full_pinyin ? scheme.full_preedit(composition, split, options) : scheme.preedit(composition, split);
+    switch (form) {
+    case PreeditForm::SplitKeys: return scheme.split_preedit(composition, split);
+    case PreeditForm::FullPinyin: return scheme.full_preedit(composition, split, options);
+    case PreeditForm::Keys: break;
+    }
+    return scheme.preedit(composition, split);
 }
 
 void SchemeSet::replace(InputScheme slot, std::unique_ptr<Scheme> scheme) {

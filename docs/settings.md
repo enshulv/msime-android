@@ -120,8 +120,8 @@
 | `android.voice_start_vibration` | 开 |  | 开始录音时震动 | [voice](features/voice.md) |
 | `appearance.cand_text_color` | auto |  | 候选文字颜色 | [android-shell](features/android-shell.md) |
 | `appearance.candidate_ai_badge_style` | robot | robot, whale | AI 候选徽标 | [cloud-and-ai](features/cloud-and-ai.md) |
-| `appearance.candidate_window_preedit_shuangpin_quanpin` | 开 |  | 候选条显示全拼 | [android-shell](features/android-shell.md) |
-| `appearance.candidate_window_preedit_style` | pinyin | pinyin, empty | 候选条上的拼音 | [android-shell](features/android-shell.md) |
+| `appearance.candidate_window_preedit_shuangpin_quanpin` | 开 |  | 候选栏双拼显示全拼 | [android-shell](features/android-shell.md) |
+| `appearance.candidate_window_preedit_style` | pinyin | pinyin, empty, raw | 候选栏预编辑 | [android-shell](features/android-shell.md) |
 | `appearance.english_font` | 空 |  | 英文字体 | [android-shell](features/android-shell.md) |
 | `appearance.first_candidate_background` | 关 |  | 选中候选底色 | [android-shell](features/android-shell.md) |
 | `appearance.first_candidate_text_color` | auto |  | 选中候选文字颜色 | [android-shell](features/android-shell.md) |
@@ -130,7 +130,8 @@
 | `appearance.settings_traditional` | 关 |  | 设置页繁体显示 | [updates-and-help](features/updates-and-help.md) |
 | `appearance.theme_mode` | system | system, light, dark | 主题模式 | [android-shell](features/android-shell.md) |
 | `appearance.theme_settings` | follow | follow, light, dark | 设置页深浅色 | [android-shell](features/android-shell.md) |
-| `appearance.tsf_preedit_style` | pinyin | raw, pinyin, empty | 输入框里的拼音 | [android-shell](features/android-shell.md) |
+| `appearance.tsf_preedit_shuangpin_quanpin` | 关 |  | 输入框双拼显示全拼 | [android-shell](features/android-shell.md) |
+| `appearance.tsf_preedit_style` | pinyin | raw, pinyin, empty | 输入框预编辑 | [android-shell](features/android-shell.md) |
 | `association.context_candidate_rerank` | 关 |  | 按前文重排候选 | [quanpin](features/quanpin.md) |
 | `association.prefix_completion` | 开 |  | 长词补全 | [quanpin](features/quanpin.md) |
 | `association.prefix_completion_min_chars` | 4 | 3 到 8 | 长词补全起始字数 | [quanpin](features/quanpin.md) |
@@ -214,7 +215,6 @@
 | `input.second_third_ctrl` | 关 |  | Ctrl 选二三候选 | [quanpin](features/quanpin.md) |
 | `input.second_third_semicolon_quote` | 关 |  | 分号与单引号选二三候选 | [quanpin](features/quanpin.md) |
 | `input.second_third_shift` | 关 |  | Shift 选二三候选 | [quanpin](features/quanpin.md) |
-| `input.shuangpin_preedit_mode` | shuangpin | shuangpin, quanpin | 双拼拼写显示 | [android-shell](features/android-shell.md) |
 | `input.shuangpin_schema` | xiaohe | xiaohe, ziranma, shoudao, microsoft, sogou, ziguang, zhinengabc, guobiao, pinyinjiajia | 双拼方案 | [shuangpin](features/shuangpin.md) |
 | `input.smart_punctuation` | 开 |  | 智能标点 | [punctuation](features/punctuation.md) |
 | `input.smart_punctuation_direct_digit` | 开 |  | 数字后直出英文标点 | [punctuation](features/punctuation.md) |

@@ -904,14 +904,15 @@ object SettingKeys {
     }
 
     object AppearanceCandidateWindowPreeditStyle :
-        ChoiceSetting("appearance.candidate_window_preedit_style", "pinyin", listOf("pinyin", "empty")) {
+        ChoiceSetting("appearance.candidate_window_preedit_style", "pinyin", listOf("pinyin", "empty", "raw")) {
         const val KEY = "appearance.candidate_window_preedit_style"
         const val STORAGE = "appearance.candidate_window_preedit_style"
         const val DEFAULT = "pinyin"
         val VALUES =
             listOf(
                 "pinyin",
-                "empty"
+                "empty",
+                "raw"
             )
         fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
     }
@@ -979,6 +980,13 @@ object SettingKeys {
                 "dark"
             )
         fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
+    }
+
+    object AppearanceTsfPreeditShuangpinQuanpin : BooleanSetting("appearance.tsf_preedit_shuangpin_quanpin", false) {
+        const val KEY = "appearance.tsf_preedit_shuangpin_quanpin"
+        const val STORAGE = "appearance.tsf_preedit_shuangpin_quanpin"
+        const val MIGRATED_FROM = "input.shuangpin_preedit_mode"
+        const val DEFAULT = false
     }
 
     object AppearanceTsfPreeditStyle :
@@ -1646,19 +1654,6 @@ object SettingKeys {
         const val KEY = "input.second_third_shift"
         const val STORAGE = "input.second_third_shift"
         const val DEFAULT = false
-    }
-
-    object InputShuangpinPreeditMode :
-        ChoiceSetting("input.shuangpin_preedit_mode", "shuangpin", listOf("shuangpin", "quanpin")) {
-        const val KEY = "input.shuangpin_preedit_mode"
-        const val STORAGE = "input.shuangpin_preedit_mode"
-        const val DEFAULT = "shuangpin"
-        val VALUES =
-            listOf(
-                "shuangpin",
-                "quanpin"
-            )
-        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
     }
 
     object InputShuangpinSchema : IntSetting("shuangpin_scheme", 0) {

@@ -7,6 +7,7 @@
 #include "msime/types/grid_reading.h"
 #include "msime/types/helpcode_split.h"
 #include "msime/types/key_result.h"
+#include "msime/types/preedit_form.h"
 #include "msime/types/reading.h"
 #include "msime/types/space_action.h"
 #include "msime/utf8.h"
@@ -39,6 +40,9 @@ class Scheme {
         return composition.keys;
     }
     virtual HelpcodeSplit helpcode(const Query &) const { return {}; }
+    virtual std::string split_preedit(const CompositionView &composition, const HelpcodeSplit &split) const {
+        return preedit(composition, split);
+    }
     virtual std::string full_preedit(const CompositionView &composition, const HelpcodeSplit &split,
                                      const SessionOptions &) const {
         return preedit(composition, split);
@@ -98,7 +102,7 @@ class SchemeSet {
   public:
     Scheme &of(InputScheme scheme) const;
     std::string preedit(const SessionOptions &options, const CompositionView &composition, const HelpcodeSplit &split,
-                        bool full_pinyin) const;
+                        PreeditForm form) const;
     void replace(InputScheme slot, std::unique_ptr<Scheme> scheme);
 
   private:
