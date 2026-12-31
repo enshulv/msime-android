@@ -132,8 +132,7 @@ class ServiceWiringContrastTest {
     fun everyKeyOnAnIdleJapaneseKeyboard() = check(
         JAPANESE,
         keyTable {
-            press(KeyAction.Language, KeyboardLayouts.ACTION_LONG_PRESS)
-            choose("日文")
+            pickLanguage("日文")
         }
     )
 
@@ -408,7 +407,7 @@ class ServiceWiringContrastTest {
             "Language tap: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=1 p" +
                 "opup= panelText=工具,最近使用,表情,颜文字 edits=",
             "Language long: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 " +
-                "popup=中文,日文,英文,切换输入法 panelText=工具,最近使用,表情,颜文字 edits=",
+                "popup= panelText=工具,最近使用,表情,颜文字 edits=",
             "Language left: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=1 " +
                 "popup= panelText=工具,最近使用,表情,颜文字 edits=",
             "Language right: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=1" +
@@ -600,7 +599,7 @@ class ServiceWiringContrastTest {
             "Language tap: screen=ni raw= shown=toolbar+keys layout=qwerty shift=false lang=1" +
                 " popup= panelText=工具,最近使用,表情,颜文字 edits=",
             "Language long: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=false la" +
-                "ng=0 popup=中文,日文,英文,切换输入法 panelText=工具,最近使用,表情,颜文字 edits=",
+                "ng=0 popup= panelText=工具,最近使用,表情,颜文字 edits=",
             "Language left: screen=ni raw= shown=toolbar+keys layout=qwerty shift=false lang=" +
                 "1 popup= panelText=工具,最近使用,表情,颜文字 edits=",
             "Language right: screen=ni raw= shown=toolbar+keys layout=qwerty shift=false lang" +
@@ -792,7 +791,7 @@ class ServiceWiringContrastTest {
             "Language tap: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=1 p" +
                 "opup= panelText=工具,最近使用,表情,颜文字 edits=",
             "Language long: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2 " +
-                "popup=中文,日文,英文,切换输入法 panelText=工具,最近使用,表情,颜文字 edits=",
+                "popup= panelText=工具,最近使用,表情,颜文字 edits=",
             "Language left: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=1 " +
                 "popup= panelText=工具,最近使用,表情,颜文字 edits=",
             "Language right: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=1" +

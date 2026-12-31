@@ -90,8 +90,7 @@ class SpaceNameServiceTest {
     @Test
     fun japaneseIsOnlySpoken() {
         val harness = typing(2)
-        harness.press(KeyAction.Language, KeyboardLayouts.ACTION_LONG_PRESS)
-        harness.choose("日文")
+        harness.pickLanguage("日文")
         assertBlankSpaceIsSpoken("日本語", harness)
     }
 

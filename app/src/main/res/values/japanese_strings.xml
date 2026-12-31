@@ -4,6 +4,7 @@
     <string name="language_chinese">中文</string>
     <string name="language_japanese">日文</string>
     <string name="language_english">英文</string>
-    <string name="language_other_keyboard">切换输入法</string>
+    <string name="language_picker_title">切换输入法</string>
+    <string name="language_other_keyboard">其他输入法</string>
     <string name="japanese_symbol_page">日语标点</string>
 </resources>

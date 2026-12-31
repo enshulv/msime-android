@@ -193,36 +193,6 @@ class JapaneseServiceTest {
     }
 
     @Test
-    fun holdingTheLanguageKeyPicksOneOfTheThreeLanguages() {
-        val keyboard = ServiceHarness()
-        keyboard.type("ni")
-
-        keyboard.press(KeyAction.Language, KeyboardLayouts.ACTION_LONG_PRESS)
-
-        val names = listOf(
-            R.string.language_chinese,
-            R.string.language_japanese,
-            R.string.language_english,
-            R.string.language_other_keyboard
-        ).map(application::getString)
-        assertEquals(names, keyboard.menu())
-        keyboard.choose(application.getString(R.string.language_japanese))
-        assertEquals(MsimeEngine.MODE_JAPANESE, keyboard.languageMode)
-        assertFalse(keyboard.engine.composing())
-        assertEquals("日", keyboard.keyboardView.languageBadge)
-
-        keyboard.press(KeyAction.Language, KeyboardLayouts.ACTION_LONG_PRESS)
-        keyboard.choose(application.getString(R.string.language_english))
-        assertEquals(MsimeEngine.MODE_ENGLISH, keyboard.languageMode)
-        assertEquals("En", keyboard.keyboardView.languageBadge)
-
-        keyboard.press(KeyAction.Language, KeyboardLayouts.ACTION_LONG_PRESS)
-        keyboard.choose(application.getString(R.string.language_chinese))
-        assertEquals(MsimeEngine.MODE_CHINESE, keyboard.languageMode)
-        assertEquals("中", keyboard.keyboardView.languageBadge)
-    }
-
-    @Test
     fun theLanguageKeyNamesTheLanguageItSwitchedTo() {
         val keyboard = japanese()
         assertEquals("日", keyboard.keyboardView.languageBadge)

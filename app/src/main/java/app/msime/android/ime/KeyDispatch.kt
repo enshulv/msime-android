@@ -38,7 +38,6 @@ class KeyDispatch(
 ) : KeyboardView.Listener,
     CandidateView.Listener,
     ExpandedCandidateView.Listener {
-    private val menus = KeyMenus({ screen.popup }, { screen.keyboard })
     private val hints by lazy { HomeHints(service) }
 
     private var holdingSpace = false
@@ -270,7 +269,7 @@ class KeyDispatch(
         event?.let(input::hardwareKey)
         if (event != null && (panels.key(event) || features.key(event))) return hardware.claimedElsewhere()
         val back = keyCode == KeyEvent.KEYCODE_BACK
-        val closedMenu = screen.popup?.dismissMenu() == true
+        val closedMenu = screen.picker.dismiss() || screen.popup?.dismissMenu() == true
         val closedLayer = closedMenu || chrome.toolbar.closeEditor() || chrome.adjust.cancel()
         if (back && (closedLayer || hardware.dismissLayer())) return true
         return if (event != null && hardware.keyDown(event)) true else null
@@ -297,23 +296,12 @@ class KeyDispatch(
 
     private fun holdFunction(key: KeyboardLayouts.Key): (() -> Unit)? = when (val pressed = key.action) {
         KeyAction.Space -> features::holdSpace
-
         KeyAction.Punctuation('.') -> ({})
-
         KeyAction.Enter -> ({ screen.openPanel(PanelTab.EMOJI) })
-
-        KeyAction.Language -> (
-            {
-                menus.languages(languageMenu(service) { toggleLanguage { languages.choose(it) } })
-            }
-            )
-
+        KeyAction.Language -> ({ screen.picker.show(languages.mode) { toggleLanguage { languages.choose(it) } } })
         KeyAction.Digit('1') -> ({ screen.openPanel(PanelTab.SYMBOL) })
-
         is KeyAction.Letter -> ({ input.literal(pressed.char.toString().uppercase(Locale.getDefault())) })
-
         KeyAction.Delete, KeyAction.Retype -> ({})
-
         else -> null
     }
 
