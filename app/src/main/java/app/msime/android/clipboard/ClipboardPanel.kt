@@ -276,7 +276,12 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
             view.isSelected = chosen
             view.setTextColor(if (chosen) colorKeyText else colorHint)
             view.typeface = if (chosen) medium else regular
-            view.background = if (chosen) pill(colorEntry, 17f) else null
+            val inset = dp((TOUCH - 34) / 2f)
+            view.background = if (chosen) {
+                android.graphics.drawable.InsetDrawable(pill(colorEntry, 17f), 0, inset, 0, inset)
+            } else {
+                null
+            }
             view.setPadding(dp(SEGMENT_SIDE), 0, dp(SEGMENT_SIDE), 0)
         }
     }
@@ -331,9 +336,10 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
         return row
     }
 
-    private fun face(pinned: Boolean, selected: Boolean): Drawable = pill(if (pinned) colorPinned else colorCard, 16f).apply {
-        if (selected) setStroke(dp(2f), colorAccent)
-    }
+    private fun face(pinned: Boolean, selected: Boolean): Drawable =
+        pill(if (pinned) colorPinned else colorCard, 16f).apply {
+            if (selected) setStroke(dp(2f), colorAccent)
+        }
 
     private fun cardPlace() = LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         .apply { setMargins(dp(2f), dp(4f), dp(2f), dp(4f)) }

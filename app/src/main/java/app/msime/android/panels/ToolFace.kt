@@ -24,6 +24,10 @@ sealed interface ToolIcon {
 data class ToolFace(val icon: ToolIcon, val state: Int? = null)
 
 fun ToolbarTool.face(states: ToolStates): ToolFace = when (this) {
+    ToolbarTool.TRANSLATE -> image(R.drawable.ic_design_translate)
+
+    ToolbarTool.SKIN -> image(R.drawable.ic_design_palette)
+
     ToolbarTool.SETTINGS -> image(R.drawable.ic_settings)
 
     ToolbarTool.TRAD -> if (states.traditional) {

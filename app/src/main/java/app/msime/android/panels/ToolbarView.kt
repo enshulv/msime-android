@@ -108,17 +108,15 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
     fun pin(button: ImageButton?) {
         if (button === pinned) return
         pinned = button
-        if (button == null) return
-        button.scaleType = ImageView.ScaleType.CENTER
+        button?.scaleType = ImageView.ScaleType.CENTER
         arrange()
     }
 
     fun flag(button: ImageButton?) {
         if (button === flagged) return
         flagged = button
-        if (button == null) return
-        button.scaleType = ImageView.ScaleType.CENTER
-        button.editsOnLongPress()
+        button?.scaleType = ImageView.ScaleType.CENTER
+        button?.editsOnLongPress()
         arrange()
     }
 
@@ -182,7 +180,15 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         if (childCount > 0) {
             val x = cells.center(0)
             val y = height / 2f
-            canvas.drawRoundRect(x - emojiHalf, y - emojiHalf, x + emojiHalf, y + emojiHalf, emojiHalf, emojiHalf, emojiPaint)
+            canvas.drawRoundRect(
+                x - emojiHalf,
+                y - emojiHalf,
+                x + emojiHalf,
+                y + emojiHalf,
+                emojiHalf,
+                emojiHalf,
+                emojiPaint
+            )
         }
         for (slot in 1 until childCount) {
             if (!getChildAt(slot).isSelected) continue
@@ -192,7 +198,7 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         }
         val leading = childCount - trailingCount()
         if (leading > 0 && leading < childCount) {
-            val x = (cells.center(leading - 1) + cells.center(leading)) / 2f
+            val x = cells.separator()
             val halfH = Ui.dp(context, SEPARATOR_HEIGHT_DP) / 2f
             val y = height / 2f
             canvas.drawLine(x, y - halfH, x, y + halfH, separatorPaint)

@@ -43,7 +43,8 @@ class ToolbarStateServiceTest {
 
     private fun ServiceHarness.icon(name: String) = (button(name).drawable as ToolDrawable).icon
 
-    private fun store(tools: String) = settingsPreferences().edit().putString("android.toolbar_tools", tools).commit()
+    private fun store(tools: String) =
+        settingsPreferences().edit().putString(SettingKeys.AndroidToolbarItems.STORAGE, tools).commit()
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
@@ -136,6 +137,7 @@ class ToolbarStateServiceTest {
 
     @Test
     fun theFunctionMenuDrawsTheSameFacesAndSwitchesThemWithoutAPopUp() {
+        store("trad")
         val harness = ServiceHarness()
         harness.openMenuPanel()
         fun tile(title: String) =

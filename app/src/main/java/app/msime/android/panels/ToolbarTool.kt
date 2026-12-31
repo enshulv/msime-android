@@ -20,7 +20,9 @@ enum class ToolbarTool(val id: String, val title: Int) {
     HIDE("hide", R.string.tool_hide),
     AI("ai", R.string.tool_ai),
     KEYBOARD("keyboard", R.string.tool_keyboards),
-    RESIZE("resize", R.string.tool_resize);
+    RESIZE("resize", R.string.tool_resize),
+    TRANSLATE("translate", R.string.tool_translate),
+    SKIN("skin", R.string.design_page_skin);
 
     companion object {
         fun of(id: String): ToolbarTool? = entries.firstOrNull { it.id == id }

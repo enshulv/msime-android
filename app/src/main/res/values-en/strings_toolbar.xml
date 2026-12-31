@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tool_menu">Menu</string>
+    <string name="tool_translate">Translation</string>
     <string name="tool_settings">Settings</string>
     <string name="tool_traditional">Simplified / Traditional</string>
     <string name="tool_clipboard">Clipboard</string>
