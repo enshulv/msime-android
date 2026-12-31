@@ -27,31 +27,6 @@ object Fonts {
 
     fun medium(context: Context): Typeface = typeface(context, R.font.noto_sans_sc_medium, Typeface.DEFAULT_BOLD)
 
-    fun keys(context: Context, medium: Boolean): Typeface {
-        val chinese = ThemeManager.prefs(context).read(SettingKeys.AppearanceFont) ?: SettingKeys.AppearanceFont.DEFAULT
-        val latin = ThemeManager.prefs(context).read(SettingKeys.AppearanceEnglishFont).orEmpty()
-        val usual = chinese == SettingKeys.AppearanceFont.DEFAULT && latin.isEmpty()
-        if (!usual || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            return if (medium) medium(context) else regular(context)
-        }
-        return built.getOrPut("keys|$medium") {
-            lettered(
-                context,
-                if (medium) R.font.figtree_medium else R.font.figtree_regular,
-                if (medium) R.font.noto_sans_sc_medium else R.font.noto_sans_sc_regular
-            )
-        }
-    }
-
-    @RequiresApi(Build.VERSION_CODES.Q)
-    private fun lettered(context: Context, letters: Int, rest: Int): Typeface {
-        fun family(resource: Int) = FontFamily.Builder(Font.Builder(context.resources, resource).build()).build()
-        return Typeface.CustomFallbackBuilder(family(letters))
-            .addCustomFallback(family(rest))
-            .setSystemFallback(FALLBACK)
-            .build()
-    }
-
     private fun typeface(context: Context, builtInResource: Int, system: Typeface): Typeface {
         val preferences = ThemeManager.prefs(context)
         val chinese = preferences.read(SettingKeys.AppearanceFont)

@@ -324,7 +324,7 @@ object ThemeManager {
         keyboardSkin(context)?.monospaced == true ->
             Typeface.create(Typeface.MONOSPACE, if (medium) Typeface.BOLD else Typeface.NORMAL)
 
-        else -> Fonts.keys(context, medium)
+        else -> if (medium) Fonts.medium(context) else Fonts.regular(context)
     }
 
     @Suppress("RestrictedApi")

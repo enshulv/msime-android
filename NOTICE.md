@@ -169,7 +169,6 @@ LGPL-2.1 全文在 `licenses/LGPL-2.1.txt`，Apache-2.0 全文在 `licenses/Apac
 - `symbol_codes.tsv`：符号编码，来源见上面「快捷模式的数据表」。
 - `sensitive_words.txt`：本项目编写。
 - `noto_sans_sc_regular.ttf`、`noto_sans_sc_medium.ttf`：Noto Sans SC 子集，OFL-1.1（`licenses/OFL-1.1.txt`）。
-- `figtree_regular.ttf`、`figtree_medium.ttf`：Figtree 的西文子集，OFL-1.1（`licenses/OFL-1.1.txt`）。
 - `sc.lm` 与校验和 `sc.lm.sha256`：见下面「整句语言模型」。
 
 ### 日语词典数据
@@ -329,7 +328,6 @@ THE SOFTWARE.
 ### 字体与图标
 
 - **Noto Sans SC**：SIL Open Font License 1.1（Google / Adobe）。
-- **Figtree**：SIL Open Font License 1.1，Copyright 2022 The Figtree Project Authors（https://github.com/erikdkennedy/figtree）。随包的是按键用的西文子集，不单独出售。来源 google/fonts 提交 `979fa3c1cbe8271f2e435dc57a78d35e46944159` 的 `ofl/figtree`。
 - **Material Icons**：Apache License 2.0（Google）。界面图标在 `app/src/main/res/drawable/`，按路径坐标与上游图标比对后分三类。
   - 图形照原样（括号里是上游图标名）：`ic_clipboard`（content_paste）、`ic_close`、`ic_consent_needed`（error）、`ic_material_arrow_forward`、`ic_material_backspace`（Material Symbols 的 backspace 描边版）、`ic_material_shift`（Material Symbols 的 shift）、`ic_material_shift_on`（shift 实心版）、`ic_material_shift_lock`（shift_lock 实心版）、`ic_material_chevron_left`、`ic_material_chevron_right`、`ic_material_expand_more`（keyboard_arrow_down）、`ic_material_keyboard_return`、`ic_material_language`、`ic_material_mood`、`ic_material_search`、`ic_mic`、`ic_tool_dictionary`（menu_book）、`ic_tool_edit`、`ic_tool_handwriting`（brush）、`ic_tool_hide`（keyboard_hide）、`ic_tool_keyboard`、`ic_tool_one_handed`（pan_tool）、`ic_tool_one_handed_exit`（open_in_full）、`ic_tool_symbols`（emoji_symbols）。
   - 改过：`ic_tool_resize`（height 上下各加一条横线）、`ic_tool_one_handed_off`（pan_tool 改为描边轮廓并缩到九成）。

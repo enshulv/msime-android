@@ -128,18 +128,6 @@ source = "https://github.com/BYVoid/OpenCC 提交 025f371dc76b598d77384fbdab90c9
 license = "Apache-2.0"
 
 [[asset]]
-path = "app/src/main/res/font/figtree_medium.ttf"
-sha256 = "7f643223a5327a8779165cd5826e50d4690a7c0a5a89f8d8821df7d447c88a30"
-source = "google/fonts 提交 979fa3c1cbe8271f2e435dc57a78d35e46944159 的 ofl/figtree/Figtree[wght].ttf（SHA256 26ad3db9b31ff7dde67a91ff515d022d2f495cd506590699cf264f0bfe6fb714），取 500 字重，只留 ASCII 与 Latin-1"
-license = "OFL-1.1"
-
-[[asset]]
-path = "app/src/main/res/font/figtree_regular.ttf"
-sha256 = "cd7fff975ce4d9f51bcb175b8bf0de8c5653f2ea8d47be847e85e88c752fb3f4"
-source = "google/fonts 提交 979fa3c1cbe8271f2e435dc57a78d35e46944159 的 ofl/figtree/Figtree[wght].ttf（SHA256 26ad3db9b31ff7dde67a91ff515d022d2f495cd506590699cf264f0bfe6fb714），取 400 字重，只留 ASCII 与 Latin-1"
-license = "OFL-1.1"
-
-[[asset]]
 path = "app/src/main/res/font/noto_sans_sc_medium.ttf"
 sha256 = "3706a1ebea5b032863c34bbbfefe13350da2fd6158d1e2d2bb115df594703627"
 source = "NOTICE.md 与 tools/subset_font.py：Google Fonts 的 Noto Sans SC 子集"
