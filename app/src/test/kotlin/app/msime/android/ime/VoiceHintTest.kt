@@ -19,7 +19,6 @@ import app.msime.android.services.voice.FakeRecorder
 import app.msime.android.services.voice.FakeScheduler
 import app.msime.android.settings.AsrProvider
 import app.msime.android.settings.SettingKeys
-import app.msime.android.settings.SettingPage
 import app.msime.android.settings.SettingsActivity
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.VoiceSettings
@@ -125,7 +124,7 @@ class VoiceHintTest {
         tap("去开启")
         val opened = started()
         assertEquals(SettingsActivity::class.java.name, opened.component?.className)
-        assertEquals(SettingPage.VOICE.name, opened.getStringExtra(SettingsActivity.EXTRA_PAGE))
+        assertEquals("voice", opened.getStringExtra(SettingsActivity.EXTRA_DESIGN_PAGE))
         assertFalse("语音输入还没开启" in said())
     }
 
@@ -212,7 +211,7 @@ class VoiceHintTest {
         assertTrue(recorder.captures.isEmpty())
         tap("下载模型")
         val opened = started()
-        assertEquals(SettingPage.VOICE.name, opened.getStringExtra(SettingsActivity.EXTRA_PAGE))
+        assertEquals("voice", opened.getStringExtra(SettingsActivity.EXTRA_DESIGN_PAGE))
         assertTrue(opened.getBooleanExtra(SettingsActivity.EXTRA_VOICE_DOWNLOAD, false))
     }
 

@@ -23,6 +23,7 @@ import app.msime.android.neural.NEURAL_MODEL
 import app.msime.android.neural.NEURAL_MODEL_FILE
 import app.msime.android.settings.SecretKeys
 import app.msime.android.settings.SettingCatalog
+import app.msime.android.settings.SettingFacts
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingNeeds
 import app.msime.android.settings.SettingPage
@@ -194,118 +195,248 @@ class SettingNeedsTest {
             Case(trigger, unranked, "关闭", unranked + (wubiRanking to 1))
         )
         val polish = SettingKeys.VoiceInputPolishEndpoint.KEY
+        val polishing = on(SettingKeys.VoiceInputPolishText.KEY)
         val addresses = listOf(
             Case(
                 SettingKeys.VoiceInputPolishThinking.KEY,
-                mapOf(polish to "api.openai.com/v1/chat/completions"),
+                mapOf(polishing, polish to "api.openai.com/v1/chat/completions"),
                 "DeepSeek",
-                mapOf(polish to "api.deepseek.com/chat/completions")
+                mapOf(polishing, polish to "api.deepseek.com/chat/completions")
             )
         )
         val grouped = codeHint + commentedHelpcodes + paged + unlearned + addresses + skinned + mixed
-        return grouped + overridden + triggers + midTriggers + wubi + muted + fifthCode + listOf(
-            Case(SettingKeys.AndroidKeyBorderStroke.KEY, mapOf(off(border)), "按键边框", mapOf(on(border))),
-            Case(vibration, emptyMap(), "按键震动时长", mapOf(SettingKeys.AndroidVibrateMs.KEY to 20)),
-            Case(vibration, emptyMap(), "长按震动时长", mapOf(SettingKeys.AndroidVibrateLongMs.KEY to 20)),
-            Case("voice_input.asr_token_groq", emptyMap(), "识别服务商", mapOf(provider to "groq"), hidden = true),
-            Case(SecretKeys.VoiceInputAsrAppKey.KEY, emptyMap(), "识别服务商", mapOf(provider to "doubao"), hidden = true),
-            Case(
-                "voice_input.polish_token_groq",
-                mapOf(SettingKeys.VoiceInputPolishProvider.KEY to "groq"),
-                "文本润色",
-                mapOf(on(SettingKeys.VoiceInputPolishText.KEY), SettingKeys.VoiceInputPolishProvider.KEY to "groq"),
-                hidden = true
-            ),
-            Case(language, emptyMap(), "自动判断语言", mapOf(provider to "openai")),
-            Case(language, mapOf(provider to "siliconflow"), "自动判断语言", mapOf(provider to "groq")),
-            Case(language, mapOf(provider to "doubao"), "自动判断语言", mapOf(provider to "zhipu")),
-            Case(
-                language,
-                mapOf(SettingKeys.VoiceInputLocalAsrModel.KEY to "x-asr-zh-en-offline"),
-                "自动判断语言",
-                mapOf(provider to "custom")
-            ),
-            Case(SettingKeys.VoiceInputAsrModel.KEY, emptyMap(), "整段上传", mapOf(provider to "openai")),
-            Case(SettingKeys.VoiceInputAsrModel.KEY, mapOf(provider to "doubao"), "整段上传", mapOf(provider to "minimax")),
-            Case(
-                SettingKeys.VoiceInputPolishThinking.KEY,
-                mapOf(SettingKeys.VoiceInputPolishEndpoint.KEY to "https://deepseek.com.example.org/v1"),
-                "DeepSeek",
-                mapOf(SettingKeys.VoiceInputPolishEndpoint.KEY to "https://api.deepseek.com/v1")
-            ),
-            Case(preedit, emptyMap(), "双拼", mapOf(scheme to SHUANGPIN)),
-            Case(
-                preedit,
-                mapOf(scheme to SHUANGPIN, SettingKeys.InputShuangpinPreeditMode.KEY to "quanpin"),
-                "已经显示全拼",
-                mapOf(scheme to SHUANGPIN)
-            ),
-            Case(SettingKeys.UtilityJianpinMode.KEY, emptyMap(), "双拼", mapOf(scheme to SHUANGPIN)),
-            Case(SettingKeys.KeybindingsCommitPinyinShiftEnter.KEY, emptyMap(), "双拼", mapOf(scheme to SHUANGPIN)),
-            Case(SettingKeys.AssociationSentenceNeuralKeyboard.KEY, emptyMap(), "词典与模型", null),
-            Case(SettingKeys.AssociationContextCandidateRerank.KEY, emptyMap(), "词典与模型", null),
-            Case(slash, emptyMap(), "双拼直接辅助码", mapOf(on(direct), on(uppercase))),
-            Case(slash, mapOf(on(direct)), "至少留一个", mapOf(on(direct), on(uppercase))),
-            Case(uppercase, mapOf(on(direct), off(slash), on(uppercase)), "至少留一个", mapOf(on(direct))),
-            Case(SettingKeys.HelpcodeShuangpinDirectHelpcodeEndTrigger.KEY, emptyMap(), "双拼直接辅助码", mapOf(on(direct))),
-            Case(
-                SettingKeys.HelpcodeShuangpinHelpcodeTriggerSemicolon.KEY,
-                s2,
-                "至少留一个",
-                s2 + on(SettingKeys.HelpcodeShuangpinHelpcodeTriggerBacktick.KEY)
-            ),
-            Case(
-                SettingKeys.HelpcodeShuangpinHelpcodeTriggerBacktick.KEY,
-                mapOf(on(direct)),
-                "直接辅助码尾部触发",
-                mapOf(on(direct), on(SettingKeys.HelpcodeShuangpinDirectHelpcodeEndTrigger.KEY))
-            ),
-            Case(
-                SettingKeys.InputEnumerationCommaBackslash.KEY,
-                mapOf(off(SettingKeys.InputEnumerationCommaSlash.KEY)),
-                "至少留一个",
-                emptyMap()
-            ),
-            Case(
-                SettingKeys.InputEnumerationCommaSlash.KEY,
-                mapOf(off(SettingKeys.InputEnumerationCommaBackslash.KEY)),
-                "至少留一个",
-                emptyMap()
-            ),
-            Case(SettingKeys.UtilityDateTimeMenu.KEY, mapOf(off(datesMixed)), "日期时间混入候选", emptyMap()),
-            Case(SettingKeys.InputChineseAsciiSpacingWithinWord.KEY, emptyMap(), "中英文间自动加空格", mapOf(on(spacing))),
-            Case(
-                SettingKeys.AndroidChinesePunctuation.KEY,
-                mapOf(SettingKeys.InputPunctuationLock.KEY to "english"),
-                "标点锁定",
-                emptyMap()
-            ),
-            Case(SettingKeys.InputQuanpinQuoteSelectsThird.KEY, emptyMap(), "分号与单引号选二三候选", mapOf(on(quoting))),
-            Case(
-                SettingKeys.FrequencyAdjustmentTriggerCount.KEY,
-                mapOf(
-                    SettingKeys.FrequencyAdjustmentMode.KEY to 0,
-                    SettingKeys.FrequencyAdjustmentJapaneseMode.KEY to 0
+        return grouped + switchedOn(translations) + chosenServices(provider) + overridden + triggers + midTriggers +
+            wubi +
+            muted +
+            fifthCode +
+            listOf(
+                Case(SettingKeys.AndroidKeyBorderStroke.KEY, mapOf(off(border)), "按键边框", mapOf(on(border))),
+                Case(vibration, emptyMap(), "按键震动时长", mapOf(SettingKeys.AndroidVibrateMs.KEY to 20)),
+                Case(vibration, emptyMap(), "长按震动时长", mapOf(SettingKeys.AndroidVibrateLongMs.KEY to 20)),
+                Case("voice_input.asr_token_groq", emptyMap(), "识别服务商", mapOf(provider to "groq"), hidden = true),
+                Case(
+                    SecretKeys.VoiceInputAsrAppKey.KEY,
+                    emptyMap(),
+                    "识别服务商",
+                    mapOf(provider to "doubao", SettingKeys.VoiceInputDoubaoAuthMode.KEY to "legacy"),
+                    hidden = true
                 ),
-                "关闭",
-                mapOf(
-                    SettingKeys.FrequencyAdjustmentMode.KEY to 0,
-                    SettingKeys.FrequencyAdjustmentJapaneseMode.KEY to 1
+                Case(
+                    SecretKeys.VoiceInputAsrAppKey.KEY,
+                    mapOf(provider to "doubao"),
+                    "豆包鉴权方式",
+                    null,
+                    hidden = true
+                ),
+                Case(
+                    "voice_input.polish_token_groq",
+                    mapOf(SettingKeys.VoiceInputPolishProvider.KEY to "groq"),
+                    "文本润色",
+                    mapOf(on(SettingKeys.VoiceInputPolishText.KEY), SettingKeys.VoiceInputPolishProvider.KEY to "groq"),
+                    hidden = true
+                ),
+                Case(language, emptyMap(), "自动判断语言", mapOf(provider to "openai")),
+                Case(language, mapOf(provider to "siliconflow"), "自动判断语言", mapOf(provider to "groq")),
+                Case(language, mapOf(provider to "doubao"), "自动判断语言", mapOf(provider to "zhipu")),
+                Case(
+                    language,
+                    mapOf(SettingKeys.VoiceInputLocalAsrModel.KEY to "x-asr-zh-en-offline"),
+                    "自动判断语言",
+                    mapOf(provider to "custom")
+                ),
+                Case(SettingKeys.VoiceInputAsrModel.KEY, emptyMap(), "整段上传", mapOf(provider to "openai")),
+                Case(
+                    SettingKeys.VoiceInputAsrModel.KEY,
+                    mapOf(provider to "doubao"),
+                    "整段上传",
+                    mapOf(provider to "minimax")
+                ),
+                Case(
+                    SettingKeys.VoiceInputPolishThinking.KEY,
+                    mapOf(polishing, polish to "https://deepseek.com.example.org/v1"),
+                    "DeepSeek",
+                    mapOf(polishing, polish to "https://api.deepseek.com/v1")
+                ),
+                Case(preedit, emptyMap(), "双拼", mapOf(scheme to SHUANGPIN)),
+                Case(
+                    preedit,
+                    mapOf(scheme to SHUANGPIN, SettingKeys.InputShuangpinPreeditMode.KEY to "quanpin"),
+                    "已经显示全拼",
+                    mapOf(scheme to SHUANGPIN)
+                ),
+                Case(SettingKeys.UtilityJianpinMode.KEY, emptyMap(), "双拼", mapOf(scheme to SHUANGPIN)),
+                Case(SettingKeys.KeybindingsCommitPinyinShiftEnter.KEY, emptyMap(), "双拼", mapOf(scheme to SHUANGPIN)),
+                Case(SettingKeys.AssociationSentenceNeuralKeyboard.KEY, emptyMap(), "词典与模型", null),
+                Case(SettingKeys.AssociationContextCandidateRerank.KEY, emptyMap(), "词典与模型", null),
+                Case(slash, emptyMap(), "双拼直接辅助码", mapOf(on(direct), on(uppercase))),
+                Case(slash, mapOf(on(direct)), "至少留一个", mapOf(on(direct), on(uppercase))),
+                Case(uppercase, mapOf(on(direct), off(slash), on(uppercase)), "至少留一个", mapOf(on(direct))),
+                Case(
+                    SettingKeys.HelpcodeShuangpinDirectHelpcodeEndTrigger.KEY,
+                    emptyMap(),
+                    "双拼直接辅助码",
+                    mapOf(on(direct))
+                ),
+                Case(
+                    SettingKeys.HelpcodeShuangpinHelpcodeTriggerSemicolon.KEY,
+                    s2,
+                    "至少留一个",
+                    s2 + on(SettingKeys.HelpcodeShuangpinHelpcodeTriggerBacktick.KEY)
+                ),
+                Case(
+                    SettingKeys.HelpcodeShuangpinHelpcodeTriggerBacktick.KEY,
+                    mapOf(on(direct)),
+                    "直接辅助码尾部触发",
+                    mapOf(on(direct), on(SettingKeys.HelpcodeShuangpinDirectHelpcodeEndTrigger.KEY))
+                ),
+                Case(
+                    SettingKeys.InputEnumerationCommaBackslash.KEY,
+                    mapOf(off(SettingKeys.InputEnumerationCommaSlash.KEY)),
+                    "至少留一个",
+                    emptyMap()
+                ),
+                Case(
+                    SettingKeys.InputEnumerationCommaSlash.KEY,
+                    mapOf(off(SettingKeys.InputEnumerationCommaBackslash.KEY)),
+                    "至少留一个",
+                    emptyMap()
+                ),
+                Case(SettingKeys.UtilityDateTimeMenu.KEY, mapOf(off(datesMixed)), "日期时间混入候选", emptyMap()),
+                Case(SettingKeys.InputChineseAsciiSpacingWithinWord.KEY, emptyMap(), "中英文间自动加空格", mapOf(on(spacing))),
+                Case(
+                    SettingKeys.AndroidChinesePunctuation.KEY,
+                    mapOf(SettingKeys.InputPunctuationLock.KEY to "english"),
+                    "标点锁定",
+                    emptyMap()
+                ),
+                Case(SettingKeys.InputQuanpinQuoteSelectsThird.KEY, emptyMap(), "分号与单引号选二三候选", mapOf(on(quoting))),
+                Case(
+                    SettingKeys.FrequencyAdjustmentTriggerCount.KEY,
+                    mapOf(
+                        SettingKeys.FrequencyAdjustmentMode.KEY to 0,
+                        SettingKeys.FrequencyAdjustmentJapaneseMode.KEY to 0
+                    ),
+                    "关闭",
+                    mapOf(
+                        SettingKeys.FrequencyAdjustmentMode.KEY to 0,
+                        SettingKeys.FrequencyAdjustmentJapaneseMode.KEY to 1
+                    )
+                ),
+                Case(
+                    SettingKeys.FrequencyAdjustmentLinearStep.KEY,
+                    emptyMap(),
+                    "线性",
+                    mapOf(SettingKeys.FrequencyAdjustmentJapaneseMode.KEY to LINEAR),
+                    hidden = true
+                ),
+                Case(
+                    SettingKeys.GeneralCandidateTranslationPhonetics.KEY,
+                    emptyMap(),
+                    "中文候选译文",
+                    mapOf(on(translations))
+                ),
+                Case(
+                    SettingKeys.GeneralCandidateTranslationPhonetics.KEY,
+                    mapOf(on(translations), SettingKeys.TencentTmtTargetLanguage.KEY to "fr"),
+                    "英语",
+                    mapOf(on(translations))
                 )
+            )
+    }
+
+    private fun switchedOn(translations: String): List<Case> {
+        val english = SettingKeys.GeneralEnglishCandidateTranslations.KEY
+        val assistant = SettingKeys.AiAssistantEnabled.KEY
+        val smart = SettingKeys.InputSmartPunctuation.KEY
+        val polish = SettingKeys.VoiceInputPolishText.KEY
+        return listOf(
+            Triple(SettingKeys.TranslationProvider.KEY, translations, "中文候选译文"),
+            Triple(SettingKeys.GeneralCandidateTranslationShowPos.KEY, translations, "中文候选译文"),
+            Triple(SettingKeys.GeneralCandidateTranslationSingleSense.KEY, translations, "中文候选译文"),
+            Triple(SettingKeys.TranslationEnglishProvider.KEY, english, "英文候选释义"),
+            Triple(SettingKeys.GeneralEnglishCandidateTranslationShowPos.KEY, english, "英文候选释义"),
+            Triple(SettingKeys.GeneralEnglishCandidateTranslationSingleSense.KEY, english, "英文候选释义"),
+            Triple(SettingKeys.AiAssistantCandidatePosition.KEY, assistant, "AI 联想"),
+            Triple(SettingKeys.AiAssistantPromptId.KEY, assistant, "AI 联想"),
+            Triple(SettingKeys.AiAssistantCandidateLimit.KEY, assistant, "AI 联想"),
+            Triple(SettingKeys.AiAssistantThinking.KEY, assistant, "AI 联想"),
+            Triple(SettingKeys.AiAssistantPromptCustom1.KEY, assistant, "AI 联想"),
+            Triple(SettingKeys.AiAssistantJsonMode.KEY, assistant, "AI 联想"),
+            Triple(SettingKeys.InputSmartPunctuationSpaceConvert.KEY, smart, "智能标点"),
+            Triple(SettingKeys.InputSmartPunctuationRepeatToChinese.KEY, smart, "智能标点"),
+            Triple(SettingKeys.InputSmartPunctuationDirectDigit.KEY, smart, "智能标点"),
+            Triple(SettingKeys.InputSmartPunctuationDirectLetter.KEY, smart, "智能标点"),
+            Triple(SettingKeys.InputWordToCharacterKeys.KEY, SettingKeys.InputWordToCharacter.KEY, "以词定字"),
+            Triple(SettingKeys.VoiceInputPolishProvider.KEY, polish, "文本润色"),
+            Triple(SettingKeys.VoiceInputPolishPromptId.KEY, polish, "文本润色"),
+            Triple(SettingKeys.VoiceInputPolishEndpoint.KEY, polish, "文本润色"),
+            Triple(SettingKeys.VoiceInputPolishModel.KEY, polish, "文本润色")
+        ).map { (key, switch, said) -> Case(key, mapOf(off(switch)), said, mapOf(on(switch))) } + listOf(
+            Case(
+                SettingKeys.AiAssistantJsonMode.KEY,
+                mapOf(off(assistant)),
+                "AI 服务",
+                mapOf(SettingKeys.TranslationProvider.KEY to "ai")
             ),
             Case(
-                SettingKeys.FrequencyAdjustmentLinearStep.KEY,
-                emptyMap(),
-                "线性",
-                mapOf(SettingKeys.FrequencyAdjustmentJapaneseMode.KEY to LINEAR),
+                SettingKeys.AiAssistantPromptCustom2.KEY,
+                mapOf(on(assistant)),
+                "AI 提示词槽位",
+                mapOf(on(assistant), SettingKeys.AiAssistantPromptId.KEY to "custom_2"),
                 hidden = true
             ),
-            Case(SettingKeys.GeneralCandidateTranslationPhonetics.KEY, emptyMap(), "中文候选译文", mapOf(on(translations))),
             Case(
-                SettingKeys.GeneralCandidateTranslationPhonetics.KEY,
-                mapOf(on(translations), SettingKeys.TencentTmtTargetLanguage.KEY to "fr"),
-                "英语",
-                mapOf(on(translations))
+                SettingKeys.VoiceInputPolishPromptCustom3.KEY,
+                mapOf(on(polish)),
+                "选这个位置",
+                mapOf(on(polish), SettingKeys.VoiceInputPolishPromptId.KEY to "custom_3"),
+                hidden = true
+            )
+        )
+    }
+
+    private fun chosenServices(recognizer: String): List<Case> {
+        val chinese = SettingKeys.TranslationProvider.KEY
+        val english = SettingKeys.TranslationEnglishProvider.KEY
+        val translated = listOf(
+            SettingKeys.TencentTmtRegion.KEY to "tencent",
+            SecretKeys.TencentTmtSecretId.KEY to "tencent",
+            SecretKeys.TencentTmtSecretKey.KEY to "tencent",
+            SettingKeys.BilibiliTranslateModel.KEY to "bilibili",
+            SecretKeys.AliyunMtSecretId.KEY to "aliyun",
+            SecretKeys.AliyunMtSecretKey.KEY to "aliyun",
+            SecretKeys.NiutransAppId.KEY to "niutrans",
+            SecretKeys.NiutransApikey.KEY to "niutrans",
+            SettingKeys.CustomTranslationEndpoint.KEY to "custom",
+            SecretKeys.CustomTranslationApiKey.KEY to "custom"
+        ).flatMap { (key, service) ->
+            listOf(chinese, english).map {
+                Case(key, mapOf(chinese to "ai"), "在线翻译服务", mapOf(it to service), hidden = true)
+            }
+        }
+        val doubao = listOf(
+            SettingKeys.VoiceInputDoubaoAuthMode.KEY,
+            SettingKeys.VoiceInputAsrResourceId.KEY,
+            SettingKeys.VoiceInputDoubaoEnableNonstream.KEY,
+            SettingKeys.VoiceInputDoubaoEnableItn.KEY,
+            SettingKeys.VoiceInputDoubaoEnablePunc.KEY,
+            SettingKeys.VoiceInputDoubaoEnableDdc.KEY,
+            SettingKeys.VoiceInputDoubaoBoostingTableId.KEY
+        ).map { Case(it, mapOf(recognizer to "groq"), "识别服务商", mapOf(recognizer to "doubao"), hidden = true) }
+        return translated + doubao + listOf(
+            Case(
+                SettingKeys.VoiceInputAsrEndpoint.KEY,
+                emptyMap(),
+                "云端",
+                mapOf(recognizer to "groq"),
+                hidden = true
+            ),
+            Case(
+                SettingKeys.VoiceInputLocalAsrModel.KEY,
+                mapOf(recognizer to "groq"),
+                "本地离线",
+                emptyMap(),
+                hidden = true
             )
         )
     }
@@ -682,6 +813,25 @@ class SettingNeedsTest {
         assertTrue(page(backslash).row(backslash).said.contains("按反斜杠"))
     }
 
+    @Test
+    fun theDoubaoAppKeyShowsWheneverItIsWhatSignsIn() {
+        val key = SecretKeys.VoiceInputAsrAppKey.KEY
+        val mode = SettingKeys.VoiceInputDoubaoAuthMode
+        fun signsIn(stored: String?, kept: Boolean): Boolean {
+            val store = SettingsStore(app)
+            store.raw().edit().clear().commit()
+            store.setString(SettingKeys.VoiceInputAsrProvider.STORAGE, "doubao")
+            stored?.let { store.setString(mode.STORAGE, it) }
+            val facts = SettingFacts(store, { listOf(false, false) }, { false }, { true }, { kept })
+            return SettingNeeds.of(key).all { it.met(facts) }
+        }
+
+        assertTrue(signsIn(null, kept = true))
+        assertFalse(signsIn(null, kept = false))
+        assertTrue(signsIn("legacy", kept = false))
+        assertFalse(signsIn("api_key", kept = true))
+    }
+
     private fun choices(screen: ActivityController<SettingsActivity>, key: String): ListView {
         screen.row(key).let { row -> tree(row.control).first { it.hasOnClickListeners() }.performClick() }
         idle()
@@ -713,16 +863,24 @@ class SettingNeedsTest {
     @Test
     fun withoutAnOnlineServiceOnlyTheDefaultTargetLanguageCanBeChosen() {
         val targets = listOf(
-            SettingKeys.TencentTmtTargetLanguage.KEY to SettingKeys.TranslationProvider.KEY,
-            SettingKeys.TranslationEnglishTargetLanguage.KEY to SettingKeys.TranslationEnglishProvider.KEY
+            Triple(
+                SettingKeys.TencentTmtTargetLanguage.KEY,
+                SettingKeys.TranslationProvider.KEY,
+                SettingKeys.GeneralCandidateTranslations.KEY
+            ),
+            Triple(
+                SettingKeys.TranslationEnglishTargetLanguage.KEY,
+                SettingKeys.TranslationEnglishProvider.KEY,
+                SettingKeys.GeneralEnglishCandidateTranslations.KEY
+            )
         )
-        for ((target, provider) in targets) {
-            arrange(emptyMap())
+        for ((target, provider, switch) in targets) {
+            arrange(mapOf(on(switch)))
             val screen = page(target)
             assertTrue(screen.row(target).said, "在线翻译服务" in screen.row(target).said)
             assertEquals(listOf(0), choices(screen, target).usable())
 
-            arrange(mapOf(provider to "bilibili"))
+            arrange(mapOf(on(switch), provider to "bilibili"))
             val online = page(target)
 
             assertEquals("", online.row(target).said)

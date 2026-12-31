@@ -10,7 +10,6 @@ import app.msime.android.data.custom.TableEntry
 import app.msime.android.data.custom.helpcodeTables
 import app.msime.android.settings.CustomSchemeChoice
 import app.msime.android.settings.HelpcodeUse
-import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import java.io.InputStream
 
@@ -24,22 +23,18 @@ class HelpcodeTablesActivity : ImportedFilesActivity() {
     override fun refresh() {
         rows.removeAllViews()
         val tables = library.list()
-        val labels = resources.getStringArray(R.array.custom_builtin_tables)
-        val builtin = SettingKeys.HelpcodeQuanpinHelpcodeSchema.VALUES - CustomSchemeChoice.WITHDRAWN_TABLES.toSet()
-        val all = builtin.zip(labels) + tables.map { CustomSchemeChoice.PREFIX + it.name to it.displayName }
+        val options = HelpcodeTableChoice(this)
         for (use in HelpcodeUse.values()) {
             val title = when (use) {
                 HelpcodeUse.QUANPIN -> R.string.custom_table_quanpin
                 HelpcodeUse.SHUANGPIN -> R.string.custom_table_shuangpin
             }
-            val current = choice.tableName(use)
-            val shown = all.firstOrNull { it.first == current }?.second ?: unavailable(choice.table(use))
-            row(getString(title), shown) {
+            row(getString(title), options.label(use)) {
                 choose(
                     getString(title),
-                    all.map { (value, label) ->
+                    options.all().mapIndexed { index, (_, label) ->
                         label to {
-                            choice.useTable(use, value)
+                            options.use(use, index)
                             refresh()
                         }
                     }
@@ -49,13 +44,6 @@ class HelpcodeTablesActivity : ImportedFilesActivity() {
         heading(getString(R.string.custom_mine))
         for (table in tables) row(table.displayName, null) { open(table) }
         row(getString(R.string.custom_import), getString(R.string.custom_table_format)) { pickFile() }
-    }
-
-    private fun unavailable(stored: String): String {
-        val withdrawn = CustomSchemeChoice.WITHDRAWN_TABLES.indexOf(stored)
-        if (withdrawn < 0) return getString(R.string.custom_table_missing)
-        val label = resources.getStringArray(R.array.custom_withdrawn_tables)[withdrawn]
-        return getString(R.string.custom_table_withdrawn, label, "$stored.txt")
     }
 
     private fun open(table: TableEntry) {

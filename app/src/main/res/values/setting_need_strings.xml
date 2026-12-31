@@ -32,10 +32,16 @@
     <string name="need_english_target">%1$s选「英语」时可用</string>
     <string name="need_deepseek">只对 DeepSeek 生效，当前的润色接口不是 DeepSeek 的</string>
     <string name="need_upload_provider">只有整段上传的云端识别服务使用这一项，%1$s换成这类服务后可用</string>
-    <string name="need_neural_model">要先下载神经模型才起作用，在设置的「词库与数据」页的「词典与模型」里下载</string>
+    <string name="need_neural_model">要先下载神经模型才起作用，在「词典与模型」里下载</string>
     <string name="need_haptics">%1$s是「关闭」时不震动，改成别的值后可用</string>
     <string name="need_wubi_mixed">关着%1$s时第五码总是顶字上屏，打开它后可用</string>
     <string name="note_skin_one_side">浅色和深色键盘里有一侧用着自定义皮肤，本项只对用内置主题的那一侧起作用</string>
     <string name="need_any_helpcode">打开%1$s、%2$s或%3$s后可用</string>
     <string name="need_voice_provider">%1$s选这一家时要填</string>
+    <string name="need_translation_provider">%1$s或%2$s选这一家时要填</string>
+    <string name="need_prompt_slot">%1$s选这个位置时使用</string>
+    <string name="need_legacy_auth">%1$s选「旧版 App ID 与 Token」时要填</string>
+    <string name="need_ai_in_use">打开%1$s，或在线翻译选「AI 服务」后可用</string>
+    <string name="need_cloud_provider">%1$s选云端服务时使用</string>
+    <string name="need_local_provider">%1$s选「本地离线」时使用</string>
 </resources>

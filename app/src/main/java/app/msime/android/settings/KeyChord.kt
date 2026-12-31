@@ -43,6 +43,24 @@ data class KeyChord(val shift: Boolean, val keyCode: Int) {
             return KeyChord(shift, keyCode)
         }
 
+        fun caps(text: String): List<String> = text.split('+').filter { it.isNotEmpty() }.map { part ->
+            symbols[part] ?: part.removePrefix("Key").removePrefix("Digit")
+        }
+
+        private val symbols = mapOf(
+            "Period" to ".",
+            "Comma" to ",",
+            "Slash" to "/",
+            "Backslash" to "\\",
+            "Semicolon" to ";",
+            "Quote" to "'",
+            "BracketLeft" to "[",
+            "BracketRight" to "]",
+            "Minus" to "-",
+            "Equal" to "=",
+            "Backquote" to "`"
+        )
+
         fun characterSet() = KeyChord(true, KeyEvent.KEYCODE_F)
 
         fun japanese() = KeyChord(true, KeyEvent.KEYCODE_R)

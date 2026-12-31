@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="helpcode_row_tail">Trailing helpcode</string>
+    <string name="helpcode_row_mid">Mid-sentence helpcode</string>
+    <string name="helpcode_mode_off">Off</string>
+    <string name="helpcode_mode_led">Lead key</string>
+    <string name="helpcode_mode_attached">Direct</string>
+    <string name="helpcode_tail_led_hint">Type the whole spelling, press a lead key, then one or two code letters</string>
+    <string name="helpcode_tail_attached_hint">Type the whole spelling and go on with one letter. For two, make one of them a capital</string>
+    <string name="helpcode_tail_overridden_hint">Mid-sentence is on Direct, which also covers the last character. Choosing a mode here turns that off</string>
+    <string name="helpcode_mid_led_hint">After any syllable, press a lead key and type its code</string>
+    <string name="helpcode_mid_attached_hint">Type a code right after any syllable. This takes over the trailing helpcode</string>
+    <string name="helpcode_row_tail_keys">Trailing lead keys</string>
+    <string name="helpcode_row_mid_keys">Mid-sentence lead keys</string>
+    <string name="helpcode_row_ending">How a two-letter code ends</string>
+    <string name="helpcode_key_semicolon">; semicolon</string>
+    <string name="helpcode_key_backtick">` backtick</string>
+    <string name="helpcode_key_uppercase">A capital letter</string>
+    <string name="helpcode_key_slash">/ slash</string>
+    <string name="helpcode_key_second_uppercase">Capital second letter</string>
+    <string name="helpcode_row_paging">Letters typed after paging are helpcodes</string>
+    <string name="helpcode_paging_blocked">Greyed keys do not page yet. Turn them on in Shortcuts</string>
+    <string name="helpcode_row_scheme">Scheme</string>
+    <string name="shortcut_row_language">Switch Chinese and English</string>
+    <string name="shortcut_row_voice">Voice input</string>
+    <string name="shortcut_row_paging">Paging</string>
+    <string name="shortcut_row_second_third">Second and third candidates</string>
+    <string name="input_row_enumeration_comma">Enumeration comma</string>
+    <string name="keys_minus_equal">- / =</string>
+    <string name="keys_comma_period">, / .</string>
+    <string name="keys_brackets">[ / ]</string>
+    <string name="keys_tab">Shift+Tab / Tab</string>
+    <string name="keys_page_up_down">PageUp / PageDown</string>
+    <string name="keys_shift">Shift</string>
+    <string name="keys_ctrl">Ctrl</string>
+    <string name="keys_ctrl_alt_space">Ctrl + Alt + Space</string>
+    <string name="keys_right_alt">Right Alt</string>
+    <string name="keys_ctrl_f9">Ctrl + F9</string>
+    <string name="keys_ctrl_meta">Ctrl + Meta</string>
+    <string name="keys_right_ctrl_right_alt">Right Ctrl + right Alt</string>
+    <string name="keys_semicolon_quote">; and \'</string>
+    <string name="keys_both_shift">Left / right Shift</string>
+    <string name="keys_both_ctrl">Left / right Ctrl</string>
+    <string name="keys_backslash">\\ backslash</string>
+    <string name="keys_slash">/ slash</string>
+</resources>

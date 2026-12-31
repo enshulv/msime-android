@@ -5,6 +5,7 @@
  */
 package app.msime.android.settings
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.provider.OpenableColumns
@@ -26,6 +27,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.graphics.ColorUtils
 import app.msime.android.R
 import app.msime.android.home.ClipboardSwitch
+import app.msime.android.home.HelpcodeTableChoice
 import app.msime.android.home.HomeActivity
 import app.msime.android.home.KeySoundChooser
 import app.msime.android.home.SetupStatus
@@ -44,9 +46,13 @@ import app.msime.android.settings.ui.Dialogs
 import app.msime.android.settings.ui.DocumentPage
 import app.msime.android.settings.ui.ExternalEntries
 import app.msime.android.settings.ui.ExternalEntry
+import app.msime.android.settings.ui.GroupedRows
+import app.msime.android.settings.ui.HardwareRows
 import app.msime.android.settings.ui.PageRow
+import app.msime.android.settings.ui.PageSummaries
 import app.msime.android.settings.ui.Prerequisites
 import app.msime.android.settings.ui.RestylingActivity
+import app.msime.android.settings.ui.RowGroup
 import app.msime.android.settings.ui.SearchItem
 import app.msime.android.settings.ui.SettingRows
 import app.msime.android.settings.ui.SettingSliders
@@ -88,6 +94,7 @@ class SettingsActivity : RestylingActivity() {
     private var heroCover: () -> Int = { 0 }
     private var design: DesignPage? = null
     private var upgrade: UpgradeNotices? = null
+    private var shownSummaries: Map<String, String> = emptyMap()
     private val prerequisites by lazy { Prerequisites(this) }
     private val prompts by lazy { ConsentPrompts(this, decorate = display::apply) }
 
@@ -120,6 +127,8 @@ class SettingsActivity : RestylingActivity() {
             importing = SettingCatalog.entries.firstOrNull { it.key == key }
         }
         setContentView(R.layout.activity_settings)
+        window.statusBarColor = Design.colors(this).bg
+        window.navigationBarColor = Design.colors(this).bg
         content = findViewById(R.id.settings_content)
         val document = intent.getStringExtra(EXTRA_DOCUMENT)
         val page = SettingPage.values().firstOrNull { it.name == intent.getStringExtra(EXTRA_PAGE) }
@@ -293,7 +302,7 @@ class SettingsActivity : RestylingActivity() {
             fab?.visibility = if (field.text.isNullOrEmpty()) View.VISIBLE else View.GONE
             display.apply(list)
         }
-        searchAgain = { if (field.text.isNotBlank()) fill() }
+        searchAgain = { if (field.text.isNotBlank() || summaries() != shownSummaries) fill() }
         field.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(text: CharSequence?, start: Int, count: Int, after: Int) = Unit
 
@@ -479,7 +488,14 @@ class SettingsActivity : RestylingActivity() {
         startActivity(intent)
     }
 
+    private fun summaries(): Map<String, String> {
+        val summaries = PageSummaries(this)
+        return DesignPages.all.associate { it.id to summaries.of(it) }
+    }
+
     private fun showCategories(list: LinearLayout) {
+        val summaries = summaries()
+        shownSummaries = summaries
         for ((caption, pages) in DesignPages.groups()) {
             list.addView(Ui.sectionHeader(this, getString(caption)))
             val card = Ui.card(this)
@@ -490,7 +506,7 @@ class SettingsActivity : RestylingActivity() {
                         this,
                         page.iconRes,
                         getString(page.titleRes),
-                        getString(page.summaryRes),
+                        summaries.getValue(page.id),
                         null
                     ) { openDesign(page) }
                 )
@@ -669,7 +685,7 @@ class SettingsActivity : RestylingActivity() {
         collapsing: MutableList<() -> Unit>
     ): View? {
         if (design.id == "appearance") hero(titleHolder)
-        val rows = createRows(collapsing, anchor)
+        val rows = createRows(collapsing, anchor, design)
         if (design.id == "voice") voice = voiceReadiness()
         prompts.addRows(content, granted = { voice?.render() })
         val entries = LocalizedCatalog.entries(this).associateBy { it.key }
@@ -708,8 +724,15 @@ class SettingsActivity : RestylingActivity() {
                     }
                 )
             }
+            val placed = mutableMapOf<RowGroup, View>()
             for (entry in sectionEntries) {
-                val view = rows.add(card, entry)
+                helpcodeUse(entry.key)?.let { addHelpcodeScheme(card, it, rows, entry) }
+                val group = section.groupOf(entry.key)
+                val view = if (group == null) {
+                    rows.add(card, entry)
+                } else {
+                    placed.getOrPut(group) { GroupedRows(this, display, rows, entries).add(card, group) }
+                }
                 if (entry.key == SettingKeys.VoiceInputVoiceInput.KEY) voice?.let { card.addView(it.view) }
                 if (entry.key == SettingKeys.AndroidSoundMode.KEY) addKeySounds(card)
                 if (entry.key == anchor) target = view
@@ -732,7 +755,33 @@ class SettingsActivity : RestylingActivity() {
         return target
     }
 
-    private fun createRows(collapsing: MutableList<() -> Unit>, anchor: String?): SettingRows {
+    private fun helpcodeUse(key: String): HelpcodeUse? = when (key) {
+        SettingKeys.HelpcodeShowSpHelpcodeInCandidateWindow.KEY -> HelpcodeUse.SHUANGPIN
+        SettingKeys.HelpcodeShowQpHelpcodeInCandidateWindow.KEY -> HelpcodeUse.QUANPIN
+        else -> null
+    }
+
+    private fun addHelpcodeScheme(card: LinearLayout, use: HelpcodeUse, rows: SettingRows, shownWith: SettingEntry) {
+        val tables = HelpcodeTableChoice(this)
+        val title = getString(R.string.helpcode_row_scheme)
+        val holder = LinearLayout(this)
+        holder.orientation = LinearLayout.VERTICAL
+        var value: TextView? = null
+        val show = { value?.text = display.text(tables.label(use)) }
+        value = Ui.valueRow(holder, this, title, tables.label(use)) {
+            dialogs.pick(title, tables.all().map { it.second }, tables.current(use)) {
+                tables.use(use, it)
+                show()
+            }
+        }
+        card.addView(holder)
+        rows.follow(holder, emptyList()) {
+            holder.visibility = if (rows.absent(shownWith)) View.GONE else View.VISIBLE
+            show()
+        }
+    }
+
+    private fun createRows(collapsing: MutableList<() -> Unit>, anchor: String?, design: DesignPage?): SettingRows {
         val created = SettingRows(
             this,
             display,
@@ -744,6 +793,7 @@ class SettingsActivity : RestylingActivity() {
             prompts = prompts,
             prerequisites = prerequisites,
             revealed = anchor,
+            neighbours = design?.sections.orEmpty().flatMapTo(mutableSetOf()) { it.keys },
             refreshed = { collapsing.forEach { it() } },
             preview = { preview?.show(it) },
             automaticHeight = { keyboardPreview().automaticHeightPercent() },
@@ -785,7 +835,7 @@ class SettingsActivity : RestylingActivity() {
 
     private fun renderInputDesign(anchor: String?, collapsing: MutableList<() -> Unit>): View? {
         val entries = LocalizedCatalog.entries(this).associateBy { it.key }
-        val rows = createRows(collapsing, anchor)
+        val rows = createRows(collapsing, anchor, design)
         fun stored(key: String): Any = StoredSettings.read(SettingsStore(this).raw(), entries.getValue(key))
         fun choice(key: String): SettingControl.Choice = entries.getValue(key).control as SettingControl.Choice
         fun japanese(): Boolean = stored(SettingKeys.InputMode.KEY) == true
@@ -798,6 +848,11 @@ class SettingsActivity : RestylingActivity() {
             if (key == anchor) target = view
             return view
         }
+        fun addGroup(card: LinearLayout, group: RowGroup) {
+            val view = GroupedRows(this, display, rows, entries).add(card, group)
+            if (anchor in group.keys) target = view
+        }
+
         fun addExternal(card: LinearLayout, targetName: String) {
             val entry = external.firstOrNull { it.item.anchor == targetName } ?: return
             val view = externalRow(card, entry)
@@ -1084,12 +1139,11 @@ class SettingsActivity : RestylingActivity() {
                 SettingKeys.InputPunctuationLock.KEY,
                 SettingKeys.InputPairedPunctuation.KEY,
                 SettingKeys.AndroidChinesePunctuation.KEY,
-                SettingKeys.AndroidFullWidth.KEY,
-                SettingKeys.InputEnumerationCommaSlash.KEY,
-                SettingKeys.InputEnumerationCommaBackslash.KEY
+                SettingKeys.AndroidFullWidth.KEY
             )) {
                 addSetting(card, key)
             }
+            addGroup(card, HardwareRows.marks)
         }
 
         addDesignSection(R.string.design_section_smart_punctuation, collapsing, { true }) { card ->
@@ -1135,12 +1189,13 @@ class SettingsActivity : RestylingActivity() {
         if (anchor == SettingKeys.InputSchema.KEY || anchor == SettingKeys.InputShuangpinSchema.KEY) {
             target = schemes
         }
+        if (anchor == SettingKeys.InputMode.KEY) target = language
         return target
     }
 
     private fun renderTypoDesign(anchor: String?, collapsing: MutableList<() -> Unit>): View? {
         val entries = LocalizedCatalog.entries(this).associateBy { it.key }
-        val rows = createRows(collapsing, anchor)
+        val rows = createRows(collapsing, anchor, design)
         val colors = Design.colors(this)
         val side = Ui.dp(this, Design.ROW_INSET_DP)
         var target: View? = null
@@ -1177,13 +1232,14 @@ class SettingsActivity : RestylingActivity() {
         val markerEntry = entries.getValue(SettingKeys.QuanpinAutocorrectMarker.KEY)
         val markerRow = rows.add(second, markerEntry)
         if (SettingKeys.QuanpinAutocorrectMarker.KEY == anchor) target = markerRow
+        if (keys.any { it.first == anchor }) target = firstOuter
         firstOuter.contentDescription = getString(R.string.design_page_typo)
         return target
     }
 
     private fun renderFuzzyDesign(anchor: String?, collapsing: MutableList<() -> Unit>): View? {
         val entries = LocalizedCatalog.entries(this).associateBy { it.key }
-        val rows = createRows(collapsing, anchor)
+        val rows = createRows(collapsing, anchor, design)
         val entry = entries.getValue(SettingKeys.AndroidFuzzyRules.KEY)
         val control = entry.control as SettingControl.Flags
         val side = Ui.dp(this, Design.ROW_INSET_DP)
@@ -1268,7 +1324,7 @@ class SettingsActivity : RestylingActivity() {
         content.addView(titleHolder)
         if (page == SettingPage.ABOUT) content.addView(about.hero())
         if (page == SettingPage.APPEARANCE) hero(titleHolder)
-        val rows = createRows(collapsing, anchor)
+        val rows = createRows(collapsing, anchor, design)
         if (page == SettingPage.VOICE) voice = voiceReadiness()
         val sections = SettingsPageModel.sections(page, external, LocalizedCatalog.entries(this))
         prompts.addRows(content, granted = { voice?.render() })
@@ -1474,6 +1530,10 @@ class SettingsActivity : RestylingActivity() {
     }
 
     companion object {
+        fun open(context: Context, key: String): Intent = Intent(context, SettingsActivity::class.java)
+            .putExtra(EXTRA_DESIGN_PAGE, DesignPages.pageOfKey(key)?.id)
+            .putExtra(EXTRA_ANCHOR, key)
+
         const val EXTRA_PAGE = "page"
         const val EXTRA_ANCHOR = "anchor"
         const val EXTRA_DESIGN_PAGE = "design_page"

@@ -217,6 +217,18 @@ class DesignComponentsTest {
         )
         assertNull(ShadowDialog.getLatestDialog())
     }
+
+    @Test
+    fun aSegmentedChoiceTellsAScreenReaderWhichOneIsOn() {
+        val choice = DesignSegmented(context)
+        fun selected() = (0 until choice.childCount).map { choice.getChildAt(it).isSelected }
+
+        choice.show(listOf("关", "单码", "双码"), 1) {}
+        assertEquals(listOf(false, true, false), selected())
+
+        choice.select(2)
+        assertEquals(listOf(false, false, true), selected())
+    }
 }
 
 @RunWith(RobolectricTestRunner::class)

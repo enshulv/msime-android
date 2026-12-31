@@ -83,4 +83,13 @@ class KeyChordTest {
         assertEquals(listOf("keybindings.toggle_full_width" to "keybindings.toggle_punctuation"), found)
         assertEquals(emptyList<Pair<String, String>>(), KeyChord.conflicts(settings))
     }
+
+    @Test
+    fun aShortcutIsShownAsTheKeysPrintedOnTheKeyboard() {
+        assertEquals(listOf("Ctrl", "Shift", "E"), KeyChord.caps("Ctrl+Shift+KeyE"))
+        assertEquals(listOf("Ctrl", "."), KeyChord.caps("Ctrl+Period"))
+        assertEquals(listOf("Ctrl", "7"), KeyChord.caps("Ctrl+Digit7"))
+        assertEquals(listOf("Ctrl", "Shift", "Space"), KeyChord.caps("Ctrl+Shift+Space"))
+        assertEquals(emptyList<String>(), KeyChord.caps(""))
+    }
 }

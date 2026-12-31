@@ -174,6 +174,7 @@ class DesignSegmented @JvmOverloads constructor(context: Context, attrs: Attribu
             val item = getChildAt(index) as TextView
             val checked = index == selected
             val shape = segmentShape(colors, index, checked)
+            item.isSelected = checked
             item.background = Design.ripple(context, pressedTint(colors), null, shape)
             item.setTextColor(if (checked) colors.onPrimary else colors.onSecondaryContainer)
         }

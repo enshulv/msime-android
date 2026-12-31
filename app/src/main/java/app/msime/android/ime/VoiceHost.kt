@@ -57,7 +57,6 @@ import app.msime.android.services.voice.mainLoopScheduler
 import app.msime.android.services.voice.voiceWorkers
 import app.msime.android.settings.NetworkConsent
 import app.msime.android.settings.SettingKeys
-import app.msime.android.settings.SettingPage
 import app.msime.android.settings.SettingsActivity
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.VoiceSettings
@@ -343,7 +342,7 @@ class VoiceHost(
 
     private fun openVoiceSettings(problem: VoiceProblem) {
         val intent = Intent(context, SettingsActivity::class.java)
-            .putExtra(SettingsActivity.EXTRA_PAGE, SettingPage.VOICE.name)
+            .putExtra(SettingsActivity.EXTRA_DESIGN_PAGE, "voice")
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         when (problem) {
             VoiceProblem.NOT_SET_UP -> intent.putExtra(

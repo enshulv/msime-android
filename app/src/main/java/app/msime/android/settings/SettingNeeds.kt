@@ -20,7 +20,8 @@ class SettingFacts(
     private val store: SettingsStore,
     private val customSkins: () -> List<Boolean>,
     private val deepSeek: (String) -> Boolean,
-    private val asset: (String) -> Boolean
+    private val asset: (String) -> Boolean,
+    private val secretKept: (String) -> Boolean
 ) {
     private val voice = VoiceSettings(store)
 
@@ -42,6 +43,12 @@ class SettingFacts(
 
     fun chosen(setting: ChoiceSetting): String = store.choose(setting)
 
+    val signsInToDoubaoWithAppId: Boolean
+        get() = when (val mode = voice.doubaoAuthMode) {
+            null -> secretKept(SecretKeys.VoiceInputAsrAppKey.KEY)
+            else -> mode == SettingKeys.VoiceInputDoubaoAuthMode.VALUES[1]
+        }
+
     fun installed(name: String): Boolean = asset(name)
 }
 
@@ -52,6 +59,7 @@ class Need(
     val about: List<String> = emptyList(),
     val effect: Effect = Effect.BLOCK,
     val options: Set<Any> = emptySet(),
+    val keepsOne: Boolean = false,
     val met: SettingFacts.() -> Boolean
 )
 
@@ -80,7 +88,8 @@ object SettingNeeds {
     fun of(key: String): List<Need> = needs[key].orEmpty()
 
     private val needs: Map<String, List<Need>> by lazy {
-        appearance() + input() + helpcode() + paging() + candidates() + services() + voiceKeys()
+        appearance() + input() + helpcode() + paging() + candidates() + services() + voiceKeys() +
+            translationKeys() + aiAssistant()
     }
 
     private fun appearance(): Map<String, List<Need>> {
@@ -137,6 +146,7 @@ object SettingNeeds {
         val shuangpinHelping = Need(R.string.need_any_helpcode, shuangpinHelpcodes.map { it.storageKey() }) {
             shuangpinHelpcodes.any { on(it) }
         }
+        val smart = turnedOn(SettingKeys.InputSmartPunctuation)
         val tabled = Need(R.string.need_wubi_table, effect = Effect.NOTE) { installed(WUBI_TABLE_ASSET) }
         return wubiKeys.associateWith { listOf(wubi) } + mapOf(
             SettingKeys.InputWubiSchema.KEY to listOf(wubi, tabled),
@@ -160,9 +170,14 @@ object SettingNeeds {
                     chosen(SettingKeys.InputPunctuationLock) == SettingKeys.InputPunctuationLock.DEFAULT
                 }
             ),
+            SettingKeys.InputSmartPunctuationSpaceConvert.KEY to listOf(smart),
+            SettingKeys.InputSmartPunctuationRepeatToChinese.KEY to listOf(smart),
+            SettingKeys.InputSmartPunctuationDirectDigit.KEY to listOf(smart),
+            SettingKeys.InputSmartPunctuationDirectLetter.KEY to listOf(smart),
             SettingKeys.InputQuanpinQuoteSelectsThird.KEY to
                 listOf(turnedOn(SettingKeys.InputSecondThirdSemicolonQuote)),
             SettingKeys.InputWordToCharacterKeys.KEY to listOf(
+                turnedOn(SettingKeys.InputWordToCharacter),
                 pagingTakes(SettingKeys.GeneralPagingBrackets, "brackets", R.string.need_paging_brackets),
                 pagingTakes(SettingKeys.GeneralPagingMinusEqual, "minus_equal", R.string.need_paging_minus_equal)
             )
@@ -177,7 +192,7 @@ object SettingNeeds {
             !on(direct) || on(endTrigger)
         }
         val endKeyTail = Need(R.string.need_on, listOf(tail.KEY)) { on(direct) || on(tail) }
-        fun lastTrigger(own: BooleanSetting) = Need(R.string.need_last_trigger) {
+        fun lastTrigger(own: BooleanSetting) = Need(R.string.need_last_trigger, keepsOne = true) {
             val others = listOf(tailBacktick, tailSemicolon, tailUppercase) - own
             on(direct) || !on(own) || others.any { on(it) }
         }
@@ -196,7 +211,7 @@ object SettingNeeds {
             SettingKeys.HelpcodeShuangpinMidSentenceHelpcodeUppercase.KEY
         )
         fun lastEnding(own: BooleanSetting, other: BooleanSetting) =
-            Need(R.string.need_last_ending, listOf(other.storageKey())) { !on(own) || on(other) }
+            Need(R.string.need_last_ending, listOf(other.storageKey()), keepsOne = true) { !on(own) || on(other) }
         return midKeys.associateWith { listOf(noDirect, turnedOn(mid)) } + mapOf(
             tail.KEY to overridden,
             mid.KEY to overriddenMid,
@@ -276,6 +291,8 @@ object SettingNeeds {
     }
 
     private fun services(): Map<String, List<Need>> {
+        val chinese = turnedOn(SettingKeys.GeneralCandidateTranslations)
+        val english = turnedOn(SettingKeys.GeneralEnglishCandidateTranslations)
         val language = listOf(
             Need(R.string.need_provider_language) { !recognizer.cloud || recognizer.takesLanguage },
             Need(R.string.need_model_language) {
@@ -291,9 +308,11 @@ object SettingNeeds {
                 }
             ),
             SettingKeys.VoiceInputPolishThinking.KEY to listOf(
+                polishing,
                 Need(R.string.need_deepseek) { polishesWithDeepSeek }
             ),
             SettingKeys.TencentTmtTargetLanguage.KEY to listOf(
+                chinese,
                 onlineTarget(
                     SettingKeys.TranslationProvider,
                     SettingKeys.TranslationProvider.KEY,
@@ -301,14 +320,31 @@ object SettingNeeds {
                 )
             ),
             SettingKeys.TranslationEnglishTargetLanguage.KEY to listOf(
+                english,
                 onlineTarget(
                     SettingKeys.TranslationEnglishProvider,
                     SettingKeys.TranslationEnglishProvider.KEY,
                     SettingKeys.TranslationEnglishTargetLanguage
                 )
             ),
+            SettingKeys.VoiceInputAsrEndpoint.KEY to listOf(
+                Need(R.string.need_cloud_provider, listOf(SettingKeys.VoiceInputAsrProvider.KEY), Effect.HIDE) {
+                    recognizer.cloud
+                }
+            ),
+            SettingKeys.VoiceInputLocalAsrModel.KEY to listOf(
+                Need(R.string.need_local_provider, listOf(SettingKeys.VoiceInputAsrProvider.KEY), Effect.HIDE) {
+                    !recognizer.cloud
+                }
+            ),
+            SettingKeys.TranslationProvider.KEY to listOf(chinese),
+            SettingKeys.GeneralCandidateTranslationShowPos.KEY to listOf(chinese),
+            SettingKeys.GeneralCandidateTranslationSingleSense.KEY to listOf(chinese),
+            SettingKeys.TranslationEnglishProvider.KEY to listOf(english),
+            SettingKeys.GeneralEnglishCandidateTranslationShowPos.KEY to listOf(english),
+            SettingKeys.GeneralEnglishCandidateTranslationSingleSense.KEY to listOf(english),
             SettingKeys.GeneralCandidateTranslationPhonetics.KEY to listOf(
-                turnedOn(SettingKeys.GeneralCandidateTranslations),
+                chinese,
                 Need(R.string.need_english_target, listOf(SettingKeys.TencentTmtTargetLanguage.KEY)) {
                     chosen(SettingKeys.TencentTmtTargetLanguage) == "en"
                 }
@@ -330,8 +366,99 @@ object SettingNeeds {
                 }
             )
         }
-        val app = SecretKeys.VoiceInputAsrAppKey.KEY to listOf(recognizedBy(AsrProvider.DOUBAO))
-        return (recognition + polishing + app).toMap()
+        val doubao = listOf(
+            SettingKeys.VoiceInputDoubaoAuthMode.KEY,
+            SettingKeys.VoiceInputAsrResourceId.KEY,
+            SettingKeys.VoiceInputDoubaoEnableNonstream.KEY,
+            SettingKeys.VoiceInputDoubaoEnableItn.KEY,
+            SettingKeys.VoiceInputDoubaoEnablePunc.KEY,
+            SettingKeys.VoiceInputDoubaoEnableDdc.KEY,
+            SettingKeys.VoiceInputDoubaoBoostingTableId.KEY
+        ).map { it to listOf(recognizedBy(AsrProvider.DOUBAO)) }
+        val app = SecretKeys.VoiceInputAsrAppKey.KEY to listOf(
+            recognizedBy(AsrProvider.DOUBAO),
+            Need(R.string.need_legacy_auth, listOf(SettingKeys.VoiceInputDoubaoAuthMode.KEY), Effect.HIDE) {
+                signsInToDoubaoWithAppId
+            }
+        )
+        val polishRows = listOf(
+            SettingKeys.VoiceInputPolishProvider.KEY,
+            SettingKeys.VoiceInputPolishPromptId.KEY,
+            SettingKeys.VoiceInputPolishEndpoint.KEY,
+            SettingKeys.VoiceInputPolishModel.KEY
+        ).associateWith { listOf(this.polishing) }
+        val prompts = promptSlots(
+            SettingKeys.VoiceInputPolishPromptId,
+            SettingKeys.VoiceInputPolishPromptId.KEY,
+            listOf(
+                SettingKeys.VoiceInputPolishPromptCustom1.KEY,
+                SettingKeys.VoiceInputPolishPromptCustom2.KEY,
+                SettingKeys.VoiceInputPolishPromptCustom3.KEY
+            ),
+            this.polishing
+        )
+        return (recognition + polishing + doubao + app).toMap() + polishRows + prompts
+    }
+
+    private val polishing by lazy { turnedOn(SettingKeys.VoiceInputPolishText) }
+
+    private fun promptSlots(
+        slot: ChoiceSetting,
+        slotKey: String,
+        prompts: List<String>,
+        feature: Need
+    ): Map<String, List<Need>> = prompts.mapIndexed { index, key ->
+        key to listOf(
+            feature,
+            Need(R.string.need_prompt_slot, listOf(slotKey), Effect.HIDE) { chosen(slot) == "custom_${index + 1}" }
+        )
+    }.toMap()
+
+    private fun translationKeys(): Map<String, List<Need>> = mapOf(
+        "tencent" to listOf(
+            SettingKeys.TencentTmtRegion.KEY,
+            SecretKeys.TencentTmtSecretId.KEY,
+            SecretKeys.TencentTmtSecretKey.KEY
+        ),
+        "bilibili" to listOf(SettingKeys.BilibiliTranslateModel.KEY),
+        "aliyun" to listOf(SecretKeys.AliyunMtSecretId.KEY, SecretKeys.AliyunMtSecretKey.KEY),
+        "niutrans" to listOf(SecretKeys.NiutransAppId.KEY, SecretKeys.NiutransApikey.KEY),
+        "custom" to listOf(SettingKeys.CustomTranslationEndpoint.KEY, SecretKeys.CustomTranslationApiKey.KEY)
+    ).flatMap { (provider, keys) ->
+        val chosenHere = Need(
+            R.string.need_translation_provider,
+            listOf(SettingKeys.TranslationProvider.KEY, SettingKeys.TranslationEnglishProvider.KEY),
+            Effect.HIDE
+        ) {
+            chosen(SettingKeys.TranslationProvider) == provider ||
+                chosen(SettingKeys.TranslationEnglishProvider) == provider
+        }
+        keys.map { it to listOf(chosenHere) }
+    }.toMap()
+
+    private fun aiAssistant(): Map<String, List<Need>> {
+        val assisting = turnedOn(SettingKeys.AiAssistantEnabled)
+        val anyAi = Need(R.string.need_ai_in_use, listOf(SettingKeys.AiAssistantEnabled.KEY)) {
+            on(SettingKeys.AiAssistantEnabled) ||
+                chosen(SettingKeys.TranslationProvider) == "ai" ||
+                chosen(SettingKeys.TranslationEnglishProvider) == "ai"
+        }
+        return listOf(
+            SettingKeys.AiAssistantCandidatePosition.KEY,
+            SettingKeys.AiAssistantPromptId.KEY,
+            SettingKeys.AiAssistantCandidateLimit.KEY,
+            SettingKeys.AiAssistantThinking.KEY
+        ).associateWith { listOf(assisting) } + mapOf(SettingKeys.AiAssistantJsonMode.KEY to listOf(anyAi)) +
+            promptSlots(
+                SettingKeys.AiAssistantPromptId,
+                SettingKeys.AiAssistantPromptId.KEY,
+                listOf(
+                    SettingKeys.AiAssistantPromptCustom1.KEY,
+                    SettingKeys.AiAssistantPromptCustom2.KEY,
+                    SettingKeys.AiAssistantPromptCustom3.KEY
+                ),
+                assisting
+            )
     }
 
     private fun recognizedBy(provider: AsrProvider) =
@@ -345,7 +472,7 @@ object SettingNeeds {
         Need(reason, listOf(SettingKeys.InputSchema.KEY), effect) { number(SettingKeys.InputSchema) == wanted.stored }
 
     private fun lastMark(own: BooleanSetting, other: BooleanSetting) =
-        Need(R.string.need_last_mark, listOf(other.storageKey())) { !on(own) || on(other) }
+        Need(R.string.need_last_mark, listOf(other.storageKey()), keepsOne = true) { !on(own) || on(other) }
 
     private fun pagingTakes(paging: BooleanSetting, option: String, reason: Int) =
         Need(reason, listOf(paging.storageKey()), options = setOf(option)) { !on(paging) }
