@@ -289,6 +289,10 @@ object DesignPages {
             sections =
                 listOf(
                     titled(
+                        R.string.design_section_translate_box,
+                        listOf(SettingKeys.AndroidTranslateBox.KEY, SettingKeys.AndroidTranslateBoxProvider.KEY)
+                    ),
+                    titled(
                         R.string.design_section_cn_candidates,
                         listOf(
                             SettingKeys.GeneralCandidateTranslations.KEY,

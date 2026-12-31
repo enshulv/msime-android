@@ -159,3 +159,10 @@ reason = "模糊音总开关关掉时由应用记住"
 keys = [
     "android.fuzzy_rules_remembered",
 ]
+
+[[hidden]]
+reason = "在键盘的翻译框里选"
+keys = [
+    "android.translate_box_source",
+    "android.translate_box_target",
+]

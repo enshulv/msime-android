@@ -59,6 +59,7 @@ class NetworkNotices(private val settings: SettingsStore, private val consent: N
         NetFeature.CLOUD -> at(GOOGLE, CLOUD_ADDRESS)
         NetFeature.AI -> ai(AiEndpoints.selected(settings))
         NetFeature.TRANSLATION -> onlineProviders(settings).flatMap(::translation)
+        NetFeature.TYPED_TRANSLATION -> translation(settings.choose(SettingKeys.AndroidTranslateBoxProvider))
         NetFeature.VOICE -> voice()
         NetFeature.SYNC -> sync()
         NetFeature.COMMUNITY -> at("msime", COMMUNITY_ADDRESS)
@@ -142,6 +143,8 @@ class NetworkNotices(private val settings: SettingsStore, private val consent: N
             NetFeature.AI -> settings.read(SettingKeys.AiAssistantEnabled)
 
             NetFeature.TRANSLATION -> onlineProviders(settings).isNotEmpty()
+
+            NetFeature.TYPED_TRANSLATION -> settings.read(SettingKeys.AndroidTranslateBox)
 
             NetFeature.VOICE -> VoiceSettings(settings).enabled
 

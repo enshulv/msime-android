@@ -116,7 +116,8 @@ class SettingPagesTest {
             SettingPage.APPEARANCE to listOf("大小与间距", "主题", "文字", "按键", "候选条", "字体"),
             SettingPage.VOICE to
                 listOf("语音输入", "服务密钥", "润色", "录音", "识别接口", "豆包", "润色细节"),
-            SettingPage.ONLINE to listOf("联网候选", "候选翻译", "翻译密钥", "翻译", "AI 联想", "网络与密钥"),
+            SettingPage.ONLINE to
+                listOf("联网候选", "翻译框", "候选翻译", "翻译密钥", "翻译", "AI 联想", "网络与密钥"),
             SettingPage.DATA to listOf("词库与备份", "隐私", "剪贴板与扩展"),
             SettingPage.HARDWARE to listOf("常用按键", "选字与翻页", "快捷键")
         )

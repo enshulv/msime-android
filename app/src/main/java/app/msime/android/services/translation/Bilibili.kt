@@ -10,6 +10,14 @@ private val LANGUAGE_NAMES = mapOf(
     "de" to "德语", "ko" to "韩语", "th" to "泰语", "vi" to "越南语", "it" to "意大利语"
 )
 
+private const val SHORT_TEXT = 40
+private const val SHORT_ANSWER = 128
+private const val LONGEST_ANSWER = 2048
+private const val TOKENS_PER_CHARACTER = 4
+
+private fun tokensFor(text: String): Int =
+    if (text.length <= SHORT_TEXT) SHORT_ANSWER else minOf(text.length * TOKENS_PER_CHARACTER, LONGEST_ANSWER)
+
 internal fun languageName(code: String): String = LANGUAGE_NAMES[code] ?: code
 
 internal fun bilibili(endpoint: Endpoint, model: String): TranslationService {
@@ -28,7 +36,7 @@ internal fun bilibili(endpoint: Endpoint, model: String): TranslationService {
                 .put("model", chosen)
                 .put("messages", JSONArray().put(chatMessage("user", instruction)))
                 .put("temperature", 0)
-                .put("max_tokens", 128)
+                .put("max_tokens", tokensFor(words.single()))
                 .put("stream", false)
                 .put("chat_template_kwargs", JSONObject().put("enable_thinking", false))
             post("bilibili", endpoint, timeouts, body.toString(), JSON_CONTENT_TYPE)

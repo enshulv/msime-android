@@ -92,6 +92,7 @@
     <string name="design_section_candidate_opt">Candidate tuning</string>
     <string name="design_section_cloud">Cloud candidates</string>
     <string name="design_section_ai_assistant">AI suggestions</string>
+    <string name="design_section_translate_box">Translate box</string>
     <string name="design_section_cn_candidates">Chinese candidates</string>
     <string name="design_section_en_candidates">English candidates</string>
     <string name="design_section_translation_services">Services and keys</string>

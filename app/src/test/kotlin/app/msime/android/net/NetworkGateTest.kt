@@ -12,7 +12,13 @@ class NetworkGateTest {
     private fun refusals(test: Boolean = false) =
         NetFeature.entries.associateWith { gate.refusal(request("http://127.0.0.1", it, connectionTest = test)) }
 
-    private val inputFeatures = setOf(NetFeature.CLOUD, NetFeature.AI, NetFeature.TRANSLATION, NetFeature.VOICE)
+    private val inputFeatures = setOf(
+        NetFeature.CLOUD,
+        NetFeature.AI,
+        NetFeature.TRANSLATION,
+        NetFeature.TYPED_TRANSLATION,
+        NetFeature.VOICE
+    )
     private val consentFeatures = inputFeatures + NetFeature.SYNC + NetFeature.COMMUNITY
 
     @Test
