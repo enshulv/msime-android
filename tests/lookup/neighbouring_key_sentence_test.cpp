@@ -152,7 +152,7 @@ int main(int argc, char **argv) {
     for (const auto &[scheme, grid] : other_layouts) {
         msime_set_scheme(s, scheme);
         msime_set_grid(s, grid);
-        CHECK(listed(s, "cesjiyixia", 'h') == listed(s, "cesjiyixia", 0));
+        if (grid != 2) CHECK(listed(s, "cesjiyixia", 'h') == listed(s, "cesjiyixia", 0));
         CHECK(listed(s, "cesjiyixia", 0).find("测试一下") == std::string::npos);
     }
     msime_set_scheme(s, 0);

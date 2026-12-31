@@ -23,8 +23,8 @@ def build(repo, jobs):
     return os.path.join(out, "typing_harness")
 
 
-def line(case, aspect, landing):
-    letters, evidence = keys.read(case["strokes"], aspect)
+def line(case, aspect, landing, board="qwerty"):
+    letters, evidence = keys.read(case["strokes"], aspect, board)
     if not landing:
         return letters
     return letters + "\t" + ";".join(",".join(f"{key}{odds}" for key, odds in near) for near in evidence)
@@ -32,11 +32,16 @@ def line(case, aspect, landing):
 
 def run(harness, doc, pinyin, english, model, landing):
     aspect = doc["key_mm"][1] / doc["key_mm"][0]
-    typed = "".join(line(case, aspect, landing) + "\n" for case in doc["cases"])
+    board = doc.get("board", "qwerty")
+    typed = "".join(line(case, aspect, landing, board) + "\n" for case in doc["cases"])
     memory = "/dev/shm" if os.path.isdir("/dev/shm") else None
     with tempfile.TemporaryDirectory(dir=memory) as user:
         command = [harness, pinyin, english, user] + ([model] if model else [])
-        done = subprocess.run(command, input=typed, capture_output=True, text=True, encoding="utf-8")
+        settings = dict(os.environ)
+        settings.pop("MSIME_SHUANGPIN", None)
+        if "shuangpin" in doc:
+            settings["MSIME_SHUANGPIN"] = str(doc["shuangpin"])
+        done = subprocess.run(command, input=typed, capture_output=True, text=True, encoding="utf-8", env=settings)
     if done.returncode:
         sys.exit(f"引擎程序退出码 {done.returncode}\n{done.stderr}")
     results = []
