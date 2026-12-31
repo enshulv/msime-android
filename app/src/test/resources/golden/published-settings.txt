@@ -40,6 +40,7 @@ android.candidate_bar_height 100
 android.candidate_swipe_paging true
 android.clipboard_offer true
 android.double_space_period false
+android.fuzzy_rules_remembered 0
 android.handwriting_language zh-Hans zh-Hans,en
 android.handwriting_stroke_width 4
 android.key_border true
