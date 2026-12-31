@@ -1799,7 +1799,7 @@ object SettingCatalog {
                     "分开",
                     "合在一起"
                 ),
-                default = "combined",
+                default = "separate",
                 prefixes = emptyList()
             ),
             page = SettingPage.KEYBOARD,
@@ -1949,7 +1949,7 @@ object SettingCatalog {
             storage = "android.key_corner_hints",
             title = "键面显示符号",
             scope = SettingScope.APP,
-            control = SettingControl.Switch(default = true),
+            control = SettingControl.Switch(default = false),
             page = SettingPage.KEYBOARD,
             section = "按键与手势",
             summary = "在字母键右上角印出下滑和长按能打的符号",
@@ -6202,8 +6202,10 @@ object SettingCatalog {
                     "resize"
                 ),
                 default = listOf(
-                    "settings",
-                    "clipboard"
+                    "clipboard",
+                    "emoji",
+                    "phrases",
+                    "trad"
                 ),
                 max = 6
             ),
