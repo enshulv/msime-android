@@ -108,17 +108,15 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
     fun pin(button: ImageButton?) {
         if (button === pinned) return
         pinned = button
-        if (button == null) return
-        button.scaleType = ImageView.ScaleType.CENTER
+        button?.scaleType = ImageView.ScaleType.CENTER
         arrange()
     }
 
     fun flag(button: ImageButton?) {
         if (button === flagged) return
         flagged = button
-        if (button == null) return
-        button.scaleType = ImageView.ScaleType.CENTER
-        button.editsOnLongPress()
+        button?.scaleType = ImageView.ScaleType.CENTER
+        button?.editsOnLongPress()
         arrange()
     }
 
