@@ -23,6 +23,7 @@ import app.msime.android.core.MsimeEngine
 import app.msime.android.input.InputFeedbacks
 import app.msime.android.keyboard.CandidateView
 import app.msime.android.keyboard.KeyboardView
+import app.msime.android.keyboard.LiftSpace
 import app.msime.android.keyboard.PreeditChip
 import app.msime.android.keyboard.SoundEffect
 import app.msime.android.keyboard.SwipeTable
@@ -37,12 +38,12 @@ import app.msime.android.skin.Look
 import app.msime.android.skin.SkinPreviewContext
 import app.msime.android.theme.Ui
 import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 private const val SCREEN_SHARE = 1f / 3
 private const val ROOM_SHARE = 0.5f
 private const val SMALLEST_DP = 96f
 private const val INSET_DP = 10f
-private const val KEYBOARD_CORNER_DP = 12f
 private const val CORNER_VALUES = 8
 
 class KeyboardPreview(context: Context, attrs: AttributeSet?) :
@@ -54,7 +55,7 @@ class KeyboardPreview(context: Context, attrs: AttributeSet?) :
     private var drawn: Drawn? = null
     private var reserved = 0
     private val inset = Ui.dp(context, INSET_DP)
-    private val corner = Ui.dp(context, KEYBOARD_CORNER_DP).toFloat()
+    private var corner = 0f
     private val shown = RectF()
     private val outline = Path()
     private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -137,6 +138,19 @@ class KeyboardPreview(context: Context, attrs: AttributeSet?) :
         SkinSurfaces().apply(root, null)
         root.findViewById<ToolbarView>(R.id.toolbar).visibility = GONE
         sample(settings, chip, candidates)
+        evenOutTheEdge(root, keyboard)
+    }
+
+    private fun evenOutTheEdge(root: View, keyboard: KeyboardView) {
+        root.measure(
+            MeasureSpec.makeMeasureSpec(resources.displayMetrics.widthPixels, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+        )
+        root.layout(0, 0, root.measuredWidth, root.measuredHeight)
+        val edge = keyboard.edge ?: return
+        val lacking = (edge.side - edge.below) / resources.displayMetrics.density
+        root.findViewById<LiftSpace>(R.id.lift_space).liftDp += maxOf(0, lacking.roundToInt())
+        corner = edge.keyRadius + edge.side
     }
 
     private fun swipeSymbols(settings: SettingsStore, keyboard: KeyboardView) {
@@ -204,7 +218,7 @@ class KeyboardPreview(context: Context, attrs: AttributeSet?) :
 
     private fun traceOutline(label: View, scale: Float) {
         outline.rewind()
-        val radii = FloatArray(CORNER_VALUES) { corner }
+        val radii = FloatArray(CORNER_VALUES) { corner * scale }
         if (label.visibility == GONE) {
             outline.addRoundRect(shown, radii, Path.Direction.CW)
             return
