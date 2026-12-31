@@ -134,10 +134,37 @@ class SettingsScreenTest {
         open()
         search("双拼")
         assertTrue("双拼方案" in texts())
+        assertTrue(texts().toString(), "输入" in texts())
         click("双拼方案")
         val started = shadowOf(screen).nextStartedActivity
-        assertEquals(SettingPage.LANGUAGE.name, started.getStringExtra(SettingsActivity.EXTRA_PAGE))
+        assertEquals("input", started.getStringExtra(SettingsActivity.EXTRA_DESIGN_PAGE))
         assertEquals("input.shuangpin_schema", started.getStringExtra(SettingsActivity.EXTRA_ANCHOR))
+        screen = Robolectric.buildActivity(SettingsActivity::class.java, started).setup().visible().get()
+        idle()
+        assertTrue(texts().toString(), "小鹤双拼" in texts())
+    }
+
+    @Test
+    fun aSearchReachesWhatTheCurrentSchemeHidesAndWhatLivesOnAnotherScreen() {
+        for (query in listOf("开始录音时震动", "检查更新", "自定义双拼方案")) {
+            open()
+            search(query)
+            assertFalse("$query: ${texts()}", "没有找到" in texts())
+        }
+        for ((anchor, shown) in listOf("input.japanese_schema" to "日语", "input.wubi_z_mode" to "五笔")) {
+            val intent = Intent(application, SettingsActivity::class.java)
+                .putExtra(SettingsActivity.EXTRA_DESIGN_PAGE, "input")
+                .putExtra(SettingsActivity.EXTRA_ANCHOR, anchor)
+            screen = Robolectric.buildActivity(SettingsActivity::class.java, intent).setup().visible().get()
+            idle()
+            val title = SettingCatalog.entries.single { it.key == anchor }.title
+            assertTrue(
+                "$shown: ${texts()}",
+                views().any {
+                    it is TextView && it.text.toString() == title && it.isShown
+                }
+            )
+        }
     }
 
     @Test

@@ -25,7 +25,7 @@ object DesignPages {
     const val SKIN_TARGET = "app.msime.android.home.SkinsActivity"
     const val TOOLBAR_TARGET = "app.msime.android.home.ToolbarSettingsActivity"
 
-    private const val SHUANGPIN_LAYOUTS = "app.msime.android.home.ShuangpinLayoutsActivity"
+    const val SHUANGPIN_LAYOUTS = "app.msime.android.home.ShuangpinLayoutsActivity"
     private const val WUBI_TABLES = "app.msime.android.home.WubiTablesActivity"
     private const val JAPANESE_DICTIONARY = "app.msime.android.home.JapaneseDictionaryEntry"
     private const val HELPCODE_TABLES = "app.msime.android.home.HelpcodeTablesActivity"
@@ -534,6 +534,7 @@ object DesignPages {
                         listOf(
                             SettingKeys.VoiceInputStartSound.KEY,
                             SettingKeys.VoiceInputEndSound.KEY,
+                            SettingKeys.AndroidVoiceStartVibration.KEY,
                             SettingKeys.VoiceInputStreamInlinePreedit.KEY
                         )
                     )
@@ -695,7 +696,8 @@ object DesignPages {
         R.string.design_page_about,
         R.drawable.ic_design_info,
         R.string.design_page_about_summary,
-        DesignKind.ABOUT
+        DesignKind.ABOUT,
+        target = UPDATE
     )
     private val feedback = DesignPage(
         "feedback",
