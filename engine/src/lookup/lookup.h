@@ -1,7 +1,7 @@
 #pragma once
 
+#include "lookup/code_slip_lattice.h"
 #include "lookup/english_correction.h"
-#include "lookup/grid_slip_lattice.h"
 #include "lookup/learned_dictionary.h"
 #include "lookup/repair_lattice.h"
 #include "lookup/slip_lattice.h"
@@ -31,6 +31,8 @@ class Lookup {
   public:
     const Dictionary &pinyin_words(const Query &query);
     std::vector<CandidateGroup> find(const Query &query, const Reading &reading, const LookupFilter *filter = nullptr);
+    std::optional<Candidate> mended_pairs(const Query &query, std::shared_ptr<const CodeBook> book,
+                                          const std::vector<Candidate> &found, const std::vector<SpelledKeys> &spelled);
     SentenceChoices sentence_choices(const Query &query, const Reading &reading);
     std::optional<Candidate> latin_sentence(const Query &query, const LatinPath &path);
     Conversion convert(const Query &query, const Reading &reading) const;
@@ -58,7 +60,8 @@ class Lookup {
     size_t corrected_size_ = 0;
     SlipLattice slips_;
     RepairLattice repairs_;
-    GridSlipLattice grid_slips_;
+    CodeSlipLattice code_slips_;
+    CodeSlipLattice pair_slips_;
     mutable LearnedDictionary pinyin_;
     mutable LearnedDictionary wubi_;
     mutable LearnedDictionary zhuyin_;

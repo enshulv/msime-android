@@ -40,7 +40,7 @@ internal fun landingOn(
     }
     val under = own ?: return null
     if (step <= 0f) return null
-    val rowStep = if (pressed.action is KeyAction.Letter) step else stepBetweenRows(cells, under) ?: step
+    val rowStep = minOf(step, stepBetweenRows(cells, under) ?: step)
     fun missed(cell: RectF): Float {
         val across = (x - cell.centerX()) / (FINGER_SPREAD_IN_KEY_STEPS * step)
         val down = (y - cell.centerY()) / (FINGER_SPREAD_IN_KEY_STEPS * rowStep)

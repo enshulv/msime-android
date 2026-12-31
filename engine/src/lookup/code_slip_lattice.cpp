@@ -1,9 +1,11 @@
-#include "lookup/grid_slip_lattice.h"
+#include "lookup/code_slip_lattice.h"
 
 #include "lookup/lattice_words.h"
 
 #include <algorithm>
 #include <cmath>
+#include <map>
+#include <mutex>
 
 namespace msime {
 
@@ -15,23 +17,23 @@ constexpr int kLeastOdds = 20;
 constexpr double kSlipCost = 0.5;
 constexpr double kOddsWeight = 3.0;
 
-bool same_key(const GridKey &a, const GridKey &b) {
+bool same_key(const CodeKey &a, const CodeKey &b) {
     return a.code == b.code && a.precise == b.precise && a.only == b.only && a.cut_before == b.cut_before &&
            a.landing.near == b.landing.near && a.landing.odds == b.landing.odds;
 }
 
-bool admits(const GridKey &key, char letter) {
+bool admits(const CodeKey &key, char letter) {
     return (!key.precise || key.precise == letter) && (!key.only || key.only == letter);
 }
 
-bool meant_instead(const GridKey &key, size_t at, KeyGrid grid) {
+bool meant_instead(const CodeKey &key, size_t at, const CodeBook &book) {
     const char near = key.landing.near[at];
-    return near != key.code && key.landing.odds[at] >= kLeastOdds && grid_is_code(grid, near);
+    return near != key.code && key.landing.odds[at] >= kLeastOdds && book.keys.find(near) != std::string::npos;
 }
 
 } // namespace
 
-bool GridSlipLattice::strays(const GridKey &key) const {
+bool CodeSlipLattice::strays(const CodeKey &key) const {
     if (!key.strayable()) return false;
     for (size_t i = 0; i < kLandingKeys && key.landing.near[i]; ++i) {
         if (key.landing.near[i] != key.code && key.landing.odds[i] >= kLeastOdds) return true;
@@ -39,21 +41,13 @@ bool GridSlipLattice::strays(const GridKey &key) const {
     return false;
 }
 
-void GridSlipLattice::respell(KeyGrid grid) {
-    if (spelled_grid_ == grid) return;
-    spelled_grid_ = grid;
-    syllables_.clear();
-    const SpellingTable table(grid);
-    for (const auto &entry : table.coded_syllables()) {
-        if (spoken_syllable(entry.first)) syllables_[entry.second].push_back(entry.first);
+void CodeSlipLattice::follow(const std::vector<CodeKey> &keys, std::shared_ptr<const CodeBook> book,
+                             const Dictionary &dict) {
+    if (book_ != book) {
+        book_ = std::move(book);
+        keys_.clear();
+        columns_.clear();
     }
-    keys_.clear();
-    columns_.clear();
-}
-
-void GridSlipLattice::follow(const std::vector<GridKey> &keys, KeyGrid grid, const Dictionary &dict) {
-    respell(grid);
-    grid_ = grid;
     size_t kept = 0;
     if (dict_ == &dict && revision_ == dict.contents() && !columns_.empty()) {
         const size_t shared = std::min(keys.size(), keys_.size());
@@ -71,29 +65,33 @@ void GridSlipLattice::follow(const std::vector<GridKey> &keys, KeyGrid grid, con
     }
 }
 
-std::vector<GridSlipLattice::Piece> GridSlipLattice::pieces_ending_at(size_t end) const {
+std::vector<CodeSlipLattice::Piece> CodeSlipLattice::pieces_ending_at(size_t end) const {
     std::vector<Piece> out;
+    const size_t width = book_->width;
+    if (width && end % width != 0) return out;
     std::string code;
-    for (size_t length = 1; length <= std::min(kLongestSyllable, end); ++length) {
+    for (size_t length = 1; length <= std::min(width ? width : kLongestSyllable, end); ++length) {
         const size_t start = end - length;
         code.insert(code.begin(), keys_[start].code);
+        if (width && length < width) continue;
         const auto offer = [&](const std::string &spelled, size_t strayed, double cost) {
-            const auto found = syllables_.find(spelled);
-            if (found == syllables_.end()) return;
+            const auto found = book_->syllables.find(spelled);
+            if (found == book_->syllables.end()) return;
             for (const std::string &syllable : found->second) {
                 bool admitted = true;
                 for (size_t i = 0; i < length && admitted; ++i) {
-                    admitted = i == strayed || admits(keys_[start + i], syllable[i]);
+                    const CodeKey &key = keys_[start + i];
+                    admitted = i == strayed || (!key.precise && !key.only) || admits(key, syllable[i]);
                 }
-                if (admitted) out.push_back({syllable, strayed < length ? 1 : 0, cost});
+                if (admitted) out.push_back({syllable, length, strayed < length ? 1 : 0, cost});
             }
         };
         offer(code, length, 0);
         for (size_t at = 0; at < length; ++at) {
-            const GridKey &key = keys_[start + at];
+            const CodeKey &key = keys_[start + at];
             if (!key.strayable()) continue;
             for (size_t i = 0; i < kLandingKeys && key.landing.near[i]; ++i) {
-                if (!meant_instead(key, i, grid_)) continue;
+                if (!meant_instead(key, i, *book_)) continue;
                 std::string meant = code;
                 meant[at] = key.landing.near[i];
                 offer(meant, at,
@@ -106,14 +104,14 @@ std::vector<GridSlipLattice::Piece> GridSlipLattice::pieces_ending_at(size_t end
     return out;
 }
 
-void GridSlipLattice::extend(size_t end, const Dictionary &dict) {
+void CodeSlipLattice::extend(size_t end, const Dictionary &dict) {
     Column &column = columns_[end];
     const auto add = [&](Chain chain) {
         if (dict.has_prefix(chain.key)) column.chains.push_back(std::move(chain));
     };
     for (const Piece &piece : pieces_ending_at(end)) {
         const std::string syllable = canonical_umlaut(piece.syllable);
-        const size_t start = end - piece.syllable.size();
+        const size_t start = end - piece.keys;
         add({start, syllable, piece.slips, piece.cost});
         for (const Chain &open : columns_[start].chains) {
             if (open.slips + piece.slips > kMostSlips) continue;
@@ -146,8 +144,8 @@ void GridSlipLattice::extend(size_t end, const Dictionary &dict) {
     }
 }
 
-GridSlipReading GridSlipLattice::traced(Step step, int slips) const {
-    GridSlipReading reading;
+CodeSlipReading CodeSlipLattice::traced(Step step, int slips) const {
+    CodeSlipReading reading;
     reading.weight = step.score;
     reading.cost = step.cost;
     reading.slips = slips;
@@ -160,19 +158,38 @@ GridSlipReading GridSlipLattice::traced(Step step, int slips) const {
     return reading;
 }
 
-std::vector<GridSlipReading> GridSlipLattice::ending_at(size_t length, int slips) const {
-    std::vector<GridSlipReading> out;
+std::vector<CodeSlipReading> CodeSlipLattice::ending_at(size_t length, int slips) const {
+    std::vector<CodeSlipReading> out;
     if (length == 0 || length >= columns_.size()) return out;
     for (const Step &step : columns_[length].best[static_cast<size_t>(slips)]) out.push_back(traced(step, slips));
     return out;
 }
 
-bool GridSlipLattice::starts_a_syllable(const std::vector<GridKey> &keys, size_t from) const {
+bool CodeSlipLattice::starts_a_syllable(const std::vector<CodeKey> &keys, size_t from) const {
     std::string code;
     for (size_t i = from; i < keys.size(); ++i) code.push_back(keys[i].code);
-    return std::any_of(syllables_.begin(), syllables_.end(), [&](const auto &entry) {
+    return std::any_of(book_->syllables.begin(), book_->syllables.end(), [&](const auto &entry) {
         return entry.first.size() > code.size() && entry.first.rfind(code, 0) == 0;
     });
+}
+
+std::shared_ptr<const CodeBook> grid_code_book(KeyGrid grid) {
+    static std::mutex guard;
+    static std::map<KeyGrid, std::shared_ptr<const CodeBook>> books;
+    const std::lock_guard<std::mutex> held(guard);
+    auto &book = books[grid];
+    if (book) return book;
+    auto made = std::make_shared<CodeBook>();
+    const SpellingTable table(grid);
+    for (const auto &entry : table.coded_syllables()) {
+        if (!spoken_syllable(entry.first)) continue;
+        made->syllables[entry.second].push_back(entry.first);
+    }
+    for (int key = '!'; key <= '~'; ++key) {
+        if (grid_is_code(grid, static_cast<char>(key))) made->keys.push_back(static_cast<char>(key));
+    }
+    book = std::move(made);
+    return book;
 }
 
 } // namespace msime

@@ -95,4 +95,17 @@ class LandingTest {
             assertEquals(100, border.first { it.key == '8' }.odds)
         }
     }
+
+    @Test
+    fun theCentreOfAWideShortLetterKeyDoesNotSuggestTheRowsAboutIt() {
+        val letters = listOf("qwe", "asd", "zxc").map { row ->
+            row.map { KeyboardLayouts.Key("$it", "", KeyAction.Letter(it), 1f, false) }
+        }
+        for (height in listOf(36f, 24f, 16f)) {
+            val cells = List(3) { r -> List(3) { RectF(it * 80f, r * height, (it + 1) * 80f, (r + 1) * height) } }
+            val centre = cells[1][1]
+            val odds = landingOn(letters, cells, letters[1][1], centre.centerX(), centre.centerY())!!.neighbours
+            assertTrue(odds.all { it.odds < 5 })
+        }
+    }
 }

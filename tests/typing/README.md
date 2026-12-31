@@ -8,6 +8,7 @@
 |---|---|
 | `touches.py` | 从题目（拼音和想要的字）生成落点，给引擎评分和设备放键用 |
 | `nine.py` | 生成九宫格的落点（按偏一键开发与留出、完全打对、平常散布四组），交给 `score.py` |
+| `shuangpin.py` | 生成双拼的落点（同样四组，`--scheme` 选方案），交给 `score.py` |
 | `score.py` | 把落点喂给宿主编译的引擎，按档报首选正确、前三正确、单键耗时 |
 | `kept.py` | 改引擎纠错后查打对的句子没有被改坏：混打简拼与整句打全两组，每份发行词库各比一次 |
 | `device.py` | 把落点放到设备上当前的输入法，读回编辑框，报首选正确 |
@@ -50,6 +51,15 @@ python3 tests/typing/score.py touches.json --model <模型文件> --dict <词库
 ```
 
 “无错”是没有漏键、多键、颠倒、定向邻键和第二触点的注入，每个落点也都落在想按的键上；重叠和滑动不单独分类。“落到别的键”来自落点散布，其余几类是注入的。有触点在字母区外时，表下面另打一行句数。
+
+### 双拼
+
+```bash
+python3 tests/typing/shuangpin.py off-dev --scheme xiaohe --out shuang-off.json
+python3 tests/typing/score.py shuang-off.json --model app/src/main/assets/model/sc.lm
+```
+
+题目和各组与九宫格相同（见下）。要敲 `;` 的句子略去。
 
 ### 九宫格
 

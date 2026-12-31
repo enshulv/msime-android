@@ -19,5 +19,12 @@ int main() {
     for (const char key : std::string("5826")) msime_input_digit(s, key);
     CHECK(msime_candidate_count(s) > 0);
     CHECK(std::string(msime_candidate_text(s, 0)).find("喜欢") == std::string::npos);
+    msime_set_scheme(s, 1);
+    msime_clear(s);
+    for (const char key : std::string("womfxi")) msime_input_letter(s, key);
+    msime_land_next_letter(s, 'h', 60);
+    for (const char key : std::string("jr")) msime_input_letter(s, key);
+    CHECK(msime_candidate_count(s) > 0);
+    CHECK(std::string(msime_candidate_text(s, 0)).find("喜欢") == std::string::npos);
     return report();
 }

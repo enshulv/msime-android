@@ -2,6 +2,7 @@
 #include "msime/capi/language_model.h"
 #include <chrono>
 #include <cstdio>
+#include <cstdlib>
 #include <iostream>
 #include <sstream>
 #include <string>
@@ -21,6 +22,8 @@ int main(int argc, char **argv) {
         }
         msime_set_language_model(session, model);
     }
+    const char *shuangpin = std::getenv("MSIME_SHUANGPIN");
+    if (shuangpin) msime_set_shuangpin(session, std::atoi(shuangpin));
     std::string line;
     while (std::getline(std::cin, line)) {
         const std::size_t tab = line.find('\t');
@@ -29,7 +32,7 @@ int main(int argc, char **argv) {
         msime_clear(session);
         msime_clear_user_data(session);
         const bool grid = !letters.empty() && letters.front() >= '2' && letters.front() <= '9';
-        msime_set_scheme(session, grid ? 2 : 0);
+        msime_set_scheme(session, grid ? 2 : shuangpin ? 1 : 0);
         int count = 0;
         std::string times;
         for (char letter : letters) {

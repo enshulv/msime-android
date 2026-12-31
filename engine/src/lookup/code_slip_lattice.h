@@ -3,16 +3,16 @@
 #include "msime/lookup/lattice.h"
 #include "msime/resources/grid.h"
 #include "msime/syllables.h"
+#include "msime/types/code_book.h"
 
 #include <array>
-#include <optional>
+#include <memory>
 #include <string>
-#include <unordered_map>
 #include <vector>
 
 namespace msime {
 
-struct GridKey {
+struct CodeKey {
     char code = 0;
     char precise = 0;
     char only = 0;
@@ -22,25 +22,28 @@ struct GridKey {
     bool strayable() const { return !precise && !only; }
 };
 
-struct GridSlipReading {
+struct CodeSlipReading {
     Segments syllables;
     double cost = 0;
     double weight = 0;
     int slips = 0;
 };
 
-class GridSlipLattice {
+std::shared_ptr<const CodeBook> grid_code_book(KeyGrid grid);
+
+class CodeSlipLattice {
   public:
     static constexpr int kMostSlips = 2;
 
-    bool strays(const GridKey &key) const;
-    void follow(const std::vector<GridKey> &keys, KeyGrid grid, const Dictionary &dict);
-    std::vector<GridSlipReading> ending_at(size_t length, int slips) const;
-    bool starts_a_syllable(const std::vector<GridKey> &keys, size_t from) const;
+    bool strays(const CodeKey &key) const;
+    void follow(const std::vector<CodeKey> &keys, std::shared_ptr<const CodeBook> book, const Dictionary &dict);
+    std::vector<CodeSlipReading> ending_at(size_t length, int slips) const;
+    bool starts_a_syllable(const std::vector<CodeKey> &keys, size_t from) const;
 
   private:
     struct Piece {
         std::string syllable;
+        size_t keys = 0;
         int slips = 0;
         double cost = 0;
     };
@@ -63,17 +66,14 @@ class GridSlipLattice {
         std::array<std::vector<Step>, kMostSlips + 1> best;
     };
 
-    void respell(KeyGrid grid);
     std::vector<Piece> pieces_ending_at(size_t end) const;
     void extend(size_t end, const Dictionary &dict);
-    GridSlipReading traced(Step step, int slips) const;
+    CodeSlipReading traced(Step step, int slips) const;
 
-    std::unordered_map<std::string, std::vector<std::string>> syllables_;
-    std::optional<KeyGrid> spelled_grid_;
-    KeyGrid grid_ = KeyGrid::NineKey;
+    std::shared_ptr<const CodeBook> book_;
     const Dictionary *dict_ = nullptr;
     uint64_t revision_ = 0;
-    std::vector<GridKey> keys_;
+    std::vector<CodeKey> keys_;
     std::vector<Column> columns_;
 };
 

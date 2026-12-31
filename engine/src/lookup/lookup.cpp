@@ -1,7 +1,7 @@
 #include "lookup/lookup.h"
 
+#include "lookup/code_slips.h"
 #include "lookup/completion.h"
-#include "lookup/grid_slips.h"
 #include "msime/lookup/lattice.h"
 #include "msime/lookup/retention.h"
 #include "msime/lookup/sentence.h"
@@ -306,10 +306,26 @@ void Lookup::mend_grid(const Query &query, const GridReading &reading, std::vect
     auto mended =
         mended_grid_row({reading, landings}, rows, query.options,
                         pinyin_.bind(*query.resources.dictionary, query.resources.user, DictionaryKind::Pinyin),
-                        query.resources.dictionary->language_model(), query.resources.sentence_clock, grid_slips_);
+                        query.resources.dictionary->language_model(), query.resources.sentence_clock, code_slips_);
     if (!mended) return;
     if (query.options.sentence_source_badge) mended->candidate.annotation = kSentenceBadge;
     rows.push_back(std::move(*mended));
+}
+
+std::optional<Candidate> Lookup::mended_pairs(const Query &query, std::shared_ptr<const CodeBook> book,
+                                              const std::vector<Candidate> &found,
+                                              const std::vector<SpelledKeys> &spelled) {
+    const std::string &raw = query.composition.keys;
+    if (!book || !query.landings || !query.resources.dictionary || is_english_word(query) || has_capitals(query)) {
+        return std::nullopt;
+    }
+    const std::vector<KeyLanding> landings = query.landings->under(raw);
+    auto mended = mended_pair_candidate(
+        {raw, landings, found, spelled}, std::move(book), query.options,
+        pinyin_.bind(*query.resources.dictionary, query.resources.user, DictionaryKind::Pinyin),
+        query.resources.dictionary->language_model(), query.resources.sentence_clock, pair_slips_);
+    if (mended && query.options.sentence_source_badge) mended->annotation = kSentenceBadge;
+    return mended;
 }
 
 Lookup::Readings Lookup::readings_after(const Query &query, const GridReading &reading, size_t keys,

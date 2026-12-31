@@ -35,8 +35,7 @@ def landed(x, y, centers=CENTERS):
 
 def read(strokes, aspect, board="qwerty"):
     centers = BOARDS[board]
-    if board == "nine":
-        aspect = 1.0
+    aspect = max(aspect, 1.0)
     letters, evidence = "", []
     for stroke in strokes:
         cx, cy = centers[stroke["key"]]
