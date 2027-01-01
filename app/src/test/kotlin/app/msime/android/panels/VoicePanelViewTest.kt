@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import app.msime.android.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -70,6 +71,42 @@ class VoicePanelViewTest {
     fun theButtonsAreLeftOutWhileAFingerIsHoldingTheRecording() {
         panel.render(VoicePanelModel(status = "正在听", holding = true, showCancel = true, showDone = true))
         assertEquals(listOf("正在听"), shown(panel))
+    }
+
+    private fun wave(model: VoicePanelModel): View {
+        panel.render(model)
+        panel.measure(
+            View.MeasureSpec.makeMeasureSpec(411, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(236, View.MeasureSpec.EXACTLY)
+        )
+        panel.layout(0, 0, panel.measuredWidth, panel.measuredHeight)
+        return descendants(panel).first { it is VoiceWaveView }
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h891dp-mdpi")
+    fun theWaveSitsInTheMiddleOfTheRoomAboveTheThumb() {
+        val held = wave(VoicePanelModel(status = "松手结束，上滑取消", holding = true, showDone = true))
+        assertEquals(80, held.height)
+        val middle = (held.parent as View).top + held.top + held.height / 2f
+        assertTrue("$middle", middle in 0.4f * panel.height..0.5f * panel.height)
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h891dp-mdpi")
+    fun theWaveMakesRoomForTheWordsAndComesBack() {
+        val said = VoicePanelModel(status = "正在听", text = "今天天气很好", holding = true, showDone = true)
+        assertEquals(40, wave(said).height)
+        assertEquals(80, wave(said.copy(text = "")).height)
+    }
+
+    @Test
+    fun ordinarySpeechSwingsWideAndSilenceStaysFlat() {
+        assertEquals(0f, waveSwing(0f), 0f)
+        assertEquals(0f, waveSwing(0.004f), 0.01f)
+        assertTrue(waveSwing(0.03f) in 0.35f..0.5f)
+        assertTrue(waveSwing(0.1f) in 0.8f..0.9f)
+        assertEquals(1f, waveSwing(0.2f), 0.01f)
     }
 
     @Test
