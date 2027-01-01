@@ -185,8 +185,8 @@ object KeyboardLayouts {
             val spaceWeight = total - edge * 2 - 3f
             val joined = listOf(
                 Key("?123", "", KeyAction.NumberPage, edge, true, "circle"),
-                Key(comma.label, comma.subLabel, comma.action, 1f, comma.function, comma.icon),
                 Key.icon("globe", KeyAction.Language, 1f, globe.function),
+                Key(comma.label, comma.subLabel, comma.action, 1f, comma.function, comma.icon),
                 Key(space.label, space.subLabel, space.action, spaceWeight, space.function, space.icon),
                 Key(period.label, period.subLabel, period.action, 1f, period.function, period.icon),
                 Key.icon("enter", KeyAction.Enter, edge, enter.function)
