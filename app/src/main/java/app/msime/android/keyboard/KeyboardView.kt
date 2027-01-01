@@ -1413,11 +1413,10 @@ class KeyboardView : View {
         val rect = pressedRect
         if (popup != null && rect != null && popupOnKeyPress) {
             if (popsPreview(key)) {
-                if (namesLetters(key)) {
-                    popup.showPreview(overlayRect(popup, rect), letterFace(key), key.label)
-                } else {
-                    popup.showPreview(overlayRect(popup, rect), previewLabel(key), cornerSymbol(key))
-                }
+                popup.showPreview(
+                    overlayRect(popup, rect),
+                    if (namesLetters(key)) letterFace(key) else previewLabel(key)
+                )
             }
         }
         if (key.action == KeyAction.Delete) {

@@ -4,12 +4,17 @@
  */
 package app.msime.android.keyboard
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.RectF
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
 import app.msime.android.R
 import app.msime.android.panels.PopupLayer
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,7 +35,7 @@ class KeyPreviewTest {
             View.MeasureSpec.makeMeasureSpec(891, View.MeasureSpec.AT_MOST)
         )
         root.layout(0, 0, root.measuredWidth, root.measuredHeight)
-        KeyPopup(overlay).showPreview(key, "q", "1")
+        KeyPopup(overlay).showPreview(key, "q")
         return overlay.getChildAt(overlay.childCount - 1).layoutParams as FrameLayout.LayoutParams
     }
 
@@ -45,5 +50,32 @@ class KeyPreviewTest {
             assertTrue(shown.leftMargin + shown.width <= 411)
             assertTrue(shown.topMargin + shown.height <= key.top)
         }
+    }
+
+    @Test
+    fun onlyTheLetterIsDrawnWithoutTheSymbolInItsCorner() {
+        val keyboard = KeyboardView(context)
+        keyboard.setKeyPopup(KeyPopup(overlay))
+        keyboard.setLayout(KeyboardLayout.QWERTY)
+        keyboard.measure(
+            View.MeasureSpec.makeMeasureSpec(411, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        )
+        keyboard.layout(0, 0, keyboard.measuredWidth, keyboard.measuredHeight)
+        val before = overlay.childCount
+        val press = MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 20f, 20f, 0)
+        keyboard.onTouchEvent(press)
+        press.recycle()
+        assertEquals(before + 1, overlay.childCount)
+
+        val drawn = ArrayList<String>()
+        val bubble = overlay.getChildAt(before)
+        bubble.layout(0, 0, 60, 60)
+        bubble.draw(object : Canvas(Bitmap.createBitmap(60, 60, Bitmap.Config.ARGB_8888)) {
+            override fun drawText(text: String, x: Float, y: Float, paint: Paint) {
+                drawn.add(text)
+            }
+        })
+        assertEquals(listOf("q"), drawn)
     }
 }
