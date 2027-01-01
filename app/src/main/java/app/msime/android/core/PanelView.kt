@@ -117,20 +117,43 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
 
     private fun buildActionBar() {
         actionBar.removeAllViews()
-        addActionButton("ABC", 1f) { listener?.onBackToKeyboard() }
-        val gap = if (lock == null && !searches) KEY_GAP else KEY_GAP_BESIDE_LOCK
-        lock?.let { locked ->
-            if (!sideways) actionBar.addView(View(context), LinearLayout.LayoutParams(0, 0, gap))
-            val button = addActionButton(context.getString(R.string.key_face_lock), 1f) { listener?.onToggleLock() }
-            button.isSelected = locked
-            if (locked) button.setTextColor(colorBg).also { button.background = actionFace(colorText) }
+        addActionButton("ABC") { listener?.onBackToKeyboard() }
+        if (sideways) {
+            lock?.let { addLock(actionBar, it, 1f) }
+            if (searches) addSearch(actionBar, 1f)
+        } else {
+            actionBar.addView(betweenRow(), LinearLayout.LayoutParams(0, FILL, BETWEEN_SHARE))
         }
-        if (!sideways) actionBar.addView(View(context), LinearLayout.LayoutParams(0, 0, gap))
+        addActionButton(context.getString(R.string.panel_delete)) { listener?.onBackspace() }
+    }
+
+    private fun betweenRow() = LinearLayout(context).also { row ->
+        val locked = lock
+        val keys = listOf(locked != null, searches).count { it }
+        val share = if (keys > 1) SHARE_OF_TWO else 1f
+        val gap = (BETWEEN_SHARE - keys * share) / (keys + 1)
+        addGap(row, gap)
+        if (locked != null) {
+            addLock(row, locked, share)
+            addGap(row, gap)
+        }
         if (searches) {
-            addActionButton(context.getString(R.string.panel_search), 1f) { listener?.onSearch() }
-            if (!sideways) actionBar.addView(View(context), LinearLayout.LayoutParams(0, 0, gap))
+            addSearch(row, share)
+            addGap(row, gap)
         }
-        addActionButton(context.getString(R.string.panel_delete), 1f) { listener?.onBackspace() }
+    }
+
+    private fun addGap(row: LinearLayout, share: Float) =
+        row.addView(View(context), LinearLayout.LayoutParams(0, 0, share))
+
+    private fun addLock(row: LinearLayout, locked: Boolean, share: Float) {
+        val button = addActionButton(context.getString(R.string.key_face_lock), row, share) { listener?.onToggleLock() }
+        button.isSelected = locked
+        if (locked) button.setTextColor(colorBg).also { button.background = actionFace(colorText) }
+    }
+
+    private fun addSearch(row: LinearLayout, share: Float) {
+        addActionButton(context.getString(R.string.panel_search), row, share) { listener?.onSearch() }
     }
 
     fun setKeys(locked: Boolean?, searchable: Boolean) {
@@ -162,7 +185,12 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         if (sideways) InsetDrawable(it, 0, dp(2f), 0, dp(2f)) else it
     }
 
-    private fun addActionButton(label: String, weight: Float, action: () -> Unit): TextView {
+    private fun addActionButton(
+        label: String,
+        row: LinearLayout = actionBar,
+        share: Float = 1f,
+        action: () -> Unit
+    ): TextView {
         val tv = TextView(context)
         tv.text = label
         tv.setTextColor(colorKeyText)
@@ -174,10 +202,10 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         val lp = if (sideways) {
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
         } else {
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, weight)
+            LinearLayout.LayoutParams(0, FILL, share)
         }
         lp.setMargins(dp(4f), 0, dp(4f), 0)
-        actionBar.addView(tv, lp)
+        row.addView(tv, lp)
         return tv
     }
 
@@ -324,6 +352,7 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
 
     private companion object {
         const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
+        const val FILL = ViewGroup.LayoutParams.MATCH_PARENT
         const val LEAST_CELL = 42f
         const val MOST_UPRIGHT_COLUMNS = 8
         const val ROW = 44f
@@ -335,8 +364,8 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         const val TEXT_SHARE = 0.5f
         const val TEXT_GAP = 16f
         const val NAME_HEIGHT = 40f
-        const val KEY_GAP = 3f
-        const val KEY_GAP_BESIDE_LOCK = 1f
+        const val BETWEEN_SHARE = 3f
+        const val SHARE_OF_TWO = 0.8f
         const val NAME = 14
         const val SMALLEST_NAME = 9
         const val LONG_PRESS_MS = 450L
