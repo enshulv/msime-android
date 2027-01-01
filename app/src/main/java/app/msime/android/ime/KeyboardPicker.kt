@@ -6,6 +6,7 @@ package app.msime.android.ime
 
 import android.app.Dialog
 import android.content.Context
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
@@ -13,6 +14,8 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.IBinder
+import android.provider.Settings
+import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -20,6 +23,7 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.Window
 import android.view.WindowManager
+import android.view.inputmethod.InputMethodInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -28,36 +32,34 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import app.msime.android.R
-import app.msime.android.core.MsimeEngine
-import app.msime.android.settings.SettingsStore
 import app.msime.android.theme.ThemeManager
 import kotlin.math.roundToInt
 
-private const val WIDTH_DP = 272f
+private const val WIDTH_DP = 300f
 private const val EDGE_DP = 24f
-private const val RADIUS_DP = 24f
-private const val ROW_DP = 50f
+private const val RADIUS_DP = 28f
+private const val ROW_DP = 64f
+private const val ROUND_DP = 20f
+private const val ICON_DP = 32f
+private const val HEADROOM_DP = 48f
 private const val CHECK_DP = 20f
 private const val DIM = 0.32f
 private const val LEAST_CONTRAST = 4.5
 private const val RIPPLE_ALPHA = 0x1F
-private const val DETAIL_ALPHA = 0xA6
 
-private val LANGUAGES = linkedMapOf(
-    MsimeEngine.MODE_CHINESE to R.string.language_chinese,
-    MsimeEngine.MODE_JAPANESE to R.string.language_japanese,
-    MsimeEngine.MODE_ENGLISH to R.string.language_english
-)
-
-class LanguagePicker(private val context: Context, private val token: () -> IBinder?) {
+class KeyboardPicker(
+    private val context: Context,
+    private val switchTo: (String) -> Unit,
+    private val token: () -> IBinder?
+) {
     private var dialog: Dialog? = null
 
-    fun show(current: Int, choose: (Int) -> Unit) {
+    fun show() {
         dismiss()
         val owner = token() ?: return
         dialog = Dialog(context).also {
             it.requestWindowFeature(Window.FEATURE_NO_TITLE)
-            it.setContentView(centred(card(current, choose)))
+            it.setContentView(centred(card()))
             it.window?.let { window -> place(window, owner) }
             it.show()
         }
@@ -85,42 +87,45 @@ class LanguagePicker(private val context: Context, private val token: () -> IBin
     private fun centred(card: View): View = FrameLayout(context).apply {
         val width = minOf(dp(WIDTH_DP), context.resources.displayMetrics.widthPixels - 2 * dp(EDGE_DP))
         addView(card, FrameLayout.LayoutParams(width, WRAP_CONTENT, Gravity.CENTER))
+        setPadding(0, dp(HEADROOM_DP), 0, dp(HEADROOM_DP))
         setOnClickListener { dismiss() }
     }
 
-    private fun card(current: Int, choose: (Int) -> Unit): View {
+    private fun card(): View {
         val palette = ThemeManager.keyboardPalette(context)
         val list = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(10f), dp(18f), dp(10f), dp(8f))
+            setPadding(dp(12f), dp(24f), dp(12f), dp(12f))
         }
-        val title = text(R.string.language_picker_title, 16f, palette.popupText, bold = true).apply {
+        val title = text(R.string.keyboard_picker_title, 16f, palette.popupText, bold = true).apply {
             gravity = Gravity.CENTER
-            setPadding(0, 0, 0, dp(12f))
+            setPadding(0, 0, 0, dp(18f))
             isAccessibilityHeading = true
         }
         list.addView(title, MATCH_PARENT, WRAP_CONTENT)
-        val settings = SettingsStore(context)
-        for ((mode, name) in LANGUAGES) {
-            val row = row(palette, name, spaceName(mode, settings), chosen = mode == current)
+        val manager = context.getSystemService(InputMethodManager::class.java)
+        for (method in manager?.enabledInputMethodList.orEmpty()) {
+            val own = method.packageName == context.packageName
+            val row = row(palette, method, chosen = own)
             row.setOnClickListener {
                 dismiss()
-                if (mode != current) choose(mode)
+                if (!own) leaveFor(method.id)
             }
-            list.addView(row, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).also { it.bottomMargin = dp(2f) })
+            list.addView(row, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).also { it.bottomMargin = dp(4f) })
         }
-        val other = text(R.string.language_other_keyboard, 13f, linkColour(palette), bold = true).apply {
+        val manage = text(R.string.keyboard_picker_manage, 13f, linkColour(palette), bold = true).apply {
             gravity = Gravity.CENTER
-            minHeight = dp(40f)
+            minHeight = dp(44f)
             setPadding(dp(16f), 0, dp(16f), 0)
             background = touched(null, palette.popupText)
             setOnClickListener {
                 dismiss()
-                context.getSystemService(InputMethodManager::class.java)?.showInputMethodPicker()
+                val settings = Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(settings)
             }
         }
         val foot = LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT)
-        list.addView(other, foot.also { it.gravity = Gravity.END })
+        list.addView(manage, foot.also { it.gravity = Gravity.END })
         return ScrollView(context).apply {
             background = round(palette.popupBackground, RADIUS_DP)
             clipToOutline = true
@@ -130,12 +135,21 @@ class LanguagePicker(private val context: Context, private val token: () -> IBin
         }
     }
 
-    private fun row(palette: ThemeManager.Palette, name: Int, detail: String, chosen: Boolean): View {
+    private fun leaveFor(id: String) {
+        try {
+            switchTo(id)
+        } catch (_: IllegalArgumentException) {
+            context.getSystemService(InputMethodManager::class.java)?.showInputMethodPicker()
+        }
+    }
+
+    private fun row(palette: ThemeManager.Palette, method: InputMethodInfo, chosen: Boolean): View {
         val ink = if (chosen) palette.activeForeground else palette.popupText
-        val names = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(text(name, 15f, ink))
-            addView(text(detail, 11.5f, ColorUtils.setAlphaComponent(ink, DETAIL_ALPHA)))
+        val label = method.loadLabel(context.packageManager).toString()
+        val icon = ImageView(context).apply { setImageDrawable(method.loadIcon(context.packageManager)) }
+        val name = text(label, 16f, ink).apply {
+            maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END
         }
         val check = ImageView(context).apply {
             setImageResource(R.drawable.ic_design_check)
@@ -145,12 +159,19 @@ class LanguagePicker(private val context: Context, private val token: () -> IBin
         return LinearLayout(context).apply {
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(ROW_DP)
-            setPadding(dp(14f), dp(6f), dp(14f), dp(6f))
+            setPadding(dp(14f), dp(8f), dp(14f), dp(8f))
             background = touched(if (chosen) palette.activeBackground else null, palette.popupText)
             isSelected = chosen
-            contentDescription = "${context.getString(name)} $detail"
+            contentDescription = label
+            addView(icon, dp(ICON_DP), dp(ICON_DP))
+            addView(
+                name,
+                LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).also {
+                    it.marginStart = dp(14f)
+                    it.marginEnd = dp(10f)
+                }
+            )
             addView(check, dp(CHECK_DP), dp(CHECK_DP))
-            addView(names, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).also { it.marginStart = dp(14f) })
         }
     }
 
@@ -169,13 +190,12 @@ class LanguagePicker(private val context: Context, private val token: () -> IBin
         setTextColor(ink)
         typeface = ThemeManager.keyboardTypeface(context, bold) ?: if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
         includeFontPadding = false
-        if (size < 13f) setPadding(0, dp(3f), 0, 0)
     }
 
     private fun touched(fill: Int?, ink: Int) = RippleDrawable(
         ColorStateList.valueOf(ColorUtils.setAlphaComponent(ink, RIPPLE_ALPHA)),
-        fill?.let { round(it, ROW_DP / 2f) },
-        round(Color.WHITE, ROW_DP / 2f)
+        fill?.let { round(it, ROUND_DP) },
+        round(Color.WHITE, ROUND_DP)
     )
 
     private fun round(fill: Int, radius: Float) = GradientDrawable().apply {
