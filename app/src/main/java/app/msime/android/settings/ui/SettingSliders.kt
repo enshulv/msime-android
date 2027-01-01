@@ -22,6 +22,9 @@ private const val TALLEST_CANDIDATE_BAR = 150L
 object SettingSliders {
     private val keys = setOf(
         SettingKeys.AppearanceFontSize.KEY,
+        SettingKeys.AndroidKeySize.KEY,
+        SettingKeys.AndroidKeyLetterSize.KEY,
+        SettingKeys.AndroidKeyLabelSize.KEY,
         SettingKeys.AndroidKeyHMargin.KEY,
         SettingKeys.AndroidKeyVMargin.KEY,
         SettingKeys.AndroidKeyRadius.KEY,
@@ -136,6 +139,13 @@ object SettingSliders {
 
             SettingKeys.AndroidCandidateBarHeight.KEY -> context.getString(
                 pick(R.string.slider_bar_shorter, R.string.slider_bar_usual, R.string.slider_bar_taller),
+                number
+            )
+
+            SettingKeys.AndroidKeySize.KEY,
+            SettingKeys.AndroidKeyLetterSize.KEY,
+            SettingKeys.AndroidKeyLabelSize.KEY -> context.getString(
+                pick(R.string.slider_size_smaller, R.string.slider_size_usual, R.string.slider_size_larger),
                 number
             )
 

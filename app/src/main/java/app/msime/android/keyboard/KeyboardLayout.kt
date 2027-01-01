@@ -115,8 +115,7 @@ class KeyboardLayout(
     fun columnReach(rowCount: Int, height: Float, rowGap: Float): Float =
         columnRows * (rowHeight(rowCount, height, rowGap) + rowGap) - rowGap
 
-    private fun rowHeight(rowCount: Int, height: Float, rowGap: Float) =
-        (height - rowGap * (rowCount - 1)) / maxOf(1, rowCount)
+    fun rowHeight(rowCount: Int, height: Float, rowGap: Float) = (height - rowGap * (rowCount - 1)) / maxOf(1, rowCount)
 
     companion object {
         private const val ROW_HEIGHT_DP = 50f

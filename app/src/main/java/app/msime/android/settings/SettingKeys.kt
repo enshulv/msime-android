@@ -500,6 +500,22 @@ object SettingKeys {
         const val MAX = 12
     }
 
+    object AndroidKeyLabelSize : IntSetting("android.key_label_size", 100) {
+        const val KEY = "android.key_label_size"
+        const val STORAGE = "android.key_label_size"
+        const val DEFAULT = 100
+        const val MIN = 70
+        const val MAX = 130
+    }
+
+    object AndroidKeyLetterSize : IntSetting("android.key_letter_size", 100) {
+        const val KEY = "android.key_letter_size"
+        const val STORAGE = "android.key_letter_size"
+        const val DEFAULT = 100
+        const val MIN = 70
+        const val MAX = 130
+    }
+
     object AndroidKeyRadius : IntSetting("android.key_radius", 6) {
         const val KEY = "android.key_radius"
         const val STORAGE = "android.key_radius"
@@ -507,6 +523,14 @@ object SettingKeys {
         const val DEFAULT = 6
         const val MIN = 0
         const val MAX = 24
+    }
+
+    object AndroidKeySize : IntSetting("android.key_size", 100) {
+        const val KEY = "android.key_size"
+        const val STORAGE = "android.key_size"
+        const val DEFAULT = 100
+        const val MIN = 80
+        const val MAX = 110
     }
 
     object AndroidKeyVMargin : IntSetting("key_v_margin", 0) {

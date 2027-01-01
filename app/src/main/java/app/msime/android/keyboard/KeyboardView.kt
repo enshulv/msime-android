@@ -218,11 +218,22 @@ class KeyboardView : View {
     private var keyRadiusPx = 0f
     private var askedHMarginPx = 0f
     private var askedVMarginPx = 0f
+    private var narrowestCellPx = 0f
+    private var shortestCellPx = 0f
     private var widestHMarginPx = 0f
     private var widestVMarginPx = 0f
     private val keyHMarginPx get() = minOf(askedHMarginPx, widestHMarginPx)
     private val keyVMarginPx get() = minOf(askedVMarginPx, widestVMarginPx)
     private var columnTighteningDp = 0f
+    private var keySize = 1f
+    private var letterScale = 1f
+    private var labelScale = 1f
+    private var letterFit = 1f
+    var gauge: (Paint, String, Rect) -> Float = { paint, text, bounds ->
+        paint.getTextBounds(text, 0, text.length, bounds)
+        paint.measureText(text)
+    }
+    private val asDesigned get() = keySize == 1f && letterScale == 1f && labelScale == 1f
     private var rowTighteningDp = 0f
     private var keyBorder = false
     private var keyBorderStroke = false
@@ -338,6 +349,9 @@ class KeyboardView : View {
         askedVMarginPx = dp(maxOf(0, vMargin).toFloat())
         columnTighteningDp = minOf(0, hMargin) * 2f
         rowTighteningDp = minOf(0, vMargin) * 2f
+        keySize = settings.keySize()
+        letterScale = settings.keyLetterScale()
+        labelScale = settings.keyLabelScale()
         keyBorder = ThemeManager.keyBorder(context)
         keyBorderStroke = ThemeManager.keyBorderStroke(context)
         popupOnKeyPress = settings.popupOnKeyPress()
@@ -481,13 +495,13 @@ class KeyboardView : View {
     fun columnBounds(width: Int, height: Int): Rect {
         val right = Math.round(width * leadingFraction)
         if (layout.columnRows >= rows.size) return Rect(0, 0, right, height)
-        val reach = layout.columnReach(rows.size, height - dp(BOTTOM_INSET_DP), rowGap())
-        return Rect(
-            Math.round(dp(layout.sideInsetDp) + keyHMarginPx),
-            Math.round(keyVMarginPx),
-            right,
-            Math.round(reach - keyVMarginPx + faceGrowth())
-        )
+        val usableH = height - dp(BOTTOM_INSET_DP)
+        val spill = spill(usableH)
+        val reach = layout.columnReach(rows.size, usableH - 2 * spill, rowGap())
+        val cell = RectF(dp(layout.sideInsetDp), spill, right + keyHMarginPx, spill + reach)
+        return faceRect(cell, RectF()).let {
+            Rect(Math.round(it.left), Math.round(it.top), Math.round(it.right), Math.round(it.bottom))
+        }
     }
 
     val columnCornerRadius: Float
@@ -613,16 +627,22 @@ class KeyboardView : View {
         compactRows = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val gap = rowGap()
         val columns = tightened(layout.columnGapDp, columnTighteningDp)
-        layout.place(rows, keyRects, w.toFloat(), usableH, dp(1f), gap / dp(1f), w * leadingFraction, columns)
+        widestVMarginPx = WIDEST_INSET_SHARE * layout.rowHeight(rows.size, usableH, gap)
+        val spill = spill(usableH)
+        val room = usableH - 2 * spill
+        layout.place(rows, keyRects, w.toFloat(), room, dp(1f), gap / dp(1f), w * leadingFraction, columns)
         val cells = keyRects.flatten()
-        widestHMarginPx = WIDEST_INSET_SHARE * (cells.minOfOrNull { it.width() } ?: 0f)
-        widestVMarginPx = WIDEST_INSET_SHARE * (cells.minOfOrNull { it.height() } ?: 0f)
+        cells.forEach { it.offset(0f, spill) }
+        narrowestCellPx = cells.minOfOrNull { it.width() } ?: 0f
+        shortestCellPx = cells.minOfOrNull { it.height() } ?: 0f
+        widestHMarginPx = WIDEST_INSET_SHARE * narrowestCellPx
         if (leadingFraction > 0f && layout.standsOnColumns) {
             keyRects.lastOrNull()?.firstOrNull()?.let {
                 it.right = w * leadingFraction + keyHMarginPx
             }
         }
-        columnReach = if (layout.columnRows >= rows.size) h.toFloat() else layout.columnReach(rows.size, usableH, gap)
+        columnReach =
+            if (layout.columnRows >= rows.size) h.toFloat() else spill + layout.columnReach(rows.size, room, gap)
         keepBackGestureOffDelete()
     }
 
@@ -651,10 +671,26 @@ class KeyboardView : View {
         return out
     }
 
+    private fun resized(face: RectF): RectF {
+        if (keySize == 1f) return face
+        val gap = dp(tightened(layout.columnGapDp, columnTighteningDp))
+        val across = (gap + 2 * keyHMarginPx - dp(TIGHTEST_GAP_DP)).coerceAtLeast(0f)
+        face.inset(maxOf(narrowestCellPx * (1 - keySize), -across) / 2f, -taller(shortestCellPx) / 2f)
+        return face
+    }
+
+    private fun taller(cellHeight: Float): Float {
+        val along = (rowGap() + 2 * keyVMarginPx - faceGrowth() - dp(TIGHTEST_GAP_DP)).coerceAtLeast(0f)
+        return minOf(cellHeight * (keySize - 1), along)
+    }
+
+    private fun spill(usableH: Float): Float =
+        (taller(layout.rowHeight(rows.size, usableH, rowGap())) / 2f - keyVMarginPx).coerceAtLeast(0f)
+
     private fun faceRect(cell: RectF, out: RectF): RectF {
         appearanceRect(cell, out)
         out.bottom += faceGrowth()
-        return out
+        return resized(out)
     }
 
     class Edge(val side: Float, val below: Float, val keyRadius: Float)
@@ -674,6 +710,7 @@ class KeyboardView : View {
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        letterFit = lettersFit()
         val drawRect = RectF()
         val now = SystemClock.uptimeMillis()
         for (r in rows.indices) {
@@ -819,7 +856,7 @@ class KeyboardView : View {
                 ?: faceColour(key)
             textPaint.typeface = regularTypeface
             val inks = textColor to faintInk(textColor, face, behind)
-            val scale = LanguagePair.Scale(resources.displayMetrics.density, sp(1f))
+            val scale = LanguagePair.Scale(resources.displayMetrics.density, sp(groupScale(drawRect, PAIR_HEIGHT_DP)))
             languagePair.draw(canvas, textPaint, drawRect, languageBadge to otherBadge, inks, scale)
             return
         }
@@ -829,37 +866,95 @@ class KeyboardView : View {
         if (cornerHints && key.subLabel.isNotEmpty() && key.action is KeyAction.Letter) {
             subPaint.color = colorSub
             subPaint.typeface = regularTypeface
-            subPaint.textSize = sp(11f)
+            subPaint.textSize = labelSp(11f)
             if (keyCornerHints) drawCorner(canvas, cornerSymbol(key), drawRect)
-            textPaint.textSize = sp(LETTER_SP)
+            textPaint.textSize = letterSp(LETTER_SP) * letterFit
             val fm = textPaint.fontMetrics
             drawLabel(canvas, label, cx, cy - (fm.ascent + fm.descent) / 2f, textPaint)
         } else if (!cornerHints && key.subLabel.isNotEmpty() && !key.function) {
             subPaint.color = colorSub
             subPaint.typeface = regularTypeface
-            subPaint.textSize = sp(10f)
+            val letterSize = letterSp(HINTED_LETTER_SP) * letterFit
+            val fit = stackFit(drawRect, letterSize, labelSp(HINT_SP))
+            subPaint.textSize = labelSp(HINT_SP) * fit
+            textPaint.textSize = letterSize * fit
             val lift = labelLift(drawRect.height())
-            textPaint.textSize = sp(HINTED_LETTER_SP)
+            val letterGrowth = if (asDesigned) 0f else textPaint.textSize - sp(HINTED_LETTER_SP)
+            val hintGrowth = if (asDesigned) 0f else subPaint.textSize - sp(HINT_SP)
             val fm = textPaint.fontMetrics
-            drawLabel(canvas, label, cx, cy - dp(5f) - lift - (fm.ascent + fm.descent) / 2f, textPaint)
-            drawLabel(canvas, hint(key), cx, cy + dp(SUB_LABEL_BASELINE_DP) - lift, subPaint)
+            val middle = cy - dp(5f) - lift - hintGrowth / 2f
+            drawLabel(canvas, label, cx, middle - (fm.ascent + fm.descent) / 2f, textPaint)
+            val foot = cy + dp(SUB_LABEL_BASELINE_DP) - lift + (letterGrowth + hintGrowth) / 2f
+            drawLabel(canvas, hint(key), cx, foot, subPaint)
         } else if (key.function && namesAnAction(key.action) && label.any(Char::isLetterOrDigit)) {
             drawFunctionWord(canvas, label, drawRect, textColor)
         } else {
-            var textSize = if (key.action is KeyAction.Letter) LETTER_SP else MARK_SP
-            if (key.action == KeyAction.Digit('0')) {
-                textSize = 20f
-            } else if (key.action is KeyAction.Punctuation && label.length == 1) {
-                textSize = if (label in LOW_MARKS) LOW_MARK_SP else MARK_SP
-            } else if (key.function || namesLanguage(key)) {
-                textSize = 18f
-            } else if (label.length > 2) {
-                textSize = 14f
+            val textSize = plainSp(key, label)
+            if (typesLetters(key.action)) {
+                textPaint.textSize = letterSp(textSize) * letterFit
+            } else {
+                textPaint.textSize = labelSp(textSize)
+                keepWithin(drawRect, label)
             }
-            textPaint.textSize = sp(textSize)
             val fm = textPaint.fontMetrics
             drawLabel(canvas, label, cx, cy - (fm.ascent + fm.descent) / 2f, textPaint)
         }
+    }
+
+    private fun plainSp(key: KeyboardLayouts.Key, label: String): Float = when {
+        key.action == KeyAction.Digit('0') -> 20f
+        key.action is KeyAction.Punctuation && label.length == 1 -> if (label in LOW_MARKS) LOW_MARK_SP else MARK_SP
+        key.function || namesLanguage(key) -> 18f
+        label.length > 2 -> 14f
+        key.action is KeyAction.Letter -> LETTER_SP
+        else -> MARK_SP
+    }
+
+    private fun lettersFit(): Float {
+        if (asDesigned) return 1f
+        val face = RectF()
+        var fit = 1f
+        textPaint.typeface = regularTypeface
+        for ((row, cells) in rows.zip(keyRects)) {
+            for ((key, cell) in row.zip(cells)) {
+                val grouped = namesLetters(key) && key.action != KeyAction.Digit('1')
+                if (!grouped && !typesLetters(key.action)) continue
+                val printed = printed(key)
+                val label = when {
+                    grouped -> letterFace(key)
+                    capitalised(key.action) -> shifted(key.action, printed)
+                    else -> printed
+                }
+                val size = when {
+                    grouped -> LETTER_GROUP_SP
+                    key.subLabel.isEmpty() -> plainSp(key, label)
+                    layout.cornerHints -> LETTER_SP
+                    else -> HINTED_LETTER_SP
+                }
+                textPaint.textSize = letterSp(size)
+                fit = minOf(fit, fitting(faceRect(cell, face), label))
+            }
+        }
+        return fit
+    }
+
+    private fun fitting(face: RectF, label: String): Float {
+        val wide = gauge(textPaint, label, ink)
+        val padding = 2 * dp(FACE_PADDING_DP)
+        return minOf(
+            1f,
+            (face.width() - padding) / maxOf(1f, wide),
+            (face.height() - padding) / maxOf(1, ink.height())
+        )
+    }
+
+    private fun stackFit(face: RectF, letter: Float, hint: Float): Float =
+        if (asDesigned) 1f else minOf(1f, (face.height() - dp(STACK_PADDING_DP)) / (letter + hint))
+
+    private fun groupScale(face: RectF, heightDp: Float): Float {
+        if (asDesigned) return 1f
+        val room = minOf(face.width(), face.height()) - 2 * dp(FACE_PADDING_DP)
+        return minOf(labelScale, room / dp(heightDp))
     }
 
     private fun showsSpaceLabel(): Boolean = when (layout) {
@@ -873,9 +968,9 @@ class KeyboardView : View {
     private fun drawSpace(canvas: Canvas, rect: RectF, skinInk: Int?) {
         val label = if (skin == null) languageLabel else ""
         textPaint.typeface = regularTypeface
-        textPaint.textSize = sp(SPACE_NAME_SP)
+        textPaint.textSize = labelSp(SPACE_NAME_SP)
         val name = textPaint.measureText(label)
-        val icon = dp(SPACE_MIC_DP)
+        val icon = dp(SPACE_MIC_DP * labelScale)
         val gap = if (label.isEmpty()) 0f else dp(SPACE_MIC_GAP_DP)
         val group = icon + gap + name
         val mic = iconMic?.takeIf { talksOnSpace && group + 2 * dp(SPACE_INSET_DP) <= rect.width() }
@@ -898,8 +993,9 @@ class KeyboardView : View {
 
     private fun drawMoodComma(canvas: Canvas, rect: RectF, ink: Int, label: String) {
         val cx = rect.centerX()
-        val size = dp(18f)
-        val top = rect.centerY() - dp(15.5f)
+        val scale = groupScale(rect, MOOD_GROUP_DP)
+        val size = dp(18f * scale)
+        val top = rect.centerY() - dp(15.5f * scale)
         iconMood?.let {
             it.setTint(ink)
             it.setBounds(
@@ -912,9 +1008,9 @@ class KeyboardView : View {
         }
         textPaint.color = ink
         textPaint.typeface = regularTypeface
-        textPaint.textSize = sp(LOW_MARK_SP)
+        textPaint.textSize = sp(LOW_MARK_SP * scale)
         val fm = textPaint.fontMetrics
-        val cy = rect.centerY() + dp(7.5f)
+        val cy = rect.centerY() + dp(7.5f * scale)
         drawLabel(canvas, label, cx, cy - (fm.ascent + fm.descent) / 2f, textPaint)
     }
 
@@ -936,7 +1032,8 @@ class KeyboardView : View {
     ) {
         textPaint.color = ink
         textPaint.typeface = face
-        textPaint.textSize = sp(size)
+        textPaint.textSize = labelSp(size)
+        keepWithin(rect, label)
         val fm = textPaint.fontMetrics
         drawLabel(canvas, label, rect.centerX(), rect.centerY() - (fm.ascent + fm.descent) / 2f, textPaint)
     }
@@ -944,14 +1041,18 @@ class KeyboardView : View {
     private fun drawLetterGroup(canvas: Canvas, key: KeyboardLayouts.Key, rect: RectF, ink: Int) {
         subPaint.color = colorSub
         subPaint.typeface = regularTypeface
-        subPaint.textSize = sp(11f)
+        subPaint.textSize = labelSp(11f)
         drawCorner(canvas, key.label, rect)
-        val size = when {
-            key.action != KeyAction.Digit('1') -> 18f
-            composingChinese -> 18f
-            else -> 16f
+        if (key.action == KeyAction.Digit('1')) {
+            drawCentred(canvas, letterFace(key), rect, ink, if (composingChinese) LETTER_GROUP_SP else 16f)
+            return
         }
-        drawCentred(canvas, letterFace(key), rect, ink, size)
+        textPaint.color = ink
+        textPaint.typeface = regularTypeface
+        textPaint.textSize = letterSp(LETTER_GROUP_SP) * letterFit
+        val fm = textPaint.fontMetrics
+        val baseline = rect.centerY() - (fm.ascent + fm.descent) / 2f
+        drawLabel(canvas, letterFace(key), rect.centerX(), baseline, textPaint)
     }
 
     private fun namesLetters(key: KeyboardLayouts.Key): Boolean =
@@ -984,7 +1085,7 @@ class KeyboardView : View {
     private fun drawCorner(canvas: Canvas, symbol: String, rect: RectF) {
         subPaint.getTextBounds(symbol, 0, symbol.length, ink)
         val x = rect.right - dp(CORNER_INSET_DP) - ink.right + subPaint.measureText(symbol) / 2f
-        val baseline = rect.top + dp(CORNER_BASELINE_DP)
+        val baseline = rect.top + dp(CORNER_TOP_DP + (CORNER_BASELINE_DP - CORNER_TOP_DP) * labelScale)
         skin?.corner(canvas, symbol, x, baseline, subPaint) ?: canvas.drawText(symbol, x, baseline, subPaint)
     }
 
@@ -998,7 +1099,7 @@ class KeyboardView : View {
             "globe" -> iconGlobe
             else -> return
         } ?: return
-        val half = dp(12f)
+        val half = dp(ICON_HALF_DP * groupScale(rect, 2 * ICON_HALF_DP))
         val cx = rect.centerX()
         val cy = rect.centerY()
         drawable.setTint(color)
@@ -1783,6 +1884,17 @@ class KeyboardView : View {
 
     private fun dp(value: Float): Float = value * resources.displayMetrics.density
 
+    private fun letterSp(value: Float): Float = sp(value * letterScale)
+
+    private fun labelSp(value: Float): Float = sp(value * labelScale)
+
+    private fun keepWithin(face: RectF, label: String) {
+        if (!asDesigned) textPaint.textSize *= fitting(face, label)
+    }
+
+    private fun typesLetters(action: KeyAction): Boolean =
+        action is KeyAction.Letter || action is KeyAction.Group || action is KeyAction.Kana
+
     @Suppress("DEPRECATION")
     private fun sp(value: Float): Float = with(resources.displayMetrics) {
         value * minOf(scaledDensity, density * KEY_FACE_MAX_FONT_SCALE)
@@ -1792,7 +1904,15 @@ class KeyboardView : View {
         private const val LETTER_SP = 26f
         private const val CORNER_INSET_DP = 5f
         private const val CORNER_BASELINE_DP = 14.5f
+        private const val CORNER_TOP_DP = 6.5f
+        private const val ICON_HALF_DP = 12f
+        private const val FACE_PADDING_DP = 3f
         private const val HINTED_LETTER_SP = 22f
+        private const val HINT_SP = 10f
+        private const val LETTER_GROUP_SP = 18f
+        private const val STACK_PADDING_DP = 4f
+        private const val MOOD_GROUP_DP = 32f
+        private const val PAIR_HEIGHT_DP = 20f
         private const val SPACE_NAME_SP = 13f
         private const val SPACE_MIC_DP = 15f
         private const val SPACE_MIC_GAP_DP = 4f

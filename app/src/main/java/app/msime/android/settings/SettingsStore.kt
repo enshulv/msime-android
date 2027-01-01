@@ -139,6 +139,12 @@ class SettingsStore(context: Context) {
 
     fun nineKeyLettersUpper(): Boolean = choose(SettingKeys.AndroidNineKeyLetterCase) == UPPER
 
+    fun keySize(): Float = read(SettingKeys.AndroidKeySize) / PERCENT
+
+    fun keyLetterScale(): Float = read(SettingKeys.AndroidKeyLetterSize) / PERCENT
+
+    fun keyLabelScale(): Float = read(SettingKeys.AndroidKeyLabelSize) / PERCENT
+
     fun hapticMode(): Int = read(SettingKeys.AndroidHapticMode)
 
     fun soundMode(): Int = read(SettingKeys.AndroidSoundMode)
@@ -202,6 +208,7 @@ class SettingsStore(context: Context) {
     }
 
     companion object {
+        private const val PERCENT = 100f
         private const val UPPER = "upper"
         const val PREFS = "msime_settings"
 
