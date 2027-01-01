@@ -4,7 +4,14 @@
  */
 package app.msime.android.keyboard
 
-class KeyAlternatives(val labels: Array<String>, val ranked: Boolean = false, val action: (String) -> KeyAction) {
+import app.msime.android.panels.ToolbarTool
+
+class KeyAlternatives(
+    val labels: Array<String>,
+    val ranked: Boolean = false,
+    val icons: List<Int> = emptyList(),
+    val action: (String) -> KeyAction
+) {
     fun shownAs(face: (String) -> String): KeyAlternatives {
         val faces = labels.map(face)
         return KeyAlternatives(faces.toTypedArray(), ranked) { chosen -> action(labels[faces.indexOf(chosen)]) }
@@ -20,6 +27,14 @@ class KeyAlternatives(val labels: Array<String>, val ranked: Boolean = false, va
             val faces = marks.map(face)
             return KeyAlternatives(faces.toTypedArray()) { chosen ->
                 KeyAction.Punctuation(marks[faces.indexOf(chosen)])
+            }
+        }
+
+        fun tools(tools: Map<ToolbarTool, Int>, name: (ToolbarTool) -> String): KeyAlternatives {
+            val offered = tools.keys.toList()
+            val names = offered.map(name)
+            return KeyAlternatives(names.toTypedArray(), icons = tools.values.toList()) { chosen ->
+                KeyAction.Tool(offered[names.indexOf(chosen)])
             }
         }
 

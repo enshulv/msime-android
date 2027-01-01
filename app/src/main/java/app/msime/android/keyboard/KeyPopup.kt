@@ -16,6 +16,7 @@ import android.graphics.Paint
 import android.graphics.PointF
 import android.graphics.RectF
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.Gravity
@@ -220,7 +221,12 @@ class KeyPopup(private val overlay: PopupLayer) {
         clearView?.visibility = View.GONE
     }
 
-    fun showAltKeyboard(keyRectInOverlay: RectF, items: Array<String>?, ranked: Boolean = false) {
+    fun showAltKeyboard(
+        keyRectInOverlay: RectF,
+        items: Array<String>?,
+        ranked: Boolean = false,
+        icons: List<Int> = emptyList()
+    ) {
         dismissPreview()
         if (items == null || items.isEmpty()) return
         dismissAlt()
@@ -228,12 +234,13 @@ class KeyPopup(private val overlay: PopupLayer) {
         val count = minOf(items.size, 12)
         val shown = items.copyOfRange(0, count)
         altItems = shown
-        altFocused = 0
+        altFocused = if (icons.isEmpty()) 0 else count / 2
         val view = altView ?: AltKeyboardView(ctx).also {
             altView = it
             overlay.addView(it)
         }
-        view.setItems(shown, keyRectInOverlay, ranked)
+        view.setItems(shown, keyRectInOverlay, ranked, icons)
+        view.setFocused(altFocused)
         view.visibility = View.VISIBLE
         view.invalidate()
     }
@@ -421,6 +428,7 @@ class KeyPopup(private val overlay: PopupLayer) {
 
     private inner class AltKeyboardView(context: Context) : View(context) {
         private var items = emptyArray<String>()
+        private var icons = emptyList<Drawable>()
         private var columns = 1
         private var rows = 1
         private var cellW = 0
@@ -450,8 +458,11 @@ class KeyPopup(private val overlay: PopupLayer) {
             (under until columns) + (under - 1 downTo 0)
         }
 
-        fun setItems(items: Array<String>, trigger: RectF, ranked: Boolean) {
+        private fun cellsInOrder(): List<Int> = (0 until columns).toList()
+
+        fun setItems(items: Array<String>, trigger: RectF, ranked: Boolean, icons: List<Int>) {
             this.items = items
+            this.icons = icons.mapNotNull { context.getDrawable(it)?.mutate() }
             triggerRect.set(trigger)
             val count = items.size
             val pad = dp(context, 4f)
@@ -461,19 +472,27 @@ class KeyPopup(private val overlay: PopupLayer) {
             val widest = maxOf(1, room / dp(context, ALT_MIN_CELL_DP))
             rows = (count + widest - 1) / widest
             columns = (count + rows - 1) / rows
-            cellW = minOf(dp(context, 42f), room / columns)
-            cellH = dp(context, 42f)
+            cellW = minOf(dp(context, if (icons.isEmpty()) ALT_CELL_DP else TOOL_CELL_DP), room / columns)
+            cellH = dp(context, ALT_CELL_DP)
             val popupW = columns * cellW + pad * 2
             val popupH = rows * cellH + pad * 2
             val cx = trigger.centerX()
             val rightHalf = cx * 2 > overlayW
-            val preferred = if (rightHalf) columns - 1 else 0
+            val preferred = when {
+                icons.isNotEmpty() -> columns / 2
+                rightHalf -> columns - 1
+                else -> 0
+            }
             var left = Math.round(cx - cellW * (preferred + 0.5f)) - pad
             left = maxOf(pad, minOf(overlayW - popupW - pad, left))
             val top = maxOf(0, Math.round(trigger.top) - popupH - pad)
             container.set(left.toFloat(), top.toFloat(), (left + popupW).toFloat(), (top + popupH).toFloat())
             val under = ((cx - left - pad) / cellW).toInt().coerceIn(0, columns - 1)
-            val order = if (ranked) outwardFrom(under) else readingFrom(under)
+            val order = when {
+                icons.isNotEmpty() -> cellsInOrder()
+                ranked -> outwardFrom(under)
+                else -> readingFrom(under)
+            }
             cells.clear()
             for (idx in 0 until count) {
                 val l = container.left + pad + order[idx % columns] * cellW
@@ -507,12 +526,25 @@ class KeyPopup(private val overlay: PopupLayer) {
             }
         }
 
+        private fun drawIcon(canvas: Canvas, icon: Drawable, cell: RectF, color: Int) {
+            val half = dp(context, TOOL_ICON_DP) / 2
+            val x = Math.round(cell.centerX())
+            val y = Math.round(cell.centerY())
+            icon.setTint(color)
+            icon.setBounds(x - half, y - half, x + half, y + half)
+            icon.draw(canvas)
+        }
+
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
             if (items.isEmpty()) return
             val radius = keyCorner(context)
             val design = skin
-            val corner = if (design == null) radius else dp(context, SKIN_BOX_RADIUS_DP).toFloat()
+            val corner = when {
+                icons.isNotEmpty() -> container.height() / 2f
+                design == null -> radius
+                else -> dp(context, SKIN_BOX_RADIUS_DP).toFloat()
+            }
             bgPaint.color = if (design == null) colorPopupBg else design.background.opaque()
             bgPaint.setShadowLayer(dp(context, 2f).toFloat(), 0f, dp(context, 1f).toFloat(), 0x40000000)
             canvas.drawRoundRect(container, corner, corner, bgPaint)
@@ -527,9 +559,19 @@ class KeyPopup(private val overlay: PopupLayer) {
                 val active = i == focused
                 if (active) {
                     bgPaint.color = colorActiveBg
-                    canvas.drawRoundRect(cell, radius, radius, bgPaint)
+                    if (icons.isEmpty()) {
+                        canvas.drawRoundRect(cell, radius, radius, bgPaint)
+                    } else {
+                        canvas.drawCircle(cell.centerX(), cell.centerY(), cell.height() / 2f, bgPaint)
+                    }
                 }
                 textPaint.color = if (active) colorActiveFg else colorPopupText
+                val icon = icons.getOrNull(i)
+                if (icon != null) {
+                    drawIcon(canvas, icon, cell, textPaint.color)
+                    i++
+                    continue
+                }
                 val fm = textPaint.fontMetrics
                 val at = if (InkCentred.applies(items[i])) {
                     InkCentred.place(textPaint, items[i], cell.centerX(), cell.centerY())
@@ -548,6 +590,9 @@ class KeyPopup(private val overlay: PopupLayer) {
         const val PREVIEW_HEIGHT_DP = 60f
         const val PREVIEW_TEXT_DP = 34f
         const val ALT_MIN_CELL_DP = 32f
+        const val ALT_CELL_DP = 42f
+        const val TOOL_CELL_DP = 48f
+        const val TOOL_ICON_DP = 22f
         const val CLEAR_WIDTH_DP = 112f
         const val CLEAR_HEIGHT_DP = 44f
         const val FINGER_REACH_DP = 24f

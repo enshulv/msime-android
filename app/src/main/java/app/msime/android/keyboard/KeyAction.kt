@@ -4,6 +4,8 @@
  */
 package app.msime.android.keyboard
 
+import app.msime.android.panels.ToolbarTool
+
 sealed interface KeyAction {
     data class Letter(val char: Char) : KeyAction
 
@@ -38,6 +40,8 @@ sealed interface KeyAction {
     data class Direct(val char: Char) : KeyAction
 
     data class Swiped(val key: KeyboardLayouts.Key, val gesture: Int, val symbol: String) : KeyAction
+
+    data class Tool(val tool: ToolbarTool) : KeyAction
 
     data object ModeLetters : KeyAction
 

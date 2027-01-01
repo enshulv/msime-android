@@ -16,6 +16,7 @@ import app.msime.android.keyboard.KeyboardLayouts
 import app.msime.android.keyboard.KeyboardView
 import app.msime.android.keyboard.Landing
 import app.msime.android.panels.PanelTab
+import app.msime.android.panels.ToolbarTool
 import app.msime.android.settings.HomeHints
 import java.util.Locale
 
@@ -62,6 +63,7 @@ class KeyDispatch(
         landing = null
         if (engine() == null) return
         val pressed = key.action
+        if (pressed is KeyAction.Tool) return useTool(pressed.tool)
         var gesture = action
         val held = action == KeyboardLayouts.ACTION_LONG_PRESS && pressed !is KeyAction.Kana
         if (held) holdingSpace = false
@@ -108,6 +110,8 @@ class KeyDispatch(
 
             is KeyAction.Direct -> input.commit(pressed.char.toString())
 
+            is KeyAction.Tool -> Unit
+
             KeyAction.ModeLetters -> screen.showLetters()
 
             KeyAction.Space ->
@@ -139,6 +143,12 @@ class KeyDispatch(
         }
         if (action == KeyboardLayouts.ACTION_TAP && screen.numberPage.leavesAfter(pressed)) screen.leaveSymbols()
         input.followShift()
+    }
+
+    private fun useTool(tool: ToolbarTool) {
+        hardware.softKey()
+        features.softKey()
+        screen.useTool(tool)
     }
 
     private fun leavesUndo(pressed: KeyAction): Boolean = when (pressed) {
@@ -288,7 +298,7 @@ class KeyDispatch(
     private fun holdFunction(key: KeyboardLayouts.Key): (() -> Unit)? = when (val pressed = key.action) {
         KeyAction.Space -> features::holdSpace
 
-        KeyAction.Punctuation(','), KeyAction.Punctuation('.') -> ({})
+        KeyAction.Punctuation('.') -> ({})
 
         KeyAction.Enter -> ({ screen.openPanel(PanelTab.EMOJI) })
 
