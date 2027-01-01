@@ -4,6 +4,7 @@
  */
 package app.msime.android.service
 
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
@@ -21,6 +22,7 @@ import app.msime.android.settings.SettingsStore
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -57,6 +59,18 @@ class KeyFaceActionTest {
             }
         )
         return texts
+    }
+
+    private fun ServiceHarness.shiftColour(): Int {
+        val colours = mutableListOf<Int>()
+        laidOut().draw(
+            object : Canvas(Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)) {
+                override fun drawRoundRect(rect: RectF, rx: Float, ry: Float, paint: Paint) {
+                    if (rect.left < 20f && rect.top > 100f && rect.top < 150f) colours.add(paint.color)
+                }
+            }
+        )
+        return colours.last()
     }
 
     private fun ServiceHarness.tap(action: KeyAction, heldFor: Long = 0) {
@@ -116,6 +130,21 @@ class KeyFaceActionTest {
 
         assertEquals("i", harness.engine.raw())
         assertTrue("P" in harness.faces())
+    }
+
+    @Test
+    fun theSeparatorFaceGivesWayToShiftWhileCapitalsAreOn() {
+        val harness = harness()
+        harness.type("i")
+        val plain = harness.shiftColour()
+
+        harness.tap(KeyAction.Shift, heldFor = 1000)
+        assertFalse("分词" in harness.faces())
+        assertNotEquals(plain, harness.shiftColour())
+
+        harness.type("p")
+        assertTrue("分词" in harness.faces())
+        assertEquals(plain, harness.shiftColour())
     }
 
     @Test

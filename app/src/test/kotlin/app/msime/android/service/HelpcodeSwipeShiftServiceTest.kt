@@ -61,6 +61,15 @@ class HelpcodeSwipeShiftServiceTest {
         }
     }
 
+    private fun ServiceHarness.tapShift() {
+        val cell = keyboardView.laidOut().shiftCell()
+        listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP).forEach { action ->
+            val event = MotionEvent.obtain(0, 0, action, cell.centerX(), cell.centerY(), 0)
+            keyboardView.onTouchEvent(event)
+            event.recycle()
+        }
+    }
+
     private fun ServiceHarness.shiftName(): String {
         val provider = keyboardView.accessibilityNodeProvider
         val names = (0 until 1000).mapNotNull {
@@ -100,6 +109,23 @@ class HelpcodeSwipeShiftServiceTest {
         val shown = keyboard.engine.candidates().map { it.text }
         assertTrue("阿" in shown)
         assertFalse("啊" in shown)
+    }
+
+    @Test
+    fun twoSwipesLockCapitalsAndATapOnTheLockBringsTheSeparatorBack() {
+        val keyboard = fullPinyin(1)
+        keyboard.type("xi")
+        keyboard.swipeShift(40f)
+        keyboard.swipeShift(40f)
+        assertEquals("上档，大写锁定", keyboard.shiftName())
+
+        keyboard.tapShift()
+        assertEquals("分词", keyboard.shiftName())
+        assertEquals("xi", keyboard.engine.raw())
+
+        keyboard.tapShift()
+        keyboard.type("an")
+        assertEquals("xi'an", keyboard.engine.raw())
     }
 
     @Test

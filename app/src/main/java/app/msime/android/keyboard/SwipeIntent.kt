@@ -16,7 +16,8 @@ internal fun swipeIntent(action: KeyAction, dxDp: Float, dyDp: Float): Int? {
     val along = abs(dyDp)
     val vertical = if (dyDp > 0) KeyboardLayouts.ACTION_SWIPE_DOWN else KeyboardLayouts.ACTION_SWIPE_UP
     return when (action) {
-        is KeyAction.Letter -> vertical.takeIf { along >= LETTER_REACH_DP && along >= across * STEEPNESS }
+        is KeyAction.Letter, KeyAction.Shift ->
+            vertical.takeIf { along >= LETTER_REACH_DP && along >= across * STEEPNESS }
 
         KeyAction.Delete -> when {
             dyDp < -SWIPE_SLOP_DP && along >= across -> vertical

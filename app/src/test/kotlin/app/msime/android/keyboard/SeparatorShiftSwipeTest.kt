@@ -115,6 +115,50 @@ class SeparatorShiftSwipeTest {
     }
 
     @Test
+    fun aLitShiftKeyActsAsShiftOnEveryGesture() {
+        val keyboard = keyboard(1, composingFullPinyin)
+        keyboard.setShiftActive(true)
+        keyboard.touch(MotionEvent.ACTION_DOWN, 0f)
+        keyboard.touch(MotionEvent.ACTION_UP, 0f)
+        keyboard.swipe(-40f)
+        assertEquals(listOf(KeyAction.Shift, KeyAction.Shift), typed.map { it.first })
+    }
+
+    @Test
+    fun aTapThatDriftsALittleStillSeparates() {
+        val keyboard = keyboard(1, composingFullPinyin)
+        keyboard.swipe(22f)
+        assertEquals(listOf<Pair<KeyAction, Int>>(KeyAction.Separator to KeyboardLayouts.ACTION_TAP), typed)
+    }
+
+    @Test
+    fun aSwipeCutShortByTheNextKeyStillSeparates() {
+        val keyboard = keyboard(1, composingFullPinyin)
+        keyboard.touch(MotionEvent.ACTION_DOWN, 0f)
+        keyboard.touch(MotionEvent.ACTION_MOVE, 40f)
+        keyboard.secondFingerDown(40f)
+        assertEquals(listOf<Pair<KeyAction, Int>>(KeyAction.Separator to KeyboardLayouts.ACTION_TAP), typed)
+    }
+
+    private fun KeyboardView.secondFingerDown(dy: Float) {
+        val cell = shiftCell()
+        val fingers = listOf(cell.centerX() to cell.centerY() + dy, measuredWidth / 2f to cell.centerY())
+        val properties = Array(2) { MotionEvent.PointerProperties().apply { id = it } }
+        val points = Array(2) {
+            MotionEvent.PointerCoords().apply {
+                x = fingers[it].first
+                y = fingers[it].second
+                pressure = 1f
+                size = 1f
+            }
+        }
+        val action = MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT)
+        val event = MotionEvent.obtain(0, 50, action, 2, properties, points, 0, 0, 1f, 1f, 0, 0, 0, 0)
+        onTouchEvent(event)
+        event.recycle()
+    }
+
+    @Test
     fun swipeOutsideFullPinyinCompositionStaysShift() {
         val keyboard = keyboard(1, KeySpelling())
         keyboard.swipe(40f)
