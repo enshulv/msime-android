@@ -84,6 +84,31 @@ class ReachableControlsTest {
     }
 
     @Test
+    fun theOuterBottomKeysStayPutWhateverStandsBetweenThem() {
+        val panel = emojiPanel()
+        fun edges() = listOf("ABC", "删除").map { name ->
+            laidOut(panel)
+            val view = label(panel, name)
+            view.left to view.right
+        }
+        panel.picker.setKeys(locked = null, searchable = false)
+        val recent = edges()
+
+        for ((locked, searchable) in listOf(null to true, false to true, true to false)) {
+            panel.picker.setKeys(locked, searchable)
+            assertEquals("$locked $searchable", recent, edges())
+        }
+    }
+
+    @Test
+    fun theLockAndSearchKeysBetweenThemAreWideEnoughToTap() {
+        val panel = emojiPanel()
+        panel.picker.setKeys(locked = false, searchable = true)
+        laidOut(panel)
+        assertReachable(panel, "锁定", "搜索")
+    }
+
+    @Test
     fun theClipboardHeaderIsTallEnoughToTap() {
         val panel = ClipboardPanel(context)
         panel.show(

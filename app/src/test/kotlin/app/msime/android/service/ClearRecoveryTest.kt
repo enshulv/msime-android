@@ -36,8 +36,8 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowToast
 
-private const val UNDO = "↓ 下滑撤回"
-private const val CLEAR = "↑ 上滑清空"
+private const val UNDO = "下滑撤回"
+private const val CLEAR = "上滑清空"
 private const val SPOKEN = "已清空，下滑删除键可撤回"
 private const val HOLD = 450L
 
@@ -119,7 +119,7 @@ class ClearRecoveryTest {
     private fun window(finger: Finger): TextView? {
         val root = generateSequence<View>(finger.harness.keyboardView) { it.parent as? View }.last()
         return views(root.findViewById(R.id.popup_overlay)).filterIsInstance<TextView>()
-            .firstOrNull { it.visibility == View.VISIBLE && ('↑' in it.text || '↓' in it.text) }
+            .firstOrNull { it.visibility == View.VISIBLE && (CLEAR in it.text || UNDO in it.text) }
     }
 
     private fun label(finger: Finger): String? = window(finger)?.text?.toString()
