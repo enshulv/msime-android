@@ -51,9 +51,10 @@ class LandscapeMenuHeightTest {
     }
 
     @Test
-    fun theMenuIsAsTallAsTheKeyboard() {
-        val (harness, keyboard) = opened()
-        assertEquals(keyboard, harness.menuHeight())
+    fun theMenuTakesTheTopRowAndTheKeyboard() {
+        val (harness, _) = opened()
+        val idle = harness.rootView.measuredHeight
+        assertEquals(idle, harness.menuHeight())
     }
 
     @Test
@@ -68,16 +69,16 @@ class LandscapeMenuHeightTest {
         SettingsStore(application).setInt("keyboard_height_percent", 30)
         val (harness, keyboard) = opened()
         val top = harness.rootView.measuredHeight - keyboard
-        assertEquals(LOWEST, harness.menuHeight())
+        assertEquals(top + LOWEST, harness.menuHeight())
         assertEquals(top + LOWEST, harness.windowWhileExpanded())
     }
 
     @Test
     @Config(sdk = [34], qualifiers = UPRIGHT)
-    fun theUprightMenuAndCandidatesAreAsTallAsTheKeyboard() {
-        val (harness, keyboard) = opened(411)
+    fun theUprightMenuAndCandidatesTakeTheTopRowAndTheKeyboard() {
+        val (harness, _) = opened(411)
         val idle = harness.rootView.measuredHeight
-        assertEquals(keyboard, harness.menuHeight())
+        assertEquals(idle, harness.menuHeight())
         assertEquals(idle, harness.windowWhileExpanded(411))
     }
 

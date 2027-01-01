@@ -13,14 +13,14 @@
 1 label=d|sub=$|code=letter:d|weight=1065353216|function=false|icon=
 1 label=f|sub=-|code=letter:f|weight=1065353216|function=false|icon=
 1 label=g|sub=&|code=letter:g|weight=1065353216|function=false|icon=
-1 label=h|sub=-|code=letter:h|weight=1065353216|function=false|icon=
+1 label=h|sub=*|code=letter:h|weight=1065353216|function=false|icon=
 1 label=j|sub=+|code=letter:j|weight=1065353216|function=false|icon=
 1 label=k|sub=(|code=letter:k|weight=1065353216|function=false|icon=
 1 label=l|sub=)|code=letter:l|weight=1065353216|function=false|icon=
 2 label=|sub=|code=shift|weight=1070146706|function=true|icon=shift
 2 label=z|sub=`|code=letter:z|weight=1065353216|function=false|icon=
 2 label=x|sub="|code=letter:x|weight=1065353216|function=false|icon=
-2 label=c|sub=.|code=letter:c|weight=1065353216|function=false|icon=
+2 label=c|sub=\|code=letter:c|weight=1065353216|function=false|icon=
 2 label=v|sub=:|code=letter:v|weight=1065353216|function=false|icon=
 2 label=b|sub=;|code=letter:b|weight=1065353216|function=false|icon=
 2 label=n|sub=!|code=letter:n|weight=1065353216|function=false|icon=

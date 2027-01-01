@@ -108,7 +108,7 @@ class ChromeToolbar(
         return true
     }
 
-    private fun tools(): List<ToolbarTool> = order().tools.filter { it != ToolbarTool.EMOJI }
+    private fun tools(): List<ToolbarTool> = order().tools.filterNot { it.fixed }
 
     private fun order() = ToolbarOrder.of(settings.toolbarItems(), rules)
 }

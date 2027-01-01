@@ -21,8 +21,8 @@ import kotlin.math.roundToInt
 
 private const val ACTIVE_BLOCK_DP = 36f
 private const val ACTIVE_RADIUS_DP = 10f
-private const val SEPARATOR_WIDTH_DP = 2f
-private const val SEPARATOR_HEIGHT_DP = 23f
+private const val SEPARATOR_WIDTH_DP = 1f
+private const val SEPARATOR_HEIGHT_DP = 22f
 
 class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
     ViewGroup(context, attrs) {
@@ -34,7 +34,7 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
     }
 
     var listener: Listener? = null
-    private var pinned: ImageButton? = null
+    private var hide: ImageButton? = null
     private var flagged: ImageButton? = null
     private var menu: ImageButton? = null
     private var emoji: ImageButton? = null
@@ -62,17 +62,19 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         fixed.setImageDrawable(ToolDrawable(context, ToolbarTool.EMOJI.face(states).icon))
         fixed.contentDescription = context.getString(R.string.tool_emoji)
         emoji = fixed
-        stateful = tools.filter { it != ToolbarTool.EMOJI }.map { tool ->
+        stateful = tools.filterNot { it.fixed }.map { tool ->
             tool to addButton(tint) { listener?.onTool(tool) }
         }
         update(states)
         val over = addButton(tint) { listener?.onMenu() }
-        over.setImageResource(R.drawable.ic_design_more_horiz)
+        over.setImageResource(R.drawable.ic_material_more_horiz)
         over.contentDescription = context.getString(R.string.tool_menu)
         menu = over
-        listOfNotNull(flagged, pinned).forEach {
-            it.setColorFilter(tint, PorterDuff.Mode.SRC_IN)
-        }
+        val away = addButton(tint) { listener?.onTool(ToolbarTool.HIDE) }
+        away.setImageResource(R.drawable.ic_material_expand_more)
+        away.contentDescription = context.getString(R.string.tool_hide)
+        hide = away
+        flagged?.setColorFilter(tint, PorterDuff.Mode.SRC_IN)
         arrange()
     }
 
@@ -82,7 +84,7 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         stateful.forEach { addView(it.second) }
         flagged?.let(::addView)
         menu?.let(::addView)
-        pinned?.let(::addView)
+        hide?.let(::addView)
     }
 
     fun update(states: ToolStates) {
@@ -100,13 +102,6 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         val next = ToolDrawable(context, icon)
         button.setImageDrawable(next)
         worn?.let(next::swapFrom)
-    }
-
-    fun pin(button: ImageButton?) {
-        if (button === pinned) return
-        pinned = button
-        button?.scaleType = ImageView.ScaleType.CENTER
-        arrange()
     }
 
     fun flag(button: ImageButton?) {
@@ -134,7 +129,7 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         }
     }
 
-    private fun trailingCount(): Int = listOfNotNull(flagged, menu, pinned).size
+    private fun trailingCount(): Int = listOfNotNull(flagged, menu, hide).size
 
     private fun geometry(width: Int) = ToolbarGeometry(
         width.toFloat(),

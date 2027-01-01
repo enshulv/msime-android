@@ -274,7 +274,9 @@ class GroupedRowsTest {
     fun theHomeNamesTheRankingOfTheSchemeInUseAndCountsOnlyKnownTools() {
         store.setInt(SettingKeys.InputSchema.STORAGE, 2)
         ToolbarSettings(store).setToolbarItems(listOf("settings", "skin"))
-        store.raw().edit().putString(SettingKeys.AndroidToolbarItems.STORAGE, "settings,skin,skin,gone").commit()
+        store.raw().edit()
+            .putString(SettingKeys.AndroidToolbarItems.STORAGE, "settings,hide,skin,emoji,skin,gone")
+            .commit()
 
         val home = open(null).texts()
 

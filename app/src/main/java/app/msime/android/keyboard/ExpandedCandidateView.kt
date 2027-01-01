@@ -170,7 +170,7 @@ class ExpandedCandidateView @JvmOverloads constructor(context: Context, attrs: A
         loadFonts(context)
         iconPrev = ContextCompat.getDrawable(context, R.drawable.ic_material_chevron_left)
         iconNext = ContextCompat.getDrawable(context, R.drawable.ic_material_chevron_right)
-        iconDelete = ContextCompat.getDrawable(context, R.drawable.ic_material_backspace)
+        iconDelete = ContextCompat.getDrawable(context, R.drawable.ic_key_backspace)
         iconCollapse = ContextCompat.getDrawable(context, R.drawable.ic_material_expand_more)
     }
 

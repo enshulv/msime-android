@@ -36,12 +36,9 @@ class VoiceContext(
     val hasEndpoint: Boolean,
     val localReady: Boolean,
     val consented: Boolean
-) {
-    val micVisible: Boolean get() = microphoneOffered(enabled, password, composing)
-}
+)
 
-fun microphoneOffered(enabled: Boolean, password: Boolean, composing: Boolean): Boolean =
-    enabled && !password && !composing
+fun microphoneOffered(enabled: Boolean, password: Boolean): Boolean = enabled && !password
 
 sealed interface VoiceAccess {
     object Hidden : VoiceAccess

@@ -324,7 +324,7 @@ object ThemeManager {
         keyboardSkin(context)?.monospaced == true ->
             Typeface.create(Typeface.MONOSPACE, if (medium) Typeface.BOLD else Typeface.NORMAL)
 
-        else -> Fonts.keys(context, medium)
+        else -> if (medium) Fonts.medium(context) else Fonts.regular(context)
     }
 
     @Suppress("RestrictedApi")
@@ -370,7 +370,7 @@ object ThemeManager {
         pal.fnPressed = fnPressed
         pal.text = text
         pal.hint = sub
-        pal.icon = text
+        pal.icon = if (dark) text else 0xFF303031.toInt()
         return pal
     }
 

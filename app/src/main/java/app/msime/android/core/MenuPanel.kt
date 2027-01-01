@@ -7,15 +7,19 @@
 package app.msime.android.core
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
+import android.graphics.drawable.RippleDrawable
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.GridLayout
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -32,6 +36,7 @@ class MenuPanel(context: Context) : LinearLayout(context) {
         @JvmField val label: String = title,
         @JvmField val drawing: Drawable? = null,
         @JvmField val chosen: Boolean = false,
+        @JvmField val on: Boolean = false,
         @JvmField val action: () -> Unit
     )
 
@@ -41,16 +46,19 @@ class MenuPanel(context: Context) : LinearLayout(context) {
     private var colorAccent = 0
     private var colorOnAccent = 0
     private var colorCard = 0
-    private var colorDivider = 0
+    private var colorPressed = 0
+    private var colorBack = 0
     private var regular: Typeface = Typeface.DEFAULT
     private var medium: Typeface = Typeface.DEFAULT_BOLD
 
     private val titleView: TextView
-    private val closeView: TextView
-    private val divider: View
+    private val backView: ImageButton
+    private val editView: ImageButton
     private val scroll: ScrollView
     private val grid: GridLayout
     private var onClose: (() -> Unit)? = null
+    private var onBack: (() -> Unit)? = null
+    private var onEdit: (() -> Unit)? = null
     private var tiles = false
 
     init {
@@ -61,29 +69,23 @@ class MenuPanel(context: Context) : LinearLayout(context) {
         val header = LinearLayout(context)
         header.orientation = HORIZONTAL
         header.gravity = Gravity.CENTER_VERTICAL
-        header.setPadding(dp(16f), 0, dp(8f), 0)
+        header.setPadding(dp(4f), 0, dp(4f), 0)
+        backView = headerButton(R.drawable.ic_material_chevron_left, R.string.clipboard_back) {
+            (onBack ?: onClose)?.invoke()
+        }
+        header.addView(backView, LinearLayout.LayoutParams(dp(HEADER_TOUCH), dp(HEADER_TOUCH)))
         titleView = TextView(context)
         titleView.text = context.getString(R.string.menu_panel_title)
         titleView.setTextColor(colorText)
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f)
         titleView.typeface = medium
+        titleView.setPadding(dp(6f), 0, dp(6f), 0)
         header.addView(titleView, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        closeView = TextView(context)
-        closeView.text = context.getString(R.string.panel_collapse)
-        closeView.setTextColor(colorAccent)
-        closeView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-        closeView.typeface = medium
-        closeView.setPadding(dp(12f), 0, dp(12f), 0)
-        closeView.gravity = Gravity.CENTER
-        closeView.minWidth = dp(48f)
-        closeView.minHeight = dp(44f)
-        closeView.setOnClickListener { onClose?.invoke() }
-        header.addView(closeView)
+        editView = headerButton(R.drawable.ic_tool_edit, R.string.chrome_edit_toolbar) { onEdit?.invoke() }
+        editView.visibility = View.GONE
+        header.addView(editView, LinearLayout.LayoutParams(dp(HEADER_TOUCH), dp(HEADER_TOUCH)))
+        dressHeader()
         addView(header, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52f)))
-
-        divider = View(context)
-        divider.setBackgroundColor(colorDivider)
-        addView(divider, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, maxOf(1, dp(1f))))
 
         scroll = ScrollView(context)
         grid = GridLayout(context)
@@ -102,6 +104,26 @@ class MenuPanel(context: Context) : LinearLayout(context) {
         fitColumns(MeasureSpec.getSize(widthMeasureSpec))
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
+
+    private fun headerButton(icon: Int, name: Int, action: () -> Unit) = ImageButton(context).apply {
+        setImageResource(icon)
+        contentDescription = context.getString(name)
+        scaleType = ImageView.ScaleType.CENTER
+        setPadding(0, 0, 0, 0)
+        setOnClickListener { action() }
+    }
+
+    private fun dressHeader() {
+        val circle = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(colorBack)
+        }
+        backView.background = pressable(InsetDrawable(circle, dp((HEADER_TOUCH - BACK_CIRCLE) / 2f)))
+        editView.background = RippleDrawable(ColorStateList.valueOf(colorPressed), null, null)
+        listOf(backView, editView).forEach { it.setColorFilter(colorText) }
+    }
+
+    private fun pressable(shape: Drawable) = RippleDrawable(ColorStateList.valueOf(colorPressed), shape, null)
 
     private fun fitColumns(width: Int) {
         val columns = when {
@@ -132,8 +154,7 @@ class MenuPanel(context: Context) : LinearLayout(context) {
         applyPalette(context)
         paintPanel(colorBg)
         titleView.setTextColor(colorText)
-        closeView.setTextColor(colorAccent)
-        divider.setBackgroundColor(colorDivider)
+        dressHeader()
         titleView.typeface = medium
     }
 
@@ -145,13 +166,22 @@ class MenuPanel(context: Context) : LinearLayout(context) {
         colorAccent = pal.activeBackground
         colorOnAccent = pal.activeForeground
         colorCard = pal.keyBackground
-        colorDivider = pal.divider
+        colorPressed = pal.keyPressHighlight
+        colorBack = pal.fn
         regular = ThemeManager.keyboardTypeface(context, false)
         medium = ThemeManager.keyboardTypeface(context, true)
     }
 
-    fun setItems(items: List<Item>?, heading: Int = R.string.menu_panel_title) {
+    fun setItems(
+        items: List<Item>?,
+        heading: Int = R.string.menu_panel_title,
+        back: (() -> Unit)? = null,
+        edit: (() -> Unit)? = null
+    ) {
         titleView.setText(heading)
+        onBack = back
+        onEdit = edit
+        editView.visibility = if (edit == null) View.GONE else View.VISIBLE
         grid.removeAllViews()
         if (items == null) return
         tiles = items.isNotEmpty() && items.all { it.icon != 0 || it.drawing != null }
@@ -192,18 +222,21 @@ class MenuPanel(context: Context) : LinearLayout(context) {
             }
             card.setOnClickListener { item.action() }
 
-            place(card, margin)
+            place(card, margin, margin)
         }
     }
 
     private fun addTiles(items: List<Item>) {
-        val margin = dp(2f)
-        grid.setPadding(dp(4f), if (sideways) margin else dp(6f), dp(4f), if (sideways) margin else dp(6f))
+        val inset = dp(2f)
+        val across = if (sideways) inset else dp(4f)
+        val down = if (sideways) inset else dp(5f)
+        val edge = dp(12f) - across
+        grid.setPadding(edge, if (sideways) inset else 0, edge, if (sideways) inset else dp(5f))
         for (item in items) {
             val tile = LinearLayout(context)
             tile.orientation = VERTICAL
             tile.gravity = Gravity.CENTER_HORIZONTAL
-            tile.setPadding(margin, margin, margin, margin)
+            if (sideways) tile.setPadding(inset, inset, inset, inset)
             tile.minimumHeight = dp(if (sideways) 44f else 56f)
             tile.isClickable = true
             tile.isFocusable = true
@@ -212,25 +245,26 @@ class MenuPanel(context: Context) : LinearLayout(context) {
                 ?: item.title
             tile.contentDescription =
                 if (item.chosen) context.getString(R.string.keyboard_current, spoken) else spoken
-            if (item.chosen) tile.isSelected = true
+            if (item.chosen || item.on) tile.isSelected = true
 
             val icon = ImageView(context)
             item.drawing?.let(icon::setImageDrawable) ?: icon.setImageResource(item.icon)
             icon.setColorFilter(colorText)
             icon.scaleType = ImageView.ScaleType.CENTER
             icon.setPadding(dp(7f), dp(7f), dp(7f), dp(7f))
-            icon.background = rounded().apply {
-                if (item.chosen) {
-                    setColor(colorAccent)
-                    setStroke(0, colorAccent)
+            val lit = item.chosen || item.on
+            icon.background = pressable(
+                rounded().apply {
+                    cornerRadius = dp(if (item.on && !sideways) ON_RADIUS else TILE_RADIUS).toFloat()
+                    if (lit) setColor(colorAccent)
                 }
-            }
+            )
             val iconParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(if (sideways) 30f else 42f)
+                dp(if (sideways) 30f else 46f)
             )
             tile.addView(icon, iconParams)
-            if (item.chosen) icon.setColorFilter(onChosenInk())
+            if (lit) icon.setColorFilter(colorOnAccent)
 
             val name = TextView(context)
             name.text = item.label
@@ -244,33 +278,34 @@ class MenuPanel(context: Context) : LinearLayout(context) {
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             )
-            nameParams.topMargin = dp(4f)
+            nameParams.topMargin = dp(5f)
             tile.addView(name, nameParams)
             tile.setOnClickListener { item.action() }
-            place(tile, margin)
+            place(tile, across, down)
         }
     }
-
-    private fun onChosenInk(): Int = colorOnAccent
 
     private fun rounded() = GradientDrawable().apply {
         setColor(colorCard)
         cornerRadius = dp(14f).toFloat()
     }
 
-    private fun place(view: View, margin: Int) {
+    private fun place(view: View, across: Int, down: Int) {
         val lp = GridLayout.LayoutParams()
         lp.width = 0
         lp.height = ViewGroup.LayoutParams.WRAP_CONTENT
         lp.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
-        lp.setMargins(margin, margin, margin, margin)
+        lp.setMargins(across, down, across, down)
         grid.addView(view, lp)
     }
 
     private fun dp(value: Float): Int = Math.round(value * resources.displayMetrics.density)
 
     private companion object {
-        const val CHOSEN_RIM = 2f
+        const val HEADER_TOUCH = 48f
+        const val BACK_CIRCLE = 32f
+        const val TILE_RADIUS = 16f
+        const val ON_RADIUS = 23f
         const val FEWEST_COLUMNS = 2
         const val SIDEWAYS_CARD_WIDTH = 200f
         const val SIDEWAYS_TILE_WIDTH = 96f

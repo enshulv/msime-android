@@ -154,9 +154,9 @@ class QuickModeTableTest {
                 "Y: LETTERS LETTERS LETTERS LETTERS null\n" +
                 "Z: LETTERS LETTERS LETTERS LETTERS null"
         const val MENUS =
-            "chinese0 收起|临时日语 R|例 Rka → か|数字与算式 V|例 V123|快捷短语 K|例 Kyx|日期时间 T|例 Trq、T12/25|拆字 U|例 Uririri → 晶|" +
+            "chinese0 临时日语 R|例 Rka → か|数字与算式 V|例 V123|快捷短语 K|例 Kyx|日期时间 T|例 Trq、T12/25|拆字 U|例 Uririri → 晶|" +
                 "Emoji E|例 Exiaolian|颜文字 M|例 Mhaixiu|符号 S|例 Sxl → α|临时英文 Y|例 Yhello\n" +
-                "chinese1 收起|临时日语 R|例 Rka → か|数字与算式 V|例 V123|快捷短语 K|例 Kyx|日期时间 T|例 Trq、T12/25|拆字 U|例 Uririri → 晶|" +
+                "chinese1 临时日语 R|例 Rka → か|数字与算式 V|例 V123|快捷短语 K|例 Kyx|日期时间 T|例 Trq、T12/25|拆字 U|例 Uririri → 晶|" +
                 "Emoji E|例 Exiaolian|颜文字 M|例 Mhaixiu|符号 S|例 Sxl → α|超级简拼 J|例 Jvg → 中国|临时英文 Y|例 Yhello\n" +
                 "recent E true 1\n" +
                 "recent M true 1\n" +
@@ -164,6 +164,6 @@ class QuickModeTableTest {
                 "recent T true 0\n" +
                 "recent U true 0\n" +
                 "recent Y true 0\n" +
-                "japanese 收起|临时拼音 R|例 Rka → か"
+                "japanese 临时拼音 R|例 Rka → か"
     }
 }

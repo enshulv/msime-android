@@ -80,7 +80,7 @@ class VoiceInputTest {
     @Test
     fun nothingHappensWhileVoiceIsOff() {
         net.settings.setBool(SettingKeys.VoiceInputVoiceInput.STORAGE, false)
-        assertFalse(voice.micVisible)
+        assertFalse(voice.spaceTalks)
         voice.micTapped()
         assertEquals(VoicePhase.IDLE, phase)
         assertNull(session.state.status)
@@ -90,7 +90,7 @@ class VoiceInputTest {
 
     @Test
     fun aSwitchNobodyHasSetOffersTheMicrophoneAndATapOnlyExplainsAndLeadsToItsSettings() {
-        assertTrue(voice.micVisible)
+        assertTrue(voice.spaceTalks)
         voice.micTapped()
         voice.micHeld()
         voice.micReleased(MicZone.NONE)
@@ -111,7 +111,7 @@ class VoiceInputTest {
             EditorFacts(password = false, noLearning = false, composing = true)
         )) {
             facts = held
-            assertFalse(voice.micVisible)
+            assertEquals(!held.password, voice.spaceTalks)
             voice.micTapped()
         }
         assertEquals(0, setups)
@@ -120,7 +120,7 @@ class VoiceInputTest {
     @Test
     fun aTapStartsAndASecondTapFinishes() {
         switchOn()
-        assertTrue(voice.micVisible)
+        assertTrue(voice.spaceTalks)
         voice.micTapped()
         assertEquals(VoicePhase.RECORDING, phase)
         voice.micTapped()

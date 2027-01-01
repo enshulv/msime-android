@@ -18,18 +18,14 @@
     <string name="chrome_one_handed">One-handed</string>
     <string name="chrome_one_handed_hint">Narrow keyboard</string>
     <string name="chrome_edit_toolbar">Edit toolbar</string>
-    <string name="chrome_edit_toolbar_hint">Pick and order</string>
     <string name="chrome_dictionary">Dictionary</string>
     <string name="chrome_dictionary_hint">Words, phrases</string>
     <string name="chrome_settings">Settings</string>
     <string name="chrome_settings_hint">Layout, theme…</string>
-    <string name="chrome_hide">Hide keyboard</string>
-    <string name="chrome_hide_hint">Tap a field to bring it back</string>
     <string name="menu_spoken">%1$s, %2$s</string>
     <string name="chrome_traditional_label">Traditional</string>
     <string name="chrome_simplified_label">Simplified</string>
     <string name="chrome_dictionary_label">Dictionary</string>
-    <string name="chrome_edit_toolbar_label">Toolbar</string>
     <string name="chrome_full_width_on">Full width</string>
     <string name="chrome_half_width_on">Half width</string>
     <string name="punctuation_locked">Punctuation is locked</string>
@@ -48,7 +44,6 @@
     <string name="load_dictionary_failed">Dictionaries not ready. Reopen the keyboard to retry</string>
     <string name="load_user_data_unreadable">Learned words cannot be read. The files are kept and unused for now</string>
     <string name="menu_panel_title">Tools</string>
-    <string name="panel_collapse">Close</string>
     <string name="clipboard_title">Clipboard</string>
     <string name="clipboard_clear">Clear</string>
     <string name="clipboard_off">Once on, what you copy is kept on this device</string>

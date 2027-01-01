@@ -56,11 +56,11 @@ class MenuReflowTest {
     }
 
     @Test
-    fun uprightTilesMoveBetweenFiveAndFourColumns() = assertRefits(R.drawable.ic_design_settings, 411, 349)
+    fun uprightTilesMoveBetweenFiveAndFourColumns() = assertRefits(R.drawable.ic_material_settings, 411, 349)
 
     @Test
     @Config(qualifiers = "zh-rCN-w891dp-h411dp-land-mdpi")
-    fun sidewaysTilesRefitTheirColumns() = assertRefits(R.drawable.ic_design_settings, 891, 757)
+    fun sidewaysTilesRefitTheirColumns() = assertRefits(R.drawable.ic_material_settings, 891, 757)
 
     @Test
     @Config(qualifiers = "zh-rCN-w891dp-h411dp-land-mdpi")

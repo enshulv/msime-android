@@ -465,6 +465,8 @@ object DesignPages {
                     titled(
                         R.string.design_section_keys,
                         listOf(
+                            SettingKeys.AndroidLetterKeyCase.KEY,
+                            SettingKeys.AndroidNineKeyLetterCase.KEY,
                             SettingKeys.AndroidPopupOnKeyPress.KEY,
                             SettingKeys.AndroidSymbolNumberKeys.KEY,
                             SettingKeys.AndroidKeyCornerHints.KEY,

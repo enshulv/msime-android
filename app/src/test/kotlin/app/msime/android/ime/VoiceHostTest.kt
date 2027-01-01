@@ -1,6 +1,5 @@
 package app.msime.android.ime
 
-import android.app.Activity
 import android.os.Looper
 import android.os.Vibrator
 import android.text.InputType
@@ -12,7 +11,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
-import android.widget.FrameLayout
 import android.widget.TextView
 import app.msime.android.R
 import app.msime.android.credentials.CredentialStore
@@ -27,8 +25,6 @@ import app.msime.android.keyboard.KeyboardView
 import app.msime.android.net.NetFeature
 import app.msime.android.net.save
 import app.msime.android.panels.PopupLayer
-import app.msime.android.panels.ToolStates
-import app.msime.android.panels.ToolbarView
 import app.msime.android.services.NetworkNotices
 import app.msime.android.services.voice.CaptureEnd
 import app.msime.android.services.voice.FakeRecorder
@@ -48,7 +44,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
@@ -93,8 +88,6 @@ class VoiceHostTest {
         )
     }
 
-    private val toolbar = ToolbarView(context)
-
     private val root by lazy {
         LayoutInflater.from(context).inflate(R.layout.ime_input, null).also { host.attached(it) }
     }
@@ -110,9 +103,7 @@ class VoiceHostTest {
         .map { it.text.toString() }
         .toList()
 
-    private fun microphones(): List<View> = descendants(toolbar).filter { it.contentDescription == "语音输入" }.toList()
-
-    private fun microphone(): View = microphones().single()
+    private fun spaceTalks() = root.findViewById<KeyboardView>(R.id.keyboard_view).talksOnSpace
 
     private fun switchOn() {
         switchOnWithoutARecord()
@@ -128,7 +119,6 @@ class VoiceHostTest {
     private fun allowMicrophone() = shadowOf(application).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
 
     private fun startTyping() {
-        host.toolbarBuilt(toolbar)
         root
         host.inputStarted(info, false)
     }
@@ -188,13 +178,16 @@ class VoiceHostTest {
     }
 
     @Test
-    fun theToolbarButtonShowsOnlyWhileVoiceIsOn() {
+    fun theSpaceBarOffersVoiceOnlyWhileVoiceIsOnAndKeepsOfferingItThroughAComposition() {
         settings.setBool(SettingKeys.VoiceInputVoiceInput.STORAGE, false)
         startTyping()
-        assertEquals(0, microphones().size)
+        assertFalse(spaceTalks())
         switchOn()
         host.viewUpdated()
-        assertEquals(1, microphones().size)
+        assertTrue(spaceTalks())
+        composing = true
+        host.viewUpdated()
+        assertTrue(spaceTalks())
     }
 
     @Test
@@ -202,7 +195,7 @@ class VoiceHostTest {
         switchOn()
         info.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
         startTyping()
-        assertEquals(0, microphones().size)
+        assertFalse(spaceTalks())
     }
 
     @Test
@@ -211,7 +204,7 @@ class VoiceHostTest {
         allowMicrophone()
         startTyping()
         assertFalse("正在听" in visibleText())
-        microphone().performClick()
+        host.talk()
         assertTrue("正在听" in visibleText())
         assertEquals(1, closed)
         host.inputViewFinished()
@@ -224,7 +217,7 @@ class VoiceHostTest {
         switchOn()
         startTyping()
         assertNull(shadowOf(application).peekNextStartedActivity())
-        microphone().performClick()
+        host.talk()
         descendants(root).filterIsInstance<TextView>().first { it.text.toString() == "允许录音" }.performClick()
         assertEquals(
             "app.msime.android.home.MicPermissionActivity",
@@ -239,7 +232,7 @@ class VoiceHostTest {
         allowMicrophone()
         startTyping()
         assertFalse(key(KeyEvent.KEYCODE_BACK))
-        microphone().performClick()
+        host.talk()
         assertFalse(key(KeyEvent.KEYCODE_A))
         assertTrue(key(KeyEvent.KEYCODE_BACK))
         assertTrue(recorder.last.stopped)
@@ -250,7 +243,7 @@ class VoiceHostTest {
         switchOnWithoutARecord()
         allowMicrophone()
         startTyping()
-        microphone().performClick()
+        host.talk()
         assertTrue(visibleText().toString(), "需要确认后才会联网" in visibleText())
         assertTrue(recorder.captures.isEmpty())
         descendants(root).filterIsInstance<TextView>().first { it.text.toString() == "去设置" }.performClick()
@@ -367,10 +360,10 @@ class VoiceHostTest {
     }
 
     @Test
-    fun aRecordingStartedByTheMicrophoneVibratesEvenWithKeyVibrationOff() {
+    fun aRecordingStartedByVoiceOverTheKeysVibratesEvenWithKeyVibrationOff() {
         keyboardVibration(SettingsStore.FEEDBACK_DISABLED)
         ready()
-        microphone().performClick()
+        host.talk()
         assertEquals(30L, vibratedFor())
     }
 
@@ -386,7 +379,7 @@ class VoiceHostTest {
     fun theStartVibrationCanBeSwitchedOff() {
         settings.setBool(SettingKeys.AndroidVoiceStartVibration.STORAGE, false)
         ready()
-        microphone().performClick()
+        host.talk()
         assertEquals(1, recorder.captures.size)
         assertEquals(0L, vibratedFor())
     }
@@ -395,7 +388,7 @@ class VoiceHostTest {
     fun withoutThePermissionNothingVibrates() {
         switchOn()
         startTyping()
-        microphone().performClick()
+        host.talk()
         assertEquals(0L, vibratedFor())
     }
 
@@ -437,83 +430,11 @@ class VoiceHostTest {
 
     private fun recognizing() = "识别中" in visibleText()
 
-    private fun microphoneWaits(millis: Long) {
-        ready()
-        microphone().send(MotionEvent.ACTION_DOWN, 500f, 500f)
-        scheduler.advance(millis - 1)
-        assertEquals(0, recorder.captures.size)
-        scheduler.advance(1)
-        assertEquals(1, recorder.captures.size)
-    }
-
-    @Test
-    fun theMicrophoneRecordsAfterTheKeyboardsOwnLongPress() = microphoneWaits(300)
-
-    @Test
-    fun theMicrophoneFollowsTheLongPressSetting() {
-        settings.setInt(SettingKeys.AndroidLongPressDelay.STORAGE, 600)
-        microphoneWaits(600)
-    }
-
-    private fun holdTheMicrophone(): View {
-        ready()
-        val mic = microphone()
-        mic.send(MotionEvent.ACTION_DOWN, 500f, 500f)
-        scheduler.advance(1_000)
-        assertEquals(1, recorder.captures.size)
-        return mic
-    }
-
-    @Test
-    fun releasingTheMicrophoneAfterSlidingUpCancels() {
-        val mic = holdTheMicrophone()
-        mic.send(MotionEvent.ACTION_MOVE, 500f, 500f - dp(50f))
-        mic.send(MotionEvent.ACTION_UP, 500f, 500f - dp(50f))
-        assertTrue(recorder.last.stopped)
-        assertFalse(recognizing())
-    }
-
-    @Test
-    fun slidingBackDownOnTheMicrophoneFinishesAsUsual() {
-        val mic = holdTheMicrophone()
-        mic.send(MotionEvent.ACTION_MOVE, 500f, 500f - dp(50f))
-        mic.send(MotionEvent.ACTION_MOVE, 500f, 500f)
-        assertFalse(recorder.last.stopped)
-        mic.send(MotionEvent.ACTION_UP, 500f, 500f)
-        assertTrue(visibleText().toString(), recognizing())
-    }
-
-    @Test
-    fun driftingLeftOnTheMicrophoneStillFinishesAsUsual() {
-        val mic = holdTheMicrophone()
-        mic.send(MotionEvent.ACTION_MOVE, 500f - dp(60f), 500f)
-        mic.send(MotionEvent.ACTION_UP, 500f - dp(60f), 500f)
-        assertTrue(visibleText().toString(), recognizing())
-    }
-
-    @Test
-    fun comingBackDownToTheLeftOfTheWindowStillFinishesAsUsual() {
-        val mic = holdTheMicrophone()
-        mic.send(MotionEvent.ACTION_MOVE, 500f, 500f - dp(50f))
-        mic.send(MotionEvent.ACTION_MOVE, 500f - dp(60f), 500f - dp(20f))
-        mic.send(MotionEvent.ACTION_UP, 500f - dp(60f), 500f - dp(20f))
-        assertTrue(visibleText().toString(), recognizing())
-    }
-
     private fun theRecordingStopsByItself() {
         recorder.speak(1.0)
         recorder.end(CaptureEnd.STOPPED)
         shadowOf(Looper.getMainLooper()).idle()
         assertTrue(visibleText().toString(), recognizing())
-    }
-
-    @Test
-    fun aSelectedWindowStillCancelsAfterTheRecordingStoppedByItself() {
-        val mic = holdTheMicrophone()
-        mic.send(MotionEvent.ACTION_MOVE, 500f, 500f - dp(50f))
-        theRecordingStopsByItself()
-        mic.send(MotionEvent.ACTION_UP, 500f, 500f - dp(50f))
-        assertFalse(recognizing())
     }
 
     @Test
@@ -526,33 +447,6 @@ class VoiceHostTest {
         assertEquals(0, spaceTyped)
     }
 
-    @Test
-    fun theWindowForTheMicrophoneStandsBesideTheFingerNotUnderItOrAcrossTheKeyboard() {
-        ready()
-        val bar = root.findViewById<ToolbarView>(R.id.toolbar)
-        bar.show(emptyList(), 0, ToolStates())
-        bar.visibility = View.VISIBLE
-        host.toolbarBuilt(bar)
-        Robolectric.buildActivity(Activity::class.java).setup().get().setContentView(root)
-        shadowOf(Looper.getMainLooper()).idle()
-        val mic = descendants(bar).single { it.contentDescription == "语音输入" }
-        val at = IntArray(2).also { mic.getLocationOnScreen(it) }
-        val pressed = at[0] + mic.width - dp(20f)
-        val middle = at[1] + mic.height / 2f
-        assertTrue("$pressed ${root.width}", pressed > root.width / 2)
-
-        mic.send(MotionEvent.ACTION_DOWN, pressed, middle)
-        scheduler.advance(1_000)
-        mic.send(MotionEvent.ACTION_MOVE, pressed, middle - dp(50f))
-
-        val window = root.findViewById<PopupLayer>(R.id.popup_overlay).let { layer ->
-            descendants(layer).filterIsInstance<TextView>().single { it.visibility == View.VISIBLE }
-        }.layoutParams as FrameLayout.LayoutParams
-        val right = window.leftMargin + window.width
-        assertTrue("$right $pressed", right <= pressed - dp(20f))
-        assertTrue("$right $pressed", right >= pressed - dp(40f))
-    }
-
     private var spaceTyped = 0
 
     private fun holdTheSpaceBar(): Pair<KeyboardView, Pair<Float, Float>> {
@@ -561,7 +455,8 @@ class VoiceHostTest {
         keyboard.setKeyPopup(KeyPopup(root.findViewById<PopupLayer>(R.id.popup_overlay)))
         keyboard.setListener(object : KeyboardView.Listener {
             override fun onKey(key: KeyboardLayouts.Key, action: Int) {
-                if (action == KeyboardLayouts.ACTION_LONG_PRESS) host.holdSpace() else spaceTyped++
+                if (action == KeyboardLayouts.ACTION_LONG_PRESS) host.holdSpace()
+                if (action == KeyboardLayouts.ACTION_TAP) spaceTyped++
             }
 
             override fun onHoldReleased(key: KeyboardLayouts.Key, cancelled: Boolean) = host.releaseSpace(cancelled)
@@ -611,12 +506,31 @@ class VoiceHostTest {
     }
 
     @Test
+    fun aTouchTakenAwayByTheSystemCancelsTheRecording() {
+        val (keyboard, at) = holdTheSpaceBar()
+        keyboard.send(MotionEvent.ACTION_CANCEL, at.first, at.second)
+        assertTrue(recorder.last.stopped)
+        assertFalse(recognizing())
+        assertEquals(0, spaceTyped)
+    }
+
+    @Test
     fun aSelectedWindowTypesNoSpaceWhenTheMicrophoneCouldNotBeOpened() {
         val (keyboard, at) = holdTheSpaceBar()
         keyboard.send(MotionEvent.ACTION_MOVE, at.first, at.second - dp(50f))
         recorder.end(CaptureEnd.FAILED)
         shadowOf(Looper.getMainLooper()).idle()
         keyboard.send(MotionEvent.ACTION_UP, at.first, at.second - dp(50f))
+        assertEquals(0, spaceTyped)
+    }
+
+    @Test
+    fun driftingSidewaysWithTheWindowOpenOnSpaceStillFinishesAsUsual() {
+        val (keyboard, at) = holdTheSpaceBar()
+        keyboard.send(MotionEvent.ACTION_MOVE, at.first, at.second - dp(50f))
+        keyboard.send(MotionEvent.ACTION_MOVE, at.first - dp(60f), at.second - dp(20f))
+        keyboard.send(MotionEvent.ACTION_UP, at.first - dp(60f), at.second - dp(20f))
+        assertTrue(visibleText().toString(), recognizing())
         assertEquals(0, spaceTyped)
     }
 

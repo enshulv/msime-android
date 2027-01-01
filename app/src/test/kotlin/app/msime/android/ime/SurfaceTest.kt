@@ -22,7 +22,7 @@ class SurfaceTest {
     @Test
     fun aPanelTakesTheKeyboardAreaEvenWhileComposing() {
         assertEquals(
-            Shown(toolbar = true, panel = Surface.Menu),
+            Shown(panel = Surface.Menu),
             Surface.Menu.shown(composing = true, ready = true)
         )
     }

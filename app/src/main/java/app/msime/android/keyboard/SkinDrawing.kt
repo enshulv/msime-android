@@ -69,13 +69,14 @@ internal class SkinDrawing(val design: SkinDesign, private val density: Float) {
     fun corner(canvas: Canvas, symbol: String, x: Float, baseline: Float, ink: Paint) {
         val shape = outline ?: return
         ink.getTextBounds(symbol, 0, symbol.length, bounds)
-        val half = ink.measureText(symbol) / 2f
+        val start = x - ink.measureText(symbol) / 2f - face.left
         val limit = minOf(face.width(), face.height()) / 2f
         var moved = 0f
         while (moved <= limit) {
-            val centre = x - moved - face.left
+            val left = start - moved + bounds.left
+            val right = start - moved + bounds.right
             val down = baseline + moved - face.top
-            if (shape.fits(centre - half, down + bounds.top, centre + half, down + bounds.bottom, art.inkMargin)) {
+            if (shape.fits(left, down + bounds.top, right, down + bounds.bottom, art.inkMargin)) {
                 canvas.drawText(symbol, x - moved, baseline + moved, ink)
                 return
             }

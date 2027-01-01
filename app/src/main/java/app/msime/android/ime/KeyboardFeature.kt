@@ -39,6 +39,8 @@ interface KeyboardFeature {
 
     fun holdSpace() {}
 
+    fun talk() {}
+
     fun releaseSpace(cancelled: Boolean): Boolean = false
 
     fun listed(candidates: List<MsimeEngine.Candidate>): List<MsimeEngine.Candidate> = candidates
@@ -90,6 +92,8 @@ class KeyboardFeatures {
     val spaceHoldFelt: Boolean get() = features.any { it.spaceHoldFelt }
 
     fun holdSpace() = features.forEach { it.holdSpace() }
+
+    fun talk() = features.forEach { it.talk() }
 
     fun releaseSpace(cancelled: Boolean): Boolean = features.map { it.releaseSpace(cancelled) }.any { it }
 

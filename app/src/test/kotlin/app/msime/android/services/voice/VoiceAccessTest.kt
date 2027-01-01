@@ -34,12 +34,10 @@ class VoiceAccessTest {
     private fun refused(problem: VoiceProblem) = VoiceAccess.Refused(problem)
 
     @Test
-    fun theMicrophoneKeyExistsOnlyWhenVoiceCanBeUsedHere() {
-        assertTrue(context().micVisible)
-        assertFalse(context(enabled = false).micVisible)
-        assertFalse(context(password = true).micVisible)
-        assertFalse(context(composing = true).micVisible)
-        assertTrue(context(permission = false, token = false).micVisible)
+    fun theMicrophoneIsOfferedOnlyWhenVoiceCanBeUsedHere() {
+        assertTrue(microphoneOffered(enabled = true, password = false))
+        assertFalse(microphoneOffered(enabled = false, password = false))
+        assertFalse(microphoneOffered(enabled = true, password = true))
     }
 
     @Test

@@ -720,7 +720,7 @@ class Session:
 
     def menu_item(self, *texts):
         self.toolbar("menu")
-        self.wait_text("收起")
+        wait_for("the menu", lambda: {"工具", "收起"} & {n.get("text") for n in self.dump().iter("node")} or None)
         self._tap_node(self.scroll_to(*texts))
         self._nodes = {}
 

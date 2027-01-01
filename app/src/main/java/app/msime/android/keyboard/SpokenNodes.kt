@@ -22,6 +22,7 @@ class SpokenNode(
     val name: String,
     val click: () -> Unit,
     val longClick: (() -> Unit)? = null,
+    val longClickName: String? = null,
     val selected: Boolean = false,
     val actions: List<Pair<String, () -> Unit>> = emptyList(),
     val content: Any = name
@@ -79,7 +80,9 @@ class SpokenNodes(private val host: View, private val nodes: () -> List<SpokenNo
         info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK)
         if (node.longClick != null) {
             info.isLongClickable = true
-            info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_LONG_CLICK)
+            info.addAction(
+                AccessibilityNodeInfo.AccessibilityAction(AccessibilityNodeInfo.ACTION_LONG_CLICK, node.longClickName)
+            )
         }
         node.actions.forEachIndexed { index, (label, _) ->
             info.addAction(AccessibilityNodeInfo.AccessibilityAction(FIRST_CUSTOM_ACTION + index, label))

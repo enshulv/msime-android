@@ -373,8 +373,9 @@ class KeyboardScreen(
 
     override fun openKeyboardSwitcher() {
         if (!ready()) return
+        val back = ::openMenu.takeIf { panels.surface == Surface.Menu }
         openSurface(Surface.Menu)
-        menuPanel?.setItems(switcher().items(), R.string.tool_keyboards)
+        menuPanel?.setItems(switcher().items(), R.string.tool_keyboards, back)
     }
 
     override fun openSettings() = service.startScreen(SettingsActivity::class.java)
@@ -405,12 +406,12 @@ class KeyboardScreen(
     override fun hideKeyboard() = service.requestHideSelf(0)
 
     private fun rebuildMenu() {
-        menuPanel?.setItems(chrome().menu.items(::rebuildMenu, panelItems()))
+        menuPanel?.setItems(chrome().menu.items(::rebuildMenu, panelItems()), edit = chrome().toolbar::openEditor)
     }
 
     private fun panelItems() = panels.available.map { panel ->
         MenuPanel.Item(panel.title, panel.description, panel.icon) { openSurface(Surface.Custom(panel)) }
-    } + listOfNotNull(menuPanel?.let(quickModes::menuItem))
+    } + listOfNotNull(menuPanel?.let { quickModes.menuItem(it, ::openMenu) })
 
     private fun render() {
         val engine = engine() ?: return

@@ -97,11 +97,11 @@ class QuickModes(
         if (open) listed()
     }
 
-    fun menuItem(menu: MenuPanel): MenuPanel.Item? {
+    fun menuItem(menu: MenuPanel, back: (() -> Unit)? = null): MenuPanel.Item? {
         if (offered().isEmpty()) return null
         val title = context.getString(R.string.quick_modes)
         val hint = context.getString(R.string.quick_modes_hint)
-        return MenuPanel.Item(title, hint, R.drawable.ic_material_search) { showModes(menu) }
+        return MenuPanel.Item(title, hint, R.drawable.ic_material_search) { showModes(menu, back) }
     }
 
     private fun offered(): String {
@@ -109,14 +109,14 @@ class QuickModes(
         return if (chinese || japanese) idle.availableModes() else ""
     }
 
-    private fun showModes(menu: MenuPanel) {
+    private fun showModes(menu: MenuPanel, back: (() -> Unit)?) {
         hardware().softKey()
         val items = offered().mapNotNull { letter ->
             val mode = QuickMode.of(letter) ?: return@mapNotNull null
             val title = context.getString(if (japanese) mode.japaneseTitle else mode.title)
             MenuPanel.Item("$title $letter", context.getString(mode.example)) { enter(letter) }
         }
-        menu.setItems(ArrayList(items))
+        menu.setItems(ArrayList(items), R.string.quick_modes, back)
     }
 
     private fun enter(letter: Char) {

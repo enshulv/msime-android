@@ -74,6 +74,48 @@ summary_en = "Prints the swipe and long-press symbol in the corner of letter key
 level = "basic"
 
 [[setting]]
+key = "android.letter_key_case"
+storage = "android.letter_key_case"
+type = "enum"
+values = ["lower", "upper"]
+default = "lower"
+scope = "app"
+secret = false
+title = "字母键显示"
+title_en = "Letters on letter keys"
+page = "appearance"
+section = "按键"
+section_en = "Keys"
+order = 101
+labels = ["小写", "大写"]
+labels_en = ["Lowercase", "Uppercase"]
+synonyms = ["大小写", "键面字母", "26 键"]
+synonyms_en = ["key letter case", "capital letters"]
+summary = "26、18、14 键键面上的字母，只改显示，打出来的不变"
+summary_en = "Letters shown on 26, 18 and 14-key layouts. What you type stays the same"
+level = "basic"
+
+[[setting]]
+key = "android.nine_key_letter_case"
+storage = "android.nine_key_letter_case"
+type = "enum"
+values = ["upper", "lower"]
+default = "upper"
+scope = "app"
+secret = false
+title = "九宫格字母显示"
+title_en = "Letters on the nine-key layout"
+page = "appearance"
+section = "按键"
+section_en = "Keys"
+order = 102
+labels = ["大写", "小写"]
+labels_en = ["Uppercase", "Lowercase"]
+synonyms = ["大小写", "九键"]
+synonyms_en = ["t9 letter case"]
+level = "basic"
+
+[[setting]]
 key = "android.popup_on_key_press"
 storage = "popup_on_key_press"
 type = "bool"

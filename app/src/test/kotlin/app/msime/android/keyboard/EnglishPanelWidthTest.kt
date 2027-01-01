@@ -37,7 +37,6 @@ class EnglishPanelWidthTest {
         R.string.chrome_emoji to R.string.chrome_emoji_hint,
         R.string.chrome_clipboard to R.string.chrome_clipboard_hint,
         R.string.chrome_one_handed to R.string.chrome_one_handed_hint,
-        R.string.chrome_edit_toolbar to R.string.chrome_edit_toolbar_hint,
         R.string.chrome_dictionary to R.string.chrome_dictionary_hint,
         R.string.chrome_settings to R.string.chrome_settings_hint,
         R.string.quick_modes to R.string.quick_modes_hint,

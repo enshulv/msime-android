@@ -133,8 +133,8 @@ msime-android/
 - **顶部单行**（与 Gboard 一致）：组字时显示候选条（等宽单元 + 24dp 高 1dp 分隔线 + 首选 Medium 20sp + `⌄` 展开），
   上方左侧悬浮预编辑标签（「ni hao」，24dp 高、右上圆角）；空闲或点 `⌄` 时同一行切换为图标工具栏
 - **中文组字态细节**：Shift 键变为「词」；回车键在搜索框显示放大镜、其余显示回车箭头；空格显示「拼音 / English」
-- **图标与字体统一**：全部图标取自 Google Material Icons（arrow_upward、backspace、keyboard_return、search、
-  language、expand_more、chevron_left、settings、content_paste、translate、more_horiz、mood、四宫格）；
+- **图标与字体统一**：图标大多取自 Google Material Icons（keyboard_return、search、
+  language、expand_more、chevron_left、settings、content_paste、translate、more_horiz、mood），上档与退格为自画，来源见 `NOTICE.md`；
   文字统一使用 Google **Noto Sans SC**（Regular 400 / Medium 500，各 2.5MB 子集，`tools/subset_font.py` 生成）
 - **调试包**：`applicationIdSuffix ".dev"`（`app.msime.android.dev`），可与正式/上游安装共存；真机安装脚本 `tools/install_real.sh`
 

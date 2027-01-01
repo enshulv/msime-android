@@ -615,6 +615,18 @@ object SettingKeys {
         const val DEFAULT = true
     }
 
+    object AndroidLetterKeyCase : ChoiceSetting("android.letter_key_case", "lower", listOf("lower", "upper")) {
+        const val KEY = "android.letter_key_case"
+        const val STORAGE = "android.letter_key_case"
+        const val DEFAULT = "lower"
+        val VALUES =
+            listOf(
+                "lower",
+                "upper"
+            )
+        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
+    }
+
     object AndroidLongPressDelay : IntSetting("long_press_delay", 300) {
         const val KEY = "android.long_press_delay"
         const val STORAGE = "long_press_delay"
@@ -627,6 +639,18 @@ object SettingKeys {
         const val KEY = "android.nine_key_english"
         const val STORAGE = "opt_nine_key_english"
         const val DEFAULT = true
+    }
+
+    object AndroidNineKeyLetterCase : ChoiceSetting("android.nine_key_letter_case", "upper", listOf("upper", "lower")) {
+        const val KEY = "android.nine_key_letter_case"
+        const val STORAGE = "android.nine_key_letter_case"
+        const val DEFAULT = "upper"
+        val VALUES =
+            listOf(
+                "upper",
+                "lower"
+            )
+        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
     }
 
     object AndroidNineKeyMarks : StringSetting("android.nine_key_marks", "") {

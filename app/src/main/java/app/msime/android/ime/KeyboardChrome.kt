@@ -66,7 +66,7 @@ class KeyboardChrome(
     val adjust = ChromeAdjust(settings, engine, host, softKeys)
     val tools: ChromeTools = ChromeTools(settings, engine, host, swipe, oneHanded, adjust::open) { toolbar.shows(it) }
     val toolbar: ChromeToolbar = ChromeToolbar(toolbarSettings, engine, host, softKeys, tools::use)
-    val menu = ChromeMenu(settings, host, tools, toolbar)
+    val menu = ChromeMenu(settings, host, tools)
 
     fun attach(root: View) {
         this.root = root

@@ -38,9 +38,11 @@ class QuickModeState {
 
     companion object {
         private const val CODE_HINTS = "0123456789+-*/%^().:"
+        private const val IDEOGRAPHIC_COMMA_KEY = "\\"
 
         fun codeFor(mode: Char?, hint: String): Char? {
             if (QuickMode.of(mode)?.hints != SwipedHints.CODE) return null
+            if (hint == IDEOGRAPHIC_COMMA_KEY) return '.'
             return hint.singleOrNull()?.takeIf { it in CODE_HINTS }
         }
     }

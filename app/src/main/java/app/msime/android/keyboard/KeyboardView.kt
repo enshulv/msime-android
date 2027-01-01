@@ -39,8 +39,10 @@ import app.msime.android.settings.read
 import app.msime.android.skin.SkinDesign
 import app.msime.android.theme.ThemeManager
 import java.util.Locale
+import kotlin.math.roundToInt
 
-private const val ENTER_WORD_SP = 16f
+private const val FUNCTION_WORD_SP = 15f
+private const val FUNCTION_LATIN_SP = 16f
 
 internal const val SLIDE_OPEN_DP = 12f
 
@@ -60,6 +62,7 @@ class KeyboardView : View {
         fun onHoldReleased(key: KeyboardLayouts.Key, cancelled: Boolean): Boolean = true
 
         fun canCancelHold(): Boolean = false
+        fun onTalk() {}
         fun onRepeat(key: KeyboardLayouts.Key): Boolean {
             onKey(key, KeyboardLayouts.ACTION_TAP)
             return true
@@ -97,6 +100,7 @@ class KeyboardView : View {
     private val subPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val facePath = Path()
+    private val ink = Rect()
 
     private var regularTypeface: Typeface = Typeface.DEFAULT
     private var mediumTypeface: Typeface = Typeface.DEFAULT_BOLD
@@ -107,6 +111,7 @@ class KeyboardView : View {
     private var iconArrow: Drawable? = null
     private var iconGlobe: Drawable? = null
     private var iconMood: Drawable? = null
+    private var iconMic: Drawable? = null
 
     private var enterIcon = "enter"
     private var enterIsSearch = false
@@ -167,6 +172,13 @@ class KeyboardView : View {
             spoken.changed()
             invalidate()
         }
+    var talksOnSpace = false
+        set(value) {
+            if (field == value) return
+            field = value
+            spoken.changed()
+            invalidate()
+        }
     private var languageLabel = "拼音"
     var languageBadge = "中"
         private set
@@ -209,6 +221,8 @@ class KeyboardView : View {
     private var keyBorderStroke = false
     private var popupOnKeyPress = true
     private var keyCornerHints = false
+    private var lettersUpper = false
+    private var nineLettersUpper = true
     private var swipeSymbolDirection = SettingsStore.SWIPE_SYMBOL_DOWN
     private var spaceSwipeCursor = true
     private var longPressDelay = 300
@@ -290,11 +304,12 @@ class KeyboardView : View {
         textPaint.textAlign = Paint.Align.CENTER
         subPaint.textAlign = Paint.Align.CENTER
         loadFonts(context)
-        iconDelete = ContextCompat.getDrawable(context, R.drawable.ic_material_backspace)
+        iconDelete = ContextCompat.getDrawable(context, R.drawable.ic_key_backspace)
         iconEnter = ContextCompat.getDrawable(context, R.drawable.ic_material_keyboard_return)
         iconSearch = ContextCompat.getDrawable(context, R.drawable.ic_material_search)
         iconArrow = ContextCompat.getDrawable(context, R.drawable.ic_material_arrow_forward)
         iconGlobe = ContextCompat.getDrawable(context, R.drawable.ic_material_language)
+        iconMic = ContextCompat.getDrawable(context, R.drawable.ic_mic)
         iconMood = ContextCompat.getDrawable(context, R.drawable.ic_material_mood)
     }
 
@@ -317,6 +332,8 @@ class KeyboardView : View {
         keyBorderStroke = ThemeManager.keyBorderStroke(context)
         popupOnKeyPress = settings.popupOnKeyPress()
         keyCornerHints = settings.keyCornerHints()
+        lettersUpper = settings.letterKeysUpper()
+        nineLettersUpper = settings.nineKeyLettersUpper()
         swipeSymbolDirection = settings.swipeSymbolDirection()
         spaceSwipeCursor = settings.spaceSwipeCursor()
         longPressDelay = settings.longPressDelay()
@@ -545,9 +562,9 @@ class KeyboardView : View {
 
     internal val shiftGlyph: Int
         get() = when {
-            !shiftActive -> R.drawable.ic_material_shift
-            shiftLocked -> R.drawable.ic_material_shift_lock
-            else -> R.drawable.ic_material_shift_on
+            !shiftActive -> R.drawable.ic_key_shift
+            shiftLocked -> R.drawable.ic_key_shift_lock
+            else -> R.drawable.ic_key_shift_on
         }
 
     fun setShiftActive(active: Boolean) {
@@ -710,7 +727,7 @@ class KeyboardView : View {
         )
         if (skin == null) drawFace(canvas, key, drawRect)
         if (isSpace) {
-            if (skin == null && showsSpaceLabel()) drawCentred(canvas, languageLabel, drawRect, colorText, 13f)
+            if (showsSpaceLabel()) drawSpace(canvas, drawRect, skinned?.ink)
             return
         }
         val functionText = skinned?.ink ?: colorFnText
@@ -727,7 +744,7 @@ class KeyboardView : View {
             return
         }
         if (key.action == KeyAction.Retype) {
-            drawCentred(canvas, retypeFace(), drawRect, functionText, 16f)
+            drawFunctionWord(canvas, retypeFace(), drawRect, functionText)
             return
         }
         if (namesLetters(key)) {
@@ -737,7 +754,7 @@ class KeyboardView : View {
         val word = if (isEnter) faceWord() else null
         if (word != null) {
             val ink = skinned?.ink ?: if (shownWord() != null) colorOnAction else colorOnAccent
-            drawCentred(canvas, context.getString(word), drawRect, ink, ENTER_WORD_SP)
+            drawFunctionWord(canvas, context.getString(word), drawRect, ink)
             return
         }
         if (key.icon.isNotEmpty() && !circle && (!namesLanguage(key) || key.icon == "globe")) {
@@ -791,16 +808,14 @@ class KeyboardView : View {
             val fm = textPaint.fontMetrics
             drawLabel(canvas, label, cx, cy - dp(5f) - lift - (fm.ascent + fm.descent) / 2f, textPaint)
             drawLabel(canvas, hint(key), cx, cy + dp(SUB_LABEL_BASELINE_DP) - lift, subPaint)
+        } else if (key.function && namesAnAction(key.action) && label.any(Char::isLetterOrDigit)) {
+            drawFunctionWord(canvas, label, drawRect, textColor)
         } else {
-            var textSize = LETTER_SP
+            var textSize = if (key.action is KeyAction.Letter) LETTER_SP else MARK_SP
             if (key.action == KeyAction.Digit('0')) {
                 textSize = 20f
-            } else if (key.action == KeyAction.SymbolLock || (standsIn && key.action == KeyAction.ModeLetters)) {
-                textSize = 14f
-            } else if ("?123" == key.label) {
-                textSize = 18f
             } else if (key.action is KeyAction.Punctuation && label.length == 1) {
-                textSize = if (label == "。") LETTER_SP else MARK_SP
+                textSize = if (label in LOW_MARKS) LOW_MARK_SP else MARK_SP
             } else if (key.function || namesLanguage(key)) {
                 textSize = 18f
             } else if (label.length > 2) {
@@ -820,13 +835,36 @@ class KeyboardView : View {
         else -> true
     }
 
+    private fun drawSpace(canvas: Canvas, rect: RectF, skinInk: Int?) {
+        val label = if (skin == null) languageLabel else ""
+        textPaint.typeface = regularTypeface
+        textPaint.textSize = sp(SPACE_NAME_SP)
+        val name = textPaint.measureText(label)
+        val icon = dp(SPACE_MIC_DP)
+        val gap = if (label.isEmpty()) 0f else dp(SPACE_MIC_GAP_DP)
+        val group = icon + gap + name
+        val mic = iconMic?.takeIf { talksOnSpace && group + 2 * dp(SPACE_INSET_DP) <= rect.width() }
+        if (label.isNotEmpty()) {
+            val shift = if (mic == null) 0f else icon + gap
+            textPaint.color = colorText
+            textPaint.getTextBounds(label, 0, 1, ink)
+            drawLabel(canvas, label, rect.centerX() + shift / 2f, rect.centerY() - ink.exactCenterY(), textPaint)
+        }
+        if (mic == null) return
+        val left = rect.centerX() - group / 2f
+        val top = rect.centerY() - icon * MIC_GLYPH_MIDDLE
+        mic.setTint(ColorUtils.setAlphaComponent(skinInk ?: colorText, SPACE_MIC_ALPHA))
+        mic.setBounds(left.roundToInt(), top.roundToInt(), (left + icon).roundToInt(), (top + icon).roundToInt())
+        mic.draw(canvas)
+    }
+
     private fun showsMoodComma(key: KeyboardLayouts.Key): Boolean =
         key.action == KeyAction.Punctuation(',') && key.label == "，" && key.function
 
     private fun drawMoodComma(canvas: Canvas, rect: RectF, ink: Int, label: String) {
         val cx = rect.centerX()
         val size = dp(18f)
-        val top = rect.top + dp(9.5f)
+        val top = rect.centerY() - dp(15.5f)
         iconMood?.let {
             it.setTint(ink)
             it.setBounds(
@@ -839,15 +877,30 @@ class KeyboardView : View {
         }
         textPaint.color = ink
         textPaint.typeface = regularTypeface
-        textPaint.textSize = sp(18f)
+        textPaint.textSize = sp(LOW_MARK_SP)
         val fm = textPaint.fontMetrics
-        val cy = rect.top + dp(32.5f)
+        val cy = rect.centerY() + dp(7.5f)
         drawLabel(canvas, label, cx, cy - (fm.ascent + fm.descent) / 2f, textPaint)
     }
 
-    private fun drawCentred(canvas: Canvas, label: String, rect: RectF, ink: Int, size: Float) {
+    private fun namesAnAction(action: KeyAction): Boolean =
+        action !is KeyAction.Punctuation && action !is KeyAction.Digit && action != KeyAction.Language
+
+    private fun drawFunctionWord(canvas: Canvas, label: String, rect: RectF, ink: Int) {
+        val size = if (label.all { it.code < ASCII_END }) FUNCTION_LATIN_SP else FUNCTION_WORD_SP
+        drawCentred(canvas, label, rect, ink, size, mediumTypeface)
+    }
+
+    private fun drawCentred(
+        canvas: Canvas,
+        label: String,
+        rect: RectF,
+        ink: Int,
+        size: Float,
+        face: Typeface = regularTypeface
+    ) {
         textPaint.color = ink
-        textPaint.typeface = regularTypeface
+        textPaint.typeface = face
         textPaint.textSize = sp(size)
         val fm = textPaint.fontMetrics
         drawLabel(canvas, label, rect.centerX(), rect.centerY() - (fm.ascent + fm.descent) / 2f, textPaint)
@@ -870,8 +923,11 @@ class KeyboardView : View {
         !layout.cornerHints && key.action is KeyAction.Digit && key.subLabel.isNotEmpty()
 
     private fun letterFace(key: KeyboardLayouts.Key): String = when {
-        key.action != KeyAction.Digit('1') -> key.subLabel.uppercase(Locale.ROOT)
+        key.action != KeyAction.Digit('1') ->
+            if (nineLettersUpper) key.subLabel.uppercase(Locale.ROOT) else key.subLabel
+
         composingChinese -> separatorFace()
+
         else -> hint(key)
     }
 
@@ -886,20 +942,14 @@ class KeyboardView : View {
     )
 
     private fun drawLabel(canvas: Canvas, label: String, x: Float, baseline: Float, ink: Paint) {
-        var across = x
-        var down = baseline
-        if (InkCentred.applies(label)) {
-            val metrics = ink.fontMetrics
-            val at = InkCentred.place(ink, label, x, baseline + (metrics.ascent + metrics.descent) / 2f)
-            across = at.x
-            down = at.y
-        }
-        skin?.label(canvas, label, across, down, ink) ?: canvas.drawText(label, across, down, ink)
+        val across = if (InkCentred.applies(label)) InkCentred.place(ink, label, x, baseline).x else x
+        skin?.label(canvas, label, across, baseline, ink) ?: canvas.drawText(label, across, baseline, ink)
     }
 
     private fun drawCorner(canvas: Canvas, symbol: String, rect: RectF) {
-        val x = rect.right - dp(6f)
-        val baseline = rect.top + dp(14f)
+        subPaint.getTextBounds(symbol, 0, symbol.length, ink)
+        val x = rect.right - dp(CORNER_INSET_DP) - ink.right + subPaint.measureText(symbol) / 2f
+        val baseline = rect.top + dp(CORNER_BASELINE_DP)
         skin?.corner(canvas, symbol, x, baseline, subPaint) ?: canvas.drawText(symbol, x, baseline, subPaint)
     }
 
@@ -942,16 +992,20 @@ class KeyboardView : View {
         val secret = hidden && typesText(key.action)
         val alternatives = if (secret) null else offeredBy(key)
         val said = spokenName(key)
+        val talks = key.action == KeyAction.Space && talksOnSpace
         val longPressable = !secret && alternatives == null && key.action != KeyAction.Delete
         return SpokenNode(
             bounds = cell,
             name = if (secret) context.getString(R.string.key_spoken_hidden) else said,
             click = { listener?.onKey(acting(key), KeyboardLayouts.ACTION_TAP) },
-            longClick = if (longPressable) {
+            longClick = if (talks) {
+                { listener?.onTalk() }
+            } else if (longPressable) {
                 { listener?.onKey(key, KeyboardLayouts.ACTION_LONG_PRESS) }
             } else {
                 null
             },
+            longClickName = if (talks) context.getString(R.string.voice_mic) else null,
             selected = (key.action == KeyAction.Shift && shiftActive && !spelling.separates) ||
                 (key.action == KeyAction.SymbolLock && symbolsLocked),
             actions = if (key.action == KeyAction.Delete) {
@@ -959,7 +1013,7 @@ class KeyboardView : View {
             } else {
                 alternatives?.labels.orEmpty().map { label -> label to { type(alternatives!!, label) } }
             },
-            content = listOf(key.action, said, alternatives?.labels.orEmpty().toList())
+            content = listOf(key.action, talks, said, alternatives?.labels.orEmpty().toList())
         )
     }
 
@@ -1037,7 +1091,11 @@ class KeyboardView : View {
     private fun faceWord(): Int? =
         shownWord() ?: R.string.key_face_confirm.takeIf { spelling.confirms && spelling.chinese }
 
-    private fun capitalised(action: KeyAction): Boolean = shiftActive || (capitalLetters && action is KeyAction.Letter)
+    private fun capitalised(action: KeyAction): Boolean = shiftActive || when (action) {
+        is KeyAction.Letter -> capitalLetters || lettersUpper
+        is KeyAction.Group -> lettersUpper
+        else -> false
+    }
 
     private fun spokenEnter(): Int = faceWord() ?: when (shownEnter()) {
         "search" -> R.string.key_spoken_search
@@ -1526,7 +1584,8 @@ class KeyboardView : View {
         if (capitalised(key.action)) shifted(key.action, displayLabel(key)) else displayLabel(key)
 
     private fun shifted(action: KeyAction, label: String): String = when {
-        action is KeyAction.Letter -> label.uppercase(Locale.getDefault())
+        action is KeyAction.Letter -> label.uppercase(Locale.ROOT)
+        action is KeyAction.Group && lettersUpper -> label.uppercase(Locale.ROOT)
         action is KeyAction.Kana && action.tap.code >= ASCII_END -> action.held.toString()
         else -> label
     }
@@ -1614,8 +1673,18 @@ class KeyboardView : View {
 
     companion object {
         private const val LETTER_SP = 26f
+        private const val CORNER_INSET_DP = 5f
+        private const val CORNER_BASELINE_DP = 14.5f
         private const val HINTED_LETTER_SP = 22f
+        private const val SPACE_NAME_SP = 13f
+        private const val SPACE_MIC_DP = 15f
+        private const val SPACE_MIC_GAP_DP = 4f
+        private const val SPACE_INSET_DP = 6f
+        private const val MIC_GLYPH_MIDDLE = 11.5f / 24f
+        private const val SPACE_MIC_ALPHA = 0xA6
         private const val MARK_SP = 24f
+        private const val LOW_MARK_SP = 18f
+        private const val LOW_MARKS = "，。、"
         private const val ASCII_END = 128
         private const val NINE_ONE_MARKS = ",.?!"
         const val REPEAT_INTERVAL_MS = 50L

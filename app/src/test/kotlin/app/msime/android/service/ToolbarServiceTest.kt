@@ -51,8 +51,8 @@ class ToolbarServiceTest {
         toolbar().all().mapNotNull { it.contentDescription?.toString() }
 
     @Test
-    fun theShippedToolbarStartsWithEmojiAndEndsWithMoreAndTheMicrophone() {
-        val shipped = listOf("表情", "设置", "翻译", "皮肤", "剪贴板", "功能菜单", "语音输入")
+    fun theShippedToolbarStartsWithEmojiAndEndsWithMoreAndHide() {
+        val shipped = listOf("表情", "设置", "翻译", "皮肤", "剪贴板", "功能菜单", "收起键盘")
         assertEquals(shipped, ServiceHarness().buttons())
     }
 
@@ -72,7 +72,7 @@ class ToolbarServiceTest {
         val harness = ServiceHarness()
         settingsPreferences().edit().putString("android.toolbar_order", "hide,width").commit()
         harness.restart()
-        assertEquals(listOf("表情", "收起键盘", "全半角，半角", "功能菜单", "语音输入"), harness.buttons())
+        assertEquals(listOf("表情", "全半角，半角", "功能菜单", "收起键盘"), harness.buttons())
     }
 
     @Test
@@ -90,7 +90,7 @@ class ToolbarServiceTest {
     }
 
     @Test
-    fun theOneHandedButtonWorksWhileTheFunctionMenuIsOpen() {
+    fun theFunctionMenuNarrowsWithTheKeyboard() {
         settingsPreferences().edit().putString("android.toolbar_order", "one_handed").commit()
         val harness = ServiceHarness()
         harness.layOut()

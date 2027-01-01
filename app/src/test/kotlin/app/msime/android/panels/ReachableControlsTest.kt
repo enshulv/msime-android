@@ -109,8 +109,12 @@ class ReachableControlsTest {
     }
 
     @Test
-    fun theMenuCollapseAndTheToolbarEditorActionsAreTallEnoughToTap() {
-        assertReachable(laidOut(MenuPanel(context)), "收起")
+    fun theMenuHeaderAndTheToolbarEditorActionsAreTallEnoughToTap() {
+        val menu = laidOut(MenuPanel(context).also { it.setItems(emptyList(), edit = {}) })
+        for (name in listOf("返回", "编辑工具栏")) {
+            val button = descendants(menu).single { it.contentDescription == name }
+            assertTrue("$name ${button.width}x${button.height}", minOf(button.width, button.height) >= REACHABLE)
+        }
         val editor = ToolbarEditorView(context).also {
             it.show(ToolbarOrder.of(emptyList(), ToolbarRules(emptyList(), 5)))
         }
