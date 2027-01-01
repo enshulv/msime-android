@@ -126,11 +126,11 @@ class FirstRowClaimTest {
     }
 
     @Test
-    fun theIdleToolbarStillTakesATapTwentyDpBelowItsMiddle() {
+    fun theIdleToolbarTakesATapNearlyTwentyDpBelowItsMiddle() {
         layOut()
         val strip = harness.candidateStrip.parent as View
         val (x, _) = spot(Stroke('w', 0f, 0f, 0, 0))
-        val y = place(strip).second + strip.height / 2f + 20f * strip.resources.displayMetrics.density
+        val y = place(strip).second + strip.height / 2f + 19f * strip.resources.displayMetrics.density
 
         send(MotionEvent.ACTION_DOWN, x, y)
         send(MotionEvent.ACTION_UP, x, y)

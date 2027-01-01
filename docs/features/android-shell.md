@@ -128,7 +128,7 @@
 | 润色思考强度 | 润色接口地址在 `deepseek.com` |
 | 智能组句、按前文重排候选 | 神经模型已下载 |
 | 超级简拼模式 J、Shift+回车上屏全拼 | 中文方案是双拼 |
-| 候选条显示全拼 | 中文方案是双拼，且双拼拼写显示不是全拼 |
+| 候选栏双拼显示全拼、输入框双拼显示全拼 | 中文方案是双拼，否则不显示这两行 |
 | 候选混输的各分项、九键英文 | 候选混输总开关开着；日期菜单入口另要日期时间混入候选开着 |
 | 词条内部也加空格 | 中英文间自动加空格开着 |
 | 中文标点 | 标点锁定是跟随中英文 |
@@ -413,11 +413,11 @@
 
 | 取值 | 行内 | 标签 |
 |---|---|---|
-| `raw` | 原始按键 | 无此项 |
+| `raw` | 原始按键 | 原始按键 |
 | `pinyin` | 按音节分开 | 按音节分开 |
 | `empty` | 不显示 | 不显示标签 |
 
-双拼时，两处各有一个设置决定显示原串还是转换后的全拼，规则见 [shuangpin.md](shuangpin.md)〈预编辑〉。
+设置页写作「候选栏预编辑」「输入框预编辑」，三个取值依次是「原始按键」「拼音分词」「不显示」；Windows 版的候选窗没有「原始按键」。双拼时，两处各有一个开关决定显示原串还是转换后的全拼，规则见 [shuangpin.md](shuangpin.md)〈预编辑〉。
 
 非拼音方案（九键、五笔、注音、日文）在 `pinyin` 下保持各自现有的显示；日文样式由日文规格定。
 样式只改显示，不改候选和上屏。
@@ -438,7 +438,7 @@
 | `nihc` | 小鹤双拼，`pinyin`，转全拼关 | `nihc` |
 | `nihc` | 小鹤双拼，`pinyin`，转全拼开 | `ni'hao` |
 
-分词之间用撇号，与拼音行一致（见 [toolbar-and-keyboard.md](toolbar-and-keyboard.md)〈面板与预编辑标签的高度〉）。引擎给的读音是空格分隔的，显示时替换。
+分词之间用撇号，与键盘上方的预编辑标签一致（见 [toolbar-and-keyboard.md](toolbar-and-keyboard.md)〈面板与预编辑标签的高度〉）。引擎给的读音是空格分隔的，显示时替换。
 
 ### 候选长按菜单
 
@@ -558,9 +558,9 @@ Windows 的悬浮工具栏、屏幕键盘、手写和语音窗口主题不单列
 | `appearance.first_candidate_text_color` | 颜色 | `auto` | 同上 | |
 | `appearance.first_candidate_background` | 布尔 | 安卓关，Windows 开 | | 不画底色 |
 | `appearance.tsf_preedit_style` | 枚举 | `pinyin` | `raw` / `pinyin` / `empty` | |
-| `appearance.candidate_window_preedit_style` | 枚举 | `pinyin` | `pinyin` / `empty` | |
-| `input.shuangpin_preedit_mode` | 枚举 | `shuangpin` | `shuangpin` / `quanpin` | 见 [shuangpin.md](shuangpin.md)〈预编辑〉 |
-| `appearance.candidate_window_preedit_shuangpin_quanpin` | 布尔 | 安卓开，Windows 关 | | 随 `shuangpin_preedit_mode` |
+| `appearance.candidate_window_preedit_style` | 枚举 | `pinyin` | `pinyin` / `empty` / `raw` | |
+| `appearance.tsf_preedit_shuangpin_quanpin` | 布尔 | 关 | | 见 [shuangpin.md](shuangpin.md)〈预编辑〉 |
+| `appearance.candidate_window_preedit_shuangpin_quanpin` | 布尔 | 安卓开，Windows 关 | | 同上 |
 | `appearance.theme_mode` | 枚举 | `system` | `system` / `light` / `dark` | |
 | `appearance.theme_settings` | 枚举 | `follow` | `follow` / `light` / `dark` | |
 | `appearance.font` | 字符串 | `Noto Sans SC` | 内置、系统、导入文件 | |

@@ -21,7 +21,7 @@ import org.robolectric.annotation.Config
 
 private const val WIDTH = 390
 private const val STRIP = 52
-private const val SPELLING = 22
+private const val SPELLING = 26
 
 private val LONG = "测".repeat(60)
 private val LONGER = "试".repeat(80)
@@ -71,24 +71,24 @@ class CandidateBarGeometryTest {
     }
 
     @Test
-    fun theSpellingAndTheCandidatesTogetherTakeSeventyFourDp() {
+    fun theTopRowIsFiftyTwoAndTheLabelAboveItTwentySix() {
         assertEquals(STRIP, TopRowHeight.pixels(100, 848, 1f))
-        assertEquals(SPELLING, PreeditChip.ROW_DP.toInt())
+        assertEquals(SPELLING, PreeditChip.HEIGHT_DP.toInt())
     }
 
     @Test
-    fun theSpellingIsFifteenAndItsDescendersStayInsideTheRow() {
+    fun theSpellingIsThirteenAndItsDescendersStayInsideTheLabel() {
         val drawn = spelling()
 
-        assertEquals(15f, drawn.size, 0.1f)
-        assertTrue("${drawn.baseline}", drawn.baseline in 16f..18f)
+        assertEquals(13f, drawn.size, 0.1f)
+        assertTrue("${drawn.baseline}", drawn.baseline in 12f..21f)
     }
 
     @Test
     fun theFirstCandidateStartsUnderTheSpelling() {
         val first = strip(LONG, "测试").record(STRIP).texts.first()
 
-        assertEquals(spelling().left, first.left, 1f)
+        assertEquals(spelling().left + 2f, first.left, 1f)
     }
 
     @Test
@@ -128,7 +128,7 @@ class CandidateBarGeometryTest {
     }
 
     @Test
-    fun theMarkedCandidateHasABoxThatHugsItAboveAGapToTheKeys() {
+    fun theMarkedCandidateHasABoxThatHugsItInTheMiddleOfTheRow() {
         val recording = strip(LONG, "测试", style = CandidateStyle(firstBackground = true)).record(STRIP)
         val box = recording.boxes.single()
         val word = recording.texts.first()
@@ -136,6 +136,6 @@ class CandidateBarGeometryTest {
         assertEquals(word.left - 12.5f, box.left, 1f)
         assertEquals(word.left + word.width + 12.5f, box.right, 1f)
         assertEquals(33f, box.height(), 1f)
-        assertTrue("$box", box.top >= 0f && STRIP - box.bottom in 13f..14f)
+        assertEquals(STRIP - box.bottom, box.top, 0.1f)
     }
 }

@@ -75,8 +75,7 @@ object DesignPages {
                         listOf(
                             SettingKeys.InputMode.KEY,
                             SettingKeys.InputSchema.KEY,
-                            SettingKeys.InputShuangpinSchema.KEY,
-                            SettingKeys.InputShuangpinPreeditMode.KEY
+                            SettingKeys.InputShuangpinSchema.KEY
                         ),
                         listOf(SHUANGPIN_LAYOUTS)
                     ),
@@ -438,7 +437,8 @@ object DesignPages {
                         listOf(
                             SettingKeys.AppearanceCandidateWindowPreeditStyle.KEY,
                             SettingKeys.AppearanceCandidateWindowPreeditShuangpinQuanpin.KEY,
-                            SettingKeys.AppearanceTsfPreeditStyle.KEY
+                            SettingKeys.AppearanceTsfPreeditStyle.KEY,
+                            SettingKeys.AppearanceTsfPreeditShuangpinQuanpin.KEY
                         )
                     ),
                     titled(

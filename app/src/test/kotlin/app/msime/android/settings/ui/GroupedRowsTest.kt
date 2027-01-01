@@ -288,8 +288,7 @@ class GroupedRowsTest {
     fun aSettingOfAnotherSchemeReachedFromSearchIsOnThePage() {
         for (key in listOf(
             SettingKeys.InputWubiZMode.KEY,
-            SettingKeys.InputJapaneseEditByKana.KEY,
-            SettingKeys.InputShuangpinPreeditMode.KEY
+            SettingKeys.InputJapaneseEditByKana.KEY
         )) {
             val title = SettingCatalog.entries.single { it.key == key }.title
             assertFalse(title, title in open("input").texts())

@@ -120,8 +120,10 @@ void session_uses_the_custom_layout(int argc, char **argv) {
     CHECK(std::string(msime_preedit_full(s)) == "bx'ni'hao");
     type_keys(s, "bxnih");
     CHECK(std::string(msime_preedit_full(s)) == "bx'ni'h");
+    CHECK(std::string(msime_preedit_split(s)) == "bx'ni'h");
     type_keys(s, "nihcu");
     CHECK(std::string(msime_preedit_full(s)) == "ni'hao'sh");
+    CHECK(std::string(msime_preedit_split(s)) == "ni'hc'u");
     type_keys(s, "aayi");
     CHECK(std::string(msime_preedit_full(s)) == "a'yi");
     type_keys(s, "uiui");
@@ -130,6 +132,7 @@ void session_uses_the_custom_layout(int argc, char **argv) {
     msime_set_scheme(s, 0);
     type_keys(s, "nihao");
     CHECK(std::string(msime_preedit_full(s)) == std::string(msime_preedit(s)));
+    CHECK(std::string(msime_preedit_split(s)) == std::string(msime_preedit(s)));
 }
 
 } // namespace

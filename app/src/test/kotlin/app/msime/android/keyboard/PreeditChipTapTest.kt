@@ -10,6 +10,7 @@ import android.view.MotionEvent
 import android.view.View.MeasureSpec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -58,10 +59,16 @@ class PreeditChipTapTest {
     }
 
     @Test
-    fun theReadingRunsTheWholeWidthOfTheKeyColumn() {
-        chip.setText("ni")
-        chip.measure(MeasureSpec.makeMeasureSpec(1080, MeasureSpec.AT_MOST), MeasureSpec.UNSPECIFIED)
-        assertEquals(1080, chip.measuredWidth)
+    fun theReadingTakesOnlyTheRoomItNeedsAndNeverMoreThanItIsGiven() {
+        fun width(text: String): Int {
+            chip.setText(text)
+            chip.measure(MeasureSpec.makeMeasureSpec(1080, MeasureSpec.AT_MOST), MeasureSpec.UNSPECIFIED)
+            return chip.measuredWidth
+        }
+
+        assertTrue(width("ni") < width("ni'hao"))
+        assertTrue(width("ni'hao") < 540)
+        assertEquals(1080, width("ni'hao".repeat(300)))
     }
 
     @Test

@@ -86,8 +86,8 @@ class CoveredPhone(Phone):
             start, end = (int(command.split()[i]) for i in (3, 5))
             self.row += end - start
         self.shows = screen(
-            node("TextView", self.row, self.row + 50, "输入框里的拼音"),
-            node("TextView", self.row + 60, self.row + 110, "按键原文"),
+            node("TextView", self.row, self.row + 50, "输入框预编辑"),
+            node("TextView", self.row + 60, self.row + 110, "原始按键"),
             f'<node package="{driver.PACKAGE}" content-desc="{self.described}" bounds="[0,100][1000,900]" />')
         return super().shell(command, data, check)
 
@@ -141,7 +141,7 @@ class SettingsPage(unittest.TestCase):
                     mock.patch.object(driver.time, "sleep", lambda s: None), \
                     mock.patch.object(driver, "TIMEOUT", 0):
                 session(phone, directory).choose_option(
-                    "APPEARANCE", "appearance.tsf_preedit_style", ("preedit",), ("输入框里的拼音",), ("按键原文",), "raw")
+                    "APPEARANCE", "appearance.tsf_preedit_style", ("preedit",), ("输入框预编辑",), ("原始按键",), "raw")
             self.assertEqual("raw", phone.stored, described)
 
     def test_a_tap_that_changed_another_setting_fails_and_names_it(self):
@@ -291,7 +291,7 @@ class CasesNameDeclaredSettings(unittest.TestCase):
             if step[0] == "choose_option":
                 entry = settings[step[2]]
                 self.assertIn(entry["title"], step[4])
-                self.assertEqual(entry["labels"][entry["values"].index(step[6])], step[5][-1])
+                self.assertEqual(entry["labels"][entry["values"].index(step[6])], step[5][-1][0])
 
 
 if __name__ == "__main__":

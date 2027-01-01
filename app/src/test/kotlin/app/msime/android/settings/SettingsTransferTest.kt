@@ -49,6 +49,27 @@ class SettingsTransferTest {
     private val subject = SettingsTransfer(store, { it() }, catalog)
 
     @Test
+    fun anOlderBackupKeepsItsShuangpinSpelling() {
+        val field = "appearance.tsf_preedit_shuangpin_quanpin"
+        val bar = "appearance.candidate_window_preedit_full_pinyin"
+        val old = JSONObject()
+            .put("input.shuangpin_preedit_mode", "quanpin")
+            .put("appearance.candidate_window_preedit_shuangpin_quanpin", false)
+
+        for (take in listOf<(String) -> Any?>(transfer::restore, transfer::adopt)) {
+            values.clear()
+            take(old.toString())
+            assertEquals(listOf(true, true), listOf(values[field], values[bar] ?: true))
+        }
+
+        transfer.restore(JSONObject(old.toString()).put("appearance.tsf_preedit_style", "raw").toString())
+        assertEquals(listOf(false, true), listOf(values[field], values[bar]))
+
+        transfer.restore(JSONObject().put("input.shuangpin_preedit_mode", "shuangpin").toString())
+        assertEquals(null, values[field])
+    }
+
+    @Test
     fun exportCarriesEveryStoredSettingByContractKeyAndNothingSecret() {
         values["a.mode"] = 1
         values["a.list"] = "v,w"

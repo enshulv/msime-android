@@ -1329,36 +1329,6 @@ object SettingCatalog {
             level = SettingLevel.ADVANCED
         ),
         SettingEntry(
-            key = "input.shuangpin_preedit_mode",
-            storage = "input.shuangpin_preedit_mode",
-            title = "双拼拼写显示",
-            scope = SettingScope.APP,
-            control = SettingControl.Choice(
-                names = listOf(
-                    "shuangpin",
-                    "quanpin"
-                ),
-                values = listOf(
-                    "shuangpin",
-                    "quanpin"
-                ),
-                labels = listOf(
-                    "双拼键位",
-                    "全拼"
-                ),
-                default = "shuangpin",
-                prefixes = emptyList()
-            ),
-            page = SettingPage.LANGUAGE,
-            section = "打字方案",
-            summary = "拼写显示成你按的键，还是换成全拼",
-            synonyms = emptyList(),
-            editor = "",
-            notice = "",
-            offline = "",
-            level = SettingLevel.ADVANCED
-        ),
-        SettingEntry(
             key = "tencent_tmt.secret_id",
             storage = "",
             title = "腾讯云 SecretId",
@@ -1554,10 +1524,7 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.BASIC
-        )
-    )
-
-    private fun chunk3(): List<SettingEntry> = listOf(
+        ),
         SettingEntry(
             key = "android.vibrate_amplitude",
             storage = "vibrate_amplitude",
@@ -1582,7 +1549,10 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.ADVANCED
-        ),
+        )
+    )
+
+    private fun chunk3(): List<SettingEntry> = listOf(
         SettingEntry(
             key = "association.sentence_neural_keyboard",
             storage = "association.sentence_neural_keyboard",
@@ -1673,7 +1643,7 @@ object SettingCatalog {
         SettingEntry(
             key = "appearance.tsf_preedit_style",
             storage = "appearance.field_preedit_style",
-            title = "输入框里的拼音",
+            title = "输入框预编辑",
             scope = SettingScope.APP,
             control = SettingControl.Choice(
                 names = listOf(
@@ -1687,8 +1657,8 @@ object SettingCatalog {
                     "empty"
                 ),
                 labels = listOf(
-                    "按键原文",
-                    "拼音",
+                    "原始按键",
+                    "拼音分词",
                     "不显示"
                 ),
                 default = "pinyin",
@@ -1780,6 +1750,21 @@ object SettingCatalog {
             notice = "",
             offline = "",
             level = SettingLevel.BASIC
+        ),
+        SettingEntry(
+            key = "appearance.tsf_preedit_shuangpin_quanpin",
+            storage = "appearance.tsf_preedit_shuangpin_quanpin",
+            title = "输入框双拼显示全拼",
+            scope = SettingScope.APP,
+            control = SettingControl.Switch(default = false),
+            page = SettingPage.APPEARANCE,
+            section = "文字",
+            summary = "双拼时输入框里的预编辑换成全拼",
+            synonyms = emptyList(),
+            editor = "",
+            notice = "",
+            offline = "",
+            level = SettingLevel.ADVANCED
         ),
         SettingEntry(
             key = "android.symbol_number_keys",
@@ -3206,20 +3191,23 @@ object SettingCatalog {
         SettingEntry(
             key = "appearance.candidate_window_preedit_style",
             storage = "appearance.candidate_window_preedit_style",
-            title = "候选条上的拼音",
+            title = "候选栏预编辑",
             scope = SettingScope.APP,
             control = SettingControl.Choice(
                 names = listOf(
                     "pinyin",
-                    "empty"
+                    "empty",
+                    "raw"
                 ),
                 values = listOf(
                     "pinyin",
-                    "empty"
+                    "empty",
+                    "raw"
                 ),
                 labels = listOf(
-                    "显示拼音",
-                    "不显示"
+                    "拼音分词",
+                    "不显示",
+                    "原始按键"
                 ),
                 default = "pinyin",
                 prefixes = emptyList()
@@ -3356,12 +3344,12 @@ object SettingCatalog {
         SettingEntry(
             key = "appearance.candidate_window_preedit_shuangpin_quanpin",
             storage = "appearance.candidate_window_preedit_full_pinyin",
-            title = "候选条显示全拼",
+            title = "候选栏双拼显示全拼",
             scope = SettingScope.APP,
             control = SettingControl.Switch(default = true),
             page = SettingPage.APPEARANCE,
             section = "候选条",
-            summary = "双拼时候选条上显示全拼",
+            summary = "双拼时候选栏的预编辑换成全拼",
             synonyms = emptyList(),
             editor = "",
             notice = "",
@@ -7482,20 +7470,21 @@ object SettingEnglish {
         "appearance.candidate_window_preedit_shuangpin_quanpin" to SettingNames(
             title = "Full pinyin on candidate bar",
             section = "Candidate bar",
-            summary = "Show full pinyin in double pinyin",
+            summary = "Show double pinyin as full pinyin on the candidate bar",
             synonyms = emptyList(),
             labels = emptyList(),
             unit = "",
             notice = ""
         ),
         "appearance.candidate_window_preedit_style" to SettingNames(
-            title = "Pinyin on candidate bar",
+            title = "Preedit on candidate bar",
             section = "Candidate bar",
             summary = "",
             synonyms = emptyList(),
             labels = listOf(
-                "Show pinyin",
-                "Hide"
+                "Split pinyin",
+                "Hide",
+                "Typed keys"
             ),
             unit = "",
             notice = ""
@@ -7585,14 +7574,23 @@ object SettingEnglish {
             unit = "",
             notice = ""
         ),
+        "appearance.tsf_preedit_shuangpin_quanpin" to SettingNames(
+            title = "Full pinyin in the text field",
+            section = "Text",
+            summary = "Show double pinyin as full pinyin in the text field",
+            synonyms = emptyList(),
+            labels = emptyList(),
+            unit = "",
+            notice = ""
+        ),
         "appearance.tsf_preedit_style" to SettingNames(
-            title = "Pinyin in the text field",
+            title = "Preedit in the text field",
             section = "Text",
             summary = "What the text field shows before you pick",
             synonyms = emptyList(),
             labels = listOf(
                 "Typed keys",
-                "Pinyin",
+                "Split pinyin",
                 "Hide"
             ),
             unit = "",
@@ -7666,7 +7664,10 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk4(): List<Pair<String, SettingNames>> = listOf(
         "bilibili_translate.model" to SettingNames(
             title = "Bilibili translation model",
             section = "Translation",
@@ -7679,10 +7680,7 @@ object SettingEnglish {
             ),
             unit = "",
             notice = ""
-        )
-    )
-
-    private fun chunk4(): List<Pair<String, SettingNames>> = listOf(
+        ),
         "custom_translation.api_key" to SettingNames(
             title = "Self-hosted translation key",
             section = "Translation keys",
@@ -7873,7 +7871,10 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk5(): List<Pair<String, SettingNames>> = listOf(
         "general.english_candidate_translation_single_sense" to SettingNames(
             title = "Only the first sense for English candidates",
             section = "Translation",
@@ -7882,10 +7883,7 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        )
-    )
-
-    private fun chunk5(): List<Pair<String, SettingNames>> = listOf(
+        ),
         "general.english_candidate_translations" to SettingNames(
             title = "Glosses for English candidates",
             section = "Candidate translation",
@@ -8056,7 +8054,10 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk6(): List<Pair<String, SettingNames>> = listOf(
         "helpcode.shuangpin_direct_helpcode_uppercase" to SettingNames(
             title = "Capital ends a two-letter helpcode",
             section = "Helpcode",
@@ -8065,10 +8066,7 @@ object SettingEnglish {
             labels = emptyList(),
             unit = "",
             notice = ""
-        )
-    )
-
-    private fun chunk6(): List<Pair<String, SettingNames>> = listOf(
+        ),
         "helpcode.shuangpin_helpcode" to SettingNames(
             title = "Double pinyin trailing helpcode",
             section = "Helpcode",
@@ -8251,7 +8249,10 @@ object SettingEnglish {
             ),
             unit = "",
             notice = ""
-        ),
+        )
+    )
+
+    private fun chunk7(): List<Pair<String, SettingNames>> = listOf(
         "input.japanese_candidate_style" to SettingNames(
             title = "Japanese preedit in candidates",
             section = "Japanese",
@@ -8264,10 +8265,7 @@ object SettingEnglish {
             ),
             unit = "",
             notice = ""
-        )
-    )
-
-    private fun chunk7(): List<Pair<String, SettingNames>> = listOf(
+        ),
         "input.japanese_edit_by_kana" to SettingNames(
             title = "Delete kana by kana",
             section = "Japanese",
@@ -8374,18 +8372,6 @@ object SettingEnglish {
             summary = "Left or right Shift picks the second or third",
             synonyms = emptyList(),
             labels = emptyList(),
-            unit = "",
-            notice = ""
-        ),
-        "input.shuangpin_preedit_mode" to SettingNames(
-            title = "Double pinyin spelling",
-            section = "Typing scheme",
-            summary = "Show the keys you pressed, or full pinyin",
-            synonyms = emptyList(),
-            labels = listOf(
-                "Keys typed",
-                "Full pinyin"
-            ),
             unit = "",
             notice = ""
         ),

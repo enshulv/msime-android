@@ -71,6 +71,28 @@ class MovedKeysTest {
     }
 
     @Test
+    fun theFormerShuangpinSpellingChoiceBecomesOneSwitchPerPlace() {
+        val context = RuntimeEnvironment.getApplication()
+        val prefs = context.getSharedPreferences(SettingsStore.PREFS, Context.MODE_PRIVATE)
+        val old = "input.shuangpin_preedit_mode"
+        val field = "appearance.tsf_preedit_shuangpin_quanpin"
+        val bar = "appearance.candidate_window_preedit_full_pinyin"
+        val style = "appearance.field_preedit_style"
+
+        prefs.edit().clear().putString(old, "quanpin").putBoolean(bar, false).commit()
+        SettingsStore(context)
+        assertEquals(mapOf(field to true, bar to true), prefs.all)
+
+        prefs.edit().clear().putString(old, "quanpin").putString(style, "raw").commit()
+        SettingsStore(context)
+        assertEquals(mapOf(field to false, bar to true, style to "raw"), prefs.all)
+
+        prefs.edit().clear().putString(old, "shuangpin").putBoolean(bar, false).commit()
+        SettingsStore(context)
+        assertEquals(mapOf(bar to false), prefs.all)
+    }
+
+    @Test
     fun explicitlyEmptyToolbarSurvivesTheNewFactoryOrder() {
         val context = RuntimeEnvironment.getApplication()
         val prefs = context.getSharedPreferences(SettingsStore.PREFS, Context.MODE_PRIVATE)

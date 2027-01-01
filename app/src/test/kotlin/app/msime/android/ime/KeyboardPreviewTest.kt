@@ -20,7 +20,9 @@ import android.widget.ScrollView
 import app.msime.android.R
 import app.msime.android.keyboard.CandidateView
 import app.msime.android.keyboard.KeyboardView
+import app.msime.android.keyboard.LiftSpace
 import app.msime.android.keyboard.PreeditChip
+import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingPage
 import app.msime.android.settings.SettingsActivity
 import app.msime.android.settings.SettingsStore
@@ -288,6 +290,19 @@ class KeyboardPreviewTest {
         assertKeyboardInsideCard()
         assertTrue(preview().height <= screenHeight() / 3)
         assertTrue("${keyboardBounds()} ${preview().height}", keyboardBounds().height() >= preview().height * 0.75f)
+    }
+
+    @Test
+    fun theLowestKeysStandAsFarFromTheBottomAsFromTheSides() {
+        for (type in SettingsStore.KEYBOARD_26..SettingsStore.KEYBOARD_18) {
+            stored.edit().clear().putInt(SettingKeys.AndroidKeyboardType.STORAGE, type).commit()
+            open()
+            settle()
+            val keyboard = inPreview<KeyboardView>()
+            val edge = keyboard.edge!!
+            val below = edge.below + inPreview<LiftSpace>().height
+            assertEquals("$type", edge.side, below, dp(0.6f))
+        }
     }
 
     @Test

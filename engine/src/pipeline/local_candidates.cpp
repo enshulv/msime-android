@@ -421,11 +421,11 @@ CompositionReading read_composition(const LocalCandidates &local, const Scheme &
 
 std::string preedit(const LocalCandidates &local, const std::vector<Candidate> &shown, const ModeSet &modes,
                     const SchemeSet &schemes, const SessionOptions &options, const CompositionView &composition,
-                    bool full_pinyin) {
+                    PreeditForm form) {
     if (!local.reading_line.empty()) return local.reading_line;
     const ModeContext context{options, traits_of(options.scheme), nullptr};
     if (auto taken = modes.preedit(context, composition)) return *taken;
-    std::string typed = schemes.preedit(options, composition, local.helpcode, full_pinyin);
+    std::string typed = schemes.preedit(options, composition, local.helpcode, form);
     if (traits_of(options.scheme).full_pinyin && options.mode == InputMode::Chinese && !local.helpcode.active()) {
         if (auto swapped = neighbouring_key_reading(shown, composition.keys)) return joined(local.segments) + *swapped;
         const std::string read = read_as_first(shown, composition.keys, std::move(typed));

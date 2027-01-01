@@ -5,6 +5,8 @@ import app.msime.android.core.MsimeEngine
 import app.msime.android.engine.activeMode
 import app.msime.android.engine.pickedText
 import app.msime.android.engine.preeditFull
+import app.msime.android.engine.preeditSplit
+import app.msime.android.engine.shuangpinCodes
 import app.msime.android.engine.typedCapitals
 import app.msime.android.engine.zhuyinActive
 import app.msime.android.settings.BooleanSetting
@@ -18,13 +20,21 @@ data class Preedit(
     val inline: String,
     val bar: String,
     val keys: String = "",
+    val barKeys: String = "",
     val picked: String = "",
     val swapped: List<Int> = emptyList()
 ) {
     fun after(words: String): Preedit = if (words.isEmpty()) {
         this
     } else {
-        Preedit("$words $inline", "$words $bar", "$words $inline", words, swapped.map { it + words.length + 1 })
+        Preedit(
+            "$words $inline",
+            "$words $bar",
+            "$words $inline",
+            "$words $bar",
+            words,
+            swapped.map { it + words.length + 1 }
+        )
     }
 }
 
@@ -62,11 +72,9 @@ private fun changedLetters(typed: String, read: String): Set<Int> {
     return changed
 }
 
-fun choosePreedit(typed: String, full: () -> String, mode: String, barShowsFull: Boolean): Preedit {
-    val inlineFull = mode == SettingKeys.InputShuangpinPreeditMode.VALUES[1]
-    val barFull = inlineFull || barShowsFull
-    val spelled = if (barFull) full() else typed
-    return Preedit(if (inlineFull) spelled else typed, spelled)
+fun choosePreedit(typed: String, full: () -> String, inlineFull: Boolean, barFull: Boolean): Preedit {
+    val spelled = if (inlineFull || barFull) full() else typed
+    return Preedit(if (inlineFull) spelled else typed, if (barFull) spelled else typed)
 }
 
 private val SYLLABLE_GAP = Regex("(?<=[a-z']) (?=[a-z])")
@@ -74,16 +82,19 @@ private val SYLLABLE_GAP = Regex("(?<=[a-z']) (?=[a-z])")
 fun separatedSyllables(reading: String): String = reading.replace(SYLLABLE_GAP, "'")
 
 fun shownPreedit(engine: MsimeEngine, settings: SettingsStore): Preedit {
-    val mode = SettingKeys.InputShuangpinPreeditMode
-    val bar = SettingKeys.AppearanceCandidateWindowPreeditShuangpinQuanpin
-    val shown = choosePreedit(
-        engine.preedit(),
-        { engine.preeditFull() },
-        settings.getString(mode.STORAGE, mode.DEFAULT) ?: mode.DEFAULT,
-        settings.getBool(bar.STORAGE, bar.DEFAULT)
-    )
+    val inlineFull = settings.read(SettingKeys.AppearanceTsfPreeditShuangpinQuanpin)
+    val barFull = settings.read(SettingKeys.AppearanceCandidateWindowPreeditShuangpinQuanpin)
+    val shown = choosePreedit(engine.preeditSplit(), { engine.preeditFull() }, inlineFull, barFull)
     val ownDisplay = engine.activeMode() != null || engine.zhuyinActive()
-    val keys = typedKeys(settings, ownDisplay, engine.raw(), engine.preedit())
+    val typed = typedKeys(settings, ownDisplay, engine.raw(), engine.preedit())
+    val spellsCodes = !ownDisplay && engine.scheme.shuangpinCodes
+    fun keysFor(full: Boolean) = if (full &&
+        spellsCodes
+    ) {
+        engine.preeditFull().filterNot { it == ' ' || it == SEPARATOR }
+    } else {
+        typed
+    }
     val capitals = !ownDisplay && engine.typedCapitals()
     fun asShown(text: String) = when {
         ownDisplay -> text
@@ -97,8 +108,13 @@ fun shownPreedit(engine: MsimeEngine, settings: SettingsStore): Preedit {
     } else {
         swappedLetters(engine.raw(), engine.preedit(), line)
     }
-    return shown.copy(inline = asShown(shown.inline), bar = line, keys = asTyped(keys), swapped = swapped)
-        .after(engine.pickedText())
+    return shown.copy(
+        inline = asShown(shown.inline),
+        bar = line,
+        keys = asTyped(keysFor(inlineFull)),
+        barKeys = asTyped(keysFor(barFull)),
+        swapped = swapped
+    ).after(engine.pickedText())
 }
 
 class SchemeSettings(val quanpinTable: String, val shuangpinTable: String, val layoutId: String, val layout: String?) {

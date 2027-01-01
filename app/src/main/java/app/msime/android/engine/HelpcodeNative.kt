@@ -9,6 +9,8 @@ private object HelpcodeNative {
 
     @JvmStatic external fun preeditFull(handle: Long): String
 
+    @JvmStatic external fun preeditSplit(handle: Long): String
+
     @JvmStatic external fun inputPagedHelpcode(handle: Long, letter: Char, group: Int): Boolean
 
     @JvmStatic external fun takesSemicolon(handle: Long): Boolean
@@ -35,3 +37,5 @@ fun MsimeEngine.inputPagedHelpcode(letter: Char, group: PagingGroup): Boolean =
 fun MsimeEngine.takesSemicolon(): Boolean = withHandle { HelpcodeNative.takesSemicolon(it) }
 
 fun MsimeEngine.preeditFull(): String = withHandle { HelpcodeNative.preeditFull(it) }
+
+fun MsimeEngine.preeditSplit(): String = withHandle { HelpcodeNative.preeditSplit(it) }

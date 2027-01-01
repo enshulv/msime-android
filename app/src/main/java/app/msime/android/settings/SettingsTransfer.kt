@@ -56,7 +56,7 @@ class SettingsTransfer(
     }
 
     private fun apply(text: String, decide: (SettingEntry, JSONObject, Any) -> Change): AppliedSettings? {
-        val file = parse(text) ?: return null
+        val file = parse(text)?.also(::separateShuangpinSpelling) ?: return null
         val stored = store.raw().all
         val edit = store.raw().edit()
         val keptOff = mutableListOf<String>()
@@ -74,6 +74,13 @@ class SettingsTransfer(
         }
         consent.rewrite(edit::apply)
         return AppliedSettings(keptOff, carriesAnotherProxy(file, stored), turnedOff)
+    }
+
+    private fun separateShuangpinSpelling(file: JSONObject) {
+        val field = SettingKeys.AppearanceTsfPreeditShuangpinQuanpin
+        if (file.opt(field.MIGRATED_FROM) != "quanpin" || file.has(field.KEY)) return
+        file.put(field.KEY, file.opt(SettingKeys.AppearanceTsfPreeditStyle.KEY) != "raw")
+        file.put(SettingKeys.AppearanceCandidateWindowPreeditShuangpinQuanpin.KEY, true)
     }
 
     private fun carriesAnotherProxy(file: JSONObject, stored: Map<String, *>): Boolean =

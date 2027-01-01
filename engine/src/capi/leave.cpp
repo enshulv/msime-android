@@ -122,7 +122,7 @@ Left field_left(MsimeSession *session) {
     Left left{grid ? owner.preedit() : owner.composition().literal()};
     if (pinyin) {
         left.text = unseparated(std::move(left.text));
-        left.spelled = picked + unseparated(owner.preedit(true));
+        left.spelled = picked + unseparated(owner.preedit(PreeditForm::FullPinyin));
     }
     left.text = picked + left.text;
     owner.clear_composition();

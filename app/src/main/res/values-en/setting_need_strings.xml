@@ -23,7 +23,6 @@
     <string name="need_punctuation_follow">Available while %1$s is set to Follow language</string>
     <string name="need_scheme_shuangpin">Available while %1$s is Double pinyin</string>
     <string name="need_scheme_wubi">Available while %1$s is Wubi</string>
-    <string name="need_preedit_shuangpin">With %1$s set to Full pinyin the bar already shows full pinyin</string>
     <string name="need_learning_mode">Has no effect while every ranking adjustment is Off. Turn one on first</string>
     <string name="need_linear_mode">Available while a ranking adjustment is Linear</string>
     <string name="need_paging_brackets">The brackets turn pages, so they cannot pick a character. Turn off %1$s to use them</string>

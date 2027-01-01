@@ -153,6 +153,7 @@ class SettingNeedsTest {
         )
         val language = SettingKeys.VoiceInputLanguage.KEY
         val preedit = SettingKeys.AppearanceCandidateWindowPreeditShuangpinQuanpin.KEY
+        val inlinePreedit = SettingKeys.AppearanceTsfPreeditShuangpinQuanpin.KEY
         val hint = SettingKeys.InputWubiCodeHint.KEY
         val codeHint = listOf(
             Case(hint, emptyMap(), "五笔", mapOf(scheme to WUBI, pinyinMixed), hidden = true),
@@ -257,13 +258,8 @@ class SettingNeedsTest {
                     "DeepSeek",
                     mapOf(polishing, polish to "https://api.deepseek.com/v1")
                 ),
-                Case(preedit, emptyMap(), "双拼", mapOf(scheme to SHUANGPIN)),
-                Case(
-                    preedit,
-                    mapOf(scheme to SHUANGPIN, SettingKeys.InputShuangpinPreeditMode.KEY to "quanpin"),
-                    "已经显示全拼",
-                    mapOf(scheme to SHUANGPIN)
-                ),
+                Case(preedit, emptyMap(), "双拼", mapOf(scheme to SHUANGPIN), hidden = true),
+                Case(inlinePreedit, emptyMap(), "双拼", mapOf(scheme to SHUANGPIN), hidden = true),
                 Case(SettingKeys.UtilityJianpinMode.KEY, emptyMap(), "双拼", mapOf(scheme to SHUANGPIN)),
                 Case(SettingKeys.KeybindingsCommitPinyinShiftEnter.KEY, emptyMap(), "双拼", mapOf(scheme to SHUANGPIN)),
                 Case(SettingKeys.AssociationSentenceNeuralKeyboard.KEY, emptyMap(), "词典与模型", null),

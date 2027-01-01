@@ -1124,12 +1124,6 @@ class SettingsActivity : RestylingActivity() {
             addSetting(card, SettingKeys.InputDiscardSpellingOnBlur.KEY)
             addSetting(card, SettingKeys.InputEnterLearnsEnglishWord.KEY)
             addSetting(card, SettingKeys.AndroidJianpin.KEY)
-            val preedit = addSetting(card, SettingKeys.InputShuangpinPreeditMode.KEY)
-            collapsing.add {
-                val usable = schemaIndex() == 1 && !japanese()
-                val asked = sought(SettingKeys.InputShuangpinPreeditMode.KEY)
-                preedit.visibility = if (usable || asked) View.VISIBLE else View.GONE
-            }
         }
 
         addDesignSection(R.string.design_section_space_punct, collapsing, { true }) { card ->

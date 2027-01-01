@@ -90,6 +90,7 @@ int main(int argc, char **argv) {
     CHECK(position_of(s, "你好") >= 0);
     CHECK(std::string(msime_preedit(s)) == "nihc;f");
     CHECK(std::string(msime_preedit_full(s)) == "ni'hao;f");
+    CHECK(std::string(msime_preedit_split(s)) == "ni'hc;f");
     type_keys(s, "nihc;rk");
     CHECK(position_of(s, "你号") >= 0);
     CHECK(position_of(s, "你好") < 0);

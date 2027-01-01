@@ -398,7 +398,7 @@ class CandidateView : View {
         }
         expandRect.set(right, 0f, w, h)
         slots.clear()
-        val middle = h / 2f - dp(LIFT_DP)
+        val middle = h / 2f
         drawExpand(canvas, middle)
         if (candidates.isEmpty()) {
             textPaint.color = colorText
@@ -485,7 +485,7 @@ class CandidateView : View {
     }
 
     private fun chosenBox(slot: RectF, inset: Float, hasComment: Boolean): RectF {
-        val center = if (hasComment) slot.centerY() else slot.centerY() - dp(LIFT_DP)
+        val center = slot.centerY()
         val tall = if (hasComment) slot.height() - 2 * (inset + dp(COMMENT_BOX_INSET_DP)) else dp(BOX_DP)
         val half = min(tall / 2f, center)
         return RectF(slot.left, center - half, slot.right, center + half)
@@ -658,7 +658,6 @@ class CandidateView : View {
         const val MAX_TEXT_ROW_SHARE = 0.8f
         const val START_INSET_DP = 3.5f
         const val CELL_PADDING_DP = 25f
-        const val LIFT_DP = 4f
         const val BOX_DP = 33f
         const val BOX_RADIUS_DP = 5f
         const val COMMENT_LIFT_DP = 8f

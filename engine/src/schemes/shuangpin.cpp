@@ -40,6 +40,34 @@ std::shared_ptr<const CodeBook> code_book(const ShuangpinProfile &profile) {
     return book;
 }
 
+std::vector<std::string> key_pairs(const std::string &keys) {
+    std::vector<std::string> out;
+    for (size_t i = 0; i < keys.size(); i += kKeysPerSyllable) out.push_back(keys.substr(i, kKeysPerSyllable));
+    return out;
+}
+
+HelpcodeReading reading_of(const CompositionView &composition, const HelpcodeSplit &split) {
+    if (split.active()) return split.readings.front();
+    HelpcodeReading reading;
+    reading.pinyin = composition.keys;
+    return reading;
+}
+
+std::string by_syllable(const HelpcodeReading &reading, const std::vector<std::string> &syllables) {
+    std::string shown;
+    auto mark = reading.marks.begin();
+    for (size_t i = 0; i < syllables.size(); ++i) {
+        if (i > 0) shown += '\'';
+        shown += syllables[i];
+        const size_t end = std::min(reading.pinyin.size(), (i + 1) * kKeysPerSyllable);
+        for (; mark != reading.marks.end() && mark->at <= end; ++mark) {
+            if (mark->separated) shown += '\'';
+            shown += mark->text;
+        }
+    }
+    return shown;
+}
+
 std::vector<std::string> spell(const ShuangpinProfile &profile, const std::string &pinyin) {
     std::vector<std::string> out;
     for (size_t i = 0; i + 1 < pinyin.size(); i += kKeysPerSyllable) {
@@ -99,28 +127,16 @@ class ShuangpinSchemeInput : public Scheme {
         return split.active() ? split.shown : composition.keys;
     }
 
+    std::string split_preedit(const CompositionView &composition, const HelpcodeSplit &split) const override {
+        const HelpcodeReading reading = reading_of(composition, split);
+        return by_syllable(reading, key_pairs(reading.pinyin));
+    }
+
     std::string full_preedit(const CompositionView &composition, const HelpcodeSplit &split,
                              const SessionOptions &options) const override {
-        HelpcodeReading reading;
-        if (split.active()) {
-            reading = split.readings.front();
-        } else {
-            reading.pinyin = composition.keys;
-        }
+        const HelpcodeReading reading = reading_of(composition, split);
         const std::vector<std::string> syllables = spell(profile_of(options), reading.pinyin);
-        if (syllables.empty()) return preedit(composition, split);
-        std::string shown;
-        auto mark = reading.marks.begin();
-        for (size_t i = 0; i < syllables.size(); ++i) {
-            if (i > 0) shown += '\'';
-            shown += syllables[i];
-            const size_t end = std::min(reading.pinyin.size(), (i + 1) * kKeysPerSyllable);
-            for (; mark != reading.marks.end() && mark->at <= end; ++mark) {
-                if (mark->separated) shown += '\'';
-                shown += mark->text;
-            }
-        }
-        return shown;
+        return syllables.empty() ? preedit(composition, split) : by_syllable(reading, syllables);
     }
 
     bool completes(const std::string &pinyin, const SessionOptions &options) const override {

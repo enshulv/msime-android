@@ -69,7 +69,13 @@ const char *msime_shuangpin_layout_template(MsimeSession *session, int scheme_in
 
 const char *msime_preedit_full(MsimeSession *session) {
     if (!session) return "";
-    session->buffer = session->session.preedit(true);
+    session->buffer = session->session.preedit(PreeditForm::FullPinyin);
+    return session->buffer.c_str();
+}
+
+const char *msime_preedit_split(MsimeSession *session) {
+    if (!session) return "";
+    session->buffer = session->session.preedit(PreeditForm::SplitKeys);
     return session->buffer.c_str();
 }
 

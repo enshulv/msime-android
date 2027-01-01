@@ -633,6 +633,16 @@ class KeyboardView : View {
         return out
     }
 
+    class Edge(val side: Float, val below: Float, val keyRadius: Float)
+
+    val edge: Edge?
+        get() {
+            val lowest = keyRects.lastOrNull()?.takeIf { it.isNotEmpty() } ?: return null
+            val first = faceRect(lowest.first(), RectF())
+            val last = faceRect(lowest.last(), RectF())
+            return Edge(minOf(first.left, width - last.right), height - first.bottom, keyRadiusPx)
+        }
+
     private fun faceGrowth(): Float {
         if (skin != null) return 0f
         return (rowGap() - dp(LANDSCAPE_ROW_GAP_DP)).coerceIn(0f, dp(FACE_GROWTH_DP))

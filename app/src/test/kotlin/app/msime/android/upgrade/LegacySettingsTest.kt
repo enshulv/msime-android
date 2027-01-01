@@ -96,7 +96,7 @@ class LegacySettingsTest {
     fun expandedShuangpinSpellingStaysExpanded() {
         old.preferences("""{"shuangpin_preedit_uses_raw":false}""")
 
-        assertEquals("quanpin", imported()[SettingKeys.InputShuangpinPreeditMode.STORAGE])
+        assertEquals(true, imported()[SettingKeys.AppearanceTsfPreeditShuangpinQuanpin.STORAGE])
     }
 
     @Test

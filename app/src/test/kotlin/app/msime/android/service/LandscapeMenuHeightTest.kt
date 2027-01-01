@@ -3,6 +3,7 @@ package app.msime.android.service
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import app.msime.android.R
 import app.msime.android.ime.Surface
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.settings.SettingsStore
@@ -14,7 +15,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
-private const val TOP_ROW = 74
+private const val TOP_ROW = 52
 private const val LOWEST = 173
 private const val UPRIGHT = "zh-rCN-w411dp-h891dp-mdpi"
 
@@ -37,6 +38,9 @@ class LandscapeMenuHeightTest {
         return harness to harness.keyboardView.height
     }
 
+    private fun ServiceHarness.windowHeight(): Int =
+        rootView.findViewById<View>(R.id.one_handed_frame).measuredHeight + rootView.paddingBottom
+
     private fun ServiceHarness.menuHeight(): Int {
         openMenuPanel()
         return (menuPanel.parent as View).layoutParams.height
@@ -47,20 +51,20 @@ class LandscapeMenuHeightTest {
         openSurface(Surface.Expanded(null))
         layOut(width)
         assertTrue(expandedView.height > 0)
-        return rootView.measuredHeight
+        return windowHeight()
     }
 
     @Test
     fun theMenuTakesTheTopRowAndTheKeyboard() {
         val (harness, _) = opened()
-        val idle = harness.rootView.measuredHeight
+        val idle = harness.windowHeight()
         assertEquals(idle, harness.menuHeight())
     }
 
     @Test
     fun theExpandedCandidatesTakeTheTopRowAndTheKeyboard() {
         val (harness, _) = opened()
-        val idle = harness.rootView.measuredHeight
+        val idle = harness.windowHeight()
         assertEquals(idle, harness.windowWhileExpanded())
     }
 
@@ -68,7 +72,7 @@ class LandscapeMenuHeightTest {
     fun aKeyboardSetLowStillGivesTheMenuAndTheCandidatesRoomToTap() {
         SettingsStore(application).setInt("keyboard_height_percent", 30)
         val (harness, keyboard) = opened()
-        val top = harness.rootView.measuredHeight - keyboard
+        val top = harness.windowHeight() - keyboard
         assertEquals(top + LOWEST, harness.menuHeight())
         assertEquals(top + LOWEST, harness.windowWhileExpanded())
     }
@@ -77,7 +81,7 @@ class LandscapeMenuHeightTest {
     @Config(sdk = [34], qualifiers = UPRIGHT)
     fun theUprightMenuAndCandidatesTakeTheTopRowAndTheKeyboard() {
         val (harness, _) = opened(411)
-        val idle = harness.rootView.measuredHeight
+        val idle = harness.windowHeight()
         assertEquals(idle, harness.menuHeight())
         assertEquals(idle, harness.windowWhileExpanded(411))
     }

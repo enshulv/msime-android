@@ -97,7 +97,7 @@ object SettingNeeds {
             Need(R.string.need_built_in_theme) { !customSkinOnEverySide },
             Need(R.string.note_skin_one_side, effect = Effect.NOTE) { !customSkinOnOneSide }
         )
-        val shuangpin = scheme(ChineseScheme.SHUANGPIN, R.string.need_scheme_shuangpin)
+        val shuangpin = scheme(ChineseScheme.SHUANGPIN, R.string.need_scheme_shuangpin, Effect.HIDE)
         val vibrating = Need(R.string.need_haptics, listOf(SettingKeys.AndroidHapticMode.KEY)) {
             number(SettingKeys.AndroidHapticMode) != SettingsStore.FEEDBACK_DISABLED
         }
@@ -117,12 +117,8 @@ object SettingNeeds {
                     number(SettingKeys.AndroidVibrateMs) > 0 || number(SettingKeys.AndroidVibrateLongMs) > 0
                 }
             ),
-            SettingKeys.AppearanceCandidateWindowPreeditShuangpinQuanpin.KEY to listOf(
-                shuangpin,
-                Need(R.string.need_preedit_shuangpin, listOf(SettingKeys.InputShuangpinPreeditMode.KEY)) {
-                    chosen(SettingKeys.InputShuangpinPreeditMode) != SettingKeys.InputShuangpinPreeditMode.VALUES[1]
-                }
-            )
+            SettingKeys.AppearanceCandidateWindowPreeditShuangpinQuanpin.KEY to listOf(shuangpin),
+            SettingKeys.AppearanceTsfPreeditShuangpinQuanpin.KEY to listOf(shuangpin)
         )
     }
 

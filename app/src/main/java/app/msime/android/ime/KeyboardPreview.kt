@@ -23,6 +23,7 @@ import app.msime.android.core.MsimeEngine
 import app.msime.android.input.InputFeedbacks
 import app.msime.android.keyboard.CandidateView
 import app.msime.android.keyboard.KeyboardView
+import app.msime.android.keyboard.LiftSpace
 import app.msime.android.keyboard.PreeditChip
 import app.msime.android.keyboard.SoundEffect
 import app.msime.android.keyboard.SwipeTable
@@ -37,12 +38,13 @@ import app.msime.android.skin.Look
 import app.msime.android.skin.SkinPreviewContext
 import app.msime.android.theme.Ui
 import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 private const val SCREEN_SHARE = 1f / 3
 private const val ROOM_SHARE = 0.5f
 private const val SMALLEST_DP = 96f
 private const val INSET_DP = 10f
-private const val KEYBOARD_CORNER_DP = 12f
+private const val CORNER_VALUES = 8
 
 class KeyboardPreview(context: Context, attrs: AttributeSet?) :
     ViewGroup(context, attrs),
@@ -53,7 +55,7 @@ class KeyboardPreview(context: Context, attrs: AttributeSet?) :
     private var drawn: Drawn? = null
     private var reserved = 0
     private val inset = Ui.dp(context, INSET_DP)
-    private val corner = Ui.dp(context, KEYBOARD_CORNER_DP).toFloat()
+    private var corner = 0f
     private val shown = RectF()
     private val outline = Path()
     private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -136,6 +138,19 @@ class KeyboardPreview(context: Context, attrs: AttributeSet?) :
         SkinSurfaces().apply(root, null)
         root.findViewById<ToolbarView>(R.id.toolbar).visibility = GONE
         sample(settings, chip, candidates)
+        evenOutTheEdge(root, keyboard)
+    }
+
+    private fun evenOutTheEdge(root: View, keyboard: KeyboardView) {
+        root.measure(
+            MeasureSpec.makeMeasureSpec(resources.displayMetrics.widthPixels, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+        )
+        root.layout(0, 0, root.measuredWidth, root.measuredHeight)
+        val edge = keyboard.edge ?: return
+        val lacking = (edge.side - edge.below) / resources.displayMetrics.density
+        root.findViewById<LiftSpace>(R.id.lift_space).liftDp += maxOf(0, lacking.roundToInt())
+        corner = edge.keyRadius + edge.side
     }
 
     private fun swipeSymbols(settings: SettingsStore, keyboard: KeyboardView) {
@@ -150,7 +165,7 @@ class KeyboardPreview(context: Context, attrs: AttributeSet?) :
 
     private fun sample(settings: SettingsStore, chip: PreeditChip, candidates: CandidateView) {
         val spelling = resources.getString(R.string.keyboard_preview_spelling)
-        val label = PreeditStyle.read(settings).label(MsimeEngine.MODE_CHINESE, spelling)
+        val label = PreeditStyle.read(settings).label(MsimeEngine.MODE_CHINESE, spelling.replace("'", ""), spelling)
         chip.setText(label)
         chip.visibility = if (label == null) GONE else VISIBLE
         val words = resources.getStringArray(R.array.keyboard_preview_candidates)
@@ -195,10 +210,27 @@ class KeyboardPreview(context: Context, attrs: AttributeSet?) :
         root.scaleY = scale
         root.translationX = (width - root.measuredWidth * scale) / 2f
         root.translationY = (height - natural * scale) / 2f
-        shown.set(0f, 0f, root.measuredWidth * scale, natural * scale)
+        val above: View = root.findViewById(R.id.spelling_row)
+        shown.set(0f, above.height * scale, root.measuredWidth * scale, natural * scale)
         shown.offset(root.translationX, root.translationY)
+        traceOutline(root.findViewById(R.id.preedit_chip), scale)
+    }
+
+    private fun traceOutline(label: View, scale: Float) {
         outline.rewind()
-        outline.addRoundRect(shown, corner, corner, Path.Direction.CW)
+        val radii = FloatArray(CORNER_VALUES) { corner * scale }
+        if (label.visibility == GONE) {
+            outline.addRoundRect(shown, radii, Path.Direction.CW)
+            return
+        }
+        radii.fill(0f, 0, 2)
+        outline.addRoundRect(shown, radii, Path.Direction.CW)
+        val tab = RectF(shown.left, shown.top - label.height * scale, shown.left + label.width * scale, shown.top)
+        val round = PreeditChip.CORNER_DP * resources.displayMetrics.density * scale
+        val tabOutline = Path().apply {
+            addRoundRect(tab, floatArrayOf(0f, 0f, round, round, 0f, 0f, 0f, 0f), Path.Direction.CW)
+        }
+        outline.op(tabOutline, Path.Op.UNION)
     }
 
     override fun dispatchDraw(canvas: Canvas) {

@@ -4,6 +4,7 @@
  */
 package app.msime.android.ime
 
+import android.content.res.Configuration
 import android.view.View
 import android.view.ViewGroup
 import app.msime.android.R
@@ -12,7 +13,6 @@ import app.msime.android.keyboard.CandidateStyle
 import app.msime.android.keyboard.CandidateView
 import app.msime.android.keyboard.ExpandedCandidateView
 import app.msime.android.keyboard.LiftSpace
-import app.msime.android.keyboard.TopArea
 import app.msime.android.keyboard.TopRowHeight
 import app.msime.android.panels.ToolbarEditorView
 import app.msime.android.settings.CandidateStyleSettings
@@ -94,11 +94,12 @@ class KeyboardChrome(
         val rowHeight = TopRowHeight.pixels(
             toolbarSettings.candidateBarHeightPercent(),
             metrics.heightPixels,
-            metrics.density
+            metrics.density,
+            root.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         )
-        val top: TopArea = root.findViewById(R.id.top_area)
-        top.rowHeight = rowHeight
-        root.findViewById<ToolbarEditorView>(R.id.toolbar_editor).rowHeight = top.fullHeight
+        val strip: View = root.findViewById(R.id.top_strip)
+        strip.layoutParams = strip.layoutParams.apply { height = rowHeight }
+        root.findViewById<ToolbarEditorView>(R.id.toolbar_editor).rowHeight = rowHeight
     }
 
     private fun applyCandidateStyle(root: View) {

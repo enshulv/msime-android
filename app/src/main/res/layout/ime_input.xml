@@ -11,6 +11,18 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
+        <app.msime.android.keyboard.SpellingRow
+            android:id="@+id/spelling_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <app.msime.android.keyboard.PreeditChip
+                android:id="@+id/preedit_chip"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:visibility="gone" />
+        </app.msime.android.keyboard.SpellingRow>
+
         <app.msime.android.keyboard.OneHandedFrame
             android:id="@+id/one_handed_frame"
             android:layout_width="match_parent"
@@ -24,65 +36,52 @@
                 android:background="@color/kb_bg"
                 android:orientation="vertical">
 
-                <app.msime.android.keyboard.TopArea
-                    android:id="@+id/top_area"
+                <!-- Single top row: candidates while composing, toolbar icons
+                     when idle or when the candidate strip's chevron expands the toolbar. -->
+                <app.msime.android.keyboard.TopStripFrame
+                    android:id="@+id/top_strip"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
+                    android:layout_height="52dp">
 
-                    <app.msime.android.keyboard.PreeditChip
-                        android:id="@+id/preedit_chip"
+                    <app.msime.android.keyboard.CandidateView
+                        android:id="@+id/candidate_view"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:visibility="gone" />
+                        android:layout_height="match_parent" />
 
-                    <!-- Single top row: candidates while composing, toolbar icons
-                         when idle or when the candidate strip's chevron expands the toolbar. -->
-                    <app.msime.android.keyboard.TopStripFrame
-                        android:id="@+id/top_strip"
+                    <app.msime.android.panels.ToolbarView
+                        android:id="@+id/toolbar"
                         android:layout_width="match_parent"
-                        android:layout_height="44dp">
+                        android:layout_height="match_parent" />
 
-                        <app.msime.android.keyboard.CandidateView
-                            android:id="@+id/candidate_view"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent" />
+                    <LinearLayout
+                        android:id="@+id/clip_offer"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="horizontal"
+                        android:visibility="gone">
 
-                        <app.msime.android.panels.ToolbarView
-                            android:id="@+id/toolbar"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent" />
-
-                        <LinearLayout
-                            android:id="@+id/clip_offer"
-                            android:layout_width="match_parent"
+                        <TextView
+                            android:id="@+id/clip_offer_text"
+                            android:layout_width="0dp"
                             android:layout_height="match_parent"
-                            android:orientation="horizontal"
-                            android:visibility="gone">
+                            android:layout_weight="1"
+                            android:background="?android:attr/selectableItemBackground"
+                            android:ellipsize="end"
+                            android:gravity="center_vertical"
+                            android:paddingStart="16dp"
+                            android:paddingEnd="8dp"
+                            android:singleLine="true"
+                            android:textSize="16sp" />
 
-                            <TextView
-                                android:id="@+id/clip_offer_text"
-                                android:layout_width="0dp"
-                                android:layout_height="match_parent"
-                                android:layout_weight="1"
-                                android:background="?android:attr/selectableItemBackground"
-                                android:ellipsize="end"
-                                android:gravity="center_vertical"
-                                android:paddingStart="16dp"
-                                android:paddingEnd="8dp"
-                                android:singleLine="true"
-                                android:textSize="16sp" />
-
-                            <ImageButton
-                                android:id="@+id/clip_offer_close"
-                                android:layout_width="48dp"
-                                android:layout_height="match_parent"
-                                android:background="?android:attr/selectableItemBackgroundBorderless"
-                                android:contentDescription="@string/clip_offer_close"
-                                android:src="@drawable/ic_close" />
-                        </LinearLayout>
-                    </app.msime.android.keyboard.TopStripFrame>
-                </app.msime.android.keyboard.TopArea>
+                        <ImageButton
+                            android:id="@+id/clip_offer_close"
+                            android:layout_width="48dp"
+                            android:layout_height="match_parent"
+                            android:background="?android:attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/clip_offer_close"
+                            android:src="@drawable/ic_close" />
+                    </LinearLayout>
+                </app.msime.android.keyboard.TopStripFrame>
 
                 <FrameLayout
                     android:id="@+id/content_area"

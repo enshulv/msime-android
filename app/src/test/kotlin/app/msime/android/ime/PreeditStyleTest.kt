@@ -16,7 +16,7 @@ class PreeditStyleTest {
     private val settings = SettingsStore(FakeContext())
 
     private fun shown(mode: Int = MsimeEngine.MODE_CHINESE) =
-        PreeditStyle.read(settings).let { it.inline(mode, "nihao", "ni hao") to it.label(mode, "ni hao") }
+        PreeditStyle.read(settings).let { it.inline(mode, "nihao", "ni hao") to it.label(mode, "nihao", "ni hao") }
 
     @Test
     fun syllablesAreShownSeparatedByAnApostropheAndPickedWordsStayApart() {
@@ -39,12 +39,14 @@ class PreeditStyleTest {
         assertEquals("" to null, shown())
         settings.setString("appearance.field_preedit_style", "pinyin")
         assertEquals("ni hao" to null, shown())
+        settings.setString("appearance.candidate_window_preedit_style", "raw")
+        assertEquals("ni hao" to "nihao", shown())
     }
 
     @Test
     fun unknownValuesReadAsTheDefault() {
         settings.setString("appearance.field_preedit_style", "nope")
-        settings.setString("appearance.candidate_window_preedit_style", "raw")
+        settings.setString("appearance.candidate_window_preedit_style", "nope")
         assertEquals("ni hao" to "ni hao", shown())
     }
 
@@ -103,7 +105,8 @@ class PreeditStyleTest {
         assertEquals(
             "iPhone" to "ni hao",
             PreeditStyle.read(settings).let {
-                it.inline(MsimeEngine.MODE_ENGLISH, "iphone", "iPhone") to it.label(MsimeEngine.MODE_ENGLISH, "ni hao")
+                it.inline(MsimeEngine.MODE_ENGLISH, "iphone", "iPhone") to
+                    it.label(MsimeEngine.MODE_ENGLISH, "nihao", "ni hao")
             }
         )
     }
