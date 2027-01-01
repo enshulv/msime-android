@@ -737,7 +737,7 @@ class KeyboardView : View {
 
     private fun drawFace(canvas: Canvas, key: KeyboardLayouts.Key, drawRect: RectF) {
         val pressed = key === pressedKey ||
-            (key.action == KeyAction.Shift && shiftActive && !spelling.separates) ||
+            (key.action == KeyAction.Shift && shiftActive) ||
             (key.action == KeyAction.SymbolLock && symbolsLocked)
         val radius = keyRadiusPx
         val bgColor = faceColour(key, pressed)
@@ -794,7 +794,7 @@ class KeyboardView : View {
             canvas,
             key,
             drawRect,
-            shiftActive && !spelling.separates,
+            shiftActive,
             marksBesideLanguage(),
             held = !layout.bubbles && key === pressedKey
         )
@@ -812,7 +812,7 @@ class KeyboardView : View {
             colorText
         }
 
-        if ("shift" == key.icon && spelling.separates) {
+        if ("shift" == key.icon && spelling.separates && !shiftActive) {
             drawCentred(canvas, separatorFace(), drawRect, functionText, 16f)
             return
         }
@@ -1143,7 +1143,7 @@ class KeyboardView : View {
                 null
             },
             longClickName = if (talks) context.getString(R.string.voice_mic) else null,
-            selected = (key.action == KeyAction.Shift && shiftActive && !spelling.separates) ||
+            selected = (key.action == KeyAction.Shift && shiftActive) ||
                 (key.action == KeyAction.SymbolLock && symbolsLocked),
             actions = if (key.action == KeyAction.Delete) {
                 deleteActions()
@@ -1179,7 +1179,7 @@ class KeyboardView : View {
     }
 
     private fun spokenShift(): Int = when {
-        spelling.separates -> R.string.key_spoken_separator
+        spelling.separates && !shiftActive -> R.string.key_spoken_separator
         !shiftActive -> R.string.key_spoken_shift
         shiftLocked -> R.string.key_spoken_shift_locked
         else -> R.string.key_spoken_shift_once
@@ -1222,8 +1222,8 @@ class KeyboardView : View {
 
     private fun shownEnter(): String = if (spelling.confirms) "enter" else enterIcon
 
-    private fun acting(key: KeyboardLayouts.Key): KeyboardLayouts.Key =
-        if (key.action == KeyAction.Shift && spelling.separates) separatorKey else key
+    private fun acting(key: KeyboardLayouts.Key, gesture: Int = KeyboardLayouts.ACTION_TAP): KeyboardLayouts.Key =
+        if (key.action == KeyAction.Shift && spelling.separates && gesture != symbolSwipe()) separatorKey else key
 
     private fun shownWord(): Int? = enterWord.takeUnless { spelling.confirms }
 
@@ -1693,7 +1693,9 @@ class KeyboardView : View {
         if (swiped && key.action == KeyAction.Space) return
         if (!brushed && swiped && swipe != -1 && !(interrupted && key.action is KeyAction.Letter)) {
             val factory = SwipeSymbols.symbolFor(key, swipe, symbolSwipe())
-            if (factory == null || !typeSwipeSymbol(listener, key, swipe, factory)) listener.onKey(acting(key), swipe)
+            if (factory == null || !typeSwipeSymbol(listener, key, swipe, factory)) {
+                listener.onKey(acting(key, swipe), swipe)
+            }
         } else {
             landing?.let(listener::onLanding)
             listener.onKey(acting(key), KeyboardLayouts.ACTION_TAP)
