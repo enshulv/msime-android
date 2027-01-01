@@ -19,5 +19,12 @@ class TopRowHeightTest {
     }
 
     @Test
+    fun aRowWithNotesUnderTheCandidatesIsEightTaller() {
+        assertEquals(60, TopRowHeight.pixels(100, 800, 1f, noted = true))
+        assertEquals(44, TopRowHeight.pixels(100, 800, 1f, sideways = true, noted = true))
+        assertEquals(86, TopRowHeight.pixels(150, 800, 1f, noted = true))
+    }
+
+    @Test
     fun theAdditionNeverExceedsSeventeenPercentOfTheWindow() = assertEquals(86, TopRowHeight.pixels(200, 200, 1f))
 }
