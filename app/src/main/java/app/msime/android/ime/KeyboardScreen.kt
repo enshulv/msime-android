@@ -295,7 +295,7 @@ class KeyboardScreen(
         update()
     }
 
-    val picker = LanguagePicker(service) { root?.windowToken }
+    val picker = KeyboardPicker(service, service::switchInputMethod) { root?.windowToken }
 
     fun openSurface(surface: Surface) {
         panels.show(surface)

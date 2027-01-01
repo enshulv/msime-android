@@ -59,7 +59,6 @@ import java.util.concurrent.ConcurrentLinkedQueue
 import org.robolectric.Robolectric
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
-import org.robolectric.shadows.ShadowDialog
 
 val application: Context get() = RuntimeEnvironment.getApplication()
 
@@ -284,12 +283,12 @@ class ServiceHarness(
         host.setContentView(rootView)
     }
 
+    fun choose(label: String) =
+        views(overlay).filterIsInstance<TextView>().first { it.text.toString() == label }.performClick()
+
     fun pickLanguage(name: String) {
-        attach()
         press(KeyAction.Language, KeyboardLayouts.ACTION_LONG_PRESS)
-        val row = views(ShadowDialog.getLatestDialog().window!!.decorView).filterIsInstance<TextView>()
-            .first { it.text.toString() == name }
-        generateSequence<View>(row) { it.parent as? View }.first { it.hasOnClickListeners() }.performClick()
+        choose(name)
     }
 
     val committed: List<String>

@@ -485,8 +485,14 @@ source = "本项目界面在 Android 模拟器上的截图，仅用于界面对�
 license = "GPL-3.0-only"
 
 [[asset]]
+path = "docs/features/images/bottom-row.png"
+sha256 = "67ca95fd083265ea9c86eee0b245fd157399e8bfa49d4cc04c61c9a07e5e374f"
+source = "本项目界面在 Android 模拟器上的截图，仅用于界面对照"
+license = "GPL-3.0-only"
+
+[[asset]]
 path = "docs/features/images/language-card.png"
-sha256 = "94c960b9bdce1f0bb8e94f5449384a48327f2c1aa0e38f8d0c70de2e06955caa"
+sha256 = "31ce15d8131347862054c8032f5c828ef03115c768f3cbeefc2bb323f14280df"
 source = "本项目界面在 Android 模拟器上的截图，仅用于界面对照"
 license = "GPL-3.0-only"
 

@@ -11,6 +11,9 @@
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <queries>
+        <intent>
+            <action android:name="android.view.InputMethod" />
+        </intent>
         <package android:name="app.msime.android.pinyin" />
         <package android:name="app.msime.android.wubi" />
         <package android:name="app.msime.android.japanese" />
