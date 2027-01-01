@@ -269,8 +269,7 @@ class EngineLoadFailureTest {
 
     @Test
     fun aRetryThatEndsWhileJapaneseIsBeingComposedKeepsIt() = aRetryKeepsTheComposition({
-        press(KeyAction.Language, KeyboardLayouts.ACTION_LONG_PRESS)
-        choose("日文")
+        pickLanguage("日文")
     }) { type("ka") }
 
     @Test

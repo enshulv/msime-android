@@ -415,7 +415,7 @@ JIS 方案只显示假名，两个样式设置对它无效。已选部分显示�
 ### 语言切换
 
 - 语言键按 `language_switch_target` 切换。`follow`：默认语言与英文互切。`chinese_japanese`：中文与日文互切，当前是英文时先进中文。
-- 长按语言键弹出「中文 / 日文 / 英文」菜单。
+- 长按语言键在屏幕正中弹出「切换输入法」，规则见 [toolbar-and-keyboard.md](toolbar-and-keyboard.md)〈切换输入法的弹框〉。
 - 外接键盘的 `Ctrl+Shift+R`（开启时）在中文与日文间切换。
 - 语言键标签显示 中、日、En。
 - 切换时组合按离开输入框处理：[punctuation.md](punctuation.md)〈离开输入框时的拼写〉。

@@ -280,6 +280,8 @@ class KeyboardScreen(
         update()
     }
 
+    val picker = LanguagePicker(service) { root?.windowToken }
+
     fun openSurface(surface: Surface) {
         panels.show(surface)
         render()
@@ -317,6 +319,7 @@ class KeyboardScreen(
         panels.show(Surface.Keyboard)
         render()
         popup?.dismissAll()
+        picker.dismiss()
     }
 
     fun expand() {

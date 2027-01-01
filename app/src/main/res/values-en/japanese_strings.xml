@@ -4,6 +4,7 @@
     <string name="language_chinese">Chinese</string>
     <string name="language_japanese">Japanese</string>
     <string name="language_english">English</string>
-    <string name="language_other_keyboard">Switch keyboard</string>
+    <string name="language_picker_title">Change keyboard</string>
+    <string name="language_other_keyboard">Other keyboards</string>
     <string name="japanese_symbol_page">Japanese</string>
 </resources>

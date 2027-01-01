@@ -161,8 +161,7 @@ class LeavingCompositionTest {
     fun theLanguageMenuLeavesTheTypedEnglishLettersInTheField() {
         val harness = ServiceHarness()
         harness.composeEnglish()
-        harness.press(KeyAction.Language, KeyboardLayouts.ACTION_LONG_PRESS)
-        harness.choose(application.getString(R.string.language_chinese))
+        harness.pickLanguage(application.getString(R.string.language_chinese))
         harness.assertLeftEnglishWith("ok")
     }
 
