@@ -144,8 +144,8 @@ class KeyPopup(private val overlay: PopupLayer) {
         cancelling = false
         present(
             keyRectInOverlay,
-            up = if (clear) "$UP_ARROW ${ctx.getString(R.string.clear_by_sliding)}" else null,
-            down = if (undo) "$DOWN_ARROW ${ctx.getString(R.string.undo_by_sliding)}" else null,
+            up = if (clear) ctx.getString(R.string.clear_by_sliding) else null,
+            down = if (undo) ctx.getString(R.string.undo_by_sliding) else null,
             widthOfKeys = 2
         )
     }
@@ -597,7 +597,6 @@ class KeyPopup(private val overlay: PopupLayer) {
         const val CLEAR_HEIGHT_DP = 44f
         const val FINGER_REACH_DP = 24f
         const val UP_ARROW = "↑"
-        const val DOWN_ARROW = "↓"
         const val CLEAR_ARMED_COLOR = 0xFFC62828.toInt()
         const val OUTSIDE_CANCEL = -2
         const val RING_COLOR = 0x14000000
