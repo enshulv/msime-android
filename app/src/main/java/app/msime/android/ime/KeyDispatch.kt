@@ -38,6 +38,7 @@ class KeyDispatch(
 ) : KeyboardView.Listener,
     CandidateView.Listener,
     ExpandedCandidateView.Listener {
+    private val menus = KeyMenus({ screen.popup }, { screen.keyboard })
     private val hints by lazy { HomeHints(service) }
 
     private var holdingSpace = false
@@ -294,11 +295,17 @@ class KeyDispatch(
         screen.update()
     }
 
+    private fun languageMenu() = languageMenu(
+        service,
+        { if (it != languages.mode) toggleLanguage { languages.choose(it) } },
+        screen.picker::show
+    )
+
     private fun holdFunction(key: KeyboardLayouts.Key): (() -> Unit)? = when (val pressed = key.action) {
         KeyAction.Space -> features::holdSpace
         KeyAction.Punctuation('.') -> ({})
         KeyAction.Enter -> ({ screen.openPanel(PanelTab.EMOJI) })
-        KeyAction.Language -> ({ screen.picker.show(languages.mode) { toggleLanguage { languages.choose(it) } } })
+        KeyAction.Language -> ({ menus.languages(languageMenu()) })
         KeyAction.Digit('1') -> ({ screen.openPanel(PanelTab.SYMBOL) })
         is KeyAction.Letter -> ({ input.literal(pressed.char.toString().uppercase(Locale.getDefault())) })
         KeyAction.Delete, KeyAction.Retype -> ({})
