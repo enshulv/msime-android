@@ -106,6 +106,8 @@ class SettingPagesTest {
     @Test
     fun theGroupsKeepTheirOrderAndEachNameHeadsOneOfThem() {
         everySettingApplies()
+        SettingsStore(app).setString(SettingKeys.VoiceInputAsrProvider.STORAGE, "doubao")
+        SettingsStore(app).setString(SettingKeys.TranslationProvider.STORAGE, "tencent")
         val expected = mapOf(
             SettingPage.LANGUAGE to listOf("打字方案", "打字习惯", "日语", "五笔", "标点与空格", "辅助码", "九宫格"),
             SettingPage.CANDIDATES to
@@ -113,7 +115,7 @@ class SettingPagesTest {
             SettingPage.KEYBOARD to listOf("键盘", "按键反馈", "按键与手势", "手写"),
             SettingPage.APPEARANCE to listOf("大小与间距", "主题", "文字", "按键", "候选条", "字体"),
             SettingPage.VOICE to
-                listOf("语音输入", "润色", "录音", "识别接口", "豆包", "润色细节"),
+                listOf("语音输入", "服务密钥", "润色", "录音", "识别接口", "豆包", "润色细节"),
             SettingPage.ONLINE to listOf("联网候选", "候选翻译", "翻译密钥", "翻译", "AI 联想", "网络与密钥"),
             SettingPage.DATA to listOf("词库与备份", "隐私", "剪贴板与扩展"),
             SettingPage.HARDWARE to listOf("常用按键", "选字与翻页", "快捷键")
@@ -157,13 +159,17 @@ class SettingPagesTest {
     }
 
     @Test
-    fun theTranslationServiceAndItsKeysAreListedWhileTranslationIsOff() {
+    fun onlyTheKeysOfTheChosenTranslationServicesAreListed() {
+        SettingsStore(app).setBool(SettingKeys.GeneralCandidateTranslations.STORAGE, true)
+        SettingsStore(app).setString(SettingKeys.TranslationProvider.STORAGE, "tencent")
+        SettingsStore(app).setString(SettingKeys.TranslationEnglishProvider.STORAGE, "niutrans")
         val screen = open(SettingPage.ONLINE)
 
         assertTrue(screen.usable(SettingKeys.TranslationProvider.KEY))
         assertTrue(screen.usable(SecretKeys.TencentTmtSecretId.KEY))
         assertTrue(screen.usable(SecretKeys.NiutransApikey.KEY))
-        assertTrue(screen.usable(SecretKeys.AliyunMtSecretKey.KEY))
+        assertFalse(SecretKeys.AliyunMtSecretKey.KEY in screen.rows())
+        assertFalse(SettingKeys.CustomTranslationEndpoint.KEY in screen.rows())
         assertTrue("AI 服务商与密钥" in screen.texts())
     }
 
@@ -274,8 +280,13 @@ class SettingPagesTest {
             it.key == SettingKeys.HelpcodeShowQpHelpcodeInCandidateWindow.KEY
         }
 
-        val elsewhere = Prerequisites(app).of(shown.copy(page = SettingPage.KEYBOARD))
+        val paging = SettingCatalog.entries.single { it.key == SettingKeys.HelpcodePagingHelpcodeBrackets.KEY }
+        SettingsStore(app).setBool(SettingKeys.HelpcodeQuanpinHelpcode.STORAGE, true)
 
-        assertEquals("打开「打字」页的「全拼辅助码」后可用", elsewhere.message)
+        val elsewhere = Prerequisites(app).of(paging)
+
+        assertEquals("打开「快捷键」页的「方括号翻页」后可用", elsewhere.message)
+        SettingsStore(app).setBool(SettingKeys.HelpcodeQuanpinHelpcode.STORAGE, false)
+        assertEquals("打开「全拼辅助码」后可用", Prerequisites(app).of(shown).message)
     }
 }

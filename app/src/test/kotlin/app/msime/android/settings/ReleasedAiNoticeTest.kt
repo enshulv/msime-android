@@ -1,6 +1,7 @@
 package app.msime.android.settings
 
 import app.msime.android.R
+import app.msime.android.settings.ui.DesignPages
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -14,7 +15,7 @@ class ReleasedAiNoticeTest {
     private fun assertPointsAtWhereToTurnItOn() {
         val resources = RuntimeEnvironment.getApplication().resources
         val notice = resources.getString(R.string.released_data_ai)
-        val page = resources.getStringArray(R.array.setting_pages)[SettingPage.ONLINE.ordinal]
+        val page = resources.getString(checkNotNull(DesignPages.pageOfKey(SettingKeys.AiAssistantEnabled.KEY)).titleRes)
         val switch = LocalizedCatalog.entries(RuntimeEnvironment.getApplication())
             .first { it.key == SettingKeys.AiAssistantEnabled.KEY }
             .title

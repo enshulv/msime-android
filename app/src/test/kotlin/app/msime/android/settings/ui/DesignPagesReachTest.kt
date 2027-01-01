@@ -36,6 +36,10 @@ private val TYPO_CHIPS = mapOf(
     SettingKeys.QuanpinAutocorrectInsertion.KEY to R.string.design_typo_insertion
 )
 
+private val MODE_ROWS = HelpcodeRows.shuangpin.filterIsInstance<ModeRow>()
+    .flatMap { row -> row.keys.map { it to row.keys.first() } }
+    .toMap()
+
 private val DRAWN_AS_THEIR_CHOICES = setOf(
     SettingKeys.InputMode.KEY,
     SettingKeys.InputSchema.KEY,
@@ -73,7 +77,7 @@ class DesignPagesReachTest {
 
     private fun Drawn.shows(entry: SettingEntry): Boolean {
         TYPO_CHIPS[entry.key]?.let { return app.getString(it) in texts }
-        if (entry.key !in DRAWN_AS_THEIR_CHOICES) return entry.key in tags
+        if (entry.key !in DRAWN_AS_THEIR_CHOICES) return (MODE_ROWS[entry.key] ?: entry.key) in tags
         val labels = when (val control = entry.control) {
             is SettingControl.Choice -> control.labels
             is SettingControl.Flags -> control.labels

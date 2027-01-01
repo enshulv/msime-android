@@ -1,6 +1,5 @@
 package app.msime.android.home
 
-import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
@@ -20,7 +19,6 @@ import app.msime.android.packs.UnreadablePack
 import app.msime.android.settings.CustomSchemeChoice
 import app.msime.android.settings.HelpcodeUse
 import app.msime.android.settings.SettingKeys
-import app.msime.android.settings.SettingPage
 import app.msime.android.settings.SettingsActivity
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.pageToast
@@ -132,11 +130,7 @@ class PacksActivity : AppCompatActivity() {
     }
 
     private fun chooseSound() {
-        startActivity(
-            Intent(this, SettingsActivity::class.java)
-                .putExtra(SettingsActivity.EXTRA_PAGE, SettingPage.KEYBOARD.name)
-                .putExtra(SettingsActivity.EXTRA_ANCHOR, SettingKeys.AndroidSoundMode.KEY)
-        )
+        startActivity(SettingsActivity.open(this, SettingKeys.AndroidSoundMode.KEY))
     }
 
     private fun use(pack: Pack, use: HelpcodeUse) {

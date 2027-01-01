@@ -4,6 +4,9 @@
  */
 package app.msime.android.home
 
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
 import app.msime.android.R
 import app.msime.android.core.MsimeEngine
 import app.msime.android.engine.Departure
@@ -32,6 +35,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN")
@@ -125,10 +129,18 @@ class OptionalResourcesScreenTest {
         installedFile().writeBytes(flipped(model))
 
         val page = page()
+        val name = page.getString(R.string.resource_language_model)
+        fun described(view: View): Sequence<View> = sequence {
+            yield(view)
+            if (view is ViewGroup) for (i in 0 until view.childCount) yieldAll(described(view.getChildAt(i)))
+        }
 
-        val offered = listOf("重新下载", "从文件导入", "删除")
         assertEquals(true, page.says("不可用"))
-        assertEquals(offered, offered.filter(page.screen()::contains))
+        assertEquals(1, described(page.window.decorView).count { it.contentDescription == "重新下载 $name" })
+        page.tap(name)
+        val sheet = ShadowDialog.getLatestDialog().window!!.decorView
+        val offered = described(sheet).filterIsInstance<Button>().filter { it.isShown }.map { "${it.text}" }.toList()
+        assertEquals(listOf("重新下载", "从文件导入", "查看许可", "删除"), offered)
     }
 
     @Test

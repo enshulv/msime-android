@@ -37,9 +37,9 @@ private val CHAT = listOf(
     "3 人",
     "今天 9:32",
     "苏小凡Channel",
-    "水杉红了，周六去林大走走？",
-    "杉杉",
-    "九点新庄站集合怎么样"
+    "水杉红了，周六去水杉园走走？",
+    "拉面",
+    "九点广华站集合怎么样"
 )
 
 @RunWith(RobolectricTestRunner::class)
@@ -255,7 +255,7 @@ class HomePagesTest {
     }
 
     @Test
-    fun theFirstReadyVisitPutsTheCursorInTheFieldAndAsksForTheKeyboard() {
+    fun everyVisitPutsTheCursorInTheFieldAndAsksForTheKeyboardOnce() {
         selectThisKeyboard()
         val first = start()
         first.windowFocusChanged(true)
@@ -266,17 +266,20 @@ class HomePagesTest {
 
         app.getSystemService(InputMethodManager::class.java)
             .hideSoftInputFromWindow(first.get().test().windowToken, 0)
+        first.leaveAndReturn()
+        assertFalse("a keyboard put away stays away", first.get().keyboardRequested())
+
         first.pause().stop().destroy()
         val second = start()
         second.windowFocusChanged(true)
         ShadowLooper.idleMainLooper()
 
-        assertFalse(second.get().test().isFocused)
-        assertFalse(second.get().keyboardRequested())
+        assertTrue(second.get().test().isFocused)
+        assertTrue(second.get().keyboardRequested())
     }
 
     @Test
-    fun aVisitBeforeTheKeyboardIsReadyDoesNotSpendTheFirstOne() {
+    fun aVisitThatStartsBeforeTheKeyboardIsReadyAsksOnceItIs() {
         enableThisKeyboard()
         val controller = start()
         assertFalse(controller.get().keyboardRequested())

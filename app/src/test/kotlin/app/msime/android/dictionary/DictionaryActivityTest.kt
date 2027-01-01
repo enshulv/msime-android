@@ -72,6 +72,16 @@ class DictionaryActivityTest {
         assertTrue(shown.toString(), shown.none { it.startsWith(opening) })
     }
 
+    @Test
+    fun aListWithNothingInItLeavesNoBlankCard() {
+        val activity = Robolectric.buildActivity(DictionaryActivity::class.java).setup().visible().get()
+        idle()
+        val list = views(activity.findViewById(android.R.id.content)).filterIsInstance<ListView>().first()
+
+        assertEquals(0, list.adapter.count)
+        assertEquals(View.GONE, list.visibility)
+    }
+
     private fun <T> phrases(action: (DictionaryRepository) -> T): T = MsimeEngine().use {
         BundledDictionaries.open(it, RuntimeEnvironment.getApplication())
         action(DictionaryRepository(it))

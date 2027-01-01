@@ -12,7 +12,6 @@ import app.msime.android.R
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.panels.ToolbarView
 import app.msime.android.settings.SettingKeys
-import app.msime.android.settings.SettingPage
 import app.msime.android.settings.SettingsActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -65,7 +64,7 @@ class VoiceServiceTest {
 
         val opened = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
         assertEquals(SettingsActivity::class.java.name, opened.component?.className)
-        assertEquals(SettingPage.VOICE.name, opened.getStringExtra(SettingsActivity.EXTRA_PAGE))
+        assertEquals("voice", opened.getStringExtra(SettingsActivity.EXTRA_DESIGN_PAGE))
         assertNull(shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity)
         assertNull(settingsPreferences().all[SettingKeys.VoiceInputVoiceInput.STORAGE])
     }

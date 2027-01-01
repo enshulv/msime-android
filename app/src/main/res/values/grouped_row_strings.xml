@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="helpcode_row_tail">末尾辅助码</string>
+    <string name="helpcode_row_mid">句中辅助码</string>
+    <string name="helpcode_mode_off">关</string>
+    <string name="helpcode_mode_led">引导键式</string>
+    <string name="helpcode_mode_attached">直接紧跟式</string>
+    <string name="helpcode_tail_led_hint">打完整串拼音，按引导键，再敲一到两位辅助码</string>
+    <string name="helpcode_tail_attached_hint">打完整串拼音，接着敲一位；要敲两位，其中一位用大写</string>
+    <string name="helpcode_tail_overridden_hint">句中正用直接紧跟式，末尾的字也由它处理；在这里选一种会改回句中「关」</string>
+    <string name="helpcode_mid_led_hint">打到哪个字，就在那个音节后按引导键再敲辅助码</string>
+    <string name="helpcode_mid_attached_hint">每个音节后直接敲辅助码，末尾辅助码由它接管</string>
+    <string name="helpcode_row_tail_keys">末尾引导键</string>
+    <string name="helpcode_row_mid_keys">句中引导键</string>
+    <string name="helpcode_row_ending">两位辅助码的结束方式</string>
+    <string name="helpcode_key_semicolon">; 分号</string>
+    <string name="helpcode_key_backtick">` 反引号</string>
+    <string name="helpcode_key_uppercase">A 大写字母</string>
+    <string name="helpcode_key_slash">/ 斜杠</string>
+    <string name="helpcode_key_second_uppercase">第二位大写</string>
+    <string name="helpcode_row_paging">翻页后接着敲的字母当作辅助码</string>
+    <string name="helpcode_paging_blocked">灰着的键现在不翻页，在「快捷键」页打开后可用</string>
+    <string name="helpcode_row_scheme">方案</string>
+    <string name="shortcut_row_language">中英文切换</string>
+    <string name="shortcut_row_voice">语音输入</string>
+    <string name="shortcut_row_paging">翻页方式</string>
+    <string name="shortcut_row_second_third">二三候选</string>
+    <string name="input_row_enumeration_comma">顿号</string>
+    <string name="keys_minus_equal">- / =</string>
+    <string name="keys_comma_period">, / .</string>
+    <string name="keys_brackets">[ / ]</string>
+    <string name="keys_tab">Shift+Tab / Tab</string>
+    <string name="keys_page_up_down">PageUp / PageDown</string>
+    <string name="keys_shift">Shift</string>
+    <string name="keys_ctrl">Ctrl</string>
+    <string name="keys_ctrl_alt_space">Ctrl + Alt + Space</string>
+    <string name="keys_right_alt">右 Alt</string>
+    <string name="keys_ctrl_f9">Ctrl + F9</string>
+    <string name="keys_ctrl_meta">Ctrl + Meta</string>
+    <string name="keys_right_ctrl_right_alt">右 Ctrl + 右 Alt</string>
+    <string name="keys_semicolon_quote">; 与 \'</string>
+    <string name="keys_both_shift">左 / 右 Shift</string>
+    <string name="keys_both_ctrl">左 / 右 Ctrl</string>
+    <string name="keys_backslash">\\ 反斜杠</string>
+    <string name="keys_slash">/ 斜杠</string>
+</resources>

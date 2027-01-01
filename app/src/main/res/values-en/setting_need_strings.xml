@@ -32,10 +32,16 @@
     <string name="need_english_target">Available while %1$s is English</string>
     <string name="need_deepseek">Only DeepSeek uses this, and the current polishing address is not DeepSeek’s</string>
     <string name="need_upload_provider">Only cloud providers that upload the whole recording use this. Choose one in %1$s</string>
-    <string name="need_neural_model">Needs the neural model. Download it in Settings, under Dictionaries and models on the Dictionaries &amp; data page</string>
+    <string name="need_neural_model">Needs the neural model. Download it under Dictionaries and models</string>
     <string name="need_haptics">Nothing vibrates while %1$s is Off. Available once it is not</string>
     <string name="need_wubi_mixed">With %1$s off the fifth code always commits. Available once it is on</string>
     <string name="note_skin_one_side">One of the light and dark keyboards uses a custom skin. This only affects the one with a built-in theme</string>
     <string name="need_any_helpcode">Available once %1$s, %2$s or %3$s is on</string>
     <string name="need_voice_provider">Needed when this service is chosen in %1$s</string>
+    <string name="need_translation_provider">Needed when %1$s or %2$s uses this service</string>
+    <string name="need_prompt_slot">Used when %1$s points to this slot</string>
+    <string name="need_legacy_auth">Needed when %1$s is the legacy App ID</string>
+    <string name="need_ai_in_use">Available once %1$s is on or translation uses the AI service</string>
+    <string name="need_cloud_provider">Used when %1$s is a cloud service</string>
+    <string name="need_local_provider">Used when %1$s is on-device</string>
 </resources>

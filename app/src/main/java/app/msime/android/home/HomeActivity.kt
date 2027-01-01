@@ -19,7 +19,9 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.view.children
 import app.msime.android.R
 import app.msime.android.settings.HomeHints
 import app.msime.android.settings.ui.RestylingActivity
@@ -30,12 +32,14 @@ import com.google.android.material.appbar.MaterialToolbar
 import kotlin.math.roundToInt
 
 private const val STATE_AWAITING_ENABLE = "awaiting_enable"
+private const val STATE_GREETED = "greeted"
 
 class HomeActivity : RestylingActivity() {
     private lateinit var notices: LinearLayout
     private lateinit var legacy: LinearLayout
     private lateinit var setupLegacy: LinearLayout
     private val hints by lazy { HomeHints(this) }
+    private var greeted = false
     private val display by lazy { TraditionalDisplay(this) }
     private val lookAgain = Runnable { refresh() }
     private var shown: SetupState? = null
@@ -45,6 +49,7 @@ class HomeActivity : RestylingActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_home)
+        greeted = savedInstanceState?.getBoolean(STATE_GREETED) == true
         awaitingEnable = savedInstanceState?.getBoolean(STATE_AWAITING_ENABLE) == true
         notices = findViewById(R.id.home_notices)
         legacy = findViewById(R.id.home_legacy)
@@ -52,6 +57,7 @@ class HomeActivity : RestylingActivity() {
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
         val colors = Design.colors(this)
         if (colors.light) toolbar.logo = LightAvatar(this, colors)
+        toolbar.children.filterIsInstance<TextView>().forEach { it.includeFontPadding = false }
         toolbar.setNavigationIcon(R.drawable.ic_design_arrow_back)
         toolbar.setNavigationOnClickListener { finish() }
         findViewById<Button>(R.id.setup_button).setOnClickListener { advanceSetup() }
@@ -107,6 +113,7 @@ class HomeActivity : RestylingActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(STATE_AWAITING_ENABLE, awaitingEnable)
+        outState.putBoolean(STATE_GREETED, greeted)
     }
 
     override fun onPause() {
@@ -140,9 +147,11 @@ class HomeActivity : RestylingActivity() {
             if (state == SetupState.NOT_ENABLED) R.string.home_enable else R.string.setup_switch
         )
         val colors = Design.colors(this)
-        if (ready) {
-            toolbarVisibility(colors)
-        }
+        if (ready) toolbarVisibility(colors)
+        val page = if (ready) colors.surface else colors.bg
+        findViewById<View>(R.id.home_root).setBackgroundColor(page)
+        window.statusBarColor = page
+        window.navigationBarColor = page
         notices.removeCallbacks(lookAgain)
         notices.removeAllViews()
         if (ready) ReleasedNoticeCard(this, lookAgain).addTo(notices)
@@ -163,7 +172,8 @@ class HomeActivity : RestylingActivity() {
     }
 
     private fun tryOut() {
-        if (!hints.takeFirstTry()) return
+        if (greeted) return
+        greeted = true
         val field = findViewById<EditText>(R.id.test_input)
         field.requestFocus()
         field.post {

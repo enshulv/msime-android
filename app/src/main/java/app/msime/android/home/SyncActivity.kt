@@ -46,14 +46,16 @@ class SyncActivity : DataPage(R.string.sync_title) {
         prompts.addRows(general, listOf(OnlineFeature.SYNC), ::render)
         val chosen = backend
         if (chosen == "off") return
+        section(R.string.sync_section_connection)
         val connection = card()
         if (chosen == "webdav") webDavFields(connection) else s3Fields(connection)
+        action(connection, R.string.sync_test, R.drawable.ic_design_network_wifi) { test() }
         if (address().startsWith("http://", ignoreCase = true)) note(getString(R.string.sync_http_warning))
+        section(R.string.sync_section_snapshots)
+        val snapshots = card()
+        action(snapshots, R.string.sync_upload, R.drawable.ic_design_upload) { upload() }
+        action(snapshots, R.string.sync_devices, R.drawable.ic_design_refresh) { refresh() }
         optionFields(card())
-        val actions = card()
-        action(actions, R.string.sync_test) { test() }
-        action(actions, R.string.sync_upload) { upload() }
-        action(actions, R.string.sync_devices) { refresh() }
         service.lastFailure()?.let {
             val time = DateFormat.getDateTimeInstance().format(Date(it.atMillis))
             val reason = if (it.needsConsent) getString(R.string.consent_needed) else it.reason

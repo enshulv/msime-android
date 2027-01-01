@@ -217,6 +217,18 @@ class DesignComponentsTest {
         )
         assertNull(ShadowDialog.getLatestDialog())
     }
+
+    @Test
+    fun aSegmentedChoiceTellsAScreenReaderWhichOneIsOn() {
+        val choice = DesignSegmented(context)
+        fun selected() = (0 until choice.childCount).map { choice.getChildAt(it).isSelected }
+
+        choice.show(listOf("关", "单码", "双码"), 1) {}
+        assertEquals(listOf(false, true, false), selected())
+
+        choice.select(2)
+        assertEquals(listOf(false, false, true), selected())
+    }
 }
 
 @RunWith(RobolectricTestRunner::class)
@@ -258,7 +270,7 @@ class DesignSystemTest {
             .filterIsInstance<TextView>()
             .map { it.text.toString() }
             .toList()
-        assertTrue(shown.toString(), screen.getString(R.string.design_page_input_summary) in shown)
+        assertTrue(shown.toString(), "全拼 · 调频一次置前" in shown)
         assertTrue(shown.toString(), screen.getString(R.string.settings_group_input) in shown)
         val fab = descendants(screen.findViewById(android.R.id.content))
             .firstOrNull { it.contentDescription?.toString() == screen.getString(R.string.home_try_button) }
@@ -288,7 +300,7 @@ class DesignSystemTest {
             .filterIsInstance<TextView>()
             .map { it.text.toString() }
             .toList()
-        assertTrue(shown.toString(), screen.getString(R.string.design_page_input_summary) in shown)
+        assertTrue(shown.toString(), "全拼 · 调频一次置前" in shown)
     }
 
     @Test

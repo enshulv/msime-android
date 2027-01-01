@@ -27,6 +27,7 @@ import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingNeeds
 import app.msime.android.settings.SettingsStore
 import app.msime.android.theme.Design
+import app.msime.android.theme.DesignKeyCaps
 import app.msime.android.theme.DesignRows
 import app.msime.android.theme.DesignSegmented
 import app.msime.android.theme.FontLibrary
@@ -51,6 +52,7 @@ class SettingRows(
     private val prompts: ConsentPrompts = ConsentPrompts(context),
     private val prerequisites: Prerequisites = Prerequisites(context),
     private val revealed: String? = null,
+    private val neighbours: Set<String> = emptySet(),
     private val refreshed: () -> Unit = {},
     private val preview: (Map<String, Int>) -> Unit = {},
     private val automaticHeight: () -> Int = { 0 },
@@ -63,6 +65,8 @@ class SettingRows(
     private var syncing = false
     private val sliders = mutableListOf<SliderRow>()
     private val segments = mutableListOf<Pair<DesignSegmented, () -> Int>>()
+    private val followers = mutableListOf<() -> Unit>()
+    private val anchors = mutableMapOf<String, View>()
 
     private class Gated(
         val entry: SettingEntry,
@@ -70,10 +74,32 @@ class SettingRows(
         val control: View,
         val reason: TextView,
         val descriptions: Map<View, CharSequence?>
-    )
+    ) {
+        val surfaces: Map<View, Int> = listOf(control, (control as? ViewGroup)?.getChildAt(0)).filterNotNull()
+            .associateWith { it.minimumHeight }
+    }
 
     fun change(entry: SettingEntry, value: Any, after: () -> Unit = {}) {
         write(entry, value, after = after)
+    }
+
+    fun change(changes: List<Pair<SettingEntry, Any>>) {
+        for ((entry, value) in changes) if (stored(entry) != value) write(entry, value)
+    }
+
+    fun stored(entry: SettingEntry): Any = StoredSettings.read(preferences, entry)
+
+    fun state(entry: SettingEntry): Prerequisite = prerequisites.of(entry)
+
+    fun absent(entry: SettingEntry): Boolean {
+        val state = prerequisites.of(entry)
+        return entry.key != revealed && (state.hidden || state.decidedBy(neighbours))
+    }
+
+    fun follow(holder: View, entries: List<SettingEntry>, show: () -> Unit) {
+        entries.forEach { anchors[it.key] = holder }
+        followers.add(show)
+        show()
     }
 
     fun refresh() {
@@ -86,6 +112,7 @@ class SettingRows(
         sliders.forEach(SliderRow::sync)
         segments.forEach { (view, current) -> view.select(current()) }
         gated.forEach(::render)
+        followers.forEach { it() }
         refreshed()
     }
 
@@ -119,6 +146,7 @@ class SettingRows(
         holder.tag = entry.key
         holder.addView(row)
         val reason = caption("")
+        reason.setPadding(reason.paddingLeft, 0, reason.paddingRight, Ui.dp(context, Design.ROW_COLUMN_VERTICAL_DP))
         holder.addView(reason)
         parent.addView(holder)
         val descriptions = targets(row).associateWith { it.contentDescription }
@@ -141,8 +169,7 @@ class SettingRows(
 
     private fun render(row: Gated) {
         val state = prerequisites.of(row.entry)
-        val absent = state.hidden && row.entry.key != revealed
-        row.holder.visibility = if (absent) View.GONE else View.VISIBLE
+        row.holder.visibility = if (absent(row.entry)) View.GONE else View.VISIBLE
         row.control.alpha = if (state.stopped) UNAVAILABLE_ALPHA else 1f
         tree(row.control).forEach { it.isEnabled = !state.stopped }
         val message = state.message
@@ -156,8 +183,10 @@ class SettingRows(
                 description
             }
         }
+        val explained = message.isNotEmpty()
+        row.surfaces.forEach { (view, height) -> view.minimumHeight = if (explained) 0 else height }
         row.reason.text = message
-        row.reason.visibility = if (message.isEmpty()) View.GONE else View.VISIBLE
+        row.reason.visibility = if (explained) View.VISIBLE else View.GONE
     }
 
     private fun stopped(entry: SettingEntry): Boolean = prerequisites.of(entry).stopped
@@ -182,7 +211,7 @@ class SettingRows(
     }
 
     private fun holdingStill(entry: SettingEntry, change: () -> Unit) {
-        val row = gated.firstOrNull { it.entry.key == entry.key }?.holder
+        val row = gated.firstOrNull { it.entry.key == entry.key }?.holder ?: anchors[entry.key]
         val scroll = generateSequence(row?.parent) { it.parent }.filterIsInstance<ScrollView>().firstOrNull()
         if (row == null || scroll == null) return change()
         fun top() = Rect().also { scroll.offsetDescendantRectToMyCoords(row, it) }.top
@@ -409,9 +438,7 @@ class SettingRows(
 
         "color" -> color(entry)
 
-        "chord" -> freeText(entry) {
-            if (it.isBlank()) "" else KeyChord.parse(it.trim())?.text()
-        }
+        "chord" -> chord(entry)
 
         "proxy" -> freeText(entry) {
             if (it.isBlank()) "" else ProxyAddress.parse(it)?.toString()
@@ -421,16 +448,28 @@ class SettingRows(
     }
 
     private fun freeText(entry: SettingEntry, accept: (String) -> String?): View {
-        fun current() = StoredSettings.read(preferences, entry) as String
-        val shown = { current().ifEmpty { context.getString(R.string.not_set) } }
-        return value(entry, shown, R.drawable.ic_design_edit) { refresh ->
-            dialogs.text(entry.title, current()) { typed ->
-                val accepted = accept(typed)
-                if (accepted == null) {
-                    dialogs.message(entry.title, context.getString(R.string.invalid_value))
-                } else {
-                    write(entry, accepted, after = refresh)
-                }
+        val shown = { (stored(entry) as String).ifEmpty { context.getString(R.string.not_set) } }
+        return value(entry, shown, R.drawable.ic_design_edit) { refresh -> edit(entry, refresh, accept) }
+    }
+
+    private fun edit(entry: SettingEntry, refresh: () -> Unit, accept: (String) -> String?) {
+        dialogs.text(entry.title, stored(entry) as String) { typed ->
+            val accepted = accept(typed)
+            if (accepted == null) {
+                dialogs.message(entry.title, context.getString(R.string.invalid_value))
+            } else {
+                write(entry, accepted, after = refresh)
+            }
+        }
+    }
+
+    private fun chord(entry: SettingEntry): View {
+        val caps = DesignKeyCaps(context)
+        val show = { caps.show(KeyChord.caps(stored(entry) as String), context.getString(R.string.not_set)) }
+        show()
+        return Ui.row(context, 0, entry.title, entry.summary, caps) {
+            if (!stopped(entry)) {
+                edit(entry, show) { if (it.isBlank()) "" else KeyChord.parse(it.trim())?.text() }
             }
         }
     }

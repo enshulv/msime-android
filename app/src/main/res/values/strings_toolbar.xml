@@ -42,4 +42,7 @@
     <string name="tool_state_off">已关闭</string>
     <string name="tool_state_left">靠左</string>
     <string name="tool_state_right">靠右</string>
+    <string name="toolbar_move_up">上移</string>
+    <string name="toolbar_move_down">下移</string>
+    <string name="toolbar_remove_named">移除%1$s</string>
 </resources>

@@ -9,8 +9,8 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.format.Formatter
+import android.view.View
 import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import app.msime.android.R
@@ -20,10 +20,10 @@ import app.msime.android.resources.ResourceSpec
 import app.msime.android.resources.ResourceState
 import app.msime.android.resources.optionalResources
 import app.msime.android.settings.pageToast
+import app.msime.android.theme.Design
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
 import app.msime.android.theme.pageContent
-import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.IOException
 import java.util.concurrent.Executors
@@ -46,7 +46,7 @@ class OptionalResourcesActivity : AppCompatActivity() {
 
     private val tick = object : Runnable {
         override fun run() {
-            refreshers.forEach { it() }
+            refreshers.toList().forEach { it() }
             handler.postDelayed(this, REFRESH_MILLIS)
         }
     }
@@ -57,7 +57,9 @@ class OptionalResourcesActivity : AppCompatActivity() {
         importing = savedInstanceState?.getString(IMPORTING)
         store = optionalResources(this)
         val content = pageContent(getString(R.string.resources_title))
-        for (spec in store.catalog.filter { it.offered }) content.addView(card(spec))
+        val offered = store.catalog.filter { it.offered }
+        val grouped = offered.groupBy { ResourceSection.of(it.id) }
+        for (section in ResourceSection.entries) addSection(content, section.titleRes, grouped[section].orEmpty())
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -76,54 +78,79 @@ class OptionalResourcesActivity : AppCompatActivity() {
         handler.removeCallbacks(tick)
     }
 
-    private fun card(spec: ResourceSpec) = Ui.card(this).also { card ->
-        val rows = inner(card)
-        rows.addView(Ui.sectionHeader(this, getString(spec.name)))
-        note(rows, getString(spec.purpose))
-        note(
-            rows,
-            getString(
-                R.string.resources_facts,
-                size(spec.bytes),
-                getString(spec.licence),
-                getString(spec.attribution),
-                source(spec)
-            )
-        )
-        val status = note(rows, "") as TextView
-        val download = button(R.string.resources_download) { confirm(spec) }
-        val cancel = button(R.string.resources_cancel) { store.cancel(spec.id) }
-        val import = button(R.string.resources_import) {
-            importing = spec.id
-            picker.launch(arrayOf("*/*"))
+    private fun addSection(content: LinearLayout, titleRes: Int, specs: List<ResourceSpec>) {
+        if (specs.isEmpty()) return
+        val header = Ui.sectionHeader(this, getString(titleRes))
+        if (content.childCount == 0) {
+            (header.layoutParams as LinearLayout.LayoutParams).topMargin = Ui.dp(this, Design.SECTION_FIRST_TOP_DP)
         }
-        val delete = button(R.string.resources_delete) { confirmDelete(spec) }
-        val licence = button(R.string.resources_licence) { showLicence(spec) }
-        listOf(download, cancel, import, delete, licence).forEach { button ->
-            val params = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-            params.setMargins(0, Ui.dp(this, 4f), 0, Ui.dp(this, 4f))
-            rows.addView(button, params)
-        }
-        refreshers.add {
-            val state = store.state(spec.id)
-            status.text = describe(state)
-            val busy = state is ResourceState.Downloading || state is ResourceState.Unpacking
-            val unavailable = state is ResourceState.Unavailable
-            download.setText(if (unavailable) R.string.resources_download_again else R.string.resources_download)
-            download.visibility = visibleIf(spec.url != null && !busy)
-            cancel.visibility = visibleIf(busy)
-            import.visibility = visibleIf(!busy)
-            delete.visibility = visibleIf(state is ResourceState.Installed || unavailable)
-        }
+        content.addView(header)
+        val card = Ui.card(this)
+        specs.forEach { inner(card).addView(row(it)) }
+        content.addView(card)
     }
 
-    private fun button(label: Int, action: () -> Unit): MaterialButton =
-        Ui.button(this, getString(label), true).also { it.setOnClickListener { action() } }
+    private fun row(spec: ResourceSpec): View {
+        val row = ResourceRow(this, getString(spec.name)) { sheet(spec).show() }
+        refreshers.add {
+            val state = store.state(spec.id)
+            row.show(brief(spec, state), state, mark(spec, state))
+        }
+        return row.view
+    }
 
-    private fun visibleIf(shown: Boolean) = if (shown) android.view.View.VISIBLE else android.view.View.GONE
+    private fun mark(spec: ResourceSpec, state: ResourceState): ResourceRow.Mark? = when (state) {
+        is ResourceState.Downloading, is ResourceState.Unpacking ->
+            ResourceRow.Mark(R.drawable.ic_design_close, R.string.resources_cancel) { store.cancel(spec.id) }
+
+        is ResourceState.Installed -> null
+
+        ResourceState.Unavailable ->
+            ResourceRow.Mark(R.drawable.ic_design_refresh, R.string.resources_download_again) { obtain(spec) }
+
+        ResourceState.Absent ->
+            ResourceRow.Mark(R.drawable.ic_design_download, R.string.resources_download) { obtain(spec) }
+    }
+
+    private fun obtain(spec: ResourceSpec) = if (spec.url == null) pick(spec) else confirm(spec)
+
+    private fun pick(spec: ResourceSpec) {
+        importing = spec.id
+        picker.launch(arrayOf("*/*"))
+    }
+
+    private fun sheet(spec: ResourceSpec): ResourceSheet {
+        val facts = ResourceSheet.Facts(
+            getString(spec.name),
+            getString(spec.purpose),
+            listOf(
+                getString(R.string.resources_size) to size(spec.bytes),
+                getString(R.string.resources_version) to spec.version
+            ),
+            getString(R.string.resources_credit, getString(spec.licence), getString(spec.attribution), source(spec))
+        )
+        val sheet = ResourceSheet(this, facts)
+        sheet.action(R.string.resources_download, true) { confirm(spec) }
+            .shownWhen { spec.url != null && it is ResourceState.Absent }
+        sheet.action(R.string.resources_download_again, true) { confirm(spec) }
+            .shownWhen { spec.url != null && it is ResourceState.Unavailable }
+        sheet.action(R.string.resources_cancel, false) { store.cancel(spec.id) }.shownWhen { it.busy }
+        sheet.action(R.string.resources_import, false) { pick(spec) }.shownWhen { !it.busy }
+        sheet.action(R.string.resources_licence, false) { showLicence(spec) }.shownWhen { true }
+        sheet.action(R.string.resources_delete, false) { confirmDelete(spec) }
+            .shownWhen { it is ResourceState.Installed || it is ResourceState.Unavailable }
+        val refresh = { sheet.show(describe(store.state(spec.id)), store.state(spec.id)) }
+        refresh()
+        refreshers.add(refresh)
+        sheet.closed { refreshers.remove(refresh) }
+        return sheet
+    }
+
+    private fun brief(spec: ResourceSpec, state: ResourceState): String = when (state) {
+        ResourceState.Absent -> "${size(spec.bytes)} · ${getString(spec.purpose)}"
+        is ResourceState.Installed -> getString(R.string.resources_ready, size(state.bytes))
+        else -> describe(state)
+    }
 
     private fun size(bytes: Long) = Formatter.formatFileSize(this, bytes)
 

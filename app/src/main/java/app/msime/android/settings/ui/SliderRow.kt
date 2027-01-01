@@ -195,7 +195,6 @@ class SliderRow(
         name.maxLines = 1
         name.ellipsize = TextUtils.TruncateAt.END
         header.addView(name, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
-        header.addView(value, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
         restore.text = display.text(context.getString(R.string.slider_reset))
         restore.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
         restore.typeface = Ui.medium(context)
@@ -206,12 +205,13 @@ class SliderRow(
         restore.minWidth = 0
         restore.minimumWidth = 0
         restore.minimumHeight = 0
-        restore.setPadding(Ui.dp(context, 8f), 0, 0, 0)
+        restore.setPadding(Ui.dp(context, 8f), 0, Ui.dp(context, 8f), 0)
         restore.setOnClickListener {
             commit(default)
             sync()
         }
         header.addView(restore)
+        header.addView(value, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
         header.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
         return header
     }

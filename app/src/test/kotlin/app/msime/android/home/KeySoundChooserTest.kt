@@ -5,6 +5,8 @@
 package app.msime.android.home
 
 import android.content.Intent
+import android.view.View
+import android.widget.TextView
 import app.msime.android.packs.PackKind
 import app.msime.android.packs.PackStore
 import app.msime.android.packs.manifest
@@ -12,6 +14,7 @@ import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingPage
 import app.msime.android.settings.SettingsActivity
 import app.msime.android.settings.SettingsStore
+import com.google.android.material.chip.Chip
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -69,6 +72,23 @@ class KeySoundChooserTest {
     fun withSoundOnThereIsNothingToSayAboutTurningItOn() {
         soundMode(SettingsStore.FEEDBACK_ENABLED)
         assertTrue(MUTED_NOTE !in keyboardPage().screen())
+    }
+
+    @Test
+    fun theTonesLineUpWithTheOtherRows() {
+        soundMode(SettingsStore.FEEDBACK_ENABLED)
+        val page = keyboardPage()
+        fun left(text: String): Int {
+            val found = ArrayList<View>()
+            page.window.decorView.findViewsWithText(found, text, View.FIND_VIEWS_WITH_TEXT)
+            val spot = IntArray(2)
+            return found.first { it is TextView && it.text.toString() == text }.run {
+                getLocationInWindow(spot)
+                spot[0] + if (this is Chip) 0 else paddingLeft
+            }
+        }
+        assertEquals(left("按键音效"), left("按键音色"))
+        assertEquals(left("按键音效"), left("系统按键音"))
     }
 
     @Test

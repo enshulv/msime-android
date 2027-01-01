@@ -174,6 +174,7 @@ class DesignSegmented @JvmOverloads constructor(context: Context, attrs: Attribu
             val item = getChildAt(index) as TextView
             val checked = index == selected
             val shape = segmentShape(colors, index, checked)
+            item.isSelected = checked
             item.background = Design.ripple(context, pressedTint(colors), null, shape)
             item.setTextColor(if (checked) colors.onPrimary else colors.onSecondaryContainer)
         }
@@ -220,7 +221,8 @@ internal fun designChip(context: Context, label: String, checked: Boolean, onChe
     chip.chipEndPadding = Ui.dp(context, Design.CHIP_PADDING_DP).toFloat()
     chip.textStartPadding = 0f
     chip.textEndPadding = 0f
-    chip.iconStartPadding = Ui.dp(context, 5f).toFloat()
+    chip.iconStartPadding = 0f
+    chip.iconEndPadding = Ui.dp(context, 5f).toFloat()
     chip.chipStrokeWidth = Ui.dp(context, 1f).toFloat()
     chip.chipStrokeColor = ColorStateList(
         arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
@@ -228,7 +230,7 @@ internal fun designChip(context: Context, label: String, checked: Boolean, onChe
     )
     chip.chipBackgroundColor = ColorStateList(
         arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-        intArrayOf(colors.secondaryContainer, Color.TRANSPARENT)
+        intArrayOf(colors.secondaryContainer, colors.card)
     )
     chip.setTextColor(
         ColorStateList(

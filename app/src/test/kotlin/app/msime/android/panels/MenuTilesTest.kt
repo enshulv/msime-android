@@ -35,7 +35,7 @@ class MenuTilesTest {
         val panel = MenuPanel(context)
         panel.setItems(
             List(EVERY_ENTRY) {
-                MenuPanel.Item("完整名字$it", "说明$it", R.drawable.ic_settings, "短名$it") { chosen(it) }
+                MenuPanel.Item("完整名字$it", "说明$it", R.drawable.ic_design_settings, "短名$it") { chosen(it) }
             }
         )
         panel.measure(

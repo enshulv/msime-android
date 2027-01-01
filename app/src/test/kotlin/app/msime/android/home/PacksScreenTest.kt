@@ -110,7 +110,7 @@ class PacksScreenTest {
         activity.tap("按键音效")
 
         val opened = requireNotNull(shadowOf(activity).nextStartedActivity)
-        assertEquals("KEYBOARD", opened.getStringExtra(SettingsActivity.EXTRA_PAGE))
+        assertEquals("appearance", opened.getStringExtra(SettingsActivity.EXTRA_DESIGN_PAGE))
         assertEquals(SettingKeys.AndroidSoundMode.KEY, opened.getStringExtra(SettingsActivity.EXTRA_ANCHOR))
         assertNull(dialog())
     }

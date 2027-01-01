@@ -44,7 +44,7 @@ class StatisticsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         settings = SettingsStore(this)
         store = StatisticsStore(this)
-        val content = pageContent(getString(R.string.statistics_title))
+        val content = pageContent(getString(R.string.design_page_stats))
         val card = Ui.card(this)
         switch = Ui.switchView(this)
         switch.isChecked = enabled()

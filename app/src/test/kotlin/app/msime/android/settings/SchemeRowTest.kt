@@ -73,7 +73,9 @@ class SchemeRowTest {
             .putExtra(SettingsActivity.EXTRA_DESIGN_PAGE, "input")
         val screen = Robolectric.buildActivity(SettingsActivity::class.java, intent).setup().visible().get()
         idle()
-        fun chips() = descendants(screen.window.decorView).filterIsInstance<Chip>().toList()
+        fun chips() = descendants(screen.window.decorView).filterIsInstance<Chip>()
+            .filter { it.tag == null }
+            .toList()
         fun chosen() = chips().filter { it.isChecked }.map { it.text.toString() }
 
         assertEquals(listOf("自定义：mine"), chosen())

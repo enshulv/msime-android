@@ -4,7 +4,14 @@ import app.msime.android.R
 import app.msime.android.settings.SecretKeys
 import app.msime.android.settings.SettingKeys
 
-data class DesignSection(val titleRes: Int?, val keys: List<String>, val extras: List<String> = emptyList())
+data class DesignSection(
+    val titleRes: Int?,
+    val keys: List<String>,
+    val extras: List<String> = emptyList(),
+    val groups: List<RowGroup> = emptyList()
+) {
+    fun groupOf(key: String): RowGroup? = groups.firstOrNull { key in it.keys }
+}
 
 enum class DesignKind { SETTINGS, OPEN, HELP, ABOUT, FEEDBACK }
 
@@ -47,8 +54,12 @@ object DesignPages {
 
     private fun auto(keys: List<String>, extras: List<String> = emptyList()) = DesignSection(null, keys, extras)
 
-    private fun titled(titleRes: Int, keys: List<String>, extras: List<String> = emptyList()) =
-        DesignSection(titleRes, keys, extras)
+    private fun titled(
+        titleRes: Int,
+        keys: List<String>,
+        extras: List<String> = emptyList(),
+        groups: List<RowGroup> = emptyList()
+    ) = DesignSection(titleRes, keys, extras, groups)
 
     private fun extra(titleRes: Int, vararg extras: String) = DesignSection(titleRes, emptyList(), extras.toList())
     private val input =
@@ -111,7 +122,8 @@ object DesignPages {
                             SettingKeys.AndroidFullWidth.KEY,
                             SettingKeys.InputEnumerationCommaSlash.KEY,
                             SettingKeys.InputEnumerationCommaBackslash.KEY
-                        )
+                        ),
+                        groups = listOf(HardwareRows.marks)
                     ),
                     titled(
                         R.string.design_section_smart_punctuation,
@@ -180,7 +192,7 @@ object DesignPages {
     private val helpcode = DesignPage(
         "helpcode",
         R.string.design_page_helpcode,
-        R.drawable.ic_design_keyboard_alt,
+        R.drawable.ic_design_tag,
         R.string.design_page_helpcode_summary,
         DesignKind.SETTINGS,
         sections = listOf(
@@ -188,20 +200,21 @@ object DesignPages {
                 R.string.design_section_helpcode_shuangpin,
                 listOf(
                     SettingKeys.HelpcodeShuangpinHelpcode.KEY,
-                    SettingKeys.HelpcodeShowSpHelpcodeInCandidateWindow.KEY,
                     SettingKeys.HelpcodeShuangpinHelpcodeDirect.KEY,
-                    SettingKeys.HelpcodeShuangpinHelpcodeTriggerUppercase.KEY,
                     SettingKeys.HelpcodeShuangpinHelpcodeTriggerSemicolon.KEY,
                     SettingKeys.HelpcodeShuangpinHelpcodeTriggerBacktick.KEY,
+                    SettingKeys.HelpcodeShuangpinHelpcodeTriggerUppercase.KEY,
                     SettingKeys.HelpcodeShuangpinMidSentenceHelpcode.KEY,
-                    SettingKeys.HelpcodeShuangpinMidSentenceHelpcodeUppercase.KEY,
-                    SettingKeys.HelpcodeShuangpinMidSentenceHelpcodeSemicolon.KEY,
-                    SettingKeys.HelpcodeShuangpinMidSentenceHelpcodeBacktick.KEY,
                     SettingKeys.HelpcodeShuangpinDirectHelpcode.KEY,
+                    SettingKeys.HelpcodeShuangpinMidSentenceHelpcodeBacktick.KEY,
+                    SettingKeys.HelpcodeShuangpinMidSentenceHelpcodeSemicolon.KEY,
+                    SettingKeys.HelpcodeShuangpinMidSentenceHelpcodeUppercase.KEY,
                     SettingKeys.HelpcodeShuangpinDirectHelpcodeSlash.KEY,
                     SettingKeys.HelpcodeShuangpinDirectHelpcodeUppercase.KEY,
-                    SettingKeys.HelpcodeShuangpinDirectHelpcodeEndTrigger.KEY
-                )
+                    SettingKeys.HelpcodeShuangpinDirectHelpcodeEndTrigger.KEY,
+                    SettingKeys.HelpcodeShowSpHelpcodeInCandidateWindow.KEY
+                ),
+                groups = HelpcodeRows.shuangpin
             ),
             titled(
                 R.string.design_section_helpcode_quanpin,
@@ -212,13 +225,8 @@ object DesignPages {
             ),
             titled(
                 R.string.design_section_helpcode_paging,
-                listOf(
-                    SettingKeys.HelpcodePagingHelpcodeBrackets.KEY,
-                    SettingKeys.HelpcodePagingHelpcodeCommaPeriod.KEY,
-                    SettingKeys.HelpcodePagingHelpcodeMinusEqual.KEY,
-                    SettingKeys.HelpcodePagingHelpcodePageUpDown.KEY,
-                    SettingKeys.HelpcodePagingHelpcodeTab.KEY
-                )
+                HelpcodeRows.paging.keys,
+                groups = listOf(HelpcodeRows.paging)
             ),
             extra(R.string.design_section_helpcode_custom, HELPCODE_TABLES)
         )
@@ -286,8 +294,9 @@ object DesignPages {
                         listOf(
                             SettingKeys.GeneralCandidateTranslations.KEY,
                             SettingKeys.TranslationProvider.KEY,
-                            SettingKeys.GeneralCandidateTranslationShowPos.KEY,
+                            SettingKeys.TencentTmtTargetLanguage.KEY,
                             SettingKeys.GeneralCandidateTranslationPhonetics.KEY,
+                            SettingKeys.GeneralCandidateTranslationShowPos.KEY,
                             SettingKeys.GeneralCandidateTranslationSingleSense.KEY
                         )
                     ),
@@ -307,7 +316,6 @@ object DesignPages {
                     titled(
                         R.string.design_section_translation_services,
                         listOf(
-                            SettingKeys.TencentTmtTargetLanguage.KEY,
                             SettingKeys.TencentTmtRegion.KEY,
                             SettingKeys.BilibiliTranslateModel.KEY,
                             SecretKeys.TencentTmtSecretId.KEY,
@@ -358,7 +366,8 @@ object DesignPages {
                             SettingKeys.VoiceInputHotkeyCtrlWin.KEY,
                             SettingKeys.VoiceInputHotkeyRctrlRalt.KEY
                         ),
-                        listOf(VIM_APPS)
+                        listOf(VIM_APPS),
+                        HardwareRows.keys
                     ),
                     titled(
                         R.string.design_section_hardware_select,
@@ -375,7 +384,8 @@ object DesignPages {
                             SettingKeys.InputQuanpinQuoteSelectsThird.KEY,
                             SettingKeys.InputWordToCharacter.KEY,
                             SettingKeys.InputWordToCharacterKeys.KEY
-                        )
+                        ),
+                        groups = HardwareRows.selection
                     )
                 )
         )

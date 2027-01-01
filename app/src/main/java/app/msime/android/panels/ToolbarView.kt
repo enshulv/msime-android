@@ -21,8 +21,7 @@ import kotlin.math.roundToInt
 
 private const val ACTIVE_BLOCK_DP = 36f
 private const val ACTIVE_RADIUS_DP = 10f
-private const val EMOJI_BLOCK_DP = 32f
-private const val SEPARATOR_WIDTH_DP = 1.5f
+private const val SEPARATOR_WIDTH_DP = 2f
 private const val SEPARATOR_HEIGHT_DP = 23f
 
 class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
@@ -40,8 +39,7 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
     private var menu: ImageButton? = null
     private var emoji: ImageButton? = null
     private val activePaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val emojiPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val separatorPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val separatorPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
     private var activeTint: Int? = null
     private var baseTint = 0
     private var stateful = emptyList<Pair<ToolbarTool, ImageButton>>()
@@ -55,7 +53,6 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
     fun show(tools: List<ToolbarTool>, tint: Int, states: ToolStates) {
         val palette = ThemeManager.keyboardPalette(context)
         activePaint.color = ThemeManager.toolbarActiveColor(context)
-        emojiPaint.color = palette.altKeyBackground
         separatorPaint.color = palette.divider
         separatorPaint.strokeWidth = Ui.dp(context, SEPARATOR_WIDTH_DP).toFloat()
         val design = ThemeManager.keyboardSkin(context)
@@ -70,7 +67,7 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         }
         update(states)
         val over = addButton(tint) { listener?.onMenu() }
-        over.setImageResource(R.drawable.ic_material_more_horiz)
+        over.setImageResource(R.drawable.ic_design_more_horiz)
         over.contentDescription = context.getString(R.string.tool_menu)
         menu = over
         listOfNotNull(flagged, pinned).forEach {
@@ -176,20 +173,6 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         val cells = geometry(width)
         val half = Ui.dp(context, ACTIVE_BLOCK_DP) / 2f
         val radius = Ui.dp(context, ACTIVE_RADIUS_DP).toFloat()
-        val emojiHalf = Ui.dp(context, EMOJI_BLOCK_DP) / 2f
-        if (childCount > 0) {
-            val x = cells.center(0)
-            val y = height / 2f
-            canvas.drawRoundRect(
-                x - emojiHalf,
-                y - emojiHalf,
-                x + emojiHalf,
-                y + emojiHalf,
-                emojiHalf,
-                emojiHalf,
-                emojiPaint
-            )
-        }
         for (slot in 1 until childCount) {
             if (!getChildAt(slot).isSelected) continue
             val x = cells.center(slot)
@@ -199,7 +182,7 @@ class ToolbarView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         val leading = childCount - trailingCount()
         if (leading > 0 && leading < childCount) {
             val x = cells.separator()
-            val halfH = Ui.dp(context, SEPARATOR_HEIGHT_DP) / 2f
+            val halfH = (Ui.dp(context, SEPARATOR_HEIGHT_DP) - separatorPaint.strokeWidth) / 2f
             val y = height / 2f
             canvas.drawLine(x, y - halfH, x, y + halfH, separatorPaint)
         }

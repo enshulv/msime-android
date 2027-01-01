@@ -1,6 +1,5 @@
 package app.msime.android.ime
 
-import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -16,7 +15,6 @@ import app.msime.android.home.SubPageActivity
 import app.msime.android.settings.LocalizedCatalog
 import app.msime.android.settings.SettingControl
 import app.msime.android.settings.SettingKeys
-import app.msime.android.settings.SettingPage
 import app.msime.android.settings.SettingsActivity
 import app.msime.android.settings.closeReleasedNotice
 import app.msime.android.settings.pageToast
@@ -111,11 +109,7 @@ class ReleasedDataActivity : SubPageActivity() {
         for (note in phraseNotes(this, upgrade) + translationNotes(this, upgrade)) line(note)
         if (offersPhraseSwitch(this, upgrade)) {
             button(R.string.released_data_phrases_setting) {
-                startActivity(
-                    Intent(this, SettingsActivity::class.java)
-                        .putExtra(SettingsActivity.EXTRA_PAGE, SettingPage.CANDIDATES.name)
-                        .putExtra(SettingsActivity.EXTRA_ANCHOR, SettingKeys.UtilityQuickPhraseCandidates.KEY)
-                )
+                startActivity(SettingsActivity.open(this, SettingKeys.UtilityQuickPhraseCandidates.KEY))
             }
         }
         if (unforsaken.isNotEmpty() || upgrade.skipped() > 0) {

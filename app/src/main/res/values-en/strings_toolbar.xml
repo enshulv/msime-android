@@ -38,4 +38,7 @@
     <string name="tool_state_off">Off</string>
     <string name="tool_state_left">Left</string>
     <string name="tool_state_right">Right</string>
+    <string name="toolbar_move_up">Move up</string>
+    <string name="toolbar_move_down">Move down</string>
+    <string name="toolbar_remove_named">Remove %1$s</string>
 </resources>

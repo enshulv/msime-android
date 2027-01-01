@@ -169,7 +169,7 @@ class LegacyPhraseSwitchTest {
         labelled(screen.window.decorView, said(R.string.released_data_phrases_setting))!!.performClick()
 
         val opened = shadowOf(screen).nextStartedActivity
-        assertEquals("CANDIDATES", opened.getStringExtra(SettingsActivity.EXTRA_PAGE))
+        assertEquals("tools", opened.getStringExtra(SettingsActivity.EXTRA_DESIGN_PAGE))
         assertEquals(SettingKeys.UtilityQuickPhraseCandidates.KEY, opened.getStringExtra(SettingsActivity.EXTRA_ANCHOR))
     }
 

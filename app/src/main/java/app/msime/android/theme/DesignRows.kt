@@ -313,7 +313,6 @@ object DesignRows {
             params.marginStart = Ui.dp(c, 14f)
             row.addView(trailing, params)
         }
-        row.addView(endIcon(c, R.drawable.ic_design_chevron_right))
         return row
     }
 
