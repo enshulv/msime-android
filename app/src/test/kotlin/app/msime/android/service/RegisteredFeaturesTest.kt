@@ -52,7 +52,7 @@ class RegisteredFeaturesTest {
 
     @Test
     fun panelsAreListedInTheOrderTheyWereRegistered() = assertEquals(
-        listOf("HandwritingFeature", "UnifiedPanelController", "ClipboardController"),
+        listOf("HandwritingFeature", "UnifiedPanelController", "PanelSearch", "ClipboardController"),
         inOrder({ panelHost }, "registered")
     )
 

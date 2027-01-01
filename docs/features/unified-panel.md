@@ -1,6 +1,6 @@
 # 统一面板
 
-管辖代码：`app/src/main/java/app/msime/android/panels/UnifiedPanelView.kt`、`app/src/main/java/app/msime/android/ime/UnifiedPanelController.kt`、`app/src/main/java/app/msime/android/clipboard/ClipboardPanel.kt`、`app/src/main/java/app/msime/android/ime/ClipboardController.kt`、`app/src/main/java/app/msime/android/ime/UnifiedPanelSetup.kt`
+管辖代码：`app/src/main/java/app/msime/android/panels/UnifiedPanelView.kt`、`app/src/main/java/app/msime/android/ime/UnifiedPanelController.kt`、`app/src/main/java/app/msime/android/ime/PanelSearch.kt`、`app/src/main/java/app/msime/android/panels/PanelSearchView.kt`、`engine/src/modes/panel_search.cpp`、`app/src/main/java/app/msime/android/clipboard/ClipboardPanel.kt`、`app/src/main/java/app/msime/android/ime/ClipboardController.kt`、`app/src/main/java/app/msime/android/ime/UnifiedPanelSetup.kt`
 
 表情、颜文字、符号和最近使用放在同一个面板里，用标签切换。剪贴板与常用语是另一个独立面板。
 
@@ -15,15 +15,14 @@
 | 颜文字 | 无 | 颜文字表的全部条目，按表内顺序，不重复 |
 | 符号 | 符号分组 | 所选分组的全部符号 |
 
-内容超出一屏时左右滑动翻页。
+内容超出一屏时上下滚动，从第一项排起，换分类回到顶上。最下面露出半行，表示下面还有。手指划动时不选中，滚动中按一下是停住。
 
 两排名字（大类与所选大类的分类）各高 40dp。下面的内容按网格排，竖屏与横屏同一套算法：
 
 | 项目 | 规则 |
 |---|---|
 | 列数 | 每格宽不小于 42dp；竖屏最多 8 列（411dp 宽是 8 列，320dp 是 7 列） |
-| 行数（竖屏） | 只排整行：行高 46dp 能放几行放几行；不足 4 行时把行高压到能放 4 行，行高不低于 34dp，再矮就少排一行 |
-| 行数（横屏） | 行高不小于 42dp |
+| 行高 | 44dp，与键盘高低无关；键盘矮就少露几行 |
 | 一项占几格 | 按内容宽度：表情和短符号一格，颜文字和长符号占多格，超过一整行的缩字，仍放不下时省略 |
 
 最近使用里混在一起的表情、颜文字、符号按同一套排法。
@@ -48,9 +47,34 @@
 | 点表情、颜文字、符号 | 原样上屏，面板不关 |
 | 长按表情、颜文字、符号 | 复制到剪贴板，提示「已复制：」加这一项 |
 | 底部 `ABC` | 回到键盘 |
+| 底部「搜索」 | 在当前大类里搜索，见〈搜索〉。「最近使用」没有这个按钮 |
 | 底部删除 | 作用于编辑框，和键盘上的删除键一样 |
 
 在「最近使用」里点一项，列表当时不重排；下次进入这个标签时它排第一。
+
+### 搜索
+
+只在当前大类（表情、颜文字、符号）里搜，不分下面的小分类。
+
+符号页的底行换成与字母键盘同样的一排键时，「搜索」占逗号键的位置；底行没有逗号键时从空格左边分出一格。底行自己带「字母」键的键盘（`?123` 页、数字九宫格）进来时不换，用面板原来的 `ABC`、锁定、搜索、删除。
+
+| 项目 | 行为 |
+|---|---|
+| 版式 | 键盘留在原处，上面多出一行 48dp 的搜索框：左边返回，中间是输入的内容（空着时写能怎么搜）和清空，右边是当前大类。结果排在候选条的位置 |
+| 键盘 | 26 键字母键盘，不随中文键盘类型变；双拼方案用到分号时多一个分号键。上滑和长按字母打出键角的符号，`?123` 换到数字与符号，`ABC` 换回 |
+| 没输入时 | 先列这一大类最近用过的，至多 5 个，再列几个常搜的词，点一下就搜 |
+| 匹配 | 全拼、简拼、当前双拼方案的编码、英文词、中文名称。符号和常见表情还能照样子打，如 `->` 找 →、`1/2` 找 ½、`(1)` 找 ①、`:)` 找 😊。不分大小写。快捷模式关着也能搜 |
+| 排列 | 照样子打正好对上的在最前，其次是名称、拼音开头、简拼、英文开头，再后面是快捷模式 E、M、S 能搜到的（见 [local-modes.md](local-modes.md)）。每个字下面写名称，没有名称的不写。结果不到 6 个时，在分隔线后补同一族的。总共最多 60 个 |
+| 选中 | 点一个上屏一个，留在搜索里可以连着点；空格、回车选第一个，它有底色。没输入时空格和回车不动作。记入最近使用的规则同面板 |
+| 搜不到 | 别的大类有就写「符号里有 → ← ↑」，点一下换过去；都没有时写「没有找到，换个说法试试」 |
+| 换大类 | 点右边的大类名，依次是表情、颜文字、符号，输入的内容留着 |
+| 删除 | 删一个字；已经空了再按回到面板。长按连删到空为止，不离开，外接键盘相同 |
+| 返回 | 回到面板的这一大类，符号页的锁定不变 |
+| 外接键盘 | 字母、数字、符号、退格、空格、回车同上，Esc 等于返回 |
+
+输入的内容最多 32 个字符，只留在内存里，不进输入框、不参与学习。正在组字时打开搜索，组字不受影响，选中后按面板的规则先上屏组字。
+
+名称和照样子打的写法在 `app/src/main/assets/dict/panel_names.tsv`；表情名称取自表情表里的汉字关键词，挑指得最准的一个。插件包里的符号与颜文字没有编码，搜不到。
 
 ## 剪贴板面板
 

@@ -38,6 +38,8 @@ interface KeyboardPanel {
 
     val coversTopRow: Boolean get() = false
 
+    val addedHeightDp: Int get() = 0
+
     fun available(): Boolean = true
 
     fun opened(actions: Actions) {}

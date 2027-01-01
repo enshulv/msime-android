@@ -162,6 +162,7 @@ ModesNative = [
     "nativeAvailableModes",
     "nativeEnterMode",
     "nativeActiveMode",
+    "nativePanelSearch",
     "nativeListingOpen",
     "nativeCloseListing",
 ]

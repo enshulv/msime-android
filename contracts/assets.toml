@@ -40,6 +40,12 @@ source = "tools/build_mode_tables.py：msime-seed-dicts@c8fbcc8 的 sources/symb
 license = "CC-BY-4.0 AND LGPL-3.0-only AND Apache-2.0 AND MPL-2.0"
 
 [[asset]]
+path = "app/src/main/assets/dict/panel_names.tsv"
+sha256 = "ab2589b8692ed25181ff1ecdb5d81066d45f9a4a26bfff10d9a8be5e6941ba02"
+source = "本仓自写：面板搜索用的常用符号名称、拼音、英文别名、照样子打的写法与同族"
+license = "GPL-3.0-only"
+
+[[asset]]
 path = "app/src/main/assets/dict/symbols.tsv"
 sha256 = "9e37dda5f3459bb93e33860a1393d2c1ff2fb390076ab41801264ff2887600ef"
 source = "amzxyz/rime-wanxiang v18.0.16（提交 7ab73ee）的 wanxiang_symbols.yaml，最初部分来自 rime/rime-prelude；改动：只取符号分组、剔除显示不出的字符、换成按拼音取键、加一行「￥」"
@@ -445,5 +451,11 @@ license = "GPL-3.0-only"
 [[asset]]
 path = "docs/features/images/delete-slide.png"
 sha256 = "1472f2bb646343843a4d9a0e488e0cc0090b80dabf74de824b262e22528d17b5"
+source = "本项目界面在 Android 模拟器上的截图，仅用于界面对照"
+license = "GPL-3.0-only"
+
+[[asset]]
+path = "docs/features/images/emoji-panel.png"
+sha256 = "b1aff798280e4658708bc8cfa4befa74c0a51763711937bf52ea3219df23a7ce"
 source = "本项目界面在 Android 模拟器上的截图，仅用于界面对照"
 license = "GPL-3.0-only"

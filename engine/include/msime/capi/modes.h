@@ -15,6 +15,11 @@ int msime_enter_mode(MsimeSession *session, char letter);
 int msime_active_mode(MsimeSession *session);
 int msime_listing_open(MsimeSession *session);
 int msime_close_listing(MsimeSession *session);
+int msime_panel_search(MsimeSession *session, char group, const char *code, int limit);
+const char *msime_panel_search_item(MsimeSession *session, int index);
+const char *msime_panel_search_name(MsimeSession *session, int index);
+// Returns 1 for an item listed because it belongs with the best match, not because it matched.
+int msime_panel_search_akin(MsimeSession *session, int index);
 
 #ifdef __cplusplus
 }

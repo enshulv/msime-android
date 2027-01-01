@@ -7,6 +7,7 @@ package app.msime.android.ime
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ScrollView
 import app.msime.android.core.PanelView
 import app.msime.android.panels.UnifiedPanelView
 import org.junit.Assert.assertEquals
@@ -39,7 +40,7 @@ class SymbolGridOrderTest {
     }
 
     @Test
-    fun theMostUsedMarksSitOnTheLowestRowOfTheFirstPage() {
+    fun theMostUsedMarksComeFirst() {
         val activity = Robolectric.buildActivity(android.app.Activity::class.java).setup().get()
         val view = UnifiedPanelView(activity) {}
         view.picker.setListener(object : PanelView.Listener {
@@ -64,21 +65,21 @@ class SymbolGridOrderTest {
             app.msime.android.data.RecentItems(application),
             common = CommonSymbols("常用", { true })
         ) { true }
-        view.showGrid(listOf("常用"), 0, contents.items(app.msime.android.panels.PanelTab.SYMBOL, 0), true)
+        view.showGrid(listOf("常用"), 0, contents.items(app.msime.android.panels.PanelTab.SYMBOL, 0))
         view.measure(
             View.MeasureSpec.makeMeasureSpec(411, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(291, View.MeasureSpec.EXACTLY)
         )
         view.layout(0, 0, 411, 291)
         val panel = picker(view)!!
-        val grid = (0 until panel.childCount).map { panel.getChildAt(it) }.first { it !is ViewGroup && it.height > 60 }
+        val grid = (0 until panel.childCount).map { panel.getChildAt(it) }.first { it is ScrollView }
         view.draw(
             android.graphics.Canvas(
                 android.graphics.Bitmap.createBitmap(411, 291, android.graphics.Bitmap.Config.ARGB_8888)
             )
         )
 
-        touch(grid, 25f, grid.height - 25f)
+        touch(grid, 25f, 25f)
 
         assertEquals(listOf("，"), picked)
     }

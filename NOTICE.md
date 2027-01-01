@@ -168,6 +168,7 @@ LGPL-2.1 全文在 `licenses/LGPL-2.1.txt`，Apache-2.0 全文在 `licenses/Apac
 - `radical.tsv`：拆字部件与读音，来源见上面「快捷模式的数据表」。
 - `symbol_codes.tsv`：符号编码，来源见上面「快捷模式的数据表」。
 - `sensitive_words.txt`：本项目编写。
+- `panel_names.tsv`：本项目编写。
 - `noto_sans_sc_regular.ttf`、`noto_sans_sc_medium.ttf`：Noto Sans SC 子集，OFL-1.1（`licenses/OFL-1.1.txt`）。
 - `sc.lm` 与校验和 `sc.lm.sha256`：见下面「整句语言模型」。
 

@@ -290,6 +290,11 @@ class KeyboardScreen(
         openSurface(Surface.Custom(unified()))
     }
 
+    fun backFromSearch(tab: PanelTab, locked: Boolean) {
+        openPanel(tab)
+        unified().lock(locked)
+    }
+
     fun abandonTouchesExceptTyping() {
         val keys = keyboard
         if (keys != null && keys.holdsTyping()) keys.abandonOtherPresses() else abandonTouches()

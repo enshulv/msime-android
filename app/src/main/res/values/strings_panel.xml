@@ -13,4 +13,38 @@
     <string name="panel_pin">置顶</string>
     <string name="panel_unpin">取消置顶</string>
     <string name="panel_delete">删除</string>
+    <string name="panel_search">搜索</string>
+    <string name="panel_search_clear">清空</string>
+    <string name="panel_search_first">选第一个</string>
+    <string name="panel_search_back">返回面板</string>
+    <string name="panel_search_type">拼音、名称或英文</string>
+    <string name="panel_search_draw">拼音、名称，或照样子打 1/2</string>
+    <string name="panel_search_scope">换个大类搜，现在是%1$s</string>
+    <string name="panel_search_not_here">%1$s里没有</string>
+    <string name="panel_search_elsewhere">%1$s里有 %2$s</string>
+    <string name="panel_search_none">没有找到，换个说法试试</string>
+    <string-array name="panel_search_emoji">
+        <item>笑</item>
+        <item>爱心</item>
+        <item>哭</item>
+        <item>赞</item>
+        <item>花</item>
+        <item>猫</item>
+    </string-array>
+    <string-array name="panel_search_kaomoji">
+        <item>开心</item>
+        <item>哭</item>
+        <item>无语</item>
+        <item>害羞</item>
+        <item>猫</item>
+    </string-array>
+    <string-array name="panel_search_symbols">
+        <item>箭头</item>
+        <item>勾叉</item>
+        <item>圈号</item>
+        <item>货币</item>
+        <item>分数</item>
+        <item>上标</item>
+        <item>引号</item>
+    </string-array>
 </resources>

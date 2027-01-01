@@ -188,3 +188,7 @@ class KeyboardLayout(
         private fun columnsOf(rows: () -> List<List<KeyboardLayouts.Key>>) = rows().first().map { it.weight }
     }
 }
+
+fun searchLayout(rows: List<List<KeyboardLayouts.Key>>) = with(KeyboardLayout.QWERTY) {
+    KeyboardLayout({ rows }, sideInsetDp, columnGapDp, rowGapDp, columns, heightDp, true)
+}

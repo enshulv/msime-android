@@ -5,8 +5,8 @@
  *
  * Emoji / symbol picker adapted from fcitx5-android input/picker/
  * PickerLayout.kt, PickerTabsUi.kt, PickerPageUi.kt, PickerPaginationUi.kt.
- * Rewritten in Java as a self-contained panel with tabs, paged grid, swipe
- * paging and an embedded action row (ABC / delete).
+ * Rewritten in Java as a self-contained panel with tabs, a grid that
+ * scrolls down and an embedded action row (ABC / delete).
  */
 package app.msime.android.core
 
@@ -52,6 +52,7 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         fun onBackspace()
         fun onBackToKeyboard()
         fun onToggleLock() {}
+        fun onSearch() {}
         fun onPunctuation(ascii: Char) {}
         fun onSpace() {}
         fun onEnter() {}
@@ -59,7 +60,6 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
 
     private var colorBg = 0
     private var colorText = 0
-    private var colorDivider = 0
     private var colorTabInactive = 0
     private var colorKey = 0
     private var colorKeyText = 0
@@ -70,7 +70,8 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
     private val tabScroll: FrameLayout
     private val tabBar: LinearLayout
     private val tabViews = ArrayList<TextView>()
-    private val pageView: PickerPageView
+    private val grid = PickerGridView(context)
+    private val scroll = ScrollView(context)
     private val actionBar: LinearLayout
     private val bottomRow = KeyboardView(context)
     private var bottomRowStands = false
@@ -79,6 +80,7 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
     private var listener: Listener? = null
     private var selectedTab = 0
     private var lock: Boolean? = null
+    private var searches = false
 
     init {
         applyPalette(context)
@@ -97,8 +99,8 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
             addView(tabScroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(NAME_HEIGHT)))
         }
 
-        pageView = PickerPageView(context)
-        addView(pageView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        scroll.addView(grid, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, WRAP))
+        addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
         actionBar = LinearLayout(context)
         actionBar.orientation = if (sideways) VERTICAL else HORIZONTAL
@@ -116,7 +118,7 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
     private fun buildActionBar() {
         actionBar.removeAllViews()
         addActionButton("ABC", 1f) { listener?.onBackToKeyboard() }
-        val gap = if (lock == null) KEY_GAP else KEY_GAP_BESIDE_LOCK
+        val gap = if (lock == null && !searches) KEY_GAP else KEY_GAP_BESIDE_LOCK
         lock?.let { locked ->
             if (!sideways) actionBar.addView(View(context), LinearLayout.LayoutParams(0, 0, gap))
             val button = addActionButton(context.getString(R.string.key_face_lock), 1f) { listener?.onToggleLock() }
@@ -124,12 +126,17 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
             if (locked) button.setTextColor(colorBg).also { button.background = actionFace(colorText) }
         }
         if (!sideways) actionBar.addView(View(context), LinearLayout.LayoutParams(0, 0, gap))
+        if (searches) {
+            addActionButton(context.getString(R.string.panel_search), 1f) { listener?.onSearch() }
+            if (!sideways) actionBar.addView(View(context), LinearLayout.LayoutParams(0, 0, gap))
+        }
         addActionButton(context.getString(R.string.panel_delete), 1f) { listener?.onBackspace() }
     }
 
-    fun setLock(locked: Boolean?) {
-        if (lock == locked) return
+    fun setKeys(locked: Boolean?, searchable: Boolean) {
+        if (lock == locked && searches == searchable) return
         lock = locked
+        searches = searchable
         buildActionBar()
         showBottom()
     }
@@ -184,7 +191,7 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         buildActionBar()
         bottomRow.refreshColors()
         updateTabColors()
-        pageView.refreshColors()
+        grid.refreshColors()
         invalidate()
     }
 
@@ -192,7 +199,6 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         val pal = ThemeManager.keyboardPalette(context)
         colorBg = pal.keyboardColor
         colorText = pal.candidateText
-        colorDivider = pal.divider
         val themed = ThemeManager.keyboardSkin(context) == null
         colorTabInactive = if (themed &&
             androidx.core.graphics.ColorUtils.calculateContrast(
@@ -274,16 +280,19 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
     }
 
     @Suppress("UNUSED_PARAMETER")
-    fun setContent(title: String, entries: List<String>?, notes: List<String>?, fromBottom: Boolean = false) {
-        pageView.fromBottom = fromBottom
-        pageView.setItems(entries, notes)
+    fun setContent(title: String, entries: List<String>?, notes: List<String>?) {
+        grid.setItems(entries.orEmpty())
+        scrolled = 0
     }
 
-    fun itemCount(): Int = pageView.itemCount()
+    fun itemCount(): Int = grid.itemCount()
 
-    var page: Int
-        get() = pageView.shownPage
-        set(value) = pageView.turnTo(value)
+    var scrolled: Int
+        get() = scroll.scrollY
+        set(value) {
+            scroll.scrollTo(0, value)
+            scroll.fling(0)
+        }
 
     private inner class BottomRowKeys : KeyboardView.Listener {
         override fun onKey(key: KeyboardLayouts.Key, action: Int) {
@@ -292,6 +301,7 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
             when (val pressed = key.action) {
                 KeyAction.ModeLetters -> listener.onBackToKeyboard()
                 KeyAction.SymbolLock -> listener.onToggleLock()
+                KeyAction.PanelSearch -> listener.onSearch()
                 KeyAction.Delete -> listener.onBackspace()
                 KeyAction.Space -> listener.onSpace()
                 KeyAction.Enter -> listener.onEnter()
@@ -316,10 +326,7 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
         const val LEAST_CELL = 42f
         const val MOST_UPRIGHT_COLUMNS = 8
-        const val WANTED_ROWS = 4
-        const val ROW = 46f
-        const val LEAST_ROW = 34f
-        const val PAGE_BAR = 6f
+        const val ROW = 44f
         const val GLYPH = 24f
         const val GLYPH_SHARE = 0.7f
         const val GLYPH_GAP = 4f
@@ -332,133 +339,85 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
         const val KEY_GAP_BESIDE_LOCK = 1f
         const val NAME = 14
         const val SMALLEST_NAME = 9
+        const val LONG_PRESS_MS = 450L
     }
 
-    private class Placed(
-        val index: Int,
-        val page: Int,
-        val row: Int,
-        val column: Int,
-        val span: Int,
-        val size: Float,
-        val shown: String
-    )
+    private class Placed(val index: Int, val cell: RectF, val size: Float, val shown: String, val at: PointF)
 
-    private inner class PickerPageView(context: Context) : View(context) {
+    private inner class PickerGridView(context: Context) : View(context) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val indicatorPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val items = ArrayList<String>()
-        private val notes = ArrayList<String>()
-        private val cells = ArrayList<RectF>()
-        private val cellIndices = ArrayList<Int>()
-        private var placed: List<Placed>? = null
-        var fromBottom = false
+        private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+        private var items = emptyList<String>()
+        private var placed = emptyList<Placed>()
+        private var placedAcross = 0
         private var columns = MOST_UPRIGHT_COLUMNS
-        private var rows = WANTED_ROWS
-        private var page = 0
-        private var pressedIndex = -1
-        private var downX = 0f
+        private var pressed: Placed? = null
         private var longPressFired = false
         private val mainHandler = Handler(Looper.getMainLooper())
         private val longPressRunnable = Runnable {
-            val listener = listener
-            if (pressedIndex >= 0 && pressedIndex < items.size && listener != null) {
-                longPressFired = true
-                listener.onItemLongPress(pressedIndex, items[pressedIndex])
-            }
+            val held = pressed ?: return@Runnable
+            val listener = listener ?: return@Runnable
+            longPressFired = true
+            listener.onItemLongPress(held.index, items[held.index])
         }
 
-        init {
-            textPaint.textAlign = Paint.Align.CENTER
-            linePaint.color = colorDivider
-            refreshColors()
-        }
+        fun refreshColors() = rearrange()
 
-        fun refreshColors() {
-            linePaint.color = colorDivider
-            indicatorPaint.color = colorText
-            placed = null
-            invalidate()
-        }
-
-        fun setItems(entries: List<String>?, annotations: List<String>?) {
-            items.clear()
-            notes.clear()
-            if (entries != null) items.addAll(entries)
-            if (annotations != null) notes.addAll(annotations)
-            page = 0
-            placed = null
-            invalidate()
+        fun setItems(entries: List<String>) {
+            release()
+            items = entries.toList()
+            rearrange()
         }
 
         fun itemCount(): Int = items.size
 
-        val shownPage: Int get() = page
-
-        fun turnTo(wanted: Int) {
-            page = wanted.coerceIn(0, pageCount() - 1)
+        private fun rearrange() {
+            placed = emptyList()
+            placedAcross = 0
+            requestLayout()
             invalidate()
         }
 
-        fun pageCount(): Int = (arranged().lastOrNull()?.page ?: 0) + 1
-
-        override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-            super.onSizeChanged(w, h, oldw, oldh)
-            placed = null
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val across = MeasureSpec.getSize(widthMeasureSpec)
+            if (across != placedAcross) {
+                placed = arrange(across)
+                placedAcross = across
+            }
+            setMeasuredDimension(across, ceil(placed.lastOrNull()?.cell?.bottom ?: 0f).toInt())
         }
 
-        private fun arranged(): List<Placed> = placed ?: arrange().also {
-            placed = it
-            if (page > (it.lastOrNull()?.page ?: 0)) page = 0
-        }
-
-        private fun arrange(): List<Placed> {
-            measureGrid()
+        private fun arrange(across: Int): List<Placed> {
+            if (across == 0) return emptyList()
+            val fitting = (across / dp(LEAST_CELL)).toInt()
+            columns = maxOf(1, if (sideways) fitting else minOf(MOST_UPRIGHT_COLUMNS, fitting))
+            val wide = across.toFloat() / columns
             textPaint.typeface = regular
-            val result = ArrayList<Placed>(items.size)
-            var sheet = 0
             var row = 0
             var column = 0
-            for ((index, text) in items.withIndex()) {
-                val (span, size, shown) = if (width == 0) Triple(1, sp(GLYPH), text) else sized(text)
+            return items.mapIndexed { index, text ->
+                val (span, size, shown) = sized(text, wide)
                 if (column + span > columns) {
                     column = 0
                     row++
                 }
-                if (row >= rows) {
-                    row = 0
-                    sheet++
-                }
-                result.add(Placed(index, sheet, if (fromBottom) rows - 1 - row else row, column, span, size, shown))
+                val cell = RectF(column * wide, row * dp(ROW), (column + span) * wide, (row + 1) * dp(ROW))
                 column += span
+                textPaint.textSize = size
+                Placed(index, cell, size, shown, centred(shown, cell))
             }
-            return result
         }
 
-        private fun measureGrid() {
-            if (width == 0 || height == 0) {
-                columns = MOST_UPRIGHT_COLUMNS
-                rows = WANTED_ROWS
-                return
+        private fun centred(shown: String, cell: RectF): PointF {
+            if (InkCentred.applies(shown)) {
+                return InkCentred.place(textPaint, shown, cell.centerX(), cell.centerY())
             }
-            val fitting = (width / dp(LEAST_CELL)).toInt()
-            columns = maxOf(1, if (sideways) fitting else minOf(MOST_UPRIGHT_COLUMNS, fitting))
-            val room = height - dp(PAGE_BAR)
-            val fitted = if (sideways) {
-                (room / dp(LEAST_CELL)).toInt()
-            } else {
-                maxOf((room / dp(ROW)).toInt(), minOf(WANTED_ROWS, (room / dp(LEAST_ROW)).toInt()))
-            }
-            rows = maxOf(1, fitted)
+            val metrics = textPaint.fontMetrics
+            return PointF(cell.centerX(), cell.centerY() - (metrics.ascent + metrics.descent) / 2f)
         }
 
-        private fun rowHeight(): Float = minOf(dp(ROW), (height - dp(PAGE_BAR)) / rows)
-
-        private fun sized(text: String): Triple<Int, Float, String> {
-            val cell = width.toFloat() / columns
-            val glyph = minOf(sp(GLYPH), rowHeight() * GLYPH_SHARE)
+        private fun sized(text: String, cell: Float): Triple<Int, Float, String> {
+            val glyph = minOf(sp(GLYPH), dp(ROW) * GLYPH_SHARE)
             textPaint.textSize = glyph
             val wide = textPaint.measureText(text)
             val room = cell - dp(GLYPH_GAP)
@@ -466,115 +425,55 @@ class PanelView(context: Context, private val sideways: Boolean = false) : Linea
             if (InkCentred.applies(text) && wide * PAIR_LEAST_SHARE <= room) {
                 return Triple(1, glyph * room / wide, text)
             }
-            textPaint.textSize = minOf(sp(TEXT), rowHeight() * TEXT_SHARE)
+            textPaint.textSize = minOf(sp(TEXT), dp(ROW) * TEXT_SHARE)
             val span = ceil((textPaint.measureText(text) + dp(TEXT_GAP)) / cell).toInt().coerceIn(1, columns)
             val shown = textPaint.fit(text, span * cell - dp(TEXT_GAP) / 2, sp(SMALLEST_NAME.toFloat()))
             return Triple(span, textPaint.textSize, shown)
         }
 
         override fun onDraw(canvas: Canvas) {
-            super.onDraw(canvas)
-            val w = width.toFloat()
-            val h = height.toFloat()
-            val all = arranged()
-            val cellW = w / columns
-            val cellH = rowHeight()
-            val spare = h - rows * cellH - dp(PAGE_BAR)
-            val top = maxOf(0f, if (fromBottom) spare else spare / 2f)
-            cells.clear()
-            cellIndices.clear()
+            pressed?.let {
+                paint.color = colorKey
+                val inset = dp(2f)
+                val face = RectF(it.cell).apply { inset(inset, inset) }
+                canvas.drawRoundRect(face, dp(10f), dp(10f), paint)
+            }
             textPaint.typeface = regular
             textPaint.color = colorText
-            for (item in all) {
-                if (item.page != page) continue
-                val left = item.column * cellW
-                val upper = top + item.row * cellH
-                val cell = RectF(left, upper, left + item.span * cellW, upper + cellH)
-                cells.add(cell)
-                cellIndices.add(item.index)
-                if (item.index == pressedIndex) {
-                    paint.color = colorKey
-                    canvas.drawRoundRect(
-                        cell.left + dp(2f),
-                        cell.top + dp(2f),
-                        cell.right - dp(2f),
-                        cell.bottom - dp(2f),
-                        dp(10f),
-                        dp(10f),
-                        paint
-                    )
-                }
+            for (item in placed) {
                 textPaint.textSize = item.size
-                val fm = textPaint.fontMetrics
-                val at = if (InkCentred.applies(item.shown)) {
-                    InkCentred.place(textPaint, item.shown, cell.centerX(), cell.centerY())
-                } else {
-                    PointF(cell.centerX(), cell.centerY() - (fm.ascent + fm.descent) / 2f)
-                }
-                canvas.drawText(item.shown, at.x, at.y, textPaint)
-            }
-            val pages = pageCount()
-            if (pages > 1) {
-                val barY = h - dp(2f)
-                val trackH = maxOf(1f, dp(1.5f))
-                linePaint.color = colorDivider
-                canvas.drawRect(0f, barY, w, barY + trackH, linePaint)
-                val seg = w / pages
-                paint.color = colorText
-                canvas.drawRect(page * seg, barY, (page + 1) * seg, barY + trackH, paint)
+                canvas.drawText(item.shown, item.at.x, item.at.y, textPaint)
             }
         }
 
         override fun onTouchEvent(event: MotionEvent): Boolean {
-            val x = event.x
-            val y = event.y
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
-                    downX = x
                     longPressFired = false
-                    pressedIndex = -1
-                    for (i in cells.indices) {
-                        if (cells[i].contains(x, y)) {
-                            pressedIndex = cellIndices[i]
-                            mainHandler.postDelayed(longPressRunnable, 450)
-                            break
-                        }
-                    }
+                    pressed = placed.find { it.cell.contains(event.x, event.y) }
+                    if (pressed != null) mainHandler.postDelayed(longPressRunnable, LONG_PRESS_MS)
                     invalidate()
-                    return true
                 }
+
+                MotionEvent.ACTION_MOVE -> if (pressed?.cell?.contains(event.x, event.y) == false) release()
 
                 MotionEvent.ACTION_UP -> {
-                    mainHandler.removeCallbacks(longPressRunnable)
-                    val dx = x - downX
-                    if (Math.abs(dx) > width * 0.15f) {
-                        if (dx < 0 && page + 1 < pageCount()) {
-                            page++
-                        } else if (dx > 0 && page > 0) {
-                            page--
-                        }
-                        pressedIndex = -1
-                        invalidate()
-                        return true
-                    }
-                    val idx = pressedIndex
-                    pressedIndex = -1
-                    invalidate()
-                    if (longPressFired) return true
-                    if (idx >= 0 && idx < items.size) {
-                        listener?.onItemTap(idx, items[idx])
-                    }
-                    return true
+                    val tapped = pressed
+                    release()
+                    if (tapped != null && !longPressFired) listener?.onItemTap(tapped.index, items[tapped.index])
                 }
 
-                MotionEvent.ACTION_CANCEL -> {
-                    mainHandler.removeCallbacks(longPressRunnable)
-                    pressedIndex = -1
-                    invalidate()
-                    return true
-                }
+                MotionEvent.ACTION_CANCEL -> release()
+
+                else -> return super.onTouchEvent(event)
             }
-            return super.onTouchEvent(event)
+            return true
+        }
+
+        private fun release() {
+            mainHandler.removeCallbacks(longPressRunnable)
+            pressed = null
+            invalidate()
         }
 
         private fun dp(value: Float): Float = value * resources.displayMetrics.density

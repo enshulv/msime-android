@@ -94,12 +94,18 @@ class PanelHost(private val actions: KeyboardPanel.Actions) {
         for (extra in registered) visible(extra.view, extra === panel.custom)
         val height = when {
             panel == Surface.Menu -> topRowHeight(views.topStrip) + keyboardHeight(views.keyboard)
-            panel.coversTopRow -> topRowHeight(views.topStrip) + heightOf(views.keyboard)
+
+            panel.coversTopRow ->
+                topRowHeight(views.topStrip) + heightOf(views.keyboard) + added(panel, views.keyboard)
+
             else -> keyboardHeight(views.keyboard)
         }
         resize(views.container, height)
         return preeditChanged
     }
+
+    private fun added(panel: Surface, keyboard: View): Int =
+        Math.round((panel.custom?.addedHeightDp ?: 0) * keyboard.resources.displayMetrics.density)
 
     private fun topRowHeight(topStrip: View): Int = topStrip.layoutParams.height
 

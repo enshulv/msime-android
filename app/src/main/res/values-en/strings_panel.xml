@@ -13,4 +13,38 @@
     <string name="panel_pin">Pin</string>
     <string name="panel_unpin">Unpin</string>
     <string name="panel_delete">Delete</string>
+    <string name="panel_search">Search</string>
+    <string name="panel_search_clear">Clear</string>
+    <string name="panel_search_first">Pick first</string>
+    <string name="panel_search_back">Back to the panel</string>
+    <string name="panel_search_type">Pinyin or English</string>
+    <string name="panel_search_draw">Pinyin, English, or draw it: 1/2</string>
+    <string name="panel_search_scope">Search another kind, now %1$s</string>
+    <string name="panel_search_not_here">None in %1$s</string>
+    <string name="panel_search_elsewhere">%1$s: %2$s</string>
+    <string name="panel_search_none">Nothing found. Try another word</string>
+    <string-array name="panel_search_emoji">
+        <item>smile</item>
+        <item>heart</item>
+        <item>cry</item>
+        <item>thumbs</item>
+        <item>flower</item>
+        <item>cat</item>
+    </string-array>
+    <string-array name="panel_search_kaomoji">
+        <item>kaixin</item>
+        <item>ku</item>
+        <item>wuyu</item>
+        <item>haixiu</item>
+        <item>mao</item>
+    </string-array>
+    <string-array name="panel_search_symbols">
+        <item>arrow</item>
+        <item>check</item>
+        <item>circled</item>
+        <item>euro</item>
+        <item>half</item>
+        <item>superscript</item>
+        <item>quote</item>
+    </string-array>
 </resources>

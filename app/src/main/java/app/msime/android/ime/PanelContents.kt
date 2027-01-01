@@ -90,6 +90,19 @@ class PanelContents(
             if (category == 0) kaomoji else packItems(packKaomoji, category - 1)
     }
 
+    fun recent(tab: PanelTab): List<String> = when (tab) {
+        PanelTab.SYMBOL -> recents.symbols()
+        PanelTab.KAOMOJI -> recents.list().filter { it in everyKaomoji() }
+        PanelTab.EMOJI -> recents.list().filter { it in everyEmoji }
+        PanelTab.RECENT -> recents.list()
+    }.filter(displayable)
+
+    private val everyEmoji by lazy { tables.emojiCategories().indices.flatMap(tables::emoji).toSet() }
+
+    private fun everyKaomoji() = kaomoji.toSet() + packKaomoji.flatMap { it.items }
+
+    fun shown(items: List<String>): List<String> = items.filter(displayable)
+
     private fun tableItems(tab: PanelTab, category: Int): List<String> {
         if (tab == PanelTab.EMOJI) return tables.emoji(category).filter(displayable)
         common?.let { if (category == 0) return commonItems(it) }
@@ -98,8 +111,6 @@ class PanelContents(
         if (group >= builtIn) return packItems(packSymbols, group - builtIn)
         return tables.symbols(group).filter(displayable)
     }
-
-    fun isCommon(tab: PanelTab, category: Int): Boolean = tab == PanelTab.SYMBOL && common != null && category == 0
 
     private fun commonItems(common: CommonSymbols): List<String> {
         val usual = if (common.chinese()) CHINESE_COMMON else ENGLISH_COMMON

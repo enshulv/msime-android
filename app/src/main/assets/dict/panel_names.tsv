@@ -1,0 +1,142 @@
+S	→	右箭头	you jian tou	right arrow	->	箭头
+S	←	左箭头	zuo jian tou	left arrow	<-	箭头
+S	↑	上箭头	shang jian tou	up arrow	^|	箭头
+S	↓	下箭头	xia jian tou	down arrow	|v	箭头
+S	↔	左右箭头	zuo you jian tou	both arrow	<->	箭头
+S	⇒	双线箭头	shuang xian jian tou	double arrow implies	=>	箭头
+S	⇔	等价箭头	deng jia jian tou	iff equivalent	<=>	箭头
+S	↩	回车箭头	hui che jian tou	return enter	<-'	箭头
+S	➜	粗箭头	cu jian tou	bold arrow	-->	箭头
+S	↗	右上箭头	you shang jian tou	up right	/^	箭头
+S	✓	对勾	dui gou	check tick yes	v	勾叉
+S	✔	粗对勾	cu dui gou	check bold	vv	勾叉
+S	✗	叉	cha	cross no	x	勾叉
+S	✘	粗叉	cu cha	cross bold	xx	勾叉
+S	☑	勾选框	gou xuan kuang	checkbox	[v]	勾叉
+S	☐	空选框	kong xuan kuang	checkbox empty	[]	勾叉
+S	★	实心星	shi xin xing	star black	*	星
+S	☆	空心星	kong xin xing	star white	(*)	星
+S	✦	四角星	si jiao xing	sparkle	+*	星
+S	※	米字号	mi zi hao	reference note	x:	星
+S	①	圈一	quan yi	circled one 1	(1)	圈号
+S	②	圈二	quan er	circled two 2	(2)	圈号
+S	③	圈三	quan san	circled three 3	(3)	圈号
+S	④	圈四	quan si	circled four 4	(4)	圈号
+S	⑤	圈五	quan wu	circled five 5	(5)	圈号
+S	½	二分之一	er fen zhi yi	half	1/2	分数
+S	⅓	三分之一	san fen zhi yi	third	1/3	分数
+S	¼	四分之一	si fen zhi yi	quarter	1/4	分数
+S	¾	四分之三	si fen zhi san	three quarters	3/4	分数
+S	²	上标二	shang biao er	squared superscript	^2	上标
+S	³	上标三	shang biao san	cubed superscript	^3	上标
+S	ⁿ	上标 n	shang biao	superscript n	^n	上标
+S	℃	摄氏度	she shi du	celsius	oC	单位
+S	°	度	du	degree	o	单位
+S	㎡	平方米	ping fang mi	square meter	m2	单位
+S	‰	千分号	qian fen hao	permille	%0	单位
+S	￥	人民币	ren min bi huo bi	yuan rmb	Y=	货币
+S	$	美元	mei yuan huo bi	dollar	S|	货币
+S	€	欧元	ou yuan huo bi	euro	C=	货币
+S	£	英镑	ying bang huo bi	pound	L-	货币
+S	₿	比特币	bi te bi huo bi	bitcoin	B|	货币
+S	≠	不等号	bu deng hao	not equal	!=	比较
+S	≈	约等号	yue deng hao	approximately	~=	比较
+S	≤	小于等于	xiao yu deng yu	less equal	<=	比较
+S	≥	大于等于	da yu deng yu	greater equal	>=	比较
+S	±	正负号	zheng fu hao	plus minus	+-	数学
+S	×	乘号	cheng hao	times multiply	x	数学
+S	÷	除号	chu hao	divide	:-	数学
+S	√	根号	gen hao	square root	v/	数学
+S	∞	无穷	wu qiong da	infinity	oo	数学
+S	∑	求和	qiu he	sum sigma	E	数学
+S	π	圆周率	yuan zhou lv pai	pi	TT	希腊
+S	α	阿尔法	a er fa	alpha	a	希腊
+S	β	贝塔	bei ta	beta	B	希腊
+S	Ω	欧米伽	ou mi jia	omega ohm	O_	希腊
+S	©	版权	ban quan	copyright	(c)	标记
+S	®	注册商标	zhu ce shang biao	registered	(r)	标记
+S	™	商标	shang biao	trademark	tm	标记
+S	§	章节号	zhang jie hao	section	SS	标记
+S	…	省略号	sheng lve hao	ellipsis shenglue	...	标点
+S	——	破折号	po zhe hao	dash	--	标点
+S	「」	直角引号	zhi jiao yin hao	corner quote	[_]	引号
+S	『』	双直角引号	shuang zhi jiao yin hao	corner quote double	[[]]	引号
+S	《》	书名号	shu ming hao	book title	<<>>	引号
+S	♪	音符	yin fu	music note	d	图形
+S	♥	红心	hong xin	heart	<3	图形
+E	😂				:'D	
+E	🤣				xD	
+E	😊				:)	
+E	😄				:D	
+E	😉				;)	
+E	😘				:*	
+E	🥰				<3	
+E	❤️				<3	
+E	😭				T_T	
+E	😢				:'(	
+E	😅				^^'	
+E	🙄				-_-	
+E	😮				:o	
+E	👍				+1	
+E	👌				ok	
+E	🙏				m(__)m	
+E	🐱				=^.^=	
+E	➡️				->	
+E	⬅️				<-	
+E	💰				$	
+M	(≧▽≦)	开心	kai xin	happy	:D	开心
+M	(๑•̀ㅂ•́)و✧	加油	jia you	fighting	o/	开心
+M	o(*￣▽￣*)ブ	得意	de yi	proud		开心
+M	(ಥ_ಥ)	哭	ku	cry	T_T	难过
+M	(´･ω･`)	委屈	wei qu	sad	:(	难过
+M	╮(╯▽╰)╭	无奈	wu nai	shrug		无语
+M	¯\_(ツ)_/¯	耸肩	song jian	shrug	\_/	无语
+M	(╯°□°)╯︵ ┻━┻	掀桌	xian zhuo	flip table	(/	生气
+M	(*/ω＼*)	害羞	hai xiu	shy		害羞
+M	ʕ•ᴥ•ʔ	小熊	xiao xiong	bear		动物
+M	(=^･ω･^=)	猫	mao	cat	=^	动物
+M	(。-ω-)zzz	睡觉	shui jiao	sleep zzz	zz	睡
+S	↙	左下箭头	zuo xia jian tou	down left	/v	箭头
+S	↖	左上箭头	zuo shang jian tou	up left	\^	箭头
+S	↘	右下箭头	you xia jian tou	down right	\v	箭头
+S	⇐	向左双箭头	xiang zuo shuang jian tou	double left arrow	<==	箭头
+S	⑥	圈六	quan liu	circled six 6	(6)	圈号
+S	⑦	圈七	quan qi	circled seven 7	(7)	圈号
+S	⑧	圈八	quan ba	circled eight 8	(8)	圈号
+S	⑨	圈九	quan jiu	circled nine 9	(9)	圈号
+S	⑩	圈十	quan shi	circled ten 10	(10)	圈号
+S	¹	上标一	shang biao yi	superscript one	^1	上标
+S	₁	下标一	xia biao yi	subscript one	_1	下标
+S	₂	下标二	xia biao er	subscript two	_2	下标
+S	₃	下标三	xia biao san	subscript three	_3	下标
+S	⅔	三分之二	san fen zhi er	two thirds	2/3	分数
+S	⅛	八分之一	ba fen zhi yi	eighth	1/8	分数
+S	℉	华氏度	hua shi du	fahrenheit	oF	单位
+S	㎏	千克	qian ke gong jin	kilogram	kg	单位
+S	㎝	厘米	li mi	centimeter	cm	单位
+S	㎞	千米	qian mi gong li	kilometer	km	单位
+S	℡	电话	dian hua	telephone	tel	标记
+S	№	编号	bian hao	number	No.	标记
+S	≡	恒等号	heng deng hao	identical	===	比较
+S	∴	所以	suo yi	therefore	.:.	数学
+S	∵	因为	yin wei	because	:.:	数学
+S	∈	属于	shu yu	element of	(-	数学
+S	∫	积分	ji fen	integral	S|	数学
+S	△	三角形	san jiao xing	triangle	/_\	图形
+S	□	方框	fang kuang	square	[ ]	图形
+S	○	圆圈	yuan quan	circle	()	图形
+S	●	实心圆	shi xin yuan	bullet disc	(.)	图形
+S	◆	实心菱形	shi xin ling xing	diamond	<.>	图形
+S	·	间隔号	jian ge hao	middle dot		标点
+S	【】	方头括号	fang tou kuo hao	bracket	[=]	引号
+S	〔〕	六角括号	liu jiao kuo hao	tortoise bracket	(=)	引号
+S	♂	男	nan xiong	male	o->	图形
+S	♀	女	nv ci	female	o-+	图形
+S	☀	太阳	tai yang	sun	*O*	图形
+S	☎	电话机	dian hua ji	telephone phone		图形
+S	⌘	命令键	ming ling jian	command mac	cmd	按键
+S	⌥	选项键	xuan xiang jian	option mac	alt	按键
+S	⇧	上档键	shang dang jian	shift	shift	按键
+S	⌃	控制键	kong zhi jian	control mac	ctrl	按键
+S	⏎	回车键	hui che jian	return enter	enter	按键
+S	⌫	退格键	tui ge jian	backspace delete	bksp	按键

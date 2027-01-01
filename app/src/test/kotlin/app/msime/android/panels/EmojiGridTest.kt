@@ -28,6 +28,7 @@ import org.robolectric.annotation.Config
 private const val PHONE = 411
 private const val PANEL = 313
 private const val LEAST_CELL = 42
+private const val ROW = 44
 private val SHORT_KAOMOJI = "^".repeat(60)
 private val LONG_KAOMOJI = "^".repeat(140)
 
@@ -108,65 +109,54 @@ class EmojiGridTest {
 
     private fun rows(places: Map<Int, Rect>) = places.values.groupBy { it.top }.toSortedMap().values.toList()
 
-    private fun assertWholeRows(grid: View, rows: List<List<Rect>>) {
-        val heights = rows.flatten().map { it.height() }
-        assertTrue("$heights", heights.max() - heights.min() <= 1)
-        assertTrue("${rows.last().first()} in ${grid.height}", rows.last().first().bottom <= grid.height)
+    private fun assertApart(grid: View, rows: List<List<Rect>>) {
         for (row in rows) {
             assertTrue("$row", row.zipWithNext().all { (left, right) -> left.right <= right.left })
             assertTrue("$row", row.last().right <= grid.width)
+            assertTrue("$row", row.all { it.width() >= LEAST_CELL && it.height() == ROW })
         }
     }
 
+    private fun window(root: UnifiedPanelView) = grid(root).parent as View
+
     @Test
-    fun aPhoneScreenHoldsFourWholeRowsOfEight() {
-        val grid = grid(panel())
+    fun everyItemStandsBelowTheOthersInRowsOfEight() {
+        val grid = grid(panel(items = List(30) { "😀" }))
         val rows = rows(places(grid))
-        assertEquals(List(4) { 8 }, rows.map { it.size })
-        assertWholeRows(grid, rows)
-        assertTrue("$rows", rows.flatten().all { it.width() >= LEAST_CELL && it.height() >= 40 })
+        assertEquals(listOf(8, 8, 8, 6), rows.map { it.size })
+        assertEquals(4 * ROW, grid.height)
+        assertApart(grid, rows)
     }
 
     @Test
     fun aNarrowScreenTakesFewerColumnsSoNoCellIsUnderFortyTwoWide() {
         for ((width, columns) in listOf(360 to 8, 320 to 7)) {
-            val grid = grid(panel(width = width))
+            val grid = grid(panel(items = List(20) { "😀" }, width = width))
             val rows = rows(places(grid))
             assertEquals("$width", columns, rows.first().size)
-            assertTrue("$rows", rows.first().all { it.width() >= LEAST_CELL })
-            assertWholeRows(grid, rows)
+            assertApart(grid, rows)
         }
     }
 
     @Test
-    fun aLowerKeyboardShowsFewerRowsButNoHalfOne() {
-        val grid = grid(panel(height = 260))
-        val rows = rows(places(grid))
-        assertEquals(3, rows.size)
-        assertWholeRows(grid, rows)
-    }
-
-    @Test
-    fun aTallerKeyboardShowsMoreRows() {
-        val grid = grid(panel(height = 420))
-        val rows = rows(places(grid))
-        assertEquals(5, rows.size)
-        assertWholeRows(grid, rows)
+    fun aLowerKeyboardShowsLessOfTheSameGrid() {
+        val low = panel(height = 260)
+        val tall = panel(height = 420)
+        assertEquals(grid(low).height, grid(tall).height)
+        assertTrue(window(low).height < window(tall).height)
     }
 
     @Test
     fun aLargeFontLeavesTheGridAsItIs() {
+        val before = grid(panel()).height
         RuntimeEnvironment.setFontScale(1.3f)
-        val grid = grid(panel())
-        val rows = rows(places(grid))
-        assertEquals(List(4) { 8 }, rows.map { it.size })
-        assertWholeRows(grid, rows)
+        assertEquals(before, grid(panel()).height)
     }
 
     @Test
     fun shortSymbolsStandEightToARow() {
-        val grid = grid(panel(items = List(100) { "，" }, tab = PanelTab.SYMBOL))
-        assertEquals(List(4) { 8 }, rows(places(grid)).map { it.size })
+        val grid = grid(panel(items = List(20) { "，" }, tab = PanelTab.SYMBOL))
+        assertEquals(listOf(8, 8, 4), rows(places(grid)).map { it.size })
     }
 
     @Test
@@ -177,7 +167,7 @@ class EmojiGridTest {
         val short = places.getValue(0).width()
         val long = places.getValue(1).width()
         assertTrue("$short $long", short > LEAST_CELL && long > short)
-        assertWholeRows(grid, rows(places))
+        assertApart(grid, rows(places))
     }
 
     @Test
@@ -190,18 +180,48 @@ class EmojiGridTest {
         assertTrue("$places", places.getValue(1).width() >= 2 * cell - 1)
     }
 
+    private fun drag(view: View, points: List<Pair<Float, Float>>) {
+        val start = SystemClock.uptimeMillis()
+        for ((step, point) in points.withIndex()) {
+            val action = when (step) {
+                0 -> MotionEvent.ACTION_DOWN
+                points.lastIndex -> MotionEvent.ACTION_UP
+                else -> MotionEvent.ACTION_MOVE
+            }
+            val event = MotionEvent.obtain(start, start + step * 300L, action, point.first, point.second, 0)
+            view.dispatchTouchEvent(event)
+            event.recycle()
+        }
+    }
+
     @Test
-    fun aSwipeGoesOnWhereTheFirstPageStopped() {
+    fun draggingUpBringsTheNextRowsAndPicksNothing() {
         val root = panel()
-        val grid = grid(root)
-        draw(grid)
-        touch(grid, MotionEvent.ACTION_DOWN, 300f, 20f)
-        touch(grid, MotionEvent.ACTION_UP, 20f, 20f)
-        draw(grid)
-        tapped.clear()
-        touch(grid, MotionEvent.ACTION_DOWN, 5f, 20f)
-        touch(grid, MotionEvent.ACTION_UP, 5f, 20f)
-        assertEquals(listOf(32), tapped)
+        val window = window(root)
+        drag(window, listOf(20f to 140f, 20f to 100f, 20f to 40f, 20f to 40f))
+        assertTrue("${window.scrollY}", window.scrollY > ROW)
+        assertEquals(emptyList<Int>(), tapped)
+
+        val row = (window.scrollY + 20) / ROW
+        drag(window, listOf(20f to 20f, 20f to 20f))
+        assertEquals(listOf(row * 8), tapped)
+    }
+
+    @Test
+    fun slidingOffAnItemSidewaysPicksNothing() {
+        val window = window(panel())
+        drag(window, listOf(20f to 20f, 200f to 20f, 200f to 20f))
+        assertEquals(emptyList<Int>(), tapped)
+        assertEquals(0, window.scrollY)
+    }
+
+    @Test
+    fun anotherCategoryStartsAtTheTop() {
+        val root = panel()
+        val window = window(root)
+        window.scrollTo(0, 300)
+        root.showGrid(listOf("表情", "人物"), 1, emoji)
+        assertEquals(0, window.scrollY)
     }
 
     @Test

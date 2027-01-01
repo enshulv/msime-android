@@ -134,6 +134,8 @@ class KeyDispatch(
             KeyAction.SymbolLock -> screen.toggleSymbolLock()
 
             KeyAction.Retype -> if (!input.retype()) screen.openPanel(PanelTab.EMOJI)
+
+            KeyAction.PanelSearch -> Unit
         }
         if (action == KeyboardLayouts.ACTION_TAP && screen.numberPage.leavesAfter(pressed)) screen.leaveSymbols()
         input.followShift()

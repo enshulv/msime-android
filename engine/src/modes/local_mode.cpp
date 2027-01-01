@@ -13,10 +13,6 @@ std::string_view code_of(const CompositionView &composition) {
     return std::string_view(composition.keys).substr(1);
 }
 
-ShuangpinDecode decode(const Query &query, std::string_view code) {
-    return shuangpin_decode(shuangpin_profile(query.options.shuangpin), std::string(code));
-}
-
 } // namespace
 
 bool LocalMode::offered(const ModeContext &context) const {
@@ -98,35 +94,15 @@ std::optional<size_t> LocalMode::choose(std::string_view, const std::vector<Cand
 }
 
 std::vector<std::string> LocalMode::full_pinyin(const Query &query, std::string_view code) {
-    std::vector<std::string> out;
-    if (!query.traits.shuangpin_codes) return out;
-    const ShuangpinDecode decoded = decode(query, code);
-    if (!decoded.partial_key.empty()) return out;
-    for (const auto &reading : decoded.readings) out.push_back(join(reading, ""));
-    return out;
+    return full_pinyin_of(query.options, code);
 }
 
 std::vector<std::string> LocalMode::open_pinyin(const Query &query, std::string_view code) {
-    std::vector<std::string> out;
-    if (!query.traits.shuangpin_codes) return out;
-    const ShuangpinDecode decoded = decode(query, code);
-    if (decoded.partial_key.empty()) return out;
-    std::string initial = decoded.partial_key;
-    for (const auto &[name, key] : shuangpin_profile(query.options.shuangpin).initials) {
-        if (key == decoded.partial_key && name.size() > 1) initial = name;
-    }
-    if (decoded.readings.empty()) return {initial};
-    for (const auto &reading : decoded.readings) out.push_back(join(reading, "") + initial);
-    return out;
+    return open_pinyin_of(query.options, code);
 }
 
 LocalMode::Spellings LocalMode::spellings_of(const Query &query, std::string_view code) {
-    const std::string typed(code);
-    if (!query.traits.shuangpin_codes) return {{typed}, {typed}};
-    Spellings out{{typed}, full_pinyin(query, code)};
-    for (const auto &pinyin : out.preferred) out.all.push_back(pinyin);
-    for (auto &pinyin : open_pinyin(query, code)) out.all.push_back(std::move(pinyin));
-    return out;
+    return typed_spellings(query.options, code);
 }
 
 bool LocalMode::is_shuangpin_final_key(const ModeContext &context, char ch) {

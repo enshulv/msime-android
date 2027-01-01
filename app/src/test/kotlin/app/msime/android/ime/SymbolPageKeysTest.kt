@@ -11,7 +11,9 @@ import android.graphics.RectF
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import app.msime.android.data.RecentItems
+import app.msime.android.engine.PanelFind
 import app.msime.android.keyboard.KeyboardLayout
 import app.msime.android.keyboard.KeyboardView
 import app.msime.android.panels.KeyboardPanel
@@ -20,6 +22,7 @@ import app.msime.android.privacy.RecordPermit
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -82,10 +85,20 @@ class SymbolPageKeysTest {
         override fun symbols(group: Int) = listOf("＋")
     }
 
+    private val searching = object : PanelSearch.Environment {
+        override val context = activity
+        override fun find(tab: PanelTab, typed: String) = emptyList<PanelFind>()
+        override fun open(panel: KeyboardPanel) {
+            calls.add("search")
+        }
+        override fun back(tab: PanelTab, locked: Boolean) {}
+    }
+
     private val controller = UnifiedPanelController(
         environment,
         PanelContents(tables, RecentItems(activity), common = CommonSymbols("常用", { true })) { true },
-        RecentItems(activity)
+        RecentItems(activity),
+        PanelSearch(searching, PanelContents(tables, RecentItems(activity)) { true }) { _, _ -> }
     ) { null as RecordPermit? }
 
     private fun size(view: View, height: Int) {
@@ -156,10 +169,10 @@ class SymbolPageKeysTest {
         open(PanelTab.SYMBOL)
         val keys = row()!!
 
-        for (index in listOf(0, 2, 3, 4, 5, 6)) tap(keys, index)
+        for (index in listOf(0, 3, 4, 5, 6)) tap(keys, index)
 
         assertEquals(
-            listOf("close", "punctuate ,", "letters", "space", "punctuate .", "letters", "delete", "enter"),
+            listOf("close", "space", "punctuate .", "letters", "delete", "enter"),
             calls
         )
     }
@@ -183,9 +196,37 @@ class SymbolPageKeysTest {
         open(PanelTab.SYMBOL)
         tap(row()!!, 1)
 
+        tap(row()!!, 4)
+
+        assertEquals(listOf("punctuate ."), calls)
+    }
+
+    @Test
+    fun theCommaOfThatRowGivesWayToSearch() {
+        open(PanelTab.SYMBOL)
         tap(row()!!, 2)
 
-        assertEquals(listOf("punctuate ,"), calls)
+        assertEquals(listOf("search"), calls)
+    }
+
+    @Test
+    fun everyKeyboardWithASymbolKeyLeadsToTheSameRow() {
+        for (layout in listOf(KeyboardLayout.NUMBER_PAGE, KeyboardLayout.NUMBER_GRID)) {
+            letters.setLayout(layout)
+            size(letters, 241)
+            calls.clear()
+            open(PanelTab.SYMBOL)
+            val faces = texts(controller.view)
+
+            for (key in listOf("ABC", "锁定", "搜索", "删除")) assertTrue("$layout $key $faces", key in faces)
+        }
+    }
+
+    private fun texts(root: View): List<String> = when {
+        root.visibility != View.VISIBLE -> emptyList()
+        root is TextView -> listOf(root.text.toString())
+        root is ViewGroup -> (0 until root.childCount).flatMap { texts(root.getChildAt(it)) }
+        else -> emptyList()
     }
 
     @Test

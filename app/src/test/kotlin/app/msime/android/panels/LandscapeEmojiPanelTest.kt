@@ -63,11 +63,15 @@ class LandscapeEmojiPanelTest {
         it.picker.setListener(listener)
         it.select(tab)
         it.showGrid(categories, 0, List(200) { index -> "e$index" })
-        it.measure(
+        layOut(it, width, height)
+    }
+
+    private fun layOut(root: View, width: Int, height: Int) {
+        root.measure(
             View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
         )
-        it.layout(0, 0, width, height)
+        root.layout(0, 0, width, height)
     }
 
     private fun shown(view: View): Sequence<View> = sequence {
@@ -139,7 +143,7 @@ class LandscapeEmojiPanelTest {
         }
         assertEquals(SIDE, tabs.first().left)
         assertEquals(WIDTH - ACTIONS, tabs.last().right)
-        val grid = bounds(root, grid(root))
+        val grid = bounds(root, grid(root).parent as View)
         assertEquals(Rect(SIDE, 40, WIDTH - ACTIONS, FOUR_ROWS), grid)
     }
 
@@ -157,16 +161,8 @@ class LandscapeEmojiPanelTest {
         val columns = grid.width / 42
         val cell = grid.width.toFloat() / columns
         tap(grid, grid.width - cell / 2, 20f)
-        tap(grid, cell / 2, grid.height - 8f)
+        tap(grid, cell / 2, (grid.parent as View).height - 8f)
         assertEquals(listOf(columns - 1, columns * 2), tapped)
-    }
-
-    @Test
-    fun theThreeRowsShareTheHeightEvenly() {
-        val grid = grid(panel())
-        val columns = grid.width / 42
-        tap(grid, grid.width.toFloat() / columns / 2, grid.height * 2 / 3f + 1.5f)
-        assertEquals(listOf(columns * 2), tapped)
     }
 
     @Test
@@ -174,6 +170,7 @@ class LandscapeEmojiPanelTest {
         val long = "(ﾉಥ益ಥ)ﾉ".repeat(90)
         val root = panel(PanelTab.KAOMOJI, categories = emptyList(), width = ONE_HANDED)
         root.picker.setContent("", listOf(long), null)
+        layOut(root, ONE_HANDED, FOUR_ROWS)
         val grid = grid(root)
         val canvas = Canvas(Bitmap.createBitmap(grid.width, grid.height, Bitmap.Config.ARGB_8888))
         grid.draw(canvas)
@@ -187,6 +184,7 @@ class LandscapeEmojiPanelTest {
     fun aShortKaomojiIsDrawnAsItIs() {
         val root = panel(PanelTab.KAOMOJI, categories = emptyList(), width = ONE_HANDED)
         root.picker.setContent("", listOf("^_^"), null)
+        layOut(root, ONE_HANDED, FOUR_ROWS)
         val grid = grid(root)
         val canvas = Canvas(Bitmap.createBitmap(grid.width, grid.height, Bitmap.Config.ARGB_8888))
         grid.draw(canvas)
@@ -201,15 +199,6 @@ class LandscapeEmojiPanelTest {
         assertEquals(TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM, name.autoSizeTextType)
         assertEquals(44, name.height)
         assertEquals(SIDE, name.width)
-    }
-
-    @Test
-    fun aTallerKeyboardShowsAFourthRow() {
-        val root = panel(height = FIVE_ROWS)
-        val grid = grid(root)
-        val columns = grid.width / 42
-        tap(grid, grid.width.toFloat() / columns / 2, grid.height - 8f)
-        assertEquals(listOf(columns * 3), tapped)
     }
 
     @Test
@@ -243,19 +232,10 @@ class LandscapeEmojiPanelTest {
 
     @Test
     @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h891dp-mdpi")
-    fun anUprightGridShowsOnlyWholeRows() {
-        val grid = grid(panel(width = 411, height = 40 + 40 + 180 + 50))
-        val canvas = Canvas(Bitmap.createBitmap(grid.width, grid.height, Bitmap.Config.ARGB_8888))
-        grid.draw(canvas)
-        assertEquals(8 * 4, shadowOf(canvas).textHistoryCount)
-    }
-
-    @Test
-    @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h891dp-mdpi")
     fun theUprightPanelKeepsItsRowOfActionKeysUnderTheGrid() {
         val root = panel(width = 411, height = 300)
         val keys = ACTION_LABELS.map { labels(root, it).single().let { key -> bounds(root, key) } }
         assertEquals(1, keys.map { it.top }.distinct().size)
-        assertEquals(Rect(0, 92, 411, 250), bounds(root, grid(root)))
+        assertEquals(Rect(0, 92, 411, 250), bounds(root, grid(root).parent as View))
     }
 }
